@@ -309,7 +309,15 @@ impl ClearUrls {
                 let (start, target) = caps.get(1).map_or((0, ""), |m| (m.start(), m.as_str()));
                 let is_query_value = start > 0 && current.as_bytes()[start - 1] == b'=';
                 // a target that does not decode cleanly stays wrapped: the redirect still reaches it
-                let Some(target) = decode_url(target, is_query_value) else { continue };
+                let Some(mut target) = decode_url(target, is_query_value) else { continue };
+                // an AMP link names its page without the scheme, which its `s` stands for
+                if !is_url(&target) && current[..start].ends_with("/amp/s/") {
+                    target.insert_str(0, "https://");
+                }
+                // a rule takes any `u=` for a wrapped link: `igsh=…U=`, `menu=1`
+                if !is_url(&target) {
+                    continue;
+                }
                 // its own trackers too, which a browser would clear on its next request
                 return self.transform_with(&target, redirects + 1);
             }

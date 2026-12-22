@@ -563,7 +563,7 @@ const COMMANDS_063: [&str; 4] = [
     "shortcut:select_to_end",
 ];
 
-const COMMANDS_080: [&str; 14] = [
+const COMMANDS_080: [&str; 15] = [
     "shortcut:symbols",
     "shortcut:number_pad",
     "shortcut:chaizi",
@@ -578,6 +578,7 @@ const COMMANDS_080: [&str; 14] = [
     "shortcut:tone_3",
     "shortcut:tone_4",
     "shortcut:toolbar",
+    "shortcut:panel",
 ];
 
 fn uses_flag(layout: &Layout, flag: &str) -> bool {

@@ -191,7 +191,8 @@ its learning still its own), and handwriting and the tables keep the text before
    with the pairs on, what a taken spelling or initial reads (`picked`, `pickedInitial`), and `T9Segmenter` which
    spellings typed each table's keys (`Ways`), a letter typed as itself kept where one of them has it, at the
    fewest flags of those that do (JIN's jing stays fuzzy, JING reads jin~); with all off, the old reading, as
-   allocated. A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
+   allocated. As an initial alone, the key of z, c or s stands for zh, ch or sh too (`zg` 中国; nine keys, 14, 18 and own
+   groups), but s not on a key that types `a` as well (the 14 keys' AS: 对啊心疼 would read 对手心疼). A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
    segmenter over a grouped layout: see [The 14 keys](#the-14-keys-grouped-keys) below.
 
    **Keys tapped off-centre** (纠正错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
@@ -467,8 +468,10 @@ short pieces a line, not every piece of it.
   no UNDO": an UNDO cannot be repaired, a missed one costs little. So the host tells `started`
   (another field, by `FieldPolicy.focus`'s name), `after` (the text after the cursor) and `selected`
   (`Action.Context`); an empty `before` is not known; text read in full is all there is; an
-  unverified journal reads no deletions; a field emptied (`cleared`) takes back only what Backspaces
-  deleted one by one. `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
+  unverified journal reads no deletions; a field emptied (`cleared`: read empty on both sides, with something written
+  in it that no Backspace or cut took, however long ago, though it is a context for half an hour alone) takes back only
+  what Backspaces deleted one by one. 拆字's lone U put in with the key after it is the app's text: the field unverified.
+  `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
 - **The same for handwriting and the tables** (F2655): `session/FieldJournal` is the journal with
   its plumbing (dropped on a rewrite or learning off, the UNDO, `simplify` on both the commits and
   the host's text), held by `CommitRecorder`, `HandwritingSession` and `TableSession` alike;
@@ -630,7 +633,9 @@ short pieces a line, not every piece of it.
   its characters' usual ones (爱好 ài hào, ~4,800 of them) has its own, kept by word id and reading.
   Later sources win: phrase-pinyin-data, then `tones.tsv`, then `misreadings.tsv`'s readings. Words of
   the dictionary and phrase-pinyin-data go through `ToneRules`: a word no source lists takes the tones of
-  the longest listed word it ends with; a final 为 is wéi (but 因为). `tones.tsv` is curated and taken as
+  the longest listed word it ends with and of the longest it begins with; where the two share a character the likelier
+  split's by the word model (多少|年, 更改|为, 好|奇怪); a final 为 is wéi (but 因为, 正因为). Held out, 92.4% of
+  phrase-pinyin-data's 26,688 words of three characters or more come out as listed, 91.2% by the ending alone. `tones.tsv` is curated and taken as
   written. Then no word keeps a 轻声 (the user, 2026-11-02: every reading in its characters' own tones):
   a syllable any source reads neutral takes its character's usual tone (东西 dōng xī, 桌子 zhuō zǐ,
   记得 jì dé), unless that is the neutral one too (的, 吗, 们: no other to take). 一 and 不 are always yī
@@ -644,7 +649,9 @@ short pieces a line, not every piece of it.
   候选词注音 (`EngineSettings.candidateReading`, off by default) puts `readings` on each `Snapshot` and
   `Choice`: one string a code point, by `CandidateReadings`, from `Session.readingOf` (pinyin's words as
   typed) or else the text. A character whose tone is not known is its syllable toneless in pinyin and
-  left empty in zhuyin (where it would read as the first tone); read by its text, a character takes a
+  left empty in zhuyin (where it would read as the first tone); a word's last 儿 is 儿化's r (哪儿 nǎ r) but in the
+  words where it means child or spells a name (`CHILD_ENDS`: what 女儿, 婴儿, 宠儿 … end, 孙女儿 not; `CHILD`: 幸运儿,
+  香奈儿 … whole), ér there; read by its text, a character takes a
   dictionary syllable of known tone first; with readings on in the pinyin style, every cell keeps the
   reading line above, so one without a reading (an emoji, English) sits on its neighbours' baseline; the
   zhuyin style, drawn to the right, adds no line, and a character left without one is on the same baseline. Engines adds them for every input method but English; pinyin's and 双拼's
@@ -753,6 +760,11 @@ short pieces a line, not every piece of it.
 - **Latin words** in pinyin (`iphone` → iPhone) come from the `latin` layer, spelt in letter
   syllables; full pinyin and 双拼 (every scheme and keyboard), not 注音 nor the tables (their reverse
   lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
+  Each has one form in the data (lower case for an everyday word, a name's or an abbreviation's own:
+  `lexicon/tools/latin_case.py`, lexicon/README.md); the engine has no rule for a sentence's start here, as English has.
+  Another form is typed beside it where the user pinned it under an older pack (alone or in a longer pin, 我的Store: `UserModel::list_pinned`, for as long as the pin stands; deleting the word, in
+  English too, unpins it) or
+  has it in English's dictionary; one only picked is not.
   In 双拼 the letter edges cost each key, bare (no sentence models, `youmo-eval pinyin`, p50 median of three runs):
   0.10–0.11 → 0.11–0.13 ms on the full keyboard (within the runs' spread), +11–20% on the 18 keys,
   +20–24% on the 14, +24–33% on the nine (0.43 → 0.55 ms); with the sentence models the nine keys' is
@@ -780,13 +792,14 @@ short pieces a line, not every piece of it.
 
 `Session.offers(index)` says what a long press may do (an op names its candidate by index and text, as shown: a list the host shows converted, 繁體 by chttrans, names it so, and `Engines.learning`'s `shown`, `HostCore.shownText` from `KotlinHost`, matches it to the engine's text for the menu (and the report); the menu answers with the engine's text, and an act must name that, else `Unavailable` (the list changed under the menu to another candidate shown alike). The simplified word is what is blocked, deleted or pinned, and a block or delete takes every candidate of the list shown alike too (国家 and a dictionary's own 國家, either pressed), the last first, each acted on by the host at its index of all with the engine's text, which `HostCore.actOnCandidate` checks against what it shows there (an act sends the list back to its first page: a page's index would name another candidate); undone together, only those done; a pin only the pressed one); `LearningOps.menu` turns that into the
 `LearningOp.MenuItem`s and `LearningMenu.rows` into the rows shown: `DELETE` (删除 on the user's or an
-imported word, 忘掉学到的 on a dictionary's: what was learned of its text, everywhere), `BLOCK` (屏蔽,
+imported word, its pins going with it (`LearnLog`, a `Pin` off each beside the `Forget`, so 撤销 puts both back);
+忘掉学到的 on a dictionary's: what was learned of its text, everywhere, its pins kept), `BLOCK` (屏蔽,
 its scope stated first: everywhere, or for a table under the code typed alone; into the block list,
 which the settings can undo; it unpins the text everywhere; a sentence of several words, 啊之 at a zhi, is blocked whole as it reads, its text and syllables one entry (`WordLists`, `UserModel.blockedEntries`) that no id stands for, which `PinyinSession.place` leaves out (`UserModel.blocksSentence`), its words offered alone still; `PinyinLookUp` offers pinyin's block, not its pin; an emoji or a character by its parts among pinyin's is blocked as its text in a reading, the word it stands for's or its own (`PinyinSession.blocked`), the emoji left out for that word's reading alone; a pinyin glide's other reading's word as it reads (`GlideSession.blockOther`, a table's word the same, its character under its code); a character of 笔画查字 under the strokes typed alone, filed as a table's block of table `strokes` (`StrokeLookup.BLOCK_TABLE`, `Session.blockScope` says UNDER_CODE for the menu; a table's 拼音反查 says EVERYWHERE, the pinyin word it blocks, where the table's rule would say UNDER_CODE); handwriting's candidate is the last character shown, blocked alone in its likeliest reading, each character of a sentence when it is the last; English's words in a list of their own, `words.en.blocked` in the user directory a word a line as written (`EnglishBlocks`, `UserLexicon.englishBlocks`; the session blocks the data's or user's form of what it shows, The at a sentence's start as the): one written in lower case blocked in any case, one with a capital as written alone (US, not us); apart from pinyin's blocks of a Latin word, each list its own (review L2: the two read text differently, pinyin by reading, English by spelling): never offered, completed, predicted, glided or corrected to, listed among the blocked with no reading (`UserWord(text, "", BLOCKED)`), in a backup as a BLOCKED `ListedWord` with no code, which an older build drops; pinyin's `words.blocked` is unchanged. A long press's act reaches a session through the host's candidate actions (`KeyRouter.actions`), which a snapshot not `actionable` has none of: English's and 笔画查字's are actionable with candidates shown, or their 屏蔽 was dropped on the device while the menu showed it. Handwriting's decoder leaves a blocked character out of words too (`HandwritingDecoder.extend`), or 天人 shows 人 again), `PIN` (固定首位: first under the keys of
 its own span, in the learning record; the custom phrases are untouched; not for handwriting), `UNPIN`,
 `DELETE_PHRASE` (从自定义词组中删除, on a custom phrase: `PhraseBook.remove`, a built-in one turned off,
 no undo), `DELETE_COMMON_WORD` (从常用词中删除, on a 常用词 replacement, the only row it has, learning or
-not: `CommonWordBook.remove` takes that replacement off its word, the word gone with its last; no undo), `NO_PREDICT` (不再联想, on a 联想), `WHY` (为什么排在这; not for English, nor a phrase alone). Each has conditions (`PinyinSession.forgettable/pinnable/blockable`), and none
+not: `CommonWordBook.remove` takes that replacement off its word, the word gone with its last; no undo; neither is in the typist's menu (`typist/src/menu.rs`), whose platforms' apps own the two files and only hand the keyboard their text), `NO_PREDICT` (不再联想, on a 联想), `WHY` (为什么排在这; not for English, nor a phrase alone). Each has conditions (`PinyinSession.forgettable/pinnable/blockable`), and none
 are offered where nothing is learned (a password field, `Session.learning` false).
 
 **Indexes stay put.** The host fetches a session's list a chunk at a time and acts on it by index (`PICK`, a long press's act, a page's digit), so a list read on with no key (the bar scrolled, the panel opened, a page's `hasNext`, `alike`'s 200) keeps every index it has handed out: `PinyinSession.readUntil` keeps what it read and puts only the words read past it after it, each text once (preedit, places and Enter's text as the first read had them); only `read()`'s own reads before any snapshot place all anew. The orders that would have moved a word in are taken at the first read instead (lone-key typed words, `HabitOrder.level`; imports among the first `IMPORTS_AFTER`), and what a later read places past them may differ from one read straight to that length. Both sides check too: `KeyRouter`'s `EngineWord.select` asks the engine's word at the index (`fetch(index, 1)`), else looks for the text among the first index + 32 and picks it there, else sends nothing; a long press's act goes only while the index still holds the word; each sends the text as `Action.Shown`, by which `Keyboard` takes the index where that text is now or does nothing; `PinyinSession.select` (a digit, space) takes the word the last snapshot's page showed.
@@ -1102,7 +1115,8 @@ typing on target, are as without a place. The code keeps a cursor as pinyin's in
 never commits by the next-key rule (the code is being mended, not full), a lone full code still
 commits. `pinyinKey` (五笔 `z`, 二笔 `[`) looks a character up by pinyin, showing its code (the
 cursor then the pinyin's);
-`matchingKey` is the wildcard (五笔 `z`, 仓颉 and 二笔 `*`). The keyboard's 拼 key (`Action.LookUp`,
+`matchingKey` is the wildcard (五笔 `z`, 仓颉 and 二笔 `*`; in 五笔拼音 a `z` in what some pinyin entry starts with is a
+letter: the pinyin first, then what the wildcard finds, and picks, pins and blocks go under the keys typed). The keyboard's 拼 key (`Action.LookUp`,
 `Keyboard.LOOKUP`) turns a lookup mode on and off for a table with `TableOptions.lookUpKey` (二笔, 仓颉,
 自然码: the scene's `table-lookup` flag puts 拼 in ⇧'s place; 五笔 keeps `z` alone and 五笔拼音, whose pinyin
 mixes in anyway, none, both showing ⇧, whose capitals go in as they are and end a code by 顶字; each
@@ -1162,9 +1176,9 @@ Options per table are in the host's `EngineOptions` (`engineTable(...)`) and `Ta
 are the shared settings on the 通用输入 page (`InputMethodSettings.SHARED`, `SharedInputFragment`), page size
 on the hardware keyboard page (`HARDWARE_KEYBOARD`); each table's group in `androidengine.conf` still carries them.
 
-Every table's words follow one rule, set at build time (`table --words --pinyin`, decided on 五笔
+Every table's words follow one rule, set at build time (`table --remove --words --pinyin`, decided on 五笔
 86 and kept for all, `lexicon/README.md` "Words in the code tables"): the table keeps every entry
-it ships, only reordered, under each full code the commonest first; words added from pinyin.data go
+it ships but the typos, broken pieces and variants of `lexicon/remove.tsv` (one list for all tables, whatever the code), only reordered, under each full code the commonest first; words added from pinyin.data go
 when under a tenth as common as their code's commonest; new words (the pack's) never go and count
 ten times; characters never go; 简码 (codes shorter than the longest) stay as they are.
 
@@ -1311,7 +1325,10 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
   that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
-  `Forget`'s last byte): a dictionary's or a recalled word has its uses gone, and is learned again. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
+  `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
+  byte (`ForgetUnsaid`): `LearnState::apply` buries only what was the user's own then (`mine` or an import), not a word a table
+  keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell
+  its deletion from a dictionary's word's. `LearnState::replay`, by which every log is read, also has an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lift a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
   笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
   word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
   ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
@@ -1339,11 +1356,18 @@ behind it; double space is a full stop. Inside an address in a plain text field 
 run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
 128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
 no space after, the session's own space before it taken back, none before a glide after it; its
-words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
+words are neither corrected nor learned; nor is the rest of a word gone on with after its space was deleted or the
+cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
-words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's.
+words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
+(`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, where it changed) for the words it predicts at a
+sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone, likelier so by
+over `NAME_MARGIN`, or with one inside), and is learned with it from there too. On the nine keys with no Shift a word the
+data has in both cases comes in lower case first, in the likelier one's place, unless the words before make the capital
+likelier by over `CAPITAL_MARGIN` (from the US; tell us): `lower_first`. A field asking for capitalised words has Shift
+pressed for the user, which the engine is not told: Street after Main is learned so.
 The user's custom phrases (A1, the built-in ones not) come under a word typed that is their key, in
 any case (on the nine keys as the keys' letters, `PhraseKeys`), at their order but never first
 (`EnglishPhrases`, `CustomPhrases.place(from = 1)`): space commits the word typed or its correction
@@ -1379,7 +1403,7 @@ an arrow nothing before the cursor is known, and a glide gets no space before it
 F2074 limit). A glided word always takes its in-sentence form (`inSentence`): the data's
 sentence-start "Hello" is "hello" anywhere, a word the data or the user has only capitalised (London,
 iPhone) keeps it; a capital comes only from Shift, as for a word tapped (`AutoCaps` turns Shift on
-under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
+under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals) and goes on no word with one inside (iPhone, `first_upper`, `NineKeyWords::in_case`), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
 `suggestsEnglish`: a code field, a password, URL or email, or suggestions off) the keys type themselves.
 
 On the nine keys English takes `Action.NineKey(digit, upper)` (the host `Keyboard`'s
@@ -1443,7 +1467,7 @@ too: their trie (`UserWords`) is walked alongside the dictionary's, a reading in
 cannot glide, though the unsplit letter keyboard has a `;` key for them), the nine keys
 the letters too, on their digits' keys (`GlideLayout.sameKey`: letters on one key follow without
 the path moving). A table glides its codes (`engine/glide/TableGlide`): its entries walked in code
-order as a trie, a code scored by its likeliest entry under the word model. `GlideSession` wraps
+order as a trie, a code scored by its likeliest entry under the word model; with 拼 on, full pinyin. `GlideSession` wraps
 each of their sessions (`InputMethodCatalog.glides`: all but handwriting, English its own): `Action.Glide`
 types the best reading's keys (the nine keys' as `Action.Letter`, so 426 is not read as gan), after
 `between` where something is typed already (pinyin's `'`, so glides chain into a sentence; a
@@ -1466,8 +1490,9 @@ after the wrapped session put text in is told the text before anew. An Ink while
 input typed (from before 手写 was on, a hardware key, a swipe's command) first puts that in as space would,
 its first candidate (a pinyin's a word at a time, more than its longest typed as it is), and is written
 then, in one snapshot. One while it offers 联想 starts writing and drops the offer. A Backspace the app does
-and a key passed on reach the handwriting too, so a sentence it put in and deleted at once is taken back
-(U-03). A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
+and a key passed on reach both, whichever took them, and the text before that `InkOver` keeps for them: a
+sentence put in and deleted at once is taken back (U-03), and nothing is read or filed after what is gone or
+before a mark. A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
 shows (DECISIONS A2). The last action the handwriting's (`lastInk`), what is read again is its though it
 shows nothing (its 联想 turned off, then taken back). `Engines.ink`/`inkSent` take the input method (its
 shown session, a pair's keyed one), and `inkEnded` and the pieces ended over a drop of the sessions count
@@ -1630,7 +1655,8 @@ place. Rules that keep old files and old users working:
   there is one (a pin, a prediction turned off), else by `LearnLog.rewrite` without them; never
   once the log was rewritten since (`LearnLog.rewrites`). The clears are rewrites too
   (`LogRewrites`): U-88 drops the tail's commits from its cut on (never before the snapshot's cut
-  or the last restore), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
+  or the last restore, unless that is still to come: the clock was ahead then) and writes 0.7.3's forgets as ones that say
+  whether they bury, as the commit that made the word may be among those dropped, U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
   local day). Every field learns alike, a search, URL, e-mail or number field too (what is learned of

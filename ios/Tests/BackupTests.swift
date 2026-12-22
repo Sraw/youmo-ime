@@ -77,6 +77,15 @@ final class BackupTests: XCTestCase {
         return out
     }
 
+    // @Uat("ST-493")
+    func testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes() {
+        let lacks = ["key_lists", "scroll_lists", "dark_mode_theme"].map {
+            BackupLacks(kind: .settings, why: $0 == "dark_mode_theme" ? .themeMissing : .badValue, what: $0)
+        }
+        XCTAssertEqual(BackupTexts.lacks(lacks, learning: true, favorites: true),
+                       "设置 (长按字符)：取值太长或认不出，没有带上\n设置 (滑动列)：取值太长或认不出，没有带上")
+    }
+
     private func checkRestored(_ p: Phone, _ line: UInt = #line) throws {
         XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
@@ -236,6 +245,13 @@ final class BackupTests: XCTestCase {
         try checkRestored(p)
         XCTAssertEqual(p.settings.string(forKey: ThemeStore.lightKey), "pixel")
         XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
+    }
+
+    func testTheBuildIsTheVersionCode() {
+        XCTAssertEqual(Restores.build("712.0"), 712)
+        XCTAssertEqual(Restores.build("712.3"), 712)
+        XCTAssertEqual(Restores.build("712"), 712)
+        XCTAssertEqual(Restores.build(nil), 0)
     }
 
     func testAnotherFileIsRefused() throws {

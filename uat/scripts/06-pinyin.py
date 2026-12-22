@@ -1290,3 +1290,6 @@ def py345(d):
         # no sentence split as the second needs. The rule is asserted on fixture data (see the .md)
         raise Blocked(f"真实数据造不出两个不重叠、本来第一只带一个的照用词：youmohou {c[:4]}")
     return f"youmohou {c[:3]}"
+
+
+case("PY-372", needs="manual:删除固定过的词、撤销、重启后再打；规则由 Rust 的测试断言")(lambda d: None)

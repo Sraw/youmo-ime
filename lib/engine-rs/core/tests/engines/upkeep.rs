@@ -3,7 +3,7 @@
 
 //! What an engine does as it starts and over the learning's backups.
 
-use crate::fixture::{Dir, Files, With, World, record, run, strings};
+use crate::fixture::{Dir, Files, With, World, done, record, run, strings};
 use std::cell::RefCell;
 use std::fs;
 use std::path::PathBuf;
@@ -11,7 +11,8 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use youmo_engine::learn::backup::AddressData;
 use youmo_engine::learn::control::BackupOp;
-use youmo_engine::runtime::UserWordKind::{Added, Blocked};
+use youmo_engine::learn::control::learning_op::CandidateAct;
+use youmo_engine::runtime::UserWordKind::{Added, Blocked, Learned};
 use youmo_engine::runtime::im::PINYIN;
 use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::store::{Background, Executor};
@@ -334,6 +335,100 @@ fn an_exports_words_restored_are_taken_back() {
         assert_eq!(w.words(Added), ["巴波"]);
         assert!(w.backup(BackupOp::Revert).ok);
         assert!(w.words(Added).is_empty());
+    });
+}
+
+/// Restores that put 拟好 on the hand-added list.
+fn ni_hao_added() -> [Vec<u8>; 2] {
+    let dir = Dir::new();
+    let backup = run(&Files::default(), With::dir(&dir), |w| {
+        assert!(w.engines.add_word("拟好", "ni hao"));
+        w.backup(BackupOp::Copy).bytes.unwrap()
+    });
+    [backup, "# youmo-words 1\n拟好 ni'hao\n".into()]
+}
+
+// @Uat("PR-118")
+#[test]
+fn a_word_the_user_had_before_a_restore_added_it_is_theirs_after_going_back() {
+    let typed: fn(&mut World) = |w| w.typed_ni_hao();
+    let imported: fn(&mut World) = |w| assert_eq!(w.engines.import_words(&["拟好 ni'hao 5".into()], "a").imported, 1);
+    let pinned: fn(&mut World) = |w| {
+        w.typed_ni_hao();
+        w.keys(PINYIN, "nihao");
+        done(w.press(PINYIN, CandidateAct::Pin, "拟好"));
+        w.afresh(PINYIN);
+    };
+    for before in [typed, imported, pinned] {
+        for restored in ni_hao_added() {
+            let dir = Dir::new();
+            let shown = run(&Files::default(), With::dir(&dir), |w| {
+                before(w);
+                let (was, shown) = (record(&dir).snapshot(0).split_off(1), w.offered(PINYIN, "nihao"));
+                assert!(shown.contains(&"拟好".to_string()));
+                assert!(w.backup(BackupOp::Restore(restored)).ok);
+                assert_eq!(w.words(Added), ["拟好"]);
+                assert!(w.backup(BackupOp::Revert).ok);
+                assert!(w.words(Added).is_empty());
+                let now = record(&dir);
+                assert!(!now.buried.contains(&u16s("拟好")));
+                // but for the head, which keeps when it was
+                assert_eq!(now.snapshot(0)[1..], was);
+                assert_eq!(w.offered(PINYIN, "nihao"), shown);
+                shown
+            });
+            run(&Files::default(), With::dir(&dir), |w| assert_eq!(w.offered(PINYIN, "nihao"), shown));
+        }
+    }
+}
+
+// @Uat("PR-118")
+#[test]
+fn a_word_only_a_restore_brought_goes_with_it_and_comes_back_from_the_next() {
+    let other = Dir::new();
+    let learned = run(&Files::default(), With::dir(&other), |w| {
+        w.typed_ni_hao();
+        w.backup(BackupOp::Copy).bytes.unwrap()
+    });
+    for wrong in ni_hao_added() {
+        let dir = Dir::new();
+        run(&Files::default(), With::dir(&dir), |w| {
+            let was = w.offered(PINYIN, "nihao");
+            assert!(w.backup(BackupOp::Restore(wrong)).ok);
+            assert_eq!(w.offered(PINYIN, "nihao")[0], "拟好");
+            assert!(w.backup(BackupOp::Revert).ok);
+            assert_eq!(w.offered(PINYIN, "nihao"), was);
+            assert!(record(&dir).buried.is_empty());
+            assert!(w.backup(BackupOp::Restore(learned.clone())).ok);
+            assert_eq!(w.words(Learned), ["拟好"]);
+        });
+    }
+}
+
+// @Uat("PR-118")
+#[test]
+fn going_back_puts_the_lists_back_without_unblocking_or_unpinning() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        assert!(w.engines.add_word("拟好", "ni hao"));
+        assert!(w.engines.block_word("拟好", "ni hao"));
+        assert!(w.engines.block_word("角", "jiao"));
+        w.keys(PINYIN, "jue");
+        done(w.press(PINYIN, CandidateAct::Pin, "角"));
+        w.afresh(PINYIN);
+        let pins = record(&dir).pins.len();
+        assert_eq!(pins, 1);
+        assert!(w.backup(BackupOp::Restore(learned_elsewhere())).ok);
+        // since the restore: one added deleted, one blocked offered again
+        let words: Vec<_> = w.engines.user_words(Added);
+        w.engines.remove_words(&words);
+        let words: Vec<_> = w.engines.user_words(Blocked).into_iter().filter(|w| w.text == u16s("角")).collect();
+        w.engines.remove_words(&words);
+        assert_eq!((w.words(Added), w.words(Blocked)), (vec![], vec!["拟好".to_string()]));
+        assert!(w.backup(BackupOp::Revert).ok);
+        assert_eq!((w.words(Added), w.words(Blocked)), (vec!["拟好".into()], vec!["拟好".into(), "角".into()]));
+        assert_eq!(record(&dir).pins.len(), pins);
+        assert!(!w.offered(PINYIN, "nihao").contains(&"拟好".to_string()));
     });
 }
 

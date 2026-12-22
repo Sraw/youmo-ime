@@ -20,12 +20,14 @@ import { shownBoard } from '../ime/KeyRules';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
+import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  commandGroupName, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
-import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, scrollAt, scrollToShow, SOFT, TEXT } from '../common/Look';
+import { CommandRow, CommandTabs } from '../common/CommandTabs';
+import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, scrollAt, SOFT, TEXT } from '../common/Look';
 
 // the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
 const RING = '#0A59F7';
@@ -36,12 +38,10 @@ const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
 // a key's 确定 refused (SwipePageDoor.tooLong), as Android and iOS say it
-const TOO_LONG = '所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。';
+const TOO_LONG = '所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。';
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
-// PanelRoom's SYSTEM_ROW: where the system does not say, its row is this tall (vp)
-const SYSTEM_ROW = 45;
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
 const SHOWN_BOARDS: Record<string, string> = {
   'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'EnglishNine': 'nine',
@@ -333,7 +333,7 @@ struct KeySwipesPage {
     const z = this.s.size;
     const sizes: SizeSettings = {
       heightFollow: z.heightFollow, height: z.height, sideFollow: z.sideFollow, side: z.side, bottomFollow: z.bottomFollow,
-      bottom: z.bottom.slice(0, 2), bottomFlush: z.bottom[2] === 1,
+      bottom: z.bottom.slice(0, 2), bottomFlush: z.bottom[2] === 1, bottomOver: z.bottomOver,
       text: { textSp: z.candidateTextSp, reading: optionIn(this.s.options, CANDIDATE_READING) },
       codeDp: z.codeRow === 'Embedded' ? codeStripDp(letters) : undefined
     };
@@ -1692,67 +1692,66 @@ struct KeySwipesPage {
     .width('100%')
   }
 
-  // what the keyboard does here, under their groups; one stored that it cannot (another platform's) stays shown, and says so
+  // what the keyboard does here, by its groups; one stored that it cannot (another platform's) stays shown, and says so
   private commandGroups(): SwipeCommandGroup[] {
-    if (this.petGesture() >= 0) {
-      return [{ group: '', commands: [''].concat(petActionsOffered(this.storedCommand())) }];
+    const groups = this.door?.commandGroups(this.mode === 'command-scroll', this.storedCommand()) ?? [];
+    if (this.petGesture() < 0) {
+      return groups;
     }
-    return this.door?.commandGroups(this.mode === 'command-scroll', this.storedCommand()) ?? [];
+    const pets = petActionsOffered(this.storedCommand());
+    return groups.map((g: SwipeCommandGroup): SwipeCommandGroup => {
+      return { group: g.group, commands: g.commands.filter((c: string) => pets.includes(c)) };
+    }).filter((g: SwipeCommandGroup) => g.commands.length > 0);
+  }
+
+  // '' while a scroll list's is added: nothing chosen before
+  private chosenCommand(): string {
+    return this.mode === 'command-scroll' ? '' : this.petGesture() >= 0 ? this.pet.commands[this.petGesture()] : this.wayEdit(this.mode.substring('command-'.length)).command;
+  }
+
+  private commanding(): boolean {
+    return this.mode.startsWith('command-') || this.petGesture() >= 0;
   }
 
   @Builder
-  commandForm() {
+  commandTabs() {
     Column() {
       Text(this.mode === 'command-scroll' ? '加命令…' : this.petGesture() >= 0 ? PET_GESTURES[this.petGesture()] : '命令')
-        .fontSize(22).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
-      ForEach(this.commandGroups(), (g: SwipeCommandGroup) => {
-        if (g.group !== '') {
-          Text(commandGroupName(g.group)).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium)
-            .margin({ top: 16, bottom: 4 }).id(`swipes-group-${g.group}`)
-            .accessibilityDescription('分组')
-            .onAppear(() => {
-              if (g.commands.some((c: string) => this.checked(c))) {
-                scrollToShow(this.getUIContext(), this.formScroller, `swipes-group-${g.group}`, 'swipes-scroll');
-              }
-            })
-        }
-        ForEach(g.commands, (command: string) => {
-          Row() {
-            Column({ space: 2 }) {
-              Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16)
-              if (command.length > 0 && command === this.storedCommand() && !this.doneHere(command)) {
-                Text(this.petGesture() >= 0 ? '鸿蒙上用不了，不做什么' : '鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
-              }
-            }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-            if (this.checked(command)) {
-              Text('✓').fontColor(BLUE)
-            }
-          }
-          .width('100%')
-          .padding({ top: 12, bottom: 12 })
-          .onClick(() => this.pickCommand(command))
-          .id(`swipes-command-${command.length > 0 ? command : 'none'}`)
-        }, (command: string) => command)
-      }, (g: SwipeCommandGroup) => g.group)
+        .fontSize(22).fontWeight(FontWeight.Medium).padding({ left: 24, right: 24, top: 16, bottom: 4 })
+      if (this.petGesture() >= 0) {
+        CommandRow({ name: '不做什么', chosen: this.chosenCommand() === '', pick: () => this.pickCommand('') })
+          .id('swipes-command-none')
+      }
+      Column() {
+        CommandTabs({
+          groups: this.commandGroups(), chosen: this.chosenCommand(), choice: this.mode !== 'command-scroll', ids: 'swipes',
+          note: (c: string) => c !== this.storedCommand() || this.doneHere(c) ? '' :
+            this.petGesture() >= 0 ? '鸿蒙上用不了，不做什么' : '鸿蒙上用不了，滑了当点按',
+          pick: (c: string) => this.pickCommand(c)
+        })
+      }
+      .width('100%')
+      .layoutWeight(1)
     }
     .alignItems(HorizontalAlign.Start)
-    .padding(24)
     .width('100%')
-  }
-
-  private checked(command: string): boolean {
-    return this.petGesture() >= 0 ? this.pet.commands[this.petGesture()] === command : this.mode !== 'command-scroll' &&
-      this.wayEdit(this.mode.substring('command-'.length)).command === command;
+    .layoutWeight(1)
   }
 
   // a list opened over a form begins at its top, and the form is left where it was: they share one Scroll
   @Monitor('mode')
   private onMode(m: IMonitor): void {
-    const form = (mode: string): boolean => mode === 'key' || mode === 'scroll';
+    // the commands' tabs cover the form, which stays as it is under them
+    const form = (mode: string): boolean => mode === 'key' || mode === 'scroll' || mode.startsWith('command-');
     const was = m.value<string>()?.before ?? 'page';
     if (was === 'page' || this.mode === 'page') {
+      return;
+    }
+    if (form(was) && form(this.mode)) {
+      if (this.commanding()) {
+        // a field of the form's under the tabs would keep the keyboard up
+        this.getUIContext().getFocusController().clearFocus();
+      }
       return;
     }
     if (form(was)) {
@@ -1891,17 +1890,19 @@ struct KeySwipesPage {
             } else if (this.mode === 'scroll') {
               this.scrollButtons()
             }
+            if (this.commanding()) {
+              this.commandTabs()
+            }
             Scroll(this.formScroller) {
-              if (this.mode === 'key') {
-                this.keyForm()
-              } else if (this.mode === 'scroll') {
+              if (this.mode === 'scroll' || this.mode === 'command-scroll') {
                 this.scrollForm()
               } else if (this.mode.startsWith('vars-')) {
                 this.variablesForm()
-              } else {
-                this.commandForm()
+              } else if (this.petGesture() < 0) {
+                this.keyForm()
               }
             }
+            .visibility(this.commanding() ? Visibility.None : Visibility.Visible)
             .width('100%')
             .layoutWeight(1)
             .align(Alignment.Top)

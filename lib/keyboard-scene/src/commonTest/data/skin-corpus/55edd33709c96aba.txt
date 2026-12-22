@@ -1,0 +1,269 @@
+platform	plain	12582912
+file	file
+in	extension.json	e6da578dcf409980
+in	stylesheets/t1.json	90da86c6e3a544b6
+in	stylesheets/t2.json	90da86c6e3a544b6
+in	stylesheets/t3.json	90da86c6e3a544b6
+in	stylesheets/t4.json	90da86c6e3a544b6
+in	stylesheets/t5.json	90da86c6e3a544b6
+in	stylesheets/t6.json	90da86c6e3a544b6
+in	stylesheets/t7.json	90da86c6e3a544b6
+in	stylesheets/t8.json	90da86c6e3a544b6
+in	stylesheets/t9.json	90da86c6e3a544b6
+in	stylesheets/t10.json	90da86c6e3a544b6
+in	stylesheets/t11.json	90da86c6e3a544b6
+in	stylesheets/t12.json	90da86c6e3a544b6
+in	stylesheets/t13.json	90da86c6e3a544b6
+in	stylesheets/t14.json	90da86c6e3a544b6
+in	stylesheets/t15.json	90da86c6e3a544b6
+in	stylesheets/t16.json	90da86c6e3a544b6
+in	stylesheets/t17.json	90da86c6e3a544b6
+in	stylesheets/t18.json	90da86c6e3a544b6
+in	stylesheets/t19.json	90da86c6e3a544b6
+in	stylesheets/t20.json	90da86c6e3a544b6
+in	stylesheets/t21.json	90da86c6e3a544b6
+in	stylesheets/t22.json	90da86c6e3a544b6
+in	stylesheets/t23.json	90da86c6e3a544b6
+in	stylesheets/t24.json	90da86c6e3a544b6
+in	stylesheets/t25.json	90da86c6e3a544b6
+in	stylesheets/t26.json	90da86c6e3a544b6
+in	stylesheets/t27.json	90da86c6e3a544b6
+in	stylesheets/t28.json	90da86c6e3a544b6
+in	stylesheets/t29.json	90da86c6e3a544b6
+in	stylesheets/t30.json	90da86c6e3a544b6
+in	stylesheets/t31.json	90da86c6e3a544b6
+in	stylesheets/t32.json	90da86c6e3a544b6
+in	stylesheets/t33.json	90da86c6e3a544b6
+in	stylesheets/t34.json	90da86c6e3a544b6
+in	stylesheets/t35.json	90da86c6e3a544b6
+in	stylesheets/t36.json	90da86c6e3a544b6
+in	stylesheets/t37.json	90da86c6e3a544b6
+in	stylesheets/t38.json	90da86c6e3a544b6
+in	stylesheets/t39.json	90da86c6e3a544b6
+in	stylesheets/t40.json	90da86c6e3a544b6
+in	stylesheets/t41.json	90da86c6e3a544b6
+in	stylesheets/t42.json	90da86c6e3a544b6
+in	stylesheets/t43.json	90da86c6e3a544b6
+in	stylesheets/t44.json	90da86c6e3a544b6
+in	stylesheets/t45.json	90da86c6e3a544b6
+in	stylesheets/t46.json	90da86c6e3a544b6
+in	stylesheets/t47.json	90da86c6e3a544b6
+in	stylesheets/t48.json	90da86c6e3a544b6
+in	stylesheets/t49.json	90da86c6e3a544b6
+in	stylesheets/t50.json	90da86c6e3a544b6
+in	stylesheets/t51.json	90da86c6e3a544b6
+in	stylesheets/t52.json	90da86c6e3a544b6
+in	stylesheets/t53.json	90da86c6e3a544b6
+in	stylesheets/t54.json	90da86c6e3a544b6
+in	stylesheets/t55.json	90da86c6e3a544b6
+in	stylesheets/t56.json	90da86c6e3a544b6
+in	stylesheets/t57.json	90da86c6e3a544b6
+in	stylesheets/t58.json	90da86c6e3a544b6
+in	stylesheets/t59.json	90da86c6e3a544b6
+in	stylesheets/t60.json	90da86c6e3a544b6
+in	stylesheets/t61.json	90da86c6e3a544b6
+in	stylesheets/t62.json	90da86c6e3a544b6
+in	stylesheets/t63.json	90da86c6e3a544b6
+in	stylesheets/t64.json	90da86c6e3a544b6
+in	stylesheets/t65.json	90da86c6e3a544b6
+in	stylesheets/t66.json	90da86c6e3a544b6
+in	stylesheets/t67.json	90da86c6e3a544b6
+in	stylesheets/t68.json	90da86c6e3a544b6
+in	stylesheets/t69.json	90da86c6e3a544b6
+in	stylesheets/t70.json	90da86c6e3a544b6
+in	stylesheets/t71.json	90da86c6e3a544b6
+in	stylesheets/t72.json	90da86c6e3a544b6
+in	stylesheets/t73.json	90da86c6e3a544b6
+in	stylesheets/t74.json	90da86c6e3a544b6
+in	stylesheets/t75.json	90da86c6e3a544b6
+in	stylesheets/t76.json	90da86c6e3a544b6
+in	stylesheets/t77.json	90da86c6e3a544b6
+in	stylesheets/t78.json	90da86c6e3a544b6
+in	stylesheets/t79.json	90da86c6e3a544b6
+in	stylesheets/t80.json	90da86c6e3a544b6
+in	stylesheets/t81.json	90da86c6e3a544b6
+in	stylesheets/t82.json	90da86c6e3a544b6
+in	stylesheets/t83.json	90da86c6e3a544b6
+in	stylesheets/t84.json	90da86c6e3a544b6
+in	stylesheets/t85.json	90da86c6e3a544b6
+in	stylesheets/t86.json	90da86c6e3a544b6
+in	stylesheets/t87.json	90da86c6e3a544b6
+in	stylesheets/t88.json	90da86c6e3a544b6
+in	stylesheets/t89.json	90da86c6e3a544b6
+in	stylesheets/t90.json	90da86c6e3a544b6
+in	stylesheets/t91.json	90da86c6e3a544b6
+in	stylesheets/t92.json	90da86c6e3a544b6
+in	stylesheets/t93.json	90da86c6e3a544b6
+in	stylesheets/t94.json	90da86c6e3a544b6
+in	stylesheets/t95.json	90da86c6e3a544b6
+in	stylesheets/t96.json	90da86c6e3a544b6
+in	stylesheets/t97.json	90da86c6e3a544b6
+in	stylesheets/t98.json	90da86c6e3a544b6
+in	stylesheets/t99.json	90da86c6e3a544b6
+in	stylesheets/t100.json	90da86c6e3a544b6
+in	stylesheets/t101.json	90da86c6e3a544b6
+in	stylesheets/t102.json	90da86c6e3a544b6
+in	stylesheets/t103.json	90da86c6e3a544b6
+in	stylesheets/t104.json	90da86c6e3a544b6
+in	stylesheets/t105.json	90da86c6e3a544b6
+in	stylesheets/t106.json	90da86c6e3a544b6
+in	stylesheets/t107.json	90da86c6e3a544b6
+in	stylesheets/t108.json	90da86c6e3a544b6
+in	stylesheets/t109.json	90da86c6e3a544b6
+in	stylesheets/t110.json	90da86c6e3a544b6
+in	stylesheets/t111.json	90da86c6e3a544b6
+in	stylesheets/t112.json	90da86c6e3a544b6
+in	stylesheets/t113.json	90da86c6e3a544b6
+in	stylesheets/t114.json	90da86c6e3a544b6
+in	stylesheets/t115.json	90da86c6e3a544b6
+in	stylesheets/t116.json	90da86c6e3a544b6
+in	stylesheets/t117.json	90da86c6e3a544b6
+in	stylesheets/t118.json	90da86c6e3a544b6
+in	stylesheets/t119.json	90da86c6e3a544b6
+in	stylesheets/t120.json	90da86c6e3a544b6
+in	stylesheets/t121.json	90da86c6e3a544b6
+in	stylesheets/t122.json	90da86c6e3a544b6
+in	stylesheets/t123.json	90da86c6e3a544b6
+in	stylesheets/t124.json	90da86c6e3a544b6
+in	stylesheets/t125.json	90da86c6e3a544b6
+in	stylesheets/t126.json	90da86c6e3a544b6
+in	stylesheets/t127.json	90da86c6e3a544b6
+in	stylesheets/t128.json	90da86c6e3a544b6
+in	stylesheets/t129.json	90da86c6e3a544b6
+in	stylesheets/t130.json	90da86c6e3a544b6
+in	stylesheets/t131.json	90da86c6e3a544b6
+in	stylesheets/t132.json	90da86c6e3a544b6
+in	stylesheets/t133.json	90da86c6e3a544b6
+in	stylesheets/t134.json	90da86c6e3a544b6
+in	stylesheets/t135.json	90da86c6e3a544b6
+in	stylesheets/t136.json	90da86c6e3a544b6
+in	stylesheets/t137.json	90da86c6e3a544b6
+in	stylesheets/t138.json	90da86c6e3a544b6
+in	stylesheets/t139.json	90da86c6e3a544b6
+in	stylesheets/t140.json	90da86c6e3a544b6
+in	stylesheets/t141.json	90da86c6e3a544b6
+in	stylesheets/t142.json	90da86c6e3a544b6
+in	stylesheets/t143.json	90da86c6e3a544b6
+in	stylesheets/t144.json	90da86c6e3a544b6
+in	stylesheets/t145.json	90da86c6e3a544b6
+in	stylesheets/t146.json	90da86c6e3a544b6
+in	stylesheets/t147.json	90da86c6e3a544b6
+in	stylesheets/t148.json	90da86c6e3a544b6
+in	stylesheets/t149.json	90da86c6e3a544b6
+in	stylesheets/t150.json	90da86c6e3a544b6
+in	stylesheets/t151.json	90da86c6e3a544b6
+in	stylesheets/t152.json	90da86c6e3a544b6
+in	stylesheets/t153.json	90da86c6e3a544b6
+in	stylesheets/t154.json	90da86c6e3a544b6
+in	stylesheets/t155.json	90da86c6e3a544b6
+in	stylesheets/t156.json	90da86c6e3a544b6
+in	stylesheets/t157.json	90da86c6e3a544b6
+in	stylesheets/t158.json	90da86c6e3a544b6
+in	stylesheets/t159.json	90da86c6e3a544b6
+in	stylesheets/t160.json	90da86c6e3a544b6
+in	stylesheets/t161.json	90da86c6e3a544b6
+in	stylesheets/t162.json	90da86c6e3a544b6
+in	stylesheets/t163.json	90da86c6e3a544b6
+in	stylesheets/t164.json	90da86c6e3a544b6
+in	stylesheets/t165.json	90da86c6e3a544b6
+in	stylesheets/t166.json	90da86c6e3a544b6
+in	stylesheets/t167.json	90da86c6e3a544b6
+in	stylesheets/t168.json	90da86c6e3a544b6
+in	stylesheets/t169.json	90da86c6e3a544b6
+in	stylesheets/t170.json	90da86c6e3a544b6
+in	stylesheets/t171.json	90da86c6e3a544b6
+in	stylesheets/t172.json	90da86c6e3a544b6
+in	stylesheets/t173.json	90da86c6e3a544b6
+in	stylesheets/t174.json	90da86c6e3a544b6
+in	stylesheets/t175.json	90da86c6e3a544b6
+in	stylesheets/t176.json	90da86c6e3a544b6
+in	stylesheets/t177.json	90da86c6e3a544b6
+in	stylesheets/t178.json	90da86c6e3a544b6
+in	stylesheets/t179.json	90da86c6e3a544b6
+in	stylesheets/t180.json	90da86c6e3a544b6
+in	stylesheets/t181.json	90da86c6e3a544b6
+in	stylesheets/t182.json	90da86c6e3a544b6
+in	stylesheets/t183.json	90da86c6e3a544b6
+in	stylesheets/t184.json	90da86c6e3a544b6
+in	stylesheets/t185.json	90da86c6e3a544b6
+in	stylesheets/t186.json	90da86c6e3a544b6
+in	stylesheets/t187.json	90da86c6e3a544b6
+in	stylesheets/t188.json	90da86c6e3a544b6
+in	stylesheets/t189.json	90da86c6e3a544b6
+in	stylesheets/t190.json	90da86c6e3a544b6
+in	stylesheets/t191.json	90da86c6e3a544b6
+in	stylesheets/t192.json	90da86c6e3a544b6
+in	stylesheets/t193.json	90da86c6e3a544b6
+in	stylesheets/t194.json	90da86c6e3a544b6
+in	stylesheets/t195.json	90da86c6e3a544b6
+in	stylesheets/t196.json	90da86c6e3a544b6
+in	stylesheets/t197.json	90da86c6e3a544b6
+in	stylesheets/t198.json	90da86c6e3a544b6
+in	stylesheets/t199.json	90da86c6e3a544b6
+in	stylesheets/t200.json	90da86c6e3a544b6
+===
+name	t1
+note	LAYOUT
+note	PANELS
+note	MORE_THEMES
+xml	3469
+<?xml version="1.0" encoding="UTF-8"?>
+<theme xmlns="https://youmo-ime/theme/4" name="t1" variants="light" version="4.0">
+  <meta version="1" min-app="0.6.0"/>
+  <colors>
+    <color name="background" value="#ffffff"/>
+    <color name="bar" value="#ffffff"/>
+    <color name="keyboard" value="#ffffff"/>
+    <color name="key" value="#808080"/>
+    <color name="keyText" value="#111111"/>
+    <color name="candidateText" value="#111111"/>
+    <color name="candidateLabel" value="alpha(#111111, 70%)"/>
+    <color name="candidateComment" value="alpha(#111111, 70%)"/>
+    <color name="altKey" value="#808080"/>
+    <color name="altKeyText" value="#111111"/>
+    <color name="accentKey" value="#808080"/>
+    <color name="accentKeyText" value="#111111"/>
+    <color name="keyPressHighlight" value="#1f000000"/>
+    <color name="keyShadow" value="#33000000"/>
+    <color name="popupBackground" value="#808080"/>
+    <color name="popupText" value="#111111"/>
+    <color name="spaceBar" value="#808080"/>
+    <color name="divider" value="alpha(#111111, 12%)"/>
+    <color name="clipboardEntry" value="#808080"/>
+    <color name="genericActiveBackground" value="#111111"/>
+    <color name="genericActiveForeground" value="#ffffff"/>
+    <color name="keyBorder" value="transparent"/>
+    <color name="keyHint" value="alpha(#111111, 60%)"/>
+    <color name="toolbarIcon" value="#111111"/>
+    <color name="first" value="#111111"/>
+  </colors>
+  <style select="keyboard" fill="@keyboard"/>
+  <style select="bar" fill="@bar"/>
+  <style select="panel" fill="@keyboard"/>
+  <style select="key" radius="0" border="none" shadow="none" color="@keyText" icon-color="@keyText" press="tint" inset="2dp 2dp"/>
+  <style select="@compact key" inset="1dp 2dp"/>
+  <style select="key:pressed" overlay="@keyPressHighlight"/>
+  <style select="key" fill="#808080"/>
+  <style select="key:pressed" fill="#808080" overlay="@keyPressHighlight"/>
+  <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>
+  <style select="candidate" color="@candidateText"/>
+  <style select="candidate:first" color="@first"/>
+  <style select="candidate label" color="@candidateLabel"/>
+  <style select="candidate comment" color="@candidateComment"/>
+  <style select="candidates-divider" fill="transparent"/>
+  <style select="candidates-panel" fill="@keyboard"/>
+  <style select="preedit" color="@keyText" cursor-color="@first"/>
+  <style select="toolbar" icon-color="@toolbarIcon"/>
+  <style select="toolbar:selected" icon-color="@first"/>
+  <style select="preview" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup" fill="@popupBackground" radius="6dp" shadow="0 2dp 6dp #33000000" color="@popupText"/>
+  <style select="popup:selected" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="menu" fill="@popupBackground" radius="6dp" color="@popupText" icon-color="@popupText"/>
+  <style select="menu:selected" fill="@genericActiveBackground" color="@genericActiveForeground" icon-color="@genericActiveForeground"/>
+  <style select="clipboard" fill="@clipboardEntry" color="@keyText"/>
+  <style select="picker categories" fill="@altKey" color="@altKeyText"/>
+  <style select="picker:selected categories" fill="@genericActiveBackground" color="@genericActiveForeground"/>
+  <style select="editing" fill="@altKey"/>
+  <style select="voice mic" fill="@first" icon-color="@genericActiveForeground"/>
+</theme>
+

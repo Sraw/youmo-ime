@@ -4,12 +4,10 @@
 use crate::files::Kept;
 use std::io;
 use std::path::PathBuf;
-use youmo_host::quickphrase_book::{DIR, MAX_CONTENT, MINE, QuickPhraseBook, QuickPhraseEntry, USED, files};
+pub use youmo_host::quickphrase_book::BUILT_IN;
+use youmo_host::quickphrase_book::{DIR, MAX_CONTENT, MINE, QuickPhraseBook, QuickPhraseEntry, USED, disable, files};
 use youmo_host::quickphrase_store::{Imported, QuickPhraseStore, Removed};
 use youmo_host::quickphrase_table::QuickPhraseTable;
-
-/// The app's own tables, each of which can be turned off.
-pub const BUILT_IN: [&str; 3] = ["emoji.mb", "emoji-eac.mb", "latex.mb"];
 
 object! {
     #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -233,10 +231,6 @@ impl Phrases {
             }
         })
     }
-}
-
-fn disable(name: &str) -> String {
-    format!("{name}.disable")
 }
 
 #[cfg(test)]

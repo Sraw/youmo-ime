@@ -36,7 +36,7 @@ final class ClipboardPanel: UIView {
         keep: { [weak self] text in
             guard let self else { return .failed }
             var kept = false
-            let done = self.change { kept = try $0.add(text: ClipSettings.kept(text), now: ClipStore.now, limit: Int32(self.settings.limit)) }
+            let done = self.change { kept = try $0.add(text: text, now: ClipStore.now, limit: Int32(self.settings.limit)) }
             return !done ? .failed : kept ? .kept : .refused
         },
         say: { [weak self] in self?.host.say($0, nil) },
@@ -177,7 +177,12 @@ final class ClipboardPanel: UIView {
 
     /// The copy just made is wanted under the finger.
     private func copied() {
-        guard search == nil, split == nil, sheet == nil else { return load() }
+        guard search == nil, split == nil, sheet == nil else {
+            load()
+            // the cards shown are the list's: a tap after the sheet is on the one it shows
+            list?.reloadData()
+            return
+        }
         choose(favorites: false)
     }
 
@@ -729,6 +734,7 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
             let i = UInt32(at.item)
             pick(picked.contains(i) ? picked.filter { $0 != i } : picked + [i])
         } else {
+            guard (search == nil ? cards.indices : hits.indices).contains(at.item) else { return }
             paste(search == nil ? cards[at.item].id : hits[at.item].id)
         }
     }

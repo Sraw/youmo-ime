@@ -85,6 +85,8 @@ pub struct PackListener {
     pub(crate) unsaved: AtomicUsize,
     // learning set aside unread since the last take ([ErrorKind::KeptAside])
     pub(crate) kept_aside: AtomicUsize,
+    // something learned or a list refused by the disk since the last take
+    unkept: AtomicBool,
     // whose address book rides in the backups ([address_backups]); none on memory alone
     user_dir: Option<PathBuf>,
 }
@@ -113,6 +115,7 @@ impl EngineListener for PackListener {
     fn on_error(&self, kind: ErrorKind, message: String) {
         if kind == ErrorKind::Unsaved {
             self.unsaved.fetch_add(1, Ordering::Relaxed);
+            self.unkept.store(true, Ordering::Relaxed);
         }
         if kind == ErrorKind::KeptAside {
             self.kept_aside.fetch_add(1, Ordering::Relaxed);
@@ -121,6 +124,7 @@ impl EngineListener for PackListener {
     }
 
     fn unkept(&self) {
+        self.unkept.store(true, Ordering::Relaxed);
         self.keep(Level::Warn, "learning not kept", "");
     }
 
@@ -584,6 +588,7 @@ impl Typist {
             logs: Mutex::new(VecDeque::new()),
             unsaved: AtomicUsize::new(0),
             kept_aside: AtomicUsize::new(0),
+            unkept: AtomicBool::new(false),
             user_dir: user_dir.map(Path::to_path_buf),
         });
         if let Some(d) = &waiting {
@@ -727,6 +732,11 @@ impl Typist {
     /// A layout's own groups of the letters, whose codes pinyin then reads; None for the app's keyboards. Not mid-word.
     pub fn set_own_keys(&self, own: Option<Vec<String>>) -> Result<(), String> {
         self.told([self.host.set_own_keys(self.time(), own)]).map(|_| ())
+    }
+
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word.
+    pub fn set_sentence_caps(&self, on: bool) -> Result<(), String> {
+        self.told([self.host.set_sentence_caps(self.time(), on)]).map(|_| ())
     }
 
     fn has(&self, file: &str) -> bool {
@@ -1141,6 +1151,12 @@ impl Typist {
     /// told, once.
     pub fn take_kept_aside(&self) -> bool {
         self.listener.kept_aside.swap(0, Ordering::Relaxed) > 0
+    }
+
+    /// Whether something learned or a list of the user's was refused by the disk since the last ask (Android's
+    /// `learningUnkept`): the user is to be told, once.
+    pub fn take_unkept(&self) -> bool {
+        self.listener.unkept.swap(false, Ordering::Relaxed)
     }
 
     /// Unicode input open: characters by code or name; nothing happens without its data ([host::CHAR_SELECT]).

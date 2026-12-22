@@ -2,7 +2,7 @@
 # 候选词注音 measured (ime-eval readings): 500 words of chat, the 400 commonest in pinyin-chat.tsv's
 # texts (LCCC, MIT; see that file) and the 100 commonest with a character of several readings, each
 # read as 《现代汉语词典》 (7th ed.) has it, checked by hand; 一 and 不 in their own tones (yī, bù), as the
-# candidates show them. A release reads 98% of them right or better.
+# candidates show them; then a few words a 儿 that means child ends. A release reads 98% of them right or better.
 知道	zhī dào
 我们	wǒ men
 就是	jiù shì
@@ -503,3 +503,9 @@
 第一	dì yī
 那就	nà jiù
 不在	bù zài
+小女儿	xiǎo nǚ ér
+试管婴儿	shì guǎn yīng ér
+好男儿	hǎo nán ér
+幸运儿	xìng yùn ér
+弄潮儿	nòng cháo ér
+小儿	xiǎo ér

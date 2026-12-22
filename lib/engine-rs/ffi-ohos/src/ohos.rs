@@ -669,6 +669,12 @@ impl Engine {
         self.typist.set_own_keys(groups).map_err(failed)
     }
 
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word.
+    #[napi(catch_unwind)]
+    pub fn set_sentence_caps(&self, on: bool) -> Result<()> {
+        self.typist.set_sentence_caps(on).map_err(failed)
+    }
+
     /// True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
     /// can be written: close it and open another, which reads the learning there.
     #[napi(catch_unwind)]

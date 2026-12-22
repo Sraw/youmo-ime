@@ -334,7 +334,10 @@ class KotlinHost(
         // a key on other own groups than the ones typed on commits the code first, as Return does, rather than losing it
         // with the remade session; a key before it (Backspace, space, a syllable) still belongs to the old groups
         val own = EngineState.ownKeys
-        if (this is HostSeam.Rust) tellQuickPhraseHooks()
+        if (this is HostSeam.Rust) {
+            tellQuickPhraseHooks()
+            tellSentenceCaps()
+        }
         val unicode = KeySyms.toUnicode(sym)
         val turn = bridge.turnAt(own, unicode)
         if (turn == OwnKeysTurn.Step.COMMIT_AND_TURN) commitCode()
@@ -452,6 +455,7 @@ class KotlinHost(
                 tick = null
                 tickAt = null
                 quickPhraseHooksTold = null
+                sentenceCapsTold = null
                 // the host holds the engine: let go first; its close throwing (the Rust host's door refusing) closes the engine all the same
                 runCatching { core?.close() }.onFailure { Timber.e(it, "the host did not close") }
                 core = null
@@ -574,6 +578,7 @@ class KotlinHost(
         step("its making") { told(HostOut(false, made, null)) }
         step("the platform's facts") { told(door.setPlatformFacts(bridge.nineKeys(), bridge.hasWubi98())) }
         step("the own keys") { told(door.setOwnKeys(EngineState.ownKeys)) }
+        step("the sentence capitals") { seam.tellSentenceCaps() }
         step("quick input's hooks") { seam.tellQuickPhraseHooks() }
         return seam
     }
@@ -648,6 +653,19 @@ class KotlinHost(
             Timber.e(e, "quick phrases unread")
             dataUnreadable()
         }
+    }
+
+    private var sentenceCapsTold: Boolean? = null
+
+    // told where it changed, not over a word being typed: the engine's session is made anew
+    private fun HostSeam.Rust.tellSentenceCaps() {
+        val now = AppPrefs.getInstance().keyboard.englishAutoCaps.getValue()
+        if (now == sentenceCapsTold || !isEmpty()) return
+        val taken = guard(false) {
+            told(door.setSentenceCaps(now))
+            true
+        }
+        if (taken) sentenceCapsTold = now
     }
 
     // the settings quick input reads at its keys, told where they changed

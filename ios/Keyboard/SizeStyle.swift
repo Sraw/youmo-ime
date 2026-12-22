@@ -4,7 +4,7 @@ import UIKit
 /// (ffi-ios sizes_door.rs).
 struct SizeStyle: Equatable {
     var sizes = SizeSettings(heightFollow: true, height: [30, 49], sideFollow: true, side: [0, 0], bottomFollow: true,
-                             bottom: [0, 0])
+                             bottom: [0, 0], bottomFlush: false)
     var textSp: Int32 = 20
     /// The engine's CandidateReading: Off, Pinyin, Zhuyin.
     var reading = "Off"
@@ -31,7 +31,8 @@ struct SizeStyle: Equatable {
                              height: pair("keyboard_height_percent", 30, 49),
                              sideFollow: on("keyboard_side_padding_follow_theme"), side: pair("keyboard_side_padding", 0, 0),
                              bottomFollow: on("keyboard_bottom_padding_follow_theme"),
-                             bottom: pair("keyboard_bottom_padding", 0, 0))
+                             bottom: pair("keyboard_bottom_padding", 0, 0),
+                             bottomFlush: number("keyboard_bottom_flush", 0) == 1)
         textSp = Int32(min(max(number("candidate_text_size", 20), 14), 28))
         reading = EngineOptions.set(["CandidateReading"], in: store)["CandidateReading"] ?? "Off"
         codeRow = store?.string(forKey: "code_row_style") ?? "Floating"

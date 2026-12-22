@@ -447,12 +447,15 @@ impl KeyTouches {
 
     /// [fingers]: every one down now, this too.
     pub fn down(&self, id: i32, x: f32, y: f32, fingers: Vec<i32>, time: i64, now: i64) -> i64 {
-        lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live))
+        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live)))
     }
 
     /// An event of one finger with no places between.
     pub fn moved(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
-        lock(&self.0).told(now, |t, live| t.moved(&[Pointer { id, x, y }], &[], time, live))
+        crate::panics::calm(
+            || -1,
+            || lock(&self.0).told(now, |t, live| t.moved(&[Pointer { id, x, y }], &[], time, live)),
+        )
     }
 
     /// An event: [fingers] where it has them, [past] the places since the last event, the older first.
@@ -460,11 +463,11 @@ impl KeyTouches {
         let at = |points: Vec<TouchPoint>| -> Vec<Pointer> {
             points.into_iter().map(|p| Pointer { id: p.id, x: p.x, y: p.y }).collect()
         };
-        lock(&self.0).told(now, |t, live| t.moved(&at(fingers), &at(past), time, live))
+        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.moved(&at(fingers), &at(past), time, live)))
     }
 
     pub fn up(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
-        lock(&self.0).told(now, |t, live| t.up(id, x, y, time, live))
+        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.up(id, x, y, time, live)))
     }
 
     /// The system took the finger: nothing typed by it.
@@ -478,7 +481,7 @@ impl KeyTouches {
     }
 
     pub fn wake(&self, now: i64) -> i64 {
-        lock(&self.0).told(now, Touches::wake)
+        crate::panics::calm(|| -1, || lock(&self.0).told(now, Touches::wake))
     }
 
     /// A screen reader's actions on [key] (a number [KeyTouches::keys] gave): each way whose swipe runs something now.

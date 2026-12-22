@@ -2833,7 +2833,7 @@ importOrder	17179869184,-1,-1,-1,4294967297,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	sp:ziranma	z	
 from	qp	d	打人/da\u0020ren=5/0/5 打任/da\u0020ren=2/0/5 打人打人打任/da\u0020ren\u0020da\u0020ren\u0020da\u0020ren=2/0/15
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 row	7	qp	jia'ni	是	价你/jia\u0020ni	B	0	~
 214	commit	81
 state	true	8	0
@@ -2969,7 +2969,7 @@ importOrder	-1,21474836481,-1,-1,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	zy:nine	s	
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	s	市事/shi\u0020shi=2/0/6
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 row	1	tb:wbx	gg	~	在家/~	B	0	在家
 row	41	tb:wbx	ab	~	工作/~	A	0	在家
 row	2	tb:wbx	~	中国	在家/~ 工作/~	A	2	~
@@ -3069,7 +3069,7 @@ kept	qp	jx/-/家笑/~ jiax/-/价笑/jia\u0020xiao jia'ni/-/加你/jia\u0020ni
 231	undo	true
 state	true	8	0
 c51	u=0,0,0,0,0,0 k=0,0,0,0,0,0 f=0,0,0,0,0,0 n=0,0,0,0,0,0 s=0/0,0/0,0/0,0/0,0/0,0/0 sp=0,0,0,0,0,0 first=-,-,-,-,- pin=- used= blocked=要
-c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi blocked=
+c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,1,0,1,1,1,1,1,1,1
 isWord	0,0,0,0,0,0,0,0,0,0
@@ -3107,7 +3107,7 @@ importOrder	4294967296,25769803776,38654705664,-1,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	z	种钟/zhong\u0020zhong=2/0/10
 from	sp:ziranma	t	天名/tian\u0020ming=5/0/8
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 row	1	qp	shi	~	是/shi	H	1	是
 row	13	qp	jn	是	家泥/jia\u0020ni	A	0	加你
 row	10	qp	shijn	~	是/shi 家泥/jia\u0020ni	H	0	~
@@ -3241,7 +3241,7 @@ importOrder	21474836480,12884901888,-1,-1,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,zhong\u0020zhong,-,-,-,-,-,-,-,-
 from	qp	j	家泥/jia\u0020ni=1/2/5 价笑/jia\u0020xiao=2/0/7
 from	zy:nine	z	
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 244	keyed	-
 state	true	8	0
 c34	u=2,2,0,0,0 k=0,0,0,0,0 f=71,33,0,0,0 n=1,1,0,0,0 s=0/0,2/0,0/0,1/2,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=家笑/~ used=价笑/jia\u0020xiao,家笑/jia\u0020xiao blocked=
@@ -3298,7 +3298,7 @@ ranked	0/打任:DICTIONARY:0:1 3/家笑:ALONE:3:0 1/田名:ALONE:0:0 5/气:ALONE
 rest	3/家笑:USED:3:0 4/价笑:USED:3:0 0/打任:DICTIONARY:0:0 1/田名:DICTIONARY:0:0 5/气:DICTIONARY:0:0 2/中中:IMPORTED:0:0
 248	rank	-
 state	true	8	0
-c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,1/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi blocked=
+c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,1/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi blocked=
 c19	u=0,4,0,0,0 k=0,0,0,0,0 f=0,18,0,0,0 n=0,1,0,0,0 s=0/0,1/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=大小泥/da\u0020xiao\u0020ni blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,1,0,1,1,1,1,1,1,1,1
@@ -3374,7 +3374,7 @@ importOrder	-1,4294967297,-1,-1,-1,8589934592,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	z	种钟/zhong\u0020zhong=3/0/10
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 row	1	tb:wbx	g	~	要/~	B	0	~
 row	1	tb:wbx	a	~	工/~	A	0	工
 254	keyed	103
@@ -3507,7 +3507,7 @@ importOrder	-1,-1,-1,47244640256,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	
 from	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm		家笑/jia\u0020xiao=1/3/7 价笑/jia\u0020xiao=4/0/7
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 row	1	qp	jiax	中国	价/jia 笑/xiao	A	0	价笑
 row	1	qp	jx	笑	价/jia 笑/xiao	A	0	价笑
 row	2	qp	jiaxjx	中国	价/jia 笑/xiao 价/jia 笑/xiao	C	3	~
@@ -3637,7 +3637,7 @@ importOrder	-1,-1,-1,25769803778,34359738369,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	qp	s	市事/shi\u0020shi=2/0/6
 from	zy:nine	j	
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni
 ranked	2/田明:PINNED:1:0 0/好:ALONE:0:1 1/市事:ALONE:0:0 4/天名:USED:1:0 3/中中:DICTIONARY:0:0 5/打人:DICTIONARY:0:0 6/田名:DICTIONARY:0:0
 rest	2/田明:USED:1:0 4/天名:USED:1:0 0/好:DICTIONARY:0:0 1/市事:DICTIONARY:0:0 3/中中:DICTIONARY:0:0 5/打人:DICTIONARY:0:0 6/田名:DICTIONARY:0:0
 274	rank	-
@@ -3766,7 +3766,7 @@ importOrder	-1,-1,-1,17179869184,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm		
 from	qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz		打小你/da\u0020xiao\u0020ni=2/0/8
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 284	undo	true
 state	true	8	0
 c44	u=0,0,0,0,0,0 k=0,0,0,0,0,0 f=0,0,0,0,0,0 n=0,0,0,0,0,0 s=0/0,0/0,0/0,0/0,0/0,0/0 sp=1,1,1,0,0,0 first=-,-,-,-,- pin=- used= blocked=
@@ -3784,7 +3784,7 @@ rest	1/家笑:USED:4:0 6/家笑:USED:4:0 3/价笑:USED:1:0 2/加你:DICTIONARY:0
 285	rank	-
 state	true	8	0
 c51	u=0,0,0,0,0,0 k=0,0,0,0,0,0 f=0,0,0,0,0,0 n=0,0,0,0,0,0 s=0/0,0/0,0/0,0/0,0/0,0/0 sp=0,0,0,0,0,0 first=-,-,-,-,- pin=- used= blocked=式,要
-c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,1/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi blocked=
+c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,1/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,0,0,1,1,0,1,1,1,1,1
 isWord	0,0,0,0,0,0,0,0,0,0,0
@@ -3902,7 +3902,7 @@ importOrder	-1,-1,8589934592,51539607554,21474836481,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-
 from	sp:ziranma	z	
 from	qp	d	打人/da\u0020ren=5/0/5 打任/da\u0020ren=2/0/5 打人打人打任/da\u0020ren\u0020da\u0020ren\u0020da\u0020ren=2/0/15
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 ranked	0/工:DICTIONARY:0:1 1/是:ALONE:0:0 4/价笑:USED:4:0 3/家笑:USED:2:0 2/式:DICTIONARY:0:0
 rest	4/价笑:USED:4:0 3/家笑:USED:2:0 0/工:DICTIONARY:0:0 2/式:DICTIONARY:0:0 1/是:IMPORTED:0:0
 294	rank	-
@@ -4013,7 +4013,7 @@ kept	sp:ziranma	tnm/-/田明/tian\u0020ming tm/-/田明/tian\u0020ming
 row	7	zy:nine	shi	是	是/shi	A	1	是
 302	commit	123
 state	true	10	0
-c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,0/0,4/0 sp=1,1,0,1,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi blocked=
+c8	u=1,0,0,0,0 k=0,0,0,0,0 f=84,0,0,0,0 n=1,0,0,0,0 s=2/0,0/0,0/0,0/0,4/0 sp=1,1,0,1,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi blocked=
 c19	u=0,4,0,0,0 k=0,0,0,0,0 f=0,18,0,0,0 n=0,1,0,0,0 s=0/0,1/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=大小泥/da\u0020xiao\u0020ni blocked=
 mineOrder	-1,-1,-1,-1,-1,97,-1,-1,-1,-1,-1
 knows	1,1,1,1,1,1,1,1,1,1,1
@@ -4035,7 +4035,7 @@ importOrder	47244640256,-1,-1,4294967296,25769803776,38654705664,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	zy:nine	s	
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	s	市事/shi\u0020shi=2/0/6
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 ranked	0/天名:DICTIONARY:0:1 1/种钟:FLOORED:4:0 5/中种:ALONE:2:0 6/中中:ALONE:1:0 2/家:ALONE:0:0 4/中中:USED:1:0 3/加你:DICTIONARY:0:0
 rest	1/种钟:USED:4:0 5/中种:USED:2:0 4/中中:USED:1:0 6/中中:USED:1:0 0/天名:DICTIONARY:0:0 2/家:DICTIONARY:0:0 3/加你:DICTIONARY:0:0
 304	rank	-
@@ -4168,7 +4168,7 @@ importOrder	25769803778,34359738369,-1,21474836480,12884901888,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,zhong\u0020zhong,-,-,-,-,-
 from	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	z	种钟/zhong\u0020zhong=2/0/10 钟中/zhong\u0020zhong=2/0/10
 from	sp:ziranma	t	天名/tian\u0020ming=5/0/8
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 314	block	-
 state	true	10	0
 c38	u=8,3,0,0,0 k=8,0,0,0,0 f=61,61,0,0,0 n=1,1,0,0,0 s=2/0,0/0,1/0,0/0,0/0 sp=1,1,1,1,1 first=-,-,种钟/zhong\u0020zhong,-,种钟/zhong\u0020zhong pin=种钟/zhong\u0020zhong used=种钟/zhong\u0020zhong,中种/zhong\u0020zhong blocked=
@@ -4207,7 +4207,7 @@ importOrder	-1,-1,-1,17179869184,60129542144,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	qp	d	打人/da\u0020ren=5/0/5 打任/da\u0020ren=2/0/5 打人打人打任/da\u0020ren\u0020da\u0020ren\u0020da\u0020ren=2/0/15
 from	qp	j	家泥/jia\u0020ni=1/2/5 价笑/jia\u0020xiao=2/0/7
-kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgz/-/种钟/zhong\u0020zhong zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
+kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
 row	1	qp	jia'ni	~	家/jia 泥/ni	B	0	家泥
 row	5	qp	jia'ni	泥	加你/jia\u0020ni	B	0	~
 row	2	qp	jia'nijia'ni	~	家/jia 泥/ni 加你/jia\u0020ni	C	1	~
@@ -4301,7 +4301,7 @@ importOrder	17179869184,60129542144,-1,-1,4294967297,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	qp	j	家泥/jia\u0020ni=2/2/5 价笑/jia\u0020xiao=2/0/7
 from	zy:nine	z	
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 324	undo	true
 state	true	10	0
 c0	u=0,5,0,0,0,0 k=0,0,0,0,0,0 f=0,1,0,0,0,0 n=0,1,0,0,0,0 s=0/0,5/0,0/0,0/0,0/0,0/0 sp=1,1,1,1,1,1 first=-,-,-,-,- pin=- used=天名/tian\u0020ming blocked=
@@ -4339,7 +4339,7 @@ importOrder	-1,-1,8589934592,51539607554,21474836481,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	s	市事/shi\u0020shi=2/0/6
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	
-kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgz/-/种钟/zhong\u0020zhong zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
+kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
 327	undo	true
 state	true	10	0
 c21	u=1,1,0,0,0 k=0,0,0,0,0 f=6,58,0,0,0 n=1,1,0,0,0 s=1/0,1/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=大笑泥/da\u0020xiao\u0020ni used=大小泥/da\u0020xiao\u0020ni,大笑泥/da\u0020xiao\u0020ni blocked=
@@ -4429,7 +4429,7 @@ importOrder	51539607554,21474836481,-1,-1,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	大笑泥/da\u0020xiao\u0020ni=3/0/8
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	z	中种/zhong\u0020zhong=2/0/10
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 334	undo	true
 state	true	10	0
 c16	u=0,1,0,0,0 k=0,0,0,0,0 f=0,50,0,0,0 n=0,1,0,0,0 s=0/0,1/0,0/0,0/0,0/0 sp=1,1,1,1,1 first=-,-,-,-,- pin=- used=打人/da\u0020ren blocked=
@@ -4467,7 +4467,7 @@ importOrder	-1,-1,-1,4294967296,25769803776,38654705664,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	sp:ziranma	t	天名/tian\u0020ming=5/0/8
 from	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	
-kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgz/-/种钟/zhong\u0020zhong zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
+kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
 row	3	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	daxiaoni	中国	大/da 笑/xiao 泥/ni	A	0	大笑泥
 337	commit	139
 state	true	10	0
@@ -4497,7 +4497,7 @@ row	7	zy:nine	jiani	~	加你/jia\u0020ni	B	0	加你
 339	commit	140
 state	true	10	0
 c51	u=0,0,0,0,0,0 k=0,0,0,0,0,0 f=0,0,0,0,0,0 n=0,0,0,0,0,0 s=0/0,0/0,0/0,0/0,0/0,0/0 sp=0,0,0,0,0,0 first=-,-,-,-,- pin=- used= blocked=式,要
-c8	u=1,1,0,0,0 k=0,0,0,0,0 f=84,133,0,0,0 n=1,1,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi,是市/shi\u0020shi blocked=
+c8	u=1,1,0,0,0 k=0,0,0,0,0 f=84,133,0,0,0 n=1,1,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi,是市/shi\u0020shi blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,1,1,1,1,1,1,1,1,1,1
 isWord	0,0,0,0,0,0,0,0,0,0,0
@@ -4567,7 +4567,7 @@ importOrder	4294967296,25769803776,38654705664,-1,-1,60129542146,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	d	
 from	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm		家笑/jia\u0020xiao=3/3/7 价笑/jia\u0020xiao=4/0/7
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 ranked	1/家你:ALONE:0:0 0/家你:DICTIONARY:0:1 4/家泥:ALONE:0:0 7/加你:USED:1:0 2/田明:DICTIONARY:0:0 3/大:DICTIONARY:0:0 5/田名:DICTIONARY:0:0 6/\ud841\udf0e:DICTIONARY:0:0
 rest	7/加你:USED:1:0 0/家你:DICTIONARY:0:0 1/家你:DICTIONARY:0:0 2/田明:DICTIONARY:0:0 3/大:DICTIONARY:0:0 4/家泥:DICTIONARY:0:0 5/田名:DICTIONARY:0:0 6/\ud841\udf0e:DICTIONARY:0:0
 344	rank	-
@@ -4612,7 +4612,7 @@ importOrder	25769803778,34359738369,-1,21474836480,12884901888,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,zhong\u0020zhong,-,-,-,-,-
 from	zy:nine	z	
 from	qp	s	市事/shi\u0020shi=2/0/6
-kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgz/-/种钟/zhong\u0020zhong zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
+kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
 347	pin	-
 state	true	10	0
 c53	u=2,3,0,0,0 k=0,1,0,0,0 f=39,38,0,0,0 n=1,1,0,0,0 s=0/0,0/0,0/0,0/0,0/0 sp=0,0,0,0,0 first=-,-,-,-,- pin=- used=工作/~,地方/~ blocked=
@@ -4665,7 +4665,7 @@ kept	qp	jx/-/家笑/~ jiax/-/价笑/jia\u0020xiao jia'ni/-/加你/jia\u0020ni ji
 351	pin	-
 state	true	10	0
 c27	u=1,2,0,0,0,0 k=0,0,0,0,0,0 f=128,29,0,0,0,0 n=1,1,0,0,0,0 s=1/0,2/2,0/0,2/0,0/0,0/0 sp=1,1,1,0,0,0 first=-,-,-,-,- pin=加你/jia\u0020ni used=家泥/jia\u0020ni,加你/jia\u0020ni blocked=
-c38	u=0,3,0,3,0 k=0,0,0,0,0 f=0,61,0,61,0 n=0,1,0,1,0 s=0/0,0/0,1/0,0/0,0/0 sp=1,1,1,1,1 first=-,-,-,-,- pin=种钟/zhong\u0020zhong used=中种/zhong\u0020zhong blocked=
+c38	u=0,3,0,3,0 k=0,0,0,0,0 f=0,61,0,61,0 n=0,1,0,1,0 s=0/0,0/0,1/0,0/0,0/0 sp=1,1,1,1,1 first=-,-,-,-,- pin=- used=中种/zhong\u0020zhong blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,0,0,1,1,0,1,1,1,1,1
 isWord	0,0,0,0,0,0,0,0,0,0,0
@@ -4703,7 +4703,7 @@ importOrder	21474836480,12884901888,-1,-1,-1,-1,-1,-1,-1,-1,-1
 pending	-,-,zhong\u0020zhong,-,-,-,-,-,-,-,-
 from	qp	s	市事/shi\u0020shi=2/0/6
 from	zy:nine	j	
-kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	shis/-/是市/shi\u0020shi zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
+kept	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zz/-/钟中/zhong\u0020zhong daxiaoni/-/大笑泥/da\u0020xiao\u0020ni zhongz/中国/中中/zhong\u0020zhong
 ranked	1/打任:ACROSS:2:0 3/打人:USED:5:0 0/市事:ALONE:0:1 2/家笑:ALONE:0:0 5/打任:USED:2:0 4/大:DICTIONARY:0:0
 rest	3/打人:USED:5:0 1/打任:USED:2:0 5/打任:USED:2:0 0/市事:DICTIONARY:0:0 2/家笑:DICTIONARY:0:0 4/大:DICTIONARY:0:0
 354	rank	-
@@ -4732,7 +4732,7 @@ from	zy:nine	z
 kept	qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	/-/打小你/da\u0020xiao\u0020ni
 356	reset	-
 state	true	10	0
-c8	u=1,1,0,0,0 k=0,0,0,0,0 f=84,133,0,0,0 n=1,1,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=是市/shi\u0020shi used=市事/shi\u0020shi,是市/shi\u0020shi blocked=
+c8	u=1,1,0,0,0 k=0,0,0,0,0 f=84,133,0,0,0 n=1,1,0,0,0 s=2/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=市事/shi\u0020shi,是市/shi\u0020shi blocked=
 c19	u=0,4,0,0,0 k=0,0,0,0,0 f=0,18,0,0,0 n=0,1,0,0,0 s=0/0,2/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=大小泥/da\u0020xiao\u0020ni blocked=
 mineOrder	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
 knows	1,1,1,1,1,0,1,1,1,1,1
@@ -4741,7 +4741,7 @@ importOrder	17179869184,60129542144,-1,-1,4294967297,-1,-1,-1,-1,-1,-1
 pending	-,-,-,-,-,-,-,-,-,-,-
 from	t9m:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	z	中种/zhong\u0020zhong=2/0/10
 from	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm		
-kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	zgz/-/种钟/zhong\u0020zhong dar/-/打人/da\u0020ren zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
+kept	spk:ziranma:abc\u002cdef\u002cghi\u002cjkl;\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	dar/-/打人/da\u0020ren zgzzgzzgz/你好/种钟中种种钟/zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong\u0020zhong
 row	1	qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz		我	大/da 笑/xiao 泥/ni	B	0	~
 row	5	qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz		泥	大小泥/da\u0020xiao\u0020ni	A	0	大小泥
 row	5	qk:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz		大小泥	大笑泥/da\u0020xiao\u0020ni	B	0	~

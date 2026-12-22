@@ -137,6 +137,7 @@ final class WordPagesTests: XCTestCase {
         override func setUseHabits(on: Bool) throws { try call("habits") }
         override func setAutoBackup(on: Bool) throws { try call("backups") }
         override func setNineLetters(text: String) throws { try call("nine letters") }
+        override func setSentenceCaps(on: Bool) throws { try call("sentence caps") }
         override func setOptions(level: String, options: [String: String]) throws { try call("options") }
         override func setAdditionsMerged(phrases: String, commonWords: String, rareChars: String, merged: MergedSeen) throws {
             try call("texts")
@@ -153,11 +154,12 @@ final class WordPagesTests: XCTestCase {
     func testTheEngineIsToldWhatChangedTheHabitsFirst() {
         let s = KeyboardSettings(level: "HIGH", habits: false, texts: [.phrases: "a,1=b"])
         XCTAssertTrue(told(s, was: s) == ([], true))
-        XCTAssertTrue(told(s, was: nil) == (["habits", "backups", "nine letters", "options", "texts"], true), "not known: all of it")
+        XCTAssertTrue(told(s, was: nil) == (["habits", "backups", "nine letters", "sentence caps", "options", "texts"], true), "not known: all of it")
         XCTAssertTrue(told(s, was: .opened) == (["habits", "options", "texts"], true))
         XCTAssertTrue(told(KeyboardSettings(level: "", autoBackup: false), was: .opened) == (["backups"], true))
         XCTAssertTrue(told(KeyboardSettings(level: "LOW"), was: .opened) == (["options"], true))
         XCTAssertTrue(told(KeyboardSettings(level: "", nineLetters: "abcd,ef,ghi,jkl,mno,pqrs,tuv,wxyz"), was: .opened) == (["nine letters"], true))
+        XCTAssertTrue(told(KeyboardSettings(level: "", sentenceCaps: false), was: .opened) == (["sentence caps"], true))
         XCTAssertTrue(told(s, was: .opened, refusing: "options") == (["habits", "options", "texts"], false))
         let merged = MergedSeen(path: "/d/merged.ymd", stamp: "1", token: "t", stale: false)
         XCTAssertTrue(told(KeyboardSettings(level: "", merged: merged), was: .opened) == (["texts"], true), "并入基础词库's file")

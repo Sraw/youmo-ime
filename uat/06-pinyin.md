@@ -211,6 +211,18 @@
 - **预期**：同 PY-158。
 - **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上留作冒烟。
 
+### PY-364 [P1] 中英混输：一个英文词只有一种写法，普通词小写，名字照本来的写法
+- **前提**：B0。
+- **操作**：分别打 `hello`、`store`、`music`、`hot`、`apple`、`teams`，看候选；再打 `google`、`iphone`、`word`、`nike`、`tokyo`、`wodeiphone`；打 `womendestore`。
+- **预期**：前六个只有小写的（hello），没有 Hello、HOT、Apple 这类别的写法；后六个是 Google、iPhone、Word、Nike、Tokyo、我的iPhone，也各只有一种；`womendestore` 首选「我们的store」。九键（`43556`）和双拼里一样，只有 `nike` 除外：九键的 `6453` 先当 ni'ke、mi'le 这些拼音，候选里没有 Nike。
+- **JVM**：`LatinOnKeysUatTest.aLatinWordHasOneForm`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
+
+### PY-365 [P1] 换了文字包，自己固定过的英文写法还在
+- **前提**：旧的文字包，`store` 能打出 store 和 Store。
+- **操作**：打 `store`，长按「Store」选 **固定首位**；再打 `wodestore` 固定「我的Store」；导入新的文字包（只有 store）；再打 `store`、`wodestore`；各自长按 **取消固定**，再打一次。
+- **预期**：「Store」「我的Store」还排第一，store、我的store 在后面；取消固定后马上不再出（英文词库里也有这个词时还出）；只是选过、没固定的写法不再出。固定过的英文词在英文词库或 App 的词表里删掉后，不再因为固定而出现，重启后也一样。
+- **JVM**：Rust `a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinned_it`；设备上不跑。
+
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
 - **操作**：点 `bn ui`，在音节条上点 ni，再点 `zx ui as bn gh`（xiang），往下翻候选；取消勾选 l ↔ n 再做一遍。
@@ -336,9 +348,9 @@
 ### PY-117 [P1] 拼音下屏蔽的英文/拉丁词重启后还屏蔽着
 <!-- learning: U-82 -->
 - **前提**：B0；中英混输开着。
-- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。
-- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。
-- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`；设备上不跑。
+- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。换成 w o d e i p h o n e 的「我的iPhone」再做一遍。
+- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。「我的iPhone」一样，单打 iphone 照常出「iPhone」。
+- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`，汉字夹英文的由 Rust `a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked` 断言；设备上不跑。
 
 ### PY-31 [P1] 固定首位，再取消固定
 <!-- learning: U-83 -->
@@ -346,6 +358,12 @@
 - **操作**：点 s h i，长按第五个候选 C，选 **固定首位**；清空，再点 s h i；再在框里先打「他」，点 s h i；固定着时打开 **自定义短语** 看。然后回测试页点 s h i，长按排第一的 C，选 **取消固定**；清空，再打 s h i。
 - **预期**：固定后两次 C 都排第一（固定不看前文），原来的第一个排第二，其余照原来的顺序往后挪一位；固定着时 **自定义短语** 里没有新增的一条。取消固定后 C 不再在第一位，第一个是原来的第一个（C 只用过固定前后那一次以内，不够换第一）。
 - **JVM**：`PinyinLearningUatTest.pinnedFirstThenUnpinned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
+### PY-372 [P1] 删除固定过的你的词，固定一起取消
+- **前提**：B0。打 n i h a o，先点「拟」再点「好」，做两遍，「拟好」成为你的词；长按它选 **固定首位**，清空后打 n i h a o 它排第一。
+- **操作**：长按「拟好」选 **删除**；再打 n i h a o；在提示还在时点 **撤销** 另做一遍；删掉后杀掉进程再打一遍。再做一遍，这次在 **用户词库 → 自动学到的词** 里删。
+- **预期**：删掉后「拟好」不排第一，**固定的词** 里没有它，重启后一样；撤销后它又是你的词、又排第一。词库自带的词长按 **忘掉学到的** 不动它的固定。
+- **JVM**：Rust `a_word_of_the_users_deleted_takes_its_pins_and_comes_back_with_them`、`a_word_deleted_does_not_come_back_as_a_backups_pin`、`a_dictionary_word_forgotten_stays_pinned`；设备上手工跑。
 
 ### PY-32 [P1] 忘掉学到的
 <!-- learning: U-82 U-84 -->
@@ -484,8 +502,8 @@
 ### PY-44 [P1] 拆字：u 后打各部分的拼音
 - **前提**：B0。
 - **操作**：点 u n i u n i u n i u；看候选；点 ⌫ 删光，点 u j i n j i n j i n。
-- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。
-- **JVM**：`PinyinUatTest.chaiziByTheParts`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。那几种键盘上点了 U 又没打部件、直接按空格上屏「U」的，再退格删掉它，前面选的字照样算用过（只在 JVM 上断言）。
+- **JVM**：Rust `a_word_before_a_lone_u_put_in_stays_learned_as_the_u_is_deleted_and_none_follows_it`、`PinyinUatTest.chaiziByTheParts`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-45 [P1] 拆字开着时，不是部件的照常当拼音
 - **前提**：B0。
@@ -615,6 +633,12 @@
 - **预期**：`fendi` 是「粉底、芬迪、坟地」：新词加了一点分，排到不常用的同音词前面。`chengwei` 前两个照旧是「成为、称为」，新词「橙味」在它们后面：常用得多的词还在前。「为什么排在这」写"词库自带的顺序"，不分新词、常用词。
 - **JVM**：`LexiconUatTest.newWordsGoAmongTheCommonOnesALittleAhead`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-363 [P1] 错字词没有了，它的编码给出对的词
+- **前提**：B0，没有学过词。
+- **操作**：依次打 z i y i、c u o b u j i f a n g、x u e f o l a n、g a n a、j i a n a，每次看完删掉；切到五笔 86 打 r c r g、r u r g；切到五笔拼音打 f e n g f u d u o c a i。
+- **预期**：`ziyi` 的前五个里没有「自已」，后面几个的第一个依次是「猝不及防」、「雪佛兰」、「戛纳」、「戛纳」。错的写法还可能由单字拼出来，排在后面。五笔 `rcrg` 没有「拚搏」，`rurg` 有「拼搏」；五笔拼音里没有「丰富多采」。
+- **JVM**：`LexiconUatTest.wrongFormsAreGoneAndTheirCodesGiveTheRightOnes`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
 ### PY-72 [P1] 不再联想（前文是模型切出的最后一词：整词选的「你好」可能记在「好」后面）
 <!-- learning: U-72 -->
 - **前提**：B0。点 n i h a o 空格，记下联想里一个词 B。
@@ -634,8 +658,8 @@
 <!-- learning: U-53 -->
 - **前提**：B0，点「聊天」框。在框里点 d l 点空格上屏「带来」，点 **。**；这样做三次（「带来」用过，后面选两次的「点了」才不会按第 3 条到处排第一，见 docs/pinyin.md「候选怎么排」）。先不发出。
 - **操作**：接着打「他」，点回车，连同前面的字一起发出；点 d l 选「点了」，发出；打「他」，发出；点 d l 选「点了」，发出；回到空的「普通文本」框打「他」，点 d l。
-- **预期**：「普通文本」里「他 dl」下长按「点了」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「点了」都学在"没有前文"下）。「点了」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。
-- **JVM**：`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「点了」的排位原因不是「在这个前文后面选过」）；设备上不跑。
+- **预期**：「普通文本」里「他 dl」下长按「点了」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「点了」都学在"没有前文"下）。「点了」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。写好放了半小时以上才发出的也算发出，之后不管点什么键（⌫ 也好、接着打字也好）都不会把发出的字当成删掉、不学（只在 JVM 上断言）。
+- **JVM**：Rust `a_field_emptied_of_what_was_written_is_cleared_however_long_after`（放多久都算发出，自己删光的不算）、`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「点了」的排位原因不是「在这个前文后面选过」）；设备上不跑。
 
 ### PY-343 [P1] 照用的词让整句排前，同音的整句还在，单字最多往后挪 2 个；整串上固定的整句算那 2 条里的一条
 - **前提**：B0。在「普通文本」框点 w o z h i d a o，记下候选里第一个单字排第几（展开后的第一页也算；表情不算单字），点 ⌫ 八下删掉拼音。
@@ -1190,3 +1214,27 @@
 - **操作**：点 UI，看编码行上面的音节条；点条上的 **I**；再点 BN、GH，条上依次点 **N**、**G**；看候选。
 - **预期**：点 UI 后音节条最后是 **U I**（以前 UI 一项都不列）；定完 I N G 候选第一个是 `ing`。18 键一样。
 - **JVM**：`EngineCasesUatTest.theFourteenKeysUiOffersItsLettersOneByOne`。
+
+### PY-362 [P2] 滑行输入：移动光标以后点另外的读法，整个换掉
+- **前提**：B0-拼音，**在键上划** 选 **滑行输入**。空框。
+- **操作**：划 n-i-h-a-o；点编码行 i 和 h 之间；点第一个候选后面的「鸟」（或别的读法）。再划一次，把光标移到最前面，再点。九键、五笔（划 w-q-i-y）各来一遍。
+- **预期**：每次框里只有点的那个词，编码行收起，不留 `hao`。
+- **JVM**：Rust `another_reading_of_a_glide_replaces_it_wherever_the_cursor_is`。
+
+### PY-366 [P2] 候选词注音：小女儿、幸运儿的「儿」读 ér，孙女儿、哪儿照旧是儿化
+- **前提**：B0-拼音，**候选词注音** 选拼音。空框。
+- **操作**：依次打 xiaonver、xingyuner、shiguanyinger、sunnver、naer，看候选上的注音；长按「小女儿」看词卡。
+- **预期**：小女儿 xiǎo nǚ ér、幸运儿 xìng yùn ér、试管婴儿 shì guǎn yīng ér；孙女儿 sūn nǚ r、哪儿 nǎ r。词卡和候选上的一样。
+- **JVM**：Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。
+
+### PY-368 [P2] 几个词连成的词，声调跟着里面的词
+- **前提**：B0-拼音，**候选词注音** 选拼音；装的是新的文字包。空框。
+- **操作**：依次打 duoshaonian、liuliangji、gongyingshang、haoqiguai、zhengyinwei 看注音；打 zhengyinwei，声调筛选依次点 ˋ ˉ ˋ。
+- **预期**：多少年 duō shǎo nián、流量计 liú liàng jì、供应商 gōng yìng shāng、好奇怪 hǎo qí guài、正因为 zhèng yīn wèi；筛选后「正因为」还在。
+- **JVM**：Rust `a_word_has_the_tones_of_the_listed_words_it_is_made_of`（youmo-dict）。
+
+### PY-367 [P1] 18 键、14 键、九键的简拼：z、c、s 也当 zh、ch、sh
+- **前提**：B0-18键，**简拼** 开，**模糊音** 全关。空框。
+- **操作**：依次打 z g、z d、s j、s m 对应的键，看第一页候选；换 14 键打 z d；换九键依次打 7 5、2 9。
+- **预期**：18 键第一页分别有中国、知道、时间、什么；14 键有知道；九键 7 5 有时间，2 9 有出现。
+- **JVM**：Rust `a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial`。

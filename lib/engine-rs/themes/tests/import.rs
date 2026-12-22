@@ -36,6 +36,7 @@ impl Codec for Plain {
     fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
         None
     }
+    #[cfg(feature = "sealed-skins")]
     fn unseal(&self, _: &[u8]) -> Option<Vec<u8>> {
         None
     }
@@ -459,4 +460,51 @@ fn this_build_reads_the_themes_of_the_apps_own_version() {
     assert!(!reader::newer(base, APP_VERSION), "{base} past {APP_VERSION}");
     let boards: BTreeSet<&str> = ["qwerty", "nine", "symbols", "number"].into();
     assert!(boards.iter().all(|b| youmo_scene::built_in::layout(b).is_some()), "what ThemePrep draws");
+}
+
+/// An encrypted Sogou skin (`Skin`, a version, cipher text): iOS and HarmonyOS build without `sealed-skins`, which
+/// refuses it as such, with nothing of it kept and no key in the library.
+#[test]
+fn an_encrypted_sogou_skin() {
+    let p = Phone::new();
+    let file = p.0.path().join("a.ssf");
+    let mut sealed = b"Skin\x01\x00\x00\x00".to_vec();
+    sealed.extend([7u8; 32]);
+    fs::write(&file, &sealed).unwrap();
+    let r = p.open(&file).unwrap_err();
+    assert!(matches!(&r, Refused::Skin(e) if e.reason == Reason::SogouEncrypted), "{r:?}");
+    assert!(!p.themes().exists() || fs::read_dir(p.themes()).unwrap().count() == 0);
+    #[cfg(not(feature = "sealed-skins"))]
+    assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤是加密的，导入不了：请换一个皮肤");
+    // with it the codec is asked to open the cipher text past the header (Plain's opens none)
+    #[cfg(feature = "sealed-skins")]
+    assert_eq!(said::refused(&r, "a.ssf"), "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）");
+}
+
+#[cfg(feature = "sealed-skins")]
+#[test]
+fn with_sealed_skins_the_codec_opens_the_cipher_text() {
+    use std::sync::Mutex;
+    struct Asked(Mutex<Vec<Vec<u8>>>);
+    impl Codec for Asked {
+        fn image_size(&self, _: &Path) -> Option<(u32, u32)> {
+            None
+        }
+        fn font_reads(&self, _: &Path) -> bool {
+            false
+        }
+        fn image(&self, _: &[u8], _: u64) -> Option<Pixels> {
+            None
+        }
+        fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
+            self.0.lock().unwrap().push(sealed.to_vec());
+            None
+        }
+    }
+    let p = Phone::new();
+    let file = p.0.path().join("a.ssf");
+    fs::write(&file, [b"Skin\x01\x00\x00\x00".as_slice(), &[7u8; 32]].concat()).unwrap();
+    let asked = Asked(Mutex::new(Vec::new()));
+    assert!(open(&file, "a.ssf", &p.themes(), Import::default(), &asked).is_err());
+    assert_eq!(*asked.0.lock().unwrap(), vec![vec![7u8; 32]]);
 }

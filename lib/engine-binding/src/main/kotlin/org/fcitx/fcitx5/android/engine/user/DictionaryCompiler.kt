@@ -21,6 +21,10 @@ object DictionaryCompiler {
     /** Words of all sources at most. */
     const val MAX_WORDS = 4_000_000
 
+    /** Bytes read of a kept dictionary's text, inflated, and of one line: the engine's own, here for a page without it. */
+    const val MAX_KEPT_TEXT = 1L shl 30
+    const val MAX_KEPT_LINE = 3 * 4096
+
     enum class Stage { READ, MERGE, WRITE }
 
     class Result(val words: Int, val inBase: Int, val unread: Int)

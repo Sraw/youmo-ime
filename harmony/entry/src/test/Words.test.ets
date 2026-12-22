@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  ADDED, anyUnsaved, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
 } from '../main/ets/common/Words';
@@ -11,9 +11,14 @@ import {
 class Doors implements WordDoors {
   kept: boolean = true;
   unlisted: boolean = false;
+  refusals: number = 0;
+  fullDisk: boolean = false;
   calls: string[] = [];
   keeps(): boolean {
     return this.kept;
+  }
+  refused(): number {
+    return this.refusals;
   }
   putWord(text: string, pinyin: string, block: boolean): WordPut {
     this.calls.push(`${block ? 'block' : 'add'}:${text}`);
@@ -24,6 +29,7 @@ class Doors implements WordDoors {
   }
   removeWords(kind: string, rows: WordRow[]): number {
     this.calls.push(`remove:${rows.map((r: WordRow) => r.text).join()}`);
+    this.refusals += this.fullDisk ? 1 : 0;
     return rows.length;
   }
   userWords(kind: string): WordRow[] {
@@ -144,6 +150,7 @@ export default function wordsTest() {
       expect(resultSaid('unknown')).assertEqual('找不到读音，请填写拼音');
       expect(resultSaid('invalid')).assertEqual('拼音和词对不上：每个字一个音节');
       expect(resultSaid('put:wo men')).assertEqual('');
+      expect(resultSaid('unsaved')).assertEqual('没全存下：腾出空间，再试一次');
     });
 
     it('theMailboxIsReadFromEachSidesFile', 0, () => {
@@ -306,6 +313,18 @@ export default function wordsTest() {
       expect(valueOf(w, WORDS_DONE)).assertEqual(3);
       // a broken entry in the queue does not stop the rest
       expect(opsOf('[null, {"id": "x"}, {"id": 4, "op": "add"}]').map((o: WordOp) => o.id).join()).assertEqual('4');
+    });
+
+    it('aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot', 0, () => {
+      const d = new Doors();
+      d.fullDisk = true;
+      const ops = [opOf(1, ADDED, '甲', 'remove')];
+      const results = valueOf(wordsAnswer(d, mail(ops, 0, 'a', ''), 1), WORD_RESULTS) as string;
+      expect(results).assertEqual('{"1":"unsaved"}');
+      expect(anyUnsaved(results)).assertTrue();
+      d.fullDisk = false;
+      const next = valueOf(wordsAnswer(d, mail([opOf(2, ADDED, '甲', 'remove')], 1, 'a', ''), 1), WORD_RESULTS) as string;
+      expect(anyUnsaved(next)).assertFalse();
     });
 
     it('aResetOfATableQueuedByAnOlderAppIsDoneWithNothingSaid', 0, () => {

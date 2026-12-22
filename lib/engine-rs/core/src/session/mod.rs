@@ -171,6 +171,12 @@ pub trait Session {
         0
     }
 
+    /// How many keys are typed and not put in yet, those of its picks too but not the one that starts a
+    /// lookup: a Backspace may delete none, or two.
+    fn keys_held(&self) -> usize {
+        0
+    }
+
     /// The pick gone back to, counted from 0, while a pick would take its place.
     fn piece_held(&self) -> Option<usize> {
         None
@@ -180,6 +186,14 @@ pub trait Session {
     /// is.
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
         None
+    }
+
+    /// Whether the picks from now on are of lists not shown, the rest put in for the user.
+    fn unseen(&mut self, _on: bool) {}
+
+    /// [s] committed a word that was tapped, though its keys were typed for it: a space next is the user's own.
+    fn tapped(&mut self, s: Snapshot) -> Snapshot {
+        s
     }
 
     /// `handBack`: what is typed ended with nothing learned of what was not picked.

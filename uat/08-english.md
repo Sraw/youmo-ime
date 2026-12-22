@@ -20,12 +20,30 @@
 - **预期**：框里是「don't 」。
 - **JVM**：`EnglishUatTest.theApostropheAdded`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### EN-45 [P1] 接着已经上屏的半个词往下打：照打的上屏，不当成另一个词改
+- **前提**：B0-英文。
+- **操作**：点 i n f o r m，点空格，点一次 ⌫（删掉自动加的空格），点 a t i o n，点空格；清空，打 tax 空格，⌫，点 i，点空格；清空，打 inform 空格 hello 空格，点到 inform 后面，点 a t i o n，点空格。看 **英文词库**。
+- **预期**：依次是「information 」「taxi 」「information hello 」，没有「informaction」「taxI」；英文词库里没有「ation」。
+- **JVM**：Rust `the_rest_of_a_word_finished_after_it_was_put_in_stays_as_typed`、`a_word_given_back_with_the_cursor_behind_it_is_gone_on_with`、`a_phrase_ending_in_a_letter_is_gone_on_with`（点回改过的词换回原词、自定义短语上屏后接着打）、`a_word_after_one_enter_put_in_is_corrected_with_nothing_told_between`、`what_enter_left_behind_in_a_sensitive_field_is_not_before_the_next_word`（回车以后的词照常改正，前面不多空格）；设备上不跑。
+
+### EN-46 [P1] 九键在句子中间打词先出小写，名字照本来的写法
+- **前提**：B0-英文，英文的 **键盘** 选「九键」，**句首自动大写** 关着。
+- **操作**：打 I 空格、saw 空格，按 6 2 9，看候选；删光这三下，按 4 6 6 4 5 3；删光，点一下 Shift 再按 6 2 9。清空，打 tell 空格，按 8 7；清空，打 from 空格 the 空格，按 8 7。
+- **预期**：依次最先是「may」（May 在它后面）、「Google」；按了 Shift 是「May」；tell 后面是「us」，from the 后面是「US」。
+- **JVM**：Rust `a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written`、`the_words_before_choose_the_capital_on_the_nine_keys_and_a_pair_keeps_the_likelier_ones_place`；设备上不跑。
+
+### EN-47 [P1] 关掉句首自动大写，句首联想的词是小写，名字除外
+- **前提**：B0-英文，**句首自动大写** 关着（基线）。
+- **操作**：打 ok，连按两下空格（「ok. 」），看联想；到英文设置打开 **句首自动大写**，回来再打一遍。
+- **预期**：关着时联想是小写的 the、this、it，只有 I 还是大写；打开后都是大写开头（The、This）。
+- **JVM**：Rust `a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own`、`the_sentence_capitals_setting_reaches_the_engine`；设备上不跑。
+
 ### EN-04 [P0] 改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
 <!-- learning: U-31 D11 C13 -->
 - **前提**：B0-英文。
-- **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格。
-- **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」。
-- **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）；设备上不跑。
+- **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格；马上点 ⌫，再点三次 ⌫ 删光，打 a d n 点空格。
+- **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」；删光后打的 adn 照常改成「and 」，英文词库里没有「adn」。
+- **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）、Rust `only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_not`（删光后打的另一个词）；设备上不跑。
 
 ### EN-06 [P1] 打标点时空格移到标点后面
 - **前提**：B0-英文。
@@ -111,9 +129,9 @@
 ### EN-27 [P0] 屏蔽一个英文词：不再补全、不再改成它，设置里恢复
 <!-- learning: U-82 -->
 - **前提**：B0-英文。
-- **操作**：打 t h，长按候选里的「the」，看菜单，选 **屏蔽**，确认；清空，打 t h；再打 t h w，按空格；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「the」，再打 t h w，按空格。再打 i p h o n e，长按候选「iPhone」屏蔽，看屏蔽的词里它那一行。
-- **预期**：菜单里有 **屏蔽**；屏蔽后 t h 的候选里没有「the」，`thw` 空格不再改成「the 」（改成下一个最可能的词，比如 they）；屏蔽的词里列着「the」（没有拼音），那一行写「英文 · 全小写的词不分大小写屏蔽」；「iPhone」那一行写「英文 · 只屏蔽这样写的大小写」；恢复后 t h 下又有「the」，`thw` 空格又改成「the 」。屏蔽前长按英文候选、点屏蔽后，词确实被屏蔽（英文候选的长按动作以前走不到引擎：见下面 JVM）。原样打的那个候选（最左边紧挨着的 th）长按没有屏蔽。
-- **JVM**：Rust `an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings`（屏蔽后点提示条的撤销，词又补全）、`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
+- **操作**：打 t h，长按候选里的「the」，看菜单，选 **屏蔽**，确认；清空，打 t h；再打 t h w，按空格；然后在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复「the」，再打 t h w，按空格。再打 i p h o n e，长按候选「iPhone」屏蔽，看屏蔽的词里它那一行。句首（Shift 亮着）打 H e l，长按候选「Hello」屏蔽，再打 h e l。
+- **预期**：菜单里有 **屏蔽**；屏蔽后 t h 的候选里没有「the」，`thw` 空格不再改成「the 」（改成下一个最可能的词，比如 they）；屏蔽的词里列着「the」（没有拼音），那一行写「英文 · 全小写的词不分大小写屏蔽」；「iPhone」那一行写「英文 · 只屏蔽这样写的大小写」；恢复后 t h 下又有「the」，`thw` 空格又改成「the 」；句首屏蔽的「Hello」记成「hello」，当场不见，h e l 下也没有「hello」。屏蔽前长按英文候选、点屏蔽后，词确实被屏蔽（英文候选的长按动作以前走不到引擎：见下面 JVM）。原样打的那个候选（最左边紧挨着的 th）长按没有屏蔽。
+- **JVM**：Rust `an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings`（屏蔽后点提示条的撤销，词又补全）、`a_word_shown_with_the_capital_typed_is_blocked_as_it_is_written`、`a_word_offered_or_glided_with_a_sentence_starts_capital_is_blocked_as_it_is_written`（句首、全大写、九键、联想、滑行）、`EnglishUatTest.aWordBlockedIsNoLongerCompletedNorCorrectedTo`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
 
 ### EN-28 [P1] 九键的首词、滑行的其他词也能屏蔽
 <!-- learning: U-82 -->
@@ -181,6 +199,12 @@
 - **操作**：在测试台的「普通文本」框（没要求大写）、「不要提示」框、「单词首字母」框各点 a b；在「网址」「邮箱」「显示明文的密码」框和 `behavior` 页的终端框（`terminal`）各点 a b。到英文设置关掉 **句首自动大写**，在「句首」框点 a，再打开。
 - **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码、终端框是「ab」；关掉后「句首」框是小写「a」。
 - **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness）；终端框由 Rust `a_password_a_url_an_email_or_a_terminal_is_code`、`a_field_asking_no_capitals_gets_a_sentences_start_a_code_field_none` 断言；设备上 EN-41 看不要提示的框和终端框。
+
+### EN-44 [P1] 句首的 iPhone 还是 iPhone，不变成 IPhone
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），点「句子」框（空的，Shift 自己亮着）。
+- **操作**：点 i p h o n e，点空格；清空，换九键英文，点 4 7 4 6 6 3，点空格；清空，点 h e l l o，点空格。
+- **预期**：前两次框里是「iPhone 」：词中间有大写的名字照它本来的写法，句首不改；最后是「Hello 」。想要别的写法，候选里有你打的原样。
+- **JVM**：Rust `a_name_with_a_capital_inside_keeps_its_own_at_a_sentences_start`；设备上不跑。
 
 ### EN-43 [P1] 关掉「自动加空格」：点候选、打完词接标点都不加空格
 - **前提**：B0-英文，到英文设置里关掉 **自动加空格**（默认开）。

@@ -44,24 +44,6 @@ final class TypingHarnessTests: HarnessCase {
                 thenHoldForDuration: hold)
     }
 
-    private func at(_ key: String) -> CGPoint {
-        let f = app.buttons["key-" + key].frame
-        return CGPoint(x: f.midX, y: f.midY)
-    }
-
-    private func glideLine(_ word: String) -> KeyboardHarness.TimedFinger {
-        var line: KeyboardHarness.TimedFinger = []
-        let keys = word.map { at(String($0)) }
-        for (p, q) in zip(keys, keys.dropFirst()) {
-            for i in 0..<12 {
-                let s = CGFloat(i) / 12
-                line.append((p.x + (q.x - p.x) * s, p.y + (q.y - p.y) * s, Double(line.count) * 0.016))
-            }
-        }
-        line.append((keys[keys.count - 1].x, keys[keys.count - 1].y, Double(line.count) * 0.016))
-        return line
-    }
-
     // @From("test2Nihao")
     // @Uat("SET-25")
     func test2Nihao() throws {
@@ -674,9 +656,11 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         drag("w", 110, 0)
         drag("x", 80, -60)
-        drag("e", 60, 70)
+        // ˋ from its lower end
+        drag("n", -60, -70)
         drag("t", 0, 80)
         waitPreedit("ˉˊˋ")
+        XCTAssertFalse(app.staticTexts["调"].exists)
         UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
         drag("t", 0, 80)
         // the engine shows strokes before tones
@@ -792,6 +776,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// A password's two quick spaces stay two, Chinese chosen there or not.
+    // kept as a guard: iOS gives a secure field its own keyboard, but a host may not mark one secure
     func testDoubleSpaceInAPassword() throws {
         try launch(options: "double_space=FullStop")
         h.otherField { $0.isSecureTextEntry = true }

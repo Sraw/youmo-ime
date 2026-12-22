@@ -125,7 +125,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；"下载"里有一个超过 32 MB 的 `big.scel`（`head -c 34000000 /dev/zero > big.scel` 后推过去）。
 - **操作**：**词库与短语 → 导入词库**，选 `big.scel`；看提示；回词库页看列表。
 - **预期**：提示「文件太大，导入不了这么大的这类文件」，不问并入哪个词库；词库页的列表和导入前一样；缓存里不留拷贝了一半的文件。（`.dict` 超过 64 MB、文本超过 512 MB 也是这一句，见 docs/words.md 的拒绝原因表。）
-- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；设备上不跑。
+- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；文件不大、读出来的词和拼音却太多的 `.scel` 见 Rust `words_past_the_most_text_a_dictionary_makes_are_refused_as_too_large`，提示是同一句（`DictionaryDoorsTest`；并入用户词库时 `PinyinDictionaryFragmentTest.aCellDictionaryOfTooMuchTextForTheUserDictionaryIsRefusedInTheUsersWords`）；设备上不跑。
 
 ### WD-14d [P0] 上百万词的大词库并入基础词库，键盘不崩
 - **前提**：B0-设置，雾凇拼音（rime-frost）发布的 `frost_dict_for_fcitx5.txt`（约 89 MB、191 万行，词、`'` 分开的拼音、概率三列；是哪一份、哈希多少见 [README](README.md) 的 fixtures 一行）已放到"下载"目录。
@@ -196,9 +196,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-14n [P2] Rime 词库里写成百分数的权重照常导入
 - **前提**：B0-设置，`rime-percent.dict.yaml`（Rime 表头，三个词，两行第三列是 `5%`、`80%` 这样的百分数，一行没有）已放到"下载"目录。
-- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。
-- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。
-- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）；设备上不跑。
+- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。删掉它，再导入一次，这次选"用户词库"，打开 **导入的词**，再打一遍。
+- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。导入用户词库时提示导入 3 个词，**导入的词** 里三个都在，「氪喵灯港」也打得出。
+- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）、Rust `a_share_in_percent_or_a_number_with_an_exponent_is_no_part_of_the_word`（用户词库那一遍）；设备上不跑。
 
 ### WD-14o [P1] 用户词库 10 万词的上限按导入的词总数算
 - **前提**：B0-设置，"下载"里有 `big-words.txt` 和 `user-99k.txt`（99,500 个六字词带拼音，生成法同 WD-14g，把 `100001` 换成 `99500`、文件名换成 `user-99k.txt`）。
@@ -254,7 +254,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库，再把 `rime-words.dict.yaml` 也并入基础词库。
 - **操作**：强行停止应用；把词库目录里的 `dict-words.txt.gz` 截成只剩前 30 字节（`adb shell 'head -c 30 <目录>/dict-words.txt.gz > <目录>/x && mv <目录>/x <目录>/dict-words.txt.gz'`，像复制时被截断）；回测试页弹出键盘，等词库目录里出现 `.merged.unreadable`（`ls -a`，最多两分钟；「氪喵星港」在强行停止前的 merged.ymd 里就有，看到它不说明已经重新合过），再打 k e m i a o x i n g g a n g、k e m i a o t a n g p u；打开词库页；在 dict-words 上点 **删除** 并确认，按 WD-11 重新导入 `dict-words.txt`；打 k e m i a o t a n g p u；打开词库页。
 - **预期**：不弹"词库没能更新"；kemiaoxinggang 的候选里有「氪喵星港」（别的词库照常并入），kemiaotangpu 第一页没有「氪喵糖铺」；词库页 dict-words 的行上写着「读不了，没有并入：删掉后重新导入」，不是词数。重新导入后「氪喵糖铺」回来了，dict-words 只有一行、写着词数。
-- **JVM**：`DictionaryUatTest.aDamagedFileIsSkippedTheRestMerged`（截短的 dict-words 列为读不了、0 个词，其余照常；删掉重导后回来）；设备上不跑。
+- **JVM**：`DictionaryUatTest.aDamagedFileIsSkippedTheRestMerged`（截短的 dict-words 列为读不了、0 个词，其余照常；删掉重导后回来）、`MergedDictionaryTest`（备份带回来的词库里有一行长得没有尽头的，跳过那一行，不占满内存）；设备上不跑。
 
 ### WD-14x2 [P1] 基础词库的文件中间坏了：前面读到的词照常并入，行上写明可能不全
 - **前提**：B0-设置，`big-words.txt` 已放到"下载"目录；**导入词库** 选它并入"基础词库"。
@@ -354,6 +354,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打开 **用户词库**，点 **清空学到的**，读确认框，不勾 **全部清空**，确认；回测试页打「他」，点 d l；点 ⌫ 删掉，点 **。**，点 w x m；点 ⌫，点 s h i。再打开 **用户词库**，点 **清空学到的**，勾 **全部清空**，读确认框，确认；回测试页点 w a n g x i a o m i n g；点 ⌫，点 s h i；切到五笔，点 f g h y。
 - **预期**：不勾时确认框逐项写着清什么、留什么，写明自定义短语不在这里清、清空以后不能"退回恢复前"；清空后「他 dl」第一个是没学过时的那个；wxm 里仍有「汪小明」（还是你的词，次数 0）；shi 的第一个仍是 C；候选里仍没有「是」。勾上后确认框写明"屏蔽的 2 个词会重新出现"（「是」和码表里的「寸」），并改为"回到刚装好，清掉：…"，固定、屏蔽、你的词都列在清掉里，"留下"只有自定义短语；清空后「王小明」第一、候选里没有「汪小明」；shi 里有「是」，C 不再固定；fghy 下「寸」又出现了。
 - **JVM**：`LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll`（:lib:ime-eval:uatTest，真数据）（不勾：他 dl 第一和没学过时一样、wxm 有汪小明、shi 第一仍 C、没有是；勾上：王小明第一、没有汪小明、是回来、fghy 有寸（确认框文字是界面））；勾上时词表里这一版读不懂的行（以后的版本写的）也删掉、不在下一版里回来见 Rust `a_clear_of_everything_empties_the_lists_of_the_lines_this_build_does_not_read`（只有后来的版本写的文件才看得到，设备上造不出），这次没读出来的词表文件也删掉、下次启动不回来见 Rust `a_clear_deletes_a_list_that_did_not_read_or_says_it_could_not`；设备上不跑。
+- **Rust**：`a_clear_deletes_the_voice_list_that_did_not_read_or_says_it_could_not`（语音总是这样写的词表读不出来时，**全部清空** 也删掉它；删不掉就说）。
 - **鸿蒙**：设备上手工照做「不勾全部清空」那一半（设置 → 用户词库 → **清空学到的**）：清空后学到的（他 dl 的「点了」）没了，汪小明还在；之前恢复过备份的，**学习备份** 里「退回恢复前」变灰。
 
 ### WD-30 [P1] 搜索、多选删除、点"撤销"就回来
@@ -422,6 +423,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打 mzp，长按候选「糸」，选 **从常用词中删除**；清掉再打 mzp；到 **词库与短语 → 常用词** 看「米字旁」那行，点开它把替换项「米」改成「米 粒」再存（只是随便改一下），回测试页打 mzp。
 - **预期**：「糸」的长按菜单里有 **从常用词中删除**，选后提示「已从常用词中删除「糸」」；再打 mzp 时前面只有「米」，没有「糸」；常用词页那行是「米字旁 → 米」；页上改过、存过以后「糸」也没有回来。
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
+- **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义词组中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
 
 ### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
 - **前提**：B0-设置；在 **词库与短语 → 常用词** 页加两行「木字旁 → 木、米」「米字旁 → 米、糸」（都打 mzp），常用词只有这两行。
@@ -447,6 +449,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回测试页点「普通文本」框弹出键盘，看提示；点 w x m；强行停止再弹出一次键盘；看 `files/engine/` 里的文件。再打开 **用户词库**，点 **清空学到的**（不勾 **全部清空**），确认；再看 `files/engine/`。
 - **预期**：第一次弹出键盘时提示「学习记录有读不出来的内容……」一次（停 2 秒，不因打字收起）；坏的那条前后读得出的照常（坏的是「你好」那条，后面「汪小明」的记录照读：wxm 里仍有「汪小明」）；`files/engine/` 里有 `learn.log.unreadable`（原文件整份另存）；第二次弹出不再提示，也没有多出 `learn.log.unreadable.1`。清空以后 `learn.log.unreadable` 不在了，`learn.log.unreadable.x` 还在。勾 **全部清空**、清掉最近也一样删副本（这一句由 Rust `a_clear_takes_the_copies_of_the_record_kept_aside` 查，步骤里不做）。
 - **JVM**：Rust `records_garbled_mid_log_are_dropped_and_the_rest_read_on`（中间坏的记录跳过、其余照读、原文件另存）、Rust `a_clear_takes_the_copies_of_the_record_kept_aside`（清空时删掉另存的副本）、Rust `a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so`（整份读不出时另存并报 KeptAside）、`EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside`（读不出的学习记录另存、在键盘上说一次）、`EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（KeptAside 说 `learning_kept_aside`，每个进程一次）；设备上不跑。
+- **iOS**：键盘上说的是「学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复」；坏了以后先打开的是 App 的词库页、学习备份或备份与恢复，就在那一页顶上说。`ios/tools/sim-test.sh unit` 的 harness 测试 testLearningSetAsideIsSaidOnce、testLearningSetAsideWaitsForABrokenPacksNotice（StoreNoticeHarnessTests；后一条是导入的文字包也打不开时，先说文字包，这一句下一个输入框说）、单测 PackImportTests `testLearningSetAsideIsToldOnThePages`。
 
 ### WD-48 [P1] 手动加的词、屏蔽的词、常用词、自定义短语存不下：各自提示一次，这次只在内存里
 - **前提**：B0-设置；先按 WD-39 导入常用词（「米字旁 → 米、糸」：导入要写常用词文件，放在下面改权限之前），回测试页打几个字（让学习记录 `files/engine/learn.log` 先建好）。学习记录要是 B0 刚重置后新建的、只有这几个字，整条在同一天里做完（不跨午夜）：目录写不进新文件时，学习记录要新建文件的事（重新打开时把前一天的记录压缩成 `learn.log.compacting`、读坏了另存 `.unreadable`）都会失败并提示学到的词没存下，用掉下面要看的那一次提示。强行停止应用，以 root 让放词表和常用词的两个目录写不进新文件（模拟器上 `adb root` 后 `adb shell stat -c %a <目录>` 记下原来的权限，再 `adb shell chmod 500 /data/data/<包名>/files/engine /data/data/<包名>/files/host-data/pinyin`）：手动加的词、屏蔽的词、常用词都是整份写成新文件再改名，写不进；学习记录只往已有的 `learn.log` 后面追加，照常写下。不要填满 `/data`（WD-46 那样）：那样学习记录也写不进，它没存下的提示和加词、屏蔽没存下的是同一句、每个进程只说一次，在加词对话框里打字时就用掉了，这一条就看不出加词、屏蔽有没有报。中途停下不做了也要先把两个目录的权限改回原来的（或卸载重装）：不改回，之后的用例都存不下词，B0 的重置也删不掉这两个目录里的文件。
@@ -590,7 +593,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0，iOS。
 - **操作**：在符号面板点 @，键盘不收起；到 App 的 **词库与短语 → 清空学到的 → 全部清空**；回到框里打开符号面板，点 #。
 - **预期**：清空后面板里没有「最近」；点 # 后「最近」只有 #，@ 没有被写回来。
-- **iOS**：手工照做；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testClearingLearnedClearsTheRecentSymbols（ManualCasesHarnessTests：键盘开着时照 App 那样清掉）；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
 
 ### WD-78 [P1] 手动加的词正好是整串拼音时，同音的整句还在
 - **前提**：B0-设置。
@@ -628,3 +631,17 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回测试页打 tianqibucuo，看前八个候选；点第一个「天气不错」，清空，再打一遍。
 - **预期**：两遍「测试短语」都正好是第七个，前面六个里有「天气」（只用到 tianqi 的，不是整串拼音的），不会因为它少算一位排到第六。
 - **JVM**：Rust `a_phrase_and_the_emoji_keep_their_places_among_words_over_a_part_of_the_keys`、`LexiconUatTest.aPhraseKeepsItsPlaceAfterAWordOverPartOfTheKeys`（:lib:ime-eval:uatTest，真数据，第一遍）；设备上手工跑。
+
+### WD-84 [P1] 鸿蒙、iPhone：存不下时，在键盘上屏蔽、固定的词，在 App 里加、删、屏蔽的词不说成做好了
+- **前提**：鸿蒙版或 iPhone 版，B0-设置；手机存储填到写不进（真机上用大文件填满）。
+- **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示和候选；打一个词上屏，看候选栏。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。
+- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的一样。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。
+- **JVM**：Rust `an_act_the_disk_refused_is_taken_back_and_can_be_tried_again`（撤销没存下时也说）、`what_a_menu_does_that_the_record_refuses_is_taken_back`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
+- **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`the_engine_is_opened_anew_only_once_nothing_is_being_typed`、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）。
+
+### WD-88 [P1] 屏蔽只在导入的词库里的词，重启后还屏蔽着
+- **前提**：B0；把只有 `痴饭 chi'fan 5` 一行的 `.txt` 导入用户词库。
+- **操作**：点 c h i f a n，长按「痴饭」选 **屏蔽**；杀掉进程再弹出键盘，再点 c h i f a n，展开看；在 **屏蔽的词** 里恢复它，再打；再屏蔽一次，再打。
+- **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。
+- **JVM**：Rust `an_imported_word_blocked_stays_so_over_a_restart_till_unblocked`；设备上手工跑。

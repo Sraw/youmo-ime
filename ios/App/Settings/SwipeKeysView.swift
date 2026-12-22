@@ -7,7 +7,7 @@ struct SwipeKeysView: View {
     private static var kept: SwipeUndo?
 
     /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
-    static let tooLongSaid = "所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。"
+    static let tooLongSaid = "所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。"
 
     @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
     @State private var tabs: [SwipeTab] = []
@@ -521,12 +521,9 @@ private struct KeyDialog: View {
                 Toggle("使用变量", isOn: w.variables)
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "command":
-                Picker("命令", selection: w.command) {
-                    ForEach(swipeCommandGroups(stored: stored(id)), id: \.group) { g in
-                        Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
-                            ForEach(g.commands, id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
-                        }
-                    }
+                let now = w.wrappedValue.command
+                CommandLink(title: "命令", value: SwipeKeysView.commandNames[now] ?? now) {
+                    CommandPicker(title: "命令", groups: swipeCommandGroups(stored: stored(id)), chosen: now) { w.wrappedValue.command = $0 }
                 }
                 .accessibilityIdentifier("wayCommand-\(id)")
                 Toggle("显示成文字", isOn: w.asText)
@@ -569,15 +566,10 @@ private struct ScrollDialog: View {
             Form {
                 Section {
                     ItemsEditor(editor: list, long: false, asIs: row.keepsAsIs, version: $version)
-                    Menu("加命令…") {
-                        ForEach(scrollCommandGroups(), id: \.group) { g in
-                            Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
-                                ForEach(g.commands, id: \.self) { c in
-                                    Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
-                                }
-                            }
-                        }
+                    NavigationLink("加命令…") {
+                        CommandPicker(title: "加命令…", groups: scrollCommandGroups(), chosen: "") { _ = list.addCommand(key: $0); version += 1 }
                     }
+                    .accessibilityIdentifier("scrollAddCommand")
                     Text("点一项选中，再用上面的按钮挪动、删除。").font(.caption).foregroundStyle(.secondary)
                     if list.items().isEmpty { Text("至少留一项").font(.footnote) }
                 }

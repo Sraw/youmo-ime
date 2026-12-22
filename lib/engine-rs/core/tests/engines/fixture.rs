@@ -28,6 +28,7 @@ use youmo_engine::platform::{StdFiles, UserFiles};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{Blobs, EngineAssets, Lazy, MergedFiles, files};
 use youmo_engine::runtime::factory::NoSeams;
+use youmo_engine::runtime::im::PINYIN;
 use youmo_engine::runtime::keyboard::{AGAIN, GLIDE, event};
 use youmo_engine::runtime::latin_sync::UserLatin;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
@@ -521,6 +522,19 @@ impl World<'_, '_> {
         self.keys(im, keys);
         let at = self.at(im, text);
         assert_eq!(self.pick(im, at), text);
+    }
+
+    /// 拟好, which no dictionary has, typed a character at a time twice: the user's own.
+    pub fn typed_ni_hao(&mut self) {
+        for _ in 0..2 {
+            self.afresh(PINYIN);
+            self.keys(PINYIN, "nihao");
+            for (text, committed) in [("拟", ""), ("好", "拟好")] {
+                let at = self.at(PINYIN, text);
+                assert_eq!(self.pick(PINYIN, at), committed);
+            }
+        }
+        self.afresh(PINYIN);
     }
 
     pub fn learning(&mut self, im: &str, op: &LearningOp) -> LearningResult {

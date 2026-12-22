@@ -10,7 +10,7 @@ package org.fcitx.fcitx5.android.scene.skin
  * `|` and `>` blocks, comments, anchors and aliases, `<<` merges. Every scalar is a [String] (`0xFF6699`, `4`, `true`
  * alike: the reader takes them as it needs them); a mapping a [Map] in its order, a sequence a [List]; `~` and `null`
  * null. No tags are acted on, no other file is read. Lenient: a line it cannot place is skipped, never an error; held
- * to [MAX_DEPTH] (deeper is dropped). An alias is the anchored value itself, never a copy, so a chain of aliases costs
+ * to [MAX_DEPTH], aliases' values too (deeper is dropped). An alias is the anchored value itself, never a copy, so a chain of aliases costs
  * nothing; a `<<` merge does copy its keys, so a document's merges are held to [MAX_MERGED] keys in all (past it, merged
  * no more): a large anchor merged into many mappings is no way past the text's size to memory.
  */
@@ -27,7 +27,7 @@ object SkinYaml {
     private class Parser(text: String) {
         private val lines = ArrayList<Line>()
         private var i = 0
-        private val anchors = HashMap<String, Any?>()
+        private val anchors = Anchors()
         private val merges = Merges()
 
         init {
@@ -49,6 +49,7 @@ object SkinYaml {
                 skip(l.indent)
                 return null
             }
+            anchors.reach(depth)
             return when {
                 seq(l.text) -> sequence(l.indent, depth)
                 key(l.text) != null -> mapping(l.indent, depth)
@@ -126,15 +127,16 @@ object SkinYaml {
                 if (text[p] == '&') names += text.substring(p + 1, end)
                 p = end
             }
+            val above = anchors.begin(depth)
             val t = text.substring(p).trim()
             val v = when {
                 t.isEmpty() && p > 0 -> child(ind, depth)
-                t.startsWith("*") -> anchors[t.substring(1).trim()]
+                t.startsWith("*") -> anchors.alias(t.substring(1).trim(), depth)
                 BLOCK.matches(t) -> block(ind, folded = t[0] == '>')
                 t.startsWith("{") || t.startsWith("[") -> Flow(flowText(t), anchors, merges).value(depth)
                 else -> scalar(t)
             }
-            for (name in names) anchors[name] = v
+            anchors.end(names, v, depth, above)
             return v
         }
 
@@ -176,7 +178,35 @@ object SkinYaml {
         }
     }
 
-    // a flow collection: {a: b, c: [d, e]}
+    // the values anchored, each with its levels, so an alias is held to MAX_DEPTH as what is written out in its place would
+    // be: `k: &a [*a]` over and over is one level deeper a line, and walking a deep enough tree overflows the stack
+    private class Anchors {
+        private val values = HashMap<String, Pair<Any?, Int>>()
+
+        // the deepest level of the value being read, since the last [begin]
+        private var deepest = 0
+
+        fun reach(depth: Int) {
+            deepest = maxOf(deepest, depth)
+        }
+
+        // the value [name] stands for, at [depth]; null where it would go past MAX_DEPTH there
+        fun alias(name: String, depth: Int): Any? {
+            val (v, levels) = values[name] ?: return null
+            if (depth + levels > MAX_DEPTH) return null
+            reach(depth + levels)
+            return v
+        }
+
+        // a value at [depth] to be read, whose levels [end] takes; what was deepest above it
+        fun begin(depth: Int): Int = deepest.also { deepest = depth }
+
+        fun end(names: List<String>, v: Any?, depth: Int, above: Int) {
+            for (name in names) values[name] = v to deepest - depth
+            reach(above)
+        }
+    }
+
     // what a document's merges have copied, held to MAX_MERGED
     private class Merges {
         private var left = MAX_MERGED
@@ -196,7 +226,8 @@ object SkinYaml {
         }
     }
 
-    private class Flow(private val s: String, private val anchors: MutableMap<String, Any?>, private val merges: Merges = Merges()) {
+    // a flow collection: {a: b, c: [d, e]}
+    private class Flow(private val s: String, private val anchors: Anchors = Anchors(), private val merges: Merges = Merges()) {
         private var p = 0
 
         fun value(depth: Int): Any? {
@@ -206,13 +237,14 @@ object SkinYaml {
                 p = s.length
                 return null
             }
+            anchors.reach(depth)
             return when (s[p]) {
                 '{' -> map(depth)
                 '[' -> list(depth)
                 '"', '\'' -> quoted()
                 '*' -> {
                     p++
-                    anchors[plain(key = false)]
+                    anchors.alias(plain(key = false), depth)
                 }
                 '&' -> {
                     // a run of anchors taken in a loop, as a block value's are
@@ -223,7 +255,8 @@ object SkinYaml {
                         names += s.substring(from, p)
                         ws()
                     }
-                    value(depth).also { v -> names.forEach { anchors[it] = v } }
+                    val above = anchors.begin(depth)
+                    value(depth).also { anchors.end(names, it, depth, above) }
                 }
                 else -> plain(key = false).let(::typed)
             }
@@ -319,8 +352,8 @@ object SkinYaml {
 
     // `"…"`, `'…'` or a plain scalar
     private fun scalar(t: String): Any? = when {
-        t.length >= 2 && t[0] == '"' -> Flow(t, HashMap()).value(0)
-        t.length >= 2 && t[0] == '\'' -> Flow(t, HashMap()).value(0)
+        t.length >= 2 && t[0] == '"' -> Flow(t).value(0)
+        t.length >= 2 && t[0] == '\'' -> Flow(t).value(0)
         else -> typed(t)
     }
 

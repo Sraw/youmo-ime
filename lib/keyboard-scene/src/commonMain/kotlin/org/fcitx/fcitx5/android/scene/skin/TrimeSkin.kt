@@ -195,7 +195,7 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
             val v = raw(name) ?: return null
             if (!IMAGE.containsMatchIn(v)) return SkinText.color(v)?.let { SkinFill.Color(it) }
             val at = f.first("backgrounds/$folder/$v", "backgrounds/$v", v)
-            val px = f.pixels(at)
+            val px = f.face(at)
             if (px == null) {
                 look.notes += SkinNote.IMAGES
                 return null
@@ -217,9 +217,9 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
             val v = (style["vertical_gap"] as? String)?.toDoubleOrNull()
             if (h != null && v != null) look.inset = (v / 2).roundToInt().coerceIn(0, MAX_INSET) to (h / 2).roundToInt().coerceIn(0, MAX_INSET)
             (style["round_corner"] as? String)?.toDoubleOrNull()?.let { look.radius = it.coerceIn(0.0, MAX_RADIUS) }
-            (style["key_font"] as? String)?.let { font -> f.first("fonts/$font") }?.let { at ->
-                // past the limit: not taken, said by TEXT_SIZE below as every Trime theme's sizes are
-                f.bytes(at)?.takeIf { it.size <= SkinLimits.MAX_FONT_BYTES }?.let { look.font = at.substringAfterLast('/').lowercase() to it }
+            (style["key_font"] as? String)?.takeIf { it.isNotBlank() }?.let { font ->
+                val bytes = f.bytes("fonts/$font")?.takeIf { it.size <= SkinLimits.MAX_FONT_BYTES }
+                if (bytes == null) look.notes += SkinNote.FONT else look.font = font.substringAfterLast('/').lowercase() to bytes
             }
             this@TrimeSkin.board?.let { look.layouts.add(it) }
             look.notes += SkinNote.LAYOUT

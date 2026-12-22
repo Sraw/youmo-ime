@@ -50,9 +50,9 @@ for a model they were not made for, is written there",
         run: pinyin_data,
     },
     Command {
-        synopsis: "table -o <out> [--words <pack.words>] [--pinyin <pinyin.data>] <table.txt>",
-        about: "a code table, with the words of a word pack and of compiled pinyin data its 组词规则 can code, the
-commonest first",
+        synopsis: "table -o <out> [--remove <remove.tsv>] [--words <pack.words>] [--pinyin <pinyin.data>] <table.txt>",
+        about: "a code table without its words of --remove, with those of a word pack and of compiled pinyin data its
+组词规则 can code, the commonest first",
         inputs: (1, 1),
         run: code_table,
     },
@@ -435,6 +435,9 @@ fn pinyin_data(o: &Options) -> Result<()> {
 fn code_table(o: &Options) -> Result<()> {
     let input = &o.inputs[0];
     let mut table = table::Table::read(&read(input)?, input)?;
+    if let Some((removed, _)) = o.text("--remove")? {
+        println!("{} entries of {input} left out", table.leave_out(&lists::words(&removed)));
+    }
     let (entries, phrases) = (table.entries.len(), table.phrases.len());
     let uncoded = table.code_phrases()?;
     println!("table: {entries} entries, {} phrases coded by the rules", phrases - uncoded);
@@ -886,6 +889,8 @@ mod tests {
             ("t.txt", table),
             ("t.words", "# youmo words 1\n# layer: new\n乙丁\tyi'ding\t-4.000\n快三\tkuai'san\t-2.000\n甲丁\tjia'ding\t-2.000\n"),
             ("gone.tsv", "甲丁\tjunk\n"),
+            ("wrong.txt", &format!("{table}aacc 错词\n")),
+            ("remove.tsv", "错词\ttypo\t2026-12-21\n"),
         ]);
         d.run("pinyin -o @p.data --lm @lm.arpa --reject @gone.tsv @dict.txt @t.words").unwrap();
         d.run("table -o @t.data --words @t.words --pinyin @p.data @t.txt").unwrap();
@@ -897,6 +902,10 @@ mod tests {
         assert_eq!(of("bbdd"), ["乙丁"], "the pack's");
         assert_eq!(of("aacc"), ["甲丙", "旧"], "the model's");
         assert!(of("aadd").is_empty(), "turned down since the pack was made");
+        d.run("table -o @t.data --remove @remove.tsv @wrong.txt").unwrap();
+        let held = d.bytes("t.data").unwrap();
+        let t = youmo_engine::data::CodeTable::open(&held, true).unwrap();
+        assert_eq!((t.size(), t.exact_range(&youmo_engine::text::u16s("aacc")).len()), (7, 1), "its own, removed");
     }
 
     #[test]

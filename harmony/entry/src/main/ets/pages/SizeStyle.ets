@@ -1,14 +1,17 @@
 // 大小与样式: Android's 大小 and 按键样式 rows, stored under its keys; the keyboard reads them at the next field it opens on.
 import { common } from '@kit.AbilityKit';
+import { util } from '@kit.ArkTS';
+import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { heightLevels as boardHeights, nearestLevel } from 'libyoumo_ohos.so';
+import { bottomEdge, bottomLevel, bottomSteps, heightLevels as boardHeights, nearestLevel, SceneBarLook, SceneTheme } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { PET_ABOVE } from '../common/FxSettings';
 import {
-  BOTTOM_LEVELS, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
-  KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MIN_CANDIDATE_SP,
-  SIDE_LEVELS, SizeLevels
+  BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
+  KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
+  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW
 } from '../common/SizeStyle';
 import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
 
@@ -31,6 +34,13 @@ interface LevelsRow extends RowText {
   id: string;
 }
 
+interface EdgeRow {
+  title: string;
+  // 0 upright, 1 turned
+  way: number;
+  id: string;
+}
+
 interface ChoiceRow {
   title: string;
   key: string;
@@ -48,10 +58,27 @@ struct SizeStylePage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   private heights: SizeLevels = heightLevels(boardHeights());
+  // the theme's, whose own bottom padding is under the keys at 跟随主题
+  private look: SceneBarLook | undefined = undefined;
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
+    this.look = this.themeLook(this.store);
+  }
+
+  private themeLook(store: SettingsStore): SceneBarLook | undefined {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    try {
+      const drawn = new ThemeShelf(new SystemThemes(() => store), false).of(this.s, context.config.colorMode === 0);
+      const own = drawn.dir.length > 0;
+      const text = own ? fileIo.readTextSync(`${drawn.dir}/theme.xml`) :
+        util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(`scene/${drawn.name}.xml`));
+      return new SceneTheme(text, drawn.dark, {}, {}, own ? drawn.dir : undefined).barLook([], false) ?? undefined;
+    } catch (e) {
+      hilog.error(0x5970, 'youmo', 'size and style theme: %{public}s', (e as Error).message);
+      return undefined;
+    }
   }
 
   onPageShow(): void {
@@ -136,6 +163,36 @@ struct SizeStylePage {
     })
   }
 
+  private bottom(): BottomPadding {
+    const z = this.s.size;
+    const held = z.bottom;
+    const rows = this.s.systemRows;
+    const edge = bottomEdge({
+      heightFollow: z.heightFollow, height: z.height, sideFollow: z.sideFollow, side: z.side, bottomFollow: z.bottomFollow,
+      bottom: held.slice(0, 2), bottomFlush: held[2] === 1, bottomOver: z.bottomOver
+    }, this.look, rows.map((r: number) => r < 0 ? SYSTEM_ROW : r));
+    return new BottomPadding(z.bottomFollow, bottomLevel(held[0], held[1], held[2] === 1), bottomSteps(),
+      { from: edge.from, kept: edge.kept, over: edge.over }, rows);
+  }
+
+  @Builder
+  edgeRow(r: EdgeRow) {
+    Row() {
+      this.row({ title: r.title, summary: `离屏幕底边 ${this.bottom().from[r.way]}` })
+      Slider({ value: this.bottom().from[r.way], min: this.bottom().lowest[r.way], max: MAX_FROM_EDGE, step: 1 })
+        .width(160)
+        .onChange((v: number, mode: SliderChangeMode) => {
+          if (mode === SliderChangeMode.End || mode === SliderChangeMode.Click) {
+            this.put(this.bottom().moved(r.way, Math.round(v)));
+          }
+        })
+        .accessibilityText(`${r.title}，离屏幕底边 ${this.bottom().from[r.way]} vp`)
+        .id(r.id)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
   @Builder
   choiceRow(r: ChoiceRow) {
     this.listRow({
@@ -160,10 +217,14 @@ struct SizeStylePage {
             title: '键盘两侧边距', summary: '手大屏小时加宽能减少按到边上的键', levels: SIDE_LEVELS,
             follow: this.s.size.sideFollow, held: this.s.size.side, id: 'size-keyboard_side_padding_level'
           })
-          this.levelsRow({
-            title: '键盘底部边距', summary: '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', levels: BOTTOM_LEVELS,
-            follow: this.s.size.bottomFollow, held: this.s.size.bottom, id: 'size-keyboard_bottom_padding_level'
+          this.listRow({
+            title: '键盘底部边距', summary: '最下一排不好按时，选「自己调」把键盘抬高', names: this.bottom().names,
+            at: this.bottom().at, puts: (i: number) => this.bottom().puts(i), id: 'size-keyboard_bottom_padding_level'
           })
+          if (this.bottom().at === this.bottom().names.indexOf('自己调')) {
+            this.edgeRow({ title: '竖屏', way: 0, id: 'size-keyboard_bottom_padding' })
+            this.edgeRow({ title: '横屏', way: 1, id: 'size-keyboard_bottom_padding_landscape' })
+          }
           this.listRow({
             title: '编码行', summary: '', names: CODE_ROWS.map((c: string[]) => c[1]),
             at: Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), puts: (i: number) => this.codeRowPuts(i),

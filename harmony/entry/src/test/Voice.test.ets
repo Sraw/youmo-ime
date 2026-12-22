@@ -358,6 +358,43 @@ export default function voiceTest() {
         return told === r[3] ? '' : `${r[0]}: ${told}`;
       }).filter((w: string) => w.length > 0);
       expect(wrong.join('\n')).assertEqual('');
+      // what the next field is offered
+      const shown = new VoiceLost();
+      shown.began();
+      shown.leave();
+      shown.ended('今天');
+      const refused = new VoiceLost();
+      refused.began();
+      refused.took('很好', false);
+      refused.leave();
+      refused.refusedLeaving();
+      expect(shown.text + refused.text).assertEqual('今天很好');
+      refused.began();
+      expect(refused.text).assertEqual('');
+      // some of it typed or shown, then heard on the layer alone (text selected, the preview taken off)
+      const after = new VoiceLost();
+      after.began();
+      after.took('今天', true);
+      after.composes(true);
+      after.takenOff();
+      after.untyped('很好');
+      after.leave();
+      expect(after.ended('今天很好')).assertTrue();
+      expect(after.text).assertEqual('很好');
+      // still in the field as its preview: it stays there
+      const left = new VoiceLost();
+      left.began();
+      left.composes(true);
+      left.untyped('很好');
+      left.leave();
+      expect(left.refusedLeaving() || left.ended('很好')).assertFalse();
+      // cancelled as the field goes
+      const cancelled = new VoiceLost();
+      cancelled.began();
+      cancelled.untyped('很好');
+      cancelled.leave();
+      cancelled.dropped();
+      expect(cancelled.refusedLeaving() || cancelled.ended('很好')).assertFalse();
     });
 
     it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {

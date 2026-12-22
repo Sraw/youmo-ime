@@ -170,7 +170,7 @@
 - **操作**：长按 k 键选 `(`（打中文时是「（」）。
 - **预期**：框里是「（）」，光标在两个括号中间。
 - **JVM**：`cargo test` 的 `a_bracket_comes_in_pairs_the_cursor_between`；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；XCUITest testFullWidthPairs（长按 k、l 的「（」「）」：「（）」、⌫ 一起删、「（你好）」）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
 
 ### KB-27 [P1] 打右括号跳过已有的那个
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间，再打 n i 空格出「你」。
@@ -223,7 +223,7 @@
 - **前提**：B0-英文，在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 o k；手指按在 h 上，不抬手依次划过 e、l、o，在 o 上抬起；接着划 w-o-r-l-d；点候选栏里另一个词（例如第二个）；再划一次 h-e-l-l-o，点 ⌫；再划一次 h-e-l-l-o，打一个逗号 `,`。
 - **预期**：划的时候键盘上画出手指走过的线；第一次抬手后框里是「ok hello 」（ok 像按了空格那样先上屏），候选栏是它可能的其他词；划 world 后是「ok hello world 」（中间只有一个空格）；点候选后刚上屏的 world 换成那个词；再划出 hello 后点一下 ⌫，整个 hello 连同空格删掉，前面那个词还在；最后划 hello 再打逗号，结尾是「hello, 」（空格移到逗号后面）。
-- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）；设备上不跑。
+- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）+ `KeyboardFieldsUatTest.aGlideIsReadAfterASwipesTouchIsTakenAway`（手指在滑选键上时被系统打断，之后照样滑行）；设备上不跑。
 
 ### KB-35 [P1] 快速点击、上下短划和长按不算滑行
 - **前提**：滑行开，切到英文。
@@ -792,24 +792,32 @@
 - **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
 - **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。笔画键盘的 ⌫ 也在最上一行，同样是 ⌫ 在最上（KB-137）。
 - **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（九键、注音九键、笔画、数字；乱序17 不是），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.sideFollowsTheKeyboardsBackspace`（九键、注音九键、笔画、数字键盘；一列键由 `KeyboardActs.sideEnv` 建，页面用的也是它）；真窗口里的样子和点它删字手工看。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 `NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace`（真的点 ⌄）。
 
 ### KB-133 [P1] 26 键、14 键、18 键、注音全键盘、乱序17：展开候选右边一列照旧
 - **前提**：B0，在 **输入法** 里添加双拼。
 - **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；再在 **输入法 → 双拼** 里把 **方案** 选成乱序17、换到双拼 打一个音展开看一次；最后换回九键再展开一次。
 - **预期**：这五种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
 - **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）、keyboard-scene `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（⌫ 在最上的只有九键、注音九键、笔画和数字，乱序17 不在里面）；设备上 26 键看 TB-51。
+- **鸿蒙**：同 KB-132 的测试（九键 → 英文 26 键 → 九键 → 数字键盘在同一次打开里换）。
+- **iOS**：同 KB-132 的测试。
 
 ### KB-134 [P1] 横屏、悬浮、单手、分体：展开候选的 ⌫ 一样跟着键盘
 - **前提**：B0-九键。
 - **操作**：分别在横屏、悬浮键盘、单手模式、分体键盘下，九键打 ni 展开候选看右边一列；再换成 26 键各看一次。
 - **预期**：九键时都是 ⌫ 在最上，26 键时都是 ↑、↓、⌫、⏎。
 - **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏、不分体）、`ExpandedBackspaceUatTest.splitAlike`（横屏分体）；设备上横屏看 KB-136。
+- **鸿蒙**：`BoardsHarness.sideAlikeInEveryStyle`（单手的宽度、横屏、分体、悬浮的键盘各建一次）；页面里的样子手工看。
+- **iOS**：`NineColumnHarnessTests.testTheSideOneHanded`；iPhone 没有悬浮和分体，横屏手工看。
 
 ### KB-135 [P2] 自己做的布局：看它的 ⌫ 在哪一行
 - **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。
 - **操作**：打一个音，展开候选，看右边一列。
 - **预期**：这块键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎（反过来，自己做的 26 键把 ⌫ 放到第一行，展开候选的 ⌫ 也到最上）。
 - **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`，反过来的是 `ExpandedBackspaceUatTest.anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop`（⌫ 和 q 换位）；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`，自己的键盘布局写了它只给警告、照样能存见 `LayoutCheckTest.backspaceTopOnABoardOfItsOwnIsToldNotCheckedAsOn`；设备上不跑。
+- **鸿蒙**：`BoardsHarness.sideFollowsAnOwnLayout`（两个方向）。
+- **iOS**：`NineColumnHarnessTests.testTheSideFollowsAnOwnLayout`（两个方向）。
 
 ### KB-136 [P1] 九键展开候选的右边一列（设备，竖屏和横屏）
 - **前提**：B0-九键。
@@ -944,7 +952,7 @@
 - **前提**：B0，iOS 模拟器。
 - **操作**：打开 Safari，点地址栏，看候选栏；在英文键盘上滑行 h-e-l-l-o；清掉后打 github，看候选栏；再回到 App 的「普通文本」框滑行 h-e-l-l-o。
 - **预期**：地址栏的栏上给 `https://`、`www.`；打完主机名后给 `.com` 等后缀；有网址用的标点那一列；滑行不出整词，也没有单词提示；首字母不大写。回到普通文本框后滑行照常出词。
-- **iOS**：手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
+- **iOS**：XCUITest testSafarisAddressBar（模拟器的 Safari：栏上有 `https://`、`www.`，换到英文打 github 后有 `.com`，首字母不大写）；滑行、标点列和回到普通文本框手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
 
 ### KB-472 [P1] iOS：要数字和标点的框先出数字键盘，能换到字母打中文
 - **前提**：B0，iOS；网页里的数字框（`<input type=number>`，键盘类型是 `numbersAndPunctuation`）。
@@ -1046,8 +1054,8 @@
 
 ### KB-302 [P1] 鸿蒙：大小与样式的键盘高度、左右边距、底部边距
 - **前提**：B0，鸿蒙；大小与样式全部跟随主题。
-- **操作**：量键盘画布的宽高；把键盘高度设成「很高」（`keyboard_height_percent` 38）、左右边距设成「宽」（24 dp）、底部边距设成「多」（20 dp），再量；打「nihao」。
-- **预期**：键盘变高，左右各缩进约 24 dp，画布底边离屏幕底边多出约 20 dp；照常出「你好」。
+- **操作**：量键盘画布的宽高；把键盘高度设成「很高」（`keyboard_height_percent` 38）、左右边距设成「宽」（24 dp）、底部边距选「自己调」、竖屏拖到 65，再量；打「nihao」。
+- **预期**：键盘变高，左右各缩进约 24 dp，画布底边离屏幕底边约 65 dp（系统那一行 45 dp，多出约 20 dp），横屏那条不动，横过来键盘还在原处；选回「跟随主题」键盘回到原处；列表里没有「贴底」（从安卓备份来的显示成「自己调」最低一格）；照常出「你好」。
 
 ### KB-303 [P2] 鸿蒙：字母大写显示、无边框大圆角
 - **前提**：B0，鸿蒙。
@@ -1111,7 +1119,7 @@
 - **前提**：B0，iOS；**输入法** 里加上双拼，方案小鹤。
 - **操作**：**拼音键盘** 选 18 键，在拼音里按「你好」的键，点候选「你好」；再 **双拼键盘** 选九键，换到双拼，按 n i h c 的键，点候选「你好」。
 - **预期**：键盘换成选的那种；18 键前五个候选里有「你好」，双拼九键候选里有「你好」，点了都上屏（同鸿蒙 KB-169、KB-172）。
-- **iOS**：没有 XCUITest，手动照做。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPinyin18AndShuangpinNineType（ManualCasesHarnessTests：18 键按 n i h a o 所在的键，前五个候选有「你好」；双拼九键按 6442 出「你好」，点了都上屏）。
 
 ### KB-340 [P1] iOS：键盘高度、两侧和底部边距
 - **前提**：B0，iOS；外观 → 大小与样式。
@@ -1123,7 +1131,7 @@
 - **前提**：B0，iOS。
 - **操作**：候选字号设 28、候选词注音选 **拼音**，打 nihao；再改成候选词注音 **注音**、打开 **首选加底色**、编码行选 **嵌在键盘里**、按键边框 **无边框**、横向间距 **宽松**、圆角 **大圆角**，打 nihao，选「你好」。
 - **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo），一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **矮一点** 时是候选栏上沿那一小行，选 **高一点** 时再高一点）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
-- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks。
+- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks；`ios/tools/sim-test.sh unit` 的 harness 测试 LooksHarnessTests 的 testTheFirstBlockIsUnderTheFirstCandidate（首选底色只在 cand-0 下）、testTheKeyStyleReachesTheScene（无边框、宽松、大圆角各自改了 q 键）、testZhuyinKeepsTheBarsHeight（注音时栏高同不注音，拼音时更高）、testAnEmbeddedCodeRowIsALineOfItsOwn（嵌在键盘里时编码行更高、单独一行在候选上面）。
 
 ### KB-342 [P1] iOS：单手模式
 - **前提**：B0，iOS。
@@ -1189,7 +1197,7 @@
 ### KB-390 [P1] 快捷命令：符号面板、数字键盘，工具栏上有的命令和按钮同名同图标
 - **前提**：B0，拼音全键盘；q 的上滑设成 **符号面板**，w 的上滑设成 **数字键盘**。
 - **操作**：打 ni，上滑 q；返回字母键盘，上滑 w；在 **按键字符和快捷键** 里点 q 打开命令列表看一遍。
-- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在「面板」组的 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写** 接在「开关」组的 **切简繁** 后面，**悬浮键盘** 是「输入法与键盘」组的第一个；和工具栏按钮同名的，键角画的也是按钮的图标。
+- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在「面板」组的 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写** 接在「开关」组的 **切简繁** 后面，**悬浮键盘** 是「键盘」组的第一个；和工具栏按钮同名的，键角画的也是按钮的图标。
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfTheToolbarsHasItsButtonsNameAndIcon`、`theSymbolPanelAndTheNumberPadOpen`、`theSymbolPanelIsRememberedAsItsKeysIs`、`theNumberPadOpens`。
 
 ### KB-391 [P1] 快捷命令：拆字
@@ -1213,13 +1221,13 @@
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条；翻转的 `SwipeSlotsTest.aLaterVersionsCommandGoesWithItsSlotWhenFlipped`、Rust `a_later_versions_command_flips_with_its_way`； `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
 
-### KB-394 [P1] 选命令的列表分组：三个平台同一份分组
+### KB-394 [P1] 选命令时一组一个标签页：三个平台同一份分组
 - **前提**：B0。
-- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，从头滚到尾看命令列表；再到滑动列里点一行，点 **加命令…** 看一遍。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画与声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和「笔画与声调」这一组。安卓界面是英文、繁体时标题跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
-- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
-- **iOS**：手工照做（命令的选择器和「加命令…」菜单里的分节标题）。
-- **鸿蒙**：手工照做（标题 id `swipes-group-<组>`）。
+- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，逐个点标签看一遍，再左右滑换页，选「笔画声调」里的「四声」；再点 **换**；换到别的标签看哪个标签有圆点；再到滑动列里点一行，点 **加命令…** 看一遍；**手势** 页点 **两指上滑**，换几个标签，点 **无**。安卓上横屏、字体最大、深色下各看一次。iPhone、鸿蒙上同样看。
+- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
+- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…、`GestureSettingsFragmentTest`（停在哪一页、各页的命令、高度不变、**无**、读屏念的、横屏最大字体）；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
+- **iOS**：手工照做（点 **命令** 一行、「加命令…」、手势页的一行，进去是标签和列表）。
+- **鸿蒙**：手工照做（标签 id `swipes-group-<组>`、`gestures-group-<组>`）。
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），只有自己用 `inputMethod.getController().attach` 叫键盘的框能报 MULTILINE：把 `harmony-testbed` 里 custom 页的 `terminal` 临时改成 `TextInputType.MULTILINE`、`EnterKeyType.DONE` 编一份（不提交）照做。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。
@@ -1254,24 +1262,24 @@
 
 ### KB-450 [P1] 筛选方式选声调：在键上划的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；展开候选底栏点 **调/笔** 换到声调（或 0.8.0 起两指左右滑）。
-- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；再把筛选方式换回笔画，竖直往下划一下。
-- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
-- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
+- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；点 **×** 清掉，再各从另一头划：从右往左平着划、从右上往左下划、从右下往左上划、从右边起笔画一个 ˇ；再把筛选方式换回笔画，竖直往下划一下。开着读屏时在候选栏从左往右扫一遍。
+- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；从另一头划的依次是 ˉ、ˊ、ˋ、ˇ，和前面的一样；划的时候线是按键文字的颜色，候选栏和按笔画筛选时一样，没有小字「调」，候选不往右挪。换回笔画后竖直往下是「丨」，线回到强调色。读屏在第一个候选前念「在键上划声调筛选」，换回笔画后不念。
+- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`、`theBarSaysTonesToAScreenReaderAndShowsNothingOfThem`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
 - **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。
 
 ### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；筛选方式是笔画（0.8.0 起的默认）；**按键 → 手势** 是默认的。
-- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑。
-- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑展开工具栏，编码行还在，什么都没上屏。
+- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑，点返回。
+- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑打开 **⋯** 面板，点返回后编码行还在，什么都没上屏。
 - **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
 
-### KB-452 [P1] 两指下滑展开 / 收起工具栏；上滑默认不做事，设成「收起键盘」后收起
+### KB-452 [P1] 两指下滑打开 ⋯ 面板；上滑默认不做事，设成「收起键盘」后收起
 - **前提**：B0，点「普通」框，没在打字。
-- **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
-- **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
-- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone`（命令按按键滑动的分组列出，**无** 是对话框的按钮）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
-- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
+- **操作**：两指按在 s、k 上一起往下滑；点返回；两指往上滑；在 **按键 → 手势** 看 **两指下滑** 那一行，设成 **无**，往下滑；设成 **展开/收起工具栏**，往下滑两次；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
+- **预期**：下滑打开 **⋯** 面板（工具栏那些按钮带名字的一页，右上角有齿轮），不是工具栏的第二行；默认的上滑什么都不做；那一行写「打开 ⋯ 面板」；设成无后往下滑什么都不变；设成展开/收起工具栏后第一次展开、第二次收起，离开设置再进来还是它；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenThePanelTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedFromItsGroupsTabOrSetToNone`（命令和按键滑动一样分标签页，**无** 在标签上面）；Rust `two_finger::tests` 的存取（测试包存下的旧默认当作没改过：`the_test_packages_default_is_the_new_one_and_a_choice_since_is_kept`）、各平台门的 `…offered_under_the_key_swipes_groups…`。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出 ⋯ 面板、上滑设成收起键盘那一半）。
 - **鸿蒙**：手工照做；两指滑的认法和 KB-451 的 `KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone` 是同一段代码。
 
 ### KB-473 [P2] 两指手势的设置在开机第一次解锁前就生效
@@ -1280,10 +1288,17 @@
 - **预期**：键盘收起（默认的上滑什么都不做）；什么也没打出。锁屏上弹不出我们的键盘时记阻塞。
 - **JVM**：没有查效果的（`GestureSettingsFragmentTest` 查离开页面时设置复制到设备加密存储）；设备上手工跑。
 
+### KB-474 [P1] 快捷命令「打开 ⋯ 面板」：栏上是什么都能开，再执行一次关上
+- **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**，宠物的 **轻点** 也设成它；**显示展开按钮** 关。
+- **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，再点一次宠物。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
+- **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；宠物点第二次面板关上，回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
+- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelAndShutsItAgain`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
+- **iOS**：`TypingHarnessTests.testPanelCommand`。**鸿蒙**：手工照做。
+
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
 - **操作**：两个拇指交替快打（前一个还没抬，后一个已经落下），打一段英文和一段拼音。
-- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开工具栏；打字不变慢。
+- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开 ⋯ 面板；打字不变慢。
 - **JVM**：`TwoFingerUatTest.twoThumbsTypingTypeBothKeysInTurn`；Rust `board/tests/two_finger_typing.rs`（ime-eval 英文和拼音聊天文本模拟两拇指快打、乱打，各 15 万多键，三种 **在键上划**，0 次误认）、`replay` 的 `no_two_finger_swipe_is_read_in_the_board_scripts`（parity 录下的 632 次第二指落下，0 次误认）。
 - **iOS**：`TypingHarnessTests.testOverlappingTaps`。**鸿蒙**：`KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn`。
 

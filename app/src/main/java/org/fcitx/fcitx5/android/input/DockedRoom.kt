@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.input
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import splitties.dimensions.dp
 import kotlin.math.abs
 
@@ -53,6 +55,32 @@ internal class DockedRoom(
         val now = now() ?: return false
         val was = used
         return was == null || abs(now - was) > view.dp(1)
+    }
+
+    /** The system's bar under the window, 0 till [barTold]. */
+    var bar = 0
+        private set
+
+    private var told = false
+
+    fun barTold(px: Int) {
+        if (told && px == bar) return
+        told = true
+        bar = px
+        // floating, a window may be told of none (Android 14 and older: decorFitsSystemWindows)
+        if (docked()) KeyboardArea.navReported(view.context, px)
+        placeKept()
+    }
+
+    /** [kept] laid out for the setting and the [bar], before [take]; the part over the bar. */
+    fun placeKept(): Int {
+        val (under, over) = if (docked()) KeyboardArea.bottomSpace(KeyboardArea.screen(view.context).copy(imeNavPx = bar)) else 0 to 0
+        val at = kept.layoutParams as ViewGroup.MarginLayoutParams
+        if (at.bottomMargin != under || at.height != over) kept.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = under
+            height = over
+        }
+        return over
     }
 
     fun take(): Int? = now().also { used = it }

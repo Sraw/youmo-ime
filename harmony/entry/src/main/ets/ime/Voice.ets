@@ -81,6 +81,8 @@ class VoiceInput {
   private endedBy: TalkEnd = '停下';
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
+  // the talk's field is one whose text is offered to no other
+  private privately: boolean = false;
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -189,6 +191,7 @@ class VoiceInput {
 
   /** The cursor moved during a talk: what it composed in the preview [gone] with the field's text, else taken away. */
   taken(gone: boolean): void {
+    this.lost.takenOff();
     this.voice?.taken(gone ? 'gone' : 'away');
   }
 
@@ -249,7 +252,7 @@ class VoiceInput {
     }
     Typing.voiceLeave(!dropped);
     if (this.lost.refusedLeaving()) {
-      Typing.tellAtNext(voiceFieldLeft());
+      this.lose(voiceFieldLeft());
     }
     if (!voice.talking()) {
       this.ended('');
@@ -359,7 +362,8 @@ class VoiceInput {
       hold: hold
     };
     try {
-      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), true, talk)) {
+      // a preview would take the place of what is selected, gone though the talk is cancelled: the layer alone shows it
+      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), !Typing.selecting(), talk)) {
         Typing.tell(NO_PACK);
         return;
       }
@@ -368,6 +372,11 @@ class VoiceInput {
       Typing.tell(NO_ENGINE);
       return;
     }
+    // in first: the preview's own cursor ends what is typed
+    if (Typing.composing()) {
+      Typing.commitFirst();
+    }
+    this.privately = Typing.privateField();
     const hooks: VoiceHooks = {
       field: '',
       restarted: (same: boolean, owns: boolean, started: boolean) => this.fieldChanged(same, owns, started),
@@ -557,12 +566,29 @@ class VoiceInput {
     Typing.voiceEnded();
     const fieldLeft = voiceFieldLeft();
     const told = this.lost.ended(VOICE_SHOWN.heard) ? fieldLeft : said;
-    if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
+    if (told === fieldLeft) {
+      this.lose(told);
+    } else if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
       Typing.tell(told);
-    } else if (told === fieldLeft) {
-      Typing.tellAtNext(told);
     }
     this.tellLast();
+  }
+
+  // the field took none of it: what was said offered to the next, [said] where there is nothing to offer
+  private lose(said: string): void {
+    const text = this.lost.text;
+    this.lost.text = '';
+    if (text.length === 0) {
+      Typing.tellAtNext(said);
+    } else if (!this.privately) {
+      Typing.offerAtNext(text);
+    } else {
+      // a number, a date: which field it was is said, its text not
+      Typing.tellAtNext(said);
+    }
+    if (!this.lost.leaving && Typing.shown.showing) {
+      Typing.sayNext();
+    }
   }
 
   // the talk ended: its numbers to the log and, for the voice settings page, the data group
@@ -603,6 +629,8 @@ class VoiceInput {
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.took(t.text, Typing.voiceCommit(t.text));
+    } else if (t.kind === 'untyped') {
+      this.lost.untyped(t.text);
     } else if (t.kind === 'stopMic') {
       // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
       this.stopping('停下');
@@ -659,6 +687,7 @@ export const VOICE: VoiceInput = new VoiceInput();
 export struct VoiceLayer {
   @Param colors: Record<string, number> = {};
   @Local shown: VoiceShown = VOICE_SHOWN;
+  private scroller: Scroller = new Scroller();
 
   private color(name: string): string {
     const argb = this.colors[name] ?? 0xFF808080;
@@ -667,13 +696,18 @@ export struct VoiceLayer {
 
   build() {
     Column({ space: 12 }) {
-      Text(this.shown.heard)
-        .fontSize(20)
-        .fontColor(this.color('keyText'))
-        .maxLines(4)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-        .width('100%')
-        .layoutWeight(1)
+      // a long talk's newest words show: an ellipsis at the start is one line's only
+      Scroll(this.scroller) {
+        Text(this.shown.heard)
+          .fontSize(20)
+          .fontColor(this.color('keyText'))
+          .width('100%')
+          .onSizeChange(() => this.scroller.scrollEdge(Edge.Bottom))
+      }
+      .scrollBar(BarState.Off)
+      .enableScrollInteraction(false)
+      .width('100%')
+      .layoutWeight(1)
         .id('voice-heard')
       Row({ space: 4 }) {
         ForEach([0.5, 0.8, 1, 0.8, 0.5], (k: number, i: number) => {

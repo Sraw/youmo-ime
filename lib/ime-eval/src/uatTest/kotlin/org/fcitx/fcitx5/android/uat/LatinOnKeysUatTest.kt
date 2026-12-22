@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -47,6 +48,36 @@ class LatinOnKeysUatTest {
             type(keys(sentence))
             assertEquals("我们今天去吃饭", candidates.first())
             assertEquals(first, candidates.first())
+        }
+    }
+
+    // an everyday word in lower case, a name as it is written, and no other form beside it
+    @Test
+    @Uat("PY-364")
+    fun aLatinWordHasOneForm() {
+        val words = listOf("hello", "store", "music", "apple", "teams").map { it to it }
+        val names = listOf("google" to "Google", "iphone" to "iPhone", "word" to "Word", "nike" to "Nike", "tokyo" to "Tokyo",
+            "wodeiphone" to "我的iPhone")
+        // 小鹤 types the letters as they are
+        val boards = listOf<Triple<String, String, (String) -> String>>(
+            Triple("full keyboard", InputMethodCatalog.PINYIN) { it },
+            Triple("nine keys", InputMethodCatalog.PINYIN, keyboards.first().second),
+            Triple("小鹤", InputMethodCatalog.SHUANGPIN) { it },
+        )
+        assertRows(boards, { it.first }) { (_, im, keys) ->
+            for ((letters, form) in words + names) with(EngineReplay(im = im)) {
+                // 6453 is ni'ke, mi'le and more on the nine keys, whose words leave no room for it
+                if (letters == "nike" && keys(letters) != letters) continue
+                type(keys(letters))
+                assertEquals(letters, listOf(form), candidates.filter { it.equals(form, ignoreCase = true) })
+            }
+        }
+        with(EngineReplay()) {
+            type("women" + "de" + "store")
+            assertEquals("我们的store", candidates.first())
+            focus("")
+            type("hot")
+            assertEquals(listOf("hot"), candidates.filter { it.equals("hot", ignoreCase = true) })
         }
     }
 }

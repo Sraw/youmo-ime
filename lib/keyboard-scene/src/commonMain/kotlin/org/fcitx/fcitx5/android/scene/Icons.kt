@@ -17,7 +17,7 @@ object Icons {
     /** A shortcut's command's (TextBoardScene.icon of each KeyCommand). */
     val COMMANDS = listOf(
         "select-all", "content-copy", "content-cut", "content-paste", "undo", "redo", "delete-sweep", "restore",
-        "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice",
+        "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "more", "clipboard", "quick-input", "emoji", "voice",
         "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
         "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "tone-1", "tone-2", "tone-3", "tone-4",
@@ -35,7 +35,7 @@ object Icons {
      * candidate bar's and the floating keyboard's strip's. Keys may name them too.
      */
     val TOOLBAR = listOf(
-        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "more", "one-handed", "habits-off", "clear-recent",
+        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "one-handed", "habits-off", "clear-recent",
         "theme", "input-method-settings", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
         "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",

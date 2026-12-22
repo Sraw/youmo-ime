@@ -4237,35 +4237,35 @@ e	engine-t9	0	983312	1
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	1
-=		b x	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
+=		b x	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	世亸	世仇	世丑	一亸
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	316790
 e	engine-t9	0	52	1
-=		b yi	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
-c	世丑	丗亰	一丑	丒丑
+=		b yi	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
+c	世丑	丗亰	一丑	丢丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	55	1
-=		b xi s	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
+=		b xi s	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰亃	世丑于	丗亰二
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	317277
 e	engine-t9	0	52	1
-=		b xi sh	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
+=		b xi sh	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰亃	世丑于	丗亰二
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	318034
 e	engine-t9	0	56	1
-=		b xi shu	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
+=		b xi shu	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	丗亰亟	世亳丄	世亰亣	世丑亟
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	54	1
-=		b xi shuo	0	0	1	1	0	19	0	1		1	0	-1	0	0	-1	0	0
+=		b xi shuo	0	0	1	1	0	29	0	1		1	0	-1	0	0	-1	0	0
 c	丗亰丙	世丑丙	丗亰亟	世亳丄
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
@@ -4487,266 +4487,266 @@ c	业严	业
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	53	1
-=		ai ang da l	0	0	1	1	0	17	0	1		25	0	-1	0	0	-1	0	0
-c	丅丑严世	丅与两乖	业严世	丅丑严乓
-y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
-ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
+=		a hao ge c l	0	0	1	1	0	17	0	1		26	0	-1	0	0	-1	0	0
+c	一义乂业世	丅丑严世	丅丌乂业世	丅与两乖
+y	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	A	B	C
+ys	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	字母 A	字母 B	字母 C
 @uptime	327829
 e	engine-t9	0	56	1
-=		ai ang da ju	0	0	1	1	0	17	0	1		25	0	-1	0	0	-1	0	0
-c	丅丑严乗	业严乗	丅丐严乗	丅丑丘乗
+=		ai ang da ju	0	0	1	1	0	17	0	1		27	0	-1	0	0	-1	0	0
+c	丅丑严乗	业严乗	一义乂业乗	丅丐严乗
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	51	1
-=		ai ang da lve	0	0	1	1	0	17	0	1		25	0	-1	0	0	-1	0	0
-c	丅丑严习	业严习	丅丑丘习	丅丐严习
-y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
-ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
+=		a hao ge c lve	0	0	1	1	0	17	0	1		28	0	-1	0	0	-1	0	0
+c	一义乂业习	丅丑严习	丅丌乂业习	丅下乂业习
+y	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	A	B	C
+ys	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	字母 A	字母 B	字母 C
 @uptime	328509
 e	engine-t9	5	0	1
-=		ai ang da lve	1	1	1	1	0	17	4	1		25	0	-1	0	0	-1	0	0
-c	丅丑严乡	业	丛	东
-y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
-ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
+=		a hao ge c lve	1	1	1	1	0	17	4	1		28	0	-1	0	0	-1	0	0
+c	业严习	业	丛	东
+y	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	A	B	C
+ys	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	字母 A	字母 B	字母 C
 e	engine-t9	4	0	1
-=		ai ang da lve	0	0	1	1	0	17	0	1		25	0	-1	0	0	-1	0	0
-c	丅丑严习	业严习	丅丑丘习	丅丐严习
-y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
-ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
+=		a hao ge c lve	0	0	1	1	0	17	0	1		28	0	-1	0	0	-1	0	0
+c	一义乂业习	丅丑严习	丅丌乂业习	丅下乂业习
+y	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	A	B	C
+ys	a	chang	biang	bian	biao	chan	chao	cha	ai	bi	ci	b	c	字母 A	字母 B	字母 C
 e	engine-t9	6	2	1
-=	丅丑丘习		0	0	0	1	0	0	0	0		26	0	-1	0	0	-1	0	0
+=	丅丌乂业习		0	0	0	1	0	0	0	0		29	0	-1	0	0	-1	0	0
 @uptime	328693
 e	engine-t9	18	0	1
-=			0	0	0	0	0	0	0	0		26	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		29	0	-1	0	0	-1	0	0
 e	engine-t9	0	50	1
-=		a	0	0	1	1	0	37	0	1		27	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		30	0	-1	0	0	-1	0	0
 c	一	世	😀	😁
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	1
-=		b x	0	0	1	1	0	20	0	1		27	0	-1	0	0	-1	0	0
-c	世亸	世仇	一亸	世丑
+=		b x	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
+c	世亸	世仇	世丑	一亸
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
-=		b yi	0	0	1	1	0	19	0	1		27	0	-1	0	0	-1	0	0
-c	世丑	丗亰	一丑	世𠜎
+=		b yi	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
+c	世丑	丗亰	一丑	丢丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	983313	1
-=		b yi 丨	0	0	0	1	0	0	0	1		27	0	-1	0	0	-1	0	0
+=		b yi 丨	0	0	0	1	0	0	0	1		30	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	329011
 e	engine-t9	0	983312	1
-=		b yi 丨一	0	0	0	1	0	0	0	1		27	0	-1	0	0	-1	0	0
+=		b yi 丨一	0	0	0	1	0	0	0	1		30	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	55	1
-=		b xi s	0	0	1	1	0	19	0	1		27	0	-1	0	0	-1	0	0
+=		b xi s	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰亃	世丑于	丗亰二
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
-=		b xi sh	0	0	1	1	0	19	0	1		27	0	-1	0	0	-1	0	0
+=		b xi sh	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰亃	世丑于	丗亰二
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	329815
 e	engine-t9	0	56	1
-=		b xi shu	0	0	1	1	0	19	0	1		27	0	-1	0	0	-1	0	0
+=		b xi shu	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
 c	丗亰亟	世亳丄	世亰亣	世丑亟
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	330441
 e	engine-t9	0	54	1
-=		b xi shuo	0	0	1	1	0	19	0	1		27	0	-1	0	0	-1	0	0
+=		b xi shuo	0	0	1	1	0	29	0	1		30	0	-1	0	0	-1	0	0
 c	丗亰丙	世丑丙	丗亰亟	世亳丄
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	6	0	1
-=	丗亰丙		0	0	0	1	1	1	0	1		28	0	-1	0	0	-1	0	0
+=	丗亰丙		0	0	0	1	1	1	0	1		31	0	-1	0	0	-1	0	0
 c	丏丄乛乵
 !overview
 L	Overview	4	0	2	0	0	1	0
 e	engine-t9	0	53	1
-=		l	0	0	1	1	0	28	0	1		29	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		32	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
 y	j	k	l	J	K	L
 ys	j	k	l	字母 J	字母 K	字母 L
 @uptime	330910
 e	engine-t9	0	50	1
-=		la	0	0	1	1	0	5	0	1		30	0	-1	0	0	-1	0	0
+=		la	0	0	1	1	0	5	0	1		33	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚
 y	ka	la	j	k	l	J	K	L
 ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
-=		lai	0	0	1	1	0	5	0	1		31	0	-1	0	0	-1	0	0
+=		lai	0	0	1	1	0	5	0	1		34	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	331146
 e	engine-t9	0	50	1
-=		lai a	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
+=		lai a	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
 c	乛一	乛世	乛七	乛丑
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
+=		lai an	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
 c	乛下	乛丌	丏下	九下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	331255
 e	engine-t9	0	50	1
-=		lai an a	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
+=		lai an a	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
 c	乛下一	乛一下	乛下世	乛下七
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	331650
 e	engine-t9	0	52	1
-=		lai an ai	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
+=		lai an ai	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
 c	乛下丅	乛下万	乛丌丅	乛丌万
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	332364
 e	engine-t9	0	50	1
-=		lai an ai a	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
-c	乛下丅一	乛下丅世	乛下丅七	乛下万一
+=		lai an ai a	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
+c	乛下丅一	乛下丅世	乛下丅七	乛丌丅一
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	332565
 e	engine-t9	0	54	1
-=		lai an a hao	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
-c	乛下一义	乛下丅下	乛下万下	乛一下义
+=		lai an ai an	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
+c	乛下丅丌	乛下一义	乛下丅下	乛丌丅丌
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	332818
 e	engine-t9	0	52	1
-=		lai an ai ang	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
-c	乛下丅丑	乛下业	乛下丅丐	乛下万丑
+=		lai an ai ang	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
+c	乛下丅丑	乛丌丅丑	乛下业	乛下丅丐
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	333618
 e	engine-t9	0	983315	1
-=		lai an ai ang 丶	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an ai ang 丶	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	333907
 e	engine-t9	0	54	1
-=		lai an chang m	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang m	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下	乛下丅丑乵	乛下丅丐乵	乛下业乵
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai an chang ma	0	0	1	1	0	10	0	1		31	0	-1	0	0	-1	0	0
-c	乛下业下	乛下丅丑下	乛下丅丐下	乛下丛下
+=		lai an chang ma	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
+c	乛下业下	乛下丅丑下	乛下丅丐下	乛丌丅丑下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	333962
 e	engine-t9	0	983315	1
-=		lai an chang ma 丶	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma 丶	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	32	1
-=		lai an chang ma 丶	0	0	0	1	0	0	0	1		31	0	-1	0	1	-1	0	0
+=		lai an chang ma 丶	0	0	0	1	0	0	0	1		34	0	-1	0	1	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an chang ma o	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma o	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下乵	乛下业下乭	乛下业下乴	乛下业下下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai an chang ma ma	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下下	乛下业下乧	乛下业下书	乛下业下乬丄
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983314	1
-=		lai an chang ma ma 丿	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma 丿	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983314	1
-=		lai an chang ma ma 丿丿	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma 丿丿	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 ?offers	engine-t9	4
 Q	
 @uptime	334612
 e	engine-t9	6	0	1
-=		lai an chang ma ma 丿丿	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma 丿丿	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @context	engine-t9	on	予丿乭	x	-
 Q	0
 e	engine-t9	0	50	1
-=		lai an chang ma o ba	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma o ba	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下乵世	乛下业下乵丒	乛下业下乵专	乛下业下乭世
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	335117
 e	engine-t9	0	52	1
-=		lai an chang ma ma ai	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下下丅	乛下业下下万	乛下业下乵世义	乛下业下乬丄丅
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	335556
 e	engine-t9	0	983312	1
-=		lai an chang ma ma ai 一	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai 一	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下下丅	乛	九	乛下业下下万
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983313	1
-=		lai an chang ma ma ai 一丨	0	0	0	1	0	2	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai 一丨	0	0	0	1	0	2	0	1		34	0	-1	0	0	-1	0	0
 c	九	乜
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	336020
 e	engine-t9	0	983316	1
-=		lai an chang ma ma ai 一丨乛	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai 一丨乛	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
-=		lai an chang ma o ba ge	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma o ba ge	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下乵世乀	乛下业下乵世丿	乛下业下乵世之	乛下业下乵丒丿
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	336759
 e	engine-t9	0	50	1
-=		lai an chang ma ma ai da	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下下万严	乛下业下乧万严	乛下业下书万严	乛下业下乵世乂业
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	337068
 e	engine-t9	0	983313	1
-=		lai an chang ma ma ai da 丨	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da 丨	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983316	1
-=		lai an chang ma ma ai da 丨乛	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da 丨乛	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	337551
 e	engine-t9	0	983315	1
-=		lai an chang ma ma ai da 丨乛丶	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da 丨乛丶	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	1	0	1
-=		lai an chang ma ma ai da 丨乛	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da 丨乛	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983315	1
-=		lai an chang ma ma ai da 丨乛丶	0	0	0	1	0	0	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da 丨乛丶	0	0	0	1	0	0	0	1		34	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	338070
 e	engine-t9	0	54	1
-=		lai an chang ma o ba ge an	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
-c	乛下业下乵世乀下	乛下业下乵世丿下	乛下业下乵世之下	乛下业下下万严乵
+=		lai an chang ma o ba ge an	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
+c	乛下业下乵世乀下	乛下业下乵世丿下	乛下业下乵世之下	乛下业下乵世乀丌
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	338595
 e	engine-t9	0	50	1
-=		lai an chang ma ma ai da ma	0	0	1	1	0	11	0	1		31	0	-1	0	0	-1	0	0
+=		lai an chang ma ma ai da ma	0	0	1	1	0	11	0	1		34	0	-1	0	0	-1	0	0
 c	乛下业下下万严下	乛下业下乧万严下	乛下业下书万严下	乛下业下乬丄万严下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
@@ -4758,38 +4758,38 @@ Q	乛下业下乬丄万严下
 Q	乛下业下乵一万严下		
 @uptime	339125
 e	engine-t9	6	2	1
-=	乛下业下书万严下		0	0	0	1	0	0	0	0		32	0	-1	0	0	-1	0	0
+=	乛下业下书万严下		0	0	0	1	0	0	0	0		35	0	-1	0	0	-1	0	0
 e	engine-t9	6	0	1
-=			0	0	0	0	0	0	0	0		32	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		35	0	-1	0	0	-1	0	0
 e	engine-t9	0	54	1
-=		o	0	0	1	1	0	25	0	1		33	0	-1	0	0	-1	0	0
+=		o	0	0	1	1	0	25	0	1		36	0	-1	0	0	-1	0	0
 c	乵	乭	乴	下
 y	o	m	n	M	N	O
 ys	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	1
-=		nv	0	0	1	1	0	15	0	1		34	0	-1	0	0	-1	0	0
+=		nv	0	0	1	1	0	15	0	1		37	0	-1	0	0	-1	0	0
 c	乴	乸	乷	乵交
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	52	1
-=		nv h	0	0	1	1	0	19	0	1		34	0	-1	0	0	-1	0	0
+=		nv h	0	0	1	1	0	19	0	1		37	0	-1	0	0	-1	0	0
 c	乴义	乴乂	乴之	乴乀
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	339410
 e	engine-t9	0	51	1
-=		ou he	0	0	1	1	0	19	0	1		35	0	-1	0	0	-1	0	0
+=		ou he	0	0	1	1	0	19	0	1		38	0	-1	0	0	-1	0	0
 c	乸之	乴乀	乴丿	乴之
 y	ou	nv	mu	nu	o	m	n	M	N	O
 ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	53	1
-=		nv he j	0	0	1	1	0	19	0	1		36	0	-1	0	0	-1	0	0
+=		nv he j	0	0	1	1	0	19	0	1		39	0	-1	0	0	-1	0	0
 c	乴之乘	乸之世	乸之乘	乴乀世
 y	nv	ou	mu	nu	o	m	n	M	N	O
 ys	nv	ou	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	340244
 e	engine-t9	0	51	1
-=		ou he le	0	0	1	1	0	19	0	1		37	0	-1	0	0	-1	0	0
+=		ou he le	0	0	1	1	0	19	0	1		40	0	-1	0	0	-1	0	0
 c	乸之世	乴之世	乴乀世	乴丿世
 y	ou	nv	mu	nu	o	m	n	M	N	O
 ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
@@ -4797,1421 +4797,1421 @@ ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 Q	PIN,BLOCK
 @uptime	340589
 e	engine-t9	5	0	1
-=		ou he le	1	1	1	1	0	19	4	1		37	0	-1	0	0	-1	0	0
+=		ou he le	1	1	1	1	0	19	4	1		40	0	-1	0	0	-1	0	0
 c	乴乀丒	乴	乸	乷
 y	ou	nv	mu	nu	o	m	n	M	N	O
 ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	340692
 e	engine-t9	6	3	1
-=	乴丿世		0	0	0	1	1	1	0	1		38	0	-1	0	0	-1	0	0
+=	乴丿世		0	0	0	1	1	1	0	1		41	0	-1	0	0	-1	0	0
 c	乥
 e	engine-t9	0	55	0
-=		s	0	0	1	1	0	50	0	1		39	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		42	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	341150
 e	engine-t9	0	52	0
-=		sh	0	0	1	1	0	41	0	1		40	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		43	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	341254
 e	engine-t9	0	52	0
-=		shi	0	0	1	1	0	26	0	1		41	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		44	0	-1	0	0	-1	0	0
 c	于	二	些	亚
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	341980
 e	engine-t9	0	983312	0
-=		shi 一	0	0	1	1	0	19	0	1		41	0	-1	0	0	-1	0	0
+=		shi 一	0	0	1	1	0	19	0	1		44	0	-1	0	0	-1	0	0
 c	二	些	亚	五
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983315	0
-=		shi 一丶	0	0	1	1	0	7	0	1		41	0	-1	0	0	-1	0	0
+=		shi 一丶	0	0	1	1	0	7	0	1		44	0	-1	0	0	-1	0	0
 c	些	五	亍	亓
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983313	0
-=		shi 一丶丨	0	0	0	1	0	3	0	1		41	0	-1	0	0	-1	0	0
+=		shi 一丶丨	0	0	0	1	0	3	0	1		44	0	-1	0	0	-1	0	0
 c	五	亓	亙
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	342394
 e	engine-t9	0	53	0
-=		shi l	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi l	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	二世	于世	二乓	些世
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	0
-=		shi la	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi la	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	二乛	于乛	些乛	一乛
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	342450
 e	engine-t9	0	52	0
-=		shi lai	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛	于乛	二乛	一乛
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	342502
 e	engine-t9	0	983313	0
-=		shi lai 丨	0	0	0	1	0	0	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai 丨	0	0	0	1	0	0	0	1		44	0	-1	0	0	-1	0	0
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	53	0
-=		shi lai l	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai l	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛世	于乛世	二乛世	些乛乓
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	56	0
-=		shi lai ju	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗	于乛乗	二乛乗	一乛乗
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	55	0
-=		shi lai ju s	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju s	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗于	于乛乗于	些乛乗亃	二乛乗于
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	0
-=		shi lai ju sh	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju sh	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗于	于乛乗于	些乛乗亃	二乛乗于
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	0
-=		shi lai ju sha	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju sha	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	343285
 e	engine-t9	0	54	0
-=		shi lai ju shan	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju shan	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	343577
 e	engine-t9	0	52	0
-=		shi lai ju shang	0	0	1	1	0	31	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju shang	0	0	1	1	0	31	0	1		44	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	343728
 e	engine-t9	0	983316	0
-=		shi lai ju shang 乛	0	0	0	1	0	4	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju shang 乛	0	0	0	1	0	4	0	1		44	0	-1	0	0	-1	0	0
 c	万	互	亇	亐
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983313	0
-=		shi lai ju shang 乛丨	0	0	0	1	0	0	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju shang 乛丨	0	0	0	1	0	0	0	1		44	0	-1	0	0	-1	0	0
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983314	0
-=		shi lai ju shang 乛丨丿	0	0	0	1	0	0	0	1		41	0	-1	0	0	-1	0	0
+=		shi lai ju shang 乛丨丿	0	0	0	1	0	0	0	1		44	0	-1	0	0	-1	0	0
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	65292	1
-=	些乛乗亃		0	0	0	0	0	0	0	0		42	0	-1	0	0	-1	0	0
+=	些乛乗亃		0	0	0	0	0	0	0	0		45	0	-1	0	0	-1	0	0
 e	engine-t9	0	53	1
-=		l	0	0	1	1	0	28	0	1		43	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		46	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
 y	j	k	l	J	K	L
 ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		la	0	0	1	1	0	5	0	1		44	0	-1	0	0	-1	0	0
+=		la	0	0	1	1	0	5	0	1		47	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚
 y	ka	la	j	k	l	J	K	L
 ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	343909
 e	engine-t9	0	52	1
-=		lai	0	0	1	1	0	5	0	1		45	0	-1	0	0	-1	0	0
+=		lai	0	0	1	1	0	5	0	1		48	0	-1	0	0	-1	0	0
 c	乛	九	丏	乚
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	344094
 e	engine-t9	0	983314	1
-=		lai 丿	0	0	0	1	0	0	0	1		45	0	-1	0	0	-1	0	0
+=		lai 丿	0	0	0	1	0	0	0	1		48	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983313	1
-=		lai 丿丨	0	0	0	1	0	0	0	1		45	0	-1	0	0	-1	0	0
+=		lai 丿丨	0	0	0	1	0	0	0	1		48	0	-1	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai a	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
+=		lai a	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乛一	乛世	乛七	乛丑
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
+=		lai an	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乛下	乛丌	丏下	九下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai an a	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
+=		lai an a	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乛下一	乛一下	乛下世	乛下七
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
-=		lai an ai	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	乛下丅	乛下万	乛丌丅	乛下丈
+=		lai an ai	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	乛下丅	乛下万	乛丌丅	乛丌万
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	344703
 e	engine-t9	0	50	1
-=		lai an ai a	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	乛下丅一	乛下丅世	乛下丅七	乛下万一
+=		lai an ai a	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	乛下丅一	乛下丅世	乛下丅七	乛丌丅一
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an a hao	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	乛下一义	乛下丅下	乛下万下	乛一下义
+=		lai an ai an	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	乛下丅丌	乛下一义	乛下丅下	乛丌丅丌
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	344881
 e	engine-t9	0	52	1
-=		lai an ai ang	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	乛下丅丑	乛下业	乛下丅丐	乛下万丑
+=		lai an ai ang	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	乛下丅丑	乛丌丅丑	乛下业	乛下丅丐
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	345310
 e	engine-t9	0	54	1
-=		lai an chang m	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
+=		lai an chang m	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
 c	乛下业下	乛下丅丑乵	乛下丅丐乵	乛下业乵
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	345426
 e	engine-t9	0	50	1
-=		lai an chang ma	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	乛下业下	乛下丅丑下	乛下丅丐下	乛下丛下
+=		lai an chang ma	0	0	1	1	0	10	0	1		48	0	-1	0	0	-1	0	0
+c	乛下业下	乛下丅丑下	乛下丅丐下	乛丌丅丑下
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	2	0	1
-=	laianchangma		0	0	0	1	0	0	0	0		46	0	-1	0	0	-1	0	0
+=	laianchangma		0	0	0	1	0	0	0	0		49	0	-1	0	0	-1	0	0
 e	engine-t9	18	0	1
-=			0	0	0	0	0	0	0	0		46	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		49	0	-1	0	0	-1	0	0
 @uptime	346121
-e	engine-t9	0	50	1
-=		a	0	0	1	1	0	37	0	1		47	0	-1	0	0	-1	0	0
-c	一	世	😀	😁
-y	a	b	c	A	B	C
-ys	a	b	c	字母 A	字母 B	字母 C
-@uptime	346158
-e	engine-t9	0	50	1
-=		ba	0	0	1	1	0	12	0	1		48	0	-1	0	0	-1	0	0
-c	世	丒	专	ＡＢ
-y	ba	ca	a	b	c	A	B	C
-ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
-@uptime	346910
-e	engine-t9	0	55	1
-=		ba s	0	0	1	1	0	16	0	1		48	0	-1	0	0	-1	0	0
-c	世于	世亃	世二	世丅
-y	ba	ca	a	b	c	A	B	C
-ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
-e	engine-t9	0	52	1
-=		ba sh	0	0	1	1	0	16	0	1		48	0	-1	0	0	-1	0	0
-c	世于	世亃	世二	世丅
-y	ba	ca	a	b	c	A	B	C
-ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
-@uptime	347100
-e	engine-t9	0	56	1
-=		ba shu	0	0	1	1	0	16	0	1		48	0	-1	0	0	-1	0	0
-c	世亟	世亢	世丙	世亣
-y	ba	ca	a	b	c	A	B	C
-ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
-e	engine-t9	0	54	1
-=		ba shuo	0	0	1	1	0	16	0	1		48	0	-1	0	0	-1	0	0
-c	世丙	世亟	世亢	丒丙
-y	ba	ca	a	b	c	A	B	C
-ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
-@uptime	347858
-e	engine-t9	6	0	1
-=	世丙		0	0	0	1	1	1	0	1		49	0	-1	0	0	-1	0	0
-c	丏丄乛乵
 e	engine-t9	0	50	1
 =		a	0	0	1	1	0	37	0	1		50	0	-1	0	0	-1	0	0
 c	一	世	😀	😁
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
+@uptime	346158
+e	engine-t9	0	50	1
+=		ba	0	0	1	1	0	12	0	1		51	0	-1	0	0	-1	0	0
+c	世	丒	专	ＡＢ
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
+@uptime	346910
+e	engine-t9	0	55	1
+=		ba s	0	0	1	1	0	16	0	1		51	0	-1	0	0	-1	0	0
+c	世于	世亃	世二	世丅
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
+e	engine-t9	0	52	1
+=		ba sh	0	0	1	1	0	16	0	1		51	0	-1	0	0	-1	0	0
+c	世于	世亃	世二	世丅
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
+@uptime	347100
+e	engine-t9	0	56	1
+=		ba shu	0	0	1	1	0	16	0	1		51	0	-1	0	0	-1	0	0
+c	世亟	世亢	世丙	世亣
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
+e	engine-t9	0	54	1
+=		ba shuo	0	0	1	1	0	16	0	1		51	0	-1	0	0	-1	0	0
+c	世丙	世亟	世亢	世亣
+y	ba	ca	a	b	c	A	B	C
+ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
+@uptime	347858
+e	engine-t9	6	0	1
+=	世丙		0	0	0	1	1	1	0	1		52	0	-1	0	0	-1	0	0
+c	丏丄乛乵
+e	engine-t9	0	50	1
+=		a	0	0	1	1	0	37	0	1		53	0	-1	0	0	-1	0	0
+c	一	世	😀	😁
+y	a	b	c	A	B	C
+ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	347947
 e	engine-t9	0	983316	1
-=		a 乛	0	0	0	1	0	1	0	1		50	0	-1	0	0	-1	0	0
+=		a 乛	0	0	0	1	0	1	0	1		53	0	-1	0	0	-1	0	0
 c	万
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	348683
 e	engine-t9	0	57	1
-=		b x	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b x	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	世亸	世仇	世丑	一亸
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	349414
 e	engine-t9	0	52	1
-=		b yi	0	0	1	1	0	19	0	1		50	0	-1	0	0	-1	0	0
-c	世丑	丗亰	一丑	世𠜎
+=		b yi	0	0	1	1	0	29	0	1		53	0	-1	0	0	-1	0	0
+c	世丑	丗亰	一丑	丢丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	55	1
-=		b xi s	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b xi s	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰丙	丗亰亃	世丑于
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	1
-=		b xi sh	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b xi sh	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰丙	丗亰亃	世丑于
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	56	1
-=		b xi shu	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b xi shu	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰亟	丗亰丙	世亳丄	世亰亣
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	349701
 e	engine-t9	1	0	1
-=		b xi sh	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b xi sh	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰丙	丗亰亃	世丑于
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	350185
 e	engine-t9	0	56	1
-=		b xi shu	0	0	1	1	0	20	0	1		50	0	-1	0	0	-1	0	0
+=		b xi shu	0	0	1	1	0	30	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰亟	丗亰丙	世亳丄	世亰亣
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	54	1
-=		b xi shuo	0	0	1	1	0	19	0	1		50	0	-1	0	0	-1	0	0
+=		b xi shuo	0	0	1	1	0	29	0	1		53	0	-1	0	0	-1	0	0
 c	丗亰丙	世丑丙	丗亰亟	世亳丄
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	6	0	1
-=	丗亰丙		0	0	0	1	1	1	0	1		51	0	-1	0	0	-1	0	0
+=	丗亰丙		0	0	0	1	1	1	0	1		54	0	-1	0	0	-1	0	0
 c	丏丄乛乵
 @uptime	350377
 e	engine-t9	0	50	1
-=		a	0	0	1	1	0	37	0	1		52	0	-1	0	0	-1	0	0
+=		a	0	0	1	1	0	37	0	1		55	0	-1	0	0	-1	0	0
 c	一	世	😀	😁
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	1
-=		b x	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b x	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	世亸	世仇	世丑	一亸
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	350626
 e	engine-t9	0	52	1
-=		b yi	0	0	1	1	0	19	0	1		52	0	-1	0	0	-1	0	0
-c	世丑	丗亰	一丑	世𠜎
+=		b yi	0	0	1	1	0	29	0	1		55	0	-1	0	0	-1	0	0
+c	世丑	丗亰	一丑	丢丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	55	1
-=		b xi s	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi s	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰丙	丗亰亃	世丑于
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	351199
 e	engine-t9	0	52	1
-=		b xi sh	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi sh	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰于	丗亰丙	丗亰亃	世丑于
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	56	1
-=		b xi shu	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shu	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰亟	丗亰丙	世亳丄	世亰亣
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	54	1
-=		b xi shuo	0	0	1	1	0	19	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo	0	0	1	1	0	29	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙	世丑丙	丗亰亟	世亳丄
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	983313	1
-=		b xi shuo 丨	0	0	0	1	0	0	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo 丨	0	0	0	1	0	0	0	1		55	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	351317
 e	engine-t9	0	983313	1
-=		b xi shuo 丨丨	0	0	0	1	0	0	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo 丨丨	0	0	0	1	0	0	0	1		55	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	983315	1
-=		b xi shuo 丨丨丶	0	0	0	1	0	0	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo 丨丨丶	0	0	0	1	0	0	0	1		55	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	352045
 e	engine-t9	6	4	1
-=		b xi shuo 丨丨丶	0	0	0	1	0	0	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo 丨丨丶	0	0	0	1	0	0	0	1		55	0	-1	0	0	-1	0	0
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @at	1765194520000
 e	engine-t9	0	55	0
-=		b xi shuo s	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo s	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙于	丗亰亟于	丗亰丙亃	丗亰亟亃
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	352374
 e	engine-t9	0	52	0
-=		b xi shuo sh	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo sh	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙于	丗亰亟于	丗亰丙亃	丗亰亟亃
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	50	0
-=		b xi shuo sha	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo sha	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙亃	丗亰亟亃	丗亰丙丅	丗亰丙亅
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	54	0
-=		b xi shuo shan	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shan	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙亃	丗亰亟亃	丗亰丙丅	丗亰丙亅
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	0
-=		b xi shuo shang	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅	丗亰丙亃	丗亰亟亃	丗亰丙亅
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	352930
 e	engine-t9	0	50	0
-=		b xi shuo shang a	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang a	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅一	丗亰丙丅世	丗亰丙丅七	丗亰丙亃一
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	353166
 e	engine-t9	0	54	0
-=		b xi shuo shang an	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
-c	丗亰丙丅下	丗亰丙亃下	丗亰丙亅下	丗亰丙丅丌
+=		b xi shuo shang an	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
+c	丗亰丙丅丌	丗亰丙丅下	丗亰丙亃下	丗亰亟丅丌
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	0
-=		b xi shuo shang ang	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang ang	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅丑	丗亰丙亃丑	丗亰亟亃丑	丗亰亟丅丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	57	0
-=		b xi shuo shang ang x	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
-c	丗亰丙丅丏亷	丗亰丙亅丏亷	丗亰丙亃丏亷	丗亰亟亅丏亷
+=		b xi shuo shang ang x	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
+c	丗亰丙丅丏亷	丗亰丙亅丏亷	丗亰丙亃丏亷	丗亰亟丅丏亷
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	0
-=		b xi shuo shang ang yi	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang ang yi	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅丑丑	丗亰丙丅丏亷	丗亰丙亃丑丑	丗亰丙丅丐丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	1	0	1
-=		b xi shuo shang ang x	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
-c	丗亰丙丅丏亷	丗亰丙亅丏亷	丗亰丙亃丏亷	丗亰亟亅丏亷
+=		b xi shuo shang ang x	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
+c	丗亰丙丅丏亷	丗亰丙亅丏亷	丗亰丙亃丏亷	丗亰亟丅丏亷
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	0
-=		b xi shuo shang ang yi	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang ang yi	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅丑丑	丗亰丙丅丏亷	丗亰丙亃丑丑	丗亰丙丅丐丑
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	353645
 e	engine-t9	0	54	0
-=		b xi shuo shang ang zho	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
-c	丗亰丙丅丑仇	丗亰丙丅丐仇	丗亰丙丅丑亳乩	丗亰丙亃丑仇
+=		b xi shuo shang ang zho	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
+c	丗亰丙丅丑仇	丗亰丙丅丐仇	丗亰丙亃丑仇	丗亰丙丅丑亳乩
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	354444
 e	engine-t9	0	54	0
-=		b xi shuo shang ang zhon	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang ang zhon	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅丑仇	丗亰丙丅丐仇	丗亰丙亃丑仇	丗亰丙丅丑仈
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	52	0
-=		b xi shuo shang ang zhong	0	0	1	1	0	20	0	1		52	0	-1	0	0	-1	0	0
+=		b xi shuo shang ang zhong	0	0	1	1	0	30	0	1		55	0	-1	0	0	-1	0	0
 c	丗亰丙丅丑仇	丗亰丙亃丑仇	丗亰亟亃丑仇	丗亰亟丅丑仇
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	6	0	1
-=	丗亰丙丅丑仇		0	0	0	1	1	1	0	1		53	0	-1	0	0	-1	0	0
+=	丗亰丙丅丑仇		0	0	0	1	1	1	0	1		56	0	-1	0	0	-1	0	0
 c	乲乢乄
 e	engine-t9	0	57	1
-=		x	0	0	1	1	0	45	0	1		54	0	-1	0	0	-1	0	0
+=		x	0	0	1	1	0	45	0	1		57	0	-1	0	0	-1	0	0
 c	亸	仇	丑	仈
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	354554
 e	engine-t9	0	52	1
-=		yi	0	0	1	1	0	28	0	1		55	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		58	0	-1	0	0	-1	0	0
 c	丑	𠜎	亸	仇
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	354964
 e	engine-t9	0	50	1
-=		xia	0	0	1	1	0	26	0	1		56	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		59	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐
 y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
-=		xian	0	0	1	1	0	25	0	1		57	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		60	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?counts
 Q	0	5	0
 e	engine-t9	0	65292	1
-=	亶		0	0	0	0	0	0	0	0		58	0	-1	0	0	-1	0	0
+=	亶		0	0	0	0	0	0	0	0		61	0	-1	0	0	-1	0	0
 @context	engine-t9	on	乩乕乍亀	x	-
 Q	0
 @uptime	355295
 e	engine-t9	0	57	1
-=		x	0	0	1	1	0	45	0	1		59	0	-1	0	0	-1	0	0
+=		x	0	0	1	1	0	45	0	1		62	0	-1	0	0	-1	0	0
 c	亸	仇	丑	仈
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
-=		yi	0	0	1	1	0	28	0	1		60	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	丑	𠜎	亸	仇
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
-=		xia	0	0	1	1	0	26	0	1		61	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		64	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐
 y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
-=		xian	0	0	1	1	0	25	0	1		62	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		65	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	5	0	1
-=		xian	1	1	1	1	0	25	4	1		62	0	-1	0	0	-1	0	0
+=		xian	1	1	1	1	0	25	4	1		65	0	-1	0	0	-1	0	0
 c	丐	亹	仄	仅
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	355414
 e	engine-t9	4	0	1
-=		xian	0	0	1	1	0	25	0	1		62	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		65	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	6	0	1
-=	亶		0	0	0	1	1	3	0	1		63	0	-1	0	0	-1	0	0
+=	亶		0	0	0	1	1	3	0	1		66	0	-1	0	0	-1	0	0
 c	仁亲	丣	乌乿丞丅
 !block	engine-t9	2	*
 L	Done	4
 @uptime	355965
 e	engine-t9	0	57	1
-=		x	0	0	1	1	0	45	0	1		64	0	-1	0	0	-1	0	0
+=		x	0	0	1	1	0	45	0	1		67	0	-1	0	0	-1	0	0
 c	亸	仇	丑	仈
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	356526
 e	engine-t9	0	52	1
-=		yi	0	0	1	1	0	28	0	1		65	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		68	0	-1	0	0	-1	0	0
 c	丑	𠜎	亸	仇
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
-=		xia	0	0	1	1	0	26	0	1		66	0	-1	0	0	-1	0	0
+=		xia	0	0	1	1	0	26	0	1		69	0	-1	0	0	-1	0	0
 c	亸	亶	亳丄	丐
 y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	54	1
-=		xian	0	0	1	1	0	25	0	1		67	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	25	0	1		70	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 !page	pin	engine-t9	0	*
 L	Done	5
 e	engine-t9	6	0	1
-=	亶		0	0	0	1	1	2	0	1		68	0	-1	0	0	-1	0	0
+=	亶		0	0	0	1	1	2	0	1		71	0	-1	0	0	-1	0	0
 c	仁亲	丣
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		69	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		72	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	357395
 e	engine-t9	0	52	1
-=		sh	0	0	1	1	0	41	0	1		70	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		73	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		sha	0	0	1	1	0	6	0	1		71	0	-1	0	0	-1	0	0
+=		sha	0	0	1	1	0	6	0	1		74	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shan	0	0	1	1	0	6	0	1		72	0	-1	0	0	-1	0	0
+=		shan	0	0	1	1	0	6	0	1		75	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang	0	0	1	1	0	6	0	1		73	0	-1	0	0	-1	0	0
+=		shang	0	0	1	1	0	6	0	1		76	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		shang a	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang a	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃一	丅一	亅一	丅世
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang an	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
-c	亃下	丅下	亅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
+c	丅丌	亃下	丅下	亅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	358124
 e	engine-t9	1	0	1
-=		shang a	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang a	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃一	丅一	亅一	丅世
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang an	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
-c	亃下	丅下	亅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
+c	丅丌	亃下	丅下	亅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑	丅丑	亅丑	亃丐
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	358400
 e	engine-t9	0	57	1
-=		shang ang x	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang x	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	丅丏亷	亅丏亷	亃丏亷	亄丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	359182
 e	engine-t9	0	52	1
-=		shang ang yi	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
-c	亃丑丑	丅丑丑	亅丑丑	丅丏亷
+=		shang ang yi	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
+c	亃丑丑	丅丑丑	丅丏亷	亅丑丑
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	359625
 e	engine-t9	0	54	1
-=		shang ang zho	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	丅丐仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	359941
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	丅丐仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	1	0	1
-=		shang ang zho	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	丅丐仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	丅丐仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang zhong	0	0	1	1	0	11	0	1		73	0	-1	0	0	-1	0	0
+=		shang ang zhong	0	0	1	1	0	11	0	1		76	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	360677
 e	engine-t9	6	0	1
-=	亃丑仇		0	0	0	1	1	1	0	1		74	0	-1	0	0	-1	0	0
+=	亃丑仇		0	0	0	1	1	1	0	1		77	0	-1	0	0	-1	0	0
 c	乲乢乄
 @context	engine-t9	on	丳产	csx	-
 Q	0
 @uptime	361300
 e	engine-t9	0	55	0
-=		s	0	0	1	1	0	50	0	1		75	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		78	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	361365
 e	engine-t9	0	52	0
-=		sh	0	0	1	1	0	41	0	1		76	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		79	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	0
-=		shi	0	0	1	1	0	26	0	1		77	0	-1	0	0	-1	0	0
+=		shi	0	0	1	1	0	26	0	1		80	0	-1	0	0	-1	0	0
 c	于	些	二	亚
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	361900
 e	engine-t9	0	983316	0
-=		shi 乛	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
+=		shi 乛	0	0	0	1	0	4	0	1		80	0	-1	0	0	-1	0	0
 c	万	互	亇	亐
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	362220
 e	engine-t9	0	983316	0
-=		shi 乛乛	0	0	0	1	0	2	0	1		77	0	-1	0	0	-1	0	0
+=		shi 乛乛	0	0	0	1	0	2	0	1		80	0	-1	0	0	-1	0	0
 c	互	亇
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983312	0
-=		shi 乛乛一	0	0	0	1	0	0	0	1		77	0	-1	0	0	-1	0	0
+=		shi 乛乛一	0	0	0	1	0	0	0	1		80	0	-1	0	0	-1	0	0
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	362879
 e	engine-t9	0	53	0
-=		shi l	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi l	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	二世	于世	二乓	些世
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	363465
 e	engine-t9	0	50	0
-=		shi la	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi la	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	二乛	于乛	些乛	一乛
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	363825
 e	engine-t9	0	52	0
-=		shi lai	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛	于乛	二乛	一乛
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	53	0
-=		shi lai l	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai l	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛世	于乛世	二乛世	些乛乓
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	364464
 e	engine-t9	0	56	0
-=		shi lai ju	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗	于乛乗	二乛乗	一乛乗
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983314	0
-=		shi lai ju 丿	0	0	0	1	0	4	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju 丿	0	0	0	1	0	4	0	1		80	0	-1	0	0	-1	0	0
 c	于乛乗	于	一	一乛乗
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	55	0
-=		shi lai ju s	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju s	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗于	些乛乗亃	于乛乗于	二乛乗于
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	0
-=		shi lai ju sh	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju sh	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗于	些乛乗亃	于乛乗于	二乛乗于
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	364509
 e	engine-t9	0	50	0
-=		shi lai ju sha	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju sha	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	364850
 e	engine-t9	0	54	0
-=		shi lai ju shan	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju shan	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	0
-=		shi lai ju shang	0	0	1	1	0	31	0	1		77	0	-1	0	0	-1	0	0
+=		shi lai ju shang	0	0	1	1	0	31	0	1		80	0	-1	0	0	-1	0	0
 c	些乛乗亃	于乛乗亃	二乛乗亃	些乛乗丅
 y	shi	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shi	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 ?counts
 Q	0	6	1
 e	engine-t9	6	0	1
-=	些乛乗亃		0	0	0	1	0	0	0	0		78	0	-1	0	0	-1	0	0
+=	些乛乗亃		0	0	0	1	0	0	0	0		81	0	-1	0	0	-1	0	0
 @uptime	365364
 e	engine-t9	6	0	1
-=			0	0	0	0	0	0	0	0		78	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		81	0	-1	0	0	-1	0	0
 @uptime	366228
 e	engine-t9	0	57	1
-=		x	0	0	1	1	0	45	0	1		79	0	-1	0	0	-1	0	0
+=		x	0	0	1	1	0	45	0	1		82	0	-1	0	0	-1	0	0
 c	亸	仇	丑	仈
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	366488
 e	engine-t9	0	52	1
-=		yi	0	0	1	1	0	28	0	1		80	0	-1	0	0	-1	0	0
+=		yi	0	0	1	1	0	28	0	1		83	0	-1	0	0	-1	0	0
 c	丑	𠜎	亸	仇
 y	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
-=		xia	0	0	1	1	0	26	0	1		81	0	-1	0	0	-1	0	0
-c	亸	丑一	亶	亳丄
+=		xia	0	0	1	1	0	26	0	1		84	0	-1	0	0	-1	0	0
+c	亸	亶	丑一	亳丄
 y	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	366920
 e	engine-t9	0	54	1
-=		xian	0	0	1	1	0	26	0	1		82	0	-1	0	0	-1	0	0
+=		xian	0	0	1	1	0	26	0	1		85	0	-1	0	0	-1	0	0
 c	亶	亵	亸	丑下
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	367773
 e	engine-t9	0	983314	1
-=		xian 丿	0	0	0	1	0	1	0	1		82	0	-1	0	0	-1	0	0
+=		xian 丿	0	0	0	1	0	1	0	1		85	0	-1	0	0	-1	0	0
 c	仃
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	983314	1
-=		xian 丿丿	0	0	0	1	0	0	0	1		82	0	-1	0	0	-1	0	0
+=		xian 丿丿	0	0	0	1	0	0	0	1		85	0	-1	0	0	-1	0	0
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	367814
 e	engine-t9	0	983316	1
-=		xian 丿丿乛	0	0	0	1	0	0	0	1		82	0	-1	0	0	-1	0	0
+=		xian 丿丿乛	0	0	0	1	0	0	0	1		85	0	-1	0	0	-1	0	0
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	367965
 e	engine-t9	6	0	1
-=		xian 丿丿乛	0	0	0	1	0	0	0	1		82	0	-1	0	0	-1	0	0
+=		xian 丿丿乛	0	0	0	1	0	0	0	1		85	0	-1	0	0	-1	0	0
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	50	1
-=		xian a	0	0	1	1	0	22	0	1		82	0	-1	0	0	-1	0	0
+=		xian a	0	0	1	1	0	22	0	1		85	0	-1	0	0	-1	0	0
 c	亶一	亶世	亵一	亶七
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	52	1
-=		xian ai	0	0	1	1	0	22	0	1		82	0	-1	0	0	-1	0	0
+=		xian ai	0	0	1	1	0	22	0	1		85	0	-1	0	0	-1	0	0
 c	亶丅	亶万	亵丅	亵万
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 ?offers	engine-t9	2
 Q	PIN,BLOCK,DEMOTE
 e	engine-t9	6	0	1
-=	亶丅		0	0	0	1	1	1	0	1		83	0	-1	0	0	-1	0	0
+=	亶丅		0	0	0	1	1	1	0	1		86	0	-1	0	0	-1	0	0
 c	丑
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		84	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		87	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	368090
 e	engine-t9	1	0	1
-=			0	0	0	1	0	0	0	0		85	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		88	0	-1	0	0	-1	0	0
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		86	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		89	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	56	1
-=		qu	0	0	0	1	0	2	0	1		87	0	-1	0	0	-1	0	0
+=		qu	0	0	0	1	0	2	0	1		90	0	-1	0	0	-1	0	0
 c	乼	乻
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983315	1
-=		qu 丶	0	0	0	1	0	1	0	1		87	0	-1	0	0	-1	0	0
+=		qu 丶	0	0	0	1	0	1	0	1		90	0	-1	0	0	-1	0	0
 c	乻
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	368416
 e	engine-t9	0	53	1
-=		qu l	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu l	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼乚	乼世	乼乓	乼乑
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	56	1
-=		qu ju	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu ju	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼乗	乼习	乼乡	乼乙
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	51	1
-=		qu lve	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu lve	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼习	乼乡	乼乙	乼乗丯
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	369157
 e	engine-t9	0	983316	1
-=		qu lve 乛	0	0	0	1	0	0	0	1		87	0	-1	0	0	-1	0	0
+=		qu lve 乛	0	0	0	1	0	0	0	1		90	0	-1	0	0	-1	0	0
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	57	1
-=		qu lve x	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
-c	乼习亸	乼习仇	乼习丑	乼乡亸
+=		qu lve x	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
+c	乼习亸	乼习仇	乼习丑	乼习仈
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		qu lve yi	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu lve yi	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼习丑	乼乡丑	乼乗丰丑	乼乗丯丑
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	369918
 e	engine-t9	1	0	1
-=		qu lve x	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
-c	乼习亸	乼习仇	乼习丑	乼乡亸
+=		qu lve x	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
+c	乼习亸	乼习仇	乼习丑	乼习仈
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	370578
 e	engine-t9	0	52	1
-=		qu lve yi	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu lve yi	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼习丑	乼乡丑	乼乗丰丑	乼乗丯丑
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		qu lve xia	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
-c	乼习亸	乼乡亸	乼乗丰亸	乼习亶
+=		qu lve xia	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
+c	乼习亸	乼乡亸	乼习亶	乼乗丰亸
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	371249
 e	engine-t9	0	54	1
-=		qu lve xian	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
+=		qu lve xian	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
 c	乼习亶	乼乡亶	乼乗丰亶	乼乗丯亶
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		qu lve xian a	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
-c	乼习亶一	乼习亶世	乼习亶七	乼习亵一
+=		qu lve xian a	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
+c	乼习亶一	乼习亵一	乼习亶世	乼习亶七
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		qu lve xian an	0	0	1	1	0	7	0	1		87	0	-1	0	0	-1	0	0
-c	乼习亶下	乼习亵下	乼乡亶下	乼习亶丌
+=		qu lve xian an	0	0	1	1	0	7	0	1		90	0	-1	0	0	-1	0	0
+c	乼习亶下	乼习亵下	乼习亶丌	乼乡亶下
 y	qu	pu	ru	su	p	q	r	s	P	Q	R	S
 ys	qu	pu	ru	su	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	6	0	1
-=	乼习亶下		0	0	0	1	0	0	0	0		88	0	-1	0	0	-1	0	0
+=	乼习亶下		0	0	0	1	0	0	0	0		91	0	-1	0	0	-1	0	0
 @uptime	372026
 e	engine-t9	6	2	1
-=			0	0	0	0	0	0	0	0		88	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		91	0	-1	0	0	-1	0	0
 e	engine-t9	0	52	1
-=		h	0	0	1	1	0	15	0	1		89	0	-1	0	0	-1	0	0
+=		h	0	0	1	1	0	15	0	1		92	0	-1	0	0	-1	0	0
 c	义	乂	之	乀
 y	g	h	G	H	I
 ys	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	56	1
-=		gu	0	0	0	1	0	4	0	1		90	0	-1	0	0	-1	0	0
+=		gu	0	0	0	1	0	4	0	1		93	0	-1	0	0	-1	0	0
 c	乄	乃	乆	久
 y	gu	hu	g	h	G	H	I
 ys	gu	hu	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	54	1
-=		guo	0	0	0	1	0	4	0	1		91	0	-1	0	0	-1	0	0
+=		guo	0	0	0	1	0	4	0	1		94	0	-1	0	0	-1	0	0
 c	乄	乃	乆	久
 y	guo	gun	hun	huo	gu	hu	g	h	G	H	I
 ys	guo	gun	hun	huo	gu	hu	g	h	字母 G	字母 H	字母 I
 @uptime	372658
 e	engine-t9	0	983314	1
-=		guo 丿	0	0	0	1	0	0	0	1		91	0	-1	0	0	-1	0	0
+=		guo 丿	0	0	0	1	0	0	0	1		94	0	-1	0	0	-1	0	0
 y	guo	gun	hun	huo	gu	hu	g	h	G	H	I
 ys	guo	gun	hun	huo	gu	hu	g	h	字母 G	字母 H	字母 I
 @uptime	373384
 e	engine-t9	0	51	1
-=		guo d	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+=		guo d	0	0	1	1	0	9	0	1		94	0	-1	0	0	-1	0	0
 c	乄丯	乄丰	乄丫	乄临
 y	guo	gun	hun	huo	gu	hu	g	h	G	H	I
 ys	guo	gun	hun	huo	gu	hu	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
-=		guo da	0	0	1	1	0	9	0	1		91	0	-1	0	0	-1	0	0
+=		guo da	0	0	1	1	0	9	0	1		94	0	-1	0	0	-1	0	0
 c	乄严	乄丘	乃严	乃丘
 y	guo	gun	hun	huo	gu	hu	g	h	G	H	I
 ys	guo	gun	hun	huo	gu	hu	g	h	字母 G	字母 H	字母 I
 ?counts
 Q	0	6	1
 e	engine-t9	6	0	1
-=	乄严		0	0	0	1	1	4	0	1		92	0	-1	0	0	-1	0	0
+=	乄严		0	0	0	1	1	4	0	1		95	0	-1	0	0	-1	0	0
 c	下	亥丙	丘	丬丈乖
 !unpin	engine-t9	1	*
 L	Unavailable
 @uptime	373789
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		93	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		96	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	1	0	1
-=			0	0	0	1	0	0	0	0		94	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	374160
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		95	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		1	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		sh	0	0	1	1	0	41	0	1		96	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		2	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	374681
 e	engine-t9	0	50	1
-=		sha	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+=		sha	0	0	1	1	0	6	0	1		3	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shan	0	0	1	1	0	6	0	1		1	0	-1	0	0	-1	0	0
+=		shan	0	0	1	1	0	6	0	1		4	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang	0	0	1	1	0	6	0	1		2	0	-1	0	0	-1	0	0
+=		shang	0	0	1	1	0	6	0	1		5	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	374811
 e	engine-t9	0	50	1
-=		shang a	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang a	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃一	丅一	亅一	丅世
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	375075
 e	engine-t9	0	54	1
-=		shang an	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
-c	亃下	丅下	亅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
+c	丅丌	亃下	丅下	亅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑	丅丑	亅丑	亃丐
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	1	0	1
-=		shang an	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
-c	亃下	丅下	亅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
+c	丅丌	亃下	丅下	亅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	375650
 e	engine-t9	0	52	1
-=		shang ang	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑	丅丑	亅丑	亃丐
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	376215
 e	engine-t9	0	983316	1
-=		shang ang 乛	0	0	0	1	0	0	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang 乛	0	0	0	1	0	0	0	1		5	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	376943
 e	engine-t9	0	983316	1
-=		shang ang 乛乛	0	0	0	1	0	0	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang 乛乛	0	0	0	1	0	0	0	1		5	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	57	1
-=		shang ang x	0	0	1	1	0	12	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang x	0	0	1	1	0	12	0	1		5	0	-1	0	0	-1	0	0
 c	丅丏亷	亃丑仇	亅丏亷	亃丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	377489
 e	engine-t9	0	52	1
-=		shang ang yi	0	0	1	1	0	12	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang yi	0	0	1	1	0	12	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑丑	亃丑仇	丅丑丑	丅丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	378153
 e	engine-t9	0	54	1
-=		shang ang zho	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑亳乩
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	378756
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑仈
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	379485
 e	engine-t9	0	52	1
-=		shang ang zhong	0	0	1	1	0	11	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang zhong	0	0	1	1	0	11	0	1		5	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	379932
 e	engine-t9	0	983314	1
-=		shang ang zhong 丿	0	0	0	1	0	0	0	1		2	0	-1	0	0	-1	0	0
+=		shang ang zhong 丿	0	0	0	1	0	0	0	1		5	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	2	0	1
-=	shangangzhong		0	0	0	1	0	0	0	0		3	0	-1	0	0	-1	0	0
+=	shangangzhong		0	0	0	1	0	0	0	0		6	0	-1	0	0	-1	0	0
 @uptime	380601
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		4	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		7	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		sh	0	0	1	1	0	41	0	1		5	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		8	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		sha	0	0	1	1	0	6	0	1		6	0	-1	0	0	-1	0	0
+=		sha	0	0	1	1	0	6	0	1		9	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	381081
 e	engine-t9	0	54	1
-=		shan	0	0	1	1	0	6	0	1		7	0	-1	0	0	-1	0	0
+=		shan	0	0	1	1	0	6	0	1		10	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	381728
 e	engine-t9	0	52	1
-=		shang	0	0	1	1	0	6	0	1		8	0	-1	0	0	-1	0	0
+=		shang	0	0	1	1	0	6	0	1		11	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		shang a	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang a	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃一	亅一	丅一	丅世
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang an	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
-c	亃下	亅下	丅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
+c	丅丌	亃下	亅下	丅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	382307
 e	engine-t9	0	52	1
-=		shang ang	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
-c	亃丑	丅丑	亅丑	亃丐
+=		shang ang	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
+c	亃丑	丅丑	亅丑	亄丑
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	382432
 e	engine-t9	0	57	1
-=		shang ang x	0	0	1	1	0	12	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang x	0	0	1	1	0	12	0	1		11	0	-1	0	0	-1	0	0
 c	丅丏亷	亃丑仇	亅丏亷	亃丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang yi	0	0	1	1	0	12	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang yi	0	0	1	1	0	12	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑丑	亃丑仇	丅丑丑	亅丑丑
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	382868
 e	engine-t9	0	54	1
-=		shang ang zho	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑亳乩
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	1	0	1
-=		shang ang yi	0	0	1	1	0	12	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang yi	0	0	1	1	0	12	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑丑	亃丑仇	丅丑丑	亅丑丑
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	383100
 e	engine-t9	0	54	1
-=		shang ang zho	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑亳乩
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑仈
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	1	0	1
-=		shang ang zho	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑亳乩
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	383879
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑仈
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang zhong	0	0	1	1	0	11	0	1		8	0	-1	0	0	-1	0	0
+=		shang ang zhong	0	0	1	1	0	11	0	1		11	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	6	2	1
-=	亅丑仇		0	0	0	1	1	1	0	1		9	0	-1	0	0	-1	0	0
+=	亅丑仇		0	0	0	1	1	1	0	1		12	0	-1	0	0	-1	0	0
 c	乲乢乄
 @uptime	384638
 e	engine-t9	18	0	1
-=			0	0	0	1	0	0	0	0		9	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		12	0	-1	0	0	-1	0	0
 @uptime	385392
 e	engine-t9	0	55	1
-=		s	0	0	1	1	0	50	0	1		10	0	-1	0	0	-1	0	0
+=		s	0	0	1	1	0	50	0	1		13	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	p	q	r	s	P	Q	R	S
 ys	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		sh	0	0	1	1	0	41	0	1		11	0	-1	0	0	-1	0	0
+=		sh	0	0	1	1	0	41	0	1		14	0	-1	0	0	-1	0	0
 c	于	亃	二	丅
 y	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	50	1
-=		sha	0	0	1	1	0	6	0	1		12	0	-1	0	0	-1	0	0
+=		sha	0	0	1	1	0	6	0	1		15	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	385788
 e	engine-t9	0	54	1
-=		shan	0	0	1	1	0	6	0	1		13	0	-1	0	0	-1	0	0
+=		shan	0	0	1	1	0	6	0	1		16	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	386479
 e	engine-t9	0	52	1
-=		shang	0	0	1	1	0	6	0	1		14	0	-1	0	0	-1	0	0
+=		shang	0	0	1	1	0	6	0	1		17	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983314	1
-=		shang 丿	0	0	0	1	0	0	0	1		14	0	-1	0	0	-1	0	0
+=		shang 丿	0	0	0	1	0	0	0	1		17	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	387063
 e	engine-t9	0	50	1
-=		shang a	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
+=		shang a	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
 c	亃一	丅一	亅一	丅世
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	387231
 e	engine-t9	0	54	1
-=		shang an	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
-c	亃下	丅下	亅下	亄下
+=		shang an	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
+c	丅丌	亃下	丅下	亅下
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
 c	亃丑	丅丑	亅丑	亃丐
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	387858
 e	engine-t9	0	983313	1
-=		shang ang 丨	0	0	0	1	0	0	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang 丨	0	0	0	1	0	0	0	1		17	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983313	1
-=		shang ang 丨丨	0	0	0	1	0	0	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang 丨丨	0	0	0	1	0	0	0	1		17	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	983313	1
-=		shang ang 丨丨丨	0	0	0	1	0	0	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang 丨丨丨	0	0	0	1	0	0	0	1		17	0	-1	0	0	-1	0	0
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	57	1
-=		shang ang x	0	0	1	1	0	12	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang x	0	0	1	1	0	12	0	1		17	0	-1	0	0	-1	0	0
 c	丅丏亷	亃丑仇	亅丏亷	亃丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang yi	0	0	1	1	0	12	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang yi	0	0	1	1	0	12	0	1		17	0	-1	0	0	-1	0	0
 c	亃丑丑	亃丑仇	丅丑丑	丅丏亷
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	388099
 e	engine-t9	0	54	1
-=		shang ang zho	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang zho	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑亳乩
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	54	1
-=		shang ang zhon	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang zhon	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
 c	亃丑仇	丅丑仇	亃丐仇	亃丑仈
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	52	1
-=		shang ang zhong	0	0	1	1	0	11	0	1		14	0	-1	0	0	-1	0	0
+=		shang ang zhong	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
 c	亃丑仇	亅丑仇	丅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	388143
 e	engine-t9	14	0	1
-=		shang ang zhong	0	0	1	1	0	11	0	1		14	0	0	0	0	-1	0	0
+=		shang ang zhong	0	0	1	1	0	11	0	1		17	0	0	0	0	-1	0	0
 c	亃丑仇	亅丑仇	丅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 @uptime	388716
 e	engine-t9	18	0	1
-=		shang ang zhong	0	0	1	0	0	11	0	1		14	0	0	0	0	-1	0	0
+=		shang ang zhong	0	0	1	0	0	11	0	1		17	0	0	0	0	-1	0	0
 c	亃丑仇	亅丑仇	丅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	0	53	1
-=		l shang ang zhong	0	0	1	1	0	33	0	1		15	0	1	0	0	-1	0	0
-c	世亃丑仇	世丅丑仇	乓亃丑仇	乑亃丑仇
+=		l shang ang zhong	0	0	1	1	0	33	0	1		18	0	1	0	0	-1	0	0
+c	世亃丑仇	世丅丑仇	乓亃丑仇	世亅丑仇
 y	j	k	l	J	K	L
 ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		52 shang ang zhong	0	0	1	1	0	5	0	1		16	0	2	0	0	-1	0	0
+=		52 shang ang zhong	0	0	1	1	0	5	0	1		19	0	2	0	0	-1	0	0
 c	52亃丑仇	52丅丑仇	52亅丑仇	52亄丑仇
 y	ka	la	j	k	l	J	K	L
 ys	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	389181
 e	engine-t9	0	52	1
-=		lai shang ang zhong	0	0	1	1	0	10	0	1		17	0	3	0	0	-1	0	0
-c	乛亃丑仇	乛丅丑仇	九亃丑仇	乛亅丑仇
+=		lai shang ang zhong	0	0	1	1	0	10	0	1		20	0	3	0	0	-1	0	0
+c	乛亃丑仇	乛丅丑仇	乛亅丑仇	九亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai b shang ang zhong	0	0	1	1	0	10	0	1		17	0	5	0	0	-1	0	0
+=		lai b shang ang zhong	0	0	1	1	0	10	0	1		20	0	5	0	0	-1	0	0
 c	乛世亃丑仇	乛一亃丑仇	乛世丅丑仇	乛一丅丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	389814
 e	engine-t9	0	54	1
-=		lai an shang ang zhong	0	0	1	1	0	10	0	1		17	0	6	0	0	-1	0	0
-c	乛下亃丑仇	乛下丅丑仇	乛下亅丑仇	乛丌亃丑仇
+=		lai an shang ang zhong	0	0	1	1	0	10	0	1		20	0	6	0	0	-1	0	0
+c	乛下亃丑仇	乛下丅丑仇	乛丌亃丑仇	乛下亅丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		lai an b shang ang zhong	0	0	1	1	0	10	0	1		17	0	8	0	0	-1	0	0
-c	乛下世亃丑仇	乛下世丅丑仇	乛下一亃丑仇	乛下世亅丑仇
+=		lai an b shang ang zhong	0	0	1	1	0	10	0	1		20	0	8	0	0	-1	0	0
+c	乛下世亃丑仇	乛下世丅丑仇	乛下一亃丑仇	乛丌世亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	390422
 e	engine-t9	0	52	1
-=		lai an ai shang ang zhong	0	0	1	1	0	10	0	1		17	0	9	0	0	-1	0	0
-c	乛下丅亃丑仇	乛下丅丅丑仇	乛下万亃丑仇	乛下丅亅丑仇
+=		lai an ai shang ang zhong	0	0	1	1	0	10	0	1		20	0	9	0	0	-1	0	0
+c	乛下丅亃丑仇	乛下丅丅丑仇	乛下万亃丑仇	乛丌丅亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	390697
 e	engine-t9	0	50	1
-=		lai an ai b shang ang zhong	0	0	1	1	0	10	0	1		17	0	11	0	0	-1	0	0
-c	乛下丅世亃丑仇	乛下丅世丅丑仇	乛下丅一亃丑仇	乛下丅世亅丑仇
+=		lai an ai b shang ang zhong	0	0	1	1	0	10	0	1		20	0	11	0	0	-1	0	0
+c	乛下丅世亃丑仇	乛下丅世丅丑仇	乛下丅一亃丑仇	乛丌丅世亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an a hao shang ang zhong	0	0	1	1	0	10	0	1		17	0	12	0	0	-1	0	0
-c	乛下一义亃丑仇	乛下一义丅丑仇	乛下丅下亃丑仇	乛下丅丌亃丑仇
+=		lai an ai an shang ang zhong	0	0	1	1	0	10	0	1		20	0	12	0	0	-1	0	0
+c	乛下丅丌亃丑仇	乛下一义亃丑仇	乛下丅丌丅丑仇	乛丌丅丌亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
-=		lai an ai ang shang ang zhong	0	0	1	1	0	10	0	1		17	0	13	0	0	-1	0	0
-c	乛下丅丑亃丑仇	乛下业亃丑仇	乛下丅丑丅丑仇	乛下丅丐亃丑仇
+=		lai an ai ang shang ang zhong	0	0	1	1	0	10	0	1		20	0	13	0	0	-1	0	0
+c	乛下丅丑亃丑仇	乛下业亃丑仇	乛下丅丑丅丑仇	乛丌丅丑亃丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983313	1
-=		lai an ai ang shang ang zhong 丨	0	0	0	1	0	0	0	1		17	0	13	0	0	-1	0	0
+=		lai an ai ang shang ang zhong 丨	0	0	0	1	0	0	0	1		20	0	13	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983315	1
-=		lai an ai ang shang ang zhong 丨丶	0	0	0	1	0	0	0	1		17	0	13	0	0	-1	0	0
+=		lai an ai ang shang ang zhong 丨丶	0	0	0	1	0	0	0	1		20	0	13	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	390912
 e	engine-t9	1	0	1
-=		lai an ai ang shang ang zhong 丨	0	0	0	1	0	0	0	1		17	0	13	0	0	-1	0	0
+=		lai an ai ang shang ang zhong 丨	0	0	0	1	0	0	0	1		20	0	13	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983315	1
-=		lai an ai ang shang ang zhong 丨丶	0	0	0	1	0	0	0	1		17	0	13	0	0	-1	0	0
+=		lai an ai ang shang ang zhong 丨丶	0	0	0	1	0	0	0	1		20	0	13	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983316	1
-=		lai an ai ang shang ang zhong 丨丶乛	0	0	0	1	0	0	0	1		17	0	13	0	0	-1	0	0
+=		lai an ai ang shang ang zhong 丨丶乛	0	0	0	1	0	0	0	1		20	0	13	0	0	-1	0	0
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		lai an chang m shang ang zhong	0	0	1	1	0	11	0	1		17	0	14	0	0	-1	0	0
+=		lai an chang m shang ang zhong	0	0	1	1	0	11	0	1		20	0	14	0	0	-1	0	0
 c	乛下业下亃丑仇	乛下业下丅丑仇	乛下业下亅丑仇	乛下业下亄丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 @uptime	391448
 e	engine-t9	0	50	1
-=		lai an chang ma shang ang zhong	0	0	1	1	0	11	0	1		17	0	15	0	0	-1	0	0
+=		lai an chang ma shang ang zhong	0	0	1	1	0	11	0	1		20	0	15	0	0	-1	0	0
 c	乛下业下亃丑仇	乛下业下丅丑仇	乛下业下亅丑仇	乛下业下亄丑仇
 y	lai	kai	ka	la	j	k	l	J	K	L
 ys	lai	kai	ka	la	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	6	5	1
-=		乛下业下shang ang zhong	0	0	1	1	0	11	0	1		18	0	4	0	0	-1	0	0
+=		乛下业下shang ang zhong	0	0	1	1	0	11	0	1		21	0	4	0	0	-1	0	0
 c	亃丑仇	亅丑仇	丅丑仇	亄丑仇
 y	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	P	Q	R	S
 ys	shang	qiang	pian	piao	qian	qiao	shan	shao	qia	sha	pi	qi	ri	si	p	q	r	s	字母 P	字母 Q	字母 R	字母 S
 e	engine-t9	6	0	1
-=	乛下业下亃丑仇		0	0	0	1	1	1	0	1		19	0	-1	0	0	-1	0	0
+=	乛下业下亃丑仇		0	0	0	1	1	1	0	1		22	0	-1	0	0	-1	0	0
 c	乲乢乄
 @uptime	392086
 e	engine-t9	0	53	1
-=		l	0	0	1	1	0	28	0	1		20	0	-1	0	0	-1	0	0
+=		l	0	0	1	1	0	28	0	1		23	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒
 y	j	k	l	J	K	L
 ys	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
-=		ji	0	0	1	1	0	12	0	1		21	0	-1	0	0	-1	0	0
+=		ji	0	0	1	1	0	12	0	1		24	0	-1	0	0	-1	0	0
 c	乓	乑	乌	乎
 y	ji	li	j	k	l	J	K	L
 ys	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	392360
 e	engine-t9	0	50	1
-=		jia	0	0	1	1	0	11	0	1		22	0	-1	0	0	-1	0	0
+=		jia	0	0	1	1	0	11	0	1		25	0	-1	0	0	-1	0	0
 c	乌	乎	乓	乑
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	393111
 e	engine-t9	0	52	1
-=		jia h	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia h	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌义	乌乂	乌之	乎义
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	51	1
-=		jia ge	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀	乌丿	乌之	乎丿
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	983316	1
-=		jia ge 乛	0	0	0	1	0	0	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge 乛	0	0	0	1	0	0	0	1		25	0	-1	0	0	-1	0	0
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	53	1
-=		jia he j	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia he j	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌之乘	乎之乘	乌乀世	乍之乘
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	393465
 e	engine-t9	1	0	1
-=		jia ge	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀	乌丿	乌之	乎丿
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	53	1
-=		jia he j	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia he j	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌之乘	乎之乘	乌乀世	乍之乘
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	394169
 e	engine-t9	0	52	1
-=		jia ge ji	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge ji	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓	乌乀乑	乌丿乓	乌丿乑
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	394838
 e	engine-t9	0	50	1
-=		jia ge jia	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jia	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乎	乌乀乌	乌丿乎	乌之乎
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	54	1
-=		jia ge jian	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓	乌乀乑	乌丿乓	乌丿乑
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	395740
 e	engine-t9	0	983316	1
-=		jia ge jian 乛	0	0	0	1	0	0	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian 乛	0	0	0	1	0	0	0	1		25	0	-1	0	0	-1	0	0
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	396161
 e	engine-t9	0	983316	1
-=		jia ge jian 乛乛	0	0	0	1	0	0	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian 乛乛	0	0	0	1	0	0	0	1		25	0	-1	0	0	-1	0	0
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	396437
 e	engine-t9	0	57	1
-=		jia ge jian x	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian x	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓亸	乌乀乓仇	乌乀乑亸	乌乀乓丑
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	396939
 e	engine-t9	0	52	1
-=		jia ge jian yi	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian yi	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓丑	乌乀乑丑	乌丿乓丑	乌之乓丑
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	50	1
-=		jia ge jian xia	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian xia	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓亸	乌乀乑亸	乌丿乓亸	乌之乓亸
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 @uptime	397600
 e	engine-t9	0	54	1
-=		jia ge jian xian	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian xian	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓亶	乌乀乑亶	乌丿乓亶	乌丿乑亶
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	52	1
-=		jia ge jian xiang	0	0	1	1	0	10	0	1		22	0	-1	0	0	-1	0	0
+=		jia ge jian xiang	0	0	1	1	0	10	0	1		25	0	-1	0	0	-1	0	0
 c	乌乀乓亸	乌乀乑亸	乌丿乓亸	乌之乓亸
 y	jia	lia	ji	li	j	k	l	J	K	L
 ys	jia	lia	ji	li	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	6	0	1
-=	乌乀乓亸		0	0	0	1	0	0	0	0		23	0	-1	0	0	-1	0	0
+=	乌乀乓亸		0	0	0	1	0	0	0	0		26	0	-1	0	0	-1	0	0
 e	engine-wubi	0	111	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	东	並	个	丷

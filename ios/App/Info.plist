@@ -22,7 +22,7 @@
 			<key>CFBundleTypeName</key>
 			<string>幽默输入法主题</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>io.github.sraw.youmo.theme</string>
@@ -45,6 +45,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -121,5 +125,11 @@
 	</array>
 	<key>YoumoAppGroup</key>
 	<string>$(YOUMO_APP_GROUP)</string>
+	<key>YoumoICPNumber</key>
+	<string></string>
+	<key>YoumoPrivacyPolicyURL</key>
+	<string></string>
+	<key>YoumoSourceTag</key>
+	<string>$(YOUMO_SOURCE_TAG)</string>
 </dict>
 </plist>

@@ -795,6 +795,8 @@ export class Engine {
   setNineLetters(text: string): void;
   /** The letters' groups of pinyin's layout where they are its own, null for none. Not mid-word. */
   setOwnKeys(groups: string[] | null): void;
+  /** 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word. */
+  setSentenceCaps(on: boolean): void;
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;
@@ -804,6 +806,10 @@ export class Engine {
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
   /** Whether learning was set aside unread since the last ask (Android's RecordStore.KeptAside). */
   takeKeptAside(): boolean;
+  /** Whether the disk refused something learned or a list since the last ask. */
+  takeUnkept(): boolean;
+  /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
+  refused(): number;
   /** Unicode input opened: characters by code or name. */
   unicode(learning: boolean): KeyReply;
   /** After a pick in 快速输入: when its phrase was last used, written. */
@@ -1228,7 +1234,10 @@ export interface SizeSettings {
   side: number[];
   bottomFollow: boolean;
   bottom: number[];
+  /** 贴底, or 自己调: bottom is counted from the screen's edge. */
   bottomFlush: boolean;
+  /** A way up 自己调's slider was not moved for: what it keeps over the system's row, upright and turned; -1 none. */
+  bottomOver?: number[];
   text?: BarText;
   /** 编码行 嵌在键盘里: its dp over the bar; none where it floats. */
   codeDp?: number;
@@ -1538,6 +1547,7 @@ export enum BackupKind {
   VoiceWriting = 'VoiceWriting',
   AuxCode = 'AuxCode',
   QuickPhrase = 'QuickPhrase',
+  QuickPhraseState = 'QuickPhraseState',
   Dictionary = 'Dictionary',
   FcitxConfig = 'FcitxConfig',
   Theme = 'Theme',
@@ -2190,7 +2200,6 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
-  aesCbc: (key: Uint8Array, iv: Uint8Array, sealed: Uint8Array) => Uint8Array | null;
 }
 
 export interface ThemeVersions {
@@ -2488,6 +2497,23 @@ export interface BarToggle {
 
 /** 键盘高度's levels, 紧凑 to 很高, each its portrait % and landscape level. */
 export function heightLevels(): number[][];
+
+/** 自己调's sliders, each upright then turned, vp: where they start; and what is stored for one not moved, its number and
+ *  what it keeps over the system's row (-1: none). */
+export interface BottomEdge {
+  from: number[];
+  kept: number[];
+  over: number[];
+}
+
+/** rows: the system's row upright and turned, vp. */
+export function bottomEdge(sizes: SizeSettings, look: SceneBarLook | undefined, rows: number[]): BottomEdge;
+
+/** 底部边距's 无, 少, 多, each upright then turned. */
+export function bottomSteps(): number[][];
+
+/** What 底部边距 not following the theme is: -1 贴底, -2 自己调, else which of bottomSteps. */
+export function bottomLevel(portrait: number, landscape: number, flush: boolean): number;
 
 /** The one of levels nearest held (a tie goes to the earlier), as the keyboard reads stored sizes; -1 where they are not all
  *  as long as held (two to four numbers: 振动强度's four). */
@@ -3333,6 +3359,8 @@ export class VoicePreviewWatch {
   putBack(now: number): number[];
   /** Before moved: [begin, end] to select again (ArkUI moved the cursor back after a put), [0] no news, empty for moved. */
   bounced(begin: number, end: number, now: number): number[];
+  /** In place of moved where the selection told is only the echo of what the keyboard wrote. */
+  echo(begin: number, end: number): void;
   /** away, gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
   /** [the talk's field, its preview still in it]; started: the field started again, not its attributes changed. */

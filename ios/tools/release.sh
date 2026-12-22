@@ -5,7 +5,8 @@
 #   ios/tools/release.sh check [<app>]      the checks alone, of that archive's app, another or an .ipa
 #   ios/tools/release.sh sign <config>      archived again signed, exported to ios/build/release/Youmo.ipa, checked, validated by Apple
 #   ios/tools/release.sh upload <config>    that .ipa sent to App Store Connect: the one signed and validated at this very commit
-# sign wants HEAD tagged v<x.y.z>, or VERSION=<x.y.z> saying which version it is to be.
+# sign wants HEAD tagged ios-v<x.y.z>-<build>: the app names the source it was made from by it, as the LGPL asks. upload
+# wants that tag on GitHub (origin) as well.
 # <config>: a file with the lines TEAM_ID=, API_KEY_ID=, API_ISSUER_ID= and API_KEY_PATH= (the .p8's absolute path), both
 # outside the repo and read by their owner alone (mode 600). It is read here and never printed.
 # The pack is the one this build makes (`:app:packTextIosPack`), signed with the release key as `:app:packs` is.
@@ -94,8 +95,8 @@ case $what in
   check) check "${2:-}" ;;
   sign)
     config "${2:-}"
-    [ -n "$YOUMO_TAG" ] || [ "${VERSION:-}" = "$YOUMO_VERSION" ] ||
-      { echo "HEAD has no version tag: this would be $YOUMO_VERSION ($YOUMO_BUILD); say VERSION=$YOUMO_VERSION if it is meant" >&2; exit 1; }
+    [ -n "$YOUMO_SOURCE_TAG" ] ||
+      { echo "HEAD is not tagged $YOUMO_SOURCE_WANTED: this would be $YOUMO_VERSION ($YOUMO_BUILD); tag it if it is meant" >&2; exit 1; }
     build
     auth=(-allowProvisioningUpdates -authenticationKeyPath "$(conf API_KEY_PATH)" -authenticationKeyID "$(conf API_KEY_ID)"
       -authenticationKeyIssuerID "$(conf API_ISSUER_ID)")
@@ -116,6 +117,10 @@ case $what in
     config "${2:-}"
     [ -f "$IPA" ] && [ -f "$SIGNED" ] || { echo "no .ipa that passed release.sh sign" >&2; exit 1; }
     [ "$(signed)" = "$(cat "$SIGNED")" ] || { echo "not the .ipa signed at this commit: release.sh sign again" >&2; exit 1; }
+    # an annotated tag's own line is not the commit's: the peeled one is
+    git -C "$REPO" ls-remote origin "refs/tags/$YOUMO_SOURCE_WANTED" "refs/tags/$YOUMO_SOURCE_WANTED^{}" |
+      grep -q "^$(git -C "$REPO" rev-parse HEAD)" ||
+      { echo "$YOUMO_SOURCE_WANTED is not on origin at this commit: push it first, the app's source link leads there" >&2; exit 1; }
     xcrun altool --upload-package "$IPA" --platform ios --api-key "$(conf API_KEY_ID)" \
       --api-issuer "$(conf API_ISSUER_ID)" --p8-file-path "$(conf API_KEY_PATH)" ;;
   *) echo "usage: $0 [archive|check [<app>]|sign <config>|upload <config>]" >&2; exit 2 ;;

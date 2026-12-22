@@ -203,6 +203,11 @@ impl Session for Pinyin {
         Offers::NONE
     }
 
+    // a piece is 你's two
+    fn keys_held(&self) -> usize {
+        self.typed.len() + 2 * self.pieces.len()
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         let keys = self.typed.clone();
         HandedBack { picked: self.clear(), record: None, keys }
@@ -294,6 +299,16 @@ fn a_lookups_cursor_is_the_pinyins_and_at_its_start_a_backspace_deletes_nothing(
     // the keys as the pinyin has them, the key that started it before them
     assert_eq!(shown(&t.keys("n")), pair("", "nwo"));
     assert_eq!(lossy(&t.act(Action::CommitRaw).commit), "znwo");
+}
+
+#[test]
+fn the_keys_held_are_the_codes_or_the_lookups_pinyins() {
+    let (mut t, _) = looking(&wubi(), TableOptions::wubi());
+    t.keys("wq");
+    assert_eq!(t.session.keys_held(), 2);
+    t.act(Action::Reset);
+    t.keys("zwod");
+    assert_eq!(t.session.keys_held(), 3, "without the key that started it");
 }
 
 #[test]

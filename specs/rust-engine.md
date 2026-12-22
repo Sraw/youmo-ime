@@ -579,7 +579,9 @@ per line.
   before the first unlock, an App Group without 完全访问) is not handed to the engine, which learns in memory and says
   `user_dir_ready` once it can be written, to be opened again. `Opener` is the one open-and-retry policy: a pack that
   failed is not tried again until its file changes (dev, inode, size, mtime); a store busy or not to be had opens the
-  engine on memory alone (`keeps` false). Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+  engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
+  refusal, `refused` counted around one act (a menu's act says it was not saved, an app's word op ends `unsaved`), and
+  `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`); the store's build: specs/data-and-build.md, Resource packs. Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

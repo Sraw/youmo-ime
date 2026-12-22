@@ -179,7 +179,7 @@
     <string name="exception_skin_not_zip">皮肤文件损坏了，或者不是皮肤</string>
     <string name="exception_skin_unknown">这个文件不是能转换的皮肤：能转换的是百度（.bds、.bdi、.bda）、讯飞（.it）、搜狗手机版（.ssf）的皮肤和 FlorisBoard（.flex）、同文（.yaml）的主题</string>
     <string name="exception_skin_too_big">皮肤文件超过 %1$s MB</string>
-    <string name="exception_skin_unpacked_too_big">皮肤里有文件解压后太大</string>
+    <string name="exception_skin_unpacked_too_big">皮肤里的图片或文件解压后太大</string>
     <string name="exception_skin_encrypted">皮肤里有加密或用读不了的方式压缩的文件</string>
     <string name="exception_skin_unsafe_name">皮肤里有文件的名字指向皮肤以外的位置：%1$s</string>
     <string name="exception_skin_sogou_encrypted">这个搜狗皮肤读不出来（文件可能不完整或是新的格式）</string>
@@ -220,6 +220,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">主题 %1$s 上次显示时出错，已换回默认主题</string>
     <string name="theme_not_saved">主题没能保存：手机存储空间可能满了</string>
+    <string name="theme_export_gone">这个主题已经不在了，没有导出</string>
     <string name="follow_system_day_night_theme">跟随系统深色模式</string>
     <string name="follow_system_day_night_theme_summary">覆盖手动主题选择</string>
     <string name="light_mode_theme">浅色模式主题</string>
@@ -300,6 +301,7 @@
     <string name="export_user_data_too_big">没有备份：内容超过 2 GB 或 5 万个文件</string>
     <string name="export_user_data_failed">没有备份成，再试一次</string>
     <string name="backup_lacks_too_big">%1$s：这一项太大，恢复时会跳过</string>
+    <string name="backup_lacks_setting">恢复到 iPhone 或鸿蒙手机时没有这项设置：%1$s（取值太长或认不出）</string>
     <string name="backup_lacks_name">%1$s：名字不能用，或和另一个只差大小写，没有带上</string>
     <string name="backup_lacks_favorites">剪贴板收藏太多：较早的 %1$s 条没有带上</string>
     <string name="backup_not_checked">没能核对备份有没有写完整：在「从备份恢复」里选它，确认框里写着是 %1$s 做的备份，就是好的，看完点取消</string>
@@ -329,6 +331,7 @@
     <string name="backup_item_voice_writing">语音写法</string>
     <string name="backup_item_aux_code">辅助码码表</string>
     <string name="backup_item_quick_phrase">快速输入</string>
+    <string name="backup_item_quick_phrase_state">快速输入的开关</string>
     <string name="backup_item_dictionary">词库</string>
     <string name="backup_item_fcitx_config">标点等配置</string>
     <string name="backup_item_theme">主题</string>
@@ -847,6 +850,12 @@
     <string name="level_tall">高</string>
     <string name="level_taller">很高</string>
     <string name="level_flush">贴底</string>
+    <string name="level_own">自己调</string>
+    <string name="level_picked_before">以前选的：%s</string>
+    <string name="bottom_padding_own">自己调：竖屏 %1$d dp · 横屏 %2$d dp</string>
+    <string name="bottom_padding_hint">最下一排不好按时，选「自己调」把键盘抬高</string>
+    <string name="bottom_padding_message">键离屏幕底边多远。系统的导航栏也在底边，调得比它低，最下一排键会伸到它下面。</string>
+    <string name="bottom_padding_wide">这块屏幕竖着、横着都用「横屏」那条滑块。</string>
     <string name="level_none">无</string>
     <string name="level_narrow">窄</string>
     <string name="level_wide">宽</string>
@@ -1121,7 +1130,6 @@
     <string name="import_not_text">没有导入：这不是文本文件</string>
     <string name="aux_code_import_failed">没有导入：存不下</string>
     <string name="aux_code_button">辅助码</string>
-    <string name="filter_tones_mark">调</string>
     <string name="filter_tones_said">在键上划声调筛选</string>
     <string name="filter_kind_tones">声调筛选</string>
     <string name="filter_kind_strokes">笔画筛选</string>
@@ -1173,6 +1181,7 @@
     <string name="a11y_scroll_list_edit">编辑这一列</string>
     <string name="scroll_list_keep_one">至少留一项</string>
     <string name="scroll_list_newer">这是新版本的设置</string>
+    <string name="long_press_lists">长按字符</string>
     <string name="scroll_lists">滑动列</string>
     <string name="scroll_lists_hint">九键和数字键盘左边那一列能滑的符号（自定义布局里放的滑动列也用这几类），按键盘和输入框分成几类，每类一行。点一行改它的内容。</string>
     <string name="scroll_list_nine">九键</string>
@@ -1373,6 +1382,8 @@
     <string name="code_row_in_field">输入框里（实验性）</string>
     <string name="code_row_in_field_note">拼音带着下划线直接出现在输入框里，选了字才换成字。这时应用能看到你正在打的拼音：搜索框会按拼音搜，按了应用的发送键发出去的就是拼音。转屏、点另一个输入框、切到别的应用时，拼音可能留在原来的框里变成普通文字（比如「ni hao」「你hao」），要自己删掉，输入法不会替你删。密码、数字、终端一类的框，和会改写你打的字的应用，拼音仍显示在键盘上方。</string>
     <string name="commit_kept">没写进去：%1$s，点一下输入框</string>
+    <string name="left_unwritten">刚才没上屏的：%1$s</string>
+    <string name="left_unwritten_insert">放到这里</string>
     <string name="floating_handle">悬浮键盘拖动条</string>
     <string name="floating_handle_bottom">下面</string>
     <string name="floating_handle_top">上面</string>
@@ -1469,7 +1480,7 @@
     <string name="imported_lists">导入的词</string>
     <string name="imported_lists_summary">从别的输入法导入的词表，可以整批撤掉</string>
     <string name="imported_lists_none">还没有导入过词表。</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">（没有名字）</string>
     <plurals name="imported_left">
         <item quantity="other">%1$d 个词还不是你的</item>
@@ -1605,6 +1616,7 @@
     <string name="shortcut_select_to_end">选中至文尾</string>
     <string name="shortcut_edit_menu">编辑菜单</string>
     <string name="shortcut_swipe_select">滑选</string>
+    <string name="shortcut_panel">打开 ⋯ 面板</string>
     <string name="shortcut_clipboard">剪贴板</string>
     <string name="shortcut_emoji">表情</string>
     <string name="shortcut_voice">语音输入</string>
@@ -1640,6 +1652,7 @@
     <string name="shortcut_mark_select_to_end">选尾</string>
     <string name="shortcut_mark_edit_menu">编辑</string>
     <string name="shortcut_mark_swipe_select">滑选</string>
+    <string name="shortcut_mark_panel">面板</string>
     <string name="shortcut_mark_clipboard">剪贴</string>
     <string name="shortcut_mark_quick_input">快速</string>
     <string name="shortcut_mark_emoji">表情</string>
@@ -1684,11 +1697,12 @@
     <string name="paste_lines_in_terminal">多行内容请用终端自己的粘贴（长按）</string>
     <string name="nothing_to_cut">没有内容可以剪切</string>
     <string name="shortcut_group_edit">编辑</string>
-    <string name="shortcut_group_cursor">光标与选择</string>
+    <string name="shortcut_group_cursor">光标</string>
     <string name="shortcut_group_panel">面板</string>
-    <string name="shortcut_group_keyboard">输入法与键盘</string>
+    <string name="shortcut_group_keyboard">键盘</string>
     <string name="shortcut_group_switch">开关</string>
-    <string name="shortcut_group_stroke">笔画与声调</string>
+    <string name="shortcut_group_stroke">笔画声调</string>
+    <string name="shortcut_group_has_chosen">%1$s，有选中的命令</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>
@@ -1930,7 +1944,7 @@
     <string name="slot_card_off">%1$s（已关闭）</string>
     <string name="slot_card_off_note">这个方向现在关着，在键盘设置里打开。</string>
     <string name="swipe_changed">已修改</string>
-    <string name="swipes_too_long">所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。</string>
+    <string name="swipes_too_long">所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。</string>
     <string name="swipe_preset_confirm">所有键盘的所有键都回到这个预设。之后可以撤销。</string>
     <string name="swipe_way_said">%1$s %2$s</string>
     <string name="a11y_swipe_action">%1$s：%2$s</string>

@@ -16821,7 +16821,7 @@ r	a	o
 r	ang
 r	an
 >key	9
-=		a wo	0	0	1	1	0	18	0	1		86	0	3	0	0	-1	0	0
+=		a wo	0	0	1	1	0	27	0	1		86	0	3	0	0	-1	0	0
 c	一亭	一京	一七	世亭	七京
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
@@ -16832,7 +16832,7 @@ r	ba	wo
 r	a	wo
 @uptime	590112
 >key	4
-=		a zho	0	0	1	1	0	21	0	1		86	0	4	0	0	-1	0	0
+=		a zho	0	0	1	1	0	31	0	1		86	0	4	0	0	-1	0	0
 c	一仈	一亳乩	一仇	一丑乵	丗亰乵
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
@@ -16842,7 +16842,7 @@ r	a	zhong
 r	a	yi	o
 r	bu	xi	o
 >step	max
-=		a zho	0	0	1	1	0	21	0	1		86	0	-1	0	0	-1	0	0
+=		a zho	0	0	1	1	0	31	0	1		86	0	-1	0	0	-1	0	0
 c	一仈	一亳乩	一仇	一丑乵	丗亰乵
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C

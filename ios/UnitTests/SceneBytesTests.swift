@@ -62,6 +62,29 @@ final class SceneBytesTests: XCTestCase {
         XCTAssertTrue(texts.contains("q"), "\(texts)")
     }
 
+    /// youmo-scene's Scene::backspace_on_top.
+    func testBackspaceIsOnTopOnlyInTheTopRow() throws {
+        guard case let .scene(q) = try SceneBytes.readPopup(bytes(Self.previewQ)) else { return XCTFail("no scene") }
+        let key = try XCTUnwrap(q.keys.first)
+        func onTop(_ keys: [(role: String?, top: Double)]) -> Bool {
+            var s = q
+            s.keys = keys.map {
+                var k = key
+                k.role = $0.role
+                k.bounds = Box(left: 0, top: $0.top, right: 100, bottom: $0.top + 100)
+                return k
+            }
+            return s.backspaceOnTop
+        }
+        XCTAssertTrue(onTop([(nil, 4), ("backspace", 4), (nil, 304)]))
+        // a row a little lower than its neighbours is the top row still
+        XCTAssertTrue(onTop([(nil, 0), ("backspace", 49)]))
+        XCTAssertFalse(onTop([(nil, 0), ("backspace", 50)]))
+        XCTAssertFalse(onTop([(nil, 0), ("backspace", 200)]))
+        XCTAssertFalse(onTop([(nil, 0)]))
+        XCTAssertFalse(onTop([]))
+    }
+
     func testAnotherFormatIsRefused() {
         var b = bytes(Self.previewQ)
         b[0] = 2

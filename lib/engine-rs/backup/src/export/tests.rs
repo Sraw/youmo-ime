@@ -205,6 +205,7 @@ fn a_backup_has_the_phones_files_and_every_setting() {
             "engine/auxcode.txt",
             "input-methods.json",
             "layouts/tide-18.xml",
+            "quickphrase/state.json",
             "settings.json",
             "themes/night/theme.xml",
             "themes/theme-ae506736/layouts/qwerty.xml",
@@ -537,4 +538,95 @@ fn of_two_packs_of_one_name_the_one_android_lists_goes() {
     put(p, "ext/theme/v4/薄荷/theme.xml", pixel_named("薄荷"));
     let (_, s) = exported(&ph, own(json!({})));
     assert_eq!(s.lacks, [Lacks { kind: ItemKind::Theme, why: Why::Name, what: "copy of 薄荷".into() }]);
+}
+
+/// Turned off on the phones: a dictionary, and two of the quick phrases' built-in tables; one phrase used last.
+fn with_some_off() -> Phone {
+    let ph = empty();
+    for (f, b) in [
+        ("data/pinyin/dictionaries/计算机 词库.txt.gz.disable", "gz"),
+        ("data/pinyin/dictionaries/手写.txt.disable", "字"),
+        ("data/data/quickphrase.d/mine.mb", MINE),
+        ("data/data/quickphrase.d/mine.used", USED),
+        ("data/data/quickphrase.d/emoji.mb.disable", ""),
+        ("data/data/quickphrase.d/latex.mb.disable", ""),
+    ] {
+        put(&ext(ph.dir.path()), f, b);
+    }
+    put(ph.dir.path(), "files/engine/words.en.blocked", "teh\n");
+    ph
+}
+
+const MINE: &str = "#youmo-quickphrase-v2\na 甲\nb 乙\n";
+const USED: &str = "#youmo-quickphrase-used-v2\n99\tb\t乙\n";
+
+fn phrases(ph: &Phone) -> BTreeMap<String, String> {
+    let dir = ext(ph.dir.path()).join("data/data/quickphrase.d");
+    disk::names(&dir).unwrap().into_iter().map(|n| (n.clone(), fs::read_to_string(dir.join(n)).unwrap())).collect()
+}
+
+fn on(mut ph: Phone, platform: Platform) -> Phone {
+    if platform != Platform::Android {
+        ph.caps = ios(ph.caps);
+        ph.caps.platform = platform;
+    }
+    ph
+}
+
+const PLATFORMS: [Platform; 3] = [Platform::Android, Platform::Ios, Platform::Ohos];
+
+// @Uat("ST-492")
+#[test]
+fn what_is_turned_off_is_off_on_the_next_phone_too() {
+    for from in PLATFORMS {
+        let a = on(with_some_off(), from);
+        let (zip, summary) = exported(&a, own(json!({})));
+        assert_eq!(summary.lacks, []);
+        assert_eq!(summary.items[&ItemKind::Dictionary], 2);
+        for to in PLATFORMS {
+            let b = on(empty(), to);
+            // the same dictionary, on there
+            put(b.dir.path(), "ext/data/pinyin/dictionaries/手写.txt.gz", "old");
+            let (_, skip) = restored(&b, &zip);
+            // the settings each platform has alone, and nothing of these
+            assert!(skip.iter().all(|s| s.kind == Some(ItemKind::Settings)), "{from:?} {to:?} {skip:?}");
+            assert_eq!(phrases(&b), phrases(&a), "{from:?} {to:?}");
+            let dictionaries = disk::names(&ext(b.dir.path()).join("data/pinyin/dictionaries")).unwrap();
+            assert_eq!(dictionaries, ["手写.txt.disable", "计算机 词库.txt.gz.disable"], "{from:?} {to:?}");
+        }
+    }
+}
+
+// @Uat("ST-492")
+#[test]
+fn a_dictionary_turned_off_is_in_androids_backup_once() {
+    let ph = with_some_off();
+    let at = "data/pinyin/dictionaries/手写.txt.disable";
+    let android = vec![(format!("external/{at}"), ext(ph.dir.path()).join(at))];
+    let (zip, s) = exported(&ph, Own { android, ..own(json!({})) });
+    assert_eq!(s.lacks, []);
+    let files = opened(&zip).1;
+    assert_eq!(files.keys().filter(|n| n.ends_with(at)).count(), 1, "{:?}", files.keys());
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+}
+
+// @Uat("ST-492")
+#[test]
+fn the_switches_of_the_built_in_tables_go_without_a_phrase() {
+    let a = on(empty(), Platform::Ios);
+    put(a.dir.path(), "ext/data/data/quickphrase.d/emoji.mb.disable", "");
+    put(a.dir.path(), "files/engine/words.en.blocked", "teh\n");
+    let (zip, _) = exported(&a, own(json!({})));
+    let b = on(empty(), Platform::Ohos);
+    put(b.dir.path(), "ext/data/data/quickphrase.d/mine.mb", MINE);
+    put(b.dir.path(), "ext/data/data/quickphrase.d/latex.mb.disable", "");
+    restored(&b, &zip);
+    assert_eq!(phrases(&b).into_keys().collect::<Vec<_>>(), ["emoji.mb.disable", "mine.mb"]);
+    let p = undo(&b.roots, &Token::new("u").unwrap(), &launch(), &LocalState::default()).unwrap();
+    for s in p.steps {
+        platform_step_done(&b.roots, &p.turn, &s).unwrap();
+    }
+    assert_eq!(phrases(&b).into_keys().collect::<Vec<_>>(), ["latex.mb.disable", "mine.mb"]);
+    // nothing of quick input's, nothing said of it
+    assert!(!opened(&exported(&empty(), own(json!({}))).0).1.keys().any(|n| n.contains("quickphrase")));
 }

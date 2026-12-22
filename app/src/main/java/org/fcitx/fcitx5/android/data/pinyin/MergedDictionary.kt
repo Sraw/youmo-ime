@@ -23,7 +23,6 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.PinyinBase
 import org.fcitx.fcitx5.android.pack.PackKind
 import timber.log.Timber
-import java.io.EOFException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FilterInputStream
@@ -43,7 +42,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import java.util.zip.CRC32
-import java.util.zip.ZipException
 
 /**
  * The enabled imported dictionaries compiled into one mapped file: parsing text at engine start ran the heap out on
@@ -470,9 +468,9 @@ object MergedDictionary {
             }
         }
         val lines = try {
-            SourceNames.open(f, file).also { inputs += it }.bufferedReader().lineSequence().iterator()
+            SourceNames.lines(SourceNames.open(f, file).also { inputs += it }).iterator()
         } catch (e: IOException) {
-            if (!isDamage(e)) throw e
+            if (!SourceNames.isDamage(e)) throw e
             Timber.w(e, "%s: damaged, skipped", f.name)
             damaged()
             return@sequence
@@ -481,7 +479,7 @@ object MergedDictionary {
             val line = try {
                 if (lines.hasNext()) lines.next() else null
             } catch (e: IOException) {
-                if (!isDamage(e)) throw e
+                if (!SourceNames.isDamage(e)) throw e
                 Timber.w(e, "%s: damaged, the rest skipped", f.name)
                 damaged()
                 null
@@ -489,8 +487,6 @@ object MergedDictionary {
             yield(line ?: break)
         }
     }
-
-    private fun isDamage(e: IOException) = e is ZipException || e is EOFException
 
     private fun stepOf(stage: DictionaryCompiler.Stage) = when (stage) {
         DictionaryCompiler.Stage.READ -> Step.READ

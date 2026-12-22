@@ -29,7 +29,8 @@ extension TypingUITests {
         step("s4-sizes-padded")
     }
 
-    /// 候选字号 larger and 候选词注音 拼音: the candidates' line taller; 注音 and 首选词加底色, and key styles, drawn.
+    /// 候选字号 larger and 候选词注音 拼音: the candidates' line taller; 注音 beside each character (its line no taller:
+    /// LooksHarnessTests, as 编码行嵌在键盘里 set with it here gives the candidates more room); 编码行嵌在键盘里: the code in its row in the keyboard, over the candidates; 首选词加底色 and key styles, drawn.
     func testCandidateLooks() {
         launch()
         type("nihao")
@@ -46,7 +47,14 @@ extension TypingUITests {
                + "key_border_choice=Off,key_h_spacing_choice=Loose,key_radius_choice=Round")
         type("nihao")
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertGreaterThan(candidate("你好").frame.width, plain.width + 10, "注音 beside each character")
+        let zhuyin = candidate("你好").frame
+        XCTAssertGreaterThan(zhuyin.width, plain.width + 10, "注音 beside each character")
+        let code = app.staticTexts["preedit"]
+        XCTAssertTrue(code.exists, app.debugDescription)
+        XCTAssertFalse(code.label.isEmpty, "the code shown")
+        // its thin row right over the candidates, not floating above the keyboard
+        XCTAssertTrue(code.frame.maxY <= zhuyin.minY + 1 && code.frame.minY >= zhuyin.minY - 40,
+                      "the code row in the keyboard, over the candidates: \(code.frame), candidates at \(zhuyin)")
         step("s6-candidates-zhuyin-block")
         candidate("你好").tap()
         waitFor("picked") { self.fieldText() == "你好" }
@@ -71,13 +79,29 @@ extension TypingUITests {
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
         check("typing")
         step("s9-bar-count-four")
+        // ⌄'s table goes on from the first candidate not on the bar
+        let fifth = app.buttons["cand-4"]
+        XCTAssertTrue(fifth.exists, app.debugDescription)
+        let next = fifth.label
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.cells["expanded-0"].label, next, "the table starts after the bar's four")
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
         candidate("你好").tap()
-        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { waitFor("联想 at most four") { inView().count <= 4 } }
+        XCTAssertTrue(app.buttons["drop-predictions"].waitForExistence(timeout: 3), "联想 after 你好")
+        waitFor("联想 at most four") { inView().count <= 4 }
         step("s10-bar-count-predictions")
         XCUIDevice.shared.orientation = .landscapeLeft
         type("nihao")
         check("landscape")
         step("s11-bar-count-landscape")
+        XCUIDevice.shared.orientation = .portrait
+        app.terminate()
+        launch(options: "candidate_bar_count=Auto")
+        type("nihao")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        waitFor("自动: more than four short ones") { inView().count > 4 }
     }
 
     /// 单手模式 from ⋯: the keys at the right, moved left, the whole width again; typing goes on.

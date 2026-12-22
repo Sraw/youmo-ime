@@ -146,6 +146,8 @@ final class Typing {
     /// The engine keeps what it learns: false when the learning store did not open (the app had it past the wait,
     /// or it may not be had): memory alone this showing; the next showing tries again.
     private(set) var keeps = false
+    /// Learning a closed engine set aside unread, not told yet: the next one opens on a sound record.
+    private var keptAside = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
     /// What the engine is open on without 允许完全访问.
@@ -311,15 +313,17 @@ final class Typing {
         }
     }
 
-    func tell(before: String, started: Bool) {
+    func tell(before: String, started: Bool, learning: Bool) {
         do {
-            try engine?.field(before: before, started: started, learning: !Shared.readOnly)
+            try engine?.field(before: before, started: started, learning: learning)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
     }
 
     private func open() {
+        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
+        hookPanics()
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -400,6 +404,7 @@ final class Typing {
     /// The engine closed after its writes, the learning store let go; reopened at the next key if still shown.
     func close() {
         guard let old = engine else { return }
+        keptAside = old.takeKeptAside() || keptAside
         engine = nil
         fieldDrop()
         typing = false
@@ -555,6 +560,17 @@ final class Typing {
     /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade.
     func takeOrderNotice(learning: Bool) -> Bool { (try? engine?.takeOrderNotice(learning: learning)) ?? false }
 
+    /// What went wrong with what was learned, not told yet; nil: nothing. A read-only store's engine keeps nothing, which
+    /// is told otherwise.
+    func takeStoreNotice() -> String? {
+        guard keeps, let engine else { return nil }
+        if engine.takeKeptAside() || keptAside {
+            keptAside = false
+            return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
+        }
+        return engine.takeUnkept() ? "学到的词现在存不下，键盘收起后会丢：请腾出手机空间" : nil
+    }
+
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
 
@@ -642,6 +658,13 @@ final class Typing {
         engine == nil ? nil : reset()
     }
 
+    /// Rust's panics since the last time, to the log: what they say may hold typed text.
+    func logPanics() {
+        for line in takePanics() {
+            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
+        }
+    }
+
     func footprintLine() -> String {
         let f = Shared.footprint()
         let mb = { (b: UInt64) in Double(b) / 1_048_576 }
@@ -685,6 +708,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
             // what was typed
             Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
+            logPanics()
             _ = try? engine.reset()
             fieldDrop()
             return nil

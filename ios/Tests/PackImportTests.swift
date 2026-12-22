@@ -145,6 +145,23 @@ final class PackImportTests: XCTestCase {
         XCTAssertNil(Shared.brokenPack)
     }
 
+    /// A learning record that does not read, set aside as a word page opens it: the page's to say, as no later engine
+    /// finds it again.
+    // @Uat("WD-47")
+    func testLearningSetAsideIsToldOnThePages() throws {
+        let p = try packs(own: 1, imported: nil)
+        try TestPack.real(at: p.imported)
+        let words = try XCTUnwrap(Shared.container).appendingPathComponent("engine", isDirectory: true)
+        try FileManager.default.createDirectory(at: words, withIntermediateDirectories: true)
+        try Data(repeating: 0x5a, count: 400).write(to: words.appendingPathComponent("learn.log"))
+        KeptAside.shared.found = false
+        addTeardownBlock { KeptAside.shared.found = false }
+        let said = expectation(description: "done")
+        LearnedWords.run({ try $0.learnedWords().count }) { _ in said.fulfill() }
+        wait(for: [said], timeout: 30)
+        XCTAssertTrue(KeptAside.shared.found)
+    }
+
     /// The app finds it out for itself as it starts, and reads the app's own in all its pages.
     func testABrokenPackGivesWayInTheApp() throws {
         let p = try packs(own: 1, imported: TestPack.make(version: 99_999))

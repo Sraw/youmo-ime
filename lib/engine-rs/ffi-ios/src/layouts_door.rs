@@ -124,7 +124,8 @@ fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
     static SAVING: Mutex<()> = Mutex::new(());
     let _one = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
     fs::create_dir_all(dir(home))?;
-    let new = dir(home).join(".saving");
+    // the app and the keyboard both save: each its own file, or one's text could be renamed under the other's id
+    let new = dir(home).join(format!(".saving-{}", std::process::id()));
     let mut f = fs::File::create(&new)?;
     f.write_all(text.as_bytes())?;
     f.sync_all()?;
@@ -560,38 +561,50 @@ impl ChosenLayouts {
     /// The keys of [letters](Self::letters)' keyboard, by the groups of the user's layout drawn for it; nil for one
     /// whose keys type themselves. [multi_tap]: `t9_multi_tap`.
     pub fn letter_keys(&self, im: String, password: bool, multi_tap: String) -> Option<Arc<LetterKeys>> {
-        self.held(|s| {
-            let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
-            let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
-            LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
-        })
+        crate::panics::calm(
+            || None,
+            || {
+                self.held(|s| {
+                    let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
+                    let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
+                    LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
+                })
+            },
+        )
     }
 
     /// The user's layout for [board] (`Text`, `Nine`, a letter keyboard by `Layout`'s name, `Number`, `Symbol`) typed on
     /// by [im]; nil: the app's.
     pub fn drawn(&self, board: String, im: String) -> Option<DrawnLayout> {
-        self.held(|s| {
-            let panel = match board.as_str() {
-                "Number" => Some(Panel::Number),
-                "Symbol" => Some(Panel::Symbols),
-                _ => None,
-            };
-            if let Some(p) = panel {
-                let id = &s.panels.iter().find(|(q, _)| *q == p)?.1;
-                let c = panel_layouts::drawn(p, s.kept.get(id)?.entry.choice.as_ref())?;
-                return s.drawn(id).filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
-            }
-            let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
-            let family = match board.as_str() {
-                "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
-                "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
-                "ZhuyinFull" => "zhuyin",
-                "ZhuyinNine" => "zhuyin-nine",
-                "Luan17" => "luan17",
-                _ => "letters",
-            };
-            s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
-        })
+        crate::panics::calm(
+            || None,
+            || {
+                self.held(|s| {
+                    let panel = match board.as_str() {
+                        "Number" => Some(Panel::Number),
+                        "Symbol" => Some(Panel::Symbols),
+                        _ => None,
+                    };
+                    if let Some(p) = panel {
+                        let id = &s.panels.iter().find(|(q, _)| *q == p)?.1;
+                        let c = panel_layouts::drawn(p, s.kept.get(id)?.entry.choice.as_ref())?;
+                        return s
+                            .drawn(id)
+                            .filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
+                    }
+                    let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
+                    let family = match board.as_str() {
+                        "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
+                        "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
+                        "ZhuyinFull" => "zhuyin",
+                        "ZhuyinNine" => "zhuyin-nine",
+                        "Luan17" => "luan17",
+                        _ => "letters",
+                    };
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
+                })
+            },
+        )
     }
 
     /// Before the layout [key] is drawn; whether its first frame is to be waited for, then [drew].
@@ -645,8 +658,11 @@ pub(crate) fn keep_theme_layouts(
     }
     if !ids.is_empty() {
         let json = serde_json::to_vec(&was.made).map_err(io::Error::other)?;
-        let new = home.join(".theme-layouts.saving");
-        fs::write(&new, json)?;
+        let new = home.join(format!(".theme-layouts.saving-{}", std::process::id()));
+        // empty after a power loss, it would make the user's layouts the theme's own at the next import
+        let mut f = fs::File::create(&new)?;
+        f.write_all(&json)?;
+        f.sync_all()?;
         fs::rename(new, home.join(THEME_MADE))?;
     }
     Ok(ids)

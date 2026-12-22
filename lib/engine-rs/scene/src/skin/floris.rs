@@ -1,18 +1,22 @@
 //! `FlorisSkin.kt`: a FlorisBoard theme extension (`.flex`, a ZIP): `extension.json` lists its themes,
 //! `stylesheets/<id>.json` is each one's Snygg v2 stylesheet (selector → properties, CSS values, `@defines` variables).
 //! The first light theme and the first dark one are the two versions; a theme is dark where it says `isNight`, or where
-//! its window's background is dark. Written from the stylesheet schema (Apache-2.0), none of FlorisBoard's code.
+//! its window's background is dark; where that leaves none light, one that says it is not the night's is the light one. Written from the stylesheet schema (Apache-2.0), none of FlorisBoard's code.
 
 use super::files::SkinFiles;
 use super::json::{self, Json};
 use super::look::{Reason, SkinError, SkinFill, SkinKey, SkinLook, SkinNote, SkinSource, Variant, limits};
 use super::patch;
 use crate::kt::{OMap, oget, round_int, trim};
+use std::collections::HashSet;
+use std::rc::Rc;
 
 const EXTENSION: &str = "extension.json";
 // delete, shift, the switches to other boards and the like
 const FUNCTION_CODES: [&str; 12] =
     ["-7", "-11", "-201", "-202", "-203", "-204", "-205", "-206", "-212", "-213", "-221", "-301"];
+// the list's themes looked at; a real extension lists under twenty
+const MAX_THEMES: usize = 64;
 const MAX_HOPS: usize = 8;
 const MAX_INSET: i32 = 24;
 const MAX_RADIUS: f64 = 32.0;
@@ -27,7 +31,7 @@ pub fn accepts(names: &[&str]) -> bool {
 
 pub struct FlorisSkin<'f> {
     f: &'f SkinFiles<'f>,
-    roots: OMap<Variant, Json>,
+    roots: OMap<Variant, Rc<Json>>,
     more: bool,
     name: String,
     author: String,
@@ -38,41 +42,53 @@ impl<'f> FlorisSkin<'f> {
         let ext = json::parse(&f.text(Some(EXTENSION)))
             .filter(|j| j.obj().is_some())
             .ok_or_else(|| SkinError::with(Reason::Broken, EXTENSION))?;
-        let mut themes: Vec<(&Json, Json)> = Vec::new();
-        for t in ext.get("themes").and_then(Json::arr).into_iter().flatten().filter(|t| t.obj().is_some()) {
-            let sheet = t
-                .get("id")
-                .and_then(Json::str)
-                .and_then(|id| json::parse(&f.text(Some(&format!("stylesheets/{id}.json")))))
-                .filter(|s| s.obj().is_some());
-            if let Some(s) = sheet {
-                themes.push((t, s));
+        // a sheet is a megabyte that reads as twenty: no more of them held than the versions choose from
+        let (mut day, mut dark, mut said_day, mut said_night) = (None, None, None, None);
+        let mut seen = HashSet::new();
+        let all = ext.get("themes").and_then(Json::arr).into_iter().flatten();
+        let listed: Vec<(&Json, &str)> =
+            all.filter_map(|t| Some((t, t.get("id")?.str()?))).filter(|(_, id)| seen.insert(*id)).collect();
+        let mut read = 0;
+        for &(t, id) in listed.iter().take(MAX_THEMES) {
+            let sheet = json::parse(&f.text(Some(&format!("stylesheets/{id}.json")))).filter(|s| s.obj().is_some());
+            let Some(sheet) = sheet else { continue };
+            read += 1;
+            let says = t.get("isNight");
+            let deep = deep(&sheet);
+            let theme = (t, Rc::new(sheet));
+            if says == Some(&Json::Bool(true)) {
+                said_night.get_or_insert(theme.clone());
+                dark.get_or_insert(theme);
+            } else if deep {
+                if says == Some(&Json::Bool(false)) {
+                    said_day.get_or_insert(theme.clone());
+                }
+                dark.get_or_insert(theme);
+            } else {
+                day.get_or_insert(theme);
+            }
+            // the notes ask only whether there are more
+            if day.is_some() && dark.is_some() && read > 2 {
+                break;
             }
         }
-        if themes.is_empty() {
+        // a day theme as deep as a night one, beside one that says it is the night's
+        if let (None, Some(d), Some(n)) = (&day, said_day, said_night) {
+            (day, dark) = (Some(d), Some(n));
+        }
+        let Some(main) = day.as_ref().or(dark.as_ref()).map(|t| t.0) else {
             return Err(SkinError::with(Reason::NoKeyboard, EXTENSION));
-        }
-        let night = |t: &(&Json, Json)| {
-            if t.0.get("isNight") == Some(&Json::Bool(true)) {
-                return true;
-            }
-            let sheet = Sheet::new(&t.1);
-            let bg = sheet.color("window", "background").or_else(|| sheet.color("keyboard", "background"));
-            bg.is_some_and(|bg| super::theme::lum(bg) < DARK)
         };
-        let day = themes.iter().find(|t| !night(t));
-        let dark = themes.iter().find(|t| night(t));
         let mut roots = Vec::new();
-        if let Some(d) = day {
+        if let Some(d) = &day {
             roots.push((Variant::Light, d.1.clone()));
         }
-        if let Some(d) = dark {
+        if let Some(d) = &dark {
             roots.push((Variant::Dark, d.1.clone()));
         }
-        let more = themes.len() > roots.len();
+        let more = read > roots.len() || listed.len() > MAX_THEMES;
         let empty = Json::Obj(Vec::new());
         let meta = ext.get("meta").filter(|m| m.obj().is_some()).unwrap_or(&empty);
-        let main = day.or(dark).expect("a theme").0;
         let name = main
             .get("label")
             .and_then(Json::str)
@@ -84,6 +100,13 @@ impl<'f> FlorisSkin<'f> {
         let author = authors.into_iter().flatten().filter_map(Json::str).collect::<Vec<_>>().join(", ");
         Ok(FlorisSkin { f, roots, more, name, author })
     }
+}
+
+// whether a sheet's window is dark
+fn deep(sheet: &Json) -> bool {
+    let sheet = Sheet::new(sheet);
+    let bg = sheet.color("window", "background").or_else(|| sheet.color("keyboard", "background"));
+    bg.is_some_and(|bg| super::theme::lum(bg) < DARK)
 }
 
 impl SkinSource for FlorisSkin<'_> {
@@ -225,7 +248,7 @@ struct Look<'a> {
 impl Look<'_> {
     fn picture(&mut self, rule: &str) -> Option<SkinFill> {
         let path = flex_uri(self.s.value(rule, "background-image").unwrap_or_default())?;
-        let px = self.f.pixels(Some(path));
+        let px = self.f.face(Some(path));
         if px.is_none() {
             self.look.notes.add(SkinNote::Images);
         }
@@ -324,21 +347,15 @@ impl Look<'_> {
         else {
             return;
         };
-        let src = self
-            .s
-            .sheet
-            .get(&format!("@font `{name}`"))
-            .and_then(Json::arr)
-            .and_then(|l| l.first())
-            .filter(|m| m.obj().is_some());
-        let Some(src) = src.and_then(|m| m.get("src")).and_then(Json::str) else { return };
-        let Some(path) = flex_uri(src) else { return };
-        let Some(bytes) = self.f.bytes(path) else { return };
-        if bytes.len() > limits::MAX_FONT_BYTES {
-            self.look.notes.add(SkinNote::TextSize);
-            return;
+        let rule = self.s.sheet.get(&format!("@font `{name}`")).and_then(Json::arr).and_then(|l| l.first());
+        let src = rule.and_then(|m| m.get("src")).and_then(Json::str);
+        let file = src.and_then(flex_uri).and_then(|path| Some((path, self.f.bytes(path)?)));
+        match file.filter(|(_, b)| b.len() <= limits::MAX_FONT_BYTES) {
+            Some((path, bytes)) => {
+                self.look.font = Some((path.rsplit('/').next().unwrap_or(path).to_lowercase(), bytes.to_vec()));
+            }
+            None => self.look.notes.add(SkinNote::Font),
         }
-        self.look.font = Some((path.rsplit('/').next().unwrap_or(path).to_lowercase(), bytes.to_vec()));
     }
 }
 

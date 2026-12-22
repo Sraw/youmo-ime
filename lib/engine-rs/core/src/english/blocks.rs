@@ -166,6 +166,17 @@ impl EnglishBlocks {
 
     /// `clear`: all, unknown lines too; a file that did not read is deleted unread.
     pub fn clear(&mut self) {
+        self.clear_list();
+        // what a write killed halfway left has the words too
+        if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{FILE}.new")))
+            && half.taken()
+            && !half.delete()
+        {
+            (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+        }
+    }
+
+    fn clear_list(&mut self) {
         if self.unread {
             self.words = LinkedMap::new();
             self.unknown.clear();
@@ -346,6 +357,18 @@ mod tests {
             assert_eq!(disk.text(), "", "{text}");
             blocks.block(&words(&["US"]));
             assert_eq!(disk.text(), "US\n", "{text}");
+        }
+    }
+
+    #[test]
+    fn a_clear_takes_what_a_write_killed_halfway_left() {
+        let disk = Disk::new("half");
+        for text in ["", "the\n"] {
+            let half = disk.lists().join(format!("{FILE}.new"));
+            fs::write(&half, "US\n").unwrap();
+            let (mut blocks, told) = disk.with(text);
+            blocks.clear();
+            assert!(!half.exists() && told.lock().unwrap().is_empty(), "{text:?}");
         }
     }
 

@@ -64,6 +64,11 @@
         <item>變大</item>
         <item>變小</item>
     </string-array>
+    <string-array name="kw_bottom_padding">
+        <item>太低</item>
+        <item>搆不到</item>
+        <item>抬高鍵盤</item>
+    </string-array>
     <string-array name="kw_dark_mode">
         <item>夜間模式</item>
         <item>暗黑模式</item>

@@ -246,7 +246,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Do
 >key	r	0	-	-0.08795776,0.23028366,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorpy	ZorFROBNICATE	Zorp	Orq
+c	Zor	Zorpy	zorFROBNICATE	Zorp	Orq
 >key	p	0	-	0.5807861,-0.16374908,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	Zorpy
@@ -320,7 +320,7 @@ c	TEH	THEY'RE	TE	THEIR	TSHJAU
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
 >key	l
 =		Bl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Vp	Bl	B	Blmhpopsae	Uk
+c	Bl	Vp	B	Blmhpopsae	Uk
 >key	i
 =		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	Bli	Blick	Lbiigpcmirn	Vp	Ni
@@ -517,7 +517,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zpxotn'i	Zosptdq	Pzo
 >key	r	0	-	-0.20140609,-0.1504347,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorpy	Zorp	ZorFROBNICATE	Zorzorp
+c	Zor	Zorpy	Zorp	zorFROBNICATE	Zorzorp
 >key	p	0	-	0.59887236,0.34586838,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	Zorpy
@@ -561,7 +561,7 @@ c	ZORP	ZORPY	IERP	OT	XR
 =	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
 c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
 ?words
-Q	Blick=3,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,Zorpy=1,huyefedap=1,id=1,impsftlt=1,ssrfn=1,teh=3,well-known=1,wont=2,zorFROBNICATE=1,zorp=1,zorpy=2,zorzorp=1
+Q	Blick=2,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,huyefedap=1,id=1,impsftlt=1,ssrfn=1,teh=2,well-known=1,wont=2,zorFROBNICATE=1,zorp=1,zorpy=2,zorzorp=1
 ?blocked
 Q	
 @new
@@ -629,18 +629,18 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	ZORP	Zorp	Zorpy
+c	zor	zorpy	ZORP	Zorp	zorFROBNICATE
 ?cand	0	20
 Q	zor		
 Q	zorpy		
 Q	ZORP		
 Q	Zorp		
-Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorp		
 Q	zorzorp		
 Q	Ke		
 Q	orq		
+Q	id		
 >context	xyanqjdqn'w Uarxhoo	n	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	n
@@ -668,10 +668,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	ZORP	Zorp	Zorpy
+c	zor	zorpy	ZORP	Zorp	zorFROBNICATE
 >key	p
-=		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	ZORP	Zorp	Zorpy
+=		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	zorp	zorpy	ZORP	Zorp	sorg
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
@@ -683,7 +683,7 @@ c	zorp	zorpy	ZORP	Zorp	Zorpy
 c	f	fsenebin	ft	fart	fu
 >key	r
 =		fr	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ft	fr	frm	te	Mtr
+c	fr	ft	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	fro	rrotvpae	ft	do	mdo
@@ -773,7 +773,7 @@ Q	ssont
 Q	Lm		
 Q	woot		
 ?words
-Q	Blick=3,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,Zorpy=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,quux's=1,ssrfn=1,teh=3,well-known=1,wont=3,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
+Q	Blick=2,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,huyefedap=1,id=1,impsftlt=1,quux's=1,ssrfn=1,teh=2,well-known=1,wont=3,zorFROBNICATE=1,zorp=1,zorpy=2,zorzorp=1
 ?blocked
 Q	
 @blockwords	wont,qtutetfecro
@@ -834,23 +834,23 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	zorpy	ZORP	Zorp
+c	zor	zorpy	ZORP	Zorp	zorFROBNICATE
 ?cand	0	20
 Q	zor		
-Q	zorp		
 Q	zorpy		
 Q	ZORP		
 Q	Zorp		
-Q	Zorpy		
 Q	zorFROBNICATE		
+Q	zorp		
 Q	zorzorp		
 Q	id		
 Q	Ke		
+Q	orq		
 >bs
 =		zo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	zo	zogsweeekre	zosptdq	pzo	i
 ?words
-Q	Blick=3,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,Zorpy=1,acmatyae=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,qeblsnhfd=1,quux's=1,ssrfn=1,teh=3,well-known=1,wont=3,wonwont=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
+Q	Blick=2,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,TEH=1,ZORP=1,Zorp=1,acmatyae=1,huyefedap=1,id=1,impsftlt=1,qeblsnhfd=1,quux's=1,ssrfn=1,teh=2,well-known=1,wont=3,wonwont=1,zorFROBNICATE=1,zorp=1,zorpy=2,zorzorp=1
 >key	l
 =		zol	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	so	zol	gop	doo	too
@@ -917,7 +917,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	I
 >key	r
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorp	Zorpy	ZORP	ZorFROBNICATE
+c	Zor	Zorpy	ZORP	Zorp	zorFROBNICATE
 >key	p
 =		Zorp	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	Zorpy	ZORP	Sorg
@@ -1023,10 +1023,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	zorp	zorpy	ZORP
+c	zor	Zorp	zorpy	ZORP	zorFROBNICATE
 >key	p
-=		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	zorpy	ZORP	Zorpy
+=		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	zorp	Zorp	zorpy	ZORP	sorg
 >key	\u0020
 =	zorp 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp
@@ -1038,11 +1038,11 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	woot	won't	ai	e
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	eonunnrtebt	wonwont	won't	ai
+c	won	wonwont	eonunnrtebt	won't	ai
 ?cand	0	20
 Q	won		
-Q	eonunnrtebt		
 Q	wonwont		
+Q	eonunnrtebt		
 Q	won't		
 Q	ai		
 Q	kob		
@@ -1051,7 +1051,7 @@ Q	ssont
 Q	Lm		
 Q	woot		
 ?words
-Q	BLICK=1,Blick=3,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,qeblsnhfd=1,quux's=1,ssrfn=1,teh=3,well-known=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=3,zorpy=2,zorzorp=1
+Q	BLICK=1,Blick=2,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,acmatyae=1,huyefedap=1,id=1,impsftlt=1,qeblsnhfd=1,quux's=1,ssrfn=1,teh=2,well-known=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
 ?blocked
 Q	wont,qtutetfecro
 @unblock	quux's
@@ -1354,7 +1354,7 @@ c	Will	Wli	Eliepzpm	Ai	Lw
 =	Wli		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?typed	\u0008
 ?words
-Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=3,zorpy=2,zorzorp=1
+Q	BLICK=1,Blick=2,Disdargfge=1,Hood=1,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,acmatyae=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=2,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
 ?blocked
 Q	wont,qtutetfecro
 @at	1766382400000
@@ -1398,18 +1398,18 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	zorpy	ZORP
+c	zor	Zorp	zorp	zorpy	ZORP
 ?cand	0	20
 Q	zor		
-Q	zorp		
 Q	Zorp		
+Q	zorp		
 Q	zorpy		
 Q	ZORP		
-Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorzorp		
 Q	Ke		
 Q	orq		
+Q	id		
 >key	o
 =		zoro	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zoro	svro	sorg
@@ -1506,7 +1506,7 @@ c	don	dont	eonunnrtebt	done	don't
 ?props
 Q	1	0	1	1
 ?words
-Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,dont=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=3,zorpy=2,zorzorp=1
+Q	BLICK=1,Blick=2,Disdargfge=1,Hood=1,I'mdzs=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,acmatyae=1,dont=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
 ?blocked
 Q	wont,qtutetfecro
 @blockwords	quux's,ruhptzej
@@ -1574,7 +1574,7 @@ c	Ke	Keqe'o	Dke	Keiefaospzb	E
 =	Ke! 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
 c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
 ?words
-Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,ejteenoeedi=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=3,zorpy=2,zorzorp=1
+Q	BLICK=1,Blick=2,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,acmatyae=1,don=1,dont=1,ejteenoeedi=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quux's=2,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorzorp=1
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
@@ -1698,18 +1698,18 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	zorpy	ZORP
+c	zor	Zorp	zorp	zorpy	ZORP
 ?cand	0	20
 Q	zor		
-Q	zorp		
 Q	Zorp		
+Q	zorp		
 Q	zorpy		
 Q	ZORP		
-Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorzorp		
 Q	Ke		
 Q	orq		
+Q	id		
 >key	w
 =		zorw	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	orq	zorw	krs	sorg	slds
@@ -1757,7 +1757,7 @@ c	eedoasrsb	eedoasrrsb
 >key	\u0020
 =	eedoasrsb 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=4,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,eedoasrsb=1,ejteenoeedi=1,froteh=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=3,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,acmatyae=1,don=1,dont=1,eedoasrsb=1,ejteenoeedi=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=3,wonwont=1,zolggruvkni'y=1,zorFROBNICATE=1,zorp=2,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,qtutetfecro,quux's,ruhptzej
 @clearblocks
@@ -1769,7 +1769,7 @@ c	Z	Zogsweeekre	Zediaattri	Xsozvcac	Zpxotn'i
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Xoehcfzoidr
 >key	r	0	-	-0.35269338,-0.68827826,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorp	Zorpy	ZORP	ZorFROBNICATE
+c	Zor	Zorp	Zorpy	ZORP	zorFROBNICATE
 >key	p	0	-	0.100062564,0.43307224,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	Zorpy	ZORP	Xr
@@ -1786,14 +1786,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	zorpy
+c	zor	Zorp	zorp	zorpy	ZORP
 ?cand	0	20
 Q	zor		
-Q	zorp		
 Q	Zorp		
-Q	Zorpy		
+Q	zorp		
 Q	zorpy		
 Q	ZORP		
+Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorwont		
 Q	zorzorp		
@@ -1901,7 +1901,7 @@ c	f	gvksdotsaj	gqfzufxebbin	gpde	fsenebin
 c	fr	frm	e	d	sg'd
 >key	o	0	-	0.12829742,0.19850227,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	do	fro	froteh	mdo	doo
+c	do	fro	mdo	doo	gop
 >key	b	0	-	-0.36352998,0.20074518,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		frob	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	frob	gb
@@ -1994,14 +1994,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	zorpy
+c	zor	Zorp	zorp	zorpy	ZORP
 ?cand	0	20
 Q	zor		
-Q	zorp		
 Q	Zorp		
-Q	Zorpy		
+Q	zorp		
 Q	zorpy		
 Q	ZORP		
+Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorwont		
 Q	zorzorp		
@@ -2028,7 +2028,7 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	wont	woot	won't	ai
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wont	eonunnrtebt	wonBlick	wonmcdonald
+c	won	wont	wonBlick	wonmcdonald	wonpsb
 >key	t
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	wont	won't	ssont	ekng	ojy
@@ -2116,7 +2116,7 @@ c	nfduweivfKOEVUFFBMCDONALD
 Q	1	0	1	1
 ?typed	\u0008
 ?words
-Q	BLICK=1,Blick=4,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @new
@@ -2145,7 +2145,7 @@ Q	q
 >pick	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=4,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=3,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=2,zorwont=1,zorzorp=1
 >next
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >prev
@@ -2162,10 +2162,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	zorpy
+c	zor	Zorp	zorp	zorpy	ZORP
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	Zorpy	zorpy	ZORP
+c	zorp	Zorp	zorpy	ZORP	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -2296,10 +2296,10 @@ Q	won't
 Q	ai		
 >key	f
 =		wonf	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	wont	wonf	won't	ekng	ssont
+c	wonf	wont	won't	ekng	ssont
 >key	r
 =		wonfr	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	wont	wonfr	soft	won't
+c	wonfr	wont	soft	won't
 >key	o
 =		wonfro	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	wonfro
@@ -2327,7 +2327,7 @@ c	wonfrobnicate
 >key	\u0020
 =	wonfrobnicate 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=5,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=5,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=3,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=4,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @restore	zorpy,frobnicate
@@ -2363,18 +2363,18 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	wont	woot	won't	ai
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wont	wonBlick	wonfrobnicate	wonmcdonald
+c	won	wont	wonBlick	wonmcdonald	wonpsb
 ?cand	0	20
 Q	won		
 Q	wont		
 Q	wonBlick		
-Q	wonfrobnicate		
 Q	wonmcdonald		
 Q	wonpsb		
 Q	wonwonfrozorpy		
 Q	wonwont		
 Q	eonunnrtebt		
 Q	won't		
+Q	ai		
 >key	t
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	wont	won't	ssont	ekng	ojy
@@ -2417,10 +2417,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	zorpy	Zorp	Zorpy
+c	zor	zorpy	Zorp	zorp	ZORP
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	Zorp	Zorpy	ZORP
+c	zorp	zorpy	Zorp	ZORP	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -2603,7 +2603,7 @@ c	polish	polihs	Polish
 =		polihs	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	polish	polihs	Polish
 ?words
-Q	BLICK=1,Blick=5,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ngl=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=4,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @at	1766900800000
@@ -2681,10 +2681,10 @@ c	b	btbau	brndpobtlt	bemwgtrrmah	bexoodpopq
 c	y	by	byllkq	B	nt
 >key	l
 =		byl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	byl	byllkq	ngl	uk	y
+c	byl	byllkq	uk	y	vp
 >key	l
 =		byll	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	byll	byllkq	hell	ngl	nhl
+c	byll	byllkq	hell	nhl	bby
 >key	k
 =		byllk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	byllk	byllkq
@@ -2698,7 +2698,7 @@ c	byllkq
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=6,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,ngl=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=5,Disdargfge=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=4,zorwont=1,zorzorp=1
 >key	p
 =		p	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	p	pxrol	ppasm	pdsistrsea	pfh
@@ -2824,7 +2824,7 @@ c	teh	they're	truifn	TEH	tehbnrjeuhuvda
 =	teh 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	zorzorp
 ?words
-Q	BLICK=1,Blick=6,Disdargfge=1,FPEDE=1,Hellp=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,ngl=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=5,Disdargfge=1,FPEDE=1,Hellp=1,Hood=1,I'mdzs=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=2,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @forget	zorpy
@@ -2886,7 +2886,7 @@ c	f	fsenebin	ft	fart	fu
 c	fr	frm	e	er	ft
 >key	o	0	-	0.047359467,-0.19782124,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	frm	fro	frobnicate	froteh	Rio
+c	frm	fro	frobnicate	Rio	ferow
 >key	b	0	-	0.39582902,0.19083187,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		frob	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	frob	frobnicate
@@ -2938,7 +2938,7 @@ c	spxeooa
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
 >key	l
 =		Bl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Bl	Vp	B	Blmhpopsae	Ngl
+c	Bl	Vp	B	Blmhpopsae	Uk
 >key	i
 =		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	Bli	Blick	BLICK	Lbiigpcmirn	Vp
@@ -2955,7 +2955,7 @@ Q	B
 Q	L		
 >bs
 =		Bl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Bl	Vp	B	Blmhpopsae	Ngl
+c	Bl	Vp	B	Blmhpopsae	Uk
 >bs
 =		B	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
@@ -2969,10 +2969,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	ZORP
+c	zor	Zorp	zorp	ZORP	Zorpy
 >key	p
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	Zorpy	ZORP	sorg
+c	zorp	Zorp	ZORP	Zorpy	sorg
 >key	\u0020
 =	zorp 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	wonpsb
@@ -3027,7 +3027,7 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	rrotvpae	frobnicate	froteh	ft
+c	fro	rrotvpae	frobnicate	ft	do
 >key	b
 =		frob	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	frob	frobnicate	ceo
@@ -3066,7 +3066,7 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	frobnicate	froteh	rrotvpae	ft
+c	fro	frobnicate	rrotvpae	ft	do
 >key	b
 =		frob	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	frob	frobnicate	ceo
@@ -3174,7 +3174,7 @@ c	Dsufsogs
 >key	\u0020
 =	Dsufsogs 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=6,Disdargfge=1,Dsufsogs=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,ngl=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=3,spxeooa=1,ssrfn=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=5,Disdargfge=1,Dsufsogs=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,QUUX'S=1,Quux's=1,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=3,spxeooa=1,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @blockwords	wont,feteejt
@@ -3216,7 +3216,7 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	woot	won't	i	ai
 >key	n	0	-	-0.11063538,-0.53629154,40.0,56.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0|j,0.0,-1.0,1.0,1.0	0
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wonBlick	wonfrobnicate	wonmcdonald	wonpsb
+c	won	wonBlick	wonmcdonald	wonpsb	wontehquux's
 >key	t	0	-	-0.63670886,-0.015044008,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0	0
 =		wont	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	wont	wontehquux's	won't	woot	don't
@@ -3307,7 +3307,7 @@ c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
 c	nm	nmtsrdeton	nsm	m	bmg
 >key	t
 =		nmt	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	mntv	nmt	nmtsrdeton	bmg	nt
+c	nmt	mntv	nmtsrdeton	bmg	nt
 >key	s
 =		nmts	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	nmts	nmtsrdeton	nst	bmg	ns
@@ -3342,10 +3342,10 @@ c	nmtsrdeton
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 >key	u
 =		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
+c	qu	ai	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	QUUX'S	Quux's
+c	quu	quux's	QUUX'S	Quux's	quutehWont
 >key	x
 =		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	quux	quux's	QUUX'S	Quux's	uid
@@ -3365,7 +3365,7 @@ c	Q	Qcerntagb	Qtutetfecro	Qzzgsxemty	Qna'y
 c	Qu	Ai	Fu	Y	Q
 >key	u
 =		Quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Quu	Quux's	QUUX'S	QuutehWont	Ai
+c	Quu	Quux's	QUUX'S	quutehWont	Ai
 >key	x
 =		Quux	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Quux	Quux's	QUUX'S	Uid
@@ -3426,7 +3426,7 @@ c	Elrentpr
 >key	\u0020
 =	Elrentpr 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Blick=6,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,froteh=1,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorwont=1,zorzorp=1
+Q	BLICK=1,Blick=5,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,id=1,impsftlt=1,las=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=4,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @at	1767419200000
@@ -3440,10 +3440,10 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Do
 >key	r	0	-	-0.63512456,-0.05647162,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Hoe	Zor	Zorp	Zorpy	ZORP
+c	Zor	Zorp	ZORP	Zorpy	zorFROBNICATE
 >key	p	0	-	0.049757384,-0.006220988,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	Zorp	Zorpy	ZORP
+c	Zorp	ZORP	Zorpy
 >key	\u0020
 =	Zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	w	0	-	-0.06599226,-0.3390471,40.0,56.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.5,1.0,1.0,1.0|s,0.5,1.0,1.0,1.0	0
@@ -3454,7 +3454,7 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	woot	won't	do	doo
 >key	n	0	-	-0.30324706,-0.21501324,40.0,56.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0|j,0.0,-1.0,1.0,1.0	0
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wonBlick	wonfrobnicate	wonmcdonald	wonpsb
+c	won	wonBlick	wonmcdonald	wonpsb	wontehquux's
 >key	t	0	-	0.053066254,0.43866375,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0	0
 =		wont	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	wont	wontehquux's	won't	woot	don't
@@ -3486,10 +3486,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	-0.51944315,0.23139675,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	hoe	zor	zorp	Zorp	Zorpy
+c	hoe	zor	zorp	Zorp	ZORP
 >key	p	0	-	-0.5492096,-0.06361604,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	Zorpy	ZORP
+c	zorp	Zorp	ZORP	Zorpy
 >key	y	0	-	0.34010124,-0.24698356,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.5,1.0,1.0,1.0|h,0.5,1.0,1.0,1.0	0
 =		zorpy	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy
@@ -3713,13 +3713,13 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	ZORP
+c	zor	zorp	Zorp	ZORP	Zorpy
 ?cand	0	20
 Q	zor		
 Q	zorp		
 Q	Zorp		
-Q	Zorpy		
 Q	ZORP		
+Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorZORP		
 Q	zorpy		
@@ -3764,7 +3764,7 @@ c	Blizorpy
 >key	\u0020
 =	Blizorpy 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=1,Zorp=3,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,froteh=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=1,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=4,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @at	1768801600000
@@ -3776,10 +3776,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	Zorpy	ZORP
+c	zor	zorp	Zorp	ZORP	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	Zorpy	ZORP	zorpy
+c	zorp	Zorp	ZORP	Zorpy	zorpy
 >key	\u0020
 =	zorp 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	Wejihgmbyteh	wonpsb
@@ -3800,18 +3800,18 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	frobnicate	rrotvpae	froteh	ft
+c	fro	frobnicate	rrotvpae	ft	do
 ?cand	0	20
 Q	fro		
 Q	frobnicate		
 Q	rrotvpae		
-Q	froteh		
 Q	ft		
 Q	do		
 Q	mdo		
 Q	Rio		
 Q	te		
 Q	doo		
+Q	frm		
 >key	Q	0	-	0.040343665,0.2267975,40.0,56.0|w,1.0,0.0,1.0,1.0|a,0.5,1.0,1.0,1.0	1
 =		froQ	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	froQ	orq	ceo
@@ -3842,10 +3842,10 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Do
 >key	r	0	-	-0.517149,-0.24352263,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Hoe	Zor	Zorp	Zorpy	ZORP
+c	Zor	Zorp	ZORP	Zorpy	zorFROBNICATE
 >key	p	0	-	-0.25867385,0.10961179,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	Zorp	Zorpy	ZORP
+c	Zorp	ZORP	Zorpy
 >key	\u0020
 =	Zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	x	0	-	0.6366066,-0.025455475,40.0,56.0|z,-1.0,0.0,1.0,1.0|c,1.0,0.0,1.0,1.0|d,0.0,-1.0,1.0,1.0	0
@@ -3894,7 +3894,7 @@ c	m	Mtr	mgreshcr	mdo	mpa
 c	mp	mpa	Mpteey	mdo	vp
 >key	b
 =		mpb	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	kob	mpb	mpa	kphs	B
+c	mpb	kob	mpa	kphs	B
 >key	u
 =		mpbu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	mpbu	kob	mtpni
@@ -3903,13 +3903,13 @@ c	mpbu	kob	mtpni
 c	mpbun
 >key	e
 =		mpbune	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	tmpbunee	mpbune
+c	mpbune	tmpbunee
 >key	e
 =		mpbunee	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	tmpbunee	mpbunee
+c	mpbunee	tmpbunee
 >pick	3
 =		mpbunee	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	tmpbunee	mpbunee
+c	mpbunee	tmpbunee
 >key	B
 =		mpbuneeB	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	mpbuneeB	tmpbunee
@@ -3938,10 +3938,10 @@ c	mpbuneeBlick
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 >key	u
 =		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
+c	qu	ai	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	Quux's	QUUX'S
+c	quu	quux's	Quux's	QUUX'S	quutehWont
 >key	x
 =		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	quux	quux's	Quux's	QUUX'S	uid
@@ -4028,7 +4028,7 @@ c	ZORP	ZORPY	SORG
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=2,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,froQUUX'S=1,frobnicate=4,froteh=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=5,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=2,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,froQUUX'S=1,frobnicate=4,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorZORP=1,zorp=4,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @new
@@ -4040,18 +4040,18 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	woot	won't	ai	e
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	eonunnrtebt	wonBlick	wonfrobnicate	wonmcdonald
+c	won	wonBlick	wonmcdonald	wonpsb	wontehquux's
 ?cand	0	20
 Q	won		
-Q	eonunnrtebt		
 Q	wonBlick		
-Q	wonfrobnicate		
 Q	wonmcdonald		
 Q	wonpsb		
 Q	wontehquux's		
 Q	wonwonfrozorpy		
 Q	wonwont		
+Q	eonunnrtebt		
 Q	won't		
+Q	ai		
 >bs
 =		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	wo	woot	won't	ai	e
@@ -4107,10 +4107,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	Zorpy	zorpy
 >key	\u0020
 =	zorp 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	us	Wejihgmbyteh	wonpsb
@@ -4142,12 +4142,12 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	Zorpy
 ?cand	0	20
 Q	zor		
 Q	zorp		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorZORP		
@@ -4192,10 +4192,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	Zorpy	zorpy
 >key	\u0020
 =	zorp 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	ZORP	us	Wejihgmbyteh
@@ -4207,7 +4207,7 @@ c	F	Gvksdotsaj	Gqfzufxebbin	Gpde	Fsenebin
 c	Fr	Frm	E	Er	Ft
 >key	o	0	-	-0.03346176,-0.1403043,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		Fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Fro	Frobnicate	FroQUUX'S	Froteh	Gop
+c	Fro	Frobnicate	froQUUX'S	Gop	Ceo
 >key	b	0	-	-0.23902817,0.19682012,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		Frob	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Frob	Frobnicate	Gb	Ceo
@@ -4246,11 +4246,11 @@ Q	rrotvpae
 Q	frobnicate		
 Q	Frobnicate		
 Q	froQUUX'S		
-Q	froteh		
 Q	ft		
 Q	do		
 Q	mdo		
 Q	Rio		
+Q	te		
 >key	h	0	-	-0.02189064,0.5935849,40.0,56.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|y,-0.5,-1.0,1.0,1.0|u,0.5,-1.0,1.0,1.0|b,0.0,1.0,1.0,1.0	0
 =		froh	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	froh	ceo
@@ -4284,7 +4284,7 @@ c	froherBLICK
 >key	\u0020
 =	froherBLICK 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=7,zorpy=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=1,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,Otseafijep'i=1,QUUX'S=1,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=6,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @add	wont
@@ -4306,10 +4306,10 @@ Q	rrotvpae
 Q	Frobnicate		
 Q	froQUUX'S		
 Q	froherBLICK		
-Q	froteh		
 Q	ft		
 Q	do		
 Q	mdo		
+Q	Rio		
 >key	u	0	-	0.5981277,-0.14049397,40.0,56.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.5,1.0,1.0,1.0|j,0.5,1.0,1.0,1.0	0
 =		frou	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	frou	fu	dejoi	deu	de'i
@@ -4355,10 +4355,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	Zorpy	zorpy
 >key	\u0020
 =	zorp 		0	0	1	1	1	7	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	ZORP	us	Frobnicate
@@ -4474,7 +4474,7 @@ c	F	Fsenebin	Ft	Fart	Fu
 c	Fr	Ft	Frm	Te	Mtr
 >key	o
 =		Fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Fro	Rrotvpae	Frobnicate	FroQUUX'S	FroherBLICK
+c	Fro	Rrotvpae	Frobnicate	froQUUX'S	froherBLICK
 >key	b
 =		Frob	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	Frob	Frobnicate	Ceo
@@ -4526,10 +4526,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	Zorpy	zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -4537,7 +4537,7 @@ c	zorpy	Zorpy	sorg
 =	zorpy 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	sxd
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=4,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=5,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=7,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @forget	Blick
@@ -4570,7 +4570,7 @@ c	r	rmsss	rbkteey	rngs	rdrnbetmfmad
 c	rr	rrotvpae	er	Eer	ft
 >key	z
 =		rrz	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	erzt	rrz	er	ex	Eer
+c	rrz	erzt	er	ex	Eer
 >key	o
 =		rrzo	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	rrzo	Rio	pzo	do	erzt
@@ -4600,10 +4600,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	zorpy	Zorpy
 >key	\u0020
 =	zorp 		0	0	1	1	1	8	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	ZORP	Frobnicate	us
@@ -4653,10 +4653,10 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	woot	won't	ai	e
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	eonunnrtebt	won't	wonBlick	wonfrobnicate
+c	won	eonunnrtebt	wonBlick	wonmcdonald	wonpsb
 >key	t
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wont	won't	wontehquux's	ssont	ekng
+c	wont	wontehquux's	won't	ssont	ekng
 >key	\u0020
 =	wont 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
 c	quux's	ZORP	QUUX'S	sieuortot	sxsnv
@@ -4794,12 +4794,12 @@ c	mlirsrno	mlirsrnoc
 =		mlirsrnoc	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	mlirsrnoc
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=2,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=9,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @unblock	zorpy
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=2,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=9,zorpy=2,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=2,Quux's=2,TEH=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,las=1,lrpamzkmgoe=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=1,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=8,zorpy=2,zorwont=1,zorzorp=1
 >key	L	0	-	0.328154,0.21118315,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0	1
 =		mlirsrnocL	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	mlirsrnocL	mlirsrnoc
@@ -4941,7 +4941,7 @@ c	jh	jhdwmibeod	ojy	y	i
 c	jhl	jblre	uk	hihp	nhl
 >key	r
 =		jhlr	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	jblre	jhlr	nhl	ngl	hoe
+c	jblre	jhlr	nhl	hoe	ngl
 >key	e
 =		jhlre	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	jblre	jhlre	Iuore
@@ -4955,10 +4955,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	Zorpy
+c	zor	zorp	ZORP	Zorp	zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	zorpy
+c	zorp	ZORP	Zorp	zorpy	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -4973,10 +4973,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	zorpy	Zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
 =	zorp 		0	0	1	1	1	9	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	ZORP	Frobnicate	us
@@ -4991,7 +4991,7 @@ c	sd	sdnepr	sddml	d	sg'd
 c	sdd	sddml	sddefof	d	sg'd
 >key	e	0	-	-0.483033,-0.13036786,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.5,1.0,1.0,1.0|d,0.5,1.0,1.0,1.0	0
 =		sdde	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	sdde	sddefof	sw	sze	sxd
+c	sdde	sddefof	sw	sxd	sze
 >key	f	0	-	0.19861642,-0.10213975,40.0,56.0|d,-1.0,0.0,1.0,1.0|g,1.0,0.0,1.0,1.0|r,-0.5,-1.0,1.0,1.0|t,0.5,-1.0,1.0,1.0|c,0.0,1.0,1.0,1.0	0
 =		sddef	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	sddef	sddefof
@@ -5071,10 +5071,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	ZORP	zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	zorpy	Zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -5118,7 +5118,7 @@ c	Bligadb
 =		Bligadbo	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	Bligadbo
 ?words
-Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=10,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=1,Blizorpy=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=2,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=9,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @coarse	wont,qna'y
@@ -5256,7 +5256,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	their	TEH	tehbnrjeuhuvda
+c	teh	they're	TEH	tehbnrjeuhuvda	tehfrobnicate
 >key	\u0020
 =	teh 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	xshefoekbh	jhlre
@@ -5299,10 +5299,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	-0.49552423,0.05884031,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	zorpy	ZORP
+c	zor	zorp	ZORP	zorpy	Zorp
 >key	p	0	-	-0.060912322,-0.09626623,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	zorpy	ZORP	Zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
 =	zorp 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
 c	ssrfn	zorp	sddefof	ZORP	Frobnicate
@@ -5337,13 +5337,13 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	I	zosptdq	pzo
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	Zorp	zorpy	ZORP
+c	zor	zorp	ZORP	zorpy	Zorp
 ?cand	0	20
 Q	zor		
 Q	zorp		
-Q	Zorp		
-Q	zorpy		
 Q	ZORP		
+Q	zorpy		
+Q	Zorp		
 Q	Zorpy		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
@@ -5351,14 +5351,14 @@ Q	zorZORP
 Q	zorwont		
 ?cand	3	4
 Q	zorpy		
-Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorFROBNICATE		
 >forget	1
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	zorpy	ZORP	Zorpy
+c	zor	ZORP	zorpy	Zorp	Zorpy
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,ngl=1,nmtsrdeton=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=2,TEH=1,THEIR=1,Ttke=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,sxd=1,sxsnv=1,teh=3,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @learning	on
@@ -5445,10 +5445,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	zorpy	ZORP	Zorpy
+c	zor	ZORP	zorpy	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	zorpy	ZORP	Zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ouod 	s	-
@@ -5461,7 +5461,7 @@ c	Q	Qcerntagb	Qtutetfecro	Qzzgsxemty	Qfehmhrzj
 c	Qu	Ai	Fu	Y	Q
 >key	u
 =		Quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Quu	Quux's	QUUX'S	QuutehWont	Ai
+c	Quu	Quux's	QUUX'S	quutehWont	Ai
 >key	x
 =		Quux	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Quux	Quux's	QUUX'S	Uid
@@ -5573,18 +5573,18 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	won't	woot	ai	e
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	won't	wonBlick	wonfrobnicate	wonmcdonald
+c	won	won't	wonBlick	wonmcdonald	wonpsb
 ?cand	0	20
 Q	won		
 Q	won't		
 Q	wonBlick		
-Q	wonfrobnicate		
 Q	wonmcdonald		
 Q	wonpsb		
 Q	wontehquux's		
 Q	wonwonfrozorpy		
 Q	wonwont		
 Q	eonunnrtebt		
+Q	ai		
 >key	o
 =		wono	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	won't	wono	sni	woot	Lbo
@@ -5649,7 +5649,7 @@ c	wono'clockBBliteh
 ?cand	0	20
 Q	wono'clockBBliteh		
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quutehWont=1,quux's=7,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quutehWont=1,quux's=5,sddefof=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt
 @coarse	teh,Errvieak
@@ -5662,12 +5662,12 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	zorpy	ZORP	Zorpy
+c	zor	ZORP	zorpy	Zorp	Zorpy
 ?cand	0	20
 Q	zor		
-Q	Zorp		
-Q	zorpy		
 Q	ZORP		
+Q	zorpy		
+Q	Zorp		
 Q	Zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
@@ -5874,7 +5874,7 @@ c	hvmdhfj	hvmdhfjtn
 =		hvmdhf	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	hvmdhf	hvmdhfjtn
 ?words
-Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=2,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 ?blocked
 Q	wont,feteejt,ai
 @clearblocks
@@ -5979,7 +5979,7 @@ c	Blick	BLICK
 =	Blick 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	Blick	Bsyotswaran
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=6,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=3,zorwont=1,zorzorp=1
 >key	w
 =		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
@@ -5994,7 +5994,7 @@ c	won	wont	eonunnrtebt	won't	wonBlick
 c	wont	won't	wontehquux's	ssont	ekng
 >key	\u0020
 =	wont 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	frobnicate	QUUX'S	ZORP	sieuortot
+c	frobnicate	quux's	QUUX'S	ZORP	sieuortot
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -6003,12 +6003,12 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	ZORP	Zorp	zorpy	Zorpy
+c	zor	ZORP	zorpy	Zorp	Zorpy
 ?cand	0	20
 Q	zor		
 Q	ZORP		
-Q	Zorp		
 Q	zorpy		
+Q	Zorp		
 Q	Zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
@@ -6025,10 +6025,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	zorpy	ZORP	Zorpy
+c	zor	ZORP	zorpy	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	zorpy	ZORP	Zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -6092,13 +6092,13 @@ c	Aoahintty
 =		Aoahintty	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	Aoahintty
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=5,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @learning	off
 >key	f
 =		Aoahinttyf	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	Aoahintty	Aoahinttyf
+c	Aoahinttyf	Aoahintty
 >key	r
 =		Aoahinttyfr	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	Aoahinttyfr	Aoahintty
@@ -6191,7 +6191,7 @@ c	w	were	wejihgmby	wfuwjpe	wuetgkn
 c	wo	will	wont	won't	woot
 >key	n	0	-	-0.019819641,0.5286865,40.0,56.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0|j,0.0,-1.0,1.0,1.0	0
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wont	won't	wonBlick	wonfrobnicate
+c	won	wont	won't	wonBlick	wonmcdonald
 >key	t	0	-	-0.8068241,0.13352264,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0	0
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	wont	won't	wontehquux's	woot	don't
@@ -6205,10 +6205,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	Zorp	ZORP	Zorpy
+c	zor	zorpy	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	Zorp	ZORP	Zorpy
+c	zorp	zorpy	ZORP	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -6362,10 +6362,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	Zorp	ZORP	Zorpy
+c	zor	zorpy	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	Zorp	ZORP	Zorpy
+c	zorp	zorpy	ZORP	Zorp	Zorpy
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
@@ -6393,7 +6393,7 @@ c	apiTeh
 >key	\u0020
 =	apiTeh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=5,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @at	1768888000000
@@ -6473,10 +6473,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	Zorp	ZORP	Zorpy
+c	zor	zorpy	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	Zorp	ZORP	Zorpy
+c	zorp	zorpy	ZORP	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -6533,11 +6533,11 @@ Q	wont
 Q	won't		
 Q	eonunnrtebt		
 Q	wonBlick		
-Q	wonfrobnicate		
 Q	wonmcdonald		
 Q	wonpsb		
 Q	wontehquux's		
 Q	wonwonfrozorpy		
+Q	wonwont		
 >key	u
 =		wonu	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	wonu	eonunnrtebt	wont	ojy	sni
@@ -6643,10 +6643,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	Zorp	ZORP	Zorpy
+c	zor	zorpy	ZORP	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	zorpy	Zorp	ZORP	Zorpy
+c	zorp	zorpy	ZORP	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -6657,7 +6657,7 @@ c	zorpy	Zorpy	sorg
 >forget	0
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=5,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorpy=4,zorwont=1,zorzorp=1
 ?blocked
 Q	
 @blockwords	frobnicate,uyoc
@@ -6762,7 +6762,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	I
 >key	r
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorpy	Zorp	ZORP	ZorBlick
+c	Zor	Zorpy	ZORP	Zorp	zorBlick
 >key	p
 =		Zorp	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	Zorpy	ZORP	Sorg
@@ -6783,12 +6783,12 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorpy	Zorp	ZORP	Zorpy
+c	zor	zorpy	ZORP	Zorp	Zorpy
 ?cand	0	20
 Q	zor		
 Q	zorpy		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
@@ -6799,7 +6799,7 @@ Q	zoreausrpvgtehHellp
 Q	0
 >forget	1
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorBlick
+c	zor	ZORP	Zorp	Zorpy	zorBlick
 >key	f
 =		zorf	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	soft	zorf	zorFROBNICATE	nsoff	sorg
@@ -6857,10 +6857,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorBlick
+c	zor	ZORP	Zorp	Zorpy	zorBlick
 >key	p
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	sorg
+c	zorp	ZORP	Zorp	Zorpy	sorg
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	t
@@ -6939,7 +6939,7 @@ c	Blizor	Blizorpy
 Q	Blizor		
 Q	Blizorpy		
 ?words
-Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=2,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=7,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=4,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Ttke=1,WELL-KNOWNteh=1,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=1,acmatyae=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=5,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=5,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=1,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @new
@@ -6972,7 +6972,7 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	er	fu
 >key	o	0	-	-0.2672325,0.26131836,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ft	fro	froQUUX'S	froherBLICK	froteh
+c	ft	fro	froQUUX'S	froherBLICK	Rio
 >key	b	0	-	-0.42736548,-0.0519104,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		frob	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	frob
@@ -7005,7 +7005,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Uk
 >key	r	0	-	0.56235886,-0.2668068,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorp	ZORP	Zorpy	ZorBlick
+c	Zor	ZORP	Zorp	Zorpy	zorBlick
 >key	p	0	-	0.023004914,0.43440518,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	ZORP	Zorpy	Jltp	Ot
@@ -7023,7 +7023,7 @@ c	f	fsenebin	ft	fart	fu
 c	fr	feuftqipt	ferow	frm	Fepwe
 >key	o	0	-	0.4466133,0.16867569,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	Fepwe	froQUUX'S	froherBLICK	froteh
+c	fro	Fepwe	froQUUX'S	froherBLICK	do
 >key	b	0	-	-0.78112066,0.019471304,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		frob	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	frob	ov
@@ -7056,10 +7056,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	0.63998413,-0.20988008,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ot	zor	Zorpy	Zorp	ZORP
+c	ot	zor	Zorpy	ZORP	Zorp
 >key	p	0	-	0.13899155,-0.2642278,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorpy	Zorp	ZORP	ot
+c	zorp	Zorpy	ZORP	Zorp	ot
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	B
@@ -7149,11 +7149,11 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 ?cand	0	20
 Q	zor		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorp		
 Q	zorBlick		
@@ -7163,7 +7163,7 @@ Q	zorZORP
 Q	zoreausrpvgtehHellp		
 >key	t
 =		zort	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	soft	zort	sorg	ot	xboet
+c	zort	soft	sorg	ot	xboet
 >key	e
 =		zorte	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	zorte	soft	odge	sorg
@@ -7261,7 +7261,7 @@ c	quux's	QUUX'S	Quux's
 =	quux's 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
 c	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont	zorwont
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=10,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @learning	off
@@ -7321,10 +7321,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 >key	p
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	sorg
+c	zorp	ZORP	Zorp	Zorpy	sorg
 >key	\u0020
 =	zorp 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	Z	0	-	-0.20384865,0.31611523,40.0,56.0|x,1.0,0.0,1.0,1.0|s,0.0,-1.0,1.0,1.0	0
@@ -7335,7 +7335,7 @@ c	Z	Zogsweeekre	Zediaattri	Zpxotn'i	Zssdxfesx
 c	Zo	Zogsweeekre	Zosptdq	Pzo	Do
 >key	r	0	-	-0.15258522,0.08015115,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		Zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Zor	Zorp	ZORP	Zorpy	ZorBlick
+c	Zor	ZORP	Zorp	Zorpy	zorBlick
 >key	p	0	-	-0.0040359497,0.20055689,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		Zorp	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	Zorp	ZORP	Zorpy
@@ -7469,7 +7469,7 @@ c	BliFROBNICATE
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=10,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	frobnicate,uyoc
 @unblock	frobnicate
@@ -7481,10 +7481,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	-0.6030003,0.19056974,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	hoe	zor	Zorp	ZORP	Zorpy
+c	zor	ZORP	Zorp	Zorpy	zorp
 >key	p	0	-	0.2561508,-0.38427356,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy
+c	zorp	ZORP	Zorp	Zorpy
 >key	y	0	-	0.58609927,-0.18878603,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.5,1.0,1.0,1.0|h,0.5,1.0,1.0,1.0	0
 =		zorpy	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy
@@ -7616,11 +7616,11 @@ Q	wont
 Q	won't		
 Q	eonunnrtebt		
 Q	wonBlick		
-Q	wonfrobnicate		
 Q	wonmcdonald		
 Q	wonpsb		
 Q	wontehquux's		
 Q	wonwonfrozorpy		
+Q	wonwont		
 >key	z
 =		wonz	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	wont	wonz	won't
@@ -7718,11 +7718,11 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 ?cand	0	20
 Q	zor		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorp		
 Q	zorBlick		
@@ -7732,10 +7732,10 @@ Q	zorZORP
 Q	zoreausrpvgtehHellp		
 >block	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 >ink	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 >key	f	0	-	0.12892875,0.11014693,40.0,56.0|d,-1.0,0.0,1.0,1.0|g,1.0,0.0,1.0,1.0|r,-0.5,-1.0,1.0,1.0|t,0.5,-1.0,1.0,1.0|c,0.0,1.0,1.0,1.0	0
 =		zorf	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	zorf	zorFROBNICATE	nsoff	sorg
@@ -7769,7 +7769,7 @@ c	zorfrobnicate	zorFROBNICATE
 >key	\u0020
 =	zorfrobnicate 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=10,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @unblock	zorpy
@@ -7814,11 +7814,11 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 ?cand	0	20
 Q	zor		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorp		
 Q	zorBlick		
@@ -7827,14 +7827,14 @@ Q	zorWSLzorpy
 Q	zorZORP		
 Q	zoreausrpvgtehHellp		
 >key	t
-=		zort	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	soft	zort	zortehzorp	sorg	ot
+=		zort	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	soft	zort	sorg	ot	xboet
 >key	e
-=		zorte	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorte	zortehzorp	soft	odge	sorg
+=		zorte	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	zorte	soft	odge	sorg
 >key	h
-=		zorteh	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	zorteh	zortehzorp
+=		zorteh	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	zorteh
 >key	\u0020
 =	zorteh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	n
@@ -8071,7 +8071,7 @@ c	Zvtnevtmm	Zvtnevvtmm
 >key	\u0020
 =	Zvtnevtmm 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=10,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=5,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=7,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=1,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @coarse	quux's,eeeiesb
@@ -8086,11 +8086,11 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 ?cand	0	20
 Q	zor		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorp		
 Q	zorBlick		
@@ -8100,7 +8100,7 @@ Q	zorZORP
 Q	zoreausrpvgtehHellp		
 ?reread
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorp
+c	zor	ZORP	Zorp	Zorpy	zorp
 >key	B
 =		zorB	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	zorB	zorBlick	pprb	sootn	sorg
@@ -8127,10 +8127,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorBlick
+c	zor	ZORP	Zorp	Zorpy	zorBlick
 >key	p
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	Zorp	ZORP	Zorpy	sorg
+c	zorp	ZORP	Zorp	Zorpy	sorg
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -8158,10 +8158,10 @@ c	wel	we'll	WELL-KNOWNteh	well-known	ewlgagdres
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 >key	u
 =		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
+c	qu	ai	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	QUUX'S	Quux's
+c	quu	quux's	QUUX'S	Quux's	quutehWont
 >key	x
 =		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	quux	quux's	QUUX'S	Quux's	uid
@@ -8181,11 +8181,11 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	Zorp	ZORP	Zorpy	zorBlick
+c	zor	ZORP	Zorp	Zorpy	zorBlick
 ?cand	0	20
 Q	zor		
-Q	Zorp		
 Q	ZORP		
+Q	Zorp		
 Q	Zorpy		
 Q	zorBlick		
 Q	zorp		
@@ -8258,7 +8258,7 @@ c	miqpsnoj
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
 >key	l
 =		Bl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Vp	Bl	B	Blmhpopsae	Uk
+c	Bl	Vp	B	Blmhpopsae	Uk
 >key	i
 =		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	Bli	Blick	BLICK	BliWont	Blizorpy
@@ -8294,7 +8294,7 @@ Q	Blick
 Q	Bsyotswaran		
 Q	anive		
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=11,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=3,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=3,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teh=4,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=3,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @add	zorpy
@@ -8349,7 +8349,7 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	ZORP	Zorp	Zorpy	zorp
+c	zor	ZORP	zorp	Zorp	Zorpy
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	zorp	ZORP	Zorp	Zorpy	zorpy
@@ -8474,7 +8474,7 @@ c	helwon
 ?cand	0	20
 Q	helwon		
 ?words
-Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,froteh=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=11,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=4,zorpy=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=6,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=2,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=7,froherBLICK=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=5,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=4,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @restore	quux's,Blick
@@ -8535,7 +8535,7 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	-0.0683857,0.12990925,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	ZORP	Zorp	zorp	Zorpy
+c	zor	ZORP	zorp	Zorp	Zorpy
 >key	p	0	-	-0.5943878,-0.19998159,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	zorp	ZORP	Zorp	Zorpy	zorpy
@@ -8559,7 +8559,7 @@ c	F	Fsenebin	Ft	Fart	Fu
 c	Fr	Ft	Frm	Te	Mtr
 >key	o
 =		Fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Fro	Rrotvpae	Frobnicate	FROBNICATE	FroQUUX'S
+c	Fro	Rrotvpae	Frobnicate	FROBNICATE	froQUUX'S
 >key	b
 =		Frob	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Frob	Frobnicate	FROBNICATE	Ceo
@@ -8622,10 +8622,10 @@ c	l	ltsbs'y	leuh'z	lfwblnib	lcle'h
 c	le	leuh'z	letter	lets	lessls
 >key	r
 =		ler	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	le'r	ler	er	elrentpr	letter
+c	ler	le'r	er	elrentpr	letter
 >key	s
 =		lers	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	lets	lers	le'r	lers'e	were
+c	lers	lets	le'r	lers'e	were
 >key	'
 =		lers'	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	lers'	lets	le'r	lers'e	were
@@ -8651,9 +8651,9 @@ Q	Frobnicate
 Q	FROBNICATE		
 Q	froQUUX'S		
 Q	froherBLICK		
-Q	froteh		
 Q	ft		
 Q	do		
+Q	mdo		
 >key	z
 =		froz	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	froz	rtls	tfoze	ceo
@@ -8754,7 +8754,7 @@ c	frobnicat	frobnicate	Frobnicate	FROBNICATE
 c	frobnicate	Frobnicate	FROBNICATE
 >key	\u0020
 =	frobnicate 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	spxeooa	teh	Blick	zorp	Zorpy
+c	spxeooa	Blick	teh	zorp	Zorpy
 >key	w	0	-	-0.62191075,0.30772215,40.0,56.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.5,1.0,1.0,1.0|s,0.5,1.0,1.0,1.0	0
 =		w	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	w	were	wejihgmby	qcerntagb	wfuwjpe
@@ -8793,7 +8793,7 @@ c	efhtpt	efhtptk	efehtptk
 =		efhtp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	efhtp	efhtptk	egbt	rghp	ebto
 ?words
-Q	BLICK=1,BliWont=1,Blick=8,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=9,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=11,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=5,zorpy=2,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=8,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorp=5,zorpy=2,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @restore	zorpy,teh
@@ -8846,7 +8846,7 @@ c	U	Uhcdboeav	Umhznioee	Uchnbrgyd	Uk
 c	Us	US	Used	Uue	Is
 >key	s
 =		Uss	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	US	Uss	Had	Uue	Is
+c	US	Uss	Had	Uue	Us
 >key	\u0020
 =	US 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	q
@@ -8984,13 +8984,13 @@ c	won	wont	eonunnrtebt	won't	wonBlick
 c	wont	won't	wontehquux's	ssont	ekng
 >key	\u0020
 =	wont 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	frobnicate	ZORP	QUUX'S	sieuortot
+c	frobnicate	quux's	ZORP	QUUX'S	sieuortot
 ?cand	3	4
 Q	QUUX'S		
 Q	sieuortot		
 Q	sxsnv		
 ?words
-Q	BLICK=1,BliWont=1,Blick=8,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=1,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=9,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=12,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=7,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=6,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=7,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc
 @add	teh
@@ -9027,32 +9027,30 @@ c	ca	café	can't	cw	a
 c	can	can't	cw	a	tca
 >key	t
 =		cant	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	can't	cant	fart	at	nt
->key	\u0020
-=	can't 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
->bs
-=		cant	0	0	1	1	0	6	0	1		0	6	-1	0	0	-1	0	0
 c	cant	can't	fart	at	nt
->bs
-=		can	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	can	can't	cant	cw	a
->key	B	0	-	-0.29395714,-0.017171314,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
-=		canB	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	canB	can't
->key	l	0	-	0.0103408815,0.34194797,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0	0
-=		canBl	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	canBl
->key	i	0	-	0.10272141,-0.557002,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
-=		canBli	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	canBli
->key	c	0	-	-0.4811882,-0.4250137,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0	0
-=		canBlic	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	canBlic
->key	k	0	-	0.204525,-0.07710021,40.0,56.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|i,-0.5,-1.0,1.0,1.0|o,0.5,-1.0,1.0,1.0|m,0.0,1.0,1.0,1.0	0
-=		canBlick	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	canBlick
 >key	\u0020
-=	canBlick 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	cant 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	B	0	-	-0.29395714,-0.017171314,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
+=		B	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
+>key	l	0	-	0.0103408815,0.34194797,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0	0
+=		Bl	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Bl	B	Blmhpopsae	L	Lw
+>key	i	0	-	0.10272141,-0.557002,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
+=		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	Bli	Blick	BLICK	BliWont	Blizorpy
+>key	c	0	-	-0.4811882,-0.4250137,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0	0
+=		Blic	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	Blic	Blick	BLICK	Bi	Bl
+>key	k	0	-	0.204525,-0.07710021,40.0,56.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|i,-0.5,-1.0,1.0,1.0|o,0.5,-1.0,1.0,1.0|m,0.0,1.0,1.0,1.0	0
+=		Blick	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	Blick	BLICK
+>key	\u0020
+=	Blick 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -9201,7 +9199,7 @@ c	Eybhoe
 c	Eybhoe
 >key	q	0	-	-0.06743278,-0.16265467,40.0,56.0|w,1.0,0.0,1.0,1.0|a,0.5,1.0,1.0,1.0	0
 =		Eybhoeq	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	Eybhoe	Eybhoeq
+c	Eybhoeq	Eybhoe
 >key	u	0	-	0.03352966,-0.5881118,40.0,56.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.5,1.0,1.0,1.0|j,0.5,1.0,1.0,1.0	0
 =		Eybhoequ	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	Eybhoequ	Eybhoe
@@ -9224,12 +9222,12 @@ c	Eybhoequux's
 c	n	netetdbh'e	Nosegds	Nwcsfouig	nwndg
 >key	g
 =		ng	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ng	ngl	ngtchbd'o	nqg	nt
+c	ng	ngtchbd'o	nqg	nt	mgt
 >key	o
 =		ngo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ngl	ngo	gop	mdo	mgt
+c	ni	ngo	gop	mdo	mgt
 >key	\u0020
-=	ngl 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	ni 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	J	0	-	-	1
 =		J	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	J	Jblre	Jrsf't	Jdgrdb	Jtpsf
@@ -9254,7 +9252,7 @@ c	JDDGRDB	JDGRDB
 ?handback
 Q		JDDGRDB	-
 ?words
-Q	BLICK=1,BliWont=1,Blick=8,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=10,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=12,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=1,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=8,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc,E
 @at	1769752000000
@@ -9340,16 +9338,16 @@ c	Abvab	Abbvab
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,BliWont=1,Blick=8,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=12,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=10,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=12,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=7,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=9,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >key	Q
 =		Q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	Q	Qcerntagb	Qtutetfecro	Qzzgsxemty	Qna'y
 >key	u
 =		Qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Ai	Qu	Fu	Y	Q
+c	Qu	Ai	Fu	Y	Q
 >key	u
 =		Quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Ai	Quu	Quux's	QUUX'S	QuutehWont
+c	Quu	Quux's	QUUX'S	quutehWont	Ai
 >key	x
 =		Quux	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	Quux	Quux's	QUUX'S	Uid
@@ -9393,7 +9391,7 @@ c	frobnicat	frobnicate	Frobnicate	FROBNICATE
 c	frobnicate	Frobnicate	FROBNICATE
 >key	\u0020
 =	frobnicate 		0	0	1	1	1	7	0	1		0	0	-1	0	0	-1	0	0
-c	spxeooa	teh	Blick	zorp	Zorpy
+c	spxeooa	zorp	Blick	teh	Zorpy
 >key	B	0	-	-0.0607769,-0.06746047,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
 =		B	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
@@ -9402,7 +9400,7 @@ c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
 c	Bl	B	Blmhpopsae	L	Lw
 >key	i	0	-	0.022016143,-0.3165438,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
 =		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Bli	Blick	Lbiigpcmirn	BLICK	BliWont
+c	Bli	Blick	BLICK	BliWont	Blizorpy
 >key	c	0	-	0.31448632,-0.052034922,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0	0
 =		Blic	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	Blic	Blick	BLICK	Bi	Bl
@@ -9411,7 +9409,7 @@ c	Blic	Blick	BLICK	Bi	Bl
 c	Blick	BLICK
 >key	\u0020
 =	Blick 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	wont	frobnicate	Blick	ZORP	Bsyotswaran
+c	frobnicate	wont	Blick	ZORP	Bsyotswaran
 >key	B
 =		B	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
@@ -9420,7 +9418,7 @@ c	B	Btbau	Brndpobtlt	Bemwgtrrmah	Bexoodpopq
 c	Bl	Vp	B	Blmhpopsae	Uk
 >key	i
 =		Bli	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Bli	Blick	Lbiigpcmirn	BLICK	BliWont
+c	Bli	Blick	BLICK	BliWont	Blizorpy
 >key	c
 =		Blic	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	Blic	Blick	BLICK	Tli'f	Bi
@@ -9429,12 +9427,12 @@ c	Blic	Blick	BLICK	Tli'f	Bi
 c	Blick	BLICK
 >key	\u0020
 =	Blick 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	Blick	wont	frobnicate	ZORP	Bsyotswaran
+c	Blick	frobnicate	wont	ZORP	Bsyotswaran
 >forget	1
 =			0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
-c	Blick	frobnicate	ZORP	Bsyotswaran	anive
+c	Blick	wont	ZORP	Bsyotswaran	anive
 ?words
-Q	BLICK=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=10,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=12,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=10,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=9,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >key	q
 =		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
@@ -9443,43 +9441,42 @@ c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 c	ai	qu	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	Quux's	QUUX'S
+c	ai	quu	quux's	QUUX'S	Quux's
 >key	x
 =		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux	quux's	Quux's	QUUX'S	uid
+c	quux	quux's	QUUX'S	Quux's	uid
 >key	'
 =		quux'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux'	quux's	Quux's	QUUX'S	uid
+c	quux'	quux's	QUUX'S	Quux's	uid
 >key	s
 =		quux's	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	Quux's	QUUX'S
+c	quux's	QUUX'S	Quux's
+>key	\u0020
+=	quux's 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont	zorwont
+>key	q
+=		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
+>key	u
+=		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	qu	fu	y	q
+>key	u
+=		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	ai	quu	quux's	QUUX'S	Quux's
+>key	x
+=		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	quux	quux's	QUUX'S	Quux's	uid
+>key	'
+=		quux'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
+c	quux'	quux's	QUUX'S	Quux's	uid
+>key	s
+=		quux's	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	quux's	QUUX'S	Quux's
 >key	\u0020
 =	quux's 		0	0	1	1	1	6	0	1		0	0	-1	0	0	-1	0	0
-c	frobnicate	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont
->key	q
-=		q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
->key	u
-=		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
->key	u
-=		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	Quux's	QUUX'S
->key	x
-=		quux	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux	quux's	Quux's	QUUX'S	uid
->key	'
-=		quux'	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	quux'	quux's	Quux's	QUUX'S	uid
->key	s
-=		quux's	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	Quux's	QUUX'S
->key	\u0020
-=	quux's 		0	0	1	1	1	7	0	1		0	0	-1	0	0	-1	0	0
-c	quux's	frobnicate	ZORP	Elrentpr	tehbnrjeuhuvda
+c	quux's	ZORP	Elrentpr	tehbnrjeuhuvda	wonwont
 ?cand	0	20
 Q	quux's		
-Q	frobnicate		
 Q	ZORP		
 Q	Elrentpr		
 Q	tehbnrjeuhuvda		
@@ -9512,17 +9509,17 @@ Q	Bi
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
 >key	o
 =		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wo	won't	woot	ai	e
+c	wo	wont	won't	woot	ai
 >key	j
 =		woj	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won't	woj	sojthe	ai	atok
+c	wont	woj	won't	sojthe	ai
 >key	t
 =		wojt	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won't	wojt	ojy	sojthe	ssont
+c	wont	wojt	won't	ojy	sojthe
 >raw
 =	wojt		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=10,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=10,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	uyoc,E
 @clearblocks
@@ -9534,25 +9531,25 @@ c	f	fsenebin	ft	fart	fu
 c	fr	frm	er	ft	fu
 >key	o	0	-	0.21143875,0.067416705,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0	0
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	frm	fro	frobnicate	Frobnicate	FROBNICATE
+c	frm	fro	Frobnicate	FROBNICATE	froQUUX'S
 >key	b	0	-	-0.45314217,-0.13398552,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0	0
-=		frob	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frob	frobnicate	Frobnicate	FROBNICATE
+=		frob	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frob	Frobnicate	FROBNICATE
 >key	n	0	-	-0.010372925,-0.18526922,40.0,56.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0|j,0.0,-1.0,1.0,1.0	0
-=		frobn	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frobn	frobnicate	Frobnicate	FROBNICATE
+=		frobn	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frobn	Frobnicate	FROBNICATE
 >key	i	0	-	0.20685653,0.090429306,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
-=		frobni	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frobni	frobnicate	Frobnicate	FROBNICATE
+=		frobni	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frobni	Frobnicate	FROBNICATE
 >key	c	0	-	-0.4439663,0.1388776,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0	0
-=		frobnic	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frobnic	frobnicate	Frobnicate	FROBNICATE
+=		frobnic	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frobnic	Frobnicate	FROBNICATE
 >key	a	0	-	0.8938618,-0.18490587,40.0,56.0|s,1.0,0.0,1.0,1.0|q,-0.5,-1.0,1.0,1.0|w,0.5,-1.0,1.0,1.0	0
-=		frobnica	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frobnica	frobnicate	Frobnicate	FROBNICATE
+=		frobnica	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frobnica	Frobnicate	FROBNICATE
 >key	t	0	-	-0.07359581,0.048861776,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0	0
-=		frobnicat	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	frobnicat	frobnicate	Frobnicate	FROBNICATE
+=		frobnicat	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	frobnicat	Frobnicate	FROBNICATE
 >key	e	0	-	-0.49585915,0.18049076,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.5,1.0,1.0,1.0|d,0.5,1.0,1.0,1.0	0
 =		frobnicate	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	frobnicate	Frobnicate	FROBNICATE
@@ -9568,13 +9565,13 @@ c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 c	ai	qu	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	Quux's	QUUX'S
+c	ai	quu	quux's	QUUX'S	Quux's
 ?cand	0	20
 Q	ai		
 Q	quu		
 Q	quux's		
-Q	Quux's		
 Q	QUUX'S		
+Q	Quux's		
 Q	quutehWont		
 Q	uue		
 Q	fu		
@@ -9598,7 +9595,7 @@ c	quuBlick
 >key	\u0020
 =	quuBlick 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=10,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=3,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=2,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=7,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=9,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=8,zorpy=1,zorwont=1,zorzorp=1
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
@@ -9611,7 +9608,7 @@ c	c	csoihh	ciebyrfeaa	Cendtfrsf	cnzl
 c	ca	café	can't	cw	a
 >key	n
 =		can	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	can	can't	canBlick	cant	cw
+c	can	can't	cw	a	tca
 >key	t
 =		cant	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	cant	can't	fart	at	nt
@@ -9625,10 +9622,10 @@ c	N	Netetdbh'e	Nosegds	Nwcsfouig	Nwndg
 c	Ni	Sni	I	Ai	Uk
 >key	g
 =		Nig	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Nig	Nqg	Ni	Noy	Nigoxlbt
+c	Nig	Ni	Nqg	Noy	Nigoxlbt
 >key	o
 =		Nigo	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	Nigo	Nigoxlbt	Ngl	Ni	Noy
+c	Nigo	Nigoxlbt	Ni	Noy	Nhl
 >key	x
 =		Nigox	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	Nigox	Nigoxlbt
@@ -9668,7 +9665,7 @@ c	Is	Iseunabhjcnb	Id	US	Ke
 c	Used	Ise	Iseunabhjcnb	Osemerflf	Itse
 >key	u
 =		Iseu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Iseu	Iseunabhjcnb	Deu	Sieuortot	Itse
+c	Iseu	Iseunabhjcnb	Sieuortot	Deu	Itse
 >key	n
 =		Iseun	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	Iseun	Iseunabhjcnb	Kden
@@ -9772,32 +9769,28 @@ c	zorp	ZORP	odedygofeyss	xshefoekbh	jhlre
 c	w	were	wejihgmby	wfuwjpe	wuetgkn
 >key	o
 =		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wo	woot	won't	ai	e
+c	wo	wont	woot	won't	ai
 >key	n
 =		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	eonunnrtebt	won't	wonBlick	wonfrobnicate
+c	won	wont	eonunnrtebt	won't	wonBlick
 >key	t
 =		wont	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won't	wont	wontehquux's	ssont	ekng
->key	\u0020
-=	won't 		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	QUUX'S
->bs
-=		wont	0	0	1	1	0	10	0	1		0	6	-1	0	0	-1	0	0
 c	wont	won't	wontehquux's	ssont	ekng
->bs
-=		won	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	won	wont	eonunnrtebt	won't	wonBlick
->bs
-=		wo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	wo	wont	woot	won't	ai
 >key	\u0020
-=	wo 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	wont 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	quux's	ZORP	QUUX'S	sieuortot	sxsnv
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>bs
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
-=	. 		0	0	1	1	1	10	0	1		0	1	-1	0	0	-1	0	0
-c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Olfegs	Gxebhit
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+>key	\u0020
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=4,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=2,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=11,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=9,zorpy=1,zortehzorp=1,zorwont=1,zorzorp=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=4,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=1,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zorp=9,zorpy=1,zorwont=1,zorzorp=1
 ?blocked
 Q	gop
 @blockwords	wont,woermiobpl
@@ -9913,18 +9906,18 @@ c	f	fsenebin	ft	fart	fu
 c	ft	fr	frm	te	Mtr
 >key	o
 =		fro	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	fro	frobnicate	rrotvpae	Frobnicate	FROBNICATE
+c	fro	rrotvpae	Frobnicate	FROBNICATE	froQUUX'S
 ?cand	0	20
 Q	fro		
-Q	frobnicate		
 Q	rrotvpae		
 Q	Frobnicate		
 Q	FROBNICATE		
 Q	froQUUX'S		
+Q	frobnicate		
 Q	froherBLICK		
-Q	froteh		
 Q	frozorpy		
 Q	ft		
+Q	do		
 >key	,
 =	fro, 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >stroke	a
@@ -9939,14 +9932,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 ?cand	0	20
 Q	zor		
 Q	zorp		
 Q	ZORP		
+Q	zorpy		
 Q	Zorp		
 Q	Zorpy		
-Q	zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
@@ -9980,14 +9973,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 ?cand	0	20
 Q	zor		
 Q	zorp		
 Q	ZORP		
+Q	zorpy		
 Q	Zorp		
 Q	Zorpy		
-Q	zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
@@ -10049,10 +10042,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	do
 >key	r	0	-	-0.37307054,-0.24127202,40.0,56.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.5,1.0,1.0,1.0|f,0.5,1.0,1.0,1.0	0
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	xr	zor	zorp	ZORP	Zorp
+c	xr	zor	zorp	ZORP	zorpy
 >key	p	0	-	-0.03391876,0.26094118,40.0,56.0|o,-1.0,0.0,1.0,1.0|l,-0.5,1.0,1.0,1.0	0
 =		zorp	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	ZORP	Zorp	Zorpy	zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
 =	zorp 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	Blick	Frobnicate	E
@@ -10078,7 +10071,7 @@ c	QUUX'S
 =	QUUX'S 		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	teh	iGhdFrobnicate
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=2,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=11,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zortehzorp=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	gop,wont,woermiobpl
 @clearblocks
@@ -10146,24 +10139,24 @@ c	ezpeQUUX'S
 c	q	qcerntagb	qtutetfecro	qzzgsxemty	qna'y
 >key	u
 =		qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	qu	fu	y	q
+c	qu	ai	fu	y	q
 >key	u
 =		quu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	ai	quu	quux's	QUUX'S	Quux's
+c	quu	quux's	QUUX'S	Quux's	quuBlick
 ?cand	0	20
-Q	ai		
 Q	quu		
 Q	quux's		
 Q	QUUX'S		
 Q	Quux's		
 Q	quuBlick		
 Q	quutehWont		
+Q	ai		
 Q	uue		
 Q	fu		
 Q	y		
 >next
 =		quu	1	1	0	1	0	10	5	1		0	0	-1	0	0	-1	0	0
-c	quuBlick	quutehWont	uue	fu	y
+c	quutehWont	ai	uue	fu	y
 >select	3
 =	fu 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
@@ -10174,14 +10167,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 ?cand	0	20
 Q	zor		
 Q	zorp		
 Q	ZORP		
+Q	zorpy		
 Q	Zorp		
 Q	Zorpy		
-Q	zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
@@ -10260,14 +10253,14 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 ?cand	0	20
 Q	zor		
 Q	zorp		
 Q	ZORP		
+Q	zorpy		
 Q	Zorp		
 Q	Zorpy		
-Q	zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
@@ -10276,15 +10269,15 @@ Q	zorZORP
 Q	zor		
 Q	zorp		
 Q	ZORP		
+Q	zorpy		
 Q	Zorp		
 Q	Zorpy		
-Q	zorpy		
 Q	zorBlick		
 Q	zorFROBNICATE		
 Q	zorWSLzorpy		
 Q	zorZORP		
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=2,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,fu=1,gegmednzn=1,hel=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=11,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zortehzorp=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
 ?handback
 Q		zor	-
 >key	s
@@ -10319,7 +10312,7 @@ c	d	dejoi	xsozvcac	xyanqjdqn'w	Dneom
 c	de	dejoi	desjefu	decsethu'e	deu
 >key	f	0	-	-0.26616365,0.29599953,40.0,56.0|d,-1.0,0.0,1.0,1.0|g,1.0,0.0,1.0,1.0|r,-0.5,-1.0,1.0,1.0|t,0.5,-1.0,1.0,1.0|c,0.0,1.0,1.0,1.0	0
 =		def	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	sefm	def	edf'n	srftmq	definitely
+c	def	sefm	edf'n	srftmq	definitely
 >key	i	0	-	0.09240647,-2.8773717E-4,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0	0
 =		defi	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	defi	definitely	de'i	sefm	fi
@@ -10340,9 +10333,9 @@ c	definate
 c	definatel
 >key	y	0	-	0.45948792,0.07745034,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.5,1.0,1.0,1.0|h,0.5,1.0,1.0,1.0	0
 =		definately	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	definitely	definately
+c	definately	definitely
 >key	\u0020
-=	definitely 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	definately 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	y
 =		y	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	y	ylnscn	Ynwfogwoq	ytlonulosodp	yotr
@@ -10357,7 +10350,7 @@ c	hell	yel	te	uk	uue
 ?offers	1
 Q	
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=2,definitely=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,fu=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=14,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=11,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zortehzorp=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=10,zorpy=3,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	
 @restore	Blick,frobnicate
@@ -10378,8 +10371,8 @@ Q	BLICK
 Q	BliWont		
 Q	Blizorpy		
 Q	Lbiigpcmirn		
-Q	Vp		
 Q	Ni		
+Q	Vp		
 Q	I		
 Q	Bi		
 >key	n
@@ -10587,13 +10580,13 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	pzo	zosptdq	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	ZORP	Zorp	Zorpy	zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	\u0020
-=	zorp 		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	Blick	QUUX'S	Frobnicate	E
+=	zorp 		0	0	0	1	1	5	0	1		0	0	-1	0	0	-1	0	0
+c	wont	Blick	QUUX'S	Frobnicate	E
 >key	z
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
@@ -10602,10 +10595,10 @@ c	z	zogsweeekre	zediaattri	zpxotn'i	zssdxfesx
 c	zo	zogsweeekre	zosptdq	pzo	i
 >key	r
 =		zor	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	zor	zorp	ZORP	Zorp	Zorpy
+c	zor	zorp	ZORP	zorpy	Zorp
 >key	p
 =		zorp	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	zorp	ZORP	Zorp	Zorpy	zorpy
+c	zorp	ZORP	zorpy	Zorp	Zorpy
 >key	y
 =		zorpy	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	Zorpy	sorg
@@ -10613,6 +10606,6 @@ c	zorpy	Zorpy	sorg
 =	zorpy 		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	zorpy	dstqsgnu	wel
 ?words
-Q	BLICK=1,Bli=1,BliWont=1,Blick=10,BlincmBliTheeu=1,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,DneomKwsvpityoi=1,Dsufsogs=1,E=1,Elrentpr=1,Eybhoequux's=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,Ni=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=4,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=4,Zorpy=3,acmatyae=1,anive=1,atok=1,btcad=1,byllkq=1,can't=1,canBlick=1,cant=2,definitely=1,don=1,dont=2,dose=1,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,er=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=11,froherBLICK=1,froteh=1,frozorpy=1,fu=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lers'e=1,lrpamzkmgoe=1,mi=1,miqpsnoj=1,mpbuneeBlick=1,mvtu=1,naie=1,ngl=2,nmtsrdeton=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=2,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=14,receive=1,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=11,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,wo=1,won't=1,wonBlick=1,wonfrobnicate=1,wonmcdonald=1,wonpsb=1,wont=1,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,yveovotutlo=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=11,zorpy=4,zorquux's=1,zortehzorp=1,zorwont=1,zorzorp=1,zorzorpy=1
+Q	BLICK=1,Bli=1,BliWont=1,Blick=9,BlincmBliTheeu=1,Blizorpy=1,Bsyotswaran=1,CaafeWont=1,Disdargfge=1,Dsufsogs=1,E=1,Elrentpr=1,FPEDE=1,FROBNICATE=1,FWRED=1,Frobnicate=3,Hellp=1,Hood=1,I=1,I'mdzs=1,IseunabhjcnbACEZZ=1,Ituesdp=1,Iuore=1,Ke=1,Kpparllro=1,LMURBEWT-zorp=1,NaoaefefxsBlick=1,NefttrmkSkglhrtjqh=1,Ni=1,ORTERKALTMD=1,Otseafijep'i=1,QUUX'S=5,Quux's=3,TEH=1,THEIR=1,Teh=2,Ttke=1,US=1,WELL-KNOWNteh=3,Wejihgmbyteh=1,Wynodgez=1,ZORP=5,Zorp=2,Zorpy=2,acmatyae=1,anive=1,atok=1,btcad=1,byllkq=1,can't=1,don=1,dont=2,dose=1,dstqsgnu=1,dyfstdkiree'rzorp=1,edqneealk=1,ee=1,eedoasrsb=1,efhtptk=1,efitehhtpedmx=1,ejteenoeedi=1,eonunnrtebt=1,er=1,estetejo=1,ezpeQUUX'S=1,fro=1,froQUUX'S=1,frobnicate=1,froherBLICK=1,frozorpy=1,gegmednzn=1,hel=1,hell=1,hnfnnexpneteh=1,huyefedap=1,iGhdFrobnicate=1,iNMTSRDETON=1,id=1,impsftlt=1,iseunabhjcnb=1,jhlre=1,las=1,lrpamzkmgoe=1,mi=1,mvtu=1,naie=1,ni=1,odedygofeyss=1,oohsnohtpstehAhrg=1,polihsTeh=1,ppeagbl=1,qeblsnhfd=1,quteh=1,quuBlick=2,quutehWont=1,quux's=11,receive=1,rrotvpae=1,sddefof=1,sg=1,shdydr=1,sieuortot=1,spxeooa=1,ssrfn=1,swonzorp=1,sxd=1,sxsnv=1,teeeersgsa=1,teh=8,tehbnrjeuhuvda=1,tehfrobnicate=1,their=1,tvexpnhueu=1,tyrsyane=1,us=1,w=1,wel=1,well-known=1,won't=1,wonBlick=1,wonmcdonald=1,wonpsb=1,wont=10,wontehquux's=1,wonwonfrozorpy=1,wonwont=1,xrxsgbsteh=1,xshefoekbh=1,yveovotutlo=1,zolggruvkni'y=1,zor=1,zorBlick=2,zorFROBNICATE=1,zorWSLzorpy=1,zorZORP=1,zoreausrpvgtehHellp=1,zorfro=1,zormiqpsnojLOSLBS=1,zorp=11,zorpy=4,zorquux's=1,zorwont=1,zorzorp=1,zorzorpy=1
 ?blocked
 Q	

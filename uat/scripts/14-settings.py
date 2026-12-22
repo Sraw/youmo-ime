@@ -741,6 +741,8 @@ def st209(d):
     return f"背景 浅 {light}、深 {dark}、切回 {back}"
 
 
+case("ST-402", needs="manual:两条滑块拖着看预览，再换导航方式、横过来看；数由 BottomPaddingPreferenceTest、KeyboardAreaTest、ImeRoomViewTest 查")(lambda d: None)
+case("ST-403", needs="manual:要先装 0.7.3 选「多」再覆盖安装；数由 ImeRoomViewTest、BottomPaddingPreferenceTest 查")(lambda d: None)
 case("ST-141", needs="manual:横屏的主题预览和键盘比高度（常见手机和折叠屏、三键和手势导航）；预览用的可用高度由 KeyboardAreaTest.theRoomPredictedLeavesTheStatusBarAndTheInputMethodsBarOut 查")(lambda d: None)
 
 
@@ -763,15 +765,15 @@ def st39(d):
     d.open_page("text")
     k1 = keys_box(d)
     appearance_tab(d, "大小与样式")
-    choose(d, "键盘底部边距", "无")
+    choose(d, "键盘底部边距", "跟随主题")
     g2 = preview_gap()
     d.open_page("text")
     k2 = keys_box(d)
     check(k1[3] > k0[3] + 10, f"贴底没下移：键区底 {k0[3]} → {k1[3]}")
-    check(abs(k2[3] - k0[3]) <= 2, f"选回无没回原位：键区底 {k0[3]} → {k2[3]}")
+    check(abs(k2[3] - k0[3]) <= 2, f"选回跟随主题没回原位：键区底 {k0[3]} → {k2[3]}")
     check(g0 is not None and g1 is not None and g1 < g0 - 10, f"贴底时预览下方的空白没少：{g0} → {g1}")
-    check(g2 is not None and abs(g2 - g0) <= 2, f"选回无预览下方的空白没回来：{g0} → {g2}")
-    return f"键区底 无 {k0[3]} → 贴底 {k1[3]} → 无 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
+    check(g2 is not None and abs(g2 - g0) <= 2, f"选回跟随主题预览下方的空白没回来：{g0} → {g2}")
+    return f"键区底 跟随主题 {k0[3]} → 贴底 {k1[3]} → 跟随主题 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
 
 
 
@@ -1979,6 +1981,20 @@ case("ST-115", needs="jvm:PackLayoutRefusedTest.aLayoutTheEngineRefusesDrawsTheA
 case("ST-116", needs="manual:主题制作网页；在电脑浏览器上手工跑（只有深色版的主题从背景图取色、勾「这个主题有浅色版」）")(lambda d: None)
 
 
+def command_tab(d, command):
+    """the commands' picker turned to the tab [command] is on, scrolled to it: opened on the chosen one's, else the first"""
+    for tab in (None, "编辑", "光标", "面板", "键盘", "开关", "笔画声调"):
+        if tab and not d.screen().find(text=tab, where="all"):
+            continue
+        if tab:
+            d.tap_text(tab, where="all", scroll=False, after=0.6)
+        for _ in range(2):
+            if d.screen().find(text=command, where="all"):
+                return
+            dialog_scroll(d)
+    raise Blocked(f"命令的标签页里没有「{command}」")
+
+
 @case("ST-120", base="B0-设置", mutates=True, visual=True)
 def st120(d):
     pinyin_keyboard(d, "九键")
@@ -1991,11 +2007,7 @@ def st120(d):
     if len(change) != 1:
         raise Blocked(f"上滑卡片里的「换」不是一个：{s.texts()[-16:]}")
     d.tap(change[0].c, 0.8)
-    # the five strokes at the list's end
-    for _ in range(4):
-        if any(n.text == "笔画：折" for n in d.screen().app()):
-            break
-        dialog_scroll(d)
+    command_tab(d, "笔画：折")
     s = d.wait(lambda s: s if any(n.text == "笔画：折" for n in s.app()) else None, 5, what="命令列表里的笔画")
     strokes = [t for t in ("笔画：横", "笔画：竖", "笔画：撇", "笔画：点", "笔画：折") if any(n.text == t for n in s.app())]
     d.shot("app", "命令列表：五种笔画")
@@ -4663,6 +4675,9 @@ def st335(d):
 
 
 case("ST-290", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbarPage")(lambda d: None)
+case("ST-406", platforms="ios,harmony", needs="iosunit,manual:iOS 单测 ThemesTests.testAnEncryptedSogouSkinIsRefused；Rust youmo-themes 的 an_encrypted_sogou_skin；鸿蒙手工照做")(lambda d: None)
+case("ST-407", platforms="ios", needs="iosunit:单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild")(lambda d: None)
+case("ST-405", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testAboutFilingNumber；单测 AboutTests")(lambda d: None)
 case("ST-291", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSoundAndSharedPages")(lambda d: None)
 case("ST-292", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testLookPage")(lambda d: None)
 case("ST-399", platforms="ios", needs="ios:SettingsPagesUITests 的 testSoundAndSharedPages；外观页看截图")(lambda d: None)

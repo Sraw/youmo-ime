@@ -36,7 +36,6 @@ final class PetView: UIView {
     private lazy var tick = UISelectionFeedbackGenerator()
     // a load for a pet since replaced is dropped
     private var loads = 0
-    // a theme's sheets decoded at once, past which the engine's plan drops states
     // the bar's least height, before it is laid out
     private static let barPt: CGFloat = 44
     // the harness waits for it as it settles
@@ -69,6 +68,15 @@ final class PetView: UIView {
     private var scale: CGFloat { window?.screen.scale ?? traitCollection.displayScale }
     private static var nowMs: Int64 { KeyClock.now() }
 
+    /// Once the system warned of memory, the pet's sheets decode to the low budget for the rest of the process, as
+    /// HarmonyOS's after its memory level: one warning is followed by others.
+    static var lowMemory = false
+
+    /// The sheets decoded again to the low budget.
+    func memoryLow() {
+        made = nil
+    }
+
     /// The theme drawn now and the settings read as the field started: the pet made anew where either changed.
     func show(_ theme: SceneTheme?, _ fx: FxSettings, longPressMs: Int64, password: Bool) {
         self.fx = fx
@@ -84,7 +92,7 @@ final class PetView: UIView {
         made = want
         drop()
         guard let theme, let pet = keyboardPet(theme: theme, ask: PetAsk(
-            above: fx.petAbove, barHeightDp: Double(max(bar?.bounds.height ?? 0, Self.barPt)), density: Double(s), lowMemory: false,
+            above: fx.petAbove, barHeightDp: Double(max(bar?.bounds.height ?? 0, Self.barPt)), density: Double(s), lowMemory: Self.lowMemory,
             actions: fx.petActions, spots: fx.petSpots, longPressMs: longPressMs,
             doubleMs: 300, slop: Float(10 * s))) else { return }
         self.pet = pet
@@ -173,7 +181,7 @@ final class PetView: UIView {
             if !shownNow { pet.shown(nowMs: Self.nowMs) }
             shownNow = true
         } else {
-            pet.hidden()
+            pet.hidden(nowMs: Self.nowMs)
             shownNow = false
         }
         draw()
@@ -188,8 +196,8 @@ final class PetView: UIView {
             timer?.invalidate()
             heldTimer?.invalidate()
             tapTimer?.invalidate()
-            pet?.hidden()
-            pet?.cancel()
+            pet?.hidden(nowMs: Self.nowMs)
+            pet?.cancel(nowMs: Self.nowMs)
             shownNow = false
             if lifted { land() }
         }
@@ -321,7 +329,7 @@ final class PetView: UIView {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         heldTimer?.invalidate()
-        pet?.cancel()
+        pet?.cancel(nowMs: Self.nowMs)
         if lifted { land() }
     }
 
@@ -464,6 +472,14 @@ extension KeyboardViewController {
         ])
         p.command = { [weak self, weak p] c in self?.turn.run(.key) { p?.own { self?.gesture(.command(c)) } } }
         pet = p
+    }
+
+    /// The system warned of memory: the pet anew on the low budget, the first time.
+    func petMemoryLow() {
+        guard !PetView.lowMemory else { return }
+        PetView.lowMemory = true
+        pet?.memoryLow()
+        showPet()
     }
 
     /// The scene was drawn: the theme's pet, placed by the bar and keys as they are now.

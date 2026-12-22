@@ -185,7 +185,7 @@
     <string name="exception_skin_not_zip">This skin file is damaged, or it is not a skin</string>
     <string name="exception_skin_unknown">This file is no skin the app converts: Baidu\'s (.bds, .bdi, .bda), iFlytek\'s (.it), Sogou\'s phone skins (.ssf), FlorisBoard\'s themes (.flex) and Trime\'s (.yaml) are</string>
     <string name="exception_skin_too_big">The skin file is over %1$s MB</string>
-    <string name="exception_skin_unpacked_too_big">A file of the skin is too large unpacked</string>
+    <string name="exception_skin_unpacked_too_big">The skin\'s pictures or files are too large unpacked</string>
     <string name="exception_skin_encrypted">The skin has files that are encrypted or packed in a way that cannot be read</string>
     <string name="exception_skin_unsafe_name">The skin has a file named as a place outside it: %1$s</string>
     <string name="exception_skin_sogou_encrypted">This Sogou skin cannot be read (the file may be incomplete, or of a newer format)</string>
@@ -227,6 +227,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">Theme %1$s failed to show last time: the default theme is used instead</string>
     <string name="theme_not_saved">The theme could not be saved: the phone\'s storage may be full</string>
+    <string name="theme_export_gone">That theme is no longer there: nothing was exported</string>
     <string name="follow_system_day_night_theme">Follow system light/dark theme</string>
     <string name="follow_system_day_night_theme_summary">Override manual theme selection</string>
     <string name="light_mode_theme">Light mode theme</string>
@@ -307,6 +308,7 @@
     <string name="export_user_data_too_big">Not backed up: more than 2 GB or 50,000 files</string>
     <string name="export_user_data_failed">Not backed up, try again</string>
     <string name="backup_lacks_too_big">%1$s: too large, a restore will skip it</string>
+    <string name="backup_lacks_setting">An iPhone or a HarmonyOS phone restored from this will not have this setting: %1$s (its value is too long or unknown)</string>
     <string name="backup_lacks_name">%1$s: a name that cannot be used, or another\'s but for its case; not in the backup</string>
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
     <string name="backup_not_checked">Could not check that the backup was written whole. Pick it in Restore from backup: if you are then asked to confirm a backup made %1$s, it is good (cancel there)</string>
@@ -336,6 +338,7 @@
     <string name="backup_item_voice_writing">voice writings</string>
     <string name="backup_item_aux_code">imported aux code table</string>
     <string name="backup_item_quick_phrase">quick input</string>
+    <string name="backup_item_quick_phrase_state">quick input switches</string>
     <string name="backup_item_dictionary">dictionaries</string>
     <string name="backup_item_fcitx_config">punctuation and other configs</string>
     <string name="backup_item_theme">themes</string>
@@ -870,6 +873,12 @@
     <string name="level_tall">Tall</string>
     <string name="level_taller">Taller</string>
     <string name="level_flush">Flush</string>
+    <string name="level_own">Set it yourself</string>
+    <string name="level_picked_before">Picked before: %s</string>
+    <string name="bottom_padding_own">Set it yourself: portrait %1$d dp · landscape %2$d dp</string>
+    <string name="bottom_padding_hint">Bottom keys hard to reach? Choose “Set it yourself” to raise the keyboard</string>
+    <string name="bottom_padding_message">How far the keys are from the edge of the screen. The system’s navigation bar is there too: lower than it, the bottom keys go under it.</string>
+    <string name="bottom_padding_wide">On this screen the keyboard uses the Landscape slider held either way.</string>
     <string name="level_none">None</string>
     <string name="level_narrow">Narrow</string>
     <string name="level_wide">Wide</string>
@@ -1150,7 +1159,6 @@
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
-    <string name="filter_tones_mark">Tone</string>
     <string name="filter_tones_said">Drawn lines filter by tone</string>
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
@@ -1202,6 +1210,7 @@
     <string name="a11y_scroll_list_edit">Edit this list</string>
     <string name="scroll_list_keep_one">Keep at least one item</string>
     <string name="scroll_list_newer">These were set by a newer version</string>
+    <string name="long_press_lists">Long-press characters</string>
     <string name="scroll_lists">Scroll lists</string>
     <string name="scroll_lists_hint">The column of symbols the nine keys and the number pad scroll, and the scroll columns of your own layouts, one list per kind of keyboard and field. Tap one to change what it holds.</string>
     <string name="scroll_list_nine">Nine keys</string>
@@ -1406,6 +1415,8 @@
     <string name="code_row_in_field">In the text box (experimental)</string>
     <string name="code_row_in_field_note">The pinyin goes straight into the text box, underlined, and turns into characters as you pick them. The app sees it as you type: a search box searches for it, and the app\'s send button sends it. When you rotate the screen, tap another text box or switch apps, it may stay in the box as plain text (such as \"ni hao\" or \"你hao\"); delete it yourself, the keyboard will not. Password, number and terminal fields, and apps that rewrite what you type, keep it above the keyboard.</string>
     <string name="commit_kept">Not typed in: %1$s. Tap the text box</string>
+    <string name="left_unwritten">Not typed in yet: %1$s</string>
+    <string name="left_unwritten_insert">Insert here</string>
     <string name="floating_handle">Floating keyboard handle</string>
     <string name="floating_handle_bottom">Bottom</string>
     <string name="floating_handle_top">Top</string>
@@ -1502,7 +1513,7 @@
     <string name="imported_lists">Imported lists</string>
     <string name="imported_lists_summary">Lists imported from other input methods, each undone whole</string>
     <string name="imported_lists_none">No list imported yet.</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">(no name)</string>
     <plurals name="imported_left">
         <item quantity="one">%1$d word not yet yours</item>
@@ -1641,6 +1652,7 @@
     <string name="shortcut_select_to_end">Select to end</string>
     <string name="shortcut_edit_menu">Edit menu</string>
     <string name="shortcut_swipe_select">Swipe to select</string>
+    <string name="shortcut_panel">Open the ⋯ panel</string>
     <string name="shortcut_clipboard">Clipboard</string>
     <string name="shortcut_emoji">Emoji</string>
     <string name="shortcut_voice">Voice input</string>
@@ -1676,6 +1688,7 @@
     <string name="shortcut_mark_select_to_end">Sel→</string>
     <string name="shortcut_mark_edit_menu">Edit</string>
     <string name="shortcut_mark_swipe_select">Slide</string>
+    <string name="shortcut_mark_panel">Panel</string>
     <string name="shortcut_mark_clipboard">Clip</string>
     <string name="shortcut_mark_quick_input">Quick</string>
     <string name="shortcut_mark_emoji">Emoji</string>
@@ -1721,11 +1734,12 @@
     <string name="paste_lines_in_terminal">Paste lines with the terminal\'s own paste (long press)</string>
     <string name="nothing_to_cut">Nothing to cut</string>
     <string name="shortcut_group_edit">Edit</string>
-    <string name="shortcut_group_cursor">Cursor and selection</string>
+    <string name="shortcut_group_cursor">Cursor</string>
     <string name="shortcut_group_panel">Panels</string>
-    <string name="shortcut_group_keyboard">Input method and keyboard</string>
+    <string name="shortcut_group_keyboard">Keyboard</string>
     <string name="shortcut_group_switch">Switches</string>
-    <string name="shortcut_group_stroke">Strokes and tones</string>
+    <string name="shortcut_group_stroke">Strokes, tones</string>
+    <string name="shortcut_group_has_chosen">%1$s, has the command chosen now</string>
     <string name="shortcut_command">Command</string>
     <string name="shortcut_command_is">%1$s: %2$s</string>
     <string name="shortcut_text">Text</string>
@@ -1967,7 +1981,7 @@
     <string name="slot_card_off">%1$s (off)</string>
     <string name="slot_card_off_note">This way is off now: turn it on in the keyboard settings.</string>
     <string name="swipe_changed">Changed</string>
-    <string name="swipes_too_long">All keys\' swipes together are too long to come back from a backup, so this was not saved. Shorten some texts and try again.</string>
+    <string name="swipes_too_long">All keys\' swipes or long-press characters together are too long to come back from a backup, so this was not saved. Shorten some and try again.</string>
     <string name="swipe_preset_confirm">Every key on every keyboard goes back to this preset. You can undo it afterwards.</string>
     <string name="swipe_way_said">%1$s %2$s</string>
     <string name="a11y_swipe_action">%1$s: %2$s</string>

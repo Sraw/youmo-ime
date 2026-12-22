@@ -251,6 +251,7 @@ final class SceneView: UIView {
     func memoryShort() {
         painter.files?.letGoOfUnshown()
         effects.stop()
+        touches.feedback.themeSounds.letGo()
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -282,8 +283,6 @@ final class SceneView: UIView {
     var rowSyllables: Bool { look.rowSyllables }
     /// Letters and digits on the keys shown are an input method's codes.
     var lettersAreCodes: Bool { ["Nine", "Stroke"].contains(shownBoard) }
-    /// ⌫ is in the keys' first row, as on every nine keys.
-    var backspaceTop: Bool { lettersAreCodes || shownBoard.hasSuffix("Nine") || shownBoard == "Number" }
     var colors: [String: UInt32] { slotColors }
 
     // the letters' board is the input method's own
@@ -394,7 +393,8 @@ final class SceneView: UIView {
             }, files: { SceneSources.shared.files(source, $0) })
             painter.files = themes.shown?.files
         }
-        guard let t = sceneTheme?.theme else { return }
+        // not built: the next layout tries again
+        guard let t = sceneTheme?.theme else { built = nil; return }
         self.envJson = envJson
         do {
             let scene = try SceneRounds.scene {
@@ -422,6 +422,8 @@ final class SceneView: UIView {
                 UserLayouts.shared.tryAgain()
                 dropTheme()
                 rebuild(force: true)
+            } else {
+                built = nil
             }
         }
     }

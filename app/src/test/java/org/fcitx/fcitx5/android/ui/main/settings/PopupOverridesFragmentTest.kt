@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.RadioButton
@@ -104,10 +105,11 @@ class PopupOverridesFragmentTest {
         val full = ('a'..'z').fold(SwipeSlots.Default) { s, c ->
             SwipeWay.entries.fold(s) { t, way -> t.with("full/$c", way, long) }
         }
-        assertTrue(full.serialize().toByteArray().size > KEY_SWIPES_MAX)
-        assertTrue(swipesTooLong(SwipeSlots.Default, full))
-        assertFalse(swipesTooLong(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
-        assertFalse(swipesTooLong(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
+        assertTrue(full.serialize().toByteArray().size > KEY_TEXT_MAX)
+        fun refused(was: SwipeSlots, next: SwipeSlots) = tooLong(was.serialize(), next.serialize())
+        assertTrue(refused(SwipeSlots.Default, full))
+        assertFalse(refused(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
+        assertFalse(refused(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
     }
 
     @RunWith(RobolectricTestRunner::class)
@@ -227,7 +229,7 @@ class PopupOverridesFragmentTest {
                 KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<MaterialButton>()
                     .filter { it.text == st.s(R.string.shortcut_change) }.toList().last().performClick()
                 st.idle()
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Cut), 0)
+                CommandPicks().pick(KeyCommand.Cut)
                 org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
                 awaitNotes { note !in shown() }
                 assertFalse(shown().toString(), note in shown())
@@ -860,12 +862,12 @@ class PopupOverridesFragmentTest {
             // a text is read back cut at 200: filled key by key to a few bytes short, q left for the batch
             var stored = SwipeSlots.Default
             for (c in ('a'..'z') - 'q') for (way in SwipeWay.entries) {
-                val room = KEY_SWIPES_MAX - 4 - stored.size()
+                val room = KEY_TEXT_MAX - 4 - stored.size()
                 val overhead = stored.with("full/$c", way, SwipeSlot.Text("x")).size() - stored.size() - 1
                 if (room - overhead < 1) break
                 stored = stored.with("full/$c", way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
             }
-            assertEquals(KEY_SWIPES_MAX - 4, stored.size())
+            assertEquals(KEY_TEXT_MAX - 4, stored.size())
             prefs.set(slotsPref, stored.serialize())
             open()
             clickText(R.string.swipe_multi_select)
@@ -877,6 +879,31 @@ class PopupOverridesFragmentTest {
             val said = ShadowDialog.getLatestDialog() as AlertDialog
             assertTrue(KeyboardHarness.all(said.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_too_long) })
             assertFalse("nothing to take back", menuItem(R.string.undo).isEnabled)
+        }
+
+        // the long presses have the same room, and a save past it leaves the dialog open on what was typed
+        @Test
+        @Uat("ST-493")
+        fun aLongPressPastWhatABackupRestoresIsRefused() {
+            val lists = AppPrefs.getInstance().internal.keyLists
+            val words = (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
+            val full = KeyLists.HEADER + ('a'..'z').filter { it != 'q' }.flatMap { listOf("full/$it", "t9/$it") }.joinToString("") { "\n$it$words" }
+            // as many whole lines as a backup takes, q's own not among them
+            val stored = KeyLists.parse(full.lines().runningReduce { t, l -> "$t\n$l" }.last { it.toByteArray().size <= KEY_TEXT_MAX - 60 })!!.serialize()
+            prefs.set(lists, stored)
+            open()
+            val dialog = dialogOf("q")
+            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().first()
+            repeat(12) {
+                field.setText("长".repeat(14) + "%02d".format(it))
+                field.onEditorAction(EditorInfo.IME_ACTION_DONE)
+                st.idle()
+            }
+            dialog.ok()
+            assertTrue("open on what was typed", dialog.isShowing)
+            assertEquals(stored, lists.getValue())
+            val said = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(KeyboardHarness.all(said.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_too_long) })
         }
 
         // 只从没有下滑命令的键起笔: a right swipe's command keeps strokes off the key as a down one's does
@@ -1133,7 +1160,7 @@ class PopupOverridesFragmentTest {
                 assertFalse("a stroke: greyed", box.isEnabled)
                 KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
                 st.idle()
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Copy), 0)
+                CommandPicks().pick(KeyCommand.Copy)
                 st.idle()
                 assertTrue("Copy, named: it can be ticked", box.isEnabled)
                 dismiss()
@@ -1171,7 +1198,7 @@ class PopupOverridesFragmentTest {
                 fun change(to: KeyCommand) {
                     KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
                     st.idle()
-                    (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(to), 0)
+                    CommandPicks().pick(to)
                     st.idle()
                 }
                 change(KeyCommand.Paste)
@@ -1356,12 +1383,14 @@ class PopupOverridesFragmentTest {
                 assertTrue(texts().none { it == st.s(R.string.long_press_make_first) })
                 button(R.string.scroll_list_add_command)
                 val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
-                // under the groups' names, as a way's picker has them
-                val offered = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-                val items = (0 until offered.adapter.count).map { offered.adapter.getItem(it).toString() }
-                assertEquals(items.toString(), st.s(R.string.shortcut_group_edit), items[0])
-                assertTrue(items.toString(), st.s(R.string.shortcut_group_stroke) !in items)
-                offered.performItemClick(null, items.indexOf(label), 0)
+                // a tab a group, as a way's picker has them; nothing chosen, so opened on the first
+                val picks = CommandPicks()
+                assertEquals(st.s(R.string.shortcut_group_edit), picks.openTab())
+                assertFalse(picks.tabNames().toString(), st.s(R.string.shortcut_group_stroke) in picks.tabNames())
+                assertNull(picks.none())
+                assertTrue(picks.marked().isEmpty() && (0 until picks.tabs.tabCount).all { picks.tabs.getTabAt(it)!!.badge == null })
+                assertFalse("only added: not said as not checked", picks.rows().first().createAccessibilityNodeInfo().isCheckable)
+                picks.pick(command)
                 st.idle()
                 // drawn as its icon, said by its name; a text of the same name is another item
                 assertTrue(KeyboardHarness.all(window!!.decorView).any { it.contentDescription?.toString() == label && it.hasOnClickListeners() })
@@ -1732,9 +1761,7 @@ class PopupOverridesFragmentTest {
         private fun pick(g: PetActionStore.Gesture, command: KeyCommand?) {
             row(g).performClick()
             st.idle()
-            val list = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-            val i = (listOf<KeyCommand?>(null) + RustPetActions.OFFERED).indexOf(command)
-            list.performItemClick(list.adapter.getView(i, null, list), i, i.toLong())
+            CommandPicks().run { command?.let(::pick) ?: none(R.string.pet_gesture_none)!!.performClick() }
             st.idle()
         }
 
@@ -1783,6 +1810,14 @@ class PopupOverridesFragmentTest {
             assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
             undo()
             assertEquals(set, actions.getValue())
+            // the commands a pet runs, by their groups: of the strokes' the filter's switch alone
+            row(PetActionStore.Gesture.DOUBLE).performClick()
+            st.idle()
+            CommandPicks().run {
+                assertEquals(RustPetActions.OFFERED.size, tabNames().sumOf { open(it); names().size })
+                assertEquals(listOf(st.s(R.string.shortcut_filter_kind)), names())
+                dialog.dismiss()
+            }
             // back to 不做什么
             pick(PetActionStore.Gesture.DOUBLE, null)
             assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)

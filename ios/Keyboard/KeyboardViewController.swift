@@ -256,6 +256,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.warned()
         Typing.shared.warned()
         keys.memoryShort()
+        petMemoryLow()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -312,6 +313,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         keys.leaves()
         pet?.shown(false)
+        Typing.shared.logPanics()
         panels.close(leaving: true)
         panels.closeQuickList()
     }
@@ -420,8 +422,15 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func tell(started: Bool) {
-        guard learning, let before = proxy.documentContextBeforeInput else { return }
-        Typing.shared.tell(before: before, started: started)
+        guard let before = proxy.documentContextBeforeInput else { return }
+        tell(before, started: started)
+    }
+
+    /// Told where nothing is learned too (no 完全访问, a username's field), so ranking and quotes follow the text, as on
+    /// Android and HarmonyOS; a password's is not read.
+    func tell(_ before: String, started: Bool) {
+        guard !traits.password else { return }
+        Typing.shared.tell(before: before, started: started, learning: learning)
     }
 
     /// English's Shift as the text before the cursor wants it.
@@ -451,9 +460,9 @@ final class KeyboardViewController: UIInputViewController {
         // the engine may open at a key, after the field's first build
         keys.punctuation = typing.punctuation()
         // not in an address's field, as Android's
-        keys.touches.glides = learning && typing.glides && traits.kind == "text"
+        keys.touches.glides = typing.glides && traits.kind == "text" && !traits.password
         keys.touches.filters = typing.filters
-        keys.touches.tones = { [unowned self] in panels.tonesShown && Typing.shared.tones }
+        keys.touches.tones = { [weak self] in self.map { $0.panels.tonesShown && Typing.shared.tones } ?? false }
         let t = traits
         keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)
@@ -673,17 +682,21 @@ final class KeyboardViewController: UIInputViewController {
         // behind the gate no call that would open the engine
         guard g == nil else { return }
         _ = Typing.shared.useMethod(learning: false)
+        // said once each: the reset would take the store's notice and the pack's cover it, so it waits for another field
+        let brokenPack = Typing.shared.takeBrokenPack()
+        if brokenPack { unkeptSaid = true }
         apply(Typing.shared.reset(), key: nil)
         showMethod()
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
-        if Typing.shared.takeBrokenPack() {
+        if brokenPack {
             notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true
             notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
-        } else {
+        } else if !unkeptSaid {
+            // else the reset above said what was not kept: this waits for another field
             sayOrderChanged()
         }
     }
@@ -708,7 +721,12 @@ final class KeyboardViewController: UIInputViewController {
 
     /// What is learned this time is not kept: said once a field, and not over the code of what is typed.
     private func sayUnkept() {
-        guard !unkeptSaid, !Shared.readOnly, learning, !keys.composing, Typing.shared.problem == nil, !Typing.shared.keeps else { return }
+        guard !unkeptSaid, !Shared.readOnly, !keys.composing, Typing.shared.problem == nil else { return }
+        if let text = Typing.shared.takeStoreNotice() {
+            unkeptSaid = true
+            return notices.say(text, lasts: 8)
+        }
+        guard learning, !Typing.shared.keeps else { return }
         unkeptSaid = true
         notices.say("这次学的词不保存：词库暂时打不开")
     }

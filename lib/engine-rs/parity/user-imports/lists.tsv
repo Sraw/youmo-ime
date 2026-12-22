@@ -675,7 +675,9 @@ w	鲸氪星站 jing'ke'xing'zhan 0.0
 P	0.5 1.0
 G	
 F	UTF-8	false	false	false	false	false	false
-B	1	1d8a428
+B	3	68af9b6e
+b	氪喵灯港 ke'miao'deng'gang 0
+b	量子喵岛 liang'zi'miao'dao 0
 b	鲸氪星站 jing'ke'xing'zhan 0
 D	9	b51d4cb5
 d	---
@@ -691,8 +693,8 @@ q	name: rime-percent		-	false	-	-	false
 q	version: "2026.10.23"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	氪喵灯港\u0009ke miao deng gang\u00095%		-	false	-	-	false
-q	量子喵岛\u0009liang zi miao dao\u000980%		-	false	-	-	false
+q	氪喵灯港\u0009ke miao deng gang\u00095%	氪喵灯港	ke miao deng gang	false	氪喵灯港 ke'miao'deng'gang	氪喵灯港 ke'miao'deng'gang	true
+q	量子喵岛\u0009liang zi miao dao\u000980%	量子喵岛	liang zi miao dao	false	量子喵岛 liang'zi'miao'dao	量子喵岛 liang'zi'miao'dao	true
 q	鲸氪星站\u0009jing ke xing zhan	鲸氪星站	jing ke xing zhan	false	鲸氪星站 jing'ke'xing'zhan	鲸氪星站 jing'ke'xing'zhan	true
 C	uat-rime-percent.dict.yaml-dict	150
 A	Detected	UTF-8	RIME	TEXT_FIRST	SPACES	NONE	3	0	0	0	0	-
@@ -703,7 +705,9 @@ w	鲸氪星站 jing'ke'xing'zhan 0.0
 P	0.5 1.0
 G	
 F	UTF-8	false	false	false	false	false	false
-B	1	1d8a428
+B	3	68af9b6e
+b	氪喵灯港 ke'miao'deng'gang 0
+b	量子喵岛 liang'zi'miao'dao 0
 b	鲸氪星站 jing'ke'xing'zhan 0
 D	9	b51d4cb5
 d	---
@@ -719,8 +723,8 @@ q	name: rime-percent		-	false	-	-	false
 q	version: "2026.10.23"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	氪喵灯港\u0009ke miao deng gang\u00095%		-	false	-	-	false
-q	量子喵岛\u0009liang zi miao dao\u000980%		-	false	-	-	false
+q	氪喵灯港\u0009ke miao deng gang\u00095%	氪喵灯港	ke miao deng gang	false	氪喵灯港 ke'miao'deng'gang	氪喵灯港 ke'miao'deng'gang	true
+q	量子喵岛\u0009liang zi miao dao\u000980%	量子喵岛	liang zi miao dao	false	量子喵岛 liang'zi'miao'dao	量子喵岛 liang'zi'miao'dao	true
 q	鲸氪星站\u0009jing ke xing zhan	鲸氪星站	jing ke xing zhan	false	鲸氪星站 jing'ke'xing'zhan	鲸氪星站 jing'ke'xing'zhan	true
 C	uat-rime-words.dict.yaml--	204
 A	Detected	UTF-8	RIME	TEXT_FIRST	SPACES	COUNT	3	0	0	0	0	-
@@ -1772,7 +1776,7 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	89	b974ab09
+B	90	99e29f5d
 b	忽略 hu'lve 0
 b	银行 yin'hang 0
 b	幽默 you'mo 0
@@ -1811,9 +1815,12 @@ W	0	0
 P	0.5
 G	
 F	UTF-16BE	false	false	false	false	false	false
-B	2	d2e9e6ca
+B	5	ba39d1f
+b	方案 fang'an 0
 b	银行 yin'hang 0
+b	长城 chang'cheng 0
 b	方案 fang'an 1E-3
+b	忽略 hu'lve 0
 D	12	25520d2c
 d	# Rime dictionary
 d	---
@@ -1829,11 +1836,11 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	方案 fang an 1.2e-07		-	false	-	-	false
+q	方案 fang an 1.2e-07	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	银行 yin hang 0.5	银行	yin hang	false	银行 yin'hang	银行 yin'hang	true
-q	长城 chang cheng 3.398253139827843e-05		-	false	-	-	false
-q	方案 fang'an 1E-3		-	false	-	-	false
-q	忽略 hu lve 1.2e-07		-	false	-	-	false
+q	长城 chang cheng 3.398253139827843e-05	长城	chang cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	方案 fang'an 1E-3	方案	fang'an	false	方案 fang'an	方案 fang'an	true
+q	忽略 hu lve 1.2e-07	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 C	random-7	143
 A	Detected	GB18030	PLAIN	TEXT_FIRST	APOSTROPHES	PROBABILITY	9	0	0	0	0	-
 W	9	e2023e9
@@ -1848,13 +1855,15 @@ w	好 hao 0.001
 P	0.5 1.0
 G	
 F	GB18030	false	false	false	false	false	false
-B	6	cd614921
+B	9	2fdf762a
 b	略 lve 0
 b	幽默 you'mo 0
 b	你 ni 0
-b	幽默 you'mo 0
+b	词库 ci'ku 0
 b	银行 yin'hang 0
 b	测试 ce'shi 0
+b	𠀀 ha 0
+b	好 hao 0
 D	10	2dae3d9e
 d	略 'lve 0.0013
 d	幽默 'you'mo 0.5
@@ -1867,19 +1876,19 @@ d
 q	略 'lve 0.0013	略	'lve	false	略 lve	略 lve	true
 q	幽默 'you'mo 0.5	幽默	'you'mo	false	幽默 you'mo	幽默 you'mo	true
 q	你 'ni 0.5	你	'ni	false	你 ni	你 ni	true
-q	词库 'ci'ku 1E-3		-	false	-	-	false
+q	词库 'ci'ku 1E-3	词库	'ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	幽默 'you'mo 0.5	幽默	'you'mo	false	幽默 you'mo	幽默 you'mo	true
 q	银行 'yin'hang 0.5	银行	'yin'hang	false	银行 yin'hang	银行 yin'hang	true
 q	测试 'ce'shi 0.5	测试	'ce'shi	false	测试 ce'shi	测试 ce'shi	true
-q	𠀀 'ha 1.2e-07		-	false	-	-	false
-q	好 'hao 1E-3		-	false	-	-	false
+q	𠀀 'ha 1.2e-07	𠀀	'ha	false	𠀀 ha	𠀀 ha	true
+q	好 'hao 1E-3	好	'hao	false	好 hao	好 hao	true
 C	random-8	1861
 A	Refused	UNREADABLE
 W	0	0
 P	
 G	
 F	UTF-8	false	true	false	false	false	false
-B	82	110ec4d8
+B	84	c248bbf8
 b	幽默 you'mo 0
 b	中国 zhong'guo 0
 b	银行 yin'hang 0
@@ -1977,19 +1986,19 @@ d	"你好" ni'hao 1E-3
 d	"词库" ci'ku -0
 q	"好" hao NaN	"好"	hao NaN	false	-	-	true
 q	"你" ni 0.25	"你"	ni	false	-	-	true
-q	"你" ni 1E-3		-	false	-	-	false
+q	"你" ni 1E-3	"你"	ni	false	-	-	true
 q	"你" ni 0.5	"你"	ni	false	-	-	true
 q	"女儿" nv'er 0.0	"女儿"	nv'er	false	-	-	true
 q	"你" ni 0.25	"你"	ni	false	-	-	true
 q	"幽默" you'mo 1.0	"幽默"	you'mo	false	-	-	true
 q	"略" lve 300	"略"	lve	false	-	-	true
-q	"好" hao 3.398253139827843e-05		-	false	-	-	false
-q	"幽默" you'mo 1.2e-07		-	false	-	-	false
+q	"好" hao 3.398253139827843e-05	"好"	hao	false	-	-	true
+q	"幽默" you'mo 1.2e-07	"幽默"	you'mo	false	-	-	true
 q	"绿" lv 0.5	"绿"	lv	false	-	-	true
 q	"拼音" pin'yin 0.0013	"拼音"	pin'yin	false	"拼音" pi'n'yi'n	"拼音" pi'n'yi'n	true
 q	"电脑" dian'nao 0.0013	"电脑"	dian'nao	false	-	-	true
 q	"一" yi 0.0013	"一"	yi	false	-	-	true
-q	"的" de 1.2e-07		-	false	-	-	false
+q	"的" de 1.2e-07	"的"	de	false	-	-	true
 C	random-11	215
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -2020,15 +2029,15 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	啊 a 1E-3		-	false	-	-	false
+q	啊 a 1E-3	啊	a	false	啊 a	啊 a	true
 q	女儿 nv'er Infinity	女儿	nv'er Infinity	false	-	-	true
-q	的 de 1.2e-07		-	false	-	-	false
+q	的 de 1.2e-07	的	de	false	的 de	的 de	true
 q	西安 xi'an 0.25	西安	xi'an	false	西安 xi'an	西安 xi'an	true
 q	你 ni 0.0013	你	ni	false	你 ni	你 ni	true
-q	方案 fang'an 1E-3		-	false	-	-	false
+q	方案 fang'an 1E-3	方案	fang'an	false	方案 fang'an	方案 fang'an	true
 q	好 hao 0.5	好	hao	false	好 hao	好 hao	true
-q	幽默 you'mo 1E-3		-	false	-	-	false
-q	词库 ci'ku 1.2e-07		-	false	-	-	false
+q	幽默 you'mo 1E-3	幽默	you'mo	false	幽默 you'mo	幽默 you'mo	true
+q	词库 ci'ku 1.2e-07	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 C	random-12	1708
 A	Refused	INITIALS
 W	0	0
@@ -2124,16 +2133,16 @@ d
 q	好 NaN	好	NaN	false	好 nan	好 nan	true
 q	黑渐层 0.0013	黑渐层	-	false	-	-	true
 q	银行 0.0013	银行	-	false	-	-	true
-q	输入法 3.398253139827843e-05		-	false	-	-	false
+q	输入法 3.398253139827843e-05	输入法	-	false	-	-	true
 q	方案 0.5	方案	-	false	-	-	true
-q	幽默 1.2e-07		-	false	-	-	false
+q	幽默 1.2e-07	幽默	-	false	-	-	true
 q	你好 0.0013	你好	-	false	-	-	true
-q	你 3.398253139827843e-05		-	false	-	-	false
-q	A股 3.398253139827843e-05		-	false	-	-	false
-q	一 3.398253139827843e-05		-	false	-	-	false
-q	拼音 1.2e-07		-	false	-	-	false
+q	你 3.398253139827843e-05	你	-	false	-	-	true
+q	A股 3.398253139827843e-05	A股	-	false	-	-	true
+q	一 3.398253139827843e-05	一	-	false	-	-	true
+q	拼音 1.2e-07	拼音	-	false	-	-	true
 q	的 -0	的	-	false	-	-	true
-q	黑渐层 1E-3		-	false	-	-	false
+q	黑渐层 1E-3	黑渐层	-	false	-	-	true
 q	拼音 0.0013	拼音	-	false	-	-	true
 q	黑渐层 0.0013	黑渐层	-	false	-	-	true
 C	random-15	165
@@ -2180,9 +2189,12 @@ w	块猭 shu'ru'fa 0.001
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	2	c1e50ccd
+B	5	e4aedf3b
 b	纐 you'mo 0
+b	 ni'hao 0
 b	戈癟 zi'xun 0
+b	戈癟 zi'xun 0
+b	块猭 shu'ru'fa 0
 D	6	6143a460
 d	纐\u0009you mo\u00090.0013
 d	\u0009ni hao\u00091E-3
@@ -2191,10 +2203,10 @@ d	戈癟\u0009zi xun\u00090.0013
 d	块猭\u0009shu ru fa\u00091E-3
 d	
 q	纐\u0009you mo\u00090.0013	纐	you mo	false	纐 you'mo	纐 you'mo	true
-q	\u0009ni hao\u00091E-3		-	false	-	-	false
-q	戈癟\u0009zi xun\u00091E-3		-	false	-	-	false
+q	\u0009ni hao\u00091E-3		ni hao	false	 ni'hao	 ni'hao	false
+q	戈癟\u0009zi xun\u00091E-3	戈癟	zi xun	false	戈癟 zi'xun	戈癟 zi'xun	true
 q	戈癟\u0009zi xun\u00090.0013	戈癟	zi xun	false	戈癟 zi'xun	戈癟 zi'xun	true
-q	块猭\u0009shu ru fa\u00091E-3		-	false	-	-	false
+q	块猭\u0009shu ru fa\u00091E-3	块猭	shu ru fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 C	random-17	90
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -2379,14 +2391,14 @@ W	0	0
 P	
 G	
 F	UTF-16LE	false	false	false	false	false	false
-B	74	6eec9f4
+B	98	9a94dac4
+b	词库 ci'ku 0
 b	𠀀 ha 3.398253139827843e-05
-b	一 yi 1E-3
-b	的 de 3.398253139827843e-05
-b	拼音 pin'yin 0
-b	幽默 you'mo 0
+b	你好 ni'hao 0
+b	银行 yin'hang 0
 b	的 de 0.25
 b	输入法 shu'ru'fa 0
+b	A股 a'gu 0
 b	𠀀 ha 1.0
 D	115	36511ae8
 d	词库 ciku 1E-3
@@ -2397,17 +2409,17 @@ d	输入法 shurufa 0.25
 d	A股 Agu 1E-3
 d	𠀀 ha 1.0
 d	
-q	﻿词库 ciku 1E-3		-	false	-	-	false
-q	𠀀 ha 3.398253139827843e-05		-	false	-	-	false
-q	你好 nihao 3.398253139827843e-05		-	false	-	-	false
-q	银行 yinhang 3.398253139827843e-05		-	false	-	-	false
-q	一 yi 1E-3		-	false	-	-	false
-q	的 de 3.398253139827843e-05		-	false	-	-	false
+q	﻿词库 ciku 1E-3	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
+q	𠀀 ha 3.398253139827843e-05	𠀀	ha	false	𠀀 ha	𠀀 ha	true
+q	你好 nihao 3.398253139827843e-05	你好	nihao	false	你好 ni'hao	你好 ni'hao	true
+q	银行 yinhang 3.398253139827843e-05	银行	yinhang	false	银行 yin'hang	银行 yin'hang	true
+q	一 yi 1E-3	一	yi	false	一 yi	一 yi	true
+q	的 de 3.398253139827843e-05	的	de	false	的 de	的 de	true
 q	电脑 diannao NaN	电脑	diannao NaN	false	-	-	true
 q	拼音 pinyin 0.5	拼音	pinyin	false	拼音 pin'yin	拼音 pin'yin	true
-q	银行 yinhang 1.2e-07		-	false	-	-	false
-q	一 yi 1E-3		-	false	-	-	false
-q	略 lve 1.2e-07		-	false	-	-	false
+q	银行 yinhang 1.2e-07	银行	yinhang	false	银行 yin'hang	银行 yin'hang	true
+q	一 yi 1E-3	一	yi	false	一 yi	一 yi	true
+q	略 lve 1.2e-07	略	lve	false	略 lve	略 lve	true
 q	一 yi 0.5	一	yi	false	一 yi	一 yi	true
 q	绿 lv 0.0013	绿	lv	false	绿 lv	绿 lv	true
 q	的 de 0.0013	的	de	false	的 de	的 de	true
@@ -2490,10 +2502,10 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	14	c84cdc55
+B	16	d7b7f97a
 b	"银行" yin'hang
 b	"的" de
-b	"绿" lv
+b	电脑 dian'nao 0
 b	"绿" lv
 b	"黑渐层" hei'jian'ceng
 b	"测试" ce'shi
@@ -2510,12 +2522,12 @@ d	"测试" ce'shi 0.0
 d	
 q	"银行" yin'hang	"银行"	yin'hang	false	"银行" yi'n'ha'ng	"银行" yi'n'ha'ng	true
 q	"的" de	"的"	de	false	-	-	true
-q	电脑\u0009dian nao\u000915%		-	false	-	-	false
+q	电脑\u0009dian nao\u000915%	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
 q	"绿" lv	"绿"	lv	false	-	-	true
 q	"绿" lv	"绿"	lv	false	-	-	true
 q	"中国" zhong'guo	"中国"	zhong'guo	false	-	-	true
 q	"绿" lv	"绿"	lv	false	-	-	true
-q	的\u0009de\u000984%		-	false	-	-	false
+q	的\u0009de\u000984%	的	de	false	的 de	的 de	true
 q	"拼音" pin'yin NaN	"拼音"	pin'yin NaN	false	-	-	true
 q	"𠀀" ha	"𠀀"	ha	false	-	-	true
 q	"长城" chang'cheng	"长城"	chang'cheng	false	"长城" cha'ng'che'ng	"长城" cha'ng'che'ng	true
@@ -2529,7 +2541,7 @@ W	0	0
 P	
 G	
 F	UTF-16LE	false	false	false	false	false	false
-B	89	b319fb3b
+B	90	a1b59f9d
 b	西安 xi'an 1221
 b	一 yi 977
 b	幽默 you'mo 1527
@@ -2561,7 +2573,7 @@ q	啊 a 915	啊	a	false	啊 a	啊 a	true
 q	你好 ni'hao -3	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
 q	黑渐层 hei'jian'ceng 1846	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	好 hao 1460	好	hao	false	好 hao	好 hao	true
-q	词库\u0009ci ku\u000990%		-	false	-	-	false
+q	词库\u0009ci ku\u000990%	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
 C	random-28	126
 A	Detected	UTF-8	PLAIN	TEXT_FIRST	SPACES	NONE	9	0	0	0	0	-
 W	9	a85f0a41
@@ -2648,7 +2660,7 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	true	false	false	false	false
-B	54	efe49108
+B	55	106ed128
 b	词库 ci'ku Infinity
 b	电脑 dian'nao
 b	输入法 shu'ru'fa
@@ -2672,7 +2684,7 @@ q	输入法 shu'ru'fa	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 sh
 q	电脑 dian'nao	电脑	dian'nao	false	电脑 dian'nao	电脑 dian'nao	true
 q	中国 zhong'guo	中国	zhong'guo	false	中国 zhong'guo	中国 zhong'guo	true
 q	黑渐层 hei'jian'ceng	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
-q	忽略\u0009hu lve\u000972%		-	false	-	-	false
+q	忽略\u0009hu lve\u000972%	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	拼音 pin'yin	拼音	pin'yin	false	拼音 pin'yin	拼音 pin'yin	true
 q	的 de -3	的	de	false	的 de	的 de	true
 q	忽略 hu'lve 300	忽略	hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
@@ -2841,14 +2853,14 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	電腦 dian'nao 1.2e-07		-	false	-	-	false
+q	電腦 dian'nao 1.2e-07	電腦	dian'nao	false	電腦 dian'nao	電腦 dian'nao	true
 q	你好 ni'hao 0.0013	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
-q	網際網路 wang'ji'wang'lu 1.2e-07		-	false	-	-	false
-q	網際網路 wang'ji'wang'lu 3.398253139827843e-05		-	false	-	-	false
-q	資訊 zi'xun 1E-3		-	false	-	-	false
-q	網際網路 wang'ji'wang'lu 3.398253139827843e-05		-	false	-	-	false
+q	網際網路 wang'ji'wang'lu 1.2e-07	網際網路	wang'ji'wang'lu	false	網際網路 wang'ji'wang'lu	網際網路 wang'ji'wang'lu	true
+q	網際網路 wang'ji'wang'lu 3.398253139827843e-05	網際網路	wang'ji'wang'lu	false	網際網路 wang'ji'wang'lu	網際網路 wang'ji'wang'lu	true
+q	資訊 zi'xun 1E-3	資訊	zi'xun	false	資訊 zi'xun	資訊 zi'xun	true
+q	網際網路 wang'ji'wang'lu 3.398253139827843e-05	網際網路	wang'ji'wang'lu	false	網際網路 wang'ji'wang'lu	網際網路 wang'ji'wang'lu	true
 q	資訊 zi'xun 0.0013	資訊	zi'xun	false	資訊 zi'xun	資訊 zi'xun	true
-q	幽默 you'mo 1.2e-07		-	false	-	-	false
+q	幽默 you'mo 1.2e-07	幽默	you'mo	false	幽默 you'mo	幽默 you'mo	true
 q	輸入法 shu'ru'fa 0.25	輸入法	shu'ru'fa	false	輸入法 shu'ru'fa	輸入法 shu'ru'fa	true
 C	random-37	823
 A	Refused	MIXED_WEIGHTS
@@ -3197,15 +3209,15 @@ W	0	0
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	33	e4a63263
+B	62	b0ae769d
 b	璩囪▕ zi'xu'n 0
+b	骞介粯 you'm'o 0
+b	浣犲ソ ni'ha'o 0
 b	璩囪▕ zi'xu'n 0
+b	骞介粯 you'm'o 0
+b	浣犲ソ ni'ha'o 0
+b	骞介粯 you'm'o 0
 b	缍查殯缍茶矾 wa'ng'ji'wa'ng'lu 0
-b	浣犲ソ ni'ha'o 0
-b	璩囪▕ zi'xu'n 0
-b	骞介粯 you'm'o 0
-b	浣犲ソ ni'ha'o 0
-b	骞介粯 you'm'o 0
 D	106	6208464d
 d	杓稿叆娉� shu'ru'fa 1.2e-07
 d	璩囪▕ zi'xun 0.5
@@ -3215,20 +3227,20 @@ d	骞介粯 you'mo 0.25
 d	瑭炲韩 ciku 1.2e-07
 d	瑭炲韩 ci'ku 1
 d	缍查殯缍茶矾 wang'ji'wang'lu 1.2e-07
-q	杓稿叆娉� shu'ru'fa 1.2e-07		-	false	-	-	false
+q	杓稿叆娉� shu'ru'fa 1.2e-07	杓稿叆娉�	shu'ru'fa	false	-	-	true
 q	璩囪▕ zi'xun 0.5	璩囪▕	zi'xun	false	璩囪▕ zi'xu'n	璩囪▕ zi'xu'n	true
 q	杓稿叆娉� shu'ru'fa -0	杓稿叆娉�	shu'ru'fa	false	-	-	true
-q	骞介粯 you'mo 3.398253139827843e-05		-	false	-	-	false
-q	瑭炲韩 ci'ku 1E-3		-	false	-	-	false
-q	浣犲ソ ni'hao 3.398253139827843e-05		-	false	-	-	false
+q	骞介粯 you'mo 3.398253139827843e-05	骞介粯	you'mo	false	骞介粯 you'm'o	骞介粯 you'm'o	true
+q	瑭炲韩 ci'ku 1E-3	瑭炲韩	ci'ku	false	-	-	true
+q	浣犲ソ ni'hao 3.398253139827843e-05	浣犲ソ	ni'hao	false	浣犲ソ ni'ha'o	浣犲ソ ni'ha'o	true
 q	瑭炲韩 ci'ku 0.0013	瑭炲韩	ci'ku	false	-	-	true
 q	璩囪▕ zi'xun 0.5	璩囪▕	zi'xun	false	璩囪▕ zi'xu'n	璩囪▕ zi'xu'n	true
 q	缍查殯缍茶矾 wangjiwanglu 0.25	缍查殯缍茶矾	wangjiwanglu	false	缍查殯缍茶矾 wa'ng'ji'wa'ng'lu	缍查殯缍茶矾 wa'ng'ji'wa'ng'lu	true
-q	璩囪▕ 'zi'xun 1E-3		-	false	-	-	false
-q	骞介粯 you'mo 1.2e-07		-	false	-	-	false
+q	璩囪▕ 'zi'xun 1E-3	璩囪▕	'zi'xun	false	璩囪▕ zi'xu'n	璩囪▕ zi'xu'n	true
+q	骞介粯 you'mo 1.2e-07	骞介粯	you'mo	false	骞介粯 you'm'o	骞介粯 you'm'o	true
 q	浣犲ソ ni'hao 0.0013	浣犲ソ	ni'hao	false	浣犲ソ ni'ha'o	浣犲ソ ni'ha'o	true
 q	缍查殯缍茶矾 wang'ji'wang'lu 0.5	缍查殯缍茶矾	wang'ji'wang'lu	false	缍查殯缍茶矾 wa'ng'ji'wa'ng'lu	缍查殯缍茶矾 wa'ng'ji'wa'ng'lu	true
-q	浣犲ソ ni'hao 1E-3		-	false	-	-	false
+q	浣犲ソ ni'hao 1E-3	浣犲ソ	ni'hao	false	浣犲ソ ni'ha'o	浣犲ソ ni'ha'o	true
 q	璩囪▕ zi'xun 0.25	璩囪▕	zi'xun	false	璩囪▕ zi'xu'n	璩囪▕ zi'xu'n	true
 C	random-49	1129
 A	Refused	INITIALS
@@ -3275,12 +3287,12 @@ W	0	0
 P	0.5
 G	
 F	GB18030	false	false	false	false	false	false
-B	48	ed585e87
+B	65	d8fe6bb3
 b	的 de 0
+b	重庆 chong'qing 0
 b	你好 ni'hao 0
-b	幽默 you'mo 0
-b	西安 xi'an 0
-b	你好 ni'hao 0
+b	女儿 nv'er 0
+b	的 de 0
 b	你 ni 0.0013
 b	𠀀 ha 1.2e-07
 b	A股 A'gu 0
@@ -3294,18 +3306,18 @@ d	𠀀 ha 1.2e-07
 d	A股 A gu 0.25
 d	
 q	的 de 0	的	de	false	的 de	的 de	true
-q	重庆 chong qing 1.2e-07		-	false	-	-	false
+q	重庆 chong qing 1.2e-07	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
 q	你好 ni hao 0.5	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
-q	女儿 nv er 1.2e-07		-	false	-	-	false
+q	女儿 nv er 1.2e-07	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
 q	幽默 you mo 0.5	幽默	you mo	false	幽默 you'mo	幽默 you'mo	true
 q	西安 xi an 0.25	西安	xi an	false	西安 xi'an	西安 xi'an	true
-q	绿 lv 1E-3		-	false	-	-	false
+q	绿 lv 1E-3	绿	lv	false	绿 lv	绿 lv	true
 q	啊 a 0.0013	啊	a	false	啊 a	啊 a	true
 q	重庆 chong qing 0.25	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
 q	女儿 nv er 0.0013	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
 q	词库 ci ku 0.5	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
-q	西安 xi an 1.2e-07		-	false	-	-	false
-q	女儿 nv er 3.398253139827843e-05		-	false	-	-	false
+q	西安 xi an 1.2e-07	西安	xi an	false	西安 xi'an	西安 xi'an	true
+q	女儿 nv er 3.398253139827843e-05	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
 q	中国 zhong guo 1	中国	zhong guo	false	中国 zhong'guo	中国 zhong'guo	true
 q	好 hao 0.0013	好	hao	false	好 hao	好 hao	true
 C	random-51	172
@@ -3396,14 +3408,14 @@ W	0	0
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	52	962ad5f0
+B	89	f9772fd8
 b	詞庫 ci'ku 0
 b	資訊 zi'xun 0
-b	資訊 zi'xun 0
-b	輸入法 shu'ru'fa 0
-b	你好 ni'hao 0
-b	你好 ni'hao 0
 b	電腦 dian'nao 0
+b	資訊 zi'xun 0
+b	電腦 dian'nao 0
+b	輸入法 shu'ru'fa 0
+b	輸入法 shu'ru'fa 0
 b	你好 ni'hao 0
 D	98	857362d9
 d	# Rime dictionary
@@ -3423,11 +3435,11 @@ q		-	-	-	-
 q	資訊 zi xun Infinity	資訊	zi xun Infinity	false	-	-	true
 q	詞庫 ci ku 1.0	詞庫	ci ku	false	詞庫 ci'ku	詞庫 ci'ku	true
 q	資訊 zi xun 0.0013	資訊	zi xun	false	資訊 zi'xun	資訊 zi'xun	true
-q	電腦 dian nao 3.398253139827843e-05		-	false	-	-	false
+q	電腦 dian nao 3.398253139827843e-05	電腦	dian nao	false	電腦 dian'nao	電腦 dian'nao	true
 q	資訊 Zi'Xun 0.0013	資訊	Zi'Xun	false	資訊 zi'xun	資訊 zi'xun	true
 q	資訊 zi xun Infinity	資訊	zi xun Infinity	false	-	-	true
-q	輸入法 shu ru fa 3.398253139827843e-05		-	false	-	-	false
-q	詞庫 ci ku 1.2e-07		-	false	-	-	false
+q	輸入法 shu ru fa 3.398253139827843e-05	輸入法	shu ru fa	false	輸入法 shu'ru'fa	輸入法 shu'ru'fa	true
+q	詞庫 ci ku 1.2e-07	詞庫	ci ku	false	詞庫 ci'ku	詞庫 ci'ku	true
 q	輸入法 shu ru fa 0.5	輸入法	shu ru fa	false	輸入法 shu'ru'fa	輸入法 shu'ru'fa	true
 C	random-54	370
 A	Detected	UTF-16BE	PLAIN	TEXT_FIRST	SPACES	COUNT	11	0	0	0	0	-
@@ -3541,8 +3553,11 @@ w	的 de 0.0013
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	4	54728fd4
+B	7	218dcae3
+b	忽略 hu'lve 0
+b	黑渐层 hei'jian'ceng 0
 b	的 de 0.0013
+b	输入法 shu'ru'fa 0
 b	中国 zhong'guo 0
 b	你 ni 0.0013
 b	的 de 0.0013
@@ -3555,10 +3570,10 @@ d	中国 zhongguo 0.5
 d	你 ni 0.0013
 d	的 de 0.0013
 d	
-q	忽略 hulve 1E-3		-	false	-	-	false
-q	黑渐层 heijianceng 1.2e-07		-	false	-	-	false
+q	忽略 hulve 1E-3	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
+q	黑渐层 heijianceng 1.2e-07	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	的 de 0.0013	的	de	false	的 de	的 de	true
-q	输入法 shurufa 1E-3		-	false	-	-	false
+q	输入法 shurufa 1E-3	输入法	shurufa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	中国 zhongguo 0.5	中国	zhongguo	false	中国 zhong'guo	中国 zhong'guo	true
 q	你 ni 0.0013	你	ni	false	你 ni	你 ni	true
 q	的 de 0.0013	的	de	false	的 de	的 de	true
@@ -3718,10 +3733,10 @@ q	啊 a 0.25	啊	a	false	啊 a	啊 a	true
 q	略 lve 0.0013	略	lve	false	略 lve	略 lve	true
 q	女儿 nü'er 0.25	女儿	nü'er	false	女儿 nv'er	女儿 nv'er	true
 q	好 hao 0.25	好	hao	false	好 hao	好 hao	true
-q	绿 lü 3.398253139827843e-05		-	false	-	-	false
-q	西安 xi'an 1.2e-07		-	false	-	-	false
-q	略 lüe 3.398253139827843e-05		-	false	-	-	false
-q	略 lüe 1.2e-07		-	false	-	-	false
+q	绿 lü 3.398253139827843e-05	绿	lü	false	绿 lv	绿 lv	true
+q	西安 xi'an 1.2e-07	西安	xi'an	false	西安 xi'an	西安 xi'an	true
+q	略 lüe 3.398253139827843e-05	略	lüe	false	略 lve	略 lve	true
+q	略 lüe 1.2e-07	略	lüe	false	略 lve	略 lve	true
 q	的 de 0.25	的	de	false	的 de	的 de	true
 C	random-63	1329
 A	Refused	MIXED_WEIGHTS
@@ -3729,15 +3744,15 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	36	29f5973c
+B	68	3b3709b2
+b	词库 ci'ku 0
 b	电脑 dian'nao 0
+b	你 ni 0
 b	词库 ci'ku 0
-b	你好 ni'hao 0
-b	略 lve 0
-b	词库 ci'ku 0
-b	方案 fang'an 0
+b	测试 ce'shi 0
 b	测试 ce'shi 0
 b	忽略 hu'lve 0
+b	的 de 0
 D	69	6a3b0625
 d	ci'ku 词库 3.398253139827843e-05
 d	dian'nao 电脑 0.5
@@ -3747,21 +3762,21 @@ d	ce'shi 测试 1.2e-07
 d	hu'lve 忽略 0.0013
 d	de 的 3.398253139827843e-05
 d	
-q	ci'ku 词库 3.398253139827843e-05		-	false	-	-	false
+q	ci'ku 词库 3.398253139827843e-05	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	dian'nao 电脑 0.5	电脑	dian'nao	false	电脑 dian'nao	电脑 dian'nao	true
-q	ni 你 3.398253139827843e-05		-	false	-	-	false
+q	ni 你 3.398253139827843e-05	你	ni	false	你 ni	你 ni	true
 q	ci'ku 词库 0.0013	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	ni'hao 你好 0.0013	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
 q	lve 略 0.0013	略	lve	false	略 lve	略 lve	true
-q	a 啊 1E-3		-	false	-	-	false
-q	A'gu A股 3.398253139827843e-05		-	false	-	-	false
-q	ni'hao 你好 1E-3		-	false	-	-	false
+q	a 啊 1E-3	啊	a	false	啊 a	啊 a	true
+q	A'gu A股 3.398253139827843e-05	A股	A'gu	false	A股 A'gu	A股 A'gu	true
+q	ni'hao 你好 1E-3	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
 q	ni 你 -3	你	ni	false	你 ni	你 ni	true
-q	ni'hao 你好 1E-3		-	false	-	-	false
+q	ni'hao 你好 1E-3	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
 q	de 的 -3	的	de	false	的 de	的 de	true
 q	yin'hang 银行 0.5	银行	yin'hang	false	银行 yin'hang	银行 yin'hang	true
-q	nv'er 女儿 1.2e-07		-	false	-	-	false
-q	hao 好 1.2e-07		-	false	-	-	false
+q	nv'er 女儿 1.2e-07	女儿	nv'er	false	女儿 nv'er	女儿 nv'er	true
+q	hao 好 1.2e-07	好	hao	false	好 hao	好 hao	true
 C	random-64	47446
 A	Refused	MIXED
 W	0	0
@@ -3837,9 +3852,12 @@ w	A股 a'gu 1.2E-7
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	2	9f39a550
+B	5	c805470
 b	略 lve 1.2e-07
+b	忽略 hu'lve 0
+b	词库 ci'ku 0
 b	啊 a 0.0013
+b	A股 a'gu 0
 D	6	471805e6
 d	略 lve 1.2e-07
 d	忽略 hulve 3.398253139827843e-05
@@ -3847,11 +3865,11 @@ d	词库 ciku 1.2e-07
 d	啊 a 0.0013
 d	A股 Agu 1.2e-07
 d	
-q	略 lve 1.2e-07		-	false	-	-	false
-q	忽略 hulve 3.398253139827843e-05		-	false	-	-	false
-q	词库 ciku 1.2e-07		-	false	-	-	false
+q	略 lve 1.2e-07	略	lve	false	略 lve	略 lve	true
+q	忽略 hulve 3.398253139827843e-05	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
+q	词库 ciku 1.2e-07	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
 q	啊 a 0.0013	啊	a	false	啊 a	啊 a	true
-q	A股 Agu 1.2e-07		-	false	-	-	false
+q	A股 Agu 1.2e-07	A股	Agu	false	A股 a'gu	A股 a'gu	true
 C	random-67	106
 A	Detected	UTF-8	PLAIN	TEXT_FIRST	APOSTROPHES	LOG	8	0	0	0	0	-
 W	8	7634d23c
@@ -3954,7 +3972,7 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	99	71fd7b9c
+B	100	c019ffd3
 b	长城 chang'cheng 1008
 b	忽略 hu'lve 68
 b	银行 yin'hang 285
@@ -4078,14 +4096,14 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	45	90a0fba8
+B	64	a1f70d3b
+b	长城 chang'cheng 0
 b	方案 fang'an 0
 b	幽默 you'mo 0
 b	一\u0009yi\u00093.398253139827843e-05
-b	𠀀\u0009ha\u00090.5
-b	方案 fang'an 0
-b	绿\u0009lv\u00090.0013
 b	长城 chang'cheng 0
+b	方案 fang'an 0
+b	你好 ni'hao 0
 b	你\u0009ni\u00091E-3
 D	67	3d1efa9a
 d	长城\u0009chang cheng\u00091E-3
@@ -4096,18 +4114,18 @@ d	方案\u0009fang an\u00093.398253139827843e-05
 d	你好\u0009ni hao\u00091.2e-07
 d	你\u0009ni\u00091E-3
 d	
-q	长城\u0009chang cheng\u00091E-3		-	false	-	-	false
+q	长城\u0009chang cheng\u00091E-3	长城	chang cheng	false	长城 chang'cheng	长城 chang'cheng	true
 q	中国\u0009zhong guo\u0009NaN	中国	zhong guo NaN	false	-	-	true
 q	方案\u0009fang an\u00090.0013	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	幽默\u0009you mo\u00090.25	幽默	you mo	false	幽默 you'mo	幽默 you'mo	true
-q	一\u0009yi\u00093.398253139827843e-05		-	false	-	-	false
+q	一\u0009yi\u00093.398253139827843e-05	一	yi	false	一 yi	一 yi	true
 q	𠀀\u0009ha\u00090.5	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	词库\u0009ci ku\u00090.5	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
-q	的\u0009de\u00093.398253139827843e-05		-	false	-	-	false
+q	的\u0009de\u00093.398253139827843e-05	的	de	false	的 de	的 de	true
 q	测试\u0009ce shi\u00090.0013	测试	ce shi	false	测试 ce'shi	测试 ce'shi	true
 q	方案\u0009fang an\u00090.0013	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	你\u0009ni\u0009-0	你	ni	false	你 ni	你 ni	true
-q	的\u0009de\u00091E-3		-	false	-	-	false
+q	的\u0009de\u00091E-3	的	de	false	的 de	的 de	true
 q	你好\u0009ni hao\u000912.5	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
 q	拼音\u0009pin yin\u00090.25	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
 q	拼音\u0009pin yin\u00090.5	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
@@ -4185,7 +4203,7 @@ q	...	...	-	false	-	-	false
 q		-	-	-	-
 q	"测试" ce'shi 0.0013	"测试"	ce'shi	false	-	-	true
 q	"长城" chang'cheng 0.25	"长城"	chang'cheng	false	"长城" cha'ng'che'ng	"长城" cha'ng'che'ng	true
-q	测试 1.2e-07		-	false	-	-	false
+q	测试 1.2e-07	测试	-	false	-	-	true
 C	random-79	294
 A	Refused	MISMATCH
 W	0	0
@@ -4371,7 +4389,7 @@ W	0	0
 P	
 G	
 F	UTF-16BE	false	false	false	false	false	false
-B	80	dea69b69
+B	81	b3425cd9
 b	啊 a -9.62
 b	输入法 shu'ru'fa 0
 b	电脑 dian'nao 0
@@ -4401,7 +4419,7 @@ q	电脑 diannao -17.82	电脑	diannao	false	电脑 dian'nao	电脑 dian'nao	tru
 q	你 ni -17.86	你	ni	false	你 ni	你 ni	true
 q	输入法 shurufa -5.78	输入法	shurufa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	"幽默" you'mo -1.41	"幽默"	you'mo	false	-	-	true
-q	一\u0009yi\u000911%		-	false	-	-	false
+q	一\u0009yi\u000911%	一	yi	false	一 yi	一 yi	true
 q	𠀀 ha -13.30	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	银行 yinhang -5.38	银行	yinhang	false	银行 yin'hang	银行 yin'hang	true
 C	random-85	972
@@ -4534,8 +4552,10 @@ w	你 ni 0.25
 P	
 G	
 F	UTF-16LE	false	false	false	false	false	false
-B	3	306acd47
+B	5	fb21f7ce
 b	输入法 shu'ru'fa 0
+b	方案 fang'an 0
+b	绿 lv 0
 b	绿 lv 0
 b	你 ni 0
 D	6	cf3f7711
@@ -4546,8 +4566,8 @@ d	Lv 绿 0.5
 d	Ni 你 0.25
 d	
 q	﻿Shu'Ru'Fa 输入法 0.25	输入法	Shu'Ru'Fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	Fang'An 方案 1.2e-07		-	false	-	-	false
-q	Lv 绿 1E-3		-	false	-	-	false
+q	Fang'An 方案 1.2e-07	方案	Fang'An	false	方案 fang'an	方案 fang'an	true
+q	Lv 绿 1E-3	绿	Lv	false	绿 lv	绿 lv	true
 q	Lv 绿 0.5	绿	Lv	false	绿 lv	绿 lv	true
 q	Ni 你 0.25	你	Ni	false	你 ni	你 ni	true
 C	random-89	683
@@ -4898,12 +4918,14 @@ W	0	0
 P	0.5
 G	
 F	GB18030	false	false	false	false	false	false
-B	5	5ed9e5d0
+B	7	298aade6
 b	 ni'hao 0
 b	块猭 shu'ru'fa 0
+b	纐 you'mo 0
 b	呼悔呼隔 wang'ji'wang'lu 0
 b	块猭 shu'ru'fa 0
 b	纐 you'mo 0
+b	戈癟 zi'xun 0
 D	8	af0b6408
 d	 nihao 0.5
 d	块猭 shurufa 0.0013
@@ -4915,11 +4937,11 @@ d	戈癟 zixun 3.398253139827843e-05
 d	
 q	 nihao 0.5		nihao	false	 ni'hao	 ni'hao	false
 q	块猭 shurufa 0.0013	块猭	shurufa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
-q	纐 youmo 3.398253139827843e-05		-	false	-	-	false
+q	纐 youmo 3.398253139827843e-05	纐	youmo	false	纐 you'mo	纐 you'mo	true
 q	呼悔呼隔 wangjiwanglu 0.0013	呼悔呼隔	wangjiwanglu	false	呼悔呼隔 wang'ji'wang'lu	呼悔呼隔 wang'ji'wang'lu	true
 q	块猭 shurufa 0.25	块猭	shurufa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	纐 youmo 0.0013	纐	youmo	false	纐 you'mo	纐 you'mo	true
-q	戈癟 zixun 3.398253139827843e-05		-	false	-	-	false
+q	戈癟 zixun 3.398253139827843e-05	戈癟	zixun	false	戈癟 zi'xun	戈癟 zi'xun	true
 C	random-100	15
 A	Detected	UTF-8	PLAIN	TEXT_FIRST	APOSTROPHES	PROBABILITY	1	0	0	0	0	-
 W	1	dbc6835e
@@ -4932,7 +4954,7 @@ b	一 yi 1.2e-07
 D	2	bda221a1
 d	一 yi 1.2e-07
 d	
-q	一 yi 1.2e-07		-	false	-	-	false
+q	一 yi 1.2e-07	一	yi	false	一 yi	一 yi	true
 C	random-101	420
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -4960,13 +4982,13 @@ d
 q	﻿"你好" ni'hao 0.0013	"你好"	ni'hao	false	-	-	true
 q	"电脑" dian'nao 12.5	"电脑"	dian'nao	false	-	-	true
 q	"幽默" you'mo 0.0013	"幽默"	you'mo	false	-	-	true
-q	"长城" chang'cheng 1.2e-07		-	false	-	-	false
-q	"黑渐层" hei'jian'ceng 3.398253139827843e-05		-	false	-	-	false
-q	"你好" ni'hao 3.398253139827843e-05		-	false	-	-	false
+q	"长城" chang'cheng 1.2e-07	"长城"	chang'cheng	false	"长城" cha'ng'che'ng	"长城" cha'ng'che'ng	true
+q	"黑渐层" hei'jian'ceng 3.398253139827843e-05	"黑渐层"	hei'jian'ceng	false	-	-	true
+q	"你好" ni'hao 3.398253139827843e-05	"你好"	ni'hao	false	-	-	true
 q	"略" lve 0.5	"略"	lve	false	-	-	true
 q	"词库" ci'ku 12.5	"词库"	ci'ku	false	-	-	true
 q	"一" yi 0.25	"一"	yi	false	-	-	true
-q	"啊" a 1E-3		-	false	-	-	false
+q	"啊" a 1E-3	"啊"	a	false	-	-	true
 C	random-102	422
 A	Refused	MIXED
 W	0	0
@@ -5012,14 +5034,14 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	25	4c5ed1c2
+B	44	cca88ee9
+b	银行 yin'hang 0
 b	好 hao 0
 b	你 ni 0
-b	女儿 nv'er 0
-b	输入法 shu'ru'fa 0
-b	重庆 chong'qing 0
+b	好 hao 0
 b	方案 fang'an 0
 b	绿 lv 0
+b	银行 yin'hang 0
 b	输入法 shu'ru'fa 0
 D	47	d2919344
 d	﻿yin hang 银行 3.398253139827843e-05
@@ -5030,19 +5052,19 @@ d	'lv 绿 300
 d	银行 yinhang 1.2e-07
 d	shu'ru'fa 输入法 0.0013
 d	
-q	﻿yin hang 银行 3.398253139827843e-05		-	false	-	-	false
+q	﻿yin hang 银行 3.398253139827843e-05	银行	yin hang	false	银行 yin'hang	银行 yin'hang	true
 q	hao 好 0.0013	好	hao	false	好 hao	好 hao	true
 q	ni 你 0.5	你	ni	false	你 ni	你 ni	true
-q	hao 好 3.398253139827843e-05		-	false	-	-	false
-q	a 啊 1E-3		-	false	-	-	false
+q	hao 好 3.398253139827843e-05	好	hao	false	好 hao	好 hao	true
+q	a 啊 1E-3	啊	a	false	啊 a	啊 a	true
 q	nv er 女儿 0.5	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
 q	shu ru fa 输入法 0	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	ni 你 3.398253139827843e-05		-	false	-	-	false
-q	zhongguo 中国 3.398253139827843e-05		-	false	-	-	false
+q	ni 你 3.398253139827843e-05	你	ni	false	你 ni	你 ni	true
+q	zhongguo 中国 3.398253139827843e-05	中国	zhongguo	false	中国 zhong'guo	中国 zhong'guo	true
 q	chong qing 重庆 0.0013	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
-q	nv er 女儿 1E-3		-	false	-	-	false
-q	ni 你 3.398253139827843e-05		-	false	-	-	false
-q	ci ku 词库 1E-3		-	false	-	-	false
+q	nv er 女儿 1E-3	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
+q	ni 你 3.398253139827843e-05	你	ni	false	你 ni	你 ni	true
+q	ci ku 词库 1E-3	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
 q	ce shi 测试 0.0013	测试	ce shi	false	测试 ce'shi	测试 ce'shi	true
 q	chang cheng 长城 NaN	长城	chang cheng NaN	false	-	-	true
 C	random-104	1044
@@ -5051,14 +5073,14 @@ W	0	0
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	26	586ac090
+B	44	f3f5090
+b	迭畐 ci'ku 0
+b	迭畐 ci'ku 0
 b	纐 you'mo 0
 b	纐 you'mo 0
-b	块猭 shu'ru'fa 0
+b	戈癟 zi'xun 0
 b	呼悔呼隔 wang'ji'wang'lu 0
 b	迭畐 ci'ku 0
-b	呼悔呼隔 wang'ji'wang'lu 0
-b	呼悔呼隔 wang'ji'wang'lu 0
 b	戈癟 zi'xun 0
 D	46	38ab596c
 d	ci'ku 迭畐 1E-3
@@ -5069,19 +5091,19 @@ d	dian'nao 筿福 Infinity
 d	ci'ku 迭畐 1E-3
 d	zi'xun 戈癟 0.5
 d	
-q	ci'ku 迭畐 1E-3		-	false	-	-	false
-q	ciku 迭畐 3.398253139827843e-05		-	false	-	-	false
+q	ci'ku 迭畐 1E-3	迭畐	ci'ku	false	迭畐 ci'ku	迭畐 ci'ku	true
+q	ciku 迭畐 3.398253139827843e-05	迭畐	ciku	false	迭畐 ci'ku	迭畐 ci'ku	true
 q	you'mo 纐 0.25	纐	you'mo	false	纐 you'mo	纐 you'mo	true
 q	you'mo 纐 0.0013	纐	you'mo	false	纐 you'mo	纐 you'mo	true
 q	shu'ru'fa 块猭 1	块猭	shu'ru'fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
-q	ni'hao  1.2e-07		-	false	-	-	false
+q	ni'hao  1.2e-07		ni'hao	false	 ni'hao	 ni'hao	false
 q	wang'ji'wang'lu 呼悔呼隔 0.5	呼悔呼隔	wang'ji'wang'lu	false	呼悔呼隔 wang'ji'wang'lu	呼悔呼隔 wang'ji'wang'lu	true
-q	ni'hao  3.398253139827843e-05		-	false	-	-	false
+q	ni'hao  3.398253139827843e-05		ni'hao	false	 ni'hao	 ni'hao	false
 q	zi'xun 戈癟 0.5	戈癟	zi'xun	false	戈癟 zi'xun	戈癟 zi'xun	true
 q	dian'nao 筿福 0.5	筿福	dian'nao	false	筿福 dian'nao	筿福 dian'nao	true
 q	wang'ji'wang'lu 呼悔呼隔 0.5	呼悔呼隔	wang'ji'wang'lu	false	呼悔呼隔 wang'ji'wang'lu	呼悔呼隔 wang'ji'wang'lu	true
 q	zi'xun 戈癟 0.5	戈癟	zi'xun	false	戈癟 zi'xun	戈癟 zi'xun	true
-q	you'mo 纐 3.398253139827843e-05		-	false	-	-	false
+q	you'mo 纐 3.398253139827843e-05	纐	you'mo	false	纐 you'mo	纐 you'mo	true
 q	ci'ku 迭畐 0.0013	迭畐	ci'ku	false	迭畐 ci'ku	迭畐 ci'ku	true
 q	ci'ku 迭畐 0.25	迭畐	ci'ku	false	迭畐 ci'ku	迭畐 ci'ku	true
 C	random-105	64
@@ -5197,15 +5219,18 @@ w	词库 ci'ku 1.2E-7
 P	0.5 1.0
 G	
 F	UTF-8	false	false	false	false	false	false
-B	0	0
+B	3	a0680d4b
+b	A股 A'gu 0
+b	长城 chang'cheng 0
+b	词库 ci'ku 0
 D	4	9a360d16
 d	A'gu A股 1E-3
 d	chang'cheng 长城 1.2e-07
 d	ci'ku 词库 1.2e-07
 d	
-q	A'gu A股 1E-3		-	false	-	-	false
-q	chang'cheng 长城 1.2e-07		-	false	-	-	false
-q	ci'ku 词库 1.2e-07		-	false	-	-	false
+q	A'gu A股 1E-3	A股	A'gu	false	A股 A'gu	A股 A'gu	true
+q	chang'cheng 长城 1.2e-07	长城	chang'cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	ci'ku 词库 1.2e-07	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 C	random-109	5143
 A	Refused	UNREADABLE
 W	0	0
@@ -5298,9 +5323,11 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	5	67e513ef
+B	7	fc51f921
+b	忽略 hu'lve 0
 b	忽略 hu'lve 0
 b	方案 fang'an 0
+b	银行 yin'hang 0
 b	啊 a 1.2e-07
 b	中国 zhong'guo 0
 b	重庆 chong'qing 0
@@ -5320,10 +5347,10 @@ q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
 q	忽略 'hu'lve 0.5	忽略	'hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
-q	忽略 'hu'lve 3.398253139827843e-05		-	false	-	-	false
+q	忽略 'hu'lve 3.398253139827843e-05	忽略	'hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	方案 'fang'an 0.25	方案	'fang'an	false	方案 fang'an	方案 fang'an	true
-q	银行 'yin'hang 1E-3		-	false	-	-	false
-q	啊 a 1.2e-07		-	false	-	-	false
+q	银行 'yin'hang 1E-3	银行	'yin'hang	false	银行 yin'hang	银行 yin'hang	true
+q	啊 a 1.2e-07	啊	a	false	啊 a	啊 a	true
 q	方案 fangan 0.0013	方案	fangan	false	-	-	true
 q	中国 'zhong'guo 0.5	中国	'zhong'guo	false	中国 zhong'guo	中国 zhong'guo	true
 q	重庆 'chong'qing 0.0013	重庆	'chong'qing	false	重庆 chong'qing	重庆 chong'qing	true
@@ -5333,13 +5360,13 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	22	7e34df33
-b	绿\u0009lv\u00091.2e-07
-b	输入法 shu'ru'fa 0
+B	34	78b22160
 b	长城 chang'cheng 0
-b	啊\u0009a\u00090.25
-b	略\u0009lve\u00091
+b	重庆 chong'qing 0
+b	绿\u0009lv\u00091.2e-07
+b	你好 ni'hao 0
 b	测试 ce'shi 0
+b	A股 A'gu 0
 b	𠀀\u0009ha\u00090.0013
 b	你好 ni'hao 0
 D	36	27bdc3cc
@@ -5351,16 +5378,16 @@ d	A股\u0009A gu\u00091.2e-07
 d	𠀀\u0009ha\u00090.0013
 d	你好\u0009ni hao\u00090.5
 d	
-q	长城\u0009chang cheng\u00093.398253139827843e-05		-	false	-	-	false
-q	重庆\u0009chong qing\u00091.2e-07		-	false	-	-	false
-q	绿\u0009lv\u00091.2e-07		-	false	-	-	false
-q	你好\u0009ni hao\u00091E-3		-	false	-	-	false
+q	长城\u0009chang cheng\u00093.398253139827843e-05	长城	chang cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	重庆\u0009chong qing\u00091.2e-07	重庆	chong qing	false	重庆 chong'qing	重庆 chong'qing	true
+q	绿\u0009lv\u00091.2e-07	绿	lv	false	绿 lv	绿 lv	true
+q	你好\u0009ni hao\u00091E-3	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
 q	输入法\u0009shu ru fa\u00090.0013	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	长城\u0009chang cheng\u00090.0013	长城	chang cheng	false	长城 chang'cheng	长城 chang'cheng	true
 q	啊\u0009a\u00090.25	啊	a	false	啊 a	啊 a	true
-q	𠀀\u0009ha\u00091.2e-07		-	false	-	-	false
+q	𠀀\u0009ha\u00091.2e-07	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	方案\u0009fang an\u0009Infinity	方案	fang an Infinity	false	-	-	true
-q	电脑\u0009dian nao\u00093.398253139827843e-05		-	false	-	-	false
+q	电脑\u0009dian nao\u00093.398253139827843e-05	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
 q	好\u0009hao\u00090.0	好	hao	false	好 hao	好 hao	true
 q	银行\u0009yin hang\u00090.25	银行	yin hang	false	银行 yin'hang	银行 yin'hang	true
 q	好\u0009hao\u00090.0013	好	hao	false	好 hao	好 hao	true
@@ -5487,7 +5514,7 @@ W	0	0
 P	
 G	
 F	GB18030	false	true	false	false	false	false
-B	80	571ccf4
+B	81	5bbc19df
 b	绿\u0009lv\u00091
 b	幽默 you'mo 0
 b	𠀀\u0009ha\u0009-7.46
@@ -5692,10 +5719,15 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	3	a9417f46
+B	9	3ae8cd16
+b	A股 A'gu 0
 b	女儿 nv'er 0
+b	忽略 hu'lve 0
 b	测试 ce'shi 0
 b	输入法 shu'ru'fa 0
+b	输入法 shu'ru'fa 0
+b	略 lve 0
+b	拼音 pin'yin 0
 D	16	113b2d5d
 d	# Rime dictionary
 d	---
@@ -5711,15 +5743,15 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	A'gu A股 1.2e-07		-	false	-	-	false
+q	A'gu A股 1.2e-07	A股	A'gu	false	A股 A'gu	A股 A'gu	true
 q	nv'er 女儿 0.0013	女儿	nv'er	false	女儿 nv'er	女儿 nv'er	true
-q	hu'lve 忽略 3.398253139827843e-05		-	false	-	-	false
+q	hu'lve 忽略 3.398253139827843e-05	忽略	hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	ce'shi 测试 0.25	测试	ce'shi	false	测试 ce'shi	测试 ce'shi	true
-q	ce'shi 测试 3.398253139827843e-05		-	false	-	-	false
-q	shu'ru'fa 输入法 1.2e-07		-	false	-	-	false
+q	ce'shi 测试 3.398253139827843e-05	测试	ce'shi	false	测试 ce'shi	测试 ce'shi	true
+q	shu'ru'fa 输入法 1.2e-07	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	Shu'Ru'Fa 输入法 0.5	输入法	Shu'Ru'Fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	lve 略 1.2e-07		-	false	-	-	false
-q	pin yin 拼音 1E-3		-	false	-	-	false
+q	lve 略 1.2e-07	略	lve	false	略 lve	略 lve	true
+q	pin yin 拼音 1E-3	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
 C	random-125	1130
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -5930,21 +5962,21 @@ d	"测试" ce'shi 3.398253139827843e-05
 d	"拼音" pin'yin 1E-3
 d	"女儿" nv'er 0.5
 d	
-q	"的" de 1E-3		-	false	-	-	false
-q	"词库" ci'ku 3.398253139827843e-05		-	false	-	-	false
-q	"一" yi 1.2e-07		-	false	-	-	false
-q	"你" ni 1.2e-07		-	false	-	-	false
+q	"的" de 1E-3	"的"	de	false	-	-	true
+q	"词库" ci'ku 3.398253139827843e-05	"词库"	ci'ku	false	-	-	true
+q	"一" yi 1.2e-07	"一"	yi	false	-	-	true
+q	"你" ni 1.2e-07	"你"	ni	false	-	-	true
 q	"的" de -3	"的"	de	false	-	-	true
-q	"输入法" shu'ru'fa 1E-3		-	false	-	-	false
-q	"好" hao 1E-3		-	false	-	-	false
+q	"输入法" shu'ru'fa 1E-3	"输入法"	shu'ru'fa	false	-	-	true
+q	"好" hao 1E-3	"好"	hao	false	-	-	true
 q	"的" de 0.25	"的"	de	false	-	-	true
 q	"银行" yin'hang 0.25	"银行"	yin'hang	false	"银行" yi'n'ha'ng	"银行" yi'n'ha'ng	true
-q	"测试" ce'shi 1.2e-07		-	false	-	-	false
+q	"测试" ce'shi 1.2e-07	"测试"	ce'shi	false	-	-	true
 q	"绿" lv 0.25	"绿"	lv	false	-	-	true
-q	"的" de 3.398253139827843e-05		-	false	-	-	false
+q	"的" de 3.398253139827843e-05	"的"	de	false	-	-	true
 q	"黑渐层" hei'jian'ceng 1	"黑渐层"	hei'jian'ceng	false	-	-	true
-q	"银行" yin'hang 1.2e-07		-	false	-	-	false
-q	"绿" lv 3.398253139827843e-05		-	false	-	-	false
+q	"银行" yin'hang 1.2e-07	"银行"	yin'hang	false	"银行" yi'n'ha'ng	"银行" yi'n'ha'ng	true
+q	"绿" lv 3.398253139827843e-05	"绿"	lv	false	-	-	true
 C	random-131	57
 A	Detected	UTF-8	PLAIN	-	NONE	COUNT	2	3	0	2	3	-
 W	2	589754cd
@@ -6044,11 +6076,11 @@ W	0	0
 P	0.5
 G	
 F	GB18030	false	false	false	false	false	false
-B	10	43956b82
+B	11	435061f2
+b	A股 A'gu 0
 b	啊\u0009a\u0009-2.75
 b	忽略 hu'lve 0
 b	电脑 dian'nao 0
-b	词库 ci'ku 0
 b	拼音 pin'yin 0
 b	银行 yin'hang 0
 b	A股 A'gu 0
@@ -6062,7 +6094,7 @@ d	银行\u0009yin hang\u0009-6.44
 d	A股\u0009A gu\u0009-17.28
 d	长城\u0009chang cheng\u0009-7.33
 d	
-q	A股\u0009A gu\u000949%		-	false	-	-	false
+q	A股\u0009A gu\u000949%	A股	A gu	false	A股 A'gu	A股 A'gu	true
 q	啊\u0009a\u0009-2.75	啊	a	false	啊 a	啊 a	true
 q	忽略\u0009hu lve\u0009-5.26	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	电脑\u0009dian nao\u0009-2.75	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
@@ -6084,10 +6116,12 @@ w	黑渐层 hei'jian'ceng 1.2E-7
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	3	929eccab
+B	5	2c8a2854
+b	西安 xi'an 0
 b	词库 ci'ku 0
 b	方案 fang'an 0
 b	好\u0009hao\u00090.25
+b	黑渐层 hei'jian'ceng 0
 D	6	4a182ac7
 d	﻿西安\u0009xi an\u00093.398253139827843e-05
 d	词库\u0009ci ku\u00090.25
@@ -6095,11 +6129,11 @@ d	方案\u0009fang an\u00090.0013
 d	好\u0009hao\u00090.25
 d	黑渐层\u0009hei jian ceng\u00091.2e-07
 d	
-q	﻿西安\u0009xi an\u00093.398253139827843e-05		-	false	-	-	false
+q	﻿西安\u0009xi an\u00093.398253139827843e-05	西安	xi an	false	西安 xi'an	西安 xi'an	true
 q	词库\u0009ci ku\u00090.25	词库	ci ku	false	词库 ci'ku	词库 ci'ku	true
 q	方案\u0009fang an\u00090.0013	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	好\u0009hao\u00090.25	好	hao	false	好 hao	好 hao	true
-q	黑渐层\u0009hei jian ceng\u00091.2e-07		-	false	-	-	false
+q	黑渐层\u0009hei jian ceng\u00091.2e-07	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 C	random-136	165
 A	Detected	UTF-8	RIME	TEXT_FIRST	APOSTROPHES	PROBABILITY	5	0	0	0	0	-
 W	5	492e09ea
@@ -6132,9 +6166,9 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	𠀀 ha 3.398253139827843e-05		-	false	-	-	false
+q	𠀀 ha 3.398253139827843e-05	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	西安 xi'an 0.25	西安	xi'an	false	西安 xi'an	西安 xi'an	true
-q	西安 xi'an 1E-3		-	false	-	-	false
+q	西安 xi'an 1E-3	西安	xi'an	false	西安 xi'an	西安 xi'an	true
 q	你 ni 0.5	你	ni	false	你 ni	你 ni	true
 q	黑渐层 hei'jian'ceng 0.25	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 C	random-137	224
@@ -6208,7 +6242,7 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	true	false	false	false	false
-B	57	99e8d95b
+B	59	c306b5ad
 b	女儿 nv'er -16.7
 b	长城 chang'cheng -0.1
 b	输入法 shu'ru'fa -8.62
@@ -6600,19 +6634,19 @@ d	女儿 nü'er 0.25
 d	中国 zhong'guo 1E-3
 d	A股 A'gu 0.5
 d	
-q	﻿测试 ce'shi 1.2e-07		-	false	-	-	false
-q	一 yi 1E-3		-	false	-	-	false
+q	﻿测试 ce'shi 1.2e-07	测试	ce'shi	false	测试 ce'shi	测试 ce'shi	true
+q	一 yi 1E-3	一	yi	false	一 yi	一 yi	true
 q	长城 chang'cheng 0.25	长城	chang'cheng	false	长城 chang'cheng	长城 chang'cheng	true
 q	黑渐层 hei'jian'ceng 0.0013	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	好 Hao 0.0013	好	Hao	false	好 hao	好 hao	true
-q	你 ni 3.398253139827843e-05		-	false	-	-	false
-q	𠀀 ha 1.2e-07		-	false	-	-	false
+q	你 ni 3.398253139827843e-05	你	ni	false	你 ni	你 ni	true
+q	𠀀 ha 1.2e-07	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	忽略 hu'lüe 0.5	忽略	hu'lüe	false	忽略 hu'lve	忽略 hu'lve	true
-q	𠀀 ha 1.2e-07		-	false	-	-	false
-q	女儿 nü'er 3.398253139827843e-05		-	false	-	-	false
-q	略 lüe 3.398253139827843e-05		-	false	-	-	false
-q	啊 a 1E-3		-	false	-	-	false
-q	女儿 nü'er 1.2e-07		-	false	-	-	false
+q	𠀀 ha 1.2e-07	𠀀	ha	false	𠀀 ha	𠀀 ha	true
+q	女儿 nü'er 3.398253139827843e-05	女儿	nü'er	false	女儿 nv'er	女儿 nv'er	true
+q	略 lüe 3.398253139827843e-05	略	lüe	false	略 lve	略 lve	true
+q	啊 a 1E-3	啊	a	false	啊 a	啊 a	true
+q	女儿 nü'er 1.2e-07	女儿	nü'er	false	女儿 nv'er	女儿 nv'er	true
 q	好 hao 0.5	好	hao	false	好 hao	好 hao	true
 q	一 yi 0.0013	一	yi	false	一 yi	一 yi	true
 C	random-151	685
@@ -6621,15 +6655,15 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	22	caa719ae
+B	30	36190235
 b	啊 a 3.398253139827843e-05
+b	拼音 pin'yin 0
 b	的 de 1E-3
 b	忽略 hu'lve 0
-b	词库 ci'ku 0
-b	词库 ci'ku 0
-b	你 ni 3.398253139827843e-05
 b	电脑 dian'nao 0
+b	你好 ni'hao 0
 b	幽默 you'mo 0
+b	输入法 shu'ru'fa 0
 D	35	5f2734ec
 d	啊 a 3.398253139827843e-05
 d	拼音 pinyin 1E-3
@@ -6639,9 +6673,9 @@ d	你好 nihao 1.2e-07
 d	幽默 youmo 0.0013
 d	输入法 shurufa 1E-3
 d	
-q	啊 a 3.398253139827843e-05		-	false	-	-	false
-q	拼音 pinyin 1E-3		-	false	-	-	false
-q	的 de 1E-3		-	false	-	-	false
+q	啊 a 3.398253139827843e-05	啊	a	false	啊 a	啊 a	true
+q	拼音 pinyin 1E-3	拼音	pinyin	false	拼音 pin'yin	拼音 pin'yin	true
+q	的 de 1E-3	的	de	false	的 de	的 de	true
 q	忽略 hulve 0.25	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
 q	词库 ciku 0.25	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
 q	女儿 nver 0.5	女儿	nver	false	-	-	true
@@ -6651,7 +6685,7 @@ q	一 yi 0.5	一	yi	false	一 yi	一 yi	true
 q	A股 Agu 0.0013	A股	Agu	false	A股 a'gu	A股 a'gu	true
 q	绿 lv 0.5	绿	lv	false	绿 lv	绿 lv	true
 q	词库 ciku 0.5	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
-q	𠀀 ha 3.398253139827843e-05		-	false	-	-	false
+q	𠀀 ha 3.398253139827843e-05	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	词库 ciku 0.0013	词库	ciku	false	词库 ci'ku	词库 ci'ku	true
 q	绿 lv 0.25	绿	lv	false	绿 lv	绿 lv	true
 C	random-152	120
@@ -6981,9 +7015,9 @@ d	银行 1.2e-07
 d	输入法 0.0013
 d	
 q	忽略 12.5	忽略	-	false	-	-	true
-q	西安 1E-3		-	false	-	-	false
+q	西安 1E-3	西安	-	false	-	-	true
 q	的 0.25	的	-	false	-	-	true
-q	银行 1.2e-07		-	false	-	-	false
+q	银行 1.2e-07	银行	-	false	-	-	true
 q	输入法 0.0013	输入法	-	false	-	-	true
 C	random-162	133
 A	Refused	UNREADABLE
@@ -7064,7 +7098,7 @@ b	𠀀 ha 3.398253139827843e-05
 D	2	26836f00
 d	𠀀 ha 3.398253139827843e-05
 d	
-q	𠀀 ha 3.398253139827843e-05		-	false	-	-	false
+q	𠀀 ha 3.398253139827843e-05	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 C	random-165	820
 A	Refused	MIXED_WEIGHTS
 W	0	0
@@ -7189,7 +7223,11 @@ w	你好 ni'hao 0.0013
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	2	f9688792
+B	6	73a00ce7
+b	幽默 you'mo 0
+b	你好 ni'hao 0
+b	資訊 zi'xun 0
+b	你好 ni'hao 0
 b	資訊 zi'xun 0
 b	你好 ni'hao 0
 D	7	c666eb8c
@@ -7200,10 +7238,10 @@ d	你好\u0009ni hao\u00091E-3
 d	資訊\u0009zi xun\u00090.0013
 d	你好\u0009ni hao\u00090.0013
 d	
-q	幽默\u0009you mo\u00093.398253139827843e-05		-	false	-	-	false
-q	你好\u0009ni hao\u00091.2e-07		-	false	-	-	false
-q	資訊\u0009zi xun\u00091E-3		-	false	-	-	false
-q	你好\u0009ni hao\u00091E-3		-	false	-	-	false
+q	幽默\u0009you mo\u00093.398253139827843e-05	幽默	you mo	false	幽默 you'mo	幽默 you'mo	true
+q	你好\u0009ni hao\u00091.2e-07	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
+q	資訊\u0009zi xun\u00091E-3	資訊	zi xun	false	資訊 zi'xun	資訊 zi'xun	true
+q	你好\u0009ni hao\u00091E-3	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
 q	資訊\u0009zi xun\u00090.0013	資訊	zi xun	false	資訊 zi'xun	資訊 zi'xun	true
 q	你好\u0009ni hao\u00090.0013	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
 C	random-169	896
@@ -7251,11 +7289,11 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	97	32498edf
+B	98	be38d59b
 b	"你" ni 0.0013
 b	"好" hao -3
+b	输入法 shu'ru'fa 0
 b	"好" hao 0.0013
-b	"中国" zhong'guo 0.0
 b	"方案" fang'an -3
 b	"啊" a 0.0
 b	"略" lve 1E-3
@@ -7271,19 +7309,19 @@ d	"输入法" shu'ru'fa 0.0013
 d	
 q	"你" ni 0.0013	"你"	ni	false	-	-	true
 q	"好" hao -3	"好"	hao	false	-	-	true
-q	输入法\u0009shu ru fa\u000932%		-	false	-	-	false
+q	输入法\u0009shu ru fa\u000932%	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	"好" hao 0.0013	"好"	hao	false	-	-	true
 q	"中国" zhong'guo 0.0	"中国"	zhong'guo	false	-	-	true
 q	"词库" ci'ku 0.0013	"词库"	ci'ku	false	-	-	true
-q	"方案" fang'an 1E-3		-	false	-	-	false
-q	"方案" fang'an 1E-3		-	false	-	-	false
+q	"方案" fang'an 1E-3	"方案"	fang'an	false	-	-	true
+q	"方案" fang'an 1E-3	"方案"	fang'an	false	-	-	true
 q	"西安" xi'an 0.0013	"西安"	xi'an	false	-	-	true
-q	"一" yi 1.2e-07		-	false	-	-	false
-q	"测试" ce'shi 3.398253139827843e-05		-	false	-	-	false
-q	"幽默" you'mo 3.398253139827843e-05		-	false	-	-	false
-q	"输入法" shu'ru'fa 3.398253139827843e-05		-	false	-	-	false
+q	"一" yi 1.2e-07	"一"	yi	false	-	-	true
+q	"测试" ce'shi 3.398253139827843e-05	"测试"	ce'shi	false	-	-	true
+q	"幽默" you'mo 3.398253139827843e-05	"幽默"	you'mo	false	-	-	true
+q	"输入法" shu'ru'fa 3.398253139827843e-05	"输入法"	shu'ru'fa	false	-	-	true
 q	"方案" fang'an 0	"方案"	fang'an	false	-	-	true
-q	"西安" xi'an 3.398253139827843e-05		-	false	-	-	false
+q	"西安" xi'an 3.398253139827843e-05	"西安"	xi'an	false	-	-	true
 C	random-171	497
 A	Refused	MIXED
 W	0	0
@@ -7355,18 +7393,18 @@ d	"A股" A'gu 0.25
 d	"A股" A'gu 0.5
 d	"黑渐层" hei'jian'ceng 1.2e-07
 d	
-q	"一" yi 1E-3		-	false	-	-	false
-q	"一" yi 1.2e-07		-	false	-	-	false
+q	"一" yi 1E-3	"一"	yi	false	-	-	true
+q	"一" yi 1.2e-07	"一"	yi	false	-	-	true
 q	"绿" lv 0.25	"绿"	lv	false	-	-	true
 q	"电脑" dian'nao 0.0013	"电脑"	dian'nao	false	-	-	true
 q	"忽略" hu'lve 0.5	"忽略"	hu'lve	false	-	-	true
-q	"输入法" shu'ru'fa 3.398253139827843e-05		-	false	-	-	false
+q	"输入法" shu'ru'fa 3.398253139827843e-05	"输入法"	shu'ru'fa	false	-	-	true
 q	"长城" chang'cheng 0.0013	"长城"	chang'cheng	false	"长城" cha'ng'che'ng	"长城" cha'ng'che'ng	true
-q	"的" de 1.2e-07		-	false	-	-	false
+q	"的" de 1.2e-07	"的"	de	false	-	-	true
 q	"银行" yin'hang 0.5	"银行"	yin'hang	false	"银行" yi'n'ha'ng	"银行" yi'n'ha'ng	true
 q	"A股" A'gu 0.25	"A股"	A'gu	false	-	-	true
 q	"A股" A'gu 0.5	"A股"	A'gu	false	-	-	true
-q	"黑渐层" hei'jian'ceng 1.2e-07		-	false	-	-	false
+q	"黑渐层" hei'jian'ceng 1.2e-07	"黑渐层"	hei'jian'ceng	false	-	-	true
 C	random-173	144
 A	Detected	UTF-8	PLAIN	-	NONE	COUNT	0	12	0	0	0	NO_PINYIN
 W	0	0
@@ -7583,13 +7621,13 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	68	21b951c1
+B	104	fd34766a
 b	绿\u0009lv\u00090.0
 b	测试 ce'shi 0
 b	好\u0009hao\u00091.2e-07
 b	输入法 shu'ru'fa 0
-b	啊\u0009a\u00091E-3
 b	中国 zhong'guo 0
+b	拼音 pin'yin 0
 b	A股 A'gu 0
 b	一\u0009yi\u00091E-3
 D	107	d02e37fc
@@ -7603,17 +7641,17 @@ d	一\u0009yi\u00091E-3
 d	
 q	绿\u0009lv\u00090.0	绿	lv	false	绿 lv	绿 lv	true
 q	测试\u0009ce shi\u00090.5	测试	ce shi	false	测试 ce'shi	测试 ce'shi	true
-q	好\u0009hao\u00091.2e-07		-	false	-	-	false
+q	好\u0009hao\u00091.2e-07	好	hao	false	好 hao	好 hao	true
 q	输入法\u0009shu ru fa\u00090.0013	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	拼音\u0009pin yin\u00093.398253139827843e-05		-	false	-	-	false
-q	你好\u0009ni hao\u00093.398253139827843e-05		-	false	-	-	false
-q	忽略\u0009hu lve\u00091E-3		-	false	-	-	false
-q	黑渐层\u0009hei jian ceng\u00091.2e-07		-	false	-	-	false
-q	输入法\u0009shu ru fa\u00091E-3		-	false	-	-	false
-q	的\u0009de\u00091E-3		-	false	-	-	false
+q	拼音\u0009pin yin\u00093.398253139827843e-05	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
+q	你好\u0009ni hao\u00093.398253139827843e-05	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
+q	忽略\u0009hu lve\u00091E-3	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
+q	黑渐层\u0009hei jian ceng\u00091.2e-07	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
+q	输入法\u0009shu ru fa\u00091E-3	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
+q	的\u0009de\u00091E-3	的	de	false	的 de	的 de	true
 q	电脑\u0009dian nao\u0009-3	电脑	dian nao	false	电脑 dian'nao	电脑 dian'nao	true
-q	忽略\u0009hu lve\u00091E-3		-	false	-	-	false
-q	测试\u0009ce shi\u00091E-3		-	false	-	-	false
+q	忽略\u0009hu lve\u00091E-3	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
+q	测试\u0009ce shi\u00091E-3	测试	ce shi	false	测试 ce'shi	测试 ce'shi	true
 q	银行\u0009yin hang\u00090.25	银行	yin hang	false	银行 yin'hang	银行 yin'hang	true
 q	你\u0009ni\u00090.25	你	ni	false	你 ni	你 ni	true
 C	random-181	1435
@@ -7677,9 +7715,9 @@ d	忽略 hu'lve 3.398253139827843e-05
 d	测试 ce'shi 1E-3
 d	
 q	中国 zhong'guo 0.0013	中国	zhong'guo	false	中国 zhong'guo	中国 zhong'guo	true
-q	的 de 3.398253139827843e-05		-	false	-	-	false
-q	忽略 hu'lve 3.398253139827843e-05		-	false	-	-	false
-q	测试 ce'shi 1E-3		-	false	-	-	false
+q	的 de 3.398253139827843e-05	的	de	false	的 de	的 de	true
+q	忽略 hu'lve 3.398253139827843e-05	忽略	hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
+q	测试 ce'shi 1E-3	测试	ce'shi	false	测试 ce'shi	测试 ce'shi	true
 C	random-183	66
 A	Detected	UTF-8	RIME	TEXT_FIRST	APOSTROPHES	LOG	1	0	0	0	0	-
 W	1	a3ace01e
@@ -7711,7 +7749,7 @@ W	0	0
 P	0.5
 G	
 F	UTF-16LE	false	true	false	false	false	false
-B	61	36fd73cb
+B	62	34a37e66
 b	绿 lv 0.0
 b	西安 xi'an 159
 b	词库 ci'ku 823
@@ -7855,15 +7893,15 @@ d	输入法 1
 d	
 q	𠀀 0.0013	𠀀	-	false	-	-	true
 q	方案 0.25	方案	-	false	-	-	true
-q	的 1E-3		-	false	-	-	false
+q	的 1E-3	的	-	false	-	-	true
 q	你好 0.25	你好	-	false	-	-	true
 q	长城 0.25	长城	-	false	-	-	true
-q	中国 1E-3		-	false	-	-	false
+q	中国 1E-3	中国	-	false	-	-	true
 q	银行 0.5	银行	-	false	-	-	true
 q	好 0.0013	好	-	false	-	-	true
 q	的 300	的	-	false	-	-	true
 q	你好 12.5	你好	-	false	-	-	true
-q	词库 3.398253139827843e-05		-	false	-	-	false
+q	词库 3.398253139827843e-05	词库	-	false	-	-	true
 q	输入法 1	输入法	-	false	-	-	true
 C	random-189	852
 A	Cancelled
@@ -8065,20 +8103,20 @@ d	"略" lve 1.0
 d	"幽默" you'mo 0.5
 d	
 q	"中国" zhong'guo 0.0013	"中国"	zhong'guo	false	-	-	true
-q	"𠀀" ha 1.2e-07		-	false	-	-	false
-q	"𠀀" ha 1.2e-07		-	false	-	-	false
-q	"拼音" pin'yin 1.2e-07		-	false	-	-	false
+q	"𠀀" ha 1.2e-07	"𠀀"	ha	false	-	-	true
+q	"𠀀" ha 1.2e-07	"𠀀"	ha	false	-	-	true
+q	"拼音" pin'yin 1.2e-07	"拼音"	pin'yin	false	"拼音" pi'n'yi'n	"拼音" pi'n'yi'n	true
 q	"的" de 0.25	"的"	de	false	-	-	true
 q	"略" lve 0.25	"略"	lve	false	-	-	true
 q	"你好" ni'hao 0.0013	"你好"	ni'hao	false	-	-	true
 q	"中国" zhong'guo 0.5	"中国"	zhong'guo	false	-	-	true
 q	"你好" ni'hao 0.5	"你好"	ni'hao	false	-	-	true
-q	"好" hao 1E-3		-	false	-	-	false
+q	"好" hao 1E-3	"好"	hao	false	-	-	true
 q	"好" hao 0.5	"好"	hao	false	-	-	true
-q	"银行" yin'hang 1.2e-07		-	false	-	-	false
-q	"测试" ce'shi 3.398253139827843e-05		-	false	-	-	false
+q	"银行" yin'hang 1.2e-07	"银行"	yin'hang	false	"银行" yi'n'ha'ng	"银行" yi'n'ha'ng	true
+q	"测试" ce'shi 3.398253139827843e-05	"测试"	ce'shi	false	-	-	true
 q	"电脑" dian'nao 0.0013	"电脑"	dian'nao	false	-	-	true
-q	"拼音" pin'yin 3.398253139827843e-05		-	false	-	-	false
+q	"拼音" pin'yin 3.398253139827843e-05	"拼音"	pin'yin	false	"拼音" pi'n'yi'n	"拼音" pi'n'yi'n	true
 C	random-196	7
 A	Detected	UTF-8	PLAIN	TEXT_FIRST	APOSTROPHES	NONE	1	0	0	0	0	-
 W	1	d0f3b1f3
@@ -8212,11 +8250,15 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	4	d946a371
+B	10	f100ecdc
+b	忽略 hu'lve 0
 b	输入法 shu'ru'fa 0
 b	银行 yin'hang 0
 b	黑渐层 hei'jian'ceng 0
+b	A股 A'gu 0
+b	方案 fang'an 0
 b	拼音 pin'yin 0
+b	𠀀 ha 0
 D	11	1b59e713
 d	﻿忽略 'hu'lve 1E-3
 d	输入法 'shu'ru'fa 0.25
@@ -8226,16 +8268,16 @@ d	方案 'fang'an 1.2e-07
 d	拼音 'pin'yin 1
 d	𠀀 'ha 3.398253139827843e-05
 d	
-q	﻿忽略 'hu'lve 1E-3		-	false	-	-	false
+q	﻿忽略 'hu'lve 1E-3	忽略	'hu'lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	输入法 'shu'ru'fa 0.25	输入法	'shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	银行 'yin'hang 0.5	银行	'yin'hang	false	银行 yin'hang	银行 yin'hang	true
 q	黑渐层 'hei'jian'ceng 12.5	黑渐层	'hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
-q	长城 'chang'cheng 3.398253139827843e-05		-	false	-	-	false
-q	长城 'chang'cheng 1E-3		-	false	-	-	false
-q	A股 'A'gu 1.2e-07		-	false	-	-	false
-q	方案 'fang'an 1.2e-07		-	false	-	-	false
+q	长城 'chang'cheng 3.398253139827843e-05	长城	'chang'cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	长城 'chang'cheng 1E-3	长城	'chang'cheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	A股 'A'gu 1.2e-07	A股	'A'gu	false	A股 A'gu	A股 A'gu	true
+q	方案 'fang'an 1.2e-07	方案	'fang'an	false	方案 fang'an	方案 fang'an	true
 q	拼音 'pin'yin 1	拼音	'pin'yin	false	拼音 pin'yin	拼音 pin'yin	true
-q	𠀀 'ha 3.398253139827843e-05		-	false	-	-	false
+q	𠀀 'ha 3.398253139827843e-05	𠀀	'ha	false	𠀀 ha	𠀀 ha	true
 C	random-202	1274
 A	Refused	BINARY
 W	0	0
@@ -8328,11 +8370,15 @@ w	重庆 chong'qing 3.398253139827843E-5
 P	0.5 1.0
 G	
 F	UTF-16BE	false	false	false	false	false	false
-B	4	6490f50b
+B	12	7711b4b4
+b	黑渐层 hei'jian'ceng 0
 b	女儿 nv'er 0
 b	输入法 shu'ru'fa 0
+b	银行 yin'hang 0
 b	的 de 0
+b	方案 fang'an 0
 b	词库 ci'ku 0
+b	重庆 chong'qing 0
 D	12	c22a3791
 d	hei'jian'ceng 黑渐层 1E-3
 d	nv'er 女儿 0.5
@@ -8342,18 +8388,18 @@ d	de 的 0.0013
 d	fang'an 方案 1.2e-07
 d	ci'ku 词库 0.5
 d	chong'qing 重庆 3.398253139827843e-05
-q	﻿hei'jian'ceng 黑渐层 1E-3		-	false	-	-	false
+q	﻿hei'jian'ceng 黑渐层 1E-3	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	nv'er 女儿 0.5	女儿	nv'er	false	女儿 nv'er	女儿 nv'er	true
 q	shu'ru'fa 输入法 1.0	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	yin'hang 银行 1.2e-07		-	false	-	-	false
-q	hao 好 1E-3		-	false	-	-	false
-q	xi'an 西安 1.2e-07		-	false	-	-	false
-q	ni'hao 你好 1E-3		-	false	-	-	false
-q	nv'er 女儿 3.398253139827843e-05		-	false	-	-	false
+q	yin'hang 银行 1.2e-07	银行	yin'hang	false	银行 yin'hang	银行 yin'hang	true
+q	hao 好 1E-3	好	hao	false	好 hao	好 hao	true
+q	xi'an 西安 1.2e-07	西安	xi'an	false	西安 xi'an	西安 xi'an	true
+q	ni'hao 你好 1E-3	你好	ni'hao	false	你好 ni'hao	你好 ni'hao	true
+q	nv'er 女儿 3.398253139827843e-05	女儿	nv'er	false	女儿 nv'er	女儿 nv'er	true
 q	de 的 0.0013	的	de	false	的 de	的 de	true
-q	fang'an 方案 1.2e-07		-	false	-	-	false
+q	fang'an 方案 1.2e-07	方案	fang'an	false	方案 fang'an	方案 fang'an	true
 q	ci'ku 词库 0.5	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
-q	chong'qing 重庆 3.398253139827843e-05		-	false	-	-	false
+q	chong'qing 重庆 3.398253139827843e-05	重庆	chong'qing	false	重庆 chong'qing	重庆 chong'qing	true
 C	random-205	35
 A	Refused	UNREADABLE
 W	0	0
@@ -8484,17 +8530,17 @@ d	输入法 shu'ru'fa 1E-3
 d	你好 ni'hao 1E-3
 d	
 q	﻿𠀀 ha 0.0013	𠀀	ha	false	𠀀 ha	𠀀 ha	true
-q	𠀀 ha 3.398253139827843e-05		-	false	-	-	false
-q	略 lve 3.398253139827843e-05		-	false	-	-	false
+q	𠀀 ha 3.398253139827843e-05	𠀀	ha	false	𠀀 ha	𠀀 ha	true
+q	略 lve 3.398253139827843e-05	略	lve	false	略 lve	略 lve	true
 q	黑渐层 hei'jian'ceng 0.0013	黑渐层	hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	电脑 dian'nao 0.25	电脑	dian'nao	false	电脑 dian'nao	电脑 dian'nao	true
-q	重庆 chong'qing 1.2e-07		-	false	-	-	false
+q	重庆 chong'qing 1.2e-07	重庆	chong'qing	false	重庆 chong'qing	重庆 chong'qing	true
 q	输入法 shu'ru'fa 0.0013	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	测试 ce'shi 1.2e-07		-	false	-	-	false
+q	测试 ce'shi 1.2e-07	测试	ce'shi	false	测试 ce'shi	测试 ce'shi	true
 q	输入法 shu'ru'fa 0.5	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
 q	略 lve 0.5	略	lve	false	略 lve	略 lve	true
 q	一 yi 0.5	一	yi	false	一 yi	一 yi	true
-q	词库 ci'ku 3.398253139827843e-05		-	false	-	-	false
+q	词库 ci'ku 3.398253139827843e-05	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	词库 ci'ku 0.25	词库	ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	幽默 you'mo 0.0013	幽默	you'mo	false	幽默 you'mo	幽默 you'mo	true
 q	输入法 shu'ru'fa 1	输入法	shu'ru'fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
@@ -8524,18 +8570,18 @@ d	"迭畐" ci'ku 1E-3
 d	
 q	"戈癟" zi'xun 0.25	"戈癟"	zi'xun	false	-	-	true
 q	"块猭" shu'ru'fa 0.0013	"块猭"	shu'ru'fa	false	-	-	true
-q	"戈癟" zi'xun 1.2e-07		-	false	-	-	false
-q	"" ni'hao 3.398253139827843e-05		-	false	-	-	false
-q	"呼悔呼隔" wang'ji'wang'lu 1.2e-07		-	false	-	-	false
+q	"戈癟" zi'xun 1.2e-07	"戈癟"	zi'xun	false	-	-	true
+q	"" ni'hao 3.398253139827843e-05	""	ni'hao	false	-	"" ni'hao	false
+q	"呼悔呼隔" wang'ji'wang'lu 1.2e-07	"呼悔呼隔"	wang'ji'wang'lu	false	"呼悔呼隔" wa'ng'ji'wa'ng'lu	"呼悔呼隔" wa'ng'ji'wa'ng'lu	true
 q	"块猭" shu'ru'fa 0.25	"块猭"	shu'ru'fa	false	-	-	true
-q	"块猭" shu'ru'fa 1E-3		-	false	-	-	false
-q	"迭畐" ci'ku 3.398253139827843e-05		-	false	-	-	false
+q	"块猭" shu'ru'fa 1E-3	"块猭"	shu'ru'fa	false	-	-	true
+q	"迭畐" ci'ku 3.398253139827843e-05	"迭畐"	ci'ku	false	-	-	true
 q	"筿福" dian'nao 0.5	"筿福"	dian'nao	false	-	-	true
 q	"纐" you'mo 0.5	"纐"	you'mo	false	-	-	true
-q	"块猭" shu'ru'fa 1.2e-07		-	false	-	-	false
+q	"块猭" shu'ru'fa 1.2e-07	"块猭"	shu'ru'fa	false	-	-	true
 q	"纐" you'mo 0.25	"纐"	you'mo	false	-	-	true
 q	"纐" you'mo 0.5	"纐"	you'mo	false	-	-	true
-q	"纐" you'mo 3.398253139827843e-05		-	false	-	-	false
+q	"纐" you'mo 3.398253139827843e-05	"纐"	you'mo	false	-	-	true
 q	"戈癟" zi'xun 0.0013	"戈癟"	zi'xun	false	-	-	true
 C	random-211	53
 A	Detected	UTF-8	PLAIN	PINYIN_FIRST	APOSTROPHES	NONE	4	0	0	0	0	-
@@ -8568,7 +8614,8 @@ W	0	0
 P	0.5
 G	
 F	UTF-16LE	false	false	false	false	false	false
-B	0	0
+B	1	ed5a0a30
+b	電腦 dian'nao 0
 D	103	40fd94a1
 d	電腦 3.398253139827843e-05
 d	資訊 0.25
@@ -8578,15 +8625,15 @@ d	輸入法 0.0013
 d	你好 0.0013
 d	資訊 0.0
 d	
-q	﻿電腦 3.398253139827843e-05		-	false	-	-	false
+q	﻿電腦 3.398253139827843e-05	電腦	-	false	-	-	true
 q	資訊 0.25	資訊	-	false	-	-	true
-q	幽默 3.398253139827843e-05		-	false	-	-	false
+q	幽默 3.398253139827843e-05	幽默	-	false	-	-	true
 q	網際網路 0.0013	網際網路	-	false	-	-	true
 q	你好 12.5	你好	-	false	-	-	true
 q	你好 0.25	你好	-	false	-	-	true
-q	輸入法 3.398253139827843e-05		-	false	-	-	false
-q	幽默 1.2e-07		-	false	-	-	false
-q	你好 1E-3		-	false	-	-	false
+q	輸入法 3.398253139827843e-05	輸入法	-	false	-	-	true
+q	幽默 1.2e-07	幽默	-	false	-	-	true
+q	你好 1E-3	你好	-	false	-	-	true
 q	網際網路 0.0013	網際網路	-	false	-	-	true
 q	資訊 0.25	資訊	-	false	-	-	true
 q	電腦 0.5	電腦	-	false	-	-	true
@@ -8973,19 +9020,21 @@ w	忽略 hu'lve 3.398253139827843E-5
 P	0.5 1.0
 G	
 F	UTF-8	false	false	false	false	false	false
-B	2	9096d38a
+B	4	b3a9222c
 b	你\u0009ni\u00093.398253139827843e-05
+b	你好 ni'hao 0
 b	一\u0009yi\u00093.398253139827843e-05
+b	忽略 hu'lve 0
 D	5	5bf2c4
 d	你\u0009ni\u00093.398253139827843e-05
 d	你好\u0009ni hao\u00091E-3
 d	一\u0009yi\u00093.398253139827843e-05
 d	忽略\u0009hu lve\u00093.398253139827843e-05
 d	
-q	你\u0009ni\u00093.398253139827843e-05		-	false	-	-	false
-q	你好\u0009ni hao\u00091E-3		-	false	-	-	false
-q	一\u0009yi\u00093.398253139827843e-05		-	false	-	-	false
-q	忽略\u0009hu lve\u00093.398253139827843e-05		-	false	-	-	false
+q	你\u0009ni\u00093.398253139827843e-05	你	ni	false	你 ni	你 ni	true
+q	你好\u0009ni hao\u00091E-3	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
+q	一\u0009yi\u00093.398253139827843e-05	一	yi	false	一 yi	一 yi	true
+q	忽略\u0009hu lve\u00093.398253139827843e-05	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 C	random-226	3402
 A	Refused	ENCODING
 W	0	0
@@ -9172,13 +9221,15 @@ w	电脑 dian'nao 0.001
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	0	0
+B	2	47be9e3c
+b	中国 zhong'guo 0
+b	电脑 dian'nao 0
 D	3	3fbb290b
 d	中国 zhongguo 3.398253139827843e-05
 d	电脑 diannao 1E-3
 d	
-q	中国 zhongguo 3.398253139827843e-05		-	false	-	-	false
-q	电脑 diannao 1E-3		-	false	-	-	false
+q	中国 zhongguo 3.398253139827843e-05	中国	zhongguo	false	中国 zhong'guo	中国 zhong'guo	true
+q	电脑 diannao 1E-3	电脑	diannao	false	电脑 dian'nao	电脑 dian'nao	true
 C	random-232	168
 A	Detected	UTF-16LE	PLAIN	PINYIN_FIRST	APOSTROPHES	LOG	8	0	0	0	0	-
 W	8	5f481147
@@ -9276,12 +9327,12 @@ W	0	0
 P	0.5
 G	
 F	GB18030	false	false	false	false	false	false
-B	35	c4d66a6b
-b	迭畐 ci'ku 0
-b	戈癟 zi'xun 0
-b	 ni'hao 0
+B	60	cbe2626d
+b	块猭 shu'ru'fa 0
 b	迭畐 ci'ku 0
 b	筿福 dian'nao 0
+b	戈癟 zi'xun 0
+b	戈癟 zi'xun 0
 b	戈癟 zi'xun 0
 b	纐 you'mo 0
 b	 ni'hao 0
@@ -9294,19 +9345,19 @@ d	Wang'Ji'Wang'Lu 呼悔呼隔 NaN
 d	You'Mo 纐 0.0013
 d	Ni'Hao  0.25
 d	
-q	Shu'Ru'Fa 块猭 3.398253139827843e-05		-	false	-	-	false
+q	Shu'Ru'Fa 块猭 3.398253139827843e-05	块猭	Shu'Ru'Fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	Ci'Ku 迭畐 0.25	迭畐	Ci'Ku	false	迭畐 ci'ku	迭畐 ci'ku	true
-q	Dian'Nao 筿福 3.398253139827843e-05		-	false	-	-	false
-q	Zi'Xun 戈癟 1E-3		-	false	-	-	false
+q	Dian'Nao 筿福 3.398253139827843e-05	筿福	Dian'Nao	false	筿福 dian'nao	筿福 dian'nao	true
+q	Zi'Xun 戈癟 1E-3	戈癟	Zi'Xun	false	戈癟 zi'xun	戈癟 zi'xun	true
 q	Zi'Xun 戈癟 0.0013	戈癟	Zi'Xun	false	戈癟 zi'xun	戈癟 zi'xun	true
-q	Shu'Ru'Fa 块猭 1.2e-07		-	false	-	-	false
+q	Shu'Ru'Fa 块猭 1.2e-07	块猭	Shu'Ru'Fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	Ni'Hao  0.5		Ni'Hao	false	 ni'hao	 ni'hao	false
 q	Ci'Ku 迭畐 -3	迭畐	Ci'Ku	false	迭畐 ci'ku	迭畐 ci'ku	true
 q	Wang'Ji'Wang'Lu 呼悔呼隔 0.5	呼悔呼隔	Wang'Ji'Wang'Lu	false	呼悔呼隔 wang'ji'wang'lu	呼悔呼隔 wang'ji'wang'lu	true
 q	Zi'Xun 戈癟 0.5	戈癟	Zi'Xun	false	戈癟 zi'xun	戈癟 zi'xun	true
-q	You'Mo 纐 3.398253139827843e-05		-	false	-	-	false
+q	You'Mo 纐 3.398253139827843e-05	纐	You'Mo	false	纐 you'mo	纐 you'mo	true
 q	Shu'Ru'Fa 块猭 0.5	块猭	Shu'Ru'Fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
-q	Shu'Ru'Fa 块猭 1.2e-07		-	false	-	-	false
+q	Shu'Ru'Fa 块猭 1.2e-07	块猭	Shu'Ru'Fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	You'Mo 纐 1	纐	You'Mo	false	纐 you'mo	纐 you'mo	true
 q	Zi'Xun 戈癟 0.5	戈癟	Zi'Xun	false	戈癟 zi'xun	戈癟 zi'xun	true
 C	random-236	346
@@ -9405,13 +9456,13 @@ W	0	0
 P	0.5
 G	
 F	GB18030	false	false	false	false	false	false
-B	10	3353dd96
+B	11	78f47d80
 b	拼音 pin'yin 0
 b	电脑 dian'nao 0
 b	词库 ci'ku 0
 b	银行 yin'hang 0
-b	重庆 chong'qing 0
 b	长城 chang'cheng 0
+b	银行 yin'hang 0
 b	一 yi 0
 b	𠀀 ha 0
 D	19	aebc4e54
@@ -9512,10 +9563,13 @@ W	0	0
 P	
 G	
 F	UTF-16LE	false	false	false	false	false	false
-B	3	40a123d6
+B	6	e9afde4f
 b	啊\u0009a\u00091E-3
+b	方案 fang'an 0
 b	输入法 shu'ru'fa 0
 b	绿\u0009lv\u00091E-3
+b	A股 A'gu 0
+b	银行 yin'hang 0
 D	13	3379072a
 d	# Rime dictionary
 d	---
@@ -9531,19 +9585,19 @@ q	name: x	name:	x	false	-	-	true
 q	version: "1"		-	false	-	-	false
 q	...	...	-	false	-	-	false
 q		-	-	-	-
-q	啊\u0009a\u00091E-3		-	false	-	-	false
-q	方案\u0009fang an\u00091.2e-07		-	false	-	-	false
+q	啊\u0009a\u00091E-3	啊	a	false	啊 a	啊 a	true
+q	方案\u0009fang an\u00091.2e-07	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	输入法\u0009shu ru fa\u0009-3	输入法	shu ru fa	false	输入法 shu'ru'fa	输入法 shu'ru'fa	true
-q	绿\u0009lv\u00091E-3		-	false	-	-	false
-q	A股\u0009A gu\u00091.2e-07		-	false	-	-	false
-q	银行\u0009yin hang\u00091.2e-07		-	false	-	-	false
+q	绿\u0009lv\u00091E-3	绿	lv	false	绿 lv	绿 lv	true
+q	A股\u0009A gu\u00091.2e-07	A股	A gu	false	A股 A'gu	A股 A'gu	true
+q	银行\u0009yin hang\u00091.2e-07	银行	yin hang	false	银行 yin'hang	银行 yin'hang	true
 C	random-242	1506
 A	Refused	MIXED
 W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	60	9f444103
+B	61	4b54563f
 b	電腦 dian'nao 0
 b	資訊 zi'xun 0
 b	網際網路 wang'ji'wang'lu 0
@@ -9582,11 +9636,11 @@ W	0	0
 P	
 G	
 F	UTF-8	false	false	false	false	false	false
-B	38	d80a0aeb
+B	65	4ae96fbc
+b	长城 chang'cheng 0
+b	幽默 you'mo 0
+b	忽略 hu'lve 0
 b	一 yi 0.5
-b	"长城" chang'cheng 0.0013
-b	黑渐层 hei'jian'ceng 0
-b	略 lve 1.0
 b	长城 chang'cheng 0
 b	略 lve 3.398253139827843e-05
 b	绿 lv 1E-3
@@ -9600,15 +9654,15 @@ d	略 lve 3.398253139827843e-05
 d	绿 lv 1E-3
 d	的 de 3.398253139827843e-05
 d	
-q	长城 changcheng 1E-3		-	false	-	-	false
-q	幽默 youmo 1E-3		-	false	-	-	false
-q	忽略 hulve 3.398253139827843e-05		-	false	-	-	false
+q	长城 changcheng 1E-3	长城	changcheng	false	长城 chang'cheng	长城 chang'cheng	true
+q	幽默 youmo 1E-3	幽默	youmo	false	幽默 you'mo	幽默 you'mo	true
+q	忽略 hulve 3.398253139827843e-05	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
 q	一 yi 0.5	一	yi	false	一 yi	一 yi	true
 q	"长城" chang'cheng 0.0013	"长城"	chang'cheng	false	"长城" cha'ng'che'ng	"长城" cha'ng'che'ng	true
-q	电脑 diannao 3.398253139827843e-05		-	false	-	-	false
-q	黑渐层\u0009hei jian ceng\u00091E-3		-	false	-	-	false
+q	电脑 diannao 3.398253139827843e-05	电脑	diannao	false	电脑 dian'nao	电脑 dian'nao	true
+q	黑渐层\u0009hei jian ceng\u00091E-3	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	黑渐层 heijianceng 0.5	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
-q	黑渐层 heijianceng 3.398253139827843e-05		-	false	-	-	false
+q	黑渐层 heijianceng 3.398253139827843e-05	黑渐层	heijianceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	略 lve 1.0	略	lve	false	略 lve	略 lve	true
 q	忽略 hulve 0.0013	忽略	hulve	false	忽略 hu'lve	忽略 hu'lve	true
 q	绿 lv 0.5	绿	lv	false	绿 lv	绿 lv	true
@@ -9694,13 +9748,13 @@ q	﻿你好 1	你好	-	false	-	-	true
 q	重庆 0.5	重庆	-	false	-	-	true
 q	12 34		-	false	-	-	false
 q	略 0.0013	略	-	false	-	-	true
-q	你好 1E-3		-	false	-	-	false
+q	你好 1E-3	你好	-	false	-	-	true
 q	西安 0.25	西安	-	false	-	-	true
 q	𠀀 1.0	𠀀	-	false	-	-	true
 q	略 0.5	略	-	false	-	-	true
 q	你 0.0013	你	-	false	-	-	true
 q	幽默 0.5	幽默	-	false	-	-	true
-q	你好 3.398253139827843e-05		-	false	-	-	false
+q	你好 3.398253139827843e-05	你好	-	false	-	-	true
 q	啊 0.5	啊	-	false	-	-	true
 C	random-247	2197
 A	Refused	MIXED
@@ -9708,15 +9762,15 @@ W	0	0
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	36	1beab77f
-b	词库 ci'ku 0
+B	89	c4800c28
 b	黑渐层 hei'jian'ceng 0
 b	词库 ci'ku 0
-b	测试 ce'shi 0
+b	拼音 pin'yin 0
+b	长城 chang'cheng 0
+b	你 ni 0
 b	方案 fang'an 0
-b	黑渐层 hei'jian'ceng 0
-b	你好 ni'hao 0
 b	略 lve 0
+b	长城 chang'cheng 0
 D	95	fd8919ae
 d	'hei'jian'ceng 黑渐层 1.2e-07
 d	'ci'ku 词库 300
@@ -9726,18 +9780,18 @@ d	'fang'an 方案 1.2e-07
 d	'lve 略 0.5
 d	'chang'cheng 长城 1E-3
 d	
-q	'hei'jian'ceng 黑渐层 1.2e-07		-	false	-	-	false
+q	'hei'jian'ceng 黑渐层 1.2e-07	黑渐层	'hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	'ci'ku 词库 300	词库	'ci'ku	false	词库 ci'ku	词库 ci'ku	true
-q	'pin'yin 拼音 1E-3		-	false	-	-	false
-q	'chang'cheng 长城 1E-3		-	false	-	-	false
+q	'pin'yin 拼音 1E-3	拼音	'pin'yin	false	拼音 pin'yin	拼音 pin'yin	true
+q	'chang'cheng 长城 1E-3	长城	'chang'cheng	false	长城 chang'cheng	长城 chang'cheng	true
 q	'hei'jian'ceng 黑渐层 0.25	黑渐层	'hei'jian'ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	'ci'ku 词库 1.0	词库	'ci'ku	false	词库 ci'ku	词库 ci'ku	true
 q	'ce'shi 测试 0.5	测试	'ce'shi	false	测试 ce'shi	测试 ce'shi	true
-q	'ni'hao 你好 1.2e-07		-	false	-	-	false
-q	'zhong'guo 中国 1E-3		-	false	-	-	false
-q	'dian'nao 电脑 3.398253139827843e-05		-	false	-	-	false
+q	'ni'hao 你好 1.2e-07	你好	'ni'hao	false	你好 ni'hao	你好 ni'hao	true
+q	'zhong'guo 中国 1E-3	中国	'zhong'guo	false	中国 zhong'guo	中国 zhong'guo	true
+q	'dian'nao 电脑 3.398253139827843e-05	电脑	'dian'nao	false	电脑 dian'nao	电脑 dian'nao	true
 q	'dian'nao 电脑 300	电脑	'dian'nao	false	电脑 dian'nao	电脑 dian'nao	true
-q	'lve 略 1.2e-07		-	false	-	-	false
+q	'lve 略 1.2e-07	略	'lve	false	略 lve	略 lve	true
 q	'yin'hang 银行 0.0013	银行	'yin'hang	false	银行 yin'hang	银行 yin'hang	true
 q	'hao 好 0.25	好	'hao	false	好 hao	好 hao	true
 q	'chang'cheng 长城 NaN	长城	'chang'cheng NaN	false	-	-	true
@@ -9799,10 +9853,14 @@ W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
-B	4	e6494822
+B	8	bcee3df9
 b	一 yi 0.25
+b	测试 ce'shi 0
 b	长城 chang'cheng 0
+b	幽默 you'mo 0
 b	一 yi 1E-3
+b	拼音 pin'yin 0
+b	A股 a'gu 0
 b	A股 a'gu 0
 D	11	8a2b2224
 d	一 yi 0.25
@@ -9815,13 +9873,13 @@ d	A股 Agu 0.25
 d	
 q	一 yi 0.25	一	yi	false	一 yi	一 yi	true
 q	方案 fangan 0.0013	方案	fangan	false	-	-	true
-q	测试 ceshi 3.398253139827843e-05		-	false	-	-	false
+q	测试 ceshi 3.398253139827843e-05	测试	ceshi	false	测试 ce'shi	测试 ce'shi	true
 q	长城 changcheng 0.0	长城	changcheng	false	长城 chang'cheng	长城 chang'cheng	true
-q	幽默 youmo 1.2e-07		-	false	-	-	false
+q	幽默 youmo 1.2e-07	幽默	youmo	false	幽默 you'mo	幽默 you'mo	true
 q	方案 fangan 3.3982531398278\u000043e-05		-	false	-	-	false
-q	一 yi 1E-3		-	false	-	-	false
-q	拼音 pinyin 1.2e-07		-	false	-	-	false
-q	A股 Agu 3.398253139827843e-05		-	false	-	-	false
+q	一 yi 1E-3	一	yi	false	一 yi	一 yi	true
+q	拼音 pinyin 1.2e-07	拼音	pinyin	false	拼音 pin'yin	拼音 pin'yin	true
+q	A股 Agu 3.398253139827843e-05	A股	Agu	false	A股 a'gu	A股 a'gu	true
 q	A股 Agu 0.25	A股	Agu	false	A股 a'gu	A股 a'gu	true
 C	random-252	229
 A	Refused	MIXED
@@ -9829,11 +9887,11 @@ W	0	0
 P	
 G	
 F	GB18030	false	false	false	false	false	false
-B	10	60ab7ca0
+B	11	52fbf54a
 b	呼悔呼隔 wang'ji'wang'lu 0
 b	块猭 shu'ru'fa 0
 b	戈癟 zi'xun 0
-b	纐 you'mo 0
+b	块猭 shu'ru'fa 0
 b	块猭 shu'ru'fa 0
 b	筿福 dian'nao 0
 b	块猭 shu'ru'fa 0
@@ -9850,7 +9908,7 @@ d
 q	wangjiwanglu 呼悔呼隔 762	呼悔呼隔	wangjiwanglu	false	呼悔呼隔 wang'ji'wang'lu	呼悔呼隔 wang'ji'wang'lu	true
 q	shurufa 块猭 1075	块猭	shurufa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	zixun 戈癟 109	戈癟	zixun	false	戈癟 zi'xun	戈癟 zi'xun	true
-q	块猭\u0009shu ru fa\u000913%		-	false	-	-	false
+q	块猭\u0009shu ru fa\u000913%	块猭	shu ru fa	false	块猭 shu'ru'fa	块猭 shu'ru'fa	true
 q	youmo 纐 1876	纐	youmo	false	纐 you'mo	纐 you'mo	true
 q	zixun 戈癟 1697	戈癟	zixun	false	戈癟 zi'xun	戈癟 zi'xun	true
 q	ciku 迭畐 336	迭畐	ciku	false	迭畐 ci'ku	迭畐 ci'ku	true
@@ -10010,14 +10068,14 @@ W	0	0
 P	
 G	
 F	UTF-16LE	false	true	false	false	false	false
-B	83	9fd36423
+B	107	7afb0f0b
 b	好\u0009hao\u0009Infinity
 b	西安 xi'an 0
+b	黑渐层 hei'jian'ceng 0
 b	忽略 hu'lve 0
-b	方案 fang'an 0
-b	你\u0009ni\u00093.398253139827843e-05
-b	一\u0009yi\u00093.398253139827843e-05
+b	银行 yin'hang 0
 b	啊\u0009a\u00091E-3
+b	方案 fang'an 0
 b	你\u0009ni\u00090.25
 D	114	b5862bac
 d	好\u0009hao\u0009Infinity
@@ -10030,17 +10088,17 @@ d	你\u0009ni\u00090.25
 d	
 q	﻿好\u0009hao\u0009Infinity	好	hao Infinity	false	-	-	true
 q	西安\u0009xi an\u00090.5	西安	xi an	false	西安 xi'an	西安 xi'an	true
-q	黑渐层\u0009hei jian ceng\u00091.2e-07		-	false	-	-	false
+q	黑渐层\u0009hei jian ceng\u00091.2e-07	黑渐层	hei jian ceng	false	黑渐层 hei'jian'ceng	黑渐层 hei'jian'ceng	true
 q	忽略\u0009hu lve\u00090.5	忽略	hu lve	false	忽略 hu'lve	忽略 hu'lve	true
 q	方案\u0009fang an\u00090.5	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	中国\u0009zhong guo\u00090.0	中国	zhong guo	false	中国 zhong'guo	中国 zhong'guo	true
 q	你\u0009ni\u00090.0013	你	ni	false	你 ni	你 ni	true
-q	你\u0009ni\u00093.398253139827843e-05		-	false	-	-	false
-q	一\u0009yi\u00091E-3		-	false	-	-	false
+q	你\u0009ni\u00093.398253139827843e-05	你	ni	false	你 ni	你 ni	true
+q	一\u0009yi\u00091E-3	一	yi	false	一 yi	一 yi	true
 q	方案\u0009fang an\u00090.5	方案	fang an	false	方案 fang'an	方案 fang'an	true
 q	女儿\u0009nv er\u00090.0013	女儿	nv er	false	女儿 nv'er	女儿 nv'er	true
 q	拼音\u0009pin yin\u00090.0013	拼音	pin yin	false	拼音 pin'yin	拼音 pin'yin	true
-q	你好\u0009ni hao\u00093.398253139827843e-05		-	false	-	-	false
+q	你好\u0009ni hao\u00093.398253139827843e-05	你好	ni hao	false	你好 ni'hao	你好 ni'hao	true
 q	𠀀 ha 0	𠀀	ha	false	𠀀 ha	𠀀 ha	true
 q	中国\u0009zhong guo\u00090.5	中国	zhong guo	false	中国 zhong'guo	中国 zhong'guo	true
 C	random-259	55663
@@ -10623,12 +10681,12 @@ f	words.voice-always	<dir>
 s				2	2
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	3
+s				0	2
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-6
 f	words.added	-
 f	words.blocked	-
@@ -11180,46 +11238,46 @@ f	words.voice-always	<dir>
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	setVoice\u0009hello\u0009true
 r	false
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	setVoice\u0009吗\u0009false
 r	false
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009吗|ma
 r	
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	4
+s				0	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	5
+s				0	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	block\u0009A股|A'gu,拟|ni,hello|H'E'L'L'O
 r	A股 A'gu,拟 ni
-s		A股 A'gu,拟 ni		0	5
+s		A股 A'gu,拟 ni		0	3
 f	words.added	
 f	words.blocked	A股 A'gu\u000a拟 ni\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s		A股 A'gu,拟 ni		0	6
+s		A股 A'gu,拟 ni		0	3
 f	words.added	
 f	words.blocked	A股 A'gu\u000a拟 ni\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-13
 f	words.added	-
 f	words.blocked	-
@@ -11483,52 +11541,52 @@ f	words.voice-always	<dir>
 s				2	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009幽默|you'mo
 r	
 s				2	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009👍|hao,好|hao,你好|ni'hao
 r	👍 hao,好 hao,你好 ni'hao
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	unblock\u0009绿|lv,hello|H'E'L'L'O
 r	
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009幽默|you'mo
 r	
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	clear
 s				4	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009测试|ce'shi,hello|H'E'L'L'O,hello|H'E'L'L'O
 r	
 s				4	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	4
+s				0	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	5
+s				0	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-16
 f	words.added	-
 f	words.blocked	-
@@ -11564,40 +11622,40 @@ f	words.voice-always	<dir>
 s				3	1
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009绿|lv,👍|hao,A股|A'gu,攻势|gong'shi
 r	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi
 s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			4	1
 f	words.added	绿 lv\u000a👍 hao\u000aA股 A'gu\u000a攻势 gong'shi\u000a
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			0	2
+s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			0	1
 f	words.added	绿 lv\u000a👍 hao\u000aA股 A'gu\u000a攻势 gong'shi\u000a
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	clear
-s				1	2
+s				1	1
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	block\u0009你好|ni'hao
 r	你好 ni'hao
-s		你好 ni'hao		1	2
+s		你好 ni'hao		1	1
 f	words.added	
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009拟|ni,测试|ce'shi,"你 好"|ni'hao,拟|ni
 r	拟 ni,测试 ce'shi
-s	拟 ni,测试 ce'shi	你好 ni'hao		2	2
+s	拟 ni,测试 ce'shi	你好 ni'hao		2	1
 f	words.added	拟 ni\u000a测试 ce'shi\u000a
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s	拟 ni,测试 ce'shi	你好 ni'hao		0	3
+s	拟 ni,测试 ce'shi	你好 ni'hao		0	1
 f	words.added	拟 ni\u000a测试 ce'shi\u000a
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-17
 f	words.added	-
 f	words.blocked	-

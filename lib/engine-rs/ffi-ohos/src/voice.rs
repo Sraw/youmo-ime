@@ -279,12 +279,20 @@ impl PreviewWatch {
         }
     }
 
+    /// The selection told is the echo of something the keyboard wrote; whether that was the talk's.
+    pub fn echo(&mut self, begin: i32, end: i32) -> bool {
+        let at = self.expected.iter().position(|&e| e == (begin, end));
+        if let Some(i) = at {
+            self.expected.drain(..=i);
+        }
+        at.is_some()
+    }
+
     /// The selection now [begin]..[end], the field [empty] around it: what that did to the preview.
     pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> Option<Taken> {
         // the count is for the preview shown right after the text; any selection since may be the user's or the app's
         self.next_at = None;
-        if let Some(i) = self.expected.iter().position(|&e| e == (begin, end)) {
-            self.expected.drain(..=i);
+        if self.echo(begin, end) {
             return None;
         }
         let Some(at) = self.at else {
@@ -664,6 +672,8 @@ pub enum Turn {
         composing: String,
     },
     Commit(String),
+    /// What it would have typed, the field another's or a password from here on.
+    Untyped(String),
     /// The wave, from 0 to 1.
     Level(f32),
     /// The microphone closes.
@@ -1120,6 +1130,12 @@ impl Talk {
 
     // each op in order; a model's answer queued as the next event, after the ops already given
     fn push(&mut self, event: VoiceEvent) {
+        if let VoiceEvent::FieldInfo { same_field, password, .. } = event
+            && (!same_field || password)
+            && let Some(text) = self.run.leaving_text()
+        {
+            self.send(Turn::Untyped(String::from_utf16_lossy(&text)));
+        }
         let mut events = VecDeque::from([event]);
         while let Some(e) = events.pop_front() {
             for op in self.run.push(e) {
@@ -2386,6 +2402,36 @@ mod tests {
         assert!(turns.contains(&Turn::StopMic));
         assert!(!v.talking());
         assert_eq!(vec![("你 好".to_string(), "坏 词".to_string())], *loader.lists.lock().unwrap());
+    }
+
+    // over a selection only the layer has it: what the next field is offered
+    #[test]
+    fn told_of_another_field_it_hands_back_what_it_had_not_typed() {
+        for (same, password) in [(false, false), (true, true)] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(Engine::Base)).unwrap();
+            v.field(true, false, false);
+            talk(&mut v, 20, true);
+            till_shown(&mut v, &[Turn::Show("你好世界".into()), Turn::Status("正在听…")]);
+            v.field(same, password, false);
+            assert!(!v.leave());
+            let turns = till_end(&mut v, &mut none);
+            assert!(turns.contains(&Turn::Untyped("你好世界".into())), "{turns:?}");
+            assert!(committed(&turns).is_empty(), "{turns:?}");
+        }
+    }
+
+    // the echo of what was typed before the preview leaves the preview's own to come
+    #[test]
+    fn an_echo_of_something_else_leaves_the_previews_expected() {
+        let mut w = PreviewWatch::default();
+        w.begin("a");
+        w.wrote(2, 2, 4);
+        w.wrote(2, 4, 6);
+        assert!(!w.echo(2, 2));
+        assert_eq!(None, w.moved(4, 4, false));
+        assert_eq!(None, w.moved(6, 6, false));
+        assert_eq!(Some(Taken::Away), w.moved(2, 2, false), "a tap where the echo was");
     }
 
     #[test]

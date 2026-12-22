@@ -167,7 +167,8 @@ extension TypingUITests {
         XCTAssertTrue(tap.waitForExistence(timeout: 10))
         XCTAssertTrue(tap.isEnabled)
         tap.tap()
-        app.buttons["表情"].firstMatch.tap()
+        app.buttons["commandTab-panel"].tap()
+        app.buttons["command-emoji"].tap()
         let counted = NSPredicate(format: "label CONTAINS '设了 1 个'")
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: counted, object: app.buttons["swipeTab-pet"])],
                                       timeout: 5), .completed, app.buttons["swipeTab-pet"].label)

@@ -213,20 +213,11 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     private fun chooseCommand() {
         // voice input too: without the voice pack it opens the packs page
-        val builder = AlertDialog.Builder(ctx)
-        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = false), single = true)
-        val at = list.positionOf(command)
-        val dialog = builder
-            .setTitle(R.string.shortcut_command)
-            .setSingleChoiceItems(list, at) { d, i ->
-                command = list.commandAt(i) ?: return@setSingleChoiceItems
-                showCommand()
-                pick(commandButton)
-                d.dismiss()
-            }
-            .show()
-        // opened at the one chosen, its group's name shown over it
-        if (at > 0 && list.commandAt(at - 1) == null) dialog.listView.setSelection(at - 1)
+        CommandPicker(RustCommandGroups.of(scroll = false), command, choice = true) {
+            command = it
+            showCommand()
+            pick(commandButton)
+        }.show(AlertDialog.Builder(ctx).setTitle(R.string.shortcut_command))
     }
 
     fun chosen(): SwipeSlot? = when {

@@ -68,7 +68,8 @@ picker) and the cursor arrows (their repeat) keep their own long press; on the t
 (`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
-menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
+menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListener.togglePanel`, two fingers down by default) opens
+⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is, and shuts it. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
 in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
 `stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
 a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
@@ -178,6 +179,12 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
    its touch area under 48 dp (the user, 2026-11-17).
 6. **In the keyboard only this notice**: no `Toast` (Android 13 drops an input method's, see
    [pitfalls](pitfalls.md)), no `Snackbar`. A toast only when no keyboard is shown to say it on.
+
+What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
+field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
+field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
+A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+goes and drops the rest.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -331,10 +338,10 @@ input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's c
 `toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`: HarmonyOS's IME Kit undoes nothing)
 is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
 unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
-Every platform's command pickers (a way's, a scroll list's 加命令…) list the commands under the board crate's `shortcut::Group`s
-(编辑, 光标与选择, 面板, 输入法与键盘, 开关, 笔画; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
+Every platform's command pickers (a way's, a scroll list's 加命令…) show a tab a group, the board crate's `shortcut::Group`s
+(编辑, 光标, 面板, 键盘, 开关, 笔画声调; Android's `CommandPicker` for all its users; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
 keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
-HarmonyOS's `SwipePageDoor.commandGroups`. The pet's picker keeps its own order (`pet_stores::offered`).
+HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs (`pet_stores::offered`), 不做什么 over the tabs.
 
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
@@ -352,7 +359,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -876,12 +883,15 @@ within 250ms, the first still (0.3 key widths) and holding no key, not drawing n
 keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the port told the way (`Port::two_finger`;
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
-`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `tone_1`–`tone_4`
+`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
+what is typed left (`CommonKeyActionListener.togglePanel`), and run over the panel shuts it, `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
 reads as one. The settings pages (`GestureSettingsFragment`, iOS `GestureSettingsView`, HarmonyOS `pages/Gestures`)
 offer `two_finger::offered` (all but 划动选择, of what the platform does) and write through `two_finger::with`.
+0.8.0's test packages had down = `toolbar`: a stored text of exactly that default reads as the default now, so
+`with` writes those ways, chosen since, with `;chosen` after them.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed
@@ -890,10 +900,12 @@ Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as
 U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
-keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ up right, ˋ down right, ˇ down
-then up; straight down or leftward none) where the input method has tones (`FilterKind::in_im`), sent as the bar's
-tone key; the trail is drawn in the keys' text colour then and the candidate bar shows a small 调 (`CandidateUi.toneMark`,
-iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
+keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
+right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
+or ˋ dipping over a tenth: a ˇ with one arm short) where the input method has tones (`FilterKind::in_im`), sent as the bar's
+tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
+reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
+`CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
 above); elsewhere the list scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
@@ -1339,7 +1351,9 @@ The small boards and cells (S6). Three more families: `emoji-search` (表情搜�
 `emoji-search:off` labelled `{back}`, ⌫ `sym:BackSpace` repeating), `expanded-side` (展开候选's column: `page-up`
 and `page-down`, `action:page-up|page-down`, then ⌫ and Return with its Emoji menu; ⌫ first, above the
 pages, under the flag `backspace-top`, which `GridExpandedCandidateWindow` sets from the keyboard it opens over,
-`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop`: that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
+`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop` (each platform's reader of the scene's bytes has it, youmo-scene's
+`Scene::backspace_on_top`: HarmonyOS's `KeyboardActs.sideEnv` asks the keyboard under the page each time the column is built,
+iPhone's `KeyboardPanels.toggleExpanded` as ⌄ is tapped): that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
 笔画's and the number pad's; only this family is checked with the flag on, elsewhere it is warned of; min-app 0.7.0 either way) and `number-row` (the
 password field's bar row, ten digits `sym:0`…`sym:9`, `face="none" margin="false"`); each the keyboard's
 `drawKeysWithScene(<id>)` over its `BaseKeyboard`. A keyboard's `sceneTable` is a `SceneKeyDef.Table`: its
@@ -1898,8 +1912,22 @@ Rules for settings, all decided:
   The level shown is the nearest to what the preferences hold, each key's distance over its levels'
   span (`LevelPick` in ime-core); the level itself is not stored, so adding one can show an old odd
   value as a neighbouring level, its numbers unchanged. 键盘高度's levels are `KeyboardHeightLevels`'
-  (ime-core), as the keyboard reads 紧凑 by the same numbers. The one exception is 按键音音量: a
+  (ime-core), as the keyboard reads 紧凑 by the same numbers. Two exceptions. 按键音音量: a
   0–100 slider (0 = 系统默认), its sound played as the finger lifts, the levels it replaced gone.
+  键盘底部边距 (`ManagedPreferenceUi.BottomPadding`, `BottomPaddingPreference`): 跟随主题, 贴底 and 自己调, whose dialog
+  has a slider each way up, dp from the screen's edge. It is stored as 贴底's flag with the numbers
+  (`keyboard_bottom_flush` 1, `keyboard_bottom_padding*` N), which Android 0.7.3 already placed N dp from the edge, so a
+  backup to it keeps the place (HarmonyOS and iOS before 0.8.0 do not). A slider not moved leaves its way up where it
+  was: `keyboard_bottom_over*` M (default -1, none) keeps it M dp over the bar, whatever that turns out to be, and its N,
+  worked out over the bar last known there, is only for versions without the key. On a screen 600 dp wide the landscape
+  number is the upright keyboard's too, which the dialog says. With the flag 0 the numbers are over the navigation bar:
+  无, 少 and 多 of older versions, listed as 以前选的 till another is picked. The sums are the board crate's `keyboard_sizes`
+  (`bottom_px`: what is in the bar's place, what is over it; `kept_over_dp`: what an unmoved slider keeps;
+  `from_edge_dp`: where the sliders start; `bottom_choice`). The live preview and 确定 are Android's; HarmonyOS stores a
+  slider as it is let go, over the system's row its keyboard was last told of each way up (`system_row*`, the keyboard's
+  file). `InputView` works them out again as the bar's inset changes; the page's preview has the inset the keyboard's
+  window was last told (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot
+  draw in the system's row: `over_row_dp` takes it off.
 - **跟随主题 of the keyboard's size** (060-render-p3 T5). 键盘高度, 两侧边距 and 底部边距 have 跟随主题 first
   (`levels(..., follow =)`: a `PBool` of `AppPrefs.Keyboard`, `keyboard_*_follow_theme`, default true,
   declared in `hidden {}`): picked, it is set and the ints are removed (their defaults); a level
@@ -2383,7 +2411,7 @@ them, as a backup's bytes carry them) is moved into a directory of its own under
 next starts (beside any stash not merged yet); one that does not read is set aside in `RestoreStash.UNREADABLE`
 and told as `RestoreStash.Unreadable` (Rust's `ErrorKind.RESTORE_UNREADABLE`), which `EngineBridge.userDataFailed` says once above the keyboard. An emoji blocked in its word's reading (👍🏻 hao) is a
 line of `words.blocked` like any, its syllables not one per code point (`WordLists.blockedEntry`). Every `learn.log.unreadable[.N]` (`RecordStore.isAside`: a later build's log, or a garbled one, kept
-aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again or imported again is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet too. The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
+aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again, imported again or remembered by a table is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet and the one set aside unread (`RestoreStash.UNREADABLE`) too (`restore_stash::drop_pending`); one not deleted fails it. Every clear deletes the `.new` a write killed halfway left among the backups (`Backups::invalidate`), and one of all that is learned this install's automatic ones that do not read; one not deleted is told. A clear of the word lists deletes theirs (`words.added.new` and the like). The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
 logs (`*.user`, `*.user.told`) and `learn.table-logs-read`, the phone's own as the record is; with
 that mark (the old logs read into the record) an export without the learning leaves the old logs out
 too, and the mark goes with the record into the stash. A zip of this app from before 0.3.1 (its metadata's `versionCode`),
@@ -2399,6 +2427,11 @@ The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` it
 `engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
 the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
 what was there or takes the restored one away.
+Quick input's switches and order are an item of their own (`quickphrase-state`, `quickphrase/state.json`: `off`, the
+built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops the whole phrases item for a file of another
+name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
+`android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
+(`<name>.disable`), which 0.7.3 skips and says so.
 
 ## Permissions and privacy
 

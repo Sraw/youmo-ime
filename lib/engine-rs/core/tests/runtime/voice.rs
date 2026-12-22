@@ -545,3 +545,26 @@ fn after_its_undo_the_next_word_typed_there_replaces_nothing() {
         assert_eq!((text(&second.word).as_str(), second.replaces), ("徐靖", None));
     });
 }
+
+// one the user had added before is no word of the prompt's to take off, its 总是换 is
+// @Uat("VO-44")
+#[test]
+fn a_word_added_before_stays_when_another_takes_its_place() {
+    for undone in [false, true] {
+        world().run(|e| {
+            assert!(e.add_word("徐婧", "xu jing"));
+            started(e);
+            let first = xu_jing(e).expect("asked");
+            assert_eq!((first.always, first.added), (true, true));
+            assert!(e.voice_remember(&first));
+            if undone {
+                e.voice_forget(&first);
+            }
+            deleted(e, 2);
+            let second = typed_again(e, "我找", "xujing", "徐靖", true).expect("asked");
+            assert_eq!(second.replaces, (!undone).then(|| u16s("徐婧")));
+            assert!(e.voice_remember(&second));
+            assert_eq!(marked(e), [("徐婧".into(), false), ("徐靖".into(), second.always)], "undone: {undone}");
+        });
+    }
+}

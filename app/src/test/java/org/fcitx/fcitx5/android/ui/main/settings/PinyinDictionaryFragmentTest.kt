@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries.Unread
+import org.fcitx.fcitx5.android.data.pinyin.PinyinDictManager
 import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.learn.LearningFiles
@@ -21,6 +22,7 @@ import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +50,24 @@ class PinyinDictionaryFragmentTest {
         }
         // u32 0 syllables; 1 word of a's (0) and ai's (1) syllables, "鲸园", 2 bytes more: its count
         assertEquals(listOf("鲸园 a'ai 120"), got)
+    }
+
+    // 3 MB of 360,000 words, each read out at 64 syllables: past the text a cell dictionary makes
+    // @Uat("WD-14z3")
+    @Test
+    fun aCellDictionaryOfTooMuchTextForTheUserDictionaryIsRefusedInTheUsersWords() {
+        val scel = ByteArray(0x1540).also {
+            byteArrayOf(0x40, 0x15, 0, 0, 0x44, 0x43, 0x53, 0x01, 0x01, 0, 0, 0).copyInto(it)
+            it[0x120] = 6
+        } + le(1, 0, 0, 12) + "zhuang".toByteArray(Charsets.UTF_16LE)
+        val word = le(2, 0x4eac, 0)
+        val words = ByteArray(word.size * 60_000) { word[it % word.size] }
+        val group = le(60_000, 128, *IntArray(64)) + words
+        val bytes = ByteArray(scel.size + 6 * group.size)
+        scel.copyInto(bytes)
+        repeat(6) { group.copyInto(bytes, scel.size + it * group.size) }
+        val e = assertThrows(PinyinDictManager.Refusal::class.java) { scelLines(bytes) }
+        assertEquals(DictionaryFormat.Reason.TOO_LARGE, e.reason)
     }
 
     // 16-bit little-endian values, but the first two: a u32 0, the table's size

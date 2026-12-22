@@ -188,7 +188,7 @@ class SkinFormatsTest {
 
     @Test
     fun aKeyboardFontPastTheLimitIsLeftOut() {
-        // one font past SkinLimits.MAX_FONT_BYTES is left out and the text note said
+        // one font past SkinLimits.MAX_FONT_BYTES is left out, and said
         val rows = listOf(
             Triple("FlorisBoard's @font", { floris() }, "fonts/moss.ttf"),
             Triple("Sogou's TYPEFACE", { sogou() }, "default/font.ttf"),
@@ -200,7 +200,7 @@ class SkinFormatsTest {
             files[font] = ByteArray(SkinLimits.MAX_FONT_BYTES + 1)
             val c = convert(files)
             assertFalse(c.themeXml.contains("<font "), "$why: past the limit")
-            assertTrue(SkinNote.TEXT_SIZE in c.notes, "$why: said")
+            assertTrue(SkinNote.FONT in c.notes, "$why: said")
         }
     }
 

@@ -7,14 +7,15 @@ protocol Pasteboard {
     var changeCount: Int { get }
     /// Each item's.
     var types: [[String]] { get }
-    func text() -> ClipTake.Copy
+    /// Read where its file is [most] bytes at most, else `.long`.
+    func text(most: Int) -> ClipTake.Copy
 }
 
 /// The pasteboard read for the clipboard's panel: as the user opens it, to keep what was copied since, or taps 粘贴.
 final class ClipTake {
     enum Copy: Equatable {
         case text(String)
-        /// Over [most]: not made a string of.
+        /// Over the bytes asked for: not made a string of.
         case long
         /// Not allowed, or no text.
         case none
@@ -51,6 +52,9 @@ final class ClipTake {
 
     /// UTF-16 units, the crate's MAX_TEXT, and the bytes that many take at most, with room for a mark.
     static let most = 100_000, mostBytes = 3 * most + 16
+    /// A paste is typed whole up to a file of 1 MB, a few hundred thousand characters as Android's: its bytes, the string
+    /// and the field's copy add some 5 MB to the keyboard's ~45 at the peak. Over [most] it is not kept.
+    static let pasteBytes = 1 << 20
 
     private enum Found {
         case secret, notText, changed
@@ -201,7 +205,7 @@ final class ClipTake {
     func opened() {
         let count = board.changeCount
         guard !gone, !reading, !host.password(), host.keeps(), count != host.seen(), count != host.trying() else { return }
-        read { [host] found, count in
+        read(typing: false) { [host] found, count in
             guard case .copy(let copy) = found else { return }
             guard case .text(let text) = copy else {
                 host.saw(count)
@@ -224,7 +228,7 @@ final class ClipTake {
         } else if reading {
             host.say("正在读剪贴板")
         } else {
-            read { [host] found, count in
+            read(typing: true) { [host] found, count in
                 guard !host.password() else { return }
                 switch found {
                 case .secret: host.say("这段内容标了保密，键盘不读，请用系统的粘贴")
@@ -235,18 +239,18 @@ final class ClipTake {
                 case .copy(.slow): host.say("剪贴板一直没读出，请用系统的粘贴")
                 case .copy(.text(let text)):
                     host.type(text)
-                    if !host.keeps() || host.keep(text) != .failed { host.saw(count) }
+                    if !host.keeps() || text.utf16.count > Self.most || host.keep(text) != .failed { host.saw(count) }
                     host.done()
                 }
             }
         }
     }
 
-    private func read(_ then: @escaping (Found, Int) -> Void) {
+    private func read(typing: Bool, _ then: @escaping (Found, Int) -> Void) {
         reading = true
         away { [weak self, back, board, host] in
             let count = board.changeCount
-            let found = Self.look(board, count, host.tries)
+            let found = Self.look(board, count, host.tries, typing: typing)
             back {
                 guard let self, !self.gone else { return }
                 self.reading = false
@@ -255,15 +259,15 @@ final class ClipTake {
         }
     }
 
-    private static func look(_ board: Pasteboard, _ count: Int, _ tries: (Int?) -> Void) -> Found {
+    private static func look(_ board: Pasteboard, _ count: Int, _ tries: (Int?) -> Void, typing: Bool) -> Found {
         let types = board.types
         if isSecret(types) { return .secret }
         guard isText(types) else { return .notText }
         tries(count)
         defer { tries(nil) }
-        var copy = board.text()
+        var copy = board.text(most: typing ? pasteBytes : mostBytes)
         if case .text(let text) = copy {
-            if text.isEmpty { copy = .none } else if text.utf16.count > most { copy = .long }
+            if text.isEmpty { copy = .none } else if !typing, text.utf16.count > most { copy = .long }
         }
         // another copy, maybe a password's, was made while the system asked
         if board.changeCount != count { return .changed }

@@ -202,6 +202,16 @@ impl<'a> EnglishData<'a> {
         length_a.cmp(&length_b)
     }
 
+    /// The words with [key], however written.
+    pub fn spelt(&self, key: &[u16]) -> Vec<i32> {
+        let (mut from, mut to) = (0, self.keyed());
+        while from < to {
+            let mid = from + (to - from) / 2;
+            if self.key_at(mid).as_slice() < key { from = mid + 1 } else { to = mid }
+        }
+        (from..self.keyed()).take_while(|&r| self.key_at(r) == key).map(|r| self.keyed_word(r)).collect()
+    }
+
     /// [text]'s id, or `NO_WORD`.
     pub fn id(&self, text: &[u16]) -> i32 {
         self.index().find(&self.vocabulary, text)

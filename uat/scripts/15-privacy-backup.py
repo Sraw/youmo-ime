@@ -923,3 +923,4 @@ case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参�
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
 case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)
+case("PR-118", needs="manual:恢复、退回以后看学到的、导入的词还在；规则由 Rust 的测试断言")(lambda d: None)

@@ -52,9 +52,9 @@
 
 ### TBL-08 [P1] 五笔 z 键拼音反查
 - **前提**：B0-五笔。
-- **操作**：点 z，再点 n i。
-- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。
-- **JVM**：`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
+- **操作**：点 z，再点 n i。清空，点 z w o d e，选「我」（编码行「我de」），把光标移到「我」后面点 ⌫，再把光标移回最后，点一下 ⌫。
+- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。第一下 ⌫ 只撤销「我」这次选择，编码行又是 wo de；移回最后的那一下只删掉 e，剩 wo d。
+- **JVM**：Rust `a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after`（撤销选择的 ⌫ 不多删字母，回车上屏的字母也一个不少）、`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
 
 ### TBL-09 [P1] 五笔 z 是万能键
 - **前提**：B0-五笔。
@@ -212,9 +212,9 @@
 
 ### TBL-48 [P1] 码表打字时回车键写「确定」
 - **前提**：B0-五笔。
-- **操作**：看回车键；点 g g g，看回车键（截图）；点回车。切到拼音，点 n i，看回车键。
-- **预期**：没打字时是 ↵；打了 ggg 回车键写「确定」，点它框里是"ggg"（照旧按原码上屏）。拼音里打字时还是 ↵。
-- **JVM**：`TablesKeysUatTest.returnSaysConfirmWhileATableHasACode`（五笔打字时「确定」、点它发回车，拼音不变，Roborazzi 金图）；设备上不跑。
+- **操作**：看回车键；点 g g g，看回车键（截图）；折叠或展开手机，再看回车键；点回车。切到拼音，点 n i，看回车键。
+- **预期**：没打字时是 ↵；打了 ggg 回车键写「确定」，折叠后还是「确定」，点它框里是"ggg"（照旧按原码上屏）。拼音里打字时还是 ↵。
+- **JVM**：`TablesKeysUatTest.returnSaysConfirmWhileATableHasACode`（五笔打字时「确定」、点它发回车，拼音不变，Roborazzi 金图）、`confirmStaysThroughAFoldWithTheCode`（折叠后还是「确定」）；设备上不跑。
 
 ### TBL-49 [P2] 五笔按键显示键名或全部字根，长按看大图
 - **前提**：B0-五笔；再添加 **仓颉**。
@@ -489,7 +489,7 @@
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
 - **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
-- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
+- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion`（0.7.3 里在拼音里忘掉过的词：码表里记住的照旧成你的词，词库里的不算删掉、照旧能再学会，自己的词删掉的还是删掉的；读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
 
 ### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
 - **前提**：B0-五笔。空框。
@@ -550,3 +550,33 @@
 - **操作**：点 u g a 选「開」，点 w g l j 选「會」，点 `，`；打开 **用户词库** 看「自动学到的词」；回测试页点 u g w g 看候选。
 - **预期**：「自动学到的词」里没有「开会」，也没有「開會」；u g w g 的候选里没有「開會」。
 - **JVM**：Rust `a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users`（码表里有的繁体词照旧在它的编码下算选了一次）；设备上手工跑。
+
+### TBL-116 [P1] 笔画：回车上屏的笔画删掉以后，前面学到的词还在
+- **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
+- **操作**：用分词打 乛丿一乛丨一 分词 一丨一乛丿丶，选「好拟」；接着打 一丨，按回车（框里是「好拟一丨」）；按两次 ⌫，再打一画 一；打开 **用户词库** 看「自动学到的词」。
+- **预期**：「好拟」还在。按四次 ⌫（「好拟」也删掉）再打一画，「好拟」不在了。
+- **JVM**：Rust `strokes_put_in_by_enter_and_deleted_leave_the_word_before_them_learned`。
+
+### TBL-117 [P1] 笔画分词打到一半放进符号：没见过的字不连成你的词
+- **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
+- **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★。
+- **预期**：两遍框里都是「好」加第二个字再加 ★。第一遍不学成词；第二遍（第二个字的候选看见过）学成「好拟」。
+- **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+
+### TBL-118 [P1] 五笔拼音：带 z 的拼音不当万能键，选过的往前排
+- **前提**：B0-五笔拼音。空框；没学过东西。
+- **操作**：打 z a i 看候选；选「在」两次；再打 z a i，长按第一个。打 z h o n g，选「重」两次，再打一遍。
+- **预期**：z a i 的拼音候选（再、在……）排在陈、礴等五笔猜出来的字前面；选过两次后「在」第一，长按菜单有 **固定首位**、**往后排**、**屏蔽**。z h o n g 选过两次后「重」第一。
+- **JVM**：Rust `a_z_in_what_pinyin_spells_is_a_letter_not_the_wildcard`、`a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint`。
+
+### TBL-119 [P2] 码表滑行：点另一个打满就上屏的读法，后面照样有联想
+- **前提**：B0-五笔，**在键上划** 选 **滑行输入**，**联想** 开。空框。
+- **操作**：划一个编码，点第一个候选后面那个编码打满、只有它一个的词；再把同一个词用编码敲出来。
+- **预期**：两次上屏后的联想、表情一样；词只记一次。点完马上按空格，照常打出空格（编码敲满自动上屏后 1 秒内的空格仍被吃掉）。
+- **JVM**：Rust `another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is`、`a_space_after_another_reading_tapped_is_the_users_own`。
+
+### TBL-120 [P2] 拼 开着时滑行按拼音查
+- **前提**：B0-自然码，**在键上划** 选 **滑行输入**。空框。
+- **操作**：点 **拼**，划 h-a-o；再划一个音节；再点 **拼** 关掉，划 h-a-o。
+- **预期**：拼 开着时编码行是 `拼 hao`，候选有「好」并带自然码编码；接着划先上屏第一个候选。关掉后按自然码的编码读。
+- **JVM**：Rust `a_glide_with_the_pinyin_key_on_is_read_as_pinyin`。

@@ -153,6 +153,7 @@
 - **操作**：**主题 → 新增主题** 选 `uat-skin.bds`，看确认框，点 **导入**；在主题列表里点它，回测试页看键盘，按住空格和一个字母看键；**大小与样式** 的 **键盘高度** 选 **紧凑** 再看，再改回 **标准**。**新增主题** 选脚本用同样的文件另打的 `uat-skin-mac.zip`（像 macOS 访达压缩一个文件夹那样：文件都在一个顶层文件夹里，带 `__MACOSX/` 和 `._` 开头的项），看到确认框后按返回。再 **新增主题** 选 `uat-bad.ssf`。
 - **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。
 - 另：环境变量 `UAT_SKINS=<目录>` 指向一批真皮肤（`.bds`、`.bdi`、`.ssf`、同文的 `.yaml`、FlorisBoard 的 `.flex`、装着它们的 `.zip`，不进仓库）时，每个都导入一次：收下的选用后截 26 键、九键、符号面板三张图，再删掉；拒绝的截下提示。图要人看，脚本只查导入成没成。
+- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。
 - **iOS**：`youmo-themes` 的 `tests/import.rs`（同一份 Rust 转换，同文的转成主题，坏的、不支持的说清原因）、`ThemesTests.testTheSkinCodec`。
 
 ### ST-35 [P1] App 里不做主题：新增主题导入或去网页制作，长按看信息、导出或删除
@@ -193,14 +194,27 @@
 
 ### ST-11 [P1] 两侧边距、底部边距
 - **前提**：B0-设置，**大小与样式**。
-- **操作**：**键盘两侧边距** 选"宽"，**键盘底部边距** 选"多"；回测试页看。
+- **操作**：**键盘两侧边距** 选"宽"，**键盘底部边距** 选"自己调"、竖屏调到 70；回测试页看。
 - **预期**：键盘左右和下面多出空白，键变窄、整体上移。
-- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距多时下面留白）；设备上不跑。
+- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距自己调到 70 时键离底边 70 dp）；设备上不跑。
 
 ### ST-39 [P1] 底部边距：贴底
 - **前提**：B0-设置，**大小与样式**；系统导航栏（手势条或三键）在。
-- **操作**：**键盘底部边距** 选"贴底"，看本页预览键盘下方；回测试页看；再选回"无"，看预览。
-- **预期**："贴底"时键盘不再给导航栏留位置，整体下移导航栏那么高（三键导航时最下一排键被导航栏盖住，是这一项的代价）；本页预览键盘下方也少了导航栏那么高的空白；选回"无"后键盘回到原位，预览下方的空白回来。
+- **操作**：**键盘底部边距** 选"贴底"，看本页预览键盘下方；回测试页看；再选回"跟随主题"，看预览。
+- **预期**："贴底"时键盘不再给导航栏留位置，整体下移导航栏那么高（三键导航时最下一排键被导航栏盖住，是这一项的代价）；本页预览键盘下方也少了导航栏那么高的空白；选回"跟随主题"后键盘回到原位，预览下方的空白回来。预览下方的空白和测试页里键盘下方的一样高（三键、手势条、手势条隐藏）。
+- **JVM**：`KeyboardAreaTest.thePreviewLeavesTheRoomTheKeyboardsOwnWindowWasTold`、`aBarReportedBeforeTheNavigationChangedIsNoGuide`；`ImeRoomViewTest.theKeyboardTellsTheSettingsPageOfTheBarUnderIt`（预览用键盘窗口最近一次收到的导航栏高度，导航方式变了就不再用）。
+
+### ST-402 [P1] 底部边距：自己调
+- **前提**：B0-设置，**大小与样式**；系统导航栏在。
+- **操作**：**键盘底部边距** 选"自己调"：先不动滑块看两个数；竖屏拖到 80，看预览，点取消；再进来拖到 80，点确定；回测试页看，横过来看，再转回来；键盘开着时在系统设置里换导航方式（三键、手势），回来看；单手、分体、悬浮各看一次；再进"自己调"点 **默认**。
+- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；一条都没拖就点确定，横竖键盘都不动；确定后竖屏的键离屏幕底边 80 dp，没拖过的横屏还在原处；横着打开这个对话框能上下滚、两条滑块都够得着；平板和展开的折叠屏上写着竖着、横着都用「横屏」那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。
+- **JVM**：`BottomPaddingPreferenceTest.theSlidersStartAtTodaysPlaceAndWriteOnlyOnOk`、`nothingMovedNothingMoves`、`theWayUpWhoseSliderWasNotMovedStaysWhereItIs`、`turnedTheLandscapeSliderStartsWhereTheKeysAre`、`onAWideScreenTheDialogSaysWhichSliderActs`、`theDialogScrollsAndEachSliderSaysWhichItIsAndWhere`；`KeyboardAreaTest.theSlidersStartWhereTheKeysAre`、`onAWideScreenEachSliderStartsAtItsOwnNumber`、`theSliderOfTheOtherWayUpStartsOverTheBarSeenThere`、`aDraggedSliderShowsInThePreviewAndIsNotKept`；`ImeRoomViewTest.fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar`（全键盘、单手，导航栏 48、24、0 dp）；`ThemePrefsTest.theBottomPaddingIsFlushOrTheUsersOwnDistance`；board `keyboard_sizes`。
+
+### ST-403 [P1] 底部边距：以前选的无、少、多
+- **前提**：装 0.7.3，**键盘底部边距** 选"多"，量键盘位置。
+- **操作**：覆盖安装这一版，看键盘和设置；再选"贴底"。没改过这一项的手机也覆盖安装一次。
+- **预期**：键盘位置和升级前一样；设置里写"以前选的：多"。选了"贴底"后列表里不再有它。没改过的是"跟随主题"，键盘不动。这一版的备份恢复到 0.7.3：自己调的位置一样，设置里显示成最近的一档。
+- **JVM**：`ImeRoomViewTest.whatOlderVersionsStoredStaysWhereItWas`；`BottomPaddingPreferenceTest.anOldStepIsNamedTillAnotherIsPicked`。
 
 ### ST-12 [P1] 按键边框、间距、圆角跟着主题
 - **前提**：B0-设置；"下载"里有两个主题文件，都从仓库的测试主题做：解开 `web/theme-maker/test/testdata/from-app.theme`，把 `from-app.json` 里的 `name` 和所有文件名里的 `from-app` 都换成新名字（json 里对文件的引用一起换；两个主题有同名文件时后导入的被拒），json 也改成 `<新名字>.json`，按下面改字段，再把这些文件放在 zip 顶层打包成 `<新名字>.theme`（例如 `python3 -c` 里用 `zipfile` 读改写，和 `uat/scripts/14-settings.py` 的 `push_theme` 一样）。`flat.theme`：`keys.blocks` 改成 `false`；`loose-square.theme`：`keys.blocks` 留 `true`，`keys.gap` 四项都改成 24（最大），`keys.radiusDp` 改成 0。
@@ -218,7 +232,7 @@
 - **前提**：B0-设置；"下载"里放三个主题文件，都从 `web/theme-maker/test/testdata/` 来：`from-app-2.1.theme` 原样；`newer.theme` 是 `from-app.theme` 解开后把 `from-app.json` 里的 `"version":"3.0"` 改成 `"version":"9.0"`、改名 `newer.json` 再打包；`missing.theme` 是 `from-app.theme` 删掉 `from-app-portrait.png` 后再打包。
 - **操作**：**主题 → 新增主题** 依次导入 `newer.theme`、`missing.theme`、`from-app-2.1.theme`，每次看提示和主题列表。
 - **预期**：`newer.theme` 提示「这个主题是更新版本的幽默输入法做的（主题格式 9.0），更新输入法后才能用」，`missing.theme` 提示「主题缺少它用到的文件：from-app-portrait.png」，两次主题列表都不多出主题；`from-app-2.1.theme` 导入成功，列表里多一个「old」，选用后键盘照常画出它的图。
-- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；设备上不跑。
+- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；选择器太多、一个元素的属性太多、场景和状态乘起来太多的 `theme.xml` 由 keyboard-scene `XmlTest.aThemeOfMoreSelectorsThanAnyHasIsRefused`、`XmlTest.anElementOfMoreAttributesThanAnyHasIsRefused`、`BlankKeysTest.manySelectorsInManyScenesAndStatesAreRefusedBeforeTheyAreAsked` 查，都是马上拒绝；设备上不跑。
 
 ### ST-55 [P2] 已装的主题缺了图片或字体：不列出，提示一次
 - **前提**：B0-设置；"下载"里放 `web/theme-maker/test/testdata/from-app.theme`，**主题 → 新增主题** 导入它（列表里多一个主题）。
@@ -1245,6 +1259,7 @@
   - 导入后布局列表里没有这两块，键盘还是 App 自带的键位；
   - 长按这个主题 → **信息**，最低版本没有因为键位变成 0.6.3。
 - **JVM**：`SkinImportUatTest.skinLayoutsAreOfferedUncheckedAndLeftOut`（确认框列出两块、主题目录里没有 `layouts/`、`min-app="0.6.0"`）、`ThemeImportLayoutsTest.aSkinsKeyboardsAreOfferedUntickedAndLeftOut`（勾选框的初值）；设备上不跑。
+- **iOS**：确认框里没有 **一起导入**，键位不带过来，「以下没有转过来」里写「按键的位置和大小」：`youmo-engine-ios` 的 `themes::layout_tests::a_skins_keys_are_said_to_be_left_out`。
 
 ### ST-206 [P1] 皮肤的键位：勾上以后
 <!-- dev/design/063-skin-import §4 -->
@@ -1649,6 +1664,24 @@
 - **鸿蒙**：单测 `harmony/entry/src/test/PrivacyLink.test.ets` 的 `theHostedStatementElseGitHubs`（托管的隐私声明；调用出错、没有托管、只有用户协议、链接为空时退回 GitHub）；托管链接只能在真机上的上架包里看。
 
 
+### ST-405 [P1] iOS：关于页的 ICP 备案号
+- **前提**：B0，iOS。
+- **操作**：**关于**，滑到页面最下面。再用带备案号的包（`project.yml` 的 `YoumoICPNumber` 填了号；测试包用启动参数 `-icpNumber 京ICP备12345678号-1A`）打开 **关于**，滑到最下面，点那一行。
+- **预期**：没填备案号时，「反馈问题」下面什么都没有。填了时最下面居中一行小字「ICP备案号：京ICP备12345678号-1A」，点它离开 App，Safari 打开 https://beian.miit.gov.cn/ 。键盘里没有这一行，也没有任何能打开网页的地方。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAboutFilingNumber；有没有、写法由单测 AboutTests 断言。
+
+### ST-407 [P2] iOS：关于页的源代码指向这一版的标签
+- **前提**：App Store 的包（`ios/tools/release.sh sign` 出的，提交上有标签 `ios-v<版本>-<构建号>`，已推到 GitHub）。
+- **操作**：**关于**，看「源代码」一行，点它。
+- **预期**：写着「LGPL-2.1-or-later，这一版的标签 ios-v…」，版本和构建号同最上面的版本号；Safari 打开 GitHub 上那个标签的源代码。没有标签的测试包只写「LGPL-2.1-or-later」，打开仓库首页。
+- **iOS**：单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild；包里的标签对不对由 `ios/tools/release-check.py` 看，推没推由 `release.sh upload` 看；打开网页发版时手工看。
+
+### ST-406 [P1] 鸿蒙、iOS：加密的搜狗皮肤导入不了，说清楚
+- **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。
+- **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
+- **预期**：加密的：提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
+
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 按键 → 按键字符和快捷键 → 功能键**，点 **空格**；展开 **下滑**，选 **命令：全选**，点 **确定**；再点空格，选 **空**，确定。
@@ -1822,11 +1855,11 @@
 - **预期**：每处弹出带标题和输入框的小表单；**确定** 存下并关掉，**取消** 什么都不存；后缀已有或不合格时 **确定** 是灰的。（iOS 16 起是带输入框的提示框，由 UI 测试 nineField、suffixField、quickFolderName 查。）
 - **iOS**：手工照做（要 iOS 15 的模拟器）。
 
-### ST-347 [P2] iOS：名字带「/」的主题导出
-- **前提**：B0，iOS；导入一个名字是 `a/b` 的主题（如 uat-zip 那个 .theme 的拷贝，把名字改成 `a/b`）。
+### ST-347 [P2] iOS：名字带「:」的主题导出
+- **前提**：B0，iOS；导入一个名字是 `a:b` 的主题（如 uat-zip 那个 .theme 的拷贝，把名字改成 `a:b`；名字带 `/`、`\` 的导入时就拒绝，提示「a/b 不能用作这里的主题名」）。
 - **操作**：长按这个主题，选 **导出**；再把导出的文件导入一次。
 - **预期**：弹出系统的分享面板，文件名是 `a_b.theme`；再导入这个文件照常能导入。
-- **iOS**：手工照做；文件名里的 `/`、`\`、`:` 换成 `_` 在 `ThemesView.swift`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 ThemeExportTests（名字 `a:b` 导出成 `a_b.theme`，再导入照常；末尾的点去掉）；分享面板手工看。
 
 ### ST-348 [P1] 鸿蒙：邮箱后缀拖动排序后左滑删除，删掉的是滑的那一行
 - **前提**：B0，鸿蒙；邮箱后缀是默认的（第一个 @qq.com，第二个 @163.com）。
@@ -2002,7 +2035,7 @@
 ### ST-394 [P2] 鸿蒙：两指手势里安卓才有的命令写明用不了
 - **前提**：B0，鸿蒙；恢复一份安卓备份，其中「两指上滑」设成了「撤销」。
 - **操作**：设置 → 按键 → **手势**，看「两指上滑」；点进去看列表；返回，点「两指下滑」。
-- **预期**：那一行写「撤销（鸿蒙上用不了）」，不是「新版本的命令」；列表里「无」下面有打了勾的「撤销（鸿蒙上用不了）」；点「两指下滑」时列表直接停在「输入法与键盘」那一组，打着勾的「展开/收起工具栏」看得见。
+- **预期**：那一行写「撤销（鸿蒙上用不了）」，不是「新版本的命令」；列表里标签上面、「无」下面有打了勾的「撤销（鸿蒙上用不了）」；点「两指下滑」时列表直接停在「面板」那个标签，打着勾的「打开 ⋯ 面板」看得见。
 
 ### ST-395 [P1] 鸿蒙：按键字符页的编辑框在键盘上方，不被顶出屏幕
 - **前提**：B0，鸿蒙。
@@ -2025,13 +2058,32 @@
 - **预期**：列表里有这一项，没有单个笔画和一声到四声。第一次点后提示条写「声调筛选」，第二次写「笔画筛选」；打的字还在。
 - **Rust**：`pet_parity.rs`（`pet-offered.tsv`）；设备上手工跑。
 
-### ST-400 [P2] 鸿蒙：命令列表从打勾的那一组或从头开始，选完回到原来的位置
+### ST-400 [P2] 鸿蒙：选命令时停在打勾的那一页，选完回到原来的位置
 - **前提**：B0，鸿蒙。
-- **操作**：设置 → 按键 → **按键字符和快捷键**，点 q，往下滑到 **下滑** 卡片并展开，点 **命令** 旁边的 **换**，看列表停在哪；选最后一组里的「一声」，看对话框；再点 **换**，看列表；返回，取消。**滑动列** 卡片点 **数字键盘** 一行，滑到底点 **加命令…**，看列表开头；返回看表单。**手势** 页点「两指上滑」（默认是无），看列表开头。
-- **预期**：第一次停在「光标与选择」那一组，打着勾的「全选」看得见；选完「一声」，对话框停在原来滑到的位置，**下滑** 卡片看得见，不跳回顶上；再点 **换** 停在「笔画与声调」，打着勾的「一声」看得见。「加命令…」和「两指上滑」没有打勾的命令，列表从第一组的标题开始，不停在半截；从「加命令…」返回，表单还在底下。
+- **操作**：设置 → 按键 → **按键字符和快捷键**，点 q，往下滑到 **下滑** 卡片并展开，点 **命令** 旁边的 **换**，看停在哪个标签；左右滑、点标签各换一次页；选「笔画声调」里的「四声」，看对话框；再点 **换**，看标签页；返回，取消。**滑动列** 卡片点 **数字键盘** 一行，滑到底点 **加命令…**，看停在哪；返回看表单。**手势** 页点「两指上滑」（默认是无），换几个标签。横屏、系统字体最大、深色下各看一次。
+- **预期**：第一次停在「光标」，「全选」打着勾；选完「四声」，对话框停在原来滑到的位置，**下滑** 卡片看得见，不跳回顶上；再点 **换** 停在「笔画声调」，打着勾的「四声」看得见，换到别的标签时「笔画声调」旁边还有圆点。「加命令…」和「两指上滑」没有打勾的命令，停在第一个标签；**无** 在标签上面打着勾，换到哪一页都看得见；从「加命令…」返回，表单还在底下。读屏念标签名、念选中没有，一行一站。
 
 ### ST-401 [P1] 鸿蒙：App 没在运行时从键盘打开它的页，页在最上面
 - **前提**：B0，拼音九键，鸿蒙。
 - **操作**：下面每一步之前都把幽默输入法从最近任务里划掉（脚本里 `aa force-stop`），在别的 App 里点输入框：① **⋯** → **主题**；② **⋯** → **设置**；③ 左边一列长按 → **编辑这一列…**，再点添加的输入框，截图。每次打开后按返回。
 - **预期**：打开的就是那一页，不是盖在上面的首页；返回到首页。③ 里键盘弹出后，标题、「取消」「确定」都在屏幕里，内容缩在键盘上方。
 - **ArkTS**：`AskedPage.test.ets`（先后顺序、连要两次只开一页）。
+
+### ST-492 [P1] 关掉的词库、快速输入的开关和使用顺序跟着备份走，换平台也一样
+- **前提**：B0-设置，导入两个词库。
+- **操作**：关掉其中一个词库；**快速输入** 里加两条、用一次第二条、关掉「emoji」和「latex」两张自带的表；**备份全部**；在一台全新的手机上从它恢复，三个平台两两各来一次。再从一份 0.7.3 做的备份恢复到关了「emoji」的手机上。
+- **预期**：两个词库都在，关着的还是关着；快速输入里两条都在、用过的那条排前面，「emoji」「latex」关着、第三张开着。没有自己的条目、只关了自带表的，开关也带过去。0.7.3 的备份里没有这些开关，手机上的不动。
+- **JVM**：Rust `backup` 的 `what_is_turned_off_is_off_on_the_next_phone_too`、`the_switches_of_the_built_in_tables_go_without_a_phrase`、`a_backup_that_does_not_know_the_switches_leaves_the_phones`、`a_dictionary_turned_off_is_in_androids_backup_once`；设备上不跑。
+
+### ST-493 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
+- **前提**：B0-设置，**按键 → 按键字符和快捷键**。
+- **操作**：给 20 个以上的字母键的长按各加十条五个字的短语；**备份全部**，在一台全新的手机上恢复。再一直加，直到「确定」时提示。
+- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
+- **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_16384_bytes`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的单测 BackupTests `testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes`。
+
+### ST-491 [P2] 添加输入法的框：一个输入法一行，名字挨着自己的说明
+- **前提**：B0-设置，只有拼音。
+- **操作**：**输入法**，点右下角 **+**，看列表；点「笔画」。再把系统字体调到最大、手机横过来，点 **+** 看。
+- **预期**：每个输入法自成一行，名字在上，说明紧挨在下面，小一号、灰一点；行和行之间空得比名字和说明之间多，一眼分得出说明是谁的；按下时整行变色；点「笔画」就添加笔画。放不下时能滚动，右边一直有滚动条，最后一行下面留着空。读屏一行念一次，先名字后说明。**新增主题**、**新增布局** 的菜单、按键编辑器的 **插入变量** 和用户词库的 **导入的词** 里的行也是这样。
+- **JVM**：`TwoLineItemTest`（行的文字、高度、间距和颜色，点一行添加的是它，横屏大字时滚动条不隐去）；设备上不跑。

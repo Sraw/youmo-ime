@@ -258,6 +258,11 @@ impl Keyboard {
         self.typist().set_nine_letters(&text).map_err(failed)
     }
 
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital.
+    pub fn set_sentence_caps(&self, on: bool) -> Result<(), TypingError> {
+        self.typist().set_sentence_caps(on).map_err(failed)
+    }
+
     pub fn user_words(&self, kind: UserWordKind) -> Result<Vec<UserWord>, TypingError> {
         self.asked(|t| t.user_words(kind.into())).map(|v| v.into_iter().map(Into::into).collect())
     }

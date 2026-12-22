@@ -196,6 +196,7 @@ def kb85(d):
     st.dialog_way(d, "上滑", "命令")
     if not d.screen().find(text="滑选", where="all"):
         d.tap_text("换", scroll=False, after=0.8)
+        st.command_tab(d, "滑选")
     d.tap_text("滑选", where="all", scroll=False, after=0.6)
     st.dialog_ok(d)
     d.step("多行框折成几行")
@@ -698,10 +699,7 @@ def q_up_command(d, command, note, way="上滑", key="q"):
     if len(change) != 1:
         raise Blocked(f"{way}卡片里的「换」不是一个：{s.texts()[-16:]}")
     d.tap(change[0].c, 0.8)
-    for _ in range(4):
-        if any(n.text == command for n in d.screen().app()):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, command)
     s = d.wait(lambda s: s if any(n.text == command for n in s.app()) else None, 5, what=f"命令列表里的{command}")
     listed = [n.text for n in s.app() if n.text]
     d.shot("app", note)
@@ -836,7 +834,6 @@ def down_menu(d, *moves):
 def kb115(d):
     from uat import add_im
     add_im(d, "双拼")
-    # the edit menu first: the commands' list opens at the one set, 编辑菜单 above 选输入法
     q_up_command(d, "编辑菜单", "命令列表：编辑菜单", way="下滑")
     d.open_page("text")
     d.clear()
@@ -1075,10 +1072,7 @@ def kb117(d):
     check(s.find(text="九键") or s.find(contains="九键"), f"编辑框不是九键的：{s.texts()[:12]}")
     # a command for step 9: its menu and notice name it
     d.tap_text("加命令…", where="all", scroll=False, after=0.8)
-    for _ in range(4):
-        if d.screen().find(text="复制", where="all"):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, "复制")
     d.tap_text("复制", where="all", scroll=False, after=0.8)
     st.dialog_ok(d)
     d.open_page("text")
@@ -1130,10 +1124,7 @@ def kb118(d):
     command = "选中至文首"
     st.scroll_list_edit(d, "数字键盘")
     d.tap_text("加命令…", where="all", scroll=False, after=0.8)
-    for _ in range(4):
-        if d.screen().find(text=command, where="all"):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, command)
     d.tap_text(command, where="all", scroll=False, after=0.8)
     d.shot("app", "数字键盘那一类最后多了选中至文首的图标")
     st.dialog_ok(d)
@@ -1187,6 +1178,16 @@ def side_order(d):
     if any(i not in keys for i in SIDE):
         raise Blocked(f"展开候选右边一列缺 {[i for i in SIDE if i not in keys]}")
     return sorted(SIDE, key=lambda i: keys[i][0][1])
+
+
+case("KB-132",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-133",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheOtherKeyboardsTheColumnIsAsBefore，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-134",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 floatingAndOneHandedAlike、turnedAlike、splitAlike，iOS harness 的 NineColumnHarnessTests.testTheSideOneHanded，鸿蒙 harness 的 BoardsHarness 的 sideAlikeInEveryStyle")(lambda d: None)
+case("KB-135",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 anOwnLayoutIsFollowedWhereItsBackspaceIs，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsAnOwnLayout，鸿蒙 harness 的 BoardsHarness 的 sideFollowsAnOwnLayout")(lambda d: None)
 
 
 def nine_expanded(d):
@@ -1661,7 +1662,8 @@ def kb302(d):
     x0, y0, x1, y1 = _canvas(d)
     d.settings(keyboard_height_follow_theme=False, keyboard_height_percent=38, keyboard_height_percent_landscape=60,
                keyboard_side_padding_follow_theme=False, keyboard_side_padding=24, keyboard_side_padding_landscape=120,
-               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=20, keyboard_bottom_padding_landscape=12)
+               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=65, keyboard_bottom_padding_landscape=57,
+               keyboard_bottom_flush=1)
     d.type("a")
     d.press("bksp")
     a0, b0, a1, b1 = _canvas(d)

@@ -247,6 +247,31 @@ pub(crate) fn settings_json(values: &BTreeMap<&'static str, Value>) -> String {
     format!("{{\"v\":{SETTINGS_V},\"values\":{{{}}}}}\n", values.join(","))
 }
 
+/// What goes with the quick phrases: the built-in tables turned off, and `mine.used` as it is.
+#[derive(Deserialize)]
+pub(crate) struct QuickPhraseState {
+    off: Few<String>,
+    #[serde(default)]
+    pub used: Option<String>,
+}
+
+impl QuickPhraseState {
+    pub fn read(bytes: &[u8]) -> Result<QuickPhraseState, SkipReason> {
+        version(bytes, DATA_V)?;
+        body(bytes)
+    }
+
+    pub fn is_off(&self, table: &str) -> bool {
+        self.off.0.iter().flatten().any(|t| t == table)
+    }
+}
+
+pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> String {
+    let mut o = serde_json::Map::from_iter([("v".to_owned(), DATA_V.into()), ("off".to_owned(), off.into())]);
+    o.extend(used.map(|u| ("used".to_owned(), u.into())));
+    format!("{}\n", serde_json::Value::Object(o))
+}
+
 #[derive(Deserialize)]
 struct InputMethodsFile {
     enabled: Few<String>,
@@ -421,7 +446,7 @@ mod tests {
     fn what_this_phone_has_no_setting_for_is_left() {
         let json = r#"{"later":{},"v":1,"values":{"later_key":"x","keyboard_height_level":"x","handwriting_pause":"Fast",
             "pid":7,"first_run":true,"stroke_page_hint_shown":1,"floating_portrait_x":0.30000001192092896,"light_mode_theme":"gone",
-            "dark_mode_theme":"pixel#dark","calculation_replaces_sum":true}}"#;
+            "dark_mode_theme":"pixel#dark","calculation_replaces_sum":true,"clipboard_clear_urls":false}}"#;
         let (values, left) = take(json, IOS).unwrap();
         assert_eq!(
             values, "{\"v\":1,\"values\":{\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",
@@ -435,9 +460,11 @@ mod tests {
                 (SkipReason::UnknownSetting, "keyboard_height_level"),
                 (SkipReason::SettingHidden, "handwriting_pause"),
                 (SkipReason::ThemeMissing, "light_mode_theme"),
+                (SkipReason::SettingHidden, "clipboard_clear_urls"),
             ]
         );
-        assert!(take(json, OHOS).unwrap().0.contains("\"handwriting_pause\":\"Fast\""));
+        let there = take(json, OHOS).unwrap().0;
+        assert!(there.contains("\"handwriting_pause\":\"Fast\"") && there.contains("\"clipboard_clear_urls\":false"));
     }
 
     #[test]

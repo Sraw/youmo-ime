@@ -105,6 +105,8 @@ pub enum KeyCommand {
     EditMenu,
     /// Only by a swipe, selecting as the finger moves sideways; run any other way, nothing.
     SwipeSelect,
+    /// ⋯'s tap, whatever the bar shows; the panel open, back to the keys.
+    Panel,
     Clipboard,
     QuickInput,
     Emoji,
@@ -147,7 +149,7 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 42] = [
+    pub const ALL: [(KeyCommand, &str, Group); 43] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -162,6 +164,7 @@ impl KeyCommand {
         (KeyCommand::SelectToEnd, "select_to_end", Group::Cursor),
         (KeyCommand::EditMenu, "edit_menu", Group::Edit),
         (KeyCommand::SwipeSelect, "swipe_select", Group::Cursor),
+        (KeyCommand::Panel, "panel", Group::Panel),
         (KeyCommand::Clipboard, "clipboard", Group::Panel),
         (KeyCommand::QuickInput, "quick_input", Group::Panel),
         (KeyCommand::Emoji, "emoji", Group::Panel),
@@ -398,7 +401,7 @@ mod tests {
         let all = grouped(KeyCommand::ALL.map(|c| c.0));
         let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "edit_menu"];
         let cursor = vec!["select_all", "field_start", "field_end", "select_to_start", "select_to_end", "swipe_select"];
-        let panel = vec!["clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
+        let panel = vec!["panel", "clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
         let keyboard = vec![
             "floating",
             "choose_keyboard",

@@ -218,6 +218,11 @@ class ThemeFragment : Fragment(), SearchAnchors {
         if (::previewUi.isInitialized) previewUi.showLayout(layout)
     }
 
+    /** See [KeyboardPreviewUi.tryBottom]. */
+    fun previewBottom(fromEdge: Pair<Int, Int>?) {
+        if (::previewUi.isInitialized) previewUi.tryBottom(fromEdge)
+    }
+
     override fun onStop() {
         ThemeManager.syncToDeviceEncryptedStorage()
         super.onStop()

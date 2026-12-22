@@ -11,12 +11,15 @@ use crate::parsed::{Parsed, Problems};
 use crate::pat;
 use crate::xml::{self, Attributes, XmlElement};
 use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
 use std::rc::Rc;
 
 pub const NAMESPACE: &str = "https://youmo-ime/theme/4";
 pub const MAX_STYLES: usize = 1000;
 /// A pack's, Kotlin's `LookTheme.MAX_STYLES`: an App theme's single keys each with a face of their own, written as 4.0.
 pub const PACK_MAX_STYLES: usize = 4100;
+/// A theme's selectors over all of its styles, Kotlin's `ThemeReader.MAX_SELECTORS`: each is asked of every key drawn.
+pub const MAX_SELECTORS: usize = 20_000;
 const MAX_FONTS: usize = 4;
 const MAX_ICONS: usize = 200;
 const MAX_COLORS: usize = 200;
@@ -102,14 +105,9 @@ fn ignored(what: &str) -> String {
     format!("{what} is not supported by this version, ignored")
 }
 
-fn distinct<T: PartialEq>(v: impl IntoIterator<Item = T>) -> Vec<T> {
-    let mut out = Vec::new();
-    for x in v {
-        if !out.contains(&x) {
-            out.push(x);
-        }
-    }
-    out
+pub(super) fn distinct<T: Clone + Eq + Hash>(v: impl IntoIterator<Item = T>) -> Vec<T> {
+    let mut seen = HashSet::new();
+    v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
 /// Kotlin `ThemeReader.theme(root, …)`: a theme comes from anywhere, so whatever goes wrong reading it is a problem.
@@ -187,6 +185,9 @@ fn read(root: &XmlElement, system: &SystemColors, app_version: Option<&str>, max
         if let Some(s) = style(el, i as i32, &mut p, &color_names, &font_names, &icon_names) {
             styles.push(s);
         }
+    }
+    if styles.iter().map(|s| s.selectors.len()).sum::<usize>() > MAX_SELECTORS {
+        p.add(root.line, format!("over {MAX_SELECTORS} selectors"));
     }
     undrawn_icons(&icon_els, &icons_, &styles, &mut p);
     features::stickers(&styles, &mut p);
@@ -1245,4 +1246,35 @@ fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, colors: &HashSet<&str
         a.problems.warn(el.line, ignored(&format!("{prop}=")));
     }
     given.len() as i32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::distinct;
+    use std::cell::Cell;
+    use std::hash::{Hash, Hasher};
+
+    #[derive(Clone)]
+    struct Counted<'a>(u32, &'a Cell<u32>);
+
+    impl PartialEq for Counted<'_> {
+        fn eq(&self, o: &Self) -> bool {
+            self.1.set(self.1.get() + 1);
+            self.0 == o.0
+        }
+    }
+    impl Eq for Counted<'_> {}
+    impl Hash for Counted<'_> {
+        fn hash<H: Hasher>(&self, h: &mut H) {
+            self.0.hash(h);
+        }
+    }
+
+    #[test]
+    fn telling_thousands_apart_compares_each_a_few_times_and_keeps_their_order() {
+        let compared = Cell::new(0);
+        let all = distinct((0..20_000).chain(0..20_000).map(|i| Counted(i, &compared)));
+        assert!(all.iter().map(|x| x.0).eq(0..20_000));
+        assert!(compared.get() < 100_000, "{}", compared.get());
+    }
 }

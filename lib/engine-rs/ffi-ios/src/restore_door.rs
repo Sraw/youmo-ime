@@ -62,9 +62,8 @@ pub fn backup_settings(stored: HashMap<String, SettingValue>) -> String {
     for d in carried() {
         let Some(v) = stored.get(d.key) else { continue };
         was.insert(d.key.into(), json_of(v));
-        if let Some(v) = d.kind.accept(&v.value()) {
-            values.insert(d.key.into(), json_of(&v.into()));
-        }
+        // one no backup may have as it is: the export leaves it out and says so, rather than putting the default in it
+        values.insert(d.key.into(), d.kind.accept(&v.value()).map_or_else(|| json_of(v), |v| json_of(&v.into())));
     }
     json!({"v": SETTINGS_V, "values": values, WAS: was}).to_string()
 }
@@ -175,11 +174,13 @@ mod tests {
         ])
     }
 
+    // left out here, the backup would have the setting's default, which a restore puts over what the user has
+    // @Uat("ST-493")
     #[test]
-    fn a_backup_has_what_is_stored_and_can_be_this_settings() {
+    fn a_value_no_backup_may_have_is_handed_on_for_it_to_refuse() {
         let root: Value = serde_json::from_str(&backup_settings(stored())).unwrap();
-        let expected =
-            json!({"Prediction": false, "keyboard_long_press_delay": 450, "dark_mode_theme": "user:mint#dark"});
+        let expected = json!({"Prediction": false, "keyboard_long_press_delay": 450, "ModelLevel": "Highest",
+            "dark_mode_theme": "user:mint#dark"});
         assert_eq!(root["values"], expected);
     }
 

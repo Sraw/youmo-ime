@@ -251,21 +251,22 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         s.pet?.let(internal.petActions::setValue)
     }
 
-    private fun change(cards: Boolean = false, block: () -> Unit) {
+    /** False where it was refused: as before then, as iOS's and HarmonyOS's shared page, the batch buttons too. */
+    private fun change(cards: Boolean = false, block: () -> Unit): Boolean {
         val before = snapshot(cards)
-        val was = slots
         block()
-        // the batch buttons too, as iOS's and HarmonyOS's shared page refuses any change past it
-        if (swipesTooLong(was, slots)) { restore(before); tooLong(); return }
         val after = snapshot(cards)
+        val long = tooLong(before.swipes, after.swipes) || tooLong(before.lists.orEmpty(), after.lists.orEmpty())
+        if (long) return false.also { restore(before); sayTooLong() }
         if (after != before) {
             undo = Step(before, after)
             view?.let { v -> Snackbar.make(v, R.string.swipe_changed, Snackbar.LENGTH_LONG).setAction(R.string.undo) { undoLast() }.show() }
         }
         rebuild()
+        return true
     }
 
-    private fun tooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
+    private fun sayTooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
 
     internal fun undoLast() {
         val step = undo ?: return
@@ -833,12 +834,10 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 if (editor != null && !addTyped()) return@onClick false.also { cards.showError(way = null) }
                 // the ways changed alone: a later version's command shows as the preset
                 val next = ways.zip(chosen).fold(stored) { s, (way, slot) -> if (slot == stored.resolve(slotKey, way)) s else s.with(slotKey, way, slot) }
-                if (swipesTooLong(stored, next)) return@onClick false.also { tooLong() }
                 change {
                     if (longPress != null && start != null) editor?.let { save(longPress, it, start, default) }
                     slots = next
                 }
-                true
             }
     }
 
@@ -1138,14 +1137,8 @@ private class ScrollListsCard(
     }
 
     private fun chooseCommand(ctx: Context, add: (KeyCommand) -> Unit) {
-        val builder = AlertDialog.Builder(ctx)
-        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = true), single = false)
-        show(
-            builder
-                .setTitle(R.string.scroll_list_add_command)
-                .setAdapter(list) { _, i -> list.commandAt(i)?.let(add) }
-                .setNegativeButton(android.R.string.cancel, null),
-        )
+        CommandPicker(RustCommandGroups.of(scroll = true), chosen = null, choice = false, pick = add)
+            .show(AlertDialog.Builder(ctx).setTitle(R.string.scroll_list_add_command), show)
     }
 
     companion object {
@@ -1440,11 +1433,11 @@ private class EditorCards(
         summary(section.summary(), section.summaryIcon?.let { ContextCompat.getDrawable(view.context, it)?.mutate() })
 }
 
-/** What a backup restores of `key_swipes` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
-internal const val KEY_SWIPES_MAX = 16384
+/** What a backup restores of `key_swipes` and `key_lists` (the settings schema's LONG_TEXT_MAX, in bytes), as the shared page's `too_long`. */
+internal const val KEY_TEXT_MAX = 16384
 
-/** Grown past [KEY_SWIPES_MAX]: a key's 确定 is refused, the dialog left open. */
-internal fun swipesTooLong(was: SwipeSlots, next: SwipeSlots): Boolean {
-    val size = next.serialize().toByteArray().size
-    return size > KEY_SWIPES_MAX && size > was.serialize().toByteArray().size
+/** Grown past [KEY_TEXT_MAX]: a key's 确定 is refused, the dialog left open. */
+internal fun tooLong(was: String, next: String): Boolean {
+    val size = next.toByteArray().size
+    return size > KEY_TEXT_MAX && size > was.toByteArray().size
 }

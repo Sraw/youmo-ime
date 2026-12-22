@@ -249,7 +249,7 @@ impl WordLists {
         }
     }
 
-    /// `clear` (「全部清空」): both lists emptied, unknown lines too, or a later build's block would come back; a list
+    /// `clear` (「全部清空」): the lists emptied, unknown lines too, or a later build's block would come back; a list
     /// whose file did not read is deleted unread, or its words return at the next start.
     pub fn clear(&mut self) {
         self.added_changes += 1;
@@ -257,25 +257,41 @@ impl WordLists {
             let empty = if name == ADDED { self.added.is_empty() } else { self.blocked.is_empty() };
             if self.unread.contains(name) {
                 self.list(name).clear();
-                let file = self.dir.as_ref().map(|d| d.file(name));
-                match file {
-                    Some(f) if f.taken() && !f.delete() => {
-                        (self.on_error)(unsaved(format!("{} did not read: not cleared", f.path())))
-                    }
-                    _ => {
-                        self.unread.remove(name);
-                        self.unwritten.remove(name);
-                    }
-                }
+                self.delete_unread(name);
             } else if !empty || self.unknown.contains_key(name) {
                 self.list(name).clear();
                 self.unknown.remove(name);
                 self.write(name);
             }
         }
-        if !self.always.is_empty() {
-            self.always.clear();
+        let empty = self.always.is_empty();
+        self.always.clear();
+        if self.unread.contains(ALWAYS) {
+            self.delete_unread(ALWAYS);
+        } else if !empty {
             self.write_texts(ALWAYS);
+        }
+        // what a write killed halfway left has the words too
+        for name in [ADDED, BLOCKED, ALWAYS] {
+            if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{name}.new")))
+                && half.taken()
+                && !half.delete()
+            {
+                (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+            }
+        }
+    }
+
+    // a file that did not read goes unread; one that stays is said, and is still not written over
+    fn delete_unread(&mut self, name: &'static str) {
+        match self.dir.as_ref().map(|d| d.file(name)) {
+            Some(f) if f.taken() && !f.delete() => {
+                (self.on_error)(unsaved(format!("{} did not read: not cleared", f.path())))
+            }
+            _ => {
+                self.unread.remove(name);
+                self.unwritten.remove(name);
+            }
         }
     }
 
@@ -501,7 +517,7 @@ pub(crate) fn split_spaces(s: &str) -> Vec<&str> {
     out
 }
 
-/// `-?\d+(\.\d+)?` (and with [exponent], `([eE]-?\d+)?`), ASCII digits as Java's `\d`.
+/// `-?\d+(\.\d+)?` (and with [exponent], `([eE][+-]?\d+)?`), ASCII digits as Java's `\d`.
 pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
     fn digits(b: &[u8], at: &mut usize) -> bool {
         let start = *at;
@@ -526,7 +542,7 @@ pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
     }
     if exponent && matches!(b.get(at), Some(b'e' | b'E')) {
         at += 1;
-        if b.get(at) == Some(&b'-') {
+        if matches!(b.get(at), Some(b'+' | b'-')) {
             at += 1;
         }
         if !digits(b, &mut at) {
@@ -534,6 +550,11 @@ pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
         }
     }
     at == b.len()
+}
+
+/// Rime's share of a polyphone's readings (`的 di 10%`): no weight.
+pub(crate) fn is_percent(s: &str) -> bool {
+    s.strip_suffix('%').is_some_and(|n| !n.starts_with('-') && is_number(n, false))
 }
 
 /// A token of pinyin letters alone: ASCII letters, `'` and ü (none for an empty one too).
@@ -555,7 +576,9 @@ pub fn line(line: &str) -> Option<Line> {
     let mut text: Option<&str> = None;
     let mut pinyin = Vec::new();
     for token in split_spaces(rest) {
-        if token.is_empty() || is_number(token, false) {
+        // never the first: a word may look like either
+        let after = text.is_some() || !pinyin.is_empty();
+        if token.is_empty() || is_number(token, false) || after && (is_number(token, true) || is_percent(token)) {
         } else if is_pinyin_token(token) {
             pinyin.push(token);
         } else if text.is_none() {
@@ -625,16 +648,26 @@ pub fn entry(text: &str, pinyin: &str) -> Option<Entry> {
     word_text::entry(word, &spelt.join("'"))
 }
 
-/// `blockedEntry`: a blocked [text] read as [pinyin]: as [entry], but a text with no Han (an emoji: 👍🏻 hao) takes
-/// the syllables given whatever its code points.
+/// `blockedEntry`: a blocked [text] read as [pinyin]: as [entry], but its letters may be of either case (我的iPhone
+/// wo'de'I'P'H'O'N'E), and a text with no Han (an emoji: 👍🏻 hao) takes the syllables given whatever its code points.
 pub fn blocked_entry(text: &str, pinyin: &str) -> Option<Entry> {
     let word = trim(text);
     let chars = word.chars().count();
+    let given = pieces(pinyin);
+    let spelt = |(c, p): (char, &String)| {
+        !p.chars().any(upper) || c.is_ascii_alphabetic() && p.eq_ignore_ascii_case(&c.to_string())
+    };
+    if given.len() == chars
+        && word.chars().zip(&given).all(spelt)
+        && let Some(e) = word_text::entry(word, &given.join("'"))
+    {
+        return Some(e);
+    }
     // only a text with no Han, ASCII letter or digit; a Latin candidate blocked in pinyin is its letters (hello
     // H'E'L'L'O)
     if !word.is_empty()
         && !word.chars().any(|c| is_han(c as u32))
-        && let Some(e) = word_text::entry(word, &pieces(pinyin).join("'"))
+        && let Some(e) = word_text::entry(word, &given.join("'"))
     {
         return Some(e);
     }
@@ -815,6 +848,28 @@ mod tests {
         assert!(disk.at(ADDED).join("x").exists());
     }
 
+    // @Uat("WD-25")
+    #[test]
+    fn a_clear_deletes_the_voice_list_that_did_not_read_or_says_it_could_not() {
+        let disk = Disk::new("clear-voice");
+        disk.unreadable(ALWAYS);
+        let (mut lists, told) = disk.lists();
+        assert_eq!(told.all(), [false]);
+        lists.clear();
+        assert!(!disk.at(ALWAYS).is_symlink());
+        // and is written again
+        assert!(lists.add(&entry("拟", "ni")) && lists.set_voice_always("拟", true));
+        assert_eq!(disk.text(ALWAYS), "拟\n");
+        assert_eq!(told.all(), [false]);
+
+        let disk = Disk::new("clear-voice-not");
+        fs::create_dir_all(disk.at(ALWAYS).join("x")).unwrap();
+        let (mut lists, told) = disk.lists();
+        lists.clear();
+        assert_eq!(told.all(), [false, true]);
+        assert!(disk.at(ALWAYS).join("x").exists());
+    }
+
     // @Uat("VO-59")
     #[test]
     fn the_words_voice_always_puts_in_stay_marked_where_the_added_list_did_not_read() {
@@ -852,6 +907,21 @@ mod tests {
         lists.clear();
         assert_eq!(lists.added_words(), []);
         assert_eq!((disk.text(ADDED), disk.text(BLOCKED)), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn a_clear_takes_what_a_write_killed_halfway_left_of_any_list() {
+        // the lists empty, and not
+        for added in ["", "你好 ni'hao\n"] {
+            let disk = Disk::new("half");
+            fs::write(disk.at(ADDED), added).unwrap();
+            let halves = [ADDED, BLOCKED, ALWAYS].map(|n| disk.at(&format!("{n}.new")));
+            halves.iter().for_each(|f| fs::write(f, "幽默 you'mo\n").unwrap());
+            let (mut lists, told) = disk.lists();
+            lists.clear();
+            assert!(halves.iter().all(|f| !f.exists()), "{added:?}");
+            assert!(told.0.lock().unwrap().is_empty());
+        }
     }
 
     #[test]
@@ -945,6 +1015,21 @@ mod tests {
         assert_eq!(nis(MAX_SPLIT + 1, ""), None);
         assert_eq!(nis(MAX_SPLIT + 1, " "), read(MAX_SPLIT + 1));
         assert_eq!(super::entry("你好", &"a".repeat(100_000)), None);
+    }
+
+    #[test]
+    fn a_blocked_word_of_han_and_letters_is_read_back_as_written() {
+        let disk = Disk::new("mixed");
+        let letters = |s: &str| s.chars().map(|c| crate::pinyin::letter_syllable(c as u16)).collect::<Vec<_>>();
+        let phone = [entry("我的", "wo de").syllables, letters("iphone")].concat();
+        let e_ren = [letters("e"), entry("人", "ren").syllables].concat();
+        let written = [Entry::new(u16s("我的iPhone"), phone), Entry::new(u16s("e人"), e_ren)];
+        disk.lists().0.block_all(&written);
+        assert_eq!(disk.text(BLOCKED), "我的iPhone wo'de'I'P'H'O'N'E\ne人 E'ren\n");
+        assert_eq!(disk.lists().0.blocked_words(), written);
+        // typed in capitals, not by letters
+        assert_eq!(blocked_entry("我的", "WO DE"), Some(entry("我的", "wo de")));
+        assert_eq!(blocked_entry("啊", "A"), Some(entry("啊", "a")));
     }
 
     #[test]

@@ -28,14 +28,6 @@ final class OrderNoticeHarnessTests: HarnessCase {
         let notice = app.staticTexts["notice"]
         XCTAssertTrue(notice.waitForExistence(timeout: 5))
         XCTAssertEqual(notice.label, "候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。")
-        // one line of the bar's: smaller, not cut
-        let said = try XCTUnwrap(label("notice", in: h.window))
-        let width = try XCTUnwrap(said.text).size(withAttributes: [.font: UIFont.systemFont(ofSize: 14)]).width
-        XCTAssertLessThanOrEqual(width * (said.adjustsFontSizeToFitWidth ? said.minimumScaleFactor : 1), said.bounds.width)
-    }
-
-    private func label(_ id: String, in view: UIView) -> UILabel? {
-        if let l = view as? UILabel, l.accessibilityIdentifier == id { return l }
-        return view.subviews.lazy.compactMap { self.label(id, in: $0) }.first
+        assertNoticeWhole()
     }
 }

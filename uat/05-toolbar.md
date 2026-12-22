@@ -89,9 +89,10 @@
 ### TB-13 [P1] 复制的链接去掉跟踪参数
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
-- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。
-- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；设备上不跑。
-- **iOS**：复制后打开剪贴板面板，收进最近的是去掉 utm_source 的（`ffi-ios` 的 `clear_urls_door` 单测；没有 XCTest，手动照做）。
+- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
+  链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。Google 的 AMP 链接（`https://www.google.com/amp/s/www.example.com/a`）换成原网页，带 `https://`。
+- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；`aPageAnAmpLinkNamesWithoutItsSchemeIsALink`、Rust 同名用例断言 AMP 链接；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。
@@ -373,13 +374,14 @@
 - **操作**：点候选栏上复制的建议；等框里排好字。再把测试台重新打开（框又是空的）、点「多行」，打开剪贴板面板，点最上面这一条。
 - **预期**：两次框里都是整段 29.7 万字，开头结尾都对（以前超过约 25 万字时一个字也粘不上）。粘贴时框所在的应用要排一两秒版，
   这期间应用和键盘都不动，排完恢复。
+- **iOS**：`PanelsUITests.testClipboardLong`（只做「粘贴」那一次：iPhone 栏上不提示复制的内容；891 KB 的 29.7 万字整段上屏，先提示「刚复制的内容太长，没记下」，不进「最近」；键盘没被系统关掉，内存过门槛）、`testClipboardHuge`（20 MB，超过 1 MB 的上限：提示「内容太长，键盘不读，请用系统的粘贴」，不上屏）。
 
 ### TB-351 [P1] 剪贴板里的括号照原样粘上：一对的光标在后面，单个的不补另一半
 - **前提**：B0（**按键 → 括号成对** 开着，默认）。用测试宿主（见 README「测试宿主」）把 `（）` 放上剪贴板（`--es clip '（）'`），再打开输入测试台「types」页，点空的「多行」框。
 - **操作**：打开剪贴板面板，点 `（）` 这一条，看框和光标；再用测试宿主把 `（` 放上剪贴板，重新打开测试台、点「多行」，点候选栏上复制的提示 `（`，看框和光标。
 - **预期**：第一次框里是 `（）`，光标在两个后面（不是中间）；第二次框里只有 `（`，没补上 `）`，光标在它后面。粘贴照原样上屏，和括号成对无关（docs/keyboard.md「括号成对」）。
 - **JVM**：`TypedPairsUatTest.aPasteGoesInAsItIs`（剪贴板面板贴 `（）`、`（`：`（）|`、`（）（|`）；设备上留作冒烟（两条路都走一遍）。
-- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板、「粘贴」命令、「恢复」经 `typeText(paste: true)`，手工照做。
+- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板的「粘贴」：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheClipboardPastesBracketsAsTheyAre（ManualCasesHarnessTests：`（）`、`（` 照原样，光标在后面）；「恢复」和候选栏的复制提示手工照做。
 - **鸿蒙**：手工照做：剪贴板面板（`ClipboardPanel.ets`）和候选栏的复制提示（`ClipWatch.ets`）经 `Typing.text(…, paired = false)`，不配对。
 
 ### TB-55 [P1] 新装时常驻区是表情、手写、语音、收起
@@ -784,7 +786,7 @@
 - **操作**：在 Mac 上只往粘贴板写 HTML（不带纯文字）：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType("<b>粗体</b>字", "public.html")'`；模拟器开着 Simulator 的 **Edit → Automatically Sync Pasteboard**，点一下模拟器窗口让它同步过去（真机：用「通用剪贴板」从这台 Mac 带过去）；回到幽默输入法的普通文本框，打开剪贴板面板，点 **粘贴**。不要用 Safari、备忘录复制粗体字来做：它们同时放了纯文字，走的是纯文字那一支，测不到这里。
 - **操作（两项）**：再往粘贴板写两项，第一项只有一张图的 HTML、第二项是带字的 HTML：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; const a = $.NSPasteboardItem.alloc.init; a.setStringForType("<img src=\"a.png\">", "public.html"); const b = $.NSPasteboardItem.alloc.init; b.setStringForType("<b>第二项</b>", "public.html"); p.writeObjects($([a, b]))'`，同上同步过去，打开剪贴板面板点 **粘贴**。同步过去的只剩一项时（看 `UIPasteboard.general.numberOfItems`，或真机上用「通用剪贴板」），这一步记为设备上不可达。
 - **预期**：框里是「粗体字」（没有标签），「最近」第一条也是「粗体字」；不提示「没读到：系统没允许，或里面没有文字」。超过约 30 万字节的 HTML 照旧说太长。两项时框里是「第二项」：第一项读不出字就读下一项，不说没读到。
-- **iOS**：手工照做（XCUITest 待加）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHtmlOnlyCopiesPasteTheirText（ManualCasesHarnessTests：粘贴板只放没写编码的 UTF-8 HTML，一项、两项；系统自己按 GBK 转出的纯文字不用）、testACopyWithItsOwnPlainTextPastesIt（自己带纯文字的用纯文字）；Mac 经模拟器同步过来的那条路手工照做。
 
 ### TB-128 [P1] iOS：⋯ 里的「键盘」
 - **前提**：B0，iOS。
@@ -802,7 +804,7 @@
 - **前提**：B0，iOS；「普通文本」框，拼音。
 - **操作**：看逗号键的键面，按住它看气泡和长按弹出的字符，点一下；点 ⋯，点 **中文标点** 换成英文标点，回到键盘再看一遍、点一下；再换回中文标点看一遍。
 - **预期**：中文标点时键面、气泡、长按都是 `，`，打出 `，`；换成英文标点后马上都变成 `,`，打出 `,`，显示的和打出的一样；换回后又都是 `，`。
-- **iOS**：手工（键面跟着引擎的标点表，开关一换就重读）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheCommaKeyFollowsThePunctuationToggle（ManualCasesHarnessTests：键面和打出的跟着开关变；气泡和长按仍手工看）。
 
 ### TB-380 [P1] iOS：小屏上 ⋯ 面板的「关闭」、长按候选的菜单都看得全
 - **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍。
@@ -919,7 +921,7 @@
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。
-- **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后」的按钮全部放回面板，回来在空白处横滑。点 **恢复默认** 再关掉 **显示展开按钮**，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘两指下滑打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。
+- **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后」的按钮全部放回面板，回来在空白处横滑。点 **恢复默认** 再关掉 **显示展开按钮**，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘，用设成 **展开/收起工具栏** 的键上滑（TB-375）打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。
 - **预期**：最左边没有菜单键，那一格空着（有放在左边的按钮时给它们）；横滑后工具栏展开（截图里有撤销、重做…），从按钮上开始横滑也算，不会点到重做，工具栏收起；竖着滑什么都不变。开着 TalkBack 时菜单键照样在。地址建议出来时在建议上横滑是滚动建议，不开工具栏。展开后没有按钮可显示时，横滑什么都不变。删掉 3 后出「散步」的提示（刚才被算式结果盖着，还没看到过），从横滑那一下起留 30 秒，和点菜单键收起一样，不会过几秒就没。
 - **JVM**：`ToolbarPinUatTest.withTheExpandButtonOffASwipeAcrossTheBarOpensTheToolbar`、`aScreenReaderAlwaysHasTheMenuKey`、`RustBarTest.aSwipeAcrossTheBarNotDownIt`；设备上冒烟一遍。
 

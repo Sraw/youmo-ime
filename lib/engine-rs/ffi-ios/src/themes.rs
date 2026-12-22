@@ -5,7 +5,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use youmo_scene::built_in;
-use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
@@ -31,16 +30,9 @@ pub trait ThemeCodec: Send + Sync {
 
     /// nil: no image, or one past [most] pixels (by its header, before decoding).
     fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
-
-    /// AES-256-CBC, PKCS#7; nil where it does not open.
-    fn unseal(&self, sealed: Vec<u8>, key: Vec<u8>, iv: Vec<u8>) -> Option<Vec<u8>>;
 }
 
 struct Codec(Arc<dyn ThemeCodec>);
-
-fn hex(s: &str) -> Vec<u8> {
-    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
-}
 
 impl t::Codec for Codec {
     fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
@@ -61,10 +53,6 @@ impl t::Codec for Codec {
         }
         let argb = p.rgba.as_chunks::<4>().0.iter().map(|c| i32::from_be_bytes([c[3], c[0], c[1], c[2]])).collect();
         Some(Pixels { width, height, argb })
-    }
-
-    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
-        self.0.unseal(sealed.to_vec(), hex(SOGOU_KEY), hex(SOGOU_IV))
     }
 }
 
@@ -191,14 +179,14 @@ impl Themes {
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
         let l = crate::layouts_door::theme_layouts(&self.home);
-        let how = t::Import { layouts: Some(&l), built_in: false };
+        // a skin's boards are the user's to take or leave, and there is nothing here to say so with: left, and said to be
+        let how = t::Import { layouts: t::names::is_theme(&name).then_some(&l), built_in: false };
         let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
             .map_err(|r| failed(t::said::refused(&r, &name)))?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
-            // a skin's go with it only as its own theme.xml has them
-            layouts: !o.made.is_empty() && o.notes.is_none(),
+            layouts: !o.made.is_empty(),
             id: o.id,
             name: o.name,
             dir: o.dir.to_string_lossy().into_owned(),
@@ -506,9 +494,37 @@ mod layout_tests {
         fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
             None
         }
-        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
-            None
-        }
+    }
+
+    // @Uat("ST-205")
+    #[test]
+    fn a_skins_keys_are_said_to_be_left_out() {
+        let home = tempfile::tempdir().unwrap();
+        let file = home.path().join("my.trime.yaml");
+        let row = |r: &str| r.chars().map(|c| format!("      - {{click: {c}}}\n")).collect::<String>();
+        let key = |k: &str, w: u32| format!("      - {{click: {k}, width: {w}}}\n");
+        let rows = [
+            row("qwertyuiop"),
+            "      - {width: 5}\n".into(),
+            row("asdfghjkl"),
+            "      - {width: 5}\n".into(),
+            key("Shift_L", 15),
+            row("zxcvbnm"),
+            key("BackSpace", 15),
+            key("space", 70),
+            key("Return", 30),
+        ];
+        let yaml = format!(
+            "config_version: \"1\"\nname: 我的同文\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    \
+             back_color: 0xEEEEEE\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\npreset_keyboards:\n  \
+             default:\n    width: 10\n    keys:\n{}",
+            rows.concat()
+        );
+        fs::write(&file, yaml).unwrap();
+        let themes = Themes::new(home.path().to_string_lossy().into_owned());
+        let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
+        assert!(!o.layouts && !o.said.contains("一起导入"), "{}", o.said);
+        assert!(o.said.contains("以下没有转过来") && o.said.contains("按键的位置和大小"), "{}", o.said);
     }
 
     #[test]
@@ -546,9 +562,6 @@ mod layout_tests {
         }
         fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
             Some(ThemePixels { width: 2, height: 2, rgba: vec![0; 4] })
-        }
-        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
-            None
         }
     }
 

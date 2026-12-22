@@ -4,7 +4,7 @@ import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSk
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',
-  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入',
+  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入', 'QuickPhraseState': '快速输入的开关',
   'Dictionary': '词库', 'FcitxConfig': '标点等配置', 'Theme': '主题', 'Layout': '布局', 'Favorites': '剪贴板收藏', 'Android': '只有安卓用得上的'
 };
 const FROM: Record<string, string> = { 'android': '安卓手机', 'ios': 'iPhone', 'ohos': '鸿蒙手机' };
@@ -80,9 +80,17 @@ export function skippedText(skips: BackupSkip[]): string {
   }).join('\n');
 }
 
+// the settings a backup may find too long, as their page names them
+const LISTS: Record<string, string> = { 'key_swipes': '按键字符和快捷键', 'key_lists': '长按字符', 'scroll_lists': '滑动列' };
+
 // what a restore of the backup just made will lack, a line each; its settings are those this platform has
 export function lacksText(lacks: BackupLacks[], learning: boolean, favorites: boolean): string {
-  const lines = lacks.filter((l: BackupLacks) => String(l.kind) !== 'Settings').map((l: BackupLacks) => {
+  // the theme a setting names is told of as the theme
+  const told = lacks.filter((l: BackupLacks) => String(l.kind) !== 'Settings' || String(l.why) === 'BadValue');
+  const lines = told.map((l: BackupLacks) => {
+    if (String(l.kind) === 'Settings') {
+      return `设置 (${LISTS[l.what] ?? l.what})：取值太长或认不出，没有带上`;
+    }
     const what = `${nameOfKind(l.kind)} (${l.what.replace(/\/+$/, '').split('/').pop()})`;
     return String(l.why) === 'TooBig' ? `${what}：这一项太大，恢复时会跳过` : `${what}：名字不能用，或和另一个只差大小写，没有带上`;
   });

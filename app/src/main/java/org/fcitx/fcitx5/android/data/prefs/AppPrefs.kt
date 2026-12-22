@@ -623,12 +623,22 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         // 1: docked, no room is left for the navigation bar (键盘底部边距 贴底), for ROMs that hide
-        // the gesture line yet still report its insets, leaving a blank strip under the keys
+        // the gesture line yet still report its insets, leaving a blank strip under the keys. The paddings are then the
+        // user's distance from the screen's edge (自己调)
         val keyboardBottomFlush = hidden {
             int(R.string.keyboard_bottom_padding, "keyboard_bottom_flush", 0, 0, 1)
         }
 
-        /** 贴底 chosen ([keyboardBottomFlush]). */
+        // 自己调 kept with one slider not moved: that way up stays this far over the navigation bar, as it was, whatever the bar
+        // turns out to be there; its padding is then only a guess, for versions without these. -1: from the edge
+        val keyboardBottomOver = hidden {
+            int(R.string.keyboard_bottom_padding, "keyboard_bottom_over", -1, -1, 100)
+        }
+        val keyboardBottomOverLandscape = hidden {
+            int(R.string.keyboard_bottom_padding, "keyboard_bottom_over_landscape", -1, -1, 100)
+        }
+
+        /** 贴底 or 自己调 chosen ([keyboardBottomFlush]). */
         val bottomFlush: Boolean get() = keyboardBottomFlush.getValue() == 1
 
         // 跟随主题 of each of the three (060-render-p3 T5): the theme's size where it gives one, else
@@ -1185,7 +1195,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         // 0.6's swipe slots (060-swipe-slots), and the 0.5 settings they took the place of
         const val KEY_SWIPES = "key_swipes"
-        const val TWO_FINGER_GESTURES = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind"
+        const val TWO_FINGER_GESTURES = "on;up=none;down=panel;left=filter_kind;right=filter_kind"
         const val SWIPE_UP = "swipe_up"
         const val SWIPE_DOWN = "swipe_down"
         const val SWIPE_GUARD_TYPING = "swipe_guard_typing"

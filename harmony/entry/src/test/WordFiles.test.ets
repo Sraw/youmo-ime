@@ -19,6 +19,9 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   keeps(): boolean {
     return this.kept;
   }
+  refused(): number {
+    return 0;
+  }
   exportWords(to: string): Exported {
     this.calls.push(`export ${to}`);
     if (this.throws) {
