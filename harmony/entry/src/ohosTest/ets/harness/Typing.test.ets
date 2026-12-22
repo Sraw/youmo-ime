@@ -124,6 +124,71 @@ export default function typingHarnessTest() {
         h.close();
         expect(text).assertEqual('example.com');
       }));
+    // the preview's own cursor told back is no tap away: the code is in first, and the talk after it
+    // @Uat("VO-82")
+    it('whatIsTypedGoesInBeforeATalk', 0, async () => harnessCase('TypingHarness/whatIsTypedGoesInBeforeATalk',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        let taken = 0;
+        h.type('nihao');
+        Typing.commitFirst();
+        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {
+          taken++;
+        } });
+        Typing.voiceCompose('', '今天');
+        h.clock.advance(100);
+        Typing.voiceCompose('', '今天天气');
+        h.clock.advance(100);
+        Typing.voiceCommit('今天天气不错');
+        h.clock.advance(100);
+        const text = field.text;
+        h.close();
+        expect(taken).assertEqual(0);
+        expect(text).assertEqual('你好今天天气不错');
+      }));
+    // @Uat("VO-82")
+    it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        let owns = true;
+        field.insertTextSync('明天下午三点开会');
+        h.clock.advance(100);
+        Typing.voiceBegan({ field: '', restarted: (_same: boolean, kept: boolean) => {
+          owns = kept;
+        }, taken: () => {} });
+        field.selectByRangeSync({ start: 2, end: 6 });
+        h.clock.advance(100);
+        Typing.voiceCompose('', '上午');
+        const kept = field.text;
+        Typing.voiceCommit('上午九点');
+        const text = field.text;
+        h.close();
+        expect(owns).assertFalse();
+        expect(kept).assertEqual('明天下午三点开会');
+        expect(text).assertEqual('明天上午九点开会');
+      }));
+    // @Uat("VO-96")
+    it('whatAFieldCouldNotTakeIsOfferedToTheNextButAPassword', 0, async () => harnessCase('TypingHarness/whatAFieldCouldNotTakeIsOfferedToTheNextButAPassword',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.offerAtNext('你好');
+        h.switchField(new FakeField(inputMethodEngine.PATTERN_PASSWORD));
+        const hidden = Typing.shown.said;
+        Typing.offerAtNext('你好');
+        const next = new FakeField();
+        h.switchField(next);
+        const said = Typing.shown.said;
+        const before = next.text;
+        Typing.undoAct();
+        const after = next.text;
+        h.close();
+        expect(hidden).assertEqual('');
+        expect(said).assertEqual('刚才没上屏的：你好');
+        expect(before).assertEqual('');
+        expect(after).assertEqual('你好');
+      }));
     // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
     // @Uat("LS-73")
     it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',

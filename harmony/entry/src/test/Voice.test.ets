@@ -358,6 +358,19 @@ export default function voiceTest() {
         return told === r[3] ? '' : `${r[0]}: ${told}`;
       }).filter((w: string) => w.length > 0);
       expect(wrong.join('\n')).assertEqual('');
+      // what the next field is offered
+      const shown = new VoiceLost();
+      shown.began();
+      shown.leave();
+      shown.ended('今天');
+      const refused = new VoiceLost();
+      refused.began();
+      refused.took('很好', false);
+      refused.leave();
+      refused.refusedLeaving();
+      expect(shown.text + refused.text).assertEqual('今天很好');
+      refused.began();
+      expect(refused.text).assertEqual('');
     });
 
     it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {

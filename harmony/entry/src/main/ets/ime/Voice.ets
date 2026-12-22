@@ -81,6 +81,8 @@ class VoiceInput {
   private endedBy: TalkEnd = '停下';
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
+  // the talk's field is one whose text is offered to no other
+  private privately: boolean = false;
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -249,7 +251,7 @@ class VoiceInput {
     }
     Typing.voiceLeave(!dropped);
     if (this.lost.refusedLeaving()) {
-      Typing.tellAtNext(voiceFieldLeft());
+      this.lose(voiceFieldLeft());
     }
     if (!voice.talking()) {
       this.ended('');
@@ -359,7 +361,8 @@ class VoiceInput {
       hold: hold
     };
     try {
-      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), true, talk)) {
+      // a preview would take the place of what is selected, gone though the talk is cancelled: the layer alone shows it
+      if (!voice.begin(Typing.voiceEngine(), root, Typing.voiceField(), !Typing.selecting(), talk)) {
         Typing.tell(NO_PACK);
         return;
       }
@@ -368,6 +371,11 @@ class VoiceInput {
       Typing.tell(NO_ENGINE);
       return;
     }
+    // in first: the preview's own cursor ends what is typed
+    if (Typing.composing()) {
+      Typing.commitFirst();
+    }
+    this.privately = Typing.privateField();
     const hooks: VoiceHooks = {
       field: '',
       restarted: (same: boolean, owns: boolean, started: boolean) => this.fieldChanged(same, owns, started),
@@ -557,12 +565,28 @@ class VoiceInput {
     Typing.voiceEnded();
     const fieldLeft = voiceFieldLeft();
     const told = this.lost.ended(VOICE_SHOWN.heard) ? fieldLeft : said;
-    if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
+    if (told === fieldLeft) {
+      this.lose(told);
+    } else if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
       Typing.tell(told);
-    } else if (told === fieldLeft) {
-      Typing.tellAtNext(told);
     }
     this.tellLast();
+  }
+
+  // the field took none of it: what was said offered to the next, [said] where there is nothing to offer
+  private lose(said: string): void {
+    const text = this.lost.text;
+    this.lost.text = '';
+    if (text.length === 0) {
+      Typing.tellAtNext(said);
+    } else if (!this.privately) {
+      Typing.offerAtNext(text);
+    } else {
+      return;
+    }
+    if (!this.lost.leaving && Typing.shown.showing) {
+      Typing.sayNext();
+    }
   }
 
   // the talk ended: its numbers to the log and, for the voice settings page, the data group
