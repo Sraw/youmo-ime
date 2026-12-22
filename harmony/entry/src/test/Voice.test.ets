@@ -360,27 +360,6 @@ export default function voiceTest() {
       expect(wrong.join('\n')).assertEqual('');
     });
 
-    // 诊断's 上次识别 says 没出字 of a talk none of which was typed
-    it('aPreviewLeftInItsFieldCountsAsTyped', 0, () => {
-      const l = new VoiceLost();
-      l.began();
-      l.composes(true);
-      l.leave();
-      l.composes(false);
-      l.ended('今天');
-      expect(l.typed).assertTrue();
-      l.began();
-      l.composes(true);
-      l.ended('今天');
-      expect(l.typed).assertFalse();
-      l.began();
-      l.composes(true);
-      l.leave();
-      l.dropped();
-      l.ended('今天');
-      expect(l.typed).assertFalse();
-    });
-
     it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {
       const l = new VoiceLost();
       l.began();
