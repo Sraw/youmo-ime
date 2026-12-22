@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
+import org.fcitx.fcitx5.android.input.editing.InputEditor
 import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
 import org.fcitx.fcitx5.android.input.editing.copyIsSaid
 import org.fcitx.fcitx5.android.input.editing.fieldEdgeCtrl
@@ -52,7 +53,7 @@ class KeyShortcutRunner(
     private val commands = RustShortcutCommands(service.clearedText, KeyClock::calendar, object : KeyShortcutCommands.Port {
         override val field get() = service.startedField
         override val selection get() = service.currentInputSelection
-        override val editor = InputConnectionEditor { service.currentInputConnection }
+        override val editor = CuttingEditor(InputConnectionEditor { service.currentInputConnection }, service::textCutPastSession)
         override val connected get() = service.currentInputConnection != null
         override fun textBefore(limit: Int) = service.currentInputConnection?.getTextBeforeCursor(limit, 0)?.toString()
         override fun textAfter(limit: Int) = service.currentInputConnection?.getTextAfterCursor(limit, 0)?.toString()
@@ -168,6 +169,18 @@ class KeyShortcutRunner(
         val tones = kind.getValue() != AppPrefs.FILTER_TONE
         kind.setValue(if (tones) AppPrefs.FILTER_TONE else AppPrefs.FILTER_STROKE)
         service.say(service.getString(if (tones) R.string.filter_kind_tones else R.string.filter_kind_strokes))
+    }
+
+    private class CuttingEditor(private val inner: InputEditor, private val cut: () -> Unit) : InputEditor by inner {
+        override fun commitText(text: String, newCursorPosition: Int): Boolean {
+            cut()
+            return inner.commitText(text, newCursorPosition)
+        }
+
+        override fun deleteSurroundingText(before: Int, after: Int, inCodePoints: Boolean) {
+            cut()
+            inner.deleteSurroundingText(before, after, inCodePoints)
+        }
     }
 
     companion object {

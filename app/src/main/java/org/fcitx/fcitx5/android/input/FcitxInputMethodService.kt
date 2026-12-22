@@ -973,6 +973,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun changedPastSession() = editingSession.commits.moved()
 
+    /** Text went from the field past the session. */
+    fun textCutPastSession() = contextMemory.cut()
+
     /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
     fun paste() {
         if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
@@ -999,7 +1002,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun performContextMenuAction(id: Int) {
         fieldEditor.changing()
         editingSession.commits.moved()
-        if ((id == android.R.id.cut || id == android.R.id.paste) && selection.latest.isNotEmpty()) contextMemory.cut()
+        // a cut's selection may be 全选's, not reported yet
+        if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) contextMemory.cut()
         currentInputConnection?.performContextMenuAction(id)
     }
 
@@ -1327,7 +1331,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         sendKeyEvent(currentInputConnection, KeyEvent.ACTION_UP, keyEventCode, metaState, eventTime, SystemClock.uptimeMillis())
 
     fun deleteSelection() {
-        if (selection.latest.isNotEmpty()) keepDeleted(selection = true)
+        if (selection.latest.isNotEmpty()) {
+            keepDeleted(selection = true)
+            contextMemory.cut()
+        }
         fieldEditor.quietly { editingSession.deleteSelection() }
         tellContext(selected = false)
     }
