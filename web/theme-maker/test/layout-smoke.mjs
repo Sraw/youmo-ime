@@ -718,6 +718,45 @@ async function main() {
     check((await listOf()).length === 0, '仓颉: drawn, no problem');
     await choose('env-ime', 'pinyin');
 
+    // an action chosen by the app's name for it
+    await newBoard('qwerty', 'acts');
+    await js(`document.getElementById('preview').focus(); document.getElementById('preview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+    await put('点按', 'shortcut');
+    check(!/shortcut:/.test(await source()), '动作: nothing written until one is chosen');
+    await put('点按的参数', 'paste');
+    check(/send="shortcut:paste"/.test(await source()) && /粘贴/.test(await js(`document.querySelector('[aria-label="点按的参数"]').selectedOptions[0].textContent`)), '动作: 快捷操作 粘贴 chosen by name');
+
+    // 新建's boards by their looks
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    const drawnCards = `[...document.querySelectorAll('#new-panel .cards canvas')].filter((c) => c.width === 320 && c.height > 60).length`;
+    await until(`${drawnCards} === document.querySelectorAll('#new-panel .cards button').length`, 'not every board of 新建 drawn: ', 15000);
+    check((await js(drawnCards)) >= 13, '新建: every board and example drawn small');
+    await js(`document.querySelector('#new-panel button[value=cancel]').click()`);
+
+    // a phone: what is tapped 40 high, the preview folded away, the choices under it two rows at most
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await js(`if (!document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+    await wait(400);
+    for (const t of ['key', 'row', 'board', 'scroll', 'meta', 'source']) {
+      await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+      await wait(150);
+      const low = await js(`[...document.querySelectorAll('button, select, input:not([type=checkbox]):not([type=range])')].filter((x) => x.offsetParent && x.getBoundingClientRect().height < 39.5).map((x) => x.id || x.textContent || x.getAttribute('aria-label'))`);
+      check(low.length === 0, 'a phone, ' + t + ': every button and field at least 40 high: ' + low);
+      const wide = await js(`[document.documentElement.scrollWidth, document.getElementById('edit').scrollWidth - document.getElementById('edit').clientWidth]`);
+      check(wide[0] <= 390 && wide[1] <= 0, 'a phone, ' + t + ': nothing past the screen: ' + wide);
+    }
+    const heights = () => js(`['env-bar', 'edit'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height))`);
+    const open = await heights();
+    check(open[0] <= 100, 'a phone: the choices under the preview, two rows at most: ' + open);
+    await js(`document.getElementById('preview-fold').click()`);
+    const folded = await heights();
+    check(folded[1] > open[1] + 200 && !(await js(`document.getElementById('preview').offsetParent`)), 'the preview folded away: the editing ' + open[1] + ' → ' + folded[1]);
+    await js(`document.getElementById('preview-fold').click()`);
+    check((await heights())[1] === open[1], 'and back');
+    await b.send('Emulation.clearDeviceMetricsOverride');
+    await js(`document.querySelector('#tabs [data-tab=key]').click(); if (document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+    await wait(400);
+
     // nothing made is lost: 新建, a file opened or dropped, a theme's keyboard, each undone back to what was there, the
     // kept draft what was made until something is made of the new one
     const undo = async () => { await js(`document.getElementById('undo').click()`); await wait(300); };

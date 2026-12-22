@@ -23,15 +23,17 @@
     <button data-act="open" role="menuitem">打开 .layout 或 .theme…</button>
     <button data-act="save" role="menuitem">保存 .layout</button>
     <button data-act="phone" role="menuitem">怎么装进手机…</button>
+    <button data-act="help" role="menuitem">帮助</button>
+    <button data-act="themes" role="menuitem">去做主题…</button>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
   <button id="redo" title="重做" aria-label="重做">↷</button>
   <span id="name" class="name"></span>
   <span class="grow"></span>
-  <label class="inline">主题 <select id="env-theme" aria-label="预览用的主题"></select></label>
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="help-button">帮助</button>
   <a class="link" href="../">主题制作</a>
+  <button id="save" class="primary">保存</button>
 </header>
 <main id="main" inert>
   <section id="preview-area">
@@ -41,17 +43,22 @@
     </div>
     <p id="preview-stale" class="bad" role="status" hidden>这里停在上一次能画出来的样子：先改好「问题」里标着错误的，红框就是出错的地方</p>
     <span id="selected" class="sr" aria-live="polite"></span>
-    <form id="env-bar" aria-label="预览环境">
-      <label>设备 <select id="env-device"></select></label>
-      <label>方向 <select id="env-turned"><option value="">竖</option><option value="turned">横</option></select></label>
-      <span id="env-shape" class="muted"></span>
-      <label>形态 <select id="env-form"></select></label>
+    <form id="env-bar" aria-label="预览选项">
       <label>输入法 <select id="env-ime"></select></label>
-      <label>正在打字 <select id="env-composing"><option value="">没有</option><option value="on">打了几个字母，还没选字</option></select></label>
-      <label>Shift <select id="env-shift"></select></label>
-      <label id="env-field-label">输入框 <select id="env-field"></select></label>
-      <label>上滑图标 <select id="env-up"></select></label>
-      <label>下滑图标 <select id="env-down"></select></label>
+      <label>主题 <select id="env-theme" aria-label="预览用的主题"></select></label>
+      <button type="button" id="env-more" aria-expanded="false" aria-controls="env-rest">更多预览选项</button>
+      <button type="button" id="preview-fold" aria-expanded="true" aria-controls="preview-stage">收起预览</button>
+      <div id="env-rest" hidden>
+        <label>设备 <select id="env-device"></select></label>
+        <label>方向 <select id="env-turned"><option value="">竖</option><option value="turned">横</option></select></label>
+        <label>形态 <select id="env-form"></select></label>
+        <label id="env-field-label">输入框 <select id="env-field"></select></label>
+        <label>正在打字 <select id="env-composing"><option value="">没有</option><option value="on">打了几个字母</option></select></label>
+        <label>Shift <select id="env-shift"></select></label>
+        <label>上滑图标 <select id="env-up"></select></label>
+        <label>下滑图标 <select id="env-down"></select></label>
+        <span id="env-shape" class="muted"></span>
+      </div>
     </form>
   </section>
   <section id="edit">
@@ -90,9 +97,8 @@
     <label>id <input id="new-id" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="muted">id 是这块布局的身份：小写字母、数字和连字符；同一个 id 再导入是更新。</p>
     <p id="new-problem" class="bad" role="alert"></p>
-    <button id="new-make" value="make">新建</button>
-    <p>或者 <button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
-    <button value="cancel">取消</button>
+    <p>已经有文件：<button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
+    <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
 <dialog id="export-panel">
@@ -103,14 +109,6 @@
     <button value="save">仍然保存</button> <button value="cancel">回去改</button>
   </form>
 </dialog>
-<datalist id="action-args-layout"><option value="Text"><option value="Number"><option value="Symbol"></datalist>
-<datalist id="action-args-keypad"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="0"></datalist>
-<datalist id="action-args-sym"><option value="BackSpace"><option value="Return"><option value="space"><option value="Tab"><option value="Escape"><option value="Left"><option value="Right"><option value="Up"><option value="Down"></datalist>
-<datalist id="action-args-shortcut">
-  <option value="select_all"><option value="copy"><option value="cut"><option value="paste"><option value="undo"><option value="redo"><option value="clear"><option value="restore">
-  <option value="field_start"><option value="field_end"><option value="select_to_start"><option value="select_to_end"><option value="edit_menu"><option value="swipe_select"><option value="clipboard"><option value="quick_input"><option value="emoji">
-  <option value="voice"><option value="trad_simp"><option value="choose_keyboard"><option value="switch_input_method"><option value="choose_input_method"><option value="hide_keyboard"><option value="stroke_h"><option value="stroke_s"><option value="stroke_p"><option value="stroke_n"><option value="stroke_z">
-</datalist>
 <dialog id="own-panel">
   <form method="dialog">
     <p>改成这块键盘自己的底行？以后 App 改底行不会跟着变</p>
@@ -122,10 +120,10 @@
     <h2>怎么做一个键盘布局</h2>
     <ol>
       <li>「文件 › 新建」：从内置键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）或示例（17 键、AZERTY、大按键数字键盘）开始，或者打开一个 .layout 文件；打开 .theme 主题时，预览换成这个主题，还可以从它带的键盘开始。</li>
-      <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法、输入框、设备和横竖屏，顶栏换预览用的主题。</li>
+      <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法和主题，「更多预览选项」里换输入框、设备和横竖屏。</li>
       <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、底稿、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
       <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
-      <li>「文件 › 保存 .layout」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
+      <li>右上角「保存」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
     <p>布局文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-format.md" target="_blank" rel="noopener">布局格式参考（docs/layout-format.md）</a>；

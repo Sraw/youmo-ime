@@ -886,12 +886,22 @@
     for (const [name, what] of LE.ACTIONS) {
       const ap = LE.actionParts(a[name]);
       const off = !!shared && name !== 'send';
-      const arg = field(ap.arg, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: off || !ap.type, 'aria-label': what + '的参数', list: 'action-args-' + (ap.type || 'none') });
+      // chosen by name where the app has a list, typed in else
+      const argOf = (type, value) => {
+        const write = (v) => { if (v) set1({ [name]: LE.actionText(kind.value, v) }); };
+        const names = LE.ACTION_ARGS[type];
+        if (!names) return field(value, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: off || !type, 'aria-label': what + '的参数' });
+        const known = !value || names.some(([v]) => v === value);
+        return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { disabled: off, 'aria-label': what + '的参数' });
+      };
+      let arg = argOf(ap.type, ap.arg);
       const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
-        arg.disabled = !v;
-        arg.setAttribute('list', 'action-args-' + (v || 'none'));
-        if (!v || arg.value) set1({ [name]: v ? LE.actionText(v, arg.value) : null });
-        else arg.focus();
+        const typed = arg.tagName === 'INPUT' && !LE.ACTION_ARGS[v] ? arg.value : '';
+        if (!v || typed) return set1({ [name]: v ? LE.actionText(v, typed) : null });
+        const next = argOf(v, '');
+        arg.replaceWith(next);
+        arg = next;
+        arg.focus();
       }, { disabled: off, 'aria-label': what });
       out.push(line(what, kind, arg));
     }
@@ -1201,6 +1211,38 @@
   }
 
 
+  function showNew() {
+    $('new-panel').showModal();
+    drawCards();
+  }
+
+  // each board as the app draws it, small; one at a time, the dialog there before them
+  async function drawCards() {
+    const big = document.createElement('canvas');
+    for (const card of document.querySelectorAll('#bases button, #layout-examples button')) {
+      const small = card.querySelector('canvas');
+      const look = env.dark ? 'dark' : 'light';
+      if (small.dataset.look === look) continue;
+      await new Promise((ok) => setTimeout(ok));
+      const id = card.dataset.base;
+      const ex = EXAMPLES.find((x) => x.id === card.dataset.example);
+      const read = E.readOwnLayout(ex ? ex.xml : LM.fromBuiltin(E, id, 'card', 'card'));
+      if (!read.ok) continue;
+      const e = Object.assign({}, LM.ENV, { dark: env.dark });
+      const s = E.buildScene(read.layout, themeOf(LM.ENV.theme), LM.envJson(E, e, read.layout.family, read.layout), E.fixedMeasurer());
+      if (!s.ok) continue;
+      big.width = s.scene.width;
+      big.height = s.scene.height;
+      E.paint(s.scene, big.getContext('2d'), { pressed: null, icons: ICONS, images: {}, fonts: fontsNow() });
+      small.width = 320;
+      small.height = Math.round(320 * big.height / big.width);
+      const ctx = small.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(big, 0, 0, small.width, small.height);
+      small.dataset.look = look;
+    }
+  }
+
   let base = 'qwerty';
   function chooseBase(b) {
     base = b;
@@ -1243,7 +1285,19 @@
     options($('env-down'), LM.AT);
     options($('env-theme'), E.themes().map((t) => [t, THEME_LABEL[t] || t]));
     $('env-bar').addEventListener('change', readEnv);
-    $('env-theme').addEventListener('change', readEnv);
+    const more = (open) => {
+      $('env-rest').hidden = !open;
+      $('env-more').setAttribute('aria-expanded', String(open));
+      $('env-more').textContent = open ? '收起选项' : '更多预览选项';
+    };
+    $('env-more').addEventListener('click', () => more($('env-rest').hidden));
+    more(matchMedia('(min-width: 900px)').matches);
+    $('preview-fold').addEventListener('click', () => {
+      const folded = $('preview-area').classList.toggle('folded');
+      $('preview-fold').setAttribute('aria-expanded', String(!folded));
+      $('preview-fold').textContent = folded ? '预览已收起，点这里展开' : '收起预览';
+    });
+    $('save').addEventListener('click', () => save());
     $('dark').addEventListener('click', () => { env.dark = !env.dark; fillEnv(); keep(); preview(); });
 
     // said in a dialog that then closes: still seen
@@ -1268,7 +1322,9 @@
     $('file-menu').addEventListener('click', (e) => {
       const act = e.target.dataset.act;
       $('file-menu').hidden = true;
-      if (act === 'new') $('new-panel').showModal();
+      if (act === 'new') showNew();
+      else if (act === 'help') $('help-panel').showModal();
+      else if (act === 'themes') location.href = document.querySelector('#top .link').href;
       else if (act === 'open') openFile();
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
@@ -1329,7 +1385,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.base = b;
-      btn.textContent = b === 'blank' ? '空白' : LM.BASE_LABEL[b] || b;
+      btn.append(h('canvas', { width: 1, height: 1, 'aria-hidden': 'true' }), b === 'blank' ? '空白' : LM.BASE_LABEL[b] || b);
       btn.addEventListener('click', () => chooseBase(b));
       $('bases').append(btn);
     }
@@ -1337,7 +1393,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.example = ex.id;
-      btn.textContent = ex.label;
+      btn.append(h('canvas', { width: 1, height: 1, 'aria-hidden': 'true' }), ex.label);
       btn.title = ex.note;
       btn.addEventListener('click', () => chooseBase(ex));
       $('layout-examples').append(btn);
@@ -1409,7 +1465,7 @@
       }
     }
     fillEnv();
-    $('new-panel').showModal();
+    showNew();
   }
 
   start();
