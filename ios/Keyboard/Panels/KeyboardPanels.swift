@@ -47,7 +47,7 @@ final class KeyboardPanels {
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
-    private var barMenu: ToolbarMenuPanel?
+    private var barMenuPanel: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
@@ -386,48 +386,48 @@ final class KeyboardPanels {
     }
 
     private func pressed(_ key: String) {
-        let stored = Shared.settings?.string(forKey: ToolbarWorks.key) ?? ""
-        let press = barPress(stored: stored, key: key)
-        guard press.menu else {
+        guard barPressMenu(stored: Self.storedBar, key: key) else {
             if key == "globe" { keys.gesture(.command("choose_input_method")) }
             return
         }
         closeMore()
-        showBarMenu(key, press.choices, stored)
+        showBarMenu(key)
     }
 
-    /// A long press in ⋯'s panel, which stays open under the menu.
-    private func pressedInMore(_ key: String) {
-        let stored = Shared.settings?.string(forKey: ToolbarWorks.key) ?? ""
-        showBarMenu(key, barPanelChoices(stored: stored, key: key), stored)
-    }
+    private static var storedBar: String { Shared.settings?.string(forKey: ToolbarWorks.key) ?? "" }
 
-    private func showBarMenu(_ key: String, _ choices: [String], _ stored: String) {
+    /// Where [key]'s button goes; held in ⋯'s panel, the panel stays open under the menu.
+    private func showBarMenu(_ key: String) {
         closeBarMenu()
-        let p = ToolbarMenuPanel(name: Toolbar.names[key] ?? key, choices: choices, look: look, chosen: { [weak self] choice in
+        let stored = Self.storedBar, room = toolbar.room
+        guard let menu = barMenu(stored: stored, works: room.works, key: key, row: room.row, preferred: Int32(Toolbar.button),
+                                 menu: room.menu, reserved: 0) else { return }
+        let p = ToolbarMenuPanel(name: ToolbarWorks.name(key), places: menu.places.filter { $0.place != menu.here }, look: look, chosen: { [weak self] place in
             self?.closeBarMenu()
-            self?.choose(key, choice, stored)
+            self?.choose(key, place, stored)
+        }, settings: { [weak self] in
+            self?.closeBarMenu()
+            // a keyboard may not open its app: the page is told
+            self?.host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil)
         }, closed: { [weak self] in self?.closeBarMenu() })
-        barMenu = p
+        barMenuPanel = p
         lay(p)
     }
 
-    // saved at once and said with its undo; a pin the bar has no room for refused. A keyboard may not open its app: its
-    // page is told
-    private func choose(_ key: String, _ choice: String, _ before: String) {
+    // saved at once and said with its undo
+    private func choose(_ key: String, _ place: String, _ before: String) {
         // a notice puts ⋯ away: it stays, its cells as the bar now is
         let open = more != nil
         defer { if open { showMore() } }
-        let instead = choice == "show" ? toolbar.instead : nil
-        guard let said = ToolbarWorks.said(choice, instead: instead) else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
         let room = toolbar.room
-        guard let after = barEdited(stored: before, works: room.works, key: key, choice: choice, row: room.row,
-                                    preferred: Int32(Toolbar.button), menu: room.menu, instead: instead)
+        guard let moved = barMoved(stored: before, works: room.works, key: key, place: place, at: nil, row: room.row,
+                                   preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0)
         else { return host.say("栏太窄，放不下", nil) }
+        let after = moved.stored
         Shared.settings?.set(after, forKey: ToolbarWorks.key)
         toolbar.setNeedsLayout()
         toolbar.layoutIfNeeded()
-        host.say(said) { [weak self] in
+        host.say(ToolbarWorks.said(key, place, moved.displaced)) { [weak self] in
             // the bar changed since (the app's page) is left as it is
             guard Shared.settings?.string(forKey: ToolbarWorks.key) == after else { return }
             Shared.settings?.set(before, forKey: ToolbarWorks.key)
@@ -439,8 +439,8 @@ final class KeyboardPanels {
     }
 
     private func closeBarMenu() {
-        barMenu?.removeFromSuperview()
-        barMenu = nil
+        barMenuPanel?.removeFromSuperview()
+        barMenuPanel = nil
     }
 
     // MARK: 单词提示, 用我的输入习惯, 清掉最近 (Android's PanelActions)
@@ -584,52 +584,42 @@ final class KeyboardPanels {
     // MARK: ⋯
 
     private func showMore() {
-        let toggles = Typing.shared.toggles
-        // the engine's toggles are the panel's own, last, as Android's status area has them
-        var cells = toolbar.overflow.filter { b in !toggles.contains { $0.key == b.key } && !Self.own.contains(b.key) }.map { b in
-            MorePanel.Cell(key: b.key, name: Toolbar.names[b.key] ?? "", icon: b.icon) { [weak self] in self?.act(b.key) }
-        }
-        // 快速输入 comes hidden, and a keyboard here has no key or swipe for it: ⋯ is its place till it is on the bar
-        let quick = "quick_input"
-        if !cells.contains(where: { $0.key == quick }), toolbar.placed(quick) != true {
-            cells.insert(.init(key: quick, name: Toolbar.names[quick] ?? "", icon: "quick-input") { [weak self] in self?.act(quick) }, at: 0)
-        }
-        // StatusAreaWindow's 键盘, past the toolbar's
-        if !cells.contains(where: { $0.key == "keyboard" }), toolbar.placed("keyboard") != true,
-           KeyboardPicker.offered(Typing.shared.im, scheme: Typing.shared.scheme) {
-            cells.append(.init(key: "keyboard", name: "键盘", icon: "choose-keyboard") { [weak self] in self?.act("keyboard") })
-        }
-        // StatusAreaWindow's 单手模式, past the toolbar's
-        if !cells.contains(where: { $0.key == "one_handed" }), toolbar.placed("one_handed") != true {
-            let on = keys.hands.dock != "full"
-            cells.append(.init(key: "one_handed", name: Toolbar.names["one_handed"] ?? "", icon: "one-handed", on: on) { [weak self] in
-                self?.closeMore()
-                self?.act("one_handed")
-            })
-        }
-        // PanelActions.OWN's: always here, wherever the toolbar has them
-        let habits = Shared.useHabits
-        cells.append(.init(key: "habits", name: habits ? "不用我的输入习惯" : "恢复我的输入习惯", icon: "habits-off", on: !habits) { [weak self] in
-            self?.act("habits")
-        })
-        cells.append(.init(key: "clear_recent", name: "清掉最近", icon: "clear-recent") { [weak self] in self?.act("clear_recent") })
-        if Typing.shared.wordHintsHere {
-            let on = wordHintOn
-            cells.append(.init(key: "word_hint", name: on ? "单词提示：开" : "单词提示：关", icon: barIcon(key: "word_hint", on: on), on: on) { [weak self] in
-                self?.act("word_hint")
-            })
-        }
-        for t in toggles {
-            cells.append(.init(key: t.key, name: Toolbar.said(t), icon: t.icon, on: t.on) { [weak self] in self?.act(t.key) })
-        }
+        let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
+                              closed: { [weak self] in self?.closeMore() })
         closeMore()
-        let panel = MorePanel(cells, look: look, held: { [weak self] in self?.pressedInMore($0) }, closed: { [weak self] in self?.closeMore() })
         more = panel
         lay(panel)
     }
 
-    // ⋯ has these in its own places, never as the toolbar's overflow
-    private static let own: Set = ["habits", "clear_recent", "word_hint"]
+    /// A button in ⋯'s panel, in its state.
+    private func cell(_ b: BarButton) -> MorePanel.Cell {
+        var c = MorePanel.Cell(key: b.key, name: ToolbarWorks.name(b.key), icon: b.icon) { [weak self] in self?.act(b.key) }
+        switch b.key {
+        case "one_handed":
+            c.on = keys.hands.dock != "full"
+            c.act = { [weak self] in
+                self?.closeMore()
+                self?.act("one_handed")
+            }
+        case "habits":
+            c.name = Shared.useHabits ? "不用我的输入习惯" : "恢复我的输入习惯"
+            c.on = !Shared.useHabits
+        case "word_hint":
+            c.on = wordHintOn
+            c.name = c.on ? "单词提示：开" : "单词提示：关"
+            c.icon = barIcon(key: b.key, on: c.on)
+        case "key_sound", "vibration":
+            c.on = Self.feedbackLit(b.key)
+            c.name = Toolbar.feedbackSaid(b.key, on: c.on)
+            c.icon = barIcon(key: b.key, on: c.on)
+        default:
+            guard let t = Typing.shared.toggles.first(where: { $0.key == b.key }) else { break }
+            c.name = Toolbar.said(t)
+            c.icon = t.icon
+            c.on = t.on
+        }
+        return c
+    }
 
     private func closeMore() {
         more?.removeFromSuperview()

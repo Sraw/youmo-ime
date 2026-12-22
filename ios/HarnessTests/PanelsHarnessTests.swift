@@ -99,7 +99,7 @@ final class PanelsHarnessTests: HarnessCase {
                     XCTAssertTrue(app.buttons["quick-list-back"].waitForExistence(timeout: 5), app.debugDescription)
                 case "toolbar menu":
                     app.buttons["bar-clipboard"].press(forDuration: 1)
-                    XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
+                    XCTAssertTrue(app.buttons["toolbar-left"].waitForExistence(timeout: 5), app.debugDescription)
                 default: break
                 }
                 controller = h.controller
@@ -146,7 +146,7 @@ final class PanelsHarnessTests: HarnessCase {
         func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
         var closed = false
         let cells = (0..<12).map { MorePanel.Cell(key: "\($0)", name: "第 \($0)", icon: "edit", act: {}) }
-        let more = lay(MorePanel(cells, look: look, held: { _ in }, closed: { closed = true }))
+        let more = lay(MorePanel(cells, look: look) { closed = true })
         let close = all(more).first { $0.accessibilityIdentifier == "more-close" } as? UIButton
         let f = close.map { $0.convert($0.bounds, to: more) } ?? .null
         XCTAssertTrue(room.contains(f), "关闭 at \(f)")

@@ -14,7 +14,7 @@ final class ThemeDrawing {
         builtInLayoutText(id: b).map { (b, SceneLayout(layout: $0, fragments: [:])) }
     })
     // the keyboard's own copy of the app's icons
-    private static let icons: [String: SceneIcon] = keyboardBundle?.url(forResource: "youmo-engine-icons", withExtension: "json")
+    static let icons: [String: SceneIcon] = keyboardBundle?.url(forResource: "youmo-engine-icons", withExtension: "json")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([String: SceneIcon].self, from: $0) } ?? [:]
 
     static let keyboardBundle = Bundle.main.builtInPlugInsURL

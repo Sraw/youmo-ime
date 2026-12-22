@@ -22,38 +22,26 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
     /// What 工具栏按钮's page writes for [keys] turned on (the page itself: testToolbarPage), the keyboard shown again.
     private func shown(_ keys: [String], off: [String] = []) {
         h.hide()
-        let works = ToolbarWorks.names.map(\.key)
-        for key in off {
-            let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
-            let rows = toolbarRows(stored: stored, works: works).map { $0.key == key ? ToolbarRow(key: key, shown: false) : $0 }
-            h.settings.set(toolbarArranged(stored: stored, works: works, rows: rows), forKey: ToolbarWorks.key)
-        }
-        for key in keys {
-            let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
-            let rows = toolbarRows(stored: stored, works: works).map { $0.key == key ? ToolbarRow(key: key, shown: true) : $0 }
-            h.settings.set(toolbarArranged(stored: stored, works: works, rows: rows), forKey: ToolbarWorks.key)
-            let now = toolbarRows(stored: h.settings.string(forKey: ToolbarWorks.key) ?? "", works: works)
-            XCTAssertEqual(now.first { $0.key == key }?.shown, true, key)
-        }
+        for (key, place) in off.map({ ($0, "panel") }) + keys.map({ ($0, "toolbar") }) { put(key, place) }
         h.show()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
-    /// The toolbar's ← and →, ticked in 工具栏按钮 and pinned at the right: a tap moves the cursor a character, held it
+    private func put(_ key: String, _ place: String) {
+        let moved = barMoved(stored: h.settings.string(forKey: ToolbarWorks.key) ?? "", works: ToolbarWorks.names.map { $0.key }, key: key,
+                             place: place, at: nil, row: 390, preferred: 44, menu: true, reserved: 0)
+        XCTAssertNotNil(moved, "\(key) \(place)")
+        if let moved { h.settings.set(moved.stored, forKey: ToolbarWorks.key) }
+    }
+
+    /// The toolbar's ← and →, put there in 工具栏按钮 and pinned at the right: a tap moves the cursor a character, held it
     /// goes on (TB-355); on the toolbar a long press is its menu (testToolbarPin).
     // @From("testCursorArrows")
     func testCursorArrows() throws {
         try launch()
         shown(["cursor_left", "cursor_right"])
         h.hide()
-        var stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
-        for key in ["cursor_right", "cursor_left"] {
-            let pinned = barEdited(stored: stored, works: ToolbarWorks.names.map { $0.key }, key: key, choice: "pin_right", row: 390,
-                                   preferred: 44, menu: true, instead: nil)
-            XCTAssertNotNil(pinned, key)
-            stored = pinned ?? stored
-        }
-        h.settings.set(stored, forKey: ToolbarWorks.key)
+        for key in ["cursor_right", "cursor_left"] { put(key, "right") }
         h.show()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
         type("nihao")
@@ -78,22 +66,22 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         idleBar()
         XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["bar-clipboard"].press(forDuration: 1)
-        XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
-        for choice in ["pin_right", "remove", "settings"] { XCTAssertTrue(app.buttons["toolbar-\(choice)"].exists, choice) }
+        XCTAssertTrue(app.buttons["toolbar-left"].waitForExistence(timeout: 5), app.debugDescription)
+        for choice in ["right", "panel", "hidden", "settings"] { XCTAssertTrue(app.buttons["toolbar-\(choice)"].exists, choice) }
         step("49-toolbar-menu")
         // the last line within reach on the keyboard's height
         app.buttons["toolbar-menu-cancel"].tap()
-        XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["toolbar-left"].waitForNonExistence(timeout: 5))
         app.buttons["bar-clipboard"].press(forDuration: 1)
-        app.buttons["toolbar-pin_left"].tap()
-        XCTAssertEqual(said, "已固定到左侧")
+        app.buttons["toolbar-left"].tap()
+        XCTAssertEqual(said, "剪贴板在左边了")
         XCTAssertTrue((h.settings.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"))
         app.buttons["undo-act"].tap()
         XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"), "undone")
         // again, the notice let go of the bar: folded, it stays after the menu key
         idleBar()
         app.buttons["bar-clipboard"].press(forDuration: 1)
-        app.buttons["toolbar-pin_left"].tap()
+        app.buttons["toolbar-left"].tap()
         sleep(4)
         app.buttons["bar-menu"].tap()
         XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 5), "pinned: there folded")
@@ -102,7 +90,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
     }
 
     /// A long press in ⋯'s panel: the bar's menu, the panel open under it and after it; 清掉最近 put on the toolbar, and back
-    /// with the undo.
+    /// with the undo; hidden, gone from the panel.
     // @Uat("TB-381")
     func testPanelLongPress() throws {
         try launch()
@@ -110,19 +98,22 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         app.buttons["bar-more"].tap()
         XCTAssertTrue(app.buttons["more-clear_recent"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["more-clear_recent"].press(forDuration: 1)
-        for choice in ["pin_left", "pin_right", "show", "settings"] { XCTAssertTrue(app.buttons["toolbar-\(choice)"].exists, choice) }
-        XCTAssertFalse(app.buttons["toolbar-remove"].exists, "on no part of the bar")
+        for choice in ["left", "right", "toolbar", "hidden", "settings"] { XCTAssertTrue(app.buttons["toolbar-\(choice)"].exists, choice) }
+        XCTAssertFalse(app.buttons["toolbar-panel"].exists, "there already")
         step("49-panel-menu")
         app.buttons["toolbar-menu-cancel"].tap()
         XCTAssertTrue(app.buttons["more-clear_recent"].exists, "the panel again")
         app.buttons["more-clear_recent"].press(forDuration: 1)
-        app.buttons["toolbar-show"].tap()
-        XCTAssertTrue(said.hasPrefix("已放到展开栏"), said)
-        XCTAssertTrue(app.buttons["more-clear_recent"].exists, "the panel stays open")
-        let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
-        XCTAssertTrue(stored.split(separator: ",").contains("clear_recent"), stored)
+        app.buttons["toolbar-toolbar"].tap()
+        XCTAssertTrue(said.hasPrefix("清掉最近放进展开栏了"), said)
+        XCTAssertFalse(app.buttons["more-clear_recent"].exists, "on the bar, not here too")
+        XCTAssertTrue(app.buttons["more-habits"].exists, "the panel stays open")
         app.buttons["undo-act"].tap()
-        XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").split(separator: ",").contains("clear_recent"), "undone")
+        XCTAssertTrue(app.buttons["more-clear_recent"].waitForExistence(timeout: 5), "undone")
+        app.buttons["more-clear_recent"].press(forDuration: 1)
+        app.buttons["toolbar-hidden"].tap()
+        XCTAssertTrue(app.buttons["more-clear_recent"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue((h.settings.string(forKey: ToolbarWorks.key) ?? "").contains("!clear_recent"))
     }
 
     /// 文本编辑 from the toolbar, on by default: ← and ⌫ at the cursor, ⇥ to the end; no ↑ ↓ 选择 全选 (a keyboard here

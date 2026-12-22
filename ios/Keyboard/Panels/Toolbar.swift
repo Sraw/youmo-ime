@@ -30,17 +30,13 @@ final class Toolbar: UIView {
     // TextEditPanel's
     private static let repeatAfter = 0.4, repeatEvery = 0.05
     private var timer: KeyTimer?
-    /// The toolbar's with no room on it, for ⋯'s panel.
-    private(set) var overflow: [BarButton] = []
-    /// Whose slot one more on the open toolbar takes, nil while one is free.
-    private(set) var instead: String?
+    /// ⋯'s panel: the toolbar's with no room on it, then its own.
+    private(set) var panel: [BarButton] = []
     private let fold: BarFold
     private var buttons: [String: UIButton] = [:]
     /// The address suggestions, in the room the folded toolbar leaves.
     let addresses = AddressRow()
 
-    /// Whether [key]'s button is on the bar now; nil before it is laid out.
-    func placed(_ key: String) -> Bool? { shown == nil ? nil : buttons[key] != nil }
     private var shown: (width: CGFloat, open: Bool, stored: String, works: [String], lit: String, menu: Bool)?
     /// What a long press's pin is measured against: the bar's buttons the keyboard has, its width, the menu key there.
     private(set) var room: (works: [String], row: Int32, menu: Bool) = ([], 0, true)
@@ -117,8 +113,7 @@ final class Toolbar: UIView {
         if let shown, shown == (bounds.width, open, stored, works, lit, menuShown) { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, open, stored, works, lit, menuShown)
-        overflow = s.overflow
-        instead = s.instead
+        panel = s.overflow + s.panel
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
         placed += s.left.enumerated().map { ($1, cell * CGFloat($0 + (s.menu ? 1 : 0))) }
