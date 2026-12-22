@@ -30,6 +30,8 @@ fn strokes(orders: &[(&str, &str)], score: CharScore<'static>) -> &'static Strok
     Box::leak(Box::new(Strokes::new(table, score).expect("strokes")))
 }
 
+type Change = fn(&mut Drawing);
+
 struct Drawing {
     session: StrokeSession<'static>,
     clock: Rc<crate::session::Clock>,
@@ -873,7 +875,6 @@ fn a_sentence_first_stays_first_while_the_next_part_is_typed() {
 
 #[test]
 fn a_block_a_new_word_a_count_and_a_first_word_picked_between_two_keys_are_read_at_the_next() {
-    type Change = fn(&mut Drawing);
     let changes: [(&str, Change); 4] = [
         ("blocked by a long press", |d| {
             let at = d.all().iter().position(|t| t == "乵亁").expect("乵亁") as i32;
@@ -931,7 +932,7 @@ fn a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts() {
 fn a_pattern_edited_anywhere_and_picked_of_lists_what_it_does_read_anew() {
     let (typist, another) = (Typist::new(), Typist::new());
     let (mut d, mut anew) = (Drawing::new(&typist), Drawing::new(&another));
-    [&mut d, &mut anew].map(|d| d.own("人亵", 2.0));
+    [&mut d, &mut anew].into_iter().for_each(|d| d.own("人亵", 2.0));
     // < Backspace, - and + the cursor back and on, ! the last listed picked: a first part's
     for keys in [
         "pn'szh'n<<'hh'p<ps'n",
@@ -941,7 +942,7 @@ fn a_pattern_edited_anywhere_and_picked_of_lists_what_it_does_read_anew() {
         "ps'nz'pn'sz!-----<p!++<'n",
         "pn'szh'nz'hh'ps!!n<<<<h",
     ] {
-        [&mut d, &mut anew].map(|d| d.act(Action::Reset));
+        [&mut d, &mut anew].into_iter().for_each(|d| _ = d.act(Action::Reset));
         for (at, key) in keys.chars().enumerate() {
             let action = match key {
                 '<' => Action::Backspace,
@@ -950,7 +951,7 @@ fn a_pattern_edited_anywhere_and_picked_of_lists_what_it_does_read_anew() {
                 '!' => Action::Pick(d.all().len() as i32 - 1),
                 _ => Action::key(key as u16),
             };
-            [&mut d, &mut anew].map(|d| d.act(action.clone()));
+            [&mut d, &mut anew].into_iter().for_each(|d| _ = d.act(action.clone()));
             anew.session.reread();
             assert_eq!(d.all(), anew.all(), "{at} of {keys}");
         }
@@ -1134,7 +1135,7 @@ fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
 
 #[test]
 fn picks_that_go_in_with_nothing_after_them_count_towards_a_word() {
-    let rows: [(&str, fn(&mut Drawing), bool); 3] = [
+    let rows: [(&str, Change, bool); 3] = [
         ("the rest unread before a key", |d| _ = d.keys("zzzzzza"), true),
         ("the rest back in the field as keys", |d| _ = d.session.hand_back(), true),
         ("the rest by Enter", |d| _ = d.act(Action::CommitRaw), false),
@@ -1163,7 +1164,7 @@ fn the_same_picked_again_changes_nothing_of_what_was_picked() {
 
 #[test]
 fn a_part_put_in_alone_joins_no_run_of_characters_typed_one_at_a_time() {
-    let rows: [(&str, fn(&mut Drawing)); 2] = [
+    let rows: [(&str, Change); 2] = [
         ("nothing after its 分词", |d| _ = d.pick("ps'", "人")),
         ("the rest unread", |d| {
             d.pick("ps'zzzzzzzz", "人");
