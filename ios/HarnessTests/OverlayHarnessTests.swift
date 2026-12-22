@@ -123,6 +123,73 @@ final class OverlayHarnessTests: HarnessCase {
         XCTAssertEqual(try kept(), [])
     }
 
+    /// The next field is a password, not told of yet: the address before it is still the user's.
+    // @Uat("LC-42")
+    func testAnAddressBeforeAPasswordIsKept() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        h.controller.typeText("li@qq.com")
+        h.settle()
+        h.proxy.another()
+        h.proxy.keyboardType = .default
+        h.proxy.isSecureTextEntry = true
+        h.covered()
+        h.uncovered()
+        h.hide()
+        XCTAssertEqual(try kept(), ["li@qq.com 1"])
+    }
+
+    /// A field turned secret as it is typed in, the app left mid-change: seen before, as nothing can be asked then.
+    // @Uat("LC-42")
+    func testAFieldTurnedSecretIsDroppedMidChange() throws {
+        try launch()
+        _ = typeNi()
+        h.proxy.isSecureTextEntry = true
+        h.controller.textWillChange(nil)
+        h.controller.textDidChange(nil)
+        h.settle()
+        XCTAssertEqual(preedit, "ni")
+        h.controller.textWillChange(nil)
+        NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+        XCTAssertTrue(idle, preedit)
+        h.controller.textDidChange(nil)
+        h.settle()
+    }
+
+    /// What a field says of itself is asked at each word, not only as it starts.
+    // @Uat("LC-42")
+    func testAFieldTurnedACodesIsNotLearnedFrom() throws {
+        try launch()
+        XCTAssertTrue(h.controller.learning)
+        for type in [UITextContentType.oneTimeCode, .username, .password] {
+            h.proxy.textContentType = type
+            XCTAssertFalse(h.controller.learning, type.rawValue)
+        }
+    }
+
+    /// A web page's fields may differ in being secret alone; a password shown is one still.
+    // @Uat("LC-42")
+    func testTheFieldAfterAPasswordIsLearnedFrom() throws {
+        try launch()
+        h.proxy.isSecureTextEntry = true
+        XCTAssertFalse(h.controller.learning)
+        h.proxy.isSecureTextEntry = false
+        h.controller.textWillChange(nil)
+        h.controller.textDidChange(nil)
+        h.settle()
+        XCTAssertFalse(h.controller.learning, "shown by its eye")
+        // sooner, a change may be the field's text come late
+        h.advance(2)
+        h.proxy.appSets("别的")
+        h.settle()
+        XCTAssertTrue(h.controller.learning, "turned secret")
+        h.otherField { $0.isSecureTextEntry = true }
+        h.proxy.isSecureTextEntry = false
+        h.advance(2)
+        h.proxy.appSets("另一个")
+        h.settle()
+        XCTAssertTrue(h.controller.learning, "secret from its start")
+    }
+
     private func kept() throws -> [String] {
         let dir = try XCTUnwrap(Shared.container).appendingPathComponent("addresses", isDirectory: true).path
         return try addressesRemembered(dir: dir).map { "\($0.address) \($0.count)" }

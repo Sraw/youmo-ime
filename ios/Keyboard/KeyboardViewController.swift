@@ -26,10 +26,12 @@ final class KeyboardViewController: UIInputViewController {
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
     private var rows: UIView?
     private var mayLearn = true
+    // the field was secret as it started or since
+    private var seenSecret = false
     /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
     var learning: Bool {
         seeSecret()
-        return mayLearn && !Shared.readOnly
+        return mayLearn && !Shared.readOnly && (turn.changing || traits.learned)
     }
 
     /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
@@ -37,7 +39,9 @@ final class KeyboardViewController: UIInputViewController {
     private func seeSecret() {
         guard mayLearn, !turn.changing, Typing.shared.owned(by: self), traits.secret == true else { return }
         mayLearn = false
-        addresses.unlearn()
+        seenSecret = true
+        // the next field's, not told of yet: the address of the one before stays
+        if field == shownField { addresses.unlearn() }
     }
 
     // the field as last seen: another is told apart by these, though the keyboard stayed up
@@ -71,6 +75,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The harness's field and system in place of UIKit's (a controller made outside an extension has neither).
     var testProxy: UITextDocumentProxy?
     var testSystem: SystemCalls?
+    var testContext: NSExtensionContext?
 
     struct SystemCalls {
         var fullAccess: () -> Bool
@@ -86,6 +91,13 @@ final class KeyboardViewController: UIInputViewController {
         if let testProxy { return testProxy }
         #endif
         return textDocumentProxy
+    }
+
+    private var context: NSExtensionContext? {
+        #if DEBUG
+        if let testContext { return testContext }
+        #endif
+        return extensionContext
     }
 
     private var fullAccess: Bool {
@@ -234,12 +246,19 @@ final class KeyboardViewController: UIInputViewController {
         v.gate = g
     }
 
+    /// Whether [note] is of this controller's own host, nil where it does not say: one put away hears of the next one's.
+    private func ownHost(_ note: Notification) -> Bool? {
+        guard let host = note.object as? NSExtensionContext, let context else { return nil }
+        return host === context
+    }
+
     @objc private func hostLeaves(_ note: Notification) {
         let background = note.name == .NSExtensionHostDidEnterBackground
         life(background ? "hostDidEnterBackground" : "hostWillResignActive")
+        guard ownHost(note) != false else { return }
         hostAway = true
         // put away before: no viewWillDisappear comes to tell it
-        if view.window == nil, leaving == nil { leaving = SceneView.numberPad.hostLeft() }
+        if view.window == nil, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), false) }
         panels.hostLeaves(background: background)
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
@@ -254,7 +273,7 @@ final class KeyboardViewController: UIInputViewController {
             // no other call need come before the process is gone
             if !background { addresses.pause() }
             // a password's letters are not to be seen in the app switcher
-            if keys.composing, keys.touches.password || !turn.changing && traits.password {
+            if keys.composing, keys.touches.password || seenSecret || !turn.changing && traits.password {
                 _ = Typing.shared.reset()
                 bar.show(Typing.Shown.empty)
                 keys.composing = false
@@ -283,8 +302,10 @@ final class KeyboardViewController: UIInputViewController {
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
         life("hostDidBecomeActive")
+        // left with the keyboard up, the app is back with another controller: untold whose, this is another app's word
+        guard ownHost(note) ?? (leaving?.up != true) else { return }
         hostAway = false
-        if let leaving { SceneView.numberPad.hostBack(leaving: leaving) }
+        if let leaving { SceneView.numberPad.hostBack(leaving: leaving.which) }
         leaving = nil
         if Typing.shared.owned(by: self) { addresses.resume() }
         guard view.window != nil else { return }
@@ -311,6 +332,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         // here and not as it is put away: the last controller may hear of that after this one's field started
         SceneView.numberPad.hidden()
+        leaving = nil
         turn.run { [weak self] in self?.startField() }
         pet?.shown(true)
     }
@@ -356,7 +378,7 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillDisappear")
         debugProxy.stop()
         #endif
-        if hostAway, leaving == nil { leaving = SceneView.numberPad.hostLeft() }
+        if hostAway, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), true) }
         hostAway = false
         keys.leaves()
         pet?.shown(false)
@@ -447,6 +469,8 @@ final class KeyboardViewController: UIInputViewController {
             // a field of a web page may be another with the same document: nothing is put back after a move not ours
             clearsEdited()
             gestures.stop(moved: true)
+            // a page's next field may differ from its password in that alone
+            if seenSecret, traits.secret == false { return startField() }
             drop()
         }
     }
@@ -675,8 +699,8 @@ final class KeyboardViewController: UIInputViewController {
     private var fieldLeft = false
     /// The host told that it leaves, not yet that it is back.
     private var hostAway = false
-    /// Which leaving of the host's 数字键盘's lock was told of.
-    private var leaving: UInt32?
+    /// Which leaving of the host's 数字键盘's lock was told of, and whether the keyboard was up.
+    private var leaving: (which: UInt32, up: Bool)?
 
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
     /// emoji or symbols stay open.
@@ -696,6 +720,7 @@ final class KeyboardViewController: UIInputViewController {
         let t = traits
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
         mayLearn = t.learned
+        seenSecret = t.secret == true
         field = shownField
         let kind = "\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
         keys.returnKey = t.returnKey

@@ -93,6 +93,55 @@ final class StickyPadHarnessTests: HarnessCase {
         XCTAssertFalse(numbers, "another app's")
     }
 
+    /// Another app active before its keyboard is up, the controller put away told so too.
+    // @Uat("PAN-42")
+    func testAnotherAppActiveBeforeItsField() throws {
+        try launch()
+        lock()
+        h.hostLeaves()
+        h.proxy.another()
+        h.hostBack(activeFirst: true)
+        XCTAssertFalse(numbers, "another app's")
+        h.hostLeaves()
+        h.hostBack(activeFirst: true)
+        lock()
+        h.hostLeaves()
+        h.hostBack(activeFirst: true)
+        XCTAssertTrue(numbers, "the same field again")
+    }
+
+    /// The keyboard put away before the app is left: whose word it is that a host is active tells the two apart.
+    // @Uat("PAN-42")
+    func testAnotherHostsNews() throws {
+        try launch()
+        let own = NSExtensionContext(), other = NSExtensionContext()
+        func tell(_ name: Notification.Name, _ host: NSExtensionContext) {
+            NotificationCenter.default.post(name: name, object: host)
+            h.settle()
+        }
+        h.controller.testContext = own
+        lock()
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, own)
+        tell(.NSExtensionHostDidBecomeActive, own)
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "the same app's")
+        h.controller.testContext = own
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, other)
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "not its app that was left")
+        h.controller.testContext = own
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, own)
+        tell(.NSExtensionHostDidBecomeActive, other)
+        h.proxy.another()
+        h.show()
+        XCTAssertFalse(numbers, "another app's")
+    }
+
     /// A web page's fields share a document: another keyboard asked for is another field.
     // @Uat("PAN-42")
     func testAnotherFieldOfTheSameDocument() throws {

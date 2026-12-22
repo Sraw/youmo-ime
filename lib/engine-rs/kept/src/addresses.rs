@@ -211,11 +211,18 @@ impl Strip {
     /// The app may go without another word, or be back at once: the field learned as it is, till [Self::resume].
     pub fn pause(&mut self, remember: bool) -> io::Result<()> {
         self.resume()?;
-        let stored = read(&self.kept)?;
-        let Some(left) = self.learning.held(stored.forgotten).filter(|_| self.learns) else { return Ok(()) };
-        self.learn(&left, remember)?;
-        // as the file has it, its counts in another order
-        self.paused = Some((stored.book, read(&self.kept)?.book));
+        if !self.learns || self.learning.left().is_none() {
+            return Ok(());
+        }
+        let mut paused = None;
+        update(&self.kept, |s| {
+            let Some(left) = self.learning.held(s.forgotten) else { return };
+            let before = s.book.clone();
+            s.book.left(left.field, &left.text, &self.lists, remember, &left.started);
+            // as the file will have it, its counts in another order
+            paused = Some((before, Stored::parse(&s.text()).book));
+        })?;
+        self.paused = paused;
         Ok(())
     }
 
