@@ -1008,7 +1008,7 @@ def py347(d):
     """逐字: 中国 picked of 丨 丨 丿 leaves 丿 on what is left, ⌫ gives the pick and its two strokes back"""
     home(d, "通用输入")
     choose(d, "在键上划", "笔画筛选")
-    choose(d, "笔画筛选方式", "逐字（每字一笔）")
+    choose(d, "笔画筛选方式", "逐字")
     d.open_page("text")
     d.clear()
     d.type("zhongguoren", after=0.6)
@@ -1164,14 +1164,10 @@ def py340(d):
     return f"{was[:3]} → j {j[:3]} → jv {jv[:3]}；上屏「{t}」"
 
 
-@case("PY-341", base="B0-九键", mutates=True)
+@case("PY-341", mutates=True)
 def py341(d):
-    """the nine keys have no 形 (the engine offers none there); on the 18 keys a key's every letter counts"""
+    """on the 18 keys a key's every letter counts"""
     aux_code_on(d)
-    script("03-t9").t9(d, "9436")
-    c = d.cands()
-    check(c and aux_button(d) is None, f"九键打 9436 候选 {c[:3]}，候选栏有「形」")
-    d.clear()
     gear(d, "拼音")
     choose(d, "键盘", "18 键")
     d.open_page("text")
@@ -1187,7 +1183,65 @@ def py341(d):
     d.clear()
     check(p.endswith("·j"), f"18 键点 jk 后编码行「{p}」")
     check("真" in was and "真" not in jk and "镇" in jk, f"18 键点 jk 前 {was[:6]}，后 {jk[:6]}")
-    return f"九键 {c[:3]}，没有「形」；18 键 jk {jk[:3]}，编码行「{p}」"
+    return f"18 键 jk {jk[:3]}，编码行「{p}」"
+
+
+@case("PY-384", base="B0-九键", mutates=True, visual=True)
+def py384(d):
+    """nine keys: 形, then the keys of 镇's j and v"""
+    aux_code_on(d)
+    t9 = script("03-t9").t9
+    t9(d, "9436")
+    was = d.cands()
+    n = aux_button(d)
+    if n is None:
+        raise Blocked("九键打 9436 后候选栏没有「形」")
+    d.tap(n.c, 0.8)
+    d.shot("kb", "九键点了 形：候选上方写字母")
+    t9(d, "5")
+    one, p1 = d.cands(), d.preedit()
+    t9(d, "8")
+    two, p2 = d.cands(), d.preedit()
+    d.shot("kb", "九键 形 5 8：「镇」在前，编码行 zhen ·jv")
+    for _ in range(3):
+        d.press("bksp")
+    back = d.cands()
+    check("真" in was and "真" not in one and "镇" in one, f"按 5 前 {was[:6]}，后 {one[:6]}")
+    check("镇" in two[:3] and "·" in p1 and "·" in p2, f"再按 8 {two[:4]}，编码行「{p1}」「{p2}」")
+    check(back[:3] == was[:3], f"⌫ 三下后 {back[:3]}，原来 {was[:3]}")
+    return f"{was[:3]} → 5 {one[:3]} → 8 {two[:3]}，编码行「{p2}」"
+
+
+@case("PY-385", mutates=True, visual=True)
+def py385(d):
+    """辅助码方式: 逐字 a letter a character, 任意字 whichever character fits"""
+    def aux(way, letters):
+        home(d, "通用输入")
+        choose(d, "辅助码方式", way)
+        d.open_page("text")
+        d.clear()
+        d.type("zhending")
+        n = aux_button(d)
+        if n is None:
+            raise Blocked("打 zhending 后候选栏没有「形」")
+        d.tap(n.c, 0.8)
+        d.shot("kb", f"{way}：没打字母时候选上方的码")
+        d.type(letters)
+        c, p = _words(d.cands()), d.preedit()
+        d.shot("kb", f"{way}：打了 {letters}")
+        d.clear()
+        return c, p
+    aux_code_on(d)
+    each, p = aux("逐字", "jb")
+    whichever, _ = aux("任意字", "bp")
+    first, _ = aux("首字", "b")
+    check(each[:1] == ["镇定"] and p.endswith("·jb"), f"逐字 jb {each[:4]}，编码行「{p}」")
+    check("镇定" in whichever, f"任意字 bp {whichever[:4]}")
+    check("镇定" not in first, f"首字 b {first[:4]}")
+    return f"逐字 {each[:2]}，任意字 {whichever[:2]}，首字 {first[:2]}"
+
+
+case("PY-386", needs="manual:三种筛选方式的声调、笔画要在展开候选的底栏上点")(lambda d: None)
 
 
 def _words(c):

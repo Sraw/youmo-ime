@@ -19,7 +19,7 @@ use crate::learn::control::learning_op::{LearningOp, LearningResult};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::session::{Action, Choice, Clock, Context, GlidePath, Offers, Snapshot};
-use crate::text::{Text, lossy, u16s};
+use crate::text::{Text, code_points, lossy, u16s};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -537,9 +537,13 @@ impl<'d> Engines<'d> {
         if self.pair(im).is_none() || hint.is_empty() {
             return Vec::new();
         }
+        let name = self.shown_session(im);
+        if self.desk.sessions.get(&name).is_some_and(|s| s.hints_codes()) {
+            let each: Vec<Text> = hint.split(|&u| u == u16::from(b' ')).map(<[u16]>::to_vec).collect();
+            return if each.len() == code_points(text).count() { each } else { Vec::new() };
+        }
         // `hintAbove`: a polyphone hint is read after what was put before it
         let before = if hint.contains(&u16::from(b'/')) {
-            let name = self.shown_session(im);
             self.desk.sessions.get_mut(&name).and_then(|s| s.looked_up(index)).unwrap_or_default()
         } else {
             Text::new()

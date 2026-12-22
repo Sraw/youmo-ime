@@ -45,6 +45,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 键的上滑、下滑和宠物能设的快捷命令多了：打开 ⋯ 面板、符号面板、数字键盘、拆字、全角、中英文标点、候选词注音、展开/收起工具栏、切换笔画/声调筛选、一声到四声，还有手写、悬浮键盘（iPhone 没有这两个）。选命令时一组一个标签页（编辑、光标、面板、键盘、开关、笔画声调），打开就在现在选中的那一页。
 - 快速输入显示成列表时，条目分在几个文件夹里的，上面有一排 **全部**、各文件夹、**未分类**，点一个只看那一个。安卓、鸿蒙、iPhone 都有。
 - 乱序17 能用辅助码了：自然码辅助码按字母代表的声母打（v 是 Zh、i 是 Ch、u 是 Sh），候选上面提示按哪个键。自己导入的辅助码表要是按声母编的才能用。
+- 九键、九键双拼也能用辅助码了：点 **形** 后按字母所在的键，一个键上的字母都算，候选上面照样写着字母。安卓、鸿蒙、iPhone 都有（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
+- 笔画、声调、辅助码三种筛选都能选 **首字**、**逐字**、**任意字**：都筛第一个字，一个字对一个，或者候选里哪个字对上都行。比如辅助码选了逐字，打 `zhending` 点 形 打 `jb` 就留下「镇定」。三项各自设：**笔画筛选方式**、**声调筛选方式** 在 **通用输入**，**辅助码方式** 在 **辅助码** 下面；默认和以前一样。安卓、鸿蒙、iPhone 都有（[三种筛选方式](docs/pinyin.md#三种筛选方式)）。
 - **自定义短语**、长按和滑动的文字里能用农历变量：`$lunar_year_cn`（丙午）、`$zodiac_cn`（马）、`$lunar_month_cn`、`$lunar_day_cn`；打 `rq` 多了一行农历日期，自己加过或删过 `rq` 短语的不变。1900 到 2100 年能用。
 - 退格左滑选中删除时，手指再往上挪，一次多选上一行，往下挪退回来，松手一起删。安卓、鸿蒙有，iPhone 没有。
 - **最下一排不好按，可以自己抬高键盘了**：**外观 → 大小与样式 → 键盘底部边距** 里新加 **自己调**，横屏、竖屏各一条滑块，调键离屏幕底边多远（0～100），换导航方式后距离不变；只拖一条，另一条管的方向键盘不动。安卓上拖的时候上面的预览跟着动，点确定才生效；鸿蒙上松手就生效。**跟随主题**、**贴底** 照旧；原来的 **无**、**少**、**多** 换成了滑块，以前选过的位置不变。没改过这一项的，键盘还在原处。安卓、鸿蒙都有（鸿蒙最低到系统那一行上面）。
@@ -113,6 +115,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 读不出来的自动备份，**清空学到的** 和 **全部清空** 现在都删掉；**全部清空** 还会删掉恢复时没读出来、另放一边的那份备份，和读不出来的「语音以后总是写」的词，删不掉会说一声；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
 - 添加输入法的框里，名字和上一个输入法的说明挤在一起，分不清谁是谁的；现在一个一行，中间空开。新增主题、新增布局、插入变量、导入的词的列表也一样。安卓。
+- 打辅助码时，候选栏第一页（7 个）以后的候选和展开的候选，上方也写出辅助码了；以前只有第一页的有。
 
 ### Main changes
 
@@ -149,6 +152,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - More quick commands for a key's up and down swipes and for the pet: the ⋯ panel, the symbol panel, the number pad, typing by parts, full width, Chinese or English punctuation, readings on candidates, opening the toolbar, switching the stroke and tone filters, the four tones, and handwriting and the floating keyboard (not on iPhone). Commands are picked from a tab a group (editing, cursor, panels, keyboard, switches, strokes and tones), opened on the one chosen now.
 - Quick input shown as a list has a row on top, **全部**, each folder and **未分类**, when entries are in more than one folder; a tap shows that one alone. On Android, HarmonyOS and iPhone.
 - 乱序17 takes aux codes: 自然码's by the initial each letter stands for (v is Zh, i is Ch, u is Sh), the key to press shown above the candidates. A table you import works if it is coded by initials.
+- Aux codes on the nine keys, pinyin's and 双拼's: after **形** press the key a letter is on; any letter of the key counts, and the letters are still shown above the candidates. On Android, HarmonyOS and iPhone ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
+- Strokes, tones and aux codes each filter one of three ways: **首字**, all of the first character; **逐字**, one per character; **任意字**, whichever character fits. With aux codes 逐字, `zhending`, 形, `jb` keeps 「镇定」. Each has its own setting, **笔画筛选方式** and **声调筛选方式** in **Shared input** and **辅助码方式** under **辅助码**, and starts as before. On Android, HarmonyOS and iPhone ([三种筛选方式](docs/pinyin.md#三种筛选方式)).
 - Lunar dates in **自定义短语** and in long-press and swipe texts: `$lunar_year_cn` (丙午), `$zodiac_cn` (马), `$lunar_month_cn`, `$lunar_day_cn`; `rq` offers a lunar date too, unless you have added or deleted an `rq` phrase of your own. For 1900 to 2100.
 - While swiping left from backspace to select and delete, move the finger up to take in the line above, one at a time, and down to give it back; lifting deletes it all. On Android and HarmonyOS, not iPhone.
 - **Raise the keyboard yourself when the bottom keys are hard to reach**: **外观 → 大小与样式 → 键盘底部边距** has **自己调**, a slider each for portrait and landscape that sets how far the keys are from the edge of the screen (0–100); the distance stays when the navigation mode changes, and if you move only one slider the keyboard stays where it was the other way up. On Android the preview above follows as you drag and OK applies it; on HarmonyOS it applies as you let go. **跟随主题** and **贴底** are as before; the slider replaces **无**, **少** and **多**, and a position chosen earlier stays where it is. If you never touched this setting, the keyboard does not move. Android and HarmonyOS (there no lower than just above the system's row).
@@ -218,6 +223,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **清空学到的** and **全部清空** both delete automatic backups that cannot be read now; **全部清空** also deletes a restored backup that could not be read and was set aside, and a list of words voice always writes that cannot be read, and says so if it cannot. Every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
 - Android: in the box for adding an input method, a name stood closer to the description of the one above than to its own; each is a row of its own now, with space between. So are the lists for a new theme, a new layout, inserting a variable and imported words.
+- While an aux code is typed, the candidates past the first page (seven), on the bar and in the expanded list, show their codes too; only the first page's did.
 
 ---
 

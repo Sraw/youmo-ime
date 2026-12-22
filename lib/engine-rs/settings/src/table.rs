@@ -217,8 +217,17 @@ fn conditioned() -> Vec<SettingDef> {
         def(
             "StrokeMode",
             Store::Engine,
-            Kind::Choice(vec!["Head", "PerChar"]),
+            Kind::Choice(vec!["Head", "PerChar", "Any"]),
             text("Head"),
+            SHARED,
+            "shared_section_all",
+        ),
+        // always shown: the bar's tones are there whatever a stroke on the keys draws
+        def(
+            "ToneMode",
+            Store::Engine,
+            Kind::Choice(vec!["Head", "PerChar", "Any"]),
+            text("PerChar"),
             SHARED,
             "shared_section_all",
         ),
@@ -230,6 +239,18 @@ fn conditioned() -> Vec<SettingDef> {
             text("Off"),
             SHARED,
             "shared_section_pinyin",
+        ),
+        shown(
+            def(
+                "AuxCodeMode",
+                Store::Engine,
+                Kind::Choice(vec!["Head", "PerChar", "Any"]),
+                text("Head"),
+                SHARED,
+                "shared_section_pinyin",
+            ),
+            not(is("AuxCode", "Off")),
+            "",
         ),
         unpaired,
         def(

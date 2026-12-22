@@ -68,8 +68,11 @@ class EngineOptions {
     private val englishAutoSpace = Option(EngineSettings.ENGLISH_AUTO_SPACE, Flag, TRUE)
     private val candidateReading = Option(EngineSettings.CANDIDATE_READING, Names(ReadingStyle.entries.map { it.key }), ReadingStyle.OFF.key)
     private val strokeSingles = Option(EngineSettings.STROKE_SINGLES, Number(EngineSettings.STROKE_SINGLES_RANGE), EngineSettings.DEFAULT_STROKE_SINGLES.toString())
-    private val strokeMode = Option(EngineSettings.STROKE_MODE, Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR)), EngineSettings.STROKE_HEAD)
+    private val filterWays = Names(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR, EngineSettings.STROKE_ANY))
+    private val strokeMode = Option(EngineSettings.STROKE_MODE, filterWays, EngineSettings.STROKE_HEAD)
     private val auxCode = Option(EngineSettings.AUX_CODE, Names(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED)), EngineSettings.AUX_OFF)
+    private val auxMode = Option(EngineSettings.AUX_MODE, filterWays, EngineSettings.STROKE_HEAD)
+    private val toneMode = Option(EngineSettings.TONE_MODE, filterWays, EngineSettings.STROKE_PER_CHAR)
     private val shuangpinKeysShown = Option(EngineSettings.SHUANGPIN_KEYS_SHOWN, Flag, FALSE)
     private val unpairedSlips = Option(EngineSettings.SHUANGPIN_UNPAIRED_SLIPS, Flag, FALSE)
     private val wubiVersion = Option(EngineSettings.WUBI_VERSION, Names(listOf(EngineSettings.WUBI_86, EngineSettings.WUBI_98)), EngineSettings.WUBI_86)
@@ -99,7 +102,7 @@ class EngineOptions {
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
         candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode, auxMode, toneMode,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -234,6 +237,8 @@ class EngineOptions {
             strokeSingles = values.getValue(strokeSingles.key).toInt(),
             strokeMode = values.getValue(strokeMode.key),
             auxCode = values.getValue(auxCode.key),
+            auxMode = values.getValue(auxMode.key),
+            toneMode = values.getValue(toneMode.key),
             wubi98 = values.getValue(wubiVersion.key) == EngineSettings.WUBI_98,
         )
     }
@@ -293,7 +298,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, auxMode, toneMode, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, symbols, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)

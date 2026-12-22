@@ -423,6 +423,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.shown(|s| s.looked_up(index))
     }
 
+    fn hints_codes(&self) -> bool {
+        !self.inking() && self.session.hints_codes()
+    }
+
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         self.shown(|s| s.block_scope(index))
     }

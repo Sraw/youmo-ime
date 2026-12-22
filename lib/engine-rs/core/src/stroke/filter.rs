@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::Strokes;
-use super::aux_code::{AuxKeys, AuxTable};
+use super::aux_code::{AuxKeys, AuxTable, KEPT_LETTERS};
 use super::unicode::{is_ideographic, is_letter_or_digit};
 use crate::reading::{ReadingTable, ToneMark, WordReading};
 use std::collections::HashSet;
@@ -30,26 +30,31 @@ impl StrokeStarts for Strokes<'_> {
     }
 }
 
-/// 笔画筛选方式: all the strokes drawn against the first character's order ([Head](Self::Head)), or the nth stroke
-/// against the nth character's first ([PerChar](Self::PerChar), 逐字).
+/// How a filter's strokes, tones or aux letters go against a candidate's characters, each filter by its own: 首字, all
+/// the first character's (one tone, the last chosen); 逐字, the nth the nth character's; 任意字, the strokes or letters
+/// all one character's, whichever it is, the tones characters' in a row from any.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum StrokeMode {
     #[default]
     Head,
     PerChar,
+    Any,
 }
 
 impl StrokeMode {
+    pub const ALL: [StrokeMode; 3] = [StrokeMode::Head, StrokeMode::PerChar, StrokeMode::Any];
+
     pub fn key(self) -> &'static str {
         match self {
             StrokeMode::Head => "Head",
             StrokeMode::PerChar => "PerChar",
+            StrokeMode::Any => "Any",
         }
     }
 
-    /// Anything unknown is [Head](Self::Head).
-    pub fn of(key: &str) -> Self {
-        if key == StrokeMode::PerChar.key() { StrokeMode::PerChar } else { StrokeMode::Head }
+    /// Anything unknown is [default].
+    pub fn of(key: &str, default: Self) -> Self {
+        Self::ALL.into_iter().find(|m| m.key() == key).unwrap_or(default)
     }
 }
 
@@ -58,6 +63,8 @@ pub const TONES: std::ops::RangeInclusive<i32> = 1..=4;
 const TONES_SHOWN: [char; 4] = ['ˉ', 'ˊ', 'ˇ', 'ˋ'];
 /// Before the aux code typed, after what else is chosen.
 pub const AUX_SHOWN: char = '·';
+/// A character without a code among the letters of those with one.
+pub const NO_CODE: &str = "-";
 
 // what was chosen, in turn, so backspace takes back the last
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,9 +79,10 @@ struct Used {
     drawn: Vec<u16>,
     tones: Vec<i32>,
     chosen: Vec<Chosen>,
+    aux: Vec<Vec<u16>>,
 }
 
-// a candidate kept as far as it reaches: one of fewer characters than the strokes or tones a character each goes
+// a candidate kept as far as it reaches: one of fewer characters than the strokes, tones or aux letters a character each goes
 // after those of enough
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tier {
@@ -89,15 +97,16 @@ enum Tier {
 /// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around
 /// it.
 ///
-/// 展开候选's bar filters by more, all of it at once: tones (the nth the nth character's, by its reading now; a lone
-/// character by every tone of its syllable, a neutral one by any), lone characters only, and strokes 逐字
-/// ([`StrokeMode::PerChar`]). Kotlin's has none of these.
+/// 展开候选's bar filters by more, all of it at once: tones (a character's by its reading now; a lone character by every
+/// tone of its syllable, a neutral one by any), lone characters only, and each filter by its own [`StrokeMode`].
+/// Kotlin's has none of these.
 pub struct StrokeFilter<'s, 'a> {
     strokes: Option<&'s (dyn StrokeStarts + 'a)>,
     look_ahead: usize,
     singles: usize,
     mode: StrokeMode,
     tone_table: Option<&'s dyn ReadingTable>,
+    tone_mode: StrokeMode,
     drawn: Vec<u16>,
     tones: Vec<i32>,
     singles_only: bool,
@@ -108,6 +117,7 @@ pub struct StrokeFilter<'s, 'a> {
     aux_on: bool,
     aux_typed: Vec<Vec<u16>>,
     aux_keys: AuxKeys,
+    aux_mode: StrokeMode,
     // each kept: its place in the source's list, and its text; [short]'s come after all of [kept]
     kept: Vec<(usize, Vec<u16>)>,
     short: Vec<(usize, Vec<u16>)>,
@@ -137,6 +147,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             singles,
             mode: StrokeMode::Head,
             tone_table: None,
+            tone_mode: StrokeMode::PerChar,
             drawn: Vec::new(),
             tones: Vec::new(),
             singles_only: false,
@@ -146,6 +157,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             aux_on: false,
             aux_typed: Vec::new(),
             aux_keys: AuxKeys::default(),
+            aux_mode: StrokeMode::Head,
             kept: Vec::new(),
             short: Vec::new(),
             scanned: 0,
@@ -157,14 +169,16 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         }
     }
 
+    /// The strokes' way.
     pub fn with_mode(mut self, mode: StrokeMode) -> Self {
         self.mode = mode;
         self
     }
 
     /// Tones read by [table]; without one a tone chosen does nothing.
-    pub fn with_tones(mut self, table: Option<&'s dyn ReadingTable>) -> Self {
+    pub fn with_tones(mut self, table: Option<&'s dyn ReadingTable>, mode: StrokeMode) -> Self {
         self.tone_table = table;
+        self.tone_mode = mode;
         self
     }
 
@@ -172,13 +186,23 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         !self.drawn.is_empty() || !self.tones.is_empty() || self.singles_only || !self.aux_typed.is_empty()
     }
 
-    /// The keys an aux code is typed on.
-    pub fn set_aux_keys(&mut self, keys: AuxKeys) {
+    /// The keys an aux code is typed on, and its way.
+    pub fn set_aux_keys(&mut self, keys: AuxKeys, mode: StrokeMode) {
         self.aux_keys = keys;
+        self.aux_mode = mode;
     }
 
-    pub fn aux_keys(&self) -> AuxKeys {
-        self.aux_keys
+    pub fn aux_keys(&self) -> &AuxKeys {
+        &self.aux_keys
+    }
+
+    pub fn aux_mode(&self) -> StrokeMode {
+        self.aux_mode
+    }
+
+    /// Whether an aux code's letters go a character each.
+    pub fn aux_per_char(&self) -> bool {
+        self.aux_mode == StrokeMode::PerChar
     }
 
     /// The aux code's table, None for none: a table gone ends the code being typed.
@@ -207,6 +231,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     pub fn toggle_aux(&mut self) {
         if self.aux_on {
             self.aux_off();
+            self.used.iter_mut().for_each(|u| u.aux.clear());
         } else if self.aux.is_some() {
             self.aux_on = true;
         }
@@ -221,9 +246,10 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         }
     }
 
-    /// The next place of the aux code, any of [keys]: whether it was taken, none past the table's longest code.
-    pub fn aux_letter(&mut self, keys: Vec<u16>) -> bool {
-        let longest = self.aux.as_ref().map_or(0, |t| t.longest());
+    /// The next place of the aux code, any of [keys]: whether it was taken, none past the table's longest code, or
+    /// past [chars] characters where each has its own.
+    pub fn aux_letter(&mut self, keys: Vec<u16>, chars: usize) -> bool {
+        let longest = if self.aux_per_char() { chars } else { self.aux.as_ref().map_or(0, |t| t.longest()) };
         if !self.aux_on || self.aux_typed.len() >= longest {
             return false;
         }
@@ -232,13 +258,68 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         true
     }
 
-    /// The aux code's hint for [text]: its first character's codes, from 形 on (before a letter too); empty where it has
-    /// none.
+    /// The aux code's hint for [text], from 形 on (before a letter too), empty where it has none. 首字: its first
+    /// character's codes. 逐字: each character's letter ([NO_CODE] for one without), a space between so that each is
+    /// drawn over its own, a lone one's every first letter. 任意字: a lone one's codes, a code of each character, or the
+    /// one the letters typed fit and its code.
     pub fn aux_hint(&self, text: &[u16]) -> String {
-        match (&self.aux, self.aux_on, text.is_empty()) {
-            (Some(t), true, false) => t.hint(code_point_at(text, 0) as u32, self.aux_keys),
-            _ => String::new(),
+        let (Some(t), true, false) = (&self.aux, self.aux_on, text.is_empty()) else { return String::new() };
+        let first = code_point_at(text, 0) as u32;
+        let chars = code_points(text);
+        match self.aux_mode {
+            StrokeMode::PerChar if chars.len() == 1 => return t.hint(first, &self.aux_keys, 1),
+            StrokeMode::PerChar => {}
+            StrokeMode::Any if chars.len() > 1 => return self.aux_hint_any(t, &chars),
+            _ => return t.hint(first, &self.aux_keys, KEPT_LETTERS),
         }
+        let each: Vec<Option<String>> = chars.iter().enumerate().map(|(n, &c)| self.letter_of(t, c, n)).collect();
+        if each.iter().all(Option::is_none) {
+            return String::new();
+        }
+        each.into_iter().map(|l| l.unwrap_or_else(|| NO_CODE.into())).collect::<Vec<_>>().join(" ")
+    }
+
+    fn aux_hint_any(&self, t: &AuxTable, chars: &[i32]) -> String {
+        let code = |c: i32| t.code_of(c as u32, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
+        if self.aux_typed.is_empty() {
+            let each: Vec<Option<String>> = chars.iter().map(|&c| code(c)).collect();
+            let some = each.iter().any(Option::is_some);
+            let each = each.into_iter().map(|c| c.unwrap_or_else(|| NO_CODE.into()));
+            return if some { each.collect::<Vec<_>>().join(" ") } else { String::new() };
+        }
+        let fits = chars.iter().find_map(|&c| Some((char::from_u32(c as u32)?, code(c)?)));
+        fits.map_or_else(String::new, |(c, code)| format!("{c}{code}"))
+    }
+
+    // the first letter of [c]'s code as shown, of the one its place, the [n]th, was typed by where it was
+    fn letter_of(&self, t: &AuxTable, c: i32, n: usize) -> Option<String> {
+        let typed = self.aux_typed.get(n).map_or(&[][..], std::slice::from_ref);
+        let code = |typed| t.code_of(c as u32, typed, &self.aux_keys);
+        code(typed).or_else(|| code(&[])).map(|code| self.aux_keys.shown(&code[..1]))
+    }
+
+    // what was typed of the aux code as shown: a nine key's letter as the first candidate kept has it, else a key's first
+    fn aux_shown(&self) -> String {
+        let guessed = matches!(self.aux_keys, AuxKeys::Nine(_));
+        let chars = self.kept.first().or(self.short.first()).filter(|_| guessed).map(|(_, text)| code_points(text));
+        let letters: Vec<u8> = match (&self.aux, chars) {
+            (Some(t), Some(chars)) if self.aux_per_char() => {
+                let of = |(n, k): (usize, &Vec<u16>)| {
+                    let code = t.code_of(*chars.get(n)? as u32, std::slice::from_ref(k), &self.aux_keys)?;
+                    code.first().copied()
+                };
+                self.aux_typed.iter().enumerate().filter_map(|(n, k)| of((n, k)).or_else(|| first_of(k))).collect()
+            }
+            (Some(t), Some(chars)) => {
+                let reach = if self.aux_mode == StrokeMode::Any { chars.len() } else { 1 };
+                let mut codes = chars[..reach].iter().map(|&c| t.code_of(c as u32, &self.aux_typed, &self.aux_keys));
+                let code = codes.find_map(|c| c).unwrap_or_default();
+                let of = |(n, k): (usize, &Vec<u16>)| code.get(n).copied().or_else(|| first_of(k));
+                self.aux_typed.iter().enumerate().filter_map(of).collect()
+            }
+            _ => self.aux_typed.iter().filter_map(|k| first_of(k)).collect(),
+        };
+        self.aux_keys.shown(&letters)
     }
 
     /// Whether it has strokes' data to filter by.
@@ -258,6 +339,10 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     /// A tone chosen ([TONES]; any other, or no table to read tones by, does nothing): the list is made anew.
     pub fn tone(&mut self, tone: i32) {
         if TONES.contains(&tone) && self.tone_table.is_some() {
+            if self.tone_mode == StrokeMode::Head {
+                self.tones.clear();
+                self.chosen.retain(|&c| c != Chosen::Tone);
+            }
             self.tones.push(tone);
             self.chosen.push(Chosen::Tone);
             self.clear_kept();
@@ -307,20 +392,28 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.aux_on = false;
         self.aux_typed.clear();
         self.clear_chosen();
+        self.used.clear();
     }
 
-    /// The start of the input picked, [chars] characters of it, [picks] picks standing now: a stroke and a tone a
-    /// character go with it, the rest stay for what is left; 首字笔顺's strokes all go, for good, and the aux code.
+    /// The start of the input picked, [chars] characters of it, [picks] picks standing now: 逐字, a stroke, a tone and an
+    /// aux letter a character go with it, the rest stay for what is left; 首字 and 任意字, all go, for good.
     pub fn picked(&mut self, chars: usize, picks: usize) {
-        self.aux_off();
-        let per_char = self.mode == StrokeMode::PerChar;
-        let strokes = if per_char { chars.min(self.drawn.len()) } else { self.drawn.len() };
-        let tones = chars.min(self.tones.len());
+        let mut aux = Vec::new();
+        if self.aux_per_char() {
+            aux.extend(self.aux_typed.drain(..chars.min(self.aux_typed.len())));
+        }
+        if !self.aux_per_char() || self.aux_typed.is_empty() {
+            self.aux_off();
+        }
+        let each = |mode: StrokeMode, n: usize| if mode == StrokeMode::PerChar { chars.min(n) } else { n };
+        let strokes = each(self.mode, self.drawn.len());
+        let tones = each(self.tone_mode, self.tones.len());
         let mut used = Used {
             picks,
             drawn: self.drawn.drain(..strokes).collect(),
             tones: self.tones.drain(..tones).collect(),
             chosen: Vec::new(),
+            aux,
         };
         let (mut strokes, mut tones) = (strokes, tones);
         self.chosen.retain(|&c| {
@@ -332,13 +425,17 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             used.chosen.push(c);
             false
         });
-        if !per_char {
+        if self.mode != StrokeMode::PerChar {
             used.drawn.clear();
-            used.chosen.retain(|&c| c == Chosen::Tone);
+            used.chosen.retain(|&c| c != Chosen::Stroke);
+        }
+        if self.tone_mode != StrokeMode::PerChar {
+            used.tones.clear();
+            used.chosen.retain(|&c| c != Chosen::Tone);
         }
         // one a pick: a pick made again in a pick's place replaces what that one had used
         self.used.retain(|u| u.picks != picks);
-        if picks > 0 && !used.chosen.is_empty() {
+        if picks > 0 && !(used.chosen.is_empty() && used.aux.is_empty()) {
             let at = self.used.partition_point(|u| u.picks < picks);
             self.used.insert(at, used);
         }
@@ -358,6 +455,11 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             used.tones.append(&mut self.tones);
             used.chosen.append(&mut self.chosen);
             (self.drawn, self.tones, self.chosen) = (used.drawn, used.tones, used.chosen);
+            if !used.aux.is_empty() && self.aux.is_some() {
+                used.aux.append(&mut self.aux_typed);
+                self.aux_typed = used.aux;
+                self.aux_on = true;
+            }
             self.clear_kept();
         }
     }
@@ -379,12 +481,17 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.drawn.clear();
         self.tones.clear();
         self.chosen.clear();
-        self.used.clear();
+        self.used.retain_mut(|u| {
+            u.drawn.clear();
+            u.tones.clear();
+            u.chosen.clear();
+            !u.aux.is_empty()
+        });
         self.clear_kept();
     }
 
     /// How the strokes, tones and aux code chosen are shown after what is typed, empty for none; a grouped key's
-    /// place by its first letter.
+    /// place by its first letter, a nine key's by the first candidate's looked at so far.
     pub fn shown(&self) -> String {
         let mut out = Strokes::shown(&self.drawn);
         out.extend(self.tones.iter().map(|&t| TONES_SHOWN[(t - 1) as usize]));
@@ -393,8 +500,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
                 out.push(' ');
             }
             out.push(AUX_SHOWN);
-            let first: Vec<u8> = self.aux_typed.iter().filter_map(|k| k.first().map(|&c| c as u8)).collect();
-            out.push_str(&self.aux_keys.shown(&first));
+            out.push_str(&self.aux_shown());
         }
         out
     }
@@ -443,16 +549,19 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.done.then_some(self.kept.len() + self.short.len())
     }
 
-    // lone characters lifted ahead: none asked for, all of them lone already, or a character's stroke or tone
+    // lone characters lifted ahead: none asked for, all of them lone already, or a character's stroke, tone or letter
     // past the first, which a lone character never reaches
     fn lifts(&self) -> bool {
-        self.singles > 0 && !self.singles_only && self.per_char() <= 1
+        let row = if self.tone_mode == StrokeMode::Any { self.tones.len() } else { 0 };
+        self.singles > 0 && !self.singles_only && self.per_char().max(row) <= 1
     }
 
-    // how many characters the strokes and tones reach into a candidate
+    // how many characters the strokes, tones and aux letters reach into a candidate
     fn per_char(&self) -> usize {
-        let strokes = if self.mode == StrokeMode::PerChar { self.drawn.len() } else { 0 };
-        strokes.max(self.tones.len())
+        let each = |mode: StrokeMode, n: usize| if mode == StrokeMode::PerChar { n } else { 0 };
+        each(self.mode, self.drawn.len())
+            .max(each(self.tone_mode, self.tones.len()))
+            .max(each(self.aux_mode, self.aux_typed.len()))
     }
 
     fn entry(&self, k: usize) -> &(usize, Vec<u16>) {
@@ -555,7 +664,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             return None;
         }
         // the aux code's look-up before a tone's, which reads the candidate's readings
-        if !self.aux_typed.is_empty() && !self.aux.as_ref().is_some_and(|t| t.fits(chars[0] as u32, &self.aux_typed)) {
+        if !self.aux_typed.is_empty() && !self.aux_fits(&chars) {
             return None;
         }
         if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
@@ -564,10 +673,22 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })
     }
 
+    fn aux_fits(&self, chars: &[i32]) -> bool {
+        let Some(t) = &self.aux else { return false };
+        match self.aux_mode {
+            StrokeMode::Head => t.fits(chars[0] as u32, &self.aux_typed),
+            StrokeMode::PerChar => {
+                chars.iter().zip(&self.aux_typed).all(|(&c, k)| t.fits(c as u32, std::slice::from_ref(k)))
+            }
+            StrokeMode::Any => chars.iter().any(|&c| t.fits(c as u32, &self.aux_typed)),
+        }
+    }
+
     fn strokes_fit(&self, chars: &[i32]) -> bool {
         match self.mode {
             StrokeMode::Head => self.starts_with(chars[0], &self.drawn),
             StrokeMode::PerChar => chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d])),
+            StrokeMode::Any => chars.iter().any(|&c| self.starts_with(c, &self.drawn)),
         }
     }
 
@@ -575,8 +696,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.strokes.is_some_and(|s| s.starts_with(c, strokes))
     }
 
-    // the nth tone the nth character's as read now; a lone character's any of its syllable's, a neutral or unknown
-    // one any
+    // each tone a character's as read now; a lone character's any of its syllable's, a neutral or unknown one any
     fn tones_fit(&self, chars: &[i32], words: Vec<WordReading>) -> bool {
         let Some(table) = self.tone_table else { return true };
         let lone = chars.len() == 1;
@@ -588,20 +708,34 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
                 read.push((c as i32, syllable, tones.get(k).copied().unwrap_or(ToneMark::NONE)));
             }
         }
-        self.tones.iter().enumerate().all(|(k, &tone)| {
+        let fits = |k: usize, tone: i32| {
             let Some(&(c, syllable, usual)) = read.get(k) else { return true };
             if usual == ToneMark::NONE || usual == ToneMark::NEUTRAL || usual == tone {
                 return true;
             }
             lone && syllable >= 0 && table.allows(c, syllable, tone)
-        })
+        };
+        let from = |at: usize| self.tones.iter().enumerate().all(|(k, &tone)| fits(at + k, tone));
+        match self.tone_mode {
+            StrokeMode::Any => (0..(read.len() + 1).saturating_sub(self.tones.len())).any(from),
+            _ => from(0),
+        }
     }
+}
+
+fn first_of(key: &[u16]) -> Option<u8> {
+    key.first().map(|&c| c as u8)
 }
 
 // a mark or an emoji: no letter, digit or ideograph (〇 is no letter to Java, but an ideograph)
 fn mark(text: &[u16]) -> bool {
     let first = code_point_at(text, 0);
     !is_letter_or_digit(first) && !is_ideographic(first)
+}
+
+/// How many characters of [text] are ideographs; 0 for a mark or an emoji.
+pub(super) fn ideographs(text: &[u16]) -> usize {
+    code_points(text).into_iter().filter(|&c| is_ideographic(c)).count()
 }
 
 // one character, an ideograph

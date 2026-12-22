@@ -145,6 +145,11 @@ pub trait Session {
         None
     }
 
+    /// Whether its hints are an aux code's, a character's each: letters, never pinyin (`la`, `ou`).
+    fn hints_codes(&self) -> bool {
+        false
+    }
+
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
         None
     }

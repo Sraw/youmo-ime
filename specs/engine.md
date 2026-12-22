@@ -708,19 +708,27 @@ short pieces a line, not every piece of it.
   letter turns it back into pinyin (`usb`, or `uan` as a slip for `yan`), typed at the strokes'
   cursor, which they keep as pinyin keeps its own.
 - **辅助码.** The same filter's `aux` half, for the input methods of `im::takes_aux_code` (full pinyin, 双拼, their
-  14 and 18 keys; not the nine keys, where a key's three or four letters filter too little). 形 or `` ` `` (`FilterAct::Aux`)
-  starts it and only then do letters go into the code, at most two, so a key is never both a code's and the next
+  14, 18 and nine keys). 形 or `` ` `` (`FilterAct::Aux`)
+  starts it and only then do letters go into the code, at most two (逐字: as many as the page's longest candidate has characters), so a key is never both a code's and the next
   syllable's: without 形 nothing is typed or listed otherwise. `AuxTable::fits` keeps the first characters with a code
   that starts so, a place any letter of its key. `AuxKeys` is how the keys type those letters: `Letters` themselves, or
   `Luan17`, where a letter goes by the initial it stands for (v zh, i ch, u sh; `ShuangpinScheme::initial_keys`) and a,
   e and o, which stand for none, by Q as 乱序17's syllables without one do (`LUAN17_KEYS`; a hardware key 乱序17 has
-  not, v i u a e o k p r, is its letter); hints and the code line are then the keys' whole labels (`JKZh`, `ShCF`), so
+  not, v i u a e o k p r, is its letter), or `Nine`, the user's own letters of the nine keys: a place is a key, the
+  hint stays in letters, which the keys print large, cut short at a letter on no key, and the code line writes the
+  first kept candidate's. While 形 is on a letter picked by 连按选字母 counts as its key; hints and the code line are then the keys' whole labels (`JKZh`, `ShCF`), so
   what is shown is what is pressed. Measured on 2700 characters by frequency after a whole syllable: a median of 178 candidates, 13 after
-  one key, 2 after two, the wanted one first 52%, 85%, 95% (自然码 on 26 keys 144, 7, 1; 56%, 90%, 97%). An imported
+  one key, 2 after two, the wanted one first 52%, 85%, 95% (自然码 on 26 keys 144, 7, 1; 56%, 90%, 97%). On the
+  nine keys, over 49,793 typed characters weighted by use, the wanted one is in the first three 66%, 90%, 98% with no, one
+  and two keys (past the 500 commonest 19%, 70%, 93%; 双拼's nine keys 2%, 43%, 87%), and `LOOK_AHEAD` loses none. An imported
   table types on 乱序17 only where its letters stand for initials (`AuxTable::by_initials`: at least half of the
   characters of `NAMED_PARTS` it has start with their part's initial: 91% and up for 自然码, 鹤形 and 墨奇, 11% and
   less for 五笔 86 and 仓颉; a table with fewer than ten of them, `FEWEST_TOLD`, is let through rather than refused for
   a wrong reason); the doors' `on_luan17` tells the settings pages, which say why not to one whose 双拼 is 乱序17.
+- **The three ways.** `StrokeMode` (`Head`, `PerChar`, `Any`) is given for strokes, aux letters and tones apart
+  (`StrokeMode`, `AuxCodeMode`, `ToneMode`; defaults Head, Head, PerChar; an unknown value is the default). `Any`: strokes
+  and letters all of one character, tones of characters in a row from any; each filter fits on its own, so with `Any` two
+  need not mean the same character.
 - **笔画筛选.** `StrokeFilter` wraps every pinyin and 双拼 session outermost (`SessionFactory.make`,
   `InputMethodCatalog.filtersByStrokes`), over its glide too (`Engines.glide` reads through it). A
   stroke drawn on the keyboard comes as `Keyboard.strokeKey` (0xF0110 up, `Keyboard.STROKES`, one
@@ -737,9 +745,9 @@ short pieces a line, not every piece of it.
   through the inner candidates 32 at a time as a page asks, at most `LOOK_AHEAD` (2000); indices
   (`Select`, `Pick`, `Forget`, `Pin`, `offers`, `why`) are mapped back to the inner session's.
   Backspace takes the last stroke, then the pinyin; a key it reads ends the filter and is the inner
-  session's, and so does a pick that ends the input. A pick of the start alone (`StrokeFilter::picked`) uses up a tone
-  and, 逐字, a stroke for each of its characters, the rest filtering what is left; 首字笔顺's strokes and the aux code end
-  with it. What it used is held by `Session::picks_held` and chosen again once a Backspace takes the pick back
+  session's, and so does a pick that ends the input. A pick of the start alone (`StrokeFilter::picked`) uses up,
+  逐字, a tone, stroke or aux letter for each of its characters, the rest filtering what is left; what is 首字 or 任意字
+  ends with it. What it used is held by `Session::picks_held` and chosen again once a Backspace takes the pick back
   (`picks_stand`), unless a key was typed, the cursor moved or × tapped since. A key that ends the input
   (`Session.endsInput`: punctuation, the nine keys' 0, 双拼's `;` where its `readsAfter` refuses it)
   first picks the kept first candidate, then goes to the inner session; if that pick read only part
