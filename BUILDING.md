@@ -43,6 +43,23 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 
 之后要构建 0.3.x 的旧提交，用 `git checkout <旧提交> && git submodule update --init --recursive`，并装上 extra-cmake-modules 和 GNU gettext ≥ 0.20；回来时再执行一次上面两行。
 
+### 鸿蒙和 iPhone
+
+两个平台都用 `lib/engine-rs` 的 Rust 引擎，版本由 [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml) 钉住：装 rustup，再 `rustup toolchain install <那个版本>`，脚本只用它，没有就停下来说。
+它们还要安卓构建做出的几份数据：先跑一次 `./gradlew :app:assembleDebug`。都只能在 macOS 上构建。
+
+| | 鸿蒙 | iPhone |
+|---|---|---|
+| 工具（现在用的版本） | DevEco Studio 26.0.0（自带 SDK 26.0.0.105，目标 6.1.1(24)，最低 6.0.0(20)） | Xcode 27.3、xcodegen 2.49.0（`brew install xcodegen`），最低 iOS 15 |
+| Rust 目标 | `aarch64-unknown-linux-ohos` | `aarch64-apple-ios`、`aarch64-apple-ios-sim` |
+| 构建 | 第一次先 `harmony/tools/build-ort.sh`（约 10 分钟），然后 `harmony/tools/build-hap.sh` | `ios/tools/build.sh`（模拟器用） |
+| 测试 | `harmony/tools/harness.sh`（模拟器） | `ios/tools/sim-test.sh <文字包> unit` |
+| 正式版 | `harmony/tools/release.sh` | `ios/tools/release.sh` |
+| 细节 | [harmony/README.md](harmony/README.md) | 脚本开头的说明，[specs/testing.md](specs/testing.md)，[specs/data-and-build.md](specs/data-and-build.md) |
+
+改了共用的部分，提交前用 `tools/check-platforms.sh` 看三个平台是不是都还能编译；这台机器编不了的会写明跳过。
+三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。
+
 ### 数据
 
 构建会自动下载数据，并按 SHA-256 校验：
@@ -148,6 +165,23 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 
 To build an old 0.3.x commit, `git checkout <old> && git submodule update --init --recursive`, with extra-cmake-modules and GNU
 gettext ≥ 0.20 installed; coming back needs the two lines again.
+
+### HarmonyOS and iPhone
+
+Both run the Rust engine of `lib/engine-rs`, whose version [rust-toolchain.toml](lib/engine-rs/rust-toolchain.toml) pins: install rustup, then `rustup toolchain install <that version>`; the scripts use it alone and stop, saying so, without it.
+They also take some data Android's build makes: run `./gradlew :app:assembleDebug` once first. Both build on macOS only.
+
+| | HarmonyOS | iPhone |
+|---|---|---|
+| Tools (the versions in use) | DevEco Studio 26.0.0 (its own SDK 26.0.0.105; target 6.1.1(24), minimum 6.0.0(20)) | Xcode 27.3, xcodegen 2.49.0 (`brew install xcodegen`); minimum iOS 15 |
+| Rust targets | `aarch64-unknown-linux-ohos` | `aarch64-apple-ios`, `aarch64-apple-ios-sim` |
+| Build | `harmony/tools/build-ort.sh` once (some 10 minutes), then `harmony/tools/build-hap.sh` | `ios/tools/build.sh` (for the simulator) |
+| Test | `harmony/tools/harness.sh` (an emulator) | `ios/tools/sim-test.sh <text pack> unit` |
+| Release | `harmony/tools/release.sh` | `ios/tools/release.sh` |
+| More | [harmony/README.md](harmony/README.md) | the scripts' own headers, [specs/testing.md](specs/testing.md), [specs/data-and-build.md](specs/data-and-build.md) |
+
+After a change to what they share, `tools/check-platforms.sh` says whether all three still compile, and names what this machine cannot build.
+A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe.
 
 ### Data
 
