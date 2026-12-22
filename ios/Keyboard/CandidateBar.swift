@@ -544,9 +544,14 @@ final class CandidateBar: UIView {
         grown = on
         let size = codeRowEnlargedSize()
         preedit.font = .systemFont(ofSize: on ? 13 * CGFloat(size[1]) : 13)
-        // room past the end to tap the whole input back: a long code would leave none
-        preedit.pastEnd = on ? 48 : 0
+        spaceEnd()
         codeGrown?(on)
+    }
+
+    // room past the end to tap the whole input back: a long code would leave none. Kept with syllables beside it, which
+    // stay where they are as the row grows
+    private func spaceEnd() {
+        preedit.pastEnd = grown || !syllablesInWords && !syllables.isHidden ? 48 : 0
     }
 
     func candidate(_ i: Int) -> String? {
@@ -558,6 +563,7 @@ final class CandidateBar: UIView {
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         if isEmpty { preedit.text = status } else { preedit.attributedText = marked(s) }
         syllables.show(holdsSyllables && !s.preedit.isEmpty ? s.syllables : [], id: s.syllablesId, said: s.syllablesSaid)
+        spaceEnd()
         grow(codeRowEnlarged(was: grown, touched: touched || holding, empty: s.preedit.isEmpty, cursor: Int32(s.cursor)))
         touched = false
         if s.preedit.isEmpty, holding { lift() }
@@ -629,6 +635,7 @@ final class CandidateBar: UIView {
         let share = syllablesInWords ? SyllableStrip.mostShareOfWords : SyllableStrip.mostShare
         syllablesMost = syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: share)
         syllablesMost.isActive = true
+        spaceEnd()
     }
 
     private func showPageKeys() {
