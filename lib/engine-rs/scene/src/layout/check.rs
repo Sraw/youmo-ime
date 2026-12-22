@@ -1423,6 +1423,7 @@ pub(crate) fn plain_theme() -> Rc<Theme> {
         meta: None,
         system_colors: Default::default(),
         sound_files: Vec::new(),
+        key_sounds: Default::default(),
         dark_picture: None,
         tinted_icons: Vec::new(),
         pet: None,

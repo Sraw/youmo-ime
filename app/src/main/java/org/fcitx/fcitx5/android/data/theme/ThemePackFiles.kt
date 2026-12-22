@@ -354,11 +354,15 @@ object ThemePackFiles {
         files.icons.forEach { n -> icon(File(from, n), checks) }
         files.stickers.filter { inside(from, it) }.forEach { n -> raster(File(from, n), ThemeAssetLimits::sticker, checks) }
         // an unknown class too: its file is kept and exported
-        files.sounds.forEach { n ->
+        val sounds = files.sounds.map { n ->
             val f = File(from, n)
             ThemeAssetLimits.soundSize(f.length())?.let(checks.refused)
-            SoundFile.check(n, f.readBytes()).firstOrNull()?.let { errorRuntime(R.string.exception_theme_sound, it.message) }
+            when (val read = SoundFile.read(n, f.readBytes())) {
+                is Parsed.Ok -> read.value
+                is Parsed.Failed -> errorRuntime(R.string.exception_theme_sound, read.problems.first().message)
+            }
         }
+        ThemeAssetLimits.sounds(sounds)?.let(checks.refused)
     }
 
     private fun icon(f: File, checks: Checks) {

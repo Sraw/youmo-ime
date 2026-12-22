@@ -37,6 +37,7 @@ use youmo_scene::theme::colors::ColorExpr;
 use youmo_scene::theme::model::{Meta, SystemColors};
 use youmo_scene::theme::reader as theme_reader;
 use youmo_scene::theme::selector::Set;
+use youmo_scene::theme::writer as theme_writer;
 use youmo_scene::theme::{Argb, Theme, blank_keys, features, icon_path, sound_file, svg_subset, values};
 use youmo_scene::wire;
 
@@ -462,6 +463,10 @@ fn theme_info(t: &ThemeRead, dark: bool) -> String {
     });
     // as written, a later version's class too: the maker keeps and saves them all
     let sounds = v.sound_files.iter().map(|(k, f)| json::obj([("key", json::text(k)), ("src", json::text(f))]));
+    let key_sounds = v.key_sounds.iter().map(|k| {
+        let select = json::texts(k.selectors.iter().map(theme_writer::selector));
+        json::obj([("select", select), ("src", json::text(&k.file))])
+    });
     json::obj([
         ("name", json::text(&v.name)),
         ("dark", v.dark.to_string()),
@@ -470,6 +475,7 @@ fn theme_info(t: &ThemeRead, dark: bool) -> String {
         ("fonts", json::map(&v.fonts)),
         ("icons", json::map(&v.icons)),
         ("sounds", json::list(sounds)),
+        ("keySounds", json::list(key_sounds)),
         ("picture", picture.unwrap_or_else(json::null)),
         ("meta", meta.unwrap_or_else(json::null)),
         // the oldest app that reads and draws all of it, both versions alike (a pack's layouts are the page's to add)
@@ -656,6 +662,7 @@ fn read_sound(name: &str, bytes: &[u8]) -> String {
                 ("channels", i.channels.to_string()),
                 ("rate", i.rate.to_string()),
                 ("ms", i.ms.to_string()),
+                ("decoded", i.decoded().to_string()),
             ];
             ok(&warnings, [("info", json::obj(info))])
         }

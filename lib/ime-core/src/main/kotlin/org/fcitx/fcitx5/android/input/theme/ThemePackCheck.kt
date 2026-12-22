@@ -42,7 +42,7 @@ object ThemePackCheck {
         icons = theme.icons.values.toSet(),
         preview = theme.meta?.preview,
         effects = theme.styles.flatMap { it.values.values }.mapNotNull { (it as? Value.OfEffect)?.effect?.file }.toSet(),
-        sounds = theme.soundFiles.map { it.second }.toSet(),
+        sounds = theme.soundFiles.map { it.second }.toSet() + theme.keySounds.map { it.file },
         darkPictures = theme.darkPicture?.let { it.cuts.values + it.src }?.toSet().orEmpty(),
         stickers = theme.styles.mapNotNull { (it.values["sticker"] as? Value.Word)?.word?.takeIf { w -> w != Values.NONE } }.toSet(),
         pets = theme.pet?.states?.values?.map { it.sheet }?.toSet().orEmpty(),

@@ -558,3 +558,103 @@ fn without_borders_a_converted_skins_pictures_go_too() {
         }
     }
 }
+
+// A theme's sounds of single keys: `<sound key="keys">`'s `<key select src>`, in <style>'s words for a key.
+const KEYS: &str = "<sounds><sound key=\"letter\" src=\"tap.wav\"/><sound key=\"keys\" src=\"a.wav\"><key select=\"qwerty/a, */shift\" src=\"a.wav\"/><key select=\"qwerty/s\" src=\"s.wav\"/></sound></sounds>";
+
+fn keys(inner: &str) -> String {
+    with(&format!("<sounds><sound key=\"keys\" src=\"a.wav\">{inner}</sound></sounds>"))
+}
+
+#[test]
+fn single_keys_sounds_are_read_and_written() {
+    let read = theme_plain(&with(KEYS));
+    assert!(read.warnings().is_empty(), "{:?}", read.warnings());
+    let t = ok(read);
+    // as an older version keeps them, which reads the five kinds alone
+    assert_eq!(vec![pair("letter", "tap.wav"), pair("keys", "a.wav")], t.sound_files);
+    assert_eq!(vec![(SoundKey::Letter, "tap.wav".to_string())], t.sounds());
+    assert_eq!(vec!["a.wav", "s.wav"], t.key_sounds.iter().map(|k| k.file.as_str()).collect::<Vec<_>>());
+    let text = youmo_scene::theme::writer::write(&t).unwrap();
+    assert!(
+        text.contains(
+            "    <sound key=\"keys\" src=\"a.wav\">\n      <key select=\"qwerty/a, */shift\" src=\"a.wav\"/>\n      <key select=\"qwerty/s\" src=\"s.wav\"/>\n    </sound>\n"
+        ),
+        "{text}"
+    );
+    assert_eq!(t.key_sounds, ok(theme_plain(&text)).key_sounds);
+    assert_eq!("/p/s.wav", t.with_paths(&|f| format!("/p/{f}")).key_sounds[1].file);
+    assert_eq!(t.key_sounds, t.variant(!t.dark).key_sounds);
+    let files = youmo_scene::theme::pack_check::files(&t);
+    assert_eq!(vec!["a.wav", "s.wav", "tap.wav"], files.sounds.into_iter().collect::<Vec<_>>());
+    // an older version's export: none left
+    let old = theme_plain(&keys(""));
+    assert!(old.warnings().is_empty());
+    assert!(ok(old).key_sounds.is_empty());
+}
+
+#[test]
+fn a_single_keys_sound_that_does_not_say_which_is_refused() {
+    let one_key = |select: &str| problems(&keys(&format!("<key select=\"{select}\" src=\"a.wav\"/>")));
+    assert_eq!(vec!["select=\"qwerty/\" is no selector"], one_key("qwerty/"));
+    for s in ["@dark qwerty/a", "qwerty/a:pressed", "qwerty/a label", "popup", "qwerty/a, bar"] {
+        assert_eq!(
+            vec![format!("select=\"{s}\": a key's sound is chosen by the key alone, no scene, state or part")],
+            one_key(s)
+        );
+    }
+    one(problems(&keys("<key src=\"a.wav\"/>")), "select= is required");
+    one(problems(&keys("<key select=\"qwerty/a\"/>")), "src= is required");
+    one(problems(&keys("<key select=\"qwerty/a\" src=\"a/b.wav\"/>")), "src=");
+    let many: String = (0..257).map(|i| format!("<key select=\"qwerty/k{i}\" src=\"a.wav\"/>")).collect();
+    assert_eq!(vec!["over 256 single keys' sounds"], problems(&keys(&many)));
+    let list = (0..1001).map(|i| format!("qwerty/k{i}")).collect::<Vec<_>>().join(", ");
+    assert_eq!(vec!["over 1000 selectors in <sounds>"], one_key(&list));
+    // a later version's
+    assert_eq!(
+        vec!["<key volume=> is not supported by this version, ignored"],
+        warnings(&keys("<key select=\"qwerty/a\" src=\"a.wav\" volume=\"1\"/>"))
+    );
+    assert_eq!(
+        vec!["<chord> in <sound> is not supported by this version, ignored"],
+        warnings(&keys("<chord src=\"a.wav\"/>"))
+    );
+    assert_eq!(
+        vec!["<key> in <sound> is not supported by this version, ignored"],
+        warnings(&with(
+            "<sounds><sound key=\"letter\" src=\"a.wav\"><key select=\"qwerty/a\" src=\"b.wav\"/></sound></sounds>"
+        ))
+    );
+}
+
+#[test]
+fn a_keys_own_sound_is_the_most_specific_that_selects_it() {
+    let t = Rc::new(ok(theme_plain(&keys(
+        "<key select=\"qwerty/a\" src=\"a.wav\"/><key select=\"key.letter\" src=\"any.wav\"/><key select=\"*/shift\" src=\"shift.wav\"/><key select=\"key.function\" src=\"fn.wav\"/><key select=\"qwerty/s\" src=\"s1.wav\"/><key select=\"qwerty/s\" src=\"s2.wav\"/><key select=\"k18/d\" src=\"d.wav\"/>",
+    ))));
+    let s = scene_of(&portrait(), &qwerty(), &t);
+    let own = |id: &str| key(&s, id).own_sound.clone();
+    assert_eq!(Some("a.wav".into()), own("a"));
+    assert_eq!(Some("any.wav".into()), own("d"), "another board's d");
+    assert_eq!(Some("s2.wav".into()), own("s"), "the later of two as specific");
+    let shift = s.keys.iter().find(|k| k.role.as_deref() == Some("shift")).unwrap();
+    assert_eq!(Some("shift.wav".into()), shift.own_sound);
+    // the user's own layout made on it
+    let mine = Env { base: Some("k18".into()), ..portrait() };
+    assert_eq!(Some("d.wav".into()), key(&scene_of(&mine, &qwerty(), &t), "d").own_sound);
+    // a theme of none
+    let plain = scene_of(&portrait(), &qwerty(), &material_light());
+    assert!(plain.keys.iter().all(|k| k.own_sound.is_none()));
+}
+
+// the import's limits over all of a theme's sound files
+#[test]
+fn a_themes_sounds_are_held_to_a_number_and_a_size_decoded() {
+    use youmo_scene::theme::sound_file::{Format, Info, Over, over};
+    let info = |channels, rate, ms| Info { format: Format::Wav, channels, rate, ms };
+    assert_eq!(192_000, info(2, 48000, 1000).decoded());
+    assert_eq!(None, over(&[]));
+    assert_eq!(None, over(&vec![info(1, 44100, 1000); 64]));
+    assert_eq!(Some(Over::Files), over(&vec![info(1, 8000, 10); 65]));
+    assert_eq!(Some(Over::Decoded), over(&vec![info(2, 48000, 1000); 46]));
+}

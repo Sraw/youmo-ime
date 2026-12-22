@@ -766,6 +766,8 @@ object ThemeFilesManager {
         ThemeAssetLimits.Breach.EffectImageSize to (R.string.exception_theme_effect_image_size to ThemeAssetLimits.MAX_EFFECT_IMAGE_BYTES / KB),
         ThemeAssetLimits.Breach.EffectImageType to (R.string.exception_theme_effect_image_type to 0L),
         ThemeAssetLimits.Breach.SoundSize to (R.string.exception_theme_sound_size to SoundFile.MAX_BYTES / KB),
+        ThemeAssetLimits.Breach.SoundFiles to (R.string.exception_theme_sound_files to SoundFile.MAX_FILES.toLong()),
+        ThemeAssetLimits.Breach.SoundsDecoded to (R.string.exception_theme_sounds_decoded to SoundFile.MAX_DECODED / MB),
         ThemeAssetLimits.Breach.RasterIconSide to (R.string.exception_theme_raster_icon_side to ThemeAssetLimits.MAX_RASTER_ICON_SIDE.toLong()),
         ThemeAssetLimits.Breach.RasterIconSize to (R.string.exception_theme_icon_size to ThemeAssetLimits.MAX_RASTER_ICON_BYTES / KB),
         ThemeAssetLimits.Breach.StickerSide to (R.string.exception_theme_sticker_side to ThemeAssetLimits.MAX_STICKER_SIDE.toLong()),

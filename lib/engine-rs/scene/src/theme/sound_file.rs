@@ -9,6 +9,9 @@ pub const MAX_CHANNELS: i32 = 2;
 pub const MIN_RATE: i64 = 8000;
 pub const MAX_RATE: i64 = 48000;
 pub const MAX_SOUNDS: usize = 16;
+/// Over all of a theme's files: a player keeps them decoded for as long as the theme is used.
+pub const MAX_FILES: usize = 64;
+pub const MAX_DECODED: i64 = 8 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -33,6 +36,27 @@ pub struct Info {
     pub channels: i32,
     pub rate: i32,
     pub ms: i32,
+}
+
+impl Info {
+    /// Its bytes as a player keeps it, in 16-bit samples.
+    pub fn decoded(&self) -> i64 {
+        self.rate as i64 * self.ms as i64 / 1000 * self.channels as i64 * 2
+    }
+}
+
+/// What a theme's sound files are too much of together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Over {
+    Files,
+    Decoded,
+}
+
+pub fn over(files: &[Info]) -> Option<Over> {
+    if files.len() > MAX_FILES {
+        return Some(Over::Files);
+    }
+    (files.iter().map(Info::decoded).sum::<i64>() > MAX_DECODED).then_some(Over::Decoded)
 }
 
 pub fn check(name: &str, bytes: &[u8]) -> Vec<Problem> {

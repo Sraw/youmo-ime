@@ -76,10 +76,9 @@ object ThemePackDialogs {
         if (layouts.used.isNotEmpty()) out += ctx.getString(R.string.theme_pack_layouts, layouts.used.joinToString(", "), layouts.commits)
         if (layouts.ignored > 0) out += ctx.resources.getQuantityString(R.plurals.theme_pack_layouts_ignored, layouts.ignored, layouts.ignored)
         if (layouts.unused.isNotEmpty()) out += ctx.getString(R.string.theme_pack_layouts_unused, layouts.unused.joinToString(", ") { it.first })
-        val sounds = staged.theme.sounds.keys
-        if (sounds.isNotEmpty()) {
-            out += ctx.getString(R.string.theme_pack_sounds, SoundKey.entries.filter { it in sounds }.joinToString(listSeparator(ctx)) { ctx.getString(soundClass(it)) })
-        }
+        val sounds = SoundKey.entries.filter { it in staged.theme.sounds }.map(::soundClass) +
+            listOfNotNull(R.string.sound_class_single.takeIf { staged.theme.keySounds.isNotEmpty() })
+        if (sounds.isNotEmpty()) out += ctx.getString(R.string.theme_pack_sounds, sounds.joinToString(listSeparator(ctx)) { ctx.getString(it) })
         if (staged.warnings.isNotEmpty()) out += ctx.getString(R.string.theme_pack_warnings) + "\n" + staged.warnings.joinToString("\n") { "· $it" }
         if (pack.notes.isNotEmpty()) {
             // each board's layout parsed once, though several notes name it

@@ -28,7 +28,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 /// The bytes' first: SceneBytes refuses any other, so the two sides changed apart fail loudly.
-pub const FORMAT: u8 = 1;
+pub const FORMAT: u8 = 2;
 
 // a theme's or layout's read kept per thread (Rc inside, so not Send): the last few, as the app keeps its own
 const KEPT_THEMES: usize = 4;
@@ -741,6 +741,7 @@ impl Bytes {
             self.str(&m.action);
         }
         self.str(&k.sound);
+        self.opt_str(k.own_sound.as_deref());
         self.opt_str(k.shortcut.as_deref());
         self.opt(k.letters.as_ref(), |b, l| {
             b.len(l.rows.len());

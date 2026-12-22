@@ -109,15 +109,18 @@ object InputFeedbacks {
 
     private val audioManager = appContext.audioManager
 
-    /** Whether it sounds, then which and how loud ([RustKeySound]); [system]: the click where no theme sound plays. */
-    fun soundEffect(key: SoundKey, system: SoundKey = key) {
+    /**
+     * Whether it sounds, then which and how loud ([RustKeySound]); [system]: the click where no theme sound plays,
+     * [own] the file the theme drawn gives the key alone.
+     */
+    fun soundEffect(key: SoundKey, system: SoundKey = key, own: String? = null) {
         Trace.beginSection("InputFeedbacks.soundEffect")
         try {
             val plays = soundPlays()
             val fromTheme = keySoundSource == KeySoundSource.FollowTheme
             ThemeSounds.sync(plays && fromTheme)
             if (!plays) return
-            play(key, system, fromTheme, soundOnKeyPressVolume)
+            play(key, system, own, fromTheme, soundOnKeyPressVolume)
         } finally {
             Trace.endSection()
         }
@@ -127,15 +130,15 @@ object InputFeedbacks {
     fun previewSound(volume: Int) {
         val fromTheme = keySoundSource == KeySoundSource.FollowTheme
         ThemeSounds.sync(fromTheme)
-        play(SoundKey.LETTER, SoundKey.LETTER, fromTheme, volume)
+        play(SoundKey.LETTER, SoundKey.LETTER, null, fromTheme, volume)
     }
 
-    private fun play(key: SoundKey, system: SoundKey, fromTheme: Boolean, volume: Int) {
+    private fun play(key: SoundKey, system: SoundKey, own: String?, fromTheme: Boolean, volume: Int) {
         val sounds = ThemeSounds.shared
-        val choice = RustKeySound.choose(key, sounds.given, sounds.loaded, fromTheme, volume, system)
+        val choice = RustKeySound.choose(key, sounds.given, sounds.loaded, fromTheme, volume, system, own?.let(sounds::hasOwn))
         if (!RustKeySound.ofTheme(choice)) {
             playSystemClick(RustKeySound.key(choice), RustKeySound.volume(choice))
-        } else if (!sounds.play(RustKeySound.key(choice), RustKeySound.volume(choice))) {
+        } else if (!(if (RustKeySound.ownOf(choice)) sounds.play(own, RustKeySound.volume(choice)) else sounds.play(RustKeySound.key(choice), RustKeySound.volume(choice)))) {
             playSystemClick(system, RustKeySound.systemVolume(volume))
         }
     }

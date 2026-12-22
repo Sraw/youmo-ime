@@ -130,6 +130,8 @@
     <string name="exception_theme_raster_type" formatted="false">An icon or sticker of the theme is not a still PNG or WebP</string>
     <string name="exception_theme_sound">A key sound of the theme is not taken (Ogg Vorbis, 8/16-bit PCM WAV or MP3, at most 1 s): %1$s</string>
     <string name="exception_theme_sound_size">A key sound of the theme is over %1$s KB</string>
+    <string name="exception_theme_sound_files">The theme has over %1$s key sound files</string>
+    <string name="exception_theme_sounds_decoded">The theme\'s key sounds are too long together: over %1$s MB once decoded</string>
     <string name="exception_theme_effect_image_side">An effect image of the theme is over %1$s pixels a side</string>
     <string name="exception_theme_effect_image_size">An effect image of the theme is over %1$s KB</string>
     <string name="exception_theme_effect_image_type" formatted="false">An effect image of the theme is not a PNG or WebP</string>
@@ -147,6 +149,7 @@
     <string name="sound_class_space">space</string>
     <string name="sound_class_enter">enter</string>
     <string name="sound_class_backspace">backspace</string>
+    <string name="sound_class_single">single keys</string>
     <plurals name="theme_pack_layouts_ignored">
         <item quantity="one">%1$d long-press, corner or swipe setting written in its layouts does nothing: from 0.6.1 a theme sets only how keys look; what a key gives held or swiped follows its name, under Keys → Key characters and shortcuts.</item>
         <item quantity="other">%1$d long-press, corner or swipe settings written in its layouts do nothing: from 0.6.1 a theme sets only how keys look; what a key gives held or swiped follows its name, under Keys → Key characters and shortcuts.</item>

@@ -1,6 +1,6 @@
 //! Kotlin `Theme.kt`: a theme as theme-4.xsd writes it, its colour variables resolved.
 use super::colors::{Argb, ColorExpr};
-use super::selector::Selector;
+use super::selector::{Selector, Target};
 use super::sound_key::SoundKey;
 use super::values::{Effect, Fill, NONE, Twin, Value};
 use crate::kt::{OMap, oget};
@@ -25,9 +25,17 @@ pub struct Theme {
     pub meta: Option<Meta>,
     pub system_colors: SystemColors,
     pub sound_files: Vec<(String, String)>,
+    pub key_sounds: Rc<Vec<KeySound>>,
     pub dark_picture: Option<Picture>,
     pub tinted_icons: Vec<String>,
     pub pet: Option<Pet>,
+}
+
+/// Kotlin `KeySound`: the keys `selectors` name play `file`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeySound {
+    pub selectors: Vec<Selector>,
+    pub file: String,
 }
 
 /// Kotlin `Style`.
@@ -95,6 +103,20 @@ impl Theme {
             }
         }
         out
+    }
+
+    /// The file `key` alone plays: of the heaviest selector that names it, the later of two, as styles go.
+    pub fn key_sound(&self, key: &Target) -> Option<&str> {
+        let mut best: Option<(i32, &str)> = None;
+        for k in self.key_sounds.iter() {
+            for s in k.selectors.iter().filter(|s| s.selects(key)) {
+                let w = s.specificity();
+                if best.is_none_or(|(b, _)| w >= b) {
+                    best = Some((w, &k.file));
+                }
+            }
+        }
+        best.map(|(_, f)| f)
     }
 
     pub fn color(&self, expr: &ColorExpr) -> Argb {
@@ -178,6 +200,12 @@ impl Theme {
             icons: self.icons.iter().map(|(k, v)| (k.clone(), path(v))).collect(),
             picture: self.picture.as_ref().map(at),
             sound_files: self.sound_files.iter().map(|(k, f)| (k.clone(), path(f))).collect(),
+            key_sounds: Rc::new(
+                self.key_sounds
+                    .iter()
+                    .map(|k| KeySound { selectors: k.selectors.clone(), file: path(&k.file) })
+                    .collect(),
+            ),
             dark_picture: self.dark_picture.as_ref().map(at),
             pet: self.pet.as_ref().map(|p| p.with_paths(path)),
             ..self.clone()

@@ -128,6 +128,8 @@
     <string name="exception_theme_raster_type" formatted="false">主题的图标或贴纸只能是不会动的 PNG 或 WebP</string>
     <string name="exception_theme_sound">主题的按键音不合格（要 Ogg Vorbis、8/16 位 PCM 的 WAV 或 MP3，不超过 1 秒）：%1$s</string>
     <string name="exception_theme_sound_size">主题的某个按键音超过 %1$s KB</string>
+    <string name="exception_theme_sound_files">主题的按键音文件超过 %1$s 个</string>
+    <string name="exception_theme_sounds_decoded">主题的按键音太大：解码后加起来超过 %1$s MB</string>
     <string name="exception_theme_effect_image_side">有按键特效图片的边长超过 %1$s 像素</string>
     <string name="exception_theme_effect_image_size">有按键特效图片超过 %1$s KB</string>
     <string name="exception_theme_effect_image_type" formatted="false">按键特效图片只能是 PNG 或 WebP</string>
@@ -145,6 +147,7 @@
     <string name="sound_class_space">空格</string>
     <string name="sound_class_enter">回车</string>
     <string name="sound_class_backspace">退格</string>
+    <string name="sound_class_single">单个按键</string>
     <plurals name="theme_pack_layouts_ignored">
         <item quantity="other">主题自带的布局里有 %1$d 处长按、角标、滑动的写法不起作用：0.6.1 起主题只管样子，这些由 按键 → 按键字符和快捷键 管。</item>
     </plurals>

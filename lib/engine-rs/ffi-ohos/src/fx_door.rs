@@ -12,16 +12,17 @@ impl SceneTheme {
     }
 }
 
-/// What a press of a key of layout `sound=` [layoutSound] and kind [kind] plays, and how loud.
+/// [own] whether the key's own sound is loaded, none where the theme gives it none. What a press of a key of layout `sound=` [layoutSound] and kind [kind] plays, and how loud.
 #[napi(catch_unwind)]
 pub fn key_sound(
+    own: Option<bool>,
     layout_sound: String,
     kind: String,
     given: Vec<String>,
     loaded: Vec<String>,
     percent: i32,
 ) -> SoundChoice {
-    fx::key_sound(&layout_sound, &kind, &given, &loaded, percent)
+    fx::key_sound(own, &layout_sound, &kind, &given, &loaded, percent)
 }
 
 /// Each particle's flight, x then y in px.

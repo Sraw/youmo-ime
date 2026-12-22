@@ -90,6 +90,8 @@ pub struct Opened {
     pub picture: bool,
     pub animated: bool,
     pub sounds: Vec<SoundKey>,
+    /// single keys have their own
+    pub key_sounds: bool,
     pub pet: bool,
     pub effects: bool,
     /// the names of its boards' files
@@ -253,6 +255,7 @@ fn opened(
         picture: pictures.iter().any(|p| p.is_some()),
         animated: pictures.into_iter().flatten().any(|p| p.animated),
         sounds: SoundKey::ALL.into_iter().filter(|k| sounds.iter().any(|(s, _)| s == k)).collect(),
+        key_sounds: !theme.key_sounds.is_empty(),
         pet: theme.pet.is_some(),
         effects: !pack_check::files(&theme).effects.is_empty(),
         layouts,
