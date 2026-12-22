@@ -4899,6 +4899,7 @@ def st380(d):
     box = lambda i: tuple(map(int, re.findall(r"-?\d+", d._node(i, layout)["bounds"])))
     told, field = box("try-told"), box("try-lines")
     d.clear()
+    d._home()
     # a phone's screen ends above the packs
     d._scroll_to("pack-state")
     ids["pack-state"] = d._node("pack-state")
