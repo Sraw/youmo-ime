@@ -184,24 +184,27 @@ final class StickyPadHarnessTests: HarnessCase {
     // @Uat("KB-113")
     func testTheSwitchesShowTheLettersOverNumbersOpenedByHand() throws {
         try launch()
-        let runs: [(String, () -> Void)] = [
-            ("切输入法", { self.h.controller.gesture(.command("switch_input_method")) }),
-            ("选输入法", { self.h.controller.gesture(.command("choose_input_method")) }),
-            ("a pick of 选输入法's menu", { self.h.controller.gesture(.method("engine-pinyin")) }),
-            ("切键盘", { self.h.controller.gesture(.command("choose_keyboard")) }),
+        // each with the 取消 of the list it opens over the keys, where it opens one
+        let runs: [(String, () -> Void, String?)] = [
+            ("切输入法", { self.h.controller.gesture(.command("switch_input_method")) }, nil),
+            ("选输入法", { self.h.controller.gesture(.command("choose_input_method")) }, "pick-cancel"),
+            ("a pick of 选输入法's menu", { self.h.controller.gesture(.method("engine-pinyin")) }, nil),
+            ("切键盘", { self.h.controller.gesture(.command("choose_keyboard")) }, "keyboard-cancel"),
         ]
-        for (name, run) in runs {
+        for (name, run, cancel) in runs {
             app.buttons["key-numbers"].tap()
             XCTAssertEqual(h.controller.keys.board, "Number", name)
             run()
             h.settle()
             XCTAssertEqual(h.controller.keys.board, "Text", name)
+            if let cancel { app.buttons[cancel].tap() }
         }
         h.otherField { $0.keyboardType = .numberPad }
-        for (name, run) in runs {
+        for (name, run, cancel) in runs {
             run()
             h.settle()
             XCTAssertEqual(h.controller.keys.board, "Number", "a number field: \(name)")
+            if let cancel { app.buttons[cancel].tap() }
         }
     }
 
