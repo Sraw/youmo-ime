@@ -265,7 +265,7 @@
 - **预期**：18 键的键面只写 L，九键的 5 键只写 JKL、1 键角标只写 `1`，都不写 `;`；长按一行里没有 `;` 和 `:`（九键 2–9 键自己设的符号照旧）。把方案改成"微软"，不收起键盘，18 键马上变成 L;；九键 1 键角标仍是 `1`（角标是长按首选），打字时 1 键的键面变成「分词;」（这时点它打 `;`），没打字时键面照旧（5 键仍是 JKL）。
 - **JVM**：`ShuangpinKeysUatTest.theEighteenKeysUnderASchemeWithoutTheSemicolonShowLAlone`（小鹤键面是 L，没有 `;`）、`ShuangpinKeysUatTest.theNineKeysUnderASchemeWithoutTheSemicolonShowJklAlone`（5 键是 JKL，长按没有 `;` `:`；小鹤、自然码 1 键角标是 `1`，新画法和旧 View 都查；换成微软角标仍是 `1`，打字时键面是「分词;」）、`KeyboardWindowTest`（小鹤、自然码的 18 键和九键是没有分号的那个，微软是带分号的）、`GroupedKeyboard18Test.pinyinsEighteenKeysShowLWithoutTheSemicolon`（不带分号时长按没有 `;` `:`，码不变）；设备上不跑。
 
-### SP-29 [P1] [共用] 双拼打的词读音和全拼一样（按词，不按双拼的键）
+### SP-29 [P1] 双拼打的词读音和全拼一样（按词，不按双拼的键）
 - **前提**：B0，双拼（自然码）。
 - **操作**：打 ynhh，长按「银行」。
 - **预期**：读音行是「银行　yín háng」，和全拼打的一样。
@@ -504,7 +504,7 @@
 
 ## 拆字和笔画查字
 
-### SP-80 [P1] [共用] 全键盘双拼先打大写 U 再打部件：双拼、全拼都行
+### SP-80 [P1] 全键盘双拼先打大写 U 再打部件：双拼、全拼都行
 - **前提**：B0-双拼（自然码，全键盘）。
 - **操作**：回测试页换到双拼，点 ⇧ 再点 u，看编码行；接着点 n q n q n q（niu niu niu），看编码行和候选，点「犇」；清空，点 ⇧ u，再点 n i u n i u n i u（全拼），看编码行和候选；清空，长按 u 在弹出里选 U，再点 n q n q n q。
 - **预期**：⇧ u 后编码行是 `U`；`Unqnqnq` 编码行是 `U niu niu niu`，第一个候选是「犇」，字上方标读音，点了框里是「犇」；全拼的 `Uniuniuniu` 首选也是「犇」，编码行按全拼显示 `U niu niu niu`（只有全拼读法拆出字时这样；回车照旧上屏按下的键）；长按 u 选的 U 编码行是 `U`，接着 nqnqnq 一样出「犇」。JVM 上还有：开了 **编码行显示双拼按键** 显示 `U nq nq nq`（全拼部件照样 `U niu niu niu`）；双拼会话只在 U 后拆字，小写 u（自然码的 sh）不拆。
@@ -516,7 +516,7 @@
 - **预期**：候选里有「U盘」，点了框里是「U盘」；没有字被吞掉。⇧ u 后直接打数字或空格，U 和这个键一起上屏（框里 `U23`、`U `），不卡在编码行。JVM 上还有：U 后先进笔画查字的键（n 是笔画）遇到不是笔画的字母，整串交回双拼（`Unihk` 编码行 `U ni hao`、候选有「U你好」）；选「U盘」这种词库里有的词照常学，选「U你好」不学成新词。
 - **JVM**：Rust `a_capital_u_then_no_parts_is_the_capital_and_then_strokes_finds_by_strokes`（拆不出字时是字母 U、笔画查字交回双拼）、`a_space_or_digit_right_after_the_capital_goes_in_after_it`、`after_a_capital_u_only_a_word_the_dictionary_has_is_learned`；设备上跑。
 
-### SP-82 [P1] [共用] U 后打 h s p n z 是笔画查字
+### SP-82 [P1] U 后打 h s p n z 是笔画查字
 - **前提**：同 SP-80。
 - **操作**：点 ⇧ u，再点 h s p，看编码行和候选，点第一个候选。
 - **预期**：编码行是 U 加笔画（`U一丨丿`），候选里有「才」「本」这类字，字上方标读音；点了框里是那个字。JVM 上还有：微软的 `;` 在笔画键后面也交回双拼（`Up;dk` 拆出字，不上屏笔画字）；开了 **空格上屏联想**、上屏后联想还在时进笔画查字，空格照样选笔画字；拆出的字不学进词库，屏蔽后不再出。

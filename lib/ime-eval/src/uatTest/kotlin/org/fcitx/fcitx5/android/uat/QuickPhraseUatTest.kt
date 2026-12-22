@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsQuickPhraseEntry
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -117,8 +118,11 @@ class QuickPhraseUatTest {
         quick()
         type("fp")
         assertEquals("发票", page.first())
+        val learned = UatEngines.learningRecord()
         pickShown(0)
         expectText("发票")
+        assertEquals("predictions", emptyList<String>(), page)
+        assertArrayEquals("learned", learned, UatEngines.learningRecord())
     }
 
     @Test

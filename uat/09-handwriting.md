@@ -237,7 +237,7 @@
 - **预期**：手写开着时划过去是写字（出笔迹），不出滑行的词；关掉后照旧是滑行输入。笔画筛选时划的一横、上滑也一样：手写开着时都是写字的笔画（出笔迹、候选是写出的字），不发笔画、不打角标。
 - **JVM**：`KeyHandwritingUatTest.glideTypingWaitsWhileHandwritingIsOn`（开着划是写字、不送滑行；关了送滑行）、`KeyHandwritingUatTest.aShortSwipeIsAStrokeNotTheKeysCorner`（短划不打角标）、`KeyHandwritingUatTest.strokeFilteringWaitsWhileHandwritingIsOn`（笔画筛选开着也是写字、点一下是一笔）；设备上不跑。
 
-### HW-51 [P1] [共用] 拼音上手写的多音字标全部读音，长按是完整字卡
+### HW-51 [P1] 拼音上手写的多音字标全部读音，长按是完整字卡
 - **前提**：B0-手写，**候选词注音** 选拼音。
 - **操作**：写「行」，看候选；长按候选里的「行」；关掉手写，打 xing，看「行」的读音。
 - **预期**：手写的「行」标 xíng/háng…（全部读音，0.6.0 手写在拼音键盘上写时只标一个，0.6.1 修好）；长按是完整字卡，菜单里没有 **固定首位**。打 xing 出来的「行」只标 xíng。
