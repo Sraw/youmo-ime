@@ -57,7 +57,7 @@ between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`
 (`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
 as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. With 按钮均匀排开 (`internal.toolbarEvenSpacing`, off)
 and no menu key by the switch, the bar at rest (`Display.Empty`) has its buttons, the left's then the right's, evenly over its whole width (`toolbar::spread`: spots in px, a touch
-between two the nearer's, a pet's reach left out; one alone on its side); `IdleUi.Body` slides such a touch onto its button and takes a swipe across from any but 收起. There being no middle, the address suggestions are then
+between two the nearer's, a pet's reach left out; one alone on its side); `IdleUi.Body` slides such a touch onto its button and takes a swipe across begun anywhere but on 收起 (its own swipe) and on ← / → (they move the cursor). There being no middle, the address suggestions are then
 `Display.Addresses`, which covers the bar as a clip does, till the arrow or till others are offered; the dictionaries' progress has the middle, so the buttons go to the sides for it. A landscape bar's slots
 past the toolbar's last stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show but ⋯ (`Slots.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,

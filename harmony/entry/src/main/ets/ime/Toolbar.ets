@@ -429,8 +429,11 @@ export struct Toolbar {
   private spread(left: BarButton[], right: BarButton[]): BarButton[] {
     const all = left.concat(right);
     const inside = (reach: number): number => reach / PANEL_ROOM.density;
-    barSpread(this.wide, this.cell, left.length, right.length, inside(this.pet.reachStart), inside(this.pet.reachEnd))
-      .forEach((s: BarSpot, i: number) => this.spots.set(all[i].key, s));
+    // no width yet: laid out once onAreaChange tells it
+    if (this.wide > 0) {
+      barSpread(this.wide, this.cell, left.length, right.length, inside(this.pet.reachStart), inside(this.pet.reachEnd))
+        .forEach((s: BarSpot, i: number) => this.spots.set(all[i].key, s));
+    }
     return left.length === 0 && right.length === 1 ? [{ key: '', icon: '' }, right[0]] : all;
   }
 

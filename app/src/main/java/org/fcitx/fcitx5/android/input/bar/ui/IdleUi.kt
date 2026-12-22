@@ -489,7 +489,8 @@ class IdleUi(
 
     /**
      * On the evenly spaced bar a touch between two buttons is the nearer's, slid onto it, and a swipe across may begin on
-     * any of them, there being no empty middle; but one on 收起 itself is its own.
+     * any of them, there being no empty middle; but not on 收起 itself, whose swipe is its own, nor on ← / →, which move the
+     * cursor. With a second finger down there is none.
      */
     private inner class Body : ConstraintLayout(ctx) {
         // by its id, how far each finger is slid
@@ -502,7 +503,11 @@ class IdleUi(
         override fun dispatchTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> began(e)
-                MotionEvent.ACTION_POINTER_DOWN -> slides.put(e.getPointerId(e.actionIndex), slide(e.getX(e.actionIndex)))
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    slides.put(e.getPointerId(e.actionIndex), slide(e.getX(e.actionIndex)))
+                    // once the first lifts, the other would be measured from where the first began
+                    swipes = false
+                }
             }
             if (e.pointerCount > 1) return slidApart(e).run { super.dispatchTouchEvent(this).also { recycle() } }
             val by = slides[e.getPointerId(0)] ?: 0f

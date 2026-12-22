@@ -194,7 +194,7 @@ class ToolbarEvenUatTest {
         assertEquals(rest, barCells(h))
     }
 
-    // the first slid onto the button it is nearer; the second is on 收起 itself
+    // the first slid onto the button it is nearer; the second is on 收起 itself, whose tap it is once the first has lifted
     @Test
     @Uat("TB-396")
     fun aSecondFingerIsWhereItIs() {
@@ -203,18 +203,35 @@ class ToolbarEvenUatTest {
         val hide = h.described(s(R.string.hide_keyboard))
         val y = bar.height() / 2f
         val now = SystemClock.uptimeMillis()
-        fun send(action: Int, vararg x: Float) {
-            val ids = x.indices.map { MotionEvent.PointerProperties().apply { id = it } }.toTypedArray()
-            val at = x.map { MotionEvent.PointerCoords().apply { this.x = it; this.y = y } }.toTypedArray()
-            val e = MotionEvent.obtain(now, now, action, x.size, ids, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+        val rest = barCells(h)
+        var clicked = false
+        hide.setOnClickListener { clicked = true }
+        // the first finger's own tap, which would open the page over the bar
+        h.described(s(R.string.clipboard)).setOnClickListener {}
+        fun send(action: Int, vararg fingers: Pair<Int, Float>) {
+            val ids = fingers.map { MotionEvent.PointerProperties().apply { id = it.first } }.toTypedArray()
+            val at = fingers.map { (_, x) -> MotionEvent.PointerCoords().apply { this.x = x; this.y = y } }.toTypedArray()
+            val e = MotionEvent.obtain(now, now, action, fingers.size, ids, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
             h.bar.dispatchTouchEvent(e)
             e.recycle()
         }
-        send(MotionEvent.ACTION_DOWN, 400f)
+        val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+        val onHide = h.box(hide).exactCenterX() - bar.left
+        send(MotionEvent.ACTION_DOWN, 0 to 400f)
         assertTrue("clipboard's", h.described(s(R.string.clipboard)).isPressed)
-        send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 400f, h.box(hide).exactCenterX() - bar.left)
+        send(MotionEvent.ACTION_POINTER_DOWN or second, 0 to 400f, 1 to onHide)
         assertTrue(hide.isPressed)
-        send(MotionEvent.ACTION_CANCEL, 400f, h.box(hide).exactCenterX() - bar.left)
+        send(MotionEvent.ACTION_CANCEL, 0 to 400f, 1 to onHide)
+        // apart from each other as far as a swipe, neither having moved
+        send(MotionEvent.ACTION_DOWN, 0 to 400f)
+        send(MotionEvent.ACTION_POINTER_DOWN or second, 0 to 400f, 1 to onHide)
+        send(MotionEvent.ACTION_POINTER_UP, 0 to 400f, 1 to onHide)
+        send(MotionEvent.ACTION_MOVE, 1 to onHide + 2)
+        send(MotionEvent.ACTION_UP, 1 to onHide + 2)
+        h.idle()
+        h.relayout()
+        assertTrue("收起 tapped", clicked)
+        assertEquals("the toolbar stays shut", rest, barCells(h))
     }
 
     @Test
