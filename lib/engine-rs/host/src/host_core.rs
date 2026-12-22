@@ -321,6 +321,7 @@ pub struct HostCore<'e> {
     reading: Option<ReadingStyle>,
     /// The layout's own grouped keys (`EngineBridge.syncOwnKeys`), into the settings and the temp modes.
     own_keys: Option<Vec<String>>,
+    sentence_caps: bool,
     settings: Option<EngineSettings>,
     now: i64,
     seq: u64,
@@ -350,6 +351,7 @@ impl<'e> HostCore<'e> {
             scheme: None,
             reading: None,
             own_keys: None,
+            sentence_caps: true,
             settings: None,
             now: 0,
             seq: 0,
@@ -715,6 +717,7 @@ impl<'e> HostCore<'e> {
             RouterOptions { page_size: options.page_size_value(), english_suggest: options.suggests_english() };
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
+        settings.english_sentence_caps = self.sentence_caps;
         let scheme = settings.scheme_name();
         let scheme_changed = self.scheme.is_some_and(|s| s != scheme);
         self.scheme = Some(scheme);
@@ -749,6 +752,15 @@ impl<'e> HostCore<'e> {
                 let g: Vec<&str> = g.iter().map(String::as_str).collect();
                 own_of(&g)
             });
+        }
+    }
+
+    /// 句首自动大写, a setting of the keyboard's own, to the engine where it changed.
+    pub fn set_sentence_caps(&mut self, on: bool) {
+        self.sentence_caps = on;
+        if let Some(mut settings) = self.settings.clone().filter(|s| s.english_sentence_caps != on) {
+            settings.english_sentence_caps = on;
+            self.send_settings(settings);
         }
     }
 

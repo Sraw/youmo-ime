@@ -45,6 +45,8 @@ data class EngineSettings(
     val englishSuggest: Boolean = true,
     /** 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it. */
     val englishAutoSpace: Boolean = true,
+    /** 句首自动大写, the keyboard's: Shift is its own, the words offered at a sentence's start go by this. */
+    val englishSentenceCaps: Boolean = true,
     /** 候选词注音. */
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate, 0 none. */

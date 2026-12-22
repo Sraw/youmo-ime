@@ -92,6 +92,8 @@ pub struct EngineSettings {
     pub english_suggest: bool,
     /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.
     pub english_auto_space: bool,
+    /// 句首自动大写, the keyboard's: Shift is its own, the words offered at a sentence's start go by this.
+    pub english_sentence_caps: bool,
     /// 候选词注音.
     pub candidate_reading: ReadingStyle,
     /// 首页单字.
@@ -130,6 +132,7 @@ impl Default for EngineSettings {
             own_keys: None,
             english_suggest: true,
             english_auto_space: true,
+            english_sentence_caps: true,
             candidate_reading: ReadingStyle::Off,
             stroke_singles: STROKE_SINGLES,
             stroke_mode: StrokeMode::Head,
@@ -169,6 +172,7 @@ impl PartialEq for EngineSettings {
             && self.own_keys == o.own_keys
             && self.english_suggest == o.english_suggest
             && self.english_auto_space == o.english_auto_space
+            && self.english_sentence_caps == o.english_sentence_caps
             && self.candidate_reading == o.candidate_reading
             && self.stroke_singles == o.stroke_singles
             && self.stroke_mode == o.stroke_mode

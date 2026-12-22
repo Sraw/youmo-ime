@@ -795,6 +795,8 @@ export class Engine {
   setNineLetters(text: string): void;
   /** The letters' groups of pinyin's layout where they are its own, null for none. Not mid-word. */
   setOwnKeys(groups: string[] | null): void;
+  /** 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word. */
+  setSentenceCaps(on: boolean): void;
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;

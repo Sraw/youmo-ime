@@ -729,6 +729,11 @@ impl Typist {
         self.told([self.host.set_own_keys(self.time(), own)]).map(|_| ())
     }
 
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word.
+    pub fn set_sentence_caps(&self, on: bool) -> Result<(), String> {
+        self.told([self.host.set_sentence_caps(self.time(), on)]).map(|_| ())
+    }
+
     fn has(&self, file: &str) -> bool {
         self.listener.source.find(file).is_ok()
     }

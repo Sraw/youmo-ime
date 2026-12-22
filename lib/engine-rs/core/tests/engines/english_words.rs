@@ -5,17 +5,20 @@
 
 use crate::fixture::{Dir, Files, With, World, done, english, path, run, shown, strings};
 use std::fs;
+use std::rc::Rc;
 use youmo_engine::english::text::START;
+use youmo_engine::english::{EnglishData, EnglishParts, EnglishPhrases, EnglishSession, EnglishUser};
 use youmo_engine::glide::GlideLayout;
 use youmo_engine::learn::control::learning_op::{CandidateAct, MenuItem};
 use youmo_engine::learn::control::{BackupOp, LearningOp};
+use youmo_engine::phrase::{CustomPhrases, Now, Phrase, PhraseBook};
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{ENGLISH, PINYIN};
-use youmo_engine::runtime::keyboard::{GLIDE, NINE_DIGITS, event};
+use youmo_engine::runtime::keyboard::{GLIDE, NINE_DIGITS, RECALL, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{UserWord, UserWordKind};
-use youmo_engine::session::{Action, GlidePath, Snapshot};
+use youmo_engine::session::{Action, GlidePath, Session, Snapshot};
 use youmo_engine::text::{lossy, u16s};
 
 fn block_the(w: &mut World<'_, '_>) -> i64 {
@@ -176,7 +179,7 @@ fn a_word_added_to_english_is_offered_in_pinyin_till_latin_words_are_off() {
 
 fn blocked_words(typed: &str, block: &str, nine: bool) -> (Vec<String>, Vec<String>) {
     let mut f = Files::default();
-    let words = ["Hello", "hello", "help", "Thanks", "thanks", "Apple", "apple", "US", "us", "London"];
+    let words = ["Hello", "hello", "help", "Thanks", "thanks", "Apple", "apple", "US", "us", "London", "iPhone"];
     f.put(files::ENGLISH_DATA, english(&words));
     run(&f, With::default(), |w| {
         w.afresh(ENGLISH);
@@ -209,6 +212,8 @@ fn a_word_shown_with_the_capital_typed_is_blocked_as_it_is_written() {
         // a capital that is the word's own: apple and us stay
         ("appl", "Apple", false, "Apple"),
         ("U", "US", false, "US"),
+        // no word's in capitals, nor all lower case: the data's own spelling
+        ("IPH", "IPHONE", false, "iPhone"),
     ] {
         let (list, left) = blocked_words(typed, shown, nine);
         assert_eq!(list, [blocked], "{typed}");
@@ -306,6 +311,116 @@ fn a_word_after_one_enter_put_in_is_corrected_with_nothing_told_between() {
         let last = "teh ".chars().map(|c| on(event::CHAR, c as i32)).last().unwrap();
         assert_eq!(lossy(&last.commit), "the ");
     });
+}
+
+// @Uat("EN-45")
+#[test]
+fn a_word_given_back_with_the_cursor_behind_it_is_gone_on_with() {
+    run(&halves(), With::default(), |w| {
+        w.afresh(ENGLISH);
+        assert_eq!(lossy(&w.keys(ENGLISH, "then teh ").commit), "the ");
+        assert!(w.context(ENGLISH, "then the"));
+        w.event(ENGLISH, event::CHAR, RECALL);
+        assert_eq!(w.pick(ENGLISH, 0), "teh");
+        assert_eq!(lossy(&w.keys(ENGLISH, "adn ").commit), "adn ");
+    });
+}
+
+// @Uat("EN-45")
+#[test]
+fn a_phrase_ending_in_a_letter_is_gone_on_with() {
+    let bytes = halves().0.remove(files::ENGLISH_DATA).unwrap();
+    let data = EnglishData::open(&bytes, true).unwrap();
+    let phrase = Phrase { key: "zq".into(), order: 1, value: "inf".into() };
+    let book = PhraseBook::new(
+        CustomPhrases::parse(&CustomPhrases::format(&[phrase])),
+        CustomPhrases::empty(),
+        Box::new(|_| Ok(())),
+    );
+    let mut parts = EnglishParts::new(Rc::new(EnglishUser::in_memory()));
+    parts.phrases = EnglishPhrases::new(book, Box::new(|| Now::new(2026, 1, 1, 0, 0, 0)));
+    let mut s = EnglishSession::new(Some(&data), parts);
+    let mut on = |keys: &str| lossy(&keys.encode_utf16().map(|c| s.apply(&Action::key(c))).last().unwrap().commit);
+    on("zq");
+    let at = s.candidates(0, 10).iter().position(|c| c.text == u16s("inf")).unwrap();
+    assert_eq!(lossy(&s.apply(&Action::Pick(at as i32)).commit), "inf");
+    let mut on = |keys: &str| lossy(&keys.encode_utf16().map(|c| s.apply(&Action::key(c))).last().unwrap().commit);
+    assert_eq!(on("adn "), "adn ");
+}
+
+// a sensitive field tells nothing of the line Enter made: the word before it is not before what is glided next
+// @Uat("EN-45")
+#[test]
+fn what_enter_left_behind_in_a_sensitive_field_is_not_before_the_next_word() {
+    let bytes = halves().0.remove(files::ENGLISH_DATA).unwrap();
+    let data = EnglishData::open(&bytes, true).unwrap();
+    let mut s = EnglishSession::new(Some(&data), EnglishParts::new(Rc::new(EnglishUser::in_memory())));
+    s.set_learning(false);
+    "then".encode_utf16().for_each(|c| drop(s.apply(&Action::key(c))));
+    assert_eq!(lossy(&s.apply(&Action::CommitRaw).commit), "then");
+    let glide = Action::Glide { glide: Some(path("then", &GlideLayout::qwerty())), readings: None };
+    assert_eq!(lossy(&s.apply(&glide).commit), "then ");
+}
+
+// @Uat("EN-46")
+#[test]
+fn a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written() {
+    let mut m = crate::ngram::Ngrams::default();
+    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("Hello", -2.6), ("hello", -3.0), ("Google", -3.0)]
+    {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    run(&f, With::default(), |w| {
+        let mut first = |before: &str, typed: &str| {
+            w.reset(ENGLISH);
+            w.context(ENGLISH, before);
+            nine_keys(w, typed);
+            w.all(ENGLISH)
+        };
+        assert_eq!(first("the ", "hello"), ["hello", "Hello"]);
+        assert_eq!(first("the ", "hell")[0], "hello", "a word begun too");
+        assert_eq!(first("the ", "google"), ["Google"]);
+        // the start of a sentence goes by Shift, which the keyboard presses by the setting
+        assert_eq!(first("", "Hello"), ["Hello"]);
+        assert_eq!(first("", "hello")[0], "hello");
+        // a capital given to it by Shift is the user's
+        w.reset(ENGLISH);
+        w.context(ENGLISH, "the ");
+        nine_keys(w, "Hello");
+        w.event(ENGLISH, event::CHAR, i32::from(b' '));
+        w.reset(ENGLISH);
+        w.context(ENGLISH, "the ");
+        nine_keys(w, "hello");
+        assert_eq!(w.all(ENGLISH)[0], "Hello");
+    });
+}
+
+// @Uat("EN-47")
+#[test]
+fn a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own() {
+    let mut m = crate::ngram::Ngrams::default();
+    let words = [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("Hello", -3.0), ("hello", -3.0), ("London", -3.0)];
+    for (word, p) in words.into_iter().chain([("I", -3.0), ("i", -4.0), ("iPhone", -3.0)]) {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    for (word, p) in [("the", -0.5), ("Hello", -0.6), ("London", -0.7), ("I", -0.8), ("iPhone", -0.9)] {
+        m.ngram(&[START, word], p, 0.0).unwrap();
+    }
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    for (on, offered) in
+        [(true, ["The", "Hello", "London", "I", "iPhone"]), (false, ["the", "hello", "London", "I", "iPhone"])]
+    {
+        run(&f, With::settings(EngineSettings { english_sentence_caps: on, ..shown() }), |w| {
+            w.afresh(ENGLISH);
+            w.keys(ENGLISH, "the  ");
+            assert_eq!(w.all(ENGLISH)[..5], offered);
+            done(w.press(ENGLISH, CandidateAct::Block, offered[1]));
+            assert_eq!(w.words(UserWordKind::Blocked), ["hello"]);
+        });
+    }
 }
 
 // @Uat("EN-04")

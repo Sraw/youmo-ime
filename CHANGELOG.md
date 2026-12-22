@@ -79,6 +79,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 屏蔽了只在导入的词库里的词，或者「我的iPhone」这样汉字夹英文的候选，重启后又出现；现在一直屏蔽着，在 **屏蔽的词** 里也能恢复。
 - 导入 **用户词库** 时，第三列是百分数（Rime 词库的 `5%`）或 `6.1e-05` 这样的数的词会漏掉；现在都导入。
 - 英文：删掉自动加的空格接着打（inform 后面打 ation），或者点到半个词后面接着打，后半截不再当成另一个词去改（以前会变成 informaction），也不学进词库；改正被退格撤回以后，删光另打一个词照常改正，不会被记成以后都不改。
+- 英文：九键在句子中间打普通词，先出小写（may、us、says），不再是 May、US、Rays 排在前面；Google 这类名字照本来的写法。关掉 **句首自动大写** 后，句首联想的词也是小写（名字除外）。全大写打字时长按屏蔽 IPHONE，屏蔽的是 iPhone，以前屏蔽了没用。
 - 手写：少见的字（忐、囹 等）屏蔽后不再出现；和打字混着用时，删掉的字、标点前面的字不再影响后面的候选，上屏的句子后面打了标点再退格，也不会把学到的句子忘掉。
 - 语音输入后在同一处改两次词，以前手动加好的词不会再被删掉（安卓）。
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
@@ -169,6 +170,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A blocked word that only an imported list has, or a blocked mix of Chinese and Latin letters (我的iPhone), was offered again after a restart. It stays blocked now, and can be restored from the list of blocked words.
 - Importing into the user dictionary left out words whose third column is a percentage (Rime's `5%`) or a number like `6.1e-05`; they are imported now.
 - English: going on with a word after deleting its automatic space (inform, then ation), or after tapping behind half a word, no longer has the rest corrected as a word of its own (it gave informaction) nor learned; and after a correction is taken back with a backspace, another word typed in its place is corrected as usual, not marked never to be.
+- English: on the nine keys, an ordinary word in the middle of a sentence comes in lower case first (may, us, says) instead of May, US or Rays; names (Google) keep their own spelling. With **句首自动大写** off, the words predicted at a sentence's start are in lower case too, names apart. Blocking a word while typing in capitals (IPHONE) blocks iPhone; it did nothing before.
 - Handwriting: a less common character (忐, 囹 and others) stays away once blocked; written and typed by turns, what was deleted or stands before a mark no longer sways what comes next, and a mark typed after a written sentence and deleted again no longer makes it forget the sentence.
 - Correcting the same place twice after voice input no longer deletes a word you had added by hand (Android).
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
