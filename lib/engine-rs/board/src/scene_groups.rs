@@ -59,25 +59,43 @@ pub enum Refused {
     NoKeyboard,
     /// They make another than the one wanted.
     Another,
-    /// A layout's own groups are pinyin's alone.
-    NotPinyin,
+    /// They lack a key 双拼's scheme types.
+    LacksKey,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Taken {
     /// Its codes, record and wiring as they always were.
     BuiltIn,
-    /// Typed as pinyin's own keyboard, of the groups as written.
+    /// Typed as the input method's own keyboard, of the groups as written.
     Own(NineKeyLetters),
     Refused(Refused),
 }
 
-/// `own`: pinyin's keyboards, which a layout's own keyboard types on.
-pub fn taken(groups: &[Group], expected: &NineKeyLetters, own: bool) -> Taken {
+/// Whose keyboard a layout's own groups would be.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Typist {
+    Pinyin,
+    /// `semicolon`: its scheme types `;`.
+    Shuangpin {
+        semicolon: bool,
+    },
+}
+
+impl Typist {
+    fn types_on(self, letters: &NineKeyLetters) -> bool {
+        match self {
+            Typist::Pinyin => true,
+            Typist::Shuangpin { semicolon } => letters.types_all(semicolon),
+        }
+    }
+}
+
+pub fn taken(groups: &[Group], expected: &NineKeyLetters, typist: Typist) -> Taken {
     match mismatch(groups, expected) {
         None => Taken::BuiltIn,
         Some(Mismatch::Made(made)) if built_in(&made) => Taken::Refused(Refused::Another),
-        Some(Mismatch::Made(_)) if !own => Taken::Refused(Refused::NotPinyin),
+        Some(Mismatch::Made(made)) if !typist.types_on(&made) => Taken::Refused(Refused::LacksKey),
         Some(Mismatch::Made(_)) => {
             Taken::Own(NineKeyLetters::custom(&groups.iter().map(|g| g.written.as_str()).collect::<Vec<_>>()))
         }

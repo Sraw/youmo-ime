@@ -239,6 +239,52 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
 }
 
 #[test]
+fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it() {
+    use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout, TypedWith};
+    use youmo_engine::runtime::im;
+    let of = |groups: &str| CustomChoice {
+        id: "my-17".into(),
+        name: "17".into(),
+        family: "grouped".into(),
+        based_on: Some("k18".into()),
+        groups: groups.split(' ').map(String::from).collect(),
+        drawn: true,
+        table_extras: false,
+        stamp: String::new(),
+        pads: vec![],
+    };
+    let xiaohe17 = "qw er ty u i op as d fg h jk l z xc vb n m";
+    let (whole, semicolon) = (of(xiaohe17), of(&xiaohe17.replace(" l ", " l; ")));
+    let (no_v, wq14) =
+        (of(&xiaohe17.replace("vb", "b")), of("wq er ty ui op as df gh jk l zx cv bn m"));
+    for (layout, ms) in [(&whole, false), (&semicolon, true), (&wq14, false)] {
+        for scheme in ["XIAOHE", "ZIRANMA", "SHOUDAO"] {
+            assert_eq!(vec![im::PINYIN, im::SHUANGPIN], im_keyboards::usable_by(layout, scheme), "{scheme}");
+        }
+        assert_eq!(ms, im_keyboards::usable(im::SHUANGPIN, layout, "MICROSOFT"));
+        assert!(!im_keyboards::usable(im::SHUANGPIN, layout, "LUAN17"), "its keys are its own 17");
+    }
+    assert_eq!(vec![im::PINYIN], im_keyboards::usable_by(&no_v, "XIAOHE"), "zh is on none of its keys");
+    let chosen = Chosen {
+        shuangpin: ImKeyboard::Custom,
+        layouts: vec![(im::SHUANGPIN.into(), "my-17".into())],
+        customs: vec![("my-17".into(), whole.clone())],
+        ..Chosen::default()
+    };
+    let shown = im_keyboards::shown(im::SHUANGPIN, &chosen, "XIAOHE", false);
+    assert_eq!((Layout::Shuangpin14, Some(&whole)), (shown.layout, shown.custom));
+    // 微软 falls to its base, the 18 keys, the choice stored so
+    let ms = im_keyboards::shown(im::SHUANGPIN, &chosen, "MICROSOFT", false);
+    assert_eq!((Layout::Shuangpin18, None), (ms.layout, ms.custom));
+    let kept = im_keyboards::fallback(im::SHUANGPIN, ImKeyboard::Custom, "MICROSOFT", Some(&whole));
+    assert_eq!(Some(ImKeyboard::Keys18), kept);
+    // retyped on the same groups alone
+    let TypedWith { groups, .. } = im_keyboards::typed_with(im::SHUANGPIN, &chosen, "XIAOHE");
+    assert_eq!(Some(whole.groups.clone()), groups);
+}
+
+// @Uat("KB-265")
+#[test]
 fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     use youmo_board::im_keyboards::{self, Chosen, Layout};
     const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };

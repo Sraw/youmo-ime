@@ -5,6 +5,7 @@
 //! to the same file, so the same taps are the same codes (whose candidates the engine's golden files hold).
 
 use youmo_board::im_keyboards::Layout;
+use youmo_engine::runtime::im;
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick};
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 use youmo_scene::layout::reader;
@@ -228,10 +229,31 @@ fn the_built_in_keys_undrawn_send_what_they_do_drawn() {
     }
 }
 
+// 双拼's codes are its own, with no place: after a switch pinyin never reads one still on its way
+// @Uat("SP-111")
+#[test]
+fn a_layouts_own_groups_send_shuangpin_its_own_codes() {
+    use youmo_engine::runtime::keyboard::{SHUANGPIN_OWN, chaizi_session};
+    let k17 = layout(K17);
+    for kind in [Layout::Shuangpin14, Layout::Shuangpin18] {
+        let (mut b, refused) = LetterBoard::new(kind, false, 0, Some((&k17, &fragments()))).unwrap();
+        assert!(!refused);
+        let written = b.own().expect("groups of its own").to_vec();
+        for (n, group) in written.iter().map(|g| g.replace(' ', "")).enumerate() {
+            let sent = b.press(Face { letters: &group, ..Face::default() }, Some((0.1, 0.5)), Now::default());
+            assert_eq!(sent, Some(Sent::Key(char::from_u32((SHUANGPIN_OWN.0 + n as i32) as u32).unwrap())), "{group}");
+        }
+        let Some(Sent::Key(u)) = b.picked('U', Now::default()) else { panic!("U") };
+        assert_eq!(chaizi_session(u as i32), im::SHUANGPIN_KEYS_OWN);
+        assert_eq!(chaizi_key(im::SHUANGPIN, kind, true, true), Some(u as i32));
+    }
+}
+
 #[test]
 fn groups_of_another_keyboard_are_refused() {
     let k17 = layout(K17);
-    let (b, refused) = LetterBoard::new(Layout::Shuangpin14, false, 0, Some((&k17, &fragments()))).unwrap();
+    // 微软's ; is on none of its keys
+    let (b, refused) = LetterBoard::new(Layout::Shuangpin14, true, 0, Some((&k17, &fragments()))).unwrap();
     assert!(refused && b.own().is_none());
     assert!(LetterBoard::new(Layout::Text, false, 0, None).is_none());
 }

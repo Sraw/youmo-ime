@@ -332,6 +332,12 @@ impl NineKeyLetters {
         self.codes.contains(&c)
     }
 
+    /// Whether every letter is on a key, and `;` where asked: what a 双拼 scheme types.
+    pub fn types_all(&self, semicolon: bool) -> bool {
+        let on = |c: u8| self.keys.iter().any(|k| k.contains(&u16::from(c)));
+        (b'a'..=b'z').all(on) && (!semicolon || on(b';'))
+    }
+
     pub fn keys_of(&self, c: u16) -> Vec<u16> {
         self.keys.iter().zip(&self.codes).filter(|(k, _)| k.contains(&c)).map(|(_, &code)| code).collect()
     }

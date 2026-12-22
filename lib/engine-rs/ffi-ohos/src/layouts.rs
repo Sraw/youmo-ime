@@ -99,11 +99,11 @@ fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
     SCHEMES.iter().flat_map(|scheme| ["pinyin", "shuangpin", "english"].map(|slot| of(scheme, slot))).collect()
 }
 
-// a grouped layout's own groups as written, where they are pinyin's alone
+// a grouped layout's own groups as written, None where they are a built-in keyboard's
 fn own_keys(layout: &youmo_scene::layout::model::Layout) -> Vec<String> {
     let Some((held, fragments)) = user::held(layout) else { return Vec::new() };
     let groups = scene_groups::of(&held, &fragments);
-    match scene_groups::taken(&groups, NineKeyLetters::g14(), true) {
+    match scene_groups::taken(&groups, NineKeyLetters::g14(), scene_groups::Typist::Pinyin) {
         scene_groups::Taken::Own(_) => groups.into_iter().map(|g| g.written).collect(),
         _ => Vec::new(),
     }
