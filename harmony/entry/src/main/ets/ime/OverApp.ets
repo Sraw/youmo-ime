@@ -123,10 +123,10 @@ export struct OverApp {
     return Math.max(0, all - (this.codeWidth - CODE_PADDING - this.endPadding()));
   }
 
-  // grown, room past the end to tap the whole input back: a long code would leave none. Kept with syllables beside it,
-  // which stay where they are as the row grows
+  // grown, room past the end to tap the whole input back: a long code would leave none. None before syllables beside it,
+  // which it would push away
   private endPadding(): number {
-    return this.grown || this.code().length > 0 && this.syllables().length > 0 ? PAST_END : CODE_PADDING;
+    return this.grown && this.syllables().length === 0 ? PAST_END : CODE_PADDING;
   }
 
   private codePoints(): number {
@@ -156,7 +156,9 @@ export struct OverApp {
     this.grown = true;
     const was = this.shown.code;
     const all = this.codeWide(this.code());
-    if (x - CODE_PADDING + this.cutOff(all) > all) {
+    const past = x - CODE_PADDING + this.cutOff(all) > all;
+    // with no room past the end, the last letter's right half is the end
+    if (past || this.syllables().length > 0 && at === this.codePoints()) {
       Typing.codeCursorTo(this.codePoints());
     } else {
       Typing.tapCode(at);
