@@ -1230,6 +1230,8 @@ export interface SizeSettings {
   bottom: number[];
   /** 贴底, or 自己调: bottom is counted from the screen's edge. */
   bottomFlush: boolean;
+  /** A way up 自己调's slider was not moved for: what it keeps over the system's row, upright and turned; -1 none. */
+  bottomOver?: number[];
   text?: BarText;
   /** 编码行 嵌在键盘里: its dp over the bar; none where it floats. */
   codeDp?: number;
@@ -2459,6 +2461,17 @@ export interface BarToggle {
 
 /** 键盘高度's levels, 紧凑 to 很高, each its portrait % and landscape level. */
 export function heightLevels(): number[][];
+
+/** 自己调's sliders, each upright then turned, vp: where they start; and what is stored for one not moved, its number and
+ *  what it keeps over the system's row (-1: none). */
+export interface BottomEdge {
+  from: number[];
+  kept: number[];
+  over: number[];
+}
+
+/** rows: the system's row upright and turned, vp. */
+export function bottomEdge(sizes: SizeSettings, look: SceneBarLook | undefined, rows: number[]): BottomEdge;
 
 /** 底部边距's 无, 少, 多, each upright then turned. */
 export function bottomSteps(): number[][];

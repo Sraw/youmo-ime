@@ -223,7 +223,7 @@ pub fn row(bar: &Bar, list: &List, widths: &impl WordWidths) -> BarRow {
 const MOST: i32 = 70;
 
 /// 大小与样式's sizes as the settings hold them (`keyboard_height_percent` and its kin): % for the height, dp for a padding,
-/// each upright then turned; [bottom_flush] 贴底.
+/// each upright then turned; [bottom_flush] 贴底 or 自己调, [bottom] then from the screen's edge.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct SizeSettings {
@@ -234,6 +234,8 @@ pub struct SizeSettings {
     pub bottom_follow: bool,
     pub bottom: Vec<i32>,
     pub bottom_flush: bool,
+    /// `keyboard_bottom_over` and its turned one: a way up 自己调's slider was not moved for, over the system's row; -1 none.
+    pub bottom_over: Option<Vec<i32>>,
     pub text: Option<BarText>,
     /// 编码行 嵌在键盘里: its dp over the bar; none where it floats over the app.
     pub code_dp: Option<i32>,
@@ -249,6 +251,7 @@ impl Default for SizeSettings {
             bottom_follow: true,
             bottom: vec![0, 0],
             bottom_flush: false,
+            bottom_over: None,
             text: None,
             code_dp: None,
         }
@@ -280,6 +283,26 @@ pub fn keyboard(
     (r.keys, r.bar, r.above)
 }
 
+fn sizes_of(look: Option<&SceneBarLook>, set: &SizeSettings) -> KeyboardSizes {
+    let twin = |v: Option<&Vec<f64>>| v.filter(|p| p.len() == 2).map(|p| Twin { portrait: p[0], landscape: p[1] });
+    let setting = |follow: bool, v: &[i32], fallback: [i32; 2]| {
+        let [portrait, landscape] = if v.len() >= 2 { [v[0], v[1]] } else { fallback };
+        Setting { follow, portrait, landscape }
+    };
+    KeyboardSizes {
+        height: setting(set.height_follow, &set.height, STANDARD),
+        side_padding: setting(set.side_follow, &set.side, [0, 0]),
+        bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
+        bottom_flush: set.bottom_flush,
+        bottom_over: [0, 1].map(|i| set.bottom_over.as_ref().and_then(|v| v.get(i).copied()).filter(|dp| *dp >= 0)),
+        theme: ThemeSizes {
+            height: twin(look.and_then(|l| l.keys_percent.as_ref())),
+            side_padding: twin(look.and_then(|l| l.side_dp.as_ref())),
+            bottom_padding: twin(look.and_then(|l| l.bottom_dp.as_ref())),
+        },
+    }
+}
+
 /// The keyboard's room on a [screen] wide and high, the system's row [below] it, by the user's [set] over the theme's;
 /// [handle]: the docked drag handle's px.
 pub fn sized(
@@ -292,23 +315,7 @@ pub fn sized(
 ) -> Room {
     let (wide, high) = screen;
     let (turned, density) = (wide > high, density as f32);
-    let twin = |v: Option<&Vec<f64>>| v.filter(|p| p.len() == 2).map(|p| Twin { portrait: p[0], landscape: p[1] });
-    let setting = |follow: bool, v: &[i32], fallback: [i32; 2]| {
-        let [portrait, landscape] = if v.len() >= 2 { [v[0], v[1]] } else { fallback };
-        Setting { follow, portrait, landscape }
-    };
-    let sizes = KeyboardSizes {
-        height: setting(set.height_follow, &set.height, STANDARD),
-        side_padding: setting(set.side_follow, &set.side, [0, 0]),
-        bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
-        bottom_flush: set.bottom_flush,
-        bottom_over: [None; 2],
-        theme: ThemeSizes {
-            height: twin(look.and_then(|l| l.keys_percent.as_ref())),
-            side_padding: twin(look.and_then(|l| l.side_dp.as_ref())),
-            bottom_padding: twin(look.and_then(|l| l.bottom_dp.as_ref())),
-        },
-    };
+    let sizes = sizes_of(look, set);
     let large = wide.min(high) as f32 >= sizes::LARGE_SHORT_SIDE_DP as f32 * density;
     let dp = |dp: f32| (dp * density) as i32;
     let text = set.text.clone().unwrap_or_default();
@@ -336,6 +343,30 @@ pub fn sized(
     let side = dp(sizes.side_padding_dp(turned) as f32).clamp(0, (wide / 4).max(0));
     let above = above.min(high - keys - bar - handle - code - below - bottom).max(0) + code;
     Room { keys, bar, above, side, bottom, compact: sizes.compact(), code }
+}
+
+/// 自己调's sliders, each upright then turned, vp: where they start, the keys' distance from the screen's edge now; and what
+/// is stored for one not moved, its number and what it keeps over the system's row (-1: placed from the edge already).
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct BottomEdge {
+    pub from: Vec<i32>,
+    pub kept: Vec<i32>,
+    pub over: Vec<i32>,
+}
+
+/// [rows]: the system's row upright and turned, vp.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn bottom_edge(set: SizeSettings, look: Option<SceneBarLook>, rows: Vec<f64>) -> BottomEdge {
+    let sizes = sizes_of(look.as_ref(), &set);
+    let row = |turned: bool| rows.get(usize::from(turned)).copied().unwrap_or(0.0);
+    // the keys are over the row whatever is stored
+    let from = [false, true]
+        .map(|t| ((row(t) + sizes.over_row_dp(t, row(t))).round() as i32).clamp(0, sizes::MAX_FROM_EDGE_DP));
+    let kept =
+        [false, true].map(|t| if sizes.flush(t) { sizes.bottom_padding_dp(t) as i32 } else { from[usize::from(t)] });
+    let over = [false, true].map(|t| sizes.kept_over_dp(t).unwrap_or(-1));
+    BottomEdge { from: from.into(), kept: kept.into(), over: over.into() }
 }
 
 /// A notice's least height as it is drawn (one line), and its room from what is under or over it (`UndoChip`).
@@ -561,6 +592,39 @@ mod tests {
         assert_eq!(label_top(3.0, above, 200, &notice(400, 800, 120)), Some(above - 72), "beside it");
         assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 120)), Some(24), "over it");
         assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 180)), None, "two lines: no room over it");
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn a_slider_not_moved_moves_no_key_whatever_the_systems_row_is() {
+        let look = look(&pixel(false), vec![], false).expect("pixel bar");
+        let themed = SceneBarLook { bottom_dp: Some(vec![10.0, 6.0]), ..look.clone() };
+        let step = SizeSettings { bottom_follow: false, bottom: vec![20, 12], ..SizeSettings::default() };
+        let own = SizeSettings { bottom_flush: true, bottom: vec![80, 20], ..step.clone() };
+        let edge =
+            |set: &SizeSettings, look: &SceneBarLook| bottom_edge(set.clone(), Some(look.clone()), vec![45.0, 0.0]);
+        let said = edge(&SizeSettings::default(), &themed);
+        assert_eq!((said.from, said.over), (vec![55, 6], vec![10, 6]), "a theme's own counts");
+        assert_eq!(edge(&step, &look).from, [65, 12]);
+        let below = SizeSettings { bottom: vec![0, 20], ..own.clone() };
+        assert_eq!(edge(&below, &look), BottomEdge { from: vec![45, 20], kept: vec![0, 20], over: vec![-1, -1] });
+        for (set, look) in
+            [(SizeSettings::default(), &look), (SizeSettings::default(), &themed), (step, &look), (own, &look)]
+        {
+            let e = edge(&set, look);
+            let after = SizeSettings {
+                bottom_follow: false,
+                bottom_flush: true,
+                bottom: vec![90, e.kept[1]],
+                bottom_over: Some(vec![-1, e.over[1]]),
+                ..set.clone()
+            };
+            for below in [0, 63, 135] {
+                let at = |s: &SizeSettings, screen| sized(screen, below, 3.0, Some(look), s, 0);
+                assert_eq!(at(&set, (2688, 1216)), at(&after, (2688, 1216)), "{below}");
+                assert_eq!(at(&after, (1216, 2688)).bottom + below, 270, "{below}");
+            }
+        }
     }
 
     #[test]
