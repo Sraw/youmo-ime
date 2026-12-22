@@ -895,3 +895,47 @@ test('a cut made again lies as the picture does now: an old rotation goes, one n
   assert.ok(!/rotation="90"/.test(d.xml) && /rotation="180"/.test(d.xml));
   assert.equal(P.background.ops.tune({ xml: x, files: {}, layouts: {} }, { blur: 2 }).xml.match(/rotation=/g).length, 2);
 });
+
+test('the problems in Chinese: a mistake once, whatever it leaves broken after it, with the control it is put right by', () => {
+  const x = E.themeSource('material');
+  const add = (s) => x.replace('</theme>', s + '\n</theme>');
+  const said = (xml) => { const r = E.readTheme(xml, null, null); return globalThis.YoumoPanels.said.tidy([...(r.problems || []), ...(r.warnings || [])].map((p) => ({ level: 'error', line: 0, ...p })), xml); };
+  const one = (xml, re, to) => {
+    const got = said(xml);
+    assert.equal(got.length, 1, JSON.stringify(got.map((p) => p.message)));
+    assert.match(got[0].message, re);
+    assert.doesNotMatch(got[0].message, / is | not |引擎/);
+    for (const [k, v] of Object.entries(to || {})) assert.equal(got[0][k], v, k);
+  };
+  one(add('<style select="@landscape qwerty/q:pressed" radius="40dp"/>'), /26 键的 q（横屏时、按下）的圆角写的是「40dp」.*24dp/, { prop: 'radius', select: '@landscape qwerty/q:pressed' });
+  one(x.replace(/name="key" value="[^"]*"/, 'name="key" value="red"'), /「字母键底色」（key）写的是「red」/, { color: 'key' });
+  one(x.replace('value="#ffffff"', 'value="red"'), /「回车键的字」/, { color: 'accentKeyText' });
+  one(x.replace('value="@altKeyText"', 'value="@nope"'), /没有这个颜色/, { color: 'keyHint' });
+  one(x.replace(/<color name="keyText"[^>]*>/, ''), /缺少颜色：「字母键的字」/, { color: 'keyText' });
+  one(add('<style select="key" raduis="4dp"/>'), /「raduis」.*拼错/);
+  one(add('<style select="kye" radius="4dp"/>'), /「kye」/);
+  one(add('<style select="key"/>'), /什么也没设/);
+  one(add('<style select=key/>'), /引号/);
+  one(x.replace('</colors>', '</color>'), /<\/color>/);
+  one(add('<foo/>'), /不能有 <foo>/);
+  one(x.replace(/name="material"/, 'name=""'), /主题名/, { tab: 'info' });
+  // two mistakes are two; the page's own sentences stay as they are
+  assert.equal(said(add('<style select="key" radius="40dp"/>\n<style select="key" depth="90dp #000000"/>')).length, 2);
+  const own = [{ level: 'warning', line: 0, message: '按键上的字可能不易看清（浅色版）' }];
+  assert.deepEqual(globalThis.YoumoPanels.said.tidy(own, x), [{ ...own[0], color: 'keyText' }]);
+  assert.match(globalThis.YoumoPanels.said.tidy([{ level: 'warning', line: 0, message: 'something new' }], x)[0].message, /something new/);
+});
+
+test('a select= read back into the choosers that wrote it; one they cannot make is null', () => {
+  const { parse } = globalThis.YoumoPanels.find((p) => p.id === 'keys');
+  for (const c of [
+    { range: 'all' }, { range: 'letter', scene: 'landscape' }, { range: 'picked', board: 'qwerty', keys: ['q'], state: 'pressed' }, { range: 'picked', board: 'zhuyin', keys: ['1', 'q'], part: 'icon' },
+    { range: 'role', role: 'backspace', im: 'pinyin' }, { range: 'class', board: 'zhuyin', group: 'final' }, { range: 'board', board: 'nine' },
+  ]) {
+    const written = F.selector(c);
+    const back = parse(written);
+    assert.ok(back, written);
+    assert.equal(F.selector(back), written);
+  }
+  for (const s of ['bar', 'key, popup', 'qwerty/q, nine/q', '@landscape @dark key', '@nope key', 'key:first', 'kye']) assert.equal(parse(s), null, s);
+});

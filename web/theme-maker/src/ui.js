@@ -567,7 +567,7 @@
     checked = { d, env: envKey, board, m, r };
     scene = r.scene;
     theme = r.theme;
-    showProblems(r.problems);
+    showProblems(PANELS.said.tidy(r.problems, d.xml));
     if (!scene) return;
     let bar = null;
     let popup = null;
@@ -796,12 +796,57 @@
     for (const p of list) {
       const li = document.createElement('li');
       li.className = p.level;
-      li.textContent = (p.level === 'error' ? '错误' : '警告') + (p.line ? '（第 ' + p.line + ' 行）' : '') + '：' + p.message;
-      if (p.line) li.addEventListener('click', () => goToLine(p.line));
+      const text = (p.level === 'error' ? '错误' : '警告') + '：' + p.message;
+      const button = (t, cls, go) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: t }); b.addEventListener('click', go); return b; };
+      if (p.line || p.color || p.tab) li.append(button(text, 'said', () => goTo(p)));
+      else li.textContent = text;
+      if (p.line) li.append(button('源码第 ' + p.line + ' 行', 'link', () => goToLine(p.line)));
       ul.append(li);
     }
     const errors = list.filter((p) => p.level === 'error').length;
     $('count').textContent = list.length ? errors + ' 个错误，' + (list.length - errors) + ' 个警告' : '没有';
+  }
+
+  // where a property stands on the tabs, by its row's words
+  const ROW = {
+    fill: ['键面颜色', '键面', '底色', '颜色'], color: ['字的颜色', '文字颜色', '颜色'], 'icon-color': ['图标颜色', '字的颜色'], font: ['字体'], weight: ['字重'], scale: ['大小'], align: ['位置'],
+    'letter-spacing': ['字距'], stroke: ['描边'], 'text-shadow': ['投影'], visible: ['藏起来'], content: ['画的图标'], radius: ['圆角'], border: ['描边'], shadow: ['阴影'], 'inner-shadow': ['内阴影'],
+    depth: ['厚度'], inset: ['键缝', '键缝（每个键四边缩进）', '底色内缩'], shape: ['形状'], press: ['按下效果'], overlay: ['按下时盖的颜色', '盖的颜色'], sticker: ['贴纸'],
+  };
+
+  /** To the control that puts [p] (said.tidy's) right, focused; its line of the source where no tab has it. */
+  function goTo(p) {
+    const row = (t) => [...document.querySelectorAll('#tab-' + t + ' label.row')];
+    let at = null;
+    if (p.color && F.variants(history.current.xml).length) {
+      const vs = F.variants(history.current.xml);
+      const dark = /^<colors[^>]*variant="dark"/.test(F.elements(history.current.xml, 'colors').filter((e) => e.line <= p.line).at(-1)?.tag || '');
+      if (vs.length > 1 && env.dark !== dark) { env.dark = dark; fillEnvForm(); preview(); }
+      tab = 'colors';
+      showTab();
+      at = row('colors').find((r) => r.dataset.color === p.color);
+      if (!at) { goToLine(p.line); return; }
+    } else if (p.tab) {
+      tab = p.tab;
+      showTab();
+      at = row(tab)[0];
+    } else {
+      let to = null;
+      for (const panel of p.select ? PANELS : []) if (!to && panel.place) to = panel.place(p.select, p.prop, api);
+      if (!to) { goToLine(p.line); return; }
+      tab = to;
+      showTab();
+      const names = ROW[p.prop] || [PANELS.said.PROP[p.prop]];
+      for (const n of names) at = at || row(tab).find((r) => r.querySelector('.what').textContent === n);
+      preview();
+    }
+    if (!at) return;
+    for (let e = at.closest('details'); e; e = e.parentElement.closest('details')) e.open = true;
+    at.scrollIntoView({ block: 'center' });
+    const c = at.querySelector('input:not([type=range]):not(:disabled)') || at.querySelector('select, button');
+    if (c) c.focus({ preventScroll: true });
+    at.classList.add('spotted');
+    setTimeout(() => at.classList.remove('spotted'), 2000);
   }
 
   function goToLine(line) {
@@ -1066,6 +1111,15 @@
     /** The colour [expr] is in the version shown: `{rgb, opacity, css}`, null where it is none. */
     colorOf: (expr) => colorOf(expr),
     drawn: () => boardDrawn(),
+    /** The preview on the app's board [id]; false where there is none. */
+    show: (id) => {
+      if (boardName() === id) return true;
+      if (![...$('boards').children].some((b) => b.dataset.board === id)) return false;
+      env.board = id;
+      fillEnvForm();
+      return true;
+    },
+    pick: (ids) => { picked = { key: ids[ids.length - 1], keys: ids, board: boardName(), layout: boardDrawn() }; showPicked(); },
     board: () => boardName(),
     /** The drawn board's keys by class (`{class: [key ids]}`), the layout's own `class=` names. */
     groups: () => (theme ? M.groups(E, history.current, boardDrawn(), theme, ownEnv(boardDrawn())) : {}),
@@ -1216,13 +1270,15 @@
   // an error stops it; warnings are the user's to ignore
   async function save() {
     if (!history) return;
-    const { errors, warnings, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
+    const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
       notice = M.minAppNotice(minApp.version);
       showProblems(problems);
     }
     const d = history.current;
+    const said = PANELS.said.tidy([...wrong, ...warned], d.xml);
+    const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);
       $('problems-area').scrollIntoView({ block: 'nearest' });

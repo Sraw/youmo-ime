@@ -210,4 +210,31 @@ export async function newcomer({ b, js, check, url }) {
   await wait(700);
   const sides = [await at(4, 60), await at(1075, 60)].map((v) => v.split(',').map(Number));
   check(sides[0][2] > sides[0][0] + 60 && sides[1][0] > sides[1][2] + 60, 'turned by 90° clockwise: what was above is on the right: ' + JSON.stringify(sides));
+
+  // ---- a mistake is said once, in Chinese, and a click goes to its control ----
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await wait(300);
+  const good = await source();
+  const write = async (from, to) => { await js(`(() => { const s = document.getElementById('source'); s.value = ${JSON.stringify(good)}.replace(${JSON.stringify(from)}, ${JSON.stringify(to)}); s.dispatchEvent(new Event('input', { bubbles: true })); })()`); await wait(900); };
+  const errors = () => js(`[...document.querySelectorAll('#problems li.error .said')].map((x) => x.textContent)`);
+  await write('</theme>', '<style select="qwerty/q" radius="40dp"/></theme>');
+  let told = await errors();
+  check(told.length === 1 && /26 键的 q的圆角|26 键的 q 的圆角/.test(told[0]) && /24dp/.test(told[0]) && !/is not/.test(told[0]), 'a radius too big: one error, in Chinese, with what it may be: ' + JSON.stringify(told));
+  await tab('colors');
+  await js(`document.querySelector('#problems li.error .said').focus()`);
+  await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await wait(300);
+  const spot = await js(`[document.activeElement.closest('.row')?.querySelector('.what').textContent, document.querySelector('#edit .tab:not([hidden])').id]`);
+  check(String(spot) === '圆角,tab-keys' && (await scope())[0] === '*只改 q', 'Enter on it: 按键, only q, its 圆角 in focus: ' + [spot, (await scope())[0]]);
+  await js(`document.querySelector('#problems li.error .link').click()`);
+  await wait(200);
+  check(await js(`document.activeElement.id`) === 'source', 'the source\'s line beside it');
+  await write('<color name="altKey" value="#dfe2e4"/>', '<color name="altKey" value="red"/>');
+  told = await errors();
+  await js(`document.querySelector('#problems li.error .said')?.click()`);
+  await wait(300);
+  check(told.length === 1 && /功能键底色/.test(told[0]) && await js(`document.activeElement.closest('.row')?.dataset.color`) === 'altKey', 'a colour written wrong: one error, its row on 配色 in focus: ' + JSON.stringify(told));
+  await write('', '');
+  check((await errors()).length === 0, 'and none once it is right');
 }
