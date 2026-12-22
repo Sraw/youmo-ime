@@ -2,7 +2,7 @@
 // SwipePageDoor.
 import { preferences } from '@kit.ArkData';
 import type {
-  SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
+  SwipeCommandGroup, SwipeLayoutTab, SwipeSlotData, SwipeStored, SwipeTab, SwipeVariableProblem, SwipeVariables
 } from 'libyoumo_ohos.so';
 import { SHUANGPIN, STROKE } from './InputMethods';
 import { LayoutEntry } from './Layouts';
@@ -26,12 +26,17 @@ export const COMMANDS: string[][] = [
   ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具']
 ];
 
-// the commands' pickers' headings, by KeyCommand's groups' keys
-const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标与选择'], ['panel', '面板'],
-  ['keyboard', '输入法与键盘'], ['switch', '开关'], ['stroke', '笔画与声调']]);
+// the commands' picker's tabs, by KeyCommand's groups' keys
+const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标'], ['panel', '面板'],
+  ['keyboard', '键盘'], ['switch', '开关'], ['stroke', '笔画声调']]);
 
 export function commandGroupName(key: string): string {
   return COMMAND_GROUPS.get(key) ?? key;
+}
+
+// the tab [command] is on; -1: on none
+export function tabOfCommand(groups: SwipeCommandGroup[], command: string): number {
+  return groups.findIndex((g: SwipeCommandGroup) => g.commands.includes(command));
 }
 
 export function commandName(key: string): string {

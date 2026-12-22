@@ -202,22 +202,6 @@ export function pickRow(r: PickRow) {
   }
 }
 
-// a list opens where the one ticked is, as Android's does: [id] brought to the top of [within], which [scroller] moves.
-// After layout, when it has a place
-export function scrollToShow(ui: UIContext, scroller: Scroller, id: string, within: string): void {
-  setTimeout(() => {
-    try {
-      const at = ui.getComponentUtils().getRectangleById(id);
-      const top = ui.getComponentUtils().getRectangleById(within);
-      const y = scroller.currentOffset().yOffset + ui.px2vp(at.windowOffset.y - top.windowOffset.y);
-      scroller.scrollTo({ xOffset: 0, yOffset: Math.max(0, y) });
-    } catch (e) {
-      // the list left before its turn came: getRectangleById throws for what is gone
-      hilog.warn(0x5970, 'youmo', 'not scrolled: %{public}s', (e as Error).message);
-    }
-  }, 0);
-}
-
 // at once, so before another list is put in a Scroll both share; a Scroll that has gone is let be
 export function scrollAt(scroller: Scroller, y: number): void {
   try {
