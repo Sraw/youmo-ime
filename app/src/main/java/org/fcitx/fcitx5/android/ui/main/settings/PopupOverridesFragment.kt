@@ -268,7 +268,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private fun sayTooLong() = context?.let { AlertDialog.Builder(it).setMessage(R.string.swipes_too_long).setPositiveButton(android.R.string.ok, null).owned() }
 
-
     internal fun undoLast() {
         val step = undo ?: return
         undo = null

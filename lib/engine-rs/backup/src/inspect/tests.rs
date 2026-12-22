@@ -1224,7 +1224,11 @@ fn a_backup_that_does_not_know_the_switches_leaves_the_phones() {
     let known = r#"{"v":1,"off":["emoji.mb","../x","mine.mb"],"used":"u"}"#;
     assert_eq!(with(known).0, ["emoji.mb.disable", "mine.mb", "mine.used"]);
     assert_eq!(with(r#"{"v":1,"off":[]}"#).0, ["mine.mb"]);
-    for (bad, reason) in [("[", SkipReason::BadItem), (r#"{"v":2,"off":[]}"#, SkipReason::NewerItem)] {
+    for (bad, reason) in [
+        ("[", SkipReason::BadItem),
+        (r#"{"v":1,"off":["emoji.mb"],"used":5}"#, SkipReason::BadItem),
+        (r#"{"v":2,"off":[]}"#, SkipReason::NewerItem),
+    ] {
         let (left, p) = with(bad);
         assert_eq!(left, ["latex.mb.disable", "mine.mb"]);
         assert_eq!(p.skip.iter().map(|s| s.reason).collect::<Vec<_>>(), [reason]);

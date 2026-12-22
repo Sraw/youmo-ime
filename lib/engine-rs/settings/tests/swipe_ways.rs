@@ -32,7 +32,7 @@ fn an_older_builds_places_do_not_take_the_new_ones() {
     assert_eq!(old.accept(&text("TopLeft")), Some(text("TopLeft")));
 }
 
-// Android's KEY_SWIPES_MAX is the same number
+// Android's KEY_TEXT_MAX is the same number
 // @Uat("ST-403")
 #[test]
 fn every_keys_swipes_and_lists_take_up_to_16384_bytes() {
