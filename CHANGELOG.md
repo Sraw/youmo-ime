@@ -29,6 +29,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 笔画设置里的 **调频** 去掉了，一直按你的选择排，和拼音、码表一样；以前关着的，升级后会用上已经学到的顺序，不想要的长按选 **忘掉**。用分词打时，打过一样多次的词最近打的在前；带「𬌗」这类手机上要两个编码单元的字的词（你打过的、手动加的）也能用分词打出；**为什么排在这** 写明「你打过的词，按每个字的笔顺认出来」。
 - 整句和候选里，近几年的新词比以前容易出来一点；常用词几乎不受影响。要导入新的文字包。
 - 联想干净多了：自带的模型里去掉了大部分色情、赌博网页带进来的搭配，常见的词、「姑姑的」这类说法后面很少再跟出脏词。词库补进五笔、自然码、二笔码表的词，词库里清掉了，码表里也一起去掉；码表自己带的词不动。你自己打过的不受影响。也要导入新的文字包，旧的照样能用。
+- 拼音里打英文词，一个词只出一种写法：普通词小写（hello、store、hot、apple，不再有 Hello、HOT），名字和缩写照本来的写法（Google、iPhone、Nike、IT），空出来的位置还给中文候选。你自己用过、固定过、加过的其他写法还在。也要导入新的文字包。
 - 乱序17 有了音节条：编码右边列出这两个键能读成的音节，点一个就定下来；鸿蒙、iPhone 的 14 键、18 键也有了。
 - 从键盘上打开 App 的页面（**⋯** 面板的 **主题**、**输入法设置**、**按键** 等）没打开时，键盘上方说一声、告诉你怎么办：多半是被手机系统拦下了，可以从桌面的图标打开，小米、OPPO、vivo 也可以允许「后台弹出界面」；手机锁着时提示解锁后再打开。以前点了什么都不出现。鸿蒙上系统拒绝打开时也会提示。见[常见问题](docs/faq.md#遇到问题)。
 - **回车键直接发送**（**通用输入** 里的新开关，默认关）：聊天时点回车直接发送，长按回车换行。支持 QQ、Telegram 和微信，其他应用的支持可能不完全。只有安卓有。
@@ -56,6 +57,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 修复
 
 - 从备份恢复后，导入的词库有时在键盘里不生效：安卓上偶尔出现，鸿蒙上要打开一次 **基础词库** 页才生效；备份里还没转换的 `.txt` 词库也一样。现在恢复完就能用。
+- 英文：句首打 `iphone` 不再变成 IPhone，这样中间有大写的名字照本来的写法（iPhone）；九键、滑行也一样。
 - iPhone：打字时候选栏右边的 ⌄ 和没打字时的 **隐藏键盘** 在有些屏幕宽度上错开 1–2 点，现在在同一个位置。
 - 九键左列（数字键盘左列、宽屏侧区的符号列也是）滑过以后，点最上面一项上方的空隙，选中的是滚出去、看不见的那一项；现在选看得见的、挨着的那一项，下边的空隙也一样。鸿蒙上剪贴板的卡片滚到半截时一直画到标题行下沿，不再有一条看着空、点了却会粘贴的边。
 - 鸿蒙：App 没在运行时从键盘打开它的页（**主题**、**设置**、**编辑这一列…** 等），首页会盖在那一页上面，要按返回才看到；现在直接就是那一页。
@@ -116,6 +118,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The strokes' **调频** switch is gone: their candidates always follow your picks, as pinyin's and the tables' do (if it was off, what was learned meanwhile shows after the upgrade; hold a candidate and choose **忘掉** to drop it). With 分词, words typed equally often are listed last typed first; your words with a character such as 𬌗, two code units long, can be typed too; and **为什么排在这** says when a word was recognised by its characters' strokes.
 - Recent words come up a little more readily, in sentences and among candidates; common ones hardly move. This comes with the new text pack.
 - Cleaner next-word predictions: most of the word pairs and phrases that porn and gambling pages brought into the built-in model are gone, so everyday words are seldom followed by obscene ones any more. Words the dictionary had added to the Wubi, Ziranma and Erbi tables and no longer has go from them too; the tables' own words stay. What you have typed yourself stays. This too needs the new text pack; the old one goes on working.
+- English words in Chinese typing: each word comes in one form. Everyday words are in lower case (hello, store, hot, apple, with no Hello or HOT beside them), names and abbreviations as they are written (Google, iPhone, Nike, IT), and Chinese candidates get the places back. Another form you have picked, pinned or added yourself stays. This comes with the new text pack.
 - 乱序17 has a syllable bar: beside the code are the syllables the two keys can be read as, and a tap settles on one; the 14- and 18-key layouts on HarmonyOS and iPhone have it too.
 - When a page of the app does not open from the keyboard (**主题**, **输入法设置**, **按键** and others of the **⋯** panel), a line above the keyboard says so and what to do: most likely the phone's system blocked it, and the app's icon opens it; on Xiaomi, OPPO and vivo you can also allow 「后台弹出界面」. With the phone locked it says to unlock first. Before, the tap did nothing. HarmonyOS says it too when the system refuses. See the [FAQ](docs/faq.md#遇到问题).
 - **回车键直接发送** (a new switch in **通用输入**, off by default): Return sends your message in a chat, and a long press on Return starts a new line. Works in QQ, Telegram and WeChat; other apps may not be fully supported. Android only.
@@ -143,6 +146,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Fixes
 
 - Dictionaries you imported did not always work in the keyboard after restoring a backup: now and then on Android, and on HarmonyOS until the base dictionaries page was opened; `.txt` ones not yet converted neither. They work right after the restore now.
+- English: `iphone` at the start of a sentence no longer turns into IPhone; names with a capital inside keep their own spelling (iPhone), on the nine keys and when gliding too.
 - iPhone: on some screen widths the ⌄ at the right of the candidates stood 1–2 points off **Hide keyboard**, whose place it takes while you type; they are in the same place now.
 - Once the nine keys' left column (or the number pad's, or a wide screen's symbol column) had been scrolled, a tap in the gap above its top item picked the one scrolled out of sight; it picks the visible one beside the gap now, at the bottom too. On HarmonyOS, clipboard cards scrolled half out are drawn up to the header, without the strip that looked empty and still pasted.
 - HarmonyOS: a page of the app opened from the keyboard (**主题**, **设置**, **编辑这一列…** and others) while the app was not running came up under the home page, seen only after Back; now it is the page shown.

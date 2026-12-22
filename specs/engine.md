@@ -760,6 +760,9 @@ short pieces a line, not every piece of it.
 - **Latin words** in pinyin (`iphone` → iPhone) come from the `latin` layer, spelt in letter
   syllables; full pinyin and 双拼 (every scheme and keyboard), not 注音 nor the tables (their reverse
   lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
+  Each has one form in the data (lower case for an everyday word, a name's or an abbreviation's own:
+  `lexicon/tools/latin_case.py`, lexicon/README.md); the engine has no rule for a sentence's start here, as English has.
+  Another form is the user's own (picked, pinned or added of an older pack, or learned in English) and is typed beside it.
   In 双拼 the letter edges cost each key, bare (no sentence models, `youmo-eval pinyin`, p50 median of three runs):
   0.10–0.11 → 0.11–0.13 ms on the full keyboard (within the runs' spread), +11–20% on the 18 keys,
   +20–24% on the 14, +24–33% on the nine (0.43 → 0.55 ms); with the sentence models the nine keys' is
@@ -1392,7 +1395,7 @@ an arrow nothing before the cursor is known, and a glide gets no space before it
 F2074 limit). A glided word always takes its in-sentence form (`inSentence`): the data's
 sentence-start "Hello" is "hello" anywhere, a word the data or the user has only capitalised (London,
 iPhone) keeps it; a capital comes only from Shift, as for a word tapped (`AutoCaps` turns Shift on
-under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
+under 句首自动大写 in every field but a code one, the board's `english_field`: sentences where the field asks no capitals) and goes on no word with one inside (iPhone, `first_upper`, `NineKeyWords::in_case`), Caps Lock all capitals. Where English suggests nothing (`KeyRouter`'s
 `suggestsEnglish`: a code field, a password, URL or email, or suggestions off) the keys type themselves.
 
 On the nine keys English takes `Action.NineKey(digit, upper)` (the host `Keyboard`'s

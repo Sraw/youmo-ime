@@ -188,6 +188,12 @@
 - **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码、终端框是「ab」；关掉后「句首」框是小写「a」。
 - **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness）；终端框由 Rust `a_password_a_url_an_email_or_a_terminal_is_code`、`a_field_asking_no_capitals_gets_a_sentences_start_a_code_field_none` 断言；设备上 EN-41 看不要提示的框和终端框。
 
+### EN-44 [P1] 句首的 iPhone 还是 iPhone，不变成 IPhone
+- **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），点「句子」框（空的，Shift 自己亮着）。
+- **操作**：点 i p h o n e，点空格；清空，换九键英文，点 4 7 4 6 6 3，点空格；清空，点 h e l l o，点空格。
+- **预期**：前两次框里是「iPhone 」：词中间有大写的名字照它本来的写法，句首不改；最后是「Hello 」。想要别的写法，候选里有你打的原样。
+- **JVM**：Rust `a_name_with_a_capital_inside_keeps_its_own_at_a_sentences_start`；设备上不跑。
+
 ### EN-43 [P1] 关掉「自动加空格」：点候选、打完词接标点都不加空格
 - **前提**：B0-英文，到英文设置里关掉 **自动加空格**（默认开）。
 - **操作**：回测试页「普通文本」框，点 t e h，在候选栏点「the」；按空格；再按一次空格；再点 t e h，点 `,`。
