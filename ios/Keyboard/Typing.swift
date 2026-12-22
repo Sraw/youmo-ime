@@ -311,7 +311,15 @@ final class Typing {
         }
     }
 
+    #if DEBUG
+    /// The text last told, for the harness: the engine shows nobody what it was told.
+    var lastTold: String?
+    #endif
+
     func tell(before: String, started: Bool, learning: Bool) {
+        #if DEBUG
+        lastTold = before
+        #endif
         do {
             try engine?.field(before: before, started: started, learning: learning)
         } catch {

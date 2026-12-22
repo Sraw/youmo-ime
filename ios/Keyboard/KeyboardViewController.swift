@@ -426,10 +426,11 @@ final class KeyboardViewController: UIInputViewController {
         tell(before, started: started)
     }
 
-    /// Told where nothing is learned too (no 完全访问, a username's field), so ranking and quotes follow the text, as on
-    /// Android and HarmonyOS; a password's is not read.
+    /// Told without 完全访问 too, where nothing is learned, so ranking and quotes follow the text. Not in a field that is
+    /// itself kept out of learning (a password, a code, a card number, a username, one that does not say), as Android
+    /// reads no sensitive field; the traits asked again, as a field may turn secret while it is typed in.
     func tell(_ before: String, started: Bool) {
-        guard !traits.password else { return }
+        guard mayLearn, traits.learned else { return }
         Typing.shared.tell(before: before, started: started, learning: learning)
     }
 
