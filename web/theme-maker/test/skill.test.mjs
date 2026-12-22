@@ -186,7 +186,7 @@ test('what the app refuses is an error with its line and exit code 1, and is not
   writeFileSync(join(dir, 'wide.layout'), layout.replace('width="fill"', 'width="60"').replace(/<key id="r1c1"/, '<key id="r1c1" width="60"'));
   const r = run('check', 'wide.layout');
   assert.equal(r.code, 1, r.all);
-  assert.match(r.out, /错误 第 \d+ 行 .*排不出来/);
+  assert.match(r.out, /错误 第 \d+ 行 .*太宽了，放不下/);
   assert.equal(run('check', 'nothing.theme').code, 2);
   assert.equal(run('frobnicate').code, 2);
 });

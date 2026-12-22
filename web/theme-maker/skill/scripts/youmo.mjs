@@ -436,8 +436,10 @@ async function checked(got, opts) {
   const errors = r.problems.filter((p, i) => p.level === 'error' && !r.problems.some((x, j) => j < i && x.line === p.line && x.message.split('：').pop() === p.message.split('：').pop()));
   for (const p of save.errors) if (!errors.some((x) => x.message === p.message)) errors.push(p);
   const warnings = r.problems.filter((p) => p.level !== 'error');
-  for (const p of errors) lines.push(said('错误', '第', p));
-  for (const p of warnings) lines.push(said('警告', '第', p));
+  // the page names a field, a file's writer needs the attribute
+  const named = (p) => (p.attr && p.attr !== 'popup' && !p.message.includes(p.attr) ? { ...p, message: p.message + '（' + p.attr + '=）' } : p);
+  for (const p of errors) lines.push(said('错误', '第', named(p)));
+  for (const p of warnings) lines.push(said('警告', '第', named(p)));
   if (!errors.length && r.report) {
     lines.push('提示 能给这些输入法用：' + (Array.from(r.report.ims || []).join('、') || '无（数字键盘、符号面板是全局的）'));
     if (r.report.minApp) lines.push('提示 要 App ' + r.report.minApp + ' 或更新');
