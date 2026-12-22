@@ -55,7 +55,7 @@ metadata:
 
 只能对话、不能运行程序时：把完整的 `theme.xml` 或 `.layout` 写给用户，告诉他
 
-- 主题：打开 https://sraw.github.io/youmo-ime/theme-maker/ ，从任意内置主题新建，点 **源码** 页，全部换成你写的内容。下面 **问题** 里没有错误了就 **文件 › 保存 .theme**。图片、图标在页面的 **背景**、**字和图标** 等页里加。
+- 主题：打开 https://sraw.github.io/youmo-ime/theme-maker/ ，从任意内置主题新建，点 **更多 › 源码**，全部换成你写的内容。下面 **问题** 里没有错误了就 **文件 › 保存 .theme**。图片、图标在页面的 **背景**、**更多 › 字和图标** 等页里加。
 - 布局：打开 https://sraw.github.io/youmo-ime/theme-maker/layout/ ，同样在 **源码** 页贴进去，**文件 › 保存 .layout**。
 - 让他把 **问题** 里的字贴回来，你来改。你没有检查过，要照实说。
 
