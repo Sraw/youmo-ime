@@ -40,8 +40,9 @@ export default function keySwipesTest() {
     });
 
     it('says a gesture\'s command, one this keyboard does not do, and one of a later version', 0, () => {
-      const offered = ['none', 'toolbar'];
+      const offered = ['none', 'panel', 'toolbar'];
       expect(gestureSaid('none', offered)).assertEqual('无');
+      expect(gestureSaid('panel', offered)).assertEqual('打开 ⋯ 面板');
       expect(gestureSaid('toolbar', offered)).assertEqual('展开/收起工具栏');
       // another platform's, in a backup restored here
       expect(gestureSaid('undo', offered)).assertEqual('撤销（鸿蒙上用不了）');
