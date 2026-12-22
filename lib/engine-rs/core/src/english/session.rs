@@ -1214,13 +1214,13 @@ impl<'d> EnglishSession<'d> {
     }
 
     /// `inSentence`: [word] mid-sentence: a capital only from being a sentence's [first] word is dropped, unless
-    /// written so anyway (London) or typed so mid-sentence.
+    /// a name (London, Twitter) or typed so mid-sentence.
     fn in_sentence(&self, word: &[u16], first: bool) -> Text {
         if !first || word.iter().skip(1).any(|&c| is_upper(c)) {
             return word.to_vec();
         }
         let lower = first_lower(word);
-        let capital = self.data.is_some_and(|d| d.id(word) != NO_WORD && d.id(&lower) == NO_WORD)
+        let capital = self.data.is_some_and(|d| d.id(word) != NO_WORD && self.is_name(d, word))
             || self.user.count(word) > 0.0 && self.user.count(&lower) == 0.0;
         if capital { word.to_vec() } else { lower }
     }
@@ -1399,7 +1399,8 @@ impl<'d> EnglishSession<'d> {
             if likelier < 0.0 || likelier > CAPITAL_MARGIN || !self.offered(id) {
                 continue;
             }
-            found[i].score = score - likelier.max(0.001);
+            // where its lower case is not listed the capital stays next to it, not pushed off the end
+            found[i].score = score - if at.is_some() { likelier.max(0.001) } else { 0.001 };
             match at {
                 Some(j) => found[j].score = score,
                 None => found.push(NineFound { text: small, score, completes }),
@@ -1470,8 +1471,6 @@ impl<'d> EnglishSession<'d> {
             word.to_vec()
         } else if self.sentence_caps {
             first_upper(word)
-        } else if self.data.is_some_and(|d| d.id(word) != NO_WORD && self.is_name(d, word)) {
-            word.to_vec()
         } else {
             capital_i(&self.in_sentence(word, true))
         }
