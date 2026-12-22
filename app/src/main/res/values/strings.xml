@@ -1465,7 +1465,7 @@
     <string name="imported_lists">Imported lists</string>
     <string name="imported_lists_summary">Lists imported from other input methods, each undone whole</string>
     <string name="imported_lists_none">No list imported yet.</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">(no name)</string>
     <plurals name="imported_left">
         <item quantity="one">%1$d word not yet yours</item>

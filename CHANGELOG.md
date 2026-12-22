@@ -88,6 +88,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓设置：长短、快慢这类几档可选的设置，点 **默认** 选成了第一档；键盘样式点 **默认** 存成了 **普通**，横屏不再自动分体；导出主题时转了屏，导出的是空文件；出过错的主题改过深浅色后没换回默认主题。都修好了。
 - **全部清空** 会把恢复时没读出来、另放一边的那份备份，还有读不出来的自动备份也删掉；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
+- 添加输入法的框里，名字和上一个输入法的说明挤在一起，分不清谁是谁的；现在一个一行，中间空开。新增主题、新增布局、插入变量、导入的词的列表也一样。安卓。
 
 ### Main changes
 
@@ -168,6 +169,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android settings: **Default** picked the first level of settings with a few levels, and stored the normal keyboard style, so a phone on its side no longer split the keys; turning the screen while exporting a theme left an empty file; and a theme that failed to draw was not always replaced by the default one. All fixed.
 - **全部清空** also deletes a restored backup that could not be read and was set aside, and automatic backups that do not read, and every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
+- Android: in the box for adding an input method, a name stood closer to the description of the one above than to its own; each is a row of its own now, with space between. So are the lists for a new theme, a new layout, inserting a variable and imported words.
 
 ---
 
