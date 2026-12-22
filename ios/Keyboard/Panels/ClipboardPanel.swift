@@ -254,11 +254,13 @@ final class ClipboardPanel: UIView {
 
     // MARK: the views
 
-    private func button(_ title: String, _ id: String, on: Bool = false, _ act: @escaping () -> Void) -> UIButton {
+    private func button(_ title: String, _ id: String, on: Bool = false, can: Bool = true, _ act: @escaping () -> Void) -> UIButton {
         let b = UIButton(type: .system, primaryAction: UIAction { _ in act() })
         b.setTitle(title, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: 15)
         b.setTitleColor(on ? accent : color("altKeyText", .label), for: .normal)
+        b.isEnabled = can
+        b.alpha = can ? 1 : 0.4
         b.accessibilityIdentifier = id
         if on { b.accessibilityTraits.insert(.selected) }
         b.widthAnchor.constraint(greaterThanOrEqualToConstant: 38).isActive = true
@@ -272,7 +274,8 @@ final class ClipboardPanel: UIView {
         if split != nil {
             all = [button("返回剪贴板", "clip-split-back") { [weak self] in self?.endSplit() }, room,
                    button("重选", "clip-split-reset") { [weak self] in self?.pick([]) },
-                   button("上屏", "clip-split-commit", on: !picked.isEmpty) { [weak self] in self?.typePieces() }]
+                   button("复制", "clip-split-copy", can: !picked.isEmpty) { [weak self] in self?.copyPieces() },
+                   button("上屏", "clip-split-commit", on: !picked.isEmpty, can: !picked.isEmpty) { [weak self] in self?.typePieces() }]
         } else if Shared.readOnly {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() }, room]
         } else {
@@ -667,6 +670,14 @@ final class ClipboardPanel: UIView {
         pick([])
         if settings.usedFirst { pasted.append(split.id) }
         pastedOne()
+    }
+
+    /// In 最近 as any copy: read at the panel's next opening. No pieces without 完全访问, which the pasteboard needs.
+    private func copyPieces() {
+        guard let split, !picked.isEmpty else { return }
+        UIPasteboard.general.string = split.pieces.join(picked: picked)
+        pick([])
+        host.say("已复制", nil)
     }
 
     private func dress(_ cell: ClipCell, piece i: Int) {

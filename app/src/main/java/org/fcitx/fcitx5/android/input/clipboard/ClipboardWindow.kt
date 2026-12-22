@@ -167,7 +167,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onSplit(entry: ClipboardEntry) {
-                windowManager.attachWindow(ClipboardChunksWindow(entry.text, entry.id, this@ClipboardWindow.page))
+                windowManager.attachWindow(ClipboardChunksWindow(entry.text, entry.id, this@ClipboardWindow.page, entry.sensitive))
             }
 
             override fun onShare(entry: ClipboardEntry) {

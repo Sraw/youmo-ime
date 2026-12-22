@@ -25,6 +25,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardChunks
@@ -41,6 +42,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.ScenePanels
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
+import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.mechdancer.dependency.manager.must
 import splitties.dimensions.dp
 import splitties.views.backgroundColor
@@ -55,11 +57,13 @@ import splitties.views.setPaddingDp
 /**
  * 「上屏」 commits those picked in the order tapped or swept (a sweep's appended in text order). [id]: the entry split,
  * used as a paste uses it; [page]: the panel's page it was opened from, null from the bar's suggestion (back to the keys).
+ * [sensitive]: 「复制」 marks its copy as the entry is.
  */
 class ClipboardChunksWindow(
     private val text: String,
     private val id: Int,
     private val page: ClipboardPage?,
+    private val sensitive: Boolean,
 ) : InputWindow.ExtendedInputWindow<ClipboardChunksWindow>() {
 
     private val service: FcitxInputMethodService by manager.inputMethodService()
@@ -75,7 +79,10 @@ class ClipboardChunksWindow(
     private val shown = RustClipboardChunks.cut(text, MAX_CHARS)
 
     private val ui by lazy {
-        ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length) {
+        ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length, onCopy = {
+            context.clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(it, sensitive))
+            service.say(R.string.text_copied)
+        }) {
             if (!service.pasteText(it)) return@ClipboardChunksUi
             // now, not when it closes as the panel's: no list here to shift under the finger
             if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
@@ -109,6 +116,7 @@ class ClipboardChunksWindow(
         context.horizontalLayout {
             gravity = Gravity.END
             add(ui.resetButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
+            add(ui.copyButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
             add(ui.commitButton, lParams(wrapContent, dp(KawaiiBarComponent.heightDp(context))))
         }
     }
@@ -140,6 +148,7 @@ class ClipboardChunksUi(
     private val look: PanelLooks.Clipboard,
     private val text: String,
     private val cut: Boolean,
+    private val onCopy: (String) -> Unit,
     private val onCommit: (String) -> Unit,
 ) : Ui {
 
@@ -158,12 +167,16 @@ class ClipboardChunksUi(
         setOnClickListener { onClick() }
     }
 
-    val commitButton = barButton(R.string.clipboard_split_commit) {
-        if (picked.isEmpty()) return@barButton
+    private fun take(then: (String) -> Unit) {
+        if (picked.isEmpty()) return
         val joined = RustClipboardChunks.join(text, pieces, picked)
         pick(emptyList())
-        onCommit(joined)
+        then(joined)
     }
+
+    val commitButton = barButton(R.string.clipboard_split_commit) { take(onCommit) }
+
+    val copyButton = barButton(R.string.clipboard_split_copy) { take(onCopy) }
 
     val resetButton = barButton(R.string.clipboard_split_reset) { pick(emptyList()) }
 
@@ -349,8 +362,10 @@ class ClipboardChunksUi(
         val keep = now.toList()
         picked.clear()
         picked += keep
-        commitButton.isEnabled = picked.isNotEmpty()
-        commitButton.alpha = if (commitButton.isEnabled) 1f else DISABLED_ALPHA
+        for (button in listOf(copyButton, commitButton)) {
+            button.isEnabled = picked.isNotEmpty()
+            button.alpha = if (button.isEnabled) 1f else DISABLED_ALPHA
+        }
         adapter.notifyDataSetChanged()
     }
 

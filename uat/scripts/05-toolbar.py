@@ -1052,6 +1052,29 @@ def tb341(d):
     return f"长按切词第一块「{piece.get('text')}」，31 秒后提示消失"
 
 
+@case("TB-402", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
+def tb402(d):
+    harmony_grant_pasteboard(d)
+    harmony_clip(d, "hello world")
+    d.bar("clipboard")
+    harmony_clip_act(d, "Split")
+    buttons = ("clip-split-reset", "clip-split-copy", "clip-split-commit")
+    places = [d._node(b)["bounds"] for b in buttons]
+    d._tap_node("clip-piece-1")
+    d.shot("kb", "切词，选了第 2 块")
+    check([d._node(b)["bounds"] for b in buttons] == places, "选中后按钮挪了位置")
+    d._tap_node("clip-split-copy")
+    said = (d._node("said") or {}).get("text")
+    d.shot("kb", "复制后还在切词")
+    check(said == "已复制", f"复制后说「{said}」")
+    check(d._node("clip-piece-1"), "复制后切词关了")
+    check(not d._node("bar-clip"), "切词上面盖着剪贴板提示")
+    d._tap_node("clip-split-back")
+    kept = d._await("clip-0", "「最近」的第一条", 5).get("text", "")
+    check(kept == "world", f"「最近」第一条是「{kept}」")
+    return "复制了 world，切词还开着，「最近」第一条是它"
+
+
 @case("TB-342", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
 def tb342(d):
     harmony_grant_pasteboard(d)
@@ -1549,6 +1572,8 @@ def tb314(d):
     check(again == "a@qq.com", f"再回来打 a 后栏上第一个是「{again}」")
     return f"网址框「{url}」，邮箱「{suffix}」，记住后「{again}」"
 
+
+case("TB-403", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPiecesCopied；系统问不问「允许粘贴」真机看")(lambda d: None)
 
 case("TB-128", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testChooseKeyboard")(lambda d: None)
 case("TB-380", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPanelsFitLowKeys；样子看截图")(lambda d: None)

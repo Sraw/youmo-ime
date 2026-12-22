@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.clipboard.db
 import android.content.ClipData
 import android.content.ClipDescription
 import android.os.Build
+import android.os.PersistableBundle
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -36,6 +37,10 @@ data class ClipboardEntry(
             ClipDescription.EXTRA_IS_SENSITIVE
         } else {
             "android.content.extra.IS_SENSITIVE"
+        }
+
+        fun clipOf(text: String, sensitive: Boolean): ClipData = ClipData.newPlainText("", text).apply {
+            if (sensitive) description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE, true) }
         }
 
         fun fromClipData(

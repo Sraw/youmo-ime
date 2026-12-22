@@ -5,10 +5,8 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.app.Activity
-import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
-import android.os.PersistableBundle
 import android.view.Gravity
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -64,9 +62,7 @@ class ClipboardEditActivity : Activity() {
                     // not its message, the binder's "TransactionTooLargeException: data parcel size N bytes"
                     appContext.toast(R.string.clipboard_copy_too_large)
                 }) {
-                    val clip = ClipData.newPlainText("", str)
-                    if (hidden) clip.description.extras = PersistableBundle().apply { putBoolean(ClipboardEntry.IS_SENSITIVE, true) }
-                    appContext.clipboardManager.setPrimaryClip(clip)
+                    appContext.clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(str, hidden))
                 }
             }
         }

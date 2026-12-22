@@ -327,7 +327,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                     dropClip()
                 }
                 setOnLongClickListener {
-                    shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null)) }
+                    shownEntry?.let { windowManager.attachWindow(ClipboardChunksWindow(it.text, it.id, page = null, it.sensitive)) }
                     dropClip()
                     true
                 }

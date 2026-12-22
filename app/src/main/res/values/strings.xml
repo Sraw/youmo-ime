@@ -1624,6 +1624,7 @@
     </plurals>
     <string name="clipboard_split_commit">Insert</string>
     <string name="clipboard_split_reset">Clear</string>
+    <string name="clipboard_split_copy">Copy</string>
     <string name="clipboard_split_cut">Only the first %d characters are split</string>
     <string name="swipe_shortcut_up_symbol_down">Up for shortcuts, down for symbols</string>
     <string name="swipe_symbol_up_shortcut_down">Up for symbols, down for shortcuts</string>

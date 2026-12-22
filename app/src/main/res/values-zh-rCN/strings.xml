@@ -1588,6 +1588,7 @@
     </plurals>
     <string name="clipboard_split_commit">上屏</string>
     <string name="clipboard_split_reset">重选</string>
+    <string name="clipboard_split_copy">复制</string>
     <string name="clipboard_split_cut">只切了前 %d 字</string>
     <string name="swipe_shortcut_up_symbol_down">上滑快捷键，下滑符号</string>
     <string name="swipe_symbol_up_shortcut_down">上滑符号，下滑快捷键</string>

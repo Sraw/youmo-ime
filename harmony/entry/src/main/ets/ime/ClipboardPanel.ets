@@ -350,6 +350,18 @@ class ClipboardState {
     }
     this.done();
   }
+
+  // in 最近 too, by ClipWatch where the keyboard reads each copy
+  copyPieces(): void {
+    if (this.split === undefined || this.picked.length === 0) {
+      return;
+    }
+    const copied = Typing.copy(this.split.join(Array.from(this.picked)));
+    if (copied) {
+      this.picked = [];
+    }
+    Typing.tell(copied ? '已复制' : '没能复制，再试一次');
+  }
 }
 
 const CLEAR_URLS = 'clearurls_rules.json';
@@ -452,9 +464,9 @@ export struct ClipboardBar {
     this.s.locked = false;
   }
 
-  // on is asked for, as a value given to a builder stays what it first was
+  // on and can are asked for, as a value given to a builder stays what it first was
   @Builder
-  button(label: string, id: string, on: () => boolean, act: () => void) {
+  button(label: string, id: string, on: () => boolean, act: () => void, can: () => boolean = () => true) {
     Text(label)
       .fontSize(15)
       .fontColor(colorOf(this.colors, on() ? 'accentKey' : 'altKeyText'))
@@ -462,6 +474,8 @@ export struct ClipboardBar {
       .height('100%')
       .padding({ left: 7, right: 7 })
       .accessibilitySelected(on())
+      .enabled(can())
+      .opacity(can() ? 1 : 0.4)
       .onTouch(pressFeel)
       .onClick(act)
       .id(id)
@@ -476,7 +490,8 @@ export struct ClipboardBar {
           this.button('重选', 'clip-split-reset', () => false, () => {
             this.s.picked = [];
           })
-          this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces())
+          this.button('复制', 'clip-split-copy', () => false, () => this.s.copyPieces(), () => this.s.picked.length > 0)
+          this.button('上屏', 'clip-split-commit', () => this.s.picked.length > 0, () => this.s.commitPieces(), () => this.s.picked.length > 0)
         } else {
           this.button('返回', 'clip-back', () => false, () => {
             Typing.shown.clipboard = false;
