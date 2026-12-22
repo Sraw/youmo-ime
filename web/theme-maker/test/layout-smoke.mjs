@@ -174,15 +174,68 @@ async function main() {
     check((await source()) === before, 'the draft restored as it was');
     check((await js(`document.getElementById('env-shift').value`)) === 'lock', 'its environment restored: Shift locked');
 
-    await js(`window.YoumoMaker.keepDraft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker'), window.YoumoMaker.doc('<x/>'), {})`);
+    // text with no <keyboard> the page reads is the user's draft all the same: back as it was, every tab drawn
+    const layoutStore = `window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')`;
+    const keepText = (xml) => js(`window.YoumoMaker.keepDraft(${layoutStore}, window.YoumoMaker.doc(${JSON.stringify(xml)}), {})`);
+    const draftText = () => js(`window.YoumoMaker.draft(${layoutStore}).then((d) => d && d.doc.xml)`);
+    const answer = (value) => js(`document.querySelector('#restore-panel button[value=${value}]').click()`);
+    const question = async () => {
+      await wait(800);
+      await b.send('Page.navigate', { url });
+      await until(`!!document.getElementById('restore-panel')?.open`, 'the draft not offered', 15000);
+    };
     await b.send('Page.enable');
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confirm = (m) => { window.__asked = m; return true; };' });
-    await b.send('Page.navigate', { url });
-    await until(`!!document.getElementById('restore-panel')?.open`, 'the broken draft not offered', 15000);
-    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__asked = []; window.__drop = false; window.confirm = (m) => { window.__asked.push(m); return window.__drop; };
+      window.__errors = []; window.addEventListener('error', (e) => window.__errors.push(e.message)); window.addEventListener('unhandledrejection', (e) => window.__errors.push(String(e.reason)));` });
+    const unclosed = before.replace(/(<keyboard\b[^>]*)>/, '$1');
+    for (const [what, xml] of [['its <keyboard …> without the ">"', unclosed], ['<x/>', '<x/>']]) {
+      await keepText(xml);
+      await question();
+      await answer('restore');
+      await wait(1000);
+      const back = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, window.__asked.length, document.getElementById('source').value === ${JSON.stringify(xml)}, document.querySelectorAll('#problems li.error').length > 0]`);
+      check(String(back) === 'false,false,0,true,true' && await draftText() === xml, 'a draft, ' + what + ': restored as it was, its error listed: ' + back);
+      for (const t of ['key', 'row', 'board', 'scroll', 'meta', 'source']) {
+        await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+        await js(`[...document.querySelectorAll('#tab-${t} button:not([disabled])')].forEach((x) => x.click())`);
+        await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+        await wait(200);
+      }
+      check((await js(`window.__errors`)).length === 0, 'and every tab works on it: ' + await js(`window.__errors`));
+    }
+
+    // a restore that fails, 取消 on dropping the draft: asked again, the draft as it was
+    await keepText(before);
+    await question();
+    await js(`window.__real = window.YoumoMaker.oldGroupFaces; window.YoumoMaker.oldGroupFaces = () => { throw new Error('试'); }`);
+    await answer('restore');
+    await wait(800);
+    const refusedDrop = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, window.__asked.length, document.getElementById('main').inert]`);
+    check(String(refusedDrop) === 'true,false,1,true' && await draftText() === before, 'a draft that does not open, not dropped: asked again, 新建 not shown, the draft as it was: ' + refusedDrop);
+    await js(`window.YoumoMaker.oldGroupFaces = window.__real`);
+    await answer('restore');
+    await wait(500);
+    check((await source()) === before, 'and 恢复 then restores it');
+    await question();
+    await js(`window.YoumoMaker.oldGroupFaces = () => { throw new Error('试'); }; window.__drop = true`);
+    await answer('restore');
     await until(`!!document.getElementById('new-panel')?.open`, 'no 新建 after a draft that does not open', 15000);
-    check(/^草稿打不开/.test(await js(`window.__asked || ''`)), 'a draft that does not open: asked to drop it: ' + (await js(`window.__asked || ''`)));
-    check((await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker'))`)) === null, 'and dropped');
+    check(/^草稿打不开/.test(await js(`window.__asked[0] || ''`)), 'a draft that does not open: asked to drop it: ' + (await js(`window.__asked[0] || ''`)));
+    check((await draftText()) === null, 'and dropped');
+
+    // another tab keeps a newer draft while the question is open: 丢弃 asks about that one, 恢复 takes the newest
+    const named = (n) => before.replace(/ name="[^"]*"/, ' name="' + n + '"');
+    await keepText(before);
+    await question();
+    await keepText(named('新一点'));
+    await answer('discard');
+    await wait(800);
+    const newer = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(newer[0] && /「新一点」/.test(newer[1]) && await draftText() === named('新一点'), '丢弃 with a newer draft kept meanwhile: that one asked about, not dropped: ' + newer);
+    await keepText(named('最新'));
+    await answer('restore');
+    await wait(500);
+    check((await source()) === named('最新'), '恢复 takes the newest draft: ' + await js(`document.getElementById('name').textContent`));
 
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('qwerty', 'my-qwerty');
