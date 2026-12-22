@@ -427,3 +427,29 @@ fn a_card_goes_by_the_text_as_shown_and_a_letter_has_none() {
         assert!(w.engines.card(PINYIN, 0, "a", false, &|_, t| t.to_string()).is_none());
     });
 }
+
+// a character the dictionary has and the model has not, alone and in a word the model has
+// @Uat("HW-19")
+#[test]
+fn a_written_character_past_the_model_is_blocked_alone_and_in_a_word() {
+    let mut b = crate::fixture::pinyin();
+    b.model.unigram("忐好", -3.0, 0.0).unwrap();
+    b.entry("忐", crate::fixture::ids("tan"), 0.0, 0).unwrap();
+    b.entry("忐好", crate::fixture::ids("tan hao"), 0.0, 0).unwrap();
+    b.char_tone('忐' as i32, syllables().id("tan"), 3).unwrap();
+    let mut f = Files::default();
+    f.pinyin(b);
+    run(&f, With::default(), |w| {
+        let both = strings(&w.write(0, &["忐", "你"]).candidates);
+        assert_eq!(both.len(), 2, "{both:?}");
+        done(w.press(PINYIN, CandidateAct::Block, "忐"));
+        assert_eq!(w.again(PINYIN), ["你"]);
+        let word = strings(&w.write(1, &["好"]).candidates);
+        assert!(!word.iter().any(|t| t.contains('忐')), "{word:?}");
+        w.reset(PINYIN);
+        let blocked = w.engines.user_words(UserWordKind::Blocked);
+        w.engines.remove_words(&blocked);
+        let again = strings(&w.write(2, &["忐", "你"]).candidates);
+        assert_eq!(again.len(), 2, "{again:?}");
+    });
+}

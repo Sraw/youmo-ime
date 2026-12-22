@@ -1645,6 +1645,10 @@ impl UserWords for UserModel<'_> {
         self.blocked_any(word)
     }
 
+    fn blocks_text(&self, text: &[u16]) -> bool {
+        UserModel::blocks_text(self, text)
+    }
+
     fn count(&self, word: i32) -> f32 {
         UserModel::count(self, word)
     }
