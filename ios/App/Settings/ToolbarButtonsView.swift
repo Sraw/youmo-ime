@@ -395,7 +395,7 @@ private final class ToolbarLook: ObservableObject {
     }
 }
 
-private struct SceneIconShape: Shape {
+private struct SceneIconShape: SwiftUI.Shape {
     let icon: SceneIcon?
 
     func path(in rect: CGRect) -> Path {
