@@ -1254,9 +1254,9 @@
 
 ### KB-450 [P1] 筛选方式选声调：在键上划的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；展开候选底栏点 **调/笔** 换到声调（或 0.8.0 起两指左右滑）。
-- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；再把筛选方式换回笔画，竖直往下划一下。
-- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
-- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
+- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；点 **×** 清掉，再各从另一头划：从右往左平着划、从右上往左下划、从右下往左上划、从右边起笔画一个 ˇ；再把筛选方式换回笔画，竖直往下划一下。开着读屏时在候选栏从左往右扫一遍。
+- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；从另一头划的依次是 ˉ、ˊ、ˋ、ˇ，和前面的一样；划的时候线是按键文字的颜色，候选栏和按笔画筛选时一样，没有小字「调」，候选不往右挪。换回笔画后竖直往下是「丨」，线回到强调色。读屏在第一个候选前念「在键上划声调筛选」，换回笔画后不念。
+- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`、`theBarSaysTonesToAScreenReaderAndShowsNothingOfThem`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
 - **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。
 
 ### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调

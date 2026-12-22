@@ -1072,7 +1072,6 @@
     <string name="import_not_text">沒有匯入：這不是文字檔</string>
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
-    <string name="filter_tones_mark">調</string>
     <string name="filter_tones_said">在鍵上劃聲調篩選</string>
     <string name="filter_kind_tones">聲調篩選</string>
     <string name="filter_kind_strokes">筆畫篩選</string>
