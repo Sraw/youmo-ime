@@ -49,7 +49,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         var stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
         for key in ["cursor_right", "cursor_left"] {
             let pinned = barEdited(stored: stored, works: ToolbarWorks.names.map { $0.key }, key: key, choice: "pin_right", row: 390,
-                                   preferred: 44, menu: true)
+                                   preferred: 44, menu: true, instead: nil)
             XCTAssertNotNil(pinned, key)
             stored = pinned ?? stored
         }
