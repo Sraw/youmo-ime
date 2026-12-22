@@ -1,0 +1,10 @@
+<!-- 一 in a frame, one character: the 全/单 command -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M5,5H19V19H5ZM7,7V17H17V7ZM8.5,11h7v2h-7Z" />
+</vector>

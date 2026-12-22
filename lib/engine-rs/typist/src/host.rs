@@ -219,6 +219,7 @@ impl Reply {
             self.singles_only = a.singles_only;
             self.aux_code_offered = a.aux_code_offered;
             self.aux_code_on = a.aux_code_on;
+            self.inking = a.inking;
         }
         for e in out.events {
             match e {

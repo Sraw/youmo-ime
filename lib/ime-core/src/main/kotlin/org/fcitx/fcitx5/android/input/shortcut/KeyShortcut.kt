@@ -96,6 +96,9 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     /** 筛选方式 the other way, strokes or tones; said above the keys. */
     FilterKind("filter_kind", Group.Stroke),
 
+    /** 展开候选's 全/单, the bar folded or not: lone characters only, or all again. */
+    Singles("singles", Group.Stroke),
+
     /* A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none. */
     Tone1("tone_1", Group.Stroke),
     Tone2("tone_2", Group.Stroke),

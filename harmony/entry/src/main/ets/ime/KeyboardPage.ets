@@ -371,10 +371,11 @@ struct KeyboardPage {
           this.buildFilters();
           break;
         }
-        // 单 drawn as the engine answers: a tap it does not take changes nothing
-        const filter = send === 'action:filter-singles' ? `singles:${this.shown.singlesOnly ? 'off' : 'on'}` :
-          send === 'action:filter-clear' ? 'clear' :
-            filterOf(send);
+        if (send === 'action:filter-singles') {
+          this.acts.inTurn('engine', () => this.acts.flipSingles());
+          break;
+        }
+        const filter = send === 'action:filter-clear' ? 'clear' : filterOf(send);
         if (filter !== '') {
           this.acts.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
         }
@@ -1474,7 +1475,7 @@ struct KeyboardPage {
     }
   }
 
-  @Monitor('shown.preedit')
+  @Monitor('shown.preedit', 'shown.inking')
   preeditChanged(): void {
     this.acts.preeditChanged();
   }

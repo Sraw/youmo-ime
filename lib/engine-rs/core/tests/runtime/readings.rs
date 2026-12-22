@@ -11,10 +11,12 @@ use youmo_engine::reading::{CandidateCard, CardReading, ReadingStyle, WordCard};
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{ENGLISH, SHUANGPIN, ZHUYIN};
-use youmo_engine::runtime::keyboard::{PINYIN_18, SHUANGPIN_14, ZHUYIN_NINE, event, pinyin_nine_key};
+use youmo_engine::runtime::keyboard::{PINYIN_18, SHUANGPIN_14, ZHUYIN_NINE, event, filter_key, pinyin_nine_key};
 use youmo_engine::runtime::lexicon::Additions;
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::session::Snapshot;
+use youmo_engine::stroke::aux_code::AuxScheme;
+use youmo_engine::stroke::{FilterAct, StrokeMode};
 
 const STYLES: [ReadingStyle; 3] = [ReadingStyle::Off, ReadingStyle::Pinyin, ReadingStyle::Zhuyin];
 
@@ -78,6 +80,26 @@ fn on_each_candidate_is_read_as_typed_and_english_is_not() {
             }
             assert!(e.keys(ENGLISH, "th").readings.is_empty());
         });
+    }
+}
+
+// 形 on: a word's own reminder is still read in the style, only the codes are drawn as they are
+#[test]
+fn a_misreadings_reminder_is_read_in_the_style_while_an_aux_code_is_typed() {
+    for (style, jue_se) in [(ReadingStyle::Pinyin, ["jué", "sè"]), (ReadingStyle::Zhuyin, ["ㄐㄩㄝˊ", "ㄙㄜˋ"])]
+    {
+        for mode in StrokeMode::ALL {
+            let mut w = styled(World::new(), style);
+            w.put(files::AUX_CODE_DATA, "角=ab\n色=cd\n".into());
+            w.settings.aux_code = AuxScheme::Ziranma;
+            w.settings.aux_mode = mode;
+            w.run(|e| {
+                e.keys(PINYIN, "jiaose");
+                let s = e.press(PINYIN, event::CHAR, filter_key(FilterAct::Aux));
+                assert!(s.aux_code_on);
+                assert_eq!([above(&s, "角色"), asked(e, PINYIN, "角色")], [(); 2].map(|()| read(&jue_se)), "{mode:?}");
+            });
+        }
     }
 }
 

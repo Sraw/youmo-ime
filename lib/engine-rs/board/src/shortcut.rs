@@ -139,6 +139,8 @@ pub enum KeyCommand {
     StrokeZhe,
     /// 筛选方式 the other way, strokes or tones ([crate::filter_kind]): said above the keys.
     FilterKind,
+    /// 展开候选's 全/单, the bar folded or not: lone characters only, or all again.
+    Singles,
     /// A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none.
     Tone1,
     Tone2,
@@ -149,7 +151,7 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 43] = [
+    pub const ALL: [(KeyCommand, &str, Group); 44] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -188,6 +190,7 @@ impl KeyCommand {
         (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
         (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
         (KeyCommand::FilterKind, "filter_kind", Group::Stroke),
+        (KeyCommand::Singles, "singles", Group::Stroke),
         (KeyCommand::Tone1, "tone_1", Group::Stroke),
         (KeyCommand::Tone2, "tone_2", Group::Stroke),
         (KeyCommand::Tone3, "tone_3", Group::Stroke),
@@ -418,6 +421,7 @@ mod tests {
             "stroke_n",
             "stroke_z",
             "filter_kind",
+            "singles",
             "tone_1",
             "tone_2",
             "tone_3",

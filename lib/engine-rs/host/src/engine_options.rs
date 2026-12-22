@@ -46,6 +46,8 @@ pub const STROKE_SINGLES: &str = "StrokeSingles";
 pub const STROKE_MODE: &str = "StrokeMode";
 /// 辅助码's table; Kotlin's host has it too, its engine reads none.
 pub const AUX_CODE: &str = "AuxCode";
+pub const AUX_MODE: &str = "AuxCodeMode";
+pub const TONE_MODE: &str = "ToneMode";
 pub const WUBI_VERSION: &str = "WubiVersion";
 pub const WUBI_86: &str = "86";
 pub const WUBI_98: &str = "98";
@@ -257,13 +259,11 @@ impl EngineOptions {
             Entry::Opt(opt(ABBREVIATIONS, Kind::Flag, TRUE)),
             Entry::Opt(opt(WUBI_VERSION, names(&[WUBI_86, WUBI_98]), WUBI_86)),
             Entry::Opt(opt(SHUANGPIN_UNPAIRED_SLIPS, Kind::Flag, FALSE)),
-            Entry::Opt(opt(
-                STROKE_MODE,
-                names(&[StrokeMode::Head, StrokeMode::PerChar].map(StrokeMode::key)),
-                StrokeMode::Head.key(),
-            )),
+            Entry::Opt(opt(STROKE_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::Head.key())),
             Entry::Opt(opt(SYMBOLS, Kind::Flag, FALSE)),
             Entry::Opt(opt(AUX_CODE, names(&AuxScheme::ALL.map(AuxScheme::key)), AuxScheme::Off.key())),
+            Entry::Opt(opt(AUX_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::Head.key())),
+            Entry::Opt(opt(TONE_MODE, names(&StrokeMode::ALL.map(StrokeMode::key)), StrokeMode::PerChar.key())),
         ];
         let mut tables = Vec::new();
         for method in shelf::TABLES.iter().filter(|m| im::is_table(m.im)) {
@@ -472,8 +472,10 @@ impl EngineOptions {
             english_auto_space: on(ENGLISH_AUTO_SPACE),
             candidate_reading: ReadingStyle::of(Some(self.value(CANDIDATE_READING))),
             stroke_singles: self.value(STROKE_SINGLES).parse().expect("a number read"),
-            stroke_mode: StrokeMode::of(self.value(STROKE_MODE)),
+            stroke_mode: StrokeMode::of(self.value(STROKE_MODE), StrokeMode::Head),
             aux_code: AuxScheme::of(self.value(AUX_CODE)),
+            aux_mode: StrokeMode::of(self.value(AUX_MODE), StrokeMode::Head),
+            tone_mode: StrokeMode::of(self.value(TONE_MODE), StrokeMode::PerChar),
             wubi98: self.value(WUBI_VERSION) == WUBI_98,
             stand_in: self.stand_in,
             ..EngineSettings::default()
@@ -547,6 +549,8 @@ impl EngineOptions {
                 STROKE_SINGLES,
                 STROKE_MODE,
                 AUX_CODE,
+                AUX_MODE,
+                TONE_MODE,
                 FUZZY,
             ],
             // 简拼 read, not shown: it greys out unpaired slips
@@ -677,7 +681,12 @@ mod tests {
         }
         assert_eq!(settings_of("StrokeSingles=0\n").stroke_singles, 0);
         assert_eq!(settings_of("StrokeMode=PerChar\n").stroke_mode, StrokeMode::PerChar);
+        assert_eq!(settings_of("StrokeMode=Any\n").stroke_mode, StrokeMode::Any);
+        // one a later version writes falls back to that filter's own default
         assert_eq!(settings_of("StrokeMode=Tail\n").stroke_mode, StrokeMode::Head);
+        assert_eq!(settings_of("ToneMode=Tail\n").tone_mode, StrokeMode::PerChar);
+        assert_eq!(settings_of("AuxCodeMode=Tail\n").aux_mode, StrokeMode::Head);
+        assert_eq!(settings_of("ToneMode=Any\n").tone_mode, StrokeMode::Any);
         assert_eq!(loaded("CandidateReading=Ruby\n").get(CANDIDATE_READING), Some("Off"));
         assert_eq!(settings_of("CandidateReading=Zhuyin\n").candidate_reading, ReadingStyle::Zhuyin);
     }

@@ -106,6 +106,8 @@ pub struct KeyReply {
     /// The candidate bar's 形: shown, and lit.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [preedit] is written over the keys, not typed.
+    pub inking: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -200,6 +202,7 @@ impl From<Reply> for KeyReply {
             singles_only: r.singles_only,
             aux_code_offered: r.aux_code_offered,
             aux_code_on: r.aux_code_on,
+            inking: r.inking,
         }
     }
 }

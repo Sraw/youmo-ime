@@ -35,6 +35,8 @@ pub struct KeyboardPair {
     active: Option<String>,
     // the last context told, for a keyed session made after it
     last_context: Option<(Context, bool)>,
+    // [KeyboardPair::owe]
+    owed: bool,
 }
 
 /// `KeyboardPair.NOTHING`.
@@ -62,6 +64,7 @@ impl KeyboardPair {
             made: Vec::new(),
             active: None,
             last_context: None,
+            owed: false,
         }
     }
 
@@ -89,6 +92,13 @@ impl KeyboardPair {
         self.made.clear();
         self.active = None;
         self.last_context = None;
+        self.owed = false;
+    }
+
+    /// The field [c] of the sessions dropped, told to the next one made, full or keyed.
+    pub fn owe(&mut self, c: Context, learning: bool) {
+        self.last_context = Some((c, learning));
+        self.owed = true;
     }
 
     /// `dropKeyed`.
@@ -262,6 +272,11 @@ impl KeyboardPair {
         match keyed {
             None => {
                 self.full_made = true;
+                if std::mem::take(&mut self.owed)
+                    && let Some((c, learning)) = &self.last_context
+                {
+                    b.context(self.name, c, *learning);
+                }
                 self.name.to_string()
             }
             Some(k) => {

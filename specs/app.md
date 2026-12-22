@@ -885,7 +885,8 @@ keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the por
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
 `KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
-what is typed left (`CommonKeyActionListener.togglePanel`), `tone_1`–`tone_4`
+what is typed left (`CommonKeyActionListener.togglePanel`), `singles` 展开候选's 全/单 key by the same call (`flipSingles`; nothing
+with nothing typed or no such key in the input method; said to a screen reader alone), `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
@@ -919,7 +920,8 @@ nothing said. `RustKeySwipes` asks it per key (`GUARDED`, `ASK_GUARDED`); with �
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a
 password field, no temporary mode, TalkBack's touch exploration off, the recognizer loadable), every down on the letter
-area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap) is a stroke, from the first
+area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap; 笔画's 3×3, `stroke/1`–`9`, which are letters
+only while written on, so the guard above and the two-finger gestures leave them as they were) is a stroke, from the first
 pixel: no tap, no long press, no swipe, no glide, a second finger nothing; the other keys stay keys. The letters show
 faded (`HandwritingMode.faded`, 35%, no grid, no pad). `KeyInk` (`input/keyboard`, one per keyboard made with its glide)
 holds the pad (`InkPad`, ime-core, which also says when the pause is next tried: `wakeAt`/`tick`, a `MainWake` running it) and the ink drawn over the keys after them in `dispatchDraw` (`HandwritingMode.inkColor`,

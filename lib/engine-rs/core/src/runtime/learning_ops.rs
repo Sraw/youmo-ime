@@ -108,7 +108,7 @@ impl<'d> Engines<'d> {
             }),
             LearningOp::Undo(token) => self.undo_op(im, *token),
             LearningOp::UseHabits(on) => {
-                self.habits_to(*on);
+                self.set_use_habits(*on);
                 LearningResult::Done(NO_UNDO)
             }
             LearningOp::ClearRecent(span) => {
@@ -359,8 +359,7 @@ impl<'d> Engines<'d> {
     }
 
     fn shown_offers(&mut self, im: &str, index: i32) -> Offers {
-        let name = self.shown_session(im);
-        self.desk.sessions.get_mut(&name).map_or(Offers::NONE, |s| s.offers(index))
+        self.offers(im, index)
     }
 
     fn shown_why(&mut self, im: &str, index: i32) -> Option<Why> {

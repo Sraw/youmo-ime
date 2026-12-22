@@ -1292,8 +1292,20 @@
 - **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**，宠物的 **轻点** 也设成它；**显示展开按钮** 关。
 - **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，点返回。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
 - **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；点宠物也打开面板，返回后回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
-- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
-- **iOS**：`TypingHarnessTests.testPanelCommand`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`。
+- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`、`ToolbarPinUatTest.clearingRecentPutsWhatIsTypedInFirst`；备份在 0.7.3 上手工照做。
+- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯，每次接着打完上屏「你好」，⌫ 不删框里的字；换 18 键后 ni 还在）、`testClearAndWordHintOverTypedText`、`testChooseKeyboardSwipeOverTypedText`、`testNineKeysChosenOverQuickInput`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`clearingPutsInWhatIsTyped`、`thePanelPutsTheQuickListAway`；打着字切换习惯（选了一半、九键、笔画、快速输入）在 youmo-typist 的 `flipped_habits`；画出来的看 KB-485。
+
+### KB-485 [P1] 鸿蒙：⋯ 面板盖在打着的字上，栏上是返回那一行
+- **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**。
+- **操作**：打 ni，上滑 q；点 **简体**，再点回来；点 **不用我的输入习惯**，再点回来；点栏最左边的返回；打 hao，按空格。
+- **预期**：面板画出来，栏上只有返回那一行，看不到候选；点 **简体** 变成 **繁体**，面板还开着；返回后候选还在，编码行还是 ni，接着打 hao，空格上屏「你好」。
+
+### KB-486 [P1] 快捷命令「全/单」：不展开也只列单字，和展开后的底栏是同一个开关
+- **前提**：B0，拼音全键盘；q 的上滑设成 **全/单（只列单字）**（在 **笔画声调** 那一页）。
+- **操作**：没打字时上滑 q；打 changcheng，上滑 q；点 ⌄ 展开看底栏，点底栏的 **单**，收起；再上滑 q，点第一个候选；再打 changcheng 上滑 q，按 ⌫ 删完，再打一次。换英文打 hel，上滑 q，再打 lo。打 changcheng 后开读屏双击命令。
+- **预期**：没打字时什么也没有；上滑后不展开，候选栏只列「长」「常」「场」这些 chang 的单字，编码行不变；展开后底栏是 **单**，点了变 **全**，收起后候选栏又是「长城」；点了单字、后面的音节还在时仍是单字，整串上屏后下一次是 **全**；删完再打也是 **全**。英文里 hel 还在，接着打成 hello。读屏读「只列单字」「列全部」。
+- **JVM**：`FilterBarUatTest.theCommandIsTheBarsKeyFoldedOrNot`；只列哪些、什么时候回到 **全** 是 PY-145 那些测试。
+- **iOS**：`TypingHarnessTests.testSinglesCommand`。**鸿蒙**：`KeySwipesHarness/singlesIsTheExpandedBarsKey`。
 
 ### KB-481 [P0] iOS：打到一半放进别的字，先上屏第一个候选
 - **前提**：B0，iOS；拼音全键盘，点「普通」框。

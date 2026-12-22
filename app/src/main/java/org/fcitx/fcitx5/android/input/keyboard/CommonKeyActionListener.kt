@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
@@ -378,6 +379,14 @@ class CommonKeyActionListener :
     }
 
     var pet: ((KeyAction) -> Unit)? = null
+    // 全/单 folded or not; the list itself shows it, so only a screen reader is told
+    private fun flipSingles(source: KeyActionListener.Source) {
+        val filter = EngineState.filter.value
+        if (!filter.typing || RustBar.filterBar(imName) == RustBar.FILTER_NONE) return
+        listener.onKeyAction(SymAction(KeySym(UNICODE + SymAction.singlesKey())), source)
+        service.announce(service.getString(if (filter.singles) R.string.filter_singles_off else R.string.filter_singles_on))
+    }
+
     val listener: KeyActionListener by lazy {
         KeyActionListener { action, source ->
             BoardLog.sink?.action(action, source)
@@ -434,6 +443,7 @@ class CommonKeyActionListener :
                     KeyCommand.FilterKind, KeyCommand.Toolbar -> shortcutRunner.run(action.shortcut)
                     // as ⋯: what is typed stays. A turn later: two fingers are still on the keys it takes away
                     KeyCommand.Panel -> ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
+                    KeyCommand.Singles -> flipSingles(source)
                     // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
                     else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
                         null -> afterPendingInput {
