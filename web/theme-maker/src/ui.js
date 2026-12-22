@@ -361,9 +361,11 @@
   }
 
   const PREEDIT_DP = 24;
-  function barOf(m) {
+  /** [room] px of its right left to a pet. */
+  function barOf(m, room = 0) {
     if (!env.bar || !theme) return null;
-    const r = E.buildBar(theme, M.envJson(E, env), m);
+    const j = M.envJson(E, env);
+    const r = E.buildBar(theme, Object.assign({}, j, { width: j.width - room }), m);
     const l = E.looks(theme, M.envJson(E, env));
     if (!r.ok || !l.ok) return null;
     const pre = env.bar === 'typing' ? Math.round(PREEDIT_DP * env.density) : 0;
@@ -559,7 +561,34 @@
     for (const b of el.children) b.setAttribute('aria-checked', String(b.dataset.board === env.board));
   }
 
+  const NOW = { landscape: () => '横屏', dark: () => '深色', field: () => '密码框', shift: (v) => (v === 'lock' ? '大写锁定' : 'Shift 按过'),
+    form: (v) => ({ compact: '紧凑', flat: '平铺', floating: '悬浮', split: '分体', left: '单手', right: '单手' }[v]), pressed: () => '按下的样子',
+    show: (v) => ({ preview: '按键气泡', keys: '长按弹出', menu: '菜单' }[v]), bar: (v) => ({ typing: '打字时的候选栏' }[v]),
+    panel: (v) => ({ clipboard: '剪贴板', picker: '符号、表情', editing: '编辑面板', voice: '语音面板' }[v]) };
+  let shownFor = '';
+  /** What the tab open shows over the env, its own choosers' and only while it is open: a change made there is seen. */
+  function showing() {
+    const panel = PANELS.find((p) => p.id === tab);
+    return (panel && panel.shows && panel.shows(api)) || {};
+  }
+
   function preview() {
+    const over = showing();
+    const kept = [env, pressed];
+    shownFor = JSON.stringify(over);
+    const { pressed: down, ...e } = over;
+    const said = Object.entries(over).filter(([k, v]) => env[k] !== v && v !== false).map(([k, v]) => NOW[k] && NOW[k](v)).filter(Boolean);
+    $('showing').textContent = said.length ? '预览现在是：' + said.join('、') : '';
+    env = Object.assign({}, env, e);
+    if (down && !pressed) pressed = down;
+    try {
+      drawPreview();
+    } finally {
+      [env, pressed] = kept;
+    }
+  }
+
+  function drawPreview() {
     const d = history.current;
     const canvas = $('preview');
     const m = measurerFor(canvas, d.xml);
@@ -576,28 +605,35 @@
     if (!scene) return;
     let bar = null;
     let popup = null;
+    const above = barAbove();
+    const pet = env.panel ? null : YoumoPet.placeIn(d.xml, FORMAT.limits.pet, {
+      width: scene.width, bar: above, keys: scene.height, density: env.density, tall: (env.landscape ? Math.min(env.w, env.h) : Math.max(env.w, env.h)) - scene.height - above,
+    });
+    const drawPet = pet && YoumoPet.resting(d, L, FORMAT.limits.pet, preview);
     try {
-      bar = barOf(m.ok ? m.measurer : null);
+      bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : 0);
       popup = popupOf(m.ok ? m.measurer : null);
     } catch (e) {
     }
-    barH = bar ? bar.height : 0;
+    // the code being typed and a pet both stand over the bar
+    const head = Math.max(bar ? bar.pre : 0, drawPet && bar ? pet.over : 0);
+    barH = bar ? head + bar.scene.height : 0;
     canvas.width = scene.width;
     canvas.height = scene.height + barH;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
-    const above = barAbove();
     const whole = pictureOf(above);
     const picture = pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     if (bar) {
       const under = pictureAt(whole, 0, 0, scene.width, bar.scene.height);
       ctx.save();
-      ctx.translate(0, bar.pre);
+      ctx.translate(0, head);
       drawGround(ctx, under, scene.width, bar.scene.height);
-      ctx.restore();
+      ctx.translate(0, -bar.pre);
       drawBar(ctx, bar, Object.assign({}, state, { pressed: null, picture: under }), fonts);
+      ctx.restore();
     }
     ctx.save();
     ctx.translate(0, barH);
@@ -624,6 +660,12 @@
           ctx.stroke();
         }
       }
+      ctx.restore();
+    }
+    if (drawPet && (bar || pet.top >= above)) {
+      ctx.save();
+      ctx.translate(0, -above);
+      drawPet(ctx, pet);
       ctx.restore();
     }
     if (popup) {
@@ -1270,6 +1312,7 @@
     const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
     if (again) again.focus({ preventScroll: true });
     $('edit').scrollTop = scroll;
+    if (JSON.stringify(showing()) !== shownFor) preview();
   }
 
   // an error stops it; warnings are the user's to ignore

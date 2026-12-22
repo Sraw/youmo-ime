@@ -1,7 +1,7 @@
 // 面板和窗口: the window round the keys (T7a: the floating keyboard's frame and handle,
 // the buttons beside a one-handed board, the split's gap, the navigation bar) and the app's panels (T7b: the
 // clipboard, the symbols' and emoji's picker, the editing panel, the voice mask, the ink of handwriting over the letter keys). What each
-// reads is the engine's (ThemeReader's WINDOW_READS, PANEL_READS); the preview shows a sample (环境 → 面板样例).
+// reads is the engine's (ThemeReader's WINDOW_READS, PANEL_READS); the preview shows a sample of the one chosen (SHOWS).
 (function (root) {
   'use strict';
   const panels = root.YoumoPanels;
@@ -33,6 +33,11 @@
       { prop: 'ink-width', label: '笔迹粗细', kind: 'dp', min: 1, max: 8, step: 0.5 },
     ] },
   ];
+
+  const SHOWS = { frame: { form: 'floating' }, handle: { form: 'floating' }, 'side-button': { form: 'left' }, 'side-button-pressed': { form: 'left' }, 'split-gap': { form: 'split' },
+    clipboard: { panel: 'clipboard' }, picker: { panel: 'picker' }, 'picker-categories': { panel: 'picker' }, 'picker-selected': { panel: 'picker' },
+    editing: { panel: 'editing' }, voice: { panel: 'voice' }, 'voice-mic': { panel: 'voice' } };
+  for (const p of PARTS) p.shows = SHOWS[p.id];
 
   panels.widgetTab({ id: 'window', label: '面板和窗口', parts: PARTS });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -271,3 +271,18 @@ test('a sheet the document no longer has is closed and let go, the play drawing 
     delete globalThis.createImageBitmap;
   }
 });
+
+test('where the preview draws the pet: PetPlacer\'s places', () => {
+  const at = (attrs, over = {}) => globalThis.YoumoPet.placeIn('<theme><pet ' + attrs + '><state name="idle" sheet="a.png"/></pet></theme>', lim, { width: 1000, bar: 100, keys: 600, density: 2, ...over });
+  assert.deepEqual(at(''), { left: 920, top: 100, side: 80, feet: false, room: 0, over: 0 });
+  assert.deepEqual(at('align="bottom-start" size="30dp" offset-x="-4dp" offset-y="2dp"'), { left: -8, top: 636, side: 60, feet: false, room: 0, over: 0 });
+  // the bar's end: at most the bar less 4 dp, which the bar leaves it
+  assert.deepEqual(at('place="bar-end" size="64dp"'), { left: 904, top: 4, side: 92, feet: false, room: 100, over: 0 });
+  // standing: its feet on the bar's top, sunk inside the end's button
+  assert.deepEqual(at('place="above" offset-x="10dp"'), { left: 900, top: -80, side: 80, feet: true, room: 0, over: 80 });
+  assert.deepEqual(at('place="above" align="top-start" offset-x="10dp" offset-y="8dp"'), { left: 88, top: -64, side: 80, feet: true, room: 0, over: 64 });
+  // no room above: in the bar
+  assert.equal(at('place="above"', { tall: 319 }).room, 88);
+  assert.equal(at('place="above"', { tall: 320 }).over, 80);
+  assert.equal(globalThis.YoumoPet.placeIn('<theme/>', lim, { width: 1, bar: 1, keys: 1, density: 1 }), null);
+});

@@ -947,3 +947,8 @@ test('a colour worked out from another, in words', () => {
   // every colour the form lists has its words
   for (const [, names] of F.COLOR_GROUPS) for (const n of names) assert.match(F.COLOR_LABEL[n] || '', /[\u4e00-\u9fff]/, n);
 });
+
+test('what the page writes itself on saving is no problem to be told', () => {
+  const said = globalThis.YoumoPanels.said.tidy([{ level: 'warning', message: 'the theme uses what 0.6.3 added: say min-app="0.6.3"', line: 1 }], '<theme name="a">');
+  assert.deepEqual(said, []);
+});

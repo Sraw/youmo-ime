@@ -249,4 +249,49 @@ export async function newcomer({ b, js, check, url }) {
   await wait(300);
   const now = await hint();
   check(/name="keyHint" value="#aa3300"/.test(await source()) && now[1] === '#aa3300' && !/跟「/.test(now[2]), 'another colour picked in place: ' + now);
+
+  // ---- what is changed is what the preview shows, only while it is ----
+  const showing = () => js(`document.getElementById('showing').textContent`);
+  const canvasSize = () => js(`(() => { const c = document.getElementById('preview'); return [c.width, c.height].join(); })()`);
+  const choose = (t, label, text) => js(`(() => { const s = [...document.querySelectorAll('#tab-${t} select')].find((x) => [...x.options].some((o) => o.textContent === '${text}')); if (!s) return false;
+    s.value = [...s.options].find((o) => o.textContent === '${text}').value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+  const upright = await canvasSize();
+  await tab('popup');
+  check(/按键气泡/.test(await showing()), '弹出: the popup being changed is on the preview: ' + await showing());
+  await choose('popup', '', '菜单');
+  check(/菜单/.test(await showing()), '弹出 → 菜单: the menu instead: ' + await showing());
+  await tab('window');
+  check(/悬浮/.test(await showing()), '面板和窗口: the window being changed: ' + await showing());
+  await choose('window', '', '剪贴板的条目');
+  check(/剪贴板/.test(await showing()), 'and the panel chosen: ' + await showing());
+  await tab('bar');
+  check(/候选栏/.test(await showing()), '栏: the bar with candidates: ' + await showing());
+  await tab('colors');
+  check(await showing() === '' && await canvasSize() === upright, 'another tab: the keyboard as it was, nothing said');
+
+  // ---- the pet stands on the preview ----
+  const dotAt = (x, y) => js(`[...document.getElementById('preview').getContext('2d').getImageData(${x}, ${y}, 1, 1).data].join()`);
+  await js(`(async () => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#ff00ff'; g.fillRect(0, 0, 64, 64);
+    window.__pet = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());
+  })()`);
+  await tab('pet');
+  await js(`(() => {
+    const real = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') return real.call(this);
+      HTMLInputElement.prototype.click = real;
+      const dt = new DataTransfer(); dt.items.add(new File([window.__pet], 'cat.png', { type: 'image/png' })); this.files = dt.files; this.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    [...document.querySelectorAll('#tab-pet button')].find((x) => x.textContent.startsWith('选帧图')).click();
+  })()`);
+  await wait(900);
+  const [pw, ph] = (await canvasSize()).split(',').map(Number);
+  // 40 dp at 2.625 in the keys' top right corner, a bar of 40 or more above it
+  const corner = [pw - 50, Math.round(ph * 0.24)];
+  check(await dotAt(...corner) === '255,0,255,255', '宠物: at the top right of the keys as in the app: ' + await dotAt(...corner));
+  await choose('pet', '', '站在键盘上面（探到 App 上）');
+  await wait(300);
+  const [, taller] = (await canvasSize()).split(',').map(Number);
+  check(taller > ph && await dotAt(pw - 50, 20) === '255,0,255,255', 'standing above: the preview grows for it: ' + ph + ' → ' + taller);
 }

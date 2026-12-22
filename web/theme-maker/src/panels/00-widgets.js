@@ -64,6 +64,12 @@
   /** YoumoLib.raster: a PNG's or WebP's type, `size` and whether it moves, as the app's RasterIcon reads its header. */
   panels.raster = (L, bytes) => L.raster(bytes);
 
+  /** The page's env (ui.js) as a scene chosen on a tab shows in it. */
+  panels.sceneEnv = (scene) => ({
+    compact: { form: 'compact' }, landscape: { landscape: true }, flat: { form: 'flat' }, floating: { form: 'floating' }, split: { form: 'split' },
+    'one-handed': { form: 'left' }, dark: { dark: true }, 'field=password': { field: 'password' },
+  })[scene] || {};
+
   /** A tab of widgets' styles: the page chooses a part and a scene, and edits the style of exactly that select=. */
   panels.widgetTab = (def) => {
     const F = root.YoumoForm;
@@ -90,7 +96,9 @@
       Object.assign(chosen, { part: part.id, scene: m[1] || '' });
       return def.id;
     };
-    panels.push({ id: def.id, label: def.label, ops, render, place });
+    // what the preview shows while the tab is open: the part chosen, in its scene
+    const shows = () => Object.assign({}, panels.sceneEnv(chosen.scene), (def.parts.find((x) => x.id === chosen.part) || {}).shows);
+    panels.push({ id: def.id, label: def.label, ops, render, place, shows });
     return ops;
   };
 

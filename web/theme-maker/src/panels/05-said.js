@@ -90,7 +90,6 @@
     [/^(\S+)= is required$/, (m, at) => (TAG[at.tag] || '这里') + '少了' + prop(m[1])],
     [/^name= must be 1–(\d+) characters$/, (m) => ({ tab: 'info', text: '主题名要有 1 到 ' + m[1] + ' 个字' })],
     [/^the theme needs the app (\S+) or newer/, (m) => ({ tab: 'info', text: '这个主题要 ' + m[1] + ' 以上的输入法' })],
-    [/^the theme uses what (\S+) added/, (m) => ({ tab: 'info', text: '用到了 ' + m[1] + ' 才有的功能，旧版输入法会拒收或画错：在「信息」里把最低版本写成 ' + m[1] })],
     [/^size= in % is ignored/, () => '大小写成百分比只对按键气泡有用，别处写 sp'],
     [/^sticker="(.*)" is no PNG or WebP/, (m) => '贴纸「' + m[1] + '」不是 PNG 或 WebP，不会画'],
     [/^fill= on (.+?) is /, (m) => ({ prop: 'fill', text: (WIDGET[m[1]] || m[1]) + '的底色只能是' + (m[1] === 'bar' ? '颜色或透出背景图' : '颜色') + '，渐变和图片画不出来' })],
@@ -171,6 +170,8 @@
     const out = [];
     list.forEach((p, i) => {
       let q = p;
+      // the page writes min-app= itself as it saves
+      if (/^the theme uses what \S+ added/.test(p.message)) return;
       if (/a style that sets nothing$/.test(p.message) && wrong.has(p.line)) return;
       const lacks = /^colours missing: (.+)$/.exec(p.message);
       if (lacks) {
