@@ -14,7 +14,7 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::record::{Code, kinds, words};
 use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
-use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, record_of_073};
+use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, forgets_of_073, record_of_073};
 use youmo_engine::learn::{LearnLog, LearnRecord, Row, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::EngineHost;
@@ -884,6 +884,7 @@ fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till
     }
 }
 
+// @Uat("TBL-103")
 // contract: what 0.7.3 wrote itself
 #[test]
 fn the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on() {
@@ -1152,6 +1153,45 @@ fn a_word_added_by_hand_and_deleted_at_a_long_press_is_kept_as_deleted() {
     disk.earlier(|l| assert!(l.state().buried.contains(&u16s("拟好"))));
 }
 
+// @Uat("TBL-08")
+// 我de, its pick taken back by a Backspace at the start of de: no key of it is deleted
+#[test]
+fn a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after() {
+    let mut w = World::of(Pinyin::new().word("我", -2.0, "wo").word("的", -2.0, "de").word("我的", -9.0, "wo de"));
+    w.put_table("wbx.data", wubi(WUBI86));
+    w.put_table("cj.data", table("abcdefghijklmnopqrstuvwxyz", 5, &[], &[("onf", "你")]));
+    let picked = |e: &mut Engines<'_>, im: &str| {
+        // 仓颉's lookup is on till its key is pressed again
+        e.keys(im, if im == WUBI { "zwode" } else { "wode" });
+        let at = e.at(im, "我");
+        assert_eq!(text(&e.press(im, event::PICK, at).preedit), "我de");
+    };
+    // the keys left, one Backspace after another
+    let left = |e: &mut Engines<'_>, im: &str| text(&e.press(im, event::BACKSPACE, 0).preedit);
+    w.run(|e| {
+        e.press(CANGJIE, event::CHAR, LOOKUP);
+        for im in [WUBI, CANGJIE] {
+            picked(e, im);
+            e.press(im, event::CURSOR, 1);
+            assert_eq!(left(e, im), "wo de", "{im}");
+            e.press(im, event::CURSOR, 99);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["wo d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+            // the last letter after a pick deleted takes the pick back with it: two keys are left
+            picked(e, im);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["我d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+        }
+        picked(e, WUBI);
+        e.press(WUBI, event::CURSOR, 1);
+        e.press(WUBI, event::BACKSPACE, 0);
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwode");
+        // a second 分词 is none
+        e.keys(WUBI, "zwo''");
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwo'");
+    });
+}
+
 /// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
 fn cleared_by_073(disk: &Disk) {
     let mut out = FORMAT.header();
@@ -1213,6 +1253,52 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
             assert_eq!(e.words(UserWordKind::Learned).contains(&"山水".to_string()), !deleted, "deleted: {deleted}");
         });
     }
+}
+
+// 山 and 水, and the two together
+fn mountains() -> World {
+    let words = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui");
+    let mut w = World::of(words.word("山水", -3.0, "shan shui").word("水山", -3.0, "shui shan"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水")]));
+    w.settings = wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() });
+    w
+}
+
+// @Uat("TBL-103")
+// contract: what 0.7.3 wrote itself
+#[test]
+fn a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion() {
+    let disk = Disk::new();
+    forgets_of_073(&disk.dir);
+    // the second start reads what the first wrote
+    for start in 1..=2 {
+        mountains().on(disk.files()).run(|e| {
+            assert_eq!([types(e, "mmii", "山水"), types(e, "iimm", "水山")], [true, true], "start {start}");
+            let mut learned = e.words(UserWordKind::Learned);
+            learned.sort();
+            assert_eq!(learned, ["山水", "水山"], "start {start}");
+        });
+    }
+    // 水水 was the user's: typed again, it is not learned back
+    disk.earlier(|l| assert_eq!(l.state().buried.iter().map(|t| text(t)).collect::<Vec<_>>(), ["水水"]));
+}
+
+#[test]
+fn a_word_deleted_that_0_7_3_put_back_over_it_then_had_a_table_remember_is_the_users() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.make_mine(&u16s("山水"), &u16s("shan shui"));
+        l.forget(&u16s("山水"));
+    });
+    // 0.7.3's, which leaves the file beside the record as it is
+    let kept = disk.dir.join(format!("{}.kept", log::FILE));
+    let beside = std::fs::read(&kept).unwrap();
+    disk.earlier(|l| l.remember_table_word(&u16s(WUBI), &u16s("mmii"), &u16s("山水")));
+    std::fs::write(&kept, beside).unwrap();
+    mountains().on(disk.files()).run(|e| {
+        assert!(types(e, "mmii", "山水"));
+        assert_eq!(e.words(UserWordKind::Learned), ["山水"]);
+    });
 }
 
 #[test]

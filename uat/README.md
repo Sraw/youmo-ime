@@ -253,7 +253,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
 `uat.py run --platform ios --sim <名字> [--pack <文字包>]`（不写 `--pack` 就用 `app/build/packs/` 里最新的；不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
-（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
+（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-小鹤双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
 
 鸿蒙上跑：`UAT=1 harmony/tools/build-hap.sh`、`hdc install -r` 装好，再 `uat.py run --platform harmony [--hdc <serial>]`。
 HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。App 里没有能用的文字包时（第一条用例，或上一条删了它），驱动把 `HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）放进「下载」，点「导入文字包」选它。
@@ -269,7 +269,7 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1913 条（P0 207、P1 1473、P2 233）：模拟器上跑 374 条（其中 295 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1539 条（JVM 1046、发版时 37、真机或手工 216、语音 30、增强语音 7、没有语音包 2、鸿蒙 132、iOS 的 XCUITest 29、iOS 的 harness 14、鸿蒙的 harness 26）。
+现在共 1922 条（P0 207、P1 1481、P2 234）：模拟器上跑 374 条（其中 296 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1548 条（JVM 1050、发版时 37、真机或手工 221、语音 30、增强语音 7、没有语音包 2、鸿蒙 132、iOS 的 XCUITest 29、iOS 的 harness 14、鸿蒙的 harness 26）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

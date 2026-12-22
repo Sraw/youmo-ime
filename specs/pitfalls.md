@@ -372,6 +372,16 @@ is sent and keeps no cursor of the keyboard's, so: a pair's closing half would s
 Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
 `Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
 a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`); the start keys a fresh host draws stay by the saved toggle. `TERMINAL` is one of
-`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). A paste of lines is kept out
-(`pasteText`): a terminal runs each line it is sent, and only its own paste brackets them. Anything of no class counts
-(remote desktops, emulators, old games): there the toolbar's undo only says it can't.
+`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). Multi-tap takes its last letter
+back by the ⌫ key, the one deletion Termux passes on (`postedField`). The app queues a key once more after its
+connection has it (`ViewRootImpl.dispatchKeyFromIme`), so the next letter waits for a read to be answered, else the ⌫
+would delete it (on a phone 20 of 50, 48 of 50 under `yes`; the read takes 4 ms, 9 under `yes`). A read before the ⌫
+finds an app that hangs: one 500 ms late is sent no ⌫, letters are added for 10 s without asking again. Nothing before
+the cursor can be read: that the last letter is still there is known only from having sent nothing since
+(`LastPosted`, forgotten by `commits.moved()`, so by each key the service sends or passes on). A key of the terminal's
+own row (Termux's ←) within the time of a multi-tap (600 ms by default) is not seen, and the ⌫ then deletes the letter
+before it; so it does after its CTRL, which made the first letter a control code that is not in the line. Accepted, as
+the only other way is to add letters, none replaced; `docs/faq.md` says to long-press there. An app that hangs between the
+two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
+each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
+old games): there the toolbar's undo only says it can't.

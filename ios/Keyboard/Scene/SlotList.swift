@@ -55,11 +55,12 @@ final class SlotList: UIScrollView {
         bounds.inset(by: reach).contains(point)
     }
 
-    // a touch in the gap is the item in sight beside it, not one scrolled out of sight there
+    // a touch in the gap is the item in sight beside it, not one scrolled out of sight there: a point in from either end,
+    // since a scroll view rests on a whole pixel, a little short of its item
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard self.point(inside: point, with: event) else { return nil }
         let b = bounds
-        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY), b.maxY - 1)),
+        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY + 1), b.maxY - 1)),
                              with: event)
     }
 

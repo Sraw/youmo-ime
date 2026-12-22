@@ -62,7 +62,8 @@ class KeyHandwritingRestartUatTest {
 
     private fun harness(): KeyboardHarness {
         prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
-        return KeyboardHarness(im = KeyboardHarness.PINYIN).also { open = it }.start()
+        // an id of its layout's: a restart is the same field's even with nothing in it (FieldRestart)
+        return KeyboardHarness(im = KeyboardHarness.PINYIN).also { open = it }.start(fieldId = 0x7f0a0012)
     }
 
     private fun until(what: String, test: () -> Boolean) =
@@ -114,6 +115,25 @@ class KeyHandwritingRestartUatTest {
         } finally {
             EngineState.inkEnded.value = Action.Ink.NO_PIECE
         }
+    }
+
+    // the boxes of a page share one view and restart into one another; the character of the first is offered in the second
+    // (FieldLeftUatTest), so it is not on the pad there too
+    @Uat("HW-09")
+    @Test
+    fun aCharacterHalfWrittenDoesNotGoOnInThePagesNextBox() {
+        prefs.set(AppPrefs.getInstance().keyboard.handwritingPause, HandwritingPause.Slowest)
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+        open = KeyboardHarness(im = KeyboardHarness.PINYIN)
+        h.start(fieldId = -1) { it.setText("abc"); it.setSelection(3) }
+        draw(h.key("t"))
+        until("read") { inks().isNotEmpty() }
+        val pad = board().keyInkForTest!!.pad
+        h.api.calls.clear()
+        h.field.setText("")
+        h.restart()
+        assertEquals("the pad", 0, pad.finished.size)
+        assertEquals("given to the engine again", emptyList<String>(), inks().filter { it.endsWith("人)") })
     }
 
     // the engine's focus out puts in what it was given: what it read of the piece going on is taken back first, and given

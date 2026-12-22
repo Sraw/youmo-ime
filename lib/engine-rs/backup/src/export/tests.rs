@@ -575,7 +575,7 @@ fn on(mut ph: Phone, platform: Platform) -> Phone {
 
 const PLATFORMS: [Platform; 3] = [Platform::Android, Platform::Ios, Platform::Ohos];
 
-// @Uat("ST-402")
+// @Uat("ST-492")
 #[test]
 fn what_is_turned_off_is_off_on_the_next_phone_too() {
     for from in PLATFORMS {
@@ -597,7 +597,7 @@ fn what_is_turned_off_is_off_on_the_next_phone_too() {
     }
 }
 
-// @Uat("ST-402")
+// @Uat("ST-492")
 #[test]
 fn a_dictionary_turned_off_is_in_androids_backup_once() {
     let ph = with_some_off();
@@ -610,7 +610,7 @@ fn a_dictionary_turned_off_is_in_androids_backup_once() {
     inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
 }
 
-// @Uat("ST-402")
+// @Uat("ST-492")
 #[test]
 fn the_switches_of_the_built_in_tables_go_without_a_phrase() {
     let a = on(empty(), Platform::Ios);

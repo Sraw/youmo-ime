@@ -196,9 +196,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-14n [P2] Rime 词库里写成百分数的权重照常导入
 - **前提**：B0-设置，`rime-percent.dict.yaml`（Rime 表头，三个词，两行第三列是 `5%`、`80%` 这样的百分数，一行没有）已放到"下载"目录。
-- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。
-- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。
-- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）；设备上不跑。
+- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。删掉它，再导入一次，这次选"用户词库"，打开 **导入的词**，再打一遍。
+- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。导入用户词库时提示导入 3 个词，**导入的词** 里三个都在，「氪喵灯港」也打得出。
+- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）、Rust `a_share_in_percent_or_a_number_with_an_exponent_is_no_part_of_the_word`（用户词库那一遍）；设备上不跑。
 
 ### WD-14o [P1] 用户词库 10 万词的上限按导入的词总数算
 - **前提**：B0-设置，"下载"里有 `big-words.txt` 和 `user-99k.txt`（99,500 个六字词带拼音，生成法同 WD-14g，把 `100001` 换成 `99500`、文件名换成 `user-99k.txt`）。
@@ -638,3 +638,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **JVM**：Rust `an_act_the_disk_refused_is_not_said_to_be_done_and_is_taken_back_all_the_same`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
 - **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）。
+
+### WD-88 [P1] 屏蔽只在导入的词库里的词，重启后还屏蔽着
+- **前提**：B0；把只有 `痴饭 chi'fan 5` 一行的 `.txt` 导入用户词库。
+- **操作**：点 c h i f a n，长按「痴饭」选 **屏蔽**；杀掉进程再弹出键盘，再点 c h i f a n，展开看；在 **屏蔽的词** 里恢复它，再打；再屏蔽一次，再打。
+- **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。
+- **JVM**：Rust `an_imported_word_blocked_stays_so_over_a_restart_till_unblocked`；设备上手工跑。

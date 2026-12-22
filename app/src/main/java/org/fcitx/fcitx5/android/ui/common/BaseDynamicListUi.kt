@@ -6,9 +6,6 @@ package org.fcitx.fcitx5.android.ui.common
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -196,11 +193,6 @@ abstract class BaseDynamicListUi<T>(
         snackbar.show()
     }
 
-    private fun described(name: String, about: CharSequence?): CharSequence {
-        if (about.isNullOrEmpty()) return name
-        return SpannableStringBuilder(name).append('\n').append(about, RelativeSizeSpan(ABOUT_SIZE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-
     open fun updateFAB() {
         when (mode) {
             is Mode.ChooseOne -> {
@@ -212,11 +204,10 @@ abstract class BaseDynamicListUi<T>(
                     shouldShowFab = true
                     fab.show()
                     fab.setOnClickListener {
-                        val items = candidatesSource.map { candidate -> described(showEntry(candidate), mode.about(candidate)) }.toTypedArray()
+                        val items = candidatesSource.map { TwoLineItem(showEntry(it), mode.about(it)) }
                         AlertDialog.Builder(ctx)
                             .setTitle(R.string.add)
-                            .setItems(items) { _, which -> addItem(item = candidatesSource[which]) }
-                            .show()
+                            .showTwoLineItems(items) { addItem(item = candidatesSource[it]) }
                     }
                 }
             }
@@ -416,6 +407,3 @@ internal fun <T> removedTail(size: Int, removed: List<Pair<Int, T>>): List<T>? =
     if (removed.firstOrNull()?.first == size && removed.last().first - size == removed.lastIndex) removed.map { it.second } else null
 
 private const val LONG_TEXT_LINES = 4
-
-// the dialog's line under a name
-private const val ABOUT_SIZE = 0.8f

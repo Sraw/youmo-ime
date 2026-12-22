@@ -883,7 +883,7 @@ class PopupOverridesFragmentTest {
 
         // the long presses have the same room, and a save past it leaves the dialog open on what was typed
         @Test
-        @Uat("ST-403")
+        @Uat("ST-493")
         fun aLongPressPastWhatABackupRestoresIsRefused() {
             val lists = AppPrefs.getInstance().internal.keyLists
             val words = (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }

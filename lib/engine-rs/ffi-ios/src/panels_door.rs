@@ -157,7 +157,8 @@ impl From<Button> for BarButton {
 }
 
 /// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel. [more_only]: the menu key is ⋯ itself.
-/// [menu]: the menu key has the first slot, [left] after it.
+/// [menu]: the menu key has the first slot, [left] after it. [instead]: whose slot one more on the toolbar takes, None while
+/// one is free.
 #[derive(uniffi::Record)]
 pub struct BarSlots {
     pub cell: i32,
@@ -167,6 +168,7 @@ pub struct BarSlots {
     pub overflow: Vec<BarButton>,
     pub more_only: bool,
     pub menu: bool,
+    pub instead: Option<String>,
 }
 
 fn worked(stored: &str, works: &[String]) -> ToolbarConfig {
@@ -202,6 +204,7 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, m
         overflow: told(&s.overflow),
         more_only: layout.more_only(),
         menu: layout.menu,
+        instead: s.instead.map(|b| b.key().into()),
     }
 }
 
@@ -230,9 +233,18 @@ pub fn bar_press(stored: String, key: String) -> BarPress {
     BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
 }
 
+/// What a long press on a button of ⋯'s panel offers ([bar_press]'s choices, and `show`, onto the toolbar); of one no bar
+/// can have, `settings` alone.
+#[uniffi::export]
+pub fn bar_panel_choices(stored: String, key: String) -> Vec<String> {
+    let choices = ToolbarConfig::parse(&stored).panel_choices(Button::of_key(&key));
+    choices.iter().map(|c| c.key().into()).collect()
+}
+
 /// [stored] after [choice] on [key]; None where a pin leaves the bar, [row] wide in slots of about [preferred], less than
 /// two slots between its sides, counting the buttons this keyboard [works] with.
 #[uniffi::export]
+#[allow(clippy::too_many_arguments)]
 pub fn bar_edited(
     stored: String,
     works: Vec<String>,
@@ -241,9 +253,11 @@ pub fn bar_edited(
     row: i32,
     preferred: i32,
     menu: bool,
+    instead: Option<String>,
 ) -> Option<String> {
     let (button, choice) = (Button::of_key(&key)?, Choice::of_key(&choice)?);
-    let room = Room { row_px: row, preferred_px: preferred, menu };
+    let instead = instead.and_then(|b| Button::of_key(&b));
+    let room = Room { row_px: row, preferred_px: preferred, menu, instead };
     let has = |b: Button| works.iter().any(|w| w == b.key());
     ToolbarConfig::parse(&stored).edited(button, choice, room, has).map(|c| c.serialize())
 }
@@ -252,7 +266,7 @@ pub fn bar_edited(
 #[uniffi::export]
 pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
     let has = |b: Button| works.iter().any(|w| w == b.key());
-    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu }, has)
+    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu, instead: None }, has)
 }
 
 /// A finger moved [x] and [y] pt on the bar's empty middle: a swipe across, which opens or folds the toolbar.

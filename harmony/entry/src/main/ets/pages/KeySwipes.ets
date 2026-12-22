@@ -20,6 +20,7 @@ import { shownBoard } from '../ime/KeyRules';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
+import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
   commandGroupName, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
@@ -40,8 +41,6 @@ const TOO_LONG = '所有键设的滑动或长按字符加起来太长，备份�
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
-// PanelRoom's SYSTEM_ROW: where the system does not say, its row is this tall (vp)
-const SYSTEM_ROW = 45;
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
 const SHOWN_BOARDS: Record<string, string> = {
   'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'EnglishNine': 'nine',

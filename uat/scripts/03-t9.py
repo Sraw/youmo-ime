@@ -414,7 +414,7 @@ def t9102(d):
     seen = []
     nodes = [n for _, n in p.column(d)]
     size = max(n.b[3] - n.b[1] for n in nodes)
-    # at rest on the first item the next shows only in the bottom padding, which the column clips: that sliver is no half item
+    # at rest the next item shows only in the few pixels the whole ones leave over: that sliver is no half item
     sliver = max((n.b[3] - n.b[1] for n in nodes if n.b[3] - n.b[1] < size - 3), default=0)
     for items in (0.5, 2.5):
         col = p.column_node(d)

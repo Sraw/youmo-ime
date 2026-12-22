@@ -171,7 +171,7 @@ class RustBarTest {
                 7 -> rust.layoutSwitched(on)
                 8 -> rust.askNumberRow(on)
                 9 -> rust.inlineSuggestions(on)
-                10 -> rust.offer(worked, a)
+                10 -> rust.offer(worked, a, reported = false)
                 11 -> if (on) rust.dropCalculation() else rust.keyboardsRemade()
                 else -> (if (on) a else b).let { rust.cursorMoved(a, it) }
             }
@@ -278,6 +278,24 @@ class RustBarTest {
         assertTrue("on the toolbar every button has the menu", RustBarRules.toolbarPress("globe,|,hide", ToolbarButton.Globe).menu)
         assertFalse("🌐 pinned keeps its list of input methods", RustBarRules.toolbarPress("undo,|,globe", ToolbarButton.Globe).menu)
         assertTrue(RustBarRules.toolbarFits(pinned, 1080, 120, menu = true))
+    }
+
+    @Test
+    @Uat("TB-381")
+    fun thePanelsLongPressPutsAButtonOnTheToolbarInTheLastSlotWhereNoneIsFree() {
+        val stored = "undo,redo,|,hide"
+        assertEquals(listOf(Choice.PinLeft, Choice.PinRight, Choice.Remove, Choice.Settings), RustBarRules.panelChoices(stored, ToolbarButton.Redo))
+        assertEquals(listOf(Choice.PinLeft, Choice.PinRight, Choice.Show, Choice.Settings), RustBarRules.panelChoices(stored, ToolbarButton.Theme))
+        assertEquals("no button of the bar's", listOf(Choice.Settings), RustBarRules.panelChoices(stored, null))
+        fun slots(of: String) = RustBarRules.slots(RustBarRules.toolbar(of, everywhere), 500, 100)
+        val bare = "undo,-globe,|,hide"
+        assertEquals(null, slots(bare).instead)
+        val on = RustBarRules.toolbarEdited(bare, ToolbarButton.Theme, Choice.Show, 500, 100, menu = true)!!
+        assertEquals(listOf(ToolbarButton.Undo, ToolbarButton.Theme, ToolbarButton.More), slots(on).toolbar)
+        assertEquals(ToolbarButton.Theme, slots(on).instead)
+        val full = RustBarRules.toolbarEdited(on, ToolbarButton.Floating, Choice.Show, 500, 100, menu = true, instead = slots(on).instead)!!
+        assertEquals(listOf(ToolbarButton.Undo, ToolbarButton.Floating, ToolbarButton.More), slots(full).toolbar)
+        assertEquals(listOf(ToolbarButton.Theme), slots(full).overflow)
     }
 
     @Test

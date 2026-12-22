@@ -1470,6 +1470,10 @@ impl Session for TableSession<'_> {
         self.look_up.as_ref().filter(|l| l.on).map_or(0, |l| l.picks_held())
     }
 
+    fn keys_held(&self) -> usize {
+        self.look_up.as_ref().filter(|l| l.on).map_or(self.input.len(), |l| l.keys_held())
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.look_up.as_ref().filter(|l| l.on).and_then(|l| l.piece_held())
     }

@@ -377,7 +377,8 @@ export default function keySwipesHarnessTest() {
           h.type('zhong');
           h.swipe('w', 3);
           h.swipe('x', 2, -1.5);
-          h.swipe('e', 1.5, 1.5);
+          // ˋ from its lower end
+          h.swipe('n', -1.5, -1.5);
           // straight down: no tone, no key
           h.swipe('t', 0, 2);
           const toned = h.preedit();

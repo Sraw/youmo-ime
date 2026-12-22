@@ -3,6 +3,7 @@
 <resources>
     <string name="data_outdated_summary">新詞隨新版本發佈，點此去 Google Play 更新</string>
     <string name="voice_card_missing_detail">語音包是選用的，資源包頁有語音包下載頁的連結</string>
+    <string name="guide_welcome_body">離線使用，不連網。\n詞典和模型在資源包裡，文字包由 Google Play 下載並自動裝好。\n接下來幾步：啟用、選為預設、文字包、選中文輸入法。</string>
     <string name="guide_pack_body">%1$s\nGoogle Play 安裝完會接著下載文字包並自動裝好；這裡可以匯入別的版本。有語音包的話可以一起選。</string>
     <string name="play_pack_downloading">文字包下載中…</string>
     <string name="play_pack_downloading_percent">文字包下載中… %1$d%%</string>

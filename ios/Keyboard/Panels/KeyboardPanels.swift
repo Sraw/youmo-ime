@@ -262,7 +262,7 @@ final class KeyboardPanels {
     func flipFilterKind() {
         UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
         keys.statesChanged()
-        bar.showToneMark()
+        bar.showTonesSaid()
     }
 
     // MARK: the expanded page's bar

@@ -33,7 +33,7 @@ fn an_older_builds_places_do_not_take_the_new_ones() {
 }
 
 // Android's KEY_TEXT_MAX is the same number
-// @Uat("ST-403")
+// @Uat("ST-493")
 #[test]
 fn every_keys_swipes_and_lists_take_up_to_16384_bytes() {
     let defs = youmo_settings::schema();

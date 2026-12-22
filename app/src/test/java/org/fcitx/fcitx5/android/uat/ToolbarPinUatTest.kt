@@ -5,7 +5,9 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
+import android.view.View
 import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -132,6 +134,96 @@ class ToolbarPinUatTest {
         assertTrue(said.toString(), s(R.string.toolbar_too_narrow) in said)
         assertEquals(listOf(ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.KeySound),
             RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+    }
+
+    private fun cell(label: Int): View {
+        val name = KeyboardHarness.all(h.inputView).first { h.shown(it) && it is TextView && it.text.toString() == s(label) }
+        return generateSequence(name) { it.parent as? View }.first { it.hasOnClickListeners() }
+    }
+
+    private fun holdCell(label: Int): List<String> {
+        assertTrue("${s(label)} takes a long press", cell(label).performLongClick())
+        h.idle()
+        return menuTitles()
+    }
+
+    private fun panel() = ToolbarSpacingUatTest.panelEntries(h)
+
+    // read once: the notice is up a second and a half
+    private fun said(words: String) = h.noticeTexts().let { assertTrue(it.toString(), words in it) }
+
+    private fun undo() {
+        h.tap(KeyboardHarness.all(h.notice()!!.contentView).first { it is TextView && it.text.toString() == s(R.string.learning_undo) })
+        h.relayout()
+    }
+
+    // ten slots: 🌐 is the toolbar's fifth and has none; the panel stays open over each choice
+    @Test
+    @Uat("TB-381")
+    fun aLongPressInThePanelIsTheBarsMenu() {
+        prefs.set(toolbarButtons, "")
+        h.start()
+        expand()
+        val more = ToolbarSpacingUatTest.openMore(h)
+        assertEquals(s(R.string.toolbar_globe), more.first())
+        val onIt = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_remove, R.string.toolbar_settings).map(::s)
+        val offIt = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_show, R.string.toolbar_settings).map(::s)
+        assertEquals("not its list of input methods", onIt, holdCell(R.string.toolbar_globe))
+        for (own in listOf(R.string.input_method_options, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent)) {
+            assertEquals(s(own), offIt, holdCell(own))
+        }
+        assertEquals("no button of the bar's", listOf(s(R.string.toolbar_settings)), holdCell(R.string.virtual_keyboard))
+        assertEquals(offIt, holdCell(R.string.theme))
+
+        h.menuPick(s(R.string.toolbar_show))
+        val instead = h.service.getString(R.string.toolbar_shown_instead, s(R.string.clipboard))
+        said(instead)
+        h.relayout()
+        assertEquals("the panel open still, the one it took the slot of in it", listOf(s(R.string.clipboard), s(R.string.toolbar_globe)), panel().take(2))
+        undo()
+        assertEquals(more, panel())
+
+        holdCell(R.string.toolbar_globe)
+        h.menuPick(s(R.string.toolbar_remove))
+        said(s(R.string.toolbar_removed))
+        h.relayout()
+        assertFalse(panel().toString(), s(R.string.toolbar_globe) in panel())
+        undo()
+        assertEquals(more, panel())
+
+        holdCell(R.string.theme)
+        h.menuPick(s(R.string.toolbar_pin_left))
+        said(s(R.string.toolbar_pinned_left))
+        assertEquals(listOf(ToolbarButton.Theme), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+        h.relayout()
+        assertEquals("pinned, still in its own place here", s(R.string.toolbar_unpin), holdCell(R.string.theme)[1])
+    }
+
+    @Test
+    @Uat("TB-381")
+    fun aPinFromThePanelTheBarHasNoRoomForIsRefused() {
+        val stored = "undo,redo,cursor_move,clipboard,globe,|,emoji,handwriting,voice,hide,|,floating,input_method_settings,key_sound"
+        prefs.set(toolbarButtons, stored)
+        h.start()
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
+        holdCell(R.string.theme)
+        h.menuPick(s(R.string.toolbar_pin_right))
+        said(s(R.string.toolbar_too_narrow))
+        assertEquals(stored, toolbarButtons.getValue())
+    }
+
+    @Test
+    @Uat("TB-381")
+    fun aScreenReaderNamesThePanelsLongPress() {
+        prefs.set(toolbarButtons, "")
+        h.start()
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
+        fun named(label: Int) = cell(label).createAccessibilityNodeInfo().actionList
+            .single { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK }.label?.toString()
+        assertEquals(s(R.string.toolbar_move), named(R.string.theme))
+        assertEquals(s(R.string.toolbar_settings), named(R.string.virtual_keyboard))
     }
 
     @Test

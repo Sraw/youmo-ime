@@ -450,7 +450,7 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
 }
 
 // key_lists' room is its own: 26 letters' long presses alone fill it, no swipe set
-// @Uat("ST-403")
+// @Uat("ST-493")
 #[test]
 fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
     let mut p = page(fresh());

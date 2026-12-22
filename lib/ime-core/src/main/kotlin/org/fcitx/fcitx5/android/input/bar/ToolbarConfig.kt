@@ -74,7 +74,7 @@ data class ToolbarConfig(val items: List<Item>) {
     enum class Place { Toolbar, Left, Right }
 
     /** What a long press on a button offers (the crate's `Choice`, by ordinal). */
-    enum class Choice { PinLeft, PinRight, Unpin, Remove, Settings }
+    enum class Choice { PinLeft, PinRight, Unpin, Remove, Settings, Show }
 
     sealed interface Item {
         data class Button(val button: ToolbarButton, val shown: Boolean) : Item
@@ -109,8 +109,14 @@ data class ToolbarConfig(val items: List<Item>) {
         val moreOnly: Boolean get() = menu && toolbar.all { it == ToolbarButton.More }
     }
 
-    /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
-    data class Slots(val count: Int, val cellPx: Int, val toolbar: List<ToolbarButton>, val overflow: List<ToolbarButton>)
+    /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order; [instead]: whose slot one more takes, null while one is free. */
+    data class Slots(
+        val count: Int,
+        val cellPx: Int,
+        val toolbar: List<ToolbarButton>,
+        val overflow: List<ToolbarButton>,
+        val instead: ToolbarButton? = null,
+    )
 
     /** A long press on a button where it is: the menu of [choices], or ([menu] false) the button's own. */
     data class Press(val place: Place, val menu: Boolean, val choices: List<Choice>)

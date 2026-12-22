@@ -77,7 +77,7 @@ final class BackupTests: XCTestCase {
         return out
     }
 
-    // @Uat("ST-403")
+    // @Uat("ST-493")
     func testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes() {
         let lacks = ["key_lists", "scroll_lists", "dark_mode_theme"].map {
             BackupLacks(kind: .settings, why: $0 == "dark_mode_theme" ? .themeMissing : .badValue, what: $0)

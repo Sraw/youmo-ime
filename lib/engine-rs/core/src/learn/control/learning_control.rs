@@ -246,7 +246,9 @@ impl LearningControl {
         } else {
             minute.wrapping_sub(span.minutes())
         };
-        let cut = from.max(log.state().cut).max(log.state().restored_minute);
+        // one still to come was written with the clock ahead: what is typed since it was put right is before it
+        let passed = |m: i32| if m <= minute { m } else { i32::MIN };
+        let cut = from.max(passed(log.state().cut)).max(passed(log.state().restored_minute));
         // a rewrite sure to fail must not delete backups first
         log.check_rewrites()?;
         locked(&self.acts).last = None;

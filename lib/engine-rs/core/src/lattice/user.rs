@@ -70,6 +70,11 @@ pub trait UserWords {
         false
     }
 
+    /// Whether [text] is blocked in any reading, for one whose id the asker does not have.
+    fn blocks_text(&self, _text: &[u16]) -> bool {
+        false
+    }
+
     /// [word]'s syllables as the user typed it while still their choice (typed or added); None if never,
     /// imported-only, or forgotten.
     fn reading(&self, _word: i32) -> Option<Vec<i32>> {

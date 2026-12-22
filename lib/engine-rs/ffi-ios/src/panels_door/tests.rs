@@ -95,15 +95,31 @@ fn a_long_press_tells_its_place_and_pins_what_fits() {
     let press = bar_press(String::new(), "clipboard".into());
     assert_eq!((press.place.as_str(), press.menu), ("toolbar", true));
     assert_eq!(press.choices, ["pin_left", "pin_right", "remove", "settings"]);
-    let pinned = bar_edited(String::new(), works.clone(), "globe".into(), "pin_left".into(), 393, 44, true).unwrap();
+    let pinned =
+        bar_edited(String::new(), works.clone(), "globe".into(), "pin_left".into(), 393, 44, true, None).unwrap();
     let press = bar_press(pinned.clone(), "globe".into());
     assert_eq!((press.place.as_str(), press.menu), ("left", false), "its own long press: the list of input methods");
     assert!(bar_fits(pinned.clone(), works.clone(), 393, 44, true));
     // 9 slots of 44 in 393: the menu key, 🌐, 表情 语音 ⌄ (手写 is not here), two between: two more fit, not three
-    let two = bar_edited(pinned, works.clone(), "undo".into(), "pin_left".into(), 393, 44, true).unwrap();
-    let three = bar_edited(two.clone(), works.clone(), "redo".into(), "pin_right".into(), 393, 44, true).unwrap();
-    assert_eq!(bar_edited(three, works.clone(), "clipboard".into(), "pin_left".into(), 393, 44, true), None);
+    let two = bar_edited(pinned, works.clone(), "undo".into(), "pin_left".into(), 393, 44, true, None).unwrap();
+    let three = bar_edited(two.clone(), works.clone(), "redo".into(), "pin_right".into(), 393, 44, true, None).unwrap();
+    assert_eq!(bar_edited(three, works.clone(), "clipboard".into(), "pin_left".into(), 393, 44, true, None), None);
     assert!(bar_swiped_across(-40.0, 5.0, 30.0) && !bar_swiped_across(10.0, 0.0, 30.0));
+}
+
+// @Uat("TB-381")
+#[test]
+fn the_panels_long_press_offers_the_toolbar_where_it_has_a_slot() {
+    let stored = "undo,|,hide";
+    let choices = |key: &str| bar_panel_choices(stored.into(), key.into());
+    assert_eq!(choices("undo"), ["pin_left", "pin_right", "remove", "settings"]);
+    assert_eq!(choices("habits"), ["pin_left", "pin_right", "show", "settings"]);
+    let works = ["undo", "habits", "hide"].map(String::from).to_vec();
+    let instead = |row| bar_slots(stored.into(), works.clone(), row, 44, false).instead;
+    let show =
+        |row| bar_edited(stored.into(), works.clone(), "habits".into(), "show".into(), row, 44, true, instead(row));
+    assert!(show(393).unwrap().starts_with("undo,"));
+    assert!(show(176).unwrap().starts_with("habits,undo,"), "in the slot of the last, which goes to the panel");
 }
 
 #[test]

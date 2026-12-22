@@ -255,6 +255,9 @@ fn traits(token: &str) -> EditorTraits {
         shows_lines: b(11),
         is_short_message: b(12),
         is_plain_text: b(13),
+        // not in the golden files
+        no_suggestions: false,
+        takes_content: false,
         number: match p[1] {
             "N" => Some(NumberKind::Number),
             "P" => Some(NumberKind::Phone),

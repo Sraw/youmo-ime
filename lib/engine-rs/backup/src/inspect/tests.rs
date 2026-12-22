@@ -1207,7 +1207,7 @@ fn on_one_off(owns: &[&str], items: Vec<Item>, entries: &[(&str, &[u8])]) -> (Ve
     (quick(&ph), p)
 }
 
-// @Uat("ST-402")
+// @Uat("ST-492")
 #[test]
 fn a_backup_that_does_not_know_the_switches_leaves_the_phones() {
     let (item, entry) = (it("quickphrase", "data/quickphrase.d/"), ("data/quickphrase.d/mine.mb", &b"a b"[..]));

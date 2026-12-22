@@ -8,7 +8,7 @@ use youmo_board::card_nav::{self, CardNav, Focus, Head, Shows};
 use youmo_board::code_row;
 use youmo_board::finger_menu::{InputMethodMenu, MenuRow};
 use youmo_board::im_keyboards::Layout;
-use youmo_board::keyboard_sizes::{self as sizes, KeyboardSizes, Room, Setting};
+use youmo_board::keyboard_sizes::{self as sizes, Bottom, BottomChoice, KeyboardSizes, Room, Setting, bottom_choice};
 use youmo_board::notice::{ChipTyping, Cover, NoticeState};
 use youmo_board::notice_place::{self as place, Chip, Docked, Frame, Place, Slide};
 use youmo_engine::learn::control::learning_op::{BlockScope, Menu, MenuItem, OnCandidate, Why, WordKind};
@@ -281,7 +281,13 @@ impl Figures<'_> {
             bottom_padding: self.setting(),
             bottom_flush: self.flag(),
             theme: ThemeSizes { height: self.twin(), side_padding: self.twin(), bottom_padding: self.twin() },
+            bottom_over: self.over(),
         }
+    }
+
+    /// Upright and turned; -1 where there is none.
+    fn over(&mut self) -> [Option<i32>; 2] {
+        [self.int(), self.int()].map(|dp| (dp >= 0).then_some(dp))
     }
 
     fn layout(&mut self) -> Layout {
@@ -346,7 +352,7 @@ fn worked(op: jint, f: &mut Figures) -> [f64; 3] {
         10 => one(f.sizes().percent_height_px(f.int(), f.int(), f.flag())),
         11 => one(f.sizes().side_padding_dp(f.flag())),
         12 => one(f.sizes().bottom_padding_dp(f.flag())),
-        13 => flag(f.sizes().flush()),
+        13 => flag(f.sizes().flush(f.flag())),
         14 => flag(f.sizes().compact()),
         15 => {
             let requested = f.int();
@@ -360,6 +366,21 @@ fn worked(op: jint, f: &mut Figures) -> [f64; 3] {
             let at = place::StripPlace { x: f.int(), y: f.int(), below: f.flag() };
             let top = place::label_top(&at, f.int(), f.int(), &f.frame(), f.int(), &f.frame());
             [i32::from(top.is_some()).into(), top.unwrap_or(0).into(), 0.0]
+        }
+        100 => {
+            let Bottom { under, over } = f.sizes().bottom_px(f.flag(), f.int(), f.next() as f32);
+            [under.into(), over.into(), 0.0]
+        }
+        101 => one(f.sizes().from_edge_dp(f.flag(), f.next())),
+        103 => one(f.sizes().kept_over_dp(f.flag()).unwrap_or(-1)),
+        102 => {
+            let setting = Setting { follow: f.flag(), portrait: f.int(), landscape: f.int() };
+            one(match bottom_choice(&setting, f.flag(), f.over()) {
+                BottomChoice::Theme => 0,
+                BottomChoice::Flush => 1,
+                BottomChoice::Own => 2,
+                BottomChoice::Step(i) => 3 + i as i32,
+            })
         }
         _ => {
             let two = f.flag();
@@ -399,7 +420,7 @@ pub(crate) unsafe fn figured(
 /// As [figured].
 pub(crate) unsafe extern "system" fn figure(env: *mut JNIEnv, _: jclass, op: jint, values: jdoubleArray) {
     let answer = |f: &mut Figures| match op {
-        0..20 => {
+        0..20 | 100..=103 => {
             let [a, b, c] = worked(op, f);
             [a, b, c, 0.0, 0.0, 0.0]
         }

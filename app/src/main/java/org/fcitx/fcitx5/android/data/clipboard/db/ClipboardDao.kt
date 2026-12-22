@@ -55,6 +55,9 @@ interface ClipboardDao {
     @Query("SELECT MAX(timestamp) FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=1")
     suspend fun newestFavoriteTimestamp(): Long?
 
+    @Query("SELECT MAX(timestamp) FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0")
+    suspend fun newestRecentTimestamp(): Long?
+
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0 AND deleted=0 ORDER BY timestamp DESC")
     fun recentEntries(): PagingSource<Int, ClipboardEntry>
 

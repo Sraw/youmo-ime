@@ -48,6 +48,7 @@ class SceneKey(
     private var repeatAction: ((KeyHandle) -> Unit)? = null
     private var doubleTapAction: ((KeyHandle) -> Unit)? = null
     override var gestureListener: ((KeyHandle, KeyGesture.Event) -> Boolean)? = null
+    override var cancelListener: (() -> Unit)? = null
 
     override val keyWidth get() = frame.width()
     override val keyHeight get() = frame.height()
@@ -160,7 +161,10 @@ class SceneTouch(
             key.touch(cell, action, event.getX(pointerIndex), event.getY(pointerIndex), event.getPointerId(pointerIndex), event.eventTime)
         }
 
-        override fun cancel() = key.keyGesture.cancelGestures()
+        override fun cancel() {
+            key.keyGesture.cancelGestures()
+            key.cancelListener?.invoke()
+        }
     }
 
     fun keyOf(node: KeyNode): SceneKey? = keyFor(node)

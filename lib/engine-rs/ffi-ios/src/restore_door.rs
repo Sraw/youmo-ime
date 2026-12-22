@@ -175,7 +175,7 @@ mod tests {
     }
 
     // left out here, the backup would have the setting's default, which a restore puts over what the user has
-    // @Uat("ST-403")
+    // @Uat("ST-493")
     #[test]
     fn a_value_no_backup_may_have_is_handed_on_for_it_to_refuse() {
         let root: Value = serde_json::from_str(&backup_settings(stored())).unwrap();

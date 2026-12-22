@@ -193,9 +193,10 @@ impl IdleBar {
         self.has.inline_suggestion = present;
     }
 
-    /// Offered till the cursor leaves `at`, the sum's end (its `=` where typed).
-    pub fn offer(&mut self, worked: Worked, at: i32) {
-        self.calculation = Some(CalculationOffer::new(worked, at));
+    /// Offered till the cursor leaves `at`, the sum's end (its `=` where typed). `reported`: the field told its cursor
+    /// there before the sum was read, so what it tells next is a move, never a late report.
+    pub fn offer(&mut self, worked: Worked, at: i32, reported: bool) {
+        self.calculation = Some(CalculationOffer::new(worked, at, reported));
     }
 
     /// False where none was offered.
@@ -236,6 +237,19 @@ pub fn clip_preview(text: &str, masked: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sum_read_after_its_report_goes_with_the_first_deletion() {
+        let sum = || Worked { result: "6".into(), sum: "3+3".encode_utf16().collect() };
+        let mut bar = IdleBar::default();
+        bar.offer(sum(), 3, false);
+        assert!(!bar.cursor_moved(2, 2), "a late report of the key before");
+        assert!(!bar.cursor_moved(3, 3));
+        assert!(bar.cursor_moved(2, 2));
+        bar.offer(sum(), 3, true);
+        assert!(!bar.cursor_moved(3, 3), "told twice");
+        assert!(bar.cursor_moved(2, 2));
+    }
 
     #[test]
     fn a_swipe_across_the_empty_bar_opens_the_toolbar_and_folds_it_again() {

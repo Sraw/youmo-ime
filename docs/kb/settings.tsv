@@ -70,7 +70,7 @@ SETTING	pref:english_keyboard@keyboard-us	键盘	屏幕上打英文用的键盘�
 VALUE	value:english_keyboard=Full@keyboard-us	全键盘		输入法 › 英文 › 键盘	
 VALUE	value:english_keyboard=NineKeys@keyboard-us	九键		输入法 › 英文 › 键盘	九宫格|T9
 VALUE	value:english_keyboard=Custom@keyboard-us	自定义布局		输入法 › 英文 › 键盘	
-SETTING	pref:t9_english_typing@keyboard-us	九键英文打法	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按	输入法 › 英文 › 九键	
+SETTING	pref:t9_english_typing@keyboard-us	九键英文打法	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按	输入法 › 英文 › 九键	
 VALUE	value:t9_english_typing=Predictive@keyboard-us	预测		输入法 › 英文 › 九键 › 九键英文打法	
 VALUE	value:t9_english_typing=MultiTap@keyboard-us	连按		输入法 › 英文 › 九键 › 九键英文打法	
 SETTING	pref:t9_multi_tap@keyboard-us	连按选字母	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	输入法 › 英文 › 九键	
@@ -96,7 +96,7 @@ SETTING	pref:StrokeMode	笔画筛选方式	画的笔画对第一个字的笔顺�
 VALUE	value:StrokeMode=Head	首字笔顺		通用输入 › 所有输入法 › 笔画筛选方式	
 VALUE	value:StrokeMode=PerChar	逐字（每字一笔）		通用输入 › 所有输入法 › 笔画筛选方式	
 SETTING	pref:auto_pairs	括号和引号成对输入，光标停在中间		通用输入 › 所有输入法	
-SETTING	pref:enter_sends	回车键直接发送	只管回车本来是换行的多行框。框自己带「发送」的（短信）：回车直接发送，键上显示「发送」。微信、QQ 和短消息类型的框：回车当成实体键盘的回车发过去，应用认它就发送，不认照样换行（键上还是回车）。要换行就长按回车；打着拼音时第一下回车照旧把字母上屏	通用输入 › 所有输入法	
+SETTING	pref:enter_sends	回车键直接发送	聊天时点回车直接发送。支持 QQ、Telegram 和微信，其他应用的支持可能不完全。长按回车换行	通用输入 › 所有输入法	
 SETTING	pref:addresses	网址和邮箱	网址框、邮箱框里候选栏给的建议	通用输入 › 所有输入法	
 SETTING	pref:handwriting_pause	停笔多久算写完一个字	停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长	通用输入 › 手写	
 VALUE	value:handwriting_pause=Fastest	很短（0.3 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
@@ -196,9 +196,10 @@ VALUE	value:keyboard_height_level=3	标准		外观 › 大小 › 键盘高度
 VALUE	value:keyboard_height_level=5	很高		外观 › 大小 › 键盘高度	
 SETTING	pref:keyboard_side_padding_level	键盘两侧边距		外观 › 大小	
 VALUE	value:keyboard_side_padding_level=0	跟随主题		外观 › 大小 › 键盘两侧边距	
-SETTING	pref:keyboard_bottom_padding_level	键盘底部边距		外观 › 大小	
+SETTING	pref:keyboard_bottom_padding_level	键盘底部边距		外观 › 大小	太低|够不到|抬高键盘
 VALUE	value:keyboard_bottom_padding_level=0	跟随主题		外观 › 大小 › 键盘底部边距	
 VALUE	value:keyboard_bottom_padding_level=1	贴底		外观 › 大小 › 键盘底部边距	
+VALUE	value:keyboard_bottom_padding_level=2	自己调		外观 › 大小 › 键盘底部边距	
 SETTING	pref:code_row_style	编码行		外观 › 大小	拼音显示在哪|拼音在输入框
 VALUE	value:code_row_style=Embedded	嵌在键盘里		外观 › 大小 › 编码行	
 VALUE	value:code_row_style=Floating	浮在键盘上方		外观 › 大小 › 编码行	

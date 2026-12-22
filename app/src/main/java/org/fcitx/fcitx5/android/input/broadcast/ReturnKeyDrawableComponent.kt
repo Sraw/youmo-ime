@@ -55,7 +55,7 @@ class ReturnKeyDrawableComponent :
             else -> null
         }
 
-        /** [enterSends]: 回车键直接发送 on, whose declared send the key shows over a new line; a hardware Return may still type one, so not that. */
+        /** [enterSends]: 回车键直接发送 on, whose sure send (declared, or a known chat box's) the key shows over a new line; a hardware Return may still type one, so not that. */
         fun appearanceFromEditorInfo(info: EditorInfo, enterSends: Boolean = false): ReturnKeyAppearance {
             val traits = info.toEditorTraits()
             val send = if (enterSends) RustEditing.returnSends(traits, info.packageName.orEmpty()) else null
@@ -86,13 +86,19 @@ class ReturnKeyDrawableComponent :
 
     fun updateDrawableOnEditorInfo(info: EditorInfo) {
         actionAppearance = appearanceFromEditorInfo(info, AppPrefs.getInstance().keyboard.enterSends.getValue())
-        if (appearance == actionAppearance) return
-        appearance = actionAppearance
-        broadcaster.onReturnKeyDrawableUpdate(appearance)
+        update()
     }
 
     fun updateDrawableOnPreedit(preeditEmpty: Boolean) {
-        val new = if (preeditEmpty) actionAppearance else ReturnKeyAppearance.Composing
+        typing = !preeditEmpty
+        update()
+    }
+
+    // a field may start under a code kept (a fold, a style changed)
+    private var typing = false
+
+    private fun update() {
+        val new = if (typing) ReturnKeyAppearance.Composing else actionAppearance
         if (appearance == new) return
         appearance = new
         broadcaster.onReturnKeyDrawableUpdate(appearance)

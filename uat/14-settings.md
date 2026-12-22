@@ -193,14 +193,27 @@
 
 ### ST-11 [P1] 两侧边距、底部边距
 - **前提**：B0-设置，**大小与样式**。
-- **操作**：**键盘两侧边距** 选"宽"，**键盘底部边距** 选"多"；回测试页看。
+- **操作**：**键盘两侧边距** 选"宽"，**键盘底部边距** 选"自己调"、竖屏调到 70；回测试页看。
 - **预期**：键盘左右和下面多出空白，键变窄、整体上移。
-- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距多时下面留白）；设备上不跑。
+- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距自己调到 70 时键离底边 70 dp）；设备上不跑。
 
 ### ST-39 [P1] 底部边距：贴底
 - **前提**：B0-设置，**大小与样式**；系统导航栏（手势条或三键）在。
-- **操作**：**键盘底部边距** 选"贴底"，看本页预览键盘下方；回测试页看；再选回"无"，看预览。
-- **预期**："贴底"时键盘不再给导航栏留位置，整体下移导航栏那么高（三键导航时最下一排键被导航栏盖住，是这一项的代价）；本页预览键盘下方也少了导航栏那么高的空白；选回"无"后键盘回到原位，预览下方的空白回来。
+- **操作**：**键盘底部边距** 选"贴底"，看本页预览键盘下方；回测试页看；再选回"跟随主题"，看预览。
+- **预期**："贴底"时键盘不再给导航栏留位置，整体下移导航栏那么高（三键导航时最下一排键被导航栏盖住，是这一项的代价）；本页预览键盘下方也少了导航栏那么高的空白；选回"跟随主题"后键盘回到原位，预览下方的空白回来。预览下方的空白和测试页里键盘下方的一样高（三键、手势条、手势条隐藏）。
+- **JVM**：`KeyboardAreaTest.thePreviewLeavesTheRoomTheKeyboardsOwnWindowWasTold`、`aBarReportedBeforeTheNavigationChangedIsNoGuide`；`ImeRoomViewTest.theKeyboardTellsTheSettingsPageOfTheBarUnderIt`（预览用键盘窗口最近一次收到的导航栏高度，导航方式变了就不再用）。
+
+### ST-402 [P1] 底部边距：自己调
+- **前提**：B0-设置，**大小与样式**；系统导航栏在。
+- **操作**：**键盘底部边距** 选"自己调"：先不动滑块看两个数；竖屏拖到 80，看预览，点取消；再进来拖到 80，点确定；回测试页看，横过来看，再转回来；键盘开着时在系统设置里换导航方式（三键、手势），回来看；单手、分体、悬浮各看一次；再进"自己调"点 **默认**。
+- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；一条都没拖就点确定，横竖键盘都不动；确定后竖屏的键离屏幕底边 80 dp，没拖过的横屏还在原处；横着打开这个对话框能上下滚、两条滑块都够得着；平板和展开的折叠屏上写着竖着、横着都用「横屏」那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。
+- **JVM**：`BottomPaddingPreferenceTest.theSlidersStartAtTodaysPlaceAndWriteOnlyOnOk`、`nothingMovedNothingMoves`、`theWayUpWhoseSliderWasNotMovedStaysWhereItIs`、`turnedTheLandscapeSliderStartsWhereTheKeysAre`、`onAWideScreenTheDialogSaysWhichSliderActs`、`theDialogScrollsAndEachSliderSaysWhichItIsAndWhere`；`KeyboardAreaTest.theSlidersStartWhereTheKeysAre`、`onAWideScreenEachSliderStartsAtItsOwnNumber`、`theSliderOfTheOtherWayUpStartsOverTheBarSeenThere`、`aDraggedSliderShowsInThePreviewAndIsNotKept`；`ImeRoomViewTest.fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar`（全键盘、单手，导航栏 48、24、0 dp）；`ThemePrefsTest.theBottomPaddingIsFlushOrTheUsersOwnDistance`；board `keyboard_sizes`。
+
+### ST-403 [P1] 底部边距：以前选的无、少、多
+- **前提**：装 0.7.3，**键盘底部边距** 选"多"，量键盘位置。
+- **操作**：覆盖安装这一版，看键盘和设置；再选"贴底"。没改过这一项的手机也覆盖安装一次。
+- **预期**：键盘位置和升级前一样；设置里写"以前选的：多"。选了"贴底"后列表里不再有它。没改过的是"跟随主题"，键盘不动。这一版的备份恢复到 0.7.3：自己调的位置一样，设置里显示成最近的一档。
+- **JVM**：`ImeRoomViewTest.whatOlderVersionsStoredStaysWhereItWas`；`BottomPaddingPreferenceTest.anOldStepIsNamedTillAnotherIsPicked`。
 
 ### ST-12 [P1] 按键边框、间距、圆角跟着主题
 - **前提**：B0-设置；"下载"里有两个主题文件，都从仓库的测试主题做：解开 `web/theme-maker/test/testdata/from-app.theme`，把 `from-app.json` 里的 `name` 和所有文件名里的 `from-app` 都换成新名字（json 里对文件的引用一起换；两个主题有同名文件时后导入的被拒），json 也改成 `<新名字>.json`，按下面改字段，再把这些文件放在 zip 顶层打包成 `<新名字>.theme`（例如 `python3 -c` 里用 `zipfile` 读改写，和 `uat/scripts/14-settings.py` 的 `push_theme` 一样）。`flat.theme`：`keys.blocks` 改成 `false`；`loose-square.theme`：`keys.blocks` 留 `true`，`keys.gap` 四项都改成 24（最大），`keys.radiusDp` 改成 0。
@@ -481,10 +494,10 @@
 - **预期**：打开外观，在「主题」页签上，Pixel 那张主题滚到看得见的地方闪一下；用着的主题没变。
 - **JVM**：`SettingsMenuUatTest.aBuiltInThemeIsFoundByItsName`、`SettingsPagesTest.everyBuiltInThemeIsRevealed`（四个内置主题都找得到、都闪得出来）；设备上也跑。
 
-### ST-248 [P1] 按键页：两条链接在最上面，下面分三组，没有语音的设置
+### ST-248 [P1] 按键页：三条链接在最上面，下面分三组，没有语音的设置
 - **前提**：B0-设置。
 - **操作**：打开 **按键**，从上往下看一遍；把系统语言换成英文再打开 **按键** 看一次，回测试页看键盘；换回中文再看键盘。
-- **预期**：最上面是两条链接行 **按键字符和快捷键**、**工具栏按钮**；下面三组：**键面**（按键时弹出显示字符、中文键盘字母大小写），**长按和滑动**（长按延迟、滑动方向、滑动图标位置、打字时不触发编辑类滑动），**空格和语言键**（长按空格、滑动空格移动光标、显示语言切换键）。页上没有语音的设置（说话时暂停播放、句末句号、语音写法、语音包都在 **语音输入** 页）。英文下顺序一样。两次换语言后键上的字、空格上的字和换之前一样居中，没有被截断或偏到一边。
+- **预期**：最上面是三条链接行 **按键字符和快捷键**、**工具栏按钮**、**手势**；下面三组：**键面**（按键时弹出显示字符、中文键盘字母大小写），**长按和滑动**（长按延迟、滑动方向、滑动图标位置、打字时不触发编辑类滑动），**空格和语言键**（长按空格、滑动空格移动光标、显示语言切换键）。页上没有语音的设置（说话时暂停播放、句末句号、语音写法、语音包都在 **语音输入** 页）。英文下顺序一样。两次换语言后键上的字、空格上的字和换之前一样居中，没有被截断或偏到一边。
 - **JVM**：`SceneMeasurerLanguageTest.anotherLanguageMeasuresAnew`（换了语言，键上的字重新量）、`KeysSettingsGroupsTest.inChineseTheLinksOnTopThenThreeGroups`、`.inEnglishTheSame`（两种语言下的组和行序，页上没有语音的行）；设备上跑中文的组和行序，换语言只在 JVM 上断言。
 
 ### ST-250 [P1] 语音输入页：没有语音包时卡片说明、设置灰掉，导入后马上能用；搜旧名找得到
@@ -2054,15 +2067,21 @@
 - **预期**：打开的就是那一页，不是盖在上面的首页；返回到首页。③ 里键盘弹出后，标题、「取消」「确定」都在屏幕里，内容缩在键盘上方。
 - **ArkTS**：`AskedPage.test.ets`（先后顺序、连要两次只开一页）。
 
-### ST-402 [P1] 关掉的词库、快速输入的开关和使用顺序跟着备份走，换平台也一样
+### ST-492 [P1] 关掉的词库、快速输入的开关和使用顺序跟着备份走，换平台也一样
 - **前提**：B0-设置，导入两个词库。
 - **操作**：关掉其中一个词库；**快速输入** 里加两条、用一次第二条、关掉「emoji」和「latex」两张自带的表；**备份全部**；在一台全新的手机上从它恢复，三个平台两两各来一次。再从一份 0.7.3 做的备份恢复到关了「emoji」的手机上。
 - **预期**：两个词库都在，关着的还是关着；快速输入里两条都在、用过的那条排前面，「emoji」「latex」关着、第三张开着。没有自己的条目、只关了自带表的，开关也带过去。0.7.3 的备份里没有这些开关，手机上的不动。
 - **JVM**：Rust `backup` 的 `what_is_turned_off_is_off_on_the_next_phone_too`、`the_switches_of_the_built_in_tables_go_without_a_phrase`、`a_backup_that_does_not_know_the_switches_leaves_the_phones`、`a_dictionary_turned_off_is_in_androids_backup_once`；设备上不跑。
 
-### ST-403 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
+### ST-493 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：给 20 个以上的字母键的长按各加十条五个字的短语；**备份全部**，在一台全新的手机上恢复。再一直加，直到「确定」时提示。
 - **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
 - **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_16384_bytes`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的单测 BackupTests `testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes`。
+
+### ST-491 [P2] 添加输入法的框：一个输入法一行，名字挨着自己的说明
+- **前提**：B0-设置，只有拼音。
+- **操作**：**输入法**，点右下角 **+**，看列表；点「笔画」。再把系统字体调到最大、手机横过来，点 **+** 看。
+- **预期**：每个输入法自成一行，名字在上，说明紧挨在下面，小一号、灰一点；行和行之间空得比名字和说明之间多，一眼分得出说明是谁的；按下时整行变色；点「笔画」就添加笔画。放不下时能滚动，右边一直有滚动条，最后一行下面留着空。读屏一行念一次，先名字后说明。**新增主题**、**新增布局** 的菜单、按键编辑器的 **插入变量** 和用户词库的 **导入的词** 里的行也是这样。
+- **JVM**：`TwoLineItemTest`（行的文字、高度、间距和颜色，点一行添加的是它，横屏大字时滚动条不隐去）；设备上不跑。

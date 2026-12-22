@@ -56,15 +56,17 @@ pub fn pending(root: &dyn UserFiles) -> Vec<(Arc<dyn UserFiles>, i64)> {
     out
 }
 
-/// Every stash in [user_dir] deleted, for a clear of everything: merged after, one would bring back what was cleared.
-/// An error if one stays.
+/// Every stash in [user_dir] deleted, for a clear of everything: merged after, one would bring back what was cleared,
+/// and the one set aside is learning no page lists. An error if one stays, the others deleted all the same.
 pub fn drop_pending(user_dir: &dyn UserFiles) -> io::Result<()> {
-    for (dir, _) in pending(&*user_dir.dir(DIR)) {
+    let stashes = pending(&*user_dir.dir(DIR)).into_iter().map(|(dir, _)| dir);
+    let mut dropped = Ok(());
+    for dir in stashes.chain([user_dir.dir(UNREADABLE)]) {
         if !dir.delete_all() && dir.exists() {
-            return Err(io::Error::other(format!("cannot delete {}", dir.path())));
+            dropped = Err(io::Error::other(format!("cannot delete {}", dir.path())));
         }
     }
-    Ok(())
+    dropped
 }
 
 // Kotlin's toLongOrNull for the names the app gives: a sign, then decimal digits

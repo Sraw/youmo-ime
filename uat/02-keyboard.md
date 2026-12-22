@@ -223,7 +223,7 @@
 - **前提**：B0-英文，在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 o k；手指按在 h 上，不抬手依次划过 e、l、o，在 o 上抬起；接着划 w-o-r-l-d；点候选栏里另一个词（例如第二个）；再划一次 h-e-l-l-o，点 ⌫；再划一次 h-e-l-l-o，打一个逗号 `,`。
 - **预期**：划的时候键盘上画出手指走过的线；第一次抬手后框里是「ok hello 」（ok 像按了空格那样先上屏），候选栏是它可能的其他词；划 world 后是「ok hello world 」（中间只有一个空格）；点候选后刚上屏的 world 换成那个词；再划出 hello 后点一下 ⌫，整个 hello 连同空格删掉，前面那个词还在；最后划 hello 再打逗号，结尾是「hello, 」（空格移到逗号后面）。
-- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）；设备上不跑。
+- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）+ `KeyboardFieldsUatTest.aGlideIsReadAfterASwipesTouchIsTakenAway`（手指在滑选键上时被系统打断，之后照样滑行）；设备上不跑。
 
 ### KB-35 [P1] 快速点击、上下短划和长按不算滑行
 - **前提**：滑行开，切到英文。
@@ -1046,8 +1046,8 @@
 
 ### KB-302 [P1] 鸿蒙：大小与样式的键盘高度、左右边距、底部边距
 - **前提**：B0，鸿蒙；大小与样式全部跟随主题。
-- **操作**：量键盘画布的宽高；把键盘高度设成「很高」（`keyboard_height_percent` 38）、左右边距设成「宽」（24 dp）、底部边距设成「多」（20 dp），再量；打「nihao」。
-- **预期**：键盘变高，左右各缩进约 24 dp，画布底边离屏幕底边多出约 20 dp；照常出「你好」。
+- **操作**：量键盘画布的宽高；把键盘高度设成「很高」（`keyboard_height_percent` 38）、左右边距设成「宽」（24 dp）、底部边距选「自己调」、竖屏拖到 65，再量；打「nihao」。
+- **预期**：键盘变高，左右各缩进约 24 dp，画布底边离屏幕底边约 65 dp（系统那一行 45 dp，多出约 20 dp），横屏那条不动；选回「跟随主题」键盘回到原处；列表里没有「贴底」（从安卓备份来的显示成「自己调」最低一格）；照常出「你好」。
 
 ### KB-303 [P2] 鸿蒙：字母大写显示、无边框大圆角
 - **前提**：B0，鸿蒙。
@@ -1254,9 +1254,9 @@
 
 ### KB-450 [P1] 筛选方式选声调：在键上划的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；展开候选底栏点 **调/笔** 换到声调（或 0.8.0 起两指左右滑）。
-- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；再把筛选方式换回笔画，竖直往下划一下。
-- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
-- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
+- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；点 **×** 清掉，再各从另一头划：从右往左平着划、从右上往左下划、从右下往左上划、从右边起笔画一个 ˇ；再把筛选方式换回笔画，竖直往下划一下。开着读屏时在候选栏从左往右扫一遍。
+- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；从另一头划的依次是 ˉ、ˊ、ˋ、ˇ，和前面的一样；划的时候线是按键文字的颜色，候选栏和按笔画筛选时一样，没有小字「调」，候选不往右挪。换回笔画后竖直往下是「丨」，线回到强调色。读屏在第一个候选前念「在键上划声调筛选」，换回笔画后不念。
+- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`、`theBarSaysTonesToAScreenReaderAndShowsNothingOfThem`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
 - **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。
 
 ### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
@@ -1297,9 +1297,11 @@
 - **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
 - **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
 - **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
-- **真机才能测**：微信、QQ（没开它们自己的「回车发送」）的聊天框：点回车发送（输入法发的是和实体键盘一样的回车，不带软键盘标记）、长按换行，回车键是回车箭头；朋友圈、收藏笔记、QQ 空间这类不是聊天的多行框：点回车换行、不发出任何东西。Telegram 不在名单里：关着它自己的「回车发送」时照样换行，开着时（框声明发送）本来就发送。还没在真机上试过。
+- **真机才能测**：QQ（设置 → 通用 → 聊天 →「回车键发送消息」关着）的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行，接着点回车两行一起发出；QQ 里别的多行框（空间说说、收藏笔记）回车键是回车箭头。QQ 那项开着时，点回车也只发一次。微信、Telegram（没开它们自己的回车发送）的聊天框：和 QQ 的一样，回车键是「发送」，点回车发出一次，长按换行，接着点回车两行一起发出；框空着时点回车什么也不发生。微信的朋友圈、朋友圈评论、收藏笔记，Telegram 选图片时的说明、个人简介、频道简介：回车键是回车箭头，点回车换行、不发出任何东西。TIM、QQ HD、别的 Telegram 客户端没试过，不在名单里。
   - 2026-12-18 模拟器（Android 16，feat/enter-sends 998f76d95 的调试包，导入文字包 v3；那一版 `chat_lines_key` 的回车键也显示发送图标，后来改成回车箭头，这一点由 JVM 断言）：开着时两个聊天框打 nihao 时回车键是回车箭头，第一下回车上屏「nihao」，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
-- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
+  - 2026-12-21 真机（Android 11，QQ 9.3.75，0.7.3-423-g46371d8c2 的调试包，全键盘，QQ 的「我的电脑」）：QQ 的「回车键发送消息」关着时，回车键是「发送」；打着 shurufaceshi 没选字时键是回车箭头，回车只上屏字母、不发送；长按换行，接着点回车两行一次发出、框清空。QQ 那项开着时点回车只发一次。空间说说的框回车键是回车箭头（没打字、没点回车）；收藏笔记的框只读了它的声明（不带「不要建议」），没看键。评论框没试。
+  - 2026-12-21 真机（三星，Android 17，微信 8.0.80、Telegram 13.4.6；探测用的包，直接执行发送这个动作，不是带这条规则的包，所以回车键显示什么、长按换行没在这两个应用里看）：两个聊天框里，回车键（KEYCODE_ENTER）只换行，发送动作（IME_ACTION_SEND）把一行、两行的字都发出去，框空着时什么也不做，框自己的动作（完成）什么也不做。别的框只读了声明，没打字、没发出任何东西。读到的 inputType / imeOptions / contentMimeTypes 个数：微信聊天 0x224001 / 0x40000006 / 3，发朋友圈、朋友圈评论 0x224001 / 0x40000006 / 0，收藏笔记 0x2c001 / 0x2000001；Telegram 聊天 0x224001 / 0x50000006 / 5，选图片时的说明 0x224001 / 0x50000006 / 0，打开图片以后的另一个框（没认出是哪个；按规则也当聊天框，回车键会是「发送」）0x224001 / 0x54000006 / 5，个人简介 0x2ac001 / 0x44000006 / 0，新频道的简介 0x22c001 / 0x44000006 / 0。没试：Telegram 自己的回车发送开着时，群和频道的框，别的 Telegram 客户端。
+- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ChatReturnUatTest`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、`enterSendsShowsSendInWeChatsAndTelegramsBoxesThatTakeContent`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`、`return_sends_by_action_in_qqs_chat_box_alone`、`return_sends_by_action_in_wechats_and_telegrams_boxes_that_take_content`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
 
 ### KB-388 [P1] 鸿蒙：浏览器地址栏、网址框、邮箱框里拼音和双拼照样打中文
 - **前提**：B0，鸿蒙；输入法里加上双拼。
