@@ -49,7 +49,7 @@ mod tests;
 
 /// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 34] = [
+pub const DONE: [KeyCommand; 35] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -79,6 +79,7 @@ pub const DONE: [KeyCommand; 34] = [
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
     KeyCommand::FilterKind,
+    KeyCommand::Singles,
     KeyCommand::Tone1,
     KeyCommand::Tone2,
     KeyCommand::Tone3,

@@ -1127,6 +1127,8 @@
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
     <string name="filter_tones_said">在鍵上劃聲調篩選</string>
+    <string name="filter_singles_on">只列單字</string>
+    <string name="filter_singles_off">列全部</string>
     <string name="filter_kind_tones">聲調篩選</string>
     <string name="filter_kind_strokes">筆畫篩選</string>
     <string name="stroke_mode_head">首字筆順</string>
@@ -1629,6 +1631,7 @@
     <string name="shortcut_stroke_n">筆畫：點</string>
     <string name="shortcut_stroke_z">筆畫：折</string>
     <string name="shortcut_filter_kind">切換筆畫/聲調篩選</string>
+    <string name="shortcut_singles">全/單（只列單字）</string>
     <string name="shortcut_tone_1">一聲</string>
     <string name="shortcut_tone_2">二聲</string>
     <string name="shortcut_tone_3">三聲</string>
@@ -1672,6 +1675,7 @@
     <string name="shortcut_mark_stroke_n">點</string>
     <string name="shortcut_mark_stroke_z">折</string>
     <string name="shortcut_mark_filter_kind">調筆</string>
+    <string name="shortcut_mark_singles">單</string>
     <string name="shortcut_mark_tone_1">ˉ</string>
     <string name="shortcut_mark_tone_2">ˊ</string>
     <string name="shortcut_mark_tone_3">ˇ</string>

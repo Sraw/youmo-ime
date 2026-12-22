@@ -1156,6 +1156,8 @@
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
     <string name="filter_tones_said">Drawn lines filter by tone</string>
+    <string name="filter_singles_on">Single characters only</string>
+    <string name="filter_singles_off">All candidates</string>
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
     <string name="stroke_mode_head">First character\'s order</string>
@@ -1665,6 +1667,7 @@
     <string name="shortcut_stroke_n">Stroke: dot</string>
     <string name="shortcut_stroke_z">Stroke: turning</string>
     <string name="shortcut_filter_kind">Switch stroke/tone filter</string>
+    <string name="shortcut_singles">All/single (single characters only)</string>
     <string name="shortcut_tone_1">Tone 1</string>
     <string name="shortcut_tone_2">Tone 2</string>
     <string name="shortcut_tone_3">Tone 3</string>
@@ -1709,6 +1712,7 @@
     <string name="shortcut_mark_stroke_n"></string>
     <string name="shortcut_mark_stroke_z"></string>
     <string name="shortcut_mark_filter_kind">Filter</string>
+    <string name="shortcut_mark_singles">Single</string>
     <string name="shortcut_mark_tone_1"></string>
     <string name="shortcut_mark_tone_2"></string>
     <string name="shortcut_mark_tone_3"></string>
