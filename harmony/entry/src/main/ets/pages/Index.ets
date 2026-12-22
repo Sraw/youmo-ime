@@ -580,7 +580,9 @@ struct Index {
               // field: below it the keyboard covers it
               Row() {
                 Text('App 收到：').fontSize(14).fontColor(GREY)
-                Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
+                // the rest of the card's width and one line: a long text would run out of the card and push the field down
+                Text(this.told).fontSize(14).fontColor(GREY).layoutWeight(1).maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis }).id('try-told')
               }
             }
             TextArea({ placeholder: '在这里打几个字试试' })

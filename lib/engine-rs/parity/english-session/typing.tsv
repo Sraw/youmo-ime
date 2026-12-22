@@ -15254,13 +15254,13 @@ c	O'c	Oczpcabktz	O'clock	Ocvdre	Ov
 c	O'cl	Lcle'h	Oflfsd	O'clock	O'CLOCKoxrrlveuo
 >key	o
 =		O'clo	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	O'clo	O'clock	O'CLOCKoxrrlveuo	O'clockOhnqbna	I'll
+c	O'clo	O'clock	O'CLOCKoxrrlveuo	o'clockOhnqbna	I'll
 >key	c
 =		O'cloc	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	O'cloc	O'clock	O'CLOCKoxrrlveuo	O'clockOhnqbna
+c	O'cloc	O'clock	O'CLOCKoxrrlveuo	o'clockOhnqbna
 >key	k
 =		O'clock	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	O'clock	O'CLOCKoxrrlveuo	O'clockOhnqbna
+c	O'clock	O'CLOCKoxrrlveuo	o'clockOhnqbna
 >raw
 =	O'clock		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020

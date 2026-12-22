@@ -6,7 +6,7 @@
   if (!F) throw new Error('youmo-maker needs youmo-form loaded first');
   const { uncommented, unescape, escape } = F;
   // either quote, spaces around '=' (as XML allows and the app reads)
-  const srcOf = (tag, attr) => new RegExp('<(' + tag + ')\\b[^>]*?\\b(' + attr + ')\\s*=\\s*(?:"([^"]+)"|\'([^\']+)\')', 'g');
+  const srcOf = (tag, attr) => new RegExp('<(' + tag + ')\\b[^<>]*?\\b(' + attr + ')\\s*=\\s*(?:"([^"]+)"|\'([^\']+)\')', 'g');
   const fileOf = (m) => unescape(m[3] ?? m[4]);
   const IMAGE_FN = /(?<![\w-])(image|ripple-image|particles)\(\s*([^,)\s]+)/g;
 
@@ -89,6 +89,14 @@
     return null;
   }
 
+  // the app refuses a pack named as a built-in theme or pack (ThemeFilesManager.packClash): the names the page is given,
+  // looked up as ThemePackFiles.builtinClash does, by the name and, for two versions, each version's ref
+  function nameProblem(L, format, name, variants = []) {
+    if (name == null || !L.isPlainFileName(name) || name.startsWith('.') || /#(light|dark)$/.test(name)) return '主题名 "' + name + '" 不能做文件名';
+    if ([name, ...(variants.length > 1 ? variants.map((v) => name + '#' + v) : [])].some((n) => (format.builtinNames || []).includes(n))) return '主题名 "' + name + '" 是 App 内置主题的名字，App 不会收；换一个名字';
+    return null;
+  }
+
   /**
    * What the app refuses on import that the engine does not see (ThemePackFiles.check): the name, the files the
    * theme names and does not bring, images past their sides, entries past the zip's limits. `[{level: "error", line: 0, message}]`.
@@ -100,11 +108,8 @@
     // the engine's reading of it (the name as the app reads it, the blank keys by the app's own rule: BlankKeys)
     const read = E.readTheme(d.xml, null, null);
     if (!read.ok) return read.problems.map((p) => ({ level: 'error', line: p.line || 0, message: p.message }));
-    const name = read.theme.name;
-    if (name == null || !L.isPlainFileName(name) || name.startsWith('.') || /#(light|dark)$/.test(name)) bad('主题名 "' + name + '" 不能做文件名');
-    // the app refuses a pack named as a built-in theme or pack (ThemeFilesManager.packClash): the names the page is
-    // given, looked up as ThemePackFiles.builtinClash does, by the name and, for two versions, each version's ref
-    else if ([name, ...(read.theme.variants.length > 1 ? read.theme.variants.map((v) => name + '#' + v) : [])].some((n) => (format.builtinNames || []).includes(n))) bad('主题名 "' + name + '" 是 App 内置主题的名字，App 不会收；换一个名字');
+    const misnamed = nameProblem(L, format, read.theme.name, read.theme.variants);
+    if (misnamed) bad(misnamed);
     const xml = uncommented(d.xml);
     const named = new Set();
     for (const m of xml.matchAll(srcOf('picture|cut|font|icon|sound', 'src|file'))) named.add(fileOf(m) + '|' + m[1]);
@@ -216,7 +221,7 @@
   function openError(e) {
     if (e && e.reason) return skinError(e);
     switch (e && e.code) {
-      case 'limit': return '文件太大或文件太多，超过了 App 的限制';
+      case 'limit': return e.detail === 'themeXmlBytes' ? 'theme.xml 超过 1 MB，App 收不了' : '文件太大或文件太多，超过了 App 的限制';
       case 'newer': return '它是更新版本的幽默输入法做的（' + e.detail + '），先刷新这个网页再试';
       case 'older': return '它是很旧的版本（' + e.detail + '），先导入 App 再从 App 导出';
       case 'not-theme': return '这不是主题文件（.theme 或 theme.xml）';
@@ -246,7 +251,7 @@
   async function openAsIs(E, L, format, bytes, fileName, io) {
     if (fileName && isSkinFile(fileName) && extension(fileName) !== 'zip') return openSkin(E, L, bytes, fileName, io);
     if (!isZip(bytes)) {
-      if (bytes.length > format.limits.fileBytes) throw new L.ThemeError('limit', 'fileBytes');
+      if (bytes.length > format.limits.themeXmlBytes) throw new L.ThemeError('limit', 'themeXmlBytes');
       const text = decode(bytes).replace(/^﻿/, '');
       if (!/^\s*</.test(text)) throw new L.ThemeError('not-theme', 'not a theme file');
       // the picker offers every file, so a layout picked here is told where it opens rather than drawn as a broken theme
@@ -277,6 +282,7 @@
     const tops = entries.filter((e) => !e.name.endsWith('/') && L.entryPath(e.name).join('/') === THEME_XML);
     if (tops.length) {
       const lim = format.limits;
+      if (tops[tops.length - 1].size > lim.themeXmlBytes) throw new L.ThemeError('limit', 'themeXmlBytes');
       let total = 0;
       const files = Object.create(null);
       const layouts = Object.create(null);
@@ -482,6 +488,14 @@
     { id: 'small', label: '小屏 720p', w: 720, h: 1280, density: 2 },
     { id: 'tablet', label: '平板 10"', w: 1600, h: 2560, density: 2 },
   ];
+  /** What the page runs on, by its user agent: `computer`, `android`, `harmony`, `iphone`. HarmonyOS 4 runs Android's app. */
+  function deviceOf(agent, touches = 0) {
+    if (/Android/.test(agent)) return 'android';
+    if (/OpenHarmony|HarmonyOS|ArkWeb/.test(agent)) return 'harmony';
+    // an iPad calls itself a Mac
+    return /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touches > 1) ? 'iphone' : 'computer';
+  }
+
   const KEYBOARD_DP = { portrait: 267, landscape: 192, landscapeLarge: 224 };
   const LARGE_SHORT_SIDE_DP = 600;
 
@@ -540,6 +554,8 @@
     else if (e.form === 'split') out.split = true;
     else if (e.form === 'flat') out.flat = true;
     if ((e.ime || 'pinyin') !== 'english') out.texts = { punctuation: ZH_PUNCTUATION };
+    // what the field typed in makes of Return: send, search…
+    if (e.returns) out.texts = Object.assign({}, out.texts, { returnIcon: e.returns });
     // as the app's keyboard: a table is @im=table and @im=<its name>
     if (TABLES.includes(e.ime)) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
     return out;
@@ -596,6 +612,54 @@
     return { id: r.layout.id, name: r.layout.name, layout: r.layout, oldFaces: read.keys };
   }
 
+  // under it the app warns (engine: pack_check.rs MIN_CONTRAST)
+  const MIN_CONTRAST = 3;
+  const argbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255]; };
+  const over = ([a, ...fg], bg) => [255, ...fg.map((c, i) => bg[i + 1] + (c - bg[i + 1]) * a / 255)];
+  const luminance = ([, ...rgb]) => {
+    const [r, g, b] = rgb.map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  /** WCAG's contrast of `[a, r, g, b]` on another, taken as opaque. */
+  function contrast(text, ground) {
+    const [a, b] = [luminance(over(text, ground)), luminance(ground)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+
+  /**
+   * How a word reads: the contrast of [a]'s pixels (RGBA, [width] wide) with [b]'s, the same drawn without the words, in
+   * [box], where they differ most (a letter's strokes, not its soft edges); the worst fifth of them, so that a letter
+   * half over a dark spot counts. 1 where nothing is seen of the word.
+   */
+  function wordContrast(a, b, width, [left, top, right, bottom]) {
+    const by = [];
+    let most = 0;
+    for (let y = top; y < bottom; y++) {
+      for (let x = left; x < right; x++) {
+        const i = (y * width + x) * 4;
+        const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+        if (d > 7) by.push([d, i]);
+        if (d > most) most = d;
+      }
+    }
+    const strokes = by.filter(([d]) => d >= most * 0.85).map(([, i]) => contrast([255, a[i], a[i + 1], a[i + 2]], [255, b[i], b[i + 1], b[i + 2]])).sort((x, y) => x - y);
+    return strokes.length ? strokes[Math.floor(strokes.length / 5)] : 1;
+  }
+
+  /** What the app says of letters hard to read when it imports [theme]: by the colours alone, then as an iPhone has them, without the picture. */
+  function faint(theme) {
+    const { variants } = theme.info(false);
+    const low = (of) => variants.filter((v) => {
+      const c = theme.info(v === 'dark').colors;
+      return c.keyText && c.key && of(argbOf(c.keyText), argbOf(c.key), c) < MIN_CONTRAST;
+    }).map((v) => (v === 'dark' ? '深色' : '浅色'));
+    const said = (list, text) => (list.length ? [text + '（' + list.join('和') + '版）'] : []);
+    const alone = low(contrast);
+    const bare = theme.info(false).picture || theme.info(true).picture ? low((text, key, c) => contrast(text, over(key, argbOf(c.background || '#ffffffff')))) : [];
+    return said(alone, '按键上的字可能不易看清')
+      .concat(said(bare.filter((v) => !alone.includes(v)), 'iPhone 不显示背景图，那时按键上的字可能看不清'));
+  }
+
   let scrollDefaults = null;
 
   /**
@@ -617,6 +681,7 @@
     const add = (level, list) => { for (const p of list || []) problems.push({ level, line: p.line || 0, message: p.message }); };
     add('error', r.problems);
     add('warning', r.warnings);
+    if (r.ok) add('warning', faint(r.theme).map((message) => ({ message })));
     if (!r.ok) return { problems, theme: null, scene: null };
     // a layout of the user's (打开 .layout… over the preview, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
     const layout = typeof board === 'string' ? layoutOf(E, d, board, (list) => add('warning', list)) : board;
@@ -884,7 +949,7 @@
       case 'NOT_THEME': return '只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：' + e.detail + ' 都不是。以前导出的 .zip 主题改名成 .theme 就能导入。';
       case 'TOO_BIG': return '皮肤文件超过 64 MB';
       case 'TOO_MANY_FILES': return '主题里的文件超过 5000 个';
-      case 'UNPACKED_TOO_BIG': return '皮肤里有文件解压后太大';
+      case 'UNPACKED_TOO_BIG': return '皮肤里的图片或文件解压后太大';
       case 'ENCRYPTED': return '皮肤里有加密或用读不了的方式压缩的文件';
       case 'UNSAFE_NAME': return '皮肤里有文件的名字指向皮肤以外的位置：' + e.detail;
       case 'SOGOU_ENCRYPTED': return '这个搜狗皮肤读不出来（文件可能不完整或是新的格式）';
@@ -1082,7 +1147,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

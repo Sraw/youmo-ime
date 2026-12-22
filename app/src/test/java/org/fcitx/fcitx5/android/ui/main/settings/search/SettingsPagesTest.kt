@@ -112,8 +112,10 @@ class SettingsPagesTest {
     private fun views(st: SettingsHarness): List<View> = KeyboardHarness.all(st.page.requireView()).filter { it.isShown }.toList()
 
     // a tappable control's words (a key cap or card has none); disabled ones too, as no user data often disables them
-    private fun tappable(st: SettingsHarness): List<String> = views(st)
+    private fun tappable(st: SettingsHarness, entries: List<PageEntry>): List<String> = views(st)
         .filter { it is TextView && (it.hasOnClickListeners() || it is CompoundButton) }
+        // an entry's own control may say more than its name: a count, a note
+        .filterNot { v -> entries.any { it.id == v.tag && (v as TextView).text.startsWith(it.title) } }
         .map { (it as TextView).text.toString().trim() }.filter { it.isNotEmpty() }
 
     private fun anchors(st: SettingsHarness): List<String> = views(st).mapNotNull { (it.tag as? String)?.takeIf { t -> t.startsWith(SearchHighlight.VIEW) } }
@@ -170,7 +172,7 @@ class SettingsPagesTest {
     private fun unsaid(st: SettingsHarness, name: String, entries: List<PageEntry>, said: Set<String>): List<String> {
         val titles = entries.map { it.title }.toSet() + said
         val ids = entries.map { it.id }.toSet()
-        return (tappable(st) + menu(st)).filter { it !in titles }.map { "$name: \"$it\" is not searched" } +
+        return (tappable(st, entries) + menu(st)).filter { it !in titles }.map { "$name: \"$it\" is not searched" } +
             anchors(st).filter { it !in ids }.map { "$name: $it is not searched" } +
             rows(st).filter { p -> p.key?.let { SearchHighlight.PREF + it in ids } != true && p.title.toString() !in said }
                 .map { "$name: row \"${it.title}\" (${it.key}) is not searched" }

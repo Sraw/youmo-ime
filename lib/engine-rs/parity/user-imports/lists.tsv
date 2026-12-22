@@ -10681,12 +10681,12 @@ f	words.voice-always	<dir>
 s				2	2
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	3
+s				0	2
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-6
 f	words.added	-
 f	words.blocked	-
@@ -11238,46 +11238,46 @@ f	words.voice-always	<dir>
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	setVoice\u0009hello\u0009true
 r	false
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	setVoice\u0009吗\u0009false
 r	false
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009吗|ma
 r	
 s				2	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	4
+s				0	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	5
+s				0	3
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	block\u0009A股|A'gu,拟|ni,hello|H'E'L'L'O
 r	A股 A'gu,拟 ni
-s		A股 A'gu,拟 ni		0	5
+s		A股 A'gu,拟 ni		0	3
 f	words.added	
 f	words.blocked	A股 A'gu\u000a拟 ni\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s		A股 A'gu,拟 ni		0	6
+s		A股 A'gu,拟 ni		0	3
 f	words.added	
 f	words.blocked	A股 A'gu\u000a拟 ni\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-13
 f	words.added	-
 f	words.blocked	-
@@ -11541,52 +11541,52 @@ f	words.voice-always	<dir>
 s				2	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009幽默|you'mo
 r	
 s				2	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009👍|hao,好|hao,你好|ni'hao
 r	👍 hao,好 hao,你好 ni'hao
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	unblock\u0009绿|lv,hello|H'E'L'L'O
 r	
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009幽默|you'mo
 r	
 s	👍 hao,好 hao,你好 ni'hao			3	3
 f	words.added	👍 hao\u000a好 hao\u000a你好 ni'hao\u000a
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	clear
 s				4	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	remove\u0009测试|ce'shi,hello|H'E'L'L'O,hello|H'E'L'L'O
 r	
 s				4	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	4
+s				0	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s				0	5
+s				0	3
 f	words.added	
 f	words.blocked	-
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-16
 f	words.added	-
 f	words.blocked	-
@@ -11622,40 +11622,40 @@ f	words.voice-always	<dir>
 s				3	1
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009绿|lv,👍|hao,A股|A'gu,攻势|gong'shi
 r	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi
 s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			4	1
 f	words.added	绿 lv\u000a👍 hao\u000aA股 A'gu\u000a攻势 gong'shi\u000a
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			0	2
+s	绿 lv,👍 hao,A股 A'gu,攻势 gong'shi			0	1
 f	words.added	绿 lv\u000a👍 hao\u000aA股 A'gu\u000a攻势 gong'shi\u000a
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	clear
-s				1	2
+s				1	1
 f	words.added	
 f	words.blocked	
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	block\u0009你好|ni'hao
 r	你好 ni'hao
-s		你好 ni'hao		1	2
+s		你好 ni'hao		1	1
 f	words.added	
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	add\u0009拟|ni,测试|ce'shi,"你 好"|ni'hao,拟|ni
 r	拟 ni,测试 ce'shi
-s	拟 ni,测试 ce'shi	你好 ni'hao		2	2
+s	拟 ni,测试 ce'shi	你好 ni'hao		2	1
 f	words.added	拟 ni\u000a测试 ce'shi\u000a
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	open
-s	拟 ni,测试 ce'shi	你好 ni'hao		0	3
+s	拟 ni,测试 ce'shi	你好 ni'hao		0	1
 f	words.added	拟 ni\u000a测试 ce'shi\u000a
 f	words.blocked	你好 ni'hao\u000a
-f	words.voice-always	<dir>
+f	words.voice-always	-
 >	N\u0009script-17
 f	words.added	-
 f	words.blocked	-

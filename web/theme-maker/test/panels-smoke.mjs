@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { newcomer } from './newcomer.mjs';
 import { skinFixtures } from '../tools/make-skin-fixtures.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -53,15 +54,15 @@ async function main() {
     const started = () => js(`!!document.getElementById('new-panel')?.open`);
     for (let i = 0; i < 300 && !(await started()); i++) await wait(100);
     if (!(await started())) throw new Error('the page did not start (新建 not opened in 30 s)');
-    await js(`document.querySelector('#builtins button').click()`);
-    await js(`document.querySelector('#tabs [data-tab=text]').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
+    await js(`document.querySelector('[data-tab=text]').click()`);
     await wait(300);
 
-    const groups = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#edit .tab:not([hidden]) h4')].map((e) => e.textContent))`));
+    const groups = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#edit .tab:not([hidden]) .icons > summary, #edit .tab:not([hidden]) h4')].map((e) => e.textContent.replace(/（\\d+ 个）.*/, '')))`));
     check(['回车键', '键', '快捷键的命令', '栏', '状态面板和编辑面板'].every((g) => groups.includes(g)), 'the icons grouped: ' + groups.join(' '));
-    const undo = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].filter((r) => r.querySelector('.what').textContent === 'undo').map((r) => r.textContent))`));
+    const undo = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].filter((r) => r.dataset.icon === 'undo').map((r) => r.textContent))`));
     check(undo.length === 2 && undo.every((t) => t.includes('也在')), 'undo in the commands and the bar, each noting the other: ' + undo.join(' | '));
-    const hide = await js(`[...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === 'hide-keyboard').textContent`);
+    const hide = await js(`[...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.dataset.icon === 'hide-keyboard').textContent`);
     check(hide.includes('栏上 App 自带的图和键上的不同'), 'hide-keyboard notes its bar image differs: ' + hide);
 
     await click('大小');
@@ -71,7 +72,7 @@ async function main() {
     await wait(500);
     const typed = await js(`document.activeElement.tagName + ' ' + document.activeElement.value + ' ' + (document.activeElement.closest('label.row') || {}).textContent`);
     check(/ 0.1 /.test(typed), 'the next field keeps what is typed into it after an edit: ' + typed);
-    await click('颜色');
+    await click('颜色', '.muted');
     for (let i = 0; i < 20 && !/scale="120%"/.test(await style()); i++) await wait(100);
     const s = await style();
     check(/scale="120%"/.test(s) && /letter-spacing="0.1em"/.test(s), 'both edits written: ' + s);
@@ -85,8 +86,8 @@ async function main() {
     check(/scale="110%"/.test(t) && /hidden="true"/.test(t), 'a click right after an edit acts: ' + t);
 
     // the same on touch: there the old field's change comes after the new field's pointerup
-    const tap = async (label) => {
-      const { x, y } = await at(label);
+    const tap = async (label, tag) => {
+      const { x, y } = await at(label, tag);
       await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       await wait(60);
       await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -103,7 +104,7 @@ async function main() {
     await wait(500);
     const touched = await js(`document.activeElement.value + ' ' + (document.activeElement.closest('label.row') || {}).textContent`);
     check(/^0.2 字距/.test(touched), 'touch: the next field keeps what is typed into it: ' + touched);
-    await tap('颜色');
+    await tap('颜色', '.muted');
     await wait(300);
     const u = await style();
     check(/scale="115%"/.test(u) && /letter-spacing="0.2em"/.test(u), 'touch: both edits written: ' + u);
@@ -123,7 +124,7 @@ async function main() {
     check(/scale="115%"/.test(await style()) && shown === '115', 'undo: the focused field shows the document\'s ' + shown);
     await b.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
     await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
-    await tap('颜色');
+    await tap('颜色', '.muted');
     await wait(300);
     check(/scale="120%"/.test(await style()), 'undo: a step after it goes from the document\'s value: ' + await style());
     await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -140,7 +141,7 @@ async function main() {
     await wait(300);
 
     // a colour renamed in the source, then undone: its row edits the colour it names, not the one it was drawn for
-    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`document.querySelector('[data-tab=colors]').click()`);
     await wait(200);
     await click('加一个');
     await type('aaa');
@@ -148,7 +149,7 @@ async function main() {
     await wait(300);
     await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace('name="aaa"', 'name="bbb"'); s.dispatchEvent(new Event('input')); })()`);
     await wait(700);
-    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`document.querySelector('[data-tab=colors]').click()`);
     await wait(200);
     await js(`document.getElementById('undo').click()`);
     await wait(300);
@@ -160,7 +161,7 @@ async function main() {
     const src = await source();
     check(/name="aaa" value="#123456"/.test(src) && !/name="bbb"/.test(src), 'undo a rename: the row edits the colour it shows');
 
-    await js(`document.querySelector('#tabs [data-tab=background]').click()`);
+    await js(`document.querySelector('[data-tab=background]').click()`);
     await wait(200);
     const choose = (color) => js(`(async () => {
       const oc = new OffscreenCanvas(800, 400); const g = oc.getContext('2d'); g.fillStyle = '${color}'; g.fillRect(0, 0, 800, 400);
@@ -187,12 +188,12 @@ async function main() {
     check(focused !== 'body' && !!(await js(`document.getElementById('tab-background').contains(document.activeElement)`)), '用这个裁切: the focus stays in the tab (' + focused + ')');
 
     for (const id of ['bar', 'popup', 'window', 'size', 'motion', 'sounds', 'info']) {
-      await js(`document.querySelector('#tabs [data-tab=${id}]').click()`);
+      await js(`document.querySelector('[data-tab=${id}]').click()`);
       await wait(300);
       const rows = await js(`document.querySelectorAll('#tab-${id} label.row').length`);
       check(rows > 0, id + ': the tab draws (' + rows + ' rows)');
     }
-    await js(`document.querySelector('#tabs [data-tab=info]').click()`);
+    await js(`document.querySelector('[data-tab=info]').click()`);
     await wait(200);
     await click('作者');
     await type('smoke');
@@ -200,7 +201,7 @@ async function main() {
     await wait(400);
     check(/<meta [^>]*author="smoke"/.test(await source()), '信息: the author written to <meta>');
     check(await js(`document.activeElement.closest('label.row') && document.activeElement.closest('label.row').querySelector('.what').textContent === '版本'`), '信息: the next field keeps the focus after the edit');
-    await js(`document.querySelector('#tabs [data-tab=motion]').click()`);
+    await js(`document.querySelector('[data-tab=motion]').click()`);
     await wait(200);
     const played = await js(`(async () => { [...document.querySelectorAll('#tab-motion button')].find((x) => x.textContent === '试一下').click(); await new Promise((ok) => setTimeout(ok, 1200)); return document.getElementById('preview').width; })()`);
     check(played > 0, '动效: 试一下 plays and ends with the keys drawn');
@@ -213,9 +214,9 @@ async function main() {
     check(h1 > h0, '环境: typing: the code strip over the bar (' + h0 + ' → ' + h1 + ')');
 
     // an edit that adds controls draws the tab anew: the field tapped or clicked next keeps its focus and what is typed
-    await js(`document.querySelector('#tabs [data-tab=popup]').click()`);
+    await js(`document.querySelector('[data-tab=popup]').click()`);
     await wait(300);
-    const pos = (label, nth) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); const e = row.querySelectorAll('input')[${nth}]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    const pos = (label, nth) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); const e = row.querySelectorAll('input:not([type=range])')[${nth}]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     const press = async (touch, label, nth = 0) => {
       const { x, y } = await pos(label, nth);
       if (touch) {
@@ -253,10 +254,12 @@ async function main() {
       const blob = await oc.convertToBlob({ type: 'image/png' });
       const inp = document.getElementById('image-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([blob], 'p.png', { type: 'image/png' })); this.files = dt.files; this.onchange(); };
-      document.getElementById('from-image').click();
+      const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
       return 1;
     })()`);
-    for (const [colour, accent] of [['#e05010', /#e0501[01]/], ['#1040e0', /#1040e[01]/]]) {
+    for (const [colour, accent] of [['#e05010', /#c[12]450[ef]/], ['#1040e0', /#1040e[01]/]]) {
       await fromImage(colour);
       for (let i = 0; i < 50 && !accent.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]); i++) await wait(100);
       const got = (/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0];
@@ -264,7 +267,7 @@ async function main() {
     }
     await js(`document.getElementById('undo').click()`);
     await wait(500);
-    check(/#e0501[01]/.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]), '从一张图片开始: the picture and its colours one step (one undo: the first picture\'s)');
+    check(/#c[12]450[ef]/.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]), '从一张图片开始: the picture and its colours one step (one undo: the first picture\'s)');
 
     await js(`(async () => {
       const panel = document.getElementById('new-panel'); if (!panel.open) panel.showModal();
@@ -274,17 +277,19 @@ async function main() {
       const blob = await oc.convertToBlob({ type: 'image/png' });
       const inp = document.getElementById('image-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([blob], 'n.png', { type: 'image/png' })); this.files = dt.files; this.onchange(); };
-      document.getElementById('from-image').click();
+      const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
       return 1;
     })()`);
     await wait(4000);
-    await js(`document.querySelector('#tabs [data-tab=info]').click()`);
+    await js(`document.querySelector('[data-tab=info]').click()`);
     await wait(300);
     await js(`[...document.querySelectorAll('#tab-info button')].find((x) => x.textContent === '从预览截一张').click()`);
     for (let i = 0; i < 50 && !/preview="/.test(await source()); i++) await wait(100);
     check(/<meta [^>]*preview="preview\.(png|webp)"/.test(await source()), '信息: a preview taken over a noisy picture fits the App\'s 512 KB: ' + ((/preview="[^"]*"/.exec(await source()) || ['none'])[0]));
 
-    await js(`(() => { const p = document.getElementById('new-panel'); if (!p.open) p.showModal(); document.querySelectorAll('#examples button')[0].click(); })()`);
+    await js(`(() => { const p = document.getElementById('new-panel'); if (!p.open) p.showModal(); document.querySelectorAll('#examples button')[0].click(); document.getElementById('new-make').click(); })()`);
     await wait(1500);
     check(/name="晚霞"/.test(await source()) && !(await js(`document.getElementById('new-panel').open`)), '从示例开始: 晚霞 opened');
     await js(`document.getElementById('help-button').click()`);
@@ -323,8 +328,8 @@ async function main() {
     })()`);
     await wait(500);
     const pickedOwn = await js(`document.getElementById('picked').textContent`);
-    check(/选中的键：hjk（17 键）/.test(pickedOwn), 'a key of it picked: ' + pickedOwn);
-    await js(`document.querySelector('#tabs [data-tab=keys]').click()`);
+    check(/选中的键：HJK（17 键）/.test(pickedOwn), 'a key of it picked: ' + pickedOwn);
+    await js(`document.querySelector('[data-tab=keys]').click()`);
     await wait(300);
     await js(`(() => {
       const r = [...document.querySelectorAll('#tab-keys select')].find((s) => [...s.options].some((o) => o.value === 'picked'));
@@ -348,7 +353,7 @@ async function main() {
     await tapAt(0.3, 0.375);
     await wait(500);
     const back = await js(`[document.getElementById('picked').textContent, document.querySelector('#tab-keys .selector code').textContent, document.getElementById('add-pick').getAttribute('aria-pressed')]`);
-    check(back[0] === '选中的键：hjk（17 键）' && back[1] === 'k17/hjk' && back[2] === 'true', '加选: a tap on a picked key drops it: ' + JSON.stringify(back));
+    check(back[0] === '选中的键：HJK（17 键）' && back[1] === 'k17/hjk' && back[2] === 'true', '加选: a tap on a picked key drops it: ' + JSON.stringify(back));
     await js(`document.getElementById('add-pick').click()`);
     const chips = await js(`[...document.querySelectorAll('#boards button')].map((b) => b.textContent).join(' ')`);
     check(/注音 /.test(chips) && /乱序17/.test(chips), 'the keyboards over the preview, 注音 and 乱序17 among them: ' + chips);
@@ -432,7 +437,7 @@ async function main() {
     await wait(500);
     check(!(await banner())[2], 'undone: the box not ticked again');
     await js(`document.getElementById('new-panel').showModal()`);
-    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await wait(500);
     note = await banner();
     check(note[0], 'a built-in theme picked after it: no banner, nothing of the skin to add: ' + JSON.stringify(note));
@@ -474,7 +479,7 @@ async function main() {
     check(video === '打不开这个文件：文件太大或文件太多，超过了 App 的限制' && await js(`window.__reads`) === 0, 'a video picked through 打开文件…: refused unread: ' + video + ' ' + await js(`window.__reads`));
     const pickAny = async (tab, button, name, bytesExpr) => {
       await js(`document.getElementById('toast').textContent = ''`);
-      await js(`document.querySelector('#tabs [data-tab=${tab}]').click()`);
+      await js(`document.querySelector('[data-tab=${tab}]').click()`);
       await wait(300);
       await js(`(() => {
         const input = document.getElementById('any-input');
@@ -491,6 +496,165 @@ async function main() {
     const sound = await pickAny('sounds', '选文件…', 'photo.png', 'new Uint8Array([0x89, 0x50, 0x4e, 0x47])');
     check(sound === 'photo.png 用不了：只能用 .ogg、.wav 或 .mp3' && await js(`window.__reads`) === 0, '按键音 选文件… a picture: refused by its name, unread: ' + sound);
 
+    // ---- a control kept over a change acts on what the page shows now ----
+    const put = async (button, name, bytesExpr) => {
+      const was = await source();
+      await js(`(() => {
+        const input = document.getElementById('any-input');
+        const f = new File([${bytesExpr}], ${JSON.stringify(name)});
+        input.click = () => { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; input.onchange(); };
+        [...document.querySelectorAll('#edit .tab:not([hidden]) button')].find((b) => b.textContent === ${JSON.stringify(button)}).click();
+      })()`);
+      for (let i = 0; i < 50 && (await source()) === was; i++) await wait(100);
+      await wait(500);
+    };
+    await js(`(async () => {
+      const png = async (colour, w, h) => { const c = new OffscreenCanvas(w, h); const g = c.getContext('2d'); g.fillStyle = colour; g.fillRect(0, 0, w, h); return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); };
+      window.__red = await png('#ff0000', 32, 32); window.__blue = await png('#0000ff', 32, 32);
+      window.__white = await png('#fafafa', 540, 400); window.__black = await png('#050505', 540, 400);
+      window.__wav = (samples) => { const b = new DataView(new ArrayBuffer(44 + samples * 2)); [...'RIFF'].forEach((c, i) => b.setUint8(i, c.charCodeAt(0))); b.setUint32(4, 36 + samples * 2, true);
+        [...'WAVEfmt '].forEach((c, i) => b.setUint8(8 + i, c.charCodeAt(0))); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true);
+        b.setUint16(32, 2, true); b.setUint16(34, 16, true); [...'data'].forEach((c, i) => b.setUint8(36 + i, c.charCodeAt(0))); b.setUint32(40, samples * 2, true); return new Uint8Array(b.buffer); };
+      window.__heard = []; const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (b, ...r) { window.__heard.push(b.byteLength); return d.call(this, b, ...r); };
+    })()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
+    await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
+    const range = (v) => js(`(() => { const r = [...document.querySelectorAll('#edit .tab:not([hidden]) select')].find((s) => [...s.options].some((o) => o.value === 'all')); r.value = '${v}'; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    const touchKey = async (x, y) => {
+      const p = await js(`(() => { const r = document.getElementById('preview').getBoundingClientRect(); return { x: r.left + r.width * ${x}, y: r.top + r.height * ${y} }; })()`);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+      await wait(60);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await wait(400);
+    };
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    for (const [t, field, prop] of [['keys', '圆角', 'radius'], ['text', '大小', 'scale']]) {
+      await js(`document.querySelector('[data-tab=${t}]').click()`);
+      const names = () => js(`document.querySelector('#tab-${t} .selector code').textContent`);
+      const written = async (sel) => new RegExp('<style select="' + sel + '"[^>]*\\b' + prop + '="(\\d+)').exec(await source())?.[1];
+      await touchKey(0.25, 0.4);
+      await range('picked');
+      const one = await names();
+      await touchKey(0.65, 0.4);
+      const two = await names();
+      await press(true, field);
+      await type('91');
+      await touchKey(0.25, 0.4);
+      const [n1, n2] = [await written(one), await written(two)];
+      await press(true, field);
+      await type('99');
+      await js(`document.activeElement.blur()`);
+      await wait(300);
+      // the radius is kept to 24
+      const want = prop === 'radius' ? ['24', '24'] : ['91', '99'];
+      check(one !== two && n1 === undefined && n2 === want[0] && await written(one) === want[1] && await written(two) === want[0],
+        t + ': another key tapped: the number being typed goes to the key it was typed for, the next to the key tapped: ' + JSON.stringify([one, two, n1, n2, await written(one), await written(two)]));
+    }
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+    await js(`document.querySelector('[data-tab=keys]').click()`);
+    await range('all');
+    const pixels = () => js(`(() => { const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, u = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i] > 250 && d[i + 1] < 5 && d[i + 2] < 5) r++; if (d[i] < 5 && d[i + 1] < 5 && d[i + 2] > 250) u++; } return [r > 10000, u > 10000]; })()`);
+    await put('上传键面图片…', 'a.png', 'window.__red');
+    const redKeys = await pixels();
+    await put('上传键面图片…', 'b.png', 'window.__blue');
+    const blueKeys = await pixels();
+    await js(`(() => { const s = [...document.querySelectorAll('#tab-keys label.row')].find((r) => r.querySelector('.what').textContent === '图片').querySelector('select'); s.value = 'key-a.png'; s.dispatchEvent(new Event('change')); })()`);
+    await wait(800);
+    check(String([redKeys, blueKeys, await pixels()]) === 'true,false,false,true,true,false', '按键: an earlier key image chosen again is drawn: ' + JSON.stringify([redKeys, blueKeys, await pixels()]));
+    for (const [side, v] of [['左', 1], ['上', 2], ['右', 3], ['下', 4]]) {
+      await js(`(() => { const i = [...document.querySelectorAll('#tab-keys .num')].find((n) => n.textContent.trim() === 'px ${side}').querySelector('input'); i.value = ${v}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(200);
+    }
+    check(/image\(key-a\.png, 1 2 3 4, 3x/.test(await source()), '按键: 四角不拉伸 written left, top, right, bottom: ' + /image\([^)]*\)/.exec(await source()));
+
+    await js(`document.querySelector('[data-tab=sounds]').click()`);
+    const listen = () => js(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '试听').click()`);
+    await put('选文件…', 'x.wav', 'window.__wav(500)');
+    await listen();
+    await wait(300);
+    await put('选文件…', 'y.wav', 'window.__wav(1500)');
+    await listen();
+    await wait(300);
+    check(String(await js(`window.__heard`)) === '1044,3044', '按键音: 试听 plays the file that took the other\'s place: ' + await js(`window.__heard`));
+
+    await js(`document.querySelector('[data-tab=pet]').click()`);
+    await wait(300);
+    const pet = () => js(`[...document.querySelector('#tab-pet canvas.pet-preview').getContext('2d').getImageData(70, 48, 1, 1).data].join()`);
+    await put('选帧图…', 'a.png', 'window.__red');
+    const redPet = await pet();
+    await put('选帧图…', 'b.png', 'window.__blue');
+    check(redPet === '255,0,0,255' && await pet() === '0,0,255,255', '宠物: 平时 replaced: 预览 shows the new one: ' + redPet + ' ' + await pet());
+
+    // half red, half blue: cut as one column its middle is blue, as two its first frame is all red
+    await js(`(async () => { const c = new OffscreenCanvas(64, 32); const g = c.getContext('2d'); g.fillStyle = '#ff0000'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#0000ff'; g.fillRect(32, 0, 32, 32); window.__half = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); })()`);
+    await put('选帧图…', 'c.png', 'window.__half');
+    const cut = async (unit, v) => {
+      await js(`(() => { const i = [...document.querySelectorAll('#tab-pet .num')].find((n) => n.textContent.trim() === '${unit}').querySelector('input'); i.value = ${v}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(500);
+    };
+    await cut('帧', 2);
+    await cut('列', 1);
+    await js(`[...document.querySelectorAll('#tab-pet button')].find((x) => x.textContent === '播放').click()`);
+    await wait(500);
+    const oneColumn = await pet();
+    await cut('列', 2);
+    check(oneColumn === '0,0,255,255' && await pet() === '255,0,0,255', '宠物: 列 changed while 平时 plays: 预览 shows the new cut: ' + oneColumn + ' ' + await pet());
+    await cut('列', 9);
+    check(/<state name="idle"[^>]* columns="2"/.test(await source()) && await js(`[...document.querySelectorAll('#tab-pet .num')].find((n) => n.textContent.trim() === '列').querySelector('input').value`) === '2', '宠物: 列 kept to the frames there are');
+
+    // opened with nothing to say: done once the source is another
+    const openNow = async (name, bytesExpr) => {
+      const was = await source();
+      await js(`(() => {
+        const input = document.getElementById('open-input');
+        const f = new File([${bytesExpr}], ${JSON.stringify(name)});
+        input.click = () => { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; input.onchange(); };
+      })()`);
+      await js(`document.querySelector('#file-menu [data-act=open]').click()`);
+      for (let i = 0; i < 100 && (await source()) === was; i++) await wait(100);
+      await wait(500);
+    };
+    await js(`(() => {
+      const F = window.YoumoForm;
+      const p = (n) => ({ src: n + '.png', cuts: { portrait: { file: n + '.png' }, landscape: { file: n + '.png' } } });
+      const e = globalThis['youmo-engine'].YoumoEngine;
+      const xml = F.setPicture(F.setPicture(F.withDark(window.YoumoMaker.fromBuiltin(e, 'material').xml, true), p('white')).xml, p('black'), 'dark').xml;
+      // colours neither picture gives, to see which are written
+      window.__twoXml = new TextEncoder().encode(F.setColor(F.setColor(xml, 'keyText', '#112233', 'light'), 'keyText', '#445566', 'dark')); window.__junk = window.__white.slice(0, 64);
+      window.__two = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', window.__white], ['black.png', window.__black]]);
+    })()`);
+    await openNow('two.theme', 'window.__two');
+    await js(`document.querySelector('[data-tab=colors]').click()`);
+    await js(`[...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);
+    await wait(800);
+    const inks = await js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
+    check(String(inks) === '#202124,#f1f3f4', '从背景图取色: each version by its own picture: ' + inks);
+
+    // one version's picture does not read: the other's colours are taken all the same; neither's: said so
+    const pack = (light, dark) => `(() => { const files = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', ${light}], ['black.png', ${dark}]]); return files; })()`;
+    for (const [what, light, dark, want] of [['dark', 'window.__white', 'window.__junk', ['#202124', 'kept']], ['light', 'window.__junk', 'window.__black', ['kept', '#f1f3f4']], ['either', 'window.__junk', 'window.__junk', ['kept', 'kept']]]) {
+      await openNow('one.theme', pack(light, dark));
+      await js(`document.querySelector('[data-tab=colors]').click()`);
+      const inksNow = () => js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
+      const inksWere = await inksNow();
+      await js(`document.getElementById('toast').textContent = ''; [...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);
+      await wait(800);
+      const [inksAre, told] = [await inksNow(), await js(`document.getElementById('toast').textContent`)];
+      check(want.every((w, i) => inksAre[i] === (w === 'kept' ? inksWere[i] : w)) && (what === 'either' ? /还没读进来/ : /已按背景图/).test(told),
+        '从背景图取色, a picture that does not read (' + what + '): the other version by its own: ' + JSON.stringify([inksWere, inksAre, told]));
+      await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
+      await wait(500);
+    }
+
+    // a small file of one broken tag repeated: refused by the engine, the page still answering
+    const broken = Date.now();
+    await openNow('broken.xml', `'<theme name="x">' + '<style '.repeat(90000)`);
+    check(Date.now() - broken < 15000, 'a 630 KB theme.xml of <style alone opened, the page answering: ' + (Date.now() - broken) + ' ms');
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
+    await wait(500);
+
     // a draft restored through the page's own selects: a select id wrong threw inside the restore, and the page offered
     // to drop the draft instead
     await b.send('Page.enable');
@@ -504,6 +668,13 @@ async function main() {
     await b.send('Page.navigate', { url });
     check(await offered(`document.getElementById('restore-panel').open`), 'the draft offered before a skin is dropped');
     const kept = await js(draftOf);
+    // Esc on a page not touched yet closes the dialog, whatever the page does with `cancel`: it is asked again
+    for (let i = 0; i < 3; i++) {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await wait(300);
+    }
+    const escaped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);
+    check(escaped[0] && !escaped[1] && await js(draftOf) === kept, 'Esc on the draft\'s question: asked still, 新建 not shown, the draft as it was: ' + escaped);
     const asked = await drop('sea.bds', skins['sea.bds']);
     await wait(1500);
     const after = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);
@@ -512,6 +683,44 @@ async function main() {
     // answered, the page has the draft's theme for the cases below to keep
     await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(1500);
+    // a restore that fails, 取消 on dropping the draft (window.confirm above): asked again, the draft as it was
+    await wait(800);
+    const store = `window.YoumoMaker.idbStore(indexedDB)`;
+    const keepNamed = (n) => js(`(async () => { const M = window.YoumoMaker, d = await M.draft(${store}); await M.keepDraft(${store}, M.doc(M.withName(d.doc.xml, ${JSON.stringify(n)}), d.doc.files, d.doc.layouts), M.ENV); })()`);
+    await keepNamed('旧的');
+    await b.send('Page.navigate', { url });
+    check(await offered(`document.getElementById('restore-panel').open`), 'the draft offered before a restore that fails');
+    const whole = await js(draftOf);
+    await js(`window.__real = window.YoumoMaker.restoreEnv; window.YoumoMaker.restoreEnv = () => { throw new Error('试'); }`);
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1000);
+    const again = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, /^草稿打不开/.test(window.__asked || ''), document.getElementById('main').inert]`);
+    check(String(again) === 'true,false,true,true' && await js(draftOf) === whole, 'a draft that does not open, not dropped: asked again, 新建 not shown, the draft as it was: ' + again);
+    // OK on dropping one that does not open, a newer one kept by another tab while that was asked: the newer asked about.
+    // Its confirm cannot wait for a write, so the draft is swapped as the page reads it again
+    await js(`(() => {
+      const M = window.YoumoMaker, real = M.draft, no = window.confirm;
+      window.confirm = () => {
+        window.confirm = no;
+        M.draft = async (s) => { M.draft = real; const d = await real(s); await M.keepDraft(s, M.doc(M.withName(d.doc.xml, '别的页'), d.doc.files, d.doc.layouts), M.ENV); return real(s); };
+        return true;
+      };
+    })()`);
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1200);
+    const swapped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, document.getElementById('restore-text').textContent]`);
+    check(swapped[0] && !swapped[1] && /「别的页」/.test(swapped[2]) && await js(draftOf) !== '', 'a draft that does not open dropped, a newer one kept meanwhile: that one asked about, not dropped: ' + swapped);
+    // another tab keeps a newer one meanwhile: 丢弃 asks about that one, 恢复 takes the newest
+    await js(`window.YoumoMaker.restoreEnv = window.__real; window.__asked = ''`);
+    await keepNamed('新一点');
+    await js(`document.querySelector('#restore-panel button[value=discard]').click()`);
+    await wait(800);
+    const newer = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(newer[0] && /「新一点」/.test(newer[1]) && await js(draftOf) !== '', '丢弃 with a newer draft kept meanwhile: that one asked about, not dropped: ' + newer);
+    await keepNamed('最新');
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1500);
+    check(await js(`document.getElementById('name').textContent`) === '最新' && !(await js(`document.getElementById('main').inert`)), '恢复 takes the newest draft: ' + await js(`document.getElementById('name').textContent`));
     for (const board of ['handwriting', '@own', '@open']) {
       // the page's own pending draft written first, so it does not replace the one put in below on leaving
       await wait(800);
@@ -527,6 +736,7 @@ async function main() {
       const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.width === 0 || c.toDataURL() === e.toDataURL(); })()`);
       check(!blank, board + ': the preview drawn: ' + await js(`document.getElementById('problems').textContent`));
     }
+    await newcomer({ b, js, check, url });
   } finally {
     await b.close();
     server.close();

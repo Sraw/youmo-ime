@@ -123,6 +123,32 @@ final class ManualCasesHarnessTests: HarnessCase {
         until("the second item's text") { self.fieldText() == "粗体字第二项" }
     }
 
+    /// HTML alone is read in the charset it is in, whatever the phone's language: its own reading where it is UTF-8 or
+    /// UTF-16, else the system's, which goes by the charset the page names.
+    func testHtmlIsReadInItsOwnCharset() throws {
+        try launch()
+        let gbk = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        let page = { (charset: String) in "<html><head><meta charset=\"\(charset)\"></head><body><p>联通的汉字</p></body></html>" }
+        let rows: [(why: String, bytes: Data?)] = [
+            ("GBK, as it says", page("gbk").data(using: gbk)),
+            ("UTF-8, as it says", page("utf-8").data(using: .utf8)),
+            ("UTF-8 unsaid", "<p>联通的汉字</p>".data(using: .utf8)),
+            ("UTF-16 by its mark", "<p>联通的汉字</p>".data(using: .utf16)),
+        ]
+        for row in rows {
+            UIPasteboard.general.items = [["public.html": try XCTUnwrap(row.bytes, row.why)]]
+            let read = expectation(description: row.why)
+            var copy = ClipTake.Copy.none
+            DispatchQueue.global().async {
+                copy = SystemPasteboard().text(most: ClipTake.most)
+                read.fulfill()
+            }
+            wait(for: [read], timeout: 15)
+            guard case let .text(text) = copy else { XCTFail("\(row.why): \(copy)"); continue }
+            XCTAssertEqual(text.trimmingCharacters(in: .whitespacesAndNewlines), "联通的汉字", row.why)
+        }
+    }
+
     /// HTML copied with its own plain text pastes that.
     func testACopyWithItsOwnPlainTextPastesIt() throws {
         try launch(["-testPanels", "YES", "-fillClips", "0"])

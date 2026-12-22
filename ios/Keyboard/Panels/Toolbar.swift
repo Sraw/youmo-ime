@@ -102,7 +102,8 @@ final class Toolbar: UIView {
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
         let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
-        room = (works, Int32(bounds.width), s.menu)
+        // s.menu is off too while there is nothing to open, which a button moved there brings back
+        room = (works, Int32(bounds.width), menuShown)
         moreOnly = s.moreOnly
         let open = fold.open(moreOnly: s.moreOnly)
         let cell = CGFloat(s.cell)
@@ -193,12 +194,12 @@ final class Toolbar: UIView {
                 }
             })
         }
-        if key != Self.menu && key != Self.more && !(Self.arrows.contains(key) && repeats) {
+        if key != Self.menu && !(Self.arrows.contains(key) && repeats) {
             hold.on(b) { [weak self] in self?.pressed(key) }
         }
         b.tintColor = look.quiet
         b.accessibilityIdentifier = "bar-\(key)"
-        b.accessibilityLabel = Self.names[key] ?? "状态区域"
+        b.accessibilityLabel = key == Self.more ? "更多" : Self.names[key]
         buttons[key] = b
         addSubview(b)
         return b

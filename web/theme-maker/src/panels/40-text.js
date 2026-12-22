@@ -177,7 +177,50 @@
     },
   };
 
-  const chosen = { part: 'label' };
+  const chosen = { part: 'label', returns: '' };
+
+  /** A font's choice (the theme's own, the system's, not set) and 上传字体…, which also chooses the one put in. */
+  panels.fontControls = (api, value, set) => {
+    const { h, select } = panels.ui;
+    const fonts = F.elements(api.doc().xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
+    return [select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), value || '', (v) => set(v || null)),
+      fonts.length < MAX_FONTS ? h('button', { type: 'button', textContent: '上传字体…', on: { click: async () => {
+        // any file: Android has no font type a picker filters by, and addFont checks the bytes
+        const f = await api.pickFile('', (name, size) => panels.tooBig(size, api.limits()));
+        if (!f) return;
+        api.apply((x) => ops.addFont(x, f.name, new Uint8Array(f.bytes), api.lib));
+        const now = F.elements(api.doc().xml, 'font').map((e) => Object.fromEntries(e.attrs).name);
+        const added = now.find((n) => !fonts.includes(n));
+        if (added) set(added);
+      } } }) : h('span', { className: 'muted', textContent: '（最多 ' + MAX_FONTS + ' 个）' })];
+  };
+
+  const RETURNS = [['send', '发送'], ['search', '搜索'], ['go', '前往'], ['next', '下一项'], ['done', '完成'], ['newline', '换行']];
+  // icon(…) or text(…), its words as the engine reads them: 1 to 32, no brackets
+  const wordsOf = (v) => { const m = /^text\(([^()]*)\)$/.exec(v || ''); return m ? m[1] : null; };
+  const returnText = (s) => { const t = s.replace(/[()\s]+/g, ' ').trim().slice(0, 32); return t ? 'text(' + t + ')' : null; };
+
+  /** What Return shows where the app it types in has it send, search… : the app's icon, another, or words. */
+  function returnForm(api, sel, choices) {
+    const { h, row, select, fold } = panels.ui;
+    const out = fold('回车键在「发送」「搜索」时画什么');
+    out.append(h('p', { className: 'muted', textContent: '在聊天框里是「发送」，在搜索框里是「搜索」。这里给它换图标，或者写字。' }));
+    for (const [action, title] of RETURNS) {
+      const prop = 'return-icon-' + action;
+      const v = F.valueOf(api.doc().xml, sel, prop);
+      const words = wordsOf(v);
+      const put = (x) => {
+        chosen.returns = action === 'newline' ? '' : action;
+        api.apply((d) => ops.set(d, sel, prop, x));
+        api.repaint();
+      };
+      const list = [['', 'App 本来的'], ['text', '写字']].concat(choices);
+      if (v && words == null && !list.some(([x]) => x === v)) list.push([v, v]);
+      const i = words != null ? h('input', { type: 'text', value: words, maxLength: 32, size: 8, on: { change: () => put(returnText(i.value)) } }) : null;
+      out.append(row('「' + title + '」时', select(list, words != null ? 'text' : v || '', (x) => put(x === 'text' ? returnText(title) : x || null)), i));
+    }
+    return out;
+  }
 
   function render(el, api) {
     const { h, row, select, number, color } = panels.ui;
@@ -192,16 +235,16 @@
     const groups = api.iconGroups();
     const appNames = [...new Set(Object.values(groups).flat())];
     const own = ops.icons(d.xml);
+    const names = [...new Set(appNames.concat(Object.keys(own)))].sort();
+    const drawn = (n) => (own[n] ? n + '（主题的）' : panels.iconLabel(n) === n ? n : panels.iconLabel(n) + '（' + n + '）');
     if (chosen.part === 'label') spaceRows();
-    el.append(row('颜色', color(val('color'), set('color'), F)));
-    el.append(row('图标颜色', color(val('icon-color'), set('icon-color'), F)));
-    const fonts = F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
-    el.append(row('字体', select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), val('font') || '', (v) => set('font')(v || null)),
-      fonts.length < MAX_FONTS ? h('button', { type: 'button', textContent: '上传字体…', on: { click: async () => {
-        // any file: Android has no font type a picker filters by, and addFont checks the bytes
-        const f = await api.pickFile('', (name, size) => panels.tooBig(size, api.limits()));
-        if (f) api.apply((x) => ops.addFont(x, f.name, new Uint8Array(f.bytes), api.lib));
-      } } }) : h('span', { className: 'muted', textContent: '（最多 4 个）' })));
+    const from = keys.follows(api, sel, chosen.part);
+    el.append(keys.colorRow(api, '颜色', val('color'), from.color, set('color')));
+    el.append(keys.colorRow(api, '图标颜色', val('icon-color'), from['icon-color'], set('icon-color')));
+    el.append(row('字体', ...panels.fontControls(api, val('font'), set('font'))));
+    const apart = panels.ui.fold('汉字、字母分开设字体');
+    for (const [p, label] of [['font-han', '汉字'], ['font-latin', '字母']]) apart.append(row(label, ...panels.fontControls(api, val(p), set(p))));
+    apart.open = !!(val('font-han') || val('font-latin'));
     el.append(row('字重', select([['', '不设'], ['300', '细'], ['400', '常规'], ['700', '粗']], val('weight') || '', (v) => set('weight')(v || null))));
     const scale = val('scale');
     el.append(row('大小', number(scale ? parseFloat(scale) : null, set('scale'), { min: LIM.scale[0], max: LIM.scale[1], step: 5, unit: '%' })));
@@ -219,10 +262,16 @@
       number(sh ? sh.blur : null, (v) => putShadow({ blur: v ?? 0 }), { min: 0, max: o, step: 0.5, unit: 'dp 模糊' }), sh ? color(sh.color, (c) => (c ? putShadow({ color: c }) : set('text-shadow')(null)), F) : null));
     const hidden = h('input', { type: 'checkbox', checked: val('hidden') === 'true', on: { change: () => set('hidden')(hidden.checked ? true : null) } });
     el.append(row('藏起来', hidden));
+    el.append(apart);
+    const iconChoices = names.map((n) => ['icon(' + n + ')', drawn(n)]);
+    const shown = keys.sample(api);
+    if (shown && (api.key(shown.key) || {}).kind === 'enter') {
+      const icons = sel.split(',').map((s) => s.trim().slice(0, chosen.part ? -chosen.part.length - 1 : undefined) + ' icon').join(', ');
+      el.append(returnForm(api, icons, iconChoices));
+    }
     if (chosen.part === 'icon') {
-      const names = [...new Set(appNames.concat(Object.keys(own)))].sort();
       const content = val('content');
-      const choices = [['', '不设（App 本来画的）']].concat(names.map((n) => ['icon(' + n + ')', n + (own[n] ? '（主题的）' : '')]));
+      const choices = [['', '不设（App 本来画的）']].concat(iconChoices);
       if (content && !choices.some(([v]) => v === content)) choices.push([content, content]);
       // one key's own picture: on a whole range it would be every key's face
       const one = api.picked() && ops.pickedKeys(sel, api.picked().board);
@@ -237,24 +286,33 @@
           api.apply((x) => ops.keyIcon(x, api.lib, appNames, sel, 'key-' + (picked ? picked.key : 'icon'), bytes));
         } } })] : [])));
       if (one) el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
-      el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看 return-icon-…，没写才用这里的。要 0.6.3 以上的输入法。' }));
+      el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看下面「发送」「搜索」时画的，没设才用这里的。要 0.6.3 以上的输入法。' }));
     }
+    // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
+    for (const e of el.children) e.dataset.key = sel;
     keys.sourcesTable(el, api, chosen.part);
 
-    el.append(h('h3', { textContent: '换图标（SVG、PNG、WebP，按名字）' }));
-    el.append(h('p', { className: 'muted', textContent: 'App 只收只有填充路径的 SVG：<svg>、<g>、<path> 和 fill 一类的属性，没有 transform、style、描边、渐变；不能用的会在这里说，也存不了。' }));
+    el.append(h('h3', { textContent: '换图标' }));
+    el.append(h('p', { className: 'muted', textContent: '点一组打开，点「换…」选一张 SVG、PNG 或 WebP。同一个图标在键上、栏上、面板里一起换。' }));
+    const rules = panels.ui.fold('什么样的图能用');
+    el.append(rules);
+    rules.append(h('p', { className: 'muted', textContent: 'App 只收只有填充路径的 SVG：<svg>、<g>、<path> 和 fill 一类的属性，没有 transform、style、描边、渐变；不能用的会在这里说，也存不了。' }));
     const lim = api.limits();
-    el.append(h('p', { className: 'muted', textContent: 'PNG 和静态 WebP：边长不超过 ' + lim.rasterIconSide + '、' + Math.round(lim.rasterIconBytes / 1024) + ' KB，放进图标的框里、不放大到原图的 3 倍以上；勾「上色」只用图的形状，颜色是图标颜色，不勾保留图自己的颜色。要 0.6.3 以上的输入法。' }));
-    el.append(h('p', { className: 'muted', textContent: '一个名字一个意思：同一个名字在键上、栏上、面板里都换成这一张。“栏”是候选栏、工具栏、剪贴板条和悬浮键盘的条；“状态面板”是工具栏 ⋯ 打开的那一页。' }));
+    rules.append(h('p', { className: 'muted', textContent: 'PNG 和静态 WebP：边长不超过 ' + lim.rasterIconSide + '、' + Math.round(lim.rasterIconBytes / 1024) + ' KB，放进图标的框里、不放大到原图的 3 倍以上；勾「上色」只用图的形状，颜色是图标颜色，不勾保留图自己的颜色。要 0.6.3 以上的输入法。' }));
+    rules.append(h('p', { className: 'muted', textContent: '“栏”是候选栏、工具栏、剪贴板条和悬浮键盘的条；“状态面板”是工具栏 ⋯ 打开的那一页。' }));
     const tinted = ops.tinted(d.xml);
     // by where each is drawn (the app's BarIcons and the scene's Icons: youmo-bar-icons); a name in two groups is one icon
     const GROUPS = [['return', '回车键'], ['keys', '键'], ['commands', '快捷键的命令'], ['bar', '栏'], ['panel', '状态面板和编辑面板']];
     for (const [g, label] of GROUPS) {
-      el.append(h('h4', { textContent: label }));
+      const changed = groups[g].filter((n) => own[n]).length;
+      const group = panels.ui.fold(label + '（' + groups[g].length + ' 个）');
+      if (changed) group.firstChild.append(h('span', { className: 'muted', textContent: ' 换了 ' + changed + ' 个' }));
+      group.className += ' icons';
+      el.append(group);
       for (const name of groups[g]) {
         const also = GROUPS.filter(([o]) => o !== g && groups[o].includes(name)).map(([, l]) => l);
         const notes = [also.length ? '也在' + also.join('、') : null, api.barOwnImage(name) ? '栏上 App 自带的图和键上的不同，换了就是同一张' : null].filter(Boolean);
-        el.append(iconRow(name, notes));
+        group.append(iconRow(name, notes));
       }
     }
 
@@ -273,13 +331,12 @@
     // space-content=: what the space key shows, read from its label
     function spaceRows() {
       if (!ops.spaceLabel(sel)) {
-        el.append(h('p', { className: 'muted', textContent: '空格上显示什么（输入法名、自己写的字、图标或不显示）：范围选「空格」再改。' }));
+        el.append(h('p', { className: 'muted', textContent: '空格上显示什么（输入法名、自己写的字、图标或不显示）：先点一下空格（只改这块键盘的），或在「更多…」的范围里选「空格」。' }));
         return;
       }
       const put = (kind, arg) => set('space-content')(ops.spaceValue(kind, arg));
       const { kind, arg } = ops.spaceParts(val('space-content'));
       const kinds = kind === 'raw' ? SPACE_KINDS.concat([['raw', arg + '（App 不认）']]) : SPACE_KINDS;
-      const names = [...new Set(appNames.concat(Object.keys(own)))].sort();
       const firstIcon = names.includes('space') ? 'space' : names[0];
       const controls = [select(kinds, kind, (v) => put(v, v === 'text' ? '空格' : v === 'icon' ? firstIcon : arg))];
       if (kind === 'text') {
@@ -293,10 +350,10 @@
         } } });
         controls.push(t);
       } else if (kind === 'icon') {
-        controls.push(select(names.map((n) => [n, n + (own[n] ? '（主题的）' : '')]).concat(names.includes(arg) ? [] : [[arg, arg + '（没有这个图标）']]), arg, (v) => put('icon', v)));
+        controls.push(select(names.map((n) => [n, drawn(n)]).concat(names.includes(arg) ? [] : [[arg, arg + '（没有这个图标）']]), arg, (v) => put('icon', v)));
       }
       el.append(row('空格上显示', ...controls));
-      el.append(h('p', { className: 'muted', textContent: '默认是现在的输入法名（「拼音」「English」……）。自己写的字每个输入法都一样，可以在上面「输入法」里只给一个输入法设；图标用 App 自带的或下面「主题自己的图标」里加的。' }));
+      el.append(h('p', { className: 'muted', textContent: '默认是现在的输入法名（「拼音」「English」……）。自己写的字每个输入法都一样，可以在「更多…」的「输入法」里只给一个输入法设；图标用 App 自带的或下面「主题自己的图标」里加的。' }));
     }
 
     async function pickIcon(name, tint) {
@@ -312,21 +369,29 @@
       const bytes = own[name] && d.files[own[name]];
       const problems = bytes ? iconProblems(api.engine, api.lib, bytes, lim) : [];
       const isRaster = !!(bytes && raster(api.lib, bytes));
-      const thumb = isRaster && !problems.length ? h('img', { className: 'icon-thumb', alt: '', width: 24, height: 24 }) : null;
-      if (thumb) {
-        // revoked once shown: one URL per draw of the tab
-        thumb.src = URL.createObjectURL(new Blob([bytes], { type: 'image/' + raster(api.lib, bytes).type }));
-        thumb.addEventListener('load', () => URL.revokeObjectURL(thumb.src), { once: true });
-        thumb.addEventListener('error', () => URL.revokeObjectURL(thumb.src), { once: true });
-      }
+      const thumb = panels.iconPicture(api.icons()[name]);
       // after the buttons: the row is a label, and a click on it goes to its first control
       const tintBox = isRaster ? h('input', { type: 'checkbox', checked: tinted.includes(name), title: '上色：只用图的形状，颜色是图标颜色', on: { change: () => api.apply((x) => ops.setTint(x, name, tintBox.checked)) } }) : null;
-      return row(name, thumb, h('span', { className: problems.length ? 'bad' : 'muted', textContent: (own[name] ? own[name] + (problems.length ? '：' + problems[0] : '') : 'App 自带') + (notes.length ? '（' + notes.join('；') + '）' : '') }),
+      const r = row(panels.iconLabel(name), thumb, h('span', { className: problems.length ? 'bad' : 'muted', textContent: (own[name] ? own[name] + (problems.length ? '：' + problems[0] : '') : '') + (notes.length ? '（' + notes.join('；') + '）' : '') }),
         h('button', { type: 'button', textContent: '换…', on: { click: () => pickIcon(name, ops.tinted(api.doc().xml).includes(name)) } }),
         own[name] ? h('button', { type: 'button', textContent: appNames.includes(name) ? '用 App 的' : '删掉', on: { click: () => api.apply((x) => (appNames.includes(name) ? ops.setIcon(x, api.lib, name, null) : ops.dropIcon(x, name))) } }) : null,
         tintBox, tintBox ? h('span', { textContent: '上色' }) : null);
+      r.title = name;
+      r.dataset.icon = name;
+      return r;
     }
   }
 
-  panels.push({ id: 'text', label: '字和图标', ops, render });
+  /** [part] chosen; null where it is none of this tab's. */
+  function part(p) {
+    if (!PARTS.some(([v]) => v === p)) return null;
+    chosen.part = p;
+    return 'text';
+  }
+
+  panels.push({ id: 'text', label: '字和图标', ops, render, part, shows(api) {
+    const keys = panels.find((p) => p.id === 'keys');
+    const k = chosen.returns && keys.sample(api);
+    return Object.assign(keys.shows(api), k && (api.key(k.key) || {}).kind === 'enter' ? { returns: chosen.returns } : null);
+  } });
 })(typeof window !== 'undefined' ? window : globalThis);

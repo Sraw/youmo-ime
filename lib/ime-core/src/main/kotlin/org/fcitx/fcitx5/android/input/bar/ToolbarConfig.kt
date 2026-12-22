@@ -63,7 +63,7 @@ enum class ToolbarButton(val key: String) {
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
 
-        val settable: Set<ToolbarButton> = entries.filterTo(LinkedHashSet()) { it != More && it != NumberRow }
+        val settable: Set<ToolbarButton> = entries.filterTo(LinkedHashSet()) { it != NumberRow }
     }
 }
 
@@ -101,8 +101,11 @@ object ToolbarConfig {
         /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
     ) {
-        /** Nothing of the toolbar's to show: the menu key is ⋯ itself. With no menu key the toolbar opens to ⋯ alone. */
-        val moreOnly: Boolean get() = menu && toolbar.all { it == ToolbarButton.More }
+        /**
+         * Nothing of the toolbar's to show but ⋯: the menu key is ⋯ itself. Not even that: no menu key, nothing to open.
+         * With the menu key taken off the toolbar opens to ⋯ alone.
+         */
+        val moreOnly: Boolean get() = toolbar.isEmpty() || menu && toolbar.all { it == ToolbarButton.More }
     }
 
     /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
@@ -121,7 +124,7 @@ object ToolbarConfig {
     /** [displaced] lost their slot on the bar by it, now first in ⋯'s panel. */
     data class Moved(val stored: String, val displaced: List<ToolbarButton>)
 
-    /** The settings page: the bar's slots, then every button where it is, [toolbar] with ⋯ its last. */
+    /** The settings page: the bar's slots, then every button where it is. */
     data class Page(
         val count: Int,
         val cellPx: Int,

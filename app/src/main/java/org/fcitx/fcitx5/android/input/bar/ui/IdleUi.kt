@@ -103,7 +103,7 @@ class IdleUi(
     // ⋯ (ToolbarConfig.Layout.moreOnly)
     private var menuDrawnMore = false
 
-    /** The menu key is ⋯, a tap opening its panel. */
+    /** Nothing to open: the menu key is ⋯, a tap opening its panel, or with ⋯ hidden there is none. */
     val moreOnly: Boolean get() = arranged?.moreOnly == true
 
     val menuButton = ToolButton(ctx, BarIcons.menu(menuOpen), theme, toolbar).apply {

@@ -608,6 +608,37 @@ final class TypingUITests: XCTestCase {
         wait(next)
     }
 
+    /// A character blocked under its code in 五笔 is found in the app, and given back there it is typed again.
+    // @Uat("TBL-36")
+    func testTableBlockGivenBack() {
+        launch(methods: "engine-wubi,keyboard-us", key: "key-g")
+        type("gg")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let word = first.label
+        first.press(forDuration: 0.8)
+        XCTAssertTrue(menuLine("屏蔽").waitForExistence(timeout: 5), app.debugDescription)
+        menuLine("屏蔽").tap()
+        if menuLine("确定屏蔽").waitForExistence(timeout: 5) { menuLine("确定屏蔽").tap() }
+        waitFor(first, "label != '\(word)'", "blocked")
+        for _ in 0..<2 { app.buttons["key-backspace"].tap() }
+        open("settings-words")
+        open("码表里按码屏蔽的")
+        let row = app.staticTexts[word].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), app.debugDescription)
+        // the one character is too narrow to swipe over
+        app.cells.containing(.staticText, identifier: word).firstMatch.swipeLeft()
+        app.buttons["恢复显示"].firstMatch.tap()
+        XCTAssertTrue(app.alerts.buttons["恢复显示"].waitForExistence(timeout: 5), app.debugDescription)
+        app.alerts.buttons["恢复显示"].tap()
+        waitFor(row, "exists == false", "given back")
+        app.navigationBars.buttons.firstMatch.tap()
+        back(1)
+        show(app.buttons["key-g"])
+        type("gg")
+        waitFor(first, "label == '\(word)'", "typed again")
+    }
+
     /// A held candidate's menu goes with the list it is of; until then a tap on the bar only closes it.
     func testMenuGoes() {
         launch()

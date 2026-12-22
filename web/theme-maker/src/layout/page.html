@@ -22,15 +22,18 @@
     <button data-act="new" role="menuitem">新建…</button>
     <button data-act="open" role="menuitem">打开 .layout 或 .theme…</button>
     <button data-act="save" role="menuitem">保存 .layout</button>
+    <button data-act="phone" role="menuitem">怎么装进手机…</button>
+    <button data-act="help" role="menuitem">帮助</button>
+    <button data-act="themes" role="menuitem">去做主题…</button>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
   <button id="redo" title="重做" aria-label="重做">↷</button>
   <span id="name" class="name"></span>
   <span class="grow"></span>
-  <label class="inline">主题 <select id="env-theme" aria-label="预览用的主题"></select></label>
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="help-button">帮助</button>
   <a class="link" href="../">主题制作</a>
+  <button id="save" class="primary">保存</button>
 </header>
 <main id="main" inert>
   <section id="preview-area">
@@ -38,17 +41,24 @@
       <canvas id="preview" tabindex="0" aria-label="键盘预览：点键或用方向键选键，Delete 删除选中的键，Esc 不选"></canvas>
       <div id="preview-columns"></div>
     </div>
+    <p id="preview-stale" class="bad" role="status" hidden>这里停在上一次能画出来的样子：先改好「问题」里标着错误的，红框就是出错的地方</p>
     <span id="selected" class="sr" aria-live="polite"></span>
-    <form id="env-bar" aria-label="预览环境">
-      <label>设备 <select id="env-device"></select></label>
-      <label>方向 <select id="env-turned"><option value="">竖</option><option value="turned">横</option></select></label>
-      <span id="env-shape" class="muted"></span>
-      <label>形态 <select id="env-form"></select></label>
+    <form id="env-bar" aria-label="预览选项">
       <label>输入法 <select id="env-ime"></select></label>
-      <label>Shift <select id="env-shift"></select></label>
-      <label id="env-field-label">输入框 <select id="env-field"></select></label>
-      <label>上滑图标 <select id="env-up"></select></label>
-      <label>下滑图标 <select id="env-down"></select></label>
+      <label>主题 <select id="env-theme" aria-label="预览用的主题"></select></label>
+      <button type="button" id="env-more" aria-expanded="false" aria-controls="env-rest">更多预览选项</button>
+      <button type="button" id="preview-fold" aria-expanded="true" aria-controls="preview-stage">收起预览</button>
+      <div id="env-rest" hidden>
+        <label>设备 <select id="env-device"></select></label>
+        <label>方向 <select id="env-turned"><option value="">竖</option><option value="turned">横</option></select></label>
+        <label>形态 <select id="env-form"></select></label>
+        <label id="env-field-label">输入框 <select id="env-field"></select></label>
+        <label>正在打字 <select id="env-composing"><option value="">没有</option><option value="on">打了几个字母</option></select></label>
+        <label>Shift <select id="env-shift"></select></label>
+        <label>上滑图标 <select id="env-up"></select></label>
+        <label>下滑图标 <select id="env-down"></select></label>
+        <span id="env-shape" class="muted"></span>
+      </div>
     </form>
   </section>
   <section id="edit">
@@ -66,7 +76,7 @@
     <div id="tab-scroll" class="tab" hidden></div>
     <div id="tab-meta" class="tab" hidden></div>
     <div id="tab-source" class="tab" hidden>
-      <p class="muted">布局文件全文：改完即时重读，问题在下面列出，点一条跳到那一行。打开的文件换行一律存成 LF（Windows 的 CRLF 也改成 LF）。</p>
+      <p class="muted">布局文件全文：改完即时重读，问题在下面列出，点一条就到那个键、那一项或那一行。打开的文件换行一律存成 LF（Windows 的 CRLF 也改成 LF）。</p>
       <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
     </div>
   </section>
@@ -79,17 +89,17 @@
   <form method="dialog">
     <h2>新建键盘布局</h2>
     <p>从内置键盘开始：</p>
-    <div id="bases" class="cards" role="radiogroup" aria-label="内置键盘"></div>
+    <div id="bases" class="cards" role="group" aria-label="内置键盘"></div>
     <p>或者从示例开始：</p>
-    <div id="layout-examples" class="cards" role="radiogroup" aria-label="示例"></div>
+    <div id="layout-examples" class="cards" role="group" aria-label="示例"></div>
     <p id="new-note" class="muted"></p>
     <label>名字 <input id="new-name" maxlength="24" autocomplete="off"></label>
     <label>id <input id="new-id" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="muted">id 是这块布局的身份：小写字母、数字和连字符；同一个 id 再导入是更新。</p>
     <p id="new-problem" class="bad" role="alert"></p>
-    <button id="new-make" value="make">新建</button>
-    <p>或者 <button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
-    <button value="cancel">取消</button>
+    <p>已经有文件：<button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
+    <p>用 AI 做布局：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">下载给 AI 的技能包</a>（zip），装进 Claude 等能用 Skill 的 AI，或在对话里发给它，再说想怎么排键；做好的 .layout 可以在这里打开接着改。</p>
+    <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
 <dialog id="export-panel">
@@ -100,14 +110,6 @@
     <button value="save">仍然保存</button> <button value="cancel">回去改</button>
   </form>
 </dialog>
-<datalist id="action-args-layout"><option value="Text"><option value="Number"><option value="Symbol"></datalist>
-<datalist id="action-args-keypad"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="7"><option value="8"><option value="9"><option value="0"></datalist>
-<datalist id="action-args-sym"><option value="BackSpace"><option value="Return"><option value="space"><option value="Tab"><option value="Escape"><option value="Left"><option value="Right"><option value="Up"><option value="Down"></datalist>
-<datalist id="action-args-shortcut">
-  <option value="select_all"><option value="copy"><option value="cut"><option value="paste"><option value="undo"><option value="redo"><option value="clear"><option value="restore">
-  <option value="field_start"><option value="field_end"><option value="select_to_start"><option value="select_to_end"><option value="edit_menu"><option value="swipe_select"><option value="panel"><option value="clipboard"><option value="quick_input"><option value="emoji">
-  <option value="voice"><option value="symbols"><option value="number_pad"><option value="chaizi"><option value="trad_simp"><option value="full_width"><option value="punctuation"><option value="candidate_reading"><option value="handwriting"><option value="floating"><option value="choose_keyboard"><option value="switch_input_method"><option value="choose_input_method"><option value="hide_keyboard"><option value="stroke_h"><option value="stroke_s"><option value="stroke_p"><option value="stroke_n"><option value="stroke_z"><option value="filter_kind"><option value="singles"><option value="tone_1"><option value="tone_2"><option value="tone_3"><option value="tone_4"><option value="toolbar">
-</datalist>
 <dialog id="own-panel">
   <form method="dialog">
     <p>改成这块键盘自己的底行？以后 App 改底行不会跟着变</p>
@@ -119,15 +121,58 @@
     <h2>怎么做一个键盘布局</h2>
     <ol>
       <li>「文件 › 新建」：从内置键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）或示例（17 键、AZERTY、大按键数字键盘）开始，或者打开一个 .layout 文件；打开 .theme 主题时，预览换成这个主题，还可以从它带的键盘开始。</li>
-      <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法、输入框、设备和横竖屏，顶栏换预览用的主题。</li>
+      <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法和主题，「更多预览选项」里换输入框、设备和横竖屏。</li>
       <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、底稿、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
-      <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条跳到那一行。</li>
-      <li>「文件 › 保存 .layout」，再在手机上：幽默输入法 → 外观 → 布局 → ＋ → 导入布局文件，导入后选它用在哪个输入法上（数字键盘、符号面板选「数字键盘用这个」）。</li>
+      <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
+      <li>右上角「保存」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
     <p>布局文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-format.md" target="_blank" rel="noopener">布局格式参考（docs/layout-format.md）</a>；
-      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-maker.md" target="_blank" rel="noopener">docs/layout-maker.md</a>。</p>
+      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-maker.md" target="_blank" rel="noopener">docs/layout-maker.md</a>。
+      让 AI 替你做：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">给 AI 的技能包（zip）</a>，<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md#用-ai-做主题和布局" target="_blank" rel="noopener">怎么装、怎么用</a>。</p>
     <button value="close">知道了</button>
+  </form>
+</dialog>
+<dialog id="saved-panel" aria-labelledby="saved-title">
+  <form method="dialog">
+    <h2 id="saved-title">怎么装进手机</h2>
+    <p id="saved-text" role="status"></p>
+    <details name="saved-where" id="saved-android" open>
+      <summary>安卓</summary>
+      <ol>
+        <li>打开「幽默输入法」App，进 <b>外观 → 布局</b>。</li>
+        <li>点右下角的 <b>＋ → 导入布局文件</b>，选刚保存的文件，一般在「下载」里。</li>
+        <li>确认导入后，它会问 <b>现在就用在</b> 哪个输入法上，勾上就换好了。数字键盘和符号面板是点 <b>数字键盘用这个</b> 或 <b>符号面板用这个</b>。</li>
+      </ol>
+    </details>
+    <details name="saved-where" id="saved-harmony">
+      <summary>鸿蒙</summary>
+      <ol>
+        <li>打开「幽默输入法」App，点 <b>设置</b>，在「外观」一栏里点 <b>布局</b>。</li>
+        <li>点 <b>＋ → 导入布局文件</b>，选刚保存的文件。</li>
+        <li>导入后它会问用在哪里，选好就换上了；以后点这块布局再改。</li>
+      </ol>
+      <p class="muted">在华为应用市场里搜不到「幽默输入法」的话，就是还没公开上架，要先参加邀请测试。</p>
+    </details>
+    <details name="saved-where" id="saved-iphone">
+      <summary>iPhone</summary>
+      <ol>
+        <li>在浏览器问要不要下载时点下载，文件存在「文件」App 的「下载」里。</li>
+        <li>打开「幽默输入法」App，进 <b>布局 → 导入布局文件</b>，选它。</li>
+        <li>导入后它会问用在哪里，选好就换上了；以后点这块布局再改。</li>
+      </ol>
+      <p class="muted">iPhone 版还没上架 App Store。</p>
+    </details>
+    <details name="saved-where" id="saved-computer">
+      <summary>我在电脑上</summary>
+      <ol>
+        <li>文件在电脑的「下载」文件夹里。先传到手机：用数据线、微信或 QQ 的「文件传输助手」「我的手机」、网盘都行。</li>
+        <li>手机收到后存到本机，再照上面「安卓」「鸿蒙」或「iPhone」的步骤导入。传的时候名字被改成 .zip、.xml 也没关系，App 看内容认。</li>
+      </ol>
+      <p class="muted">也可以直接用手机的浏览器打开这个页面来做，就不用传了。</p>
+    </details>
+    <p>以后又改了，再保存、再导入一次就行：id 不变是更新原来那块，不会多出一块。</p>
+    <button value="close" autofocus>知道了</button>
   </form>
 </dialog>
 <dialog id="theme-panel">
@@ -137,7 +182,7 @@
     <button value="close">只用它预览</button>
   </form>
 </dialog>
-<dialog id="restore-panel">
+<dialog id="restore-panel" closedby="none">
   <form method="dialog">
     <p id="restore-text"></p>
     <button value="restore">恢复</button> <button value="discard">丢弃草稿</button>

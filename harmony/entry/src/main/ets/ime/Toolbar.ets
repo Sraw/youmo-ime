@@ -392,7 +392,8 @@ export struct Toolbar {
     this.state.reserved = reserved;
     this.state.moreOnly = s.moreOnly;
     this.state.room = row;
-    this.state.menu = s.menu;
+    // s.menu is off too while there is nothing to open, which a button moved there brings back
+    this.state.menu = !hidden;
     this.state.works = works(this.shown);
     return s;
   }
@@ -562,11 +563,11 @@ export struct Toolbar {
           .height('100%')
           .accessibilityGroup(true)
           .accessibilityText(b.key === 'menu' ? (b.icon === menuIcon(true) ? '隐藏工具栏' : '展开工具栏') :
-            said(b.key, this.shown) ?? (b.key === MORE ? '更多' : '状态区域'))
+            b.key === MORE ? '更多' : said(b.key, this.shown) ?? '')
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
           .gesture(LongPressGesture().onAction(() => {
-            if (b.key !== 'menu' && b.key !== MORE) {
+            if (b.key !== 'menu') {
               this.pressed(b.key);
             }
           }))

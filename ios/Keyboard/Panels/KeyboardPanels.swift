@@ -44,7 +44,10 @@ final class KeyboardPanels {
     private static var fold = BarFold()
 
     #if DEBUG
-    static func resetForTests() { fold = BarFold() }
+    static func resetForTests() {
+        fold = BarFold()
+        SceneView.numberPad = StickyPad()
+    }
     #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
@@ -91,6 +94,7 @@ final class KeyboardPanels {
         }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
+        keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
         expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -130,7 +134,7 @@ final class KeyboardPanels {
         #if DEBUG
         let t0 = Date()
         #endif
-        if keys.board != "Text" { keys.board = "Text" }
+        if keys.board != keys.beneath { keys.board = keys.beneath }
         let p = host.clipboard()
         clipboard = p
         lay(p)
@@ -148,7 +152,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -160,10 +164,12 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             update()
         }
     }
+
+    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -222,7 +228,7 @@ final class KeyboardPanels {
 
     /// Memory is short: the emoji let go of.
     func warned() {
-        if emoji.board != nil { keys.board = "Text" }
+        if emoji.board != nil { keys.board = keys.beneath }
     }
 
     func fingerDown() { emoji.fingerDown() }
@@ -309,6 +315,7 @@ final class KeyboardPanels {
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
         let look = PanelLook(colors: colors)
+        expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
     }
@@ -408,7 +415,7 @@ final class KeyboardPanels {
     func togglePanel() {
         guard more == nil else { return closeMore() }
         remove(leaving: false)
-        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = "Text" }
+        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = keys.beneath }
         moreOver = barIdle ? nil : bar.shown.list
         showMore()
     }
@@ -726,6 +733,7 @@ final class KeyboardPanels {
 
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
+        expanded.looks(like: bar)
         expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.firstOutOfView)
         expanded.zones = zones()
         if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }

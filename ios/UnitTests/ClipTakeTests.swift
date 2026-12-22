@@ -280,6 +280,28 @@ final class ClipTakeTests: XCTestCase {
         for page in pages { XCTAssertEqual(ClipTake.htmlText(page.bytes), "你", page.why) }
     }
 
+    /// Where our reading of HTML is not surely right, the system's text of it is taken.
+    func testHtmlIsReadHereOnlyInACharsetItIsIn() {
+        let gbk = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        let typed = "<meta http-equiv=\"Content-Type\" content=\"text/html; charset="
+        let rows: [(why: String, html: String, in: String.Encoding, reads: Bool)] = [
+            ("UTF-8 that names no charset", "<p>汉字</p>", .utf8, true),
+            ("UTF-8 as it says", "<meta charset=\"utf-8\"><p>汉字</p>", .utf8, true),
+            ("UTF-8 as it says, the old way, in capitals", typed.uppercased() + "UTF-8\"><P>汉字</P>", .utf8, true),
+            ("UTF-8 unquoted, as Word writes it", "<meta http-equiv=Content-Type content=\"text/html; charset=utf-8\"><p>汉字", .utf8, true),
+            ("GBK as it says", "<meta charset=\"gbk\"><p>汉字</p>", gbk, false),
+            ("GB2312 as it says, the old way", typed + "gb2312\"><p>汉字</p>", gbk, false),
+            ("GBK whose bytes are UTF-8 as well", "<meta charset='gbk'><p>联通</p>", gbk, false),
+            ("GBK that names no charset", "<p>汉字</p>", gbk, false),
+            ("bytes that are not the UTF-8 it says", "<meta charset=utf-8><p>汉字</p>", gbk, false),
+            ("UTF-16 by its mark", "<p>汉字</p>", .utf16, true),
+            ("UTF-16 without one", "<p>abc</p>", .utf16LittleEndian, false),
+            ("a charset spoken of in the text", "<p>charset=gbk 汉字</p>", .utf8, true),
+            ("a page's script in another charset", "<script charset=\"gbk\"></script><p>汉字</p>", .utf8, true),
+        ]
+        for row in rows { XCTAssertEqual(ClipTake.readsHtml(row.html.data(using: row.in)!), row.reads, row.why) }
+    }
+
     func testCardsArePlacedOnlyAsFarAsShown() {
         var asked = 0
         let layout = PlacedLayout()

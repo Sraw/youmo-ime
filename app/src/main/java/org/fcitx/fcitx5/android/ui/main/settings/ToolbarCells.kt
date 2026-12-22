@@ -6,8 +6,11 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -17,6 +20,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.appcompat.widget.AppCompatTextView
 import com.google.android.material.R as MaterialR
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -67,7 +71,8 @@ abstract class ToolbarCells(context: Context) : ViewGroup(context) {
             v.layout(to.left, to.top, to.right, to.bottom)
             val from = was.put(v, to)
             // a rotation or a new width is no move
-            if (from == null || from == to || changed || ms <= 0) continue
+            val still = changed || ms <= 0
+            if (from == null || from == to || still) continue
             v.translationX += from.left - to.left
             v.translationY += from.top - to.top
             v.animate().translationX(0f).translationY(0f).setDuration(ms).setInterpolator(Motion.Curve.Move.interpolator)
@@ -100,15 +105,39 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         /** [mine]: moved from here, else drawn faint to say its slot is taken. */
         data class Button(val button: ToolbarButton, val mine: Boolean) : Slot
 
-        /** The arrow, or ⋯. */
-        data class Fixed(val more: Boolean) : Slot
+        data object Arrow : Slot
 
         /** Where the held one would go. */
         data object Gap : Slot
     }
 
-    /** [text] over the empty slots [from] until [to]; a drop zone's outline where [zone], red where [refused]. */
-    data class Label(val key: String, val text: CharSequence, val from: Int, val to: Int, val zone: Boolean = false, val refused: Boolean = false)
+    /**
+     * [text] over the empty slots [from] until [to]; a drop zone's outline where [zone], red where [refused]; an empty
+     * slot in its place where [slot] and it has no room on one line.
+     */
+    data class Label(
+        val key: String, val text: CharSequence, val from: Int, val to: Int,
+        val zone: Boolean = false, val refused: Boolean = false, val slot: Boolean = false,
+    )
+
+    /** Its words whole or none, never cut; read out either way. */
+    class LabelView(context: Context) : AppCompatTextView(context) {
+        /** Drawn at the first free slot, that wide, where the words are not. */
+        var slot: Drawable? = null
+        var slotPx = 0
+
+        val whole: Boolean get() = layout.let {
+            it != null && it.lineCount <= maxLines && it.height <= height && (0 until it.lineCount).none { n -> it.getEllipsisCount(n) > 0 }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (whole) return super.onDraw(canvas)
+            slot?.run {
+                setBounds(0, 0, minOf(slotPx, width), height)
+                draw(canvas)
+            }
+        }
+    }
 
     var onButton: ((ToolbarButton, View) -> Unit)? = null
     var onFixed: (() -> Unit)? = null
@@ -117,10 +146,9 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     private val theme = theme
 
     private val buttons = HashMap<ToolbarButton, ToolButton>()
-    private val labels = HashMap<String, TextView>()
+    private val labels = HashMap<String, LabelView>()
     private val gap = View(context)
     private var arrow: ToolButton? = null
-    private var more: ToolButton? = null
 
     private var count = 1
 
@@ -147,7 +175,7 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         show(slots.map { (at, slot) ->
             when (slot) {
                 is Slot.Button -> Cell(slot.button, button(slot, says), Rect(at, 0, at + 1, 1))
-                is Slot.Fixed -> Cell(slot, if (slot.more) more() else arrow(open), Rect(at, 0, at + 1, 1))
+                Slot.Arrow -> Cell(slot, arrow(open), Rect(at, 0, at + 1, 1))
                 Slot.Gap -> Cell(slot, gap.also { it.background = outline(context, accent, veil(accent), dp(RADIUS_DP).toFloat(), dashed = true) }, Rect(at, 0, at + 1, 1))
             }
         } + labels.map { Cell(it.key, label(it), Rect(it.from, 0, it.to, 1)) })
@@ -169,8 +197,6 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         arrow = it
     }
 
-    private fun more() = more ?: fixed(BarIcons.MORE, R.string.toolbar_more).also { more = it }
-
     private fun fixed(icon: BarIcons.Icon, name: Int) = sized(ToolButton(context, icon, theme, look.toolbar)).apply {
         iconAlpha = FIXED
         contentDescription = context.getString(R.string.toolbar_fixed_said, context.getString(name))
@@ -180,12 +206,13 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     private fun sized(button: ToolButton) = button.apply { fixIconSize(dp(KawaiiBarComponent.ICON_DP)) }
 
     private fun label(l: Label) = labels.getOrPut(l.key) {
-        TextView(context).apply {
+        LabelView(context).apply {
             gravity = Gravity.CENTER
-            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
     }.apply {
+        maxLines = if (l.slot) 1 else 2
+        slot = if (l.slot) emptySlot() else null
         val color = if (l.refused) refusal else accent
         text = l.text
         textSize = LABEL_SP
@@ -194,8 +221,20 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         background = if (l.zone) outline(context, color, veil(color), dp(RADIUS_DP).toFloat(), dashed = true) else null
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(KawaiiBarComponent.heightDp(context)))
+    private fun emptySlot(): Drawable {
+        val ink = look.toolbar.icon.value
+        val plus = context.getDrawable(R.drawable.ic_baseline_plus_24)!!.mutate().apply { setTint(ink) }
+        return LayerDrawable(arrayOf(outline(context, ink, 0, dp(RADIUS_DP).toFloat(), dashed = true), plus)).apply {
+            setLayerGravity(1, Gravity.CENTER)
+            setLayerSize(1, dp(KawaiiBarComponent.ICON_DP), dp(KawaiiBarComponent.ICON_DP))
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        labels.values.forEach { it.slotPx = width / count }
+        setMeasuredDimension(width, dp(KawaiiBarComponent.heightDp(context)))
+    }
 
     override fun place(cell: Rect): Rect {
         // zones and the gap stand off the row's edges and each other
@@ -284,7 +323,8 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
         private val badge = TextView(context).apply {
             setText(R.string.toolbar_on_bar_landscape)
             textSize = BADGE_SP
-            maxLines = 1
+            isSingleLine = true
+            ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(6), dp(1), dp(6), dp(1))
             setTextColor(context.styledColor(MaterialR.attr.colorOnPrimary))
             background = GradientDrawable().apply {
@@ -308,6 +348,9 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
             chooses(this)
         }
 
+        private fun said(button: ToolbarButton) =
+            context.getString(R.string.toolbar_said_with, says(button), context.getString(R.string.toolbar_on_bar_landscape_said))
+
         fun dress(item: Item) {
             val held = item.kind != Kind.Button
             val accent = context.styledColor(android.R.attr.colorPrimary)
@@ -324,7 +367,7 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
             circle.imageTintList = ColorStateList.valueOf(context.styledColor(android.R.attr.textColorPrimary))
             name.visibility = if (held) INVISIBLE else VISIBLE
             badge.visibility = if (item.badge && !held) VISIBLE else GONE
-            contentDescription = if (item.badge) "${says(button)}，${badge.text}" else says(button)
+            contentDescription = if (item.badge) said(button) else says(button)
         }
     }
 
