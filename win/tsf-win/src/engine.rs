@@ -93,7 +93,8 @@ fn connect() -> Result<End> {
     let token = Token::own()?;
     let user = token.user()?;
     let sandboxed = token.sandboxed()?;
-    let may_start = !sandboxed && token.integrity()? == who::MEDIUM && !token.elevated()?;
+    // with UAC off every program is of high integrity, and none raised
+    let may_start = !sandboxed && token.integrity()? >= who::MEDIUM && !token.raised()? && !who::service();
     let until = now_ms() + START_MS;
     let mut start_at = 0;
     loop {

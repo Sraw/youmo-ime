@@ -2,11 +2,11 @@
 
 use youmo_wire::message::Shown;
 
-/// Its numbers within its text, whatever the engine said. `elevated`: the program has more rights than the engine, whose
+/// Its numbers within its text, whatever the engine said. `raised`: the program has more rights than the engine, whose
 /// text could press Enter in it, so nothing that is no character goes in.
-pub fn fit(mut shown: Shown, elevated: bool) -> Shown {
+pub fn fit(mut shown: Shown, raised: bool) -> Shown {
     let mut cursor = (shown.preedit_cursor as usize).min(shown.preedit.encode_utf16().count());
-    if elevated {
+    if raised {
         let mut at = 0;
         let before = cursor;
         for c in shown.preedit.chars() {
@@ -42,7 +42,7 @@ mod tests {
     }
 
     #[test]
-    fn no_control_character_goes_into_an_elevated_program() {
+    fn no_control_character_goes_into_a_raised_program() {
         let shown = Shown {
             commit: "format c:\r\n\u{1b}[A\u{9b}你".into(),
             preedit: "\rni\thao".into(),

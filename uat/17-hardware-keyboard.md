@@ -679,8 +679,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W62 [P0] Windows：以管理员身份打开设置或引擎，只说一句就结束
 - **前提**：B0-Windows；用户账户控制（UAC）开着。
-- **操作**：设一个用户环境变量 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` 指向一个空文件夹；右键 `youmo-settings.exe` 以管理员身份运行；`youmo-engine.exe` 也来一遍；平常双击 `youmo-settings.exe`；删掉这个变量。再关掉 UAC、重启，双击设置。
-- **预期**：管理员的两个都弹框说用平常的方式打开，点掉就结束，没有 `msedgewebview2.exe` 起来，正在跑的引擎不受影响；平常打开的照常（那个变量不管用）；UAC 关着时设置照常能开、能打字。
+- **操作**：设一个用户环境变量 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` 指向一个空文件夹；右键 `youmo-settings.exe` 以管理员身份运行；`youmo-engine.exe` 也来一遍；平常双击 `youmo-settings.exe`；删掉这个变量。再关掉 UAC、重启，双击设置；添一条两行的自定义短语，在记事本里打出来。
+- **预期**：管理员的两个都弹框说用平常的方式打开，点掉就结束，没有 `msedgewebview2.exe` 起来，正在跑的引擎不受影响；平常打开的照常（那个变量不管用）；UAC 关着时设置照常能开、能打字，短语还是两行。
 
 ### HK-W63 [P0] Windows：受限制的程序读不到学到的词，旧数据文件夹也是
 - **前提**：B0-Windows，数据文件夹是没有这一条的旧版本建的，里面有学到的词。

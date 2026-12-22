@@ -45,7 +45,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
 use youmo_win_common::now_ms;
-use youmo_win_common::who::Token;
+use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
 use youmo_wire::message::{self, Answer, Key, Reply, Request, Shown};
 
@@ -84,7 +84,7 @@ pub struct State {
     // goes up with each field entered, and is its name to the engine
     entered: Cell<u32>,
     // the program has more rights than the engine
-    elevated: Cell<bool>,
+    raised: Cell<bool>,
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: Cell<bool>,
     // the last key, and when
@@ -156,7 +156,7 @@ impl TextService {
             notes: Cell::new(false),
             field: RefCell::default(),
             entered: Cell::new(0),
-            elevated: Cell::new(true),
+            raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
             shown: RefCell::default(),
@@ -595,7 +595,7 @@ impl TextService_Impl {
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
     // forgotten what was typed there.
     fn apply(&self, shown: Shown) -> bool {
-        let shown = fit(shown, self.elevated.get());
+        let shown = fit(shown, self.raised.get());
         self.mode(shown.chinese);
         let Some(field) = self.field() else { return true };
         field.text.add(&shown);
@@ -930,7 +930,7 @@ impl TextService_Impl {
     }
 
     fn turn_on(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
-        self.elevated.set(Token::own().and_then(|t| t.elevated()).unwrap_or(true));
+        self.raised.set(who::raised());
         let mode = ComObject::new(Mode::new());
         let ear = Ear::new(mode.clone())
             .inspect_err(|e| youmo_win_common::diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));

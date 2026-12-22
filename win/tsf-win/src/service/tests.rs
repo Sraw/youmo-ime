@@ -595,7 +595,7 @@ impl Program {
         let service = ComObject::new(TextService::new());
         service.to_interface::<ITfTextInputProcessorEx>();
         service.turn_on(&manager, client).unwrap();
-        service.elevated.set(false);
+        service.raised.set(false);
         let program = Program { field, context, document, client, manager, service, engine, _one: one };
         program.connect();
         program

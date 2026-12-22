@@ -5,9 +5,8 @@ use windows::Win32::Foundation::{FILETIME, HANDLE, HLOCAL, LocalFree, STILL_ACTI
 use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStringSidToSidW};
 use windows::Win32::Security::{
     GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE,
-    SidTypeUser, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY,
-    TOKEN_USER, TokenElevation, TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer,
-    TokenUser,
+    SidTypeUser, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER,
+    TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
@@ -73,12 +72,6 @@ impl Token {
         let buffer = self.read(TokenElevationType)?;
         // SAFETY: a TOKEN_ELEVATION_TYPE.
         Ok(unsafe { *buffer.as_ptr().cast::<TOKEN_ELEVATION_TYPE>() } == TokenElevationTypeFull)
-    }
-
-    pub fn elevated(&self) -> Result<bool> {
-        let buffer = self.read(TokenElevation)?;
-        // SAFETY: a TOKEN_ELEVATION.
-        Ok(unsafe { (*buffer.as_ptr().cast::<TOKEN_ELEVATION>()).TokenIsElevated != 0 })
     }
 }
 
