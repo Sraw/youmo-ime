@@ -17,7 +17,7 @@
 
 另外：
 
-- **剪贴板**：「记录剪贴板历史」开着时（默认开着，在 设置 → 剪贴板 里），输入法运行期间你每复制一次，它就当场读一次，记进剪贴板历史，键盘收起时也一样。历史只存在手机上。应用标为敏感的内容（比如密码管理器复制的密码）也会记，默认显示成圆点，不进备份。关掉这个开关，就不再读，也不再记。
+- **剪贴板**：「记录剪贴板历史」开着时（默认开着，在 设置 → 剪贴板与表情 里），输入法运行期间你每复制一次，它就当场读一次，记进剪贴板历史，键盘收起时也一样。历史只存在手机上。应用标为敏感的内容（比如密码管理器复制的密码）也会记，默认显示成圆点，不进备份。关掉这个开关，就不再自动读，也不再记。0.8.0 起，在终端里点键盘上的「粘贴」时会读一次，把内容打进去。
 - 改语音打错的词时问要不要记住：语音打进来的字只在内存里跟着，看你怎么改，离开输入框就丢掉，不存盘；点「记住」才把那个词存进用户词库。密码框等敏感输入框里不跟。问过几次、记住过几次这两个数只存在手机上，跟着「备份全部」走。
 - Android 12 及以上系统自带的换机迁移（新旧手机直连）会把设置、学到和添加的词、自定义短语、导入的词库和主题一起搬到新手机，剪贴板记录不会。应用不使用云端备份。
 
@@ -67,7 +67,7 @@
 - 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
 - 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在你的设备上处理。密码框等敏感输入框不读、不学。Android 版从 0.8.0 起能在密码框里换成中文，那样打的字也一样：不学、不记、不写进日志，离开那个框就忘。
-- 在邮箱框里打过的完整邮箱地址会记在你的设备上，下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
+- 在邮箱框里打过的完整邮箱地址会记在你的设备上，下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 通用输入 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储），这些数据才会写成文件，存到你选的位置。
 - 卸载应用会删除它的全部数据。
 - 应用商店（Google Play、华为应用市场、App Store）自己会统计安装和崩溃的数据给开发者看；那是商店按它们自己的隐私政策做的，不是应用收集或发送的。
@@ -76,11 +76,11 @@
 
 ## 用户权利
 
-幽默输入法存在你手机上的只有这些：设置（连同按键和工具栏的安排、语音写法、各种提示出过没有这类小记录）；学到的词、词频和前后搭配；你加的、固定的、屏蔽的词，导入的词库和码表，自定义短语、常用词和快速输入；记住的邮箱地址，和各个网址、邮箱后缀用过几次；最近用过的表情和符号；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；鸿蒙版上一次语音识别的时长和用时（没有内容）。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
+幽默输入法存在你手机上的只有这些：设置（连同按键和工具栏的安排、语音写法、各种提示出过没有这类小记录）；学到的词、词频和前后搭配；你加的、固定的、往后排的、屏蔽的词，选了不再联想的搭配，不再自动改的英文词；导入的词库和码表，自定义短语、常用词和快速输入；记住的邮箱地址，和各个网址、邮箱后缀用过几次；最近用过的表情和符号；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；从备份恢复后，被换下的旧数据留 7 天，供「撤销上次恢复」用（学习备份恢复前另存的那份供「退回恢复前」用，留到下次恢复或清空学到的）；测出来的这台设备跑语音识别的快慢；鸿蒙版上一次语音识别的记录：时长、用时、线程、处理器频率、电源模式、温度这些，没有说的内容。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
 
 - **查看和删除剪贴板历史**：键盘里的剪贴板面板，或设置里的「剪贴板」页，可以删单条，也可以全部清空。关掉「记录剪贴板历史」后不再记新的。
 - **查看和删除学到的词**：设置里的词库和「学到的词」页能看到和删掉单个词；「清空学到的」一次清掉学到的顺序和次数，选「全部清空（回到刚装好）」连你加的词一起删。
-- **查看和删除记住的邮箱地址**：设置 → 网址和邮箱 → 记住的邮箱地址，点一个删一个，「全部清空」删掉所有的。
+- **查看和删除记住的邮箱地址**：设置 → 通用输入 → 网址和邮箱 → 记住的邮箱地址，点一个删一个，「全部清空」删掉所有的。
 - **最近用过的表情和符号**：「清空学到的」会一起清掉。
 - **自定义短语、常用词、主题、资源包**：在它们各自的页里删除。
 - **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
@@ -109,7 +109,7 @@ It asks for no network permission and cannot go online. It asks for two permissi
 
 Also:
 
-- **Clipboard**: with “Record clipboard history” (in Settings → Clipboard) on, as it is by default, the running keyboard reads each copy as you make it and keeps it in the clipboard history, also while the keyboard is hidden. The history stays on the phone. What an app marks as sensitive (a password copied from a password manager, say) is kept too, shown as dots by default and left out of backups. With the switch off, nothing more is read or kept.
+- **Clipboard**: with “Clipboard listening” (in Settings → Clipboard and emoji) on, as it is by default, the running keyboard reads each copy as you make it and keeps it in the clipboard history, also while the keyboard is hidden. The history stays on the phone. What an app marks as sensitive (a password copied from a password manager, say) is kept too, shown as dots by default and left out of backups. With the switch off, it no longer reads copies by itself or keeps them. From 0.8.0, tapping the keyboard's paste in a terminal reads the clipboard once, to type it in.
 - When you correct a word voice got wrong, the app asks whether voice should remember it: what voice typed is followed in memory only, to see how you change it, dropped once you leave the field and never saved; only tapping “Remember” saves that word to your user dictionary. Password and other sensitive fields are not followed. How often it asked and how often you tapped “Remember”, two counts, stay on the phone and go with “Back up everything”.
 - The phone-to-phone transfer of Android 12 and later moves the settings, the words learned and added, custom phrases, imported dictionaries and themes to the new phone, but not the clipboard history. The app uses no cloud backup.
 
@@ -159,7 +159,7 @@ Also: iCloud and computer backups of the iPhone take the app's data along by the
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
 - To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on your device only, and it is neither read nor learned from in password or other sensitive fields. From 0.8.0 the Android version can type Chinese in a password field too, which is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
-- Full email addresses you type in email fields are remembered on your device, to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
+- Full email addresses you type in email fields are remembered on your device, to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Shared typing → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump), to a place you choose.
 - Uninstalling the app deletes all of its data.
 - The app stores (Google Play, Huawei AppGallery, the App Store) gather install and crash figures of their own and show them to developers; the stores do that under their own privacy policies, and the app neither collects nor sends them.
@@ -168,11 +168,11 @@ Changes to this policy will be made in this file.
 
 ## Your rights
 
-All Youmo IME keeps on your phone is: the settings (with how keys and the toolbar are arranged, how voice writes words, and small notes such as which hints were shown); the words, frequencies and word pairs it learns; the words you add, pin or block, the dictionaries and code tables you import, custom phrases, common words and quick phrases; the email addresses remembered, and how often each web or email ending was used; the emoji and symbols used last; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; on HarmonyOS how long the last voice recognition was and took (not what was said). It is all on your device, so you can see and delete it in the app yourself, without asking us:
+All Youmo IME keeps on your phone is: the settings (with how keys and the toolbar are arranged, how voice writes words, and small notes such as which hints were shown); the words, frequencies and word pairs it learns; the words you add, pin, move back or block, the pairs not to be suggested again and the English words no longer corrected; the dictionaries and code tables you import, custom phrases, common words and quick phrases; the email addresses remembered, and how often each web or email ending was used; the emoji and symbols used last; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; for 7 days after a restore, the data it replaced, so that it can be undone (what was learned before a backup of it was restored is kept for the learning backups page's “Undo the last restore” until the next restore or until learned words are cleared); how fast this device was measured to run voice recognition; on HarmonyOS a record of the last voice recognition: its length and timings, threads, processor speed, power mode, temperature and the like, not what was said. It is all on your device, so you can see and delete it in the app yourself, without asking us:
 
 - **See and delete the clipboard history**: in the keyboard's clipboard panel or the “Clipboard” settings page, one item at a time or all at once. With “Record clipboard history” off nothing new is kept.
 - **See and delete learned words**: the dictionary and “Learned words” pages in the settings list them and delete single words; “Clear learned” clears the learned order and counts at once, and “Clear all (as newly installed)” also deletes the words you added.
-- **See and delete remembered email addresses**: Settings → Web and email addresses → Remembered addresses; tap one to delete it, or “Forget all”.
+- **See and delete remembered email addresses**: Settings → Shared typing → Web and email addresses → Remembered addresses; tap one to delete it, or “Forget all”.
 - **Emoji and symbols used last**: “Clear learned” clears them too.
 - **Custom phrases, common words, themes, resource packs**: delete them on their own pages.
 - **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
