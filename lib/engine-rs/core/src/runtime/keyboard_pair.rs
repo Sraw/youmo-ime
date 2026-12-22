@@ -195,6 +195,9 @@ impl KeyboardPair {
     }
 
     fn reset(&mut self, b: &mut dyn Boards, arg: i32, learning: bool) -> Snapshot {
+        // the field told of may be left
+        self.owed = false;
+        self.last_context = None;
         self.full_made = true;
         let from_full = b.event(self.name, event::RESET, arg, learning, None);
         let mut from_active = None;

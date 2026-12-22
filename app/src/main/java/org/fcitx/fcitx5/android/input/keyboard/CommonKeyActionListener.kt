@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
@@ -79,6 +81,9 @@ import org.mechdancer.dependency.Dependent
 import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
 import org.mechdancer.dependency.manager.must
+
+// past it a key has no answer: nothing it changed
+private const val SINGLES_ANSWER_MS = 1000L
 
 class CommonKeyActionListener :
     TypedComponent<CommonKeyActionListener>(), Dependent, ManagedHandler by managedHandler(), InputBroadcastReceiver {
@@ -384,7 +389,11 @@ class CommonKeyActionListener :
         val filter = EngineState.filter.value
         if (!filter.typing || RustBar.filterBar(imName) == RustBar.FILTER_NONE) return
         listener.onKeyAction(SymAction(KeySym(UNICODE + SymAction.singlesKey())), source)
-        service.announce(service.getString(if (filter.singles) R.string.filter_singles_off else R.string.filter_singles_on))
+        // the engine may take none of it (快速输入 open, 手写 shown), and answers later
+        service.lifecycleScope.launch {
+            val now = withTimeoutOrNull(SINGLES_ANSWER_MS) { EngineState.filter.first { it.singles != filter.singles } } ?: return@launch
+            service.announce(service.getString(if (now.singles) R.string.filter_singles_on else R.string.filter_singles_off))
+        }
     }
 
     val listener: KeyActionListener by lazy {

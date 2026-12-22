@@ -300,11 +300,11 @@ final class KeyboardPanels {
     }
 
     /// 展开候选's 全/单, drawn as the engine answers: a tap it does not take changes nothing.
-    /// Whether lone characters only are asked for.
-    func flipSingles() -> Bool {
-        let on = !bar.shown.singlesOnly
-        filter("singles:\(on ? "on" : "off")")
-        return on
+    /// Whether lone characters only are listed now, nil if nothing changed.
+    func flipSingles() -> Bool? {
+        let was = bar.shown.singlesOnly
+        filter("singles:\(was ? "off" : "on")")
+        return bar.shown.singlesOnly == was ? nil : !was
     }
 
     private func filter(_ act: String) {

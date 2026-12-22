@@ -36,8 +36,8 @@ extension KeyboardViewController: GestureField {
         case let .command(name) where name.hasPrefix("tone_"):
             if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(name.dropFirst("tone_".count))")) }
         case .command("singles"):
-            if typing, filterBar(im: Typing.shared.engineIm) != 0 {
-                UIAccessibility.post(notification: .announcement, argument: panels.flipSingles() ? "只列单字" : "列全部")
+            if typing, filterBar(im: Typing.shared.engineIm) != 0, let on = panels.flipSingles() {
+                UIAccessibility.post(notification: .announcement, argument: on ? "只列单字" : "列全部")
             }
         case .command("filter_kind"):
             panels.flipFilterKind()

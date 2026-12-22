@@ -1956,8 +1956,8 @@ export class Typing {
     const quick = Typing.shown.quick;
     const client = Typing.client;
     if (client !== undefined) {
-      // what is typed in 快速输入 is not the field's
-      const word = Typing.english() && !reply.quickPhrase ? reply.preedit : '';
+      // what is typed in 快速输入 or Unicode input is not the field's
+      const word = Typing.english() && !reply.quickPhrase && reply.aux.length === 0 ? reply.preedit : '';
       // a session reset under the key has no word: the field's stays
       if (reply.handedBack && reply.deleteBefore === 0 && reply.commit.length + word.length === 0) {
         Typing.edit(() => Typing.editing.leave());
@@ -3111,7 +3111,7 @@ export class Typing {
   /** What is typed put in as its first candidate, in an address's field as its letters. */
   static commitFirst(): void {
     const engine = Typing.shownBy();
-    if (engine !== undefined && !Typing.leaveAsTyped(engine)) {
+    if (engine !== undefined && !Typing.leaveAsTyped(engine, Typing.learns())) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
   }
@@ -3238,7 +3238,7 @@ export class Typing {
       return;
     }
     // the sessions are made anew: what is half typed goes in first, not learned
-    if (Typing.composing()) {
+    if (Typing.composing() && !Typing.leaveAsTyped(engine, false)) {
       Typing.run('', () => engine.commitFirst(false));
     }
     Typing.clear();
@@ -3260,9 +3260,9 @@ export class Typing {
     }
   }
 
-  /** English's, but what 快速输入 looks up. */
+  /** English's, but what 快速输入 or Unicode input looks up. */
   static wordInField(): boolean {
-    return Typing.english() && !Typing.shown.quick;
+    return Typing.english() && !Typing.shown.quick && Typing.shown.aux.length === 0;
   }
 
   /** 重输: what is typed dropped. */
@@ -3429,11 +3429,11 @@ export class Typing {
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
   // baidu.com, not 小明@); false where nothing was so put in
-  private static leaveAsTyped(engine: Engine): boolean {
+  private static leaveAsTyped(engine: Engine, learning: boolean): boolean {
     if (!Typing.addressField || !Typing.composing() || Typing.english()) {
       return false;
     }
-    Typing.run('enter', () => engine.key('enter', Typing.learns()));
+    Typing.run('enter', () => engine.key('enter', learning));
     return true;
   }
 
