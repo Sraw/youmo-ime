@@ -279,7 +279,9 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         fun arrow(mine: Boolean) = if (menu == 0) emptyList() else listOf(0 to if (moreOnly) slot(ToolbarButton.More, mine) else ToolbarRow.Slot.Arrow)
         val free = menu + p.left.size
         val inOrder = (p.left + p.pinned).mapIndexed { i, b -> i to slot(b, mine = true) }
-        if (now.even && !now.menu && inOrder.isNotEmpty()) shut.show(p.count, row(inOrder), emptyList(), open = false, p.left.size to p.pinned.size, ::placeSaid)
+        val evenly = now.even && !now.menu && inOrder.isNotEmpty()
+        shut.refuses(evenly && (now.refused == Place.Left || now.refused == Place.Right))
+        if (evenly) shut.show(p.count, row(inOrder), emptyList(), open = false, p.left.size to p.pinned.size, ::placeSaid)
         else shut.show(p.count, row(arrow(mine = true) + sides(mine = true)), shutLabels(now, free, end), open = false, says = ::placeSaid)
         val openSlots = arrow(mine = false) + buttons.mapIndexed { i, b -> free + i to slot(b, true) } + sides(mine = false)
         open.show(p.count, row(openSlots), openLabels(now, free + buttons.size, end, buttons.none { it != ToolbarButton.More }), open = true, says = ::placeSaid)

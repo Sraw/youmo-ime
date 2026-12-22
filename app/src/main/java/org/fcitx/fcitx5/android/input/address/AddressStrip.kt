@@ -54,9 +54,10 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
     private var field: AddressField? = null
     private var learns = false
 
-    fun start(info: EditorInfo, capFlags: CapabilityFlags) {
-        // a restart's too: nothing of the one before offered in it
-        show(emptyList())
+    /** [again]: the field restarted in place, where what is offered as before is no news to the bar. */
+    fun start(info: EditorInfo, capFlags: CapabilityFlags, again: Boolean) {
+        // nothing of the one before offered in it
+        if (!again) show(emptyList())
         val traits = info.toEditorTraits()
         field = when {
             traits.isEmail -> AddressField.EMAIL
@@ -90,7 +91,7 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
     fun refresh(start: Int, end: Int) = refresh(start, end, null)
 
     private fun refresh(start: Int, end: Int, read: Around?) {
-        val f = field ?: return
+        val f = field ?: return show(emptyList())
         // the code in the field is not an address: nothing read, offered nor seen while it is there
         if (service.codeInFieldNow) return show(emptyList())
         val around = read ?: Around.read(service.currentInputConnection, start == end && start >= 0)

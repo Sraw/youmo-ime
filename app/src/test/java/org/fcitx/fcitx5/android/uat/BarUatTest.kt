@@ -4,9 +4,11 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import android.util.Size
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionInfo
 import android.view.inputmethod.InlineSuggestionsResponse
@@ -404,6 +406,27 @@ class BarUatTest {
         h.relayout()
         val emoji = h.described(h.service.getString(R.string.a11y_key_emoji))
         assertTrue("表情 on the toolbar", h.shown(emoji))
+        // two inputs of one web page: one view, told apart by nothing but the empty text each starts with
+        val web = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+        h.start(web, fieldId = 0x7f0a0001)
+        h.relayout()
+        respond(login(false))
+        h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        assertEquals(0, strips())
+        val next = EditorInfo().apply {
+            packageName = h.info.packageName
+            fieldId = h.info.fieldId
+            inputType = h.info.inputType
+            imeOptions = h.info.imeOptions
+            initialSelStart = 0
+            initialSelEnd = 0
+        }
+        h.service.onStartInput(next, true)
+        h.service.onStartInputView(next, true)
+        respond(login(false))
+        assertEquals("the page's next input", 1, strips())
     }
 
     @Test

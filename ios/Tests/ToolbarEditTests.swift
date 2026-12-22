@@ -128,6 +128,35 @@ final class ToolbarEditTests: XCTestCase {
         XCTAssertEqual(ToolbarWorks.withPins(["emoji", "theme", "hide", "clipboard"], all), ["emoji", "theme", "hide", "clipboard", "word_hint"])
     }
 
+    // @Uat("TB-396")
+    func testTheEvenlySpacedRowThatRefusesIsTold() {
+        settings.set("punctuation,|,emoji,quick_input,keyboard,hide,|,clipboard,trad_simp,full_width,globe,+", forKey: ToolbarWorks.key)
+        settings.set(false, forKey: ToolbarWorks.expandKey)
+        settings.set(true, forKey: ToolbarWorks.evenKey)
+        let e = page()
+        e.lift("punctuation")
+        e.hold(over: .bar(open: false, x: 0.4))
+        XCTAssertEqual(e.line, ToolbarEdit.full)
+        XCTAssertTrue(e.evenly && e.refusedAtRest)
+        e.letGo()
+        XCTAssertFalse(e.refusedAtRest)
+    }
+
+    // @Uat("TB-390")
+    func testAHoldUIKitPreventsEndsAtTheNextTouch() {
+        let page = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 600)), catcher = ButtonDrag.Catcher(frame: page.bounds)
+        var began = 0, ended: [Bool] = []
+        catcher.drag = ButtonDrag(began: { _, _ in began += 1; return true }, moved: { _ in }, ended: { ended.append($0) })
+        page.addSubview(catcher)
+        let g = UILongPressGestureRecognizer()
+        XCTAssertTrue(catcher.gestureRecognizerShouldBegin(g))
+        XCTAssertFalse(catcher.gestureRecognizerShouldBegin(g), "one at a time")
+        XCTAssertTrue(catcher.gestureRecognizer(g, shouldReceive: UITouch()))
+        XCTAssertEqual(ended, [false])
+        XCTAssertTrue(catcher.gestureRecognizerShouldBegin(g))
+        XCTAssertEqual(began, 2)
+    }
+
     // @Uat("TB-392")
     func testEachChangeIsUndoneInTurnAndTheDefaultToo() {
         let e = page()

@@ -5,7 +5,10 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
+import android.os.SystemClock
 import android.text.InputType
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -179,6 +182,59 @@ class ToolbarEvenUatTest {
             val pet = if (start) bar.left + cells.first().width() until bar.left + reach else bar.right - reach until bar.right - cells.last().width()
             assertTrue("$pet: $cells", cells.none { it.left < pet.last && it.right > pet.first })
         }
+    }
+
+    // its repeat goes on while the finger drifts, as on the other two
+    @Test
+    @Uat("TB-396")
+    fun anArrowHeldAtRestIsNoSwipe() {
+        start("undo,|,cursor_left,hide")
+        val rest = barCells(h)
+        h.drag(h.described(rest.first().first), h.box(h.bar).exactCenterX(), h.box(h.bar).exactCenterY())
+        assertEquals(rest, barCells(h))
+    }
+
+    // the first slid onto the button it is nearer; the second is on 收起 itself
+    @Test
+    @Uat("TB-396")
+    fun aSecondFingerIsWhereItIs() {
+        start("undo,redo,|,clipboard,hide")
+        val bar = h.box(h.bar)
+        val hide = h.described(s(R.string.hide_keyboard))
+        val y = bar.height() / 2f
+        val now = SystemClock.uptimeMillis()
+        fun send(action: Int, vararg x: Float) {
+            val ids = x.indices.map { MotionEvent.PointerProperties().apply { id = it } }.toTypedArray()
+            val at = x.map { MotionEvent.PointerCoords().apply { this.x = it; this.y = y } }.toTypedArray()
+            val e = MotionEvent.obtain(now, now, action, x.size, ids, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            h.bar.dispatchTouchEvent(e)
+            e.recycle()
+        }
+        send(MotionEvent.ACTION_DOWN, 400f)
+        assertTrue("clipboard's", h.described(s(R.string.clipboard)).isPressed)
+        send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 400f, h.box(hide).exactCenterX() - bar.left)
+        assertTrue(hide.isPressed)
+        send(MotionEvent.ACTION_CANCEL, 400f, h.box(hide).exactCenterX() - bar.left)
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun addressSuggestionsPutAwayStayAwayAsTheFieldRestarts() {
+        val email = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        start("undo,|,emoji,voice,hide", email)
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        h.drag(h.described(s(R.string.undo)), h.box(h.bar).exactCenterX(), h.box(h.bar).exactCenterY())
+        assertEquals(3, barCells(h).size)
+        h.service.onStartInput(h.info, true)
+        h.service.onStartInputView(h.info, true)
+        h.idle()
+        h.relayout()
+        assertFalse(shown("@qq.com"))
+        assertEquals(3, barCells(h).size)
+        start("undo,|,emoji,voice,hide", email)
+        assertTrue("another field's", shown("@qq.com"))
     }
 
     // what is said of the dictionaries needs the middle

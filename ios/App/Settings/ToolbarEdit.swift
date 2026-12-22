@@ -68,6 +68,8 @@ final class ToolbarEdit: ObservableObject {
     }
 
     var menuKey: Bool { barMenuShown(setting: expand, screenReader: screenReader) }
+    /// The closed row has no slot for the held one.
+    var refusedAtRest: Bool { noRoom != nil && drop?.place != "toolbar" }
     /// The closed bar's buttons evenly over it now.
     var evenly: Bool { even && !menuKey }
     private var switches: Switches { Switches(expand: expand, even: even) }

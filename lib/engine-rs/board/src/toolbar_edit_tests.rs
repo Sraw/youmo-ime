@@ -406,7 +406,7 @@ fn on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice() {
         let toolbar = if p.slots.menu && p.slots.more_only { 0 } else { p.slots.toolbar.len() };
         let used = p.layout.left.len() + p.layout.pinned.len() + toolbar + usize::from(p.slots.menu);
         // never arranged, the bar of 0.7.3: ⋯ stays where a pet takes its slot too
-        let over = i32::from(!p.layout.arranged && p.slots.toolbar == [Button::More]);
+        let over = i32::from(!p.layout.arranged && menu && p.slots.toolbar == [Button::More]);
         assert!(used as i32 + reserved <= p.slots.count + over, "{said}: {used} of {}", p.slots.count);
         let sides = p.layout.left.len() + p.layout.pinned.len();
         let two = if p.layout.arranged { 0 } else { sides + usize::from(menu) + 2 };
@@ -718,6 +718,21 @@ fn spread_out_none_lies_under_a_pet() {
         let spots = spread(400.0, 30.0, left, right, [70.0, 0.0]);
         assert!(spots.windows(2).all(|w| w[0].at + 30.0 <= w[1].at + 0.01), "{spots:?}");
         assert!(spots[1].at >= 70.0);
+    }
+}
+
+// @Uat("TB-396")
+#[test]
+fn spread_out_a_crowded_bar_never_arranged_has_room_for_a_pet() {
+    for (sides, stored) in [(9, "undo,|,emoji,handwriting,voice,hide,theme,floating,habits,clipboard,globe"), (4, "")] {
+        for (row, reserved) in [(1000, 2), (1000, 3), (500, 5)] {
+            let c = ToolbarConfig::parse(stored);
+            let s = c.layout(&Situation::everything(false)).slots(row, 100, reserved);
+            let cell = s.cell_px as f32;
+            let spots = spread(row as f32, cell, 0, sides, [cell * (1 + reserved) as f32, 0.0]);
+            let apart = spots.windows(2).all(|w| w[0].at + cell <= w[1].at + 0.01);
+            assert!(apart, "{sides} on {row}, {reserved} a pet's: {cell} {spots:?}");
+        }
     }
 }
 

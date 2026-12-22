@@ -290,7 +290,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         if (state.getString(STORED) != stored) return
         val switches = state.getStringArray(SWITCHES).orEmpty()
         state.getStringArray(UNDOS).orEmpty().forEachIndexed { i, s ->
-            val was = switches[i].split(' ').takeIf { it.size == 2 }
+            val was = switches.getOrNull(i)?.split(' ')?.takeIf { it.size == 2 }
             undos.addLast(Before(s, was?.let { (expand, even) -> Switches(expand.toBoolean(), even.toBoolean()) }))
         }
     }

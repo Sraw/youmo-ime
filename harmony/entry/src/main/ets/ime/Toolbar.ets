@@ -435,6 +435,8 @@ export struct Toolbar {
 
   // the buttons left to right, '' for the room between the open toolbar and those at the right
   private row(): BarButton[] {
+    // read whatever is drawn: they come as the user types
+    const offered = this.addresses.offers.length > 0;
     const s = this.slots(this.state.turns + this.sums.turns);
     this.cell = s.cell;
     const open = this.state.fold.open(s.moreOnly);
@@ -468,7 +470,7 @@ export struct Toolbar {
     if (this.even && !open) {
       return this.spread(s.left.map(shown), pinned);
     }
-    if ((!open || s.moreOnly) && s.addresses && this.addresses.offers.length > 0) {
+    if ((!open || s.moreOnly) && s.addresses && offered) {
       return menu.concat(start, [addresses], right);
     }
     // ⋯ alone is the menu key itself

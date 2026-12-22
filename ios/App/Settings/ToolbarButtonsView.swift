@@ -126,6 +126,8 @@ struct ToolbarButtonsView: View {
         }
         .frame(height: 46)
         .background(look.ground)
+        // no free part to say it in
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(edit.refusedAtRest ? Color.red : .clear, style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
     }
 
     private func sidedBar(_ page: BarPage, open: Bool) -> some View {
@@ -481,7 +483,7 @@ private extension View {
 
 /// The finger over the whole page, by UIKit's recognizers on the page's own view: a SwiftUI drag ends with the view it
 /// began on, and the held button's is laid anew as it moves.
-private struct ButtonDrag: UIViewRepresentable {
+struct ButtonDrag: UIViewRepresentable {
     let began: (CGPoint, Bool) -> Bool
     let moved: (CGPoint) -> Void
     let ended: (Bool) -> Void
@@ -520,6 +522,15 @@ private struct ButtonDrag: UIViewRepresentable {
         func leave() {
             rest()
             for g in [hold, pan] { on?.removeGestureRecognizer(g) }
+        }
+
+        // one let begin that UIKit then prevents tells no end: a new touch does
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if holding, hold.state == .possible, pan.state == .possible {
+                rest()
+                drag?.ended(false)
+            }
+            return true
         }
 
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {

@@ -169,6 +169,11 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     @ColorInt
     val fill: Int = theme.barColor
 
+    /** The whole row red: evenly spaced it has no free part to say so in. */
+    fun refuses(on: Boolean) {
+        foreground = if (on) outline(context, refusal, veil(refusal), dp(RADIUS_DP).toFloat(), dashed = true) else null
+    }
+
     fun view(button: ToolbarButton): View? = buttons[button]?.takeIf { it.parent != null && it.isEnabled }
 
     fun buttonAt(x: Float, y: Float): Pair<ToolbarButton, View>? = buttons.entries.firstOrNull { (_, v) ->

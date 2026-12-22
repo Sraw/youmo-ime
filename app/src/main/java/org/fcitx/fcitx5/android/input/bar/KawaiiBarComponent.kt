@@ -52,7 +52,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustBarState
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
 import org.fcitx.fcitx5.android.engine.rs.RustExpandButton
-import org.fcitx.fcitx5.android.engine.rs.RustFieldTrack
 import org.fcitx.fcitx5.android.engine.rs.RustIdleBar
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
@@ -74,7 +73,6 @@ import org.fcitx.fcitx5.android.input.dependency.UniqueViewComponent
 import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
-import org.fcitx.fcitx5.android.input.fieldIdentity
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
@@ -168,7 +166,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var inlineSuggestionsJob: Job? = null
 
     private val idle = RustIdleBar()
-    private val fieldTrack = RustFieldTrack()
 
     private var capabilities = 0L
 
@@ -512,15 +509,15 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         panelActions.dismiss()
-        val same = fieldTrack.started(info.fieldIdentity(), info === service.stickyInfo, service.restartingInput)
-        idle.fieldStarted(capFlags.has(CapabilityFlag.Password), again = same && service.restartingInput)
+        val again = service.restartedInPlace
+        idle.fieldStarted(capFlags.has(CapabilityFlag.Password), again)
         capabilities = capFlags.toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
         }
         arrangeButtons()
-        addressStrip.start(info, capFlags)
+        addressStrip.start(info, capFlags, again)
         evalIdleUiState()
     }
 

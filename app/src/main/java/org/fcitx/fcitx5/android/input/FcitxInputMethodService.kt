@@ -423,6 +423,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     var restartingInput = false
         private set
 
+    // as [staysInField]
+    private var stayedInField = false
+
+    /** The field restarted in place, not a web page's or a Compose screen's next one, which is a restart too. */
+    val restartedInPlace get() = restartingInput && stayedInField
+
     val clearedText = RustClearedText()
 
     fun quiet(on: Boolean) = fieldEditor.quiet(on)
@@ -1787,6 +1793,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val passwordGoesOn = passwordGoesOn(attribute, restarting, selection.latest.start, codeKept)
         val before = fieldRun
         val sameField = staysInField(attribute, restarting, codeKept)
+        stayedInField = sameField
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
         // initialSel{Start,End} is outdated: the client app's job, a workaround would add bugs
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)

@@ -859,7 +859,7 @@ fn slots_of(row_px: i32, preferred_px: i32) -> i32 {
 }
 
 // a pet coming into an arranged bar makes the slots narrower rather than take the last there is to open, or the arrow with
-// it; into one never arranged only where ⋯ is not there to stay
+// it; into one never arranged only where ⋯ is not there to stay, or with the menu key off, as no bar was before
 fn slot_count(
     row_px: i32,
     preferred_px: i32,
@@ -875,8 +875,8 @@ fn slot_count(
     let open = (bare - sides - menu).min(1 + more);
     let with_pet = match (arranged, more) {
         (true, _) => sides + reserved + if open > more { menu + open } else { more },
-        (false, 0) => sides + reserved + menu + 1,
-        (false, _) => 0,
+        (false, 1) if menu == 1 => 0,
+        (false, _) => sides + reserved + menu + 1,
     };
     let count = bare.max(with_pet);
     SlotCount { count, free: count - sides - reserved }

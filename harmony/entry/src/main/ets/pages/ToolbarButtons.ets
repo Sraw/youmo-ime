@@ -708,6 +708,8 @@ struct ToolbarButtons {
     .width('100%')
     .height(BAR_BUTTON + 4)
     .backgroundColor(this.barGround)
+    // evenly spaced it has no free part to say it in
+    .outline({ width: !open && this.spreads() && this.held.length > 0 && this.wrong && barRefusedRow(this.drop.place, open) ? 2 : 0, color: RED, style: OutlineStyle.DASHED, radius: 10 })
     .id(open ? 'toolbar-open' : 'toolbar-shut')
   }
 

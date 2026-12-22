@@ -10,6 +10,7 @@ import android.transition.Slide
 import android.transition.TransitionManager
 import android.transition.TransitionSet
 import android.annotation.SuppressLint
+import android.util.SparseArray
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -292,7 +293,7 @@ class IdleUi(
     private fun spread(cell: Int, end: Int) {
         val (left, right) = leftBar.childCount to pinnedBar.childCount
         // what is said of the dictionaries stands in the middle
-        val spreads = even && currentState == Display.Empty && workShown == null
+        val spreads = even && currentState == Display.Empty && workShown == null && root.width > 0
         spots = if (spreads) RustBarRules.spread(root.width, cell, left, right, petStartPx, petEndPx) else emptyList()
         for (i in 0 until left) margin(leftBar.getChildAt(i), gapBefore(i, cell))
         for (i in 0 until right) {
@@ -491,31 +492,57 @@ class IdleUi(
      * any of them, there being no empty middle; but one on 收起 itself is its own.
      */
     private inner class Body : ConstraintLayout(ctx) {
+        // by its id, how far each finger is slid
+        private val slides = SparseArray<Float>()
         private var slid = 0f
         private var downX = 0f
         private var downY = 0f
         private var swipes = false
 
         override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) began(e)
-            e.offsetLocation(slid, 0f)
-            return super.dispatchTouchEvent(e).also { e.offsetLocation(-slid, 0f) }
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> began(e)
+                MotionEvent.ACTION_POINTER_DOWN -> slides.put(e.getPointerId(e.actionIndex), slide(e.getX(e.actionIndex)))
+            }
+            if (e.pointerCount > 1) return slidApart(e).run { super.dispatchTouchEvent(this).also { recycle() } }
+            val by = slides[e.getPointerId(0)] ?: 0f
+            e.offsetLocation(by, 0f)
+            return super.dispatchTouchEvent(e).also { e.offsetLocation(-by, 0f) }
+        }
+
+        private fun slidApart(e: MotionEvent): MotionEvent {
+            val fingers = Array(e.pointerCount) { i -> MotionEvent.PointerProperties().also { e.getPointerProperties(i, it) } }
+            val places = Array(e.pointerCount) { i ->
+                MotionEvent.PointerCoords().also { e.getPointerCoords(i, it); it.x += slides[fingers[i].id] ?: 0f }
+            }
+            return MotionEvent.obtain(
+                e.downTime, e.eventTime, e.action, e.pointerCount, fingers, places, e.metaState, e.buttonState,
+                e.xPrecision, e.yPrecision, e.deviceId, e.edgeFlags, e.source, e.flags,
+            )
         }
 
         private fun began(e: MotionEvent) {
             downX = e.x
             downY = e.y
-            slid = 0f
-            swipes = false
-            val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-            val x = if (rtl) width - e.x else e.x
-            val i = spots.indexOfFirst { x >= it.from && x < it.to }
-            if (i < 0) return
-            val at = spots[i].at.toFloat()
-            val on = x.coerceIn(at, at + cellPx - 1)
-            slid = if (rtl) x - on else on - x
-            val button = (if (i < leftBar.childCount) leftBar.getChildAt(i) else pinnedBar.getChildAt(i - leftBar.childCount)) as ToolButton
-            swipes = onSwipedAcross != null && (slid != 0f || !button.swipeEnabled)
+            slid = slide(e.x)
+            slides.clear()
+            slides.put(e.getPointerId(0), slid)
+            val button = spotAt(e.x).takeIf { it >= 0 }?.let {
+                (if (it < leftBar.childCount) leftBar.getChildAt(it) else pinnedBar.getChildAt(it - leftBar.childCount)) as ToolButton
+            }
+            // an arrow held is stepping
+            swipes = onSwipedAcross != null && button != null && !button.repeatEnabled && (slid != 0f || !button.swipeEnabled)
+        }
+
+        private fun fromStart(x: Float) = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - x else x
+
+        private fun spotAt(x: Float) = fromStart(x).let { at -> spots.indexOfFirst { at >= it.from && at < it.to } }
+
+        // onto the button it is nearest
+        private fun slide(x: Float): Float {
+            val at = spots.getOrNull(spotAt(x))?.at?.toFloat() ?: return 0f
+            val by = fromStart(x).let { it.coerceIn(at, at + cellPx - 1) - it }
+            return if (layoutDirection == LAYOUT_DIRECTION_RTL) -by else by
         }
 
         private fun across(e: MotionEvent) = across(e.x - slid - downX, e.y - downY)

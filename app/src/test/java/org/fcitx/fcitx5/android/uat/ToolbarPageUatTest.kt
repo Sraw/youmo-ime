@@ -4,12 +4,14 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.os.bundleOf
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -224,6 +226,24 @@ class ToolbarPageUatTest {
         }
     }
 
+    // 12 with ⋯ on ten slots: evenly spaced the shut row has no free part to say it in, so it is red itself
+    @Test
+    @Uat("TB-396")
+    fun theEvenlySpacedRowIsRedWhereItRefuses() {
+        prefs.set(expand, false)
+        prefs.set(even, true)
+        page("undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe,+") {
+            assertEquals(null, rows[0].foreground)
+            hold(ToolbarButton.Undo)
+            val (x, y) = slot(0, 4)
+            touch(MotionEvent.ACTION_MOVE, x, y)
+            says("两边满了，先拿一个下来")
+            assertTrue(rows[0].foreground != null && rows[1].foreground == null)
+            touch(MotionEvent.ACTION_UP, x, y)
+            assertEquals(null, rows[0].foreground)
+        }
+    }
+
     // ten slots, eight pinned, ⋯ in the arrow's: the one free is not said to be none, and only the row that refuses is red
     @Test
     @Uat("TB-390")
@@ -397,6 +417,15 @@ class ToolbarPageUatTest {
         row(editor.expand)
         assertTrue("kept", even.getValue())
         assertFalse(editor.even.isEnabled)
+    }
+
+    @Test
+    @Uat("TB-392")
+    fun theUndosAVersionWithoutTheSwitchesSavedComeBack() = page {
+        val saved = bundleOf("stored" to stored.getValue(), "undos" to arrayOf("undo,|,hide"))
+        val shown = st.activity.supportFragmentManager.primaryNavigationFragment ?: st.activity.supportFragmentManager.fragments.first()
+        val fragment = (listOf(shown) + shown.childFragmentManager.fragments).filterIsInstance<ToolbarButtonsFragment>().single()
+        ToolbarButtonsFragment::class.java.getDeclaredMethod("restore", Bundle::class.java).apply { isAccessible = true }.invoke(fragment, saved)
     }
 
     @Test

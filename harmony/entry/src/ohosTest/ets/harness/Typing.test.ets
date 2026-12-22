@@ -5,10 +5,14 @@ import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
-import { choose, toggleToolbar, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { choose, toggleToolbar, Toolbar, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import type { AddressOffer } from 'libyoumo_ohos.so';
+import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
+import { ComponentContent, FrameNode, UIContext, window } from '@kit.ArkUI';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 
 // 连按两下空格打出 「。」
 const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
@@ -20,6 +24,36 @@ function twoSpaces(h: KeyboardHarness, apartMs: number): void {
   h.clock.advance(apartMs);
   h.tap('space');
   h.settle();
+}
+
+@Builder
+function barAlone(_of: Object) {
+  Row() {
+    Toolbar()
+  }
+  .width('100%')
+  .height(44)
+}
+
+// the bar itself, drawn over the app's own page: this module's, so with the case's keyboard
+async function drawBar(h: KeyboardHarness): Promise<UIContext> {
+  const delegator = abilityDelegatorRegistry.getAbilityDelegator();
+  await delegator.startAbility({ bundleName: 'io.github.sraw.youmo', abilityName: 'EntryAbility' });
+  const top = await delegator.getCurrentTopAbility();
+  const ui = (await window.getLastWindow(top.context)).getUIContext();
+  const content = new ComponentContent<Object>(ui, wrapBuilder<[Object]>(barAlone), new Object());
+  ui.getOverlayManager().addComponentContent(content);
+  afterCase(() => {
+    ui.getOverlayManager().removeComponentContent(content);
+    content.dispose();
+  });
+  await h.until(() => widthOf(ui, 'bar-hide') > 0, 5000);
+  return ui;
+}
+
+function widthOf(ui: UIContext, id: string): number {
+  const node: FrameNode | null = ui.getFrameNodeById(id);
+  return node === null ? 0 : node.getMeasuredSize().width;
 }
 
 export default function typingHarnessTest() {
@@ -493,6 +527,29 @@ export default function typingHarnessTest() {
       expect(was !== start).assertTrue();
       expect(said).assertEqual('栏太窄，放不下');
       expect(refused).assertEqual(was);
+    }));
+    // three buttons over the whole bar, the gaps theirs; the addresses offered as the user types cover it
+    // @Uat("TB-396")
+    it('evenlySpacedAndCoveredByAddresses', 0, async () => harnessCase('TypingHarness/evenlySpacedAndCoveredByAddresses', async () => {
+      const field = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      const h = await KeyboardHarness.typing(field, new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', 'undo,|,emoji,hide,|,clipboard,+'], ['toolbar_expand_button', false], ['toolbar_even_spacing', true],
+        ['pinyin_keyboard', 'QwertyKeys']]));
+      ADDRESSES.offer([]);
+      const ui = await drawBar(h);
+      const wide = ['clipboard', 'emoji', 'hide'].map((k: string) => widthOf(ui, `bar-${k}`));
+      const lefts = ['clipboard', 'emoji', 'hide'].map((k: string) => ui.getFrameNodeById(`bar-${k}`)?.getPositionToWindow().x ?? -1);
+      const offer: AddressOffer = { shown: '@qq.com', text: '@qq.com', deleteBefore: 0, deleteAfter: 0, cursor: 7 };
+      ADDRESSES.offer([offer]);
+      await h.until(() => widthOf(ui, 'address-0') > 0, 5000);
+      const covered = ui.getFrameNodeById('bar-emoji') === null;
+      ADDRESSES.offer([]);
+      await h.until(() => widthOf(ui, 'bar-emoji') > 0, 5000);
+      h.close();
+      expect(covered).assertTrue();
+      expect(lefts[0]).assertEqual(0);
+      expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
+      expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
     }));
     // the arrow over a sum, with a toolbar to open: opened, and the sum does not cover it again as the bar is drawn anew
     // @Uat("TB-395")
