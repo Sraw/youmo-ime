@@ -251,7 +251,7 @@ impl<'d, S: Session> GlideSession<'d, S> {
         }
         // a table's lone full code commits itself, learned, its 联想 offered
         if let Some(s) = last.filter(|_| commit == reading.word) {
-            return Snapshot { commit, handled: true, ..s };
+            return self.session.tapped(Snapshot { commit, handled: true, ..s });
         }
         let found = self.session.candidates(0, SEARCHED).iter().position(|c| c.text == reading.word);
         if let Some(at) = found {
@@ -448,6 +448,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn rereads(&self) -> bool {
         self.session.rereads()
+    }
+
+    fn unseen(&mut self, on: bool) {
+        self.session.unseen(on);
     }
 
     fn passed_on(&mut self) {

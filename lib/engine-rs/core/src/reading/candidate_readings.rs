@@ -59,8 +59,8 @@ const ERHUA_ZHUYIN: &str = "ㄦ";
 const MAX_READINGS: usize = 2187;
 // words whose final 儿 means child or son, read ér: every word one of these ends (小女儿)
 const CHILD_ENDS: [&str; 11] = ["女儿", "婴儿", "幼儿", "孤儿", "男儿", "胎儿", "宠儿", "患儿", "健儿", "弃儿", "育儿"];
-// and these whole (打小儿 and 多少儿 are 儿化)
-const CHILD: [&str; 28] = [
+// and these whole, names spelt with it too (打小儿 and 多少儿 are 儿化)
+const CHILD: [&str; 41] = [
     "少儿",
     "新生儿",
     "早产儿",
@@ -89,6 +89,19 @@ const CHILD: [&str; 28] = [
     "流浪儿",
     "巨大儿",
     "外孙儿",
+    "残疾儿",
+    "聋哑儿",
+    "低体重儿",
+    "缺陷儿",
+    "治疗小儿",
+    "乞儿",
+    "徒儿",
+    "麒麟儿",
+    "好大儿",
+    "香奈儿",
+    "安琪儿",
+    "笛卡儿",
+    "帖木儿",
 ];
 
 fn is_high(u: u16) -> bool {

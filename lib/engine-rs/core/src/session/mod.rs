@@ -185,6 +185,11 @@ pub trait Session {
     /// Whether the picks from now on are of lists not shown, the rest put in for the user.
     fn unseen(&mut self, _on: bool) {}
 
+    /// [s] committed a word that was tapped, though its keys were typed for it: a space next is the user's own.
+    fn tapped(&mut self, s: Snapshot) -> Snapshot {
+        s
+    }
+
     /// `handBack`: what is typed ended with nothing learned of what was not picked.
     fn hand_back(&mut self) -> HandedBack {
         let was = self.learning();

@@ -389,7 +389,7 @@ fn more_than_eight_han_characters_have_their_line_alone_as_far_as_it_goes() {
     }
 }
 
-// @Uat("PY-363")
+// @Uat("PY-366")
 #[test]
 fn a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r() {
     let tones = [('女', "nv", 3), ('儿', "er", 2), ('小', "xiao", 3), ('孙', "sun", 1), ('哪', "na", 3)];

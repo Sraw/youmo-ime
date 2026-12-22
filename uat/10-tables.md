@@ -572,8 +572,8 @@
 ### TBL-119 [P2] 码表滑行：点另一个打满就上屏的读法，后面照样有联想
 - **前提**：B0-五笔，**在键上划** 选 **滑行输入**，**联想** 开。空框。
 - **操作**：划一个编码，点第一个候选后面那个编码打满、只有它一个的词；再把同一个词用编码敲出来。
-- **预期**：两次上屏后的联想、表情一样；词只记一次。
-- **JVM**：Rust `another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is`。
+- **预期**：两次上屏后的联想、表情一样；词只记一次。点完马上按空格，照常打出空格（编码敲满自动上屏后 1 秒内的空格仍被吃掉）。
+- **JVM**：Rust `another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is`、`a_space_after_another_reading_tapped_is_the_users_own`。
 
 ### TBL-120 [P2] 拼 开着时滑行按拼音查
 - **前提**：B0-自然码，**在键上划** 选 **滑行输入**。空框。

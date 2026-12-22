@@ -121,7 +121,9 @@ impl<'d> TableSession<'d> {
         let longer = keys.iter().position(|&k| ((k >> LENGTH_SHIFT) & MAX_LENGTH) > code.len() as i64);
         let reach = longer.unwrap_or(keys.len());
         // unsorted, every merged word under a longer code would be read at each key; all presets sort
-        let count = if o.sort_by_code_length {
+        let count = if found.guessed {
+            reach
+        } else if o.sort_by_code_length {
             reach.max(order.index_of_first(&mut found, |f, at| !f.spelt(at) && !f.guess(at)) + 1)
         } else {
             usize::MAX

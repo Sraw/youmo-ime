@@ -1340,6 +1340,34 @@ fn another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_
     assert_eq!(disk.records().len(), records * 2, "learned once");
 }
 
+// @Uat("TBL-119")
+#[test]
+fn a_space_after_another_reading_tapped_is_the_users_own() {
+    let data = pinyin().word("日期", -3.0, "ri qi").after("日期", "好", -0.3);
+    let mut w = World::of(data);
+    let space = |e: &mut Engines<'_>| {
+        let s = e.press(WUBI, event::CHAR, ' ' as i32);
+        (s.handled, text(&s.commit))
+    };
+    for takes in [false, true] {
+        w.settings = EngineSettings { prediction: true, space_picks_prediction: takes, ..EngineSettings::default() };
+        w.run(|e| {
+            e.reset(WUBI);
+            assert_eq!(text(&e.keys(WUBI, "jjad").commit), "日期");
+            assert_eq!(space(e), (true, String::new()), "typed full, the space of habit is taken");
+            e.reset(WUBI);
+            e.sent(WUBI, GLIDE, &glide_of(&[("wqi", "你"), ("jjad", "日期")]));
+            let s = e.press(WUBI, event::PICK, 1);
+            assert_eq!(
+                (text(&s.commit).as_str(), s.space_picks >= 0),
+                ("日期", takes),
+                "the bar marks what a space takes"
+            );
+            assert!(!space(e).0, "typed, the prediction too new to be taken");
+        });
+    }
+}
+
 // @Uat("TBL-120")
 #[test]
 fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {

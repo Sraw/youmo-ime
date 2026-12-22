@@ -1478,6 +1478,11 @@ impl Session for TableSession<'_> {
         self.look_up.as_ref().filter(|l| l.on).and_then(|l| l.piece_held())
     }
 
+    fn tapped(&mut self, s: Snapshot) -> Snapshot {
+        self.committed_itself_at = None;
+        self.marked(s)
+    }
+
     // Enter between: the space is on a new line, typed
     fn passed_on(&mut self) {
         self.words.end();
