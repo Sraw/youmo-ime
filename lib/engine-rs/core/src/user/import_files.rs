@@ -5,6 +5,7 @@
 //! lines (`ImportFiles`).
 
 use super::source_text::{java_double, trim};
+use super::word_lists::is_number;
 use crate::phrase::regex_space;
 use crate::text::{Text, java_encoded};
 use std::io;
@@ -13,18 +14,8 @@ use std::io;
 /// word).
 pub fn frequency(line: &str) -> Option<f64> {
     let fields: Vec<&str> = trim(line).split(regex_space).filter(|f| !f.is_empty()).collect();
-    let last = fields.iter().skip(1).rev().find(|f| is_number(f))?;
+    let last = fields.iter().skip(1).rev().find(|f| is_number(f, true))?;
     java_double(last)
-}
-
-// as WordLists.line reads numbers (`-?\d+(\.\d+)?`): 3D and NaN are words
-fn is_number(s: &str) -> bool {
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let s = s.strip_prefix('-').unwrap_or(s);
-    match s.split_once('.') {
-        Some((a, b)) => digits(a) && digits(b),
-        None => digits(s),
-    }
 }
 
 /// `ImportFiles.Word`.

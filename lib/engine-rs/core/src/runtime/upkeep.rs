@@ -233,8 +233,8 @@ fn control<'d>(
     files: Option<Arc<dyn UserFiles>>,
     drop: Rc<Cell<bool>>,
 ) -> BackupControl<'d> {
-    let (l1, l2, l3, l4, l5) = (learner.clone(), learner.clone(), learner.clone(), learner.clone(), learner.clone());
-    let (l6, l7, l8, l9) = (learner.clone(), learner.clone(), learner.clone(), learner);
+    let (l1, l2, l3, l4) = (learner.clone(), learner.clone(), learner.clone(), learner.clone());
+    let (l5, l6, l7, l8) = (learner.clone(), learner.clone(), learner.clone(), learner);
     let (x1, x2, x3, x4, x5, x6) =
         (lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone());
     let (x7, x8) = (lexicon.clone(), lexicon);
@@ -261,22 +261,21 @@ fn control<'d>(
             let pairs = |w: &[ListedWord]| -> Vec<(String, String)> {
                 w.iter().map(|w| (lossy(&w.text), lossy(&w.code))).collect()
             };
-            x2.borrow_mut().add_listed(&pairs(added), &pairs(blocked), &mut l4.borrow_mut());
+            x2.borrow_mut().add_listed(&pairs(added), &pairs(blocked));
             d2.set(true);
         },
         move |added, blocked| {
-            let word = |w: &ListedWord, kind| UserWord::new(w.text.clone(), spaced(&w.code), kind);
-            let words: Vec<UserWord> = added
-                .iter()
-                .map(|w| word(w, UserWordKind::Added))
-                .chain(blocked.iter().map(|w| word(w, UserWordKind::Blocked)))
-                .collect();
-            x3.borrow_mut().remove_words(&words, &mut l5.borrow_mut());
+            let words = |words: &[ListedWord], kind| -> Vec<UserWord> {
+                words.iter().map(|w| UserWord::new(w.text.clone(), spaced(&w.code), kind)).collect()
+            };
+            let mut lexicon = x3.borrow_mut();
+            lexicon.unlist(&words(added, UserWordKind::Added));
+            lexicon.remove_words(&words(blocked, UserWordKind::Blocked), &mut l4.borrow_mut());
             d3.set(true);
         },
         move |lines| {
             let lines: Vec<String> = lines.iter().map(|l| lossy(l)).collect();
-            let (_, dropped) = super::word_import::import(&mut x4.borrow_mut(), &mut l6.borrow_mut(), &lines, "");
+            let (_, dropped) = super::word_import::import(&mut x4.borrow_mut(), &mut l5.borrow_mut(), &lines, "");
             if dropped {
                 d4.set(true);
             }
@@ -284,7 +283,7 @@ fn control<'d>(
         },
         BackupLists,
     )
-    .old_order(move || l9.borrow().old_order())
+    .old_order(move || l8.borrow().old_order())
     .voice_always(
         move || x5.borrow().voice_always().iter().map(|t| crate::text::u16s(t)).collect(),
         move |texts, merge| {
@@ -294,12 +293,12 @@ fn control<'d>(
     )
     .on_disk(
         move || {
-            let log = l7.borrow_mut().log();
+            let log = l6.borrow_mut().log();
             let read = locked(&log).read_whole();
             read && x7.borrow_mut().lists_read()
         },
         move || {
-            let log = l8.borrow_mut().log();
+            let log = l7.borrow_mut().log();
             let lists = x8.borrow_mut().save_lists();
             let log = locked(&log);
             lists && log.saving() && log.unwritten() == 0

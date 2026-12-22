@@ -336,9 +336,9 @@
 ### PY-117 [P1] 拼音下屏蔽的英文/拉丁词重启后还屏蔽着
 <!-- learning: U-82 -->
 - **前提**：B0；中英混输开着。
-- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。
-- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。
-- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`；设备上不跑。
+- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。换成 w o d e i p h o n e 的「我的iPhone」再做一遍。
+- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。「我的iPhone」一样，单打 iphone 照常出「iPhone」。
+- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`，汉字夹英文的由 Rust `a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked` 断言；设备上不跑。
 
 ### PY-31 [P1] 固定首位，再取消固定
 <!-- learning: U-83 -->
@@ -346,6 +346,12 @@
 - **操作**：点 s h i，长按第五个候选 C，选 **固定首位**；清空，再点 s h i；再在框里先打「他」，点 s h i；固定着时打开 **自定义短语** 看。然后回测试页点 s h i，长按排第一的 C，选 **取消固定**；清空，再打 s h i。
 - **预期**：固定后两次 C 都排第一（固定不看前文），原来的第一个排第二，其余照原来的顺序往后挪一位；固定着时 **自定义短语** 里没有新增的一条。取消固定后 C 不再在第一位，第一个是原来的第一个（C 只用过固定前后那一次以内，不够换第一）。
 - **JVM**：`PinyinLearningUatTest.pinnedFirstThenUnpinned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
+### PY-372 [P1] 删除固定过的你的词，固定一起取消
+- **前提**：B0。打 n i h a o，先点「拟」再点「好」，做两遍，「拟好」成为你的词；长按它选 **固定首位**，清空后打 n i h a o 它排第一。
+- **操作**：长按「拟好」选 **删除**；再打 n i h a o；在提示还在时点 **撤销** 另做一遍；删掉后杀掉进程再打一遍。再做一遍，这次在 **用户词库 → 自动学到的词** 里删。
+- **预期**：删掉后「拟好」不排第一，**固定的词** 里没有它，重启后一样；撤销后它又是你的词、又排第一。词库自带的词长按 **忘掉学到的** 不动它的固定。
+- **JVM**：Rust `a_word_of_the_users_deleted_takes_its_pins_and_comes_back_with_them`、`a_word_deleted_does_not_come_back_as_a_backups_pin`、`a_dictionary_word_forgotten_stays_pinned`；设备上手工跑。
 
 ### PY-32 [P1] 忘掉学到的
 <!-- learning: U-82 U-84 -->

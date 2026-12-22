@@ -398,6 +398,7 @@ impl<'a> BackupControl<'a> {
             s.buried.iter().filter(|t| !again(t)).filter(theirs).cloned().collect()
         });
         for text in gone {
+            backup.state.pins.retain(|_, w| w.text != text);
             // as of the backup's own last record: its head stays as it was
             let (minute, day) = (backup.state.last_minute, backup.state.day);
             backup.state.apply(&LearnRecord::Forget { minute, day, text, older: true, buries: true });
