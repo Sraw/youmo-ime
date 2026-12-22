@@ -3328,9 +3328,9 @@ def add_im(d, name):
     d.open_settings()
     d.goto("输入法")
     d.tap_text("添加", scroll=False, after=1.2)
-    # each choice is its name over a line saying what it is, one text: "五笔\n字形码…" (not 五笔拼音's)
+    # the whole name: 五笔 is not 五笔拼音
     s = d.screen()
-    n = next((k for k in s.app() if k.text == name or k.text.startswith(name + "\n")), None)
+    n = next((k for k in s.app() if k.text == name), None)
     if n:
         d.tap(n.c, 1.2)
     else:

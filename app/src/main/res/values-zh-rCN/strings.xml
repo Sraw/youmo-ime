@@ -1420,7 +1420,7 @@
     <string name="imported_lists">导入的词</string>
     <string name="imported_lists_summary">从别的输入法导入的词表，可以整批撤掉</string>
     <string name="imported_lists_none">还没有导入过词表。</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">（没有名字）</string>
     <plurals name="imported_left">
         <item quantity="other">%1$d 个词还不是你的</item>
