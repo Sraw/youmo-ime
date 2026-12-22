@@ -211,11 +211,17 @@
 - **预期**：同 PY-158。
 - **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上留作冒烟。
 
-### PY-364 [P1] 中英混输：普通词小写在前，名字照本来的写法
+### PY-364 [P1] 中英混输：一个英文词只有一种写法，普通词小写，名字照本来的写法
 - **前提**：B0。
-- **操作**：分别打 `hello`、`world`、`store`、`home`、`music`、`internet`、`my`，看候选；再打 `google`、`apple`、`iphone`、`word`、`nike`、`tokyo`、`wodeiphone`；打 `womendestore`；清空，打 `store`，长按「Store」选 **固定首位**，清空，再打一次 `store`。
-- **预期**：前七个先是小写（hello），大写开头的（Hello）在它后面；后七个是 Google、Apple、iPhone、Word、Nike、Tokyo、我的iPhone；`womendestore` 首选「我们的store」；固定后「Store」排第一。九键（`43556`）和双拼里英文词的先后一样。
-- **JVM**：`LatinOnKeysUatTest.everydayWordsComeInLowerCaseAndNamesAsWritten`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
+- **操作**：分别打 `hello`、`store`、`internet`、`my`、`hot`、`apple`、`teams`，看候选；再打 `google`、`iphone`、`word`、`nike`、`tokyo`、`wodeiphone`；打 `womendestore`。
+- **预期**：前七个只有小写的（hello），没有 Hello、HOT、Apple 这类别的写法；后六个是 Google、iPhone、Word、Nike、Tokyo、我的iPhone，也各只有一种；`womendestore` 首选「我们的store」。九键（`43556`）和双拼里一样。
+- **JVM**：`LatinOnKeysUatTest.aLatinWordHasOneForm`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
+
+### PY-365 [P1] 换了文字包，自己用过的英文写法还在
+- **前提**：旧的文字包，`store` 能打出 store 和 Store。
+- **操作**：打 `store` 选「Store」（或长按它选 **固定首位**，或在词库里手动加过它）；导入新的文字包（只有 store）；再打 `store`。
+- **预期**：「Store」还在候选里；固定过的排第一。
+- **JVM**：Rust `a_latin_words_form_the_pack_no_longer_has_is_still_typed_by_who_used_it`；设备上不跑。
 
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
