@@ -762,7 +762,8 @@ short pieces a line, not every piece of it.
   lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
   Each has one form in the data (lower case for an everyday word, a name's or an abbreviation's own:
   `lexicon/tools/latin_case.py`, lexicon/README.md); the engine has no rule for a sentence's start here, as English has.
-  Another form is the user's own (picked, pinned or added of an older pack, or learned in English) and is typed beside it.
+  Another form is typed beside it where the user pinned it under an older pack (`HabitCounts::pinned` lists it) or
+  has it in English's dictionary; one only picked is not.
   In 双拼 the letter edges cost each key, bare (no sentence models, `youmo-eval pinyin`, p50 median of three runs):
   0.10–0.11 → 0.11–0.13 ms on the full keyboard (within the runs' spread), +11–20% on the 18 keys,
   +20–24% on the 14, +24–33% on the nine (0.43 → 0.55 ms); with the sentence models the nine keys' is

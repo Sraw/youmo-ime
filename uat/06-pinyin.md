@@ -217,11 +217,11 @@
 - **预期**：前六个只有小写的（hello），没有 Hello、HOT、Apple 这类别的写法；后六个是 Google、iPhone、Word、Nike、Tokyo、我的iPhone，也各只有一种；`womendestore` 首选「我们的store」。九键（`43556`）和双拼里一样。
 - **JVM**：`LatinOnKeysUatTest.aLatinWordHasOneForm`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
 
-### PY-365 [P1] 换了文字包，自己用过的英文写法还在
+### PY-365 [P1] 换了文字包，自己固定过的英文写法还在
 - **前提**：旧的文字包，`store` 能打出 store 和 Store。
-- **操作**：打 `store` 选「Store」（或长按它选 **固定首位**，或在词库里手动加过它）；导入新的文字包（只有 store）；再打 `store`。
-- **预期**：「Store」还在候选里；固定过的排第一。
-- **JVM**：Rust `a_latin_words_form_the_pack_no_longer_has_is_still_typed_by_who_used_it`；设备上不跑。
+- **操作**：打 `store`，长按「Store」选 **固定首位**；导入新的文字包（只有 store）；再打 `store`。
+- **预期**：「Store」还排第一，store 在它后面；只是选过、没固定的写法不再出。
+- **JVM**：Rust `a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinned_it`；设备上不跑。
 
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。

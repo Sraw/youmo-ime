@@ -6,6 +6,7 @@ use crate::data::NO_WORD;
 use crate::learn::imported::syllables_of;
 use crate::learn::state::{Counted, PairKey, WINDOW, heard};
 use crate::learn::{Changes, Commit, DayCounts, LearnState, Word};
+use crate::pinyin::is_letter;
 use crate::text::Text;
 use std::collections::{HashMap, HashSet};
 
@@ -189,7 +190,11 @@ impl HabitCounts {
         let mut words: HashMap<i32, Vec<Vec<i32>>> = HashMap::new();
         for pin in state.pins.values() {
             let Some(e) = entry(&pin.text, &pin.reading) else { continue };
-            let id = self.id(user, state, &pin.text, &pin.reading);
+            let mut id = self.id(user, state, &pin.text, &pin.reading);
+            // the pack has one form of a Latin word (store): another, pinned while a pack had it (Store), is the user's
+            if id == NO_WORD && e.syllables.iter().all(|&s| is_letter(s)) {
+                id = user.list_latin(&e);
+            }
             if id != NO_WORD {
                 words.entry(id).or_default().push(e.syllables);
             }
