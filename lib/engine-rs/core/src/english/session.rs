@@ -758,6 +758,8 @@ impl<'d> EnglishSession<'d> {
         if !action.cleared {
             self.edge = end_of(&action.before);
         }
+        self.last = action.wrote.clone();
+        self.picked_bare = !self.auto_space && self.last.last().is_some_and(|&c| letter_or_digit(c));
         if self.learning {
             self.recent = take_last(&action.before, CONTEXT_CHARS);
             self.known = true;

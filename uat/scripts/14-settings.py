@@ -5262,3 +5262,6 @@ case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，
 case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-487", needs="manual:主题制作网页；手机、电脑浏览器各看一遍，规则由 panels-smoke.mjs 查")(lambda d: None)
 case("ST-488", needs="manual:主题制作网页；网页上做、手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
+case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
+case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)

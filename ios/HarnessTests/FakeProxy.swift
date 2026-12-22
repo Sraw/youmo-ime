@@ -22,7 +22,17 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     var autocapitalizationType: UITextAutocapitalizationType = .sentences
     var autocorrectionType: UITextAutocorrectionType = .default
     var spellCheckingType: UITextSpellCheckingType = .default
-    var isSecureTextEntry = false
+    var isSecureTextEntry: Bool {
+        get {
+            asked += 1
+            return secret
+        }
+        set { secret = newValue }
+    }
+    private var secret = false
+    /// How often the keyboard read the text or whether it is secret: never between textWillChange and textDidChange,
+    /// where the real one may crash.
+    private(set) var asked = 0
     /// The app does not say whether the field is secret: the trait is not answered at all.
     var secretUnsaid = false
     var textContentType: UITextContentType!
@@ -60,6 +70,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     private func string(_ r: Range<Int>) -> String { String(decoding: units[r], as: UTF16.self) }
 
     var documentContextBeforeInput: String? {
+        asked += 1
         let end = selection.location
         let reach = FieldNewsTable.reach[kind]?.before
         // nothing there is nil, not "", as ProxyCases found
@@ -67,6 +78,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     }
 
     var documentContextAfterInput: String? {
+        asked += 1
         let start = selection.location + selection.length
         let reach = FieldNewsTable.reach[kind]?.after
         let n = units.count

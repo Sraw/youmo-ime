@@ -18,7 +18,7 @@ enum LifecycleTable {
     /// [calls] without the text's news (FieldNewsTable's, whose counts differ from one run to the next) and each call
     /// once: iOS told the hidden controller viewWillDisappear twice, once after viewDidDisappear. Without
     /// hostDidEnterBackground too: it reached the leaving controller in some runs only, so the harness sends the runs without it.
-    /// hostDidBecomeActive, under load, also reached the gone controller (a no-op there: no window) and the new one before
+    /// hostDidBecomeActive, under load, also reached the gone controller (a no-op there: hostBack) and the new one before
     /// its viewWillAppear (a no-op too: no field left yet): the gone one's is left out, the new one's put last.
     static func shape(_ calls: [String]) -> [String] {
         var seen = Set<String>()

@@ -6,7 +6,7 @@ import {
   addressesRemembered, addressSuffixEntry, addressSuffixes, addressSuffixesDefault, forgetAddresses, RememberedAddress
 } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
+import { BLUE, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, SOFT, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -193,25 +193,16 @@ struct AddressesPage {
         }
         this.row('邮箱后缀', () => this.email.map((e: string) => EMAIL_MARK + e).join('  '), 'addresses-email', () => this.open('email'))
         this.row('网址后缀', () => this.url.join('  '), 'addresses-url', () => this.open('url'))
-        Row() {
-          Column({ space: 2 }) {
-            Text('记住打过的邮箱地址').fontSize(16)
-            Text('在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记')
-              .fontSize(13).fontColor(GREY)
+        SwitchLine({
+          title: '记住打过的邮箱地址',
+          summary: '在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。鸿蒙不告诉输入法哪个框是无痕的，那里打的也会记',
+          on: this.s.rememberAddresses, offered: this.s.appOk, name: 'addresses-remember',
+          put: (on: boolean) => {
+            if (this.put(REMEMBER_KEY, on)) {
+              this.s.rememberAddresses = on;
+            }
           }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
-          Toggle({ type: ToggleType.Switch, isOn: this.s.rememberAddresses })
-            .enabled(this.s.appOk)
-            .onChange((on: boolean) => {
-              if (this.put(REMEMBER_KEY, on)) {
-                this.s.rememberAddresses = on;
-              }
-            })
-            .id('addresses-remember')
-        }
-        .width('100%')
-        .padding({ top: 10, bottom: 10 })
+        })
         Text('记住的邮箱地址').fontSize(14).fontColor(BLUE).margin({ top: 16, bottom: 4 })
         if (this.remembered.length === 0) {
           Text('还没有').fontSize(16).fontColor(GREY).padding({ top: 10, bottom: 10 }).id('addresses-none')

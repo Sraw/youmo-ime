@@ -16,7 +16,7 @@
     'number-row': '数字行', 'cursor-left': '光标左移', 'cursor-right': '光标右移', 'key-sound': '按键音', 'key-sound-off': '按键音关', vibration: '振动', 'vibration-off': '振动关',
     'candidates-expand': '展开候选', 'candidates-collapse': '收起候选', 'candidates-prev': '上一页候选', 'candidates-next': '下一页候选', 'predictions-close': '关掉联想',
     'touch-keyboard': '屏幕键盘', prediction: '联想', 'prediction-off': '联想关', 'clipboard-search': '搜剪贴板',
-    symbols: '符号', chaizi: '拆字', 'candidate-reading': '候选词注音', toolbar: '工具栏', 'filter-kind': '笔画/声调筛选', 'tone-1': '一声', 'tone-2': '二声', 'tone-3': '三声', 'tone-4': '四声',
+    symbols: '符号', chaizi: '拆字', 'candidate-reading': '候选词注音', toolbar: '工具栏', 'filter-kind': '笔画/声调筛选', singles: '只列单字', 'tone-1': '一声', 'tone-2': '二声', 'tone-3': '三声', 'tone-4': '四声',
   };
   /** [name] in words, the name itself for one of the theme's own. */
   panels.iconLabel = (name) => LABEL[name] || name;

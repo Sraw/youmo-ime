@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
 
@@ -38,8 +38,16 @@ export default function keysTest() {
 
     it('the_emoji_searchs_letters_are_typed_and_not_written_on', 0, () => {
       expect(['Text', 'Nine', 'Luan17'].every(writtenOn)).assertTrue();
-      expect(['EmojiSearch', 'Emoji', 'Symbol', 'Number', 'Stroke', 'EnglishNine'].some(writtenOn)).assertFalse();
-      expect(['Pinyin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinFull'].every(writtenOn)).assertTrue();
+      expect(['EmojiSearch', 'Emoji', 'Symbol', 'Number', 'EnglishNine'].some(writtenOn)).assertFalse();
+      expect(['Pinyin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinFull', 'Stroke'].every(writtenOn)).assertTrue();
+    });
+
+    it('the_stroke_boards_nine_keys_are_letters_only_while_written_on', 0, () => {
+      const nine = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n: number) => `stroke/${n}`);
+      expect(nine.every((k: string) => strokeLetters(k, true).length > 0)).assertTrue();
+      expect(nine.some((k: string) => strokeLetters(k, false).length > 0)).assertFalse();
+      // 0, 重输, ⌫ and the column stay keys
+      expect(['stroke/0', 'retype', 'backspace', 'space', undefined].some((k) => strokeLetters(k, true).length > 0)).assertFalse();
     });
 
     it('fen_ci_is_in_shifts_place_only_while_pinyin_is_typed', 0, () => {
@@ -47,6 +55,12 @@ export default function keysTest() {
       expect(separating(PINYIN, '', false)).assertFalse();
       expect(separating(ENGLISH, 'ni', false)).assertFalse();
       expect(separating(PINYIN, '土', true) || separating(SHUANGPIN, '土', true)).assertFalse();
+    });
+
+    it('the_stroke_boards_wildcard_and_split_show_for_strokes_typed_not_for_what_is_written', 0, () => {
+      expect(strokesTyped('一丿', false)).assertTrue();
+      expect(strokesTyped('一', true)).assertFalse();
+      expect(strokesTyped('', false)).assertFalse();
     });
 
     it('a_nine_keys_digit_swiped_to_or_held_goes_as_a_keypads', 0, () => {

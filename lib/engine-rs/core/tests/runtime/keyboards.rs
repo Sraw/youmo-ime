@@ -296,6 +296,24 @@ fn a_keyboard_made_after_a_commit_is_not_told_the_text_before_it() {
     assert_eq!(p.told(PINYIN_KEYS), [said(&Action::key(on14('n')))]);
 }
 
+// the field told of is left with the reset: neither keyboard made later hears of it
+#[test]
+fn a_reset_forgets_the_text_before_the_cursor() {
+    let mut p = Pair::new();
+    p.pair.owe(Context::of(u16s("甲")), true);
+    p.event(event::CHAR, on14('n') as i32);
+    p.event(event::BACKSPACE, 0);
+    p.event(event::RESET, 0);
+    p.seen();
+    p.char('n');
+    assert!(!p.told(PINYIN).contains(&context("甲", true)));
+    let mut p = Pair::new();
+    p.context("甲");
+    p.event(event::RESET, 0);
+    p.event(event::CHAR, on14('n') as i32);
+    assert_eq!(p.told(PINYIN_KEYS), [said(&Action::key(on14('n')))]);
+}
+
 #[test]
 fn what_the_next_deletes_is_taken_off_what_the_last_put_in_first() {
     let of = |commit: &str, delete_before| Snapshot { commit: u16s(commit), delete_before, ..nothing() };

@@ -184,9 +184,16 @@ pub fn voice_speed_stop() {
 }
 
 /// What a talk whose field went ends with: the keyboard says it too where only it knows, and keeps it for the next field.
+/// `partly`: some of it is in.
 #[napi(catch_unwind)]
-pub fn voice_field_left() -> String {
-    crate::voice::FIELD_LEFT.into()
+pub fn voice_field_left(partly: bool) -> String {
+    if partly { crate::voice::PARTLY_LEFT } else { crate::voice::FIELD_LEFT }.into()
+}
+
+/// What of a talk's text is not in a field left with the preview shown.
+#[napi(catch_unwind)]
+pub fn voice_rest_of(text: String, shown: String) -> String {
+    crate::voice::rest_of(&text, &shown)
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.

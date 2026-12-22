@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -28,7 +30,12 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
+import org.fcitx.fcitx5.android.input.keyboard.BaseKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +46,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -283,6 +291,47 @@ class FilterBarUatTest {
     private fun cell(rv: View, word: String): View {
         val text = KeyboardHarness.all(rv).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == word }
         return generateSequence(text as View) { it.parent as? View }.first { it.hasOnClickListeners() }
+    }
+
+    // one switch for the command and the key, whichever turned it; nothing typed or no such key, nothing sent
+    @Test
+    @Uat("KB-486")
+    fun theCommandIsTheBarsKeyFoldedOrNot() {
+        fun command(): List<Int> {
+            h.api.calls.clear()
+            KeyboardHarness.all(h.keyboard).filterIsInstance<BaseKeyboard>().first { it.keyActionListener != null }
+                .keyActionListener!!.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(KeyCommand.Singles)), KeyActionListener.Source.Keyboard)
+            h.idle()
+            assertEquals(emptyList<String>(), h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") })
+            return sent()
+        }
+        start()
+        val am = h.service.getSystemService(AccessibilityManager::class.java)
+        shadowOf(am).setEnabled(true)
+        fun announced() = shadowOf(am).sentAccessibilityEvents
+            .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }.map { it.text.joinToString() }
+        assertEquals("nothing typed", emptyList<Int>(), command())
+        typed("hao")
+        answered()
+        candidates("好", "号")
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_ON), command())
+        assertNull("still folded", layout())
+        val on = string(R.string.filter_singles_on)
+        assertFalse("not taken by the engine yet", on in announced())
+        answered(singles = true)
+        assertTrue(on in announced())
+        page()
+        answered(singles = true)
+        assertTrue(string(R.string.a11y_filter_singles_on) in said())
+        h.api.calls.clear()
+        tap(R.string.a11y_filter_singles_on)
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_OFF), sent())
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_OFF), command())
+        close()
+        start(im = KeyboardHarness.ENGLISH)
+        typed("hel")
+        answered()
+        assertEquals("English has no such key", emptyList<Int>(), command())
     }
 
     // 形 on the candidate bar: shown and lit as the engine answers, a tap the host's own key

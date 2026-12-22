@@ -2,6 +2,7 @@
 //! those the keyboard draws. The files are from anyone.
 
 use crate::boards_door::LetterKeys;
+use crate::panics::calm;
 use crate::scene::{SceneLayout, SceneTheme};
 use crate::settings_door::SettingValue;
 use crate::{TypingError, failed};
@@ -480,7 +481,7 @@ pub fn scroll_items(
         let reads_field = icon.is_some() && KeyCommand::of_key(&sent).is_some_and(KeyCommand::reads_field);
         ColumnItem { label, icon, tap, sent, reads_field }
     };
-    ScrollListStore::parse(&lists).get(list).into_iter().map(shown).collect()
+    calm(Vec::new, || ScrollListStore::parse(&lists).get(list).into_iter().map(shown).collect())
 }
 
 /// A layout drawn in place of the app's [board]; [key] another once its file is.

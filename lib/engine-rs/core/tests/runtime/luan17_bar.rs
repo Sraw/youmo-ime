@@ -187,3 +187,38 @@ fn an_aux_code_filters_the_syllable_listed_and_the_pick_is_its_own() {
         assert_eq!(text(&back.preedit), "hua hua");
     });
 }
+
+#[test]
+fn every_filters_way_is_the_same_for_a_syllable_listed() {
+    let keep = |way: StrokeMode| {
+        let mut w = world();
+        (w.settings.stroke_mode, w.settings.tone_mode, w.settings.aux_mode) = (way, way, way);
+        w.run(|e| {
+            let mut out = Vec::new();
+            for (a, b) in ('a'..='z').flat_map(|a| ('a'..='z').map(move |b| (a, b))) {
+                e.reset(SHUANGPIN);
+                e.keys(SHUANGPIN, "hhhh");
+                e.press(SHUANGPIN, event::TAP, 1);
+                e.press(SHUANGPIN, event::CHAR, filter_key(FilterAct::Aux));
+                e.press(SHUANGPIN, event::CHAR, a as i32);
+                out.push(listed(&e.press(SHUANGPIN, event::CHAR, b as i32)));
+            }
+            for keys in [[1, 2], [4, 4], [2, 4]]
+                .map(|t| t.map(|t| filter_key(FilterAct::Tone(t))))
+                .into_iter()
+                .chain(["ph", "sz", "hh"].map(|s| [0, 1].map(|i| stroke_key(s.as_bytes()[i] as u16))))
+            {
+                e.reset(SHUANGPIN);
+                e.keys(SHUANGPIN, "hhhh");
+                e.press(SHUANGPIN, event::TAP, 1);
+                e.press(SHUANGPIN, event::CHAR, keys[0]);
+                out.push(listed(&e.press(SHUANGPIN, event::CHAR, keys[1])));
+            }
+            out
+        })
+    };
+    let first = keep(StrokeMode::Head);
+    assert!(first.iter().any(|l| l == &["话"]) && first.iter().any(|l| l.is_empty()), "{first:?}");
+    assert_eq!(keep(StrokeMode::PerChar), first);
+    assert_eq!(keep(StrokeMode::Any), first);
+}

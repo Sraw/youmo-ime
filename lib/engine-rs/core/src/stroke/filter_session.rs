@@ -5,7 +5,7 @@
 
 use super::Strokes;
 use super::aux_code::{AuxKeys, AuxTable};
-use super::filter::{CandidateSource, StrokeFilter, TONES};
+use super::filter::{CandidateSource, StrokeFilter, StrokeMode, TONES};
 use crate::learn::Commit;
 use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
@@ -99,11 +99,12 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         }
     }
 
-    /// 辅助码 over this input method's candidates, its table from [source], typed on [keys].
-    pub fn with_aux(mut self, source: AuxSource<'s>, keys: AuxKeys) -> Self {
+    /// 辅助码 over this input method's candidates, its table from [source], typed on [keys], for the first character or
+    /// a letter each.
+    pub fn with_aux(mut self, source: AuxSource<'s>, keys: AuxKeys, mode: StrokeMode) -> Self {
         self.aux_source = Some(source);
         if let Some(f) = self.filter.as_mut() {
-            f.set_aux_keys(keys);
+            f.set_aux_keys(keys, mode);
         }
         self
     }
@@ -154,8 +155,13 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     }
 
     // an aux code's letters: a–z by [keys] (a capital as its small one), a grouped key's all; None for any other key
-    fn aux_keys(c: u16, keys: AuxKeys) -> Option<Vec<u16>> {
+    fn aux_keys(c: u16, keys: &AuxKeys) -> Option<Vec<u16>> {
         match c {
+            _ if let AuxKeys::Nine(nine) = keys
+                && nine.is_code(c) =>
+            {
+                keys.nine_letters(c)
+            }
             _ if (b'a' as u16..=b'z' as u16).contains(&c) => Some(keys.letters(c)),
             _ if (b'A' as u16..=b'Z' as u16).contains(&c) => Some(keys.letters(c + 32)),
             _ => [NineKeyLetters::g14(), NineKeyLetters::g18()]
@@ -167,9 +173,14 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
     // a key while the aux code is typed: a letter goes into it (none past its longest, the key taken all the same)
     fn aux_key(&mut self, c: u16) -> Option<Snapshot> {
+        let keys = Self::aux_keys(c, self.filter.as_ref()?.aux_keys())?;
+        self.aux_place(keys)
+    }
+
+    fn aux_place(&mut self, keys: Vec<u16>) -> Option<Snapshot> {
         let f = self.filter.as_mut()?;
-        let keys = Self::aux_keys(c, f.aux_keys())?;
-        if !f.aux_letter(keys) {
+        let mut source = Source { session: &mut self.session, choices: &mut self.choices };
+        if !f.aux_letter(keys, &mut source) {
             return Some(if self.filtering() { self.snapshot() } else { self.unchanged() });
         }
         Some(self.again())
@@ -374,6 +385,14 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             {
                 return s;
             }
+        }
+        // the nine keys' 连按选字母: a key pressed again is one more of the code's
+        if let Action::Letter { letter, glided: false, .. } = action
+            && self.aux_on()
+            && let Some(keys) = self.filter.as_ref().and_then(|f| f.aux_keys().nine_letters(*letter))
+            && let Some(s) = self.aux_place(keys)
+        {
+            return s;
         }
         if !self.filtering() {
             // an aux code begun, no letter yet: the session's list as it is
@@ -606,11 +625,19 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
     }
 
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
-        if !self.filtering() {
-            return self.session.candidates(from, count);
+        let mut out: Vec<Choice> = if self.filtering() {
+            // an Int's wrap as Kotlin's; the kept end at the first missing one, so a count from the door costs no more
+            (from.max(0)..from.wrapping_add(count)).map_while(|i| self.kept_at(i)).map(|k| k.choice).collect()
+        } else {
+            self.session.candidates(from, count)
+        };
+        // the codes the page's have: the bar shows more than a page
+        if let Some(f) = self.filter.as_ref().filter(|f| f.aux_on()) {
+            for c in out.iter_mut().filter(|c| c.hint.is_empty()) {
+                c.hint = u16s(&f.aux_hint(&c.text));
+            }
         }
-        // an Int's wrap as Kotlin's; the kept end at the first missing one, so a count from the door costs no more
-        (from.max(0)..from.wrapping_add(count)).map_while(|i| self.kept_at(i)).map(|k| k.choice).collect()
+        out
     }
 
     fn offers(&mut self, index: i32) -> Offers {
@@ -639,6 +666,12 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
             return self.session.looked_up(index);
         }
         self.at(index).and_then(|k| self.session.looked_up(k))
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        // a candidate's own hint is none of them
+        let f = self.filter.as_ref().filter(|f| !hint.is_empty() && u16s(&f.aux_hint(text)) == hint);
+        f.map_or_else(Vec::new, |f| f.aux_over(text).iter().map(|c| u16s(c)).collect())
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
@@ -689,7 +722,7 @@ mod tests {
 
     #[test]
     fn an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all() {
-        let aux_keys = |c| Filtered::aux_keys(c, AuxKeys::Letters);
+        let aux_keys = |c| Filtered::aux_keys(c, &AuxKeys::Letters);
         let g14 = NineKeyLetters::g14();
         let jk = *g14.codes.iter().find(|&&c| g14.letters(c) == [b'j' as u16, b'k' as u16]).unwrap();
         assert_eq!(aux_keys(b'j' as u16), Some(vec![b'j' as u16]));
@@ -697,15 +730,24 @@ mod tests {
         assert_eq!(aux_keys(jk), Some(vec![b'j' as u16, b'k' as u16]));
         assert_eq!(aux_keys(b';' as u16), None);
         assert_eq!(aux_keys(b'1' as u16), None);
+        let nine = AuxKeys::Nine(NineKeyLetters::of(&["abc", "def", "ghi", "jkl", "mno", "pqrs", "", "wxyz"]));
+        assert_eq!(Filtered::aux_keys(b'5' as u16, &nine), Some("jkl".encode_utf16().collect()));
+        assert_eq!(Filtered::aux_keys(b'8' as u16, &nine), None, "a key without letters");
+        assert_eq!(Filtered::aux_keys(b'1' as u16, &nine), None, "分词");
+        let j_twice = AuxKeys::Nine(NineKeyLetters::of(&["abj", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]));
+        assert_eq!(j_twice.nine_letters(b'j' as u16), Some("abjjkl".encode_utf16().collect()), "either key's");
+        let sp = NineKeyLetters::nine_sp();
+        assert_eq!(Filtered::aux_keys(sp.key(b';' as u16), &AuxKeys::Nine(sp.clone())), None, "分词 there");
     }
 
     #[test]
-    fn aux_codes_are_typed_on_the_26_14_and_18_keys_and_luan17s_but_not_the_nine() {
+    fn aux_codes_are_typed_on_the_26_18_14_and_nine_keys_and_luan17s() {
         let luan17 = crate::runtime::settings::LUAN17;
         assert!(im::takes_aux_code(im::PINYIN, luan17) && im::takes_aux_code(im::PINYIN_KEYS18, "Ziranma"));
         assert!(im::takes_aux_code(im::SHUANGPIN, "Ziranma") && im::takes_aux_code(im::SHUANGPIN_KEYS14, "Ziranma"));
         assert!(im::takes_aux_code(im::SHUANGPIN, luan17) && !im::takes_aux_code(im::SHUANGPIN_KEYS18, luan17));
-        assert!(!im::takes_aux_code(im::T9, "Ziranma") && !im::takes_aux_code(im::SHUANGPIN_NINE, "Ziranma"));
+        assert!(im::takes_aux_code(im::T9, luan17) && im::takes_aux_code(im::SHUANGPIN_NINE, "Ziranma"));
+        assert!(!im::takes_aux_code(im::SHUANGPIN_NINE, luan17) && !im::takes_aux_code(im::ZHUYIN_NINE, "Ziranma"));
         assert!(!im::takes_aux_code(im::PINYIN_KEYS_OWN, "") && !im::takes_aux_code(im::WUBI, ""));
     }
 }

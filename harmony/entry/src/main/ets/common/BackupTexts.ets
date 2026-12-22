@@ -127,7 +127,8 @@ export function notExportedText(message: string): string {
     'Busy': '上次恢复还没做完。点「接着做上次恢复」再试一次。',
     'NoRoom': '没有备份：手机剩余空间不够',
     'TooBig': '没有备份：内容超过 2 GB 或 5 万个文件',
-    'TooManyEntries': '没有备份：内容超过 2 GB 或 5 万个文件'
+    'TooManyEntries': '没有备份：内容超过 2 GB 或 5 万个文件',
+    'Unsaved': '没有备份成：%'
   }, '没有备份成，再试一次');
 }
 

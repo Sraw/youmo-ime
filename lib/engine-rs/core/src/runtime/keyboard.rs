@@ -445,6 +445,10 @@ impl Keyboard {
 
     // grouped keyboards' codes are their sessions' keys; an unread digit or 拆字's U ends the input and goes in after
     fn keyed(&mut self, s: &mut dyn EngineSession, c: i32, k: u16, payload: Option<&Action>) -> Snapshot {
+        // 笔画's 重输 is its session's key, which would first put in what is written over the keys
+        if k == StrokeKeys::CLEAR && s.inking() {
+            return s.apply(&Action::Reset);
+        }
         let out = if c == STROKE_ZERO { Self::ended(s, k) } else { self.char(s, k as i32, payload) };
         if out.handled {
             return out;

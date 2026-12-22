@@ -94,8 +94,8 @@ final class SceneView: UIView {
     static var numberPad = StickyPad()
 
     /// A field starts: the number board where it has one ([own]) or it was kept over a [plain] field.
-    func fieldStarted(plain: Bool, own: Bool, document: String?) {
-        let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document)
+    func fieldStarted(plain: Bool, own: Bool, document: String?, kind: String) {
+        let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document, kind: kind)
         beneath = own || kept ? "Number" : "Text"
         board = beneath
     }
@@ -659,8 +659,13 @@ final class SceneView: UIView {
             return
         }
         if send == "panel-lock" {
-            symbolsLocked.toggle()
-            rebuild()
+            // a letter layout's locks nothing
+            if board == "Number" {
+                toggleNumberLock()
+            } else if board == "Symbol" {
+                symbolsLocked.toggle()
+                rebuild()
+            }
             return
         }
         if let to = panels?.board(send), layouts[to] != nil {

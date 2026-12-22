@@ -20,7 +20,7 @@ object Icons {
         "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "more", "clipboard", "quick-input", "emoji", "voice",
         "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
-        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "tone-1", "tone-2", "tone-3", "tone-4",
+        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "singles", "tone-1", "tone-2", "tone-3", "tone-4",
     )
 
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
@@ -104,6 +104,7 @@ object Icons {
         "number-row" to Ink(6.1, 3.0, 17.9, 21.0),
         "key-sound" to Ink(3.0, 3.23, 21.0, 20.77),
         "key-sound-off" to Ink(3.0, 3.0, 21.0, 21.0),
+        "singles" to Ink(5.0, 5.0, 19.0, 19.0),
         "vibration" to Ink(0.0, 3.0, 24.0, 21.0),
         "vibration-off" to Ink(2.0, 2.0, 22.0, 22.5),
         "one-handed" to Ink(1.0, 0.0, 23.0, 24.0),

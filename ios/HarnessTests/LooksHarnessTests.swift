@@ -55,8 +55,9 @@ final class LooksHarnessTests: HarnessCase {
         for l in labels(under: page) { XCTAssertTrue(fits(l), "cut at AX5: \(l.text ?? "") in \(l.bounds) at \(l.font.pointSize) pt") }
         let faces = faces(under: page)
         XCTAssertFalse(faces.isEmpty, "no candidates on the page")
+        // short words: none drawn smaller to fit its cell
         for f in faces {
-            XCTAssertLessThanOrEqual(f.frame.width, (f.superview?.bounds.width ?? 0) + 0.5, "cut at AX5: \(f.accessibilityLabel ?? "")")
+            XCTAssertLessThanOrEqual(f.intrinsicContentSize.width, (f.superview?.bounds.width ?? 0) + 0.5, f.accessibilityLabel ?? "")
         }
     }
 

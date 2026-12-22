@@ -1143,12 +1143,19 @@
     <string name="stroke_singles">Single characters on the first page</string>
     <string name="stroke_singles_summary">After a stroke or an auxiliary code, this many single characters come right after the first candidate</string>
     <string name="stroke_mode">Stroke filter mode</string>
-    <string name="stroke_mode_summary">Strokes against the first character, or one stroke per character</string>
+    <string name="stroke_mode_summary">Which character the strokes are of. One per character, 丿丶: the first starts with 丿, the second with 丶</string>
+    <string name="tone_mode">Tone filter mode</string>
+    <string name="tone_mode_summary">Which character the tones are of. Any character, ˊ: one second tone in it is enough</string>
+    <string name="filter_way_head">First character</string>
+    <string name="filter_way_per_char">One per character</string>
+    <string name="filter_way_any">Any character</string>
     <string name="aux_code">Auxiliary code</string>
-    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates whose first character has that code stay. 26, 14 and 18 keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate)</string>
+    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate)</string>
     <string name="aux_code_off">Off</string>
     <string name="aux_code_ziranma">自然码</string>
     <string name="aux_code_imported">Imported table</string>
+    <string name="aux_mode">Auxiliary code mode</string>
+    <string name="aux_mode_summary">Which character the letters are of. One per character, jb: j the first\'s, b the second\'s, keeps 镇定</string>
     <string name="aux_code_import">Import an auxiliary code table</string>
     <string name="aux_code_import_none">None imported yet: a text file, one 字=码 per line, replacing the last one</string>
     <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>
@@ -1162,10 +1169,10 @@
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
     <string name="filter_tones_said">Drawn lines filter by tone</string>
+    <string name="filter_singles_on">Single characters only</string>
+    <string name="filter_singles_off">All candidates</string>
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
-    <string name="stroke_mode_head">First character\'s order</string>
-    <string name="stroke_mode_per_char">One per character</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>
     <string name="status_punctuation_english">English punctuation</string>
     <string name="status_full_width">Full-width</string>
@@ -1671,6 +1678,7 @@
     <string name="shortcut_stroke_n">Stroke: dot</string>
     <string name="shortcut_stroke_z">Stroke: turning</string>
     <string name="shortcut_filter_kind">Switch stroke/tone filter</string>
+    <string name="shortcut_singles">All/single (single characters only)</string>
     <string name="shortcut_tone_1">Tone 1</string>
     <string name="shortcut_tone_2">Tone 2</string>
     <string name="shortcut_tone_3">Tone 3</string>
@@ -1715,6 +1723,7 @@
     <string name="shortcut_mark_stroke_n"></string>
     <string name="shortcut_mark_stroke_z"></string>
     <string name="shortcut_mark_filter_kind">Filter</string>
+    <string name="shortcut_mark_singles">Single</string>
     <string name="shortcut_mark_tone_1"></string>
     <string name="shortcut_mark_tone_2"></string>
     <string name="shortcut_mark_tone_3"></string>

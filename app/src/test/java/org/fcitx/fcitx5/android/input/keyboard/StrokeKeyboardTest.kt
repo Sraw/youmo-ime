@@ -83,6 +83,10 @@ class StrokeKeyboardTest {
         assertTrue(typing.toString(), "通配" in typing && "分词" in typing && "*" !in typing && typing.count { it == "、" } == idle.count { it == "、" } - 1)
         h.captureBoard("StrokeKeyboardTest/${name}_typing")
         said("any" to R.string.a11y_key_stroke_any, "split" to R.string.a11y_key_stroke_split)
+        // written, waiting: the next tap puts it in and types the key as with nothing typed
+        EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.STROKE, composing = true, inking = true)
+        h.idle()
+        assertEquals(idle, h.texts())
         // another input method's composing is not 笔画's
         EngineState.syllablesState.value = EngineState.SyllableState(im = InputMethodCatalog.PINYIN, composing = true)
         h.idle()

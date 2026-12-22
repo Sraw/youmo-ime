@@ -191,6 +191,8 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         wubi98: s.wubi98,
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
+        aux_mode: s.aux_mode.key().into(),
+        tone_mode: s.tone_mode.key().into(),
     }
 }
 

@@ -262,7 +262,7 @@ fn made<'d>(
     let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
         let filter = stroke_filter(made, s, parts, true);
         Box::new(match aux_source(im, s, parts) {
-            Some(source) => filter.with_aux(source, aux_keys(im, s)),
+            Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
     } else if im::filters_candidates(im) {
@@ -717,7 +717,12 @@ fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Aux
 }
 
 fn aux_keys(im: &str, s: &EngineSettings) -> AuxKeys {
-    if im == im::SHUANGPIN && s.shuangpin == LUAN17 { AuxKeys::Luan17 } else { AuxKeys::Letters }
+    match im {
+        im::SHUANGPIN if s.shuangpin == LUAN17 => AuxKeys::Luan17,
+        im::T9 => AuxKeys::Nine(s.nine_keys.clone()),
+        im::SHUANGPIN_NINE => AuxKeys::Nine(NineKeyLetters::nine_sp().clone()),
+        _ => AuxKeys::Letters,
+    }
 }
 
 // `StrokeFilter(it, assets::strokes, pageSize, singles)`; tones by the pinyin typed
@@ -731,7 +736,8 @@ fn stroke_filter<'d>(
     let singles = s.stroke_singles.max(0) as usize;
     let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
-    let filter = StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones);
+    let filter =
+        StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 

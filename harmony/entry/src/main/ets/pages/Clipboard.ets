@@ -13,7 +13,7 @@ import {
   CLIPBOARD_USED_FIRST, Settings, SettingsStore, Writer
 } from '../common/Settings';
 import { askPasteboard, PasteboardAsked, pasteboardGranted } from '../common/PasteboardGrant';
-import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -247,26 +247,18 @@ struct ClipboardPage {
   // on is asked for, as a value given to a builder stays what it first was
   @Builder
   switchRow(title: string, summary: string, key: string, on: () => boolean, enabled: () => boolean = () => true) {
-    Row({ space: 12 }) {
-      this.titled(title, () => summary)
-      Toggle({ type: ToggleType.Switch, isOn: on() })
-        .onChange((now: boolean) => {
-          if (now !== on()) {
-            this.put(key, now);
-            if (now && key === CLIPBOARD_ON) {
-              this.noteOn();
-              if (!this.granted) {
-                this.ask(true);
-              }
-            }
+    SwitchLine({
+      title: title, summary: summary, on: on(), offered: enabled(), name: `clipboard-${key}`,
+      put: (now: boolean) => {
+        this.put(key, now);
+        if (now && key === CLIPBOARD_ON) {
+          this.noteOn();
+          if (!this.granted) {
+            this.ask(true);
           }
-        })
-        .id(`clipboard-${key}`)
-    }
-    .width('100%')
-    .padding({ top: 10, bottom: 10 })
-    .enabled(enabled())
-    .opacity(enabled() ? 1 : 0.4)
+        }
+      }
+    })
   }
 
   @Builder

@@ -19,6 +19,8 @@ final class KeyboardViewController: UIInputViewController {
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
+        habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
+        hinted: { [weak self] in self?.hintsFlipped() }, clears: { [weak self] in self?.typedInUnlearned() },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
@@ -26,14 +28,31 @@ final class KeyboardViewController: UIInputViewController {
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
     private var rows: UIView?
     private var mayLearn = true
-    /// Nothing is learned without 允许完全访问, nor in a field that asks for none, asked again as one may turn secret while
-    /// it is typed in.
-    var learning: Bool { mayLearn && !Shared.readOnly && traits.learned }
+    // the field was secret as it started or since, or another of its document before it
+    private var seenSecret = false
+    /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
+    var learning: Bool {
+        seeSecret()
+        return mayLearn && !Shared.readOnly && (turn.changing || traits.learned)
+    }
+
+    /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
+    /// asked ([ProxyTurn]).
+    private func seeSecret() {
+        guard mayLearn, !turn.changing, Typing.shared.owned(by: self), traits.secret == true else { return }
+        mayLearn = false
+        seenSecret = true
+        // the next field's, not told of yet: the address of the one before stays
+        if field == shownField { addresses.unlearn() }
+    }
+
     // the field as last seen: another is told apart by these, though the keyboard stayed up
     private struct Field: Equatable {
         var type: UITextContentType?
         var keyboard: UIKeyboardType?
         var document: UUID?
+
+        var kind: String { "\(keyboard?.rawValue ?? 0)\t\(type?.rawValue ?? "")" }
     }
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
@@ -60,6 +79,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The harness's field and system in place of UIKit's (a controller made outside an extension has neither).
     var testProxy: UITextDocumentProxy?
     var testSystem: SystemCalls?
+    var testContext: NSExtensionContext?
 
     struct SystemCalls {
         var fullAccess: () -> Bool
@@ -75,6 +95,13 @@ final class KeyboardViewController: UIInputViewController {
         if let testProxy { return testProxy }
         #endif
         return textDocumentProxy
+    }
+
+    private var context: NSExtensionContext? {
+        #if DEBUG
+        if let testContext { return testContext }
+        #endif
+        return extensionContext
     }
 
     private var fullAccess: Bool {
@@ -223,21 +250,42 @@ final class KeyboardViewController: UIInputViewController {
         v.gate = g
     }
 
+    /// Whether [note] is of this controller's own host, nil where it does not say: one put away hears of the next one's.
+    private func ownHost(_ note: Notification) -> Bool? {
+        guard let host = note.object as? NSExtensionContext, let context else { return nil }
+        return host === context
+    }
+
     @objc private func hostLeaves(_ note: Notification) {
         let background = note.name == .NSExtensionHostDidEnterBackground
         life(background ? "hostDidEnterBackground" : "hostWillResignActive")
+        guard ownHost(note) != false else { return }
         hostAway = true
+        // put away before: no viewWillDisappear comes to tell it
+        if view.window == nil, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), false) }
         panels.hostLeaves(background: background)
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
         turn.drop([.backspace])
-        gestures.stop(moved: true)
+        // the proxy may be asked nothing now ([ProxyTurn])
+        turn.run { [weak self] in
+            guard let self else { return }
+            self.gestures.stop(moved: !self.fieldLeft)
+        }
         if Typing.shared.owned(by: self) {
-            // no other call need come before the process is gone; the field goes on, what it holds learned
-            addresses.end()
-            startAddresses()
+            seeSecret()
+            // no other call need come before the process is gone
+            if !background { addresses.pause() }
             // a password's letters are not to be seen in the app switcher
-            if traits.password, keys.composing { drop() }
+            if keys.composing, keys.touches.password || seenSecret || !turn.changing && traits.password {
+                _ = Typing.shared.reset()
+                bar.show(Typing.Shown.empty)
+                keys.composing = false
+                turn.run { [weak self] in
+                    guard let self, !self.fieldLeft else { return }
+                    self.drop()
+                }
+            }
         }
         // 控制中心 or an alert over the app, which may be back at once: what is typed stays. Suspended without another word,
         // the process lets go of the store by [Held]
@@ -258,7 +306,12 @@ final class KeyboardViewController: UIInputViewController {
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
         life("hostDidBecomeActive")
+        // left with the keyboard up, the app is back with another controller: untold whose, this is another app's word
+        guard ownHost(note) ?? (leaving?.up != true) else { return }
         hostAway = false
+        if let leaving { SceneView.numberPad.hostBack(leaving: leaving.which) }
+        leaving = nil
+        if Typing.shared.owned(by: self) { addresses.resume() }
         guard view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, !self.anotherField(), self.fieldLeft else { return }
@@ -283,6 +336,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         // here and not as it is put away: the last controller may hear of that after this one's field started
         SceneView.numberPad.hidden()
+        leaving = nil
         turn.run { [weak self] in self?.startField() }
         pet?.shown(true)
     }
@@ -328,7 +382,7 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillDisappear")
         debugProxy.stop()
         #endif
-        if hostAway { SceneView.numberPad.hostLeft() }
+        if hostAway, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), true) }
         hostAway = false
         keys.leaves()
         pet?.shown(false)
@@ -396,8 +450,10 @@ final class KeyboardViewController: UIInputViewController {
     private func told(_ news: FieldNews) {
         // the session is the showing controller's
         guard !writing, Typing.shared.owned(by: self) else { return }
+        seeSecret()
         panels.fieldMoved(in: proxy)
-        addresses.seen(around)
+        // a password not told of yet is not the address before it
+        if !seenSecret { addresses.seen(around) }
         switch fieldTold(seen: around, news: news) {
         case .own:
             quoteFell(fieldQuoteLeftOpen())
@@ -511,7 +567,7 @@ final class KeyboardViewController: UIInputViewController {
             drop()
         }
         notices.forget()
-        keys.board = "Text"
+        keys.board = keys.beneath
         showMethod()
         tell(started: false)
         UIAccessibility.post(notification: .announcement, argument: InputMethod.name(Typing.shared.im))
@@ -603,8 +659,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Before the engine is asked for [key] or the candidate [picked]: whether it may be, what it knows of the text before
     /// the cursor dropped first where that is not there or not surely ([.reset]). [wanted]: the key is for the bar.
     func reground(key: String?, picked: String? = nil, wanted: Bool = false) -> FieldReady {
-        // in 快速输入 no key deletes or changes the field's text, as in pinyin
-        let quick = bar.shown.quick
+        // in 快速输入 and Unicode input no key deletes or changes the field's text, as in pinyin
+        let quick = inTempMode
         let ready = fieldReady(seen: around, im: quick ? InputMethod.pinyin : Typing.shared.engineIm, key: key, picked: picked,
                                composing: keys.composing || quick, wanted: wanted)
         if ready == .reset { drop() }
@@ -629,13 +685,7 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         panels.wrote(edits, in: proxy)
-        addresses.seen(around)
-    }
-
-    private func startAddresses() {
-        let t = traits
-        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
-        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
+        if !seenSecret { addresses.seen(around) }
     }
 
     private var shownField: Field {
@@ -652,6 +702,14 @@ final class KeyboardViewController: UIInputViewController {
     private var fieldLeft = false
     /// The host told that it leaves, not yet that it is back.
     private var hostAway = false
+    /// Which leaving of the host's 数字键盘's lock was told of, and whether the keyboard was up.
+    private var leaving: (which: UInt32, up: Bool)?
+
+    private func startAddresses() {
+        let t = traits
+        addresses.start(name: "\(field?.document?.uuidString ?? "")\t\(field?.kind ?? "")", kind: t.password ? "text" : t.kind,
+                        around: around, learns: learning && Shared.useHabits)
+    }
 
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
     /// emoji or symbols stay open.
@@ -670,13 +728,16 @@ final class KeyboardViewController: UIInputViewController {
         unkeptSaid = false
         let t = traits
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
-        mayLearn = t.learned
-        field = shownField
+        let now = shownField
+        // a password shown by its eye is one still: iOS does not tell it from the page's next field
+        seenSecret = t.password || seenSecret && field != nil && now.document == field?.document
+        mayLearn = t.learned && !seenSecret
+        field = now
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
         if !again {
-            keys.fieldStarted(plain: t.kind == "text" && !t.password, own: t.numbersFirst, document: field?.document?.uuidString)
+            keys.fieldStarted(plain: t.kind == "text" && !t.password, own: t.numbersFirst, document: field?.document?.uuidString, kind: now.kind)
         }
         keys.letterCase = Shared.letterCase
         sizing?.read()
@@ -726,6 +787,50 @@ final class KeyboardViewController: UIInputViewController {
             // else the reset above said what was not kept: this waits for another field
             sayOrderChanged()
         }
+    }
+
+    // 用我的输入习惯 flipped: the field goes on, what is typed left as it is
+    private func habitsFlipped() {
+        Typing.shared.settingsChanged()
+        startAddresses()
+    }
+
+    // 单词提示 flipped: the word being typed is done with
+    private func hintsFlipped() {
+        drop()
+        Typing.shared.settingsChanged()
+        showMethod()
+    }
+
+    // ahead of 清掉最近, whose sessions made anew would leave the bar what they no longer hold
+    private func typedInUnlearned() {
+        if keys.composing, !Typing.shared.english || inTempMode, reground(key: nil, wanted: true) != .reset {
+            apply(Typing.shared.commitFirst(learning: false, asLetters: traits.kind != "text"), key: nil)
+        }
+        drop()
+    }
+
+    /// Another keyboard picked: the field goes on, what is typed left as it is; put in where the nine keys' engine takes over.
+    private func keyboardPicked() {
+        keys.letGo()
+        _ = reground(key: nil, wanted: true)
+        let left = Typing.shared.engineIm
+        UserLayouts.shared.choose()
+        Typing.shared.keyboardPicked()
+        let changes = Typing.shared.engineIm != left
+        // the engine takes over with nothing of 快速输入's keyword: as Return puts it in
+        if changes, bar.shown.quick, keys.composing { apply(Typing.shared.key("enter", touch: nil, learning: learning), key: nil) }
+        if let reply = Typing.shared.useMethod(learning: learning) {
+            apply(reply, key: nil)
+        } else if changes {
+            drop()
+        }
+        if changes { tell(started: false) }
+        // the numbers stay, locked or not, as Android's
+        keys.board = keys.beneath
+        sizing?.read()
+        showMethod()
+        keys.layoutsChanged()
     }
 
     // once a showing: a setting flipped starts the field anew
@@ -929,7 +1034,8 @@ final class KeyboardViewController: UIInputViewController {
         guard let r else { return true }
         // English's word is typed into the field: sent or left half typed, it is there. Not as marked text: a web page that
         // clears its field then (a chat's send) takes nothing typed after it, and the keyboard is not told.
-        let english = Typing.shared.english && !r.quick
+        // Unicode input's code is not one
+        let english = Typing.shared.english && !r.quick && r.aux.isEmpty
         let wasQuick = bar.shown.quick
         if r.deleteBefore > 0 || !r.commit.isEmpty || english {
             guard let edits = fieldWrite(commit: r.commit, typed: english ? r.preedit : "", delete: Int32(r.deleteBefore),

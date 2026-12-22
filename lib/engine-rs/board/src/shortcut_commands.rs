@@ -137,12 +137,13 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         KeyCommand::SelectToEnd => select_to_edge(port, false, collapse_at(start, end, false)),
         // selects as a swipe that reached it moves on (KeySwipeTouch); run any other way, nothing to select by
         KeyCommand::SwipeSelect => {}
-        // sent by the listener as a stroke drawn is: nothing here
+        // sent by the listener as a stroke drawn is, 全/单 as its button: nothing here
         KeyCommand::StrokeHeng
         | KeyCommand::StrokeShu
         | KeyCommand::StrokePie
         | KeyCommand::StrokeDian
         | KeyCommand::StrokeZhe
+        | KeyCommand::Singles
         | KeyCommand::Tone1
         | KeyCommand::Tone2
         | KeyCommand::Tone3
