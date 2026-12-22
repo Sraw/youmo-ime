@@ -147,6 +147,9 @@ Section
   CreateShortCut "$SMPROGRAMS\$(Shortcut).lnk" "$INSTDIR\youmo-settings.exe"
 !ifdef DIAG
   CreateShortCut "$SMPROGRAMS\$(Diagnosis).lnk" "$INSTDIR\youmo-settings.exe" "diagnosis"
+!else
+  ; a test version's, whose program is gone
+  Delete "$SMPROGRAMS\$(Diagnosis).lnk"
 !endif
   IfSilent quiet
     Exec '"$INSTDIR\youmo-setup.exe" settings'
