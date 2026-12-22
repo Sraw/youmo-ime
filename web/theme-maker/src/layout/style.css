@@ -35,6 +35,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 #problems li > button:first-child:hover { text-decoration: underline; }
 #problems li > button + .muted + button { margin-left: 8px; color: var(--ink); }
 #preview-stage.stale { opacity: .55; }
+#preview-stage.empty { display: none; }
 #preview-stage.stale .column { pointer-events: none; }
 #saved-panel details { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; margin: 8px 0; }
 #saved-panel summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
@@ -84,8 +85,10 @@ select, input:not([type="checkbox"]):not([type="range"]) { background: var(--pan
 @media (max-width: 899px) {
   #top { flex-wrap: nowrap; }
   #top .link, #help-button { display: none; }
-  #main { grid-template-rows: auto minmax(0, 1fr) auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
-  #preview-area { padding: 6px; max-height: 70vh; overflow: auto; justify-content: flex-start; }
+  /* a phone turned, or the choices open: the page scrolls rather than the editing gone */
+  #main { grid-template-rows: auto minmax(260px, 1fr) auto; overflow-y: auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+  #preview-area { padding: 6px; min-height: auto; justify-content: flex-start; }
+  #problems-area { max-height: 16vh; }
   #preview { max-height: 34vh; }
   #env-bar select { max-width: 7.5em; }
   #preview-fold { display: block; }
@@ -95,6 +98,7 @@ select, input:not([type="checkbox"]):not([type="range"]) { background: var(--pan
   #tabs { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; overflow: visible; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   #tabs button { flex: 1; min-width: 0; min-height: 52px; padding: 0; border: 0; border-top: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
   #tabs button[aria-selected="true"] { color: var(--accent); border-top-color: var(--accent); font-weight: 600; }
-  #toast { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* not over the problems and their buttons */
+  #toast { bottom: auto; top: 60px; width: max-content; max-width: 92vw; pointer-events: none; }
   #new-panel .cards { grid-template-columns: 1fr 1fr; }
 }

@@ -84,6 +84,20 @@
     });
   }
 
+  // 乱序17's and 注音's boards are typed with one input method alone: previewed with it, the one before back on another board
+  const OWN_IME = { luan17: 'luan17', zhuyin: 'zhuyin', 'zhuyin-nine': 'zhuyin' };
+  let fitted = null; // the family the preview's input method was last fitted to
+  let imeBefore = 'pinyin';
+  function fitIme(family) {
+    if (family === fitted) return;
+    const [was, own] = [fitted, family].map((f) => (Object.hasOwn(OWN_IME, f) ? OWN_IME[f] : null));
+    fitted = family;
+    if (was === own) return;
+    if (!was) imeBefore = env.ime;
+    env.ime = own || imeBefore;
+    fillEnv();
+  }
+
   function changed(external = false) {
     const xml = history.current.xml;
     if ($('source').value !== xml) $('source').value = xml;
@@ -92,6 +106,7 @@
     $('top').inert = $('main').inert = false;
     $('undo').disabled = !history.canUndo;
     $('redo').disabled = !history.canRedo;
+    fitIme(i && i.family);
     keep();
     if (external) relocate();
     preview();
@@ -122,7 +137,9 @@
     fillShape(r.info && r.info.family);
     stale = !r.scene;
     $('preview-stage').classList.toggle('stale', stale && !!shown);
+    $('preview-stage').classList.toggle('empty', stale && !shown);
     $('preview-stale').hidden = !stale;
+    $('preview-stale').textContent = shown ? '这里停在上一次能画出来的样子：先改好「问题」里标着错误的，红框就是出错的地方' : '这块键盘现在画不出来：先改好「问题」里标着错误的，改好就出现在这里';
     if (!r.scene) {
       // the last drawing kept, to go on from: a mistake is no blank page
       if (shown) shown.at = new Map();
@@ -264,6 +281,7 @@
     $('env-ime').value = env.ime;
     $('env-shift').value = env.shift;
     $('env-composing').value = env.composing ? 'on' : '';
+    $('env-composing').disabled = env.ime === 'english';
     $('env-field').value = env.field;
     $('env-up').value = env.upAt;
     $('env-down').value = env.downAt;
@@ -279,6 +297,7 @@
       ime: $('env-ime').value, composing: !!$('env-composing').value, shift: $('env-shift').value, field: $('env-field').value,
       upAt: $('env-up').value, downAt: $('env-down').value, theme: $('env-theme').value,
     });
+    $('env-composing').disabled = env.ime === 'english';
     keep();
     if (history) preview();
   }
@@ -704,8 +723,12 @@
     if (at) { sel = [withId(at)]; fill(); paintShown(); }
   }
 
+  let added = null; // the key 加 put in last
+  const justAdded = (at) => !!added && at.row === added.row && at.index === added.index && withId(at).id === added.id;
+
   function insertAt(p) {
-    if (sel.length === 1) return sel[0];
+    // the next key goes after the one just added, left of any other
+    if (sel.length === 1) return justAdded(sel[0]) ? { row: sel[0].row, index: sel[0].index + 1 } : sel[0];
     const row = rowTarget >= 0 ? rowTarget : p.rows.length - 1;
     return row >= 0 ? { row, index: p.rows[row].cells.length } : null;
   }
@@ -719,7 +742,10 @@
     const out = LE.insert(xml, holder ? { row: at.row, index: 0 } : at, LE.withFreeId(xml, text, source));
     // on an empty row the next goes after this one, not left of it
     if (holder) { rowTarget = at.row; return edit(LE.remove(out, { row: at.row, index: 1 }), null); }
+    added = null;
     edit(out, at);
+    added = withId(at);
+    fill();
   }
 
   function palette(p) {
@@ -736,14 +762,20 @@
     if (first) fns.tabIndex = -1;
     return [
       h('h3', {}, '加键'),
-      h('p', { className: 'muted' }, sel.length === 1 ? '加在选中的键左边' : where ? '加在第 ' + (where.row + 1) + ' 行末尾' : '还没有行'),
+      h('p', { className: 'muted' }, sel.length === 1 ? (justAdded(sel[0]) ? '加在刚加的键右边' : '加在选中的键左边') : where ? '加在第 ' + (where.row + 1) + ' 行末尾' : '还没有行'),
       line('字母键', letters, button('加', () => {
         const v = letters.value.trim().toLowerCase();
         const why = LE.lettersProblem(v);
         if (why) return toast(why);
         add(LE.letterKey(xmlNow(), v, source));
       })),
-      line('字符键', text, button('加', () => { if (text.value) add(LE.charKey(xmlNow(), text.value, source)); })),
+      line('字符键', text, button('加', () => {
+        const v = text.value;
+        if (!v) return;
+        add(LE.charKey(xmlNow(), v, source));
+        const mark = LE.markOf(v);
+        if (mark) toast('「' + v + '」跟着输入法走：打中文时是「' + LM.PUNCTUATION[mark] + '」，打英文时是「' + mark + '」。只想要一种，在「键」里改');
+      })),
       fns,
       line('空位', button('加空位', () => add('<gap/>'))),
     ];
@@ -812,14 +844,25 @@
     edit(xml, null);
   }
 
+  // past the keys not shown now too, so that one press is seen to move it
+  function stepSeen(at, dx) {
+    const cells = parsed().rows[at.row].cells;
+    let n = 1;
+    while (cells[at.index + dx * n] && !isShown(cells[at.index + dx * n])) n++;
+    if (!cells[at.index + dx * n]) n = 1;
+    let out = { xml: xmlNow(), at };
+    for (; n > 0; n--) out = LE.step(out.xml, out.at, dx, 0);
+    return out;
+  }
+
   function oneKey(p, at, c, xml) {
     const set1 = (values) => edit(LE.setAttrs(xmlNow(), at, values));
     // a handler kept over a change reads the key as written now, not what the tab was drawn from
     const now = () => (LE.cellAt(parsed(), at) || { a: {} }).a;
     const go = (r) => edit(r.xml, r.at);
     const moves = line('位置',
-      button('←', () => go(LE.step(xmlNow(), at, -1, 0)), { 'aria-label': '左移' }),
-      button('→', () => go(LE.step(xmlNow(), at, 1, 0)), { 'aria-label': '右移' }),
+      button('←', () => go(stepSeen(at, -1)), { 'aria-label': '左移' }),
+      button('→', () => go(stepSeen(at, 1)), { 'aria-label': '右移' }),
       button('上一行', () => go(LE.step(xmlNow(), at, 0, -1))),
       button('下一行', () => go(LE.step(xmlNow(), at, 0, 1))),
       c.name !== 'slot' && button('复制', () => {
@@ -840,7 +883,7 @@
     const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (a.id || '')), moves, widths];
     const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
     if (a.when) {
-      out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
+      out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when, (LM.info(xml) || {}).family) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
     }
     if (c.name === 'slot') out.push(span);
     if (c.name === 'slot' && a.kind === 'scroll') out.push(...scrollOptions(at, a));
@@ -881,6 +924,14 @@
           toast(r.letters ? '拆开了：每个键都只有一个字母，又是普通的字母键盘，英文和双拼也能用' : '拆开了：每个字母一个键，宽度平分');
         })));
       }
+    }
+    const mark = LE.markKey(a);
+    if (mark && !shared) {
+      out.push(h('p', { className: 'when' }, mark.follows ? '跟着输入法走：打中文时是「' + mark.zh + '」，打英文时是「' + mark.mark + '」。' : '不管打中文还是英文，字都写成「' + (LE.labelParts(a.label).arg || '') + '」。',
+        button(mark.follows ? '只打「' + mark.zh + '」' : '改成跟着输入法走', () => {
+          const m = LE.markKey(now());
+          if (m) set1(m.follows ? { label: m.zh, send: 'commit:' + m.zh } : LE.FOLLOWS(m.mark));
+        })));
     }
     out.push(h('h3', {}, '动作'));
     if (shared) out.push(h('p', { className: 'muted' }, shared));
@@ -932,7 +983,7 @@
   function hiddenOf(r) {
     const hidden = r.cells.filter((c) => !isShown(c));
     if (!hidden.length) return null;
-    return h('p', { className: 'when' }, '现在不出现的键：', ...hidden.map((c) => button(/[{}]/.test(LE.labelParts(c.a.label).arg) ? c.a.id : LE.labelParts(c.a.label).arg || c.a.id, () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '') })));
+    return h('p', { className: 'when', 'data-key': hidden.map((c) => c.index).join(' ') }, '现在不出现的键：', ...hidden.map((c) => button(/[{}]/.test(LE.labelParts(c.a.label).arg) ? c.a.id : LE.labelParts(c.a.label).arg || c.a.id, () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '', (LM.info(xmlNow()) || {}).family) })));
   }
 
   function rowTab(p) {
@@ -957,7 +1008,7 @@
           ...moves,
           button('复制这一行', () => { edit(LE.duplicateRow(xmlNow(), r.index, source), null); toast('复制了一行，在它下面'); }),
           button('删除', () => edit(LE.removePart(xmlNow(), i), null)),
-          ra.when ? h('p', { className: 'when' }, '这一行只在这时出现：' + LM.whenWords(ra.when)) : null,
+          ra.when ? h('p', { className: 'when' }, '这一行只在这时出现：' + LM.whenWords(ra.when, (LM.info(xmlNow()) || {}).family)) : null,
           hiddenOf(r));
       }
       const handle = item.querySelector('.handle');
@@ -1267,9 +1318,6 @@
     }
     const undoable = begin(typeof base === 'string' ? LM.fromBuiltin(E, base, id, name) : LM.fromExample(E, base, id, name));
     $('new-panel').close();
-    // what it is typed with, where the last one's would not be
-    const im = base === 'luan17' ? 'luan17' : /^zhuyin/.test(base) ? 'zhuyin' : ['luan17', 'zhuyin'].includes(env.ime) ? 'pinyin' : env.ime;
-    if (im !== env.ime) { env.ime = im; fillEnv(); preview(); }
     if (undoable) toast('已新建「' + name.trim() + '」' + undoable);
   }
 
@@ -1331,7 +1379,19 @@
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
     });
-    for (const b of $('tabs').children) b.addEventListener('click', () => showTab(b.dataset.tab));
+    for (const b of $('tabs').children) {
+      b.setAttribute('aria-controls', 'tab-' + b.dataset.tab);
+      b.addEventListener('click', () => showTab(b.dataset.tab));
+    }
+    $('tabs').addEventListener('keydown', (e) => {
+      const all = [...$('tabs').children];
+      const to = { ArrowLeft: all.indexOf(e.target) - 1, ArrowRight: all.indexOf(e.target) + 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to == null || !all.includes(e.target)) return;
+      e.preventDefault();
+      const b = all[(to + all.length) % all.length];
+      b.focus();
+      showTab(b.dataset.tab);
+    });
     const canvas = $('preview');
     canvas.addEventListener('pointerdown', pointerDown);
     canvas.addEventListener('pointermove', pointerMove);
@@ -1448,6 +1508,7 @@
         const restored = M.oldGroupFaces(kept.doc.xml);
         history = new M.History(M.doc(restored.xml));
         untouched.add(history.current);
+        fitted = (LM.info(restored.xml) || {}).family; // kept with the draft
         changed();
         if (restored.keys) toast('草稿已恢复' + OLD_GROUPS(restored.keys));
         return;
