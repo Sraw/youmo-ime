@@ -417,8 +417,9 @@ the case files hold no results. `uat/README.md` has the format, the baselines an
 
 A case is the shared code's, not Android's, when all its 预期 is decided by Rust every platform runs and a test there
 (or in the engine replay) carries its `@Uat`: its heading says `[共用]`. Any other leaves each platform its own part to show,
-shown by a test of that platform's code or its script; `uat/platforms.tsv` says which platform has no such feature.
-`uat.py counts` (CI) checks the marks against the tests and tells each platform's part asserted of applicable (P0 apart),
+shown by a test of that platform's code or its script (a test of `ffi*`, `voice-ohos`, `typist`, `themes` or `kept` shows none: it
+stops at the door, and is counted apart); `uat/platforms.tsv` says which platform has no such feature.
+`uat.py counts` (CI) checks the marks against the tests and tells each platform's part asserted of applicable (P0 apart), and of the cases Android has too, how many each has asserted;
 `--gaps <platform>` lists what is missing. A rule tested only through Android's shell is worth a small Rust test: it then holds
 for all three.
 

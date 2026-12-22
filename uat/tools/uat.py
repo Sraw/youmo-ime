@@ -5803,8 +5803,9 @@ def counts_line(n):
 # the crates of lib/engine-rs every platform runs (voice: every one with voice typing), dict, which compiles the data all
 # of them read, and replay, which feeds recorded keys and touches to the board
 SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "voice", "zip")
-# the others, and whose own part a test in them asserts: typist, themes and kept are under HarmonyOS's and iPhone's alone
-OWN_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("harmony",), "ffi-ios": ("ios",),
+# the others, the doors to the shared code and what only HarmonyOS and iPhone put over it, and the platforms they are
+# under: a test in them never reaches the platform's own code, so it is told apart and shows no platform's part
+DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("harmony",), "ffi-ios": ("ios",),
               "typist": ("harmony", "ios"), "themes": ("harmony", "ios"), "kept": ("harmony", "ios")}
 REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
@@ -5812,23 +5813,22 @@ ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
 
 
 def crate_problems(root):
-    """the crates under [root] with an @Uat test that neither SHARED_CRATES nor OWN_CRATES places"""
-    return [f"lib/engine-rs/{c}: has @Uat tests but is in neither SHARED_CRATES nor OWN_CRATES (uat.py)"
-            for c in sorted(os.listdir(root)) if c not in SHARED_CRATES and c not in OWN_CRATES and c != "target"
+    """the crates under [root] with an @Uat test that neither SHARED_CRATES nor DOOR_CRATES places"""
+    return [f"lib/engine-rs/{c}: has @Uat tests but is in neither SHARED_CRATES nor DOOR_CRATES (uat.py)"
+            for c in sorted(os.listdir(root)) if c not in SHARED_CRATES and c not in DOOR_CRATES and c != "target"
             and os.path.isdir(os.path.join(root, c)) and cargo_uat_tests([os.path.join(root, c)])]
 
 
 def tests_by_side():
     """{"shared", or a platform: {the ids its tests' @Uat carry}}: shared are the tests of SHARED_CRATES and the engine
-    replay (the Rust engine and host on the app's data), a platform's those of its own code"""
+    replay (the Rust engine and host on the app's data), a platform's those of its own code, "door" {platform: those of the
+    DOOR_CRATES under it}"""
     crates = CARGO_ROOTS[0]
     side = {"shared": set(uat_tests([REPLAY_ROOT])), "android": set(uat_tests([r for r in JVM_ROOTS if r != REPLAY_ROOT])),
             "harmony": set(harmony_uat_tests(HARMONY_UAT_ROOTS)), "ios": set(ios_uat_tests(IOS_UAT_ROOTS))}
     side["shared"] |= set(cargo_uat_tests([os.path.join(crates, c) for c in SHARED_CRATES]))
-    for crate, platforms in OWN_CRATES.items():
-        ids = set(cargo_uat_tests([os.path.join(crates, crate)]))
-        for p in platforms:
-            side[p] |= ids
+    side["door"] = {p: set(cargo_uat_tests([os.path.join(crates, c) for c, on in DOOR_CRATES.items() if p in on]))
+                    for p in PLATFORMS}
     return side
 
 
@@ -5875,9 +5875,10 @@ def parity(cases, priority, marked, absent, side):
     """(what counts tells of the platforms, problems). A case [marked] 共用 is the shared code's whole and must have a test
     there; any other leaves each platform its own part to show: every platform where it says none (platforms= is android
     alone), else those it names, but for the ones in [absent], which lack the feature. Shown: a test of the platform's own
-    code carries its @Uat, or its script runs there. "rule": the ones not marked whose rule the shared code's tests assert, the
-    platforms' own parts still to show. {"shared": ids, "rule": ids, platform: {"own": ids, "shown": ids, "absent": ids}}"""
-    out = {"shared": set(), "rule": set(), **{p: {"own": set(), "shown": set(), "absent": set()} for p in PLATFORMS}}
+    code carries its @Uat, or its script runs there; "door": not shown, but a test of the doors to the shared code carries it. "rule": the ones not marked whose rule the shared code's tests assert, the
+    platforms' own parts still to show. {"shared": ids, "rule": ids, platform: {"own": ids, "shown": ids, "door": ids,
+    "absent": ids}}"""
+    out = {"shared": set(), "rule": set(), **{p: {k: set() for k in ("own", "shown", "door", "absent")} for p in PLATFORMS}}
     problems = []
     for c in cases:
         if c.id in marked:
@@ -5885,6 +5886,10 @@ def parity(cases, priority, marked, absent, side):
             if c.id not in side["shared"]:
                 problems.append(f"{c.id}: {SHARED_MARK} but no test of the shared Rust carries its @Uat (SHARED_CRATES, "
                                 "or the replay :lib:ime-eval:uatTest)")
+            lacking = [p for p in PLATFORMS if c.id in absent[p]]
+            if len(lacking) > 1:
+                problems.append(f"{c.id}: {SHARED_MARK} but platforms.tsv says {'、'.join(lacking)} have no such feature: "
+                                "one platform's alone")
             continue
         if c.id in side["shared"]:
             out["rule"].add(c.id)
@@ -5897,6 +5902,8 @@ def parity(cases, priority, marked, absent, side):
             out[p]["own"].add(c.id)
             if c.id in side[p] or scripted_on(c, p):
                 out[p]["shown"].add(c.id)
+            elif c.id in side["door"][p]:
+                out[p]["door"].add(c.id)
     return out, problems
 
 
@@ -5906,10 +5913,15 @@ def parity_lines(par, priority):
         return f"{len(ids)}（P0 {sum(priority.get(i) == "P0" for i in ids)}）"
     lines = [f"共用 {n(par["shared"])}：预期全由三个平台都跑的 Rust 代码定，那里有测试断言，每个平台不用再各验一遍。"
              f"规则共用、平台各有一段 {n(par["rule"])}：规则也在那里断言，平台只差自己那一段（点按、输入框、页面），算在下表里。", "",
-             "| 平台自己的那部分 | 该有的 | 已断言 | 还缺 | 没有这个功能 |", "|---|---|---|---|---|"]
+             "| 平台自己的那部分 | 该有的 | 已断言 | 还缺 | 还缺里只测了接口的 | 没有这个功能 |", "|---|---|---|---|---|---|"]
     for p, name in PLATFORM_NAMES.items():
         own, shown = par[p]["own"], par[p]["shown"]
-        lines.append(f"| {name} | {n(own)} | {n(shown)} | {n(own - shown)} | {n(par[p]['absent'])} |")
+        lines.append(f"| {name} | {n(own)} | {n(shown)} | {n(own - shown)} | {n(par[p]['door'])} | {n(par[p]['absent'])} |")
+    lines += ["", "| 安卓和它都该有的 | 条数 | 安卓已断言 | 它已断言 |", "|---|---|---|---|"]
+    for p, name in PLATFORM_NAMES.items():
+        if p != "android":
+            both = par["android"]["own"] & par[p]["own"]
+            lines.append(f"| {name} | {n(both)} | {n(both & par['android']['shown'])} | {n(both & par[p]['shown'])} |")
     return lines
 
 
@@ -5973,7 +5985,7 @@ def cmd_counts(a):
     problems += more
     if a.gaps:
         for cid in sorted(par[a.gaps]["own"] - par[a.gaps]["shown"], key=lambda i: (priority.get(i, ""), by_id(i))):
-            print(priority.get(cid), cid, CASES[cid].title)
+            print(priority.get(cid), cid, CASES[cid].title + ("（只测了接口）" if cid in par[a.gaps]["door"] else ""))
         return 0
     line = counts_line(n)
     told = parity_lines(par, priority)
@@ -5985,7 +5997,7 @@ def cmd_counts(a):
         print("problem:", p)
     readme = open(os.path.join(UAT, "README.md"), encoding="utf-8").read()
     if "\n".join([line, "", *told]) not in readme:
-        print("README.md says otherwise: put the lines above in place of its 现在共 … line and the table under it")
+        print("README.md says otherwise: put the lines above in place of its 现在共 … line and the two tables under it")
         return 1
     return 1 if problems else 0
 

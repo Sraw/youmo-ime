@@ -47,7 +47,7 @@
 - **预期**：第一次退格去掉还没上屏的「人」，框里剩「好」；第二次退格删掉「好」，框里为空。
 - **JVM**：`HandwritingEngineUatTest.backspaceTakesTheUnwrittenCharacterThenTheText`（:lib:ime-eval:uatTest，真数据）（第一次退格剩「好」，第二次为空）；设备上不跑。
 
-### HW-08 [P1] [共用] 回车和标点先上屏整句
+### HW-08 [P1] 回车和标点先上屏整句
 - **前提**：B0-手写。
 - **操作**：写「人」，停笔；点 **。** 键（长按 **，** 选也行）。
 - **预期**：框里是「人。」。
@@ -97,7 +97,7 @@
 - **预期**：菜单里有 **忘掉学到的**（学到过才有）和 **屏蔽**，没有 **固定首位**。屏蔽后候选里没有「入」，提示在键盘上方，不盖任何候选；点撤销后不用重写，候选里马上又有「入」；忘掉以后候选当场回到第一次写「人」时的顺序，再写「人」也一样。少见的「忐」也一样，屏蔽后单独写和写在词里都不再出现。
 - **JVM**：`KeyboardHalvesUatTest.handwritingsMenuHasNoPinItsBlockUndoneAndForgettingReordersAtOnce`（uatTest，真数据：菜单有忘掉学到的和屏蔽、没有固定首位；屏蔽后没有「入」，撤销后不重写就回来；忘掉后当场回到第一次的顺序，重写也一样）、`HandwritingUatTest.handwritingsMenuHasNoPinAndItsNoticeIsOverTheCandidates`（菜单的字、提示条在候选栏上方、撤销送 Undo）、Rust `a_written_character_past_the_model_is_blocked_alone_and_in_a_word`（少见的字）；设备上不跑。
 
-### HW-25 [P1] [共用] 在框里点一下没上屏的字：原样上屏
+### HW-25 [P1] 在框里点一下没上屏的字：原样上屏
 - **前提**：B0-手写。
 - **操作**：写「人」，再写「大」（两个字都还在编码处，没上屏）；在输入框里点一下；再写「十」。
 - **预期**：「人大」原样上屏到点的新位置（不是写的时候的位置）；候选栏和笔迹清空；光标在「人大」后面；「十」从新的一句开始写，「人大」不变（框里是「人大」，「十」在编码处）。

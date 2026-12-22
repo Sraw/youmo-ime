@@ -88,13 +88,13 @@
 - **预期**：框里是「qwzx 」，没被改；打 q w z 时候选里有 qwzx。
 - **JVM**：`EnglishUatTest.aWordAddedIsNotCorrected`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### EN-13 [P1] [共用] 网址、邮箱、密码框里不提示也不改
+### EN-13 [P1] 网址、邮箱、密码框里不提示也不改
 - **前提**：B0-英文，点「邮箱」框。
 - **操作**：点 t e h。
 - **预期**：t、e、h 直接上屏，候选栏没有提示。
 - **JVM**：`EnglishUatTest.anEmailFieldNeitherSuggestsNorCorrects`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### EN-14 [P1] [共用] 应用说了不要提示的输入框里照常提示和改正
+### EN-14 [P1] 应用说了不要提示的输入框里照常提示和改正
 - **前提**：B0-英文，点「不要提示」框。
 - **操作**：点 t e h，点空格。
 - **预期**：候选栏有「the」，框里是「the 」：和普通输入框一样提示和改正（只有网址、邮箱、密码框和终端不提示，EN-13、EN-41）。

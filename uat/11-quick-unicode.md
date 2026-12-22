@@ -26,26 +26,26 @@
 - **预期**：候选里有「α」。
 - **JVM**：`HostCasesUatTest.aLatexNameGivesItsSymbol`（\alpha 候选有「α」）；设备上不跑。
 
-### QU-05 [P1] [共用] 退格删到头退出快速输入
+### QU-05 [P1] 退格删到头退出快速输入
 - **前提**：B0，进入快速输入，打了 y a。
 - **操作**：点 ⌫ 三次。
 - **预期**：删光后退出快速输入，栏上回到工具栏；接着打 n i 是普通拼音。
 - **JVM**：`HostCasesUatTest.backspacingQuickInputEmptyLeavesIt`（退格三下后栏上没有快速输入提示，ni 是普通拼音）；设备上不跑。
 
-### QU-06 [P1] [共用] 长按 123 进入 Unicode 输入，按名字找字符
+### QU-06 [P1] 长按 123 进入 Unicode 输入，按名字找字符
 - **前提**：B0。
 - **操作**：长按 **123**；点 d e g r e e。
 - **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。
 - **JVM**：`HostCasesUatTest.unicodeByName`（栏上「Unicode」，degree 候选有「°」，点它上屏）；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUnicode（长按 123，打 smile，点第一个候选上屏）。
 
-### QU-07 [P1] [共用] 十六进制编码
+### QU-07 [P1] 十六进制编码
 - **前提**：B0，长按 **123** 进入 Unicode 输入。
 - **操作**：打 `U+4F60`（U 用 ⇧ 加 u，+ 是 d 的键角），看候选。
 - **预期**：候选里有「你」，旁边的名字是「中日韩统一表意文字-4F60」（不是「…-%X」）。
 - **JVM**：`HostCasesUatTest.unicodeByHexCode`（U+4F60 候选有「你」）；名字由 Rust 的 `the_apps_character_names_with_printfs_marks_name_a_character_by_its_code`（ffi，用安卓的 zh-CN 字串）和 typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙共用的字串）断言；设备上不跑。
 
-### QU-08 [P1] [共用] 快速输入不给英文单词
+### QU-08 [P1] 快速输入不给英文单词
 - **前提**：B0，长按 **符** 进入快速输入。
 - **操作**：点 h e l l，看候选。
 - **预期**：栏上显示"快速输入"；候选里没有 hello、hell 这类英文单词（只有颜文字、emoji 或没有候选）。`:smile:` 和 `\alpha` 照旧见 QU-03、QU-04。
@@ -57,7 +57,7 @@
 - **预期**：候选里有「中」，点了框里是「中」；编码里和框里都没有私用区的字（键盘内部的码）。
 - **JVM**：`Keys14UatTest.unicodeOnTheFourteenKeysTakesTheCodeFromCornersAndHalves`（4E2D 出中、上屏，编码里没有私用区字符）；设备上不跑。
 
-### QU-10 [P1] [共用] 快速输入列出自己的条目
+### QU-10 [P1] 快速输入列出自己的条目
 - **前提**：设置 → 词库与短语 → 快速输入里存了 `gh` → 一个网址、`addr` → 两行地址。
 - **操作**：长按「符」，什么都不打；点 addr；再长按「符」。
 - **预期**：栏上依次是两条的开头（多行的带 ⏎），最后是「＋添加」，没有高亮；点了整段两行原样上屏；再进时 addr 排第一。
@@ -75,7 +75,7 @@
 - **预期**：进快速输入；手写开着时快速输入里字母不变淡、点了就打，退出后接着写；注音九键、大千时换成全键盘，退出后回到原来的键盘；快速输入时换了输入法，和平时换输入法一样，退出后是新输入法的键盘。
 - **JVM**：`NineSceneGesturesTest.eachKeyIsWiredAsCommitted`、`KeyHandwritingUatTest.outOfQuickInputTheLettersAreWrittenOnAgain`；注音两种键盘 `QuickPhraseKeyboardUatTest.theZhuyinKeyboardsLendTheirPlaceToTheFullKeyboard`。
 
-### QU-13 [P1] [共用] 密码框里不记顺序
+### QU-13 [P1] 密码框里不记顺序
 - **前提**：同 QU-10，测试页的「密码」框。
 - **操作**：密码框里长按「符」，点第二条。
 - **预期**：上屏；下次进来顺序没变。
@@ -134,7 +134,7 @@
 - **预期**：恢复出来的编辑框照样先问「放弃这次的修改？」，不直接换成剪贴板那条；选继续编辑后编辑框里还是原来打的字。
 - **JVM**：没有（进程被杀后系统恢复界面要真设备）；模拟器或真机上手工跑。
 
-### QU-22 [P2] [共用] 实体键盘：快速输入什么都不打时空格上屏亮着的条目，没亮就打空格
+### QU-22 [P2] 实体键盘：快速输入什么都不打时空格上屏亮着的条目，没亮就打空格
 - **前提**：同 QU-10，B0-实体。
 - **操作**：按 **Super + `** 进快速输入，什么都不打，按 Tab 让第一条亮起，记下它是哪条，按空格；再按 **Super + `**，直接按空格。设备上不跑 Super + `：Android 不把 Win / ⌘ 组合键交给输入法（HK-37）；设备上让软键盘显示着，长按「符」进快速输入，其余照上面用实体键盘按；第二次先点小窗上的键盘图标让屏幕键盘回来（HK-03），再长按「符」。
 - **预期**：Tab 后栏上第一条亮起（跑过 QU-10 等用例后第一条不一定是 gh，按用的先后排）；第一次框里多了亮着的那条的内容；第二次退出快速输入，框里多一个空格。

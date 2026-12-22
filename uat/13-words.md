@@ -47,7 +47,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：每轮删掉以后，mohou 的第一个都和最开始一样（「末后」），不是「莫猴」（第 3 轮起「猴」在「莫」后面已经是首选、两字常连着选，删词时这些习惯一起清掉）；「莫猴」不在列表里。
 - **JVM**：`LexiconUatTest.aLearnedWordDeletedRoundAfterRoundRanksAsBefore`（:lib:ime-eval:uatTest，真数据）；iOS 的 `test4Learning` 在多轮跑过的真机词库上测同一件事；设备上不跑。
 
-### WD-09 [P1] [共用] 导入到用户词库，成为导入的词
+### WD-09 [P1] 导入到用户词库，成为导入的词
 <!-- learning: U-101 -->
 - **前提**：B0-设置，`userwords.txt` 已放到"下载"目录（内容：「幽默测试 you'mo'ce'shi」「蓝鲸花园」「!马上就好」）。
 - **操作**：**词库与短语 → 导入词库**，选 `userwords.txt`，**并入哪个词库？** 选"用户词库"。
@@ -425,13 +425,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **JVM**：`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删掉的替换项页上照删、页上再改不放回）、ime-core `LearningMenuTest.theDeleteIsNamedByWhatTheWordIs`（菜单项「从常用词中删除」）；长按菜单和提示在设备上手工看。
 - **iOS、鸿蒙**：键盘上长按「糸」，菜单里没有 **从常用词中删除**（自定义短语上也没有 **从自定义词组中删除**），在 App 的常用词页删；共用的 Rust 引擎，`press_tests.rs` 的 `no_line_offers_to_delete_a_phrase_or_a_common_word` 断言。
 
-### WD-44 [P1] [共用] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
+### WD-44 [P1] 常用词：几个词在同一个打法下给同一个替换项，删一次都去掉
 - **前提**：B0-设置；在 **词库与短语 → 常用词** 页加两行「木字旁 → 木、米」「米字旁 → 米、糸」（都打 mzp），常用词只有这两行。
 - **操作**：打 mzp，长按候选「米」，选 **从常用词中删除**；清掉再打 mzp；到 **词库与短语 → 常用词** 看这两行。
 - **预期**：再打 mzp 时前面是「木」「糸」，没有「米」；页上是「木字旁 → 木」「米字旁 → 糸」。
 - **JVM**：Rust `a_replacement_two_words_give_is_taken_off_both`（数据层：删一次两个词上都去掉）；设备上不跑。
 
-### WD-45 [P1] [共用] 常用词：替换项可以是词本身
+### WD-45 [P1] 常用词：替换项可以是词本身
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 常用词**，点 **+**，词写「你好」，拼音留空，替换项写两行「你好」「您好」，保存。回「普通文本」框打 nihao，看候选栏，点空格。
 - **预期**：保存不报错，列表里有「你好 → 你好、您好」。打 nihao 时候选前两个是「你好」「您好」，「你好」只出现一次；点空格框里是「你好」。

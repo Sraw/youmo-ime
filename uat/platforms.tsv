@@ -14,9 +14,10 @@ harmony,ios	LS-58 LS-59	横屏时键盘不铺到刘海下面：窗口由系统�
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony,ios	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-53 VO-58 VO-59 VO-67 WD-58 WD-59	没有「改错后问要不要记住」
 harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版：文字包由 Play 送
-harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-14 PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 PR-101 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-103 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
-harmony,ios	EN-36 HK-17 HK-30 KB-145 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LC-52 LS-55 LS-80 LS-81 MN-26 PR-02 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65	安卓系统或安卓版自己的做法
+harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
+harmony,ios	EN-36 HK-17 HK-30 KB-145 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LC-52 LS-55 LS-80 LS-81 MN-26 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65	安卓系统或安卓版自己的做法
 harmony,ios	ST-78	主题没有「动态取色」
+ios	PR-14	还没有出过上一版
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
 ios	ST-69 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
 ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
@@ -30,7 +31,7 @@ ios	KB-117	长按滑动列里的一项没有菜单
 ios	KB-370 KB-470	没有「回车键直接发送」
 ios	KB-38 KB-113 ST-17 ST-20	没有「长按空格」和「显示语言切换键」
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
-ios	TB-09 TB-09a TB-14 TB-40 TB-52 TB-75	剪贴板不自动记录，栏上也不提示刚复制的
+ios	TB-09 TB-09a TB-40 TB-52	剪贴板不自动记录，栏上也不提示刚复制的
 ios	TB-13	复制的链接照原样存（没放跟踪参数的规则）
 ios	SET-17 ST-60 ST-61	文字包在 App 里，不用先导入
 ios	ST-209	主题的背景图不显示

@@ -38,7 +38,7 @@
 - **预期**：m 的键角是「、」，v 的键角是「？」（全角）。切到英文后再看，分别是 `\` 和 `?`。
 - **JVM**：`KeyboardUatTest.cornersShowChinesePunctuationWhileChinese`（标点开着时 m、v 角标是、和？，英文时是 \ 和 ?）；设备上不跑。
 
-### KB-07 [P0] [共用] Shift 让下一个字母大写
+### KB-07 [P0] Shift 让下一个字母大写
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 ⇧，点 h，点 i。
 - **预期**：候选栏最左边是「Hi」；点空格后框里是「Hi 」。
@@ -117,7 +117,7 @@
 - **预期**：向左滑时光标随手指往前移，滑得越远移得越多；向右滑往后移；不打出空格。
 - **JVM**：`KeyboardUatTest.spaceSlidesMoveTheCursor`（空格左滑发几次 Left，右滑短一点发更少的 Right）；设备上不跑。
 
-### KB-18 [P0] [共用] 有候选时空格上屏第一个候选
+### KB-18 [P0] 有候选时空格上屏第一个候选
 - **前提**：B0。
 - **操作**：点 s h i j i a n，点空格。
 - **预期**：框里是候选栏原来的第一个候选（例如「时间」），候选栏回到工具栏或显示联想。
@@ -153,13 +153,13 @@
 - **预期**：弹出 `.cn`、`.net`、`.org`；框里是「.cn」。
 - **JVM**：`KeyboardUatTest.holdingDotComOffersMore`（长按 .com 弹出 .cn .net .org，选 .cn 上屏）；设备上不跑。
 
-### KB-24 [P0] [共用] 邮箱框打拼音字母再按 @，字母原样上屏
+### KB-24 [P0] 邮箱框打拼音字母再按 @，字母原样上屏
 - **前提**：B0，点「邮箱」框。
 - **操作**：点 x i a o m i n g，再点 **@** 键，再点 q q，点 **.com**。
 - **预期**：框里是「xiaoming@qq.com」，没有出现汉字。
 - **JVM**：`KeysUatTest.anEmailFieldsLettersBeforeAtAreCommittedAsTyped`（:lib:ime-eval:uatTest，真数据）（邮箱框 @ 和 .com 按共用的规则（board 的 `pending_input.rs`）先把字母原样上屏：「xiaoming@qq.com」）；设备上不跑。
 
-### KB-25 [P1] [共用] 网址框里数字和符号原样打出
+### KB-25 [P1] 网址框里数字和符号原样打出
 - **前提**：B0，点「网址」框。
 - **操作**：向上滑 w 键打 2，长按 h 键选 `/`。
 - **预期**：框里是「2/」（半角）。

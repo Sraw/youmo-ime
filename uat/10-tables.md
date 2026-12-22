@@ -155,13 +155,13 @@
 - **预期**：候选里有「你好」；没有整句，长串打不出整句。
 - **JVM**：`TablesUatTest.ziranmaTable`（:lib:ime-eval:uatTest，真数据）（nihk 有「你好」，长串没有整句）；设备上不跑。
 
-### TBL-22 [P0] [共用] 五笔拼音混打
+### TBL-22 [P0] 五笔拼音混打
 - **前提**：B0-五笔拼音（添加"五笔拼音"并切到它）。
 - **操作**：点 w q i y，看候选；点 ⌫ 清掉；再点 h a o，看候选。看 Shift 的位置。
 - **预期**：wqiy 不自动上屏，候选第一个是「你」（五笔）；hao 的候选里既有「好」「号」（拼音），也有「虚」（五笔的 hao），不用切换。没有拼音反查：Shift 的位置是 ⇧，不是「拼」。
 - **JVM**：`OtherInputMethodsUatTest.wubiAndPinyinMixed`（:lib:ime-eval:uatTest，真数据）+ `TablesUatTest.theLookUpKeyLooksUpByPinyinTillPressedAgain`（五笔拼音按反查键不反查）；设备上不跑。
 
-### TBL-24 [P1] [共用] 点编码那一行，改中间打错的一码
+### TBL-24 [P1] 点编码那一行，改中间打错的一码
 - **前提**：B0-五笔。
 - **操作**：点 w v i（想打「你」的 w q i y，第二码按成了 v）；点编码行里 v 和 i 之间；点 ⌫；点 q；点编码行最右边；点 y；点空格。
 - **预期**：打 w v i 后编码停在那里（有候选，不会自动上屏）；点完后 v 后面出现竖线光标；退格删掉 v、补上 q 后编码是 `wq|i`，光标在 q 后面，期间没有自动上屏；点最右边后光标回到末尾，补上 y 后编码是 `wqiy`，候选第一个是「你」；空格后框里是「你」。
@@ -466,7 +466,7 @@
 - **预期**：第一次之后「王红」就排第二（记住了；第一是码表的「环绕」），第二次之后照旧第二，第三次之后排第一；全程没有提示条。
 - **JVM**：`TableLearningUatTest.aWordTypedApartIsSecondAtOnceThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### TBL-100 [P0] [共用] 无痕、密码框、终端里逐字打的不学；换框时也不带过去
+### TBL-100 [P0] 无痕、密码框、终端里逐字打的不学；换框时也不带过去
 <!-- learning: C46 -->
 - **前提**：B0-五笔。测试页的普通框和无痕框（不让输入法学习的框）。
 - **操作**：在无痕框里逐字打「李明」，点 `，`；回普通框点 s b j。再在无痕框里逐字打「李」「明」，不点标点，直接换到普通框点 s b j。最后在普通框逐字打「李明」，不点标点换到无痕框，再回普通框点 s b j。密码框、终端里各照第一步做一遍。
@@ -510,7 +510,7 @@
 - **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个都是词典的词；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。带通配的那次候选全是单字（「中」第一），没有词；按 0 后框里「中孕0」，「中孕」不算你的词：自动学到的词里没有它，再打同样的笔画第一个还是「中」。手动加过的词没等选、按别的键这样上屏，算用过一次（只在 JVM 上断言）。
 - **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）、`a_key_ending_a_split_makes_a_word_only_of_what_was_shown`（按别的键结束分词）、`the_users_own_word_put_in_unseen_as_a_key_ends_a_split_is_a_use_of_it`（这样上屏的是手动加的词）；设备上不跑。
 
-### TBL-107 [P1] [共用] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
+### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
 - **前提**：B0-笔画。空框；用户词库里手动加「交𬌗」（读音随意）。
 - **操作**：逐字打「人」「乭」，按。；再逐字打「人」「乵」，按。。打 丿 分词 看候选，长按「人乵」看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。逐字打「𬌗」「王」，再用分词打它们。
 - **预期**：「人乵」在「人乭」前面，都在词典的头几个词后面（没用分词选过）；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
@@ -544,7 +544,7 @@
 - **前提**：B0-五笔拼音。空框；没打过「李明」。
 - **操作**：点 s b 选「李」，点 m i n g 选「明」，点 `，`；清空，点 s b j，看候选，再点 e。
 - **预期**：sbj 的候选里有「李明」；打到 sbje 自动上屏「李明」（和帮助文档写的一样）。
-- **JVM**：Rust `a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code`；设备上手工跑。
+- **JVM**：`TableLearningUatTest.aWordTypedByACodeAndByPinyinIsPutInAtItsFourthCode`（:lib:ime-eval:uatTest，真数据）；Rust `a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code`；设备上手工跑。
 
 ### TBL-115 [P2] [共用] 五笔逐字打的繁体词，码表里没有的不学
 - **前提**：B0-五笔。空框；用户词库「自动学到的词」里没有「开会」。

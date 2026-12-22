@@ -62,7 +62,7 @@
 - **预期**：前五个里没有「奉化」。
 - **JVM**：`ShuangpinUatTest.aWordTypedTwiceInFullGoesThirdUnderAPartWithinItsKeyboard`（后半）（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### SP-30 [P1] [共用] 第一个字打全，后面的字只打声母
+### SP-30 [P1] 第一个字打全，后面的字只打声母
 - **前提**：B0-双拼（自然码）。
 - **操作**：（没打过这两个词）点 u f m u h（自然码：shen = u f，然后 m、sh、h 各一个键），翻看候选；删光。点 u f m e u i h b（全码），选「什么时候」，清空输入框。再点 u f m u h，看第一个候选；长按它，选 **为什么排在这**，看写的原因，关掉；点它。清空，点 y i v z（yi，然后 zh、z），翻看候选；删光，点 y i v i z l 选「一直在」，清空，再点 y i v z。
 - **预期**：没打过时 u f m u h 的候选里没有「什么时候」、y i v z 里没有「一直在」（只打声母只出打过的词，见 docs/pinyin.md「双拼」）。全码打过一次以后，u f m u h 的第一个候选是「什么时候」，**为什么排在这** 里写着「你打过的词，按声母读出」，点了框里是「什么时候」（m u、u h 连起来也是音节 mu、shang，每个键还能单独当声母；这串键读不成整音节，打过的词排第一）；y i v z 的候选栏或展开后的第一页有「一直在」（词库里没有「一直在」这个词，按「一直」「在」读，不按打过的词排）。
@@ -570,7 +570,7 @@
 - **前提**：B0-双拼；**方案** 选"乱序17"；先打一次「相反」（X C F N，点「相反」，再删掉）。
 - **操作**：点 X、CF、T、Q（xiu tian），看候选栏；点展开，在展开页点「秀」；删掉，再打一遍，展开后收起，在候选栏上往右滑，点第 8 个候选。
 - **预期**：第一次出候选，栏上第 7 个就是「相反」（不是展开或往后滑以后才插进来）；展开页里没有出现两次的词；点「秀」后编码行是「秀tian」；栏上点第 8 个，编码行开头就是点的那个字。
-- **JVM**：`CandidatesReadOnUatTest.luan17sTapOnTheExpandedPanelPicksTheWordItShowed`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noKeyboardMovesWhatTheBarFetchedForAWordTypedOnce`（全拼、九键、拼音 14/18 键、自然码、小鹤全键盘/14/18/九键、乱序17：打过 10 个词后按声母 + tian，栏上取过的 39 个在读到 150 个以后都不动）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
+- **JVM**：`CandidatesReadOnUatTest.luan17sTapOnTheExpandedPanelPicksTheWordItShowed`、`CandidatesReadOnUatTest.luan17sTapOnTheEighthOfTheBarOnceThePanelWasReadPicksIt`（:lib:ime-eval:uatTest，真数据）、`CandidatesReadOnUatTest.noKeyboardMovesWhatTheBarFetchedForAWordTypedOnce`（全拼、九键、拼音 14/18 键、自然码、小鹤全键盘/14/18/九键、乱序17：打过 10 个词后按声母 + tian，栏上取过的 39 个在读到 150 个以后都不动）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
 
 ### SP-91 [P1] 双拼 18 键：展开页和栏上第 7 个以后的词，点哪个上屏哪个
 - **前提**：B0-双拼；**方案** 选"小鹤"，键盘换成 18 键；先打一次「特别」（te bie，点「特别」，再删掉）。

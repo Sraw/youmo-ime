@@ -2554,6 +2554,7 @@ class ParityTest(unittest.TestCase):
     def parity(self, cases, marked=(), absent=None, **side):
         none = {p: {} for p in uat.PLATFORMS}
         tests = {k: set(side.get(k, ())) for k in ("shared", *uat.PLATFORMS)}
+        tests["door"] = {p: set(side.get("door", {}).get(p, ())) for p in uat.PLATFORMS}
         return uat.parity(cases, {c.id: "P0" for c in cases}, set(marked), {**none, **(absent or {})}, tests)
 
     def test_a_marked_case_is_shared_and_no_platforms_own(self):
@@ -2573,6 +2574,37 @@ class ParityTest(unittest.TestCase):
     def test_a_platforms_own_test_shows_its_part_alone(self):
         par, _ = self.parity([self.case("KB-44", "jvm:X")], android=["KB-44"], ios=["KB-44"])
         self.assertEqual({p: par[p]["shown"] for p in self.ALL}, {"android": {"KB-44"}, "ios": {"KB-44"}, "harmony": set()})
+
+    def test_a_test_of_the_doors_alone_shows_no_part_and_is_told_apart(self):
+        par, _ = self.parity([self.case("KB-44", "jvm:X"), self.case("KB-45", "jvm:X")], ios=["KB-45"], door={"ios": ["KB-44", "KB-45"]})
+        self.assertEqual((par["ios"]["shown"], par["ios"]["door"], par["harmony"]["door"]), ({"KB-45"}, {"KB-44"}, set()))
+
+    def test_the_doors_tests_are_no_platforms_nor_the_shared_codes(self):
+        with tempfile.TemporaryDirectory() as d:
+            for crate, cid in (("ffi-ios", "KB-01"), ("typist", "KB-02"), ("core", "KB-03")):
+                os.makedirs(os.path.join(d, crate, "src"))
+                with open(os.path.join(d, crate, "src/lib.rs"), "w", encoding="utf-8") as f:
+                    f.write(f'// @Uat("{cid}")\n#[test]\nfn typed() {{}}\n')
+            none = {n: mock.Mock(return_value={}) for n in ("uat_tests", "harmony_uat_tests", "ios_uat_tests")}
+            with mock.patch.multiple(uat, CARGO_ROOTS=[d], **none):
+                side = uat.tests_by_side()
+        self.assertEqual(side, {"shared": {"KB-03"}, "android": set(), "harmony": set(), "ios": set(),
+                                "door": {"android": set(), "harmony": {"KB-02"}, "ios": {"KB-01", "KB-02"}}})
+
+    def test_a_marked_case_two_platforms_lack_is_a_problem(self):
+        lacks = {"harmony": {"VO-43": "没有"}, "ios": {"VO-43": "没有"}}
+        _, problems = self.parity([self.case("VO-43")], ["VO-43"], lacks, shared=["VO-43"])
+        self.assertEqual(problems, ["VO-43: [共用] but platforms.tsv says ios、harmony have no such feature: one platform's alone"])
+
+    def test_a_marked_case_one_platform_lacks_is_none(self):
+        _, problems = self.parity([self.case("VO-68")], ["VO-68"], {"ios": {"VO-68": "没有"}}, shared=["VO-68"])
+        self.assertEqual(problems, [])
+
+    def test_the_second_table_counts_the_cases_android_has_too(self):
+        par, _ = self.parity([self.case("KB-44", "jvm:X"), self.case("KB-45", "jvm:X"), self.case("MN-06", "harmony:x", ("harmony",))],
+                             absent={"ios": {"KB-45": "没有"}}, android=["KB-44", "KB-45"], harmony=["KB-45", "MN-06"])
+        lines = uat.parity_lines(par, {"KB-44": "P0", "KB-45": "P1", "MN-06": "P0"})
+        self.assertEqual(lines[-2:], ["| 鸿蒙 | 2（P0 1） | 2（P0 1） | 1（P0 0） |", "| iPhone | 1（P0 1） | 1（P0 1） | 0（P0 0） |"])
 
     def test_a_script_shows_the_part_where_it_runs(self):
         par, _ = self.parity([self.case("PY-01", platforms=self.ALL), self.case("LC-01")])
@@ -2602,8 +2634,8 @@ class ParityTest(unittest.TestCase):
                              shared=["PY-02"], android=["KB-44"])
         lines = uat.parity_lines(par, {"PY-02": "P0", "KB-44": "P0", "KB-45": "P1"})
         self.assertTrue(lines[0].startswith("共用 1（P0 1）："), lines[0])
-        self.assertIn("| 安卓 | 2（P0 1） | 1（P0 1） | 1（P0 0） | 0（P0 0） |", lines)
-        self.assertIn("| 鸿蒙 | 2（P0 1） | 0（P0 0） | 2（P0 1） | 0（P0 0） |", lines)
+        self.assertIn("| 安卓 | 2（P0 1） | 1（P0 1） | 1（P0 0） | 0（P0 0） | 0（P0 0） |", lines)
+        self.assertIn("| 鸿蒙 | 2（P0 1） | 0（P0 0） | 2（P0 1） | 0（P0 0） | 0（P0 0） |", lines)
 
     def absent(self, text):
         with tempfile.NamedTemporaryFile("w", suffix=".tsv", encoding="utf-8") as f:
@@ -2642,7 +2674,7 @@ class ParityTest(unittest.TestCase):
             with open(os.path.join(d, "new/src/lib.rs"), "w", encoding="utf-8") as f:
                 f.write('// @Uat("PY-01")\n#[test]\nfn typed() {}\n')
             self.assertEqual(uat.crate_problems(d),
-                             ["lib/engine-rs/new: has @Uat tests but is in neither SHARED_CRATES nor OWN_CRATES (uat.py)"])
+                             ["lib/engine-rs/new: has @Uat tests but is in neither SHARED_CRATES nor DOOR_CRATES (uat.py)"])
 
 
 class MatrixTest(unittest.TestCase):
