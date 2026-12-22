@@ -2,6 +2,7 @@
 // '>' in it, which files are still named, the effect images the app checks, the draft's files written once.
 // contract: the page's youmo-format block (generated/youmo-format.json) and the app's ThemeAssetLimits / built-in names it is held to.
 import { test } from 'node:test';
+import { memoryStore } from './draft-store.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -163,22 +164,22 @@ test('a new picture over an animated one drops animated=; one only tuned keeps i
 });
 
 test('the draft writes the files again only when they changed; drafts of the pages before still open', async () => {
-  const m = new Map();
-  const puts = [];
-  const store = { get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), put: async (k, v) => { puts.push(k); m.set(k, structuredClone(v)); }, remove: async (k) => { m.delete(k); }, keys: async () => [...m.keys()] };
+  const store = memoryStore();
+  const { m, puts } = store;
   const filePuts = () => puts.filter((k) => k.startsWith('draft-files')).length;
+  const only = (why) => assert.deepEqual([...m.keys()].sort(), ['draft', 'draft-files-' + m.get('draft').files], why);
+  const named = async (s, xml, files, why) => { const got = await M.draft(s); assert.equal(got && got.doc.xml, xml, why); if (xml) assert.deepEqual(Object.keys(got.doc.files), files, why); };
   const d = M.doc('<a/>', { 'p.png': new Uint8Array([1, 2]) });
   await M.keepDraft(store, d, M.ENV);
   await M.keepDraft(store, M.doc('<b/>', d.files), M.ENV);
-  assert.equal(filePuts(), 2, 'doc() copies the files object: written again');
-  assert.deepEqual([...m.keys()].sort(), ['draft', 'draft-files-' + m.get('draft').files], 'the files the text no longer names are let go');
-  const e = Object.assign({}, d, { xml: '<c/>' }); // an edit of the text sharing its files object
-  await M.keepDraft(store, e, M.ENV);
-  await M.keepDraft(store, Object.assign({}, e, { xml: '<d/>' }), M.ENV);
-  assert.equal(filePuts(), 3, 'the same files object: not written again');
+  assert.equal(filePuts(), 1, 'the same files: not written again');
+  await M.keepDraft(store, M.doc('<b/>', { 'p.png': new Uint8Array([1, 2]), 'q.png': new Uint8Array([3]) }), M.ENV);
+  assert.equal(filePuts(), 2, 'one more: written');
+  only('the files the text no longer names are let go');
   const back = await M.draft(store);
-  assert.equal(back.doc.xml, '<d/>');
   assert.deepEqual([...back.doc.files['p.png']], [1, 2]);
+  await M.keepDraft(store, M.doc('<c/>', back.doc.files), M.ENV);
+  assert.equal(filePuts(), 2, 'nor those of a draft opened');
   // the drafts of the pages before: each opens with its own files, never with files it does not name
   const v1files = { 'q.png': new Uint8Array([9]) };
   const rows = [
@@ -188,138 +189,70 @@ test('the draft writes the files again only when they changed; drafts of the pag
     [{ draft: { v: 2, doc: { xml: '<v2/>' } }, 'draft-files': { id: 'x', files: v1files } }, null, 'a newer page wrote its files since'],
     [{ draft: { v: 3, doc: { xml: '<v3/>' }, files: 'x' }, 'draft-files': { id: 'x', files: v1files } }, '<v3/>', 'one record, its id'],
     [{ draft: { v: 3, doc: { xml: '<v3/>' }, files: 'x' }, 'draft-files': { id: 'y', files: v1files } }, null, 'one record, another id'],
+    [{ draft: { v: 4, doc: { xml: '<v4/>', layouts: {} }, files: 'x', env: null, at: 1 }, 'draft-files-x': { id: 'x', files: v1files } }, '<v4/>', 'its own record, no id of its own yet'],
     [{ draft: { v: 4, doc: { xml: '<v4/>' }, files: 'x' }, 'draft-files-y': { id: 'y', files: v1files } }, null, 'the record it names is gone'],
   ];
   for (const [records, xml, why] of rows) {
     m.clear();
     for (const [k, v] of Object.entries(records)) m.set(k, v);
-    const got = await M.draft(store);
-    assert.equal(got && got.doc.xml, xml, why);
-    if (xml) assert.deepEqual([...got.doc.files['q.png']], [9], why);
+    await named(store, xml, ['q.png'], why);
   }
-  // two tabs on one store: each keeps the text with its own files, and the one that wrote last opens
-  m.clear();
-  const tabA = Object.create(store);
-  const tabB = Object.create(store); // another page: its own memory of the files it wrote
-  const b = M.doc('<b/>', { 'b.png': new Uint8Array([7]) });
-  await M.keepDraft(tabA, d, M.ENV);
-  await M.keepDraft(tabB, b, M.ENV);
-  await M.keepDraft(tabA, Object.assign({}, d, { xml: '<a2/>' }), M.ENV); // only the text changed in A
-  const last = await M.draft(store);
-  assert.equal(last.doc.xml, '<a2/>');
-  assert.deepEqual(Object.keys(last.doc.files), ['p.png'], 'A\'s text with A\'s files');
-  assert.equal(m.size, 3, 'the text, A\'s files and B\'s (B lets its own go when it writes again): ' + [...m.keys()].join());
-  await M.keepDraft(tabB, Object.assign({}, b, { xml: '<b2/>' }), M.ENV);
-  assert.deepEqual(Object.keys((await M.draft(store)).doc.files), ['b.png']);
-  assert.equal(m.size, 3, [...m.keys()].join());
-  // B writes all of its draft after A read the text and before A wrote it: A's text still opens with A's files
-  let between = null;
-  const slowA = Object.create(store);
-  slowA.get = async (k) => {
-    const v = await store.get(k);
-    if (k === 'draft' && between) { const f = between; between = null; await f(); }
-    return v;
-  };
-  await M.keepDraft(slowA, d, M.ENV);
-  await M.keepDraft(tabB, Object.assign({}, b, { xml: '<b3/>' }), M.ENV);
-  await M.keepDraft(slowA, d, M.ENV); // A wrote last: its files, then only its text from now on
-  between = () => M.keepDraft(tabB, Object.assign({}, b, { xml: '<b4/>' }), M.ENV);
-  await M.keepDraft(slowA, Object.assign({}, d, { xml: '<a3/>' }), M.ENV);
-  const both = await M.draft(store);
-  assert.equal(both && both.doc.xml, '<a3/>', 'A wrote its text last');
-  assert.deepEqual(Object.keys(both.doc.files), ['p.png'], 'with A\'s files, not lost');
-  // a write cut between the files and the text: the text before still opens with its own files
-  m.clear();
-  await M.keepDraft(store, d, M.ENV);
-  const cut = { get: store.get, put: async (k, v) => { if (k === 'draft') throw new Error('cut'); return store.put(k, v); }, remove: store.remove };
-  assert.equal(await M.keepDraft(cut, M.doc('<z/>', { 'z.png': new Uint8Array([3]) }), M.ENV), false);
-  assert.deepEqual(Object.keys((await M.draft(store)).doc.files), ['p.png']);
-  // the files of cut writes are let go by the page's next write; the record of the page that wrote before is
-  // left: without the tabs' writes one at a time (no store.lock) a first write lets go of no other page's record
-  const records = () => [...m.keys()].filter((k) => k.startsWith('draft-files-'));
-  const fromStore = ['draft-files-' + m.get('draft').files]; // the cut writes never named theirs
-  await M.keepDraft(cut, M.doc('<z/>', { 'z.png': new Uint8Array([3]) }), M.ENV);
-  cut.put = store.put;
-  await M.keepDraft(cut, Object.assign({}, d, { xml: '<y/>' }), M.ENV);
-  const fromCut = 'draft-files-' + m.get('draft').files;
-  assert.deepEqual(records().sort(), [...fromStore, fromCut].sort(), 'no files of a cut write left behind');
-  // dropped by a page whose write was cut: the files of that write go too
-  m.clear();
-  const cutAgain = { get: store.get, put: async (k, v) => { if (k === 'draft') throw new Error('cut'); return store.put(k, v); }, remove: store.remove };
-  assert.equal(await M.keepDraft(cutAgain, d, M.ENV), false);
-  assert.equal(records().length, 1);
-  await M.dropDraft(cutAgain);
-  assert.deepEqual(records(), [], 'the cut write\'s files dropped');
-  // the tabs' writes one at a time (the browser's Web Locks): a page's first write lets go of the record of a
-  // page closed before, and never of a record an open tab is about to name
-  m.clear();
-  let chain = Promise.resolve();
-  const locking = Object.create(store);
-  locking.lock = (act) => { const r = chain.then(act); chain = r.catch(() => {}); return r; };
-  await M.keepDraft(Object.create(locking), d, M.ENV); // a page, then closed
-  const closedRecord = 'draft-files-' + m.get('draft').files;
-  m.set('draft-files-gone', { id: 'gone', files: {} }); // a page closed while another tab's text was there
-  let during = null;
-  const openA = Object.create(locking);
-  openA.get = async (k) => {
-    const v = await store.get(k);
-    if (k === 'draft' && during) {
-      const f = during;
-      during = null;
-      f();
-      await new Promise((r) => setTimeout(r, 0)); // time for the other write to finish, were it not made to wait
-    }
-    return v;
-  };
-  // A's first write cut: it lets go of nothing of another page's, and its first write that goes in still does
-  const cutPut = openA.put;
-  openA.put = async (k, v) => { if (k === 'draft') throw new Error('cut'); return store.put(k, v); };
-  assert.equal(await M.keepDraft(openA, b, M.ENV), false);
-  assert.ok(m.has(closedRecord) && m.has('draft-files-gone'), 'a cut write lets go of nothing');
-  openA.put = cutPut;
-  await M.keepDraft(openA, b, M.ENV);
-  assert.deepEqual([...m.keys()].filter((k) => k.startsWith('draft-files-')), ['draft-files-' + m.get('draft').files], 'nor the cut write\'s files left');
-  assert.ok(!m.has(closedRecord), 'the closed page\'s record let go by the next page\'s first write');
-  assert.ok(!m.has('draft-files-gone'), 'and any other the text does not name');
-  let fresh = null; // a new tab's first write, asked for while A is between reading the text and writing it
-  during = () => { fresh = M.keepDraft(Object.create(locking), M.doc('<f/>', { 'f.png': new Uint8Array([5]) }), M.ENV); };
-  await M.keepDraft(openA, Object.assign({}, b, { xml: '<a4/>' }), M.ENV); // only the text: names its record again
-  await fresh;
-  const now = await M.draft(store);
-  assert.equal(now && now.doc.xml, '<f/>', 'the new tab waited for A and wrote last');
-  assert.deepEqual(Object.keys(now.doc.files), ['f.png']);
-  await M.keepDraft(openA, Object.assign({}, b, { xml: '<a5/>' }), M.ENV);
-  const again = await M.draft(store);
-  assert.equal(again && again.doc.xml, '<a5/>');
-  assert.deepEqual(Object.keys(again.doc.files), ['b.png'], 'A wrote its files again');
-  // a lock refused (a file:// page): written as without one, never a write that fails
-  const refused = Object.create(store);
-  refused.lock = async () => { throw new Error('SecurityError'); };
-  const others = [...m.keys()].filter((k) => k.startsWith('draft-files-'));
-  assert.equal(others.length, 2, 'A\'s and the new tab\'s');
-  assert.equal(await M.keepDraft(refused, d, M.ENV), true);
-  for (const k of others) assert.ok(m.has(k), 'a write without the lock lets go of no other page\'s record: ' + k);
-  await M.dropDraft(refused);
-  assert.equal(await M.draft(store), null, 'dropped');
-  // a read under the lock waits for another tab's write in flight: never a text whose files that write lets go
-  const w = M.keepDraft(Object.create(locking), M.doc('<w/>', { 'w.png': new Uint8Array([7]) }), M.ENV);
-  const read = await M.draft(locking);
-  await w;
-  assert.equal(read && read.doc.xml, '<w/>', 'read after the write');
-  assert.deepEqual(Object.keys(read.doc.files), ['w.png']);
   // an old draft written over: its files record goes too
   m.clear();
   m.set('draft', { v: 3, doc: { xml: '<v3/>' }, files: 'x' });
   m.set('draft-files', { id: 'x', files: v1files });
   await M.keepDraft(store, d, M.ENV);
-  assert.ok(!m.has('draft-files'));
-  // dropped: nothing comes back, nothing is left in the store, and the next draft writes its files again
-  m.clear();
-  await M.keepDraft(store, d, M.ENV);
+  only('an old draft written over');
+  // two windows on one store: each keeps the text with its own files, and the one that wrote last opens
+  const a = Object.create(store);
+  const b = Object.create(store);
+  const e = M.doc('<b/>', { 'b.png': new Uint8Array([7]) });
+  await M.keepDraft(a, d, M.ENV);
+  await M.keepDraft(b, e, M.ENV);
+  await M.keepDraft(a, { ...d, xml: '<a2/>' }, M.ENV); // only the text changed, its files let go by the other
+  await named(store, '<a2/>', ['p.png'], 'A\'s text with A\'s files');
+  only('and nothing of B\'s');
+  await Promise.all([M.keepDraft(b, e, M.ENV), M.keepDraft(a, { ...d, xml: '<a3/>' }, M.ENV), M.draft(store).then((x) => assert.equal(x.doc.xml, '<a3/>'))]);
+  // a write cut short: the draft before it, and nothing of its own
+  store.cut = (k) => { if (k === 'draft') throw new Error('full'); };
+  assert.equal(await M.keepDraft(store, M.doc('<z/>', { 'z.png': new Uint8Array([3]) }), M.ENV), false);
+  await named(store, '<a3/>', ['p.png'], 'the write before');
+  only('no files of a cut write left behind');
+  store.cut = () => {};
+  // dropped: nothing comes back, nothing is left in the store
   await M.dropDraft(store);
   assert.equal(await M.draft(store), null);
   assert.equal(m.size, 0, [...m.keys()].join());
-  puts.length = 0;
-  await M.keepDraft(store, d, M.ENV);
-  assert.deepEqual(puts.map((k) => k.replace(/-[^-]+-[^-]+$/, '-<id>')), ['draft-files-<id>', 'draft']);
+});
+
+test('a page being closed: its words first over the files there, then all of it; what opens is the newest that is whole', async () => {
+  const store = memoryStore();
+  const { m } = store;
+  const files = { 'p.png': new Uint8Array([1, 2]) };
+  const xml = async () => { const got = await M.draft(Object.create(store)); return got && got.doc.xml + Object.keys(got.doc.files); };
+  const leave = (s, text, f = files) => M.keepDraft(s, M.doc(text, f), M.ENV, [], { id: text, leaving: true });
+  assert.equal(await M.keepDraft(store, M.doc('<a/>', files), M.ENV), true);
+  assert.equal(await leave(store, '<b/>'), true);
+  assert.equal(await xml(), '<b/>p.png');
+  assert.deepEqual([...m.keys()].sort(), ['draft', 'draft-files-' + m.get('draft').files], 'all of it there: the words alone gone, and the files before');
+  // the files too big to get there: the words did
+  store.cut = (k) => { if (k !== 'draft-late') throw new Error('gone'); };
+  assert.equal(await leave(store, '<c/>'), true);
+  assert.equal(await xml(), '<c/>p.png');
+  assert.equal((await M.draftHead(store)).key, '<c/>', 'and are the draft for its head too');
+  assert.equal(await leave(store, '<d/>', { 'new.png': new Uint8Array([4]) }), false, 'files changed: no words over the ones before');
+  assert.equal(await xml(), '<c/>p.png');
+  store.cut = () => {};
+  // over files let go since, or older than another page's: not it
+  const late = m.get('draft-late');
+  m.set('draft-late', { ...late, files: 'gone' });
+  assert.equal(await xml(), '<a/>p.png'.replace('a', 'b'));
+  m.set('draft-late', { ...late, at: m.get('draft').at - 1 });
+  assert.equal(await xml(), '<b/>p.png');
+  m.set('draft-late', late);
+  await M.keepDraft(store, M.doc('<e/>', files), M.ENV);
+  assert.equal(await xml(), '<e/>p.png');
+  assert.ok(!m.has('draft-late'));
+  store.cut = () => { throw new Error('full'); };
+  assert.equal(await leave(store, '<f/>'), false, 'refused: said so');
 });

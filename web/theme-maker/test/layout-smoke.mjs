@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '../dev/serve.mjs';
 import { aiTip } from './ai-tip.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { lateLayout } from './late.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -341,7 +342,7 @@ async function main() {
     // a key added to a full row: the row narrowed by itself, a step of its own, said so; saved with only the split
     // row's warning, which stays in 问题 and is not asked about
     await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}`);
-    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('input'))`);
     await wait(500);
     await click('q');
     await js(`document.querySelector('#tab-key [aria-label=加功能键] button[title=comma]').click()`);
@@ -363,7 +364,7 @@ async function main() {
     await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
 
     await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}`);
-    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('input'))`);
     await wait(500);
     await click('q');
     await click('w', 8);
@@ -392,7 +393,7 @@ async function main() {
     check(String(kinds.text) === 'text,QW,QW,true' && kinds.case[0] === 'group' && Object.values(kinds).every((k) => !/分组/.test(k[1]) && k[3]) && (await source()) === merged, 'a group key\'s 显示的字 made another kind: its letters written, and back: ' + JSON.stringify(kinds));
 
     await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}.replace(/<key id="q"([^>]*?) shortcut="[^"]*"/, '<key id="q"$1 shortcut="full/q" long-press="commit:Q"')`);
-    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('input'))`);
     await wait(500);
     await click('q');
     const also = await js(`document.getElementById('tab-key').textContent`);
@@ -408,7 +409,7 @@ async function main() {
     };
     const reset = async () => {
       await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}`);
-      await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+      await js(`document.getElementById('source').dispatchEvent(new Event('input'))`);
       await wait(500);
     };
     await reset();
@@ -912,6 +913,7 @@ async function main() {
       return left;
     };
     await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await b.send('Page.bringToFront'); // a page behind another writes late (its timers are held back)
     await newOne('qwerty', 'my-qwerty');
     await type(`(t) => t.replace('name="我的 26 键"', 'name="做了一半"')`);
     await settled();
@@ -985,6 +987,7 @@ async function main() {
     check((await source()) === half, 'and 恢复 gives the draft');
 
     await aiTip({ b, js, check, url, what: '键盘' });
+    await lateLayout({ b, js, check, url });
   } finally {
     await b.close();
     server.close();

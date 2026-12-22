@@ -275,4 +275,164 @@ export async function late({ b, js, check, url }) {
     await wait(2500);
     check(await files() === 0 && !(await js(`document.getElementById('export-panel').open`)) && /保存没有做/.test(await js(`document.getElementById('toast').textContent`)), '保存 waiting, another theme made: nothing saved, and said: ' + await js(`document.getElementById('toast').textContent`));
   }
+
+  // ---- 源码 typed and the next thing done before it is read (0.4 s): the words stay, a step of their own ----
+  {
+    await slow(0);
+    await fresh();
+    await make('Material');
+    const name = () => js(`window.YoumoMaker.themeName(document.getElementById('source').value)`);
+    const bars = () => js(`document.getElementById('source').value.match(/<color name="bar"/g)?.length || 0`);
+    const all = await bars();
+    const text = (from, to) => js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(${from}, ${JSON.stringify(to)}); t.dispatchEvent(new Event('input')); })()`);
+    const named = (n) => text('/ name="[^"]*"/', ` name="${n}"`);
+    const click = (id) => js(`document.getElementById('${id}').click()`);
+    await tab('source');
+    const was = await name();
+    await named('先前');
+    await wait(700);
+    await named('刚打的');
+    await click('undo');
+    await wait(700);
+    const undone = await name();
+    await click('redo');
+    await wait(300);
+    check(undone === '先前' && await name() === '刚打的', '源码 typed, ↶ at once: the words undone, ↷ gives them back: ' + [was, undone, await name()]);
+    await click('undo');
+    await wait(300);
+    await named('又打的');
+    await click('redo');
+    await wait(700);
+    check(await name() === '又打的', '源码 typed, ↷ at once: the words stay: ' + await name());
+
+    const add = `[...document.querySelectorAll('#problems button')].find((x) => x.textContent === '用默认颜色补上')`;
+    const missing = async () => { await text('/<color name="bar"[^>]*>/g', ''); await until(`!!${add}`); await wait(700); };
+    // by the mouse, held as long as a hand holds it: the field left first
+    await missing();
+    await js(`(() => { const t = document.getElementById('source'); t.focus(); const at = t.value.indexOf(' name="') + 7; t.setSelectionRange(at, at); })()`);
+    await b.send('Input.insertText', { text: '鼠标' });
+    const at = await js(`(() => { const e = ${add}; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
+    await wait(90);
+    await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 });
+    await wait(700);
+    check(await name() === '鼠标又打的' && await bars() === all, '源码 typed, 用默认颜色补上 clicked at once: both: ' + [await name(), await bars()]);
+    // by touch, where the field keeps the focus
+    await missing();
+    await named('手指');
+    await js(`${add}.click()`);
+    await wait(700);
+    check(await name() === '手指' && await bars() === all, 'and pressed with the field not left: both: ' + [await name(), await bars()]);
+
+    await named('换之前');
+    await make('夜湖');
+    await wait(300);
+    await click('undo');
+    await wait(700);
+    check(await name() === '换之前', '源码 typed, another theme made at once: ↶ gives the words back: ' + await name());
+
+    // ---- and the page closed at once: the draft has them ----
+    await named('关掉前');
+    await b.send('Page.navigate', { url: 'about:blank' });
+    await wait(500);
+    await b.send('Page.navigate', { url });
+    await until(`!!document.getElementById('restore-panel')?.open`, 600);
+    const asked = await js(`document.getElementById('restore-text').textContent`);
+    check(/「关掉前」/.test(asked), '源码 typed, the page closed at once: in the draft: ' + asked);
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await until(`!document.getElementById('main').inert`);
+  }
+}
+
+/** 做键盘's 源码 typed and the next thing done before it is read (0.3 s), the page as layout-smoke.mjs has it. */
+export async function lateLayout({ b, js, check, url }) {
+  const { until } = helpers({ b, js, url });
+  const name = () => js(`/ name="([^"]*)"/.exec(document.getElementById('source').value)[1]`);
+  const open = async () => {
+    await b.send('Page.navigate', { url: 'about:blank' });
+    await wait(500);
+    await b.send('Page.navigate', { url });
+    await until(`!!(document.getElementById('new-panel')?.open || document.getElementById('restore-panel')?.open)`, 600);
+  };
+  const begin = async (base) => {
+    await js(`(() => { const p = document.getElementById('new-panel'); if (!p.open) p.showModal(); document.querySelector('#bases [data-base=${base}]').click(); document.getElementById('new-make').click(); })()`);
+    await until(`!document.getElementById('new-panel').open`);
+    await js(`document.querySelector('#tabs [data-tab=source]').click()`);
+    await wait(300);
+  };
+  /** [text] typed at the start of the name, by the keyboard. */
+  const typeIn = async (text) => {
+    await js(`(() => { const t = document.getElementById('source'); t.focus(); const at = t.value.indexOf(' name="') + 7; t.setSelectionRange(at, at); })()`);
+    await b.send('Input.insertText', { text });
+  };
+  const middle = (e) => js(`(() => { const e = ${e}; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  // held as long as a hand holds it
+  const ways = {
+    'by the mouse': async (e) => {
+      const at = await middle(e);
+      await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at, button: 'left', clickCount: 1 });
+      await wait(90);
+      await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, button: 'left', clickCount: 1 });
+    },
+    'by touch': async (e) => {
+      const at = await middle(e);
+      await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+      await wait(90);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    },
+    'the field not left': (e) => js(`${e}.click()`),
+  };
+  const byId = (id) => `document.getElementById('${id}')`;
+  const narrow = `[...document.querySelectorAll('#problems button')].find((x) => /压窄/.test(x.textContent))`;
+
+  await open();
+  if (await js(`document.getElementById('restore-panel').open`)) await js(`document.querySelector('#restore-panel button[value=discard]').click()`);
+  await until(`document.getElementById('new-panel').open`);
+  for (const [how, press] of Object.entries(ways)) {
+    await begin('qwerty');
+    await typeIn('先');
+    await wait(700);
+    const was = await name();
+    await typeIn('后');
+    await press(byId('undo'));
+    await wait(700);
+    const undone = await name();
+    await press(byId('redo'));
+    await wait(700);
+    check(undone === was && await name() === '后' + was, '做键盘\'s 源码 typed, ↶ at once ' + how + ': the words undone, ↷ gives them back: ' + [was, undone, await name()]);
+
+    await js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(/<key /, '<key width="6" '); t.dispatchEvent(new Event('input')); })()`);
+    await until(`!!${narrow}`);
+    await wait(700);
+    await typeIn('窄');
+    await press(narrow);
+    await wait(700);
+    const left = await js(`!!${narrow}`);
+    check(!left && await name() === '窄后' + was, 'and 压窄 in 问题 ' + how + ': both: ' + [left, await name()]);
+  }
+
+  await typeIn('存');
+  await js(`(() => { window.__blob = null; const u = URL.createObjectURL; URL.createObjectURL = (x) => { window.__blob = x; return u(x); }; document.getElementById('save').click(); })()`);
+  await until(`!!window.__blob || document.getElementById('export-panel').open`);
+  if (await js(`document.getElementById('export-panel').open`)) await js(`document.querySelector('#export-panel button[value=save]').click()`);
+  await until(`!!window.__blob`);
+  const saved = await js(`window.__blob.text().then((t) => / name="([^"]*)"/.exec(t)[1])`);
+  check(saved.startsWith('存窄'), '保存 at once, the field not left: the file has the words: ' + saved);
+  await js(`document.getElementById('saved-panel')?.close()`);
+
+  const last = await name();
+  await typeIn('换');
+  await begin('nine');
+  await js(`document.getElementById('undo').click()`);
+  await wait(500);
+  check(await name() === '换' + last, 'another keyboard made at once: ↶ gives the words back: ' + await name());
+
+  await typeIn('关');
+  await open();
+  const asked = await js(`document.getElementById('restore-text').textContent`);
+  check(asked.includes('「关换' + last + '」'), 'the page closed at once: in the draft: ' + asked);
+  await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+  await until(`!document.getElementById('main').inert`);
 }

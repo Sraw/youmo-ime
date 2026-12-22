@@ -385,125 +385,105 @@
 
   /** A failing store (private window) means no drafts, never a broken page. */
   const DRAFT = 'draft';
-  // files are written apart from the text, only when changed; a text read with files not its own is no draft, never a mix
+  const LATE = 'draft-late'; // the words written as a page closed, over files already there
+  // files are written apart from the text, only when changed; a text whose files are gone is no draft, never a mix
   const DRAFT_FILES = 'draft-files'; // the one files record of the pages before (drafts 2 and 3)
   const filesKey = (id) => DRAFT_FILES + '-' + id;
-  const keptFiles = new WeakMap();
-  const wrote = new WeakSet(); // the pages whose text has gone in
-  // a page's first write lets go of a closed page's record, which without the lock may be one an open tab is about to name
-  async function locked(store, act) {
-    if (store.lock) {
-      try {
-        return await store.lock(() => act(true));
-      } catch (e) {
-      }
+  const keptFiles = new WeakMap(); // by store, the last files record known to be in it: {id, files}
+  const sameFiles = (a, b) => a === b || (!!a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
+  // each write below is one transaction: whole or not at all, after any asked for before it and before any after, another
+  // window's too, and one a closed page left half done has written nothing
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. [leaving]: the page is being closed. */
+  function keepDraft(store, d, env, crops = [], { id, under, leaving } = {}) {
+    const next = { id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2), files: d.files };
+    const record = (files) => ({ v: 4, doc: { xml: d.xml, layouts: d.layouts }, files, env, crops, at: Date.now(), id, under });
+    const done = (write) => write.then((files) => { keptFiles.set(store, files); return true; }, () => false);
+    if (leaving) {
+      // a closed page gets no answer: all asked for at once, with the files again, as another window may have let go of
+      // them. A file of some 2 MB does not get there in time, so first the words over the files there
+      const last = keptFiles.get(store);
+      const late = !!last && sameFiles(last.files, d.files) && done(store.write((t) => t.put(LATE, record(last.id)).then(() => last), true));
+      const all = done(store.write((t) => Promise.all([t.put(filesKey(next.id), next), t.put(DRAFT, record(next.id)), t.remove(LATE), ...(last ? [t.remove(filesKey(last.id))] : [])]).then(() => next), true));
+      return Promise.all([late, all]).then((ok) => ok.includes(true));
     }
-    return act(false);
+    return done(store.write(async (t) => {
+      const before = await newest(t);
+      const last = keptFiles.get(store);
+      const files = last && before && before.files === last.id && sameFiles(last.files, d.files) ? last : next;
+      if (files === next) await t.put(filesKey(next.id), next);
+      await t.put(DRAFT, record(files.id));
+      for (const k of await t.keys()) if (k !== DRAFT && k !== filesKey(files.id)) await t.remove(k);
+      return files;
+    }));
   }
-  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. */
-  function keepDraft(store, d, env, crops = [], { id, under } = {}) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, crops, { id, under }, serial));
-  }
-  async function keepDraftNow(store, d, env, crops, more, serial) {
-    try {
-      const before = await store.get(DRAFT);
-      const prev = before && before.v === 4 ? before.files : null;
-      const first = !wrote.has(store);
-      let kept = keptFiles.get(store);
-      if (!kept || kept.files !== d.files || prev !== kept.id) {
-        const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-        kept = { files: d.files, id, own: (kept ? kept.own : []).concat(id) };
-        keptFiles.set(store, kept);
-        await store.put(filesKey(id), { id, files: d.files });
-      }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now(), ...more });
-      wrote.add(store);
-      const gone = kept.own.filter((x) => x !== kept.id);
-      if (first && serial) {
-        for (const k of await store.keys()) {
-          if (typeof k !== 'string' || !k.startsWith(DRAFT_FILES + '-')) continue;
-          const id = k.slice(DRAFT_FILES.length + 1);
-          if (id !== kept.id && !gone.includes(id)) gone.push(id);
-        }
-      }
-      kept.own = [kept.id];
-      for (const x of gone) await store.remove(filesKey(x));
-      if (before && before.v !== 4) await store.remove(DRAFT_FILES);
-      return true;
-    } catch (e) {
-      return false;
+  /** The record of the draft kept, null for none that opens. */
+  async function newest(t) {
+    const all = [];
+    for (const k of [LATE, DRAFT]) {
+      const v = await t.get(k);
+      if (v && [1, 2, 3, 4].includes(v.v) && v.doc && typeof v.doc.xml === 'string' && (v.v !== 4 || await t.has(filesKey(v.files)))) all.push(v);
     }
+    return all.length > 1 && all[1].at > all[0].at ? all[1] : all[0] || null;
   }
-  // read under the lock too: a write in between lets go of the record the text read before it named
   function draft(store) {
-    return locked(store, () => draftNow(store));
-  }
-  async function draftNow(store) {
-    try {
-      const v = await store.get(DRAFT);
-      if (!v || ![1, 2, 3, 4].includes(v.v) || !v.doc || typeof v.doc.xml !== 'string') return null;
+    return store.read(async (t) => {
+      const v = await newest(t);
+      if (!v) return null;
       let files = v.doc.files;
       if (v.v !== 1) {
-        const kept = await store.get(v.v === 4 ? filesKey(v.files) : DRAFT_FILES);
+        const kept = await t.get(v.v === 4 ? filesKey(v.files) : DRAFT_FILES);
         if (v.v === 2) {
           if (kept && typeof kept.id === 'string') return null; // a newer page's files since
           files = kept;
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at, key: keyOf(v), under: v.under || null };
-    } catch (e) {
-      return null;
-    }
+      const d = doc(v.doc.xml, files || {}, v.doc.layouts || {});
+      if (v.v === 4) keptFiles.set(store, { id: v.files, files: d.files });
+      return { doc: d, env: v.env || null, crops: v.crops || [], at: v.at, key: keyOf(v), under: v.under || null };
+    }).catch(() => null);
   }
   // one written before drafts had an id: by its time
   const keyOf = (v) => v.id || 'at ' + v.at;
   /** Which draft is kept, without its files: `{key, xml, under}`, null for none. */
   async function draftHead(store) {
-    const v = await locked(store, () => store.get(DRAFT));
-    return v && v.doc ? { key: keyOf(v), xml: v.doc.xml, under: v.under || null } : null;
+    const v = await store.read(newest);
+    return v ? { key: keyOf(v), xml: v.doc.xml, under: v.under || null } : null;
   }
   function dropDraft(store) {
-    return locked(store, () => dropDraftNow(store));
-  }
-  async function dropDraftNow(store) {
-    try {
-      const v = await store.get(DRAFT);
-      await store.remove(DRAFT);
-      if (v && v.v === 4) await store.remove(filesKey(v.files));
-      const kept = keptFiles.get(store);
-      for (const x of kept ? kept.own : []) await store.remove(filesKey(x));
-      await store.remove(DRAFT_FILES);
-      keptFiles.delete(store);
-      wrote.delete(store);
-    } catch (e) {
-    }
+    return store.write(async (t) => { for (const k of await t.keys()) await t.remove(k); }).catch(() => {});
   }
 
   /** IndexedDB as a draft store (pictures are too big for localStorage); null where the browser has none. */
   function idbStore(idb, name = 'youmo-theme-maker') {
     if (!idb) return null;
     let db = null;
+    let live = null;
     const opened = () => (db ??= new Promise((ok, fail) => {
       const r = idb.open(name, 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => ok(r.result);
+      r.onsuccess = () => { live = r.result; ok(live); };
       r.onerror = () => fail(r.error);
     }));
-    const run = (mode, act) => opened().then((d) => new Promise((ok, fail) => {
+    const run = (d, mode, act, now) => new Promise((ok, fail) => {
       const tx = d.transaction('kv', mode);
-      const r = act(tx.objectStore('kv'));
-      tx.oncomplete = () => ok(r.result);
-      tx.onerror = () => fail(tx.error);
+      const s = tx.objectStore('kv');
+      const ask = (r) => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
+      let got;
+      tx.oncomplete = () => ok(got);
       tx.onabort = () => fail(tx.error);
-    }));
-    const locks = globalThis.navigator && navigator.locks;
+      act({ get: (k) => ask(s.get(k)), has: (k) => ask(s.count(k)), keys: () => ask(s.getAllKeys()), put: (k, v) => ask(s.put(v, k)), remove: (k) => ask(s.delete(k)) }).then((x) => { got = x; }, (e) => {
+        fail(e);
+        try { tx.abort(); } catch (ended) { /* by the error itself */ }
+      });
+      if (now && tx.commit) tx.commit(); // by itself only once the page has the answers
+    });
+    const start = async (...how) => run(live || await opened(), ...how);
+    // [act] with the transaction's `{get, has, keys, put, remove}`, nothing else awaited in it; what it gives once all is in
     return {
-      get: (k) => run('readonly', (s) => s.get(k)),
-      put: (k, v) => run('readwrite', (s) => s.put(v, k)),
-      remove: (k) => run('readwrite', (s) => s.delete(k)),
-      keys: () => run('readonly', (s) => s.getAllKeys()),
-      lock: locks ? (act) => locks.request(name + '-draft', act) : undefined,
+      read: (act) => start('readonly', act),
+      /** [now]: all of it is asked for before this returns, for a page being closed. */
+      write: (act, now) => start('readwrite', act, now),
     };
   }
 
@@ -1215,7 +1195,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

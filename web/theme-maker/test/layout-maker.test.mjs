@@ -1,6 +1,7 @@
 // The layout maker: its page, its library against the built engine, and its editing, each change read back by the engine.
 // Run: node --test web/theme-maker/test/layout-maker.test.mjs   (needs ./gradlew :lib:keyboard-scene:youmoEngine)
 import { test } from 'node:test';
+import { memoryStore } from './draft-store.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -719,8 +720,7 @@ test('the layout maker built is no bigger than its budget', () => {
 });
 
 test("the draft is the theme maker's, in the layout maker's own database", async () => {
-  const m = new Map();
-  const store = { get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), put: async (k, v) => { m.set(k, structuredClone(v)); }, remove: async (k) => { m.delete(k); }, keys: async () => [...m.keys()] };
+  const store = memoryStore();
   const xml = fresh('symbols');
   assert.ok(await M.keepDraft(store, M.doc(xml), { ...LM.ENV, turned: true }));
   const back = await M.draft(store);
@@ -729,9 +729,9 @@ test("the draft is the theme maker's, in the layout maker's own database", async
   const opened = [];
   const idb = { open: (name) => { opened.push(name); return {}; } };
   const s = M.idbStore(idb, 'youmo-layout-maker');
-  s.get('x').catch(() => {});
+  s.read(async () => {}).catch(() => {});
   assert.deepEqual(opened, ['youmo-layout-maker']);
-  M.idbStore(idb).get('x').catch(() => {});
+  M.idbStore(idb).read(async () => {}).catch(() => {});
   assert.deepEqual(opened, ['youmo-layout-maker', 'youmo-theme-maker']);
 });
 

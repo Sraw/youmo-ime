@@ -49,10 +49,21 @@
     changed(external);
   }
 
+  let typing = null;
+  /** 源码 as it is typed, read now and not a while after the last letter: by whoever acts next, not on the field's `change`,
+      where 问题 drawn anew under the mouse would lose the click. */
+  function typed() {
+    if (!typing) return;
+    clearTimeout(typing);
+    typing = null;
+    if (history) set($('source').value, true);
+  }
+
   /** Another layout in this one's place, 撤销 giving this one back. */
   function begin(xml) {
     if (history) {
       if (typedIn(document.activeElement)) document.activeElement.blur();
+      typed();
       if (keeping) keepNow();
     }
     const d = M.doc(xml);
@@ -77,22 +88,24 @@
   let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the layout in it
   let keptDoc = null;
   let written = Promise.resolve(true);
-  const tooBig = () => new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes;
+  let writing = null; // the id of the one being written
+  const tooBig = (d = history.current) => new TextEncoder().encode(d.xml).length > FORMAT.limits.bytes;
   const made = () => !!history && !untouched.has(history.current);
-  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. */
-  function keepNow(over = null) {
+  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. [leaving]: the page is being closed, what was made last still to be written. */
+  function keepNow(over = null, leaving = false) {
     clearTimeout(keeping);
     keeping = null;
-    if (!(made() || over) || tooBig()) return;
-    const doc = history.current;
+    const last = made() ? history.current : history && history.past.findLast((d) => !untouched.has(d));
+    const doc = leaving ? last : history && history.current;
+    if (!doc || !(leaving || made() || over) || tooBig(doc)) return;
     let under;
-    if (!made()) {
-      const last = history.past.findLast((d) => !untouched.has(d));
+    if (!made() && !leaving) {
       under = last ? last.xml : over.under || over.xml;
       if (under === doc.xml) under = undefined;
     }
-    const id = T.writing();
-    written = (store ? M.keepDraft(store, doc, env, [], { id, under }) : Promise.resolve(false)).then((ok) => {
+    const id = writing = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, [], { id, under, leaving }) : Promise.resolve(false)).then((ok) => {
+      if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
       if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
@@ -108,12 +121,17 @@
     name: () => history && nameOf(history.current.xml),
     nameOf,
     settle() {
-      // 源码 being typed is read on leaving it
       if (typedIn(document.activeElement)) document.activeElement.blur();
+      typed();
     },
     busy: () => false,
     shown: () => !!history && history.current !== plain,
     unkept: () => !!keeping,
+    /** What is made here given up: the page being closed writes none of it. */
+    forget() {
+      clearTimeout(keeping);
+      keeping = writing = null;
+    },
     write: (over) => keepNow(over),
     written: async () => !(history && tooBig()) && written,
     inDraft: () => keptDoc === history.current,
@@ -378,7 +396,7 @@
   };
   const button = (text, act, props = {}) => h('button', { type: 'button', onclick: act, ...props }, text);
 
-  const xmlNow = () => history.current.xml;
+  const xmlNow = () => { typed(); return history.current.xml; };
   const keyboardAttrs = (xml) => { const k = F.elements(xml, 'keyboard')[0]; return k ? Object.fromEntries(k.attrs) : {}; };
   const columnsOf = (xml) => parseFloat(keyboardAttrs(xml).columns) || 10;
   // parsed once per text: a drag repaints on every pointer move
@@ -1332,6 +1350,7 @@
 
   async function save() {
     if (!history) return;
+    typed();
     const r = LM.saveCheck(E, history.current.xml, FORMAT.version, themeOf(env.theme));
     if (r.errors.length) {
       showProblems([...r.errors, ...r.warnings]);
@@ -1437,8 +1456,11 @@
 
 
   function wire() {
-    window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
+    // some browsers say pagehide seconds late, the page open anew by then; no question asked, and one not followed by leaving
+    // is a write like any other
+    window.addEventListener('beforeunload', () => { typed(); if (keeping || writing) keepNow(null, true); });
+    window.addEventListener('pagehide', () => { typed(); if (keeping || writing) keepNow(null, true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; typed(); if (keeping) keepNow(); });
     const options = (sel, list) => { for (const [v, label] of list) sel.add(new Option(label, v)); };
     options($('env-device'), M.DEVICES.map((d) => [d.id, d.label]));
     options($('env-form'), LM.FORMS);
@@ -1526,22 +1548,19 @@
       e.preventDefault();
       removeSelected();
     });
-    $('undo').addEventListener('click', () => { if (history.canUndo) { history.undo(); changed(true); } });
-    $('redo').addEventListener('click', () => { if (history.canRedo) { history.redo(); changed(true); } });
+    $('undo').addEventListener('click', () => { typed(); if (history.canUndo) { history.undo(); changed(true); } });
+    $('redo').addEventListener('click', () => { typed(); if (history.canRedo) { history.redo(); changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
     let focusValue = null;
     $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
     $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
-    // debounced: the checker builds every scene
-    let typing = null;
     document.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey) || !history || document.querySelector('dialog[open]')) return;
       const k = e.key.toLowerCase();
       if (e.target === $('source')) {
-        // 保存 there takes what is typed now, not what the pause last read
-        if (k === 's') { e.preventDefault(); clearTimeout(typing); set($('source').value, true); save(); }
+        if (k === 's') { e.preventDefault(); save(); }
         return;
       }
       // selects, boxes and sliders have no undo of their own
@@ -1555,10 +1574,10 @@
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); $('redo').click(); } else if (k === 's') { e.preventDefault(); save(); }
     });
     $('source').addEventListener('input', () => {
+      // debounced: the checker builds every scene
       clearTimeout(typing);
-      typing = setTimeout(() => set($('source').value, true), 300);
+      typing = setTimeout(typed, 300);
     });
-    $('source').addEventListener('change', () => { clearTimeout(typing); set($('source').value, true); });
 
     for (const b of [...FORMAT.bases, 'blank']) {
       const btn = document.createElement('button');
@@ -1626,9 +1645,10 @@
       $('top').inert = $('main').inert = true;
     };
     // the draft gone, the one it stood over the draft again: null where there was none
+    let full = false;
     const drop = async () => {
       if (!kept.under) return M.dropDraft(store).then(() => null);
-      await M.keepDraft(store, M.doc(kept.under), kept.env);
+      full = !(await M.keepDraft(store, M.doc(kept.under), kept.env));
       return M.draft(store);
     };
     // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
@@ -1649,7 +1669,8 @@
     // whatever `cancel` says (Chrome), and going on from there would write a new layout over the draft
     while (kept) {
       const i = LM.info(kept.doc.xml);
-      $('restore-text').textContent = '上次的草稿「' + ((i && i.name) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
+      $('restore-text').textContent = (full ? '存储满了，丢不掉。' : '') + '上次的草稿「' + ((i && i.name) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
+      full = false;
       ask.returnValue = '';
       ask.showModal();
       const answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));

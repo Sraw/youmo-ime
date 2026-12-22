@@ -75,7 +75,7 @@
   let barH = 0;
   let fontsLoaded = null;
   let playing = null;
-  const sameFiles = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
+  const { sameFiles } = M;
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
@@ -98,6 +98,7 @@
 
   // [other]: a document of its own (another file, a built-in, an example), not an edit of the one shown
   function set(d, { fresh = false, other = false } = {}) {
+    if (other) typed(); // the theme left, for 撤销
     notice = null;
     const from = history && history.current;
     themeOf.set(d, from && !fresh && !other ? themeOf.get(from) : {});
@@ -118,15 +119,18 @@
   let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the theme in it
   let keptDoc = null;
   let written = Promise.resolve(true);
-  function keepNow(all = false) {
+  let writing = null; // the id of the one being written
+  /** [all]: also with nothing edited; [leaving]: the page is being closed. */
+  function keepNow(all = false, leaving = false) {
     clearTimeout(keeping);
     keeping = null;
     if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
     const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
     const doc = history.current;
-    const id = T.writing();
-    written = (store ? M.keepDraft(store, doc, env, uncut, { id }) : Promise.resolve(false)).then((ok) => {
+    const id = writing = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, uncut, { id, leaving }) : Promise.resolve(false)).then((ok) => {
+      if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
       if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
@@ -241,6 +245,11 @@
     // not the theme there before anything is made
     shown: () => !!history && (edited || !!keptKey),
     unkept: () => !!keeping,
+    /** What is made here given up: the page being closed writes none of it. */
+    forget() {
+      clearTimeout(keeping);
+      keeping = writing = null;
+    },
     write: (over) => keepNow(!!over),
     written: () => written,
     inDraft: () => keptDoc === history.current,
@@ -1424,6 +1433,7 @@
     // says so instead of failing silently
     apply: (fn) => {
       if (!history) return;
+      typed(); // not on the field's `change`: 问题 drawn anew under the mouse would lose the click
       let next;
       try {
         next = fn(history.current);
@@ -1773,8 +1783,11 @@
 
   function wire() {
     // now, not debounced: a closed tab is gone by then
-    window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
+    // some browsers say pagehide seconds late, the page open anew by then; no question asked, and one not followed by leaving
+    // is a write like any other
+    window.addEventListener('beforeunload', () => { typed(); if (keeping || writing) keepNow(false, true); });
+    window.addEventListener('pagehide', () => { typed(); if (keeping || writing) keepNow(false, true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; typed(); if (keeping) keepNow(); });
     if (HERE) $('env-device').add(new Option('这台手机（' + HERE.w + '×' + HERE.h + '）', HERE.id));
     for (const d of M.DEVICES) $('env-device').add(new Option(d.label + '（' + d.w + '×' + d.h + '）', d.id));
     $('env-device').add(new Option('自定义', 'custom'));
@@ -1859,7 +1872,7 @@
     showTab();
     $('from-image').addEventListener('click', fromImage);
     $('from-file').addEventListener('click', openFile);
-    $('skin-layouts').addEventListener('change', () => { if (history && skin && fromSkin.has(history.current)) set(M.skinLayouts(history.current, skin, $('skin-layouts').checked)); });
+    $('skin-layouts').addEventListener('change', () => { const on = $('skin-layouts').checked; if (history && skin && fromSkin.has(history.current)) api.apply((d) => M.skinLayouts(d, skin, on)); });
     $('skin-close').addEventListener('click', () => { skinClosed = true; $('skin-note').hidden = true; });
     $('busy').addEventListener('cancel', (e) => e.preventDefault());
     // a file dropped anywhere is opened as 打开文件… opens one
@@ -1890,6 +1903,7 @@
     });
     $('save').addEventListener('click', () => save());
     const step = async (can, act) => {
+      typed();
       const theme = history && themeNow();
       // another theme opened during the wait: the step was not for it
       if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
@@ -2001,9 +2015,9 @@
       themeOf.set(kept.doc, {});
       history = new M.History(kept.doc);
       [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
+      T.takenUp(kept);
       cropAgain(kept.crops);
       await changed(true);
-      T.takenUp(kept);
     };
     const unrestored = () => {
       crops.clear();
