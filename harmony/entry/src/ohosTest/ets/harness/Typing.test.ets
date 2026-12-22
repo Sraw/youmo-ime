@@ -160,6 +160,7 @@ export default function typingHarnessTest() {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
           Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
           Typing.voiceCompose('', begun);
           const shown = Typing.voiceShows();
           if (goes === 'refuses') {
@@ -194,8 +195,71 @@ export default function typingHarnessTest() {
           h.close();
         }
         const offer = '刚才没上屏的：起去公园吧。';
-        expect(said.join('\n')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
-          `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join('\n'));
+        expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
+          `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join(' / '));
+      }));
+    // @Uat("VO-91")
+    it('aTextAFieldMayStillTakeIsOfferedOnlyAtAStart', 0, async () => harnessCase('TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart',
+      async () => {
+        const text = '你好';
+        const held = async (then: (h: KeyboardHarness, field: FakeField, has: (now: string) => void) => void): Promise<string> => {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.shown.showing = true;
+          field.inserts = 'throws';
+          field.readable = false;
+          Typing.voiceCommit(text);
+          Typing.voiceEnded();
+          Typing.offerAtNext(text);
+          then(h, field, (now: string) => {
+            field.readable = true;
+            field.text = now;
+            field.start = now.length;
+            field.end = now.length;
+            ImeEvents.selectionChanged(now.length, now.length);
+          });
+          const said = Typing.shown.said;
+          h.close();
+          return said;
+        };
+        const rows = [
+          // read without it before the app takes it
+          await held((_h: KeyboardHarness, field: FakeField) => {
+            field.readable = true;
+            Typing.sayNext();
+          }),
+          // taken, and a key typed after it
+          await held((_h: KeyboardHarness, _field: FakeField, has: (now: string) => void) => has(`${text}a`)),
+          // started again still held up, and it stays shown: let go of
+          await held((h: KeyboardHarness, field: FakeField, has: (now: string) => void) => {
+            h.hide();
+            h.clock.advance(2000);
+            Typing.shown.showing = true;
+            h.switchField(field);
+            h.clock.advance(1000);
+            has('');
+            h.switchField(field);
+          }),
+          // what is known not to be in waits for no other
+          await held(() => {
+            Typing.offerAtNext('再见');
+            Typing.sayNext();
+          }),
+          // taken before the field is told to have ended, and not
+          await held((h: KeyboardHarness, _field: FakeField, has: (now: string) => void) => {
+            h.hide();
+            has(text);
+            ImeEvents.inputStop();
+            h.switchField(new FakeField());
+          }),
+          await held((h: KeyboardHarness) => {
+            h.hide();
+            ImeEvents.inputStop();
+            h.switchField(new FakeField());
+          })
+        ];
+        expect(rows.join(' / ')).assertEqual(' /  /  / 刚才没上屏的：再见 /  / 刚才没上屏的：你好');
       }));
     // @Uat("VO-82")
     it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
@@ -204,11 +268,13 @@ export default function typingHarnessTest() {
         const h = await KeyboardHarness.typing(field);
         let owns = true;
         field.insertTextSync('明天下午三点开会');
+        h.settle();
         h.clock.advance(100);
         Typing.voiceBegan({ field: '', restarted: (_same: boolean, kept: boolean) => {
           owns = kept;
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
+        h.settle();
         h.clock.advance(100);
         Typing.voiceCompose('', '上午');
         const kept = field.text;
@@ -265,6 +331,11 @@ export default function typingHarnessTest() {
     // @Uat("HW-70")
     it('whatIsWrittenIsOfferedInTheNextBoxNotPutIn', 0, async () => harnessCase('TypingHarness/whatIsWrittenIsOfferedInTheNextBoxNotPutIn',
       async () => {
+        // by its own key, not the system's back
+        const putAway = (h: KeyboardHarness): void => {
+          Typing.hideKeyboard();
+          h.hide();
+        };
         // [away] with 一 written and not yet put in; what the next box offers, and what the first has
         const left = async (first: FakeField, away: (h: KeyboardHarness, first: FakeField) => void): Promise<string> => {
           const h = await KeyboardHarness.typing(first);
@@ -287,14 +358,14 @@ export default function typingHarnessTest() {
         };
         const rows = [
           await left(new FakeField(), () => {}),
-          await left(new FakeField(), (h: KeyboardHarness) => h.hide()),
+          await left(new FakeField(), (h: KeyboardHarness) => putAway(h)),
           await left(new FakeField(), (h: KeyboardHarness, first: FakeField) => {
             first.inserts = 'throws';
-            h.hide();
+            putAway(h);
           }),
           await left(new FakeField(), (h: KeyboardHarness, first: FakeField) => {
             first.inserts = 'throws-in';
-            h.hide();
+            putAway(h);
           }),
           await left(new FakeField(), (h: KeyboardHarness) =>
             h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
@@ -556,13 +627,16 @@ export default function typingHarnessTest() {
         const h = await KeyboardHarness.typing(field);
         const told: boolean[] = [];
         field.insertTextSync('明天下午三点开会');
+        h.settle();
         h.clock.advance(100);
         Typing.voiceBegan({ field: '', restarted: (_same: boolean, owns: boolean) => {
           told.push(owns);
         }, taken: () => {} });
         field.selectByRangeSync({ start: 2, end: 6 });
+        h.settle();
         h.clock.advance(100);
         field.selectByRangeSync({ start: 8, end: 8 });
+        h.settle();
         h.clock.advance(100);
         h.close();
         expect(told.join()).assertEqual('false,true');

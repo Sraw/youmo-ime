@@ -614,7 +614,7 @@
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
 - **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句长的，出了半句就按返回收起键盘，再点一下输入框；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
 - **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`、`aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`、`the_rest_of_a_text_is_what_its_preview_lacks`。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`、`aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`、`aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`、`the_rest_of_a_text_is_what_its_preview_lacks`。
 
 ### VO-92 [P1] 鸿蒙：测速跑完一遍
 - **前提**：鸿蒙，幽默输入法是当前键盘，有数据组；基础语音包、增强语音包各做一遍。

@@ -362,7 +362,7 @@ export class Typing {
   // offered in the order they were typed, till put in, or their notice went by itself
   private static unwritten: Unwritten[] = [];
   // how many of them the notice offers
-  private static offered: number = 0;
+  private static offered: Unwritten[] = [];
   // fields started
   private static starts: number = 0;
   private static nextSaidAt: number = 0;
@@ -760,6 +760,7 @@ export class Typing {
     if (Clock.now() - Typing.nextSaidAt > NEXT_SAID_MS) {
       Typing.forgetNext();
     }
+    Typing.settleAside(client);
     if (Typing.shown.said.length === 0) {
       Typing.sayNext();
     }
@@ -1043,7 +1044,7 @@ export class Typing {
     Typing.nextGoes = -1;
     Typing.nextSaid = '';
     // what a notice offers now goes with it
-    Typing.unwritten = Typing.offering ? Typing.unwritten.slice(0, Typing.offered) : [];
+    Typing.unwritten = Typing.offering ? Typing.offered : [];
   }
 
   /** [text] its field could not take, [said] or written by hand, offered at the next one's start: put in by the user's
@@ -1057,7 +1058,7 @@ export class Typing {
     const now: Unwritten = { text: text, said: said, at: Typing.starts, aside: aside };
     left.splice(ahead < 0 ? left.length : ahead, 0, now);
     if (aside !== undefined) {
-      Clock.later(() => Typing.stillShown(now), ASIDE_MS);
+      Typing.awaitAside(now);
     }
     Typing.nextSaid = '';
     Typing.keepsNext();
@@ -1067,29 +1068,44 @@ export class Typing {
     }
   }
 
-  // the field stays, and more may be typed after it: whether it has the text is not told any more
-  private static stillShown(what: Unwritten): void {
-    if (what.aside !== undefined && Typing.shown.showing) {
-      Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => l !== what);
-    }
+  private static dropOffered(offered: Unwritten[]): void {
+    Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => !offered.includes(l));
   }
 
+  // where the field stays, more may be typed after it: whether it has the text is not told any more
+  private static awaitAside(what: Unwritten): void {
+    Clock.later(() => {
+      if (what.aside !== undefined && Typing.shown.showing) {
+        Typing.dropOffered([what]);
+      }
+    }, ASIDE_MS);
+  }
+
+  // as a field starts alone: meanwhile a busy app may read as it was before the text, or as typed into after it
   private static settleAside(client: Field): void {
     Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => {
       if (l.aside === undefined) {
         return true;
       }
-      const away = asideNow(l.aside.text, Typing.before(client, CHECK_READ), l.aside.field === Typing.fieldIdentity());
+      const field = Typing.fieldIdentity();
+      // one that tells nothing of itself may be the same
+      const same = field.length === 0 || l.aside.field.length === 0 || l.aside.field === field;
+      const away = asideNow(l.aside.text, Typing.before(client, CHECK_READ), same);
       if (away === 'yes') {
         l.aside = undefined;
+      } else if (away === 'aside') {
+        Typing.awaitAside(l);
       }
       return away !== 'no';
     });
   }
 
-  /** The field is told to have ended: what it did not take is not in it. */
+  /** The field is told to have ended: what it is not seen to have taken is not in it. */
   static fieldGone(): void {
     Typing.stopping = true;
+    if (Typing.client !== undefined && Typing.unwritten.some((l: Unwritten) => l.aside !== undefined)) {
+      Typing.settleAside(Typing.client);
+    }
     Typing.aside = undefined;
     Typing.unwritten.forEach((l: Unwritten) => {
       l.aside = undefined;
@@ -1104,22 +1120,19 @@ export class Typing {
       // never into a password, nor kept past one
       Typing.unwritten = [];
     }
-    Typing.settleAside(Typing.client);
-    const waits = Typing.unwritten.findIndex((l: Unwritten) => l.aside !== undefined);
-    const ready = waits < 0 ? Typing.unwritten : Typing.unwritten.slice(0, waits);
+    const ready = Typing.unwritten.filter((l: Unwritten) => l.aside === undefined);
     const all = ready.map((l: Unwritten) => l.text).join('');
     if (all.length > 0) {
       let from = Math.max(0, all.length - UNWRITTEN_SHOWN);
       if (from > 0 && /^[\uDC00-\uDFFF]/.test(all.charAt(from))) {
         from++;
       }
-      const count = ready.length;
       Typing.tell(`刚才没上屏的：${from > 0 ? '…' : ''}${all.substring(from)}`, () => {
-        Typing.unwritten = Typing.unwritten.slice(count);
+        Typing.dropOffered(ready);
         Typing.text(all, '', false);
       }, '放到这里', OFFERED_MS);
       Typing.offering = true;
-      Typing.offered = count;
+      Typing.offered = ready;
     } else if (Typing.nextSaid.length > 0) {
       Typing.tell(Typing.nextSaid);
       Typing.nextSaid = '';
@@ -1166,7 +1179,7 @@ export class Typing {
   // [keeps]: what it offers is offered again; else it goes with it, as at a key typed
   private static hush(keeps: boolean = false): void {
     if (Typing.offering && !keeps) {
-      Typing.unwritten = Typing.unwritten.slice(Typing.offered);
+      Typing.dropOffered(Typing.offered);
     }
     Clock.stop(Typing.saying);
     Typing.undoes = undefined;
@@ -1442,6 +1455,7 @@ export class Typing {
         return reply;
       };
       Typing.wrote = 'none';
+      Typing.aside = undefined;
       if (goesIn) {
         Typing.run('', end);
       } else {
@@ -3702,7 +3716,7 @@ export class Typing {
     Typing.offering = false;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;
-    Typing.offered = 0;
+    Typing.offered = [];
     Typing.starts = 0;
     Typing.wrote = 'none';
     Typing.judging = -1;
