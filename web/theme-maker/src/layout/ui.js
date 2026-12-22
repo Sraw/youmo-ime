@@ -390,6 +390,14 @@
     press.units = LE.snap(px * per, columns);
   }
 
+  // the cell's width as drawn, in the board's columns; 1 where it is not drawn
+  function drawnUnits(at) {
+    const c = LE.cellAt(parsed(), at);
+    const key = shown && c && shown.keys.find((k) => k.id === c.a.id);
+    const columns = columnsOf(xmlNow());
+    return key ? LE.snap((key.bounds[2] - key.bounds[0]) * columns / shown.json.width, columns) : 1;
+  }
+
   function pointerDown(e) {
     if (!shown || e.button > 0) return;
     const p = toScene(e);
@@ -735,7 +743,7 @@
     const slider = h('input', { type: 'range', min: columns === 100 ? 1 : 0.5, max: Math.min(100, columns), step: columns === 100 ? 1 : 0.5, value: units || 1, disabled: fill, 'aria-label': '宽度滑块',
       onchange: (e) => set1({ width: e.target.value }) });
     const widths = line('宽度', field(a.width === 'fill' ? '' : a.width, (v) => set1({ width: v.trim() }), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: units || '默认', disabled: fill, 'aria-label': '宽度' }),
-      h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => set1({ width: e.target.checked ? 'fill' : null }) }), '占满'), slider);
+      h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => (e.target.checked ? set1({ width: 'fill' }) : edit(LE.unfill(xmlNow(), at, drawnUnits(at)))) }), '占满'), slider);
     const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (a.id || '')), moves, widths];
     const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
     if (c.name === 'slot') out.push(span);
@@ -881,16 +889,17 @@
     const why = LE.scrollProblem(xml, family, at, FORMAT);
     const out = [h('p', { className: 'muted' }, '滑动列是一列能滑动的符号，内容由 App 按类别给（用户在「按键字符和快捷键」的「滑动列」里改）。宽度、跨几行在「键」页调，删除也在「键」页。')];
     for (const s of LE.scrolls(p)) {
-      out.push(h('h3', {}, '滑动列 ' + (s.a.id || '') + '（第 ' + (s.at.row + 1) + ' 行）'),
+      // the handlers hold the place: a column moved (a key left of it undone) is drawn anew
+      out.push(h('div', { 'data-key': s.at.row + '.' + s.at.index }, h('h3', {}, '滑动列 ' + (s.a.id || '') + '（第 ' + (s.at.row + 1) + ' 行）'),
         line('', button('选中它', () => selectCell(s.at))),
-        ...scrollOptions(s.at, s.a));
+        ...scrollOptions(s.at, s.a)));
     }
-    out.push(line('', button('加一列', () => {
+    out.push(h('div', { 'data-key': at ? at.row + '.' + at.index : 'none' }, line('', button('加一列', () => {
       const r = LE.addScroll(xmlNow(), at, family, FORMAT, source);
       if (r.error) return toast(r.error);
       edit(r.xml, r.at);
       toast('在' + (at ? '选中的格子' : '第一行') + '左边加了一列（宽是整行的 16%、跨 ' + (LE.cellAt(LE.parse(r.xml), r.at).a.rows || 1) + ' 行）：到「键」页改宽度和跨几行');
-    }, { disabled: !!why, title: why || '' })), why && h('p', { className: 'muted' }, why));
+    }, { disabled: !!why, title: why || '' })), why && h('p', { className: 'muted' }, why)));
     return out;
   }
 

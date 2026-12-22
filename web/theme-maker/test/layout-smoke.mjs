@@ -207,6 +207,7 @@ async function main() {
     };
     const rowIds = (n) => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[${n}].cells.map((c) => c.a.id).join(' ')`);
     const keyTab = () => js(`document.getElementById('tab-key').textContent`);
+
     const press = (text) => js(`[...document.querySelectorAll('#edit button')].find((x) => x.textContent === ${JSON.stringify(text)} || x.getAttribute('aria-label') === ${JSON.stringify(text)}).click()`);
 
     await click('q');
@@ -505,6 +506,39 @@ async function main() {
       writeFileSync(process.env.SHOT, Buffer.from(shot.data, 'base64'));
       console.log('picture: ' + process.env.SHOT);
     }
+
+    // a board whose <defaults> fill: 占满 unticked gives the key a number, the field then on
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await js(`document.querySelector('#layout-examples [data-example=k17]').click()`);
+    await js(`document.getElementById('new-id').value = 'my-k17'; document.getElementById('new-make').click()`);
+    await wait(500);
+    const tabOf = async (t) => { await js(`document.querySelector('#tabs [data-tab=${t}]').click()`); await wait(200); };
+    await tabOf('key');
+    await click(await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells[0].a.id`));
+    const filling = () => js(`[document.querySelector('#tab-key input[aria-label=宽度]').disabled, document.querySelector('#tab-key label.inline input').checked]`);
+    const filled = await filling();
+    await js(`document.querySelector('#tab-key label.inline input').click()`);
+    await wait(400);
+    const freed = await filling();
+    const cell0 = () => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells[0].a.width || ''`);
+    check(String([filled, freed]) === 'true,true,false,false' && +(await cell0()) > 0, '占满 unticked on a board that fills: a number, its field on: ' + [filled, freed, await cell0()]);
+
+    await tabOf('scroll');
+    const scrollText = () => js(`document.getElementById('tab-scroll').textContent`);
+    check(!/null/.test(await scrollText()), '滑动列: no stray word: ' + (await scrollText()).slice(-20));
+    // two: a tab that says no more fit is brought up to date, not drawn anew
+    await press('加一列');
+    await wait(400);
+    await press('加一列');
+    await wait(400);
+    await type(`(t) => t.replace('<slot', '<key id="zz" label="z" send="z"/><slot')`);
+    await tabOf('scroll');
+    await js(`document.getElementById('undo').click()`);
+    await wait(400);
+    await js(`(() => { const s = document.querySelector('#tab-scroll select[aria-label=滑动列类别]'); s.value = 'url'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await wait(400);
+    const lists = await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.slice(0, 3).map((c) => c.name + ' ' + (c.a.list || ''))`);
+    check(lists[0] === 'slot url' && lists[1] === 'slot nine' && lists[2] === 'key ', 'a key left of the columns undone: 类别 written on the column it stands by: ' + lists);
   } finally {
     await b.close();
     server.close();
