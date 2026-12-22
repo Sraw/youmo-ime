@@ -4,8 +4,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEME = 'theme';
 const LAYOUT = 'layout';
 
-/** [a] the first window's page, [second] opens another, [STORE] each page's store as an expression. */
-export async function lost({ b, a, check, second, STORE, URLS }) {
+/** [a] the first window's page, [second] opens another, [front] puts one before the others ([first]: the first's id), [STORE] each page's store as an expression. */
+export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
   const nameIn = async (which) => { const d = await a.draft(which); return d && / name="([^"]*)"/.exec(d.xml)[1]; };
   const kept = (which, name) => a.until(`window.YoumoMaker.draftHead(${STORE[which]}).then((d) => !!d && / name="([^"]*)"/.exec(d.xml)[1] === '${name}')`, name + ' in the draft');
   const restore = async (w = a) => { await w.js(`document.querySelector('#restore-panel button[value=restore]').click()`); await w.until(`!document.getElementById('main').inert`, 'the draft restored'); await wait(300); };
@@ -222,10 +222,10 @@ export async function lost({ b, a, check, second, STORE, URLS }) {
     const two = await second(() => b.send('Runtime.evaluate', { expression: `void window.open(location.href)`, userGesture: true }));
     try {
       const same = await two.w.settled(THEME);
+      await front(two.w, two.id);
       const copied = await two.w.js(`!!sessionStorage.getItem('youmo-tabs')`);
       await restore(two.w);
-      await b.send('Target.activateTarget', { targetId: (await b.send('Target.getTargets')).targetInfos.find((t) => t.targetId !== two.id && t.type === 'page').targetId });
-      await a.until(`document.visibilityState === 'visible'`, 'the first window in front');
+      await front(a, first);
       await a.tab(LAYOUT);
       await two.w.call('复制的窗口');
       await kept(THEME, '复制的窗口');

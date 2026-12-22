@@ -157,8 +157,11 @@ async function main() {
       })()`);
       await a.settled(LAYOUT);
       await a.tab(THEME);
-      const cut = await rects();
-      check(waiting === whole && cut !== whole, 'a crop ' + how + ', the tab pressed before it is cut: there on coming back: ' + whole + ' → ' + cut);
+      // the draft had it still to be cut: the page is open before it is
+      const from = Date.now();
+      let cut = await rects();
+      while (cut === whole && Date.now() - from < 10000) { await wait(100); cut = await rects(); }
+      check(waiting === whole && cut !== whole, 'a crop ' + how + ', the tab pressed before it is cut: there on coming back, in ' + (Date.now() - from) + ' ms: ' + whole + ' → ' + cut);
     }
 
     // ---- a crop the draft still has to be cut, which fails on coming back: the draft opens all the same ----
@@ -266,6 +269,9 @@ async function main() {
       }
       throw new Error('no second window');
     };
+    // before anything is pressed in it, as a user has it: Chrome gives a dialog's close event to a page being drawn alone
+    const front = async (w, id) => { await b.send('Target.activateTarget', { targetId: id }); await w.until(`document.visibilityState === 'visible'`, 'the window in front'); };
+    const first = (await b.send('Target.getTargetInfo')).targetInfo.targetId;
     // a window behind another writes late (its timers are held back)
     const inDraft = (name) => a.until(`window.YoumoMaker.draftHead(${STORE.theme}).then((d) => window.YoumoMaker.themeName(d.xml) === '${name}')`, name + ' in the draft');
     await a.call('甲');
@@ -273,12 +279,12 @@ async function main() {
     const two = await second(() => a.press('#pages [data-page=layout]', 0, 'middle'));
     check(await two.w.settled(LAYOUT) === 'ask' && await a.name() === '甲', 'the middle button: a tab of its own, asked as from outside; this one stays');
     check(await two.w.from(THEME) === 'ask', 'a second window on the theme: asked');
+    await front(two.w, two.id);
     await two.w.js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
     await two.w.call('乙');
     await inDraft('乙');
-    await b.send('Target.activateTarget', { targetId: (await b.send('Target.getTargets')).targetInfos.find((t) => t.targetId !== two.id && t.type === 'page').targetId });
-    await a.until(`document.visibilityState === 'visible'`, 'the first window in front');
+    await front(a, first);
     await a.press('#pages [data-page=layout]');
     await a.until(`document.getElementById('leave-panel').open`, 'the question where another window has the draft');
     const clash = await a.js(`document.querySelector('#leave-panel p').textContent`);
@@ -301,7 +307,7 @@ async function main() {
     await wait(500);
     check(await a.tab(LAYOUT) === 'on' && /接着做上次的「我的排法」/.test(await a.js(`document.getElementById('toast').textContent`)), 'the first time to the other tab in this window: on with its draft, said so');
 
-    await lost({ b, a, check, second, STORE, URLS });
+    await lost({ b, a, check, second, front, first, STORE, URLS });
     await a.start();
 
     // ---- one place at every size, on both pages, light and dark ----
