@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.provider.Settings
+import android.text.InputType
 import android.widget.TextView
 import java.io.File
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -26,6 +27,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -95,6 +97,89 @@ class InputMethodCommandsHostTest {
         swipe(h.key("q"), up = true)
         host.until("back on pinyin") { im == InputMethodCatalog.PINYIN }
         assertEquals("", h.field.text.toString())
+    }
+
+    private fun onSpace(command: KeyCommand) =
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("fn/space", up = true, SwipeSlot.Command(command)).serialize())
+
+    private val space get() = h.keys().single { it.id == "space" }
+
+    private val letters get() = h.keys().any { it.label.equals("q", ignoreCase = true) }
+
+    // run on the number keyboard it shows the letters it went to, which could not be seen under the numbers
+    @Test
+    @Uat("KB-113")
+    fun aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters() {
+        onSpace(KeyCommand.SwitchInputMethod)
+        start()
+        enable(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        for (to in listOf(InputMethodCatalog.ENGLISH, InputMethodCatalog.PINYIN)) {
+            h.tap(h.key("123"))
+            assertFalse("$to: ${h.texts()}", letters)
+            swipe(space, up = true)
+            host.until("on $to") { im == to }
+            host.synced()
+            assertTrue("$to: ${h.texts()}", letters)
+        }
+        // locked, it stays
+        h.tap(h.key("123"))
+        h.longPress(h.keyNamed("back"))
+        swipe(space, up = true)
+        host.until("on English") { im == InputMethodCatalog.ENGLISH }
+        host.synced()
+        assertFalse(h.texts().toString(), letters)
+    }
+
+    // a pick from its menu as 切输入法
+    @Test
+    @Uat("KB-113")
+    fun aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters() {
+        onSpace(KeyCommand.ChooseInputMethod)
+        start()
+        enable(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        h.tap(h.key("123"))
+        assertFalse(h.texts().toString(), letters)
+        val finger = h.finger(space, h.at(space))
+        for (i in 1..6) finger.move(h.at(space, dy = -10f * i, ms = 16))
+        assertEquals(name(InputMethodCatalog.ENGLISH), focused())
+        finger.up(h.at(space, dy = -60f))
+        host.until("on English") { im == InputMethodCatalog.ENGLISH }
+        host.synced()
+        assertTrue(h.texts().toString(), letters)
+    }
+
+    // the letters the picker chooses for, not the numbers over them
+    @Test
+    @Uat("KB-113")
+    fun aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters() {
+        onSpace(KeyCommand.ChooseKeyboard)
+        start()
+        h.tap(h.key("123"))
+        assertFalse(h.texts().toString(), letters)
+        swipe(space, up = true)
+        host.synced()
+        h.idle()
+        assertTrue(h.texts().toString(), letters)
+    }
+
+    // a number field's own number keyboard stays: its letters are a tap of 返回 away
+    @Test
+    @Uat("KB-113")
+    fun aNumberFieldKeepsItsNumbersThroughTheSwitches() {
+        onSpace(KeyCommand.SwitchInputMethod)
+        host.up()
+        h.start(inputType = InputType.TYPE_CLASS_NUMBER)
+        enable(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH)
+        assertFalse(h.texts().toString(), letters)
+        swipe(space, up = true)
+        host.until("on English") { im == InputMethodCatalog.ENGLISH }
+        host.synced()
+        assertFalse(h.texts().toString(), letters)
+        onSpace(KeyCommand.ChooseKeyboard)
+        swipe(space, up = true)
+        host.synced()
+        h.idle()
+        assertFalse(h.texts().toString(), letters)
     }
 
     private val globe: ShownKey get() = h.keys().single { it.description == h.service.getString(R.string.a11y_key_switch_language) }

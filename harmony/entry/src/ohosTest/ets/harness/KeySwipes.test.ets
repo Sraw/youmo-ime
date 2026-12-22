@@ -211,6 +211,39 @@ export default function keySwipesHarnessTest() {
       expect(rows).assertEqual('engine-pinyin');
       expect(fromBar).assertEqual('engine-pinyin');
     }));
+    // KeyboardWindow.lettersForSwitch: run over the number pad opened by hand they show the letters they are for; a number
+    // field keeps its own
+    // @Uat("KB-113")
+    it('switchesOverTheNumberPadShowTheLetters', 0, async () => harnessCase('KeySwipesHarness/switchesOverTheNumberPadShowTheLetters', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['input_methods', '["engine-pinyin","keyboard-us"]']));
+      const runs: (() => void)[] = [() => h.acts.command('switch_input_method'), () => h.acts.command('choose_input_method'),
+        () => h.acts.command('choose_keyboard'), () => h.acts.typeItem('', 'method:engine-pinyin')];
+      const after = (opened: boolean): string => runs.map((run: () => void): string => {
+        if (opened) {
+          h.acts.command('number_pad');
+          h.settle();
+        }
+        const before = h.acts.board;
+        run();
+        h.settle();
+        h.view.picker = [];
+        KEYBOARD_PICKER.close();
+        return `${before}>${h.acts.board}`;
+      }).join(' ');
+      const byHand = after(true);
+      // locked, it stays
+      h.acts.command('number_pad');
+      h.settle();
+      h.hold('back', 700);
+      const locked = after(false);
+      h.hold('back', 700);
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER));
+      const field = after(false);
+      h.close();
+      expect(byHand).assertEqual('Number>Text Number>Text Number>Text Number>Text');
+      expect(locked).assertEqual('Number>Number Number>Number Number>Number Number>Number');
+      expect(field).assertEqual('Number>Number Number>Number Number>Number Number>Number');
+    }));
     // pinyin types in an address as anywhere; a number's keys type themselves, so nothing there opens 拆字
     // @Uat("KB-391")
     it('chaiziInAnAddressNotInANumber', 0, async () => harnessCase('KeySwipesHarness/chaiziInAnAddressNotInANumber', async () => {
