@@ -36,10 +36,9 @@ function barAlone(_of: Object) {
   .height(44)
 }
 
-// the bar itself, drawn over the app's own page: this module's, so with the case's keyboard
+// the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
 async function drawBar(h: KeyboardHarness): Promise<UIContext> {
   const delegator = abilityDelegatorRegistry.getAbilityDelegator();
-  await delegator.startAbility({ bundleName: 'io.github.sraw.youmo', abilityName: 'EntryAbility' });
   const top = await delegator.getCurrentTopAbility();
   const ui = (await window.getLastWindow(top.context)).getUIContext();
   const content = new ComponentContent<Object>(ui, wrapBuilder<[Object]>(barAlone), new Object());
@@ -918,8 +917,8 @@ export default function typingHarnessTest() {
       TOOLBAR.menu = true;
       TOOLBAR.room = 100;
       const start = Typing.toolbar();
-      // seven slots at the least: 表情 语音 收起, ⋯'s and three more
-      for (const key of ['globe', 'undo', 'redo']) {
+      // seven slots at the least: the right's four (手写, of no use here, keeps its place), the menu key's and two more
+      for (const key of ['globe', 'undo']) {
         const before = Typing.toolbar();
         choose(key, 'left');
         await h.until(() => Typing.toolbar() !== before, 5000);
