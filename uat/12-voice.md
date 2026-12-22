@@ -612,15 +612,21 @@
 
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。
-- **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句后收起键盘；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
-- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
-- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`。
+- **操作**：按住空格说一句，松开，出字后到 **设置 → 关于 → 诊断** 看 **上次识别**；再各做一次、每次都回来看：点 🎤 说一句再点盖层；点 🎤 说一句后点工具栏别的按钮；点 🎤 说一句长的，出了半句就按返回收起键盘，再点一下输入框；按住空格说着上滑取消；点 🎤 后不说话，等它自己停。
+- **预期**：每次都换成刚才那一次，开头是说完的日期和时间，依次写「松手到出字」「点停到出字」「停下到出字」「停下到出字」「取消到出字 没出字」「停下到出字 没出字」；前四次出了字，不写「没出字」。收起键盘那次，框里是完整的一句，或者是收起时显示的半句：是半句的，再点输入框时提示「刚才没上屏的：」和后半句，点 **放到这里** 就接上，前半句不重复。只有数字、核、分组、电源模式和温度，没有说的内容。说完那一刻盖层马上收起，不因为写这几行多停。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`、`the_phones_state_is_a_line_with_the_last_talk`、`aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped`；`harness/Typing.test.ets` 的 `aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt`、`aTextAFieldMayStillTakeIsOfferedOnlyAtAStart`；youmo-engine-ohos `voice::tests::a_talks_numbers_are_there_once_it_ended_by_a_lift`、`the_rest_of_a_text_is_what_its_preview_lacks`。
 
 ### VO-92 [P1] 鸿蒙：测速跑完一遍
 - **前提**：鸿蒙，幽默输入法是当前键盘，有数据组；基础语音包、增强语音包各做一遍。
 - **操作**：刚在键盘上说完一句就到 **设置 → 关于 → 诊断**，点 **测速** 的 **开始**；测着时再点一次 **开始**。另做一遍：把别的输入法设成当前键盘再测。
 - **预期**：先写「正在 App 里测…」，再自己调出键盘写「正在键盘里测…」，表里 App 和键盘各 6 列（1、2、3、4、2优、3优）填满，写「测完了…」；测着时 **开始** 点不动。增强包哪一列一次识别超过 15 秒，那一格写「太慢」，接着测下一列。别的输入法当键盘时 15 秒后写「键盘没有回应：先把幽默输入法设成当前键盘，再测一次」。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `the_speeds_are_rows_of_the_app_and_the_keyboard`、`a_decode_cut_short_is_told_as_too_slow`、`the_page_stops_waiting_saying_why`；youmo-engine-ohos `voice_room::tests::a_recognition_is_cut_short_at_its_time_or_by_a_stop`、`voice::tests::a_measurement_waits_for_the_kept_models_to_be_let_go`。
+
+### VO-98 [P1] 鸿蒙：语音能说了振一下，滑进取消区也振
+- **前提**：鸿蒙真机，语音包已导入，**按键时振动** 启用。
+- **操作**：1. 按住空格，等「正在听…」，说一句，松手。2. 按住空格马上滑到取消区，等两秒再滑回来，再滑进去松手。3. 点工具栏的麦克风说一句。4. **按键时振动** 改成 **禁用** 再各做一遍。
+- **预期**：1. 变成「正在听…」时振一下（重一档），一次说话只有这一次。2. 滑进、滑出取消区各轻振一下；在取消区里时不提示能说了，滑回来那一下是重的。3. 盖层写「正在听…」时振一下。4. 都不振。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `speak_now_is_felt_once_a_talk_and_not_in_the_cancel_zone`；振动手感要在真机上试。
 
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。

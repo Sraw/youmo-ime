@@ -20,6 +20,7 @@ import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLa
 import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
 import { Typing, VoiceHooks } from './Typing';
+import { KeyFeedback } from './KeyFeedback';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -163,7 +164,7 @@ class VoiceInput {
   holdMoved(dy: number): void {
     const zone = this.voice?.holdMoved(dy) ?? -1;
     if (zone >= 0) {
-      VOICE_SHOWN.cancelling = zone === 1;
+      KeyFeedback.buzz(this.held.zone(VOICE_SHOWN, zone === 1));
       VOICE_SHOWN.status = zone === 1 ? HOLD_CANCEL : HOLD_HINT;
     }
   }
@@ -252,7 +253,7 @@ class VoiceInput {
     }
     Typing.voiceLeave(!dropped);
     if (this.lost.refusedLeaving()) {
-      this.lose(voiceFieldLeft());
+      this.lose(voiceFieldLeft(this.lost.typed));
     }
     if (!voice.talking()) {
       this.ended('');
@@ -564,12 +565,10 @@ class VoiceInput {
     // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
     Typing.voiceCommit('');
     Typing.voiceEnded();
-    const fieldLeft = voiceFieldLeft();
-    const told = this.lost.ended(VOICE_SHOWN.heard) ? fieldLeft : said;
-    if (told === fieldLeft) {
-      this.lose(told);
-    } else if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
-      Typing.tell(told);
+    if (this.lost.ended(VOICE_SHOWN.heard) || said === voiceFieldLeft(false)) {
+      this.lose(voiceFieldLeft(this.lost.typed));
+    } else if (said.length > 0 && !this.lost.leaving && Typing.shown.showing) {
+      Typing.tell(said);
     }
     this.tellLast();
   }
@@ -611,14 +610,16 @@ class VoiceInput {
 
   // [text] of the talk's to type, and whether the field took it
   private took(text: string, taken: boolean): void {
-    if (this.lost.took(text, taken)) {
+    if (this.lost.took(text, taken, Typing.voiceRest)) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
     }
   }
 
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      this.held.status(VOICE_SHOWN, t.text);
+      if (this.held.status(VOICE_SHOWN, t.text)) {
+        KeyFeedback.buzz(true);
+      }
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
@@ -630,7 +631,7 @@ class VoiceInput {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.took(t.text, Typing.voiceCommit(t.text));
     } else if (t.kind === 'untyped') {
-      this.lost.untyped(t.text);
+      this.lost.untyped(t.text, Typing.voiceRest);
     } else if (t.kind === 'stopMic') {
       // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
       this.stopping('停下');

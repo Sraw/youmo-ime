@@ -55,7 +55,8 @@ export default class EntryAbility extends UIAbility {
     }
     const page = want.parameters?.['page'];
     this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
-      want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder']));
+      want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder'],
+      want.parameters?.['phrase'], want.parameters?.['key']));
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);
@@ -71,7 +72,7 @@ export default class EntryAbility extends UIAbility {
       const ui = stage.getMainWindowSync().getUIContext();
       const router = ui.getRouter();
       const top = router.getState().path + router.getState().name;
-      if (ask.clip !== undefined || ask.add || ask.scroll !== undefined) {
+      if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined) {
         const to: routing.RouterOptions = { url: page, params: ask };
         (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);

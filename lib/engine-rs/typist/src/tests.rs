@@ -5,8 +5,8 @@ use crate::common_words::{common_word, common_words_of, common_words_text};
 use crate::opener::Opener;
 use crate::rare_chars::{Group, RarePage, Row, Search};
 use crate::typist::{
-    IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut,
-    is_phrase_key, nine_key, phrases_of, phrases_text, stroke_key, syllable, word_reads,
+    IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPage,
+    WordPut, is_phrase_key, nine_key, phrases_of, phrases_text, stroke_key, syllable, word_reads,
 };
 use crate::word_files::{
     BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
@@ -1937,8 +1937,12 @@ fn candidate_readings_come_one_per_character_while_asked_for() {
     assert_eq!(r.readings.len(), r.candidates.len(), "{r:?}");
     let one = r.candidates.iter().position(|c| c.chars().count() == 1).expect("a character offered");
     assert!(r.readings[one].len() == 1 && r.readings[one][0].starts_with('h'), "{r:?}");
-    let (words, readings) = t.candidates_read(0, 4).unwrap();
-    assert_eq!((&words[..], &readings[..]), (&r.candidates[..4], &r.readings[..4]), "the expanded page's the same");
+    let page = t.candidates_read(0, 4).unwrap();
+    assert_eq!(
+        (&page.words[..], &page.readings[..]),
+        (&r.candidates[..4], &r.readings[..4]),
+        "the expanded page's the same"
+    );
 }
 
 // 展开候选's bar on a table: a key past the code commits the first lone character shown, and the code it starts
@@ -2198,7 +2202,7 @@ fn an_aux_code_keeping_nothing_holds_space_the_whole_list_shows_codes_and_the_me
     let typing = typed(&mut t, "hao");
     filter(&mut t, FilterAct::Aux);
     let a = t.key(Key::Char('a'), true).unwrap();
-    let (list, readings) = t.candidates_read(0, 10).unwrap();
+    let WordPage { words: list, readings, .. } = t.candidates_read(0, 10).unwrap();
     assert_eq!((list, readings), (a.candidates.clone(), vec![vec!["ab".to_string()], vec!["ac".to_string()]]));
     t.key(Key::Backspace, true).unwrap();
     let none = t.key(Key::Char('q'), true).unwrap();

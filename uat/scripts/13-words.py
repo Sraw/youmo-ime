@@ -1075,3 +1075,6 @@ def wd79(d):
     check(c[:1] == ["油墨后了"] and others, f"加了「油墨后」后打 youmohoule：{c[:8]}")
     d.clear()
 case("WD-88", needs="manual:屏蔽只在导入词库里的词，重启后再打；规则由 Rust 的测试断言")(lambda d: None)
+
+
+case("WD-95", platforms="harmony", needs="manual:鸿蒙上恢复带坏词库的备份")(lambda d: None)

@@ -264,12 +264,6 @@ export function exportFound(names: string[], exportDone: string): [string, strin
   return [[EXPORT_KEPT, found(id)]];
 }
 
-// fsync's "invalid argument", "function not implemented" and "unknown error" (ENOTSUP has no code of its own): a
-// provider without it (a cloud drive) has the copy all the same; a full or failing disk does not
-export function noSync(code: number): boolean {
-  return [13900020, 13900031, 13900042].includes(code);
-}
-
 // the imports the app's page is reading or asking about: their files are no request's yet
 export const working: number[] = [];
 

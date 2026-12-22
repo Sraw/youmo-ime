@@ -41,6 +41,17 @@ impl GivenPhrases {
 
     /// 快速输入 opened with the files as they are now; those last given where they do not read.
     pub fn open(&mut self, typist: &mut Typist, learning: bool) -> Result<Reply, String> {
+        self.give(typist)?;
+        typist.quick_phrase(learning)
+    }
+
+    /// One changed from its open list: the list as it is now.
+    pub fn changed(&mut self, typist: &Typist) -> Result<Reply, String> {
+        self.give(typist)?;
+        Ok(typist.shown_now())
+    }
+
+    fn give(&mut self, typist: &Typist) -> Result<(), String> {
         let now = self.files.files().map(|mut now| {
             now.extend(self.confs.iter().flat_map(Confs::files));
             now
@@ -52,7 +63,7 @@ impl GivenPhrases {
             typist.set_files(&now)?;
             self.given = Some(now);
         }
-        typist.quick_phrase(learning)
+        Ok(())
     }
 
     /// After a pick or a toggle: when its phrase was last used, and the settings files it changed, written.
