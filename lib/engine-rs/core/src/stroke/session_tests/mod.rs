@@ -148,10 +148,10 @@ fn a_first_parts_character_leaves_the_rest_typed_and_is_not_learned_under_the_sp
     let left = d.pick("p's", "人");
     assert_eq!(
         (lossy(&left.commit), lossy(&left.preedit), texts(&left.candidates)),
-        ("人".into(), "丨".into(), vec!["交".into()])
+        ("".into(), "人丨".into(), vec!["交".into()])
     );
+    assert_eq!(lossy(&d.pick("", "交").commit), "人交");
     assert_eq!((uses(&typist, "p's", "人"), uses(&typist, "p", "人")), (0, 0));
-    d.act(Action::Reset);
     // nothing typed after the split: the typing ends
     let ended = d.pick("p'", "乵");
     assert_eq!((lossy(&ended.commit), ended.preedit.len(), ended.predicting), ("乵".into(), 0, true));
@@ -258,7 +258,10 @@ fn a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part() {
     // a third part: it fits the first two alone
     d.act(Action::Reset);
     let left = d.pick("ps'hz'p", "人𬌗");
-    assert_eq!((lossy(&left.commit), lossy(&left.preedit)), ("人𬌗".into(), "丿".into()));
+    assert_eq!((lossy(&left.commit), lossy(&left.preedit)), ("".into(), "人𬌗丿".into()));
+    // its last character is two code units
+    assert_eq!(d.act(Action::Cursor(3)).cursor, 3);
+    assert_eq!(d.act(Action::Cursor(4)).cursor, -1);
     // typed, whole or a character at a time
     d.act(Action::Reset);
     d.pick("hzs", "𬌗");
@@ -471,14 +474,14 @@ fn mine(typist: &Typist, text: &str) -> bool {
 
 #[test]
 fn a_word_typed_split_is_taken_back_with_the_commit_that_made_it() {
-    // (why, the parts picked: [keys, text] each, the characters deleted, the user's word after): a part at a time, its
-    // last commit made it, and 人 before stays
+    // (why, the parts picked: [keys, text] each, the characters deleted, the user's word after): put in together
+    // however it was picked
     type Picks = &'static [(&'static str, &'static str)];
     let (whole, parts): (Picks, Picks) = (&[("ps'hh", "人乭")], &[("ps'hh", "人"), ("", "乭")]);
     let rows = [
         ("whole, its last deleted", whole, 1, true),
         ("whole, both: its commit deleted", whole, 2, false),
-        ("part by part, its last", parts, 1, false),
+        ("part by part, its last", parts, 1, true),
         ("part by part, both", parts, 2, false),
     ];
     agree(rows.map(|(why, picks, deleted, left)| {
@@ -498,7 +501,8 @@ fn a_first_part_picked_is_no_part_of_the_next_word_once_the_rest_is_deleted() {
     d.pick("ps'hh", "人");
     d.act(Action::Backspace);
     let left = d.act(Action::Backspace);
-    assert_eq!(left.preedit.len(), 0);
+    assert_eq!(lossy(&left.preedit), "丿丨'", "its pick is taken back");
+    d.act(Action::Reset);
     d.pick("szh", "交");
     assert!(!mine(&typist, "人交"));
     // a stroke of it left: still the same word
@@ -660,14 +664,14 @@ fn the_first_parts_words_go_before_their_characters_and_leave_the_rest_typed() {
     let left = d.pick("p'n's", "乵亵");
     assert_eq!(
         (lossy(&left.commit), lossy(&left.preedit), texts(&left.candidates)),
-        ("乵亵".into(), "丨".into(), vec!["交".into()])
+        ("".into(), "乵亵丨".into(), vec!["交".into()])
     );
-    // a delete takes the last stroke, then what was put in is the field's
-    assert_eq!(d.act(Action::Backspace).preedit.len(), 0);
+    // with no stroke left after it a pick is its strokes again
+    assert_eq!(lossy(&d.act(Action::Backspace).preedit), "丿'丶'");
     // picked in pieces the whole is the user's, as one of characters is
     d.act(Action::Reset);
     d.pick("p'n's", "乵亵");
-    assert_eq!(lossy(&d.pick("", "交").commit), "交");
+    assert_eq!(lossy(&d.pick("", "交").commit), "乵亵交");
     assert!(mine(&typist, "乵亵交"));
     assert_eq!(uses(&typist, "p'n's", "乵亵"), 0, "not learned under strokes that are not its own");
     assert_eq!(d.listed("p'n's")[0], "乵亵交");
@@ -805,4 +809,104 @@ fn strokes_put_right_in_the_middle_list_what_they_do_typed_so() {
     d.act(Action::Cursor(1));
     assert_eq!(d.act(Action::Reset).preedit.len(), 0);
     assert_eq!(d.keys("sz").cursor, -1);
+}
+
+// 乵 and 亵 picked of p'n's
+fn two_picked(typist: &Typist) -> Drawing {
+    let mut d = Drawing::new(typist);
+    d.pick("p'n's", "乵");
+    d.pick("", "亵");
+    d
+}
+
+// @Uat("TBL-124")
+#[test]
+fn a_pick_is_gone_back_to_and_backspace_takes_it_back() {
+    // (why, what is done to 乵亵丨, the row and the cursor then, the picks held and the one gone back to)
+    let key = |c: u8| Action::key(c as u16);
+    let rows: [(&str, &[Action], &str, i32, usize, Option<usize>); 17] = [
+        ("tapped", &[Action::Cursor(1)], "乵亵丨", 1, 2, Some(0)),
+        ("the second tapped", &[Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),
+        ("the first, then the second", &[Action::Cursor(0), Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),
+        ("then the strokes", &[Action::Cursor(1), Action::Cursor(3)], "乵亵丨", -1, 2, None),
+        ("⌫ there: the picks from it on", &[Action::Cursor(1), Action::Backspace], "丿'丶'丨", 1, 0, None),
+        ("⌫ at the second", &[Action::Cursor(2), Action::Backspace], "乵丶'丨", 2, 1, None),
+        ("⌫ twice", &[Action::Cursor(2), Action::Backspace, Action::Backspace], "乵丨", 1, 1, None),
+        ("⌫ at the strokes' start", &[Action::Step(i32::MIN), Action::Backspace], "乵丶'丨", 2, 1, None),
+        ("left past the strokes", &[Action::Step(-1), Action::Step(-1)], "乵亵丨", 2, 2, Some(1)),
+        ("left again", &[Action::Step(i32::MIN), Action::Step(-1), Action::Step(-1)], "乵亵丨", 1, 2, Some(0)),
+        ("left past the first", &[Action::Cursor(1), Action::Step(-1)], "乵亵丨", 1, 2, Some(0)),
+        ("right to the next", &[Action::Cursor(1), Action::Step(1)], "乵亵丨", 2, 2, Some(1)),
+        ("right to the strokes", &[Action::Cursor(2), Action::Step(1)], "乵亵丨", 2, 2, None),
+        ("End", &[Action::Cursor(1), Action::Step(i32::MAX)], "乵亵丨", -1, 2, None),
+        ("typed after it", &[Action::Cursor(1), key(b'h')], "乵一丶'丨", 2, 1, None),
+        ("分词 after it", &[Action::Cursor(1), key(b'\'')], "乵亵丨", 1, 2, Some(0)),
+        ("重输", &[Action::Cursor(1), Action::key(StrokeKeys::CLEAR)], "", -1, 0, None),
+    ];
+    agree(rows.map(|(why, acts, row, cursor, picks, held)| {
+        let typist = Typist::new();
+        let mut d = two_picked(&typist);
+        let s = acts.iter().map(|a| d.act(a.clone())).last().unwrap();
+        assert!(s.commit.is_empty(), "{why}");
+        let said = (lossy(&s.preedit), s.cursor, d.session.picks_held(), d.session.piece_held());
+        (why, said, (row.to_string(), cursor, picks, held))
+    }));
+}
+
+#[test]
+fn a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let own = d.listed("ps");
+    let picked = own.last().unwrap().clone();
+    d.act(Action::Reset);
+    d.pick("ps'hh", &picked);
+    let held = texts(&d.act(Action::Cursor(0)).candidates);
+    assert_eq!(held[0], picked);
+    assert_eq!(held.iter().filter(|t| **t == picked).count(), 1);
+    assert!(own.iter().all(|t| held.contains(t)), "{held:?} of {own:?}");
+}
+
+#[test]
+fn one_as_long_picked_again_keeps_the_picks_after_it_a_shorter_one_their_strokes() {
+    let typist = Typist::new();
+    let mut d = two_picked(&typist);
+    d.act(Action::Cursor(1));
+    let swapped = d.pick("", "人");
+    assert_eq!((lossy(&swapped.commit), lossy(&swapped.preedit), swapped.cursor), ("".into(), "人亵丨".into(), -1));
+    assert_eq!(lossy(&d.pick("", "交").commit), "人亵交");
+    // read whole, its strokes say what it was picked for
+    assert_eq!((uses(&typist, "p", "人"), mine(&typist, "人亵交")), (1, true));
+    d.act(Action::Reset);
+    d.pick("p'n's", "乵亵");
+    d.act(Action::Cursor(1));
+    assert_eq!(lossy(&d.pick("", "乵").preedit), "乵丶'丨");
+}
+
+#[test]
+fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
+    // (why, what ends it, the text put in)
+    let rows = [
+        ("Enter", Action::CommitRaw, "乵亵丨"),
+        ("Enter at a pick", Action::CommitRaw, "乵亵丨"),
+        ("a key of the app's", Action::key(b'x' as u16), "乵亵交"),
+    ];
+    agree(rows.map(|(why, end, put)| {
+        let typist = Typist::new();
+        let mut d = two_picked(&typist);
+        if why.ends_with("pick") {
+            d.act(Action::Cursor(1));
+        }
+        (why, lossy(&d.act(end).commit), put.to_string())
+    }));
+    // strokes no character has are dropped before the app's key, the picks not
+    let typist = Typist::new();
+    let mut d = two_picked(&typist);
+    d.keys("zzzzzzzz");
+    assert_eq!(lossy(&d.act(Action::key(b'x' as u16)).commit), "乵亵");
+    // another app's field takes the picks, and the strokes as they show
+    let mut d = two_picked(&typist);
+    let back = d.session.hand_back();
+    assert_eq!((lossy(&back.picked), lossy(&back.keys), back.record.is_some()), ("乵亵".into(), "丨".into(), true));
+    assert_eq!(d.session.picks_held(), 0);
 }

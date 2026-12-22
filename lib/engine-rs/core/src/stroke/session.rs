@@ -18,8 +18,8 @@ use crate::session::table_habit_order::{self, Ranks};
 use crate::session::table_run::TableRun;
 use crate::session::table_run_words;
 use crate::session::{
-    Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
-    offer_rules,
+    Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
+    Why, offer_rules,
 };
 use crate::text::{Text, code_point_count, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
@@ -154,8 +154,30 @@ impl OwnWords {
 /// A word typed split as its last part is put in.
 struct SplitWord {
     text: Text,
-    // the word before its first part, where that was put in apart
-    prev: Option<Text>,
+    /// The word before its first part.
+    prev: Text,
+}
+
+/// A pick of the first parts, in the code row till the last parts' goes in.
+struct Piece {
+    text: Text,
+    /// Its strokes, the 分词 after them not among them.
+    keys: Text,
+    /// Where it was picked from its own strokes' list: a first part's place after the words is not its place there.
+    pick: Option<Pick>,
+    /// Picked from a list shown.
+    seen: bool,
+}
+
+struct Held {
+    /// The piece gone back to and those after it.
+    after: Vec<Piece>,
+    /// The strokes no piece has yet.
+    rest: Text,
+}
+
+fn joined<'a>(parts: impl IntoIterator<Item = &'a Text>) -> Text {
+    parts.into_iter().map(Vec::as_slice).collect::<Vec<_>>().join(&StrokeKeys::SEPARATOR)
 }
 
 /// `StrokeSession`: a character typed by its strokes' kinds ([StrokeKeys]), `*` for one not known; with `'` (分词)
@@ -176,12 +198,12 @@ pub struct StrokeSession<'d> {
     learning: bool,
     predictions: Predictions,
     journal: FieldJournal,
-    // the characters of a word typed split picked so far, a part at a time
-    split: Text,
+    // the words and characters of the first parts picked so far, before the pattern in the code row
+    pieces: Vec<Piece>,
+    // the piece gone back to: its strokes are the pattern then
+    held: Option<Held>,
     // picks are the app's, from lists not shown
     unseen: bool,
-    // the word before the first of them
-    before_split: Text,
     // the characters typed one at a time: their words are 分词's to recall
     run: TableRun,
     // the commit this action's text was learned as
@@ -210,9 +232,9 @@ impl<'d> StrokeSession<'d> {
             learning: true,
             predictions: Predictions::default(),
             journal: FieldJournal::default(),
-            split: Text::new(),
+            pieces: Vec::new(),
+            held: None,
             unseen: false,
-            before_split: Text::new(),
             run: TableRun::default(),
             written_by: None,
             predictions_at: 0,
@@ -313,22 +335,30 @@ impl<'d> StrokeSession<'d> {
             Action::CommitRaw => self.commit_raw(),
             Action::Context(c) => self.context(c),
             Action::Reset => self.reset(),
-            Action::DropPredictions => self.unoffer(true),
+            Action::DropPredictions => {
+                self.put_back();
+                self.unoffer(true)
+            }
             Action::Forget(i) => self.pressed(*i, Offer::Forget),
             Action::Block(i) => self.pressed(*i, Offer::Block),
             Action::Pin(i) => self.pin(*i, true),
             Action::Unpin(i) => self.pin(*i, false),
             Action::Demote { index, on } => self.demote(*index, *on),
             Action::Cursor(at) => self.move_cursor((*at).max(0) as usize),
-            Action::Step(by) => self.move_cursor(Action::step_to(*by, self.cursor, self.pattern.len())),
+            Action::Step(by) => self.step(*by),
             _ => self.snapshot(Text::new(), true),
         }
     }
 
     fn backspace(&mut self) -> Snapshot {
+        if let Some(h) = self.held.take() {
+            return self.take_back(h.after, &h.rest);
+        }
         if self.composing() {
             if self.cursor == 0 {
-                return self.snapshot(Text::new(), true);
+                let Some(last) = self.pieces.pop() else { return self.snapshot(Text::new(), true) };
+                let rest = std::mem::take(&mut self.pattern);
+                return self.take_back(vec![last], &rest);
             }
             self.cursor -= 1;
             self.pattern.remove(self.cursor);
@@ -338,9 +368,12 @@ impl<'d> StrokeSession<'d> {
             if after && (self.cursor == 0 || separates(self.pattern.get(self.cursor - 1))) {
                 self.pattern.remove(self.cursor);
             }
-            if self.pattern.is_empty() {
-                // the rest deleted: what is typed next is no part of that word
-                self.split.clear();
+            if self.pattern.is_empty()
+                && let Some(last) = self.pieces.pop()
+            {
+                self.pattern = last.keys;
+                self.pattern.push(StrokeKeys::SEPARATOR);
+                self.cursor = self.pattern.len();
             }
             return self.update();
         }
@@ -349,10 +382,76 @@ impl<'d> StrokeSession<'d> {
         self.unoffer(false)
     }
 
-    // as a table's: what is listed is what all of it is, wherever the cursor
-    fn move_cursor(&mut self, to: usize) -> Snapshot {
+    // the picks from a piece on undone, their strokes read again; the cursor where the first of them stood
+    fn take_back(&mut self, picks: Vec<Piece>, rest: &Text) -> Snapshot {
+        self.cursor = picks[0].keys.len();
+        self.pattern = joined(picks.iter().map(|p| &p.keys).chain([rest]));
+        self.update()
+    }
+
+    // [at], a place in the row as shown: a piece is gone back to, among the strokes the cursor goes there. What is
+    // listed is what all of them are, as a table's
+    fn move_cursor(&mut self, at: usize) -> Snapshot {
+        let mut end = 0;
+        let all = self.pieces.iter().chain(self.held.iter().flat_map(|h| &h.after));
+        let piece = all.map(|p| p.text.len()).position(|n| {
+            end += n;
+            at <= end
+        });
+        if let Some(k) = piece {
+            return self.hold(k);
+        }
+        self.put_back();
+        self.moved(at - end)
+    }
+
+    fn moved(&mut self, to: usize) -> Snapshot {
         self.cursor = to.min(self.pattern.len());
         self.snapshot(Text::new(), self.composing())
+    }
+
+    // as pinyin's: left past the strokes goes back to the last piece picked, then the one before; right, forth again
+    fn step(&mut self, by: i32) -> Snapshot {
+        let k = self.pieces.len();
+        match self.held.as_ref().map(|h| h.after.len()) {
+            Some(_) if by == i32::MAX || by == i32::MIN => {
+                self.put_back();
+                self.moved(if by > 0 { self.pattern.len() } else { 0 })
+            }
+            Some(_) if by < 0 && k == 0 => self.snapshot(Text::new(), true),
+            Some(_) if by < 0 => self.hold(k - 1),
+            Some(n) if by > 0 && n > 1 => self.hold(k + 1),
+            Some(_) if by > 0 => {
+                self.put_back();
+                self.moved(0)
+            }
+            None if by < 0 && by > i32::MIN && k > 0 && self.cursor == 0 => self.hold(k - 1),
+            _ => self.moved(Action::step_to(by, self.cursor, self.pattern.len())),
+        }
+    }
+
+    /// Goes back to piece [k]: what its own strokes are listed, the one picked first; the row stays as it is.
+    fn hold(&mut self, k: usize) -> Snapshot {
+        self.restore();
+        let after = self.pieces.split_off(k);
+        let rest = std::mem::replace(&mut self.pattern, after[0].keys.clone());
+        self.cursor = self.pattern.len();
+        self.held = Some(Held { after, rest });
+        self.update()
+    }
+
+    fn restore(&mut self) -> bool {
+        let Some(h) = self.held.take() else { return false };
+        self.pieces.extend(h.after);
+        self.pattern = h.rest;
+        self.cursor = self.pattern.len();
+        true
+    }
+
+    fn put_back(&mut self) {
+        if self.restore() {
+            self.update();
+        }
     }
 
     fn select(&mut self, index: i32) -> Snapshot {
@@ -365,13 +464,53 @@ impl<'d> StrokeSession<'d> {
         if !self.composing() {
             return self.unoffer(false);
         }
+        self.put_back();
         let shown = self.shown_pattern();
+        let (picked, _) = self.put_pieces();
         self.clear();
         // text of its own in the field, or deleting it would take back the word before
         let learning = self.learning;
         self.predictions.wrote(&shown, None, learning);
         self.record(|j, r| j.committed(r, &shown, None, learning, None));
-        self.snapshot(shown, true)
+        self.snapshot([picked, shown].concat(), true)
+    }
+
+    // the pieces alone, with no word made of what follows them
+    fn put_pieces(&mut self) -> (Text, Option<Commit>) {
+        let (picked, rows, _) = self.pieces_wrote();
+        if picked.is_empty() {
+            return (picked, None);
+        }
+        let commit = self.learned(rows);
+        let learning = self.learning;
+        self.written_by = commit.as_ref().map(|c| c.seq);
+        self.record(|j, r| j.committed(r, &picked, commit.clone(), learning, None));
+        (picked, commit)
+    }
+
+    // the pieces' text as it goes in, each a word after the one before it, and whether all were picked from lists shown
+    fn pieces_wrote(&mut self) -> (Text, Vec<Row>, bool) {
+        let (mut picked, mut rows, mut seen) = (Text::new(), Vec::new(), true);
+        for p in std::mem::take(&mut self.pieces) {
+            let prev = self.predicting(|pr, p| pr.word_before(p));
+            let whole = [Word::new((self.p.simplify)(&p.text), Text::new())];
+            rows.extend(keyed_rows::of(&self.p.kind, p.pick.as_slice(), &whole, &prev, Row::DICTIONARY));
+            let entry = self.entry_of(&p.text);
+            let learning = self.learning;
+            self.predictions.wrote(&p.text, entry, learning);
+            picked.extend(p.text);
+            seen &= p.seen;
+        }
+        (picked, rows, seen)
+    }
+
+    fn learned(&mut self, rows: Vec<Row>) -> Option<Commit> {
+        if rows.is_empty() || !self.learning || !self.habits().learns() {
+            return None;
+        }
+        let c = self.habits().record(rows, &[]);
+        self.sync();
+        c
     }
 
     fn context(&mut self, c: &crate::session::Context) -> Snapshot {
@@ -418,6 +557,13 @@ impl<'d> StrokeSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         self.predictions.unoffer();
+        if let Some(h) = self.held.take() {
+            // typed right after the piece gone back to: the picks after it are strokes again, as pinyin has it
+            let mut after = h.after.into_iter();
+            self.pieces.extend(after.next());
+            self.pattern = joined(after.as_slice().iter().map(|p| &p.keys).chain([&h.rest]));
+            self.cursor = 0;
+        }
         if typed == StrokeKeys::SEPARATOR {
             // what was typed just before can be recalled by this very word
             self.end_run();
@@ -429,11 +575,17 @@ impl<'d> StrokeSession<'d> {
 
     fn splits_here(&self) -> bool {
         let separates = |c: Option<&u16>| c == Some(&StrokeKeys::SEPARATOR);
-        self.cursor > 0 && !separates(self.pattern.get(self.cursor - 1)) && !separates(self.pattern.get(self.cursor))
+        self.held.is_none()
+            && self.cursor > 0
+            && !separates(self.pattern.get(self.cursor - 1))
+            && !separates(self.pattern.get(self.cursor))
     }
 
     fn parts(&self) -> usize {
-        self.pattern.iter().filter(|&&c| c == StrokeKeys::SEPARATOR).count() + 1
+        let held = self.held.iter().flat_map(|h| h.after.iter().map(|p| &p.keys).chain([&h.rest]));
+        let picked = self.pieces.iter().map(|p| &p.keys).chain(held);
+        let split = |keys: &Text| keys.iter().filter(|&&c| c == StrokeKeys::SEPARATOR).count() + 1;
+        picked.map(split).sum::<usize>() + split(&self.pattern)
     }
 
     // 、 and * where nothing is typed: the keys' faces then, put in as any punctuation
@@ -452,6 +604,7 @@ impl<'d> StrokeSession<'d> {
         let put = if !self.composing() {
             self.unoffer(true)
         } else {
+            self.put_back();
             let mut commit = Text::new();
             let mut seen = true;
             while self.composing() && !self.found.is_empty() {
@@ -460,6 +613,7 @@ impl<'d> StrokeSession<'d> {
                 seen = false;
             }
             if self.composing() {
+                commit.extend(self.put_pieces().0);
                 self.clear();
             }
             self.snapshot(commit, true)
@@ -474,13 +628,21 @@ impl<'d> StrokeSession<'d> {
         self.pager.reset();
         self.ranks = Ranks::new();
         self.found = if self.composing() { self.find() } else { Vec::new() };
+        if let Some(h) = &self.held {
+            let picked = &h.after[0].text;
+            match self.found.iter().position(|f| f.text == *picked) {
+                Some(at) => self.found[..=at].rotate_right(1),
+                None => self.found.insert(0, Found { text: picked.clone(), partial: None }),
+            }
+        }
         self.snapshot(Text::new(), true)
     }
 
     // `charsFound` and `wordsFound`, as the finder ranks them with the user's habits
     fn find(&mut self) -> Vec<Found> {
         let Some((index, words)) = &self.p.strokes else { return Vec::new() };
-        let before = self.predictions.context(self.learning);
+        let mut before = self.predictions.context(self.learning);
+        before.extend(self.pieces.iter().flat_map(|p| &p.text));
         let habits = self.p.habits.as_ref();
         let by_habits = |c: &Code| habits.blocked_under(c);
         let learned = Learned {
@@ -519,14 +681,17 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn shown_pattern(&self) -> Text {
-        self.pattern
-            .iter()
-            .map(|&c| match c {
-                StrokeKeys::WILDCARD => SHOWN_WILDCARD,
-                StrokeKeys::SEPARATOR => StrokeKeys::SEPARATOR,
-                _ => Strokes::SHOWN[Strokes::KEYS.iter().position(|&k| k == c).expect("a stroke")] as u16,
-            })
-            .collect()
+        self.row(&[], &[], &self.pattern)
+    }
+
+    fn row(&self, pieces: &[Piece], after: &[Piece], strokes: &[u16]) -> Text {
+        let picked = pieces.iter().chain(after).flat_map(|p| p.text.iter().copied());
+        let shapes = strokes.iter().map(|&c| match c {
+            StrokeKeys::WILDCARD => SHOWN_WILDCARD,
+            StrokeKeys::SEPARATOR => StrokeKeys::SEPARATOR,
+            _ => Strokes::SHOWN[Strokes::KEYS.iter().position(|&k| k == c).expect("a stroke")] as u16,
+        });
+        picked.chain(shapes).collect()
     }
 
     fn pick(&mut self, i: i32, predict: bool) -> Snapshot {
@@ -541,101 +706,100 @@ impl<'d> StrokeSession<'d> {
         let Some(item) = usize::try_from(i).ok().and_then(|i| self.found.get(i)).cloned() else {
             return self.snapshot(Text::new(), true);
         };
-        let typed = self.pattern.clone();
         let first = self.found[0].text.clone();
-        // a first part's character is not learned under its strokes: its place here, after the words, is not its place
-        // there
         let how = if i == 0 { Row::HOW_FIRST } else { Row::HOW_PICKED };
+        let typed = std::mem::take(&mut self.pattern);
         let mut cuts = (0..typed.len()).filter(|&at| typed[at] == StrokeKeys::SEPARATOR);
         let cut = cuts.nth(item.partial.map_or(0, |n| n - 1));
-        let rest = item.partial.is_some() && cut.is_some_and(|cut| cut < typed.len() - 1);
-        let word = if rest {
-            if self.split.is_empty() {
-                self.before_split = self.predicting(|pr, p| pr.word_before(p));
-            }
-            self.split.extend_from_slice(&item.text);
-            None
-        } else if seen && (cut.is_some() || !self.split.is_empty()) {
-            let prev = (!self.split.is_empty()).then(|| std::mem::take(&mut self.before_split));
-            Some(SplitWord { text: [std::mem::take(&mut self.split), item.text.clone()].concat(), prev })
-        } else {
-            None
-        };
+        let left = cut.filter(|&at| item.partial.is_some() && at < typed.len() - 1);
+        // a first part's character is not learned under its strokes: its place here, after the words, is not its place
+        // there
+        let pick = (item.partial.is_none() && !typed.contains(&StrokeKeys::WILDCARD)).then(|| Pick {
+            keys: typed.clone(),
+            text: item.text.clone(),
+            how,
+            shown: first,
+            own: false,
+            prev: Text::new(),
+        });
+        let held = self.held.take();
+        if held.is_some() || left.is_some() {
+            let keys = left.map_or(&typed[..], |at| &typed[..at]).to_vec();
+            let left = left.map(|at| typed[at + 1..].to_vec());
+            return self.keep_piece(Piece { text: item.text, keys, pick, seen }, left, held);
+        }
+        let before = self.predicting(|pr, p| pr.word_before(p));
+        let (picked, mut rows, all_seen) = self.pieces_wrote();
+        let word = (seen && all_seen && (cut.is_some() || !picked.is_empty()))
+            .then(|| SplitWord { text: [&picked[..], &item.text].concat(), prev: before });
         // several characters composed and never shown are no word either, not even one to recall
         let unseen = !seen
             && code_point_count(&item.text) > 1
             && self.p.words.id(&item.text) == NO_WORD
             && !self.own.borrow().has(&item.text);
-        let commit = if unseen {
-            None
-        } else {
-            self.learn(&item.text, item.partial.is_none().then_some(&typed[..]), how, &first, word)
-        };
+        if !unseen {
+            rows.extend(self.rows_of(&item.text, pick, word));
+        }
+        let commit = self.learned(rows);
         let entry = self.entry_of(&item.text);
         let learning = self.learning;
+        let text = [&picked[..], &item.text].concat();
         self.written_by = commit.as_ref().map(|c| c.seq);
-        self.record(|j, r| j.committed(r, &item.text, commit, learning, None));
+        self.record(|j, r| j.committed(r, &text, commit, learning, None));
         self.predictions.wrote(&item.text, entry, learning);
-        // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
-        if rest {
-            self.pattern.drain(..=cut.expect("a separator"));
-            self.cursor = self.pattern.len();
-            self.update();
-            return self.snapshot(item.text, true);
-        }
         self.clear();
         if predict {
             self.predicting(|pr, p| pr.predict(p));
         }
-        self.snapshot(item.text, true)
+        self.snapshot(text, true)
+    }
+
+    // [piece] picked, [left] of the strokes it was picked from after it. In place of a piece gone back to ([held]), one
+    // as long keeps the pieces after it, a shorter one leaves their strokes to read
+    fn keep_piece(&mut self, piece: Piece, left: Option<Text>, held: Option<Held>) -> Snapshot {
+        self.pattern = match held {
+            None => {
+                self.pieces.push(piece);
+                left.unwrap_or_default()
+            }
+            Some(Held { mut after, rest }) => match left {
+                None => {
+                    if after[0].text != piece.text {
+                        after[0] = piece;
+                    }
+                    self.pieces.append(&mut after);
+                    rest
+                }
+                Some(left) => {
+                    self.pieces.push(piece);
+                    joined([&left].into_iter().chain(after[1..].iter().map(|p| &p.keys)).chain([&rest]))
+                }
+            },
+        };
+        self.cursor = self.pattern.len();
+        self.update()
     }
 
     // [split]: the word typed split this pick ends, learned whole as the user's where no dictionary has it
-    fn learn(
-        &mut self,
-        text: &[u16],
-        keys: Option<&[u16]>,
-        how: u16,
-        first: &[u16],
-        split: Option<SplitWord>,
-    ) -> Option<Commit> {
-        if !self.learning || !self.habits().learns() {
-            return None;
-        }
-        let picks: Vec<Pick> = match keys {
-            Some(k) if !k.contains(&StrokeKeys::WILDCARD) => {
-                vec![Pick {
-                    keys: k.to_vec(),
-                    text: text.to_vec(),
-                    how,
-                    shown: first.to_vec(),
-                    own: false,
-                    prev: Text::new(),
-                }]
-            }
-            _ => Vec::new(),
-        };
+    fn rows_of(&mut self, text: &[u16], pick: Option<Pick>, split: Option<SplitWord>) -> Vec<Row> {
         let prev = self.predicting(|pr, p| pr.word_before(p));
         // looked up as it is learned: one deleted or blocked is so simplified
         let made = split.and_then(|w| {
             let word = (self.p.simplify)(&w.text);
             self.made_reading(&word).map(|r| (word, r, w.prev))
         });
-        let rows = match made {
-            Some((word, reading, before)) => {
-                let prev = before.unwrap_or(prev);
-                let mut rows = keyed_rows::of(&self.p.kind, &picks, &[Word::new(word, reading)], &prev, Row::NONE);
+        match made {
+            Some((word, reading, prev)) => {
+                let whole = [Word::new(word, reading)];
+                let mut rows = keyed_rows::of(&self.p.kind, pick.as_slice(), &whole, &prev, Row::NONE);
                 rows.iter_mut().filter(|r| r.whole()).for_each(|r| r.flags |= Row::SPLIT);
                 rows
             }
             None => {
                 let whole = [Word::new((self.p.simplify)(text), Text::new())];
-                keyed_rows::of(&self.p.kind, &picks, &whole, &prev, Row::DICTIONARY)
+                keyed_rows::of(&self.p.kind, pick.as_slice(), &whole, &prev, Row::DICTIONARY)
             }
-        };
-        let c = self.habits().record(rows, &[]);
-        self.sync();
-        c
+        }
     }
 
     // the run [action] went on or ended; [split]: typed split before it, whose parts are a word's already
@@ -881,7 +1045,8 @@ impl<'d> StrokeSession<'d> {
     fn clear(&mut self) {
         self.pattern.clear();
         self.cursor = 0;
-        self.split.clear();
+        self.pieces.clear();
+        self.held = None;
         *self.spans.get_mut() = Spans::default();
         self.found.clear();
         self.ranks = Ranks::new();
@@ -904,9 +1069,14 @@ impl<'d> StrokeSession<'d> {
     fn snapshot(&self, commit: Text, handled: bool) -> Snapshot {
         let all = self.shown();
         let predicting = !self.composing() && !self.predictions.offered.is_empty();
+        let end = |pieces: &[Piece]| pieces.iter().map(|p| p.text.len()).sum::<usize>();
+        let (row, picked) = match &self.held {
+            None => (self.row(&self.pieces, &[], &self.pattern), end(&self.pieces)),
+            Some(h) => (self.row(&self.pieces, &h.after, &h.rest), end(&self.pieces) + h.after[0].text.len()),
+        };
         let mut s = Snapshot::new(
             commit,
-            self.shown_pattern(),
+            row,
             self.pager.of(&all).to_vec(),
             self.pager.page(),
             self.pager.has_previous(),
@@ -918,7 +1088,11 @@ impl<'d> StrokeSession<'d> {
         s.total = all.len() as i32;
         s.first = self.pager.from();
         // a shape is a key, so the places are the keys'
-        s.cursor = if self.cursor < self.pattern.len() { self.cursor as i32 } else { -1 };
+        s.cursor = match self.held {
+            Some(_) => picked as i32,
+            None if self.cursor < self.pattern.len() => (picked + self.cursor) as i32,
+            None => -1,
+        };
         s
     }
 }
@@ -948,7 +1122,7 @@ impl Session for StrokeSession<'_> {
         self.written_by = None;
         let was = self.offered_texts();
         let verified = self.journal.journal.verified();
-        let split = !self.split.is_empty() || self.pattern.contains(&StrokeKeys::SEPARATOR);
+        let split = !self.pieces.is_empty() || self.held.is_some() || self.pattern.contains(&StrokeKeys::SEPARATOR);
         let learning = self.learning;
         let s = if self.space_picks(action) {
             self.record(|j, r| j.before(r, action, learning));
@@ -1059,6 +1233,28 @@ impl Session for StrokeSession<'_> {
 
     fn unseen(&mut self, on: bool) {
         self.unseen = on;
+    }
+
+    fn picks_held(&self) -> usize {
+        self.pieces.len() + self.held.as_ref().map_or(0, |h| h.after.len())
+    }
+
+    fn keys_held(&self) -> usize {
+        let held =
+            self.held.iter().flat_map(|h| h.after[1..].iter().map(|p| p.keys.len() + 1).chain([h.rest.len() + 1]));
+        self.pieces.iter().map(|p| p.keys.len() + 1).chain(held).sum::<usize>() + self.pattern.len()
+    }
+
+    fn piece_held(&self) -> Option<usize> {
+        self.held.as_ref().map(|_| self.pieces.len())
+    }
+
+    fn hand_back(&mut self) -> HandedBack {
+        self.put_back();
+        let keys = self.shown_pattern();
+        let (picked, record) = self.put_pieces();
+        self.clear();
+        HandedBack { picked, record, keys }
     }
 
     fn passed_on(&mut self) {

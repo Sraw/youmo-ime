@@ -366,8 +366,8 @@ fn parts_put_in_from_a_list_never_shown_are_no_word_of_the_users() {
         assert!(learned(e).is_empty(), "{:?}", learned(e));
         // 拟 was shown once 好 was picked by hand
         typed(e);
-        assert_eq!(e.pick(STROKE, "好"), "好");
-        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "拟");
+        assert_eq!(e.pick(STROKE, "好"), "");
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟");
         assert_eq!(learned(e), ["好拟"]);
     });
 }

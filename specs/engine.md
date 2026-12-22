@@ -1273,6 +1273,13 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - The cursor (`StrokeSession.cursor`, a place in the pattern; a shape is a key) moves by a tap on the code row, a slide on
   space and the arrows, as a table's: keys go in there, ⌫ takes the one before it, the candidates stay those of all the
   strokes. A 分词 never stands first or beside another: typed so it does nothing, left so by ⌫ one of them goes.
+- A pick of the first parts (`Piece`: its text and its strokes) stays in the code row and goes into the field with the last one, in one
+  commit: a whole row a piece, each after the word before it, then the word they make. A tap on it, or a step left past
+  the strokes, goes back to it (`Held`) as pinyin's: its strokes alone are the pattern, the one picked first in the list;
+  one of all of them keeps the pieces after it, a shorter one leaves their strokes, ⌫ takes it and those after it back, a stroke typed
+  goes in after it. The last stroke after a piece deleted takes that pick back too. Picked again from its own strokes' list it is
+  a use under them. At most twelve parts, the pieces' among them. What puts all in (Enter, a key of the app's) puts the pieces
+  in first, a commit of their own, the strokes shown after them being no word's.
 - **Characters.** `StrokeIndex.chars`: every character whose order the pattern starts, each once by code point (one
   past the BMP is two units of the table's text). With no `*`, the
   table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk
@@ -1323,7 +1330,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   strokes or more, none with `*`), not already among the typed or the user's words, goes second (`WHOLE_PLACES[0]`), as such a character is among
   characters (of 5 parts and more after the first page's words: seldom a word); the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
   them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
-  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
+  put in the code row as a piece and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
   Of three parts and more, words of the first ones stand between (`first_words`: those the best sentences begin with, then by the word model and `LONGER` a character), `Found.partial` the parts
   a candidate takes. The order after what the lists above have (`FIRST_FEW`): a sentence, 3 such words, 2 characters, then the rest of each (3, 2 and 2 of up to 4 parts); with fewer than
