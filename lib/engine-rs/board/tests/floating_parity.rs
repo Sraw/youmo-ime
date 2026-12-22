@@ -212,7 +212,8 @@ fn motion_and_sound_as_kotlin() {
         let sound = |name: &str| named(&SoundKey::ALL, name).unwrap();
         let [given, loaded] = [1, 2].map(|i| choices::list(f[i], ' ').iter().map(|s| sound(s)).collect::<Vec<_>>());
         let given = if f[3] == "1" { &given[..] } else { &[] };
-        match key_sound::choose(sound(f[0]), given, &loaded, num(f[4]), sound(f[5])) {
+        match key_sound::choose(None, sound(f[0]), given, &loaded, num(f[4]), sound(f[5])) {
+            Choice::Own { .. } => unreachable!(),
             Choice::Theme { key, volume } => said!["theme", constant(key), bits(volume)],
             Choice::System { key, volume } => said!["system", constant(key), bits(volume)],
         }

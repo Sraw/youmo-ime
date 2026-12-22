@@ -74,7 +74,13 @@ pub fn files(theme: &Theme) -> Files {
                 _ => None,
             })
             .collect(),
-        sounds: theme.sound_files.iter().map(|(_, f)| f.clone()).collect(),
+        sounds: theme
+            .sound_files
+            .iter()
+            .map(|(_, f)| f)
+            .chain(theme.key_sounds.iter().map(|k| &k.file))
+            .cloned()
+            .collect(),
         dark_pictures: theme
             .dark_picture
             .iter()

@@ -161,6 +161,7 @@ pub(crate) fn node(
         popup: None,
         menu: Vec::new(),
         sound: "standard".into(),
+        own_sound: None,
         shortcut: None,
         letters: None,
         lean: false,

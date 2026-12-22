@@ -944,6 +944,10 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   one(add('<style select="popup" radius="40dp"/><style select="key.enter" radius="40dp"/>'), /^一条样式的圆角写的是「40dp」/, { select: undefined });
   one(add('<style select="zhuyin/\\," radius="40dp"/>'), /^注音的 ,的圆角/);
   one(add('<sounds><sound key="space"/></sounds>'), /按键音少了文件/);
+  const single = (keys) => add('<sounds><sound key="keys" src="a.wav">' + keys + '</sound></sounds>');
+  one(single('<key select="qwerty/a"/>'), /单个按键的声音少了文件/);
+  one(single('<key select="@dark qwerty/a" src="a.wav"/>'), /单个按键的声音里「@dark qwerty\/a」只能写是哪个键/, { tab: 'sounds' });
+  one(single('<key select="qwerty/a" src="a.wav"/>'.repeat(257)), /单个按键的声音超过 256 条/, { tab: 'sounds' });
   one(add('<style select="frame" radius="4dp 5dp 6dp 7dp"/>'), /悬浮外框的圆角.*四个角/);
   one(add('<pet><state name="idle" sheet="a.jpg"/></pet>'), /宠物/);
   const words = (message) => globalThis.YoumoPanels.said.tidy([{ level: 'error', line: 0, message }], x)[0].message;
@@ -1078,4 +1082,72 @@ test("a look copied keeps to its scene: what a key has in one alone is not every
 test('every icon the app draws has a word in Chinese', () => {
   const groups = JSON.parse(readFileSync(join(here, '..', 'generated', 'youmo-bar-icons.json'), 'utf8')).groups;
   for (const n of new Set(Object.values(groups).flat())) assert.notEqual(globalThis.YoumoPanels.iconLabel(n), n, n);
+});
+
+test('按键音 of single keys: one file for keys that share it, the five kinds left alone, the last taken out takes its <sound> with it', () => {
+  const s = P.sounds.ops;
+  const wav = new Uint8Array(readFileSync(join(here, 'testdata', 'function.wav')));
+  const ogg = new Uint8Array(readFileSync(join(here, 'testdata', 'space.ogg')));
+  let d = s.setSound({ xml: nord, files: {}, layouts: {} }, E, 'letter', 't.ogg', ogg);
+  d = s.setKeySounds(d, E, [{ selects: ['qwerty/a', 'qwerty/s'], name: 'c4.wav', bytes: wav }, { selects: ['number/\\.'], name: 'c5.wav', bytes: wav.slice() }]);
+  assert.deepEqual(Object.keys(d.files).sort(), ['sound-a.wav', 'sound-letter.ogg']);
+  assert.match(d.xml, /<sound key="letter" src="sound-letter.ogg"\/>\n    <sound key="keys" src="sound-a.wav">\n      <key select="qwerty\/a, qwerty\/s, number\/\\\." src="sound-a.wav"\/>\n    <\/sound>\n  <\/sounds>/);
+  const r = read(d.xml);
+  assert.deepEqual(r.warnings || [], []);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.theme.info(false).keySounds)), [
+    { select: ['qwerty/a', 'qwerty/s', 'number/\\.'], src: 'sound-a.wav' }]);
+  // another for one of them; the file stays for the rest, and goes with the last
+  d = s.setKeySounds(d, E, [{ selects: ['qwerty/a'], name: 'x.ogg', bytes: ogg }]);
+  assert.deepEqual(F.keySounds(d.xml).map((k) => k.select + ' ' + k.src), ['qwerty/s sound-a.wav', 'number/\\. sound-a.wav', 'qwerty/a sound-letter.ogg']);
+  d = s.removeKeySound(d, ['qwerty/s', 'number/\\.']);
+  assert.deepEqual(Object.keys(d.files), ['sound-letter.ogg']);
+  assert.equal(F.sounds(d.xml).keys, 'sound-letter.ogg');
+  d = s.removeKeySound(d, ['qwerty/a']);
+  assert.deepEqual(F.sounds(d.xml), { letter: 'sound-letter.ogg' });
+  assert.ok(d.files['sound-letter.ogg']);
+  // a file refused: nothing changed, and why
+  assert.throws(() => s.setKeySounds(d, E, [{ selects: ['qwerty/a'], name: 'a.wav', bytes: wav }, { selects: ['qwerty/b'], name: 'b.wav', bytes: ogg }]), /b\.wav: its extension and its content differ/);
+  // written by hand: a key in a list goes out of it alone, a wider selector stays
+  const hand = nord.replace('</theme>', '  <sounds>\n    <sound key="keys" src="a.wav">\n      <!-- mine -->\n      <key select="qwerty/a, k18/as" src="a.wav"/>\n      <key select="*/shift" src="b.wav"/>\n    </sound>\n  </sounds>\n</theme>');
+  const cut = F.setKeySound(hand, ['qwerty/a'], null);
+  assert.deepEqual(cut.gone, []);
+  assert.match(cut.xml, /<!-- mine -->\n      <key select="k18\/as" src="a.wav"\/>\n      <key select="\*\/shift" src="b.wav"\/>/);
+  assert.deepEqual(F.setKeySound(cut.xml, ['k18/as'], null).gone, ['a.wav']);
+  assert.equal(F.sounds(F.setKeySound(cut.xml, ['k18/as'], null).xml).keys, 'b.wav');
+  // an older app's export: the <sound> with no <key>
+  assert.match(F.setKeySound(nord.replace('</theme>', '  <sounds>\n    <sound key="keys" src="a.wav"/>\n  </sounds>\n</theme>'), ['qwerty/a'], 'n.wav').xml,
+    /<sound key="keys" src="n.wav">\n      <key select="qwerty\/a" src="n.wav"\/>\n    <\/sound>/);
+  // a closing tag may have a space in it
+  const spaced = F.setKeySound(hand.replace('</sound>', '</sound >').replace('</sounds>', '</sounds\n>'), ['qwerty/b'], 'c.wav').xml;
+  assert.match(spaced, /src="b.wav"\/>\n      <key select="qwerty\/b" src="c.wav"\/>\n    <\/sound>\n  <\/sounds\n>/);
+  assert.deepEqual(read(spaced).warnings || [], []);
+  assert.match(F.setSound(hand.replace('</sounds>', '</sounds >'), 'letter', 't.wav').xml, /<sound key="letter" src="t.wav"\/>\n  <\/sounds >/);
+  // one with what only a later app knows is not another key's
+  const later = hand.replace('src="a.wav"/>', 'src="a.wav" pitch="2"/>');
+  assert.match(F.setKeySound(later, ['qwerty/b'], 'a.wav').xml, /<key select="qwerty\/a, k18\/as" src="a.wav" pitch="2"\/>[^]*<key select="qwerty\/b" src="a.wav"\/>/);
+});
+
+test('按键音 written into <sounds> with nothing between its end and the next tag', () => {
+  const tight = nord.replace(/\s*<\/theme>\s*$/, '<sounds><sound key="space" src="s.wav"/></sounds></theme>');
+  for (const xml of [F.setSound(tight, 'letter', 't.wav').xml, F.setKeySound(tight, ['qwerty/a'], 't.wav').xml]) {
+    assert.equal(read(xml).ok, true, xml.slice(-200));
+    assert.match(xml, /src="t.wav"[^]*<\/sounds><\/theme>$/);
+  }
+  const keyed = F.setKeySound(tight, ['qwerty/a'], 't.wav').xml.replace(/<\/sound>\s*<\/sounds>/, '</sound></sounds>');
+  const two = F.setKeySound(keyed, ['qwerty/s'], 'u.wav').xml;
+  assert.equal(read(two).ok, true, two.slice(-300));
+  assert.equal(F.keySounds(two).length, 2);
+});
+
+test('按键音 of more keys than the app takes <key>s: one file for 300 of them is one', () => {
+  let xml = nord;
+  for (let i = 0; i < 300; i++) xml = F.setKeySound(xml, ['qwerty/k' + i], 'a.wav').xml;
+  assert.equal(read(xml).ok, true);
+  assert.equal(F.keySounds(xml).length, 300);
+});
+
+test('按键音 files matched to keys by name: the key\'s name, its letter, its kind', () => {
+  const keys = [{ id: 'a', label: 'A' }, { id: 'l1', label: '、' }, { id: 'shift', role: 'shift' }, { id: 'return', role: 'return', label: '换行' }];
+  const to = (n) => (P.sounds.ops.keyFor(n, keys) || {}).id;
+  assert.deepEqual(['A.WAV', 'shift.ogg', '换行.mp3', 'c4.wav', '、.wav'].map(to), ['a', 'shift', 'return', undefined, 'l1']);
 });

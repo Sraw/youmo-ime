@@ -87,9 +87,9 @@ final class SceneBytesTests: XCTestCase {
 
     func testAnotherFormatIsRefused() {
         var b = bytes(Self.previewQ)
-        b[0] = 2
-        XCTAssertEqual(thrown { _ = try SceneBytes.readPopup(b) }, "the scene's bytes are format 2, not 1")
-        XCTAssertEqual(thrown { _ = try SceneBytes.read(b) }, "the scene's bytes are format 2, not 1")
+        b[0] = 3
+        XCTAssertEqual(thrown { _ = try SceneBytes.readPopup(b) }, "the scene's bytes are format 3, not 2")
+        XCTAssertEqual(thrown { _ = try SceneBytes.read(b) }, "the scene's bytes are format 3, not 2")
     }
 
     func testBytesLeftOverAreRefused() {
@@ -99,13 +99,13 @@ final class SceneBytesTests: XCTestCase {
 
     func testProblemsAndNumbersAreAnswersToo() throws {
         // tag 1: one problem, line 3, "x"
-        guard case let .problems(p) = try SceneBytes.readPopup(bytes("0101" + "01000000" + "03000000" + "01000000" + "78"))
+        guard case let .problems(p) = try SceneBytes.readPopup(bytes("0201" + "01000000" + "03000000" + "01000000" + "78"))
         else { return XCTFail("no problems") }
         XCTAssertEqual(p.count, 1)
         XCTAssertEqual(p.first?.line, 3)
         XCTAssertEqual(p.first?.message, "x")
         // tag 0, kind 2: the numbers 1.5 and 2
-        guard case let .numbers(n) = try SceneBytes.readPopup(bytes("010002" + "02000000" + "000000000000f83f" + "0000000000000040"))
+        guard case let .numbers(n) = try SceneBytes.readPopup(bytes("020002" + "02000000" + "000000000000f83f" + "0000000000000040"))
         else { return XCTFail("no numbers") }
         XCTAssertEqual(n, [1.5, 2])
     }

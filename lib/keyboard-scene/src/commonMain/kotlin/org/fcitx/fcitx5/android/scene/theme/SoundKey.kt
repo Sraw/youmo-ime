@@ -17,6 +17,9 @@ enum class SoundKey(val word: String) {
     ;
 
     companion object {
+        /** The `<sound key=…>` whose `<key>`s give single keys their own: a word an older version ignores with a warning. */
+        const val SINGLE = "keys"
+
         /** The class named [word] (`<sound key=…>`); null for one this version does not know. */
         fun of(word: String): SoundKey? = entries.firstOrNull { it.word == word }
 

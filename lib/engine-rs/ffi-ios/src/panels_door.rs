@@ -580,6 +580,7 @@ fn node(k: KeySaid) -> KeyNode {
         popup: None,
         menu: Vec::new(),
         sound: String::new(),
+        own_sound: None,
         shortcut: None,
         letters: None,
         lean: false,

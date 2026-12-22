@@ -97,6 +97,14 @@
     return null;
   }
 
+  const mb = (bytes) => Math.round(bytes / (1 << 20) * 10) / 10;
+  /** Why the app refuses a theme with all of these sounds ([readSound]'s infos), else null. */
+  function soundsProblem(lim, infos) {
+    if (infos.length > lim.soundFiles) return '按键音有 ' + infos.length + ' 个文件，App 最多收 ' + lim.soundFiles + ' 个';
+    const decoded = infos.reduce((n, i) => n + i.decoded, 0);
+    return decoded > lim.soundsDecoded ? '按键音加起来太长：解开后 ' + Math.ceil(decoded / (1 << 20) * 10) / 10 + ' MB，App 最多收 ' + mb(lim.soundsDecoded) + ' MB。剪短，或改成单声道' : null;
+  }
+
   /**
    * What the app refuses on import that the engine does not see (ThemePackFiles.check): the name, the files the
    * theme names and does not bring, images past their sides, entries past the zip's limits. `[{level: "error", line: 0, message}]`.
@@ -112,10 +120,11 @@
     if (misnamed) bad(misnamed);
     const xml = uncommented(d.xml);
     const named = new Set();
-    for (const m of xml.matchAll(srcOf('picture|cut|font|icon|sound', 'src|file'))) named.add(fileOf(m) + '|' + m[1]);
+    for (const m of xml.matchAll(srcOf('picture|cut|font|icon|sound|key', 'src|file'))) named.add(fileOf(m) + '|' + (m[1] === 'key' ? 'sound' : m[1]));
     for (const m of xml.matchAll(IMAGE_FN)) named.add(m[2].replace(/^["']|["']$/g, '') + '|' + (m[1] === 'image' ? 'image' : 'effect'));
     for (const m of xml.matchAll(srcOf('meta', 'preview'))) named.add(fileOf(m) + '|preview');
     for (const file of F.stickers(xml)) named.add(file + '|sticker');
+    const sounds = [];
     for (const key of named) {
       const [file, role] = key.split('|');
       const bytes = d.files[file];
@@ -152,9 +161,12 @@
         else if (!r.ok) bad(file + '：' + r.problems[0].message);
       } else if (role === 'sound') {
         const r = E.readSound(file, bytes);
-        if (!r.ok) bad(r.problems[0].message);
+        if (r.ok) sounds.push(r.info);
+        else bad(r.problems[0].message);
       }
     }
+    const loud = soundsProblem(lim, sounds);
+    if (loud) bad(loud);
     if (root.YoumoPet) out.push(...root.YoumoPet.petProblems(L, lim.pet, read, d));
     const animSrcs = new Set([false, true].map((dark) => read.theme.info(dark).picture).filter((p) => p && p.animated).map((p) => p.src));
     for (const animSrc of animSrcs) {
@@ -1147,7 +1159,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,6 +6,7 @@ use youmo_backup::{Checks, ThemeFault};
 use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::{Reason, format, limits};
 use youmo_scene::theme::blank_keys::Blank;
+use youmo_scene::theme::sound_file::{MAX_DECODED, MAX_FILES, Over};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::{Theme, reader};
 
@@ -121,8 +122,9 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
     if o.picture && !shows.picture {
         out.push(format!("带背景图：{keyboard}不显示背景图，只用主题的颜色和按键样子。"));
     }
-    if !o.sounds.is_empty() {
-        let keys = o.sounds.iter().map(sound).collect::<Vec<_>>().join("、");
+    if !o.sounds.is_empty() || o.key_sounds {
+        let single = o.key_sounds.then_some("单个按键");
+        let keys = o.sounds.iter().map(sound).chain(single).collect::<Vec<_>>().join("、");
         out.push(if shows.sounds {
             format!("带按键音：{keys}。")
         } else {
@@ -235,6 +237,8 @@ pub fn refused(r: &Refused, name: &str) -> String {
             ThemeFault::Sound { file, why } => {
                 format!("主题的按键音不合格（要 Ogg Vorbis、8/16 位 PCM 的 WAV 或 MP3，不超过 1 秒）：{file} {why}")
             }
+            ThemeFault::Sounds(Over::Files) => format!("主题的按键音文件超过 {MAX_FILES} 个"),
+            ThemeFault::Sounds(Over::Decoded) => format!("主题的按键音太大：解码后加起来超过 {} MB", MAX_DECODED >> 20),
             ThemeFault::Pet { file, why } => format!("主题的宠物图片不合格（{file}）：{why}"),
         },
     }
