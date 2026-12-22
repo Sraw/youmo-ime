@@ -245,6 +245,25 @@ async function main() {
     await wait(500);
     check((await source()) === named('最新'), '恢复 takes the newest draft: ' + await js(`document.getElementById('name').textContent`));
 
+    // the same while it is asked whether to drop one that does not open: OK is for that one, not the newer
+    await keepText(before);
+    await question();
+    await js(`(() => {
+      const M = window.YoumoMaker, faces = M.oldGroupFaces, read = M.draft, drop = M.dropDraft;
+      M.oldGroupFaces = () => { M.oldGroupFaces = faces; throw new Error('试'); };
+      let saving = null;
+      window.confirm = () => { saving = M.keepDraft(${layoutStore}, M.doc(${JSON.stringify(named('别处存的'))}), {}); return true; };
+      M.draft = async (s) => { await saving; return read(s); };
+      M.dropDraft = async (s) => { await saving; return drop(s); };
+    })()`);
+    await answer('restore');
+    await wait(1000);
+    const elsewhere = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(elsewhere[0] && /「别处存的」/.test(elsewhere[1]) && await draftText() === named('别处存的'), 'a draft that does not open dropped with a newer one kept meanwhile: that one asked about, not dropped: ' + elsewhere);
+    if (elsewhere[0]) await answer('restore');
+    else await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await wait(500);
+
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('qwerty', 'my-qwerty');
     await wait(300);
