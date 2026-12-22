@@ -745,7 +745,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // ahead of 清掉最近, whose sessions made anew would leave the bar what they no longer hold
     private func typedInUnlearned() {
-        if keys.composing, !Typing.shared.english, reground(key: nil, wanted: true) != .reset {
+        if keys.composing, !Typing.shared.english || bar.shown.quick, reground(key: nil, wanted: true) != .reset {
             apply(Typing.shared.commitFirst(learning: false), key: nil)
         }
         drop()

@@ -814,6 +814,23 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "你好hello")
     }
 
+    /// 快速输入's keyword from English too: its first entry goes in before 清掉最近 clears.
+    // @Uat("KB-474")
+    func testClearOverQuickInputFromEnglish() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        app.buttons["key-lang"].tap()
+        h.controller.gesture(.command("quick_input"))
+        type("rq")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertFalse(["", "rq", "在这里打字"].contains(fieldText()), fieldText())
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
     /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
     // @Uat("KB-474")
     func testChooseKeyboardSwipeOverTypedText() throws {
