@@ -113,6 +113,7 @@ object KeyboardArea {
     @VisibleForTesting
     internal fun forgetDisplay() {
         displayKept = null
+        navSeen.clear()
     }
 
     // from API 30 the window manager's where taller (a notch upright), so a prediction errs to the app's side
@@ -164,6 +165,42 @@ object KeyboardArea {
     @VisibleForTesting
     internal fun navBelow(guess: (Boolean) -> Int, nowLandscape: Boolean, bottom: Int): (Boolean) -> Int =
         { landscape -> if (landscape == nowLandscape) maxOf(guess(landscape), bottom) else guess(landscape) }
+
+    /** What says the bar under the keyboard may be another now: the navigation mode, its frame, and the bar apps are told of. */
+    private data class NavKind(val mode: Int, val frame: Int, val apps: Int)
+
+    // by the display turned or not; the inset the system last gave the keyboard's own window
+    private val navSeen = HashMap<Boolean, Pair<NavKind, Int>>()
+
+    // the application's context: the window manager may tell an input method's of another bar than an activity's
+    private fun navKind(ctx: Context): NavKind {
+        val app = ctx.applicationContext
+        val apps = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) 0 else
+            app.windowManager.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+        return NavKind(Settings.Secure.getInt(app.contentResolver, NAVIGATION_MODE, 0), app.navbarFrameHeight(), apps)
+    }
+
+    private fun turned(ctx: Context) = realSizeOf(ctx.applicationContext).let { it.x > it.y }
+
+    /** The keyboard's window was told of a bar [px] tall under it. */
+    fun navReported(ctx: Context, px: Int) {
+        navSeen[turned(ctx)] = navKind(ctx) to px
+    }
+
+    /**
+     * For a settings page: the bar under the keyboard as the system last [navReported] it. Not told since the navigation
+     * changed: guessed from the page's own [insets], which may be of a thinner strip than the keyboard's.
+     */
+    fun navUnder(ctx: Context, insets: WindowInsetsCompat?): Int {
+        navSeen[turned(ctx)]?.takeIf { it.first == navKind(ctx) }?.let { return it.second }
+        if (insets == null) return displayScreen(ctx).imeNavPx
+        val told = maxOf(
+            insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom,
+            // the gesture line hidden, some still take its room
+            insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom,
+        )
+        return if (told > 0) maxOf(told, ctx.navbarFrameHeight()) else 0
+    }
 
     fun landscape(ctx: Context): Boolean = ctx.resources.configuration.let {
         ScreenShape.landscape(it.orientation == Configuration.ORIENTATION_LANDSCAPE, it.screenWidthDp)

@@ -665,8 +665,14 @@ class InputView(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
+    private var navReported = -1
+
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val navBar = getNavBarBottomInset(insets)
+        if (navBar != navReported) {
+            navReported = navBar
+            KeyboardArea.navReported(context, navBar)
+        }
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
         val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }

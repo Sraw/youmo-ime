@@ -12,10 +12,13 @@ import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.Shipped
+import org.fcitx.fcitx5.android.ui.main.settings.theme.KeyboardPreviewUi
+import org.fcitx.fcitx5.android.utils.navbarFrameHeight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -189,6 +192,30 @@ class KeyboardAreaTest {
         prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
         assertTrue(KeyboardArea.bottomFlush())
         assertEquals(0, KeyboardArea.bottomPadding(ctx))
+    }
+
+    @Test
+    @Uat("ST-39")
+    fun thePreviewLeavesTheRoomTheKeyboardsOwnWindowWasTold() {
+        fun height() = KeyboardPreviewUi(ctx, ThemeManager.activeTheme).also { it.recalculateSize() }.intrinsicHeight
+        KeyboardArea.navReported(ctx, 0)
+        val none = height()
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals(ctx.dp(24), height() - none)
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        assertEquals("贴底", none, height())
+    }
+
+    @Test
+    fun aBarReportedBeforeTheNavigationChangedIsNoGuide() {
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 2)
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        fun page(bars: Int) = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bars)).build()
+        assertEquals(ctx.dp(24), KeyboardArea.navUnder(ctx, page(0)))
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 0)
+        assertEquals("the page has none either", 0, KeyboardArea.navUnder(ctx, page(0)))
+        assertEquals(maxOf(ctx.dp(40), ctx.navbarFrameHeight()), KeyboardArea.navUnder(ctx, page(ctx.dp(40))))
     }
 
     private companion object {

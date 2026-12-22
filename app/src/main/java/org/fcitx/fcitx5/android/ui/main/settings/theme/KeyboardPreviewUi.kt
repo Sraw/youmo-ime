@@ -9,11 +9,11 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.view.View
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
@@ -32,7 +32,6 @@ import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutBoards
-import org.fcitx.fcitx5.android.utils.navbarFrameHeight
 import splitties.dimensions.dp
 import splitties.views.backgroundColor
 import splitties.views.dsl.constraintlayout.below
@@ -119,6 +118,12 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
             ThemeManager.prefs.keyboardStyleLandscape.registerOnChangeListener(styleChangeListener)
         }
 
+        // the navigation bar changed in the system's settings, this page behind them
+        override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+            recalculateSize()
+            return super.onApplyWindowInsets(insets)
+        }
+
         override fun onConfigurationChanged(newConfig: Configuration?) {
             displayCtx = KeyboardArea.displayContext(ctx)
             recalculateSize()
@@ -137,14 +142,17 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
         }
     }
 
+    private var navUnder = 0
+
     private fun keyboardWindowAspectRatio(): Pair<Int, Int> {
         // not this page's window, half of it in a split screen
         val screen = KeyboardArea.displayScreen(ctx)
+        navUnder = KeyboardArea.navUnder(ctx, ViewCompat.getRootWindowInsets(root))
         val w = screen.widthPx
         // the app's 120 dp kept as InputView keeps it, or a landscape 很高 preview stands taller; the docked handle counted too
         val handle = if (ThemeManager.prefs.alwaysShowHandle.getValue()) ctx.dp(FloatingHandle.HEIGHT_DP) else 0
         val requested = KeyboardArea.requestedHeight(screen)
-        val room = KeyboardArea.predictedRoom(screen)
+        val room = KeyboardArea.predictedRoom(screen.copy(imeNavPx = navUnder))
         return w to RustKeyboardSizes.keysHeight(requested, room, barHeight, keyboardBottomPaddingPx, handle, density = screen.density)
     }
 
@@ -172,19 +180,8 @@ class KeyboardPreviewUi(override val ctx: Context, val theme: Theme) : Ui {
         // KawaiiBar height + WindowManager view height
         intrinsicHeight = barHeight + keyboardHeight
         intrinsicHeight += keyboardBottomPaddingPx
-        // windowInsets navbar padding; none at 贴底, as InputView leaves it out there
-        if (!KeyboardArea.bottomFlush()) {
-            ViewCompat.getRootWindowInsets(root)?.also {
-                // IME window has different navbar height when system navigation in "gesture navigation" mode
-                // thus the inset from Activity root window is unreliable
-                if (it.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom > 0 ||
-                    // in case navigation hint was hidden ...
-                    it.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom > 0
-                ) {
-                    intrinsicHeight += ctx.navbarFrameHeight()
-                }
-            }
-        }
+        // none at 贴底, as InputView leaves it out there
+        if (!KeyboardArea.bottomFlush()) intrinsicHeight += navUnder
         fakeInputView.updateLayoutParams<FrameLayout.LayoutParams> {
             width = intrinsicWidth
             height = intrinsicHeight

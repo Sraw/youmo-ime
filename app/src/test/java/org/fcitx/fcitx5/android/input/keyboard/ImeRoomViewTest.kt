@@ -103,6 +103,18 @@ class ImeRoomViewTest {
     }
 
     @Test
+    @Uat("ST-39")
+    fun theKeyboardTellsTheSettingsPageOfTheBarUnderIt() {
+        KeyboardHarness().use { h ->
+            h.start()
+            for (nav in listOf(dp(24), 0, dp(48))) {
+                h.shownUnder(nav)
+                assertEquals(nav, KeyboardArea.navUnder(RuntimeEnvironment.getApplication(), null))
+            }
+        }
+    }
+
+    @Test
     @Uat("LS-50")
     @Config(qualifiers = "w780dp-h380dp-land-440dpi")
     fun aSmallPhonesZhuyinKeepsItsFiveRows() {
