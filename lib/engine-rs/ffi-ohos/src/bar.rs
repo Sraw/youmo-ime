@@ -302,6 +302,7 @@ pub fn sized(
         side_padding: setting(set.side_follow, &set.side, [0, 0]),
         bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
         bottom_flush: set.bottom_flush,
+        bottom_over: [None; 2],
         theme: ThemeSizes {
             height: twin(look.and_then(|l| l.keys_percent.as_ref())),
             side_padding: twin(look.and_then(|l| l.side_dp.as_ref())),
@@ -314,10 +315,12 @@ pub fn sized(
     let bar =
         dp(youmo_board::bar_layout::height_dp(text.sp(), text.style(), look.map_or(100.0, |l| l.height_percent))
             as f32);
-    let bottom = dp(sizes.bottom_padding_dp(turned) as f32).max(0);
+    // no input method can draw where the system's row is
+    let bottom = dp(sizes.over_row_dp(turned, f64::from(below) / f64::from(density)) as f32).max(0);
     let code = set.code_dp.map_or(0, |c| dp(c.max(0) as f32));
     let room = sizes::Room {
-        available: sizes::ime_room(high, 0, below, sizes.flush()),
+        // a stored 贴底 keeps the taller keys it had; a distance of the user's own is no such thing
+        available: sizes::ime_room(high, 0, below, sizes.flush(turned) && sizes.bottom_padding_dp(turned) == 0.0),
         bars: bar + code,
         bottom_padding: bottom,
         handle,
@@ -581,6 +584,9 @@ mod tests {
         let p = sized(screen, 135, 3.0, Some(&look), &padded, 0);
         assert_eq!((p.side, p.bottom, p.keys), (24, 60, plain.keys));
         assert_eq!(sized((2688, 1216), 135, 3.0, Some(&look), &padded, 0).side, 144, "turned");
+        let own = |at| SizeSettings { bottom: vec![at, 0], bottom_flush: true, ..padded.clone() };
+        let bottom = |at| sized(screen, 135, 3.0, Some(&look), &own(at), 0).bottom;
+        assert_eq!((bottom(0), bottom(45), bottom(80)), (0, 0, 105), "from the edge, the system's 45 of it");
         let themed = SceneBarLook { side_dp: Some(vec![10.0, 20.0]), ..look.clone() };
         assert_eq!(
             sized(screen, 135, 3.0, Some(&themed), &SizeSettings::default(), 0).side,

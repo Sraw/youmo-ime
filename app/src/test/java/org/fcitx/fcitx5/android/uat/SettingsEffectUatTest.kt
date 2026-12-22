@@ -87,12 +87,16 @@ class SettingsEffectUatTest {
         val board = h.box(h.board)
         fresh()
         prefs.set(keyboard.keyboardSidePadding, 24)
-        prefs.set(keyboard.keyboardBottomPadding, 20)
+        // 自己调 as its dialog stores it
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomPadding, 70)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
         h.start()
         val q2 = h.box(h.key("q"))
-        val space = space().bounds
+        val density = h.service.resources.displayMetrics.density
         assertTrue("$q -> $q2", q2.width() < q.width() && q2.left > q.left)
-        assertTrue("bottom gap ${board.bottom - space.bottom}", board.bottom - space.bottom > h.service.resources.displayMetrics.density * 16)
+        assertEquals("the keys' distance from the edge", (70 * density).toInt(), h.box(h.inputView).bottom - h.box(h.board).bottom)
+        assertTrue("up from ${board.bottom}", h.box(h.board).bottom < board.bottom)
     }
 
     @Test

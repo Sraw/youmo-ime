@@ -799,6 +799,12 @@
     <string name="level_tall">高</string>
     <string name="level_taller">很高</string>
     <string name="level_flush">贴底</string>
+    <string name="level_own">自己调</string>
+    <string name="level_picked_before">以前选的：%s</string>
+    <string name="bottom_padding_own">自己调：竖屏 %1$d dp · 横屏 %2$d dp</string>
+    <string name="bottom_padding_hint">最下一排不好按时，选「自己调」把键盘抬高</string>
+    <string name="bottom_padding_message">键离屏幕底边多远。系统的导航栏也在底边，调得比它低，最下一排键会伸到它下面。</string>
+    <string name="bottom_padding_wide">这块屏幕竖着、横着都用「横屏」那条滑块。</string>
     <string name="level_none">无</string>
     <string name="level_narrow">窄</string>
     <string name="level_wide">宽</string>

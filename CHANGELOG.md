@@ -45,11 +45,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 乱序17 能用辅助码了：自然码辅助码按字母代表的声母打（v 是 Zh、i 是 Ch、u 是 Sh），候选上面提示按哪个键。自己导入的辅助码表要是按声母编的才能用。
 - **自定义短语**、长按和滑动的文字里能用农历变量：`$lunar_year_cn`（丙午）、`$zodiac_cn`（马）、`$lunar_month_cn`、`$lunar_day_cn`；打 `rq` 多了一行农历日期，自己加过或删过 `rq` 短语的不变。1900 到 2100 年能用。
 - 退格左滑选中删除时，手指再往上挪，一次多选上一行，往下挪退回来，松手一起删。安卓、鸿蒙有，iPhone 没有。
+- **最下一排不好按，可以自己抬高键盘了**：**外观 → 大小与样式 → 键盘底部边距** 里新加 **自己调**，横屏、竖屏各一条滑块，调键离屏幕底边多远（0～100），换导航方式后距离不变；只拖一条，另一条管的方向键盘不动。安卓上拖的时候上面的预览跟着动，点确定才生效；鸿蒙上松手就生效。**跟随主题**、**贴底** 照旧；原来的 **无**、**少**、**多** 换成了滑块，以前选过的位置不变。没改过这一项的，键盘还在原处。安卓、鸿蒙都有（鸿蒙最低到系统那一行上面）。
 - 安卓：在 Termux、ConnectBot、远程桌面这类终端里，标点默认是半角（在那里切换只管终端），英文按键直接上屏，不自动配对括号，打的不学；**粘贴** 能用了，好几行的内容不打进去，提示改用终端自己的粘贴；**撤销** 不再把 Ctrl+Z 发给终端。见[常见问题](docs/faq.md#在终端里)。
 - 语音：刚打开键盘就说话、模型还在载入时，说的话不再丢，载入后照样识别，这时显示「识别中…」；还没出字就离开了输入框的，说一声「上次说的没有上屏」。安卓、鸿蒙都有。安卓上没有麦克风权限时，键盘上方写明为什么用不了、去哪里打开。
 - 网页主题制作页能设空格键上写什么（**空格上显示**）：输入法名、自己写的字、图标，或什么都不写。
 - 鸿蒙：设置和安卓一样分了类，首页有「开始使用」几步和试一试，支持深色模式和系统大字。提示条移到键盘上方，不再盖住工具栏和按键。浏览器地址栏、邮箱框里能打中文了，`/`、`@`、`.`、`.com` 这几个键先把打着的字母原样上屏；应用自己的邮箱框打开时是英文。语音识别快了，**关于 → 诊断** 里能看上一次识别用了多久、**测速**。
 - 隐私政策补全了：写明从 Google Play 装的版本由 Google Play 下载文字包、带着 Google 的下载库、比 GitHub 版多哪五个权限，也写了测试中的 Windows 版。应用自己照旧没有网络权限。
+- 鸿蒙：**键盘底部边距** 里的 **贴底** 去掉了：键盘下面那一行是系统自己的（🌐、收起），输入法用不了，选了和没选一样。选过它的键盘位置不变。
 
 ### 修复
 
@@ -64,6 +66,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：双拼九键、英文九键左边那一列是空的，现在和拼音九键一样有标点，打双拼时列出音节；邮箱、网址框里栏上的后缀在边上会发虚；小屏手机上 **⋯** 面板的 **关闭** 在屏幕外面、点不到；剪贴板、文本编辑、快速输入打开时，旁白还会读到下面的字母键；**工具栏按钮** 页开着时在键盘上固定的按钮，回到这一页再改别的就被改回去；在 App 里打字时从系统键盘换到幽默输入法，输入框会被挡住。
 - 安卓 14 及更早：应用藏起了状态栏时，键盘弹出来屏幕顶上多一条浅色的边（0.7.3 才有）；现在没有了。
 - 安卓 12 及更早：横过来再转回竖屏，英文键盘还是分体的，悬浮键盘被切掉一截，打到一半的拼音没了；现在都对。
+- 安卓：**外观** 页的键盘预览，键下面留的空白和真键盘一样高了；手势条很细或隐藏了的手机上，以前预览里多空出一条。
 - 逐字选字时，选好前几个字以后，后面的字画过的笔画、声调还算数，不用重画。
 - 换输入法的一瞬间，键盘上方的提示会往上跳一下，这时点 **撤销** 会点到后面的应用；现在不跳。
 - 手动加的词，在码表和笔画里长按也有 **删除** 了。
@@ -119,11 +122,13 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 乱序17 takes aux codes: 自然码's by the initial each letter stands for (v is Zh, i is Ch, u is Sh), the key to press shown above the candidates. A table you import works if it is coded by initials.
 - Lunar dates in **自定义短语** and in long-press and swipe texts: `$lunar_year_cn` (丙午), `$zodiac_cn` (马), `$lunar_month_cn`, `$lunar_day_cn`; `rq` offers a lunar date too, unless you have added or deleted an `rq` phrase of your own. For 1900 to 2100.
 - While swiping left from backspace to select and delete, move the finger up to take in the line above, one at a time, and down to give it back; lifting deletes it all. On Android and HarmonyOS, not iPhone.
+- **Raise the keyboard yourself when the bottom keys are hard to reach**: **外观 → 大小与样式 → 键盘底部边距** has **自己调**, a slider each for portrait and landscape that sets how far the keys are from the edge of the screen (0–100); the distance stays when the navigation mode changes, and if you move only one slider the keyboard stays where it was the other way up. On Android the preview above follows as you drag and OK applies it; on HarmonyOS it applies as you let go. **跟随主题** and **贴底** are as before; the slider replaces **无**, **少** and **多**, and a position chosen earlier stays where it is. If you never touched this setting, the keyboard does not move. Android and HarmonyOS (there no lower than just above the system's row).
 - Android: in terminals (Termux, ConnectBot, remote desktops) punctuation is half width by default (switching it there holds for terminals alone), English keys are typed as they are, brackets are not paired and nothing is learned. **粘贴** works, but several lines are not typed in: a line above the keyboard says to use the terminal's own paste; **撤销** no longer sends the terminal Ctrl+Z. See the [FAQ](docs/faq.md#在终端里).
 - Voice: speak right after the keyboard opens, while the models load, and what you said is no longer lost: it is recognised once they are in, 「识别中…」 shown meanwhile. Leave the field before anything is typed and a line says that it was not. On Android and HarmonyOS. On Android, without the microphone permission, a line above the keyboard says why voice does not work and where to allow it.
 - The web theme maker sets what the space bar shows (**空格上显示**): the input method's name, words of your own, an icon, or nothing.
 - HarmonyOS: the settings are sorted as Android's, the first page has the steps to start and a field to try typing in, and dark mode and the system's large text are supported. Notices stand above the keyboard and no longer cover the toolbar and keys. Chinese can be typed in a browser's address bar and in email fields, where `/`, `@`, `.` and `.com` first commit the letters as typed; an app's own email field opens in English. Voice is recognised faster, and **关于 → 诊断** shows how long the last talk took, with a speed test (**测速**).
 - The privacy policy is complete: the version from Google Play has its text pack downloaded by Google Play, carries Google's download library and has five permissions more than the one from GitHub, all named there; the Windows version in testing is covered too. The app itself still has no network permission.
+- HarmonyOS: **贴底** is gone from **键盘底部边距**: the row under the keyboard is the system's own and no input method can use it, so the choice did nothing. The keyboard of those who chose it stays where it is.
 
 ### Fixes
 
@@ -139,6 +144,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: in the dialogs of **按键字符和快捷键**, **换** beside a command stuck out of its card; it is inside now.
 - Android 14 and older: over an app that hides its status bar, the keyboard put a light strip at the top of the screen (new in 0.7.3); it is gone.
 - Android 12 and older: turned to landscape and back upright, the English keyboard stayed split, the floating keyboard was cut off and half-typed pinyin was lost; all three are right now.
+- Android: the keyboard preview on the **外观** page leaves the same room under the keys as the keyboard does; on phones with a thin or hidden gesture line it used to show an empty strip more.
 - Picking character by character, the strokes and tones drawn for the later characters still hold after the first ones are picked.
 - Changing the input method made the notice above the keyboard jump up for a moment, and a tap on **撤销** then reached the app behind; it stays put.
 - A word added by hand can be deleted by a long press in the tables and strokes too.

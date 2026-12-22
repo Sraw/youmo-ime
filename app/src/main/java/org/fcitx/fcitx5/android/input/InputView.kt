@@ -339,6 +339,8 @@ class InputView(
         keyboardBottomPadding,
         keyboardBottomPaddingLandscape,
         keyboardBottomFlush,
+        keyboardPrefs.keyboardBottomOver,
+        keyboardPrefs.keyboardBottomOverLandscape,
         keyboardHeightFollowTheme,
         keyboardSidePaddingFollowTheme,
         keyboardBottomPaddingFollowTheme,
@@ -346,14 +348,10 @@ class InputView(
 
     private val keyboardSidePaddingPx: Int get() = KeyboardArea.sidePadding(context)
 
-    private val keyboardBottomPaddingPx: Int get() = KeyboardArea.bottomPadding(context)
-
     @Keep
     private val onKeyboardSizeChangeListener = ManagedPreferenceProvider.OnChangeListener { key ->
         if (keyboardSizePrefs.any { it.key == key }) {
             SceneTrace.section("keyboard resized") { updateKeyboardSize() }
-            // 贴底 is applied with the insets; a theme's bottom padding followed leaves it aside (KeyboardSizes.flush)
-            if (key == keyboardBottomFlush.key || key == keyboardBottomPaddingFollowTheme.key) requestApplyInsets()
         }
     }
 
@@ -544,15 +542,16 @@ class InputView(
     private fun updateKeyboardSize(slide: Boolean = false) {
         val sidePadding = if (floating) 0 else keyboardSidePaddingPx
         val placement = if (floating) null else placement()
+        // first: the room taken below is what this leaves
+        val bottomPadding = dockedRoom.placeKept()
         val boardHeight = if (floating) {
             KeyboardArea.floatingSize(KeyboardArea.screen(context)).keysHeightPx
         } else {
             // the app keeps 120 dp over the docked keyboard, the rows 36 dp each, the rows winning (KeyboardHeightCap).
             // A docked handle is counted in the keyboard
             val handle = if (floatingHandle != null) dp(FloatingHandle.HEIGHT_DP) else 0
-            KeyboardArea.keysHeight(context, codeRowDp, handle, dockedRoom.take(), keyboardWindow.rowUnits())
+            KeyboardArea.keysHeight(context, codeRowDp, handle, dockedRoom.take(), dockedRoom.bar, keyboardWindow.rowUnits())
         }
-        val bottomPadding = if (floating) 0 else keyboardBottomPaddingPx
         oneHandedPlaced = placement != null && !floatingController.splitsBuilt
         placeScenes(if (floating) emptySet() else SceneWindow.placement(oneHandedPlaced, floatingController.splitsBuilt))
         val placing = listOf(boardHeight, bottomPadding, sidePadding, placement?.side?.ordinal, placement?.widthDp, if (oneHandedPlaced) 1 else 0, cutouts.first, cutouts.second, widePlacing.decide(placement, oneHandedPlaced, floatingController.screenBuilt.large, windowManager.currentWindow === keyboardWindow))
@@ -561,7 +560,6 @@ class InputView(
         placed = placing
         placedSide = placement?.side
         windowManager.view.updateLayoutParams { height = boardHeight }
-        bottomPaddingSpace.updateLayoutParams { height = bottomPadding }
         val (cutLeft, cutRight) = if (floating) 0 to 0 else cutouts
         placeBoard(placement, sidePadding + cutLeft, sidePadding + cutRight)
         widePlacing.place(placement, TextKeyboard.widthDp(context), sidePadding + cutLeft to sidePadding + cutRight, boardHeight, theme) { showSideButtons(null) }
@@ -666,15 +664,11 @@ class InputView(
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        val navBar = getNavBarBottomInset(insets)
         val compat = WindowInsetsCompat.toWindowInsetsCompat(insets)
         roomInset = compat.getInsets(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()).top
         val cutoutsMoved = cutouts != KeyboardArea.cutoutsBeside(context, compat).also { cutouts = it }
         if (floating) floatingController.insets(floatingBottomInset(insets), roomInset, KeyboardArea.gestureNavigation(context, compat))
-        bottomPaddingSpace.updateLayoutParams<LayoutParams> {
-            // 贴底: no room for the bar, for ROMs whose hidden gesture line still takes it
-            bottomMargin = if (floating || KeyboardArea.bottomFlush()) 0 else navBar
-        }
+        dockedRoom.barTold(getNavBarBottomInset(insets))
         dockedRoom.check()
         if (cutoutsMoved) updateKeyboardSize()
         paintNavbar()

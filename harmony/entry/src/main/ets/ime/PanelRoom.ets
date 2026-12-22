@@ -5,12 +5,10 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BarText, codeStripDp, KeyboardRoom, SceneBarLook, SizeSettings, keyboardRoom } from 'libyoumo_ohos.so';
-import { SizeStyle } from '../common/SizeStyle';
+import { SizeStyle, SYSTEM_ROW } from '../common/SizeStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// where the system does not say, as tall as measured
-const SYSTEM_ROW = 45;
 
 @ObservedV2
 export class PanelRoom {

@@ -12,10 +12,13 @@ import androidx.core.view.WindowInsetsCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.scene.theme.Twin
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.Shipped
+import org.fcitx.fcitx5.android.ui.main.settings.theme.KeyboardPreviewUi
+import org.fcitx.fcitx5.android.utils.navbarFrameHeight
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,7 +88,7 @@ class KeyboardAreaTest {
         val screen = ctx.resources.displayMetrics.heightPixels
         assertEquals(screen * 30 / 100, KeyboardArea.requestedHeight(ctx))
         assertEquals(0, KeyboardArea.sidePadding(ctx))
-        assertEquals(0, KeyboardArea.bottomPadding(ctx))
+        assertEquals(0, overTheBar())
         assertFalse(keyboardCompact())
     }
 
@@ -95,7 +98,7 @@ class KeyboardAreaTest {
         val screen = ctx.resources.displayMetrics.heightPixels
         assertEquals((screen * 0.40).toInt(), KeyboardArea.requestedHeight(ctx))
         assertEquals(ctx.dp(12), KeyboardArea.sidePadding(ctx))
-        assertEquals(ctx.dp(6), KeyboardArea.bottomPadding(ctx))
+        assertEquals(ctx.dp(6), overTheBar())
         assertEquals(ctx.resources.displayMetrics.widthPixels - 2 * ctx.dp(12), KeyboardArea.keysWidth(ctx))
         assertEquals(KeyboardArea.requestedHeight(ctx), KeyboardArea.keysHeight(ctx, 0))
         prefs.set(keyboard.keyboardHeightFollowTheme, false)
@@ -182,13 +185,101 @@ class KeyboardAreaTest {
 
     @Test
     fun aThemesBottomPaddingFollowedIsNoFlush() {
+        fun space() = KeyboardArea.bottomSpace(KeyboardArea.screen(ctx).copy(imeNavPx = ctx.dp(48)))
         prefs.set(keyboard.keyboardBottomFlush, 1)
-        assertTrue(KeyboardArea.bottomFlush())
+        assertEquals(0 to 0, space())
         theme(ThemeSizes(bottomPadding = Twin(4.0, 4.0)))
-        assertFalse(KeyboardArea.bottomFlush())
+        assertEquals(ctx.dp(48) to ctx.dp(4), space())
         prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
-        assertTrue(KeyboardArea.bottomFlush())
-        assertEquals(0, KeyboardArea.bottomPadding(ctx))
+        assertEquals(0 to 0, space())
+    }
+
+    private fun overTheBar() = KeyboardArea.bottomSpace(KeyboardArea.screen(ctx)).second
+
+    @Test
+    @Uat("ST-402")
+    fun theSlidersStartWhereTheKeysAre() {
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals(24, KeyboardArea.fromEdge(ctx, null).first)
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomPadding, 20)
+        assertEquals("an old 多", 44, KeyboardArea.fromEdge(ctx, null).first)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 12)
+        assertEquals(20 to 12, KeyboardArea.fromEdge(ctx, null))
+    }
+
+    // unfolded, a tablet: 600 dp wide upright too, the keyboard on the landscape number either way up
+    @Test
+    @Uat("ST-402")
+    @Config(qualifiers = "w700dp-h900dp-port-440dpi")
+    fun onAWideScreenEachSliderStartsAtItsOwnNumber() {
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        prefs.set(keyboard.keyboardBottomPadding, 70)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 30)
+        assertEquals(70 to 30, KeyboardArea.fromEdge(ctx, null))
+        prefs.set(keyboard.keyboardBottomFlush, 0)
+        prefs.set(keyboard.keyboardBottomPadding, 20)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 12)
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals("the landscape one over the bar under the keyboard now", 36, KeyboardArea.fromEdge(ctx, null).second)
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theSliderOfTheOtherWayUpStartsOverTheBarSeenThere() {
+        KeyboardArea.navReported(ctx, ctx.dp(48))
+        KeyboardArea.realSizeOf = { realSize(it).let { p -> Point(maxOf(p.x, p.y), minOf(p.x, p.y)) } }
+        KeyboardArea.navReported(ctx, ctx.dp(10))
+        KeyboardArea.realSizeOf = realSize
+        assertEquals(48 to 10, KeyboardArea.fromEdge(ctx, null))
+    }
+
+    // LineageOS: gestures, their inset alone told
+    @Test
+    @Uat("ST-39")
+    fun aPageToldOfNoBarButTheGesturesHasTheirsUnderTheKeys() {
+        val page = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemGestures(), Insets.of(0, 0, 0, ctx.dp(30))).build()
+        assertEquals(maxOf(ctx.dp(30), ctx.navbarFrameHeight()), KeyboardArea.navUnder(ctx, page))
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun aDraggedSliderShowsInThePreviewAndIsNotKept() {
+        KeyboardArea.navReported(ctx, ctx.dp(48))
+        val ui = KeyboardPreviewUi(ctx, ThemeManager.activeTheme).also { it.recalculateSize() }
+        val stored = ui.intrinsicHeight
+        ui.tryBottom(80 to 0)
+        assertEquals(ctx.dp(80) - ctx.dp(48), ui.intrinsicHeight - stored)
+        ui.tryBottom(10 to 0)
+        assertEquals("lower than the bar", ctx.dp(10) - ctx.dp(48), ui.intrinsicHeight - stored)
+        ui.tryBottom(null)
+        assertEquals(stored, ui.intrinsicHeight)
+    }
+
+    @Test
+    @Uat("ST-39")
+    fun thePreviewLeavesTheRoomTheKeyboardsOwnWindowWasTold() {
+        fun height() = KeyboardPreviewUi(ctx, ThemeManager.activeTheme).also { it.recalculateSize() }.intrinsicHeight
+        KeyboardArea.navReported(ctx, 0)
+        val none = height()
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals(ctx.dp(24), height() - none)
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        assertEquals("贴底", none, height())
+    }
+
+    @Test
+    fun aBarReportedBeforeTheNavigationChangedIsNoGuide() {
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 2)
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        fun page(bars: Int) = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bars)).build()
+        assertEquals(ctx.dp(24), KeyboardArea.navUnder(ctx, page(0)))
+        Settings.Secure.putInt(ctx.contentResolver, "navigation_mode", 0)
+        assertEquals("the page has none either", 0, KeyboardArea.navUnder(ctx, page(0)))
+        assertEquals(maxOf(ctx.dp(40), ctx.navbarFrameHeight()), KeyboardArea.navUnder(ctx, page(ctx.dp(40))))
     }
 
     private companion object {

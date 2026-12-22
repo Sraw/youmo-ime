@@ -102,6 +102,55 @@ class ImeRoomViewTest {
         }
     }
 
+    private fun KeyboardHarness.underKeys(nav: Int): Int {
+        shownUnder(nav)
+        return box(inputView).bottom - box(board).bottom
+    }
+
+    // the bar changes with the keyboard up, as the system's navigation mode does
+    private fun distances(style: KeyboardStyle, padding: Int, flush: Boolean): List<Int> {
+        val keyboard = AppPrefs.getInstance().keyboard
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomPadding, padding)
+        prefs.set(keyboard.keyboardBottomFlush, if (flush) 1 else 0)
+        KeyboardStyles.set(RuntimeEnvironment.getApplication(), landscape = false, style)
+        return KeyboardHarness().use { h ->
+            h.start()
+            listOf(48, 24, 0, 48).map { h.underKeys(dp(it)) }
+        }
+    }
+
+    @Test
+    @Uat("ST-402")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar() {
+        for (style in listOf(KeyboardStyle.NORMAL, KeyboardStyle.ONE_HANDED)) {
+            assertEquals("$style", listOf(dp(56), dp(56), dp(56), dp(56)), distances(style, 56, flush = true))
+            assertEquals("$style: lower than the buttons", listOf(dp(12), dp(12), dp(12), dp(12)), distances(style, 12, flush = true))
+        }
+    }
+
+    @Test
+    @Uat("ST-403")
+    @Config(qualifiers = "w393dp-h851dp-port-440dpi")
+    fun whatOlderVersionsStoredStaysWhereItWas() {
+        fun over(padding: Int) = listOf(48, 24, 0, 48).map { dp(it) + (padding * RuntimeEnvironment.getApplication().resources.displayMetrics.density).toInt() }
+        for (step in listOf(0, 8, 20)) assertEquals("$step", over(step), distances(KeyboardStyle.NORMAL, step, flush = false))
+        assertEquals("贴底", listOf(0, 0, 0, 0), distances(KeyboardStyle.NORMAL, 0, flush = true))
+    }
+
+    @Test
+    @Uat("ST-39")
+    fun theKeyboardTellsTheSettingsPageOfTheBarUnderIt() {
+        KeyboardHarness().use { h ->
+            h.start()
+            for (nav in listOf(dp(24), 0, dp(48))) {
+                h.shownUnder(nav)
+                assertEquals(nav, KeyboardArea.navUnder(RuntimeEnvironment.getApplication(), null))
+            }
+        }
+    }
+
     @Test
     @Uat("LS-50")
     @Config(qualifiers = "w780dp-h380dp-land-440dpi")
