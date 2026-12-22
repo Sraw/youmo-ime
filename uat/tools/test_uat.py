@@ -825,7 +825,14 @@ class JvmTest(unittest.TestCase):
                            ("/home/me/workspace/youmo-050/merge/dev/a", "dev/a"),
                            ("/home/me/other/a.txt", "~/other/a.txt"),
                            ("/private/tmp/claude-1/-Users-me/ab-12/scratchpad/q/。", "<tmp>/q/。"),
-                           ("拷到 /sdcard/Download/a.txt、files/home/cap", "拷到 /sdcard/Download/a.txt、files/home/cap")):
+                           ("拷到 /sdcard/Download/a.txt、files/home/cap", "拷到 /sdcard/Download/a.txt、files/home/cap"),
+                           ("files/home/cap/x、/data/user/0/a/files/home/cap/y", "files/home/cap/x、/data/user/0/a/files/home/cap/y"),
+                           ("/private/tmp/claude-501/-Users-me/0a1b2c3d-0000-1111-2222-333344445555/tasks/b.output", "<tmp>/tasks/b.output"),
+                           ("/tmp/claude-501/-Users-me-workspace-x/a.txt", "<tmp>/a.txt"),
+                           ("在 /private/tmp/claude-501，/tmp/claude-501/s/12/scratchpad。", "在 <tmp>，<tmp>。"),
+                           ("/var/folders/ab/c_d0/T/tmpx1/a.png 和 /private/var/folders/ab/c_d0/T", "<tmp>/tmpx1/a.png 和 <tmp>"),
+                           ("家是 /Users/me，`/Users/me` 和 /home/me", "家是 ~，`~` 和 ~"),
+                           ("File \"/Users/me/a.py\"", "File \"~/a.py\"")):
             self.assertEqual(kept, uat.no_local_paths(said))
         path = os.path.join(self.tmp.name, "run.md")
         uat.write_record(path, "/Users/me/x/y\n")

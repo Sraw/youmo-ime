@@ -3901,11 +3901,15 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
-# a checkout of this repo or another project's under a home directory, a session's temporary directory, any other home
-LOCAL_PATHS = [(re.compile(r"(?:(?:/Users|/home)/[^/\s]+|~)/workspace/youmo-(?:ime[^/\s`，；。）)]*|050(?:/merge)?)(?:/|(?=[\s`，；。）)]|$))"), ""),
-               (re.compile(r"(?:/private)?/tmp/claude-\d+/(?:[^/\s`]+/)*scratchpad/"), "<tmp>/"),
-               (re.compile(r"(?:/private)?/tmp/claude-\d+/"), "<tmp>/"),
-               (re.compile(r"(?:/Users|/home)/[^/\s]+(?=/)"), "~")]
+# a checkout of this repo or another project's under a home directory, a session's temporary directory (named after the
+# directory it runs in, so after the user), Python's own, any other home; files/home/… is a path in the app
+_STOP = r"\s`'\"，；：。、（）()"
+_END = rf"(?=[/{_STOP}]|$)"
+LOCAL_PATHS = [(re.compile(rf"(?:(?<![\w.-])(?:/Users|/home)/[^/{_STOP}]+|~)/workspace/youmo-(?:ime[^/{_STOP}]*|050(?:/merge)?)(?:/|(?=[{_STOP}]|$))"), ""),
+               (re.compile(rf"(?:/private)?/tmp/claude-\d+/(?:[^/{_STOP}]+/)*scratchpad{_END}"), "<tmp>"),
+               (re.compile(rf"(?:/private)?/tmp/claude-\d+(?:/-[^/{_STOP}]+)?(?:/[0-9a-f]{{8}}-[0-9a-f-]{{27}})?{_END}"), "<tmp>"),
+               (re.compile(rf"(?:/private)?/var/folders/[^/{_STOP}]+/[^/{_STOP}]+(?:/[TC0])?{_END}"), "<tmp>"),
+               (re.compile(rf"(?<![\w.-])(?:/Users|/home)/[^/{_STOP}]+"), "~")]
 
 
 def no_local_paths(text):
