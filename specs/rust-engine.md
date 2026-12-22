@@ -690,7 +690,7 @@ per line.
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
   places (`youmo_backup::sent_home`); `hints_off` in it says 单词提示 was not turned on by that restore, as 0.8.0-test.3's did: without it, one on is taken out once, as the engine starts, before
-  a setting is written, and after an undo or the rest of a restore an older build began (`take_back_hints`). A computer's backup says `build` 2
+  a setting is written, in what a backup or an undo is given, and after an undo or the rest of a restore an older build began whose settings turn it on (`take_back_hints`). A computer's backup says `build` 2
   (`youmo_backup::WINDOWS_BUILD`): test.3 and test.4 wrote 1, and test.3 its defaults with it, so 单词提示 on in such a one is read as not set. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
   `windows` for what does something there), and go back in a backup.
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry

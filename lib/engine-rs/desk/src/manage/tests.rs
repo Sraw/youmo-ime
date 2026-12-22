@@ -533,20 +533,61 @@ fn a_restore_over_what_test_3_left_and_its_undo_leave_englishs_words_off() {
 }
 
 #[test]
+fn englishs_words_not_taken_back_at_the_start_go_into_no_backup_and_no_undo() {
+    let root = scratch("manage-hints-unwritten");
+    let (path, new) = (root.join("settings.json"), root.join("settings.json.new"));
+    let words = learning("manage-hints-unwritten-words");
+    let unwritten = || {
+        fs::write(&path, TEST_3S).unwrap();
+        fs::create_dir(&new).unwrap();
+        let e = Engine::open(&root);
+        fs::remove_dir(&new).unwrap();
+        assert_eq!(file(&root)["EnglishSuggest"], json!(true));
+        e
+    };
+    let mut e = unwritten();
+    let ours = root.join("ours.zip");
+    e.ok(json!({"do": "backup.export", "path": ours}));
+    assert_eq!(values(&ours).get("EnglishSuggest"), None, "a phone's stays as it is");
+    e.close();
+    let mut e = Engine::open(&root);
+    assert_eq!(e.is("EnglishSuggest"), json!(false));
+    for from in [ours, phones(&root, words.clone())] {
+        restore(&mut e, &from);
+        assert_eq!(e.is("EnglishSuggest"), json!(false), "{from:?}");
+    }
+    e.close();
+
+    // a restore that leaves the input methods alone, and its undo
+    let mut e = unwritten();
+    let theirs = backup_with(&root, ("android", 1), r#"{"v":1,"values":{"PageSize":5}}"#, words, "{");
+    restore(&mut e, &theirs);
+    assert_eq!((e.is("PageSize"), e.is("EnglishSuggest")), (json!(5), json!(false)));
+    e.ok(json!({"do": "backup.undo"}));
+    assert_eq!(e.is("PageSize"), json!(9));
+    hints_stay_on(e, &root);
+}
+
+#[test]
 fn a_restore_another_build_began_turns_englishs_words_on_only_where_this_one_would() {
     let root = scratch("manage-hints-begun");
     let on = r#"{"v":1,"values":{"EnglishSuggest":true,"PageSize":9}}"#;
-    let theirs = backup_by(&root, ("windows", 2), on, learning("manage-hints-begun-words"), &["engine-pinyin"]);
+    let none = r#"{"v":1,"values":{"PageSize":9}}"#;
+    let words = learning("manage-hints-begun-words");
     let new = root.join("settings.json.new");
-    for test_3s in [false, true] {
+    // the last: on by the user, and the restore says nothing of them
+    for (older, settings, before, after) in
+        [(false, on, json!(null), true), (true, on, json!(null), false), (true, none, json!(true), true)]
+    {
+        let theirs = backup_by(&root, ("windows", 2), settings, words.clone(), &["engine-pinyin"]);
         let mut e = Engine::open(&root);
-        e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": null, "PageSize": null}}));
+        e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": before, "PageSize": null}}));
         fs::create_dir(&new).unwrap();
         let said = restore(&mut e, &theirs);
         assert!(!said["restore"]["pending"].is_null(), "{said}");
         e.close();
         fs::remove_dir(&new).unwrap();
-        if test_3s {
+        if older {
             // it told nothing of itself
             let begun = fs::read_dir(root.join(youmo_backup::RESTORE_DIR)).unwrap();
             let texts = begun.map(|d| d.unwrap().path().join("platform.json")).find(|p| p.exists()).unwrap();
@@ -557,11 +598,11 @@ fn a_restore_another_build_began_turns_englishs_words_on_only_where_this_one_wou
             fs::write(&texts, json.to_string()).unwrap();
         }
         let mut e = Engine::open(&root);
-        assert_eq!((e.is("PageSize"), e.is("EnglishSuggest")), (json!(9), json!(!test_3s)));
-        if test_3s {
-            hints_stay_on(e, &root);
-        } else {
+        assert_eq!((e.is("PageSize"), e.is("EnglishSuggest")), (json!(9), json!(after)));
+        if after {
             e.close();
+        } else {
+            hints_stay_on(e, &root);
         }
     }
 }
@@ -572,13 +613,15 @@ fn a_backup_of_a_computer_says_its_englishs_words_are_the_users() {
     let words = learning("manage-hints-own-words");
     let on = r#"{"v":1,"values":{"EnglishSuggest":true,"Prediction":true,"PageSize":9}}"#;
     let mut e = Engine::open(&root);
+    let ours = root.join("ours.zip");
+    e.ok(json!({"do": "backup.export", "path": ours}));
+    assert!(part(&ours, "input-methods.json").get("hints_off").is_none(), "nothing restored here yet");
     // test.3 wrote every default
     let theirs = backup_by(&root, ("windows", 1), on, words, &["engine-pinyin"]);
     restore(&mut e, &theirs);
     assert_eq!((e.is("Prediction"), e.is("PageSize")), (json!(true), json!(9)));
     hints_stay_on(e, &root);
     let mut e = Engine::open(&root);
-    let ours = root.join("ours.zip");
     e.ok(json!({"do": "backup.export", "path": ours}));
     assert!(part(&ours, "input-methods.json").get("hints_off").is_none());
     e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": null}}));
@@ -628,13 +671,14 @@ fn phones_with(root: &Path, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
 }
 
 fn backup_by(root: &Path, by: (&str, u64), settings: &str, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
+    let methods = json!({"v": 1, "enabled": methods, "offered": PHONE_HAS}).to_string();
+    backup_with(root, by, settings, learning, &methods)
+}
+
+fn backup_with(root: &Path, by: (&str, u64), settings: &str, learning: Vec<u8>, methods: &str) -> PathBuf {
     let files: [(&str, &str, Vec<u8>); 5] = [
         ("settings", "settings.json", settings.into()),
-        (
-            "input-methods",
-            "input-methods.json",
-            json!({"v": 1, "enabled": methods, "offered": PHONE_HAS}).to_string().into(),
-        ),
+        ("input-methods", "input-methods.json", methods.into()),
         ("learning", "words/learning.fxlb", learning),
         ("customphrase", "data/pinyin/customphrase", "dz,1=长安街一号\n".into()),
         ("quick-phrase", "data/data/quickphrase.d/mine.mb", "dh 12345\n".into()),

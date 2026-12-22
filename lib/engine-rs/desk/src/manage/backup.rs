@@ -3,7 +3,7 @@
 
 use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, now_ms, random, text};
 use crate::home::Home;
-use crate::settings::{HINTS_OFF, METHODS, METHODS_AWAY, Settings, take_back_hints, value};
+use crate::settings::{HINTS, HINTS_OFF, METHODS, METHODS_AWAY, Settings, take_back_hints, value};
 use serde_json::{Map, Value as Json, json};
 use std::fs::{self, File};
 use std::io::ErrorKind;
@@ -66,7 +66,8 @@ fn put_back(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
     Some(())
 }
 
-fn put_methods(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
+/// `chosen`: the settings of the restore do not turn 单词提示 on, so on here is the user's own choice.
+fn put_methods(json: &str, chosen: bool, stored: &mut Map<String, Json>) -> Option<()> {
     let root: Json = serde_json::from_str(json).ok()?;
     if let Some(was) = root.get(WAS) {
         for key in [METHODS, METHODS_AWAY] {
@@ -79,7 +80,7 @@ fn put_methods(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
         let on = root["enabled"].is_array().then(|| root["enabled"].clone())?;
         let mut away = json!({"all": root["all"], "took": on});
         // not said by a build before, whose restore this goes on with
-        if root[HINTS_OFF] == json!(true) {
+        if chosen || root[HINTS_OFF] == json!(true) {
             away[HINTS_OFF] = json!(true);
         }
         stored.insert(METHODS_AWAY.into(), away);
@@ -221,7 +222,9 @@ impl Manager {
     }
 
     fn local(&self, home: &Home, offered: &[String]) -> Result<LocalState, Fail> {
-        let stored = home.stored().map_err(|why| Fail::with("settings.unread", json!({"why": why})))?;
+        let mut stored = home.stored().map_err(|why| Fail::with("settings.unread", json!({"why": why})))?;
+        // where the start could not write it: a backup or an undo would bring it back as the user's
+        take_back_hints(&mut stored);
         let on = serde_json::to_vec(&stored).ok().and_then(|b| Settings::read(&b).ok()).unwrap_or_default().methods;
         Ok(LocalState {
             settings_json: saved(&stored),
@@ -456,6 +459,9 @@ fn roots(home: &Home) -> Result<Roots, Fail> {
 
 // the steps that are this program's: settings.json and the input methods in it
 fn settle(home: &mut Home, roots: &Roots, mut p: Pending, launch: &youmo_backup::Token) -> Pending {
+    // told only while that step is still to do
+    let restored = p.settings_json.as_deref().and_then(|j| serde_json::from_str::<Json>(j).ok());
+    let chosen = restored.is_some_and(|s| s["values"][HINTS] != json!(true));
     while let Some(step) = p.steps.iter().find(|s| *s != LEARNING_REVERT).cloned() {
         let mut write = || {
             let json = match step.as_str() {
@@ -466,8 +472,8 @@ fn settle(home: &mut Home, roots: &Roots, mut p: Pending, launch: &youmo_backup:
             let mut stored = home.stored().map_err(|_| ErrorKind::InvalidData)?;
             // before the step puts in what is the user's
             take_back_hints(&mut stored);
-            let put = if step == SETTINGS { put_back } else { put_methods };
-            json.and_then(|j| put(j, &mut stored)).ok_or(ErrorKind::InvalidData)?;
+            let put = |j| if step == SETTINGS { put_back(j, &mut stored) } else { put_methods(j, chosen, &mut stored) };
+            json.and_then(put).ok_or(ErrorKind::InvalidData)?;
             home.store(&stored)
         };
         let begun = youmo_backup::platform_step_begins(roots, &p.turn, &step);
