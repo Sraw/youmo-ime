@@ -107,7 +107,9 @@ fn to_shuangpin(operands: &[String], o: &Options) -> Result<i32> {
     let keys = match on {
         None => None,
         Some(k) => match typed::shuangpin_keys(k) {
-            None => return usage(format!("shuangpin: --keys 18, 14, nine or a layout's own groups (qw,er,…), not {k}")),
+            None => {
+                return usage(format!("shuangpin: --keys 18, 14, nine or a layout's own groups (qw,er,…), not {k}"));
+            }
             keys => keys,
         },
     };

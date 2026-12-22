@@ -12,7 +12,7 @@ use youmo_engine::pinyin::{CHAIZI, NineKeyLetters, ShuangpinScheme, syllables};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{self, PINYIN, SHUANGPIN, WUBI};
 use youmo_engine::runtime::keyboard::{
-    self, CHAIZI_KEYBOARDS, CHAIZI_U, G14_FIRST, G18_FIRST, PINYIN_18, SHUANGPIN_14, event,
+    self, CHAIZI_KEYBOARDS, CHAIZI_U, CUSTOM_BLOCK, G14_FIRST, G18_FIRST, PINYIN_18, SHUANGPIN_14, SHUANGPIN_OWN, event,
 };
 use youmo_engine::runtime::lexicon::Additions;
 use youmo_engine::runtime::settings::EngineSettings;
@@ -342,10 +342,16 @@ fn a_layouts_own_groups_find_the_parts_by_them() {
     let own = ["abcd", "efgh", "ijkl", "mnop", "qrst", "uvwx", "yz"];
     let letters = NineKeyLetters::custom(&own);
     let settings = EngineSettings { own_keys: Some(own.map(String::from).into()), ..shown() };
+    let shuangpins = |keys: &[i32]| keys.iter().map(|c| SHUANGPIN_OWN.0 + c - CUSTOM_BLOCK.0).collect();
     run(&with_parts(PARTS), With::settings(settings), |w| {
-        let at = CHAIZI_KEYBOARDS.iter().position(|(s, _)| *s == im::PINYIN_KEYS_OWN).unwrap();
-        w.event(PINYIN, event::CHAR, CHAIZI_U.0 + at as i32);
-        assert_eq!(strings(&w.press_keys(PINYIN, &typings(&letters, "niuniuniu")).candidates)[0], "犇");
+        let typed = typings(&letters, "niuniuniu");
+        for (im, session, keys) in
+            [(PINYIN, im::PINYIN_KEYS_OWN, typed.clone()), (im::SHUANGPIN, im::SHUANGPIN_KEYS_OWN, shuangpins(&typed))]
+        {
+            let at = CHAIZI_KEYBOARDS.iter().position(|(s, _)| *s == session).unwrap();
+            w.event(im, event::CHAR, CHAIZI_U.0 + at as i32);
+            assert_eq!(strings(&w.press_keys(im, &keys).candidates)[0], "犇", "{im}");
+        }
     });
 }
 

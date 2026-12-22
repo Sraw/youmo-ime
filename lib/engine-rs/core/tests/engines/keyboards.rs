@@ -12,8 +12,8 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im::{PINYIN, SHUANGPIN, WUBI};
 use youmo_engine::runtime::keyboard::{
-    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, PINYIN_18, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, TAP_ROWS, TAP_STEPS, TAPS_18, event,
-    pinyin_nine_key,
+    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, PINYIN_18, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, TAP_ROWS, TAP_STEPS,
+    TAPS_18, event, pinyin_nine_key,
 };
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::Snapshot;

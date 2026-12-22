@@ -6,7 +6,9 @@
 //! typed before the keyboard is remade still reaches its grouped session.
 
 use super::im;
-use super::keyboard::{self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, SYLLABLES, event};
+use super::keyboard::{
+    self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, SYLLABLES, event,
+};
 use super::keyboard::{CUSTOM_BLOCK, TAPS, TAPS_18, ZHUYIN_FULL, ZHUYIN_NINE};
 use crate::glide::GlideLayout;
 use crate::pinyin::NineKeyLetters;

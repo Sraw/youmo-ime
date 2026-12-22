@@ -256,8 +256,7 @@ fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_
     };
     let xiaohe17 = "qw er ty u i op as d fg h jk l z xc vb n m";
     let (whole, semicolon) = (of(xiaohe17), of(&xiaohe17.replace(" l ", " l; ")));
-    let (no_v, wq14) =
-        (of(&xiaohe17.replace("vb", "b")), of("wq er ty ui op as df gh jk l zx cv bn m"));
+    let (no_v, wq14) = (of(&xiaohe17.replace("vb", "b")), of("wq er ty ui op as df gh jk l zx cv bn m"));
     for (layout, ms) in [(&whole, false), (&semicolon, true), (&wq14, false)] {
         for scheme in ["XIAOHE", "ZIRANMA", "SHOUDAO"] {
             assert_eq!(vec![im::PINYIN, im::SHUANGPIN], im_keyboards::usable_by(layout, scheme), "{scheme}");
