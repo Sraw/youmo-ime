@@ -660,6 +660,30 @@ async function main() {
     // answered, the page has the draft's theme for the cases below to keep
     await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(1500);
+    // a restore that fails, 取消 on dropping the draft (window.confirm above): asked again, the draft as it was
+    await wait(800);
+    const store = `window.YoumoMaker.idbStore(indexedDB)`;
+    const keepNamed = (n) => js(`(async () => { const M = window.YoumoMaker, d = await M.draft(${store}); await M.keepDraft(${store}, M.doc(M.withName(d.doc.xml, ${JSON.stringify(n)}), d.doc.files, d.doc.layouts), M.ENV); })()`);
+    await keepNamed('旧的');
+    await b.send('Page.navigate', { url });
+    check(await offered(`document.getElementById('restore-panel').open`), 'the draft offered before a restore that fails');
+    const whole = await js(draftOf);
+    await js(`window.__real = window.YoumoMaker.restoreEnv; window.YoumoMaker.restoreEnv = () => { throw new Error('试'); }`);
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1000);
+    const again = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, /^草稿打不开/.test(window.__asked || ''), document.getElementById('main').inert]`);
+    check(String(again) === 'true,false,true,true' && await js(draftOf) === whole, 'a draft that does not open, not dropped: asked again, 新建 not shown, the draft as it was: ' + again);
+    // another tab keeps a newer one meanwhile: 丢弃 asks about that one, 恢复 takes the newest
+    await js(`window.YoumoMaker.restoreEnv = window.__real; window.__asked = ''`);
+    await keepNamed('新一点');
+    await js(`document.querySelector('#restore-panel button[value=discard]').click()`);
+    await wait(800);
+    const newer = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(newer[0] && /「新一点」/.test(newer[1]) && await js(draftOf) !== '', '丢弃 with a newer draft kept meanwhile: that one asked about, not dropped: ' + newer);
+    await keepNamed('最新');
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1500);
+    check(await js(`document.getElementById('name').textContent`) === '最新' && !(await js(`document.getElementById('main').inert`)), '恢复 takes the newest draft: ' + await js(`document.getElementById('name').textContent`));
     for (const board of ['handwriting', '@own', '@open']) {
       // the page's own pending draft written first, so it does not replace the one put in below on leaving
       await wait(800);

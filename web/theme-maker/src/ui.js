@@ -1256,39 +1256,46 @@
     } catch (e) {
       // fallback font: measured the same, a little off from the phone's
     }
-    const kept = store ? await M.draft(store) : null;
-    if (kept) {
+    let kept = store ? await M.draft(store) : null;
+    const ask = $('restore-panel');
+    ask.addEventListener('cancel', (e) => e.preventDefault());
+    // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
+    // whatever `cancel` says (Chrome), and going on from there would write a new theme over the draft
+    while (kept) {
       $('restore-text').textContent = '上次的草稿「' + (M.themeName(kept.doc.xml) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
-      // only 恢复 or 丢弃 answers: Esc or back closes the dialog on a page not touched yet, whatever `cancel` says
-      // (Chrome), and going on from there would write a new theme over the draft; so it is asked again
-      const ask = $('restore-panel');
-      ask.addEventListener('cancel', (e) => e.preventDefault());
-      let answer = '';
-      while (answer !== 'restore' && answer !== 'discard') {
-        ask.returnValue = '';
-        ask.showModal();
-        answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));
+      ask.returnValue = '';
+      ask.showModal();
+      const answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));
+      if (!answer) continue;
+      // another tab may have kept a newer one meanwhile: 恢复 takes it, 丢弃 asks about it
+      const shown = kept.at;
+      kept = (await M.draft(store)) || kept;
+      if (answer === 'discard') {
+        if (kept.at !== shown) continue;
+        await M.dropDraft(store);
+        break;
       }
-      if (answer === 'restore') {
-        try {
-          // a board since gone would draw nothing
-          const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
-          if (kept.env) {
-            env = M.restoreEnv(kept.env, {
-              device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
-              field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
-            });
-          }
-          fillEnvForm();
-          history = new M.History(kept.doc);
-          await changed(true);
-          return;
-        } catch (e) {
-          history = null;
-          env = Object.assign({}, M.ENV);
-          if (confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) await M.dropDraft(store);
+      try {
+        // a board since gone would draw nothing
+        const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
+        if (kept.env) {
+          env = M.restoreEnv(kept.env, {
+            device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
+            field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
+          });
         }
-      } else await M.dropDraft(store);
+        fillEnvForm();
+        history = new M.History(kept.doc);
+        await changed(true);
+        return;
+      } catch (e) {
+        history = null;
+        env = Object.assign({}, M.ENV);
+        $('top').inert = $('main').inert = true;
+        if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
+        await M.dropDraft(store);
+        break;
+      }
     }
     fillEnvForm();
     set(M.fromBuiltin(E, 'material'), { fresh: true });
