@@ -1648,6 +1648,7 @@
     <string name="shortcut_select_to_end">Select to end</string>
     <string name="shortcut_edit_menu">Edit menu</string>
     <string name="shortcut_swipe_select">Swipe to select</string>
+    <string name="shortcut_panel">Open the ⋯ panel</string>
     <string name="shortcut_clipboard">Clipboard</string>
     <string name="shortcut_emoji">Emoji</string>
     <string name="shortcut_voice">Voice input</string>
@@ -1683,6 +1684,7 @@
     <string name="shortcut_mark_select_to_end">Sel→</string>
     <string name="shortcut_mark_edit_menu">Edit</string>
     <string name="shortcut_mark_swipe_select">Slide</string>
+    <string name="shortcut_mark_panel">Panel</string>
     <string name="shortcut_mark_clipboard">Clip</string>
     <string name="shortcut_mark_quick_input">Quick</string>
     <string name="shortcut_mark_emoji">Emoji</string>

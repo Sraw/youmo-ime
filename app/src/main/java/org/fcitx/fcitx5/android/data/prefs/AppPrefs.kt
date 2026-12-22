@@ -1195,7 +1195,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         // 0.6's swipe slots (060-swipe-slots), and the 0.5 settings they took the place of
         const val KEY_SWIPES = "key_swipes"
-        const val TWO_FINGER_GESTURES = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind"
+        const val TWO_FINGER_GESTURES = "on;up=none;down=panel;left=filter_kind;right=filter_kind"
         const val SWIPE_UP = "swipe_up"
         const val SWIPE_DOWN = "swipe_down"
         const val SWIPE_GUARD_TYPING = "swipe_guard_typing"

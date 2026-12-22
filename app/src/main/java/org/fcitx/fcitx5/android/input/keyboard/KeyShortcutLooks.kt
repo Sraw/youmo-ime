@@ -42,6 +42,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.SelectToEnd -> KeyShortcutLooks(R.string.shortcut_select_to_end, R.drawable.ic_select_to_end, R.string.shortcut_mark_select_to_end)
             KeyCommand.EditMenu -> KeyShortcutLooks(R.string.shortcut_edit_menu, R.drawable.ic_cursor_move, R.string.shortcut_mark_edit_menu)
             KeyCommand.SwipeSelect -> KeyShortcutLooks(R.string.shortcut_swipe_select, R.drawable.ic_swipe_select, R.string.shortcut_mark_swipe_select)
+            KeyCommand.Panel -> KeyShortcutLooks(R.string.shortcut_panel, R.drawable.ic_baseline_more_horiz_24, R.string.shortcut_mark_panel)
             KeyCommand.Clipboard -> KeyShortcutLooks(R.string.shortcut_clipboard, R.drawable.ic_clipboard, R.string.shortcut_mark_clipboard)
             KeyCommand.QuickInput -> KeyShortcutLooks(R.string.quick_phrases, R.drawable.ic_quick_phrase, R.string.shortcut_mark_quick_input)
             KeyCommand.Emoji -> KeyShortcutLooks(R.string.shortcut_emoji, R.drawable.ic_baseline_tag_faces_24, R.string.shortcut_mark_emoji)

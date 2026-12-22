@@ -12,6 +12,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -352,5 +353,37 @@ class ToolbarPinUatTest {
         assertTrue(has(R.string.hide_toolbar))
         command()
         assertTrue(has(R.string.expand_toolbar))
+    }
+
+    // whatever the bar shows: folded, its menu key off, and over candidates, what is typed left
+    @Test
+    @Uat("KB-474")
+    fun thePanelCommandOpensThePanelAndShutsItAgain() {
+        prefs.set(toolbarButtons, "")
+        prefs.set(AppPrefs.getInstance().internal.toolbarExpandButton, false)
+        h.start()
+        val board = KeyboardHarness.all(h.keyboard).filterIsInstance<BaseKeyboard>().first { h.shown(it) }
+        // the panel takes the board's away
+        val keys = board.keyActionListener!!
+        fun command() {
+            keys.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(KeyCommand.Panel)), KeyActionListener.Source.Keyboard)
+            h.after(500)
+            h.relayout()
+        }
+        val gear = R.string.open_input_method_settings
+        for (typed in listOf(false, true)) {
+            if (typed) {
+                h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("ni"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty)
+                h.emit(h.api.inputPanelCached)
+            }
+            h.api.calls.clear()
+            command()
+            assertTrue("typed $typed", has(gear))
+            assertFalse(h.shown(board))
+            command()
+            assertFalse("typed $typed", has(gear))
+            assertTrue(h.shown(board))
+            assertEquals(emptyList<String>(), h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") || it.startsWith("sendKey") })
+        }
     }
 }

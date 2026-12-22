@@ -47,6 +47,8 @@ class KeyShortcutRunner(
     private val candidateReading: () -> Unit,
     /** The menu key's tap, there or taken off. */
     private val toolbar: () -> Unit,
+    /** ⋯'s tap, the panel open or not. */
+    private val panel: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
@@ -149,7 +151,7 @@ class KeyShortcutRunner(
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
             // BUTTONS' and own's
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
-            KeyCommand.FilterKind, KeyCommand.Toolbar,
+            KeyCommand.FilterKind, KeyCommand.Toolbar, KeyCommand.Panel,
             // CommonKeyActionListener's, on the engine's thread
             KeyCommand.Chaizi,
             // the field's commands are KeyShortcutCommands' own, never passed on
@@ -161,7 +163,7 @@ class KeyShortcutRunner(
         }
     }
 
-    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() })
+    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() }, KeyCommand.Panel to { panel() })
 
     // the bar's 调/笔 key, the page's and the lines on the keys all read it; said, as nothing else shows it with no page open
     private fun flipFilterKind() {

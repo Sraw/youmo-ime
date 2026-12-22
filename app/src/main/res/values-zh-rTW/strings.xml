@@ -1612,6 +1612,7 @@
     <string name="shortcut_select_to_end">選取至文尾</string>
     <string name="shortcut_edit_menu">編輯選單</string>
     <string name="shortcut_swipe_select">滑選</string>
+    <string name="shortcut_panel">打開 ⋯ 面板</string>
     <string name="shortcut_clipboard">剪貼簿</string>
     <string name="shortcut_emoji">表情</string>
     <string name="shortcut_voice">語音輸入</string>
@@ -1647,6 +1648,7 @@
     <string name="shortcut_mark_select_to_end">選尾</string>
     <string name="shortcut_mark_edit_menu">編輯</string>
     <string name="shortcut_mark_swipe_select">滑選</string>
+    <string name="shortcut_mark_panel">面板</string>
     <string name="shortcut_mark_clipboard">剪貼</string>
     <string name="shortcut_mark_quick_input">快速</string>
     <string name="shortcut_mark_emoji">表情</string>

@@ -105,7 +105,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
             "two_finger_gestures",
             Store::App,
             Kind::Text(TextRule::Free),
-            text("on;up=none;down=toolbar;left=filter_kind;right=filter_kind"),
+            text("on;up=none;down=panel;left=filter_kind;right=filter_kind"),
             EVERY,
         ),
         plain("toolbar_buttons", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
