@@ -1523,6 +1523,10 @@
         env = Object.assign({}, M.ENV);
         $('top').inert = $('main').inert = true;
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
+        // the one said to be dropped, not a newer one another tab kept while this was asked
+        const failed = kept.at;
+        kept = (await M.draft(store)) || kept;
+        if (kept.at !== failed) continue;
         await M.dropDraft(store);
         break;
       }
