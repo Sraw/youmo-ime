@@ -24,7 +24,7 @@ pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
     let records: Vec<Option<LearnRecord>> = spans.iter().map(|&s| decode(log, s, &mut reader)).collect();
     let mut keep = vec![true; spans.len()];
     // a taken-back English correction is a user act, not typing: what it set stays
-    let mut kept: Vec<Option<Vec<u8>>> = vec![None; spans.len()];
+    let mut instead: Vec<Option<Vec<u8>>> = vec![None; spans.len()];
     let mut gone = HashSet::new();
     let from = records.iter().position(|r| matches!(r, Some(LearnRecord::Cut))).map_or(0, |i| i + 1);
     for i in from..records.len() {
@@ -33,7 +33,7 @@ pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
             Some(LearnRecord::Commit(c)) if c.minute >= cut => Some(c.seq),
             Some(LearnRecord::EnCommit(c)) if c.minute >= cut => {
                 if c.how == EnCommit::REVERTED {
-                    kept[i] = Some(never_corrected(c));
+                    instead[i] = Some(never_corrected(c));
                 }
                 Some(c.seq)
             }
@@ -52,12 +52,23 @@ pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
     if keep.iter().all(|&k| k) {
         return false;
     }
+    // 0.7.3's forgets, told by whose word it was: said now, as what made it the user's may be taken out
+    if records.iter().flatten().any(|r| matches!(r, LearnRecord::ForgetUnsaid { .. })) {
+        let mut state = LearnState::new();
+        for (r, instead) in records.iter().zip(&mut instead) {
+            let Some(r) = r else { continue };
+            if let Some(said) = state.said(r) {
+                *instead = Some(encode(&said));
+            }
+            state.replay(r);
+        }
+    }
     to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
     for (i, &(start, end)) in spans.iter().enumerate() {
-        if keep[i] {
-            to.extend_from_slice(&log[start..end]);
-        } else if let Some(b) = &kept[i] {
+        if let Some(b) = &instead[i] {
             to.extend_from_slice(b);
+        } else if keep[i] {
+            to.extend_from_slice(&log[start..end]);
         }
     }
     true
@@ -208,9 +219,10 @@ fn decode(log: &[u8], (start, end): (usize, usize), reader: &mut Reader) -> Opti
 mod tests {
     use super::{clear_since, without_import};
     use crate::learn::log::replay;
+    use crate::learn::record::{Code, words};
     use crate::learn::records::{FORMAT, encode};
-    use crate::learn::{Commit, LearnRecord};
-    use crate::text::{lossy, u16s};
+    use crate::learn::{Commit, LearnRecord, Row};
+    use crate::text::{Text, lossy, u16s};
 
     // contract: no build writes the words it takes in so any more, older ones' records have them
     // @Uat("PR-72")
@@ -237,6 +249,35 @@ mod tests {
         let mut cleared = Vec::new();
         assert!(clear_since(&[FORMAT.header(), log].concat(), 100, &mut cleared));
         assert_eq!(replay(&cleared).runs.keys().map(|t| lossy(t)).collect::<Vec<_>>(), ["乙丑"]);
+    }
+
+    // contract: 0.7.3's forgets, which do not say whose word it was
+    #[test]
+    fn a_word_made_then_deleted_in_0_7_3_in_the_minutes_cleared_stays_deleted() {
+        let forget =
+            |minute, text: &str| encode(&LearnRecord::ForgetUnsaid { minute, day: 1, text: u16s(text), older: false });
+        let row = Row {
+            flags: Row::WHOLE | Row::SPLIT,
+            code: Code::new(u16s("tb:stroke"), Text::new()),
+            prev: Text::new(),
+            words: words("水水", "shui'shui"),
+            how: Row::HOW_PICKED,
+            origin: Row::NONE,
+            shown: Text::new(),
+        };
+        let (rows, takes) = (vec![row], Vec::new());
+        let commit =
+            Commit { seq: 7, minute: 100, day: 1, local_day: 1, flags: 0, rows, takes, continued: Text::new() };
+        let typed = encode(&LearnRecord::Commit(commit));
+        let log = [FORMAT.header(), typed, forget(101, "水水"), forget(102, "山山")].concat();
+        let buried = |log: &[u8]| replay(log).buried.iter().map(|t| lossy(t)).collect::<Vec<_>>();
+        assert_eq!(buried(&log), ["水水"]);
+        let mut cleared = Vec::new();
+        assert!(clear_since(&log, 100, &mut cleared));
+        assert_eq!(buried(&cleared), ["水水"], "a dictionary's is no deletion still");
+        assert!(!clear_since(&cleared, 100, &mut Vec::new()));
+        // nothing typed to take out: the record is left as it is
+        assert!(!clear_since(&[FORMAT.header(), forget(101, "水水")].concat(), 100, &mut Vec::new()));
     }
 
     #[test]

@@ -1314,8 +1314,9 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
   that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
   `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
-  byte (`ForgetUnsaid`): `LearnState::replay`, by which every log is read, buries only what was the user's own then (`mine` or an import), not a word a table
-  keeps (0.7.3 left it there), and an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lifts a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
+  byte (`ForgetUnsaid`): `LearnState::apply` buries only what was the user's own then (`mine` or an import), not a word a table
+  keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell
+  its deletion from a dictionary's word's. `LearnState::replay`, by which every log is read, also has an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lift a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
   笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
   word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
   ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
@@ -1634,7 +1635,8 @@ place. Rules that keep old files and old users working:
   there is one (a pin, a prediction turned off), else by `LearnLog.rewrite` without them; never
   once the log was rewritten since (`LearnLog.rewrites`). The clears are rewrites too
   (`LogRewrites`): U-88 drops the tail's commits from its cut on (never before the snapshot's cut
-  or the last restore, unless that is still to come: the clock was ahead then), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
+  or the last restore, unless that is still to come: the clock was ahead then) and writes 0.7.3's forgets as ones that say
+  whether they bury, as the commit that made the word may be among those dropped, U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
   local day). Every field learns alike, a search, URL, e-mail or number field too (what is learned of

@@ -11,17 +11,19 @@ use crate::text::Text;
 use std::collections::{BTreeMap, BTreeSet};
 
 impl LearnState {
-    /// [apply](Self::apply) of a record as a log has it, 0.7.3's too. Its forget buries what was the user's own as the
-    /// log goes, not a dictionary's word, nor one a table keeps, which it left there on purpose. A word a table is told
-    /// to remember is wanted again.
+    /// 0.7.3's forget, applied now, as one that says whether it buries, None for any other record: it buries what is
+    /// the user's own, not a dictionary's word, nor one a table keeps, which it left there on purpose.
+    pub(super) fn said(&self, record: &LearnRecord) -> Option<LearnRecord> {
+        let LearnRecord::ForgetUnsaid { minute, day, text, older } = record else { return None };
+        let theirs = self.mine.contains_key(text) || !self.imports.places_of(text).is_empty();
+        let in_a_table = self.table_words.keys().any(|k| &k.2 == text);
+        let (minute, day, text, older) = (*minute, *day, text.clone(), *older);
+        Some(LearnRecord::Forget { minute, day, text, older, buries: if in_a_table { older } else { theirs } })
+    }
+
+    /// [apply](Self::apply) of a record as a log has it, 0.7.3's too: a word a table is told to remember is wanted
+    /// again.
     pub fn replay(&mut self, record: &LearnRecord) -> Vec<Before> {
-        if let LearnRecord::ForgetUnsaid { minute, day, text, older } = record {
-            let theirs = self.mine.contains_key(text) || !self.imports.places_of(text).is_empty();
-            let in_a_table = self.table_words.keys().any(|k| &k.2 == text);
-            let (minute, day, text, older) = (*minute, *day, text.clone(), *older);
-            let buries = if in_a_table { older } else { theirs };
-            return self.apply(&LearnRecord::Forget { minute, day, text, older, buries });
-        }
         let befores = self.apply(record);
         if let LearnRecord::Absorbed { added, remembered: true, .. } = record {
             for r in added {
@@ -148,9 +150,9 @@ mod tests {
         for (why, older, whose, buried) in rows {
             let mut s = LearnState::new();
             whose(&mut s);
-            s.replay(&LearnRecord::ForgetUnsaid { minute: 1, day: 1, text: text(), older });
+            s.apply(&LearnRecord::ForgetUnsaid { minute: 1, day: 1, text: text(), older });
             assert_eq!(s.buried.contains(&text()), buried, "{why}");
-            assert!(!s.mine.contains_key(&text()), "{why}");
+            assert!(!s.mine.contains_key(&text()) && s.kept.is_empty(), "{why}");
         }
     }
 
