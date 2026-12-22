@@ -208,18 +208,22 @@ class FloatingCodeStripUatTest {
 
     @Test
     @Uat("PY-420")
-    fun theSyllablesBesideTheCodeStayWhereTheyAreAsATapGrowsTheRow() {
+    fun besideSyllablesTheLastLettersRightHalfIsTheEnd() {
         open(ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
         typing("ni hao", syllables = arrayOf("ni", "mi"))
         niHao(-1, 6)
         val end = h.inputView.findViewById<View>(R.id.code_row_end)
-        assertEquals(View.INVISIBLE, end.visibility)
-        val kept = end.width
-        h.touch(codeText(), KeyboardHarness.Touch(4 * dp, codeText().height / 2f))
-        niHao(0, 1)
-        assertEquals(View.VISIBLE, end.visibility)
-        assertEquals(kept, end.width)
-        assertTrue("$kept", kept >= 48 * dp - 1)
+        fun tapped(fromTheLastLettersEnd: Float): List<String> {
+            h.api.calls.clear()
+            val text = codeText()
+            val last = text.layout.getPrimaryHorizontal(text.text.length) + text.totalPaddingLeft
+            h.touch(text, KeyboardHarness.Touch(last + fromTheLastLettersEnd * dp, text.height / 2f))
+            h.idle()
+            return h.api.calls.filter { it.startsWith("tapCode(") || it.startsWith("moveCursor(") }
+        }
+        assertEquals(listOf("moveCursor(6)"), tapped(-1f))
+        assertEquals("no place between the code and the syllables", View.GONE, end.visibility)
+        assertEquals(listOf("tapCode(5)"), tapped(-9f))
     }
 
     @Test

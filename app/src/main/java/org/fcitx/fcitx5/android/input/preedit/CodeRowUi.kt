@@ -123,8 +123,10 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
                 if (preeditShown.isEmpty()) return false
                 val end = shownAt(preeditShown.lastIndex..preeditShown.lastIndex, auxShown).last + 1
                 val past = e.x - upView.totalPaddingLeft > layout.getPrimaryHorizontal(minOf(end, upView.text.length))
-                if (past) tapped(codePoints(), listed = false)
-                else tapped(RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown), listed = true)
+                val at = RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown)
+                // with no place past the end, the last letter's right half is the end
+                if (past || syllables.isVisible && at == codePoints()) tapped(codePoints(), listed = false)
+                else tapped(at, listed = true)
                 return true
             }
 
@@ -237,10 +239,9 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         onEnlarged?.invoke(on)
     }
 
-    /** With syllables beside the code its place is kept from the first: they stay where they are as the row grows. */
+    /** None before syllables beside the code: it would push them away as the row grows. */
     fun spaceEnd() {
-        val beside = syllables.isVisible && preeditShown.isNotEmpty()
-        pastEnd.visibility = if (enlarged) View.VISIBLE else if (beside) View.INVISIBLE else View.GONE
+        pastEnd.isVisible = enlarged && !syllables.isVisible
     }
 
     private var normalSize = 0f
@@ -261,7 +262,6 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         // the steps asked on the code before are dropped, never answered
         asked = if (code == preeditShown) maxOf(0, asked - 1) else 0
         preeditShown = code
-        spaceEnd()
         if (places != inputPanel.codeSyllables || listedNow != inputPanel.syllableListed) {
             places = inputPanel.codeSyllables
             listedNow = inputPanel.syllableListed
