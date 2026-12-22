@@ -388,23 +388,39 @@
     }
     return act(false);
   }
-  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. */
-  function keepDraft(store, d, env, crops = [], { id, under } = {}) {
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. [leaving]: the page is being closed, written before this returns. */
+  function keepDraft(store, d, env, crops = [], { id, under, leaving } = {}) {
+    if (leaving && store.putNow) return Promise.resolve(leaveDraft(store, d, env, crops, { id, under }));
     return locked(store, (serial) => keepDraftNow(store, d, env, crops, { id, under }, serial));
+  }
+  // a closed page gets no answer: nothing read, no lock waited for, so with its files again, whoever let go of the last ones
+  function leaveDraft(store, d, env, crops, more) {
+    try {
+      const { kept, record } = draftOf(store, d, env, crops, more, true);
+      return store.putNow([[filesKey(kept.id), { id: kept.id, files: d.files }], [DRAFT, record]]);
+    } catch (e) {
+      return false;
+    }
+  }
+  /** The record of [d] as kept now and the files it names, a record of its own where [anew]. */
+  function draftOf(store, d, env, crops, more, anew) {
+    let kept = keptFiles.get(store);
+    if (!kept || anew) {
+      const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      kept = { files: d.files, id, own: (kept ? kept.own : []).concat(id) };
+      keptFiles.set(store, kept);
+    }
+    return { kept, record: { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now(), ...more } };
   }
   async function keepDraftNow(store, d, env, crops, more, serial) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
       const first = !wrote.has(store);
-      let kept = keptFiles.get(store);
-      if (!kept || kept.files !== d.files || prev !== kept.id) {
-        const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-        kept = { files: d.files, id, own: (kept ? kept.own : []).concat(id) };
-        keptFiles.set(store, kept);
-        await store.put(filesKey(id), { id, files: d.files });
-      }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now(), ...more });
+      const last = keptFiles.get(store);
+      const { kept, record } = draftOf(store, d, env, crops, more, !last || last.files !== d.files || prev !== last.id);
+      if (kept !== last) await store.put(filesKey(kept.id), { id: kept.id, files: d.files });
+      await store.put(DRAFT, record);
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -472,10 +488,11 @@
   function idbStore(idb, name = 'youmo-theme-maker') {
     if (!idb) return null;
     let db = null;
+    let live = null;
     const opened = () => (db ??= new Promise((ok, fail) => {
       const r = idb.open(name, 1);
       r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => ok(r.result);
+      r.onsuccess = () => { live = r.result; ok(live); };
       r.onerror = () => fail(r.error);
     }));
     const run = (mode, act) => opened().then((d) => new Promise((ok, fail) => {
@@ -489,6 +506,14 @@
     return {
       get: (k) => run('readonly', (s) => s.get(k)),
       put: (k, v) => run('readwrite', (s) => s.put(v, k)),
+      /** All of `[key, value]` at once, asked for before this returns; false where the database is not open yet. */
+      putNow: (list) => {
+        if (!live) return false;
+        const tx = live.transaction('kv', 'readwrite');
+        for (const [k, v] of list) tx.objectStore('kv').put(v, k);
+        if (tx.commit) tx.commit(); // by itself only once the page has the answers
+        return true;
+      },
       remove: (k) => run('readwrite', (s) => s.delete(k)),
       keys: () => run('readonly', (s) => s.getAllKeys()),
       lock: locks ? (act) => locks.request(name + '-draft', act) : undefined,

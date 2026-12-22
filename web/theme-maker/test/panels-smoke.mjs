@@ -453,6 +453,10 @@ async function main() {
     await js(`document.getElementById('undo').click()`);
     await wait(500);
     check(!(await banner())[2], 'undone: the box not ticked again');
+    await js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(/ name="[^"]*"/, ' name="刚改的海"'); t.dispatchEvent(new Event('input')); const c = document.getElementById('skin-layouts'); c.checked = true; c.dispatchEvent(new Event('change')); })()`);
+    await wait(800);
+    const both = await js(`[window.YoumoMaker.themeName(document.getElementById('source').value), document.getElementById('skin-layouts').checked]`);
+    check(String(both) === '刚改的海,true', '源码 typed, 带上皮肤的键位 ticked at once: both: ' + both);
     await js(`document.getElementById('new-panel').showModal()`);
     await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await wait(500);

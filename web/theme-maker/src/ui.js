@@ -119,15 +119,18 @@
   let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the theme in it
   let keptDoc = null;
   let written = Promise.resolve(true);
-  function keepNow(all = false) {
+  let writing = null; // the id of the one being written
+  /** [all]: also with nothing edited; [leaving]: the page is being closed. */
+  function keepNow(all = false, leaving = false) {
     clearTimeout(keeping);
     keeping = null;
     if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
     const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
     const doc = history.current;
-    const id = T.writing();
-    written = (store ? M.keepDraft(store, doc, env, uncut, { id }) : Promise.resolve(false)).then((ok) => {
+    const id = writing = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, uncut, { id, leaving }) : Promise.resolve(false)).then((ok) => {
+      if (writing === id) writing = null;
       if (ok) [keptKey, keptDoc] = [id, doc];
       else T.refused(id);
       if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
@@ -1760,8 +1763,8 @@
 
   function wire() {
     // now, not debounced: a closed tab is gone by then
-    window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
+    window.addEventListener('pagehide', () => { typed(); if (keeping || writing) keepNow(false, true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; typed(); if (keeping) keepNow(); });
     if (HERE) $('env-device').add(new Option('这台手机（' + HERE.w + '×' + HERE.h + '）', HERE.id));
     for (const d of M.DEVICES) $('env-device').add(new Option(d.label + '（' + d.w + '×' + d.h + '）', d.id));
     $('env-device').add(new Option('自定义', 'custom'));
