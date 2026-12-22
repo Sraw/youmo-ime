@@ -1851,7 +1851,8 @@ def kb485(d):
     d.shot("ime", "打着 ni 打开面板")
     check(d._node("title-back"), "栏上没有返回那一行")
     check(not d._node("cand-0"), "面板开着，候选还在栏上")
-    label = lambda: "".join(script("05-toolbar")._texts(d.hdc.layout(), "more-trad_simp"))
+    # the cell says its label, and so does the text in it
+    label = lambda: "".join(script("05-toolbar")._texts(d.hdc.layout(), "more-trad_simp")[-1:])
     check(label() == "简体", f"面板里简繁那一格是「{label()}」")
     d._tap_node("more-trad_simp")
     time.sleep(0.8)

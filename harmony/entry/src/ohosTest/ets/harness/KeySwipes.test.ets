@@ -534,16 +534,17 @@ export default function keySwipesHarnessTest() {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, settings(['input_methods', '["engine-pinyin","keyboard-us"]']));
       h.tap('lang');
+      h.settle();
       Typing.unicode();
       h.type('smile');
       h.settle();
-      const typed = `${field.text}|${h.preedit().replace(/[^a-z]/g, '')}`;
+      const typed = `${field.text}|${h.preedit()}`;
       const first = Typing.shown.candidates[0];
       Typing.clearRecent('Hour');
       h.settle();
       const cleared = `${field.text}|${h.preedit()}|${Typing.shown.candidates.length}`;
       h.close();
-      expect(typed).assertEqual('|smile');
+      expect(typed).assertEqual('|Unicode：smile');
       expect(cleared).assertEqual(`${first}||0`);
     }));
     // in an address the letters go in, as before any panel: baidu, not 百度
