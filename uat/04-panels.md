@@ -73,6 +73,7 @@
 - **操作**：再点 **符**，点"最近"分类。
 - **预期**："最近"里第一个是「★」。
 - **JVM**：`PanelUatTest.recentHasTheLastSymbolFirst`（点过「★」后"最近"里第一个是它）；设备上不跑。
+- **iOS**：`PendingInputHarnessTests.testNoRecentSymbolOfAPrivateField`：用户名、验证码、卡号框里点的符号不在"最近"里，原来的「★」还在；`testNoRecentSymbolOnceTheFieldIsSecret`：打字中途变成密码框，从那以后点的也不在。
 
 ### PAN-08 [P1] 符号面板的返回和 12/34
 - **前提**：B0，点 **符**。
@@ -229,6 +230,7 @@
   - `form_email` 是字母键盘；
   - `form_note` 和再点回的 `form_text2` 都是字母键盘（经过邮箱框时已经恢复原规则）。
 - **JVM**：`StickyNumbersUatTest.keptAcrossPlainFields`；设备上跑。
+- **iOS**：`StickyPadHarnessTests.testUnlockedTheyStayTillPutAway`（没锁：换到普通框还是数字键盘，收起再弹出是字母）。
 
 ### PAN-40 [P1] 恢复原规则的几种情况
 - **前提**：B0；testbed `form` 页、`types` 页。
@@ -278,6 +280,7 @@
   - （只在 JVM 上查）0.6.3 以前自己导入的数字键盘布局，返回旁边带单独的锁键（`role="lock"`）：点锁键照样锁上，锁键图标换成锁上的、读屏读「解锁」，再点解开。
   - （只在 JVM 上查）自己的数字键盘布局里 返回 右上角已有角标（比如上滑的快捷图标）时，小锁画在左上角；两个上角都有角标时锁画在左上角，那个角标不画。
 - **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；keyboard-scene `NumberPadsTest.locked返回WearsALockInItsCorner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`.theAppsLookTintsTheLockTheAccent`（默认主题小锁是强调色）、`.theLockTakesTheTopCornerLeftFree`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个；这三条不在 `uat.py jvm` 的结果里）；设备上跑。
+- **iOS**：`StickyPadHarnessTests`：第 1、2、3、5、6 步，经过密码框以后，从数字键盘打开符号面板点一个再回来；第 7–10 步手工（iPhone 不告诉键盘是哪个 App：离开过 App 以后，用过的那个框还锁着，点到别的框解开）。
 
 ### PAN-43 [P1] 锁着时：符号面板返回仍锁着，表情面板返回解开，终端框是字母
 - **前提**：B0；testbed `form` 页、`behavior` 页（页下面的 `terminal` 框，TYPE_NULL）。

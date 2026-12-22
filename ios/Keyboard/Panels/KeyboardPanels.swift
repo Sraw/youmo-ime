@@ -37,13 +37,18 @@ final class KeyboardPanels {
     private static var fold = BarFold()
 
     #if DEBUG
-    static func resetForTests() { fold = BarFold() }
+    static func resetForTests() {
+        fold = BarFold()
+        SceneView.numberPad = StickyPad()
+    }
     #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
     private var menu: CandidateMenu?
     private weak var shade: UIView?
     private var more: MorePanel?
+    // the candidates ⋯'s command opened it over: others shown, it gives way to them
+    private var moreOver: [UInt64]?
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
@@ -82,6 +87,7 @@ final class KeyboardPanels {
         }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
+        keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
         expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }
@@ -121,7 +127,7 @@ final class KeyboardPanels {
         #if DEBUG
         let t0 = Date()
         #endif
-        if keys.board != "Text" { keys.board = "Text" }
+        if keys.board != keys.beneath { keys.board = keys.beneath }
         let p = host.clipboard()
         clipboard = p
         lay(p)
@@ -139,7 +145,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -151,10 +157,12 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             update()
         }
     }
+
+    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -213,7 +221,7 @@ final class KeyboardPanels {
 
     /// Memory is short: the emoji let go of.
     func warned() {
-        if emoji.board != nil { keys.board = "Text" }
+        if emoji.board != nil { keys.board = keys.beneath }
     }
 
     func fingerDown() { emoji.fingerDown() }
@@ -293,6 +301,7 @@ final class KeyboardPanels {
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
         let look = PanelLook(colors: colors)
+        expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
     }
@@ -325,6 +334,8 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
+    private var barIdle: Bool { bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty }
+
     private func update() {
         toolbar.look = look
         offers.look = look
@@ -336,8 +347,8 @@ final class KeyboardPanels {
         } else if emoji.board != nil {
             bar.cover(emoji.tabs, alone: true)
         } else {
-            let idle = bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty
-            if !idle { closeMore() }
+            let idle = barIdle
+            if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
             bar.cover(idle ? (offers.isEmpty ? toolbar : offers) : nil)
         }
     }
@@ -384,6 +395,15 @@ final class KeyboardPanels {
     func toggleToolbar() {
         closeMore()
         toolbar.menuTapped()
+    }
+
+    /// ⋯'s tap whatever the bar shows, what is typed left as it is.
+    func togglePanel() {
+        guard more == nil else { return closeMore() }
+        remove(leaving: false)
+        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = keys.beneath }
+        moreOver = barIdle ? nil : bar.shown.list
+        showMore()
     }
 
     private func pressed(_ key: String) {
@@ -589,7 +609,9 @@ final class KeyboardPanels {
     private func showMore() {
         let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
                               closed: { [weak self] in self?.closeMore() })
+        let over = moreOver
         closeMore()
+        moreOver = over
         more = panel
         lay(panel)
     }
@@ -627,6 +649,7 @@ final class KeyboardPanels {
     private func closeMore() {
         more?.removeFromSuperview()
         more = nil
+        moreOver = nil
     }
 
     // MARK: 选键盘
@@ -687,6 +710,7 @@ final class KeyboardPanels {
 
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
+        expanded.looks(like: bar)
         expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.firstOutOfView)
         expanded.zones = zones()
         if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }

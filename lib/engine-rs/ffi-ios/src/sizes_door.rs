@@ -61,6 +61,8 @@ pub struct KeyboardRoom {
     pub bottom: f64,
     pub bar: f64,
     pub code: f64,
+    /// The candidates' line, the code row's share not in it: a row of the whole list's.
+    pub line: f64,
     /// The taller row would cost the keys their height: it stays thin, the syllables in the candidates' line.
     pub syllables_in_words: bool,
     pub compact: bool,
@@ -132,6 +134,7 @@ pub fn keyboard_room(
         bottom,
         bar,
         code,
+        line,
         syllables_in_words: syllables && !grows,
         compact: sizes.compact(),
     }

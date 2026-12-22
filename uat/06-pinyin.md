@@ -1018,6 +1018,7 @@
 - **操作**：点 j i a o s e，看候选栏；清空，点 u n v z i；清空，把 **候选字号** 依次调成最小、最大，各打一次 j i a o s e；横屏再打一次；打开悬浮候选窗再打一次。字号调回默认，竖屏打 j i a o s e 点 ⌄ 展开候选网格看「角色」那格；把 **候选词注音** 选「拼音」再看一次，候选字号最大时再看一次。**候选词注音** 仍是「拼音」，清空，打 u c h i c h u（彳 chi、亍 chu 拆「行」），看「行」。
 - **预期**：「角色」字的上方标着 jué sè，字体、颜色、居中和拼音注音一样，只是字小一些；它和旁边没有提示的候选字在同一条水平线上；候选栏的高度和不打字时一样，提示出现、消失时栏不跳。拆字出的「好」上方标 hǎo。字号最小时提示不小于 7sp，可能略碰到字顶。悬浮窗里每个候选一样高。码表的编码提示仍在候选右边。展开的网格里「角色」那格放得下上方的 jué sè，读音不截断、不和相邻格重叠（注音关、开拼音、字号最大三种都是）。拆出的「行」是多音字，开着注音时上方只标一个带调的读音 xíng，候选右边没有 `xing/hang` 这样的提示。
 - **JVM**：`CandidateHintsUatTest`（栏高、和旁边候选的基线一样、悬浮窗候选同高；浅色深色、竖屏横屏、14/20/28sp 的图）、`CandidateBarHeightTest.aHintsReadingFillsTheRoomBetweenItsBounds`；多音字的提示变成上方一个读音（按前面选定的字成词，否则最常见的）、`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走按词标）；展开网格的格宽按画出来的量 `GridReadingWidthTest.aWordWithReadingsIsMeasuredAsItIsDrawnInEachStyle`；设备上不跑。
+- **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirSizeIsTheBars`（字号 14、28，字宽和栏上一样、行高跟着变）；读音提示看图。
 
 ### PY-118 [P1] 笔画查字、拆字出的多音字只标一个读音，在字上方
 - **前提**：B0，**候选词注音** 选「拼音」。
@@ -1048,6 +1049,7 @@
 - **操作**：打 chun，点 ⌄ 展开候选，往后翻到有 䏝、䏰、䄝 的那页，截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 chun 翻到同一页。
 - **预期**：拼音下 䏝、䏰、䄝 上方是不带声调的 chun（它们的声调查不到：词典把它们收在 chun 下，声调表里没有这个读音），别的字照旧带声调（春 chūn、纯 chún）；每一行里所有字的底边在一条线上，没有哪个格子的字比旁边高；表情这种没读音的候选也和有读音的候选底边对齐。注音符号下这几个字不标（不带调的注音会被读成一声），字仍和旁边对齐；拆字、笔画查字出的这类字，注音符号下读音提示同样不标。悬浮候选窗（实体键盘）里没读音的候选（表情、「iPhone」这种英文）和有读音的一样高、底边对齐：看图（JVM 上悬浮候选窗只断言没读音的汉字「好」和有读音的「你」，表情、英文只在设备的图上看）。用户 2026-11-14 定。
 - **JVM**：app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 chun：拼音 䏝 是 chun、春 是 chūn；注音 䏝 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
+- **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirReadings`（拼音、注音都标，拼音时高一行）；没读音的和旁边对齐看图。
 
 ### PY-121a [P1] 候选词注音：Android 10 上悬浮候选窗里没读音的候选和别的对齐（输入测试台，手工）
 - **前提**：youmo29 模拟器（Android 10，API 29），B0-设置，手工做到（运行器做 B0 时要打开测试页，这台上打不开）：系统语言简体中文、竖屏、不接实体键盘；`uat/tools/uat.py packs --port <youmo29 的端口> --no-voice`（装 debug 包、设为当前键盘、导入文字包）；装过、用过的再按 uat/README.md「重置」那三条 adb 命令重置（不要 `pm clear`，它连资源包一起删）；打开幽默输入法应用，停在设置首页。再装好输入测试台（`ANDROID_SERIAL=<youmo29> ./gradlew :testbed:installDebug`，uat/TESTBED.md）；在 **通用输入** 里把 **候选词注音** 选「拼音」。PY-121 的测试页要 API 34+，在这台上打不开，所以这一遍用测试台、手工做。

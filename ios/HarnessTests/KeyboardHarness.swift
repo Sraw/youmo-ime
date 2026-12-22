@@ -221,6 +221,18 @@ final class KeyboardHarness {
         resetProcess()
     }
 
+    /// Something of the system's over the host app, the keyboard staying: LifecycleTable.overAndBack's first half.
+    func covered() {
+        NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+        settle()
+    }
+
+    /// And gone again.
+    func uncovered() {
+        NotificationCenter.default.post(name: .NSExtensionHostDidBecomeActive, object: nil)
+        settle()
+    }
+
     /// The host app to the home screen: LifecycleTable.homeAndBack's first half, the keyboard put away.
     func hostLeaves() {
         NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
