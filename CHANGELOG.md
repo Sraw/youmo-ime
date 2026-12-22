@@ -113,6 +113,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone：拼音打到一半时点符号、表情、颜文字，粘贴，或点左边一列的符号，它们跑到正在打的词前面（「★你」）；现在和安卓一样，先上屏第一个候选，再接上它（「你★」），每种输入法都是；邮箱、网址框里先上屏的是打的字母（baidu★）。打到一半在数字键盘上点数字是选候选，邮箱、网址框里则是打出这个数字（zhang1），`_`、`?` 这些符号也原样打出。英文下打开快速输入，打到一半点符号，也先上屏第一条。
 - iPhone：打字打到一半拉下控制中心、或弹出系统的提示再回来，打的拼音和候选还在，能接着打；以前全没了。回到桌面再回来还是清掉，密码框里打到一半的也清掉。
 - iPhone：用户名、验证码、银行卡号框里点过的符号，不再记进符号面板的「最近」；打字中途变成密码框的也一样。
+- iPhone：数字键盘能锁了：长按 **返回**，角上出来一把小锁，换到别的普通框、收起再弹出都还是数字键盘；不锁时，键盘没收起就换框也留着数字键盘，和安卓一样。从数字键盘打开符号面板，返回还是数字键盘。
 - iPhone：拖着宠物时被来电打断或收起了键盘，宠物不再停在那一帧、打字也不动。
 - 读不出来的自动备份，**清空学到的** 和 **全部清空** 现在都删掉；**全部清空** 还会删掉恢复时没读出来、另放一边的那份备份，和读不出来的「语音以后总是写」的词，删不掉会说一声；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
@@ -222,6 +223,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone: a symbol, emoji, kaomoji, paste or a mark from the left column put in with pinyin half typed went in before the word (★你). As on Android, the first candidate now goes in first and the symbol after it (你★), with every input method; in email and URL fields it is the letters typed (baidu★). A digit on the number pad with something half typed picks a candidate, but in email and URL fields it is typed (zhang1), as are marks like `_` and `?`. Quick input opened from English also puts its first entry in before a symbol.
 - iPhone: pulling down Control Center, or a system alert, with something half typed no longer drops it: the letters and candidates are there when you are back. Going to the home screen still clears them, and what is half typed in a password field is cleared too.
 - iPhone: symbols picked in user name, one-time code and card number fields are no longer kept among the recent ones, nor once a field turns into a password while you type.
+- iPhone: the number pad can be locked: hold **返回**, a small lock shows in its corner, and the pad stays for other ordinary fields and when the keyboard is put away and shown again. Unlocked, it stays from field to field while the keyboard is up, as on Android. The symbols opened from it go back to it.
 - iPhone: a pet being dragged when a call came in or the keyboard closed no longer stays frozen while you type.
 - **清空学到的** and **全部清空** both delete automatic backups that cannot be read now; **全部清空** also deletes a restored backup that could not be read and was set aside, and a list of words voice always writes that cannot be read, and says so if it cannot. Every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.

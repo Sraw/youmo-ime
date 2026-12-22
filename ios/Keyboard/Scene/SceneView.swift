@@ -78,10 +78,32 @@ final class SceneView: UIView {
             shift = "none"
             if board == "Symbol" { symbols.open() }
             panels?.boardChanged(board)
+            if ["Text", "Number"].contains(board), board != beneath {
+                beneath = board
+                Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+            }
             letGo()
             rebuild()
             if board == "Text" { lettersBack() }
         }
+    }
+
+    /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
+    private(set) var beneath = "Text"
+    /// 数字键盘 kept from field to field, and its lock: past this showing.
+    static var numberPad = StickyPad()
+
+    /// A field starts: the number board where it has one ([own]) or it was kept over a [plain] field.
+    func fieldStarted(plain: Bool, own: Bool, document: String?) {
+        let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document)
+        beneath = own || kept ? "Number" : "Text"
+        board = beneath
+    }
+
+    /// 返回 held on the number board.
+    func toggleNumberLock() {
+        Self.numberPad.toggleLock()
+        rebuild(force: true)
     }
 
     /// Each punctuation key's mark as the engine types it now (BaseKeyboard.keysPunctuation): what the keys, their
@@ -142,7 +164,8 @@ final class SceneView: UIView {
     private var shownSymbols: (category: Int, items: [String]) = (0, [])
     private var slotColors: [String: UInt32] = [:]
     // the symbol panel's lock: locked, it stays after a pick (SymbolPanel.returnsAfterPick)
-    private var locked = false
+    private var symbolsLocked = false
+    private var locked: Bool { board == "Number" ? Self.numberPad.locked() : symbolsLocked }
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
     private(set) var lists: [String: KeyList] = [:]
     private(set) var envJson = ""
@@ -636,7 +659,7 @@ final class SceneView: UIView {
             return
         }
         if send == "panel-lock" {
-            locked.toggle()
+            symbolsLocked.toggle()
             rebuild()
             return
         }
@@ -645,7 +668,7 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("layout:") || send == "panel-back" {
-            let to = send == "panel-back" ? "Text" : String(send.dropFirst("layout:".count))
+            let to = send == "panel-back" ? beneath : String(send.dropFirst("layout:".count))
             if layouts[to] != nil { board = to }
             return
         }
@@ -837,7 +860,7 @@ final class SceneView: UIView {
         if keepsRecent() { symbols.use(shown[j]) }
         typed(shown[j])
         // locked, the panel stays: the recently used are there to go to now
-        if locked { showCategories() } else { board = "Text" }
+        if locked { showCategories() } else { board = beneath }
     }
 
     // MARK: accessibility (VoiceOver, and the UI tests' `key-<name>`)

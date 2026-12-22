@@ -37,7 +37,10 @@ final class KeyboardPanels {
     private static var fold = BarFold()
 
     #if DEBUG
-    static func resetForTests() { fold = BarFold() }
+    static func resetForTests() {
+        fold = BarFold()
+        SceneView.numberPad = StickyPad()
+    }
     #endif
     private let toolbar = Toolbar(fold: KeyboardPanels.fold)
     private let offers = BarOffers()
@@ -124,7 +127,7 @@ final class KeyboardPanels {
         #if DEBUG
         let t0 = Date()
         #endif
-        if keys.board != "Text" { keys.board = "Text" }
+        if keys.board != keys.beneath { keys.board = keys.beneath }
         let p = host.clipboard()
         clipboard = p
         lay(p)
@@ -216,7 +219,7 @@ final class KeyboardPanels {
 
     /// Memory is short: the emoji let go of.
     func warned() {
-        if emoji.board != nil { keys.board = "Text" }
+        if emoji.board != nil { keys.board = keys.beneath }
     }
 
     func fingerDown() { emoji.fingerDown() }
@@ -395,7 +398,7 @@ final class KeyboardPanels {
     func togglePanel() {
         guard more == nil else { return closeMore() }
         remove(leaving: false)
-        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = "Text" }
+        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = keys.beneath }
         moreOver = barIdle ? nil : bar.shown.list
         showMore()
     }

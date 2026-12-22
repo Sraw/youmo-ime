@@ -226,6 +226,7 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func hostLeaves(_ note: Notification) {
         let background = note.name == .NSExtensionHostDidEnterBackground
         life(background ? "hostDidEnterBackground" : "hostWillResignActive")
+        hostAway = true
         panels.hostLeaves(background: background)
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
@@ -257,6 +258,7 @@ final class KeyboardViewController: UIInputViewController {
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
         life("hostDidBecomeActive")
+        hostAway = false
         guard view.window != nil else { return }
         turn.run { [weak self] in
             guard let self, !self.anotherField(), self.fieldLeft else { return }
@@ -279,6 +281,8 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillAppear")
         debugProxy.start()
         #endif
+        // here and not as it is put away: the last controller may hear of that after this one's field started
+        SceneView.numberPad.hidden()
         turn.run { [weak self] in self?.startField() }
         pet?.shown(true)
     }
@@ -324,6 +328,8 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillDisappear")
         debugProxy.stop()
         #endif
+        if hostAway { SceneView.numberPad.hostLeft() }
+        hostAway = false
         keys.leaves()
         pet?.shown(false)
         Typing.shared.logPanics()
@@ -644,6 +650,8 @@ final class KeyboardViewController: UIInputViewController {
     private var traits: FieldTraits { FieldTraits(proxy) }
     /// The field ended as the host left, the keyboard staying.
     private var fieldLeft = false
+    /// The host told that it leaves, not yet that it is back.
+    private var hostAway = false
 
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
     /// emoji or symbols stay open.
@@ -667,7 +675,9 @@ final class KeyboardViewController: UIInputViewController {
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
-        if !again { keys.board = t.numbersFirst ? "Number" : "Text" }
+        if !again {
+            keys.fieldStarted(plain: t.kind == "text" && !t.password, own: t.numbersFirst, document: field?.document?.uuidString)
+        }
         keys.letterCase = Shared.letterCase
         sizing?.read()
         keys.hands.show()
