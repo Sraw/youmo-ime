@@ -44,6 +44,33 @@ class LexiconUatTest {
         assertTrue("$c", c.indexOf("橙味") in 2..4)
     }
 
+    // lexicon/remove.tsv, readings.tsv and misreadings.tsv: a row a kind of case
+    @Test
+    @Uat("PY-363")
+    fun wrongFormsAreGoneAndTheirCodesGiveTheRightOnes() {
+        val pinyin by lazy { EngineReplay() }
+        // the wrong form may still be put together from its characters, after it
+        fun EngineReplay.gives(keys: String, right: String) = assertEquals(keys, right, typed(keys).firstOrNull())
+        assertRows(
+            listOf(
+                "a typo once first at its code" to { assertFalse("自已" in pinyin.typed("ziyi").take(5)) },
+                "a typo of another code, which now gives the right form" to { pinyin.gives("cuobujifang", "猝不及防") },
+                "a reading put right" to { pinyin.gives("xuefolan", "雪佛兰") },
+                "a word read two ways, by either" to { listOf("gana", "jiana").forEach { pinyin.gives(it, "戛纳") } },
+                "五笔: the table's own typo, its right form at its own code" to {
+                    with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+                        assertFalse("拚搏" in typed("rcrg"))
+                        assertTrue("拼搏" in typed("rurg"))
+                    }
+                },
+                "五笔拼音: its pinyin entries too" to {
+                    with(EngineReplay(im = InputMethodCatalog.WUBI_PINYIN)) { assertFalse("丰富多采" in typed("fengfuduocai")) }
+                },
+            ),
+            { it.first },
+        ) { it.second() }
+    }
+
     // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
     // fewer come first than the same engine has with no such cuts (468 and 470, of the 573 then here), but for the sentences
     // of a pair read and left cut (`cut`)

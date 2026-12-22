@@ -633,6 +633,12 @@
 - **预期**：`fendi` 是「粉底、芬迪、坟地」：新词加了一点分，排到不常用的同音词前面。`chengwei` 前两个照旧是「成为、称为」，新词「橙味」在它们后面：常用得多的词还在前。「为什么排在这」写"词库自带的顺序"，不分新词、常用词。
 - **JVM**：`LexiconUatTest.newWordsGoAmongTheCommonOnesALittleAhead`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-363 [P1] 错字词没有了，它的编码给出对的词
+- **前提**：B0，没有学过词。
+- **操作**：依次打 z i y i、c u o b u j i f a n g、x u e f o l a n、g a n a、j i a n a，每次看完删掉；切到五笔 86 打 r c r g、r u r g；切到五笔拼音打 f e n g f u d u o c a i。
+- **预期**：`ziyi` 的前五个里没有「自已」，后面几个的第一个依次是「猝不及防」、「雪佛兰」、「戛纳」、「戛纳」。错的写法还可能由单字拼出来，排在后面。五笔 `rcrg` 没有「拚搏」，`rurg` 有「拼搏」；五笔拼音里没有「丰富多采」。
+- **JVM**：`LexiconUatTest.wrongFormsAreGoneAndTheirCodesGiveTheRightOnes`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
 ### PY-72 [P1] 不再联想（前文是模型切出的最后一词：整词选的「你好」可能记在「好」后面）
 <!-- learning: U-72 -->
 - **前提**：B0。点 n i h a o 空格，记下联想里一个词 B。

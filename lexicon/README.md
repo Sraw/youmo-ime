@@ -13,11 +13,11 @@ put before a curator again. In December 2026 `add.tsv` holds 73,185 words, `reje
 |---|---|
 | `add.tsv` | `word  reading  kind  date  note`: goes in the `new` layer, read as written |
 | `reject.tsv` | `word  kind  date  note`: never goes in; one no dictionary holds is taken out of the model and the last `words-*` pack too when pinyin.data is compiled |
-| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out, of the model too, when pinyin.data is compiled |
+| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) or of a code table's own that should not be there: left out of pinyin.data, of the model and of every code table when they are compiled (never a single character). A typo or variant's note names the word meant |
 | `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side next to each other, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined`, `alone` and `after` lines, `after` for the last two of three words). The rules are broad, with no exception in them: `youmo-dict pinyin … --cut <out.tsv>` writes every pair they cut, the commonest first (`word  next  times in 1e9 words  why  example  example`; why: a `line`, an `after` one, an `alone` word, a `coarse` one, or `spelt`, the two make one), to be read |
 | `together.tsv` | `word  next`, or three words: what the rules cut, read and found to have a plain use; kept whatever they say, a pair with its n-grams of three words whose other pair is not cut. Compiling fails and names what does nothing in either file (a word the model has not, an `after` word that cuts nothing, a pair no rule cuts): take it out. `engine-data.sh` passes `--idle`, so a new model's go to `out/idle.tsv` instead, to be taken out once the app pins it. `lib/ime-eval/data/pinyin-near-vulgar.tsv` is the last check: LexiconUatTest holds how many of its plain sentences come first |
-| `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead |
-| `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all |
+| `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead. A word the dictionary lacks goes in too, in the base layer: only for the right form of one `remove.tsv` takes out, any other new word is `add.tsv`'s |
+| `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all. A misreading may also be the code a wrong form was typed under before it was taken out (霎那 gone, sha'na gives 刹那). Where the misreading is how most people type the word and other words would come before it at a tenth (挖角 wa'jiao, 剥开 bo'kai), both readings go in `readings.tsv` instead, as likely as each other; where libime has both already (模板, 主角), the word is left as it is |
 | `tones.tsv` | `word  reading  date  note`: a word whose tones the downloaded lists give wrongly (the wrong one of a polyphone's tones), its reading with tones as in `misreadings.tsv`; compiled into pinyin.data's tones after those lists, before `misreadings.tsv`'s readings; never taken from `lib/ime-eval/data/readings/chat.tsv` (the test set). No 轻声 (the user, 2026-11-02): pinyin.data reads a word's neutral tone, a list's or a line's, as its character's usual tone (东西 dōng xī), so a line only for a 轻声 has no use; a character whose usual tone is the neutral one (的, 吗, 们) keeps it |
 | `stroke-order.tsv` | `字  shapes  note`: a character's stroke order as the mainland writes it (《现代汉语通用字笔顺规范》), each stroke by its shape as Unicode's CJK Strokes block names it (`P P S H H SG`; the table in the file's head, with each shape's kind, 1 横 2 竖 3 撇 4 点 5 折), for its card, stroke input and the stroke filter; kept by hand, first taken from cnchar (MIT, its notice in the file's head); its last 898 lines (the 通用规范汉字表's characters cnchar lacked) were built from their parts' shapes by `tools/stroke_kinds.py --shapes`, LGPL-3.0 as part of the stroke table. The build (`youmo-dict charinfo`) fails on an order whose strokes are not as many as Unihan's kTotalStrokes, or whose kinds are none of rime-stroke's orders of the character, unless its `note` says why (范: Unihan counts Taiwan's 艹, 4 strokes), and on a note where there is nothing to say why of (a note is not the line's history: git keeps that). A wrong order is corrected in place. Its shapes were made from cnchar's letters by `tools/stroke_shapes.py`, a run of which now shows by a diff what was corrected by hand |
 | `stroke-kinds.tsv` | `字  kinds  how`: one order for each character 笔画 types that `stroke-order.tsv` lacks (rime-stroke's of the BMP and the rest of the 通用规范汉字表's 8,105, 196 of them past the BMP), by its strokes' kinds (`h s p n z`; 提 横, 竖钩 竖, 捺 点), the mainland's way; `how` says where it came from (`rime-mainland` 11,058, `parts` 2,314, `rime-first` 6,653). Made by `tools/stroke_kinds.py` from rime-stroke (LGPL-3.0, at the commit in the file's head), kfcd/chaizi's chaizi-jt.txt (CC BY 3.0) and Unihan 17.0.0 (Unicode-3.0), with `stroke-order.tsv`; kept by hand from then on: a wrong order is corrected in place, a character given its shapes moves to `stroke-order.tsv`. With `stroke-order.tsv` it is `engine/stroke.data`, the one stroke table |
@@ -39,7 +39,8 @@ use it; and, however frequent, porn, prostitution, gambling and its sites' names
 coin adverts, a brand only its adverts name: 日皮视频, 一肖), `obscure` (a name or term an ordinary reader has not seen
 or does not know, or so rare that it would push out a common word under the same reading: 外呼, 学情, 数智; of the Latin words, one nobody
 types inside Chinese: SBS, ZZZ, a person's name, an English word that is no loanword), `case` (a
-Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
+Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi), `variant` (an old, traditional
+or Hong Kong and Taiwan spelling of a word the standard writes otherwise: 什麽, 活著, 帐号, 缘份).
 
 ## How a candidate is judged
 
@@ -139,7 +140,7 @@ Every release's code tables (五笔, 二笔, 自然码 ...) take the words of pi
 pack alike, coded by each table's 组词规则 (`youmo-dict table --words --pinyin`, `Table::add_words`); and so whenever new
 words are added or a pack is settled into the base dictionary, the tables are compiled again by the same rule,
 decided 2026-10-06 on measurements of 五笔 86 (share of words typed, weighted by use) and since changed to keep
-every word the table ships:
+every word the table ships but those of `remove.tsv`:
 
 - Under each code of the longest length, the commonest first (the model's unigram, or the pack's score), so
   space commits what is most likely meant. `youmo-eval`'s `table <wbx.data> data/pinyin.tsv --preset wubi`
@@ -147,7 +148,8 @@ every word the table ships:
   set and tool build for both): 83.5% of the text's words are typed first (21.9% committed by themselves, 16.2% by
   the next key), against 84.0% (24.6%, 15.1%); of the table's entries, 49.5% are first and 93.9% on page one,
   against 49.4% and 93.6%.
-- An entry the table ships never goes, only moves by use: under 五笔's `wqvb`, 您好, added, comes before the
+- An entry the table ships goes only when `remove.tsv` lists it (`Table::leave_out`: whatever its code, 五笔拼音's
+  pinyin entries too), as a typo or a broken piece is no use to a table either; else it only moves by use: under 五笔's `wqvb`, 您好, added, comes before the
   table's 你好. A code with two candidates or more does not commit by itself; one with a single candidate does
   (唯一自动上屏).
 - A word added less than a tenth as common as the commonest of its code's others (characters, words not new)
