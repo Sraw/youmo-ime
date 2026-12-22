@@ -930,7 +930,7 @@
   function hiddenOf(r) {
     const hidden = r.cells.filter((c) => !isShown(c));
     if (!hidden.length) return null;
-    return h('p', { className: 'when' }, '现在不出现的键：', ...hidden.map((c) => button((LE.labelParts(c.a.label).arg || c.a.id), () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '') })));
+    return h('p', { className: 'when' }, '现在不出现的键：', ...hidden.map((c) => button(/[{}]/.test(LE.labelParts(c.a.label).arg) ? c.a.id : LE.labelParts(c.a.label).arg || c.a.id, () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '') })));
   }
 
   function rowTab(p) {

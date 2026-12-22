@@ -40,6 +40,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 #saved-panel summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
 #saved-panel ol { margin: 0 0 10px; padding-left: 1.4em; }
 #saved-panel li { margin: 6px 0; }
+.when button { margin: 0 4px 4px 0; }
 .when { margin: 4px 0; font-size: 12px; color: var(--muted); flex-basis: 100%; }
 #preview-stale { margin: 0; font-size: 12px; text-align: center; }
 /* the scroll columns over the preview: the canvas's own box, each column scrolling its items */
