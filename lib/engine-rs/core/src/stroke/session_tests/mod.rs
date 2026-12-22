@@ -646,6 +646,7 @@ fn a_parts_whole_character_held_gives_its_place_in_a_new_word_to_the_next() {
     }));
 }
 
+// @Uat("TBL-87")
 #[test]
 fn a_demoted_character_goes_to_the_second_page_till_its_converted_form_is_pinned() {
     // shown 乵, learned as 丨

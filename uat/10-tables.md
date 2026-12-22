@@ -38,19 +38,19 @@
 - **预期**：打 eaaa 时编码行是 `eaaa`，没有候选，不上屏；点 q 后 eaaa 被丢掉，只剩 q 的候选（「起」在第一个），框里没有字母。
 - **JVM**：`TablesUatTest.anEmptyCodeIsDroppedByTheNextKey`（:lib:ime-eval:uatTest，真数据）（二笔 eaaa 没有候选、不上屏，点 q 后只剩 q，「起」第一）；设备上不跑。
 
-### TBL-06 [P1] [共用] 编码提示
+### TBL-06 [P1] 编码提示
 - **前提**：B0-五笔（五笔默认开提示）。
 - **操作**：点 w。
 - **预期**：候选旁边显示每个字还要按的键（例如「代」旁边是 a：代的简码是 wa；「你」不在 w 的第一页）。
 - **JVM**：`TablesUatTest.codeHintsByDefault`（:lib:ime-eval:uatTest，真数据）（w 的候选旁有编码提示，「代」旁是 a）；设备上不跑。
 
-### TBL-07 [P1] [共用] 关掉编码提示
+### TBL-07 [P1] 关掉编码提示
 - **前提**：B0-设置，添加五笔，五笔设置里关掉 **显示编码提示**。
 - **操作**：回测试页切到五笔，点 w。
 - **预期**：候选旁没有编码。
 - **JVM**：`TablesUatTest.codeHintsOff`（:lib:ime-eval:uatTest，真数据）（关掉提示后候选旁没有编码）；设备上不跑。
 
-### TBL-08 [P1] [共用] 五笔 z 键拼音反查
+### TBL-08 [P1] 五笔 z 键拼音反查
 - **前提**：B0-五笔。
 - **操作**：点 z，再点 n i。清空，点 z w o d e，选「我」（编码行「我de」），把光标移到「我」后面点 ⌫，再把光标移回最后，点一下 ⌫。
 - **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。第一下 ⌫ 只撤销「我」这次选择，编码行又是 wo de；移回最后的那一下只删掉 e，剩 wo d。
@@ -131,7 +131,7 @@
 - **预期**：菜单里有 **屏蔽**，没有 **固定首位**；屏蔽后反查 ni 没有「你」（全拼里也没有）；恢复后又有。
 - **JVM**：Rust `a_word_looked_up_is_blocked_by_the_pinyin_that_found_it`（屏蔽交给拼音）、`cargo test` 的金样 `lib/engine-rs/parity/engine`（菜单给哪几项、屏蔽的范围）；设备上跑过（2026-11-08，emulator-5574）。
 
-### TBL-18 [P1] [共用] 二笔的 [ 拼音反查
+### TBL-18 [P1] 二笔的 [ 拼音反查
 - **前提**：B0-二笔（添加"二笔"并切到它）。
 - **操作**：用长按某个字母键弹出的字符打出 `[`（哪个键有它见 **按键 → 按键字符和快捷键**；没有就先给 p 键加上 `[`），再点 n i。
 - **预期**：候选是读 ni 的字，旁边显示二笔编码。
@@ -235,7 +235,7 @@
 - **预期**：紧凑时键上是键名（G 王、F 土……），和选「键名」时一样：字母在右上角，快捷键标记也照键名的规则画；长按 G 弹出的是平常的字符，不是字根大图；A 上滑照样全选。改回标准后又是全部字根，设置里一直是「全部字根」。设置里「全部字根」这一项写着紧凑时显示键名。
 - **JVM**：`TablesKeysUatTest.wubisAllRootsAreItsNamesAtCompact`（紧凑时和键名一样、长按不是字根、回到标准是全部字根，Roborazzi 金图）+ ime-core `TableKeyboardTest.atCompactAllTheRootsAreShownAsTheirNames`；设备上不跑。
 
-### TBL-53 [P1] [共用] 五笔、仓颉候选长按：读音按词典最常见读法，仓颉繁体字按简体读，候选旁的编码提示不变
+### TBL-53 [P1] 五笔、仓颉候选长按：读音按词典最常见读法，仓颉繁体字按简体读，候选旁的编码提示不变
 - **前提**：B0，五笔。
 - **操作**：打 tadd，长按「长大」，点读音行；切到仓颉，打一个繁体字，长按。
 - **预期**：读音行「长大　zhǎng dà」，词卡照常；仓颉的繁体字按简体字的读音；候选旁的编码提示和长按前一样。
@@ -369,7 +369,7 @@
 - **预期**：列表里写「98 版（需要文字包 v2）」，点了提示「98 版需要文字包 v2」，仍是 86 版。恢复后 **版本** 下面写着「98 版（需要文字包 v2）」，五笔先按 86 版打（trnt 出「我」）；导入 v2 后不用再改设置，trny 出「我」。
 - **JVM**：app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项、没有 98 码表时拒绝）、`EngineBridgeTest.wubi98ReachesTheEngineOnlyWithItsTables`（没有 98 码表时引擎打 86 版）+ ime-core `InputMethodCatalogTest.aTextPackHas98WithBothItsTablesOnly`（按文件列表判断）；设备上手工跑（要 v1、v2 两个文字包和一份备份）。
 
-### TBL-82 [P1] [共用] 98 版的 z 拼音反查，提示的是 98 版编码
+### TBL-82 [P1] 98 版的 z 拼音反查，提示的是 98 版编码
 - **前提**：B0-五笔，文字包 v2 以上，**版本** 选 98 版。
 - **操作**：点 z n i a n，看「年」旁的编码；选它。
 - **预期**：「年」旁写 `tgj`（86 版时写 `rh` 开头的 86 码）；选了上屏「年」，按全拼学。
@@ -397,13 +397,13 @@
 - **前提**：B0-五笔。
 - **操作**：打一个有好几个重码的编码（如 `aaaa`），长按第一个候选 A 选 **往后排**；看候选栏，按空格；再打同一编码，展开点 A；再打同一编码。最后打另一个编码、打 `z` 拼音反查，长按候选看菜单。
 - **预期**：往后排后 A 排到第一页后面（重码不满一页时排最后），空格上屏的是新的第一个；点 A 上屏 A，之后 A 回到第一个。只管这个编码：别的编码不受影响；含万能键 `z` 的、拼音反查出的候选菜单里没有 **往后排**。
-- **JVM**：`DemoteUatTest.tablesAndStrokesDemoteTillPicked`；设备上不跑。
+- **JVM**：`DemoteUatTest.tablesAndStrokesDemoteTillPicked`、`DemoteUatTest.underThoseKeysAloneTheRestMovesUpAndAPickPutsItFirstAgain`、`DemoteUatTest.aWildcardOrALookupOffersNoDemoting`；设备上不跑。
 
 ### TBL-87 [P1] [共用] 笔画往后排
 - **前提**：B0-笔画。
 - **操作**：打 丨乛（`sz`），长按第一个候选 A 选 **往后排**；看候选；再打 丨乛，展开点 A；再打 丨乛。然后工具栏 ⋯ 里点 **简繁** 切到繁体，打 台 的笔画 乛丶丨乛一（`znszh`），长按「臺」选 **往后排**；展开找到它，长按选 **固定首位**；再打一次，长按「臺」看菜单。最后点 **简繁** 切回简体。
 - **预期**：A 排到第一页后面，第一页其余往前补；再打一样；点了 A 以后 A 回到第一个。含通配的笔画没有 **往后排**。繁体时往后排的「臺」固定首位后排第一，再打仍第一，长按菜单里没有 **取消往后排**（固定就解除了往后排）。
-- **JVM**：`DemoteUatTest.tablesAndStrokesDemoteTillPicked`；设备上不跑。
+- **JVM**：`DemoteUatTest.tablesAndStrokesDemoteTillPicked`、`DemoteUatTest.underThoseKeysAloneTheRestMovesUpAndAPickPutsItFirstAgain`、`DemoteUatTest.aWildcardOrALookupOffersNoDemoting`；设备上不跑。
 
 ### TBL-89 [P1] 并入基础词库的词，五笔打满四码时排在码表自己的词后面
 - **前提**：B0-设置，按 WD-09 的做法把 `dict-words.txt` 并入「基础词库」；添加五笔，回测试页切到五笔。

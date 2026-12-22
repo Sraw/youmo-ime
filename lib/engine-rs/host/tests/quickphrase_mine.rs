@@ -129,6 +129,7 @@ fn a_digit_with_nothing_typed_is_typed_not_picked() {
     assert!(r.commits().is_empty());
 }
 
+// @Uat("QU-23")
 #[test]
 fn tapping_mine_commits_it_whole_as_it_is_and_puts_it_first() {
     let book = book_of(vec![gh(), addr()]);

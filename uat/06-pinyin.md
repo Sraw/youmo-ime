@@ -162,7 +162,7 @@
 - **预期**：第一次首选是 ni 的字（「你」一类），第二次是 bi 的字（「比」「必」一类）；正中时和以前一样按整句判断。A 点在最靠 SD 的右边上时也读成 SD 左半边的 s：「洒」「撒」一类（sa）出现在候选里，da 的字不比 sa 的靠前。L 键点在哪都只是 l。双拼 18 键不分哪一半，候选和点在正中一样。快速输入里点 BN 右半边打出的是 n。
 - **JVM**：`GroupedKeyboard18Test.pinyinsTapGoesWithWhereItFellAndShuangpinsIsTheCodeAlone`（拼音 18 键每个键都发带落点的码，双拼 18 键只发码）、Rust `the_eighteen_keys_weigh_the_letters_of_the_key_slipped_to_by_where_the_tap_fell`（按偏到两字母键上也按落点分字母）、Rust `a_key_of_one_letter_has_its_place_for_a_slip_from_it_alone`（从单字母键按偏过去也看落点；L; 只是 l）、Rust `a_slip_reads_the_half_of_the_key_slipped_to_nearest_the_tap` 和 `a_slip_up_or_down_goes_by_where_across_the_key_the_tap_fell`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
 
-### PY-18 [P1] [共用] 常读错的词按错的读音打，候选上方标出正确读音
+### PY-18 [P1] 常读错的词按错的读音打，候选上方标出正确读音
 - **前提**：B0。
 - **操作**：点 j i a o s e；清空，点 x x x u e z（简拼加半个字）。
 - **预期**：候选里有「角色」，字的上方一字一音标着 jué sè；第二次候选里有「莘莘学子」的话，上方标着 shēn shēn xué zǐ。
@@ -241,7 +241,7 @@
 - **预期**：勾着时前 30 个候选里有「自己」（长按选的 ㄓ 也读成 ㄗ）；取消勾选后没有。
 - **JVM**：`FuzzyUatTest.aZhuyinSymbolLongPressedReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，按键盘长按发的符号码）；设备上不跑。
 
-### PY-24 [P1] [共用] u 开头按笔画查字
+### PY-24 [P1] u 开头按笔画查字
 - **前提**：B0。
 - **操作**：点 u h s p。
 - **预期**：候选里有「才」「本」「村」等，字的上方标着带声调的读音。
@@ -499,7 +499,7 @@
 
 ## 拆字、表情候选、自带短语、滑行
 
-### PY-44 [P1] [共用] 拆字：u 后打各部分的拼音
+### PY-44 [P1] 拆字：u 后打各部分的拼音
 - **前提**：B0。
 - **操作**：点 u n i u n i u n i u；看候选；点 ⌫ 删光，点 u j i n j i n j i n。
 - **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。那几种键盘上点了 U 又没打部件、直接按空格上屏「U」的，再退格删掉它，前面选的字照样算用过（只在 JVM 上断言）。
@@ -1020,7 +1020,7 @@
 - **JVM**：`CandidateHintsUatTest`（栏高、和旁边候选的基线一样、悬浮窗候选同高；浅色深色、竖屏横屏、14/20/28sp 的图）、`CandidateBarHeightTest.aHintsReadingFillsTheRoomBetweenItsBounds`；多音字的提示变成上方一个读音（按前面选定的字成词，否则最常见的）、`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走按词标）；展开网格的格宽按画出来的量 `GridReadingWidthTest.aWordWithReadingsIsMeasuredAsItIsDrawnInEachStyle`；设备上不跑。
 - **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirSizeIsTheBars`（字号 14、28，字宽和栏上一样、行高跟着变）；读音提示看图。
 
-### PY-118 [P1] [共用] 笔画查字、拆字出的多音字只标一个读音，在字上方
+### PY-118 [P1] 笔画查字、拆字出的多音字只标一个读音，在字上方
 - **前提**：B0，**候选词注音** 选「拼音」。
 - **操作**：点 u z（第一笔是折的字），看候选里的「了」「能」；清空，点 u c h i c h u（彳亍拆「行」），看「行」；清空，点 y i n u c h i c h u，点「银」，看「行」。
 - **预期**：「了」上方是 le，「能」上方是 néng，拆出的「行」上方是 xíng，先选了「银」以后的「行」上方是 háng；每个多音字只标一个带调的读音，在字的上方，和单音字（也 yě、好 hǎo）一样；候选右边没有 le/liao、neng/nai、xing/hang 这样用「/」连起来的读音（用户 2026-11-06 截图里的问题）。
@@ -1032,7 +1032,7 @@
 - **预期**：ㄇ（a 的位置）、ㄏ（c）、ㄌ（x）、ㄒ（v）、ㄈ（z）、ㄗ（y）的左上角（**滑动图标位置** 里下滑的默认）画着全选、复制、剪切、粘贴、撤销、重做的图标，别的键没有；ㄇ 下滑全选；ㄋ 没有快捷键，下滑打出 ㄋ。**按键 → 按键字符和快捷键** 的「注音全键盘」页能改。
 - **JVM**：`ZhuyinShortcutsUatTest.dachensKeysTakeTheFullKeyboardsShortcutsByPlace`、`ZhuyinKeyboardTest.theSymbolKeysAreNamedForTheirShortcuts`；设备上不跑。
 
-### PY-113 [P1] [共用] 多音字按所打的读音注音
+### PY-113 [P1] 多音字按所打的读音注音
 - **前提**：B0，**候选词注音** 选「拼音」。
 - **操作**：打 h a n g，看「行」上方；清空，在 **通用输入** 的 **在键上划** 里选 **笔画筛选**，打 h a n g 再在键盘上画一撇（「行」的第一笔），「行」留在候选里，看「行」上方；清空，把 **候选词注音** 换成「注音」，再打 h a n g。
 - **预期**：三次「行」上方都是 háng（注音是 ㄏㄤˊ），从不是 xíng（ㄒㄧㄥˊ）。
@@ -1100,7 +1100,7 @@
 - **预期**：第一行是「行　háng / xíng…」（打的读音在前）；点开是和手写一样的完整字卡（读音、例词、部首、笔画、拆字、笔顺），háng 在第一行，下面 **上屏**、**复制**，再下面菜单项照旧。
 - **JVM**：app `CandidateMenuUatTest.aHeldCharacterOpensToItsFullCard`；设备上不跑。
 
-### PY-127 [P1] [共用] 错音打的词：jiaose 出的「角色」读音行是 jué sè，和候选栏标的一样
+### PY-127 [P1] 错音打的词：jiaose 出的「角色」读音行是 jué sè，和候选栏标的一样
 - **前提**：B0，「普通文本」框；**候选词注音** 关。
 - **操作**：打 jiaose，长按「角色」。
 - **预期**：读音行是「角色　jué sè」（真读音，不是打的 jiao se），和候选栏上方的提示一样。
@@ -1118,13 +1118,13 @@
 - **预期**：第一行是这个词的读音行，点开是词卡；下面 **不再联想**、**屏蔽** 照旧。
 - **JVM**：app `CandidateMenuUatTest.aPredictionHasItsReadingLineOverItsLines`（读音行在不再联想、屏蔽上面）；设备上不跑。
 
-### PY-130 [P2] [共用] 查不到声调的字：拼音样式写 chun（不带调），注音样式留空，字卡第一行是 chun
+### PY-130 [P2] 查不到声调的字：拼音样式写 chun（不带调），注音样式留空，字卡第一行是 chun
 - **前提**：B0，「普通文本」框。
 - **操作**：打 chun，展开候选找到「䏝」，长按它；点读音行。
 - **预期**：读音行是「䏝　chun / …」（不带调）；字卡第一行是 chun；注音键盘上读音行不写注音。
 - **JVM**：`WordCardUatTest.theExamplesReadAsTheDesignHasThem`（真数据）；设备上不跑。
 
-### PY-131 [P1] [共用] 繁體输出下长按「銀行」也出词卡，字是銀、行，读音 yín háng；手写的字也有字卡了
+### PY-131 [P1] 繁體输出下长按「銀行」也出词卡，字是銀、行，读音 yín háng；手写的字也有字卡了
 - **前提**：B0，「普通文本」框；简繁切换到繁体。
 - **操作**：打 yinhang，长按「銀行」，点读音行；切到手写，写一个字，长按它。
 - **预期**：读音行「銀行　yín háng」，词卡里是銀、行两行，部首按繁体字（銀 金）；手写的字长按直接是字卡（以前繁体输出时没有）。
@@ -1248,11 +1248,11 @@
 - **预期**：每次框里只有点的那个词，编码行收起，不留 `hao`。
 - **JVM**：Rust `another_reading_of_a_glide_replaces_it_wherever_the_cursor_is`。
 
-### PY-366 [P2] [共用] 候选词注音：小女儿、幸运儿的「儿」读 ér，孙女儿、哪儿照旧是儿化
+### PY-366 [P2] 候选词注音：小女儿、幸运儿的「儿」读 ér，孙女儿、哪儿照旧是儿化
 - **前提**：B0-拼音，**候选词注音** 选拼音。空框。
 - **操作**：依次打 xiaonver、xingyuner、shiguanyinger、sunnver、naer，看候选上的注音；长按「小女儿」看词卡。
 - **预期**：小女儿 xiǎo nǚ ér、幸运儿 xìng yùn ér、试管婴儿 shì guǎn yīng ér；孙女儿 sūn nǚ r、哪儿 nǎ r。词卡和候选上的一样。
-- **JVM**：Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。
+- **JVM**：`WordCardUatTest.aWordAChildWordEndsIsReadErOnTheBarAndTheCard`（:lib:ime-eval:uatTest，真数据）；Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。
 
 ### PY-368 [P2] 几个词连成的词，声调跟着里面的词
 - **前提**：B0-拼音，**候选词注音** 选拼音；装的是新的文字包。空框。
