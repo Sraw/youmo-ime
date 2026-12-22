@@ -640,7 +640,9 @@ short pieces a line, not every piece of it.
   log10), added to the character's one frequency in the model, which knows no readings: `LatticeBuilder` puts it on the
   arc, `PinyinDecoder` adds the model's score after the text before, and the characters of a syllable come in that
   order (`youmo-dict` stores each syllable's words by the two summed). The sentence models then put one of the best five first,
-  by the character alone: a rare reading of a common character must weigh well under those before it, not just under.
+  by the character alone: a rare reading of a common character may need a weight that leaves it out of the five (着 zhuo).
+  The weights' codebook is fitted to those the dictionaries list, corrected or not, so a correction moves no other
+  word's weight.
 - **Tones** (`engine/reading/`, the tones sections of `pinyin.data`, `ToneTable`): each character
   read as a syllable has a usual tone and the tones it may have (Unihan's, the likeliest list first;
   a character alone in `lexicon/tones.tsv` sets its usual one, 谁 shéi); a word whose tones are not

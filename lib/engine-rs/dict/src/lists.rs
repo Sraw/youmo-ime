@@ -156,6 +156,7 @@ impl Dictionary {
                 Some(w) => java_float(w).ok_or_else(|| format!("bad weight \"{w}\""))?,
                 None => 0.0,
             };
+            into.listed(weight);
             let word = f[0].to_string();
             let one = is_char(&word);
             let misread = self.misread.get(&word);
@@ -386,6 +387,35 @@ mod tests {
             .collect();
         out.sort();
         Ok(out)
+    }
+
+    #[test]
+    fn correcting_a_characters_reading_leaves_every_other_weight() {
+        // more weights than the codebook has places
+        let text: String = (0..900).map(|i| format!("{} yi -{}\n", han(i), 0.001 * (i * i) as f32)).collect();
+        let weights = |chars: &str| {
+            let mut into = PinyinBuilder::new(&["base".into()]).unwrap();
+            into.model.unigram("<unk>", -6.0, 0.0).unwrap();
+            let mut d = dictionary("", "", "", chars).unwrap();
+            d.read(&text, "t", &mut into).unwrap();
+            d.corrected(&mut into).unwrap();
+            let bytes = into.build(&[]).unwrap();
+            let data = youmo_engine::PinyinData::open(&bytes, true).unwrap();
+            let p = &data.dictionary;
+            let yi = p.child(0, syllables().id("yi"));
+            (0..p.word_count(yi))
+                .map(|i| (data.vocabulary.word(p.word(yi, i) as usize), p.weight(yi, i)))
+                .collect::<BTreeMap<_, _>>()
+        };
+        let before = weights("");
+        let edits: String = (0..300).map(|i| format!("{}\tyi\tremove\t-\t2026-12-22\tt\n", han(i * 2))).collect();
+        let after = weights(&edits);
+        assert_eq!((before.len(), after.len()), (900, 600));
+        assert!(after.iter().all(|(word, weight)| before[word] == *weight));
+    }
+
+    fn han(i: u32) -> char {
+        char::from_u32(0x4e00 + i).unwrap()
     }
 
     const DICTIONARY: &str =

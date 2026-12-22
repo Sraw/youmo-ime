@@ -43,6 +43,8 @@ type Readings = Ordered<Vec<i32>, Vec<i32>>;
 pub struct PinyinBuilder {
     pub model: Ngrams,
     entries: Vec<Entry>,
+    /// The weights the dictionaries list, as they list them: [`listed`](PinyinBuilder::listed).
+    listed: Vec<f32>,
     layers: Vec<String>,
     char_tones: HashMap<i32, i32>,
     word_tones: HashMap<String, Readings>,
@@ -69,6 +71,7 @@ impl PinyinBuilder {
         Ok(PinyinBuilder {
             model: Ngrams::default(),
             entries: Vec::new(),
+            listed: Vec::new(),
             layers: layers.to_vec(),
             char_tones: HashMap::new(),
             word_tones: HashMap::new(),
@@ -82,6 +85,12 @@ impl PinyinBuilder {
         ensure!(weight.is_finite(), "\"{word}\": weight {weight}");
         self.entries.push(Entry { syllables: reading, word: word.into(), weight, layer });
         Ok(())
+    }
+
+    /// A weight as a dictionary lists it, corrected or not. The codebook is fitted to these, where there are any: fitted
+    /// to what the corrections leave, it would move every other word's weight a little with each of them.
+    pub fn listed(&mut self, weight: f32) {
+        self.listed.push(weight);
     }
 
     /// The entries so far: word, reading, weight.
@@ -313,7 +322,11 @@ impl PinyinBuilder {
             words.extend(own.iter().map(|w| (w.1, w.2)));
             word_start.push(words.len() as i32);
         }
-        let weights = Quantizer::new(&words.iter().map(|w| w.1).collect::<Vec<_>>(), true);
+        let weights = if self.listed.is_empty() {
+            Quantizer::new(&words.iter().map(|w| w.1).collect::<Vec<_>>(), true)
+        } else {
+            Quantizer::new(&self.listed, true)
+        };
         out.add(section::DICT_SYLLABLE, packed(&order.iter().map(|&n| nodes[n].syllable).collect::<Vec<_>>()));
         out.add(section::DICT_CHILD_START, packed(&child_start));
         out.add(section::DICT_WORD_START, packed(&word_start));
