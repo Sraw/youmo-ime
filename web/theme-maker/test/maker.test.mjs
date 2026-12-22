@@ -438,6 +438,12 @@ const oldMint = () => M.exampleDoc({
 
 test('each example opens, passes the check before a save with no error, and saves to a pack that opens the same', async () => {
   assert.deepEqual(examples.map((e) => e.id), ['gradient', 'picture', 'mint']);
+  // a word on 晚霞's Return reads at both ends of its gradient, in both versions
+  const argb = (c) => { const v = parseInt(c.slice(-6), 16); return [255, v >> 16, (v >> 8) & 255, v & 255]; };
+  for (const v of ['light', 'dark']) {
+    const c = F.colors(examples[0].xml, v);
+    for (const end of ['accentKey', 'enterEnd']) assert.ok(M.contrast(argb(c.accentKeyText), argb(c[end] || c.skyBottom)) >= 4.5, v + ' ' + end);
+  }
   for (const ex of examples) {
     const d = M.exampleDoc(ex);
     const { errors, warnings } = M.exportCheck(E, L, FORMAT, d, E.layouts(), M.envJson(E, M.ENV));
