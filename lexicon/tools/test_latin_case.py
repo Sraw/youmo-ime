@@ -24,6 +24,14 @@ google\tG'O'O'G'L'E\t-6.9
 office\tO'F'F'I'C'E\t-7.0
 Music\tM'U'S'I'C\t-7.1
 """
+# what each test adds of its own
+MORE_WORDS = """TO\tT'O\t-7.2
+To\tT'O\t-7.4
+nike\tN'I'K'E\t-7.5
+Nike\tN'I'K'E\t-7.6
+tokyo\tT'O'K'Y'O\t-7.7
+"""
+TO_IN_ENGLISH = {'-1.0\tthe\t-0.3\n': '-1.0\tthe\t-0.3\n-2.0\tto\n', '-3.0\tthe hello\n': '-3.0\tthe hello\n-2.0\tthe to\n'}
 # Hello is commoner in all, hello inside a sentence
 ARPA = """\\data\\
 ngram 1=10
@@ -73,7 +81,7 @@ class LatinCaseTest(unittest.TestCase):
         words = self.dir / 'latin.words'
         with mock.patch.object(latin_case, 'EXCEPTIONS', self.dir / 'latin-case.tsv'), \
                 mock.patch.object(latin_case, 'REJECT', self.dir / 'reject.tsv'), \
-                contextlib.redirect_stdout(io.StringIO()) as changed, contextlib.redirect_stderr(io.StringIO()):
+                contextlib.redirect_stdout(io.StringIO()) as changed, contextlib.redirect_stderr(io.StringIO()) as self.warned:
             latin_case.main(str(words), str(self.dir / 'english.arpa'))
         return changed.getvalue().split(), words.read_text(encoding='utf-8')
 
@@ -87,12 +95,51 @@ class LatinCaseTest(unittest.TestCase):
                           ('Hello', -6.7), ('Office', -6.7), ('Store', -6.8), ('google', -6.9), ('office', -7.0),
                           ('music', -7.1), ('Music', -8.1)], scores)
 
+    def add(self, name, text):
+        path = self.dir / name
+        path.write_text(path.read_text(encoding='utf-8') + text, encoding='utf-8')
+
+    def spellings(self, text, word):
+        """[word]'s spellings, the likeliest first, with their scores."""
+        lines = [line.split('\t') for line in text.splitlines() if line[0] != '#']
+        return [(line[0], float(line[2])) for line in lines if line[0].lower() == word]
+
+    def test_an_everyday_word_with_capitals_alone_is_told_until_settled(self):
+        self.add('latin.words', MORE_WORDS)
+        arpa = self.dir / 'english.arpa'
+        text = arpa.read_text(encoding='utf-8')
+        for old, new in TO_IN_ENGLISH.items():
+            text = text.replace(old, new)
+        arpa.write_text(text, encoding='utf-8')
+        _, text = self.run_on_pack()
+        self.assertEqual([('TO', -7.2), ('To', -7.4)], self.spellings(text, 'to'))
+        self.assertIn('no lower-case spelling, a word or a name? to (TO, To)', self.warned.getvalue())
+        # a word comes before all its capitals
+        self.add('latin-case.tsv', 'word\ta short one\tto\n')
+        changed, text = self.run_on_pack()
+        self.assertEqual(['to'], changed)
+        self.assertEqual([('to', -7.2), ('To', -7.4), ('TO', -8.2)], self.spellings(text, 'to'))
+        self.assertNotIn('no lower-case spelling', self.warned.getvalue())
+        self.assertEqual(([], text), self.run_on_pack())
+
+    def test_a_name_comes_with_its_capital_first_even_where_the_pages_or_a_run_before_put_it_second(self):
+        self.add('latin.words', MORE_WORDS)
+        self.run_on_pack()
+        self.add('latin-case.tsv', 'name\ta make, a place, a shop\tnike tokyo store\n')
+        changed, text = self.run_on_pack()
+        self.assertEqual(['Nike', 'Store', 'Tokyo'], changed)
+        # Store as it was counted, not STORE, which the run before had left above it
+        self.assertEqual([('Store', -6.0), ('STORE', -6.5), ('store', -6.8)], self.spellings(text, 'store'))
+        self.assertEqual([('Nike', -7.5), ('nike', -7.6)], self.spellings(text, 'nike'))
+        self.assertEqual([('Tokyo', -7.7), ('tokyo', -8.7)], self.spellings(text, 'tokyo'))
+        self.assertEqual(([], text), self.run_on_pack())
+
     def test_a_second_run_changes_nothing(self):
         _, once = self.run_on_pack()
         self.assertEqual(([], once), self.run_on_pack())
 
     def test_an_exception_the_pack_or_reject_tsv_makes_idle_is_an_error(self):
-        for name, line, why in (('latin-case.tsv', 'word\tx\tfoo\n', 'with a capital: foo'),
+        for name, line, why in (('latin-case.tsv', 'word\tx\tfoo\n', 'a name at all: foo'),
                                 ('reject.tsv', 'music\tcase\t2026-10-11\t\n', 'turned down in reject.tsv')):
             path = self.dir / name
             kept = path.read_text(encoding='utf-8')

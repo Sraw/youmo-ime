@@ -58,8 +58,10 @@ class LatinOnKeysUatTest {
     @Test
     @Uat("PY-364")
     fun everydayWordsComeInLowerCaseAndNamesAsWritten() {
-        val words = listOf("hello" to "Hello", "world" to "World", "store" to "Store", "home" to "Home", "music" to "Music")
-        val names = listOf("google" to "Google", "apple" to "Apple", "iphone" to "iPhone", "word" to "Word", "wodeiphone" to "我的iPhone")
+        val words = listOf("hello" to "Hello", "world" to "World", "store" to "Store", "home" to "Home", "music" to "Music",
+            "internet" to "Internet", "my" to "My")
+        val names = listOf("google" to "Google", "apple" to "Apple", "iphone" to "iPhone", "word" to "Word", "nike" to "Nike",
+            "tokyo" to "Tokyo", "wodeiphone" to "我的iPhone")
         // 小鹤 types the letters as they are
         val boards = listOf<Triple<String, String, (String) -> String>>(
             Triple("full keyboard", InputMethodCatalog.PINYIN) { it },

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """latin_case.py <latin.words> <english.arpa>: latin.py's word pack, the everyday words in it put in lower case
 first (hello, store) and the names left with their capital (Google, Apple); written in place, a second run changes nothing.
-What changed is printed.
+What changed is printed, and, as a warning, the everyday words the pack has with capitals alone, for latin-case.tsv to settle.
 
 The counts are of web pages, whose headings write Hello and Store. English's model (the english-data release)
 says which are words: one written in lower case half its times or more after another word (not at a sentence's
-start) is an everyday word. What that gets wrong is in lexicon/latin-case.tsv. Only the lower-case spelling and the one with a
-capital change places, with their scores; iPhone and APP stay as counted.
+start) is an everyday word. What that gets wrong is in lexicon/latin-case.tsv. The lower-case spelling and the one with a
+capital change places, with their scores; iPhone and APP stay as counted, unless that file names them.
 """
 import collections
 import math
@@ -65,25 +65,38 @@ def main(words_path, arpa_path):
         if not line.startswith('#'):
             word, _, score = line.split('\t')
             scores[word] = float(score)
-    capital = {w.lower() for w in scores if len(w) > 1 and w == w.capitalize()}
+    capitals = collections.defaultdict(list)
+    for spelling in sorted(scores, key=lambda s: (-scores[s], s)):
+        if spelling != spelling.lower():
+            capitals[spelling.lower()].append(spelling)
     name, word = exceptions(EXCEPTIONS)
-    idle = sorted((name | word) - capital)
+    idle = sorted((word - set(capitals)) | (name - set(capitals) - set(scores)))
     if idle:
-        raise SystemExit(f'{EXCEPTIONS}: not in {path.name} with a capital: {" ".join(idle)}')
-    rejected = sorted(word & {r[0] for r in rows(REJECT)})
+        raise SystemExit(f'{EXCEPTIONS}: not in {path.name}, a word with a capital or a name at all: {" ".join(idle)}')
+    given = word | {w.capitalize() for w in name if w not in capitals}
+    rejected = sorted(given & {r[0] for r in rows(REJECT)})
     if rejected:
-        raise SystemExit(f'{EXCEPTIONS}: turned down in {REJECT.name}, which leaves the capital alone: {" ".join(rejected)}')
-    ordinary = everyday(arpa_path, {w for w in capital if w in scores}) - name | word
+        raise SystemExit(f'{EXCEPTIONS}: turned down in {REJECT.name}, which keeps the spelling out: {" ".join(rejected)}')
+    english = everyday(arpa_path, set(capitals)) - name - word
+    # each word's spelling to come first, and the one it changes places with
+    first = {w: (w, w.capitalize()) for w in english if w in scores and w.capitalize() in scores}
+    first.update((w, (w, capitals[w][0])) for w in word)
+    for w in name & set(scores):
+        # Nike, not NIKE, whatever the counts: a run before may have left Nike the lowest
+        spelt = sorted(capitals[w], key=str.isupper) or [w.capitalize()]
+        first[w] = (spelt[0], w)
     changed = []
-    for w in sorted(ordinary):
-        high, low = scores[w.capitalize()], scores.get(w)
+    for _, (spelling, other) in sorted(first.items()):
+        high, low = scores[other], scores.get(spelling)
         if low is None:
-            # latin.py lists a spelling from MIN_SHARE of the word's uses on: the capital, once second, at that much
+            # latin.py lists a spelling from MIN_SHARE of the word's uses on: the other, once second, at that much
             low = round(high + math.log10(MIN_SHARE), 2)
         if low > high:
             continue
-        scores[w], scores[w.capitalize()] = high, min(low, round(high - MIN_GAP, 2))
-        changed.append(w)
+        scores[spelling], scores[other] = high, min(low, round(high - MIN_GAP, 2))
+        changed.append(spelling)
+    for w in sorted(w for w in english if w not in scores):
+        print(f'no lower-case spelling, a word or a name? {w} ({", ".join(capitals[w])})', file=sys.stderr)
     comments = [line for line in lines if line.startswith('#')]
     counted = ' %d words, ' % sum(not line.startswith('#') for line in lines)
     with open(path, 'w', encoding='utf-8') as out:
@@ -94,7 +107,7 @@ def main(words_path, arpa_path):
         for w, score in sorted(scores.items(), key=lambda s: (-s[1], s[0])):
             out.write('%s\t%s\t%s\n' % (w, "'".join(w.upper()), score))
     print(' '.join(changed))
-    print(f'{len(changed)} words in lower case first', file=sys.stderr)
+    print(f'{len(changed)} words changed', file=sys.stderr)
 
 
 if __name__ == '__main__':
