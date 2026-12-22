@@ -260,17 +260,17 @@ impl NineKeys {
                 pressed.replace(at, end, keys.len(), keys.clone(), 0);
             }
         }
+        self.shift(end, input.len() as i64 - length as i64);
         self.offered_presses = vec![keys.len(); self.offered.len()];
         let before = self.taken.len();
         let cursor = input.len();
         self.take(input, index, Action::ANY, cursor, pressed, keyed);
-        self.shift(at, input.len() as i64 - length as i64);
         at + if self.taken.len() > before { self.taken[before].put.len() } else { keys.len() }
     }
 
-    /// The syllables taken after [at] now stand [by] further.
-    pub fn shift(&mut self, at: usize, by: i64) {
-        for t in self.taken.iter_mut().filter(|t| t.at > at) {
+    /// The syllables taken from [from] on now stand [by] further.
+    pub fn shift(&mut self, from: usize, by: i64) {
+        for t in self.taken.iter_mut().filter(|t| t.at >= from) {
             t.at = (t.at as i64 + by) as usize;
         }
     }
@@ -344,6 +344,7 @@ impl NineKeys {
         }
         let keys: Text = runs.iter().flat_map(|r| r.keys.iter().copied()).collect();
         pressed.replace(at, at + was.len(), put.len(), keys, usize::from(added));
+        self.shift(at + was.len(), input.len() as i64 - length_before as i64);
         self.taken.push(Taken { at, was: was.clone(), spelling, put, added, then: input.clone(), runs, letter: false });
         Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
     }
@@ -381,8 +382,9 @@ impl NineKeys {
         Some(cursor + 1)
     }
 
-    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts.
-    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<usize> {
+    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts, how many
+    /// places it had, and how many its keys have.
+    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<(usize, usize, usize)> {
         // an edit within its keys took it back already
         let edited = |t: &Taken| t.then == *input && t.put == t.was && pressed.pinned(t.at).is_none();
         while self.taken.last().is_some_and(edited) {
@@ -403,8 +405,10 @@ impl NineKeys {
         if last.added {
             input.remove(last.at + last.was.len());
         }
-        pressed.put_back(last.at, last.at + last.put.len() + usize::from(last.added), last.runs);
-        Some(last.at)
+        let had = last.put.len() + usize::from(last.added);
+        pressed.put_back(last.at, last.at + had, last.runs);
+        self.shift(last.at + had, last.was.len() as i64 - had as i64);
+        Some((last.at, had, last.was.len()))
     }
 
     /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is

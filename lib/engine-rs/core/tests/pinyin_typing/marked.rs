@@ -4,7 +4,7 @@
 //! A syllable tapped in the code line: its characters and readings listed, and it alone changed.
 
 use crate::boards::{code, codes, first, nine, nine_on, on, plain, scheme, shuangpin};
-use crate::typist::{Lexicon, Typist, bar, lexicon, shown};
+use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, ZhuyinKeys};
 use youmo_engine::session::{Action, Keys, Session, Snapshot};
@@ -321,7 +321,8 @@ fn no_key_is_lost_or_doubled() {
                 _ => c,
             };
             // a tone is filed as no key
-            let alphabet: Vec<char> = alphabet.chars().filter(|&c| ZhuyinKeys::tone_of(c as u16) == 0).collect();
+            let keyed_only = |c: &char| ZhuyinKeys::tone_of(*c as u16) == 0;
+            let alphabet: Vec<char> = alphabet.chars().filter(keyed_only).chain(['\'']).collect();
             // an edit within a reading taken leaves its spelling for keys, taps or none
             let spelt = matches!(name, "zhuyin 9" | "xiaohe 18" | "xiaohe 9");
             let pressed = |s: &Typist| s.s.keys_pressed().into_iter().map(key).collect::<Vec<u16>>();
@@ -333,7 +334,8 @@ fn no_key_is_lost_or_doubled() {
                     0..4 => {
                         let c = alphabet[random.below(alphabet.len())];
                         let typed = codes(letters, &c.to_string());
-                        (Action::key(typed.encode_utf16().next().unwrap()), 1)
+                        // nor is a separator
+                        (Action::key(typed.encode_utf16().next().unwrap()), i32::from(c != '\''))
                     }
                     4..6 => (Action::Backspace, -1),
                     6..8 => {
@@ -355,6 +357,7 @@ fn no_key_is_lost_or_doubled() {
                 });
                 page = s.act(action);
                 let now = pressed(&s);
+                assert!(s.s.keys_match_input(), "{name} {seed} taps {taps}: {} after {said:?}", code(&page));
                 if !page.commit.is_empty() || page.predicting {
                     said.clear();
                     continue;
@@ -430,6 +433,10 @@ fn a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard()
                     s.act(Action::Pick(next(tapped.candidates.len()) as i32))
                 };
                 assert!(after.commit.is_empty(), "{name} {seed}");
+                // what it was already
+                if at(&after) == at(&before) {
+                    continue;
+                }
                 let letters_of = |x: &[u16]| lossy(x).replace(['\'', ' '], "");
                 let (was, now) = (&before.preedit, letters_of(&after.preedit));
                 let (head, tail) = (letters_of(&was[..a as usize]), letters_of(&was[b as usize + 1..]));
@@ -616,6 +623,8 @@ fn the_words_kept_from_key_to_key_with_characters_chosen_are_those_looked_up_ane
                 })
             };
             let (mut kept, mut anew) = (typist(), typist());
+            anew.s.set_keeps_readings(false);
+            let alphabet = format!("{alphabet}'");
             let mut page = kept.home();
             for n in 0..40 {
                 let action = match random.below(8) {
@@ -636,4 +645,141 @@ fn the_words_kept_from_key_to_key_with_characters_chosen_are_those_looked_up_ane
             }
         }
     }
+}
+
+#[test]
+fn a_reading_taken_is_one_syllable_with_its_separator_deleted_too() {
+    // fang 26, never fan gan, whatever word that is: a syllable changed never cuts the keys of one taken
+    let some = [("方", -3.0, "fang"), ("案", -5.0, "an"), ("反感", -0.5, "fan gan")];
+    let mut s = on(lexicon(&some, &[]), nine(), |p| {
+        p.spell = true;
+        p.prediction = false;
+    });
+    let page = s.keys("3264");
+    s.bar(&page, "fang");
+    s.keys("26");
+    s.cursor(5);
+    s.backspace();
+    assert_eq!(code(&s.end()), "fang an");
+    let tapped = s.mark(1);
+    assert_eq!(code(&s.bar(&tapped, "dang")), "dang'an");
+    assert_eq!((lossy(&s.s.keys_pressed()).as_str(), s.s.keys_match_input()), ("326426", true));
+    assert_eq!(code(&s.backspace()), "fang an");
+}
+
+// as where the syllable taken is the only one
+#[test]
+fn a_separator_typed_after_a_change_stays_when_the_reading_is_given_back() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let tapped = s.mark(8);
+    s.bar(&tapped, "na");
+    assert_eq!(code(&s.key('\'')), "ni hao na'");
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni hao ma'", "ni hao ma"]);
+}
+
+#[test]
+fn what_is_chosen_or_taken_already_costs_no_backspace_again() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    for _ in 0..2 {
+        let tapped = s.mark(4);
+        assert_eq!(code(&s.bar(&tapped, "gao")), "ni gao'ma");
+    }
+    assert_eq!(code(&s.backspace()), "ni hao ma");
+    for _ in 0..2 {
+        s.mark(4);
+        assert_eq!(code(&s.take("号")), "ni 号 ma");
+    }
+    assert_eq!(code(&s.backspace()), "ni hao ma");
+}
+
+#[test]
+fn a_reading_given_back_leaves_a_character_chosen_after_it() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    s.mark(4);
+    let chosen = s.take("号");
+    s.bar(&chosen, "ni");
+    s.take("你");
+    assert_eq!(code(&s.backspace()), "ni 号 ma");
+}
+
+#[test]
+fn a_separator_typed_beside_a_reading_s_own_is_the_one_left() {
+    let mut s = nine_keys();
+    let page = s.keys("64");
+    s.bar(&page, "ni");
+    s.keys("2'");
+    s.cursor(4);
+    s.backspace();
+    s.end();
+    assert_eq!(code(&s.backspace()), "ni'");
+}
+
+#[test]
+fn a_reading_taken_moves_with_the_keys_typed_before_it() {
+    let mut s = nine_keys();
+    let page = s.keys("64");
+    s.bar(&page, "ni");
+    s.cursor(0);
+    s.keys("22");
+    s.backspace();
+    let row = code(&s.end());
+    assert_eq!(code(&s.key('\'')), format!("{row}'"));
+}
+
+#[test]
+fn a_reading_taken_moves_with_one_taken_or_given_back_before_it() {
+    // a separator typed after it is told from its own only where it stands
+    let changed = || {
+        let mut s = nine_keys();
+        s.keys("6442662");
+        let tapped = s.mark(8);
+        let na = s.bar(&tapped, "na");
+        (s, na)
+    };
+    let (mut s, _) = changed();
+    for reading in ["gao", "han"] {
+        let tapped = s.mark(4);
+        s.bar(&tapped, reading);
+    }
+    assert_eq!(code(&s.key('\'')), "ni han'na'");
+
+    let (mut s, na) = changed();
+    s.bar(&na, "ni");
+    assert_eq!(code(&s.key('\'')), "ni'hao na'");
+
+    let (mut s, na) = changed();
+    s.bar(&na, "ni");
+    s.take("你");
+    assert_eq!(code(&s.backspace()), "ni hao na");
+    assert_eq!(code(&s.key('\'')), "ni hao na'");
+}
+
+#[test]
+fn the_words_beside_a_phrase_s_character_are_learned_with_their_readings_and_it_is_not() {
+    for (phrase, chosen) in [("hao,2=囍", "囍"), ("hao,2=那", "那")] {
+        let l = Learner::new(words());
+        let mut s = l.letters(|p| {
+            let own = CustomPhrases::parse(phrase);
+            p.phrase_book = PhraseBook::new(own, CustomPhrases::empty(), Box::new(|_| Ok(())));
+        });
+        s.keys("nihaoma");
+        s.mark(4);
+        s.take(chosen);
+        assert_eq!(lossy(&s.act(Action::Pick(0)).commit), format!("你{chosen}吗"));
+        assert_eq!(l.rows(), ["qp:ni||你(ni)|A|4".into(), format!("qp:ma|{chosen}|吗(ma)|A|4")]);
+    }
+}
+
+#[test]
+fn a_character_chosen_after_letters_that_read_as_nothing_is_learned_alone() {
+    let l = Learner::new(words());
+    let mut s = l.letters(|_| ());
+    let typed = code(&s.keys("vvhao"));
+    s.mark(typed.find("hao").unwrap() as i32 + 1);
+    s.take("号");
+    assert_eq!(lossy(&s.act(Action::Pick(0)).commit), "vv号");
+    assert_eq!(l.rows(), ["qp:hao|v|号(hao)|A|4"]);
 }

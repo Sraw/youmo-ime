@@ -39,6 +39,11 @@ impl Pick {
         *self.ends.last().expect("a pick's words")
     }
 
+    /// Whether a character among its words has no reading there (a custom phrase's): learned are the words beside it.
+    fn in_parts(&self) -> bool {
+        self.words.len() > 1 && self.words.iter().any(|w| w.reading.is_empty())
+    }
+
     pub fn text(&self) -> Text {
         self.words.iter().flat_map(|w| w.text.iter().copied()).collect()
     }
@@ -69,6 +74,9 @@ pub fn build(
     for p in picks {
         let before = prev_after(prev, &picks[..prevs.len()]);
         prevs.push(before.clone());
+        if p.in_parts() {
+            continue;
+        }
         let words = Words::new(p.words.clone());
         let corrected = p.text() != p.reference && !p.reference.is_empty();
         let own = if corrected && p.own { Row::OWN_FIRST } else { 0 };
@@ -96,19 +104,21 @@ pub fn build(
         b'C' as u16
     };
     let shown = if picks.len() == 1 { picks[0].reference.clone() } else { Text::new() };
-    let origin_all = origin(&all);
-    add(
-        &mut rows,
-        Row {
-            flags: Row::WHOLE | if any_corrected { Row::CORRECTED } else { 0 },
-            code: code(picks[0].from, picks[picks.len() - 1].to(), &all.list),
-            prev: prev.to_vec(),
-            words: all,
-            how,
-            origin: origin_all,
-            shown,
-        },
-    );
+    if !picks.iter().any(Pick::in_parts) {
+        let origin_all = origin(&all);
+        add(
+            &mut rows,
+            Row {
+                flags: Row::WHOLE | if any_corrected { Row::CORRECTED } else { 0 },
+                code: code(picks[0].from, picks[picks.len() - 1].to(), &all.list),
+                prev: prev.to_vec(),
+                words: all,
+                how,
+                origin: origin_all,
+                shown,
+            },
+        );
+    }
     for (k, p) in picks.iter().enumerate() {
         words(p, &prevs[k], code, origin, &mut |row| add(&mut rows, row));
     }
@@ -137,7 +147,7 @@ fn words(
     for (i, word) in p.words.iter().enumerate() {
         let start = if i == 0 { p.from } else { p.ends[i - 1] };
         let end = p.ends[i];
-        if bounds.contains(&start) && bounds.contains(&end) {
+        if bounds.contains(&start) && bounds.contains(&end) && !(p.in_parts() && word.reading.is_empty()) {
             let there = shown_between(sentence, start, end);
             let words = Words::new(vec![word.clone()]);
             let flags = Row::WORD | if there != word.text { Row::CORRECTED } else { 0 };

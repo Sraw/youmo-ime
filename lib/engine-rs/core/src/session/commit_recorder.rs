@@ -318,7 +318,7 @@ impl CommitRecorder {
         c: &Cand,
         from: usize,
         rest: usize,
-        entries: Option<&[Entry]>,
+        words: Option<Vec<Word>>,
         candidates: &[Cand],
         aside: &dyn Fn(&Cand) -> bool,
         text: &dyn Fn(i32) -> Text,
@@ -326,11 +326,11 @@ impl CommitRecorder {
         first_piece: bool,
         own: bool,
         slips: BTreeMap<usize, u16>,
+        in_parts: bool,
     ) -> Option<Pick> {
         if !self.learns() {
             return None;
         }
-        let words = entries.map(words);
         let ends = if words.is_some() { c.ends.iter().map(|e| from + e).collect() } else { vec![from + c.end] };
         let first = first_shown(candidates, rest, aside);
         let how = if taken {
@@ -349,9 +349,9 @@ impl CommitRecorder {
         } else {
             first_shown(candidates, c.end, aside).map(|s| u16s(&s.text)).unwrap_or_default()
         };
-        let shown = first.filter(|s| !s.words.contains(&NO_WORD)).map(|s| Shown {
+        let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
             from,
-            texts: s.words.iter().map(|&w| text(w)).collect(),
+            texts: s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect(),
             ends: s.ends.iter().map(|e| from + e).collect(),
         });
         Some(Pick {

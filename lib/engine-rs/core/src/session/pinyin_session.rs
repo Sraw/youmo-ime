@@ -658,6 +658,12 @@ impl<'d> PinyinSession<'d> {
         keys
     }
 
+    /// For tests: whether there is a place of a key for each of what is typed.
+    pub fn keys_match_input(&self) -> bool {
+        self.recorder.pressed.length() == self.input.len()
+            && self.held.as_ref().is_none_or(|h| h.pressed.length() == h.input.len())
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -961,6 +967,7 @@ impl<'d> PinyinSession<'d> {
             && let Some(b) = before
             && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(b))
         {
+            self.fix_log.clear();
             self.read();
             return self.snapshot(Text::new(), true);
         }
@@ -1086,11 +1093,11 @@ impl<'d> PinyinSession<'d> {
         } else {
             None
         };
-        if let Some(given) = given {
+        if let Some((given, had, keys)) = given {
             while self.pieces.last().is_some_and(|p| p.end > given) {
                 self.pieces.pop();
             }
-            self.fixes.retain(|f| f.end <= given);
+            self.fixes_edited(given, had, keys, false);
             self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
@@ -1099,17 +1106,20 @@ impl<'d> PinyinSession<'d> {
             let letters = self.letters().cloned();
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
-            self.edited(self.cursor, 1, 0, false);
             if self.input.remove(self.cursor) == SEPARATOR
                 && let Some(n) = self.nine_keys.as_mut()
             {
                 n.keep_added(self.cursor);
             }
+            self.edited(self.cursor, 1, 0, false);
             // two 分词 left side by side show as one: the one unseen goes too
             let c = self.cursor;
             if c > 0 && self.input[c - 1] == SEPARATOR && self.input.get(c) == Some(&SEPARATOR) {
                 self.recorder.pressed.delete(c - 1, &self.input, letters.as_ref());
                 self.cursor -= 1;
+                if let Some(n) = self.nine_keys.as_mut() {
+                    n.keep_added(self.cursor);
+                }
                 self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
             }
@@ -1635,7 +1645,18 @@ impl<'d> PinyinSession<'d> {
         if !self.learning || !self.recorder.learns() || self.unlearned(c) {
             return None;
         }
-        let (entries, slips) = self.entries_and_slips(c);
+        let (entries, mut slips) = self.entries_and_slips(c);
+        let mut words = entries.as_deref().map(commit_recorder::words);
+        let mut in_parts = false;
+        if words.is_none()
+            && c.words.len() > 1
+            && let Some(d) = self.last_read.decoded.as_ref().filter(|d| d.graph.has_chosen())
+        {
+            in_parts = true;
+            let read;
+            (read, slips) = self.words_in_parts(c, &d.graph);
+            words = Some(read);
+        }
         let read = &self.last_read;
         let aside = |x: &Cand| read.shown_aside(x);
         let text = |w: i32| self.text(w);
@@ -1647,7 +1668,7 @@ impl<'d> PinyinSession<'d> {
             c,
             from,
             rest,
-            entries.as_deref(),
+            words,
             read.offered.as_deref().unwrap_or(&read.candidates),
             &aside,
             &text,
@@ -1655,7 +1676,30 @@ impl<'d> PinyinSession<'d> {
             self.pieces.is_empty(),
             own,
             slips,
+            in_parts,
         )
+    }
+
+    // [entries_and_slips] of a sentence with a character no reading of its syllable gives: that one with none
+    fn words_in_parts(&self, c: &Cand, graph: &SyllableGraph) -> (Vec<Word>, BTreeMap<usize, u16>) {
+        let (mut words, mut readings) = (Vec::new(), Vec::new());
+        let mut from = graph.start;
+        for (&word, &to) in c.words.iter().zip(&c.ends) {
+            let text = match graph.phrase_over(from, to) {
+                _ if word != NO_WORD => self.text(word),
+                Some(t) => t.to_vec(),
+                // letters that read as nothing
+                None => self.input[self.read_from() + from..self.read_from() + to].to_vec(),
+            };
+            let r = if word == NO_WORD { None } else { self.reading(graph, from, to, word) };
+            words.push(match &r {
+                Some(r) => Word::new(text.clone(), Entry::new(text, r.syllables.clone()).spelled()),
+                None => Word::new(text, Text::new()),
+            });
+            readings.extend(r);
+            from = to;
+        }
+        (words, self.slips(graph, Some(&readings)))
     }
 
     fn unlearned(&self, c: &Cand) -> bool {

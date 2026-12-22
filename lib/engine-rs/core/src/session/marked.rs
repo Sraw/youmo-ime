@@ -207,6 +207,15 @@ impl PinyinSession<'_> {
         self.snapshot(Text::new(), true)
     }
 
+    // what was chosen or taken there already, again: nothing for a Backspace to take back
+    fn unchanged(&mut self, before: Before) -> Snapshot {
+        self.recorder.pressed = before.pressed;
+        self.nine_keys = before.nine_keys;
+        self.cursor = self.input.len();
+        self.read();
+        self.snapshot(Text::new(), true)
+    }
+
     /// The character [c] picked for the syllable listed; of a lone syllable, the pick it would be anyway.
     pub(super) fn pick_marked(&mut self, c: &Cand) -> Snapshot {
         let mark = self.taken_apart().expect("a syllable listed");
@@ -225,8 +234,11 @@ impl PinyinSession<'_> {
             }
         }
         let before = self.as_it_is();
-        self.fixes = mark.row;
         let text = u16s(&c.text);
+        if mark.row[mark.index].chosen.as_ref().is_some_and(|(t, _)| *t == text) {
+            return self.unchanged(before);
+        }
+        self.fixes = mark.row;
         let word = if c.words[0] == NO_WORD { self.p.index.find(&text) } else { c.words[0] };
         self.fixes[mark.index].chosen = Some((text, word));
         self.changed(before)
@@ -247,6 +259,10 @@ impl PinyinSession<'_> {
         let was = &mark.row[mark.index];
         let length = self.input.len();
         let end = n.take_again(&mut self.input, index, was.at, was.end, &mut self.recorder.pressed, k);
+        let pins = |k: &PressedKeys| k.pins(0, length);
+        if self.input == before.input && was.chosen.is_none() && pins(&self.recorder.pressed) == pins(&before.pressed) {
+            return self.unchanged(before);
+        }
         let delta = self.input.len() as i64 - length as i64;
         let moved = |p: usize| (p as i64 + delta) as usize;
         let mut fixes = mark.row.clone();
@@ -329,6 +345,14 @@ impl PinyinSession<'_> {
     /// The input about to have [added] keys for the [removed] at [at]: what is held moves along; one edited within,
     /// or typed on at its end, is free again.
     pub(super) fn edited(&mut self, at: usize, removed: usize, added: usize, separates: bool) {
+        if let Some(n) = self.nine_keys.as_mut() {
+            n.shift(at + removed, added as i64 - removed as i64);
+        }
+        self.fixes_edited(at, removed, added, separates);
+    }
+
+    /// [edited](Self::edited) where the readings taken have moved already.
+    pub(super) fn fixes_edited(&mut self, at: usize, removed: usize, added: usize, separates: bool) {
         self.fixes.retain(|f| {
             f.at >= at + removed || f.end < at || f.end == at && (removed > 0 || separates || f.chosen.is_some())
         });
@@ -379,8 +403,7 @@ impl PinyinSession<'_> {
         let length = self.input.len();
         let cursor = take(self)?;
         let put = was + self.input.len() - length;
-        self.edited(at, was, put, false);
-        self.nine_keys.as_mut()?.shift(at, put as i64 - was as i64);
+        self.fixes_edited(at, was, put, false);
         self.fix_log.push(Before { then: self.input.clone(), ..before });
         Some(cursor)
     }
