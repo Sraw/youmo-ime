@@ -7,7 +7,7 @@
 
 use super::assets::EngineAssets;
 use super::factory::{self, Parts, Seams};
-use super::keyboard::{CUSTOM_BLOCK, Keyboard, PLACES, event};
+use super::keyboard::{AGAIN, CUSTOM_BLOCK, Keyboard, LOOKUP, PLACES, RECALL, event, filter_act};
 use super::keyboard_pair::{Boards, KeyboardPair};
 use super::learner::{Learner, OnError};
 use super::lexicon::{Additions, Lexicon};
@@ -18,7 +18,7 @@ use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_op::{LearningOp, LearningResult};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
-use crate::session::{Action, Choice, Clock, Context, GlidePath, Offers, Snapshot};
+use crate::session::{Action, Choice, Clock, Context, GlidePath, Offer, Offers, Snapshot};
 use crate::text::{Text, lossy, u16s};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -137,9 +137,14 @@ pub struct Engines<'d> {
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
-    // what the last answer left shown, and whether the habits changed over it: [Engines::habits_to]
+    // what the last answer left shown, and whether the habits changed over it: [Engines::set_use_habits]
     left: Left,
     habits_due: bool,
+    // whether the last key's field learns, and the text before the cursor as last told and written since, None once it
+    // is not known; [owed]: sessions remade for the habits have not been told it
+    learns: bool,
+    told: Option<(Context, bool)>,
+    owed: bool,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -188,6 +193,9 @@ impl<'d> Engines<'d> {
             ink_ended_before: NO_PIECE,
             left: Left::Nothing,
             habits_due: false,
+            learns: false,
+            told: None,
+            owed: false,
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -289,8 +297,49 @@ impl<'d> Engines<'d> {
     // 联想 of the habits before a flip give way to what is typed next
     fn predicted_go(&mut self) {
         if self.habits_due && self.left == Left::Predicted {
-            self.drop_sessions();
+            self.habits_done();
         }
+    }
+
+    // the sessions remade for a flip, in the same field
+    fn habits_done(&mut self) {
+        self.drop_sessions();
+        self.owed = true;
+    }
+
+    // [im]'s session, made next, told the text of the field it goes on in
+    fn pay(&mut self, im: &str) {
+        if !std::mem::take(&mut self.owed) {
+            return;
+        }
+        let Some((mut c, learning)) = self.told.clone() else { return };
+        c.offers = false;
+        let (pair, mut board) = self.split(im);
+        match pair {
+            Some(p) => p.owe(c, learning),
+            None => {
+                board.context(im, &c, learning);
+            }
+        }
+    }
+
+    // a key left to the app writes what is not known here, as does another field's reset: both are told of anew
+    fn wrote(&mut self, s: &Snapshot) {
+        if !s.handled {
+            self.told = None;
+        }
+        let Some((c, _)) = &mut self.told else { return };
+        c.wrote = s.commit.clone();
+        if s.commit.is_empty() && s.delete_before == 0 {
+            return;
+        }
+        if c.cleared {
+            c.before.clear();
+        }
+        c.before.truncate(c.before.len().saturating_sub(s.delete_before.max(0) as usize));
+        c.before.extend(&s.commit);
+        c.before.drain(..c.before.len().saturating_sub(Context::HOST_CHARS));
+        (c.cleared, c.started, c.selected) = (false, false, false);
     }
 
     /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
@@ -300,10 +349,19 @@ impl<'d> Engines<'d> {
             self.let_go(im);
             return s;
         }
-        if matches!(event, event::CHAR | event::HARD_CHAR) {
+        // the bar's own keys leave what it shows
+        let bars = matches!(arg, RECALL | AGAIN | LOOKUP) || filter_act(arg).is_some();
+        if event == event::HARD_CHAR || event == event::CHAR && !bars {
             self.predicted_go();
         }
-        let learning = learning && !self.habits_due;
+        if event != event::RESET {
+            self.pay(im);
+        }
+        self.learns = learning;
+        // an act of the long press is the user's say, whatever is learned
+        let said =
+            matches!(event, event::FORGET | event::PIN | event::UNPIN | event::BLOCK | event::DEMOTE | event::UNDEMOTE);
+        let learning = learning && (said || !self.habits_due);
         if im::LATIN_IMS.contains(&im) && !self.habits_due {
             self.sync_latin();
         }
@@ -325,8 +383,9 @@ impl<'d> Engines<'d> {
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
         self.left = Left::by(&s);
+        self.wrote(&s);
         if self.habits_due && self.left == Left::Nothing {
-            self.drop_sessions();
+            self.habits_done();
         }
         self.annotated(im, s)
     }
@@ -418,6 +477,7 @@ impl<'d> Engines<'d> {
             return None;
         }
         self.predicted_go();
+        self.pay(im);
         let name = self.pair(im).and_then(|p| p.glided_by_path(g)).unwrap_or(im).to_string();
         let (_, board) = self.split(im);
         board.desk.session(&name, &board.maker).glide(g.clone())
@@ -523,7 +583,18 @@ impl<'d> Engines<'d> {
     /// `offers`: nothing if [im] has no session yet.
     pub fn offers(&mut self, im: &str, index: i32) -> Offers {
         let name = self.shown_session(im);
-        self.desk.sessions.get_mut(&name).map_or(Offers::NONE, |s| s.offers(index))
+        let (due, learns, habits) = (self.habits_due, self.learns, self.use_habits());
+        let Some(s) = self.desk.sessions.get_mut(&name) else { return Offers::NONE };
+        if !due {
+            return s.offers(index);
+        }
+        // the keys since the flip told it that nothing is learned
+        s.set_learning(learns);
+        let mut offers = s.offers(index);
+        if !habits {
+            offers.0 &= Offer::Block as u32 | Offer::DeletePhrase as u32 | Offer::DeleteCommonWord as u32;
+        }
+        offers
     }
 
     // `annotatedSession != null`: 候选词注音 reads the shown session's candidates (not English's)
@@ -608,6 +679,7 @@ impl<'d> Engines<'d> {
     /// field's starting input method. True where English now offers a word in place of the one before the cursor.
     pub fn context(&mut self, im: &str, c: &Context, learning: bool) -> bool {
         self.voice_context(c, learning);
+        self.told = Some((c.clone(), learning));
         let learning = learning && !self.habits_due;
         // its session holds what is let go for another input method
         if im != im::STROKE && self.desk.sessions.remove(im::STROKE).is_some() {
@@ -668,23 +740,19 @@ impl<'d> Engines<'d> {
         self.parts.learner.borrow().use_habits
     }
 
-    /// `useHabits =`, the switch: as [Engines::habits_to], and turned off it ends what voice was followed.
+    /// `useHabits =`, the switch: sessions are remade when it changes, but not under what is typed, which would be
+    /// shown with nothing behind it: that goes on as it was, and is not learned. Turned off it ends what voice was
+    /// followed.
     pub fn set_use_habits(&mut self, on: bool) {
-        self.habits_to(on);
         if !on {
             self.voice_edits_end();
         }
-    }
-
-    /// `LearningFacade.useHabits =`, the management door's op: sessions are remade when it changes, but not under
-    /// what is typed, which would be shown with nothing behind it: that goes on as it was, and is not learned.
-    pub fn habits_to(&mut self, on: bool) {
         if on == self.use_habits() {
             return;
         }
         self.parts.learner.borrow_mut().use_habits = on;
         if self.left == Left::Nothing {
-            self.drop_sessions();
+            self.habits_done();
         } else {
             self.habits_due = true;
         }

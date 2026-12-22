@@ -140,6 +140,7 @@ fn context(f: &[&str]) -> Context {
         selected: flags.contains('x'),
         offers: !flags.contains('n'),
         said: flags.contains('y'),
+        wrote: Vec::new(),
     }
 }
 

@@ -1,6 +1,7 @@
 //! 「用我的输入习惯」 flipped by ⋯'s panel over what is typed, and 清掉最近 there.
 
 use super::*;
+use youmo_engine::handwriting::InkReading;
 
 fn at(r: &Reply, c: &str) -> i32 {
     r.candidates.iter().position(|x| x == c).unwrap() as i32
@@ -66,10 +67,10 @@ fn the_habits_go_with_the_next_word() {
     let learned = typed(&mut t, "ni").candidates;
     assert_ne!(learned, was);
     t.set_use_habits(false).unwrap();
-    t.pick_nth(3, true).unwrap();
+    assert_eq!(t.pick_nth(3, true).unwrap().commit, learned[3]);
     assert_eq!(typed(&mut t, "ni").candidates, was);
     t.set_use_habits(true).unwrap();
-    t.pick_nth(3, true).unwrap();
+    assert_eq!(t.pick_nth(3, true).unwrap().commit, was[3]);
     assert_eq!(typed(&mut t, "ni").candidates, learned, "neither word picked across a flip was learned");
 }
 
@@ -125,4 +126,148 @@ fn predictions_shown_are_still_picked() {
         }
         assert_eq!(typed(&mut t, "wo").preedit, "wo");
     }
+}
+
+fn offered(t: &Typist, shown: &Reply) -> Vec<u32> {
+    (0..shown.candidates.len() as i32).map(|i| t.engine.offers(im::PINYIN.to_string(), i).unwrap()).collect()
+}
+
+fn listed(t: &Typist) -> [usize; 4] {
+    [
+        t.list_items(ItemList::Pins).unwrap().len(),
+        t.list_items(ItemList::Demoted).unwrap().len(),
+        texts_of(t, WordKind::Blocked).len(),
+        t.learned_words().unwrap().len(),
+    ]
+}
+
+// the long press's menu after a flip, a key typed since or not: what it says is done is on its list, and nothing else is
+#[test]
+fn the_menu_does_what_it_says_after_a_flip() {
+    use RsCandidateAct::{Block, Delete, Demote, Pin};
+    for (from, to) in [(true, false), (false, true)] {
+        for more in ["", "n"] {
+            let mut t = Typist::open(&pack("flip-menu"), Some(&scratch("flip-menu-user")), ZONE, NOW).unwrap();
+            assert_eq!(make_a_word(&mut t), "京乩");
+            t.reset().unwrap();
+            t.set_use_habits(to).unwrap();
+            let fresh = typed(&mut t, &format!("wome{more}"));
+            let allowed = offered(&t, &fresh);
+            t.reset().unwrap();
+            t.set_use_habits(from).unwrap();
+            typed(&mut t, "wome");
+            t.set_use_habits(to).unwrap();
+            let shown = if more.is_empty() { t.shown_now().clone() } else { typed(&mut t, more) };
+            let now = offered(&t, &shown);
+            assert!(now.iter().any(|&o| o != 0), "{to} {more:?}");
+            for (c, o) in shown.candidates.iter().zip(&now) {
+                let most = fresh.candidates.iter().position(|f| f == c).map(|i| allowed[i]);
+                assert!(most.is_none_or(|m| o & !m == 0), "{to} {more:?} {c}: {o} of {most:?}");
+            }
+            for (act, list) in [(Pin, 0), (Demote, 1), (Delete, 3), (Block, 2)] {
+                let shown = t.shown_now().clone();
+                let was = listed(&t);
+                for (i, text) in shown.candidates.iter().enumerate() {
+                    let on = RsOnCandidate { act, index: i as i32, text: Utf16::from(text.as_str()) };
+                    let time = Time { now: 1_700_000_000_000, uptime: 0, offset: ZONE };
+                    let op = RsLearningOp::OnCandidate { on };
+                    let r = t.engine.learning(time, Some(im::PINYIN.to_string()), op, None, None).unwrap();
+                    let done = matches!(r, RsLearningResult::Done { .. });
+                    let mut now = listed(&t);
+                    assert_eq!(now[list] != was[list], done, "{to} {more:?} {act:?} {text}");
+                    now[list] = was[list];
+                    if act == Block && done {
+                        // the user's own word is forgotten with it
+                        now[3] = was[3];
+                    }
+                    assert_eq!(now, was, "{to} {more:?} {act:?} {text}");
+                    assert!(to || act == Block || !done, "{more:?} {act:?} {text}");
+                    if done {
+                        break;
+                    }
+                }
+            }
+            assert!(listed(&t)[2] > 0, "屏蔽 is there either way");
+        }
+    }
+}
+
+// off and on again under what is typed: its session has the record, and is all there
+#[test]
+fn a_pin_is_kept_after_two_flips() {
+    let mut t = Typist::open(&pack("flip-twice"), Some(&scratch("flip-twice-user")), ZONE, NOW).unwrap();
+    typed(&mut t, "wo");
+    t.set_use_habits(false).unwrap();
+    t.set_use_habits(true).unwrap();
+    typed(&mut t, "m");
+    let text = t.shown_now().candidates[1].clone();
+    let on = RsOnCandidate { act: RsCandidateAct::Pin, index: 1, text: Utf16::from(text.as_str()) };
+    let time = Time { now: 1_700_000_000_000, uptime: 0, offset: ZONE };
+    let r =
+        t.engine.learning(time, Some(im::PINYIN.to_string()), RsLearningOp::OnCandidate { on }, None, None).unwrap();
+    assert!(matches!(r, RsLearningResult::Done { .. }), "{r:?}");
+    assert_eq!(listed(&t)[0], 1);
+}
+
+// English's marks close up to the word before them and two spaces make a full stop, across a flip as without one
+#[test]
+fn english_goes_on_after_its_word_across_a_flip() {
+    let p = full_pack("flip-english", false);
+    let run = |flip: bool, told: bool, keys: &str, then: Key| {
+        let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+        t.set_method(im::ENGLISH, true).unwrap();
+        if told {
+            t.field("so ", true, true).unwrap();
+        }
+        typed(&mut t, keys);
+        if flip {
+            t.set_use_habits(false).unwrap();
+        }
+        let first = if then == Key::Space { t.key(Key::Space, true) } else { t.pick_nth(0, true) }.unwrap();
+        let next = t.key(then, true).unwrap();
+        (first.commit, next.commit, next.delete_before)
+    };
+    for (keys, then) in [("th", Key::Char(',')), ("the", Key::Space)] {
+        let as_ever = run(false, true, keys, then);
+        assert_eq!(as_ever.2, 1, "{as_ever:?}");
+        assert_eq!(run(true, true, keys, then), as_ever);
+        assert_eq!(run(true, false, keys, then).2, 0, "a field not read is not told of");
+    }
+}
+
+#[test]
+fn a_field_left_is_not_told_after_a_flip() {
+    let mut t = Typist::open(&full_pack("flip-left", false), None, ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    t.field("the ", true, true).unwrap();
+    t.reset().unwrap();
+    typed(&mut t, "t");
+    t.key(Key::Backspace, true).unwrap();
+    t.set_use_habits(false).unwrap();
+    assert_eq!(t.key(Key::Char(','), true).unwrap().delete_before, 0);
+}
+
+// ⌫ takes the last letter away: nothing is shown, and the next word is by the habits as they are now
+#[test]
+fn nothing_left_of_what_was_typed_is_the_next_word() {
+    let mut t = Typist::open(&pack("flip-emptied"), None, ZONE, NOW).unwrap();
+    let was = typed(&mut t, "ni").candidates;
+    t.pick_nth(4, true).unwrap();
+    typed(&mut t, "n");
+    t.set_use_habits(false).unwrap();
+    let r = t.key(Key::Backspace, true).unwrap();
+    assert_eq!((r.preedit.as_str(), r.candidates.len()), ("", 0));
+    assert_eq!(typed(&mut t, "ni").candidates, was);
+}
+
+#[test]
+fn what_is_written_goes_on_too() {
+    let mut t = Typist::open(&pack("flip-ink"), None, ZONE, NOW).unwrap();
+    let read = |texts: &[&str]| InkReading::new(texts.iter().map(|x| Utf16::from(*x).0).collect(), vec![0.9, 0.1]);
+    let shown = t.ink(1, read(&["我", "找"]), true).unwrap().unwrap();
+    assert!(shown.candidates.contains(&"找".to_string()), "{shown:?}");
+    t.set_use_habits(false).unwrap();
+    assert_eq!(t.pick_nth(at(&shown, "找"), true).unwrap().commit, "找");
+    let next = t.ink(2, read(&["你", "他"]), true).unwrap().unwrap();
+    assert_eq!(t.pick_nth(at(&next, "你"), true).unwrap().commit, "你");
 }

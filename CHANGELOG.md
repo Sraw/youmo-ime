@@ -54,6 +54,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：设置和安卓一样分了类，首页有「开始使用」几步和试一试，支持深色模式和系统大字。提示条移到键盘上方，不再盖住工具栏和按键。浏览器地址栏、邮箱框里能打中文了，`/`、`@`、`.`、`.com` 这几个键先把打着的字母原样上屏；应用自己的邮箱框打开时是英文。语音识别快了，**关于 → 诊断** 里能看上一次识别用了多久、**测速**。
 - 隐私政策补全了：写明从 Google Play 装的版本由 Google Play 下载文字包、带着 Google 的下载库、比 GitHub 版多哪五个权限，也写了测试中的 Windows 版。应用自己照旧没有网络权限。
 - 鸿蒙：**键盘底部边距** 里的 **贴底** 去掉了：键盘下面那一行是系统自己的（🌐、收起），输入法用不了，选了和没选一样。选过它的键盘位置不变。
+- 打到一半在 **⋯** 里切换 **用我的输入习惯**，正在打的不再丢，打完这个词再按新的来，这个词不学；打到一半点 **清掉最近**，正在打的先上屏再清。安卓、鸿蒙、iPhone 都有。
 
 ### 修复
 
@@ -166,6 +167,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the settings are sorted as Android's, the first page has the steps to start and a field to try typing in, and dark mode and the system's large text are supported. Notices stand above the keyboard and no longer cover the toolbar and keys. Chinese can be typed in a browser's address bar and in email fields, where `/`, `@`, `.` and `.com` first commit the letters as typed; an app's own email field opens in English. Voice is recognised faster, and **关于 → 诊断** shows how long the last talk took, with a speed test (**测速**).
 - The privacy policy is complete: the version from Google Play has its text pack downloaded by Google Play, carries Google's download library and has five permissions more than the one from GitHub, all named there; the Windows version in testing is covered too. The app itself still has no network permission.
 - HarmonyOS: **贴底** is gone from **键盘底部边距**: the row under the keyboard is the system's own and no input method can use it, so the choice did nothing. The keyboard of those who chose it stays where it is.
+- Switch **用我的输入习惯** in **⋯** half way through a word and what you are typing is no longer lost: that word is finished as it was and not learned, and the next follows the switch. **清掉最近** half way through a word puts it in first, then clears. On Android, HarmonyOS and iPhone.
 
 ### Fixes
 

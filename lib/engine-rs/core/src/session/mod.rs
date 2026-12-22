@@ -383,6 +383,8 @@ pub struct Context {
     pub selected: bool,
     pub offers: bool,
     pub said: bool,
+    /// The end of [before] a session dropped had just written, whose space the next mark may take back.
+    pub wrote: Text,
 }
 
 impl Context {
@@ -399,6 +401,7 @@ impl Context {
             selected: false,
             offers: true,
             said: false,
+            wrote: Text::new(),
         }
     }
 }
