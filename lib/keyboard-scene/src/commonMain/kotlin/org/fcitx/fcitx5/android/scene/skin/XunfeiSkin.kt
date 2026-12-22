@@ -47,7 +47,7 @@ class XunfeiSkin(private val f: SkinFiles) : SkinSource {
     // an image section, once however many styles name it (one file written for them all)
     private fun picture(section: String): SkinFill.Image? = pictures.getOrPut(section) {
         val s = image[section] ?: return@getOrPut null
-        val px = f.pixels(file(s["SRC"]))
+        val px = f.face(file(s["SRC"]))
         if (px == null) {
             missing = true
             return@getOrPut null

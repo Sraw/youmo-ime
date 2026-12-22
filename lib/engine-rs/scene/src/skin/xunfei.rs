@@ -142,7 +142,7 @@ impl<'f> XunfeiSkin<'f> {
             return p.clone();
         }
         let got = sec(&self.image, section).and_then(|s| {
-            let Some(px) = self.f.pixels(self.file(val(s, "SRC")).as_deref()) else {
+            let Some(px) = self.f.face(self.file(val(s, "SRC")).as_deref()) else {
                 self.missing.set(true);
                 return None;
             };

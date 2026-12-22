@@ -14,8 +14,8 @@ package org.fcitx.fcitx5.android.scene.skin
  *
  * A tree read is never changed (an alias's value is shared): what is edited is copied. Trime's own files (`trime:`,
  * `default:`) and files not in the pack are skipped ([Composed.skipped]). A skin is hostile: references at most
- * [MAX_CHAIN] deep and [MAX_REFERENCES] distinct, at most [MAX_NODES] nodes built; past one, or a node including
- * itself, a [SkinError] (BROKEN). One instance shares those limits and what it has composed over every file it is
+ * [MAX_CHAIN] deep and [MAX_REFERENCES] distinct, at most [MAX_NODES] nodes built, [MAX_LEVELS] deep; past one, or a
+ * node including itself, a [SkinError] (BROKEN). One instance shares those limits and what it has composed over every file it is
  * asked for.
  *
  * @param files a file's tree by its id (`base` for `base.yaml`), null where the pack has none
@@ -26,8 +26,8 @@ class RimeCompose(private val files: (String) -> Any?) {
 
     private data class Key(val file: String, val path: List<String>)
 
-    // a node composed; what it cost and skipped counted again where it is used again
-    private class Done(val value: Any?, val cost: Int, val skipped: Set<String>)
+    // a node composed, [levels] under it; what it cost and skipped counted again where it is used again
+    private class Done(val value: Any?, val cost: Int, val levels: Int, val skipped: Set<String>)
 
     private val trees = HashMap<String, Any?>()
     private val done = HashMap<Key, Done>()
@@ -36,6 +36,10 @@ class RimeCompose(private val files: (String) -> Any?) {
     private var nodes = 0
     private var chain = 0
     private var references = 0
+
+    // where the node being composed goes in the whole, and the deepest a part of it does
+    private var level = 0
+    private var deepest = 0
 
     /** The file [root] (its id [id], which its own references and its `.custom.yaml` go by) put together. */
     fun compose(root: Any?, id: String): Composed {
@@ -54,6 +58,7 @@ class RimeCompose(private val files: (String) -> Any?) {
 
     private fun reuse(d: Done): Any? {
         tick(d.cost)
+        reach(level + d.levels)
         skipped += d.skipped
         return d.value
     }
@@ -64,8 +69,8 @@ class RimeCompose(private val files: (String) -> Any?) {
         val from = nodes
         val seen = skipped
         skipped = LinkedHashSet()
-        val v = node(raw, null, false, key.file, root = key.path.isEmpty())
-        done[key] = Done(v, nodes - from, skipped)
+        val (v, levels) = levels { node(raw, null, false, key.file, root = key.path.isEmpty()) }
+        done[key] = Done(v, nodes - from, levels, skipped)
         seen += skipped
         skipped = seen
         busy -= key
@@ -81,10 +86,36 @@ class RimeCompose(private val files: (String) -> Any?) {
         if (nodes > MAX_NODES) throw SkinError(SkinError.Reason.BROKEN, "past $MAX_NODES nodes")
     }
 
+    private fun reach(level: Int) {
+        deepest = maxOf(deepest, level)
+        if (level > MAX_LEVELS) throw SkinError(SkinError.Reason.BROKEN, "past $MAX_LEVELS levels")
+    }
+
+    // what [make] composes here, and the levels under it
+    private inline fun levels(make: () -> Any?): Pair<Any?, Int> {
+        val above = deepest
+        deepest = level
+        val v = make()
+        val levels = deepest - level
+        deepest = maxOf(above, deepest)
+        return v to levels
+    }
+
+    // what [make] composes [n] levels under this node
+    private inline fun under(n: Int, make: () -> Any?): Any? {
+        level += n
+        try {
+            reach(level)
+            return make()
+        } finally {
+            level -= n
+        }
+    }
+
     // [raw] composed in [file]; over [inherited], the value its parent's include gave it, where [merging]
     private fun node(raw: Any?, inherited: Any?, merging: Boolean, file: String, root: Boolean = false): Any? {
         tick()
-        if (raw is List<*>) return raw.map { node(it, null, false, file) }
+        if (raw is List<*>) return raw.map { under(1) { node(it, null, false, file) } }
         if (raw !is Map<*, *>) return raw
         val base = raw["__include"]?.let { reference(it, file) } ?: inherited
         val own = raw.filterKeys { it !in DIRECTIVES }
@@ -92,7 +123,7 @@ class RimeCompose(private val files: (String) -> Any?) {
             merge(base ?: emptyMap<String, Any?>(), own, file)
         } else {
             tick(own.size)
-            LinkedHashMap<String, Any?>().also { m -> for ((k, v) in own) if (k is String) m[k] = node(v, null, false, file) }
+            LinkedHashMap<String, Any?>().also { m -> for ((k, v) in own) if (k is String) m[k] = under(1) { node(v, null, false, file) } }
         }
         (raw["__merge"] as? Map<*, *>)?.let { out = merge(out as? Map<*, *> ?: emptyMap<String, Any?>(), it, file) }
         raw["__append"]?.let { out = add(out.takeUnless { it is Map<*, *> && it.isEmpty() }, node(it, null, false, file)) }
@@ -109,7 +140,7 @@ class RimeCompose(private val files: (String) -> Any?) {
                 tick(target.size)
                 val m = LinkedHashMap<String, Any?>()
                 for ((k, v) in target) if (k is String) m[k] = v
-                for ((k, v) in own) if (k is String) m[bare(k)] = leaf(k, v, m[bare(k)], file)
+                for ((k, v) in own) if (k is String) m[bare(k)] = under(1) { leaf(k, v, m[bare(k)], file) }
                 m
             }
             is List<*> -> {
@@ -117,7 +148,8 @@ class RimeCompose(private val files: (String) -> Any?) {
                 val l = target.toMutableList()
                 for ((k, v) in own) {
                     val at = (k as? String)?.let { index(bare(it), l.size, l) } ?: continue
-                    if (at == l.size) l += leaf(k, v, null, file) else l[at] = leaf(k, v, l[at], file)
+                    val x = under(1) { leaf(k, v, l.getOrNull(at), file) }
+                    if (at == l.size) l += x else l[at] = x
                 }
                 l
             }
@@ -166,9 +198,14 @@ class RimeCompose(private val files: (String) -> Any?) {
 
     // one `__patch`: a reference to a map of edits, or the map itself
     private fun patch(target: Any?, p: Any?, file: String): Any? {
+        // a key's path: its value goes as far under this node
+        fun parts(k: Any?) = (k as? String)?.let { bare(it).trimStart('/').split('/').size.coerceAtMost(SkinYaml.MAX_DEPTH) } ?: 0
         val edits = when (p) {
-            is String -> reference(p, file) as? Map<*, *> ?: return target
-            is Map<*, *> -> p.mapValues { node(it.value, null, false, file) }
+            is String -> {
+                val (r, levels) = levels { reference(p, file) }
+                (r as? Map<*, *> ?: return target).onEach { reach(level + parts(it.key) + (levels - 1).coerceAtLeast(0)) }
+            }
+            is Map<*, *> -> p.mapValues { under(parts(it.key)) { node(it.value, null, false, file) } }
             else -> return target
         }
         var t = target
@@ -255,7 +292,9 @@ class RimeCompose(private val files: (String) -> Any?) {
                 // shared, not built: one node, but a reference of its own
                 refer()
                 tick()
-                done[key] = Done(v, 1, done[upper]?.skipped.orEmpty())
+                val levels = done[upper]?.let { (it.levels - (path.size - i)).coerceAtLeast(0) } ?: 0
+                reach(level + levels)
+                done[key] = Done(v, 1, levels, done[upper]?.skipped.orEmpty())
                 return v
             }
             node = select(node, path[i]) ?: return null
@@ -309,6 +348,13 @@ class RimeCompose(private val files: (String) -> Any?) {
         const val MAX_REFERENCES = 256
 
         const val MAX_NODES = 200_000
+
+        /**
+         * Levels of what is put together: references nested as deep as they may be, each as deep as YAML reads, which
+         * an Android thread's stack holds. [MAX_CHAIN] alone does not bound it: one composed before may stand at the
+         * bottom of the next, and that at the bottom of another.
+         */
+        const val MAX_LEVELS = MAX_CHAIN * SkinYaml.MAX_DEPTH
 
         private val DIRECTIVES = setOf("__include", "__patch", "__append", "__merge")
         private val BUILT_IN = setOf("trime", "default")
