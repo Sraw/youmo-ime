@@ -1684,11 +1684,12 @@
     <string name="paste_lines_in_terminal">Paste lines with the terminal\'s own paste (long press)</string>
     <string name="nothing_to_cut">Nothing to cut</string>
     <string name="shortcut_group_edit">Edit</string>
-    <string name="shortcut_group_cursor">Cursor and selection</string>
+    <string name="shortcut_group_cursor">Cursor</string>
     <string name="shortcut_group_panel">Panels</string>
-    <string name="shortcut_group_keyboard">Input method and keyboard</string>
+    <string name="shortcut_group_keyboard">Keyboard</string>
     <string name="shortcut_group_switch">Switches</string>
-    <string name="shortcut_group_stroke">Strokes and tones</string>
+    <string name="shortcut_group_stroke">Strokes, tones</string>
+    <string name="shortcut_group_has_chosen">Has the command chosen now</string>
     <string name="shortcut_command">Command</string>
     <string name="shortcut_command_is">%1$s: %2$s</string>
     <string name="shortcut_text">Text</string>

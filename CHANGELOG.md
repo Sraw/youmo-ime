@@ -40,7 +40,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **候选栏最多显示几个词**：新设置，在 **外观 → 大小与样式**，自动或 3～8 个，默认自动；和 **每页候选数** 是两回事。iPhone 上一格太窄放不下时照旧左右滑。
 - **算式不用打等号了**：打 `3+3`，栏上就有「6」和「3+3=6」：点前一个，整个算式换成结果；点后一个，结果接在算式后面。没打 `=` 时要有加号或乘号才出，日期、电话、版本号这些不出。设置 **点算式结果时替换整个算式** 去掉了，点哪个就是哪种。
 - 符号面板多了 **网址** 一栏：`www.`、`https://`、`.com`、`.com.cn`、`@qq.com` 这些点一下整段打出来，总是半角。安卓、鸿蒙、iPhone 都有。
-- 键的上滑、下滑和宠物能设的快捷命令多了：符号面板、数字键盘、拆字、全角、中英文标点、候选词注音、展开/收起工具栏、切换笔画/声调筛选、一声到四声，还有手写、悬浮键盘（iPhone 没有这两个）。命令列表分了组，好找。
+- 键的上滑、下滑和宠物能设的快捷命令多了：符号面板、数字键盘、拆字、全角、中英文标点、候选词注音、展开/收起工具栏、切换笔画/声调筛选、一声到四声，还有手写、悬浮键盘（iPhone 没有这两个）。选命令时一组一个标签页（编辑、光标、面板、键盘、开关、笔画声调），打开就在现在选中的那一页。
 - 快速输入显示成列表时，条目分在几个文件夹里的，上面有一排 **全部**、各文件夹、**未分类**，点一个只看那一个。安卓、鸿蒙、iPhone 都有。
 - 乱序17 能用辅助码了：自然码辅助码按字母代表的声母打（v 是 Zh、i 是 Ch、u 是 Sh），候选上面提示按哪个键。自己导入的辅助码表要是按声母编的才能用。
 - **自定义短语**、长按和滑动的文字里能用农历变量：`$lunar_year_cn`（丙午）、`$zodiac_cn`（马）、`$lunar_month_cn`、`$lunar_day_cn`；打 `rq` 多了一行农历日期，自己加过或删过 `rq` 短语的不变。1900 到 2100 年能用。
@@ -120,7 +120,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **候选栏最多显示几个词**: a new setting under **外观 → 大小与样式**, automatic or 3 to 8, automatic by default; it is not **每页候选数**. On iPhone the bar still scrolls where a cell would be too narrow.
 - **Sums need no equals sign**: type `3+3` and the bar offers 「6」, which replaces the sum, and 「3+3=6」, which adds the result after it. Without `=` it takes a plus or a times sign, and dates, phone numbers and versions offer nothing. The setting **点算式结果时替换整个算式** is gone: the one you tap decides.
 - The symbol panel has a **网址** page: `www.`, `https://`, `.com`, `.com.cn`, `@qq.com` and others typed whole with a tap, always half width. On Android, HarmonyOS and iPhone.
-- More quick commands for a key's up and down swipes and for the pet: the symbol panel, the number pad, typing by parts, full width, Chinese or English punctuation, readings on candidates, opening the toolbar, switching the stroke and tone filters, the four tones, and handwriting and the floating keyboard (not on iPhone). The list of commands is in groups.
+- More quick commands for a key's up and down swipes and for the pet: the symbol panel, the number pad, typing by parts, full width, Chinese or English punctuation, readings on candidates, opening the toolbar, switching the stroke and tone filters, the four tones, and handwriting and the floating keyboard (not on iPhone). Commands are picked from a tab a group (editing, cursor, panels, keyboard, switches, strokes and tones), opened on the one chosen now.
 - Quick input shown as a list has a row on top, **全部**, each folder and **未分类**, when entries are in more than one folder; a tap shows that one alone. On Android, HarmonyOS and iPhone.
 - 乱序17 takes aux codes: 自然码's by the initial each letter stands for (v is Zh, i is Ch, u is Sh), the key to press shown above the candidates. A table you import works if it is coded by initials.
 - Lunar dates in **自定义短语** and in long-press and swipe texts: `$lunar_year_cn` (丙午), `$zodiac_cn` (马), `$lunar_month_cn`, `$lunar_day_cn`; `rq` offers a lunar date too, unless you have added or deleted an `rq` phrase of your own. For 1900 to 2100.

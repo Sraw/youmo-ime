@@ -1138,14 +1138,8 @@ private class ScrollListsCard(
     }
 
     private fun chooseCommand(ctx: Context, add: (KeyCommand) -> Unit) {
-        val builder = AlertDialog.Builder(ctx)
-        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = true), single = false)
-        show(
-            builder
-                .setTitle(R.string.scroll_list_add_command)
-                .setAdapter(list) { _, i -> list.commandAt(i)?.let(add) }
-                .setNegativeButton(android.R.string.cancel, null),
-        )
+        CommandPicker(RustCommandGroups.of(scroll = true), chosen = null, choice = false, pick = add)
+            .show(AlertDialog.Builder(ctx).setTitle(R.string.scroll_list_add_command), show)
     }
 
     companion object {
