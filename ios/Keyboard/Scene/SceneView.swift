@@ -98,6 +98,7 @@ final class SceneView: UIView {
         let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document)
         beneath = own || kept ? "Number" : "Text"
         board = beneath
+        touches.feedback.themeSounds.fieldStarted()
     }
 
     /// 返回 held on the number board.
@@ -276,7 +277,7 @@ final class SceneView: UIView {
     func memoryShort() {
         painter.files?.letGoOfUnshown()
         effects.stop()
-        touches.feedback.themeSounds.letGo()
+        touches.feedback.themeSounds.memoryShort()
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -430,7 +431,7 @@ final class SceneView: UIView {
             typingChars = chars(scene)
             show(scene)
             touches.show(scene)
-            touches.feedback.themeSounds.use(t)
+            touches.feedback.themeSounds.use(t) { themeSounds(theme: t).map { .init(key: $0.key, path: $0.path, ok: $0.ok) } }
             touches.feedback.readySounds()
             placeSlots(scene)
             barLook?(slotColors, barGround(scene, t))

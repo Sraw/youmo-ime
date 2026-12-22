@@ -32,7 +32,8 @@ pub struct SoundChoice {
     pub volume: f64,
 }
 
-/// The theme's sounds this version knows, the last file of each class, then each file of single keys (class `keys`) once; none for a theme that does not read.
+/// The theme's sounds this version knows, the last file of each class, then each file of single keys (class `keys`) once;
+/// none for a theme that does not read. Reads and checks the files: not for the main thread.
 #[uniffi::export]
 pub fn theme_sounds(theme: Arc<SceneTheme>) -> Vec<ThemeSound> {
     let Some(t) = theme_of(&theme.0) else { return Vec::new() };
@@ -72,8 +73,9 @@ fn sound_info(path: &str) -> Option<sound_file::Info> {
     }
 }
 
-/// [own] whether the key's own sound is loaded, none where the theme gives it none. For a key of layout `sound=` [layout_sound] and kind [kind]: [given] the theme's classes (none unless 按键音音色 is
-/// 跟随主题), [loaded] those loaded, [percent] 按键声音量 (0 the default).
+/// What a key of layout `sound=` [layout_sound] and kind [kind] plays: [own] whether its own sound is loaded, none where
+/// the theme gives it none; [given] the theme's classes, none unless 按键音音色 is 跟随主题; [loaded] those loaded;
+/// [percent] 按键声音量, 0 the default.
 #[uniffi::export]
 pub fn key_sound(
     own: Option<bool>,

@@ -9,53 +9,74 @@ final class ThemeSounds {
     // a player that has played keeps about 0.25 MB, one never prepared next to none: past these the least recent is made anew
     private static let warm = 16
     private static let loader = DispatchQueue(label: "youmo.theme-sounds", qos: .userInitiated)
-    private var theme: SceneTheme?
-    // the theme whose files are loaded, or loading
-    private var asked: SceneTheme?
+    // the loader's own
+    private static var sessionSet = false
+    private var theme: AnyObject?
+    private var read: () -> [File] = { [] }
+    // the theme's files are loaded, or loading
+    private var asked = false
+    // counted per ask and letting go: a load begun before the last of them is dropped
+    private var turn = 0
+    // the memory ran short in this field: the kinds alone, a few files, until the next one
+    private var short = false
     private var classes: [String: String] = [:]
     private var own: Set<String> = []
     private var players: [String: [AVAudioPlayer]] = [:]
     private var recent: [String] = []
-    private var sessionSet = false
 
-    /// The theme drawn now, its sounds loaded by [load].
-    func use(_ t: SceneTheme?) {
+    /// A file of the theme: [key] its class, `keys` for single keys' (ThemeSound).
+    struct File {
+        let key: String
+        let path: String
+        let ok: Bool
+    }
+
+    /// The theme drawn now, its sounds read and loaded by [load]; [read] is called on another thread.
+    func use(_ t: AnyObject?, read: @escaping () -> [File]) {
         guard t !== theme else { return }
         theme = t
+        self.read = read
         letGo()
     }
 
     func load() {
-        guard let t = theme, asked !== t else { return }
-        asked = t
-        let sounds = themeSounds(theme: t)
-        for s in sounds { if s.key == "keys" { own.insert(s.path) } else { classes[s.key] = s.path } }
-        guard !sounds.isEmpty else { return }
-        if !sessionSet {
-            sessionSet = true
-            // mixed with what else plays, and quiet with the ring switch: a click, not media
-            try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
-        }
-        let files = Set(sounds.filter(\.ok).map(\.path))
-        let first = Set(classes.values)
+        guard theme != nil, !asked else { return }
+        asked = true
+        turn += 1
+        let (now, short, read) = (turn, short, read)
         Self.loader.async { [weak self] in
-            var made: [String: [AVAudioPlayer]] = [:]
-            for f in files {
-                guard let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: f)) else {
-                    NSLog("youmo theme sound %@: unreadable", (f as NSString).lastPathComponent)
-                    continue
-                }
-                if first.contains(f) { p.prepareToPlay() }
-                made[f] = [p]
-            }
+            let sounds = read().filter { !short || $0.key != "keys" }
+            let made = Self.players(sounds)
             DispatchQueue.main.async {
-                // another theme's, or let go of meanwhile
-                guard let self, self.asked === t else { return }
+                guard let self, self.turn == now else { return }
+                self.classes = Dictionary(sounds.filter { $0.key != "keys" }.map { ($0.key, $0.path) }) { $1 }
+                self.own = Set(sounds.filter { $0.key == "keys" }.map(\.path))
                 self.players = made
+                self.recent = []
+                guard !sounds.isEmpty else { return }
                 let single = self.own.filter { made[$0] != nil }.count
                 NSLog("youmo theme sounds: %@%@", self.loaded.sorted().joined(separator: ","), single > 0 ? " keys=\(single)" : "")
             }
         }
+    }
+
+    private static func players(_ sounds: [File]) -> [String: [AVAudioPlayer]] {
+        if !sounds.isEmpty, !sessionSet {
+            sessionSet = true
+            // mixed with what else plays, and quiet with the ring switch: a click, not media
+            try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+        }
+        let first = Set(sounds.filter { $0.key != "keys" }.map(\.path))
+        var made: [String: [AVAudioPlayer]] = [:]
+        for f in Set(sounds.filter(\.ok).map(\.path)) {
+            guard let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: f)) else {
+                NSLog("youmo theme sound %@: unreadable", (f as NSString).lastPathComponent)
+                continue
+            }
+            if first.contains(f) { p.prepareToPlay() }
+            made[f] = [p]
+        }
+        return made
     }
 
     /// The classes the theme gives a sound, loaded or not.
@@ -90,15 +111,29 @@ final class ThemeSounds {
         recent.append(file)
         guard recent.count > Self.warm, let old = players[recent[0]], !old.contains(where: \.isPlaying) else { return }
         let gone = recent.removeFirst()
-        players[gone] = old.first?.url.flatMap { try? AVAudioPlayer(contentsOf: $0) }.map { [$0] }
+        let made = old.first?.url.flatMap { try? AVAudioPlayer(contentsOf: $0) }
+        players[gone] = [made ?? old[0]]
     }
 
-    /// The players and their files let go of, as under memory pressure: loaded again at the next press.
-    func letGo() {
-        asked = nil
+    /// The players and their files let go of: loaded again at the next press.
+    private func letGo() {
+        asked = false
+        turn += 1
         classes = [:]
         own = []
         players = [:]
         recent = []
+    }
+
+    func memoryShort() {
+        letGo()
+        short = true
+    }
+
+    /// Those of single keys again after [memoryShort], what is loaded playing until they are.
+    func fieldStarted() {
+        guard short else { return }
+        short = false
+        asked = false
     }
 }
