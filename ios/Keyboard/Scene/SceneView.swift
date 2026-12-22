@@ -282,8 +282,6 @@ final class SceneView: UIView {
     var rowSyllables: Bool { look.rowSyllables }
     /// Letters and digits on the keys shown are an input method's codes.
     var lettersAreCodes: Bool { ["Nine", "Stroke"].contains(shownBoard) }
-    /// ⌫ is in the keys' first row, as on every nine keys.
-    var backspaceTop: Bool { lettersAreCodes || shownBoard.hasSuffix("Nine") || shownBoard == "Number" }
     var colors: [String: UInt32] { slotColors }
 
     // the letters' board is the input method's own

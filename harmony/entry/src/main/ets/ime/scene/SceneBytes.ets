@@ -420,6 +420,12 @@ export class Scene {
   preview: boolean = true;
   popups: boolean = true;
   warnings: Problem[] = [];
+
+  /** ⌫ in the top row, as youmo-scene's Scene::backspace_on_top: the expanded candidates' side has its own on top then. */
+  get backspaceOnTop(): boolean {
+    const b = this.keys.find((k: KeyNode) => k.role === 'backspace')?.bounds;
+    return b !== undefined && b.top - Math.min(...this.keys.map((k: KeyNode) => k.bounds.top)) < b.height / 2;
+  }
 }
 
 /** A popup's answer (wire's PopupAnswer): its scene or numbers, or the problems that refused it. */

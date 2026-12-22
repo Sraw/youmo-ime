@@ -1,13 +1,20 @@
 import { describe, expect, it } from '@ohos/hypium';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase } from './Strict';
+import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
+import { harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { ENABLED_METHODS, SHUANGPIN, SHUANGPIN_SCHEME, storedAs } from '../../../main/ets/common/InputMethods';
-import { syllableKey } from 'libyoumo_ohos.so';
+import { ENABLED_METHODS, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
+import { CUSTOM, LAYOUTS_GEN, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { textOf } from '../../../main/ets/ime/KeyboardActs';
+import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
+import { SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -35,6 +42,43 @@ function pick(h: KeyboardHarness, field: FakeField, word: string, within: number
 function english(h: KeyboardHarness): void {
   h.tap('lang');
   h.settle();
+}
+
+const ON_TOP = 'backspace page-up page-down enter';
+const BELOW = 'page-up page-down backspace enter';
+
+function rawText(name: string): string {
+  return textOf(abilityDelegatorRegistry.getAbilityDelegator().getAppContext().resourceManager, `scene/${name}.xml`);
+}
+
+// the expanded candidates' side keys over the keyboard shown now, from the top, as KeyboardPage builds them
+function side(h: KeyboardHarness): string {
+  const env = h.acts.sideEnv(PAGE_WIDTH / 6, PAGE_HEIGHT, PAGE_DENSITY, [true, true]);
+  const built = buildScene(present(h.acts.theme, 'theme'), new SceneLayout(rawText('expanded-side'), {}), JSON.stringify(env),
+    h.acts.measurer, (t: Lacking) => h.view.measure(t));
+  return present(built.scene, 'side').keys.sort((a: KeyNode, b: KeyNode) => a.bounds.top - b.bounds.top)
+    .map((k: KeyNode) => k.id).join(' ');
+}
+
+// a layout of the app's made the user's own as my-[board], two whole elements of it swapped, and pinyin typed on it
+async function ownSwapped(h: KeyboardHarness, board: string, a: RegExp, b: RegExp, gen: number,
+  widths: (text: string) => string = (text: string) => text): Promise<void> {
+  const text = rawText(board);
+  const first = present(a.exec(text), 'the first key')[0];
+  const second = present(b.exec(text), 'the second key')[0];
+  const moved = widths(text.split(first).join('@A@').split(second).join(first).split('@A@').join(second))
+    .replace(new RegExp(`id="${board}" name="[^"]*"`), `id="my-${board}" name="我的" based-on="${board}"`);
+  const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/layouts`;
+  if (!fileIo.accessSync(dir)) {
+    fileIo.mkdirSync(dir);
+  }
+  const file = fileIo.openSync(`${dir}/my-${board}.xml`, fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.READ_WRITE);
+  fileIo.writeSync(file.fd, moved);
+  fileIo.closeSync(file);
+  await h.put(PINYIN_KEYBOARD, CUSTOM);
+  await h.put(PINYIN_LAYOUT, `my-${board}`);
+  await h.put(LAYOUTS_GEN, gen);
+  h.switchField(new FakeField());
 }
 
 // the keys' questions asked the moment the code line changes, inside a press before its typed(): a page whose monitor
@@ -111,6 +155,78 @@ export default function boardsHarnessTest() {
       expect(taken).assertEqual('pa::false');
       expect(back).assertEqual('hua');
       expect(column).assertEqual('true:0');
+    }));
+    // @Uat("KB-132", "KB-133", "KB-137")
+    it('sideFollowsTheKeyboardsBackspace', 0, async () => harnessCase('BoardsHarness/sideFollowsTheKeyboardsBackspace', async () => {
+      const said: string[] = [];
+      for (const board of ['NineKeys', 'ZhuyinNine', 'Full', 'Keys14', 'Keys18', 'ZhuyinFull']) {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, board]));
+        said.push(`${board} ${side(h)}`);
+        if (board === 'NineKeys') {
+          // another keyboard under the next opening, and the first again
+          english(h);
+          said.push(`English ${side(h)}`);
+          h.tap('lang');
+          h.settle();
+          said.push(`back ${side(h)}`);
+          h.tap('numbers');
+          h.settle();
+          said.push(`numbers ${side(h)}`);
+        }
+        h.close();
+      }
+      const stroke = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([STROKE])]));
+      said.push(`stroke ${side(stroke)}`);
+      stroke.close();
+      const luan = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN])],
+        [storedAs(SHUANGPIN_SCHEME), 'Luan17']));
+      said.push(`Luan17 ${side(luan)}`);
+      luan.close();
+      expect(said.join('; ')).assertEqual([`NineKeys ${ON_TOP}`, `English ${BELOW}`, `back ${ON_TOP}`, `numbers ${ON_TOP}`,
+        `ZhuyinNine ${ON_TOP}`, `Full ${BELOW}`, `Keys14 ${BELOW}`, `Keys18 ${BELOW}`, `ZhuyinFull ${BELOW}`, `stroke ${ON_TOP}`,
+        `Luan17 ${BELOW}`].join('; '));
+    }));
+    // @Uat("KB-134")
+    it('sideAlikeInEveryStyle', 0, async () => harnessCase('BoardsHarness/sideAlikeInEveryStyle', async () => {
+      const said: string[] = [];
+      for (const board of ['NineKeys', 'Full']) {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, board]));
+        // one-handed, then turned
+        h.resize(PAGE_WIDTH * 0.8, PAGE_HEIGHT);
+        said.push(side(h));
+        h.resize(PAGE_WIDTH * 2, PAGE_HEIGHT * 0.8);
+        said.push(side(h));
+        try {
+          STYLE.splits = true;
+          h.acts.rebuild();
+          said.push(side(h));
+          STYLE.splits = false;
+          STYLE.floating = true;
+          h.resize(PAGE_WIDTH * 0.7, PAGE_HEIGHT * 0.7);
+          said.push(side(h));
+        } finally {
+          STYLE.splits = false;
+          STYLE.floating = false;
+          h.close();
+        }
+      }
+      expect(said.join('; ')).assertEqual([ON_TOP, ON_TOP, ON_TOP, ON_TOP, BELOW, BELOW, BELOW, BELOW].join('; '));
+    }));
+    // @Uat("KB-135")
+    it('sideFollowsAnOwnLayout', 0, async () => harnessCase('BoardsHarness/sideFollowsAnOwnLayout', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const backspace = /<key id="backspace"[^>]*\/>/;
+      await ownSwapped(h, 'nine', backspace, /<key id="0"[^>]*\/>/, 1);
+      const lower = h.key('backspace').bounds.top > h.key('6').bounds.top;
+      const nine = side(h);
+      // the widths swapped too: each row as wide as before
+      await ownSwapped(h, 'qwerty', backspace, /<key id="q"[\s\S]*?<\/key>/, 2, (text: string) =>
+        text.replace('kind="function" width="1.5" icon="backspace"', 'kind="function" icon="backspace"')
+          .replace('<key id="q" label', '<key id="q" width="1.5" label'));
+      const upper = h.key('backspace').bounds.top < h.key('q').bounds.top;
+      const letters = side(h);
+      h.close();
+      expect(`${lower} ${nine}; ${upper} ${letters}`).assertEqual(`true ${BELOW}; true ${ON_TOP}`);
     }));
     // @Uat("KB-170")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb170

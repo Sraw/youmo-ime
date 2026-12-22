@@ -394,14 +394,7 @@ struct KeyboardPage {
     if (!this.expanded || theme === undefined || layout === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
       return;
     }
-    const env = new Env(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.shown.dark, 'none',
-      '', false, undefined);
-    if (!this.gridPages[0]) {
-      env.states['page-up'] = ['disabled'];
-    }
-    if (!this.gridPages[1]) {
-      env.states['page-down'] = ['disabled'];
-    }
+    const env = this.acts.sideEnv(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.gridPages);
     try {
       const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
       built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'side refused: %{public}d %{public}s', p.line, p.message));

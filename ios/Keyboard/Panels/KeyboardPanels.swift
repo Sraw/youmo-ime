@@ -669,7 +669,7 @@ final class KeyboardPanels {
         }
         under = keys.board
         // ExpandedCandidateLayout: ⌫ first where the keyboard's is in its first row
-        let top = keys.backspaceTop
+        let top = keys.scene?.backspaceOnTop == true
         showExpanded()
         keys.board = (top ? Self.expandedBoard + "Top" : Self.expandedBoard) + (bars == 0 ? "Plain" : "")
     }

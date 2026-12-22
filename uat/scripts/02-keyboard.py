@@ -1180,6 +1180,16 @@ def side_order(d):
     return sorted(SIDE, key=lambda i: keys[i][0][1])
 
 
+case("KB-132",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-133",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheOtherKeyboardsTheColumnIsAsBefore，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-134",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 floatingAndOneHandedAlike、turnedAlike、splitAlike，iOS harness 的 NineColumnHarnessTests.testTheSideOneHanded，鸿蒙 harness 的 BoardsHarness 的 sideAlikeInEveryStyle")(lambda d: None)
+case("KB-135",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 anOwnLayoutIsFollowedWhereItsBackspaceIs，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsAnOwnLayout，鸿蒙 harness 的 BoardsHarness 的 sideFollowsAnOwnLayout")(lambda d: None)
+
+
 def nine_expanded(d):
     """ni on the nine keys, the candidates expanded; the board's ⌫ before it, as bounds"""
     keys = board_keys(d, need=True)

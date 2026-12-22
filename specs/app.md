@@ -1344,7 +1344,9 @@ The small boards and cells (S6). Three more families: `emoji-search` (表情搜�
 `emoji-search:off` labelled `{back}`, ⌫ `sym:BackSpace` repeating), `expanded-side` (展开候选's column: `page-up`
 and `page-down`, `action:page-up|page-down`, then ⌫ and Return with its Emoji menu; ⌫ first, above the
 pages, under the flag `backspace-top`, which `GridExpandedCandidateWindow` sets from the keyboard it opens over,
-`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop`: that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
+`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop` (each platform's reader of the scene's bytes has it, youmo-scene's
+`Scene::backspace_on_top`: HarmonyOS's `KeyboardActs.sideEnv` asks the keyboard under the page each time the column is built,
+iPhone's `KeyboardPanels.toggleExpanded` as ⌄ is tapped): that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
 笔画's and the number pad's; only this family is checked with the flag on, elsewhere it is warned of; min-app 0.7.0 either way) and `number-row` (the
 password field's bar row, ten digits `sym:0`…`sym:9`, `face="none" margin="false"`); each the keyboard's
 `drawKeysWithScene(<id>)` over its `BaseKeyboard`. A keyboard's `sceneTable` is a `SceneKeyDef.Table`: its

@@ -75,7 +75,7 @@ final class NineColumnHarnessTests: HarnessCase {
 
         try launch(methods: "keyboard-us,engine-pinyin", options: "english_keyboard=NineKeys,t9_english_typing=MultiTap", key: "key-4")
         XCTAssertEqual(h.controller.keys.shownBoard, "EnglishNine")
-        XCTAssertTrue(h.controller.keys.backspaceTop)
+        XCTAssertEqual(h.controller.keys.scene?.backspaceOnTop, true)
         XCTAssertTrue(column().contains("'"), "\(column())")
         XCTAssertFalse(column().contains("，"), "\(column())")
         app.buttons["nine-side-0"].tap()
@@ -106,5 +106,88 @@ final class NineColumnHarnessTests: HarnessCase {
         XCTAssertTrue(h.controller.keys.board.hasPrefix("ExpandedTop"), h.controller.keys.board)
         app.buttons["expand"].tap()
         XCTAssertFalse(app.cells["expanded-0"].exists)
+    }
+
+    private static let onTop = ["backspace", "page-up", "page-down", "enter"]
+    private static let below = ["page-up", "page-down", "backspace", "enter"]
+
+    /// ⌄'s page opened over what is typed, its right column from the top, and closed again.
+    private func side() throws -> [String] {
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        let keys = try XCTUnwrap(h.controller.keys.scene?.keys)
+        app.buttons["expand"].tap()
+        XCTAssertFalse(app.cells["expanded-0"].exists)
+        return keys.sorted { $0.bounds.top < $1.bounds.top }.map(\.id)
+    }
+
+    /// ⌫ first in the right column over the boards that have it in their top row, and third as before over the others.
+    // @Uat("KB-132", "KB-133", "KB-137")
+    func testTheSideFollowsTheKeyboardsBackspace() throws {
+        for (board, first, column) in [("NineKeys", "6", Self.onTop), ("ZhuyinNine", "r3c2", Self.onTop), ("Full", "n", Self.below),
+                                       ("Keys14", "r3c3", Self.below), ("Keys18", "r3c4", Self.below),
+                                       ("ZhuyinFull", "u", Self.below)] {
+            try launch(options: "pinyin_keyboard=\(board)", key: "key-\(first)")
+            app.buttons["key-\(first)"].tap()
+            XCTAssertEqual(try side(), column, board)
+        }
+        try launch(methods: "engine-stroke,keyboard-us", key: "key-h")
+        app.buttons["key-h"].tap()
+        XCTAssertEqual(try side(), Self.onTop, "strokes")
+        try launch(methods: "engine-shuangpin,keyboard-us", options: "ShuangpinProfile=Luan17", key: "key-h")
+        type("h")
+        XCTAssertEqual(try side(), Self.below, "Luan17")
+    }
+
+    /// One-handed, the same.
+    // @Uat("KB-134")
+    func testTheSideOneHanded() throws {
+        for (nine, column) in [(true, Self.onTop), (false, Self.below)] {
+            try launch(nine: nine)
+            h.controller.keys.oneHanded = "right"
+            h.settle()
+            type(nine ? "64" : "ni")
+            XCTAssertEqual(try side(), column, "nine \(nine)")
+        }
+    }
+
+    /// A layout of the user's own by where its ⌫ is: the nine keys' moved to 0's place, the 26 keys' to q's.
+    // @Uat("KB-135")
+    func testTheSideFollowsAnOwnLayout() throws {
+        let backspace = "<key id=\"backspace\"[^>]*/>"
+        try own("nine", backspace, "<key id=\"0\"[^>]*/>")
+        type("64")
+        XCTAssertEqual(try order("backspace", "0"), ["0", "backspace"], "the own board's ⌫ is not below its 0")
+        XCTAssertEqual(try side(), Self.below)
+
+        // the widths swapped too: each row as wide as before
+        try own("qwerty", backspace, "<key id=\"q\"(?s:.*?)</key>") {
+            $0.replacingOccurrences(of: "kind=\"function\" width=\"1.5\" icon=\"backspace\"", with: "kind=\"function\" icon=\"backspace\"")
+                .replacingOccurrences(of: "<key id=\"q\" label", with: "<key id=\"q\" width=\"1.5\" label")
+        }
+        type("ni")
+        XCTAssertEqual(try order("backspace", "q"), ["backspace", "q"], "the own board's ⌫ is not above its q")
+        XCTAssertEqual(try side(), Self.onTop)
+    }
+
+    private func order(_ a: String, _ b: String) throws -> [String] {
+        try XCTUnwrap(h.controller.keys.scene).keys.filter { [a, b].contains($0.id) }.sorted { $0.bounds.top < $1.bounds.top }.map(\.id)
+    }
+
+    /// Pinyin on the app's [board] made the user's own as my-[board], [a] and [b] (whole elements) swapped.
+    private func own(_ board: String, _ a: String, _ b: String, widths: (String) -> String = { $0 }) throws {
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: board, withExtension: "xml"))
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let first = String(text[try XCTUnwrap(text.range(of: a, options: .regularExpression))])
+        let second = String(text[try XCTUnwrap(text.range(of: b, options: .regularExpression))])
+        var moved = widths(text.replacingOccurrences(of: first, with: "@A@").replacingOccurrences(of: second, with: first)
+            .replacingOccurrences(of: "@A@", with: second))
+        let head = try XCTUnwrap(moved.range(of: "id=\"\(board)\" name=\"[^\"]*\"", options: .regularExpression))
+        moved.replaceSubrange(head, with: "id=\"my-\(board)\" name=\"我的\" based-on=\"\(board)\"")
+        if h == nil { try harness() }
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try moved.write(to: dir.appendingPathComponent("my-\(board).xml"), atomically: true, encoding: .utf8)
+        try launch(options: "pinyin_keyboard=Custom,pinyin_keyboard_layout=my-\(board)", key: board == "nine" ? "key-6" : "key-n")
     }
 }

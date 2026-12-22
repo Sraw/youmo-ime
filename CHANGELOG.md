@@ -60,6 +60,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 九键左列（数字键盘左列、宽屏侧区的符号列也是）滑过以后，点最上面一项上方的空隙，选中的是滚出去、看不见的那一项；现在选看得见的、挨着的那一项，下边的空隙也一样。鸿蒙上剪贴板的卡片滚到半截时一直画到标题行下沿，不再有一条看着空、点了却会粘贴的边。
 - 鸿蒙：App 没在运行时从键盘打开它的页（**主题**、**设置**、**编辑这一列…** 等），首页会盖在那一页上面，要按返回才看到；现在直接就是那一页。
 - 安卓、鸿蒙：打完算式再按 ⌫，剩下的已经不是算式（比如 2+）时，栏上还留着刚才的结果；现在跟着收起。
+- 展开候选右边那一列的 ⌫ 跟着键盘走，鸿蒙、iPhone 也和安卓一样了：打开它的键盘 ⌫ 在最上一行（九键、注音九键、笔画、数字键盘）时，⌫ 放到这一列最上面，在同一个角上。鸿蒙上以前总在第三个；iPhone 上挪过 ⌫ 的自己做的布局以前不跟，现在看它的 ⌫ 在哪一行。
 - 鸿蒙：**按键字符和快捷键** 的对话框里，命令旁边的 **换** 伸出了卡片边框；现在在框里。
 - 剪贴板搜索出来的条目能长按了：和列表里一样的菜单（收藏、切词、编辑、存为快速输入、分享、删除；已经收藏的是取消收藏），做完还在搜索里，结果跟着更新，也能撤销。以前长按什么都不出现。安卓、鸿蒙、iPhone 都一样（iPhone 的键盘里没有分享，编辑和存为快速输入只提示到 App 里做，搜索还开着）。
 - 有些应用每打一个字就重新开始一次输入，这时手指还按着的键会丢字，两个拇指打得快时也会；现在照常打出来。在键上手写，写到一半的字也不再丢掉已写的笔画，也不会先把认了一半的字打出来。安卓。
@@ -149,6 +150,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - What a clipboard search finds can be long-pressed: the same menu as in the list (favorite, split, edit, save as quick phrase, share, delete; remove from favorites for one that is there already). The search stays open, its results follow, and undo works. A long press did nothing before. The same on Android, HarmonyOS and iPhone (where the keyboard cannot share, and edit and save as quick phrase only point to the app, the search staying open).
 - Some apps start the input anew after every letter: a key still held at that moment, or one of two fast thumbs, lost its letter; it is typed now. A character half written on the keys keeps its strokes too (Android).
 - iPhone: the left column of the nine-key Shuangpin and English keyboards was empty; it has punctuation as the nine-key Pinyin's, and the syllables while Shuangpin is typed. The suffixes on the bar in email and URL fields blurred at its ends. On small phones the **⋯** panel's **关闭** was off the screen. With the clipboard, text editing or quick input open, VoiceOver still read the letter keys beneath. A button pinned on the keyboard while the **工具栏按钮** page was open went back once something else was changed on the page. Changing from the system's keyboard to this one while typing in the app hid the field behind it.
+- The ⌫ in the right column of the expanded candidates is where the keyboard has it on HarmonyOS and iPhone too, as on Android: at the top, in the same corner, when that keyboard has ⌫ in its top row (nine keys, nine-key Zhuyin, strokes, the number pad). On HarmonyOS it was always third; on iPhone a layout of your own with ⌫ moved was not followed, and now goes by the row its ⌫ is in.
 - HarmonyOS: after a sum, a backspace that left no sum (2+) kept the old result on the bar; it goes now.
 - HarmonyOS: in the dialogs of **按键字符和快捷键**, **换** beside a command stuck out of its card; it is inside now.
 - Android 14 and older: over an app that hides its status bar, the keyboard put a light strip at the top of the screen (new in 0.7.3); it is gone.

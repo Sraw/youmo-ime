@@ -792,24 +792,32 @@
 - **操作**：点 6 4（ni），点候选栏右边的 ⌄ 展开候选；看右边一列；点这一列最上面的键。再把 **输入法 → 拼音 → 键盘** 换成注音九键，打一个音展开候选看右边一列。
 - **预期**：九键时右边一列从上到下是 ⌫、↑（上页）、↓（下页）、⏎，⌫ 和九键上的 ⌫ 一样在右上角；点最上面的键删一个字母（发的是退格）。注音九键（它的 ⌫ 也在最上一行）一样是 ⌫ 在最上。笔画键盘的 ⌫ 也在最上一行，同样是 ⌫ 在最上（KB-137）。
 - **JVM**：`ExpandedBackspaceUatTest.overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes`；哪些键盘的 ⌫ 在最上一行是 `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（九键、注音九键、笔画、数字；乱序17 不是），一列的顺序是 `BackspaceTopTest.theColumnHasBackspaceFirstOverSuchABoardTheOthersInTheirOrderBelow`；设备上看 KB-136。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.sideFollowsTheKeyboardsBackspace`（九键、注音九键、笔画、数字键盘；一列键由 `KeyboardActs.sideEnv` 建，页面用的也是它）；真窗口里的样子和点它删字手工看。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 `NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace`（真的点 ⌄）。
 
 ### KB-133 [P1] 26 键、14 键、18 键、注音全键盘、乱序17：展开候选右边一列照旧
 - **前提**：B0，在 **输入法** 里添加双拼。
 - **操作**：**键盘** 依次选 26 键、14 键、18 键、注音全键盘，各打一个音展开候选看右边一列；再在 **输入法 → 双拼** 里把 **方案** 选成乱序17、换到双拼 打一个音展开看一次；最后换回九键再展开一次。
 - **预期**：这五种键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎；换回九键后 ⌫ 又在最上面（每次展开都按当时的键盘排）。
 - **JVM**：`ExpandedBackspaceUatTest.overTheOtherKeyboardsTheColumnIsAsBefore`，同一次打开里换键盘再展开是 `ExpandedBackspaceUatTest.eachOpeningFollowsTheKeyboardShownThen`（九键 → 英文 26 键 → 九键 → 拼音设成 26 键）、keyboard-scene `BackspaceTopTest.theBoardsOfBackspaceOnTopAreTheNineKeysTheStrokesAndTheNumbersInEveryForm`（⌫ 在最上的只有九键、注音九键、笔画和数字，乱序17 不在里面）；设备上 26 键看 TB-51。
+- **鸿蒙**：同 KB-132 的测试（九键 → 英文 26 键 → 九键 → 数字键盘在同一次打开里换）。
+- **iOS**：同 KB-132 的测试。
 
 ### KB-134 [P1] 横屏、悬浮、单手、分体：展开候选的 ⌫ 一样跟着键盘
 - **前提**：B0-九键。
 - **操作**：分别在横屏、悬浮键盘、单手模式、分体键盘下，九键打 ni 展开候选看右边一列；再换成 26 键各看一次。
 - **预期**：九键时都是 ⌫ 在最上，26 键时都是 ↑、↓、⌫、⏎。
 - **JVM**：`ExpandedBackspaceUatTest.floatingAndOneHandedAlike`、`ExpandedBackspaceUatTest.turnedAlike`（851 dp 横屏、不分体）、`ExpandedBackspaceUatTest.splitAlike`（横屏分体）；设备上横屏看 KB-136。
+- **鸿蒙**：`BoardsHarness.sideAlikeInEveryStyle`（单手的宽度、横屏、分体、悬浮的键盘各建一次）；页面里的样子手工看。
+- **iOS**：`NineColumnHarnessTests.testTheSideOneHanded`；iPhone 没有悬浮和分体，横屏手工看。
 
 ### KB-135 [P2] 自己做的布局：看它的 ⌫ 在哪一行
 - **前提**：B0；导入一个从九键改的布局，把 ⌫ 和 0 换了位置（⌫ 到第三行），设成拼音的键盘。
 - **操作**：打一个音，展开候选，看右边一列。
 - **预期**：这块键盘的 ⌫ 不在最上一行，右边一列照旧是 ↑、↓、⌫、⏎（反过来，自己做的 26 键把 ⌫ 放到第一行，展开候选的 ⌫ 也到最上）。
 - **JVM**：`ExpandedBackspaceUatTest.anOwnLayoutIsFollowedWhereItsBackspaceIs`，反过来的是 `ExpandedBackspaceUatTest.anOwnTwentySixKeysWithBackspaceOnTopHasTheColumnsOnTop`（⌫ 和 q 换位）；布局文件里的条件 `backspace-top`（0.7.0 起认）见 `LayoutCheckTest.theFeaturesTableIsTheReaders`，自己的键盘布局写了它只给警告、照样能存见 `LayoutCheckTest.backspaceTopOnABoardOfItsOwnIsToldNotCheckedAsOn`；设备上不跑。
+- **鸿蒙**：`BoardsHarness.sideFollowsAnOwnLayout`（两个方向）。
+- **iOS**：`NineColumnHarnessTests.testTheSideFollowsAnOwnLayout`（两个方向）。
 
 ### KB-136 [P1] 九键展开候选的右边一列（设备，竖屏和横屏）
 - **前提**：B0-九键。
