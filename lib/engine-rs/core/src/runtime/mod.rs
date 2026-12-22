@@ -111,12 +111,13 @@ pub mod im {
         name == PINYIN || name == SHUANGPIN || keyed(name)
     }
 
-    /// Whether [name]'s keys type 辅助码: pinyin's and 双拼's 26 keys, 14 and 18 keys, a key's letters each, and
+    /// Whether [name]'s keys type 辅助码: pinyin's and 双拼's 26 keys, 14, 18 and nine keys, a key's letters each, and
     /// 乱序17's own ([scheme], 双拼's), by their initials ([`AuxKeys`](crate::stroke::aux_code::AuxKeys)); its scheme
     /// has no grouped keys.
     pub fn takes_aux_code(name: &str, scheme: &str) -> bool {
-        let grouped = [SHUANGPIN_KEYS18, SHUANGPIN_KEYS14].contains(&name) && scheme != super::settings::LUAN17;
-        grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18].contains(&name)
+        let grouped =
+            [SHUANGPIN_KEYS18, SHUANGPIN_KEYS14, SHUANGPIN_NINE].contains(&name) && scheme != super::settings::LUAN17;
+        grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18, T9].contains(&name)
     }
 
     /// Whether 展开候选's bar filters [name]'s candidates: every Chinese one, its tones only where

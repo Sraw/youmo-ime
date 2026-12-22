@@ -200,6 +200,9 @@ class EngineOptionsTest {
         assertEquals(EngineSettings.STROKE_HEAD, EngineOptions().toSettings(ModelLevel.HIGH).strokeMode)
         assertEquals(EngineSettings.STROKE_PER_CHAR, EngineOptions().apply { load("StrokeMode=PerChar\n") }.toSettings(ModelLevel.HIGH).strokeMode)
         assertEquals(EngineSettings.STROKE_HEAD, EngineOptions().apply { load("StrokeMode=Tail\n") }.toSettings(ModelLevel.HIGH).strokeMode)
+        assertEquals(EngineSettings.STROKE_PER_CHAR, EngineOptions().apply { load("ToneMode=Tail\n") }.toSettings(ModelLevel.HIGH).toneMode)
+        assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("ToneMode=Any\n") }.toSettings(ModelLevel.HIGH).toneMode)
+        assertEquals(EngineSettings.STROKE_ANY, EngineOptions().apply { load("AuxCodeMode=Any\n") }.toSettings(ModelLevel.HIGH).auxMode)
     }
 
     // 首页至少几个单字: 2 till set (a 0.6.0 file has no line), 0 to 5 as stored, anything else 2

@@ -453,6 +453,8 @@ pub struct RsSettings {
     pub symbols: bool,
     /// 辅助码: `Off`, `Ziranma` or `Imported`.
     pub aux_code: String,
+    pub aux_mode: String,
+    pub tone_mode: String,
 }
 
 impl From<&RsSettings> for EngineSettings {
@@ -499,10 +501,12 @@ impl From<&RsSettings> for EngineSettings {
                 _ => ReadingStyle::Off,
             },
             stroke_singles: s.stroke_singles,
-            stroke_mode: StrokeMode::of(&s.stroke_mode),
+            stroke_mode: StrokeMode::of(&s.stroke_mode, StrokeMode::Head),
             wubi98: s.wubi98,
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
+            aux_mode: StrokeMode::of(&s.aux_mode, StrokeMode::Head),
+            tone_mode: StrokeMode::of(&s.tone_mode, StrokeMode::PerChar),
             stand_in: false,
         }
     }
@@ -555,6 +559,8 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         wubi98: s.wubi98,
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
+        aux_mode: s.aux_mode.key().into(),
+        tone_mode: s.tone_mode.key().into(),
     }
 }
 

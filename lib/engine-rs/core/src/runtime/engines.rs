@@ -635,6 +635,11 @@ impl<'d> Engines<'d> {
         text: &[u16],
         hint: &[u16],
     ) -> (Vec<Text>, Text) {
+        let name = self.shown_session(im);
+        let codes = self.desk.sessions.get(&name).map_or_else(Vec::new, |s| s.codes_over(text, hint));
+        if !codes.is_empty() {
+            return (codes, Text::new());
+        }
         let style = self.settings.candidate_reading;
         let shown_style = if style == ReadingStyle::Off { ReadingStyle::Pinyin } else { style };
         let above = self.above(im, index, text, hint, shown_style);
@@ -650,9 +655,12 @@ impl<'d> Engines<'d> {
         if self.pair(im).is_none() || hint.is_empty() {
             return Vec::new();
         }
+        let name = self.shown_session(im);
+        if self.desk.sessions.get(&name).is_some_and(|s| !s.codes_over(text, hint).is_empty()) {
+            return Vec::new();
+        }
         // `hintAbove`: a polyphone hint is read after what was put before it
         let before = if hint.contains(&u16::from(b'/')) {
-            let name = self.shown_session(im);
             self.desk.sessions.get_mut(&name).and_then(|s| s.looked_up(index)).unwrap_or_default()
         } else {
             Text::new()

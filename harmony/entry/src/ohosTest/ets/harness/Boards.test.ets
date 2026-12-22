@@ -11,7 +11,7 @@ import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { ENABLED_METHODS, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
+import { AUX_CODE, AUX_MODE, ENABLED_METHODS, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
@@ -132,6 +132,31 @@ export default function boardsHarnessTest() {
         }
         expect(said.join('; ')).assertEqual('Keys14 你好; Keys18 你好; ZhuyinNine 你好');
       }));
+    // @Uat("PY-384")
+    it('anAuxCodeOnTheNineKeysIsInLetters', 0, async () => harnessCase('BoardsHarness/anAuxCodeOnTheNineKeysIsInLetters', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'NineKeys'], [storedAs(AUX_CODE), 'Ziranma']));
+      taps(h, ['9', '4', '3', '6']);
+      const offered = Typing.shown.auxCodeOffered;
+      Typing.key('filter:aux', '');
+      h.settle();
+      const above = Typing.shown.readings[Typing.shown.candidates.indexOf('镇')];
+      taps(h, ['5', '8']);
+      const kept = Typing.shown.candidates.slice(0, 3).includes('镇');
+      const code = h.preedit();
+      h.close();
+      expect(`${offered}:${JSON.stringify(above)}:${kept}:${code}`).assertEqual('true:["jv"]:true:zhen ·jv');
+    }));
+    // @Uat("PY-385")
+    it('anAuxCodeALetterACharacter', 0, async () => harnessCase('BoardsHarness/anAuxCodeALetterACharacter', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([storedAs(AUX_CODE), 'Ziranma'], [storedAs(AUX_MODE), 'PerChar']));
+      h.type('zhending');
+      Typing.key('filter:aux', '');
+      h.settle();
+      taps(h, ['j', 'b']);
+      const said = `${Typing.shown.candidates[0]}:${h.preedit()}`;
+      h.close();
+      expect(said).assertEqual('镇定:zhen ding ·jb');
+    }));
     // @Uat("SP-108")
     it('luan17sSyllablesBesideTheCode', 0, async () => harnessCase('BoardsHarness/luan17sSyllablesBesideTheCode', async () => {
       const field = new FakeField();

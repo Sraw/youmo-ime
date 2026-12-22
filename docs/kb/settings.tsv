@@ -92,9 +92,14 @@ VALUE	value:stroke_lift=Medium	中（0.48 个键高）		通用输入 › 所有�
 VALUE	value:stroke_lift=Low	低（0.8 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
 SETTING	pref:stroke_plain_keys	只从没有下滑命令的键起笔	开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔	通用输入 › 所有输入法	
 SETTING	pref:StrokeSingles	首页至少几个单字	画笔画或打辅助码后，紧跟在第一个候选后面放几个单字	通用输入 › 所有输入法	笔画筛选
-SETTING	pref:StrokeMode	笔画筛选方式	画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔	通用输入 › 所有输入法	
-VALUE	value:StrokeMode=Head	首字笔顺		通用输入 › 所有输入法 › 笔画筛选方式	
-VALUE	value:StrokeMode=PerChar	逐字（每字一笔）		通用输入 › 所有输入法 › 笔画筛选方式	
+SETTING	pref:StrokeMode	笔画筛选方式	画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔	通用输入 › 所有输入法	
+VALUE	value:StrokeMode=Head	首字		通用输入 › 所有输入法 › 笔画筛选方式	
+VALUE	value:StrokeMode=PerChar	逐字		通用输入 › 所有输入法 › 笔画筛选方式	
+VALUE	value:StrokeMode=Any	任意字		通用输入 › 所有输入法 › 笔画筛选方式	
+SETTING	pref:ToneMode	声调筛选方式	选的声调给哪个字。例：任意字选「ˊ」，有一个字是二声就留下	通用输入 › 所有输入法	
+VALUE	value:ToneMode=Head	首字		通用输入 › 所有输入法 › 声调筛选方式	
+VALUE	value:ToneMode=PerChar	逐字		通用输入 › 所有输入法 › 声调筛选方式	
+VALUE	value:ToneMode=Any	任意字		通用输入 › 所有输入法 › 声调筛选方式	
 SETTING	pref:auto_pairs	括号和引号成对输入，光标停在中间		通用输入 › 所有输入法	
 SETTING	pref:enter_sends	回车键直接发送	聊天时点回车直接发送。支持 QQ、Telegram 和微信，其他应用的支持可能不完全。长按回车换行	通用输入 › 所有输入法	
 SETTING	pref:addresses	网址和邮箱	网址框、邮箱框里候选栏给的建议	通用输入 › 所有输入法	
@@ -123,9 +128,13 @@ SETTING	pref:Fuzzy/NG_GN	纠正错拼和按偏的键	按在键的边上、靠着
 SETTING	pref:LatinWords	中英混输	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	通用输入 › 拼音（全拼、双拼、九键）	
 SETTING	pref:Chaizi	拆字	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	通用输入 › 拼音（全拼、双拼、九键）	拆字|部件|偏旁|生僻字|双拼拆字|U 键
 SETTING	pref:Abbreviations	简拼	只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样	通用输入 › 拼音（全拼、双拼、九键）	
-SETTING	pref:AuxCode	辅助码	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:AuxCode	辅助码	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）	通用输入 › 拼音（全拼、双拼、九键）	
 VALUE	value:AuxCode=Ziranma	自然码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
 VALUE	value:AuxCode=Imported	导入的码表		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+SETTING	pref:AuxCodeMode	辅助码方式	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	通用输入 › 拼音（全拼、双拼、九键）	
+VALUE	value:AuxCodeMode=Head	首字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
+VALUE	value:AuxCodeMode=PerChar	逐字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
+VALUE	value:AuxCodeMode=Any	任意字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
 SETTING	pref:aux_code_import	导入辅助码码表	还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的	通用输入 › 拼音（全拼、双拼、九键）	
 SETTING	pref:Fuzzy	模糊音		通用输入 › 拼音（全拼、双拼、九键）	前后鼻音|平翘舌|方言
 VALUE	value:Fuzzy=V_U	u ↔ v		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	

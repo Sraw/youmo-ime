@@ -471,20 +471,48 @@ final class TypingHarnessTests: HarnessCase {
         type("zs")
         XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["aux-code"].tap()
-        // drawn over the candidate, not an element of its own
-        func above() -> [String]? {
-            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
-            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: "镇"), i < s.readings.count
-            else { return nil }
-            return s.readings[i]
-        }
-        let keys = Expect(predicate: NSPredicate { _, _ in above() == ["JKZh"] }, object: nil)
-        XCTAssertEqual(waiter([keys], timeout: 5), .completed, "above 镇: \(String(describing: above()))")
+        waitAbove("镇", ["JKZh"])
         type("j")
         waitFor(app.staticTexts["preedit"], "label == 'zhen ·JK'")
         type("z")
         waitFirst("镇")
         XCTAssertEqual(preedit, "zhen ·JKZh")
+    }
+
+    /// What is drawn over a candidate, not an element of its own.
+    private func waitAbove(_ word: String, _ wanted: [String]) {
+        func above() -> [String]? {
+            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
+            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: word), i < s.readings.count
+            else { return nil }
+            return s.readings[i]
+        }
+        let there = Expect(predicate: NSPredicate { _, _ in above() == wanted }, object: nil)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "above \(word): \(String(describing: above()))")
+    }
+
+    /// The nine keys' aux code: letters above a candidate, any of a key's counting.
+    // @Uat("PY-384")
+    func testAuxCodeOnTheNineKeys() throws {
+        try launch(options: "pinyin_keyboard=NineKeys,AuxCode=Ziranma", key: "key-6")
+        type("9436")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        waitAbove("镇", ["jv"])
+        type("58")
+        waitFor(app.staticTexts["preedit"], "label == 'zhen ·jv'")
+    }
+
+    /// 逐字: a letter for each character.
+    // @Uat("PY-385")
+    func testAuxCodeALetterACharacter() throws {
+        try launch(options: "AuxCode=Ziranma,AuxCodeMode=PerChar", key: "key-n")
+        type("zhending")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        type("jb")
+        waitFirst("镇定")
+        XCTAssertEqual(preedit, "zhen ding ·jb")
     }
 
     /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫

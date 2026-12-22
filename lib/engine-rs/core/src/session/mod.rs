@@ -145,6 +145,11 @@ pub trait Session {
         None
     }
 
+    /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
+    fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
+        Vec::new()
+    }
+
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
         None
     }

@@ -18,8 +18,8 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
 import { afterScheme, CUSTOM, keyboardPicked, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
-  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
-  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
+  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE, TYPOS,
   CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
@@ -962,8 +962,12 @@ struct SettingsPage {
       })
       // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
       this.optionRow({
-        title: '笔画筛选方式', summary: '画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔', option: STROKE_MODE, choices: STROKE_MODES,
+        title: '笔画筛选方式', summary: '画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔', option: STROKE_MODE, choices: FILTER_WAYS,
         value: optionIn(this.s.options, STROKE_MODE)
+      })
+      this.optionRow({
+        title: '声调筛选方式', summary: '选的声调给哪个字。例：任意字选「ˊ」，有一个字是二声就留下', option: TONE_MODE, choices: FILTER_WAYS,
+        value: optionIn(this.s.options, TONE_MODE)
       })
       this.switchRow({ title: '括号和引号成对输入，光标停在中间', summary: '', key: AUTO_PAIRS, on: this.s.autoPairs, yes: true, no: false })
       this.link({ title: '网址和邮箱', summary: '网址框、邮箱框里候选栏给的建议', id: 'settings-addresses', go: () => this.open('pages/Addresses') })
@@ -1035,9 +1039,15 @@ struct SettingsPage {
         value: optionIn(this.s.options, ABBREVIATIONS)
       })
       this.optionRow({
-        title: '辅助码', summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）', option: AUX_CODE,
+        title: '辅助码', summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）', option: AUX_CODE,
         choices: AUX_CODES, value: optionIn(this.s.options, AUX_CODE)
       })
+      if (optionIn(this.s.options, AUX_CODE) !== AUX_CODE.values[0]) {
+        this.optionRow({
+          title: '辅助码方式', summary: '打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」', option: AUX_MODE, choices: FILTER_WAYS,
+          value: optionIn(this.s.options, AUX_MODE)
+        })
+      }
       if (optionIn(this.s.options, AUX_CODE) === AUX_IMPORTED) {
         Row() {
           this.row({ title: '导入辅助码码表', summary: this.auxSaid() })

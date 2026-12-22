@@ -2209,7 +2209,7 @@ HARMONY_SETTING_PAGES = {
                 "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
                 "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
     "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
-               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/Prediction", "engine/SpacePicksPrediction",
+               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/ToneMode", "engine/Prediction", "engine/SpacePicksPrediction",
                "engine/Emoji", "engine/Symbols", "engine/BuiltInPhrases", "engine/ModelLevel", "engine/CandidateReading",
                "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode"],
     "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",

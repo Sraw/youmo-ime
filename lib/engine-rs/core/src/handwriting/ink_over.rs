@@ -424,6 +424,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.shown(|s| s.looked_up(index))
     }
 
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if self.inking() { Vec::new() } else { self.session.codes_over(text, hint) }
+    }
+
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         self.shown(|s| s.block_scope(index))
     }
