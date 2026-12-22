@@ -520,8 +520,12 @@ impl<'d> StrokeSession<'d> {
         if picked.is_empty() {
             return (picked, None);
         }
-        if alone && chosen == picked && code_point_count(&picked) <= MAX_FORMED {
+        // as put has it: a short one alone counts towards the user's, a longer one chosen is the user's whatever follows
+        let short = code_point_count(&picked) <= MAX_FORMED;
+        if alone && chosen == picked && short {
             rows.extend(self.rows_of(&[], None, Some(SplitWord { text: picked.clone(), prev: before })));
+        } else if code_point_count(&chosen) > MAX_FORMED {
+            rows.extend(self.rows_of(&[], None, Some(SplitWord { text: chosen, prev: before })));
         }
         let commit = if learned { self.learned(rows) } else { None };
         let learning = self.learning;
@@ -672,6 +676,8 @@ impl<'d> StrokeSession<'d> {
             self.unoffer(true)
         } else {
             let mut commit = Text::new();
+            // a piece gone back to goes in as it was picked
+            self.put_back();
             self.unseen(true);
             while self.composing() {
                 commit.extend(self.pick(0, false).commit);
@@ -806,6 +812,18 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn pick(&mut self, i: i32, predict: bool) -> Snapshot {
+        if self.ending && self.held.is_some() {
+            // the first of a piece gone back to is nobody's choice: the piece stays, as with the cursor at the end
+            if i == 0 {
+                self.put_back();
+            } else {
+                self.ending = false;
+                let s = self.pick(i, predict);
+                self.ending = true;
+                self.put_back();
+                return s;
+            }
+        }
         let whole = if self.ending && !self.kept && i == 0 {
             // strokes that find nothing are dropped, or what comes next would land before them
             while self.whole().is_none() && self.drop_unread() {
@@ -1397,7 +1415,8 @@ impl Session for StrokeSession<'_> {
     }
 
     fn unseen(&mut self, on: bool) {
-        if on {
+        // a piece gone back to stays for the first pick, which is of its list ([Self::pick])
+        if on && self.held.is_none() {
             self.put_back();
         }
         (self.ending, self.unseen) = (on, false);

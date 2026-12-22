@@ -1133,6 +1133,45 @@ fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
     assert_eq!((lossy(&back.picked), lossy(&back.keys)), ("乵亵".into(), "丨".into()));
 }
 
+// five and more, as a key's after a readable rest has them: the user's at once, put in alone or by Enter
+#[test]
+fn five_picks_that_go_in_with_nothing_after_them_are_a_word() {
+    let rows: [(&str, &str, Change); 4] = [
+        ("the rest read before a key", "'nz", |d| _ = d.keys("a")),
+        ("the rest unread before a key", "", |d| _ = d.keys("zzzzzzzza")),
+        ("the rest back in the field as keys", "", |d| _ = d.session.hand_back()),
+        ("the rest by Enter", "", |d| _ = d.act(Action::CommitRaw)),
+    ];
+    agree(rows.map(|(why, rest, end)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.keys(&format!("ps'szh'pn'nzh'szh'pn{rest}"));
+        ["人", "交", "乵", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+        end(&mut d);
+        (why, counts(&typist, "人交乵亁交"), true)
+    }));
+}
+
+// before handwriting or a symbol, at a piece gone back to: the first keeps it as picked, one further down is its list's
+#[test]
+fn what_goes_in_for_the_user_at_a_piece_gone_back_to_is_of_its_list() {
+    for (index, put) in [(0, "人"), (1, "乵")] {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.pick("p'szh", "人");
+        assert_eq!(texts(&d.act(Action::Cursor(1)).candidates), ["人", "乵"]);
+        d.session.unseen(true);
+        let mut s = d.act(Action::Pick(index));
+        let mut commit = s.commit.clone();
+        while !s.preedit.is_empty() {
+            s = d.act(Action::Pick(0));
+            commit.extend(&s.commit);
+        }
+        d.session.unseen(false);
+        assert_eq!(lossy(&commit), format!("{put}交"));
+    }
+}
+
 #[test]
 fn picks_that_go_in_with_nothing_after_them_count_towards_a_word() {
     let rows: [(&str, Change, bool); 3] = [
