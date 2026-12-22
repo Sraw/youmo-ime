@@ -619,7 +619,7 @@ final class TypingHarnessTests: HarnessCase {
         b.tapCode(atX: 1000)
         candidate("晚上").tap()
         waitFor(app.staticTexts["preedit"], "label == \"晚上丨乛'丶丶'丨乛'丿乛\"")
-        XCTAssertEqual(fieldText(), "")
+        wait("在这里打字", "the pick is not in the field yet")
         b.tapCode(atX: 9)
         waitFor(app.staticTexts["preedit"], "label == \"晚上|丨乛'丶丶'丨乛'丿乛\"")
         XCTAssertEqual(app.buttons["cand-0"].label, "晚上")
