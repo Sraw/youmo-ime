@@ -160,26 +160,30 @@
     const button = (textContent, click) => h('button', { type: 'button', textContent, on: { click } });
     // a row's buttons hold which keys they are of: another's take their place, not their words alone
     const of = (key, e) => { e.dataset.key = key; return e; };
-    const play = (select) => () => {
+    const play = (select, key) => () => {
       const now = api.doc();
       const k = F.keySounds(now.xml).findLast((x) => x.select === select);
-      if (k && now.files[k.src]) listen(api, now.files[k.src]);
+      const file = k ? k.src : key && sounded(key);
+      if (file && now.files[file]) listen(api, now.files[file]);
     };
+    // what a selector of more than this key gives it, as the scene has it
+    const sounded = (id) => (api.key(id) || {}).ownSound;
     const own = new Map(F.keySounds(d.xml).map((k) => [k.select, k.src]));
     el.append(h('h3', { textContent: '单个按键' }));
     const picked = api.picked();
     if (picked && picked.board === api.board()) {
       const keys = picked.keys || [picked.key];
       const selects = keys.map((k) => picked.board + '/' + F.keyName(k));
-      const files = [...new Set(selects.map((s) => own.get(s)))];
-      const has = files.some(Boolean);
+      const files = [...new Set(selects.map((s, i) => own.get(s) || sounded(keys[i])))];
+      const has = selects.some((s) => own.has(s));
+      const wide = files.length === 1 && files[0] && !has;
       const name = keys.length > 3 ? '选中的 ' + keys.length + ' 个键' : keys.map((k) => api.keyName(k)).join('、');
-      el.append(of(selects.join(), row(name, h('span', { className: 'muted', textContent: files.length > 1 ? '各有各的' : files[0] || '没有单独的' }),
+      el.append(of(selects.join(), row(name, h('span', { className: 'muted', textContent: files.length > 1 ? '各有各的' : wide ? files[0] + '（和别的键一起设的）' : files[0] || '没有单独的' }),
         button('选文件…', async () => {
           const f = await api.pickFile('', refused);
           if (f) api.apply((x) => ops.setKeySounds(x, api.engine, [{ selects, name: f.name, bytes: new Uint8Array(f.bytes) }]));
         }),
-        has && keys.length === 1 ? button('试听', play(selects[0])) : null,
+        files[0] && keys.length === 1 ? button('试听', play(selects[0], keys[0])) : null,
         has ? button('去掉', () => api.apply((x) => ops.removeKeySound(x, selects))) : null)));
     } else el.append(h('p', { className: 'muted', textContent: '点一下键盘上的键，就能给它自己的声音。' }));
     el.append(h('p', { className: 'muted', textContent: 'App 0.8.0 起才认单个按键的声音，旧版放这个键那一类的。' }));

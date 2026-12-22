@@ -599,7 +599,14 @@ async function main() {
     check(/<sound key="keys" src="sound-q\.wav">\s*<key select="qwerty\/q" src="sound-q\.wav"\/>/.test(await source()), '按键音: its own sound: ' + /<sounds>[\s\S]*<\/sounds>/.exec(await source()));
     await files(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '选多个文件…')`, [['a.wav', 500], ['s.wav', 700], ['nosuch.wav', 700]]);
     const many = [/<sounds>[\s\S]*<\/sounds>/.exec(await source())[0], await js(`document.getElementById('toast').textContent`)];
-    check(/select="qwerty\/a" src="sound-q\.wav"/.test(many[0]) && /select="qwerty\/s" src="sound-s\.wav"/.test(many[0]) && many[1] === '配好 2 个。这块键盘上没有对得上的键：nosuch.wav', '按键音: several by name, the same sound once: ' + many);
+    check(/select="qwerty\/q, qwerty\/a" src="sound-q\.wav"/.test(many[0]) && /select="qwerty\/s" src="sound-s\.wav"/.test(many[0]) && many[1] === '配好 2 个。这块键盘上没有对得上的键：nosuch.wav', '按键音: several by name, the same sound once: ' + many);
+    // a key with its sound from a wider selector alone says so, and has none of its own to take away
+    await js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace('<key select="qwerty/s"', '<key select="*/shift" src="sound-s.wav"/><key select="qwerty/s"'); t.dispatchEvent(new Event('input')); })()`);
+    await wait(1200);
+    await tapAt(0.05, 0.62);
+    await wait(500);
+    const wide = await js(`[...document.querySelectorAll('#tab-sounds [data-key="qwerty/shift"]')].slice(0, 1).map((r) => [r.textContent, r.querySelectorAll('button').length].join())[0]`);
+    check(/sound-s\.wav（和别的键一起设的）/.test(wide) && !/去掉/.test(wide) && /试听/.test(wide), '按键音: a key a wider selector covers: ' + wide);
 
     await js(`document.querySelector('[data-tab=pet]').click()`);
     await wait(300);
