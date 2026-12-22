@@ -968,6 +968,26 @@ fn a_candidate_held_shows_its_card_and_a_row_acts() {
 }
 
 #[test]
+fn a_card_goes_with_the_list_as_the_mode_is_switched() {
+    let mut r = Room::new("desk-card-mode");
+    r.shown(1, told(7, false, false));
+    let ways: [fn(&mut Room) -> Shown; 3] = [
+        |r| r.shift(7),
+        |r| r.shown(1, Request::Mode { context: Some(7), chinese: false }),
+        |r| r.press(7, '\'' as i32, KeyStates::CTRL | KeyStates::SHIFT, false),
+    ];
+    for way in ways {
+        let word = r.typed(7, "nihao").candidates[0].text.clone();
+        held(&mut r, 0, &word);
+        let after = way(&mut r);
+        assert_eq!((after.card, after.commit.is_empty(), &*after.preedit), (None, false, ""));
+        r.shown(1, Request::Mode { context: Some(7), chinese: true });
+        r.shown(1, told(8, false, false));
+        r.shown(1, told(7, false, false));
+    }
+}
+
+#[test]
 fn a_card_is_of_the_field_typed_in_and_of_what_is_still_shown() {
     let mut r = Room::new("desk-card-gone");
     r.shown(1, told(7, false, false));

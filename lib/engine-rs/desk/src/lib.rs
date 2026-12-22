@@ -821,6 +821,7 @@ impl Desk {
     }
 
     fn switch_to(&mut self, to: String) -> Result<Option<Reply>, String> {
+        self.card = None;
         let reply = self.typist.set_method(&to, self.learns())?;
         self.switching.input_method_changed(&to, &to, &self.methods);
         self.typist.field("", false, self.learns())?;

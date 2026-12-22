@@ -566,10 +566,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W45 [P0] Windows：右键点候选出它的卡片，Esc 或再右键收起
 - **前提**：B0-Windows。
-- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「屏蔽」，看完说明点「取消」；再右键点它，点「为什么排在这」；再右键点一下；空格。
+- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「屏蔽」，看完说明点「取消」；再右键点它，点「为什么排在这」；再右键点一下；空格。再按 n i h a o，右键点「你好」，单按 Shift；再来一次，换成点任务栏的「中」。
 - **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码和候选还在；「屏蔽」的说明和「为什么」的说明在同一个位置，每一句都能读到底，长的换行，没有被省略号截掉的；
-  最后上屏「你好」。没有「复制」这一行。
-- **Rust**：youmo-tip 的 `service::tests::the_mouse_picks_turns_pages_and_has_a_words_card`（在 Windows 上 `cargo test`）；youmo-desk 的卡片几条。
+  最后上屏「你好」。没有「复制」这一行。单按 Shift、点「中」时打的字上屏、换到英文，卡片跟着收起。
+- **Rust**：youmo-tip 的 `service::tests::the_mouse_picks_turns_pages_and_has_a_words_card`（在 Windows 上 `cargo test`）；youmo-desk 的卡片几条，如 `tests::a_card_goes_with_the_list_as_the_mode_is_switched`。
 
 ### HK-W46 [P1] Windows：点箭头和滚轮翻页，点候选上屏
 - **前提**：B0-Windows。
