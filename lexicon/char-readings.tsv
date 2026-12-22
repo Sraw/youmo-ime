@@ -1,0 +1,5 @@
+# character	reading	remove|add|weight	weight	date	note
+# One reading of a character at a time: `remove` takes it out, `add` gives one the dictionary lacks, `weight` changes
+# how likely it is (log10 beside the character's frequency, as the third column of libime's dictionary; `-` for
+# `remove`), the character's other readings as they were. A character's words are entries of their own and stay
+# (一骑绝尘 yi'ji). A line that finds nothing to change fails the compile (lexicon/README.md).

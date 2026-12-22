@@ -6,7 +6,7 @@
 #
 #   TOOL=<ime-dict-tool launcher> DICT=<youmo-dict> [EVAL=<youmo-eval> SETS=<dir>] [LEXICON=<add.tsv>] [WORDS=<pack.words>]
 #     [REMOVE=<remove.tsv>] [REJECT=<reject.tsv>] [APART=<apart.tsv> [TOGETHER=<together.tsv>]] [READINGS=<readings.tsv>]
-#     [MISREADINGS=<misreadings.tsv>] [LATIN=<latin.words>]
+#     [MISREADINGS=<misreadings.tsv>] [CHAR_READINGS=<char-readings.tsv>] [LATIN=<latin.words>]
 #     engine-data.sh <work dir>
 #
 # TOOL is `installDist`'s (`./gradlew :lib:ime-dict-tool:installDist`), DICT and EVAL cargo's (in lib/engine-rs,
@@ -15,9 +15,9 @@
 # training data (pinyin, pinyin-context, pinyin-chat, pinyin-dialog, small).
 # LEXICON is the curated list, lexicon/add.tsv; WORDS the last words-* release's pack of it: its
 # words join the model's vocabulary, so the pages are split into them and they get a context, not a
-# unigram alone. REMOVE, READINGS and MISREADINGS are lexicon/'s corrections of libime's
+# unigram alone. REMOVE, READINGS, MISREADINGS and CHAR_READINGS are lexicon/'s corrections of libime's
 # dictionary, REJECT, APART and TOGETHER what the model is compiled without, and LATIN lexicon/latin.words, the
-# Latin words typed inside Chinese, as the app build applies them (EngineDataPlugin): with all seven the probe and the report measure the data a user
+# Latin words typed inside Chinese, as the app build applies them (EngineDataPlugin): with all eight the probe and the report measure the data a user
 # gets. A path may be relative to where it is started. Out, in <work dir>/out:
 #   lm.tar.zst      the model (lm.arpa, as the app build unpacks it)
 #   new.words       the curated list's words as a pack (with LEXICON)
@@ -64,7 +64,7 @@ export JAVA_OPTS=${JAVA_OPTS:--Xmx12g}
 # the paths from where it was started, as it works in <work dir>; a program by its name alone is
 # looked up on the PATH here, as the stamp and the manifest find its jars beside it
 abs() { case $1 in "" | /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
-for v in WORDS LEXICON REMOVE REJECT APART TOGETHER READINGS MISREADINGS LATIN SETS; do printf -v "$v" %s "$(abs "${!v}")"; done
+for v in WORDS LEXICON REMOVE REJECT APART TOGETHER READINGS MISREADINGS CHAR_READINGS LATIN SETS; do printf -v "$v" %s "$(abs "${!v}")"; done
 for v in TOOL DICT EVAL; do
   case ${!v} in
     */*) printf -v "$v" %s "$(abs "${!v}")" ;;
@@ -73,7 +73,7 @@ for v in TOOL DICT EVAL; do
 done
 # the jars the launcher runs: its start script finds them through a link to it, so readlink too
 TOOL_LIB=$(dirname "$(readlink -f "$TOOL")")/../lib
-for v in WORDS LEXICON REMOVE REJECT APART TOGETHER READINGS MISREADINGS LATIN; do
+for v in WORDS LEXICON REMOVE REJECT APART TOGETHER READINGS MISREADINGS CHAR_READINGS LATIN; do
   [ -z "${!v}" ] || [ -f "${!v}" ] || { echo "$v: ${!v} not found"; exit 2; }
 done
 mkdir -p "$WORK"/out "$WORK"/done "$WORK"/src "$WORK"/cc || exit 1
@@ -89,7 +89,7 @@ params="$CRAWL $FROM $FILES $WEIGHT${WORDS:+ $(sha256sum "$WORDS" | cut -c1-16)}
 stamp() {
   local f
   echo "dict $(sha256sum < "$DICT" | cut -c1-16)"
-  for f in "remove:$REMOVE" "reject:$REJECT" "apart:$APART" "together:$TOGETHER" "readings:$READINGS" "misreadings:$MISREADINGS" "latin:$LATIN"; do
+  for f in "remove:$REMOVE" "reject:$REJECT" "apart:$APART" "together:$TOGETHER" "readings:$READINGS" "misreadings:$MISREADINGS" "char-readings:$CHAR_READINGS" "latin:$LATIN"; do
     [ -z "${f#*:}" ] || echo "${f%%:*} $(sha256sum < "${f#*:}" | cut -c1-16)"
   done
 }
@@ -153,6 +153,7 @@ CORRECT=()
 [ -z "$TOGETHER" ] || CORRECT+=(--together "$TOGETHER")
 [ -z "$READINGS" ] || CORRECT+=(--readings "$READINGS")
 [ -z "$MISREADINGS" ] || CORRECT+=(--misreadings "$MISREADINGS")
+[ -z "$CHAR_READINGS" ] || CORRECT+=(--char-readings "$CHAR_READINGS")
 
 # the tools by name and SHA-256, as the manifest names what ran
 tool_jars() { sha256sum "$TOOL_LIB"/ime-*.jar "$DICT" | awk '{ n = split($2, p, "/"); print "tool", p[n], $1 }'; }
@@ -260,6 +261,7 @@ manifest() {
       { [ -z "$APART" ] || sha256sum "$APART" | awk '{ print "lexicon apart.tsv", $1 }'; } &&
       { [ -z "$TOGETHER" ] || sha256sum "$TOGETHER" | awk '{ print "lexicon together.tsv", $1 }'; } &&
       { [ -z "$MISREADINGS" ] || sha256sum "$MISREADINGS" | awk '{ print "lexicon misreadings.tsv", $1 }'; } &&
+      { [ -z "$CHAR_READINGS" ] || sha256sum "$CHAR_READINGS" | awk '{ print "lexicon char-readings.tsv", $1 }'; } &&
       { [ -z "$LATIN" ] || sha256sum "$LATIN" | awk '{ print "lexicon latin.words", $1 }'; }
   } > out/manifest.txt || return 1
   # shellcheck disable=SC2046

@@ -84,12 +84,55 @@ pub fn misreadings(text: &str, source: &str) -> Result<Vec<(Misreading, String)>
     Ok(out)
 }
 
+/// What [`char_edits`] does to one reading of a character: the others keep their weights.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CharEdit {
+    Remove,
+    /// With this log10 weight, as the dictionary's third column.
+    Add(f32),
+    Weight(f32),
+}
+
+/// A character and one of its readings.
+type CharReading = (String, String);
+
+/// `lexicon/char-readings.tsv`: `character<TAB>reading<TAB>remove|add|weight<TAB>weight, or -` a line.
+pub fn char_edits(text: &str, source: &str) -> Result<Ordered<CharReading, CharEdit>> {
+    let mut out = Ordered::new();
+    each_line(text, source, |line, _| {
+        if is_blank(line) || line.starts_with('#') {
+            return Ok(());
+        }
+        let f: Vec<&str> = line.split('\t').map(trim).collect();
+        ensure!(f.len() >= 4, "expected \"character<TAB>reading<TAB>remove|add|weight<TAB>weight\"");
+        let (character, reading) = (f[0], f[1]);
+        ensure!(character.chars().count() == 1, "\"{character}\" is not one character");
+        ensure!(syllable_ids(reading).is_some_and(|s| s.len() == 1), "\"{reading}\" is no reading of {character}");
+        let weight = || java_float(f[3]).filter(|w| w.is_finite());
+        let edit = match f[2] {
+            "remove" => (f[3] == "-").then_some(CharEdit::Remove),
+            "add" => weight().map(CharEdit::Add),
+            "weight" => weight().map(CharEdit::Weight),
+            kind => return Err(format!("no \"{kind}\": remove, add or weight").into()),
+        };
+        let edit = edit.ok_or_else(|| format!("bad weight \"{}\" for {}", f[3], f[2]))?;
+        let key = (character.to_string(), reading.to_string());
+        ensure!(out.get(&key).is_none(), "{character} {reading} twice");
+        out.put(key, edit);
+        Ok(())
+    })?;
+    Ok(out)
+}
+
 /// Reads libime's dictionary text with `lexicon/`'s corrections; an unknown syllable is skipped and counted.
 pub struct Dictionary {
     pub removed: HashSet<String>,
     pub readings: Ordered<String, Vec<String>>,
     /// Each with its reading as typed first, then the misread ones.
     pub misread: Ordered<String, Vec<String>>,
+    pub chars: Ordered<CharReading, CharEdit>,
+    /// The readings of `chars` and of misread characters the dictionaries have.
+    pub met: HashSet<CharReading>,
     pub entries: usize,
     /// Readings of the dictionaries left out or replaced.
     pub corrections: usize,
@@ -114,25 +157,77 @@ impl Dictionary {
                 None => 0.0,
             };
             let word = f[0].to_string();
-            if self.removed.contains(&word) || self.readings.get(&word).is_some() || self.misread.get(&word).is_some() {
+            let one = is_char(&word);
+            let misread = self.misread.get(&word);
+            if self.removed.contains(&word) || self.readings.get(&word).is_some() || !one && misread.is_some() {
                 self.corrections += 1;
                 return Ok(());
             }
-            self.add(&word, f[1], weight, into)
+            if !one {
+                return self.add(&word, f[1], weight, into);
+            }
+            let given = misread.is_some_and(|m| m[1..].iter().any(|r| r == f[1]));
+            let key = (word, f[1].to_string());
+            let edit = self.chars.get(&key).copied();
+            if edit.is_some() || misread.is_some() {
+                self.met.insert(key.clone());
+            }
+            let weight = match edit {
+                Some(CharEdit::Add(_)) => {
+                    return Err(format!("{} {} is there already, not to be added", key.0, key.1).into());
+                }
+                Some(CharEdit::Weight(w)) if !given => w,
+                None if !given => weight,
+                // [`corrected`](Self::corrected) gives a misread one
+                _ => {
+                    self.corrections += 1;
+                    return Ok(());
+                }
+            };
+            self.add(&key.0, f[1], weight, into)
         })
     }
 
-    /// The words of the corrections, each under the readings listed: after every dictionary is read.
+    /// The words of the corrections, each under the readings listed: after every dictionary is read. A misread
+    /// character's other readings stay as they were; a line of `chars` that changes nothing is an error.
     pub fn corrected(&mut self, into: &mut PinyinBuilder) -> Result<()> {
         let mut all = Vec::new();
+        for (key, edit) in &self.chars.entries {
+            let (character, reading) = key;
+            ensure!(
+                !self.removed.contains(character) && self.readings.get(character).is_none(),
+                "{character} {reading}: remove.tsv or readings.tsv has {character} whole"
+            );
+            let place = self.misread.get(character).and_then(|m| m.iter().position(|r| r == reading));
+            match (edit, place) {
+                (CharEdit::Weight(_), Some(1..)) => {}
+                (CharEdit::Remove, Some(_)) | (CharEdit::Add(_), Some(1..)) => {
+                    return Err(format!("{character} {reading} is in misreadings.tsv too").into());
+                }
+                (CharEdit::Add(weight), _) => all.push((character.clone(), reading.clone(), *weight)),
+                _ => ensure!(self.met.contains(key), "{character} {reading} is in no dictionary"),
+            }
+        }
         for (word, list) in &self.readings.entries {
             if self.misread.get(word).is_none() {
                 all.extend(list.iter().map(|r| (word.clone(), r.clone(), 0.0)));
             }
         }
         for (word, list) in &self.misread.entries {
-            let weight = |i| if i == 0 { 0.0 } else { MISREAD_WEIGHT };
-            all.extend(list.iter().enumerate().map(|(i, r)| (word.clone(), r.clone(), weight(i))));
+            for (i, r) in list.iter().enumerate() {
+                let key = (word.clone(), r.clone());
+                let edit = self.chars.get(&key);
+                // a character's true reading, by the dictionary or an `add`
+                if i == 0 && (self.met.contains(&key) || edit.is_some()) {
+                    continue;
+                }
+                let weight = match edit {
+                    Some(CharEdit::Weight(w)) => *w,
+                    _ if i == 0 => 0.0,
+                    _ => MISREAD_WEIGHT,
+                };
+                all.push((key.0, key.1, weight));
+            }
         }
         for (word, reading, weight) in all {
             if !self.removed.contains(&word) {
@@ -155,6 +250,10 @@ impl Dictionary {
         self.skipped += 1;
         Ok(())
     }
+}
+
+fn is_char(word: &str) -> bool {
+    word.chars().nth(1).is_none()
 }
 
 fn syllable(marked: &str) -> Option<(i32, i32)> {
@@ -254,18 +353,117 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_dictionary_is_corrected_by_the_lists() {
-        let mut into = PinyinBuilder::new(&["base".into()]).unwrap();
+    fn dictionary(removed: &str, readings: &str, misread: &str, chars: &str) -> Result<Dictionary> {
         let mut d = Dictionary {
-            removed: words("坏词\tnote\n# x\n"),
-            readings: curated("行\txing", "r").unwrap(),
+            removed: words(removed),
+            readings: curated(readings, "r")?,
             misread: Ordered::new(),
+            chars: char_edits(chars, "c")?,
+            met: HashSet::new(),
             entries: 0,
             corrections: 0,
             unknown: BTreeMap::new(),
             skipped: 0,
         };
+        for (m, typed) in misreadings(misread, "m")? {
+            d.misread.put(m.word, std::iter::once(typed).chain(m.misread).collect());
+        }
+        Ok(d)
+    }
+
+    // each reading compiled of what [text] and [d] give, with its weight, sorted
+    fn compiled(d: Result<Dictionary>, text: &str) -> Result<Vec<String>> {
+        let mut into = PinyinBuilder::new(&["base".into()])?;
+        let mut d = d?;
+        d.read(text, "t", &mut into)?;
+        d.corrected(&mut into)?;
+        let mut out: Vec<String> = into
+            .read()
+            .map(|(word, ids, weight)| {
+                let spelt: Vec<String> = ids.iter().map(|&s| syllables().spelling(s).to_string()).collect();
+                format!("{word} {} {weight}", spelt.join("'"))
+            })
+            .collect();
+        out.sort();
+        Ok(out)
+    }
+
+    const DICTIONARY: &str =
+        "被 bei -0.5\n被 pi -1\n被子 bei'zi\n的 de 0\n的 di -3.5\n的 dian -5\n唔 en -0.2\n唔 ng -0.3\n唔 wu -0.1\n";
+
+    #[test]
+    fn a_characters_reading_is_edited_and_its_others_keep_their_weights() {
+        let edits = "# a list\n被\tpi\tremove\t-\t2026-12-22\tnote\n的\tdi\tweight\t-2\n被\tbi\tadd\t-1.5\n";
+        assert_eq!(
+            compiled(dictionary("", "", "", edits), DICTIONARY).unwrap(),
+            [
+                "唔 en -0.2",
+                "唔 ng -0.3",
+                "唔 wu -0.1",
+                "的 de 0",
+                "的 di -2",
+                "的 dian -5",
+                "被 bei -0.5",
+                "被 bi -1.5",
+                "被子 bei'zi 0"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_character_is_edited_beside_the_other_lists() {
+        let edits = "的\tdi\tremove\t-\n唔\twu\tweight\t-0.4\n";
+        let d = dictionary("被子\n", "被\tbei\n", "唔\tńg\ten\n", edits);
+        let expected = ["唔 en -1", "唔 ng -0.3", "唔 wu -0.4", "的 de 0", "的 dian -5", "被 bei 0"];
+        assert_eq!(compiled(d, DICTIONARY).unwrap(), expected);
+    }
+
+    #[test]
+    fn a_misread_character_keeps_its_other_readings() {
+        let text = "骰 shai 0.2\n骰 tou -0.1\n帧 zheng 0\n帧 zhen 0\n豉 shi 0\n";
+        let misread = "骰\ttóu\tshai\n帧\tzhēn\tzheng\n豉\tchǐ\tshi,si\n";
+        let of = |edits: &str| compiled(dictionary("", "", misread, edits), text).unwrap();
+        let rest = ["骰 shai -1", "骰 tou -0.1"];
+        // the true reading where the dictionary lacks it, and a misread one's own weight
+        let own = of("豉\tshi\tweight\t-0.3\n");
+        assert_eq!(own[..5], ["帧 zhen 0", "帧 zheng -1", "豉 chi 0", "豉 shi -0.3", "豉 si -1"]);
+        assert_eq!(own[5..], rest);
+        assert_eq!(of("豉\tchi\tadd\t-0.6\n")[2], "豉 chi -0.6");
+    }
+
+    #[test]
+    fn a_line_for_a_character_that_does_nothing_is_refused() {
+        let wrong = |removed: &str, readings: &str, misread: &str, edits: &str| {
+            compiled(dictionary(removed, readings, misread, edits), DICTIONARY).unwrap_err().0
+        };
+        for (edits, why) in [
+            ("被", "c:1: expected \"character<TAB>reading<TAB>remove|add|weight<TAB>weight\""),
+            ("被子\tbei\tremove\t-", "c:1: \"被子\" is not one character"),
+            ("被\thng\tremove\t-", "c:1: \"hng\" is no reading of 被"),
+            ("被\tbei'zi\tremove\t-", "c:1: \"bei'zi\" is no reading of 被"),
+            ("被\tpi\tdrop\t-", "c:1: no \"drop\": remove, add or weight"),
+            ("被\tpi\tremove\t-1", "c:1: bad weight \"-1\" for remove"),
+            ("被\tpi\tweight\t-", "c:1: bad weight \"-\" for weight"),
+            ("被\tpi\tremove\t-\n被\tpi\tweight\t0", "c:2: 被 pi twice"),
+            ("被\tpo\tremove\t-", "被 po is in no dictionary"),
+            ("被\tpo\tweight\t-1", "被 po is in no dictionary"),
+            ("被\tpi\tadd\t-1", "t:2: 被 pi is there already, not to be added"),
+        ] {
+            assert_eq!(wrong("", "", "", edits), why);
+        }
+        let whole = "被 pi: remove.tsv or readings.tsv has 被 whole";
+        assert_eq!(wrong("被\n", "", "", "被\tpi\tremove\t-"), whole);
+        assert_eq!(wrong("", "被\tbei", "", "被\tpi\tremove\t-"), whole);
+        for (edit, reading) in [("en\tremove\t-", "en"), ("ng\tremove\t-", "ng"), ("e\tadd\t0", "e")] {
+            let twice = format!("唔 {reading} is in misreadings.tsv too");
+            assert_eq!(wrong("", "", "唔\tńg\ten,e", &format!("唔\t{edit}")), twice);
+        }
+    }
+
+    #[test]
+    fn a_dictionary_is_corrected_by_the_lists() {
+        let mut into = PinyinBuilder::new(&["base".into()]).unwrap();
+        let mut d = dictionary("坏词\tnote\n# x\n", "行\txing", "", "").unwrap();
         d.misread.put("般若".into(), vec!["bo're".into(), "ban'ruo".into()]);
         d.read("坏词 huai'ci\n行 hang 0.5\n好 hao -0.5\n诶 ei'xx\n般若 ban'ruo\n", "t", &mut into).unwrap();
         d.corrected(&mut into).unwrap();

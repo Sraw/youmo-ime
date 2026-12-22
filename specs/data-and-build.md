@@ -94,7 +94,7 @@ GitHub release of this repository, and pinned in `EngineDataPlugin` by tag and S
 | Traditional-to-simplified character tables: OpenCC's `TSCharacters.txt`, `STCharacters.txt` (Apache-2.0), verbatim from tag [ver.1.2.0](https://github.com/BYVoid/OpenCC/tree/ver.1.2.0/data/dictionary) (SHA-256 `ad870b4f…`, `9cedfb8b…`), the version fcitx's chttrans has | checked in | copied | `app/src/main/assets/learn/`, read by `Simplifier` for the learning record (the text before the cursor read simplified) |
 
 Downloads go to `.gradle/engine-downloads` at the root (survives `clean`). The build also applies
-`lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `together.tsv`, `readings.tsv`, `misreadings.tsv`, `tones.tsv`, `latin.words` and
+`lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `together.tsv`, `readings.tsv`, `misreadings.tsv`, `char-readings.tsv`, `tones.tsv`, `latin.words` and
 `emoji.tsv` when compiling. The first four clean the model as released: n-grams (unigrams too) of a word in remove.tsv,
 or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts, but for what `together.tsv` keeps (a word or line of the two that does nothing fails the compile; `engine-data.sh` passes `--idle`, so a new model's are written to `out/idle.tsv` instead, to be taken out of the two lists once the app pins it); the backoff of each context that lost one
 is weighed anew, so what may follow it still adds up to one. The code tables take their words from that pinyin.data, and
@@ -187,7 +187,7 @@ APK and the text pack follow the rule above. It is disclosed on the licences pag
 
 The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never again),
 `remove.tsv` (words of libime or of a code table that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (what of those was read and kept), `readings.tsv` (libime words read wrongly, and the right forms of removed ones it lacks),
-`misreadings.tsv`, `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words` with `latin-case.tsv` (which of its words are names). See `lexicon/README.md` for how a candidate is judged and how a
+`misreadings.tsv`, `char-readings.tsv` (a character's readings removed, added or weighed, one at a time), `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words` with `latin-case.tsv` (which of its words are names). See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
 
 ## Resource packs

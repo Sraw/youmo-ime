@@ -84,6 +84,12 @@ impl PinyinBuilder {
         Ok(())
     }
 
+    /// The entries so far: word, reading, weight.
+    #[cfg(test)]
+    pub fn read(&self) -> impl Iterator<Item = (&str, &[i32], f32)> {
+        self.entries.iter().map(|e| (e.word.as_str(), e.syllables.as_slice(), e.weight))
+    }
+
     /// In order of likelihood: the first tone given for a character and syllable is its usual one.
     pub fn char_tone(&mut self, code_point: i32, syllable: i32, tone: i32) -> Result<()> {
         ensure!(is_reading(code_point, syllable, tone), "tone {tone} of U+{code_point:x} as syllable {syllable}");
