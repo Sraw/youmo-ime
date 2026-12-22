@@ -14,7 +14,7 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::record::{Code, kinds, words};
 use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
-use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, record_of_073};
+use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, forgets_of_073, record_of_073};
 use youmo_engine::learn::{LearnLog, LearnRecord, Row, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::EngineHost;
@@ -884,6 +884,7 @@ fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till
     }
 }
 
+// @Uat("TBL-103")
 // contract: what 0.7.3 wrote itself
 #[test]
 fn the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on() {
@@ -1213,6 +1214,52 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
             assert_eq!(e.words(UserWordKind::Learned).contains(&"山水".to_string()), !deleted, "deleted: {deleted}");
         });
     }
+}
+
+// 山 and 水, and the two together
+fn mountains() -> World {
+    let words = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui");
+    let mut w = World::of(words.word("山水", -3.0, "shan shui").word("水山", -3.0, "shui shan"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水")]));
+    w.settings = wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() });
+    w
+}
+
+// @Uat("TBL-103")
+// contract: what 0.7.3 wrote itself
+#[test]
+fn a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion() {
+    let disk = Disk::new();
+    forgets_of_073(&disk.dir);
+    // the second start reads what the first wrote
+    for start in 1..=2 {
+        mountains().on(disk.files()).run(|e| {
+            assert_eq!([types(e, "mmii", "山水"), types(e, "iimm", "水山")], [true, true], "start {start}");
+            let mut learned = e.words(UserWordKind::Learned);
+            learned.sort();
+            assert_eq!(learned, ["山水", "水山"], "start {start}");
+        });
+    }
+    // 水水 was the user's: typed again, it is not learned back
+    disk.earlier(|l| assert_eq!(l.state().buried.iter().map(|t| text(t)).collect::<Vec<_>>(), ["水水"]));
+}
+
+#[test]
+fn a_word_deleted_that_0_7_3_put_back_over_it_then_had_a_table_remember_is_the_users() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.make_mine(&u16s("山水"), &u16s("shan shui"));
+        l.forget(&u16s("山水"));
+    });
+    // 0.7.3's, which leaves the file beside the record as it is
+    let kept = disk.dir.join(format!("{}.kept", log::FILE));
+    let beside = std::fs::read(&kept).unwrap();
+    disk.earlier(|l| l.remember_table_word(&u16s(WUBI), &u16s("mmii"), &u16s("山水")));
+    std::fs::write(&kept, beside).unwrap();
+    mountains().on(disk.files()).run(|e| {
+        assert!(types(e, "mmii", "山水"));
+        assert_eq!(e.words(UserWordKind::Learned), ["山水"]);
+    });
 }
 
 #[test]

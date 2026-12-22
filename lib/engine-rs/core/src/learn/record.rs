@@ -307,6 +307,8 @@ pub enum LearnRecord {
     Demote { minute: i32, day: i32, code: Code, text: Text, reading: Text, on: bool },
     // [older]: the tables' remembered copies too. [buries]: the user's word, never learned back with no pick of it.
     Forget { minute: i32, day: i32, text: Text, older: bool, buries: bool },
+    // 0.7.3's Forget, which does not say whether it buries: [LearnState::replay] tells by whose word it was.
+    ForgetUnsaid { minute: i32, day: i32, text: Text, older: bool },
     PhraseForget { minute: i32, text: Text },
     NoPredict { minute: i32, prev: Text, text: Text, on: bool },
     TableOrderReset { minute: i32, im: Text },
@@ -420,6 +422,7 @@ impl LearnRecord {
             | Pin { minute, .. }
             | Demote { minute, .. }
             | Forget { minute, .. }
+            | ForgetUnsaid { minute, .. }
             | PhraseForget { minute, .. }
             | NoPredict { minute, .. }
             | TableOrderReset { minute, .. }

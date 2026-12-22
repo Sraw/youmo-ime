@@ -1311,7 +1311,9 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
   that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
-  `Forget`'s last byte): a dictionary's or a recalled word has its uses gone, and is learned again. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
+  `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
+  byte (`ForgetUnsaid`): `LearnState::replay`, by which every log is read, buries only what was the user's own then (`mine` or an import), not a word a table
+  keeps (0.7.3 left it there), and an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lifts a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
   笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
   word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
   ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,

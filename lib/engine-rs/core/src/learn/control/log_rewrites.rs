@@ -166,6 +166,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | Pin { .. }
             | Demote { .. }
             | Forget { .. }
+            | ForgetUnsaid { .. }
             | PhraseForget { .. }
             | NoPredict { .. }
             | TableOrderReset { .. }
