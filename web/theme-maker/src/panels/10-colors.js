@@ -159,5 +159,5 @@
     } } })));
   }
 
-  panels.push({ id: 'colors', label: '配色', ops, render });
+  panels.push({ id: 'colors', label: '颜色', ops, render });
 })(typeof window !== 'undefined' ? window : globalThis);

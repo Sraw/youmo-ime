@@ -66,6 +66,7 @@
   // said in the problems till the next edit (min-app= filled in)
   let notice = null;
   let barH = 0;
+  let fontsLoaded = null;
   let playing = null;
   const sameFiles = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
   // pictures picked this session: cuts are made from them, not from the re-encoded file
@@ -277,12 +278,13 @@
   /** The picture as the app lays it: under the bar and the keys as one; [above]: the bar's height. */
   function pictureOf(above, at = { theme, scene, env }) {
     const { theme, scene, env } = at;
+    const loaded = at.cuts || assets.cuts;
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
     const cuts = p.cuts || {};
     // by the window's landscape (a tablet upright is), as the app picks the cut
     const file = cuts[M.shape(E, env).landscape ? 'landscape' : 'portrait'] || cuts.portrait || cuts.landscape;
-    const bmp = file && assets.cuts[file];
+    const bmp = file && loaded[file];
     if (!bmp || !scene) return null;
     const h = scene.height + above;
     if (!pictures.has(bmp)) pictures.set(bmp, new Map());
@@ -358,6 +360,35 @@
     if (!c) return;
     ctx.fillStyle = c.css;
     ctx.fillRect(0, 0, w, h);
+  }
+
+  // half a phone's width: small enough for a card, and for ten of them at once
+  const SMALL = Object.assign({}, M.ENV, { device: 'custom', w: 540, h: 1170, density: 1.3125 });
+  /** [d]'s 26 keys drawn small on [canvas]. */
+  async function drawSmall(d, canvas) {
+    const cuts = {};
+    const images = {};
+    for (const name of M.decodableImages(L, FORMAT, d)) {
+      try {
+        const bmp = cuts[name] = await createImageBitmap(new Blob([d.files[name]]));
+        images[name] = { image: bmp, width: bmp.width, height: bmp.height };
+      } catch (e) {
+        // drawn without it
+      }
+    }
+    const g = canvas.getContext('2d');
+    const fonts = { key: '"Youmo Latin", "Youmo Han", sans-serif' };
+    const m = E.canvasMeasurer(g, fonts);
+    const j = M.envJson(E, SMALL);
+    const r = M.check(E, d, 'qwerty', j, m.ok ? m.measurer : null);
+    if (r.scene) {
+      canvas.width = r.scene.width;
+      canvas.height = r.scene.height;
+      const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
+      const picture = pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
+      E.paint(r.scene, g, Object.assign({ pressed: null, icons: M.iconsOf(E, ICONS, d, new Map(), images, FORMAT.limits.iconBytes), images, fonts }, picture && { picture }));
+    }
+    for (const b of Object.values(cuts)) b.close();
   }
 
   const PREEDIT_DP = 24;
@@ -559,6 +590,7 @@
       }
     }
     for (const b of el.children) b.setAttribute('aria-checked', String(b.dataset.board === env.board));
+    $('board-now').textContent = ((list.find(([v]) => v === env.board) || [])[1] || env.board) + ' ▾';
   }
 
   const NOW = { landscape: () => '横屏', dark: () => '深色', field: () => '密码框', shift: (v) => (v === 'lock' ? '大写锁定' : 'Shift 按过'),
@@ -851,6 +883,7 @@
       ul.append(li);
     }
     const errors = list.filter((p) => p.level === 'error').length;
+    $('problems-area').classList.toggle('none', !list.length && !notice);
     $('count').textContent = list.length ? errors + ' 个错误，' + (list.length - errors) + ' 个警告' : '没有';
   }
 
@@ -1185,6 +1218,9 @@
     rerender: () => showTab(),
     repaint: () => preview(),
     problems: () => problems,
+    save: () => save(),
+    /** How a theme saved gets onto a phone, this device's way first. */
+    ways: () => { const ul = $('saved-ways').cloneNode(true); ul.removeAttribute('id'); return waysHere(ul); },
     play,
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
     async previewImage(width, bytes = Infinity) {
@@ -1295,7 +1331,10 @@
   }
 
   function showTab() {
-    for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    const under = PANELS.MORE.includes(tab);
+    for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === (under ? 'more' : tab)));
+    $('sub').hidden = !under;
+    $('sub-name').textContent = under ? (PANELS.find((p) => p.id === tab) || { label: '源码' }).label : '';
     for (const el of document.querySelectorAll('#edit .tab')) el.hidden = el.id !== 'tab-' + tab;
     const panel = PANELS.find((p) => p.id === tab);
     if (!panel || !history) return;
@@ -1329,7 +1368,7 @@
     const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);
-      $('problems-area').scrollIntoView({ block: 'nearest' });
+      $('problems-area').open = true;
       toast('有 ' + errors.length + ' 个错误，App 导入不了，先改好（见「问题」）');
       return;
     }
@@ -1353,14 +1392,18 @@
     showSaved(name, d);
   }
 
-  /** What to do with the file saved: this device's way first; on a phone the file is there already. */
-  function showSaved(name, d) {
+  function waysHere(ways) {
     const here = M.deviceOf(navigator.userAgent, navigator.maxTouchPoints);
-    const ways = $('saved-ways');
     const own = ways.querySelector('[data-on="' + here + '"]');
     ways.prepend(own);
     ways.querySelector('[data-on="computer"]').hidden = here !== 'computer';
     for (const li of ways.children) li.classList.toggle('here', li === own);
+    return ways;
+  }
+
+  /** What to do with the file saved: this device's way first; on a phone the file is there already. */
+  function showSaved(name, d) {
+    waysHere($('saved-ways'));
     $('saved-name').textContent = name;
     const min = F.meta(d.xml)['min-app'];
     const notes = [];
@@ -1430,6 +1473,28 @@
     return true;
   }
 
+  const cards = [];
+  /** [button] a card: [make]'s keyboard drawn small, over its [label]. */
+  function card(button, label, make) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 540, height: 380 });
+    canvas.setAttribute('aria-hidden', 'true');
+    button.className = 'shot';
+    button.append(canvas, Object.assign(document.createElement('span'), { textContent: label }));
+    cards.push([make, canvas]);
+  }
+  /** One at a time, the page left to answer between them; without the page's fonts, the phone's. */
+  async function drawCards() {
+    await fontsLoaded;
+    for (const [make, canvas] of cards.splice(0)) {
+      await new Promise((r) => setTimeout(r));
+      try {
+        await drawSmall(make(), canvas);
+      } catch (e) {
+        // its name is enough to choose by
+      }
+    }
+  }
+
   function wire() {
     // now, not debounced: a closed tab is gone by then
     window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
@@ -1467,7 +1532,7 @@
     for (const ex of EXAMPLES) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = ex.label;
+      card(b, ex.label, () => M.exampleDoc(ex));
       b.title = ex.note;
       b.addEventListener('click', () => {
         if (startWith(() => M.exampleDoc(ex), M.themeName(ex.xml)) && Object.keys(ex.layouts).length) toast('带自定义布局：' + Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、') + '，保存时原样保留');
@@ -1475,25 +1540,39 @@
       $('examples').append(b);
     }
     $('help-button').addEventListener('click', () => $('help-panel').showModal());
-    const cards = $('builtins');
     for (const id of E.themes()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = THEME_LABEL[id] || id;
+      card(b, THEME_LABEL[id] || id, () => M.fromBuiltin(E, id));
       b.addEventListener('click', () => startWith(() => M.fromBuiltin(E, id)));
-      cards.append(b);
+      $('builtins').append(b);
     }
+    drawCards();
     for (const p of PANELS) {
-      const b = Object.assign(document.createElement('button'), { textContent: p.label });
-      b.setAttribute('role', 'tab');
-      b.dataset.tab = p.id;
-      $('tabs').lastElementChild.before(b);
       const el = document.createElement('div');
       el.id = 'tab-' + p.id;
       el.className = 'tab';
       $('tab-source').before(el);
     }
-    $('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; showTab(); if (history) preview(); } });
+    const more = PANELS.find((p) => p.id === 'more');
+    more.render($('tab-more'), { doc: () => null });
+    $('main').addEventListener('click', (e) => {
+      const to = e.target.closest('[data-tab]');
+      if (!to) return;
+      tab = to.dataset.tab;
+      showTab();
+      $('edit').scrollTop = 0;
+      if (history) preview();
+    });
+    $('fold').addEventListener('click', () => {
+      const folded = $('preview-area').classList.toggle('folded');
+      $('fold').setAttribute('aria-expanded', String(!folded));
+      $('fold').textContent = folded ? '展开预览' : '收起';
+    });
+    const choosing = (on) => { $('preview-area').classList.toggle('choosing', on); $('board-now').setAttribute('aria-expanded', String(on)); };
+    $('board-now').addEventListener('click', () => choosing($('board-now').getAttribute('aria-expanded') !== 'true'));
+    $('boards').addEventListener('click', () => choosing(false));
+    if (window.matchMedia('(max-width: 899px)').matches) $('problems-area').open = false;
     showTab();
     $('from-image').addEventListener('click', fromImage);
     $('from-file').addEventListener('click', openFile);
@@ -1523,17 +1602,37 @@
       if (act === 'new') $('new-panel').showModal();
       else if (act === 'open') openFile();
       else if (act === 'save') save();
+      else if (act === 'env') $('env-panel').showModal();
+      else if (act === 'help') $('help-panel').showModal();
     });
+    $('save').addEventListener('click', () => save());
     $('undo').addEventListener('click', () => { if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
     $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
+    let typing = null;
+    const typed = () => {
+      if (!typing) return;
+      clearTimeout(typing);
+      typing = null;
+      if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
+    };
     // typed back to what it was: no change event, so the field is let go on leaving it
     let focusValue = null;
     $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
     $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
-      if (!(e.ctrlKey || e.metaKey) || e.target === $('source') || e.target === dirty) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.key.toLowerCase() === 's' && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        if (document.querySelector('dialog[open]')) return;
+        // what is still being typed is part of what is saved
+        if (typedIn(e.target)) e.target.blur();
+        typed();
+        save();
+        return;
+      }
+      if (e.target === $('source') || e.target === dirty) return;
       // the save would write what it checked, not what an undo made
       if (document.querySelector('dialog[open]')) return;
       // Shift and Caps Lock make it 'Z'
@@ -1541,10 +1640,9 @@
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); }
       else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); $('redo').click(); }
     });
-    let typing = null;
     $('source').addEventListener('input', () => {
       clearTimeout(typing);
-      typing = setTimeout(() => { if (history) set(M.doc($('source').value, history.current.files, history.current.layouts)); }, 400);
+      typing = setTimeout(typed, 400);
     });
 
     const canvas = $('preview');
@@ -1584,12 +1682,10 @@
         : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
       return;
     }
+    // where they do not load, the fallback font: measured the same, a little off from the phone's
+    fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
     wire();
-    try {
-      await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
-    } catch (e) {
-      // fallback font: measured the same, a little off from the phone's
-    }
+    await fontsLoaded;
     let kept = store ? await M.draft(store) : null;
     const ask = $('restore-panel');
     ask.addEventListener('cancel', (e) => e.preventDefault());

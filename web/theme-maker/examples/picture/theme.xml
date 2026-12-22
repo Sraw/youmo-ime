@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   示例「夜湖」（060-render-p3 M4）：一张图片做键盘背景，竖屏、横屏各裁一块（<cut>），
-  颜色是「配色 › 从背景图取色」算的（键是压在图上的一层半透明黑）。图片是程序画的，可以自由使用。
+  颜色是「颜色 › 从背景图取色」算的（键和候选栏是压在图上的一层半透明白或黑）。图片是程序画的，可以自由使用。
 -->
 <theme xmlns="https://youmo-ime/theme/4" name="夜湖" variants="light dark" version="4.0">
   <colors>
     <color name="background" value="#d8dee9"/>
     <color name="bar" value="#e5e9f0"/>
     <color name="keyboard" value="#eceff4"/>
-    <color name="key" value="#66ffffff"/>
+    <color name="key" value="#8cffffff"/>
     <color name="keyText" value="#202124"/>
-    <color name="candidateText" value="#2e3440"/>
-    <color name="candidateLabel" value="#2e3440"/>
-    <color name="candidateComment" value="#4c566a"/>
-    <color name="altKey" value="#40ffffff"/>
+    <color name="candidateText" value="#202124"/>
+    <color name="candidateLabel" value="#202124"/>
+    <color name="candidateComment" value="#202124"/>
+    <color name="altKey" value="#8cffffff"/>
     <color name="altKeyText" value="#202124"/>
     <color name="accentKey" value="#644b75"/>
     <color name="accentKeyText" value="#ffffff"/>
@@ -21,25 +21,25 @@
     <color name="keyShadow" value="#00000000"/>
     <color name="popupBackground" value="#e5e9f0"/>
     <color name="popupText" value="#2e3440"/>
-    <color name="spaceBar" value="#66ffffff"/>
+    <color name="spaceBar" value="#8cffffff"/>
     <color name="divider" value="#1f000000"/>
     <color name="clipboardEntry" value="#eceff4"/>
     <color name="genericActiveBackground" value="#5e81ac"/>
     <color name="genericActiveForeground" value="#eceff4"/>
     <color name="keyBorder" value="@keyShadow"/>
-    <color name="keyHint" value="#99202124"/>
-    <color name="toolbarIcon" value="@altKeyText"/>
+    <color name="keyHint" value="#cc202124"/>
+    <color name="toolbarIcon" value="#202124"/>
   </colors>
   <colors variant="dark">
     <color name="background" value="#2e3440"/>
     <color name="bar" value="#434c5e"/>
     <color name="keyboard" value="#2e3440"/>
-    <color name="key" value="#4d000000"/>
+    <color name="key" value="#99000000"/>
     <color name="keyText" value="#f1f3f4"/>
-    <color name="candidateText" value="#eceff4"/>
-    <color name="candidateLabel" value="#eceff4"/>
-    <color name="candidateComment" value="#d8dee9"/>
-    <color name="altKey" value="#66000000"/>
+    <color name="candidateText" value="#f1f3f4"/>
+    <color name="candidateLabel" value="#f1f3f4"/>
+    <color name="candidateComment" value="#f1f3f4"/>
+    <color name="altKey" value="#99000000"/>
     <color name="altKeyText" value="#f1f3f4"/>
     <color name="accentKey" value="#644b75"/>
     <color name="accentKeyText" value="#ffffff"/>
@@ -47,12 +47,13 @@
     <color name="keyShadow" value="#00000000"/>
     <color name="popupBackground" value="#434c5e"/>
     <color name="popupText" value="#eceff4"/>
-    <color name="spaceBar" value="#4d000000"/>
+    <color name="spaceBar" value="#99000000"/>
     <color name="divider" value="#1fffffff"/>
     <color name="clipboardEntry" value="#4c566a"/>
     <color name="genericActiveBackground" value="#88c0d0"/>
     <color name="genericActiveForeground" value="#2e3440"/>
-    <color name="keyHint" value="#99f1f3f4"/>
+    <color name="keyHint" value="#ccf1f3f4"/>
+    <color name="toolbarIcon" value="#f1f3f4"/>
   </colors>
   <picture src="picture.jpg">
     <cut orientation="portrait" file="picture-portrait.jpg" rect="200 140 1400 920"/>
@@ -60,7 +61,7 @@
   </picture>
   <style select="keyboard" fill="picture"/>
   <style select="@flat keyboard" fill="@keyboard"/>
-  <style select="bar" fill="transparent"/>
+  <style select="bar" fill="@key"/>
   <style select="panel" fill="transparent"/>
   <style select="@flat panel" fill="@bar"/>
   <style select="key" fill="@key" radius="4dp" border="none" shadow="0 1dp 0 @keyShadow" inset="7dp 3dp" color="@keyText" font="system" weight="400" scale="100%" icon-color="@keyText" press="tint"/>

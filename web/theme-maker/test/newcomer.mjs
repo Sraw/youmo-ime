@@ -294,4 +294,57 @@ export async function newcomer({ b, js, check, url }) {
   await wait(300);
   const [, taller] = (await canvasSize()).split(',').map(Number);
   check(taller > ph && await dotAt(pw - 50, 20) === '255,0,255,255', 'standing above: the preview grows for it: ' + ph + ' → ' + taller);
+
+  // ---- five tabs, the rest inMore under 更多 ----
+  const seen = (sel) => js(`(() => { const e = document.querySelector('${sel}'); return !!e && e.getClientRects().length > 0; })()`);
+  check(await js(`[...document.querySelectorAll('#tabs button')].map((b) => b.textContent).join()`) === '颜色,背景,按键,更多,保存', 'five tabs');
+  await js(`document.querySelector('#tabs [data-tab=more]').click()`); await wait(200);
+  const inMore = await js(`[...document.querySelectorAll('#tab-more .list button')].map((b) => b.textContent)`);
+  check(inMore.length === 10 && inMore.some((t) => /^宠物有一只/.test(t)) && inMore.some((t) => /^按键音还没加/.test(t)), '更多: what each is, and whether the theme has it: ' + inMore);
+  await js(`document.querySelector('#tab-more [data-tab=motion]').click()`); await wait(200);
+  check(await seen('#tab-motion') && await js(`document.getElementById('sub-name').textContent`) === '动效' && await js(`document.querySelector('#tabs [aria-selected=true]').textContent`) === '更多', 'one opened, its name over it, 更多 still the tab');
+  await js(`document.querySelector('#sub button').click()`); await wait(200);
+  check(await seen('#tab-more') && !await seen('#sub'), '‹ 更多: back to the list');
+  await js(`document.querySelector('#tabs [data-tab=save]').click()`); await wait(200);
+  check(await js(`document.querySelector('#tab-save .ways .here b').textContent`) === '在电脑上' && /没有错误/.test(await js(`document.getElementById('tab-save').textContent`)), '保存: ready to save, and how it gets onto the phone');
+  await js(`(() => { const i = document.querySelector('#tab-save input'); i.value = '小猫'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`); await wait(300);
+  check(/<theme[^>]* name="小猫"/.test(await source()) || /name="小猫"/.test(await source()), '保存: the name changed there');
+  await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }))`); await wait(500);
+  check(await js(`document.getElementById('saved-panel').open && document.getElementById('saved-name').textContent`) === '小猫.theme', 'Ctrl+S saves');
+  await js(`document.getElementById('saved-panel').close()`);
+
+  // ---- what each start looks like ----
+  await js(`document.getElementById('new-panel').showModal()`);
+  const drawnCards = () => js(`[...document.querySelectorAll('#new-panel .shot canvas')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 404) s.add([d[i], d[i + 1], d[i + 2], d[i + 3]].join()); return s.size; })`);
+  let colours = [];
+  for (let i = 0; i < 40 && !(colours.length && colours.every((n) => n > 3)); i++) { await wait(100); colours = await drawnCards(); }
+  check(colours.length === 10 && colours.every((n) => n > 3), '新建: a keyboard drawn on every card: ' + colours);
+  await js(`document.getElementById('new-panel').close()`);
+
+  // ---- on a phone ----
+  await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await wait(300);
+  const low = await js(`(() => {
+    const out = [];
+    for (const t of ['colors', 'background', 'keys', 'more', 'save', 'text', 'bar', 'popup', 'window', 'size', 'motion', 'sounds', 'pet', 'info', 'source']) {
+      document.querySelector('[data-tab=' + t + ']').click();
+      for (const b of document.querySelectorAll('button, select')) { const r = b.getBoundingClientRect(); if (r.height > 0 && r.height < 40) out.push(t + ':' + (b.textContent || b.id).slice(0, 8) + ' ' + r.height); }
+    }
+    return [...new Set(out)];
+  })()`);
+  check(low.length === 0, 'a phone: every button at least 40 high: ' + low.slice(0, 6));
+  check(await js(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('#top > *')].every((e) => e.getBoundingClientRect().right <= 390)`), 'a phone: the top bar in one line, nothing past the screen');
+  check(await js(`(() => { const r = document.getElementById('tabs').getBoundingClientRect(); return r.bottom === innerHeight && r.height < 64; })()`), 'a phone: the tabs along the bottom');
+  await js(`document.querySelector('[data-tab=keys]').click()`); await wait(200);
+  const room = () => js(`document.getElementById('edit').getBoundingClientRect().height`);
+  const before = await room();
+  await js(`document.getElementById('fold').click()`); await wait(200);
+  check(!await seen('#preview') && await room() > before + 150, 'a phone: the preview folded away, its room the editing\'s: ' + before + ' → ' + await room());
+  await js(`document.getElementById('fold').click()`); await wait(200);
+  check(await seen('#preview') && !await seen('#boards'), 'and back');
+  await js(`document.getElementById('board-now').click()`); await wait(200);
+  check(await seen('#boards'), 'a phone: the keyboards behind the one shown');
+  await js(`document.querySelector('#boards [data-board=nine]').click()`); await wait(300);
+  check(!await seen('#boards') && /^九键/.test(await js(`document.getElementById('board-now').textContent`)), 'one chosen: the row away again');
+  await b.send('Emulation.clearDeviceMetricsOverride');
 }
