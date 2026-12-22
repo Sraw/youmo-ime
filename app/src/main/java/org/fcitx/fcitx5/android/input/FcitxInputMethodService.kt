@@ -1092,18 +1092,21 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
-        if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation()
+        if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation(reported = false)
     }
 
-    /** Read off the field, however its digits got there; the editor has the commit by then, its commands in order. */
-    private fun offerCalculation() {
+    /**
+     * Read off the field, however its digits got there; the editor has the commit by then, its commands in order.
+     * [reported]: read once the field told its cursor, so where it has no sum any more the one offered goes.
+     */
+    private fun offerCalculation(reported: Boolean) {
         val worked = RustBarRules.calculation(
             fieldPolicy.sensitive,
             currentInputEditorInfo.isTypeNull(),
             CALCULATION_CHARS,
             { currentInputConnection?.getTextBeforeCursor(it, 0) },
-        ) { currentInputConnection?.getTextAfterCursor(1, 0) } ?: return
-        inputView?.offerCalculation(worked, selection.latest.start)
+        ) { currentInputConnection?.getTextAfterCursor(1, 0) }
+        if (worked != null || reported) inputView?.offerCalculation(worked, selection.latest.start, reported)
     }
 
     /**
@@ -1138,6 +1141,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     return@launch
                 }
                 val replaced = replacing()
+                if (postedField.terminal && SystemClock.uptimeMillis() < terminalSlowTill) editingSession.forgetPosted()
                 if (!voice) {
                     val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
                     return@launch editingSession.putIn(replaced, text, field)
@@ -1175,12 +1179,37 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val postedField = object : RustEditing.PostedField {
         override val sensitive: Boolean get() = fieldPolicy.sensitive
 
+        override val terminal: Boolean get() = currentInputEditorInfo?.isClassNull() == true
+
         override fun delete(count: Int, inCodePoints: Boolean) {
+            // what a terminal was sent is taken back by its key alone
+            if (terminal) {
+                // one that hangs would get the ⌫ after later letters, and lose one of those
+                if (!answers()) return
+                repeat(count) { sendBackspaceKey() }
+                // the app queues a key it is sent once more (ViewRootImpl.dispatchKeyFromIme), so text sent next would pass the
+                // ⌫ and be what it deletes. By the time a read is answered the keys are in that queue, what is sent then behind them
+                answers()
+                return
+            }
             if (inCodePoints) handleDeleteSurrounding(count, 0) else editingSession.deleteSurrounding(count, 0, inCodePoints = false)
         }
 
         override fun commit(text: String) = commitText(text)
     }
+
+    /** Whether the app takes what it is sent at once; the read holds the keyboard till it does, two seconds at most. */
+    private fun answers(): Boolean {
+        val asked = SystemClock.uptimeMillis()
+        currentInputConnection?.getTextBeforeCursor(1, 0)
+        val now = SystemClock.uptimeMillis()
+        if (now - asked < SLOW_ANSWER_MS) return true
+        terminalSlowTill = now + SLOW_KEPT_MS
+        return false
+    }
+
+    // not asked again at each tap: till then letters are added in a terminal, none taken back
+    private var terminalSlowTill = 0L
 
     private val typedField = object : RustEditing.PostedField by postedField {
         override fun commit(text: String) = commitTyped(text)
@@ -1481,6 +1510,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             return true
         }
+        // the app has it from the system
+        editingSession.forgetPosted()
         Timber.d("Skipped KeyEvent: $event")
         return false
     }
@@ -1752,15 +1783,18 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (update != RustEditing.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
         if (quoteReset && update == RustEditing.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)
-        if (sumAfterBackspace) {
-            sumAfterBackspace = false
+        if (sumAfterBackspace && selection.latest.rangeEquals(selection.current)) {
+            // the place may be one passed on the way, told again: read again then. An app telling once of all that came
+            // meanwhile never settles
+            if (selection.settled) sumAfterBackspace = false
             if (sumHeld) {
+                sumLater?.cancel()
                 sumLater = lifecycleScope.launch {
                     delay(SUM_HELD_MS)
-                    if (selection.latest.isEmpty()) offerCalculation()
+                    if (selection.latest.rangeEquals(selection.current) && selection.latest.isEmpty()) offerCalculation(reported = true)
                 }
             } else if (newSelStart == newSelEnd) {
-                offerCalculation()
+                offerCalculation(reported = true)
             }
         }
         settle { wake() }
@@ -2069,6 +2103,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         private const val ORDER_CHANGED_MS = 8000L
 
         private const val SUM_HELD_MS = 200L
+
+        private const val SLOW_ANSWER_MS = 500L
+        private const val SLOW_KEPT_MS = 10_000L
         private const val NEVER = -SUM_HELD_MS
 
         private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE

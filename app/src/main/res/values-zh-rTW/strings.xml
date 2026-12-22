@@ -906,7 +906,7 @@
     <string name="im_shuangpin_nine">雙拼 · 九鍵</string>
     <string name="popup_overrides_code_rejected">%1$s 是鍵盤內部用的按鍵碼，不能設成按鍵字元。</string>
     <string name="t9_english_typing">九鍵英文打法</string>
-    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框裡總是連按</string>
+    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框和終端機裡總是連按</string>
     <string name="t9_english_predictive">預測</string>
     <string name="t9_english_multi_tap">連按</string>
     <string name="handwriting_pause">停筆多久算寫完一個字</string>

@@ -171,9 +171,9 @@
 
 ### TB-25 [P1] 打算式，栏上并排出两个结果，点「3+3=6」接在后面
 - **前提**：B0，点地球键切到英文。
-- **操作**：点 **123**，依次点 3 + 3，看栏上；按空格，再删掉空格；点栏上的「3+3=6」。清空，依次点 1 2 * 3 . 5 =；点栏上的「12*3.5=42」。清空，打 3+3456，按住 ⌫ 到框里剩 3+3 时抬手，看栏上；清空再来一遍，抬手后马上点另一个空框。鸿蒙再做一遍：打 3+3456，打开 ⋯ 里的「文本编辑」，按住那里的 ⌫ 到框里剩 3+3 时抬手。
-- **预期**：打完第二个 3 栏上并排显示「6」和「3+3=6」；空格照常打出空格、结果不上屏，空格后栏上的结果没了，删掉空格后又出来；点「3+3=6」后框里是「3+3=6」，栏上的结果没了。打完 = 后栏上是「42」和「12*3.5=42」，点后者框里是「12*3.5=42」。按住 ⌫ 删到 3+3，抬手后不用再按键，栏上就出「6」和「3+3=6」；马上点了另一个框的那一遍，新框上面没有结果。鸿蒙这一遍，按住时栏上不闪结果，抬手后栏上出「6」和「3+3=6」。
-- **JVM**：`BackspaceSumHostTest.aHeldBackspaceOffersTheSumItStopsAt`、`BackspaceSumHostTest.aFieldLeftMeanwhileOffersNothingInTheNext`（按住 ⌫）；`ToolbarUatTest.aSumsResultOnTheBar`（没打 = 和打了 = 都出两个结果；空格、回车照常上屏、结果不上屏；退格删回到算式后又出；点「3+3=6」「12*3.5=42」接在后面）；设备上不跑。
+- **操作**：点 **123**，依次点 3 + 3，看栏上；按空格，再删掉空格；点栏上的「3+3=6」。清空，依次点 1 2 * 3 . 5 =；点栏上的「12*3.5=42」。清空，打 3+3456，按住 ⌫ 到框里剩 3+3 时抬手，看栏上，再一下一下点 ⌫ 删光，每下都看栏上；清空再来一遍，抬手后马上点另一个空框。鸿蒙再做一遍：打 3+3456，打开 ⋯ 里的「文本编辑」，按住那里的 ⌫ 到框里剩 3+3 时抬手。
+- **预期**：打完第二个 3 栏上并排显示「6」和「3+3=6」；空格照常打出空格、结果不上屏，空格后栏上的结果没了，删掉空格后又出来；点「3+3=6」后框里是「3+3=6」，栏上的结果没了。打完 = 后栏上是「42」和「12*3.5=42」，点后者框里是「12*3.5=42」。按住 ⌫ 删到 3+3，抬手后不用再按键，栏上就出「6」和「3+3=6」，再删到 3+、3、空框，栏上都没有结果；马上点了另一个框的那一遍，新框上面没有结果。鸿蒙这一遍，按住时栏上不闪结果，抬手后栏上出「6」和「3+3=6」。
+- **JVM**：`BackspaceSumHostTest.aHeldBackspaceOffersTheSumItStopsAt`、`BackspaceSumHostTest.aFieldLeftMeanwhileOffersNothingInTheNext`（按住 ⌫）、`BackspaceSumHostTest.aSumDeletedPastGoes`、`BackspaceSumHostTest.aSumDeletedPastBeforeItsReportGoes`（删过了算式就收起）、`BackspaceSumHostTest.aSumIsOfferedOnceTheLastDeletionIsReported`、`BackspaceSumHostTest.aSumsEndPassedOnTheWayIsNotTheLast`（连删几下、打了又删，光标报告到了最后一下才出）；`ToolbarUatTest.aSumsResultOnTheBar`（没打 = 和打了 = 都出两个结果；空格、回车照常上屏、结果不上屏；退格删回到算式后又出；点「3+3=6」「12*3.5=42」接在后面）；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testCalculation（框里预先有 12*3，符号面板点 =，栏上「36」「12*3=36」，点后者框里是 12*3=36；退格两次回到 12*3= 又出「36」）；`ffi-ios` 的 `offers_door` 单测。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `FieldHarness.aHeldBackspaceLooksForTheSumOnce`、`aSumWaitsForTheLastFinger`（⌫ 按着时另一指点别的键，等最后一指抬起才出：手工按不准，只在这里断言）；「文本编辑」里的 ⌫ 手工跑。
 

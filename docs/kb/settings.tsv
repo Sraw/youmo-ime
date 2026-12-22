@@ -70,7 +70,7 @@ SETTING	pref:english_keyboard@keyboard-us	键盘	屏幕上打英文用的键盘�
 VALUE	value:english_keyboard=Full@keyboard-us	全键盘		输入法 › 英文 › 键盘	
 VALUE	value:english_keyboard=NineKeys@keyboard-us	九键		输入法 › 英文 › 键盘	九宫格|T9
 VALUE	value:english_keyboard=Custom@keyboard-us	自定义布局		输入法 › 英文 › 键盘	
-SETTING	pref:t9_english_typing@keyboard-us	九键英文打法	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按	输入法 › 英文 › 九键	
+SETTING	pref:t9_english_typing@keyboard-us	九键英文打法	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按	输入法 › 英文 › 九键	
 VALUE	value:t9_english_typing=Predictive@keyboard-us	预测		输入法 › 英文 › 九键 › 九键英文打法	
 VALUE	value:t9_english_typing=MultiTap@keyboard-us	连按		输入法 › 英文 › 九键 › 九键英文打法	
 SETTING	pref:t9_multi_tap@keyboard-us	连按选字母	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	输入法 › 英文 › 九键	

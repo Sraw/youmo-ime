@@ -376,7 +376,8 @@ fn built_in(im: &str, keyboard: ImKeyboard, password: bool) -> Layout {
     }
 }
 
-/// Only where English suggests at all (setting on, not a password nor an address field).
-pub fn spells_words(predictive: bool, suggests: bool, password: bool, address: bool) -> bool {
-    predictive && suggests && !password && !address
+/// Only where English suggests at all: setting on, not a `code` field ([is_code](crate::english_field::is_code)), where
+/// the host leaves the keys as they are and a nine-key code types nothing.
+pub fn spells_words(predictive: bool, suggests: bool, code: bool) -> bool {
+    predictive && suggests && !code
 }

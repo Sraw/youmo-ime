@@ -82,6 +82,23 @@ final class NineColumnHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), ",")
     }
 
+    /// Come to rest on an item, the gap above the face is that item and the one below the last whole one, at every height
+    /// of the keys: the scroll view rests on a whole pixel, some a little short of their item.
+    // @Uat("T9-102")
+    func testTheGapsAreTheWholeItemsBesideThem() throws {
+        for height in stride(from: CGFloat(150), through: 190, by: 0.7) {
+            let list = SlotList(frame: CGRect(x: 0, y: 6, width: 50, height: height), lanes: 1, rowHeight: height / 4,
+                                slot: CGRect(x: 0, y: 0, width: 50, height: height + 12))
+            list.show((0..<10).map { SlotList.Item(text: "\($0)", id: "item-\($0)", size: 16, color: .label) })
+            for i in 0...6 {
+                list.setContentOffset(CGPoint(x: 0, y: height / 4 * CGFloat(i)), animated: false)
+                let b = list.bounds
+                XCTAssertEqual(list.hitTest(CGPoint(x: 25, y: b.minY - 3), with: nil)?.tag, i, "above item \(i), \(height) pt")
+                XCTAssertEqual(list.hitTest(CGPoint(x: 25, y: b.maxY + 3), with: nil)?.tag, i + 3, "below item \(i + 3), \(height) pt")
+            }
+        }
+    }
+
     /// ⌄'s page has ⌫ in its first row, where these nine keys have it.
     private func topBackspace() {
         app.buttons["expand"].tap()

@@ -932,7 +932,7 @@
     <string name="im_shuangpin_nine">Shuangpin (9 keys)</string>
     <string name="popup_overrides_code_rejected">%1$s is a key code of a keyboard and cannot be a key\'s character.</string>
     <string name="t9_english_typing">9-key English typing</string>
-    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields are always multi-tap</string>
+    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields and terminals are always multi-tap</string>
     <string name="t9_english_predictive">Predictive</string>
     <string name="t9_english_multi_tap">Multi-tap</string>
     <string name="handwriting_pause">Pause that ends a character</string>

@@ -34,9 +34,8 @@ impl BarFold {
         let worked =
             calculation::of(&units, units.len() >= SUM_READ as usize, after.and_then(|a| a.encode_utf16().next()))?;
         let result = worked.result.clone();
-        self.0.offer(worked, at);
-        // read once the field told its cursor here: an offer not told so takes a deletion's report for a late one
-        self.0.cursor_moved(at, at);
+        // read only once the field told its cursor here
+        self.0.offer(worked, at, true);
         Some(result)
     }
 

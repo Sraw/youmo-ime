@@ -844,7 +844,7 @@ class InputView(
 
     fun cursorMoved() = keyboardWindow.cursorMoved()
 
-    fun offerCalculation(worked: Calculation.Worked, at: Int) = kawaiiBar.offerCalculation(worked, at)
+    fun offerCalculation(worked: Calculation.Worked?, at: Int, reported: Boolean) = kawaiiBar.offerCalculation(worked, at, reported)
 
     @RequiresApi(Build.VERSION_CODES.R)
     fun handleInlineSuggestions(response: InlineSuggestionsResponse): Boolean {

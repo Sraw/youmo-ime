@@ -195,7 +195,7 @@ pub fn board_choices(im: String, scheme: String) -> Vec<String> {
 /// `EnglishSuggest`, and the field.
 #[uniffi::export]
 pub fn nine_spells(english_typing: String, suggests: bool, password: bool, address: bool) -> bool {
-    spells_words(english_typing != "MultiTap", suggests, password, address)
+    spells_words(english_typing != "MultiTap", suggests, password || address)
 }
 
 #[cfg(test)]

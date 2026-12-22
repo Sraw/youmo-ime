@@ -721,8 +721,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         arrangeButtons()
     }
 
-    fun offerCalculation(worked: Calculation.Worked, at: Int) {
-        idle.offer(worked, at)
+    /** null: the field has no sum any more. */
+    fun offerCalculation(worked: Calculation.Worked?, at: Int, reported: Boolean) {
+        if (worked == null) return dropCalculation()
+        idle.offer(worked, at, reported)
         idleUi.calculationUi.show(worked)
         evalIdleUiState()
     }
