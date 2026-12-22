@@ -368,6 +368,9 @@ impl<'d> Decoder<'d> {
         let p = &self.p;
         let text = |graph: &SyllableGraph, word: i32, from: usize, to: usize, out: &mut Vec<u16>| {
             if word == NO_WORD {
+                if let Some(chosen) = graph.phrase_over(from, to) {
+                    return out.extend_from_slice(chosen);
+                }
                 match p.as_typed {
                     Some(f) => out.extend(f(graph.text(from, to))),
                     None => out.extend_from_slice(graph.text(from, to)),

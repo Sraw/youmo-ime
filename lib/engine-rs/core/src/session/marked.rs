@@ -55,6 +55,8 @@ impl Mark {
 /// What a Backspace after a change puts back, while the input is still as the change left it.
 pub(super) struct Before {
     then: Text,
+    // where the pieces picked end: under others the input before is not theirs
+    picked: Vec<usize>,
     input: Text,
     pressed: PressedKeys,
     nine_keys: Option<NineKeys>,
@@ -66,16 +68,13 @@ impl PinyinSession<'_> {
         self.held.as_ref().and_then(|h| h.mark.as_ref())
     }
 
-    /// A tap at [at] in the preedit: the cursor goes there, and the syllable it falls in is the one listed; the one
-    /// listed already is let go.
+    /// A tap at [at] in the preedit: the cursor goes there, and the syllable it falls in is the one listed; a tap
+    /// where the cursor of the one listed is lets it go.
     pub(super) fn tap(&mut self, at: i32) -> Snapshot {
         let was = self.unmark();
         let place = at.max(0) as usize;
         let places = &self.last_read.places;
         let hit = if places.piece_at(place).is_some() { None } else { places.syllable_at(place) };
-        if was.is_some() && was == hit {
-            return self.moved(self.input.len());
-        }
         let row = if self.predicting || self.held.is_some() { None } else { hit.and_then(|h| self.marks(h)) };
         let Some((row, now, index)) = row else { return self.act(&Action::Cursor(at)) };
         // no cursor before a character chosen, as before a piece picked
@@ -83,6 +82,9 @@ impl PinyinSession<'_> {
             Fixed { chosen: Some(_), end, .. } => *end,
             _ => self.last_read.places.input_at(place, self.read_from()),
         };
+        if was.is_some() && was == hit && cursor == self.cursor {
+            return self.moved(self.input.len());
+        }
         self.cursor_moved = true;
         let read = &self.last_read;
         let (preedit, places, marks) = (read.preedit.clone(), read.places.clone(), read.marks.clone());
@@ -112,6 +114,17 @@ impl PinyinSession<'_> {
         let mut from = graph.start;
         for (&word, &to) in best.words.iter().zip(&best.ends) {
             let r = if word == NO_WORD { None } else { self.reading(&graph, from, to, word) };
+            // a phrase's character is no word
+            if r.is_none()
+                && let Some(f) = self.fixes.iter().find(|f| f.at == base + from)
+                && let Some((text, _)) = &f.chosen
+            {
+                if f.at == hit {
+                    index = Some(row.len());
+                }
+                row.push(f.clone());
+                now.push(text.clone());
+            }
             from = to;
             let Some(r) = r else { continue };
             let text = String::from_utf16_lossy(&self.text(word));
@@ -179,6 +192,7 @@ impl PinyinSession<'_> {
     fn as_it_is(&self) -> Before {
         Before {
             then: Text::new(),
+            picked: self.pieces.iter().map(|p| p.end).collect(),
             input: self.input.clone(),
             pressed: self.recorder.pressed.clone(),
             nine_keys: self.nine_keys.clone(),
@@ -196,7 +210,7 @@ impl PinyinSession<'_> {
     /// The character [c] picked for the syllable listed; of a lone syllable, the pick it would be anyway.
     pub(super) fn pick_marked(&mut self, c: &Cand) -> Snapshot {
         let mark = self.taken_apart().expect("a syllable listed");
-        if mark.row.len() == 1 && self.fixes.is_empty() {
+        if mark.row.len() == 1 && !mark.lead && self.fixes.is_empty() {
             self.cursor = self.input.len();
             self.read();
             loop {
@@ -206,13 +220,15 @@ impl PinyinSession<'_> {
                 }
                 self.read_until(n + 1, false);
                 if self.last_read.candidates.len() == n {
-                    return self.snapshot(Text::new(), true);
+                    break;
                 }
             }
         }
         let before = self.as_it_is();
         self.fixes = mark.row;
-        self.fixes[mark.index].chosen = Some((u16s(&c.text), c.words[0]));
+        let text = u16s(&c.text);
+        let word = if c.words[0] == NO_WORD { self.p.index.find(&text) } else { c.words[0] };
+        self.fixes[mark.index].chosen = Some((text, word));
         self.changed(before)
     }
 
@@ -287,9 +303,12 @@ impl PinyinSession<'_> {
         if let Some(g) = graph.held(&holds) {
             return (g, Some(Rc::new(graph)));
         }
-        holds.iter_mut().for_each(|h| h.read = None);
-        if let Some(g) = graph.held(&holds) {
-            return (g, Some(Rc::new(graph)));
+        // how a letter alone is read changes with what is typed on: those with a character do without first
+        for free in [|h: &Hold| h.chosen.is_some(), |_: &Hold| true] {
+            holds.iter_mut().filter(|h| free(h)).for_each(|h| h.read = None);
+            if let Some(g) = graph.held(&holds) {
+                return (g, Some(Rc::new(graph)));
+            }
         }
         if self.mark().is_none() {
             self.fixes.clear();
@@ -322,9 +341,15 @@ impl PinyinSession<'_> {
     /// A Backspace right after a change takes it back; at a chosen character's end, the character.
     pub(super) fn take_back_fix(&mut self) -> bool {
         if self.cursor == self.input.len()
-            && self.fix_log.last().is_some_and(|b| b.then == self.input)
-            && let Some(b) = self.fix_log.pop()
+            && self
+                .fix_log
+                .last()
+                .is_some_and(|b| b.then == self.input && b.picked.iter().copied().eq(self.pieces.iter().map(|p| p.end)))
+            && let Some(mut b) = self.fix_log.pop()
         {
+            if let (Some(n), Some(now)) = (b.nine_keys.as_mut(), self.nine_keys.as_ref()) {
+                n.told_after(now);
+            }
             self.input = b.input;
             self.recorder.pressed = b.pressed;
             self.nine_keys = b.nine_keys;
@@ -382,8 +407,11 @@ impl PinyinSession<'_> {
             None => {
                 let mut from = graph.start;
                 c.words.iter().zip(&c.ends).all(|(&word, &to)| {
-                    let text = if word == NO_WORD { Text::new() } else { self.text(word) };
-                    graph.agrees(std::mem::replace(&mut from, to), to, &text)
+                    let at = std::mem::replace(&mut from, to);
+                    if word == NO_WORD {
+                        return graph.agrees(at, to, graph.phrase_over(at, to).unwrap_or(&[]));
+                    }
+                    graph.agrees(at, to, &self.text(word))
                 })
             }
         }

@@ -650,6 +650,14 @@ impl<'d> PinyinSession<'d> {
         }
     }
 
+    /// For tests: the keys pressed for what is typed, in order.
+    pub fn keys_pressed(&self) -> Text {
+        let all = |k: &super::PressedKeys| k.keys(0, k.length(), &std::collections::BTreeMap::new());
+        let mut keys = all(&self.recorder.pressed);
+        self.held.iter().for_each(|h| keys.extend(all(&h.pressed)));
+        keys
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -658,6 +666,11 @@ impl<'d> PinyinSession<'d> {
     /// For tests: off, every reading is walked anew.
     pub fn set_keeps_readings(&mut self, on: bool) {
         self.shows.borrow_mut().keeps = on;
+    }
+
+    /// For tests: the next words are looked up as though none had been.
+    pub fn forget_words(&mut self) {
+        self.decoder = None;
     }
 
     fn space_takes(&self) -> i32 {
@@ -980,7 +993,15 @@ impl<'d> PinyinSession<'d> {
 
     // the keys a key typed now goes in after: none after a piece, one gone back to too
     fn keys_before(&self) -> &[u16] {
-        if self.held.is_some() { &[] } else { &self.input[self.read_from()..self.cursor] }
+        match self.mark() {
+            Some(m) => {
+                let from =
+                    if m.leads() { self.pieces.iter().rev().nth(1).map_or(0, |p| p.end) } else { self.read_from() };
+                &self.input[from..m.cursor()]
+            }
+            None if self.held.is_some() => &[],
+            None => &self.input[self.read_from()..self.cursor],
+        }
     }
 
     fn insert(&mut self, keys: &[u16], glided: bool, at: f32, touch: Option<Touch>) {
@@ -999,6 +1020,7 @@ impl<'d> PinyinSession<'d> {
             letters.as_ref(),
             touch.as_ref(),
         );
+        self.fix_log.clear();
         self.edited(self.cursor, 0, keys.len(), keys.iter().all(|&k| is_separator(k)));
         self.input.splice(self.cursor..self.cursor, keys.iter().copied());
         self.cursor += keys.len();
@@ -1021,6 +1043,7 @@ impl<'d> PinyinSession<'d> {
             _ => None,
         };
         if let Some(at) = at {
+            self.fix_log.clear();
             self.edited(at - 1, usize::from(self.input.len() == length), 1, false);
         }
         self.cursor_after(at)
@@ -1077,7 +1100,11 @@ impl<'d> PinyinSession<'d> {
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
             self.edited(self.cursor, 1, 0, false);
-            self.input.remove(self.cursor);
+            if self.input.remove(self.cursor) == SEPARATOR
+                && let Some(n) = self.nine_keys.as_mut()
+            {
+                n.keep_added(self.cursor);
+            }
             // two 分词 left side by side show as one: the one unseen goes too
             let c = self.cursor;
             if c > 0 && self.input[c - 1] == SEPARATOR && self.input.get(c) == Some(&SEPARATOR) {

@@ -230,11 +230,11 @@ impl LatticeBuilder {
     fn agrees(p: &DecoderParts, graph: &SyllableGraph, at: usize, arcs: &Lattice, a: usize) -> bool {
         let word = arcs.word[a];
         let mut text = Vec::new();
-        if word != NO_WORD && (word as usize) < p.vocabulary.size() {
+        if word == NO_WORD {
+            text = graph.phrase_over(at, arcs.to[a] as usize).unwrap_or(&[]).to_vec();
+        } else if (word as usize) < p.vocabulary.size() {
             p.vocabulary.push_utf16(word as usize, &mut text);
-        } else if word != NO_WORD
-            && let Some(u) = p.user
-        {
+        } else if let Some(u) = p.user {
             text = u.text(word).to_vec();
         }
         graph.agrees(at, arcs.to[a] as usize, &text)

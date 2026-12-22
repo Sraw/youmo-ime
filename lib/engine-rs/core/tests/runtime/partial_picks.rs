@@ -412,3 +412,20 @@ fn a_pick_gone_back_to_and_made_again_does_not_return_what_the_old_one_used() {
         assert_eq!(code(&s), "duan zhang", "段长's 丿丿 went with it");
     });
 }
+
+#[test]
+fn the_strokes_drawn_for_a_syllable_listed_are_all_its_character() {
+    let w = world();
+    w.run(|e| {
+        e.reset(PINYIN);
+        assert_eq!(code(&e.keys(PINYIN, FULL)), "duan zhang shi");
+        let listed = e.press(PINYIN, event::TAP, 5);
+        assert_eq!(listed.syllable_listed, 1);
+        assert!(strike(e, PINYIN, "pz").candidates.is_empty());
+        act(e, FilterAct::Clear);
+        let kept = strike(e, PINYIN, "ph");
+        assert_eq!(kept.candidates.iter().map(|c| text(c)).collect::<Vec<_>>(), ["长"]);
+        let picked = pick(e, PINYIN, "长");
+        assert_eq!((code(&picked), picked.syllable_listed), ("duan 长 shi".into(), -1));
+    });
+}

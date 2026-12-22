@@ -252,8 +252,9 @@ impl NineKeys {
             let was = |t: &Taken| !t.letter && t.at == at && input[at..end] == t.put;
             if let Some(i) = self.taken.iter().rposition(was) {
                 let t = self.taken.remove(i);
-                input.splice(at..end + usize::from(t.added), t.was);
-                pressed.put_back(at, end + usize::from(t.added), t.runs);
+                let to = end + usize::from(t.added && input.get(end) == Some(&SEPARATOR));
+                input.splice(at..to, t.was);
+                pressed.put_back(at, to, t.runs);
             } else {
                 input.splice(at..end, keys.iter().copied());
                 pressed.replace(at, end, keys.len(), keys.clone(), 0);
@@ -272,6 +273,11 @@ impl NineKeys {
         for t in self.taken.iter_mut().filter(|t| t.at > at) {
             t.at = (t.at as i64 + by) as usize;
         }
+    }
+
+    /// Put back in place of [now]: what it offers from here on is told apart from all [now] offered.
+    pub fn told_after(&mut self, now: &NineKeys) {
+        self.id = (now.id + 1) % Action::SYLLABLE_IDS;
     }
 
     // whether [spelling]'s keys from [at] were tapped at or past the other letter's centre
@@ -385,6 +391,11 @@ impl NineKeys {
         let last = self.taken.last()?;
         // the input itself, not its length: a letter typed as itself replaces the last key in place
         if last.then != *input {
+            return None;
+        }
+        // a syllable changed before it moved it, and the input is as then again by other keys
+        let end = last.at + last.put.len();
+        if input.get(last.at..end) != Some(&last.put[..]) || last.added && input.get(end) != Some(&SEPARATOR) {
             return None;
         }
         let last = self.taken.pop()?;

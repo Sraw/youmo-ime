@@ -4,6 +4,7 @@
 use super::SyllableMatches;
 use super::flags::ABBREV;
 use super::keys::{Slips, same_bits};
+use crate::data::NO_WORD;
 use std::cell::OnceCell;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -509,6 +510,11 @@ impl SyllableGraph {
         self.chosen.iter().find(|c| c.from == at).map(|c| (c.to, c.word))
     }
 
+    /// The character chosen over [from]..[to] that is no word: a phrase of the user's own.
+    pub fn phrase_over(&self, from: usize, to: usize) -> Option<&[u16]> {
+        self.chosen.iter().find(|c| c.from == from && c.to == to && c.word == NO_WORD).map(|c| &c.text[..])
+    }
+
     /// Whether [text], a character a syllable, has over [from]..[to] each character chosen where its syllable is.
     pub fn agrees(&self, from: usize, to: usize, text: &[u16]) -> bool {
         self.chosen.iter().filter(|c| from < c.to && to > c.from).all(|c| {
@@ -550,10 +556,11 @@ impl SyllableGraph {
 
     /// The first position whose edges or input differ from [other]'s: what is read before it is the same in both.
     pub fn same_until(&self, other: &SyllableGraph) -> usize {
-        if self.chosen != other.chosen {
-            return 0;
-        }
-        let ends = self.end().min(other.end());
+        // the first character chosen that is not the same: a word before it may be over it too
+        let same = |(a, b): &(&Chosen, &Chosen)| (a.from, a.to, a.word) == (b.from, b.to, b.word) && a.text == b.text;
+        let n = self.chosen.iter().zip(other.chosen.iter()).take_while(same).count();
+        let chosen = [&self.chosen, &other.chosen].iter().filter_map(|c| c.get(n)).map(|c| c.from).min();
+        let ends = self.end().min(other.end()).min(chosen.unwrap_or(usize::MAX));
         let mut at = 0;
         while at < ends && self.input[at] == other.input[at] {
             at += 1;
@@ -563,7 +570,7 @@ impl SyllableGraph {
                 return p;
             }
         }
-        if at == ends && self.end() == other.end() { self.end() + 1 } else { at }
+        if chosen.is_none() && at == ends && self.end() == other.end() { self.end() + 1 } else { at }
     }
 
     fn same_edges(&self, position: usize, other: &SyllableGraph) -> bool {

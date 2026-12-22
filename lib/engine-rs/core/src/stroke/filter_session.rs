@@ -209,6 +209,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         let picks = self.session.picks_held();
         if let Some(f) = self.filter.as_mut() {
             f.picks_stand(picks);
+            f.set_listed(s.syllable_listed >= 0);
         }
         // the imported table read again as an input starts, where it changed
         let starts = typing(&s) && (ended || !self.under.as_ref().is_some_and(typing));

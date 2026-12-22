@@ -3,9 +3,10 @@
 
 //! A syllable tapped in the code line: its characters and readings listed, and it alone changed.
 
-use crate::boards::{code, first, nine, nine_on, on, plain, scheme, shuangpin};
+use crate::boards::{code, codes, first, nine, nine_on, on, plain, scheme, shuangpin};
 use crate::typist::{Lexicon, Typist, bar, lexicon, shown};
-use youmo_engine::pinyin::{NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, ZhuyinKeys};
+use youmo_engine::phrase::{CustomPhrases, PhraseBook};
+use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, ZhuyinKeys};
 use youmo_engine::session::{Action, Keys, Session, Snapshot};
 use youmo_engine::text::lossy;
 
@@ -76,15 +77,26 @@ fn a_tap_lists_the_syllable_it_falls_in_and_puts_the_cursor_there() {
 
 // @Uat("PY-420")
 #[test]
-fn the_same_tap_again_or_the_end_is_the_whole_sentence_again() {
+fn a_tap_on_the_cursor_or_the_end_is_the_whole_sentence_again() {
     let mut s = nine_keys();
     let typed = s.keys("6442662");
-    for back in [|s: &mut Typist| s.mark(5), |s: &mut Typist| s.end()] {
+    for back in [|s: &mut Typist| s.mark(4), |s: &mut Typist| s.end()] {
         s.mark(4);
         let whole = back(&mut s);
         assert_eq!((shown(&whole), bar(&whole)), (shown(&typed), bar(&typed)));
         assert_eq!((whole.cursor, whole.syllable_listed), (-1, -1));
     }
+}
+
+#[test]
+fn a_tap_elsewhere_in_the_syllable_moves_the_cursor_and_keeps_it_listed() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let there = s.mark(4);
+    let elsewhere = s.mark(5);
+    assert_eq!(listed(&elsewhere), listed(&there));
+    assert_eq!((there.cursor, elsewhere.cursor), (4, 5));
+    assert_eq!(code(&s.backspace()), "ni h o ma");
 }
 
 // @Uat("PY-421")
@@ -211,9 +223,9 @@ fn every_grouped_keyboard_changes_one_syllable() {
     let fourteen = NineKeyLetters::g14();
     let eighteen = NineKeyLetters::g18();
     for (name, keys, typed) in [
-        ("14", nine_on(fourteen), crate::boards::codes(Some(fourteen), "nihaoma")),
-        ("18", nine_on(eighteen), crate::boards::codes(Some(eighteen), "nihaoma")),
-        ("xiaohe 18", shuangpin("XIAOHE", Some(eighteen), &[]), crate::boards::codes(Some(eighteen), "nihcma")),
+        ("14", nine_on(fourteen), codes(Some(fourteen), "nihaoma")),
+        ("18", nine_on(eighteen), codes(Some(eighteen), "nihaoma")),
+        ("xiaohe 18", shuangpin("XIAOHE", Some(eighteen), &[]), codes(Some(eighteen), "nihcma")),
     ] {
         let mut s = on(words(), keys, |p| {
             p.spell = true;
@@ -248,46 +260,136 @@ fn read_whole(s: &Snapshot) -> bool {
 // whatever is typed and picked before: a syllable changed and Backspace leave all as it was, and changing one leaves
 // the rest of the code line as it was
 // @Uat("PY-421")
-#[test]
-fn a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard() {
-    let (g14, g18, sp9) = (NineKeyLetters::g14(), NineKeyLetters::g18(), NineKeyLetters::nine_sp());
+type Board = (&'static str, fn() -> Keys<'static>, Option<&'static NineKeyLetters>, String);
+
+fn boards() -> [Board; 9] {
     // 注音's groups, and its third tone; more of the groups than of the tone
     let groups: Vec<u16> = (0..9).chain(0..9).map(ZhuyinKeys::group_code).chain([ZhuyinKeys::tone_code(3)]).collect();
     let groups = lossy(&groups);
-    type Board<'a> = (&'a str, fn() -> Keys<'static>, Option<&'a NineKeyLetters>, &'a str);
-    let boards: [Board; 9] = [
-        ("26", || plain(PinyinSegmenter::new()), None, "nihaomgfzy"),
-        ("9", nine, None, "2466423"),
-        ("14", || nine_on(NineKeyLetters::g14()), Some(g14), "nihaomgfzy"),
-        ("18", || nine_on(NineKeyLetters::g18()), Some(g18), "nihaomgfzy"),
+    [
+        ("26", || plain(PinyinSegmenter::new()), None, "nihaomgfzy".into()),
+        ("9", nine, None, "2466423".into()),
+        ("14", || nine_on(NineKeyLetters::g14()), Some(NineKeyLetters::g14()), "nihaomgfzy".into()),
+        ("18", || nine_on(NineKeyLetters::g18()), Some(NineKeyLetters::g18()), "nihaomgfzy".into()),
         (
             "luan17",
             || Keys::Pinned(Box::new(ShuangpinSegmenter::new(scheme("LUAN17"), &[], true, true))),
             None,
-            "njhbmhqh",
+            "njhbmhqh".into(),
         ),
-        ("zhuyin 9", || nine_on(ZhuyinKeys::nine()), None, &groups),
-        ("xiaohe 26", || shuangpin("XIAOHE", None, &[]), None, "nihcmaghfj"),
-        ("xiaohe 18", || shuangpin("XIAOHE", Some(NineKeyLetters::g18()), &[]), Some(g18), "nihcmaghfj"),
-        ("xiaohe 9", || shuangpin("XIAOHE", Some(NineKeyLetters::nine_sp()), &[]), Some(sp9), "nihcmaghfj"),
-    ];
-    let mut changed = 0;
-    for (name, keys, letters, alphabet) in boards {
-        for seed in 0..60u64 {
-            let mut x = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
-            let mut next = |n: usize| {
-                x ^= x << 13;
-                x ^= x >> 7;
-                x ^= x << 17;
-                (x >> 20) as usize % n
+        ("zhuyin 9", || nine_on(ZhuyinKeys::nine()), None, groups),
+        ("xiaohe 26", || shuangpin("XIAOHE", None, &[]), None, "nihcmaghfj".into()),
+        (
+            "xiaohe 18",
+            || shuangpin("XIAOHE", Some(NineKeyLetters::g18()), &[]),
+            Some(NineKeyLetters::g18()),
+            "nihcmaghfj".into(),
+        ),
+        (
+            "xiaohe 9",
+            || shuangpin("XIAOHE", Some(NineKeyLetters::nine_sp()), &[]),
+            Some(NineKeyLetters::nine_sp()),
+            "nihcmaghfj".into(),
+        ),
+    ]
+}
+
+struct Random(u64);
+
+impl Random {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 20) as usize % n
+    }
+}
+
+#[test]
+fn no_key_is_lost_or_doubled() {
+    for (name, keys, letters, alphabet) in boards() {
+        for (seed, taps) in (0..150u64).flat_map(|seed| [(seed, false), (seed, true)]) {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+            let mut s = on(words(), keys(), |p| {
+                p.spell = name != "26";
+                p.prediction = false;
+            });
+            // a letter taken stands for its key
+            let keyed = if name == "9" { Some(NineKeyLetters::standard()) } else { letters };
+            let key = |c: u16| match keyed {
+                Some(l) if (b'a' as u16..=b'z' as u16).contains(&c) => l.key(c),
+                _ => c,
             };
+            // a tone is filed as no key
+            let alphabet: Vec<char> = alphabet.chars().filter(|&c| ZhuyinKeys::tone_of(c as u16) == 0).collect();
+            // an edit within a reading taken leaves its spelling for keys, taps or none
+            let spelt = matches!(name, "zhuyin 9" | "xiaohe 18" | "xiaohe 9");
+            let pressed = |s: &Typist| s.s.keys_pressed().into_iter().map(key).collect::<Vec<u16>>();
+            let mut page = s.home();
+            let mut said: Vec<String> = Vec::new();
+            for _ in 0..40 {
+                let was = pressed(&s);
+                let (action, change) = match random.below(10) {
+                    0..4 => {
+                        let c = alphabet[random.below(alphabet.len())];
+                        let typed = codes(letters, &c.to_string());
+                        (Action::key(typed.encode_utf16().next().unwrap()), 1)
+                    }
+                    4..6 => (Action::Backspace, -1),
+                    6..8 => {
+                        let at = random.below(page.preedit.len() + 1) as i32;
+                        (if taps { Action::Tap(at) } else { Action::Cursor(at) }, 0)
+                    }
+                    8 if !page.syllables.is_empty() => {
+                        let index = random.below(page.syllables.len()) as i32;
+                        (Action::Syllable { index, of: page.syllables_id }, 0)
+                    }
+                    _ if !page.candidates.is_empty() => {
+                        (Action::Pick(random.below(page.candidates.len().min(5)) as i32), 0)
+                    }
+                    _ => continue,
+                };
+                said.push(match &action {
+                    Action::Key { char, .. } => format!("{char}"),
+                    a => format!("{a:?}"),
+                });
+                page = s.act(action);
+                let now = pressed(&s);
+                if !page.commit.is_empty() || page.predicting {
+                    said.clear();
+                    continue;
+                }
+                let (long, short) = if now.len() > was.len() { (&now, &was) } else { (&was, &now) };
+                let mut rest = long.iter();
+                // 乱序17's letter taken is its key's other one
+                let within = name == "luan17" || short.iter().all(|k| rest.any(|l| l == k));
+                let by = now.len() as i32 - was.len() as i32;
+                assert!(
+                    spelt || within && (by == change || by == 0 && (change < 0 || was.is_empty())),
+                    "{name} {seed} taps {taps}: {:?} then {:?}, {} after {said:?}",
+                    was,
+                    now,
+                    code(&page)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard() {
+    let mut changed = 0;
+    for (name, keys, letters, alphabet) in boards() {
+        for seed in 0..60u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+            let mut next = |n: usize| random.below(n);
             let mut s = on(words(), keys(), |p| {
                 p.spell = name != "26";
                 p.prediction = false;
             });
             for step in 0..40 {
                 let c = alphabet.chars().nth(next(alphabet.chars().count())).unwrap();
-                let typed = crate::boards::codes(letters, &c.to_string());
+                let typed = codes(letters, &c.to_string());
                 let page = match next(12) {
                     0 => s.backspace(),
                     1 if step > 4 => s.act(Action::Pick(1)),
@@ -366,4 +468,172 @@ fn a_tap_where_a_pick_ends_goes_back_to_the_pick() {
     assert_eq!((code(&back), back.cursor, back.syllable_listed), ("你hao ma".into(), 1, -1));
     assert_eq!(first(&back), "你");
     assert_eq!(listed(&s.mark(2)).0, "hao");
+}
+
+#[test]
+fn backspace_after_a_piece_is_picked_takes_no_change_under_it_back() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let tapped = s.mark(1);
+    s.bar(&tapped, "mi");
+    s.take("米");
+    assert_eq!(code(&s.backspace()), "ni hao ma");
+    assert_eq!(s.s.keys_held(), 7);
+
+    let mut s = nine_keys();
+    s.keys("6442662");
+    s.mark(4);
+    s.take("号");
+    s.take("你");
+    assert_eq!(code(&s.backspace()), "你号 m");
+}
+
+#[test]
+fn a_reading_taken_again_leaves_the_keys_after_it() {
+    let eighteen = NineKeyLetters::g18();
+    let keys = |typed: &str| codes(Some(eighteen), typed);
+    for (then, held) in [("", 2), ("m", 3)] {
+        let mut s = on(words(), nine_on(eighteen), |p| {
+            p.spell = true;
+            p.prediction = false;
+        });
+        s.keys(&keys("ha"));
+        let home = s.home();
+        s.bar(&home, "h");
+        s.backspace();
+        if !then.is_empty() {
+            s.keys(&keys(then));
+        }
+        assert_eq!(s.s.keys_held(), held);
+        for _ in 0..2 {
+            let tapped = s.mark(0);
+            if bar(&tapped).iter().any(|r| r == "h") {
+                s.bar(&tapped, "h");
+            }
+            let letters = code(&s.end()).replace(['\'', ' '], "");
+            assert!(letters.starts_with('h') && letters.len() == held, "{letters}");
+        }
+    }
+}
+
+#[test]
+fn a_custom_phrase_of_one_character_stands_in_the_sentence() {
+    let mut s = on(words(), plain(PinyinSegmenter::new()), |p| {
+        p.prediction = false;
+        let own = CustomPhrases::parse("hao,2=囍");
+        p.phrase_book = PhraseBook::new(own, CustomPhrases::empty(), Box::new(|_| Ok(())));
+    });
+    s.keys("nihaoma");
+    s.mark(4);
+    let chosen = s.take("囍");
+    assert_eq!((code(&chosen), first(&chosen)), ("ni 囍 ma".into(), "你囍吗".into()));
+    assert_eq!(listed(&s.mark(4)).0, "囍");
+    s.end();
+    assert_eq!(lossy(&s.act(Action::Pick(0)).commit), "你囍吗");
+}
+
+#[test]
+fn a_key_typed_and_deleted_after_a_change_is_all_that_goes() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    s.mark(4);
+    s.take("号");
+    s.keys("6");
+    s.backspace();
+    assert_eq!(code(&s.backspace()), "ni 号 m");
+}
+
+#[test]
+fn a_chosen_character_shows_no_tone_of_its_syllable() {
+    let mut s = on(words(), nine_on(ZhuyinKeys::nine()), |p| {
+        p.spell = true;
+        p.prediction = false;
+    });
+    let group = |c: char| GROUP_SYMBOLS.iter().position(|g| g.contains(c)).unwrap();
+    let key = |c: char| if c == 'ˇ' { ZhuyinKeys::tone_code(3) } else { ZhuyinKeys::group_code(group(c)) };
+    let keys: Vec<u16> = "ㄋㄧˇㄏㄠˇㄇㄚ".chars().map(key).collect();
+    s.keys(&lossy(&keys));
+    s.mark(0);
+    let chosen = s.take("泥");
+    let row = code(&chosen);
+    assert!(row.starts_with("泥 "), "{row}");
+}
+
+#[test]
+fn a_character_after_letters_that_read_as_nothing_is_chosen() {
+    let mut s = full();
+    let typed = code(&s.keys("vvhao"));
+    let at = typed.find("hao").unwrap() as i32;
+    s.mark(at + 1);
+    let chosen = s.take("号");
+    assert_eq!(code(&chosen), typed.replace("hao", "号"));
+}
+
+#[test]
+fn readings_offered_before_a_change_taken_back_are_not_taken_after_it() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let old = s.mark(4);
+    let mut seen = vec![old.syllables_id, s.bar(&old, "gao").syllables_id];
+    for _ in 0..3 {
+        seen.push(s.mark(1).syllables_id);
+        let back = s.end();
+        seen.push(back.syllables_id);
+    }
+    let back = s.backspace();
+    assert!(!seen.contains(&back.syllables_id), "{} in {seen:?}", back.syllables_id);
+}
+
+#[test]
+fn a_key_ends_the_input_where_it_does_with_the_cursor_there_alone() {
+    // ; is a final of 微软's after an initial, and ends the input elsewhere
+    let answers = |tap: bool| {
+        let ends = |at: i32| {
+            let mut s = on(words(), shuangpin("MICROSOFT", None, &[]), |p| p.prediction = false);
+            s.keys("nihkma");
+            if tap {
+                s.mark(at)
+            } else {
+                s.cursor(at)
+            };
+            s.s.ends_input(b';' as u16)
+        };
+        (0..10).map(ends).collect::<Vec<_>>()
+    };
+    assert!(answers(false).contains(&true) && answers(false).contains(&false));
+    assert_eq!(answers(true), answers(false));
+}
+
+#[test]
+fn the_words_kept_from_key_to_key_with_characters_chosen_are_those_looked_up_anew() {
+    for (name, keys, letters, alphabet) in boards() {
+        for seed in 0..40u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+            let typist = || {
+                on(words(), keys(), |p| {
+                    p.spell = name != "26";
+                    p.prediction = false;
+                })
+            };
+            let (mut kept, mut anew) = (typist(), typist());
+            let mut page = kept.home();
+            for n in 0..40 {
+                let action = match random.below(8) {
+                    0..4 => {
+                        let c = alphabet.chars().nth(random.below(alphabet.chars().count())).unwrap();
+                        Action::key(codes(letters, &c.to_string()).encode_utf16().next().unwrap())
+                    }
+                    4 => Action::Backspace,
+                    5 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
+                    _ if page.syllable_listed >= 0 && !page.candidates.is_empty() => {
+                        Action::Pick(random.below(page.candidates.len().min(5)) as i32)
+                    }
+                    _ => Action::Step(i32::MAX),
+                };
+                anew.s.forget_words();
+                page = kept.act(action.clone());
+                assert_eq!(page, anew.act(action), "{name} {seed} act {n}");
+            }
+        }
+    }
 }

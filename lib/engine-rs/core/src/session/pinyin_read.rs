@@ -782,6 +782,13 @@ impl<'d> PinyinSession<'d> {
                     notes.push((base + from, r.ends.iter().map(|e| base + e).collect(), r.syllables.clone()));
                     raw = false;
                 }
+                None if self.chosen_at(base + from).is_some() => {
+                    parts.push(self.chosen_at(base + from).expect("chosen").clone());
+                    ends.push(to);
+                    marked.push(false);
+                    syllable.push(true);
+                    raw = false;
+                }
                 None if raw => {
                     parts.last_mut().expect("a part").extend(seg.typed_or_self(graph.text(from, to)));
                     *ends.last_mut().expect("an end") = to;
@@ -801,8 +808,9 @@ impl<'d> PinyinSession<'d> {
         let at = self.cursor as i64 - base as i64;
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
         let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(at));
-        joined(graph, &parts, &ends, base, &marked, &syllable, &added, &|start, end, shown| {
-            self.chosen_at(base + start).is_some()
+        let chosen = |at: usize| self.chosen_at(at).is_some();
+        joined(graph, &parts, &ends, base, &marked, &syllable, &chosen, &added, &|start, end, shown| {
+            chosen(base + start)
                 || keys_shown
                     && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
                     && shown.len() < end - start
@@ -974,6 +982,7 @@ fn joined(
     base: usize,
     marked: &[bool],
     syllable: &[bool],
+    chosen: &dyn Fn(usize) -> bool,
     added: &dyn Fn(usize) -> bool,
     whole: &dyn Fn(usize, usize, &[u16]) -> bool,
 ) -> PlacesBuilder {
@@ -991,7 +1000,7 @@ fn joined(
         let end = if last == SEPARATOR { ends[k] - 1 } else { ends[k] };
         let tone = ZhuyinKeys::tone_of(last);
         let mut shown = parts[k].clone();
-        if tone > 0 {
+        if tone > 0 && !chosen(base + start) {
             shown.push(ZhuyinKeys::mark(tone));
         }
         let w = whole(start, end, &parts[k]);
