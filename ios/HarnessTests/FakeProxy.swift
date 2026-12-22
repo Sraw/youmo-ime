@@ -23,6 +23,8 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     var autocorrectionType: UITextAutocorrectionType = .default
     var spellCheckingType: UITextSpellCheckingType = .default
     var isSecureTextEntry = false
+    /// The app does not say whether the field is secret: the trait is not answered at all.
+    var secretUnsaid = false
     var textContentType: UITextContentType!
 
     init(kind: FieldNewsTable.Kind, text: String = "") {
@@ -41,6 +43,11 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         autocapitalizationType = UITextAutocapitalizationType(rawValue: t.capitals) ?? .sentences
         autocorrectionType = t.corrects ? .default : .no
         isSecureTextEntry = t.secret ?? false
+    }
+
+    override func responds(to selector: Selector!) -> Bool {
+        if secretUnsaid, selector == #selector(getter: UITextInputTraits.isSecureTextEntry) { return false }
+        return super.responds(to: selector)
     }
 
     /// The value a UI test reads off the field.
