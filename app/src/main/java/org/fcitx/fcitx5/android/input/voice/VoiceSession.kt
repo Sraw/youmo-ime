@@ -102,6 +102,15 @@ class VoiceSession(
 
     val sameField get() = service.sameField(field)
 
+    // never offered to the field after it
+    private val sensitive = service.inSensitiveField
+
+    /** What is heard shows in the field now, not on the session's view alone. */
+    val inField get() = composes && service.voiceOwnsComposing
+
+    // what composed was left in the field as text in this very message, the run not told yet maybe
+    private var justLeft = false
+
     // the field as the talk last heard of it
     private var fieldTold: RsVoiceEvent.FieldInfo? = null
 
@@ -180,6 +189,7 @@ class VoiceSession(
     private val tick = object : Runnable {
         override fun run() {
             if (over) return
+            justLeft = false
             tellField()
             tell(RsVoiceEvent.Tick(SystemClock.uptimeMillis()))
             main.postDelayed(this, TICK_MS)
@@ -191,9 +201,11 @@ class VoiceSession(
         told?.invoke(event)
     }
 
+    private fun fieldInfo() = RsVoiceEvent.FieldInfo(sameField, service.inPasswordField, !direct && service.voiceOwnsComposing)
+
     // the engine composing now (another finger typing), another field, a password: what the talk types follows it
     private fun tellField(force: Boolean = false) {
-        val info = RsVoiceEvent.FieldInfo(sameField, service.inPasswordField, !direct && service.voiceOwnsComposing)
+        val info = fieldInfo()
         if (!force && info == fieldTold) return
         fieldTold = info
         tell(info)
@@ -204,6 +216,7 @@ class VoiceSession(
     private fun taken(how: RustEditing.Taken) {
         if (over) return
         composing = false
+        justLeft = how == RustEditing.Taken.LEFT
         tellField()
         tell(
             RsVoiceEvent.Taken(
@@ -276,17 +289,38 @@ class VoiceSession(
     /** The field is being left and its connection is about to go, so not through fcitx's thread. */
     fun typeNow() {
         if (over) return
+        val field = fieldInfo()
+        if (!field.sameField || field.password) return leftFor(listener?.leave(field))
         // what composed is the field's text now, typed in its place
-        val ops = listener?.leave()
+        val ops = listener?.leave(field)?.ops
         leftWithNothing = ops?.none { it is RsVoiceOp.Commit && it.text.isNotBlank() } == true
         ops?.forEach { op ->
             if (op is RsVoiceOp.Commit) {
+                // composing, it stays in the field as text should the connection be closed already
+                if (composing || remade) service.commitVoice(op.text) else service.commitVoiceLeaving(op.text)
                 composing = false
-                service.commitVoice(op.text)
             } else {
                 apply(op)
             }
         }
+        end(null)
+    }
+
+    // the field is another by now: nothing of the talk goes in, what is not in its own is offered above the keyboard
+    private fun leftFor(leave: VoiceListener.Leave?) {
+        val untyped = StringBuilder()
+        var stop: RsVoiceOp? = null
+        for (op in leave?.ops.orEmpty()) {
+            when (op) {
+                is RsVoiceOp.Commit -> untyped.append(op.text)
+                is RsVoiceOp.Compose -> untyped.append(op.typed)
+                is RsVoiceOp.Stop -> stop = op
+                else -> apply(op)
+            }
+        }
+        leave?.untyped?.let(untyped::append)
+        composing = false
+        if (untyped.isBlank() || justLeft) stop?.let(::apply) else service.leftUnwritten(untyped.toString(), sensitive)
         end(null)
     }
 

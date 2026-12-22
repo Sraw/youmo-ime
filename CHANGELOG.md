@@ -52,6 +52,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- 语音：选中着字说话，取消后选中的字还在，说完上屏才换掉它（以前一出字选中的就没了，取消也回不来）。说着时换到网页里的另一个框，说的不会再打进新框（包括密码框），没进原来那个框的在键盘上方提示「刚才没上屏的」，点 **放到这里** 才上屏。增强语音说完停顿时把消息发出去，最后半句不再又出现在空框里；写成「12.3万」「1/3」的数字后整理失败，也不再把这句重打一遍。安卓、鸿蒙都有。
+- 鸿蒙：打着的拼音还没上屏就说话，先上屏，说的接在后面；以前拼音会丢掉。
 - 从备份恢复后，导入的词库有时在键盘里不生效：安卓上偶尔出现，鸿蒙上要打开一次 **基础词库** 页才生效；备份里还没转换的 `.txt` 词库也一样。现在恢复完就能用。
 - iPhone：打字时候选栏右边的 ⌄ 和没打字时的 **隐藏键盘** 在有些屏幕宽度上错开 1–2 点，现在在同一个位置。
 - 九键左列（数字键盘左列、宽屏侧区的符号列也是）滑过以后，点最上面一项上方的空隙，选中的是滚出去、看不见的那一项；现在选看得见的、挨着的那一项，下边的空隙也一样。鸿蒙上剪贴板的卡片滚到半截时一直画到标题行下沿，不再有一条看着空、点了却会粘贴的边。
@@ -113,6 +115,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- Voice: speaking with text selected no longer loses it when you cancel; it is replaced only when what you said goes in. Moving to another box of the same web page while talking no longer types into that box (a password one included): what did not go into the first is offered above the keyboard, and **Insert here** types it. With the enhanced voice, a message sent in the pause after a sentence no longer leaves its last clause in the empty box, and a failed clean-up after a number written as 12.3万 or 1/3 no longer types the sentence again. Android and HarmonyOS.
+- HarmonyOS: pinyin still being typed when you start to talk goes in first, with what you say after it. It was lost before.
 - Dictionaries you imported did not always work in the keyboard after restoring a backup: now and then on Android, and on HarmonyOS until the base dictionaries page was opened; `.txt` ones not yet converted neither. They work right after the restore now.
 - iPhone: on some screen widths the ⌄ at the right of the candidates stood 1–2 points off **Hide keyboard**, whose place it takes while you type; they are in the same place now.
 - Once the nine keys' left column (or the number pad's, or a wide screen's symbol column) had been scrolled, a tap in the gap above its top item picked the one scrolled out of sight; it picks the visible one beside the gap now, at the bottom too. On HarmonyOS, clipboard cards scrolled half out are drawn up to the header, without the strip that looked empty and still pasted.

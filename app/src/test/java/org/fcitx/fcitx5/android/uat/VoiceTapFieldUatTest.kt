@@ -4,10 +4,13 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import android.view.ViewGroup
+import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.voice.VoiceTap
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,6 +28,82 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class VoiceTapFieldUatTest : VoiceTapUat() {
+
+    private val offer get() = h.service.getString(R.string.left_unwritten, "你好")
+
+    // a web page's or Compose's boxes share one view: going from one to the next only restarts it
+    @Test
+    @Uat("VO-30")
+    fun anotherBoxOfTheSameViewIsOfferedWhatOnlyTheCardShowed() {
+        allowMicrophone()
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        for ((type, offered) in listOf(InputType.TYPE_CLASS_TEXT to true, password to false)) {
+            h.start(fieldId = -1) { it.setText("甲乙"); it.setSelection(0, 2) }
+            tapMic()
+            voice.heard("你好")
+            h.advance(100)
+            assertTrue(shown().toString(), "你好" in shown())
+            h.field.setText("")
+            h.restart(inputType = type)
+            assertEquals("$type", "", text())
+            h.advance(500)
+            assertEquals("$type", "" to offered, text() to (offer in h.noticeTexts()))
+            if (!offered) continue
+            h.tap(KeyboardHarness.all(h.notice()!!.contentView).first { it is TextView && it.text == string(R.string.left_unwritten_insert) })
+            assertEquals("你好", text())
+        }
+    }
+
+    // the text stays in the box it composed in: not typed again in the next, nor offered there
+    @Test
+    @Uat("VO-30")
+    fun whatComposedStaysInItsBoxAloneWhenAnotherOfTheSameViewIsTapped() {
+        allowMicrophone()
+        h.start(fieldId = -1)
+        tapMic()
+        voice.heard("你好")
+        h.advance(100)
+        assertEquals("你好", text())
+        // the run busy: told of nothing till the leaving
+        h.restart()
+        h.advance(500)
+        assertEquals("你好", text())
+        assertFalse(offer in h.noticeTexts())
+    }
+
+    // the framework closes the first box's connection before it tells of the second
+    @Test
+    @Uat("VO-30")
+    fun anotherBoxOfTheAppIsOfferedWhatTheFirstCouldNotTake() {
+        allowMicrophone()
+        h.start(fieldId = 1) { it.setText("甲乙"); it.setSelection(0, 2) }
+        val first = h.field
+        tapMic()
+        voice.heard("你好")
+        h.advance(100)
+        h.closeConnection()
+        h.start(fieldId = 2)
+        h.advance(500)
+        assertEquals("甲乙" to "", first.text.toString() to text())
+        assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
+    }
+
+    @Test
+    @Uat("VO-29")
+    fun textSelectedWhileTalkingIsNotComposedOver() {
+        allowMicrophone()
+        h.start { it.setText("甲乙丙"); it.setSelection(3) }
+        tapMic()
+        h.field.setSelection(0, 2)
+        h.advance(200)
+        voice.heard("你好")
+        h.advance(100)
+        assertEquals("甲乙丙", text())
+        assertTrue(shown().toString(), "你好" in shown())
+        tapMic()
+        h.advance(500)
+        assertEquals("你好丙", text().replace("。", ""))
+    }
 
     @Test
     @Uat("VO-30")

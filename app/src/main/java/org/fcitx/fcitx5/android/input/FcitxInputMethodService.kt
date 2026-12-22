@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
@@ -1074,6 +1075,72 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    /** One field, from its start to another's: its restarts are the same one. */
+    private class FieldRun(val sensitive: Boolean)
+
+    /** What a focus out put in after its field was left. */
+    private class Unwritten(val from: FieldRun) {
+        var text = ""
+    }
+
+    private var fieldRun = FieldRun(sensitive = true)
+
+    // offered, or till the keyboard is shown
+    private var unwritten: Unwritten? = null
+
+    // written only by the user's tap: the field now is another
+    private fun offerUnwritten() {
+        val left = unwritten ?: return
+        if (windowHidden) return
+        val insert = UndoChip.Undo(
+            undo = {
+                unwritten = null
+                commitOverEngine(left.text)
+            },
+            lapsed = { if (unwritten === left) unwritten = null },
+            action = R.string.left_unwritten_insert,
+        )
+        val shown = if (left.text.length > UNWRITTEN_SHOWN) "…" + left.text.takeLast(UNWRITTEN_SHOWN).dropWhile { it.isLowSurrogate() } else left.text
+        say(getString(R.string.left_unwritten, shown), insert, toast = false, ms = UNWRITTEN_MS)
+    }
+
+    private fun fieldRuns(sensitive: Boolean) {
+        fieldRun = FieldRun(sensitive)
+        // not offered into a password, nor in a later field one the keyboard never came up in could not say
+        if (unwritten == null || !sensitive && !windowHidden) return
+        unwritten = null
+        inputView?.unsay()
+        candidatesView?.unsay()
+    }
+
+    /** A talk's text its field, not a [sensitive] one, could not take before another replaced it. */
+    fun leftUnwritten(text: String, sensitive: Boolean) {
+        if (sensitive || fieldRun.sensitive || text.isBlank()) return
+        unwritten = Unwritten(FieldRun(sensitive = false)).also { it.text = text }
+        // once the new field's keyboard is up
+        lifecycleScope.launch(Dispatchers.Main) { offerUnwritten() }
+    }
+
+    // its field and what a talk typed into it as it finished: another field of the same app started in the same message
+    // had the framework close the connection first, and the text went nowhere
+    private var typedLeaving: Pair<EditorInfo, String>? = null
+
+    private fun fieldStarts(attribute: EditorInfo, before: EditorInfo?, sensitive: Boolean, codeKept: Boolean) {
+        if (!codeKept && !sameField(before, attribute) || fieldRun.sensitive != sensitive) fieldRuns(sensitive)
+        val (field, text) = typedLeaving ?: return
+        typedLeaving = null
+        if (field.packageName == attribute.packageName && !sameField(field, attribute)) leftUnwritten(text, sensitive = false)
+    }
+
+    /** [commitVoice] as the field finishes, none of [text] composing in it. */
+    fun commitVoiceLeaving(text: String) {
+        commitVoice(text)
+        val field = currentInputEditorInfo ?: return
+        if (inSensitiveField) return
+        typedLeaving = field to text
+        Handler(Looper.getMainLooper()).post { typedLeaving = null }
+    }
+
     /** Kept here because the bar is remade with the view. */
     val addressLearning = RustAddressLearning()
 
@@ -1407,6 +1474,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         InputFeedbacks.syncSystemPrefs()
         InputFeedbacks.syncSounds()
         EngineNotices.keyboardShown()
+        offerUnwritten()
     }
 
     override fun onCreateInputView(): View? {
@@ -1607,6 +1675,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // a restart has no onFinishInputView and the focus out below drops the engine's input: the editor's
         // preedit becomes text. Voice's tail is taken away (its talk composes it anew); the code in the field
         // is taken away when proven ours, else it floats from now on
+        fieldStarts(attribute, startedWith, sensitive, codeKept)
         if (restartedAnew) {
             when (editingSession.kind) {
                 RustEditing.Kind.PROVISIONAL ->
@@ -1937,11 +2006,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.updateComposingText(text) { it.toSpannedString(highlightColor) }
     }
 
-    // a terminal shows no composing text (Termux's buffer is sent only on a commit)
-    val voiceComposes get() = !editingSession.hasComposingText && !inPasswordField &&
+    // a terminal shows no composing text (Termux's buffer is sent only on a commit); over a selection it would replace
+    // the selected text, gone though the talk is cancelled
+    val voiceComposes get() = !editingSession.hasComposingText && selection.latest.isEmpty() && !inPasswordField &&
         currentInputEditorInfo?.isClassNull() == false
 
-    val voiceOwnsComposing get() = !editingSession.hasComposingText || editingSession.provisional
+    val voiceOwnsComposing get() = editingSession.provisional || !editingSession.hasComposingText && selection.latest.isEmpty()
 
     fun sameField(said: EditorInfo?, now: EditorInfo? = currentInputEditorInfo): Boolean = said != null && now != null &&
         VoiceCommit.sameField(said.fieldIdentity(), now.fieldIdentity(), said === now)
@@ -1959,7 +2029,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** The text itself, as English's word is (specs/pitfalls.md); its commit through fcitx replaces it. */
     fun composeVoice(text: String) {
-        if (editingSession.hasComposingText && !editingSession.provisional) return
+        if (!voiceOwnsComposing) return
         editingSession.updateComposingText(
             if (text.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(text), intArrayOf(0), -1),
             provisional = true,
@@ -2116,6 +2186,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // the density too: a foldable's two screens may differ in dpi, and the views made anew read the new one
         private const val RESIZE_CHANGES = ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
             ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_DENSITY
+
+        private const val UNWRITTEN_MS = 8000L
+
+        // on the notice's one line
+        private const val UNWRITTEN_SHOWN = 24
 
         const val DefaultHighlightColor = 0x008577  // material_deep_teal_500
         const val ContextChars = Action.Context.HOST_CHARS
