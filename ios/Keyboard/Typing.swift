@@ -146,6 +146,8 @@ final class Typing {
     /// The engine keeps what it learns: false when the learning store did not open (the app had it past the wait,
     /// or it may not be had): memory alone this showing; the next showing tries again.
     private(set) var keeps = false
+    /// Learning a closed engine set aside unread, not told yet: the next one opens on a sound record.
+    private var keptAside = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
     /// What the engine is open on without 允许完全访问.
@@ -402,6 +404,7 @@ final class Typing {
     /// The engine closed after its writes, the learning store let go; reopened at the next key if still shown.
     func close() {
         guard let old = engine else { return }
+        keptAside = old.takeKeptAside() || keptAside
         engine = nil
         fieldDrop()
         typing = false
@@ -561,7 +564,10 @@ final class Typing {
     /// is told otherwise.
     func takeStoreNotice() -> String? {
         guard keeps, let engine else { return nil }
-        if engine.takeKeptAside() { return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复" }
+        if engine.takeKeptAside() || keptAside {
+            keptAside = false
+            return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
+        }
         return engine.takeUnkept() ? "学到的词现在存不下，键盘收起后会丢：请腾出手机空间" : nil
     }
 

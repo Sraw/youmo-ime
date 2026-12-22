@@ -682,12 +682,15 @@ final class KeyboardViewController: UIInputViewController {
         // behind the gate no call that would open the engine
         guard g == nil else { return }
         _ = Typing.shared.useMethod(learning: false)
+        // said once each: the reset would take the store's notice and the pack's cover it, so it waits for another field
+        let brokenPack = Typing.shared.takeBrokenPack()
+        if brokenPack { unkeptSaid = true }
         apply(Typing.shared.reset(), key: nil)
         showMethod()
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
-        if Typing.shared.takeBrokenPack() {
+        if brokenPack {
             notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true

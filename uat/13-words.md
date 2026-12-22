@@ -448,7 +448,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回测试页点「普通文本」框弹出键盘，看提示；点 w x m；强行停止再弹出一次键盘；看 `files/engine/` 里的文件。再打开 **用户词库**，点 **清空学到的**（不勾 **全部清空**），确认；再看 `files/engine/`。
 - **预期**：第一次弹出键盘时提示「学习记录有读不出来的内容……」一次（停 2 秒，不因打字收起）；坏的那条前后读得出的照常（坏的是「你好」那条，后面「汪小明」的记录照读：wxm 里仍有「汪小明」）；`files/engine/` 里有 `learn.log.unreadable`（原文件整份另存）；第二次弹出不再提示，也没有多出 `learn.log.unreadable.1`。清空以后 `learn.log.unreadable` 不在了，`learn.log.unreadable.x` 还在。勾 **全部清空**、清掉最近也一样删副本（这一句由 Rust `a_clear_takes_the_copies_of_the_record_kept_aside` 查，步骤里不做）。
 - **JVM**：Rust `records_garbled_mid_log_are_dropped_and_the_rest_read_on`（中间坏的记录跳过、其余照读、原文件另存）、Rust `a_clear_takes_the_copies_of_the_record_kept_aside`（清空时删掉另存的副本）、Rust `a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so`（整份读不出时另存并报 KeptAside）、`EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside`（读不出的学习记录另存、在键盘上说一次）、`EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（KeptAside 说 `learning_kept_aside`，每个进程一次）；设备上不跑。
-- **iOS**：键盘上说的是「学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复」；坏了以后先打开的是 App 的词库页、学习备份或备份与恢复，就在那一页顶上说。`ios/tools/sim-test.sh unit` 的 harness 测试 testLearningSetAsideIsSaidOnce（StoreNoticeHarnessTests）、单测 PackImportTests `testLearningSetAsideIsToldOnThePages`。
+- **iOS**：键盘上说的是「学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复」；坏了以后先打开的是 App 的词库页、学习备份或备份与恢复，就在那一页顶上说。`ios/tools/sim-test.sh unit` 的 harness 测试 testLearningSetAsideIsSaidOnce、testLearningSetAsideWaitsForABrokenPacksNotice（StoreNoticeHarnessTests；后一条是导入的文字包也打不开时，先说文字包，这一句下一个输入框说）、单测 PackImportTests `testLearningSetAsideIsToldOnThePages`。
 
 ### WD-48 [P1] 手动加的词、屏蔽的词、常用词、自定义短语存不下：各自提示一次，这次只在内存里
 - **前提**：B0-设置；先按 WD-39 导入常用词（「米字旁 → 米、糸」：导入要写常用词文件，放在下面改权限之前），回测试页打几个字（让学习记录 `files/engine/learn.log` 先建好）。学习记录要是 B0 刚重置后新建的、只有这几个字，整条在同一天里做完（不跨午夜）：目录写不进新文件时，学习记录要新建文件的事（重新打开时把前一天的记录压缩成 `learn.log.compacting`、读坏了另存 `.unreadable`）都会失败并提示学到的词没存下，用掉下面要看的那一次提示。强行停止应用，以 root 让放词表和常用词的两个目录写不进新文件（模拟器上 `adb root` 后 `adb shell stat -c %a <目录>` 记下原来的权限，再 `adb shell chmod 500 /data/data/<包名>/files/engine /data/data/<包名>/files/host-data/pinyin`）：手动加的词、屏蔽的词、常用词都是整份写成新文件再改名，写不进；学习记录只往已有的 `learn.log` 后面追加，照常写下。不要填满 `/data`（WD-46 那样）：那样学习记录也写不进，它没存下的提示和加词、屏蔽没存下的是同一句、每个进程只说一次，在加词对话框里打字时就用掉了，这一条就看不出加词、屏蔽有没有报。中途停下不做了也要先把两个目录的权限改回原来的（或卸载重装）：不改回，之后的用例都存不下词，B0 的重置也删不掉这两个目录里的文件。
@@ -633,10 +633,10 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-84 [P1] 鸿蒙、iPhone：存不下时，在键盘上屏蔽、固定的词，在 App 里加、删、屏蔽的词不说成做好了
 - **前提**：鸿蒙版或 iPhone 版，B0-设置；手机存储填到写不进（真机上用大文件填满）。
-- **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示，点 **撤销**；打一个词上屏，看候选栏。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。
-- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，**撤销** 照样撤得回来。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。
-- **JVM**：Rust `an_act_the_disk_refused_is_not_said_to_be_done_and_is_taken_back_all_the_same`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
-- **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
+- **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示和候选；打一个词上屏，看候选栏。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。
+- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的一样。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。
+- **JVM**：Rust `an_act_the_disk_refused_is_taken_back_and_can_be_tried_again`（撤销没存下时也说）、`what_a_menu_does_that_the_record_refuses_is_taken_back`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
+- **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`the_engine_is_opened_anew_only_once_nothing_is_being_typed`、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）。
 
 ### WD-88 [P1] 屏蔽只在导入的词库里的词，重启后还屏蔽着

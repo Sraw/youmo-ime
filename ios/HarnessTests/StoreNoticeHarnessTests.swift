@@ -7,6 +7,37 @@ final class StoreNoticeHarnessTests: HarnessCase {
     // @Uat("WD-47")
     func testLearningSetAsideIsSaidOnce() throws {
         try launch()
+        try garble()
+        h.relaunched(text: "")
+        h.show()
+        XCTAssertEqual(notice, "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复")
+        assertNoticeWhole()
+        h.hide()
+        h.show()
+        XCTAssertFalse(app.staticTexts["notice"].exists)
+    }
+
+    /// The pack's notice first; the learning's waits for the next field rather than going unseen.
+    // @Uat("WD-47")
+    func testLearningSetAsideWaitsForABrokenPacksNotice() throws {
+        try launch()
+        try garble()
+        let own = h.home.appendingPathComponent("own.youmopack"), imported = h.home.appendingPathComponent("text.youmopack")
+        try FileManager.default.moveItem(at: imported, to: own)
+        h.relaunched(text: "")
+        Shared.testBundledPack = own
+        try TestPack.make(version: 99_999).write(to: imported)
+        h.show()
+        XCTAssertTrue(notice.hasPrefix("导入的文字包打不开"), notice)
+        type("nihao")
+        app.buttons["key-space"].tap()
+        XCTAssertFalse(app.staticTexts["notice"].exists)
+        h.hide()
+        h.show()
+        XCTAssertEqual(notice, "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复")
+    }
+
+    private func garble() throws {
         type("shijie")
         XCTAssertTrue(candidate("世界").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["key-space"].tap()
@@ -17,13 +48,6 @@ final class StoreNoticeHarnessTests: HarnessCase {
         bytes[bytes.count - 3] ^= 0xff
         bytes.append(0x5a)
         try bytes.write(to: log)
-        h.relaunched(text: "")
-        h.show()
-        XCTAssertEqual(notice, "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复")
-        assertNoticeWhole()
-        h.hide()
-        h.show()
-        XCTAssertFalse(app.staticTexts["notice"].exists)
     }
 
     /// The words blocked cannot be written: a directory stands where their next version goes.
@@ -38,6 +62,7 @@ final class StoreNoticeHarnessTests: HarnessCase {
         let sure = try XCTUnwrap(line.then.last)
         let done = try XCTUnwrap(Typing.shared.menuAct(sure.id)).done
         XCTAssertEqual(done.said, "没存下：腾出空间，再试一次")
+        XCTAssertTrue(Typing.shared.candidates(from: 0, count: 1).contains(first), "taken back, to try again")
         app.buttons["key-space"].tap()
         XCTAssertEqual(notice, "学到的词现在存不下，键盘收起后会丢：请腾出手机空间")
         assertNoticeWhole()
