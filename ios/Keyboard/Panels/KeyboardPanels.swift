@@ -234,8 +234,7 @@ final class KeyboardPanels {
         switch name {
         case "action:page-up": expanded.page(down: false)
         case "action:page-down": expanded.page(down: true)
-        // drawn as the engine answers: a tap it does not take changes nothing
-        case "action:filter-singles": filter("singles:\(bar.shown.singlesOnly ? "off" : "on")")
+        case "action:filter-singles": _ = flipSingles()
         case "action:filter-kind": flipFilterKind()
         case "action:filter-clear": filter("clear")
         // the bar's own while the page is open; the stroke keyboard's strokes are typed
@@ -292,6 +291,14 @@ final class KeyboardPanels {
             "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": bars != 3,
             "filterTones": kinds && tonesShown, "filterSingles": s.singlesOnly,
         ]
+    }
+
+    /// 展开候选's 全/单, drawn as the engine answers: a tap it does not take changes nothing.
+    /// Whether lone characters only are asked for.
+    func flipSingles() -> Bool {
+        let on = !bar.shown.singlesOnly
+        filter("singles:\(on ? "on" : "off")")
+        return on
     }
 
     private func filter(_ act: String) {

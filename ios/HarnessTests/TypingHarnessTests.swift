@@ -844,6 +844,29 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "zq")
     }
 
+    /// The command 全/单 is 展开候选's key: the folded bar lists lone characters, the page's key shows it, either turns it off.
+    // @Uat("KB-486")
+    func testSinglesCommand() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tsingles")
+        drag("q", 0, -60)
+        XCTAssertEqual(fieldText(), "在这里打字", "nothing typed")
+        type("changcheng")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let word = first.label
+        drag("q", 0, -60)
+        waitFor(first, "label != '\(word)'", "lone characters")
+        XCTAssertEqual(first.label.count, 1, first.label)
+        XCTAssertFalse(app.buttons["key-singles"].exists, "not opened")
+        app.buttons["expand"].tap()
+        waitFor(app.buttons["key-singles"], "label == '只列单字：开'", "the page's key")
+        app.buttons["key-singles"].tap()
+        waitFor(app.buttons["key-singles"], "label == '只列单字：关'", "off by the key")
+        XCTAssertEqual(preedit.filter(\.isLetter), "changcheng")
+        app.buttons["expand"].tap()
+        waitFor(first, "label == '\(word)'", "all again")
+    }
+
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's
     /// tests: XCTest takes one finger for the other there.
     // @From("testOverlappingTaps")
