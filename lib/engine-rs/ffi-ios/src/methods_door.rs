@@ -9,6 +9,7 @@ use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
+use youmo_board::pending_input;
 use youmo_engine::runtime::im;
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::{methods, typist};
@@ -272,6 +273,19 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
     }
 }
 
+/// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`
+/// be ——), not one [im] types with (InputMethodCatalog.readsAsKey): the nine keys' digits, a 双拼 [scheme]'s ; and, while
+/// [composing], the divider, the strokes' wildcard and a table's own [table_keys].
+#[uniffi::export]
+pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, table_keys: String) -> bool {
+    pending_input::types_as_is(&key, true, |c| match c {
+        '0'..='9' if im == im::T9 => true,
+        ';' if semicolon_key(&im, scheme_name(&scheme)) => true,
+        _ if im::is_table(&im) => composing && table_keys.contains(c),
+        _ => composing && (c == '\'' || c == '*' && im == im::STROKE),
+    })
+}
+
 // TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names
 const EXTRA_KEYS: [(&str, &str); 2] = [(";", "semicolon"), ("*", "star")];
 
@@ -434,6 +448,29 @@ mod tests {
         }
         assert!(caps_wanted(Capitals::Words, "a ".into()) && !caps_wanted(Capitals::Words, "a".into()));
         assert!(caps_wanted(Capitals::All, "a".into()) && !caps_wanted(Capitals::Never, String::new()));
+    }
+
+    #[test]
+    fn an_addresss_marks_and_digits_type_themselves_but_the_input_methods_own_keys() {
+        let as_is = |key: &str, im: &str, scheme: &str, composing| {
+            types_as_is(key.into(), im.into(), scheme.into(), composing, "ab/".into())
+        };
+        for composing in [false, true] {
+            for key in ["1", "_", "?", ".", "@", ";"] {
+                assert!(as_is(key, im::PINYIN, "", composing), "{key}");
+            }
+            for key in ["a", " ", "backspace", ""] {
+                assert!(!as_is(key, im::PINYIN, "", composing), "{key}");
+            }
+            assert!(!as_is("6", im::T9, "", composing));
+            assert!(as_is("_", im::T9, "", composing));
+            assert!(!as_is(";", im::SHUANGPIN, "MS", composing));
+            assert!(as_is(";", im::SHUANGPIN, "Xiaohe", composing));
+            assert_eq!(as_is("'", im::PINYIN, "", composing), !composing);
+            assert_eq!(as_is("*", im::STROKE, "", composing), !composing);
+            assert_eq!(as_is("/", im::WUBI, "", composing), !composing);
+            assert!(as_is("1", im::WUBI, "", composing));
+        }
     }
 
     #[test]

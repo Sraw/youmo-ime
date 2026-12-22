@@ -18,7 +18,7 @@ final class PetView: UIView {
                        longPressMs: Int64)?
     private var fx = FxSettings()
     private var longPressMs: Int64 = 300
-    private var sheets: [String: CGImage] = [:]
+    private(set) var sheets: [String: CGImage] = [:]
     private var placed: PetPlaced?
     // its box, holding the shadow and the frame
     private let box = CALayer()

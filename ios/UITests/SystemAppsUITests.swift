@@ -32,7 +32,7 @@ extension TypingUITests {
         XCTAssertTrue("\(safari.textFields.firstMatch.value ?? "")".hasPrefix("github"), "no capital at the start")
     }
 
-    /// Control Centre pulled down over the keyboard and put away: the code on the bar is dropped, a bracket still comes
+    /// Control Centre pulled down over the keyboard and put away: what is typed is still there, a bracket comes
     /// in pairs with the cursor between, in the same field.
     // @Uat("LC-42")
     func testControlCentreAndBack() {
@@ -46,12 +46,13 @@ extension TypingUITests {
         board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
             .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 10), "the keyboard back without another tap")
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.preedit.isEmpty }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed, "the code dropped: \(preedit)")
-        XCTAssertEqual(fieldText(), field.placeholderValue ?? "", "nothing typed")
+        XCTAssertEqual(preedit, "ni", "still typed")
+        XCTAssertEqual(fieldText(), field.placeholderValue ?? "", "nothing put in")
+        app.buttons["key-space"].tap()
+        wait("你")
         app.buttons["key-k"].press(forDuration: 1.5)
         type("ni")
         app.buttons["key-space"].tap()
-        wait("（你）", "still in pairs, the cursor between")
+        wait("你（你）", "still in pairs, the cursor between")
     }
 }

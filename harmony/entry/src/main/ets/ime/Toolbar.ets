@@ -56,6 +56,8 @@ export class ToolbarState {
   // held in ⋯'s panel, which stays open after it
   pressingInPanel: boolean = false;
   readonly fold: BarFold = BAR_FOLD;
+  // ⋯'s panel opened by its command: whatever the bar shows, with a way back in the bar's place
+  @Trace moreTitled: boolean = false;
   moreOnly: boolean = false;
   // what a place is measured against, as the bar was last laid out; reserved: the slots a pet takes
   room: number = 0;
@@ -77,6 +79,19 @@ export function toggleToolbar(): void {
   TOOLBAR.fold.menuTapped(barNow());
   timeClipHint();
   TOOLBAR.turns++;
+}
+
+/** The 面板 command: ⋯'s panel over whatever the bar shows, what is typed left as it is; open, put away. */
+export function togglePanel(): void {
+  const open = !TOOLBAR.more;
+  if (open) {
+    TOOLBAR.clearing = '';
+    TOOLBAR.pressing = '';
+    Typing.shown.clipboard = false;
+    EDITING.close();
+  }
+  TOOLBAR.moreTitled = open;
+  TOOLBAR.more = open;
 }
 
 // the bar as the setting has it now, in the room it was last laid out in

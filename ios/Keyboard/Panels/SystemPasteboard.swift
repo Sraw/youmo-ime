@@ -9,7 +9,7 @@ struct SystemPasteboard: Pasteboard {
     func text(most: Int) -> ClipTake.Copy {
         let items = UIPasteboard.general.itemProviders
         // an item that gave no text leaves the next one's, its rich text or the address to be read
-        for item in items where !Self.plainOfHtml(item.registeredTypeIdentifiers) {
+        for item in items where !Self.htmlFirst(item, most: min(most, ClipTake.mostBytes)) {
             let plain = item.registeredTypeIdentifiers.filter { id in
                 id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
             }
@@ -27,8 +27,18 @@ struct SystemPasteboard: Pasteboard {
         return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
     }
 
+    /// The item's plain text is passed over for its HTML: it is the system's own, which reads HTML that names no charset by
+    /// the phone's language, UTF-8 as GBK on a Chinese one. Kept where the HTML is in another charset, which only the
+    /// system reads.
+    private static func htmlFirst(_ item: NSItemProvider, most: Int) -> Bool {
+        guard plainOfHtml(item.registeredTypeIdentifiers) else { return false }
+        let (bytes, copy) = load(item, UTType.html.identifier, most: most)
+        // HTML too long or too slow is said so when it is read
+        return bytes.map(ClipTake.readsHtml) ?? (copy != .none)
+    }
+
     /// The item's plain text is the system's own, made of its HTML and listed after the RTFD it makes too; one the app
-    /// copied comes before that. HTML that names no charset it reads by the phone's language: UTF-8 as GBK on a Chinese one.
+    /// copied comes before that.
     private static func plainOfHtml(_ types: [String]) -> Bool {
         guard let html = types.firstIndex(of: UTType.html.identifier), let made = types.firstIndex(of: UTType.flatRTFD.identifier),
               let plain = types.firstIndex(of: UTType.utf8PlainText.identifier) else { return false }
@@ -40,7 +50,8 @@ struct SystemPasteboard: Pasteboard {
         return type.conforms(to: .html) ? .html : type.conforms(to: .rtf) ? .rtf : nil
     }
 
-    private static func read(_ item: NSItemProvider, _ type: String, most: Int) -> ClipTake.Copy {
+    /// The bytes of the item's [type], or why there are none.
+    private static func load(_ item: NSItemProvider, _ type: String, most: Int) -> (bytes: Data?, copy: ClipTake.Copy) {
         let done = DispatchSemaphore(value: 0)
         var copy = ClipTake.Copy.none
         var bytes: Data?
@@ -60,8 +71,13 @@ struct SystemPasteboard: Pasteboard {
         // a provider that never calls back would leave the panel reading for good, and this copy never kept
         guard done.wait(timeout: .now() + 10) == .success else {
             Shared.log.error("paste: no file in 10 s")
-            return .slow
+            return (nil, .slow)
         }
+        return (bytes, copy)
+    }
+
+    private static func read(_ item: NSItemProvider, _ type: String, most: Int) -> ClipTake.Copy {
+        var (bytes, copy) = load(item, type, most: most)
         if let bytes {
             if let rich = rich(type) {
                 copy = Self.text(of: bytes, rich).map { $0.isEmpty ? ClipTake.Copy.none : .text($0) } ?? .none

@@ -78,10 +78,32 @@ final class SceneView: UIView {
             shift = "none"
             if board == "Symbol" { symbols.open() }
             panels?.boardChanged(board)
+            if ["Text", "Number"].contains(board), board != beneath {
+                beneath = board
+                Self.numberPad.shown(numberPad: board == "Number", byUser: true)
+            }
             letGo()
             rebuild()
             if board == "Text" { lettersBack() }
         }
+    }
+
+    /// The keys a panel is over, `Text` or `Number`, which 返回 shows again.
+    private(set) var beneath = "Text"
+    /// 数字键盘 kept from field to field, and its lock: past this showing.
+    static var numberPad = StickyPad()
+
+    /// A field starts: the number board where it has one ([own]) or it was kept over a [plain] field.
+    func fieldStarted(plain: Bool, own: Bool, document: String?) {
+        let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document)
+        beneath = own || kept ? "Number" : "Text"
+        board = beneath
+    }
+
+    /// 返回 held on the number board.
+    func toggleNumberLock() {
+        Self.numberPad.toggleLock()
+        rebuild(force: true)
     }
 
     /// Each punctuation key's mark as the engine types it now (BaseKeyboard.keysPunctuation): what the keys, their
@@ -132,6 +154,8 @@ final class SceneView: UIView {
     private var slotViews: [UIView] = []
     private var symbolSide: SlotList?, symbolGrid: SlotList?, nineSide: SlotList?
     private let symbols = SymbolPanel(store: Shared.settings) { Shared.useHabits }
+    /// What is used in this field may be among the recently used.
+    var keepsRecent: () -> Bool = { true }
     /// The boards with a panel: their views and their keys' states.
     weak var panels: KeyboardPanels?
     func statesChanged() { rebuild(force: true) }
@@ -140,7 +164,8 @@ final class SceneView: UIView {
     private var shownSymbols: (category: Int, items: [String]) = (0, [])
     private var slotColors: [String: UInt32] = [:]
     // the symbol panel's lock: locked, it stays after a pick (SymbolPanel.returnsAfterPick)
-    private var locked = false
+    private var symbolsLocked = false
+    private var locked: Bool { board == "Number" ? Self.numberPad.locked() : symbolsLocked }
     // the long presses of the board as shifted now, by name; the env the last scene was built in, the popups' too
     private(set) var lists: [String: KeyList] = [:]
     private(set) var envJson = ""
@@ -149,7 +174,7 @@ final class SceneView: UIView {
     /// The theme's ripples and particles, over the keys.
     let effects = KeyEffects()
 
-    // the number board's keypad keys type themselves (KP_ keys never pick a candidate)
+    // the number board's keypad keys type themselves
     private static let keypad = ["KP_Decimal": ".", "KP_Equal": "="]
     // ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine), four a column
     private static let nineShow = 4
@@ -157,7 +182,7 @@ final class SceneView: UIView {
     private static let symbolLanes = 4, symbolRows = 3.0, symbolSize = 24.0, symbolLong = 0.6, sideSize = 15.0
     // from so many characters (`https://`) a symbol takes two cells, as Android's
     private static let symbolWide = 8
-    private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0
+    private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0, columnIcon = 24.0
     /// 键盘高度 紧凑's smaller text and no corner marks; 大小与样式's key style over the theme's (JSON).
     var compact = false {
         didSet { if compact != oldValue { rebuild(force: true) } }
@@ -634,7 +659,7 @@ final class SceneView: UIView {
             return
         }
         if send == "panel-lock" {
-            locked.toggle()
+            symbolsLocked.toggle()
             rebuild()
             return
         }
@@ -643,13 +668,18 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("layout:") || send == "panel-back" {
-            let to = send == "panel-back" ? "Text" : String(send.dropFirst("layout:".count))
+            let to = send == "panel-back" ? beneath : String(send.dropFirst("layout:".count))
             if layouts[to] != nil { board = to }
             return
         }
         if send.hasPrefix("sym:KP_") {
-            let k = String(send.dropFirst("sym:".count))
-            typed(Self.keypad[k] ?? String(k.dropFirst("KP_".count)))
+            let k = String(send.dropFirst("sym:".count)), text = Self.keypad[k] ?? String(k.dropFirst("KP_".count))
+            // with a word half typed a digit picks, as Android's
+            if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
+                tapped("keypad:" + text, nil)
+            } else {
+                typed(text)
+            }
             return
         }
         guard let name = Self.name(k) else {
@@ -741,18 +771,14 @@ final class SceneView: UIView {
             }
         }
         for slot in scene.slots where slot.kind == "scroll" {
-            let items = scrollItems(list: slot.list, field: method.field, lists: touches.settings.scrollLists)
+            let items = columnItems(slot.list)
             guard let at = frame(slot), !items.isEmpty else { continue }
-            // on the letters a mark goes through the engine, as the nine keys' column's
-            let raw = ["Number", "Symbol"].contains(board)
             let inside = face(slot)
             let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(max(1, slot.show)), slot: at)
             column.resting = Int(max(1, slot.show))
             column.pressed = color("keyPressHighlight")
-            column.show(items.map { SlotList.Item(text: raw ? $0 : punctuation[$0] ?? $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
-            column.picked = { [weak self] j in
-                if raw || items[j].count > 1 { self?.typed(items[j]) } else { self?.tapped(items[j], nil) }
-            }
+            column.show(items.map { shown($0, id: "scroll-\($0.sent)", color: color("altKeyText")) })
+            column.picked = { [weak self] j in self?.columnPicked(items[j]) }
             slotViews.append(column)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
@@ -771,30 +797,50 @@ final class SceneView: UIView {
         for v in slotViews where v.superview !== self { addSubview(v) }
     }
 
-    // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
-    private var nineSideItems: [String] {
-        composing && !syllables.items.isEmpty
-            ? syllables.items
-            : scrollItems(list: shownBoard == "EnglishNine" ? "nine-english" : nil, field: method.field, lists: touches.settings.scrollLists)
+    // 滑动列's of the user, else the app's
+    private func columnItems(_ list: String?) -> [ColumnItem] {
+        scrollItems(list: list, field: method.field, lists: touches.settings.scrollLists,
+                    english: method.im == InputMethod.english, marks: punctuation)
     }
+
+    private func shown(_ item: ColumnItem, id: String, color: UIColor) -> SlotList.Item {
+        SlotList.Item(text: item.label, id: id, size: Self.scrollSize, color: color,
+                      said: item.icon == nil ? nil : CommandNames.all[item.sent] ?? item.sent,
+                      icon: item.icon.flatMap { painter.image($0, side: Self.columnIcon, color: color) })
+    }
+
+    private func columnPicked(_ item: ColumnItem) {
+        switch item.tap {
+        case .key: tapped(item.sent, nil)
+        case .text: typed(item.sent)
+        case .command: if !(item.readsField && touches.password) { gesture(.command(item.sent)) }
+        }
+    }
+
+    // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
+    private var offersSyllables: Bool { composing && !syllables.items.isEmpty }
+
+    private var nineSideItems: [ColumnItem] { columnItems(shownBoard == "EnglishNine" ? "nine-english" : nil) }
 
     private func showNineSide() {
         guard let list = nineSide else { return }
-        let typing = composing && !syllables.items.isEmpty
-        let marks = typing ? [:] : punctuation
-        list.show(nineSideItems.enumerated().map { i, t in
-            let said = typing && syllables.said.indices.contains(i) ? syllables.said[i] : nil
-            return SlotList.Item(text: marks[t] ?? t, id: "nine-side-\(i)", size: Self.scrollSize, color: color("keyText"), said: said)
-        })
+        let color = color("keyText")
+        if offersSyllables {
+            list.show(syllables.items.enumerated().map { i, t in
+                SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
+                              said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
+            })
+        } else {
+            list.show(nineSideItems.enumerated().map { i, item in shown(item, id: "nine-side-\(i)", color: color) })
+        }
     }
 
     private func nineSidePicked(_ j: Int) {
-        let items = nineSideItems
-        guard items.indices.contains(j) else { return }
-        if composing && !syllables.items.isEmpty {
-            syllablePicked(j, syllables.id)
+        if offersSyllables {
+            if syllables.items.indices.contains(j) { syllablePicked(j, syllables.id) }
         } else {
-            tapped(items[j], nil)
+            let items = nineSideItems
+            if items.indices.contains(j) { columnPicked(items[j]) }
         }
     }
 
@@ -827,10 +873,10 @@ final class SceneView: UIView {
     private func pick(_ j: Int) {
         let shown = shownSymbols.items
         guard shown.indices.contains(j) else { return }
-        symbols.use(shown[j])
+        if keepsRecent() { symbols.use(shown[j]) }
         typed(shown[j])
         // locked, the panel stays: the recently used are there to go to now
-        if locked { showCategories() } else { board = "Text" }
+        if locked { showCategories() } else { board = beneath }
     }
 
     // MARK: accessibility (VoiceOver, and the UI tests' `key-<name>`)

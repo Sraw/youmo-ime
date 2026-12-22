@@ -1,4 +1,5 @@
 #if DEBUG
+import AuthenticationServices
 import SwiftUI
 
 /// The panels' tests (`-testPanels YES`): a password shown as it is typed, only once asked for (the system keeps our
@@ -45,6 +46,8 @@ struct TestPanelFields: View {
         } else {
             Button("密码框") { asked = true }.accessibilityIdentifier("askPassword")
         }
+        // an alert of the system's over the keyboard, the field keeping it: one it asks again every time
+        Button("系统弹框") { SystemAlert.shared.ask() }.accessibilityIdentifier("askSystem")
         Button("复制保密的") {
             UIPasteboard.general.items = [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]]
         }
@@ -60,6 +63,23 @@ struct TestPanelFields: View {
                 .submitLabel(.search)
                 .accessibilityIdentifier("searchField")
         }
+    }
+}
+
+/// “…”想要使用“example.com”登录: refused by the test, so nothing is opened.
+private final class SystemAlert: NSObject, ASWebAuthenticationPresentationContextProviding {
+    static let shared = SystemAlert()
+    private var session: ASWebAuthenticationSession?
+
+    func ask() {
+        guard let url = URL(string: "https://example.com") else { return }
+        session = ASWebAuthenticationSession(url: url, callbackURLScheme: "youmo-test") { _, _ in }
+        session?.presentationContextProvider = self
+        session?.start()
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? ASPresentationAnchor()
     }
 }
 #endif
