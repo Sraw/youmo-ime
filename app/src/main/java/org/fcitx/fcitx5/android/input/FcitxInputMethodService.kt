@@ -1724,6 +1724,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // the same field's ink stays on the keys: the focus out below would put in what was read of it, and the strokes,
         // read again, would type it a second time
         val inkGoesOn = inputView?.inputStarting(attribute, restartedAnew)
+        // a “ left open is the field's before, or of text gone from this one
+        val quotesAnew = !codeKept && (!restarting || attribute.initialSelStart == 0)
         // wait until InputContext created/activated
         postFcitxJob {
             if (restartedAnew) {
@@ -1739,6 +1741,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             // for hardware keyboard, focus to allow switching input methods before onStartInputView
             if (!isNullType) {
                 focus(true)
+                if (quotesAnew) reset()
             }
             inkGivenAgain(inkGoesOn)
         }
