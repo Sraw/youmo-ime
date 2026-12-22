@@ -592,3 +592,9 @@
 - **操作**：打「晚上回家吃饭」每个字的头三笔：丨乛一 分词 丨一一 分词 丨乛丨 分词 丶丶乛 分词 丨乛一 分词 丿乛乛，看第一页，点空格。再打一遍，最后多按一下 分词，点空格。第三遍「上」的第二笔用 通配。
 - **预期**：三遍第一个候选都是「晚上回家吃饭」，前三个里有「晚上」（没打过这句时第二个），往后还有单字；空格上屏整句，编码栏空。打字跟手，按键不卡。
 - **JVM**：`StrokeInputUatTest.aSentenceOfThreeStrokesACharacterGoesFirst`（:lib:ime-eval:uatTest，真数据）、Rust `five_parts_and_more_make_a_sentence_first_where_enough_strokes_tell`、`a_split_just_pressed_lists_what_the_parts_before_it_are`、`a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts`；设备上照跑。
+
+### TBL-123 [P1] 笔画打错了，把光标移到中间改
+- **前提**：B0-笔画。空框。
+- **操作**：打 丿 一 分词 丨 乛 一，点编码行里 丿一 和 ' 之间，点 ⌫，再点 丶。光标还在中间时点 通配，再点 ⌫。点两下 分词。光标移到最前面，点 ⌫。最后点「第一个候选」。
+- **预期**：光标停在点的地方，候选不变；⌫ 只删光标前的一笔，补的一笔插在那里，候选和从头打 `丿丶'丨乛一` 的一样；通配也插在光标处；挨着已有的 ' 再点 分词 没有反应；光标在最前面时 ⌫ 什么也不删，不会删到框里的字；点候选整个上屏，编码行空。
+- **JVM**：Rust `the_strokes_are_edited_where_the_cursor_was_put`、`strokes_put_right_in_the_middle_list_what_they_do_typed_so`；设备上不跑。

@@ -1270,6 +1270,9 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
   with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
   in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
+- The cursor (`StrokeSession.cursor`, a place in the pattern; a shape is a key) moves by a tap on the code row, a slide on
+  space and the arrows, as a table's: keys go in there, ⌫ takes the one before it, the candidates stay those of all the
+  strokes. A 分词 never stands first or beside another: typed so it does nothing, left so by ⌫ one of them goes.
 - **Characters.** `StrokeIndex.chars`: every character whose order the pattern starts, each once by code point (one
   past the BMP is two units of the table's text). With no `*`, the
   table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk

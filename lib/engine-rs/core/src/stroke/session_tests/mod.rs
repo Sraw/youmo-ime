@@ -750,3 +750,59 @@ fn a_pattern_typed_key_by_key_with_deletes_lists_what_it_does_read_anew() {
         }
     }
 }
+
+// @Uat("TBL-123")
+#[test]
+fn the_strokes_are_edited_where_the_cursor_was_put() {
+    // (why, typed, what is done, the row and the cursor then: -1 its end)
+    let split = Action::key(StrokeKeys::SPLIT);
+    let rows: [(&str, &str, &[Action], &str, i32); 14] = [
+        ("put after the first", "pn'szh", &[Action::Cursor(1)], "丿丶'丨乛一", 1),
+        ("past the end", "pn", &[Action::Cursor(1), Action::Cursor(9)], "丿丶", -1),
+        ("a stroke", "pn'szh", &[Action::Cursor(1), Action::key(b'h' as u16)], "丿一丶'丨乛一", 2),
+        ("通配", "pn", &[Action::Cursor(1), Action::key(StrokeKeys::ANY)], "丿＊丶", 2),
+        ("分词", "pnszh", &[Action::Cursor(2), split.clone()], "丿丶'丨乛一", 3),
+        ("分词 before another", "pn'szh", &[Action::Cursor(2), split.clone()], "丿丶'丨乛一", 2),
+        ("分词 after another", "pn'szh", &[Action::Cursor(3), split.clone()], "丿丶'丨乛一", 3),
+        ("分词 first", "pn", &[Action::Cursor(0), split], "丿丶", 0),
+        ("⌫", "pn'szh", &[Action::Cursor(1), Action::Backspace], "丶'丨乛一", 0),
+        ("⌫ of a 分词", "pn'szh", &[Action::Cursor(3), Action::Backspace], "丿丶丨乛一", 2),
+        ("⌫ at the start", "pn", &[Action::Cursor(0), Action::Backspace], "丿丶", 0),
+        ("⌫ of all between two 分词", "p'n's", &[Action::Cursor(3), Action::Backspace], "丿'丨", 2),
+        ("⌫ of all before the first", "p'n", &[Action::Cursor(1), Action::Backspace], "丶", 0),
+        (
+            "a step left, the start, a step right",
+            "pn",
+            &[Action::Step(-1), Action::Step(i32::MIN), Action::Step(1)],
+            "丿丶",
+            1,
+        ),
+    ];
+    agree(rows.map(|(why, keys, acts, row, cursor)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.keys(keys);
+        let s = acts.iter().map(|a| d.act(a.clone())).last().unwrap();
+        assert!(s.handled, "{why}");
+        (why, (lossy(&s.preedit), s.cursor), (row.to_string(), cursor))
+    }));
+}
+
+#[test]
+fn strokes_put_right_in_the_middle_list_what_they_do_typed_so() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let right = d.listed("pn'szh");
+    d.act(Action::Reset);
+    d.keys("ph'szh");
+    d.act(Action::Cursor(2));
+    d.act(Action::Backspace);
+    d.keys("n");
+    assert_eq!(d.all(), right);
+    // a pick takes all of it, wherever the cursor is, and what is typed next starts anew
+    assert_eq!(lossy(&d.pick("", "乵交").commit), "乵交");
+    assert_eq!((uses(&typist, "pn'szh", "乵交"), lossy(&d.keys("pn").preedit)), (1, "丿丶".into()));
+    d.act(Action::Cursor(1));
+    assert_eq!(d.act(Action::Reset).preedit.len(), 0);
+    assert_eq!(d.keys("sz").cursor, -1);
+}

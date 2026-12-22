@@ -168,6 +168,8 @@ pub struct StrokeSession<'d> {
     char_readings: OnceCell<Rc<CharReadings>>,
     predictor_after: Text,
     pattern: Text,
+    // where in it the next key goes
+    cursor: usize,
     found: Vec<Found>,
     ranks: Ranks,
     pager: Pager,
@@ -201,6 +203,7 @@ impl<'d> StrokeSession<'d> {
             char_readings: OnceCell::new(),
             predictor_after: Text::new(),
             pattern: Text::new(),
+            cursor: 0,
             found: Vec::new(),
             ranks: Ranks::new(),
             pager,
@@ -316,14 +319,25 @@ impl<'d> StrokeSession<'d> {
             Action::Pin(i) => self.pin(*i, true),
             Action::Unpin(i) => self.pin(*i, false),
             Action::Demote { index, on } => self.demote(*index, *on),
-            Action::Cursor(_) | Action::Step(_) => self.snapshot(Text::new(), self.composing()),
+            Action::Cursor(at) => self.move_cursor((*at).max(0) as usize),
+            Action::Step(by) => self.move_cursor(Action::step_to(*by, self.cursor, self.pattern.len())),
             _ => self.snapshot(Text::new(), true),
         }
     }
 
     fn backspace(&mut self) -> Snapshot {
         if self.composing() {
-            self.pattern.pop();
+            if self.cursor == 0 {
+                return self.snapshot(Text::new(), true);
+            }
+            self.cursor -= 1;
+            self.pattern.remove(self.cursor);
+            // 分词 separates nothing at the start nor beside another
+            let separates = |c: Option<&u16>| c == Some(&StrokeKeys::SEPARATOR);
+            let after = separates(self.pattern.get(self.cursor));
+            if after && (self.cursor == 0 || separates(self.pattern.get(self.cursor - 1))) {
+                self.pattern.remove(self.cursor);
+            }
             if self.pattern.is_empty() {
                 // the rest deleted: what is typed next is no part of that word
                 self.split.clear();
@@ -333,6 +347,12 @@ impl<'d> StrokeSession<'d> {
         self.record(|j, r| j.backspace(r));
         self.predictions.deleted();
         self.unoffer(false)
+    }
+
+    // as a table's: what is listed is what all of it is, wherever the cursor
+    fn move_cursor(&mut self, to: usize) -> Snapshot {
+        self.cursor = to.min(self.pattern.len());
+        self.snapshot(Text::new(), self.composing())
     }
 
     fn select(&mut self, index: i32) -> Snapshot {
@@ -393,10 +413,8 @@ impl<'d> StrokeSession<'d> {
         if !self.composing() && typed == StrokeKeys::SEPARATOR {
             return self.idle_commit(&[IDLE_SPLIT]);
         }
-        // a second 分词 in a row, or one past the longest word: nothing to split
-        if typed == StrokeKeys::SEPARATOR
-            && (self.pattern.last() == Some(&StrokeKeys::SEPARATOR) || self.parts() >= MAX_LENGTH)
-        {
+        // a 分词 first or beside another, or one past the longest word: nothing to split
+        if typed == StrokeKeys::SEPARATOR && (!self.splits_here() || self.parts() >= MAX_LENGTH) {
             return self.snapshot(Text::new(), true);
         }
         self.predictions.unoffer();
@@ -404,8 +422,14 @@ impl<'d> StrokeSession<'d> {
             // what was typed just before can be recalled by this very word
             self.end_run();
         }
-        self.pattern.push(typed);
+        self.pattern.insert(self.cursor, typed);
+        self.cursor += 1;
         self.update()
+    }
+
+    fn splits_here(&self) -> bool {
+        let separates = |c: Option<&u16>| c == Some(&StrokeKeys::SEPARATOR);
+        self.cursor > 0 && !separates(self.pattern.get(self.cursor - 1)) && !separates(self.pattern.get(self.cursor))
     }
 
     fn parts(&self) -> usize {
@@ -555,6 +579,7 @@ impl<'d> StrokeSession<'d> {
         // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
         if rest {
             self.pattern.drain(..=cut.expect("a separator"));
+            self.cursor = self.pattern.len();
             self.update();
             return self.snapshot(item.text, true);
         }
@@ -855,6 +880,7 @@ impl<'d> StrokeSession<'d> {
 
     fn clear(&mut self) {
         self.pattern.clear();
+        self.cursor = 0;
         self.split.clear();
         *self.spans.get_mut() = Spans::default();
         self.found.clear();
@@ -891,6 +917,8 @@ impl<'d> StrokeSession<'d> {
         s.actionable = predicting || self.composing();
         s.total = all.len() as i32;
         s.first = self.pager.from();
+        // a shape is a key, so the places are the keys'
+        s.cursor = if self.cursor < self.pattern.len() { self.cursor as i32 } else { -1 };
         s
     }
 }
