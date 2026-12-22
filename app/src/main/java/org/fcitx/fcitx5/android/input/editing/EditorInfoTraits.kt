@@ -60,5 +60,6 @@ fun EditorInfo.toEditorTraits(ownPackage: String? = null): EditorTraits {
         isShortMessage = type == InputType.TYPE_CLASS_TEXT && variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
         isPlainText = type == InputType.TYPE_CLASS_TEXT && !isUri && !isEmail && !isPassword,
         noSuggestions = type == InputType.TYPE_CLASS_TEXT && inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0,
+        takesContent = !contentMimeTypes.isNullOrEmpty(),
     )
 }

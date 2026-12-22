@@ -176,6 +176,7 @@ class KeyboardHarness(
         fieldId: Int = 0,
         terminal: Boolean = false,
         sends: Boolean = false,
+        contentMimeTypes: Array<String>? = null,
         prefill: (EditText) -> Unit = {},
     ): KeyboardHarness {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().also { activities += it }.get()
@@ -245,6 +246,7 @@ class KeyboardHarness(
             override fun performContextMenuAction(id: Int) = open && !terminal && super.performContextMenuAction(id)
         }
         if (terminal) info.inputType = InputType.TYPE_NULL
+        info.contentMimeTypes = contentMimeTypes
         if (sends) info.imeOptions = info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
         this.info = info
         connection = ic

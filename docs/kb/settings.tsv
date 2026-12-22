@@ -96,7 +96,7 @@ SETTING	pref:StrokeMode	笔画筛选方式	画的笔画对第一个字的笔顺�
 VALUE	value:StrokeMode=Head	首字笔顺		通用输入 › 所有输入法 › 笔画筛选方式	
 VALUE	value:StrokeMode=PerChar	逐字（每字一笔）		通用输入 › 所有输入法 › 笔画筛选方式	
 SETTING	pref:auto_pairs	括号和引号成对输入，光标停在中间		通用输入 › 所有输入法	
-SETTING	pref:enter_sends	回车键直接发送	只管回车本来是换行的多行框。框自己带「发送」的（短信）和 QQ 的聊天框：回车直接发送，键上显示「发送」。微信和短消息类型的框：回车当成实体键盘的回车发过去，应用认它就发送，不认照样换行（键上还是回车）。要换行就长按回车；打着拼音时第一下回车照旧把字母上屏	通用输入 › 所有输入法	
+SETTING	pref:enter_sends	回车键直接发送	只管回车本来是换行的多行框。框自己带「发送」的（短信）和 QQ、微信、Telegram 的聊天框：回车直接发送，键上显示「发送」。短消息类型的框：回车当成实体键盘的回车发过去，应用认它就发送，不认照样换行（键上还是回车）。要换行就长按回车；打着拼音时第一下回车照旧把字母上屏	通用输入 › 所有输入法	
 SETTING	pref:addresses	网址和邮箱	网址框、邮箱框里候选栏给的建议	通用输入 › 所有输入法	
 SETTING	pref:handwriting_pause	停笔多久算写完一个字	停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长	通用输入 › 手写	
 VALUE	value:handwriting_pause=Fastest	很短（0.3 秒）		通用输入 › 手写 › 停笔多久算写完一个字	

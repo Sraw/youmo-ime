@@ -55,7 +55,7 @@ class ReturnKeyDrawableComponent :
             else -> null
         }
 
-        /** [enterSends]: 回车键直接发送 on, whose sure send (declared, or QQ's chat box's) the key shows over a new line; a hardware Return may still type one, so not that. */
+        /** [enterSends]: 回车键直接发送 on, whose sure send (declared, or a known chat box's) the key shows over a new line; a hardware Return may still type one, so not that. */
         fun appearanceFromEditorInfo(info: EditorInfo, enterSends: Boolean = false): ReturnKeyAppearance {
             val traits = info.toEditorTraits()
             val send = if (enterSends) RustEditing.returnSends(traits, info.packageName.orEmpty()) else null
