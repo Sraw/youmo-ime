@@ -816,6 +816,45 @@ class JvmTest(unittest.TestCase):
                     self.assertEqual(1, uat.cmd_ios_unit(SimpleNamespace(xcresult=[bundle])))
                 self.assertIn(said, err.getvalue())
 
+    # a run's file is committed: whose machine it was and where its checkout lies are not for everyone
+    def test_a_record_names_no_path_of_this_machine(self):
+        for said, kept in ((f"（{uat.HARMONY_RESULTS}）；", "（harmony/entry/build/harness-results.tsv）；"),
+                           ("没有 /Users/me/workspace/youmo-ime-rel/dev/uat-out/voice-clips/yao.wav：先跑",
+                            "没有 dev/uat-out/voice-clips/yao.wav：先跑"),
+                           ("`~/workspace/youmo-ime-x/dev/uat-out/r/results.json`", "`dev/uat-out/r/results.json`"),
+                           ("/home/me/workspace/youmo-050/merge/dev/a", "dev/a"),
+                           ("/home/me/other/a.txt", "~/other/a.txt"),
+                           ("/private/tmp/claude-1/-Users-me/ab-12/scratchpad/q/。", "<tmp>/q/。"),
+                           ("拷到 /sdcard/Download/a.txt、files/home/cap", "拷到 /sdcard/Download/a.txt、files/home/cap")):
+            self.assertEqual(kept, uat.no_local_paths(said))
+        path = os.path.join(self.tmp.name, "run.md")
+        uat.write_record(path, "/Users/me/x/y\n")
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual("~/x/y\n", f.read())
+
+    # each command that writes under uat/runs goes through write_record
+    def test_harmony_units_record_says_where_the_results_were_from_the_repos_root(self):
+        now = uat.subprocess.run(["git", "-C", uat.REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        repo = os.path.join(self.tmp.name, "home", "me", "youmo")
+        results = os.path.join(repo, "harmony", "harness-results.tsv")
+        for d in (os.path.dirname(results), os.path.join(repo, "uat", "runs")):
+            os.makedirs(d)
+        with open(results, "w", encoding="utf-8") as f:
+            f.write(f"# {now}\nSwipesHarness/space\t通过\t\n")
+        cases = {"KB-150": SimpleNamespace(id="KB-150", needs="harmonyunit:x", platforms=("harmony",))}
+        ran = SimpleNamespace(stdout=now)
+        with mock.patch.object(uat, "load_scripts", lambda *a, **k: None), mock.patch.dict(uat.CASES, cases, clear=True), \
+                mock.patch.object(uat, "harmony_uat_tests", lambda roots: {"KB-150": [("SwipesHarness", "space")]}), \
+                mock.patch.object(uat, "REPO", repo), mock.patch.object(uat.subprocess, "run", lambda *a, **k: ran), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, uat.cmd_harmony_unit(SimpleNamespace(results=results)))
+        runs = os.listdir(os.path.join(repo, "uat", "runs"))
+        self.assertEqual(1, len(runs))
+        with open(os.path.join(repo, "uat", "runs", runs[0]), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("（harmony/harness-results.tsv）", text)
+        self.assertNotIn(self.tmp.name, text)
+
     def test_xcresults_tests_are_read_by_suite_and_method(self):
         doc = {"testNodes": [{"nodeType": "Test Plan", "name": "Youmo", "children": [
             {"nodeType": "Unit test bundle", "name": "YoumoHarnessTests", "children": [

@@ -152,7 +152,7 @@ GB = 1 << 30
 RESERVE = 2 * GB
 HEAVY_JOB = 7 * GB
 EMU_BUDGET = int(float(os.environ.get("UAT_EMU_GB", "5")) * GB)
-HEAVY_SLOTS = "/private/tmp/claude-501/youmo-heavy"
+HEAVY_SLOTS = f"/private/tmp/claude-{os.getuid()}/youmo-heavy"
 
 
 def device_count(free, heavy_jobs, budget=EMU_BUDGET, cap=None, ports=16):
@@ -3901,6 +3901,26 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
+# a checkout of this repo or another project's under a home directory, a session's temporary directory, any other home
+LOCAL_PATHS = [(re.compile(r"(?:(?:/Users|/home)/[^/\s]+|~)/workspace/youmo-(?:ime[^/\s`，；。）)]*|050(?:/merge)?)(?:/|(?=[\s`，；。）)]|$))"), ""),
+               (re.compile(r"(?:/private)?/tmp/claude-\d+/(?:[^/\s`]+/)*scratchpad/"), "<tmp>/"),
+               (re.compile(r"(?:/private)?/tmp/claude-\d+/"), "<tmp>/"),
+               (re.compile(r"(?:/Users|/home)/[^/\s]+(?=/)"), "~")]
+
+
+def no_local_paths(text):
+    """[text] as a record in git may have it: paths from the repo's root, none that names this machine's user or directories"""
+    text = text.replace(REPO + os.sep, "")
+    for pattern, by in LOCAL_PATHS:
+        text = pattern.sub(by, text)
+    return text
+
+
+def write_record(path, text):
+    """a run's file under uat/runs, which is committed"""
+    write_atomic(path, no_local_paths(text))
+
+
 class Run:
     """one run per date and version: a rerun of some cases replaces only their results and shots"""
 
@@ -4320,7 +4340,7 @@ def write_results(run, cases, version, ports, wall, sheets, voice=True):
              f"- 图：`dev/uat-out/{run.name}/`（{len(sheets)} 张拼图）；待看图的看过拼图后用 `uat.py mark` 改",
              ""] + table(run.results)
     run.save()
-    write_atomic(p, "\n".join(lines) + "\n")
+    write_record(p, "\n".join(lines) + "\n")
     return p
 
 
@@ -4343,7 +4363,7 @@ def mark(run_name, cid, state, note):
     here = sum(1 for v in res.values() if v[0] != "在别处跑")
     head = [re.sub(r"共 \d+ 条：.*", lambda m: f"共 {here} 条：" + counts_text(res), ln) if ln.startswith("- 跑法：") else ln
             for ln in head]
-    write_atomic(p, "\n".join(head + table(res)) + "\n")
+    write_record(p, "\n".join(head + table(res)) + "\n")
     print(f"{cid} {state}")
 
 
@@ -4434,7 +4454,7 @@ def matrix(cases, runs, name):
         head.append(f"| {c.id} | " + " | ".join(cells[(c.id, p)][1].replace("|", "/").replace(chr(10), " ")
                                                 for p in PLATFORMS) + " |")
     md = os.path.join(UAT, "runs", f"{name}.md")
-    write_atomic(md, "\n".join(head) + "\n")
+    write_record(md, "\n".join(head) + "\n")
     out = os.path.join(OUT, name)
     os.makedirs(out, exist_ok=True)
     tsv = os.path.join(out, "matrix.tsv")
@@ -5429,7 +5449,7 @@ def cmd_jvm(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) and not problems else 1
 
@@ -5507,7 +5527,7 @@ def cmd_harmony_unit(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) else 1
 
@@ -5555,7 +5575,7 @@ def cmd_ios_unit(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) else 1
 
