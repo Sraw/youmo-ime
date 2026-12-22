@@ -72,12 +72,12 @@
     /**
      * [d] with fromPicture's colours of [samples] in each version it has, each worked out for its own (light, dark).
      * A theme of one version: a dark-only one's for dark (R25 web-4: its one block is what the app reads for dark),
-     * a light one's as [dark] says (null: as the picture is).
+     * a light one's as [dark] says (null: as the picture is). [darkSamples]: the dark version's own picture's.
      */
-    fromPictureAll: (d, samples, dark = null) => {
+    fromPictureAll: (d, samples, dark = null, darkSamples = samples) => {
       let xml = d.xml;
       const vs = F.variants(xml);
-      for (const v of vs) for (const [n, c] of Object.entries(fromPicture(samples, vs.length > 1 || v === 'dark' ? v === 'dark' : dark))) xml = F.setColor(xml, n, c, v);
+      for (const v of vs) for (const [n, c] of Object.entries(fromPicture(v === 'dark' ? darkSamples : samples, vs.length > 1 || v === 'dark' ? v === 'dark' : dark))) xml = F.setColor(xml, n, c, v);
       return panels.next(d, xml);
     },
     fromPicture, contrast,
@@ -98,8 +98,8 @@
     );
     const pictureButton = h('button', { type: 'button', textContent: '从背景图取色', disabled: !F.picture(d.xml), on: { click: async () => {
       const samples = await api.pictureSamples();
-      if (!samples || !samples.length) { api.toast('背景图还没读进来'); return; }
-      api.apply((x) => ops.fromPictureAll(x, samples));
+      if (!samples) { api.toast('背景图还没读进来'); return; }
+      api.apply((x) => ops.fromPictureAll(x, samples.light, null, samples.dark));
       api.toast('已按背景图重算按键和文字的颜色（可撤销）');
     } } });
     el.append(h('p', {}, pictureButton));

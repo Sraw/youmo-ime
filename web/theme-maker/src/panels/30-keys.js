@@ -211,7 +211,7 @@
       const patch = (p) => { const c = now(); if (c.kind === 'image') set(Object.assign({}, c, p)); };
       const files = ops.keyImages(api.doc());
       out.append(row('图片', select(files.concat(files.includes(f.file) ? [] : [f.file]).map((n) => [n, n]), f.file, (file) => patch({ file }))));
-      out.append(row('四角不拉伸', ...['上', '右', '下', '左'].map((side, k) => number(f.insets[k], (v) => { const c = now(); if (c.kind !== 'image') return; const ins = c.insets.slice(); ins[k] = v ?? 0; patch({ insets: ins }); }, { min: 0, max: 9999, unit: 'px ' + side }))));
+      out.append(row('四角不拉伸', ...['左', '上', '右', '下'].map((side, k) => number(f.insets[k], (v) => { const c = now(); if (c.kind !== 'image') return; const ins = c.insets.slice(); ins[k] = v ?? 0; patch({ insets: ins }); }, { min: 0, max: 9999, unit: 'px ' + side }))));
       out.append(row('图片密度', number(f.scale, (v) => patch({ scale: v ?? 1 }), { min: 1, max: 8, unit: '倍（像素每 dp）' })));
       out.append(row('图片没有时的颜色', color(f.fallback, (v) => patch({ fallback: v }), F)));
     }
@@ -312,6 +312,8 @@
     el.append(row('形状', select([['', '不设'], ['rect', '方块'], ['circle', '圆'], ['bar', '条']], val('shape') || '', (v) => set('shape')(v || null))));
     el.append(row('按下效果', select([['', '不设'], ['tint', '变色'], ['ripple', '涟漪'], ['face', '换面']], val('press') || '', (v) => set('press')(v || null))));
     el.append(row('按下时盖的颜色', color(val('overlay'), set('overlay'), F), clear(set('overlay'))));
+    // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
+    for (const e of el.children) e.dataset.key = sel;
     sourcesTable(el, api, '');
   }
 

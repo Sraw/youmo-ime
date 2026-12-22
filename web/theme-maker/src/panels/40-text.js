@@ -210,6 +210,8 @@
       if (one) el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
       el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看 return-icon-…，没写才用这里的。要 0.6.3 以上的输入法。' }));
     }
+    // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
+    for (const e of el.children) e.dataset.key = sel;
     keys.sourcesTable(el, api, chosen.part);
 
     el.append(h('h3', { textContent: '换图标（SVG、PNG、WebP，按名字）' }));

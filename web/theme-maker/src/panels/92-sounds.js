@@ -93,7 +93,12 @@
           // the message naming the file); an MP3's note shows under its row once the panel is drawn again
           api.apply((x) => ops.setSound(x, api.engine, key, f.name, picked));
         } } }) : null,
-        bytes ? h('button', { type: 'button', textContent: '试听', on: { click: () => listen(api, bytes) } }) : null,
+        bytes ? h('button', { type: 'button', textContent: '试听', on: { click: () => {
+          // the sound as it is now: this button stays when another file takes the place of [bytes]
+          const now = api.doc();
+          const sound = now.files[F.sounds(now.xml)[key]];
+          if (sound) listen(api, sound);
+        } } }) : null,
         file ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.removeSound(x, key)) } }) : null));
       if (r && r.ok && r.info.format === 'mp3') el.append(h('p', { className: 'muted', textContent: '（' + label + '）' + MP3_NOTE }));
     }
