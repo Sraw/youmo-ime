@@ -24,5 +24,7 @@
     { id: 'menu-disabled', title: '菜单里不能选的', select: 'menu:disabled', props: [face[1]] },
   ];
 
+  for (const p of PARTS) p.shows = { show: p.id === 'preview' ? 'preview' : p.id.startsWith('menu') ? 'menu' : 'keys' };
+
   panels.widgetTab({ id: 'popup', label: '弹出', parts: PARTS });
 })(typeof window !== 'undefined' ? window : globalThis);

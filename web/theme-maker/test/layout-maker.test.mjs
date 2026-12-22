@@ -256,8 +256,293 @@ test('保存: errors keep it from being saved; else min-app written as the check
   const twice = { checkLayout: () => (++calls === 1 ? { errors: [], warnings: [], minApp: '0.6.1' } : { errors: [{ line: 3, key: 'read', args: ['bad'] }], warnings: [] }) };
   const r = LM.saveCheck(twice, xml, FORMAT.version, null);
   assert.equal(calls, 2);
-  assert.deepEqual(r.errors, [{ level: 'error', line: 3, message: '写进 min-app 以后：读不进来：bad' }]);
+  assert.deepEqual(r.errors, [{ level: 'error', line: 3, message: '写进 min-app 以后：App 读不懂这里：bad', key: 'read' }]);
   assert.equal(r.xml, xml);
+});
+
+test('what is wrong is said in Chinese, with where it is and one mistake once', () => {
+  const q = fresh('qwerty');
+  const seen = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems);
+  const errors = (xml) => seen(xml).filter((p) => p.level === 'error');
+  const key = (a) => q.replace('<key id="q" ', '<key id="q" ' + a + ' ');
+  const first = (a) => q.replace('<key id="q"', a + '<key id="q"');
+  const last = (a) => q.replace('</keyboard>', a + '</keyboard>');
+  const broken = {
+    'width="abc" ': [key('width="abc"'), /^「宽度」写成了「abc」：要写 0–100 的数，或 fill（占满）$/, 'width'],
+    'an attribute unknown': [key('colour="1"'), /^没有 colour= 这种写法/],
+    'given twice': [key('width="1" width="2"'), /width= 写了两次/],
+    'no quotes': [key('a=b'), /要放在英文双引号/],
+    'a tag unknown': [first('<nope/>'), /不能放 <nope>/],
+    'text in a row': [first('hi'), /多了文字「hi」/],
+    'an id with a space': [first('<key id="a b" label="x" send="x"/>'), /「a b」：要 1–32 个字符/],
+    'no id': [first('<key label="x" send="x"/>'), /^少了 id= /],
+    'an icon unread': [first('<key id="z1" icon="globe"/>'), /「读屏念」/, 'a11y'],
+    'an id twice': [first('<key id="w" label="x" send="x"/>'), /两个键的 id 都是「w」/],
+    'an action unknown': [first('<key id="z1" label="a" send="hello:x"/>'), /没有这个动作/, 'send'],
+    'a condition unknown': [first('<key id="z1" label="x" send="x" when="foo"/>'), /「foo」不认识/],
+    'letters twice': [first('<key id="z1" label="x" letters="aab"/>'), /「aab」里有重复/, 'letters'],
+    'rows past the end': [first('<key id="z1" label="x" send="x" rows="9"/>'), /从这里往下只有 4 行/, 'rows'],
+    'the end lost': [q.replace('</keyboard>', ''), /<keyboard> 没有结束/],
+    'a row not closed': [q.replace('</row>', ''), /<row> 没有结束/],
+    'no rows': [q.replace(/<row[\s\S]*<\/row>/, ''), /加一行/],
+    'an empty row': [last('<row/>'), /这一行是空的/],
+    'a height': [last('<row height="9"><gap/></row>'), /^「行高」写成了「9」：要写大于 0、不超过 4 的数$/, 'height'],
+    'nothing shown': [last('<row><gap when="landscape"/></row>'), /一个键都不显示/],
+    'a family unknown': [LM.setKeyboard(q, 'family', 'foo'), /^「种类」写成了「foo」：只能是 letters、/, 'family'],
+    'no id of its own': [LM.setKeyboard(q, 'id', null), /少了 id=/, 'id'],
+    'nothing at all': ['', /没有内容/],
+    'another root': ['<a/>', /这不是键盘布局/],
+    'an ampersand': [first('<key id="z1" label="x&y" send="x"/>'), /&amp;/],
+  };
+  for (const [what, [xml, says, attr]] of Object.entries(broken)) {
+    const list = errors(xml);
+    const told = list.filter((p) => says.test(p.message));
+    assert.equal(told.length, 1, what + ': ' + JSON.stringify(list));
+    if (attr) assert.equal(told[0].attr, attr, what);
+    // no sentence of the engine's left: no two English words running, but names the form and the format have
+    for (const p of list) assert.doesNotMatch(p.message.replace(/「[^」]*」|<[^>]*>/g, ''), /[a-z]{2,} [a-z]{2,}/i, what + ': ' + p.message);
+    assert.doesNotMatch(JSON.stringify(list), /App 读不懂/, what);
+  }
+  // too wide: said once, at its widest key, by the row's own number; narrowed so that it fits, a filling key left room
+  const wide = key('width="4"');
+  const [w, ...more] = errors(wide);
+  assert.deepEqual(more, []);
+  assert.deepEqual([w.where, w.row, w.at, w.attr], ['第 1 行', 0, { row: 0, index: 0 }, 'width']);
+  assert.match(w.message, /宽 13，这一行只有 10/);
+  assert.deepEqual(errors(LE.fitRow(wide, 0, w.over)), []);
+  const bottom = LE.parse(q).rows.length - 1;
+  const crowded = LE.setAttrs(q, { row: bottom, index: 0 }, { width: '12' });
+  const c = errors(crowded).find((p) => p.kind === 'wide');
+  assert.deepEqual(errors(LE.fitRow(crowded, c.row, c.over)), []);
+  // where it fails only on some screens, those are named in words
+  assert.equal(LM.whereWords('360dp'), '');
+  assert.equal(LM.whereWords('800dp turned split'), '800 宽的屏幕、横着、分体');
+  assert.equal(LM.whereWords('360dp shuangpin(MS) field=url'), '微软双拼、网址框');
+});
+
+const source = (id) => E.layoutSource(id);
+const faults = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error' && !['wide', 'halves'].includes(p.kind));
+
+test('a key copied is another key: its id and name free, right of it, whatever the board', () => {
+  for (const base of FORMAT.bases) {
+    const xml = LM.fromBuiltin(E, base, 'mine', '我的');
+    for (const r of LE.parse(xml).rows) {
+      for (const c of r.cells) {
+        const out = LE.duplicate(xml, { row: c.row, index: c.index }, source);
+        if (c.name === 'slot') { assert.equal(out.xml, xml); continue; }
+        const [was, now] = [0, 1].map((n) => LE.cellAt(LE.parse(out.xml), { row: c.row, index: c.index + n }));
+        assert.equal(was.a.id, c.a.id);
+        if (c.name === 'key') assert.notEqual(now.a.id, c.a.id);
+        assert.equal(now.a.send, c.a.send);
+        if (/\//.test(c.a.shortcut || '')) assert.equal(now.a.shortcut, 'mine/' + now.a.id);
+        // names, ids and families stay ones the app reads: only its width may be too much
+        const bad = faults(LE.setAttrs(LE.setAttrs(out.xml, { row: c.row, index: c.index }, { width: '0.1' }), out.at, { width: '0.1' })).filter((p) => p.kind !== 'reach');
+        assert.deepEqual(bad, [], base + ' ' + c.a.id);
+      }
+    }
+  }
+});
+
+test('a row copied: as wide, its keys their own, a slot a gap', () => {
+  const q = fresh('qwerty');
+  const out = LE.duplicateRow(q, 0, source);
+  const p = LE.parse(out);
+  assert.equal(p.rows.length, LE.parse(q).rows.length + 1);
+  assert.deepEqual([p.rows[1].a.split, p.rows[1].cells.length], ['halves', 10]);
+  assert.deepEqual(p.rows[1].cells.map((c) => c.a.send).join(''), 'qwertyuiop');
+  assert.equal(p.rows[1].cells[0].a.id, 'q-2');
+  assert.deepEqual(faults(out), []);
+  const n = fresh('number');
+  const withSlot = LE.parse(n).rows.find((r) => r.cells.some((c) => c.name === 'slot'));
+  const copy = LE.parse(LE.duplicateRow(n, withSlot.index, source)).rows[withSlot.index + 1];
+  assert.equal(copy.cells.length, withSlot.cells.length);
+  assert.ok(copy.cells.every((c) => c.name !== 'slot'));
+});
+
+test('a merged key taken apart: the letters as they were, the board a letters board again', () => {
+  const q = fresh('qwerty');
+  const merged = LE.merge(q, [{ row: 0, index: 1 }, { row: 0, index: 2 }], source);
+  const again = LE.merge(merged.xml, [{ row: 1, index: 0 }], source);
+  assert.ok(again.error);
+  const apart = LE.takeApart(merged.xml, merged.at, source);
+  assert.equal(apart.letters, true);
+  const cells = (xml) => LE.parse(xml).rows.map((r) => r.cells.map((c) => [c.a.id, c.a.label, c.a.send, c.a.letters, c.a.width, c.a.shortcut].join('|')));
+  assert.deepEqual(cells(apart.xml), cells(q));
+  assert.equal(LM.info(apart.xml).family, 'letters');
+  assert.deepEqual(faults(apart.xml), []);
+  // another group left: a group board still
+  const k = fresh('k18');
+  const at = LE.parse(k).rows.flatMap((r) => r.cells).find((c) => (c.a.letters || '').length === 2);
+  const one = LE.takeApart(k, { row: at.row, index: at.index }, source);
+  assert.equal(one.letters, false);
+  assert.equal(LM.info(one.xml).family, 'grouped');
+  assert.deepEqual(faults(one.xml), []);
+  assert.equal(LE.takeApart(q, { row: 0, index: 0 }, source).error, '只有两个以上字母的分组键能拆开');
+});
+
+test('a long-press list keeps an item with a space in it, and quotes', () => {
+  for (const items of [['，', '。'], ['Hi there', '好 的'], ['"'], ['"', 'a', '"'], ['say "hi"', '"a b"'], ['“', '\'']]) {
+    assert.deepEqual(LE.listItems(LE.listText(items)), items);
+  }
+  assert.equal(LE.listText(['，', '"', '。']), '， " 。');
+  assert.deepEqual(LE.listItems('， "Hi there"  。 "半'), ['，', 'Hi there', '。', '"半']);
+  const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" label="x" send="x"/>');
+  const with2 = LE.setPopup(q, { row: 0, index: 0 }, LE.listItems('"Hi there" 。'));
+  assert.deepEqual(LE.popupOf(with2, { row: 0, index: 0 }).items.map((x) => x.text), ['Hi there', '。']);
+});
+
+test('from blank: an empty letters board the app takes, the first key in the gap\'s place', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的键盘');
+  assert.deepEqual([LM.info(xml).id, LM.info(xml).name, LM.info(xml).family, LM.info(xml).basedOn], ['mine', '我的键盘', 'letters', 'qwerty']);
+  assert.deepEqual(faults(LE.insert(xml, { row: 0, index: 0 }, LE.letterKey(xml, 'q', source))), []);
+  assert.deepEqual(LM.suggested('blank', FORMAT), { id: 'my-layout', name: '我的键盘' });
+});
+
+test('the preview types with every input method the page offers, a table\'s as the app sets its keyboard up', () => {
+  const q = fresh('qwerty');
+  const ids = (ime, xml = q, more = {}) => {
+    const r = LM.check(E, xml, { ...LM.ENV, ime, ...more }, material, fixed, FORMAT.version);
+    assert.ok(r.scene, ime);
+    return r.scene.json();
+  };
+  for (const i of LM.IMES) ids(i.id);
+  assert.deepEqual(['五笔', '五笔拼音', '仓颉', '二笔', '自然码（形码）', '双拼（乱序17）', '注音'].filter((l) => !LM.IMES.some((x) => x.label === l)), []);
+  const labels = (j) => JSON.stringify(j.keys);
+  assert.match(labels(ids('cangjie')), /日/);
+  assert.doesNotMatch(labels(ids('wubi')), /日/);
+  assert.notEqual(labels(ids('wubi')), labels(ids('erbi')));
+  assert.notEqual(labels(ids('pinyin', q, { composing: true })), labels(ids('pinyin')));
+  assert.equal(LM.restoreEnv({ ime: 'cangjie', composing: true }, []).ime, 'cangjie');
+  assert.equal(LM.restoreEnv({ composing: 1 }, []).composing, false);
+});
+
+test('a condition in words, every one the app\'s boards use', () => {
+  assert.equal(LM.whenWords('field=url|email'), '在网址框或邮箱框里时');
+  assert.equal(LM.whenWords('!ime=english', 'nine'), '除了输入法是英文时');
+  // the app tells no board but the nine keys of 英文
+  assert.match(LM.whenWords('ime=english', 'letters'), /哪个时候都不出现/);
+  assert.match(LM.whenWords('!ime=english', 'letters'), /任何时候/);
+  assert.match(LM.whenWords('scheme=MS', 'letters'), /哪个时候都不出现/);
+  for (const odd of ['__proto__=a', 'constructor', 'ime=constructor', 'field=toString']) assert.equal(typeof LM.whenWords(odd), 'string');
+  assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是用 ; 键的双拼（如微软）时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
+  for (const base of FORMAT.bases) {
+    for (const m of source(base).matchAll(/ when="([^"]*)"/g)) assert.doesNotMatch(LM.whenWords(m[1]), /满足/, m[1]);
+  }
+});
+
+test('the preview tells a board of the input method as the app does', () => {
+  const input = (ime, family, more = {}) => LM.envJson(E, { ...LM.ENV, ime, ...more }, family, null).input;
+  assert.deepEqual(['pinyin', 'shuangpin', 'shuangpin-ms', 'luan17', 'zhuyin', 'english', 'wubi'].map((i) => input(i, 'letters').ime), ['pinyin', 'pinyin', 'shuangpin', 'pinyin', 'pinyin', 'pinyin', 'table']);
+  assert.deepEqual(['pinyin', 'shuangpin-ms', 'english'].map((i) => input(i, 'nine').ime), ['pinyin', 'pinyin', 'english']);
+  assert.equal(input('english', 'letters', { composing: true }).composing, undefined);
+  assert.equal(input('english', 'nine', { composing: true }).composing, undefined);
+  assert.equal(input('pinyin', 'letters', { composing: true }).composing, true);
+  // ⇧ stays while an English word is typed
+  const ids = LM.check(E, fresh('qwerty'), { ...LM.ENV, ime: 'english', composing: true }, material, fixed, FORMAT.version).scene.json().keys.map((k) => k.id);
+  assert.ok(ids.includes('shift') && !ids.includes('apostrophe'));
+});
+
+test('a line with more than one key or row on it names none', () => {
+  const q = fresh('qwerty');
+  const one = q.replace(/(<key id="e"[^]*?<\/key>)\s*/, '<key id="e" label="e" send="e"/>').replace('<key id="r"', '<key id="r" width="0dp"');
+  const at = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'));
+  const [p] = at(one);
+  assert.ok(p.line && !p.at && !p.where, JSON.stringify(p));
+  const rows = LE.parse(q).rows;
+  const [first, second] = rows.map((r) => q.slice(r.start, r.end).replace(/\n\s*/g, ''));
+  const flat = q.slice(0, rows[0].start) + first + second.replace('<key id="a"', '<key id="a" width="6"') + q.slice(rows[1].end);
+  const wide = at(flat).find((x) => x.kind === 'wide');
+  assert.ok(wide && wide.row === undefined && !wide.at, JSON.stringify(wide));
+  // one row to the line: the row itself is certain, its keys are not
+  const alone = q.slice(0, rows[0].start) + first.replace('<key id="q"', '<key id="q" width="6"') + q.slice(rows[0].end);
+  assert.equal(at(alone).find((x) => x.kind === 'wide').row, 0);
+});
+
+test('a row copied takes its own <defaults>; a group taken apart keeps to its room and its when=', () => {
+  const q = fresh('qwerty');
+  const own = q.replace('<row split="halves">', '<row split="halves">\n    <defaults width="0.8" text-size="30"/>');
+  const copy = LE.duplicateRow(own, 0, source);
+  const rows = LE.parse(copy).rows;
+  assert.equal((copy.slice(rows[1].start, rows[1].end).match(/<defaults width="0.8" text-size="30"\/>/g) || []).length, 1);
+  assert.equal(LE.widthOf(copy, LE.parse(copy), rows[1].cells[0]), '0.8');
+  assert.deepEqual(faults(copy), []);
+  const three = LE.merge(q, [{ row: 0, index: 0 }, { row: 0, index: 1 }, { row: 0, index: 2 }], source);
+  const two = LE.setAttrs(LE.setAttrs(three.xml, three.at, { width: '2', when: '!split' }), { row: 0, index: 1 }, { width: '2' });
+  const apart = LE.takeApart(two, three.at, source);
+  const cells = LE.parse(apart.xml).rows[0].cells.slice(0, 3);
+  assert.deepEqual(cells.map((c) => [c.a.width, c.a.when]), [['0.66', '!split'], ['0.66', '!split'], ['0.66', '!split']]);
+  assert.deepEqual(LM.check(E, apart.xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'), []);
+});
+
+test('a 字符键 types what was entered, Chinese or English', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
+  const keyOf = (out, ime) => LM.check(E, out, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1');
+  // sent as a key a half-width sign may come out as another, or a digit pick a candidate; a Chinese mark may not
+  for (const [text, send, face = text] of [['，', '，'], ['。', '。'], ['？', '？'], ['【', '【'], [',', 'commit:,'], ['.', 'commit:.'], ['?', 'commit:?'], ['[', 'commit:['], ['#', 'commit:#'], ['1', 'commit:1'],
+    // the app changes the case of a letter sent as a key
+    ['É', 'commit:É'], ['é', 'commit:é'], ['Я', 'commit:Я'], ['ß', 'commit:ß'], ['中', '中'], ['ㄅ', 'ㄅ'],
+    // a face of { or } is a binding's: the full-width one stands for it, what is typed is as entered
+    ['{', 'commit:{', '｛'], ['}', 'commit:}', '｝'], ['{shift}', 'commit:{shift}', '｛shift｝']]) {
+    const key = LE.charKey(xml, text, source);
+    assert.doesNotMatch(key, /punct/, text);
+    const out = LE.insert(xml, { row: 0, index: 0 }, key);
+    for (const ime of ['pinyin', 'english']) {
+      const k = keyOf(out, ime);
+      assert.deepEqual([k.label, k.actions.send], [face, send], text + ' ' + ime);
+    }
+    assert.deepEqual(faults(out), []);
+  }
+});
+
+test('a mark changing with Chinese and English is asked for; what a file has is told as it is', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
+  const turned = LE.insert(xml, { row: 0, index: 0 }, '<key id="c1" label="{punct:?}" send="?" shortcut="mine/c1"/>');
+  assert.deepEqual(LE.parse(turned).rows[0].cells[0].a.label, LE.FOLLOWS('?').label);
+  const face = (ime) => LM.check(E, turned, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1').label;
+  assert.deepEqual([face('pinyin'), face('english')], ['？', '?']);
+  const how = (label, send) => { const m = LE.markKey({ label, send }); return m && [m.mark, m.zh, m.how]; };
+  assert.deepEqual(how('{punct:?}', '?'), ['?', '？', 'follows']);
+  assert.deepEqual(how('？', '？'), ['?', '？', 'fixed']);
+  assert.deepEqual(how('?', 'commit:?'), ['?', '？', 'fixed']);
+  assert.deepEqual(how('，', 'commit:，'), [',', '，', 'fixed']);
+  // its face still, what it types turned
+  assert.deepEqual(how(',', ','), [',', '，', 'face']);
+  // 二笔 types with [; quotes, ; and ' do more while pinyin is typed
+  for (const text of ['[', ']', '【', '】', '#', "'", ';', '、', '“', '您好']) assert.equal(LE.markKey({ label: text, send: text }), null, text);
+});
+
+test('the keys to add have names of their own, none of them an id', () => {
+  for (const base of FORMAT.bases) {
+    const labels = LE.functionKeys([source(base), ...LE.parse(source(base)).includes.map((x) => source(x.a.src))]).map((f) => f.label);
+    // 注音九键 has two ，: its own slot and the bottom row's
+    assert.equal(new Set(labels).size, labels.length - (base === 'zhuyin-nine' ? 1 : 0), base + ' ' + labels);
+    for (const l of labels) assert.doesNotMatch(l, /^[a-z][a-z0-9-]+$/, base + ' ' + l);
+  }
+});
+
+test('a mistake is one line, another mistake another', () => {
+  const list = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error');
+  const q = fresh('qwerty');
+  // two attributes missing from one tag
+  const bare = LM.setKeyboard(LM.setKeyboard(q, 'name', null), 'family', null);
+  assert.deepEqual(list(bare).map((p) => p.attr).sort(), ['family', 'name']);
+  // an empty row far under another mistake, a row too wide by itself under a key reaching past the end
+  const far = q.replace('<key id="q"', '<key id="q" colour="1"').replace('</keyboard>', '<row/></keyboard>');
+  assert.equal(list(far).length, 2, JSON.stringify(list(far)));
+  const reach = q.replace('<key id="q"', '<key id="z1" label="x" send="x" rows="9" width="0.1"/><key id="q"').replace('<key id="z"', '<key id="z" width="5"');
+  const r = list(reach);
+  assert.ok(r.some((p) => p.kind === 'rows') && r.some((p) => p.kind === 'wide' && p.over[0] > 12), JSON.stringify(r));
+  assert.match(LM.said('<popup>: from="zz" is not preset|list|none|nine|group').message, /^from= 写成了「zz」：只能是 preset、/);
+  // what only this page can do is the page's to add
+  for (const [raw] of [['no root element'], ['<keyboard> has no rows'], ['icon="x" is not an icon name']]) assert.doesNotMatch(LM.said(raw).message, /点|「行」页|「图标」里/);
+});
+
+test('the id written anew takes the names of its own keys with it', () => {
+  const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" shortcut="mine/z1" label="x" send="x"/>');
+  const other = LM.setId(q, 'yours');
+  assert.equal(LM.info(other).id, 'yours');
+  assert.match(other, /shortcut="yours\/z1"/);
+  assert.match(other, /shortcut="full\/q"/);
 });
 
 test('the problems: the checker\'s with their lines, the preview environment\'s apart; a text the engine cannot read draws nothing', () => {
@@ -286,7 +571,7 @@ test('the problems: the checker\'s with their lines, the preview environment\'s 
   // what the reader says and the checker does not (an attribute that does nothing): a warning with its line
   const retired = xml.replace('<key id="q" ', '<key id="q" role="reading" ');
   const rr = LM.check(E, retired, LM.ENV, material, fixed, FORMAT.version);
-  const w = rr.problems.find((p) => /^读取：/.test(p.message));
+  const w = rr.problems.find((p) => /旧版手写键盘的写法/.test(p.message));
   assert.ok(w && w.level === 'warning' && w.line === lineOfKey(retired, 'q'), JSON.stringify(rr.problems));
   // past the app's size: that one error, nothing read or drawn
   const big = xml.replace('</keyboard>', '<!--' + 'x'.repeat(FORMAT.limits.bytes) + '--></keyboard>');
@@ -321,7 +606,7 @@ test("the environment as the engine's: the form, the input method and its scheme
   assert.equal(j.split, true);
   assert.equal(j.dark, true);
   assert.equal(j.shift, 'lock');
-  assert.deepEqual(j.input, { ime: 'shuangpin', scheme: 'MS', schemeTypes: ['semicolon'], field: 'url' });
+  assert.deepEqual(j.input, { ime: 'shuangpin', schemeTypes: ['semicolon'], field: 'url' });
   assert.deepEqual(j.marks, { upAt: 'top', downAt: 'none' });
   assert.equal(LM.envJson(E, { ...LM.ENV, ime: 'english' }, 'letters', null).texts, undefined, 'English: as written');
   for (const [form, key, value] of [['compact', 'compact', true], ['floating', 'floating', 1], ['left', 'oneHanded', 'left'], ['right', 'oneHanded', 'right']]) {
@@ -344,7 +629,7 @@ test("the environment as the engine's: the form, the input method and its scheme
 
 test("a draft's environment is taken only as the bar offers it: another device, theme or field the default's", () => {
   const tablet = M.DEVICES.find((d) => d.id === 'tablet');
-  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', upAt: 'top', downAt: 'none', theme: 'nord', dark: true };
+  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', upAt: 'top', downAt: 'none', theme: 'nord', dark: true, composing: true };
   assert.deepEqual(LM.restoreEnv(kept, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density });
   // 0.7.0's pad and a phone's field: no choice now
   assert.deepEqual(LM.restoreEnv({ ...kept, pad: 'phone', field: 'phone' }, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density, field: 'text' });
@@ -420,10 +705,11 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
   assert.deepEqual(LM.themeBoards(E, M.doc(d.xml), theme, [...FORMAT.bases], FORMAT.version), []);
 });
 
-// some 10 KB above its size (the engine's test says why), so it grows only on purpose
+// some 10 KB above its size (the engine's test says why), so it grows only on purpose; the files both pages are made of
+// (form.js, maker.js, style.css) count here too, for what only the theme maker uses of them
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_970_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 3_030_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -484,7 +770,7 @@ test('keys added and taken out: letters, characters of their own name, the base\
   assert.equal(LE.lettersProblem('abcdef'), '分组字母是 1–5 个 a–z 或 ;');
   assert.equal(LE.lettersProblem('aa'), '分组里有重复的字母');
   assert.equal(LE.charKey(xml, '你好'), '<key id="c1" label="你好" send="commit:你好" shortcut="my-qwerty/c1"/>');
-  assert.equal(LE.charKey(xml, '@'), '<key id="c1" label="@" send="@" shortcut="my-qwerty/c1"/>');
+  assert.equal(LE.charKey(xml, '@'), '<key id="c1" label="@" send="commit:@" shortcut="my-qwerty/c1"/>');
   assert.equal(LE.charKey(xml, 'a"<'), '<key id="c1" label="a&quot;&lt;" send="commit:a&quot;&lt;" shortcut="my-qwerty/c1"/>');
   let out = LE.insert(xml, { row: 0, index: 2 }, LE.charKey(xml, '你好'));
   assert.equal(engineIds(out)[0], 'q w c1 e r t y u i o p');
@@ -739,8 +1025,11 @@ test('a key the scene shows found where it is written: once, twice (each its whe
   assert.match(tag(phone), /when="pad=phone"/);
   assert.deepEqual(LE.locate(fresh('qwerty'), 'q', () => assert.fail('not asked for a key written once')), { row: 0, index: 0 });
   const q = fresh('qwerty');
-  assert.deepEqual(LE.atLine(q, lineOfKey(q, 'e')), { row: 0, index: 2 });
-  assert.equal(LE.atLine(q, 1), null);
+  const at = (xml, problem) => LE.located(xml, [{ level: 'error', message: '', ...problem }])[0];
+  assert.deepEqual(at(q, { line: lineOfKey(q, 'e') }).at, { row: 0, index: 2 });
+  assert.equal(at(q, { line: lineOfKey(q, 'e') }).where, '键「e」');
+  assert.equal(at(q, { line: 0 }).at, undefined);
+  assert.equal(at(q, { line: 2, attr: 'id' }).el, 'keyboard');
 });
 
 // §12.4 从示例开始 (W3): examples/layouts/, each a layout the app takes as it is, put in the page by assemble.mjs
@@ -894,4 +1183,18 @@ test('输入框 数字 stands for a phone\'s and a date\'s', () => {
   }
   assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: 'number' }, 'nine', null).input, { ime: 'pinyin', field: 'number' });
   assert.deepEqual(M.envJson(E, { ...M.ENV, field: 'number' }).input, { field: 'number', ime: 'pinyin' });
+});
+
+test('占满 unticked: a number where the board\'s <defaults> fill, only width= taken out where they do not; a gap takes no defaults', () => {
+  const k17 = readFileSync(new URL('../examples/layouts/k17.layout', import.meta.url), 'utf8');
+  const at = { row: 0, index: 0 };
+  const width = (x, i = at) => LE.widthOf(x, LE.parse(x), LE.cellAt(LE.parse(x), i));
+  assert.equal(width(k17), 'fill');
+  const numbered = LE.unfill(k17, at, 1.5);
+  assert.equal(width(numbered), '1.5');
+  assert.ok(E.checkLayout(numbered, FORMAT.version, null).ok);
+  assert.equal(width(LE.unfill(LE.setAttrs(k17, at, { width: 'fill' }), at, 2)), '2', 'its own fill over the board\'s');
+  const gapped = LE.insert(k17, at, '<gap/>');
+  assert.equal(width(gapped), '1', 'the app gives a bare gap one unit');
+  assert.equal(LE.unfill(LE.setAttrs(gapped, at, { width: 'fill' }), at, 3), gapped);
 });

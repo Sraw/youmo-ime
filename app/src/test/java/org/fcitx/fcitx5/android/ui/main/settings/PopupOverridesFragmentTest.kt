@@ -886,14 +886,16 @@ class PopupOverridesFragmentTest {
         @Uat("ST-493")
         fun aLongPressPastWhatABackupRestoresIsRefused() {
             val lists = AppPrefs.getInstance().internal.keyLists
-            val words = (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
+            val words = "\tset\t*" + (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
             val full = KeyLists.HEADER + ('a'..'z').filter { it != 'q' }.flatMap { listOf("full/$it", "t9/$it") }.joinToString("") { "\n$it$words" }
             // as many whole lines as a backup takes, q's own not among them
             val stored = KeyLists.parse(full.lines().runningReduce { t, l -> "$t\n$l" }.last { it.toByteArray().size <= KEY_TEXT_MAX - 60 })!!.serialize()
-            prefs.set(lists, stored)
+            assertTrue("${stored.toByteArray().size}: nearly full", stored.toByteArray().size in KEY_TEXT_MAX - 500..KEY_TEXT_MAX)
             open()
+            // after open(), which stores empty lists
+            prefs.set(lists, stored)
             val dialog = dialogOf("q")
-            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().first()
+            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().single { it.hint == st.s(R.string.long_press_add_hint) }
             repeat(12) {
                 field.setText("长".repeat(14) + "%02d".format(it))
                 field.onEditorAction(EditorInfo.IME_ACTION_DONE)

@@ -19,6 +19,8 @@ final class KeyboardViewController: UIInputViewController {
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
+        habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
+        hinted: { [weak self] in self?.hintsFlipped() }, clears: { [weak self] in self?.typedInUnlearned() },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
@@ -49,6 +51,8 @@ final class KeyboardViewController: UIInputViewController {
         var type: UITextContentType?
         var keyboard: UIKeyboardType?
         var document: UUID?
+
+        var kind: String { "\(keyboard?.rawValue ?? 0)\t\(type?.rawValue ?? "")" }
     }
     private var field: Field?
     // when a change that may be an edit's told late is to be looked at again
@@ -701,6 +705,12 @@ final class KeyboardViewController: UIInputViewController {
     /// Which leaving of the host's 数字键盘's lock was told of, and whether the keyboard was up.
     private var leaving: (which: UInt32, up: Bool)?
 
+    private func startAddresses() {
+        let t = traits
+        addresses.start(name: "\(field?.document?.uuidString ?? "")\t\(field?.kind ?? "")", kind: t.password ? "text" : t.kind,
+                        around: around, learns: learning && Shared.useHabits)
+    }
+
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
@@ -723,12 +733,11 @@ final class KeyboardViewController: UIInputViewController {
         seenSecret = t.password || seenSecret && field != nil && now.document == field?.document
         mayLearn = t.learned && !seenSecret
         field = now
-        let kind = "\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
         if !again {
-            keys.fieldStarted(plain: t.kind == "text" && !t.password, own: t.numbersFirst, document: field?.document?.uuidString, kind: kind)
+            keys.fieldStarted(plain: t.kind == "text" && !t.password, own: t.numbersFirst, document: field?.document?.uuidString, kind: now.kind)
         }
         keys.letterCase = Shared.letterCase
         sizing?.read()
@@ -748,8 +757,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldPairs(on: (Shared.settings?.object(forKey: "auto_pairs") as? Bool ?? true) && !t.password && t.keyboard != .phonePad)
         addresses.row = panels.addresses
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
-        addresses.start(name: "\(field?.document?.uuidString ?? "")\t\(kind)", kind: t.password ? "text" : t.kind, around: around,
-                        learns: learning && Shared.useHabits)
+        startAddresses()
         let g = KeyboardGate.of(packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
@@ -779,6 +787,49 @@ final class KeyboardViewController: UIInputViewController {
             // else the reset above said what was not kept: this waits for another field
             sayOrderChanged()
         }
+    }
+
+    // 用我的输入习惯 flipped: the field goes on, what is typed left as it is
+    private func habitsFlipped() {
+        Typing.shared.settingsChanged()
+        startAddresses()
+    }
+
+    // 单词提示 flipped: the word being typed is done with
+    private func hintsFlipped() {
+        drop()
+        Typing.shared.settingsChanged()
+        showMethod()
+    }
+
+    // ahead of 清掉最近, whose sessions made anew would leave the bar what they no longer hold
+    private func typedInUnlearned() {
+        if keys.composing, !Typing.shared.english || bar.shown.quick, reground(key: nil, wanted: true) != .reset {
+            apply(Typing.shared.commitFirst(learning: false, asLetters: traits.kind != "text"), key: nil)
+        }
+        drop()
+    }
+
+    /// Another keyboard picked: the field goes on, what is typed left as it is; put in where the nine keys' engine takes over.
+    private func keyboardPicked() {
+        keys.letGo()
+        _ = reground(key: nil, wanted: true)
+        let left = Typing.shared.engineIm
+        UserLayouts.shared.choose()
+        Typing.shared.keyboardPicked()
+        let changes = Typing.shared.engineIm != left
+        // the engine takes over with nothing of 快速输入's keyword: as Return puts it in
+        if changes, bar.shown.quick, keys.composing { apply(Typing.shared.key("enter", touch: nil, learning: learning), key: nil) }
+        if let reply = Typing.shared.useMethod(learning: learning) {
+            apply(reply, key: nil)
+        } else if changes {
+            drop()
+        }
+        if changes { tell(started: false) }
+        keys.board = "Text"
+        sizing?.read()
+        showMethod()
+        keys.layoutsChanged()
     }
 
     // once a showing: a setting flipped starts the field anew

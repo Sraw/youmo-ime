@@ -123,16 +123,20 @@ async function main() {
     const columns = () => js(`document.querySelectorAll('#preview-columns .column').length`);
     await type(`(t) => t.replace('</keyboard>', '')`);
     const broken = await columns();
+    const staleShown = await js(`document.getElementById('preview-stage').classList.contains('stale') && !document.getElementById('preview-stale').hidden`);
     await js(`document.getElementById('undo').click()`);
     await wait(900);
     const mended = await columns();
-    check(broken === 0 && mended === 1, 'the columns gone while the source does not read, back once it does: ' + broken + ' ' + mended);
+    check(broken === 1 && staleShown === true && mended === 1 && !(await js(`document.getElementById('preview-stage').classList.contains('stale')`)), 'the last drawing kept, dimmed and said so, while the source does not read; whole once it does: ' + broken + ' ' + mended);
 
     await js(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }`);
     await js(`document.querySelector('#file-menu [data-act=save]').click()`);
     await wait(500);
     const saved = await js(`window.__saved`);
     check(saved.length === 1 && saved[0] === '我的数字键盘.layout', '保存: ' + JSON.stringify(saved));
+    const told = await js(`[document.getElementById('saved-panel').open, [...document.querySelectorAll('#saved-panel details')].filter((d) => d.open).map((d) => d.id).join(), document.getElementById('saved-text').textContent]`);
+    check(told[0] && told[1] === 'saved-computer' && /我的数字键盘\.layout/.test(told[2]), 'saved the first time: the way into the phone, from a computer: ' + told);
+    await js(`document.querySelector('#saved-panel button[value=close]').click()`);
     // a new number board has the scroll column and the lock, both first read by 0.6.3
     check(/<meta min-app="0\.6\.3"\/>/.test(await source()), '保存 wrote min-app: ' + ((await source()).match(/<meta[^>]*>/) || [''])[0]);
     // Ctrl+S in the source: what is typed now saved, not waiting for the pause to read it
@@ -140,6 +144,10 @@ async function main() {
     await wait(500);
     const typedSave = await js(`window.__saved`);
     check(typedSave.length === 2 && typedSave[1] === '键盘 2.layout', 'Ctrl+S in the source saves what is typed: ' + JSON.stringify(typedSave));
+    check(!(await js(`document.querySelector('dialog[open]')`)), 'saved again: not told again');
+    await js(`document.querySelector('#file-menu [data-act=phone]').click()`);
+    check(await js(`document.getElementById('saved-panel').open`), '文件 › 怎么装进手机… tells it again');
+    await js(`document.querySelector('#saved-panel button[value=close]').click()`);
     await type(`(t) => t.replace('id="my-number"', 'id="number"')`);
     await js(`document.getElementById('problems').textContent = ''`);
     await js(`document.querySelector('#file-menu [data-act=save]').click()`);
@@ -154,7 +162,7 @@ async function main() {
     await wait(800);
     const big = await js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
     const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`);
-    check(big.length === 1 && /超过 64 KB/.test(big[0]) && blank, 'past 64 KB: one error, nothing drawn: ' + JSON.stringify(big).slice(0, 120));
+    check(big.length === 1 && /超过 64 KB/.test(big[0]) && !blank, 'past 64 KB: one error, the last drawing kept: ' + JSON.stringify(big).slice(0, 120));
     const keptAfter = await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')).then((d) => d && d.doc.xml)`);
     check(keptAfter !== null && keptAfter === keptBefore && keptAfter.length < 65536, 'past 64 KB: the draft not replaced');
     await js(`document.getElementById('undo').click()`);
@@ -163,20 +171,98 @@ async function main() {
     const before = await source();
     await b.send('Page.navigate', { url });
     await until(`!!document.getElementById('restore-panel')?.open`, 'no draft offered on the next visit', 15000);
+    for (let i = 0; i < 3; i++) {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await wait(300);
+    }
+    const escaped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);
+    check(escaped[0] && !escaped[1], 'Esc on the draft\'s question: asked still, 新建 not shown: ' + escaped);
     await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
     check((await source()) === before, 'the draft restored as it was');
     check((await js(`document.getElementById('env-shift').value`)) === 'lock', 'its environment restored: Shift locked');
 
-    await js(`window.YoumoMaker.keepDraft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker'), window.YoumoMaker.doc('<x/>'), {})`);
+    // text with no <keyboard> the page reads is the user's draft all the same: back as it was, every tab drawn
+    const layoutStore = `window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')`;
+    const keepText = (xml) => js(`window.YoumoMaker.keepDraft(${layoutStore}, window.YoumoMaker.doc(${JSON.stringify(xml)}), {})`);
+    const draftText = () => js(`window.YoumoMaker.draft(${layoutStore}).then((d) => d && d.doc.xml)`);
+    const answer = (value) => js(`document.querySelector('#restore-panel button[value=${value}]').click()`);
+    const question = async () => {
+      await wait(800);
+      await b.send('Page.navigate', { url });
+      await until(`!!document.getElementById('restore-panel')?.open`, 'the draft not offered', 15000);
+    };
     await b.send('Page.enable');
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confirm = (m) => { window.__asked = m; return true; };' });
-    await b.send('Page.navigate', { url });
-    await until(`!!document.getElementById('restore-panel')?.open`, 'the broken draft not offered', 15000);
-    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__asked = []; window.__drop = false; window.confirm = (m) => { window.__asked.push(m); return window.__drop; };
+      window.__errors = []; window.addEventListener('error', (e) => window.__errors.push(e.message)); window.addEventListener('unhandledrejection', (e) => window.__errors.push(String(e.reason)));` });
+    const unclosed = before.replace(/(<keyboard\b[^>]*)>/, '$1');
+    for (const [what, xml] of [['its <keyboard …> without the ">"', unclosed], ['<x/>', '<x/>']]) {
+      await keepText(xml);
+      await question();
+      await answer('restore');
+      await wait(1000);
+      const back = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, window.__asked.length, document.getElementById('source').value === ${JSON.stringify(xml)}, document.querySelectorAll('#problems li.error').length > 0]`);
+      check(String(back) === 'false,false,0,true,true' && await draftText() === xml, 'a draft, ' + what + ': restored as it was, its error listed: ' + back);
+      for (const t of ['key', 'row', 'board', 'scroll', 'meta', 'source']) {
+        await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+        await js(`[...document.querySelectorAll('#tab-${t} button:not([disabled])')].forEach((x) => x.click())`);
+        await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+        await wait(200);
+      }
+      check((await js(`window.__errors`)).length === 0, 'and every tab works on it: ' + await js(`window.__errors`));
+    }
+
+    // a restore that fails, 取消 on dropping the draft: asked again, the draft as it was
+    await keepText(before);
+    await question();
+    await js(`window.__real = window.YoumoMaker.oldGroupFaces; window.YoumoMaker.oldGroupFaces = () => { throw new Error('试'); }`);
+    await answer('restore');
+    await wait(800);
+    const refusedDrop = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, window.__asked.length, document.getElementById('main').inert]`);
+    check(String(refusedDrop) === 'true,false,1,true' && await draftText() === before, 'a draft that does not open, not dropped: asked again, 新建 not shown, the draft as it was: ' + refusedDrop);
+    await js(`window.YoumoMaker.oldGroupFaces = window.__real`);
+    await answer('restore');
+    await wait(500);
+    check((await source()) === before, 'and 恢复 then restores it');
+    await question();
+    await js(`window.YoumoMaker.oldGroupFaces = () => { throw new Error('试'); }; window.__drop = true`);
+    await answer('restore');
     await until(`!!document.getElementById('new-panel')?.open`, 'no 新建 after a draft that does not open', 15000);
-    check(/^草稿打不开/.test(await js(`window.__asked || ''`)), 'a draft that does not open: asked to drop it: ' + (await js(`window.__asked || ''`)));
-    check((await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker'))`)) === null, 'and dropped');
+    check(/^草稿打不开/.test(await js(`window.__asked[0] || ''`)), 'a draft that does not open: asked to drop it: ' + (await js(`window.__asked[0] || ''`)));
+    check((await draftText()) === null, 'and dropped');
+
+    // another tab keeps a newer draft while the question is open: 丢弃 asks about that one, 恢复 takes the newest
+    const named = (n) => before.replace(/ name="[^"]*"/, ' name="' + n + '"');
+    await keepText(before);
+    await question();
+    await keepText(named('新一点'));
+    await answer('discard');
+    await wait(800);
+    const newer = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(newer[0] && /「新一点」/.test(newer[1]) && await draftText() === named('新一点'), '丢弃 with a newer draft kept meanwhile: that one asked about, not dropped: ' + newer);
+    await keepText(named('最新'));
+    await answer('restore');
+    await wait(500);
+    check((await source()) === named('最新'), '恢复 takes the newest draft: ' + await js(`document.getElementById('name').textContent`));
+
+    // the same while it is asked whether to drop one that does not open: OK is for that one, not the newer
+    await keepText(before);
+    await question();
+    await js(`(() => {
+      const M = window.YoumoMaker, faces = M.oldGroupFaces, read = M.draft, drop = M.dropDraft;
+      M.oldGroupFaces = () => { M.oldGroupFaces = faces; throw new Error('试'); };
+      let saving = null;
+      window.confirm = () => { saving = M.keepDraft(${layoutStore}, M.doc(${JSON.stringify(named('别处存的'))}), {}); return true; };
+      M.draft = async (s) => { await saving; return read(s); };
+      M.dropDraft = async (s) => { await saving; return drop(s); };
+    })()`);
+    await answer('restore');
+    await wait(1000);
+    const elsewhere = await js(`[document.getElementById('restore-panel').open, document.getElementById('restore-text').textContent]`);
+    check(elsewhere[0] && /「别处存的」/.test(elsewhere[1]) && await draftText() === named('别处存的'), 'a draft that does not open dropped with a newer one kept meanwhile: that one asked about, not dropped: ' + elsewhere);
+    if (elsewhere[0]) await answer('restore');
+    else await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await wait(500);
 
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await make('qwerty', 'my-qwerty');
@@ -201,6 +287,7 @@ async function main() {
     };
     const rowIds = (n) => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[${n}].cells.map((c) => c.a.id).join(' ')`);
     const keyTab = () => js(`document.getElementById('tab-key').textContent`);
+
     const press = (text) => js(`[...document.querySelectorAll('#edit button')].find((x) => x.textContent === ${JSON.stringify(text)} || x.getAttribute('aria-label') === ${JSON.stringify(text)}).click()`);
 
     await click('q');
@@ -208,9 +295,10 @@ async function main() {
     // near the accent, not one exact pixel, which a stroke's width or anti-aliasing moves
     const { b: qb } = await at('q');
     const [mx, my] = [(qb[0] + qb[2]) / 2, (qb[1] + qb[3]) / 2];
+    const accent = (await js(`getComputedStyle(document.body).getPropertyValue('--accent').trim()`)).match(/[0-9a-f]{2}/gi).map((x) => parseInt(x, 16));
     const sides = await js(`[[${qb[0] + 3}, ${my}], [${qb[2] - 3}, ${my}], [${mx}, ${qb[1] + 3}], [${mx}, ${qb[3] - 3}]].map(([x, y]) =>
       Array.from(document.getElementById('preview').getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data).slice(0, 3))`);
-    check(sides.every((px) => px.every((v, i) => Math.abs(v - [59, 111, 216][i]) <= 16)), 'the selected key outlined in the accent: ' + JSON.stringify(sides));
+    check(sides.every((px) => px.every((v, i) => Math.abs(v - accent[i]) <= 16)), 'the selected key outlined in the accent: ' + JSON.stringify(sides));
     await press('右移');
     await wait(300);
     check((await rowIds(0)).startsWith('w q e'), '→ moves it right: ' + await rowIds(0));
@@ -499,6 +587,316 @@ async function main() {
       writeFileSync(process.env.SHOT, Buffer.from(shot.data, 'base64'));
       console.log('picture: ' + process.env.SHOT);
     }
+
+    // a board whose <defaults> fill: 占满 unticked gives the key a number, the field then on
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await js(`document.querySelector('#layout-examples [data-example=k17]').click()`);
+    await js(`document.getElementById('new-id').value = 'my-k17'; document.getElementById('new-make').click()`);
+    await wait(500);
+    const tabOf = async (t) => { await js(`document.querySelector('#tabs [data-tab=${t}]').click()`); await wait(200); };
+    await tabOf('key');
+    await click(await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells[0].a.id`));
+    const filling = () => js(`[document.querySelector('#tab-key input[aria-label=宽度]').disabled, document.querySelector('#tab-key label.inline input').checked]`);
+    const filled = await filling();
+    await js(`document.querySelector('#tab-key label.inline input').click()`);
+    await wait(400);
+    const freed = await filling();
+    const cell0 = () => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells[0].a.width || ''`);
+    check(String([filled, freed]) === 'true,true,false,false' && +(await cell0()) > 0, '占满 unticked on a board that fills: a number, its field on: ' + [filled, freed, await cell0()]);
+
+    await tabOf('scroll');
+    const scrollText = () => js(`document.getElementById('tab-scroll').textContent`);
+    check(!/null/.test(await scrollText()), '滑动列: no stray word: ' + (await scrollText()).slice(-20));
+    // two: a tab that says no more fit is brought up to date, not drawn anew
+    await press('加一列');
+    await wait(400);
+    await press('加一列');
+    await wait(400);
+    await type(`(t) => t.replace('<slot', '<key id="zz" label="z" send="z"/><slot')`);
+    await tabOf('scroll');
+    await js(`document.getElementById('undo').click()`);
+    await wait(400);
+    await js(`(() => { const s = document.querySelector('#tab-scroll select[aria-label=滑动列类别]'); s.value = 'url'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await wait(400);
+    const lists = await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.slice(0, 3).map((c) => c.name + ' ' + (c.a.list || ''))`);
+    check(lists[0] === 'slot url' && lists[1] === 'slot nine' && lists[2] === 'key ', 'a key left of the columns undone: 类别 written on the column it stands by: ' + lists);
+
+    // the board's family changed under the tab: 加一列 is of the board's family now
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await make('k18', 'my-k18');
+    await wait(500);
+    await tabOf('source');
+    await type(`(t) => t.replace('family="grouped"', 'family="number"')`);
+    await tabOf('scroll');
+    await js(`document.getElementById('undo').click()`);
+    await wait(400);
+    await press('加一列');
+    await wait(400);
+    const added = await js(`(/<slot[^>]*kind="scroll"[^>]*>/.exec(document.getElementById('source').value) || [''])[0]`);
+    check(/family="grouped"/.test(await source()) && /list="nine"/.test(added), '加一列 after the family is undone: the column of the board there is now: ' + added);
+
+    const newBoard = async (base, id) => { await js(`document.querySelector('#file-menu [data-act=new]').click()`); await make(base, id); await wait(500); };
+    // a mistake: its line of the list goes to the field, one click narrows a row too wide
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    const listOf = () => js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
+    const goFirst = async () => {
+      await js(`document.querySelector('#problems li button').click()`);
+      await wait(300);
+      return js(`[document.activeElement.getAttribute('aria-label'), document.activeElement.id, document.getElementById('selected').textContent]`);
+    };
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await make('qwerty', 'wrong');
+    await wait(300);
+    await type(`(t) => t.replace('<key id="w"', '<key id="w" width="4"')`);
+    const wideList = await listOf();
+    check(wideList.length === 1 && /^错误 · 第 1 行：太宽了，放不下/.test(wideList[0]), 'a row too wide: said once, by its row: ' + JSON.stringify(wideList));
+    check(!(await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`)), 'a row too wide: the board still seen');
+    const wideAt = await goFirst();
+    check(wideAt[0] === '宽度' && wideAt[2] === '选中 w', 'clicked: its widest key\'s 宽度: ' + wideAt);
+    await js(`[...document.querySelectorAll('#problems button')].find((x) => /压窄/.test(x.textContent)).click()`);
+    await wait(800);
+    check((await listOf()).length === 0, '压窄: no problem left');
+    await type(`(t) => t.replace('<key id="e"', '<key id="e" kind="big"')`);
+    const kindAt = await goFirst();
+    check(kindAt[0] === '种类' && kindAt[2] === '选中 e', 'a kind unknown: its key and field: ' + kindAt + ' ' + (await listOf()));
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    await type(`(t) => t.replace(/ id="wrong"/, ' id="qwerty"')`);
+    const idAt = await goFirst();
+    check(idAt[0] === 'id', 'an id of the app: the field in 整块: ' + idAt);
+    await js(`(() => { const el = document.activeElement; el.value = 'right-one'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await wait(800);
+    check(/ id="right-one"/.test(await source()) && (await listOf()).length === 0, 'written anew there: no problem left');
+
+    // from blank, keys and rows copied, taken apart, a key that shows only at times
+    const put = (label, value) => js(`(() => { const el = document.querySelector('[aria-label="${label}"]'); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`).then(() => wait(500));
+    await newBoard('blank', 'my-own');
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
+    for (const l of ['q', 'we', 'r', 't']) {
+      await put('字母', l);
+      await js(`document.querySelector('[aria-label="字母"]').nextElementSibling.click()`);
+      await wait(400);
+    }
+    const inTurn = () => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.map((c) => c.a.id).join(' ')`);
+    check(await inTurn() === 'q we r t' && !/<gap/.test(await source()), 'from blank: the keys added in turn stand in turn, the gap gone: ' + await inTurn());
+    // a mark typed as a 字符键: as entered; changing with Chinese and English by a click, and back
+    const addChar = async (v) => {
+      await put('字符键打出的文字', v);
+      await js(`document.querySelector('[aria-label="字符键打出的文字"]').nextElementSibling.click()`);
+      await wait(400);
+    };
+    const c1 = async () => (await source()).match(/<key id="c1"[^>]*>/)[0];
+    check(/输入什么就打什么；要跟着中英文变的逗号、句号，用「功能键」里的/.test(await js(`document.getElementById('tab-key').textContent`)), 'the 字符键 field says what it types');
+    await addChar('{');
+    check(/label="｛" send="commit:\{"/.test(await c1()) && /键上只能画成全角的/.test(await js(`document.getElementById('toast').textContent`)), 'a 字符键 {: its face the full-width one, said: ' + await c1());
+    await js(`document.getElementById('undo').click()`); await wait(400);
+    await addChar('？');
+    check(/label="？" send="？"/.test(await c1()), 'a 字符键 ？ as entered: ' + await c1());
+    await press('跟着中英文变');
+    check(/label="\{punct:\?\}" send="\?"/.test(await c1()) && /打英文时是「\?」/.test(await js(`document.getElementById('tab-key').textContent`)), 'changing with Chinese and English by a click: ' + await c1());
+    await press('只打「?」');
+    check(/label="\?" send="commit:\?"/.test(await c1()), 'only ? by a click: ' + await c1());
+    await press('跟着中英文变');
+    await press('只打「？」');
+    check(/label="？" send="？"/.test(await c1()), 'or only ？: ' + await c1());
+    // a file's own ways stay as written
+    const ways = '<key id="w1" label="{punct:,}" send="," shortcut="my-own/w1"/><key id="w2" label="，" send="commit:，" shortcut="my-own/w2"/><key id="w3" label="," send="," shortcut="my-own/w3"/>';
+    await type(`(t) => t.replace(/<key id="c1"[^>]*>/, ${JSON.stringify(ways)})`);
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
+    await wait(300);
+    check((await source()).includes(ways), 'marks written in a file stay as they are');
+    await newBoard('qwerty', 'copies');
+    await type(`(t) => t.replace('<row split="halves">', '<row split="halves">\\n    <key id="mine" label="x" send="x" shortcut="copies/mine" width="0.5" when="landscape"/>')`);
+    await js(`document.querySelector('#tabs [data-tab=row]').click()`);
+    await wait(300);
+    check(/现在不出现的键/.test(await js(`document.getElementById('tab-row').textContent`)), '行: a key not shown now is listed');
+    await js(`document.querySelector('#tab-row .when button').click()`);
+    await wait(300);
+    check(/只在这时出现：手机横着时。按现在的预览选项它不出现/.test(await js(`document.getElementById('tab-key').textContent`)), '键: when it shows, and that it does not now: ' + (await js(`document.querySelector('#tab-key .when')?.textContent`)));
+    await put('长按列表', '， "Hi there"');
+    check(/<item text="，"\/><item text="Hi there"\/>/.test(await source()), '长按列表: an item with a space in it');
+    await put('角标', '九');
+    await js(`document.querySelector('[aria-label="按住连发"]').click()`);
+    await wait(500);
+    check(/id="mine"[^>]* alt="九"[^>]* repeat="true"/.test(await source()), '角标, 按住连发 written');
+    await press('复制');
+    check(/id="mine-2"[^>]*when="landscape"/.test(await source()), '复制: a key of its own after it');
+    await js(`document.querySelector('#tabs [data-tab=row]').click()`);
+    await wait(300);
+    await press('复制这一行');
+    check(/id="q-2"/.test(await source()) && /id="mine-3"/.test(await source()), '复制这一行: the row again, its keys their own');
+    await js(`(() => { const x = document.querySelector('[aria-label="分体时分成左右两半"]'); x.click(); })()`);
+    await put('右边留空', '0.5');
+    check(/<row end-indent="0.5">/.test(await source()), '行: 分体, 右边留空: ' + ((await source()).match(/<row[^>]*>/) || [''])[0]);
+    await newBoard('k18', 'apart');
+    await type(`(t) => t`);
+    await js(`(() => { const c = document.getElementById('preview'); c.focus(); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); })()`);
+    for (let i = 0; i < 8 && !(await js(`[...document.querySelectorAll('button')].some((x) => x.textContent === '拆成单个字母的键')`)); i++) {
+      await js(`document.getElementById('preview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+      await wait(100);
+    }
+    const groupsBefore = ((await source()).match(/ letters="..+?"/g) || []).length;
+    await press('拆成单个字母的键');
+    check(((await source()).match(/ letters="[a-z;]{2,}"/g) || []).length === groupsBefore - 1 && (await listOf()).every((t) => !/^错误/.test(t)), '拆成单个字母的键: one group fewer, no error');
+    await newBoard('luan17', 'luan');
+    check(await js(`document.getElementById('env-ime').value`) === 'luan17', '乱序17 made: previewed with it');
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    check(await js(`document.getElementById('env-ime').value`) === 'pinyin', 'undone: the input method before it back');
+    await js(`document.getElementById('redo').click()`);
+    await wait(500);
+    check(await js(`document.getElementById('env-ime').value`) === 'luan17', 'redone: 乱序17 again');
+    await newBoard('qwerty', 'plain');
+    check(await js(`document.getElementById('env-ime').value`) === 'pinyin', '26 键 made then: 拼音');
+    await choose('env-ime', 'english');
+    check(await js(`document.getElementById('env-composing').disabled`), '英文: 正在打字 has nothing to show');
+    await js(`document.querySelector('#tabs [data-tab=key]').click(); document.querySelector('#tabs [data-tab=key]').focus(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+    check(await js(`document.activeElement.dataset.tab === 'row' && !document.getElementById('tab-row').hidden`), 'the tabs by arrow keys');
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
+    await choose('env-ime', 'cangjie');
+    check((await listOf()).length === 0, '仓颉: drawn, no problem');
+    await choose('env-ime', 'pinyin');
+
+    // an action chosen by the app's name for it
+    await newBoard('qwerty', 'acts');
+    await js(`document.getElementById('preview').focus(); document.getElementById('preview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+    await put('点按', 'shortcut');
+    check(!/shortcut:/.test(await source()), '动作: nothing written until one is chosen');
+    await put('点按的参数', 'paste');
+    check(/send="shortcut:paste"/.test(await source()) && /粘贴/.test(await js(`document.querySelector('[aria-label="点按的参数"]').selectedOptions[0].textContent`)), '动作: 快捷操作 粘贴 chosen by name');
+
+    // 新建's boards by their looks
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    const drawnCards = `[...document.querySelectorAll('#new-panel .cards canvas')].filter((c) => c.width === 320 && c.height > 60).length`;
+    await until(`${drawnCards} === document.querySelectorAll('#new-panel .cards button').length`, 'not every board of 新建 drawn: ', 15000);
+    check((await js(drawnCards)) >= 13, '新建: every board and example drawn small');
+    await js(`document.querySelector('#new-panel button[value=cancel]').click()`);
+
+    // a phone: what is tapped 40 high, the preview folded away, the choices under it two rows at most
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await js(`if (!document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+    await wait(400);
+    for (const t of ['key', 'row', 'board', 'scroll', 'meta', 'source']) {
+      await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+      await wait(150);
+      const low = await js(`[...document.querySelectorAll('button, select, input:not([type=checkbox]):not([type=range])')].filter((x) => x.offsetParent && x.getBoundingClientRect().height < 39.5).map((x) => x.id || x.textContent || x.getAttribute('aria-label'))`);
+      check(low.length === 0, 'a phone, ' + t + ': every button and field at least 40 high: ' + low);
+      const wide = await js(`[document.documentElement.scrollWidth, document.getElementById('edit').scrollWidth - document.getElementById('edit').clientWidth]`);
+      check(wide[0] <= 390 && wide[1] <= 0, 'a phone, ' + t + ': nothing past the screen: ' + wide);
+    }
+    // turned, and with every choice open: room to edit still, the page scrolling to it
+    for (const [w, h] of [[740, 360], [360, 740]]) {
+      await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+      await js(`if (document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+      await wait(300);
+      const room = await js(`document.getElementById('edit').getBoundingClientRect().height`);
+      check(room >= 240, w + '×' + h + ', every choice open: the editing ' + room + ' high');
+    }
+    await js(`document.getElementById('env-more').click()`);
+    check(await js(`(() => { const a = document.getElementById('preview-area').getBoundingClientRect(), e = document.getElementById('preview-fold').getBoundingClientRect(); return e.bottom <= a.bottom; })()`), 'the choices whole, never cut by the editing');
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await wait(300);
+    const heights = () => js(`['env-bar', 'edit'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height))`);
+    const open = await heights();
+    check(open[0] <= 100, 'a phone: the choices under the preview, two rows at most: ' + open);
+    await js(`document.getElementById('preview-fold').click()`);
+    const folded = await heights();
+    check(folded[1] > open[1] + 200 && !(await js(`document.getElementById('preview').offsetParent`)), 'the preview folded away: the editing ' + open[1] + ' → ' + folded[1]);
+    await js(`document.getElementById('preview-fold').click()`);
+    const back = await heights();
+    check(back[1] === open[1], 'and back: ' + back);
+    await b.send('Emulation.clearDeviceMetricsOverride');
+    await js(`document.querySelector('#tabs [data-tab=key]').click(); if (document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+    await wait(400);
+
+    // nothing made is lost: 新建, a file opened or dropped, a theme's keyboard, each undone back to what was there, the
+    // kept draft what was made until something is made of the new one
+    const undo = async () => { await js(`document.getElementById('undo').click()`); await wait(300); };
+    const newOne = async (base, id) => { await js(`document.querySelector('#file-menu [data-act=new]').click()`); await make(base, id); await wait(300); };
+    const settled = () => wait(900);
+    const drop = async (name, bytes, on = 'document.body') => {
+      const left = await js(`(() => {
+        const dt = new DataTransfer(); dt.items.add(new File([${bytes}], ${JSON.stringify(name)}));
+        const over = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt });
+        const drop = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt });
+        ${on}.dispatchEvent(over); ${on}.dispatchEvent(drop);
+        return [over.defaultPrevented, drop.defaultPrevented];
+      })()`);
+      await wait(600);
+      return left;
+    };
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await newOne('qwerty', 'my-qwerty');
+    await type(`(t) => t.replace('name="我的26 键"', 'name="做了一半"')`);
+    await settled();
+    const half = await source();
+    check(/做了一半/.test(half) && (await draftText()) === half, 'a layout half made is the draft');
+    await newOne('k18', 'other');
+    check(/id="other"/.test(await source()) && !(await js(`document.getElementById('undo').disabled`)), '新建 over it: can be undone');
+    await settled();
+    check((await draftText()) === half, '新建 alone: the draft still the one half made');
+    await choose('env-shift', 'once');
+    await choose('env-shift', 'none');
+    await settled();
+    check((await draftText()) === half, 'the preview\'s 环境 changed: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    await js(`document.getElementById('redo').click()`);
+    await settled();
+    check(/id="other"/.test(await source()) && (await draftText()) === half, 'redone, nothing made of it: the draft still the one half made');
+    await type(`(t) => t.replace('name="我的18 键"', 'name="又做"')`);
+    await settled();
+    check(/又做/.test(await draftText()), 'something made of the new one: it is the draft');
+    await undo();
+    await undo();
+    await settled();
+    check((await source()) === half && (await draftText()) === half, 'undone twice: the one half made, the draft again');
+
+    const file = half.replace('id="my-qwerty"', 'id="from-file"');
+    const taken = await drop('a.layout', JSON.stringify(file));
+    check(String(taken) === 'true,true' && (await source()) === file, 'a .layout dropped on the page: opened: ' + taken);
+    await settled();
+    check((await draftText()) === half, 'a file opened: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    const notLayout = await drop('a.txt', JSON.stringify('hello'), `document.getElementById('top')`);
+    check(String(notLayout) === 'true,true' && (await source()) === half && /^打不开 a\.txt/.test(await js(`document.getElementById('toast').textContent`)), 'another file dropped: refused, said why, the layout as it was');
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await drop('b.layout', JSON.stringify(file), `document.getElementById('new-panel')`);
+    check((await source()) === file && !(await js(`document.getElementById('new-panel').open`)), 'dropped on 新建: opened, the dialog closed');
+    await undo();
+    await js(`document.getElementById('help-button').click()`);
+    await drop('c.layout', JSON.stringify(file), `document.getElementById('help-panel')`);
+    check((await source()) === file && !(await js(`document.querySelector('dialog[open]')`)), 'dropped on the help: opened, the help closed');
+    await undo();
+    const zipped = `window.YoumoLib.writeZip([['theme.xml', new TextEncoder().encode(${JSON.stringify(pack.theme)})], ['layouts/k18.xml', new TextEncoder().encode(${JSON.stringify(pack.k18)})]])`;
+    await drop('mint.theme', zipped);
+    await until(`document.getElementById('theme-panel').open`, 'a .theme dropped: no panel');
+    await js(`document.querySelector('#theme-boards button').click()`);
+    await settled();
+    check(/letters="hjk"/.test(await source()) && (await draftText()) === half, 'from the theme\'s keyboard: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    await choose('env-theme', 'material');
+
+    // a file that cannot be drawn: said so, no red frame promised, no blank canvas
+    await drop('broken.layout', JSON.stringify(half.replace('</row>', '')));
+    const none = await js(`[document.getElementById('preview').getBoundingClientRect().height, document.getElementById('preview-stale').textContent]`);
+    check(none[0] === 0 && /现在画不出来/.test(none[1]) && !/红框/.test(none[1]), 'a file that cannot be drawn: said so: ' + none);
+    await undo();
+    check((await js(`document.getElementById('preview').getBoundingClientRect().height`)) > 0, 'undone: drawn again');
+    // two rows on one line: no button that would narrow the wrong one
+    await drop('flat.layout', JSON.stringify(half.replace(/\n\s*/g, '').replace('<key id="a"', '<key id="a" width="6"')));
+    check(/太宽了/.test(await js(`document.getElementById('problems').textContent`)) && !(await js(`[...document.querySelectorAll('#problems button')].some((x) => /压窄/.test(x.textContent))`)), 'rows on one line, one too wide: no button to narrow it');
+    await undo();
+
+    // asked about the draft: a file dropped is neither opened nor let to the browser
+    await question();
+    const asked = await drop('d.layout', JSON.stringify(file), `document.getElementById('restore-panel')`);
+    check(String(asked) === 'true,true' && await js(`document.getElementById('restore-panel').open`), 'dropped on the draft\'s question: asked still: ' + asked);
+    await answer('restore');
+    await wait(500);
+    check((await source()) === half, 'and 恢复 gives the draft');
   } finally {
     await b.close();
     server.close();

@@ -42,7 +42,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **候选栏最多显示几个词**：新设置，在 **外观 → 大小与样式**，自动或 3～8 个，默认自动；和 **每页候选数** 是两回事。iPhone 上一格太窄放不下时照旧左右滑。
 - **算式不用打等号了**：打 `3+3`，栏上就有「6」和「3+3=6」：点前一个，整个算式换成结果；点后一个，结果接在算式后面。没打 `=` 时要有加号或乘号才出，日期、电话、版本号这些不出。设置 **点算式结果时替换整个算式** 去掉了，点哪个就是哪种。
 - 符号面板多了 **网址** 一栏：`www.`、`https://`、`.com`、`.com.cn`、`@qq.com` 这些点一下整段打出来，总是半角。安卓、鸿蒙、iPhone 都有。
-- 键的上滑、下滑和宠物能设的快捷命令多了：打开 ⋯ 面板、符号面板、数字键盘、拆字、全角、中英文标点、候选词注音、展开/收起工具栏、切换笔画/声调筛选、一声到四声，还有手写、悬浮键盘（iPhone 没有这两个）。选命令时一组一个标签页（编辑、光标、面板、键盘、开关、笔画声调），打开就在现在选中的那一页。
+- 键的上滑、下滑和宠物能设的快捷命令多了：打开 ⋯ 面板、符号面板、数字键盘、拆字、全角、中英文标点、候选词注音、展开/收起工具栏、切换笔画/声调筛选、全/单（和展开候选底栏那个键一样，不展开也能让候选栏只列单字）、一声到四声，还有手写、悬浮键盘（iPhone 没有这两个）。选命令时一组一个标签页（编辑、光标、面板、键盘、开关、笔画声调），打开就在现在选中的那一页。
 - 快速输入显示成列表时，条目分在几个文件夹里的，上面有一排 **全部**、各文件夹、**未分类**，点一个只看那一个。安卓、鸿蒙、iPhone 都有。
 - 乱序17 能用辅助码了：自然码辅助码按字母代表的声母打（v 是 Zh、i 是 Ch、u 是 Sh），候选上面提示按哪个键。自己导入的辅助码表要是按声母编的才能用。
 - **自定义短语**、长按和滑动的文字里能用农历变量：`$lunar_year_cn`（丙午）、`$zodiac_cn`（马）、`$lunar_month_cn`、`$lunar_day_cn`；打 `rq` 多了一行农历日期，自己加过或删过 `rq` 短语的不变。1900 到 2100 年能用。
@@ -54,6 +54,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：设置和安卓一样分了类，首页有「开始使用」几步和试一试，支持深色模式和系统大字。提示条移到键盘上方，不再盖住工具栏和按键。浏览器地址栏、邮箱框里能打中文了，`/`、`@`、`.`、`.com` 这几个键先把打着的字母原样上屏；应用自己的邮箱框打开时是英文。语音识别快了，**关于 → 诊断** 里能看上一次识别用了多久、**测速**。
 - 隐私政策补全了：写明从 Google Play 装的版本由 Google Play 下载文字包、带着 Google 的下载库、比 GitHub 版多哪五个权限，也写了测试中的 Windows 版。应用自己照旧没有网络权限。
 - 鸿蒙：**键盘底部边距** 里的 **贴底** 去掉了：键盘下面那一行是系统自己的（🌐、收起），输入法用不了，选了和没选一样。选过它的键盘位置不变。
+- 打到一半在 **⋯** 里切换 **用我的输入习惯**，正在打的不再丢，打完这个词再按新的来，这个词不学；打到一半点 **清掉最近**，正在打的先上屏再清。安卓、鸿蒙、iPhone 都有。
 
 ### 修复
 
@@ -155,7 +156,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **候选栏最多显示几个词**: a new setting under **外观 → 大小与样式**, automatic or 3 to 8, automatic by default; it is not **每页候选数**. On iPhone the bar still scrolls where a cell would be too narrow.
 - **Sums need no equals sign**: type `3+3` and the bar offers 「6」, which replaces the sum, and 「3+3=6」, which adds the result after it. Without `=` it takes a plus or a times sign, and dates, phone numbers and versions offer nothing. The setting **点算式结果时替换整个算式** is gone: the one you tap decides.
 - The symbol panel has a **网址** page: `www.`, `https://`, `.com`, `.com.cn`, `@qq.com` and others typed whole with a tap, always half width. On Android, HarmonyOS and iPhone.
-- More quick commands for a key's up and down swipes and for the pet: the ⋯ panel, the symbol panel, the number pad, typing by parts, full width, Chinese or English punctuation, readings on candidates, opening the toolbar, switching the stroke and tone filters, the four tones, and handwriting and the floating keyboard (not on iPhone). Commands are picked from a tab a group (editing, cursor, panels, keyboard, switches, strokes and tones), opened on the one chosen now.
+- More quick commands for a key's up and down swipes and for the pet: the ⋯ panel, the symbol panel, the number pad, typing by parts, full width, Chinese or English punctuation, readings on candidates, opening the toolbar, switching the stroke and tone filters, 全/单 (the key under the expanded candidates: single characters only, on the folded bar too), the four tones, and handwriting and the floating keyboard (not on iPhone). Commands are picked from a tab a group (editing, cursor, panels, keyboard, switches, strokes and tones), opened on the one chosen now.
 - Quick input shown as a list has a row on top, **全部**, each folder and **未分类**, when entries are in more than one folder; a tap shows that one alone. On Android, HarmonyOS and iPhone.
 - 乱序17 takes aux codes: 自然码's by the initial each letter stands for (v is Zh, i is Ch, u is Sh), the key to press shown above the candidates. A table you import works if it is coded by initials.
 - Lunar dates in **自定义短语** and in long-press and swipe texts: `$lunar_year_cn` (丙午), `$zodiac_cn` (马), `$lunar_month_cn`, `$lunar_day_cn`; `rq` offers a lunar date too, unless you have added or deleted an `rq` phrase of your own. For 1900 to 2100.
@@ -167,6 +168,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the settings are sorted as Android's, the first page has the steps to start and a field to try typing in, and dark mode and the system's large text are supported. Notices stand above the keyboard and no longer cover the toolbar and keys. Chinese can be typed in a browser's address bar and in email fields, where `/`, `@`, `.` and `.com` first commit the letters as typed; an app's own email field opens in English. Voice is recognised faster, and **关于 → 诊断** shows how long the last talk took, with a speed test (**测速**).
 - The privacy policy is complete: the version from Google Play has its text pack downloaded by Google Play, carries Google's download library and has five permissions more than the one from GitHub, all named there; the Windows version in testing is covered too. The app itself still has no network permission.
 - HarmonyOS: **贴底** is gone from **键盘底部边距**: the row under the keyboard is the system's own and no input method can use it, so the choice did nothing. The keyboard of those who chose it stays where it is.
+- Switch **用我的输入习惯** in **⋯** half way through a word and what you are typing is no longer lost: that word is finished as it was and not learned, and the next follows the switch. **清掉最近** half way through a word puts it in first, then clears. On Android, HarmonyOS and iPhone.
 
 ### Fixes
 

@@ -158,7 +158,7 @@ class KeyShortcutRunner(
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
             KeyCommand.SwipeSelect, KeyCommand.StrokeHeng, KeyCommand.StrokeShu, KeyCommand.StrokePie,
-            KeyCommand.StrokeDian, KeyCommand.StrokeZhe, KeyCommand.Tone1, KeyCommand.Tone2, KeyCommand.Tone3, KeyCommand.Tone4,
+            KeyCommand.StrokeDian, KeyCommand.StrokeZhe, KeyCommand.Singles, KeyCommand.Tone1, KeyCommand.Tone2, KeyCommand.Tone3, KeyCommand.Tone4,
             -> {}
         }
     }

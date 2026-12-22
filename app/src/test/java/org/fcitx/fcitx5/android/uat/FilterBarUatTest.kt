@@ -28,7 +28,12 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
+import org.fcitx.fcitx5.android.input.keyboard.BaseKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -286,6 +291,40 @@ class FilterBarUatTest {
     }
 
     // 形 on the candidate bar: shown and lit as the engine answers, a tap the host's own key
+    // one switch for the command and the key, whichever turned it; nothing typed or no such key, nothing sent
+    @Test
+    @Uat("KB-486")
+    fun theCommandIsTheBarsKeyFoldedOrNot() {
+        fun command(): List<Int> {
+            h.api.calls.clear()
+            KeyboardHarness.all(h.keyboard).filterIsInstance<BaseKeyboard>().first { it.keyActionListener != null }
+                .keyActionListener!!.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(KeyCommand.Singles)), KeyActionListener.Source.Keyboard)
+            h.idle()
+            assertEquals(emptyList<String>(), h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") })
+            return sent()
+        }
+        start()
+        assertEquals("nothing typed", emptyList<Int>(), command())
+        typed("hao")
+        answered()
+        candidates("好", "号")
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_ON), command())
+        assertNull("still folded", layout())
+        answered(singles = true)
+        page()
+        answered(singles = true)
+        assertTrue(string(R.string.a11y_filter_singles_on) in said())
+        h.api.calls.clear()
+        tap(R.string.a11y_filter_singles_on)
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_OFF), sent())
+        assertEquals(listOf(Keyboard.FILTER_SINGLES_OFF), command())
+        close()
+        start(im = KeyboardHarness.ENGLISH)
+        typed("hel")
+        answered()
+        assertEquals("English has no such key", emptyList<Int>(), command())
+    }
+
     @Test
     @Uat("PY-340")
     fun theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey() {

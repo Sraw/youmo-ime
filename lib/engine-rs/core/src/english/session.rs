@@ -758,6 +758,7 @@ impl<'d> EnglishSession<'d> {
         if !action.cleared {
             self.edge = end_of(&action.before);
         }
+        self.last = action.wrote.clone();
         if self.learning {
             self.recent = take_last(&action.before, CONTEXT_CHARS);
             self.known = true;

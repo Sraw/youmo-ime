@@ -310,6 +310,7 @@ impl From<RsAction> for Action {
                 selected: c.selected,
                 offers: c.offers,
                 said: c.said,
+                wrote: Vec::new(),
             }),
         }
     }

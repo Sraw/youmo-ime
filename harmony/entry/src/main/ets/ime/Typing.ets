@@ -2866,6 +2866,12 @@ export class Typing {
       Typing.tell(noEngineSaid(Typing.session?.unreadable() === true, Typing.shown.status));
       return;
     }
+    // the sessions are made anew: what is half typed goes in first, not learned
+    if (Typing.composing()) {
+      Typing.run('', () => engine.commitFirst(false));
+    }
+    Typing.clear();
+    Typing.tellField(false);
     try {
       const cleared = engine.clearRecent(span);
       // the pack read, so the phone is unlocked: the app has the learning
