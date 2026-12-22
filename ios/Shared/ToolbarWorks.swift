@@ -13,10 +13,18 @@ enum ToolbarWorks {
     /// A long press's choices (the board crate's Choice keys) by their words.
     static let choices = [
         "pin_left": "固定到左侧", "pin_right": "固定到右侧", "unpin": "取消固定", "remove": "从工具栏移除", "settings": "工具栏设置…",
+        "show": "放到展开栏",
     ]
 
     /// Said once a choice is made, with its undo.
-    static let done = ["pin_left": "已固定到左侧", "pin_right": "已固定到右侧", "unpin": "已取消固定", "remove": "已从工具栏移除"]
+    static let done = ["pin_left": "已固定到左侧", "pin_right": "已固定到右侧", "unpin": "已取消固定", "remove": "已从工具栏移除",
+                       "show": "已放到展开栏"]
+
+    /// [done]'s words; put on a full toolbar, the button whose slot it took named. Nil for 工具栏设置….
+    static func said(_ choice: String, instead: String?) -> String? {
+        guard let said = done[choice], choice == "show", let instead else { return done[choice] }
+        return "\(said)，「\(names.first { $0.key == instead }?.name ?? instead)」挪到面板里了"
+    }
 
     static let key = "toolbar_buttons"
     /// Off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command.

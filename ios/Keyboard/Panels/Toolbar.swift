@@ -32,6 +32,8 @@ final class Toolbar: UIView {
     private var timer: KeyTimer?
     /// The toolbar's with no room on it, for ⋯'s panel.
     private(set) var overflow: [BarButton] = []
+    /// Whose slot one more on the open toolbar takes, nil while one is free.
+    private(set) var instead: String?
     private let fold: BarFold
     private var buttons: [String: UIButton] = [:]
     /// The address suggestions, in the room the folded toolbar leaves.
@@ -116,6 +118,7 @@ final class Toolbar: UIView {
         guard bounds.width > 0 else { return }
         shown = (bounds.width, open, stored, works, lit, menuShown)
         overflow = s.overflow
+        instead = s.instead
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
         placed += s.left.enumerated().map { ($1, cell * CGFloat($0 + (s.menu ? 1 : 0))) }
@@ -172,25 +175,7 @@ final class Toolbar: UIView {
         if fold.swiped() { setNeedsLayout() }
     }
 
-    // held on the keys' clock, as the arrows' repeat, so a test steps it; the tap that ends a hold is not one
-    private var holding: KeyTimer?
-    private var heldDone = false
-    private static let holdAfter = 0.5
-
-    private func holdStart(_ key: String) {
-        holding?.invalidate()
-        heldDone = false
-        holding = KeyClock.after(Self.holdAfter) { [weak self] in
-            self?.holding = nil
-            self?.heldDone = true
-            self?.pressed(key)
-        }
-    }
-
-    private func holdEnd() {
-        holding?.invalidate()
-        holding = nil
-    }
+    private let hold = ButtonHold()
 
     private func made(_ key: String, repeats: Bool) -> UIButton {
         if gestureRecognizers?.contains(swipe) != true { addGestureRecognizer(swipe) }
@@ -204,11 +189,7 @@ final class Toolbar: UIView {
             repeating.remove(key)
             b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
-                self.holdEnd()
-                if self.heldDone {
-                    self.heldDone = false
-                    return
-                }
+                if self.hold.ended() { return }
                 if key == Self.menu {
                     self.fold.menuTapped()
                     self.setNeedsLayout()
@@ -218,8 +199,7 @@ final class Toolbar: UIView {
             })
         }
         if key != Self.menu && key != Self.more && !(Self.arrows.contains(key) && repeats) {
-            b.addAction(UIAction { [weak self] _ in self?.holdStart(key) }, for: .touchDown)
-            b.addAction(UIAction { [weak self] _ in self?.holdEnd() }, for: [.touchUpOutside, .touchCancel, .touchDragExit])
+            hold.on(b) { [weak self] in self?.pressed(key) }
         }
         b.tintColor = look.quiet
         b.accessibilityIdentifier = "bar-\(key)"
@@ -263,6 +243,40 @@ extension Toolbar: UIGestureRecognizerDelegate {
     }
 }
 
+/// Buttons held for a menu, on the keys' clock, as the arrows' repeat, so a test steps it; the tap that ends a hold is not one.
+final class ButtonHold {
+    private var holding: KeyTimer?
+    private var done = false
+    private static let after = 0.5
+
+    func on(_ b: UIButton, _ held: @escaping () -> Void) {
+        b.addAction(UIAction { [weak self] _ in self?.start(held) }, for: .touchDown)
+        b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpOutside, .touchCancel, .touchDragExit])
+    }
+
+    /// At a button's tap: whether it ends a hold.
+    func ended() -> Bool {
+        stop()
+        defer { done = false }
+        return done
+    }
+
+    private func start(_ held: @escaping () -> Void) {
+        stop()
+        done = false
+        holding = KeyClock.after(Self.after) { [weak self] in
+            self?.holding = nil
+            self?.done = true
+            held()
+        }
+    }
+
+    private func stop() {
+        holding?.invalidate()
+        holding = nil
+    }
+}
+
 /// ⋯'s panel over the keys (StatusAreaWindow), four across. What Android's opens of the app's pages is told: a keyboard may
 /// not open its app.
 final class MorePanel: UIView {
@@ -275,8 +289,10 @@ final class MorePanel: UIView {
     }
 
     private let closed: () -> Void
+    private let hold = ButtonHold()
 
-    init(_ cells: [Cell], look: PanelLook, closed: @escaping () -> Void) {
+    /// [held]: a cell's long press, by its key.
+    init(_ cells: [Cell], look: PanelLook, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
         self.closed = closed
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
@@ -302,9 +318,16 @@ final class MorePanel: UIView {
                 name.foregroundColor = look.text
                 c.attributedTitle = name
                 c.baseForegroundColor = cell.on ? look.accent : look.quiet
-                let b = UIButton(configuration: c, primaryAction: UIAction { _ in cell.act() })
+                let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in
+                    if self?.hold.ended() != true { cell.act() }
+                })
+                hold.on(b) { held(cell.key) }
                 b.accessibilityIdentifier = "more-\(cell.key)"
                 b.accessibilityLabel = cell.name
+                b.accessibilityCustomActions = [UIAccessibilityCustomAction(name: "改按钮位置") { _ in
+                    held(cell.key)
+                    return true
+                }]
                 b.heightAnchor.constraint(equalToConstant: 72).isActive = true
                 row.addArrangedSubview(b)
             }

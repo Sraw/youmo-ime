@@ -49,7 +49,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         var stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
         for key in ["cursor_right", "cursor_left"] {
             let pinned = barEdited(stored: stored, works: ToolbarWorks.names.map { $0.key }, key: key, choice: "pin_right", row: 390,
-                                   preferred: 44, menu: true)
+                                   preferred: 44, menu: true, instead: nil)
             XCTAssertNotNil(pinned, key)
             stored = pinned ?? stored
         }
@@ -101,6 +101,30 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         step("49-toolbar-pinned")
     }
 
+    /// A long press in ⋯'s panel: the bar's menu, the panel open under it and after it; 清掉最近 put on the toolbar, and back
+    /// with the undo.
+    // @Uat("TB-381")
+    func testPanelLongPress() throws {
+        try launch()
+        idleBar()
+        app.buttons["bar-more"].tap()
+        XCTAssertTrue(app.buttons["more-clear_recent"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["more-clear_recent"].press(forDuration: 1)
+        for choice in ["pin_left", "pin_right", "show", "settings"] { XCTAssertTrue(app.buttons["toolbar-\(choice)"].exists, choice) }
+        XCTAssertFalse(app.buttons["toolbar-remove"].exists, "on no part of the bar")
+        step("49-panel-menu")
+        app.buttons["toolbar-menu-cancel"].tap()
+        XCTAssertTrue(app.buttons["more-clear_recent"].exists, "the panel again")
+        app.buttons["more-clear_recent"].press(forDuration: 1)
+        app.buttons["toolbar-show"].tap()
+        XCTAssertTrue(said.hasPrefix("已放到展开栏"), said)
+        XCTAssertTrue(app.buttons["more-clear_recent"].exists, "the panel stays open")
+        let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
+        XCTAssertTrue(stored.split(separator: ",").contains("clear_recent"), stored)
+        app.buttons["undo-act"].tap()
+        XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").split(separator: ",").contains("clear_recent"), "undone")
+    }
+
     /// 文本编辑 from the toolbar, on by default: ← and ⌫ at the cursor, ⇥ to the end; no ↑ ↓ 选择 全选 (a keyboard here
     /// cannot select); 返回 to the keys.
     // @From("testTextEditing")
@@ -141,7 +165,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         app.buttons["bar-more"].tap()
         XCTAssertEqual(app.buttons["more-habits"].label, "不用我的输入习惯", app.debugDescription)
         XCTAssertTrue(app.buttons["more-clear_recent"].exists)
-        XCTAssertFalse(app.buttons["more-word-hint"].exists, "English's alone")
+        XCTAssertFalse(app.buttons["more-word_hint"].exists, "English's alone")
         app.buttons["more-habits"].tap()
         XCTAssertEqual(said, "已不用我的输入习惯，在 ⋯ 里恢复")
         until(app.buttons["more-habits"], label: "恢复我的输入习惯")

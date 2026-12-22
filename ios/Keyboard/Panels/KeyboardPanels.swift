@@ -393,8 +393,18 @@ final class KeyboardPanels {
             return
         }
         closeMore()
+        showBarMenu(key, press.choices, stored)
+    }
+
+    /// A long press in ⋯'s panel, which stays open under the menu.
+    private func pressedInMore(_ key: String) {
+        let stored = Shared.settings?.string(forKey: ToolbarWorks.key) ?? ""
+        showBarMenu(key, barPanelChoices(stored: stored, key: key), stored)
+    }
+
+    private func showBarMenu(_ key: String, _ choices: [String], _ stored: String) {
         closeBarMenu()
-        let p = ToolbarMenuPanel(name: Toolbar.names[key] ?? key, choices: press.choices, look: look, chosen: { [weak self] choice in
+        let p = ToolbarMenuPanel(name: Toolbar.names[key] ?? key, choices: choices, look: look, chosen: { [weak self] choice in
             self?.closeBarMenu()
             self?.choose(key, choice, stored)
         }, closed: { [weak self] in self?.closeBarMenu() })
@@ -405,18 +415,26 @@ final class KeyboardPanels {
     // saved at once and said with its undo; a pin the bar has no room for refused. A keyboard may not open its app: its
     // page is told
     private func choose(_ key: String, _ choice: String, _ before: String) {
-        guard let said = ToolbarWorks.done[choice] else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
+        // a notice puts ⋯ away: it stays, its cells as the bar now is
+        let open = more != nil
+        defer { if open { showMore() } }
+        let instead = choice == "show" ? toolbar.instead : nil
+        guard let said = ToolbarWorks.said(choice, instead: instead) else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
         let room = toolbar.room
         guard let after = barEdited(stored: before, works: room.works, key: key, choice: choice, row: room.row,
-                                    preferred: Int32(Toolbar.button), menu: room.menu)
+                                    preferred: Int32(Toolbar.button), menu: room.menu, instead: instead)
         else { return host.say("栏太窄，放不下", nil) }
         Shared.settings?.set(after, forKey: ToolbarWorks.key)
         toolbar.setNeedsLayout()
+        toolbar.layoutIfNeeded()
         host.say(said) { [weak self] in
             // the bar changed since (the app's page) is left as it is
             guard Shared.settings?.string(forKey: ToolbarWorks.key) == after else { return }
             Shared.settings?.set(before, forKey: ToolbarWorks.key)
-            self?.toolbar.setNeedsLayout()
+            guard let self else { return }
+            self.toolbar.setNeedsLayout()
+            self.toolbar.layoutIfNeeded()
+            if self.more != nil { self.showMore() }
         }
     }
 
@@ -597,7 +615,7 @@ final class KeyboardPanels {
         cells.append(.init(key: "clear_recent", name: "清掉最近", icon: "clear-recent") { [weak self] in self?.act("clear_recent") })
         if Typing.shared.wordHintsHere {
             let on = wordHintOn
-            cells.append(.init(key: "word-hint", name: on ? "单词提示：开" : "单词提示：关", icon: barIcon(key: "word_hint", on: on), on: on) { [weak self] in
+            cells.append(.init(key: "word_hint", name: on ? "单词提示：开" : "单词提示：关", icon: barIcon(key: "word_hint", on: on), on: on) { [weak self] in
                 self?.act("word_hint")
             })
         }
@@ -605,7 +623,7 @@ final class KeyboardPanels {
             cells.append(.init(key: t.key, name: Toolbar.said(t), icon: t.icon, on: t.on) { [weak self] in self?.act(t.key) })
         }
         closeMore()
-        let panel = MorePanel(cells, look: look) { [weak self] in self?.closeMore() }
+        let panel = MorePanel(cells, look: look, held: { [weak self] in self?.pressedInMore($0) }, closed: { [weak self] in self?.closeMore() })
         more = panel
         lay(panel)
     }
