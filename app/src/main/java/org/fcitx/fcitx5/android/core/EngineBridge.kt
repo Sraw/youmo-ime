@@ -489,7 +489,10 @@ class EngineBridge {
      */
     fun configure(settings: EngineSettings) {
         // 98 chosen with a text pack without its tables (restored from another phone): 五笔 types 86's
-        engines.settings = settings.copy(nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys, wubi98 = settings.wubi98 && hasWubi98())
+        engines.settings = settings.copy(
+            nineKeys = nineKeys(), ownKeys = inUseOf ?: EngineState.ownKeys, wubi98 = settings.wubi98 && hasWubi98(),
+            englishSentenceCaps = AppPrefs.getInstance().keyboard.englishAutoCaps.getValue(),
+        )
         published(engines.settings)
     }
 

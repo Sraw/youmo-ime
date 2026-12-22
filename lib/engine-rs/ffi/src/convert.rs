@@ -439,6 +439,9 @@ pub struct RsSettings {
     /// 自动加空格.
     #[uniffi(default = true)]
     pub english_auto_space: bool,
+    /// 句首自动大写.
+    #[uniffi(default = true)]
+    pub english_sentence_caps: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
     /// `Head` or `PerChar`.
@@ -488,6 +491,7 @@ impl From<&RsSettings> for EngineSettings {
             own_keys: s.own_keys.clone(),
             english_suggest: s.english_suggest,
             english_auto_space: s.english_auto_space,
+            english_sentence_caps: s.english_sentence_caps,
             candidate_reading: match s.candidate_reading.as_str() {
                 "PINYIN" => ReadingStyle::Pinyin,
                 "ZHUYIN" => ReadingStyle::Zhuyin,
@@ -538,6 +542,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
         english_auto_space: s.english_auto_space,
+        english_sentence_caps: s.english_sentence_caps,
         candidate_reading: match s.candidate_reading {
             ReadingStyle::Pinyin => "PINYIN",
             ReadingStyle::Zhuyin => "ZHUYIN",

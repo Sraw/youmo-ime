@@ -125,6 +125,9 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     fun setOwnKeys(own: List<String>?) = enter { setOwnKeys(it, own) }
 
+    /** 句首自动大写: whether a word offered at a sentence's start has a capital. */
+    fun setSentenceCaps(on: Boolean) = enter { setSentenceCaps(it, on) }
+
     /** What only the app knows, laid over every settings the host sends: the nine keys' letters, 98's tables there. */
     fun setPlatformFacts(nineKeys: NineKeyLetters, hasWubi98: Boolean) =
         enter { setPlatformFacts(it, RsPlatformFacts(rsNineKeys(nineKeys), hasWubi98)) }

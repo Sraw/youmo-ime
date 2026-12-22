@@ -68,6 +68,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 手动加的词，在码表和笔画里长按也有 **删除** 了。
 - 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。句首长按屏蔽 Hello 这类词也管用了，以前它照样出现。
 - 英文：删掉自动加的空格接着打（inform 后面打 ation），或者点到半个词后面接着打，后半截不再当成另一个词去改（以前会变成 informaction），也不学进词库；改正被退格撤回以后，删光另打一个词照常改正，不会被记成以后都不改。
+- 英文：九键在句子中间打普通词，先出小写（may、us、says），不再是 May、US、Rays 排在前面；Google 这类名字照本来的写法。关掉 **句首自动大写** 后，句首联想的词也是小写（名字除外）。全大写打字时长按屏蔽 IPHONE，屏蔽的是 iPhone，以前屏蔽了没用。
 - 手写：少见的字（忐、囹 等）屏蔽后不再出现；和打字混着用时，删掉的字、标点前面的字不再影响后面的候选，上屏的句子后面打了标点再退格，也不会把学到的句子忘掉。
 - 语音输入后在同一处改两次词，以前手动加好的词不会再被删掉（安卓）。
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
@@ -131,6 +132,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A word added by hand can be deleted by a long press in the tables and strokes too.
 - **撤销** after blocking an English word left it blocked; it comes back now. Blocking a word such as Hello at the start of a sentence works too; it kept coming up before.
 - English: going on with a word after deleting its automatic space (inform, then ation), or after tapping behind half a word, no longer has the rest corrected as a word of its own (it gave informaction) nor learned; and after a correction is taken back with a backspace, another word typed in its place is corrected as usual, not marked never to be.
+- English: on the nine keys, an ordinary word in the middle of a sentence comes in lower case first (may, us, says) instead of May, US or Rays; names (Google) keep their own spelling. With **句首自动大写** off, the words predicted at a sentence's start are in lower case too, names apart. Blocking a word while typing in capitals (IPHONE) blocks iPhone; it did nothing before.
 - Handwriting: a less common character (忐, 囹 and others) stays away once blocked; written and typed by turns, what was deleted or stands before a mark no longer sways what comes next, and a mark typed after a written sentence and deleted again no longer makes it forget the sentence.
 - Correcting the same place twice after voice input no longer deletes a word you had added by hand (Android).
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.

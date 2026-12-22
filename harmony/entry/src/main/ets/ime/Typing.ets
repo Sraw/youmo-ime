@@ -402,6 +402,7 @@ export class Typing {
     Typing.setNine(Typing.layouts.nine);
     Typing.tellOwnKeys();
     Typing.tellNineLetters(false);
+    Typing.tellSentenceCaps(false);
     Typing.tellBoard();
   }
 
@@ -421,6 +422,16 @@ export class Typing {
     const text = Typing.settings.nineLetters;
     if ((opened || text !== Typing.ninesTold) && Typing.edit(() => Typing.engine?.setNineLetters(text))) {
       Typing.ninesTold = text;
+    }
+  }
+
+  private static capsTold: boolean | undefined = undefined;
+
+  // the words offered at a sentence's start; an engine opens with it on
+  private static tellSentenceCaps(opened: boolean): void {
+    const on = Typing.settings.englishAutoCaps;
+    if ((opened || on !== Typing.capsTold) && Typing.edit(() => Typing.engine?.setSentenceCaps(on))) {
+      Typing.capsTold = on;
     }
   }
 
@@ -1299,6 +1310,7 @@ export class Typing {
       Typing.methods.setAvailable(engine.methods());
       Typing.tellOwnKeys();
       Typing.tellNineLetters(true);
+      Typing.tellSentenceCaps(true);
       Typing.useMethod();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'engine: %{public}s', messageOf(e));

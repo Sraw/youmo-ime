@@ -843,6 +843,10 @@ impl RustHost {
         self.act(time, |c| c.set_own_keys(own))
     }
 
+    pub fn set_sentence_caps(&self, time: Time, on: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_sentence_caps(on))
+    }
+
     /// Laid over every settings sent from now on; changed, the last ones are sent again with them.
     pub fn set_platform_facts(&self, time: Time, facts: RsPlatformFacts) -> Result<RsHostOut, EngineError> {
         let overlay = self.state()?.overlay.clone();

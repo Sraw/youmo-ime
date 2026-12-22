@@ -43,6 +43,11 @@ const OPENING: &str = "([{";
 // word; 128: an address read off it (a long URL); the trailing spaces keep CONTEXT_CHARS - 128 of room
 const EDGE_CHARS: usize = 128;
 
+// how much likelier than in lower case (log10) a word with a capital is a name: Twitter, Winfrey
+const NAME_MARGIN: f32 = 0.6;
+// what a name with no Shift gives way to an ordinary word by, on the nine keys
+const NAME_COST: f32 = 0.5;
+
 const SPACE: u16 = b' ' as u16;
 const APOSTROPHE: u16 = b'\'' as u16;
 const HYPHEN: u16 = b'-' as u16;
@@ -360,6 +365,8 @@ pub struct EnglishParts<'d> {
     pub blocks: Option<Rc<RefCell<EnglishBlocks>>>,
     /// A word picked, or typed before punctuation, takes a space after it.
     pub auto_space: bool,
+    /// 句首自动大写: a sentence's first word is offered with a capital.
+    pub sentence_caps: bool,
 }
 
 impl<'d> EnglishParts<'d> {
@@ -376,6 +383,7 @@ impl<'d> EnglishParts<'d> {
             phrases: EnglishPhrases::none(),
             blocks: None,
             auto_space: true,
+            sentence_caps: true,
         }
     }
 }
@@ -434,6 +442,11 @@ pub struct EnglishSession<'d> {
     auto_space: bool,
     // [auto_space] off, a word just picked: the space the user types after it is taken as the session's own
     picked_bare: bool,
+    // off: a word predicted at a sentence's start is as in its middle
+    sentence_caps: bool,
+    // Enter or an arrow put the word before the cursor in, and nothing has been told or written since: the cursor may
+    // no more be behind it
+    ended_raw: bool,
 }
 
 impl<'d> EnglishSession<'d> {
@@ -494,6 +507,8 @@ impl<'d> EnglishSession<'d> {
             glided: None,
             auto_space: parts.auto_space,
             picked_bare: false,
+            sentence_caps: parts.sentence_caps,
+            ended_raw: false,
         }
     }
 
@@ -572,6 +587,7 @@ impl<'d> EnglishSession<'d> {
         }
         let typed = self.typed_word();
         let mut s = self.commit(&typed, false, &typed, None, false);
+        self.ended_raw = true;
         s.handled = false;
         s
     }
@@ -612,6 +628,7 @@ impl<'d> EnglishSession<'d> {
         if self.glider.is_none() {
             return self.shown();
         }
+        self.leave_raw();
         // must stay in step with key(' ') below
         let ending = if self.input.is_empty() {
             Text::new()
@@ -803,7 +820,13 @@ impl<'d> EnglishSession<'d> {
         let small = lowercase(&word);
         let written = [first_lower(&word), small.clone(), first_upper(&small)];
         // the data has Hello and hello: shown for the capital typed, it is hello that is meant
-        let form = written.into_iter().find(|w| *w != word && known(w) && self.cased(w) == word);
+        let form = written.into_iter().find(|w| small != word && *w != word && known(w) && self.cased(w) == word);
+        // IPHONE, typed in capitals, is the data's or the user's iPhone
+        let form = form.or_else(|| {
+            let same = |w: &Text| !known(&word) && lowercase(w) == small && self.cased(w) == word;
+            let data = self.data.into_iter().flat_map(|d| d.spelt(&key(&word)).into_iter().map(|id| d.word_utf16(id)));
+            data.chain(self.user.words()).find(same)
+        });
         let mut blocks = self.blocks.as_ref().expect("blocks").borrow_mut();
         match form {
             Some(w) => blocks.block(&[w]),
@@ -826,7 +849,7 @@ impl<'d> EnglishSession<'d> {
             Some(g) if g.caps_lock => uppercase(word),
             Some(g) if g.shift => first_upper(word),
             Some(_) => word.to_vec(),
-            None if self.before().last().is_some_and(|w| w == START) => first_upper(word),
+            None if self.before().last().is_some_and(|w| w == START) => self.at_start(word),
             None => word.to_vec(),
         }
     }
@@ -871,11 +894,18 @@ impl<'d> EnglishSession<'d> {
         self.shown()
     }
 
-    // [last] still there with no pick to type after: Enter or an arrow put it in, and the cursor is no more behind it
     fn begin(&mut self) {
         self.set(Vec::new());
         self.pinned = false;
-        self.tail = inside_word(&self.edge) && (self.last.is_empty() || self.picked_bare);
+        self.leave_raw();
+        self.tail = inside_word(&self.edge) && !self.ended_raw;
+    }
+
+    // a sensitive field tells no text after the Enter: what was before it is not before the cursor
+    fn leave_raw(&mut self) {
+        if self.ended_raw && !self.learning {
+            self.edge = Text::new();
+        }
     }
 
     fn nine_key(&mut self, digit: u16, upper: bool, touch: Option<Touch>) -> Snapshot {
@@ -1028,6 +1058,7 @@ impl<'d> EnglishSession<'d> {
                 return self.take_back(undo);
             }
             self.last = Text::new();
+            self.ended_raw = false;
             self.set(Vec::new());
             self.erased();
             return self.snapshot(Text::new(), false, 0);
@@ -1156,6 +1187,7 @@ impl<'d> EnglishSession<'d> {
         self.cut = false;
         self.cleared_at = -1;
         self.corrected = None;
+        self.ended_raw = false;
     }
 
     /// `learn`: each word of [text] (alot as a lot) after the one before; a non-word breaks the run, as in the
@@ -1194,6 +1226,7 @@ impl<'d> EnglishSession<'d> {
     }
 
     fn wrote(&mut self, text: &[u16]) {
+        self.ended_raw = false;
         self.edge = end_of(&cat(&self.edge, text));
         if !self.learning {
             return;
@@ -1318,6 +1351,9 @@ impl<'d> EnglishSession<'d> {
         }
         let shifted: Vec<bool> = (0..self.input.len()).map(|i| self.input.upper(i)).collect();
         let input = self.input.keys();
+        if !shifted[0] && !is_upper(input[0]) {
+            self.lower_first(data, context, &mut found);
+        }
         let words = NineKeyWords::<SessionScorer>::ordered(found, input)
             .into_iter()
             .map(|w| NineKeyWords::<SessionScorer>::in_case(&self.nine_word(&w), input, &shifted));
@@ -1329,6 +1365,36 @@ impl<'d> EnglishSession<'d> {
         let mut list = distinct(list);
         list.truncate(SUGGESTED + 1);
         self.set(list);
+    }
+
+    // no Shift: a word written both ways comes in lower case, before its capital; a name (London), which the data has
+    // so alone or nearly, keeps its own and gives way to a word nearly as likely. One the user writes with a capital is theirs
+    fn lower_first(&self, data: &EnglishData, context: i64, found: &mut Vec<NineFound>) {
+        let scoring = self.scoring();
+        let none = data.model.context(NO_WORD, NO_WORD);
+        let alone = |id: i32| data.model.score_after_context(none, id);
+        for i in 0..found.len() {
+            let NineFound { text: word, score, completes } = found[i].clone();
+            let small = lowercase(&word);
+            if small == word || capital_i(&small) == word || self.user.count(&word) > self.user.count(&small) {
+                continue;
+            }
+            let id = data.id(&small);
+            // WordPress; not US, which us is before
+            let inside = word[1..].iter().any(|&c| is_upper(c)) && word != uppercase(&word);
+            let name = |id: i32| inside || alone(data.id(&word)) - alone(id) > NAME_MARGIN;
+            if id == NO_WORD || !self.offered(id) || name(id) {
+                found[i].score -= NAME_COST;
+                continue;
+            }
+            let at = found.iter().position(|f| f.text == small).unwrap_or_else(|| {
+                // past those asked for: its own likelihood, the keys costing it what they cost its capital
+                let likelier = scoring.scored(context, data.id(&word)) - scoring.scored(context, id);
+                found.push(NineFound { text: small, score: score - likelier, completes });
+                found.len() - 1
+            });
+            found[i].score = score.min(found[at].score - 0.001);
+        }
     }
 
     fn own_words(&self, keys: &[u16], before: &[String]) -> Vec<(Text, f32)> {
@@ -1381,11 +1447,22 @@ impl<'d> EnglishSession<'d> {
             .map(|(w, _)| w)
             // an empty word only a restored or damaged log holds: Kotlin's first() throws there
             .filter(|w| w.first().is_some_and(|&c| is_letter(u32::from(c))))
-            .map(|w| if start && !w.iter().skip(1).any(|&c| is_upper(c)) { first_upper(&w) } else { w })
+            .map(|w| if start { self.at_start(&w) } else { w })
             .collect();
         let mut list = distinct(list);
         list.truncate(SUGGESTED + 1);
         list
+    }
+
+    // a word predicted at a sentence's start: with 句首自动大写 off the capital goes but from a name
+    fn at_start(&self, word: &[u16]) -> Text {
+        if word.iter().skip(1).any(|&c| is_upper(c)) {
+            word.to_vec()
+        } else if self.sentence_caps {
+            first_upper(word)
+        } else {
+            capital_i(&self.in_sentence(word, true))
+        }
     }
 
     fn before(&self) -> Vec<String> {

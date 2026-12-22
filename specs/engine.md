@@ -1344,7 +1344,11 @@ cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostro
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
-words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's.
+words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
+(`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, before a key where it changed) for the words it
+predicts at a sentence's start: off, only a name keeps its capital. On the nine keys with no Shift a word the data has
+in both cases comes in lower case, before its capital, and a name (in the data with its capital alone, or `NAME_MARGIN`
+likelier so, or with one inside) at `NAME_COST` (`lower_first`).
 The user's custom phrases (A1, the built-in ones not) come under a word typed that is their key, in
 any case (on the nine keys as the keys' letters, `PhraseKeys`), at their order but never first
 (`EnglishPhrases`, `CustomPhrases.place(from = 1)`): space commits the word typed or its correction
