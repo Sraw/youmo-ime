@@ -1893,8 +1893,17 @@ Rules for settings, all decided:
   The level shown is the nearest to what the preferences hold, each key's distance over its levels'
   span (`LevelPick` in ime-core); the level itself is not stored, so adding one can show an old odd
   value as a neighbouring level, its numbers unchanged. 键盘高度's levels are `KeyboardHeightLevels`'
-  (ime-core), as the keyboard reads 紧凑 by the same numbers. The one exception is 按键音音量: a
+  (ime-core), as the keyboard reads 紧凑 by the same numbers. Two exceptions. 按键音音量: a
   0–100 slider (0 = 系统默认), its sound played as the finger lifts, the levels it replaced gone.
+  键盘底部边距 (`ManagedPreferenceUi.BottomPadding`, `BottomPaddingPreference`): 跟随主题, 贴底 and 自己调, whose dialog
+  has a slider each way up, dp from the screen's edge. It is stored as 贴底's flag with the numbers
+  (`keyboard_bottom_flush` 1, `keyboard_bottom_padding*` N), which 0.7.3 already placed N dp from the edge, so a backup
+  to an older version keeps the place. With the flag 0 the numbers are over the navigation bar: 无, 少 and 多 of older
+  versions, listed as 以前选的 till another is picked. The sums are the board crate's `keyboard_sizes` (`bottom_px`:
+  what is in the bar's place, what is over it; `from_edge_dp`: where the sliders start; `bottom_choice`).
+  `InputView` works them out again as the bar's inset changes; the page's preview has the inset the keyboard's window
+  was last told (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot draw in
+  the system's row: `over_row_dp` takes it off.
 - **跟随主题 of the keyboard's size** (060-render-p3 T5). 键盘高度, 两侧边距 and 底部边距 have 跟随主题 first
   (`levels(..., follow =)`: a `PBool` of `AppPrefs.Keyboard`, `keyboard_*_follow_theme`, default true,
   declared in `hidden {}`): picked, it is set and the ints are removed (their defaults); a level

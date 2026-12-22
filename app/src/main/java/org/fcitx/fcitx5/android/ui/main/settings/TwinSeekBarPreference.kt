@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.View
 import android.widget.SeekBar
 import android.widget.TextView
@@ -26,10 +27,8 @@ import splitties.views.dsl.constraintlayout.matchConstraints
 import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.core.add
-import splitties.views.dsl.core.horizontalMargin
 import splitties.views.dsl.core.seekBar
 import splitties.views.dsl.core.textView
-import splitties.views.dsl.core.verticalMargin
 import splitties.views.dsl.core.wrapContent
 import splitties.views.textAppearance
 
@@ -55,6 +54,12 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         private set
     var secondaryValue = 0
         private set
+
+    /** Each step of a drag, both values. */
+    var onDrag: ((Int, Int) -> Unit)? = null
+    var onDialogClosed: (() -> Unit)? = null
+    /** In place of writing the two defaults. */
+    var onDefault: (() -> Unit)? = null
 
     override fun onSetInitialValue(defaultValue: Any?) {
         preferenceDataStore?.apply {
@@ -97,7 +102,8 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         label: String,
         initialValue: Int,
         defaultValue: Int? = null,
-        belowView: View? = null
+        belowView: View? = null,
+        onMoved: () -> Unit,
     ): SeekBar {
         val textLabel = textView {
             text = label
@@ -112,6 +118,7 @@ class TwinSeekBarPreference @JvmOverloads constructor(
             progress = progressForValue(initialValue)
             setOnChangeListener {
                 valueLabel.text = textForValue(valueForProgress(it), defaultValue)
+                onMoved()
             }
         }
         val textMargin = dp(24)
@@ -133,20 +140,28 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         return seekBar
     }
 
+    /** The dialog alone, from these values: nothing is stored but by the change listener. */
+    fun ask(primary: Int, secondary: Int) {
+        value = primary
+        secondaryValue = secondary
+        showDialog()
+    }
+
     private fun showDialog() {
         var messageText: TextView? = null
-        val primarySeekBar: SeekBar
-        val secondarySeekBar: SeekBar
+        lateinit var primarySeekBar: SeekBar
+        lateinit var secondarySeekBar: SeekBar
+        val moved = { onDrag?.invoke(valueForProgress(primarySeekBar.progress), valueForProgress(secondarySeekBar.progress)) ?: Unit }
         val dialogContent = context.constraintLayout {
             if (dialogMessage != null) {
                 messageText = textView { text = dialogMessage }
-                add(messageText, lParams {
-                    verticalMargin = dp(8)
-                    horizontalMargin = dp(24)
+                add(messageText, lParams(matchConstraints, wrapContent) {
+                    topOfParent(dp(8))
+                    centerHorizontally(dp(24))
                 })
             }
-            primarySeekBar = addSeekBar(label, value, default, messageText)
-            secondarySeekBar = addSeekBar(secondaryLabel, secondaryValue, secondaryDefault, primarySeekBar)
+            primarySeekBar = addSeekBar(label, value, default, messageText, moved)
+            secondarySeekBar = addSeekBar(secondaryLabel, secondaryValue, secondaryDefault, primarySeekBar, moved)
         }
         AlertDialog.Builder(context)
             .setTitle(this@TwinSeekBarPreference.dialogTitle)
@@ -157,10 +172,13 @@ class TwinSeekBarPreference @JvmOverloads constructor(
                 setValue(primary, secondary)
             }
             .setNeutralButton(R.string.default_) { _, _ ->
-                setValue(default, secondaryDefault)
+                onDefault?.invoke() ?: setValue(default, secondaryDefault)
             }
             .setNegativeButton(android.R.string.cancel, null)
+            .setOnDismissListener { onDialogClosed?.invoke() }
             .show()
+            // what is dragged shows on the page: not over it, nor much dimmed
+            .also { d -> if (onDrag != null) d.window?.run { setGravity(Gravity.BOTTOM); setDimAmount(DRAGGED_DIM) } }
     }
 
     private fun setValue(primary: Int, secondary: Int) {
@@ -177,6 +195,10 @@ class TwinSeekBarPreference @JvmOverloads constructor(
     private fun textForValue(value: Int, default: Int? = null): String =
         if (value == default && defaultLabel != null) defaultLabel!!
         else if (unit.isEmpty()) "$value" else "$value $unit"
+
+    private companion object {
+        const val DRAGGED_DIM = 0.2f
+    }
 
     object SimpleSummaryProvider : SummaryProvider<TwinSeekBarPreference> {
         override fun provideSummary(preference: TwinSeekBarPreference): CharSequence {

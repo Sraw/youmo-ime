@@ -83,8 +83,44 @@ export function heightLevels(heights: number[][]): SizeLevels {
 }
 
 export const SIDE_LEVELS = new SizeLevels(SIDE_FOLLOW, [SIDE, SIDE_LANDSCAPE], ['无', '窄', '宽'], [[0, 0], [8, 48], [24, 120]]);
-export const BOTTOM_LEVELS = new SizeLevels(BOTTOM_FOLLOW, [BOTTOM, BOTTOM_LANDSCAPE, BOTTOM_FLUSH], ['贴底', '无', '少', '多'],
-  [[0, 0, 1], [0, 0, 0], [8, 4, 0], [20, 12, 0]]);
+const BOTTOM_STEP_NAMES = ['无', '少', '多'];
+
+/** The system's own row under the keys (🌐, 收起), vp, where it does not say: no key can be lower. */
+export const SYSTEM_ROW = 45;
+export const MAX_FROM_EDGE = 100;
+
+/** 键盘底部边距: 跟随主题, 贴底, 自己调 (vp from the screen's edge), and the 无, 少 or 多 an older version stored, till another
+ *  is picked. */
+export class BottomPadding {
+  readonly names: string[] = [FOLLOW_THEME_LABEL, '贴底', '自己调'];
+  readonly at: number;
+  // where the sliders are, upright and turned
+  readonly from: number[];
+
+  // [level]: the board's bottomLevel of [held]; [steps] its bottomSteps
+  constructor(follow: boolean, held: number[], level: number, steps: number[][]) {
+    const step = !follow && level >= 0 && level < steps.length;
+    if (step) {
+      this.names.push(`以前选的：${BOTTOM_STEP_NAMES[level]}`);
+    }
+    this.at = follow ? 0 : level === -1 ? 1 : level === -2 ? 2 : 3;
+    const over = follow ? [0, 0] : held;
+    this.from = [0, 1].map((i: number) => Math.min(MAX_FROM_EDGE, held[2] === 1 && !follow ? Math.max(SYSTEM_ROW, over[i]) : SYSTEM_ROW + over[i]));
+  }
+
+  // the numbers and the flag cleared with 跟随主题: a theme that gives none would leave them in force
+  puts(at: number): [string, preferences.ValueType][] {
+    if (at === 0) {
+      return [[BOTTOM_FOLLOW, true], [BOTTOM, 0], [BOTTOM_LANDSCAPE, 0], [BOTTOM_FLUSH, 0]];
+    }
+    return at === 1 ? BottomPadding.own(0, 0) : at === 2 ? BottomPadding.own(this.from[0], this.from[1]) : [];
+  }
+
+  /** Counted from the screen's edge, which older versions and Android read as the same place. */
+  static own(portrait: number, landscape: number): [string, preferences.ValueType][] {
+    return [[BOTTOM_FOLLOW, false], [BOTTOM, portrait], [BOTTOM_LANDSCAPE, landscape], [BOTTOM_FLUSH, 1]];
+  }
+}
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
 

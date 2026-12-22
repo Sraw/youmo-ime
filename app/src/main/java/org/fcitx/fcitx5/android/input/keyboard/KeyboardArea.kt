@@ -41,7 +41,8 @@ object KeyboardArea {
         SceneThemes.of(theme, ThemeManager.shownLook(theme))?.keyboardSizes ?: ThemeSizes()
     }
 
-    fun sizes(): RustKeyboardSizes {
+    /** [bottomTried]: 自己调's sliders before they are kept, dp upright and turned. */
+    fun sizes(bottomTried: Pair<Int, Int>? = null): RustKeyboardSizes {
         // first: the theme manager's preferences moved the sizes to following (ThemePrefs.migrateSizeFollow)
         val theme = themeSizes()
         val keyboard = AppPrefs.getInstance().keyboard
@@ -50,8 +51,9 @@ object KeyboardArea {
         val sizes = KeyboardSizes(
             setting(keyboard.keyboardHeightFollowTheme, keyboard.keyboardHeightPercent, keyboard.keyboardHeightPercentLandscape),
             setting(keyboard.keyboardSidePaddingFollowTheme, keyboard.keyboardSidePadding, keyboard.keyboardSidePaddingLandscape),
-            setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
-            keyboard.bottomFlush,
+            bottomTried?.let { (portrait, landscape) -> KeyboardSizes.Setting(false, portrait, landscape) }
+                ?: setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
+            bottomTried != null || keyboard.bottomFlush,
             theme,
         )
         return RustKeyboardSizes(sizes)
@@ -391,22 +393,24 @@ object KeyboardArea {
      * Before the input view is measured, and on a settings page: errs to the app's side. InputView takes its own
      * height as it is measured.
      */
-    fun predictedRoom(s: Screen): Int = RustKeyboardSizes.room(
-        s.realHeightPx,
-        s.statusBarPx,
-        s.imeNavPx,
-        flush = bottomFlush(),
-    )
+    fun predictedRoom(s: Screen, sizes: RustKeyboardSizes = sizes()): Int =
+        RustKeyboardSizes.room(s.realHeightPx, s.statusBarPx, bottomSpace(s, sizes).first, flush = false)
 
     fun sidePadding(ctx: Context): Int = sidePadding(screen(ctx))
 
     fun sidePadding(s: Screen): Int = s.dp(sizes().sidePaddingDp(s.landscape))
 
-    fun bottomPadding(ctx: Context): Int = bottomPadding(screen(ctx))
+    /** Px kept under the keys: in the place of [s]'s navigation bar, and over that. */
+    fun bottomSpace(s: Screen, sizes: RustKeyboardSizes = sizes()): Pair<Int, Int> = sizes.bottomPx(s.landscape, s.imeNavPx, s.density)
 
-    fun bottomPadding(s: Screen): Int = s.dp(sizes().bottomPaddingDp(s.landscape))
-
-    fun bottomFlush(): Boolean = sizes().flush
+    /** The keys' distance from the screen's edge now, dp, upright and turned; [insets] a settings page's. */
+    fun fromEdge(ctx: Context, insets: WindowInsetsCompat?): Pair<Int, Int> {
+        val (both, turned) = held(ctx)
+        val sizes = sizes()
+        fun dp(s: Screen, bar: Int) = sizes.fromEdgeDp(s.landscape, (bar / s.density).toDouble())
+        val now = navUnder(ctx, insets)
+        return dp(both.first, if (turned) both.first.imeNavPx else now) to dp(both.second, if (turned) now else both.second.imeNavPx)
+    }
 
     /** 横屏时铺到刘海下面: turned, the keys reach under a cutout; off, InputView pads its side. */
     fun underCutout(): Boolean = ThemeManager.prefs.landscapeUnderCutout.getValue()
@@ -418,9 +422,14 @@ object KeyboardArea {
         return cutout.left to cutout.right
     }
 
-    /** [room]: [predictedRoom] until the view has its own. The app keeps its 120 dp where the rows can give it. */
-    fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int =
-        screen(ctx).let { keysHeight(it, codeRowDp, handle, KawaiiBarComponent.heightDp(ctx), room ?: predictedRoom(it), rows) }
+    /**
+     * [room]: [predictedRoom] until the view has its own, with the [bar] told of under it. The app keeps its 120 dp where the
+     * rows can give it.
+     */
+    fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, bar: Int = 0, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int {
+        val s = screen(ctx).let { if (room == null) it else it.copy(imeNavPx = bar) }
+        return keysHeight(s, codeRowDp, handle, KawaiiBarComponent.heightDp(ctx), room ?: predictedRoom(s), rows)
+    }
 
     fun keysHeight(
         s: Screen,
@@ -433,7 +442,7 @@ object KeyboardArea {
         requestedHeight(s),
         room,
         s.dp((barDp + codeRowDp).toDouble()),
-        bottomPadding(s),
+        bottomSpace(s).second,
         handleHeight = handle,
         rows = rows,
         density = s.density,

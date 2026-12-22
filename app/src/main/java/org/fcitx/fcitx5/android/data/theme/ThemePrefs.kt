@@ -73,17 +73,11 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
             ),
             follow = keyboard.keyboardSidePaddingFollowTheme,
         )
-        levels(
-            R.string.keyboard_bottom_padding, "keyboard_bottom_padding_level",
+        ManagedPreferenceUi.BottomPadding(
+            R.string.keyboard_bottom_padding, BOTTOM_PADDING_LIST, sharedPreferences,
             defaults(keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape, keyboard.keyboardBottomFlush),
-            listOf(
-                Level(R.string.level_flush, 0, 0, 1),
-                Level(R.string.level_none, 0, 0, 0),
-                Level(R.string.level_little, 8, 4, 0),
-                Level(R.string.level_more, 20, 12, 0),
-            ),
-            follow = keyboard.keyboardBottomPaddingFollowTheme,
-        )
+            follow = keyboard.keyboardBottomPaddingFollowTheme.let { it.key to it.defaultValue },
+        ).registerUi()
     }
 
     val sizeFollowMigrated: Boolean get() = sharedPreferences.getBoolean(SIZES_FOLLOW_MIGRATED, false)
@@ -371,6 +365,8 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
     )
 
     companion object {
+        const val BOTTOM_PADDING_LIST = "keyboard_bottom_padding_level"
+
         const val SIZES_FOLLOW_MIGRATED = "keyboard_sizes_follow_migrated"
 
         const val KEYBOARD_STYLE_MIGRATED = "keyboard_style_migrated"

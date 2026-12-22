@@ -623,12 +623,13 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         }
 
         // 1: docked, no room is left for the navigation bar (键盘底部边距 贴底), for ROMs that hide
-        // the gesture line yet still report its insets, leaving a blank strip under the keys
+        // the gesture line yet still report its insets, leaving a blank strip under the keys. The paddings are then the
+        // user's distance from the screen's edge (自己调)
         val keyboardBottomFlush = hidden {
             int(R.string.keyboard_bottom_padding, "keyboard_bottom_flush", 0, 0, 1)
         }
 
-        /** 贴底 chosen ([keyboardBottomFlush]). */
+        /** 贴底 or 自己调 chosen ([keyboardBottomFlush]). */
         val bottomFlush: Boolean get() = keyboardBottomFlush.getValue() == 1
 
         // 跟随主题 of each of the three (060-render-p3 T5): the theme's size where it gives one, else

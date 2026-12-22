@@ -24,7 +24,9 @@ object RustCodeRowHeight {
 
 /** [KeyboardSizes]' sums. Where the library did not load, the plain keyboard of the settings' own numbers. */
 class RustKeyboardSizes(private val sizes: KeyboardSizes) {
-    private fun of(op: Int, a: Double = 0.0, b: Double = 0.0, c: Double = 0.0, d: Double = 0.0): Double? {
+    private fun of(op: Int, a: Double = 0.0, b: Double = 0.0, c: Double = 0.0, d: Double = 0.0): Double? = all(op, a, b, c, d)?.get(0)
+
+    private fun all(op: Int, a: Double, b: Double, c: Double, d: Double = 0.0): DoubleArray? {
         val (height, side, bottom) = Triple(sizes.height, sizes.sidePadding, sizes.bottomPadding)
         val theme = sizes.theme
         return KeyPolicyDoor.figures(
@@ -34,7 +36,7 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
             theme.height?.portrait ?: Double.NaN, theme.height?.landscape ?: Double.NaN,
             theme.sidePadding?.portrait ?: Double.NaN, theme.sidePadding?.landscape ?: Double.NaN,
             theme.bottomPadding?.portrait ?: Double.NaN, theme.bottomPadding?.landscape ?: Double.NaN, a, b, c, d,
-        )?.get(0)
+        )
     }
 
     private fun plain(setting: KeyboardSizes.Setting, landscape: Boolean) = if (landscape) setting.landscape else setting.portrait
@@ -49,12 +51,27 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
 
     fun bottomPaddingDp(landscape: Boolean): Double = of(12, figure(landscape)) ?: plain(sizes.bottomPadding, landscape).toDouble()
 
+    /** Px kept under the keys: in the place of the system's [bar] under the window, and over that. */
+    fun bottomPx(landscape: Boolean, bar: Int, density: Float): Pair<Int, Int> =
+        all(100, figure(landscape), bar.toDouble(), density.toDouble())?.let { it[0].toInt() to it[1].toInt() }
+            ?: ((if (sizes.bottomFlush) 0 else bar) to (plain(sizes.bottomPadding, landscape) * density).toInt())
+
+    /** The keys' distance from the screen's edge now, dp, over a [bar] in dp: where 自己调 starts. */
+    fun fromEdgeDp(landscape: Boolean, bar: Double): Int = of(101, figure(landscape), bar)?.toInt() ?: plain(sizes.bottomPadding, landscape)
+
     val flush: Boolean get() = of(13)?.let { it != 0.0 } ?: sizes.bottomFlush
 
     val compact: Boolean get() = of(14) == 1.0
 
     companion object {
         private const val PERCENT = 100
+
+        /** 底部边距's list: 跟随主题, 贴底, 自己调, then from [OLD_STEP] 无, 少, 多, which only older versions stored. */
+        const val OWN = 2
+        const val OLD_STEP = 3
+
+        fun bottomChoice(follow: Boolean, portrait: Int, landscape: Int, flush: Boolean): Int =
+            KeyPolicyDoor.figures(102, figure(follow), portrait.toDouble(), landscape.toDouble(), figure(flush))?.get(0)?.toInt() ?: 0
 
         @Suppress("LongParameterList")
         fun keysHeight(

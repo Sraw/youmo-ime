@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
@@ -189,6 +190,20 @@ class RustNoticeTest {
                 RustKeyboardSizes.room(screen, 60, 48, large),
             )
         }
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theKeyboardsDistanceFromTheScreensEdge() {
+        val follow = KeyboardSizes.Setting(true, 30, 49)
+        fun sizes(portrait: Int, landscape: Int, flush: Boolean) =
+            RustKeyboardSizes(KeyboardSizes(follow, follow, KeyboardSizes.Setting(false, portrait, landscape), flush, ThemeSizes()))
+        assertEquals(120 to 20, sizes(56, 10, true).bottomPx(false, 120, 2.5f))
+        assertEquals(25 to 0, sizes(56, 10, true).bottomPx(true, 120, 2.5f))
+        assertEquals(120 to 50, sizes(20, 12, false).bottomPx(false, 120, 2.5f))
+        assertEquals(68, sizes(20, 12, false).fromEdgeDp(false, 48.0))
+        fun choice(portrait: Int, flush: Boolean, follow: Boolean = false) = RustKeyboardSizes.bottomChoice(follow, portrait, portrait / 2, flush)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5), listOf(choice(9, true, follow = true), choice(0, true), choice(9, true), choice(0, false), choice(8, false), choice(20, false)))
     }
 
     private companion object {

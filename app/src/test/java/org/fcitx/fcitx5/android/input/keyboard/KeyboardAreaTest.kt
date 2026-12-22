@@ -88,7 +88,7 @@ class KeyboardAreaTest {
         val screen = ctx.resources.displayMetrics.heightPixels
         assertEquals(screen * 30 / 100, KeyboardArea.requestedHeight(ctx))
         assertEquals(0, KeyboardArea.sidePadding(ctx))
-        assertEquals(0, KeyboardArea.bottomPadding(ctx))
+        assertEquals(0, overTheBar())
         assertFalse(keyboardCompact())
     }
 
@@ -98,7 +98,7 @@ class KeyboardAreaTest {
         val screen = ctx.resources.displayMetrics.heightPixels
         assertEquals((screen * 0.40).toInt(), KeyboardArea.requestedHeight(ctx))
         assertEquals(ctx.dp(12), KeyboardArea.sidePadding(ctx))
-        assertEquals(ctx.dp(6), KeyboardArea.bottomPadding(ctx))
+        assertEquals(ctx.dp(6), overTheBar())
         assertEquals(ctx.resources.displayMetrics.widthPixels - 2 * ctx.dp(12), KeyboardArea.keysWidth(ctx))
         assertEquals(KeyboardArea.requestedHeight(ctx), KeyboardArea.keysHeight(ctx, 0))
         prefs.set(keyboard.keyboardHeightFollowTheme, false)
@@ -185,13 +185,42 @@ class KeyboardAreaTest {
 
     @Test
     fun aThemesBottomPaddingFollowedIsNoFlush() {
+        fun space() = KeyboardArea.bottomSpace(KeyboardArea.screen(ctx).copy(imeNavPx = ctx.dp(48)))
         prefs.set(keyboard.keyboardBottomFlush, 1)
-        assertTrue(KeyboardArea.bottomFlush())
+        assertEquals(0 to 0, space())
         theme(ThemeSizes(bottomPadding = Twin(4.0, 4.0)))
-        assertFalse(KeyboardArea.bottomFlush())
+        assertEquals(ctx.dp(48) to ctx.dp(4), space())
         prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
-        assertTrue(KeyboardArea.bottomFlush())
-        assertEquals(0, KeyboardArea.bottomPadding(ctx))
+        assertEquals(0 to 0, space())
+    }
+
+    private fun overTheBar() = KeyboardArea.bottomSpace(KeyboardArea.screen(ctx)).second
+
+    @Test
+    @Uat("ST-402")
+    fun theSlidersStartWhereTheKeysAre() {
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals(24, KeyboardArea.fromEdge(ctx, null).first)
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomPadding, 20)
+        assertEquals("an old 多", 44, KeyboardArea.fromEdge(ctx, null).first)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 12)
+        assertEquals(20 to 12, KeyboardArea.fromEdge(ctx, null))
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun aDraggedSliderShowsInThePreviewAndIsNotKept() {
+        KeyboardArea.navReported(ctx, ctx.dp(48))
+        val ui = KeyboardPreviewUi(ctx, ThemeManager.activeTheme).also { it.recalculateSize() }
+        val stored = ui.intrinsicHeight
+        ui.tryBottom(80 to 0)
+        assertEquals(ctx.dp(80) - ctx.dp(48), ui.intrinsicHeight - stored)
+        ui.tryBottom(10 to 0)
+        assertEquals("lower than the bar", ctx.dp(10) - ctx.dp(48), ui.intrinsicHeight - stored)
+        ui.tryBottom(null)
+        assertEquals(stored, ui.intrinsicHeight)
     }
 
     @Test

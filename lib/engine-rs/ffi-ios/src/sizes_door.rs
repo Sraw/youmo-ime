@@ -21,6 +21,9 @@ const TEXT_SP_RANGE: (i32, i32) = (14, 28);
 const FLOAT_ROW_PT: f64 = 15.0;
 const FLOAT_SHARE_PT: f64 = 4.0;
 
+/// 🌐 and the microphone under an upright keyboard, the home indicator's room with them: [below] is that room alone.
+const SYSTEM_ROW_PT: f64 = 75.0;
+
 /// 大小与样式's sizes as the settings hold them (`keyboard_height_percent` and its kin): % for the height, pt for a
 /// padding, each upright then turned.
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
@@ -31,6 +34,8 @@ pub struct SizeSettings {
     pub side: Vec<i32>,
     pub bottom_follow: bool,
     pub bottom: Vec<i32>,
+    /// Android's and HarmonyOS's 自己调 and 贴底, from a backup: [bottom] is counted from the screen's edge.
+    pub bottom_flush: bool,
 }
 
 impl Default for SizeSettings {
@@ -42,6 +47,7 @@ impl Default for SizeSettings {
             side: vec![0, 0],
             bottom_follow: true,
             bottom: vec![0, 0],
+            bottom_flush: false,
         }
     }
 }
@@ -87,8 +93,7 @@ pub fn keyboard_room(
         height: setting(set.height_follow, &set.height, STANDARD),
         side_padding: setting(set.side_follow, &set.side, [0, 0]),
         bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
-        // the system's row is under an iOS keyboard whatever it does
-        bottom_flush: false,
+        bottom_flush: set.bottom_flush,
         theme: themed,
     };
     let text_sp = text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1);
@@ -101,7 +106,9 @@ pub fn keyboard_room(
     };
     let (high_px, wide_px) = (high as i32, wide as i32);
     let large = wide_px.min(high_px) >= sizes::LARGE_SHORT_SIDE_DP;
-    let bottom = sizes.bottom_padding_dp(turned).max(0.0);
+    // the system's row is under an iOS keyboard whatever it does
+    let row = if turned || below <= 0.0 { below } else { below.max(SYSTEM_ROW_PT) };
+    let bottom = sizes.over_row_dp(turned, row).max(0.0);
     let keys_under = |bar: f64| {
         let room = sizes::Room {
             available: sizes::ime_room(high_px, 0, below as i32, false),
@@ -257,10 +264,12 @@ mod tests {
         let turned = room(padded.clone(), (852.0, 393.0));
         assert_eq!((turned.side, turned.bottom), (48.0, 12.0), "turned");
         assert_eq!(
-            room(SizeSettings { side_follow: true, ..padded }, phone).side,
+            room(SizeSettings { side_follow: true, ..padded.clone() }, phone).side,
             8.0,
             "pixel gives none: the setting's"
         );
+        let own = |at| room(SizeSettings { bottom: vec![at, 0], bottom_flush: true, ..padded.clone() }, phone).bottom;
+        assert_eq!((own(0), own(48), own(90)), (0.0, 0.0, 15.0), "a backup's 自己调, from the edge");
     }
 
     #[test]

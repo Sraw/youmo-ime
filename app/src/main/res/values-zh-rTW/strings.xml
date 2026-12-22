@@ -798,6 +798,11 @@
     <string name="level_tall">高</string>
     <string name="level_taller">很高</string>
     <string name="level_flush">貼底</string>
+    <string name="level_own">自己調</string>
+    <string name="level_picked_before">以前選的：%s</string>
+    <string name="bottom_padding_own">自己調：直向 %1$d dp · 橫向 %2$d dp</string>
+    <string name="bottom_padding_hint">最下一排不好按時，選「自己調」把鍵盤抬高</string>
+    <string name="bottom_padding_message">鍵離螢幕底邊多遠。系統的導覽列也在底邊，調得比它低，最下一排鍵會伸到它下面。</string>
     <string name="level_none">無</string>
     <string name="level_narrow">窄</string>
     <string name="level_wide">寬</string>

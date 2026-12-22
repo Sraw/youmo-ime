@@ -196,9 +196,10 @@ VALUE	value:keyboard_height_level=3	标准		外观 › 大小 › 键盘高度
 VALUE	value:keyboard_height_level=5	很高		外观 › 大小 › 键盘高度	
 SETTING	pref:keyboard_side_padding_level	键盘两侧边距		外观 › 大小	
 VALUE	value:keyboard_side_padding_level=0	跟随主题		外观 › 大小 › 键盘两侧边距	
-SETTING	pref:keyboard_bottom_padding_level	键盘底部边距		外观 › 大小	
+SETTING	pref:keyboard_bottom_padding_level	键盘底部边距		外观 › 大小	太低|够不到|抬高键盘
 VALUE	value:keyboard_bottom_padding_level=0	跟随主题		外观 › 大小 › 键盘底部边距	
 VALUE	value:keyboard_bottom_padding_level=1	贴底		外观 › 大小 › 键盘底部边距	
+VALUE	value:keyboard_bottom_padding_level=2	自己调		外观 › 大小 › 键盘底部边距	
 SETTING	pref:code_row_style	编码行		外观 › 大小	拼音显示在哪|拼音在输入框
 VALUE	value:code_row_style=Embedded	嵌在键盘里		外观 › 大小 › 编码行	
 VALUE	value:code_row_style=Floating	浮在键盘上方		外观 › 大小 › 编码行	

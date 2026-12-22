@@ -39,9 +39,42 @@ pub struct KeyboardSizes {
     pub height: Setting,
     pub side_padding: Setting,
     pub bottom_padding: Setting,
-    /// 贴底: no room for the navigation bar.
+    /// 贴底 and 自己调: no room for the navigation bar, `bottom_padding` from the screen's edge.
     pub bottom_flush: bool,
     pub theme: ThemeSizes,
+}
+
+/// Px under the keys: `under` in the system bar's own room, `over` above it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Bottom {
+    pub under: i32,
+    pub over: i32,
+}
+
+pub const MAX_FROM_EDGE_DP: i32 = 100;
+
+/// 无, 少, 多 of 底部边距, upright and turned: over the system's bar.
+pub const BOTTOM_STEPS: [[i32; 2]; 3] = [[0, 0], [8, 4], [20, 12]];
+
+/// 底部边距 as the settings list shows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BottomChoice {
+    Theme,
+    Flush,
+    /// 自己调: the distance from the screen's edge.
+    Own,
+    /// Of [BOTTOM_STEPS], the nearest.
+    Step(usize),
+}
+
+pub fn bottom_choice(setting: &Setting, flush: bool) -> BottomChoice {
+    let held = [setting.portrait, setting.landscape];
+    match (setting.follow, flush) {
+        (true, _) => BottomChoice::Theme,
+        (_, true) if held == [0, 0] => BottomChoice::Flush,
+        (_, true) => BottomChoice::Own,
+        _ => BottomChoice::Step(nearest(held, &BOTTOM_STEPS)),
+    }
 }
 
 /// A layout of more rows has them shorter, as upright.
@@ -78,6 +111,30 @@ impl KeyboardSizes {
     /// A theme's bottom padding followed is over the navigation bar's room, not instead of it.
     pub fn flush(&self) -> bool {
         self.bottom_flush && self.bottom_padding.themed(self.theme.bottom_padding).is_none()
+    }
+
+    /// What the keys keep under them, over a `bar` of the system's. Flush, the padding is counted from the screen's edge
+    /// and may be under the bar.
+    pub fn bottom_px(&self, landscape: bool, bar: i32, density: f32) -> Bottom {
+        let padding = (self.bottom_padding_dp(landscape) as f32 * density) as i32;
+        if !self.flush() {
+            return Bottom { under: bar, over: padding };
+        }
+        let under = padding.min(bar);
+        Bottom { under, over: padding - under }
+    }
+
+    /// The same where the keys cannot go under the system's `row`, dp: what is kept over it.
+    pub fn over_row_dp(&self, landscape: bool, row: f64) -> f64 {
+        let padding = self.bottom_padding_dp(landscape);
+        if self.flush() { (padding - row).max(0.0) } else { padding }
+    }
+
+    /// Where 自己调 starts, so that nothing moves till it is dragged: the keys' distance from the screen's edge now, over
+    /// a `bar` in dp.
+    pub fn from_edge_dp(&self, landscape: bool, bar: f64) -> i32 {
+        let padding = self.bottom_padding_dp(landscape);
+        round_int(if self.flush() { padding } else { bar + padding }).clamp(0, MAX_FROM_EDGE_DP)
     }
 
     /// By the height followed, the theme's percentages rounded as a setting's; one answer for both orientations.
@@ -233,5 +290,61 @@ mod tests {
         assert_eq!(528, standard.height_px(1080, true, 2.75, false));
         // upright, a percent of the screen's height
         assert_eq!(851 * 30 / 100, standard.height_px(851, false, 1.0, true));
+    }
+
+    fn bottom(portrait: i32, landscape: i32, flush: bool) -> KeyboardSizes {
+        let bottom_padding = Setting { follow: false, portrait, landscape };
+        KeyboardSizes { bottom_padding, bottom_flush: flush, ..sizes(FOLLOWING) }
+    }
+
+    // @Uat("ST-39", "ST-402")
+    #[test]
+    fn from_the_edge_the_distance_is_the_same_whatever_the_bar() {
+        let own = bottom(56, 30, true);
+        for bar in [0, 24, 48, 56, 90] {
+            let at = own.bottom_px(false, bar, 1.0);
+            assert_eq!(56, at.under + at.over, "{bar}");
+            assert_eq!(bar.min(56), at.under, "{bar}");
+        }
+        assert_eq!(Bottom { under: 82, over: 0 }, own.bottom_px(true, 132, 2.75));
+        // 贴底 is flush over any bar; an old step stays over it
+        assert_eq!(Bottom { under: 0, over: 0 }, bottom(0, 0, true).bottom_px(false, 48, 1.0));
+        assert_eq!(Bottom { under: 48, over: 20 }, bottom(20, 12, false).bottom_px(false, 48, 1.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn where_the_systems_row_is_not_to_be_had_the_keys_stay_over_it() {
+        assert_eq!(35.0, bottom(80, 60, true).over_row_dp(false, 45.0));
+        assert_eq!(0.0, bottom(20, 0, true).over_row_dp(false, 45.0));
+        assert_eq!(20.0, bottom(20, 12, false).over_row_dp(false, 45.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn the_slider_starts_where_the_keys_are() {
+        assert_eq!(48, bottom(0, 0, false).from_edge_dp(false, 48.0));
+        assert_eq!(36, bottom(20, 12, false).from_edge_dp(true, 24.0));
+        assert_eq!(0, bottom(0, 0, true).from_edge_dp(false, 48.0));
+        assert_eq!(56, bottom(56, 30, true).from_edge_dp(false, 48.0));
+        assert_eq!(100, bottom(80, 80, false).from_edge_dp(false, 48.0));
+        let mut themed = bottom(0, 0, true);
+        themed.bottom_padding.follow = true;
+        themed.theme.bottom_padding = Some(Twin { portrait: 10.0, landscape: 6.0 });
+        assert_eq!(58, themed.from_edge_dp(false, 48.0));
+        assert_eq!(Bottom { under: 48, over: 10 }, themed.bottom_px(false, 48, 1.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn what_is_stored_reads_as_what_was_picked() {
+        let read = |follow, portrait, landscape, flush| bottom_choice(&Setting { follow, portrait, landscape }, flush);
+        assert_eq!(BottomChoice::Theme, read(true, 56, 30, true));
+        assert_eq!(BottomChoice::Flush, read(false, 0, 0, true));
+        assert_eq!(BottomChoice::Own, read(false, 56, 0, true));
+        assert_eq!(
+            [0, 1, 2, 2].map(BottomChoice::Step),
+            [(0, 0), (8, 4), (20, 12), (60, 40)].map(|(p, l)| read(false, p, l, false))
+        );
     }
 }
