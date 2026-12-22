@@ -32,7 +32,7 @@ pub use inspect::{
 pub use items::{ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, replaced};
 pub use journal::{
     INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit, leave_theme,
-    platform_step_begins, platform_step_done, platform_step_failed, prepare, recover,
+    platform_step_begins, platform_step_done, platform_step_failed, prepare, recover, waits,
 };
 pub use limits::{
     BLOCK, ENTRIES, ENTRY_BYTES, FILE_BYTES, LEARNING_BYTES, LIMITS, NAMES_BYTES, RATIO, RATIO_FROM, RATIO_SLACK,

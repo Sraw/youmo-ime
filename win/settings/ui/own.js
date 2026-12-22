@@ -247,6 +247,7 @@ export const OWN = {
   'e_backup.too_big': ['文件超过 2 GB，不是本应用的备份。什么都没有恢复', 'The file is over 2 GB: not a backup of this app. Nothing was restored'],
   'e_backup.too_many': ['备份里的条目超过 5 万个，不是本应用的备份。什么都没有恢复', 'The backup has more than 50,000 entries: not a backup of this app. Nothing was restored'],
   'e_backup.nothing': ['没有可以撤销的恢复', 'No restore to undo'],
+  'e_backup.nothing_left': ['没有可放弃的了：上次恢复已经做完或退回，这次什么都没有改动。想回到恢复前，用「撤销上次恢复」', 'Nothing is left to give up: the last restore is finished or already taken back, and nothing was changed now. To go back to before it, use Undo the last restore'],
   'e_backup.unwritable': ['这台电脑上的「%s」现在写不进去：什么都没有恢复。备份没有问题，重启电脑后再试', '“%s” on this computer cannot be written now: nothing was restored. The backup is fine; restart the computer and try again'],
   'e_backup.export_too_big': ['没有备份：内容超过 2 GB 或 5 万个文件', 'Not backed up: more than 2 GB or 50,000 files'],
   'e_backup.not_checked': ['没有备份：写完后核对不上，原来的文件没有动。再试一次', 'Not backed up: the file written did not read back right, and the one there before was left as it was. Try again'],

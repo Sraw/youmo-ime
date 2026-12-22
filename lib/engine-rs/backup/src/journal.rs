@@ -1340,6 +1340,11 @@ fn abandon_held(roots: &Roots, held: &Lock) -> Result<Pending, Refusal> {
     Ok(settle(roots, None, held))
 }
 
+/// Whether a restore or an undo is committed and not yet done, nor yet given up in full.
+pub fn waits(roots: &Roots) -> bool {
+    disk::carrying(roots) || !matches!(slot::committed(roots), Ok(None))
+}
+
 /// As the App or the keyboard starts, and before a restore or an undo: the committed one, if any, done as far as it
 /// goes, the platform's steps left handed back; with none left, what is no restore's any more let go of.
 pub fn recover(roots: &Roots, role: &Role) -> Pending {
@@ -1360,7 +1365,7 @@ pub fn recover(roots: &Roots, role: &Role) -> Pending {
                 }
             }
             Err(e) => {
-                out.still_pending = disk::carrying(roots) || !matches!(slot::committed(roots), Ok(None));
+                out.still_pending = waits(roots);
                 if out.still_pending && e.kind() != io::ErrorKind::WouldBlock {
                     out.reason = Some(Reason::of(&e));
                 }

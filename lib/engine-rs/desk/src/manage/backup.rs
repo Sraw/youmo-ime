@@ -324,9 +324,14 @@ impl Manager {
 
     pub(super) fn abandon(&mut self, at: &mut Here) -> Done {
         // not gone on with first: it may go through by now, and there would be nothing left to give up
-        self.turned_after(at, |_, home| {
+        self.turned_after(at, |m, home| {
             let roots = roots(home)?;
             let _held = held(home)?;
+            // done since the page was made, by an engine that opened: nothing is taken back then
+            if !youmo_backup::waits(&roots) {
+                m.pending = None;
+                return Err(fail("backup.nothing_left"));
+            }
             let p = youmo_backup::abandon(&roots).map_err(refused)?;
             Ok(settle(home, &roots, p, &random()))
         })

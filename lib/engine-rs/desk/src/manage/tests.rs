@@ -256,6 +256,30 @@ fn a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be() 
     e.close();
 }
 
+#[test]
+fn giving_up_a_restore_that_went_through_meanwhile_says_so_and_changes_nothing() {
+    let root = scratch("manage-given-up-late");
+    let theirs = phones(&root, learning("manage-given-up-late-words"));
+    let mut e = Engine::open(&root);
+    let block = root.join("settings.json.new");
+    fs::create_dir(&block).unwrap();
+    let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+    e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+    while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
+        e.close();
+        e = Engine::open(&root);
+    }
+    // the page is still as it was made before this
+    fs::remove_dir(&block).unwrap();
+    e.close();
+    e = Engine::open(&root);
+    assert_eq!(e.error(json!({"do": "backup.abandon"})), "backup.nothing_left");
+    assert_eq!((e.is("PageSize"), e.texts("added")), (json!(9), vec!["幽默".to_owned()]));
+    let now = &e.ok(json!({"do": "state"}))["restore"];
+    assert!(now["pending"].is_null() && !now["undo"].is_null(), "{now}");
+    e.close();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_disk_that_takes_nothing_leaves_the_settings_as_they_were() {
