@@ -182,6 +182,9 @@ pub trait Session {
         None
     }
 
+    /// Whether the picks from now on are of lists not shown, the rest put in for the user.
+    fn unseen(&mut self, _on: bool) {}
+
     /// `handBack`: what is typed ended with nothing learned of what was not picked.
     fn hand_back(&mut self) -> HandedBack {
         let was = self.learning();

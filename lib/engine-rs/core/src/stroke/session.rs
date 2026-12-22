@@ -173,6 +173,8 @@ pub struct StrokeSession<'d> {
     journal: FieldJournal,
     // the characters of a word typed split picked so far, a part at a time
     split: Text,
+    // picks are the app's, from lists not shown
+    unseen: bool,
     // the word before the first of them
     before_split: Text,
     // the characters typed one at a time: their words are 分词's to recall
@@ -201,6 +203,7 @@ impl<'d> StrokeSession<'d> {
             predictions: Predictions::default(),
             journal: FieldJournal::default(),
             split: Text::new(),
+            unseen: false,
             before_split: Text::new(),
             run: TableRun::default(),
             written_by: None,
@@ -338,6 +341,10 @@ impl<'d> StrokeSession<'d> {
         }
         let shown = self.shown_pattern();
         self.clear();
+        // text of its own in the field, or deleting it would take back the word before
+        let learning = self.learning;
+        self.predictions.wrote(&shown, None, learning);
+        self.record(|j, r| j.committed(r, &shown, None, learning, None));
         self.snapshot(shown, true)
     }
 
@@ -486,7 +493,7 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn pick(&mut self, i: i32, predict: bool) -> Snapshot {
-        self.put(i, predict, true)
+        self.put(i, predict, !self.unseen)
     }
 
     // [seen]: the list it is put in from was shown, so that a word typed split it ends may be learned
@@ -1002,6 +1009,10 @@ impl Session for StrokeSession<'_> {
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         let item = usize::try_from(index).ok().and_then(|i| self.found.get(i)).filter(|_| self.composing())?;
         self.blocked_everywhere(&item.text).map(|_| BlockScope::Everywhere)
+    }
+
+    fn unseen(&mut self, on: bool) {
+        self.unseen = on;
     }
 
     fn passed_on(&mut self) {

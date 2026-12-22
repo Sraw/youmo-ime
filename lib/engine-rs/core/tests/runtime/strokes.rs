@@ -314,3 +314,72 @@ fn a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_cha
         });
     }
 }
+
+// 你 and 好 as [World::new] has them, and 拟, which no word has after 好
+fn nihao_ni(disk: &Disk) -> World {
+    let mut w = World::new().on(disk.files());
+    w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
+    w
+}
+
+fn learned(e: &mut Engines<'_>) -> Vec<String> {
+    e.words(UserWordKind::Learned)
+}
+
+// @Uat("TBL-116")
+#[test]
+fn strokes_put_in_by_enter_and_deleted_leave_the_word_before_them_learned() {
+    for (erased, kept) in [(0, true), (2, true), (3, true), (4, false)] {
+        nihao_ni(&Disk::new()).run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            e.keys(STROKE, "zphzsh'hshnpn");
+            assert_eq!(e.pick(STROKE, "好拟"), "好拟");
+            e.keys(STROKE, "hs");
+            assert_eq!(text(&e.press(STROKE, event::ENTER, 0).commit), "一丨");
+            for _ in 0..erased {
+                e.press(STROKE, event::BACKSPACE, 0);
+            }
+            // deletions are settled by the next action
+            e.keys(STROKE, "h");
+            assert_eq!(learned(e) == ["好拟"], kept, "erased {erased}");
+        });
+    }
+}
+
+// @Uat("TBL-117")
+#[test]
+fn parts_put_in_from_a_list_never_shown_are_no_word_of_the_users() {
+    // the second part led by 通配, so that no word is composed
+    let keys = "zphzsh'*shnpn";
+    let typed = |e: &mut Engines<'_>| {
+        e.reset(STROKE);
+        e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+        for c in keys.chars() {
+            e.press(STROKE, event::HARD_CHAR, c as i32);
+        }
+        assert_eq!(e.listed(STROKE), ["好"]);
+    };
+    nihao_ni(&Disk::new()).run(|e| {
+        typed(e);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟");
+        assert!(learned(e).is_empty(), "{:?}", learned(e));
+        // 拟 was shown once 好 was picked by hand
+        typed(e);
+        assert_eq!(e.pick(STROKE, "好"), "好");
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "拟");
+        assert_eq!(learned(e), ["好拟"]);
+    });
+}
+
+// @Uat("TBL-117")
+#[test]
+fn five_parts_put_in_at_once_are_no_word_of_the_users() {
+    nihao_ni(&Disk::new()).run(|e| {
+        e.reset(STROKE);
+        e.keys(STROKE, "zphz'hshn'zphz'hshn'zphz");
+        assert_eq!(e.listed(STROKE), ["好"]);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
+        assert!(learned(e).is_empty(), "{:?}", learned(e));
+    });
+}
