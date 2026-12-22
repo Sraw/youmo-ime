@@ -17,6 +17,7 @@ on:
       # the format's reference in the skill for AI agents (tools/pack-skill.mjs)
       - "docs/theme-*.md"
       - "docs/layout-*.md"
+      - "app/licenses/texts/**"
       - "lib/keyboard-scene/**"
       - "lib/engine-rs/scene/**"
       - "lib/engine-rs/ffi-web/**"

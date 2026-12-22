@@ -1,7 +1,7 @@
 ---
 name: youmo-theme-layout
-description: Makes, checks, previews and packs themes (.theme) and key layouts (.layout) for 幽默输入法 (youmo-ime), a Chinese keyboard for Android, HarmonyOS and iPhone. 制作、修改、检查幽默输入法的键盘主题（皮肤：配色、背景图、按键样子、图标、按键音、小宠物）和键盘布局（17 键、AZERTY、大数字键盘、挪键加键）。Use when the user mentions 幽默输入法, youmo, a .theme or .layout file, or asks for 输入法皮肤、键盘主题、键盘配色、键盘布局、按键排列, or a keyboard skin or key arrangement for this app, or asks why the app refuses such a file.
-license: LGPL-2.1 (LICENSE.txt). The fonts in scripts/lib/fonts are cut from Roboto (Apache-2.0) and Noto Sans CJK SC (OFL-1.1).
+description: Makes, checks, previews and packs themes (.theme) and key layouts (.layout) for 幽默输入法 (youmo-ime), a Chinese keyboard for Android (HarmonyOS by invitation, the iPhone version not released). 制作、修改、检查幽默输入法的键盘主题（皮肤：配色、背景图、按键样子、图标、按键音、小宠物）和键盘布局（17 键、AZERTY、大数字键盘、挪键加键）。Use when the user mentions 幽默输入法, youmo, a .theme or .layout file, or asks for 输入法皮肤、键盘主题、键盘配色、键盘布局、按键排列, or a keyboard skin or key arrangement for this app, or asks why the app refuses such a file.
+license: LGPL-2.1 (LICENSE.txt). Fonts, the engine's libraries and the examples have their own, listed in NOTICE.txt.
 compatibility: Checking and packing need Node.js, nothing to install (tried with version 24). Pictures of the result need Chrome, Edge or Chromium on the machine. Without a command line the text still tells how to write a file by hand.
 metadata:
   app: "{{app}}"
@@ -31,8 +31,8 @@ metadata:
    node scripts/youmo.mjs new theme <文件夹> --from mint --name 海边
    node scripts/youmo.mjs new layout <文件.layout> --from k18 --id my-k17 --name 我的17键
    ```
-3. **改。** 新主题里没有 `<meta>`，在 `<theme …>` 后面第一行加上作者、版本、许可。属性表在 `references/`（见下面「查什么看哪里」），很长，按名字搜着看。键的 id 用 `node scripts/youmo.mjs keys qwerty` 查。
-4. **检查。** 用的是 App 自己的引擎，App 收不收和这里说的一样。改到没有「错误」；「警告」一条条看过，有意的可以留；「建议」是对比度，低于 3 的字用户会看不清，改掉。
+3. **改。** 新主题里没有 `<meta>`，在 `<theme …>` 后面第一行加上作者、版本、许可。属性表在 `references/`（见下面「查什么看哪里」），很长，按名字搜着看。键的 id 和它什么时候出现（`when=`）用 `node scripts/youmo.mjs keys qwerty` 查。
+4. **检查。** 用的是 App 自己的引擎，App 收不收和这里说的一样。改到没有「错误」；「警告」一条条看过，有意的可以留；「建议」有两种：对比度低于 3 的字用户会看不清，改掉；布局里同一个位置的键被分开了，整组挪到一起。
    ```bash
    node scripts/youmo.mjs check <文件夹 或 文件>
    ```
@@ -40,8 +40,10 @@ metadata:
    ```bash
    node scripts/youmo.mjs preview <文件夹 或 文件> <图.png>
    node scripts/youmo.mjs preview <文件夹> <图.png> --board nine --dark --pressed 5
+   node scripts/youmo.mjs preview <文件.layout> <图.png> --ime wubipinyin --composing
    ```
-   没有浏览器时它会改写一个 `.html`：让用户打开那个文件看，再告诉你哪里不对。不要说自己看过了。
+   键盘在打字时会换几个键（⇧ 换成 分词，码表的 ⏎ 换成 确定），布局一定要看打字时的图：总图里有，`--composing` 单画一张；给五笔这类码表做的加 `--ime wubi`。
+   没有浏览器时它会改写一个 `.html`（说的那个文件名）：让用户打开那个文件看，再告诉你哪里不对。不要说自己看过了。
 6. **打包、交给用户。** 主题要打包；布局也跑一次，最低版本会自动写好。
    ```bash
    node scripts/youmo.mjs pack <文件夹> <名字.theme>
@@ -151,7 +153,7 @@ metadata:
 - 从 `new layout` 生成的文件改，不要默写：留下的键保留原来的 `shortcut=`、`send=`、`when=`，用户改过的长按和滑动才跟得上。
 - 新键的 `shortcut=` 写「布局 id/键 id」。用了 App 的键名，又在键上写长按、角标、滑动，是不起作用的。
 - 一行的宽度加起来不能超过 `columns=`，用 `width="fill"` 让键平分剩下的。
-- `when="…"` 是条件（哪种输入法、什么输入框时才有这个键），删它之前先看懂它管什么：`references/layout-format.md` 的「条件」。
+- `when="…"` 是条件（哪种输入法、什么输入框时才有这个键），删它之前先看懂它管什么：`references/layout-format.md` 的「条件」。26 键里有几个位置是几个键轮流出现的，挪的时候整组一起挪：`shift`、`apostrophe`、`lookup`、`lookup-on`；`enter`、`confirm`；`comma`、`slash`、`at`；`period`、`dot`。
 - 四个不能少的键：⌫、回车、空格、地球键（切换输入法）。缺了只是警告，但用户会被困住。
 - 合并字母键之后（17 键、14 键这类）只有拼音能用；分组和 App 的 14 键、18 键一样时双拼也能用。`check` 会列出能给谁用。
 
@@ -167,14 +169,16 @@ metadata:
 
 ## 导入
 
+安卓版谁都能装；鸿蒙版现在是华为应用市场的邀请测试（到交流群留华为账号，加进名单才装得到）；iPhone 版还没上架，暂时拿不到。怎么拿到、有什么不一样：https://github.com/Sraw/youmo-ime/blob/main/docs/platforms.md 。
+
 把文件发到手机上（浏览器下载或聊天软件都行），再打开幽默输入法：
 
-- 主题：外观 → 主题 → 新增主题 → **导入主题文件**（iPhone 上主题页直接有「导入主题文件」），再点它用上。
+- 主题：外观 → 主题 → 新增主题 → **导入主题文件**，再点它用上。
 - 布局：外观 → 布局 → 右下角 ＋ → **导入布局文件**，再点这块键盘选 **用在…** 给输入法打开；数字键盘、符号面板点 **数字键盘用这个** 或 **符号面板用这个**。
-- iPhone 不显示主题的背景图，只用颜色和按键样子：给 iPhone 用户做带图的主题时，`background` 等颜色也要配好。按键音要在 设置 → 声音与振动 打开，音色选「跟随主题」。
-- Windows 版还没有发布。
+- 主题带了按键音：要在 设置 → 声音与振动 里把 **按键音** 启用（默认跟随系统，系统的触摸音关着就不响），**按键音音色** 保持默认的「跟随主题」。
+- iPhone 版不画主题的背景图，只用颜色和按键样子：带图的主题也把 `background` 等颜色配好。
 
-**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。文件里只用 0.6.0 就有的写法时，老版本都能用；用到贴纸、PNG 图标、宠物、深色版背景图要 0.6.3，站在键盘上面的宠物要 0.7.0。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
+**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。主题只用老写法时 0.6.0 起都能用；用到贴纸、PNG 或 WebP 图标、按状态换图标（`content`）、深色版背景图、宠物要 0.6.3，站在键盘上面的宠物要 0.7.0，写在部位后面的状态（`picker categories:selected`）要 0.7.1。布局最低 0.6.1；从 26 键改的、缺了键的、有滑动列的要 0.6.3；注音、乱序17 的要 0.7.3。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
 
 ## 查什么看哪里
 

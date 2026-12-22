@@ -55,6 +55,12 @@ export function skillFiles(engine = ENGINE) {
   for (const id of GENERATED) put('scripts/lib/' + id + '.json', generated(id) + '\n');
   for (const [, , f] of FONTS) put('scripts/lib/fonts/' + f, readFileSync(join(root, 'fonts', f)));
   put('LICENSE.txt', readFileSync(join(repo, 'LICENSE')));
+  // NOTICE.txt says what each is of
+  const licence = (f) => readFileSync(join(repo, 'app', 'licenses', 'texts', f), 'utf8');
+  const ofl = licence('Zhuque-Fangsong.txt');
+  put('licenses/OFL-1.1.txt', ofl.slice(ofl.indexOf('SIL OPEN FONT LICENSE'))); // that font's own lines are above it
+  put('licenses/Apache-2.0.txt', licence('Apache-2.0.txt'));
+  put('licenses/Rust.txt', licence('rust.txt'));
   return files;
 }
 

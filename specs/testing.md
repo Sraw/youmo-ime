@@ -496,7 +496,8 @@ The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` besi
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.
 `test/skill.test.mjs` (node, needs the built engine; with the others) unpacks that zip and runs it as an agent does: every
 example passes its check, files the app refuses give an error and exit code 1, every element and attribute the readers in
-`lib/engine-rs/scene` read is named in the reference (so a new one goes in `docs/` first), and a picture is drawn where a browser is.
+`lib/engine-rs/scene` read, and every action, `when=` switch and
+role, is named in the reference (so a new one goes in `docs/` first), and a picture is drawn where a browser is.
 
 ### The engine in the page (060-render-p3 W1)
 

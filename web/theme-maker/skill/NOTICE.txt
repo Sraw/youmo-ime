@@ -1,0 +1,21 @@
+这份 skill 里各部分的许可 / Licences of what is in this skill
+
+说明、脚本、检查工具和引擎：幽默输入法（https://github.com/Sraw/youmo-ime）的一部分，LGPL-2.1-or-later，全文 LICENSE.txt。
+The text, the scripts and the engine are part of youmo-ime, LGPL-2.1-or-later: LICENSE.txt. Their source is in that repository.
+
+引擎 scripts/lib/engine.cjs
+  里面的 Rust 库（crate）只有本项目自己的两个：youmo-engine-web、youmo-scene，LGPL-2.1-or-later；没有第三方的。
+  编进去的 Rust 标准库：Copyright (c) The Rust Project Contributors，MIT OR Apache-2.0，licenses/Rust.txt。
+
+字体 scripts/lib/fonts（只留了键盘上用到的字）
+  latin-400.woff2、latin-700.woff2：裁自 Roboto。Copyright 2011 Google Inc. All Rights Reserved.
+    Apache License 2.0，licenses/Apache-2.0.txt。
+  han-400.woff2、han-700.woff2：裁自 Noto Sans CJK SC。Copyright © 2014, 2015 Adobe Systems Incorporated (http://www.adobe.com/).
+    SIL Open Font License 1.1，licenses/OFL-1.1.txt。
+
+图标 scripts/lib/youmo-engine-icons.json、youmo-bar-icons.json
+  Material Icons（https://github.com/google/material-design-icons），有的改过或是自己画的。Apache License 2.0，licenses/Apache-2.0.txt。
+
+示例 assets/examples
+  主题和布局都是本项目自己写的，CC0-1.0：从它们改出来的，随便用、随便发，不用署名。
+  「夜湖」（picture）的背景图是用程序画的，不是照片，也是 CC0-1.0。

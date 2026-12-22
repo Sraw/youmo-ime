@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // The theme and layout maker's own checks and drawing, for an agent with a command line: Node alone, no packages, no
 // network. It reads the files it is given and writes the one it is told to. `node youmo.mjs help` lists what it does.
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 
@@ -20,16 +20,18 @@ const HELP = `用法：node youmo.mjs <命令> …
   list                                  能从哪些示例、内置主题、内置键盘开始
   new theme <文件夹> --from <名字> [--name 主题名]
   new layout <文件.layout> --from <名字> --id <id> --name <显示的名字>
-  keys <内置键盘 | 文件.layout>          这块键盘每个键的 id、种类、角色、class、按键名
-  check <文件 | 文件夹> [--theme 主题]     按 App 导入的规则检查；有错误时退出码是 1
-  pack <文件夹> <文件.theme>              检查通过才打包（最低版本自动写上）
+  keys <内置键盘 | 文件.layout>          这块键盘每个键的 id、种类、角色、class、按键名，和它什么时候出现（when=）
+  check <文件 | 文件夹> [--theme 主题]     按 App 导入的规则检查；有错误时退出码是 1，命令没做成是 2
+  pack <文件夹> <文件.theme>              检查通过才打包（最低版本自动写上）；写到别处，不写进这个文件夹
   pack <文件.layout> <另一个文件.layout>   检查通过才写出（最低版本自动写上）
   unpack <文件.theme> <文件夹>
   preview <文件 | 文件夹> <图.png | 页.html> [选项]
       不加选项：一张图里浅色、深色各画几块键盘。加了下面任何一项：只画那一块，原大
-      --board qwerty|nine|k14|k18|luan17|zhuyin|zhuyin-nine|stroke|number|symbols
-      --dark  --landscape  --split  --compact  --floating  --flat
-      --shift once|lock  --ime pinyin|shuangpin|english|wubi|stroke…  --field password|url|number|email
+      --board qwerty|nine|k14|k18|luan17|zhuyin|zhuyin-nine|stroke|number|symbols（只给主题；看布局不用写）
+      --dark  --landscape  --split  --compact  --floating  --flat（后四个只能用一个）
+      --shift once|lock  --field password|url|number|email
+      --ime pinyin|shuangpin|english|wubi|wubipinyin|cangjie|ziranma|erbi|stroke
+      --composing（正在打字：⇧ 换成 分词，码表的 ⏎ 换成 确定）  --looking-up（二笔、仓颉、自然码的「拼」开着）
       --bar typing|idle|none  --show preview|keys|menu  --pressed <键 id>
       --theme <主题>（布局用哪个主题画）  --layout <文件.layout>（主题画在这块布局上）
       --browser <程序>  --no-sandbox
@@ -39,8 +41,10 @@ const HELP = `用法：node youmo.mjs <命令> …
 
 class Told extends Error {}
 const stop = (message) => { throw new Told(message); };
+const firstLine = (e) => String((e && e.message) || e).split('\n')[0];
 
-const FLAGS = ['dark', 'landscape', 'split', 'compact', 'floating', 'flat', 'no-sandbox'];
+const FORMS = ['split', 'compact', 'floating', 'flat'];
+const FLAGS = ['dark', 'landscape', ...FORMS, 'composing', 'looking-up', 'no-sandbox'];
 const VALUES = ['from', 'name', 'id', 'theme', 'layout', 'board', 'shift', 'ime', 'field', 'bar', 'show', 'pressed', 'browser'];
 
 function argumentsOf(argv) {
@@ -83,6 +87,7 @@ const MOST = 80 * 1024 * 1024;
 
 function bytesOf(path) {
   if (!existsSync(path)) stop('没有这个文件：' + path);
+  if (!statSync(path).isFile()) stop(path + ' 不是文件');
   if (statSync(path).size > MOST) stop(path + ' 太大：主题包最多 64 MB');
   return new Uint8Array(readFileSync(path));
 }
@@ -91,6 +96,7 @@ function bytesOf(path) {
 function folder(dir) {
   const { M, F } = K;
   if (!existsSync(join(dir, 'theme.xml'))) stop(dir + ' 里没有 theme.xml');
+  if (lstatSync(join(dir, 'theme.xml')).isSymbolicLink()) stop(dir + ' 里的 theme.xml 是链接，没有读：换成文件本身');
   const files = {};
   const layouts = {};
   const notes = [];
@@ -103,7 +109,11 @@ function folder(dir) {
     if (what.isSymbolicLink()) { notes.push(name + ' 是链接，没有读'); continue; }
     if (what.isDirectory()) {
       if (name !== 'layouts') { problems.push('文件夹 ' + name + '/：主题包里只能有 layouts/ 一个文件夹，图片、字体都放最上层'); continue; }
-      for (const n of readdirSync(at).sort()) if (!n.startsWith('.') && lstatSync(join(at, n)).isFile()) layouts[n] = new TextDecoder().decode(bytesOf(join(at, n)));
+      for (const n of readdirSync(at).sort()) {
+        if (n.startsWith('.')) continue;
+        if (lstatSync(join(at, n)).isFile()) layouts[n] = new TextDecoder().decode(bytesOf(join(at, n)));
+        else notes.push('layouts/' + n + ' 不是文件，没有读');
+      }
       continue;
     }
     if (F.isNamed(xml, name)) files[name] = bytesOf(at);
@@ -149,10 +159,64 @@ async function themeGiven(name) {
   return got.kind === 'theme' ? got.doc : stop(name + ' 不是主题');
 }
 
+/** [path] whole or as it was. */
 function writeNew(path, bytes) {
   if (existsSync(path) && statSync(path).isDirectory()) stop(path + ' 是文件夹');
   mkdirSync(dirname(resolve(path)), { recursive: true });
-  writeFileSync(path, bytes);
+  const part = path + '.' + process.pid + '.part';
+  try {
+    writeFileSync(part, bytes);
+    renameSync(part, path);
+  } finally {
+    rmSync(part, { force: true });
+  }
+}
+
+/** Refuses [out] unless a folder can be made there: nothing yet, or empty. */
+function emptyFolder(out) {
+  if (!existsSync(out)) return;
+  if (!statSync(out).isDirectory()) stop(out + ' 不是文件夹');
+  if (readdirSync(out).length) stop(out + ' 已经有东西了：换一个空文件夹');
+}
+
+/** Puts [files] (a name with `/` → its bytes) in the folder [out], all of them or none: one that fails takes the others away. */
+function writeAll(out, files) {
+  const made = [];
+  const folderAt = (d) => {
+    if (existsSync(d)) return;
+    folderAt(dirname(d));
+    mkdirSync(d);
+    made.push(() => rmdirSync(d));
+  };
+  try {
+    folderAt(resolve(out));
+    for (const [name, bytes] of files) {
+      const at = join(resolve(out), ...name.split('/'));
+      folderAt(dirname(at));
+      // wx: a.png is not written over A.png where the disk takes them for one
+      closeSync(openSync(at, 'wx'));
+      made.push(() => rmSync(at, { force: true }));
+      writeFileSync(at, bytes);
+    }
+  } catch (e) {
+    for (const undo of made.reverse()) undo();
+    throw e;
+  }
+}
+
+// a package's names are written on any system: what Windows reads as a path, a drive or a device is refused on all
+const RESERVED = /^(?:con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$) *(?:\.|$)/i;
+const safeName = (n, base) => n !== '' && !/[/\\:\p{Cc}]/u.test(n) && !/[. ]$/.test(n) && !RESERVED.test(n) && dirname(resolve(base, n)) === resolve(base);
+
+/** [path] with its links followed, as far as it is there. */
+function real(path) {
+  const p = resolve(path);
+  if (existsSync(p)) return realpathSync.native(p);
+  return dirname(p) === p ? p : join(real(dirname(p)), basename(p));
+}
+function within(path, dir) {
+  const way = relative(real(dir), real(path));
+  return way !== '..' && !way.startsWith('..' + sep) && !isAbsolute(way);
 }
 
 // ---- can it be read: the text's colours on what is under them ----
@@ -265,6 +329,86 @@ function readability(d) {
   return lines;
 }
 
+// ---- what the app tells a keyboard ----
+
+// each table's code keys beside the letters and its 拼 key: the 26 keys' when= ask for them
+const TABLES = {
+  wubi: {}, wubipinyin: {}, cangjie: { tableExtra: 'star', tableLookUp: true }, ziranma: { tableLookUp: true },
+  erbi: { tableExtra: 'semicolon', tableLookUp: true },
+};
+const IME_NAMES = { pinyin: '拼音', shuangpin: '双拼', english: 'English', wubi: '五笔', wubipinyin: '五笔拼音', cangjie: '仓颉', ziranma: '自然码', erbi: '二笔', stroke: '笔画' };
+const kindOf = (ime) => (TABLES[ime] ? 'table' : ime);
+
+/** The engine's EnvJson for [shot] on a keyboard of [family]. */
+function envOf(shot, family) {
+  const { E, M } = K;
+  const e = M.envJson(E, Object.assign({}, M.ENV, { dark: !!shot.dark, landscape: !!shot.landscape, form: shot.form || 'normal', shift: shot.shift || 'none', ime: shot.ime || 'pinyin', field: shot.field || 'text' }));
+  if (family === 'number') {
+    e.input = { field: 'number', ime: 'pinyin', pad: 'full' };
+    return e;
+  }
+  const ime = shot.ime || 'pinyin';
+  e.input = Object.assign({ field: shot.field || 'text', ime }, e.input);
+  if (TABLES[ime]) Object.assign(e.input, { ime: 'table', table: 'table' }, TABLES[ime]);
+  // 微软's asks the most of a layout: a ; key
+  if (ime === 'shuangpin' && family !== 'luan17') Object.assign(e.input, { scheme: 'MS', schemeTypes: ['semicolon'] });
+  if (shot.composing) e.input.composing = true;
+  if (shot.lookingUp) e.input.lookingUp = true;
+  const marks = (e.texts || {}).punctuation || {};
+  e.texts = Object.assign({}, e.texts, { imeName: IME_NAMES[ime] || ime, comma: marks[','] || ',', period: marks['.'] || '.' });
+  return e;
+}
+
+// the states in which the app's own keyboards show other keys
+const STATES = [
+  { title: '平时' }, { title: '打拼音时', composing: true, typing: true }, { title: '打五笔时', ime: 'wubi', composing: true, typing: true },
+  { title: '五笔', ime: 'wubi' }, { title: '二笔', ime: 'erbi' }, { title: '二笔开着「拼」时', ime: 'erbi', lookingUp: true }, { title: '仓颉', ime: 'cangjie' },
+  { title: '双拼（微软）', ime: 'shuangpin' }, { title: '英文', ime: 'english' }, { title: '网址框', field: 'url' }, { title: '邮箱框', field: 'email' },
+];
+
+/** The keys of [layout] (a built-in's name, or one read) in each of STATES that [ims] have (none: a board of no input method): `[{...state, keys, classes}]`. */
+function inStates(layout, family, ims) {
+  const { E } = K;
+  const theme = E.readTheme(E.themeSource('material'), null, null).theme;
+  const out = [];
+  for (const state of ims.length ? STATES : STATES.slice(0, 1)) {
+    const ime = state.ime || (ims.includes('pinyin') || !ims.length ? 'pinyin' : ims[0]);
+    if (ims.length && !ims.includes(kindOf(ime))) continue;
+    const env = envOf({ ...state, ime }, family);
+    const s = E.buildScene(layout, theme, env);
+    if (s.ok) out.push({ ...state, keys: s.scene.json().keys, classes: E.keyClasses(layout, theme, env).classes || {} });
+    else if (!out.length) stop(s.problems.map((p) => p.message).join('；'));
+  }
+  return out;
+}
+const ALL_IMS = ['pinyin', 'shuangpin', 'english', 'table'];
+
+// keys the app's keyboards show one at a time in one place
+const PLACES = [['shift', 'apostrophe', 'reset', 'lookup', 'lookup-on'], ['enter', 'confirm'], ['comma', 'slash', 'at'], ['period', 'dot']];
+
+/** What [states] (inStates) show of a place whose keys are no longer in one place, or that is left empty while typing. */
+function movedApart(states) {
+  const what = (k) => k.role || k.id;
+  const lines = [];
+  for (const place of PLACES) {
+    const seen = place.map((name) => ({ name, state: states.find((s) => s.keys.some((k) => what(k) === name)) })).filter((x) => x.state);
+    if (!seen.length) continue;
+    const others = (s) => s.keys.filter((k) => !place.includes(what(k))).map((k) => k.id);
+    // its place among the keys both states show, so one that is there in one of them alone (; or .com) moves nothing
+    const rank = (x, y) => {
+      const there = new Set(others(y.state));
+      return x.state.keys.slice(0, x.state.keys.findIndex((k) => what(k) === x.name)).filter((k) => !place.includes(what(k)) && there.has(k.id)).length;
+    };
+    const [first, ...rest] = seen;
+    const both = (x, y) => [x, y].some((s) => s.state.keys.some((k) => what(k) === x.name) && s.state.keys.some((k) => what(k) === y.name));
+    const away = rest.filter((x) => !both(first, x) && rank(first, x) !== rank(x, first));
+    if (away.length) lines.push('同一个位置轮流出现的键分开了：' + first.name + '（' + first.state.title + '）和 ' + away.map((x) => x.name + '（' + x.state.title + '）').join('、') + '。App 里它们在一个位置，分开以后换状态时别的键会跳走；有意的可以留，不然整组挪到一起');
+    const gone = states.find((s) => s.typing && !s.keys.some((k) => place.includes(what(k))));
+    if (gone) lines.push('同一个位置轮流出现的键缺了一个：' + seen.map((x) => x.name).join('、') + ' 平时在，' + gone.title + '不见了，要补上 ' + place.filter((n) => !seen.some((x) => x.name === n)).join(' 或 '));
+  }
+  return lines;
+}
+
 // ---- the commands ----
 
 const said = (level, at, p) => level + ' ' + (p.line ? at + ':' + p.line + ' ' : '') + p.message;
@@ -297,6 +441,7 @@ async function checked(got, opts) {
   if (!errors.length && r.report) {
     lines.push('提示 能给这些输入法用：' + (Array.from(r.report.ims || []).join('、') || '无（数字键盘、符号面板是全局的）'));
     if (r.report.minApp) lines.push('提示 要 App ' + r.report.minApp + ' 或更新');
+    if (r.layout) for (const l of movedApart(inStates(r.layout, r.layout.family, Array.from(r.report.ims || [])))) lines.push('建议 ' + l);
   }
   return { errors: errors.length, warnings: warnings.length, lines, xml: save.xml, name: (r.info || {}).name };
 }
@@ -308,6 +453,23 @@ function report(got, r) {
 }
 
 const examplesOf = (file) => JSON.parse(readFileSync(join(EXAMPLES, file), 'utf8'));
+
+/** The keys written in the layout [xml], those of the app's rows it includes in their place: `[{a, when}]`, [when] its row's too. */
+function written(xml, outer = []) {
+  const { E, F } = K;
+  const parts = ['row', 'include', 'key'].flatMap((name) => F.elements(xml, name).map((e) => ({ name, start: e.start, a: Object.fromEntries(e.attrs) }))).sort((x, y) => x.start - y.start);
+  const ends = [...xml.replace(/<!--[\s\S]*?-->/g, (c) => ' '.repeat(c.length)).matchAll(/<\/row\s*>/g)].map((m) => m.index);
+  const out = [];
+  let row = null;
+  for (const p of parts) {
+    if (row && ends.some((e) => e > row.start && e < p.start)) row = null;
+    if (p.name === 'row') { row = p; continue; }
+    const when = [...outer, row && row.a.when && '整行 when="' + row.a.when + '"', p.a.when && 'when="' + p.a.when + '"'].filter(Boolean);
+    if (p.name === 'include') out.push(...written(E.layoutSource(p.a.src) || '', when));
+    else out.push({ a: p.a, when: when.join('，并且 ') });
+  }
+  return out;
+}
 
 const COMMANDS = {
   help() { console.log(HELP); },
@@ -327,15 +489,13 @@ const COMMANDS = {
     const { E, F, M, LM } = K;
     if (!['theme', 'layout'].includes(kind) || !out || !opts.from) stop('用法：new theme <文件夹> --from <名字>，或 new layout <文件.layout> --from <名字> --id <id> --name <名字>');
     if (kind === 'theme') {
-      if (existsSync(out) && (!statSync(out).isDirectory() || readdirSync(out).length)) stop(out + ' 已经有东西了：换一个空文件夹');
+      emptyFolder(out);
       const example = examplesOf('examples.json').some((e) => e.id === opts.from) && opts.from;
       if (!example && !E.themes().includes(opts.from)) stop('没有叫 ' + opts.from + ' 的示例或内置主题：node youmo.mjs list');
       const d = example ? folder(join(EXAMPLES, example)).doc : M.fromBuiltin(E, opts.from);
       let xml = d.xml.replace(/<!--[\s\S]*?-->\n?/, '');
       if (opts.name) xml = M.withName(xml, opts.name);
-      mkdirSync(out, { recursive: true });
-      writeFileSync(join(out, 'theme.xml'), xml);
-      for (const [n, b] of Object.entries(d.files)) writeFileSync(join(out, n), b);
+      writeAll(out, [['theme.xml', xml], ...Object.entries(d.files)]);
       console.log('写好了 ' + join(out, 'theme.xml') + (Object.keys(d.files).length ? '，和 ' + Object.keys(d.files).join('、') : ''));
       return;
     }
@@ -356,22 +516,26 @@ const COMMANDS = {
     const { E, M, LM } = K;
     if (!what) stop('用法：keys <内置键盘 | 文件.layout>');
     let layout = what;
-    if (!E.layouts().includes(what)) {
+    let xml = E.layouts().includes(what) ? E.layoutSource(what) : null;
+    if (!xml) {
       const got = await open(what);
       if (got.kind !== 'layout') stop(what + ' 不是布局');
       const r = E.readOwnLayout(got.xml);
       if (!r.ok) stop('读不出：' + r.problems.map((p) => '第 ' + p.line + ' 行 ' + p.message).join('；'));
       layout = r.layout;
+      xml = got.xml;
     }
-    const theme = E.readTheme(E.themeSource('material'), null, null).theme;
-    const family = typeof layout === 'string' ? E.layout(layout).family : layout.family;
-    const env = LM.envJson(E, LM.ENV, family, layout);
-    const s = E.buildScene(layout, theme, env);
-    if (!s.ok) stop(s.problems.map((p) => p.message).join('；'));
-    const classes = E.keyClasses(layout, theme, env).classes || {};
-    const board = typeof layout === 'string' ? layout : layout.id;
-    console.log('选择器写 ' + board + '/<id>。id | 种类 | 角色 | class | 显示 | 按键名');
-    for (const k of s.scene.json().keys) console.log([k.id, k.kind, k.role || '-', (classes[k.id] || []).join(' ') || '-', k.label || '（图标）', k.shortcut || '-'].join(' | '));
+    const own = typeof layout !== 'string';
+    const family = own ? layout.family : E.layout(layout).family;
+    const states = inStates(layout, family, own ? Array.from(E.checkLayout(xml, APP, null).ims || []) : family === 'letters' ? ALL_IMS : []);
+    console.log('选择器写 ' + (own ? layout.id : layout) + '/<id>。同一个 id 可以有几行，由 when= 决定出哪一个');
+    console.log('id | 种类 | 角色 | class | 显示 | 按键名 | 什么时候出现（没写：一直在）');
+    for (const { a, when } of written(xml)) {
+      const state = states.find((s) => s.keys.some((k) => k.id === a.id));
+      const k = state && state.keys.find((x) => x.id === a.id);
+      const label = (k && k.label) || (a.label && !a.label.includes('{') ? a.label : null) || (a.icon ? '（图标）' : a.label || '（图标）');
+      console.log([a.id, (k && k.kind) || a.kind || '-', a.role || '-', ((state && state.classes[a.id]) || []).join(' ') || a.class || '-', label.replace(/\n/g, ' '), a.shortcut || (k && k.shortcut) || '-', when || '-'].join(' | '));
+    }
   },
 
   async check([path], opts) {
@@ -388,6 +552,9 @@ const COMMANDS = {
     const got = await open(path);
     const suffix = got.kind === 'theme' ? '.theme' : '.layout';
     if (extname(out) !== suffix) stop('写出的文件要以 ' + suffix + ' 结尾，App 按它认');
+    const source = basename(path) === 'theme.xml' ? dirname(resolve(path)) : path;
+    if (statSync(source).isDirectory() && within(out, source)) stop(out + ' 在主题自己的文件夹里：写到别处');
+    if (real(out) === real(path)) stop(out + ' 就是原来的文件：换个名字');
     const r = await checked(got, opts);
     report(got, r);
     if (r.errors) { process.exitCode = 1; console.log('没有写 ' + out); return; }
@@ -398,24 +565,25 @@ const COMMANDS = {
 
   async unpack([path, out]) {
     if (!path || !out) stop('用法：unpack <文件.theme> <文件夹>');
-    if (existsSync(out) && readdirSync(out).length) stop(out + ' 已经有东西了：换一个空文件夹');
+    emptyFolder(out);
     const got = await open(path);
     if (got.kind !== 'theme') stop('布局不用解包：.layout 就是一个 XML 文件');
-    const { L } = K;
-    const names = [...Object.keys(got.doc.files), ...Object.keys(got.doc.layouts)];
-    for (const n of names) if (!L.isPlainFileName(n)) stop('包里有不能用的文件名：' + n);
-    mkdirSync(out, { recursive: true });
-    writeFileSync(join(out, 'theme.xml'), got.doc.xml);
-    for (const [n, b] of Object.entries(got.doc.files)) writeFileSync(join(out, n), b);
-    if (Object.keys(got.doc.layouts).length) mkdirSync(join(out, 'layouts'), { recursive: true });
-    for (const [n, t] of Object.entries(got.doc.layouts)) writeFileSync(join(out, 'layouts', n), t);
+    const [files, layouts] = [Object.keys(got.doc.files), Object.keys(got.doc.layouts)];
+    const names = [...files, ...layouts];
+    const bad = files.find((n) => !safeName(n, out)) ?? layouts.find((n) => !safeName(n, join(out, 'layouts')));
+    if (bad != null) stop('包里有不能用的文件名，没有解包：' + JSON.stringify(bad));
+    writeAll(out, [['theme.xml', got.doc.xml], ...Object.entries(got.doc.files), ...Object.entries(got.doc.layouts).map(([n, t]) => ['layouts/' + n, t])]);
     for (const n of got.notes) console.log('提示 ' + n);
     console.log('解到 ' + out + '：theme.xml' + names.map((n) => '、' + n).join(''));
   },
 
   async preview([path, out], opts) {
     if (!path || !/\.(png|html)$/.test(out || '')) stop('用法：preview <文件 | 文件夹> <图.png | 页.html> [选项]');
+    choices(opts);
     const got = await open(path);
+    if (got.kind === 'layout' && opts.layout != null) stop('--layout 是给主题用的：' + path + ' 自己就是布局');
+    if (got.kind === 'theme' && opts.theme != null) stop('--theme 是给布局用的：' + path + ' 自己就是主题');
+    if (opts.board != null && (got.kind === 'layout' || opts.layout != null)) stop('--board 画的是 App 自带的键盘，和自己的布局只能用一样：去掉 --board，画的就是你的布局');
     let d = got.doc;
     let own = null;
     if (got.kind === 'layout') {
@@ -434,7 +602,16 @@ const COMMANDS = {
       if (!r.ok) stop('布局读不出，先跑 check：第 ' + r.problems[0].line + ' 行 ' + r.problems[0].message);
     }
     const files = Object.fromEntries(Object.entries(d.files).filter(([n]) => /\.(png|jpe?g|webp|ttf|otf|svg)$/i.test(n) || F.isNamed(d.xml, n)).map(([n, b]) => [n, Buffer.from(b).toString('base64')]));
-    const job = { xml: d.xml, files, layouts: { ...d.layouts }, own, shots: shotsOf(read.theme, own ? { family: E.readOwnLayout(own).layout.family, ims: Array.from(E.checkLayout(own, APP, null).ims || []) } : null, opts, got.kind === 'layout') };
+    const mine = own && E.readOwnLayout(own).layout;
+    const shots = shotsOf(read.theme, own ? { family: mine.family, ims: Array.from(E.checkLayout(own, APP, null).ims || []) } : null, opts, got.kind === 'layout');
+    for (const shot of shots.list) {
+      const board = shot.board === '@own' ? mine : shot.board;
+      shot.env = envOf(shot, typeof board === 'string' ? E.layout(board).family : board.family);
+      const drawn = K.M.check(E, d, board, shot.env, null);
+      if (!drawn.scene) stop((shot.title || '这块键盘') + ' 画不出：' + drawn.problems.map((p) => p.message).join('；'));
+      if (shot.pressed && !drawn.scene.json().keys.some((k) => k.id === shot.pressed)) stop('这块键盘这时没有 id 是 ' + shot.pressed + ' 的键：node youmo.mjs keys 看有哪些、什么时候出现');
+    }
+    const job = { xml: d.xml, files, layouts: { ...d.layouts }, own, shots };
     const html = pageOf(job);
     if (out.endsWith('.html')) {
       writeNew(out, html);
@@ -442,7 +619,9 @@ const COMMANDS = {
       return;
     }
     const png = await inBrowser(html, 'globalThis.youmoShown', opts, () => {
-      const page = out.replace(/\.png$/, '.html');
+      const name = out.replace(/\.png$/, '');
+      let page = name + '.html';
+      for (let n = 2; existsSync(page); n++) page = name + '-' + n + '.html';
       writeNew(page, html);
       return '改写成了 ' + page + '：让用户用浏览器打开它看，或者把做好的文件在网页制作页里打开看';
     });
@@ -472,26 +651,43 @@ globalThis.youmoShown = (async () => {
 // ---- pictures ----
 
 // one keyboard's: any of these given draws it alone
-const ONE = ['board', 'dark', 'landscape', 'split', 'compact', 'floating', 'flat', 'shift', 'ime', 'field', 'bar', 'show', 'pressed'];
+const ONE = ['board', 'dark', 'landscape', ...FORMS, 'shift', 'ime', 'composing', 'looking-up', 'field', 'bar', 'show', 'pressed'];
+
+/** Refuses what [opts] ask a picture of and there is none of: drawn as something else it would be believed. */
+function choices(opts) {
+  const { M } = K;
+  const all = { board: M.BOARDS, shift: ['none', 'once', 'lock'], ime: M.IMES, field: M.FIELDS, bar: ['typing', 'idle', 'none'], show: ['preview', 'keys', 'menu'] };
+  for (const [k, list] of Object.entries(all)) if (opts[k] != null && !list.includes(opts[k])) stop('--' + k + ' 没有 ' + (opts[k] || '空的') + ' 这一种。有 ' + list.join('、'));
+  if (FORMS.filter((f) => opts[f]).length > 1) stop('--' + FORMS.join('、--') + ' 只能用一个');
+  if (opts.composing && ['english', 'stroke'].includes(opts.ime)) stop('--composing：打' + IME_NAMES[opts.ime] + '时键盘上的键不变，去掉它');
+  if (opts['looking-up'] && !(TABLES[opts.ime] || {}).tableLookUp) stop('--looking-up 要和 --ime 一起用，只有这几种码表有「拼」键：' + Object.keys(TABLES).filter((t) => TABLES[t].tableLookUp).join('、'));
+}
 
 function shotsOf(theme, layout, opts, ofLayout) {
-  const { M } = K;
+  // one the layout is for: 乱序17's is 双拼
+  const first = layout && layout.ims.length && !layout.ims.includes('pinyin') ? layout.ims[0] : 'pinyin';
   if (ONE.some((k) => opts[k])) {
-    const board = opts.board || (layout ? '@own' : 'qwerty');
-    if (board !== '@own' && !M.BOARDS.includes(board)) stop('没有这块键盘：' + board + '。有 ' + M.BOARDS.join('、'));
-    const form = ['split', 'compact', 'floating', 'flat'].find((f) => opts[f]) || 'normal';
-    return { columns: 1, scale: 1, list: [{ board, title: '', dark: !!opts.dark, landscape: !!opts.landscape, form, shift: opts.shift || 'none', ime: opts.ime || 'pinyin', field: opts.field || 'text', bar: opts.bar === 'none' ? '' : opts.bar || 'typing', show: opts.show || '', pressed: opts.pressed || null }] };
+    const ime = opts.ime || first;
+    if (layout && layout.ims.length && !layout.ims.includes(kindOf(ime))) stop('这块布局不能给 ' + IME_NAMES[ime] + '（' + ime + '）用，能给 ' + layout.ims.map((i) => (i === 'table' ? '码表（' + Object.keys(TABLES).join('、') + '）' : i)).join('、'));
+    const board = opts.board || (layout ? '@own' : ime === 'stroke' ? 'stroke' : 'qwerty');
+    if (opts.composing && (layout ? !layout.ims.length : ['number', 'symbols'].includes(board))) stop('--composing：数字键盘、符号面板打字时不变，去掉它');
+    return { columns: 1, scale: 1, list: [{ board, title: '', dark: !!opts.dark, landscape: !!opts.landscape, form: FORMS.find((f) => opts[f]) || 'normal', shift: opts.shift || 'none', ime, composing: !!opts.composing, lookingUp: !!opts['looking-up'], field: opts.field || 'text', bar: opts.bar === 'none' ? '' : opts.bar || 'typing', show: opts.show || '', pressed: opts.pressed || null }] };
   }
   const list = [];
   const tones = ofLayout ? [theme.variants[0] === 'dark'] : theme.variants.map((v) => v === 'dark');
   const rows = layout ? [
-    { board: '@own', title: '竖屏', bar: 'typing' },
-    { board: '@own', title: '按了 ⇧', bar: 'idle', shift: 'once', of: 'letters' },
-    { board: '@own', title: '英文', bar: 'idle', ime: 'english', im: 'english' },
-    { board: '@own', title: '双拼（微软方案，多一个 ; 键）', bar: 'idle', ime: 'shuangpin', im: 'shuangpin' },
-    { board: '@own', title: '横屏', bar: 'typing', landscape: true },
-    { board: '@own', title: '横屏分体', bar: 'typing', landscape: true, form: 'split' },
-  ].filter((r) => (!r.of || r.of === layout.family) && (!r.im || layout.ims.includes(r.im))) : [
+    { title: '竖屏', bar: 'idle' },
+    { title: first === 'pinyin' ? '打拼音时' : '打字时', bar: 'typing', composing: true, any: true },
+    { title: '按了 ⇧', bar: 'idle', shift: 'once', of: 'letters' },
+    { title: '英文', bar: 'idle', ime: 'english' },
+    { title: '打双拼时（微软方案，多一个 ; 键）', bar: 'typing', ime: 'shuangpin', composing: true, of: 'letters' },
+    { title: '打五笔、五笔拼音时', bar: 'typing', ime: 'wubi', composing: true },
+    { title: '二笔（多一个 ; 键，⇧ 是「拼」）', bar: 'idle', ime: 'erbi' },
+    { title: '网址框', bar: 'idle', field: 'url', any: true },
+    { title: '横屏', bar: 'typing', landscape: true, composing: true },
+    { title: '横屏分体', bar: 'typing', landscape: true, form: 'split', composing: true },
+  ].filter((r) => (!r.of || r.of === layout.family) && (!r.any || layout.ims.length) && (!r.ime || layout.ims.includes(kindOf(r.ime))))
+    .map((r) => ({ board: '@own', ime: first, ...r, composing: !!r.composing && layout.ims.length > 0 })) : [
     { board: 'qwerty', title: '26 键，按住一个键', bar: 'typing', show: 'preview', pressed: 'b' },
     { board: 'qwerty', title: '26 键，长按', bar: 'idle', show: 'keys', shift: 'once' },
     { board: 'nine', title: '九键', bar: 'typing' },
@@ -545,19 +741,22 @@ const WAIT_MS = 60000;
 
 /** The PNG [expression] (a promise of a data: URL) gives in [html], run in a browser of this machine; none: [without] says what then. */
 async function inBrowser(html, expression, opts, without) {
+  const asRoot = !!process.getuid && process.getuid() === 0;
+  const noSandbox = opts['no-sandbox'] || asRoot;
   const found = browsers(opts.browser);
   if (!found.length) stop('这台机器上没找到 Chrome、Edge 或 Chromium，画不出 PNG。' + without() + '。有的话用 --browser <程序> 指给它');
+  if (noSandbox) console.log('提示 浏览器没有开沙盒（' + (opts['no-sandbox'] ? '--no-sandbox' : '用 root 运行时它开不了') + '）：只画自己信得过的文件');
   const dir = mkdtempSync(join(tmpdir(), 'youmo-preview-'));
   let last = null;
   try {
     writeFileSync(join(dir, 'page.html'), html);
     for (const exe of found) {
       try {
-        const url = await driven(exe, dir, pathToFileURL(join(dir, 'page.html')).href, expression, opts['no-sandbox'] || (process.getuid && process.getuid() === 0));
+        const url = await driven(exe, dir, pathToFileURL(join(dir, 'page.html')).href, expression, noSandbox);
         return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
       } catch (e) {
         if (e instanceof Told) throw e;
-        last = exe + '：' + e.message;
+        last = exe + '：' + firstLine(e);
       }
     }
   } finally {
@@ -598,7 +797,7 @@ async function driven(exe, dir, url, expression, noSandbox) {
     // the page is another document until it is loaded: asked again until its own promise is there
     for (;;) {
       const r = await send('Runtime.evaluate', { expression: `document.readyState === 'complete' && location.href !== 'about:blank' ? (${expression} ?? Promise.reject(new Error('页面没有画'))) : null`, awaitPromise: true, returnByValue: true }, sessionId);
-      if (r.exceptionDetails) stop('画的时候出错：' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+      if (r.exceptionDetails) stop('画的时候出错：' + firstLine(r.exceptionDetails.exception?.description || r.exceptionDetails.text));
       if (typeof r.result.value === 'string') return r.result.value;
       await new Promise((ok) => setTimeout(ok, 50));
     }
@@ -615,7 +814,7 @@ try {
   if (!Object.hasOwn(COMMANDS, command)) stop('没有 ' + command + ' 这个命令。node youmo.mjs help 看用法');
   await COMMANDS[command](words, opts);
 } catch (e) {
-  if (!(e instanceof Told)) throw e;
-  console.error(e.message);
+  // a file system's error names the call and the path; a broken file may bring out any other
+  console.error(e instanceof Told ? e.message : (e && e.syscall ? '读写文件时出错：' : '出错了：') + firstLine(e));
   process.exitCode = 2;
 }
