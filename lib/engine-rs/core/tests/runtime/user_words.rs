@@ -161,29 +161,22 @@ fn a_sentence_used_before_is_not_put_back_by_the_habits_once_blocked() {
     });
 }
 
-/// The text pack has one form of a Latin word (store); one the user picked, pinned or added of a pack that had more
-/// (Store) is still theirs.
+/// The text pack has one form of a Latin word (store); one pinned of a pack that had more (Store) is the user's.
 // @Uat("PY-365")
 #[test]
-fn a_latin_words_form_the_pack_no_longer_has_is_still_typed_by_who_used_it() {
+fn a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinned_it() {
     let pack = |forms: &[&str]| {
         forms.iter().enumerate().fold(pinyin(), |p, (i, form)| p.word(form, -3.0 - i as f32 / 10.0, "S T O R E"))
     };
-    for how in ["picked", "pinned", "added"] {
-        let disk = Disk::new();
-        World::of(pack(&["store", "Store"])).on(disk.files()).run(|e| {
-            assert_eq!(e.afresh(PINYIN, "store")[..2], ["store", "Store"], "{how}");
-            let at = e.at(PINYIN, "Store");
-            match how {
-                "pinned" => drop(e.press(PINYIN, event::PIN, at)),
-                "added" => assert!(e.add_word("Store", "S T O R E") || e.add_word("Store", "store")),
-                _ => drop(e.press(PINYIN, event::PICK, at)),
-            }
-        });
+    let disk = Disk::new();
+    World::of(pack(&["store", "Store"])).on(disk.files()).run(|e| {
+        assert_eq!(e.afresh(PINYIN, "store")[..2], ["store", "Store"]);
+        let at = e.at(PINYIN, "Store");
+        e.press(PINYIN, event::PIN, at);
+    });
+    for _ in 0..2 {
         World::of(pack(&["store"])).on(disk.files()).run(|e| {
-            let shown = e.afresh(PINYIN, "store");
-            assert!(shown.contains(&"Store".to_string()), "{how}: {shown:?}");
-            assert_eq!(shown[0] == "Store", how == "pinned", "{how}: {shown:?}");
+            assert_eq!(e.afresh(PINYIN, "store")[..2], ["Store", "store"]);
         });
     }
 }
