@@ -115,3 +115,42 @@ fn many_selectors_in_many_scenes_and_states_are_refused_before_they_are_asked() 
     assert_eq!(Vec::<Blank>::new(), blank_keys::find(&theme(&[&of(0)]), &boards(), 100));
     assert_eq!(vec![Blank::too_many()], blank_keys::find(&theme(&[&of(5000)]), &boards(), 100));
 }
+
+// more than a real theme by far, checked in a moment: the first by its keys, the second in scenes of one board each
+#[test]
+fn many_keys_or_boards_styled_singly_are_checked() {
+    let forms = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
+    let mut keys: Vec<String> = ["key:locked", "key:shifted"].map(String::from).to_vec();
+    for im in ["pinyin", "english", "stroke", "wubi"] {
+        for form in forms {
+            keys.extend(('a'..='z').map(|k| format!("@im={im} @{form} */{k}")));
+        }
+    }
+    let mut on_boards: Vec<String> = ('a'..='z').flat_map(|k| (0..8).map(move |i| format!("b{i}/{k}"))).collect();
+    for im in ["pinyin", "english", "stroke", "wubi", "cangjie"] {
+        for board in ["qwerty", "other", "b2", "b3", "b4", "b5"] {
+            for form in ["dark", "landscape"] {
+                on_boards
+                    .extend(["locked", "shifted", "on"].map(|s| format!("@im={im} @keyboard={board} @{form} key:{s}")));
+            }
+        }
+    }
+    for all in [keys, on_boards] {
+        let style = format!(r##"<style select="{}" fill="#ffffff"/>"##, all.join(","));
+        assert_eq!(Vec::<Blank>::new(), blank_keys::find(&theme(&[&style]), &boards(), 100), "{}", all.len());
+    }
+}
+
+// a file of 9 KB that takes seconds: six input methods, five forms and four fields together, in five states
+#[test]
+fn a_small_theme_of_every_scene_together_is_refused() {
+    let mut all: Vec<String> =
+        ["on", "selected", "locked", "shifted", "disabled"].iter().map(|s| format!("key:{s}")).collect();
+    for im in ["pinyin", "shuangpin", "english", "table", "wubi", "stroke"] {
+        for form in ["flat", "floating", "split", "one-handed", "dark"] {
+            all.extend(["password", "url", "number", "email"].map(|f| format!("@im={im} @{form} @field={f} key")));
+        }
+    }
+    let style = format!(r##"<style select="{}" fill="#ffffff"/>"##, all.join(","));
+    assert_eq!(vec![Blank::too_many()], blank_keys::find(&theme(&[&style]), &boards(), 100));
+}

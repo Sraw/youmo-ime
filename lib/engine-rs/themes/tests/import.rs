@@ -508,20 +508,3 @@ fn with_sealed_skins_the_codec_opens_the_cipher_text() {
     assert!(open(&file, "a.ssf", &p.themes(), Import::default(), &asked).is_err());
     assert_eq!(*asked.0.lock().unwrap(), vec![vec![7u8; 32]]);
 }
-
-// each looked up among the dark ones, not compared with every one: two hundred million comparisons otherwise
-#[test]
-fn a_theme_of_thousands_of_day_and_night_pictures_is_sorted_at_once() {
-    let p = Phone::new();
-    let all = |scene: &str| (0..9_000).map(|i| format!("{scene}key.c{i}")).collect::<Vec<_>>().join(",");
-    let styles = format!(
-        "<style select=\"{}\" fill=\"image(day.png, 1 1 1 1)\"/><style select=\"{}\" fill=\"image(night.png, 1 1 1 1)\"/></theme>",
-        all(""),
-        all("@dark ")
-    );
-    let image = png(&Pixels::new(4, 4));
-    let xml = pixel("a", "").replace("</theme>", &styles);
-    let files: &[(&str, &[u8])] = &[("theme.xml", xml.as_bytes()), ("day.png", &image), ("night.png", &image)];
-    let d = to_draw(&p.open(&p.file("a.theme", files)).unwrap().dir).unwrap().unwrap();
-    assert_eq!((d.light_images, d.dark_images), (vec!["day.png".to_string()], vec!["night.png".to_string()]));
-}

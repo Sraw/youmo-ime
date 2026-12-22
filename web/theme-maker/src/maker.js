@@ -884,7 +884,7 @@
       case 'NOT_THEME': return '只能导入主题文件（.theme）和别的输入法的皮肤（百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）：' + e.detail + ' 都不是。以前导出的 .zip 主题改名成 .theme 就能导入。';
       case 'TOO_BIG': return '皮肤文件超过 64 MB';
       case 'TOO_MANY_FILES': return '主题里的文件超过 5000 个';
-      case 'UNPACKED_TOO_BIG': return '皮肤里有文件解压后太大';
+      case 'UNPACKED_TOO_BIG': return '皮肤里的图片或文件解压后太大';
       case 'ENCRYPTED': return '皮肤里有加密或用读不了的方式压缩的文件';
       case 'UNSAFE_NAME': return '皮肤里有文件的名字指向皮肤以外的位置：' + e.detail;
       case 'SOGOU_ENCRYPTED': return '这个搜狗皮肤读不出来（文件可能不完整或是新的格式）';

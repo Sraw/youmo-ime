@@ -60,6 +60,7 @@ import org.fcitx.fcitx5.android.engine.learn.LearningFiles
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.fcitx.fcitx5.android.engine.user.ImportedText
+import org.fcitx.fcitx5.android.engine.user.TooManyWords
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialog
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialogIndeterminate
@@ -785,7 +786,11 @@ internal suspend fun importWordsFrom(
         }
     }
 
-internal fun scelLines(bytes: ByteArray): List<String> = ImportedText.scelLines(bytes)
+internal fun scelLines(bytes: ByteArray): List<String> = try {
+    ImportedText.scelLines(bytes)
+} catch (@Suppress("SwallowedException") e: TooManyWords) {
+    throw PinyinDictManager.Refusal(DictionaryFormat.Reason.TOO_LARGE)
+}
 
 internal enum class Missing {
     NONE,

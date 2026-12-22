@@ -246,7 +246,7 @@ object SkinLimits {
     const val MAX_KEPT_PIXELS = MAX_IMAGE_PIXELS
 
     /** All of the pictures a skin's keys are drawn with, over its versions; the most of a real skin is a sixth of one picture's. */
-    const val MAX_HELD_PIXELS = 4 * MAX_IMAGE_PIXELS
+    const val MAX_HELD_PIXELS = 2 * MAX_IMAGE_PIXELS
 
     const val MAX_TEXT_BYTES = 1024 * 1024
 

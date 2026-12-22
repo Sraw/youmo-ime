@@ -84,4 +84,34 @@ class BlankKeysTest {
         assertEquals(emptyList<BlankKeys.Blank>(), found(of(0)))
         assertEquals(listOf(BlankKeys.TOO_MANY), found(of(5000)))
     }
+
+    private fun white(selectors: List<String>) = theme("""<style select="${selectors.joinToString(",")}" fill="#ffffff"/>""")
+
+    // more than a real theme by far, checked in a moment: the first by its keys, the second in scenes of one board each
+    @Test
+    fun manyKeysOrBoardsStyledSinglyAreChecked() {
+        val forms = listOf("compact", "landscape", "floating", "split", "one-handed", "dark", "flat")
+        val keys = listOf("key:locked", "key:shifted") + listOf("pinyin", "english", "stroke", "wubi").flatMap { im ->
+            forms.flatMap { form -> ('a'..'z').map { "@im=$im @$form */$it" } }
+        }
+        val onBoards = ('a'..'z').flatMap { k -> (0 until 8).map { "b$it/$k" } } +
+            listOf("pinyin", "english", "stroke", "wubi", "cangjie").flatMap { im ->
+                listOf("qwerty", "other", "b2", "b3", "b4", "b5").flatMap { board ->
+                    listOf("dark", "landscape").flatMap { form -> listOf("locked", "shifted", "on").map { "@im=$im @keyboard=$board @$form key:$it" } }
+                }
+            }
+        for (all in listOf(keys, onBoards)) assertEquals(emptyList<BlankKeys.Blank>(), found(white(all)), "${all.size}")
+    }
+
+    // a file of 9 KB that takes seconds: six input methods, five forms and four fields together, in five states
+    @Test
+    fun aSmallThemeOfEverySceneTogetherIsRefused() {
+        val all = listOf("on", "selected", "locked", "shifted", "disabled").map { "key:$it" } +
+            listOf("pinyin", "shuangpin", "english", "table", "wubi", "stroke").flatMap { im ->
+                listOf("flat", "floating", "split", "one-handed", "dark").flatMap { form ->
+                    listOf("password", "url", "number", "email").map { "@im=$im @$form @field=$it key" }
+                }
+            }
+        assertEquals(listOf(BlankKeys.TOO_MANY), found(white(all)))
+    }
 }

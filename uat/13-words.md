@@ -125,7 +125,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；"下载"里有一个超过 32 MB 的 `big.scel`（`head -c 34000000 /dev/zero > big.scel` 后推过去）。
 - **操作**：**词库与短语 → 导入词库**，选 `big.scel`；看提示；回词库页看列表。
 - **预期**：提示「文件太大，导入不了这么大的这类文件」，不问并入哪个词库；词库页的列表和导入前一样；缓存里不留拷贝了一半的文件。（`.dict` 超过 64 MB、文本超过 512 MB 也是这一句，见 docs/words.md 的拒绝原因表。）
-- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；文件不大、读出来的词和拼音却太多的 `.scel` 见 Rust `words_past_the_most_text_a_dictionary_makes_are_refused_as_too_large`，提示是同一句（`DictionaryDoorsTest`）；设备上不跑。
+- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；文件不大、读出来的词和拼音却太多的 `.scel` 见 Rust `words_past_the_most_text_a_dictionary_makes_are_refused_as_too_large`，提示是同一句（`DictionaryDoorsTest`；并入用户词库时 `PinyinDictionaryFragmentTest.aCellDictionaryOfTooMuchTextForTheUserDictionaryIsRefusedInTheUsersWords`）；设备上不跑。
 
 ### WD-14d [P0] 上百万词的大词库并入基础词库，键盘不崩
 - **前提**：B0-设置，雾凇拼音（rime-frost）发布的 `frost_dict_for_fcitx5.txt`（约 89 MB、191 万行，词、`'` 分开的拼音、概率三列；是哪一份、哈希多少见 [README](README.md) 的 fixtures 一行）已放到"下载"目录。
