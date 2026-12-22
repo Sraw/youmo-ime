@@ -123,9 +123,10 @@ export struct OverApp {
     return Math.max(0, all - (this.codeWidth - CODE_PADDING - this.endPadding()));
   }
 
-  // grown, room past the end to tap the whole input back: a long code would leave none
+  // grown, room past the end to tap the whole input back: a long code would leave none. Kept with syllables beside it,
+  // which stay where they are as the row grows
   private endPadding(): number {
-    return this.grown ? PAST_END : CODE_PADDING;
+    return this.grown || this.code().length > 0 && this.syllables().length > 0 ? PAST_END : CODE_PADDING;
   }
 
   private codePoints(): number {
