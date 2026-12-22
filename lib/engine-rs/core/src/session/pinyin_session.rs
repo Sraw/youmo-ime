@@ -1584,6 +1584,9 @@ impl<'d> PinyinSession<'d> {
     // nothing to pick past the page: the key is the app's; 拆字's U alone a word's start, the key going in after it
     fn select(&mut self, on_page: i32) -> Snapshot {
         if u_alone(self.p.chaizi.as_ref(), &self.input) {
+            // as [leave](Self::leave): the U and the key after it are the field's, in no journal
+            self.drop_context();
+            self.recorder.unverify();
             self.clear();
             return self.snapshot(vec![b'U' as u16], false);
         }

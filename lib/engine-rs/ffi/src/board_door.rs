@@ -923,8 +923,8 @@ unsafe extern "system" fn policy(
     }
 }
 
-/// The engine's context from what was read around the cursor, null with no field focused; [out] given 1 where what was
-/// remembered stands for a cleared field, 2 where the field was read.
+/// The engine's context from what was read around the cursor, null with no field focused; [out] given 1 where the
+/// field was cleared of what was written in it, 2 where the field was read.
 ///
 /// # Safety
 /// As [door]; [before] and [after] live Strings or null, [out] an int[1].

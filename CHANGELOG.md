@@ -70,6 +70,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
 - **全部清空** 会把恢复时没读出来、另放一边的那份备份也删掉；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
+- 写好放了半小时以上才发出的消息，发出后接着按退格，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
 
 ### Main changes
 
@@ -131,6 +132,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
 - **全部清空** also deletes a restored backup that could not be read and was set aside, and every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
+- A message sent more than half an hour after it was written is not unlearned by the Backspaces that follow, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
 
 ---
 

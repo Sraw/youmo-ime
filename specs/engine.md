@@ -467,8 +467,10 @@ short pieces a line, not every piece of it.
   no UNDO": an UNDO cannot be repaired, a missed one costs little. So the host tells `started`
   (another field, by `FieldPolicy.focus`'s name), `after` (the text after the cursor) and `selected`
   (`Action.Context`); an empty `before` is not known; text read in full is all there is; an
-  unverified journal reads no deletions; a field emptied (`cleared`) takes back only what Backspaces
-  deleted one by one. `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
+  unverified journal reads no deletions; a field emptied (`cleared`: read empty on both sides, with something written
+  in it that no Backspace or cut took, however long ago, though it is a context for half an hour alone) takes back only
+  what Backspaces deleted one by one. 拆字's lone U put in with the key after it is the app's text: the field unverified.
+  `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
 - **The same for handwriting and the tables** (F2655): `session/FieldJournal` is the journal with
   its plumbing (dropped on a rewrite or learning off, the UNDO, `simplify` on both the commits and
   the host's text), held by `CommitRecorder`, `HandwritingSession` and `TableSession` alike;
