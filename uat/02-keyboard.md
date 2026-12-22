@@ -8,7 +8,7 @@
 - **预期**：框里还是空的；`ni` 显示在候选栏上方那一行里；键盘上方的工具栏换成候选栏，第一页有"你"。
 - **JVM**：`BarUatTest.lettersTypedPutTheCandidatesOnTheBar`（真宿主：点 n i 拼音行「ni」、候选栏有「你」、框里还空）和 `HostReplayUatTest.spaceCommitsTheFirstSentence`（打 nihao 有候选、空格上屏）；设备上留作冒烟（真引擎和真数据下的第一屏候选）。
 
-### KB-02 [P0] 英文里点字母直接打出字母
+### KB-02 [P0] [共用] 英文里点字母直接打出字母
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 o、k，再点空格。
 - **预期**：框里是「ok 」（单词后自动加了空格）。
@@ -38,7 +38,7 @@
 - **预期**：m 的键角是「、」，v 的键角是「？」（全角）。切到英文后再看，分别是 `\` 和 `?`。
 - **JVM**：`KeyboardUatTest.cornersShowChinesePunctuationWhileChinese`（标点开着时 m、v 角标是、和？，英文时是 \ 和 ?）；设备上不跑。
 
-### KB-07 [P0] Shift 让下一个字母大写
+### KB-07 [P0] [共用] Shift 让下一个字母大写
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 ⇧，点 h，点 i。
 - **预期**：候选栏最左边是「Hi」；点空格后框里是「Hi 」。
@@ -93,13 +93,13 @@
 - **预期**：正在打的 `zhongguo` 整个消失，框里为空，候选栏回到工具栏。
 - **JVM**：`KeyboardUatTest.swipingBackspaceWhileTypingClearsThePinyin`（有拼音时退格左滑让引擎 reset 清掉拼音）；设备上不跑。
 
-### KB-14 [P0] 打中文时逗号句号是中文标点
+### KB-14 [P0] [共用] 打中文时逗号句号是中文标点
 - **前提**：B0。
 - **操作**：点 n i h a o，点空格，再点底排的 **，**，再点 **。**。
 - **预期**：框里是「你好，。」。
 - **JVM**：`HostCasesUatTest.commaAndFullStopAfterChineseAreChinese`（宿主的标点模块，「你好，。」）；设备上不跑。
 
-### KB-15 [P1] 跟在数字后面的逗号也是中文的
+### KB-15 [P1] [共用] 跟在数字后面的逗号也是中文的
 - **前提**：B0。
 - **操作**：向上滑 q 键打出 1，再点底排的 **，**。
 - **预期**：框里是「1，」。
@@ -117,13 +117,13 @@
 - **预期**：向左滑时光标随手指往前移，滑得越远移得越多；向右滑往后移；不打出空格。
 - **JVM**：`KeyboardUatTest.spaceSlidesMoveTheCursor`（空格左滑发几次 Left，右滑短一点发更少的 Right）；设备上不跑。
 
-### KB-18 [P0] 有候选时空格上屏第一个候选
+### KB-18 [P0] [共用] 有候选时空格上屏第一个候选
 - **前提**：B0。
 - **操作**：点 s h i j i a n，点空格。
 - **预期**：框里是候选栏原来的第一个候选（例如「时间」），候选栏回到工具栏或显示联想。
 - **JVM**：`KeysUatTest.spaceCommitsTheFirstCandidate`（:lib:ime-eval:uatTest，真数据）（shijian 空格上屏第一候选、没有剩下的拼音）；设备上不跑。
 
-### KB-19 [P0] 打拼音时回车把字母原样上屏
+### KB-19 [P0] [共用] 打拼音时回车把字母原样上屏
 - **前提**：B0。
 - **操作**：点 a b c，点回车键。
 - **预期**：框里是「abc」，没有换行。
@@ -153,13 +153,13 @@
 - **预期**：弹出 `.cn`、`.net`、`.org`；框里是「.cn」。
 - **JVM**：`KeyboardUatTest.holdingDotComOffersMore`（长按 .com 弹出 .cn .net .org，选 .cn 上屏）；设备上不跑。
 
-### KB-24 [P0] 邮箱框打拼音字母再按 @，字母原样上屏
+### KB-24 [P0] [共用] 邮箱框打拼音字母再按 @，字母原样上屏
 - **前提**：B0，点「邮箱」框。
 - **操作**：点 x i a o m i n g，再点 **@** 键，再点 q q，点 **.com**。
 - **预期**：框里是「xiaoming@qq.com」，没有出现汉字。
 - **JVM**：`KeysUatTest.anEmailFieldsLettersBeforeAtAreCommittedAsTyped`（:lib:ime-eval:uatTest，真数据）（邮箱框 @ 和 .com 按共用的规则（board 的 `pending_input.rs`）先把字母原样上屏：「xiaoming@qq.com」）；设备上不跑。
 
-### KB-25 [P1] 网址框里数字和符号原样打出
+### KB-25 [P1] [共用] 网址框里数字和符号原样打出
 - **前提**：B0，点「网址」框。
 - **操作**：向上滑 w 键打 2，长按 h 键选 `/`。
 - **预期**：框里是「2/」（半角）。
@@ -172,14 +172,14 @@
 - **JVM**：`cargo test` 的 `a_bracket_comes_in_pairs_the_cursor_between`；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；XCUITest testFullWidthPairs（长按 k、l 的「（」「）」：「（）」、⌫ 一起删、「（你好）」）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
 
-### KB-27 [P1] 打右括号跳过已有的那个
+### KB-27 [P1] [共用] 打右括号跳过已有的那个
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间，再打 n i 空格出「你」。
 - **操作**：长按 l 键选右括号「）」。
 - **预期**：框里是「（你）」，只有一个右括号，光标在最后。
 - **JVM**：`cargo test` 的 `the_closing_bracket_steps_over_the_one_there`；设备上不跑。
 - **iOS**：见 KB-26 的 testPairs。
 
-### KB-28 [P1] 紧接着退格把一对一起删掉
+### KB-28 [P1] [共用] 紧接着退格把一对一起删掉
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间。
 - **操作**：点 ⌫。
 - **预期**：框里为空。

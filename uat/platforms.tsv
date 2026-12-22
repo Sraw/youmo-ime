@@ -1,0 +1,43 @@
+# 哪些用例在哪个平台上没有这个功能（docs/platforms.md 说的，或那个平台给输入法的接口做不到）：`uat.py counts` 按它把这些算作「没有这个功能」，不算缺。
+# 每行：平台（逗号隔开）<Tab>用例（空格隔开，* 是任意字符）<Tab>为什么。先写到的那行算数。功能做出来了就把它从这里拿掉。
+harmony,ios	GD-*	没有引导和版本介绍
+harmony,ios	TM-*	认不出终端：应用不告诉输入法，和普通的框一样
+harmony,ios	HK-24 HW-16 PAN-18 PAN-27 PR-03 PR-04 PR-05 PR-106 PR-107 PR-109 PR-110 PR-111 T9-45 VO-11	密码框由系统换成它自己的键盘
+harmony,ios	ST-02 ST-47 ST-156 ST-157 ST-158 ST-159 ST-165 ST-166 ST-167 ST-168 ST-169 ST-194 ST-223	设置里还不能搜索
+harmony,ios	LC-20 ST-25	界面只有简体中文
+harmony,ios	ST-29 ST-119 ST-196 ST-199	没有开发者页、日志和本机处理器那一栏
+harmony,ios	TB-03	系统不让输入法叫应用撤销、重做
+harmony,ios	KB-53 TB-90	没有接系统的自动填充
+harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
+harmony,ios	PR-08 TB-83	剪贴板没有「敏感」标记
+harmony,ios	LS-58 LS-59	横屏时键盘不铺到刘海下面：窗口由系统摆
+harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
+harmony,ios	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-53 VO-58 VO-59 VO-67 WD-58 WD-59	没有「改错后问要不要记住」
+harmony,ios	SET-29 SET-30 SET-33 SET-34 SET-35	只有安卓上 Google Play 版：文字包由 Play 送
+harmony,ios	KB-143 LC-39 MN-24 MN-25 PR-10a PR-14 PR-35 PR-36 PR-37 PR-39 PR-51 PR-55 PR-56 PR-57 PR-58 PR-59 PR-60 PR-61 PR-62 PR-63 PR-68 PR-73 PR-75 PR-79 PR-85 PR-87 PR-101 QU-20 SET-11 SET-14 SET-15 SET-16 ST-43 ST-64 ST-67 ST-84 ST-85 ST-102 ST-103 ST-108 ST-126 ST-143 ST-145 ST-175 ST-176 ST-193 ST-195 ST-213 ST-226 ST-229 ST-232 ST-242 ST-254 ST-264 TB-61 TB-66 TB-76 TBL-43 TBL-70 WD-14h WD-14s WD-14s2 WD-14t WD-14t2 WD-14u WD-14w WD-14y	升级、恢复或退回只有安卓出过的版本
+harmony,ios	EN-36 HK-17 HK-30 KB-145 LC-01b LC-31 LC-37 LC-38 LC-40 LC-47 LC-52 LS-55 LS-80 LS-81 MN-26 PR-02 PR-52b PR-98 PR-104 PY-121a QU-24 SET-02 ST-57 ST-89 ST-261 WD-65	安卓系统或安卓版自己的做法
+harmony,ios	ST-78	主题没有「动态取色」
+ios	VO-*	没有语音输入：键盘扩展用不了麦克风
+ios	ST-69 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
+ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
+ios	AX-13 HW-* LC-35 ST-122 ST-123 ST-124 TB-67	没有手写
+ios	LC-18 LS-40 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-32 TB-34 TB-35 TB-36 TB-37 TB-39 TB-53 TB-58 TB-59 TB-60 TB-62 TB-63 TB-91 TB-371	没有悬浮键盘
+ios	LS-01 LS-03 LS-04 LS-05 LS-09 LS-10 LS-13 LS-14 LS-15 LS-16 LS-17 LS-18 LS-19 LS-20 LS-22 LS-23 LS-24a LS-25 LS-29 LS-33 LS-34 LS-35 LS-36 LS-37 LS-38 LS-39 LS-42 LS-43 LS-44 LS-46 LS-49 LS-54 LS-60 LS-61 LS-62 LS-63 LS-64 LS-65 LS-66 LS-69 LS-70 LS-71 LS-72 LS-78 ST-180	横屏不分成两半，没有数字侧区，也没有折叠屏和平板
+ios	MN-34 MN-37 MN-38 MN-39 MN-40	宠物不站到键盘上面，只在候选栏一头
+ios	AX-15 LC-21 LC-22 LC-23 LC-24 LC-25 LC-26 LC-27 LC-28 LC-29 LC-30 LC-32 LC-33 LC-34 PY-122 PY-123 PY-132 SP-61 ST-48 ST-49 ST-50 ST-117 ST-118	键盘画不到自己上面，编码行没有「浮在上方」和「输入框里」
+ios	KB-69 KB-85 KB-116 KB-118 KB-395	输入法不能选文字
+ios	KB-117	长按滑动列里的一项没有菜单
+ios	KB-370 KB-470	没有「回车键直接发送」
+ios	KB-38 KB-113 ST-17 ST-20	没有「长按空格」和「显示语言切换键」
+ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
+ios	TB-09 TB-09a TB-14 TB-40 TB-52 TB-75	剪贴板不自动记录，栏上也不提示刚复制的
+ios	TB-13	复制的链接照原样存（没放跟踪参数的规则）
+ios	SET-17 ST-60 ST-61	文字包在 App 里，不用先导入
+ios	ST-209	主题的背景图不显示
+ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
+ios	EN-12	没有英文词库页
+harmony	PR-07 PR-54	认不出无痕的框
+harmony	WD-21 WD-30	「你的词」还不能排序、多选
+harmony	ST-372 WD-49	还不能从文件管理直接用幽默打开文件
+android	SET-23 SET-23b SET-28 SP-108	鸿蒙、iPhone 自己的用例（脚本里没写 platforms=）
+android,harmony,ios	ST-56 ST-76 ST-80 ST-81 ST-92 ST-93 ST-116 ST-131 ST-189 ST-190 ST-212 ST-215 ST-224 ST-247 ST-252 ST-262 ST-263 ST-343 ST-390 ST-410 ST-480 ST-481 ST-482 ST-483 ST-484 ST-485 ST-486 ST-487 ST-488 ST-532	网页（主题制作、键盘布局）的，不是键盘 App 的

@@ -1,8 +1,9 @@
 # 用户验收测试（UAT）
 
 这里的每一条测试都站在用户的角度：**在给定的情况下，用户做给定的操作，应该看到给定的结果**。
-它们在 Android 设备上跑（真机或模拟器）；预期能在 JVM 上完整断言的，搬到 Robolectric 上的
-整个键盘里跑（见"在 JVM 上断言的用例"），设备上只留看胶水的冒烟。单元测试证明逻辑对，这里证明用户用起来对。
+三个平台（安卓、鸿蒙、iPhone）用同一套用例：由共用的 Rust 代码定的只在那里断言一次，每个平台再验自己那一段
+（见"共用的和平台自己的"）。安卓上能在 JVM 上完整断言的，搬到 Robolectric 上的整个键盘里跑（见"在 JVM 上断言的用例"），
+设备上只留看胶水的冒烟。单元测试证明逻辑对，这里证明用户用起来对。
 
 每条测试都是独立的：前提里写清从哪个状态开始、自己要先做什么准备，不依赖别的测试先跑过，
 也不在乎别的测试跑没跑、留下了什么。可以只挑一条跑，也可以任意顺序跑。
@@ -197,7 +198,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 | 类 | 在哪 | 写法 | 例子 |
 |---|---|---|---|
-| 引擎 | `:lib:ime-eval:uatTest`（真数据：EngineReplay 只有引擎，HostReplay 加宿主的标点、简繁、快速输入、面板、虚拟时钟），都跑 Rust 引擎；或 lib/engine-rs 自己的测试（规则层的成对符号、语音的接缝） | `.md` 写 **JVM** 行，测试方法标 `@Uat`，Rust 的在 `#[test]` 上一行写 `// @Uat("…")`；脚本里不用登记 | 整句、学习排序、标点、快速输入、九键连按 |
+| 引擎和共用的规则（多半标 `[共用]`） | `:lib:ime-eval:uatTest`（真数据：EngineReplay 只有引擎，HostReplay 加宿主的标点、简繁、快速输入、面板、虚拟时钟），都跑 Rust 引擎；或 lib/engine-rs 自己的测试（规则层的成对符号、语音的接缝） | `.md` 写 **JVM** 行，测试方法标 `@Uat`，Rust 的在 `#[test]` 上一行写 `// @Uat("…")`；脚本里不用登记 | 整句、学习排序、标点、快速输入、九键连按 |
 | 界面 | `:app:testDebugUnitTest` 的 Robolectric + Roborazzi（`uat/*UatTest`、`KeyboardHarness`、`*KeyboardScreenshotTest`） | 同上 | 键盘样子、状态面板、设置页、词库页、横屏/分体 |
 | 只能在设备上 | 模拟器 | 不写 `needs=` | 真窗口和 insets、系统界面（向导、输入法选择框、导航栏、TalkBack）、麦克风、真实体键盘、安装/升级/降级、杀进程、转屏和切应用、锁屏、内存和堆 |
 | 冒烟 | 模拟器，另有 JVM 断言 | 不写 `needs=`，`.md` 有 **JVM** 行并写"设备上留作冒烟" | 每区一条胶水最重的 |
@@ -240,6 +241,30 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
+### 共用的和平台自己的
+
+打出什么字、候选怎么排、手势认成什么、设置存成什么，三个平台用的是同一份 Rust 代码。这样的用例算**共用**，不算安卓的；
+平台之间只比各自要做的那一段。每条用例是下面四种之一：
+
+| 种类 | 怎么认 | 每个平台还要做什么 |
+|---|---|---|
+| 共用 | **预期** 里的每一句都由三个平台都跑的代码定，而且那里有测试断言它。标题写成 `### PY-02 [P0] [共用] 整句` | 不用再做 |
+| 规则共用，平台各有一段 | 那里有测试标了这条的 `@Uat`，但 **预期** 里还有要平台自己做到的：点按送没送到、输入框里真的变没变、页面上写没写。标题不加记号 | 各自验自己那一段 |
+| 平台自己的 | 没有共用的测试标它 | 每个有这个功能的平台各自验整条 |
+| 没有这个功能 | `uat/platforms.tsv` 里写着哪个平台没有、为什么 | 不算缺 |
+
+- "三个平台都跑的代码"指 `lib/engine-rs` 里的 backup、board、core、dict、host、kernel、pack、replay、scene、settings、voice、zip
+  （iPhone 没有语音输入，不用 voice），测试写 `// @Uat("…")`；还有 `:lib:ime-eval:uatTest`，它用真数据跑同一个 Rust 引擎和宿主。
+  typist、themes、kept 只有鸿蒙和 iPhone 用，那里的测试算这两个平台自己的；ffi、ffi-ohos、ffi-ios 各算各的平台。
+- 只在安卓的壳里断言的（Robolectric、`KeyboardHarness` 配假引擎）不算共用，看着再像规则也不算：给那条规则在 Rust 里补一个小测试，三个平台就都有了。
+- 平台自己那一段验过没有，看两处：那个平台自己的测试标了这条的 `@Uat`（安卓的 JVM 测试、鸿蒙的 harness、iOS 的 XCTest 和 XCUITest），
+  或者脚本的 `platforms=` 里有它、在它上面真的跑。手工的（`manual:`）、没有脚本的、发版时手动的都不算验过。
+- 只有一个平台有的用例，脚本写 `platforms="harmony"` 或 `"ios"`；安卓独有的写进 `platforms.tsv` 的另外两个平台。
+- 功能在一个平台上做出来了，把它从 `platforms.tsv` 拿掉，它就变成那个平台还缺的。
+
+`uat.py counts`（CI 跑）守着这些：标了 `[共用]` 却没有共用的测试标它、`platforms.tsv` 里写了没有的用例、脚本说在一个平台跑而
+`platforms.tsv` 说它没有，都报成问题。`uat.py counts --gaps android|harmony|ios` 按 P0、P1、P2 列出一个平台还缺的。
+
 ### 三个平台
 
 脚本对设备只经驱动接口 `Driver` 做事（`uat.py` 的 `DRIVER_STEPS`：点键 `type`/`press`/`space`、读候选 `cands`、选词 `pick`、
@@ -259,7 +284,7 @@ iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄�
 HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。App 里没有能用的文字包时（第一条用例，或上一条删了它），驱动把 `HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）放进「下载」，点「导入文字包」选它。
 鸿蒙键盘还没有的基线照 iOS 记"阻塞"，有了再在 `HARMONY_BASES` 里加（拼音换键盘的基线，如 B0-九键，在 `HARMONY_PINYIN_KEYBOARDS`，由设置页选）。
 
-用例默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
+脚本默认只在 Android 上跑；`platforms="android,ios,harmony"` 标的也在另两个平台跑（不在这台设备的平台上的，记"在别处跑"）。
 标了的用例只能用上面那些步骤：不写 `needs=`，基线是 B0 或选了某个输入法、某种键盘的 B0-…，函数里的 `d` 只用来调
 `DRIVER_STEPS`，不交给别的函数（帮手函数可能做了接口以外的事）。`uat.py counts`（CI 跑）把不合这条的标记报成问题；
 `uat.py platforms` 列出还没标、照现在的写法就能标的用例（P0 在前），逐区扩大时从这里挑。现在标了的是 EN-02、EN-27、KB-373、KB-375、PY-01、PY-114、PY-137、QU-01、SP-93、T9-02、T9-70、TBL-01、TBL-90（条数在下面「现在共」那一行）。
@@ -267,9 +292,17 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 三个平台的结果合成一张表：`uat.py matrix [<run> …]`（run 名字或目录，每个平台最多一个；不写就取每个平台最新的那个），
 从各 run 的 `results.json` 读，写 `runs/<日期>-matrix-<git describe>.md`（标了不止 Android 的用例 × Android/iOS/鸿蒙，
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
-`dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
+`dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。表的上面先写共用的条数和每个平台自己那部分的数，和下面 `counts` 的一样。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
 现在共 1989 条（P0 209、P1 1530、P2 250）：模拟器上跑 381 条（其中 301 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1608 条（JVM 1080、发版时 37、真机或手工 242、语音 30、增强语音 7、没有语音包 2、鸿蒙 134、iOS 的 XCUITest 31、iOS 的 harness 14、鸿蒙的 harness 31）。
+
+共用 399（P0 33）：预期全由三个平台都跑的 Rust 代码定，那里有测试断言，每个平台不用再各验一遍。规则共用、平台各有一段 310（P0 71）：规则也在那里断言，平台只差自己那一段（点按、输入框、页面），算在下表里。
+
+| 平台自己的那部分 | 该有的 | 已断言 | 还缺 | 没有这个功能 |
+|---|---|---|---|---|
+| 安卓 | 1260（P0 157） | 1137（P0 143） | 123（P0 14） | 34（P0 0） |
+| 鸿蒙 | 1304（P0 146） | 262（P0 29） | 1042（P0 117） | 222（P0 27） |
+| iPhone | 875（P0 100） | 133（P0 21） | 742（P0 79） | 488（P0 60） |
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

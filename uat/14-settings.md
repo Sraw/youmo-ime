@@ -59,7 +59,7 @@
   - 首页的入口仍是 11 项（加上界面语言共 12 项），拆字没有新增入口。
 - **JVM**：`SettingsUatTest.pagesFromTopToBottom`（用户词库两个开关和四项入口、实体键盘前四项，图）、`SettingsUatTest.everyInputMethodsPageAndTheSharedOnes`（各页的选项来自宿主的 EngineOptions：词库与短语的说明和四组、学习备份三项、通用输入三组和各项的「不适用」、模糊音 u↔v 那一行、拼音/九键/双拼（没有拆字）/5 个码表（没有调频）/笔画（只有通用输入设置一行）各自的项和开关、实体键盘最后是每页 7 个）、`InputMethodSettingsScreenTest.noKeyboardRowUnderLuan17AndTheChosenOneBackAfter`（乱序17 没有键盘一行）、`SettingsUatTest.theHomePage`（首页十一项加界面语言）、`DeviceSummaryTest.theLevelSaysWhatAutoIsHere`（性能档位四项的字：只有自动写「（本机：中）」，低中高三项不带括号）；设备上不跑。
 
-### ST-34 [P1] 通用输入的开关对码表也生效
+### ST-34 [P1] [共用] 通用输入的开关对码表也生效
 - **前提**：B0-五笔（**输入法** 里添加"五笔"，切到五笔），另外在 **通用输入** 里关掉 **联想下一个词**，回测试页点「普通文本」框。
 - **操作**：点 k h l g，点空格上屏「中国」，看候选栏。
 - **预期**：栏上没有联想词（与 TBL-16 相反）。

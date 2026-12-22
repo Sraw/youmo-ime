@@ -8,62 +8,62 @@
 - **预期**：候选栏上显示"快速输入："，等着打关键词。
 - **JVM**：`BarUatTest.holdingTheSymbolsKeyOpensQuickInput`（真宿主：长按「符」出快速输入的提示）和 `HostReplayUatTest.theQuickInputPromptIsInTheDevicesLanguage`（栏上是「快速输入: 」）；设备上留作冒烟（真引擎的快速输入模式）。
 
-### QU-02 [P1] 情绪词出颜文字
+### QU-02 [P1] [共用] 情绪词出颜文字
 - **前提**：B0，长按 **符** 进入快速输入。
 - **操作**：点 y a w n，点空格。
 - **预期**：打字时候选里是颜文字（例如 (￣□￣)）；空格后框里是第一个颜文字。
 - **JVM**：`HostCasesUatTest.aMoodWordGivesKaomoji`（yawn 第一个是颜文字，空格上屏它）；设备上不跑。
 
-### QU-03 [P1] :表情名: 出 emoji
+### QU-03 [P1] [共用] :表情名: 出 emoji
 - **前提**：B0，进入快速输入。
 - **操作**：打 `:smile:`（冒号从长按 x 键或符号面板以外的键角打出：x 的键角是 `:`，向上滑 x），点空格。
 - **预期**：框里是「😄」。
 - **JVM**：`HostCasesUatTest.anEmojiByItsName`（:smile: 空格得「😄」）；设备上不跑。
 
-### QU-04 [P1] \LaTeX 名出符号
+### QU-04 [P1] [共用] \LaTeX 名出符号
 - **前提**：B0，进入快速输入。
 - **操作**：打 `\alpha`（`\` 是 m 的键角，打中文时显示为「、」，在快速输入里打出的是 `\`），看候选。
 - **预期**：候选里有「α」。
 - **JVM**：`HostCasesUatTest.aLatexNameGivesItsSymbol`（\alpha 候选有「α」）；设备上不跑。
 
-### QU-05 [P1] 退格删到头退出快速输入
+### QU-05 [P1] [共用] 退格删到头退出快速输入
 - **前提**：B0，进入快速输入，打了 y a。
 - **操作**：点 ⌫ 三次。
 - **预期**：删光后退出快速输入，栏上回到工具栏；接着打 n i 是普通拼音。
 - **JVM**：`HostCasesUatTest.backspacingQuickInputEmptyLeavesIt`（退格三下后栏上没有快速输入提示，ni 是普通拼音）；设备上不跑。
 
-### QU-06 [P1] 长按 123 进入 Unicode 输入，按名字找字符
+### QU-06 [P1] [共用] 长按 123 进入 Unicode 输入，按名字找字符
 - **前提**：B0。
 - **操作**：长按 **123**；点 d e g r e e。
 - **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。
 - **JVM**：`HostCasesUatTest.unicodeByName`（栏上「Unicode」，degree 候选有「°」，点它上屏）；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUnicode（长按 123，打 smile，点第一个候选上屏）。
 
-### QU-07 [P1] 十六进制编码
+### QU-07 [P1] [共用] 十六进制编码
 - **前提**：B0，长按 **123** 进入 Unicode 输入。
 - **操作**：打 `U+4F60`（U 用 ⇧ 加 u，+ 是 d 的键角），看候选。
 - **预期**：候选里有「你」，旁边的名字是「中日韩统一表意文字-4F60」（不是「…-%X」）。
 - **JVM**：`HostCasesUatTest.unicodeByHexCode`（U+4F60 候选有「你」）；名字由 Rust 的 `the_apps_character_names_with_printfs_marks_name_a_character_by_its_code`（ffi，用安卓的 zh-CN 字串）和 typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙共用的字串）断言；设备上不跑。
 
-### QU-08 [P1] 快速输入不给英文单词
+### QU-08 [P1] [共用] 快速输入不给英文单词
 - **前提**：B0，长按 **符** 进入快速输入。
 - **操作**：点 h e l l，看候选。
 - **预期**：栏上显示"快速输入"；候选里没有 hello、hell 这类英文单词（只有颜文字、emoji 或没有候选）。`:smile:` 和 `\alpha` 照旧见 QU-03、QU-04。
 - **JVM**：`PinyinUatTest.quickInputOffersNoEnglishWords`（栏上是快速输入，hell 没有英文单词）；设备上不跑。
 
-### QU-09 [P1] 14 键上的 Unicode 编码
+### QU-09 [P1] [共用] 14 键上的 Unicode 编码
 - **前提**：B0-14键，长按 **123** 进入 Unicode 输入。
 - **操作**：打 `4E2D`（14 键没有 ⇧，角标里也没有 +；Unicode 输入不带 `U+` 也认得出编码）：向上划 UI 出 4，点 ER 的左半出 e，向上划 ER 出 2，点 DF 的左半出 d；看候选，点「中」。
 - **预期**：候选里有「中」，点了框里是「中」；编码里和框里都没有私用区的字（键盘内部的码）。
 - **JVM**：`Keys14UatTest.unicodeOnTheFourteenKeysTakesTheCodeFromCornersAndHalves`（4E2D 出中、上屏，编码里没有私用区字符）；设备上不跑。
 
-### QU-10 [P1] 快速输入列出自己的条目
+### QU-10 [P1] [共用] 快速输入列出自己的条目
 - **前提**：设置 → 词库与短语 → 快速输入里存了 `gh` → 一个网址、`addr` → 两行地址。
 - **操作**：长按「符」，什么都不打；点 addr；再长按「符」。
 - **预期**：栏上依次是两条的开头（多行的带 ⏎），最后是「＋添加」，没有高亮；点了整段两行原样上屏；再进时 addr 排第一。
 - **JVM**：`QuickPhraseUatTest.nothingTypedListsMineInOrderOfUseThenAdd`。
 
-### QU-11 [P1] 九键 / 14 键按键找关键词
+### QU-11 [P1] [共用] 九键 / 14 键按键找关键词
 - **前提**：同 QU-10，B0-九键。
 - **操作**：长按「符」，打 4、4。
 - **预期**：编码显示 44，候选里先是 gh 的网址，再是内置的 hi 的颜文字；空格上屏网址。改了九键字母后按新字母找。
@@ -75,13 +75,13 @@
 - **预期**：进快速输入；手写开着时快速输入里字母不变淡、点了就打，退出后接着写；注音九键、大千时换成全键盘，退出后回到原来的键盘；快速输入时换了输入法，和平时换输入法一样，退出后是新输入法的键盘。
 - **JVM**：`NineSceneGesturesTest.eachKeyIsWiredAsCommitted`、`KeyHandwritingUatTest.outOfQuickInputTheLettersAreWrittenOnAgain`；注音两种键盘 `QuickPhraseKeyboardUatTest.theZhuyinKeyboardsLendTheirPlaceToTheFullKeyboard`。
 
-### QU-13 [P1] 密码框里不记顺序
+### QU-13 [P1] [共用] 密码框里不记顺序
 - **前提**：同 QU-10，测试页的「密码」框。
 - **操作**：密码框里长按「符」，点第二条。
 - **预期**：上屏；下次进来顺序没变。
 - **JVM**：`QuickPhraseUatTest.inAPasswordFieldTheOrderIsNotKept`。
 
-### QU-14 [P1] 借手机时不列自己的条目
+### QU-14 [P1] [共用] 借手机时不列自己的条目
 - **前提**：开「借手机」。
 - **操作**：长按「符」，再打 gh。
 - **预期**：什么都不打时栏空；打 gh 没有候选；打 hi 有内置的颜文字。
@@ -134,13 +134,13 @@
 - **预期**：恢复出来的编辑框照样先问「放弃这次的修改？」，不直接换成剪贴板那条；选继续编辑后编辑框里还是原来打的字。
 - **JVM**：没有（进程被杀后系统恢复界面要真设备）；模拟器或真机上手工跑。
 
-### QU-22 [P2] 实体键盘：快速输入什么都不打时空格上屏亮着的条目，没亮就打空格
+### QU-22 [P2] [共用] 实体键盘：快速输入什么都不打时空格上屏亮着的条目，没亮就打空格
 - **前提**：同 QU-10，B0-实体。
 - **操作**：按 **Super + `** 进快速输入，什么都不打，按 Tab 让第一条亮起，记下它是哪条，按空格；再按 **Super + `**，直接按空格。设备上不跑 Super + `：Android 不把 Win / ⌘ 组合键交给输入法（HK-37）；设备上让软键盘显示着，长按「符」进快速输入，其余照上面用实体键盘按；第二次先点小窗上的键盘图标让屏幕键盘回来（HK-03），再长按「符」。
 - **预期**：Tab 后栏上第一条亮起（跑过 QU-10 等用例后第一条不一定是 gh，按用的先后排）；第一次框里多了亮着的那条的内容；第二次退出快速输入，框里多一个空格。
 - **JVM**：`QuickPhraseUatTest.aSpaceWithNothingTypedTakesTheEntryLitElseIsASpace`。
 
-### QU-23 [P2] 繁体输出时自己加的条目原样上屏
+### QU-23 [P2] [共用] 繁体输出时自己加的条目原样上屏
 - **前提**：同 QU-10，另加一条 `fp` → 「发票」；状态面板切到 **繁体**。
 - **操作**：长按「符」，打 f p，看候选，点它。
 - **预期**：候选显示「发票」（不是「發票」），上屏的也是「发票」；自己的条目不学、不联想。内置表里出中文的条目照常转成繁体（现在的内置表没有这样的条目，只在 JVM 上查）。
@@ -164,7 +164,7 @@
 - **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
 - **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` 见 Rust `a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_piled_up`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」见 Rust `a_key_that_was_a_bar_alone_is_kept_as_its_note_and_one_with_neither_is_no_entry`；5000 字上限和重复见 Rust `version2_keeps_the_content_limit_and_each_entry_once`；设备上的读法见 QU-25。
 
-### QU-28 [P2] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
+### QU-28 [P2] [共用] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
 - **前提**：B0-笔画（见 [10-tables.md](10-tables.md#笔画)）。
 - **操作**：长按 **符** 进入快速输入，点右列的 **0**；退出后长按 **123** 进入 Unicode 输入，点 **0**。
 - **预期**：两处都和九键的 0 一样：0 进入正在打的编码（栏上「快速输入：0」「Unicode：0」），不是什么都不打。
