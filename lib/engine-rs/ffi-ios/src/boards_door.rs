@@ -100,6 +100,17 @@ impl LetterKeys {
         Some(Arc::new(LetterKeys(Mutex::new(board))))
     }
 
+    /// [f] of the board, or [none], the next press a key of its own, where it panicked.
+    fn calm<T>(&self, none: T, f: impl FnOnce(&mut LetterBoard) -> T) -> T {
+        crate::panics::calm(
+            || {
+                lock(&self.0).reset();
+                none
+            },
+            || f(&mut lock(&self.0)),
+        )
+    }
+
     fn sent(board: &LetterBoard, sent: Option<Sent>, letters: &str) -> Option<BoardSent> {
         let started = board.started();
         Some(match sent? {
@@ -116,11 +127,12 @@ impl LetterKeys {
         let marks: Vec<(String, String)> = now.marks.into_iter().collect();
         let told =
             Now { time: now.time, composing: now.composing, marks: &marks, upper: now.upper, spells: now.spells };
-        let mut board = lock(&self.0);
-        let pressed = board.press(key.face(), Some((x as f32, y as f32)), told);
         // a user's nine key may be labelled "2 ABC": its letters are what it types
         let letters = if key.letters.is_empty() { &key.label } else { &key.letters };
-        let mut sent = Self::sent(&board, pressed, letters)?;
+        let mut sent = self.calm(None, |board| {
+            let pressed = board.press(key.face(), Some((x as f32, y as f32)), told);
+            Self::sent(board, pressed, letters)
+        })?;
         // without an engine a nine key is its digit, never lost
         if sent.plain.is_empty()
             && !sent.key.is_empty()
@@ -136,25 +148,28 @@ impl LetterKeys {
     pub fn picked(&self, text: String, spells: bool) -> Option<BoardSent> {
         let mut chars = text.chars();
         let c = chars.next().filter(|_| chars.next().is_none())?;
-        let mut board = lock(&self.0);
-        let picked = board.picked(c, Now { spells, ..Now::default() });
-        Self::sent(&board, picked, "")
+        self.calm(None, |board| {
+            let picked = board.picked(c, Now { spells, ..Now::default() });
+            Self::sent(board, picked, "")
+        })
     }
 
     /// 连按's letter the digit would type now, for its bubble.
     pub fn peek(&self, send: String, time: i64) -> Option<String> {
-        lock(&self.0).peek(&send, time)
+        self.calm(None, |board| board.peek(&send, time))
     }
 
     /// Each key's character for the taps between neighbours, empty for one that types no letter.
     pub fn typing_chars(&self, keys: Vec<BoardKey>) -> Vec<String> {
-        let board = lock(&self.0);
-        keys.iter().map(|k| board.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
+        let none = vec![String::new(); keys.len()];
+        self.calm(none, |board| {
+            keys.iter().map(|k| board.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
+        })
     }
 
     /// The next press is a key of its own: something else was written, the cursor moved.
     pub fn reset(&self) {
-        lock(&self.0).reset();
+        self.calm((), LetterBoard::reset);
     }
 }
 
