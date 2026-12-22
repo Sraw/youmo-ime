@@ -28,6 +28,10 @@ const PROGRESS_BYTES: u64 = 1 << 20;
 const SEED: i64 = 20261022;
 /// `MAX_LINE`: UTF-16 units of a line.
 pub const MAX_LINE: usize = 4096;
+/// UTF-8 of a kept dictionary's line at most, whichever platform reads it: a longer one no import wrote is skipped.
+pub const MAX_KEPT_LINE: usize = 3 * MAX_LINE;
+/// A kept dictionary's text at most, inflated: no file an import takes makes this much, a restored gzip bomb does.
+pub const MAX_KEPT_TEXT: usize = 1 << 30;
 const INITIALS: &str = "bpmfdtnlgkhjqxzcsryw";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

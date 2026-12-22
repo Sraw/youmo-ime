@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.pinyin.dict
 
+import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
+import java.io.EOFException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -12,6 +14,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import java.util.zip.ZipException
 
 /**
  * Imported dictionaries are kept as `<name>.txt.gz` (`.disable` when off), a quarter of the text. 0.3.2 and older kept
@@ -65,6 +68,40 @@ object SourceNames {
     } else {
         input
     }
+
+    /**
+     * A kept dictionary's lines from [input] ([open]ed), as `readLine` splits them. A restored one may inflate without end
+     * or be one line of it: a line past [DictionaryCompiler.MAX_KEPT_LINE] is skipped, a text past [most] is [isDamage].
+     */
+    fun lines(input: InputStream, most: Long = DictionaryCompiler.MAX_KEPT_TEXT): Sequence<String> = sequence {
+        val piece = ByteArray(BUFFER)
+        val line = ByteArray(DictionaryCompiler.MAX_KEPT_LINE)
+        var length = 0
+        var read = 0L
+        var afterReturn = false
+        while (true) {
+            val n = input.read(piece)
+            if (n < 0) break
+            read += n
+            if (read > most) throw ZipException("past $most bytes of text")
+            for (i in 0 until n) {
+                val b = piece[i].toInt()
+                val ends = b == '\n'.code || b == '\r'.code
+                if (!ends) {
+                    if (length < line.size) line[length] = piece[i]
+                    length++
+                } else if (b == '\r'.code || !afterReturn) {
+                    if (length <= line.size) yield(String(line, 0, length))
+                    length = 0
+                }
+                afterReturn = b == '\r'.code
+            }
+        }
+        if (length in 1..line.size) yield(String(line, 0, length))
+    }
+
+    /** A gzip damaged or cut short: what was read of it is kept. */
+    fun isDamage(e: IOException) = e is ZipException || e is EOFException
 
     /**
      * Synced through the writing descriptor before close (a power cut never leaves a name renamed onto an empty file); both

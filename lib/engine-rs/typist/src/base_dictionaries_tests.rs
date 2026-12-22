@@ -46,6 +46,25 @@ fn a_gzips_lines_read_back_and_a_damaged_ones_as_far_as_it_goes() {
     assert_eq!(lines_of(&gzip(b"a \xff\xe7\x94\n\xe7")), ["a \u{fffd}\u{fffd}", "\u{fffd}"]);
 }
 
+// a restored source of one line that inflates to a gigabyte: held whole, it would end the process at every look
+#[test]
+fn a_line_no_import_writes_is_skipped_and_those_beside_it_kept() {
+    let at = "甲乙 jia'yi 1\n";
+    let most = "a".repeat(MAX_KEPT_LINE);
+    // cut by a piece's end or not, first, between and last
+    for long in [MAX_KEPT_LINE + 1, 1 << 16, 1 << 20] {
+        let long = "a".repeat(long);
+        for (text, kept) in [
+            (format!("{long}\n{at}{long}\n{most}\n{at}{long}"), vec![at.trim_end(), &most, at.trim_end()]),
+            (long.clone(), vec![]),
+        ] {
+            let g = gzip(text.as_bytes());
+            assert_eq!(lines_of(&g), kept);
+            assert_eq!(source_lines(&g, usize::MAX), kept.len());
+        }
+    }
+}
+
 #[test]
 fn lines_are_counted_a_piece_at_a_time_as_the_whole_text_reads() {
     let texts: [&[u8]; 9] = [

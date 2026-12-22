@@ -125,7 +125,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；"下载"里有一个超过 32 MB 的 `big.scel`（`head -c 34000000 /dev/zero > big.scel` 后推过去）。
 - **操作**：**词库与短语 → 导入词库**，选 `big.scel`；看提示；回词库页看列表。
 - **预期**：提示「文件太大，导入不了这么大的这类文件」，不问并入哪个词库；词库页的列表和导入前一样；缓存里不留拷贝了一半的文件。（`.dict` 超过 64 MB、文本超过 512 MB 也是这一句，见 docs/words.md 的拒绝原因表。）
-- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；设备上不跑。
+- **JVM**：`PinyinDictManagerTest.aBinaryDictionaryPastItsCapIsRefusedAsItIsCopied`（读到 32 MB 就停、拒绝原因是太大、提示是这一句、缓存里什么都不留）；文件不大、读出来的词和拼音却太多的 `.scel` 见 Rust `words_past_the_most_text_a_dictionary_makes_are_refused_as_too_large`，提示是同一句（`DictionaryDoorsTest`）；设备上不跑。
 
 ### WD-14d [P0] 上百万词的大词库并入基础词库，键盘不崩
 - **前提**：B0-设置，雾凇拼音（rime-frost）发布的 `frost_dict_for_fcitx5.txt`（约 89 MB、191 万行，词、`'` 分开的拼音、概率三列；是哪一份、哈希多少见 [README](README.md) 的 fixtures 一行）已放到"下载"目录。
@@ -254,7 +254,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库，再把 `rime-words.dict.yaml` 也并入基础词库。
 - **操作**：强行停止应用；把词库目录里的 `dict-words.txt.gz` 截成只剩前 30 字节（`adb shell 'head -c 30 <目录>/dict-words.txt.gz > <目录>/x && mv <目录>/x <目录>/dict-words.txt.gz'`，像复制时被截断）；回测试页弹出键盘，等词库目录里出现 `.merged.unreadable`（`ls -a`，最多两分钟；「氪喵星港」在强行停止前的 merged.ymd 里就有，看到它不说明已经重新合过），再打 k e m i a o x i n g g a n g、k e m i a o t a n g p u；打开词库页；在 dict-words 上点 **删除** 并确认，按 WD-11 重新导入 `dict-words.txt`；打 k e m i a o t a n g p u；打开词库页。
 - **预期**：不弹"词库没能更新"；kemiaoxinggang 的候选里有「氪喵星港」（别的词库照常并入），kemiaotangpu 第一页没有「氪喵糖铺」；词库页 dict-words 的行上写着「读不了，没有并入：删掉后重新导入」，不是词数。重新导入后「氪喵糖铺」回来了，dict-words 只有一行、写着词数。
-- **JVM**：`DictionaryUatTest.aDamagedFileIsSkippedTheRestMerged`（截短的 dict-words 列为读不了、0 个词，其余照常；删掉重导后回来）；设备上不跑。
+- **JVM**：`DictionaryUatTest.aDamagedFileIsSkippedTheRestMerged`（截短的 dict-words 列为读不了、0 个词，其余照常；删掉重导后回来）、`MergedDictionaryTest`（备份带回来的词库里有一行长得没有尽头的，跳过那一行，不占满内存）；设备上不跑。
 
 ### WD-14x2 [P1] 基础词库的文件中间坏了：前面读到的词照常并入，行上写明可能不全
 - **前提**：B0-设置，`big-words.txt` 已放到"下载"目录；**导入词库** 选它并入"基础词库"。

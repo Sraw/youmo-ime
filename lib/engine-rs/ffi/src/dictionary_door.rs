@@ -19,7 +19,7 @@ use youmo_engine::phrase::kt_lines;
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_compiler::{self, CANCELLED, Compiler};
 use youmo_engine::user::dictionary_file::{DictionaryFile, VERSION};
-use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, GuessFailure, Options};
+use youmo_engine::user::dictionary_format::{self, AnalyseError, Analysis, Cancelled, GuessFailure, Options, Reason};
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::{libime_files, word_text};
 use youmo_engine::user::{word_list_files, word_lists};
@@ -35,13 +35,19 @@ pub enum DictionaryError {
     Damaged {
         reason: String,
     },
+    /// Its words past what a dictionary of its kind makes.
+    TooLarge {
+        reason: String,
+    },
 }
 
 impl fmt::Display for DictionaryError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             DictionaryError::Cancelled => f.write_str(CANCELLED),
-            DictionaryError::Io { reason } | DictionaryError::Damaged { reason } => f.write_str(reason),
+            DictionaryError::Io { reason }
+            | DictionaryError::Damaged { reason }
+            | DictionaryError::TooLarge { reason } => f.write_str(reason),
         }
     }
 }
@@ -52,6 +58,14 @@ type Result<T> = std::result::Result<T, DictionaryError>;
 
 fn io(path: &str) -> impl Fn(io::Error) -> DictionaryError + '_ {
     move |e| DictionaryError::Io { reason: format!("{path}: {e}") }
+}
+
+// a cell dictionary that did not read, or whose words are past their limit
+fn unread(path: &str) -> impl Fn(io::Error) -> DictionaryError + '_ {
+    move |e| match scel::refusal(&e) {
+        Reason::TooLarge => DictionaryError::TooLarge { reason: format!("{path}: {e}") },
+        _ => io(path)(e),
+    }
 }
 
 fn damaged(reason: impl fmt::Display) -> DictionaryError {
@@ -180,7 +194,7 @@ pub fn dictionary_text(file: String, sogou: bool, out: String) -> Result<()> {
     let bytes = map_file(Path::new(&file)).map_err(io(&file))?;
     let mut w = BufWriter::new(File::create(&out).map_err(io(&out))?);
     if sogou {
-        scel::write_text_dictionary(&bytes, &mut w).map_err(io(&file))?;
+        scel::write_text_dictionary(&bytes, &mut w).map_err(unread(&file))?;
     } else {
         let mut failed = None;
         let mut line = |l: String| {
@@ -204,7 +218,19 @@ pub fn scel_lines(bytes: Vec<u8>) -> Result<Vec<String>> {
         lines.push(w.line());
         Ok(())
     });
-    read.map(|_| lines).map_err(io("scel"))
+    read.map(|_| lines).map_err(unread("scel"))
+}
+
+/// What is read of a kept dictionary, the same on every platform: bytes of text, inflated, and of a line.
+#[derive(Clone, Copy, Debug, uniffi::Record)]
+pub struct RsKeptLimits {
+    pub text: u64,
+    pub line: u32,
+}
+
+#[uniffi::export]
+pub fn dictionary_kept_limits() -> RsKeptLimits {
+    RsKeptLimits { text: dictionary_format::MAX_KEPT_TEXT as u64, line: dictionary_format::MAX_KEPT_LINE as u32 }
 }
 
 /// Those of [lines], a libime text dictionary's, that read: `text pin'yin cost`.

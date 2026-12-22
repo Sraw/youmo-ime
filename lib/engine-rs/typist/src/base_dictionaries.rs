@@ -21,7 +21,7 @@ use youmo_engine::store::crc32;
 pub use youmo_engine::user::dictionary_compiler::Made;
 use youmo_engine::user::dictionary_compiler::{self, Compiler, MAX_WORDS};
 use youmo_engine::user::dictionary_file::{self, DictionaryFile, KIND_USER_DICTIONARY, META};
-use youmo_engine::user::dictionary_format::{self, Analysis, Detected, Options, Reason};
+use youmo_engine::user::dictionary_format::{self, Analysis, Detected, MAX_KEPT_LINE, MAX_KEPT_TEXT, Options, Reason};
 use youmo_engine::user::import_files::scel;
 use youmo_engine::user::imports::libime_files;
 use youmo_engine::user::word_list_files;
@@ -48,8 +48,6 @@ const REVISION: i32 = 2;
 const FAILED: &str = ".merged.failed";
 const ONCE: &str = "\tonce";
 const FINGERPRINT_BYTES: usize = 64 << 10;
-// a source's text past this is not read on: no file under MAX_TEXT deflates to more than this would hold
-const MAX_INFLATED: usize = 1 << 30;
 const MAX_NAME: usize = 200;
 // DataFile's layout and caps: a header, then a 24-byte entry per section
 const HEAD: usize = 24;
@@ -230,12 +228,14 @@ fn source_lines(bytes: &[u8], max: usize) -> usize {
     lines.total()
 }
 
-/// [text]'s lines as `String::from_utf8_lossy(text).lines()` has them, counted where not blank (trimmed) nor `#`, a
-/// piece at a time: the 词库 page counts a restored source's lines without holding its text, which may inflate to a
-/// gigabyte.
+/// [text]'s lines as `String::from_utf8_lossy(text).lines()` has them, counted where not blank (trimmed) nor `#` nor
+/// past [MAX_KEPT_LINE], a piece at a time: the 词库 page counts a restored source's lines without holding its text,
+/// which may inflate to a gigabyte.
 #[derive(Default)]
 struct LineCount {
     count: usize,
+    // this line's bytes so far
+    length: usize,
     // this line's first byte, none before it has one
     first: Option<u8>,
     // something not white space seen on this line
@@ -250,6 +250,7 @@ impl LineCount {
             if b == b'\n' {
                 self.end();
             } else {
+                self.length += 1;
                 self.first.get_or_insert(b);
                 if self.seen {
                     continue;
@@ -292,7 +293,7 @@ impl LineCount {
         if !self.seen && !self.held.is_empty() {
             self.settle(true);
         }
-        if self.seen && self.first != Some(b'#') {
+        if self.seen && self.first != Some(b'#') && self.length <= MAX_KEPT_LINE {
             self.count += 1;
         }
         *self = LineCount { count: self.count, ..LineCount::default() };
@@ -343,7 +344,7 @@ pub fn prepare(
             text.push('\n');
             Ok(())
         })
-        .map_err(|_| Refusal::Format(Reason::Unreadable))?;
+        .map_err(|e| Refusal::Format(scel::refusal(&e)))?;
         text.into_bytes()
     } else if lower.ends_with(".dict") {
         let mut text = String::new();
@@ -488,7 +489,7 @@ impl Dictionaries {
         }
         let bytes = fs::read(self.path(file))?;
         let lines = if is_source(file) {
-            source_lines(&bytes, MAX_INFLATED)
+            source_lines(&bytes, MAX_KEPT_TEXT)
         } else {
             let mut lines = LineCount::default();
             lines.take(&bytes);
@@ -715,25 +716,38 @@ impl Dictionaries {
     }
 }
 
-/// A gzip's lines as `str::lines` has them, a piece of its text held at a time; a damaged one's as far as it read.
+/// A gzip's lines as `str::lines` has them, a piece of its text held at a time, one past [MAX_KEPT_LINE] skipped; a
+/// damaged one's as far as it read.
 fn text_lines<E>(gzip: &[u8], take: &mut dyn FnMut(&str) -> Result<(), E>) -> Result<(), E> {
-    let (mut rest, mut read) = (Vec::new(), 0);
+    let (mut rest, mut read, mut long) = (Vec::new(), 0, false);
+    let mut take = |text: &[u8]| {
+        String::from_utf8_lossy(text).lines().filter(|l| l.len() <= MAX_KEPT_LINE).try_for_each(&mut *take)
+    };
     let mut taken = Ok(());
-    inflated(gzip, &mut |piece| {
+    inflated(gzip, &mut |mut piece| {
         read += piece.len();
+        if long {
+            let end = piece.iter().position(|&b| b == b'\n');
+            long = end.is_none();
+            piece = end.map_or(&[], |e| &piece[e + 1..]);
+        }
         match piece.iter().rposition(|&b| b == b'\n') {
             None => rest.extend_from_slice(piece),
             Some(end) => {
                 rest.extend_from_slice(&piece[..=end]);
-                taken = String::from_utf8_lossy(&rest).lines().try_for_each(&mut *take);
+                taken = take(&rest);
                 rest.clear();
                 rest.extend_from_slice(&piece[end + 1..]);
             }
         }
-        taken.is_ok() && read <= MAX_INFLATED
+        if rest.len() > MAX_KEPT_LINE {
+            long = true;
+            rest.clear();
+        }
+        taken.is_ok() && read <= MAX_KEPT_TEXT
     });
     taken?;
-    String::from_utf8_lossy(&rest).lines().try_for_each(take)
+    take(&rest)
 }
 
 /// The compiled file's stamp and the base it was compiled against, from its header and meta alone: the keyboard
