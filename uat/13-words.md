@@ -54,14 +54,14 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：显示"导入完成：导入 2 个词，添加 0 个，屏蔽 1 个…"；「幽默测试」「蓝鲸花园」都是导入的词（「蓝鲸花园」不是词库里的词，只是能按整句打出来），**导入的词** 里有 `userwords.txt` 这一批；「马上就好」进了 **屏蔽的词**。
 - **JVM**：`LexiconUatTest.aWordListImportedIntoTheUserDictionary`（:lib:ime-eval:uatTest，真数据）（导入 2、添加 0、屏蔽 1，马上就好在屏蔽的词，导入的词有 userwords.txt 这一批（提示和页面的文字是界面））；设备上不跑。
 
-### WD-09b [P1] [共用] 上千个词并入用户词库，直接导入
+### WD-09b [P1] 上千个词并入用户词库，直接导入
 <!-- learning: U-101 -->
 - **前提**：B0-设置，`big-words.txt`（1001 个带拼音的词，如「鲸喵屿 jing miao yu」，最后一行是屏蔽的「!马上就好」）已放到"下载"目录。
 - **操作**：**词库与短语 → 导入词库**，选 `big-words.txt`，并入"用户词库"，点 **导入词库**；关掉结果后点 **导入的词**。
 - **预期**：不再提示改放基础词库，直接显示"导入完成：导入 1001 个词…"（导入的词不进整句和语音，多了也不碍事）；词库页"基础词库"一节没有 `big-words`；**导入的词** 里有一行 `big-words.txt`，带导入的日子和"1001 个词还不是你的"。
 - **JVM**：`LexiconUatTest.aThousandWordsImportedIntoTheUserDictionary`（:lib:ime-eval:uatTest，真数据）（导入 1001 个，导入的词里 big-words.txt 这一批 1001 个还不是你的）；设备上不跑。
 
-### WD-10 [P1] [共用] 导出后在别处导入，词、屏蔽、学到的都在
+### WD-10 [P1] 导出后在别处导入，词、屏蔽、学到的都在
 <!-- learning: U-100 -->
 - **前提**：B0-设置，手动加了「蓝鲸花园」、屏蔽了「时间」，按 PY-34 让「汪小明」成为你的词。
 - **操作**：**用户词库** 里导出，存到"下载"；重置应用（README「重置」）；再 **词库与短语 → 导入词库** 选刚导出的文件。
@@ -74,7 +74,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：导入完成；三个词都在「自动学到的词」里，打它们的拼音时各排第一（一次导入分几块写进学习记录，后面几块的词不丢）。
 - **JVM**：`LexiconUatTest.anExportOfManyLearnedWordsIsLearnedWhole`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### WD-10a [P1] [共用] 备份带着导入的词，恢复后仍是那次导入
+### WD-10a [P1] 备份带着导入的词，恢复后仍是那次导入
 <!-- learning: U-101 U-106 -->
 - **前提**：B0-设置，`big-words.txt`（1001 个带拼音的词）已放到"下载"目录；**词库与短语 → 导入词库** 选它，并入"用户词库"（1001 个导入的词）。
 - **操作**：**用户词库 → 学习备份 → 另存一份到看得见的文件夹**，读提示，确定，存到"下载"；重置应用；**用户词库 → 学习备份 → 从备份恢复** 选刚存的文件，确定；再点 **词库与短语 → 导入的词**。
@@ -101,14 +101,14 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：导入后目录里是 `dict-words.txt.gz`（压缩存放，没有 `dict-words.txt`），关闭后是 `dict-words.txt.gz.disable`，删除后两样都没有；菜单只有"关闭"和"删除"；关闭后候选第一页不再有「氪喵糖铺」；删除后词库页没有它，候选第一页也没有「氪喵糖铺」。
 - **JVM**：`DictionaryUatTest.turnedOffThenDeleted`（目录依次是 dict-words.txt.gz、.gz.disable、没有；关闭和删除后合并文件里没有氪喵糖铺（菜单是界面））；设备上不跑。
 
-### WD-14b [P1] [共用] .dict 词库并入用户词库：排位、成你的词、撤掉这批、撤销
+### WD-14b [P1] .dict 词库并入用户词库：排位、成你的词、撤掉这批、撤销
 <!-- learning: U-101 U-102 U-62 -->
 - **前提**：B0-设置，`extra.dict`（Fcitx 5 词库，两个词：「骁骎 xiao'qin」「琮璟 cong'jing」）已放到"下载"目录。
 - **操作**：**词库与短语 → 导入词库**，选 `extra.dict`，**并入哪个词库？** 选"用户词库"，导入；打开 **导入的词**；回测试页打 c o n g j i n g 看候选，点「琮璟」；再打 c o n g j i n g 看候选，点「琮璟」；再打一次 c o n g j i n g；打开 **用户词库 → 自动学到的词**。然后 **词库与短语 → 导入的词**，点 `extra.dict` 那一行，看提示，点 **撤掉这批**；回测试页打 x i a o q i n、c o n g j i n g。再把 `extra.dict` 导入用户词库一次，再撤掉这一批，这回在页底的提示条上点 **撤销**，看 **导入的词**，回测试页打 x i a o q i n。
 - **预期**：对话框一开始选的是"基础词库（推荐）"；导入完成提示导入 2 个词；**导入的词** 里有 `extra.dict` 这一批，2 个词还不是你的；第一次打时「从警」第一、「琮璟」紧跟在它后面，在词库自带的其余同拼音词前面；点过一次后它仍排第二；点过两次后它排第一，成了你的词：在"自动学到的词"里（没有"我的词"这一页）。撤掉时那一行写着"1 个词还不是你的"，确认框问"撤掉 extra.dict 里还不是你的 1 个词？"；撤掉后提示"撤掉了 1 个导入的词"，**导入的词** 里没有这一批，xiaoqin 里没有「骁骎」，congjing 里「琮璟」照旧（它已经是你的词）；再导入时提示导入 1 个词（撤掉的「骁骎」照样导得进来，「琮璟」已是你的词）；点撤销后这一批回到 **导入的词**，「骁骎」又打得出来。
 - **JVM**：`LexiconUatTest.aDictFileIntoTheUserDictionaryRanksBecomesYoursDroppedAndUndone`（:lib:ime-eval:uatTest，真数据）（extra.dict 经 LibimeFiles 读成两行导入；琮璟先在从警后、点一次第二、两次第一成学到的词；撤掉 1 个、xiaoqin 没有骁骎；再导入 1 个，撤销后回来（确认框文字是界面））；设备上不跑。
 
-### WD-14z [P1] [共用] 搜狗细胞词库（.scel）并入用户词库，成为导入的词
+### WD-14z [P1] 搜狗细胞词库（.scel）并入用户词库，成为导入的词
 <!-- learning: U-101 -->
 - **前提**：B0-设置，`extra.scel`（搜狗细胞词库格式，两个词：「骁骎 xiao'qin」「琮璟 cong'jing」，各带词频）已放到"下载"目录。
 - **操作**：**词库与短语 → 导入词库**，选 `extra.scel`，**并入哪个词库？** 选"用户词库"，导入；打开 **导入的词**；回测试页打 c o n g j i n g 看候选。
@@ -348,7 +348,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：「固定的词」下面一行是「往后排的词」，写着 1 个；A 这条写着「在 shi 下排到第一页后面 · 全拼」；取消后列表空了，shi 第一个是 A。清掉最近的确认框「你自己做的不撤：」里「固定」后面紧跟着「往后排」。清掉最近、清空学到的以后 A 仍在第一页后面（往后排是你主动做的）；全部清空后 A 回到第一个。
 - **JVM**：app `WordsPagesUatTest.aDemotedWordIsCountedListedAndTakenBack`（行的位置、条目写法、取消）；设备上不跑。
 
-### WD-25 [P1] [共用] 清空学到的：不勾全部清空留下你的词，勾上回到刚装好
+### WD-25 [P1] 清空学到的：不勾全部清空留下你的词，勾上回到刚装好
 <!-- learning: U-86 D17 F3108 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，按 PY-34 让「汪小明」成为你的词，点 s h i，长按第五个候选 C 选 **固定首位**，按 PY-29 屏蔽「是」；另外按 TBL-36 在五笔的 fghy 下屏蔽「寸」。
 - **操作**：打开 **用户词库**，点 **清空学到的**，读确认框，不勾 **全部清空**，确认；回测试页打「他」，点 d l；点 ⌫ 删掉，点 **。**，点 w x m；点 ⌫，点 s h i。再打开 **用户词库**，点 **清空学到的**，勾 **全部清空**，读确认框，确认；回测试页点 w a n g x i a o m i n g；点 ⌫，点 s h i；切到五笔，点 f g h y。
@@ -388,7 +388,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：打开两页时底部都不弹「已添加 N 个项目 / 撤销」（0.6.0 和 0.6.1 测试版会弹，点撤销就把已有的短语、常用词全删了，离开页面时存成空的）；手动加短语照常提示「已添加 sh,1=上海」；导入常用词后列表是三条，底部不弹「已添加 3 个项目 / 撤销」（那个撤销连导入前就有的两条也删）；回来两页的条目都在。
 - **JVM**：`ListPagesReadUatTest.openingTheCustomPhrasesOffersNoUndoOfThePhrasesRead`（打开不弹，手动加照常提示，存下两条）、`ListPagesReadUatTest.openingOrImportingTheCommonWordsOffersNoUndoThatDeletesThem`（打开、导入都不弹撤销，存下三条）；设备上不跑。
 
-### WD-38 [P1] [共用] 带拼音的 GBK 词库里夹着几行只写词的，照样能导入
+### WD-38 [P1] 带拼音的 GBK 词库里夹着几行只写词的，照样能导入
 - **前提**：无（JVM）。
 - **操作**：导入 GB18030 编码、约 100 行带拼音外加 1 行推不出拼音的只写词的文件。
 - **预期**：不因字和读音对不上被拒绝；标题下写"GBK 编码"和"1 个词推不出拼音（并入基础词库时跳过）"。只写词的行多于带拼音的行时才按读音核对（Big5 当 GBK 读的那种仍拒绝，见 WD-14p）。
