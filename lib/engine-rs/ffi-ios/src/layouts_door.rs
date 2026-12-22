@@ -599,7 +599,8 @@ impl ChosenLayouts {
                         "ZhuyinFull" => "zhuyin",
                         "ZhuyinNine" => "zhuyin-nine",
                         "Luan17" => "luan17",
-                        _ => "letters",
+                        "Text" => "letters",
+                        _ => return None,
                     };
                     s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
                 })
@@ -712,6 +713,11 @@ mod tests {
         let first = drawn("Text", im::PINYIN).unwrap();
         assert!(first.starts_with("azerty@") && drawn("Number", im::ENGLISH).is_some() && !k.nine());
         assert!(drawn("Text", im::ENGLISH).is_none() && drawn("Symbol", im::PINYIN).is_none());
+        // over the letters, not in their place: a page drawn as them could not be used
+        for page in ["Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain", "Emoji", "Emoticon", "EmojiSearch"]
+        {
+            assert!(drawn(page, im::PINYIN).is_none(), "{page}");
+        }
         k.choose(stored.clone());
         assert_eq!(drawn("Text", im::PINYIN), Some(first.clone()));
 
