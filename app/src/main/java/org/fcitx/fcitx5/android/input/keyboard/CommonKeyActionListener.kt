@@ -100,7 +100,8 @@ class CommonKeyActionListener :
 
     private val shortcutRunner by lazy {
         KeyShortcutRunner(
-            service, windowManager, bar::press, bar::chooseKeyboard,
+            service, windowManager, bar::press,
+            chooseKeyboard = { keyboardWindow.lettersForSwitch(); bar.chooseKeyboard() },
             switchInputMethod = { listener.onKeyAction(LangSwitchAction, KeyActionListener.Source.Keyboard) },
             chooseInputMethod = { listener.onKeyAction(ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard) },
             voice = { voiceTap() },
@@ -463,9 +464,18 @@ class CommonKeyActionListener :
                 }
                 is QuickPhraseAction -> afterPendingInput { triggerQuickPhrase() }
                 is UnicodeAction -> afterPendingInput { triggerUnicode() }
-                is LangSwitchAction -> service.postFcitxJob { nextInputMethodOrPrompt() }
-                is ShowInputMethodPickerAction -> showInputMethodPicker()
-                is KeyAction.SwitchInputMethodAction -> service.postFcitxJob { switchIme(action.uniqueName) }
+                is LangSwitchAction -> {
+                    service.postFcitxJob { nextInputMethodOrPrompt() }
+                    keyboardWindow.lettersForSwitch()
+                }
+                is ShowInputMethodPickerAction -> {
+                    keyboardWindow.lettersForSwitch()
+                    showInputMethodPicker()
+                }
+                is KeyAction.SwitchInputMethodAction -> {
+                    service.postFcitxJob { switchIme(action.uniqueName) }
+                    keyboardWindow.lettersForSwitch()
+                }
                 is BeginSelectionSwipeAction -> backspaceSwipe.onTouchDown()
                 is MoveSelectionAction -> {
                     // candidates with nothing typed are predictions, which the swipe deletes before as ever

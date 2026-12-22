@@ -225,6 +225,7 @@ fn a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_t
 }
 
 // 大夫 reads da fu and dai fu, and the user has it read da hu too
+// @Uat("TBL-105")
 #[test]
 fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
     const READINGS: [&str; 3] = ["dafu", "daifu", "dahu"];
@@ -268,6 +269,7 @@ fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
 }
 
 // neither says which reading it shows
+// @Uat("TBL-105")
 #[test]
 fn a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings() {
     const WORD: [&str; 2] = ["dafu", "daifu"];
@@ -317,6 +319,7 @@ fn a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_read
     }
 }
 
+// @Uat("WD-81")
 #[test]
 fn a_word_blocked_however_read_and_added_by_hand_as_one_reading_is_typed_in_the_tables_and_strokes_again() {
     let data = Pinyin::new().word("大", -2.0, "da").word("夫", -2.0, "fu");
@@ -442,6 +445,7 @@ fn e_toward(side: char, dx: f32) -> Action {
     Action::Key { char: 'e' as u16, glided: false, at: 0.0, touch: Some(touch), caps_lock: false }
 }
 
+// @Uat("TBL-88")
 #[test]
 fn a_tap_into_an_empty_code_is_read_as_the_key_beside_it_and_marked_unless_slips_are_off() {
     let words = [("ab", "丙"), ("abr", "甲"), ("abrr", "甲甲"), ("abw", "乙"), ("x", "难"), ("xa", "难难")];
@@ -567,6 +571,7 @@ fn a_word_remembered_in_one_version_is_the_users_under_each_versions_own_code() 
     });
 }
 
+// @Uat("PR-72", "TBL-103")
 #[test]
 fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here() {
     let old = Disk::new();
@@ -868,6 +873,7 @@ fn backup(e: &mut Engines<'_>, op: BackupOp) -> BackupResult {
     }
 }
 
+// @Uat("TBL-103")
 #[test]
 fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked() {
     for on in [true, false] {
@@ -916,6 +922,7 @@ fn a_notice_of_the_order_not_written_is_told_in_the_run_that_moved_it() {
     });
 }
 
+// @Uat("TBL-110")
 #[test]
 fn a_clear_of_everything_takes_the_notice_of_the_order_too() {
     let disk = Disk::new();
@@ -945,6 +952,7 @@ fn clearing_what_was_learned_puts_a_tables_order_back() {
     });
 }
 
+// @Uat("TBL-103")
 #[test]
 fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it() {
     let old = Disk::new();
@@ -1355,6 +1363,7 @@ fn stretch_learned(holds: bool, runs: &[&str]) -> bool {
     })
 }
 
+// @Uat("TBL-11")
 #[test]
 fn a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters() {
     assert!(stretch_learned(true, &["山水甜王", "甜王山水"]));

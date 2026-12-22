@@ -78,6 +78,23 @@ class WordCardUatTest {
         },
     )
 
+    @Test
+    @Uat("PY-366")
+    fun aWordAChildWordEndsIsReadErOnTheBarAndTheCard() {
+        for ((keys, text, reading) in listOf(
+            Triple("xiaonver", "小女儿", "xiǎo nǚ ér"),
+            Triple("xingyuner", "幸运儿", "xìng yùn ér"),
+            Triple("shiguanyinger", "试管婴儿", "shì guǎn yīng ér"),
+            Triple("sunnver", "孙女儿", "sūn nǚ r"),
+            Triple("naer", "哪儿", "nǎ r"),
+        )) {
+            with(replay()) {
+                type(keys)
+                assertEquals(text, listOf(reading, reading), listOf(readingOf(text), word(text).line(ReadingStyle.PINYIN)))
+            }
+        }
+    }
+
     /** The card's readings are the bar's for the first candidate of [rows], in each style. */
     private fun sameAsTheBar(rows: List<Pair<String, String?>>): Pair<Int, List<String>> {
         val misses = ArrayList<String>()

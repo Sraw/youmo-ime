@@ -35,6 +35,7 @@ fn offers_the(w: &mut World<'_, '_>) -> bool {
     w.offered(ENGLISH, "th").contains(&"the".to_string())
 }
 
+// @Uat("EN-27")
 #[test]
 fn an_english_word_blocked_is_not_completed_till_unblocked_in_the_settings() {
     let dir = Dir::new();

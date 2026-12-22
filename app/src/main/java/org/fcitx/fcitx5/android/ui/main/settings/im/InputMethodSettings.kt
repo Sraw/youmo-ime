@@ -279,18 +279,20 @@ object InputMethodSettings {
 
     const val ADDRESSES = "addresses"
 
+    private val strokes = listOf(InputMethodCatalog.STROKE)
+
     private val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
 
     val SHARED: List<Item> = listOf(
         Section(
             R.string.shared_section_all, listOf(
-                AppChoice(AppPrefs.KEY_DRAWING, R.string.key_drawing, 0, KeyDrawing.entries) { AppPrefs.getInstance().keyboard.keyDrawing },
+                AppChoice(AppPrefs.KEY_DRAWING, R.string.key_drawing, 0, KeyDrawing.entries, notFor = strokes) { AppPrefs.getInstance().keyboard.keyDrawing },
                 // 首页单字 also shows where a swipe is set to a stroke, which the filter reorders the same
                 AppChoice(AppPrefs.STROKE_LIFT, R.string.stroke_lift, R.string.stroke_lift_summary, StrokeLift.entries, shown = SettingConditions.shown(AppPrefs.STROKE_LIFT),
                     via = AppPrefs.KEY_DRAWING) {
                     AppPrefs.getInstance().keyboard.strokeLift
                 },
-                AppToggle(AppPrefs.STROKE_PLAIN_KEYS, R.string.stroke_plain_keys, R.string.stroke_plain_keys_summary,
+                AppToggle(AppPrefs.STROKE_PLAIN_KEYS, R.string.stroke_plain_keys, R.string.stroke_plain_keys_summary, notFor = strokes,
                     shown = SettingConditions.shown(AppPrefs.STROKE_PLAIN_KEYS), via = AppPrefs.KEY_DRAWING) {
                     AppPrefs.getInstance().keyboard.strokePlainKeys
                 },

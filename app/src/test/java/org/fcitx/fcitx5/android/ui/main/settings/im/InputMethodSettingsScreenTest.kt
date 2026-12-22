@@ -201,7 +201,8 @@ class InputMethodSettingsScreenTest {
             val drawing = create(InputMethodSettings.SHARED).findPreference<ListPreference>(AppPrefs.KEY_DRAWING)!!
             assertEquals(listOf(KeyDrawing.Glide, KeyDrawing.StrokeFilter, KeyDrawing.Off).map { it.name }, drawing.entryValues.map { it.toString() })
             assertEquals(KeyDrawing.Glide.name, drawing.value)
-            assertEquals(drawing.entry.toString(), drawing.summary?.toString())
+            // the choice, then what it is no use to
+            assertEquals("${drawing.entry}\n${placeholder(R.string.im_not_for)}", drawing.summary?.toString())
             assertTrue(drawing.callChangeListener(KeyDrawing.StrokeFilter.name))
             assertEquals(KeyDrawing.StrokeFilter, keyboard.keyDrawing.getValue())
         } finally {
@@ -352,7 +353,7 @@ class InputMethodSettingsScreenTest {
         assertEquals(placeholder(R.string.im_emoji_summary), shared.titled(R.string.im_emoji).summary?.toString())
         assertNull(shared.titled(R.string.auto_pairs).summary)
         val drawing = shared.findPreference<ListPreference>(AppPrefs.KEY_DRAWING)!!
-        assertEquals(drawing.entry.toString(), drawing.summary?.toString())
+        assertEquals("${drawing.entry}\n${placeholder(R.string.im_not_for)}", drawing.summary?.toString())
         val level = shared.findPreference<ListPreference>(EngineSettings.MODEL_LEVEL)!!
         assertEquals("${level.entry}\n${placeholder(R.string.im_model_level_summary)}", level.summary?.toString())
         // no use to 注音 alone

@@ -12,7 +12,7 @@ compiled is not done.
 | Drawing engine tests | `lib/keyboard-scene/src/commonTest` | `./gradlew :lib:keyboard-scene:check` (the same tests on the JVM and in node, animal-sniffer, Kover floors 90/60) | parsing, cascade, placement, hit, marks; scene snapshots in `src/commonTest/data/snapshots` (qwerty in every form, the other boards in block, split and landscape; `SnapshotTest.noBoardWarnsInAnyForm` draws every board in every form; the layout maker's examples in block only) (and the texts `ThemeWriter` and `LookTheme` write, in `data/writer` and `data/look-theme`), written by `jvmTest -Psnapshots.record=true` and compared on both targets, so JVM and JS must agree |
 | App JVM tests | `app/src/test` | `./gradlew :app:testDebugUnitTest` (cargo needed: the engine is the host's build of the Rust library, `:lib:engine-binding:cargoHostFfi`; `EngineBridge` makes it through `RustEngineSetup` as on a device, JNA's doors alone as the JNI door binds in one class loader a JVM; the tests' small engine, `TinyEngine`, is the same) | glue that needs Android types: Robolectric where the framework is reached; the scene's wiring key by key against `app/src/test/resources/wiring/`, recorded from the old keys by `WIRING_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '*SceneWiringTest' --tests '*NineSceneGesturesTest'` |
 | App JVM tests at minSdk | `app/src/test` | `./gradlew :app:testDebugUnitTestAt29` | the same tests at SDK 29, Android 10, which must keep working (below) |
-| Engine UAT replay | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx) |
+| Engine UAT replay (counted as shared by the three platforms) | `lib/ime-eval/src/uatTest` | `./gradlew :lib:ime-eval:uatTest` (not in `check`) | the uat/ cases whose 预期 is what the engine types, through `Engines` with the app's own data: needs `:app`'s data tasks (minutes the first time), and a 2 GB heap; no network (its named keys are held to the host's `KeySyms`, which `KeySymsGoldenTest` holds to fcitx) |
 | Tools | `lib/ime-dict-tool/src/test`, `build-logic/convention/src/test` | `:lib:ime-dict-tool:test`, `./gradlew -p build-logic test` | the corpus tools, build tasks (the data's compilers and the evaluation are crates, tested by `cargo test`) |
 | Python tools | `lexicon/tools`, `lib/ime-eval/tools` | `python3 -m unittest discover -s lexicon/tools` (and `-s lib/ime-eval/tools`) | the lexicon and evaluation scripts |
 | Static | all Kotlin modules | `./gradlew detekt` | syntax rules (type resolution does not work here); findings frozen in `config/detekt/baseline-*.xml` |
@@ -275,6 +275,8 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   alone and no more with these words, also for `--own` made-up ones.
 - `stroke-recall <data> <text>...`: by 笔画 the first two thirds of each text a character at a time, then words of the last third by 分词,
   1 to 3 strokes a character: the places of the lexicon's, beside a keyboard nothing was typed with, and of the words recalled.
+- `stroke-sentences <pinyin.data> <stroke.data> <set.tsv>...`: each sentence by 分词, `--strokes` of each character (`all`: written out): how often it is
+  first and in five, how often its first word is on a page of `--page`, the time of a key at 6 and 12 parts and of a pick that leaves 11.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
   character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
   and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare
@@ -415,6 +417,14 @@ place of the unit tests. A change in behaviour changes its cases in the same cha
 `docs/` disagree, find which is wrong. A run is written down in `uat/runs/<date>-<device>-<version>.md`;
 the case files hold no results. `uat/README.md` has the format, the baselines and the reset.
 
+A case is the shared code's, not Android's, when all its 预期 is decided by Rust every platform runs and a test there
+(or in the engine replay) carries its `@Uat`: its heading says `[共用]`. Any other leaves each platform its own part to show,
+shown by a test of that platform's code or its script (a test of `ffi*`, `voice-ohos`, `typist`, `themes` or `kept` shows none: it
+stops at the door, and is counted apart); `uat/platforms.tsv` says which platform has no such feature.
+`uat.py counts` (CI) checks the marks against the tests and tells each platform's part asserted of applicable (P0 apart), and of the cases Android has too, how many each has asserted;
+`--gaps <platform>` lists what is missing. A rule tested only through Android's shell is worth a small Rust test: it then holds
+for all three.
+
 The runner, `uat/tools/uat.py`: `up` / `down` (two emulators, emulator-5554 and emulator-5556, from the
 AVD's snapshot), `run [--areas] [--ids] [--devices]` (`UAT_BUILD=release`: on the signed arm64
 release APK, the debug package uninstalled first and installed back only for the cases that type into
@@ -500,7 +510,7 @@ them from their sources (`web/theme-maker/.gitignore` keeps them out): the sourc
 generated blocks read from `generated/<id>.json` (each carries only the ones its `page.html` has a slot
 for: the maker `youmo-format`, `youmo-engine-icons`, `youmo-bar-icons` and `youmo-examples` (from `examples/`), the layout maker `youmo-layout-examples`, `youmo-format`,
 `youmo-engine-icons` and the engine), and the
-Content-Security-Policy's `script-src` set to each script's SHA-256 (six on the maker, seven on the layout maker;
+Content-Security-Policy's `script-src` set to each script's SHA-256 (eight on the maker, nine on the layout maker;
 nothing else runs, a script not hashed is refused). The pages' tests (`maker.test.mjs`, `layout-maker.test.mjs` for the layout page) assemble them in memory and fails
 when a generated block is missing or the CSP's hashes are not its scripts'. Commit `src/` and
 `generated/`; CI, the tests and `dev/serve.mjs` assemble the pages.
@@ -519,7 +529,26 @@ not know, comments and spacing kept), the engine reads every result, and the cas
 its saves, which `ThemePackImportTest` imports. `test/names-and-files.test.mjs` (the same): names and files as theme.xml has them: a name with XML's special characters, values with `>`, which files are still named, the effect images the app checks (≤ 256 px a side, size limit, .png/.webp only), theme.xml's size limit, the draft's files written once. The
 site is `index.html` with the engine put in: the Pages workflow leaves `src/`, `tools/`, `test/`,
 `fonts/`, `examples/`, `generated/`, `dev/` and `build/` out and writes its `index.html` (and `layout/index.html` beside it) with `assemble.mjs --engine <file>`; the workflow fails where the layout page lacks its script, its examples or its engine.
-`test/layout-maker.test.mjs` (node, with the others) holds the layout page's document, editing and examples to the engine, a `.theme`'s boards offered as the app's import makes them (`themeBoards`), and its size to a budget (the number is the test's; `format.test.mjs` holds the engine's the same way); `node web/theme-maker/test/layout-smoke.mjs` (CI's unit test job, Chrome as panels-smoke) drives the page in a browser in a 1400 px wide window (`cdp.mjs`) and at 360 px: new from a base and from each example, editing, save, help, a `.theme` opened (its theme the preview's, a board of it started from).
+`test/layout-maker.test.mjs` (node, with the others) holds the layout page's document, editing and examples to the engine, a `.theme`'s boards offered as the app's import makes them (`themeBoards`), and its size to a budget (the number is the test's; `format.test.mjs` holds the engine's the same way); `node web/theme-maker/test/layout-smoke.mjs` (CI's unit test job, Chrome as panels-smoke) drives the page in a browser in a 1400 px wide window (`cdp.mjs`) and at 360 px: new from a base and from each example (the id given by the page, under 更多), editing, save, help, a `.theme` opened (its theme the preview's, a board of it started from); a key added to a full row narrowing it as a step of its own, a save with only a split row's warning not asking, a merge leaving no warning of keys it did not touch and the grouped board's input methods said under the preview, a group key named 「AD（分组）」, the icons in words and pictures, 加选 by touch, and 保存 among a phone's tabs.
+
+The banner that recommends the skill (`.ai-tip`, once under the top bar and once in 新建, which covers the page on a first visit) and its
+steps (`#ai-panel`) are both pages': `src/ai.js` measures its height for the preview;
+`src/ai-steps.html` is how the skill is installed, put in both by `assemble.mjs`. `test/ai-tip.mjs`, run by both smoke tests, drives it.
+
+The two tabs at the top (`#pages`: 做主题, 做键盘) are both pages' too: links between two pages, `src/tabs.js` in the head. Two rules hold them: whatever is on the page
+when a tab is pressed is in the draft or asked about, and what opens on coming back is the newest of this window's or asked about.
+- Pressed, a tab waits for what is being worked on (files read, pictures made: `T.during`; not the picking of a file, which an older browser never says was cancelled), 15 s
+  at most, and leaves only with what the page shows in the draft: written again where it is not there any more, asked about (`#leave-panel`) where it cannot be (the store
+  refusing, a layout past its size, the limit) or where another window's draft has taken its place.
+- Each draft has an id. The window's `sessionStorage` note (`youmo-tabs`) lists the ids it wrote or took up on each page: a draft of another id is another window's, also in a
+  duplicated tab, whose copy of the note ends at the copying. The note also keeps the preview's environment and the editing's tab with the draft they were left with.
+- A new keyboard nothing was changed in goes in the draft over the one before, kept with it (`under`): 撤销 gives that one back, 丢弃 asks about it.
+- That a tab was pressed is in the note too (`to`, `when`), read once as the next page's head runs and taken away, good for a minute: a reload, a bookmark, another window or
+  a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
+- A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
+
+`node web/theme-maker/test/tabs-smoke.mjs` (CI's unit test job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
+the top parts to one place on both pages at five sizes. Headless Chromium loads a page again on 后退, so a page given back as it was is told by the event alone.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.
@@ -550,7 +579,7 @@ has `'wasm-unsafe-eval'` for it (Chrome 97, Firefox 102, Safari 16; unpacking it
 113, Safari 16.4). The engine is not
 in git: the page assembled without `--engine` has `NO_ENGINE` (a comment) in its `youmo-engine` script. `node web/theme-maker/tools/assemble.mjs --engine [out]` writes
 the page with the build's engine in that script and the CSP's hash of it (`out`: `build/index.html`,
-not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/page.html`. The
+not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/theme-maker/` (the layout maker at `/theme-maker/layout/`, so the pages' links to each other work). The
 four subset fonts (`fonts/`, `tools/subset-fonts.py`: Roboto and Noto Sans CJK SC from Robolectric's
 runtime, cut to what a keyboard shows, 160 KB) are in git, in a `youmo-fonts` style as data URLs: they
 depend on no engine code, as `youmo-engine-icons` depends on the app's drawables only. The page's test
@@ -599,7 +628,7 @@ What holds the library to the app:
   with `app/build/w1-pixel/`: under 2% of pixels off by more than 48, under 0.2% in 5x5 areas off by
   more than 16 (the plain board against the app's with q pressed must fail it, and does).
 - `node web/theme-maker/test/panels-smoke.mjs` (CI's unit test job on every push and PR, with the runner's
-  Chrome, DECISIONS.md B13; locally the same Chromium as pixel-smoke) drives the maker's 字和图标 tab by mouse and by touch: a field edited, then the next field typed into or a box tapped, both kept (a value edit updates the controls in place, never draws the tab anew); after undo with a field focused every field shows the document; a colour row after undoing a rename edits the colour it names, and the crop shows a picture replaced by one of its size (a row of another name, a box of another data-key is put in whole). After 用这个裁切 replaces its box the focus stays in the tab; the tabs 栏, 弹出, 面板和窗口, 尺寸, 动效 and 信息 each draw, an 信息 edit keeps the next field focused, 试一下 plays, and the environment's typing bar grows the preview; the keyboards are a row over the preview (注音 and 乱序17 among them, 打开 .layout… last), a Shift-click adds a key to the one picked (a selector each on 按键) and 加选 on makes a tap drop it again.
+  Chrome, DECISIONS.md B13; locally the same Chromium as pixel-smoke) drives the maker's 字和图标 tab by mouse and by touch: a field edited, then the next field typed into or a box tapped, both kept (a value edit updates the controls in place, never draws the tab anew); after undo with a field focused every field shows the document; a colour row after undoing a rename edits the colour it names, and the crop shows a picture replaced by one of its size (a row of another name, a box of another data-key is put in whole). The colour codes are hidden until 显示颜色代码; the crop, zoomed and dragged, is cut when let go (no button), each an undoable step, the focus kept in the tab; the tabs 栏, 弹出, 面板和窗口, 尺寸, 动效 and 信息 each draw, an 信息 edit keeps the next field focused, 试一下 plays, and the environment's typing bar grows the preview; the keyboards are a row over the preview (注音 and 乱序17 among them, 打开 .layout… last), a Shift-click adds a key to the one picked (a selector each on 按键) and 加选 on makes a tap drop it again. `test/usability.mjs` (run after `newcomer.mjs`): 只改 q's 单独改 and yellow picked over 45% see-through letters write opaque colours, its opacity said and each control named by its colour; a key face 1600×1200 and a sticker 900×700 taken and saved at 1024 and 512; a theme that cannot be drawn leaves the preview faded and said, three missing colours one line whose 用默认颜色补上 leaves no error; a photo and a cut-short .theme opened say where a picture goes and to download again; 换手机看 shows its numbers under 自定义 only. `test/late.mjs` (last): with every decode slowed, a crop let go is in the file saved at once, undone by ↶ at once, in the draft of a page closed before it is ready, and never put on another picture or theme; 保存 pressed twice meanwhile saves one file; one that fails stops that 保存 with a message and puts its box back; one that never ends is given up (its 15 s made short), ↶ and the next crop working after it; a draft whose crop fails opens all the same and keeps the crop while it is tried; the five uploads that are drawn smaller are left out, and said, where another theme was made meanwhile; 横屏放大 keeps the focus and a key held on it is one step; another theme that cannot be drawn leaves no keyboard of the last one.
 - `web/theme-maker/test/skin-import.test.mjs` (node, needs the built engine; with the others): the skins of
   `tools/make-skin-fixtures.mjs`, made afresh each run (none in the repository: a Baidu `.bds`, a Sogou skin sealed
   with the public key, sealed in a ZIP and plain, an iFlytek `.it`, a Trime theme on its `__include`, a Finder ZIP,

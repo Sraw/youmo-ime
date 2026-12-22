@@ -1150,8 +1150,8 @@ preset's in a group an older config already has); 仓颉's preedit and hints are
 (`TableOptions.shown`, one character a letter, so cursors are unchanged). What the keyboard needs of
 a table is `Engines.tableKeyboard`: the mode and its roots from the settings, its non-letter code keys
 once its session is made (the table is not read to answer), the same answer while none of them changed. **0.8.0**: neither a table
-nor 笔画 offers anything (逐字打出后给出组词 and its prompt are gone); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has,
-2 to 12 Han, is the user's at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). Characters typed one by one make no
+nor 笔画 offers anything (逐字打出后给出组词 and its prompt are gone); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has
+is the user's as pinyin's are, 2 to 4 Han put in twice (`LearnState::form`), and one of 5 to 12 picked in pieces at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). Characters typed one by one make no
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
 `SaveAutoPhraseAfter` are read by nothing): `TableRun` (`session/table_run.rs`) keeps the run of one-character commits,
 and as it ends the words it gives (`table_run_words.rs`: the word model's words at once, a stretch of single characters
@@ -1287,6 +1287,23 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
   with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
   in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
+- The cursor (`StrokeSession.cursor`, a place in the pattern; a shape is a key) moves by a tap on the code row, a slide on
+  space and the arrows, as a table's: keys go in there, ⌫ takes the one before it, the candidates stay those of all the
+  strokes. A 分词 never stands first or beside another: typed so it does nothing, left so by ⌫ one of them goes.
+- Imported words (`StrokeUser::imported`, the places of each length kept, not the texts) are whole words of the parts alone, never
+  in a sentence nor a first part's, as pinyin has them start only: right after the dictionary's first where every
+  part writes its character out, else after its first `IMPORTS_AFTER`. Put in it is `Row::IMPORTED`, so the user's at the second time. The words of
+  a dictionary merged into the base one are not typed by strokes.
+- Emoji, symbols and the built-in phrases' dates (`place_asides`) by the tables' settings and closures (`factory::asides`),
+  placed by `EmojiCandidates::placed`: the names are the first five that take all the strokes, and the characters written in
+  just those strokes count as lifted, so that they stay before them. One put in is text: no row, and no word with it in it.
+- A pick of the first parts (`Piece`: its text and its strokes) stays in the code row and goes into the field with the last one, in one
+  commit: a whole row a piece, each after the word before it, then the word they make. A tap on it, or a step left past
+  the strokes, goes back to it (`Held`) as pinyin's: its strokes alone are the pattern, the one picked first in the list;
+  one of all of them keeps the pieces after it, a shorter one leaves their strokes, ⌫ takes it and those after it back, a stroke typed
+  goes in after it. The last stroke after a piece deleted takes that pick back too. Picked again from its own strokes' list it is
+  a use under them. At most twelve parts, the pieces' among them. What puts all in (Enter, a key of the app's) puts the pieces
+  in first, a commit of their own, the strokes shown after them being no word's.
 - **Characters.** `StrokeIndex.chars`: every character whose order the pattern starts, each once by code point (one
   past the BMP is two units of the table's text). With no `*`, the
   table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk
@@ -1328,20 +1345,28 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   are sorted by their counts at each key: owned words most typed first, then the hand-added ones (`added_texts`, read anew as
   `added_changes` moves, none while habits are off); two at most
   ahead of the dictionary's (`OWN_FIRST`), the
-  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
-  fewer than `MAX_FOUND`, the parts are 4 at most, and no part is empty or starts with `*`, words made of two (`composed`: at each split the
-  first side's 8 likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64, a
-  side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
-  before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
-  不能). A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then sentences (`sentence.rs`,
+  where the dictionary found fewer than `MAX_FOUND`), 10 at most: for every run of parts the words that fit it (the user's own, then the
+  dictionary's 64 likeliest of the 3 000 looked at, of all of 5 characters and more; a part alone its 48 likeliest characters), joined in a beam of 48 by the word model after the text before; a
+  character written in just its part's strokes counts `WHOLE` more, a coarse word `CoarseWords::PENALTY`. The runs and beams of the parts before the one changed are kept from key to
+  key (`Spans`, let go as the user's words change), and the runs of those after it, moved with them: a key at the end makes those ending in the last part alone, one in the middle or a pick of the first parts the beams after it too; the counts bound it, no clock. No tier's sentence model picks among them: the
+  small one was right at three strokes a character one time in a hundred more, written out less often, for slower keys. None of two parts where one starts with `*`. An empty last part: the sentences are of those before it. A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
   strokes or more, none with `*`), not already among the typed or the user's words, goes second (`WHOLE_PLACES[0]`), as such a character is among
-  characters; the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
+  characters (of 5 parts and more after the first page's words: seldom a word); the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
   them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
-  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
+  put in the code row as a piece and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
-- **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
-  the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
-  that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
+  Of three parts and more, words of the first ones stand between (`first_words`: those the best sentences begin with, then by the word model and `LONGER` a character), `Found.partial` the parts
+  a candidate takes. The order after what the lists above have (`FIRST_FEW`): a sentence, 3 such words, 2 characters, then the rest of each (3, 2 and 2 of up to 4 parts); with fewer than
+  `TOLD` (2.3) strokes a finished part on average (all but the last, or the order would turn as it is typed) the words and characters go before the sentences. Of three parts and more
+  with that few, where the best sentence is likelier than the best one word by more than `APART` (2, in the word model's log probability), the 3 words and a sentence go before the dictionary's
+  words of all the parts, after the user's and what was used or pinned here. As 分词 is pressed the first `LEFT_FIRST` (4) of what the parts were stay first, longer words after. By `youmo-eval stroke-sentences` over the chat set, the sentence is
+  first 26 % of the time at 3 strokes a character, 47 % at 4 and 94 % written out; at 2, put first, it would be 7 %, its first word on a page of seven 46 %.
+- **After.** 联想 as a table's (`Predictions`). A word typed with 分词 that the dictionary lacks is learned by pinyin's own rule, so that pinyin and the tables type it too: 2–4 Chinese characters, a WHOLE row of no origin
+  put in twice within the window (`LearnState::form`; once in pinyin and once here too, at the reading pinyin gave it: `pending_reading`), whole, part by part or by a key after them, deleted from the user's words or not. Only characters the list showed count: pinyin's first candidate reads all that is typed, 笔画's need not.
+  Alone in their commit (the rest unread, or back in the field as keys) the pieces count so; before what Enter puts in as typed 2 to 4 characters do not, as in pinyin. Pinyin learns none of 5 and more; here one of 5 to 12 picked part by part, none of the parts a sentence of 5 or more, is the user's at once (`Row::SPLIT`) unless deleted before. Such a sentence put in whole is a commit of its words (`TextWords::boundaries`), as in pinyin; what a key put in after picks is no part of the word where that is
+  longer than 4: the pieces picked before it are, if 5 or more, and stay the user's when all that went in is then deleted (a key passed on to the app ends what a deletion takes back). A key, 0 or a panel's symbol puts in the first candidate that reads all the parts (`StrokeSession::whole`), unlearned where it is not the first; part by part only where none does. The parts from one that no character starts with are dropped, by all three alike and as handwriting begins; what is picked goes in. Under 首字 a symbol puts in what the filter kept, not `whole` (`Session::pick_kept`). At a pick gone back to, what goes in for the user leaves it as picked, unless the host names a candidate further down its list: that takes its place, and with the rest, never shown, makes no short word. A piece picked where nothing is learned (a private field) leaves the whole commit unlearned, as pinyin's. The word is undone with
+  its commit; never a blocked one. A forget buries the user's words alone (theirs by the record, imported or hand-added;
   `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
   byte (`ForgetUnsaid`): `LearnState::apply` buries only what was the user's own then (`mine` or an import), not a word a table
   keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell

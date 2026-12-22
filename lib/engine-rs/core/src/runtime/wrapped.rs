@@ -114,6 +114,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).unseen(on);
     }
 
+    fn pick_kept(&mut self, i: i32) -> Snapshot {
+        (**self).pick_kept(i)
+    }
+
     fn tapped(&mut self, s: Snapshot) -> Snapshot {
         (**self).tapped(s)
     }

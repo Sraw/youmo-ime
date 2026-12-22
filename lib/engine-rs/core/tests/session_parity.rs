@@ -34,6 +34,7 @@ fn sessions_answer_as_recorded() {
 }
 
 /// Rust's alone, no golden: 符号候选 through the session (EmojiCandidates' placing, aside_blocks, learning).
+// @Uat("PY-311")
 #[test]
 fn a_symbol_named_is_offered_never_learned_and_blockable() {
     let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
@@ -69,6 +70,7 @@ fn a_symbol_named_is_offered_never_learned_and_blockable() {
 }
 
 /// Rust's alone: a name among the first five shown brings its symbols too, by rank, at most three in all.
+// @Uat("PY-311")
 #[test]
 fn a_symbol_name_among_the_first_five_is_offered_by_rank() {
     let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");

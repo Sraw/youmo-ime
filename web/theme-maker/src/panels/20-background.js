@@ -166,9 +166,13 @@
     },
   };
 
-  // a crop moved or zoomed and not yet cut (用这个裁切), by its box's key: the tab drawn again (another edit, a key
-  // tapped on the preview) shows it where it was left
+  // a crop being moved or zoomed, by its box's key: the tab drawn again (another edit, a key tapped on the preview)
+  // shows it where it was left
   const moved = new Map();
+
+  // a key's change waits for the next: longer than one held takes to start repeating, or holding it is a step each time
+  const KEYED_MS = 700;
+  const cropName = (orientation, variant) => (variant ? '深色版' : '') + ORIENTATIONS.find(([o]) => o === orientation)[1];
 
   // the crop box on the picture: a canvas of it, the box dragged, a slider zooms
   function cropper(api, d, orientation, variant) {
@@ -208,6 +212,8 @@
       g.lineWidth = 2;
       g.strokeRect(l, t, r - l, b - t);
     };
+    // cut when let go: one step each time, undone like any other
+    const cut = (ms = 0) => api.crop({ src: p.src, bytes, orientation, variant, rect: rect() }, ms, () => moved.delete(key));
     let drag = null;
     c.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: state.cx, cy: state.cy }; c.setPointerCapture(e.pointerId); });
     c.addEventListener('pointermove', (e) => {
@@ -221,19 +227,18 @@
       state.cy = (t + b) / 2 / bmp.height;
       draw();
     });
-    c.addEventListener('pointerup', () => { drag = null; });
-    const zoom = h('input', { type: 'range', min: 1, max: 4, step: 0.05, value: state.zoom, on: { input: () => { state.zoom = +zoom.value; draw(); } } });
-    const done = h('button', { type: 'button', textContent: '用这个裁切', on: { click: async () => {
-      try {
-        const cut = await api.cutPicture(p.src, rect());
-        moved.delete(key);
-        api.apply((x) => ops.setCut(x, orientation, cut, variant));
-      } catch (e) {
-        api.toast('裁切失败：' + (e.message || e));
-      }
-    } } });
+    const up = () => { if (!drag) return; drag = null; cut(); };
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
+    let keyed = false;
+    const zoom = h('input', { type: 'range', min: 1, max: 4, step: 0.05, value: state.zoom, on: {
+      input: () => { state.zoom = +zoom.value; draw(); },
+      keydown: () => { keyed = true; },
+      pointerdown: () => { keyed = false; },
+      change: () => cut(keyed ? KEYED_MS : 0),
+    } });
     draw();
-    box.append(c, row('放大', zoom), done);
+    box.append(c, row(cropName(orientation, variant) + '放大', zoom));
     // what its handlers hold (the picture decoded, its crop, the keyboard's shape): another, and the tab's in-place
     // update (ui.js sync) puts this box in whole instead of keeping the old one's canvas and handlers
     box.dataset.key = key;
@@ -249,8 +254,11 @@
     const where = (w) => (w.of > 1 ? (w.dark ? '深色版' : '浅色版') : '') + (w.landscape ? '横屏' : '竖屏') + '的' + (w.key ? '「' + w.key + '」' : '候选栏');
     const ratio = m.ratio.toFixed(1);
     box.classList.add(m.ratio >= 4.5 ? 'good' : 'bad');
-    box.append(h('p', { textContent: m.ratio >= 4.5 ? '看得清：最难认的是' + where(m) + '，对比度 ' + ratio + '（4.5 以上就好认）。竖屏、横屏' + (m.of > 1 ? '、浅色版、深色版' : '') + '都算过。'
-      : (m.ratio >= 3 ? '有点看不清' : '看不清') + '：' + where(m) + '，对比度只有 ' + ratio + '（4.5 以上才好认）。' }));
+    if (m.ratio >= 4.5) {
+      box.append(h('p', { textContent: '看得清' }), panels.ui.fold('怎么算的', h('p', { className: 'muted', textContent: '最难认的是' + where(m) + '，对比度 ' + ratio + '（4.5 以上就好认）。竖屏、横屏' + (m.of > 1 ? '、浅色版、深色版' : '') + '都算过。' })));
+      return box;
+    }
+    box.append(h('p', { textContent: (m.ratio >= 3 ? '有点看不清' : '看不清') + '：' + where(m) + '，对比度只有 ' + ratio + '（4.5 以上才好认）。' }));
     if (m.ratio < 4.5) {
       box.append(h('button', { type: 'button', className: 'primary', textContent: '一键调清楚', on: { click: () => {
         const grounds = api.grounds();
@@ -267,13 +275,15 @@
     const { h, row, slider } = panels.ui;
     const p = F.picture(d.xml, variant);
     el.append(h('p', {}, h('button', { type: 'button', textContent: p ? '换一张图片…' : '选图片…', on: { click: async () => {
+      const apply = api.applyLater();
       const made = await api.choosePicture();
-      if (made) api.apply((x) => ops.setPicture(x, made, variant));
+      if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }), ' ', p && !p.animated ? h('button', { type: 'button', textContent: '转 90°', title: '照片躺着时把它转正', on: { click: async () => {
+      const apply = api.applyLater();
       const made = await api.turnPicture(p.src);
-      if (made) api.apply((x) => ops.setPicture(x, made, variant));
+      if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }) : null, ' ', p ? h('button', { type: 'button', textContent: variant ? '去掉深色版的图片' : '去掉图片', on: { click: () => api.apply((x) => ops.setPicture(x, null, variant)) } }) : null));
-    if (!p) { el.append(h('p', { className: 'muted', textContent: note })); return; }
+    if (!p) { if (note) el.append(h('p', { className: 'muted', textContent: note })); return; }
     if (!variant) {
       el.append(legibleBox(api), row('键底遮罩', slider(ops.cover(d.xml, api.env().dark), (v) => api.apply((x) => ops.setCover(x, Math.max(0, Math.min(100, v ?? 100)))), { min: 0, max: 100, unit: '%' })));
       el.append(h('p', { className: 'muted', textContent: '遮罩是键和候选栏盖住照片多少：越大字越清楚，越小照片越清楚。模糊一点、压暗一点也能让字好认。' }));
@@ -285,29 +295,29 @@
     if (!variant) {
       const through = showsThrough(d.xml);
       const box = h('input', { type: 'checkbox', checked: through, on: { change: () => api.apply((x) => ops.through(x, box.checked)) } });
-      el.append(row('键透出背景（字母、功能、回车、空格键都半透明，透出图片）', box));
+      el.append(h('label', { className: 'check' }, box, ' 键透出背景（字母、功能、回车、空格键都半透明，透出图片）'));
     }
     for (const [o, label] of ORIENTATIONS) {
-      el.append(h('h3', { textContent: (variant ? '深色版' : '') + label + '裁切（框是这台设备' + label + '键盘的形状，拖动、放大）' }));
+      el.append(h('h3', { textContent: cropName(o, variant) + '裁切（框是' + label + '键盘的形状，拖动、放大，松手就用上）' }));
       el.append(cropper(api, d, o, variant));
     }
-    el.append(h('p', { className: 'muted', textContent: note }));
+    if (note) el.append(h('p', { className: 'muted', textContent: note }));
   }
 
   function render(el, api) {
     const { h } = panels.ui;
     const d = api.doc();
     const lim = api.limits();
-    pictureForm(el, api, d, null, '图片：PNG、JPEG、WebP；保存时重新编码，长边不超过 2560，JPEG（有透明的用 PNG）。动画 WebP（在 App 的限制内：' + Math.round(lim.animatedBytes / 1048576) + ' MB、长边 ' + lim.animatedSide + '、' + lim.animatedFrames + ' 帧、每帧至少 ' + lim.animatedFrameMs + ' ms）原样保留成动态背景，App 里居中铺满播放、不按裁切框；裁切框只管静态图（第一帧，键盘不动时显示）。超过限制的存成静态图（第一帧）。');
+    pictureForm(el, api, d, null, null);
     el.append(h('p', { className: 'muted', textContent: 'iPhone 键盘不显示背景图，只用主题的颜色和按键样子；安卓、鸿蒙都显示。' }));
+    el.append(panels.ui.fold('什么样的图能用',
+      h('p', { className: 'muted', textContent: 'PNG、JPEG、WebP；保存时重新编码，长边不超过 2560，JPEG（有透明的用 PNG）。' }),
+      h('p', { className: 'muted', textContent: '动画 WebP 在 App 的限制内（' + Math.round(lim.animatedBytes / 1048576) + ' MB、长边 ' + lim.animatedSide + '、' + lim.animatedFrames + ' 帧、每帧至少 ' + lim.animatedFrameMs + ' ms）时原样保留成动态背景，App 里居中铺满播放、不按裁切框；裁切框只管静态图（第一帧，键盘不动时显示）。超过限制的存成静态图（第一帧）。' })));
     if (!F.picture(d.xml)) return;
-    el.append(h('p', {}, h('button', { type: 'button', textContent: '下一步：改按键的样子', on: { click: () => api.go('keys') } })));
     el.append(h('h3', { textContent: '深色版背景图' }));
-    if (!ops.darkPictureOffered(d.xml)) {
-      el.append(h('p', { className: 'muted', textContent: '主题有深色版（在「颜色」里打开）时，可以给深色版另选一张图；不选时深浅两版用同一张。' }));
-      return;
-    }
-    pictureForm(el, api, d, 'dark', '深色版（手机是深色模式时）用这张；不选时用上面那张。把预览切到「深色」看它。要 0.6.3 以上的输入法。');
+    if (!ops.darkPictureOffered(d.xml)) el.append(h('p', { className: 'muted', textContent: '主题有深色版（在「颜色」里打开）时，可以给深色版另选一张图；不选时深浅两版用同一张。' }));
+    else pictureForm(el, api, d, 'dark', '深色版（手机是深色模式时）用这张；不选时用上面那张。把预览切到「深色」看它。要 0.6.3 以上的输入法。');
+    el.append(h('p', {}, h('button', { type: 'button', textContent: '下一步：改按键的样子', on: { click: () => api.go('keys') } })));
   }
 
   panels.push({ id: 'background', label: '背景', ops, render });

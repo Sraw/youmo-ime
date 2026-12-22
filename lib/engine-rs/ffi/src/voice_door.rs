@@ -832,6 +832,7 @@ mod tests {
         assert_eq!(512, asks[0].for_silero.0.len());
     }
 
+    // @Uat("VO-85")
     #[test]
     fn the_settings_reach_the_run_and_the_platforms_detector() {
         let c = run_config(RsRunConfig { sensitivity: RsSensitivity::Higher, marks_as_spaces: true, ..config() });
@@ -840,6 +841,7 @@ mod tests {
         assert_eq!(0.15, voice_vad_threshold(RsSensitivity::Higher));
     }
 
+    // @Uat("VO-85")
     #[test]
     fn the_probe_hears_at_each_sensitivity() {
         let p = RsVoiceProbe::new();

@@ -128,7 +128,7 @@ struct WordFilesView: View {
     }
 
     // Android's import_into_base and import_into_user
-    private static let intoBase = "适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。"
+    private static let intoBase = "适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。"
     private static let intoUser = "别的输入法的词表作为导入的词：排在你的词后面、词库自带的同音词前面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。"
 
     static func said(_ done: WordsImported) -> String {

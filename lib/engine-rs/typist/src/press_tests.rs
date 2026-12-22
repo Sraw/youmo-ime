@@ -82,6 +82,7 @@ fn line(lines: &[MenuLine], label: &str) -> MenuLine {
     lines.iter().find(|l| l.label == label).unwrap_or_else(|| panic!("{label}: {lines:?}")).clone()
 }
 
+// @Uat("PY-29")
 #[test]
 fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
     let dir = scratch("menu-user").join("user");

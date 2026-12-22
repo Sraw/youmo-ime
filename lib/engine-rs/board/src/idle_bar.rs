@@ -420,6 +420,7 @@ mod tests {
         assert_eq!(bar.shown(), Display::NumberRow);
     }
 
+    // @Uat("KB-471")
     #[test]
     fn a_swipe_where_the_toolbar_has_nothing_to_show_opens_none_then_or_later() {
         let mut bar = IdleBar::default();

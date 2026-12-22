@@ -21,27 +21,27 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：加第一个词后列表里出现「澜境花园」，词数从 0 变 1；打字时「澜境花园」排第一（「蓝鲸花园」不是词库里的词，只是能按整句打出来，没有同拼音的词时加的词排第一）；jingmiaoyu 第一个是「鲸喵屿」，整句第一个是「我住在鲸喵屿」；编辑后列表显示「澜境公园」，打字时它排第一（没有同拼音的词库词）；删除后它不在列表里，也不在候选里（输入法自己的设置页里打的字不学，删掉就只是不再当词给出）。
 - **JVM**：`WordsUatTest.aWordAddedByHandTypedAtOnceInSentencesEditedDeleted`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.aWordAddedByHandListedCountedEditedDeleted`（列表里出现、词数 0→1、编辑框填着原词和拼音、改后和删除后的列表）；设备上留作冒烟（真设备上从词库页加词到键盘打出来的整条）。
 
-### WD-06 [P1] 屏蔽词
+### WD-06 [P1] [共用] 屏蔽词
 - **前提**：B0-设置。
 - **操作**：**用户词库 → 屏蔽的词**，加「时间」；回测试页打 s h i j i a n。
 - **预期**：候选里没有「时间」。
 - **JVM**：`LexiconUatTest.aWordBlockedInTheSettingsIsNoCandidate`（:lib:ime-eval:uatTest，真数据）（屏蔽「时间」后它在屏蔽列表里，shijian 没有它）；设备上不跑。
 
-### WD-07 [P1] 恢复屏蔽的词
+### WD-07 [P1] [共用] 恢复屏蔽的词
 <!-- learning: U-80 U-82 -->
 - **前提**：B0，在键盘上长按 `shijian` 的「时间」选 **屏蔽**，确认。
 - **操作**：打开 **用户词库** 的"屏蔽的词"，点「时间」恢复；回测试页打 s h i j i a n。
 - **预期**：「时间」在屏蔽列表里出现过，恢复后从列表消失；候选里又有「时间」。
 - **JVM**：`LexiconUatTest.aBlockedWordRestoredIsBack`（:lib:ime-eval:uatTest，真数据）（长按屏蔽后列在屏蔽的词，恢复后列表空、候选里又有）；设备上不跑。
 
-### WD-08 [P1] 删掉你的词
+### WD-08 [P1] [共用] 删掉你的词
 <!-- learning: U-82 U-84 -->
 - **前提**：B0，按 PY-34 让「汪小明」成为你的词。
 - **操作**：**用户词库 → 自动学到的词** 里点「汪小明」，选 **删除**；回测试页打 w a n g x i a o m i n g，再打 w x m。
 - **预期**：列表里没了；wangxiaoming 第一个是「王小明」，候选里没有「汪小明」（它不在词库里，删了就没了）；wxm 里也没有它。
 - **JVM**：`LexiconUatTest.aLearnedWordDeletedIsGone`（:lib:ime-eval:uatTest，真数据）（删掉学到的「汪小明」后 wangxiaoming 第一是「王小明」、没有它，wxm 也没有）；设备上不跑。
 
-### WD-08b [P1] 删掉学到的词，选它的习惯一起清
+### WD-08b [P1] [共用] 删掉学到的词，选它的习惯一起清
 - **前提**：B0。
 - **操作**：打 m o h o u，记下第一个候选；点「莫」再点「猴」；再打 m o h o u，点「莫猴」（学成你的词）；**用户词库 → 自动学到的词** 里删掉「莫猴」；回测试页打 m o h o u。这样做 5 轮。
 - **预期**：每轮删掉以后，mohou 的第一个都和最开始一样（「末后」），不是「莫猴」（第 3 轮起「猴」在「莫」后面已经是首选、两字常连着选，删词时这些习惯一起清掉）；「莫猴」不在列表里。
@@ -68,7 +68,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：导出存成 `youmo-words-日期.fxlb`（用户词库页"文件"一节的 **导出**）；选了这个文件后不问并入哪个词库，出的是恢复备份的确认框（写着来源和日期），点 **确定** 按自己的备份合并；导入后「蓝鲸花园」在"手动添加的词"里、「汪小明」在"自动学到的词"里、「时间」在屏蔽的词里；不离开 **词库与短语** 页，用户词库那一行显示的个数已是恢复后的；回测试页点 w a n g x i a o m i n g，第一个是「汪小明」。
 - **JVM**：`LexiconUatTest.anExportImportedElsewhereHasTheAddedBlockedAndLearned`（:lib:ime-eval:uatTest，真数据）（导出的备份字节恢复到新装：头部可读（确认框）、添加的、屏蔽的、学到的各在原处，汪小明第一（文件名和保存界面是系统的））；设备上不跑。
 
-### WD-10b [P1] 导入以前版本导出的文本文件，里面学到的词很多（500 个），每个都学到
+### WD-10b [P1] [共用] 导入以前版本导出的文本文件，里面学到的词很多（500 个），每个都学到
 - **前提**：B0-设置；一个以前版本的用户词库导出的文本文件（现在的导出是 `.fxlb`，走 WD-10），里面 500 个学到的词：第一行 `# youmo-words 1`，之后每行 `~ 词 拼音 次数`，拼音的音节用 `'` 连起来（`~ 鲸喵屿 jing'miao'yu 3`），用 `big-words.txt` 前 500 行做（把拼音里的空格换成 `'`）。
 - **操作**：**词库与短语 → 导入词库** 选它；看 **用户词库 → 自动学到的词**；回测试页打第 1、第 201、第 500 个词的拼音。
 - **预期**：导入完成；三个词都在「自动学到的词」里，打它们的拼音时各排第一（一次导入分几块写进学习记录，后面几块的词不丢）。
@@ -81,7 +81,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：另存前提示用这台手机的人都能拷走这份文件；"下载"里多了 `youmo-learning-<年月日>.fxlb`；恢复后 **导入的词** 里仍是 `big-words.txt` 那一批，1001 个词，能整批撤掉。（用户词库的 **导出** 也是这样的 `.fxlb`，同样带着这一批，见 WD-10。）
 - **JVM**：`LexiconUatTest.aBackupKeepsTheImportedBatch`（:lib:ime-eval:uatTest，真数据）（另存的备份恢复后仍是 big-words.txt 那一批 1001 个，能整批撤掉（另存前的提示是界面））；设备上不跑。
 
-### WD-69 [P1] 导入的词：往后翻、展开以后点它，上屏的就是它；简拼下也在前几页
+### WD-69 [P1] [共用] 导入的词：往后翻、展开以后点它，上屏的就是它；简拼下也在前几页
 - **前提**：B0；导入一批词库里没有的 shi jian 词（`uat/fixtures/shijian-words.txt`，40 个，如「时剑」「石舰」，并入"用户词库"）。
 - **操作**：分别打 shijian、sj、shij、sjgl、shijianguanli，看候选在哪里出现导入的词；把候选往后滑、点展开，再点栏上或展开页里的一个导入的词。
 - **预期**：shijian、sj、shij 的前 40 个候选里就有导入的词（sjgl、shijianguanli 在整句后面，前 100 个里有）；往后滑、展开以后，已经看到的候选位置都不变；点的导入的词就是上屏（或编码行开头）的那个。
@@ -282,7 +282,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ## 自定义短语
 
-### WD-16 [P1] 多行短语
+### WD-16 [P1] [共用] 多行短语
 - **前提**：B0-设置，添加短语：输入码 `qm`，位置 1，短语两行「张三」「138 0000 0000」（数字和空格切到数字键盘 **123** 打）。
 - **操作**：回测试页点「句子」框，打 q m，点空格。
 - **预期**：框里是两行：「张三」换行「138 0000 0000」。
@@ -295,13 +295,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：加好后打 dz 候选第一个是「北京市海淀区」；选过两次 W 后第一个仍是「北京市海淀区」，W 排在它后面的第一个（学到的只在短语以外排）；改后候选第一个是「上海市」；删除后打 dz 没有这条短语。
 - **JVM**：`WordsUatTest.aCustomPhraseAddedNotMovedByLearningEditedDeleted`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.aCustomPhraseAddedEditedOnItsRowAndDeleted`（自定义短语页 + 加 DZ（存成 dz）、点行文字打开填好的编辑框改成上海市、框里的删除；每次离开页面存进短语文件并让引擎重读）；设备上不跑。导入、导出见 WD-37。
 
-### WD-19 [P1] 自定义短语在每种键盘上都能打
+### WD-19 [P1] [共用] 自定义短语在每种键盘上都能打
 - **前提**：B0-设置，在 **词库与短语 → 自定义短语** 里加输入码 `dz`、位置 1、短语「北京市海淀区」；拼音的键盘依次试九键、14 键、18 键，双拼（26 键、18 键、14 键、九键）、五笔和英文；英文的键盘也选成九键试一次。
 - **操作**：回测试页，每个键盘上按 d z 所在的键：九键点 3 9，14 键点 DF ZX，拼音 18 键点 SD XC，双拼 26 键点 d z，18 键、九键双拼点 d、z 所在的键，五笔、英文点 d z；最后选「北京市海淀区」。
 - **预期**：拼音的几种键盘上「北京市海淀区」都是第一个候选；五笔里它在 dz 自己的第一个字之后（第二个），英文里在打的 dz 之后（第二个），空格照旧上屏第一个；选它框里是「北京市海淀区」。关掉 dz 的短语后点地球键切到九键英文，点 3 9：候选栏只有 3 9 打得出的英文词（真词表里 3 9 开头的词很多，栏不会空），没有「北京市海淀区」，也不在词前多出一个单独的猜测词。
 - **JVM**：`LexiconUatTest.aPhraseOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### WD-72 [P1] 乱序17 上按键上写的声母打自定义短语
+### WD-72 [P1] [共用] 乱序17 上按键上写的声母打自定义短语
 - **前提**：B0-设置，**输入法 → 双拼** 方案选「乱序17」；在 **词库与短语 → 自定义短语** 里加 `dz`「地址」位置 1、`rq`「我的日期」位置 1、`zd`「字典」位置 1、`wd`「文档」位置 2。
 - **操作**：回测试页，依次点 D Zh；⌫ 清掉后点 NR Q；清掉后点 WZ D；清掉后点 Sh J（打 sj）。
 - **预期**：D Zh 第一个是「地址」；NR Q 第一个是「我的日期」；WZ D 前两个是「字典」「文档」；Sh J 不出自带的时间（双拼里没有自带的日期时间）。
@@ -313,7 +313,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：列表里输入码显示 `dz`，不是 `DZ`；全键盘和九键上「北京市海淀区」都是第一个候选（docs/words.md「大写会存成小写」）。
 - **JVM**：`WordsPagesUatTest.aCustomPhraseAddedEditedOnItsRowAndDeleted`（键入 `DZ` 存成 `dz`，组字中键入的大写字母变成小写、输入法的组字区间保住；列表的显示和重新打开这一页不在内）、`LexiconUatTest.aPhraseOnEveryKeyboard`（同 WD-19，结果记在 WD-19 下；:lib:ime-eval:uatTest，dz 在每种键盘上第一）；设备上不跑。
 
-### WD-36 [P1] 码表里只有短语能打出的编码：点一下才上屏
+### WD-36 [P1] [共用] 码表里只有短语能打出的编码：点一下才上屏
 - **前提**：B0-设置，添加五笔，在 **词库与短语 → 自定义短语** 里加输入码 `abb`、位置 1、短语「张三」（`abb` 换成五笔里没有任何字词以它开头的编码也行：`qm` 这类两码下面都有更长的码，短语排不到第一）。
 - **操作**：回测试页切到五笔，打 a b b，点空格；再打 a b b，点 `,`；再打 a b b，点「张三」。
 - **预期**：打 abb 时「张三」是第一个（也是唯一的）候选；空格、`,` 都不上屏它，编码清掉；点它才上屏「张三」（docs/words.md「码表里只有短语能打出的编码」）。
@@ -335,7 +335,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：页顶有 **用我的输入习惯** 和 **自动备份** 两个开关；有手动添加的词、自动学到的词、屏蔽的词、不再联想的搭配、固定的词这几页（导入的词在 **词库与短语 → 导入的词**）；「汪小明」显示次数 2 和今天的日子（只到天，没有几点几分）；固定的字在"固定的词"里，「是」在"屏蔽的词"里；勾上 **最近学到的在前** 后，最近成为你的词的排在上面：「鲸喵屿」在最上，「汪小明」紧跟其下。
 - **JVM**：`WordsPagesUatTest.theUsersWordsListsCountsAndDays`（页顶两个开关、各页入口；次数 2 和只到天的日子；最近学到的在前；屏蔽的词）；设备上不跑。
 
-### WD-22 [P1] 固定的词一步取消
+### WD-22 [P1] [共用] 固定的词一步取消
 <!-- learning: U-80 U-83 -->
 - **前提**：B0，点 s h i，长按第五个候选 C 选 **固定首位**。
 - **操作**：打开"固定的词"，点 C，在确认框里点 **取消固定**；回测试页点 s h i。
@@ -364,7 +364,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：搜 lan 只剩「澜境花园」；搜「幽」只剩「幽默」；确认框写着要删 2 个；删后列表空了（词数 0），底部提示"已删掉 2 个 · 撤销"；撤销后两个词都回来，词数和删之前一样；lanjinghuayuan 第一个是「澜境花园」。
 - **JVM**：`WordsPagesUatTest.searchDeleteSeveralAndTakeThemBack`（搜 lan、搜幽、长按多选、确认框写 2 个、删后列表空、提示带撤销、撤销后回来。lanjinghuayuan 打出它是引擎的事）；设备上不跑。
 
-### WD-33 [P2] 前面的词组文字已在前面时，后面的词组位置不前移
+### WD-33 [P2] [共用] 前面的词组文字已在前面时，后面的词组位置不前移
 - **前提**：B0-设置，在 **自定义短语** 里加 `nihao` → 你好（位置 2）和 `nihao` → 您好呀（位置 3）。
 - **操作**：回测试页点 n i h a o。
 - **预期**：「你好」只出现一次；「您好呀」是第三个候选。
@@ -400,13 +400,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：mizipang、mzp 时候选前两个是「米」「糸」，mizipang 时后面照常有「米字旁」（词库里没有这个词，mzp 本来就打不出它）；zhonghuaren 时第一个是「中国」；最后框里是「米」。
 - **JVM**：`LexiconUatTest.aCommonWordsReplacementsFirstByItsPinyinInitialsAndFirstThree`（:lib:ime-eval:uatTest，真数据）、`CommonWordsPageUatTest.aCommonWordAddedImportedAndExported`（+ 添加时拼音留空自动填、替换项一行一个、列表里写着打法）、`CommonWordsPageUatTest.aCommonWordEditedSwipedOffAndBackAndAllDeleted`（改、重名和带空格被拒、左滑删再撤销、全部删除；两个字的首字母写着只在全拼 26 键）、`CommonWordsPageUatTest.whatTheKeyboardDeletedStaysDeletedThroughThePagesEdits`（键盘删的替换项，页面再改也不会加回来）；设备上照跑：导入走真的文件选择器，候选看真引擎。
 
-### WD-40 [P1] 常用词：九键、14 键、双拼
+### WD-40 [P1] [共用] 常用词：九键、14 键、双拼
 - **前提**：同 WD-39；双拼方案自然码。
 - **操作**：九键打 6 9 7；14 键按 m、z、p 所在的键；双拼 26 键打 m i z i p h。
 - **预期**：三种键盘上候选第一个都是「米」。
 - **JVM**：`LexiconUatTest.aCommonWordOnTheNineAnd14KeysAndInShuangpin`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### WD-41 [P1] 常用词：几条键相同、部分输入不出、固定压不过
+### WD-41 [P1] [共用] 常用词：几条键相同、部分输入不出、固定压不过
 - **前提**：常用词只有「米字旁 → 米」「木字旁 → 木」；打 mzp，长按第三个候选选 **固定首位**。
 - **操作**：打 mzp；再打 mizipan。
 - **预期**：mzp 时前面是「米」「木」，固定的词排第三；mizipan 时前面没有「米」「木」。
@@ -482,7 +482,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：第一次 din 的候选栏里有扩展区的字（码位 U+20000 以上：读 din 的字全在扩展区，模拟器上可能显示成方框，按码位核对）；打开后这一行写「已屏蔽 N 个字」，din 的候选栏里一个扩展区的字都没有（「顶」「的」之类照常），da 里「大」「打」照常；关掉后这一行写「关」，din 里扩展区的字又出来。翻完 da 的候选（「𤝰」U+24770 在很后面）由下面的 JVM 行查：打开后没有「𤝰」，「龘」「大」「打」照常，关掉后「𤝰」回来；借手机（**不用我的输入习惯**）时照样没有。
 - **JVM**：ime-eval `RareCharsUatTest.turnedOnExtensionBIsGoneTheRestStaysTurnedOffItIsBack`（:lib:ime-eval:uatTest，真数据：da 的全部候选）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（开关存下文件、让引擎重读、词库与短语那一行的副标题）；设备上跑 din。
 
-### WD-51 [P0] 生僻字屏蔽：默认只挡扩展区——诶、囧、龘、闫、裡 都还打得出
+### WD-51 [P0] [共用] 生僻字屏蔽：默认只挡扩展区——诶、囧、龘、闫、裡 都还打得出
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关（别的不动）。
 - **操作**：分别打 ei、jiong、da、yan、li，在候选里找「诶」「囧」「龘」「闫」「裡」。
 - **预期**：五个字都在（诶、囧、龘 是其它表外字，闫 是三级字，裡 是繁体字：默认都放行）。
@@ -494,13 +494,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：勾上后勾选条是勾上的，写「已屏蔽 N/N」（两个数一样），底部提示「已屏蔽 N 个字」带 **撤销**；da 里没有「龘」，「大」照常。点「龘」后它不再变淡、没有斜线，其它表外字的勾选条变成半选；da 里「龘」回来。拖动时从按住的那格到手指下那格都变成屏蔽（变淡加斜线），往回拖退出的那格恢复；抬手后底部提示「已屏蔽 N 个字」带 **撤销**，点了这几格都回到放行。
 - **JVM**：ime-eval `RareCharsUatTest.theOtherOutOfTableHeldThenOneLetThrough`（真数据）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（勾选条三态、点格、存下的文件）、`RareCharsPageUatTest.aDragHoldsBackARunAndOneUndoTakesItBack`（按住拖动、往回拖、撤销）、engine-binding `RarePageTest.aDragSetsTheRangeToTheStartsOppositeAndLeavesTheRestAsTheyWere`；设备上不跑（拖动手势由 JVM 行查）。
 
-### WD-53 [P1] 生僻字屏蔽：含屏蔽字的词和联想也不出；五笔勾上「其它表外字」后打 adwe 直接上屏「期」（原来和「朞」重码），放行「朞」后又要选
+### WD-53 [P1] [共用] 生僻字屏蔽：含屏蔽字的词和联想也不出；五笔勾上「其它表外字」后打 adwe 直接上屏「期」（原来和「朞」重码），放行「朞」后又要选
 - **前提**：B0-设置；五笔的 **自动上屏** 开着（默认）。
 - **操作**：切到五笔打 adwe，看候选；**词库与短语 → 生僻字屏蔽** 打开开关、勾上「其它表外字」，返回，打 adwe；再进这一页搜 qi（或粘贴「朞」），点「朞」放行，返回，打 adwe。切到拼音打 dada，看候选；打 da 选「打」，看联想。
 - **预期**：开之前 adwe 有「期」「朞」两个，要选；勾上后打满四码直接上屏「期」；放行「朞」后又是两个、要选。dada 的候选里有含「哒」的词，没有含其它表外字、扩展区字的词；「打」后的联想里也没有。
 - **JVM**：ime-eval `RareCharsUatTest.wubiAutoCommitsTheOneLeftAndAgainChoosesOnceLetThrough`、`RareCharsUatTest.aWordWithAHeldCharacterIsNotOfferedNorPredicted`（真数据）；设备上不跑。
 
-### WD-54 [P1] 生僻字屏蔽：手写、笔画查字、拆字、滑行里都不出（先勾「其它表外字」；笔画表里没有扩展区的字，笔画查字用其它表外字）
+### WD-54 [P1] [共用] 生僻字屏蔽：手写、笔画查字、拆字、滑行里都不出（先勾「其它表外字」；笔画表里没有扩展区的字，笔画查字用其它表外字）
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关、勾上「其它表外字」。
 - **操作**：打开手写，在字母区写一个「龘」；拼音里 `u` 笔画查字、`u` 拆字查一个其它表外字；在键上划 选 **滑行输入** 划 da。
 - **预期**：几处的候选里都没有其它表外字和扩展区的字，常用字照常。笔画表里没有扩展区的字（实测 0 个），所以笔画查字这一项用其它表外字查，不用扩展区的。
@@ -565,7 +565,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：点一下列表跳到那个字母开头；按住不动时列表不跳，松手才跳到按的那个字母（就是点一下）；上下拖出防抖距离后列表跟着手指下的字母一路跳；横着划过字母条不跳。
 - **JVM**：`RareCharsTouchTest.theLettersJumpOnATapOrAnUpDownDragNotOnATouch`（按住、挪一丁点不跳，松手跳到那个字母；上下拖过防抖距离一个个跳；横着划不跳）；设备上不跑。
 
-### WD-68 [P1] 生僻字屏蔽：繁体输出时屏蔽了「臺」，打 tai 出「台」，不出「臺」
+### WD-68 [P1] [共用] 生僻字屏蔽：繁体输出时屏蔽了「臺」，打 tai 出「台」，不出「臺」
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关，搜 tai（或粘贴「臺」），点「臺」那一格屏蔽它。
 - **操作**：回「普通文本」框，工具栏 ⋯ 里点 **简繁** 切到繁体；打 taiwan，看候选栏，点空格；再打 tai，看候选栏，点「台」。最后回这一页放行「臺」，再打 taiwan、空格。
 - **预期**：候选栏里没有「臺」，taiwan 第一个是「台灣」（只「臺」留成简体，「灣」照样转），空格上屏「台灣」；tai 的候选里是「台」、没有「臺」，点「台」上屏的也是「台」（候选栏上看到的和上屏的一样）。放行后 taiwan 上屏「臺灣」。在「屏蔽的词」里加「臺」（拼音 tai）也一样。
@@ -595,13 +595,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：清空后面板里没有「最近」；点 # 后「最近」只有 #，@ 没有被写回来。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testClearingLearnedClearsTheRecentSymbols（ManualCasesHarnessTests：键盘开着时照 App 那样清掉）；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
 
-### WD-78 [P1] 手动加的词正好是整串拼音时，同音的整句还在
+### WD-78 [P1] [共用] 手动加的词正好是整串拼音时，同音的整句还在
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；回测试页「普通文本」框打 `youmohou`。
 - **预期**：第一个是「油墨后」，「幽默后」还在候选里（0.7.2 及以前只剩「油墨后」，同音的整句都没了）。
 - **iOS、鸿蒙**：手工照做（12-08 的报告来自鸿蒙）；排序在共用的 Rust 引擎里，`kept.rs` 的 `a_word_added_over_the_whole_input_leaves_its_homophones_shown`、`learning_ops.rs` 的 `a_word_added_over_the_whole_input_stays_first_over_the_models_pick` 断言。
 
-### WD-79 [P1] 手动加的词只盖住一段拼音时，同音的整句也还在
+### WD-79 [P1] [共用] 手动加的词只盖住一段拼音时，同音的整句也还在
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；回测试页「普通文本」框打 `youmohoule`。
 - **预期**：第一个是「油墨后了」，不带「油墨后」的整句（「幽默吼了」「幽默后了」等）还在候选里（以前只剩带「油墨后」的整句）。
@@ -614,19 +614,19 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **JVM**：`OpenedFilesUatTest.theTextImportsPickAnyFile`（三页的选择器要的是 `*/*`）、`OpenedFilesUatTest.aPhraseFileOfAnyNameImportsAndOneThatIsNoTextIsRefused`。
 - **设备**：脚本（只跑 `phrases-wd80` 的导入）。
 
-### WD-81 [P2] 屏蔽过的多音词又手动加回，五笔、笔画里也有
+### WD-81 [P2] [共用] 屏蔽过的多音词又手动加回，五笔、笔画里也有
 - **前提**：B0-五笔，启用笔画；**用户词库 → 屏蔽的词** 里有「大夫」（在拼音里打 dafu，长按「大夫」屏蔽）。
 - **操作**：在 **手动添加的词** 里加「大夫」，读音 dai fu；切到五笔打 d d f w；切到笔画，打 一 丿 丶 分词 一 一 丿 丶。
 - **预期**：加之前五笔 ddfw 里没有「大夫」；加了以后五笔、笔画里「大夫」都是第一个，不因为以前屏蔽过而没有。
 - **JVM**：Rust `a_word_blocked_however_read_and_added_by_hand_as_one_reading_is_typed_in_the_tables_and_strokes_again`；设备上手工跑。
 
-### WD-82 [P2] 删掉学到的词后撤销，手动加的同一个词也回来
+### WD-82 [P2] [共用] 删掉学到的词后撤销，手动加的同一个词也回来
 - **前提**：B0。先打 x u j i n g，点「徐」再点「婧」，清空，再这样打一遍，「徐婧」进了 **自动学到的词**；然后在 **手动添加的词** 里加「徐婧」（xu jing）。顺序不能反：先手动加，再打就是整个词上屏，进不了自动学到的词。
 - **操作**：看两个列表里都有「徐婧」；在自动学到的词里删掉它，看两个列表；点提示条的 **撤销**，再看两个列表；打 x u j i n g。
 - **预期**：删掉后两个列表里都没有；撤销后两处都回来，打得出「徐婧」。
 - **JVM**：Rust `always_goes_with_a_deleted_word_and_comes_back_with_its_undo`；设备上手工跑。
 
-### WD-83 [P1] 自定义短语排在设定的位置：前面有只用到一部分拼音的候选时也一样
+### WD-83 [P1] [共用] 自定义短语排在设定的位置：前面有只用到一部分拼音的候选时也一样
 - **前提**：B0-设置，在 **自定义短语** 里加 `tianqibucuo` → 测试短语（位置 7）。
 - **操作**：回测试页打 tianqibucuo，看前八个候选；点第一个「天气不错」，清空，再打一遍。
 - **预期**：两遍「测试短语」都正好是第七个，前面六个里有「天气」（只用到 tianqi 的，不是整串拼音的），不会因为它少算一位排到第六。
@@ -640,7 +640,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`the_engine_is_opened_anew_only_once_nothing_is_being_typed`、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）。
 
-### WD-88 [P1] 屏蔽只在导入的词库里的词，重启后还屏蔽着
+### WD-88 [P1] [共用] 屏蔽只在导入的词库里的词，重启后还屏蔽着
 - **前提**：B0；把只有 `痴饭 chi'fan 5` 一行的 `.txt` 导入用户词库。
 - **操作**：点 c h i f a n，长按「痴饭」选 **屏蔽**；杀掉进程再弹出键盘，再点 c h i f a n，展开看；在 **屏蔽的词** 里恢复它，再打；再屏蔽一次，再打。
 - **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。

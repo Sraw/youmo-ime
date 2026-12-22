@@ -91,6 +91,7 @@ mod tests {
         (0..n).map(|i| amplitude * ((i as f32) * 0.3).sin()).collect()
     }
 
+    // @Uat("VO-74")
     #[test]
     fn each_whole_window_is_asked_once_with_its_context() {
         let mut p = VoiceProbe::new();

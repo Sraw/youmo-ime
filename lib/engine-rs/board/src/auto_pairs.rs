@@ -325,7 +325,7 @@ mod tests {
         format!("{}|{}", String::from_utf16_lossy(before), String::from_utf16_lossy(after))
     }
 
-    // @Uat("KB-26")
+    // @Uat("KB-26", "PAN-30")
     #[test]
     fn a_bracket_comes_in_pairs_the_cursor_between() {
         let mut s = typing();
@@ -333,7 +333,7 @@ mod tests {
         assert_eq!("（|）", shown(&s));
     }
 
-    // @Uat("KB-27")
+    // @Uat("KB-27", "PAN-31", "PAN-34")
     #[test]
     fn the_closing_bracket_steps_over_the_one_there() {
         let mut s = typing();
@@ -343,7 +343,7 @@ mod tests {
         assert_eq!("（你）|", shown(&s));
     }
 
-    // @Uat("KB-28")
+    // @Uat("KB-28", "PAN-30")
     #[test]
     fn a_backspace_right_after_deletes_the_pair() {
         let mut s = typing();

@@ -50,7 +50,7 @@ use crate::stroke::{
     StrokeStarts,
 };
 use crate::table::{
-    KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
+    KeyLabels, OfWord, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
     TablePredictor, TableSession, TableUser,
 };
 use crate::text::{Text, code_point_count, lossy, u16s};
@@ -476,19 +476,33 @@ fn table_language<'d>(
     let open = learner.habits();
     let forgets = open.clone();
     l.forgotten = Box::new(move |t| forgets.forget(t));
+    (l.emoji, l.symbols, l.phrases) = asides(s, parts, learner.use_habits);
+    l.habits = learner.habits_now();
+    l.kind = kinds::table(&u16s(im));
+    // the record's own, not the session's habits: habits off keeps the blocks
+    l.blocked_under = Box::new(move |c| open.blocked_under(c));
+    l.held = Box::new(move |t| gate.holds(t));
+    l
+}
+
+// what stands beside a table's or the strokes' words: emoji, symbols and the built-in phrases, each where it is on
+fn asides<'d>(s: &EngineSettings, parts: &Parts<'d>, habits: bool) -> (OfWord<'d>, OfWord<'d>, OfWord<'d>) {
+    let none = || -> OfWord<'d> { Box::new(|_| Vec::new()) };
+    let (mut emoji, mut symbols, mut phrases) = (none(), none(), none());
+    let assets = &parts.assets;
     if s.emoji {
         let a = assets.clone();
-        l.emoji = Box::new(move |w: &str| a.emoji_of(w));
+        emoji = Box::new(move |w: &str| a.emoji_of(w));
     }
     if s.symbols {
         let a = assets.clone();
-        l.symbols = Box::new(move |w: &str| a.symbols_of(w));
+        symbols = Box::new(move |w: &str| a.symbols_of(w));
     }
     if s.built_in_phrases {
         // the book the session was made with: picked at its first word
-        let (lexicon, habits, clock) = (parts.lexicon.clone(), learner.use_habits, parts.clock.clone());
+        let (lexicon, clock) = (parts.lexicon.clone(), parts.clock.clone());
         let book: OnceCell<PhraseBook> = OnceCell::new();
-        l.phrases = Box::new(move |w: &str| {
+        phrases = Box::new(move |w: &str| {
             let book = book.get_or_init(|| lexicon.borrow().phrases(habits));
             book.built_ins_of(w, || {
                 let [y, mo, d, h, mi, sec] = clock.now.get();
@@ -496,12 +510,7 @@ fn table_language<'d>(
             })
         });
     }
-    l.habits = learner.habits_now();
-    l.kind = kinds::table(&u16s(im));
-    // the record's own, not the session's habits: habits off keeps the blocks
-    l.blocked_under = Box::new(move |c| open.blocked_under(c));
-    l.held = Box::new(move |t| gate.holds(t));
-    l
+    (emoji, symbols, phrases)
 }
 
 // a table's lookup: learning as full pinyin does, leaving codes alone; no phrases, emoji or 联想 (the result is to be
@@ -663,6 +672,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let a = assets.clone();
     let (lex, changes) = (parts.lexicon.clone(), parts.lexicon.clone());
     let habits_on = learner.use_habits;
+    let (emoji, symbols, phrases) = asides(s, parts, habits_on);
     let p = StrokeParts {
         data: assets.pinyin,
         index: assets.index,
@@ -688,6 +698,9 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         // `addedNow`: none while habits are off
         added_texts: Box::new(move || if habits_on { lex.borrow().added_texts() } else { Vec::new() }),
         added_changes: Box::new(move || changes.borrow().added_changes()),
+        emoji,
+        symbols,
+        phrases,
     };
     drop(learner);
     let session = StrokeSession::new(p, None).with_char_readings(shelf.char_readings());
@@ -1368,7 +1381,11 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
     }
 
     fn unseen(&mut self, on: bool) {
-        self.session.unseen(on);
+        self.lent(|s| s.unseen(on));
+    }
+
+    fn pick_kept(&mut self, i: i32) -> Snapshot {
+        self.lent(|s| s.pick_kept(i))
     }
 
     fn hand_back(&mut self) -> HandedBack {

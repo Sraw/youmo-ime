@@ -231,6 +231,7 @@ fn an_added_word_the_model_left_is_asked_about_always_and_taking_that_back_keeps
 }
 
 // one unmarked meanwhile stays so: only the deleted word's comes back
+// @Uat("WD-82")
 #[test]
 fn always_goes_with_a_deleted_word_and_comes_back_with_its_undo() {
     let on_the_list = |e: &mut Engines<'_>| {

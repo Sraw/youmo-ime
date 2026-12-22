@@ -1193,6 +1193,7 @@ fn a_blob_let_go_by_the_engine_is_unmapped_and_mapped_again_at_its_next_ask() {
 }
 
 // a restored backup's learning that does not read: set aside and told by a kind of its own, so the host says it
+// @Uat("PR-76")
 #[test]
 fn a_stash_that_does_not_read_is_set_aside_and_told_apart() {
     use youmo_engine::learn::backup::restore_stash;
@@ -1243,6 +1244,7 @@ fn the_copy_before_a_restore_lists_the_stashes_merged_since() {
     assert_eq!(backups::parse_stashes(b"1000\nx\n"), Vec::<i64>::new());
 }
 
+// @Uat("LC-41")
 #[test]
 fn a_panic_opening_is_broken() {
     let at_start = Arc::new(Files { panic_opening: true, ..Files::default() });

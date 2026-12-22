@@ -22,13 +22,23 @@ button[aria-pressed="true"], button[aria-selected="true"] { background: var(--ac
 .muted { color: var(--muted); font-size: 12px; }
 .grow { flex: 1; }
 .link { color: var(--accent); font-size: 12px; white-space: nowrap; }
-#top { display: flex; gap: 4px; align-items: center; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
+/* the two makers' tabs, at one place on both pages: fixed, so a dialog takes them over its backdrop with nothing moving */
+:root { --bar: 47px; --pages: 0px; --start: 188px; }
+@media (pointer: coarse), (max-width: 899px) { :root { --bar: 53px; } }
+@media (max-width: 539px) { :root { --pages: 41px; --start: 8px; } }
+body { padding-top: var(--pages); }
+#pages { position: fixed; z-index: 4; top: 0; left: 0; width: 176px; height: var(--bar); display: flex; font-size: 15px; background: var(--panel); border: solid var(--line); border-width: 0 1px 1px 0; }
+#pages a { flex: 1; display: flex; align-items: center; justify-content: center; padding-top: 3px; border-bottom: 3px solid transparent; color: var(--muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+#pages a[aria-busy] { background: var(--soft); color: var(--ink); }
+@media (hover: hover) { #pages a:hover { background: var(--soft); color: var(--ink); } }
+#pages a[aria-current] { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+#pages a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 539px) { #pages { width: 100%; height: var(--pages); border-right: 0; } }
+/* the tabs seen over them, never under */
+#new-panel, #restore-panel { inset-block-start: max(var(--bar), var(--pages)); max-height: calc(100% - max(var(--bar), var(--pages)) - 24px); }
+#top { display: flex; gap: 4px; align-items: center; height: var(--bar); flex: none; padding: 6px 8px 6px var(--start); background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
 #top .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30vw; }
-/* a phone's width: the top bar's buttons and links on two lines rather than past the screen or a link one character a line */
-@media (max-width: 480px) {
-  #top { flex-wrap: wrap; }
-}
-.menu { position: absolute; top: 100%; left: 8px; z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+.menu { position: absolute; top: 100%; left: var(--start); z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
 .menu[hidden] { display: none; }
 .menu button { border: 0; text-align: left; }
 /* the phone first (060-render-p3 §5.1): the preview the top 40 %, fixed; the editing under it, scrolling */
@@ -62,7 +72,7 @@ button[aria-pressed="true"], button[aria-selected="true"] { background: var(--ac
 @media (min-width: 900px) {
   #main { grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); grid-template-rows: 1fr auto; }
   #preview-area { grid-row: 1; grid-column: 1; border-bottom: 0; border-right: 1px solid var(--line); }
-  #preview { max-height: calc(100vh - 210px); }
+  #preview { max-height: calc(100vh - 210px - var(--ai-tip)); }
   #edit { grid-row: 1; grid-column: 2; }
   #problems-area { grid-row: 2; grid-column: 1 / 3; }
 }
@@ -89,6 +99,29 @@ dialog h2 { margin: 0; font-size: 16px; }
 .sources a { color: var(--accent); }
 .warnings { color: var(--warn); font-size: 12px; margin: 4px 0 8px; padding-left: 18px; }
 .bad { color: var(--err); }
+/* the skill for AI agents recommended (ai.js): a line under the top bar, and in 新建, which covers it on a first visit */
+:root { --ai-tip: 48px; }  /* its height where it fits one line; ai.js measures it where it wraps */
+h2:focus { outline: none; }
+.button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--accent); border-radius: 8px; padding: 5px 12px; color: var(--accent); background: var(--panel); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.button.primary { background: var(--accent); color: var(--accent-ink); }
+.ai-tip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px 6px 16px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-bottom: 1px solid var(--line); }
+.ai-tip p { margin: 0 auto 0 0; }
+.ai-tip button { background: none; }
+.ai-tip button:hover { background: var(--panel); }
+dialog .ai-tip { flex-wrap: wrap; border: 0; border-radius: 8px; padding: 10px 12px; }
+dialog .ai-tip p { flex: 1 0 100%; }
+#ai-panel { max-width: min(600px, 94vw); }
+.ai-steps { margin: 0; padding-left: 1.4em; }
+.ai-steps > li { margin: 0 0 14px; }
+.ai-steps > li::marker { font-weight: 600; }
+.ai-steps p { margin: 4px 0; }
+.ai-steps dl { margin: 6px 0 0; }
+.ai-steps dt { font-weight: 600; font-size: 13px; }
+.ai-steps dd { margin: 0 0 8px; font-size: 13px; overflow-wrap: anywhere; }
+.ai-steps code { font: 12px ui-monospace, Menlo, monospace; background: var(--soft); border-radius: 4px; padding: 1px 4px; }
+.ai-say { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.ai-say q { flex: 1; quotes: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* 新建: what each start looks like, one chosen, then 新建 */
 #new-panel { width: min(760px, 94vw); max-width: 94vw; }
 #new-panel .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -106,6 +139,19 @@ dialog h2 { margin: 0; font-size: 16px; }
   /* under 16 px a tap on a field zooms an iPhone's page in */
   input, select, textarea { font-size: 16px; }
   input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; }
+}
+@media (pointer: coarse), (max-width: 899px) {
+  .button { min-height: 40px; }
+}
+/* a phone: the sentence, then what to press */
+@media (max-width: 699px) {
+  body > .ai-tip { flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; font-size: 13px; }
+  body > .ai-tip p { flex: 1 0 100%; }
+}
+/* a phone turned has no line to spare: 新建 and 帮助 still say it */
+@media (max-height: 480px) {
+  :root { --ai-tip: 0px; }
+  body > .ai-tip { display: none; }
 }
 @media (max-width: 899px) {
   /* the tabs under the thumb */

@@ -292,6 +292,7 @@ fn the_nine_keys_type_the_users_letters_and_a_key_left_with_none_its_digit() {
     assert_eq!(NineKeyLetters::parse("abc,def"), *NineKeyLetters::standard(), "not eight keys: a phone's");
 }
 
+// @Uat("KB-391")
 #[test]
 fn the_chaizi_command_types_what_opens_it_on_each_keyboard() {
     use youmo_engine::runtime::{im, keyboard as codes};

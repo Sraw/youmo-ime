@@ -44,6 +44,7 @@ impl TypingClock {
 mod tests {
     use super::*;
 
+    // @Uat("KB-350")
     #[test]
     fn a_pick_ends_it_at_once() {
         let mut clock = TypingClock::default();

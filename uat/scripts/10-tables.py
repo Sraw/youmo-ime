@@ -3,7 +3,7 @@ follows its case's 前提/操作/预期."""
 import statistics
 import time
 
-from uat import (Blocked, add_im, block_candidate, case, check, gear, home, script)
+from uat import (Blocked, add_im, block_candidate, case, check, gear, home, reset, script)
 
 
 def word(c):
@@ -378,23 +378,38 @@ def tbl64(d):
 
 @case("TBL-66", base="B0-笔画", mutates="learn", clean=True)
 def tbl66(d):
-    stroke_keys(d, "丨乛一一")
-    stroke_keys(d, ["分词", "一", "一", "丨", "一"])
-    cs = words(d.cands())
+    def split():
+        stroke_keys(d, "丨乛一一")
+        stroke_keys(d, ["分词", "一", "一", "丨", "一"])
+        cs = words(d.cands())
+        d.pick("日王")
+        d.expect_field("日王")
+        return cs
+
+    def in_pinyin():
+        d.clear()
+        d.switch_im("拼音")
+        d.type("riwang")
+        cs = d.cands(want="日王")
+        # pinyin makes 日王 up unlearned as well: only the user's word has 删除
+        menu = d.long_pick("日王")
+        d.back(after=0.6)
+        return cs, menu
+
+    cs = split()
     check(cs[1:2] == ["日王"], f"「日王」不是第二个：{cs[:5]}")
-    d.pick("日王")
-    d.expect_field("日王")
     time.sleep(2)
     d.shot("full", "分词打「日王」上屏，停 2 秒：没有提示条")
     check(not [t for t in d.screen().texts(where="all") if "记住" in t], "停下后有提示条")
-    d.switch_im("拼音")
-    d.type("riwang")
-    cs = d.cands(want="日王")
-    # pinyin makes 日王 up unlearned as well: only the user's word has 删除
-    menu = d.long_pick("日王")
-    d.back(after=0.6)
-    check("删除" in menu, f"riwang 的「日王」不是你的词：菜单 {menu}")
-    return f"拼音 riwang 候选 {cs[:4]}，日王 的菜单有删除"
+    _, menu = in_pinyin()
+    check("删除" not in menu, f"上屏一次「日王」就是你的词了：菜单 {menu}")
+    d.clear()
+    d.switch_im("笔画")
+    again = split()
+    check(again[0] == "日王", f"上屏过一次，「日王」不是第一个：{again[:5]}")
+    cs, menu = in_pinyin()
+    check("删除" in menu, f"上屏两次，riwang 的「日王」不是你的词：菜单 {menu}")
+    return f"拼音 riwang 候选 {cs[:4]}，第二次后 日王 的菜单有删除"
 
 
 @case("TBL-67", base="B0-笔画", mutates=True, clean=True)
@@ -514,6 +529,86 @@ def tbl71(d):
     first = words(d.cands())[:4]
     check(first[0] == "是不是", f"丨乛一'一'丨乛一 的候选 {first}")
     return f"是不是的候选 {first}"
+
+
+def split_keys(parts):
+    # the first strokes of each character, 分词 between them
+    return [k for i, p in enumerate(parts) for k in ([] if i == 0 else ["分词"]) + list(p)]
+
+
+@case("TBL-121", base="B0-笔画", mutates="learn", visual=True)
+def tbl121(d):
+    words_ready(d)
+    typed = split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"])
+    stroke_keys(d, typed)
+    cs = words(d.cands())
+    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」，第一页还有单字")
+    # a sentence goes before the characters, past the bar's end
+    page = words(d.all_cands())[:8]
+    check(cs[0] == "晚上" and any(len(c) == 1 for c in page), f"候选 {page}")
+    d.pick("晚上")
+    left = d.preedit()
+    d.shot("kb", "点「晚上」：留在编码栏里，后面是其余四个字的笔画，候选是接下去的")
+    check(left == "晚上丨乛'丶丶'丨乛'丿乛", f"编码栏 {left}")
+    d.expect_field("")
+    d.pick("回家")
+    d.pick("吃饭")
+    d.expect_field("晚上回家吃饭")
+    d.clear()
+    stroke_keys(d, typed)
+    d.pick("晚上")
+    d.bksp(2)
+    left = d.preedit()
+    check(left == "晚上丨乛'丶丶'丨乛'", f"按两下 ⌫ 后的编码栏 {left}")
+    d.press("重输")
+    d.expect_field("")
+
+
+def tap_code(d, share):
+    # a place along the code row's text, 0 its start: the row holds what is typed alone
+    b = d.code_row().b
+    d.tap((b[0] + int((b[2] - b[0]) * share), (b[1] + b[3]) // 2), after=0.6)
+
+
+@case("TBL-126", base="B0-笔画", mutates="learn", visual=True)
+def tbl126(d):
+    words_ready(d)
+    stroke_keys(d, split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"]))
+    d.pick("晚上")
+    check(d.preedit() == "晚上丨乛'丶丶'丨乛'丿乛", f"编码栏 {d.preedit()}")
+    tap_code(d, 0)
+    cs = words(d.cands())
+    d.shot("kb", "点选好的「晚上」：行放大，光标在它后面，候选第一个是「晚上」")
+    # its emoji may stand among the words
+    check(cs[0] == "晚上" and any(len(c) == 2 and c.isalpha() for c in cs[1:8]), f"候选 {cs[:8]}")
+    other = next(c for c in cs[1:8] if len(c) == 2 and c.isalpha())
+    d.pick(other)
+    check(d.preedit() == f"{other}丨乛'丶丶'丨乛'丿乛", f"换成一样长的后 {d.preedit()}")
+    tap_code(d, 0)
+    d.bksp()
+    d.shot("kb", "退格：选择变回笔画，一笔都没少，光标在它们后面")
+    # the row draws its cursor as a bar while large
+    check(d.preedit().replace("|", "") == "丨乛'丨一'丨乛'丶丶'丨乛'丿乛", f"退格后 {d.preedit()}")
+    d.expect_field("")
+
+
+@case("TBL-122", base="B0-笔画", mutates="learn", clean=True, visual=True)
+def tbl122(d):
+    whole = ["丨乛一", "丨一一", "丨乛丨", "丶丶乛", "丨乛一", "丿乛乛"]
+    known = split_keys(whole)
+    wild = split_keys(whole[:1]) + ["分词", "丨", "通配", "一", "分词"] + split_keys(whole[2:])
+    for keys, what in ((known, "每个字三笔"), (known + ["分词"], "最后多按一下 分词"), (wild, "上 的第二笔 通配")):
+        # what one put in teaches the next
+        if keys is not known:
+            reset(d, "B0-笔画", "text")
+        words_ready(d)
+        stroke_keys(d, keys)
+        cs = words(d.cands())
+        d.shot("kb", f"晚上回家吃饭 {what}：整句第一，「晚上」第二")
+        check(cs[:2] == ["晚上回家吃饭", "晚上"], f"{what} 的候选 {cs[:8]}")
+        d.space()
+        d.expect_field("晚上回家吃饭")
+        d.clear()
 
 
 case("TBL-81", needs="manual:要文字包 v1 和 v2、一份选着 98 版的备份；在真机或手工换包跑")(lambda d: None)

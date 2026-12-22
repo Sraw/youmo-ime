@@ -2,6 +2,7 @@
 """Each check of release-check.py, version.sh and release.sh fails on a bad sample: python3 ios/tools/test_release.py. No
 Xcode build and no account; the samples of a binary are compiled on a Mac alone."""
 import contextlib
+import datetime
 import hashlib
 import importlib.util
 import io
@@ -125,6 +126,40 @@ class AppTest(Case):
         self.assertMiss("App Group", rc.check_entitlements, "K", {}, "g")
         self.assertMiss("get-task-allow", rc.check_entitlements, "K", {groups: ["g"], "get-task-allow": True}, "g")
 
+    def test_the_certificate_and_its_team(self):
+        said = "Authority=Apple Distribution: X (T1)\nAuthority=Apple Root CA\nTeamIdentifier=T1\n"
+        for team in ["T1", None, ""]:
+            self.assertEqual(self.misses(rc.check_signature, "K", said, team), [])
+        self.assertMiss("another than the config's", rc.check_signature, "K", said, "T2")
+        self.assertMiss("not signed with an Apple Distribution", rc.check_signature, "K", said.replace("Distribution", "Development"), "T1")
+        self.assertMiss("for no team", rc.check_signature, "K", "Signature=adhoc\nTeamIdentifier=not set\n", None)
+        self.assertNotIn("T1", "".join(self.misses(rc.check_signature, "K", said, "T2")), "the log names no team")
+
+    def test_the_profile(self):
+        now = datetime.datetime(2026, 12, 22)
+        good = {"ExpirationDate": now + datetime.timedelta(days=1), "TeamIdentifier": ["T1"]}
+        self.assertEqual(self.misses(rc.check_profile, "K", good, "T1", now), [])
+        for bad, said in [({"ExpirationDate": now}, "has expired"), ({"ProvisionedDevices": ["d"]}, "not the App Store's"),
+                          ({"ProvisionsAllDevices": True}, "not the App Store's"), ({"TeamIdentifier": ["T2"]}, "another than the config's"),
+                          ({"TeamIdentifier": []}, "of no team")]:
+            self.assertMiss(said, rc.check_profile, "K", {**good, **bad}, "T1", now)
+        self.assertMiss("has expired", rc.check_profile, "K", {"TeamIdentifier": ["T1"]}, "T1", now)
+
+    @unittest.skipUnless(sys.platform == "darwin", "codesign")
+    def test_an_app_signed_for_no_one(self):
+        import plistlib
+        app = self.dir / "Youmo.app"
+        app.mkdir()
+        (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "a", "CFBundleIdentifier": "x.y"}))
+        shutil.copy("/usr/bin/true", app / "a")
+        subprocess.run(["codesign", "--force", "--sign", "-", app], check=True, capture_output=True)
+        found = self.misses(rc.check_signed, app, "T1")
+        self.assertFalse(any("does not verify" in m for m in found), found)
+        for said in ["Apple Distribution", "for no team", "no provisioning profile"]:
+            self.assertTrue(any(said in m for m in found), found)
+        (app / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "a"}))
+        self.assertMiss("does not verify", rc.check_signed, app, "T1")
+
     def test_no_app_is_a_miss(self):
         self.assertMiss("no app at", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
         (self.dir / "Youmo.app").mkdir()
@@ -188,7 +223,7 @@ class AppTest(Case):
         self.assertMiss("not arm64 alone", rc.check_binary, "K", built("iphonesimulator", "x86_64-apple-ios15.0-simulator"))
 
 
-class ScriptTest(Case):
+class ScriptCase(Case):
     """release.sh and version.sh in a repository of their own, xcrun a stub that writes down what it is asked."""
 
     def setUp(self):
@@ -235,6 +270,8 @@ class ScriptTest(Case):
         self.assertIn(part, said)
         self.assertFalse((self.dir / "asked").exists(), "nothing asked of Apple")
 
+
+class ScriptTest(ScriptCase):
     def test_version(self):
         version = '. ios/tools/version.sh; echo "$YOUMO_VERSION $YOUMO_BUILD"'
         self.assertEqual(self.sh(version), (0, "1.2.3 10115.0\n"))
@@ -320,10 +357,11 @@ class ScriptTest(Case):
         # sign failed at Apple's validation: no note
         self.assertStops("no .ipa that passed", upload)
         note = self.ipa.with_suffix(".ipa.signed")
-        note.write_text(f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'signed').hexdigest()}\n")
+        note.write_text(f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'signed').hexdigest()} ios-v1.2.3-10115.0\n")
         self.ipa.write_text("another")
         self.assertStops("not the .ipa signed at this commit", upload)
         self.ipa.write_text("signed")
+        self.assertStops("not the .ipa signed at this commit as ios-v1.2.3-10115.1", upload, BUILD="1")
         self.commit()
         self.assertStops("not the .ipa signed at this commit", upload)
         self.git("reset", "-q", "--soft", "HEAD~1")
@@ -336,6 +374,122 @@ class ScriptTest(Case):
         self.git("push", "-q", "origin", tag)
         self.assertEqual(self.sh(upload)[0], 0)
         self.assertIn("altool --upload-package", (self.dir / "asked").read_text())
+
+
+class SignTest(ScriptCase):
+    """sign with everything it calls a stub: Gradle, Xcode, codesign, the checks, and a `security` whose search list and
+    keychains are files of the test's. FAIL names the subcommand that fails."""
+
+    def setUp(self):
+        super().setUp()
+        self.file("distribution.cer", "c")
+        self.file("distribution.key", "k")
+        self.tag = "ios-v1.2.3-10115.0"
+        for name, text in [("ios/tools/build.sh", "mkdir -p ios/build/engine; touch ios/build/engine/charlevels.data"),
+                           ("ios/tools/release-check.py", None), ("app/packs.properties", "text.version=1"),
+                           ("ios/App/Youmo.entitlements", "$(YOUMO_APP_GROUP)"),
+                           ("ios/Keyboard/YoumoKeyboard.entitlements", "$(YOUMO_APP_GROUP)")]:
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("print('checked')\n" if text is None else f"#!/bin/bash\n{text}\n" if name.endswith(".sh") else text + "\n")
+            path.chmod(0o755)
+        (self.repo / ".gitignore").write_text("build/\n")
+        self.commit()
+        self.git("tag", self.tag)
+        packs = self.repo / "app/build/packs"
+        packs.mkdir(parents=True)
+        (packs / "youmo-text-ios-v1.youmopack").write_text("p")
+        (packs / "youmo-text-ios-v1.json").write_text('{"releaseKey": true}')
+        self.list = self.file("list", "")
+        self.login = f"{self.dir}/log in.keychain-db"
+        self.lists(self.login)
+        for name, script in {
+            "codesign": "true", "gradle": '[ -z "${DURING:-}" ] || eval "$DURING"', "xcrun": f'echo "$@" >> "{self.dir}/asked"',
+            "xcodebuild": """if [ "$1" = archive ]; then
+                app=ios/build/release/Youmo.xcarchive/Products/Applications/Youmo.app
+                mkdir -p $app/PlugIns/YoumoKeyboard.appex
+                for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
+              else printf ipa > ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
+            "security": """cmd=$1; what=$cmd
+              if [ $cmd = list-keychains ] && [ "${4:-}" = -s ]; then what=restore; [ -z "$(ls "$T"/keys 2>/dev/null)" ] || what=add; fi
+              echo "$what" >> "$T/calls"
+              if [ "${FAIL:-}" = "$what" ]; then exit 1; fi
+              case $what in
+                list-keychains) [ -n "${EMPTY:-}" ] || sed 's/.*/    "&"/' "$T/list" ;;
+                restore|add) shift 4; : > "$T/list"; for k in "$@"; do echo "$k" >> "$T/list"; done ;;
+                create-keychain) echo key > "$4"; mkdir -p "$T/keys"; echo "$4" > "$T/keys/made" ;;
+                delete-keychain) rm -f "$2" "$T/keys/made" ;;
+                find-identity) echo "1) Apple Distribution" ;;
+              esac"""}.items():
+            path = self.dir / "bin" / name
+            path.write_text(f'#!/bin/bash\nT="{self.dir}"\n{script}\n')
+            path.chmod(0o755)
+        (self.dir / "tmp").mkdir()
+
+    def lists(self, *names):
+        self.list.write_text("".join(n + "\n" for n in names))
+
+    def sign(self, **env):
+        return self.sh(f"ios/tools/release.sh sign {self.config}", GRADLE="gradle", TMPDIR=f"{self.dir}/tmp", **env)
+
+    def assertCleared(self):
+        self.assertEqual(self.list.read_text(), self.login + "\n")
+        self.assertEqual([str(p) for p in (self.dir / "tmp").rglob("*.keychain-db")], [], "the key left on disk")
+
+    def note(self):
+        return self.ipa.with_suffix(".ipa.signed")
+
+    def test_signed_and_put_back(self):
+        code, said = self.sign()
+        self.assertEqual(code, 0, said)
+        self.assertCleared()
+        self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'ipa').hexdigest()} {self.tag}\n")
+        self.assertNotIn("authentication", (self.dir / "export").read_text(), "nothing asked of Apple")
+        self.assertIn("add", (self.dir / "calls").read_text().split())
+
+    # M1: a list that cannot be read was put back empty, the login keychain gone from it
+    def test_a_search_list_that_cannot_be_read(self):
+        for env in [{"FAIL": "list-keychains"}, {"EMPTY": "1"}]:
+            (self.dir / "calls").unlink(missing_ok=True)
+            code, said = self.sign(**env)
+            self.assertNotEqual(code, 0)
+            self.assertIn("the keychain search list cannot be read", said)
+            self.assertCleared()
+            self.assertEqual((self.dir / "calls").read_text().split(), ["list-keychains"])
+            self.assertFalse(self.note().exists())
+
+    # M2: the trap ended at the list that could not be put back, before the keychain with the key was deleted
+    def test_a_search_list_that_cannot_be_put_back(self):
+        code, said = self.sign(FAIL="restore")
+        self.assertEqual([str(p) for p in (self.dir / "tmp").rglob("*.keychain-db")], [], "the key left on disk")
+        self.assertIn(f"was not put back; it was: {self.login}", said)
+
+    def test_each_step_that_fails(self):
+        for step in ["create-keychain", "unlock-keychain", "import", "set-key-partition-list", "add", "find-identity", "delete-keychain"]:
+            with self.subTest(step):
+                code, said = self.sign(FAIL=step)
+                self.assertEqual(code == 0, step == "delete-keychain", said)
+                self.assertCleared()
+                shutil.rmtree(self.dir / "keys", ignore_errors=True)
+
+    def test_a_keychain_a_killed_run_left(self):
+        left = self.dir / "tmp/tmp.x/youmo-ios.keychain-db"
+        left.parent.mkdir()
+        left.write_text("key")
+        self.lists(str(left), self.login)
+        code, said = self.sign()
+        self.assertEqual(code, 0, said)
+        self.assertCleared()
+        self.assertFalse(left.parent.exists())
+
+    def test_the_source_changed_during_the_build(self):
+        for during in ["echo x > new", "echo x >> app/packs.properties", "git -c user.name=t -c user.email=t@t commit -q --allow-empty -m x"]:
+            code, said = self.sign(DURING=during)
+            self.assertNotEqual(code, 0, during)
+            self.assertIn("the source changed during the build", said)
+            self.assertFalse(self.note().exists())
+            self.git("reset", "-q", "--hard", self.tag)
+            self.git("clean", "-qf")
 
 
 if __name__ == "__main__":

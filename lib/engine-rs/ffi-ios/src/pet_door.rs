@@ -832,6 +832,7 @@ mod tests {
         assert!(!p.key("left".into(), 20));
     }
 
+    // @Uat("MN-65")
     #[test]
     fn a_corner_pet_sits_on_the_keys_and_takes_no_touch_till_a_gesture_is_set() {
         let p = pet("keyboard", true, "", "");
@@ -852,6 +853,7 @@ mod tests {
         assert_eq!(up, PetUp { played: true, command: Some("emoji".into()), ..PetUp::default() });
     }
 
+    // @Uat("MN-66")
     #[test]
     fn standing_above_it_goes_to_a_bar_end_and_is_dragged_to_the_other() {
         let p = pet("above", true, "", "");
@@ -907,6 +909,7 @@ mod tests {
         types(11_100);
     }
 
+    // @Uat("MN-66")
     #[test]
     fn not_let_above_it_stays_at_the_bar_end_undragged() {
         let p = pet("above", false, "", "");
@@ -931,6 +934,7 @@ mod tests {
         assert_eq!(pet_triggers::of(key_of("text:……")), Some(youmo_scene::pet::Trigger::Typing));
     }
 
+    // @Uat("MN-74")
     #[test]
     fn a_screen_reader_moves_one_standing_above_from_end_to_end() {
         let p = pet("above", true, "@1\ndouble\tpaste", "");
@@ -960,6 +964,7 @@ mod tests {
         assert_eq!(p.reader().place.unwrap().across, "right");
     }
 
+    // @Uat("MN-74", "MN-75")
     #[test]
     fn a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing() {
         let p = pet("keyboard", true, "@1\ntap\tcopy\nswipe\temoji", "");
@@ -987,6 +992,7 @@ mod tests {
         assert_eq!(pet("keyboard", true, "", "").reader(), quiet);
     }
 
+    // @Uat("MN-76")
     #[test]
     fn dragged_places_are_forgotten_but_a_newer_versions_kept() {
         let p = pet("above", true, "", "");

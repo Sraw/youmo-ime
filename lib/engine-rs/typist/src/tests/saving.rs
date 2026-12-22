@@ -235,6 +235,7 @@ fn a_revert_whose_plan_or_copy_does_not_read_as_an_engine_starts_is_given_up() {
     }
 }
 
+// @Uat("WD-46")
 #[test]
 fn a_restore_finished_by_a_later_write_is_not_the_next_ones_first_try() {
     let (p, user, backup) = with_backup("finished-later");

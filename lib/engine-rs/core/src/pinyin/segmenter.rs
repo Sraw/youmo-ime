@@ -285,6 +285,7 @@ mod tests {
             .collect()
     }
 
+    // @Uat("PY-179")
     #[test]
     fn without_initials_alone_only_the_last_key_reads_as_one() {
         let on = PinyinSegmenter::new();

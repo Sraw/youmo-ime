@@ -23,11 +23,11 @@ use youmo_engine::stroke::{
 };
 use youmo_engine::text::{Text, u16s};
 
-fn ms(sorted: &[i64], p: usize) -> f64 {
+pub fn ms(sorted: &[i64], p: usize) -> f64 {
     percentile(sorted, p).unwrap_or(0) as f64 / 1000.0
 }
 
-fn micros(from: Instant) -> i64 {
+pub fn micros(from: Instant) -> i64 {
     from.elapsed().as_micros() as i64
 }
 
@@ -323,7 +323,7 @@ fn report(chars: &[Char], words: &[Word], micros: &[i64], skipped: usize) {
 }
 
 /// 笔画 as the app makes it, learning nothing.
-fn session<'s>(
+pub fn session<'s>(
     data: Data,
     index: &'static WordIndex<'static, 'static>,
     words: &'s engine::Words,
@@ -350,6 +350,9 @@ fn session<'s>(
         clock: Clock::shared(),
         added_texts: Box::new(Vec::new),
         added_changes: Box::new(|| 0),
+        emoji: Box::new(|_| Vec::new()),
+        symbols: Box::new(|_| Vec::new()),
+        phrases: Box::new(|_| Vec::new()),
     };
     StrokeSession::new(parts, None)
 }

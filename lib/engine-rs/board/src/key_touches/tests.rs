@@ -195,6 +195,7 @@ fn two_thumbs(glide: bool, gestures: bool) {
     assert_eq!(b.touches.wake_at(), NEVER);
 }
 
+// @Uat("KB-451")
 #[test]
 fn two_fingers_swiped_together_run_their_command_and_type_nothing() {
     for (gestures, took) in [(true, "two filter_kind"), (false, "")] {
@@ -444,6 +445,7 @@ fn strokes_drawn_while_typing() {
     assert_eq!(draw(2.5, 2.5, 200.0), "d BubbleCommand(\"select_all\"); d Command(\"select_all\")");
 }
 
+// @Uat("KB-450")
 #[test]
 fn a_line_drawn_is_a_tone_where_the_filter_is_by_tones() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
@@ -714,6 +716,7 @@ fn a_tap_whose_lift_came_late_is_a_tap() {
     assert_eq!(b.touches.wake_at(), NEVER);
 }
 
+// @Uat("KB-42", "KB-101")
 #[test]
 fn a_stroke_starts_12_dp_on_whatever_the_keys_width() {
     let mut b = Board::new(&["a", "s"]);
@@ -806,6 +809,7 @@ fn fast_taps_down_the_column_drifting_toward_the_next_key_stay_taps() {
     }
 }
 
+// @Uat("KB-101")
 #[test]
 fn a_fast_short_stroke_waits_for_what_comes_next() {
     // nothing after it: sent once its wait is over, not before
@@ -836,6 +840,7 @@ fn a_fast_short_stroke_waits_for_what_comes_next() {
     assert_eq!(b.typed_now(), "stroke s; backspace");
 }
 
+// @Uat("T9-101")
 #[test]
 fn on_low_a_quick_stroke_past_its_lift_is_sent_at_once() {
     // 低 is 0.8 of the key, past a quick stroke's 0.75: a drift that short is a tap already, so nothing is held
@@ -913,6 +918,7 @@ fn a_fast_short_stroke_as_another_finger_lands_off_the_letters_goes_on() {
     assert_eq!(b.typed_now(), "stroke s");
 }
 
+// @Uat("T9-101")
 #[test]
 fn fast_short_strokes_one_after_another_stay_strokes() {
     // 笔画筛选 drawn at speed: each 40 dp in 100 ms, the next down on a letter soon after the last lift
@@ -929,6 +935,7 @@ fn fast_short_strokes_one_after_another_stay_strokes() {
     }
 }
 
+// @Uat("T9-101")
 #[test]
 fn what_the_next_touch_turns_out_to_be_tells_a_held_stroke() {
     // taps alone, 60 ms down, 40 ms apart
@@ -982,6 +989,7 @@ fn a_resize_under_a_held_popup_types_nothing() {
     assert_eq!(b.typed_now(), "");
 }
 
+// @Uat("T9-101")
 #[test]
 fn a_cancel_drops_a_held_stroke() {
     let mut b = column();
@@ -1174,6 +1182,7 @@ fn space_keeps_its_swipes_while_typing() {
     assert!(b.took().contains("space Menu { command: \"edit_menu\""));
 }
 
+// @Uat("KB-350")
 #[test]
 fn right_after_a_pick_a_swipe_runs() {
     let mut b = Board::new(&["a", "s", "d", "space"]);
@@ -1430,6 +1439,7 @@ fn across_under_a_long_press_popup_is_the_popups() {
     assert_eq!(b.took(), "a Long; a PopupMove(145.0, 75.0); a PopupUp { cancelled: false }");
 }
 
+// @Uat("KB-375")
 #[test]
 fn right_alone_on_keeps_the_bubble_past_a_keys_width() {
     let mut b = sideways(true);

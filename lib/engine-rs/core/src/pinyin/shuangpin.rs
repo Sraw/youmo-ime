@@ -736,6 +736,7 @@ pub(crate) mod tests {
         assert!(edges(&g, 2).iter().any(|e| e.starts_with("Partial:3:")));
     }
 
+    // @Uat("PY-179")
     #[test]
     fn without_initials_alone_no_key_reads_alone_but_the_last() {
         let scheme = ShuangpinScheme::named("XIAOHE").unwrap();

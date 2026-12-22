@@ -619,6 +619,7 @@ pub fn put_shortcuts(slots: &mut SwipeSlots, shortcuts: &KeyShortcuts, shortcut_
 mod tests {
     use super::*;
 
+    // @Uat("KB-393")
     #[test]
     fn every_command_is_read_back_as_stored() {
         for (command, key, _) in KeyCommand::ALL {

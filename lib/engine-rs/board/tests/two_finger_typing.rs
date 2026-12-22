@@ -227,6 +227,7 @@ fn sentences() -> Vec<String> {
     english.chain(pinyin).collect()
 }
 
+// @Uat("KB-453")
 #[test]
 fn fast_two_thumb_typing_is_never_a_two_finger_swipe() {
     let text = sentences();

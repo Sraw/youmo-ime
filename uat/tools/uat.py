@@ -21,6 +21,8 @@
                                    --voice-fun: the enhanced voice pack (:app:packVoiceFunPack) in the voice slot
   uat.py mark <run> <id> 通过|失败 [note]
   uat.py list [--areas …]          the registered cases, their group and kind
+  uat.py counts [--gaps PLATFORM]  the cases counted (README's lines), what is the shared code's and what each platform has
+                                   shown of its own part; the marks checked against the tests; --gaps: what it has not
   uat.py platforms                 the cases on Android alone that could be tagged for iOS and HarmonyOS too
 
 Cases live in uat/scripts/<file stem>.py (one per uat/*.md); the .md stays the source of truth:
@@ -36,6 +38,7 @@ Output is kept short on purpose (counts and paths): an agent reading it re-reads
 import argparse
 import ast
 import datetime
+import fnmatch
 import glob
 import hashlib
 import importlib.util
@@ -152,7 +155,7 @@ GB = 1 << 30
 RESERVE = 2 * GB
 HEAVY_JOB = 7 * GB
 EMU_BUDGET = int(float(os.environ.get("UAT_EMU_GB", "5")) * GB)
-HEAVY_SLOTS = "/private/tmp/claude-501/youmo-heavy"
+HEAVY_SLOTS = f"/private/tmp/claude-{os.getuid()}/youmo-heavy"
 
 
 def device_count(free, heavy_jobs, budget=EMU_BUDGET, cap=None, ports=16):
@@ -311,6 +314,10 @@ def platforms_of(tag):
     return names
 
 
+# in a case's heading after its priority: its 预期 is decided whole by code all three platforms run, and tested there
+SHARED_MARK = "[共用]"
+HEAD_RE = re.compile(r"### (\S+) \[(P\d)\] (?:(\[共用\]) )?(.*)")
+
 CASES = {}
 
 
@@ -406,12 +413,12 @@ def parse_md(path):
     """{id: (title, base text, expected text, whether it has a **JVM** line)} from a uat/*.md"""
     out, cur = {}, None
     for line in open(path, encoding="utf-8"):
-        m = re.match(r"### (\S+) \[P\d\] (.*)", line)
+        m = HEAD_RE.match(line)
         if m:
             cur = m.group(1)
             if cur in out:
                 raise ValueError(f"{path}: case {cur} written twice")
-            out[cur] = [m.group(2).strip(), "", "", False]
+            out[cur] = [m.group(4).strip(), "", "", False]
         elif cur and line.startswith("- **前提**"):
             out[cur][1] = line.split("：", 1)[-1].strip()
         elif cur and line.startswith("- **预期**"):
@@ -3901,6 +3908,30 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
+# a checkout of this repo or another project's under a home directory, a session's temporary directory (named after the
+# directory it runs in, so after the user), Python's own, any other home; files/home/… is a path in the app
+_STOP = r"\s`'\"，；：。、（）()"
+_END = rf"(?=[/{_STOP}]|$)"
+LOCAL_PATHS = [(re.compile(rf"(?:(?<![\w.-])(?:/Users|/home)/[^/{_STOP}]+|~)/workspace/youmo-(?:ime[^/{_STOP}]*|050(?:/merge)?)(?:/|(?=[{_STOP}]|$))"), ""),
+               (re.compile(rf"(?:/private)?/tmp/claude-\d+/(?:[^/{_STOP}]+/)*scratchpad{_END}"), "<tmp>"),
+               (re.compile(rf"(?:/private)?/tmp/claude-\d+(?:/-[^/{_STOP}]+)?(?:/[0-9a-f]{{8}}-[0-9a-f-]{{27}})?{_END}"), "<tmp>"),
+               (re.compile(rf"(?:/private)?/var/folders/[^/{_STOP}]+/[^/{_STOP}]+(?:/[TC0])?{_END}"), "<tmp>"),
+               (re.compile(rf"(?<![\w.-])(?:/Users|/home)/[^/{_STOP}]+"), "~")]
+
+
+def no_local_paths(text):
+    """[text] as a record in git may have it: paths from the repo's root, none that names this machine's user or directories"""
+    text = text.replace(REPO + os.sep, "")
+    for pattern, by in LOCAL_PATHS:
+        text = pattern.sub(by, text)
+    return text
+
+
+def write_record(path, text):
+    """a run's file under uat/runs, which is committed"""
+    write_atomic(path, no_local_paths(text))
+
+
 class Run:
     """one run per date and version: a rerun of some cases replaces only their results and shots"""
 
@@ -4320,7 +4351,7 @@ def write_results(run, cases, version, ports, wall, sheets, voice=True):
              f"- 图：`dev/uat-out/{run.name}/`（{len(sheets)} 张拼图）；待看图的看过拼图后用 `uat.py mark` 改",
              ""] + table(run.results)
     run.save()
-    write_atomic(p, "\n".join(lines) + "\n")
+    write_record(p, "\n".join(lines) + "\n")
     return p
 
 
@@ -4343,7 +4374,7 @@ def mark(run_name, cid, state, note):
     here = sum(1 for v in res.values() if v[0] != "在别处跑")
     head = [re.sub(r"共 \d+ 条：.*", lambda m: f"共 {here} 条：" + counts_text(res), ln) if ln.startswith("- 跑法：") else ln
             for ln in head]
-    write_atomic(p, "\n".join(head + table(res)) + "\n")
+    write_record(p, "\n".join(head + table(res)) + "\n")
     print(f"{cid} {state}")
 
 
@@ -4403,9 +4434,10 @@ def matrix_cell(c, p, res):
     return v[0], (cell + f"：{v[1]}" if v[0] in ("失败", "阻塞", "跳过") and v[1] else cell), v[1]
 
 
-def matrix(cases, runs, name):
+def matrix(cases, runs, name, told=()):
     """the cases tagged for more than Android, × platform, from one run per platform (run dirs holding results.json):
-    uat/runs/<name>.md, and dev/uat-out/<name>/matrix.tsv a line per case and platform"""
+    uat/runs/<name>.md ([told], parity_lines, ahead of them), and dev/uat-out/<name>/matrix.tsv a line per case and
+    platform"""
     by = {}
     for r in runs:
         p = run_platform(r)
@@ -4428,13 +4460,15 @@ def matrix(cases, runs, name):
         r = os.path.abspath(r)
         where = os.path.relpath(r, REPO) if r.startswith(REPO + os.sep) else r.replace(os.path.expanduser("~"), "~", 1)
         head.append(f"- {label}：`{where}/results.json`；" + ("，".join(f"{k} {v}" for k, v in sorted(tally.items())) or "无"))
+    if told:
+        head += ["", *told]
     head += ["", f"标了不止 Android 的用例 {len(rows)} 条；「—」是这个平台不跑（没标）。", "",
              "| 编号 | " + " | ".join(PLATFORMS.values()) + " |", "|---" * (len(PLATFORMS) + 1) + "|"]
     for c in rows:
         head.append(f"| {c.id} | " + " | ".join(cells[(c.id, p)][1].replace("|", "/").replace(chr(10), " ")
                                                 for p in PLATFORMS) + " |")
     md = os.path.join(UAT, "runs", f"{name}.md")
-    write_atomic(md, "\n".join(head) + "\n")
+    write_record(md, "\n".join(head) + "\n")
     out = os.path.join(OUT, name)
     os.makedirs(out, exist_ok=True)
     tsv = os.path.join(out, "matrix.tsv")
@@ -4464,7 +4498,10 @@ def cmd_matrix(a):
     if missing:
         sys.exit(f"no results.json in {', '.join(missing)}")
     ver = subprocess.run(["git", "-C", REPO, "describe", "--tags"], capture_output=True, text=True).stdout.strip() or "unknown"
-    md, tsv = matrix(CASES.values(), runs, a.name or f"{datetime.date.today().isoformat()}-matrix-{ver}")
+    priority, _ = md_index()
+    par, _, _ = platforms_now()
+    md, tsv = matrix(CASES.values(), runs, a.name or f"{datetime.date.today().isoformat()}-matrix-{ver}",
+                     parity_lines(par, priority))
     print(f"matrix {os.path.relpath(md, REPO)}")
     print(f"tsv {os.path.relpath(tsv, REPO)}")
 
@@ -5429,7 +5466,7 @@ def cmd_jvm(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) and not problems else 1
 
@@ -5507,7 +5544,7 @@ def cmd_harmony_unit(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) else 1
 
@@ -5555,7 +5592,7 @@ def cmd_ios_unit(a):
              "| 编号 | 结果 | 测试 |", "|---|---|---|"]
     lines += [f"| {cid} | {st} | {seen.replace('|', '/').replace(chr(10), ' ')} |" for cid, (st, seen) in rec.items()]
     path = os.path.join(REPO, "uat", "runs", name + ".md")
-    write_atomic(path, "\n".join(lines) + "\n")
+    write_record(path, "\n".join(lines) + "\n")
     print(f"{len(rec)} cases: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f"; {os.path.relpath(path, REPO)}")
     return 0 if all(st == "通过" for st, _ in rec.values()) else 1
 
@@ -5787,7 +5824,154 @@ def counts_line(n):
             f"在别处跑 {elsewhere} 条（" + "、".join(f"{v} {n[k]}" for k, v in ELSEWHERE.items()) + "）。")
 
 
+# the crates of lib/engine-rs every platform runs (voice: every one with voice typing), dict, which compiles the data all
+# of them read, and replay, which feeds recorded keys and touches to the board
+SHARED_CRATES = ("backup", "board", "core", "dict", "host", "kernel", "pack", "replay", "scene", "settings", "voice", "zip")
+# the others, the doors to the shared code and what only HarmonyOS and iPhone put over it, and the platforms they are
+# under: a test in them never reaches the platform's own code, so it is told apart and shows no platform's part
+DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("harmony",), "ffi-ios": ("ios",),
+              "typist": ("harmony", "ios"), "themes": ("harmony", "ios"), "kept": ("harmony", "ios")}
+REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
+PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
+ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
+
+
+def crate_problems(root):
+    """the crates under [root] with an @Uat test that neither SHARED_CRATES nor DOOR_CRATES places"""
+    return [f"lib/engine-rs/{c}: has @Uat tests but is in neither SHARED_CRATES nor DOOR_CRATES (uat.py)"
+            for c in sorted(os.listdir(root)) if c not in SHARED_CRATES and c not in DOOR_CRATES and c != "target"
+            and os.path.isdir(os.path.join(root, c)) and cargo_uat_tests([os.path.join(root, c)])]
+
+
+def tests_by_side():
+    """{"shared", or a platform: {the ids its tests' @Uat carry}}: shared are the tests of SHARED_CRATES and the engine
+    replay (the Rust engine and host on the app's data), a platform's those of its own code, "door" {platform: those of the
+    DOOR_CRATES under it}"""
+    crates = CARGO_ROOTS[0]
+    side = {"shared": set(uat_tests([REPLAY_ROOT])), "android": set(uat_tests([r for r in JVM_ROOTS if r != REPLAY_ROOT])),
+            "harmony": set(harmony_uat_tests(HARMONY_UAT_ROOTS)), "ios": set(ios_uat_tests(IOS_UAT_ROOTS))}
+    side["shared"] |= set(cargo_uat_tests([os.path.join(crates, c) for c in SHARED_CRATES]))
+    side["door"] = {p: set(cargo_uat_tests([os.path.join(crates, c) for c, on in DOOR_CRATES.items() if p in on]))
+                    for p in PLATFORMS}
+    return side
+
+
+def read_absent(path, ids):
+    """({platform: {id: why}}, problems) from uat/platforms.tsv: a line's platforms, its cases (ids, or a * pattern) and
+    why those platforms have no such feature; the first line to name a case gives the why"""
+    absent, problems = {p: {} for p in PLATFORMS}, []
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        line = line.rstrip("\n")
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) != 3 or not parts[2]:
+            problems.append(f"platforms.tsv:{n}: not platforms, cases and why, a tab between")
+            continue
+        platforms, cases, why = parts
+        unknown = [p for p in platforms.split(",") if p not in PLATFORMS]
+        if unknown:
+            problems.append(f"platforms.tsv:{n}: no platform {'、'.join(unknown)}")
+            continue
+        for pattern in cases.split():
+            found = fnmatch.filter(ids, pattern)
+            if not found:
+                problems.append(f"platforms.tsv:{n}: {pattern} is no case")
+            for cid in found:
+                for p in platforms.split(","):
+                    absent[p].setdefault(cid, why)
+    return absent, problems
+
+
+def scripted_on(c, p):
+    """whether case [c]'s script runs on platform [p] and checks it there: not one by hand, nor one its tests assert"""
+    kinds = kinds_of(c.needs)
+    if p not in c.platforms or {"skip", "block", "manual"} & set(kinds):
+        return False
+    where = place(c.needs)
+    if where == "release":
+        return "scripted" in kinds
+    return where in {"android": ("device", "voice", "voicefun", "novoice"), "harmony": ("device", "harmony"),
+                     "ios": ("device", "ios")}[p]
+
+
+def parity(cases, priority, marked, absent, side):
+    """(what counts tells of the platforms, problems). A case [marked] 共用 is the shared code's whole and must have a test
+    there; any other leaves each platform its own part to show: every platform where it says none (platforms= is android
+    alone), else those it names, but for the ones in [absent], which lack the feature. Shown: a test of the platform's own
+    code carries its @Uat, or its script runs there; "door": not shown, but a test of the doors to the shared code carries it. "rule": the ones not marked whose rule the shared code's tests assert, the
+    platforms' own parts still to show. {"shared": ids, "rule": ids, platform: {"own": ids, "shown": ids, "door": ids,
+    "absent": ids}}"""
+    out = {"shared": set(), "rule": set(), **{p: {k: set() for k in ("own", "shown", "door", "absent")} for p in PLATFORMS}}
+    problems = []
+    for c in cases:
+        if c.id in marked:
+            out["shared"].add(c.id)
+            if c.id not in side["shared"]:
+                problems.append(f"{c.id}: {SHARED_MARK} but no test of the shared Rust carries its @Uat (SHARED_CRATES, "
+                                "or the replay :lib:ime-eval:uatTest)")
+            lacking = [p for p in PLATFORMS if c.id in absent[p]]
+            if len(lacking) > 1:
+                problems.append(f"{c.id}: {SHARED_MARK} but platforms.tsv says {'、'.join(lacking)} have no such feature: "
+                                "one platform's alone")
+            continue
+        if c.id in side["shared"]:
+            out["rule"].add(c.id)
+        for p in PLATFORMS if c.platforms == ("android",) else c.platforms:
+            if c.id in absent[p]:
+                out[p]["absent"].add(c.id)
+                if len(c.platforms) > 1:
+                    problems.append(f"{c.id}: platforms= has {p}, which platforms.tsv says has no such feature")
+                continue
+            out[p]["own"].add(c.id)
+            if c.id in side[p] or scripted_on(c, p):
+                out[p]["shown"].add(c.id)
+            elif c.id in side["door"][p]:
+                out[p]["door"].add(c.id)
+    return out, problems
+
+
+def parity_lines(par, priority):
+    """the README's lines of the platforms' counts, P0 apart"""
+    def n(ids):
+        return f"{len(ids)}（P0 {sum(priority.get(i) == "P0" for i in ids)}）"
+    lines = [f"共用 {n(par["shared"])}：预期全由三个平台都跑的 Rust 代码定，那里有测试断言，每个平台不用再各验一遍。"
+             f"规则共用、平台各有一段 {n(par["rule"])}：规则也在那里断言，平台只差自己那一段（点按、输入框、页面），算在下表里。", "",
+             "| 平台自己的那部分 | 该有的 | 已断言 | 还缺 | 还缺里只测了接口的 | 没有这个功能 |", "|---|---|---|---|---|---|"]
+    for p, name in PLATFORM_NAMES.items():
+        own, shown = par[p]["own"], par[p]["shown"]
+        lines.append(f"| {name} | {n(own)} | {n(shown)} | {n(own - shown)} | {n(par[p]['door'])} | {n(par[p]['absent'])} |")
+    lines += ["", "| 安卓和它都该有的 | 条数 | 安卓已断言 | 它已断言 |", "|---|---|---|---|"]
+    for p, name in PLATFORM_NAMES.items():
+        if p != "android":
+            both = par["android"]["own"] & par[p]["own"]
+            lines.append(f"| {name} | {n(both)} | {n(both & par['android']['shown'])} | {n(both & par[p]['shown'])} |")
+    return lines
+
+
 CASES_RE = re.compile(r"\d\d-.*\.md$")
+
+
+def shared_marked():
+    """the ids whose heading in a uat/*.md carries SHARED_MARK"""
+    out = set()
+    for f in sorted(os.listdir(UAT)):
+        if CASES_RE.match(f):
+            for line in open(os.path.join(UAT, f), encoding="utf-8"):
+                m = HEAD_RE.match(line)
+                if m and m.group(3):
+                    out.add(m.group(1))
+                elif line.startswith("### ") and SHARED_MARK in line:
+                    raise ValueError(f"{f}: {SHARED_MARK} goes right after the priority: {line.strip()}")
+    return out
+
+
+def platforms_now():
+    """(parity's counts, the absent, the problems) of the scripts, uat/*.md and tests as they stand"""
+    priority, _ = md_index()
+    absent, problems = read_absent(ABSENT_FILE, list(CASES))
+    par, more = parity(CASES.values(), priority, shared_marked(), absent, tests_by_side())
+    return par, absent, problems + more + crate_problems(CARGO_ROOTS[0])
 
 
 def md_index():
@@ -5821,16 +6005,23 @@ def cmd_counts(a):
     texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
     problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
+    par, _, more = platforms_now()
+    problems += more
+    if a.gaps:
+        for cid in sorted(par[a.gaps]["own"] - par[a.gaps]["shown"], key=lambda i: (priority.get(i, ""), by_id(i))):
+            print(priority.get(cid), cid, CASES[cid].title + ("（只测了接口）" if cid in par[a.gaps]["door"] else ""))
+        return 0
     line = counts_line(n)
-    print(line)
+    told = parity_lines(par, priority)
+    print("\n".join([line, "", *told]))
     untagged = untagged_rust_tests(cases, lines, found, rust)
     print(f"note: {sum(map(len, untagged.values()))} Rust tests named by jvm cases without the case's // @Uat, so uat.py jvm "
           f"does not read them: {'、'.join(untagged)}")
     for p in problems:
         print("problem:", p)
     readme = open(os.path.join(UAT, "README.md"), encoding="utf-8").read()
-    if line not in readme:
-        print("README.md says otherwise: put the line above in place of its 现在共 … line")
+    if "\n".join([line, "", *told]) not in readme:
+        print("README.md says otherwise: put the lines above in place of its 现在共 … line and the two tables under it")
         return 1
     return 1 if problems else 0
 
@@ -5893,7 +6084,8 @@ def main():
     hu.add_argument("results", nargs="?", default=HARMONY_RESULTS)
     iu = sub.add_parser("ios-unit", help="the cases iOS's tests assert by // @Uat, from sim-test.sh's xcresult")
     iu.add_argument("xcresult", nargs="+")
-    sub.add_parser("counts")
+    ct = sub.add_parser("counts")
+    ct.add_argument("--gaps", choices=tuple(PLATFORMS), help="list the cases whose own part on that platform nothing asserts")
     sub.add_parser("platforms")
     mx = sub.add_parser("matrix", help="case × platform from each platform's run (uat/runs/<name>.md)")
     mx.add_argument("runs", nargs="*", help="run names under dev/uat-out or run dirs; none: the newest of each platform")

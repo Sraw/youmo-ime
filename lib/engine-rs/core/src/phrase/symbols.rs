@@ -55,6 +55,7 @@ mod tests {
         assert!(read.len() >= 200);
     }
 
+    // @Uat("PY-311")
     #[test]
     fn no_symbol_is_letters_one_types_anyway() {
         for (name, symbols) in Symbols::read(TABLE) {

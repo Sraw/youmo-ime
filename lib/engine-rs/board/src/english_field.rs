@@ -26,7 +26,7 @@ pub fn caps_mode(code: bool, asked: Option<CapsMode>) -> Option<CapsMode> {
 mod tests {
     use super::*;
 
-    // @Uat("TM-12", "EN-42")
+    // @Uat("TM-12", "EN-42", "EN-41")
     #[test]
     fn a_password_a_url_an_email_or_a_terminal_is_code() {
         for (bit, code) in [
@@ -42,6 +42,7 @@ mod tests {
         }
     }
 
+    // @Uat("EN-42", "EN-10", "EN-41")
     #[test]
     fn a_field_asking_no_capitals_gets_a_sentences_start_a_code_field_none() {
         assert_eq!(Some(CapsMode::Sentences), caps_mode(false, None));

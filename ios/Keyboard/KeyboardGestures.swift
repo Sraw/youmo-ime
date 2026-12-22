@@ -11,12 +11,18 @@ extension KeyboardViewController: GestureField {
         case let .deleteMove(steps): gestures.deleteMove(steps)
         case .deleteEnd: gestures.deleteEnd()
         case .reset: reset()
-        case .command("switch_input_method"): keyTapped("lang", nil)
-        case .command("choose_input_method"): showPicker()
+        case .command("switch_input_method"):
+            keyTapped("lang", nil)
+            lettersForSwitch()
+        case .command("choose_input_method"):
+            lettersForSwitch()
+            showPicker()
         case let .command(name) where ["clipboard", "quick_input", "emoji"].contains(name): panels.act(name)
         case .command("unicode"): unicodeInput()
         case .command("newline"): newline()
-        case .command("choose_keyboard"): panels.chooseKeyboard()
+        case .command("choose_keyboard"):
+            lettersForSwitch()
+            panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
         case let .command(name) where ["full_width", "punctuation"].contains(name):
             typedIn()
@@ -43,7 +49,9 @@ extension KeyboardViewController: GestureField {
             panels.flipFilterKind()
             notices.say(panels.tonesShown ? "声调筛选" : "笔画筛选")
         case let .command(name): gestures.command(name)
-        case let .method(im): choose(im)
+        case let .method(im):
+            choose(im)
+            lettersForSwitch()
         case let .stroke(s): stroke(s)
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):
@@ -86,6 +94,13 @@ extension KeyboardViewController: GestureField {
     }
 
     private func typedIn() { if typing { commitTyped() } }
+
+    /// KeyboardWindow.lettersForSwitch: 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar) run over the number board opened by
+    /// hand show the letters they are for, which could not be seen under the numbers. A number field keeps its own, a locked
+    /// board its lock.
+    private func lettersForSwitch() {
+        if keys.board == "Number", !keys.ownPad, !SceneView.numberPad.locked() { keys.board = "Text" }
+    }
 
     private func show(_ board: String) {
         typedIn()

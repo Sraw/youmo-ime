@@ -30,6 +30,8 @@ fn strokes(orders: &[(&str, &str)], score: CharScore<'static>) -> &'static Strok
     Box::leak(Box::new(Strokes::new(table, score).expect("strokes")))
 }
 
+type Change = fn(&mut Drawing);
+
 struct Drawing {
     session: StrokeSession<'static>,
     clock: Rc<crate::session::Clock>,
@@ -65,6 +67,9 @@ impl Drawing {
             clock: typist.clock.clone(),
             added_texts: Box::new(Vec::new),
             added_changes: Box::new(|| 0),
+            emoji: Box::new(|_| Vec::new()),
+            symbols: Box::new(|_| Vec::new()),
+            phrases: Box::new(|_| Vec::new()),
         };
         change(&mut parts);
         Drawing { session: StrokeSession::new(parts, typist.user.borrow_mut().take()), clock: typist.clock.clone() }
@@ -147,10 +152,10 @@ fn a_first_parts_character_leaves_the_rest_typed_and_is_not_learned_under_the_sp
     let left = d.pick("p's", "人");
     assert_eq!(
         (lossy(&left.commit), lossy(&left.preedit), texts(&left.candidates)),
-        ("人".into(), "丨".into(), vec!["交".into()])
+        ("".into(), "人丨".into(), vec!["交".into()])
     );
+    assert_eq!(lossy(&d.pick("", "交").commit), "人交");
     assert_eq!((uses(&typist, "p's", "人"), uses(&typist, "p", "人")), (0, 0));
-    d.act(Action::Reset);
     // nothing typed after the split: the typing ends
     let ended = d.pick("p'", "乵");
     assert_eq!((lossy(&ended.commit), ended.preedit.len(), ended.predicting), ("乵".into(), 0, true));
@@ -254,7 +259,13 @@ fn a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part() {
     d.own("人𬌗", 5.0);
     assert_eq!(d.listed("ps'hz")[0], "人𬌗");
     assert_eq!(d.listed("sz'h")[0], "交𬌗", "added by hand");
-    assert!(!d.listed("ps'hz'p").contains(&"人𬌗".into()), "no third part");
+    // a third part: it fits the first two alone
+    d.act(Action::Reset);
+    let left = d.pick("ps'hz'p", "人𬌗");
+    assert_eq!((lossy(&left.commit), lossy(&left.preedit)), ("".into(), "人𬌗丿".into()));
+    // its last character is two code units
+    assert_eq!(d.act(Action::Cursor(3)).cursor, 3);
+    assert_eq!(d.act(Action::Cursor(4)).cursor, -1);
     // typed, whole or a character at a time
     d.act(Action::Reset);
     d.pick("hzs", "𬌗");
@@ -313,8 +324,8 @@ fn a_space_takes_the_first_prediction_after_a_moment_and_once() {
 }
 
 #[test]
-fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_first_commit_picked_whole_or_part_by_part() {
-    // (why, the parts picked: [keys, text] each, the user's word after)
+fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_second_commit_picked_whole_or_part_by_part() {
+    // (why, the parts picked: [keys, text] each, the user's word after two)
     type Picks = &'static [(&'static str, &'static str)];
     let rows: [(&str, Picks, bool); 4] = [
         ("whole", &[("ps'hh", "人乭")], true),
@@ -325,13 +336,13 @@ fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_first_commit_pick
     agree(rows.map(|(why, picks, mine)| {
         let typist = Typist::new();
         let mut d = Drawing::new(&typist);
-        for (keys, text) in picks {
-            u16s(keys).into_iter().for_each(|c| _ = d.act(Action::key(c)));
-            let at = d.all().iter().position(|c| c == text).unwrap_or_else(|| panic!("{text}"));
-            d.act(Action::Pick(at as i32));
-        }
         let text: String = picks.iter().map(|p| p.1).collect();
-        (why, typist.habits.mine_order(&u16s(&text)) >= 0, mine)
+        let after = [(); 2].map(|()| {
+            picks.iter().for_each(|(keys, text)| _ = d.pick(keys, text));
+            d.act(Action::Reset);
+            typist.habits.mine_order(&u16s(&text)) >= 0
+        });
+        (why, after, [false, mine])
     }));
 }
 
@@ -351,8 +362,10 @@ fn characters_typed_one_at_a_time_are_recalled_split_at_once_and_are_no_word_of_
     let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
     assert!(d.session.offers(at).has(Offer::Forget));
     d.act(Action::Pick(at));
-    assert!(typist.habits.mine_order(&u16s("人交")) >= 0);
-    assert_eq!(d.listed("p's")[0], "人交", "picked: the user's own");
+    assert_eq!(d.listed("p's")[0], "人交", "picked: put in whole");
+    assert!(!mine(&typist, "人交"));
+    d.act(Action::Pick(0));
+    assert!(mine(&typist, "人交"), "picked twice");
 }
 
 #[test]
@@ -389,7 +402,8 @@ fn a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_on
     typed(&mut d);
     assert!(recalled());
     d.pick("p's", "人交");
-    assert!(typist.habits.mine_order(&u16s("人交")) >= 0);
+    d.pick("p's", "人交");
+    assert!(mine(&typist, "人交"));
     // now the user's, deleted: no longer learned from being typed
     d.act(Action::Reset);
     d.keys("p's");
@@ -465,16 +479,21 @@ fn mine(typist: &Typist, text: &str) -> bool {
     typist.habits.mine_order(&u16s(text)) >= 0
 }
 
+// the user's word, or a short one put in once, theirs the next time
+fn counts(typist: &Typist, text: &str) -> bool {
+    mine(typist, text) || typist.habits.pending_reading(&u16s(text)).is_some()
+}
+
 #[test]
 fn a_word_typed_split_is_taken_back_with_the_commit_that_made_it() {
-    // (why, the parts picked: [keys, text] each, the characters deleted, the user's word after): a part at a time, its
-    // last commit made it, and 人 before stays
+    // (why, the parts picked: [keys, text] each, the characters deleted, the user's word after): put in together
+    // however it was picked
     type Picks = &'static [(&'static str, &'static str)];
     let (whole, parts): (Picks, Picks) = (&[("ps'hh", "人乭")], &[("ps'hh", "人"), ("", "乭")]);
     let rows = [
         ("whole, its last deleted", whole, 1, true),
         ("whole, both: its commit deleted", whole, 2, false),
-        ("part by part, its last", parts, 1, false),
+        ("part by part, its last", parts, 1, true),
         ("part by part, both", parts, 2, false),
     ];
     agree(rows.map(|(why, picks, deleted, left)| {
@@ -483,7 +502,7 @@ fn a_word_typed_split_is_taken_back_with_the_commit_that_made_it() {
         picks.iter().for_each(|(keys, text)| _ = d.pick(keys, text));
         (0..deleted).for_each(|_| _ = d.act(Action::Backspace));
         d.act(Action::Reset);
-        (why, mine(&typist, "人乭"), left)
+        (why, counts(&typist, "人乭"), left)
     }));
 }
 
@@ -494,15 +513,16 @@ fn a_first_part_picked_is_no_part_of_the_next_word_once_the_rest_is_deleted() {
     d.pick("ps'hh", "人");
     d.act(Action::Backspace);
     let left = d.act(Action::Backspace);
-    assert_eq!(left.preedit.len(), 0);
+    assert_eq!(lossy(&left.preedit), "丿丨'", "its pick is taken back");
+    d.act(Action::Reset);
     d.pick("szh", "交");
-    assert!(!mine(&typist, "人交"));
+    assert!(!counts(&typist, "人交"));
     // a stroke of it left: still the same word
     d.act(Action::Reset);
     d.pick("ps'hh", "人");
     d.act(Action::Backspace);
     d.pick("h", "乭");
-    assert!(mine(&typist, "人乭"));
+    assert!(counts(&typist, "人乭"));
 }
 
 #[test]
@@ -519,7 +539,7 @@ fn a_word_typed_split_follows_the_word_before_its_first_part() {
 
 #[test]
 fn a_split_word_is_the_users_as_it_is_learned_simplified() {
-    // 人交 learned as 人亁, which the user may have deleted
+    // 人交 learned as 人亁, which the user may have deleted: put in again it counts again, as in pinyin
     agree([("new", false), ("deleted", true)].map(|(why, deleted)| {
         let typist = Typist::new();
         if deleted {
@@ -531,13 +551,29 @@ fn a_split_word_is_the_users_as_it_is_learned_simplified() {
         for (keys, text) in [("ps'szh", "人"), ("", "交")] {
             d.pick(keys, text);
         }
-        (why, (mine(&typist, "人亁"), mine(&typist, "人交")), (!deleted, false))
+        (why, (counts(&typist, "人亁"), counts(&typist, "人交")), (true, false))
     }));
 }
 
 #[test]
-fn a_key_ending_a_split_makes_a_word_only_of_what_was_shown() {
-    // (why, what is typed and picked, the first shown then, the user's word after the key)
+fn a_long_word_deleted_is_not_learned_back_from_its_pieces() {
+    for deleted in [false, true] {
+        let typist = Typist::new();
+        if deleted {
+            typist.habits.delete(&u16s("人交乵亁交"));
+        }
+        let mut d = Drawing::new(&typist);
+        for _ in 0..2 {
+            d.keys("ps'szh'pn'nzh'szh");
+            ["人", "交", "乵", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+        }
+        assert_eq!(mine(&typist, "人交乵亁交"), !deleted);
+    }
+}
+
+#[test]
+fn a_key_ending_a_split_counts_only_what_was_shown_towards_a_short_word() {
+    // (why, what is typed and picked, the first shown then, whether the word counts after the key)
     let rows: [(&str, &str, Option<&str>, &str, bool); 3] = [
         ("the whole word first", "ps'hh", None, "人乭", true),
         ("a part picked, the last shown", "ps'hh", Some("人"), "乭", true),
@@ -553,13 +589,13 @@ fn a_key_ending_a_split_makes_a_word_only_of_what_was_shown() {
         assert_eq!(d.all()[0], first, "{why}");
         let s = d.keys("a");
         assert!(s.preedit.is_empty() && s.commit.ends_with(&u16s("乭")), "{why}: {}", lossy(&s.commit));
-        (why, mine(&typist, "人乭"), learned)
+        (why, counts(&typist, "人乭"), learned)
     }));
 }
 
 #[test]
 fn the_rest_of_a_long_split_composed_unseen_as_a_key_ends_it_is_not_recalled() {
-    // too many parts to compose a word of: the first characters go in alone, then a word composed of the rest
+    // the first character leads the list: what goes in is a sentence further down it
     let typist = Typist::new();
     let mut d = Drawing::new(&typist);
     d.keys(&["ps"; 12].join("'"));
@@ -570,14 +606,13 @@ fn the_rest_of_a_long_split_composed_unseen_as_a_key_ends_it_is_not_recalled() {
 }
 
 #[test]
-fn the_users_own_word_put_in_unseen_as_a_key_ends_a_split_is_a_use_of_it() {
-    // five parts are too many to compose: 人 goes in alone, then the rest, the user's word
+fn the_users_own_word_in_a_sentence_put_in_unseen_as_a_key_ends_a_split_is_no_use_of_it() {
     let typist = Typist::new();
     let mut d = Drawing::with(&typist, |p| p.added_texts = Box::new(|| vec![u16s("人人人乭")]));
     d.keys("ps'ps'ps'ps'hh");
     assert_eq!(d.all()[0], "人");
     assert_eq!(lossy(&d.keys("a").commit), "人人人人乭");
-    assert_eq!(uses(&typist, "ps'ps'ps'hh", "人人人乭"), 1);
+    assert_eq!(uses(&typist, "ps'ps'ps'hh", "人人人乭"), 0);
 }
 
 #[test]
@@ -611,6 +646,7 @@ fn a_parts_whole_character_held_gives_its_place_in_a_new_word_to_the_next() {
     }));
 }
 
+// @Uat("TBL-87")
 #[test]
 fn a_demoted_character_goes_to_the_second_page_till_its_converted_form_is_pinned() {
     // shown 乵, learned as 丨
@@ -642,4 +678,682 @@ fn a_character_the_table_has_matches_no_strokes_and_one_it_has_not_none() {
     let s = strokes(ORDERS, Box::new(|_| 0.0));
     let matches = |c: char, whole| s.matches(c as i32, &[], StrokeKeys::WILDCARD, whole);
     assert_eq!([matches('人', false), matches('人', true), matches('猫', false)], [true, false, false]);
+}
+
+// @Uat("TBL-121")
+#[test]
+fn the_first_parts_words_go_before_their_characters_and_leave_the_rest_typed() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| p.prediction = true);
+    let listed = d.listed("p'n's");
+    let at = |text: &str| listed.iter().position(|t| t == text).unwrap_or_else(|| panic!("{text} in {listed:?}"));
+    assert!(at("乵亵") < at("乵") && at("乵亁") < at("乵") && at("乵亵交") > at("乵"), "{listed:?}");
+    d.act(Action::Reset);
+    let left = d.pick("p'n's", "乵亵");
+    assert_eq!(
+        (lossy(&left.commit), lossy(&left.preedit), texts(&left.candidates)),
+        ("".into(), "乵亵丨".into(), vec!["交".into()])
+    );
+    // with no stroke left after it a pick is its strokes again
+    assert_eq!(lossy(&d.act(Action::Backspace).preedit), "丿'丶'");
+    // picked in pieces the whole is the user's, as one of characters is
+    d.act(Action::Reset);
+    d.pick("p'n's", "乵亵");
+    assert_eq!(lossy(&d.pick("", "交").commit), "乵亵交");
+    assert!(counts(&typist, "乵亵交"));
+    assert_eq!(uses(&typist, "p'n's", "乵亵"), 0, "not learned under strokes that are not its own");
+    assert_eq!(d.listed("p'n's")[0], "乵亵交");
+}
+
+#[test]
+fn a_first_parts_word_is_the_users_too_and_none_blocked_or_forgotten() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.own("人亵", 5.0);
+    d.session.user.as_mut().expect("a user").model.block(&entry("乵亵"));
+    let listed = d.listed("p'n's");
+    assert!(listed.contains(&"人亵".into()) && !listed.contains(&"乵亵".into()), "{listed:?}");
+    // the long press: whose it is, and no place to pin under strokes that are not its own
+    let at =
+        |d: &mut Drawing, text: &str| d.all().iter().position(|t| t == text).unwrap_or_else(|| panic!("{text}")) as i32;
+    let i = at(&mut d, "人亵");
+    assert_eq!(reason(d.session.why(i).as_ref()), Reason::Mine);
+    assert!(!d.session.offers(i).has(Offer::Pin));
+    let i = at(&mut d, "乵亁");
+    assert_eq!(reason(d.session.why(i).as_ref()), Reason::Dictionary);
+    // blocked while typed: gone at the same key
+    d.session.user.as_mut().expect("a user").model.block(&entry("乵亁"));
+    d.session.reread();
+    assert!(!d.all().contains(&"乵亁".into()));
+}
+
+// @Uat("TBL-122")
+#[test]
+fn five_parts_and_more_make_a_sentence_first_where_enough_strokes_tell() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    assert_eq!(d.listed("pn'szh'pn'nzh'szh")[0], "乵交乵亁交");
+    assert_eq!(d.listed("pn'szh'pn'nzh'szh'pn'szh'pn'nzh'szh'pn'szh")[0], "乵交乵亁交乵交乵亁交乵交", "twelve");
+    // a stroke each: the words first, the sentence after them and the first characters
+    let listed = d.listed("p's'p'n's");
+    assert_eq!((listed[0].as_str(), listed.iter().position(|t| t.chars().count() == 5).is_some()), ("乵交", true));
+}
+
+// @Uat("TBL-123")
+#[test]
+fn a_sentence_of_five_characters_is_the_users_only_as_picked_in_pieces() {
+    const FIVE: &str = "pn'szh'pn'nzh'szh";
+    type Act = fn(&mut Drawing);
+    // (why, what is done, the user's words after, those that are not)
+    let rows: [(&str, Act, &[&str], &[&str]); 8] = [
+        ("whole", |d| _ = d.pick(FIVE, "乵交乵亁交"), &[], &["乵交乵亁交"]),
+        ("whole, by a key after it", |d| _ = d.keys(&format!("{FIVE}a")), &[], &["乵交乵亁交"]),
+        (
+            "two pieces",
+            |d| {
+                d.pick(FIVE, "乵交");
+                d.pick("", "乵亁交");
+            },
+            &["乵交乵亁交"],
+            &["乵亁交"],
+        ),
+        (
+            "two pieces, a key puts in the rest",
+            |d| {
+                d.pick("ps'szh'pn'nzh'szh", "人");
+                d.pick("", "交");
+                d.keys("a");
+            },
+            &[],
+            &["人交乵亁交", "乵亁交", "人交"],
+        ),
+        (
+            "five pieces, a key puts in the rest",
+            |d| {
+                d.keys("ps'szh'pn'nzh'szh'pn'nz");
+                ["人", "交", "乵", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+                d.keys("a");
+            },
+            &["人交乵亁交"],
+            &["人交乵亁交乵亵", "乵亵", "人交"],
+        ),
+        (
+            "one piece, a key puts in the rest",
+            |d| {
+                d.pick(FIVE, "乵交");
+                d.keys("a");
+            },
+            &[],
+            &["乵交乵亁交", "乵亁交"],
+        ),
+        (
+            "two pieces, five more made at once",
+            |d| {
+                d.pick(&format!("ps'szh'{FIVE}"), "人");
+                d.pick("", "交");
+                d.pick("", "乵交乵亁交");
+            },
+            &[],
+            &["人交乵交乵亁交", "乵交乵亁交", "人交"],
+        ),
+        ("three at once", |d| _ = d.pick("pn'nzh'szh", "乵亁交"), &["乵亁交"], &[]),
+    ];
+    agree(rows.map(|(why, act, yes, no)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        act(&mut d);
+        assert_eq!(d.act(Action::key(b'a' as u16)).preedit.len(), 0, "{why}");
+        let long =
+            (5..=12).all(|n| typist.habits.typed_whole(n).is_empty()) || yes.iter().any(|t| t.chars().count() > 4);
+        (
+            why,
+            (yes.iter().all(|t| counts(&typist, t)), no.iter().any(|t| counts(&typist, t)), long),
+            (true, false, true),
+        )
+    }));
+    // one the user has whole is a piece like any other, last or gone back to
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.own("乵交乵亁交", 40.0);
+    d.pick(&format!("ps'{FIVE}"), "人");
+    d.pick("", "乵交乵亁交");
+    assert!(counts(&typist, "人乵交乵亁交"));
+    // under its own strokes it is remembered
+    let typist = Typist::new();
+    Drawing::new(&typist).pick(FIVE, "乵交乵亁交");
+    assert_eq!(uses(&typist, FIVE, "乵交乵亁交"), 1);
+}
+
+#[test]
+fn the_word_of_the_pieces_stays_where_a_key_put_the_rest_in_and_all_is_deleted() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.keys("ps'szh'pn'nzh'szh'pn");
+    ["人", "交", "乵", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+    let put = d.act(Action::key(b'a' as u16));
+    assert_eq!(lossy(&put.commit), "人交乵亁交乵");
+    assert!(mine(&typist, "人交乵亁交"));
+    // the host tells the text after each key
+    let told = |text: &str| Action::Context(Context { host: true, said: true, ..Context::of(u16s(text)) });
+    d.act(told("人交乵亁交乵a"));
+    for left in ["人交乵亁交乵", "人交乵亁交", "人交乵亁", "人交乵", "人交", "人", ""] {
+        d.act(Action::Backspace);
+        d.act(told(left));
+    }
+    // what was deleted is settled at the next key
+    d.keys("h");
+    assert!(mine(&typist, "人交乵亁交"));
+}
+
+// @Uat("TBL-124")
+#[test]
+fn a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let listed = d.listed("p's'p'n's");
+    let whole = listed.iter().find(|t| t.chars().count() == 5).expect("a sentence").clone();
+    assert_eq!(listed[0], "乵交");
+    assert_eq!(lossy(&d.keys("a").commit), whole);
+    assert_eq!(uses(&typist, "p's'p'n's", &whole), 0);
+    assert!((2..=12).all(|n| typist.habits.typed_whole(n).is_empty()) && !counts(&typist, &whole));
+    // nothing reads the third part: what is before it goes in, the rest dropped
+    d.act(Action::Reset);
+    d.keys("ps'szh'zz'hh");
+    assert_eq!(lossy(&d.keys("a").commit), "人交");
+}
+
+// @Uat("TBL-122")
+#[test]
+fn a_sentence_first_stays_first_while_the_next_part_is_typed() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.keys("pn'szh'pn'nzh'");
+    for (stroke, parts) in [("p", 5), ("n", 5), ("'", 5), ("s", 6), ("z", 6), ("h", 6)] {
+        d.keys(stroke);
+        assert_eq!(d.all()[0].chars().count(), parts, "{stroke} {:?}", d.all());
+    }
+}
+
+#[test]
+fn a_block_a_new_word_a_count_and_a_first_word_picked_between_two_keys_are_read_at_the_next() {
+    let changes: [(&str, Change); 4] = [
+        ("blocked by a long press", |d| {
+            let at = d.all().iter().position(|t| t == "乵亁").expect("乵亁") as i32;
+            d.act(Action::Block(at));
+            assert!(!d.all().contains(&"乵亁".into()));
+        }),
+        ("a word made the user's", |d| d.own("人亁", 40.0)),
+        ("a count alone changed", |d| d.own("乵亁", 900.0)),
+        ("a first word picked", |d| _ = d.pick("'n", "乵亵")),
+    ];
+    for (why, change) in changes {
+        let typist = Typist::new();
+        let mut d = Drawing::with(&typist, |p| {
+            p.scored_by_user = true;
+            p.block = Some(Box::new(|m, e| _ = m.block(e)));
+        });
+        d.own("乵亵", 3.0);
+        d.own("乵亁", 1.0);
+        d.keys("p'nz");
+        change(&mut d);
+        for keys in ["'s", "z"] {
+            d.keys(keys);
+            let kept = d.all();
+            d.session.reread();
+            assert_eq!(d.all(), kept, "{why}, {keys}");
+        }
+    }
+}
+
+#[test]
+fn a_split_just_pressed_lists_what_the_parts_before_it_are() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| p.prediction = true);
+    assert_eq!(d.listed("pn'szh'")[0], "乵交");
+    d.act(Action::Reset);
+    let put = d.pick("pn'szh'", "乵交");
+    assert_eq!((lossy(&put.commit), put.preedit.len(), put.predicting), ("乵交".into(), 0, true));
+    // a sentence, nothing of its own typed after it
+    assert_eq!(d.listed("pn'szh'pn'nzh'szh'")[0], "乵交乵亁交");
+    d.act(Action::Reset);
+    let put = d.keys("pn'szh'pn'nzh'szh',");
+    assert_eq!((lossy(&put.commit), put.handled), ("乵交乵亁交".into(), false));
+}
+
+#[test]
+fn a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let listed = d.listed("p*'*z's");
+    assert!(listed.contains(&"乵亵".into()) && listed.contains(&"乵亵交".into()), "{listed:?}");
+    assert_eq!(d.listed("p*'s*h'p*'n*h'*zh")[0], "乵交乵亁交");
+}
+
+#[test]
+fn a_pattern_edited_anywhere_and_picked_of_lists_what_it_does_read_anew() {
+    let (typist, another) = (Typist::new(), Typist::new());
+    let (mut d, mut anew) = (Drawing::new(&typist), Drawing::new(&another));
+    [&mut d, &mut anew].into_iter().for_each(|d| d.own("人亵", 2.0));
+    // < Backspace, - and + the cursor back and on, ! the last listed picked: a first part's
+    for keys in [
+        "pn'szh'n<<'hh'p<ps'n",
+        "p's<<n'*'h'p",
+        "ps'n<<<'nz'pn'<<h",
+        "pn'szh'nz'hh----<h--s'+<",
+        "ps'nz'pn'sz!-----<p!++<'n",
+        "pn'szh'nz'hh'ps!!n<<<<h",
+    ] {
+        [&mut d, &mut anew].into_iter().for_each(|d| _ = d.act(Action::Reset));
+        for (at, key) in keys.chars().enumerate() {
+            let action = match key {
+                '<' => Action::Backspace,
+                '-' => Action::Step(-1),
+                '+' => Action::Step(1),
+                '!' => Action::Pick(d.all().len() as i32 - 1),
+                _ => Action::key(key as u16),
+            };
+            [&mut d, &mut anew].into_iter().for_each(|d| _ = d.act(action.clone()));
+            anew.session.reread();
+            assert_eq!(d.all(), anew.all(), "{at} of {keys}");
+        }
+    }
+}
+
+// @Uat("TBL-125")
+#[test]
+fn the_strokes_are_edited_where_the_cursor_was_put() {
+    // (why, typed, what is done, the row and the cursor then: -1 its end)
+    let split = Action::key(StrokeKeys::SPLIT);
+    let rows: [(&str, &str, &[Action], &str, i32); 14] = [
+        ("put after the first", "pn'szh", &[Action::Cursor(1)], "丿丶'丨乛一", 1),
+        ("past the end", "pn", &[Action::Cursor(1), Action::Cursor(9)], "丿丶", -1),
+        ("a stroke", "pn'szh", &[Action::Cursor(1), Action::key(b'h' as u16)], "丿一丶'丨乛一", 2),
+        ("通配", "pn", &[Action::Cursor(1), Action::key(StrokeKeys::ANY)], "丿＊丶", 2),
+        ("分词", "pnszh", &[Action::Cursor(2), split.clone()], "丿丶'丨乛一", 3),
+        ("分词 before another", "pn'szh", &[Action::Cursor(2), split.clone()], "丿丶'丨乛一", 2),
+        ("分词 after another", "pn'szh", &[Action::Cursor(3), split.clone()], "丿丶'丨乛一", 3),
+        ("分词 first", "pn", &[Action::Cursor(0), split], "丿丶", 0),
+        ("⌫", "pn'szh", &[Action::Cursor(1), Action::Backspace], "丶'丨乛一", 0),
+        ("⌫ of a 分词", "pn'szh", &[Action::Cursor(3), Action::Backspace], "丿丶丨乛一", 2),
+        ("⌫ at the start", "pn", &[Action::Cursor(0), Action::Backspace], "丿丶", 0),
+        ("⌫ of all between two 分词", "p'n's", &[Action::Cursor(3), Action::Backspace], "丿'丨", 2),
+        ("⌫ of all before the first", "p'n", &[Action::Cursor(1), Action::Backspace], "丶", 0),
+        (
+            "a step left, the start, a step right",
+            "pn",
+            &[Action::Step(-1), Action::Step(i32::MIN), Action::Step(1)],
+            "丿丶",
+            1,
+        ),
+    ];
+    agree(rows.map(|(why, keys, acts, row, cursor)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.keys(keys);
+        let s = acts.iter().map(|a| d.act(a.clone())).last().unwrap();
+        assert!(s.handled, "{why}");
+        (why, (lossy(&s.preedit), s.cursor), (row.to_string(), cursor))
+    }));
+}
+
+#[test]
+fn strokes_put_right_in_the_middle_list_what_they_do_typed_so() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let right = d.listed("pn'szh");
+    d.act(Action::Reset);
+    d.keys("ph'szh");
+    d.act(Action::Cursor(2));
+    d.act(Action::Backspace);
+    d.keys("n");
+    assert_eq!(d.all(), right);
+    // a pick takes all of it, wherever the cursor is, and what is typed next starts anew
+    assert_eq!(lossy(&d.pick("", "乵交").commit), "乵交");
+    assert_eq!((uses(&typist, "pn'szh", "乵交"), lossy(&d.keys("pn").preedit)), (1, "丿丶".into()));
+    d.act(Action::Cursor(1));
+    assert_eq!(d.act(Action::Reset).preedit.len(), 0);
+    assert_eq!(d.keys("sz").cursor, -1);
+}
+
+// 乵 and 亵 picked of p'n's
+fn two_picked(typist: &Typist) -> Drawing {
+    let mut d = Drawing::new(typist);
+    d.pick("p'n's", "乵");
+    d.pick("", "亵");
+    d
+}
+
+// @Uat("TBL-126")
+#[test]
+fn a_pick_is_gone_back_to_and_backspace_takes_it_back() {
+    // (why, what is done to 乵亵丨, the row and the cursor then, the picks held and the one gone back to)
+    let key = |c: u8| Action::key(c as u16);
+    type Row<'a> = (&'static str, &'a [Action], &'a str, i32, usize, Option<usize>);
+    let rows: [Row; 17] = [
+        ("tapped", &[Action::Cursor(1)], "乵亵丨", 1, 2, Some(0)),
+        ("the second tapped", &[Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),
+        ("the first, then the second", &[Action::Cursor(0), Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),
+        ("then the strokes", &[Action::Cursor(1), Action::Cursor(3)], "乵亵丨", -1, 2, None),
+        ("⌫ there: the picks from it on", &[Action::Cursor(1), Action::Backspace], "丿'丶'丨", 1, 0, None),
+        ("⌫ at the second", &[Action::Cursor(2), Action::Backspace], "乵丶'丨", 2, 1, None),
+        ("⌫ twice", &[Action::Cursor(2), Action::Backspace, Action::Backspace], "乵丨", 1, 1, None),
+        ("⌫ at the strokes' start", &[Action::Step(i32::MIN), Action::Backspace], "乵丶'丨", 2, 1, None),
+        ("left past the strokes", &[Action::Step(-1), Action::Step(-1)], "乵亵丨", 2, 2, Some(1)),
+        ("left again", &[Action::Step(i32::MIN), Action::Step(-1), Action::Step(-1)], "乵亵丨", 1, 2, Some(0)),
+        ("left past the first", &[Action::Cursor(1), Action::Step(-1)], "乵亵丨", 1, 2, Some(0)),
+        ("right to the next", &[Action::Cursor(1), Action::Step(1)], "乵亵丨", 2, 2, Some(1)),
+        ("right to the strokes", &[Action::Cursor(2), Action::Step(1)], "乵亵丨", 2, 2, None),
+        ("End", &[Action::Cursor(1), Action::Step(i32::MAX)], "乵亵丨", -1, 2, None),
+        ("typed after it", &[Action::Cursor(1), key(b'h')], "乵一丶'丨", 2, 1, None),
+        ("分词 after it", &[Action::Cursor(1), key(b'\'')], "乵亵丨", 1, 2, Some(0)),
+        ("重输", &[Action::Cursor(1), Action::key(StrokeKeys::CLEAR)], "", -1, 0, None),
+    ];
+    agree(rows.map(|(why, acts, row, cursor, picks, held)| {
+        let typist = Typist::new();
+        let mut d = two_picked(&typist);
+        let s = acts.iter().map(|a| d.act(a.clone())).last().unwrap();
+        assert!(s.commit.is_empty(), "{why}");
+        let said = (lossy(&s.preedit), s.cursor, d.session.picks_held(), d.session.piece_held());
+        (why, said, (row.to_string(), cursor, picks, held))
+    }));
+}
+
+// @Uat("TBL-126")
+#[test]
+fn a_tap_puts_the_cursor_where_it_fell_as_a_table_has_it() {
+    let typist = Typist::new();
+    for at in [0, 1, 2, 3, 9] {
+        let (mut tapped, mut moved) = (two_picked(&typist), two_picked(&typist));
+        let (tap, cursor) = (tapped.act(Action::Tap(at)), moved.act(Action::Cursor(at)));
+        assert_eq!((tap.preedit, tap.cursor, tap.handled), (cursor.preedit, cursor.cursor, cursor.handled), "{at}");
+        assert_eq!((tapped.all(), tap.syllable_listed), (moved.all(), -1), "{at}");
+        assert_eq!(tapped.keys("h").preedit, moved.keys("h").preedit, "typed there, {at}");
+    }
+}
+
+#[test]
+fn a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let own = d.listed("ps");
+    let picked = own.last().unwrap().clone();
+    d.act(Action::Reset);
+    d.pick("ps'hh", &picked);
+    let held = texts(&d.act(Action::Cursor(0)).candidates);
+    assert_eq!(held[0], picked);
+    assert_eq!(held.iter().filter(|t| **t == picked).count(), 1);
+    assert!(own.iter().all(|t| held.contains(t)), "{held:?} of {own:?}");
+}
+
+#[test]
+fn one_as_long_picked_again_keeps_the_picks_after_it_a_shorter_one_their_strokes() {
+    let typist = Typist::new();
+    let mut d = two_picked(&typist);
+    d.act(Action::Cursor(1));
+    let swapped = d.pick("", "人");
+    assert_eq!((lossy(&swapped.commit), lossy(&swapped.preedit), swapped.cursor), ("".into(), "人亵丨".into(), -1));
+    assert_eq!(lossy(&d.pick("", "交").commit), "人亵交");
+    // read whole, its strokes say what it was picked for
+    assert_eq!((uses(&typist, "p", "人"), counts(&typist, "人亵交")), (1, true));
+    d.act(Action::Reset);
+    d.pick("p'n's", "乵亵");
+    d.act(Action::Cursor(1));
+    assert_eq!(lossy(&d.pick("", "乵").preedit), "乵丶'丨");
+}
+
+#[test]
+fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
+    // (why, what ends it, the text put in)
+    let rows = [
+        ("Enter", Action::CommitRaw, "乵亵丨"),
+        ("Enter at a pick", Action::CommitRaw, "乵亵丨"),
+        ("a key of the app's", Action::key(b'x' as u16), "乵亵交"),
+    ];
+    agree(rows.map(|(why, end, put)| {
+        let typist = Typist::new();
+        let mut d = two_picked(&typist);
+        if why.ends_with("pick") {
+            d.act(Action::Cursor(1));
+        }
+        (why, lossy(&d.act(end).commit), put.to_string())
+    }));
+    // strokes no character has are dropped before the app's key, the picks not
+    let typist = Typist::new();
+    let mut d = two_picked(&typist);
+    d.keys("zzzzzzzz");
+    assert_eq!(lossy(&d.act(Action::key(b'x' as u16)).commit), "乵亵");
+    // another app's field takes the picks, and the strokes as they show
+    let mut d = two_picked(&typist);
+    let back = d.session.hand_back();
+    assert_eq!((lossy(&back.picked), lossy(&back.keys), back.record.is_some()), ("乵亵".into(), "丨".into(), true));
+    assert_eq!(d.session.picks_held(), 0);
+    // with the cursor at a pick too, all of them
+    let mut d = two_picked(&typist);
+    d.act(Action::Cursor(1));
+    let back = d.session.hand_back();
+    assert_eq!((lossy(&back.picked), lossy(&back.keys)), ("乵亵".into(), "丨".into()));
+}
+
+// five and more, as a key's after a readable rest has them: the user's at once, put in alone or by Enter
+#[test]
+fn five_picks_that_go_in_with_nothing_after_them_are_a_word() {
+    let rows: [(&str, &str, Change); 4] = [
+        ("the rest read before a key", "'nz", |d| _ = d.keys("a")),
+        ("the rest unread before a key", "", |d| _ = d.keys("zzzzzzzza")),
+        ("the rest back in the field as keys", "", |d| _ = d.session.hand_back()),
+        ("the rest by Enter", "", |d| _ = d.act(Action::CommitRaw)),
+    ];
+    agree(rows.map(|(why, rest, end)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.keys(&format!("ps'szh'pn'nzh'szh'pn{rest}"));
+        ["人", "交", "乵", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+        end(&mut d);
+        (why, counts(&typist, "人交乵亁交"), true)
+    }));
+}
+
+// before handwriting or a symbol, at a piece gone back to: the first keeps it as picked, one further down is its list's
+#[test]
+fn what_goes_in_for_the_user_at_a_piece_gone_back_to_is_of_its_list() {
+    for (index, put) in [(0, "乵"), (1, "人")] {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.pick("p'szh", "乵");
+        assert_eq!(texts(&d.act(Action::Cursor(1)).candidates), ["乵", "人"]);
+        d.session.unseen(true);
+        let mut s = d.act(Action::Pick(index));
+        let mut commit = s.commit.clone();
+        while !s.preedit.is_empty() {
+            s = d.act(Action::Pick(0));
+            commit.extend(&s.commit);
+        }
+        d.session.unseen(false);
+        assert_eq!(lossy(&commit), format!("{put}交"));
+        assert!(!counts(&typist, "人交"), "the user picked neither");
+    }
+}
+
+#[test]
+fn picks_that_go_in_with_nothing_after_them_count_towards_a_word() {
+    let rows: [(&str, Change, bool); 3] = [
+        ("the rest unread before a key", |d| _ = d.keys("zzzzzza"), true),
+        ("the rest back in the field as keys", |d| _ = d.session.hand_back(), true),
+        ("the rest by Enter", |d| _ = d.act(Action::CommitRaw), false),
+    ];
+    agree(rows.map(|(why, end, word)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.pick("ps'szh's", "人");
+        d.pick("", "交");
+        end(&mut d);
+        (why, counts(&typist, "人交"), word)
+    }));
+}
+
+#[test]
+fn the_same_picked_again_changes_nothing_of_what_was_picked() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.pick("ps'hh", "人");
+    d.act(Action::Cursor(1));
+    assert_eq!(lossy(&d.pick("", "人").preedit), "人一一");
+    assert_eq!(lossy(&d.pick("", "乭").commit), "人乭");
+    // a first part's place after the words is not its place under its own strokes
+    assert_eq!((uses(&typist, "ps", "人"), counts(&typist, "人乭")), (0, true));
+}
+
+#[test]
+fn a_part_put_in_alone_joins_no_run_of_characters_typed_one_at_a_time() {
+    let rows: [(&str, Change); 2] = [
+        ("nothing after its 分词", |d| _ = d.pick("ps'", "人")),
+        ("the rest unread", |d| {
+            d.pick("ps'zzzzzzzz", "人");
+            d.session.unseen(true);
+            assert_eq!(lossy(&d.act(Action::Pick(0)).commit), "人");
+            d.session.unseen(false);
+        }),
+    ];
+    for (why, part) in rows {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        part(&mut d);
+        d.pick("szh", "交");
+        d.act(Action::key(StrokeKeys::SPLIT));
+        assert!(!typist.habits.typed_apart(2).contains(&u16s("人交")), "{why}");
+    }
+}
+
+fn drawing_with_asides(typist: &Typist) -> Drawing {
+    let of = |word: &'static str, asides: &'static [&'static str]| -> crate::table::OfWord<'static> {
+        Box::new(move |w| if w == word { asides.iter().map(|a| a.to_string()).collect() } else { Vec::new() })
+    };
+    Drawing::with(typist, |p| {
+        p.emoji = of("乵", &["😀"]);
+        p.symbols = of("人", &["※"]);
+        p.phrases = of("乵", &["9月1日"]);
+    })
+}
+
+// @Uat("TBL-127")
+#[test]
+fn emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete() {
+    let typist = Typist::new();
+    let mut d = drawing_with_asides(&typist);
+    // 乵 is what pn is, whole
+    assert_eq!(d.listed("pn"), ["乵", "9月1日", "😀"]);
+    d.act(Action::Reset);
+    // the dates are the first candidate's alone, the emoji and symbols of the first few
+    let listed = d.listed("p");
+    let at = |t: &str| listed.iter().position(|c| c == t);
+    assert_eq!((listed[0].as_str(), at("😀") > at("人"), at("😀") > at("乵")), ("乵", true, true), "{listed:?}");
+    assert!(at("9月1日") < at("※") && at("※") < at("😀"), "{listed:?}");
+    // none of a first part's character, which is not all that is typed
+    d.act(Action::Reset);
+    let split = d.listed("pn's");
+    assert!(split.contains(&"乵".into()) && !split.contains(&"😀".into()), "{split:?}");
+}
+
+#[test]
+fn an_aside_goes_in_as_text_no_word_and_nothing_of_a_word() {
+    let typist = Typist::new();
+    let mut d = drawing_with_asides(&typist);
+    d.keys("pn");
+    let at = d.all().iter().position(|c| c == "😀").unwrap() as i32;
+    assert_eq!(
+        (d.session.offers(at), d.session.why(at), d.session.block_scope(at)),
+        (crate::session::Offers::NONE, None, None)
+    );
+    assert_eq!(lossy(&d.act(Action::Pick(at)).commit), "😀");
+    assert_eq!((uses(&typist, "pn", "😀"), d.listed("pn")[0].as_str()), (0, "乵"));
+    // picked in a piece's place: the rest makes no word with it
+    d.act(Action::Reset);
+    d.pick("pn's", "乵");
+    d.act(Action::Cursor(1));
+    assert_eq!(lossy(&d.pick("", "😀").preedit), "😀丨");
+    assert_eq!(lossy(&d.pick("", "交").commit), "😀交");
+    assert!(!counts(&typist, "😀交"));
+}
+
+// @Uat("TBL-127")
+#[test]
+fn a_date_in_characters_is_no_word_nor_a_part_of_one() {
+    // 乵's date is 人乭, characters the user could make a word of
+    let dated = |typist: &Typist| {
+        let mut p: crate::table::OfWord<'static> =
+            Box::new(|w| if w == "乵" { vec!["人乭".to_string()] } else { Vec::new() });
+        Drawing::with(typist, |parts| std::mem::swap(&mut parts.phrases, &mut p))
+    };
+    let unlearned = |typist: &Typist, texts: &[&str]| {
+        for t in texts {
+            assert!(!counts(typist, t) && !typist.habits.knows(&u16s(t)), "{t}");
+            let n = t.chars().count();
+            assert!(!typist.habits.typed_whole(n).contains(&u16s(t)), "{t}");
+        }
+    };
+    // alone, and last after a piece
+    for (keys, piece, put) in [("pn", "", "人乭"), ("szh'pn", "交", "交人乭")] {
+        let typist = Typist::new();
+        let mut d = dated(&typist);
+        d.keys(keys);
+        if !piece.is_empty() {
+            d.pick("", piece);
+        }
+        assert_eq!(lossy(&d.pick("", "人乭").commit), put, "{keys}");
+        unlearned(&typist, &["人乭", "交人乭"]);
+    }
+    // five pieces before it are a word of their own
+    let typist = Typist::new();
+    let mut d = dated(&typist);
+    d.keys("szh'nzh'szh'nzh'szh'pn");
+    ["交", "亁", "交", "亁", "交"].iter().for_each(|t| _ = d.pick("", t));
+    assert_eq!(lossy(&d.pick("", "人乭").commit), "交亁交亁交人乭");
+    assert!(mine(&typist, "交亁交亁交"));
+    unlearned(&typist, &["人乭", "交亁交亁交人乭"]);
+    // in a piece's place
+    let typist = Typist::new();
+    let mut d = dated(&typist);
+    d.pick("pn'szh", "乵");
+    d.act(Action::Cursor(1));
+    d.pick("", "人乭");
+    assert_eq!(lossy(&d.pick("", "交").commit), "人乭交");
+    unlearned(&typist, &["人乭", "人乭交"]);
+    // a piece before what goes back in the field as keys
+    let mut d = dated(&typist);
+    d.pick("szh'pn's", "交");
+    d.pick("", "乵");
+    d.act(Action::Cursor(2));
+    d.pick("", "人乭");
+    assert_eq!(lossy(&d.session.hand_back().picked), "交人乭");
+    unlearned(&typist, &["人乭", "交人乭"]);
+}
+
+// a password field's or incognito's part is never learned, as pinyin has it
+#[test]
+fn one_piece_picked_where_nothing_is_learned_leaves_all_of_them_unlearned() {
+    for (why, first, last, learned) in [("all learned", true, true, true), ("the first not", false, true, false)] {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        d.session.set_learning(first);
+        d.pick("ps'hh", "人");
+        d.session.set_learning(last);
+        assert_eq!(lossy(&d.pick("", "乭").commit), "人乭");
+        let of_two = !typist.habits.typed_whole(2).is_empty();
+        assert_eq!(
+            (counts(&typist, "人乭"), of_two, uses(&typist, "hh", "乭")),
+            (learned, learned, i32::from(learned)),
+            "{why}"
+        );
+        // nor by what a switch of keyboards or Enter puts in
+        for (last, word) in [(Action::CommitRaw, "人"), (Action::key(b'a' as u16), "人交乭")] {
+            let typist = Typist::new();
+            let mut d = Drawing::new(&typist);
+            d.session.set_learning(first);
+            d.pick("ps'szh'hh", "人");
+            d.pick("", "交");
+            d.session.set_learning(true);
+            d.act(last);
+            assert_eq!(typist.habits.knows(&u16s(word)), learned, "{why}: {word}");
+        }
+    }
 }

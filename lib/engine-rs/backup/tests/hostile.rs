@@ -90,6 +90,7 @@ fn one(kind: &str, path: &str, names: &[String]) -> Vec<u8> {
     zip(&manifest(&format!(r#"{{"kind":"{kind}","path":"{path}","v":1,"digest":"{}"}}"#, digest(lines))), names)
 }
 
+// @Uat("PR-82")
 #[test]
 fn memory_stays_small_whatever_the_file_says() {
     let (_, least) = measured(&zip(&manifest(""), &[]));

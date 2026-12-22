@@ -69,6 +69,7 @@ fn keys_and_menus_as_kotlin() {
     });
 }
 
+// @Uat("KB-65")
 #[test]
 fn preview_as_kotlin() {
     same("panels/popup-preview", |f| {

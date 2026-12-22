@@ -247,6 +247,7 @@ fn what_is_written_stays_through_an_undo() {
     });
 }
 
+// @Uat("HW-31")
 #[test]
 fn a_written_character_blocked_is_back_once_the_block_is_undone() {
     run(&Files::default(), With::default(), |w| {

@@ -221,6 +221,7 @@ fn a_candidate_pinned_is_so_under_its_own_code_the_phrases_untouched() {
     assert_eq!((*saved.borrow(), w.told().len()), (0, 0));
 }
 
+// @Uat("WD-42")
 #[test]
 fn common_words_lead_their_word_in_pinyin_and_are_off_with_the_habits() {
     let saved: Rc<RefCell<Vec<String>>> = Rc::default();

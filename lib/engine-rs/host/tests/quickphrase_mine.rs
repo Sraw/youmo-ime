@@ -129,6 +129,7 @@ fn a_digit_with_nothing_typed_is_typed_not_picked() {
     assert!(r.commits().is_empty());
 }
 
+// @Uat("QU-23")
 #[test]
 fn tapping_mine_commits_it_whole_as_it_is_and_puts_it_first() {
     let book = book_of(vec![gh(), addr()]);
@@ -164,6 +165,7 @@ fn in_a_password_field_mine_commits_but_its_use_is_not_kept() {
 }
 
 // an entry deleted from its card goes from the list at once, what is typed kept
+// @Uat("QU-17")
 #[test]
 fn refreshed_after_a_reload_the_list_is_the_new_books() {
     let book = book_of(vec![gh(), addr()]);

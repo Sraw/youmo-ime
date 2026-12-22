@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
+import org.fcitx.fcitx5.android.engine.pinyin.ZhuyinKeys
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
@@ -23,12 +24,12 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 
 /** uat/'s cases of the engine alone that no other class here has, over the app's data. */
 class EngineCasesUatTest {
@@ -222,11 +223,13 @@ class EngineCasesUatTest {
     @Test
     @Uat("PY-161")
     fun aWordTypedWithAToneAndWithoutLearnsAsOne() {
-        fun full(keys: String) = keys.map { if (it in "ˊˇˋ˙") Keyboard.zhuyinTone("ˊˇˋ˙".indexOf(it) + 2) else Keyboard.zhuyinKey(it) }
-        with(EngineReplay()) {
+        val tones = "ˊˇˋ˙"
+        fun full(c: Char) = if (c in tones) Keyboard.zhuyinTone(tones.indexOf(c) + 2) else Keyboard.zhuyinKey(c)
+        fun nine(c: Char) = if (c in tones) Keyboard.zhuyinNineTone(tones.indexOf(c) + 2) else Keyboard.zhuyinNineKey(ZhuyinKeys.GROUP_SYMBOLS.indexOfFirst { c in it })
+        for (codeOf in listOf(::full, ::nine)) with(EngineReplay()) {
             fun typed(keys: String): List<String> {
                 focus("")
-                full(keys).forEach { key(EngineReplay.symOf(it)) }
+                keys.map(codeOf).forEach { key(EngineReplay.symOf(it)) }
                 pause()
                 return candidates
             }

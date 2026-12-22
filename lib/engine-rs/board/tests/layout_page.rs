@@ -312,6 +312,7 @@ fn a_luan17_layout_is_shuangpins_under_luan17_alone() {
     assert_eq!(p.card(&p.entries[0]).used, "用在：双拼");
 }
 
+// @Uat("SP-94")
 #[test]
 fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it() {
     const EVERY: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
@@ -350,6 +351,7 @@ fn under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_lu
     assert_eq!(set["shuangpin_keyboard"], "Full");
 }
 
+// @Uat("ST-164")
 #[test]
 fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
     let set = settings(&[("english_keyboard", "Custom"), ("english_keyboard_layout", "azerty")]);

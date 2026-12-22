@@ -13,7 +13,7 @@ dialog label { display: flex; align-items: center; gap: 6px; }
 dialog input:not([type]) { flex: 1; }
 @media (min-width: 900px) {
   #main { grid-template-rows: 1fr auto; }
-  #preview { max-height: calc(100vh - 230px); }
+  #preview { max-height: calc(100vh - 230px - var(--ai-tip)); }
 }
 /* the editing (W2): the tabs' forms, the group bar, the rows' list */
 .groups { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0; font: 12px ui-monospace, Menlo, monospace; }
@@ -29,7 +29,6 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 #tab-key input:not([type]) { width: 9em; }
 #preview { cursor: pointer; touch-action: pan-y; }
 #preview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #problems li > button:first-child { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; white-space: normal; }
 #problems li > button:first-child:hover { text-decoration: underline; }
 #problems li > button + .muted + button { margin-left: 8px; color: var(--ink); }
@@ -53,6 +52,16 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 #preview-columns .column.across span { height: 100%; }
 #preview-columns .column:not(.across) span { width: 100%; }
 #preview-fold { display: none; }
+#grouped-note { margin: 0; font-size: 12px; text-align: center; }
+#add-pick[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.icon-grid { flex-basis: 100%; margin: 2px 0 6px; }
+.icon-grid summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.icon-grid button { width: 40px; height: 40px; min-height: 40px; padding: 0; margin: 2px; display: inline-flex; align-items: center; justify-content: center; }
+.icon-grid button.on { outline: 2px solid var(--accent); }
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: inline; } .mouse-only { display: none; } }
+/* 保存 among the tabs on a phone, as the theme maker's; a computer's is the top bar's */
+#tabs [data-tab="save"] { display: none; }
 #tab-key input[aria-label="长按列表"] { width: min(24em, 100%); }
 @media (pointer: coarse), (max-width: 899px) {
   .inline { min-height: 40px; }
@@ -61,8 +70,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 }
 /* a phone: the tabs under the thumb, the preview its keyboard and one line, folded away when it is in the way */
 @media (max-width: 899px) {
-  #top { flex-wrap: nowrap; }
-  #top .link, #help-button { display: none; }
+  #help-button { display: none; }
   /* a phone turned, or the choices open: the page scrolls rather than the editing gone */
   #main { grid-template-rows: auto minmax(260px, 1fr) auto; overflow-y: auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
   #preview-area { padding: 6px; min-height: auto; justify-content: flex-start; }
@@ -73,7 +81,8 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
   .folded > :not(#env-bar):not(.sr), .folded #env-bar > :not(#preview-fold) { display: none; }
   .folded #env-bar { align-self: stretch; }
   .folded #preview-fold { width: 100%; }
+  #tabs [data-tab="save"] { display: block; }
   #tabs { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; overflow: visible; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   /* not over the problems and their buttons */
-  #toast { bottom: auto; top: 60px; width: max-content; max-width: 92vw; pointer-events: none; }
+  #toast { bottom: auto; top: calc(60px + var(--pages)); width: max-content; max-width: 92vw; pointer-events: none; }
 }

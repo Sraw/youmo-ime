@@ -139,8 +139,22 @@
       }
       return panels.next(d, barToo(xml));
     },
+    /** [d] with each of [names] its version lacks given the built-in Material's ([E].themeSource), its dark one's in a dark version. */
+    defaults(d, E, names) {
+      const from = E.themeSource('material');
+      let xml = d.xml;
+      for (const v of F.variants(xml)) {
+        const has = F.colors(xml, v) || {};
+        const base = Object.assign({}, F.colors(from, 'light'), v === 'dark' ? F.colors(from, 'dark') : {});
+        for (const n of names) if (!(n in has) && base[n] != null) xml = F.setColor(xml, n, base[n], v);
+      }
+      return panels.next(d, xml);
+    },
     fromPicture, contrast,
   };
+
+  // the colours a background picture covers, as the engine draws it
+  const UNDER_PICTURE = ['background'];
 
   function render(el, api) {
     const { h, row, color } = panels.ui;
@@ -162,13 +176,17 @@
       api.apply((x) => ops.fromPictureAll(x, samples.light, null, samples.dark));
       api.toast('已按背景图重算按键和文字的颜色（可撤销）');
     } } });
-    el.append(h('p', {}, pictureButton));
+    el.append(h('p', {}, pictureButton), panels.ui.codes());
     const named = new Set();
+    // under a picture these are not seen (iPhone, which draws none, shows them): said, and put last in their group
+    const hidden = F.picture(d.xml) ? UNDER_PICTURE : [];
     for (const [group, names] of F.COLOR_GROUPS) {
       el.append(h('h3', { textContent: group }));
-      for (const n of names) {
+      for (const n of [...names.filter((x) => !hidden.includes(x)), ...names.filter((x) => hidden.includes(x))]) {
         named.add(n);
-        el.append(colorRow(n, color(own[n] ?? null, (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F)));
+        const r = colorRow(n, color(own[n] ?? null, (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F));
+        if (hidden.includes(n)) r.append(h('span', { className: 'muted under', textContent: '有背景图时看不到（iPhone 不显示背景图，用它）' }));
+        el.append(r);
       }
     }
     const extra = Object.keys(own).filter((n) => !named.has(n));

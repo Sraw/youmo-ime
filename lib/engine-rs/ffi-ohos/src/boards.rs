@@ -171,6 +171,7 @@ mod tests {
         );
     }
 
+    // @Uat("T9-100")
     #[test]
     fn a_key_with_no_engine_is_lost_only_where_it_spells_nothing() {
         let mut english = board("EnglishNine", "Ziranma", 0, None, "").unwrap();

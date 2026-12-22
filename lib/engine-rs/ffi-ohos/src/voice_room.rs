@@ -207,6 +207,7 @@ pub(crate) mod tests {
         assert!(entered.join().unwrap());
     }
 
+    // @Uat("VO-93")
     #[test]
     fn a_talk_comes_in_once_the_measured_models_are_gone_and_another_measurement_only_after_it() {
         let room = room();
@@ -224,6 +225,7 @@ pub(crate) mod tests {
         assert!(entered.join().unwrap());
     }
 
+    // @Uat("VO-94")
     #[test]
     fn one_measurement_at_a_time() {
         let room = room();
@@ -236,6 +238,7 @@ pub(crate) mod tests {
         assert!(entered.join().unwrap());
     }
 
+    // @Uat("VO-93")
     #[test]
     fn a_talk_stops_those_asked_and_comes_in_once_the_running_one_is_out() {
         let room = room();
@@ -277,6 +280,7 @@ pub(crate) mod tests {
         aborts.load(Ordering::SeqCst)
     }
 
+    // @Uat("VO-92")
     #[test]
     fn a_recognition_is_cut_short_at_its_time_or_by_a_stop() {
         let room = room();

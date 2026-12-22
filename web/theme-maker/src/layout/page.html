@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-maker="layout">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src 'wasm-unsafe-eval' {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>幽默输入法 · 键盘布局</title>
+<script id="youmo-ai">
+{{ai}}
+</script>
+<script id="youmo-tabs">
+{{tabs}}
+</script>
 <style>
 {{base-css}}
 {{css}}
@@ -16,6 +22,10 @@
 </style>
 </head>
 <body>
+<nav id="pages" aria-label="做主题还是做键盘">
+  <a data-page="theme" href="../">做主题</a>
+  <a data-page="layout" href="./" aria-current="page">做键盘</a>
+</nav>
 <header id="top" inert>
   <button id="file" aria-haspopup="menu">文件</button>
   <div id="file-menu" class="menu" role="menu" hidden>
@@ -24,7 +34,7 @@
     <button data-act="save" role="menuitem">保存 .layout</button>
     <button data-act="phone" role="menuitem">怎么装进手机…</button>
     <button data-act="help" role="menuitem">帮助</button>
-    <button data-act="themes" role="menuitem">去做主题…</button>
+    <button data-ai="open" role="menuitem" aria-haspopup="dialog">让 AI 替你排键盘…</button>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
   <button id="redo" title="重做" aria-label="重做">↷</button>
@@ -32,9 +42,13 @@
   <span class="grow"></span>
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="help-button">帮助</button>
-  <a class="link" href="../">主题制作</a>
   <button id="save" class="primary">保存</button>
 </header>
+<aside class="ai-tip" aria-label="让 AI 替你做">
+  <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张图，它做好布局文件，在这里打开或导入 App 就能用。</p>
+  <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+  <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+</aside>
 <main id="main" inert>
   <section id="preview-area">
     <div id="preview-stage">
@@ -42,10 +56,12 @@
       <div id="preview-columns"></div>
     </div>
     <p id="preview-stale" class="bad" role="status" hidden>这里停在上一次能画出来的样子：先改好「问题」里标着错误的，红框就是出错的地方</p>
+    <p id="grouped-note" class="muted" hidden></p>
     <span id="selected" class="sr" aria-live="polite"></span>
     <form id="env-bar" aria-label="预览选项">
       <label>输入法 <select id="env-ime"></select></label>
       <label>主题 <select id="env-theme" aria-label="预览用的主题"></select></label>
+      <button type="button" id="add-pick" aria-pressed="false" title="开着时点键是加选或取消（电脑上也可以按住 Shift 点）">加选</button>
       <button type="button" id="env-more" aria-expanded="false" aria-controls="env-rest">更多预览选项</button>
       <button type="button" id="preview-fold" aria-expanded="true" aria-controls="preview-stage">收起预览</button>
       <div id="env-rest" hidden>
@@ -69,12 +85,14 @@
       <button role="tab" data-tab="scroll">滑动列</button>
       <button role="tab" data-tab="meta">信息</button>
       <button role="tab" data-tab="source">源码</button>
+      <button role="tab" data-tab="save">保存</button>
     </nav>
     <div id="tab-key" class="tab"></div>
     <div id="tab-row" class="tab" hidden></div>
     <div id="tab-board" class="tab" hidden></div>
     <div id="tab-scroll" class="tab" hidden></div>
     <div id="tab-meta" class="tab" hidden></div>
+    <div id="tab-save" class="tab" hidden></div>
     <div id="tab-source" class="tab" hidden>
       <p class="muted">布局文件全文：改完即时重读，问题在下面列出，点一条就到那个键、那一项或那一行。打开的文件换行一律存成 LF（Windows 的 CRLF 也改成 LF）。</p>
       <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
@@ -87,18 +105,25 @@
 </main>
 <dialog id="new-panel">
   <form method="dialog">
-    <h2>新建键盘布局</h2>
+    <h2 tabindex="-1" autofocus>新建键盘布局</h2>
+    <aside class="ai-tip" aria-label="让 AI 替你做">
+      <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张图，它做好布局文件，在这里打开或导入 App 就能用。</p>
+      <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+      <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+    </aside>
     <p>从内置键盘开始：</p>
     <div id="bases" class="cards" role="group" aria-label="内置键盘"></div>
     <p>或者从示例开始：</p>
     <div id="layout-examples" class="cards" role="group" aria-label="示例"></div>
     <p id="new-note" class="muted"></p>
     <label>名字 <input id="new-name" maxlength="24" autocomplete="off"></label>
-    <label>id <input id="new-id" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <p class="muted">id 是这块布局的身份：小写字母、数字和连字符；同一个 id 再导入是更新。</p>
+    <details id="new-more">
+      <summary>更多</summary>
+      <label>id <input id="new-id" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="muted">id 是这块布局的身份，页面自己给了一个：小写字母、数字和连字符；同一个 id 再导入 App 是更新。</p>
+    </details>
     <p id="new-problem" class="bad" role="alert"></p>
     <p>已经有文件：<button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
-    <p>用 AI 做布局：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">下载给 AI 的技能包</a>（zip），装进 Claude 等能用 Skill 的 AI，或在对话里发给它，再说想怎么排键；做好的 .layout 可以在这里打开接着改。</p>
     <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
@@ -116,20 +141,32 @@
     <button value="yes">改成自己的</button> <button value="no">不改</button>
   </form>
 </dialog>
+<dialog id="ai-panel" aria-labelledby="ai-title">
+  <form method="dialog">
+    <h2 id="ai-title" tabindex="-1" autofocus>让 AI 替你排键盘</h2>
+    <ol class="ai-steps">
+      {{ai-steps}}
+      <li><b>说你想要什么</b>
+        <p class="ai-say"><q id="ai-say">用幽默输入法的技能，把 26 键的退格和回车挪到左边。</q><button type="button" data-ai="copy">复制</button><span id="ai-copied" class="sr" role="status"></span></p>
+        <p>也可以给它一张键盘的图，说「照这张图排」。做好的 .layout 文件，在这里用「文件 › 打开 .layout 或 .theme…」看效果、接着改，或者直接导入 App。</p></li>
+    </ol>
+    <button value="close">知道了</button>
+  </form>
+</dialog>
 <dialog id="help-panel">
   <form method="dialog">
     <h2>怎么做一个键盘布局</h2>
     <ol>
       <li>「文件 › 新建」：从内置键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）或示例（17 键、AZERTY、大按键数字键盘）开始，或者打开一个 .layout 文件；打开 .theme 主题时，预览换成这个主题，还可以从它带的键盘开始。</li>
-      <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法和主题，「更多预览选项」里换输入框、设备和横竖屏。</li>
-      <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、底稿、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
+      <li>上面是预览，点一个键就选中它<span class="mouse-only">，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选</span><span class="touch-only">，按住 0.3 秒再拖换位置，按住选中键的右边缘再拖改宽</span>；先点预览下面的「加选」，再点键可以选几个。预览下面换输入法和主题，「更多预览选项」里换输入框、设备和横竖屏。</li>
+      <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、从哪块键盘改来、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
       <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
       <li>右上角「保存」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
     </ol>
-    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
+    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复；点最上面的「做主题」去配颜色，再点「做键盘」回来，直接接着做。什么都不会上传。</p>
     <p>布局文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-format.md" target="_blank" rel="noopener">布局格式参考（docs/layout-format.md）</a>；
-      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-maker.md" target="_blank" rel="noopener">docs/layout-maker.md</a>。
-      让 AI 替你做：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">给 AI 的技能包（zip）</a>，<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md#用-ai-做主题和布局" target="_blank" rel="noopener">怎么装、怎么用</a>。</p>
+      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-maker.md" target="_blank" rel="noopener">docs/layout-maker.md</a>。</p>
+    <p><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你排键盘…</button></p>
     <button value="close">知道了</button>
   </form>
 </dialog>

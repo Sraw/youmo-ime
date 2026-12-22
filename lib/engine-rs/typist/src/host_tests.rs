@@ -165,6 +165,7 @@ fn quick_input_lists_the_users_entries_and_the_apps_and_keeps_when_one_was_used(
     assert!(!typed(&mut t, "yx").candidates.contains(&"me@example.com".to_string()));
 }
 
+// @Uat("QU-07", "QU-32")
 #[test]
 fn unicode_input_finds_a_character_by_its_code_where_there_is_the_data() {
     let data = std::fs::read(repo("app/src/main/host-assets/pkgdata/unicode/charselectdata")).unwrap();
@@ -213,6 +214,7 @@ fn commit_first_in_quick_input_opened_from_english_takes_its_first() {
     assert_eq!((r.commit, r.quick_phrase), (shown, false));
 }
 
+// @Uat("QU-302")
 #[test]
 fn a_tap_on_quick_inputs_code_row_moves_its_cursor() {
     let mut t = open(&pack("quick-cursor", &[]));
@@ -310,6 +312,7 @@ fn the_bars_toggles_are_offered_and_flipped_by_button() {
     assert!(!s.trad_simp && !s.full_width && !s.punctuation);
 }
 
+// @Uat("QU-310")
 #[test]
 fn quick_inputs_notes_are_told_past_the_bars_candidates() {
     let mut t = open(&pack("quick-notes", &[]));

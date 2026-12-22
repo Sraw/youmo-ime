@@ -74,6 +74,7 @@ fn a_search_alongside_the_index_built_elsewhere_finds_the_same() {
     assert!(found.contains(&0x61));
 }
 
+// @Uat("QU-32")
 #[test]
 fn search_opens_with_nothing_listed() {
     let mut r = rig();

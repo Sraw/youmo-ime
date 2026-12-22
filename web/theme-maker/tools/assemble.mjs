@@ -104,6 +104,8 @@ export function assemble(src = join(root, 'src'), engine = null, fonts = join(ro
   if (seen.has('lib')) text.lib = read(lib);
   // a page of a folder of src/ (layout/) has the maker's style.css under its own
   if (seen.has('base-css')) text['base-css'] = read(join(root, 'src', 'style.css'));
+  // how the skill for AI agents is installed: the same steps on both pages
+  if (seen.has('ai-steps')) text['ai-steps'] = read(join(root, 'src', 'ai-steps.html'));
   // the engine and the generated blocks: only where page.html has a slot for them
   if (seen.has('engine')) text.engine = engine == null ? NO_ENGINE : engineText(engine);
   // the examples (060-render-p3 M4, 从示例开始): examples/, each a pack's files, in examples.json's order
@@ -128,7 +130,7 @@ export function assemble(src = join(root, 'src'), engine = null, fonts = join(ro
   const fill = (values) => page.replace(/\{\{([\w-]+)\}\}/g, (all, slot) => (slot in values ? values[slot] : all));
   // the CSP lets only these run: each script element's text, as the browser hashes it
   const filled = fill(text);
-  const hashes = [...filled.matchAll(/<script id="youmo-(?:lib|ui|engine|maker|form|panels|layout-maker|layout-edit)">([\s\S]*?)<\/script>/g)]
+  const hashes = [...filled.matchAll(/<script id="youmo-(?:ai|tabs|lib|ui|engine|maker|form|panels|layout-maker|layout-edit)">([\s\S]*?)<\/script>/g)]
     .map((m) => "'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'");
   const scripts = [...filled.matchAll(/<script(?![^>]*type="application\/json")[^>]*>/g)].length;
   if (hashes.length !== scripts) throw new Error('a script not hashed: ' + hashes.length + ' of ' + scripts);

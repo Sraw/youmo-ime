@@ -527,6 +527,7 @@ mod tests {
         assert!(readings.contains(&format!("const READING_LINE = {};", youmo_board::bar_layout::READING_LINE)));
     }
 
+    // @Uat("MN-06")
     #[test]
     fn a_notice_is_over_the_keyboard_and_the_code_never_over_the_bar() {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
@@ -550,6 +551,7 @@ mod tests {
         assert_eq!(notice_room(3.0, above, code_row::FLOAT_DP, large).lines, 1);
     }
 
+    // @Uat("MN-06")
     #[test]
     fn a_notice_in_a_short_band_keeps_whole_within_it() {
         // the least band ([the_keyboard_keeps_within_the_systems_limit_on_any_screen_and_theme]'s), code typed: a line
@@ -570,6 +572,7 @@ mod tests {
         }
     }
 
+    // @Uat("MN-06")
     #[test]
     fn with_no_band_a_notice_is_over_the_bars_top_and_seen() {
         // PanelRoom's fallback where the panel's rect is refused: no band over the keyboard
@@ -584,6 +587,7 @@ mod tests {
         assert_eq!(notice_room(3.0, 0, 0, 120.0).least, 156);
     }
 
+    // @Uat("MN-06")
     #[test]
     fn a_label_goes_past_the_notice_which_stays() {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);

@@ -4,7 +4,10 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { aiTip } from './ai-tip.mjs';
 import { newcomer } from './newcomer.mjs';
+import { usability } from './usability.mjs';
+import { late } from './late.mjs';
 import { skinFixtures } from '../tools/make-skin-fixtures.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,7 +52,7 @@ async function main() {
   let failed = 0;
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) failed++; };
   try {
-    await b.send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/page.html' });
+    await b.send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/theme-maker/' });
     // the start is done once it opens 新建 itself: a theme picked before that had 新建 opened over it on a loaded machine
     const started = () => js(`!!document.getElementById('new-panel')?.open`);
     for (let i = 0; i < 300 && !(await started()); i++) await wait(100);
@@ -153,6 +156,10 @@ async function main() {
     await wait(200);
     await js(`document.getElementById('undo').click()`);
     await wait(300);
+    // the codes are folded away until asked for
+    check(await js(`getComputedStyle(document.querySelector('#tab-colors input.expr')).display`) === 'none', '颜色: the codes hidden at first');
+    await js(`document.querySelector('#tab-colors .codes-box').click()`);
+    await wait(200);
     await click('aaa', 'input.expr');
     await js(`document.activeElement.select()`);
     await type('#123456');
@@ -181,11 +188,21 @@ async function main() {
     const blue = await centre();
     check(/^25[45],0,0$/.test(red) && /^0,0,25[45]$/.test(blue), 'a picture replaced: the crop shows the new one (' + red + ' then ' + blue + ')');
 
-    await js(`(() => { const c = document.querySelector('#tab-background canvas.crop-canvas'); c.dispatchEvent(new PointerEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true })); c.dispatchEvent(new PointerEvent('pointermove', { clientX: 30, clientY: 20, bubbles: true })); c.dispatchEvent(new PointerEvent('pointerup', { clientX: 30, clientY: 20, bubbles: true })); })()`);
-    await js(`(() => { const x = [...document.querySelectorAll('#tab-background button')].find((y) => y.textContent === '用这个裁切'); x.focus(); x.click(); })()`);
-    await wait(1500);
+    // the crop is used when let go (and when the zoom is let go), each an undoable step; the focus stays in the tab
+    const cuts = () => js(`(document.getElementById('source').value.match(/<cut[^>]*>/g) || []).join(' ')`);
+    const cut0 = await cuts();
+    await js(`(() => { const z = [...document.querySelectorAll('#tab-background .crop input[type=range]')][0]; z.focus(); z.value = 2; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change')); })()`);
+    for (let i = 0; i < 30 && (await cuts()) === cut0; i++) await wait(100);
+    const cut1 = await cuts();
+    await js(`(() => { const c = document.querySelector('#tab-background canvas.crop-canvas'); const r = c.getBoundingClientRect(); const [x, y] = [r.left + r.width / 2, r.top + r.height / 2]; c.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 1, bubbles: true })); c.dispatchEvent(new PointerEvent('pointermove', { clientX: x - 60, clientY: y - 20, pointerId: 1, bubbles: true })); c.dispatchEvent(new PointerEvent('pointerup', { clientX: x - 60, clientY: y - 20, pointerId: 1, bubbles: true })); })()`);
+    for (let i = 0; i < 30 && (await cuts()) === cut1; i++) await wait(100);
+    const cut2 = await cuts();
+    check(!(await js(`[...document.querySelectorAll('#tab-background button')].some((y) => y.textContent === '用这个裁切')`)) && cut0 !== cut1 && cut1 !== cut2, 'the crop: zoomed and dragged, each used when let go, no button: ' + [cut0, cut1, cut2].join(' | '));
     const focused = await js(`document.activeElement === document.body ? 'body' : document.activeElement.tagName + ' ' + document.activeElement.textContent`);
-    check(focused !== 'body' && !!(await js(`document.getElementById('tab-background').contains(document.activeElement)`)), '用这个裁切: the focus stays in the tab (' + focused + ')');
+    check(focused !== 'body' && !!(await js(`document.getElementById('tab-background').contains(document.activeElement)`)), 'the crop used: the focus stays in the tab (' + focused + ')');
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
+    check(await cuts() === cut1, 'the crop dragged: undone in one step');
 
     for (const id of ['bar', 'popup', 'window', 'size', 'motion', 'sounds', 'info']) {
       await js(`document.querySelector('[data-tab=${id}]').click()`);
@@ -391,8 +408,8 @@ async function main() {
     check(stopped[0] && stopped[1] === 1 && /nope\.png/.test(stopped[2]), '保存 with an error: nothing saved, the error in 问题: ' + JSON.stringify(stopped.slice(0, 2)));
     await b.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
     await wait(500);
-    const top = await js(`[document.documentElement.scrollWidth, ...[...document.querySelectorAll('#top a.link')].map((a) => Math.round(a.getBoundingClientRect().height))]`);
-    check(top[0] <= 360 && top.slice(1).every((h) => h < 24), '360 px: the top bar within the screen, its links one line each: ' + top);
+    const top = await js(`[document.documentElement.scrollWidth, document.getElementById('save').getBoundingClientRect().right]`);
+    check(top[0] <= 360 && top[1] <= 360, '360 px: the top bar within the screen: ' + top);
     await b.send('Emulation.clearDeviceMetricsOverride');
 
     // a skin dropped on the page, through the browser's own inflating, decrypting and decoding
@@ -472,7 +489,7 @@ async function main() {
     const exported = await pickOpen('微信输入法_.theme', 'window.__blob');
     check(/^带自定义布局：qwerty/.test(exported) && /<theme /.test(await source()), 'a .theme picked through 打开文件…: opened: ' + exported);
     const photo = await pickOpen('photo.png', 'new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])');
-    check(photo === '打不开这个文件：这不是主题文件（.theme 或 theme.xml）', 'a picture picked through 打开文件…: refused in words: ' + photo);
+    check(photo === '打不开这个文件：这是一张图片：想用它做背景，点「新建」›「选照片…」', 'a picture picked through 打开文件…: refused, told where a picture goes: ' + photo);
     // a file past what can be opened is refused by its size, never read
     await js(`(() => { window.__reads = 0; const r = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { window.__reads++; return r.call(this); }; })()`);
     const video = await pickOpen('video.mp4', 'new Uint8Array((64 << 20) + 1)');
@@ -688,7 +705,7 @@ async function main() {
     // to drop the draft instead
     await b.send('Page.enable');
     await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confirm = (m) => { window.__asked = m; return false; };' });
-    const url = 'http://127.0.0.1:' + server.address().port + '/page.html';
+    const url = 'http://127.0.0.1:' + server.address().port + '/theme-maker/';
     const offered = (q) => js(`(async () => { for (let i = 0; i < 300 && !document.getElementById('restore-panel')?.open; i++) await new Promise((r) => setTimeout(r, 50)); return ${q}; })()`);
     // a skin dropped while the draft is asked about: the question stays, the draft is not replaced, 新建 not shown
     const draftOf = `(async () => { const d = await window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB)); return d ? d.at + ' ' + d.doc.xml.length : ''; })()`;
@@ -766,6 +783,9 @@ async function main() {
       check(!blank, board + ': the preview drawn: ' + await js(`document.getElementById('problems').textContent`));
     }
     await newcomer({ b, js, check, url });
+    await aiTip({ b, js, check, url, what: '主题' });
+    await usability({ b, js, check, url });
+    await late({ b, js, check, url });
   } finally {
     await b.close();
     server.close();

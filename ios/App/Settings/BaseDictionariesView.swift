@@ -44,7 +44,7 @@ struct BaseDictionariesView: View {
             } header: {
                 Text("导入")
             } footer: {
-                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。")
+                Text("适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。")
             }
         }
         .navigationTitle("基础词库")
@@ -55,7 +55,7 @@ struct BaseDictionariesView: View {
         .alert("并入基础词库", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { a in
             Button("取消", role: .cancel) { try? FileManager.default.removeItem(at: a.at) }
             Button("导入词库") { importing(a) }
-        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。") }
+        } message: { Text(Self.describe($0.picked) + "\n\n适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。") }
         .confirmationDialog(acting?.name ?? "", isPresented: Binding(get: { acting != nil }, set: { if !$0 { acting = nil } }),
                             titleVisibility: .visible, presenting: acting) { r in
             Button(r.on ? "关闭" : "开启") { turn(r) }

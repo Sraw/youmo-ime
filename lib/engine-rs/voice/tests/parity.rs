@@ -136,6 +136,7 @@ fn the_gain_on_blocks_of_sound() {
     });
 }
 
+// @Uat("VO-77")
 #[test]
 fn a_read_gained_and_high_passed() {
     same("read", |f| {
@@ -185,6 +186,7 @@ fn the_onset_and_the_captures_end() {
     });
 }
 
+// @Uat("VO-74")
 #[test]
 fn the_cut_odds_scored() {
     same("odds", |f| {
@@ -231,6 +233,7 @@ fn the_quiet_judges_what_was_heard() {
     });
 }
 
+// @Uat("VO-35")
 #[test]
 fn a_text_cleaned_marked_and_ended() {
     same("text", |f| {
@@ -254,6 +257,7 @@ fn a_text_cleaned_marked_and_ended() {
     });
 }
 
+// @Uat("VO-72")
 #[test]
 fn the_writing_rules_read_written_and_used() {
     same("writing", |f| {
@@ -496,6 +500,7 @@ fn segments_closed_at_their_endpoints() {
     });
 }
 
+// @Uat("VO-75", "VO-76")
 #[test]
 fn the_enhanced_voices_cuts() {
     same("cutter", |f| {
@@ -540,6 +545,7 @@ fn stretches_posted_as_the_eval_does() {
 
 /// Held to the second column, not the first: a token after the word-start mark ▁ is the same character and held back
 /// too, where the app's Kotlin (the first) lets it through.
+// @Uat("VO-87")
 #[test]
 fn the_characters_the_streaming_voice_writes() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");

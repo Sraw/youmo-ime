@@ -870,6 +870,47 @@ export default function typingHarnessTest() {
         expect(first).assertEqual('你');
         expect(undone).assertEqual('ni| hao');
       }));
+    // @Uat("TBL-126")
+    it('aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack', 0, async () =>
+      harnessCase('TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(),
+          new Map<string, preferences.ValueType>([['input_methods', '["engine-stroke"]']]));
+        // the words are read off the main thread: strokes typed before them list characters alone, not listed again
+        for (let tries = 0; tries < 50 && !Typing.shown.candidates.includes('晚上'); tries++) {
+          while (Typing.shown.code !== '') {
+            h.tap('backspace');
+            h.settle();
+          }
+          await new Promise<void>((done: () => void) => {
+            setTimeout(done, 100);
+          });
+          for (const c of "sz'sh'sz'nn'sz'pz") {
+            Typing.key(c);
+            h.settle();
+          }
+        }
+        Typing.codeCursorTo(1);
+        h.settle();
+        const inside = Typing.shown.code;
+        Typing.codeCursorTo(17);
+        h.settle();
+        Typing.pick(Typing.shown.candidates.indexOf('晚上'), '晚上');
+        h.settle();
+        const picked = Typing.shown.code;
+        Typing.codeCursorTo(1);
+        h.settle();
+        const back = Typing.shown.code;
+        const first = Typing.shown.candidates[0];
+        h.tap('backspace');
+        h.settle();
+        const undone = Typing.shown.code;
+        h.close();
+        expect(inside).assertEqual("丨|乛'丨一'丨乛'丶丶'丨乛'丿乛");
+        expect(picked).assertEqual("晚上丨乛'丶丶'丨乛'丿乛");
+        expect(back).assertEqual("晚上|丨乛'丶丶'丨乛'丿乛");
+        expect(first).assertEqual('晚上');
+        expect(undone).assertEqual("丨乛'丨一|'丨乛'丶丶'丨乛'丿乛");
+      }));
     // @Uat("LC-53")
     it('aPageTheSystemRefusesIsSaidAboveTheKeys', 0, async () =>
       harnessCase('TypingHarness/aPageTheSystemRefusesIsSaidAboveTheKeys', async () => {

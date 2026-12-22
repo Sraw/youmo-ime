@@ -193,20 +193,20 @@ impl<'d, S: Session> InkOver<'d, S> {
     // [first] picked, then the first of what each pick leaves, till one takes nothing
     fn put_all(&mut self, first: &Action) -> Snapshot {
         self.unfilter();
+        self.session.unseen(true);
         let mut put = self.inner_apply(first);
         let mut picks = 1;
         while self.typing() && picks < MAX_PICKS {
             self.unfilter();
             let before = self.inner.as_ref().map(|s| s.preedit.clone());
-            self.session.unseen(true);
             let next = self.inner_apply(&Action::Pick(0));
-            self.session.unseen(false);
             put = then(&put, next);
             picks += 1;
             if self.inner.as_ref().map(|s| s.preedit.clone()) == before {
                 break;
             }
         }
+        self.session.unseen(false);
         put
     }
 
@@ -223,8 +223,8 @@ impl<'d, S: Session> InkOver<'d, S> {
     }
 
     /// What is typed put in before something else goes in: the [index]th candidate, then the first of what is left.
-    /// What was picked always goes in, with the rest as typed if none reads it; nothing picked and none listed:
-    /// nothing.
+    /// What was picked always goes in. The rest that nothing reads goes in with it as typed, but for 笔画, whose session
+    /// drops it as before a key; nothing picked and none listed: nothing.
     pub fn commit_first(&mut self, index: i32) -> Snapshot {
         if !self.typing() {
             return self.apply(&Action::Pick(index));

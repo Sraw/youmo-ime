@@ -470,6 +470,7 @@ fn on_the_fourteen_keys_a_commit_deleted_at_once_is_not_learned() {
     assert!(record(&dir).stats().is_empty());
 }
 
+// @Uat("WD-47")
 #[test]
 fn a_clear_takes_the_copies_of_the_record_kept_aside() {
     use LearningOp::{ClearLearned, ClearRecent};
@@ -537,6 +538,7 @@ fn an_older_builds_files_go_with_a_clear_a_tables_log_only_once_read() {
     }
 }
 
+// @Uat("WD-25")
 #[test]
 fn a_clear_of_everything_empties_the_lists_of_the_lines_this_build_does_not_read() {
     let dir = Dir::new();

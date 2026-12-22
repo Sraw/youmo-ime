@@ -194,8 +194,14 @@ pub trait Session {
         None
     }
 
-    /// Whether the picks from now on are of lists not shown, the rest put in for the user.
+    /// Whether the picks from now on put in for the user what is typed: the first of the list shown, then of lists not
+    /// shown.
     fn unseen(&mut self, _on: bool) {}
+
+    /// The [i]th of the list, which a filter kept: that one itself, though what is typed is put in for the user.
+    fn pick_kept(&mut self, i: i32) -> Snapshot {
+        self.apply(&Action::Pick(i))
+    }
 
     /// [s] committed a word that was tapped, though its keys were typed for it: a space next is the user's own.
     fn tapped(&mut self, s: Snapshot) -> Snapshot {

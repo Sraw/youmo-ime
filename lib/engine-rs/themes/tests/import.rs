@@ -464,6 +464,7 @@ fn this_build_reads_the_themes_of_the_apps_own_version() {
 
 /// An encrypted Sogou skin (`Skin`, a version, cipher text): iOS and HarmonyOS build without `sealed-skins`, which
 /// refuses it as such, with nothing of it kept and no key in the library.
+// @Uat("ST-406")
 #[test]
 fn an_encrypted_sogou_skin() {
     let p = Phone::new();

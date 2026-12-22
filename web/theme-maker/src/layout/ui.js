@@ -5,6 +5,7 @@
   // compiled off the page's thread: nothing here is wired until it is in
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const M = window.YoumoMaker;
+  const T = window.YoumoTabs;
   const L = window.YoumoLib;
   const LM = window.YoumoLayoutMaker;
   const LE = window.YoumoLayoutEdit;
@@ -73,16 +74,53 @@
     keeping = setTimeout(keepNow, 500);
   }
   let keepFailed = false;
-  function keepNow() {
+  let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the layout in it
+  let keptDoc = null;
+  let written = Promise.resolve(true);
+  const tooBig = () => new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes;
+  const made = () => !!history && !untouched.has(history.current);
+  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. */
+  function keepNow(over = null) {
     clearTimeout(keeping);
     keeping = null;
-    if (!store || !history || untouched.has(history.current)) return;
-    if (new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes) return;
-    M.keepDraft(store, history.current, env).then((ok) => {
-      if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+    if (!(made() || over) || tooBig()) return;
+    const doc = history.current;
+    let under;
+    if (!made()) {
+      const last = history.past.findLast((d) => !untouched.has(d));
+      under = last ? last.xml : over.under || over.xml;
+      if (under === doc.xml) under = undefined;
+    }
+    const id = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, [], { id, under }) : Promise.resolve(false)).then((ok) => {
+      if (ok) [keptKey, keptDoc] = [id, doc];
+      else T.refused(id);
+      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
       keepFailed = !ok;
+      return ok;
     });
   }
+
+  let plain = null; // the layout there where 新建 was closed with nothing chosen
+  const nameOf = (xml) => (LM.info(xml) || {}).name || '无名';
+  T.page({
+    toast,
+    name: () => history && nameOf(history.current.xml),
+    nameOf,
+    settle() {
+      // 源码 being typed is read on leaving it
+      if (typedIn(document.activeElement)) document.activeElement.blur();
+    },
+    busy: () => false,
+    shown: () => !!history && history.current !== plain,
+    unkept: () => !!keeping,
+    write: (over) => keepNow(over),
+    written: async () => !(history && tooBig()) && written,
+    inDraft: () => keptDoc === history.current,
+    head: async () => (store ? M.draftHead(store) : null),
+    key: () => keptKey,
+    left: () => ({ env, tab }),
+  });
 
   // 乱序17's and 注音's boards are typed with one input method alone: previewed with it, the one before back on another board
   const OWN_IME = { luan17: 'luan17', zhuyin: 'zhuyin', 'zhuyin-nine': 'zhuyin' };
@@ -135,6 +173,9 @@
     const r = LM.check(E, xml, env, themeOf(env.theme), measurer.m, FORMAT.version);
     showProblems(r.problems);
     fillShape(r.info && r.info.family);
+    const grouped = !!r.info && r.info.family === 'grouped';
+    $('grouped-note').hidden = !grouped;
+    if (grouped) $('grouped-note').textContent = '分组键盘：' + (r.report && [...(r.report.ims || [])].includes('shuangpin') ? '拼音和双拼能用，英文不能用' : LE.MERGED);
     stale = !r.scene;
     $('preview-stage').classList.toggle('stale', stale && !!shown);
     $('preview-stage').classList.toggle('empty', stale && !shown);
@@ -192,7 +233,7 @@
     'swipe-up': '上滑的参数', 'swipe-down': '下滑的参数', 'double-tap': '双击的参数', popup: '长按列表', list: '滑动列类别', direction: '滑动方向', show: '显示几项',
   };
   const ROW_FIELD = { height: '行高', indent: '缩进' };
-  const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '底稿', columns: '列数', 'on-split': '分体方式' };
+  const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '从哪块键盘改来', columns: '列数', 'on-split': '分体方式' };
   const META_FIELD = { author: '作者', version: '版本', license: '许可', description: '说明' };
 
   // where on this page to put it right: the skill's command line says the message alone
@@ -227,6 +268,8 @@
     const field = (tabId, label, within) => {
       const el = [...$('tab-' + tabId).querySelectorAll('[aria-label="' + label + '"]')][within || 0];
       if (!el || el.disabled) return false;
+      const folded = el.closest('details');
+      if (folded) folded.open = true;
       el.focus();
       el.scrollIntoView({ block: 'center' });
       return true;
@@ -313,6 +356,7 @@
   let shown = null; // the preview's scene: {scene, keys, at: scene id -> cell (found once per preview)}
   let press = null; // a press on the preview: {mode: pending|move|width, …}
   let draggedPart = -1; // the row list's part dragged by its ☰
+  let adding = false; // 加选: a tap adds or drops a key, as a Shift-click does
 
   const h = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
@@ -519,7 +563,7 @@
       // a finger selects on lifting (a swipe over the preview scrolls the page) and drags only after a 300 ms press
       press = { mode: 'pending', x: p.x, y: p.y, key, touch, id: e.pointerId };
       press.timer = setTimeout(() => {
-        if (!press || press.mode !== 'pending' || !key) return;
+        if (!press || press.mode !== 'pending' || !key || adding) return;
         select(key, false);
         if (sel.length !== 1) { press = null; return; }
         press.at = sel[0];
@@ -528,7 +572,7 @@
       }, 300);
       return;
     }
-    select(key, e.shiftKey || e.ctrlKey || e.metaKey);
+    select(key, adding || e.shiftKey || e.ctrlKey || e.metaKey);
     if (!key || sel.length !== 1) return;
     press = { mode: 'pending', x: p.x, y: p.y, at: sel[0], touch, id: e.pointerId };
     $('preview').setPointerCapture(e.pointerId);
@@ -552,7 +596,7 @@
     const done = press;
     clearTimeout(done.timer);
     press = null;
-    if (done.mode === 'pending' && done.touch) select(done.key, false);
+    if (done.mode === 'pending' && done.touch) select(done.key, adding);
     else if (done.mode === 'move' && done.target) {
       const r = LE.move(xmlNow(), done.at, done.target);
       edit(r.xml, r.at);
@@ -593,6 +637,7 @@
     if (t === 'board') return boardTab();
     if (t === 'scroll') return scrollTab(parsed());
     if (t === 'meta') return metaTab();
+    if (t === 'save') return saveTab();
     return null;
   }
 
@@ -601,7 +646,7 @@
     sel = sel.filter((at) => LE.cellAt(p, at)).map(withId);
     if (rowTarget >= p.rows.length) rowTarget = -1;
     if (fragmentKey && !p.includes[fragmentKey.include]) fragmentKey = null;
-    const say = fragmentKey ? '选中 ' + fragmentKey.id + '（App 的底行）' : sel.length ? '选中 ' + sel.map((s) => s.id || '空位').join('、') : '没有选中';
+    const say = fragmentKey ? '选中 ' + fragmentKey.id + '（App 的底行）' : sel.length ? '选中 ' + sel.map((s) => keyName(LE.cellAt(p, s)) || '空位').join('、') : '没有选中';
     if ($('selected').textContent !== say) $('selected').textContent = say;
   }
 
@@ -746,6 +791,21 @@
     edit(out, at);
     added = withId(at);
     fill();
+    fitAfter(at.row);
+  }
+
+  // a key put into a full row: the row narrowed to fit, a step of its own, rather than an error to mend
+  function fitAfter(row) {
+    let xml = xmlNow();
+    for (let n = 0; n < 3; n++) {
+      const r = LM.check(E, xml, env, themeOf(env.theme), measurer ? measurer.m : null, FORMAT.version);
+      const wide = LE.located(xml, r.problems).find((x) => x.kind === 'wide' && x.row === row && x.over);
+      if (!wide) break;
+      xml = LE.fitRow(xml, row, wide.over);
+    }
+    if (xml === xmlNow()) return;
+    set(xml);
+    toast('这一行已压窄，可以撤销');
   }
 
   function palette(p) {
@@ -787,6 +847,16 @@
       h('span', { className: !n[ch] ? 'missing' : n[ch] > 1 ? 'twice' : '', title: !n[ch] ? '没有键打这个字母' : n[ch] > 1 ? n[ch] + ' 个键打这个字母' : '' }, ch)));
   }
 
+  const groupWords = (letters) => letters.replace(/ /g, '').toUpperCase() + '（分组）';
+  /** A cell as the page names it: a group key by its letters, 「AD（分组）」; another by its id. */
+  const keyName = (c) => (!c ? '' : c.name === 'key' && c.a.letters ? groupWords(c.a.letters) : c.a.id || '');
+
+  // the app's icons as pictures, each named in words: what the list beside it names
+  function iconGrid(chosen, pick) {
+    return h('details', { className: 'icon-grid', 'data-key': 'icons' }, h('summary', {}, '看图选图标'),
+      ...Object.keys(ICONS).sort().map((n) => button(M.iconPicture(ICONS[n], 22), () => pick(n), { 'aria-label': M.iconLabel(n), title: M.iconLabel(n) + '（' + n + '）', className: n === chosen ? 'on' : '', 'data-key': n })));
+  }
+
   function iconPreview(name) {
     const c = h('canvas', { width: 48, height: 48, className: 'icon', 'data-key': name || '' });
     if (hasOwn(ICONS, name)) E.paintIcon(c.getContext('2d'), { icons: ICONS }, name, 8, 8, 32, '#ff808890', 0);
@@ -795,7 +865,7 @@
 
   const KINDS = [['', '默认'], ['letter', '字母键'], ['function', '功能键'], ['space', '空格'], ['enter', '回车']];
   const LABELS = [['none', '不显示字'], ['text', '文字'], ['case', '随 Shift 大小写'], ['punct', '按标点转换'], ['other', '绑定（照写）']];
-  const POPUP_FROM = { preset: '底稿里同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
+  const POPUP_FROM = { preset: '原来那块键盘上同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
 
   function keyTab(p) {
     const out = [];
@@ -805,7 +875,9 @@
       out.push(h('p', {}, '「' + fragmentKey.id + '」在 App 的底行里（' + (inc ? inc.a.src : '') + '）：App 改底行，这里跟着变。'),
         button('改成这块键盘自己的底行…', () => ownBottom(fragmentKey.include)));
     } else if (!sel.length) {
-      out.push(h('p', { className: 'muted' }, '点预览里的键选中它；Shift/Ctrl 点多选；预览有焦点时方向键换键、Delete 删除。拖键换位置，拖选中键的右边缘改宽度；手机上长按 0.3 秒再拖。'));
+      out.push(h('p', { className: 'muted' }, matchMedia('(pointer: coarse)').matches
+        ? '点预览里的键选中它；先点预览下面的「加选」，再点键可以选几个。按住一个键 0.3 秒再拖换位置，按住选中键的右边缘再拖改宽度。'
+        : '点预览里的键选中它；Shift/Ctrl 点或开着「加选」点可以选几个；预览有焦点时方向键换键、Delete 删除。拖键换位置，拖选中键的右边缘改宽度。'));
     } else if (sel.length > 1) {
       out.push(...manyKeys(p));
     } else {
@@ -829,11 +901,11 @@
       line('宽度', field('', (v) => setAll({ width: v.trim() }), { type: 'number', min: 0.5, max: 100, step: 0.5, placeholder: '单位', 'aria-label': '宽度' })),
       line('种类', choice(KINDS, '', (v) => setAll({ kind: v || null }), { 'aria-label': '种类' })),
       canMerge && line('合并', button('合并成一个分组键', () => {
-        const r = LE.merge(xmlNow(), sel, source);
+        const r = LE.merge(xmlNow(), sel, source, (x) => [...E.checkLayout(x, FORMAT.version, null).warnings].filter((w) => w.key === 'unnamed').map((w) => w.args[0]));
         if (r.error) return toast(r.error);
         edit(r.xml, r.at);
-        toast(LE.MERGED);
       })),
+      canMerge && h('p', { className: 'muted' }, '合并后变成分组键盘：' + LE.MERGED),
       line('', button('删除这些', removeSelected)),
     ];
   }
@@ -869,6 +941,7 @@
         const own = !!c.a.shortcut && !LE.sharedName(c.a, FORMAT.prefixes);
         go(LE.duplicate(xmlNow(), at, source));
         toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑不跟原来那个键，要用就自己填' : ''));
+        fitAfter(at.row);
       }),
       button('删除', () => edit(LE.remove(xmlNow(), at), null)));
     const a = c.a;
@@ -880,7 +953,7 @@
       onchange: (e) => set1({ width: e.target.value }) });
     const widths = line('宽度', field(a.width === 'fill' ? '' : a.width, (v) => set1({ width: v.trim() }), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: units || '默认', disabled: fill, 'aria-label': '宽度' }),
       h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => (e.target.checked ? set1({ width: 'fill' }) : edit(LE.unfill(xmlNow(), at, drawnUnits(at)))) }), '占满'), slider);
-    const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (a.id || '')), moves, widths];
+    const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (keyName(c) || '')), moves, widths];
     const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
     if (a.when) {
       out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when, (LM.info(xml) || {}).family) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
@@ -892,17 +965,29 @@
     const label = LE.labelParts(a.label);
     const writeLabel = (type, arg) => {
       const why = LE.labelProblem(type, arg);
-      if (why) return toast(why);
-      set1({ label: LE.labelText(type, arg) });
+      if (why) toast(why);
+      else set1({ label: LE.labelText(type, arg) });
+      return !why;
     };
-    const labelInput = field(label.arg, (v) => writeLabel(labelKind.value, v), { 'aria-label': '显示的字', maxlength: 32, disabled: label.type === 'none' });
-    const labelKind = choice(LABELS, label.type, (v) => { labelInput.disabled = v === 'none'; writeLabel(v, labelInput.value); }, { 'aria-label': '显示的字是' });
-    const icons = [['', '无'], ...Object.keys(ICONS).sort().map((n) => [n, n])];
+    // a group key's face is its letters: said as 「AD（分组）」, changed in 分组字母
+    const grouped = label.type === 'group';
+    const labelInput = field(grouped ? groupWords(label.arg) : label.arg, (v) => writeLabel(labelKind.value, v), { 'aria-label': '显示的字', maxlength: 32, disabled: label.type === 'none' || grouped });
+    const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母']] : LABELS, label.type, (v) => {
+      labelInput.disabled = v === 'none' || v === 'group';
+      if (v === 'group') return set1({ label: LE.groupLabel(now().letters || '') });
+      // a group's field says 「RT（分组）」: its letters are what is written
+      const was = LE.labelParts(now().label);
+      if (writeLabel(v, was.type === 'group' ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
+      labelKind.value = was.type;
+      labelInput.disabled = was.type === 'none' || was.type === 'group';
+    }, { 'aria-label': '显示的字是' });
+    const icons = [['', '无'], ...Object.keys(ICONS).sort().map((n) => [n, M.iconLabel(n) === n ? n : M.iconLabel(n) + '（' + n + '）'])];
     const iconName = a.icon && !/[{}]/.test(a.icon) ? a.icon : '';
     out.push(
-      line('名字', h('code', {}, a.shortcut || '（没有，跟底稿同 id 的键）')),
+      line('名字', h('code', {}, a.shortcut || '（没有，跟原来那块键盘上同 id 的键）')),
       line('显示的字', labelKind, labelInput),
       line('图标', a.icon && !iconName ? h('code', {}, a.icon) : choice(icons, iconName, (v) => set1({ icon: v || null }), { 'aria-label': '图标' }), iconPreview(iconName)),
+      a.icon && !iconName ? null : iconGrid(iconName, (v) => set1({ icon: v })),
       line('读屏念', field(a.a11y, (v) => set1({ a11y: v }), { 'aria-label': '读屏念什么', maxlength: 32 }),
         a.icon && !a.label && !a.a11y ? h('span', { className: 'bad' }, '图标键必填') : null),
       span,
@@ -939,18 +1024,17 @@
         mark.how === 'follows' ? null : button('跟着中英文变', () => set1(LE.FOLLOWS(mark.mark)))));
     }
     out.push(h('h3', {}, '动作'));
-    if (shared) out.push(h('p', { className: 'muted' }, shared));
-    else out.push(h('p', { className: 'muted' }, '这里写的是默认值：用户在 App 里改过的以用户的为准。'));
-    for (const [name, what] of LE.ACTIONS) {
+    if (!shared) out.push(h('p', { className: 'muted' }, '这里写的是默认值：用户在 App 里改过的以用户的为准。'));
+    // the app's to say for a key of the app's name: one sentence, not rows that cannot be changed
+    for (const [name, what] of shared ? LE.ACTIONS.slice(0, 1) : LE.ACTIONS) {
       const ap = LE.actionParts(a[name]);
-      const off = !!shared && name !== 'send';
       // chosen by name where the app has a list, typed in else
       const argOf = (type, value) => {
         const write = (v) => { if (v) set1({ [name]: LE.actionText(kind.value, v) }); };
         const names = LE.ACTION_ARGS[type];
-        if (!names) return field(value, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: off || !type, 'aria-label': what + '的参数' });
+        if (!names) return field(value, (v) => set1({ [name]: LE.actionText(kind.value, v) }), { disabled: !type, 'aria-label': what + '的参数' });
         const known = !value || names.some(([v]) => v === value);
-        return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { disabled: off, 'aria-label': what + '的参数' });
+        return choice([...(value ? [] : [['', '选一个…']]), ...(known ? [] : [[value, value]]), ...names], value, write, { 'aria-label': what + '的参数' });
       };
       let arg = argOf(ap.type, ap.arg);
       const kind = choice(LE.ACTION_TYPES, ap.type, (v) => {
@@ -960,21 +1044,25 @@
         arg.replaceWith(next);
         arg = next;
         arg.focus();
-      }, { disabled: off, 'aria-label': what });
+      }, { 'aria-label': what });
       out.push(line(what, kind, arg));
     }
-    // its own only: for a key of the app's name these are the app's to say
-    if (!shared) {
-      out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
-        line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
+    if (shared) {
+      out.push(h('p', { className: 'muted' }, shared));
+      const also = [...LE.ACTIONS.slice(1), ['alt', '角标'], ['repeat', '按住连发']].filter(([n]) => a[n]).map(([n, what]) => what + '（' + n + '）');
+      if (LE.popupOf(xml, at)) also.push('长按列表（popup）');
+      if (also.length) out.push(h('p', { className: 'muted' }, '源码里给它另写了：' + also.join('、') + '。要改就到「源码」里改。'));
+      return out;
     }
+    out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
+      line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
     const pop = LE.popupOf(xml, at);
     const list = pop && pop.from === 'list';
     if (pop && !list) {
       out.push(h('p', { className: 'muted' }, '这个键的长按来自' + (pop.from === 'preset' && pop.preset ? '键 ' + pop.preset : POPUP_FROM[pop.from] || pop.from) + '；在下面写列表会换成自己的。'));
     }
     out.push(line('长按列表', field(list ? LE.listText(pop.items.map((x) => x.text)) : '', (v) => edit(LE.setPopup(xmlNow(), at, LE.listItems(v))),
-      { disabled: !!shared, placeholder: list || !pop ? '空格分开；自己带空格的加引号，如 ， 。 "Hi there"' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
+      { placeholder: list || !pop ? '空格分开；自己带空格的加引号，如 ， 。 "Hi there"' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
     return out;
   }
 
@@ -988,7 +1076,7 @@
   function hiddenOf(r) {
     const hidden = r.cells.filter((c) => !isShown(c));
     if (!hidden.length) return null;
-    return h('p', { className: 'when', 'data-key': hidden.map((c) => c.index).join(' ') }, '现在不出现的键：', ...hidden.map((c) => button(/[{}]/.test(LE.labelParts(c.a.label).arg) ? c.a.id : LE.labelParts(c.a.label).arg || c.a.id, () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '', (LM.info(xmlNow()) || {}).family) })));
+    return h('p', { className: 'when', 'data-key': hidden.map((c) => c.index).join(' ') }, '现在不出现的键：', ...hidden.map((c) => button(c.a.letters ? keyName(c) : /[{}]/.test(LE.labelParts(c.a.label).arg) ? c.a.id : LE.labelParts(c.a.label).arg || c.a.id, () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '', (LM.info(xmlNow()) || {}).family) })));
   }
 
   function rowTab(p) {
@@ -1054,15 +1142,29 @@
     const setK = (name, v) => edit(LM.setKeyboard(xmlNow(), name, v === '' ? null : v));
     const out = [
       line('名字', field(a.name, (v) => { const why = LM.nameProblem(v, FORMAT); if (why) return toast(why); setK('name', v.trim()); }, { maxlength: FORMAT.limits.name, 'aria-label': '名字' })),
-      line('id', field(a.id, (v) => { const why = LM.idProblem(v.trim(), FORMAT); if (why) return toast(why); edit(LM.setId(xmlNow(), v.trim())); }, { maxlength: FORMAT.limits.id, 'aria-label': 'id', autocapitalize: 'off' }),
-        h('span', { className: 'muted' }, '布局的身份：同一个 id 再导入是更新，想两份都留着就换一个')),
       line('种类', choice(FORMAT.families.map((f) => [f, LM.FAMILY_LABEL[f] || f]), a.family, (v) => setK('family', v), { 'aria-label': 'family' })),
-      line('底稿', choice(FORMAT.bases.map((b) => [b, LM.BASE_LABEL[b] || b]), a['based-on'], (v) => setK('based-on', v), { 'aria-label': '底稿' })),
+      line('从哪块键盘改来', choice(FORMAT.bases.map((b) => [b, LM.BASE_LABEL[b] || b]), a['based-on'], (v) => setK('based-on', v), { 'aria-label': '从哪块键盘改来' })),
       line('列数', field(a.columns, (v) => setK('columns', v), { type: 'number', min: 1, max: 100, step: 1, placeholder: '10', 'aria-label': '列数' })),
       line('分体时', choice([['', '默认（放在一边）'], ['split', '分成两半'], ['side', '放在一边'], ['none', '不分']], a['on-split'] || '', (v) => setK('on-split', v), { 'aria-label': '分体方式' })),
     ];
     if (a.family === 'grouped') out.push(h('h3', {}, '分组字母'), groupBar());
+    // given by the page: what a user changes only to keep two of one layout
+    out.push(h('details', { 'data-key': 'more' }, h('summary', {}, '更多'),
+      line('id', field(a.id, (v) => { const why = LM.idProblem(v.trim(), FORMAT); if (why) return toast(why); edit(LM.setId(xmlNow(), v.trim())); }, { maxlength: FORMAT.limits.id, 'aria-label': 'id', autocapitalize: 'off' })),
+      h('p', { className: 'muted' }, 'id 是这块布局的身份，页面自己给的：同一个 id 再导入 App 是更新；想两份都留着就换一个。')));
     return out;
+  }
+
+  // 保存 on a phone's tabs, as the theme maker's
+  function saveTab() {
+    const errors = problems.filter((x) => x.level === 'error').length;
+    const a = keyboardAttrs(xmlNow());
+    return [
+      line('名字', field(a.name, (v) => { const why = LM.nameProblem(v, FORMAT); if (why) return toast(why); edit(LM.setKeyboard(xmlNow(), 'name', v.trim())); }, { maxlength: FORMAT.limits.name, 'aria-label': '名字' })),
+      h('p', { className: errors ? 'bad' : 'muted' }, errors ? '有 ' + errors + ' 个错误，App 导入不了：先按「问题」里写的改好。' : '没有错误，可以保存。'),
+      h('p', {}, button('保存 .layout', () => save(), { className: 'primary' })),
+      h('p', {}, button('怎么装进手机', () => showPhone(''))),
+    ];
   }
 
   // a scroll column's category, direction and how many items it shows: the 「滑动列」 tab's and the key tab's alike
@@ -1125,7 +1227,8 @@
     return !!f && openPicked(f);
   }
 
-  async function openPicked(f) {
+  const openPicked = (f) => T.during(readPicked)(f);
+  async function readPicked(f) {
     // by its bytes, not its name: one saved as .zip or x.theme.zip is still a theme
     const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
     if (/\.theme$/i.test(f.name) || (head[0] === 0x50 && head[1] === 0x4b)) return openTheme(f);
@@ -1236,9 +1339,11 @@
       toast('有 ' + r.errors.length + ' 个错误，App 导入不了，先改好（见「问题」）');
       return;
     }
-    if (r.warnings.length) {
-      $('export-text').textContent = r.warnings.length + ' 个提醒。App 能导入，但这些地方可能和你想的不一样：';
-      $('export-list').replaceChildren(...LE.located(history.current.xml, r.warnings).slice(0, 50).map((p) => Object.assign(document.createElement('li'), { textContent: sayProblem(p) })));
+    // a split row of other than 9 or 10 keys shrinks whole: said in 问题, not asked about again
+    const asked = r.warnings.filter((p) => p.kind !== 'halves');
+    if (asked.length) {
+      $('export-text').textContent = asked.length + ' 个提醒。App 能导入，但这些地方可能和你想的不一样：';
+      $('export-list').replaceChildren(...LE.located(history.current.xml, asked).slice(0, 50).map((p) => Object.assign(document.createElement('li'), { textContent: sayProblem(p) })));
       $('export-panel').returnValue = '';
       $('export-panel').showModal();
       const answer = await new Promise((ok) => $('export-panel').addEventListener('close', () => ok($('export-panel').returnValue), { once: true }));
@@ -1301,13 +1406,16 @@
     }
   }
 
+  // four letters and digits: two layouts made from one board are two in the app, not one updated
+  const idTag = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
+
   let base = 'qwerty';
   function chooseBase(b) {
     base = b;
     for (const btn of $('bases').children) btn.setAttribute('aria-pressed', String(btn.dataset.base === b));
     for (const btn of $('layout-examples').children) btn.setAttribute('aria-pressed', String(typeof b !== 'string' && btn.dataset.example === b.id));
     $('new-note').textContent = typeof b === 'string' ? '' : b.note;
-    const s = LM.suggested(b, FORMAT);
+    const s = LM.suggested(b, FORMAT, idTag());
     $('new-name').value = s.name;
     $('new-id').value = s.id;
     $('new-problem').textContent = '';
@@ -1319,6 +1427,7 @@
     const why = LM.nameProblem(name, FORMAT) || LM.idProblem(id, FORMAT);
     if (why) {
       $('new-problem').textContent = why;
+      if (LM.idProblem(id, FORMAT)) $('new-more').open = true;
       return;
     }
     const undoable = begin(typeof base === 'string' ? LM.fromBuiltin(E, base, id, name) : LM.fromExample(E, base, id, name));
@@ -1346,13 +1455,17 @@
       $('env-more').textContent = open ? '收起选项' : '更多预览选项';
     };
     $('env-more').addEventListener('click', () => more($('env-rest').hidden));
-    more(matchMedia('(min-width: 900px)').matches);
+    const wide = matchMedia('(min-width: 900px)');
+    more(wide.matches);
+    // a wide window has no 保存 tab
+    wide.addEventListener('change', () => { if (wide.matches && tab === 'save') showTab('key'); });
     $('preview-fold').addEventListener('click', () => {
       const folded = $('preview-area').classList.toggle('folded');
       $('preview-fold').setAttribute('aria-expanded', String(!folded));
       $('preview-fold').textContent = folded ? '预览已收起，点这里展开' : '收起预览';
     });
     $('save').addEventListener('click', () => save());
+    $('add-pick').addEventListener('click', () => { adding = !adding; $('add-pick').setAttribute('aria-pressed', String(adding)); });
     $('dark').addEventListener('click', () => { env.dark = !env.dark; fillEnv(); keep(); preview(); });
 
     // said in a dialog that then closes: still seen
@@ -1367,7 +1480,7 @@
       const f = e.dataTransfer.files[0];
       if (!f) return;
       const asking = document.querySelector('dialog[open]');
-      if (asking && !['new-panel', 'help-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
+      if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
       if (await openPicked(f) && asking && asking.open) asking.close();
     });
@@ -1379,7 +1492,6 @@
       $('file-menu').hidden = true;
       if (act === 'new') showNew();
       else if (act === 'help') $('help-panel').showModal();
-      else if (act === 'themes') location.href = document.querySelector('#top .link').href;
       else if (act === 'open') openFile();
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
@@ -1389,7 +1501,7 @@
       b.addEventListener('click', () => showTab(b.dataset.tab));
     }
     $('tabs').addEventListener('keydown', (e) => {
-      const all = [...$('tabs').children];
+      const all = [...$('tabs').children].filter((b) => b.offsetParent !== null);
       const to = { ArrowLeft: all.indexOf(e.target) - 1, ArrowRight: all.indexOf(e.target) + 1, Home: 0, End: all.length - 1 }[e.key];
       if (to == null || !all.includes(e.target)) return;
       e.preventDefault();
@@ -1469,7 +1581,12 @@
     $('new-make').addEventListener('click', (e) => { e.preventDefault(); makeNew(); });
     $('help-button').addEventListener('click', () => $('help-panel').showModal());
     $('new-open').addEventListener('click', async () => { if (await openFile()) $('new-panel').close(); });
-    $('new-panel').addEventListener('close', () => { if (!history) begin(LM.fromBuiltin(E, 'qwerty', LM.suggested('qwerty', FORMAT).id, LM.suggested('qwerty', FORMAT).name)); });
+    $('new-panel').addEventListener('close', () => {
+      if (history) return;
+      const s = LM.suggested('qwerty', FORMAT, idTag());
+      begin(LM.fromBuiltin(E, 'qwerty', s.id, s.name));
+      plain = history.current;
+    });
     chooseBase('qwerty');
   }
 
@@ -1488,6 +1605,44 @@
     } catch (e) {
     }
     let kept = store ? await M.draft(store) : null;
+    const restore = (from) => {
+      env = LM.restoreEnv(from, [...E.themes()]);
+      fillEnv();
+      const read = M.oldGroupFaces(kept.doc.xml);
+      const d = M.doc(read.xml);
+      // 撤销 gives back what it stands over
+      history = new M.History(kept.under ? M.doc(M.oldGroupFaces(kept.under).xml) : d);
+      if (kept.under) history.push(d);
+      for (const x of [d, ...history.past]) untouched.add(x);
+      fitted = (LM.info(read.xml) || {}).family; // kept with the draft
+      changed();
+      [keptKey, keptDoc] = [kept.key, d];
+      T.takenUp(kept);
+      return read.keys;
+    };
+    const unrestored = () => {
+      history = keptKey = keptDoc = null;
+      env = Object.assign({}, LM.ENV);
+      $('top').inert = $('main').inert = true;
+    };
+    // the draft gone, the one it stood over the draft again: null where there was none
+    const drop = async () => {
+      if (!kept.under) return M.dropDraft(store).then(() => null);
+      await M.keepDraft(store, M.doc(kept.under), kept.env);
+      return M.draft(store);
+    };
+    // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
+    if (kept && T.ours(kept)) {
+      try {
+        const left = T.left(kept);
+        const old = restore(left.env || kept.env);
+        if ([...$('tabs').children].some((b) => b.dataset.tab === left.tab)) showTab(left.tab);
+        if (T.came.first) toast('接着做上次的「' + nameOf(kept.doc.xml) + '」。想重新做一块，点「文件 › 新建…」' + OLD_GROUPS(old));
+        return;
+      } catch (e) {
+        unrestored();
+      }
+    }
     const ask = $('restore-panel');
     ask.addEventListener('cancel', (e) => e.preventDefault());
     // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
@@ -1504,23 +1659,15 @@
       kept = (await M.draft(store)) || kept;
       if (answer === 'discard') {
         if (kept.at !== shown) continue;
-        await M.dropDraft(store);
-        break;
+        kept = await drop();
+        continue;
       }
       try {
-        env = LM.restoreEnv(kept.env, [...E.themes()]);
-        fillEnv();
-        const restored = M.oldGroupFaces(kept.doc.xml);
-        history = new M.History(M.doc(restored.xml));
-        untouched.add(history.current);
-        fitted = (LM.info(restored.xml) || {}).family; // kept with the draft
-        changed();
-        if (restored.keys) toast('草稿已恢复' + OLD_GROUPS(restored.keys));
+        const old = restore(kept.env);
+        if (old) toast('草稿已恢复' + OLD_GROUPS(old));
         return;
       } catch (e) {
-        history = null;
-        env = Object.assign({}, LM.ENV);
-        $('top').inert = $('main').inert = true;
+        unrestored();
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
         // yes to the one that failed, not to a newer one another tab kept while it was asked
         const now = await M.draft(store);
@@ -1528,8 +1675,8 @@
           kept = now;
           continue;
         }
-        await M.dropDraft(store);
-        break;
+        kept = await drop();
+        continue;
       }
     }
     fillEnv();

@@ -25,6 +25,7 @@ fn scheme(name: &str) -> EngineSettings {
     EngineSettings { shuangpin: name.into(), ..EngineSettings::default() }
 }
 
+// @Uat("SP-81")
 #[test]
 fn after_a_capital_u_only_a_word_the_dictionary_has_is_learned() {
     let words = || {
@@ -62,6 +63,7 @@ fn a_capital_u_reads_the_parts_in_the_schemes_keys_or_full_pinyin() {
     });
 }
 
+// @Uat("SP-81")
 #[test]
 fn a_space_or_digit_right_after_the_capital_goes_in_after_it() {
     for name in ["Ziranma", "Luan17"] {
@@ -79,6 +81,7 @@ fn a_space_or_digit_right_after_the_capital_goes_in_after_it() {
     }
 }
 
+// @Uat("SP-82")
 #[test]
 fn microsofts_semicolon_goes_on_in_the_parts() {
     world(scheme("MS")).run(|e| {
@@ -90,6 +93,7 @@ fn microsofts_semicolon_goes_on_in_the_parts() {
     });
 }
 
+// @Uat("SP-82")
 #[test]
 fn a_character_of_its_parts_is_not_learned_and_once_blocked_not_offered() {
     let disk = Disk::new();
@@ -118,6 +122,7 @@ fn every_scheme_takes_the_capital_u() {
 }
 
 // 乱序17's screen has no p, so no stroke goes after its U
+// @Uat("SP-82")
 #[test]
 fn luan17s_u_reads_parts_but_no_strokes() {
     let with = |name: &str| {
@@ -135,6 +140,7 @@ fn luan17s_u_reads_parts_but_no_strokes() {
     });
 }
 
+// @Uat("SP-81", "SP-82")
 #[test]
 fn a_capital_u_then_no_parts_is_the_capital_and_then_strokes_finds_by_strokes() {
     world(EngineSettings::default()).run(|e| {
@@ -209,6 +215,7 @@ fn a_hardware_letter_or_another_keyboards_code_turns_to_its_session() {
 
 // the hardware keyboard's ; is a key of 微软's; the screen's, and one the scheme does not type, a mark after what the 18
 // keys typed: 你；, never ni；
+// @Uat("HK-45")
 #[test]
 fn a_semicolon_is_a_key_only_where_the_scheme_types_it_on_a_hardware_keyboard() {
     let ni = codes(NineKeyLetters::g18(), "ni");

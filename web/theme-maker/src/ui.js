@@ -18,6 +18,7 @@
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
+  const T = window.YoumoTabs;
   const F = window.YoumoForm;
   const PANELS = window.YoumoPanels || [];
   const json = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -46,6 +47,12 @@
 
   let history = null;
   let env = Object.assign({}, M.ENV);
+  // a phone's own screen, the preview's first: the keyboard it will be used on (a computer has none to show)
+  const HERE = typeof screen !== 'undefined' && M.deviceOf(navigator.userAgent, navigator.maxTouchPoints) !== 'computer' ? (() => {
+    const r = devicePixelRatio || 1;
+    const [w, h] = [screen.width, screen.height].map((v) => Math.round(v * r)).sort((a, b) => a - b);
+    return w >= 200 && h <= 4000 ? { id: 'here', w, h, density: Math.round(r * 40) / 40 } : null;
+  })() : null;
   let scene = null;
   let pressed = null;
   let picked = null; // the key tapped last: {board, key, layout, keys} (layout: the one drawn, an id or own's; keys: all picked on it, in order)
@@ -73,7 +80,7 @@
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
-  function toast(text) {
+  function toast(text, ms = 3500) {
     const t = $('toast');
     // inside an open dialog (the top layer): else a toast behind a tall dialog is never seen
     const host = document.querySelector('dialog[open]') || document.body;
@@ -81,14 +88,19 @@
     t.textContent = text;
     t.classList.add('on');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove('on'), 3500);
+    toast.timer = setTimeout(() => t.classList.remove('on'), ms);
   }
 
+
+  // which theme a document is a state of: an edit's is its own, another one opened has a new one
+  const themeOf = new WeakMap();
+  const themeNow = () => themeOf.get(history.current);
 
   // [other]: a document of its own (another file, a built-in, an example), not an edit of the one shown
   function set(d, { fresh = false, other = false } = {}) {
     notice = null;
     const from = history && history.current;
+    themeOf.set(d, from && !fresh && !other ? themeOf.get(from) : {});
     if (fresh || !history) history = new M.History(d);
     else if (!history.push(d)) return;
     else edited = true;
@@ -103,15 +115,139 @@
   }
   // a store refusing (quota) is said once and the page goes on without drafts
   let keepFailed = false;
-  function keepNow() {
+  let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the theme in it
+  let keptDoc = null;
+  let written = Promise.resolve(true);
+  function keepNow(all = false) {
     clearTimeout(keeping);
     keeping = null;
-    if (!store || !edited || !history) return;
-    M.keepDraft(store, history.current, env).then((ok) => {
-      if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+    if (!history || !(edited || all)) return;
+    // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
+    const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
+    const doc = history.current;
+    const id = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, uncut, { id }) : Promise.resolve(false)).then((ok) => {
+      if (ok) [keptKey, keptDoc] = [id, doc];
+      else T.refused(id);
+      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
       keepFailed = !ok;
+      return ok;
     });
   }
+
+  // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
+  const crops = new Map();
+  let cropping = null; // the run working through them: whether each was cut
+  const CROP_MS = 15000; // a decode may never end
+  const cropKey = (c) => c.orientation + '|' + (c.variant || '');
+  const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
+  // the picture it was made on is still the one there
+  function cropFits(c) {
+    const p = themeNow() === c.theme && F.picture(history.current.xml, c.variant);
+    return !!p && p.src === c.src && history.current.files[c.src] === c.bytes;
+  }
+  /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
+  function crop(c, ms, done) {
+    const key = cropKey(c);
+    if (crops.has(key)) {
+      clearTimeout(crops.get(key).timer);
+      edited = true; // the draft has it, a restored one's too: written without it
+    }
+    crops.delete(key);
+    const p = F.picture(history.current.xml, c.variant);
+    const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
+    if (was && c.rect.every((v, i) => Math.abs(v - was[i]) < 0.5)) { keep(); return; }
+    const it = Object.assign({ theme: themeNow(), done, timer: 0 }, c);
+    if (!cropFits(it)) return;
+    crops.set(key, it);
+    edited = true;
+    keepNow();
+    if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
+    else cropping ||= cropAll();
+  }
+  /** A restored draft's crops cut now. Its record has them till they are over, so it is not written here. */
+  function cropAgain(list) {
+    for (const c of list) {
+      const it = Object.assign({}, c, { theme: themeNow(), bytes: history.current.files[c.src], timer: 0, done: () => {}, lost: '上次的裁切没用上，再拖一下' });
+      if (cropFits(it)) crops.set(cropKey(it), it);
+    }
+    if (crops.size) cropping ||= cropAll();
+  }
+  async function cropAll() {
+    let all = true;
+    try {
+      await null;
+      for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
+        const [key, c] = next;
+        let made = null;
+        let limit = 0;
+        try {
+          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { c.stop = ok; limit = setTimeout(ok, CROP_MS, null); })]);
+        } catch (e) {
+          // said below, as one that never ends
+        }
+        clearTimeout(limit);
+        if (crops.get(key) !== c) continue; // let go again meanwhile
+        crops.delete(key);
+        c.done();
+        keep();
+        if (!cropFits(c)) continue;
+        if (made) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
+        else {
+          all = false;
+          toast(c.lost || '裁切没用上，框放回了原处，再拖一下');
+          if (tab === 'background') rebuildSoon(); // the box as the theme has it
+        }
+      }
+    } finally {
+      cropping = null;
+    }
+    return all;
+  }
+  /** The crops let go waited for; false where one could not be cut. */
+  async function cropsDone() {
+    for (const [key, c] of crops) {
+      if (cropFits(c)) continue;
+      // another theme's or picture's since: not waited for
+      clearTimeout(c.timer);
+      crops.delete(key);
+      c.done();
+      if (c.stop) c.stop(null);
+    }
+    if (!crops.size) return true;
+    for (const c of crops.values()) {
+      clearTimeout(c.timer);
+      c.timer = 0;
+    }
+    const words = '正在裁切…';
+    const slow = setTimeout(() => toast(words, 60000), 300);
+    try {
+      return await (cropping ||= cropAll());
+    } finally {
+      clearTimeout(slow);
+      if ($('toast').textContent === words) $('toast').classList.remove('on');
+    }
+  }
+
+  T.page({
+    toast,
+    name: () => history && (M.themeName(history.current.xml) || '无名'),
+    nameOf: (xml) => M.themeName(xml) || '无名',
+    settle() {
+      if (typedIn(document.activeElement)) document.activeElement.blur();
+      typed();
+    },
+    busy: () => busy,
+    // not the theme there before anything is made
+    shown: () => !!history && (edited || !!keptKey),
+    unkept: () => !!keeping,
+    write: (over) => keepNow(!!over),
+    written: () => written,
+    inDraft: () => keptDoc === history.current,
+    head: async () => (store ? M.draftHead(store) : null),
+    key: () => keptKey,
+    left: () => ({ env, tab }),
+  });
 
   function changed(external = false) {
     const d = history.current;
@@ -628,6 +764,7 @@
     }
   }
 
+  let drawnOf = null; // the theme the preview shows
   function drawPreview() {
     const d = history.current;
     const canvas = $('preview');
@@ -642,7 +779,16 @@
     theme = r.theme;
     if (theme) lastTheme = theme;
     showProblems(PANELS.said.tidy(r.problems, d.xml));
-    if (!scene) return;
+    // a theme that cannot be drawn keeps its own last drawing, said to be that; never another theme's
+    const drawn = drawnOf === themeNow();
+    canvas.classList.toggle('stale', !scene && drawn);
+    $('preview-stale').hidden = !!scene;
+    $('preview-stale').textContent = drawn ? '预览停在上一次能画出来的样子：先改好「问题」里标着错误的' : '这个主题现在画不出来：先改好「问题」里标着错误的';
+    if (!scene) {
+      if (!drawn) canvas.width = canvas.height = 0;
+      return;
+    }
+    drawnOf = themeNow();
     let bar = null;
     let popup = null;
     const above = barAbove();
@@ -888,6 +1034,8 @@
       const button = (t, cls, go) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: t }); b.addEventListener('click', go); return b; };
       if (p.line || p.color || p.tab) li.append(button(text, 'said', () => goTo(p)));
       else li.textContent = text;
+      if (p.raw && p.raw !== p.message) li.title = p.raw;
+      if (p.missing) li.append(button('用默认颜色补上', 'link', () => api.apply((x) => PANELS.find((q) => q.id === 'colors').ops.defaults(x, E, p.missing))));
       if (p.line) li.append(button('源码第 ' + p.line + ' 行', 'link', () => goToLine(p.line)));
       ul.append(li);
     }
@@ -1108,9 +1256,46 @@
     }
   }
 
+  /**
+   * [bytes] drawn smaller where its long side is past [side] or it is past [max] bytes, as a picked background is:
+   * PNG where any pixel is see-through or [jpg] is not taken, else JPEG; then still WebP, then smaller again, till it
+   * fits. What is no still PNG, JPEG or WebP the browser decodes is given back as it is, for its check to say why.
+   */
+  async function fitImage(bytes, side, max, jpg = false) {
+    const type = L.imageType(bytes);
+    const size = L.imageSize(bytes);
+    if (!size || !['png', 'jpg', 'webp'].includes(type) || (Math.max(size[0], size[1]) <= side && bytes.length <= max)) return bytes;
+    if (type === 'webp' && (L.raster(bytes) || {}).animated) return bytes;
+    if (!L.decodable(size, L.decodeCaps(FORMAT, 'source'))) return bytes;
+    let bmp;
+    try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return bytes; }
+    try {
+      const blob = (c, t, q) => new Promise((ok) => c.toBlob(ok, t, q)).then((b) => (b && b.type === t ? b.arrayBuffer().then((a) => new Uint8Array(a)) : null));
+      let out = bytes;
+      for (let s = side; s >= 16; s = Math.floor(s * 0.8)) {
+        const [w, h] = L.resizeInside(bmp.width, bmp.height, s, s);
+        const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+        const g = c.getContext('2d');
+        g.drawImage(bmp, 0, 0, w, h);
+        const px = g.getImageData(0, 0, w, h).data;
+        let alpha = false;
+        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
+        const tries = jpg && !alpha ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
+        for (const [t, q] of tries) {
+          const made = await blob(c, t, q);
+          if (made) out = made;
+          if (made && made.length <= max) return made;
+        }
+      }
+      return out;
+    } finally {
+      bmp.close();
+    }
+  }
+
   async function choosePicture() {
     const f = await pick($('image-input'));
-    return f && pictureFrom(new Uint8Array(await f.arrayBuffer()));
+    return f && T.during(async () => pictureFrom(new Uint8Array(await f.arrayBuffer())))();
   }
 
   async function pictureFrom(picked) {
@@ -1208,7 +1393,7 @@
     doc: () => history.current,
     env: () => env,
     envJson: (e = env) => M.envJson(E, e),
-    /** The preview on input method [ime] (one the 环境 form offers), as a style kept to it is chosen. */
+    /** The preview on input method [ime] (one 换手机看 offers), as a style kept to it is chosen. */
     setEnvIme: (ime) => {
       if (env.ime === ime || !M.IMES.includes(ime)) return;
       env.ime = ime;
@@ -1247,6 +1432,11 @@
         return;
       }
       set(asDoc(next));
+    },
+    /** An `apply` for what is awaited first: another theme opened meanwhile is left as it is, and that is said. */
+    applyLater: () => {
+      const theme = themeNow();
+      return (fn) => (themeNow() === theme ? api.apply(fn) : toast('主题换了，这张图没有加进来'));
     },
     rerender: () => showTab(),
     repaint: () => preview(),
@@ -1292,7 +1482,7 @@
       });
       return light.length || dark.length ? { light, dark } : null;
     },
-    turnPicture: async (src) => {
+    turnPicture: T.during(async (src) => {
       const bytes = history.current.files[src];
       const first = originals.get(L.contentId(bytes));
       // from the picture as it was chosen each time: not a copy of a copy
@@ -1307,13 +1497,14 @@
         toast('这张图片转不了');
         return null;
       }
-    },
+    }),
     iconGroups: () => BAR_ICONS.groups,
     /** Every icon as drawn now, by name: the theme's, the keys', the bar's. */
     icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
-    cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
+    fitImage: T.during(fitImage),
+    crop,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1325,7 +1516,7 @@
         toast(f.name + ' 用不了：' + no);
         return null;
       }
-      return { name: f.name, bytes: await f.arrayBuffer() };
+      return { name: f.name, bytes: await T.during(() => f.arrayBuffer())() };
     },
     /** As [pickFile], any number at once: `[]` where one is refused. */
     async pickFiles(check) {
@@ -1411,9 +1602,28 @@
     if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
   }
 
+  let saving = false;
   async function save() {
-    if (!history) return;
+    if (!history || saving) return;
+    saving = true;
+    try {
+      await saveNow();
+    } finally {
+      saving = false;
+    }
+  }
+  async function saveNow() {
     typed();
+    const theme = themeNow();
+    const cut = await cropsDone();
+    if (themeNow() !== theme) {
+      toast('换了主题，刚才点的保存没有做：要存现在这个，再点「保存」');
+      return;
+    }
+    if (!cut) {
+      toast('裁切没用上，这次没有保存：再拖一下，或者不改了直接再点「保存」');
+      return;
+    }
     const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
@@ -1473,6 +1683,7 @@
 
   function fillEnvForm() {
     $('env-device').value = env.device;
+    $('env-custom').hidden = env.device !== 'custom';
     $('env-w').value = env.w;
     $('env-h').value = env.h;
     $('env-density').value = env.density;
@@ -1491,7 +1702,7 @@
 
   function readEnvForm(e) {
     if (e && e.target === $('env-device')) {
-      const dev = M.DEVICES.find((x) => x.id === $('env-device').value);
+      const dev = [HERE, ...M.DEVICES].find((x) => x && x.id === $('env-device').value);
       if (dev) Object.assign(env, { device: dev.id, w: dev.w, h: dev.h, density: dev.density });
       else env.device = 'custom';
     } else {
@@ -1564,8 +1775,10 @@
     // now, not debounced: a closed tab is gone by then
     window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
+    if (HERE) $('env-device').add(new Option('这台手机（' + HERE.w + '×' + HERE.h + '）', HERE.id));
     for (const d of M.DEVICES) $('env-device').add(new Option(d.label + '（' + d.w + '×' + d.h + '）', d.id));
     $('env-device').add(new Option('自定义', 'custom'));
+    if (HERE) env = Object.assign({}, env, { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density });
     $('boards').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -1676,8 +1889,14 @@
       else if (act === 'help') $('help-panel').showModal();
     });
     $('save').addEventListener('click', () => save());
-    $('undo').addEventListener('click', () => { if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
-    $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
+    const step = async (can, act) => {
+      const theme = history && themeNow();
+      // another theme opened during the wait: the step was not for it
+      if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
+      if (history && history[can]) { history[act](); edited = true; changed(true); }
+    };
+    $('undo').addEventListener('click', () => step('canUndo', 'undo'));
+    $('redo').addEventListener('click', () => step('canRedo', 'redo'));
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
@@ -1754,6 +1973,8 @@
     });
   }
 
+  const tabIds = () => [...PANELS.map((p) => p.id), 'source'];
+
   async function start() {
     if (!E) {
       // a browser too old to read the engine's script leaves no 'youmo-engine' either
@@ -1767,6 +1988,42 @@
     wire();
     await fontsLoaded;
     let kept = store ? await M.draft(store) : null;
+    const restore = async (from) => {
+      // a board since gone would draw nothing
+      const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
+      if (from) {
+        env = M.restoreEnv(from, {
+          device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
+          field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
+        });
+      }
+      fillEnvForm();
+      themeOf.set(kept.doc, {});
+      history = new M.History(kept.doc);
+      [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
+      cropAgain(kept.crops);
+      await changed(true);
+      T.takenUp(kept);
+    };
+    const unrestored = () => {
+      crops.clear();
+      history = keptKey = keptDoc = null;
+      env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
+      $('top').inert = $('main').inert = true;
+    };
+    // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
+    if (kept && T.ours(kept)) {
+      try {
+        const left = T.left(kept);
+        if (tabIds().includes(left.tab)) tab = left.tab;
+        await restore(left.env || kept.env);
+        showTab();
+        if (T.came.first) toast('接着做上次的「' + (M.themeName(kept.doc.xml) || '无名') + '」。想重新做一个，点「文件 › 新建…」');
+        return;
+      } catch (e) {
+        unrestored();
+      }
+    }
     const ask = $('restore-panel');
     ask.addEventListener('cancel', (e) => e.preventDefault());
     // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
@@ -1786,22 +2043,10 @@
         break;
       }
       try {
-        // a board since gone would draw nothing
-        const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
-        if (kept.env) {
-          env = M.restoreEnv(kept.env, {
-            device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
-            field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
-          });
-        }
-        fillEnvForm();
-        history = new M.History(kept.doc);
-        await changed(true);
+        await restore(kept.env);
         return;
       } catch (e) {
-        history = null;
-        env = Object.assign({}, M.ENV);
-        $('top').inert = $('main').inert = true;
+        unrestored();
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
         // the one said to be dropped, not a newer one another tab kept while this was asked
         const failed = kept.at;

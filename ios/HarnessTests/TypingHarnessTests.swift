@@ -637,6 +637,35 @@ final class TypingHarnessTests: HarnessCase {
         wait("李")
     }
 
+    /// Split strokes: the cursor goes among them, a word picked of them is gone back to and taken back.
+    // @Uat("TBL-126")
+    func testStrokeCodeRow() throws {
+        try launch(methods: "engine-stroke", key: "key-reset")
+        // the words are read off the main thread: strokes typed before them list characters alone, not listed again
+        let listed = h.until {
+            app.buttons["key-reset"].tap()
+            // six characters' strokes: with fewer a longer word is before 晚上
+            for k in ["s", "z", "split", "s", "h", "split", "s", "z", "split", "n", "n", "split", "s", "z", "split", "p", "z"] { app.buttons["key-\(k)"].tap() }
+            return candidate("晚上").exists
+        }
+        XCTAssertTrue(listed, app.debugDescription)
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        b.tapCode(atX: 0)
+        waitFor(app.staticTexts["preedit"], "label == \"|丨乛'丨一'丨乛'丶丶'丨乛'丿乛\"")
+        step("strokes-cursor")
+        b.tapCode(atX: 1000)
+        candidate("晚上").tap()
+        waitFor(app.staticTexts["preedit"], "label == \"晚上丨乛'丶丶'丨乛'丿乛\"")
+        wait("在这里打字", "the pick is not in the field yet")
+        b.tapCode(atX: 9)
+        waitFor(app.staticTexts["preedit"], "label == \"晚上|丨乛'丶丶'丨乛'丿乛\"")
+        XCTAssertEqual(app.buttons["cand-0"].label, "晚上")
+        step("strokes-picked-again")
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == \"丨乛'丨一|'丨乛'丶丶'丨乛'丿乛\"")
+    }
+
     /// The space slid left moves the cursor by whole characters, then in the pinyin.
     // @From("testSpaceSlides")
     func testSpaceSlides() throws {

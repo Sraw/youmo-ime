@@ -319,6 +319,7 @@ mod tests {
         Some((result.into(), sum.into(), appended.into()))
     }
 
+    // @Uat("TB-25", "TB-26")
     #[test]
     fn a_sum_is_worked_out_with_its_equals_typed_or_not() {
         assert_eq!(worked("3+3"), told("6", "3+3", "=6"));
@@ -333,6 +334,7 @@ mod tests {
         assert_eq!(worked("你好 3 + 3"), told("6", "3 + 3", "=6"));
     }
 
+    // @Uat("TB-25")
     #[test]
     fn without_its_equals_a_sum_ends_at_the_cursor() {
         for before in ["3+3 ", "3+3.", "3+3+", "3+", "33", "1/0+5", "2(3+4)"] {
@@ -340,6 +342,7 @@ mod tests {
         }
     }
 
+    // @Uat("TB-97")
     #[test]
     fn what_may_be_a_date_a_time_a_phone_number_a_version_a_range_or_an_id_needs_the_equals() {
         let not = [

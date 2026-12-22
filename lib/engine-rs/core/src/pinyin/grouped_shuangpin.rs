@@ -557,6 +557,7 @@ mod tests {
 
     // 小鹤 on 18 keys, FG Q is no pair (fiu, giu); Q tapped a
     // fifth off its middle reads as WE (fw fei), past the floor (-5) with the cost
+    // @Uat("SP-92")
     #[test]
     fn unpaired_groups_read_a_mid_key_slip_too() {
         use crate::pinyin::keys::boxes::{tap, touches_at};

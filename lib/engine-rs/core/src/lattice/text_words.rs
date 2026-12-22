@@ -57,6 +57,11 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
         self.model
     }
 
+    /// What weighs the words.
+    pub fn scorer(&self) -> &S {
+        &self.scorer
+    }
+
     /// `id`: [`NO_WORD`] for none.
     pub fn id(&self, text: &[u16]) -> i32 {
         self.index.find(text)

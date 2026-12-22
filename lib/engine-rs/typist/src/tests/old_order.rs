@@ -119,6 +119,7 @@ fn notices(name: &str, old: bool, stored: &[(&str, &str)], ims: &[&str]) -> Vec<
     out
 }
 
+// @Uat("TBL-110")
 #[test]
 fn a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used() {
     let all = [im::PINYIN, im::CANGJIE, im::WUBI, im::WUBI, im::STROKE];
@@ -129,6 +130,7 @@ fn a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used() {
     assert_eq!(notices("notice-strokes", true, &strokes, &[im::WUBI, im::STROKE, im::STROKE]), [false, true, false]);
 }
 
+// @Uat("TBL-110")
 #[test]
 fn the_notice_waits_while_the_habits_are_off() {
     let phone = Phone::new("notice-habits");
@@ -167,6 +169,7 @@ fn a_clear_of_everything_killed_half_way_is_finished_at_the_next_start_and_then_
 }
 
 // 98's learning is filed apart from 86's
+// @Uat("TBL-110")
 #[test]
 fn the_notice_is_of_the_wubi_typed_with() {
     for (used, now, told_of) in

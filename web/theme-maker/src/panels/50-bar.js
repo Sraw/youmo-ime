@@ -1,6 +1,6 @@
 // 栏: the candidate bar, its candidates and their parts, the lines between them, the
 // expanded candidates' panel, the code being typed and the toolbar's buttons (T6a, T6b: what BarLook reads). The
-// preview shows the bar above the keyboard (环境 → 候选栏样例).
+// preview shows the bar above the keyboard (换手机看 → 候选栏样例).
 (function (root) {
   'use strict';
   const panels = root.YoumoPanels;
