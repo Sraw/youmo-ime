@@ -41,6 +41,17 @@ final class ToolbarEditTests: XCTestCase {
     }
 
     // @Uat("TB-390")
+    func testTheHintOnTheOpenBarIsWholeOrNotDrawn() {
+        let cell: CGFloat = 43
+        func whole(_ size: UIContentSizeCategory) -> [Bool] {
+            let traits = UITraitCollection(preferredContentSizeCategory: size)
+            return [1, 2, 8].map { ToolbarEdit.whole(ToolbarEdit.empty, $0 * cell, traits) }
+        }
+        XCTAssertEqual(whole(.large), [false, true, true])
+        XCTAssertEqual(whole(.accessibilityExtraExtraExtraLarge), [false, false, true])
+    }
+
+    // @Uat("TB-390")
     func testADragThatEndsNowherePutsItBack() {
         let e = page()
         e.lift("quick_input")

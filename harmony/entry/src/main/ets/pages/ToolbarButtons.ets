@@ -9,7 +9,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
@@ -18,7 +18,9 @@ import { css, IconData } from '../ime/scene/ScenePainter';
 import { TouchGuide } from '../ime/Speech';
 
 const MORE = 'more';
+const EMPTY = '拖一个进来';
 const HINT = '按住拖到想放的地方，或点一下选位置';
+const BAR_WORDS = 13;
 const TILE = 46;
 // the held button stands this far over the finger, which would hide it
 const TILE_OVER = 44;
@@ -536,6 +538,13 @@ struct ToolbarButtons {
     return arrow.concat(this.slots(this.page.left, !open), middle);
   }
 
+  // words over 1 / parts of what is free on a bar
+  private wordsFit(words: string, open: boolean, parts: number = 1): boolean {
+    const free = this.wide - (this.start(open).length + this.page.pinned.length) * this.page.cell;
+    const ui = this.getUIContext();
+    return barWordsFit(ui.px2vp(ui.getMeasureUtils().measureText({ textContent: words, fontSize: BAR_WORDS })), free / parts);
+  }
+
   private cells(now: BarButton[], was: BarButton[], place: string): Cell[] {
     const out = now.map((b: BarButton) => new Cell(b.key,
       b.key === this.held ? (this.drop.place === place ? 'to' : 'from') : this.drop.moved?.displaced.includes(b.key) && this.held.length > 0 ? 'made' : ''));
@@ -609,8 +618,8 @@ struct ToolbarButtons {
   }
 
   @Builder
-  zone(words: string, wrong: boolean = false) {
-    Text(words).fontSize(13).maxLines(1).textAlign(TextAlign.Center).fontColor(wrong ? RED : BLUE).layoutWeight(1).height('90%')
+  zone(words: string, parts: number, wrong: boolean = false) {
+    Text(this.wordsFit(words, false, parts) ? words : '').fontSize(BAR_WORDS).maxLines(1).textAlign(TextAlign.Center).fontColor(wrong ? RED : BLUE).layoutWeight(1).height('90%')
       .border({ width: 1, color: wrong ? RED : BLUE, style: BorderStyle.Dashed, radius: 10 })
   }
 
@@ -619,14 +628,23 @@ struct ToolbarButtons {
     Row() {
       ForEach(this.start(open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
       if (!open && this.held.length > 0 && this.wrong) {
-        this.zone('满了', true)
+        this.zone('满了', 1, true)
       } else if (!open && this.held.length > 0) {
-        this.zone('放左边')
-        this.zone('放右边')
+        this.zone('放左边', 2)
+        this.zone('放右边', 2)
       } else if (open && this.start(true).filter((s: Slot) => s.key !== 'menu' && s.key !== MORE && s.mine).length === 0) {
-        Text('拖一个进来').fontSize(13).fontColor(this.barInk).textAlign(TextAlign.Center).layoutWeight(1)
+        if (this.wordsFit(EMPTY, true)) {
+          Text(EMPTY).fontSize(BAR_WORDS).maxLines(1).fontColor(this.barInk).textAlign(TextAlign.Center).layoutWeight(1).id('toolbar-empty')
+        } else if (this.start(true).length + this.page.pinned.length < Math.round(this.wide / this.page.cell)) {
+          Text('+').fontSize('20vp').fontColor(this.barInk).textAlign(TextAlign.Center).width(this.page.cell).height('90%')
+            .border({ width: 1, color: this.barInk, style: BorderStyle.Dashed, radius: 10 })
+            .accessibilityText(EMPTY).id('toolbar-empty')
+          Blank()
+        } else {
+          Blank()
+        }
       } else if (this.compact()) {
-        Text(open ? '展开后' : '平时').fontSize(13).fontColor(this.barInk).textAlign(TextAlign.Center).maxLines(1).layoutWeight(1)
+        Text(open ? '展开后' : '平时').fontSize(BAR_WORDS).fontColor(this.barInk).textAlign(TextAlign.Center).maxLines(1).layoutWeight(1)
       } else {
         Blank()
       }

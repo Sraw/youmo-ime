@@ -269,7 +269,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
 
     private fun openLabels(now: Shown, from: Int, to: Int, empty: Boolean): List<ToolbarRow.Label> = when {
         to <= from -> emptyList()
-        empty -> listOf(ToolbarRow.Label("empty", context.getString(R.string.toolbar_open_empty), from, to))
+        empty -> listOf(ToolbarRow.Label("empty", context.getString(R.string.toolbar_open_empty), from, to, slot = true))
         compact && to - from >= TITLE_SLOTS -> {
             val note = if (now.menu) R.string.toolbar_section_open_note else R.string.toolbar_section_open_swipe
             listOf(ToolbarRow.Label("title", titled(R.string.toolbar_section_open, note), from, to))

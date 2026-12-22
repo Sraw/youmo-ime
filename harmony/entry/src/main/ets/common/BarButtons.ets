@@ -18,6 +18,8 @@ export const BAR_PLACES: Map<string, string> = new Map([
   ['left', '放到左边'], ['right', '放到右边'], ['toolbar', '展开后显示'], ['panel', '放回面板'], ['hidden', '隐藏']
 ]);
 
+const BAR_WORDS_PAD = 4;
+
 export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
 }
@@ -47,6 +49,11 @@ export function barMovedSaid(key: string, place: string, displaced: string[], on
 
 export function barSteppedSaid(key: string, right: boolean, displaced: string[]): string {
   return displacing(`${barName(key)}往${right ? '右' : '左'}挪了`, displaced);
+}
+
+// words in room left free on a bar: whole on one line, or not drawn at all
+export function barWordsFit(words: number, room: number): boolean {
+  return words + 2 * BAR_WORDS_PAD <= room;
 }
 
 // of a button not always there, why the keyboard may not show it

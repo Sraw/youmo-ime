@@ -6,8 +6,11 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -108,8 +111,31 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         data object Gap : Slot
     }
 
-    /** [text] over the empty slots [from] until [to]; a drop zone's outline where [zone], red where [refused]. */
-    data class Label(val key: String, val text: CharSequence, val from: Int, val to: Int, val zone: Boolean = false, val refused: Boolean = false)
+    /**
+     * [text] over the empty slots [from] until [to]; a drop zone's outline where [zone], red where [refused]; an empty
+     * slot in its place where [slot] and it has no room on one line.
+     */
+    data class Label(
+        val key: String, val text: CharSequence, val from: Int, val to: Int,
+        val zone: Boolean = false, val refused: Boolean = false, val slot: Boolean = false,
+    )
+
+    /** Its words whole or none, never cut; read out either way. */
+    class LabelView(context: Context) : TextView(context) {
+        /** Drawn at the first free slot, that wide, where the words are not. */
+        var slot: Drawable? = null
+        var slotPx = 0
+
+        val whole: Boolean get() = layout.let { it != null && it.lineCount <= maxLines && (0 until it.lineCount).none { n -> it.getEllipsisCount(n) > 0 } }
+
+        override fun onDraw(canvas: Canvas) {
+            if (whole) return super.onDraw(canvas)
+            slot?.run {
+                setBounds(0, 0, minOf(slotPx, width), height)
+                draw(canvas)
+            }
+        }
+    }
 
     var onButton: ((ToolbarButton, View) -> Unit)? = null
     var onFixed: (() -> Unit)? = null
@@ -118,7 +144,7 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     private val theme = theme
 
     private val buttons = HashMap<ToolbarButton, ToolButton>()
-    private val labels = HashMap<String, TextView>()
+    private val labels = HashMap<String, LabelView>()
     private val gap = View(context)
     private var arrow: ToolButton? = null
     private var more: ToolButton? = null
@@ -181,12 +207,13 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     private fun sized(button: ToolButton) = button.apply { fixIconSize(dp(KawaiiBarComponent.ICON_DP)) }
 
     private fun label(l: Label) = labels.getOrPut(l.key) {
-        TextView(context).apply {
+        LabelView(context).apply {
             gravity = Gravity.CENTER
-            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
     }.apply {
+        maxLines = if (l.slot) 1 else 2
+        slot = if (l.slot) emptySlot() else null
         val color = if (l.refused) refusal else accent
         text = l.text
         textSize = LABEL_SP
@@ -195,8 +222,20 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         background = if (l.zone) outline(context, color, veil(color), dp(RADIUS_DP).toFloat(), dashed = true) else null
     }
 
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(KawaiiBarComponent.heightDp(context)))
+    private fun emptySlot(): Drawable {
+        val ink = look.toolbar.icon.value
+        val plus = context.getDrawable(R.drawable.ic_baseline_plus_24)!!.mutate().apply { setTint(ink) }
+        return LayerDrawable(arrayOf(outline(context, ink, 0, dp(RADIUS_DP).toFloat(), dashed = true), plus)).apply {
+            setLayerGravity(1, Gravity.CENTER)
+            setLayerSize(1, dp(KawaiiBarComponent.ICON_DP), dp(KawaiiBarComponent.ICON_DP))
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        labels.values.forEach { it.slotPx = width / count }
+        setMeasuredDimension(width, dp(KawaiiBarComponent.heightDp(context)))
+    }
 
     override fun place(cell: Rect): Rect {
         // zones and the gap stand off the row's edges and each other

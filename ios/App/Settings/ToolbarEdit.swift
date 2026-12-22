@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// 工具栏按钮's state: the stored list, what a held button would do, the undo. The places are the board crate's.
 final class ToolbarEdit: ObservableObject {
@@ -22,6 +22,14 @@ final class ToolbarEdit: ObservableObject {
     }
 
     static let button: Int32 = 44
+    static let empty = "拖一个进来"
+
+    /// Whether [words] have room on one line [width] wide on a bar; else they are not drawn at all.
+    static func whole(_ words: String, _ width: CGFloat, _ traits: UITraitCollection? = nil) -> Bool {
+        let font = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+        return (words as NSString).size(withAttributes: [.font: font]).width + 8 <= width
+    }
+
     static let hint = "按住拖到想放的地方，或点一下选位置"
     static let full = "两边满了，先拿一个下来"
 

@@ -114,16 +114,27 @@ struct ToolbarButtonsView: View {
         let arrow = edit.menuKey ? [Slot(key: bare ? Self.more : Self.arrow, fixed: true)] : []
         let middle = open && !(bare && edit.menuKey) ? slots(page.toolbar, mine: true) : []
         let cell = CGFloat(page.cell)
+        let start = arrow + slots(page.left, mine: !open) + middle, end = slots(page.pinned, mine: !open)
+        let free = size.width - CGFloat(start.count + end.count) * cell
         return HStack(spacing: 0) {
-            ForEach(arrow + slots(page.left, mine: !open) + middle) { slot($0, cell) }
+            ForEach(start) { slot($0, cell) }
             Group {
                 if !open, edit.held != nil {
-                    if edit.tone == .refused { zone("满了", .red) } else {
-                        zone("放左边", .accentColor)
-                        zone("放右边", .accentColor)
+                    if edit.tone == .refused { zone("满了", .red, free) } else {
+                        zone("放左边", .accentColor, free / 2)
+                        zone("放右边", .accentColor, free / 2)
                     }
                 } else if open && bare {
-                    Text("拖一个进来").foregroundColor(look.ink)
+                    if ToolbarEdit.whole(ToolbarEdit.empty, free) {
+                        Text(ToolbarEdit.empty).foregroundColor(look.ink).accessibilityIdentifier("toolbar-empty")
+                    } else if cell > 0, free >= cell / 2 {
+                        Image(systemName: "plus").foregroundColor(look.ink).frame(width: min(cell, free), height: 42)
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(look.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement().accessibilityLabel(ToolbarEdit.empty).accessibilityIdentifier("toolbar-empty")
+                    } else {
+                        Color.clear
+                    }
                 } else if compact {
                     Text(open ? "展开后" : "平时").foregroundColor(look.ink)
                 } else {
@@ -131,7 +142,7 @@ struct ToolbarButtonsView: View {
                 }
             }
             .font(.footnote).lineLimit(1).frame(maxWidth: .infinity)
-            ForEach(slots(page.pinned, mine: !open)) { slot($0, cell) }
+            ForEach(end) { slot($0, cell) }
         }
         .frame(height: 46)
         .background(look.ground)
@@ -158,8 +169,8 @@ struct ToolbarButtonsView: View {
         }
     }
 
-    private func zone(_ words: String, _ color: Color) -> some View {
-        Text(words).foregroundColor(color).frame(maxWidth: .infinity, maxHeight: 42)
+    private func zone(_ words: String, _ color: Color, _ width: CGFloat) -> some View {
+        Text(ToolbarEdit.whole(words, width) ? words : "").foregroundColor(color).frame(maxWidth: .infinity, maxHeight: 42)
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(color, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 

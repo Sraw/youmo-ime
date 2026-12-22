@@ -881,11 +881,11 @@
 
 ### TB-390 [P1] 工具栏按钮页：拖到哪放到哪，拖空了回原处
 - **前提**：B0-设置，**恢复默认** 过；打开 **设置 → 按键 → 工具栏按钮**。
-- **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（一共七个），再拖一个到「平时」。
-- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。
-- **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
-- **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`；手指拖动手工看。
-- **鸿蒙**：手工照做。
+- **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（一共七个），再拖一个到「平时」。把「展开后」拿空，关掉 **显示展开按钮**，两边先放到只剩一格，再放到只剩两格，再拿空，各看一眼「展开后」那行；系统字体最大时再看。
+- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。「展开后」空着时，放得下就一行写着「拖一个进来」；放不下就画一个带加号的虚线格，读屏还是读「拖一个进来」；没有半截的字。
+- **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`、`theHintOnTheOpenBarIsWholeOrAnEmptySlot`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`、`testTheHintOnTheOpenBarIsWholeOrNotDrawn`；手指拖动手工看。
+- **鸿蒙**：`BarButtons` 的 `words_on_the_bar_are_whole_or_not_there`；其余手工照做。
 
 ### TB-391 [P1] 工具栏按钮页：点一下出菜单，不拖也能做完所有事
 - **前提**：同 TB-390。

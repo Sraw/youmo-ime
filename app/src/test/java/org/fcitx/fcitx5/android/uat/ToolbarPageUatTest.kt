@@ -329,6 +329,37 @@ class ToolbarPageUatTest {
         }
     }
 
+    // the open bar with [left] and [right] at its sides, nothing between but ⋯; whether the hint there is words or a slot
+    private fun hint(left: String, right: String): Boolean? {
+        prefs.set(expand, false)
+        var words: Boolean? = null
+        page("-globe,|,$right,|,$left") {
+            val label = KeyboardHarness.all(rows[1]).filterIsInstance<ToolbarRow.LabelView>().firstOrNull() ?: return@page
+            assertEquals("read out either way", "拖一个进来", label.text.toString())
+            assertEquals(1, label.maxLines)
+            words = label.whole
+            assertTrue(label.whole || label.slot != null)
+        }
+        return words
+    }
+
+    @Test
+    @Uat("TB-390")
+    fun theHintOnTheOpenBarIsWholeOrAnEmptySlot() {
+        val two = "emoji,voice,hide"
+        assertEquals("one slot free", false, hint("undo,redo,clipboard,theme", "handwriting,$two"))
+        assertEquals("two", false, hint("undo,redo,clipboard,theme", two))
+        assertEquals("all but ⋯ and ⌄", true, hint("", "hide"))
+        val before = RuntimeEnvironment.getFontScale()
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            assertEquals("three at the largest font", false, hint("undo,redo,clipboard", two))
+            assertEquals("all but ⋯ and ⌄", true, hint("", "hide"))
+        } finally {
+            RuntimeEnvironment.setFontScale(before)
+        }
+    }
+
     @Test
     @Uat("TB-393")
     @Config(qualifiers = "en-rUS-w360dp-h740dp-port-440dpi")
