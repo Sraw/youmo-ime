@@ -1,9 +1,9 @@
-// The banner that recommends the skill for AI agents, in the browser each page's smoke test runs: seen on a first visit,
-// its steps opened, its sentence copied, closed for good, and found again.
+// The banner that recommends the skill for AI agents, in the browser each page's smoke test runs: always there,
+// its steps opened, its sentence copied.
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** On the page [url] (its [what]: 主题 or 键盘), over [b] (cdp.mjs) and [js] (an expression's value). Leaves the banner as on a first visit. */
+/** On the page [url] (its [what]: 主题 or 键盘), over [b] (cdp.mjs) and [js] (an expression's value). */
 export async function aiTip({ b, js, check, url, what }) {
   const until = async (expr) => { for (let i = 0; i < 300 && !(await js(expr)); i++) await wait(100); return js(expr); };
   const load = async () => {
@@ -26,7 +26,6 @@ export async function aiTip({ b, js, check, url, what }) {
   const top = (sel) => js(`Math.round(document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect().bottom)`);
   await load();
   try {
-    await js(`localStorage.removeItem('youmo-ai-tip')`);
     for (const [width, height, mobile, most] of [[1400, 1000, false, 52], [820, 1000, false, 60], [390, 780, true, 100], [320, 640, true, 125]]) {
       await size(width, height, mobile);
       await load();
@@ -36,7 +35,12 @@ export async function aiTip({ b, js, check, url, what }) {
       check(await js(`document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.ai-tip')].every((t) => t.scrollWidth <= t.clientWidth)`), width + ' px: nothing past the edge');
     }
 
+    await size(390, 780, true);
+    await wait(300);
     await size(1400, 1000, false);
+    await wait(300);
+    const again = await js(`document.querySelector('body > .ai-tip').offsetHeight + ',' + getComputedStyle(document.documentElement).getPropertyValue('--ai-tip').trim()`);
+    check(again === '48,48px', 'narrow, then wide without a reload: the banner as low as before: ' + again);
     await load();
     check(await press('#new-panel .ai-tip [data-ai=open]') && await open(), '怎么用 opens over 新建');
     check(await js(`document.querySelectorAll('.ai-steps > li').length`) === 3 && (await js(`document.getElementById('ai-say').textContent`)).includes('幽默输入法'), 'three steps, a sentence to say');
@@ -48,36 +52,26 @@ export async function aiTip({ b, js, check, url, what }) {
     check(await js(`document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('dialog').id`) === 'ai-panel', 'a dialog opened by itself does not cover the steps');
     await js(`document.querySelector('#ai-panel button[value=close]').click()`);
 
-    await press('#new-panel .ai-tip [data-ai=close]');
-    check(!(await shown('#new-panel .ai-tip')) && !(await shown('body > .ai-tip')) && await js(`document.activeElement.matches('.ai-back [data-ai]')`), 'closed in 新建: closed on the page too, the focus on the way back');
+    // closed in the version that had a ×: there again
+    await js(`localStorage.setItem('youmo-ai-tip', 'closed')`);
     await load();
-    check(await js(`!document.querySelector('body > .ai-tip').offsetHeight`) && await shown('#new-panel .ai-back'), 'closed after a reload, 新建 with a line to it');
+    check(await shown('#new-panel .ai-tip') && await js(`!!document.querySelector('body > .ai-tip').offsetHeight && !document.querySelector('.ai-tip [data-ai=close]')`), 'always there, with nothing to close it');
+    await js(`localStorage.removeItem('youmo-ai-tip')`);
     await js(`document.getElementById('new-panel').close()`);
     await wait(300);
-    check(await press('#ai-button') && await open(), 'the top bar\'s 让 AI 做 opens the steps');
+    check(await press('body > .ai-tip [data-ai=open]') && await open(), 'the page\'s banner opens the steps');
     await js(`document.getElementById('ai-panel').close()`);
 
     await size(390, 780, true);
-    await js(`localStorage.removeItem('youmo-ai-tip')`);
     await load();
     await js(`document.getElementById('new-panel').close()`);
     await wait(300);
-    await press('body > .ai-tip [data-ai=close]');
-    check(await js(`document.activeElement.id === 'file' && /文件/.test(document.getElementById('toast').textContent)`), 'a phone: closed, and said where it is: ' + await js(`document.getElementById('toast').textContent`));
     await js(`document.getElementById('file').click()`);
-    check((await js(`document.querySelector('#file-menu [data-ai]').textContent`)).includes(what) && await press('#file-menu [data-ai]') && await open() && await js(`document.getElementById('file-menu').hidden`), 'a phone: 文件 has the way back');
+    check((await js(`document.querySelector('#file-menu [data-ai]').textContent`)).includes(what) && await press('#file-menu [data-ai]') && await open() && await js(`document.getElementById('file-menu').hidden`), 'a phone: 文件 opens the steps too');
     check(await js(`(() => { const p = document.getElementById('ai-panel'); return p.scrollWidth <= p.clientWidth; })()`), 'a phone: the steps fit its width');
     await js(`document.getElementById('ai-panel').close()`);
-
-    // storage refused: shown, closed for the visit, nothing thrown
-    const { identifier } = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }); window.wrong = []; addEventListener('error', (e) => wrong.push(e.message));` });
-    await load();
-    await press('#new-panel .ai-tip [data-ai=close]');
-    check(!(await shown('#new-panel .ai-tip')) && await js(`wrong.length`) === 0, 'storage refused: closed for this visit, no error');
-    await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   } finally {
     await load();
-    await js(`localStorage.removeItem('youmo-ai-tip')`);
     await b.send('Emulation.clearDeviceMetricsOverride');
   }
 }

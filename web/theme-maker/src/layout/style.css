@@ -61,7 +61,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 /* a phone: the tabs under the thumb, the preview its keyboard and one line, folded away when it is in the way */
 @media (max-width: 899px) {
   #top { flex-wrap: nowrap; }
-  #top .link, #ai-button, #help-button { display: none; }
+  #top .link, #help-button { display: none; }
   /* a phone turned, or the choices open: the page scrolls rather than the editing gone */
   #main { grid-template-rows: auto minmax(260px, 1fr) auto; overflow-y: auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
   #preview-area { padding: 6px; min-height: auto; justify-content: flex-start; }

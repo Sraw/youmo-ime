@@ -35,7 +35,6 @@
   <span id="name" class="name"></span>
   <span class="grow"></span>
   <button id="dark" aria-pressed="false">浅色</button>
-  <button id="ai-button" data-ai="open" aria-haspopup="dialog">让 AI 做</button>
   <button id="help-button">帮助</button>
   <a class="link" href="../">主题制作</a>
   <button id="save" class="primary">保存</button>
@@ -44,7 +43,6 @@
   <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张键盘的图，它做好布局文件，在这里打开或导入 App 就能用。</p>
   <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
   <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
-  <button type="button" class="ai-close" data-ai="close" aria-label="收起这条推荐" title="收起，以后不再显示">×</button>
 </aside>
 <main id="main" inert>
   <section id="preview-area">
@@ -103,7 +101,6 @@
       <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张键盘的图，它做好布局文件，在这里打开或导入 App 就能用。</p>
       <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
       <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
-      <button type="button" class="ai-close" data-ai="close" aria-label="收起这条推荐" title="收起，以后不再显示">×</button>
     </aside>
     <p>从内置键盘开始：</p>
     <div id="bases" class="cards" role="group" aria-label="内置键盘"></div>
@@ -115,7 +112,6 @@
     <p class="muted">id 是这块布局的身份：小写字母、数字和连字符；同一个 id 再导入是更新。</p>
     <p id="new-problem" class="bad" role="alert"></p>
     <p>已经有文件：<button type="button" id="new-open">打开文件…</button>（.layout，或者从 .theme 主题带的键盘开始）</p>
-    <p class="ai-back"><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你排键盘…</button></p>
     <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>

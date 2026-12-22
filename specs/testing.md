@@ -493,8 +493,8 @@ site is `index.html` with the engine put in: the Pages workflow leaves `src/`, `
 `test/layout-maker.test.mjs` (node, with the others) holds the layout page's document, editing and examples to the engine, a `.theme`'s boards offered as the app's import makes them (`themeBoards`), and its size to a budget (the number is the test's; `format.test.mjs` holds the engine's the same way); `node web/theme-maker/test/layout-smoke.mjs` (CI's unit test job, Chrome as panels-smoke) drives the page in a browser in a 1400 px wide window (`cdp.mjs`) and at 360 px: new from a base and from each example, editing, save, help, a `.theme` opened (its theme the preview's, a board of it started from).
 
 The banner that recommends the skill (`.ai-tip`, once under the top bar and once in 新建, which covers the page on a first visit) and its
-steps (`#ai-panel`) are both pages': `src/ai.js` runs in the head, so a banner closed before (`localStorage` `youmo-ai-tip`, one for the two
-pages) is never painted; `src/ai-steps.html` is how the skill is installed, put in both by `assemble.mjs`. `test/ai-tip.mjs`, run by both smoke tests, drives it.
+steps (`#ai-panel`) are both pages': `src/ai.js` measures its height for the preview;
+`src/ai-steps.html` is how the skill is installed, put in both by `assemble.mjs`. `test/ai-tip.mjs`, run by both smoke tests, drives it.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.

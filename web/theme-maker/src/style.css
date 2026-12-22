@@ -91,19 +91,15 @@ dialog h2 { margin: 0; font-size: 16px; }
 .bad { color: var(--err); }
 /* the skill for AI agents recommended (ai.js): a line under the top bar, and in 新建, which covers it on a first visit */
 :root { --ai-tip: 48px; }  /* its height where it fits one line; ai.js measures it where it wraps */
-:root.ai-closed { --ai-tip: 0px; }
 h2:focus { outline: none; }
 .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--accent); border-radius: 8px; padding: 5px 12px; color: var(--accent); background: var(--panel); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .button.primary { background: var(--accent); color: var(--accent-ink); }
-.ai-tip { flex: none; display: flex; align-items: center; gap: 8px; min-height: var(--ai-tip); padding: 6px 8px 6px 16px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-bottom: 1px solid var(--line); }
+.ai-tip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px 6px 16px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border-bottom: 1px solid var(--line); }
 .ai-tip p { margin: 0 auto 0 0; }
 .ai-tip button { background: none; }
 .ai-tip button:hover { background: var(--panel); }
-.ai-tip .ai-close { padding: 0; width: 32px; min-height: 32px; font-size: 18px; line-height: 1; color: var(--muted); }
-dialog .ai-tip { flex-wrap: wrap; border: 0; border-radius: 8px; padding: 10px 12px; position: relative; }
-dialog .ai-tip p { flex: 1 0 100%; padding-right: 32px; }
-dialog .ai-tip .ai-close { position: absolute; top: 4px; right: 4px; }
-.ai-closed .ai-tip, :root:not(.ai-closed) :is(#ai-button, .ai-back) { display: none; }
+dialog .ai-tip { flex-wrap: wrap; border: 0; border-radius: 8px; padding: 10px 12px; }
+dialog .ai-tip p { flex: 1 0 100%; }
 #ai-panel { max-width: min(600px, 94vw); }
 .ai-steps { margin: 0; padding-left: 1.4em; }
 .ai-steps > li { margin: 0 0 14px; }
@@ -136,15 +132,13 @@ dialog .ai-tip .ai-close { position: absolute; top: 4px; right: 4px; }
 }
 @media (pointer: coarse), (max-width: 899px) {
   .button { min-height: 40px; }
-  .ai-tip .ai-close { width: 40px; min-height: 40px; }
 }
 /* a phone: the sentence, then what to press */
 @media (max-width: 699px) {
-  body > .ai-tip { flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; position: relative; font-size: 13px; }
-  body > .ai-tip p { flex: 1 0 100%; padding-right: 36px; }
-  body > .ai-tip .ai-close { position: absolute; top: 0; right: 0; }
+  body > .ai-tip { flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; font-size: 13px; }
+  body > .ai-tip p { flex: 1 0 100%; }
 }
-/* a phone turned has no line to spare: 新建 and the menu still say it */
+/* a phone turned has no line to spare: 新建 and 帮助 still say it */
 @media (max-height: 480px) {
   :root { --ai-tip: 0px; }
   body > .ai-tip { display: none; }

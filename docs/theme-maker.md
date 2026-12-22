@@ -74,7 +74,7 @@
 
 ## 用 AI 做主题和布局
 
-让 AI 替你做主题或键盘布局时，先给它一份技能包：https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip （两个制作页最上面那一条、**新建** 里也能下载，旁边的 **怎么用** 是三步说明和一句可以照抄的话；点 × 收起后，从顶栏的 **让 AI 做**、手机上的 **文件** 菜单或 **帮助** 里再打开）。里面有格式参考、示例、怎么配得好看好用，和一个检查工具：按 App 导入的规则查 `.theme`、`.layout`，打包，还能画出预览图。
+让 AI 替你做主题或键盘布局时，先给它一份技能包：https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip （两个制作页最上面那一条、**新建** 里也能下载，旁边的 **怎么用** 是三步说明和一句可以照抄的话；手机横过来时地方不够，不显示这一条，在 **帮助** 里）。里面有格式参考、示例、怎么配得好看好用，和一个检查工具：按 App 导入的规则查 `.theme`、`.layout`，打包，还能画出预览图。
 
 - **Claude Code、Codex、Cursor（现在叫 Grok Build）**：解压，把 `youmo-theme-layout` 文件夹放进 `~/.claude/skills/`（Codex 是 `~/.agents/skills/`，Cursor 两个都认）。别的能用 Agent Skills 的 AI 工具，放进它自己的技能文件夹。
 - **Claude 网页版和桌面 App**：左边栏 Plugins → Add → Upload plugin 上传这个 zip，不用解压；没有 Plugins 就找 Customize → Skills。要在设置 › Capabilities 里打开 Code execution and file creation（新版叫 Create and edit files）。

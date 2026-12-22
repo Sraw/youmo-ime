@@ -1384,7 +1384,6 @@
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
     });
-    document.addEventListener('youmo-ai-closed', (e) => toast('收起了，以后要用在' + e.detail + '里点「' + (e.detail === '顶栏' ? '让 AI 做' : '让 AI 替你排键盘') + '」'));
     for (const b of $('tabs').children) {
       b.setAttribute('aria-controls', 'tab-' + b.dataset.tab);
       b.addEventListener('click', () => showTab(b.dataset.tab));

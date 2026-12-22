@@ -99,7 +99,7 @@
   #problems-area.none { display: none; }
   #problems-area > summary { min-height: 40px; padding: 10px 0; }
   #top { flex-wrap: nowrap; }
-  #top > :is(#env, #ai-button, #help-button, .link) { display: none; }
+  #top > :is(#env, #help-button, .link) { display: none; }
   .menu { min-width: 180px; }
   .menu :is(button, .link) { font-size: 15px; padding: 8px 12px; }
   .menu .link { display: flex; align-items: center; color: inherit; text-decoration: none; }
@@ -142,7 +142,6 @@
   <span class="grow"></span>
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="env" title="预览用的设备、横竖屏、输入法">环境</button>
-  <button id="ai-button" data-ai="open" aria-haspopup="dialog">让 AI 做</button>
   <button id="help-button">帮助</button>
   <a class="link" href="layout/">键盘布局</a>
   <button id="save" class="primary" title="Ctrl+S">保存</button>
@@ -151,7 +150,6 @@
   <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
   <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
   <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
-  <button type="button" class="ai-close" data-ai="close" aria-label="收起这条推荐" title="收起，以后不再显示">×</button>
 </aside>
 <div id="skin-note" class="skin-note" role="status" hidden>
   <p id="skin-head">从别的输入法的皮肤转换而来。以下没有转过来：</p>
@@ -217,7 +215,6 @@
       <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
       <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
       <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
-      <button type="button" class="ai-close" data-ai="close" aria-label="收起这条推荐" title="收起，以后不再显示">×</button>
     </aside>
     <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
     <p class="muted">做第二个时换个名字：手机上有同名的主题，导入会把它换掉。</p>
@@ -235,7 +232,6 @@
     <h3>从内置主题改</h3>
     <div id="builtins" class="cards"></div>
     <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）</p>
-    <p class="ai-back"><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你做主题…</button></p>
     <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>

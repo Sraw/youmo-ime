@@ -1660,7 +1660,6 @@
       else if (act === 'env') $('env-panel').showModal();
       else if (act === 'help') $('help-panel').showModal();
     });
-    document.addEventListener('youmo-ai-closed', (e) => toast('收起了，以后要用在' + e.detail + '里点「' + (e.detail === '顶栏' ? '让 AI 做' : '让 AI 替你做主题') + '」'));
     $('save').addEventListener('click', () => save());
     $('undo').addEventListener('click', () => { if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
     $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
