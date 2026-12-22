@@ -155,6 +155,8 @@ pub struct UserModel<'d> {
     listed: HashSet<i32>,
     // English words pinyin spells: neither in listed_texts nor listings
     latin_listed: HashSet<i32>,
+    // Latin forms only a pin still has, for as long as it stands
+    pin_listed: HashSet<i32>,
     by_hand: Vec<bool>,
     pack_scores: Counts,
     pack_layers: Counts,
@@ -240,6 +242,7 @@ impl<'d> UserModel<'d> {
             entries: HashMap::new(),
             listed: HashSet::new(),
             latin_listed: HashSet::new(),
+            pin_listed: HashSet::new(),
             by_hand: Vec::new(),
             pack_scores: Counts::new(),
             pack_layers: Counts::new(),
@@ -555,7 +558,7 @@ impl<'d> UserModel<'d> {
     }
 
     fn is_listed(&self, id: i32) -> bool {
-        self.listed.contains(&id) || self.is_merged_word(id)
+        self.listed.contains(&id) || self.pin_listed.contains(&id) || self.is_merged_word(id)
     }
 
     fn typed_word(&self, word: i32) -> bool {
@@ -1048,9 +1051,43 @@ impl<'d> UserModel<'d> {
         // a merged dictionary's word stays its own
         if self.is_import(id) {
             self.settle(id);
-        } else if id >= self.vocabulary_size && !self.is_merged_word(id) && !self.owned.contains(&id) {
+        } else if id >= self.vocabulary_size && !self.is_listed(id) && !self.owned.contains(&id) {
             self.drop_own(entry, id);
         }
+    }
+
+    /// Lists the Latin [entries] pins have, and takes off those of before that are no longer among them: one the
+    /// dictionary lacks where it has another word of the same letters (Store by store), and no other list has.
+    pub fn list_pinned(&mut self, entries: &[Entry]) {
+        let mut now = HashSet::new();
+        for e in entries {
+            let node = self.find_node(&e.syllables);
+            let another_form = node >= 0 && self.dictionary.word_count(node) > 0;
+            if another_form && self.in_dictionary(e) == NO_WORD {
+                let id = self.id(e);
+                if !self.is_merged_word(id) && !self.is_import(id) {
+                    now.insert(id);
+                }
+            }
+        }
+        let was = std::mem::replace(&mut self.pin_listed, now);
+        for id in was {
+            if !self.is_listed(id)
+                && !self.owned.contains(&id)
+                && let Some(e) = self.entries.get(&id).cloned()
+            {
+                self.changes += 1;
+                self.drop_own(&e, id);
+            }
+        }
+    }
+
+    /// Whether a pin alone has [entry]: the user's lists and English's words may still list it.
+    pub fn pinned_alone(&self, entry: &Entry) -> bool {
+        self.ids
+            .borrow()
+            .get(entry)
+            .is_some_and(|id| self.pin_listed.contains(id) && !self.listed.contains(id) && !self.owned.contains(id))
     }
 
     /// Lists a word pack's word of [layer], scored [score] if the model lacks it (id at or past [model_words]).

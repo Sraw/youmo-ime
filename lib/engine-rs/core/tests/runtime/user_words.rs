@@ -161,24 +161,91 @@ fn a_sentence_used_before_is_not_put_back_by_the_habits_once_blocked() {
     });
 }
 
-/// The text pack has one form of a Latin word (store); one pinned of a pack that had more (Store) is the user's.
+/// [pinyin] and the Latin words [forms], each read by its letters, the first the likeliest.
+fn latin_pack(forms: &[&str]) -> World {
+    let words = forms.iter().enumerate().fold(pinyin(), |p, (i, form)| {
+        let letters: Vec<String> = form.to_uppercase().chars().map(String::from).collect();
+        p.word(form, -3.0 - i as f32 / 10.0, &letters.join(" "))
+    });
+    World::of(words)
+}
+
+fn pin(e: &mut Engines<'_>, keys: &str, what: &str) {
+    e.afresh(PINYIN, keys);
+    let at = e.at(PINYIN, what);
+    e.press(PINYIN, event::PIN, at);
+}
+
+/// The text pack has one form of a Latin word (store); one pinned of a pack that had more (Store) is the user's, alone
+/// or in a longer pin, till it is unpinned.
 // @Uat("PY-365")
 #[test]
 fn a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinned_it() {
-    let pack = |forms: &[&str]| {
-        forms.iter().enumerate().fold(pinyin(), |p, (i, form)| p.word(form, -3.0 - i as f32 / 10.0, "S T O R E"))
-    };
-    let disk = Disk::new();
-    World::of(pack(&["store", "Store"])).on(disk.files()).run(|e| {
-        assert_eq!(e.afresh(PINYIN, "store")[..2], ["store", "Store"]);
-        let at = e.at(PINYIN, "Store");
-        e.press(PINYIN, event::PIN, at);
-    });
-    for _ in 0..2 {
-        World::of(pack(&["store"])).on(disk.files()).run(|e| {
-            assert_eq!(e.afresh(PINYIN, "store")[..2], ["Store", "store"]);
+    for (keys, what, now) in [("store", "Store", "store"), ("nistore", "你Store", "你store")] {
+        let disk = Disk::new();
+        latin_pack(&["store", "Store"]).on(disk.files()).run(|e| pin(e, keys, what));
+        let w = latin_pack(&["store"]).on(disk.files());
+        for _ in 0..2 {
+            w.run(|e| assert_eq!(e.afresh(PINYIN, keys)[..2], [what, now]));
+        }
+        w.run(|e| {
+            e.afresh(PINYIN, keys);
+            let at = e.at(PINYIN, what);
+            e.press(PINYIN, event::UNPIN, at);
+            assert!(!offers(e, PINYIN, keys, what) && offers(e, PINYIN, keys, now), "{what} gone with its pin");
         });
     }
+}
+
+/// A Latin word of the user's, pinned, is gone when it is deleted, from English's words too, at once and after a restart.
+#[test]
+fn a_latin_word_pinned_does_not_come_back_once_deleted() {
+    for (word, keys) in [("Youmo", "youmo"), ("Store", "store")] {
+        let disk = Disk::new();
+        let w = latin_pack(&["store"]).on(disk.files());
+        w.run(|e| {
+            assert!(e.add_english_word(&u16s(word)));
+            pin(e, keys, word);
+            assert_eq!(e.afresh(PINYIN, keys)[0], word);
+        });
+        w.run(|e| {
+            assert_eq!(e.afresh(PINYIN, keys)[0], word);
+            e.forget_english_words(&[u16s(word)]);
+            assert!(!offers(e, PINYIN, keys, word), "{word}");
+        });
+        w.run(|e| assert!(!offers(e, PINYIN, keys, word), "{word} after a restart"));
+    }
+}
+
+/// The same of one added by hand and taken off the list in the settings.
+#[test]
+fn a_latin_word_added_by_hand_and_pinned_does_not_come_back_once_removed() {
+    let disk = Disk::new();
+    let w = latin_pack(&["store"]).on(disk.files());
+    w.run(|e| {
+        assert!(e.add_word("STORE", "S'T'O'R'E"));
+        pin(e, "store", "STORE");
+        e.remove_words(&[user_word("STORE", "S T O R E", Added)]);
+        assert!(!offers(e, PINYIN, "store", "STORE"));
+    });
+    w.run(|e| assert!(!offers(e, PINYIN, "store", "STORE")));
+}
+
+/// Unpinned, a form English's words or the user's list has stays theirs.
+#[test]
+fn a_latin_word_unpinned_stays_where_english_has_it() {
+    let disk = Disk::new();
+    latin_pack(&["store", "Store"]).on(disk.files()).run(|e| pin(e, "store", "Store"));
+    latin_pack(&["store"]).on(disk.files()).run(|e| {
+        assert_eq!(e.afresh(PINYIN, "store")[0], "Store");
+        assert!(e.add_english_word(&u16s("Store")));
+        e.afresh(PINYIN, "store");
+        let at = e.at(PINYIN, "Store");
+        e.press(PINYIN, event::UNPIN, at);
+        assert!(offers(e, PINYIN, "store", "Store"));
+        e.forget_english_words(&[u16s("Store")]);
+        assert!(!offers(e, PINYIN, "store", "Store"));
+    });
 }
 
 #[test]
