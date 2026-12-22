@@ -371,7 +371,10 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
   or a fork without the tags builds: never the name of a release.
 - `versionCode = baseVersionCode × 10 + ABI id`, and `baseVersionCode` follows from
   `Versions.baseVersionName` (`versionCodeOf`: 12 at 0.1.0, 1 more a patch, 100 a minor, 10,000 a
-  major; minor and patch below 100). Raise `baseVersionName` for each release.
+  major; minor and patch below 100). Raise `baseVersionName` for each release, then
+  `harmony/tools/version.sh write`: HarmonyOS's `app.json5` holds its own copy, `baseVersionCode × 10 +` the upload
+  (0 to 9; `write <n>` before the same version goes up again), and `VersionsTest` and `build-hap.sh` fail where it says
+  another version. The iPhone's is computed (`ios/tools/version.sh`).
 - A release: bump versions (and a pack's `version` in `app/packs.properties` if its content
   changed) → commit → `git tag -a vX.Y.Z` → `./gradlew :app:releaseBundles` (arm64-v8a, the default)
   with the APK signed with the release key (kept outside the repo; `signKeyFile`/`signKeyAlias`/`signKeyPwd` in

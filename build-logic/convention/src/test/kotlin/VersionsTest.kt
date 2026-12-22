@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** A release tagged without raising the base version would ship the last one's version code, which updaters miss. */
 class VersionsTest {
@@ -30,6 +31,17 @@ class VersionsTest {
         for (bump in listOf(-1, 0, 8, 10)) {
             assertThrows("$bump", IllegalArgumentException::class.java) { Versions.playVersionCode(bump) }
         }
+    }
+
+    /** harmony/tools/version.sh's rule: the version code × 10 and the upload; it writes the file anew. */
+    @Test
+    fun harmonyOSSaysTheSameVersion() {
+        val json = File("../../harmony/AppScope/app.json5").readText()
+        fun value(key: String) = Regex("\"$key\":\\s*\"?([^\",\\s]+)").find(json)?.groupValues?.get(1)
+        val said = "harmony/tools/version.sh write"
+        assertEquals(said, Versions.baseVersionName, value("versionName"))
+        assertEquals(said, Versions.baseVersionCode, value("versionCode")!!.toInt() / 10)
+        assertTrue("above 0.7.3's last upload", value("versionCode")!!.toInt() > 624)
     }
 
     @Test
