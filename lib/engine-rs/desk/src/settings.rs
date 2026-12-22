@@ -215,7 +215,8 @@ fn takes(kind: &Kind) -> String {
     }
 }
 
-/// 单词提示 as a restore of 0.8.0-test.3 wrote it for the user, taken out of `all` once; whether anything changed.
+/// 单词提示 as a restore of 0.8.0-test.3 wrote it for the user, taken out of `all` once: before anything else is written
+/// to it, or a choice made since would go too. Whether anything changed.
 pub(crate) fn take_back_hints(all: &mut Map<String, Json>) -> bool {
     let Some(Json::Object(away)) = all.get_mut(METHODS_AWAY) else { return false };
     if away.insert(HINTS_OFF.into(), Json::Bool(true)).is_some() {

@@ -3,7 +3,7 @@
 
 use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, now_ms, random, text};
 use crate::home::Home;
-use crate::settings::{HINTS_OFF, METHODS, METHODS_AWAY, Settings, value};
+use crate::settings::{HINTS_OFF, METHODS, METHODS_AWAY, Settings, take_back_hints, value};
 use serde_json::{Map, Value as Json, json};
 use std::fs::{self, File};
 use std::io::ErrorKind;
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use youmo_backup::{
     BackupError, BuiltIn, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo, LocalState, Own,
     Pending, Platform, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, StandIn,
-    UNDO_DIR, Why, sent_home,
+    UNDO_DIR, WINDOWS_BUILD, Why, sent_home,
 };
 use youmo_settings::schema::{SETTINGS_V, SettingDef, schema};
 use youmo_themes::BUILT_IN;
@@ -75,11 +75,17 @@ fn put_methods(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
                 v => _ = stored.insert(key.into(), v.clone()),
             }
         }
-        return Some(());
+    } else {
+        let on = root["enabled"].is_array().then(|| root["enabled"].clone())?;
+        let mut away = json!({"all": root["all"], "took": on});
+        // not said by a build before, whose restore this goes on with
+        if root[HINTS_OFF] == json!(true) {
+            away[HINTS_OFF] = json!(true);
+        }
+        stored.insert(METHODS_AWAY.into(), away);
+        stored.insert(METHODS.into(), on);
     }
-    let on = root["enabled"].is_array().then(|| root["enabled"].clone())?;
-    stored.insert(METHODS_AWAY.into(), json!({"all": root["all"], "took": on, HINTS_OFF: true}));
-    stored.insert(METHODS.into(), on);
+    take_back_hints(stored);
     Some(())
 }
 
@@ -219,7 +225,7 @@ impl Manager {
         let on = serde_json::to_vec(&stored).ok().and_then(|b| Settings::read(&b).ok()).unwrap_or_default().methods;
         Ok(LocalState {
             settings_json: saved(&stored),
-            input_methods_json: json!({"v": 1, "enabled": on, "offered": offered,
+            input_methods_json: json!({"v": 1, "enabled": on, "offered": offered, HINTS_OFF: true,
                 WAS: {METHODS: stored.get(METHODS), METHODS_AWAY: stored.get(METHODS_AWAY)}})
             .to_string(),
         })
@@ -256,7 +262,7 @@ impl Manager {
                 let _ = at.home.keep(desk.typist(), std::time::Instant::now());
             }
             let own = Own {
-                build: 1,
+                build: WINDOWS_BUILD,
                 created: now_ms(),
                 settings_json: local.settings_json,
                 input_methods_json: local.input_methods_json,
@@ -458,6 +464,8 @@ fn settle(home: &mut Home, roots: &Roots, mut p: Pending, launch: &youmo_backup:
                 _ => None,
             };
             let mut stored = home.stored().map_err(|_| ErrorKind::InvalidData)?;
+            // before the step puts in what is the user's
+            take_back_hints(&mut stored);
             let put = if step == SETTINGS { put_back } else { put_methods };
             json.and_then(|j| put(j, &mut stored)).ok_or(ErrorKind::InvalidData)?;
             home.store(&stored)

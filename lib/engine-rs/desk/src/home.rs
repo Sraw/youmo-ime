@@ -105,7 +105,7 @@ impl Home {
         if let Ok(mut all) = home.stored()
             && settings::take_back_hints(&mut all)
         {
-            // one that cannot be written now is looked at again at the next start
+            // one that cannot be written now is looked at again as a setting is next written, or at the next start
             let _ = home.store(&all);
         }
         Ok(home)

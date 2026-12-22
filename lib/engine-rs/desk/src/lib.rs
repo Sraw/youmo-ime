@@ -134,8 +134,8 @@ impl Desk {
         Ok(desk)
     }
 
-    /// Types by `settings` from now on, what is typed going in as at a switch, so best where [Desk::rests]. Gives back
-    /// what could not be had. Another list of input methods starts with its first.
+    /// Types by `settings` from now on. What is typed is lost, there being no reply to put it in with, so best where
+    /// [Desk::rests]. Gives back what could not be had. Another list of input methods starts with its first.
     pub fn set(&mut self, settings: Settings) -> Result<Vec<String>, String> {
         self.typist.set_desk_english(Some(settings.autocorrect))?;
         self.typist.set_options(&self.level, &settings.options)?;

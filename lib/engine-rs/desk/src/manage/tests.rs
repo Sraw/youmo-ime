@@ -443,6 +443,150 @@ fn englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once() {
     e.close();
 }
 
+// what 0.8.0-test.3 left where a phone's backup was restored on it
+const TEST_3S: &str = r#"{"EnglishSuggest": true, "PageSize": 9, "later": [1],
+    "input_methods_away": {"all": ["engine-t9"], "took": ["engine-pinyin"], "later": 7}}"#;
+
+fn restore(e: &mut Engine, from: &Path) -> Json {
+    let token = e.ok(json!({"do": "backup.file", "path": from}))["token"].clone();
+    e.ok(json!({"do": "backup.restore", "token": token}))
+}
+
+// turned on by the user in `e`, they are on in the next engine too
+fn hints_stay_on(mut e: Engine, root: &Path) {
+    assert_eq!(e.is("EnglishSuggest"), json!(false));
+    e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": true}}));
+    e.close();
+    let mut e = Engine::open(root);
+    assert_eq!(e.is("EnglishSuggest"), json!(true));
+    e.close();
+}
+
+#[test]
+fn taking_back_englishs_words_leaves_all_else_and_the_users_off() {
+    let root = scratch("manage-hints-else");
+    let path = root.join("settings.json");
+    fs::write(&path, TEST_3S).unwrap();
+    Engine::new(&root).close();
+    let now = json!({"PageSize": 9, "later": [1], "input_methods_away":
+        {"all": ["engine-t9"], "took": ["engine-pinyin"], "later": 7, "hints_off": true}});
+    assert_eq!(file(&root), now);
+    fs::write(&path, TEST_3S.replace("true", "false")).unwrap();
+    Engine::new(&root).close();
+    let mut off = now.clone();
+    off["EnglishSuggest"] = json!(false);
+    assert_eq!(file(&root), off, "turned off here, or on the phone");
+    // on, once it was looked at
+    let mut on = now;
+    on["EnglishSuggest"] = json!(true);
+    fs::write(&path, on.to_string()).unwrap();
+    Engine::new(&root).close();
+    assert_eq!(file(&root), on);
+}
+
+#[test]
+fn englishs_words_not_taken_back_at_the_start_are_with_the_next_setting() {
+    let root = scratch("manage-hints-late");
+    let (path, new) = (root.join("settings.json"), root.join("settings.json.new"));
+    // a first write that fails, and a file that does not read at the start
+    for broken in [false, true] {
+        fs::write(&path, if broken { "{" } else { TEST_3S }).unwrap();
+        fs::create_dir(&new).unwrap();
+        let mut e = Engine::open(&root);
+        fs::remove_dir(&new).unwrap();
+        fs::write(&path, TEST_3S).unwrap();
+        e.ok(json!({"do": "settings.set", "values": {"PageSize": 5}}));
+        assert_eq!((e.is("EnglishSuggest"), e.is("PageSize")), (json!(false), json!(5)), "{broken}");
+        fs::write(&path, TEST_3S).unwrap();
+        e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": true}}));
+        e.close();
+        let mut e = Engine::open(&root);
+        assert_eq!(e.is("EnglishSuggest"), json!(true), "{broken}: the user's own");
+        e.close();
+    }
+}
+
+#[test]
+fn a_restore_over_what_test_3_left_and_its_undo_leave_englishs_words_off() {
+    let root = scratch("manage-hints-undo");
+    let words = learning("manage-hints-undo-words");
+    let theirs = phones(&root, words.clone());
+    let mut e = Engine::open(&root);
+    fs::write(root.join("settings.json"), TEST_3S).unwrap();
+    restore(&mut e, &theirs);
+    assert_eq!(e.is("EnglishSuggest"), json!(false), "restored");
+    e.ok(json!({"do": "backup.undo"}));
+    assert_eq!(file(&root)["input_methods_away"]["later"], json!(7), "as before it");
+    hints_stay_on(e, &root);
+
+    // the user's own, on: one restore leaves them, an undo gives them back
+    let mut e = Engine::open(&root);
+    restore(&mut e, &theirs);
+    assert_eq!(e.is("EnglishSuggest"), json!(true));
+    let off = r#"{"v":1,"values":{"EnglishSuggest":false}}"#;
+    let off = backup_by(&root, ("android", 1), off, words, &PHONES);
+    restore(&mut e, &off);
+    assert_eq!(e.is("EnglishSuggest"), json!(false));
+    e.ok(json!({"do": "backup.undo"}));
+    assert_eq!(e.is("EnglishSuggest"), json!(true));
+    e.close();
+}
+
+#[test]
+fn a_restore_another_build_began_turns_englishs_words_on_only_where_this_one_would() {
+    let root = scratch("manage-hints-begun");
+    let on = r#"{"v":1,"values":{"EnglishSuggest":true,"PageSize":9}}"#;
+    let theirs = backup_by(&root, ("windows", 2), on, learning("manage-hints-begun-words"), &["engine-pinyin"]);
+    let new = root.join("settings.json.new");
+    for test_3s in [false, true] {
+        let mut e = Engine::open(&root);
+        e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": null, "PageSize": null}}));
+        fs::create_dir(&new).unwrap();
+        let said = restore(&mut e, &theirs);
+        assert!(!said["restore"]["pending"].is_null(), "{said}");
+        e.close();
+        fs::remove_dir(&new).unwrap();
+        if test_3s {
+            // it told nothing of itself
+            let begun = fs::read_dir(root.join(youmo_backup::RESTORE_DIR)).unwrap();
+            let texts = begun.map(|d| d.unwrap().path().join("platform.json")).find(|p| p.exists()).unwrap();
+            let mut json: Json = serde_json::from_slice(&fs::read(&texts).unwrap()).unwrap();
+            let mut methods: Json = serde_json::from_str(json["input-methods"].as_str().unwrap()).unwrap();
+            assert_eq!(methods.as_object_mut().unwrap().remove("hints_off"), Some(json!(true)));
+            json["input-methods"] = json!(methods.to_string());
+            fs::write(&texts, json.to_string()).unwrap();
+        }
+        let mut e = Engine::open(&root);
+        assert_eq!((e.is("PageSize"), e.is("EnglishSuggest")), (json!(9), json!(!test_3s)));
+        if test_3s {
+            hints_stay_on(e, &root);
+        } else {
+            e.close();
+        }
+    }
+}
+
+#[test]
+fn a_backup_of_a_computer_says_its_englishs_words_are_the_users() {
+    let root = scratch("manage-hints-own");
+    let words = learning("manage-hints-own-words");
+    let on = r#"{"v":1,"values":{"EnglishSuggest":true,"Prediction":true,"PageSize":9}}"#;
+    let mut e = Engine::open(&root);
+    // test.3 wrote every default
+    let theirs = backup_by(&root, ("windows", 1), on, words, &["engine-pinyin"]);
+    restore(&mut e, &theirs);
+    assert_eq!((e.is("Prediction"), e.is("PageSize")), (json!(true), json!(9)));
+    hints_stay_on(e, &root);
+    let mut e = Engine::open(&root);
+    let ours = root.join("ours.zip");
+    e.ok(json!({"do": "backup.export", "path": ours}));
+    assert!(part(&ours, "input-methods.json").get("hints_off").is_none());
+    e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": null}}));
+    restore(&mut e, &ours);
+    assert_eq!(e.is("EnglishSuggest"), json!(true), "chosen here");
+    e.close();
+}
+
 #[test]
 fn a_theme_is_asked_about_put_in_shown_and_removed() {
     let root = scratch("manage-theme");
@@ -480,6 +624,10 @@ fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
 fn phones_with(root: &Path, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
     let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"EnglishSuggest":true,"keyboard_height_percent":40,
         "ShuangpinKeysShown":false,"dark_mode_theme":"suya#dark","auto_pairs":false}}"#;
+    backup_by(root, ("android", 1), settings, learning, methods)
+}
+
+fn backup_by(root: &Path, by: (&str, u64), settings: &str, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
     let files: [(&str, &str, Vec<u8>); 5] = [
         ("settings", "settings.json", settings.into()),
         (
@@ -497,7 +645,7 @@ fn phones_with(root: &Path, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
         v: 1,
         ..Item::default()
     });
-    let app = AppInfo { platform: "android".into(), version: "0.7.3".into(), build: 1, package: None };
+    let app = AppInfo { platform: by.0.into(), version: "0.7.3".into(), build: by.1, package: None };
     let m = Manifest { format: FORMAT, app, created: 7, owns: vec![], items: items.collect() };
     let entries = files.into_iter().enumerate();
     let entries = entries.map(|(item, (_, name, b))| Entry { name: name.into(), item, source: Source::Bytes(b) });

@@ -465,10 +465,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-tip 的 `service::tests::nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself`（在 Windows 上 `cargo test`）、youmo-desk 的 `tests::a_terminals_marks_are_half_width_and_another_programs_are_not`。
 
 ### HK-W105 [P0] Windows：英文默认字母直接上屏，和微软拼音的英文一样
-- **前提**：B0-Windows，设置没动过；记事本和 Edge 网页里的输入框。再从旧的测试版（0.8.0-test.3）升级一次，那边没碰过「单词提示」。
-- **操作**：单按 Shift 切到英文，逐条打、每条换一个新行：`hello` 回车；`hello` 空格 `world`；`hello.world`；`teh` 空格；`user1` 空格 `;`；`hel` `Tab`；`hel` `↓` 回车；`hel` `Esc`；`hel` `Ctrl+A`。看设置 → 输入法 → 英文的 **›**。再从手机的备份恢复一次（手机上没动过「单词提示」），打 `hello`；把这里的备份恢复到手机，看手机的「单词提示」。
-- **预期**：一直没有下划线和列表，字母、数字、标点原样进框（`user1` 不丢 1），回车是换行，空格是一个空格，`Tab`、`↓`、`Esc`、`Ctrl+A` 都归程序。英文页上「单词提示」是关的，「自动纠错」变灰。恢复手机的备份以后仍然没有列表；手机上仍是开的。升级前自己开关过「单词提示」的，照自己选的来。
-- **Rust**：youmo-desk 的 `tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`、`settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`、`manage::tests::englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`。
+- **前提**：B0-Windows，设置没动过；记事本和 Edge 网页里的输入框。再从旧的测试版（0.8.0-test.3）升级两次，那边没碰过「单词提示」：一次没恢复过备份，一次在 test.3 上恢复过手机的备份（手机上没动过「单词提示」），并在 test.3 上「备份全部」存一份。
+- **操作**：单按 Shift 切到英文，逐条打、每条换一个新行：`hello` 回车；`hello` 空格 `world`；`hello.world`；`teh` 空格；`user1` 空格 `;`；`hel` `Tab`；`hel` `↓` 回车；`hel` `Esc`；`hel` `Ctrl+A`；最后按 `Ctrl+Shift+'`，再切回英文。看设置 → 输入法 → 英文的 **›**。再从手机的备份恢复一次（手机上没动过「单词提示」），打 `hello`；把这里的备份恢复到手机，看手机的「单词提示」。升级来的那台：打 `hello`，恢复 test.3 存的那份备份再打 `hello`，点「撤销」再打；然后打开「单词提示」，注销再登录，切到英文打 `hel`。
+- **预期**：一直没有下划线和列表，字母、数字、标点原样进框（`user1` 不丢 1），回车是换行，空格是一个空格，`Tab`、`↓`、`Esc`、`Ctrl+A` 都归程序。英文页上「单词提示」是关的，「自动纠错」变灰。恢复手机的备份以后仍然没有列表；手机上仍是开的。升级来的那台三次都没有列表；自己打开「单词提示」以后，重新登录仍是开的，打 `hel` 出列表。英文里按 `Ctrl+Shift+'` 照样换输入法。升级前自己开关过「单词提示」的，照自己选的来（在 test.3 上恢复过手机备份的回到关一次）。
+- **Rust**：youmo-desk 的 `tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`、`settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`、`manage::tests::englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once`、`manage::tests::taking_back_englishs_words_leaves_all_else_and_the_users_off`、`manage::tests::englishs_words_not_taken_back_at_the_start_are_with_the_next_setting`、`manage::tests::a_restore_over_what_test_3_left_and_its_undo_leave_englishs_words_off`、`manage::tests::a_restore_another_build_began_turns_englishs_words_on_only_where_this_one_would`、`manage::tests::a_backup_of_a_computer_says_its_englishs_words_are_the_users`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`、`data::tests::englishs_words_on_in_an_older_backup_of_a_computer_are_no_choice`。
 
 ### HK-W12 [P2] Windows：只在管理员窗口里打字时引擎没了，一分钟内自己回来
 - **前提**：用管理员身份开的记事本，开发版。

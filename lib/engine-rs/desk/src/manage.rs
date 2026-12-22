@@ -394,6 +394,8 @@ impl Manager {
     // `values` by their keys, null for the default; `methods`: the enabled ones in order
     fn set(&mut self, at: &mut Here, ask: &Json) -> Done {
         let mut stored = at.home.stored().map_err(|why| Fail::with("settings.unread", json!({"why": why})))?;
+        // where the start could not: what is set now is the user's
+        settings::take_back_hints(&mut stored);
         let defs: Vec<SettingDef> = settings::here().collect();
         for (key, v) in ask["values"].as_object().into_iter().flatten() {
             let wrong = || Fail::with("settings.value", json!({"key": key}));

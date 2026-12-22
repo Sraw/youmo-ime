@@ -374,8 +374,10 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     let json = data::settings_json(&values).into_bytes();
     w.bytes(ItemKind::Settings, "settings.json", Some(values.len() as u64), json)?;
-    let ims = InputMethods::read(own.input_methods_json.as_bytes())
+    let mut ims = InputMethods::read(own.input_methods_json.as_bytes())
         .map_err(|_| BackupError::Invalid("the input methods".into()))?;
+    // a restore's alone
+    ims.hints_off = false;
     w.bytes(ItemKind::InputMethods, "input-methods.json", Some(ims.enabled.len() as u64), ims.json().into_bytes())?;
     let (json, n, all) = data::favorites_json(own.favorites);
     if n > 0 {

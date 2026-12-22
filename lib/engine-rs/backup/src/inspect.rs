@@ -662,10 +662,9 @@ impl Staging<'_> {
             let bytes = fs::read(&at).map_err(refusal)?;
             let took = match kind {
                 ItemKind::Settings => {
-                    data::settings(&bytes, &schema(), self.caps.platform.name(), &m.app.platform, &|k, t| {
-                        self.theme(m, k, t)
-                    })
-                    .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
+                    let from = (m.app.platform.as_str(), m.app.build);
+                    data::settings(&bytes, &schema(), self.caps.platform.name(), from, &|k, t| self.theme(m, k, t))
+                        .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
                     let left = i.only(&self.caps.input_methods, self.caps.platform == Platform::Windows);
