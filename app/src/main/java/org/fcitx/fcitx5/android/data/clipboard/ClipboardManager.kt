@@ -421,8 +421,8 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     // above the newest even when the clock went back: the time is only their order
     private suspend fun firstFavoriteTime(now: Long) = maxOf(now, (clbDao.newestFavoriteTimestamp() ?: Long.MIN_VALUE) + 1)
 
-    // as [firstFavoriteTime]; else a full history would also drop what was just copied
-    private suspend fun firstRecentTime(now: Long) = maxOf(now, (clbDao.recentTimestampAt(0) ?: Long.MIN_VALUE) + 1)
+    // as [firstFavoriteTime], a marked one too; else a full history would also drop what was just copied
+    private suspend fun firstRecentTime(now: Long) = maxOf(now, (clbDao.newestRecentTimestamp() ?: Long.MIN_VALUE) + 1)
 
     /** As a copy would be; the last pasted first. */
     suspend fun used(ids: List<Int>, now: Long = System.currentTimeMillis()) = orNeutral(Unit) {

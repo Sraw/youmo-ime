@@ -398,6 +398,17 @@ class ClipboardFavoritesTest {
         }
     }
 
+    @Test
+    fun withTheClockSetBackADeletionTakenBackIsBelowWhatWasCopiedSince() = runBlocking {
+        listOf("一", "二").forEach { copy(it) }
+        clockSetBack()
+        val second = recentId("二")
+        ClipboardManager.delete(second)
+        copy("三")
+        ClipboardManager.undoDelete(second)
+        assertEquals(listOf("三", "二", "一"), recent())
+    }
+
     // a listing needs no MIME type of the clip, and one app's has none
     @Test
     fun aClipWithNoMimeTypeIsKeptAsPlainText() = runBlocking {

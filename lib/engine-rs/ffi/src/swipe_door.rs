@@ -508,8 +508,7 @@ unsafe extern "system" fn actions(
     }
 }
 
-/// What [key]'s swipe [way] ([Way::index]) runs, as its touch has it: `c` and a command's name, `t` and a text, or `v`
-/// and one with variables; null for neither.
+/// The system took the touch away: the key's swipe lets go of it, nothing run.
 ///
 /// # Safety
 /// As [bubble].
@@ -542,6 +541,9 @@ unsafe extern "system" fn let_go(
     unsafe { guarded(env, 0, || swipes.touch.with(|t| t.let_go(&mut &caller, &mut &caller)).map_or(REFUSED, |()| 0)) }
 }
 
+/// What [key]'s swipe [way] ([Way::index]) runs, as its touch has it: `c` and a command's name, `t` and a text, or `v`
+/// and one with variables; null for neither.
+///
 /// # Safety
 /// As [swipes].
 unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key: jint, way: jint) -> jstring {

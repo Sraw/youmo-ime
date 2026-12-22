@@ -122,7 +122,7 @@ class ThemeListFragment : Fragment() {
                 val exported = ThemeManager.getAllThemes().firstOrNull { it.name == name && (it is Theme.Pack) == pack }
                 if (exported == null) {
                     // the saver made it empty
-                    runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, uri) }
+                    lifecycleScope.launch(Dispatchers.IO) { runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, uri) } }
                     ctx.toast(R.string.theme_export_gone)
                     return@registerForActivityResult
                 }

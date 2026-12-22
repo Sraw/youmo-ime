@@ -5,8 +5,13 @@
 package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.app.Activity
+import android.content.ContentProvider
+import android.content.ContentValues
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
+import android.os.Bundle
+import android.os.Looper
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -24,11 +29,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** 导出 a theme, the page made anew (the screen turned) while the system's file saver is over it. */
 @RunWith(RobolectricTestRunner::class)
@@ -74,10 +81,32 @@ class ThemeExportRecreatedTest : ThemePackFixture() {
         assertEquals("mint", opened(written).staged.name)
     }
 
+    /** The files app: another process, a cloud's maybe, so slow. */
+    class Saver : ContentProvider() {
+        override fun onCreate() = true
+        override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+            if (method == "android:deleteDocument") deletedOnMain += Looper.myLooper() == Looper.getMainLooper()
+            return Bundle()
+        }
+
+        override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?): Cursor? = null
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, args: Array<out String>?) = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?) = 0
+
+        companion object {
+            val deletedOnMain = CopyOnWriteArrayList<Boolean>()
+        }
+    }
+
     @Test
     fun goneMeanwhileItIsSaid() {
+        Saver.deletedOnMain.clear()
+        Robolectric.setupContentProvider(Saver::class.java, "saver")
         val written = exportedAcross { ThemeManager.Packs.first { it.file == "mint" }.let(ThemeManager::deleteTheme) }
         assertEquals(0, written.size)
+        assertEquals("the saver's empty file, off the main thread", listOf(false), Saver.deletedOnMain)
         assertEquals(st.s(R.string.theme_export_gone), ShadowToast.getTextOfLatestToast())
     }
 }
