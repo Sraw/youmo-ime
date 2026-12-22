@@ -345,6 +345,7 @@ COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符
 PAGE	page:ToolbarButtons	工具栏按钮	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	按键	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	
 SETTING	view:toolbar/expand	显示展开按钮		按键 › 工具栏按钮	
+SETTING	view:toolbar/hidden	已隐藏	键盘上都不出现	按键 › 工具栏按钮	
 PAGE	page:Gestures	手势	两指在字母键上一起滑：每个方向做什么	按键	
 SETTING	pref:two_finger_on_row	两指手势		按键 › 手势	
 SETTING	pref:two_finger_up_row	两指上滑		按键 › 手势	

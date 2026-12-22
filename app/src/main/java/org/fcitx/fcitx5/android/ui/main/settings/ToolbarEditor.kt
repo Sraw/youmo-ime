@@ -121,7 +121,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         addView(undo, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
     }
     private val panel = ToolbarGrid(context)
-    private val hiddenTitle = TextView(context).apply {
+    val hiddenTitle = TextView(context).apply {
         textSize = TITLE_SP
         gravity = Gravity.CENTER_VERTICAL
         minHeight = dp(HIDDEN_DP)

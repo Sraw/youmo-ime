@@ -34,14 +34,8 @@ enum ToolbarWorks {
         displacing(name(key) + (right ? "往右挪了" : "往左挪了"), displaced)
     }
 
-    /// What letting go here does to them.
-    static func would(_ displaced: [String]) -> String { displacing("放在这里", displaced, would: true) }
-
-    // ⋯ has no panel to go to
-    private static func displacing(_ said: String, _ displaced: [String], would: Bool = false) -> String {
-        let others = displaced.filter { $0 != "more" }
-        let moved = others.isEmpty ? said : "\(said)，\(joined(others))\(would ? "会挪到面板" : "挪到了面板")"
-        return others.count == displaced.count ? moved : "\(moved)，\(name("more"))放不下，\(would ? "会藏起来" : "藏起来了")"
+    private static func displacing(_ said: String, _ displaced: [String]) -> String {
+        displaced.isEmpty ? said : "\(said)，\(joined(displaced))挪到了面板"
     }
 
     /// Of a button not always there, why the keyboard may not show it.

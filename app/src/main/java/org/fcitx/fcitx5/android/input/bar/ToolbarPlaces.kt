@@ -46,18 +46,7 @@ object ToolbarPlaces {
 
     private fun displaced(context: Context, said: Int, button: ToolbarButton, displaced: List<ToolbarButton>): String {
         val moved = context.getString(said, name(context, button))
-        return displaced(context, displaced, moved, R.string.toolbar_said_displaced, R.string.toolbar_said_more_out)
-    }
-
-    /** What letting go here does to them, said while [displaced] is held over. */
-    fun wouldDisplace(context: Context, displaced: List<ToolbarButton>): String =
-        displaced(context, displaced, context.getString(R.string.toolbar_drop_here), R.string.toolbar_drop_displaces, R.string.toolbar_drop_more_out)
-
-    // ⋯ has no panel to go to
-    private fun displaced(context: Context, displaced: List<ToolbarButton>, said: String, toPanel: Int, moreOut: Int): String {
-        val others = displaced - ToolbarButton.More
-        val moved = if (others.isEmpty()) said else context.getString(toPanel, said, names(context, others))
-        return if (ToolbarButton.More in displaced) context.getString(moreOut, moved) else moved
+        return if (displaced.isEmpty()) moved else context.getString(R.string.toolbar_said_displaced, moved, names(context, displaced))
     }
 
     fun names(context: Context, buttons: List<ToolbarButton>): String =

@@ -542,8 +542,6 @@
     <string name="toolbar_remove">Remove from the toolbar</string>
     <string name="toolbar_hide">Hide</string>
     <string name="toolbar_more_button">The More button</string>
-    <string name="toolbar_said_more_out">%1$s; the More button has no room and is hidden</string>
-    <string name="toolbar_drop_more_out">%1$s, and the More button has no room and hides</string>
     <string name="toolbar_always">always shown</string>
     <string name="toolbar_full">full</string>
     <string name="toolbar_with_note">%1$s (%2$s)</string>
@@ -572,6 +570,7 @@
     <string name="toolbar_section_open_swipe">after a swipe across the bar</string>
     <string name="toolbar_section_panel">Panel</string>
     <string name="toolbar_section_panel_note">what is not on the bar</string>
+    <string name="toolbar_hidden">Hidden</string>
     <string name="toolbar_section_hidden">Hidden (%1$d)</string>
     <string name="toolbar_section_hidden_note">nowhere on the keyboard</string>
     <string name="toolbar_drag_hint">Drag a button where you want it, or tap it to choose</string>

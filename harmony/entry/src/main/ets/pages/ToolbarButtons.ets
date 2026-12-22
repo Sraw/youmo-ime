@@ -9,7 +9,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barSteppedSaid, barWordsFit, barWouldSaid } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
@@ -450,7 +450,7 @@ struct ToolbarButtons {
       this.drop = new Drop(to.place, moved);
       this.said = moved === null ? '两边满了，先拿一个下来' : to.place === 'panel' ? '松手放回面板' :
         to.place === 'hidden' ? '松手就藏起来，只在这一页看得到' :
-          barWouldSaid(moved.displaced);
+          moved.displaced.length === 0 ? '放在这里' : `放在这里，${barNames(moved.displaced)}会挪到面板`;
     }
     this.wrong = to !== null && this.drop.moved === null;
     this.strong = !this.wrong;

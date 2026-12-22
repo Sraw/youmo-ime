@@ -69,7 +69,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 menu_hidden: i.flag(),
             });
             let o = o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable);
-            o.buttons(&layout.left).flag(layout.menu).buttons(&layout.panel).flag(layout.more_last)
+            o.buttons(&layout.left).flag(layout.menu).buttons(&layout.panel)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
         50 => o.text(toolbar::reading_flipped(&i.text(), &i.text())),
@@ -88,17 +88,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         47 => {
             let (toolbar, pinned, left) = (i.buttons(), i.buttons(), i.buttons());
             let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
-            let (menu, more_last) = (i.flag(), i.flag());
-            let layout = toolbar::Layout {
-                toolbar,
-                pinned,
-                left,
-                unavailable: vec![],
-                menu,
-                more_last,
-                panel: vec![],
-                first: 0,
-            };
+            let layout =
+                toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag(), panel: vec![], first: 0 };
             let slots = layout.slots(row, preferred, reserved);
             o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
         }

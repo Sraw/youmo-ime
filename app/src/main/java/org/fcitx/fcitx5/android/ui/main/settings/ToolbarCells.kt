@@ -125,7 +125,9 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         var slot: Drawable? = null
         var slotPx = 0
 
-        val whole: Boolean get() = layout.let { it != null && it.lineCount <= maxLines && (0 until it.lineCount).none { n -> it.getEllipsisCount(n) > 0 } }
+        val whole: Boolean get() = layout.let {
+            it != null && it.lineCount <= maxLines && it.height <= height && (0 until it.lineCount).none { n -> it.getEllipsisCount(n) > 0 }
+        }
 
         override fun onDraw(canvas: Canvas) {
             if (whole) return super.onDraw(canvas)

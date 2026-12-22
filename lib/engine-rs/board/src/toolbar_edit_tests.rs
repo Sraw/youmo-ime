@@ -365,25 +365,60 @@ fn more_steps_and_is_dropped_among_the_others() {
 
 // @Uat("TB-394")
 #[test]
-fn more_never_moved_keeps_the_last_slot_and_moved_it_has_one_by_its_place() {
+fn more_past_the_last_slot_takes_it() {
     assert_eq!(open(&ToolbarConfig::parse(""), 10), TOOLBAR_OF_FIVE, "as before, 🌐 without");
-    assert_eq!(
-        open(&put("", Button::Theme, Place::Toolbar, None, 10).config, 10),
-        ["undo", "redo", "cursor_move", "theme", "more"]
-    );
-    let end = put("", Button::Theme, Place::Toolbar, Some(5), 10).config;
-    assert_eq!(open(&end, 10), ["undo", "redo", "cursor_move", "theme", "more"], "past it there is no slot");
-    let raw = "undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide";
-    let c = ToolbarConfig::parse(raw);
-    let page = c.page(room(10), ALL);
-    assert_eq!(keys(&page.slots.toolbar), ["undo", "redo", "cursor_move", "clipboard", "globe"]);
-    assert!(page.slots.overflow.is_empty() && page.hidden.contains(&Button::More), "no slot, nor in its own panel");
-    assert!(!page.slots.panel.contains(&Button::More));
-    assert_eq!(c.menu(Button::More, room(10), ALL).unwrap().here, None);
-    assert_eq!(open(&c, 11).last(), Some(&"more"), "a wider bar has it");
+    let theme = |raw: &str, at, slots| open(&put(raw, Button::Theme, Place::Toolbar, at, slots).config, slots);
+    assert_eq!(theme("", None, 10), ["undo", "redo", "cursor_move", "theme", "more"]);
+    assert_eq!(theme("", Some(5), 10), ["undo", "redo", "cursor_move", "theme", "more"], "past it there is no slot");
     let five = "undo,redo,cursor_move,clipboard,more,-globe,|,emoji,handwriting,voice,hide";
-    let pushed = put(five, Button::Theme, Place::Toolbar, None, 10);
-    assert_eq!(pushed.displaced, [Button::More], "told of, as any other");
+    assert_eq!(theme(five, None, 10), ["undo", "redo", "cursor_move", "theme", "more"]);
+    assert_eq!(put(five, Button::Theme, Place::Toolbar, None, 10).displaced, [Button::Clipboard], "never ⋯");
+    let last = "undo,redo,cursor_move,clipboard,globe,theme,more,|,emoji,handwriting,voice,hide";
+    let page = ToolbarConfig::parse(last).page(room(10), ALL);
+    assert_eq!(keys(&page.slots.toolbar), TOOLBAR_OF_FIVE);
+    assert_eq!(keys(&page.slots.overflow), ["globe", "theme"]);
+    assert_eq!(open(&ToolbarConfig::parse(last), 12).last(), Some(&"more"), "a wider bar has them all");
+    // the last that shows steps past ⋯, shown before its place in the list
+    let past = ToolbarConfig::parse(last).stepped(Button::CursorMove, true, room(9), ALL).unwrap().config;
+    assert_eq!(open(&past, 9), ["undo", "redo", "more", "cursor_move"]);
+    let left = ToolbarConfig::parse(last).stepped(Button::More, false, room(10), ALL).unwrap().config;
+    assert_eq!(open(&left, 10), ["undo", "redo", "cursor_move", "more", "clipboard"]);
+}
+
+// @Uat("TB-394")
+#[test]
+fn placed_on_a_wide_bar_more_is_on_every_narrower_one() {
+    let mut raws = vec![];
+    for to in [Place::Left, Place::Right] {
+        raws.push(put("", Button::More, to, None, 18).stored(""));
+    }
+    let end = put("", Button::Theme, Place::Toolbar, Some(usize::MAX), 18).stored("");
+    assert!(end.starts_with("undo,redo,cursor_move,clipboard,globe,more,theme,"), "{end}");
+    raws.push(end.clone());
+    for at in 0..=6 {
+        raws.push(put(&end, Button::More, Place::Toolbar, Some(at), 18).stored(&end));
+    }
+    let away = put("", Button::More, Place::Hidden, None, 18).stored("");
+    raws.push(put(&away, Button::More, Place::Toolbar, None, 18).stored(&away));
+    for raw in raws {
+        let c = ToolbarConfig::parse(&raw);
+        for slots in [18, 10, 8, 7] {
+            for reserved in 0..=2 {
+                let page = c.page(Room { reserved, ..room(slots) }, ALL);
+                let on = [&page.layout.left[..], &page.slots.toolbar, &page.layout.pinned].concat();
+                let at = format!("{slots} slots, {reserved} a pet's: {raw}");
+                assert_eq!(on.iter().filter(|b| **b == Button::More).count(), 1, "{at}");
+                assert!(!page.hidden.contains(&Button::More) && !page.slots.panel.contains(&Button::More), "{at}");
+                let gone = c.toolbar.iter().filter(|i| i.shown && !on.contains(&i.button));
+                for i in gone {
+                    assert!(page.slots.panel.contains(&i.button), "{at}: {:?} in the panel", i.button);
+                }
+            }
+        }
+        let password = c.layout(&Situation { number_row: true, ..Situation::everything(true) });
+        let slots = password.slots(1000, 100, 0);
+        assert!([&password.left[..], &slots.toolbar, &password.pinned].concat().contains(&Button::More), "{raw}");
+    }
 }
 
 // @Uat("TB-394")

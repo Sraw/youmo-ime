@@ -34,16 +34,8 @@ export function barNames(keys: string[]): string {
   return keys.map(barName).join('、');
 }
 
-// ⋯ has no panel to go to; would: as it is held there, not yet done
-function displacing(said: string, displaced: string[], would: boolean = false): string {
-  const others = displaced.filter((k: string) => k !== 'more');
-  const moved = others.length === 0 ? said : `${said}，${barNames(others)}${would ? '会挪到面板' : '挪到了面板'}`;
-  return others.length === displaced.length ? moved : `${moved}，${barName('more')}放不下，${would ? '会藏起来' : '藏起来了'}`;
-}
-
-// what letting go here does to them
-export function barWouldSaid(displaced: string[]): string {
-  return displacing('放在这里', displaced, true);
+function displacing(said: string, displaced: string[]): string {
+  return displaced.length === 0 ? said : `${said}，${barNames(displaced)}挪到了面板`;
 }
 
 // key now in place, and whom it sent to the panel; onPage: a hidden one is found again right there

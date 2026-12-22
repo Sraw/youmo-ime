@@ -284,13 +284,12 @@ class RustBarTest {
             val stored = RustBarRules.toolbarMoved("", more, to, room, here = listOf(ToolbarButton.Undo))!!.stored
             val page = RustBarRules.toolbarPage(stored, room)
             assertEquals(to, listOf(Place.Left to page.left, Place.Right to page.pinned, Place.Hidden to page.hidden).single { more in it.second }.first)
-            assertFalse(RustBarRules.toolbar(stored, everywhere).moreLast)
         }
         val nothing = RustBarRules.toolbar("-undo,-redo,-cursor_move,-clipboard,-globe,|,hide,|,more", everywhere)
         assertTrue(nothing.moreOnly && !nothing.menu)
         assertEquals(emptyList<ToolbarButton>(), RustBarRules.slots(nothing, 1000, 100).toolbar)
         val full = RustBarRules.toolbar("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide", everywhere)
-        assertFalse("dropped by its place, not kept", more in RustBarRules.slots(full, 1000, 100).toolbar)
+        assertEquals("with no slot of its own it takes the last", more, RustBarRules.slots(full, 1000, 100).toolbar.last())
     }
 
     @Test

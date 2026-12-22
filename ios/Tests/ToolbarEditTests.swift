@@ -104,7 +104,6 @@ final class ToolbarEditTests: XCTestCase {
         XCTAssertEqual(keys(e.before.left), ["more"])
         e.reset()
         XCTAssertEqual(keys(e.before.toolbar).last, "more")
-        XCTAssertEqual(ToolbarWorks.would(["clipboard", "more"]), "放在这里，剪贴板会挪到面板，「更多」按钮放不下，会藏起来")
     }
 
     // @Uat("TB-392")

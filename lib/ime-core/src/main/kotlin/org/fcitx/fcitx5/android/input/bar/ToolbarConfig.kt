@@ -100,8 +100,6 @@ object ToolbarConfig {
         val menu: Boolean = true,
         /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
-        /** ⋯, the toolbar's last, keeps a slot whoever is before it: the user never moved it. */
-        val moreLast: Boolean = true,
     ) {
         /**
          * Nothing of the toolbar's to show but ⋯: the menu key is ⋯ itself. Not even that: no menu key, nothing to open.
@@ -126,7 +124,7 @@ object ToolbarConfig {
     /** [displaced] lost their slot on the bar by it, now first in ⋯'s panel. */
     data class Moved(val stored: String, val displaced: List<ToolbarButton>)
 
-    /** The settings page: the bar's slots, then every button where it is, ⋯ with no slot among the [hidden]. */
+    /** The settings page: the bar's slots, then every button where it is. */
     data class Page(
         val count: Int,
         val cellPx: Int,

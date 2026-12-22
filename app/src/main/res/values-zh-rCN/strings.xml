@@ -531,8 +531,6 @@
     <string name="toolbar_remove">从工具栏移除</string>
     <string name="toolbar_hide">隐藏</string>
     <string name="toolbar_more_button">「更多」按钮</string>
-    <string name="toolbar_said_more_out">%1$s，「更多」按钮放不下，藏起来了</string>
-    <string name="toolbar_drop_more_out">%1$s，「更多」按钮放不下，会藏起来</string>
     <string name="toolbar_always">一直显示</string>
     <string name="toolbar_full">满了</string>
     <string name="toolbar_with_note">%1$s（%2$s）</string>
@@ -561,6 +559,7 @@
     <string name="toolbar_section_open_swipe">在栏上横滑才出来</string>
     <string name="toolbar_section_panel">面板</string>
     <string name="toolbar_section_panel_note">不在栏上的都在这里</string>
+    <string name="toolbar_hidden">已隐藏</string>
     <string name="toolbar_section_hidden">已隐藏（%1$d）</string>
     <string name="toolbar_section_hidden_note">键盘上都不出现</string>
     <string name="toolbar_drag_hint">按住拖到想放的地方，或点一下选位置</string>

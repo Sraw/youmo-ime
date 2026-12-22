@@ -190,7 +190,7 @@ final class ToolbarEdit: ObservableObject {
             switch to.place {
             case "panel": line = "松手放回面板"
             case "hidden": line = "松手就藏起来，只在这一页看得到"
-            default: line = ToolbarWorks.would(moved.displaced)
+            default: line = moved.displaced.isEmpty ? "放在这里" : "放在这里，\(ToolbarWorks.joined(moved.displaced))会挪到面板"
             }
         } else {
             line = Self.full

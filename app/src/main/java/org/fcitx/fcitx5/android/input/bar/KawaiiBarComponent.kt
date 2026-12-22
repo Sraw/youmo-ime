@@ -269,10 +269,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
                 timeClipboard()
             }
-            menuButton.setOnLongClickListener {
-                if (idleUi.moreOnly) buttonMenu.show(ToolbarButton.More, it, panelActions)
-                idleUi.moreOnly
-            }
             onSwipedAcross = {
                 panelActions.dismiss()
                 idle.swiped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
@@ -639,6 +635,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)))
         if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
+        // none on the arrow: held it would buzz and show nothing
+        idleUi.menuButton.setOnLongClickListener(
+            if (idleUi.moreOnly) View.OnLongClickListener { buttonMenu.show(ToolbarButton.More, it, panelActions).let { true } } else null
+        )
         showToggles()
         showCandidateHandwriting()
     }

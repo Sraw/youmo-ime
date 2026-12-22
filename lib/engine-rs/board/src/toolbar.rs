@@ -157,7 +157,7 @@ impl Place {
 /// their `-` stays what it was: off the bar. Without one it is in the panel where the platform's [Own] has it, else
 /// hidden, as both were before there was a choice. [ONE_HOME] beside them: the user has moved one since, and each has
 /// one home; till then the panel repeats its own that are on the bar. A list without [More](Button::More) has it as every
-/// one did before it could be moved: the open toolbar's last, its slot kept however many are before it.
+/// one did before it could be moved: the open toolbar's last.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToolbarConfig {
     pub toolbar: Vec<Item>,
@@ -312,7 +312,7 @@ pub struct Page {
 }
 
 /// The menu key is on the bar unless taken off, and always for a screen reader, which has no other way to open the
-/// toolbar.
+/// toolbar; where there is nothing to open ([Layout::menu]) there is none.
 pub fn menu_key_shown(setting: bool, screen_reader: bool) -> bool {
     setting || screen_reader
 }
@@ -420,23 +420,13 @@ impl ToolbarConfig {
         if situation.number_row {
             toolbar.insert(0, Button::NumberRow);
         }
-        let more_last = self.more_last();
-        toolbar.extend(more_last.then_some(Button::More));
+        toolbar.extend(self.more_last().then_some(Button::More));
         let menu = !situation.menu_hidden && !toolbar.is_empty();
         let unavailable = if situation.handwriting { vec![] } else { vec![Button::Handwriting] };
         let panel = self.panel().into_iter().filter(|&b| b == Button::Handwriting || situation.offers(b));
         let panel: Vec<_> = panel.collect();
         let first = panel.iter().take_while(|b| self.own.buttons[..self.own.first].contains(b)).count();
-        Layout {
-            toolbar,
-            pinned: shown(&self.pinned),
-            left: shown(&self.left),
-            unavailable,
-            menu,
-            more_last,
-            panel,
-            first,
-        }
+        Layout { toolbar, pinned: shown(&self.pinned), left: shown(&self.left), unavailable, menu, panel, first }
     }
 
     pub fn place(&self, button: Button) -> Place {
@@ -499,13 +489,20 @@ impl ToolbarConfig {
             let mut rest = self.clone();
             rest.take(button);
             let seen = rest.seen_at(Place::Toolbar, room, &has).len();
-            if at.is_some_and(|at| at >= seen) && seen < rest.toolbar_slots(room, &has, false) {
+            if at.is_some_and(|at| at >= seen) && seen < rest.toolbar_slots(room, &has) {
                 let end = c.toolbar.iter().enumerate().filter(|(_, i)| i.shown && i.button != button && has(i.button));
                 let after = end.take(seen - 1).last().map_or(0, |(n, _)| n + 1);
                 c.toolbar.insert(after, Item { button: Button::More, shown: true });
             }
         }
-        let more_last = c.more_last() && button != Button::More;
+        let more = if button == Button::More {
+            None
+        } else if c.more_last() {
+            Some(usize::MAX)
+        } else {
+            let mut others = c.toolbar.iter().filter(|i| i.shown && i.button != button && has(i.button));
+            others.position(|i| i.button == Button::More)
+        };
         let was = c.take(button);
         let shown = Item { button, shown: true };
         let before = |items: &[Item], at: usize| {
@@ -516,7 +513,9 @@ impl ToolbarConfig {
             Place::Left => c.left.insert(before(&c.left, at.unwrap_or(usize::MAX)), shown),
             Place::Right => c.pinned.insert(at.map_or(0, |at| before(&c.pinned, at)), shown),
             Place::Toolbar => {
-                let last = c.toolbar_slots(room, &has, more_last).saturating_sub(1);
+                // the last slot is ⋯'s where it would be pushed past it
+                let slots = c.toolbar_slots(room, &has);
+                let last = slots.saturating_sub(1 + usize::from(more.is_some_and(|m| m >= slots - 1)));
                 c.toolbar.insert(before(&c.toolbar, at.unwrap_or(last).min(last)), shown);
             }
             Place::Panel | Place::Hidden => {
@@ -579,9 +578,8 @@ impl ToolbarConfig {
         let beside = self.seen_at(place, room, &has);
         let at = beside.iter().position(|b| *b == button)?;
         let to = if right { Some(at + 1).filter(|to| *to < beside.len()) } else { at.checked_sub(1) }?;
-        // past ⋯ still the last: ⋯ goes the other way
-        let past = beside[to] == Button::More && self.more_last();
-        let (button, to) = if past { (Button::More, at) } else { (button, to) };
+        // past ⋯, whose slot may not be its place in the list: ⋯ goes the other way
+        let (button, to) = if beside[to] == Button::More { (Button::More, at) } else { (button, to) };
         self.moved(button, place, Some(to), room, has)
     }
 
@@ -604,10 +602,7 @@ impl ToolbarConfig {
         let c = Self { one_home: true, ..self.clone() }.only(has);
         let layout = c.layout(&Situation::everything(room.menu));
         let slots = layout.slots(room.row_px, room.preferred_px, room.reserved);
-        // ⋯ with no slot cannot wait in its own panel
-        let no_slot = |b| b == Button::More && c.place(b) == Place::Toolbar && !slots.toolbar.contains(&b);
-        let hidden =
-            c.toolbar.iter().map(|i| i.button).filter(|b| c.place(*b) == Place::Hidden || no_slot(*b)).collect();
+        let hidden = c.toolbar.iter().map(|i| i.button).filter(|b| c.place(*b) == Place::Hidden).collect();
         Page { layout, slots, hidden }
     }
 
@@ -626,13 +621,13 @@ impl ToolbarConfig {
         [Place::Left, Place::Right, Place::Toolbar].map(|p| self.seen_at(p, room, &has)).concat()
     }
 
-    // how many the open toolbar shows, one slot kept for ⋯ where `more_last`
-    fn toolbar_slots(&self, room: Room, has: impl Fn(Button) -> bool, more_last: bool) -> usize {
+    // how many the open toolbar shows
+    fn toolbar_slots(&self, room: Room, has: impl Fn(Button) -> bool) -> usize {
         if room.row_px <= 0 || room.preferred_px <= 0 {
             return usize::MAX;
         }
         let sides = i32::from(room.menu) + self.sides(has);
-        middle(slot_count(room.row_px, room.preferred_px, sides) - sides - room.reserved) - usize::from(more_last)
+        middle(slot_count(room.row_px, room.preferred_px, sides) - sides - room.reserved)
     }
 
     /// Whether the pinned that the keyboard `has` leave [MIDDLE_SLOTS] between them; any fits a bar not yet laid out.
@@ -778,8 +773,7 @@ impl Situation {
     }
 }
 
-/// `unavailable` drawn greyed in their place, a tap saying why. `menu`: the menu key has the first slot. `more_last`: ⋯,
-/// the toolbar's last, keeps a slot whoever is before it.
+/// `unavailable` drawn greyed in their place, a tap saying why. `menu`: the menu key has the first slot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Layout {
     pub toolbar: Vec<Button>,
@@ -787,7 +781,6 @@ pub struct Layout {
     pub left: Vec<Button>,
     pub unavailable: Vec<Button>,
     pub menu: bool,
-    pub more_last: bool,
     /// ⋯'s, the toolbar's with no slot ([Slots::overflow]) after its `first`: [Slots::panel].
     pub panel: Vec<Button>,
     pub first: usize,
@@ -810,7 +803,7 @@ impl Layout {
     }
 
     /// Equal slots of about `preferred_px`: the menu key first, `left` after it, `pinned` last, at least [MIDDLE_SLOTS]
-    /// between, open or shut alike so nothing moves. Toolbar buttons with no slot go to ⋯'s panel, ⋯ itself nowhere. `row_px` 0 (not laid
+    /// between, open or shut alike so nothing moves. Toolbar buttons with no slot go to ⋯'s panel; ⋯ itself never has none: past the last slot it takes that one. `row_px` 0 (not laid
     /// out): all on the toolbar. `reserved` slots of the middle are a pet's in the bar: as many and as wide, fewer for
     /// the toolbar.
     pub fn slots(&self, row_px: i32, preferred_px: i32, reserved: i32) -> Slots {
@@ -825,11 +818,12 @@ impl Layout {
         }
         let sides = i32::from(self.menu) + (self.left.len() + self.pinned.len()) as i32;
         let count = slot_count(row_px, preferred_px, sides);
-        let (others, last) = self.toolbar.split_at(self.toolbar.len() - usize::from(self.more_last));
-        let room = middle(count - sides - reserved) - last.len();
-        let (on, overflow) = others.split_at(room.min(others.len()));
-        let toolbar = [on, last].concat();
-        let overflow: Vec<_> = overflow.iter().copied().filter(|b| *b != Button::More).collect();
+        let room = middle(count - sides - reserved);
+        let mut toolbar = self.toolbar.clone();
+        if let Some(at) = toolbar.iter().position(|b| *b == Button::More).filter(|at| *at >= room) {
+            toolbar[room - 1..=at].rotate_right(1);
+        }
+        let overflow = toolbar.split_off(room.min(toolbar.len()));
         let (first, rest) = self.panel.split_at(self.first);
         let panel = [first, &overflow.iter().filter(|b| !self.panel.contains(b)).copied().collect::<Vec<_>>(), rest];
         Slots { count, cell_px: row_px / count, toolbar, overflow, panel: panel.concat() }
