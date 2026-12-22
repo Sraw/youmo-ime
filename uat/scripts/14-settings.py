@@ -1494,14 +1494,21 @@ def dialog_add_digits(d, text):
     time.sleep(0.8)
 
 
+def menu_items(s):
+    """the open dialog's long press by character, its rows from the top: each is read with its row and place"""
+    said = ((re.match(r"(.*?)(?:, [^,]+)?, 第 \d+ 行，左起第 \d+ 个", n.desc or ""), n) for n in s.app())
+    return {m.group(1): n for m, n in said if m}
+
+
 def dialog_pick(d, item):
     """an item of the open dialog's list selected (by what it reads out)"""
     dialog_card(d, "长按菜单")
-    s = d.screen()
-    n = next((n for n in s.app() if n.clickable and n.desc == item), None)
+    n = menu_items(d.screen()).get(item)
     if not n:
-        raise Blocked(f"对话框的列表里没有 {item}")
-    d.tap(n.c, 0.4)
+        raise Blocked(f"对话框的长按菜单里没有 {item}")
+    # just added, it is selected already: a tap would let it go
+    if "选中了" not in "".join(t for t in d.screen().texts() if f"「{item}」" in t):
+        d.tap(n.c, 0.4)
 
 
 def dialog_way(d, way, option):
@@ -1930,7 +1937,7 @@ def st112(d):
     field = next((n for n in s.app() if n.cls.endswith("EditText") and n.rid not in LABEL_RIDS and n.text in ("", "添加字符，空格分隔")), None)
     check(s.find(rid="keyboard_view", where="ime") is None, "点完成后键盘没收起")
     check(any(head_name(h) == "下滑" for h in dialog_heads(s)), "点完成后对话框关了")
-    check(any(n.clickable and n.desc == "7" for n in s.app()), "点完成后列表里没有 7")
+    check("7" in menu_items(s), "点完成后列表里没有 7")
     check(field is not None, f"点完成后添加框没清空：{[n.text for n in s.app() if n.cls.endswith('EditText')]}")
     dialog_ok(d)
     d.open_page("text")
@@ -3401,8 +3408,8 @@ def st185(d):
     key_dialog(d, "哈")
     dialog_card(d, "长按菜单")
     s = d.screen()
-    items = [n.desc for n in s.app() if n.clickable and n.desc in ("哈哈", "嘿")]
-    check(items == ["哈哈", "嘿"], f"哈 的长按菜单不是 哈哈、嘿：{items}")
+    items = sorted(menu_items(s))
+    check(items == sorted(["哈哈", "嘿"]), f"哈 的长按菜单不是 哈哈、嘿：{items}")
     up = next((h.desc or h.text for h in dialog_heads(s) if head_name(h) == "上滑"), "")
     check("哈哈" in up, f"哈 的上滑不是长按首选 哈哈：{up!r}")
     d.shot("full", "哈 的对话框：长按菜单 哈哈（首选）、嘿")
@@ -4207,7 +4214,7 @@ def st320(d):
     _swipes_tap(d, "swipes-key-full/q")
     _swipes_fill(d, "swipes-add-field", "★")
     _swipes_tap(d, "swipes-add")
-    _harmony_tap_text(d, "★", "选 ★")
+    # added, it is selected
     _swipes_tap(d, "swipes-make-first")
     # the add field, reached for the fill, has scrolled the card's head off the top
     _swipes_reach(d, "swipes-card-press", up=True)
@@ -5348,6 +5355,8 @@ def st533(d):
 
 
 case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme 听按键音，看键盘日志 youmo theme sounds … keys=26")(lambda d: None)
+case("ST-540", platforms="harmony", needs="manual:鸿蒙真机上点开九键 5，拖动换位，开屏幕朗读听")(lambda d: None)
+case("ST-541", platforms="ios", needs="manual:iPhone 上点开九键 5，拖动换位，开旁白听")(lambda d: None)
 case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
 case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
 case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)

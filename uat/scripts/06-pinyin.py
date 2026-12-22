@@ -183,7 +183,7 @@ def py153(d):
     st.slots_tab(d, "UAT 17 键")
     st.key_dialog(d, "HJK")
     st.dialog_card(d, "长按菜单")
-    items = [n.desc for n in d.screen().app() if n.clickable and n.desc and len(n.desc) == 1]
+    items = list(st.menu_items(d.screen()))
     d.shot("full", "按键字符和快捷键的 UAT 17 键：HJK 的长按菜单有 h j k")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     check(all(x in items for x in "hjk"), f"HJK 的长按菜单没有 h、j、k：{items}")
