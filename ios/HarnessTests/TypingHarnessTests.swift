@@ -150,6 +150,32 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(b.codeHeight, normal, "back as the cursor is at the end again")
     }
 
+    /// A tap on a syllable not yet picked lists its characters alone, one picked changes only it, ⌫ takes that back; past
+    /// the end the whole is listed again.
+    // @Uat("PY-420")
+    func testCodeRowTapOnASyllable() throws {
+        try launch()
+        type("nihaoma")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        waitFor(app.staticTexts["preedit"], "label == 'ni hao ma'")
+        let whole = app.buttons["cand-0"].label
+        let x = "ni ha".size(withAttributes: [.font: UIFont.systemFont(ofSize: 13)]).width
+        b.tapCode(atX: x)
+        waitFor(app.staticTexts["preedit"], "label == 'ni ha|o ma'")
+        XCTAssertEqual(app.buttons["cand-0"].label.count, 1)
+        b.tapCode(atX: 1000)
+        waitFor(app.staticTexts["preedit"], "label == 'ni hao ma'")
+        XCTAssertEqual(app.buttons["cand-0"].label, whole)
+        b.tapCode(atX: x)
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '|'")
+        let hao = app.buttons["cand-1"].label
+        app.buttons["cand-1"].tap()
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '\(hao)'")
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == 'ni hao ma'")
+    }
+
     /// A code longer than the row is cut at its start: a tap at the row's end is at the code's end. A screen reader's
     /// activation of the row moves nothing.
     // @Uat("PY-354")

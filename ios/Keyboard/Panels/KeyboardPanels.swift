@@ -62,6 +62,7 @@ final class KeyboardPanels {
         bar.expandHeld = host.hide
         bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
+        bar.syllableTapped = { at in turn.run { host.reply(Typing.shared.tapCode(at)) } }
         bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
         bar.auxCode = { [weak self] in self?.filter("aux") }
         bar.tonesDrawn = { [weak self, weak keys] in
