@@ -75,7 +75,7 @@
   let barH = 0;
   let fontsLoaded = null;
   let playing = null;
-  const sameFiles = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
+  const { sameFiles } = M;
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
@@ -245,6 +245,11 @@
     // not the theme there before anything is made
     shown: () => !!history && (edited || !!keptKey),
     unkept: () => !!keeping,
+    /** What is made here given up: the page being closed writes none of it. */
+    forget() {
+      clearTimeout(keeping);
+      keeping = writing = null;
+    },
     write: (over) => keepNow(!!over),
     written: () => written,
     inDraft: () => keptDoc === history.current,

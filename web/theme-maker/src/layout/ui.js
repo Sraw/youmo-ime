@@ -89,17 +89,17 @@
   let keptDoc = null;
   let written = Promise.resolve(true);
   let writing = null; // the id of the one being written
-  const tooBig = () => new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes;
+  const tooBig = (d = history.current) => new TextEncoder().encode(d.xml).length > FORMAT.limits.bytes;
   const made = () => !!history && !untouched.has(history.current);
-  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. [leaving]: the page is being closed. */
+  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. [leaving]: the page is being closed, what was made last still to be written. */
   function keepNow(over = null, leaving = false) {
     clearTimeout(keeping);
     keeping = null;
-    if (!(made() || over) || tooBig()) return;
-    const doc = history.current;
+    const last = made() ? history.current : history && history.past.findLast((d) => !untouched.has(d));
+    const doc = leaving ? last : history && history.current;
+    if (!doc || !(leaving || made() || over) || tooBig(doc)) return;
     let under;
-    if (!made()) {
-      const last = history.past.findLast((d) => !untouched.has(d));
+    if (!made() && !leaving) {
       under = last ? last.xml : over.under || over.xml;
       if (under === doc.xml) under = undefined;
     }
@@ -127,6 +127,11 @@
     busy: () => false,
     shown: () => !!history && history.current !== plain,
     unkept: () => !!keeping,
+    /** What is made here given up: the page being closed writes none of it. */
+    forget() {
+      clearTimeout(keeping);
+      keeping = writing = null;
+    },
     write: (over) => keepNow(over),
     written: async () => !(history && tooBig()) && written,
     inDraft: () => keptDoc === history.current,

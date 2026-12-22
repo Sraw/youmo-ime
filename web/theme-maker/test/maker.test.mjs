@@ -1,6 +1,7 @@
 // The maker's document: the from-maker*.theme files it writes are what the app's ThemePackImportTest imports.
 // Run: ./gradlew :lib:keyboard-scene:youmoEngine, then node --test web/theme-maker/test/maker.test.mjs
 import { test } from 'node:test';
+import { memoryStore } from './draft-store.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -31,11 +32,6 @@ const bytes = (name) => new Uint8Array(readFileSync(join(testdata, name)));
 const enc = (t) => new TextEncoder().encode(t);
 
 // values kept by structured clone, as IndexedDB does, so what comes back is a copy
-function memoryStore() {
-  const m = new Map();
-  return { get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined), put: async (k, v) => { m.set(k, structuredClone(v)); }, remove: async (k) => { m.delete(k); }, m };
-}
-
 test('a built-in theme starts a document named apart from it, which the engine reads', () => {
   for (const id of E.themes()) {
     const d = M.fromBuiltin(E, id);
@@ -278,7 +274,8 @@ test('a draft kept is given back whole; none, a broken one or a failing store is
   assert.equal(await M.draft(s), null);
   s.m.set('draft', { v: 99 });
   assert.equal(await M.draft(s), null, 'another version');
-  const failing = { get: async () => { throw new Error('private'); }, put: async () => { throw new Error('private'); }, remove: async () => { throw new Error('private'); } };
+  const no = async () => { throw new Error('private'); };
+  const failing = { read: no, write: no };
   assert.equal(await M.keepDraft(failing, d, env), false);
   assert.equal(await M.draft(failing), null);
   await M.dropDraft(failing);

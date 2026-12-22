@@ -68,8 +68,10 @@
       return;
     }
     const n = read();
-    if (lost) n[here] = { wrote: [] }; // whatever is in the store is not what was here
-    else if (page && page.name()) n[here] = { wrote: wrote(n), key: page.key(), ...page.left() };
+    if (lost) {
+      page.forget();
+      n[here] = { wrote: [] }; // whatever is in the store is not what was here
+    } else if (page && page.name()) n[here] = { wrote: wrote(n), key: page.key(), ...page.left() };
     Object.assign(n, { to: which, keys, when: Date.now() });
     write(n);
     // a page that does not come (the network, 停止) leaves this one: the tab can be pressed again

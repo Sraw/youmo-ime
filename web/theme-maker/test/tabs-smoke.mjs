@@ -84,7 +84,7 @@ async function main() {
       call: (name) => js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(/ name="[^"]*"/, ' name="${name}"'); t.dispatchEvent(new Event('input')); t.dispatchEvent(new Event('change')); })()`),
       draft: (which) => js(`window.YoumoMaker.draft(${STORE[which]}).then((d) => d && JSON.stringify({ xml: d.doc.xml, files: Object.keys(d.doc.files) }))`).then((t) => t && JSON.parse(t)),
       start: () => js(`document.getElementById('new-make').click()`),
-      wipe: () => js(`(async () => { sessionStorage.clear(); for (const s of [${STORE.theme}, ${STORE.layout}]) for (const k of await s.keys()) await s.remove(k); })()`),
+      wipe: () => js(`(async () => { sessionStorage.clear(); for (const s of [${STORE.theme}, ${STORE.layout}]) await window.YoumoMaker.dropDraft(s); })()`),
     };
     return w;
   };
