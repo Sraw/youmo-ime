@@ -270,6 +270,7 @@ fn aux_table(ph: &Phone) -> Option<String> {
     fs::read_to_string(ph.dir.path().join("files/engine/auxcode.txt")).ok()
 }
 
+// @Uat("ST-371")
 #[test]
 fn the_aux_code_table_replaces_the_phones_and_the_undo_brings_it_back() {
     let ph = start();
@@ -281,6 +282,7 @@ fn the_aux_code_table_replaces_the_phones_and_the_undo_brings_it_back() {
     assert_eq!(tree(ph.dir.path()), before);
 }
 
+// @Uat("ST-371")
 #[test]
 fn a_backup_without_the_aux_code_table_leaves_the_phones() {
     let ph = start();
@@ -289,6 +291,7 @@ fn a_backup_without_the_aux_code_table_leaves_the_phones() {
     assert_eq!(aux_table(&ph).as_deref(), Some("啊=aa\n"), "even from a writer owning it");
 }
 
+// @Uat("ST-371")
 #[test]
 fn an_aux_code_table_put_on_a_phone_without_one_goes_with_the_undo() {
     let ph = start();

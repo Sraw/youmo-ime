@@ -1016,6 +1016,7 @@ pub fn word_hint_flipped(stored: Option<&str>) -> &'static str {
 mod tests {
     use super::*;
 
+    // @Uat("TB-355")
     #[test]
     fn the_cursor_arrows_are_not_on_the_bar_till_ticked() {
         let arrows = [Button::CursorLeft, Button::CursorRight];

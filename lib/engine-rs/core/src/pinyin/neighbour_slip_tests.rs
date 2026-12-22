@@ -259,7 +259,7 @@ fn a_slip_reads_the_half_of_the_key_slipped_to_nearest_the_tap() {
     }
 }
 
-// @Uat("PY-152")
+// @Uat("PY-152", "PY-142")
 #[test]
 fn a_slip_up_or_down_goes_by_where_across_the_key_the_tap_fell() {
     let l = NineKeyLetters::g14();
@@ -300,7 +300,7 @@ fn shuangpin_reads_two_keys_with_one_slipped_where_tapped() {
 }
 
 // q is iu, s is ong in each scheme
-// @Uat("SP-39", "SP-40")
+// @Uat("SP-39", "SP-40", "SP-38")
 #[test]
 fn each_shuangpin_scheme_reads_the_key_tapped_towards() {
     for name in SCHEMES {

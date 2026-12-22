@@ -521,6 +521,7 @@ mod tests {
         }
     }
 
+    // @Uat("KB-395")
     #[test]
     fn backspaces_swipe_goes_up_and_down_lines_never_past_where_it_began() {
         let mut e = Editing::default();

@@ -276,6 +276,7 @@ fn written(kind: Kind, rows: &[(&str, &str)]) {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+// @Uat("VO-06")
 #[test]
 fn more_after_a_big_place_is_its_decimal_of_at_most_two_places() {
     written(

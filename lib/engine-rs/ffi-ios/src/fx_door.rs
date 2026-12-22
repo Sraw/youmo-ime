@@ -147,6 +147,7 @@ mod tests {
         assert!(c.volume < 0.0);
     }
 
+    // @Uat("MN-61", "MN-63")
     #[test]
     fn particles_fly_as_the_scene_says() {
         let e = KeyEffect::Particles { file: "p.png".into(), count: 6, spread: 40.0, ms: 300 };

@@ -100,6 +100,7 @@ fn a_block_hides_a_candidate_under_its_code_alone_its_pin_gone() {
     assert!(texts(&t.keys("aaa").candidates).contains(&"恭恭敬敬".to_string()));
 }
 
+// @Uat("TBL-104")
 #[test]
 fn a_word_blocked_everywhere_is_hidden_the_tables_own_too() {
     let typist = Typist::new();
@@ -113,6 +114,7 @@ fn a_word_blocked_everywhere_is_hidden_the_tables_own_too() {
     assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "工恭"]);
 }
 
+// @Uat("TBL-104")
 #[test]
 fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
     let given = |own, longer: &[(&'static str, &'static str)]| Given {
@@ -572,6 +574,7 @@ fn reading_any(parts: &mut TableParts<'static>) {
     parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("ren ren")));
 }
 
+// @Uat("TBL-101")
 #[test]
 fn a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_and_not_the_users_again() {
     type Before = fn(&Typist);
@@ -621,6 +624,7 @@ fn a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_an
     }));
 }
 
+// @Uat("TBL-113")
 #[test]
 fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
     // (why, what is typed before, the word before)
@@ -636,6 +640,7 @@ fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
 }
 
 // 丁訂 is 乵交 simplified: 丁, which simplified text has too, only beside 訂
+// @Uat("TBL-115")
 #[test]
 fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users() {
     type Before = fn(&Typist);
@@ -678,6 +683,7 @@ fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_i
     }));
 }
 
+// @Uat("TBL-111")
 #[test]
 fn a_word_of_the_users_can_be_deleted_in_a_table_a_merged_dictionarys_only_blocked() {
     let rows = [
@@ -700,6 +706,7 @@ fn a_word_of_the_users_can_be_deleted_in_a_table_a_merged_dictionarys_only_block
 }
 
 // 五笔拼音: one character by its code, the next by its pinyin
+// @Uat("TBL-114")
 #[test]
 fn a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code() {
     let meta = format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n{RULES}");

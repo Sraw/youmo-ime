@@ -106,6 +106,7 @@ fn retype_clears_quick_input_and_leaves_it() {
 }
 
 // the code row shows the keyword whether or not the field takes a preedit: a tap there is to type in the middle of it
+// @Uat("QU-302")
 #[test]
 fn a_tap_in_quick_inputs_code_moves_its_cursor_in_any_field() {
     for preedit in [false, true] {

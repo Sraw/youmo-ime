@@ -183,6 +183,7 @@ mod tests {
         Frame { left, top, right, bottom: top + 110 }
     }
 
+    // @Uat("MN-05")
     #[test]
     fn a_label_keeps_off_the_notice_which_stays() {
         let at = StripPlace { x: 0, y: 1134, below: false };
@@ -194,6 +195,7 @@ mod tests {
         assert_eq!(top(&up(40, 960, 130)), Some(1134), "elsewhere");
     }
 
+    // @Uat("MN-05")
     #[test]
     fn with_no_room_past_the_notice_no_label() {
         let notice = up(40, 960, 130);
@@ -202,6 +204,7 @@ mod tests {
         assert_eq!(label_top(&at, 80, 60, &notice, 10, &ROOM), Some(60));
     }
 
+    // @Uat("MN-05")
     #[test]
     fn under_a_board_at_the_top_the_label_goes_under_the_notice() {
         let at = StripPlace { x: 0, y: 800, below: true };

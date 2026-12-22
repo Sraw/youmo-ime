@@ -713,6 +713,7 @@ mod tests {
         assert!(c.list(true).is_err() && dir.path().join(TO_MERGE).exists());
     }
 
+    // @Uat("PR-99")
     #[test]
     fn restored_favourites_past_the_room_are_left_out_the_oldest_first() {
         let dir = tempfile::tempdir().unwrap();

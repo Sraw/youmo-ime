@@ -140,6 +140,7 @@ fn restored(ph: &Phone, zip: &[u8]) -> (Own, Vec<Skip>) {
     (own, p.skip)
 }
 
+// @Uat("PR-10", "PR-77", "QU-16")
 #[test]
 fn a_backup_restored_on_an_empty_phone_is_written_again_the_same() {
     let a = full(b"d");
@@ -169,6 +170,31 @@ fn a_backup_restored_on_an_empty_phone_is_written_again_the_same() {
     for (name, bytes) in was.iter().filter(|(n, _)| *n != "settings.json" && *n != "clipboard/favorites.json") {
         assert!(now.get(name) == Some(bytes), "{name}");
     }
+}
+
+// @Uat("PR-10", "PR-77")
+#[test]
+fn a_restore_puts_the_backups_settings_and_phrases_over_the_phones() {
+    let phrases = "ext/data/pinyin/customphrase";
+    let a = full(b"d");
+    put(a.dir.path(), phrases, "dz,1=北京市海淀区\n");
+    let (zip, _) = exported(&a, own(chosen()));
+    let b = full(b"another");
+    put(b.dir.path(), phrases, "yx,1=test@example.com\n");
+    let (now, skip) = restored(&b, &zip);
+    assert_eq!(skip, []);
+    assert_eq!(fs::read_to_string(b.dir.path().join(phrases)).unwrap(), "dz,1=北京市海淀区\n");
+    assert_eq!(values(&exported(&b, now).0), values(&zip));
+}
+
+// what was copied lately is in no backup, so that a restore has none to put over the phone's
+// @Uat("PR-10", "PR-77")
+#[test]
+fn of_the_clipboard_only_the_favorites_are_in_a_backup() {
+    let kept = Own { favorites: vec![favorite("收藏", 5, false)], ..own(chosen()) };
+    let files = opened(&exported(&full(b"d"), kept).0).1;
+    let clipboard: Vec<&String> = files.keys().filter(|n| n.contains("clip")).collect();
+    assert_eq!(clipboard, ["clipboard/favorites.json"]);
 }
 
 #[test]
@@ -302,6 +328,7 @@ fn androids_own_files_without_its_clipboard_or_its_packs() {
 }
 
 // handed every file of the phone's, as Android does
+// @Uat("ST-371")
 #[test]
 fn a_file_is_in_the_backup_once() {
     let ph = full(b"d");

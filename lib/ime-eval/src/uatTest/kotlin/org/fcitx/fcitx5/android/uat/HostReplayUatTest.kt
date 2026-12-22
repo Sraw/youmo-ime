@@ -224,6 +224,7 @@ class HostReplayUatTest {
     }
 
     @Test
+    @Uat("QU-01")
     fun theQuickInputPromptIsInTheDevicesLanguage() = with(HostReplay(engines = UatEngines.fresh(), strings = checkNotNull(ResourceHostStrings.device()))) {
         quick()
         // values-zh-rCN's host_quick_phrase_aux, its quotes keeping the space, then its hint

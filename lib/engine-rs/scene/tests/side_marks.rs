@@ -62,6 +62,7 @@ fn a_side_taken_by_up_draws_no_left() {
     assert!(drawn(&s, "q", "右").is_none() && drawn(&s, "q", "1").is_some());
 }
 
+// @Uat("KB-379")
 #[test]
 fn landscape_and_compact_keep_the_sides_at_their_middles() {
     for env in [landscape(), compact()] {
@@ -163,6 +164,7 @@ fn a_wide_letters_right_swipe_mark_is_drawn_clear_of_its_label() {
     }
 }
 
+// @Uat("KB-379")
 #[test]
 fn a_side_mark_with_no_room_at_its_middle_shrinks_there() {
     // 393 dp: the middle of the right side holds no icon beside these labels even at a corner mark's least size
@@ -190,6 +192,7 @@ fn text_ink(t: &TextOp) -> Rect {
     Rect::new(t.x + m.left * t.scale_x, t.baseline + m.top, t.x + m.right * t.scale_x, t.baseline + m.bottom)
 }
 
+// @Uat("KB-379")
 #[test]
 fn a_long_left_text_on_a_narrow_nine_key_stays_at_the_left_middle_cut_short() {
     let named = |t: &str, two: &str, one: &str| MarkContent::Text {

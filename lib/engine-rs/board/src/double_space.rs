@@ -55,6 +55,7 @@ pub fn text_of(choice: &str, chinese_marks: bool) -> Option<&'static str> {
 mod tests {
     use super::*;
 
+    // @Uat("KB-371")
     #[test]
     fn a_pair_is_two_taps_close_together_outside_english() {
         assert!(twice(120, true, false, false, false));
@@ -66,6 +67,7 @@ mod tests {
         assert!(!twice(120, true, false, false, true), "a URL's or a mail's field");
     }
 
+    // @Uat("KB-371")
     #[test]
     fn the_second_takes_back_the_firsts_space_or_follows_its_candidate() {
         assert_eq!(second(false, Some(32)), DoubleSpace::Replace);
@@ -74,6 +76,7 @@ mod tests {
         assert_eq!(second(true, Some(32)), DoubleSpace::Space);
     }
 
+    // @Uat("KB-371")
     #[test]
     fn choices_follow_the_punctuation_mode() {
         assert_eq!(text_of("FullStop", true), Some("。"));

@@ -14,6 +14,7 @@ mod common;
 
 use common::fixture;
 
+// @Uat("VO-24")
 #[test]
 fn gain_as_the_measured_one_sample_for_sample() {
     let bytes = std::fs::read(fixture("gain-golden.bin")).unwrap();
@@ -33,6 +34,7 @@ fn gain_as_the_measured_one_sample_for_sample() {
     assert!(worst <= 1e-5, "worst {worst}");
 }
 
+// @Uat("VO-32", "VO-33", "VO-73", "VO-75", "VO-77")
 #[test]
 fn quiet_golden_cases() {
     let text = std::fs::read_to_string(fixture("quiet-golden.tsv")).unwrap();
@@ -70,6 +72,7 @@ fn quiet_golden_cases() {
     }
 }
 
+// @Uat("VO-77")
 #[test]
 fn a_sentence_in_a_cars_rumble_is_cut_once_high_passed() {
     let text = std::fs::read_to_string(fixture("cut-golden.tsv")).unwrap();

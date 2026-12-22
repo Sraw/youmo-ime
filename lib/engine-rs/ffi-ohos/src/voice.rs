@@ -2485,6 +2485,7 @@ mod tests {
         Answer::None
     }
 
+    // @Uat("VO-91")
     #[test]
     fn the_rest_of_a_text_is_what_its_preview_lacks() {
         for (text, shown, rest) in [
@@ -2583,6 +2584,7 @@ mod tests {
         assert_eq!(2, loader.loads.load(Ordering::SeqCst));
     }
 
+    // @Uat("VO-85", "VO-88")
     #[test]
     fn silero_is_kept_for_the_next_talk_at_the_same_sensitivity_only() {
         let loader = Arc::new(FakeLoader::default());
@@ -2648,6 +2650,7 @@ mod tests {
         assert_eq!(Some(&Turn::End("语音模型载入失败")), turns.last());
     }
 
+    // @Uat("VO-89")
     #[test]
     fn a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none() {
         let loader = Arc::new(FakeLoader { load_ms: 300, ..FakeLoader::default() });
@@ -2668,6 +2671,7 @@ mod tests {
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
     }
 
+    // @Uat("VO-92")
     #[test]
     fn a_measurement_waits_for_the_kept_models_to_be_let_go() {
         for engine in [Engine::Base, Engine::Fun] {
@@ -2699,6 +2703,7 @@ mod tests {
         assert!(v.shelf.lock().unwrap().shelved.is_none());
     }
 
+    // @Uat("VO-93")
     #[test]
     fn a_talk_begun_while_measuring_stops_it_and_types_all_that_was_said() {
         let loader = Arc::new(FakeLoader::default());
@@ -2715,6 +2720,7 @@ mod tests {
         assert_eq!(vec!["你好世界".to_string()], committed(&till_end(&mut v, &mut none)));
     }
 
+    // @Uat("VO-89", "VO-93")
     #[test]
     fn a_tap_before_the_models_are_in_types_what_was_recorded() {
         for (engine, measured) in
@@ -2739,6 +2745,7 @@ mod tests {
     }
 
     // the enhanced voice's first call is still under way: what was said while the models loaded shows nowhere yet
+    // @Uat("VO-89")
     #[test]
     fn a_tap_just_after_the_models_are_in_types_what_was_recorded_before() {
         let loader = Arc::new(FakeLoader { load_ms: 300, fun_ms: 280, ..FakeLoader::default() });
@@ -2752,6 +2759,7 @@ mod tests {
         assert!(turns.contains(&Turn::Status("识别中…")));
     }
 
+    // @Uat("VO-96")
     #[test]
     fn the_field_left_before_the_models_are_in_types_nothing_and_says_so() {
         for stopped in [false, true] {
@@ -2769,6 +2777,7 @@ mod tests {
         }
     }
 
+    // @Uat("VO-89")
     #[test]
     fn a_tap_before_the_models_fail_to_load_says_they_did() {
         let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
@@ -2778,6 +2787,7 @@ mod tests {
         assert_eq!(Some(&Turn::End("语音模型载入失败")), till_end(&mut v, &mut none).last());
     }
 
+    // @Uat("VO-93")
     #[test]
     fn a_talk_on_the_load_of_one_cancelled_while_measuring_types_what_was_recorded() {
         let loader = Arc::new(FakeLoader::default());
@@ -2846,6 +2856,7 @@ mod tests {
         assert_eq!(1, loader.loads.load(Ordering::SeqCst));
     }
 
+    // @Uat("VO-89")
     #[test]
     fn the_enhanced_voice_decodes_on_its_thread_and_types_its_text() {
         let loader = Arc::new(FakeLoader::default());
@@ -2902,6 +2913,7 @@ mod tests {
         assert_eq!(1, part_ends.load(Ordering::SeqCst));
     }
 
+    // @Uat("VO-89")
     #[test]
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
@@ -2948,6 +2960,7 @@ mod tests {
         }
     }
 
+    // @Uat("VO-97")
     #[test]
     fn a_voice_thread_asks_for_the_qos_while_busy_and_lets_it_go_after() {
         assert_eq!(-1, crate::voice_qos());
@@ -3002,6 +3015,7 @@ mod tests {
         till_shelved(&v);
     }
 
+    // @Uat("VO-97")
     #[test]
     fn the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone() {
         let (calls, pool) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(Vec::new())));
@@ -3040,6 +3054,7 @@ mod tests {
         on_time.join().unwrap();
     }
 
+    // @Uat("VO-89")
     #[test]
     fn the_tap_ends_a_talk_as_android_does() {
         let mut tap = VoiceTap::default();
@@ -3207,6 +3222,7 @@ mod tests {
         assert_eq!(VOICE_MIN_VERSION + 1, pack::installed(test_checker(), &root).unwrap().version);
     }
 
+    // @Uat("VO-79")
     #[test]
     fn the_pack_row_and_the_microphone_say_what_there_is() {
         use youmo_pack::built::*;
@@ -3272,6 +3288,7 @@ mod tests {
         assert_eq!("", pack::stamp(&root));
     }
 
+    // @Uat("VO-79")
     #[test]
     fn a_cancelled_import_leaves_the_pack_as_it_was() {
         use youmo_pack::built::*;
@@ -3311,6 +3328,7 @@ mod tests {
 
     use crate::packs::Watch;
 
+    // @Uat("VO-81")
     #[test]
     fn a_held_space_types_on_the_lift_and_drops_it_slid_up() {
         let loader = Arc::new(FakeLoader::default());
@@ -3344,6 +3362,7 @@ mod tests {
         assert!(v.turn(&mut none).is_empty());
     }
 
+    // @Uat("VO-91")
     #[test]
     fn a_talks_numbers_are_there_once_it_ended_by_a_lift() {
         let mut v = voice(Arc::new(FakeLoader { load_ms: 30, ..FakeLoader::default() }));
@@ -3365,6 +3384,7 @@ mod tests {
         }
     }
 
+    // @Uat("VO-81", "VO-82")
     #[test]
     fn a_press_after_the_lift_cuts_the_tail_and_the_field_left_types_what_shows() {
         let loader = Arc::new(FakeLoader::default());
@@ -3407,6 +3427,7 @@ mod tests {
         assert!(!v.leave());
     }
 
+    // @Uat("VO-81")
     #[test]
     fn the_held_finger_decides_as_android_hold_session() {
         let mut h = Holding::new(100.0);
@@ -3434,6 +3455,7 @@ mod tests {
         assert!(matches!(tap.event(Press::Again, 3), Some(VoiceEvent::Interrupted { now: 3 })));
     }
 
+    // @Uat("VO-83")
     #[test]
     fn the_writing_reads_its_file_and_says_once_what_it_could_not() {
         let (w, note) = writing_of(false, "");
@@ -3455,6 +3477,7 @@ mod tests {
         assert_eq!(Mode::Auto, end_mark("whatever"));
     }
 
+    // @Uat("VO-81")
     #[test]
     fn how_to_start_follows_the_long_press_and_the_bar() {
         // the default bar pins the microphone
@@ -3464,6 +3487,7 @@ mod tests {
         assert_eq!("长按空格没设成说话，工具栏上也没有麦克风", start_line(false, "undo,|,emoji,!voice,hide"));
     }
 
+    // @Uat("VO-83")
     #[test]
     fn the_writing_page_edits_imports_and_writes_back_what_it_did_not_read() {
         use writing_page::*;
@@ -3524,6 +3548,7 @@ mod tests {
         assert!(w.owns("chat|1|0|5|说点什么") && !w.owns("other|2|0|5|"));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn a_tap_away_is_put_back_where_it_was_after_arkui_moves_the_cursor_to_the_preview() {
         // "ABC", the preview 5 long after it; a tap before "A": sel 0-0, then, the preview off, ArkUI's 3-3
@@ -3546,6 +3571,7 @@ mod tests {
         assert_eq!(Some(Taken::Away), w.moved(9, 9, false));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn the_put_s_echo_first_then_arkui_s_move_is_answered_once() {
         // the preview 31 long from 0, "你" after it; a tap at the end, 32: with the preview off that is 1
@@ -3575,6 +3601,7 @@ mod tests {
         assert_eq!(None, w.put_back(300));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn the_user_s_own_move_back_after_the_echo_window_is_left_alone() {
         let mut w = PreviewWatch::default();
@@ -3598,6 +3625,7 @@ mod tests {
         assert_eq!(Bounce::None, w.bounced(3, 3, 2030));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn arkui_s_move_back_after_the_next_preview_leaves_the_preview() {
         let mut w = PreviewWatch::default();
@@ -3617,6 +3645,7 @@ mod tests {
         assert_eq!(Some((0, 0)), w.put_back(1070));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn the_preview_after_typed_text_starts_past_it_while_the_cursor_read_is_late() {
         // the preview 37 long from 0, "你" after it; 21 of it typed, the rest the next preview: the read still says 37
@@ -3642,6 +3671,7 @@ mod tests {
         assert_eq!(9, w.starts_at(9));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn a_send_or_a_tap_while_no_preview_shows_leaves_the_next_preview_to_the_read() {
         // a settled sentence typed, no preview after it; the app sends and empties the field
@@ -3669,6 +3699,7 @@ mod tests {
         assert_eq!(2, w.starts_at(2));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn a_restart_in_the_same_field_forgets_the_preview_arkui_dropped() {
         let mut w = PreviewWatch::default();
@@ -3686,6 +3717,7 @@ mod tests {
         assert_eq!(Some(Taken::Away), w.moved(1, 1, false));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn a_tap_after_a_preview_of_a_surrogate_pair_counts_utf16_units() {
         // "ab", the preview "𠀀好" (3 units) after it, "c" after that; a tap after "c": 6, with the preview off 3
@@ -3697,6 +3729,7 @@ mod tests {
         assert_eq!(Some((3, 3)), w.put_back(0));
     }
 
+    // @Uat("VO-82")
     #[test]
     fn another_fields_selection_says_nothing_of_the_preview_left_in_the_first() {
         let mut w = PreviewWatch::default();

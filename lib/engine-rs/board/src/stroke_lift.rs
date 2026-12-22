@@ -45,6 +45,7 @@ impl StrokeLift {
 mod tests {
     use super::*;
 
+    // @Uat("KB-101")
     #[test]
     fn in_key_heights_within_bounds() {
         // a 50dp key at density 2: 16, 24 and 40 dp

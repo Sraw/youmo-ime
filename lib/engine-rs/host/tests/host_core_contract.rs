@@ -262,6 +262,7 @@ fn s(v: &[&str]) -> Vec<String> {
     v.iter().map(|s| s.to_string()).collect()
 }
 
+// @Uat("SET-03")
 #[test]
 fn first_run_is_the_default_group_pinyin_first_keyboard_us_default_and_saved() {
     let first_run = |available: Vec<String>, expected: Vec<String>| {
@@ -594,6 +595,7 @@ fn the_long_press_menu_asks_the_session_and_acts_only_on_the_candidate_it_was_as
     assert_eq!(format!("{} {} 0", im::PINYIN, event::FORGET), t.last_call());
 }
 
+// @Uat("HK-10")
 #[test]
 fn a_switch_commits_what_was_typed_activates_the_new_one_tells_the_app_shows_its_name_a_second() {
     let mut t = T::new();

@@ -291,6 +291,7 @@ fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_nex
     });
 }
 
+// @Uat("TBL-107")
 #[test]
 fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
     let disk = Disk::new();

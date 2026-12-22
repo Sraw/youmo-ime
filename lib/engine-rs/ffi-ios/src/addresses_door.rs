@@ -164,6 +164,7 @@ mod tests {
     }
 
     // the app's restore of a settings backup on iOS: its learning left waiting, merged as the next engine opens
+    // @Uat("PR-46")
     #[test]
     fn a_backups_addresses_are_merged_as_the_engine_opens_and_go_with_a_revert() {
         let home = tempfile::tempdir().unwrap();

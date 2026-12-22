@@ -307,6 +307,7 @@ fn the_keyboard_reads_only_the_compiled_files_header() {
     assert!(d.seen(Some(&base())).unwrap().dictionary.is_none());
 }
 
+// @Uat("WD-95")
 #[test]
 fn a_damaged_dictionary_is_listed_so_on_or_off_and_one_not_converted() {
     let at = scratch("base-dicts-damaged");
@@ -376,6 +377,7 @@ fn a_bit_gone_wrong_in_a_dictionary_is_noticed() {
     assert_eq!(unnoticed, 0);
 }
 
+// @Uat("WD-95")
 #[test]
 fn a_text_that_was_not_converted_is_listed_so_once_it_failed() {
     let at = scratch("base-dicts-unconverted");

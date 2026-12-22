@@ -122,6 +122,7 @@ impl NineKeyShift {
 mod tests {
     use super::{CapsMode, wanted};
 
+    // @Uat("EN-09")
     #[test]
     fn a_sentences_start_wants_a_capital_where_the_field_asks_for_one() {
         let at = |before: &str| wanted(CapsMode::Sentences, before);

@@ -169,6 +169,7 @@ fn shown(host: &RustHost, at: i64) -> Vec<String> {
     host.candidates(time(at), 0, 4).unwrap().iter().map(|c| String::from_utf16_lossy(&c.text.0)).collect()
 }
 
+// @Uat("QU-32")
 #[test]
 fn unicode_input_opens_with_nothing_listed_then_finds_what_is_typed() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
@@ -180,6 +181,7 @@ fn unicode_input_opens_with_nothing_listed_then_finds_what_is_typed() {
     host.close_host().unwrap();
 }
 
+// @Uat("QU-07")
 #[test]
 fn the_apps_character_names_with_printfs_marks_name_a_character_by_its_code() {
     let xml = std::fs::read_to_string(repo().join("app/src/main/res/values-zh-rCN/strings.xml")).unwrap();
@@ -351,6 +353,7 @@ fn quick_inputs_entry_at_an_index_and_the_users_own_hidden_with_the_habits_off()
     host.close_host().unwrap();
 }
 
+// @Uat("QU-34")
 #[test]
 fn quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
@@ -386,6 +389,7 @@ fn quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in() {
     host.close_host().unwrap();
 }
 
+// @Uat("QU-34")
 #[test]
 fn quick_inputs_list_in_one_folder_has_none_to_view_it_by() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));

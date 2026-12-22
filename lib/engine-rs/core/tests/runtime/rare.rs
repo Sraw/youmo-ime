@@ -164,6 +164,7 @@ fn offered(e: &mut Engines<'_>, held: &str, strokes: Option<&str>, code: &str) -
     found[0]
 }
 
+// @Uat("WD-61")
 #[test]
 fn the_likeliest_held_one_by_one_are_nowhere_and_what_reads_alike_is_there_instead() {
     world().run(|e| {
@@ -182,6 +183,7 @@ fn the_likeliest_held_one_by_one_are_nowhere_and_what_reads_alike_is_there_inste
     });
 }
 
+// @Uat("WD-61")
 #[test]
 fn what_is_held_is_as_chosen_on_every_keyboard() {
     let of_hao = |e: &mut Engines<'_>| has(&glided(e, PINYIN, "nihao"), EXT);
@@ -206,6 +208,7 @@ fn what_is_held_is_as_chosen_on_every_keyboard() {
     });
 }
 
+// @Uat("WD-61")
 #[test]
 fn the_choice_stays_as_the_settings_change() {
     world().run(|e| {

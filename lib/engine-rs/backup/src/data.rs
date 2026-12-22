@@ -431,6 +431,7 @@ mod tests {
     }
 
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)
+    // @Uat("TBL-103")
     #[test]
     fn an_old_phones_table_order_comes_back_and_is_never_left() {
         let json = r#"{"v":1,"values":{"Wubi/OrderPolicy":"Freq","Erbi/OrderPolicy":"No","Stroke/OrderPolicy":"No"}}"#;
@@ -442,6 +443,7 @@ mod tests {
         }
     }
 
+    // @Uat("TB-13")
     #[test]
     fn what_this_phone_has_no_setting_for_is_left() {
         let json = r#"{"later":{},"v":1,"values":{"later_key":"x","keyboard_height_level":"x","handwriting_pause":"Fast",

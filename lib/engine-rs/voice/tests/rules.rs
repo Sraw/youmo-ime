@@ -151,7 +151,7 @@ fn phrases(fix: Fix) -> Vec<Text> {
     }
 }
 
-// @Uat("VO-21")
+// @Uat("VO-21", "VO-10", "VO-64")
 #[test]
 fn a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_again() {
     let mut l = standard();
@@ -161,6 +161,7 @@ fn a_blocked_word_is_written_another_way_that_sounds_the_same_else_recognized_ag
     assert_eq!(vec![t("别的")], phrases(blocking(&["别的"], &[]).fix(&t("别的呢"), &mut l)));
 }
 
+// @Uat("VO-54", "VO-64")
 #[test]
 fn held_characters_are_written_first_then_the_blocked_words_in_what_they_made() {
     let mut l = standard();
@@ -170,6 +171,7 @@ fn held_characters_are_written_first_then_the_blocked_words_in_what_they_made() 
     assert_eq!(vec![t("再见")], phrases(blocking(&["再见"], &["兼"]).fix(&t("再兼"), &mut l)));
 }
 
+// @Uat("VO-64")
 #[test]
 fn each_word_is_asked_once_a_talk_as_the_shown_text_grows() {
     let mut l = standard();
@@ -180,6 +182,7 @@ fn each_word_is_asked_once_a_talk_as_the_shown_text_grows() {
     assert_eq!(vec![t("坏词"), t("龘")], *l.asked.borrow());
 }
 
+// @Uat("VO-64")
 #[test]
 fn a_word_with_no_answer_is_asked_again_once_as_a_timed_out_answer_is_empty_too() {
     let mut l = alike(&[]);
@@ -217,6 +220,7 @@ fn scores_not_one_a_way_are_taken_as_none() {
     assert_eq!(t("坏瓷啊"), clean(blocking(&["坏词"], &[]).fix(&t("坏词啊"), &mut l)));
 }
 
+// @Uat("VO-64")
 #[test]
 fn the_same_texts_held_characters_are_not_scored_again() {
     let mut l = standard();

@@ -83,6 +83,7 @@ fn the_modules_keep_two_files_and_a_context_made_anew_forgets_its_toggles() {
     assert!(m.entries(IC, PINYIN).is_empty());
 }
 
+// @Uat("SET-23b")
 #[test]
 fn a_converter_that_did_not_load_is_read_again_once_the_files_are() {
     let loads = Arc::new(AtomicUsize::new(0));

@@ -129,6 +129,7 @@ fn a_later_versions_command_does_nothing_and_is_kept() {
     assert_eq!(Gestures::parse("").serialize(), DEFAULT, "nothing stored: the default");
 }
 
+// @Uat("KB-452")
 #[test]
 fn the_test_packages_default_is_the_new_one_and_a_choice_since_is_kept() {
     let old = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind";

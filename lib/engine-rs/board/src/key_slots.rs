@@ -190,6 +190,7 @@ mod tests {
         }
     }
 
+    // @Uat("ST-21")
     #[test]
     fn the_users_lists_draw_their_firsts() {
         let l = LayoutText::new(built_in::layout("qwerty").unwrap().into(), HashMap::new());

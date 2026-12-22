@@ -51,6 +51,7 @@ fn a_phrase_is_where_its_order_says_the_emoji_aside() {
 }
 
 // 你好 the only whole reading, the rest parts of it
+// @Uat("WD-83")
 #[test]
 fn a_phrase_and_the_emoji_keep_their_places_among_words_over_a_part_of_the_keys() {
     let words =

@@ -165,6 +165,7 @@ fn the_whole_lists_first_ones_come_with_how_many_there_are_and_what_space_takes(
     assert_eq!(t.pick(20, &all[20], true).unwrap().commit, all[20]);
 }
 
+// @Uat("PY-134")
 #[test]
 fn the_cross_puts_predictions_away_and_keeps_what_came_before() {
     let pair = |away: fn(&mut Typist) -> Result<Reply, String>| {
@@ -231,6 +232,7 @@ fn the_nine_keys_spell_by_digits_and_pick_a_syllable() {
     assert_eq!(typed(&mut t, "ni").preedit, "ni");
 }
 
+// @Uat("T9-97")
 #[test]
 fn the_nine_keys_spell_by_the_users_letters() {
     let mut t = Typist::open(&pack("nine-letters"), None, ZONE, NOW).unwrap();
@@ -1768,6 +1770,7 @@ fn the_bars_filter_by_name() {
 }
 
 // 展开候选's bar on pinyin: lone characters for as long as the input, tones over them, backspace the last tone first
+// @Uat("PY-145", "PY-187")
 #[test]
 fn the_bar_lists_lone_characters_and_tones_till_the_input_ends() {
     let alone = |r: &Reply| !r.candidates.is_empty() && r.candidates.iter().all(|c| c.chars().count() == 1);
@@ -1819,6 +1822,7 @@ fn the_bars_clear_drops_tones_and_keeps_lone_characters() {
 
 // 双拼, 逐字: each character picked takes its own stroke, the next one's filters what is left, and backspace past it
 // gives the pick back with its stroke
+// @Uat("PY-347")
 #[test]
 fn a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it() {
     let mut t = Typist::open(&full_pack("per-char", false), None, ZONE, NOW).unwrap();
@@ -1851,6 +1855,7 @@ fn a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it() {
 
 // what is typed goes in for the user (a long press's symbol): a picked character never goes with strokes that keep
 // nothing of the rest, nor with a first candidate reading only part of it
+// @Uat("PY-347")
 #[test]
 fn committing_the_first_puts_in_what_was_picked_and_all_that_is_left() {
     let mut t = Typist::open(&full_pack("per-char-commit", false), None, ZONE, NOW).unwrap();
@@ -1948,6 +1953,7 @@ fn candidate_readings_come_one_per_character_while_asked_for() {
 
 // 展开候选's bar on a table: a key past the code commits the first lone character shown, and the code it starts
 // lists every candidate again
+// @Uat("TBL-93")
 #[test]
 fn a_tables_top_commits_the_first_lone_character_and_the_next_code_lists_all() {
     let mut t = Typist::open(&full_pack("filter-top", false), None, ZONE, NOW).unwrap();
@@ -1969,6 +1975,7 @@ fn a_tables_top_commits_the_first_lone_character_and_the_next_code_lists_all() {
 }
 
 // the bar's top follows 顶字, not 直接上屏: 五码顶字 tops the lone character shown, 顶字 off takes the key into the code
+// @Uat("TBL-97")
 #[test]
 fn a_tables_filtered_top_is_top_on_nexts_alone() {
     let rows = [
@@ -2022,6 +2029,7 @@ fn filter(t: &mut Typist, act: FilterAct) -> Reply {
 
 // 辅助码 on pinyin: 形 offered while typing, letters typed into the code keep the first characters whose code fits,
 // backspace takes a letter then the code, space picks the filtered first
+// @Uat("PY-340")
 #[test]
 fn an_aux_code_keeps_the_candidates_whose_first_character_fits_and_space_picks_the_first_kept() {
     let (p, lone) = aux_pack("aux-code");
@@ -2061,6 +2069,7 @@ fn an_aux_code_keeps_the_candidates_whose_first_character_fits_and_space_picks_t
 }
 
 // 18 键: pinyin and the aux code typed by the grouped keys' codes, a key's every letter fitting its place
+// @Uat("PY-341")
 #[test]
 fn an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key() {
     let (p, lone) = aux_pack("aux-keys18");
@@ -2172,6 +2181,7 @@ fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {
 }
 
 // `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; 注音's nine keys have none
+// @Uat("PY-341")
 #[test]
 fn a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none() {
     let (p, lone) = aux_pack("aux-grave");
@@ -2446,6 +2456,7 @@ fn with_no_user_directory_an_imported_table_offers_no_aux_code() {
 }
 
 // an imported table in the user directory, read again once it changed
+// @Uat("ST-370")
 #[test]
 fn an_imported_table_is_read_from_the_user_directory_as_an_input_starts() {
     let (p, lone) = aux_pack("aux-imported");

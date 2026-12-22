@@ -8,7 +8,7 @@
 - **预期**：框里还是空的；`ni` 显示在候选栏上方那一行里；键盘上方的工具栏换成候选栏，第一页有"你"。
 - **JVM**：`BarUatTest.lettersTypedPutTheCandidatesOnTheBar`（真宿主：点 n i 拼音行「ni」、候选栏有「你」、框里还空）和 `HostReplayUatTest.spaceCommitsTheFirstSentence`（打 nihao 有候选、空格上屏）；设备上留作冒烟（真引擎和真数据下的第一屏候选）。
 
-### KB-02 [P0] 英文里点字母直接打出字母
+### KB-02 [P0] [共用] 英文里点字母直接打出字母
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 o、k，再点空格。
 - **预期**：框里是「ok 」（单词后自动加了空格）。
@@ -93,13 +93,13 @@
 - **预期**：正在打的 `zhongguo` 整个消失，框里为空，候选栏回到工具栏。
 - **JVM**：`KeyboardUatTest.swipingBackspaceWhileTypingClearsThePinyin`（有拼音时退格左滑让引擎 reset 清掉拼音）；设备上不跑。
 
-### KB-14 [P0] 打中文时逗号句号是中文标点
+### KB-14 [P0] [共用] 打中文时逗号句号是中文标点
 - **前提**：B0。
 - **操作**：点 n i h a o，点空格，再点底排的 **，**，再点 **。**。
 - **预期**：框里是「你好，。」。
 - **JVM**：`HostCasesUatTest.commaAndFullStopAfterChineseAreChinese`（宿主的标点模块，「你好，。」）；设备上不跑。
 
-### KB-15 [P1] 跟在数字后面的逗号也是中文的
+### KB-15 [P1] [共用] 跟在数字后面的逗号也是中文的
 - **前提**：B0。
 - **操作**：向上滑 q 键打出 1，再点底排的 **，**。
 - **预期**：框里是「1，」。
@@ -123,7 +123,7 @@
 - **预期**：框里是候选栏原来的第一个候选（例如「时间」），候选栏回到工具栏或显示联想。
 - **JVM**：`KeysUatTest.spaceCommitsTheFirstCandidate`（:lib:ime-eval:uatTest，真数据）（shijian 空格上屏第一候选、没有剩下的拼音）；设备上不跑。
 
-### KB-19 [P0] 打拼音时回车把字母原样上屏
+### KB-19 [P0] [共用] 打拼音时回车把字母原样上屏
 - **前提**：B0。
 - **操作**：点 a b c，点回车键。
 - **预期**：框里是「abc」，没有换行。
@@ -172,14 +172,14 @@
 - **JVM**：`cargo test` 的 `a_bracket_comes_in_pairs_the_cursor_between`；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；XCUITest testFullWidthPairs（长按 k、l 的「（」「）」：「（）」、⌫ 一起删、「（你好）」）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
 
-### KB-27 [P1] 打右括号跳过已有的那个
+### KB-27 [P1] [共用] 打右括号跳过已有的那个
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间，再打 n i 空格出「你」。
 - **操作**：长按 l 键选右括号「）」。
 - **预期**：框里是「（你）」，只有一个右括号，光标在最后。
 - **JVM**：`cargo test` 的 `the_closing_bracket_steps_over_the_one_there`；设备上不跑。
 - **iOS**：见 KB-26 的 testPairs。
 
-### KB-28 [P1] 紧接着退格把一对一起删掉
+### KB-28 [P1] [共用] 紧接着退格把一对一起删掉
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间。
 - **操作**：点 ⌫。
 - **预期**：框里为空。

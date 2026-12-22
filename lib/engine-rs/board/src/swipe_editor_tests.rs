@@ -219,6 +219,7 @@ fn a_slot_alone_changed_writes_no_list() {
 }
 
 // q's dialog shows a later version's command as the preset: its OK keeps the line while that way is as it was opened
+// @Uat("KB-393")
 #[test]
 fn a_dialogs_ok_writes_the_ways_changed_alone() {
     let stored = "@1\tfirst-up\nfull/q.down\tnext_thing";
@@ -406,6 +407,7 @@ fn nothing_changed_is_no_step() {
     assert!(!p.can_undo());
 }
 
+// @Uat("MN-76")
 #[test]
 fn the_pets_card_sets_a_gesture_with_no_step_and_never_over_a_newer_one() {
     let mut p = page(fresh());

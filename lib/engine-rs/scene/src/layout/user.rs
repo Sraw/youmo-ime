@@ -218,6 +218,7 @@ mod tests {
         assert!(read("<keyboard").is_none());
     }
 
+    // @Uat("ST-345")
     #[test]
     fn a_layout_newer_than_this_build_is_refused() {
         let text = file("web/theme-maker/examples/layouts/azerty.layout");

@@ -54,6 +54,24 @@ class AbbreviationsUatTest {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    @Test
+    @Uat("PY-367")
+    fun onGroupedKeysZCAndSStandForZhChAndShToo() {
+        fun k14(s: String) = NineKeyLetters.G14.typings(s).first()
+        val rows = listOf(
+            g18("zg") to "中国", g18("zd") to "知道", g18("sj") to "时间", g18("sm") to "什么",
+            k14("zd") to "知道",
+            nine("sj") to "时间", nine("cx") to "出现",
+        )
+        val missing = rows.filterNot { (keys, word) ->
+            with(HostReplay(im = InputMethodCatalog.PINYIN)) {
+                send(keys)
+                word in texts(engines.settings.pageSize)
+            }
+        }
+        assertTrue("$missing", missing.isEmpty())
+    }
+
     // what 简拼 [on] got wrong on this keyboard
     private fun Board.wrongWith(on: Boolean): List<String> {
         val wrong = ArrayList<String>()

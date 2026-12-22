@@ -399,6 +399,7 @@ mod tests {
         groups.iter().map(|(g, c)| (g.key(), c.iter().map(|c| c.key()).collect())).collect()
     }
 
+    // @Uat("KB-394")
     #[test]
     fn the_commands_are_listed_under_six_groups_each_in_the_tables_order() {
         let all = grouped(KeyCommand::ALL.map(|c| c.0));

@@ -125,6 +125,7 @@ mod tests {
         }
     }
 
+    // @Uat("AX-25")
     #[test]
     fn a_key_is_read_with_what_its_swipe_types() {
         let layout = |id: &str| LayoutText::new(youmo_scene::built_in::layout(id).unwrap().into(), HashMap::new());

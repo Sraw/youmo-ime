@@ -25,6 +25,7 @@ pub fn by(pattern: i32, return_is_newline: bool, sends: bool) -> &'static str {
 mod tests {
     use super::*;
 
+    // @Uat("KB-370")
     #[test]
     fn a_chat_box_breaks_the_line_and_never_sends() {
         // ArkUI's TextArea with enterKeyType(Send): NONE, Return 发送 (KB-370 on the emulator)

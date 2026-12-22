@@ -46,6 +46,7 @@ fn the_users_writing_keeps_its_marks() {
     assert_eq!("发到me@a.cn ：）", lossy(&talk.rest_now().unwrap()));
 }
 
+// @Uat("VO-86")
 #[test]
 fn a_thousands_mark_cut_between_pieces_stays() {
     let mut talk = VoiceTalk::new(true, VoiceWriting::none()).spaced(true);
@@ -55,6 +56,7 @@ fn a_thousands_mark_cut_between_pieces_stays() {
     assert_eq!("我有1,000元", lossy(&step.typed) + &lossy(&rest));
 }
 
+// @Uat("VO-86")
 #[test]
 fn the_raw_texts_rest_is_spaced_after_what_was_typed() {
     let mut talk = VoiceTalk::new(true, VoiceWriting::none()).spaced(true);

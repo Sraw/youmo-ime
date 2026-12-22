@@ -142,6 +142,7 @@ fn code_row_as_kotlin() {
     });
 }
 
+// @Uat("KB-62", "KB-114")
 #[test]
 fn finger_menus_as_kotlin() {
     same("panels/finger-menu", |f| {

@@ -375,7 +375,7 @@ fn a_passwords_digits_take_one_of_the_toolbars_slots_and_make_none_narrower() {
     assert_eq!(full.moved(Button::Undo, Place::Toolbar, None, Room { digits: true, ..room(10) }, ALL), None);
 }
 
-// @Uat("TB-392")
+// @Uat("TB-392", "TB-395")
 #[test]
 fn on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice() {
     let lists = [

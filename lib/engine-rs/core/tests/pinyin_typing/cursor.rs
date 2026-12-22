@@ -108,6 +108,7 @@ fn a_piece_picked_is_kept_while_the_keys_after_it_change() {
     assert_eq!((at(&fixed), first(&fixed)), (is("你hao", 3), "好".into()));
 }
 
+// @Uat("PY-42")
 #[test]
 fn the_cursor_stops_at_the_pieces_and_backspace_there_takes_the_pick_back() {
     let mut s = pinyin();
@@ -119,6 +120,7 @@ fn the_cursor_stops_at_the_pieces_and_backspace_there_takes_the_pick_back() {
     assert_eq!(at(&s.backspace()), is("n hao", 1));
 }
 
+// @Uat("PY-351")
 #[test]
 fn backspace_at_the_pinyins_start_takes_the_last_pick_back() {
     let mut s = pinyin();
@@ -139,6 +141,7 @@ fn picked_twice() -> Typist {
     s
 }
 
+// @Uat("PY-349")
 #[test]
 fn a_tap_on_a_piece_picked_lists_its_own_readings_the_one_picked_first() {
     let mut s = picked_twice();
@@ -153,6 +156,7 @@ fn a_tap_on_a_piece_picked_lists_its_own_readings_the_one_picked_first() {
     assert!(shown(&second).contains(&"在".to_string()));
 }
 
+// @Uat("PY-349")
 #[test]
 fn one_as_long_picked_again_keeps_the_pieces_after_it() {
     let mut s = picked_twice();
@@ -165,6 +169,7 @@ fn one_as_long_picked_again_keeps_the_pieces_after_it() {
     assert_eq!(s.first(), "你好在见");
 }
 
+// @Uat("PY-350")
 #[test]
 fn a_shorter_one_leaves_the_keys_after_it_to_read() {
     let mut s = picked_twice();
@@ -173,6 +178,7 @@ fn a_shorter_one_leaves_the_keys_after_it_to_read() {
     assert_eq!(at(&shorter), is("你hao zai jian", -1));
 }
 
+// @Uat("PY-351")
 #[test]
 fn backspace_on_a_piece_gone_back_to_takes_it_and_those_after_it_back() {
     let mut s = picked_twice();
@@ -183,6 +189,7 @@ fn backspace_on_a_piece_gone_back_to_takes_it_and_those_after_it_back() {
     assert_eq!(at(&s.backspace()), is("你好zai jian", 5));
 }
 
+// @Uat("PY-352")
 #[test]
 fn a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped() {
     let mut s = picked_twice();

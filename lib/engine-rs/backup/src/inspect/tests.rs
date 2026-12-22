@@ -671,6 +671,7 @@ fn a_theme_of_as_many_styles_as_the_app_writes_is_restored() {
     }
 }
 
+// @Uat("PR-98")
 #[test]
 fn a_themes_directory_is_its_names_whatever_the_files_id() {
     let restored = |platform: Platform, themes: &[(&str, &str)]| {

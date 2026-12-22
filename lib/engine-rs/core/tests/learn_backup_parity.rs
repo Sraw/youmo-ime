@@ -871,6 +871,7 @@ fn backs_up_its_learning_as_recorded() {
 /// No golden has before-restore.unsaved: a restore the disk took only part of is tried again
 /// from the copy its first try made while nothing was typed and the rest did not reach the disk, else from a copy made
 /// anew, so 退回恢复前 never drops what was typed since; and the page is told when the copy is from.
+// @Uat("WD-46")
 #[test]
 fn a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved() {
     let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();
@@ -908,6 +909,7 @@ fn a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved() {
 
 /// Another backup restored after one not all saved, nothing typed: 退回恢复前 goes back to before that one alone, from a
 /// copy made anew.
+// @Uat("WD-46")
 #[test]
 fn another_restore_after_one_not_all_saved_copies_anew() {
     let script = std::fs::read_to_string(parity("session-0.txt")).unwrap();

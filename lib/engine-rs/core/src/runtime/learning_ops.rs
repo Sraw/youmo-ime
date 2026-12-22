@@ -791,6 +791,7 @@ pub(super) mod tests {
     }
 
     // the sentence model picks 丅下 over the decoder's first on `aan`: after a word added by hand, not over it
+    // @Uat("WD-78")
     #[test]
     fn a_word_added_over_the_whole_input_stays_first_over_the_models_pick() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
@@ -840,6 +841,7 @@ pub(super) mod tests {
 
     // two with the word go first, the rest with it mixed in with the decoder's own, the model picking
     // 乲义一乲 of them
+    // @Uat("PY-343", "WD-79")
     #[test]
     fn two_with_the_word_go_first_the_rest_with_the_decoders_own() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parity");
@@ -1165,6 +1167,7 @@ mod kept {
         e.user_words(kind).into_iter().find(|w| w.text == u16s(text))
     }
 
+    // @Uat("WD-46")
     #[test]
     fn a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be() {
         let dir = temp("list");
@@ -1188,6 +1191,7 @@ mod kept {
         });
     }
 
+    // @Uat("WD-46")
     #[test]
     fn a_removal_the_record_refuses_is_taken_back_whole() {
         let dir = temp("record");

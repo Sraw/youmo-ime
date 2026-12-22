@@ -74,19 +74,19 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：候选窗里剩 `niha`。
 - **JVM**：`HardwareKeyUatTest.backspaceGoesToTheEngine`（退格发给引擎；删字母是引擎的事（A））；设备上不跑。
 
-### HK-06 [P0] `-` `=` 翻候选页；没在打字时是符号
+### HK-06 [P0] [共用] `-` `=` 翻候选页；没在打字时是符号
 - **前提**：B0-实体。
 - **操作**：按 s h i，记下候选窗第一页；按 =；按 -；按 Esc；再按 - 和 =。
 - **预期**：= 翻到下一页（候选换了）；- 翻回第一页；没在打字时按 - = 打出「-=」。
 - **JVM**：`HardwareKeysUatTest.minusAndEqualTurnThePagesWhileTyping`（打着字时 = 下一页、- 回第一页；没在打字时是「-=」（`EngineReplay` 按宿主 `KeyRouter` 把实体键盘的键（isVirtual 为假）交给真的引擎；`:lib:ime-eval:uatTest`））；设备上不跑。
 
-### HK-07 [P1] 刚上屏、正显示联想时按 - 是符号
+### HK-07 [P1] [共用] 刚上屏、正显示联想时按 - 是符号
 - **前提**：B0-实体。
 - **操作**：按 j i n t i a n 空格（出联想），按 -。
 - **预期**：框里是「今天-」，不是翻页。
 - **JVM**：`HardwareKeysUatTest.minusAfterACommitIsTheMark`（联想显示时 - 是符号（`EngineReplay` 按宿主 `KeyRouter` 把实体键盘的键（isVirtual 为假）交给真的引擎；`:lib:ime-eval:uatTest`））；设备上不跑。
 
-### HK-08 [P1] PageUp / PageDown 翻页
+### HK-08 [P1] [共用] PageUp / PageDown 翻页
 - **前提**：B0-实体，键盘有 PageUp / PageDown。
 - **操作**：按 s h i，按 PageDown，再按 PageUp。
 - **预期**：同 HK-06 的翻页。
@@ -166,7 +166,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ## 其他
 
-### HK-23 [P1] 实体键盘下英文不提示也不改
+### HK-23 [P1] [共用] 实体键盘下英文不提示也不改
 - **前提**：B0-实体，按一下 Shift 切到英文。
 - **操作**：按 t e h 空格。
 - **预期**：框里是「teh 」，没有改成 the，没有候选窗。
@@ -250,7 +250,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：按 Super+`（`combo META GRAVE`）；再按 n i 空格。
 - **预期**：没有「快速输入：」小窗，框里没多出字；「你」照常上屏。按住 Win / ⌘ 时按的键 Android 系统先拿走，输入法收不到（系统日志 "Dropped event because policy consumed it"），所以 Fcitx5 的 Super+`、Super+; 在手机上用不了；快速输入用长按「符」或 Ctrl 的那组快捷键。
 
-### HK-38 [P1] Super+; 进入快速输入（引擎里）
+### HK-38 [P1] [共用] Super+; 进入快速输入（引擎里）
 - **前提**：B0。
 - **操作**：在引擎里按 Super+;，打 s，↓ ↑ 翻页，Esc。
 - **预期**：进入快速输入，候选是颜文字；Esc 退出不上屏。
@@ -315,7 +315,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ## 乱序17 遇上实体键盘
 
-### HK-49 [P1] 乱序17：Shift+U 进拆字，大写锁定时 U 直接上屏
+### HK-49 [P1] [共用] 乱序17：Shift+U 进拆字，大写锁定时 U 直接上屏
 - **前提**：无（JVM）。
 - **操作**：双拼方案乱序17，实体键盘按 Shift+U，再按 hao hao 的乱序17 键；另开一次，Caps Lock 下按 U。
 - **预期**：Shift+U 后拆出「好」这类字，和屏幕上长按 D 选 U 一样（U 后不做笔画查字）；Caps Lock 下 U 交给应用，没有编码行。
@@ -323,7 +323,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ## 翻页后按数字键
 
-### HK-50 [P1] 翻到第 2 页，候选栏或展开页往后读过，按数字键上屏的是这页显示的那个
+### HK-50 [P1] [共用] 翻到第 2 页，候选栏或展开页往后读过，按数字键上屏的是这页显示的那个
 - **前提**：无（JVM）。
 - **操作**：双拼方案乱序17，先打一次「相反」；按 x f t q，翻到第 2 页，记下第 1 个；把候选往后读到 200 个（展开页、长按看同形词都会这样），按 1。
 - **预期**：编码行是第 2 页第 1 个那个字接 tian。

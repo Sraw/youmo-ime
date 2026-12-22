@@ -353,6 +353,7 @@ fn each_platforms_own_backup_restores_on_every_platform() {
     }
 }
 
+// @Uat("VO-84")
 #[test]
 fn the_voice_writing_goes_into_a_harmony_backup_and_comes_back() {
     let dir = tempfile::TempDir::new().unwrap();

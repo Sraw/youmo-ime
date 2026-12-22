@@ -103,6 +103,7 @@ impl Field {
     }
 }
 
+// @Uat("KB-69", "KB-85")
 #[test]
 fn swipe_selection_as_kotlin() {
     let (mut field, mut select, mut touch) = (Field::default(), SwipeSelection::default(), 0);
@@ -200,6 +201,7 @@ fn steps(steps: &[Step]) -> String {
     steps.iter().map(each).collect::<Vec<_>>().join(", ")
 }
 
+// @Uat("KB-62", "KB-88")
 #[test]
 fn edit_plan_as_kotlin() {
     same("edit-plan", |f| {
@@ -406,6 +408,7 @@ impl Port<String> for Board {
     }
 }
 
+// @Uat("KB-62", "KB-116")
 #[test]
 fn shortcut_commands_as_kotlin() {
     let mut board = Board::new(&[], 0, true);
