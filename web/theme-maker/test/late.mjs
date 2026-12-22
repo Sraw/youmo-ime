@@ -99,10 +99,89 @@ export async function late({ b, js, check, url }) {
   await b.send('Page.navigate', { url });
   await until(`!!document.getElementById('restore-panel')?.open`, 600);
   await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
-  await until(`!document.getElementById('main').inert`);
+  await until(`!document.getElementById('main').inert && !/orientation="landscape"[^>]*rect="0 /.test(document.getElementById('source').value)`);
   await wait(500);
   const restored = cutsOf(await source());
   check(Math.abs(width(restored.landscape) - half) < 2 && await js(`document.querySelectorAll('#problems li.error').length`) === 0, 'a crop let go, the page closed before it is ready: 恢复 has it: ' + JSON.stringify(restored));
+
+  // ---- two presses of 保存 while a crop is ready: one file ----
+  const toast = () => js(`document.getElementById('toast').textContent`);
+  const press = (id) => js(`document.getElementById('${id}').click()`);
+  const slider = (n) => js(`+document.querySelectorAll('#tab-background .crop input[type=range]')[${n}].value`);
+  const answered = async () => { if (await js(`document.getElementById('export-panel').open`)) await js(`document.querySelector('#export-panel button[value=save]').click()`); };
+  await js(`(() => { window.__files = 0; const u = URL.createObjectURL; URL.createObjectURL = (x) => { window.__files++; return u(x); }; window.__decode ??= window.createImageBitmap; })()`);
+  await tab('background');
+  await slow(600);
+  await zoom(0, 2);
+  await press('save');
+  await press('save');
+  await until(`window.__files > 0 || document.getElementById('export-panel').open`);
+  await answered();
+  await wait(1000);
+  const files = await js(`window.__files`);
+  await js(`document.getElementById('saved-panel').close()`);
+  await press('save');
+  await wait(300);
+  await answered();
+  await until(`window.__files > ${files}`, 40);
+  check(files === 1 && await js(`window.__files`) === 2, '保存 pressed twice while a crop is waited for: one file, and 保存 works again: ' + [files, await js(`window.__files`)]);
+  await js(`document.getElementById('saved-panel').close()`);
+
+  // ---- a crop that fails, 保存 pressed: not saved with the old one unsaid ----
+  await wait(800);
+  const good = await source();
+  const at = await slider(0);
+  await js(`window.createImageBitmap = async () => { await new Promise((r) => setTimeout(r, 300)); throw new Error('no memory'); }`);
+  await zoom(0, 3);
+  await press('save');
+  await wait(1200);
+  check(await js(`window.__files`) === 2 && /没有保存/.test(await toast()) && await slider(0) === at && await source() === good, 'a crop that fails, then 保存: nothing saved, said, the box as the theme has it: ' + [await js(`window.__files`), await toast(), at, await slider(0)]);
+  await press('save');
+  await wait(300);
+  await answered();
+  check(!!(await until(`window.__files === 3`, 40)), '保存 again: saved');
+  await js(`document.getElementById('saved-panel').close()`);
+
+  // ---- a crop that never ends: given up (its 15 s made short), 保存, ↶ and ↷ alive after it ----
+  await js(`(() => { const t = window.setTimeout; window.setTimeout = (f, ms, ...a) => t(f, ms === 15000 ? 1500 : ms, ...a); window.createImageBitmap = () => new Promise(() => {}); })()`);
+  await zoom(0, 3);
+  await press('undo');
+  await wait(700);
+  const waiting = await toast();
+  await until(`!/正在裁切/.test(document.getElementById('toast').textContent)`, 100);
+  await wait(200);
+  const gaveUp = [await toast(), await source() === good, await slider(0) === at];
+  await slow(0);
+  await zoom(0, 3);
+  for (let i = 0; i < 30 && (await source()) === good; i++) await wait(100);
+  const worked = (await source()) !== good;
+  await press('undo');
+  await wait(300);
+  check(waiting === '正在裁切…' && /裁切没用上/.test(gaveUp[0]) && gaveUp[1] && gaveUp[2] && worked && await source() === good, 'a crop that never ends, ↶ pressed: waited for in words, given up, nothing else undone; the next crop and ↶ work: ' + JSON.stringify([waiting, ...gaveUp, worked]));
+
+  // ---- a draft whose crop fails: the draft opens, and keeps the crop till it has failed ----
+  await slow(3000);
+  await zoom(1, 1.5);
+  await wait(300);
+  await b.send('Page.enable');
+  const { identifier } = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__asked = 0; window.confirm = (m) => { window.__asked++; window.__said = m; return false; }; window.createImageBitmap = async () => { await new Promise((r) => setTimeout(r, 4000)); throw new Error('no memory'); };` });
+  await b.send('Page.navigate', { url: 'about:blank' });
+  await b.send('Page.navigate', { url });
+  await until(`!!document.getElementById('restore-panel')?.open`, 600);
+  await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+  await until(`window.__asked || !document.getElementById('main').inert`, 200);
+  const opened = [await js(`window.__asked`), await source() === good];
+  if (opened[0] === 0) {
+    await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/ name="[^"]*"/, ' name="改过"'); s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); })()`);
+    await wait(1200);
+    const draft = await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB)).then((d) => [d.crops.length, /改过/.test(d.doc.xml), /裁切/.test(document.getElementById('toast').textContent)])`);
+    await until(`/上次的裁切/.test(document.getElementById('toast').textContent)`, 200);
+    check(opened[1] && String(draft) === '1,true,false' && /上次的裁切没用上，再拖一下/.test(await toast()) && /改过/.test(await source()), 'a draft whose crop fails: opened, an edit kept with the crop while it is tried, then said: ' + JSON.stringify([...opened, draft, await toast()]));
+  } else check(false, 'a draft whose crop fails: called one that does not open: ' + opened[0] + ' ' + await js('window.__said'));
+  await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  await fresh();
+  await make('Material');
+  await photo();
 
   // ---- by the keyboard: the focus stays on the slider pressed, a key held is one step ----
   await tab('background');

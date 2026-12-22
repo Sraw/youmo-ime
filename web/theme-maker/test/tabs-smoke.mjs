@@ -160,6 +160,23 @@ async function main() {
       check(waiting === whole && cut !== whole, 'a crop ' + how + ', the tab pressed before it is cut: there on coming back: ' + whole + ' → ' + cut);
     }
 
+    // ---- a crop the draft still has to be cut, which fails on coming back: the draft opens all the same ----
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (sessionStorage.getItem('uncuttable')) { sessionStorage.removeItem('uncuttable'); HTMLCanvasElement.prototype.toBlob = () => { throw new Error('试'); }; }` });
+    const settledCut = await rects();
+    const src = await a.js(`window.YoumoForm.picture(document.getElementById('source').value).src`);
+    await a.tab(LAYOUT);
+    await a.js(`(async () => {
+      const M = window.YoumoMaker, s = ${STORE.theme}, d = await M.draft(s);
+      await M.keepDraft(s, d.doc, d.env, [{ src: ${JSON.stringify(src)}, orientation: 'portrait', rect: [10, 10, 1510, 1010] }], window.YoumoTabs.me);
+      sessionStorage.setItem('uncuttable', '1');
+    })()`);
+    const opened = await a.tab(THEME);
+    await a.until(`/裁切没用上/.test(document.getElementById('toast').textContent)`, 'the crop that failed said');
+    const still = await a.js(`window.YoumoMaker.draft(${STORE.theme}).then((d) => d.crops.length)`);
+    check(opened === 'on' && await a.name() === '海边' && await rects() === settledCut && still === 1, 'a crop that cannot be cut on coming back: the theme open, nothing asked, the crop said lost, the draft as it was: ' + [opened, still]);
+    check(await a.tab(LAYOUT) === 'on' && await a.tab(THEME) === 'on' && await a.name() === '海边', 'and the tabs go on working');
+    await a.until(`/rect="10 10 1510 1010"/.test(document.getElementById('source').value)`, 'the crop cut the next time');
+
     // ---- not from a tab: asked as ever ----
     await b.send('Page.reload');
     await wait(300);
