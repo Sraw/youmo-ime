@@ -55,7 +55,7 @@ impl<'d> TableSession<'d> {
                 || s.shared.blocked(t)
                 || (pinned.as_ref() != Some(t) && !demoted.is_empty() && demoted.contains(&s.simplify(t)))
         };
-        let own_at = |at: usize| found.item(at).is_none() && !found.spelt(at);
+        let own_at = |at: usize| found.own(at);
         let by_habit = self.by_habit(code, placed, ranks, own_at, aside, text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
@@ -93,12 +93,14 @@ impl<'d> TableSession<'d> {
         let mut entries = coded;
         entries.extend_from_slice(&spelt);
         let mut found = Found::new(saved_here, entries, coded_count, others);
+        found.guessed = !spelt.is_empty() && o.matching_key.is_some_and(|w| code.contains(&w));
         let mut keys: Vec<i64> = (0..found.size())
             .map(|at| match found.item(at) {
                 Some(extra) => self.key(at, extra.code.len(), no_sort, false, true),
                 None => {
-                    let spelt = found.spelt(at);
-                    self.key(at, table.code_length(found.entry(at)) - usize::from(spelt), no_sort, spelt, false)
+                    let (spelt, guess) = (found.spelt(at), found.guess(at));
+                    let length = table.code_length(found.entry(at)) - usize::from(spelt);
+                    self.key(at, length, no_sort, spelt || guess, guess)
                 }
             })
             .collect();
@@ -120,12 +122,12 @@ impl<'d> TableSession<'d> {
         let reach = longer.unwrap_or(keys.len());
         // unsorted, every merged word under a longer code would be read at each key; all presets sort
         let count = if o.sort_by_code_length {
-            reach.max(order.index_of_first(&mut found, |f, at| !f.spelt(at)) + 1)
+            reach.max(order.index_of_first(&mut found, |f, at| !f.spelt(at) && !f.guess(at)) + 1)
         } else {
             usize::MAX
         };
         let mut head = order.prefix(count, &mut found);
-        own_first(&mut head, |at| found.spelt(at));
+        own_first(&mut head, |at| found.spelt(at) || found.guess(at));
         Head { found, order, head, reach, alone }
     }
 
@@ -155,7 +157,7 @@ impl<'d> TableSession<'d> {
     }
 
     // `pinyinPrefix`: libime's heuristic, from the second key with every preset
-    fn pinyin_prefix(&self, code: &[u16]) -> bool {
+    pub(super) fn pinyin_prefix(&self, code: &[u16]) -> bool {
         let n = code.len() as i64;
         let o = &self.options;
         n > 1
@@ -205,7 +207,7 @@ impl<'d> TableSession<'d> {
         hidden: &dyn Fn(&[u16]) -> bool,
     ) -> (Vec<usize>, usize) {
         let h = self.habits();
-        if !h.learns() || self.wild() {
+        if !h.learns() || self.guesses() {
             return (order.to_vec(), reach);
         }
         let used = h.used(here);
@@ -262,7 +264,7 @@ impl<'d> TableSession<'d> {
         text: impl Fn(usize) -> Text,
     ) -> Vec<usize> {
         let h = self.habits();
-        let ordered = if reach == 0 || self.wild() || !h.learns() {
+        let ordered = if reach == 0 || self.guesses() || !h.learns() {
             None
         } else {
             let prev = self.word_before();

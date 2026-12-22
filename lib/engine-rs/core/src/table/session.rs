@@ -283,6 +283,11 @@ impl<'d> TableSession<'d> {
     pub(super) fn wild(&self) -> bool {
         self.options.matching_key.is_some_and(|w| self.input.contains(&w))
     }
+
+    // a pattern with the wildcard, no code to learn, pin or block under; 五笔拼音's z in what pinyin spells is a letter
+    pub(super) fn guesses(&self) -> bool {
+        self.wild() && !self.table.spells_pinyin(&self.input, self.pinyin_prefix(&self.input))
+    }
 }
 
 /// What 联想 asks of the language and shared words beyond the predictor.
@@ -1112,7 +1117,7 @@ impl<'d> TableSession<'d> {
 
     // 往后排 here, by simplified text (a pick's row has it so, and lifts it); never under a wildcard, as pins
     pub(super) fn demoted_here(&self, code: &[u16]) -> HashSet<Text> {
-        if self.wild() || !self.habits().demotes_any() {
+        if self.guesses() || !self.habits().demotes_any() {
             return HashSet::new();
         }
         self.habits().demoted(&self.keyed(code)).into_iter().map(|w| w.text).collect()
@@ -1167,7 +1172,7 @@ impl<'d> TableSession<'d> {
                 || h.import_order(&item.text) >= 0
                 || self.shared.added_at(&item.text).is_some()
         };
-        let keeps = h.learns() && !self.wild();
+        let keeps = h.learns() && !self.guesses();
         offer_rules::offers_demoting(
             self.learning,
             || learned,
@@ -1182,8 +1187,7 @@ impl<'d> TableSession<'d> {
 
     fn take(&mut self, item: Option<&Item>) -> Text {
         let typed = self.input.clone();
-        // a code with the wildcard in it is no code to learn, pin or block under
-        let wild = self.wild();
+        let guessed = self.guesses();
         let first = self.at(0).map(|i| i.text).unwrap_or_default();
         let own = self.ranking.borrow().own.clone();
         self.clear();
@@ -1205,7 +1209,7 @@ impl<'d> TableSession<'d> {
                 own: item.text == own,
                 prev: prev.clone(),
             };
-            let picks = if wild { Vec::new() } else { vec![pick] };
+            let picks = if guessed { Vec::new() } else { vec![pick] };
             // an import put in twice is the user's own wherever it was typed
             let imported = if item.in_table() {
                 None

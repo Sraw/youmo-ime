@@ -70,6 +70,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
 - 笔画：打了几画按回车上屏、再退格删掉，前面刚学会的词不再跟着忘掉；用 **分词** 打到一半就放进符号或表情时，后面没见过的字不再和前面的连成你的词。
+- 五笔拼音：带 `z` 的拼音（`zai`、`zhong`、`xianzai`）按拼音算，不再当成万能键：「在」排在五笔猜出来的字前面，选过的会往前排，长按也有 **固定首位**、**往后排**、**屏蔽**。
 
 ### Main changes
 
@@ -131,6 +132,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
 - Strokes: a few strokes put in with Enter and then deleted no longer take back the word learned just before them; with a **分词** pattern half picked, a symbol or an emoji put in no longer makes a word of yours out of characters you never saw.
+- Wubi Pinyin: a `z` in pinyin (`zai`, `zhong`, `xianzai`) is a letter, no longer the wildcard. 在 comes before the characters guessed from Wubi codes, picks move up, and a long press has **固定首位**, **往后排** and **屏蔽**.
 
 ---
 

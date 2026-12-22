@@ -1102,7 +1102,8 @@ typing on target, are as without a place. The code keeps a cursor as pinyin's in
 never commits by the next-key rule (the code is being mended, not full), a lone full code still
 commits. `pinyinKey` (五笔 `z`, 二笔 `[`) looks a character up by pinyin, showing its code (the
 cursor then the pinyin's);
-`matchingKey` is the wildcard (五笔 `z`, 仓颉 and 二笔 `*`). The keyboard's 拼 key (`Action.LookUp`,
+`matchingKey` is the wildcard (五笔 `z`, 仓颉 and 二笔 `*`; in 五笔拼音 a `z` in what some pinyin entry starts with is a
+letter: the pinyin first, then what the wildcard finds, and picks, pins and blocks go under the keys typed). The keyboard's 拼 key (`Action.LookUp`,
 `Keyboard.LOOKUP`) turns a lookup mode on and off for a table with `TableOptions.lookUpKey` (二笔, 仓颉,
 自然码: the scene's `table-lookup` flag puts 拼 in ⇧'s place; 五笔 keeps `z` alone and 五笔拼音, whose pinyin
 mixes in anyway, none, both showing ⇧, whose capitals go in as they are and end a code by 顶字; each

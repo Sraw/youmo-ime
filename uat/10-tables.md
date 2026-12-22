@@ -562,3 +562,9 @@
 - **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★。
 - **预期**：两遍框里都是「好」加第二个字再加 ★。第一遍不学成词；第二遍（第二个字的候选看见过）学成「好拟」。
 - **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+
+### TBL-118 [P1] 五笔拼音：带 z 的拼音不当万能键，选过的往前排
+- **前提**：B0-五笔拼音。空框；没学过东西。
+- **操作**：打 z a i 看候选；选「在」两次；再打 z a i，长按第一个。打 z h o n g，选「重」两次，再打一遍。
+- **预期**：z a i 的拼音候选（再、在……）排在陈、礴等五笔猜出来的字前面；选过两次后「在」第一，长按菜单有 **固定首位**、**往后排**、**屏蔽**。z h o n g 选过两次后「重」第一。
+- **JVM**：Rust `a_z_in_what_pinyin_spells_is_a_letter_not_the_wildcard`、`a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint`。
