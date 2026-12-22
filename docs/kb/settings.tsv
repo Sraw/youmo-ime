@@ -343,7 +343,7 @@ COMMAND	cmd:choose_input_method	选输入法		按键 › 按键字符和快捷�
 COMMAND	cmd:hide_keyboard	收起键盘		按键 › 按键字符和快捷键	
 COMMAND	cmd:toolbar	展开/收起工具栏		按键 › 按键字符和快捷键	
 COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符和快捷键	笔画筛选|笔顺|横竖撇点折
-PAGE	page:ToolbarButtons	工具栏按钮	键盘上方的按钮：在左侧固定、展开后显示、右侧固定三处排顺序，选显示哪些；展开按钮也可以不显示	按键	顶栏|单词提示|单字母
+PAGE	page:ToolbarButtons	工具栏按钮	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	按键	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	
 SETTING	view:toolbar/expand	显示展开按钮		按键 › 工具栏按钮	
 PAGE	page:Gestures	手势	两指在字母键上一起滑：每个方向做什么	按键	

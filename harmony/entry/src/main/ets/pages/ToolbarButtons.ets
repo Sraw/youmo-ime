@@ -1,190 +1,882 @@
-// 工具栏按钮: Android's ToolbarButtonsFragment, the buttons this keyboard has under the bar's three places (pinned at the
-// left, the toolbar once expanded, pinned at the right), in their order, shown or not; the preview is the bar at this
-// width. The others stay in the setting as they were.
+// 工具栏按钮: Android's ToolbarButtonsFragment, the bar arranged on itself. Shut and open at this width, ⋯'s panel and the
+// hidden buttons under it: a button is dragged to where it should be, or tapped for a menu that does all a drag does.
+// Buttons this keyboard has not stay in the setting as they were.
 import { common } from '@kit.AbilityKit';
+import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BarButton, barFits, BarPageRow, BarSlots, toolbarArranged, toolbarRows, toolbarSlots } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_HEADINGS, BAR_NAMES, BAR_WORKS, BarRow, heading, movedBy } from '../common/BarButtons';
+import { util } from '@kit.ArkTS';
+import { fileIo } from '@kit.CoreFileKit';
+import {
+  barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
+} from 'libyoumo_ohos.so';
+import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid } from '../common/BarButtons';
+import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
+import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
+import { BarIcon } from '../ime/CandidateBar';
+import { css, IconData } from '../ime/scene/ScenePainter';
+import { TouchGuide } from '../ime/Speech';
+
+const MORE = 'more';
+const HINT = '按住拖到想放的地方，或点一下选位置';
+const TILE = 46;
+// the held button stands this far over the finger, which would hide it
+const TILE_OVER = 44;
+const MENU_WIDE = 232;
+const MENU_LINE = 46;
+// a move this far off the bar lifts its button; in the panel it scrolls
+const SLOP = 8;
+const HOLD_MS = 450;
+const EDGE = 48;
+const SCROLL_BY = 6;
+const SCROLL_MS = 16;
+// turned: no headings beside the bars, and the switch scrolls with the panel
+const COMPACT = 480;
+const SHORT = 560;
+
+// expand: as it was, undefined where it was not touched
+class Before {
+  readonly stored: string;
+  readonly expand: boolean | undefined;
+
+  constructor(stored: string, expand: boolean | undefined) {
+    this.stored = stored;
+    this.expand = expand;
+  }
+}
+
+// where the finger holding a button is: 'shut' and 'open' x of the way along, 'panel', 'hidden', '' nowhere
+class Over {
+  readonly on: string;
+  readonly x: number;
+
+  constructor(on: string, x: number = 0) {
+    this.on = on;
+    this.x = x;
+  }
+}
+
+// what letting go now does: place '' nowhere, moved null refused
+class Drop {
+  readonly place: string;
+  readonly moved: BarMoved | null;
+
+  constructor(place: string, moved: BarMoved | null) {
+    this.place = place;
+    this.moved = moved;
+  }
+}
+
+// a slot of a bar: a button, the arrow or ⋯ ('fixed'), where the held one would go ('gap')
+class Slot {
+  readonly kind: string;
+  readonly key: string;
+  // the button's own row: on the open bar those at the sides are only shown
+  readonly mine: boolean;
+
+  constructor(kind: string, key: string, mine: boolean = true) {
+    this.kind = kind;
+    this.key = key;
+    this.mine = mine;
+  }
+}
+
+// a button off the bar; 'from': where the held one came from, 'to': where it would go, 'made': it made way for the held one
+class Cell {
+  readonly key: string;
+  readonly kind: string;
+
+  constructor(key: string, kind: string) {
+    this.key = key;
+    this.kind = kind;
+  }
+}
+
+const NONE: BarPage = { cell: BAR_BUTTON, left: [], toolbar: [], pinned: [], overflow: [], panel: [], hidden: [] };
+
+function keysOf(buttons: BarButton[]): string[] {
+  return buttons.map((b: BarButton) => b.key);
+}
 
 @Entry
 @ComponentV2
 struct ToolbarButtons {
   private store: SettingsStore | undefined = undefined;
+  private icons: Map<string, IconData> = new Map();
+  private readonly scroller: Scroller = new Scroller();
   @Local s: Settings = new Settings();
-  @Local rows: BarRow[] = [];
+  // as it is, or with the held button let go where it is; the last with nothing held beside it
+  @Local page: BarPage = NONE;
+  @Local barGround: string = 'transparent';
+  @Local barInk: string = 'gray';
+  private before: BarPage = NONE;
+  // this screen turned: what gets a slot only there
+  @Local turned: string[] = [];
+  @Local menuKey: boolean = true;
   @Local wide: number = 0;
-  // the bar as it is drawn at this width; none before the page is measured
-  @Local bar: BarSlots | undefined = undefined;
-  @Local fits: boolean = true;
+  @Local high: number = 0;
+  @Local hiddenOpen: boolean = false;
+  @Local said: string = HINT;
+  @Local strong: boolean = false;
+  @Local wrong: boolean = false;
+  @Local undos: Before[] = [];
+  @Local held: string = '';
+  @Local tileX: number = 0;
+  @Local tileY: number = 0;
+  @Local drop: Drop = new Drop('', null);
+  // the tap menu's button, '' none
+  @Local menuOf: string = '';
+  @Local menu: BarMenu | null = null;
+  @Local menuX: number = 0;
+  @Local menuY: number = 0;
+  private mine: string = '';
+  private under: string = '';
+  private underOnBar: boolean = false;
+  private overNow: string = '';
+  private downX: number = 0;
+  private downY: number = 0;
+  private x: number = 0;
+  private y: number = 0;
+  private scrolls: number = -1;
+  // the page's corner in its window
+  private pageAt: number[] = [0, 0];
 
   aboutToAppear(): void {
-    this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.Context, Writer.APP);
-    this.read();
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const store = SettingsStore.of(context, Writer.APP);
+    this.store = store;
+    this.s = store.read();
+    this.mine = this.s.toolbar;
+    const text = (path: string): string =>
+      util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(`scene/${path}`));
+    try {
+      const raw = JSON.parse(text('youmo-engine-icons.json')) as Record<string, IconData>;
+      Object.keys(raw).forEach((k: string) => this.icons.set(k, raw[k]));
+      const drawn = new ThemeShelf(new SystemThemes(() => store), false).of(this.s, context.config.colorMode === 0);
+      const own = drawn.dir.length > 0;
+      const theme = new SceneTheme(own ? fileIo.readTextSync(`${drawn.dir}/theme.xml`) : text(`${drawn.name}.xml`), drawn.dark, {}, {},
+        own ? drawn.dir : undefined);
+      const look = theme.barLook();
+      const colors = theme.colors();
+      this.barGround = css(theme.barBase()?.color ?? colors['background'] ?? 0);
+      this.barInk = css(look?.icon ?? colors['altKeyText'] ?? 0xFF808080);
+    } catch (e) {
+      hilog.error(0x5970, 'youmo', 'toolbar page: %{public}s', (e as Error).message);
+    }
   }
 
-  // the keyboard may have pinned or taken off a button meanwhile
+  // the keyboard may have moved a button meanwhile
   onPageShow(): void {
-    this.read();
+    TouchGuide.look();
+    this.fresh();
+    this.lay();
   }
 
-  private read(): void {
+  onPageHide(): void {
+    this.letGo();
+  }
+
+  aboutToDisappear(): void {
+    this.letGo();
+  }
+
+  onBackPress(): boolean {
+    return this.closeMenu();
+  }
+
+  private closeMenu(): boolean {
+    const open = this.menuOf.length > 0;
+    this.menuOf = '';
+    return open;
+  }
+
+  // the setting as it is now; another value is the keyboard's (a split screen), and an undo here would put that back too
+  private fresh(): void {
     this.s = this.store?.read() ?? this.s;
-    this.rows = toolbarRows(this.s.toolbar, BAR_WORKS).map((r: BarPageRow) => new BarRow(r.key, r.shown));
-    this.layBar();
-  }
-
-  private write(key: string, value: string | boolean): void {
-    // settings not read are not written over
-    if (!this.s.appOk) {
-      return;
+    if (this.s.toolbar !== this.mine) {
+      this.mine = this.s.toolbar;
+      this.undos = [];
+      this.closeMenu();
+      this.idle();
     }
-    this.store?.put(key, value).catch((e: Error) => {
-      hilog.error(0x5970, 'youmo', 'toolbar: %{public}s', e.message);
-      this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
-    });
-    this.read();
   }
 
-  // [change] of the rows as they are now: in split screen the keyboard pins a button with no onPageShow here, and the
-  // rows shown would write over that
-  private change(change: (rows: BarRow[]) => BarRow[]): void {
-    this.read();
-    const rows = change(this.rows);
-    if (rows === this.rows) {
-      return;
-    }
-    const page = rows.map((r: BarRow): BarPageRow => ({ key: r.key, shown: r.shown }));
-    this.write(TOOLBAR_BUTTONS, toolbarArranged(this.s.toolbar, BAR_WORKS, page));
+  private row(): number {
+    return Math.round(this.wide);
   }
 
-  private layBar(): void {
+  private pageOf(stored: string, row: number = this.row()): BarPage {
+    return barPage(stored, BAR_WORKS, row, BAR_BUTTON, this.menuKey);
+  }
+
+  private lay(): void {
     if (this.wide <= 0) {
       return;
     }
-    const wide = Math.round(this.wide);
-    const bar = toolbarSlots(this.s.toolbar, BAR_WORKS, wide, BAR_BUTTON, 0, !this.s.toolbarExpand);
-    this.fits = barFits(this.s.toolbar, BAR_WORKS, wide, BAR_BUTTON, bar.menu);
-    this.bar = bar;
+    this.menuKey = barMenuShown(this.s.toolbarExpand, TouchGuide.on());
+    this.before = this.pageOf(this.mine);
+    this.page = this.held.length > 0 && this.drop.moved !== null ? this.pageOf(this.drop.moved.stored) : this.before;
+    try {
+      const d = display.getDefaultDisplaySync();
+      this.turned = keysOf(this.pageOf(this.mine, Math.round(this.getUIContext().px2vp(Math.max(d.width, d.height)))).toolbar);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'toolbar page: %{public}s', (e as Error).message);
+    }
   }
 
-  @Builder
-  chip(text: string, shrink: number = 0) {
-    // names are wider than the bar's icons: the expanded ones cut short rather than past the edge
-    Text(text).fontSize(11).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).flexShrink(shrink)
-      .padding({ left: 4, right: 4, top: 6, bottom: 6 }).borderRadius(4).backgroundColor(SOFT)
+  private idle(): void {
+    this.said = HINT;
+    this.strong = false;
+    this.wrong = false;
   }
 
-  // the bar folded and expanded, ⋯ among the toolbar's slots where it has more than they hold
-  @Builder
-  preview() {
-    Column({ space: 4 }) {
-      ForEach(this.bar === undefined ? [] : [false, true], (open: boolean) => {
-        Row({ space: 4 }) {
-          if (this.bar?.menu) {
-            this.chip(open ? '⌃' : '⌄')
-          }
-          ForEach(this.bar?.left ?? [], (b: BarButton) => this.chip(BAR_NAMES.get(b.key) ?? b.key), (b: BarButton) => `l${b.key}`)
-          if (open) {
-            ForEach(this.bar?.toolbar ?? [], (b: BarButton) => {
-              if (b.key === 'more') {
-                this.chip('⋯')
-              } else {
-                this.chip(BAR_NAMES.get(b.key) ?? b.key, 1)
-              }
-            }, (b: BarButton) => `t${b.key}`)
-          }
-          Blank()
-          ForEach(this.bar?.pinned ?? [], (b: BarButton) => this.chip(BAR_NAMES.get(b.key) ?? b.key), (b: BarButton) => `r${b.key}`)
+  private say(words: string, wrong: boolean = false): void {
+    this.said = words;
+    this.strong = !wrong;
+    this.wrong = wrong;
+    TouchGuide.announce(words);
+  }
+
+  private put(stored: string, expand: boolean | undefined): void {
+    const failed = (e: Error) => {
+      hilog.error(0x5970, 'youmo', 'toolbar: %{public}s', e.message);
+      this.say(`没能保存：${e.message}`, true);
+    };
+    this.mine = stored;
+    this.store?.put(TOOLBAR_BUTTONS, stored).catch(failed);
+    if (expand !== undefined) {
+      this.store?.put(TOOLBAR_EXPAND, expand).catch(failed);
+    }
+    this.s = this.store?.read() ?? this.s;
+    this.lay();
+  }
+
+  private save(stored: string, expand?: boolean): void {
+    // settings not read are not written over
+    if (!this.s.appOk || stored === this.mine && (expand === undefined || expand === this.s.toolbarExpand)) {
+      return;
+    }
+    this.undos = this.undos.concat([new Before(this.mine, expand === undefined ? undefined : this.s.toolbarExpand)]);
+    this.put(stored, expand);
+  }
+
+  private undo(): void {
+    this.fresh();
+    const last = this.undos[this.undos.length - 1];
+    if (last === undefined) {
+      return;
+    }
+    this.undos = this.undos.slice(0, -1);
+    this.put(last.stored, last.expand);
+    this.say('已撤销');
+  }
+
+  private reset(): void {
+    this.fresh();
+    this.save('', true);
+    this.say('已恢复默认');
+  }
+
+  // the tap menu
+
+  private tapped(key: string): void {
+    this.fresh();
+    this.menu = barMenu(this.mine, BAR_WORKS, key, this.row(), BAR_BUTTON, this.menuKey, 0);
+    if (this.menu === null || !this.s.appOk) {
+      return;
+    }
+    this.menuOf = key;
+    this.placeMenu();
+  }
+
+  // under the button where there is room, else over it, else where all of it is on the screen
+  private placeMenu(): void {
+    const at = this.boxOf(`toolbar-${this.menuOf}`);
+    const m = this.menu;
+    if (at === undefined || m === null) {
+      return;
+    }
+    const font = this.getUIContext().fp2px(1) / this.getUIContext().vp2px(1);
+    const lines = (m.places.length + 1 + (this.onBar(m) ? 1 : 0)) * MENU_LINE * Math.max(1, font) + 24;
+    const under = at[1] + at[3] + 8;
+    const over = at[1] - 8 - lines;
+    this.menuX = Math.max(12, Math.min(this.wide - MENU_WIDE - 12, at[0] + at[2] / 2 - MENU_WIDE / 2));
+    this.menuY = under + lines + 12 <= this.high ? under : over >= 12 ? over : Math.max(0, this.high - lines - 12);
+  }
+
+  private onBar(m: BarMenu): boolean {
+    return m.here === 'left' || m.here === 'right' || m.here === 'toolbar';
+  }
+
+  private chosen(place: string): void {
+    const key = this.menuOf;
+    this.closeMenu();
+    const moved = barMoved(this.mine, BAR_WORKS, key, place, undefined, this.row(), BAR_BUTTON, this.menuKey, 0);
+    if (moved === null) {
+      this.say('两边满了，先拿一个下来', true);
+      return;
+    }
+    this.save(moved.stored);
+    this.say(barMovedSaid(key, place, moved.displaced, true));
+  }
+
+  // the menu stays: a button goes several steps
+  private stepped(right: boolean): void {
+    const key = this.menuOf;
+    const moved = barStepped(this.mine, BAR_WORKS, key, right, this.row(), BAR_BUTTON, this.menuKey);
+    if (moved === null) {
+      return;
+    }
+    this.save(moved.stored);
+    this.say(barSteppedSaid(key, right, moved.displaced));
+    this.menu = barMenu(this.mine, BAR_WORKS, key, this.row(), BAR_BUTTON, this.menuKey, 0);
+  }
+
+  // the finger: followed on the page itself, for the button under it is laid anew as it moves
+
+  // x, y, width, height in vp of the page's own
+  private boxOf(id: string): number[] | undefined {
+    try {
+      const ui = this.getUIContext();
+      const at = ui.getComponentUtils().getRectangleById(id);
+      const mine = ui.getComponentUtils().getRectangleById('toolbar-page');
+      return [ui.px2vp(at.windowOffset.x - mine.windowOffset.x), ui.px2vp(at.windowOffset.y - mine.windowOffset.y),
+        ui.px2vp(at.size.width), ui.px2vp(at.size.height)];
+    } catch (e) {
+      // not laid out: getRectangleById throws for what is gone
+      return undefined;
+    }
+  }
+
+  private touched(e: TouchEvent): void {
+    const t = e.touches[0] ?? e.changedTouches[0];
+    if (t === undefined) {
+      return;
+    }
+    this.x = t.windowX - this.pageAt[0];
+    this.y = t.windowY - this.pageAt[1];
+    if (e.type === TouchType.Down && e.touches.length === 1) {
+      this.downX = this.x;
+      this.downY = this.y;
+    } else if (e.type === TouchType.Move) {
+      if (this.held.length > 0) {
+        this.follow();
+      } else if (this.under.length > 0 && Math.max(Math.abs(this.x - this.downX), Math.abs(this.y - this.downY)) > SLOP) {
+        if (this.underOnBar) {
+          this.lift();
+        } else {
+          this.under = '';
         }
-        .width('100%')
-      }, (open: boolean) => `${open}:${this.s.toolbar}:${this.s.toolbarExpand}:${this.wide}`)
-      if (!this.fits) {
-        Text('栏太窄，放不下').fontSize(13).fontColor(RED)
+      }
+    } else if (e.type === TouchType.Up) {
+      this.end(true);
+    } else if (e.type === TouchType.Cancel) {
+      this.end(false);
+    }
+  }
+
+  private lift(): void {
+    if (this.under.length === 0 || this.held.length > 0 || !this.s.appOk) {
+      return;
+    }
+    this.fresh();
+    this.held = this.under;
+    this.overNow = 'none yet';
+    this.follow();
+    this.scrolls = setInterval(() => this.scrollAtEdge(), SCROLL_MS);
+  }
+
+  private follow(): void {
+    this.tileX = Math.max(0, Math.min(this.wide - TILE, this.x - TILE / 2));
+    this.tileY = Math.max(0, this.y - TILE_OVER - TILE / 2);
+    this.would(this.over());
+  }
+
+  // a bar takes its heading and the line under it too: the finger hides less of it from there
+  private over(): Over {
+    const list = this.boxOf('toolbar-scroll');
+    const open = this.boxOf('toolbar-open');
+    const line = this.boxOf('toolbar-line');
+    const hidden = this.boxOf('toolbar-hidden');
+    if (list === undefined || open === undefined || line === undefined || hidden === undefined) {
+      return new Over('');
+    }
+    const along = this.wide > 0 ? this.x / this.wide : 0;
+    const top = this.boxOf('toolbar-shut')?.[1] ?? 0;
+    const headingHigh = this.compact() ? 0 : top - (this.boxOf('toolbar-heading-shut')?.[1] ?? top);
+    if (this.y < top - headingHigh || this.y >= list[1] + list[3]) {
+      return new Over('');
+    }
+    if (this.y < open[1] - headingHigh) {
+      return new Over('shut', along);
+    }
+    if (this.y < line[1] + line[3]) {
+      return new Over('open', along);
+    }
+    return new Over(this.y < Math.max(hidden[1], list[1]) ? 'panel' : 'hidden');
+  }
+
+  private would(over: Over): void {
+    const id = over.on === 'shut' || over.on === 'open' ? `${over.on}:${over.x}` : over.on;
+    if (id === this.overNow) {
+      return;
+    }
+    this.overNow = id;
+    const key = this.held;
+    const row = this.row();
+    let to: BarHeld | null = null;
+    if (over.on === 'shut' || over.on === 'open') {
+      to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
+    } else if (over.on === 'panel' && !keysOf(this.before.overflow.concat(this.before.panel)).includes(key) ||
+      over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
+      to = { place: over.on, at: -1 };
+    }
+    // let go in the panel it came out of, it was not moved
+    if (to === null) {
+      this.drop = new Drop('', null);
+      this.said = '松手放回原处';
+    } else {
+      const moved = barMoved(this.mine, BAR_WORKS, key, to.place, to.at < 0 ? undefined : to.at, row, BAR_BUTTON, this.menuKey, 0);
+      this.drop = new Drop(to.place, moved);
+      this.said = moved === null ? '两边满了，先拿一个下来' : to.place === 'panel' ? '松手放回面板' :
+        to.place === 'hidden' ? '松手就藏起来，只在这一页看得到' :
+          moved.displaced.length === 0 ? '放在这里' : `放在这里，${barNames(moved.displaced)}会挪到面板`;
+    }
+    this.wrong = to !== null && this.drop.moved === null;
+    this.strong = !this.wrong;
+    this.page = this.drop.moved === null ? this.before : this.pageOf(this.drop.moved.stored);
+  }
+
+  private scrollAtEdge(): void {
+    const list = this.boxOf('toolbar-scroll');
+    if (this.held.length === 0 || list === undefined) {
+      return;
+    }
+    const bottom = list[1] + list[3];
+    const by = this.y > bottom - EDGE && this.y < bottom ? SCROLL_BY : this.y > list[1] && this.y < list[1] + EDGE ? -SCROLL_BY : 0;
+    if (by !== 0) {
+      this.scroller.scrollBy(0, by);
+      this.follow();
+    }
+  }
+
+  private end(dropped: boolean): void {
+    const key = this.held;
+    const drop = this.drop;
+    this.letGo();
+    if (key.length === 0) {
+      return;
+    }
+    if (!dropped || drop.moved === null || drop.moved.stored === this.mine) {
+      this.idle();
+      return;
+    }
+    this.save(drop.moved.stored);
+    this.say(barMovedSaid(key, drop.place, drop.moved.displaced, true));
+  }
+
+  // the button stays where it was
+  private letGo(): void {
+    this.under = '';
+    if (this.scrolls >= 0) {
+      clearInterval(this.scrolls);
+      this.scrolls = -1;
+    }
+    if (this.held.length > 0) {
+      this.held = '';
+      this.drop = new Drop('', null);
+      this.page = this.before;
+      this.idle();
+    }
+  }
+
+  // what is drawn
+
+  private compact(): boolean {
+    return this.high > 0 && this.high < COMPACT && this.wide > this.high;
+  }
+
+  private large(): number {
+    return Math.max(1, this.getUIContext().fp2px(1) / this.getUIContext().vp2px(1));
+  }
+
+  // little height left for the panel: the switch scrolls with it
+  private short(): boolean {
+    return this.high > 0 && this.high / this.large() < SHORT;
+  }
+
+  private icon(key: string): IconData | undefined {
+    const all = [this.before.left, this.before.toolbar, this.before.pinned, this.before.overflow, this.before.panel, this.before.hidden];
+    for (const some of all) {
+      const b = some.find((b: BarButton) => b.key === key);
+      if (b !== undefined) {
+        return this.icons.get(b.icon);
       }
     }
+    return undefined;
+  }
+
+  private slots(buttons: BarButton[], mine: boolean): Slot[] {
+    return buttons.map((b: BarButton) => b.key === MORE ? new Slot('fixed', MORE) : b.key === this.held && mine ? new Slot('gap', b.key) :
+      new Slot('button', b.key, mine)).filter((s: Slot) => !(s.kind === 'button' && s.key === this.held));
+  }
+
+  private start(open: boolean): Slot[] {
+    const bare = keysOf(this.page.toolbar).filter((k: string) => k !== MORE).length === 0;
+    const arrow = this.menuKey ? [new Slot('fixed', bare ? MORE : 'menu')] : [];
+    const middle = open && !(bare && this.menuKey) ? this.slots(this.page.toolbar, true) : [];
+    return arrow.concat(this.slots(this.page.left, !open), middle);
+  }
+
+  private cells(now: BarButton[], was: BarButton[], place: string): Cell[] {
+    const out = now.map((b: BarButton) => new Cell(b.key,
+      b.key === this.held ? (this.drop.place === place ? 'to' : 'from') : this.drop.moved?.displaced.includes(b.key) && this.held.length > 0 ? 'made' : ''));
+    if (this.held.length > 0 && !keysOf(now).includes(this.held) && keysOf(was).includes(this.held)) {
+      const came = keysOf(now).filter((k: string) => !keysOf(was).includes(k)).length;
+      out.splice(Math.min(out.length, keysOf(was).indexOf(this.held) + came), 0, new Cell(this.held, 'from'));
+    }
+    return out;
+  }
+
+  // 「剪贴板，展开后显示，第 4 个，共 4 个」
+  private placeSaid(key: string): string {
+    const p = this.page;
+    const places: Map<string, BarButton[]> = new Map([
+      ['左边', p.left], ['右边', p.pinned], ['展开后显示', p.toolbar.filter((b: BarButton) => b.key !== MORE)],
+      ['在面板里', p.overflow.concat(p.panel)], ['已隐藏', p.hidden]
+    ]);
+    let said = barName(key);
+    places.forEach((all: BarButton[], place: string) => {
+      const at = keysOf(all).indexOf(key);
+      if (at >= 0) {
+        said = `${barName(key)}，${place}，第 ${at + 1} 个，共 ${all.length} 个`;
+      }
+    });
+    return said;
+  }
+
+  @Builder
+  heading(title: string, note: string, id: string) {
+    Text() {
+      Span(title).fontWeight(FontWeight.Bold).fontColor(TEXT)
+      Span(`  ${note}`).fontSize(13).fontColor(GREY)
+    }
+    .fontSize(15)
     .width('100%')
-    .id('toolbar-preview')
+    .padding({ left: 16, right: 16, top: 10, bottom: 8 })
+    .accessibilityRole(AccessibilityRoleType.TITLE)
+    .id(id)
+  }
+
+  @Builder
+  slot(s: Slot, open: boolean) {
+    if (s.kind === 'gap') {
+      Row().width(this.page.cell).height('90%').borderRadius(10)
+        .border({ width: 2, color: BLUE, style: BorderStyle.Dashed, radius: 10 }).backgroundColor(SOFT)
+    } else {
+      Stack() {
+        BarIcon({ icon: this.icons.get(s.key === MORE ? MORE : s.key === 'menu' ? menuIcon(false) : '') ?? this.icon(s.key), color: this.barInk })
+      }
+      .width(this.page.cell)
+      .height('100%')
+      .opacity(s.kind === 'fixed' || !s.mine ? 0.45 : 1)
+      .accessibilityGroup(true)
+      .accessibilityLevel(s.mine ? 'yes' : 'no')
+      .accessibilityText(s.kind === 'fixed' ? `${s.key === MORE ? '更多' : '展开工具栏'}，固定在这里` : this.placeSaid(s.key))
+      .accessibilityDescription(s.kind === 'fixed' ? '' : '选位置')
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down && s.kind === 'button') {
+          this.under = s.key;
+          this.underOnBar = true;
+        }
+      })
+      .onClick(() => {
+        if (s.kind === 'fixed') {
+          this.say('固定在这里');
+        } else {
+          this.tapped(s.key);
+        }
+      })
+      .id(s.kind === 'fixed' || !s.mine ? `toolbar-${open ? 'open' : 'shut'}-${s.key}` : `toolbar-${s.key}`)
+    }
+  }
+
+  @Builder
+  zone(words: string, wrong: boolean = false) {
+    Text(words).fontSize(13).maxLines(1).textAlign(TextAlign.Center).fontColor(wrong ? RED : BLUE).layoutWeight(1).height('90%')
+      .border({ width: 1, color: wrong ? RED : BLUE, style: BorderStyle.Dashed, radius: 10 })
+  }
+
+  @Builder
+  bar(open: boolean) {
+    Row() {
+      ForEach(this.start(open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
+      if (!open && this.held.length > 0 && this.wrong) {
+        this.zone('满了', true)
+      } else if (!open && this.held.length > 0) {
+        this.zone('放左边')
+        this.zone('放右边')
+      } else if (open && this.start(true).filter((s: Slot) => s.key !== 'menu' && s.key !== MORE && s.mine).length === 0) {
+        Text('拖一个进来').fontSize(13).fontColor(this.barInk).textAlign(TextAlign.Center).layoutWeight(1)
+      } else if (this.compact()) {
+        Text(open ? '展开后' : '平时').fontSize(13).fontColor(this.barInk).textAlign(TextAlign.Center).maxLines(1).layoutWeight(1)
+      } else {
+        Blank()
+      }
+      ForEach(this.slots(this.page.pinned, !open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
+    }
+    .width('100%')
+    .height(BAR_BUTTON + 4)
+    .backgroundColor(this.barGround)
+    .id(open ? 'toolbar-open' : 'toolbar-shut')
+  }
+
+  @Builder
+  grid(cells: Cell[], panel: boolean) {
+    Flex({ wrap: FlexWrap.Wrap }) {
+      ForEach(cells, (c: Cell) => {
+        Column({ space: 6 }) {
+          Stack() {
+            BarIcon({ icon: this.icon(c.key), color: this.s.appOk ? this.ink() : '' })
+          }
+          .width(BAR_BUTTON)
+          .height(BAR_BUTTON)
+          .borderRadius(BAR_BUTTON / 2)
+          .backgroundColor(c.kind === 'from' ? Color.Transparent : SOFT)
+          .border({
+            width: c.kind.length > 0 ? 2 : 0, color: c.kind === 'from' ? GREY : BLUE, radius: BAR_BUTTON / 2,
+            style: c.kind === 'made' ? BorderStyle.Solid : BorderStyle.Dashed
+          })
+          .opacity(c.kind === 'from' || c.kind === 'to' ? 0.4 : 1)
+          Text(barName(c.key)).fontSize(12).fontColor(TEXT).textAlign(TextAlign.Center).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (panel && this.held.length === 0 && this.turned.includes(c.key) && keysOf(this.page.overflow).includes(c.key)) {
+            Text('横屏在栏上').fontSize(10).fontColor(BLUE)
+          }
+        }
+        .width(this.large() >= 1.75 ? '50%' : this.large() >= 1.3 ? '33.3%' : '25%')
+        .padding({ top: 10, bottom: 10, left: 4, right: 4 })
+        .accessibilityGroup(true)
+        .accessibilityText(this.placeSaid(c.key))
+        .accessibilityDescription('选位置')
+        .onTouch((e: TouchEvent) => {
+          if (e.type === TouchType.Down) {
+            this.under = c.key;
+            this.underOnBar = false;
+          }
+        })
+        .onClick(() => this.tapped(c.key))
+        .id(`toolbar-${c.key}`)
+      }, (c: Cell) => `${c.key}:${c.kind}:${this.page.overflow.length}`)
+    }
+    .width('100%')
+    .padding({ left: 8, right: 8 })
+  }
+
+  private ink(): string {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    return context.config.colorMode === 0 ? '#E6FFFFFF' : '#E6000000';
+  }
+
+  @Builder
+  expandRow() {
+    Row({ space: 12 }) {
+      Column({ space: 2 }) {
+        Text('显示展开按钮').fontSize(15).fontColor(TEXT)
+        Text('关掉后，在栏上横滑来展开').fontSize(13).fontColor(GREY)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
+        .accessibilityText('显示展开按钮')
+        .onChange((on: boolean) => {
+          if (on !== this.s.toolbarExpand) {
+            this.fresh();
+            this.put(this.mine, on);
+          }
+        })
+        .id('toolbar-expand-button')
+    }
+    .width('100%')
+    .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+    .id('toolbar-footer')
+  }
+
+  @Builder
+  placeMenuCard(m: BarMenu) {
+    Scroll() {
+      Column() {
+        Row({ space: 16 }) {
+          BarIcon({ icon: this.icon(this.menuOf), color: this.ink() })
+          Column() {
+            Text(barName(this.menuOf)).fontSize(15).fontWeight(FontWeight.Bold).fontColor(TEXT).id('toolbar-menu-title')
+            if (BAR_NOTES.has(this.menuOf)) {
+              Text(BAR_NOTES.get(this.menuOf)).fontSize(12).fontColor(GREY)
+            }
+          }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+        }.width('100%').constraintSize({ minHeight: MENU_LINE }).padding({ left: 16, right: 16, top: 8, bottom: 8 })
+        if (this.onBar(m)) {
+          Row({ space: 8 }) {
+            Button('← 往左挪').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toLeft)
+              .accessibilityText('往左挪').onClick(() => this.stepped(false)).id('toolbar-step-left')
+            Button('往右挪 →').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toRight)
+              .accessibilityText('往右挪').onClick(() => this.stepped(true)).id('toolbar-step-right')
+          }.width('100%').padding({ left: 12, right: 12, bottom: 8 })
+        }
+        Divider().color(LINE)
+        ForEach(m.places, (p: BarPlace) => {
+          Row({ space: 16 }) {
+            Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === m.here ? 1 : 0).accessibilityLevel('no')
+            Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === m.here ? BLUE : TEXT).layoutWeight(1)
+            Text(!p.fits ? '满了' : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
+          }
+          .width('100%')
+          .constraintSize({ minHeight: MENU_LINE })
+          .padding({ left: 16, right: 16 })
+          .opacity(p.fits ? 1 : 0.4)
+          .enabled(p.fits)
+          .accessibilityGroup(true)
+          .accessibilitySelected(p.place === m.here)
+          .onClick(() => {
+            if (p.place === m.here) {
+              this.closeMenu();
+            } else {
+              this.chosen(p.place);
+            }
+          })
+          .id(`toolbar-to-${p.place}`)
+        }, (p: BarPlace) => `${p.place}:${p.fits}:${p.place === m.here}`)
+      }
+    }
+    .width(MENU_WIDE)
+    .constraintSize({ maxHeight: '100%' })
+    .borderRadius(12)
+    .backgroundColor(CARD_FILL)
+    .shadow(ShadowStyle.OUTER_DEFAULT_LG)
+    .position({ x: this.menuX, y: this.menuY })
+    .id('toolbar-menu')
   }
 
   build() {
-    Column() {
-      PageBar({ title: '工具栏按钮' })
-      Scroll() {
-        Column() {
-          if (!this.s.appOk) {
-            Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
+    Stack({ alignContent: Alignment.TopStart }) {
+      Column() {
+        PageBar({
+          title: '工具栏按钮', onBack: () => this.closeMenu(), end: () => {
+            this.resetButton()
           }
-          this.preview()
-          Row({ space: 8 }) {
-            Text('显示展开按钮').fontSize(16).layoutWeight(1)
-            Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
-              .onChange((on: boolean) => {
-                if (on !== this.s.toolbarExpand) {
-                  this.write(TOOLBAR_EXPAND, on);
-                }
-              })
-              .id('toolbar-expand-button')
+        })
+        if (!this.s.appOk) {
+          Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED).padding({ left: 16, right: 16 })
+        }
+        if (!this.compact()) {
+          this.heading('平时', '一直在栏上', 'toolbar-heading-shut')
+        }
+        this.bar(false)
+        if (this.compact()) {
+          Blank().height(4)
+        } else {
+          this.heading('展开后', this.menuKey ? '点最左边的箭头才出来' : '在栏上横滑才出来', 'toolbar-heading-open')
+        }
+        this.bar(true)
+        Row() {
+          Text(this.said).fontSize(14).fontWeight(this.strong || this.wrong ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.wrong ? RED : this.strong ? BLUE : GREY).layoutWeight(1).id('toolbar-said')
+          if (this.undos.length > 0 && this.held.length === 0) {
+            Button('撤销').height(32).fontSize(14).buttonStyle(ButtonStyleMode.TEXTUAL).onClick(() => this.undo()).id('toolbar-undo')
           }
-          .width('100%')
-          .height(52)
-          .margin({ top: 8 })
-          Text('关掉后，在候选栏空白处横滑，在字母键上两指下滑（手势没改过时），或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示。')
-            .fontSize(13)
-            .fontColor(GREY)
-          Text('上下移动排顺序、换位置，选显示哪些。在键盘上长按展开栏里的按钮，也能固定到左右两侧。')
-            .fontSize(13)
-            .fontColor(GREY)
-            .margin({ top: 12, bottom: 8 })
-          ForEach(this.rows, (r: BarRow, i: number) => {
-            Row({ space: 8 }) {
-              if (heading(r.key)) {
-                Text(BAR_HEADINGS.get(r.key) ?? r.key).fontSize(14).fontWeight(FontWeight.Bold).fontColor(BLUE).layoutWeight(1)
-                  .id(`toolbar-heading-${r.key.substring(1)}`)
-              } else {
-                Text(BAR_NAMES.get(r.key) ?? r.key).fontSize(16).layoutWeight(1)
-                Button('↑').height(32).buttonStyle(ButtonStyleMode.NORMAL).enabled(i > 1)
-                  .onClick(() => this.change((rows: BarRow[]) => movedBy(rows, r.key, -1)))
-                  .id(`toolbar-up-${r.key}`)
-                Button('↓').height(32).buttonStyle(ButtonStyleMode.NORMAL).enabled(i < this.rows.length - 1)
-                  .onClick(() => this.change((rows: BarRow[]) => movedBy(rows, r.key, 1)))
-                  .id(`toolbar-down-${r.key}`)
-                Toggle({ type: ToggleType.Switch, isOn: r.shown })
-                  .onChange((on: boolean) => {
-                    if (on !== r.shown) {
-                      this.change((rows: BarRow[]) => rows.map((o: BarRow) => o.key === r.key ? new BarRow(o.key, on) : o));
-                    }
-                  })
-                  .id(`toolbar-shown-${r.key}`)
-              }
+        }
+        .width('100%')
+        .constraintSize({ minHeight: this.compact() ? 36 : 48 })
+        .padding({ left: 16, right: 8 })
+        .id('toolbar-line')
+        Divider().color(LINE)
+        Scroll(this.scroller) {
+          Column() {
+            this.heading('⋯ 面板', '不在栏上的都在这里', 'toolbar-heading-panel')
+            this.grid(this.cells(this.page.overflow.concat(this.page.panel), this.before.overflow.concat(this.before.panel), 'panel'), true)
+            Divider().color(LINE)
+            Row() {
+              Text() {
+                Span(`已隐藏（${this.page.hidden.length}）`).fontColor(TEXT)
+                Span('  键盘上都不出现').fontSize(13).fontColor(GREY)
+              }.fontSize(15).layoutWeight(1)
+              Text(this.hiddenOpen ? '⌃' : '⌄').fontSize(18).fontColor(GREY)
             }
             .width('100%')
-            .height(52)
-          }, (r: BarRow, i: number) => `${i}:${r.key}:${r.shown}`)
-          Button('恢复默认').buttonStyle(ButtonStyleMode.NORMAL).margin({ top: 12 }).onClick(() => this.write(TOOLBAR_BUTTONS, '')).id('toolbar-default')
+            .constraintSize({ minHeight: 52 })
+            .padding({ left: 16, right: 16 })
+            .border({ width: this.held.length > 0 && this.drop.place === 'hidden' ? 2 : 0, color: BLUE, style: BorderStyle.Dashed, radius: 14 })
+            .accessibilityGroup(true)
+            .accessibilityText(`已隐藏（${this.page.hidden.length}），键盘上都不出现，${this.hiddenOpen ? '已展开' : '已收起'}`)
+            .onClick(() => {
+              this.hiddenOpen = !this.hiddenOpen;
+            })
+            .id('toolbar-hidden')
+            if (this.hiddenOpen) {
+              this.grid(this.cells(this.page.hidden, this.before.hidden, 'hidden'), false)
+            }
+            if (this.short()) {
+              Divider().color(LINE)
+              this.expandRow()
+            }
+          }
+          .width('100%')
         }
-        .alignItems(HorizontalAlign.Start)
-        .padding(24)
         .width('100%')
+        .layoutWeight(1)
+        .align(Alignment.Top)
+        .id('toolbar-scroll')
+        if (!this.short()) {
+          Divider().color(LINE)
+          this.expandRow()
+        }
       }
       .width('100%')
-      .layoutWeight(1)
-      .constraintSize({ maxWidth: MAX_WIDTH })
-      .align(Alignment.Top)
-      .id('toolbar-scroll')
-      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-      .backgroundColor($r('sys.color.background_primary'))
+      .height('100%')
+      .accessibilityLevel(this.menuOf.length > 0 ? 'no-hide-descendants' : 'auto')
+
+      if (this.held.length > 0) {
+        Stack() {
+          BarIcon({ icon: this.icon(this.held), color: '#FFFFFFFF' })
+        }
+        .width(TILE)
+        .height(TILE)
+        .borderRadius(14)
+        .backgroundColor(BLUE)
+        .shadow(ShadowStyle.OUTER_DEFAULT_MD)
+        .position({ x: this.tileX, y: this.tileY })
+        .hitTestBehavior(HitTestMode.None)
+      }
+      if (this.menuOf.length > 0 && this.menu !== null) {
+        Column().width('100%').height('100%').backgroundColor('#33000000').accessibilityLevel('no').onClick(() => this.closeMenu()).id('toolbar-menu-away')
+        this.placeMenuCard(this.menu)
+      }
     }
     .width('100%')
     .height('100%')
+    .onTouch((e: TouchEvent) => this.touched(e))
+    // a hold wins over the list's scroll and the tap; a move first is the list's
+    .priorityGesture(LongPressGesture({ fingers: 1, repeat: false, duration: HOLD_MS }).onAction(() => this.lift()))
     .onAreaChange((_old: Area, now: Area) => {
-      // the keyboard's bar is as wide as the screen, which this page fills where its list does not
-      this.wide = now.width as number;
-      this.layBar();
+      const wide = now.width as number;
+      const high = now.height as number;
+      // turned with a button held: it stays where it was
+      if (this.wide > 0 && wide !== this.wide) {
+        this.letGo();
+        this.closeMenu();
+      }
+      this.wide = wide;
+      this.high = high;
+      this.pageAt = [now.globalPosition.x as number, now.globalPosition.y as number];
+      this.lay();
     })
-    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
+    .id('toolbar-page')
+  }
+
+  @Builder
+  resetButton() {
+    Button('恢复默认').height(36).fontSize(14).buttonStyle(ButtonStyleMode.TEXTUAL).onClick(() => this.reset()).id('toolbar-default')
   }
 }

@@ -1,0 +1,224 @@
+import Foundation
+
+/// 工具栏按钮's state: the stored list, what a held button would do, the undo. The places are the board crate's.
+final class ToolbarEdit: ObservableObject {
+    /// Where the finger holding a button is; [x] of the way along a bar.
+    enum Over: Equatable {
+        case bar(open: Bool, x: Double), panel, hidden, nowhere
+    }
+
+    /// [moved] nil: refused, the bar has no room there.
+    struct Drop: Equatable {
+        var place: String
+        var moved: BarMoved?
+    }
+
+    enum Tone { case hint, said, refused }
+
+    /// [expand] nil: it was not touched.
+    private struct Before {
+        let stored: String
+        let expand: Bool?
+    }
+
+    static let button: Int32 = 44
+    static let hint = "按住拖到想放的地方，或点一下选位置"
+    static let full = "两边满了，先拿一个下来"
+
+    @Published private(set) var stored = ""
+    @Published private(set) var expand = true
+    @Published private(set) var held: String?
+    /// Nil over nothing, or over where it already is.
+    @Published private(set) var drop: Drop?
+    @Published private(set) var line = ToolbarEdit.hint
+    @Published private(set) var tone = Tone.hint
+    @Published private(set) var row: Int32 = 0
+    @Published var screenReader = false
+    @Published private var undos: [Before] = []
+
+    private let settings: UserDefaults?
+    private let works: [String]
+    private var over: Over?
+    /// Read out as it is said.
+    var announce: (String) -> Void = { _ in }
+
+    init(_ settings: UserDefaults? = Shared.settings, works: [String] = ToolbarWorks.names.map(\.key)) {
+        self.settings = settings
+        self.works = works
+        read()
+    }
+
+    var menuKey: Bool { barMenuShown(setting: expand, screenReader: screenReader) }
+    var canUndo: Bool { !undos.isEmpty && held == nil }
+
+    /// As it is, or with the held button let go where it is.
+    var page: BarPage { page(drop?.moved?.stored ?? stored) }
+    var before: BarPage { page(stored) }
+
+    private func page(_ stored: String, row: Int32? = nil) -> BarPage {
+        barPage(stored: stored, works: works, row: row ?? self.row, preferred: Self.button, menu: menuKey)
+    }
+
+    /// Those on the bar [row] wide.
+    func onBar(row: Int32) -> Set<String> { Set(page(stored, row: row).toolbar.map(\.key)) }
+
+    private func read() {
+        stored = settings?.string(forKey: ToolbarWorks.key) ?? ""
+        expand = settings?.object(forKey: ToolbarWorks.expandKey) as? Bool ?? true
+    }
+
+    /// The keyboard moved a button beside the page: an undo here would put that back too.
+    func refresh() {
+        let was = stored
+        read()
+        guard stored != was else { return }
+        undos = []
+        letGo()
+        idle()
+    }
+
+    /// Another width, the phone turned with a button held: it stays where it was.
+    func laid(_ row: Int32) {
+        guard row != self.row else { return }
+        letGo()
+        self.row = row
+    }
+
+    private func idle() {
+        line = Self.hint
+        tone = .hint
+    }
+
+    func say(_ words: String, _ tone: Tone = .said) {
+        line = words
+        self.tone = tone
+        announce(words)
+    }
+
+    private func save(_ now: String, expand on: Bool? = nil) {
+        guard now != stored || (on != nil && on != expand) else { return }
+        undos.append(Before(stored: stored, expand: on == nil ? nil : expand))
+        put(now, on)
+    }
+
+    private func put(_ now: String, _ on: Bool?) {
+        if now.isEmpty { settings?.removeObject(forKey: ToolbarWorks.key) } else { settings?.set(now, forKey: ToolbarWorks.key) }
+        if let on { settings?.set(on, forKey: ToolbarWorks.expandKey) }
+        read()
+    }
+
+    func undo() {
+        refresh()
+        guard let last = undos.popLast() else { return }
+        put(last.stored, last.expand)
+        say("已撤销")
+    }
+
+    func reset() {
+        refresh()
+        save("", expand: true)
+        say("已恢复默认")
+    }
+
+    func showExpand(_ on: Bool) {
+        refresh()
+        put(stored, on)
+    }
+
+    // MARK: the menu
+
+    func menu(_ key: String) -> BarMenu? {
+        barMenu(stored: stored, works: works, key: key, row: row, preferred: Self.button, menu: menuKey, reserved: 0)
+    }
+
+    func choose(_ key: String, _ place: String) {
+        guard let moved = barMoved(stored: stored, works: works, key: key, place: place, at: nil, row: row, preferred: Self.button,
+                                   menu: menuKey, reserved: 0) else { return say(Self.full, .refused) }
+        save(moved.stored)
+        say(ToolbarWorks.said(key, place, moved.displaced, onPage: true))
+    }
+
+    func step(_ key: String, right: Bool) {
+        guard let moved = barStepped(stored: stored, works: works, key: key, right: right, row: row, preferred: Self.button, menu: menuKey)
+        else { return }
+        save(moved.stored)
+        say(ToolbarWorks.stepped(key, right: right, moved.displaced))
+    }
+
+    // MARK: the drag
+
+    func lift(_ key: String) {
+        refresh()
+        held = key
+        over = nil
+    }
+
+    func hold(over now: Over) {
+        guard let key = held, now != over else { return }
+        over = now
+        let page = before
+        func all(_ b: [BarButton]) -> Bool { b.contains { $0.key == key } }
+        var to: (place: String, at: Int32?)?
+        switch now {
+        case let .bar(open, x):
+            to = barHeld(stored: stored, works: works, key: key, open: open, x: x, row: row, preferred: Self.button, menu: menuKey)
+                .map { ($0.place, Int32($0.at)) }
+        // let go in the panel it came out of, it was not moved
+        case .panel: to = all(page.overflow + page.panel) ? nil : ("panel", nil)
+        case .hidden: to = all(page.hidden) ? nil : ("hidden", nil)
+        case .nowhere: to = nil
+        }
+        guard let to else {
+            drop = nil
+            line = "松手放回原处"
+            tone = .said
+            return
+        }
+        let moved = barMoved(stored: stored, works: works, key: key, place: to.place, at: to.at, row: row, preferred: Self.button,
+                             menu: menuKey, reserved: 0)
+        drop = Drop(place: to.place, moved: moved)
+        tone = moved == nil ? .refused : .said
+        if let moved {
+            switch to.place {
+            case "panel": line = "松手放回面板"
+            case "hidden": line = "松手就藏起来，只在这一页看得到"
+            default: line = moved.displaced.isEmpty ? "放在这里" : "放在这里，\(ToolbarWorks.joined(moved.displaced))会挪到面板"
+            }
+        } else {
+            line = Self.full
+        }
+    }
+
+    func dropped() {
+        guard let key = held else { return }
+        let drop = drop
+        letGo()
+        guard let drop, let moved = drop.moved, moved.stored != stored else { return }
+        save(moved.stored)
+        say(ToolbarWorks.said(key, drop.place, moved.displaced, onPage: true))
+    }
+
+    /// The button stays where it was.
+    func letGo() {
+        guard held != nil else { return }
+        held = nil
+        drop = nil
+        over = nil
+        idle()
+    }
+
+    /// 「剪贴板，展开后显示，第 4 个，共 4 个」
+    func said(_ key: String) -> String {
+        let p = page
+        let places: [(String, [BarButton])] = [
+            ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar.filter { $0.key != "more" }),
+            ("在面板里", p.overflow + p.panel), ("已隐藏", p.hidden),
+        ]
+        for (place, all) in places {
+            if let at = all.firstIndex(where: { $0.key == key }) {
+                return "\(ToolbarWorks.name(key))，\(place)，第 \(at + 1) 个，共 \(all.count) 个"
+            }
+        }
+        return ToolbarWorks.name(key)
+    }
+}

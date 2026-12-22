@@ -10,13 +10,39 @@ enum ToolbarWorks {
         ("key_sound", "按键音"), ("vibration", "振动"), ("globe", "切换输入法"),
     ]
 
-    /// A long press's choices (the board crate's Choice keys) by their words.
-    static let choices = [
-        "pin_left": "固定到左侧", "pin_right": "固定到右侧", "unpin": "取消固定", "remove": "从工具栏移除", "settings": "工具栏设置…",
-    ]
+    /// Where a button goes, in the same words on the keyboard and on 工具栏按钮.
+    static let places = ["left": "放到左边", "right": "放到右边", "toolbar": "展开后显示", "panel": "放回面板", "hidden": "隐藏"]
 
-    /// Said once a choice is made, with its undo.
-    static let done = ["pin_left": "已固定到左侧", "pin_right": "已固定到右侧", "unpin": "已取消固定", "remove": "已从工具栏移除"]
+    static func name(_ key: String) -> String { names.first { $0.key == key }?.name ?? key }
+
+    static func joined(_ keys: [String]) -> String { keys.map(name).joined(separator: "、") }
+
+    /// On the keyboard's menu; one with no room says so, as its line is grey.
+    static func choice(_ place: String, fits: Bool) -> String {
+        let said = place == "panel" ? "从工具栏移除" : places[place] ?? place
+        return fits ? said : said + "（满了）"
+    }
+
+    /// [key] now in [place], and whom it sent to the panel; [onPage]: a hidden one is found again right there.
+    static func said(_ key: String, _ place: String, _ displaced: [String], onPage: Bool = false) -> String {
+        let said = ["left": "在左边了", "right": "在右边了", "toolbar": "放进展开栏了", "panel": "在「⋯」面板里了",
+                    "hidden": onPage ? "藏起来了" : "藏起来了，在 App 的「工具栏按钮」里找回"]
+        return displacing(name(key) + (said[place] ?? ""), displaced)
+    }
+
+    static func stepped(_ key: String, right: Bool, _ displaced: [String]) -> String {
+        displacing(name(key) + (right ? "往右挪了" : "往左挪了"), displaced)
+    }
+
+    private static func displacing(_ said: String, _ displaced: [String]) -> String {
+        displaced.isEmpty ? said : "\(said)，\(joined(displaced))挪到了面板"
+    }
+
+    /// Of a button not always there, why the keyboard may not show it.
+    static let notes = [
+        "word_hint": "只在英文里出现", "trad_simp": "只在有这个开关的输入法里出现", "full_width": "只在有这个开关的输入法里出现",
+        "punctuation": "只在有这个开关的输入法里出现", "keyboard": "有几种键盘可选时才出现",
+    ]
 
     static let key = "toolbar_buttons"
     /// Off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command.

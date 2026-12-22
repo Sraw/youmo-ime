@@ -93,7 +93,7 @@ object Icons {
         "habits-off" to Ink(3.0, 3.0, 21.0, 21.0),
         "handwriting" to Ink(2.84, 3.0, 21.0, 20.98),
         "hide-keyboard" to Ink(2.0, 3.0, 22.0, 23.0),
-        "input-method-settings" to Ink(2.0, 2.0, 22.0, 22.0),
+        "input-method-settings" to Ink(1.0, 2.0, 23.0, 22.0),
         "keyboard-settings" to Ink(2.0, 5.0, 22.0, 19.0),
         "language" to Ink(2.0, 2.0, 22.0, 22.0),
         "lock" to Ink(4.0, 1.0, 20.0, 22.0),

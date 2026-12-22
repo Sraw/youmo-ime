@@ -5,120 +5,73 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.os.Bundle
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.VisibleForTesting
-import androidx.core.text.buildSpannedString
-import androidx.core.text.inSpans
 import androidx.core.view.MenuProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
-import com.google.android.material.materialswitch.MaterialSwitch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
-import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Item
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Place
-import org.fcitx.fcitx5.android.ui.common.BaseDynamicListUi
-import org.fcitx.fcitx5.android.ui.common.DynamicListUi
-import org.fcitx.fcitx5.android.ui.common.OnItemChangedListener
+import org.fcitx.fcitx5.android.input.bar.ToolbarPlaces
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
+import org.fcitx.fcitx5.android.ui.main.settings.ToolbarEditor.Over
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
-import org.fcitx.fcitx5.android.utils.styledColor
-import splitties.dimensions.dp
-import splitties.views.dsl.core.add
-import splitties.views.dsl.core.horizontalLayout
-import splitties.views.dsl.core.lParams
-import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.textView
-import splitties.views.dsl.core.verticalLayout
-import splitties.views.dsl.core.wrapContent
-import splitties.views.padding
 
-/**
- * The bar's three places under their headings: dragged between them and in order, ticked to show (an unticked one at
- * a side goes back to the expanded toolbar's unticked); the preview at the top is the bar at this width.
- */
-class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAnchors {
+/** The bar's buttons, arranged on the bar itself: what a drag, the menu, the undo and the default do to the stored list. */
+class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors {
 
     private val prefs get() = AppPrefs.getInstance().internal
 
-    private val pref get() = prefs.toolbarButtons
+    // as this page last read or wrote it: another value is the keyboard's, or a restored backup's
+    private var stored = ""
 
-    private fun stored() = RustBarRules.toolbarConfig(pref.getValue()).items
+    /** [expand] null: it was not touched. */
+    private class Before(val stored: String, val expand: Boolean?)
 
-    private lateinit var ui: BaseDynamicListUi<Item>
+    private val undos = ArrayDeque<Before>()
 
-    private lateinit var preview: LinearLayout
+    private var hiddenOpen = false
 
-    private lateinit var narrow: TextView
+    private lateinit var editor: ToolbarEditor
 
-    private lateinit var expand: MaterialSwitch
+    private var menu: ToolbarPlaceMenu? = null
+
+    // what letting go now would do
+    private var dropping: Triple<Over?, Place, ToolbarConfig.Moved?>? = null
+
+    // a button moved on the keyboard beside the page (a split screen, a pop-up): undoing here would put that back too
+    private val onStored = ManagedPreference.OnChangeListener<String> { _, now -> if (now != stored) readAnew() }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        val ctx = requireContext()
-        ui = ctx.DynamicListUi(
-            mode = BaseDynamicListUi.Mode.Immutable(),
-            initialEntries = stored(),
-            enableOrder = true,
-            initCheckBox = { item ->
-                setOnCheckedChangeListener(null)
-                if (item is Item.Button) {
-                    visibility = View.VISIBLE
-                    isChecked = item.shown
-                    setOnCheckedChangeListener { _, checked ->
-                        ui.updateItem(ui.indexItem(item), item.copy(shown = checked))
-                    }
-                } else {
-                    visibility = View.INVISIBLE
-                }
-            },
-            describeRow = { item ->
-                when {
-                    item is Item.Section -> buildSpannedString {
-                        inSpans(StyleSpan(Typeface.BOLD)) { append(getString(heading(item.place))) }
-                    }
-                    // its name alone does not say it is English's
-                    (item as? Item.Button)?.button == ToolbarButton.WordHint -> buildSpannedString {
-                        append(getString(ToolbarButtonLooks.of(ToolbarButton.WordHint).label))
-                        append("\n")
-                        inSpans(RelativeSizeSpan(SUMMARY_SIZE)) { append(getString(R.string.toolbar_word_hint_summary)) }
-                    }
-                    else -> null
-                }
-            },
-            show = {
-                when (it) {
-                    is Item.Section -> getString(heading(it.place))
-                    is Item.Button -> getString(ToolbarButtonLooks.of(it.button).label)
-                }
-            }
-        )
-        ui.removable = { it is Item.Button }
-        ui.enableUndo = false
-        ui.addOnItemChangedListener(this)
+        editor = ToolbarEditor(requireContext(), this)
+        ViewCompat.setOnApplyWindowInsetsListener(editor) { v, insets ->
+            v.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+            insets
+        }
+        stored = prefs.toolbarButtons.getValue()
+        savedInstanceState?.let(::restore)
         requireActivity().addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menu.add(R.string.toolbar_reset).setOnMenuItemClickListener {
+                menu.add(R.string.toolbar_reset).setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS).setOnMenuItemClickListener {
                     reset()
                     true
                 }
@@ -126,9 +79,10 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
 
             override fun onMenuItemSelected(menuItem: MenuItem) = false
         }, viewLifecycleOwner, Lifecycle.State.STARTED)
-        ui.setHeader(header(ctx))
-        showPreview()
-        return ui.root
+        prefs.toolbarButtons.registerOnChangeListener(onStored)
+        show()
+        idle()
+        return editor
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -136,147 +90,200 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
         SearchHighlight.ready(this)
     }
 
-    private fun header(ctx: Context) = ctx.verticalLayout {
-        padding = dp(16)
-        add(textView {
-            setText(R.string.toolbar_preview)
-            setTextColor(ctx.styledColor(android.R.attr.textColorSecondary))
-        }, lParams(matchParent, wrapContent))
-        preview = verticalLayout()
-        add(preview, lParams(matchParent, wrapContent) { topMargin = dp(4) })
-        narrow = textView {
-            setText(R.string.toolbar_too_narrow)
-            setTextColor(ctx.styledColor(android.R.attr.colorError))
-            visibility = View.GONE
+    private fun screens() = KeyboardArea.screens(requireContext())
+
+    private fun room(s: KeyboardArea.Screen): ToolbarConfig.Room {
+        val slot = maxOf(KeyboardArea.barDp(s), KawaiiBarComponent.MIN_TOUCH_DP)
+        return ToolbarConfig.Room(KeyboardArea.keysWidth(s), s.dp(slot.toDouble()), KawaiiBarComponent.menuShown(requireContext()))
+    }
+
+    private fun room() = screens().let { (upright, turned) -> room(if (KeyboardArea.landscape(requireContext())) turned else upright) }
+
+    private fun show(held: ToolbarButton? = null, goes: Place? = null, moved: ToolbarConfig.Moved? = null, refused: Boolean = false) {
+        val now = moved?.stored ?: stored
+        val room = room()
+        editor.show(
+            ToolbarEditor.Shown(
+                RustBarRules.toolbarPage(now, room), room.menu, prefs.toolbarExpandButton.getValue(), hiddenOpen,
+                RustBarRules.toolbarPage(now, room(screens().second)).toolbar.toSet(),
+                held, goes, moved?.displaced.orEmpty(), refused,
+            )
+        )
+    }
+
+    private fun say(text: CharSequence, error: Boolean = false) =
+        editor.say(text, strong = !error, error = error, canUndo = undos.isNotEmpty())
+
+    private fun idle() = editor.say(getString(R.string.toolbar_drag_hint), canUndo = undos.isNotEmpty())
+
+    private fun save(now: String, expand: Boolean? = null) {
+        val wasExpand = prefs.toolbarExpandButton.getValue()
+        if (now == stored && (expand == null || expand == wasExpand)) return
+        undos.addLast(Before(stored, expand?.let { wasExpand }))
+        put(now, expand)
+    }
+
+    private fun put(now: String, expand: Boolean?) {
+        stored = now
+        prefs.toolbarButtons.setValue(now)
+        expand?.let(prefs.toolbarExpandButton::setValue)
+        show()
+    }
+
+    private fun readAnew() {
+        stored = prefs.toolbarButtons.getValue()
+        undos.clear()
+        menu?.dismiss()
+        editor.letGo()
+        show()
+        idle()
+    }
+
+    override fun tapped(button: ToolbarButton) {
+        if (menu?.isShowing == true) return
+        fun moved(m: ToolbarConfig.Moved?, said: (List<ToolbarButton>) -> String) {
+            if (m == null) return say(getString(R.string.toolbar_drop_full), error = true)
+            save(m.stored)
+            say(said(m.displaced))
         }
-        add(narrow, lParams(matchParent, wrapContent))
-        expand = MaterialSwitch(ctx).apply {
-            setText(R.string.toolbar_expand_button)
-            isChecked = prefs.toolbarExpandButton.getValue()
-            setOnCheckedChangeListener { _, on ->
-                prefs.toolbarExpandButton.setValue(on)
-                showPreview()
-            }
+        menu = ToolbarPlaceMenu(
+            requireContext(), button, { editor.viewOf(button) }, { RustBarRules.toolbarMenu(stored, button, room()) },
+            onPlace = { place ->
+                moved(RustBarRules.toolbarMoved(stored, button, place, room())) { ToolbarPlaces.said(requireContext(), button, place, it, onPage = true) }
+                focus(button)
+            },
+            onStep = { right ->
+                moved(RustBarRules.toolbarStepped(stored, button, right, room())) { ToolbarPlaces.saidStepped(requireContext(), button, right, it) }
+            },
+        ).also { it.show() }
+    }
+
+    // a screen reader goes on from the button where it is now
+    private fun focus(button: ToolbarButton) {
+        if (requireContext().getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled != true) return
+        editor.post { editor.viewOf(button)?.first?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+    }
+
+    override fun fixedTapped() = say(getString(R.string.toolbar_fixed))
+
+    override fun held(button: ToolbarButton, over: Over?) {
+        if (dropping != null && dropping?.first == over) return
+        val room = room()
+        val at = when (over) {
+            null -> null
+            Over.Panel -> Place.Panel to null
+            Over.Hidden -> Place.Hidden to null
+            is Over.Bar -> RustBarRules.toolbarHeld(stored, button, over.open, over.x, room)
         }
-        add(expand, lParams(matchParent, wrapContent) { topMargin = dp(8) })
-        add(textView {
-            setText(R.string.toolbar_expand_button_summary)
-            setTextColor(ctx.styledColor(android.R.attr.textColorSecondary))
-        }, lParams(matchParent, wrapContent))
-        add(textView {
-            setText(R.string.toolbar_hint)
-            setTextColor(ctx.styledColor(android.R.attr.textColorSecondary))
-        }, lParams(matchParent, wrapContent) { topMargin = dp(8) })
+        // let go in the panel it came out of, it was not moved
+        val page = RustBarRules.toolbarPage(stored, room)
+        val back = at?.first == Place.Panel && (button in page.overflow || button in page.panel) || at?.first == Place.Hidden && button in page.hidden
+        if (at == null || back) return would(over, null, null, button)
+        would(over, at.first, RustBarRules.toolbarMoved(stored, button, at.first, room, at.second), button)
     }
 
-    // the bar folded, then open, at the screen's width: ⋯ where the toolbar has more than its slots
-    private fun showPreview() {
-        val ctx = context ?: return
-        val stored = pref.getValue()
-        val menu = prefs.toolbarExpandButton.getValue()
-        val layout = RustBarRules.toolbar(stored, ToolbarConfig.Situation(true, true, true, true, fullWidth = true, punctuation = true, menuHidden = !menu))
-        val row = resources.displayMetrics.widthPixels
-        val slots = RustBarRules.slots(layout, row, ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)))
-        val cell = (row - ctx.dp(32)) / slots.count.coerceAtLeast(1)
-        val folded = layout.left to layout.pinned
-        val open = slots.toolbar
-        preview.removeAllViews()
-        listOf(emptyList(), open).forEach { middle ->
-            preview.addView(ctx.horizontalLayout {
-                // the bar's ⌄ turned, as its menu key draws it
-                if (layout.menu) {
-                    add(icon(ctx, BarIcons.menu(middle.isNotEmpty())).apply { rotation = if (middle.isEmpty()) -90f else 90f }, lParams(cell, ctx.dp(PREVIEW_DP)))
-                }
-                folded.first.forEach { add(icon(ctx, BarIcons.of(it)), lParams(cell, ctx.dp(PREVIEW_DP))) }
-                middle.forEach { add(icon(ctx, BarIcons.of(it)), lParams(cell, ctx.dp(PREVIEW_DP))) }
-                add(View(ctx), lParams(0, ctx.dp(PREVIEW_DP)) { weight = 1f })
-                folded.second.forEach { add(icon(ctx, BarIcons.of(it)), lParams(cell, ctx.dp(PREVIEW_DP))) }
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    private fun would(over: Over?, place: Place?, moved: ToolbarConfig.Moved?, button: ToolbarButton) {
+        val same = dropping?.let { (_, p, m) -> p == place && m == moved } == true
+        dropping = Triple(over, place ?: Place.Toolbar, moved)
+        if (same) return
+        val refused = place != null && moved == null
+        show(button, place.takeIf { moved != null }, moved, refused)
+        val text = when {
+            place == null -> getString(R.string.toolbar_drop_nowhere)
+            moved == null -> getString(R.string.toolbar_drop_full)
+            place == Place.Panel -> getString(R.string.toolbar_drop_panel)
+            place == Place.Hidden -> getString(R.string.toolbar_drop_hidden)
+            moved.displaced.isEmpty() -> getString(R.string.toolbar_drop_here)
+            else -> getString(R.string.toolbar_drop_displaces, ToolbarPlaces.names(requireContext(), moved.displaced))
         }
-        narrow.visibility = if (RustBarRules.toolbarFits(stored, row, ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)), layout.menu)) View.GONE else View.VISIBLE
+        editor.say(text, strong = !refused, error = refused)
     }
 
-    private fun icon(ctx: Context, icon: BarIcons.Icon) = ImageView(ctx).apply {
-        setImageResource(ToolbarButtonLooks.drawable(icon.fallback))
-        imageTintList = ColorStateList.valueOf(ctx.styledColor(android.R.attr.textColorPrimary))
-        scaleType = ImageView.ScaleType.CENTER_INSIDE
-        padding = ctx.dp(PREVIEW_PAD_DP)
+    override fun dropped(button: ToolbarButton, over: Over?): Boolean {
+        if (over != null) held(button, over)
+        val (place, moved) = dropping?.takeIf { over != null }?.let { it.second to it.third } ?: (Place.Toolbar to null)
+        dropping = null
+        if (moved == null || moved.stored == stored) {
+            show()
+            idle()
+            return false
+        }
+        save(moved.stored)
+        say(ToolbarPlaces.said(requireContext(), button, place, moved.displaced, onPage = true))
+        return true
     }
 
-    override fun reveal(id: String, found: (View) -> Unit) {
-        if (id == EXPAND) found(expand)
+    override fun undo() {
+        val last = undos.removeLastOrNull() ?: return
+        put(last.stored, last.expand)
+        say(getString(R.string.toolbar_said_undone))
     }
 
-    private fun heading(place: Place) = when (place) {
-        Place.Left -> R.string.toolbar_section_left
-        Place.Toolbar -> R.string.toolbar_section_toolbar
-        Place.Right -> R.string.toolbar_section_right
+    override fun expandButton(shown: Boolean) {
+        if (prefs.toolbarExpandButton.getValue() == shown) return
+        prefs.toolbarExpandButton.setValue(shown)
+        show()
+    }
+
+    override fun fold(open: Boolean) {
+        hiddenOpen = open
+        show()
     }
 
     @VisibleForTesting
     internal fun reset() {
-        pref.setValue("")
-        ui.showAll(RustBarRules.toolbarConfig("").items)
-        showPreview()
+        save("", expand = true)
+        say(getString(R.string.toolbar_said_reset))
     }
 
-    // a button may have been pinned on the keyboard meanwhile
+    override fun reveal(id: String, found: (View) -> Unit) {
+        if (id == EXPAND) found(editor.expand)
+    }
+
+    // the theme or the keyboard's width may have changed meanwhile
     override fun onStart() {
         super.onStart()
-        val now = stored()
-        if (now == ui.entries) return
-        ui.showAll(now)
-        showPreview()
+        if (prefs.toolbarButtons.getValue() != stored) readAnew()
     }
 
     // shown before the first unlock too: copied there as the page is left
     override fun onStop() {
+        editor.letGo()
         AppPrefs.getInstance().syncToDeviceEncryptedStorage()
         super.onStop()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STORED, stored)
+        outState.putBoolean(OPEN, hiddenOpen)
+        outState.putStringArray(UNDOS, undos.map { it.stored }.toTypedArray())
+        outState.putStringArray(EXPANDS, undos.map { it.expand?.toString().orEmpty() }.toTypedArray())
+    }
+
+    private fun restore(state: Bundle) {
+        hiddenOpen = state.getBoolean(OPEN)
+        undos.clear()
+        if (state.getString(STORED) != stored) return
+        val expands = state.getStringArray(EXPANDS).orEmpty()
+        state.getStringArray(UNDOS).orEmpty().forEachIndexed { i, s -> undos.addLast(Before(s, expands[i].toBooleanStrictOrNull())) }
+    }
+
     override fun onDestroyView() {
-        ui.removeItemChangedListener()
+        menu?.dismiss()
+        prefs.toolbarButtons.unregisterOnChangeListener(onStored)
         super.onDestroyView()
     }
 
-    // [changed] is the stored list with the one change, never the page's own: in a split screen the keyboard pins beside
-    // it. An unticked one at a side is moved down to the toolbar's: the list as saved
-    private fun save(changed: List<Item>) {
-        pref.setValue(RustBarRules.toolbarStored(ToolbarConfig(changed), pref.getValue()))
-        showPreview()
-        val now = stored()
-        if (now != ui.entries) ui.showAll(now)
-    }
-
-    override fun onItemSwapped(fromIdx: Int, toIdx: Int, item: Item) = save(dropped(stored(), ui.entries, toIdx))
-
-    override fun onItemUpdated(idx: Int, old: Item, new: Item) =
-        save(stored().map { if (it is Item.Button && new is Item.Button && isSame(it, new)) it.copy(shown = new.shown) else it })
-
     companion object : SearchablePage {
-        private const val SUMMARY_SIZE = 0.8f
-        private const val PREVIEW_DP = 40
-        private const val PREVIEW_PAD_DP = 8
         private const val EXPAND = "view:toolbar/expand"
+        private const val STORED = "stored"
+        private const val OPEN = "hiddenOpen"
+        private const val UNDOS = "undos"
+        private const val EXPANDS = "expands"
 
-        private fun isSame(a: Item, b: Item) = a == b || a is Item.Button && b is Item.Button && a.button == b.button
-
-        private fun headingOf(items: List<Item>, item: Item) = items.takeWhile { !isSame(it, item) }.lastOrNull { it is Item.Section }
-
-        /** [stored] with the row let go at [to] of [shown] under the nearest row above it there that is still in that place. */
-        private fun dropped(stored: List<Item>, shown: List<Item>, to: Int): List<Item> {
-            val row = stored.firstOrNull { isSame(it, shown[to]) } ?: return stored
-            val rest = stored - row
-            val heading = headingOf(shown, shown[to])
-            val above = shown.take(to).lastOrNull { it == heading || headingOf(rest, it) == heading }
-            val at = if (above == null) 0 else rest.indexOfFirst { isSame(it, above) } + 1
-            return rest.take(at) + row + rest.drop(at)
-        }
-
-        // ⋮'s items: no View to point at, said where they are
         override fun searchEntries(context: Context) = listOf(
-            PageEntry(context.getString(R.string.toolbar_reset), "view:toolbar/reset", where = R.string.search_where_menu),
+            PageEntry(context.getString(R.string.toolbar_reset), "view:toolbar/reset", where = R.string.search_where_corner),
             PageEntry(context.getString(R.string.toolbar_expand_button), EXPAND),
         )
     }

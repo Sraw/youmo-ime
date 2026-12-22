@@ -179,9 +179,6 @@ class IdleUi(
     /** In ⋯'s panel. */
     val overflow: List<ToolbarButton> get() = slots?.overflow.orEmpty()
 
-    /** Whose slot one more on the open toolbar takes, null while one is free. */
-    val instead: ToolbarButton? get() = slots?.instead
-
     private fun showToolbar() {
         val shown = slots?.toolbar ?: return
         if (shown == toolbarShown) return
@@ -216,6 +213,10 @@ class IdleUi(
     private var petStartPx = 0
     private var petEndPx = 0
 
+    /** The middle's slots that are the pet's. */
+    var reserved = 0
+        private set
+
     /** A slot's width, the menu key's and each of the right's; 0 till the bar is arranged. */
     val cellPx: Int get() = slots?.cellPx ?: 0
 
@@ -240,7 +241,8 @@ class IdleUi(
         val endCells = cells(petEndPx - cell, cell)
         val start = startCells * cell
         val end = endCells * cell
-        val s = RustBarRules.slots(layout, root.width, preferred, startCells + endCells)
+        reserved = startCells + endCells
+        val s = RustBarRules.slots(layout, root.width, preferred, reserved)
         slots = s
         buttonsUi.cellPx = cell
         (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)).forEach {

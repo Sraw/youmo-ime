@@ -1248,7 +1248,7 @@ struct SettingsPage {
         title: '按键字符和快捷键', summary: '长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴）、一段文字', id: 'settings-key-swipes',
         go: () => this.open('pages/KeySwipes')
       })
-      this.link({ title: '工具栏按钮', summary: '键盘上方的按钮：排顺序、选显示哪些', id: 'settings-toolbar', go: () => this.open('pages/ToolbarButtons') })
+      this.link({ title: '工具栏按钮', summary: '直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来', id: 'settings-toolbar', go: () => this.open('pages/ToolbarButtons') })
       this.link({ title: '手势', summary: '两指在字母键上一起滑：每个方向做什么', id: 'settings-gestures', go: () => this.open('pages/Gestures') })
     }
     .attributeModifier(CARD)

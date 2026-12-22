@@ -759,38 +759,42 @@ def tb86(d):
     return f"⌄ {typing.b} 两种情况一样；× {x.b}"
 
 
+def page_find(d, words):
+    """[words] on 工具栏按钮, scrolled to, off the bottom sixth, where the navigation bar may sit"""
+    low = d.screen_h() * 5 // 6
+    for _ in range(10):
+        s = d.screen()
+        n = s.find(contains=words)
+        if n and n.c[1] < low:
+            return n
+        if not d.scroll(s):
+            break
+    n = d.screen().find(contains=words)
+    if not n:
+        raise Blocked(f"工具栏按钮页里没有「{words}」")
+    return n
+
+
 @case("TB-87", base="B0-英文", mutates=True, visual=True)
 def tb87(d):
     """the toolbar's 单词提示: English's words, or each letter typed as it is, a tap apart"""
     d.hide_keyboard()
     d.open_settings()
     d.goto("按键", "工具栏按钮")
-    # scrolled up off the bottom sixth, where the navigation bar may sit
-    low = d.screen_h() * 5 // 6
-    for _ in range(10):
-        s = d.screen()
-        n = s.find(contains="单词提示")
-        if (n and n.c[1] < low) or not d.scroll(s):
-            break
-    else:
-        s = d.screen()
-        n = s.find(contains="单词提示")
-    if not n:
-        raise Blocked("工具栏按钮页里没有「单词提示」")
-    check("英文：切换单词提示和逐个字母上屏" in n.text, f"按钮页的单词提示一行是「{n.text}」")
-    boxes = [b for b in s.nodes if b.cls == "CheckBox"]
-    if not boxes:
-        raise Blocked("工具栏按钮页上没有勾选框")
-    box = min(boxes, key=lambda b: abs(b.c[1] - n.c[1]))
-    if not box.checked:
-        d.tap(box.c, 0.8)
-    d.shot("app", "工具栏按钮页：单词提示勾上，下面一行小字")
+    page_find(d, "已隐藏")
+    d.tap(page_find(d, "已隐藏").c, 0.6)
+    d.tap(page_find(d, "单词提示").c, 0.6)
+    s = d.screen()
+    check(s.find(contains="只在英文里出现"), "单词提示的菜单里没写只在英文里出现")
+    d.shot("app", "点单词提示：选位置的菜单")
+    d.tap(s.find(contains="展开后显示").c, 0.6)
+    check(d.screen().find(contains="单词提示放进展开栏了"), "没说单词提示放进展开栏了")
     d.back()
     d.open_page("text")
     d.switch_im("英文")
 
     def hint(note):
-        """the bar's button, else (ticked last, no slot left on a phone's bar) its row first in ⋯'s panel"""
+        """the bar's button, else its cell in ⋯'s panel"""
         d.expand_toolbar()
         b = d.screen().find(contains="单词提示", where="ime")
         if not b:
@@ -1757,37 +1761,35 @@ def tb326(d):
 
 @case("TB-343", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的工具栏按钮页")
 def tb343(d):
+    def place(key, to):
+        d._scroll_to(f"toolbar-{key}")
+        d._tap_node(f"toolbar-{key}")
+        time.sleep(0.6)
+        d._tap_node(f"toolbar-to-{to}")
+        time.sleep(0.8)
+
     d.app_page("toolbar")
     time.sleep(1)
-    d._scroll_to("toolbar-default")
-    check(d._node("toolbar-shown-emoji") is not None, "滑不到「右侧固定」下面的按钮")
-    # on first: one that is off stays in 展开后显示
-    d._tap_node("toolbar-shown-keyboard")
-    time.sleep(0.8)
-    under = lambda: _middle(d._node("toolbar-shown-keyboard")["bounds"])[1] > _middle(d._node("toolbar-heading-right")["bounds"])[1]
-    downs = 0
-    while not under() and downs < 15:
-        d._tap_node("toolbar-down-keyboard")
-        downs += 1
-        time.sleep(0.8)
-    check(under(), f"↓ 点了 {downs} 下，键盘还在「右侧固定」上面")
-    on = d._node("toolbar-shown-keyboard")
+    place("keyboard", "right")
+    d.shot("app", "键盘放到右边")
     d.back_to_field()
-    d.shot("kb", "键盘打开并挪到右边")
+    d.shot("kb", "键盘放到右边")
     pinned = d._node("bar-keyboard")
     d.app_page("toolbar")
     time.sleep(1)
-    d._scroll_to("toolbar-default")
-    kept = d._node("toolbar-shown-keyboard")
+    place("emoji", "hidden")
+    d._scroll_to("toolbar-hidden")
+    d._tap_node("toolbar-hidden")
+    time.sleep(0.6)
+    d._scroll_to("toolbar-emoji")
+    hidden = d._node("toolbar-emoji")
     d._tap_node("toolbar-default")
     time.sleep(0.8)
-    reset = {k: (d._node(f"toolbar-shown-{k}") or {}).get("checked") for k in ("emoji", "handwriting", "hide", "keyboard")}
-    check(on is not None and on.get("checked") == "true", "键盘的开关没打开")
-    check(reset == {"emoji": "true", "handwriting": "true", "hide": "true", "keyboard": "false"},
-          f"恢复默认后右边的开关：{reset}")
-    check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
+    back = d._node("toolbar-emoji")
     check(pinned is not None, "栏右边没有键盘按钮")
-    return f"滑得到「右侧固定」下面；键盘打开、↓ 点 {downs} 下挪到右边后栏上有它，回来开关照旧"
+    check(hidden is not None, "已隐藏里没有表情")
+    check(back is not None and _middle(back["bounds"])[1] < _middle(d._node("toolbar-line")["bounds"])[1], "恢复默认后表情不在栏上")
+    return "键盘放到右边后栏上有它；表情藏起来后在已隐藏里，恢复默认回到栏上"
 
 
 @case("TB-378", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)

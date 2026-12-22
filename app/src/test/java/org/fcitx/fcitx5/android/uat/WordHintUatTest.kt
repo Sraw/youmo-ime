@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
 import android.widget.TextView
-import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.runBlocking
@@ -24,12 +23,11 @@ import org.fcitx.fcitx5.android.input.HostKeyboardRule
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.status.StatusAreaAdapter
 import org.fcitx.fcitx5.android.input.status.StatusAreaEntry
-import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.ui.main.settings.ToolbarButtonsFragment
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -41,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
@@ -244,16 +243,10 @@ class WordHintUatTest {
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "")
         SettingsHarness().use { st ->
             st.open(SettingsRoute.ToolbarButtons)
-            val list = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first()
-            @Suppress("UNCHECKED_CAST")
-            val adapter = (list.adapter as ConcatAdapter).adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
-            val at = adapter.entries.indexOf(ToolbarConfig.Item.Button(ToolbarButton.WordHint, false))
-            assertTrue(at in adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Toolbar)) until adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right)))
-            // under the page's header
-            list.scrollToPosition(at + 1)
+            (st.page as ToolbarButtonsFragment).tapped(ToolbarButton.WordHint)
             st.idle()
-            val row = KeyboardHarness.all(list).filterIsInstance<TextView>().first { it.text.startsWith(st.s(R.string.im_word_hint)) }
-            assertEquals("单词提示\n英文：切换单词提示和逐个字母上屏", row.text.toString())
+            val texts = KeyboardHarness.all(ShadowDialog.getLatestDialog().window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
+            assertEquals(listOf("单词提示", "只在英文里出现"), texts.take(2))
         }
     }
 

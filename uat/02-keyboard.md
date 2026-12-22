@@ -1351,7 +1351,7 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
 
 ### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
-- **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后显示」一个都不勾。
-- **操作**：没打字时看栏最左边的键；在空的候选栏上左右各横扫一次。复制一段字，回到输入框，剪贴板提示出来时在它上面横扫一次。再回设置勾上 **剪贴板**，回到输入框。
-- **预期**：最左边是 ⋯；横扫后栏不变，没有变成空的一条；有剪贴板提示时横扫，提示还在。勾上剪贴板后，工具栏没有自己打开，最左边是菜单键。
+- **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后」的都放回面板。
+- **操作**：没打字时看栏最左边的键；在空的候选栏上左右各横扫一次。复制一段字，回到输入框，剪贴板提示出来时在它上面横扫一次。再回设置把 **剪贴板** 放到「展开后」，回到输入框。
+- **预期**：最左边是 ⋯；横扫后栏不变，没有变成空的一条；有剪贴板提示时横扫，提示还在。放上剪贴板后，工具栏没有自己打开，最左边是菜单键。
 - **Rust**：`idle_bar.rs` 的 `a_swipe_where_the_toolbar_has_nothing_to_show_opens_none_then_or_later`；设备上手工跑。

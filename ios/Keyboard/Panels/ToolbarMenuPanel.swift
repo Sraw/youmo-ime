@@ -1,10 +1,11 @@
 import UIKit
 
-/// A bar button's long press over the keys, as Android's popup: where it goes (the board crate's choices), or cancel.
+/// A bar button's long press over the keys, as Android's popup: where it goes (the board crate's places), 工具栏设置, or cancel.
 final class ToolbarMenuPanel: UIView {
     private let closed: () -> Void
 
-    init(name: String, choices: [String], look: PanelLook, chosen: @escaping (String) -> Void, closed: @escaping () -> Void) {
+    init(name: String, places: [BarPlace], look: PanelLook, chosen: @escaping (String) -> Void, settings: @escaping () -> Void,
+         closed: @escaping () -> Void) {
         self.closed = closed
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
@@ -31,9 +32,13 @@ final class ToolbarMenuPanel: UIView {
             b.accessibilityIdentifier = id
             return b
         }
-        for choice in choices {
-            all.addArrangedSubview(line(ToolbarWorks.choices[choice] ?? choice, "toolbar-\(choice)") { chosen(choice) })
+        for p in places {
+            let b = line(ToolbarWorks.choice(p.place, fits: p.fits), "toolbar-\(p.place)") { chosen(p.place) }
+            b.isEnabled = p.fits
+            b.alpha = p.fits ? 1 : 0.4
+            all.addArrangedSubview(b)
         }
+        all.addArrangedSubview(line("工具栏设置…", "toolbar-settings", settings))
         let cancel = line("取消", "toolbar-menu-cancel", closed)
         cancel.contentHorizontalAlignment = .leading
         lay(all, over: cancel, insets: UIEdgeInsets(top: 8, left: 8, bottom: 0, right: 8), spacing: 4)

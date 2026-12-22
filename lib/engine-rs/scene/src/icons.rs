@@ -148,7 +148,7 @@ pub const INK: [(&str, Ink); 93] = [
     ("habits-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("handwriting", Ink(2.84, 3.0, 21.0, 20.98)),
     ("hide-keyboard", Ink(2.0, 3.0, 22.0, 23.0)),
-    ("input-method-settings", Ink(2.0, 2.0, 22.0, 22.0)),
+    ("input-method-settings", Ink(1.0, 2.0, 23.0, 22.0)),
     ("key-sound", Ink(3.0, 3.23, 21.0, 20.77)),
     ("key-sound-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("keyboard-settings", Ink(2.0, 5.0, 22.0, 19.0)),

@@ -39,8 +39,8 @@ extension TypingUITests {
         }
     }
 
-    /// 工具栏按钮: 快速输入 shown is on the bar at the next showing, 恢复默认 hides it again; the right's heading under the
-    /// list; 按键's rows are there.
+    /// 工具栏按钮: 快速输入 put on the toolbar by its menu is on the bar at the next showing, 恢复默认 takes it off again, a
+    /// drag puts it at the left; 按键's rows are there.
     func testToolbarPage() {
         launch()
         open("settings-keys")
@@ -49,13 +49,12 @@ extension TypingUITests {
         }
         choose("keyboard_long_press_delay_level", "长")
         open("setting-toolbar_buttons")
-        XCTAssertTrue(app.switches["toolbar-shown-quick_input"].waitForExistence(timeout: 5), app.debugDescription)
-        turn("toolbar-shown-quick_input", true)
+        let quick = app.buttons["toolbar-quick_input"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 5), app.debugDescription)
+        quick.tap()
+        app.buttons["toolbar-to-toolbar"].tap()
+        XCTAssertTrue(quick.label.contains("展开后显示"), quick.label)
         step("91-toolbar-page")
-        // under the switches, made once scrolled to
-        let apart = app.staticTexts["toolbar-heading-right"]
-        reveal(apart)
-        XCTAssertTrue(apart.exists, app.debugDescription)
         back()
         back()
         typeAgain()
@@ -65,9 +64,10 @@ extension TypingUITests {
         open("settings-keys")
         open("setting-toolbar_buttons")
         open("toolbar-default")
-        // 恢复默认 is under the list: the switch is made again once scrolled back up
-        reveal(app.switches["toolbar-shown-quick_input"], up: true)
-        XCTAssertEqual(app.switches["toolbar-shown-quick_input"].value as? String, "0")
+        XCTAssertTrue(quick.label.contains("在面板里"), quick.label)
+        quick.press(forDuration: 0.8, thenDragTo: app.buttons["toolbar-shown-menu"].firstMatch)
+        XCTAssertTrue(quick.label.contains("左边"), quick.label)
+        open("toolbar-default")
         back()
         reveal(row("keyboard_long_press_delay_level"), up: true)
         choose("keyboard_long_press_delay_level", "中")

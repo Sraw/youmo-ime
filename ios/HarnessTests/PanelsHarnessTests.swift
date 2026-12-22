@@ -99,7 +99,7 @@ final class PanelsHarnessTests: HarnessCase {
                     XCTAssertTrue(app.buttons["quick-list-back"].waitForExistence(timeout: 5), app.debugDescription)
                 case "toolbar menu":
                     app.buttons["bar-clipboard"].press(forDuration: 1)
-                    XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
+                    XCTAssertTrue(app.buttons["toolbar-left"].waitForExistence(timeout: 5), app.debugDescription)
                 default: break
                 }
                 controller = h.controller

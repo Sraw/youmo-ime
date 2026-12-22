@@ -145,15 +145,9 @@ private fun Packed.buttons(buttons: List<ToolbarButton>) = apply {
 
 private fun Packed.Reader.buttons(): List<ToolbarButton> = List(number()) { ToolbarButton.entries[number()] }
 
-// bar_door.rs' rows: a heading -1 - its Place, a button its ordinal twice, plus one where shown
-private fun rowOf(code: Int): ToolbarConfig.Item =
-    if (code < 0) ToolbarConfig.Item.Section(ToolbarConfig.Place.entries[-1 - code])
-    else ToolbarConfig.Item.Button(ToolbarButton.entries[code / 2], code % 2 == 1)
+private fun Packed.room(room: ToolbarConfig.Room) = number(room.rowPx).number(room.preferredPx).flag(room.menu).number(room.reserved)
 
-private fun codeOf(item: ToolbarConfig.Item): Int = when (item) {
-    is ToolbarConfig.Item.Section -> -1 - item.place.ordinal
-    is ToolbarConfig.Item.Button -> 2 * item.button.ordinal + if (item.shown) 1 else 0
-}
+private fun Packed.Reader.moved(): ToolbarConfig.Moved? = text()?.let { ToolbarConfig.Moved(it, buttons()) }
 
 private fun Packed.gesture(e: KeyGesture.Event) =
     number(e.type.ordinal).flag(e.cancelled).number(e.x).number(e.y).number(e.totalX).number(e.totalY)
@@ -196,40 +190,38 @@ object RustBarRules {
     fun toolbar(stored: String, s: ToolbarConfig.Situation): ToolbarConfig.Layout = KeyPolicyDoor.ask(45) {
         text(stored).flag(s.voice).flag(s.tradSimp).flag(s.oneHanded).flag(s.keyboards).flag(s.handwriting).flag(s.wordHint)
         flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow).flag(s.menuHidden)
-    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag()) }
+    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag(), buttons()) }
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
 
-    /** The settings page's lines of [stored]; none where the library did not load. */
-    fun toolbarConfig(stored: String): ToolbarConfig = ToolbarConfig(
-        KeyPolicyDoor.ask(52) { text(stored) }?.run { List(number()) { rowOf(number()) } }.orEmpty()
-    )
-
-    /** [config]'s lines stored, a button under the heading above it; [fallback] where the library did not load. */
-    fun toolbarStored(config: ToolbarConfig, fallback: String): String = KeyPolicyDoor.ask(53) {
-        number(config.items.size)
-        config.items.forEach { number(codeOf(it)) }
-    }?.text() ?: fallback
+    /** Every button where [stored] has it on a bar of [room], those only at times on offer too; empty where the library did not load. */
+    fun toolbarPage(stored: String, room: ToolbarConfig.Room): ToolbarConfig.Page = KeyPolicyDoor.ask(52) { text(stored).room(room) }?.run {
+        ToolbarConfig.Page(number(), number(), buttons(), buttons(), buttons(), buttons(), buttons(), buttons())
+    } ?: ToolbarConfig.Page(0, room.preferredPx)
 
     /**
-     * [stored] after [choice] on [button]; null where a pin leaves less than two slots between the bar's sides, [rowPx]
-     * wide in slots of about [preferredPx] with the menu key or not ([menu]), or the library did not load. Show takes the
-     * slot of [instead] ([ToolbarConfig.Slots]), null while one is free.
+     * [button] put [to] a place, before the [at]th shown there where given, else where the menu puts it; null where the
+     * bar's [room] cannot hold one more pinned, or the library did not load.
      */
-    @Suppress("LongParameterList")
-    fun toolbarEdited(
-        stored: String, button: ToolbarButton, choice: ToolbarConfig.Choice, rowPx: Int, preferredPx: Int, menu: Boolean, instead: ToolbarButton? = null,
-    ): String? = KeyPolicyDoor.ask(54) {
-        text(stored).number(button.ordinal).number(choice.ordinal).number(rowPx).number(preferredPx).flag(menu).buttons(listOfNotNull(instead))
-    }?.text()
+    fun toolbarMoved(stored: String, button: ToolbarButton, to: ToolbarConfig.Place, room: ToolbarConfig.Room, at: Int? = null): ToolbarConfig.Moved? =
+        KeyPolicyDoor.ask(53) { text(stored).number(button.ordinal).number(to.ordinal).number(at ?: -1).room(room) }?.moved()
 
-    /** What a long press on [button] does where [stored] has it; its own where the library did not load. */
-    fun toolbarPress(stored: String, button: ToolbarButton): ToolbarConfig.Press = KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal) }?.run {
-        ToolbarConfig.Press(ToolbarConfig.Place.entries[number()], flag(), List(number()) { ToolbarConfig.Choice.entries[number()] })
-    } ?: ToolbarConfig.Press(ToolbarConfig.Place.Toolbar, false, emptyList())
+    /** [button] one to the left or the [right] among those beside it; null at the end. */
+    fun toolbarStepped(stored: String, button: ToolbarButton, right: Boolean, room: ToolbarConfig.Room): ToolbarConfig.Moved? =
+        KeyPolicyDoor.ask(54) { text(stored).number(button.ordinal).flag(right).room(room) }?.moved()
 
-    /** What a long press on [button] offers in ⋯'s panel, null one no bar can have; nothing where the library did not load. */
-    fun panelChoices(stored: String, button: ToolbarButton?): List<ToolbarConfig.Choice> =
-        KeyPolicyDoor.ask(539) { text(stored).number(button?.ordinal ?: -1) }?.run { List(number()) { ToolbarConfig.Choice.entries[number()] } }.orEmpty()
+    /** Where [button] held over the settings page's bar would go, [x] of the way along it, over the [open] one or the shut; for [toolbarMoved]. */
+    fun toolbarHeld(stored: String, button: ToolbarButton, open: Boolean, x: Float, room: ToolbarConfig.Room): Pair<ToolbarConfig.Place, Int>? =
+        KeyPolicyDoor.ask(534) { text(stored).number(button.ordinal).flag(open).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
+
+    /** Null for ⋯ and 数字行, or where the library did not load. */
+    fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room): ToolbarConfig.Menu? =
+        KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal).room(room) }?.takeIf { it.flag() }?.run {
+            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(PLACES) { ToolbarConfig.Place.entries[number()] to flag() })
+        }
+
+    /** Whether a long press on [button] is the menu where [stored] has it, or (🌐 and the arrows pinned) its own. */
+    fun longPressIsMenu(stored: String, button: ToolbarButton): Boolean =
+        KeyPolicyDoor.ask(58) { text(stored).number(button.ordinal) }?.flag() == true
 
     /** 手写 shown first at the bar's right ([AppPrefs] as 0.6.0's handwriting input method goes); [stored] where the library did not load. */
     fun withHandwritingPinned(stored: String): String = KeyPolicyDoor.ask(56) { number(0).text(stored) }?.text() ?: stored
@@ -244,10 +236,6 @@ object RustBarRules {
     /** A finger moved [x] and [y] px on the bar's empty middle: a swipe across, past [threshold], which opens or folds the toolbar. */
     fun swipedAcross(x: Float, y: Float, threshold: Float): Boolean =
         KeyPolicyDoor.ask(57) { text(x.toString()).text(y.toString()).text(threshold.toString()) }?.flag() == true
-
-    /** Whether the bar, as [toolbarEdited] measures it, holds what [stored] pins with two slots between; yes where the library did not load. */
-    fun toolbarFits(stored: String, rowPx: Int, preferredPx: Int, menu: Boolean): Boolean =
-        KeyPolicyDoor.ask(58) { text(stored).number(rowPx).number(preferredPx).flag(menu) }?.flag() != false
 
     /** Whether [button] shows anywhere on the bar as [stored]: on the toolbar or pinned. */
     fun toolbarShows(stored: String, button: ToolbarButton): Boolean = KeyPolicyDoor.ask(59) { text(stored).number(button.ordinal) }?.flag() == true
@@ -270,7 +258,9 @@ object RustBarRules {
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
         buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
-    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), buttons().firstOrNull()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42
+
+    private val PLACES = ToolbarConfig.Place.entries.size
 }

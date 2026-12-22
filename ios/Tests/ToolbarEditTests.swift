@@ -1,0 +1,102 @@
+import XCTest
+@testable import Youmo
+
+/// 工具栏按钮: what a drag, the menu and the undo write, on a bar 390 wide.
+final class ToolbarEditTests: XCTestCase {
+    private var settings: UserDefaults!
+    private static let suite = "toolbar-edit-tests"
+
+    override func setUp() {
+        UserDefaults().removePersistentDomain(forName: Self.suite)
+        settings = UserDefaults(suiteName: Self.suite)
+    }
+
+    override func tearDown() { UserDefaults().removePersistentDomain(forName: Self.suite) }
+
+    private func page() -> ToolbarEdit {
+        let e = ToolbarEdit(settings)
+        e.laid(390)
+        return e
+    }
+
+    private var stored: String { settings.string(forKey: ToolbarWorks.key) ?? "" }
+    private func keys(_ b: [BarButton]) -> [String] { b.map(\.key) }
+
+    // @Uat("TB-390")
+    func testAHeldButtonGoesWhereItIsLetGo() {
+        let e = page()
+        e.lift("quick_input")
+        e.hold(over: .bar(open: false, x: 0.2))
+        XCTAssertEqual(e.line, "放在这里")
+        XCTAssertEqual(stored, "", "not till it is let go")
+        XCTAssertEqual(keys(e.page.left), ["quick_input"], "shown there")
+        e.dropped()
+        XCTAssertEqual(e.line, "快速输入在左边了")
+        XCTAssertEqual(keys(e.before.left), ["quick_input"])
+        e.lift("quick_input")
+        e.hold(over: .hidden)
+        e.dropped()
+        XCTAssertTrue(keys(e.before.hidden).contains("quick_input"))
+        XCTAssertFalse(keys(e.before.panel).contains("quick_input"), "gone from the panel too")
+    }
+
+    // @Uat("TB-390")
+    func testADragThatEndsNowherePutsItBack() {
+        let e = page()
+        e.lift("quick_input")
+        e.hold(over: .panel)
+        XCTAssertEqual(e.line, "松手放回原处")
+        e.dropped()
+        XCTAssertEqual(stored, "")
+        e.lift("clipboard")
+        e.hold(over: .bar(open: false, x: 0.2))
+        // turned meanwhile
+        e.laid(844)
+        XCTAssertNil(e.held)
+        e.dropped()
+        XCTAssertEqual(stored, "")
+        XCTAssertFalse(e.canUndo)
+    }
+
+    // @Uat("TB-391")
+    func testTheMenuDoesAllADragDoes() throws {
+        let e = page()
+        XCTAssertEqual(try XCTUnwrap(e.menu("clipboard")).places.map(\.place), ["left", "right", "toolbar", "panel", "hidden"])
+        for place in ["left", "right", "toolbar", "panel", "hidden"] {
+            e.choose("clipboard", place)
+            if place != "toolbar" { XCTAssertEqual(try XCTUnwrap(e.menu("clipboard")).here, place) }
+        }
+        XCTAssertTrue(e.said("clipboard").hasPrefix("剪贴板，已隐藏，第 1 个"), e.said("clipboard"))
+        let first = keys(page().before.toolbar)
+        e.step(first[0], right: true)
+        XCTAssertEqual(keys(e.before.toolbar).prefix(2), [first[1], first[0]])
+    }
+
+    // @Uat("TB-392")
+    func testEachChangeIsUndoneInTurnAndTheDefaultToo() {
+        let e = page()
+        e.showExpand(false)
+        e.choose("clipboard", "hidden")
+        let one = stored
+        e.reset()
+        XCTAssertEqual(stored, "")
+        XCTAssertTrue(e.expand, "the expand button with it")
+        e.undo()
+        XCTAssertEqual(stored, one)
+        XCTAssertFalse(e.expand)
+        e.undo()
+        XCTAssertEqual(stored, "")
+        XCTAssertFalse(e.canUndo)
+    }
+
+    // @Uat("TB-392")
+    func testAChangeOnTheKeyboardIsKept() {
+        let e = page()
+        e.choose("clipboard", "left")
+        settings.set("clipboard,|,hide", forKey: ToolbarWorks.key)
+        e.refresh()
+        XCTAssertFalse(e.canUndo)
+        e.choose("emoji", "left")
+        XCTAssertEqual(keys(e.before.pinned), ["hide"])
+    }
+}

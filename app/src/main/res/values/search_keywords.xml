@@ -132,6 +132,9 @@
     <string-array name="kw_toolbar">
         <item>toolbar</item>
         <item>word suggestions</item>
+        <item>hide button</item>
+        <item>more panel</item>
+        <item>drag</item>
     </string-array>
     <string-array name="kw_candidate_size">
         <item>font size</item>
