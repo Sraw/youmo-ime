@@ -486,7 +486,7 @@ export function batchNamed(b: ImportBatch): string {
   return b.file.length > 0 ? b.file : '（没有名字）';
 }
 
-// imported_list_line's second line; [day] counted in days, so read back in UTC
+// imported_list_line's words; [day] counted in days, so read back in UTC
 export function batchDetail(b: ImportBatch): string {
   return `${new Date(b.day * 86400000).toISOString().substring(0, 10)} · ${b.left} 个词还不是你的`;
 }

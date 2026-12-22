@@ -49,12 +49,14 @@ class FieldPolicy(private val memory: ContextMemory) {
     /** [context] as told: [after] is read on every report of a non-[sensitive] field, so what was written can be checked. */
     fun told(now: Long, before: () -> CharSequence?, after: () -> CharSequence?, started: Boolean = false, selected: Boolean = false): Action.Context? {
         var read: CharSequence? = null
+        // before it is read: what is no longer fresh is no context, but a field emptied of it was sent all the same
+        val held = !sensitive && memory.holds()
         val afterOnce by lazy(LazyThreadSafetyMode.NONE) { after() }
         val context = context(now, { before().also { read = it } }, { afterOnce }) ?: return null
         val following = if (sensitive) null else afterOnce?.toString()
         return Action.Context(
             before = context,
-            cleared = context.isNotEmpty() && read?.isEmpty() == true,
+            cleared = held && read?.isEmpty() == true && following?.isEmpty() == true,
             host = true,
             started = started,
             after = following,

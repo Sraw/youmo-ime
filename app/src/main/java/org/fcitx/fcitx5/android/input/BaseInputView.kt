@@ -277,6 +277,10 @@ abstract class BaseInputView(
     fun say(message: String, undo: UndoChip.Undo? = null, steady: Boolean = false, ms: Long? = null) =
         notice(message, undo, aboveKeys = true, steady, ms)
 
+    fun unsay() {
+        undoChip?.dismiss()
+    }
+
     /** A tip [say]s nothing over it. */
     val holdsUndo: Boolean get() = undoChip?.holdsUndo == true
 
@@ -694,17 +698,10 @@ abstract class BaseInputView(
     private fun navBarBottomInset(windowInsets: WindowInsets): Int {
         val insets = WindowInsetsCompat.toWindowInsetsCompat(windowInsets)
         val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-        // in case navigation bar insets goes wrong (eg. on LineageOS 21+ with gesture navigation)
-        // use mandatory system gesture insets
         val mandatory = insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())
         val gesturesBottom = insets.getInsets(WindowInsetsCompat.Type.systemGestures()).bottom
         val frame = context.navbarFrameHeight()
-        var insetsBottom = max(navBars.bottom, mandatory.bottom)
-        if (insetsBottom <= 0) {
-            if (gesturesBottom > 0) {
-                insetsBottom = max(gesturesBottom, frame)
-            }
-        }
+        val insetsBottom = KeyboardArea.navBarBottom(context, insets)
         // some ROMs hiding the gesture line still report it: the raw values go to the exported log once per change
         val seen = listOf(
             navBars.bottom, mandatory.bottom,

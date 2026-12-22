@@ -227,6 +227,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">Theme %1$s failed to show last time: the default theme is used instead</string>
     <string name="theme_not_saved">The theme could not be saved: the phone\'s storage may be full</string>
+    <string name="theme_export_gone">That theme is no longer there: nothing was exported</string>
     <string name="follow_system_day_night_theme">Follow system light/dark theme</string>
     <string name="follow_system_day_night_theme_summary">Override manual theme selection</string>
     <string name="light_mode_theme">Light mode theme</string>
@@ -394,7 +395,7 @@
     <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="enter_sends">Return sends in chats</string>
-    <string name="enter_sends_summary">Only in a box of several lines where Return starts a new line. A box with its own Send (text messages): Return sends and shows Send. WeChat, QQ and short-message boxes: Return goes as a hardware keyboard\'s, sent where the app sends on it, still a new line where it does not (the key keeps its Return). Hold Return for a new line; letters being typed are entered by the first Return</string>
+    <string name="enter_sends_summary">Return sends your message in a chat. Works in QQ, Telegram and WeChat; other apps may not be fully supported. Hold Return for a new line</string>
     <string name="calculation_replaces">%1$s, in place of the sum</string>
     <string name="calculation_appends">%1$s, after the sum</string>
     <string name="double_space">Double-tap space types</string>
@@ -545,6 +546,10 @@
     <string name="toolbar_pinned_right">Pinned to the right</string>
     <string name="toolbar_unpinned">Back on the toolbar</string>
     <string name="toolbar_removed">Removed from the toolbar</string>
+    <string name="toolbar_show">Put on the toolbar</string>
+    <string name="toolbar_shown">Now on the toolbar</string>
+    <string name="toolbar_shown_instead">Now on the toolbar; %1$s went to the panel</string>
+    <string name="toolbar_move">Move this button</string>
     <string name="toolbar_expand_button">Show the expand button</string>
     <string name="toolbar_expand_button_summary">Off: open the toolbar by swiping across the empty bar, by swiping two fingers down on the letters (unless that gesture was changed), or with the quick command \"Open or fold the toolbar\". With a screen reader on it always shows</string>
     <string name="toolbar_section_left">Pinned left (always shown)</string>
@@ -821,6 +826,12 @@
     <string name="level_tall">Tall</string>
     <string name="level_taller">Taller</string>
     <string name="level_flush">Flush</string>
+    <string name="level_own">Set it yourself</string>
+    <string name="level_picked_before">Picked before: %s</string>
+    <string name="bottom_padding_own">Set it yourself: portrait %1$d dp · landscape %2$d dp</string>
+    <string name="bottom_padding_hint">Bottom keys hard to reach? Choose “Set it yourself” to raise the keyboard</string>
+    <string name="bottom_padding_message">How far the keys are from the edge of the screen. The system’s navigation bar is there too: lower than it, the bottom keys go under it.</string>
+    <string name="bottom_padding_wide">On this screen the keyboard uses the Landscape slider held either way.</string>
     <string name="level_none">None</string>
     <string name="level_narrow">Narrow</string>
     <string name="level_wide">Wide</string>
@@ -932,7 +943,7 @@
     <string name="im_shuangpin_nine">Shuangpin (9 keys)</string>
     <string name="popup_overrides_code_rejected">%1$s is a key code of a keyboard and cannot be a key\'s character.</string>
     <string name="t9_english_typing">9-key English typing</string>
-    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields are always multi-tap</string>
+    <string name="t9_english_typing_summary">Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields and terminals are always multi-tap</string>
     <string name="t9_english_predictive">Predictive</string>
     <string name="t9_english_multi_tap">Multi-tap</string>
     <string name="handwriting_pause">Pause that ends a character</string>
@@ -1101,7 +1112,6 @@
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
-    <string name="filter_tones_mark">Tone</string>
     <string name="filter_tones_said">Drawn lines filter by tone</string>
     <string name="filter_kind_tones">Tone filter</string>
     <string name="filter_kind_strokes">Stroke filter</string>
@@ -1357,6 +1367,8 @@
     <string name="code_row_in_field">In the text box (experimental)</string>
     <string name="code_row_in_field_note">The pinyin goes straight into the text box, underlined, and turns into characters as you pick them. The app sees it as you type: a search box searches for it, and the app\'s send button sends it. When you rotate the screen, tap another text box or switch apps, it may stay in the box as plain text (such as \"ni hao\" or \"你hao\"); delete it yourself, the keyboard will not. Password, number and terminal fields, and apps that rewrite what you type, keep it above the keyboard.</string>
     <string name="commit_kept">Not typed in: %1$s. Tap the text box</string>
+    <string name="left_unwritten">Not typed in yet: %1$s</string>
+    <string name="left_unwritten_insert">Insert here</string>
     <string name="floating_handle">Floating keyboard handle</string>
     <string name="floating_handle_bottom">Bottom</string>
     <string name="floating_handle_top">Top</string>
@@ -1453,7 +1465,7 @@
     <string name="imported_lists">Imported lists</string>
     <string name="imported_lists_summary">Lists imported from other input methods, each undone whole</string>
     <string name="imported_lists_none">No list imported yet.</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">(no name)</string>
     <plurals name="imported_left">
         <item quantity="one">%1$d word not yet yours</item>

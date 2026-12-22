@@ -63,6 +63,8 @@ import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialog
 import org.fcitx.fcitx5.android.ui.common.ProgressBarDialogIndeterminate
+import org.fcitx.fcitx5.android.ui.common.TwoLineItem
+import org.fcitx.fcitx5.android.ui.common.showTwoLineItems
 import org.fcitx.fcitx5.android.ui.common.withLoading
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
@@ -656,11 +658,10 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
             }
             val items = batches.map {
                 val left = resources.getQuantityString(R.plurals.imported_left, it.left, it.left)
-                getString(R.string.imported_list_line, it.file.ifEmpty { getString(R.string.imported_list_unnamed) }, formatLocalDay(it.localDay), left)
-            }.toTypedArray<CharSequence>()
-            builder.setItems(items) { _, which -> confirmDrop(batches[which]) }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                TwoLineItem(it.file.ifEmpty { getString(R.string.imported_list_unnamed) }, getString(R.string.imported_list_line, formatLocalDay(it.localDay), left))
+            }
+            builder.setNegativeButton(android.R.string.cancel, null)
+                .showTwoLineItems(items) { confirmDrop(batches[it]) }
         }
     }
 

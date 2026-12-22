@@ -1661,7 +1661,8 @@ def kb302(d):
     x0, y0, x1, y1 = _canvas(d)
     d.settings(keyboard_height_follow_theme=False, keyboard_height_percent=38, keyboard_height_percent_landscape=60,
                keyboard_side_padding_follow_theme=False, keyboard_side_padding=24, keyboard_side_padding_landscape=120,
-               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=20, keyboard_bottom_padding_landscape=12)
+               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=65, keyboard_bottom_padding_landscape=57,
+               keyboard_bottom_flush=1)
     d.type("a")
     d.press("bksp")
     a0, b0, a1, b1 = _canvas(d)

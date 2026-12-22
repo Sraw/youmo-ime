@@ -71,6 +71,18 @@ class FieldPolicyTest {
     }
 
     @Test
+    fun aFieldEmptiedLongAfterItWasWrittenIsClearedAndOneTheKeyboardCutIsNot() {
+        val late = ContextMemory.FRESH_MILLIS + 1
+        for ((cut, cleared) in listOf(false to true, true to false)) {
+            policy.focusAnother("chat", password = false, sensitive = false)
+            memory.committed("在吗", now = 0)
+            if (cut) memory.backspace(0, 2)
+            val told = policy.told(late, { "" }, { "" })!!
+            assertEquals("cut: $cut", "" to cleared, told.before to told.cleared)
+        }
+    }
+
+    @Test
     fun anEditorThatWillNotSayTellsItIsNotKnownAndKeepsWhatWasWritten() {
         policy.focusAnother("chat", password = false, sensitive = false)
         memory.committed("在吗", now = 0)

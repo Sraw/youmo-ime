@@ -45,13 +45,26 @@ class ReturnKeyDescriptionTest {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
             imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_ENTER_ACTION
         }
-        val wechat = EditorInfo().apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            packageName = "com.tencent.mm"
+        val short = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
+        }
+        // as QQ 9.3.75 declares its chat box (its own 回车发送 off) and a Qzone post
+        val qq = EditorInfo().apply {
+            inputType = 0xa0001
+            imeOptions = 0x44000006
+            packageName = "com.tencent.mobileqq"
+        }
+        val qzone = EditorInfo().apply {
+            inputType = 0x20001
+            imeOptions = 0x48000006
+            packageName = "com.tencent.mobileqq"
         }
         val notes = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        assertEquals(R.string.a11y_key_action_send, appearanceFromEditorInfo(qq, enterSends = true).labelRes)
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(qq, enterSends = false))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(qzone, enterSends = true))
         assertEquals(R.string.a11y_key_action_send, appearanceFromEditorInfo(sms, enterSends = true).labelRes)
-        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(wechat, enterSends = true))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(short, enterSends = true))
         val labelled = EditorInfo().apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
@@ -61,8 +74,37 @@ class ReturnKeyDescriptionTest {
         assertEquals("Post", appearanceFromEditorInfo(labelled, enterSends = true).customLabel)
         assertEquals(R.drawable.ic_baseline_send_24, appearanceFromEditorInfo(labelled, enterSends = true).icon)
         assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(sms, enterSends = false))
-        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(wechat, enterSends = false))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(short, enterSends = false))
         assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(notes, enterSends = true))
+    }
+
+    /** As WeChat 8.0.80 and Telegram 13.4.6 declare their boxes; which types of content is not known, only how many. */
+    @Test
+    fun enterSendsShowsSendInWeChatsAndTelegramsBoxesThatTakeContent() {
+        fun shown(app: String, type: Int, options: Int, content: Int, enterSends: Boolean = true) = appearanceFromEditorInfo(
+            EditorInfo().apply {
+                packageName = app
+                inputType = type
+                imeOptions = options
+                contentMimeTypes = Array(content) { "image/$it" }
+            },
+            enterSends,
+        ).labelRes
+        val wechat = "com.tencent.mm"
+        val telegram = "org.telegram.messenger"
+        val send = R.string.a11y_key_action_send
+        val enter = ReturnKeyAppearance.Enter.labelRes
+        assertEquals("WeChat's chat", send, shown(wechat, 0x224001, 0x40000006, 3))
+        assertEquals("a Moments post or comment", enter, shown(wechat, 0x224001, 0x40000006, 0))
+        assertEquals("a favourites note", enter, shown(wechat, 0x2c001, 0x2000001, 0))
+        assertEquals("Telegram's chat", send, shown(telegram, 0x224001, 0x50000006, 5))
+        assertEquals("a caption while picking a picture", enter, shown(telegram, 0x224001, 0x50000006, 0))
+        assertEquals("a box after the picture was opened", send, shown(telegram, 0x224001, 0x54000006, 5))
+        assertEquals("a bio", enter, shown(telegram, 0x2ac001, 0x44000006, 0))
+        assertEquals("a new channel's description", enter, shown(telegram, 0x22c001, 0x44000006, 0))
+        assertEquals("an app not known", enter, shown("com.example.notes", 0x224001, 0x40000006, 3))
+        assertEquals("WeChat, the setting off", enter, shown(wechat, 0x224001, 0x40000006, 3, enterSends = false))
+        assertEquals("Telegram, the setting off", enter, shown(telegram, 0x224001, 0x50000006, 5, enterSends = false))
     }
 
     @Test

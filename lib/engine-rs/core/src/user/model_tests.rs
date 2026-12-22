@@ -381,6 +381,31 @@ fn an_imported_word_blocked_before_it_was_looked_up_is_unblocked_whole() {
     assert!(!m.blocked(id, -1));
 }
 
+#[test]
+fn a_word_blocked_before_its_import_is_blocked_as_it_comes_and_counted_once() {
+    let word = entry("我爱", "wo ai");
+    let list = imports(&[("我爱", "wo ai")]);
+    let blocked = |m: &UserModel| {
+        let ids = at(m.start_words(), "wo ai");
+        assert_eq!(ids.len(), 1);
+        m.blocked(ids[0], -1)
+    };
+    let mut m = words().model();
+    assert!(!m.block(&word));
+    m.attach_imports(&list);
+    assert!(blocked(&m));
+    m.imports_changed(&list);
+    m.unblock(&word);
+    assert!(!blocked(&m));
+    assert!(m.block(&word) && blocked(&m));
+    // imported while unblocked, and looked up by nothing before
+    let mut m = words().model();
+    m.attach_imports(&list);
+    assert!(m.block(&word) && blocked(&m));
+    m.unblock(&word);
+    assert!(m.block(&word) && blocked(&m));
+}
+
 // ---- merged dictionaries ----
 
 #[test]

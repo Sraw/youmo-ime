@@ -468,8 +468,10 @@ short pieces a line, not every piece of it.
   no UNDO": an UNDO cannot be repaired, a missed one costs little. So the host tells `started`
   (another field, by `FieldPolicy.focus`'s name), `after` (the text after the cursor) and `selected`
   (`Action.Context`); an empty `before` is not known; text read in full is all there is; an
-  unverified journal reads no deletions; a field emptied (`cleared`) takes back only what Backspaces
-  deleted one by one. `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
+  unverified journal reads no deletions; a field emptied (`cleared`: read empty on both sides, with something written
+  in it that no Backspace or cut took, however long ago, though it is a context for half an hour alone) takes back only
+  what Backspaces deleted one by one. 拆字's lone U put in with the key after it is the app's text: the field unverified.
+  `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
 - **The same for handwriting and the tables** (F2655): `session/FieldJournal` is the journal with
   its plumbing (dropped on a rewrite or learning off, the UNDO, `simplify` on both the commits and
   the host's text), held by `CommitRecorder`, `HandwritingSession` and `TableSession` alike;
@@ -785,7 +787,8 @@ short pieces a line, not every piece of it.
 
 `Session.offers(index)` says what a long press may do (an op names its candidate by index and text, as shown: a list the host shows converted, 繁體 by chttrans, names it so, and `Engines.learning`'s `shown`, `HostCore.shownText` from `KotlinHost`, matches it to the engine's text for the menu (and the report); the menu answers with the engine's text, and an act must name that, else `Unavailable` (the list changed under the menu to another candidate shown alike). The simplified word is what is blocked, deleted or pinned, and a block or delete takes every candidate of the list shown alike too (国家 and a dictionary's own 國家, either pressed), the last first, each acted on by the host at its index of all with the engine's text, which `HostCore.actOnCandidate` checks against what it shows there (an act sends the list back to its first page: a page's index would name another candidate); undone together, only those done; a pin only the pressed one); `LearningOps.menu` turns that into the
 `LearningOp.MenuItem`s and `LearningMenu.rows` into the rows shown: `DELETE` (删除 on the user's or an
-imported word, 忘掉学到的 on a dictionary's: what was learned of its text, everywhere), `BLOCK` (屏蔽,
+imported word, its pins going with it (`LearnLog`, a `Pin` off each beside the `Forget`, so 撤销 puts both back);
+忘掉学到的 on a dictionary's: what was learned of its text, everywhere, its pins kept), `BLOCK` (屏蔽,
 its scope stated first: everywhere, or for a table under the code typed alone; into the block list,
 which the settings can undo; it unpins the text everywhere; a sentence of several words, 啊之 at a zhi, is blocked whole as it reads, its text and syllables one entry (`WordLists`, `UserModel.blockedEntries`) that no id stands for, which `PinyinSession.place` leaves out (`UserModel.blocksSentence`), its words offered alone still; `PinyinLookUp` offers pinyin's block, not its pin; an emoji or a character by its parts among pinyin's is blocked as its text in a reading, the word it stands for's or its own (`PinyinSession.blocked`), the emoji left out for that word's reading alone; a pinyin glide's other reading's word as it reads (`GlideSession.blockOther`, a table's word the same, its character under its code); a character of 笔画查字 under the strokes typed alone, filed as a table's block of table `strokes` (`StrokeLookup.BLOCK_TABLE`, `Session.blockScope` says UNDER_CODE for the menu; a table's 拼音反查 says EVERYWHERE, the pinyin word it blocks, where the table's rule would say UNDER_CODE); handwriting's candidate is the last character shown, blocked alone in its likeliest reading, each character of a sentence when it is the last; English's words in a list of their own, `words.en.blocked` in the user directory a word a line as written (`EnglishBlocks`, `UserLexicon.englishBlocks`; the session blocks the data's or user's form of what it shows, The at a sentence's start as the): one written in lower case blocked in any case, one with a capital as written alone (US, not us); apart from pinyin's blocks of a Latin word, each list its own (review L2: the two read text differently, pinyin by reading, English by spelling): never offered, completed, predicted, glided or corrected to, listed among the blocked with no reading (`UserWord(text, "", BLOCKED)`), in a backup as a BLOCKED `ListedWord` with no code, which an older build drops; pinyin's `words.blocked` is unchanged. A long press's act reaches a session through the host's candidate actions (`KeyRouter.actions`), which a snapshot not `actionable` has none of: English's and 笔画查字's are actionable with candidates shown, or their 屏蔽 was dropped on the device while the menu showed it. Handwriting's decoder leaves a blocked character out of words too (`HandwritingDecoder.extend`), or 天人 shows 人 again), `PIN` (固定首位: first under the keys of
 its own span, in the learning record; the custom phrases are untouched; not for handwriting), `UNPIN`,
@@ -1317,7 +1320,10 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
   that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
-  `Forget`'s last byte): a dictionary's or a recalled word has its uses gone, and is learned again. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
+  `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
+  byte (`ForgetUnsaid`): `LearnState::apply` buries only what was the user's own then (`mine` or an import), not a word a table
+  keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell
+  its deletion from a dictionary's word's. `LearnState::replay`, by which every log is read, also has an `Absorbed` of 0.7.3's 记住 (`remembered`, a `TableWordRow`) lift a burial. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
   笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
   word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
   ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
@@ -1345,7 +1351,8 @@ behind it; double space is a full stop. Inside an address in a plain text field 
 run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
 128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
 no space after, the session's own space before it taken back, none before a glide after it; its
-words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
+words are neither corrected nor learned; nor is the rest of a word gone on with after its space was deleted or the
+cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
@@ -1472,8 +1479,9 @@ after the wrapped session put text in is told the text before anew. An Ink while
 input typed (from before 手写 was on, a hardware key, a swipe's command) first puts that in as space would,
 its first candidate (a pinyin's a word at a time, more than its longest typed as it is), and is written
 then, in one snapshot. One while it offers 联想 starts writing and drops the offer. A Backspace the app does
-and a key passed on reach the handwriting too, so a sentence it put in and deleted at once is taken back
-(U-03). A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
+and a key passed on reach both, whichever took them, and the text before that `InkOver` keeps for them: a
+sentence put in and deleted at once is taken back (U-03), and nothing is read or filed after what is gone or
+before a mark. A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
 shows (DECISIONS A2). The last action the handwriting's (`lastInk`), what is read again is its though it
 shows nothing (its 联想 turned off, then taken back). `Engines.ink`/`inkSent` take the input method (its
 shown session, a pair's keyed one), and `inkEnded` and the pieces ended over a drop of the sessions count
@@ -1636,7 +1644,8 @@ place. Rules that keep old files and old users working:
   there is one (a pin, a prediction turned off), else by `LearnLog.rewrite` without them; never
   once the log was rewritten since (`LearnLog.rewrites`). The clears are rewrites too
   (`LogRewrites`): U-88 drops the tail's commits from its cut on (never before the snapshot's cut
-  or the last restore), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
+  or the last restore, unless that is still to come: the clock was ahead then) and writes 0.7.3's forgets as ones that say
+  whether they bury, as the commit that made the word may be among those dropped, U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
   local day). Every field learns alike, a search, URL, e-mail or number field too (what is learned of

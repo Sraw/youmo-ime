@@ -313,6 +313,9 @@ impl LearnState {
     /// Returns the rows it changed as they were, for an undo to restore.
     pub fn apply(&mut self, record: &LearnRecord) -> Vec<Before> {
         use LearnRecord::*;
+        if let Some(said) = self.said(record) {
+            return self.apply(&said);
+        }
         self.version += 1;
         // the rest may take a text away, or change any
         if !matches!(record, Commit(_) | RunTyped { .. } | Pin { .. } | EnCommit(_)) {

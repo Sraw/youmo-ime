@@ -220,6 +220,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">主題 %1$s 上次顯示時出錯，已換回預設主題</string>
     <string name="theme_not_saved">主題沒能儲存：手機儲存空間可能滿了</string>
+    <string name="theme_export_gone">這個主題已經不在了，沒有匯出</string>
     <string name="follow_system_day_night_theme">跟隨系統深色模式</string>
     <string name="follow_system_day_night_theme_summary">覆蓋目前的主題</string>
     <string name="light_mode_theme">淺色模式主題</string>
@@ -387,7 +388,7 @@
     <string name="clipboard_move_used_first_summary">在「最近」裡點了貼上的項目（列上的剪貼簿建議、切詞上屏也算）排到最前。關閉後只按複製的先後排。</string>
     <string name="auto_pairs">括號和引號成對輸入，游標停在中間</string>
     <string name="enter_sends">Enter 鍵直接傳送</string>
-    <string name="enter_sends_summary">只管 Enter 本來是換行的多行框。框自己帶「傳送」的（簡訊）：Enter 直接傳送，鍵上顯示「傳送」。微信、QQ 和簡訊類型的框：Enter 當成實體鍵盤的 Enter 送過去，應用認它就傳送，不認照樣換行（鍵上還是 Enter）。要換行就長按 Enter；打字時（還沒上屏）第一下 Enter 照舊先把字上屏</string>
+    <string name="enter_sends_summary">聊天時點 Enter 直接傳送。支援 QQ、Telegram 和微信，其他應用的支援可能不完全。長按 Enter 換行</string>
     <string name="calculation_replaces">%1$s，取代算式</string>
     <string name="calculation_appends">%1$s，接在算式後面</string>
     <string name="double_space">連按兩下空格打出</string>
@@ -534,6 +535,10 @@
     <string name="toolbar_pinned_right">已固定到右側</string>
     <string name="toolbar_unpinned">已取消固定</string>
     <string name="toolbar_removed">已從工具列移除</string>
+    <string name="toolbar_show">放到展開列</string>
+    <string name="toolbar_shown">已放到展開列</string>
+    <string name="toolbar_shown_instead">已放到展開列，「%1$s」移到面板裡了</string>
+    <string name="toolbar_move">變更按鈕位置</string>
     <string name="toolbar_expand_button">顯示展開按鈕</string>
     <string name="toolbar_expand_button_summary">關掉後，在候選列空白處橫滑，在字母鍵上兩指下滑（手勢沒改過時），或用快捷命令「展開/收起工具列」打開工具列。讀螢幕開著時一直顯示</string>
     <string name="toolbar_section_left">左側固定（一直顯示）</string>
@@ -798,6 +803,12 @@
     <string name="level_tall">高</string>
     <string name="level_taller">很高</string>
     <string name="level_flush">貼底</string>
+    <string name="level_own">自己調</string>
+    <string name="level_picked_before">以前選的：%s</string>
+    <string name="bottom_padding_own">自己調：直向 %1$d dp · 橫向 %2$d dp</string>
+    <string name="bottom_padding_hint">最下一排不好按時，選「自己調」把鍵盤抬高</string>
+    <string name="bottom_padding_message">鍵離螢幕底邊多遠。系統的導覽列也在底邊，調得比它低，最下一排鍵會伸到它下面。</string>
+    <string name="bottom_padding_wide">這塊螢幕直向、橫向都用「橫向畫面」那條滑桿。</string>
     <string name="level_none">無</string>
     <string name="level_narrow">窄</string>
     <string name="level_wide">寬</string>
@@ -906,7 +917,7 @@
     <string name="im_shuangpin_nine">雙拼 · 九鍵</string>
     <string name="popup_overrides_code_rejected">%1$s 是鍵盤內部用的按鍵碼，不能設成按鍵字元。</string>
     <string name="t9_english_typing">九鍵英文打法</string>
-    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框裡總是連按</string>
+    <string name="t9_english_typing_summary">預測：每個鍵可以是它的任一個字母，由輸入法猜出整個詞（4663 是 good、home、gone）；連按：快速再按同一個鍵是它的下一個字母。網址、郵箱框和終端機裡總是連按</string>
     <string name="t9_english_predictive">預測</string>
     <string name="t9_english_multi_tap">連按</string>
     <string name="handwriting_pause">停筆多久算寫完一個字</string>
@@ -1072,7 +1083,6 @@
     <string name="import_not_text">沒有匯入：這不是文字檔</string>
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
-    <string name="filter_tones_mark">調</string>
     <string name="filter_tones_said">在鍵上劃聲調篩選</string>
     <string name="filter_kind_tones">聲調篩選</string>
     <string name="filter_kind_strokes">筆畫篩選</string>
@@ -1324,6 +1334,8 @@
     <string name="code_row_in_field">輸入框裡（實驗性）</string>
     <string name="code_row_in_field_note">拼音帶著底線直接出現在輸入框裡，選了字才換成字。這時應用能看到你正在打的拼音：搜尋框會按拼音搜，按了應用的傳送鍵送出去的就是拼音。轉螢幕、點另一個輸入框、切到別的應用時，拼音可能留在原來的框裡變成普通文字（比如「ni hao」「你hao」），要自己刪掉，輸入法不會替你刪。密碼、數字、終端一類的框，和會改寫你打的字的應用，拼音仍顯示在鍵盤上方。</string>
     <string name="commit_kept">沒寫進去：%1$s，點一下輸入框</string>
+    <string name="left_unwritten">剛才沒上屏的：%1$s</string>
+    <string name="left_unwritten_insert">放到這裡</string>
     <string name="floating_handle">懸浮鍵盤拖動條</string>
     <string name="floating_handle_bottom">下面</string>
     <string name="floating_handle_top">上面</string>
@@ -1420,7 +1432,7 @@
     <string name="imported_lists">匯入的詞</string>
     <string name="imported_lists_summary">從別的輸入法匯入的詞表，可以整批撤掉</string>
     <string name="imported_lists_none">還沒有匯入過詞表。</string>
-    <string name="imported_list_line">%1$s\n%2$s · %3$s</string>
+    <string name="imported_list_line">%1$s · %2$s</string>
     <string name="imported_list_unnamed">（沒有名字）</string>
     <plurals name="imported_left">
         <item quantity="other">%1$d 個詞還不是你的</item>

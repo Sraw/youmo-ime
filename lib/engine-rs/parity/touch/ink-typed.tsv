@@ -5310,109 +5310,109 @@ run [5299]	   I. I   			engine-stroke	1 +700
 -	   I. I   			engine-stroke	2 +660
 space; backspace; backspace	   I. I  			engine-stroke	0 never
 -	   I. I  			engine-stroke	0 never
-h	   I. I  	一	乴 亃 义 乭 乺 丑 乵	engine-stroke	0 never
-i	   I. I  乴i			engine-stroke	0 never
--	   I. I  乴i			engine-stroke	0 never
--	   I. I  乴i			engine-stroke	0 +700
-o	   I. I  乴io			engine-stroke	0 +676
--	   I. I  乴io			engine-stroke	1 never
-backspace	   I. I  乴i			engine-stroke	1 never
--	   I. I  乴i			engine-stroke	1 never
--	   I. I  乴i			engine-stroke	1 never
-run [5317]	   I. I  乴i			engine-stroke	1 +700
--	   I. I  乴i			engine-stroke	1 +650
--	   I. I  乴i			engine-stroke	1 +603
-keyboard-us; space	   I. I  乴i一 			keyboard-us	0 never
-backspace	   I. I  乴i一			keyboard-us	0 never
-engine-stroke	   I. I  乴i一			engine-stroke	0 never
--	   I. I  乴i一			engine-stroke	1 never
--	   I. I  乴i一			engine-stroke	1 never
-run [5327]	   I. I  乴i一			engine-stroke	1 +700
--	   I. I  乴i一			engine-stroke	1 +669
--	   I. I  乴i一			engine-stroke	2 never
--	   I. I  乴i一			engine-stroke	2 never
--	   I. I  乴i一			engine-stroke	2 never
--	   I. I  乴i一			engine-stroke	2 never
-space; backspace	   I. I  乴i一			engine-stroke	0 never
--	   I. I  乴i一			engine-stroke	0 never
--	   I. I  乴i一			engine-stroke	0 +700
-backspace	   I. I  乴i			engine-stroke	0 +-100
--	   I. I  乴i			engine-stroke	0 +-100
--	   I. I  乴i			engine-stroke	0 +-100
--	   I. I  乴i			engine-stroke	0 +-100
--	   I. I  乴i			engine-stroke	0 +-100
--	   I. I  乴i			engine-stroke	0 +-100
-backspace	   I. I  乴			engine-stroke	0 +-176
--	   I. I  乴			engine-stroke	0 +700
--	   I. I  乴			engine-stroke	0 +700
--	   I. I  乴			engine-stroke	0 +700
--	   I. I  乴			engine-stroke	1 never
--	   I. I  乴			engine-stroke	1 never
-space	   I. I  乴 			engine-stroke	1 never
-run [5348]	   I. I  乴 			engine-stroke	1 +700
--	   I. I  乴 			engine-stroke	1 +670
--	   I. I  乴 			engine-stroke	1 +700
--	   I. I  乴 			engine-stroke	1 +675
--	   I. I  乴 			engine-stroke	1 +700
--	   I. I  乴 			engine-stroke	1 +700
--	   I. I  乴 			engine-stroke	1 +700
--	   I. I  乴 			engine-stroke	1 +668
-keyboard-us; space; space	   I. I  乴 你  			keyboard-us	0 never
--	   I. I  乴 你  			keyboard-us	0 never
-backspace	   I. I  乴 你 			keyboard-us	0 never
--	   I. I  乴 你 			keyboard-us	0 never
--	   I. I  乴 你 			keyboard-us	0 never
-backspace	   I. I  乴 你			keyboard-us	0 never
--	   I. I  乴 你			keyboard-us	0 never
--	   I. I  乴 你			keyboard-us	0 never
--	   I. I  乴 你			keyboard-us	0 never
-backspace	   I. I  乴 			keyboard-us	0 never
--	   I. I  乴 			keyboard-us	0 +700
-a	   I. I  乴 	a	a	keyboard-us	0 +699
--	   I. I  乴 	a	a	keyboard-us	0 +699
--	   I. I  乴 	a	a	keyboard-us	0 +699
-backspace	   I. I  乴 			keyboard-us	0 +643
-engine-pinyin	   I. I  乴 			engine-pinyin	0 +639
--	   I. I  乴 			engine-pinyin	1 never
-backspace	   I. I  乴			engine-pinyin	1 never
--	   I. I  乴			engine-pinyin	1 never
--	   I. I  乴			engine-pinyin	1 never
--	   I. I  乴			engine-pinyin	1 never
-run [5379]	   I. I  乴			engine-pinyin	1 +700
--	   I. I  乴			engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
--	   I. I  乴	好	好	engine-pinyin	1 +700
-engine-shuangpin	   I. I  乴好			engine-shuangpin	0 never
--	   I. I  乴好			engine-shuangpin	0 never
--	   I. I  乴好			engine-shuangpin	0 +700
--	   I. I  乴好			engine-shuangpin	1 never
-space	   I. I  乴好 			engine-shuangpin	1 never
--	   I. I  乴好 			engine-shuangpin	1 never
-backspace	   I. I  乴好			engine-shuangpin	1 never
-run [5395]	   I. I  乴好			engine-shuangpin	1 +700
--	   I. I  乴好			engine-shuangpin	1 +700
--	   I. I  乴好			engine-shuangpin	1 +700
--	   I. I  乴好			engine-shuangpin	1 +699
--	   I. I  乴好			engine-shuangpin	1 +700
--	   I. I  乴好			engine-shuangpin	2 never
--	   I. I  乴好			engine-shuangpin	2 +700
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 never
--	   I. I  乴好			engine-shuangpin	3 +700
--	   I. I  乴好			engine-shuangpin	3 +671
+h	   I. I  	一	亃 义 乭 乺 丯 世 丑	engine-stroke	0 never
+i	   I. I  亃i			engine-stroke	0 never
+-	   I. I  亃i			engine-stroke	0 never
+-	   I. I  亃i			engine-stroke	0 +700
+o	   I. I  亃io			engine-stroke	0 +676
+-	   I. I  亃io			engine-stroke	1 never
+backspace	   I. I  亃i			engine-stroke	1 never
+-	   I. I  亃i			engine-stroke	1 never
+-	   I. I  亃i			engine-stroke	1 never
+run [5317]	   I. I  亃i			engine-stroke	1 +700
+-	   I. I  亃i			engine-stroke	1 +650
+-	   I. I  亃i			engine-stroke	1 +603
+keyboard-us; space	   I. I  亃i一 			keyboard-us	0 never
+backspace	   I. I  亃i一			keyboard-us	0 never
+engine-stroke	   I. I  亃i一			engine-stroke	0 never
+-	   I. I  亃i一			engine-stroke	1 never
+-	   I. I  亃i一			engine-stroke	1 never
+run [5327]	   I. I  亃i一			engine-stroke	1 +700
+-	   I. I  亃i一			engine-stroke	1 +669
+-	   I. I  亃i一			engine-stroke	2 never
+-	   I. I  亃i一			engine-stroke	2 never
+-	   I. I  亃i一			engine-stroke	2 never
+-	   I. I  亃i一			engine-stroke	2 never
+space; backspace	   I. I  亃i一			engine-stroke	0 never
+-	   I. I  亃i一			engine-stroke	0 never
+-	   I. I  亃i一			engine-stroke	0 +700
+backspace	   I. I  亃i			engine-stroke	0 +-100
+-	   I. I  亃i			engine-stroke	0 +-100
+-	   I. I  亃i			engine-stroke	0 +-100
+-	   I. I  亃i			engine-stroke	0 +-100
+-	   I. I  亃i			engine-stroke	0 +-100
+-	   I. I  亃i			engine-stroke	0 +-100
+backspace	   I. I  亃			engine-stroke	0 +-176
+-	   I. I  亃			engine-stroke	0 +700
+-	   I. I  亃			engine-stroke	0 +700
+-	   I. I  亃			engine-stroke	0 +700
+-	   I. I  亃			engine-stroke	1 never
+-	   I. I  亃			engine-stroke	1 never
+space	   I. I  亃 			engine-stroke	1 never
+run [5348]	   I. I  亃 			engine-stroke	1 +700
+-	   I. I  亃 			engine-stroke	1 +670
+-	   I. I  亃 			engine-stroke	1 +700
+-	   I. I  亃 			engine-stroke	1 +675
+-	   I. I  亃 			engine-stroke	1 +700
+-	   I. I  亃 			engine-stroke	1 +700
+-	   I. I  亃 			engine-stroke	1 +700
+-	   I. I  亃 			engine-stroke	1 +668
+keyboard-us; space; space	   I. I  亃 你  			keyboard-us	0 never
+-	   I. I  亃 你  			keyboard-us	0 never
+backspace	   I. I  亃 你 			keyboard-us	0 never
+-	   I. I  亃 你 			keyboard-us	0 never
+-	   I. I  亃 你 			keyboard-us	0 never
+backspace	   I. I  亃 你			keyboard-us	0 never
+-	   I. I  亃 你			keyboard-us	0 never
+-	   I. I  亃 你			keyboard-us	0 never
+-	   I. I  亃 你			keyboard-us	0 never
+backspace	   I. I  亃 			keyboard-us	0 never
+-	   I. I  亃 			keyboard-us	0 +700
+a	   I. I  亃 	a	a	keyboard-us	0 +699
+-	   I. I  亃 	a	a	keyboard-us	0 +699
+-	   I. I  亃 	a	a	keyboard-us	0 +699
+backspace	   I. I  亃 			keyboard-us	0 +643
+engine-pinyin	   I. I  亃 			engine-pinyin	0 +639
+-	   I. I  亃 			engine-pinyin	1 never
+backspace	   I. I  亃			engine-pinyin	1 never
+-	   I. I  亃			engine-pinyin	1 never
+-	   I. I  亃			engine-pinyin	1 never
+-	   I. I  亃			engine-pinyin	1 never
+run [5379]	   I. I  亃			engine-pinyin	1 +700
+-	   I. I  亃			engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+-	   I. I  亃	好	好	engine-pinyin	1 +700
+engine-shuangpin	   I. I  亃好			engine-shuangpin	0 never
+-	   I. I  亃好			engine-shuangpin	0 never
+-	   I. I  亃好			engine-shuangpin	0 +700
+-	   I. I  亃好			engine-shuangpin	1 never
+space	   I. I  亃好 			engine-shuangpin	1 never
+-	   I. I  亃好 			engine-shuangpin	1 never
+backspace	   I. I  亃好			engine-shuangpin	1 never
+run [5395]	   I. I  亃好			engine-shuangpin	1 +700
+-	   I. I  亃好			engine-shuangpin	1 +700
+-	   I. I  亃好			engine-shuangpin	1 +700
+-	   I. I  亃好			engine-shuangpin	1 +699
+-	   I. I  亃好			engine-shuangpin	1 +700
+-	   I. I  亃好			engine-shuangpin	2 never
+-	   I. I  亃好			engine-shuangpin	2 +700
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 never
+-	   I. I  亃好			engine-shuangpin	3 +700
+-	   I. I  亃好			engine-shuangpin	3 +671
 -				engine-shuangpin	0 never
 -				engine-shuangpin	0 +700
 -				engine-shuangpin	1 never

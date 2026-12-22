@@ -134,6 +134,8 @@
 {"key":"keyboard_bottom_padding","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_bottom_padding_landscape","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_bottom_flush","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ios","ohos"]},
+{"key":"keyboard_bottom_over","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":-1,"platforms":["android","ios","ohos"]},
+{"key":"keyboard_bottom_over_landscape","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":-1,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_height_follow_theme","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_side_padding_follow_theme","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_bottom_padding_follow_theme","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},

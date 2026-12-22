@@ -315,7 +315,7 @@ fn typed(shared: &SharedLog, seqs: &mut Vec<i64>, line: &str) -> String {
         ("block", R::TableBlock { im, code, text, on, .. }) => {
             log.event(|minute, _| R::TableBlock { minute, im, code, text, on }).to_string()
         }
-        ("forget", R::Forget { text, .. }) => {
+        ("forget", R::ForgetUnsaid { text, .. }) => {
             log.delete(&text);
             "-".into()
         }

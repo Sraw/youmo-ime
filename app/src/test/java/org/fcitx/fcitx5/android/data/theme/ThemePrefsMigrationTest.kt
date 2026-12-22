@@ -279,4 +279,13 @@ class ThemePrefsMigrationTest {
         ThemePrefs(sp).migrateSizeFollow()
         assertEquals(listOf(false, true, true), following())
     }
+
+    // a restored file may hold any type under the key
+    @Test
+    fun aSlotOfAnotherTypeIsTheDefaultAndLeftAsItIs() {
+        sp.edit(commit = true) { putBoolean("normal_mode_theme", true) }
+        val slot = ThemePrefs(sp).normalModeTheme
+        assertEquals(slot.defaultValue, slot.getValue())
+        assertEquals(true, sp.all["normal_mode_theme"])
+    }
 }

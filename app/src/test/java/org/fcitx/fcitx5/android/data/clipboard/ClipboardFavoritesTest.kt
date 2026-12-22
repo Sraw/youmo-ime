@@ -352,4 +352,73 @@ class ClipboardFavoritesTest {
         ClipboardManager.clearBefore(4000, 4000)
         assertEquals(0, ClipboardManager.favoriteCount)
     }
+
+    /** The device's clock set back (another zone's time, a flat battery) after what is in 最近 was copied. */
+    private fun clockSetBack() = runBlocking {
+        settle()
+        val ahead = System.currentTimeMillis() + 3_600_000
+        page(false).asReversed().forEachIndexed { i, e -> ClipboardManager.used(listOf(e.id), now = ahead + i * 1000L) }
+    }
+
+    @Test
+    fun withTheClockSetBackWhatIsCopiedOrPastedIsStillTheFirst() = runBlocking {
+        listOf("一", "二", "三").forEach { copy(it) }
+        clockSetBack()
+        copy("四")
+        val copied = recent()
+        copy("二")
+        val again = recent()
+        ClipboardManager.used(listOf(recentId("一")))
+        val pasted = recent()
+        ClipboardManager.favorite(recentId("三"))
+        ClipboardManager.delete(recentId("三"))
+        val moved = ClipboardManager.unfavorite(favoriteId("三"))!!
+        val unfavored = recent()
+        ClipboardManager.undoUnfavorite(moved)
+        assertRows(
+            "copied" to { assertEquals(listOf("四", "三", "二", "一"), copied) },
+            "copied again" to { assertEquals(listOf("二", "四", "三", "一"), again) },
+            "pasted" to { assertEquals(listOf("一", "二", "四", "三"), pasted) },
+            "taken out of 收藏" to { assertEquals(listOf("三", "一", "二", "四"), unfavored) },
+            "and its undo" to { assertEquals(listOf("三") to listOf("一", "二", "四"), favorites() to recent()) },
+        )
+    }
+
+    @Test
+    fun withTheClockSetBackAndTheHistoryFullACopyIsKept() = runBlocking {
+        val limit = AppPrefs.getInstance().clipboard.clipboardHistoryLimit
+        limit.setValue(3)
+        try {
+            listOf("一", "二", "三").forEach { copy(it) }
+            clockSetBack()
+            copy("四")
+            assertEquals(listOf("四", "三", "二"), recent())
+        } finally {
+            limit.setValue(limit.defaultValue)
+        }
+    }
+
+    @Test
+    fun withTheClockSetBackADeletionTakenBackIsBelowWhatWasCopiedSince() = runBlocking {
+        listOf("一", "二").forEach { copy(it) }
+        clockSetBack()
+        val second = recentId("二")
+        ClipboardManager.delete(second)
+        copy("三")
+        ClipboardManager.undoDelete(second)
+        assertEquals(listOf("三", "二", "一"), recent())
+    }
+
+    // a listing needs no MIME type of the clip, and one app's has none
+    @Test
+    fun aClipWithNoMimeTypeIsKeptAsPlainText() = runBlocking {
+        settle()
+        ClipboardManager.resetDuplicateCheck()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        appContext.clipboardManager.setPrimaryClip(ClipData(null, emptyArray(), ClipData.Item("无类型")))
+        settle()
+        assertEquals(listOf("无类型" to "text/plain"), page(false).map { it.text to it.type })
+        copy("还在听")
+        assertEquals(listOf("还在听", "无类型"), recent())
+    }
 }

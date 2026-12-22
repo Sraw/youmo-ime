@@ -1228,6 +1228,7 @@ export interface SizeSettings {
   side: number[];
   bottomFollow: boolean;
   bottom: number[];
+  /** 贴底, or 自己调: bottom is counted from the screen's edge. */
   bottomFlush: boolean;
   text?: BarText;
   /** 编码行 嵌在键盘里: its dp over the bar; none where it floats. */
@@ -2458,6 +2459,12 @@ export interface BarToggle {
 
 /** 键盘高度's levels, 紧凑 to 很高, each its portrait % and landscape level. */
 export function heightLevels(): number[][];
+
+/** 底部边距's 无, 少, 多, each upright then turned. */
+export function bottomSteps(): number[][];
+
+/** What 底部边距 not following the theme is: -1 贴底, -2 自己调, else which of bottomSteps. */
+export function bottomLevel(portrait: number, landscape: number, flush: boolean): number;
 
 /** The one of levels nearest held (a tie goes to the earlier), as the keyboard reads stored sizes; -1 where they are not all
  *  as long as held (two to four numbers: 振动强度's four). */

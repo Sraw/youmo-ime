@@ -8,6 +8,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.Gravity
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -34,6 +35,8 @@ class ClipboardEditActivity : Activity() {
 
     private var entryId: Int = -1
 
+    private var sensitive = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.attributes.gravity = Gravity.TOP
@@ -51,6 +54,7 @@ class ClipboardEditActivity : Activity() {
     private fun finishEditing(copy: Boolean = false) {
         val str = editText.str
         val id = entryId
+        val hidden = sensitive
         // the app's scope: onDestroy cancels this one right after finish(), losing the edit
         launchOutlivingPage("clipboard edit") {
             ClipboardManager.updateText(id, str)
@@ -60,7 +64,9 @@ class ClipboardEditActivity : Activity() {
                     // not its message, the binder's "TransactionTooLargeException: data parcel size N bytes"
                     appContext.toast(R.string.clipboard_copy_too_large)
                 }) {
-                    appContext.clipboardManager.setPrimaryClip(ClipData.newPlainText("", str))
+                    val clip = ClipData.newPlainText("", str)
+                    if (hidden) clip.description.extras = PersistableBundle().apply { putBoolean(ClipboardEntry.IS_SENSITIVE, true) }
+                    appContext.clipboardManager.setPrimaryClip(clip)
                 }
             }
         }
@@ -69,6 +75,7 @@ class ClipboardEditActivity : Activity() {
 
     private fun setEntry(entry: ClipboardEntry) {
         entryId = entry.id
+        sensitive = entry.sensitive
         editText.setText(entry.text)
     }
 

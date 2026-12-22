@@ -517,6 +517,8 @@ fn op(b: &mut Board, op: jint, a: jlong, x: jlong, y: jlong) -> jlong {
         // the commits
         40 => {
             s.commits.moved();
+            // a terminal tells of no cursor: what was put in last may not be before it any more
+            b.posted.forget();
             0
         }
         41 => {
@@ -795,6 +797,8 @@ unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> Option<EditorTraits> {
         shows_lines: on(11),
         is_short_message: on(12),
         is_plain_text: on(13),
+        no_suggestions: on(14),
+        takes_content: on(15),
         number: match t[1] {
             0 => Some(NumberKind::Number),
             1 => Some(NumberKind::Phone),
@@ -923,8 +927,8 @@ unsafe extern "system" fn policy(
     }
 }
 
-/// The engine's context from what was read around the cursor, null with no field focused; [out] given 1 where what was
-/// remembered stands for a cleared field, 2 where the field was read.
+/// The engine's context from what was read around the cursor, null with no field focused; [out] given 1 where the
+/// field was cleared of what was written in it, 2 where the field was read.
 ///
 /// # Safety
 /// As [door]; [before] and [after] live Strings or null, [out] an int[1].
@@ -1002,6 +1006,7 @@ unsafe extern "system" fn take_back(
     port: jobject,
     replacing: jstring,
     sensitive: jboolean,
+    terminal: jboolean,
 ) -> jint {
     // SAFETY: the calling thread's env, a live String
     let asked = PostedCommit::new(None, &unsafe { units(env, replacing) }, &[]);
@@ -1011,7 +1016,7 @@ unsafe extern "system" fn take_back(
             let s = &mut b.session;
             let (composing, editor) = (!s.composing.is_empty(), &mut s.editor);
             b.posted
-                .take_back(&asked, sensitive, composing, &s.selection, |n| editor.text_before_cursor(n))
+                .take_back(&asked, sensitive, terminal, composing, &s.selection, |n| editor.text_before_cursor(n))
                 .map_or(0, |d| d.count * 2 + d.in_code_points as jint)
         })
     }
@@ -1054,7 +1059,7 @@ pub(crate) fn methods() -> Vec<jni_sys::JNINativeMethod> {
         ),
         method(
             b"takeBack\0",
-            b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;Ljava/lang/String;Z)I\0",
+            b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;Ljava/lang/String;ZZ)I\0",
             take_back as *mut c_void,
         ),
         method(b"woken\0", b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;)[I\0", woken as *mut c_void),

@@ -373,7 +373,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                     when {
                         clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(entry.id, null).also { clbDao.markAsDeleted(entry.id) }
                         !keeps -> Unfavored(entry.id, null, dropped = true).also { clbDao.markAsDeleted(entry.id) }
-                        else -> Unfavored(entry.id, entry.timestamp, movedAt = now).also { clbDao.setFavorite(entry.id, false, now) }
+                        else -> firstRecentTime(now).let { at ->
+                            Unfavored(entry.id, entry.timestamp, movedAt = at).also { clbDao.setFavorite(entry.id, false, at) }
+                        }
                     }
                 }
             }
@@ -419,9 +421,17 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     // above the newest even when the clock went back: the time is only their order
     private suspend fun firstFavoriteTime(now: Long) = maxOf(now, (clbDao.newestFavoriteTimestamp() ?: Long.MIN_VALUE) + 1)
 
+    // as [firstFavoriteTime], a marked one too; else a full history would also drop what was just copied
+    private suspend fun firstRecentTime(now: Long) = maxOf(now, (clbDao.newestRecentTimestamp() ?: Long.MIN_VALUE) + 1)
+
     /** As a copy would be; the last pasted first. */
     suspend fun used(ids: List<Int>, now: Long = System.currentTimeMillis()) = orNeutral(Unit) {
-        written { ids.forEachIndexed { i, id -> clbDao.updateTimeIfRecent(id, now + i) } }
+        written {
+            clbDb.withTransaction {
+                val first = firstRecentTime(now)
+                ids.forEachIndexed { i, id -> clbDao.updateTimeIfRecent(id, first + i) }
+            }
+        }
     }
 
     suspend fun updateText(id: Int, text: String) {
@@ -462,7 +472,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     }
 
     suspend fun outdatedBy(limit: Int): Int = orNeutral(0) {
-        val last = lastKept(limit, System.currentTimeMillis()) { clbDao.recentTimestampAt(it) } ?: return@orNeutral 0
+        val last = lastKept(limit, ALL_BEFORE) { clbDao.recentTimestampAt(it) } ?: return@orNeutral 0
         clbDao.countRecentEarlierThan(last)
     }
 
@@ -550,24 +560,31 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         lastClipTimestamp = timestamp
         launch {
             mutex.withLock {
-                val entry = ClipboardEntry.fromClipData(clip, ::transform) ?: return@withLock
+                // any app's clip: one it cannot read is not kept, the rest still are
+                val entry = try {
+                    ClipboardEntry.fromClipData(clip, ::transform)
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    Timber.w("Clip not read: %s", e.javaClass.name)
+                    null
+                } ?: return@withLock
                 if (entry.text.isBlank()) return@withLock
                 copies++
                 try {
                     clbDao.findRecent(entry.text, entry.sensitive)?.let {
                         updateLastEntry(it.copy(timestamp = entry.timestamp))
-                        written { clbDao.updateTime(it.id, entry.timestamp) }
+                        written { clbDb.withTransaction { clbDao.updateTime(it.id, firstRecentTime(entry.timestamp)) } }
                         return@withLock
                     }
                     val insertedEntry = written {
                         clbDb.withTransaction {
-                            val rowId = clbDao.insert(entry)
+                            val rowId = clbDao.insert(entry.copy(timestamp = firstRecentTime(entry.timestamp)))
                             removeOutdated()
                             // new entry can be deleted immediately if clipboard limit == 0
                             clbDao.get(rowId) ?: entry
                         }
                     }
-                    updateLastEntry(insertedEntry)
+                    // the bar offers it by when it was copied, not by its place
+                    updateLastEntry(insertedEntry.copy(timestamp = entry.timestamp))
                     updateItemCount()
                 } catch (exception: Exception) {
                     Timber.w("Failed to update clipboard database: $exception")
@@ -578,7 +595,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     }
 
     private suspend fun removeOutdated() {
-        val last = lastKept(limitPref.getValue(), System.currentTimeMillis()) { clbDao.recentTimestampAt(it) } ?: return
+        val last = lastKept(limitPref.getValue(), ALL_BEFORE) { clbDao.recentTimestampAt(it) } ?: return
         // outright: no undo offers them back, and a purge takes only what its hint showed
         clbDao.deleteRecentEarlierThan(last)
     }
@@ -702,6 +719,9 @@ internal fun idBatches(ids: IntArray): List<IntArray> =
     (ids.indices step ID_BATCH).map { ids.copyOfRange(it, minOf(ids.size, it + ID_BATCH)) }
 
 const val CLIPBOARD_UNLIMITED = Int.MAX_VALUE
+
+// not now: the clock set back leaves entries after it
+private const val ALL_BEFORE = Long.MAX_VALUE
 
 /** The app exits after a successful import, so the next open takes the file as imported. */
 internal fun importedClipboardMarker(databases: File) = File(databases, CLIPBOARD_DATABASE + RestorePlan.IMPORTED)

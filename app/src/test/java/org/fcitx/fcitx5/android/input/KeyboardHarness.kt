@@ -12,6 +12,7 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.inputmethodservice.InputMethodService
 import android.os.Binder
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
@@ -72,6 +73,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowPopupMenu
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
 
 /**
  * The real [FcitxInputMethodService] under Robolectric on a [FakeHostApi] (via [HostDaemon.testConnection]): push
@@ -176,6 +179,7 @@ class KeyboardHarness(
         fieldId: Int = 0,
         terminal: Boolean = false,
         sends: Boolean = false,
+        contentMimeTypes: Array<String>? = null,
         prefill: (EditText) -> Unit = {},
     ): KeyboardHarness {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().also { activities += it }.get()
@@ -200,12 +204,34 @@ class KeyboardHarness(
             // after closeConnection every call is dropped, as the system's connection to a gone view drops it
             private val open get() = made > closedThrough
 
-            override fun sendKeyEvent(event: KeyEvent): Boolean =
-                open && sentKeys.add(event) && ((event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN && target.onKeyShortcut(event.keyCode, event)) ||
-                    target.dispatchKeyEvent(event))
+            override fun sendKeyEvent(event: KeyEvent): Boolean {
+                if (!open) return false
+                sentKeys += event
+                if (keysPosted) return keysQueued.add(event).also { Handler(Looper.getMainLooper()).post(::keysTaken) }
+                return taken(event)
+            }
 
-            override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
-                if (nothingBeforeGiven || !open) null else super.getTextBeforeCursor(n, flags).also { beforeReads += n }
+            private fun taken(event: KeyEvent) =
+                (event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN && target.onKeyShortcut(event.keyCode, event)) || target.dispatchKeyEvent(event)
+
+            private val keysQueued = ArrayDeque<KeyEvent>()
+
+            private fun keysTaken() {
+                while (keysQueued.isNotEmpty()) taken(keysQueued.removeFirst())
+            }
+
+            override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? {
+                val read = when {
+                    nothingBeforeGiven || !open -> null
+                    // Termux sends what it is given on and holds none of it
+                    terminal -> ""
+                    else -> super.getTextBeforeCursor(n, flags).also { beforeReads += n }
+                }
+                ShadowSystemClock.advanceBy(Duration.ofMillis(answersAfterMs))
+                // answered before the keys are taken, but whatever is sent after the answer is behind them
+                keysTaken()
+                return read
+            }
 
             override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): android.view.inputmethod.SurroundingText? =
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.getSurroundingText(beforeLength, afterLength, flags)
@@ -245,6 +271,7 @@ class KeyboardHarness(
             override fun performContextMenuAction(id: Int) = open && !terminal && super.performContextMenuAction(id)
         }
         if (terminal) info.inputType = InputType.TYPE_NULL
+        info.contentMimeTypes = contentMimeTypes
         if (sends) info.imeOptions = info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()
         this.info = info
         connection = ic
@@ -425,6 +452,15 @@ class KeyboardHarness(
     var nothingBeforeGiven = false
 
     val beforeReads = mutableListOf<Int>()
+
+    /**
+     * As ViewRootImpl.dispatchKeyFromIme: a key sent is queued in the app once more, so what the connection does by itself
+     * (text committed) comes before it.
+     */
+    var keysPosted = false
+
+    /** How long the app takes to answer a read of the text before the cursor. */
+    var answersAfterMs = 0L
 
     /** The mirror of [nothingBeforeGiven]. */
     var nothingAfterGiven = false

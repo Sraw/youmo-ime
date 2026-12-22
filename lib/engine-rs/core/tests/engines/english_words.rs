@@ -3,15 +3,19 @@
 
 //! English's words blocked from a long press, and what else the settings have of its words.
 
-use crate::fixture::{Dir, Files, With, World, done, english, run, shown, strings};
+use crate::fixture::{Dir, Files, With, World, done, english, path, run, shown, strings};
 use std::fs;
+use youmo_engine::english::text::START;
+use youmo_engine::glide::GlideLayout;
 use youmo_engine::learn::control::learning_op::{CandidateAct, MenuItem};
 use youmo_engine::learn::control::{BackupOp, LearningOp};
+use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{ENGLISH, PINYIN};
-use youmo_engine::runtime::keyboard::event;
+use youmo_engine::runtime::keyboard::{GLIDE, NINE_DIGITS, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{UserWord, UserWordKind};
+use youmo_engine::session::{Action, GlidePath, Snapshot};
 use youmo_engine::text::{lossy, u16s};
 
 fn block_the(w: &mut World<'_, '_>) -> i64 {
@@ -167,5 +171,171 @@ fn a_word_added_to_english_is_offered_in_pinyin_till_latin_words_are_off() {
         w.reset(PINYIN);
         let off = strings(&w.keys(PINYIN, &word).candidates);
         assert!(!off.contains(&word), "{off:?}");
+    });
+}
+
+fn blocked_words(typed: &str, block: &str, nine: bool) -> (Vec<String>, Vec<String>) {
+    let mut f = Files::default();
+    let words = ["Hello", "hello", "help", "Thanks", "thanks", "Apple", "apple", "US", "us", "London"];
+    f.put(files::ENGLISH_DATA, english(&words));
+    run(&f, With::default(), |w| {
+        w.afresh(ENGLISH);
+        if nine {
+            nine_keys(w, typed)
+        } else {
+            w.keys(ENGLISH, typed)
+        };
+        done(w.press(ENGLISH, CandidateAct::Block, block));
+        (w.words(UserWordKind::Blocked), w.again(ENGLISH))
+    })
+}
+
+// a capital by Shift, as the keyboard sends the nine keys
+fn nine_keys(w: &mut World<'_, '_>, typed: &str) -> Snapshot {
+    let digit = |c: char| i32::from(NineKeyLetters::standard().key(c.to_ascii_lowercase() as u16) - u16::from(b'0'));
+    let code = |c: char| NINE_DIGITS.0 + digit(c) + if c.is_uppercase() { 10 } else { 0 };
+    typed.chars().map(|c| w.event(ENGLISH, event::CHAR, code(c))).last().expect("a key")
+}
+
+// @Uat("EN-27")
+#[test]
+fn a_word_shown_with_the_capital_typed_is_blocked_as_it_is_written() {
+    for (typed, shown, nine, blocked) in [
+        ("Hel", "Hello", false, "hello"),
+        ("Than", "Thanks", false, "thanks"),
+        ("HEL", "HELLO", false, "hello"),
+        ("LOND", "LONDON", false, "London"),
+        ("Hel", "Hello", true, "hello"),
+        // a capital that is the word's own: apple and us stay
+        ("appl", "Apple", false, "Apple"),
+        ("U", "US", false, "US"),
+    ] {
+        let (list, left) = blocked_words(typed, shown, nine);
+        assert_eq!(list, [blocked], "{typed}");
+        assert!(!left.contains(&shown.to_string()), "{typed}: {left:?}");
+        assert!(typed != "appl" || left.contains(&"apple".to_string()), "{left:?}");
+    }
+}
+
+// @Uat("EN-27")
+#[test]
+fn a_word_offered_or_glided_with_a_sentence_starts_capital_is_blocked_as_it_is_written() {
+    let mut m = crate::ngram::Ngrams::default();
+    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("you", -1.8), ("Hello", -3.0), ("hello", -3.0)] {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    m.ngram(&[START, "hello"], -0.5, 0.0).unwrap();
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    run(&f, With::default(), |w| {
+        w.afresh(ENGLISH);
+        w.keys(ENGLISH, "you  ");
+        assert!(w.all(ENGLISH).contains(&"Hello".to_string()), "{:?}", w.all(ENGLISH));
+        done(w.press(ENGLISH, CandidateAct::Block, "Hello"));
+        assert_eq!(w.words(UserWordKind::Blocked), ["hello"]);
+        assert!(!w.again(ENGLISH).contains(&"Hello".to_string()));
+    });
+    f.put(files::ENGLISH_DATA, english(&["Hello", "hello", "Help", "help"]));
+    for (shift, caps_lock) in [(true, false), (false, true)] {
+        run(&f, With::default(), |w| {
+            w.afresh(ENGLISH);
+            let glide = GlidePath { shift, caps_lock, ..path("helo", &GlideLayout::qwerty()) };
+            let glide = Action::Glide { glide: Some(glide), readings: None };
+            w.engines.on_event(ENGLISH, event::CHAR, GLIDE, true, Some(&glide));
+            let other = w.all(ENGLISH)[1].clone();
+            done(w.press(ENGLISH, CandidateAct::Block, &other));
+            assert_eq!(w.words(UserWordKind::Blocked), [other.to_lowercase()]);
+        });
+    }
+}
+
+fn halves() -> Files {
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, english(&["inform", "action", "tax", "I", "and", "then"]));
+    f
+}
+
+// the rest of a word is no word of its own: neither corrected nor learned
+// @Uat("EN-45")
+#[test]
+fn the_rest_of_a_word_finished_after_it_was_put_in_stays_as_typed() {
+    for (first, rest) in [("inform", "ation"), ("tax", "i"), ("don'", "teh"), ("don’", "teh")] {
+        for by_backspace in [true, false] {
+            if by_backspace && !first.is_ascii() {
+                continue;
+            }
+            run(&halves(), With::default(), |w| {
+                w.afresh(ENGLISH);
+                if by_backspace && first != "don'" {
+                    w.keys(ENGLISH, &format!("{first} "));
+                    assert!(!w.event(ENGLISH, event::BACKSPACE, 0).handled, "the app's space to delete");
+                } else {
+                    w.context(ENGLISH, &format!("my {first}"));
+                }
+                assert_eq!(lossy(&w.keys(ENGLISH, &format!("{rest} ")).commit), format!("{rest} "), "{first}");
+                assert!(!w.engines.english_words().iter().any(|l| l.text == u16s(rest)), "{first}");
+                // the next word is one of its own again
+                assert_eq!(lossy(&w.keys(ENGLISH, "ation ").commit), "action ");
+            });
+        }
+    }
+    run(&halves(), With::default(), |w| {
+        w.afresh(ENGLISH);
+        w.context(ENGLISH, "tax");
+        assert_eq!(lossy(&nine_keys(w, "i").preedit), "i");
+        w.afresh(ENGLISH);
+        w.context(ENGLISH, "tax");
+        assert_eq!(lossy(&w.keys(ENGLISH, "I ").commit), "I ", "a capital typed");
+        w.context(ENGLISH, "my 'tis '");
+        assert_eq!(lossy(&w.keys(ENGLISH, "teh ").commit), "the ", "an opening quote");
+        w.context(ENGLISH, "我");
+        assert_eq!(lossy(&w.keys(ENGLISH, "teh ").commit), "the ");
+    });
+}
+
+// the line Enter makes is not told where nothing is learned
+// @Uat("EN-45")
+#[test]
+fn a_word_after_one_enter_put_in_is_corrected_with_nothing_told_between() {
+    run(&halves(), With::default(), |w| {
+        let mut on = |event: i32, arg: i32| w.engines.on_event(ENGLISH, event, arg, false, None);
+        for c in "then".chars() {
+            on(event::CHAR, c as i32);
+        }
+        assert_eq!(lossy(&on(event::ENTER, 0).commit), "then");
+        let last = "teh ".chars().map(|c| on(event::CHAR, c as i32)).last().unwrap();
+        assert_eq!(lossy(&last.commit), "the ");
+    });
+}
+
+// @Uat("EN-04")
+#[test]
+fn only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_not() {
+    let given_back = |w: &mut World<'_, '_>| {
+        w.afresh(ENGLISH);
+        assert_eq!(lossy(&w.keys(ENGLISH, "teh ").commit), "the ");
+        assert_eq!(lossy(&w.event(ENGLISH, event::BACKSPACE, 0).preedit), "teh");
+    };
+    let never = |w: &mut World<'_, '_>| -> Vec<String> {
+        let words = w.engines.english_words();
+        words.iter().filter(|w| w.never_corrected).map(|w| lossy(&w.text)).collect()
+    };
+    run(&halves(), With::default(), |w| {
+        given_back(w);
+        (0..3).for_each(|_| drop(w.event(ENGLISH, event::BACKSPACE, 0)));
+        assert_eq!(lossy(&w.keys(ENGLISH, "adn ").commit), "and ");
+        assert_eq!(never(w), ["teh"]);
+    });
+    run(&halves(), With::default(), |w| {
+        given_back(w);
+        w.event(ENGLISH, event::BACKSPACE, 0);
+        assert_eq!(lossy(&w.keys(ENGLISH, "h ").commit), "teh ", "typed again as it was");
+    });
+    // edited into a right word: nothing marked
+    run(&halves(), With::default(), |w| {
+        given_back(w);
+        (0..2).for_each(|_| drop(w.event(ENGLISH, event::BACKSPACE, 0)));
+        assert_eq!(lossy(&w.keys(ENGLISH, "hen ").commit), "then ");
+        assert_eq!(never(w), ["teh"]);
     });
 }

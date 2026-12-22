@@ -336,9 +336,9 @@
 ### PY-117 [P1] 拼音下屏蔽的英文/拉丁词重启后还屏蔽着
 <!-- learning: U-82 -->
 - **前提**：B0；中英混输开着。
-- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。
-- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。
-- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`；设备上不跑。
+- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。换成 w o d e i p h o n e 的「我的iPhone」再做一遍。
+- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。「我的iPhone」一样，单打 iphone 照常出「iPhone」。
+- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`，汉字夹英文的由 Rust `a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked` 断言；设备上不跑。
 
 ### PY-31 [P1] 固定首位，再取消固定
 <!-- learning: U-83 -->
@@ -346,6 +346,12 @@
 - **操作**：点 s h i，长按第五个候选 C，选 **固定首位**；清空，再点 s h i；再在框里先打「他」，点 s h i；固定着时打开 **自定义短语** 看。然后回测试页点 s h i，长按排第一的 C，选 **取消固定**；清空，再打 s h i。
 - **预期**：固定后两次 C 都排第一（固定不看前文），原来的第一个排第二，其余照原来的顺序往后挪一位；固定着时 **自定义短语** 里没有新增的一条。取消固定后 C 不再在第一位，第一个是原来的第一个（C 只用过固定前后那一次以内，不够换第一）。
 - **JVM**：`PinyinLearningUatTest.pinnedFirstThenUnpinned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
+### PY-372 [P1] 删除固定过的你的词，固定一起取消
+- **前提**：B0。打 n i h a o，先点「拟」再点「好」，做两遍，「拟好」成为你的词；长按它选 **固定首位**，清空后打 n i h a o 它排第一。
+- **操作**：长按「拟好」选 **删除**；再打 n i h a o；在提示还在时点 **撤销** 另做一遍；删掉后杀掉进程再打一遍。再做一遍，这次在 **用户词库 → 自动学到的词** 里删。
+- **预期**：删掉后「拟好」不排第一，**固定的词** 里没有它，重启后一样；撤销后它又是你的词、又排第一。词库自带的词长按 **忘掉学到的** 不动它的固定。
+- **JVM**：Rust `a_word_of_the_users_deleted_takes_its_pins_and_comes_back_with_them`、`a_word_deleted_does_not_come_back_as_a_backups_pin`、`a_dictionary_word_forgotten_stays_pinned`；设备上手工跑。
 
 ### PY-32 [P1] 忘掉学到的
 <!-- learning: U-82 U-84 -->
@@ -484,8 +490,8 @@
 ### PY-44 [P1] 拆字：u 后打各部分的拼音
 - **前提**：B0。
 - **操作**：点 u n i u n i u n i u；看候选；点 ⌫ 删光，点 u j i n j i n j i n。
-- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。
-- **JVM**：`PinyinUatTest.chaiziByTheParts`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：第一串的候选最前面是「犇」，上方标着读音；第二串最前面是「鑫」。九键、14 键、18 键见 PY-176。那几种键盘上点了 U 又没打部件、直接按空格上屏「U」的，再退格删掉它，前面选的字照样算用过（只在 JVM 上断言）。
+- **JVM**：Rust `a_word_before_a_lone_u_put_in_stays_learned_as_the_u_is_deleted_and_none_follows_it`、`PinyinUatTest.chaiziByTheParts`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-45 [P1] 拆字开着时，不是部件的照常当拼音
 - **前提**：B0。
@@ -634,8 +640,8 @@
 <!-- learning: U-53 -->
 - **前提**：B0，点「聊天」框。在框里点 d l 点空格上屏「带来」，点 **。**；这样做三次（「带来」用过，后面选两次的「点了」才不会按第 3 条到处排第一，见 docs/pinyin.md「候选怎么排」）。先不发出。
 - **操作**：接着打「他」，点回车，连同前面的字一起发出；点 d l 选「点了」，发出；打「他」，发出；点 d l 选「点了」，发出；回到空的「普通文本」框打「他」，点 d l。
-- **预期**：「普通文本」里「他 dl」下长按「点了」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「点了」都学在"没有前文"下）。「点了」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。
-- **JVM**：`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「点了」的排位原因不是「在这个前文后面选过」）；设备上不跑。
+- **预期**：「普通文本」里「他 dl」下长按「点了」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「点了」都学在"没有前文"下）。「点了」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。写好放了半小时以上才发出的也算发出，之后不管点什么键（⌫ 也好、接着打字也好）都不会把发出的字当成删掉、不学（只在 JVM 上断言）。
+- **JVM**：Rust `a_field_emptied_of_what_was_written_is_cleared_however_long_after`（放多久都算发出，自己删光的不算）、`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「点了」的排位原因不是「在这个前文后面选过」）；设备上不跑。
 
 ### PY-343 [P1] 照用的词让整句排前，同音的整句还在，单字最多往后挪 2 个；整串上固定的整句算那 2 条里的一条
 - **前提**：B0。在「普通文本」框点 w o z h i d a o，记下候选里第一个单字排第几（展开后的第一页也算；表情不算单字），点 ⌫ 八下删掉拼音。

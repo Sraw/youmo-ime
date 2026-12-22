@@ -33,6 +33,10 @@ data class EditorTraits(
     val isShortMessage: Boolean = false,
     /** A text field not asking for an address's, a mail's or a password's letters: the number keyboard opened before may stay. */
     val isPlainText: Boolean = false,
+    /** `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, read only to tell QQ's chat box from its other boxes. */
+    val noSuggestions: Boolean = false,
+    /** `EditorInfo.contentMimeTypes` names some (pictures), read only to tell WeChat's and Telegram's chat boxes from their other boxes. */
+    val takesContent: Boolean = false,
 ) {
     /** A terminal's, a password's, a number's, a phone's or a date's: typed as it is, so two quick spaces stay two, as
      *  on iOS and HarmonyOS. */
@@ -58,7 +62,7 @@ object EditorKeyPolicy {
 
     /** How Return sends under 回车键直接发送 where it would type a new line (youmo-board's `ReturnSend`). */
     sealed interface ReturnSend {
-        /** The field's own declared send: the key shows it. */
+        /** The field's own declared send, or the one QQ's, WeChat's and Telegram's chat boxes take undeclared: the key shows it. */
         data class Action(val actionId: Int) : ReturnSend
 
         /** Return as a hardware keyboard's: sends where the app takes it, else a new line, so the key keeps its Return. */

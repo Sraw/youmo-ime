@@ -2,13 +2,13 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { heightLevels as boardHeights, nearestLevel } from 'libyoumo_ohos.so';
+import { bottomLevel, bottomSteps, heightLevels as boardHeights, nearestLevel } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ABOVE } from '../common/FxSettings';
 import {
-  BOTTOM_LEVELS, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
-  KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MIN_CANDIDATE_SP,
-  SIDE_LEVELS, SizeLevels
+  BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
+  KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
+  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW
 } from '../common/SizeStyle';
 import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
 
@@ -29,6 +29,13 @@ interface LevelsRow extends RowText {
   follow: boolean;
   held: number[];
   id: string;
+}
+
+interface EdgeRow {
+  title: string;
+  from: number;
+  id: string;
+  puts: (vp: number) => [string, preferences.ValueType][];
 }
 
 interface ChoiceRow {
@@ -136,6 +143,28 @@ struct SizeStylePage {
     })
   }
 
+  private bottom(): BottomPadding {
+    const held = this.s.size.bottom;
+    return new BottomPadding(this.s.size.bottomFollow, held, bottomLevel(held[0], held[1], held[2] === 1), bottomSteps());
+  }
+
+  @Builder
+  edgeRow(r: EdgeRow) {
+    Row() {
+      this.row({ title: r.title, summary: `离屏幕底边 ${r.from}` })
+      Slider({ value: r.from, min: SYSTEM_ROW, max: MAX_FROM_EDGE, step: 1 })
+        .width(160)
+        .onChange((v: number, mode: SliderChangeMode) => {
+          if (mode === SliderChangeMode.End || mode === SliderChangeMode.Click) {
+            this.put(r.puts(Math.round(v)));
+          }
+        })
+        .id(r.id)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+  }
+
   @Builder
   choiceRow(r: ChoiceRow) {
     this.listRow({
@@ -160,10 +189,20 @@ struct SizeStylePage {
             title: '键盘两侧边距', summary: '手大屏小时加宽能减少按到边上的键', levels: SIDE_LEVELS,
             follow: this.s.size.sideFollow, held: this.s.size.side, id: 'size-keyboard_side_padding_level'
           })
-          this.levelsRow({
-            title: '键盘底部边距', summary: '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', levels: BOTTOM_LEVELS,
-            follow: this.s.size.bottomFollow, held: this.s.size.bottom, id: 'size-keyboard_bottom_padding_level'
+          this.listRow({
+            title: '键盘底部边距', summary: '最下一排不好按时，选「自己调」把键盘抬高', names: this.bottom().names,
+            at: this.bottom().at, puts: (i: number) => this.bottom().puts(i), id: 'size-keyboard_bottom_padding_level'
           })
+          if (this.bottom().at === this.bottom().names.indexOf('自己调')) {
+            this.edgeRow({
+              title: '竖屏', from: this.bottom().from[0], id: 'size-keyboard_bottom_padding',
+              puts: (vp: number) => BottomPadding.own(vp, this.bottom().from[1])
+            })
+            this.edgeRow({
+              title: '横屏', from: this.bottom().from[1], id: 'size-keyboard_bottom_padding_landscape',
+              puts: (vp: number) => BottomPadding.own(this.bottom().from[0], vp)
+            })
+          }
           this.listRow({
             title: '编码行', summary: '', names: CODE_ROWS.map((c: string[]) => c[1]),
             at: Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), puts: (i: number) => this.codeRowPuts(i),

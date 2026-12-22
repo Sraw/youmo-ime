@@ -116,8 +116,9 @@ class RustIdleBar {
         kept.tell(8, present)
     }
 
-    fun offer(worked: Calculation.Worked, at: Int) {
-        if (kept.tell(9, at.toLong()) != null) calculation = worked
+    /** [reported]: read once the field told its cursor at [at]; else reports of the keys before may still come. */
+    fun offer(worked: Calculation.Worked, at: Int, reported: Boolean) {
+        if (kept.tell(9, at.toLong(), if (reported) 1L else 0L) != null) calculation = worked
     }
 
     fun dropCalculation(): Boolean = (kept.tell(10) == 1L).also { calculation = null }
@@ -211,16 +212,24 @@ object RustBarRules {
 
     /**
      * [stored] after [choice] on [button]; null where a pin leaves less than two slots between the bar's sides, [rowPx]
-     * wide in slots of about [preferredPx] with the menu key or not ([menu]), or the library did not load.
+     * wide in slots of about [preferredPx] with the menu key or not ([menu]), or the library did not load. Show takes the
+     * slot of [instead] ([ToolbarConfig.Slots]), null while one is free.
      */
     @Suppress("LongParameterList")
-    fun toolbarEdited(stored: String, button: ToolbarButton, choice: ToolbarConfig.Choice, rowPx: Int, preferredPx: Int, menu: Boolean): String? =
-        KeyPolicyDoor.ask(54) { text(stored).number(button.ordinal).number(choice.ordinal).number(rowPx).number(preferredPx).flag(menu) }?.text()
+    fun toolbarEdited(
+        stored: String, button: ToolbarButton, choice: ToolbarConfig.Choice, rowPx: Int, preferredPx: Int, menu: Boolean, instead: ToolbarButton? = null,
+    ): String? = KeyPolicyDoor.ask(54) {
+        text(stored).number(button.ordinal).number(choice.ordinal).number(rowPx).number(preferredPx).flag(menu).buttons(listOfNotNull(instead))
+    }?.text()
 
     /** What a long press on [button] does where [stored] has it; its own where the library did not load. */
     fun toolbarPress(stored: String, button: ToolbarButton): ToolbarConfig.Press = KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal) }?.run {
         ToolbarConfig.Press(ToolbarConfig.Place.entries[number()], flag(), List(number()) { ToolbarConfig.Choice.entries[number()] })
     } ?: ToolbarConfig.Press(ToolbarConfig.Place.Toolbar, false, emptyList())
+
+    /** What a long press on [button] offers in ⋯'s panel, null one no bar can have; nothing where the library did not load. */
+    fun panelChoices(stored: String, button: ToolbarButton?): List<ToolbarConfig.Choice> =
+        KeyPolicyDoor.ask(539) { text(stored).number(button?.ordinal ?: -1) }?.run { List(number()) { ToolbarConfig.Choice.entries[number()] } }.orEmpty()
 
     /** 手写 shown first at the bar's right ([AppPrefs] as 0.6.0's handwriting input method goes); [stored] where the library did not load. */
     fun withHandwritingPinned(stored: String): String = KeyPolicyDoor.ask(56) { number(0).text(stored) }?.text() ?: stored
@@ -261,7 +270,7 @@ object RustBarRules {
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
         buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
-    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), buttons().firstOrNull()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42
 }

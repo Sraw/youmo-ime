@@ -218,7 +218,7 @@ impl Runner {
                 log.pin(&code, &text, &reading, on);
                 "-".into()
             }
-            ("forget", R::Forget { text, .. }) => {
+            ("forget", R::ForgetUnsaid { text, .. }) => {
                 log.delete(&text);
                 "-".into()
             }

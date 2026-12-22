@@ -21,6 +21,9 @@ sealed class StatusAreaEntry(
     val named: BarIcons.Icon?,
     val available: Boolean = true,
 ) {
+    /** The bar's button it is or could be; null where no bar can have it. */
+    abstract val button: ToolbarButton?
+
     class Android(label: String, val type: Type, active: Boolean = false) :
         StatusAreaEntry(label, ToolbarButtonLooks.drawable(iconOf(type).fallback), active, iconOf(type)) {
         enum class Type {
@@ -36,14 +39,27 @@ sealed class StatusAreaEntry(
 
             KeyboardChoice
         }
+
+        override val button = when (type) {
+            Type.InputMethod -> ToolbarButton.InputMethodSettings
+            Type.Keyboard -> null
+            Type.ThemeList -> ToolbarButton.Theme
+            Type.OneHandedToggle -> ToolbarButton.OneHanded
+            Type.FloatingToggle -> ToolbarButton.Floating
+            Type.HabitsToggle -> ToolbarButton.Habits
+            Type.ClearRecent -> ToolbarButton.ClearRecent
+            Type.KeyboardChoice -> ToolbarButton.Keyboard
+        }
     }
 
     /** Drawn [active] or not as the bar's button is ([BarIcons.of]). */
-    class Bar(val button: ToolbarButton, label: String, active: Boolean, available: Boolean) :
+    class Bar(override val button: ToolbarButton, label: String, active: Boolean, available: Boolean) :
         StatusAreaEntry(label, ToolbarButtonLooks.drawable(BarIcons.of(button, active).fallback), active, BarIcons.of(button, active), available)
 
     class Host(val action: StatusEntry, label: String, icon: Int, active: Boolean) :
-        StatusAreaEntry(label, icon, active, BarIcons.engine(action.icon))
+        StatusAreaEntry(label, icon, active, BarIcons.engine(action.icon)) {
+        override val button = ToolbarButton.entries.firstOrNull { PanelActions.action(it) == action.name }
+    }
 
     companion object {
         fun iconOf(type: Android.Type): BarIcons.Icon = when (type) {

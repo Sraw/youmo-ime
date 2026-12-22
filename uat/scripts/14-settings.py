@@ -741,6 +741,8 @@ def st209(d):
     return f"背景 浅 {light}、深 {dark}、切回 {back}"
 
 
+case("ST-402", needs="manual:两条滑块拖着看预览，再换导航方式、横过来看；数由 BottomPaddingPreferenceTest、KeyboardAreaTest、ImeRoomViewTest 查")(lambda d: None)
+case("ST-403", needs="manual:要先装 0.7.3 选「多」再覆盖安装；数由 ImeRoomViewTest、BottomPaddingPreferenceTest 查")(lambda d: None)
 case("ST-141", needs="manual:横屏的主题预览和键盘比高度（常见手机和折叠屏、三键和手势导航）；预览用的可用高度由 KeyboardAreaTest.theRoomPredictedLeavesTheStatusBarAndTheInputMethodsBarOut 查")(lambda d: None)
 
 
@@ -763,15 +765,15 @@ def st39(d):
     d.open_page("text")
     k1 = keys_box(d)
     appearance_tab(d, "大小与样式")
-    choose(d, "键盘底部边距", "无")
+    choose(d, "键盘底部边距", "跟随主题")
     g2 = preview_gap()
     d.open_page("text")
     k2 = keys_box(d)
     check(k1[3] > k0[3] + 10, f"贴底没下移：键区底 {k0[3]} → {k1[3]}")
-    check(abs(k2[3] - k0[3]) <= 2, f"选回无没回原位：键区底 {k0[3]} → {k2[3]}")
+    check(abs(k2[3] - k0[3]) <= 2, f"选回跟随主题没回原位：键区底 {k0[3]} → {k2[3]}")
     check(g0 is not None and g1 is not None and g1 < g0 - 10, f"贴底时预览下方的空白没少：{g0} → {g1}")
-    check(g2 is not None and abs(g2 - g0) <= 2, f"选回无预览下方的空白没回来：{g0} → {g2}")
-    return f"键区底 无 {k0[3]} → 贴底 {k1[3]} → 无 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
+    check(g2 is not None and abs(g2 - g0) <= 2, f"选回跟随主题预览下方的空白没回来：{g0} → {g2}")
+    return f"键区底 跟随主题 {k0[3]} → 贴底 {k1[3]} → 跟随主题 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
 
 
 
@@ -2396,7 +2398,7 @@ def st169(d):
     return "外观的主题页，Pixel 看得见"
 
 
-KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
+KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False), ("手势", False),
              ("键面", True), ("按键时弹出显示字符", False), ("中文键盘字母大小写", False),
              ("长按和滑动", True), ("长按延迟", False), ("滑动方向", False), ("滑动图标位置", False), ("打字时不触发编辑类滑动", False),
              ("空格和语言键", True), ("长按空格", False), ("滑动空格移动光标", False), ("显示语言切换键", False)]
@@ -2405,11 +2407,11 @@ KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
 @case("ST-248", base="B0-设置", visual=True)
 def st248(d):
     home(d, "按键")
-    d.shot("app", "按键页：两条链接在最上面，下面键面一组")
+    d.shot("app", "按键页：三条链接在最上面，下面键面一组")
     rows = [(t, cat) for t, _, cat in d.pref_rows()]
     d.shot("app", "按键页翻到底：长按和滑动、空格和语言键")
     check(rows == KEYS_PAGE, f"按键页从上往下是 {rows}")
-    return "两条链接、三组，各行的顺序对，没有语音的行"
+    return "三条链接、三组，各行的顺序对，没有语音的行"
 
 
 def lit_rows(d, titles):

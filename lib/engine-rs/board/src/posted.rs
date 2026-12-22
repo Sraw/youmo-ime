@@ -53,10 +53,12 @@ impl PostedCommit {
     /// None: not there, refused, or the cursor moved. Read to know, deleted in code points as the host counts. A
     /// `sensitive` field is not read: it is there if `last` put it and the editor since reported just what `cursor`
     /// predicted, nothing `composing`. Not reported yet, `replacing` stays: 1 pressed again before the first ，
-    /// reported types ，。.
+    /// reported types ，。. A `terminal` shows nothing before the cursor and tells of none: it is there if `last` put it: the
+    /// platform forgets that ([LastPosted::forget]) with each key it sends or passes on.
     pub fn take_back(
         &self,
         sensitive: bool,
+        terminal: bool,
         composing: bool,
         cursor: &CursorTracker,
         last: Option<&PostedCommit>,
@@ -65,17 +67,22 @@ impl PostedCommit {
         if self.replacing.is_empty() {
             return None;
         }
+        let count = code_points(&self.replacing).count() as i32;
+        let put_last = |last: &PostedCommit| last.text == self.replacing && last.committed_at == Some(cursor.changes());
+        if terminal {
+            return (!composing && last.is_some_and(put_last)).then_some(Deletion { count, in_code_points: true });
+        }
         if !sensitive {
             if text_before(self.replacing.len() as i32)? != self.replacing {
                 return None;
             }
-            return Some(Deletion { count: code_points(&self.replacing).count() as i32, in_code_points: true });
+            return Some(Deletion { count, in_code_points: true });
         }
         let last = last?;
         if composing || !cursor.settled() {
             return None;
         }
-        if last.text != self.replacing || last.committed_at != Some(cursor.changes()) {
+        if !put_last(last) {
             return None;
         }
         Some(Deletion { count: self.replacing.len() as i32, in_code_points: false })
@@ -86,6 +93,10 @@ impl PostedCommit {
 pub trait PostedField {
     /// Before the cursor is not read.
     fn sensitive(&self) -> bool;
+    /// Takes keys and text, holds none of it.
+    fn terminal(&self) -> bool {
+        false
+    }
     fn composing(&self) -> bool;
     fn cursor(&self) -> &CursorTracker;
     fn text_before(&mut self, length: i32) -> Option<Vec<u16>>;
@@ -94,7 +105,7 @@ pub trait PostedField {
 }
 
 /// [PostedCommit::take_back]'s `last`: [LastPosted::put_in] takes back, commits, records, in that order; forgotten
-/// with its field.
+/// with its field and by each key sent since.
 #[derive(Default)]
 pub struct LastPosted {
     last: Option<PostedCommit>,
@@ -102,8 +113,9 @@ pub struct LastPosted {
 
 impl LastPosted {
     pub fn put_in(&mut self, asked: PostedCommit, field: &mut impl PostedField) {
-        let (sensitive, composing, cursor) = (field.sensitive(), field.composing(), field.cursor().clone());
-        if let Some(d) = self.take_back(&asked, sensitive, composing, &cursor, |n| field.text_before(n)) {
+        let (sensitive, terminal) = (field.sensitive(), field.terminal());
+        let (composing, cursor) = (field.composing(), field.cursor().clone());
+        if let Some(d) = self.take_back(&asked, sensitive, terminal, composing, &cursor, |n| field.text_before(n)) {
             field.delete(d);
         }
         field.commit(&asked.text);
@@ -115,11 +127,12 @@ impl LastPosted {
         &self,
         asked: &PostedCommit,
         sensitive: bool,
+        terminal: bool,
         composing: bool,
         cursor: &CursorTracker,
         text_before: impl FnOnce(i32) -> Option<Vec<u16>>,
     ) -> Option<Deletion> {
-        asked.take_back(sensitive, composing, cursor, self.last.as_ref(), text_before)
+        asked.take_back(sensitive, terminal, composing, cursor, self.last.as_ref(), text_before)
     }
 
     pub fn landed(&mut self, mut asked: PostedCommit, cursor: &CursorTracker) {
@@ -431,6 +444,25 @@ impl<T> Sent<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_terminals_letter_is_taken_back_where_nothing_came_after_it() {
+        let units = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+        let mut cursor = CursorTracker::default();
+        cursor.predict(1, 1);
+        let mut posted = LastPosted::default();
+        posted.landed(PostedCommit::new(None, &[], &units("j")), &cursor);
+        let again = PostedCommit::new(None, &units("j"), &units("k"));
+        let back = |posted: &LastPosted, composing, cursor: &CursorTracker| {
+            posted.take_back(&again, false, true, composing, cursor, |_| Some(Vec::new()))
+        };
+        assert_eq!(back(&posted, false, &cursor), Some(Deletion { count: 1, in_code_points: true }));
+        assert_eq!(back(&posted, true, &cursor), None, "a word being typed");
+        cursor.predict(2, 2);
+        assert_eq!(back(&posted, false, &cursor), None, "something typed since");
+        posted.forget();
+        assert_eq!(back(&posted, false, &cursor), None, "nothing put in");
+    }
 
     #[test]
     fn replies_are_taken_in_the_order_sent_and_one_out_of_order_stays_owed() {

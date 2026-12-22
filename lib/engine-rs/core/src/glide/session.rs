@@ -466,6 +466,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.picks_held()
     }
 
+    fn keys_held(&self) -> usize {
+        self.session.keys_held()
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.session.piece_held()
     }

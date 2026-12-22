@@ -117,6 +117,8 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
                 }
             }
 
+            override fun onItemLongClick(view: View, entry: StatusAreaEntry) = bar.buttonMenu.showPanels(entry.button, view, actions) { show(hostEntries) }
+
             override val theme = this@StatusAreaWindow.theme
         }
     }

@@ -33,9 +33,9 @@ autofill (shown, it takes the right's pinned buttons' room but the end one's, `I
 shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, the board crate's `offers_number_row`, `idle_bar.rs`:
 a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
 sideways, and goes as the row is swiped right, `NumberRow.checkGesture`); the sum is read off the field when what the service commits
-ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or at the cursor report after a Backspace, worked out by the board crate's `calculation` (with no `=` typed,
+ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or, after a Backspace, once the field has told of the last one (`selection.current == selection.latest`; a held one 200 ms after it), worked out by the board crate's `calculation` (with no `=` typed,
 nothing that may be a date, a phone number, a range, a size or an id; the text after the cursor read only for a sum found, none where it goes on with it), shown as 「6」 (`CalculationUi.resultView`, replacing the sum) beside 「3+3=6」
-(`writtenView`, appended), and dropped as the cursor leaves the sum's end) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
+(`writtenView`, appended), and dropped as the cursor leaves the sum's end or that read after a Backspace finds no sum) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
 `RustExpandButton`; with 联想's words, `HostEvent.Candidates.predicting` as the engine's snapshot says, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
 `FcitxInputMethodService.dropPredictions` → `HostCore.dropPredictions`, `EngineEvent.DROP_PREDICTIONS` while the list
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
@@ -61,7 +61,9 @@ A long press on a button (`KawaiiBarComponent.setLongPress`, `RustBarRules.toolb
 `toolbar::choices` for where it is (pin left or right, unpin, remove, 工具栏设置…), save at once with an undo chip; a pin is refused
 (「栏太窄，放不下」, `toolbarEdited` null) where the sides would leave fewer than two slots between. Pinned 🌐 (the input method
 picker) and the cursor arrows (their repeat) keep their own long press; on the toolbar every button has the menu
-(`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
+(`toolbar::long_press_is_menu`). A long press in the ⋯ panel is the same menu (`ToolbarButtonMenu.showPanels`, `ToolbarConfig::panel_choices`,
+every entry by its `StatusAreaEntry.button`; one no bar can have, 按键, offers 工具栏设置… alone), the panel shown anew after it and
+its undo; 放到展开栏 on a full toolbar takes the last slot, `Slots.instead`'s, whose button goes to the panel and is named. With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
 menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) lists three headed sections (`Item.Section`,
@@ -72,7 +74,7 @@ A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwriting
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
 `KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same).
 简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, unticked by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells); being the panel's own (`PanelActions.OWN`) they are never added to it as overflow.
-单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL or email; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, TYPE_NULL or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
+单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL, email or terminal; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone, Terminal for a field of no class, and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS` or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (the crate's default: 表情, 手写,
 语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). Its state is `Internal.handwritingOpen`, kept across
@@ -173,6 +175,12 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
    its touch area under 48 dp (the user, 2026-11-17).
 6. **In the keyboard only this notice**: no `Toast` (Android 13 drops an input method's, see
    [pitfalls](pitfalls.md)), no `Snackbar`. A toast only when no keyboard is shown to say it on.
+
+What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
+field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
+field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
+A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+goes and drops the rest.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -885,10 +893,12 @@ Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as
 U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
-keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ up right, ˋ down right, ˇ down
-then up; straight down or leftward none) where the input method has tones (`FilterKind::in_im`), sent as the bar's
-tone key; the trail is drawn in the keys' text colour then and the candidate bar shows a small 调 (`CandidateUi.toneMark`,
-iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
+keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
+right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
+or ˋ dipping over a tenth: a ˇ with one arm short) where the input method has tones (`FilterKind::in_im`), sent as the bar's
+tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
+reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
+`CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
 above); elsewhere the list scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
@@ -1893,8 +1903,21 @@ Rules for settings, all decided:
   The level shown is the nearest to what the preferences hold, each key's distance over its levels'
   span (`LevelPick` in ime-core); the level itself is not stored, so adding one can show an old odd
   value as a neighbouring level, its numbers unchanged. 键盘高度's levels are `KeyboardHeightLevels`'
-  (ime-core), as the keyboard reads 紧凑 by the same numbers. The one exception is 按键音音量: a
+  (ime-core), as the keyboard reads 紧凑 by the same numbers. Two exceptions. 按键音音量: a
   0–100 slider (0 = 系统默认), its sound played as the finger lifts, the levels it replaced gone.
+  键盘底部边距 (`ManagedPreferenceUi.BottomPadding`, `BottomPaddingPreference`): 跟随主题, 贴底 and 自己调, whose dialog
+  has a slider each way up, dp from the screen's edge. It is stored as 贴底's flag with the numbers
+  (`keyboard_bottom_flush` 1, `keyboard_bottom_padding*` N), which Android 0.7.3 already placed N dp from the edge, so a
+  backup to it keeps the place (HarmonyOS and iOS before 0.8.0 do not). A slider not moved leaves its way up where it
+  was: `keyboard_bottom_over*` M (default -1, none) keeps it M dp over the bar, whatever that turns out to be, and its N,
+  worked out over the bar last known there, is only for versions without the key. On a screen 600 dp wide the landscape
+  number is the upright keyboard's too, which the dialog says. With the flag 0 the numbers are over the navigation bar:
+  无, 少 and 多 of older versions, listed as 以前选的 till another is picked. The sums are the board crate's `keyboard_sizes`
+  (`bottom_px`: what is in the bar's place, what is over it; `kept_over_dp`: what an unmoved slider keeps;
+  `from_edge_dp`: where the sliders start; `bottom_choice`). The live preview and 确定 are Android's. `InputView` works
+  them out again as the bar's inset changes; the page's preview has the inset the keyboard's window was last told
+  (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot draw in the system's
+  row: `over_row_dp` takes it off.
 - **跟随主题 of the keyboard's size** (060-render-p3 T5). 键盘高度, 两侧边距 and 底部边距 have 跟随主题 first
   (`levels(..., follow =)`: a `PBool` of `AppPrefs.Keyboard`, `keyboard_*_follow_theme`, default true,
   declared in `hidden {}`): picked, it is set and the ints are removed (their defaults); a level
@@ -2378,7 +2401,7 @@ them, as a backup's bytes carry them) is moved into a directory of its own under
 next starts (beside any stash not merged yet); one that does not read is set aside in `RestoreStash.UNREADABLE`
 and told as `RestoreStash.Unreadable` (Rust's `ErrorKind.RESTORE_UNREADABLE`), which `EngineBridge.userDataFailed` says once above the keyboard. An emoji blocked in its word's reading (👍🏻 hao) is a
 line of `words.blocked` like any, its syllables not one per code point (`WordLists.blockedEntry`). Every `learn.log.unreadable[.N]` (`RecordStore.isAside`: a later build's log, or a garbled one, kept
-aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again or imported again is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet too. The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
+aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again, imported again or remembered by a table is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet and the one set aside unread (`RestoreStash.UNREADABLE`) too (`restore_stash::drop_pending`); one not deleted fails it. Every clear deletes the `.new` a write killed halfway left among the backups (`Backups::invalidate`), and one of all that is learned this install's automatic ones that do not read; one not deleted is told. A clear of the word lists deletes theirs (`words.added.new` and the like). The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
 logs (`*.user`, `*.user.told`) and `learn.table-logs-read`, the phone's own as the record is; with
 that mark (the old logs read into the record) an export without the learning leaves the old logs out
 too, and the mark goes with the record into the stash. A zip of this app from before 0.3.1 (its metadata's `versionCode`),
@@ -2397,9 +2420,11 @@ what was there or takes the restored one away.
 
 ## Permissions and privacy
 
-The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); nothing else. The build fails
-if the merged manifest asks for anything more (`PermissionCheckTask` in `build-logic`), so a
-dependency cannot add one unnoticed: if a feature needs a new permission, that is a product
+The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); Google Play's build also for the five
+that Play's asset delivery and its WorkManager merge in (`PLAY_ALLOWED`), none of them the network. The build fails
+if the merged manifest asks for anything more, or for less (`PermissionCheckTask` in `build-logic`), so a
+dependency cannot add or drop one unnoticed, and `PrivacyPolicyTest` there holds both halves of `PRIVACY.md` to the same lists
+(and to HarmonyOS's `module.json5`): if a feature needs a new permission, that is a product
 decision for the owner, then the allowlist and `PRIVACY.md` change together. No network
 permission, ever: no cloud features, no analytics, no crash upload. No notifications.
 

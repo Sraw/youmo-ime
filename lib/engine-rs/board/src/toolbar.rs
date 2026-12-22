@@ -200,14 +200,16 @@ pub enum Choice {
     Remove,
     /// The toolbar's settings page.
     Settings,
+    /// From ⋯'s panel: on the toolbar, shown, for one that is on no part of the bar.
+    Show,
 }
 
 impl Choice {
-    pub const ALL: [Self; 5] = [Self::PinLeft, Self::PinRight, Self::Unpin, Self::Remove, Self::Settings];
+    pub const ALL: [Self; 6] = [Self::PinLeft, Self::PinRight, Self::Unpin, Self::Remove, Self::Settings, Self::Show];
 
     /// The iOS and HarmonyOS menus' name of it.
     pub fn key(self) -> &'static str {
-        ["pin_left", "pin_right", "unpin", "remove", "settings"][self as usize]
+        ["pin_left", "pin_right", "unpin", "remove", "settings", "show"][self as usize]
     }
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -239,12 +241,14 @@ pub fn long_press_is_menu(button: Button, place: Place) -> bool {
     place == Place::Toolbar && Button::settable().any(|b| b == button) || !own
 }
 
-/// The bar a pin has to fit on: `menu`, whether the menu key takes a slot ([menu_key_shown]).
+/// The bar a button has to fit on: `menu`, whether the menu key takes a slot ([menu_key_shown]); `instead`, whose
+/// slot one more on the open toolbar takes now ([Slots::instead]).
 #[derive(Clone, Copy, Debug)]
 pub struct Room {
     pub row_px: i32,
     pub preferred_px: i32,
     pub menu: bool,
+    pub instead: Option<Button>,
 }
 
 /// The menu key is on the bar unless taken off, and always for a screen reader, which has no other way to open the
@@ -339,13 +343,25 @@ impl ToolbarConfig {
         }
     }
 
+    /// What a long press offers on a button of ⋯'s panel, as [choices] has it for one the bar has too; `None` is a button
+    /// no bar can have (按键). Always this menu: none in the panel has a long press of its own.
+    pub fn panel_choices(&self, button: Option<Button>) -> &'static [Choice] {
+        use Choice::*;
+        match button.filter(|b| Button::settable().any(|s| s == *b)) {
+            None => &[Settings],
+            Some(b) if self.shows(b) => choices(self.place(b)),
+            Some(_) => &[PinLeft, PinRight, Show, Settings],
+        }
+    }
+
     /// Whether it shows anywhere, on the toolbar when opened or pinned.
     pub fn shows(&self, button: Button) -> bool {
         [&self.toolbar, &self.pinned, &self.left].iter().any(|l| l.iter().any(|i| i.button == button && i.shown))
     }
 
     /// As [Choice] has it; None where a pin would leave less than [MIDDLE_SLOTS] between the two sides in `room`,
-    /// counting those the keyboard `has`. [Choice::Settings] changes nothing.
+    /// counting those the keyboard `has`, or where the open toolbar has no slot for a button at all. [Choice::Show] on a
+    /// full one takes `room.instead`'s, which goes to ⋯'s panel. [Choice::Settings] changes nothing.
     pub fn edited(&self, button: Button, choice: Choice, room: Room, has: impl Fn(Button) -> bool) -> Option<Self> {
         let mut c = self.clone();
         let was = c.take(button);
@@ -359,6 +375,17 @@ impl ToolbarConfig {
                 _ => c.put_on_toolbar(Item { button, shown: false }),
             },
             Choice::Settings => return Some(self.clone()),
+            Choice::Show => {
+                // never past the last slot, back into the panel it came from
+                match room.instead {
+                    None => c.put_on_toolbar(shown),
+                    Some(last) => {
+                        let at = c.toolbar.iter().position(|i| i.button == last)?;
+                        c.toolbar.insert(at, shown);
+                    }
+                }
+                return Some(c);
+            }
         }
         (c.sides(&has) <= self.sides(&has) || c.fits(room, has)).then_some(c)
     }
@@ -549,7 +576,13 @@ impl Layout {
     /// the toolbar.
     pub fn slots(&self, row_px: i32, preferred_px: i32, reserved: i32) -> Slots {
         if row_px <= 0 || preferred_px <= 0 {
-            return Slots { count: 0, cell_px: preferred_px, toolbar: self.toolbar.clone(), overflow: vec![] };
+            return Slots {
+                count: 0,
+                cell_px: preferred_px,
+                toolbar: self.toolbar.clone(),
+                overflow: vec![],
+                instead: None,
+            };
         }
         let sides = i32::from(self.menu) + (self.left.len() + self.pinned.len()) as i32;
         let count = ((row_px + preferred_px / 2) / preferred_px).max(sides + MIDDLE_SLOTS);
@@ -557,18 +590,21 @@ impl Layout {
         let others = &self.toolbar[..self.toolbar.len() - 1];
         let room = (count - sides - 1 - reserved).max(0) as usize;
         let (on, overflow) = others.split_at(room.min(others.len()));
+        let instead = (others.len() >= room).then(|| *on.last().unwrap_or(&Button::More));
         let toolbar = [on, &[Button::More]].concat();
-        Slots { count, cell_px: row_px / count, toolbar, overflow: overflow.into() }
+        Slots { count, cell_px: row_px / count, toolbar, overflow: overflow.into(), instead }
     }
 }
 
-/// `overflow`: the toolbar's with no slot, in ⋯'s panel in this order.
+/// `overflow`: the toolbar's with no slot, in ⋯'s panel in this order; `instead`: the one with the
+/// last slot, which one more shown would take, ⋯ where no button has one; None while a slot is free.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slots {
     pub count: i32,
     pub cell_px: i32,
     pub toolbar: Vec<Button>,
     pub overflow: Vec<Button>,
+    pub instead: Option<Button>,
 }
 
 /// 单词提示, English's setting flipped on the bar: not in a code field, where the switch would change nothing.
@@ -732,10 +768,15 @@ mod tests {
     fn an_older_version_reading_the_new_list_keeps_every_button_the_lefts_at_the_right() {
         let mut config = ToolbarConfig::parse(STORED_073);
         config = config
-            .edited(Button::Clipboard, Choice::PinLeft, Room { row_px: 0, preferred_px: 0, menu: true }, ALL)
+            .edited(
+                Button::Clipboard,
+                Choice::PinLeft,
+                Room { row_px: 0, preferred_px: 0, menu: true, instead: None },
+                ALL,
+            )
             .unwrap();
         config = config
-            .edited(Button::Globe, Choice::PinLeft, Room { row_px: 0, preferred_px: 0, menu: true }, ALL)
+            .edited(Button::Globe, Choice::PinLeft, Room { row_px: 0, preferred_px: 0, menu: true, instead: None }, ALL)
             .unwrap();
         let stored = config.serialize();
         assert!(stored.ends_with(",|,clipboard,globe"), "{stored}");
@@ -791,7 +832,7 @@ mod tests {
 
     #[test]
     fn a_long_press_pins_unpins_and_removes() {
-        let wide = Room { row_px: 1080, preferred_px: 120, menu: true };
+        let wide = Room { row_px: 1080, preferred_px: 120, menu: true, instead: None };
         let c = ToolbarConfig::parse(STORED_073);
         let left = c.edited(Button::Clipboard, Choice::PinLeft, wide, ALL).unwrap();
         assert_eq!(left.place(Button::Clipboard), Place::Left);
@@ -809,10 +850,50 @@ mod tests {
         assert_eq!(c.edited(Button::Voice, Choice::Settings, wide, ALL), Some(c.clone()));
     }
 
+    // @Uat("TB-381")
+    #[test]
+    fn a_long_press_in_the_panel_offers_what_the_button_can_do_from_where_it_is() {
+        use Choice::*;
+        let c = ToolbarConfig::parse("undo,globe,cursor_left,-theme,|,emoji,hide,|,floating");
+        // on the toolbar, in the panel for want of a slot: as on the open bar, 🌐 and an arrow too
+        for b in [Button::Undo, Button::Globe, Button::CursorLeft] {
+            assert_eq!(c.panel_choices(Some(b)), [PinLeft, PinRight, Remove, Settings], "{b:?}");
+        }
+        assert_eq!(c.panel_choices(Some(Button::Theme)), [PinLeft, PinRight, Show, Settings], "on no part of the bar");
+        assert_eq!(c.panel_choices(Some(Button::Floating)), choices(Place::Left), "the panel's own, pinned as well");
+        assert_eq!(c.panel_choices(Some(Button::Emoji)), choices(Place::Right));
+        for none in [None, Some(Button::More), Some(Button::NumberRow)] {
+            assert_eq!(c.panel_choices(none), [Settings], "{none:?}");
+        }
+        assert!(Choice::ALL.iter().all(|c| Choice::of_key(c.key()) == Some(*c)));
+    }
+
+    // @Uat("TB-381")
+    #[test]
+    fn one_put_on_the_toolbar_from_the_panel_has_a_slot_the_last_ones_where_none_is_free() {
+        let c = ToolbarConfig::parse("undo,redo,-theme,-globe,|,hide");
+        // the menu key, ⌄ and ⋯ leave 2 of 5 slots, both taken; 3 of 6
+        let slots = |c: &ToolbarConfig, px, pet| c.layout(&EVERYTHING).slots(px, 100, pet);
+        let show = |px, pet| {
+            let instead = slots(&c, px, pet).instead;
+            c.edited(Button::Theme, Choice::Show, Room { row_px: px, preferred_px: 100, menu: true, instead }, ALL)
+        };
+        assert_eq!((slots(&c, 600, 0).instead, slots(&c, 0, 0).instead), (None, None));
+        assert_eq!(keys(&slots(&show(600, 0).unwrap(), 600, 0).toolbar), ["undo", "redo", "theme", "more"]);
+        assert_eq!(slots(&c, 500, 0).instead, Some(Button::Redo));
+        let full = slots(&show(500, 0).unwrap(), 500, 0);
+        assert_eq!((keys(&full.toolbar), keys(&full.overflow)), (vec!["undo", "theme", "more"], vec!["redo"]));
+        // a pet's slot is no button's; no slot at all, or a password's 数字行 in the only one: refused
+        assert_eq!(slots(&c, 600, 1).instead, Some(Button::Redo));
+        assert_eq!(show(500, 2), None);
+        let password = c.layout(&Situation { number_row: true, ..EVERYTHING }).slots(400, 100, 0);
+        assert_eq!(password.instead, Some(Button::NumberRow));
+    }
+
     #[test]
     fn a_pin_the_bar_has_no_room_for_is_refused_and_a_move_across_never() {
         // 9 slots: menu, 4 at the right, 2 between: two more pinned fit, a third does not
-        let room = Room { row_px: 900, preferred_px: 100, menu: true };
+        let room = Room { row_px: 900, preferred_px: 100, menu: true, instead: None };
         let c = ToolbarConfig::parse(STORED_073);
         let one = c.edited(Button::Undo, Choice::PinLeft, room, ALL).unwrap();
         let two = one.edited(Button::Redo, Choice::PinRight, room, ALL).unwrap();

@@ -168,5 +168,5 @@ pub fn board_fallback(chosen: String, scheme: String) -> Option<String> {
 /// Whether English's nine keys guess the word.
 #[napi(catch_unwind)]
 pub fn nine_spells(predictive: bool, suggests: bool, password: bool, address: bool) -> bool {
-    spells_words(predictive, suggests, password, address)
+    spells_words(predictive, suggests, password || address)
 }

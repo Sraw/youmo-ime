@@ -232,6 +232,12 @@ class RustKeySwipes<F : SwipeFirst>(
         return answer == 1
     }
 
+    /** The key's touch taken with no lift told: 滑选 ended, a menu's hold gone, nothing run. */
+    fun letGo(target: Target<F>, held: Held) {
+        if (!ready()) return
+        if (calls.entered { letGo(handle, target, keyOf(target.ref).number, held.number) } == REFUSED) calls.later { letGo(target, held) }
+    }
+
     // what swipe_door.rs calls, by these names and signatures
 
     // an Object there: a name kept whatever R8 makes of the interface
@@ -302,6 +308,7 @@ class RustKeySwipes<F : SwipeFirst>(
         handle: Long, target: Any, key: Int, held: Int, flags: Int, x: Float, y: Float,
         countX: Int, countY: Int, totalX: Int, totalY: Int,
     ): Int
+    private external fun letGo(handle: Long, target: Any, key: Int, held: Int): Int
     private external fun slot(handle: Long, key: Int, way: Int): String?
     private external fun holds(handle: Long): Boolean
     private external fun ownWays(handle: Long, name: String, ways: Int): Int

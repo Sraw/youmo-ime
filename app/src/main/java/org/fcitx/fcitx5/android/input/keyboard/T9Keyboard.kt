@@ -412,6 +412,9 @@ class T9Keyboard(
         super.onAction(if (shuangpin) out else coded(out, typing, letters), source)
     }
 
+    /** As the host is told: `CapabilityFlags`. */
+    var fieldCapabilities = 0L
+
     private fun onEnglish(action: KeyAction, source: KeyActionListener.Source, time: Long) {
         if (action is KeyAction.CapsAction) {
             multiTap.reset()
@@ -423,8 +426,7 @@ class T9Keyboard(
         val spells = RustImKeyboards.spellsWords(
             predictive = englishTyping.getValue() == T9EnglishTyping.Predictive,
             suggests = EngineState.englishSuggests.value,
-            password = inPasswordField,
-            address = address != AddressKeys.NONE,
+            capabilities = fieldCapabilities,
         )
         val out = resolveEnglish(action, source, multiTap, time, typing, spells, shift.upper, runUpper, letters, keysPunctuation)
         if (startsLetter(out)) {

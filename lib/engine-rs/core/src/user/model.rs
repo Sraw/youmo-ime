@@ -445,6 +445,10 @@ impl<'d> UserModel<'d> {
         self.changes += 1;
         self.listings += 1;
         self.id_changes.all();
+        // blocked before it was imported, a word had no id to block, and the decoder asks by id alone
+        for e in &self.blocked_entries {
+            self.known_id(e);
+        }
     }
 
     /// Only imported: offered where the input starts, never inside a sentence.
@@ -1224,13 +1228,15 @@ impl<'d> UserModel<'d> {
     }
 
     pub fn unblock(&mut self, entry: &Entry) {
-        if !self.blocked_entries.remove(entry) {
+        if !self.blocked_entries.contains(entry) {
             return;
         }
+        // its id while still blocked: a block not yet counted under it is, before it is taken off
+        let id = self.known(entry);
+        self.blocked_entries.remove(entry);
         self.own_changes.word(&entry.text);
         *self.blocked_text_set.get_mut() = None;
         self.changes += 1;
-        let id = self.known(entry);
         if id != NO_WORD {
             self.resolve_block(entry, id, false);
         }
@@ -1643,6 +1649,10 @@ impl UserWords for UserModel<'_> {
 
     fn blocked_anyhow(&self, word: i32) -> bool {
         self.blocked_any(word)
+    }
+
+    fn blocks_text(&self, text: &[u16]) -> bool {
+        UserModel::blocks_text(self, text)
     }
 
     fn count(&self, word: i32) -> f32 {
