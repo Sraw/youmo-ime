@@ -367,7 +367,7 @@
       if (!box) xml = insert(xml, 'sounds', '<sounds>\n    ' + tag + '\n  </sounds>');
       else if (/\/>$/.test(box.tag)) xml = xml.slice(0, box.start) + box.tag.replace(/\s*\/>$/, '>') + '\n    ' + tag + '\n  </sounds>' + xml.slice(box.end);
       else {
-        const close = xml.lastIndexOf('</', box.end);
+        const close = xml.lastIndexOf('</', box.end - 1);
         xml = xml.slice(0, close).replace(/\s*$/, '') + '\n    ' + tag + '\n  ' + xml.slice(close);
       }
     }

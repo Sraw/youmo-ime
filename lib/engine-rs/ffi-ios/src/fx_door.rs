@@ -32,13 +32,27 @@ pub struct SoundChoice {
     pub volume: f64,
 }
 
+/// One of the theme's sounds, its file not read yet.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct SoundFile {
+    pub key: String,
+    pub path: String,
+}
+
 /// The theme's sounds this version knows, the last file of each class, then each file of single keys (class `keys`) once;
-/// none for a theme that does not read. Reads and checks the files: not for the main thread.
+/// none for a theme that does not read. For the thread that draws: a theme read is kept by thread.
 #[uniffi::export]
-pub fn theme_sounds(theme: Arc<SceneTheme>) -> Vec<ThemeSound> {
+pub fn theme_sounds(theme: Arc<SceneTheme>) -> Vec<SoundFile> {
     let Some(t) = theme_of(&theme.0) else { return Vec::new() };
-    let classes = t.sounds().into_iter().map(|(k, path)| (k.word(), path));
     let own: BTreeSet<&String> = t.key_sounds.iter().map(|k| &k.file).collect();
+    let own = own.into_iter().map(|f| (SINGLE, f.clone()));
+    let all = t.sounds().into_iter().map(|(k, path)| (k.word(), path)).chain(own);
+    all.map(|(key, path)| SoundFile { key: key.into(), path }).collect()
+}
+
+/// [theme_sounds] with each file read and checked: not for the thread that draws.
+#[uniffi::export]
+pub fn checked_sounds(sounds: Vec<SoundFile>) -> Vec<ThemeSound> {
     let (mut read, mut taken) = (HashMap::new(), Vec::new());
     let mut ok = |path: &str| {
         *read.entry(path.to_string()).or_insert_with(|| {
@@ -51,10 +65,7 @@ pub fn theme_sounds(theme: Arc<SceneTheme>) -> Vec<ThemeSound> {
             fits
         })
     };
-    classes
-        .chain(own.into_iter().map(|f| (SINGLE, f.clone())))
-        .map(|(key, path)| ThemeSound { key: key.into(), ok: ok(&path), path })
-        .collect()
+    sounds.into_iter().map(|SoundFile { key, path }| ThemeSound { key, ok: ok(&path), path }).collect()
 }
 
 // read only within the limit: a file grown since the import, or replaced as it is read, is not read whole
@@ -169,7 +180,7 @@ mod tests {
             .replace("</theme>", r#"<sounds><sound key="letter" src="tick.wav"/></sounds></theme>"#);
         let files = Some(dir.path().to_string_lossy().into_owned());
         let t = SceneTheme::new(theme, false, Default::default(), Default::default(), files);
-        let s = theme_sounds(t);
+        let s = checked_sounds(theme_sounds(t));
         assert_eq!(s.len(), 1, "{s:?}");
         assert_eq!(s[0].key, "letter");
         assert!(s[0].path.ends_with("/tick.wav"));
@@ -196,7 +207,8 @@ mod tests {
         );
         let theme = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &sounds);
         let files = Some(dir.path().to_string_lossy().into_owned());
-        let s = theme_sounds(SceneTheme::new(theme, false, Default::default(), Default::default(), files));
+        let s =
+            checked_sounds(theme_sounds(SceneTheme::new(theme, false, Default::default(), Default::default(), files)));
         assert_eq!((s.len(), s[0].key.as_str(), s[1].key.as_str()), (66, "letter", "keys"));
         assert!(s[..65].iter().all(|s| s.ok) && !s[65].ok, "{s:?}");
     }

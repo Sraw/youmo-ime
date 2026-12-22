@@ -44,6 +44,10 @@ struct Bits<'a> {
 }
 
 impl Bits<'_> {
+    fn left(&self) -> u64 {
+        self.b.len() as u64 * 8 - self.at
+    }
+
     fn skip(&mut self, n: u64) -> Option<()> {
         self.at = self.at.checked_add(n)?;
         (self.at <= self.b.len() as u64 * 8).then_some(())
@@ -110,7 +114,7 @@ fn codebook(b: &mut Bits) -> Option<()> {
     let bits = b.read(4)? + 1;
     b.skip(1)?;
     let values = match lookup {
-        1 => lattice(entries, dimensions)?,
+        1 => lattice(entries, dimensions, b.left())?,
         2 => entries * dimensions,
         _ => return None,
     };
@@ -136,8 +140,8 @@ fn lengths(b: &mut Bits, entries: u64) -> Option<()> {
     Some(())
 }
 
-// the most values a side whose [dimensions]th power is within [entries]
-fn lattice(entries: u64, dimensions: u64) -> Option<u64> {
+// the most values a side whose [dimensions]th power is within [entries]; None past [left], a bit each at least
+fn lattice(entries: u64, dimensions: u64, left: u64) -> Option<u64> {
     if dimensions == 0 {
         return None;
     }
@@ -151,6 +155,9 @@ fn lattice(entries: u64, dimensions: u64) -> Option<u64> {
     let mut side = 1;
     while within(side + 1) {
         side += 1;
+        if side > left {
+            return None;
+        }
     }
     Some(if entries == 0 { 0 } else { side })
 }
@@ -203,4 +210,17 @@ fn mapping(b: &mut Bits, channels: u64) -> Option<()> {
         b.skip(steps * 2 * ilog(channels - 1) as u64)?;
     }
     b.skip(2 + if submaps > 1 { channels * 4 } else { 0 } + submaps * 24)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lattice;
+
+    #[test]
+    fn a_lattice_of_more_values_than_bits_left_is_not_counted_out() {
+        assert_eq!(Some(3), lattice(27, 3, 8));
+        assert_eq!(Some(0), lattice(0, 3, 8));
+        assert_eq!(None, lattice(27, 3, 2));
+        assert_eq!(None, lattice(0xff_ffff, 1, 800));
+    }
 }

@@ -27,6 +27,8 @@ final class ThemeSoundsTests: XCTestCase {
 
     private func file(_ key: String, _ path: String, ok: Bool = true) -> ThemeSounds.File { .init(key: key, path: path, ok: ok) }
 
+    private func use(_ t: AnyObject, _ read: @escaping () -> [ThemeSounds.File]) { sounds.use(t) { read } }
+
     private func wait(_ what: String, _ until: @escaping () -> Bool) {
         wait(for: [expectation(for: NSPredicate { _, _ in until() }, evaluatedWith: nil)], timeout: 10)
         XCTAssertTrue(until(), what)
@@ -39,15 +41,20 @@ final class ThemeSoundsTests: XCTestCase {
 
     func testItsFilesAreReadOffTheMainThreadAndComeTogether() throws {
         let (letter, own, bad) = (try wav("letter.wav"), try wav("a.wav"), try wav("bad.wav"))
-        var onMain = true
+        var (listedOnMain, onMain) = (false, true)
         sounds.use(Theme()) { [self] in
-            onMain = Thread.isMainThread
-            return [file("letter", letter), file("keys", own), file("keys", bad, ok: false)]
+            listedOnMain = Thread.isMainThread
+            let files = [file("letter", letter), file("keys", own), file("keys", bad, ok: false)]
+            return {
+                onMain = Thread.isMainThread
+                return files
+            }
         }
         sounds.load()
         XCTAssertEqual(sounds.given, [])
         XCTAssertNil(sounds.has(own))
         wait("loaded") { self.sounds.has(own) == true }
+        XCTAssertTrue(listedOnMain)
         XCTAssertFalse(onMain)
         XCTAssertEqual(sounds.loaded, ["letter"])
         XCTAssertEqual(sounds.has(bad), false)
@@ -57,14 +64,14 @@ final class ThemeSoundsTests: XCTestCase {
     func testALoadForAThemeSinceLeftIsDropped() throws {
         let (first, second) = (try wav("first.wav"), try wav("second.wav"))
         let gate = DispatchSemaphore(value: 0)
-        sounds.use(Theme()) { [self] in
+        use(Theme()) { [self] in
             gate.wait()
             return [file("letter", first), file("keys", first)]
         }
         sounds.load()
         let next = Theme()
         var reads = 0
-        sounds.use(next) { [self] in
+        use(next) { [self] in
             reads += 1
             return [file("space", second)]
         }
@@ -79,7 +86,7 @@ final class ThemeSoundsTests: XCTestCase {
     func testShortOfMemoryTheKindsAloneUntilTheNextField() throws {
         let (letter, own) = (try wav("letter.wav"), try wav("a.wav"))
         let gate = DispatchSemaphore(value: 0)
-        sounds.use(Theme()) { [self] in
+        use(Theme()) { [self] in
             gate.wait()
             return [file("letter", letter), file("keys", own)]
         }
@@ -108,7 +115,7 @@ final class ThemeSoundsTests: XCTestCase {
 
     func testAFileLongUnplayedKeepsAPlayer() throws {
         let files = try (0..<20).map { try wav("\($0).wav") }
-        sounds.use(Theme()) { [self] in files.map { file("keys", $0) } }
+        use(Theme()) { [self] in files.map { file("keys", $0) } }
         sounds.load()
         wait("loaded") { self.sounds.has(files[19]) == true }
         // the theme deleted while it is drawn

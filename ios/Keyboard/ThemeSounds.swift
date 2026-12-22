@@ -12,7 +12,7 @@ final class ThemeSounds {
     // the loader's own
     private static var sessionSet = false
     private var theme: AnyObject?
-    private var read: () -> [File] = { [] }
+    private var list: () -> () -> [File] = { { [] } }
     // the theme's files are loaded, or loading
     private var asked = false
     // counted per ask and letting go: a load begun before the last of them is dropped
@@ -31,11 +31,12 @@ final class ThemeSounds {
         let ok: Bool
     }
 
-    /// The theme drawn now, its sounds read and loaded by [load]; [read] is called on another thread.
-    func use(_ t: AnyObject?, read: @escaping () -> [File]) {
+    /// The theme drawn now, its sounds loaded by [load], which calls [list] where it is called itself, and what it
+    /// answers, the reading of the files, on another thread.
+    func use(_ t: AnyObject?, list: @escaping () -> () -> [File]) {
         guard t !== theme else { return }
         theme = t
-        self.read = read
+        self.list = list
         letGo()
     }
 
@@ -43,7 +44,7 @@ final class ThemeSounds {
         guard theme != nil, !asked else { return }
         asked = true
         turn += 1
-        let (now, short, read) = (turn, short, read)
+        let (now, short, read) = (turn, short, list())
         Self.loader.async { [weak self] in
             let sounds = read().filter { !short || $0.key != "keys" }
             let made = Self.players(sounds)

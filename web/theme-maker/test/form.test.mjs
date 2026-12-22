@@ -1127,6 +1127,18 @@ test('按键音 of single keys: one file for keys that share it, the five kinds 
   assert.match(F.setKeySound(later, ['qwerty/b'], 'a.wav').xml, /<key select="qwerty\/a, k18\/as" src="a.wav" pitch="2"\/>[^]*<key select="qwerty\/b" src="a.wav"\/>/);
 });
 
+test('按键音 written into <sounds> with nothing between its end and the next tag', () => {
+  const tight = nord.replace(/\s*<\/theme>\s*$/, '<sounds><sound key="space" src="s.wav"/></sounds></theme>');
+  for (const xml of [F.setSound(tight, 'letter', 't.wav').xml, F.setKeySound(tight, ['qwerty/a'], 't.wav').xml]) {
+    assert.equal(read(xml).ok, true, xml.slice(-200));
+    assert.match(xml, /src="t.wav"[^]*<\/sounds><\/theme>$/);
+  }
+  const keyed = F.setKeySound(tight, ['qwerty/a'], 't.wav').xml.replace(/<\/sound>\s*<\/sounds>/, '</sound></sounds>');
+  const two = F.setKeySound(keyed, ['qwerty/s'], 'u.wav').xml;
+  assert.equal(read(two).ok, true, two.slice(-300));
+  assert.equal(F.keySounds(two).length, 2);
+});
+
 test('按键音 of more keys than the app takes <key>s: one file for 300 of them is one', () => {
   let xml = nord;
   for (let i = 0; i < 300; i++) xml = F.setKeySound(xml, ['qwerty/k' + i], 'a.wav').xml;

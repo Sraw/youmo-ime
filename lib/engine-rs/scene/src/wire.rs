@@ -371,14 +371,14 @@ pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, p
     answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
         let l = layout_read(layout);
         let (built, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
-        // a user's layout is styled by its based-on's name too, where the env names none
-        let based = built
-            .based_on
-            .as_ref()
-            .filter(|b| matches!(layout.source, LayoutSource::User(_)) && env.base.is_none() && **b != built.id);
-        let with_base = based.map(|b| Env { base: Some(b.clone()), ..env.clone() });
-        let env = with_base.as_ref().unwrap_or(env);
-        problems(SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades)).build(built, fragments))
+        // where the env names none: the layout's own name, and for a user's its based-on's too
+        let based = built.based_on.clone().filter(|b| matches!(layout.source, LayoutSource::User(_)) && *b != built.id);
+        let env = Env {
+            board: env.board.clone().or_else(|| Some(built.id.clone())),
+            base: env.base.clone().or(based),
+            ..env.clone()
+        };
+        problems(SceneBuilder::new(t.theme.clone(), &env, asking, &Material, Some(&t.cascades)).build(built, fragments))
     })
 }
 
@@ -956,7 +956,7 @@ mod tests {
     fn a_users_own_layout_has_its_based_ons_styles_and_sounds() {
         let text = built_in::theme("pixel").unwrap().replace(
             "</theme>",
-            r#"<style select="k18/r1c1" sticker="own-sticker.png"/><sounds><sound key="keys" src="own-sound.wav"><key select="k18/r2c1" src="own-sound.wav"/></sound></sounds></theme>"#,
+            r#"<style select="k18/r1c1" sticker="own-sticker.png"/><style select="@keyboard=k18 key.letter" sticker="own-scene.png"/><sounds><sound key="keys" src="own-sound.wav"><key select="k18/r2c1" src="own-sound.wav"/></sound></sounds></theme>"#,
         );
         let theme = theme(&text);
         let mine = built_in::layout("k18").unwrap().replacen(r#"id="k18""#, r#"id="mine""#, 1);
@@ -966,12 +966,15 @@ mod tests {
         for (l, env, theirs) in [
             (based("k18"), ENV.to_string(), true),
             (based("k14"), ENV.to_string(), false),
+            (LayoutText::user(built_in::layout("k18").unwrap().into()), ENV.to_string(), true),
+            (LayoutText::user(built_in::layout("k14").unwrap().into()), ENV.to_string(), false),
             // a caller that names one is taken at its word
             (based("k18"), ENV.replacen('{', r#"{"base":"k14","#, 1), false),
         ] {
             let out = built(&theme, &l, &env);
             assert_eq!(theirs, has(&out, "own-sound.wav"), "{env}");
             assert_eq!(theirs, has(&out, "own-sticker.png"), "{env}");
+            assert_eq!(theirs, has(&out, "own-scene.png"), "{env}");
         }
     }
 

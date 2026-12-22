@@ -431,7 +431,10 @@ final class SceneView: UIView {
             typingChars = chars(scene)
             show(scene)
             touches.show(scene)
-            touches.feedback.themeSounds.use(t) { themeSounds(theme: t).map { .init(key: $0.key, path: $0.path, ok: $0.ok) } }
+            touches.feedback.themeSounds.use(t) {
+                let files = themeSounds(theme: t)
+                return { checkedSounds(sounds: files).map { .init(key: $0.key, path: $0.path, ok: $0.ok) } }
+            }
             touches.feedback.readySounds()
             placeSlots(scene)
             barLook?(slotColors, barGround(scene, t))

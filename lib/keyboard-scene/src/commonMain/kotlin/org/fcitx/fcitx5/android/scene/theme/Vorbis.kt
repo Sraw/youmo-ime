@@ -33,9 +33,10 @@ internal object Vorbis {
         private var at = from * BYTE
         private val end = to * BYTE
         val empty get() = at == end
+        val left get() = end - at
 
         fun skip(n: Long) {
-            hold(n <= end - at)
+            hold(n <= left)
             at += n.toInt()
         }
 
@@ -95,7 +96,7 @@ internal object Vorbis {
         val bits = b.read(4) + 1
         b.skip(1)
         hold(lookup <= 2)
-        b.skip((if (lookup == 1) lattice(entries, dimensions) else entries.toLong() * dimensions) * bits)
+        b.skip((if (lookup == 1) lattice(entries, dimensions, b.left) else entries.toLong() * dimensions) * bits)
     }
 
     private fun ordered(b: Bits, entries: Int) {
@@ -110,12 +111,12 @@ internal object Vorbis {
         repeat(entries) { if (!sparse || b.flag()) b.skip(5) }
     }
 
-    // the most values a side whose [dimensions]th power is within [entries]
-    private fun lattice(entries: Int, dimensions: Int): Long {
+    // the most values a side whose [dimensions]th power is within [entries]; damaged past [left], a bit each at least
+    private fun lattice(entries: Int, dimensions: Int, left: Int): Long {
         hold(dimensions > 0)
         if (entries == 0) return 0
         var side = 1L
-        while (within(side + 1, dimensions, entries)) side++
+        while (within(side + 1, dimensions, entries)) hold(++side <= left)
         return side
     }
 
