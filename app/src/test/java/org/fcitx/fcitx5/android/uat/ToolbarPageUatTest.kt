@@ -42,7 +42,7 @@ import java.time.Duration
 /** 工具栏按钮: the bar arranged on itself, by dragging or by the tap menu. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+@Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
 class ToolbarPageUatTest {
 
     @get:Rule
@@ -331,7 +331,7 @@ class ToolbarPageUatTest {
 
     @Test
     @Uat("TB-393")
-    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
     fun inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom() = page {
         says("平时")
         says("展开后")
