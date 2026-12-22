@@ -868,8 +868,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val text = StringBuilder()
     }
 
-    /** What its field did not take before it was left; from [said] on, what a talk left at [start]. */
-    private class Unwritten(val text: String, val start: FieldRun?, val said: Int) {
+    /** [saidAt]: the field that had started as a talk left it; null: written by hand. */
+    private class Piece(val text: String, val saidAt: FieldRun?)
+
+    /** What its field did not take before it was left. */
+    private class Unwritten(var pieces: List<Piece>) {
+        val text get() = pieces.joinToString("") { it.text }
+
         /** Its notice is up. */
         var offered = false
 
@@ -906,12 +911,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     /** [from]: the field it was written in by hand; null: said. */
     private fun keepUnwritten(text: String, from: FieldRun? = null) {
         // after what waits or is offered already, but what was written goes ahead of what a talk left at the next start
-        val waits = unwritten?.takeIf { !it.over }
-        val before = waits?.text.orEmpty()
-        val start = if (from == null) fieldRun else from.next
-        val said = waits?.takeIf { it.start === start }?.said ?: before.length
-        val left = if (from == null) Unwritten(before + text, start, said)
-        else Unwritten(before.take(said) + text + before.drop(said), start, said + text.length)
+        val waits = unwritten?.takeIf { !it.over }?.pieces.orEmpty()
+        val ahead = if (from == null) -1 else waits.indexOfFirst { it.saidAt != null && it.saidAt === from.next }
+        val at = if (ahead < 0) waits.size else ahead
+        val left = Unwritten(waits.take(at) + Piece(text, fieldRun.takeIf { from == null }) + waits.drop(at))
         left.fieldless = startedWith == null || fieldRun.nowhere
         unwritten = left
         lifecycleScope.launch(Dispatchers.Main) {
@@ -940,7 +943,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (windowHidden || left.fieldless || left.offered) return
         val insert = UndoChip.Undo(
             undo = {
-                if (unwritten === left) unwritten = null
+                // more may be kept since, its own notice not up yet
+                if (unwritten === left) unwritten = null else unwritten?.let { it.pieces -= left.pieces }
                 commitOverEngine(left.text)
             },
             lapsed = {

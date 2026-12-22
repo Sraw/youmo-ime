@@ -382,7 +382,9 @@ class FieldLeftUatTest {
         said("人")
         insert()
         assertEquals("你好", text)
-        assertTrue(h.noticeTexts().toString(), offers("你好人"))
+        assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
+        insert()
+        assertEquals("你好人", text)
     }
 
     private companion object {
