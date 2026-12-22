@@ -21,7 +21,7 @@ import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
-  commandGroupName, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  capRowHeight, commandGroupName, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
@@ -40,6 +40,8 @@ const TOO_LONG = '所有键设的滑动加起来太长，备份后恢复不了�
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
+const SHARED_TAG = '共用';
+const SHARED_TAG_SIZE = '9fp';
 // PanelRoom's SYSTEM_ROW: where the system does not say, its row is this tall (vp)
 const SYSTEM_ROW = 45;
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
@@ -888,15 +890,30 @@ struct KeySwipesPage {
 
   @Builder
   cap(k: SwipeKey, height: number) {
-    if (this.nodeOf(this.tabNow(), k) !== undefined && this.boardOf(this.tabNow(), k) !== undefined) {
-      this.drawnCap(k, this.nodeOf(this.tabNow(), k) as KeyNode, this.boardOf(this.tabNow(), k) as CapBoard, height)
-    } else {
-      this.textCap(k, height)
+    Column() {
+      if (this.nodeOf(this.tabNow(), k) !== undefined && this.boardOf(this.tabNow(), k) !== undefined) {
+        this.drawnCap(k, this.nodeOf(this.tabNow(), k) as KeyNode, this.boardOf(this.tabNow(), k) as CapBoard, height)
+      } else {
+        this.textCap(k, height)
+      }
+      // under the cap, never on it: its corners are drawn to its edge
+      if (k.shared.length > 0) {
+        Text(SHARED_TAG).fontColor(GREY).maxLines(1).maxFontSize(SHARED_TAG_SIZE).minFontSize('5vp')
+          .width('100%').height(this.sharedTagHeight()).textAlign(TextAlign.Center)
+          .onClick(() => this.tapKey(k))
+          .accessibilityLevel('no')
+      }
     }
+    .width('100%')
+  }
+
+  private sharedTagHeight(): number {
+    const ui = this.getUIContext();
+    return ui.px2vp(Number(ui.getMeasureUtils().measureTextSize({ textContent: SHARED_TAG, fontSize: SHARED_TAG_SIZE }).height));
   }
 
   // the key as the keyboard draws it: outlined where changed (the theme's accent) or picked, its words faded with its
-  // long press off, 共用 on a layout's key another tab has too
+  // long press off
   @Builder
   drawnCap(k: SwipeKey, node: KeyNode, board: CapBoard, height: number) {
     Stack({ alignContent: Alignment.TopStart }) {
@@ -904,10 +921,6 @@ struct KeySwipesPage {
         node: node, board: board, icons: this.icons, ground: this.theme?.colors()['background'] ?? 0, dimmed: k.off,
         ring: this.selected.includes(k.slotKey) ? RING : k.marked ? css(this.theme?.colors()['accentKey'] ?? 0) : ''
       })
-      if (k.shared.length > 0) {
-        Text('共用').fontSize(9).fontColor(Color.White).backgroundColor(BLUE).borderRadius(3).padding({ left: 2, right: 2 })
-          .margin(2)
-      }
     }
     .width('100%')
     .height(height)
@@ -1000,7 +1013,7 @@ struct KeySwipesPage {
             }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${JSON.stringify(k.left)}|${JSON.stringify(k.right)}|${this.selected.includes(k.slotKey)}`)
           }
           .width('100%')
-          .height(Math.max(...r.map((k: SwipeKey) => this.capHeight(k))))
+          .height(capRowHeight(r.map((k: SwipeKey) => this.capHeight(k)), r.map((k: SwipeKey) => k.shared.length > 0), this.sharedTagHeight()))
           .margin({ top: 6 })
         }, (r: SwipeKey[], i: number) => `${this.form}:${this.made}:${this.boards.size}:${this.capsWidth}:${i}`)
       } else {

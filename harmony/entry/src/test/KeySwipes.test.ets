@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { FatesOf, capRowHeight, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
 
@@ -122,6 +122,14 @@ export default function keySwipesTest() {
       expect(fateNote([wubi], 'full/j', true)).assertEqual('字根占了位置，键上不显示（滑动照常有效）');
       expect(fateNote([wubi, fates('九键', 'set', 'set')], 'full/j', false))
         .assertEqual('全键盘：字根占了位置，键上不显示（滑动照常有效）');
+    });
+
+    it('makes a row of keys room for 共用 under them, and only where a key has it', 0, () => {
+      expect(capRowHeight([40, 40], [false, false], 12)).assertEqual(40);
+      expect(capRowHeight([40, 40], [false, true], 12)).assertEqual(52);
+      // a tall key beside a tagged one
+      expect(capRowHeight([60, 40], [false, true], 12)).assertEqual(60);
+      expect(capRowHeight([], [], 12)).assertEqual(0);
     });
   });
 }

@@ -581,7 +581,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             val inset = (ctx.dp(2) * width(key.name) / minWidth).roundToInt()
             return FrameLayout(ctx).apply {
                 setPaddingRelative(inset, 0, inset, 0)
-                add(keyView(ctx, page, key, stored, user), lParams(matchParent, matchParent))
+                add(keyView(ctx, page, key, stored, user), lParams(matchParent, wrapContent))
             }
         }
         page.rows.forEachIndexed { r, row ->
@@ -590,7 +590,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
                 // the board's columns read left to right in any language
                 layoutDirection = View.LAYOUT_DIRECTION_LTR
                 gravity = if (page.leftAligned) Gravity.START else Gravity.CENTER_HORIZONTAL
-                if (at != null) placedRow(ctx, row, at, ::slot) else centredRow(ctx, row, centredSum, ::width, ::slot)
+                if (at != null) placedRow(ctx, row, at, ::slot) else centredRow(row, centredSum, ::width, ::slot)
             }, lParams(matchParent) { topMargin = ctx.dp(6) }) }
         }
     }
@@ -603,7 +603,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         page.rows.forEach { row ->
             val key = row.first()
             grid.addView(ctx.verticalLayout {
-                add(keyView(ctx, page, key, stored, user), lParams(matchParent, ctx.dp(KeyHeight)))
+                add(keyView(ctx, page, key, stored, user), lParams(matchParent, wrapContent))
                 add(text(ctx, functionLabel(key.label), body = false).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -929,7 +929,6 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             undo = null
         }
 
-        internal const val KeyHeight = 52
         internal const val OtherKeyWidth = 44
 
         internal fun pageTitle(page: KeyShortcutPages.Page) = when (page.form) {
@@ -1216,7 +1215,7 @@ private fun text(ctx: Context, s: String, body: Boolean) = TextView(ctx).apply {
     setTextColor(ctx.styledColor(MaterialR.attr.colorOnSurfaceVariant))
 }
 
-private fun otherParams(ctx: Context) = FlexboxLayout.LayoutParams(ctx.dp(PopupOverridesFragment.OtherKeyWidth), ctx.dp(PopupOverridesFragment.KeyHeight)).apply {
+private fun otherParams(ctx: Context) = FlexboxLayout.LayoutParams(ctx.dp(PopupOverridesFragment.OtherKeyWidth), ctx.dp(KeyCaps.HEIGHT_DP)).apply {
     setMargins(0, 0, ctx.dp(6), ctx.dp(6))
 }
 

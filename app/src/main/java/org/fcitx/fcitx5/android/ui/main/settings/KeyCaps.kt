@@ -6,10 +6,12 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -259,19 +261,54 @@ object KeyCaps {
         foreground = ripple
         add(sceneKey(ctx, text, hint, marked, dimmed, selected, shortcut), lParams(matchParent, matchParent))
         if (tag != null) {
-            add(TextView(ctx).apply {
-                this.text = tag
-                textSize = TAG_SP
-                setTextColor(ctx.styledColor(android.R.attr.textColorSecondary))
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, lParams(wrapContent, wrapContent, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+            under = KeyTag(ctx, tag).also { add(it, lParams(matchParent, wrapContent, Gravity.BOTTOM)) }
         }
     }
 
+    /** A key's cap in the settings, in dp. */
+    internal const val HEIGHT_DP = 52
+
     private const val TAG_SP = 9f
 
-    // the engine's cell takes every touch, so a tap never reached this frame on a device (Robolectric's performClick bypassed it)
+    /** One line, smaller where the key is narrower than it. */
+    private class KeyTag(ctx: Context, tag: String) : TextView(ctx) {
+        private val most: Float
+
+        init {
+            text = tag
+            textSize = TAG_SP
+            most = textSize
+            maxLines = 1
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextColor(ctx.styledColor(android.R.attr.textColorSecondary))
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        private val atMost = Paint(paint).apply { textSize = most }.measureText(tag)
+
+        fun fit(width: Int) = setTextSize(TypedValue.COMPLEX_UNIT_PX, if (atMost > width) most * width / atMost else most)
+    }
+
+    /** Its cap ends where what is [under] it starts: as high as both unless told its height, the cap then giving up the room. */
     private class KeyFrame(ctx: Context) : FrameLayout(ctx) {
+        var under: KeyTag? = null
+
+        // the engine's cell takes every touch, so a tap never reached this frame on a device (Robolectric's performClick bypassed it)
         override fun onInterceptTouchEvent(ev: MotionEvent) = true
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val room = under?.run {
+                fit(MeasureSpec.getSize(widthMeasureSpec))
+                measure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                measuredHeight
+            } ?: 0
+            // set without asking for another layout: read by the measure below
+            (getChildAt(0).layoutParams as LayoutParams).bottomMargin = room
+            super.onMeasure(
+                widthMeasureSpec,
+                if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) heightMeasureSpec
+                else MeasureSpec.makeMeasureSpec(dp(HEIGHT_DP) + room, MeasureSpec.EXACTLY),
+            )
+        }
     }
 }
