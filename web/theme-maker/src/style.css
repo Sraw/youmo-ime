@@ -97,3 +97,15 @@ dialog h2 { margin: 0; font-size: 16px; }
 .ways b { display: block; }
 .ways .here { border-color: var(--accent); }
 #top button.name { border-color: transparent; background: none; padding: 4px 6px; }
+/* which keys a change goes to */
+.scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.scope button { padding: 7px 12px; }
+.scope button[aria-expanded="true"] { border-color: var(--accent); }
+.when { margin: 2px 0 6px; color: var(--warn); font-size: 13px; }
+.more-scope { border-left: 2px solid var(--line); padding-left: 8px; margin-bottom: 6px; }
+.more-scope[hidden] { display: none; }
+.swatch { width: 32px; height: 26px; border: 1px solid var(--line); border-radius: 4px; flex: none; background: linear-gradient(var(--c, transparent), var(--c, transparent)), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.slider { display: inline-flex; align-items: center; gap: 8px; }
+.slider input[type="range"] { width: 160px; }
+.fold { border-top: 1px solid var(--line); margin-top: 8px; padding: 6px 0; }
+.fold > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }

@@ -83,7 +83,11 @@
     return e;
   };
 
-  const row = (label, ...controls) => h('label', { className: 'row' }, h('span', { className: 'what' }, label), ...controls);
+  // a label's click goes to its first control: a field is meant to have it, a button beside the words pressed is not
+  const row = (label, ...controls) => h('label', { className: 'row', on: { click: (e) => {
+    const c = e.currentTarget.control;
+    if (c && c.tagName === 'BUTTON' && !e.target.closest('button, input, select')) e.preventDefault();
+  } } }, h('span', { className: 'what' }, label), ...controls);
 
   const select = (options, value, change) => {
     const s = h('select', { on: { change: () => change(s.value) } }, options.map(([v, t]) => h('option', { value: v, textContent: t })));
@@ -124,6 +128,26 @@
     alpha.addEventListener('change', fromPicker);
     text.addEventListener('change', () => change(text.value.trim() === '' ? null : text.value.trim()));
     return h('span', { className: 'color' }, pick, alpha, text);
+  };
+
+  // which folded parts are open, kept while the page is
+  const unfolded = new Set();
+  /** [kids] under [title], folded until it is opened. */
+  const fold = (title, ...kids) => {
+    const d = h('details', { className: 'fold', open: unfolded.has(title) }, h('summary', { textContent: title }), ...kids);
+    d.addEventListener('toggle', () => { if (d.isConnected) unfolded[d.open ? 'add' : 'delete'](title); });
+    return d;
+  };
+
+  /** A slider beside [number]: [shown] where [value] is not set. */
+  const slider = (value, change, { min, max, step = 1, unit = '', shown = null } = {}) => {
+    const put = (v) => { change(v); };
+    const n = number(value, put, { min, max, step, unit });
+    const i = n.querySelector('input');
+    if (shown != null) i.placeholder = shown;
+    const s = h('input', { type: 'range', min, max, step, value: value ?? shown ?? min, on: { input: () => { i.value = s.value; }, change: () => put(+s.value) } });
+    s.setAttribute('aria-label', '拖动调整');
+    return h('span', { className: 'slider' }, s, n);
   };
 
   const clear = (change) => h('button', { type: 'button', className: 'clear', textContent: '×', title: '不设（用别的样式的）', on: { click: () => change(null) } });
@@ -201,5 +225,5 @@
     el.append(ul);
   };
 
-  panels.ui = { h, row, select, number, color, clear, propRows, warnings };
+  panels.ui = { h, row, select, number, slider, fold, color, clear, propRows, warnings };
 })(typeof window !== 'undefined' ? window : globalThis);

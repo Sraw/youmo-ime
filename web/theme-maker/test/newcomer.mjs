@@ -79,4 +79,67 @@ export async function newcomer({ b, js, check, url }) {
   await wait(400);
   const solid = await js(`window.YoumoForm.colors(document.getElementById('source').value).key`);
   check(!(await through()) && /^#[0-9a-f]{6}$/.test(solid), '背景: unticked, the keys are solid: ' + solid);
+
+  // ---- the key tapped is the key changed ----
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await wait(400);
+  const tapKey = async (id) => {
+    const at = await js(`(() => {
+      const c = document.getElementById('preview'); c.scrollIntoView({ block: 'nearest' }); const r = c.getBoundingClientRect();
+      const [l, t, rr, bb] = window.__keyAt(${JSON.stringify(id)});
+      return { x: r.left + (l + rr) / 2 * r.width / c.width, y: r.top + (t + bb) / 2 * r.height / c.height };
+    })()`);
+    await press(at.x, at.y);
+  };
+  await js(`window.__keyAt = (id) => {
+    const E = globalThis['youmo-engine'].YoumoEngine, M = window.YoumoMaker, c = document.getElementById('preview');
+    const t = E.readTheme(document.getElementById('source').value, null, null).theme;
+    const s = E.buildScene(document.querySelector('#boards [aria-checked=true]').dataset.board, t, M.envJson(E, M.ENV), null).scene;
+    const [l, top, r, b] = s.json().keys.find((k) => k.id === id).bounds;
+    const over = c.height - s.height;
+    return [l, top + over, r, b + over];
+  }`);
+  const pixel = (id) => js(`(() => { const [l, t, r, b] = window.__keyAt(${JSON.stringify(id)}); return [...document.getElementById('preview').getContext('2d').getImageData(Math.round(l + (r - l) * 0.75), Math.round(b - (b - t) * 0.25), 1, 1).data].slice(0, 3).join(); })()`);
+  const tab = (id) => js(`document.querySelector('[data-tab=${id}]').click()`);
+  const scope = () => js(`[...document.querySelectorAll('#edit .tab:not([hidden]) .scope button')].map((x) => (x.getAttribute('aria-pressed') === 'true' ? '*' : '') + x.textContent)`);
+  const goScope = (t) => js(`[...document.querySelectorAll('#edit .tab:not([hidden]) .scope button')].find((x) => x.textContent === ${JSON.stringify(t)}).click()`);
+  const inRow = (label, act) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); return (${act})(row); })()`);
+  await tab('colors');
+  await tapKey('q');
+  check(await js(`document.getElementById('tab-keys') && !document.getElementById('tab-keys').hidden`), 'a key tapped while on 配色: 按键 opens');
+  check(String(await scope()) === '*只改 q,所有字母键,全部键,更多…', 'a key tapped: 只改 q chosen, its kind and all beside it: ' + await scope());
+  const follows = await inRow('键面颜色', `(r) => r.textContent + '|' + getComputedStyle(r.querySelector('.swatch')).getPropertyValue('--c')`);
+  check(/跟「字母键底色」走/.test(follows) && /251, ?251, ?252/.test(follows), 'its colour as it is, and what it follows: ' + follows);
+  const w = await pixel('w');
+  await inRow('键面颜色', `(r) => [...r.querySelectorAll('button')].find((x) => x.textContent === '单独改').click()`);
+  await wait(200);
+  await inRow('键面颜色', `(r) => { const i = r.querySelector('input[type=color]'); i.value = '#ff0000'; i.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  await wait(300);
+  check(await pixel('q') === '255,0,0' && await pixel('w') === w && /<style select="qwerty\/q" fill="#ff0000"\/>/.test(await source()), 'the colour changed is q\'s alone: ' + [await pixel('q'), await pixel('w')]);
+  const framed = await js(`(() => { const [l, t, r, b] = window.__keyAt('q'); const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(Math.round(l), Math.round(t), Math.round(r - l), Math.round(b - t)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x1f && d[i + 1] === 0x5f && d[i + 2] === 0xd0) n++; return n; })()`);
+  check(framed > 500, 'q framed on the preview: ' + framed);
+  await tapKey('w');
+  check((await scope())[0] === '*只改 w' && await inRow('键面颜色', `(r) => /跟「/.test(r.textContent)`), 'another key tapped: that one, following again: ' + (await scope())[0]);
+  await goScope('所有字母键');
+  await tapKey('w');
+  check((await scope())[0] === '*只改 w', 'the same key tapped after 所有字母键: only it again');
+  await tapKey('backspace');
+  check(String(await scope()) === '*只改 ⌫,所有键盘的 ⌫,所有功能键,全部键,更多…', '⌫ tapped: 所有键盘的 ⌫ offered: ' + await scope());
+  await goScope('所有键盘的 ⌫');
+  await inRow('圆角', `(r) => { const i = r.querySelector('input[type=range]'); i.value = 12; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  await wait(200);
+  check(/<style select="\*\/backspace" radius="12dp"\/>/.test(await source()), 'the slider writes the ⌫ of every board: ' + (/<style select="\*\/backspace"[^>]*>/.exec(await source()) || [''])[0]);
+  await goScope('更多…');
+  const pickMore = (label, v) => inRow(label, `(r) => { const s = r.querySelector('select'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change', { bubbles: true })); }`);
+  await pickMore('状态', 'pressed');
+  await wait(100);
+  await goScope('更多…');
+  const when = () => js(`document.querySelector('#tab-keys .when')?.textContent || ''`);
+  check(/只在：按下/.test(await when()), 'a condition chosen under 更多 stays said with it shut: ' + await when());
+  await js(`document.querySelector('#tab-keys .when button').click()`);
+  await wait(200);
+  check(await when() === '', 'and is let go by 取消');
+  await tab('text');
+  await tapKey('a');
+  check((await scope())[0] === '*只改 a', '字和图标: the key tapped is the one changed there too');
 }

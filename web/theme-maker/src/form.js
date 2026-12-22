@@ -162,6 +162,16 @@
     ['其它', ['divider', 'clipboardEntry']],
   ];
 
+  /** The app's colours in words; one of the theme's own has none. */
+  const COLOR_LABEL = {
+    background: '键盘背景', keyboard: '键盘底色（平铺时）', spaceBar: '空格条（平铺时）',
+    key: '字母键底色', altKey: '功能键底色', accentKey: '回车键底色', keyPressHighlight: '按下时盖的颜色', keyShadow: '按键阴影', keyBorder: '按键描边',
+    keyText: '字母键的字', altKeyText: '功能键的字', accentKeyText: '回车键的字', keyHint: '角标和小图标',
+    bar: '候选栏底色', candidateText: '候选字', candidateLabel: '候选的序号', candidateComment: '候选的注释', toolbarIcon: '工具栏图标',
+    popupBackground: '气泡和弹出的底色', popupText: '气泡和弹出的字', genericActiveBackground: '选中一项的底色', genericActiveForeground: '选中一项的字',
+    divider: '分隔线', clipboardEntry: '剪贴板条目底色',
+  };
+
   // a dark-only theme's bare <colors> are its dark colours
   const bareVariant = (xml) => { const vs = variants(xml); return vs.length === 1 ? vs[0] : 'light'; };
 
@@ -503,7 +513,7 @@
   const keyName = (id) => id.replace(/[\\,*:.[\]@\s/]/g, (c) => '\\' + c);
 
   const RANGES = [
-    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['class', '一组键'], ['board', '这块键盘的全部'],
+    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['role', '所有键盘的这个键'], ['class', '一组键'], ['board', '这块键盘的全部'],
   ];
   const SCENES = [['', '任何时候'], ['compact', '紧凑时'], ['landscape', '横屏时'], ['flat', '平铺时'], ['floating', '悬浮时'], ['split', '分体时'], ['one-handed', '单手时'], ['dark', '深色时'], ['field=password', '密码框里']];
   const STATES = [['', '普通'], ['pressed', '按下'], ['locked', '锁定'], ['shifted', 'Shift']];
@@ -512,15 +522,16 @@
   const IMS = [['', '任何输入法'], ['pinyin', '拼音'], ['shuangpin', '双拼'], ['english', '英文'], ['stroke', '笔画'], ['table', '码表（全部）'],
     ['wubi', '五笔'], ['wubipinyin', '五笔拼音'], ['cangjie', '仓颉'], ['ziranma', '自然码'], ['erbi', '二笔']];
 
-  /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'). */
-  function selector({ range, board, key, keys, group, scene = '', state = '', part = '', im = '' }) {
+  /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'); [role]: every board's key of it (range 'role'). */
+  function selector({ range, board, key, keys, group, role, scene = '', state = '', part = '', im = '' }) {
     let ws;
     if (range === 'all') ws = ['key'];
     else if (range === 'picked') {
       const all = keys && keys.length ? keys : key ? [key] : [];
       if (!board || !all.length) return null;
       ws = all.map((k) => board + '/' + keyName(k));
-    } else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
+    } else if (range === 'role') { if (!role) return null; ws = ['*/' + role]; }
+    else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
     else if (range === 'board') { if (!board) return null; ws = [board + '/*']; }
     else ws = ['key.' + range];
     const scenes = (im ? '@im=' + im + ' ' : '') + (scene ? '@' + scene + ' ' : '');
@@ -529,7 +540,7 @@
 
   root.YoumoForm = {
     uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
-    COLOR_GROUPS, colors, setColor, variants, withDark, hexOf, parseHex,
+    COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
     picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
