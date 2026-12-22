@@ -20,11 +20,19 @@ export const BAR_HEADINGS: Map<string, string> = new Map([
 
 // a long press's choices (the board crate's Choice keys), and what is said once one is made
 export const BAR_CHOICES: Map<string, string> = new Map([
-  ['pin_left', '固定到左侧'], ['pin_right', '固定到右侧'], ['unpin', '取消固定'], ['remove', '从工具栏移除'], ['settings', '工具栏设置…']
+  ['pin_left', '固定到左侧'], ['pin_right', '固定到右侧'], ['unpin', '取消固定'], ['remove', '从工具栏移除'], ['settings', '工具栏设置…'],
+  ['show', '放到展开栏']
 ]);
 export const BAR_DONE: Map<string, string> = new Map([
-  ['pin_left', '已固定到左侧'], ['pin_right', '已固定到右侧'], ['unpin', '已取消固定'], ['remove', '已从工具栏移除']
+  ['pin_left', '已固定到左侧'], ['pin_right', '已固定到右侧'], ['unpin', '已取消固定'], ['remove', '已从工具栏移除'],
+  ['show', '已放到展开栏']
 ]);
+
+// what a choice says once made; put on a full toolbar, the button whose slot it took named. None for 工具栏设置…
+export function barDone(choice: string, instead?: string | null): string | undefined {
+  const said = BAR_DONE.get(choice);
+  return choice === 'show' && instead ? `${said}，「${BAR_NAMES.get(instead) ?? instead}」挪到面板里了` : said;
+}
 
 // a line of 工具栏按钮: a button, or a heading (BAR_HEADINGS' keys)
 export class BarRow {

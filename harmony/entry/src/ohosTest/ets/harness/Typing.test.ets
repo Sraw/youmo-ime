@@ -380,6 +380,39 @@ export default function typingHarnessTest() {
       expect(said).assertEqual('栏太窄，放不下');
       expect(refused).assertEqual(was);
     }));
+    // from ⋯'s panel onto a full toolbar: in its last button's slot, that one named, the panel open still
+    // @Uat("TB-381")
+    it('aButtonPutOnAFullToolbarNamesTheOneItMoved', 0, async () => harnessCase('TypingHarness/aButtonPutOnAFullToolbarNamesTheOneItMoved', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const room = TOOLBAR.room;
+      const works = TOOLBAR.works;
+      const menu = TOOLBAR.menu;
+      const reserved = TOOLBAR.reserved;
+      afterCase(() => {
+        TOOLBAR.room = room;
+        TOOLBAR.works = works;
+        TOOLBAR.menu = menu;
+        TOOLBAR.reserved = reserved;
+        TOOLBAR.more = false;
+        TOOLBAR.pressingInPanel = false;
+      });
+      // the menu key, ⌄ and ⋯ leave one slot, the clipboard's
+      TOOLBAR.works = ['clipboard', 'theme', 'hide'];
+      TOOLBAR.menu = true;
+      TOOLBAR.reserved = 0;
+      TOOLBAR.room = 176;
+      const was = Typing.toolbar();
+      TOOLBAR.more = true;
+      TOOLBAR.pressingInPanel = true;
+      TOOLBAR.pressing = 'theme';
+      choose('theme', 'show');
+      await h.until(() => Typing.toolbar() !== was, 5000);
+      const said = Typing.shown.said;
+      const open = TOOLBAR.more;
+      h.close();
+      expect(said).assertEqual('已放到展开栏，「剪贴板」挪到面板里了');
+      expect(open).assertTrue();
+    }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
       let measures = 0;
       // ten a character, 𠮷 (two units) one of them; Array.from would count its units on the device

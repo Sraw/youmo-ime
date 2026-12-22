@@ -2302,7 +2302,8 @@ export interface BarPageRow {
 }
 
 // cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
-// menu: the menu key has the first slot, left after it; pinned: at the right
+// menu: the menu key has the first slot, left after it; pinned: at the right; instead: whose slot one more on the
+// toolbar takes, none while one is free
 export interface BarSlots {
   cell: number;
   toolbar: BarButton[];
@@ -2311,6 +2312,7 @@ export interface BarSlots {
   overflow: BarButton[];
   moreOnly: boolean;
   menu: boolean;
+  instead?: string | null;
 }
 
 // a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
@@ -2384,9 +2386,12 @@ export const toolbarSlots: (stored: string, works: string[], row: number, prefer
 /** The menu key on the bar: as set, and always for the screen reader. */
 export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
 export const barPress: (stored: string, key: string) => BarPress;
-/** The setting after choice on key; null where a pin leaves less than two slots between the bar's sides. */
+/** What a long press offers on key in ⋯'s panel: BarPress's choices, and 'show' (onto the toolbar). */
+export const barPanelChoices: (stored: string, key: string) => string[];
+/** The setting after choice on key; null where a pin leaves less than two slots between the bar's sides. 'show' takes the
+ *  slot of instead (BarSlots). */
 export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
-  menu: boolean) => string | null;
+  menu: boolean, instead?: string | null) => string | null;
 export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;

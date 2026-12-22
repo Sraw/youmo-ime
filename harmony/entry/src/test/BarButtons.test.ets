@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_HEADINGS, BAR_NAMES, BarRow, moved, movedBy } from '../main/ets/common/BarButtons';
+import { BAR_CHOICES, BAR_HEADINGS, BAR_NAMES, barDone, BarRow, moved, movedBy } from '../main/ets/common/BarButtons';
 
 function rows(keys: string): BarRow[] {
   return keys.split(' ').map((k: string) => new BarRow(k, true));
@@ -32,6 +32,17 @@ export default function barButtonsTest() {
       const page = rows('|left |toolbar clipboard |right hide');
       expect(said(moved(page, 1, 0))).assertEqual(said(page));
       expect(said(moved(page, 3, 4))).assertEqual(said(page));
+    });
+
+    // @Uat("TB-381")
+    it('each_choice_says_what_it_did_and_which_button_went_to_the_panel', 0, () => {
+      const choices = ['pin_left', 'pin_right', 'unpin', 'remove', 'settings', 'show'];
+      expect(choices.map((c: string) => BAR_CHOICES.get(c)).join(' '))
+        .assertEqual('固定到左侧 固定到右侧 取消固定 从工具栏移除 工具栏设置… 放到展开栏');
+      expect(barDone('show')).assertEqual('已放到展开栏');
+      expect(barDone('show', 'clipboard')).assertEqual('已放到展开栏，「剪贴板」挪到面板里了');
+      expect(barDone('pin_left', 'clipboard')).assertEqual('已固定到左侧');
+      expect(barDone('settings')).assertUndefined();
     });
 
     it('the_globe_and_the_three_places_have_names', 0, () => {

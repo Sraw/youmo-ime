@@ -2,10 +2,10 @@
 // the toolbar's buttons while it is open, those pinned at the right; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
 import { inputMethodEngine } from '@kit.IMEKit';
 import {
-  AddressOffer, barEdited, barIcon, BarButton, BarFold, barMenuShown, barPress, BarSlots, barSwipedAcross, BarToggle, menuIcon,
+  AddressOffer, barEdited, barIcon, BarButton, BarFold, barMenuShown, barPanelChoices, barPress, BarSlots, barSwipedAcross, BarToggle, menuIcon,
   SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_CHOICES, BAR_DONE, BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_CHOICES, BAR_NAMES, BAR_WORKS, barDone } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
@@ -53,11 +53,13 @@ export class ToolbarState {
   clearingFromBar: boolean = false;
   // a button held: the menu of where it goes, '' none
   @Trace pressing: string = '';
+  // held in ⋯'s panel, which stays open after it
+  pressingInPanel: boolean = false;
   readonly fold: BarFold = BAR_FOLD;
-  overflow: BarButton[] = [];
   moreOnly: boolean = false;
-  // what a pin is measured against, as the bar was last laid out
+  // what a pin is measured against, as the bar was last laid out; reserved: the slots a pet takes
   room: number = 0;
+  reserved: number = 0;
   menu: boolean = true;
   works: string[] = [];
   // a key command run as the keys run it (KeyboardActs)
@@ -65,6 +67,11 @@ export class ToolbarState {
 }
 
 export const TOOLBAR: ToolbarState = new ToolbarState();
+
+// the bar as the setting has it now, in the room it was last laid out in
+function slotsNow(): BarSlots {
+  return toolbarSlots(Typing.toolbar(), TOOLBAR.works, TOOLBAR.room, BAR_BUTTON, TOOLBAR.reserved, !TOOLBAR.menu);
+}
 
 /** The menu key's tap, there or taken off: the 工具栏 command's. */
 export function toggleToolbar(): void {
@@ -81,14 +88,16 @@ export function toggleToolbar(): void {
 // page is the app's
 export function choose(key: string, choice: string): void {
   TOOLBAR.pressing = '';
-  TOOLBAR.more = false;
-  const said = BAR_DONE.get(choice);
+  TOOLBAR.more = TOOLBAR.pressingInPanel;
+  const instead = choice === 'show' ? slotsNow().instead : undefined;
+  const said = barDone(choice, instead);
   if (said === undefined) {
+    TOOLBAR.more = false;
     Typing.openApp(TOOLBAR_PAGE);
     return;
   }
   const before = Typing.toolbar();
-  const after = barEdited(before, TOOLBAR.works, key, choice, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu);
+  const after = barEdited(before, TOOLBAR.works, key, choice, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, instead);
   if (after === null) {
     Typing.tell('栏太窄，放不下');
     return;
@@ -329,6 +338,7 @@ export struct Toolbar {
   private pressed(key: string): void {
     if (barPress(Typing.toolbar(), key).menu) {
       // on ⋯'s place over the keys
+      this.state.pressingInPanel = false;
       this.state.pressing = key;
       this.state.more = true;
     } else if (key === 'globe') {
@@ -358,7 +368,7 @@ export struct Toolbar {
     const reserved = this.petRoom[0] + this.petRoom[1];
     const s = reserved > 0 ? toolbarSlots(Typing.toolbar(), works(this.shown), row, BAR_BUTTON, reserved, hidden) : plain;
     s.cell = plain.cell;
-    this.state.overflow = s.overflow;
+    this.state.reserved = reserved;
     this.state.moreOnly = s.moreOnly;
     this.state.room = row;
     this.state.menu = s.menu;
@@ -568,7 +578,7 @@ export struct MorePanel {
     // Android's has 快速输入 on keys and swipes too; here this is its only place till its button is put on the bar
     const quick: BarButton[] = Typing.shown.plain ? [] : [{ key: 'quick_input', icon: 'quick-input' }];
     const rest: BarButton[] = quick.concat([{ key: 'theme', icon: 'theme' }, { key: 'input_method_settings', icon: 'input-method-settings' }]);
-    const over = TOOLBAR.overflow.filter((b: BarButton) => !rest.some((r: BarButton) => r.key === b.key) && !OWN.includes(b.key));
+    const over = slotsNow().overflow.filter((b: BarButton) => !rest.some((r: BarButton) => r.key === b.key) && !OWN.includes(b.key));
     const keyboard: BarButton[] = keyboardsOffered(this.shown.im, this.shown.plain) ? [{ key: 'keyboard', icon: 'choose-keyboard' }] : [];
     // the engine's toggles last, as Android's
     const toggles: BarButton[] = this.shown.toggles.map((t: BarToggle): BarButton => {
@@ -612,17 +622,21 @@ export struct MorePanel {
     })
   }
 
+  private choices(key: string): string[] {
+    return this.state.pressingInPanel ? barPanelChoices(Typing.toolbar(), key) : barPress(Typing.toolbar(), key).choices;
+  }
+
   // Android's popup on a held button: where it goes. Scrolled: five lines are taller than a short keyboard
   @Builder
   pressMenu(key: string) {
     Scroll() {
       Column() {
-        Text(BAR_NAMES.get(key) ?? key).fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
-        ForEach(barPress(Typing.toolbar(), key).choices, (c: string) => this.line(BAR_CHOICES.get(c) ?? c, `toolbar-${c}`, () => choose(key, c)),
+        Text(BAR_NAMES.get(key) ?? '设置').fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
+        ForEach(this.choices(key), (c: string) => this.line(BAR_CHOICES.get(c) ?? c, `toolbar-${c}`, () => choose(key, c)),
           (c: string) => c)
         this.line('取消', 'toolbar-menu-cancel', () => {
           this.state.pressing = '';
-          this.state.more = false;
+          this.state.more = this.state.pressingInPanel;
         })
       }
       .alignItems(HorizontalAlign.Start)
@@ -686,7 +700,12 @@ export struct MorePanel {
         .height(72)
         .accessibilityGroup(true)
         .opacity(faint(b.key, this.shown))
+        .accessibilityDescription(BAR_NAMES.has(b.key) ? '长按改按钮位置' : '长按打开工具栏设置')
         .onClick(() => act(b.key, this.openPanel))
+        .gesture(LongPressGesture().onAction(() => {
+          this.state.pressingInPanel = true;
+          this.state.pressing = b.key;
+        }))
         .id(`more-${b.key}`)
       }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)
     }
