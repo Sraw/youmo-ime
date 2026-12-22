@@ -13,10 +13,11 @@
 不申请网络权限，无法联网。申请两个权限（Google Play 版另有五个，见下面）：
 
 - **振动**（android.permission.VIBRATE）：用于按键振动。
-- **录音**（android.permission.RECORD_AUDIO）：只在你第一次用语音输入时才问；只在语音输入进行时录音（按住空格到松开；或点麦克风到再点一下结束、收起键盘、60 秒没听到说话），语音在手机上识别，录音不保存、不发送。
+- **录音**（android.permission.RECORD_AUDIO）：你第一次用语音输入，或第一次点 设置 → 语音输入 → 试一试灵敏度 时才问。只在两种时候录音：语音输入进行时（按住空格到松开；或点麦克风到再点一下结束、收起键盘、60 秒没听到说话），和「试一试灵敏度」的框开着时（只看听不听得到，关掉框就停）。语音在手机上识别，录音不保存、不发送。
 
 另外：
 
+- **剪贴板**：「记录剪贴板历史」开着时（默认开着，在 设置 → 剪贴板 里），输入法运行期间你每复制一次，它就当场读一次，记进剪贴板历史，键盘收起时也一样。历史只存在手机上。应用标为敏感的内容（比如密码管理器复制的密码）也会记，默认显示成圆点，不进备份。关掉这个开关，就不再读，也不再记。
 - 改语音打错的词时问要不要记住：语音打进来的字只在内存里跟着，看你怎么改，离开输入框就丢掉，不存盘；点「记住」才把那个词存进用户词库。密码框等敏感输入框里不跟。问过几次、记住过几次这两个数只存在手机上，跟着「备份全部」走。
 - Android 12 及以上系统自带的换机迁移（新旧手机直连）会把设置、学到和添加的词、自定义短语、导入的词库和主题一起搬到新手机，剪贴板记录不会。应用不使用云端备份。
 
@@ -38,7 +39,7 @@
 不申请网络权限，完全离线。申请三个权限：
 
 - **振动**（ohos.permission.VIBRATE）：用于按键振动。
-- **麦克风**（ohos.permission.MICROPHONE）：导入语音包后，你在应用首页点「允许使用麦克风」时由系统询问，启动时不问；只在语音输入进行时录音，语音在手机上识别，录音不保存、不发送。
+- **麦克风**（ohos.permission.MICROPHONE）：你在应用首页（导入语音包后）或 设置 → 语音输入 里点「允许使用麦克风」，或在那一页开始「试一试灵敏度」时，由系统询问，启动时不问。只在语音输入进行时，和试灵敏度时（点「停止」或离开那一页就停）录音。语音在手机上识别，录音不保存、不发送。
 - **读取剪贴板**（ohos.permission.READ_PASTEBOARD）：只在「记录剪贴板历史」开着、而且你允许了这个权限时才读；只在键盘弹出、你正在输入时读，键盘收起时不读。刚复制的文字在候选栏上提示、点一下就能输入，并记进本机的剪贴板历史。在密码框里读到的当作密码：不记，提示显示成圆点。这个权限只在你打开剪贴板设置页（「记录剪贴板历史」开着时第一次）、打开「记录剪贴板历史」或点页面上的提示时由系统询问，启动时不问；不允许的话，仍能用系统的「粘贴」手动粘贴。
 
 另外：
@@ -54,9 +55,9 @@
 
 - 写 App Group：键盘把学到的词、在键盘上改的设置、剪贴板历史存进去，设置 App 在里面查看、修改和删除它们。
 - 按键振动和按键音。
-- 剪贴板：你在键盘上用复制、剪切、粘贴时读写一次；「记录剪贴板历史」开着时，你打开键盘里的剪贴板面板时读一次，把刚复制的文字记进剪贴板历史；点面板里的「粘贴」时读一次。系统可能会先问你是否允许粘贴。密码框里不读。
+- 剪贴板：你在键盘上用复制、剪切、粘贴时读写一次；「记录剪贴板历史」开着时，你打开键盘里的剪贴板面板时读一次，把刚复制的文字记进剪贴板历史；点面板里的「粘贴」时读一次。系统可能会先问你是否允许粘贴。密码框里，剪贴板面板不读；你点键盘上的「粘贴」命令时还是会读一次，把内容粘进那个框，不记进剪贴板历史。
 
-通过 TestFlight 试用时，苹果自己会收集一些测试数据并转给我们：装的是哪一版、打开过几次、崩溃过几次、崩溃记录，和你主动发的反馈、截图、设备型号和系统版本；用邮件邀请的还有你的姓名和邮箱，用公开链接加入的我们看不到这两样。这是 TestFlight 的做法，不是应用发的，里面也没有你打的字（你自己写进反馈、截进图里的除外）；我们只用来改进应用。见 [TestFlight 的说明](https://testflight.apple.com/)。
+通过 TestFlight 试用时，苹果自己会收集一些测试数据并转给我们：装的是哪一版、哪天装的、打开过几次、崩溃过几次、崩溃记录，和你主动发的反馈、截图、设备型号和系统版本；用邮件邀请的还有你的姓名和邮箱，用公开链接加入的我们看不到这两样。这是 TestFlight 的做法，不是应用发的，里面也没有你打的字（你自己写进反馈、截进图里的除外）；我们只用来改进应用。见 [TestFlight 的说明](https://testflight.apple.com/)。
 
 另外：iPhone 的 iCloud 备份和电脑备份会按系统规则带上应用的数据（设置、学到和添加的词等），剪贴板历史不会。应用自己不使用云端备份。
 
@@ -66,17 +67,21 @@
 - 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
 - 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在你的设备上处理。密码框等敏感输入框不读、不学。Android 版从 0.8.0 起能在密码框里换成中文，那样打的字也一样：不学、不记、不写进日志，离开那个框就忘。
+- 在邮箱框里打过的完整邮箱地址会记在你的设备上，下次在邮箱框里打出开头就能点出来：默认开着，最多 50 个，也跟着自动备份和「备份全部」走。密码框里不记；Android 版在应用要求不记录的框（浏览器的无痕模式）里也不记。在 设置 → 网址和邮箱 里关掉「记住打过的邮箱地址」就不再记。网址不记，只记各个后缀（比如 .com）用过几次。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储），这些数据才会写成文件，存到你选的位置。
 - 卸载应用会删除它的全部数据。
+- 应用商店（Google Play、华为应用市场、App Store）自己会统计安装和崩溃的数据给开发者看；那是商店按它们自己的隐私政策做的，不是应用收集或发送的。
 
 本政策如有变动，会在这个文件里更新。
 
 ## 用户权利
 
-幽默输入法存在你手机上的只有这些：设置；学到的词、词频和前后搭配；你加的词、导入的词库、自定义短语和常用词；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
+幽默输入法存在你手机上的只有这些：设置（连同按键和工具栏的安排、语音写法、各种提示出过没有这类小记录）；学到的词、词频和前后搭配；你加的、固定的、屏蔽的词，导入的词库和码表，自定义短语、常用词和快速输入；记住的邮箱地址，和各个网址、邮箱后缀用过几次；最近用过的表情和符号；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；鸿蒙版上一次语音识别的时长和用时（没有内容）。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
 
 - **查看和删除剪贴板历史**：键盘里的剪贴板面板，或设置里的「剪贴板」页，可以删单条，也可以全部清空。关掉「记录剪贴板历史」后不再记新的。
 - **查看和删除学到的词**：设置里的词库和「学到的词」页能看到和删掉单个词；「清空学到的」一次清掉学到的顺序和次数，选「全部清空（回到刚装好）」连你加的词一起删。
+- **查看和删除记住的邮箱地址**：设置 → 网址和邮箱 → 记住的邮箱地址，点一个删一个，「全部清空」删掉所有的。
+- **最近用过的表情和符号**：「清空学到的」会一起清掉。
 - **自定义短语、常用词、主题、资源包**：在它们各自的页里删除。
 - **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
@@ -100,11 +105,11 @@ Youmo IME collects nothing you type, say, teach it or copy, and uploads none of 
 It asks for no network permission and cannot go online. It asks for two permissions (the Google Play version for five more, below):
 
 - **Vibrate** (android.permission.VIBRATE): for key feedback.
-- **Microphone** (android.permission.RECORD_AUDIO): asked for only when you first use voice input; used only while voice input runs (from holding the space to letting go, or from tapping the microphone till you tap again, hide the keyboard or 60 s pass with nothing said); speech is recognized on the phone,
-  and the recording is neither kept nor sent.
+- **Microphone** (android.permission.RECORD_AUDIO): asked for only when you first use voice input, or first tap Settings → Voice input → “Try the sensitivity”. It records at two times only: while voice input runs (from holding the space to letting go, or from tapping the microphone till you tap again, hide the keyboard or 60 s pass with nothing said), and while the sensitivity test's box is open (it only tells whether you are heard, and stops as the box closes). Speech is recognized on the phone, and the recording is neither kept nor sent.
 
 Also:
 
+- **Clipboard**: with “Record clipboard history” (in Settings → Clipboard) on, as it is by default, the running keyboard reads each copy as you make it and keeps it in the clipboard history, also while the keyboard is hidden. The history stays on the phone. What an app marks as sensitive (a password copied from a password manager, say) is kept too, shown as dots by default and left out of backups. With the switch off, nothing more is read or kept.
 - When you correct a word voice got wrong, the app asks whether voice should remember it: what voice typed is followed in memory only, to see how you change it, dropped once you leave the field and never saved; only tapping “Remember” saves that word to your user dictionary. Password and other sensitive fields are not followed. How often it asked and how often you tapped “Remember”, two counts, stay on the phone and go with “Back up everything”.
 - The phone-to-phone transfer of Android 12 and later moves the settings, the words learned and added, custom phrases, imported dictionaries and themes to the new phone, but not the clipboard history. The app uses no cloud backup.
 
@@ -126,7 +131,7 @@ The version from Google Play is as above, and differs only in how the text pack 
 It asks for no network permission and works fully offline. It asks for three permissions:
 
 - **Vibrate** (ohos.permission.VIBRATE): for key feedback.
-- **Microphone** (ohos.permission.MICROPHONE): asked for by the system when, after importing the voice pack, you tap “允许使用麦克风” on the app's home page, never at start; used only while voice input runs; speech is recognized on the phone, and recordings are neither kept nor sent.
+- **Microphone** (ohos.permission.MICROPHONE): asked for by the system when you tap “允许使用麦克风” on the app's home page (once the voice pack is imported) or in Settings → Voice input, or start “Try the sensitivity” on that page, never at start. It records only while voice input runs and during that test (till you tap “停止” or leave the page). Speech is recognized on the phone, and recordings are neither kept nor sent.
 - **Read pasteboard** (ohos.permission.READ_PASTEBOARD): read only while “Record clipboard history” is on and you have granted it, and only while the keyboard is up and you are typing; never while the keyboard is hidden. What you just copied is offered on the candidate bar, typed with a tap, and kept in the clipboard history on the phone. What is read in a password field is treated as a password: not kept, and shown as dots. The system asks for it only when you open the clipboard settings page (the first time, with “Record clipboard history” on), turn “Record clipboard history” on, or tap the notice on that page; never at startup. Without it you can still paste with the system's “Paste”.
 
 Also:
@@ -142,9 +147,9 @@ Whether to turn on “Allow Full Access” in the system settings is up to you, 
 
 - Writing to the App Group: the keyboard keeps learned words, settings you change on the keyboard and the clipboard history there, where the settings app lists, changes and deletes them.
 - Key vibration and key sounds.
-- The clipboard: it is read or written once as you copy, cut or paste with the keyboard; with “Record clipboard history” on, the pasteboard is read once as you open the keyboard's clipboard panel, to keep what you just copied in the clipboard history, and once as you tap “Paste” there. The system may first ask you whether to allow pasting. It is not read in password fields.
+- The clipboard: it is read or written once as you copy, cut or paste with the keyboard; with “Record clipboard history” on, the pasteboard is read once as you open the keyboard's clipboard panel, to keep what you just copied in the clipboard history, and once as you tap “Paste” there. The system may first ask you whether to allow pasting. In a password field the clipboard panel does not read it; the keyboard's “粘贴” (paste) command, when you tap it, still does once, putting the text into that field and not into the clipboard history.
 
-When you try the app through TestFlight, Apple itself collects some testing data and passes it on to us: the version installed, how often it was opened and how often it crashed, crash logs, and the feedback, screenshots, device model and system version you choose to send; for those invited by email also your name and email address, which we do not see if you joined by a public link. TestFlight does this, not the app, and nothing you type is in it (but for what you write in the feedback or show in a screenshot); we use it only to improve the app. See [TestFlight's own account](https://testflight.apple.com/).
+When you try the app through TestFlight, Apple itself collects some testing data and passes it on to us: the version installed and the day it was, how often it was opened and how often it crashed, crash logs, and the feedback, screenshots, device model and system version you choose to send; for those invited by email also your name and email address, which we do not see if you joined by a public link. TestFlight does this, not the app, and nothing you type is in it (but for what you write in the feedback or show in a screenshot); we use it only to improve the app. See [TestFlight's own account](https://testflight.apple.com/).
 
 Also: iCloud and computer backups of the iPhone take the app's data along by the system's rules (settings, words learned and added and so on), but not the clipboard history. The app itself uses no cloud backup.
 
@@ -154,17 +159,21 @@ Also: iCloud and computer backups of the iPhone take the app's data along by the
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
 - To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on your device only, and it is neither read nor learned from in password or other sensitive fields. From 0.8.0 the Android version can type Chinese in a password field too, which is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
+- Full email addresses you type in email fields are remembered on your device, to be offered when you begin one in an email field again: on by default, up to 50, and part of the automatic backups and of “Back up everything”. Not in password fields, nor on Android in fields whose app asks for nothing to be recorded (a browser's private mode). Turn off “Remember email addresses typed” in Settings → Web and email addresses to keep no more. Web addresses are not kept, only how often each ending (.com, say) was used.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump), to a place you choose.
 - Uninstalling the app deletes all of its data.
+- The app stores (Google Play, Huawei AppGallery, the App Store) gather install and crash figures of their own and show them to developers; the stores do that under their own privacy policies, and the app neither collects nor sends them.
 
 Changes to this policy will be made in this file.
 
 ## Your rights
 
-All Youmo IME keeps on your phone is: the settings; the words, frequencies and word pairs it learns; the words you add, the dictionaries you import, custom phrases and common words; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups. It is all on your device, so you can see and delete it in the app yourself, without asking us:
+All Youmo IME keeps on your phone is: the settings (with how keys and the toolbar are arranged, how voice writes words, and small notes such as which hints were shown); the words, frequencies and word pairs it learns; the words you add, pin or block, the dictionaries and code tables you import, custom phrases, common words and quick phrases; the email addresses remembered, and how often each web or email ending was used; the emoji and symbols used last; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; on HarmonyOS how long the last voice recognition was and took (not what was said). It is all on your device, so you can see and delete it in the app yourself, without asking us:
 
 - **See and delete the clipboard history**: in the keyboard's clipboard panel or the “Clipboard” settings page, one item at a time or all at once. With “Record clipboard history” off nothing new is kept.
 - **See and delete learned words**: the dictionary and “Learned words” pages in the settings list them and delete single words; “Clear learned” clears the learned order and counts at once, and “Clear all (as newly installed)” also deletes the words you added.
+- **See and delete remembered email addresses**: Settings → Web and email addresses → Remembered addresses; tap one to delete it, or “Forget all”.
+- **Emoji and symbols used last**: “Clear learned” clears them too.
 - **Custom phrases, common words, themes, resource packs**: delete them on their own pages.
 - **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
