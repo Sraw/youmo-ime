@@ -739,7 +739,7 @@ impl LearnState {
     }
 
     /// Text in no dictionary (2 to 4 Han) or imported, committed twice within [WINDOW] typing days, becomes the user's;
-    /// one typed split by strokes (2 to [MAX_SPLIT] Han) at once.
+    /// one picked in pieces by strokes ([Row::SPLIT], to [MAX_SPLIT] Han) at once.
     fn form(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
         let text = &row.words.text;
         let split = row.flags & Row::SPLIT != 0

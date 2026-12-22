@@ -378,23 +378,38 @@ def tbl64(d):
 
 @case("TBL-66", base="B0-笔画", mutates="learn", clean=True)
 def tbl66(d):
-    stroke_keys(d, "丨乛一一")
-    stroke_keys(d, ["分词", "一", "一", "丨", "一"])
-    cs = words(d.cands())
+    def split():
+        stroke_keys(d, "丨乛一一")
+        stroke_keys(d, ["分词", "一", "一", "丨", "一"])
+        cs = words(d.cands())
+        d.pick("日王")
+        d.expect_field("日王")
+        return cs
+
+    def in_pinyin():
+        d.clear()
+        d.switch_im("拼音")
+        d.type("riwang")
+        cs = d.cands(want="日王")
+        # pinyin makes 日王 up unlearned as well: only the user's word has 删除
+        menu = d.long_pick("日王")
+        d.back(after=0.6)
+        return cs, menu
+
+    cs = split()
     check(cs[1:2] == ["日王"], f"「日王」不是第二个：{cs[:5]}")
-    d.pick("日王")
-    d.expect_field("日王")
     time.sleep(2)
     d.shot("full", "分词打「日王」上屏，停 2 秒：没有提示条")
     check(not [t for t in d.screen().texts(where="all") if "记住" in t], "停下后有提示条")
-    d.switch_im("拼音")
-    d.type("riwang")
-    cs = d.cands(want="日王")
-    # pinyin makes 日王 up unlearned as well: only the user's word has 删除
-    menu = d.long_pick("日王")
-    d.back(after=0.6)
-    check("删除" in menu, f"riwang 的「日王」不是你的词：菜单 {menu}")
-    return f"拼音 riwang 候选 {cs[:4]}，日王 的菜单有删除"
+    _, menu = in_pinyin()
+    check("删除" not in menu, f"上屏一次「日王」就是你的词了：菜单 {menu}")
+    d.clear()
+    d.switch_im("笔画")
+    again = split()
+    check(again[0] == "日王", f"上屏过一次，「日王」不是第一个：{again[:5]}")
+    cs, menu = in_pinyin()
+    check("删除" in menu, f"上屏两次，riwang 的「日王」不是你的词：菜单 {menu}")
+    return f"拼音 riwang 候选 {cs[:4]}，第二次后 日王 的菜单有删除"
 
 
 @case("TBL-67", base="B0-笔画", mutates=True, clean=True)

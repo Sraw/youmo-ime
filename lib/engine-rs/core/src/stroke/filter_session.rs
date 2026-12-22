@@ -290,12 +290,23 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
     fn pick(&mut self, index: i32) -> Snapshot {
         let Some(k) = self.at(index) else {
-            return if self.has(index) { self.refilter(true) } else { self.snapshot() };
+            if self.has(index) {
+                return self.refilter(true);
+            }
+            if !self.session.candidates(0, 1).is_empty() {
+                return self.snapshot();
+            }
+            // nothing listed that the filter could have kept: the session's own to put in
+            let s = self.session.apply(&Action::Pick(index));
+            if !typing(&s) {
+                self.end();
+            }
+            return self.listed(s);
         };
         // by character, as the filter matched them; an emoji's or a phrase's never count: it reads all that is left
         let chars = self.kept_at(index).map_or(0, |k| char::decode_utf16(k.choice.text).count());
         let back = self.session.piece_held();
-        let s = self.session.apply(&Action::Pick(k));
+        let s = self.session.pick_kept(k);
         if typing(&s) {
             // a pick gone back to and picked again: what it used is the new pick's, those after it keep theirs
             let picks = back.map_or_else(|| self.session.picks_held(), |k| k + 1);

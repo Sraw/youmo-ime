@@ -91,11 +91,18 @@ class StrokeInputUatTest {
 
     @Test
     @Uat("TBL-66")
-    fun aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+    fun aWordTypedSplitTwiceIsTheUsersAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         strokes("szhh'hhsh")
         assertEquals(candidates.toString(), "日王", candidates[1])
         pick("日王")
         expectText("日王")
+        assertFalse("once", "日王" in engines.userWords().map { it.text })
+        focus("")
+        strokes("szhh'hhsh")
+        assertEquals("put in once: $candidates", "日王", candidates[0])
+        pick("日王")
+        assertTrue("twice", "日王" in engines.userWords().map { it.text })
+        focus("")
         ime(InputMethodCatalog.PINYIN)
         type("riwang")
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))

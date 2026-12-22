@@ -1381,7 +1381,11 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
     }
 
     fn unseen(&mut self, on: bool) {
-        self.session.unseen(on);
+        self.lent(|s| s.unseen(on));
+    }
+
+    fn pick_kept(&mut self, i: i32) -> Snapshot {
+        self.lent(|s| s.pick_kept(i))
     }
 
     fn hand_back(&mut self) -> HandedBack {

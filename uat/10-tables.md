@@ -321,11 +321,11 @@
 - **预期**：第一页有「中」，点了上屏「中」。
 - **JVM**：`StrokeInputUatTest.aStrokeNotKnownIsAWildcard`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### TBL-66 [P1] 分词打出的词第一次上屏就是你的词，拼音里也能打
+### TBL-66 [P1] 分词打出的词上屏两次就是你的词，和拼音一样，拼音里也能打
 - **前提**：B0-笔画。空框。
-- **操作**：打「日」的笔画（丨 乛 一 一），按分词，再打「王」的（一 一 丨 一），点候选「日王」；停一下；然后切到拼音打 r i w a n g，长按「日王」看菜单。
-- **预期**：第一次打时候选里「日王」是第二个（词典的「呈现」第一）。框里「日王」；停下后键盘上方没有提示条（不问记不记住）；拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
-- **JVM**：`StrokeInputUatTest.aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
+- **操作**：打「日」的笔画（丨 乛 一 一），按分词，再打「王」的（一 一 丨 一），点候选「日王」；停一下，切到拼音打 r i w a n g，长按「日王」看菜单。清空，回笔画照样再打一遍、点「日王」，再到拼音打 r i w a n g，长按「日王」。
+- **预期**：第一次打时候选里「日王」是第二个（词典的「呈现」第一）。框里「日王」；停下后键盘上方没有提示条（不问记不记住）；上屏一次还不是你的词（菜单里没有 **删除**），再打时「日王」是第一个；上屏两次以后，拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
+- **JVM**：`StrokeInputUatTest.aWordTypedSplitTwiceIsTheUsersAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）、Rust `a_short_word_the_dictionary_lacks_is_learned_as_pinyin_learns_it_put_in_twice`（整个选、一段段选、符号带上屏，中间重启，拼音笔画各一次，删字撤销）、`a_short_word_deleted_from_the_users_is_theirs_again_put_in_twice_as_in_pinyin`、`what_enter_puts_in_after_picks_is_no_word_as_in_pinyin`、`a_word_put_in_once_in_pinyin_then_in_strokes_is_the_users_as_pinyin_read_it`；设备上照跑。
 
 ### TBL-67 [P1] 笔画：选一次排到没用过的前面，连选两次排第一；没有「调频」开关
 - **前提**：B0-笔画。空框。
@@ -530,8 +530,8 @@
 
 ### TBL-112 [P1] 笔画分词：选了第一段又把后面的笔画删光，接着打的字不和它连成词
 - **前提**：B0-笔画。空框。
-- **操作**：打 丨 乛 一 一 分词 一 一 丨 一，点「日」，连点 ⌫ 到笔画删光（框里「日」留着）；打 丶 一 丿 丶 丿 丶，点「交」，点 `，`。看 **用户词库 → 自动学到的词**，切到拼音打 rijiao，长按「日交」。清空，再打 丨 乛 一 一 分词 一 一 丨 一，点「日」，点三下 ⌫（剩一个 一），打 一 丨 一，点「王」，看自动学到的词。
-- **预期**：第一遍框里「日交，」，自动学到的词里没有「日交」，拼音里长按它没有 **删除**（不是你的词）。第二遍笔画没删光，是同一次打的：框里「日王」，自动学到的词里有「日王」。
+- **操作**：打 丨 乛 一 一 分词 一 一 丨 一，点「日」，连点 ⌫ 到笔画删光（框里「日」留着）；打 丶 一 丿 丶 丿 丶，点「交」，点 `，`。看 **用户词库 → 自动学到的词**，切到拼音打 rijiao，长按「日交」。清空，再打 丨 乛 一 一 分词 一 一 丨 一，点「日」，点三下 ⌫（剩一个 一），打 一 丨 一，点「王」；清空，第二遍照样再来一次，看自动学到的词。
+- **预期**：第一遍框里「日交，」，自动学到的词里没有「日交」，拼音里长按它没有 **删除**（不是你的词）。第二遍笔画没删光，是同一次打的：框里「日王」，两次以后自动学到的词里有「日王」。
 - **JVM**：Rust `a_first_part_picked_is_no_part_of_the_next_word_once_the_rest_is_deleted`；设备上手工跑。
 
 ### TBL-113 [P1] 逐字、分词打出的词跟着它第一个字前面的词
@@ -554,14 +554,14 @@
 
 ### TBL-116 [P1] 笔画：回车上屏的笔画删掉以后，前面学到的词还在
 - **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
-- **操作**：用分词打 乛丿一乛丨一 分词 一丨一乛丿丶，选「好拟」；接着打 一丨，按回车（框里是「好拟一丨」）；按两次 ⌫，再打一画 一；打开 **用户词库** 看「自动学到的词」。
+- **操作**：用分词打 乛丿一乛丨一 分词 一丨一乛丿丶，选「好拟」；清空，再打一遍选「好拟」；接着打 一丨，按回车（框里是「好拟一丨」）；按两次 ⌫，再打一画 一；打开 **用户词库** 看「自动学到的词」。
 - **预期**：「好拟」还在。按四次 ⌫（「好拟」也删掉）再打一画，「好拟」不在了。
 - **JVM**：Rust `strokes_put_in_by_enter_and_deleted_leave_the_word_before_them_learned`。
 
 ### TBL-117 [P1] 笔画分词打到一半放进符号：没见过的字不连成你的词
 - **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
-- **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★。
-- **预期**：两遍框里都是「好」加第二个字再加 ★。第一遍不学成词；第二遍（第二个字的候选看见过）学成「好拟」。
+- **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★；清空，第二遍照样再来一次。
+- **预期**：每遍框里都是「好」加第二个字再加 ★。第一遍打几次都不学成词；第二遍（第二个字的候选看见过）两次以后学成「好拟」。
 - **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`。
 
 ### TBL-118 [P1] 五笔拼音：带 z 的拼音不当万能键，选过的往前排
@@ -598,13 +598,13 @@
 - **前提**：B0-笔画。空框，没学过东西。
 - **操作**：打「晚上回家吃饭」每个字的头三笔，点空格上屏第一个「晚上回家吃饭」。清空，打每个字的头两笔，看第一个候选；依次点「晚上」「回家」「吃饭」。清空，再打每个字的头两笔。
 - **预期**：整句上屏以后，打两笔第一个还是「晚上」。一段段选过以后，打两笔第一个是「晚上回家吃饭」。
-- **JVM**：`StrokeInputUatTest.aSentencePutInWholeIsNoWordOfTheUsersOnePickedInPiecesIs`（:lib:ime-eval:uatTest，真数据）、Rust `a_sentence_of_five_characters_is_the_users_only_as_picked_in_pieces`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+- **JVM**：`StrokeInputUatTest.aSentencePutInWholeIsNoWordOfTheUsersOnePickedInPiecesIs`（:lib:ime-eval:uatTest，真数据）、Rust `a_sentence_of_five_characters_is_the_users_only_as_picked_in_pieces`、`five_parts_put_in_at_once_are_no_word_of_the_users`、`a_long_word_of_the_dictionary_or_imported_is_a_piece_as_any_other`、`a_long_word_deleted_is_not_learned_back_from_its_pieces`。
 
 ### TBL-124 [P1] 笔画分词打一句话：打标点、0、符号，上屏的是读完所有字的那一个
 - **前提**：B0-笔画。空框，没学过东西。
-- **操作**：打「晚上回家吃饭」每个字的头两笔（第一个是「晚上」），看往后第一个六个字的候选，点 ，。清空，再打一遍，点 **0**；清空，再打一遍，从符号面板点 ★。
-- **预期**：三遍上屏的都是看到的那个六个字的候选，后面跟着 ，、0、★；它不算你的词，再打两笔第一个还是「晚上」。
-- **JVM**：`StrokeInputUatTest.aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence`（:lib:ime-eval:uatTest，真数据）、Rust `a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned`、`the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than`。
+- **操作**：打「晚上回家吃饭」每个字的头两笔（第一个是「晚上」），看往后第一个六个字的候选，点 ，。清空，再打一遍，点 **0**；清空，再打一遍，从符号面板点 ★。清空，打 丨乛一 分词 丨一一 分词 乛乛乛乛乛乛（最后一段什么字都没有），点 ，；清空，再打一遍，从符号面板点 ★。
+- **预期**：前三遍上屏的都是看到的那个六个字的候选，后面跟着 ，、0、★；它不算你的词，再打两笔第一个还是「晚上」。后两遍一样：前两个字的词加标点，没有字的那一段丢掉，框里没有笔画。
+- **JVM**：`StrokeInputUatTest.aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence`（:lib:ime-eval:uatTest，真数据）、Rust `a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned`、`the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than`、`strokes_nothing_reads_are_dropped_by_a_comma_and_a_panels_symbol_alike`、`what_a_filter_kept_goes_in_before_a_symbol_not_what_reads_all_the_parts`（首字开着时放符号，上屏的是筛出来的单字）。
 
 ### TBL-125 [P1] 笔画打错了，把光标移到中间改
 - **前提**：B0-笔画。空框。
@@ -616,7 +616,7 @@
 - **前提**：B0-笔画。空框。
 - **操作**：打「晚上回家吃饭」每个字的头两笔，点「晚上」「回家」；点编码行里的「晚上」；点另一个两个字的词；再点它，点一个单字；再点那个单字，点 ⌫；在空格上往左滑过笔画的开头。最后按回车。
 - **预期**：点「晚上」后光标停在它后面，候选第一个是「晚上」，后面是 丨乛'丨一 的别的词和字；换成一样长的，「回家」和后面的笔画不动；换成单字，剩下的「丨一」和「回家」的笔画变回来接着选；⌫ 只把选择变回笔画，一笔都不少，光标在那几笔后面；空格左滑也能停到选好的词上。回车把选好的字和剩下的笔画一起上屏。
-- **JVM**：Rust `a_pick_is_gone_back_to_and_backspace_takes_it_back`、`a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first`、`one_as_long_picked_again_keeps_the_picks_after_it_a_shorter_one_their_strokes`、`what_is_picked_goes_in_with_the_rest_and_is_learned_with_it`；设备上照跑。
+- **JVM**：Rust `a_pick_is_gone_back_to_and_backspace_takes_it_back`、`a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first`、`one_as_long_picked_again_keeps_the_picks_after_it_a_shorter_one_their_strokes`、`what_is_picked_goes_in_with_the_rest_and_is_learned_with_it`、`a_symbol_with_the_cursor_at_a_pick_takes_the_picks_after_it_and_the_rest`；设备上照跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testStrokeCodeRow。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack。
 
@@ -624,10 +624,10 @@
 - **前提**：B0-笔画。空框。
 - **操作**：打 丶 乛 丶 丶，看候选，点 ❤️。用分词打「日期」每个字的全部笔画（丨乛一一 分词 一丨丨一一一丿丶丿乛一一），看候选。在 **通用输入** 关掉 **表情候选**，再打 丶 乛 丶 丶。
 - **预期**：「心」第一，❤️ 在笔画正好打全的字后面、第一页里；点它框里就是 ❤️，之后「心」照旧第一。「日期」后面有今天的日期。关掉以后没有表情。
-- **JVM**：`StrokeInputUatTest.emojiAndDatesFollowTheCompleteCharacters`（:lib:ime-eval:uatTest，真数据）、Rust `emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete`、`an_aside_goes_in_as_text_no_word_and_nothing_of_a_word`；设备上不跑。
+- **JVM**：`StrokeInputUatTest.emojiAndDatesFollowTheCompleteCharacters`（:lib:ime-eval:uatTest，真数据）、Rust `emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete`、`an_aside_goes_in_as_text_no_word_and_nothing_of_a_word`、`a_date_in_characters_is_no_word_nor_a_part_of_one`；设备上不跑。
 
 ### TBL-128 [P1] 导入的词用笔画分词打得出
 - **前提**：B0-笔画。导入一个词库文件（并入用户词库），里面有词典没有的词。空框。
 - **操作**：用分词打其中一个词，每个字打开头几笔，看候选；再把每个字的笔画打全。点它上屏，再打一次再点。长按另一个导入的词选 **屏蔽**，再打它。
 - **预期**：只打开头几笔时，它在词典的词（最多前 16 个）后面、拼出来的句子前面；打全时排第二。长按写着是导入的词，能 **删除**、**屏蔽**。上屏一次不进「自动学到的词」，第二次进，以后排在前面。屏蔽的不再出现。
-- **JVM**：Rust `an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice`；设备上不跑。
+- **JVM**：Rust `an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice`、`an_imported_word_its_strokes_only_begin_waits_for_sixteen_of_the_dictionarys`；设备上不跑。

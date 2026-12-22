@@ -72,14 +72,19 @@ class PrivacyUatTest {
             expectText("日王")
         }
         focus("", EngineReplay.Field.PASSWORD)
-        split()
+        repeat(2) {
+            split()
+            focus("", EngineReplay.Field.PASSWORD)
+        }
         focus("", EngineReplay.Field.TEXT)
         assertEquals(InputMethodCatalog.WUBI, im)
         type("ggxa")
         assertFalse("$candidates", "王红" in candidates)
         assertEquals(before, engines.userWords().map { it.text })
-        focus("")
-        split()
+        repeat(2) {
+            focus("")
+            split()
+        }
         assertTrue("learned where learning is on", "日王" in engines.userWords().map { it.text })
     }
 
