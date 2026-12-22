@@ -453,3 +453,79 @@ fn a_written_character_past_the_model_is_blocked_alone_and_in_a_word() {
         assert_eq!(again.len(), 2, "{again:?}");
     });
 }
+
+fn no_predictions() -> With<'static> {
+    With::settings(EngineSettings { prediction: false, ..shown() })
+}
+
+// @Uat("HW-23")
+#[test]
+fn a_mark_typed_after_a_written_sentence_is_the_first_its_backspaces_take() {
+    for mark in [',', ' '] {
+        for (backspaces, learned) in [(2, true), (3, false)] {
+            let dir = Dir::new();
+            run(&Files::default(), With { dir: Some(&dir), ..no_predictions() }, |w| {
+                for n in 0..2 {
+                    w.written(2 * n, "好", "拟");
+                    assert!(!w.event(PINYIN, event::CHAR, mark as i32).handled);
+                    (0..backspaces).for_each(|_| drop(w.event(PINYIN, event::BACKSPACE, 0)));
+                }
+                w.afresh(PINYIN);
+                // three take the whole sentence: in doubt it may stay, never is one still there taken back
+                if learned {
+                    assert_eq!(w.words(UserWordKind::Learned), ["好拟"], "{mark:?}");
+                }
+            });
+        }
+    }
+}
+
+// 拟 goes before 你 only right after 好
+// @Uat("HW-23")
+#[test]
+fn what_comes_after_a_deleted_character_or_a_mark_is_not_read_after_what_was_before() {
+    let gone: [(i32, i32); 2] = [(event::BACKSPACE, 0), (event::CHAR, ',' as i32)];
+    for (e, arg) in gone {
+        for with in [With::default, no_predictions] {
+            // typed, then written
+            run(&Files::default(), with(), |w| {
+                w.picked(PINYIN, "hao", "好");
+                w.event(PINYIN, e, arg);
+                assert_eq!(strings(&w.write(0, &["你", "拟"]).candidates), ["你", "拟"], "typed, {e}");
+            });
+            // written, then typed or written
+            for typed in [true, false] {
+                run(&Files::default(), with(), |w| {
+                    w.afresh(PINYIN);
+                    w.write(0, &["好"]);
+                    assert_eq!(w.pick(PINYIN, 0), "好");
+                    w.event(PINYIN, e, arg);
+                    let s = if typed { w.keys(PINYIN, "ni") } else { w.write(1, &["你", "拟"]) };
+                    assert_eq!(strings(&s.candidates), ["你", "拟"], "written, {e}, {typed}");
+                });
+            }
+        }
+        // the mark itself puts the pinyin in
+        run(&Files::default(), With::default(), |w| {
+            w.afresh(PINYIN);
+            w.keys(PINYIN, "hao");
+            assert_eq!(lossy(&w.event(PINYIN, event::CHAR, ',' as i32).commit), "好");
+            assert_eq!(strings(&w.write(0, &["你", "拟"]).candidates), ["你", "拟"]);
+        });
+    }
+    // one of two deleted: what is left is still before
+    run(&Files::default(), With::default(), |w| {
+        w.picked(PINYIN, "hao", "好");
+        w.keys(PINYIN, "ni");
+        let at = w.at(PINYIN, "你");
+        w.pick(PINYIN, at);
+        w.event(PINYIN, event::BACKSPACE, 0);
+        assert_eq!(strings(&w.write(0, &["你", "拟"]).candidates), ["拟", "你"]);
+    });
+    // a keypad's digit, which the app takes for itself
+    run(&Files::default(), no_predictions(), |w| {
+        w.picked(PINYIN, "hao", "好");
+        w.event(PINYIN, event::KEYPAD, '1' as i32);
+        assert_eq!(strings(&w.write(0, &["你", "拟"]).candidates), ["你", "拟"]);
+    });
+}

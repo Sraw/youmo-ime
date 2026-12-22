@@ -112,9 +112,9 @@
 ### HW-23 [P1] 删掉的不算用过
 <!-- learning: U-03 -->
 - **前提**：B0-手写。
-- **操作**：写「人」，记下候选顺序，点第三个上屏，马上点 ⌫ 删掉；再写「人」，看候选。
-- **预期**：顺序和第一次一样（删掉的那次不算用过）。
-- **JVM**：`HandwritingEngineUatTest.aCharacterDeletedRightAwayIsNotUsed`（:lib:ime-eval:uatTest，真数据）（点第三个又删掉，再写顺序不变）；设备上不跑。
+- **操作**：写「人」，记下候选顺序，点第三个上屏，马上点 ⌫ 删掉；再写「人」，看候选。关掉联想，写「好你」上屏，打逗号，点两次 ⌫（框里剩「好」），这样做两遍，看 **用户词库**。打拼音 hao 选「好」，打逗号，写「你」。
+- **预期**：顺序和第一次一样（删掉的那次不算用过）。「好你」学到了：退格先删的是逗号，句子还有一半在框里，不算删掉。逗号后面写的字，不按接在「好」后面排。
+- **JVM**：`HandwritingEngineUatTest.aCharacterDeletedRightAwayIsNotUsed`（:lib:ime-eval:uatTest，真数据）（点第三个又删掉，再写顺序不变）、Rust `a_mark_typed_after_a_written_sentence_is_the_first_its_backspaces_take`、`what_comes_after_a_deleted_character_or_a_mark_is_not_read_after_what_was_before`；设备上不跑。
 
 ### HW-27 [P1] 候选词注音打开时，手写的多音字标全部读音
 - **前提**：B0-手写，**候选词注音** 选拼音。

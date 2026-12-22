@@ -1466,8 +1466,9 @@ after the wrapped session put text in is told the text before anew. An Ink while
 input typed (from before 手写 was on, a hardware key, a swipe's command) first puts that in as space would,
 its first candidate (a pinyin's a word at a time, more than its longest typed as it is), and is written
 then, in one snapshot. One while it offers 联想 starts writing and drops the offer. A Backspace the app does
-and a key passed on reach the handwriting too, so a sentence it put in and deleted at once is taken back
-(U-03). A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
+and a key passed on reach both, whichever took them, and the text before that `InkOver` keeps for them: a
+sentence put in and deleted at once is taken back (U-03), and nothing is read or filed after what is gone or
+before a mark. A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
 shows (DECISIONS A2). The last action the handwriting's (`lastInk`), what is read again is its though it
 shows nothing (its 联想 turned off, then taken back). `Engines.ink`/`inkSent` take the input method (its
 shown session, a pair's keyed one), and `inkEnded` and the pieces ended over a drop of the sessions count
