@@ -179,6 +179,9 @@ class IdleUi(
     /** In ⋯'s panel. */
     val overflow: List<ToolbarButton> get() = slots?.overflow.orEmpty()
 
+    /** Whose slot one more on the open toolbar takes, null while one is free. */
+    val instead: ToolbarButton? get() = slots?.instead
+
     private fun showToolbar() {
         val shown = slots?.toolbar ?: return
         if (shown == toolbarShown) return

@@ -871,6 +871,13 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.aPinWithNoRoomIsRefused（放不下时说一句、不改，有地方后固定得上）；设备上手工冒烟一遍。
 - **自动**：鸿蒙的键盘写进自己的设置文件，设置页再写时以设置页为准：`entry/src/test/Settings.test.ets` 的 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`。
 
+### TB-381 [P1] 长按 ⋯ 面板里的按钮：和栏上一样的菜单，面板不关
+- **前提**：B0，竖屏，没改过工具栏按钮（十格的栏放不下 **切换输入法**，它在面板最前面）。
+- **操作**：展开工具栏，点 **⋯**；长按 **切换输入法**（截图）、**主题**（截图）、**按键**；在 **主题** 的菜单里点 **放到展开栏**（截图），点 **撤销**；长按 **切换输入法** 点 **从工具栏移除**，点 **撤销**；长按 **主题** 点 **固定到左侧**，返回键盘看栏。再把两侧固定到放不下，长按 **主题** 点 **固定到右侧**。
+- **预期**：**切换输入法** 是 **固定到左侧**、**固定到右侧**、**从工具栏移除**、**工具栏设置…**，不弹输入法列表；**主题** 没有「从工具栏移除」，有 **放到展开栏**；**按键** 只有 **工具栏设置…**（鸿蒙是 **设置** 那一格；iPhone 没有这种按钮）。放到展开栏时提示「已放到展开栏，「剪贴板」挪到面板里了」，面板开着，**剪贴板** 排到最前；每次撤销后面板和原来一样。移除后面板里没有 **切换输入法**。固定后 **主题** 在菜单键右边。放不下时提示「栏太窄，放不下」，什么都不变。读屏念出长按是「改按钮位置」。
+- **JVM**：`ToolbarPinUatTest.aLongPressInThePanelIsTheBarsMenu`、`aPinFromThePanelTheBarHasNoRoomForIsRefused`、`aScreenReaderNamesThePanelsLongPress`、`RustBarTest.thePanelsLongPressPutsAButtonOnTheToolbarInTheLastSlotWhereNoneIsFree`；规则见 Rust 的 `toolbar::tests`，鸿蒙、iPhone 的见 `ffi-ohos`、`ffi-ios` 的 `the_panels_long_press_offers_the_toolbar_where_it_has_a_slot`；iPhone 的界面见 harness 的 `ToolbarExtrasHarnessTests.testPanelLongPress`；设备上冒烟一遍。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.aButtonPutOnAFullToolbarNamesTheOneItMoved；`entry/src/test/BarButtons.test.ets`；长按本身在设备上手工冒烟。
+
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。
 - **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后显示」的按钮全部取消勾选，回来在空白处横滑。把按钮勾回来，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘两指下滑打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。
