@@ -891,10 +891,12 @@ Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as
 U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
-keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ up right, ˋ down right, ˇ down
-then up; straight down or leftward none) where the input method has tones (`FilterKind::in_im`), sent as the bar's
-tone key; the trail is drawn in the keys' text colour then and the candidate bar shows a small 调 (`CandidateUi.toneMark`,
-iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
+keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
+right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
+or ˋ dipping over a tenth: a ˇ with one arm short) where the input method has tones (`FilterKind::in_im`), sent as the bar's
+tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
+reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
+`CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
 above); elsewhere the list scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).

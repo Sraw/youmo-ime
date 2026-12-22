@@ -1073,7 +1073,6 @@
     <string name="import_not_text">没有导入：这不是文本文件</string>
     <string name="aux_code_import_failed">没有导入：存不下</string>
     <string name="aux_code_button">辅助码</string>
-    <string name="filter_tones_mark">调</string>
     <string name="filter_tones_said">在键上划声调筛选</string>
     <string name="filter_kind_tones">声调筛选</string>
     <string name="filter_kind_strokes">笔画筛选</string>
