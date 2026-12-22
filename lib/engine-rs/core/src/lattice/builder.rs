@@ -192,6 +192,9 @@ impl LatticeBuilder {
     fn finish(&mut self, p: &DecoderParts, graph: &SyllableGraph, at: usize) {
         // nothing in the dictionary starts here: keep what was typed so every path goes on
         let from = self.arcs.start[at] as usize;
+        if graph.has_chosen() {
+            self.keep_chosen(p, graph, at, from);
+        }
         let raw = (from..self.arcs.size()).all(|a| self.arcs.flags[a] & START_ONLY != 0);
         if raw {
             for e in graph.edges(at) {
@@ -203,12 +206,38 @@ impl LatticeBuilder {
             && let Some(starts) = user.start_words()
         {
             self.collect_start(p, user, graph, at, starts, starts.root(), 0.0, false);
+            if graph.has_chosen() {
+                self.arcs.retain(from, |arcs, a| Self::agrees(p, graph, at, arcs, a));
+            }
         }
         self.arcs.sort_by_end(from, graph.end());
         self.arcs.reached(at, self.reach_read, self.reach_to);
         // input kept as typed exists for want of any word: gone when one is found, so never built on
         let cross = if raw { usize::MAX } else { self.cross_from };
         self.arcs.crossed(at, cross, &self.crossings);
+    }
+
+    // the words from [at] that have the characters chosen, the chosen one itself among them however rare
+    fn keep_chosen(&mut self, p: &DecoderParts, graph: &SyllableGraph, at: usize, from: usize) {
+        self.arcs.retain(from, |arcs, a| Self::agrees(p, graph, at, arcs, a));
+        if let Some((to, word)) = graph.chosen_from(at)
+            && !(from..self.arcs.size()).any(|a| self.arcs.to[a] as usize == to)
+        {
+            self.arcs.add(to, word, p.penalties.raw, word, false, false);
+        }
+    }
+
+    fn agrees(p: &DecoderParts, graph: &SyllableGraph, at: usize, arcs: &Lattice, a: usize) -> bool {
+        let word = arcs.word[a];
+        let mut text = Vec::new();
+        if word == NO_WORD {
+            text = graph.phrase_over(at, arcs.to[a] as usize).unwrap_or(&[]).to_vec();
+        } else if (word as usize) < p.vocabulary.size() {
+            p.vocabulary.push_utf16(word as usize, &mut text);
+        } else if let Some(u) = p.user {
+            text = u.text(word).to_vec();
+        }
+        graph.agrees(at, arcs.to[a] as usize, &text)
     }
 
     /// The arcs from [at] where the last decode's collecting read past [changed]: its arcs ending before

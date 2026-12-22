@@ -16,6 +16,10 @@ export interface KeyReply {
   preedit: string;
   /** Where the cursor is in preedit. */
   preeditCursor: number;
+  /** The syllables of preedit a tap lists, each one's first and last place (UTF-16) after the other. */
+  codeSyllables: number[];
+  /** Which of them is listed, -1 for none. */
+  syllableListed: number;
   candidates: string[];
   predicting: boolean;
   /** How many candidates there are, the first 16 at most in candidates; -1 not counted, more than these. */
@@ -725,6 +729,8 @@ export class Engine {
   pick(index: number, text: string, learning: boolean): KeyReply;
   /** A tap on the code row, before its code point at. */
   moveCursor(at: number): KeyReply;
+  /** A tap within the code: as moveCursor, the syllable there listed alone. */
+  tapCode(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
   /** Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade. */

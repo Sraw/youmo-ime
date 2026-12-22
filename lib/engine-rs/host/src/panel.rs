@@ -43,6 +43,9 @@ pub struct Panel {
     pub quick_phrase: bool,
     /// `preedit` is a session code, not a temp mode's text: the app may write it into the field (编码行 输入框里).
     pub code: bool,
+    /// The syllables of `preedit` a tap lists, and which is listed now.
+    pub code_syllables: Vec<(i32, i32)>,
+    pub syllable_listed: Option<usize>,
 }
 
 impl Panel {

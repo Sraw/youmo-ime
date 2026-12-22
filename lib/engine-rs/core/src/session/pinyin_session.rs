@@ -8,6 +8,7 @@ use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::commit_recorder::{self, CommitRecorder, Env};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
+use super::marked::{Before, Fixed, Mark};
 use super::nine_keys::NineKeys;
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
@@ -23,7 +24,9 @@ use crate::lattice::{
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
-use crate::pinyin::{CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys};
+use crate::pinyin::{
+    CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys, is_separator,
+};
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
 use crate::text::{Text, is_letter, lossy, u16s};
@@ -364,11 +367,13 @@ pub(super) struct Piece {
 /// list is its own; the row shows what it showed.
 pub(super) struct Held {
     pub pieces: Vec<Piece>,
-    input: Text,
-    pressed: super::pressed_keys::PressedKeys,
+    pub input: Text,
+    pub pressed: super::pressed_keys::PressedKeys,
     pub preedit: Text,
     pub places: super::preedit_places::PreeditPlaces,
     pub marks: Vec<(i32, i32)>,
+    // or a syllable listed, with no piece gone back to
+    pub mark: Option<Mark>,
 }
 
 /// The decoder's scorers over the model and the user's counts (`LearningUse.scorer`, `whole`, `uncounted`).
@@ -458,9 +463,12 @@ pub struct PinyinSession<'d> {
     pub(super) decoder: Option<DecoderState>,
     pub(super) input: Text,
     pub(super) cursor: usize,
-    cursor_moved: bool,
+    pub(super) cursor_moved: bool,
     pub(super) pieces: Vec<Piece>,
     pub(super) held: Option<Held>,
+    // syllables held as shown since one in the middle was changed, and what a Backspace puts back
+    pub(super) fixes: Vec<Fixed>,
+    pub(super) fix_log: Vec<Before>,
     context: Vec<i32>,
     last_entry: Option<Entry>,
     recent: Text,
@@ -502,6 +510,8 @@ impl<'d> PinyinSession<'d> {
             cursor_moved: false,
             pieces: Vec::new(),
             held: None,
+            fixes: Vec::new(),
+            fix_log: Vec::new(),
             context: Vec::new(),
             last_entry: None,
             recent: Text::new(),
@@ -640,6 +650,20 @@ impl<'d> PinyinSession<'d> {
         }
     }
 
+    /// For tests: the keys pressed for what is typed, in order.
+    pub fn keys_pressed(&self) -> Text {
+        let all = |k: &super::PressedKeys| k.keys(0, k.length(), &std::collections::BTreeMap::new());
+        let mut keys = all(&self.recorder.pressed);
+        self.held.iter().for_each(|h| keys.extend(all(&h.pressed)));
+        keys
+    }
+
+    /// For tests: whether there is a place of a key for each of what is typed.
+    pub fn keys_match_input(&self) -> bool {
+        self.recorder.pressed.length() == self.input.len()
+            && self.held.as_ref().is_none_or(|h| h.pressed.length() == h.input.len())
+    }
+
     /// For tests: words the code row has walked the graph for.
     pub fn readings_walked(&self) -> usize {
         self.shows.borrow().walked
@@ -648,6 +672,11 @@ impl<'d> PinyinSession<'d> {
     /// For tests: off, every reading is walked anew.
     pub fn set_keeps_readings(&mut self, on: bool) {
         self.shows.borrow_mut().keeps = on;
+    }
+
+    /// For tests: the next words are looked up as though none had been.
+    pub fn forget_words(&mut self) {
+        self.decoder = None;
     }
 
     fn space_takes(&self) -> i32 {
@@ -681,7 +710,7 @@ impl<'d> PinyinSession<'d> {
         if self.held.is_some() && !self.let_go(action) {
             return self.snapshot(Text::new(), true);
         }
-        let moves = matches!(action, Action::Cursor(_) | Action::Step(_));
+        let moves = matches!(action, Action::Cursor(_) | Action::Step(_) | Action::Tap(_));
         // the keyboard counts presses unaware of a tap on the preedit: the next press is a press of its own
         let after_move = self.cursor_moved;
         self.cursor_moved = moves;
@@ -692,7 +721,7 @@ impl<'d> PinyinSession<'d> {
         self.act(action)
     }
 
-    fn act(&mut self, action: &Action) -> Snapshot {
+    pub(super) fn act(&mut self, action: &Action) -> Snapshot {
         match action {
             Action::Ink { .. }
             | Action::Glide { .. }
@@ -745,6 +774,7 @@ impl<'d> PinyinSession<'d> {
                 self.moved(to)
             }
             Action::Step(by) => self.step(*by),
+            Action::Tap(at) => self.tap(*at),
         }
     }
 
@@ -801,18 +831,21 @@ impl<'d> PinyinSession<'d> {
         let input = self.input.split_off(end);
         let pressed = self.recorder.pressed.split_off(end);
         self.cursor = end;
-        self.held = Some(Held { pieces, input, pressed, preedit, places, marks });
+        self.held = Some(Held { pieces, input, pressed, preedit, places, marks, mark: None });
         self.read();
         self.snapshot(Text::new(), true)
     }
 
-    fn put_back(&mut self, h: Held) {
+    pub(super) fn put_back(&mut self, h: Held) {
         self.input.extend(h.input);
         self.recorder.pressed.append(h.pressed);
         self.pieces.extend(h.pieces);
     }
 
     fn put_back_read(&mut self) {
+        if self.unmark().is_some() {
+            return;
+        }
         if let Some(h) = self.held.take() {
             self.put_back(h);
             self.cursor = self.input.len();
@@ -824,6 +857,26 @@ impl<'d> PinyinSession<'d> {
     // typed goes in after it, the pieces after it dropped (as nothing is typed before a piece), and is read with it;
     // the rest put all back. False where it is a key that types nothing there, which leaves all as it is
     fn let_go(&mut self, action: &Action) -> bool {
+        if self.mark().is_some() {
+            let of_the_list = matches!(
+                action,
+                Action::Select(_)
+                    | Action::Pick(_)
+                    | Action::Syllable { .. }
+                    | Action::NextPage
+                    | Action::PreviousPage
+                    | Action::Forget(_)
+                    | Action::Pin(_)
+                    | Action::Unpin(_)
+                    | Action::Block(_)
+                    | Action::Demote { .. }
+                    | Action::Tap(_)
+            );
+            if !of_the_list {
+                self.unmark();
+            }
+            return true;
+        }
         let end = self.input.len();
         let types = match action {
             Action::Key { char, .. } if !self.ends_input(*char) => {
@@ -833,7 +886,7 @@ impl<'d> PinyinSession<'d> {
             Action::Letter { letter, .. } => {
                 self.nine_keys.is_some() && self.keyed().is_some() && (b'a' as u16..=b'z' as u16).contains(letter)
             }
-            Action::Key { .. } | Action::CommitRaw | Action::DropPredictions => {
+            Action::Key { .. } | Action::CommitRaw | Action::DropPredictions | Action::Tap(_) => {
                 self.put_back_read();
                 return true;
             }
@@ -912,8 +965,9 @@ impl<'d> PinyinSession<'d> {
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
         if key == SEPARATOR
             && let Some(b) = before
-            && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(b))
+            && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(&self.input, b))
         {
+            self.fix_log.clear();
             self.read();
             return self.snapshot(Text::new(), true);
         }
@@ -946,7 +1000,15 @@ impl<'d> PinyinSession<'d> {
 
     // the keys a key typed now goes in after: none after a piece, one gone back to too
     fn keys_before(&self) -> &[u16] {
-        if self.held.is_some() { &[] } else { &self.input[self.read_from()..self.cursor] }
+        match self.mark() {
+            Some(m) => {
+                let from =
+                    if m.leads() { self.pieces.iter().rev().nth(1).map_or(0, |p| p.end) } else { self.read_from() };
+                &self.input[from..m.cursor()]
+            }
+            None if self.held.is_some() => &[],
+            None => &self.input[self.read_from()..self.cursor],
+        }
     }
 
     fn insert(&mut self, keys: &[u16], glided: bool, at: f32, touch: Option<Touch>) {
@@ -965,11 +1027,13 @@ impl<'d> PinyinSession<'d> {
             letters.as_ref(),
             touch.as_ref(),
         );
+        self.fix_log.clear();
+        self.edited(self.cursor, 0, keys.len(), keys.iter().all(|&k| is_separator(k)));
         self.input.splice(self.cursor..self.cursor, keys.iter().copied());
         self.cursor += keys.len();
     }
 
-    fn moved(&mut self, to: usize) -> Snapshot {
+    pub(super) fn moved(&mut self, to: usize) -> Snapshot {
         if self.input.is_empty() || self.predicting {
             return self.snapshot(Text::new(), false);
         }
@@ -978,12 +1042,17 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn letter(&mut self, c: u16, again: bool, run_from: usize, glided: bool) -> Snapshot {
+        let length = self.input.len();
         let at = match (self.nine_keys.as_mut(), self.p.segmenter.keyed()) {
             (Some(n), Some(k)) => {
                 n.letter(&mut self.input, c, again, run_from, self.cursor, glided, &mut self.recorder.pressed, k)
             }
             _ => None,
         };
+        if let Some(at) = at {
+            self.fix_log.clear();
+            self.edited(at - 1, usize::from(self.input.len() == length), 1, false);
+        }
         self.cursor_after(at)
     }
 
@@ -1015,15 +1084,21 @@ impl<'d> PinyinSession<'d> {
             self.read();
             return self.snapshot(Text::new(), true);
         }
+        let shown = self.shows_now();
+        if self.take_back_fix() {
+            self.read();
+            return self.taken_back(shown);
+        }
         let given = if self.cursor == self.input.len() {
             self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
         } else {
             None
         };
-        if let Some(given) = given {
+        if let Some((given, had, keys)) = given {
             while self.pieces.last().is_some_and(|p| p.end > given) {
                 self.pieces.pop();
             }
+            self.fixes_edited(given, had, keys, false);
             self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
@@ -1033,11 +1108,13 @@ impl<'d> PinyinSession<'d> {
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
             self.input.remove(self.cursor);
+            self.edited(self.cursor, 1, 0, false);
             // two 分词 left side by side show as one: the one unseen goes too
             let c = self.cursor;
             if c > 0 && self.input[c - 1] == SEPARATOR && self.input.get(c) == Some(&SEPARATOR) {
                 self.recorder.pressed.delete(c - 1, &self.input, letters.as_ref());
                 self.cursor -= 1;
+                self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
             }
             while self.pieces.last().is_some_and(|p| p.end > self.cursor || p.end >= self.input.len()) {
@@ -1045,12 +1122,27 @@ impl<'d> PinyinSession<'d> {
             }
         }
         self.read();
-        self.snapshot(Text::new(), true)
+        self.taken_back(shown)
+    }
+
+    // what a user sees of what is typed, and the keys pressed for it
+    fn shows_now(&self) -> (Text, Vec<String>, Vec<Text>, Text) {
+        let bar = self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.offered.clone());
+        (self.last_read.preedit.clone(), self.texts(), bar, self.keys_pressed())
+    }
+
+    // what no key was pressed for (a reading that stood, taken; its separator) goes with the next, where it showed
+    // nothing: [was]
+    fn taken_back(&mut self, was: (Text, Vec<String>, Vec<Text>, Text)) -> Snapshot {
+        if self.shows_now() == was { self.backspace() } else { self.snapshot(Text::new(), true) }
     }
 
     fn take_syllable(&mut self, index: i32, of: i32) -> Snapshot {
         if self.predicting || self.nine_keys.is_none() {
             return self.cursor_after(None);
+        }
+        if self.mark().is_some() {
+            return self.take_marked(index, of);
         }
         let rest = self.input.len() - self.read_from();
         {
@@ -1067,9 +1159,11 @@ impl<'d> PinyinSession<'d> {
             self.input.extend(h.input);
             self.recorder.pressed.append(h.pressed);
         }
-        let k = self.p.segmenter.bar().expect("a bar");
-        let n = self.nine_keys.as_mut().expect("nine keys");
-        let at = n.take(&mut self.input, index, of, self.cursor, &mut self.recorder.pressed, k);
+        let at = self.take_held(index, |s| {
+            let k = s.p.segmenter.bar().expect("a bar");
+            let n = s.nine_keys.as_mut().expect("nine keys");
+            n.take(&mut s.input, index, of, s.cursor, &mut s.recorder.pressed, k)
+        });
         self.cursor_after(at)
     }
 
@@ -1098,7 +1192,7 @@ impl<'d> PinyinSession<'d> {
         misreading(self.p.data, &c.text, &lossy(&typed))
     }
 
-    fn pick(&mut self, index: i32) -> Snapshot {
+    pub(super) fn pick(&mut self, index: i32) -> Snapshot {
         let Some(c) = self.at(index) else {
             let handled = !self.last_read.candidates.is_empty();
             return self.snapshot(Text::new(), handled);
@@ -1111,6 +1205,9 @@ impl<'d> PinyinSession<'d> {
                 None => c.words.clone(),
             };
             return self.commit(&u16s(&c.text), &words);
+        }
+        if self.mark().is_some() {
+            return self.pick_marked(&c);
         }
         if let Some(h) = self.held.take() {
             return self.picked_again(&c, h);
@@ -1551,10 +1648,25 @@ impl<'d> PinyinSession<'d> {
 
     // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
     fn pick_of(&mut self, c: &Cand) -> Option<Pick> {
-        if !self.learning || !self.recorder.learns() || self.unlearned(c) {
+        if !self.learning || !self.recorder.learns() {
             return None;
         }
-        let (entries, slips) = self.entries_and_slips(c);
+        // a phrase's character chosen, picked alone, is a part of what is learned
+        let graph = self.last_read.decoded.as_ref().map(|d| d.graph.clone()).filter(|g| g.has_chosen());
+        if self.unlearned(c) && !graph.as_ref().is_some_and(|g| g.phrase_over(g.start, c.end).is_some()) {
+            return None;
+        }
+        let (entries, mut slips) = self.entries_and_slips(c);
+        let mut words = entries.as_deref().map(commit_recorder::words);
+        let mut in_parts = false;
+        if words.is_none()
+            && let Some(g) = &graph
+        {
+            in_parts = true;
+            let read;
+            (read, slips) = self.words_in_parts(c, g);
+            words = Some(read);
+        }
         let read = &self.last_read;
         let aside = |x: &Cand| read.shown_aside(x);
         let text = |w: i32| self.text(w);
@@ -1566,7 +1678,7 @@ impl<'d> PinyinSession<'d> {
             c,
             from,
             rest,
-            entries.as_deref(),
+            words,
             read.offered.as_deref().unwrap_or(&read.candidates),
             &aside,
             &text,
@@ -1574,7 +1686,30 @@ impl<'d> PinyinSession<'d> {
             self.pieces.is_empty(),
             own,
             slips,
+            in_parts,
         )
+    }
+
+    // [entries_and_slips] of a sentence with a character no reading of its syllable gives: that one with none
+    fn words_in_parts(&self, c: &Cand, graph: &SyllableGraph) -> (Vec<Word>, BTreeMap<usize, u16>) {
+        let (mut words, mut readings) = (Vec::new(), Vec::new());
+        let mut from = graph.start;
+        for (&word, &to) in c.words.iter().zip(&c.ends) {
+            let text = match graph.phrase_over(from, to) {
+                _ if word != NO_WORD => self.text(word),
+                Some(t) => t.to_vec(),
+                // letters that read as nothing
+                None => self.input[self.read_from() + from..self.read_from() + to].to_vec(),
+            };
+            let r = if word == NO_WORD { None } else { self.reading(graph, from, to, word) };
+            words.push(match &r {
+                Some(r) => Word::new(text.clone(), Entry::new(text, r.syllables.clone()).spelled()),
+                None => Word::new(text, Text::new()),
+            });
+            readings.extend(r);
+            from = to;
+        }
+        (words, self.slips(graph, Some(&readings)))
     }
 
     fn unlearned(&self, c: &Cand) -> bool {
@@ -1637,11 +1772,7 @@ impl<'d> PinyinSession<'d> {
         let shown: Text =
             self.last_read.rest_shown.iter().copied().filter(|&c| c != b' ' as u16 && c != SEPARATOR).collect();
         let from = self.read_from();
-        let rest = if self.keyed().is_none() || shown.is_empty() {
-            self.p.segmenter.typed_or_self(&self.input[from..])
-        } else {
-            shown
-        };
+        let rest = if self.keyed().is_none() || shown.is_empty() { self.raw_with_chosen(from) } else { shown };
         let mut text = self.picked_text();
         if !keys_back {
             text.extend_from_slice(&rest);
@@ -1655,6 +1786,7 @@ impl<'d> PinyinSession<'d> {
             shown: None,
             own: false,
             slips: BTreeMap::new(),
+            in_parts: false,
         };
         self.record((!keys_back).then_some(pick));
         self.drop_context();
@@ -1771,6 +1903,8 @@ impl<'d> PinyinSession<'d> {
         self.recorder.clear();
         self.pieces.clear();
         self.held = None;
+        self.fixes.clear();
+        self.fix_log.clear();
         self.pager.reset();
         self.predicting = false;
     }
@@ -1849,11 +1983,16 @@ impl<'d> PinyinSession<'d> {
         s.syllables = syllables;
         s.syllables_id = self.nine_keys.as_ref().map_or(0, |n| n.id);
         s.cursor = match &self.held {
+            Some(Held { mark: Some(m), places, .. }) => places.preedit_at(m.cursor()) as i32,
             Some(h) => h.places.pieces[self.pieces.len()] as i32,
             None if self.cursor >= self.input.len() => -1,
             None => self.last_read.places.preedit_at(self.cursor) as i32,
         };
         s.preedit_marks = self.last_read.marks.clone();
+        let syllables = &self.last_read.places.syllables;
+        s.preedit_syllables = syllables.iter().map(|&(a, b, _)| (a as i32, b as i32)).collect();
+        s.syllable_listed =
+            self.mark().and_then(|m| syllables.iter().position(|s| s.2 == m.at())).map_or(-1, |i| i as i32);
         s
     }
 
@@ -2065,7 +2204,8 @@ impl Session for PinyinSession<'_> {
     }
 
     fn picks_held(&self) -> usize {
-        self.pieces.len() + self.held.as_ref().map_or(0, |h| h.pieces.len())
+        let lead = usize::from(self.mark().is_some_and(|m| m.leads()));
+        self.pieces.len() - lead + self.held.as_ref().map_or(0, |h| h.pieces.len())
     }
 
     fn keys_held(&self) -> usize {
@@ -2073,7 +2213,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn piece_held(&self) -> Option<usize> {
-        self.held.as_ref().map(|_| self.pieces.len())
+        self.held.as_ref().filter(|h| h.mark.is_none()).map(|_| self.pieces.len())
     }
 
     fn hand_back(&mut self) -> HandedBack {

@@ -33,6 +33,9 @@ final class Typing {
         var code = ""
         /// Where the cursor is drawn in [code] (UTF-16); -1 at the end.
         var cursor = -1
+        /// The syllables of the preedit a tap lists (UTF-16), and which of them is listed, -1 for none.
+        var codeSyllables: [ClosedRange<Int>] = []
+        var syllableListed = -1
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -79,6 +82,10 @@ final class Typing {
             } else {
                 code = preedit
             }
+            codeSyllables = stride(from: 0, to: r.codeSyllables.count - 1, by: 2).map {
+                Int(r.codeSyllables[$0])...Int(r.codeSyllables[$0 + 1])
+            }
+            syllableListed = Int(r.syllableListed)
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -587,6 +594,9 @@ final class Typing {
 
     /// A tap or a hold on the code row: the cursor before code point [at].
     func moveCursor(_ at: UInt32) -> Shown? { call { try $0.moveCursor(at: Int32(at)) } }
+
+    /// A tap within the code: as moveCursor, the syllable there listed alone.
+    func tapCode(_ at: UInt32) -> Shown? { call { try $0.tapCode(at: Int32(at)) } }
 
     func pickAt(_ index: Int, _ text: String, learning: Bool) -> Shown? {
         call { try $0.pickAt(index: Int32(index), text: text, learning: learning) }

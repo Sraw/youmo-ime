@@ -280,3 +280,65 @@ fn what_is_written_goes_on_too() {
     let next = t.ink(2, read(&["你", "他"]), true).unwrap().unwrap();
     assert_eq!(t.pick_nth(at(&next, "你"), true).unwrap().commit, "你");
 }
+
+#[test]
+fn a_character_chosen_in_the_middle_stays_as_the_habits_are_flipped() {
+    let p = full_pack("flip-syllable", false);
+    for to in [false, true] {
+        for listed_at_the_flip in [false, true] {
+            let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+            t.set_use_habits(!to).unwrap();
+            assert_eq!(typed(&mut t, "nihaoma").preedit, "ni hao ma");
+            let other = t.tap_code(4).unwrap().candidates[1].clone();
+            let chosen = t.pick_nth(1, true).unwrap();
+            assert_eq!(chosen.preedit, format!("ni {other} ma"));
+            if listed_at_the_flip {
+                t.tap_code(4).unwrap();
+            }
+            t.set_use_habits(to).unwrap();
+            let whole = if listed_at_the_flip { t.tap_code(4).unwrap() } else { chosen };
+            assert_eq!(whole.preedit, format!("ni {other} ma"), "{to}");
+            let committed = t.pick_nth(0, true).unwrap().commit;
+            assert_eq!(committed.chars().nth(1).map(String::from), Some(other), "{committed}");
+            assert_eq!(t.use_habits().unwrap(), to);
+        }
+    }
+}
+
+// before what is written over the keys, 清掉最近, a symbol of the panels
+#[test]
+fn what_is_typed_goes_in_whole_while_a_syllable_of_it_is_listed() {
+    let p = full_pack("first-syllable", false);
+    let read = |texts: &[&str]| InkReading::new(texts.iter().map(|x| Utf16::from(*x).0).collect(), vec![0.9, 0.1]);
+    for at in [1, 4, 9] {
+        for chosen in [false, true] {
+            for by in ["first", "ink", "stroke", "singles"] {
+                let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+                let mut shown = typed(&mut t, "nihaoma");
+                if chosen {
+                    let last = t.tap_code(at).unwrap().candidates.len() as i32 - 1;
+                    shown = t.pick_nth(last, true).unwrap();
+                    assert!(shown.preedit != "ni hao ma", "{at}");
+                }
+                let whole = shown.candidates[0].clone();
+                let listed = t.tap_code(at.min(shown.preedit.chars().count() as i32)).unwrap();
+                assert!(listed.syllable_listed >= 0, "{at} {chosen} {by}: {} then {}", shown.preedit, listed.preedit);
+                let got = match by {
+                    "ink" => t.ink(1, read(&["我", "找"]), true).unwrap().unwrap(),
+                    "first" => t.commit_first(true).unwrap(),
+                    _ => {
+                        let act = if by == "stroke" { Key::Stroke('p') } else { Key::Filter(FilterAct::Singles(true)) };
+                        // none of its characters starts so: nothing goes in, as with no syllable listed
+                        if t.key(act, true).unwrap().candidates.is_empty() {
+                            continue;
+                        }
+                        t.commit_first(true).unwrap()
+                    }
+                };
+                // strokes drawn choose among the syllable's characters
+                let is = if by == "stroke" { got.commit.chars().count() == 3 } else { got.commit == whole };
+                assert!(is, "{at} {chosen} {by}: {:?}, {whole}", got.commit);
+            }
+        }
+    }
+}

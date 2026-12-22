@@ -822,6 +822,32 @@ export default function typingHarnessTest() {
         h.close();
         expect(text).assertEqual('  ');
       }));
+    // a tap on a syllable not yet picked lists its characters alone; one picked changes only it, ⌫ takes that back
+    // @Uat("PY-420")
+    it('aTapOnASyllableChangesItAlone', 0, async () =>
+      harnessCase('TypingHarness/aTapOnASyllableChangesItAlone', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        h.type('nihaoma');
+        const typed = Typing.shown.preedit;
+        Typing.tapCode(typed.indexOf('h') + 1);
+        h.settle();
+        const listed = Typing.shown.syllableListed;
+        const single = Typing.shown.candidates.every((c: string) => Array.from(c).length === 1);
+        const code = Typing.shown.preedit;
+        const hao = Typing.shown.candidates[1];
+        Typing.pick(1, hao);
+        h.settle();
+        const changed = Typing.shown.preedit;
+        h.tap('backspace');
+        h.settle();
+        const undone = Typing.shown.preedit;
+        h.close();
+        expect(listed).assertEqual(1);
+        expect(single).assertTrue();
+        expect(code).assertEqual(typed);
+        expect(changed.replace(/[ ']/g, '')).assertEqual(`ni${hao}ma`);
+        expect(undone).assertEqual(typed);
+      }));
     // a tap on the code row's 你 goes back to it, 你 first; ⌫ takes the pick back, no letter gone
     // @Uat("PY-42")
     it('aTapOnAPickGoesBackToItAndBackspaceTakesItBack', 0, async () =>

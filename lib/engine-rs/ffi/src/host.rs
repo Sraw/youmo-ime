@@ -387,6 +387,8 @@ pub enum RsHostEvent {
         aux_down: RsFormattedText,
         quick_phrase: bool,
         code: bool,
+        code_syllables: Vec<crate::Range>,
+        syllable_listed: i32,
     },
     Candidates {
         total: i32,
@@ -564,12 +566,22 @@ impl From<HostEvent> for RsHostEvent {
         match e {
             HostEvent::Commit(text, cursor) => RsHostEvent::Commit { text: Utf16(text), cursor },
             HostEvent::ClientPreedit(text) => RsHostEvent::ClientPreedit { text: ft(text) },
-            HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code } => RsHostEvent::InputPanel {
+            HostEvent::InputPanel {
+                preedit,
+                aux_up,
+                aux_down,
+                quick_phrase,
+                code,
+                code_syllables,
+                syllable_listed,
+            } => RsHostEvent::InputPanel {
                 preedit: ft(preedit),
                 aux_up: ft(aux_up),
                 aux_down: ft(aux_down),
                 quick_phrase,
                 code,
+                code_syllables: code_syllables.into_iter().map(|(first, last)| crate::Range { first, last }).collect(),
+                syllable_listed,
             },
             HostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
                 RsHostEvent::Candidates { total, candidates: entries(candidates), predicting, lead, lead_in }
@@ -890,6 +902,11 @@ impl RustHost {
 
     pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.move_cursor(position))
+    }
+
+    /// The tap that lists the syllable it falls in.
+    pub fn tap_code(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.tap_code(position))
     }
 
     pub fn trigger_candidate_action(

@@ -358,6 +358,7 @@ class KotlinHost(
     override suspend fun clearTyped(keyboard: (im: String) -> Any?) = onHost { clearTyped(keyboard) }
     override suspend fun retype(typing: Retyping, keyboard: Any?) = onHost { retype(typing, keyboard) }
     override suspend fun moveCursor(position: Int) = onHost { moveCursor(position) }
+    override suspend fun tapCode(position: Int) = onHost { tapCode(position) }
 
     override suspend fun availableIme() = withContext(dispatcher) { InputMethodCatalog.LISTED.map { InputMethodEntries.of(it.name) }.toTypedArray() }
 

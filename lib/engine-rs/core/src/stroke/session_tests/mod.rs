@@ -1056,6 +1056,19 @@ fn a_pick_is_gone_back_to_and_backspace_takes_it_back() {
     }));
 }
 
+// @Uat("TBL-126")
+#[test]
+fn a_tap_puts_the_cursor_where_it_fell_as_a_table_has_it() {
+    let typist = Typist::new();
+    for at in [0, 1, 2, 3, 9] {
+        let (mut tapped, mut moved) = (two_picked(&typist), two_picked(&typist));
+        let (tap, cursor) = (tapped.act(Action::Tap(at)), moved.act(Action::Cursor(at)));
+        assert_eq!((tap.preedit, tap.cursor, tap.handled), (cursor.preedit, cursor.cursor, cursor.handled), "{at}");
+        assert_eq!((tapped.all(), tap.syllable_listed), (moved.all(), -1), "{at}");
+        assert_eq!(tapped.keys("h").preedit, moved.keys("h").preedit, "typed there, {at}");
+    }
+}
+
 #[test]
 fn a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first() {
     let typist = Typist::new();

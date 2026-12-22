@@ -269,7 +269,8 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1991 条（P0 209、P1 1536、P2 246）：模拟器上跑 381 条（其中 302 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1610 条（JVM 1083、发版时 37、真机或手工 241、语音 30、增强语音 7、没有语音包 2、鸿蒙 134、iOS 的 XCUITest 31、iOS 的 harness 14、鸿蒙的 harness 31）。
+现在共 1997 条（P0 209、P1 1538、P2 250）：模拟器上跑 384 条（其中 304 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1613 条（JVM 1085、发版时 37、真机或手工 242、语音 30、增强语音 7、没有语音包 2、鸿蒙 134、iOS 的 XCUITest 31、iOS 的 harness 14、鸿蒙的 harness 31）。
+README.md says otherwise: put the line above in place of its 现在共 … line
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

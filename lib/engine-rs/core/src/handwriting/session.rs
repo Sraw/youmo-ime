@@ -320,7 +320,7 @@ impl<'d> HandwritingSession<'d> {
                 self.predictions.forget_before();
                 self.reset()
             }
-            Action::Cursor(_) | Action::Step(_) => self.snapshot(Text::new(), false),
+            Action::Cursor(_) | Action::Tap(_) | Action::Step(_) => self.snapshot(Text::new(), false),
             Action::Forget(i) => self.pressed(*i, Offer::Forget),
             Action::Block(i) => self.pressed(*i, Offer::Block),
             _ => self.snapshot(Text::new(), true),

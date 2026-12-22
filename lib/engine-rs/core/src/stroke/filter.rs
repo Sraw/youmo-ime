@@ -105,6 +105,8 @@ pub struct StrokeFilter<'s, 'a> {
     look_ahead: usize,
     singles: usize,
     mode: StrokeMode,
+    // the list is one syllable's characters: 首字, whatever was set
+    listed: bool,
     tone_table: Option<&'s dyn ReadingTable>,
     tone_mode: StrokeMode,
     drawn: Vec<u16>,
@@ -146,6 +148,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             look_ahead,
             singles,
             mode: StrokeMode::Head,
+            listed: false,
             tone_table: None,
             tone_mode: StrokeMode::PerChar,
             drawn: Vec::new(),
@@ -167,6 +170,15 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             moved: HashSet::new(),
             rest_from: 0,
         }
+    }
+
+    pub fn set_listed(&mut self, on: bool) {
+        self.listed = on;
+    }
+
+    // one syllable's characters listed: each of them is a first
+    fn way(&self, mode: StrokeMode) -> StrokeMode {
+        if self.listed { StrokeMode::Head } else { mode }
     }
 
     /// The strokes' way.
@@ -198,7 +210,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     /// Whether an aux code's letters go a character each.
     pub fn aux_per_char(&self) -> bool {
-        self.aux_mode == StrokeMode::PerChar
+        self.way(self.aux_mode) == StrokeMode::PerChar
     }
 
     /// The aux code's table, None for none: a table gone ends the code being typed.
@@ -269,7 +281,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         let code =
             |&c: &i32| t.code_of(c as u32, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
         let or_none = |c: Option<String>| c.unwrap_or_else(|| NO_CODE.into());
-        let each: Vec<String> = match self.aux_mode {
+        let each: Vec<String> = match self.way(self.aux_mode) {
             StrokeMode::PerChar if chars.len() > 1 => {
                 let each: Vec<Option<String>> =
                     chars.iter().enumerate().map(|(n, &c)| self.letter_of(t, c, n)).collect();
@@ -318,7 +330,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
                 self.aux_typed.iter().enumerate().filter_map(|(n, k)| of((n, k)).or_else(|| first_of(k))).collect()
             }
             (Some(t), Some(chars)) => {
-                let reach = if self.aux_mode == StrokeMode::Any { chars.len() } else { 1 };
+                let reach = if self.way(self.aux_mode) == StrokeMode::Any { chars.len() } else { 1 };
                 let mut codes = chars[..reach].iter().map(|&c| t.code_of(c as u32, &self.aux_typed, &self.aux_keys));
                 let code = codes.find_map(|c| c).unwrap_or_default();
                 let of = |(n, k): (usize, &Vec<u16>)| code.get(n).copied().or_else(|| first_of(k));
@@ -346,7 +358,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     /// A tone chosen ([TONES]; any other, or no table to read tones by, does nothing): the list is made anew.
     pub fn tone(&mut self, tone: i32) {
         if TONES.contains(&tone) && self.tone_table.is_some() {
-            if self.tone_mode == StrokeMode::Head {
+            if self.way(self.tone_mode) == StrokeMode::Head {
                 self.tones.clear();
                 self.chosen.retain(|&c| c != Chosen::Tone);
             }
@@ -413,8 +425,8 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             self.aux_off();
         }
         let each = |mode: StrokeMode, n: usize| if mode == StrokeMode::PerChar { chars.min(n) } else { n };
-        let strokes = each(self.mode, self.drawn.len());
-        let tones = each(self.tone_mode, self.tones.len());
+        let strokes = each(self.way(self.mode), self.drawn.len());
+        let tones = each(self.way(self.tone_mode), self.tones.len());
         let mut used = Used {
             picks,
             drawn: self.drawn.drain(..strokes).collect(),
@@ -432,11 +444,11 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             used.chosen.push(c);
             false
         });
-        if self.mode != StrokeMode::PerChar {
+        if self.way(self.mode) != StrokeMode::PerChar {
             used.drawn.clear();
             used.chosen.retain(|&c| c != Chosen::Stroke);
         }
-        if self.tone_mode != StrokeMode::PerChar {
+        if self.way(self.tone_mode) != StrokeMode::PerChar {
             used.tones.clear();
             used.chosen.retain(|&c| c != Chosen::Tone);
         }
@@ -559,16 +571,16 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     // lone characters lifted ahead: none asked for, all of them lone already, or a character's stroke, tone or letter
     // past the first, which a lone character never reaches
     fn lifts(&self) -> bool {
-        let row = if self.tone_mode == StrokeMode::Any { self.tones.len() } else { 0 };
+        let row = if self.way(self.tone_mode) == StrokeMode::Any { self.tones.len() } else { 0 };
         self.singles > 0 && !self.singles_only && self.per_char().max(row) <= 1
     }
 
     // how many characters the strokes, tones and aux letters reach into a candidate
     fn per_char(&self) -> usize {
         let each = |mode: StrokeMode, n: usize| if mode == StrokeMode::PerChar { n } else { 0 };
-        each(self.mode, self.drawn.len())
-            .max(each(self.tone_mode, self.tones.len()))
-            .max(each(self.aux_mode, self.aux_typed.len()))
+        each(self.way(self.mode), self.drawn.len())
+            .max(each(self.way(self.tone_mode), self.tones.len()))
+            .max(each(self.way(self.aux_mode), self.aux_typed.len()))
     }
 
     fn entry(&self, k: usize) -> &(usize, Vec<u16>) {
@@ -682,7 +694,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     fn aux_fits(&self, chars: &[i32]) -> bool {
         let Some(t) = &self.aux else { return false };
-        match self.aux_mode {
+        match self.way(self.aux_mode) {
             StrokeMode::Head => t.fits(chars[0] as u32, &self.aux_typed),
             StrokeMode::PerChar => {
                 chars.iter().zip(&self.aux_typed).all(|(&c, k)| t.fits(c as u32, std::slice::from_ref(k)))
@@ -692,7 +704,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     fn strokes_fit(&self, chars: &[i32]) -> bool {
-        match self.mode {
+        match self.way(self.mode) {
             StrokeMode::Head => self.starts_with(chars[0], &self.drawn),
             StrokeMode::PerChar => chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d])),
             StrokeMode::Any => chars.iter().any(|&c| self.starts_with(c, &self.drawn)),
@@ -725,7 +737,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         };
         let from = |at: usize| self.tones.iter().enumerate().all(|(k, &tone)| fits(at + k, tone));
         let met = |at: usize| lone || self.tones.iter().zip(&read[at..]).any(|(&tone, &(_, _, usual))| usual == tone);
-        match self.tone_mode {
+        match self.way(self.tone_mode) {
             StrokeMode::Any => (0..(read.len() + 1).saturating_sub(self.tones.len())).any(|at| from(at) && met(at)),
             _ => from(0),
         }

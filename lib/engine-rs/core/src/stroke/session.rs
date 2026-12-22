@@ -381,7 +381,7 @@ impl<'d> StrokeSession<'d> {
             Action::Pin(i) => self.pin(*i, true),
             Action::Unpin(i) => self.pin(*i, false),
             Action::Demote { index, on } => self.demote(*index, *on),
-            Action::Cursor(at) => self.move_cursor((*at).max(0) as usize),
+            Action::Cursor(at) | Action::Tap(at) => self.move_cursor((*at).max(0) as usize),
             Action::Step(by) => self.step(*by),
             _ => self.snapshot(Text::new(), true),
         }

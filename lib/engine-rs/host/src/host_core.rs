@@ -845,11 +845,21 @@ impl<'e> HostCore<'e> {
         })
     }
 
-    /// `repositionCursor`: a tap at `position` in the code row.
+    /// `repositionCursor`: the cursor put at `position` in the code row.
     pub fn move_cursor(&mut self, position: i32) {
+        self.invoke_action(InvokeActionEvent::new(InvokeAction::LeftClick, position));
+    }
+
+    /// A tap at `position` in the code row: the cursor there, and the syllable it falls in listed.
+    pub fn tap_code(&mut self, position: i32) {
+        let mut e = InvokeActionEvent::new(InvokeAction::LeftClick, position);
+        e.lists = true;
+        self.invoke_action(e);
+    }
+
+    fn invoke_action(&mut self, mut e: InvokeActionEvent) {
         self.event(|h| {
             let Some(uid) = h.focused_active() else { return };
-            let mut e = InvokeActionEvent::new(InvokeAction::LeftClick, position);
             KeyStages::invoke_action(h, uid, &mut e);
             // nobody took it: `defaultInvokeActionBehavior` commits the app's composing text and resets
             if !e.filtered() {
@@ -1646,10 +1656,14 @@ impl KeyStages for HostCore<'_> {
                 aux_down: FormattedText::EMPTY,
                 quick_phrase: false,
                 code: false,
+                code_syllables: Vec::new(),
+                syllable_listed: -1,
             });
         } else {
             let shown = [p.preedit.clone(), p.aux_up.clone(), p.aux_down.clone()];
             let (quick_phrase, code) = (p.quick_phrase, p.code && !p.preedit.is_empty());
+            let code_syllables = p.code_syllables.clone();
+            let syllable_listed = p.syllable_listed.map_or(-1, |i| i as i32);
             let texts: Vec<Text> = shown.iter().map(FormattedText::text).collect();
             let ahead = self.ahead_begin(uid, &texts);
             let im = self.contexts.input_method_of(uid);
@@ -1657,7 +1671,15 @@ impl KeyStages for HostCore<'_> {
             if ahead {
                 self.s.modules.as_mut().expect("ahead").ahead_end();
             }
-            self.s.events.push(HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code });
+            self.s.events.push(HostEvent::InputPanel {
+                preedit,
+                aux_up,
+                aux_down,
+                quick_phrase,
+                code,
+                code_syllables,
+                syllable_listed,
+            });
         }
         self.send_candidates(uid);
     }

@@ -14,6 +14,7 @@ pub mod enforced;
 pub mod field_journal;
 pub mod habit_order;
 pub mod long_placing;
+mod marked;
 pub mod nine_keys;
 pub mod offer_rules;
 pub mod pager;
@@ -376,6 +377,9 @@ pub enum Action {
     },
     Stroke(u16),
     Cursor(i32),
+    /// A tap on the preedit at a place: the cursor there, and the syllable it falls in listed ([Cursor](Self::Cursor)
+    /// where syllables are not changed one at a time).
+    Tap(i32),
     Step(i32),
     LookUp,
     Reset,
@@ -468,6 +472,9 @@ pub struct Snapshot {
     /// Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), each
     /// `(first, last)`, drawn dimmer.
     pub preedit_marks: Vec<(i32, i32)>,
+    /// The syllables of [preedit] a tap lists, each `(first, last)`, and which of them is listed now, -1 for none.
+    pub preedit_syllables: Vec<(i32, i32)>,
+    pub syllable_listed: i32,
     /// 展开候选's bar: lone characters only listed now, for the platforms to draw the bar as the engine has it.
     pub singles_only: bool,
     /// 辅助码: whether 形 would start an aux code now, and whether one is being typed.
@@ -514,6 +521,8 @@ impl Snapshot {
             picked: false,
             space_picks: -1,
             space_marks: false,
+            preedit_syllables: Vec::new(),
+            syllable_listed: -1,
             space_picks_in: 0,
             singles_only: false,
             aux_code_offered: false,

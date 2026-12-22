@@ -194,6 +194,31 @@ class ToolbarEvenUatTest {
         assertEquals(rest, barCells(h))
     }
 
+    private val now = SystemClock.uptimeMillis()
+
+    private val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
+
+    // [fingers]: each one's id and where on the bar it is
+    private fun send(action: Int, vararg fingers: Pair<Int, Float>) {
+        val y = h.bar.height / 2f
+        val ids = fingers.map { MotionEvent.PointerProperties().apply { id = it.first } }.toTypedArray()
+        val at = fingers.map { (_, x) -> MotionEvent.PointerCoords().apply { this.x = x; this.y = y } }.toTypedArray()
+        val e = MotionEvent.obtain(now, now, action, fingers.size, ids, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+        h.bar.dispatchTouchEvent(e)
+        e.recycle()
+    }
+
+    // a finger at [first], then one at [other]; the first lifted, then the other, neither having moved
+    private fun twoTaps(first: Float, other: Float) {
+        send(MotionEvent.ACTION_DOWN, 0 to first)
+        send(MotionEvent.ACTION_POINTER_DOWN or second, 0 to first, 1 to other)
+        send(MotionEvent.ACTION_POINTER_UP, 0 to first, 1 to other)
+        send(MotionEvent.ACTION_MOVE, 1 to other + 2)
+        send(MotionEvent.ACTION_UP, 1 to other + 2)
+        h.idle()
+        h.relayout()
+    }
+
     // the first slid onto the button it is nearer; the second is on 收起 itself, whose tap it is once the first has lifted
     @Test
     @Uat("TB-396")
@@ -201,21 +226,11 @@ class ToolbarEvenUatTest {
         start("undo,redo,|,clipboard,hide")
         val bar = h.box(h.bar)
         val hide = h.described(s(R.string.hide_keyboard))
-        val y = bar.height() / 2f
-        val now = SystemClock.uptimeMillis()
         val rest = barCells(h)
         var clicked = false
         hide.setOnClickListener { clicked = true }
         // the first finger's own tap, which would open the page over the bar
         h.described(s(R.string.clipboard)).setOnClickListener {}
-        fun send(action: Int, vararg fingers: Pair<Int, Float>) {
-            val ids = fingers.map { MotionEvent.PointerProperties().apply { id = it.first } }.toTypedArray()
-            val at = fingers.map { (_, x) -> MotionEvent.PointerCoords().apply { this.x = x; this.y = y } }.toTypedArray()
-            val e = MotionEvent.obtain(now, now, action, fingers.size, ids, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
-            h.bar.dispatchTouchEvent(e)
-            e.recycle()
-        }
-        val second = 1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT
         val onHide = h.box(hide).exactCenterX() - bar.left
         send(MotionEvent.ACTION_DOWN, 0 to 400f)
         assertTrue("clipboard's", h.described(s(R.string.clipboard)).isPressed)
@@ -223,15 +238,30 @@ class ToolbarEvenUatTest {
         assertTrue(hide.isPressed)
         send(MotionEvent.ACTION_CANCEL, 0 to 400f, 1 to onHide)
         // apart from each other as far as a swipe, neither having moved
-        send(MotionEvent.ACTION_DOWN, 0 to 400f)
-        send(MotionEvent.ACTION_POINTER_DOWN or second, 0 to 400f, 1 to onHide)
-        send(MotionEvent.ACTION_POINTER_UP, 0 to 400f, 1 to onHide)
-        send(MotionEvent.ACTION_MOVE, 1 to onHide + 2)
-        send(MotionEvent.ACTION_UP, 1 to onHide + 2)
-        h.idle()
-        h.relayout()
+        twoTaps(400f, onHide)
         assertTrue("收起 tapped", clicked)
         assertEquals("the toolbar stays shut", rest, barCells(h))
+    }
+
+    // the empty middle, then the open toolbar's buttons: two fingers apart are no swipe there either
+    @Test
+    @Uat("TB-396")
+    fun twoFingersOnTheMiddleOrTheOpenToolbarAreNoSwipe() {
+        prefs.set(internal.toolbarEvenSpacing, false)
+        start("undo,redo,theme,globe,emoji,|,hide")
+        val rest = barCells(h)
+        val bar = h.box(h.bar)
+        twoTaps(300f, 800f)
+        assertEquals("shut", rest, barCells(h))
+        h.drag(Rect(bar.left + 300, bar.top, bar.left + 301, bar.bottom), bar.left + 800f, bar.exactCenterY())
+        val open = barCells(h)
+        assertTrue("$open", open.size >= rest.size + 4)
+        val (first, other) = open[0] to open[3]
+        val tapped = mutableListOf<String>()
+        for ((name) in listOf(first, other)) h.described(name).setOnClickListener { tapped += name }
+        twoTaps(first.second.exactCenterX() - bar.left, other.second.exactCenterX() - bar.left)
+        assertEquals("each its own", listOf(first.first, other.first), tapped)
+        assertEquals("open", open, barCells(h))
     }
 
     @Test

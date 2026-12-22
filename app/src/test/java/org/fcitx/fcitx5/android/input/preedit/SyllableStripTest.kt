@@ -13,6 +13,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
@@ -62,8 +64,8 @@ class SyllableStripTest {
         val row = CodeRowUi(context, TestThemes.PixelDark) {}
         assertTrue(row.root.findViewById<View>(R.id.code_row_text) != null)
         assertTrue(row.root.findViewById<View>(R.id.code_row_syllables) === row.syllables)
-        assertEquals(R.id.code_row_text, (row.root as ViewGroup).getChildAt(0).id)
-        assertEquals(R.id.code_row_syllables, (row.root as ViewGroup).getChildAt(1).id)
+        val shown = (row.root as ViewGroup).children.filter { it.id != R.id.code_row_end || it.isVisible }.map { it.id }.toList()
+        assertEquals(listOf(R.id.code_row_text, R.id.code_row_syllables), shown)
     }
 
     @Test
@@ -184,7 +186,7 @@ class SyllableStripTest {
     fun aTapOnTheCodeStillMovesTheCursorBesideTheSyllables() {
         val row = CodeRowUi(context, TestThemes.PixelDark) {}
         val taps = ArrayList<Int>()
-        row.onTap = { taps += it }
+        row.onTapSyllable = { taps += it }
         Robolectric.buildActivity(Activity::class.java).setup().get()
             .setContentView(FrameLayout(context).apply { addView(row.root, FrameLayout.LayoutParams(1000, 100)) })
         val looper = shadowOf(Looper.getMainLooper())

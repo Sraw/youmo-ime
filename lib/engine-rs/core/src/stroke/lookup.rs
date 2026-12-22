@@ -173,7 +173,7 @@ impl<'d, S: Session> StrokeLookup<'d, S> {
                 self.pinyin_apply(action)
             }
             // the preedit is the key, then a stroke a character
-            Action::Cursor(at) => self.moved((*at).max(1) as i64 - 1),
+            Action::Cursor(at) | Action::Tap(at) => self.moved((*at).max(1) as i64 - 1),
             Action::Step(by) => self.moved(Action::step_to(*by, self.cursor, self.input.len()) as i64),
             Action::Block(i) => self.block(*i),
             _ => self.snapshot(),

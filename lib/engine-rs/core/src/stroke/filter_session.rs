@@ -220,6 +220,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         let picks = self.session.picks_held();
         if let Some(f) = self.filter.as_mut() {
             f.picks_stand(picks);
+            f.set_listed(s.syllable_listed >= 0);
         }
         // the imported table read again as an input starts, where it changed
         let starts = typing(&s) && (ended || !self.under.as_ref().is_some_and(typing));
@@ -306,8 +307,15 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         // by character, as the filter matched them; an emoji's or a phrase's never count: it reads all that is left
         let chars = self.kept_at(index).map_or(0, |k| char::decode_utf16(k.choice.text).count());
         let back = self.session.piece_held();
+        let listed = self.under.as_ref().is_some_and(|u| u.syllable_listed >= 0);
         let s = self.session.pick_kept(k);
-        if typing(&s) {
+        if typing(&s) && listed {
+            // the filter was for the syllable listed, no pick's
+            if let Some(f) = self.filter.as_mut() {
+                f.end_keeping_used();
+            }
+            self.pager.reset();
+        } else if typing(&s) {
             // a pick gone back to and picked again: what it used is the new pick's, those after it keep theirs
             let picks = back.map_or_else(|| self.session.picks_held(), |k| k + 1);
             if let Some(f) = self.filter.as_mut() {
@@ -415,7 +423,12 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             let keeps = Self::acts_on_the_list(action)
                 || matches!(
                     action,
-                    Action::Backspace | Action::Select(_) | Action::Pick(_) | Action::Cursor(_) | Action::Step(_)
+                    Action::Backspace
+                        | Action::Select(_)
+                        | Action::Pick(_)
+                        | Action::Cursor(_)
+                        | Action::Tap(_)
+                        | Action::Step(_)
                 );
             if !keeps && let Some(f) = self.filter.as_mut() {
                 f.forget_used();
@@ -448,7 +461,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             // the filtered list's first, not the one [session] would take from its own list
             Action::Key { char, .. } if self.session.ends_input(*char) || self.session.tops(*char) => self.left(action),
             // the cursor moved may go back to a pick, whose taking back returns what it used
-            Action::Cursor(_) | Action::Step(_) => {
+            Action::Cursor(_) | Action::Tap(_) | Action::Step(_) => {
                 if let Some(f) = self.filter.as_mut() {
                     f.end_keeping_used();
                 }
@@ -561,6 +574,8 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         out.syllables_id = s.syllables_id;
         out.syllables_said = s.syllables_said;
         out.preedit_marks = s.preedit_marks;
+        out.preedit_syllables = s.preedit_syllables;
+        out.syllable_listed = s.syllable_listed;
         out.cursor = s.cursor;
         out
     }

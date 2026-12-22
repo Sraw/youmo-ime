@@ -108,11 +108,15 @@ impl<'d> PinyinLookUp<'d> {
                 Looked::Left(action.clone())
             }
             Action::Pin(_) | Action::Unpin(_) | Action::Demote { .. } => Looked::Shown(self.shown_or_idle()),
-            Action::Cursor(_) | Action::Step(_) => {
+            Action::Cursor(_) | Action::Tap(_) | Action::Step(_) => {
                 if self.keys.is_empty() {
                     Looked::Shown(self.idle(&[]))
                 } else {
-                    let s = self.pinyin.apply(action);
+                    // a table's pinyin is not changed a syllable at a time
+                    let s = match action {
+                        Action::Tap(at) => self.pinyin.apply(&Action::Cursor(*at)),
+                        _ => self.pinyin.apply(action),
+                    };
                     self.looked_of(s, code_of)
                 }
             }

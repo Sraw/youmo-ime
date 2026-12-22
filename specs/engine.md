@@ -333,6 +333,13 @@ its learning still its own), and handwriting and the tables keep the text before
    (`Filter::unpicked`, `Session::piece_held`). The code row's tap, its growing
    while the cursor is amid the code and the magnifier of a finger held on it are `youmo_board::code_row`'s
    (`tap_at`, `enlarged`, `magnified`, `magnifier_top`, `magnifier_left`), the same on the three platforms.
+   **A syllable changed alone** (0.8.0, `session/marked.rs`): `Tap` puts the cursor where `Cursor` would and lists the
+   syllable there: its characters, and on keys of several letters its other readings. What is chosen is a `Fixed`
+   (its span of the input, the reading, the character), and the graph is read narrowed by them (`Hold`: no edge across
+   the syllable, its own cut to the reading and its fuzzy partners; a word over a chosen character must have it there).
+   With none fixed the graph is the one of before, so nothing typed without a tap reads otherwise. Backspace takes a
+   change back whole while nothing was typed since (`fix_log`); a key or a Backspace within a fixed syllable lets it go.
+   It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads

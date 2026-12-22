@@ -8,10 +8,14 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -161,7 +165,83 @@ class FloatingCodeStripUatTest {
         val text = h.inputView.findViewById<View>(R.id.code_row_text)
         h.touch(text, KeyboardHarness.Touch(4 * dp, text.height / 2f))
         h.idle()
-        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("moveCursor(") && it != "moveCursor(5)" })
+        assertTrue(h.api.calls.toString(), h.api.calls.any { it.startsWith("tapCode(") && it != "tapCode(5)" })
+    }
+
+    private fun codeText() = KeyboardHarness.all(h.inputView.findViewById(R.id.code_row_text)).filterIsInstance<TextView>().first()
+
+    private fun niHao(listed: Int, cursor: Int) {
+        val panel = HostEvent.InputPanel(
+            FormattedText(arrayOf("ni hao"), intArrayOf(0), cursor), FormattedText.Empty, FormattedText.Empty, code = true,
+            codeSyllables = listOf(0..1, 3..5), syllableListed = listed,
+        )
+        h.api.inputPanelCached = panel
+        h.emit(panel)
+        drawn()
+    }
+
+    @Test
+    @Uat("PY-420")
+    fun theSyllableListedIsMarkedAndTheRowsEndIsTheWayBack() {
+        open()
+        niHao(-1, 6)
+        val end = h.inputView.findViewById<View>(R.id.code_row_end)
+        assertEquals(View.GONE, end.visibility)
+        h.touch(codeText(), KeyboardHarness.Touch(4 * dp, codeText().height / 2f))
+        niHao(0, 1)
+        val text = codeText().text as Spanned
+        val mark = text.getSpans(0, text.length, BackgroundColorSpan::class.java).single()
+        // the cursor drawn within it
+        assertEquals("n|i", text.substring(text.getSpanStart(mark), text.getSpanEnd(mark)))
+        assertEquals(View.VISIBLE, end.visibility)
+        assertTrue("${end.width}", end.width >= 48 * dp - 1)
+        h.api.calls.clear()
+        end.performClick()
+        h.idle()
+        assertTrue(h.api.calls.toString(), "moveCursor(6)" in h.api.calls)
+        // the tap's own answer keeps the row grown, the next lets it go
+        niHao(-1, -1)
+        niHao(-1, -1)
+        assertEquals(View.GONE, end.visibility)
+        assertEquals(0, (codeText().text as? Spanned)?.getSpans(0, 9, BackgroundColorSpan::class.java)?.size ?: 0)
+    }
+
+    @Test
+    @Uat("PY-420")
+    fun besideSyllablesTheLastLettersRightHalfIsTheEnd() {
+        open(ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
+        typing("ni hao", syllables = arrayOf("ni", "mi"))
+        niHao(-1, 6)
+        val end = h.inputView.findViewById<View>(R.id.code_row_end)
+        fun tapped(fromTheLastLettersEnd: Float): List<String> {
+            h.api.calls.clear()
+            val text = codeText()
+            val last = text.layout.getPrimaryHorizontal(text.text.length) + text.totalPaddingLeft
+            h.touch(text, KeyboardHarness.Touch(last + fromTheLastLettersEnd * dp, text.height / 2f))
+            h.idle()
+            return h.api.calls.filter { it.startsWith("tapCode(") || it.startsWith("moveCursor(") }
+        }
+        assertEquals(listOf("moveCursor(6)"), tapped(-1f))
+        assertEquals("no place between the code and the syllables", View.GONE, end.visibility)
+        assertEquals(listOf("tapCode(5)"), tapped(-9f))
+    }
+
+    @Test
+    @Uat("PY-423")
+    fun aScreenReaderReachesEachSyllable() {
+        open()
+        niHao(1, 4)
+        val nodes = ViewCompat.getAccessibilityDelegate(codeText())!!.getAccessibilityNodeProvider(codeText())!!
+        val said = (0..1).map { nodes.createAccessibilityNodeInfo(it)!! }
+        val ctx = h.inputView.context
+        assertEquals(
+            listOf("ni" to false, "hao" to true).mapIndexed { i, (s, on) -> ctx.getString(R.string.a11y_code_syllable, s, i + 1, 2) to on },
+            said.map { it.contentDescription to it.isSelected },
+        )
+        h.api.calls.clear()
+        nodes.performAction(0, AccessibilityNodeInfoCompat.ACTION_CLICK, null)
+        h.idle()
+        assertTrue(h.api.calls.toString(), "tapCode(2)" in h.api.calls)
     }
 
     @Test

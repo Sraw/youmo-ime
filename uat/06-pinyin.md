@@ -1265,3 +1265,37 @@
 - **操作**：依次打 z g、z d、s j、s m 对应的键，看第一页候选；换 14 键打 z d；换九键依次打 7 5、2 9。
 - **预期**：18 键第一页分别有中国、知道、时间、什么；14 键有知道；九键 7 5 有时间，2 9 有出现。
 - **JVM**：Rust `a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial`。
+
+### PY-420 [P1] 点编码行中间的音节，只改这一个音节
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点编码行里的 `hao`；在左边一列点 `gao`；点编码行末尾右边的空处。再点 `gao`，点候选里的一个字；按空格。
+- **预期**：点了以后 `hao` 标出来，左边一列是 hao、gao、gan、han 等同样几个键的读法，候选都是单字；点 `gao` 后编码行是 `ni gao'ma`，候选回到整句；点字后编码行中间是这个字，前后仍是拼音；空格上屏的整句里这个位置是选的字。标着时在同一个音节里点别的位置只挪光标，在光标处再点一下就放开。18 键、14 键、乱序17 上点编码行时，编码和右边的音节条之间不多出空处，点最后一个字母的右半边回到整句。横屏、悬浮一样；编码行选「输入框里」时点编码只移光标。
+- **JVM**：core `pinyin_typing::marked`、`runtime::luan17_bar`（辅助码），typist `a_syllable_listed_is_filtered_and_the_pick_is_its_own`（笔画、单字）；光标、点击位置见 board `code_row`。
+
+### PY-421 [P1] 改过以后按退格撤销，光标照旧能插字母
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `hao`，点 `gao`，再点 `ma` 选一个字，按 ⌫ 两次；点 `hao` 中间，按 ⌫。
+- **预期**：两次 ⌫ 依次撤销选的字和 `gao`，回到 `ni hao ma`，一个数字都不少；最后一次删的是光标前面的数字，标出来的音节放开。
+- **JVM**：core `pinyin_typing::marked` 的 `a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard`（九种键盘随机打）。
+
+### PY-422 [P2] 转屏后定下的音节和打的键都还在
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `hao` 选一个字，转屏。
+- **预期**：编码行和转屏前一样，中间还是选的字，前后的拼音一个字母都不少。
+
+### PY-423 [P2] 读屏时每个音节单独能点
+- **前提**：B0-九键，TalkBack 开（鸿蒙、iPhone 用各自的读屏）。
+- **操作**：打 6442662，手指在编码行上移动，在 `hao` 上双击；再移到行末尾双击。
+- **预期**：念「hao，第 2 个音节，共 3 个」，双击后候选是它的字；末尾念「整句」，双击后回到整句候选。
+
+### PY-424 [P2] 改过音节再按分词，退格一次只撤一样
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `ma`，点 `na`；再点 `na`，选「那」；按 1（分词）；按 ⌫ 三次。
+- **预期**：分词按下后末尾显示 `'`；第一次 ⌫ 只撤「那」（`ni hao na'`），第二次撤 `na`（`ni hao ma'`），第三次才删 `'`；字母一个都不少。
+- **JVM**：core `pinyin_typing::marked` 的 `one_backspace_takes_back_the_character_and_the_next_its_reading`、`a_separator_typed_after_a_change_stays_when_the_reading_is_given_back`。
+
+### PY-425 [P2] 选的还是原来那个读法或字，不多占一次退格
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `hao`，点 `gao`；再点 `gao`，左边一列还点 `gao`；按 ⌫。点 `hao` 选「号」，再点「号」还选「号」；按 ⌫。
+- **预期**：两回都是按一次 ⌫ 就回到 `ni hao ma`。
+- **JVM**：core `pinyin_typing::marked` 的 `what_is_chosen_or_taken_already_costs_no_backspace_again`。
