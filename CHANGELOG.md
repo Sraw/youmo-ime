@@ -8,6 +8,40 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.8.0（未发布）
+
+### Windows（测试版）
+
+- **终端里打的不学**：导入文字包以前就开着的终端，导入以后也认得出是终端，在里面打的字、密码不会被学进词库；认不出是什么程序的，打的也不学。以前在这样的终端里打过的，在 **用户词库** 的 **自动学到的词** 里删掉，再点一次 **清空学到的**。
+- 候选窗上点箭头、滚滚轮，快速输入和符号的列表也能翻页了，不会再什么都不动，或把列表关掉。
+- 按 `Shift` 或点任务栏的「中」切换中英文，候选词旁边的说明卡片跟着收起，不再留在屏幕上。
+- 正在用的主题重新导入一次，候选窗马上换成新的样子。
+- 手机的备份里有 Windows 用不了的文件名（带 `?`、`:` 这些）时，只跳过这一个、写出它的名字，其余照常恢复；快速输入里有一个这样的文件，别的文件不会一起丢。更新的版本做的备份也能恢复，认不出的会说。
+- 恢复卡住时点「放弃」，真的退回恢复前，不会反倒做完；已经做完或退回了的，照实说没有可放弃的。
+- 磁盘满了或文件被占着、记不下正在用哪个文字包时，照样能打中文，不用重新导入。
+- **快捷键** 页点了「改」又换到别的页，不再等着按键。
+- 关掉了用户账户控制（UAC）的电脑：多行的短语保留换行，哪个程序都能叫起输入法。
+- 短语里有特殊的换行符（U+2028、U+2029）时，候选窗不再整个出不来。
+- 正式版装在测试版上面，开始菜单里不再留着打不开的「导出诊断信息」。
+- 恢复旧测试版的备份、撤销恢复以后，英文的「单词提示」不会再自己打开。
+
+### Windows (test version)
+
+- **Nothing typed in a terminal is learned**: a terminal that was open before the text pack was imported is still known as one after it, so what is typed there, passwords too, does not go into the user dictionary; nor does what is typed in a program that cannot be told. What such a terminal left behind before is deleted under User dictionary, Words learned as you type; then use Clear what was learned once.
+- The candidate window's arrows and the wheel turn the pages of quick input and of the marks too; they no longer do nothing or close the list.
+- Switching between Chinese and English with `Shift` or the taskbar's button takes a candidate's card away with the list.
+- Importing the theme in use again changes the candidate window at once.
+- A phone's backup with a file name Windows cannot have (with `?` or `:`) is restored without that one file, which is named; one such file of quick input no longer takes the others with it. A newer version's backup is restored too, and what is not known is said.
+- Giving up a stuck restore really goes back to before it and no longer finishes it instead; where it is already finished or taken back, the page says there is nothing to give up.
+- Chinese is typed as before when a full disk or a held file keeps the text pack's record from being written; the pack need not be imported again.
+- The Shortcuts page no longer waits for a key after you leave it.
+- With User Account Control off, phrases of several lines keep their lines, and any program can start the input method.
+- A phrase with a special line separator (U+2028, U+2029) no longer keeps the candidate window from showing.
+- A release installed over a test version leaves no dead "Export diagnostics" in the Start menu.
+- After an old test version's backup is restored, or a restore undone, English's word suggestions no longer turn on by themselves.
+
+---
+
 ## 0.7.3（2026-12-15）
 
 ### 主要变化

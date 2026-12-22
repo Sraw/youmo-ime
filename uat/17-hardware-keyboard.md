@@ -650,16 +650,16 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`（输入法的几条紧跟着它）、youmo-backup 的 `tests/dump.rs`。
 
 ### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
-- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。另要一份好的手机备份，里面有一个导入的词库叫 `地名?.txt`。
+- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。另要一份好的手机备份，里面有一个导入的词库叫 `地名?.txt`，快速输入有 `人名.mb`、`地名?.mb` 两个文件。
 - **操作**：一个个从备份恢复。
-- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。最后那份照常恢复，只跳过 `地名?.txt`，「有几项用不上」里写着它。
-- **Rust**：youmo-backup 的 `tests/hostile.rs`、`inspect::tests::what_windows_cannot_name_is_skipped_alone`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
+- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。最后那份照常恢复，只跳过 `地名?.txt` 和 `地名?.mb`，「有几项用不上」里写着它们，`人名.mb` 里的都在。
+- **Rust**：youmo-backup 的 `tests/hostile.rs`、`inspect::tests::what_windows_cannot_name_is_skipped_alone`、`inspect::tests::a_quick_input_table_windows_cannot_name_is_left_out_by_itself`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
 
 ### HK-W58 [P0] Windows：恢复到一半结束引擎，不丢东西
 - **前提**：B0-Windows，有学到的词、短语。
-- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。另把 `%LOCALAPPDATA%\Youmo` 里建一个叫 `settings.json.new` 的文件夹，再恢复一次；结束引擎、等它回来，来三次，直到备份页有「放弃」；删掉那个文件夹，点「放弃」。
-- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。点「放弃」以后真的是恢复前的样子，不会反倒恢复成了。
-- **Rust**：youmo-desk 的 `manage::tests::a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be`、`manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
+- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。另把 `%LOCALAPPDATA%\Youmo` 里建一个叫 `settings.json.new` 的文件夹，再恢复一次；结束引擎、等它回来，来三次，直到备份页有「放弃」；删掉那个文件夹，点「放弃」。再来一次，到有「放弃」时先点出确认框，删掉文件夹、结束引擎、等它回来，再点确认。
+- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。点「放弃」以后真的是恢复前的样子，不会反倒恢复成了。最后那次引擎回来时已经恢复完了：说「没有可放弃的了」，页上不再有「放弃」，内容是恢复后的。
+- **Rust**：youmo-desk 的 `manage::tests::a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be`、`manage::tests::giving_up_a_restore_that_went_through_meanwhile_says_so_and_changes_nothing`、`manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
 
 ### HK-W59 [P0] Windows：别的程序连不上管理口
 - **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
@@ -883,7 +883,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：B0-Windows，Windows Terminal。
 - **操作**：在终端里用拼音打一个生造词组（逐字选出）并上屏，再在记事本里打同样的拼音。再删掉数据文件夹里的 `packs`、结束引擎，像还没导入过文字包那样：先开着终端，切到幽默打几个字母，在设置里导入文字包，回到**同一个**终端窗口再打一个生造词组和一个逗号。
 - **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。导入以后也一样，逗号是半角「,」。
-- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`、`tests::a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it`。
+- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`、`tests::nothing_is_learned_in_a_program_whose_file_is_not_known`、`tests::a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it`、youmo-engine-win 的 `server::tests::a_terminal_open_before_the_first_pack_comes_is_one_after_it`。
 
 
 ### HK-W99 [P1] Windows：只在「有变化」时读候选的游戏，第一个键就拿到候选
