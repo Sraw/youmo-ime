@@ -68,7 +68,8 @@ picker) and the cursor arrows (their repeat) keep their own long press; on the t
 (`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
-menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
+menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListener.togglePanel`, two fingers down by default) opens
+⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is, and shuts it. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
 in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
 `stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
 a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
@@ -882,12 +883,15 @@ within 250ms, the first still (0.3 key widths) and holding no key, not drawing n
 keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the port told the way (`Port::two_finger`;
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
-`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `tone_1`–`tone_4`
+`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
+what is typed left (`CommonKeyActionListener.togglePanel`), and run over the panel shuts it, `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
 reads as one. The settings pages (`GestureSettingsFragment`, iOS `GestureSettingsView`, HarmonyOS `pages/Gestures`)
 offer `two_finger::offered` (all but 划动选择, of what the platform does) and write through `two_finger::with`.
+0.8.0's test packages had down = `toolbar`: a stored text of exactly that default reads as the default now, so
+`with` writes those ways, chosen since, with `;chosen` after them.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed

@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 42] = [
+pub const COMMANDS: [&str; 43] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -16,6 +16,7 @@ pub const COMMANDS: [&str; 42] = [
     "select-to-start",
     "select-to-end",
     "cursor-move",
+    "more",
     "clipboard",
     "quick-input",
     "emoji",
@@ -61,11 +62,10 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 28] = [
+pub const TOOLBAR: [&str; 27] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
-    "more",
     "one-handed",
     "habits-off",
     "clear-recent",

@@ -70,6 +70,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction.UnicodeAction
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -101,12 +102,19 @@ class CommonKeyActionListener :
             numberPad = { showKeyboard(NumberKeyboard.Name) },
             candidateReading = bar::toggleCandidateReading,
             toolbar = bar::toggleToolbar,
+            panel = ::togglePanel,
         ) { !preeditState.isEmpty }
     }
 
     private val keyboardWindow get() = windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow
 
     // as a panel's 123 and its letters key do
+    // ⋯'s tap, whether ⋯ is there or not; run over the panel, back to the keys
+    private fun togglePanel() {
+        if (windowManager.currentWindow is StatusAreaWindow) windowManager.attachWindow(KeyboardWindow)
+        else windowManager.attachWindow(StatusAreaWindow())
+    }
+
     private fun showKeyboard(name: String) {
         val window = keyboardWindow
         window.switchLayout(name)
@@ -424,6 +432,8 @@ class CommonKeyActionListener :
                     KeyCommand.SwitchInputMethod, KeyCommand.ChooseInputMethod -> shortcutRunner.run(action.shortcut)
                     // what is typed stays: 筛选方式 then filters it, the toolbar shows once it is done
                     KeyCommand.FilterKind, KeyCommand.Toolbar -> shortcutRunner.run(action.shortcut)
+                    // as ⋯: what is typed stays. A turn later: two fingers are still on the keys it takes away
+                    KeyCommand.Panel -> ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
                     // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
                     else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
                         null -> afterPendingInput {

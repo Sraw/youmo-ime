@@ -1224,7 +1224,7 @@
 ### KB-394 [P1] 选命令时一组一个标签页：三个平台同一份分组
 - **前提**：B0。
 - **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，逐个点标签看一遍，再左右滑换页，选「笔画声调」里的「四声」；再点 **换**；换到别的标签看哪个标签有圆点；再到滑动列里点一行，点 **加命令…** 看一遍；**手势** 页点 **两指上滑**，换几个标签，点 **无**。安卓上横屏、字体最大、深色下各看一次。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
+- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
 - **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…、`GestureSettingsFragmentTest`（停在哪一页、各页的命令、高度不变、**无**、读屏念的、横屏最大字体）；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
 - **iOS**：手工照做（点 **命令** 一行、「加命令…」、手势页的一行，进去是标签和列表）。
 - **鸿蒙**：手工照做（标签 id `swipes-group-<组>`、`gestures-group-<组>`）。
@@ -1269,17 +1269,17 @@
 
 ### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；筛选方式是笔画（0.8.0 起的默认）；**按键 → 手势** 是默认的。
-- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑。
-- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑展开工具栏，编码行还在，什么都没上屏。
+- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑，点返回。
+- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑打开 **⋯** 面板，点返回后编码行还在，什么都没上屏。
 - **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
 
-### KB-452 [P1] 两指下滑展开 / 收起工具栏；上滑默认不做事，设成「收起键盘」后收起
+### KB-452 [P1] 两指下滑打开 ⋯ 面板；上滑默认不做事，设成「收起键盘」后收起
 - **前提**：B0，点「普通」框，没在打字。
-- **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
-- **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
-- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedFromItsGroupsTabOrSetToNone`（命令和按键滑动一样分标签页，**无** 在标签上面）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
-- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
+- **操作**：两指按在 s、k 上一起往下滑；点返回；两指往上滑；在 **按键 → 手势** 看 **两指下滑** 那一行，设成 **无**，往下滑；设成 **展开/收起工具栏**，往下滑两次；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
+- **预期**：下滑打开 **⋯** 面板（工具栏那些按钮带名字的一页，右上角有齿轮），不是工具栏的第二行；默认的上滑什么都不做；那一行写「打开 ⋯ 面板」；设成无后往下滑什么都不变；设成展开/收起工具栏后第一次展开、第二次收起，离开设置再进来还是它；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenThePanelTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedFromItsGroupsTabOrSetToNone`（命令和按键滑动一样分标签页，**无** 在标签上面）；Rust `two_finger::tests` 的存取（测试包存下的旧默认当作没改过：`the_test_packages_default_is_the_new_one_and_a_choice_since_is_kept`）、各平台门的 `…offered_under_the_key_swipes_groups…`。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出 ⋯ 面板、上滑设成收起键盘那一半）。
 - **鸿蒙**：手工照做；两指滑的认法和 KB-451 的 `KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone` 是同一段代码。
 
 ### KB-473 [P2] 两指手势的设置在开机第一次解锁前就生效
@@ -1288,10 +1288,17 @@
 - **预期**：键盘收起（默认的上滑什么都不做）；什么也没打出。锁屏上弹不出我们的键盘时记阻塞。
 - **JVM**：没有查效果的（`GestureSettingsFragmentTest` 查离开页面时设置复制到设备加密存储）；设备上手工跑。
 
+### KB-474 [P1] 快捷命令「打开 ⋯ 面板」：栏上是什么都能开，再执行一次关上
+- **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**，宠物的 **轻点** 也设成它；**显示展开按钮** 关。
+- **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，再点一次宠物。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
+- **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；宠物点第二次面板关上，回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
+- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelAndShutsItAgain`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
+- **iOS**：`TypingHarnessTests.testPanelCommand`。**鸿蒙**：手工照做。
+
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
 - **操作**：两个拇指交替快打（前一个还没抬，后一个已经落下），打一段英文和一段拼音。
-- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开工具栏；打字不变慢。
+- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开 ⋯ 面板；打字不变慢。
 - **JVM**：`TwoFingerUatTest.twoThumbsTypingTypeBothKeysInTurn`；Rust `board/tests/two_finger_typing.rs`（ime-eval 英文和拼音聊天文本模拟两拇指快打、乱打，各 15 万多键，三种 **在键上划**，0 次误认）、`replay` 的 `no_two_finger_swipe_is_read_in_the_board_scripts`（parity 录下的 632 次第二指落下，0 次误认）。
 - **iOS**：`TypingHarnessTests.testOverlappingTaps`。**鸿蒙**：`KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn`。
 
