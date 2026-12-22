@@ -9,7 +9,7 @@ import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
-  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
+  quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
@@ -1346,13 +1346,17 @@ export class Typing {
     }
   }
 
+  /** The field is told to have ended, till another starts. */
+  static stopping: boolean = false;
+
   // [text] was thrown at: whether the field lacks it all the same, and it is to be offered at the next one
   private static turnedAway(text: string): boolean {
     let away = true;
     Typing.edit(() => {
       const client = Typing.client;
       if (client !== undefined) {
-        away = Typing.editing.turnedAway(text, Typing.before(client, CHECK_READ), Typing.cursor(client));
+        away = Typing.editing.turnedAway(text, Typing.before(client, CHECK_READ), Typing.cursor(client),
+          Typing.stopping || !Typing.shown.showing);
       }
     });
     return away;
@@ -2233,9 +2237,17 @@ export class Typing {
     return Typing.voiceTalk !== undefined && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
   }
 
-  /** Some of the talk shows in the field as its preview. */
-  static voiceShows(): boolean {
-    return Typing.voicePreviewed;
+  /** What of the talk shows in the field as its preview. */
+  static voiceShows(): string {
+    return Typing.voicePreviewed ? Typing.voicePreviewText : '';
+  }
+
+  /** What of [text], which the field did not take, it has not either: its preview, [shown] last, stays as text where the
+   *  field went first, and only a field that can be read says it does not. */
+  static voiceRest(text: string, shown: string): string {
+    const client = Typing.client;
+    const now = client !== undefined && Typing.voiceOwns() ? Typing.before(client, shown.length) : null;
+    return now === null || now.endsWith(shown) ? voiceRestOf(text, shown) : text;
   }
 
   static voiceEnded(): void {

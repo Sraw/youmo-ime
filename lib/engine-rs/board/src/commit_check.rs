@@ -230,6 +230,11 @@ impl CommitCheck {
         self.waiting.take_if(|w| w.text.is_empty());
     }
 
+    /// Whether what waits ends in the text before it: gone in, it reads as before from there on.
+    pub fn ends_as_before(&self) -> bool {
+        self.waiting.as_ref().is_some_and(|w| w.text.ends_with(&w.before))
+    }
+
     /// Whether [now], the field's text, says that nothing of what waits went in; None where nothing waits.
     pub fn unchanged(&self, now: &[u16]) -> Option<bool> {
         self.waiting.as_ref().map(|w| {

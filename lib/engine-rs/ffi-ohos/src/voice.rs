@@ -494,6 +494,24 @@ fn notice(n: FunNotice) -> &'static str {
 
 pub const FIELD_LEFT: &str = "离开了输入框，上次说的没有上屏";
 
+/// What of [text] is not in a field that has the preview [shown] in its place and took nothing after: heard otherwise by
+/// then, as many of its characters are passed over as were shown. Marks alone are nothing.
+pub fn rest_of(text: &str, shown: &str) -> String {
+    let same = text.chars().zip(shown.chars()).take_while(|(a, b)| a == b).count();
+    let mut over = shown.chars().skip(same).filter(|c| c.is_alphanumeric()).count();
+    let marked = shown.chars().skip(same).last().is_some_and(|c| !c.is_alphanumeric());
+    let rest: String = text
+        .chars()
+        .skip(same)
+        .skip_while(|c| {
+            let passed = over > 0;
+            over -= usize::from(passed && c.is_alphanumeric());
+            passed || marked && !c.is_alphanumeric()
+        })
+        .collect();
+    if rest.chars().any(char::is_alphanumeric) { rest } else { String::new() }
+}
+
 /// What the notice bar says as a talk ends; none: nothing.
 pub fn said(message: Message) -> &'static str {
     match message {
@@ -2384,6 +2402,22 @@ mod tests {
 
     fn none(_: &Ask) -> Answer {
         Answer::None
+    }
+
+    #[test]
+    fn the_rest_of_a_text_is_what_its_preview_lacks() {
+        for (text, shown, rest) in [
+            ("今天天气不错，下午一起去公园吧。", "今天天气不错，下午一", "起去公园吧。"),
+            ("今天天气。", "", "今天天气。"),
+            ("今天天气。", "今天天气", ""),
+            ("今天，天气", "今天。", "天气"),
+            ("今天天气，很好", "今天天汽", "，很好"),
+            ("今天天气，很好", "今天天汽，", "很好"),
+            ("hello world", "hello wor", "ld"),
+            ("今天", "今天天气", ""),
+        ] {
+            assert_eq!(rest_of(text, shown), rest, "{text} {shown}");
+        }
     }
 
     #[test]

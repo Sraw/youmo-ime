@@ -148,6 +148,30 @@ export default function typingHarnessTest() {
         expect(taken).assertEqual(0);
         expect(text).assertEqual('你好今天天气不错');
       }));
+    // @Uat("VO-91")
+    it('aTalksRestIsToldWhereItsFieldWentWithThePreview', 0, async () => harnessCase('TypingHarness/aTalksRestIsToldWhereItsFieldWentWithThePreview',
+      async () => {
+        const said: string[] = [];
+        for (const goes of ['away', 'held up', 'refuses']) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+          Typing.voiceCompose('', '今天天气不错，下午一');
+          const shown = Typing.voiceShows();
+          if (goes === 'refuses') {
+            field.inserts = 'throws';
+          } else {
+            field.letGo();
+          }
+          Typing.shown.showing = goes !== 'away';
+          const text = '今天天气不错，下午一起去公园吧。';
+          const took = Typing.voiceCommit(text);
+          said.push(`${took} ${Typing.voiceRest(text, shown)}|${field.text}`);
+          h.close();
+        }
+        expect(said.join('\n')).assertEqual('false 起去公园吧。|今天天气不错，下午一\n' +
+          'true 起去公园吧。|今天天气不错，下午一\nfalse 今天天气不错，下午一起去公园吧。|');
+      }));
     // @Uat("VO-82")
     it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
       async () => {

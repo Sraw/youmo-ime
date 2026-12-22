@@ -397,7 +397,15 @@ export default function boardsHarnessTest() {
         const unlocked = h.acts.board + (Typing.numbers.locked() ? '+' : '');
         taps(h, ['back']);
         goes();
+        // quick input shows the letters over the symbols too, and lets the pad under them go
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        h.acts.showLayout('Symbol');
+        Typing.quickPhrase();
+        h.settle();
+        const quick = h.acts.board + (Typing.numbers.locked() ? '+' : '');
         h.close();
+        expect(quick).assertEqual('Text');
         expect(kept).assertEqual('Number Number Number Text Text');
         expect(locks).assertEqual('Number+');
         expect(locked).assertEqual('Number+ Text+ Number+ Number+ Text');

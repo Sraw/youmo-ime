@@ -612,7 +612,7 @@ class VoiceInput {
 
   // [text] of the talk's to type, and whether the field took it
   private took(text: string, taken: boolean): void {
-    if (this.lost.took(text, taken)) {
+    if (this.lost.took(text, taken, taken ? '' : Typing.voiceRest(text, this.lost.shown))) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
     }
   }
@@ -633,7 +633,7 @@ class VoiceInput {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.took(t.text, Typing.voiceCommit(t.text));
     } else if (t.kind === 'untyped') {
-      this.lost.untyped(t.text);
+      this.lost.untyped(Typing.voiceRest(t.text, this.lost.shown));
     } else if (t.kind === 'stopMic') {
       // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
       this.stopping('停下');

@@ -4,8 +4,8 @@
 export class VoiceLost {
   // some of the talk was typed into the field
   typed: boolean = false;
-  // its preview was there as last seen before the leaving
-  private composed: boolean = false;
+  /** Its preview there as last seen before the leaving, which stays as text in a field that goes; empty: none. */
+  shown: string = '';
   // a text of the talk's the field did not take
   private refused: boolean = false;
   private left: boolean = false;
@@ -18,42 +18,42 @@ export class VoiceLost {
 
   began(): void {
     this.typed = false;
-    this.composed = false;
+    this.shown = '';
     this.refused = false;
     this.left = false;
     this.rest = '';
     this.text = '';
   }
 
-  /** [text]: what the talk would have typed, told its field is another now. */
-  untyped(text: string): void {
-    if (!this.composed) {
-      this.rest = text;
-    }
+  /** [rest]: what of the text the talk would have typed, told its field is another now, that one has not. */
+  untyped(rest: string): void {
+    this.rest = rest;
   }
 
   /** The talk's preview was taken off the field, or went with its text. */
   takenOff(): void {
-    this.composed = false;
+    this.shown = '';
   }
 
-  /** [text] of the talk's to type, and whether the field took it; true where it did. */
-  took(text: string, taken: boolean): boolean {
+  /** [text] of the talk's to type, and whether the field took it; else the [rest] of it not there as its preview.
+   *  True where it did. */
+  took(text: string, taken: boolean, rest: string = text): boolean {
     if (text.length === 0) {
       return false;
     }
-    this.refused = !taken && !this.composed;
-    if (this.refused) {
-      this.text = text;
+    if (!taken && rest.length > 0) {
+      this.text = this.refused ? this.text + rest : rest;
     }
-    this.typed = this.typed || taken;
+    this.refused = !taken && (this.refused || rest.length > 0);
+    this.typed = this.typed || taken || rest !== text;
+    this.shown = '';
     return taken;
   }
 
-  /** Whether the field's preview shows some of the talk; leaving, the preview is the old field's already. */
-  composes(shows: boolean): void {
-    if (!this.leaving) {
-      this.composed = shows;
+  /** What of the talk the field's preview shows; leaving, one taken off is the old field's already. */
+  composes(shown: string): void {
+    if (!this.leaving || shown.length > 0) {
+      this.shown = shown;
     }
   }
 
@@ -84,10 +84,12 @@ export class VoiceLost {
   ended(heard: string): boolean {
     // a field that takes no preview keeps nothing of what only the layer showed
     const lost = this.refused || this.left &&
-      (this.rest.length > 0 || heard.length > 0 && !this.typed && !this.composed);
+      (this.rest.length > 0 || heard.length > 0 && !this.typed && this.shown.length === 0);
     if (lost && !this.refused) {
       this.text = this.rest.length > 0 ? this.rest : heard;
     }
+    // the field left has the preview as its text
+    this.typed = this.typed || this.left && this.shown.length > 0;
     this.rest = '';
     this.refused = false;
     this.left = false;

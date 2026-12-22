@@ -1333,8 +1333,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn turned_away(&mut self, text: String, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
-        self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor })
+    pub fn turned_away(&mut self, text: String, before: Option<Utf16String>, cursor: Option<i32>, gone: bool) -> bool {
+        self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor }, gone)
     }
 
     #[napi(catch_unwind)]

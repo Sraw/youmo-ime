@@ -11,6 +11,9 @@ const SHOWN: usize = 24;
 /// Reads of a field that gives nothing, after a throw, before what was thrown at is let go.
 const READS: i32 = 3;
 
+/// So much text left before the cursor tells whether anything was written after it.
+const ENOUGH: usize = 12;
+
 #[derive(Default)]
 pub(crate) struct Unwritten {
     /// The field told its cursor since it started: one that tells nothing and reads empty says nothing of a write.
@@ -114,7 +117,9 @@ impl Editing {
     // [now] as far back as what waits is judged by; None where that is too little to tell by
     fn as_far<'a>(&self, now: &'a [u16]) -> Option<&'a [u16]> {
         let Some(left) = self.unwritten.left else { return Some(now) };
-        (left >= self.session.commits.waiting_len()).then(|| &now[now.len().saturating_sub(left)..])
+        let commits = &self.session.commits;
+        let tells = left >= commits.waiting_len() || left >= ENOUGH && !commits.ends_as_before();
+        tells.then(|| &now[now.len().saturating_sub(left)..])
     }
 
     /// IME Kit threw at a write, which the field may have made all the same: it waits as one the field told nothing of.
@@ -129,16 +134,19 @@ impl Editing {
     }
 
     /// Whether [text], the last thrown at, is to be offered elsewhere (handwriting's, a talk's), [read] the field right
-    /// after: not where it has it, or something else than before. One that gives nothing is gone, most often.
-    pub fn turned_away(&mut self, text: &str, read: Read) -> bool {
+    /// after: not where it has it, or something else than before, nor where it cannot be read, unless it is [gone], the
+    /// keyboard put away: IME Kit takes nothing for it any more.
+    pub fn turned_away(&mut self, text: &str, read: Read, gone: bool) -> bool {
         let text = units(text);
         let commits = &self.session.commits;
         let lacks = |now: Vec<u16>| match self.as_far(&now) {
             Some(now) => commits.unchanged(now).unwrap_or(!now.ends_with(last(&text))),
             None => false,
         };
-        let offered = read.before.map(units).is_none_or(lacks)
-            && (read.before.is_none() || read.cursor != Some(self.session.selection.latest().start));
+        let offered = match read.before.map(units) {
+            Some(now) => lacks(now) && read.cursor != Some(self.session.selection.latest().start),
+            None => gone,
+        };
         if offered {
             self.session.commits.drop_last(text.len());
         }
@@ -528,23 +536,24 @@ mod tests {
 
     #[test]
     fn handwriting_or_a_talk_thrown_at_is_offered_elsewhere_only_where_the_field_lacks_it() {
-        for (before, cursor, offered) in [
-            (Some("ab"), Some(2), true),
-            (None, None, true),
-            (Some("ab你"), Some(3), false),
-            (Some("x"), Some(1), false),
-            (Some("ab"), Some(3), false),
+        for (before, cursor, gone, offered) in [
+            (Some("ab"), Some(2), false, true),
+            (None, None, false, false),
+            (None, None, true, true),
+            (Some("ab你"), Some(3), true, false),
+            (Some("x"), Some(1), false, false),
+            (Some("ab"), Some(3), false, false),
         ] {
             let mut b = Box_::new("ab");
             b.throws("你");
-            assert_eq!(b.e.turned_away("你", Read { before, cursor }), offered, "{before:?}");
+            assert_eq!(b.e.turned_away("你", Read { before, cursor }, gone), offered, "{before:?} {gone}");
             assert_eq!(b.e.wait_left() < 0, offered);
         }
         // what waited before it goes on waiting
         let mut b = Box_::new("ab");
         b.deaf("你");
         b.throws("好");
-        assert!(b.e.turned_away("好", Read { before: Some("ab"), cursor: Some(2) }));
+        assert!(b.e.turned_away("好", Read { before: Some("ab"), cursor: Some(2) }, false));
         b.judge();
         assert_eq!(b.e.kept().as_deref(), Some("你"));
     }
@@ -718,7 +727,22 @@ mod tests {
             assert_eq!(b.e.kept().as_deref(), kept, "{left}");
             let (mut b, now) = (word(), format!("{long}{left}"));
             let cursor = Some(now.encode_utf16().count() as i32);
-            assert_eq!(b.e.turned_away("the ", Read { before: Some(&now), cursor }), kept.is_some(), "{left}");
+            assert_eq!(b.e.turned_away("the ", Read { before: Some(&now), cursor }, false), kept.is_some(), "{left}");
+        }
+        // however long the new one is; put in, it may end as the text before it does
+        for units in [28, 31, 33, 40] {
+            let new = "甲乙丙丁戊己庚辛壬癸".repeat(4).chars().take(units).collect::<String>();
+            for (new, left, kept) in
+                [(new.clone(), "", true), (new.clone(), new.as_str(), false), (format!("{new}{long}"), "", false)]
+            {
+                let mut b = Box_::new(&long);
+                b.e.check_read(Some(&long));
+                b.e.wrote_past(&new, 20);
+                b.e.threw();
+                b.text = format!("{}{left}", &long[..20 * 3]);
+                b.judge();
+                assert_eq!(b.e.kept().is_some(), kept, "{units} {left}");
+            }
         }
         // too little left to tell the new one by
         let mut b = Box_::new(&long);

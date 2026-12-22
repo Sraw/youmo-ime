@@ -363,9 +363,8 @@ export class KeyboardActs {
     }
     this.fingers?.cancel();
     this.closePopup();
-    if (this.board === 'Number') {
-      Typing.numbers.switched(false);
-    }
+    // the pad may lie under the symbols, locked
+    Typing.numbers.switched(false);
     this.board = 'Text';
     this.shift = 'none';
     this.rebuild();

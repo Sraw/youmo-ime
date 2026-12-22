@@ -61,6 +61,14 @@ export class FakeField implements Field {
     }
   }
 
+  /** The app lets the keyboard go while it still writes: the preview stays as text, and every call throws. */
+  letGo(): void {
+    this.text += this.preview;
+    this.preview = '';
+    this.inserts = 'throws';
+    this.readable = false;
+  }
+
   /** The app's own button sent it. */
   clear(): void {
     this.text = '';

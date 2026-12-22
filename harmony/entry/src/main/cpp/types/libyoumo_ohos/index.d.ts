@@ -579,8 +579,9 @@ export class Editing {
   threw(): void;
   /** Return, a command or the app may have changed the field: what waits is not judged. */
   changedPast(): void;
-  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: not where it has it. */
-  turnedAway(text: string, before: string | null, cursor: number | null): boolean;
+  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: not where it has
+   *  it, nor where it cannot be read, unless it is gone, the keyboard put away. */
+  turnedAway(text: string, before: string | null, cursor: number | null, gone: boolean): boolean;
   /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
   waitLeft(): number;
   judge(before: string | null, cursor: number | null): void;
@@ -3360,6 +3361,9 @@ export function voiceSpeedStop(): void;
 
 /** What a talk whose field went ends with, kept for the next field. */
 export function voiceFieldLeft(): string;
+
+/** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
+export function voiceRestOf(text: string, shown: string): string;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
