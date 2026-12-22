@@ -26,8 +26,9 @@ final class KeyboardViewController: UIInputViewController {
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
     private var rows: UIView?
     private var mayLearn = true
-    /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
-    var learning: Bool { mayLearn && !Shared.readOnly }
+    /// Nothing is learned without 允许完全访问, nor in a field that asks for none, asked again as one may turn secret while
+    /// it is typed in.
+    var learning: Bool { mayLearn && !Shared.readOnly && traits.learned }
     // the field as last seen: another is told apart by these, though the keyboard stayed up
     private struct Field: Equatable {
         var type: UITextContentType?
@@ -229,6 +230,14 @@ final class KeyboardViewController: UIInputViewController {
         // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
         turn.drop([.backspace])
+        gestures.stop(moved: true)
+        if Typing.shared.owned(by: self) {
+            // no other call need come before the process is gone; the field goes on, what it holds learned
+            addresses.end()
+            startAddresses()
+            // a password's letters are not to be seen in the app switcher
+            if traits.password, keys.composing { drop() }
+        }
         // 控制中心 or an alert over the app, which may be back at once: what is typed stays. Suspended without another word,
         // the process lets go of the store by [Held]
         guard background else { return }
@@ -617,6 +626,12 @@ final class KeyboardViewController: UIInputViewController {
         addresses.seen(around)
     }
 
+    private func startAddresses() {
+        let t = traits
+        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
+        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
+    }
+
     private var shownField: Field {
         let proxy = self.proxy
         // asked by selector: with no field it is nil, which the property's UUID cannot be (a crash)
@@ -671,8 +686,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldPairs(on: (Shared.settings?.object(forKey: "auto_pairs") as? Bool ?? true) && !t.password && t.keyboard != .phonePad)
         addresses.row = panels.addresses
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
-        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
-        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
+        startAddresses()
         let g = KeyboardGate.of(packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
@@ -782,11 +796,28 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func press(_ key: KeyPress, _ touch: KeyTouch? = nil) {
+        if let text = asIs(key) { return typeText(text) }
         // asked first: with the bar dropped no key would be for it
         let forBar = isForBar(key)
         if reground(key: key.name, wanted: key.plain == nil) == .reset, forBar { return }
         send(key, touch)
     }
+
+    /// The text of a key an address's field takes as it is (zhang1, zhang_), not the engine.
+    private func asIs(_ key: KeyPress) -> String? {
+        guard let text = key.plain, !Typing.shared.english, !traits.password, traits.kind != "text" else { return nil }
+        let keypad = key.name.hasPrefix("keypad:")
+        guard keypad || key.name == text else { return nil }
+        let table = keys.composing ? Typing.shared.table() : nil
+        // a table's 拼 shows a name there too
+        guard !inTempMode || table?.lookingUp == true else { return nil }
+        // the keypad's are no keys of the input method's
+        return typesAsIs(key: text, im: keypad ? "" : Typing.shared.engineIm, scheme: Typing.shared.scheme, composing: keys.composing,
+                         tableKeys: table?.keys ?? "") ? text : nil
+    }
+
+    // 快速输入 or Unicode input, over English too
+    private var inTempMode: Bool { bar.shown.quick || !bar.shown.aux.isEmpty }
 
     private func isForBar(_ key: KeyPress) -> Bool {
         // meant for what is on the bar (a page, a syllable, the pinyin's Backspace, Space or Return): once that is
@@ -829,7 +860,7 @@ final class KeyboardViewController: UIInputViewController {
     /// What is typed goes in before text put in after it (board's `pending_input`): its first candidate, in an address's
     /// field its letters (baidu@, not 百度@); dropped where the cursor left it. English's word is in the field already.
     func commitPending() {
-        guard keys.composing, bar.shown.quick || !Typing.shared.english, reground(key: nil, wanted: true) != .reset else { return }
+        guard keys.composing, inTempMode || !Typing.shared.english, reground(key: nil, wanted: true) != .reset else { return }
         guard let reply = Typing.shared.commitFirst(learning: learning, asLetters: traits.kind != "text") else { return plain(nil) }
         apply(reply, key: nil)
     }

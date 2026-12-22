@@ -110,19 +110,55 @@ final class PendingInputHarnessTests: HarnessCase {
         XCTAssertTrue(fieldText().hasPrefix(had + first) && fieldText().count > (had + first).count, fieldText())
     }
 
-    /// 快速输入's keyword half typed: its first entry, then the symbol; quick input over.
+    /// 快速输入's keyword half typed: its first entry, then the symbol; quick input over. From English too.
     // @Uat("KB-481")
     func testASymbolInQuickInput() throws {
-        try launch()
-        let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
-        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
-                                   now: ClipStore.now))
-        h.controller.gesture(.command("quick_input"))
-        type("gh")
-        XCTAssertTrue(candidate("https://github.com/").waitForExistence(timeout: 5), app.debugDescription)
-        symbol("★", "shapes")
-        XCTAssertEqual(fieldText(), "https://github.com/★")
-        XCTAssertTrue(!app.staticTexts["preedit"].exists || preedit.isEmpty, "left on the bar")
+        for (i, methods) in ["engine-pinyin,keyboard-us", "keyboard-us,engine-pinyin"].enumerated() {
+            try launch(methods: methods, key: "key-symbols")
+            let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
+            if i == 0 {
+                XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+                                           now: ClipStore.now))
+            }
+            h.controller.gesture(.command("quick_input"))
+            type("gh")
+            XCTAssertTrue(candidate("https://github.com/").waitForExistence(timeout: 5), app.debugDescription)
+            symbol("★", "shapes")
+            XCTAssertEqual(fieldText(), "https://github.com/★", methods)
+            XCTAssertTrue(!app.staticTexts["preedit"].exists || preedit.isEmpty, "left on the bar")
+        }
+    }
+
+    /// Nor is a digit a pick in an address, or a mark what the input method makes of it: zhang1, zhang_.
+    // @Uat("KB-481")
+    func testInAnAddressDigitsAndMarksAreTyped() throws {
+        for nine in [false, true] {
+            try launch(["-fieldKeyboard", "email"], nine: nine, key: "key-numbers")
+            let typed = nine ? "ni" : "zhang"
+            for k in nine ? ["6", "4"] : typed.map(String.init) { app.buttons["key-\(k)"].tap() }
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+            if nine { XCTAssertFalse(preedit.contains("64"), "the nine keys' digits still spell") }
+            app.buttons["key-numbers"].tap()
+            app.buttons["key-1"].tap()
+            let first = fieldText()
+            XCTAssertTrue(first.hasSuffix("1") && first.count == typed.count + 1, first)
+            XCTAssertFalse(app.buttons["cand-0"].exists)
+            app.buttons["key-back"].tap()
+            for mark in ["_", "?"] { h.controller.keys.tapped(mark, nil) }
+            h.settle()
+            XCTAssertEqual(fieldText(), first + "_?")
+        }
+    }
+
+    /// The divider is still pinyin's while typing there.
+    // @Uat("KB-481")
+    func testInAnAddressTheDividerDivides() throws {
+        try launch(["-fieldKeyboard", "email"])
+        type("xi")
+        h.controller.keys.tapped("'", nil)
+        h.settle()
+        type("an")
+        XCTAssertEqual(preedit, "xi'an")
     }
 
     /// In an address half-typed pinyin is meant as it is: baidu★, not 百度★; before a command and 换行 too.
@@ -163,5 +199,22 @@ final class PendingInputHarnessTests: HarnessCase {
         app.buttons["category-recent"].tap()
         XCTAssertTrue(app.buttons["symbol-★"].exists, app.debugDescription)
         for mark in ["◆", "●", "■"] { XCTAssertFalse(app.buttons["symbol-\(mark)"].exists, mark) }
+    }
+
+    /// A field that turns secret as it is typed in, untold: what is picked from then on is not kept.
+    // @Uat("PAN-07")
+    func testNoRecentSymbolOnceTheFieldIsSecret() throws {
+        try launch()
+        symbol("★", "shapes")
+        XCTAssertTrue(h.controller.learning)
+        h.proxy.isSecureTextEntry = true
+        XCTAssertFalse(h.controller.learning)
+        symbol("◆", "shapes")
+        h.proxy.isSecureTextEntry = false
+        h.otherField()
+        app.buttons["key-symbols"].tap()
+        app.buttons["category-recent"].tap()
+        XCTAssertTrue(app.buttons["symbol-★"].exists, app.debugDescription)
+        XCTAssertFalse(app.buttons["symbol-◆"].exists)
     }
 }

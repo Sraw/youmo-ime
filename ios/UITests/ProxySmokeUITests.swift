@@ -269,14 +269,16 @@ extension TypingUITests {
         }
         type("ni")
         told("control-centre", { drag((0.9, 0.005), (0.9, 0.6)) }, { drag((0.5, 0.9), (0.5, 0.1)) })
+        // 取消, the first of its two
         let alert = board.alerts.buttons.firstMatch
-        reach(app.buttons["askNotifications"])
-        app.buttons["askNotifications"].tap()
-        // asked once an install
-        guard alert.waitForExistence(timeout: 5) else { return }
-        alert.tap()
-        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
-        XCTAssertEqual(preedit, "ni", "after an alert")
+        reach(app.buttons["askSystem"])
+        told("alert", {
+            app.buttons["askSystem"].tap()
+            XCTAssertTrue(alert.waitForExistence(timeout: 5), "no alert came")
+        }, {
+            alert.tap()
+            XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        })
     }
 
     /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once

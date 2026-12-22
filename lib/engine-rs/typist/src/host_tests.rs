@@ -200,6 +200,19 @@ fn commit_first_in_a_temp_mode_takes_its_first_and_nothing_where_none_is_listed(
     assert_eq!(t.commit_first(true).unwrap().commit, "");
 }
 
+// its word is in the field already, but quick input's keyword is not
+#[test]
+fn commit_first_in_quick_input_opened_from_english_takes_its_first() {
+    let mut t = open(&pack("english-quick", &[]));
+    let mine = b"#youmo-quickphrase-v2\nyx me@example.com\n".to_vec();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    t.quick_phrase(true).unwrap();
+    let shown = typed(&mut t, "yx").candidates[0].clone();
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit, r.quick_phrase), (shown, false));
+}
+
 #[test]
 fn a_tap_on_quick_inputs_code_row_moves_its_cursor() {
     let mut t = open(&pack("quick-cursor", &[]));

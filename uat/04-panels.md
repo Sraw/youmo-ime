@@ -73,7 +73,7 @@
 - **操作**：再点 **符**，点"最近"分类。
 - **预期**："最近"里第一个是「★」。
 - **JVM**：`PanelUatTest.recentHasTheLastSymbolFirst`（点过「★」后"最近"里第一个是它）；设备上不跑。
-- **iOS**：`PendingInputHarnessTests.testNoRecentSymbolOfAPrivateField`：用户名、验证码、卡号框里点的符号不在"最近"里，原来的「★」还在。
+- **iOS**：`PendingInputHarnessTests.testNoRecentSymbolOfAPrivateField`：用户名、验证码、卡号框里点的符号不在"最近"里，原来的「★」还在；`testNoRecentSymbolOnceTheFieldIsSecret`：打字中途变成密码框，从那以后点的也不在。
 
 ### PAN-08 [P1] 符号面板的返回和 12/34
 - **前提**：B0，点 **符**。

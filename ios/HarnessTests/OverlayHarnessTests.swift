@@ -42,6 +42,53 @@ final class OverlayHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "别的 ")
     }
 
+    /// Pinyin typed in a password's field is not left to be seen beside the overlay, nor in the app switcher's picture.
+    // @Uat("LC-42")
+    func testAPasswordHalfTypedIsDropped() throws {
+        try launch()
+        _ = typeNi()
+        // a password's keyboard starts in English: Chinese typed in one is after a switch, or as the field turned into one
+        h.proxy.textContentType = .password
+        XCTAssertEqual(preedit, "ni")
+        h.covered()
+        XCTAssertTrue(idle, preedit)
+        h.uncovered()
+        XCTAssertTrue(idle, preedit)
+        XCTAssertEqual(fieldText(), h.proxy.placeholder)
+    }
+
+    /// 清除 going on as it comes (one press at a time where a chat's @ may be) stops there and says so.
+    // @Uat("LC-42")
+    func testClearingStops() throws {
+        try launch(["-text", String(repeating: "@甲", count: 20)])
+        h.controller.gesture(.command("clear"))
+        NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+        let left = h.proxy.text.count
+        h.settle()
+        h.uncovered()
+        XCTAssertGreaterThan(left, 0, "nothing was interrupted")
+        XCTAssertEqual(h.proxy.text.count, left, "deleted on")
+        XCTAssertEqual(app.staticTexts["notice"].exists ? app.staticTexts["notice"].label : "", "没能全部清除")
+    }
+
+    /// An address typed is learned as it comes, once, and is typed on after.
+    // @Uat("LC-42")
+    func testAnAddressIsKept() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        let dir = try XCTUnwrap(Shared.container).appendingPathComponent("addresses", isDirectory: true).path
+        let kept = { try addressesRemembered(dir: dir).map { "\($0.address) \($0.count)" } }
+        for t in ["zhang", "@", "qq.com"] { h.controller.typeText(t) }
+        h.settle()
+        XCTAssertEqual(try kept(), [])
+        h.covered()
+        XCTAssertEqual(try kept(), ["zhang@qq.com 1"])
+        h.uncovered()
+        h.covered()
+        h.uncovered()
+        h.hide()
+        XCTAssertEqual(try kept(), ["zhang@qq.com 1"], "counted again")
+    }
+
     /// A ⌫ held as it comes deletes nothing more.
     // @Uat("LC-42")
     func testAHeldBackspaceStops() throws {
