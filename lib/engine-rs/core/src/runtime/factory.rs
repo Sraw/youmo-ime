@@ -672,6 +672,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         options,
         prediction: s.prediction,
         coarse,
+        reranker: assets.picker(s.model_level.min(ModelLevel::Medium), false).map(RefCell::new),
         habits: learner.habits_now(),
         kind: kinds::table(&u16s(lookup::BLOCK_TABLE)),
         block: Some(block_with(parts, |m, e| m.however_read(e))),

@@ -1311,17 +1311,21 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   are sorted by their counts at each key: owned words most typed first, then the hand-added ones (`added_texts`, read anew as
   `added_changes` moves, none while habits are off); two at most
   ahead of the dictionary's (`OWN_FIRST`), the
-  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
-  fewer than `MAX_FOUND`, the parts are 4 at most, and no part is empty or starts with `*`, words made of two (`composed`: at each split the
-  first side's 8 likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64, a
-  side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
-  before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
-  不能). A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then sentences (`sentence.rs`,
+  where the dictionary found fewer than `MAX_FOUND`), 10 at most: for every run of parts the words that fit it (the user's own, then the
+  dictionary's 64 likeliest of the 3 000 looked at; a part alone its 48 likeliest characters), joined in a beam of 48 by the word model after the text before; a
+  character written in just its part's strokes counts `WHOLE` more, a coarse word `CoarseWords::PENALTY`. The runs and beams of the parts before the last are kept from key to
+  key (`Spans`, let go as the user's words or the text before change), so a key makes those ending in the last part alone; the counts bound it, no clock. The tier's sentence model picks
+  the first of them (`reranker`, as a table's) where the sentence leads. None of two parts where one starts with `*`. An empty last part: the sentences are of those before it. A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
   strokes or more, none with `*`), not already among the typed or the user's words, goes second (`WHOLE_PLACES[0]`), as such a character is among
-  characters; the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
+  characters (of 5 parts and more after the first page's words: seldom a word); the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
   them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
   committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
+  Of three parts and more, words of the first ones stand between (`first_words`: those the best sentences begin with, then by the word model and `LONGER` a character), `Found.partial` the parts
+  a candidate takes. The order after what the lists above have (`FIRST_FEW`): a sentence, 3 such words, 2 characters, then the rest of each (3, 2 and 2 of up to 4 parts); with fewer than
+  `TOLD` (2.5) strokes a part on average the words and characters go before the sentences. By `youmo-eval stroke-sentences` over the chat set, the sentence is
+  first 26 % of the time at 3 strokes a character, 47 % at 4 and 94 % written out; at 2, put first, it would be 6 %, its first word on a page of seven 46 %.
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
   that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;

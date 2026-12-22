@@ -20,6 +20,7 @@ mod random;
 mod reads;
 mod sets;
 mod stroke_recall;
+mod stroke_sentences;
 mod strokes;
 mod table;
 mod table_blind;
@@ -409,6 +410,13 @@ const COMMANDS: &[Command] = &[
         operands: (3, 3),
         options: "split limit",
         run: strokes::input,
+    },
+    Command {
+        name: "stroke-sentences",
+        usage: "<pinyin.data> <stroke.data> <set.tsv>... [--strokes 1,2,3,4,all] [--limit <n>] [--page <n>] [--tier low|medium|high --models <dir>] [--misses <out.tsv>]",
+        operands: (3, usize::MAX),
+        options: "strokes limit page tier models misses",
+        run: stroke_sentences::command,
     },
     Command {
         name: "stroke-recall",

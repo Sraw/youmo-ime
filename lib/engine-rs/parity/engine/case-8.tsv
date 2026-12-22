@@ -5691,11 +5691,11 @@ c	东乊	乲九	乣乎	亩亾	乲仆	乣丑	仉亥
 @uptime	352067
 e	engine-stroke	0	63584	1
 =		一丨'一一	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
-c	乓世	丰世	乓乴	乓乑	丰乴	丰乑	乓亶
+c	乓亶	乓世	丰亶	乕亶	丰世	乓乴	乕世
 @uptime	352706
 e	engine-stroke	0	63588	1
 =		一丨'一一乛	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
-c	乓世	丰世	丬世	乨世	丌世	临世	亏世
+c	乓世	丰世	乕世	丬世	东世	乨世	丌世
 e	engine-stroke	0	63586	1
 =		一丨'一一乛丿	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
 c	乓傡	乓兴	乓奼	乓崉	乓噟	乓屉	乓奸
@@ -5704,18 +5704,18 @@ e	engine-stroke	0	63587	1
 c	乓崉	乓噟	乓劢	乓吞	乓埯	丰崉	丰噟
 e	engine-stroke	0	63584	1
 =		一丨'一一乛丿丶一	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
-c	乓崉	乓埯	丰崉	丰埯	丬崉	丬埯	乨崉
+c	乓崉	乓埯	丰崉	丰埯	乕崉	乕埯	丬崉
 ?cand	engine-stroke	0	8
 Q	乓崉		
 Q	乓埯		
 Q	丰崉		
 Q	丰埯		
+Q	乕崉		
+Q	乕埯		
 Q	丬崉		
 Q	丬埯		
-Q	乨崉		
-Q	乨埯		
 !menu	engine-stroke	4	*
-L	Menu	丬崉	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+L	Menu	乕崉	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	tb:strokes	hs'hhzpnh		0	0
 @uptime	353546
 e	engine-stroke	6	0	1
@@ -6003,13 +6003,13 @@ e	engine-stroke	0	63589	0
 c	乂业	乲乱	乽乱	乵亁	乽亁	丳于	亥丙
 e	engine-stroke	0	63585	0
 =		一'丿＊丨	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
-c	世乔	乓乔	丰乔	亦乔	亃乔	亸乔	丯乔
+c	世乔	乓乔	丰乔	二乔	乴乔	亦乔	丅乔
 e	engine-stroke	0	63589	0
 =		一'丿＊丨＊	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
 c	世吖	世嗛	世喚	世幜	世嬑	世儖	世埽
 e	engine-stroke	1	0	1
 =		一'丿＊丨	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
-c	世乔	乓乔	丰乔	亦乔	亃乔	亸乔	丯乔
+c	世乔	乓乔	丰乔	二乔	乴乔	亦乔	丅乔
 e	engine-stroke	0	63589	0
 =		一'丿＊丨＊	0	0	1	1	0	310	0	1		0	0	-1	0	0	-1	0	0
 c	世吖	世嗛	世喚	世幜	世嬑	世儖	世埽

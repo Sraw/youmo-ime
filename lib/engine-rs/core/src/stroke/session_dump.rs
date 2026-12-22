@@ -389,6 +389,7 @@ impl<'d> Runner<'d> {
             options: StrokeOptions { page_size: self.page, space_picks_prediction: self.on("spacepicks") },
             prediction: self.on("prediction"),
             coarse: CoarseWords::of(&self.coarse, |w| d.index.find(&u16s(w))),
+            reranker: None,
             habits,
             kind: self.kind.clone(),
             // the session's user model only: one it does not hold is not its to block in

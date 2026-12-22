@@ -9,6 +9,7 @@ use crate::metrics::{percent, percentile};
 use crate::sets::{self, Sample, exact_reading};
 use crate::typed::{grouped_scheme, in_shuangpin, in_zhuyin, on_nine_keys, shuangpin, t9_letters, zhuyin_keys};
 use crate::{Result, read};
+use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use std::time::Instant;
 use youmo_engine::data::{NO_WORD, WordIndex};
 use youmo_engine::learn::habits::Off;
 use youmo_engine::pinyin::syllables;
+use youmo_engine::rerank::Reranker;
 use youmo_engine::session::{Action, Clock, Context, PinyinSession, Session, Snapshot};
 use youmo_engine::stroke::{
     FILTER_LOOK_AHEAD, FILTER_SINGLES, FilterAct, StrokeFilter, StrokeFilterSession, StrokeIndex, StrokeKeys,
@@ -23,11 +25,11 @@ use youmo_engine::stroke::{
 };
 use youmo_engine::text::{Text, u16s};
 
-fn ms(sorted: &[i64], p: usize) -> f64 {
+pub fn ms(sorted: &[i64], p: usize) -> f64 {
     percentile(sorted, p).unwrap_or(0) as f64 / 1000.0
 }
 
-fn micros(from: Instant) -> i64 {
+pub fn micros(from: Instant) -> i64 {
     from.elapsed().as_micros() as i64
 }
 
@@ -247,7 +249,7 @@ pub fn input(operands: &[String], o: &Options) -> Result<i32> {
     let from = Instant::now();
     buckets.build();
     println!("word buckets: {} places in {} ms", buckets.places(), from.elapsed().as_millis());
-    let session = session(data, index, &words, Rc::new(StrokeIndex::new(&strokes)), buckets);
+    let session = session(data, index, &words, Rc::new(StrokeIndex::new(&strokes)), buckets, None);
     let mut typist = Typist { session, strokes: &strokes, micros: Vec::new() };
     for keys in PROBES {
         // each afresh, after once untimed
@@ -323,12 +325,13 @@ fn report(chars: &[Char], words: &[Word], micros: &[i64], skipped: usize) {
 }
 
 /// 笔画 as the app makes it, learning nothing.
-fn session<'s>(
+pub fn session<'s>(
     data: Data,
     index: &'static WordIndex<'static, 'static>,
     words: &'s engine::Words,
     by: Rc<StrokeIndex<'s, 'static>>,
     buckets: Rc<StrokeWords<'s, 'static>>,
+    reranker: Option<Reranker<'s, 'static>>,
 ) -> StrokeSession<'s> {
     let parts = StrokeParts {
         data,
@@ -339,6 +342,7 @@ fn session<'s>(
         options: StrokeOptions::default(),
         prediction: true,
         coarse: engine::coarse(index),
+        reranker: reranker.map(|r| RefCell::new(Box::new(r) as _)),
         habits: Arc::new(Off),
         kind: Text::new(),
         block: None,

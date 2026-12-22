@@ -163,6 +163,42 @@ class StrokeInputUatTest {
     }
 
     @Test
+    @Uat("TBL-121")
+    fun theFirstCharactersWordsAreListedAndTheRestStaysTyped() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // 晚上回家吃饭 by the first two strokes of each: 家 begins 丶丶
+        strokes("sz'sh'sz'nn'sz'pz")
+        val page = candidates.take(FIRST_PAGE)
+        assertEquals(page.toString(), "晚上", page.first())
+        assertTrue(page.toString(), page.any { it.length == 1 })
+        pick("晚上")
+        expectText("晚上")
+        expectPreedit("丨乛'丶丶'丨乛'丿乛")
+        assertTrue(candidates.toString(), "回家" in candidates.take(FIRST_PAGE))
+        pick("回家")
+        pick("吃饭")
+        expectText("晚上回家吃饭")
+        expectPreedit("")
+        ime(InputMethodCatalog.PINYIN)
+        type("wshjcf")
+        assertTrue(candidates.toString(), "晚上回家吃饭" in candidates.take(FIRST_PAGE))
+    }
+
+    @Test
+    @Uat("TBL-122")
+    fun aSentenceOfThreeStrokesACharacterGoesFirst() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // whole, 分词 just pressed after it, a stroke not known
+        for (keys in listOf("szh'shh'szs'nnz'szh'pzz", "szh'shh'szs'nnz'szh'pzz'", "szh's*h'szs'nnz'szh'pzz")) {
+            focus("")
+            strokes(keys)
+            expectFirst("晚上回家吃饭")
+            assertTrue("$keys: $candidates", "晚上" in candidates.take(3))
+            space()
+            expectText("晚上回家吃饭")
+            expectPreedit("")
+        }
+    }
+
+    @Test
     @Uat("TBL-95")
     fun aCharacterIsTypedByTheMainlandsOrderAloneNotTaiwans() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         // the mainland's order, then rime-stroke's Taiwan one (出 丨乛丨乛丨, 必 丶乛丶丶丿, 花 丨一一丨…)

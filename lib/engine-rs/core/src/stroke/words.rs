@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::sentence::CharSet;
 use super::{ModelWords, StrokeKeys, Strokes, float_to_int_bits, java_compare};
 use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
@@ -8,6 +9,7 @@ use crate::text::{code_point_count, code_points};
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::ops::Range;
+use std::rc::Rc;
 
 /// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
 /// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
@@ -210,11 +212,17 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
     /// `find`: the words whose i-th character starts with the i-th of [parts] (empty: any), likeliest first,
     /// each once; looks at no more than [`MAX_LOOKED`] words ([`MAX_LOOKED_ANY`] where a part is empty or starts
     /// with `*`), nor [most].
-    pub fn find(&self, parts: &[Vec<u16>], most: usize) -> Found<'_, 's, 'a> {
+    pub fn find(&self, parts: &[Vec<u16>], most: usize) -> impl Iterator<Item = Vec<u16>> {
+        let sets: Vec<_> = parts.iter().map(|p| Rc::new(CharSet::of(self.strokes, p))).collect();
+        self.find_ids(parts, &sets, most).map(|id| self.text(id))
+    }
+
+    /// [find](Self::find)'s words by id, [sets] the characters each part starts.
+    pub fn find_ids(&self, parts: &[Vec<u16>], sets: &[Rc<CharSet>], most: usize) -> Found<'_, 's, 'a> {
         let n = parts.len();
         let mut found = Found {
             words: self,
-            parts: parts.to_vec(),
+            sets: sets.to_vec(),
             on_first: false,
             long: None,
             queue: JavaHeap::default(),
@@ -297,12 +305,17 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         Some(bucket_ids.into_iter().map(|b| start[b] as usize..start[b + 1] as usize).collect())
     }
 
-    fn matches_id(&self, id: usize, parts: &[Vec<u16>]) -> bool {
-        let v = self.vocabulary;
-        v.length(id) == parts.len()
-            && parts.iter().enumerate().all(|(i, p)| {
-                p.is_empty() || self.strokes.matches(v.char_at(id, i) as i32, p, StrokeKeys::WILDCARD, false)
-            })
+    pub fn strokes(&self) -> &'s Strokes<'a> {
+        self.strokes
+    }
+
+    pub fn text(&self, id: usize) -> Vec<u16> {
+        self.vocabulary.utf16(id)
+    }
+
+    /// What the buckets rank the word [id] by ([split_score]).
+    pub fn score(&self, id: usize) -> f32 {
+        self.built().scores[id]
     }
 
     /// `matches`: whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's words.
@@ -330,10 +343,11 @@ fn lowest(ids: &[i32], past: impl Fn(usize) -> bool) -> usize {
     lo
 }
 
-/// [`StrokeWords::find`]'s words, as the Kotlin sequence yields them.
+/// [`StrokeWords::find`]'s words by id, as the Kotlin sequence yields them.
 pub struct Found<'w, 's, 'a> {
     words: &'w StrokeWords<'s, 'a>,
-    parts: Vec<Vec<u16>>,
+    // the characters each part starts
+    sets: Vec<Rc<CharSet>>,
     on_first: bool,
     // the place in the long words' list, walking it instead of the buckets
     long: Option<usize>,
@@ -344,18 +358,20 @@ pub struct Found<'w, 's, 'a> {
 }
 
 impl Iterator for Found<'_, '_, '_> {
-    type Item = Vec<u16>;
+    type Item = usize;
 
-    fn next(&mut self) -> Option<Vec<u16>> {
-        let w = self.words;
-        let b = w.built();
+    fn next(&mut self) -> Option<usize> {
+        let v = self.words.vocabulary;
+        let sets = &self.sets;
+        let fits = |id: usize| v.length(id) == sets.len() && (0..).zip(sets).all(|(i, s)| s.has(v.char_at(id, i)));
+        let b = self.words.built();
         if let Some(at) = self.long.as_mut() {
             while *at < b.long.len() && self.looked < self.looks {
                 let word = b.long[*at] as usize;
                 *at += 1;
                 self.looked += 1;
-                if w.matches_id(word, &self.parts) {
-                    return Some(w.vocabulary.utf16(word));
+                if fits(word) {
+                    return Some(word);
                 }
             }
             return None;
@@ -371,8 +387,8 @@ impl Iterator for Found<'_, '_, '_> {
                 self.queue.offer(cursor);
             }
             self.looked += 1;
-            if w.matches_id(word, &self.parts) && self.seen.insert(word) {
-                return Some(w.vocabulary.utf16(word));
+            if fits(word) && self.seen.insert(word) {
+                return Some(word);
             }
         }
         None

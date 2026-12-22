@@ -580,3 +580,15 @@
 - **操作**：点 **拼**，划 h-a-o；再划一个音节；再点 **拼** 关掉，划 h-a-o。
 - **预期**：拼 开着时编码行是 `拼 hao`，候选有「好」并带自然码编码；接着划先上屏第一个候选。关掉后按自然码的编码读。
 - **JVM**：Rust `a_glide_with_the_pinyin_key_on_is_read_as_pinyin`。
+
+### TBL-121 [P1] 笔画分词打一句话：先列前几个字的词，选一个剩下的接着打
+- **前提**：B0-笔画。空框。
+- **操作**：打「晚上回家吃饭」每个字的头两笔：丨乛 分词 丨一 分词 丨乛 分词 丶丶 分词 丨乛 分词 丿乛，看第一页；点「晚上」，看编码栏和第一页；点「回家」，再点「吃饭」。切到拼音打 w s h j c f。再打一遍头两笔，点「晚上」后按两下 ⌫。
+- **预期**：第一个候选是「晚上」，第一页还有别的词和第一个字的候选（「是」）。点了「晚上」，框里「晚上」，编码栏剩下「丨乛'丶丶'丨乛'丿乛」，前五个里有「回家」（栏上放不下就点 ⌄）；再点「吃饭」后框里「晚上回家吃饭」，编码栏空。一段段选完的整句是你的词，拼音里第一页有。⌫ 一下去掉一笔（编码栏剩「丨乛'丶丶'丨乛'」），框里的「晚上」不动。
+- **JVM**：`StrokeInputUatTest.theFirstCharactersWordsAreListedAndTheRestStaysTyped`（:lib:ime-eval:uatTest，真数据）、Rust `the_first_parts_words_go_before_their_characters_and_leave_the_rest_typed`、`a_first_parts_word_is_the_users_too_and_none_blocked_or_forgotten`；设备上照跑。
+
+### TBL-122 [P1] 笔画分词打一句话：每个字三笔，整句排第一
+- **前提**：B0-笔画。空框。
+- **操作**：打「晚上回家吃饭」每个字的头三笔：丨乛一 分词 丨一一 分词 丨乛丨 分词 丶丶乛 分词 丨乛一 分词 丿乛乛，看第一页，点空格。再打一遍，最后多按一下 分词，点空格。第三遍「上」的第二笔用 通配。
+- **预期**：三遍第一个候选都是「晚上回家吃饭」，前三个里有「晚上」（没打过这句时第二个），往后还有单字；空格上屏整句，编码栏空。打字跟手，按键不卡。
+- **JVM**：`StrokeInputUatTest.aSentenceOfThreeStrokesACharacterGoesFirst`（:lib:ime-eval:uatTest，真数据）、Rust `five_parts_and_more_make_a_sentence_first_where_enough_strokes_tell`、`a_split_just_pressed_lists_what_the_parts_before_it_are`、`a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts`；设备上照跑。

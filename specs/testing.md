@@ -275,6 +275,8 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   alone and no more with these words, also for `--own` made-up ones.
 - `stroke-recall <data> <text>...`: by 笔画 the first two thirds of each text a character at a time, then words of the last third by 分词,
   1 to 3 strokes a character: the places of the lexicon's, beside a keyboard nothing was typed with, and of the words recalled.
+- `stroke-sentences <pinyin.data> <stroke.data> <set.tsv>...`: each sentence by 分词, `--strokes` of each character (`all`: written out): how often it is
+  first and in five, how often its first word is on a page of `--page`, the time of a key at 6 and 12 parts and of a pick that leaves 11. `--tier medium --models <dir>`: the sentence model picking.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
   character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
   and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare

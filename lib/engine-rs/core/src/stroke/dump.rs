@@ -133,7 +133,8 @@ impl<'p, 'a> StrokeDump<'p, 'a> {
             })
             .collect();
         let text_words = TextWords::new(&self.parts.data.model, self.parts.index, ModelScores(&self.parts.data.model));
-        let finder = StrokeFinder::new(&self.index, self.parts.words, &text_words, &NoUser);
+        let spans = Default::default();
+        let finder = StrokeFinder::new(&self.index, self.parts.words, &text_words, &NoUser, &spans);
         let found = finder.found(&typed, &self.before);
         write_list(out, found.iter().map(|f| f.text.as_slice()), self.limit);
     }

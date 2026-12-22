@@ -516,6 +516,52 @@ def tbl71(d):
     return f"是不是的候选 {first}"
 
 
+def split_keys(parts):
+    # the first strokes of each character, 分词 between them
+    return [k for i, p in enumerate(parts) for k in ([] if i == 0 else ["分词"]) + list(p)]
+
+
+@case("TBL-121", base="B0-笔画", mutates="learn", visual=True)
+def tbl121(d):
+    words_ready(d)
+    typed = split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"])
+    stroke_keys(d, typed)
+    cs = words(d.cands())
+    d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」，第一页还有单字")
+    check(cs[0] == "晚上" and any(len(c) == 1 for c in cs[:8]), f"候选 {cs[:8]}")
+    d.pick("晚上")
+    d.expect_field("晚上")
+    left = d.preedit()
+    d.shot("kb", "点「晚上」：上屏，编码栏留着其余四个字的笔画，候选是接下去的")
+    check(left == "丨乛'丶丶'丨乛'丿乛", f"编码栏 {left}")
+    d.pick("回家")
+    d.pick("吃饭")
+    d.expect_field("晚上回家吃饭")
+    d.clear()
+    stroke_keys(d, typed)
+    d.pick("晚上")
+    d.bksp(2)
+    left = d.preedit()
+    check(left == "丨乛'丶丶'丨乛'", f"按两下 ⌫ 后的编码栏 {left}")
+    d.expect_field("晚上")
+
+
+@case("TBL-122", base="B0-笔画", mutates="learn", visual=True)
+def tbl122(d):
+    words_ready(d)
+    whole = ["丨乛一", "丨一一", "丨乛丨", "丶丶乛", "丨乛一", "丿乛乛"]
+    known = split_keys(whole)
+    wild = split_keys(whole[:1]) + ["分词", "丨", "通配", "一", "分词"] + split_keys(whole[2:])
+    for keys, what in ((known, "每个字三笔"), (known + ["分词"], "最后多按一下 分词"), (wild, "上 的第二笔 通配")):
+        stroke_keys(d, keys)
+        cs = words(d.cands())
+        d.shot("kb", f"晚上回家吃饭 {what}：整句第一，前三个里有「晚上」")
+        check(cs[0] == "晚上回家吃饭" and "晚上" in cs[:3], f"{what} 的候选 {cs[:8]}")
+        d.space()
+        d.expect_field("晚上回家吃饭")
+        d.clear()
+
+
 case("TBL-81", needs="manual:要文字包 v1 和 v2、一份选着 98 版的备份；在真机或手工换包跑")(lambda d: None)
 case("TBL-88", needs="manual:编码栏上按偏改读的键淡一些，要人眼看颜色；规则由 lib/engine-rs 的 parity/table 金样查")(lambda d: None)
 case("TBL-97", needs="manual:五笔的「打满码只有一个字时直接上屏」关、「再按接不上的键时顶第一个上屏」开要在设置里手工改，驱动还没有这一步；规则由 typist 的 a_tables_filtered_top_is_top_on_nexts_alone 断言")(lambda d: None)

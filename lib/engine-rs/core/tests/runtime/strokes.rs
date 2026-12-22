@@ -377,9 +377,15 @@ fn parts_put_in_from_a_list_never_shown_are_no_word_of_the_users() {
 fn five_parts_put_in_at_once_are_no_word_of_the_users() {
     nihao_ni(&Disk::new()).run(|e| {
         e.reset(STROKE);
-        e.keys(STROKE, "zphz'hshn'zphz'hshn'zphz");
-        assert_eq!(e.listed(STROKE), ["好"]);
+        // too few strokes for the sentence to go first: the first characters are put in one after another, unseen
+        e.keys(STROKE, "zp'hs'zp'hs'zp");
+        assert_eq!(e.listed(STROKE), ["好", "好拟好拟好"]);
         assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
         assert!(learned(e).is_empty(), "{:?}", learned(e));
+        // the sentence, seen, is as any word typed split
+        e.keys(STROKE, "zphz'hshn'zphz'hshn'zphz");
+        assert_eq!(e.listed(STROKE), ["好拟好拟好", "好"]);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
+        assert_eq!(learned(e), ["好拟好拟好"]);
     });
 }
