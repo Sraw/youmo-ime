@@ -573,10 +573,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W46 [P1] Windows：点箭头和滚轮翻页，点候选上屏
 - **前提**：B0-Windows。
-- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选；再按 n i h a o，双击第 1 个候选；再按 n i h a o，在第 1 个候选上按下鼠标，拖到第 2 个上松开。
+- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选；再按 n i h a o，双击第 1 个候选；再按 n i h a o，在第 1 个候选上按下鼠标，拖到第 2 个上松开。按 `Ctrl+Shift+\` 打开快速输入，打 a，点右箭头、左箭头，滚轮下、上各一格。把每页候选设成 5，中文下按 `[`，点右箭头，再点那一页的第 1 个。
 - **预期**：翻到下一页、翻回来；第一页的左箭头是灰的，点了没反应；滚轮一格一页；点的那个上屏，焦点没离开记事本；双击只上屏「你好」，
-  后面的联想词一个也没跟着上屏；拖到别处松开什么也不选。
-- **Rust**：同 HK-W45；youmo-tip 的 `service::tests::the_second_click_of_two_is_not_for_what_came_up_under_it`（在 Windows 上 `cargo test`）。
+  后面的联想词一个也没跟着上屏；拖到别处松开什么也不选。快速输入里箭头和滚轮照样翻页；`[` 的那一列也翻得动，点的那个符号上屏，没有丢掉也没有多出「【」。
+- **Rust**：同 HK-W45；youmo-desk 的 `tests::a_page_is_turned_in_every_list_and_picked_from`；youmo-tip 的 `service::tests::the_second_click_of_two_is_not_for_what_came_up_under_it`（在 Windows 上 `cargo test`）。
 
 ### HK-W47 [P0] Windows：右键点托盘的「中」，选输入法、全角、繁體、中文标点
 - **前提**：B0-Windows，设置文件的 `input_methods` 里有拼音和双拼。

@@ -341,6 +341,12 @@ impl Desk {
                     None => Ok(self.now()),
                 }
             }
+            Request::Turn { context, page, next }
+                if here(*context, self) && self.card.is_none() && self.page().is_some_and(|p| p.number == *page) =>
+            {
+                self.typist.turn_page(*next).map(|r| shown(r, true))
+            }
+            Request::Turn { context, .. } if here(*context, self) => Ok(self.now()),
             Request::Hold { context, page, index } if here(*context, self) => self.hold(*page, *index),
             Request::Choose { context, page, row }
                 if here(*context, self) && self.page().is_some_and(|p| p.number == *page) =>
@@ -373,6 +379,7 @@ impl Desk {
                 self.typist.reset().map(|r| shown(r, false))
             }
             Request::Pick { .. }
+            | Request::Turn { .. }
             | Request::Hold { .. }
             | Request::Choose { .. }
             | Request::Focus { .. }

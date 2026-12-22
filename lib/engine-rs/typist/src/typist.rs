@@ -1059,6 +1059,12 @@ impl Typist {
         self.did([picked])
     }
 
+    /// The page after or before the one shown, of any list: [press]'s keys turn an input method's alone.
+    pub fn turn_page(&mut self, next: bool) -> Result<Reply, String> {
+        let turned = self.host.offset_candidate_page(self.time(), if next { 1 } else { -1 });
+        self.did([turned])
+    }
+
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>, String> {
         Ok(self.candidates_read(from, count)?.0)

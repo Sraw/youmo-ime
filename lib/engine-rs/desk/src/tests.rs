@@ -502,6 +502,43 @@ fn a_caller_of_a_version_not_spoken_is_told_so() {
 // every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
 // what is typed, the keypad, and settings changed in the middle, which makes the sessions anew
 #[test]
+fn a_page_is_turned_in_every_list_and_picked_from() {
+    let mut r = Room::new("turns");
+    let turn = |r: &mut Room, next| r.shown(1, Request::Turn { context: 1, page: r.page, next });
+    let lists: [fn(&mut Room) -> Shown; 4] = [
+        |r| r.typed(1, "shi"),
+        // quick input's pages and the marks' have other keys than an input method's, or none
+        |r| {
+            r.press(1, '|' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+            r.typed(1, "a")
+        },
+        |r| r.press(1, '[' as i32, 0, false),
+        |r| {
+            r.shift(1);
+            r.typed(1, "th")
+        },
+    ];
+    for open in lists {
+        let first = open(&mut r);
+        assert!(first.has_next && !first.has_previous, "{first:?}");
+        let next = turn(&mut r, true);
+        assert!(next.taken && next.has_previous && next.commit.is_empty() && next.preedit == first.preedit, "{next:?}");
+        assert_ne!(next.candidates, first.candidates);
+        // a click on a page no more on show turns nothing
+        assert_eq!(r.shown(1, Request::Turn { context: 1, page: first.page, next: true }).candidates, next.candidates);
+        let back = turn(&mut r, false);
+        assert_eq!((&back.candidates, back.has_previous), (&first.candidates, false));
+        assert_eq!(turn(&mut r, false).candidates, first.candidates, "nothing before the first");
+        let next = turn(&mut r, true);
+        let word = next.candidates[0].text.clone();
+        let picked = r.shown(1, Request::Pick { context: 1, page: next.page, index: 0 });
+        assert!(picked.commit == word, "{picked:?}");
+        r.tap(1, KeySyms::ESCAPE);
+        r.shown(1, told(2, false, false));
+    }
+}
+
+#[test]
 fn it_would_take_what_it_takes_in_every_input_method() {
     let methods = typist("every-list").methods();
     assert!(methods.len() > 9, "{methods:?}");
@@ -1096,6 +1133,7 @@ fn a_program_behind_is_told_nothing_of_the_one_in_front() {
             Request::Key { context, key },
             Request::Key { context, key: up },
             Request::Pick { context, page: 1, index: 0 },
+            Request::Turn { context, page: 1, next: true },
             Request::Hold { context, page: 1, index: 0 },
             Request::Choose { context, page: 1, row: 0 },
             Request::Choose { context, page: 1, row: u32::MAX },

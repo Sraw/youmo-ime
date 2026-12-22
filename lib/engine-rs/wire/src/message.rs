@@ -14,7 +14,7 @@ pub struct Key {
     /// Milliseconds on a clock of the caller's own, for telling a tap from a hold.
     pub time_ms: i64,
     /// Windows' virtual-key code, where the shortcuts are matched by the key and not by what the layout types on it;
-    /// 0: not told (a text service of the version before).
+    /// 0: not told (an older text service).
     pub vk: u16,
     /// The text service has the candidates and cannot show them now: a digit picks none of what the user cannot see.
     pub unseen: bool,
@@ -63,6 +63,12 @@ pub enum Request {
         context: u32,
         page: u32,
         index: u32,
+    },
+    /// The page after or before `page`, whatever keys turn it.
+    Turn {
+        context: u32,
+        page: u32,
+        next: bool,
     },
     /// The card of the candidate at `index`, as a long press on a phone: [Shown::card].
     Hold {
@@ -411,7 +417,7 @@ impl<'a> Reader<'a> {
         let context = self.u32()?;
         let (sym, states, up, repeat) = (self.i32()?, self.i32()?, self.bool()?, self.bool()?);
         let time_ms = self.array().map(i64::from_le_bytes)?;
-        // a text service of the version before says nothing more: a key is the last of its message
+        // an older text service says nothing more: a key is the last of its message
         let (vk, unseen) = if self.0.is_empty() { (0, false) } else { (self.u16()?, self.bool()?) };
         let alt_gr = if self.0.is_empty() { false } else { self.bool()? };
         Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen, alt_gr }))
@@ -498,6 +504,12 @@ impl Envelope {
                 w.option(*context);
                 w.text(id);
             }
+            Request::Turn { context, page, next } => {
+                w.u8(13);
+                w.u32(*context);
+                w.u32(*page);
+                w.bool(*next);
+            }
         }
         w.frame()
     }
@@ -514,7 +526,7 @@ impl Envelope {
             4 => Request::Pick { context: r.u32()?, page: r.u32()?, index: r.u32()? },
             5 => {
                 let (context, secret, private) = (r.option()?, r.bool()?, r.bool()?);
-                // a text service of the version before says nothing more
+                // an older text service says nothing more
                 let address = if r.0.is_empty() { false } else { r.bool()? };
                 Request::Focus { context, field: Field { secret, private, address } }
             }
@@ -525,6 +537,7 @@ impl Envelope {
             10 => Request::Choose { context: r.u32()?, page: r.u32()?, row: r.u32()? },
             11 => Request::Menu,
             12 => Request::MenuPick { context: r.option()?, id: r.text()? },
+            13 => Request::Turn { context: r.u32()?, page: r.u32()?, next: r.bool()? },
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -670,6 +683,7 @@ mod tests {
             Request::Choose { context: 1, page: 7, row: 3 },
             Request::Menu,
             Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
+            Request::Turn { context: 1, page: 8, next: true },
         ]
     }
 
@@ -747,7 +761,7 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte, a key without its last four (test.2's) or its last one, is a version before's
+            // a Focus without its last byte, a key without its last four (test.2's) or its last one, is an older one's
             let (last, key) = match request {
                 Request::Focus { .. } => (frame.len() - 1, false),
                 Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),

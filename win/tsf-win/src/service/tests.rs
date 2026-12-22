@@ -122,8 +122,6 @@ impl Model {
                         self.clear();
                     }
                     0xff1b => self.clear(),
-                    // pages
-                    0xff55 | 0xff56 => self.turned += 1,
                     0xff51 => self.cursor = self.cursor.saturating_sub(1),
                     sym => {
                         self.code.insert(self.cursor, sym as u8 as char);
@@ -138,6 +136,10 @@ impl Model {
                 Answer::Shown(Shown { taken: true, commit: word, ..self.shown() })
             }
             Request::Pick { .. } => Answer::Shown(self.shown()),
+            Request::Turn { .. } => {
+                self.turned += 1;
+                Answer::Shown(self.shown())
+            }
             Request::Focus { .. } | Request::Reset { .. } => {
                 self.clear();
                 Answer::Shown(self.shown())
@@ -1664,10 +1666,10 @@ fn the_mouse_picks_turns_pages_and_has_a_words_card() {
         mouse(&window, message, w, at);
         p.engine.model().heard.pop().unwrap()
     };
-    let turned = |r: Request| if let Request::Key { key, .. } = r { key.sym } else { panic!("{r:?}") };
-    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Next)), 0xff56);
-    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Previous)), 0xff55);
-    assert_eq!(turned(does(WM_MOUSEWHEEL, usize::from(-120_i16 as u16) << 16, Target::Item(0))), 0xff56);
+    let turned = |r: Request| if let Request::Turn { page, next, .. } = r { (page, next) } else { panic!("{r:?}") };
+    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Next)), (6, true));
+    assert_eq!(turned(does(WM_LBUTTONUP, 0, Target::Previous)), (106, false));
+    assert_eq!(turned(does(WM_MOUSEWHEEL, usize::from(-120_i16 as u16) << 16, Target::Item(0))), (206, true));
     let held = does(WM_RBUTTONUP, 0, Target::Item(1));
     assert!(matches!(held, Request::Hold { index: 1, page: 306, .. }), "{held:?}");
     assert!(p.service.shown.borrow().card.is_some());

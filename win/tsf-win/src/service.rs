@@ -27,8 +27,8 @@ use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_NEXT,
-    VK_PACKET, VK_PRIOR, VK_RMENU, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
+    VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -754,27 +754,17 @@ impl TextService_Impl {
             Did::Picked { page, index } => Request::Pick { context, page, index },
             Did::Held { page, index } => Request::Hold { context, page, index },
             Did::Chose { page, row } => Request::Choose { context, page, row },
+            Did::Turned { next } => {
+                let shown = self.shown.borrow();
+                if shown.card.is_some() || !(if next { shown.has_next } else { shown.has_previous }) {
+                    return;
+                }
+                Request::Turn { context, page: shown.page, next }
+            }
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
-            Did::Turned { next } => return self.turn_page(next),
             Did::Moved => return self.place_again(),
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
-            self.apply(shown);
-        }
-    }
-
-    fn turn_page(&self, next: bool) {
-        let there = {
-            let shown = self.shown.borrow();
-            shown.card.is_none() && if next { shown.has_next } else { shown.has_previous }
-        };
-        let Some(context) = self.field().map(|f| f.number).filter(|_| there) else { return };
-        let (w, time_ms) = (if next { VK_NEXT } else { VK_PRIOR }, now_ms() as i64);
-        let Some((sym, states)) = keys::read(w.0, true, false, Held::default(), None) else { return };
-        let key = Key { sym, states, up: false, repeat: false, time_ms, vk: w.0, unseen: false, alt_gr: false };
-        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key })
-            && shown.taken
-        {
             self.apply(shown);
         }
     }

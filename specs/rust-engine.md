@@ -600,9 +600,9 @@ per line.
   and the engine's process say to each other, over a named pipe or a Unix socket: `message` (the messages and their
   bytes), `link` (a call's deadline, the breaker that leaves every key to the program from the first call that fails
   until a connection made in the background is up, and the numbers that keep a key given up from being typed later).
-  An engine answers a text service of its own protocol version and of the one before; one older still is refused at
-  `hello`, and that program's keys go to it untouched, with nothing said, until it is restarted (only a program left
-  open across two protocol changes meets it).
+  An engine answers a text service of its own protocol version and of any before it back to test.2's; one newer is refused at
+  `hello`, and that program's keys go to it untouched, with nothing said, until it is restarted (only a program left open
+  while an older build is put back over a newer one meets it).
 - `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and

@@ -199,6 +199,7 @@ mod attack {
                 Request::Key { context, key: Key { up: true, ..key } },
                 Request::Pick { context, page, index: 0 },
                 Request::Hold { context, page, index: 0 },
+                Request::Turn { context, page, next: true },
                 Request::Choose { context, page, row: 0 },
                 Request::Focus { context: None, field },
                 Request::Focus { context: Some(context), field },
