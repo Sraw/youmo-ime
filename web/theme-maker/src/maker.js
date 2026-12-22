@@ -391,7 +391,7 @@
       // them. A file of some 2 MB does not get there in time, so first the words over the files there
       const last = keptFiles.get(store);
       const late = !!last && sameFiles(last.files, d.files) && done(store.write((t) => t.put(LATE, record(last.id)).then(() => last), true));
-      const all = done(store.write((t) => Promise.all([t.put(filesKey(next.id), next), t.put(DRAFT, record(next.id)), t.remove(LATE)]).then(() => next), true));
+      const all = done(store.write((t) => Promise.all([t.put(filesKey(next.id), next), t.put(DRAFT, record(next.id)), t.remove(LATE), ...(last ? [t.remove(filesKey(last.id))] : [])]).then(() => next), true));
       return Promise.all([late, all]).then((ok) => ok.includes(true));
     }
     return done(store.write(async (t) => {

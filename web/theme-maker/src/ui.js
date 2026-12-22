@@ -1768,6 +1768,9 @@
 
   function wire() {
     // now, not debounced: a closed tab is gone by then
+    // some browsers say pagehide seconds late, the page open anew by then; no question asked, and one not followed by leaving
+    // is a write like any other
+    window.addEventListener('beforeunload', () => { typed(); if (keeping || writing) keepNow(false, true); });
     window.addEventListener('pagehide', () => { typed(); if (keeping || writing) keepNow(false, true); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; typed(); if (keeping) keepNow(); });
     if (HERE) $('env-device').add(new Option('这台手机（' + HERE.w + '×' + HERE.h + '）', HERE.id));

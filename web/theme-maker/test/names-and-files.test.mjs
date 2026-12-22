@@ -234,7 +234,7 @@ test('a page being closed: its words first over the files there, then all of it;
   assert.equal(await M.keepDraft(store, M.doc('<a/>', files), M.ENV), true);
   assert.equal(await leave(store, '<b/>'), true);
   assert.equal(await xml(), '<b/>p.png');
-  assert.ok(!m.has('draft-late'), 'all of it there: the words alone gone');
+  assert.deepEqual([...m.keys()].sort(), ['draft', 'draft-files-' + m.get('draft').files], 'all of it there: the words alone gone, and the files before');
   // the files too big to get there: the words did
   store.cut = (k) => { if (k !== 'draft-late') throw new Error('gone'); };
   assert.equal(await leave(store, '<c/>'), true);

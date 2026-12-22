@@ -508,6 +508,7 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
   a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
 - A draft is written in one IndexedDB transaction (`maker.js` `keepDraft`): two windows' writes one after another, a page closed half way through leaving the one before. A page being
   closed asks for all of it at once, first the words alone over the files already there (`draft-late`): a file of some 2 MB does not get there before the page is gone. What opens is the newest whose files are there.
+  It asks on `beforeunload`: Chromium may say `pagehide` seconds late, with the page open anew by then.
   A big file put in within the last half second before closing can still be lost.
 - A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
 

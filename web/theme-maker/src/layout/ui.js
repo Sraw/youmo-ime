@@ -1456,6 +1456,9 @@
 
 
   function wire() {
+    // some browsers say pagehide seconds late, the page open anew by then; no question asked, and one not followed by leaving
+    // is a write like any other
+    window.addEventListener('beforeunload', () => { typed(); if (keeping || writing) keepNow(null, true); });
     window.addEventListener('pagehide', () => { typed(); if (keeping || writing) keepNow(null, true); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') return; typed(); if (keeping) keepNow(); });
     const options = (sel, list) => { for (const [v, label] of list) sel.add(new Option(label, v)); };

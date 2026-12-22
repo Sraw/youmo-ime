@@ -913,6 +913,7 @@ async function main() {
       return left;
     };
     await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await b.send('Page.bringToFront'); // a page behind another writes late (its timers are held back)
     await newOne('qwerty', 'my-qwerty');
     await type(`(t) => t.replace('name="我的 26 键"', 'name="做了一半"')`);
     await settled();

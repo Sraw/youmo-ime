@@ -142,6 +142,27 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     check(on === 'ask' && /「最后改的」/.test(await question()) && (await a.draft(THEME)).files.join() === 'big.bin', 'left right after a change, a file of 12 MB in it: the change in the draft: ' + await question());
   });
 
+  // as where the page is told of it only after it is open anew
+  const { identifier: deaf } = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (e, ...x) { if (e !== 'pagehide' && e !== 'visibilitychange') add.call(this ?? window, e, ...x); }; }` });
+  for (const which of [THEME, LAYOUT]) {
+    await part(which + ': pagehide late', async () => {
+      await make(which, '先前');
+      const type = (name) => a.js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(/ name="[^"]*"/, ' name="${name}"'); t.dispatchEvent(new Event('input')); })()`);
+      // not left after all: a download, a navigation stopped
+      await type('没走');
+      const asks = await a.js(`(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()`);
+      await kept(which, '没走');
+      await a.call('没走以后');
+      await kept(which, '没走以后');
+      check(!asks && await a.name() === '没走以后', which + ': about to be left and not left: nothing asked, kept as before');
+      await a.js(`window.setTimeout = () => 1`); // nor any timer in time
+      await type('走了');
+      await a.from(which);
+      check(/「走了」/.test(await question()), which + ': left with pagehide too late: the last words in the draft: ' + await question());
+    });
+  }
+  await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: deaf });
+
   await part('writes that meet', async () => {
     await make(THEME, '写');
     // [act]'s source run with two windows' stores on the page's own database; the draft's name after it
