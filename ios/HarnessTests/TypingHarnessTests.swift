@@ -571,6 +571,29 @@ final class TypingHarnessTests: HarnessCase {
         wait("李")
     }
 
+    /// Split strokes: the cursor goes among them, a word picked of them is gone back to and taken back.
+    // @Uat("TBL-124")
+    func testStrokeCodeRow() throws {
+        try launch(methods: "engine-stroke", key: "key-reset")
+        for k in ["s", "z", "split", "s", "h", "split", "s", "z"] { app.buttons["key-\(k)"].tap() }
+        XCTAssertTrue(candidate("晚上").waitForExistence(timeout: 5), app.debugDescription)
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        b.tapCode(atX: 0)
+        waitFor(app.staticTexts["preedit"], "label == \"|丨乛'丨一'丨乛\"")
+        step("strokes-cursor")
+        b.tapCode(atX: 1000)
+        candidate("晚上").tap()
+        waitFor(app.staticTexts["preedit"], "label == '晚上丨乛'")
+        XCTAssertEqual(fieldText(), "")
+        b.tapCode(atX: 9)
+        waitFor(app.staticTexts["preedit"], "label == '晚上|丨乛'")
+        XCTAssertEqual(app.buttons["cand-0"].label, "晚上")
+        step("strokes-picked-again")
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == \"丨乛'丨一|'丨乛\"")
+    }
+
     /// The space slid left moves the cursor by whole characters, then in the pinyin.
     // @From("testSpaceSlides")
     func testSpaceSlides() throws {

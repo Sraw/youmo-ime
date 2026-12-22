@@ -96,6 +96,8 @@ pub struct StrokeParts<'d> {
     pub phrases: OfWord<'d>,
 }
 
+type ByLength<T> = [Vec<T>; MAX_LENGTH + 1];
+
 // the user's words of each length, sorted at the model's or the added words' changes
 #[derive(Default)]
 struct OwnWords {
@@ -104,9 +106,9 @@ struct OwnWords {
     // the user's texts of each length, in no order, a length gathered at its first use
     by: [Option<Vec<Text>>; MAX_LENGTH + 1],
     // those added by hand of each length in their order, and where their changes were
-    added: Option<(i32, [Vec<Text>; MAX_LENGTH + 1])>,
+    added: Option<(i32, ByLength<Text>)>,
     // the places of the imported words of each length, and where the listed words' changes were
-    imports: Option<((i64, i32), [Vec<u32>; MAX_LENGTH + 1])>,
+    imports: Option<((i64, i32), ByLength<u32>)>,
 }
 
 impl OwnWords {
@@ -140,7 +142,7 @@ impl OwnWords {
         if self.added.as_ref().is_some_and(|(was, _)| *was == at) {
             return;
         }
-        let mut by: [Vec<Text>; MAX_LENGTH + 1] = Default::default();
+        let mut by: ByLength<Text> = Default::default();
         for t in texts() {
             if let Some(list) = by.get_mut(code_point_count(&t)) {
                 list.push(t);
@@ -153,7 +155,7 @@ impl OwnWords {
     fn imports(&mut self, user: &UserModel, words: &ImportedWords, n: usize) -> &[u32] {
         let now = (user.serial(), user.listings);
         if self.imports.as_ref().is_none_or(|(was, _)| *was != now) {
-            let mut by: [Vec<u32>; MAX_LENGTH + 1] = Default::default();
+            let mut by: ByLength<u32> = Default::default();
             for place in words.live_places(None) {
                 if let Some(places) = by.get_mut(code_point_count(words.text(place))) {
                     places.push(place as u32);

@@ -827,7 +827,8 @@ fn two_picked(typist: &Typist) -> Drawing {
 fn a_pick_is_gone_back_to_and_backspace_takes_it_back() {
     // (why, what is done to 乵亵丨, the row and the cursor then, the picks held and the one gone back to)
     let key = |c: u8| Action::key(c as u16);
-    let rows: [(&str, &[Action], &str, i32, usize, Option<usize>); 17] = [
+    type Row<'a> = (&'static str, &'a [Action], &'a str, i32, usize, Option<usize>);
+    let rows: [Row; 17] = [
         ("tapped", &[Action::Cursor(1)], "乵亵丨", 1, 2, Some(0)),
         ("the second tapped", &[Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),
         ("the first, then the second", &[Action::Cursor(0), Action::Cursor(2)], "乵亵丨", 2, 2, Some(1)),

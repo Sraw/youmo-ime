@@ -604,6 +604,8 @@
 - **操作**：打「晚上回家吃饭」每个字的头两笔，点「晚上」「回家」；点编码行里的「晚上」；点另一个两个字的词；再点它，点一个单字；再点那个单字，点 ⌫；在空格上往左滑过笔画的开头。最后按回车。
 - **预期**：点「晚上」后光标停在它后面，候选第一个是「晚上」，后面是 丨乛'丨一 的别的词和字；换成一样长的，「回家」和后面的笔画不动；换成单字，剩下的「丨一」和「回家」的笔画变回来接着选；⌫ 只把选择变回笔画，一笔都不少，光标在那几笔后面；空格左滑也能停到选好的词上。回车把选好的字和剩下的笔画一起上屏。
 - **JVM**：Rust `a_pick_is_gone_back_to_and_backspace_takes_it_back`、`a_pick_gone_back_to_lists_what_its_own_strokes_are_the_one_picked_first`、`one_as_long_picked_again_keeps_the_picks_after_it_a_shorter_one_their_strokes`、`what_is_picked_goes_in_with_the_rest_and_is_learned_with_it`；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testStrokeCodeRow。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack。
 
 ### TBL-125 [P1] 笔画候选里有表情、符号和日期
 - **前提**：B0-笔画。空框。
