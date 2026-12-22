@@ -18,7 +18,8 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, PINYIN, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, extraKey, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn
+  separating, shownBoard, strokeBy, strokeLetters, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
@@ -584,6 +585,9 @@ export class KeyboardActs {
     }
     if (board === 'EnglishNine') {
       return '';
+    }
+    if (board === 'Stroke') {
+      return strokeLetters(key.shortcut, this.shown.writing);
     }
     if (board.startsWith('Zhuyin')) {
       return key.kind === 'letter' ? key.letters.length > 0 ? key.letters : send : '';

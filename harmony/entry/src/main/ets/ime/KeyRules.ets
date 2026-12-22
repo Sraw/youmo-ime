@@ -7,10 +7,18 @@ export function shownBoard(board: string, letters: string): string {
   return board !== 'Text' ? board : letters === 'PinyinNine' ? 'Nine' : letters === 'Shuangpin17' ? 'Luan17' : letters;
 }
 
-/** Handwriting writes on the letters typed with: not on the emoji search's, 笔画's nor English's nine keys (as Android's). */
+/** Handwriting writes on the letters typed with: not on the emoji search's nor English's nine keys (as Android's). */
 export function writtenOn(board: string): boolean {
-  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinNine', 'ZhuyinFull']
-    .includes(board);
+  return ['Text', 'Nine', 'Luan17', 'Pinyin14', 'Pinyin18', 'Shuangpin14', 'Shuangpin18', 'ShuangpinNine', 'ZhuyinNine', 'ZhuyinFull',
+    'Stroke'].includes(board);
+}
+
+/**
+ * 笔画's 3×3, by the layout's shortcuts, is letters only while written on: always, the guard of swipes while typing and
+ * the two-finger swipes would take it for them.
+ */
+export function strokeLetters(shortcut: string | undefined, writing: boolean): string {
+  return writing && /^stroke\/[1-9]$/.test(shortcut ?? '') ? ' ' : '';
 }
 
 /** SemicolonKey: 微软 双拼 types a final on `;`. */

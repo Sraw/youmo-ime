@@ -442,5 +442,41 @@ export default function keySwipesHarnessTest() {
         h.close();
         expect(seen.join(' ')).assertEqual('Medium Medium Medium undefined');
       }));
+    // @Uat("HW-65")
+    it('strokeKeysAreWrittenOnAndTypeAgain', 0, async () => harnessCase('KeySwipesHarness/strokeKeysAreWrittenOnAndTypeAgain',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['handwriting_open', true],
+          ['input_methods', '["engine-pinyin","engine-stroke"]']));
+        Typing.chooseMethod('engine-stroke');
+        h.settle();
+        await h.until(() => Typing.shown.writing, 5000);
+        // not tap, which wants the key pressed
+        const dot = (id: string): void => {
+          const f = h.press(id);
+          h.clock.advance(40);
+          h.lift(f, id);
+        };
+        const written = (): boolean => Typing.ink?.written() ?? false;
+        dot('n');
+        const one = written();
+        h.tap('backspace');
+        const none = written();
+        dot('comma');
+        dot('period');
+        const two = written();
+        h.tap('reset');
+        await h.until(() => !(Typing.ink?.busy() ?? false), 5000);
+        const reset = `${written()}|${h.preedit()}|${field.text}`;
+        h.acts.command('handwriting');
+        await h.until(() => !Typing.shown.writing, 5000);
+        h.tap('n');
+        h.settle();
+        const typed = h.preedit();
+        h.close();
+        expect(`${one} ${none} ${two}`).assertEqual('true false true');
+        expect(reset).assertEqual('false||');
+        expect(typed.replace('|', '')).assertEqual('丶');
+      }));
   });
 }
