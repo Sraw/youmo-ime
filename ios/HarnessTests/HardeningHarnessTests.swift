@@ -139,6 +139,11 @@ struct FullVolume {
         let fd = open(filler, O_WRONLY | O_CREAT | O_APPEND, 0o644)
         guard fd >= 0 else { return }
         defer { close(fd) }
+        // never the Mac's own disk: the volume may not have been mounted, or be gone by now
+        var disk = statfs()
+        guard fstatfs(fd, &disk) == 0, UInt64(disk.f_bsize) * disk.f_blocks < 64 << 20 else {
+            return XCTFail("not the tiny volume: \(root.path)")
+        }
         let zeros = [UInt8](repeating: 0, count: 1 << 20)
         for size in [1 << 20, 4096, 512, 1] {
             while write(fd, zeros, size) > 0 {}
