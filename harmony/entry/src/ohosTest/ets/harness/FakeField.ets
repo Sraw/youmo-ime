@@ -11,8 +11,12 @@ export class FakeField implements Field {
   start: number = 0;
   end: number = 0;
   preview: string = '';
-  // what an insertion does: goes in, is taken and never made, throws, or is made only as catchUp is called
-  inserts: 'made' | 'deaf' | 'throws' | 'late' = 'made';
+  // what an insertion does: goes in, is taken and never made, throws, throws but goes in, or is made as catchUp is called
+  inserts: 'made' | 'deaf' | 'throws' | 'throws-in' | 'late' = 'made';
+  // false: held up, its text cannot be read
+  readable: boolean = true;
+  // when an extend action asked for is answered
+  extended: Promise<void> = Promise.resolve();
   private readonly held: string[] = [];
   readonly calls: string[] = [];
   // the lengths read before the cursor, each read being a call to the app on a device
@@ -47,19 +51,20 @@ export class FakeField implements Field {
 
   insertTextSync(text: string): void {
     this.calls.push(`insert ${text}`);
-    if (this.inserts === 'made') {
+    if (this.inserts === 'made' || this.inserts === 'throws-in') {
       this.replace(text);
     } else if (this.inserts === 'late') {
       this.held.push(text);
-    } else if (this.inserts === 'throws') {
+    }
+    if (this.inserts === 'throws' || this.inserts === 'throws-in') {
       throw new Error('input method client error');
     }
   }
 
-  /** The app answers again: what was put in meanwhile is made. */
-  catchUp(): void {
+  /** The app answers again: what was put in meanwhile is made, [pieces] of it. */
+  catchUp(pieces: number = this.held.length): void {
     this.inserts = 'made';
-    this.held.splice(0, this.held.length).forEach((t: string) => this.replace(t));
+    this.held.splice(0, pieces).forEach((t: string) => this.replace(t));
   }
 
   // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync)
@@ -81,6 +86,9 @@ export class FakeField implements Field {
 
   getForwardSync(length: number): string {
     this.reads.push(length);
+    if (!this.readable) {
+      throw new Error('input method client error');
+    }
     return this.text.substring(Math.max(0, this.start - length), this.start);
   }
 
@@ -165,7 +173,7 @@ export class FakeField implements Field {
     if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
       this.moved(0, this.text.length);
     }
-    return Promise.resolve();
+    return this.extended;
   }
 
   sendKeyFunction(action: number): Promise<boolean> {

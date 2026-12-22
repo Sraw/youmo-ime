@@ -116,8 +116,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：数字键盘能锁住了，和安卓一样：长按 **返回** 锁上（角上出现小锁），换框、收起再弹出都还是数字键盘，点 **返回** 或再长按解开。点 123 打开的数字键盘，换到下一个普通框也留着；从它打开的符号面板返回时回到数字键盘。
 - 鸿蒙：展开候选后，候选旁边的小字也在了（五笔等码表还要打什么、快速输入的注释），不再只有字。快速输入显示成列表时，长按一条有菜单（上屏、复制、编辑、删除），第 17 条起也有注释。
 - 鸿蒙：输入框收下了字却没写进去时（网页里的框转屏后最常见），字不再不声不响地丢掉：键盘上方写着「没写进去：…，点一下输入框」，点那一行再写一次。候选、手写、剪贴板、快速输入都一样，框只是慢的话不会写两份。
-- 鸿蒙：手写还没上屏就点到别的框或收起了键盘，写的字以前会丢；现在下一个框里提示「刚才没上屏的：…」，点 **放到这里** 才写，最多留 5 分钟。密码、数字、电话、日期和无痕的框里不提示，也不写。
-- 鸿蒙：备份、主题、布局、词库和短语导出到一半没写全（存储满了、网盘断了）时，现在说没有保存成，不再留下一个看着像好的、其实恢复不了的文件。
+- 鸿蒙：手写还没上屏就点到别的框或收起了键盘，写的字以前会丢；现在下一个框里提示「刚才没上屏的：…」，点 **放到这里** 才写，最多留 5 分钟。密码、数字、电话、日期的框里不提示，也不写。鸿蒙不告诉输入法一个框是不是无痕的，那里照样提示。
+- 鸿蒙：备份、主题、布局、词库和短语导出到一半没写全（存储满了、网盘断了）时，现在说没写全，不再当成已保存。空间不够时先说，不动原来的文件；覆盖到一半失败的，写明原来的文件已经没了。
 - 鸿蒙：**基础词库** 里坏掉的或没转换成的词库，以前照样写「已开启 · N 个词」；现在写明读不了或可能不全，叫你删掉后重新导入。
 - 鸿蒙：**文本编辑** 里点 **复制** 以后，有的框还选中着那段字，接着打字会把它换掉；现在光标放到这段字的后面。
 
@@ -228,8 +228,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: the number pad can be locked as on Android: hold **返回** (a small lock appears) and it stays through other boxes and hiding, till you tap **返回** or hold it again. Opened with 123, it also stays for the next ordinary box, and symbols opened from it go back to it.
 - HarmonyOS: the expanded candidates keep the small text beside each (the rest of a table's code, quick input's notes). With quick input shown as a list, holding an entry opens its menu (put in, copy, edit, delete), and entries past the 16th have their notes.
 - HarmonyOS: text a box accepted but never put in (a web page's box after the screen turned, most often) is no longer lost without a word: the line above the keys says 「没写进去：…，点一下输入框」, and a tap on it writes the text again. So for candidates, handwriting, the clipboard and quick input; a box that is only slow does not get it twice.
-- HarmonyOS: handwriting not yet put in was lost when you tapped another box or put the keyboard away. The next box offers it now (「刚才没上屏的：…」); it is written only when you tap **放到这里**, and kept for five minutes at most. Never offered in password, number, phone, date or private boxes.
-- HarmonyOS: a backup, theme, layout, word list or phrase list that could not be written whole (storage full, a cloud folder cut off) is said not to be saved, and no longer leaves a file that looks good and cannot be restored.
+- HarmonyOS: handwriting not yet put in was lost when you tapped another box or put the keyboard away. The next box offers it now (「刚才没上屏的：…」); it is written only when you tap **放到这里**, and kept for five minutes at most. Never offered in password, number, phone or date boxes. HarmonyOS does not tell a keyboard that a box is incognito, so there it is offered.
+- HarmonyOS: a backup, theme, layout, word list or phrase list that could not be written whole (storage full, a cloud folder cut off) is said so, not called saved. With too little room it says so first and leaves the old file alone; one that fails while overwriting says the old file is gone.
 - HarmonyOS: under **基础词库**, a dictionary that is damaged or was not converted said 「已开启 · N 个词」 all the same; its row now says so and what to do.
 - HarmonyOS: after **复制** in the text editing panel, some boxes keep the text selected and the next key replaced it; the cursor now goes to its end.
 

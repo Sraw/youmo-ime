@@ -61,8 +61,6 @@ const OFFERED_MS = 8000;
 const CHECK_READ = 16;
 // a paste the field took has told its new cursor by then
 const PASTE_HEARD_MS = 500;
-// the copy is made by the app some time after it is asked for, of what is selected then
-const COPIED_MS = 150;
 // how much before the cursor a sum is looked for in, as the engine reads it
 const SUM_READ = sumRead();
 // AddressStrip.READ: more is a text that is no address, learned from not at all
@@ -1278,7 +1276,7 @@ export class Typing {
       return;
     }
     Typing.write(client, () => {
-      Typing.editing.wrotePast(o.text);
+      Typing.editing.wrotePast(o.text, o.deleteBefore);
       const edits: FieldEdit[] = [];
       if (o.deleteBefore > 0) {
         edits.push({ kind: 'delete', text: '', count: o.deleteBefore, to: 0 });
@@ -1333,7 +1331,9 @@ export class Typing {
         });
       }
       if (Typing.wrote === 'none' && text.length > 0) {
-        Typing.edit(() => Typing.editing.dropBroken());
+        if (goesIn) {
+          Typing.edit(() => Typing.editing.dropBroken(text));
+        }
         if (!Typing.privateField()) {
           Typing.offerAtNext(text, false);
         }
@@ -1350,7 +1350,7 @@ export class Typing {
 
   // the field is read once a write it told nothing of has waited; one timer, however many wait
   private static awaitWrite(): void {
-    const ms = Typing.judging >= 0 ? -1 : Typing.editing.waitLeft();
+    const ms = Typing.judging >= 0 || Typing.client === undefined ? -1 : Typing.editing.waitLeft();
     if (ms >= 0) {
       Typing.judging = Clock.later(() => {
         Typing.judging = -1;
@@ -1423,6 +1423,8 @@ export class Typing {
       Typing.leaving();
       Typing.edit(() => Typing.editing.forgetUnwritten());
       Typing.showKept();
+    } else {
+      Typing.edit(() => Typing.editing.changedPast());
     }
     Typing.ink?.restart();
     Typing.shown.clipboard = false;
@@ -2334,7 +2336,7 @@ export class Typing {
   private static saidText(text: string): Wrote {
     const wrote = Typing.text(text, '', false);
     if (wrote === 'none') {
-      Typing.edit(() => Typing.editing.dropBroken());
+      Typing.edit(() => Typing.editing.dropBroken(text));
     }
     return wrote;
   }
@@ -2680,19 +2682,18 @@ export class Typing {
   static copyOut(): void {
     const client = Typing.client;
     const copied = Typing.editing.selected();
-    Typing.command('copy');
-    // ArkUI's fields let go of it themselves once they copied: the field's telling comes first
-    Clock.later(() => {
+    Typing.command('copy', () => {
       const now = Typing.editing.selected();
+      // ArkUI's own fields let go of it themselves
       if (client === Typing.client && copied !== null && now !== null && now[0] !== now[1] && now[0] === copied[0] &&
         now[1] === copied[1]) {
         Typing.collapseSelection();
       }
-    }, COPIED_MS);
+    });
   }
 
-  /** A KeyCommand of a swipe or the editing menu. */
-  static command(name: string): void {
+  /** A KeyCommand of a swipe or the editing menu; [done] once the field was given one of its own. */
+  static command(name: string, done?: () => void): void {
     const client = Typing.client;
     if (name === 'clear' || name === 'restore') {
       name === 'clear' ? Typing.clearField() : Typing.restore();
@@ -2710,8 +2711,11 @@ export class Typing {
     Typing.hush();
     Typing.stepIn(true);
     beforeCommand(Typing.gestures(client));
-    Typing.edit(() => Typing.editing.stopSwipes());
-    client.sendExtendAction(action).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
+    Typing.edit(() => {
+      Typing.editing.stopSwipes();
+      Typing.editing.changedPast();
+    });
+    client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
     }
@@ -2726,7 +2730,10 @@ export class Typing {
     Typing.hush();
     Typing.stepIn(true);
     beforeCommand(Typing.gestures(client));
-    Typing.edit(() => Typing.editing.stopSwipes());
+    Typing.edit(() => {
+      Typing.editing.stopSwipes();
+      Typing.editing.changedPast();
+    });
     const edge = toStart ? 0 : FAR;
     let from = edge;
     if (select) {
@@ -2957,7 +2964,10 @@ export class Typing {
     Typing.hush();
     Typing.stepIn(true);
     beforeCommand(Typing.gestures(client));
-    Typing.edit(() => Typing.editing.stopSwipes());
+    Typing.edit(() => {
+      Typing.editing.stopSwipes();
+      Typing.editing.changedPast();
+    });
     Typing.edit(() => select ? client.selectByMovementSync({ direction: way }) : client.moveCursorSync(way));
   }
 
@@ -3447,7 +3457,7 @@ export class Typing {
       // where a deletion before it was refused, the field still has the text this was to replace
       const rest = edits[done]?.kind === 'insert' ? edits.slice(done).map((e: FieldEdit) => e.text).join('') : '';
       Typing.edit(() => {
-        Typing.editing.brokeOff(rest, !some);
+        Typing.editing.brokeOff(rest);
         // where that left the cursor is read again
         Typing.editing.start();
       });

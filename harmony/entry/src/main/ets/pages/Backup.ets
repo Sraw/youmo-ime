@@ -104,7 +104,7 @@ struct Backup {
     try {
       await saveCopy(made, uris[0]);
     } catch (e) {
-      throw new Error('Unsaved');
+      throw new Error(`Unsaved:${(e as Error).message}`);
     }
     const saved = uris[0].substring(uris[0].lastIndexOf('/') + 1);
     try {

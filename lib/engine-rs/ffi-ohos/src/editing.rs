@@ -380,7 +380,9 @@ impl Editing {
             if !self.session.selection.latest().is_empty() {
                 self.going();
             }
-            self.session.commit_text(&text.encode_utf16().collect::<Vec<_>>(), -1);
+            let units: Vec<u16> = text.encode_utf16().collect();
+            self.session.commit_text(&units, -1);
+            self.typed_on(&units);
             self.own.push_str(text);
             if let Some((cut, _)) = self.own.char_indices().rev().nth(KEPT_CHARS) {
                 self.own.drain(..cut);
@@ -429,6 +431,7 @@ impl Editing {
     /// The keyboard itself moves the cursor, [way] left or up negative.
     pub fn sliding(&mut self, way: i32) {
         self.stop_swipes();
+        self.changed_past();
         let now = (self.session.clock)();
         let from = match self.slide {
             Some((at, from, was)) if now - at <= TOLD_WITHIN_MS && (was < 0) == (way < 0) => from,
@@ -447,8 +450,15 @@ impl Editing {
     /// Return: the field's [action], a new line where it has none (as Android's Enter gives a multi-line field).
     pub fn enter(&mut self, action: Option<i32>) -> Vec<FieldEdit> {
         match on_return(&EditorTraits { ime_action: action, ..Default::default() }) {
-            ReturnAction::SendEnter => self.write("\n"),
+            // a chat may send on it: neither what is gone from the box nor the line itself is to be missed
+            ReturnAction::SendEnter => {
+                self.changed_past();
+                let made = self.write("\n");
+                self.changed_past();
+                made
+            }
             ReturnAction::PerformEditorAction(id) => {
+                self.changed_past();
                 self.stop_swipes();
                 self.own.clear();
                 vec![edit("action", String::new(), id)]
@@ -470,7 +480,7 @@ impl Editing {
         let selection = &self.session.selection;
         self.back_there = selection.current.range_equals(begin, end) && selection.latest().range_equals(begin, end);
         self.unheard = false;
-        self.unwritten.told();
+        self.unwritten.told(begin, end);
         self.session.editor.made.clear();
         // a place it told already too: a field may tell one twice
         let waited = selection.predicts(begin, end) || selection.current.range_equals(begin, end);
@@ -578,8 +588,7 @@ impl Editing {
     pub(crate) fn delete(&mut self, code_points: i32, before: &str) {
         let (count, units) = deletion(before, code_points);
         self.session.editor.count = count;
-        // what takes its place is in no field that still has it
-        self.session.editor.read = None;
+        self.check_shorter(if self.session.selection.latest().is_empty() { units as usize } else { 0 });
         self.going();
         // ArkWeb deletes a character at a time and tells each place: the places on the way are predicted too, else the
         // first is a user's move and the word typed is dropped (a field telling only the last skips them)
@@ -601,6 +610,9 @@ impl Editing {
         self.back_there = false;
         let mut made = std::mem::take(&mut self.session.editor.made);
         self.code_ends(&mut made);
+        if made.iter().any(|e| ["move", "select"].contains(&e.kind.as_str())) {
+            self.unwritten.drop_broken();
+        }
         made
     }
 }

@@ -337,5 +337,6 @@ case("HW-62", needs="jvm:KeyHandwritingRestartUatTest.theFieldRestartedTheCharac
 
 
 case("HW-70", platforms="harmony",
-     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatWasLeftIsOfferedInItsOrderTillPutInOnce、"
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatIsWrittenIsOfferedInTheNextBoxNotPutIn、"
+     "whatWasLeftIsOfferedInItsOrderTillPutInOnce、"
      "anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField；在键上手写再换框的手工看")(lambda d: None)

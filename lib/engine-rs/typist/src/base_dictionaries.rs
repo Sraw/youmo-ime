@@ -14,7 +14,7 @@ use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use youmo_engine::PinyinData;
-use youmo_engine::data::{Bytes, DataFile};
+use youmo_engine::data::{Bytes, DataFile, crc32_on};
 use youmo_engine::pinyin::syllables;
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::store::crc32;
@@ -214,21 +214,20 @@ fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
     }
     let Some(body) = bytes.get(at..) else { return damaged };
     let mut state = InflateState::new_boxed(DataFormat::Raw);
-    let (mut buf, mut input, mut total) = (vec![0; 1 << 16], body, 0usize);
+    let (mut buf, mut input, mut total, mut crc) = (vec![0; 1 << 16], body, 0u32, 0);
     loop {
         let r = inflate(&mut state, input, &mut buf, MZFlush::None);
         let more = take(&buf[..r.bytes_written]);
         input = &input[r.bytes_consumed..];
+        total = total.wrapping_add(r.bytes_written as u32);
+        crc = crc32_on(crc, &buf[..r.bytes_written]);
         match r.status {
-            // cut short in its last bytes, or its text another's: the length after the checksum
             Ok(MZStatus::StreamEnd) => {
-                total += r.bytes_written;
-                return input.get(4..8).is_none_or(|n| u32::from_le_bytes(n.try_into().unwrap()) != total as u32);
+                return input.get(..8) != Some(&[crc.to_le_bytes(), total.to_le_bytes()].concat()[..]);
             }
             Ok(_) if r.bytes_consumed > 0 || r.bytes_written > 0 => {}
             _ => return true,
         }
-        total += r.bytes_written;
         if !more {
             return true;
         }
@@ -521,13 +520,15 @@ impl Dictionaries {
         Ok((i32::try_from(lines).unwrap_or(i32::MAX), missing))
     }
 
-    // of the sources compiled, the ones damaged: noted as they were, looked for once where an older build compiled them
-    fn damaged(&self, header: &[(String, i32)]) -> Vec<String> {
-        let Some((stamp, _)) = compiled_header(&self.path(FILE)) else { return Vec::new() };
+    // of the sources compiled, the ones damaged, with its stamp: noted as they were, looked for once where an older
+    // build compiled them
+    fn damaged(&self, header: &[(String, i32)]) -> Option<(String, Vec<String>)> {
+        let (stamp, _) = compiled_header(&self.path(FILE))?;
         let note = fs::read_to_string(self.path(UNREAD)).unwrap_or_default();
         let mut lines = note.lines();
         if lines.next() == Some(&stamp) {
-            return lines.map(str::to_string).collect();
+            let names = lines.map(str::to_string).collect();
+            return Some((stamp, names));
         }
         let damaged: Vec<String> = header
             .iter()
@@ -536,7 +537,7 @@ impl Dictionaries {
             .cloned()
             .collect();
         self.note_damaged(&stamp, &damaged);
-        damaged
+        Some((stamp, damaged))
     }
 
     fn note_damaged(&self, stamp: &str, names: &[String]) {
@@ -554,7 +555,7 @@ impl Dictionaries {
     pub fn list(&self) -> io::Result<Vec<BaseDictionary>> {
         self.settle()?;
         let header = self.header();
-        let damaged = self.damaged(&header);
+        let damaged = self.damaged(&header).map_or_else(Vec::new, |d| d.1);
         let mut out: Vec<BaseDictionary> = Vec::new();
         for file in self.files(|f| is_source(f) || is_text(f))? {
             let name = name_of(&file).to_string();
@@ -626,6 +627,12 @@ impl Dictionaries {
 
     /// [name]'s files, text first so the two never part; false where one of them stays.
     pub fn delete(&self, name: &str) -> io::Result<bool> {
+        // one imported again under its name, not compiled yet, is another
+        let (stamp, mut damaged) = self.damaged(&self.header()).unwrap_or_default();
+        if let Some(i) = damaged.iter().position(|d| d == name) {
+            damaged.remove(i);
+            self.note_damaged(&stamp, &damaged);
+        }
         let mut all = true;
         for p in self.files_of(name) {
             all &= match fs::remove_file(&p) {

@@ -226,9 +226,10 @@ change the field is caught by its cursor report or by input started anew; a rewr
 length at the same cursor is not, as for any edit of the app's own.
 
 HarmonyOS makes the same check with the same `CommitCheck` (`ffi-ohos/src/unwritten.rs`, `Typing.awaitWrite`). Its own:
-IME Kit's `insertTextSync` may throw, which keeps the text at once (the part not made, of a text written in pieces); the
-read before a write is `getForwardSync`, made only where the text is not known; and a field's end is often not told, so
-what is kept goes with `attach` to a field of another kind or application.
+IME Kit's `insertTextSync` may throw and the text go in all the same, so a throw is judged as any other write is, once
+the field is read 800 ms after the last text typed behind it; the read before a write is `getForwardSync`, made only
+where the text is not known. A field that cannot be read is given nothing again, else each tap queues another copy. And
+a field's end is often not told, so what is kept goes with `attach` to a field of another kind or application.
 
 On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
 over what was copied. `Typing.copyOut` puts the cursor at its end where it still stands.

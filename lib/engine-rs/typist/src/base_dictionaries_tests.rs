@@ -344,11 +344,36 @@ fn a_damaged_dictionary_is_listed_so_on_or_off_and_one_not_converted() {
     assert_eq!(missing()[2].1, Missing::None, "as compiled");
     d.make(Some(&base())).unwrap();
     assert_eq!(missing()[2].1, Missing::Unreadable);
+    d.delete("whole").unwrap();
+    imported(&d, &at, "whole", "乲义 ni hao 1\n").unwrap();
+    assert_eq!(missing()[2].1, Missing::None, "not compiled yet");
     // put in again, it is whole
     d.delete("cut").unwrap();
     imported(&d, &at, "cut", &text).unwrap();
     d.make(Some(&base())).unwrap();
     assert_eq!(missing()[0].1, Missing::None);
+}
+
+#[test]
+fn a_bit_gone_wrong_in_a_dictionary_is_noticed() {
+    let text: String = (0..100).map(|i| format!("好你 ni hao {i}\n")).collect();
+    let good = gzip(text.as_bytes());
+    assert_eq!(source_lines(&good, MAX_KEPT_TEXT), (100, false));
+    // past the header, whose date and system say nothing of the text
+    let unnoticed = (80..good.len() * 8)
+        .filter(|bit| {
+            let mut bad = good.clone();
+            bad[bit / 8] ^= 1 << (bit % 8);
+            let mut read = Vec::new();
+            let damaged = inflated(&bad, &mut |piece| {
+                read.extend_from_slice(piece);
+                true
+            });
+            // the last bits of the last byte are nobody's
+            !damaged && read != text.as_bytes()
+        })
+        .count();
+    assert_eq!(unnoticed, 0);
 }
 
 #[test]

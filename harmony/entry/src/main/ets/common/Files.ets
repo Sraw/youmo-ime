@@ -1,6 +1,6 @@
 // What a file that does not open says, and an export written whole or said not to be.
 import { BusinessError } from '@kit.BasicServicesKit';
-import { fileIo } from '@kit.CoreFileKit';
+import { fileIo, fileUri, statfs } from '@kit.CoreFileKit';
 
 // @kit.CoreFileKit's "no such file or directory"
 export const NO_FILE = 13900002;
@@ -51,8 +51,14 @@ export function readWhole(fd: number, most: number): Uint8Array | undefined {
   return whole;
 }
 
-/** Of an export not all of which was taken. */
+/** Of an export there is no room for, nothing touched yet. */
+export const NO_ROOM = '剩余空间不够，没有写，原来的文件没动';
+/** Of one not all of which was taken. */
 export const SHORT = '没写全，清出一些空间再试';
+/** Of one whose file tells another size: a cloud drive may tell it late. */
+export const UNSURE = '可能没写全，打开看一下，不对就再导出一次';
+/** After why it failed: what the user overwrote was emptied for it. */
+export const OLD_GONE = '；原来的文件已经被覆盖';
 // fsync's "invalid argument", "function not implemented" and "unknown error" (ENOTSUP has no code of its own): a
 // provider without it (a cloud drive) has the copy all the same; a full or failing disk does not
 export function noSync(code: number): boolean {
@@ -75,36 +81,49 @@ export function writeWhole(write: (part: ArrayBuffer) => number, bytes: Uint8Arr
 
 /** The file an export goes into, open. */
 export interface OutFile {
+  /** What its disk has left, -1 where that cannot be told. */
+  free: () => number;
+  empty: () => void;
   sync: () => void;
   size: () => number;
-  empty: () => void;
   close: () => void;
 }
 
-/** [fill] writes all [size] bytes of the export; else it throws, the file left empty rather than looking good. */
+/** [fill] writes all [size] bytes of the export; else it throws, saying whether what was there before is gone. */
 export async function filled(out: OutFile, size: number, fill: () => Promise<void>): Promise<void> {
   try {
+    const old = out.size();
+    const free = out.free();
+    if (free >= 0 && size > free + old) {
+      throw new Error(NO_ROOM);
+    }
+    out.empty();
     try {
       await fill();
       out.sync();
-      if (out.size() !== size) {
-        throw new Error(SHORT);
-      }
     } catch (e) {
-      try {
-        out.empty();
-      } catch (_) {
-        // said to have failed all the same
-      }
-      throw NO_SPACE.includes(Number((e as BusinessError).code)) ? new Error(SHORT) : e as Error;
+      const why = NO_SPACE.includes(Number((e as BusinessError).code)) ? SHORT : (e as Error).message;
+      throw new Error(why + (old > 0 ? OLD_GONE : ''));
+    }
+    if (out.size() !== size) {
+      throw new Error(UNSURE);
     }
   } finally {
     out.close();
   }
 }
 
-function outOf(fd: number, close: () => void): OutFile {
+function outOf(uri: string, file: fileIo.File): OutFile {
+  const fd = file.fd;
   return {
+    free: () => {
+      try {
+        return statfs.getFreeSizeSync(new fileUri.FileUri(uri).path);
+      } catch (e) {
+        // a cloud drive's has no path of its own
+        return -1;
+      }
+    },
     sync: () => {
       try {
         fileIo.fsyncSync(fd);
@@ -116,20 +135,20 @@ function outOf(fd: number, close: () => void): OutFile {
     },
     size: () => fileIo.statSync(fd).size,
     empty: () => fileIo.truncateSync(fd, 0),
-    close: close
+    close: () => fileIo.closeSync(file)
   };
 }
 
 /** [bytes] into the file the user picked. */
 export async function saveBytes(uri: string, bytes: Uint8Array): Promise<void> {
-  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-  await filled(outOf(to.fd, () => fileIo.closeSync(to)), bytes.length, async () =>
+  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+  await filled(outOf(uri, to), bytes.length, async () =>
     writeWhole((part: ArrayBuffer) => fileIo.writeSync(to.fd, part), bytes));
 }
 
 /** The file [from] into the one the user picked. */
 export async function saveCopy(from: string, uri: string): Promise<void> {
   const size = fileIo.statSync(from).size;
-  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-  await filled(outOf(to.fd, () => fileIo.closeSync(to)), size, () => fileIo.copyFile(from, to.fd));
+  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+  await filled(outOf(uri, to), size, () => fileIo.copyFile(from, to.fd));
 }

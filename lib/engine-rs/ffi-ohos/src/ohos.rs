@@ -1323,13 +1323,18 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn broke_off(&mut self, rest: String, whole: bool) {
-        self.inner.broke_off(&rest, whole);
+    pub fn broke_off(&mut self, rest: String) {
+        self.inner.broke_off(&rest);
     }
 
     #[napi(catch_unwind)]
-    pub fn drop_broken(&mut self) {
-        self.inner.drop_broken();
+    pub fn changed_past(&mut self) {
+        self.inner.changed_past();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn drop_broken(&mut self, text: String) {
+        self.inner.drop_broken(&text);
     }
 
     #[napi(catch_unwind)]
@@ -1368,8 +1373,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn wrote_past(&mut self, text: String) {
-        self.inner.wrote_past(&text);
+    pub fn wrote_past(&mut self, text: String, over: i32) {
+        self.inner.wrote_past(&text, over);
     }
 
     #[napi(catch_unwind)]

@@ -575,10 +575,12 @@ export class Editing {
   /** The text before the cursor is to be read before the next text is written, for checkRead. */
   checkAsks(): boolean;
   checkRead(before: string | null): void;
-  /** IME Kit threw at a write, rest of its text not in: the whole of it, or a part was made. */
-  brokeOff(rest: string, whole: boolean): void;
-  /** What was broken off is offered elsewhere. */
-  dropBroken(): void;
+  /** IME Kit threw at a write, rest of its text not said to be in. */
+  brokeOff(rest: string): void;
+  /** Return, a command or the app may have changed the field: what waits is not judged. */
+  changedPast(): void;
+  /** text, the last thrown at, is offered elsewhere. */
+  dropBroken(text: string): void;
   /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
   waitLeft(): number;
   judge(before: string | null, cursor: number | null): void;
@@ -590,8 +592,8 @@ export class Editing {
   /** It was asked for while another write was waited for: writeKept now. */
   keptDue(): boolean;
   writeKept(before: string | null): FieldEdit[];
-  /** text was written by edits not made here. */
-  wrotePast(text: string): void;
+  /** text was written by edits not made here, in the place of [over] units before the cursor. */
+  wrotePast(text: string, over: number): void;
   /** The field's enter key type; null for none: a new line. */
   enter(action: number | null): FieldEdit[];
   /** The field tells its selection: true where the user or the app moved it, not an edit made here. */

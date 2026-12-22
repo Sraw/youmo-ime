@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { filled, OutFile, SHORT, writeWhole } from '../main/ets/common/Files';
+import { filled, NO_ROOM, OLD_GONE, OutFile, SHORT, UNSURE, writeWhole } from '../main/ets/common/Files';
 
 class Failure extends Error {
   readonly code: number;
@@ -18,6 +18,8 @@ class Disk {
   readonly most: number;
   // what sync throws: 0 none
   sync: number = 0;
+  // what its disk says is left: -1 it cannot tell
+  free: number = -1;
 
   constructor(room: number, most: number = 1 << 30) {
     this.room = room;
@@ -32,6 +34,7 @@ class Disk {
 
   out(): OutFile {
     return {
+      free: () => this.free,
       sync: () => {
         if (this.sync !== 0) {
           throw new Failure(this.sync);
@@ -72,24 +75,43 @@ export default function filesTest() {
       expect(disk.closed).assertEqual(1);
     });
 
-    it('one cut short is said to have failed and is left empty', 0, async () => {
-      const full = new Disk(300 * 1024);
-      const said = [await saved(full)];
-      const late = new Disk(1 << 30);
-      late.sync = 13900025;
-      said.push(await saved(late));
-      // a provider that takes all and has less, as a copy into one may
-      const less = new Disk(1 << 30);
-      try {
-        await filled(less.out(), bytes.length, async () => {
-          less.write(bytes.buffer.slice(0, 1000) as ArrayBuffer);
-        });
-        said.push('saved');
-      } catch (e) {
-        said.push((e as Error).message);
+    it('one cut short is said to have failed, and whether what it was written over is gone', 0, async () => {
+      const rows: string[] = [];
+      for (const old of [[], [1, 2]]) {
+        const full = new Disk(300 * 1024);
+        full.bytes = old.slice();
+        rows.push(`${await saved(full)} ${full.bytes.length} ${full.closed}`);
+        const late = new Disk(1 << 30);
+        late.sync = 13900025;
+        late.bytes = old.slice();
+        rows.push(`${await saved(late)} ${late.bytes.length} ${late.closed}`);
       }
-      expect(said.join()).assertEqual([SHORT, SHORT, SHORT].join());
-      expect([full, late, less].map((d: Disk) => `${d.bytes.length} ${d.closed}`).join()).assertEqual('0 1,0 1,0 1');
+      expect(rows.join()).assertEqual([`${SHORT} ${300 * 1024} 1`, `${SHORT} ${bytes.length} 1`,
+        `${SHORT}${OLD_GONE} ${300 * 1024} 1`, `${SHORT}${OLD_GONE} ${bytes.length} 1`].join());
+    });
+
+    it('with no room for it the old file is not touched; the old one makes room', 0, async () => {
+      const disk = new Disk(1 << 30);
+      disk.bytes = [1, 2];
+      disk.free = bytes.length - 3;
+      expect(await saved(disk)).assertEqual(NO_ROOM);
+      expect(`${disk.bytes.join()} ${disk.closed}`).assertEqual('1,2 1');
+      disk.free = bytes.length - 2;
+      expect(await saved(disk)).assertEqual('saved');
+    });
+
+    it('a size told late empties nothing', 0, async () => {
+      const cloud = new Disk(1 << 30);
+      const out = cloud.out();
+      out.size = () => 0;
+      let said = '';
+      try {
+        await filled(out, bytes.length, async () => writeWhole((p: ArrayBuffer) => cloud.write(p), bytes));
+      } catch (e) {
+        said = (e as Error).message;
+      }
+      expect(said).assertEqual(UNSURE);
+      expect(cloud.bytes.length).assertEqual(bytes.length);
     });
   });
 }

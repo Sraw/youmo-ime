@@ -3,6 +3,7 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
+import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
 import { choose, TOOLBAR } from '../../../main/ets/ime/Toolbar';
@@ -213,6 +214,40 @@ export default function typingHarnessTest() {
         expect(late).assertEqual('');
       }));
     // @Uat("HW-70")
+    it('whatIsWrittenIsOfferedInTheNextBoxNotPutIn', 0, async () => harnessCase('TypingHarness/whatIsWrittenIsOfferedInTheNextBoxNotPutIn',
+      async () => {
+        // [away] with 一 written and not yet put in; what the next box offers, and what the first has
+        const left = async (first: FakeField, away: (h: KeyboardHarness, first: FakeField) => void): Promise<string> => {
+          const h = await KeyboardHarness.typing(first);
+          first.insertTextSync('甲');
+          h.settle();
+          if (!Typing.shown.handwriting) {
+            Typing.flipHandwriting();
+          }
+          const ink = Typing.ink as Ink;
+          ink.down(80, 150);
+          ink.moved([140, 150, 200, 150, 260, 150, 320, 150]);
+          ink.up();
+          await h.until(() => Typing.composing(), 10000);
+          away(h, first);
+          const next = new FakeField();
+          h.switchField(next);
+          const said = `${Typing.shown.said}|${first.text}|${next.text}`;
+          h.close();
+          return said;
+        };
+        const rows = [
+          await left(new FakeField(), () => {}),
+          await left(new FakeField(), (h: KeyboardHarness) => h.hide()),
+          await left(new FakeField(), (h: KeyboardHarness, first: FakeField) => {
+            first.inserts = 'throws';
+            h.hide();
+          }),
+          await left(new FakeField(), (h: KeyboardHarness) =>
+            h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
+        expect(rows.join()).assertEqual('刚才没上屏的：一|甲|,|甲一|,刚才没上屏的：一|甲|,|甲|');
+      }));
+    // @Uat("HW-70")
     it('whatWasLeftIsOfferedInItsOrderTillPutInOnce', 0, async () => harnessCase('TypingHarness/whatWasLeftIsOfferedInItsOrderTillPutInOnce',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
@@ -263,6 +298,88 @@ export default function typingHarnessTest() {
           goes(() => h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
         h.close();
         left.forEach((l: string) => expect(l).assertEqual('刚才没上屏的：写的|'));
+      }));
+    // @Uat("LC-60")
+    it('aThrowThatWentInIsNotOfferedAfterMoreIsTyped', 0, async () => harnessCase('TypingHarness/aThrowThatWentInIsNotOfferedAfterMoreIsTyped',
+      async () => {
+        // 你 throws and [way], then [next]; the notice and the text after
+        const rows: string[] = [];
+        const nexts = [() => Typing.text('好'), () => Typing.key('enter'), () => Typing.moveCursor(false, -1)];
+        for (const way of ['throws-in', 'throws'] as ('throws-in' | 'throws')[]) {
+          for (const next of nexts) {
+            const field = new FakeField();
+            const h = await KeyboardHarness.typing(field);
+            field.insertTextSync('甲');
+            h.settle();
+            field.inserts = way;
+            Typing.text('你');
+            field.inserts = 'made';
+            h.clock.advance(300);
+            next();
+            h.settle();
+            h.clock.advance(3000);
+            rows.push(`${field.text.trim()}${Typing.shown.kept}`);
+            h.close();
+          }
+        }
+        expect(rows.join()).assertEqual('甲你好,甲你,甲你,甲好没写进去：你，点一下输入框,甲,甲');
+      }));
+    // @Uat("LC-60")
+    it('twoPiecesTakenLateGoOneAtATime', 0, async () => harnessCase('TypingHarness/twoPiecesTakenLateGoOneAtATime',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        field.insertTextSync('甲');
+        h.settle();
+        field.inserts = 'late';
+        for (const text of ['你', '好']) {
+          Typing.text(text);
+          h.clock.advance(900);
+        }
+        const kept = [Typing.shown.kept];
+        for (let i = 0; i < 2; i++) {
+          field.catchUp(1);
+          h.settle();
+          kept.push(Typing.shown.kept);
+        }
+        Typing.writeKept();
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(kept.join()).assertEqual('没写进去：你好，点一下输入框,没写进去：好，点一下输入框,');
+        expect(text).assertEqual('甲你好');
+      }));
+    // @Uat("LC-60")
+    it('aFieldThatCannotBeReadIsGivenNoCopies', 0, async () => harnessCase('TypingHarness/aFieldThatCannotBeReadIsGivenNoCopies',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        field.insertTextSync('甲');
+        h.settle();
+        field.inserts = 'throws';
+        Typing.text('你');
+        h.clock.advance(900);
+        field.inserts = 'late';
+        field.readable = false;
+        for (let i = 0; i < 3; i++) {
+          Typing.writeKept();
+          h.clock.advance(900);
+        }
+        const asked = field.calls.filter((c: string) => c === 'insert 你').length;
+        field.readable = true;
+        field.catchUp();
+        Typing.writeKept();
+        h.settle();
+        const text = field.text;
+        // away with a write waited for: no timer goes on by itself
+        field.inserts = 'throws';
+        Typing.text('好');
+        Typing.resized();
+        ImeEvents.inputStop();
+        h.clock.advance(5000);
+        h.close();
+        expect(asked).assertEqual(1);
+        expect(text).assertEqual('甲你');
       }));
     // @Uat("LC-60")
     it('whatAFieldDoesNotTakeIsKeptAndPutInOnce', 0, async () => harnessCase('TypingHarness/whatAFieldDoesNotTakeIsKeptAndPutInOnce',
@@ -344,12 +461,19 @@ export default function typingHarnessTest() {
       field.insertTextSync('今天开会');
       field.selectByRangeSync({ start: 0, end: 2 });
       h.settle();
+      // a slow app: it still copies what is selected
+      let answer = (): void => {};
+      field.extended = new Promise<void>((done: () => void) => answer = done);
       Typing.copyOut();
-      h.clock.advance(200);
+      h.clock.advance(1000);
+      const slow = `${field.start} ${field.end}`;
+      answer();
+      await h.until(() => field.start === field.end, 1000);
       h.settle();
       Typing.text('，');
       const text = field.text;
       h.close();
+      expect(slow).assertEqual('0 2');
       expect(text).assertEqual('今天，开会');
     }));
     // @Uat("VO-82")
