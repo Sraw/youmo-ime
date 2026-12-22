@@ -9,6 +9,7 @@ use youmo_board::glide::Ways;
 use youmo_board::key_lists::{self, ItemMark};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, now_of};
+use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::popup_editor::{self, PopupEditor};
 use youmo_board::scroll_list_store;
 use youmo_board::shortcut::{self, KeyCommand, MAX_TEXT, clip};
@@ -116,6 +117,18 @@ pub struct SwipeItem {
     pub text: String,
     pub command: String,
     pub mark: String,
+}
+
+/// The long press being edited where it pops up, in px of the page: `rows` from the bottom, each place's item, -1 empty;
+/// each item's row from the top and its place in it from the left, from 1.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeMenuGrid {
+    pub left: i32,
+    pub top: i32,
+    pub rows: Vec<Vec<i32>>,
+    pub item_rows: Vec<u32>,
+    pub item_places: Vec<u32>,
 }
 
 /// The open editor: `first` and `selected` indexes, -1 for none; which buttons act.
@@ -317,7 +330,7 @@ fn shown_code(code: &str) -> String {
 }
 
 struct Editing {
-    editor: PopupEditor,
+    editor: ListEditing,
     /// A key's long press: its id, how it started and its default.
     key: Option<(KeyId, KeyEdit, Option<DefaultList>)>,
     /// A scroll list's id.
@@ -551,9 +564,9 @@ impl SwipeDoor {
             } else if let Some(mut r) = self.resolver(board) {
                 let start = r.edit(id);
                 off = start.user.as_ref().is_some_and(|u| u.off);
-                let marks = start.user.as_ref().map(|u| u.marks.clone()).unwrap_or_default();
-                let editor = PopupEditor::new(&start.items, start.first.as_deref(), &marks, key_lists::MAX_ITEMS);
                 let default = r.default_of(id, false);
+                let editor =
+                    ListEditing::Menu(Box::new(MenuEditor::new(&start, default.as_ref(), key_lists::MAX_ITEMS)));
                 self.editing = Some(Editing { editor, key: Some((id.clone(), start, default)), scroll: None });
                 list = "edit";
             }
@@ -577,7 +590,7 @@ impl SwipeDoor {
             return false;
         }
         let (items, marks) = scroll_list_store::editing(&self.page.scroll_items(id));
-        let editor = PopupEditor::new(&items, None, &marks, scroll_list_store::MAX_ITEMS);
+        let editor = ListEditing::Scroll(PopupEditor::new(&items, None, &marks, scroll_list_store::MAX_ITEMS));
         self.editing = Some(Editing { editor, key: None, scroll: Some(id.into()) });
         true
     }
@@ -588,16 +601,17 @@ impl SwipeDoor {
 
     pub fn editor_state(&self) -> Option<SwipeEditorState> {
         let e = self.editing.as_ref()?;
-        let ed = &e.editor;
+        let ed = e.editor.editor();
+        let can = |toward| ed.selected().is_some_and(|at| e.editor.can_step(at, toward));
         let scroll = e.scroll.as_deref();
         let index = |i: Option<usize>| i.map_or(-1, |i| i as i32);
         Some(SwipeEditorState {
             items: ed.items().iter().map(|t| item_of_editor(t, ed.mark(t))).collect(),
             first: index(ed.first().and_then(|f| ed.items().iter().position(|t| t == f))),
             selected: index(ed.selected()),
-            can_make_first: scroll.is_none() && ed.can_make_first(),
-            can_left: ed.can_move_left(),
-            can_right: ed.can_move_right(),
+            can_make_first: e.editor.can_make_first(),
+            can_left: can(Toward::Left),
+            can_right: can(Toward::Right),
             can_delete: ed.selected().is_some(),
             can_variables: scroll.is_none() && ed.can_mark(ItemMark::Variables, &CONVERTIBLE),
             can_as_is: scroll.is_none_or(scroll_list_store::keeps_as_is) && ed.can_mark(ItemMark::AsIs, &CONVERTIBLE),
@@ -605,7 +619,7 @@ impl SwipeDoor {
         })
     }
 
-    fn editor(&mut self) -> Option<&mut PopupEditor> {
+    fn editor(&mut self) -> Option<&mut ListEditing> {
         self.editing.as_mut().map(|e| &mut e.editor)
     }
 
@@ -621,21 +635,33 @@ impl SwipeDoor {
         }
     }
 
-    /// 左移 (-1) and 右移 (1) of the selected item.
-    pub fn editor_move(&mut self, by: i32) {
-        if let Some(e) = self.editor()
-            && let Some(at) = e.selected()
-            && let Some(to) = at.checked_add_signed(by as isize)
-        {
-            e.shift(at, to);
-        }
+    /// The item changes places with the one next to it `toward` `left`, `right`, `up` or `down`; false where it cannot.
+    pub fn editor_step(&mut self, item: u32, toward: &str) -> bool {
+        toward_of(toward).is_some_and(|t| self.editor().is_some_and(|e| e.step(item as usize, t)))
     }
 
-    /// An item dragged from `from` and let go on `to`.
-    pub fn editor_move_to(&mut self, from: u32, to: u32) {
-        if let Some(e) = self.editor() {
-            e.shift(from as usize, to as usize);
-        }
+    pub fn editor_can_step(&self, item: u32, toward: &str) -> bool {
+        toward_of(toward).is_some_and(|t| self.editing.as_ref().is_some_and(|e| e.editor.can_step(item as usize, t)))
+    }
+
+    /// An item dragged from `from` and let go on `to`; false where the two cannot change places.
+    pub fn editor_drop(&mut self, from: u32, to: u32) -> bool {
+        self.editor().is_some_and(|e| e.drop_on(from as usize, to as usize))
+    }
+
+    /// How many columns the long press being edited pops up in over `key`, to size its keys by; 0 for none.
+    pub fn menu_columns(&mut self, key: &MenuKey) -> u32 {
+        self.editor().and_then(ListEditing::menu).map_or(0, |m| m.columns(key) as u32)
+    }
+
+    /// The long press being edited as it pops up over `key`, its keys so wide; [editor_state] after it: a list just added
+    /// to or deleted from is put in the order that keeps what was seen.
+    pub fn menu_place(&mut self, key: MenuKey, key_width: i32) -> Option<SwipeMenuGrid> {
+        let menu = self.editor()?.menu()?;
+        let grid = menu.place(key, key_width);
+        let spots = (0..menu.editor().items().len()).filter_map(|i| grid.spot(i));
+        let (item_rows, item_places) = spots.map(|s| (s.row as u32, s.place as u32)).unzip();
+        Some(SwipeMenuGrid { left: grid.left, top: grid.top, rows: grid.rows, item_rows, item_places })
     }
 
     pub fn editor_delete(&mut self) {
@@ -687,7 +713,7 @@ impl SwipeDoor {
             e.key.as_ref().map(|(id, start, default)| LongPress {
                 id: id.clone(),
                 start,
-                editor: &e.editor,
+                editor: e.editor.editor(),
                 default: default.as_ref(),
             })
         });
@@ -704,7 +730,7 @@ impl SwipeDoor {
     /// The scroll list editor's OK: false where the list is empty (OK is not offered) or a later version's.
     pub fn save_scroll(&mut self) -> bool {
         let Some(Editing { editor, scroll: Some(id), .. }) = self.editing.take() else { return false };
-        self.page.save_scroll(&id, &editor)
+        self.page.save_scroll(&id, editor.editor())
     }
 
     pub fn reset_scroll(&mut self, id: &str) -> bool {
@@ -829,6 +855,16 @@ impl SwipeDoor {
 
 fn refs(keys: &[String]) -> Vec<&str> {
     keys.iter().map(String::as_str).collect()
+}
+
+fn toward_of(name: &str) -> Option<Toward> {
+    match name {
+        "left" => Some(Toward::Left),
+        "right" => Some(Toward::Right),
+        "up" => Some(Toward::Up),
+        "down" => Some(Toward::Down),
+        _ => None,
+    }
 }
 
 fn mark_of(mark: &str) -> Option<ItemMark> {

@@ -383,9 +383,7 @@ impl KeyResolver {
             _ => first_text.and_then(|f| items.iter().find(|i| i.text == f.text)).cloned(),
         };
         let focus = first.as_ref().and_then(|f| position(&items, f)).unwrap_or(0);
-        // the row: the default row's leading items, or a single ASCII letter or digit; none (-1), all as symbols
-        let in_the_row = |i: &&Item| row.iter().any(|r| r.text == i.text) || is_own(&i.text);
-        let in_row = if row.is_empty() { 0 } else { items.iter().take_while(in_the_row).count() };
+        let in_row = leading_row(&row, items.iter().map(|i| i.text.as_str()));
         let own = match in_row {
             0 => -1,
             _ if first.is_some() && focus < in_row => focus as i32,
@@ -465,6 +463,17 @@ fn position(items: &[Item], item: &Item) -> Option<usize> {
 fn single(text: &str) -> Option<char> {
     let mut chars = text.chars();
     chars.next().filter(|c| c.len_utf16() == 1 && chars.next().is_none())
+}
+
+/// How many of a user's `items` make the row under the finger: the default `row`'s leading items, or a single ASCII letter
+/// or digit; none, all as symbols.
+pub(crate) fn leading_row<'a>(row: &[Item], items: impl Iterator<Item = &'a str>) -> usize {
+    if row.is_empty() { 0 } else { items.take_while(|t| in_row(row, t)).count() }
+}
+
+/// An item that stands in the row where it leads the list.
+pub(crate) fn in_row(row: &[Item], text: &str) -> bool {
+    row.iter().any(|r| r.text == text) || is_own(text)
 }
 
 fn is_own(text: &str) -> bool {

@@ -4,13 +4,19 @@
 
 use jni_sys::{JNIEnv, jboolean, jclass, jint, jlong};
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::ffi::c_void;
 use youmo_board::emoji_tones;
+use youmo_board::key_lists::{ItemMark, UserList};
+use youmo_board::key_resolver::KeyEdit;
+use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::notice_place::Frame;
 use youmo_board::picker::{self, EmojiSearchQuery, Outcome, PickerSections, RecentItems, SymbolPanel};
+use youmo_board::popup_editor::PopupEditor;
 use youmo_board::popup_focus::PopupFocus;
 use youmo_board::popup_layout::{self as popup, FixedMenu, Placed, PopupKeysLayout, PopupKeysSize, PopupMenuLayout};
 use youmo_board::preview_label;
+use youmo_scene::keys::{Commit, DefaultList, Item};
 
 use crate::jni_door::method;
 use crate::policy_door::{In, Out};
@@ -87,6 +93,39 @@ impl In<'_> {
         Frame { left: side(), top: side(), right: side(), bottom: side() }
     }
 
+    fn item_mark(&mut self) -> Option<ItemMark> {
+        match self.number() {
+            0 => Some(ItemMark::Variables),
+            1 => Some(ItemMark::AsIs),
+            _ => None,
+        }
+    }
+
+    // RustListEditor's: the texts are all the layout asks of a default's items
+    fn list_editing(&mut self) -> ListEditing {
+        let (items, first, max) = (self.texts(), self.maybe(), self.number() as usize);
+        let marks: Vec<(String, ItemMark)> =
+            self.many(|i| (i.text(), i.item_mark())).into_iter().filter_map(|(t, m)| Some((t, m?))).collect();
+        if !self.flag() {
+            return ListEditing::Scroll(PopupEditor::new(&items, first.as_deref(), &marks, max));
+        }
+        let own = self.flag();
+        let item = |text| Item { text, commit: Commit::AsKey };
+        let default = self.flag().then(|| {
+            let row = self.texts().into_iter().map(item).collect();
+            let symbols = self.texts().into_iter().map(item).collect();
+            DefaultList::new(row, symbols, self.maybe().map(item))
+        });
+        let user = own.then(|| UserList { marks, ..Default::default() });
+        ListEditing::Menu(Box::new(MenuEditor::new(&KeyEdit { items, first, user }, default.as_ref(), max)))
+    }
+
+    fn menu_key(&mut self) -> MenuKey {
+        let (outer, trigger) = (self.frame(), self.frame());
+        let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
+        MenuKey { outer, trigger, size }
+    }
+
     fn popup_keys(&mut self) -> PopupKeysLayout {
         let (outer, trigger) = (self.frame(), self.frame());
         let size = PopupKeysSize { key_height: self.number() as i32, lift: self.number() as i32 };
@@ -99,6 +138,82 @@ pub(crate) enum Kept {
     Popup(Placed, PopupFocus),
     Search(EmojiSearchQuery),
     Symbols(SymbolPanel),
+    List(ListEditing),
+}
+
+const TOWARD: [Toward; 4] = [Toward::Left, Toward::Right, Toward::Up, Toward::Down];
+
+/// RustListEditor's calls; each answers its own, then the list as it is after.
+fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    let o = match op {
+        1 => {
+            list.tap(i.number() as usize);
+            o
+        }
+        2 => {
+            list.make_first();
+            o
+        }
+        3 => {
+            let (item, toward) = (i.number() as usize, TOWARD[i.number() as usize]);
+            o.flag(list.step(item, toward))
+        }
+        4 => o.flag(list.drop_on(i.number() as usize, i.number() as usize)),
+        5 => {
+            list.delete();
+            o
+        }
+        6 => {
+            let (text, mark) = (i.text(), i.item_mark());
+            let keys: HashSet<String> = i.texts().into_iter().collect();
+            o.flag(list.add(&text, mark, &keys))
+        }
+        7 => {
+            if let Some(mark) = i.item_mark() {
+                list.toggle(mark);
+            }
+            o
+        }
+        8 => {
+            let mark = i.item_mark();
+            let keys: HashSet<String> = i.texts().into_iter().collect();
+            return o.flag(mark.is_some_and(|m| list.editor().can_mark(m, &keys)));
+        }
+        9 => {
+            let key = i.menu_key();
+            return o.number(list.menu().map_or(1, |m| m.columns(&key)) as i32);
+        }
+        10 => {
+            let (key, width) = (i.menu_key(), i.number() as i32);
+            let Some(grid) = list.menu().map(|m| m.place(key, width)) else { return o };
+            let o = o.number(grid.left).number(grid.top).number(grid.start.0 as i32).number(grid.start.1 as i32);
+            let o = o
+                .number(grid.rows.len() as i32)
+                .all(&grid.rows, |o, row| o.number(row.len() as i32).all(row, |o, slot| o.number(*slot)));
+            // each item's row and place, as read
+            let count = list.editor().items().len();
+            o.number(count as i32).all(0..count, |o, item| {
+                let spot = grid.spot(item);
+                o.number(spot.map_or(0, |s| s.row) as i32).number(spot.map_or(0, |s| s.place) as i32)
+            })
+        }
+        11 => {
+            let item = i.number() as usize;
+            return o.all(TOWARD, |o, toward| o.flag(list.can_step(item, toward)));
+        }
+        _ => o,
+    };
+    let e = list.editor();
+    let index = |at: Option<usize>| at.map_or(-1, |at| at as i32);
+    let o = o.number(e.items().len() as i32).all(e.items(), |o, item| {
+        let mark = e.mark(item).map_or(-1, |m| if m == ItemMark::Variables { 0 } else { 1 });
+        o.text(item).number(mark)
+    });
+    o.number(index(e.selected()))
+        .maybe(e.first())
+        .flag(list.can_make_first())
+        .all([Toward::Left, Toward::Right], |o, t| o.flag(e.selected().is_some_and(|s| list.can_step(s, t))))
 }
 
 impl Kept {
@@ -124,6 +239,7 @@ impl Kept {
                 Self::Popup(placed, focus)
             }
             42 => Self::Search(EmojiSearchQuery::default()),
+            44 => Self::List(i.list_editing()),
             _ => {
                 let (categories, first) = (i.number() as usize, i.number() as usize);
                 Self::Symbols(SymbolPanel::new(categories, first, usize::try_from(i.number()).ok()))
@@ -152,6 +268,7 @@ impl Kept {
                 o.number(outcome as i32).text(q.text())
             }
             Self::Symbols(_) => o,
+            Self::List(list) => edited(list, op, i),
         }
     }
 
@@ -170,7 +287,7 @@ impl Kept {
                 }
                 panel.selected() as i64
             }
-            Self::Search(_) => 0,
+            Self::Search(_) | Self::List(_) => 0,
         }
     }
 }
