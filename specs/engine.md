@@ -1339,7 +1339,8 @@ behind it; double space is a full stop. Inside an address in a plain text field 
 run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
 128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
 no space after, the session's own space before it taken back, none before a glide after it; its
-words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
+words are neither corrected nor learned; nor is the rest of a word gone on with after its space was deleted or the
+cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as

@@ -20,12 +20,18 @@
 - **预期**：框里是「don't 」。
 - **JVM**：`EnglishUatTest.theApostropheAdded`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### EN-45 [P1] 接着已经上屏的半个词往下打：照打的上屏，不当成另一个词改
+- **前提**：B0-英文。
+- **操作**：点 i n f o r m，点空格，点一次 ⌫（删掉自动加的空格），点 a t i o n，点空格；清空，打 tax 空格，⌫，点 i，点空格；清空，打 inform 空格 hello 空格，点到 inform 后面，点 a t i o n，点空格。看 **英文词库**。
+- **预期**：依次是「information 」「taxi 」「information hello 」，没有「informaction」「taxI」；英文词库里没有「ation」。
+- **JVM**：Rust `the_rest_of_a_word_finished_after_it_was_put_in_stays_as_typed`、`a_word_after_one_enter_put_in_is_corrected_with_nothing_told_between`（回车以后的词照常改正）；设备上不跑。
+
 ### EN-04 [P0] 改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
 <!-- learning: U-31 D11 C13 -->
 - **前提**：B0-英文。
-- **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格。
-- **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」。
-- **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）；设备上不跑。
+- **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格；马上点 ⌫，再点三次 ⌫ 删光，打 a d n 点空格。
+- **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」；删光后打的 adn 照常改成「and 」，英文词库里没有「adn」。
+- **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）、Rust `only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_not`（删光后打的另一个词）；设备上不跑。
 
 ### EN-06 [P1] 打标点时空格移到标点后面
 - **前提**：B0-英文。

@@ -46,6 +46,7 @@ const EDGE_CHARS: usize = 128;
 const SPACE: u16 = b' ' as u16;
 const APOSTROPHE: u16 = b'\'' as u16;
 const HYPHEN: u16 = b'-' as u16;
+const RIGHT_QUOTE: u16 = 0x2019;
 
 fn among(set: &str, c: u16) -> bool {
     set.encode_utf16().any(|x| x == c)
@@ -126,14 +127,8 @@ fn capital_i(s: &[u16]) -> Text {
 }
 
 /// `howOf`.
-fn how_of(word: &[u16], typed: &[u16], keep_typed: bool) -> i32 {
-    if keep_typed && word == typed {
-        EnCommit::REVERTED
-    } else if word != typed {
-        EnCommit::AUTOCORRECTED
-    } else {
-        EnCommit::TYPED
-    }
+fn how_of(word: &[u16], typed: &[u16]) -> i32 {
+    if word != typed { EnCommit::AUTOCORRECTED } else { EnCommit::TYPED }
 }
 
 /// `inAddress`: a plain text field holding an email or web address: its dots are the address's, with no space or
@@ -142,6 +137,15 @@ fn in_address(before: &[u16]) -> bool {
     let from = before.iter().rposition(|&c| is_whitespace(c) || c > b'~' as u16).map_or(0, |i| i + 1);
     let run = String::from_utf16_lossy(&lowercase(&before[from..]));
     run.contains('@') || run.contains("://") || run == "www" || run.starts_with("www.")
+}
+
+/// Whether [before] ends in a word's part: a letter, or an apostrophe after one.
+fn inside_word(before: &[u16]) -> bool {
+    match before {
+        [.., c, q] if *q == APOSTROPHE || *q == RIGHT_QUOTE => is_ascii_letter(*c),
+        [.., c] => is_ascii_letter(*c),
+        [] => false,
+    }
 }
 
 /// `quoteOpenIn`: the last quote not inside a word (don't) opens after a space, bracket or the field start, closes
@@ -405,9 +409,10 @@ pub struct EnglishSession<'d> {
     pager: Pager,
     correction: Option<Text>,
     corrected: Option<Corrected>,
-    keep_typed: bool,
-    // a taken-back correction already learned this word: not again on commit
+    // the word a correction taken back gave back: kept as typed while it is that, learned already
     reverted: Option<Text>,
+    // the input goes on with a word before the cursor (inform, then ation): neither corrected nor learned
+    tail: bool,
     corrections: Corrections,
     recalled: Option<Recalled>,
     // what this session committed last while the cursor stayed after it: a trailing space is its own to take back
@@ -473,8 +478,8 @@ impl<'d> EnglishSession<'d> {
             pager: Pager::new(parts.page_size),
             correction: None,
             corrected: None,
-            keep_typed: false,
             reverted: None,
+            tail: false,
             corrections: Corrections::default(),
             recalled: None,
             last: Text::new(),
@@ -630,8 +635,13 @@ impl<'d> EnglishSession<'d> {
         let made = cat(&word, &[SPACE]);
         self.last = made.clone();
         self.wrote(&made);
-        self.glided =
-            Some(Glided { committed: made.clone(), words: words.clone(), lead: space.clone(), edge: before, seqs });
+        self.glided = Some(Glided {
+            committed: made.clone(),
+            words: words.clone(),
+            lead: space.clone(),
+            edge: before,
+            seqs,
+        });
         self.set(words);
         self.pager.reset();
         self.snapshot(cat(&cat(&ended, &space), &made), true, 0)
@@ -770,7 +780,7 @@ impl<'d> EnglishSession<'d> {
     fn blockable(&self, index: i32) -> bool {
         let Some(word) = get(&self.candidates, index) else { return false };
         let as_typed = if self.nine_keyed() {
-            !self.input.keys().iter().any(|&c| is_nine_digit(c)) && *word == capital_i(self.input.keys())
+            !self.input.keys().iter().any(|&c| is_nine_digit(c)) && *word == self.own_i(self.input.keys())
         } else {
             *word == self.typed_word()
         };
@@ -829,6 +839,13 @@ impl<'d> EnglishSession<'d> {
         self.shown()
     }
 
+    // [last] still there with no pick to type after: Enter or an arrow put it in, and the cursor is no more behind it
+    fn begin(&mut self) {
+        self.set(Vec::new());
+        self.pinned = false;
+        self.tail = inside_word(&self.edge) && (self.last.is_empty() || self.picked_bare);
+    }
+
     fn nine_key(&mut self, digit: u16, upper: bool, touch: Option<Touch>) -> Snapshot {
         let letter = is_ascii_letter(digit);
         if !letter && (!is_nine_digit(digit) || self.nine_keys.letters(digit).is_empty()) {
@@ -836,8 +853,7 @@ impl<'d> EnglishSession<'d> {
         }
         self.corrected = None;
         if self.input.is_empty() {
-            self.set(Vec::new());
-            self.pinned = false;
+            self.begin();
         }
         self.pinned = self.pinned || letter;
         self.input.append(digit, upper, touch);
@@ -850,8 +866,7 @@ impl<'d> EnglishSession<'d> {
         self.corrected = None;
         if self.reads(c) {
             if self.input.is_empty() {
-                self.set(Vec::new());
-                self.pinned = false;
+                self.begin();
             }
             self.input.insert(self.cursor, c, touch);
             self.cursor += 1;
@@ -1008,7 +1023,6 @@ impl<'d> EnglishSession<'d> {
         self.reverted = Some(typed.clone());
         self.input.set(&typed);
         self.cursor = self.input.len();
-        self.keep_typed = true;
         self.read();
         self.snapshot(Text::new(), true, undo.committed.len() as i32)
     }
@@ -1048,7 +1062,7 @@ impl<'d> EnglishSession<'d> {
 
     fn commit(&mut self, text: &[u16], space: bool, typed: &[u16], how: Option<i32>, learned: bool) -> Snapshot {
         self.picked_bare = false;
-        let how = how.unwrap_or_else(|| how_of(text, typed, self.keep_typed));
+        let how = how.unwrap_or_else(|| how_of(text, typed));
         let committed = if space { cat(text, &[SPACE]) } else { text.to_vec() };
         let lead = Corrections::lead(&self.recent, self.cleared_at, self.known && !self.cut);
         let seqs =
@@ -1072,11 +1086,7 @@ impl<'d> EnglishSession<'d> {
     }
 
     fn learn_typed(&mut self, word: &[u16], typed: &[u16]) -> Vec<i64> {
-        if self.reverted.as_deref() == Some(word) {
-            Vec::new()
-        } else {
-            self.learn(word, typed, how_of(word, typed, self.keep_typed))
-        }
+        if self.reverted.as_deref() == Some(word) { Vec::new() } else { self.learn(word, typed, how_of(word, typed)) }
     }
 
     // nothing to pick past the page: the key (space, a digit) is the app's
@@ -1100,8 +1110,8 @@ impl<'d> EnglishSession<'d> {
         self.set(Vec::new());
         self.pager.reset();
         self.correction = None;
-        self.keep_typed = false;
         self.reverted = None;
+        self.tail = false;
         self.pinned = false;
     }
 
@@ -1119,7 +1129,7 @@ impl<'d> EnglishSession<'d> {
     /// `learn`: each word of [text] (alot as a lot) after the one before; a non-word breaks the run, as in the
     /// pages. The commits, for undo.
     fn learn(&mut self, text: &[u16], typed: &[u16], how: i32) -> Vec<i64> {
-        if !self.learning || self.guessed() || in_address(&cat(&self.edge, text)) {
+        if !self.learning || self.tail || self.guessed() || in_address(&cat(&self.edge, text)) {
             return Vec::new();
         }
         let before = self.before();
@@ -1222,7 +1232,9 @@ impl<'d> EnglishSession<'d> {
         // each part of a hyphenated word is a word, which the data has none of: as typed
         let theirs = self.user.never_corrected(&typed) || self.user.never_corrected(&first_lower(&typed));
         // an address's words are not the dictionary's: me@qq.cn stays
-        let as_typed = self.keep_typed || theirs || typed.contains(&HYPHEN) || in_address(&cat(&self.edge, &typed));
+        let given_back = self.reverted.as_ref() == Some(&typed);
+        let as_typed =
+            given_back || self.tail || theirs || typed.contains(&HYPHEN) || in_address(&cat(&self.edge, &typed));
         self.correction = if as_typed {
             None
         } else {
@@ -1276,10 +1288,10 @@ impl<'d> EnglishSession<'d> {
         let input = self.input.keys();
         let words = NineKeyWords::<SessionScorer>::ordered(found, input)
             .into_iter()
-            .map(|w| NineKeyWords::<SessionScorer>::in_case(&capital_i(&w), input, &shifted));
+            .map(|w| NineKeyWords::<SessionScorer>::in_case(&self.nine_word(&w), input, &shifted));
         let mut list: Vec<Text> = Vec::new();
         if !input.iter().any(|&c| is_nine_digit(c)) {
-            list.push(capital_i(input));
+            list.push(self.own_i(input));
         }
         list.extend(words);
         let mut list = distinct(list);
@@ -1365,7 +1377,18 @@ impl<'d> EnglishSession<'d> {
             let shifted: Vec<bool> = (0..input.len()).map(|i| self.input.upper(i)).collect();
             return self.nine.as_ref().map_or_else(|| input.to_vec(), |n| n.first_letters(input, &shifted));
         }
-        capital_i(input)
+        self.own_i(input)
+    }
+
+    // i as I, but for a word's rest: taxi
+    fn own_i(&self, word: &[u16]) -> Text {
+        if self.tail { word.to_vec() } else { capital_i(word) }
+    }
+
+    // a word the nine keys found, before their Shifts
+    fn nine_word(&self, word: &[u16]) -> Text {
+        let small = first_lower(word);
+        if self.tail && capital_i(&small) != small { small } else { self.own_i(word) }
     }
 
     // I' at a sentence start is I'm's, not I'M's

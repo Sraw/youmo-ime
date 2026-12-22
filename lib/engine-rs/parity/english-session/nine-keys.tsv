@@ -1475,8 +1475,8 @@ c	lets	let's
 >context	mail me@ex	-	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >ninekey	4	0	-
-=		I	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	I	g	h	gvksdotsaj	ieamfnia
+=		i	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	i	g	h	gvksdotsaj	ieamfnia
 >ninekey	4	0	-
 =		hihp	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	hihp	iieo'd	ggyd	igiuw	hhuldefmtntd
@@ -2296,16 +2296,16 @@ c	icagtv	izkuhsgj	iwfjsxh	iumkdeasen
 >context	ufrreoiz bemwgtrrmah	y	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >ninekey	4	0	-0.17690173,-0.14296518,88.0,56.0|5,1.0,0.0,1.0,1.0|1,0.0,-1.0,1.0,1.0|7,0.0,1.0,1.0,1.0
-=		I	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	I	g	h	gvksdotsaj	ieamfnia
+=		i	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
+c	i	g	h	gvksdotsaj	ieamfnia
 >ninekey	5	0	-
 =		gj	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	gj	glae	I'll	glfufsefm	hjreqrvu
+c	gj	glae	i'll	glfufsefm	hjreqrvu
 >ninekey	5	0	-
-=		I'll	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	I'll	ill
+=		i'll	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	i'll	ill
 ?cand	0	20
-Q	I'll		
+Q	i'll		
 Q	ill		
 >ninekey	4	0	0.052362703,-0.2644362,88.0,56.0|5,1.0,0.0,1.0,1.0|1,0.0,-1.0,1.0,1.0|7,0.0,1.0,1.0,1.0
 =		gjjg	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
