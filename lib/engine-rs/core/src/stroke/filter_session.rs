@@ -659,8 +659,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.at(index).and_then(|k| self.session.looked_up(k))
     }
 
-    fn hints_codes(&self) -> bool {
-        self.filter.as_ref().is_some_and(|f| f.aux_on() && f.aux_mode() != StrokeMode::Head)
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        // a candidate's own hint is none of them
+        let f = self.filter.as_ref().filter(|f| !hint.is_empty() && u16s(&f.aux_hint(text)) == hint);
+        f.map_or_else(Vec::new, |f| f.aux_over(text).iter().map(|c| u16s(c)).collect())
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {

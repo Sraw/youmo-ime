@@ -2340,8 +2340,19 @@ fn an_aux_code_a_character_each_goes_on_past_a_pick() {
     t.key(Key::Char('b'), true).unwrap();
     let bc = t.key(Key::Char('c'), true).unwrap();
     let at = bc.candidates.iter().position(|c| *c == word).unwrap();
-    assert_eq!(bc.hints[at], format!("{y}bc"), "{bc:?}");
+    assert_eq!(bc.readings[at], ["", "bc"], "{bc:?}");
     assert!(bc.candidates.iter().all(|c| c.contains(&y)), "{bc:?}");
+    // 首字: every code of the first character over it, nothing over the next
+    let mut t = coded("aux-each-head", &format!("ab\n{x}=cd"), "bc");
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "haohao");
+    let on = filter(&mut t, FilterAct::Aux);
+    let at = on.candidates.iter().position(|c| *c == word).unwrap();
+    assert_eq!(
+        (&on.readings[at][..], on.hints.is_empty()),
+        (&["ab cd".to_string(), String::new()][..], true),
+        "{on:?}"
+    );
     // codes spelt as syllables are drawn as they are, not toned or in 注音
     let mut t = coded("aux-each-syllables", "ou", "la");
     for style in ["Off", "Pinyin", "Zhuyin"] {

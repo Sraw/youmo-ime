@@ -347,6 +347,7 @@ fn an_aux_code_keeps_the_first_characters_whose_code_starts_so_lone_characters_a
     assert_eq!(shown(&mut f, &mut l), ["镇", "镇定", "😊"]);
     assert!(!f.aux_letter(vec![b'a' as u16], 9), "past the longest code");
     assert_eq!(f.aux_hint(&strokes("镇定")), "jv");
+    assert_eq!(f.aux_over(&strokes("镇定")), ["jv", ""], "over its own character");
     assert_eq!(f.aux_hint(&strokes("zhen")), "");
 }
 
@@ -521,7 +522,7 @@ fn any_modes_aux_code_is_one_characters_and_its_hint_names_it() {
     assert_eq!(["镇定", "针对", "的", "对"].map(|t| f.aux_hint(&strokes(t))), ["jv bv", "jq -", "bd rd", ""]);
     aux_letters(&mut f, "abc,tuv");
     assert_eq!(shown(&mut f, &mut l), ["镇定"]);
-    assert_eq!((f.aux_hint(&strokes("镇定")).as_str(), f.shown().as_str()), ("定bv", "·bv"));
+    assert_eq!((f.aux_over(&strokes("镇定")), f.shown().as_str()), (vec!["".into(), "bv".into()], "·bv"));
     assert!(!f.aux_letter(vec![b'a' as u16], 9), "past the longest code");
     f.picked(1, 1);
     f.picks_stand(0);

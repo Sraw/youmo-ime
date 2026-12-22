@@ -145,9 +145,9 @@ pub trait Session {
         None
     }
 
-    /// Whether its hints are an aux code's, a character's each: letters, never pinyin (`la`, `ou`).
-    fn hints_codes(&self) -> bool {
-        false
+    /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
+    fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
+        Vec::new()
     }
 
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {

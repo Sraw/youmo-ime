@@ -19,7 +19,7 @@ use crate::learn::control::learning_op::{LearningOp, LearningResult};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::session::{Action, Choice, Clock, Context, GlidePath, Offers, Snapshot};
-use crate::text::{Text, code_points, lossy, u16s};
+use crate::text::{Text, lossy, u16s};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -522,6 +522,11 @@ impl<'d> Engines<'d> {
         text: &[u16],
         hint: &[u16],
     ) -> (Vec<Text>, Text) {
+        let name = self.shown_session(im);
+        let codes = self.desk.sessions.get(&name).map_or_else(Vec::new, |s| s.codes_over(text, hint));
+        if !codes.is_empty() {
+            return (codes, Text::new());
+        }
         let style = self.settings.candidate_reading;
         let shown_style = if style == ReadingStyle::Off { ReadingStyle::Pinyin } else { style };
         let above = self.above(im, index, text, hint, shown_style);
@@ -538,9 +543,8 @@ impl<'d> Engines<'d> {
             return Vec::new();
         }
         let name = self.shown_session(im);
-        if self.desk.sessions.get(&name).is_some_and(|s| s.hints_codes()) {
-            let each: Vec<Text> = hint.split(|&u| u == u16::from(b' ')).map(<[u16]>::to_vec).collect();
-            return if each.len() == code_points(text).count() { each } else { Vec::new() };
+        if self.desk.sessions.get(&name).is_some_and(|s| !s.codes_over(text, hint).is_empty()) {
+            return Vec::new();
         }
         // `hintAbove`: a polyphone hint is read after what was put before it
         let before = if hint.contains(&u16::from(b'/')) {

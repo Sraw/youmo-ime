@@ -196,10 +196,6 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         &self.aux_keys
     }
 
-    pub fn aux_mode(&self) -> StrokeMode {
-        self.aux_mode
-    }
-
     /// Whether an aux code's letters go a character each.
     pub fn aux_per_char(&self) -> bool {
         self.aux_mode == StrokeMode::PerChar
@@ -258,37 +254,42 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         true
     }
 
-    /// The aux code's hint for [text], from 形 on (before a letter too), empty where it has none. 首字: its first
-    /// character's codes. 逐字: each character's letter ([NO_CODE] for one without), a space between so that each is
-    /// drawn over its own, a lone one's every first letter. 任意字: a lone one's codes, a code of each character, or the
-    /// one the letters typed fit and its code.
-    pub fn aux_hint(&self, text: &[u16]) -> String {
-        let (Some(t), true, false) = (&self.aux, self.aux_on, text.is_empty()) else { return String::new() };
-        let first = code_point_at(text, 0) as u32;
+    /// The aux codes over [text]'s characters, one each, from 形 on (before a letter too); none where it has none. 首字:
+    /// all its first character's over that one. 逐字: each character's letter ([NO_CODE] for one without), a lone one's
+    /// every first letter. 任意字: a lone one's codes, a code of each character, or that of the one the letters typed fit.
+    pub fn aux_over(&self, text: &[u16]) -> Vec<String> {
+        let (Some(t), true, false) = (&self.aux, self.aux_on, text.is_empty()) else { return Vec::new() };
         let chars = code_points(text);
-        match self.aux_mode {
-            StrokeMode::PerChar if chars.len() == 1 => return t.hint(first, &self.aux_keys, 1),
-            StrokeMode::PerChar => {}
-            StrokeMode::Any if chars.len() > 1 => return self.aux_hint_any(t, &chars),
-            _ => return t.hint(first, &self.aux_keys, KEPT_LETTERS),
-        }
-        let each: Vec<Option<String>> = chars.iter().enumerate().map(|(n, &c)| self.letter_of(t, c, n)).collect();
-        if each.iter().all(Option::is_none) {
-            return String::new();
-        }
-        each.into_iter().map(|l| l.unwrap_or_else(|| NO_CODE.into())).collect::<Vec<_>>().join(" ")
+        let code =
+            |&c: &i32| t.code_of(c as u32, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
+        let or_none = |c: Option<String>| c.unwrap_or_else(|| NO_CODE.into());
+        let each: Vec<String> = match self.aux_mode {
+            StrokeMode::PerChar if chars.len() > 1 => {
+                let each: Vec<Option<String>> =
+                    chars.iter().enumerate().map(|(n, &c)| self.letter_of(t, c, n)).collect();
+                if each.iter().all(Option::is_none) { Vec::new() } else { each.into_iter().map(or_none).collect() }
+            }
+            StrokeMode::Any if chars.len() > 1 && self.aux_typed.is_empty() => {
+                let each: Vec<Option<String>> = chars.iter().map(code).collect();
+                if each.iter().all(Option::is_none) { Vec::new() } else { each.into_iter().map(or_none).collect() }
+            }
+            StrokeMode::Any if chars.len() > 1 => {
+                let fits = chars.iter().position(|c| code(c).is_some());
+                let over = |(n, c)| if Some(n) == fits { code(c).unwrap_or_default() } else { String::new() };
+                chars.iter().enumerate().map(over).collect()
+            }
+            mode => {
+                let most = if mode == StrokeMode::PerChar { 1 } else { KEPT_LETTERS };
+                let codes = t.hint(chars[0] as u32, &self.aux_keys, most);
+                std::iter::once(codes).chain(chars[1..].iter().map(|_| String::new())).collect()
+            }
+        };
+        if each.iter().all(String::is_empty) { Vec::new() } else { each }
     }
 
-    fn aux_hint_any(&self, t: &AuxTable, chars: &[i32]) -> String {
-        let code = |c: i32| t.code_of(c as u32, &self.aux_typed, &self.aux_keys).map(|code| self.aux_keys.shown(code));
-        if self.aux_typed.is_empty() {
-            let each: Vec<Option<String>> = chars.iter().map(|&c| code(c)).collect();
-            let some = each.iter().any(Option::is_some);
-            let each = each.into_iter().map(|c| c.unwrap_or_else(|| NO_CODE.into()));
-            return if some { each.collect::<Vec<_>>().join(" ") } else { String::new() };
-        }
-        let fits = chars.iter().find_map(|&c| Some((char::from_u32(c as u32)?, code(c)?)));
-        fits.map_or_else(String::new, |(c, code)| format!("{c}{code}"))
+    /// [aux_over](Self::aux_over) as a candidate's hint, empty for none.
+    pub fn aux_hint(&self, text: &[u16]) -> String {
+        self.aux_over(text).join(" ").trim().to_string()
     }
 
     // the first letter of [c]'s code as shown, of the one its place, the [n]th, was typed by where it was

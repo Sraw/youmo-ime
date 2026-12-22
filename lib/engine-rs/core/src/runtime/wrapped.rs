@@ -66,8 +66,8 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).looked_up(index)
     }
 
-    fn hints_codes(&self) -> bool {
-        (**self).hints_codes()
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        (**self).codes_over(text, hint)
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
