@@ -37,7 +37,10 @@ pub trait Codec {
     /// Not premultiplied; none for what is no image, or one past `most` pixels (told by its header, before decoding).
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels>;
 
-    /// AES-256-CBC with PKCS#7 by `skin::files::SOGOU_KEY` and `SOGOU_IV`; none where the padding is wrong.
+    /// AES-256-CBC with PKCS#7 by `skin::files::SOGOU_KEY` and `SOGOU_IV`; none where the padding is wrong, or from a
+    /// codec without the cipher (the iPhone's, which the workspace's `--all-features` builds with this on).
     #[cfg(feature = "sealed-skins")]
-    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>>;
+    fn unseal(&self, _sealed: &[u8]) -> Option<Vec<u8>> {
+        None
+    }
 }
