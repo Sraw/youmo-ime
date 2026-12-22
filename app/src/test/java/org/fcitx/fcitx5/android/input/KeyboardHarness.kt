@@ -305,7 +305,7 @@ class KeyboardHarness(
     }
 
     /** As a WebView's field told anew. */
-    fun restart(inputType: Int = field.inputType) {
+    fun restart(inputType: Int = field.inputType, beforeView: () -> Unit = {}) {
         field.inputType = inputType
         val info = EditorInfo().also {
             it.packageName = this.info.packageName
@@ -313,7 +313,7 @@ class KeyboardHarness(
         }
         field.onCreateInputConnection(info)
         this.info = info
-        doStartInput(connection, info, restarting = true)
+        doStartInput(connection, info, restarting = true).also { beforeView() }
         service.onStartInputView(info, true)
         idle()
         relayout()

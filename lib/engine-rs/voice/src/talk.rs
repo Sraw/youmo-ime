@@ -6,8 +6,8 @@
 //! text it keeps, which the raw text is matched against.
 
 use crate::jtext::{
-    Text, among, ascii_digit, equals_ignore_case, is_ideographic, letter_or_digit, starts_with, starts_with_at, take,
-    trim_end, trim_end_by, u16s,
+    Text, among, ascii_digit, equals_ignore_case, is_ideographic, is_ws, letter_or_digit, starts_with, starts_with_at,
+    take, trim_end, trim_end_by, u16s,
 };
 use crate::live::Heard;
 use crate::numbers::{self, Kind};
@@ -100,7 +100,7 @@ impl VoiceTalk {
         let part = heard.whole[self.typed.len()..heard.settled].to_vec();
         let before = std::mem::replace(&mut self.typed, heard.whole[..heard.settled].to_vec());
         // a sound alone between two marks (「嗯，」) types nothing, as it would alone
-        let typed = text::clean(&part).map(|t| self.out(&t, &before)).unwrap_or_default();
+        let typed = cleaned(&part, &before).map(|t| self.out(&t, &before)).unwrap_or_default();
         if !typed.is_empty() {
             self.typed_any = true;
         }
@@ -118,7 +118,7 @@ impl VoiceTalk {
         let mut before = Text::new();
         let mut from = 0;
         for cut in self.kept_at.iter().copied().chain(std::iter::once(whole.len())) {
-            let piece = text::clean(&whole[from..cut]).unwrap_or_default();
+            let piece = cleaned(&whole[from..cut], &before).unwrap_or_default();
             out.extend(self.out(&piece, &before));
             before.extend_from_slice(&piece);
             from = cut;
@@ -165,7 +165,7 @@ impl VoiceTalk {
         let from = found.unwrap_or_else(|| self.same_prefix(whole));
         // what is in the field before it: a number there counts for 「数字后」, a said is not matched across it
         let before = if found.is_some() { &self.typed[..] } else { take(&self.typed, from) };
-        text::clean(&whole[from..]).map(|t| self.out(&t, before))
+        cleaned(&whole[from..], before).map(|t| self.out(&t, before))
     }
 
     // the settled part changed after all (it should not): what differs is typed, not dropped
@@ -237,6 +237,14 @@ impl VoiceTalk {
         out.extend(u16s(if english { "." } else { "。" }));
         Some(out)
     }
+}
+
+// two English words left and heard after it keep their space, which the clean-up of a text's start drops
+fn cleaned(text: &[u16], before: &[u16]) -> Option<Text> {
+    let out = text::clean(text)?;
+    let ascii = |c: Option<&u16>| c.is_some_and(|&c| c < 0x80 && !is_ws(c));
+    let apart = text.first().is_some_and(|&c| is_ws(c)) && ascii(before.last()) && ascii(out.first());
+    Some(if apart { [&[0x20][..], &out].concat() } else { out })
 }
 
 // how much of [raw] was said for the number [typed] starts with, and its length there: the longest run some kind writes so

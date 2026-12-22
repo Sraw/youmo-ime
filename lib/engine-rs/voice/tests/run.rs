@@ -1001,11 +1001,18 @@ fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
         ("今天天气很好我们去", "今天天气很好，我们去公园", "公园"),
         ("下午三点二十去开会", "下午3:20去开会带上材料", "带上材料"),
         ("我我我觉得可以", "我觉得可以但是要快", "但是要快"),
-        ("hello", "hello world", "world"),
+        ("hello", "hello world", " world"),
+        ("hel", "hello world", "lo world"),
+        ("今天天气很好", "今天天气很好，我们去公园", "，我们去公园"),
+        ("今天天气很好，", "今天天气很好，我们去公园", "我们去公园"),
+        ("OK,", "OK, thanks", " thanks"),
     ] {
-        for as_it_goes in [false, true] {
+        for (as_it_goes, spaces) in [(false, false), (true, false), (false, true), (true, true)] {
+            // in the field as it was left, whatever its marks are given out as
+            let typed = if spaces && left == "今天天气很好，" { " 我们去公园" } else { typed };
+            let typed = if spaces { typed.replace('，', " ") } else { typed.to_string() };
             let mut x = executor(Field::Chat);
-            x.run = run_as(Field::Chat, false, true, as_it_goes);
+            x.run = run_with(Field::Chat, false, true, as_it_goes, Sensitivity::Normal, spaces);
             x.push(loaded(Engine::Base));
             x.talk(20);
             x.push(VoiceEvent::Partial(t(left)));
@@ -1014,12 +1021,37 @@ fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
             x.finish_with = t(then);
             x.push(VoiceEvent::Partial(t(then)));
             let shown = x.log.iter().rev().find_map(|o| if let VoiceOp::Show(s) = o { Some(s.clone()) } else { None });
-            assert!(shown.as_ref().is_some_and(|s| s.starts_with(&t(left))), "the card keeps {left}: {shown:?}");
+            let kept = if spaces { left.trim_end_matches(['，', ',']) } else { left };
+            assert!(shown.as_ref().is_some_and(|s| s.starts_with(&t(kept))), "the card keeps {left}: {shown:?}");
             let now = x.now;
             x.push(VoiceEvent::UserStop { now });
             x.till_over();
-            assert_eq!(vec![t(typed)], x.committed(), "{left} as it goes {as_it_goes}");
+            assert_eq!(vec![t(&typed)], x.committed(), "{left} as it goes {as_it_goes} spaces {spaces}");
         }
+    }
+}
+
+// the segment closes on what was left, its mark told only now, and the next one follows
+#[test]
+fn the_mark_that_ends_what_was_left_goes_in_with_what_follows() {
+    for (left, closed, next, typed) in
+        [("今天天气很好", "今天天气很好，", "我们去公园", "，我们去公园"), ("hello", "hello", "world", " world")]
+    {
+        let mut x = executor(Field::Chat);
+        x.run = run_as(Field::Chat, false, true, false);
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        x.push(VoiceEvent::Partial(t(left)));
+        x.push(VoiceEvent::Taken(Taken::Left));
+        let result = SegmentResult { text: t(closed), first_time: Some(0.1) };
+        let heard = Heard { nbest: vec![t(closed)], scores: vec![0.0], text: t(closed) };
+        x.push(VoiceEvent::Endpoint { result, heard });
+        x.finish_with = t(next);
+        x.push(VoiceEvent::Partial(t(next)));
+        let now = x.now;
+        x.push(VoiceEvent::UserStop { now });
+        x.till_over();
+        assert_eq!(vec![t(typed)], x.committed(), "{left}");
     }
 }
 

@@ -189,6 +189,9 @@ class VoiceSession(
     private val tick = object : Runnable {
         override fun run() {
             if (over) return
+            // nothing of the talk goes in here, and a hidden keyboard or one not up yet is not told of the field: told
+            // of it first, the run would have no text left to offer
+            if (!sameField) return typeNow()
             justLeft = false
             tellField()
             tell(RsVoiceEvent.Tick(SystemClock.uptimeMillis()))
@@ -361,8 +364,8 @@ class VoiceSession(
             this.composing = false
             return
         }
-        service.voiceHeard(typed, composing)
-        this.composing = composing.isNotEmpty()
+        // not over text selected since the talk was told of the field
+        this.composing = service.voiceHeard(typed, composing)
     }
 
     // stopped already (识别中… showing): the hints before it say nothing more

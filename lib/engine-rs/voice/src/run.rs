@@ -13,7 +13,7 @@ use crate::fun::config::FunConfig;
 use crate::fun::talk::{FunCall, FunCtx, FunNotice, FunOut, FunResult, FunStep, FunTalk, FunWords};
 use crate::fun::timing::{CalibrationState, Tier};
 use crate::jtext::{Text, trim_end};
-use crate::live::{Heard, Mark, VoiceLive, join};
+use crate::live::{Heard, Mark, VoiceLive};
 use crate::polish::{Labels, Tagger, VoicePolishStream, VoicePolishTags, unmarked};
 use crate::quiet::{Sensitivity, VoiceQuiet};
 use crate::segments::{SegmentResult, VoiceSegments};
@@ -985,13 +985,20 @@ impl VoiceRun {
         session::talk_line(end, &engine, &capture, &self.quiet.summary(), typed)
     }
 
+    fn behind_left(&self, text: &[u16]) -> Text {
+        match &self.models {
+            Some(m) if !self.left.is_empty() => m.live.behind(&self.left, text),
+            _ => text.to_vec(),
+        }
+    }
+
     // the session's: what was heard composes in the field, the card shows it
     fn show(&mut self, mut heard: Heard) {
         if self.over || heard.utterance < self.utterance {
             return;
         }
         if !self.left.is_empty() {
-            let whole = join(&self.left, &heard.whole);
+            let whole = self.behind_left(&heard.whole);
             let settled = if heard.settled > 0 { heard.settled + whole.len() - heard.whole.len() } else { 0 };
             heard = Heard::new(whole, settled, heard.fallback, heard.utterance, heard.up_to);
         }
@@ -1053,7 +1060,7 @@ impl VoiceRun {
         }
         let Some((heard, raw)) = self.said.clone() else { return };
         // all of it was said before the app took it: nothing of it left to type
-        let said = (self.listener_utterance >= self.utterance).then(|| join(&self.left, &heard));
+        let said = (self.listener_utterance >= self.utterance).then(|| self.behind_left(&heard));
         match self.typed(self.talk.rest(said.as_deref(), raw)) {
             Some(text) => {
                 self.put(text);

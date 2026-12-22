@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.inputmethodservice.InputMethodService
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.TextView
@@ -36,7 +37,6 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
     @Uat("VO-30")
     fun anotherBoxOfTheSameViewIsOfferedWhatOnlyTheCardShowed() {
         allowMicrophone()
-        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         for ((type, offered) in listOf(InputType.TYPE_CLASS_TEXT to true, password to false)) {
             h.start(fieldId = -1) { it.setText("甲乙"); it.setSelection(0, 2) }
             tapMic()
@@ -49,9 +49,93 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
             h.advance(500)
             assertEquals("$type", "" to offered, text() to (offer in h.noticeTexts()))
             if (!offered) continue
-            h.tap(KeyboardHarness.all(h.notice()!!.contentView).first { it is TextView && it.text == string(R.string.left_unwritten_insert) })
+            h.tap(insertButton())
             assertEquals("你好", text())
         }
+    }
+
+    private val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+
+    private fun insertButton() =
+        KeyboardHarness.all(h.notice()!!.contentView).first { it is TextView && it.text == string(R.string.left_unwritten_insert) }
+
+    // the window shown again before the first offer's turn on the main thread
+    @Test
+    @Uat("VO-30")
+    fun offeredTwiceAtOnceItStillGoesInAPassword() {
+        h.start(fieldId = -1)
+        h.service.leftUnwritten("你好", sensitive = false)
+        h.service.onWindowShown()
+        h.advance(500)
+        assertTrue(offer in h.noticeTexts())
+        val insert = insertButton()
+        h.restart(inputType = password)
+        h.advance(500)
+        assertFalse(offer in h.noticeTexts())
+        insert.performClick()
+        h.advance(100)
+        assertEquals("", text())
+    }
+
+    @Test
+    @Uat("VO-30")
+    fun withNoKeyboardShownItIsOfferedForFiveMinutes() {
+        for ((minutes, offered) in listOf(4L to true, 6L to false)) {
+            h.start(fieldId = -1)
+            h.service.onWindowHidden()
+            h.service.leftUnwritten("你好", sensitive = false)
+            h.advance(minutes * 60_000)
+            h.service.onWindowShown()
+            h.advance(500)
+            assertEquals("$minutes", offered, offer in h.noticeTexts())
+            h.advance(10_000)
+        }
+    }
+
+    // the page's next box starts with no keyboard up to be told of it, or one slow to come
+    @Test
+    @Uat("VO-30")
+    fun hiddenThenAnotherBoxOfTheSameViewIsOfferedWhatOnlyTheCardShowed() {
+        allowMicrophone()
+        h.start(fieldId = -1) { it.setText("甲乙"); it.setSelection(0, 2) }
+        tapMic()
+        voice.heard("你好")
+        h.advance(100)
+        voice.held = true
+        h.hide()
+        h.service.onWindowHidden()
+        // the framework starts no input view with it
+        InputMethodService::class.java.getDeclaredField("mShowInputRequested").apply { isAccessible = true }.setBoolean(h.service, false)
+        h.advance(100)
+        h.field.setText("")
+        h.restart(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE) {
+            h.advance(100)
+            // the rest recognized, with nowhere to go
+            voice.release()
+            h.advance(300)
+        }
+        h.service.onWindowShown()
+        h.advance(100)
+        assertFalse(talking)
+        assertEquals("" to true, text() to (offer in h.noticeTexts()))
+    }
+
+    // selected with the talk not told of it yet, what is heard next shows on the card alone
+    @Test
+    @Uat("VO-30")
+    fun heardJustAfterASelectionThenAnotherBoxItIsOffered() {
+        allowMicrophone()
+        h.start(fieldId = 1) { it.setText("甲乙丙"); it.setSelection(3) }
+        tapMic()
+        h.field.setSelection(0, 2)
+        h.service.onUpdateSelection(3, 3, 0, 2, -1, -1)
+        voice.heard("你好")
+        h.advance(10)
+        assertEquals("甲乙丙", text())
+        h.closeConnection()
+        h.start(fieldId = 2)
+        h.advance(500)
+        assertEquals("" to true, text() to (offer in h.noticeTexts()))
     }
 
     // the text stays in the box it composed in: not typed again in the next, nor offered there

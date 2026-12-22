@@ -1075,23 +1075,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
-    /** One field, from its start to another's: its restarts are the same one. */
-    private class FieldRun(val sensitive: Boolean)
-
-    /** What a focus out put in after its field was left. */
-    private class Unwritten(val from: FieldRun) {
-        var text = ""
+    /** What was said to a field another replaced before it went in; [offered] once. */
+    private class Unwritten(val text: String) {
+        var offered = false
+        val until = SystemClock.elapsedRealtime() + UNWRITTEN_KEPT_MS
     }
 
-    private var fieldRun = FieldRun(sensitive = true)
+    private var fieldSensitive = true
 
-    // offered, or till the keyboard is shown
+    // offered, or till the keyboard is shown or [UNWRITTEN_KEPT_MS] went by
     private var unwritten: Unwritten? = null
 
     // written only by the user's tap: the field now is another
     private fun offerUnwritten() {
         val left = unwritten ?: return
-        if (windowHidden) return
+        // the timer stands still while the phone sleeps
+        if (SystemClock.elapsedRealtime() > left.until && !left.offered) unwritten = null
+        // again, its own notice would lapse as the second takes its place, and a password no longer take it down
+        if (windowHidden || left.offered || unwritten == null) return
+        left.offered = true
         val insert = UndoChip.Undo(
             undo = {
                 unwritten = null
@@ -1105,7 +1107,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun fieldRuns(sensitive: Boolean) {
-        fieldRun = FieldRun(sensitive)
+        fieldSensitive = sensitive
         // not offered into a password, nor in a later field one the keyboard never came up in could not say
         if (unwritten == null || !sensitive && !windowHidden) return
         unwritten = null
@@ -1115,10 +1117,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** A talk's text its field, not a [sensitive] one, could not take before another replaced it. */
     fun leftUnwritten(text: String, sensitive: Boolean) {
-        if (sensitive || fieldRun.sensitive || text.isBlank()) return
-        unwritten = Unwritten(FieldRun(sensitive = false)).also { it.text = text }
-        // once the new field's keyboard is up
-        lifecycleScope.launch(Dispatchers.Main) { offerUnwritten() }
+        if (sensitive || fieldSensitive || text.isBlank()) return
+        val left = Unwritten(text)
+        unwritten = left
+        lifecycleScope.launch(Dispatchers.Main) {
+            // once the new field's keyboard is up
+            offerUnwritten()
+            delay(UNWRITTEN_KEPT_MS)
+            if (unwritten === left && !left.offered) unwritten = null
+        }
     }
 
     // its field and what a talk typed into it as it finished: another field of the same app started in the same message
@@ -1126,7 +1133,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private var typedLeaving: Pair<EditorInfo, String>? = null
 
     private fun fieldStarts(attribute: EditorInfo, before: EditorInfo?, sensitive: Boolean, codeKept: Boolean) {
-        if (!codeKept && !sameField(before, attribute) || fieldRun.sensitive != sensitive) fieldRuns(sensitive)
+        if (!codeKept && !sameField(before, attribute) || fieldSensitive != sensitive) fieldRuns(sensitive)
         val (field, text) = typedLeaving ?: return
         typedLeaving = null
         if (field.packageName == attribute.packageName && !sameField(field, attribute)) leftUnwritten(text, sensitive = false)
@@ -2021,19 +2028,24 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.provisionalTaken = taken
     }
 
-    /** One batch, so the app sees one change, not the tail gone for a moment. */
-    fun voiceHeard(type: String, composing: String) = fieldEditor.batchEdit {
-        if (type.isNotEmpty()) commitVoice(type)
-        composeVoice(composing)
+    /** One batch, so the app sees one change, not the tail gone for a moment. Whether [composing] shows in the field. */
+    fun voiceHeard(type: String, composing: String): Boolean {
+        var composes = false
+        fieldEditor.batchEdit {
+            if (type.isNotEmpty()) commitVoice(type)
+            composes = composeVoice(composing)
+        }
+        return composes
     }
 
-    /** The text itself, as English's word is (specs/pitfalls.md); its commit through fcitx replaces it. */
-    fun composeVoice(text: String) {
-        if (!voiceOwnsComposing) return
+    /** The text itself, as English's word is (specs/pitfalls.md); its commit through fcitx replaces it. Whether it shows. */
+    fun composeVoice(text: String): Boolean {
+        if (!voiceOwnsComposing) return false
         editingSession.updateComposingText(
             if (text.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(text), intArrayOf(0), -1),
             provisional = true,
         )
+        return text.isNotEmpty()
     }
 
     /**
@@ -2188,6 +2200,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_DENSITY
 
         private const val UNWRITTEN_MS = 8000L
+
+        // waiting for a keyboard to be offered on
+        private const val UNWRITTEN_KEPT_MS = 5 * 60_000L
 
         // on the notice's one line
         private const val UNWRITTEN_SHOWN = 24
