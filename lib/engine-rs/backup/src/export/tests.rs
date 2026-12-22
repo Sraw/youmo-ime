@@ -172,6 +172,31 @@ fn a_backup_restored_on_an_empty_phone_is_written_again_the_same() {
     }
 }
 
+// @Uat("PR-10", "PR-77")
+#[test]
+fn a_restore_puts_the_backups_settings_and_phrases_over_the_phones() {
+    let phrases = "ext/data/pinyin/customphrase";
+    let a = full(b"d");
+    put(a.dir.path(), phrases, "dz,1=北京市海淀区\n");
+    let (zip, _) = exported(&a, own(chosen()));
+    let b = full(b"another");
+    put(b.dir.path(), phrases, "yx,1=test@example.com\n");
+    let (now, skip) = restored(&b, &zip);
+    assert_eq!(skip, []);
+    assert_eq!(fs::read_to_string(b.dir.path().join(phrases)).unwrap(), "dz,1=北京市海淀区\n");
+    assert_eq!(values(&exported(&b, now).0), values(&zip));
+}
+
+// what was copied lately is in no backup, so that a restore has none to put over the phone's
+// @Uat("PR-10", "PR-77")
+#[test]
+fn of_the_clipboard_only_the_favorites_are_in_a_backup() {
+    let kept = Own { favorites: vec![favorite("收藏", 5, false)], ..own(chosen()) };
+    let files = opened(&exported(&full(b"d"), kept).0).1;
+    let clipboard: Vec<&String> = files.keys().filter(|n| n.contains("clip")).collect();
+    assert_eq!(clipboard, ["clipboard/favorites.json"]);
+}
+
 #[test]
 fn a_large_dictionary_goes_there_and_back() {
     let mut dictionary = Vec::new();

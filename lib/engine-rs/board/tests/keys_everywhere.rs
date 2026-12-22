@@ -194,7 +194,7 @@ fn a_key_shows_what_it_types_as_the_punctuation_is_turned_with_no_reopening() {
 
 // @Uat("KB-77")
 #[test]
-fn the_nine_keys_five_keeps_its_symbols_its_letters_the_schemes() {
+fn the_nine_keys_five_types_its_letters_and_the_symbol_added() {
     let settings =
         Settings::default().list("t9/5", &["J", "K", "L", "5", "j", "k", "l", "#", "(", ")", "%"], First::Default);
     let pinyin = key(&mut settings.on(NINE), "t9/5", false);
@@ -211,6 +211,17 @@ fn a_fourteen_keys_first_is_its_corner_and_the_full_keyboards_is_not_its() {
     let as_built_in = key(&mut Settings::default().on(K14), "g14/qw", true);
     let settings = Settings::default().list("full/q", &["?"], First::Literal("?".into()));
     assert_eq!(as_built_in, key(&mut settings.on(K14), "g14/qw", true));
+}
+
+// @Uat("KB-03")
+#[test]
+fn a_letter_swiped_up_types_the_digit_in_its_corner() {
+    let mut on = Settings::default().on(FULL);
+    for chinese in [true, false] {
+        let w = key(&mut on, "full/w", chinese);
+        assert_eq!((&SwipeSlot::First, Some("2")), (&w.swipe.up, w.first_shown.as_deref()));
+        assert_eq!(Some("2"), w.corner.as_deref());
+    }
 }
 
 // @Uat("KB-04", "KB-06")

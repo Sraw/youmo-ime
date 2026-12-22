@@ -62,11 +62,25 @@ class CandidatesReadOnUatTest {
         // the expanded panel from the bar's 6th (CandidatesPagingSource, 48 a page)
         val grid = core.candidates(5, 48).map { it.text }
         assertEquals(bar.drop(5), grid.take(bar.size - 5))
+        val shown = bar.take(5) + grid
+        assertEquals("a word twice", emptyList<String>(), shown.groupBy { it }.filterValues { it.size > 1 }.keys.toList())
         val at = 5 + grid.indexOf("秀")
         assertTrue("秀 shown on the panel: $grid", at > 6)
         assertTrue(core.select(at, "秀"))
         pause()
         assertEquals("the tapped 秀 taken for x f", "秀tian", preedit)
+    }
+
+    @Test
+    @Uat("SP-90")
+    fun luan17sTapOnTheEighthOfTheBarOnceThePanelWasReadPicksIt() = with(luan17()) {
+        learn("xcfn", "相反")
+        send("xftq")
+        val eighth = core.candidates(0, 16)[7].text
+        core.candidates(5, 48)
+        assertTrue(core.select(7, eighth))
+        pause()
+        assertTrue("$eighth tapped: 「$text」「$preedit」", (text + preedit).startsWith(eighth))
     }
 
     private class Board(val name: String, val im: String, val shuangpin: String, val keys: (String) -> String)

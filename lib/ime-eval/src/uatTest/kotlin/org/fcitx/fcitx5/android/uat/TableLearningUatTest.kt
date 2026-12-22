@@ -132,4 +132,19 @@ class TableLearningUatTest {
         }
         assertEquals(listOf("请求", "请求", "请示"), listOf("", "他们", "我们").map(::firstAfter))
     }
+
+    @Test
+    @Uat("TBL-114")
+    fun aWordTypedByACodeAndByPinyinIsPutInAtItsFourthCode() = with(HostReplay(im = InputMethodCatalog.WUBI_PINYIN)) {
+        type("sb")
+        pick("李")
+        type("ming")
+        pick("明")
+        type(",")
+        focus("")
+        type("sbj")
+        assertTrue(page.toString(), "李明" in page)
+        type("e")
+        expectText("李明")
+    }
 }

@@ -169,6 +169,7 @@ fn a_sentence_is_not_offered_in_a_password_nor_blocked_deleted_or_turned_off() {
     assert!(!has(&page(&mut added(&l, |p| p.long_phrases = false), "cangmangde"), SONG));
 }
 
+// @Uat("PY-173")
 #[test]
 fn imported_sentences_come_after_the_users_own() {
     let l = Learner::new(words());
@@ -178,6 +179,7 @@ fn imported_sentences_come_after_the_users_own() {
 }
 
 /// Before the imports, and over initials alone.
+// @Uat("PY-173")
 #[test]
 fn an_imported_sentence_taken_twice_is_the_users_till_forgotten() {
     let l = Learner::new(words());
@@ -222,6 +224,7 @@ fn an_import_undone_takes_its_sentence_away_and_restored_brings_it_back() {
 }
 
 /// In two readings, and imported as well.
+// @Uat("PY-173")
 #[test]
 fn one_text_is_offered_once() {
     let l = Learner::new(words());
@@ -262,6 +265,7 @@ fn a_sentence_taken_goes_in_whole_and_twice_goes_first_under_those_keys_alone() 
     assert_eq!(longer.iter().map(|k| page(&mut s, k)[0].clone()).collect::<Vec<_>>(), fresh);
 }
 
+// @Uat("PY-173")
 #[test]
 fn a_sentence_is_offered_on_shuangpin_and_the_grouped_keys() {
     let l = Learner::new(words());
@@ -294,6 +298,7 @@ fn zhuyin(typed: &str) -> String {
     lossy(&typed.chars().map(code).collect::<Vec<u16>>())
 }
 
+// @Uat("PY-173")
 #[test]
 fn a_sentence_is_offered_on_zhuyin_with_or_without_the_tones() {
     let l = Learner::new(words());
@@ -318,6 +323,7 @@ fn a_sentence_is_offered_on_zhuyin_with_or_without_the_tones() {
 }
 
 /// On the nine keys a digit is several letters: an import's start takes four syllables there.
+// @Uat("PY-173")
 #[test]
 fn over_fewer_syllables_only_the_users_own_sentences_are_offered() {
     let l = Learner::new(words());
