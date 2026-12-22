@@ -43,8 +43,8 @@ class CommandPicks {
 
     fun marked() = rows().filter { it.isChecked }.map { it.text.toString() }
 
-    fun none(): CheckedTextView? = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<CheckedTextView>()
-        .firstOrNull { it.isShown && it.text.toString() == dialog.context.getString(R.string.two_finger_none) }
+    fun none(label: Int = R.string.two_finger_none): CheckedTextView? = KeyboardHarness.all(dialog.window!!.decorView)
+        .filterIsInstance<CheckedTextView>().firstOrNull { it.isShown && it.text.toString() == dialog.context.getString(label) }
 
     fun pick(command: KeyCommand) {
         open(dialog.context.getString(KeyShortcutLooks.groupName(command.group)))

@@ -11,10 +11,12 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.CheckedTextView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.AccessibilityDelegateCompat
@@ -46,8 +48,8 @@ class CommandPicker(
     private val none: None? = null,
     private val pick: (KeyCommand) -> Unit,
 ) {
-    /** 无, over the tabs whichever is open; by 取消 where the window is too short for one row more. */
-    class None(val chosen: Boolean, val pick: () -> Unit)
+    /** 无 ([label]), over the tabs whichever is open; by 取消 where the window is too short for one row more. */
+    class None(@StringRes val label: Int, val chosen: Boolean, val pick: () -> Unit)
 
     private lateinit var dialog: AlertDialog
 
@@ -56,7 +58,7 @@ class CommandPicker(
         val ctx = builder.context
         val short = ctx.resources.configuration.screenHeightDp < SHORT_DP
         builder.setView(content(ctx, noneRow = !short)).setNegativeButton(android.R.string.cancel, null)
-        if (short) none?.let { n -> builder.setNeutralButton((if (n.chosen) "✓ " else "") + ctx.getString(R.string.two_finger_none)) { _, _ -> n.pick() } }
+        if (short) none?.let { n -> builder.setNeutralButton((if (n.chosen) "✓ " else "") + ctx.getString(n.label)) { _, _ -> n.pick() } }
         dialog = show(builder)
         return dialog
     }
@@ -64,7 +66,7 @@ class CommandPicker(
     private fun content(ctx: Context, noneRow: Boolean): View {
         val root = LayoutInflater.from(ctx).inflate(R.layout.command_picker, null) as LinearLayout
         none?.takeIf { noneRow }?.let { n ->
-            val row = row(ctx).apply { fill(ctx.getString(R.string.two_finger_none), null, n.chosen) { n.pick() } }
+            val row = row(ctx).apply { fill(ctx.getString(n.label), null, n.chosen) { n.pick() } }
             root.addView(row, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         val open = groups.indexOfFirst { chosen in it.second }
@@ -75,13 +77,15 @@ class CommandPicker(
             if (open > 0) setCurrentItem(open, false)
         }
         TabLayoutMediator(root.findViewById<TabLayout>(R.id.command_tabs), pages) { tab, i ->
-            tab.setText(KeyShortcutLooks.groupName(groups[i].first))
+            val name = ctx.getString(KeyShortcutLooks.groupName(groups[i].first))
+            tab.text = name
             if (i == open) {
                 tab.orCreateBadge.apply {
                     horizontalOffset = -ctx.dp(1)
                     verticalOffset = -ctx.dp(1)
                     backgroundColor = ctx.styledColor(androidx.appcompat.R.attr.colorPrimary)
-                    setContentDescriptionNumberless(ctx.getString(R.string.shortcut_group_has_chosen))
+                    // said in the tab's own name's place
+                    setContentDescriptionNumberless(ctx.getString(R.string.shortcut_group_has_chosen, name))
                 }
             }
         }.attach()
@@ -107,7 +111,7 @@ class CommandPicker(
             ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, this, true)
             resourceId
         })
-        if (choice) ViewCompat.setAccessibilityDelegate(this, RadioRow)
+        ViewCompat.setAccessibilityDelegate(this, RowSaid(choice))
     }
 
     private fun CheckedTextView.fill(name: String, @DrawableRes icon: Int?, on: Boolean, act: () -> Unit) {
@@ -179,10 +183,12 @@ class CommandPicker(
         const val WIDTH_DP = 480
     }
 
-    private object RadioRow : AccessibilityDelegateCompat() {
+    /** One of a choice, or with nothing to choose among a button, not one "not checked". */
+    private class RowSaid(private val choice: Boolean) : AccessibilityDelegateCompat() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
             super.onInitializeAccessibilityNodeInfo(host, info)
-            info.className = RadioButton::class.java.name
+            info.className = (if (choice) RadioButton::class.java else Button::class.java).name
+            info.isCheckable = choice
         }
     }
 }

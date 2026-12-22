@@ -88,7 +88,7 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
     private fun pick(way: Int) {
         val now = RustTwoFinger.shown(stored.getValue())?.second?.get(way) ?: return
         fun set(key: String) = save(RustTwoFinger.with(stored.getValue(), way, key))
-        CommandPicker(RustTwoFinger.offered(), KeyCommand.ofKey(now), choice = true, CommandPicker.None(now == NONE) { set(NONE) }) { set(it.key) }
+        CommandPicker(RustTwoFinger.offered(), KeyCommand.ofKey(now), choice = true, CommandPicker.None(R.string.two_finger_none, now == NONE) { set(NONE) }) { set(it.key) }
             .show(AlertDialog.Builder(requireContext()).setTitle(WAYS[way]))
     }
 

@@ -97,7 +97,9 @@ class GestureSettingsFragmentTest {
         val row = picks.rows().first { it.isChecked }.createAccessibilityNodeInfo()
         assertEquals(RadioButton::class.java.name to true, row.className to (row.isCheckable && row.isChecked))
         val tab = picks.tabs.getTabAt(picks.tabs.selectedTabPosition)!!.view.createAccessibilityNodeInfo()
-        assertTrue(tab.contentDescription.toString(), tab.isSelected && st.s(R.string.shortcut_group_has_chosen) in tab.contentDescription)
+        assertTrue(tab.isSelected)
+        assertEquals("its name and that", st.s(R.string.shortcut_group_has_chosen, st.s(R.string.shortcut_group_keyboard)), tab.contentDescription.toString())
+        assertTrue(st.s(R.string.shortcut_group_keyboard) in tab.contentDescription)
     }
 
     @Test
