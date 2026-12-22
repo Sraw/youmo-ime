@@ -120,6 +120,9 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   (`UAT_AVD=youmo29 UAT_API=29 uat/tools/avd.sh`, then `UAT_AVD=youmo29 uat.py up`), no test page
   browser there (the WebView shell needs 34), the debug build's `TypingHostActivity` as the field;
   CI's instrumented tests run at API 29 and 35.
+- Under `KeyboardHarness` each frame an animation asks for moves the clock on 15 ms: at 29 a pressed button's ripple takes its
+  whole 225 ms within one `after(16)`, so a 200 ms tap is held past the long press. What is timed over an animation goes in
+  `framesInTime { }`.
 - A class reading `AppPrefs` in its initialiser needs `AppPrefs.init(sharedPreferences)` in the test
   (a relaxed mock is enough); the error message says so.
 - 键盘样式 in an app test: `PrefsRule.setStyle(style, landscape = null /* both */, side)` and
