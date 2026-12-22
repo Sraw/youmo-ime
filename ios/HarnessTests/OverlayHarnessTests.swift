@@ -66,17 +66,72 @@ final class OverlayHarnessTests: HarnessCase {
         let left = h.proxy.text.count
         h.settle()
         h.uncovered()
+        // said once the wait for the app to tell of the last press is over
+        sleep(1)
         XCTAssertGreaterThan(left, 0, "nothing was interrupted")
         XCTAssertEqual(h.proxy.text.count, left, "deleted on")
         XCTAssertEqual(app.staticTexts["notice"].exists ? app.staticTexts["notice"].label : "", "没能全部清除")
+    }
+
+    /// It comes between the app's textWillChange and textDidChange: the proxy is asked nothing till then, the password on
+    /// the bar gone at once, and nothing learned.
+    // @Uat("LC-42")
+    func testNothingIsAskedMidChange() throws {
+        try launch()
+        h.otherField { $0.textContentType = .password }
+        app.buttons["key-lang"].tap()
+        _ = typeNi()
+        h.controller.textWillChange(nil)
+        let asked = h.proxy.asked
+        NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+        XCTAssertFalse(h.controller.learning)
+        XCTAssertTrue(idle, preedit)
+        XCTAssertEqual(h.proxy.asked, asked, "asked while the app's change goes on")
+        NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil)
+        XCTAssertEqual(h.proxy.asked, asked, "asked while the app's change goes on")
+        h.controller.textDidChange(nil)
+        h.settle()
+        XCTAssertTrue(idle, preedit)
+    }
+
+    /// An address half typed is kept only while the app may be gone.
+    // @Uat("LC-42")
+    func testAnAddressHalfTypedIsNotKept() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        h.controller.typeText("zhang@gmail.co")
+        h.settle()
+        h.covered()
+        XCTAssertEqual(try kept(), ["zhang@gmail.co 1"])
+        h.uncovered()
+        XCTAssertEqual(try kept(), [], "the app is back, the address goes on")
+        h.controller.typeText("m")
+        h.settle()
+        h.hide()
+        XCTAssertEqual(try kept(), ["zhang@gmail.com 1"])
+    }
+
+    // @Uat("LC-42")
+    func testAnAddressOfAFieldTurnedSecretIsNotKept() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        h.controller.typeText("li@qq.com")
+        h.settle()
+        h.proxy.isSecureTextEntry = true
+        h.covered()
+        XCTAssertEqual(try kept(), [])
+        h.uncovered()
+        h.hide()
+        XCTAssertEqual(try kept(), [])
+    }
+
+    private func kept() throws -> [String] {
+        let dir = try XCTUnwrap(Shared.container).appendingPathComponent("addresses", isDirectory: true).path
+        return try addressesRemembered(dir: dir).map { "\($0.address) \($0.count)" }
     }
 
     /// An address typed is learned as it comes, once, and is typed on after.
     // @Uat("LC-42")
     func testAnAddressIsKept() throws {
         try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
-        let dir = try XCTUnwrap(Shared.container).appendingPathComponent("addresses", isDirectory: true).path
-        let kept = { try addressesRemembered(dir: dir).map { "\($0.address) \($0.count)" } }
         for t in ["zhang", "@", "qq.com"] { h.controller.typeText(t) }
         h.settle()
         XCTAssertEqual(try kept(), [])

@@ -1,6 +1,7 @@
 //! The user's input methods for Swift, and what each one's keyboard is: the typist's and the board's rules, converted.
 
 use crate::boards_door::{layout_named, scheme_name};
+use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -278,12 +279,13 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
 /// [composing], the divider, the strokes' wildcard and a table's own [table_keys].
 #[uniffi::export]
 pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, table_keys: String) -> bool {
-    pending_input::types_as_is(&key, true, |c| match c {
+    let reads = |c: char| match c {
         '0'..='9' if im == im::T9 => true,
         ';' if semicolon_key(&im, scheme_name(&scheme)) => true,
         _ if im::is_table(&im) => composing && table_keys.contains(c),
         _ => composing && (c == '\'' || c == '*' && im == im::STROKE),
-    })
+    };
+    calm(|| false, || pending_input::types_as_is(&key, true, reads))
 }
 
 // TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names

@@ -110,13 +110,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 导入故意做坏的词库、皮肤和主题，不再卡住很久、占满内存或闪退：太大、太复杂的马上拒绝并说明原因；从备份恢复的词库里有长得没有尽头的一行，跳过它，别的词照常能用。平常的文件离这些上限很远。
 - 导入 FlorisBoard、同文的皮肤，字体文件太大或包里没有时，说明里写的是字体没带过来，不再说成调整了字号。FlorisBoard 扩展里两个主题都是深色背景时，写明不是夜间的那个当浅色版，不再丢掉。
 - iPhone：导入带键位的皮肤，不再叫你勾一个没有的 **一起导入**，改为写明键位没有带过来。
-- iPhone：拼音打到一半时点符号、表情、颜文字，粘贴，或点左边一列的符号，它们跑到正在打的词前面（「★你」）；现在和安卓一样，先上屏第一个候选，再接上它（「你★」），每种输入法都是；邮箱、网址框里先上屏的是打的字母（baidu★）。打到一半在数字键盘上点数字是选候选，邮箱、网址框里则是打出这个数字（zhang1），`_`、`?` 这些符号也原样打出。英文下打开快速输入，打到一半点符号，也先上屏第一条。
+- iPhone：拼音打到一半时点符号、表情、颜文字，粘贴，或点左边一列的符号，它们跑到正在打的词前面（「★你」）；现在和安卓一样，先上屏第一个候选，再接上它（「你★」），每种输入法都是；邮箱、网址框里先上屏的是打的字母（baidu★）。打到一半在数字键盘上点数字是选候选，邮箱、网址框里则是打出这个数字（zhang1），`_`、`?` 这些符号也原样打出。
 - iPhone：打字打到一半拉下控制中心、或弹出系统的提示再回来，打的拼音和候选还在，能接着打；以前全没了。回到桌面再回来还是清掉，密码框里打到一半的也清掉。
 - iPhone：用户名、验证码、银行卡号框里点过的符号，不再记进符号面板的「最近」；打字中途变成密码框的也一样。
 - iPhone：数字键盘能锁了：长按 **返回**，角上出来一把小锁，换到别的普通框、收起再弹出都还是数字键盘；不锁时，键盘没收起就换框也留着数字键盘，和安卓一样。从数字键盘打开符号面板，返回还是数字键盘。
 - iPhone：九键、数字键盘左边一列里加的快捷命令（复制、粘贴、打开 ⋯ 面板等）以前不出现，现在画成图标，点了就做；`https://` 这样带冒号的几个字点了能打出来；标了 **不转中文标点** 的标点照原样打出。
 - iPhone：展开的候选跟 **候选字号** 和 **候选词注音** 了：字一样大，读音标在同样的位置，每行和候选栏里那一行一样高。以前总是 20 号字、不注音。
 - iPhone：在五笔、笔画这类里长按屏蔽的单字，App 的 **词库与短语** 里现在有 **码表里按码屏蔽的**，能看、能恢复。
+- 鸿蒙、iPhone：英文下打开 **快速输入**，打了一半再点符号、表情或粘贴，会先上屏第一条，再接上它；以前那一条丢了。
 - iPhone：拖着宠物时被来电打断或收起了键盘，宠物不再停在那一帧、打字也不动。
 - 读不出来的自动备份，**清空学到的** 和 **全部清空** 现在都删掉；**全部清空** 还会删掉恢复时没读出来、另放一边的那份备份，和读不出来的「语音以后总是写」的词，删不掉会说一声；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
@@ -223,13 +224,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - A dictionary, skin or theme made to be harmful no longer hangs the import, fills the memory or crashes: one too large or too tangled is refused at once, with the reason, and an endless line in a dictionary brought back by a backup is skipped while its other words work. Ordinary files are nowhere near these limits.
 - Importing a FlorisBoard or Trime skin whose font file is too large or not in the package says that the font was left out, not that text sizes were adjusted. Where both themes of a FlorisBoard extension have a dark background, the one that says it is not the night's becomes the light version instead of being dropped.
 - iPhone: importing a skin that has key positions no longer tells you to tick a **一起导入** that is not there; it says the positions were left out.
-- iPhone: a symbol, emoji, kaomoji, paste or a mark from the left column put in with pinyin half typed went in before the word (★你). As on Android, the first candidate now goes in first and the symbol after it (你★), with every input method; in email and URL fields it is the letters typed (baidu★). A digit on the number pad with something half typed picks a candidate, but in email and URL fields it is typed (zhang1), as are marks like `_` and `?`. Quick input opened from English also puts its first entry in before a symbol.
+- iPhone: a symbol, emoji, kaomoji, paste or a mark from the left column put in with pinyin half typed went in before the word (★你). As on Android, the first candidate now goes in first and the symbol after it (你★), with every input method; in email and URL fields it is the letters typed (baidu★). A digit on the number pad with something half typed picks a candidate, but in email and URL fields it is typed (zhang1), as are marks like `_` and `?`.
 - iPhone: pulling down Control Center, or a system alert, with something half typed no longer drops it: the letters and candidates are there when you are back. Going to the home screen still clears them, and what is half typed in a password field is cleared too.
 - iPhone: symbols picked in user name, one-time code and card number fields are no longer kept among the recent ones, nor once a field turns into a password while you type.
 - iPhone: the number pad can be locked: hold **返回**, a small lock shows in its corner, and the pad stays for other ordinary fields and when the keyboard is put away and shown again. Unlocked, it stays from field to field while the keyboard is up, as on Android. The symbols opened from it go back to it.
 - iPhone: commands added to the column left of the nine keys and the number pad (copy, paste, the ⋯ panel and so on) did not show; they are there as icons now and a tap runs them. Items with a colon such as `https://` are typed, and marks set to **不转中文标点** stay as they are.
 - iPhone: the expanded candidates follow **候选字号** and **候选词注音**: the same size, the readings in the same place, each row as high as the candidates' line on the bar. They were always at 20 points with no readings.
 - iPhone: characters blocked under a code in Wubi, strokes and the like are listed under **词库与短语 → 码表里按码屏蔽的**, where they can be given back.
+- HarmonyOS, iPhone: with **快速输入** opened from English and half typed, a symbol, emoji or paste now puts its first entry in first; it was lost.
 - iPhone: a pet being dragged when a call came in or the keyboard closed no longer stays frozen while you type.
 - **清空学到的** and **全部清空** both delete automatic backups that cannot be read now; **全部清空** also deletes a restored backup that could not be read and was set aside, and a list of words voice always writes that cannot be read, and says so if it cannot. Every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.

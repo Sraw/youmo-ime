@@ -17,9 +17,12 @@ struct Kept {
     rule: StickyNumbers,
     // the app's stand-in, another once another may be up
     app: u32,
-    left: bool,
+    // which leaving of a host's no field started after
+    left: Option<u32>,
+    lefts: u32,
     seen: HashSet<String>,
-    last: Option<String>,
+    // the document and the kind of the field started last
+    last: Option<(String, String)>,
 }
 
 #[uniffi::export]
@@ -34,16 +37,18 @@ impl StickyPad {
     }
 
     /// At each field's start: whether the number pad shows though the field ([document], nil where it does not say) has
-    /// none of its own ([own_pad]). [plain]: text of no kind of its own.
-    pub fn field_started(&self, plain: bool, own_pad: bool, document: Option<String>) -> bool {
+    /// none of its own ([own_pad]). [plain]: text of no kind of its own. [kind]: its keyboard and content, which tell a
+    /// page's fields of one document apart.
+    pub fn field_started(&self, plain: bool, own_pad: bool, document: Option<String>, kind: String) -> bool {
         self.of(false, |k| {
-            if std::mem::take(&mut k.left) && !document.as_ref().is_some_and(|d| k.seen.contains(d)) {
+            if k.left.take().is_some() && !document.as_ref().is_some_and(|d| k.seen.contains(d)) {
                 k.app = k.app.wrapping_add(1);
                 k.seen.clear();
             }
             k.seen.extend(document.clone());
-            let same = document.is_some() && document == k.last;
-            k.last = document;
+            let now = document.map(|d| (d, kind));
+            let same = now.is_some() && now == k.last;
+            k.last = now;
             let field = Field { package: Some(k.app.to_string()), ..Field::default() };
             k.rule.field_started(plain, own_pad, field, same, false)
         })
@@ -63,9 +68,18 @@ impl StickyPad {
         self.of((), |k| k.rule.toggle_lock());
     }
 
-    /// The host app left: another one may be next.
-    pub fn host_left(&self) {
-        self.of((), |k| k.left = true);
+    /// The host app left: another one may be next. Which leaving, for [Self::host_back].
+    pub fn host_left(&self) -> u32 {
+        self.of(0, |k| {
+            k.lefts = k.lefts.wrapping_add(1);
+            k.left = Some(k.lefts);
+            k.lefts
+        })
+    }
+
+    /// The host of that leaving is back: where no field started since, none of another app did.
+    pub fn host_back(&self, leaving: u32) {
+        self.of((), |k| k.left = k.left.filter(|l| *l != leaving));
     }
 }
 
@@ -80,7 +94,7 @@ mod tests {
     use super::*;
 
     fn start(p: &StickyPad, document: &str) -> bool {
-        p.field_started(true, false, Some(document.into()))
+        p.field_started(true, false, Some(document.into()), String::new())
     }
 
     #[test]
@@ -103,7 +117,7 @@ mod tests {
         assert!(p.locked());
         p.hidden();
         assert!(start(&p, "b"));
-        assert!(!p.field_started(false, false, Some("mail".into())));
+        assert!(!p.field_started(false, false, Some("mail".into()), String::new()));
         assert!(start(&p, "c"));
         p.shown(false, true);
         assert!(!p.locked());
@@ -128,6 +142,36 @@ mod tests {
         p.shown(true, true);
         p.toggle_lock();
         p.host_left();
-        assert!(!p.field_started(true, false, None));
+        assert!(!p.field_started(true, false, None, String::new()));
+    }
+
+    #[test]
+    fn the_host_back_before_any_field_never_left() {
+        let p = StickyPad::new();
+        start(&p, "a");
+        p.shown(true, true);
+        p.toggle_lock();
+        p.hidden();
+        let one = p.host_left();
+        p.host_back(one);
+        assert!(start(&p, "b"), "a new field of it");
+        p.hidden();
+        let two = p.host_left();
+        p.host_back(one);
+        assert!(!start(&p, "another app's"), "an earlier leaving's");
+        p.host_back(two);
+        assert!(!p.locked());
+    }
+
+    #[test]
+    fn fields_of_one_document_are_told_apart_by_their_kind() {
+        let p = StickyPad::new();
+        let field = |plain: bool, kind: &str| p.field_started(plain, false, Some("page".into()), kind.into());
+        field(true, "0");
+        p.shown(true, true);
+        p.toggle_lock();
+        assert!(field(true, "0"));
+        assert!(!field(false, "7"), "an email");
+        assert!(field(true, "0"));
     }
 }

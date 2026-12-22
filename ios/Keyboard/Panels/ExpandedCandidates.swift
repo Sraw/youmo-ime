@@ -223,7 +223,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         // in the standard size's, as Android's: larger candidates take more columns
         ems += items[ems.count...].map { c in
             let width = c.readings.isEmpty ? (c.text as NSString).size(withAttributes: [.font: font]).width
-                : CandidateFace(c.text, readings: c.readings, look: face).intrinsicContentSize.width
+                : CandidateWords(c.text, readings: c.readings, look: face).width
             return Float(width / Self.standard)
         }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)

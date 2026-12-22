@@ -73,4 +73,69 @@ final class StickyPadHarnessTests: HarnessCase {
         h.otherField()
         XCTAssertTrue(numbers)
     }
+
+    /// Put away before the app is left: another app's field has its letters, one of the same app after Control Center the
+    /// numbers.
+    // @Uat("PAN-42")
+    func testTheLockGoesIntoNoOtherApp() throws {
+        try launch()
+        lock()
+        h.hide()
+        h.covered()
+        h.uncovered()
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "the same app's")
+        h.hide()
+        h.covered()
+        h.proxy.another()
+        h.show()
+        XCTAssertFalse(numbers, "another app's")
+    }
+
+    /// A web page's fields share a document: another keyboard asked for is another field.
+    // @Uat("PAN-42")
+    func testAnotherFieldOfTheSameDocument() throws {
+        try launch()
+        lock()
+        h.proxy.keyboardType = .emailAddress
+        h.proxy.tell(.otherField)
+        h.settle()
+        XCTAssertFalse(numbers, "an email field has its letters")
+    }
+
+    // @Uat("PAN-42")
+    func testTheLockStaysAsTheInputMethodIsSwitched() throws {
+        try launch()
+        lock()
+        h.controller.gesture(.command("switch_input_method"))
+        h.settle()
+        XCTAssertTrue(numbers)
+        h.otherField()
+        XCTAssertTrue(numbers, "still locked")
+    }
+
+    /// A number layout's own lock key, tapped: 0.6.2's had one.
+    // @Uat("PAN-42")
+    func testALayoutsLockKey() throws {
+        try harness()
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: "number", withExtension: "xml"))
+        let text = try String(contentsOf: file, encoding: .utf8)
+            .replacingOccurrences(of: "id=\"number\" name=\"数字\"", with: "id=\"my-number\" name=\"我的\" based-on=\"number\"")
+            .replacingOccurrences(of: "<key id=\"=\" kind=\"letter\" class=\"alt-text\" width=\"18\" label=\"=\" text-size=\"23\" send=\"sym:KP_Equal\"/>",
+                                  with: "<key id=\"lock\" role=\"lock\" kind=\"function\" width=\"18\" icon=\"{lock-icon}\" a11y=\"a11y_key_panel_lock\" send=\"panel-lock\"/>")
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent("my-number.xml"), atomically: true, encoding: .utf8)
+        try launch(options: "number_keyboard_layout=my-number")
+        app.buttons["key-numbers"].tap()
+        app.buttons["key-lock"].tap()
+        h.hide()
+        h.show()
+        XCTAssertTrue(numbers)
+        app.buttons["key-lock"].tap()
+        h.hide()
+        h.show()
+        XCTAssertFalse(numbers, "unlocked by a second tap")
+    }
 }

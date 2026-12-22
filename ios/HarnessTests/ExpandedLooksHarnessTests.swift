@@ -40,4 +40,24 @@ final class ExpandedLooksHarnessTests: HarnessCase {
             if reading == "Pinyin" { XCTAssertGreaterThan(cell.bounds.height, off, "a line taller") }
         }
     }
+
+    /// One longer than a row is drawn smaller, whole in it.
+    func testOneLongerThanARowIsWhole() throws {
+        try launch()
+        let page = UIView(frame: CGRect(x: 0, y: 0, width: 240, height: 200)), expanded = ExpandedCandidates()
+        h.window.addSubview(page)
+        expanded.fetch = { from, _ in from > 0 ? [] : [String(repeating: "长", count: 20), "短"].map { CandidateRead(text: $0, readings: []) } }
+        let list = try XCTUnwrap(expanded.place(page.bounds, PanelLook(), landscape: false) as? UICollectionView)
+        page.addSubview(list)
+        expanded.show(from: 0)
+        page.layoutIfNeeded()
+        let faces = (0..<2).compactMap { list.cellForItem(at: IndexPath(item: $0, section: 0)).flatMap(face) }
+        XCTAssertEqual(faces.count, 2)
+        let long = faces[0], short = faces[1]
+        XCTAssertLessThanOrEqual(long.frame.width, 240)
+        XCTAssertGreaterThan(long.frame.width, 200)
+        XCTAssertGreaterThanOrEqual(long.bounds.width, long.intrinsicContentSize.width)
+        XCTAssertEqual(short.transform, .identity)
+        page.removeFromSuperview()
+    }
 }
