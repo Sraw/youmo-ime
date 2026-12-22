@@ -332,7 +332,7 @@ fn a_letter_another_initial_took_is_no_longer_its_own() {
     assert_eq!(scheme("ZIRANMA").initial_keys("sh"), "u");
 }
 
-// @Uat("PY-364")
+// @Uat("PY-367")
 #[test]
 fn a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial() {
     let keyed = |board: &NineKeyLetters, typed: &str| -> String {
@@ -346,6 +346,7 @@ fn a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial() {
         (&g18, "cf", "chi…"),
         (&g14, "zd", "zhi…"),
         (&nine, "sj", "shi…"),
+        (&nine, "cx", "chu…"),
     ] {
         let s = T9Segmenter::new(&[], false, board, false);
         has(&of_kind(&s, &keyed(board, typed), Kind::Initial), &[want]);

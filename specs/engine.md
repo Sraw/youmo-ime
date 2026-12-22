@@ -191,7 +191,8 @@ its learning still its own), and handwriting and the tables keep the text before
    with the pairs on, what a taken spelling or initial reads (`picked`, `pickedInitial`), and `T9Segmenter` which
    spellings typed each table's keys (`Ways`), a letter typed as itself kept where one of them has it, at the
    fewest flags of those that do (JIN's jing stays fuzzy, JING reads jin~); with all off, the old reading, as
-   allocated. A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
+   allocated. As an initial alone, the key of z, c or s stands for zh, ch or sh too (`zg` 中国; nine keys, 14, 18 and own
+   groups), but s not on a key that types `a` as well (the 14 keys' AS: 对啊心疼 would read 对手心疼). A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
    segmenter over a grouped layout: see [The 14 keys](#the-14-keys-grouped-keys) below.
 
    **Keys tapped off-centre** (纠正错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
@@ -646,7 +647,9 @@ short pieces a line, not every piece of it.
   候选词注音 (`EngineSettings.candidateReading`, off by default) puts `readings` on each `Snapshot` and
   `Choice`: one string a code point, by `CandidateReadings`, from `Session.readingOf` (pinyin's words as
   typed) or else the text. A character whose tone is not known is its syllable toneless in pinyin and
-  left empty in zhuyin (where it would read as the first tone); read by its text, a character takes a
+  left empty in zhuyin (where it would read as the first tone); a word's last 儿 is 儿化's r (哪儿 nǎ r) but in the
+  words where it means child or spells a name (`CHILD_ENDS`: what 女儿, 婴儿, 宠儿 … end, 孙女儿 not; `CHILD`: 幸运儿,
+  香奈儿 … whole), ér there; read by its text, a character takes a
   dictionary syllable of known tone first; with readings on in the pinyin style, every cell keeps the
   reading line above, so one without a reading (an emoji, English) sits on its neighbours' baseline; the
   zhuyin style, drawn to the right, adds no line, and a character left without one is on the same baseline. Engines adds them for every input method but English; pinyin's and 双拼's
