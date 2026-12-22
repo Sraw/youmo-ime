@@ -56,10 +56,10 @@ class SceneKeyDefTest {
     // the layout maker's `shortcut:` suggestions are written by hand: a command added here is added there
     @Test
     fun theLayoutMakerSuggestsEveryCommandInOrder() {
-        val page = ThemeMakerTestdata.maker("src/layout/page.html").readText()
-        val list = Regex("""<datalist id="action-args-shortcut">(.*?)</datalist>""", RegexOption.DOT_MATCHES_ALL).find(page)
-        assertNotNull("the page's shortcut list", list)
-        val names = Regex("""value="([^"]+)"""").findAll(list!!.groupValues[1]).map { it.groupValues[1] }.toList()
+        val panel = ThemeMakerTestdata.maker("src/layout/layout-edit.js").readText()
+        val list = Regex("""\n    shortcut: \[\n(.*?)\n    ],""", RegexOption.DOT_MATCHES_ALL).find(panel)
+        assertNotNull("the panel's shortcut list", list)
+        val names = Regex("""\['([a-z_]+)',""").findAll(list!!.groupValues[1]).map { it.groupValues[1] }.toList()
         assertEquals(KeyCommand.entries.map { it.key }, names)
     }
 
