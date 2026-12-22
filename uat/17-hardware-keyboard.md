@@ -657,9 +657,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W58 [P0] Windows：恢复到一半结束引擎，不丢东西
 - **前提**：B0-Windows，有学到的词、短语。
-- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。
-- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。
-- **Rust**：youmo-desk 的 `manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
+- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。另把 `%LOCALAPPDATA%\Youmo` 里建一个叫 `settings.json.new` 的文件夹，再恢复一次；结束引擎、等它回来，来三次，直到备份页有「放弃」；删掉那个文件夹，点「放弃」。
+- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。点「放弃」以后真的是恢复前的样子，不会反倒恢复成了。
+- **Rust**：youmo-desk 的 `manage::tests::a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be`、`manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
 
 ### HK-W59 [P0] Windows：别的程序连不上管理口
 - **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
