@@ -1036,6 +1036,10 @@ test('a look copied: from any kind to any kind, as often as wished, whatever the
   const framed = doc(F.setProp(plain.xml, 'key.function', 'depth', '2dp'));
   assert.deepEqual([undefined, '0dp'], [face(framed, 'q').depth, face(own.copyLook(framed, 'qwerty', 'q', ['shift'], look('qwerty')), 'shift').depth]);
 
+  // a round key given a square one's look is square
+  const round = doc(F.setProp(plain.xml, '*/backspace', 'shape', 'circle'));
+  assert.deepEqual([undefined, 'rect'], [face(round, 'q').shape, face(own.copyLook(round, 'qwerty', 'q', ['backspace'], look('qwerty')), 'backspace').shape]);
+
   const signs = [',', '.', '/', ';', '-'];
   const green = doc(F.setProp(plain.xml, 'zhuyin/q', 'fill', '#00ff00'));
   const all = own.copyLook(green, 'zhuyin', 'q', signs, look('zhuyin'));
@@ -1052,6 +1056,23 @@ test('a look copied: from any kind to any kind, as often as wished, whatever the
   const some = doc(F.setProp(plain.xml, list, 'fill', '#00ff00'));
   assert.deepEqual([',', 'q', '.', '/'].map((k) => own.hasOwn(some, 'zhuyin', k)), [true, true, true, false]);
   assert.deepEqual(P.keys.parse(list).keys, [',', 'q', '.']);
+});
+
+test("a look copied keeps to its scene: what a key has in one alone is not every scene's, whatever the preview is on", () => {
+  const own = P.keys.ops;
+  const xml = E.themeSource('material');
+  for (const [scene, env] of [['@dark', { dark: true }], ['@landscape', { landscape: true }], ['@im=english', { input: { field: 'text', ime: 'english' } }], ['@im=pinyin', {}], ['@flat', { flat: true }]]) {
+    const e = { ...ENV, ...env };
+    const copy = (x) => own.copyLook({ xml: x, files: {}, layouts: {} }, 'qwerty', 'backspace', ['w'], (y) => own.looks(E, y, 'qwerty', e));
+    // set on every keyboard's
+    const wide = copy(F.setProp(xml, scene + ' */backspace', 'fill', '#ff0000'));
+    assert.equal(F.valueOf(wide.xml, 'qwerty/w', 'fill'), '@altKey', scene);
+    // set on this one: copied with its scene
+    const alone = copy(F.setProp(xml, scene + ' qwerty/backspace', 'fill', '#ff0000'));
+    assert.equal(F.valueOf(alone.xml, 'qwerty/w', 'fill'), '@altKey', scene);
+    assert.equal(F.valueOf(alone.xml, scene + ' qwerty/w', 'fill'), '#ff0000', scene);
+    read(alone.xml);
+  }
 });
 
 test('every icon the app draws has a word in Chinese', () => {
