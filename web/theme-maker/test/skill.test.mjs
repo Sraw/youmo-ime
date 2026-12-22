@@ -3,7 +3,7 @@
 // Run: node --test web/theme-maker/test/skill.test.mjs   (needs ./gradlew :lib:keyboard-scene:youmoEngine)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -225,11 +225,13 @@ test('a picture of the result: a page that asks for nothing, or a PNG where ther
 });
 
 test('the scripts use no network, and the skill says nothing of who made it or where', () => {
-  for (const f of ['scripts/youmo.mjs', 'scripts/preview.js']) {
+  const scripts = [...files.keys()].filter((p) => /^scripts\/.*\.(?:mjs|cjs|js)$/.test(p));
+  assert.ok(scripts.length >= 9 && scripts.includes('scripts/lib/engine.cjs'));
+  for (const f of scripts) {
     assert.doesNotMatch(text(f), /\bfetch\(|XMLHttpRequest|WebSocket|node:(?:https?|net|dns|tls)/, f);
   }
   for (const [p, data] of files) {
-    if (/\.(woff2|jpg|png|cjs)$/.test(p) || p === 'LICENSE.txt') continue;
+    if (/\.(woff2|jpg|png|cjs)$/.test(p) || p === 'LICENSE.txt' || p.startsWith('licenses/')) continue;
     const s = data.toString('utf8');
     assert.doesNotMatch(s, /\/(?:Users|home)\/\w|\b192\.168\.|\b[\w.+-]+@[\w-]+\.(?:com|net|org|dev)\b/, p);
     assert.doesNotMatch(s, /\b(?:TODO|FIXME)\b/, p);
@@ -240,4 +242,241 @@ test('the same sources give the same zip, all of it in one folder, and it stays 
   assert.deepEqual(packed, zip([...skillFiles()].map(([p, data]) => [NAME + '/' + p, data])));
   assert.ok(L.readZip(packed).every((e) => e.name.startsWith(NAME + '/')));
   assert.ok(packed.length <= 1_400_000, 'the zip is ' + packed.length + ' bytes');
+});
+
+const exampleXml = () => text('assets/examples/mint/theme.xml');
+
+test('what is unpacked stays in its folder: a name Windows reads as a path, a device or another name refuses the whole package', () => {
+  const names = ['x\\..\\..\\..\\evil', 'C:evil', 'a\u0007', 'CON', 'Lpt1', 'nul ', 'aux.a'];
+  const enc = new TextEncoder();
+  names.forEach((bare, i) => {
+    for (const layout of [false, true]) {
+      const name = bare + (layout ? '.xml' : '.png');
+      const out = 'out-' + i + layout;
+      // named by theme.xml, or the page drops the file and there is nothing to refuse
+      const xml = layout ? exampleXml() : exampleXml().replace('</theme>', '<icon name="backspace" src="' + name.replace('\u0007', '&#7;') + '"/></theme>');
+      const entries = [['theme.xml', enc.encode(xml)], ['good.png', enc.encode('x')]];
+      entries.push([layout ? 'layouts/' + name : name, enc.encode('<keyboard/>')]);
+      writeFileSync(join(dir, 'evil.theme'), L.writeZip(entries));
+      const r = run('unpack', 'evil.theme', join('deep', 'er', out));
+      assert.equal(r.code, 2, name + '\n' + r.all);
+      assert.match(r.err, /不能用的文件名/, name);
+      assert.ok(!existsSync(join(dir, 'deep')), name + ': half unpacked');
+    }
+  });
+});
+
+test('an archive or a disk that cannot be written ends in a line of words, exit code 2 and nothing half written', () => {
+  const enc = new TextEncoder();
+  const zipped = (name, more, xml = exampleXml()) => { writeFileSync(join(dir, name), L.writeZip([['theme.xml', enc.encode(xml)], ...more])); return name; };
+  const told = (r, why) => { assert.equal(r.code, 2, r.all); assert.doesNotMatch(r.all, /\n\s+at |node:internal/); assert.match(r.err, why); assert.equal(r.err.trim().split('\n').length, 1, r.err); };
+  // a name of 300 letters is in no file system
+  told(run('unpack', zipped('long.theme', [['layouts/' + 'a'.repeat(300) + '.xml', enc.encode('<keyboard/>')]]), 'long'), /ENAMETOOLONG|不能用的文件名|写文件/);
+  assert.ok(!existsSync(join(dir, 'long')));
+  mkdirSync(join(dir, 'was'));
+  told(run('unpack', 'long.theme', 'was'), /./);
+  assert.deepEqual(readdirSync(join(dir, 'was')), []);
+  writeFileSync(join(dir, 'a-file'), '');
+  told(run('unpack', zipped('fine.theme', []), 'a-file'), /不是文件夹/);
+  told(run('unpack', 'fine.theme', join('a-file', 'in')), /a-file/);
+  told(run('new', 'theme', join('a-file', 'in'), '--from', 'mint'), /a-file/);
+  told(run('new', 'layout', join('a-file', 'in.layout'), '--from', 'k18', '--id', 'x', '--name', 'x'), /a-file/);
+  mkdirSync(join(dir, 'folder.theme'));
+  told(run('check', join('folder.theme')), /没有 theme\.xml/);
+  mkdirSync(join(dir, 'odd', 'theme.xml'), { recursive: true });
+  told(run('check', 'odd'), /./);
+  const broken = readFileSync(join(dir, 'fine.theme')).subarray(0, 900);
+  writeFileSync(join(dir, 'broken.theme'), broken);
+  told(run('unpack', 'broken.theme', 'broken'), /打不开/);
+  assert.ok(!existsSync(join(dir, 'broken')));
+});
+
+test('a theme.xml that is a link is not read, and a theme is not packed into its own folder', () => {
+  assert.equal(run('new', 'theme', 'own', '--from', 'mint').code, 0);
+  mkdirSync(join(dir, 'linked'));
+  symlinkSync(join(dir, 'own', 'theme.xml'), join(dir, 'linked', 'theme.xml'));
+  const l = run('check', 'linked');
+  assert.equal(l.code, 2, l.all);
+  assert.match(l.err, /theme\.xml 是链接/);
+  symlinkSync(join(dir, 'own'), join(dir, 'own-too'));
+  for (const out of [join('own', 'own.theme'), join('own', 'new', 'own.theme'), join('own-too', 'own.theme')]) {
+    const r = run('pack', 'own', out);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /自己的文件夹/);
+  }
+  assert.equal(run('pack', join('own', 'theme.xml'), join('own', 'own.theme')).code, 2);
+  assert.deepEqual(readdirSync(join(dir, 'own')), ['theme.xml']);
+  assert.equal(run('pack', 'own', 'own.theme').code, 0);
+  assert.equal(run('new', 'layout', 'same.layout', '--from', 'k18', '--id', 'same', '--name', 's').code, 0);
+  assert.equal(run('pack', 'same.layout', './same.layout').code, 2);
+});
+
+test('a preview is of what was asked for, or says why not', () => {
+  const layout = join(skill, 'assets', 'examples', 'layouts', 'k17.layout');
+  const mint = join(skill, 'assets', 'examples', 'mint');
+  const refused = (why, ...args) => { const r = run('preview', ...args); assert.equal(r.code, 2, args.join(' ') + '\n' + r.all); assert.match(r.err, why, args.join(' ')); };
+  for (const [k, right] of [['ime', 'wubi'], ['field', 'url'], ['bar', 'idle'], ['show', 'menu'], ['shift', 'once'], ['board', 'nine']]) {
+    refused(new RegExp('--' + k + ' .*nonsense.*' + right), mint, 'x.html', '--' + k, 'nonsense');
+    refused(new RegExp('--' + k), mint, 'x.html', '--' + k + '=');
+    assert.equal(run('preview', mint, 'x.html', '--' + k, right).code, 0, k);
+  }
+  refused(/--board/, layout, 'x.html', '--board', 'qwerty');
+  refused(/--board/, mint, 'x.html', '--layout', layout, '--board', 'qwerty');
+  refused(/--layout/, layout, 'x.html', '--layout', layout);
+  refused(/--theme/, mint, 'x.html', '--theme', 'mint');
+  refused(/只能用一个/, mint, 'x.html', '--split', '--compact');
+  refused(/没有 id 是 nokey 的键/, mint, 'x.html', '--pressed', 'nokey');
+  refused(/不能给|用不了/, layout, 'x.html', '--ime', 'wubi');
+  refused(/--composing/, mint, 'x.html', '--ime', 'english', '--composing');
+  refused(/--composing/, mint, 'x.html', '--board', 'number', '--composing');
+  refused(/--looking-up/, mint, 'x.html', '--ime', 'wubi', '--looking-up');
+});
+
+/** The shots a preview's page draws. */
+const shots = (...args) => {
+  const r = run('preview', args[0], 'shots.html', ...args.slice(1));
+  assert.equal(r.code, 0, r.all);
+  const page = readFileSync(join(dir, 'shots.html'), 'utf8');
+  return JSON.parse(/globalThis\.youmoJob = (.*);<\/script>/.exec(page)[1]).shots.list;
+};
+/** The ids of the keys [shot] shows of the layout [xml], or of the app's board. */
+const shown = (shot, xml) => {
+  const s = E.buildScene(xml ? E.readOwnLayout(xml).layout : shot.board, E.readTheme(E.themeSource('material'), null, null).theme, shot.env);
+  assert.ok(s.ok, shot.title);
+  return s.scene.json().keys.map((k) => k.id);
+};
+
+test('a table, and the keyboard while typing, are drawn with the keys the app shows then', () => {
+  const mint = join(skill, 'assets', 'examples', 'mint');
+  const one = (...args) => shown(shots(mint, ...args)[0]);
+  const has = (ids, yes, no) => { for (const k of yes) assert.ok(ids.includes(k), k); for (const k of no) assert.ok(!ids.includes(k), k); };
+  has(one('--dark'), ['shift', 'enter', 'comma'], ['apostrophe', 'confirm', 'lookup']);
+  has(one('--composing'), ['apostrophe', 'enter'], ['shift']);
+  has(one('--ime', 'wubi'), ['shift', 'enter'], ['lookup', 'semicolon', 'star']);
+  for (const ime of ['wubi', 'wubipinyin']) has(one('--ime', ime, '--composing'), ['shift', 'confirm'], ['enter', 'apostrophe']);
+  has(one('--ime', 'erbi'), ['lookup', 'semicolon'], ['shift', 'star']);
+  has(one('--ime', 'erbi', '--looking-up'), ['lookup-on'], ['lookup', 'shift']);
+  has(one('--ime', 'cangjie'), ['lookup', 'star'], ['shift', 'semicolon']);
+  has(one('--ime', 'ziranma'), ['lookup'], ['shift', 'semicolon', 'star']);
+  has(one('--ime', 'shuangpin'), ['semicolon'], []);
+  has(one('--field', 'url'), ['slash', 'dot', 'domain'], ['comma', 'period']);
+  assert.equal(shots(mint, '--dark')[0].env.texts.comma, '，');
+  assert.equal(shots(mint, '--ime', 'english')[0].env.texts.comma, ',');
+  // a theme's own rules for the table still hold
+  assert.ok(shots(mint, '--ime', 'erbi')[0].env.typed.includes('im=erbi'));
+  assert.equal(shots(mint, '--ime', 'stroke')[0].board, 'stroke');
+
+  assert.equal(run('new', 'layout', 'full.layout', '--from', 'qwerty', '--id', 'full-mine', '--name', 'f').code, 0);
+  const xml = readFileSync(join(dir, 'full.layout'), 'utf8');
+  for (const s of shots('full.layout')) assert.equal(s.composing, s.bar === 'typing', s.title);
+  const sheet = shots('full.layout').map((s) => shown(s, xml));
+  for (const k of ['shift', 'apostrophe', 'confirm', 'lookup', 'semicolon', 'slash']) assert.ok(sheet.some((ids) => ids.includes(k)), 'no picture of the sheet shows ' + k);
+  for (const id of JSON.parse(text('assets/examples/layouts/layouts.json')).map((e) => e.id)) assert.ok(shots(join(skill, 'assets', 'examples', 'layouts', id + '.layout')).length > 1, id);
+  for (const base of E.layoutFormat().bases) assert.ok(shots('b-' + base + '.layout').length > 1, base);
+});
+
+test('keys lists every key of a layout with its when=, and check says when keys of one place were moved apart', () => {
+  const list = run('keys', 'qwerty');
+  assert.equal(list.code, 0, list.all);
+  const line = (id, out = list.out) => out.split('\n').find((l) => l.startsWith(id + ' | '));
+  for (const id of ['shift', 'apostrophe', 'lookup', 'lookup-on', 'enter', 'confirm', 'comma', 'slash', 'at', 'period', 'dot', 'domain', 'semicolon', 'star', 'lang']) assert.match(line(id) || '', /when=/, id);
+  assert.match(line('confirm'), /when="composing table"/);
+  assert.match(line('q'), /letter .*full\/q/);
+  assert.doesNotMatch(line('q'), /when=/);
+  // the app's bottom row, which a layout names and does not hold
+  assert.match(line('slash', run('keys', join(skill, 'assets', 'examples', 'layouts', 'k17.layout')).out) || '', /when="field=url"/);
+
+  for (const base of E.layoutFormat().bases) assert.doesNotMatch(run('check', 'b-' + base + '.layout').out, /同一个位置/, base);
+  assert.equal(run('new', 'layout', 'apart.layout', '--from', 'qwerty', '--id', 'apart', '--name', 'a').code, 0);
+  const xml = readFileSync(join(dir, 'apart.layout'), 'utf8');
+  const key = (id) => new RegExp('\\n *<key id="' + id + '"(?:[^>]*/>|[\\s\\S]*?</key>)').exec(xml)[0];
+  const moved = (id, before) => { const k = key(id); return xml.replace(k, '').replace(key(before), k + key(before)); };
+  const said = (x) => { writeFileSync(join(dir, 'apart.layout'), x); const r = run('check', 'apart.layout'); assert.equal(r.code, 0, r.all); return r.out.split('\n').filter((l) => /同一个位置/.test(l)).join('\n'); };
+  assert.equal(said(xml), '');
+  assert.match(said(moved('shift', 'symbols')), /shift.*apostrophe/);
+  assert.match(said(moved('enter', 'symbols')), /enter.*confirm/);
+  assert.match(said(moved('comma', 'space').replace(key('comma'), key('comma')).replace('</row>\n</keyboard>', '</row>\n</keyboard>')) + said(moved('comma', 'enter')), /comma.*slash/);
+  assert.match(said(moved('period', 'symbols')), /period.*dot/);
+  // the whole group moved is one place still
+  const all = ['shift', 'apostrophe', 'lookup', 'lookup-on'];
+  let whole = xml;
+  for (const id of all) whole = whole.replace(key(id), '');
+  assert.equal(said(whole.replace(key('backspace'), all.map(key).join('') + key('backspace'))), '');
+  assert.match(said(xml.replace(key('confirm'), '')), /confirm/);
+});
+
+test('without a browser the page goes to a name nobody has', () => {
+  const mint = join(skill, 'assets', 'examples', 'mint');
+  writeFileSync(join(dir, 'shot.html'), 'mine');
+  const args = ['preview', mint, 'shot.png', '--browser', join(dir, 'no-such-browser')];
+  const [a, b] = [run(...args), run(...args)];
+  for (const r of [a, b]) { assert.equal(r.code, 2); assert.doesNotMatch(r.err, /\n/.test(r.err.trim()) ? /./ : /\n\s+at /); }
+  assert.equal(readFileSync(join(dir, 'shot.html'), 'utf8'), 'mine');
+  assert.match(a.err, /shot-2\.html/);
+  assert.match(b.err, /shot-3\.html/);
+});
+
+test('it is said when the browser is run without its sandbox, and a page\'s error is one line', () => {
+  const svg = join(dir, 'bad.svg');
+  writeFileSync(svg, 'not an svg');
+  const r = run('svg2png', svg, 'bad.png', '8x8', '--no-sandbox');
+  if (/没找到/.test(r.err)) return;
+  assert.equal(r.code, 2, r.all);
+  assert.match(r.out, /沙盒/);
+  assert.equal(r.err.trim().split('\n').length, 1, r.err);
+});
+
+test('every font, every crate of the engine and every example has its licence in the skill', () => {
+  const notice = text('NOTICE.txt');
+  for (const f of ['LICENSE.txt', 'licenses/OFL-1.1.txt', 'licenses/Apache-2.0.txt', 'licenses/Rust.txt']) assert.ok(files.has(f) && files.get(f).length > 900, f);
+  assert.match(text('licenses/OFL-1.1.txt'), /SIL OPEN FONT LICENSE\s+Version 1\.1/i);
+  assert.match(text('licenses/Apache-2.0.txt'), /Apache License\s+Version 2\.0/);
+  for (const n of ['Roboto', 'Noto Sans CJK SC', 'Adobe', 'Google', 'assets/examples', 'CC0-1.0']) assert.ok(notice.includes(n), n);
+  for (const m of notice.matchAll(/licenses\/[\w.-]+\.txt/g)) assert.ok(files.has(m[0]), m[0]);
+  // the crates linked in: the path ones are the project's own
+  const lock = readFileSync(join(repo, 'lib', 'engine-rs', 'Cargo.lock'), 'utf8').split('[[package]]').slice(1);
+  const seen = new Set();
+  const visit = (crate) => {
+    if (seen.has(crate)) return;
+    seen.add(crate);
+    const manifest = ['ffi-web', crate.replace(/^youmo-/, '')].map((d) => join(repo, 'lib', 'engine-rs', d, 'Cargo.toml')).find((f) => existsSync(f) && readFileSync(f, 'utf8').includes('name = "' + crate + '"'));
+    if (manifest) {
+      const deps = /\n\[dependencies\]\n([\s\S]*?)(?:\n\[|$)/.exec(readFileSync(manifest, 'utf8'));
+      for (const m of (deps ? deps[1] : '').matchAll(/^([\w-]+)\s*=/gm)) visit(m[1]);
+    } else {
+      const p = lock.find((x) => x.includes('name = "' + crate + '"'));
+      for (const m of (/dependencies = \[([\s\S]*?)\]/.exec(p) || ['', ''])[1].matchAll(/"([\w-]+)/g)) visit(m[1]);
+    }
+  };
+  visit('youmo-engine-web');
+  assert.ok(seen.has('youmo-scene'));
+  for (const c of seen) assert.ok(notice.includes(c), 'NOTICE.txt does not name ' + c);
+});
+
+test('SKILL.md says which phones can have the app as docs/platforms.md does, and no Windows', () => {
+  const s = text('SKILL.md');
+  assert.doesNotMatch(s, /Windows/);
+  const platforms = readFileSync(join(repo, 'docs', 'platforms.md'), 'utf8');
+  const status = /^\| 状态 \|(.*)\|(.*)\|$/m.exec(platforms);
+  assert.match(status[2], /还没上架/);
+  assert.match(s, /iPhone 版还没上架/);
+  assert.match(status[1], /邀请测试/);
+  assert.match(s, /鸿蒙版.*邀请测试/);
+  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
+});
+
+test('the lowest versions SKILL.md gives are those the engine writes', () => {
+  const s = text('SKILL.md');
+  const least = (r) => (/min-app="([\d.]+)"/.exec(r) || [])[1];
+  const packedLayout = (from) => { const r = run('pack', 'b-' + from + '.layout', 'm-' + from + '.layout'); assert.equal(r.code, 0, r.all); return least(readFileSync(join(dir, 'm-' + from + '.layout'), 'utf8')); };
+  const line = s.split('\n').find((l) => l.startsWith('**旧版 App**'));
+  assert.equal(packedLayout('k18'), '0.6.1');
+  assert.equal(packedLayout('qwerty'), '0.6.3');
+  for (const b of ['zhuyin', 'zhuyin-nine', 'luan17']) assert.equal(packedLayout(b), '0.7.3');
+  assert.match(line, /布局.*0\.6\.1.*26 键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
+  const theme = (more) => { mkdirSync(join(dir, 'v'), { recursive: true }); writeFileSync(join(dir, 'v', 'theme.xml'), exampleXml().replace('</theme>', more + '</theme>')); const r = run('pack', 'v', 'v.theme'); assert.equal(r.code, 0, r.all); const m = /最低版本|min-app/.test(r.out) && /(0\.\d+\.\d+)[^\n]*打包时写进/.exec(r.out); return m ? m[1] : null; };
+  assert.equal(theme(''), null);
+  assert.equal(theme('<style select="*/backspace:pressed icon" content="icon(undo)"/>'), '0.6.3');
+  assert.equal(theme('<style select="picker categories:selected" color="@keyText"/>'), '0.7.1');
+  assert.match(line, /content.*0\.6\.3.*0\.7\.0.*0\.7\.1/);
 });

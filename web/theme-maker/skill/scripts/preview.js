@@ -122,18 +122,13 @@
 
   /** One keyboard of [shot], full size. */
   function draw(E, d, own, assets, shot) {
-    const env = Object.assign({}, M.ENV, { dark: shot.dark, landscape: shot.landscape, form: shot.form, shift: shot.shift, ime: shot.ime, field: shot.field });
-    const e = M.envJson(E, env);
+    const e = shot.env;
     const board = shot.board === '@own' ? own : shot.board;
-    const family = typeof board === 'string' ? board : board.family;
-    if (family === 'number') e.input = { field: 'number', ime: 'pinyin', pad: 'full' };
-    // 微软's asks the most of a layout: a ; key
-    if (shot.ime === 'shuangpin') Object.assign(e.input, { scheme: 'MS', schemeTypes: ['semicolon'] });
     const measurer = E.canvasMeasurer(canvasOf(1, 1).getContext('2d'), assets.fonts).measurer;
     const r = M.check(E, d, board, e, measurer);
     if (!r.scene) throw new Error(shot.title + ' 画不出：' + r.problems.map((p) => p.message).join('；'));
     const { scene, theme } = r;
-    const dp = env.density;
+    const dp = e.density;
     const info = theme.info(shot.dark);
     const icons = M.iconsOf(E, job.icons, d, new WeakMap(), assets.images, job.format.limits.iconBytes);
     const barIcons = M.iconsOf(E, Object.assign({}, job.icons, job.barIcons.toolbarFallback), d, new WeakMap(), assets.images, job.format.limits.iconBytes);
@@ -161,7 +156,6 @@
     ctx.save();
     ctx.translate(0, barH);
     const keys = scene.json().keys;
-    if (shot.pressed && !keys.some((k) => k.id === shot.pressed)) throw new Error('这块键盘没有 id 是 ' + shot.pressed + ' 的键');
     E.paint(scene, ctx, { ...at(0, barH, scene.width, scene.height), pressed: shot.pressed });
     if (shot.show) {
       const k = keys.find((x) => x.id === shot.pressed) || keys[Math.floor(keys.length / 3)];
