@@ -370,8 +370,15 @@ pub type Panicked<'a> = &'a dyn Fn(&(dyn Any + Send)) -> String;
 pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
         let l = layout_read(layout);
-        let (layout, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
-        problems(SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades)).build(layout, fragments))
+        let (built, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
+        // a user's layout is styled by its based-on's name too, where the env names none
+        let based = built
+            .based_on
+            .as_ref()
+            .filter(|b| matches!(layout.source, LayoutSource::User(_)) && env.base.is_none() && **b != built.id);
+        let with_base = based.map(|b| Env { base: Some(b.clone()), ..env.clone() });
+        let env = with_base.as_ref().unwrap_or(env);
+        problems(SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades)).build(built, fragments))
     })
 }
 
@@ -904,6 +911,68 @@ mod tests {
         }
         assert!(rounds >= 1);
         assert_eq!(scene_build(&t, &l, ENV, &m)[..2], [FORMAT, 0]);
+    }
+
+    // the bytes once every size asked for is told
+    fn built(t: &ThemeText, l: &LayoutText, env: &str) -> Vec<u8> {
+        let m = Sizes::default();
+        for _ in 0..8 {
+            let tr = theme_read(t);
+            let tr = tr.as_ref().as_ref().unwrap();
+            let lr = layout_read(l);
+            let (layout, fragments) = lr.as_ref().as_ref().unwrap();
+            let asking = Asking { known: &m, lacking: RefCell::new(Vec::new()) };
+            let env = env_json::read(env).or_null().unwrap();
+            let _ = SceneBuilder::new(tr.theme.clone(), &env, &asking, &Material, Some(&tr.cascades))
+                .build(layout, fragments);
+            tell_fixed(&m, asking.lacking.into_inner());
+        }
+        let out = scene_build(t, l, env, &m);
+        assert_eq!(out[..2], [FORMAT, 0]);
+        out
+    }
+
+    #[test]
+    fn a_single_keys_sound_is_found_by_the_apps_own_key_names() {
+        let keys = [("k14", "r1c1"), ("k18", "r2c3"), ("nine", "5"), ("luan17", "h")];
+        let line = |(b, k): &(&str, &str)| format!(r#"<key select="{b}/{k}" src="{b}-own.wav"/>"#);
+        let sounds = format!(
+            r#"<sounds><sound key="keys" src="k14-own.wav">{}</sound></sounds></theme>"#,
+            keys.iter().map(line).collect::<String>()
+        );
+        let theme = theme(&built_in::theme("pixel").unwrap().replace("</theme>", &sounds));
+        for (board, _) in keys {
+            let out = built(&theme, &LayoutText::user(built_in::layout(board).unwrap().into()), ENV);
+            for (other, _) in keys {
+                let file = format!("{other}-own.wav");
+                let n = out.windows(file.len()).filter(|w| *w == file.as_bytes()).count();
+                assert_eq!(usize::from(other == board), n, "{file} on {board}");
+            }
+        }
+    }
+
+    // its env names no base on HarmonyOS and iPhone: the layout says it
+    #[test]
+    fn a_users_own_layout_has_its_based_ons_styles_and_sounds() {
+        let text = built_in::theme("pixel").unwrap().replace(
+            "</theme>",
+            r#"<style select="k18/r1c1" sticker="own-sticker.png"/><sounds><sound key="keys" src="own-sound.wav"><key select="k18/r2c1" src="own-sound.wav"/></sound></sounds></theme>"#,
+        );
+        let theme = theme(&text);
+        let mine = built_in::layout("k18").unwrap().replacen(r#"id="k18""#, r#"id="mine""#, 1);
+        let based =
+            |on: &str| LayoutText::user(mine.replacen(r#"id="mine""#, &format!(r#"id="mine" based-on="{on}""#), 1));
+        let has = |out: &[u8], s: &str| out.windows(s.len()).any(|w| w == s.as_bytes());
+        for (l, env, theirs) in [
+            (based("k18"), ENV.to_string(), true),
+            (based("k14"), ENV.to_string(), false),
+            // a caller that names one is taken at its word
+            (based("k18"), ENV.replacen('{', r#"{"base":"k14","#, 1), false),
+        ] {
+            let out = built(&theme, &l, &env);
+            assert_eq!(theirs, has(&out, "own-sound.wav"), "{env}");
+            assert_eq!(theirs, has(&out, "own-sticker.png"), "{env}");
+        }
     }
 
     #[test]
