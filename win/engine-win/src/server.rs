@@ -282,6 +282,10 @@ impl Work {
             }
             self.came(note)?;
         }
+        // the theme in use may be the one put in anew, which no setting tells
+        if ask["do"] == "theme.import" {
+            self.dress();
+        }
         let _ = reply.send(answer);
         Ok(self.desk.is_some() || !there)
     }
@@ -542,4 +546,41 @@ fn offset_ms() -> i32 {
     // SAFETY: an out parameter; 2 is daylight time.
     let daylight = unsafe { GetTimeZoneInformation(&mut zone) } == 2;
     -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_pack::testing::{scratch, stored_zip};
+
+    #[test]
+    fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
+        let data = scratch("engine-theme");
+        let file = data.join("夜.theme");
+        let mut work = Work::new(&data, false, &mut |_| {}).unwrap();
+        let ask = |work: &mut Work, ask: Json| {
+            let (reply, answer) = channel();
+            assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+            let said = match answer.recv().unwrap() {
+                Answered::Now(said) => said,
+                Answered::Later(does) => does(),
+            };
+            assert!(said.get("error").is_none(), "{said}");
+            said
+        };
+        let put_in = |work: &mut Work, paper: &str| {
+            let xml = youmo_scene::built_in::theme("amoled-black").unwrap();
+            let xml = xml.replacen("name=\"amoled-black\"", "name=\"夜\"", 1).replace("#000000", paper);
+            std::fs::write(&file, stored_zip(&[("theme.xml", xml.as_bytes())])).unwrap();
+            let read = ask(work, json!({"do": "theme.file", "path": file}));
+            ask(work, json!({"do": "theme.import", "token": read["token"]}))["value"].clone()
+        };
+        let value = put_in(&mut work, "#102030");
+        let values = json!({"follow_system_dark_mode": false, "normal_mode_theme": value});
+        let (reply, _answer) = channel();
+        work.asked(&json!({"do": "settings.set", "values": values}), &reply, &mut |_| {}).unwrap();
+        assert_eq!(work.look.paper, 0xff10_2030);
+        assert_eq!(put_in(&mut work, "#302010"), value);
+        assert_eq!(work.look.paper, 0xff30_2010);
+    }
 }

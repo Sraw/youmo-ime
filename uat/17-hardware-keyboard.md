@@ -542,9 +542,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W41 [P0] Windows：候选窗跟主题的颜色，跟系统换深浅
 - **前提**：B0-Windows，设置文件里没写主题。
 - **操作**：按 n i h a o，看候选窗，Esc；把 Windows 的应用颜色改成深色，按 a、Esc，再按 n i h a o；改回浅色；设置文件里写 `"follow_system_dark_mode": false, "normal_mode_theme": "dopamine#light"`，
-  等两秒，按 a、Esc，再按 n i h a o；再依次写 `neon-cyber`、`paper`。
-- **预期**：圆角、有阴影，第一个候选有底色；底色和手机上同一个主题的候选栏一样（浅色、深色、紫、近黑、米色），每个字都看得清；不用重开程序。
-- **Rust**：youmo-desk 的 `tests::` 里候选窗颜色的几条；youmo-board 的 `candidate_window::tests`。
+  等两秒，按 a、Esc，再按 n i h a o；再依次写 `neon-cyber`、`paper`。再在设置里导入一个自己的 `.theme`、点它，打字看候选窗；改掉它的颜色（名字不变），再导入一次，别的什么都不点，接着打字。
+- **预期**：圆角、有阴影，第一个候选有底色；底色和手机上同一个主题的候选栏一样（浅色、深色、紫、近黑、米色），每个字都看得清；不用重开程序。再导入一次以后，下一个键候选窗就是新的颜色。
+- **Rust**：youmo-engine-win 的 `server::tests::a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once`（在 Windows 上 `cargo test`）；youmo-desk 的 `tests::` 里候选窗颜色的几条；youmo-board 的 `candidate_window::tests`。
 
 ### HK-W42 [P1] Windows：竖排、字号、注音，长候选换行
 - **前提**：B0-Windows。
