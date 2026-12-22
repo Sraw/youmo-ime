@@ -237,4 +237,16 @@ export async function newcomer({ b, js, check, url }) {
   check(told.length === 1 && /功能键底色/.test(told[0]) && await js(`document.activeElement.closest('.row')?.dataset.color`) === 'altKey', 'a colour written wrong: one error, its row on 配色 in focus: ' + JSON.stringify(told));
   await write('', '');
   check((await errors()).length === 0, 'and none once it is right');
+
+  // ---- the colours in words, one that follows another shown as it is and changed in place ----
+  await tab('colors');
+  const names = await js(`[...document.querySelectorAll('#tab-colors .row[data-color] .what')].map((x) => x.textContent)`);
+  check(names.includes('字母键底色') && !names.some((n) => /^[A-Za-z]/.test(n)), '配色: every colour of the app\'s has a name in Chinese: ' + names.slice(0, 5));
+  const hint = () => js(`(() => { const r = document.querySelector('#tab-colors .row[data-color=keyHint]'); const c = r.querySelector('input[type=color]'); return [c.disabled, c.value, r.textContent]; })()`);
+  const linked = await hint();
+  check(!linked[0] && linked[1] === '#7a858a' && /跟「功能键的字」走/.test(linked[2]), 'one that follows another: the colour it has, and which it follows: ' + linked);
+  await js(`(() => { const i = document.querySelector('#tab-colors .row[data-color=keyHint] input[type=color]'); i.value = '#aa3300'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await wait(300);
+  const now = await hint();
+  check(/name="keyHint" value="#aa3300"/.test(await source()) && now[1] === '#aa3300' && !/跟「/.test(now[2]), 'another colour picked in place: ' + now);
 }
