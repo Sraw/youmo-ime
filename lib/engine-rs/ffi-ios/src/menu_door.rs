@@ -36,6 +36,13 @@ impl From<MenuDone> for HeldDone {
     }
 }
 
+/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s; none without.
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct CandidateRead {
+    pub text: String,
+    pub readings: Vec<String>,
+}
+
 #[uniffi::export]
 impl Keyboard {
     /// The menu of the candidate [index] shown as [text]: of the page shown if [paged], else of the whole list. Empty
@@ -86,8 +93,11 @@ impl Keyboard {
     }
 
     /// [count] of the whole list from the [from]th, fewer at its end.
-    pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<String>, TypingError> {
-        self.typist().candidates(from, count).map_err(failed)
+    pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<CandidateRead>, TypingError> {
+        let (texts, readings) = self.typist().candidates_read(from, count).map_err(failed)?;
+        let mut readings = readings.into_iter();
+        let read = |text| CandidateRead { text, readings: readings.next().unwrap_or_default() };
+        Ok(texts.into_iter().map(read).collect())
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.

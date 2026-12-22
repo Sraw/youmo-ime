@@ -8,7 +8,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var held: (_ index: Int, _ text: String) -> Void = { _, _ in }
     /// Where the grid can page to changed: the keys beside it are faded by [states].
     var moved: () -> Void = {}
-    var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
+    var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private(set) var open = false
 
     /// The page split (`expandedSplit`): a line drawn on its left part past 笔画筛选灵敏度's [lift] (its name) filters,
@@ -22,7 +22,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var zones: Zones? {
         didSet {
             lines.isEnabled = zones != nil
-            lines.line = zones.map { CGFloat(expandedLine(lift: $0.lift, row: Float(SpanLayout.row))) } ?? .greatestFiniteMagnitude
+            showLine()
             border.isHidden = zones == nil
         }
     }
@@ -39,7 +39,9 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     private let list: UICollectionView
     // filtered all away, the page stays for the bar or ⌫ to take the filter back: said so, not a blank page
     private let nothing = UILabel()
-    private var items: [String] = []
+    private var items: [CandidateRead] = []
+    // 候选字号 and 候选词注音, the colours the page's
+    private var face = CandidateFace.Look()
     // each item's width, measured once: a batch more measures its own alone
     private var ems: [Float] = []
     private var from = 0
@@ -48,7 +50,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     private var ends = (top: true, bottom: false)
     // the list told anew under a finger: its tap picks nothing, the cell under it may be another candidate's now
     private var generation = 0, downGeneration = 0
-    private static let batch = 60, size: CGFloat = 20
+    private static let batch = 60, standard: CGFloat = 20
 
     override init() {
         let zoned = ZonedList(frame: .zero, collectionViewLayout: layout)
@@ -90,6 +92,21 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var states: [String: [String]] {
         guard open else { return [:] }
         return (ends.top ? ["page-up": ["disabled"]] : [:]).merging(ends.bottom ? ["page-down": ["disabled"]] : [:]) { a, _ in a }
+    }
+
+    /// The candidates' size and readings and the rows' height as [bar] has them.
+    func looks(like bar: CandidateBar) {
+        let now = CandidateFace.Look(size: CGFloat(bar.style.textSp), reading: bar.style.reading)
+        guard now != face || bar.lineHeight != layout.row else { return }
+        face = now
+        layout.row = bar.lineHeight
+        ems = []
+        showLine()
+        if open { span() }
+    }
+
+    private func showLine() {
+        lines.line = zones.map { CGFloat(expandedLine(lift: $0.lift, row: Float(layout.row))) } ?? .greatestFiniteMagnitude
     }
 
     /// The list's candidates from the [from]th.
@@ -139,10 +156,11 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
 
     /// The page key's: a screen less the row cut by its edge.
     func page(down: Bool) {
-        let rows = max(1, (list.bounds.height / SpanLayout.row).rounded(.down))
-        let y = list.contentOffset.y + (down ? rows : -rows) * SpanLayout.row
+        let row = layout.row
+        let rows = max(1, (list.bounds.height / row).rounded(.down))
+        let y = list.contentOffset.y + (down ? rows : -rows) * row
         let end = max(0, list.contentSize.height - list.bounds.height)
-        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / SpanLayout.row).rounded() * SpanLayout.row), end)), animated: true)
+        list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / row).rounded() * row), end)), animated: true)
     }
 
     // where the left part ends, in the page's (the list's superview's) points
@@ -201,8 +219,13 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     }
 
     private func span() {
-        let font = UIFont.systemFont(ofSize: Self.size)
-        ems += items[ems.count...].map { Float(($0 as NSString).size(withAttributes: [.font: font]).width / Self.size) }
+        let font = UIFont.systemFont(ofSize: face.size)
+        // in the standard size's, as Android's: larger candidates take more columns
+        ems += items[ems.count...].map { c in
+            let width = c.readings.isEmpty ? (c.text as NSString).size(withAttributes: [.font: font]).width
+                : CandidateFace(c.text, readings: c.readings, look: face).intrinsicContentSize.width
+            return Float(width / Self.standard)
+        }
         layout.spans = expandedSpans(columns: UInt32(layout.columns), ems: ems).map(Int.init)
         list.reloadData()
     }
@@ -227,8 +250,11 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     func collectionView(_ v: UICollectionView, cellForItemAt at: IndexPath) -> UICollectionViewCell {
         let cell = v.dequeueReusableCell(withReuseIdentifier: "cell", for: at)
         guard let c = cell as? ExpandedCell else { return cell }
-        let text = items[at.item], index = from + at.item
-        c.show(text, look, size: Self.size)
+        let text = items[at.item].text, index = from + at.item
+        var face = face
+        face.color = look.color("candidateText", .label)
+        face.readingColor = look.color("candidateComment", .secondaryLabel)
+        c.show(CandidateFace(text, readings: items[at.item].readings, look: face), look)
         c.accessibilityIdentifier = "expanded-\(at.item)"
         c.accessibilityCustomActions = [UIAccessibilityCustomAction(name: CandidateMenu.action) { [weak self] _ in
             self?.held(index, text)
@@ -246,18 +272,20 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     func collectionView(_ v: UICollectionView, didSelectItemAt at: IndexPath) {
         v.deselectItem(at: at, animated: false)
         guard generation == downGeneration else { return }
-        picked(from + at.item, items[at.item])
+        picked(from + at.item, items[at.item].text)
     }
 
     @objc private func press(_ g: UILongPressGestureRecognizer) {
         guard g.state == .began, let at = list.indexPathForItem(at: g.location(in: list)) else { return }
-        held(from + at.item, items[at.item])
+        held(from + at.item, items[at.item].text)
     }
 }
 
 /// Cells one after another by their [spans] of [columns], the px left over in the last.
 private final class SpanLayout: UICollectionViewLayout {
-    static let row: CGFloat = 44
+    var row: CGFloat = 40 {
+        didSet { invalidateLayout() }
+    }
     var columns = 6
     var spans: [Int] = [] {
         didSet { invalidateLayout() }
@@ -267,14 +295,14 @@ private final class SpanLayout: UICollectionViewLayout {
     override func prepare() {
         super.prepare()
         let width = collectionView?.bounds.width ?? 0
-        var at = 0, row = 0
+        var at = 0, line = 0
         frames = spans.enumerated().map { i, span in
-            if at + span > columns { (at, row) = (0, row + 1) }
+            if at + span > columns { (at, line) = (0, line + 1) }
             let x = { (c: Int) in (width * CGFloat(c) / CGFloat(self.columns)).rounded() }
             let a = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: i, section: 0))
-            a.frame = CGRect(x: x(at), y: CGFloat(row) * Self.row, width: x(at + span) - x(at), height: Self.row)
+            a.frame = CGRect(x: x(at), y: CGFloat(line) * row, width: x(at + span) - x(at), height: row)
             at += span
-            if at == columns { (at, row) = (0, row + 1) }
+            if at == columns { (at, line) = (0, line + 1) }
             return a
         }
     }
@@ -423,13 +451,12 @@ private final class ZonesMask: UIView {
 }
 
 private final class ExpandedCell: UICollectionViewCell {
-    private let label = UILabel()
+    private var face: CandidateFace?
     private let right = UIView(), under = UIView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        label.textAlignment = .center
-        [label, right, under].forEach(contentView.addSubview)
+        [right, under].forEach(contentView.addSubview)
         selectedBackgroundView = UIView()
         isAccessibilityElement = true
         accessibilityTraits = .button
@@ -437,19 +464,30 @@ private final class ExpandedCell: UICollectionViewCell {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
-    func show(_ text: String, _ look: PanelLook, size: CGFloat) {
-        label.text = text
-        label.font = .systemFont(ofSize: size)
-        label.textColor = look.color("candidateText", .label)
+    func show(_ face: CandidateFace, _ look: PanelLook) {
+        self.face?.removeFromSuperview()
+        self.face = face
+        // the cell's, the tap and what VoiceOver reads
+        face.isUserInteractionEnabled = false
+        face.isAccessibilityElement = false
+        contentView.insertSubview(face, at: 0)
+        setNeedsLayout()
         for v in [right, under] { v.backgroundColor = look.color("divider", .separator) }
         selectedBackgroundView?.backgroundColor = look.color("keyPressHighlight", .systemFill)
-        accessibilityLabel = text
+        accessibilityLabel = face.accessibilityLabel
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         let b = contentView.bounds
-        label.frame = b.insetBy(dx: 2, dy: 0)
+        if let face {
+            // one longer than a row is drawn smaller, whole
+            let width = face.intrinsicContentSize.width, fit = min(1, (b.width - 4) / max(1, width))
+            face.transform = .identity
+            face.bounds = CGRect(x: 0, y: 0, width: width, height: b.height)
+            face.center = CGPoint(x: b.midX, y: b.midY)
+            face.transform = CGAffineTransform(scaleX: fit, y: fit)
+        }
         right.frame = CGRect(x: b.maxX - 0.5, y: 0, width: 0.5, height: b.height)
         under.frame = CGRect(x: 0, y: b.maxY - 0.5, width: b.width, height: 0.5)
     }

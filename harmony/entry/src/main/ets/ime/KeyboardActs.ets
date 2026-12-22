@@ -35,7 +35,7 @@ import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
-import { TOOLBAR, toggleToolbar } from './Toolbar';
+import { TOOLBAR, togglePanel, toggleToolbar } from './Toolbar';
 import { FLOATING, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
@@ -814,6 +814,8 @@ export class KeyboardActs {
       this.chaizi();
     } else if (name === 'toolbar') {
       toggleToolbar();
+    } else if (name === 'panel') {
+      togglePanel();
     } else if (name === 'trad_simp') {
       Typing.flipToggle(name);
     } else if (name === 'full_width' || name === 'punctuation') {

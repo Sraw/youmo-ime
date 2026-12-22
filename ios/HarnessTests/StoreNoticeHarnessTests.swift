@@ -55,14 +55,14 @@ final class StoreNoticeHarnessTests: HarnessCase {
     func testWordsNotSavedAreSaid() throws {
         try launch()
         type("shijie")
-        let first = try XCTUnwrap(Typing.shared.candidates(from: 0, count: 1).first)
+        let first = try XCTUnwrap(Typing.shared.candidates(from: 0, count: 1).first?.text)
         try FileManager.default.createDirectory(at: h.home.appendingPathComponent("engine/words.blocked.new/x"),
                                                 withIntermediateDirectories: true)
         let line = try XCTUnwrap(Typing.shared.menu(0, first, paged: false, learning: true).first { $0.label == "屏蔽" })
         let sure = try XCTUnwrap(line.then.last)
         let done = try XCTUnwrap(Typing.shared.menuAct(sure.id)).done
         XCTAssertEqual(done.said, "没存下：腾出空间，再试一次")
-        XCTAssertTrue(Typing.shared.candidates(from: 0, count: 1).contains(first), "taken back, to try again")
+        XCTAssertTrue(Typing.shared.candidates(from: 0, count: 1).map(\.text).contains(first), "taken back, to try again")
         app.buttons["key-space"].tap()
         XCTAssertEqual(notice, "学到的词现在存不下，键盘收起后会丢：请腾出手机空间")
         assertNoticeWhole()

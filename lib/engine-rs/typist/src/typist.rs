@@ -1062,11 +1062,12 @@ impl Typist {
     /// page is shown, then what it leaves (HostCore::commit_first); English's word goes in as typed (PendingInputPolicy).
     /// While something is typed alone: else it picks a prediction.
     pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
-        if self.english() {
-            self.capabilities(learning)?;
+        self.capabilities(learning)?;
+        // quick input's or Unicode input's code is not English's word
+        let shown = self.shown_now();
+        if self.english() && !shown.quick_phrase && shown.aux.is_empty() {
             return self.commit_typed();
         }
-        self.capabilities(learning)?;
         let (t, host) = (self.time(), self.host.clone());
         let bulk = host.set_candidate_paging_mode(t, BULK);
         let picked = self.did([bulk, host.commit_first(t), host.set_candidate_paging_mode(t, self.paging)])?;
