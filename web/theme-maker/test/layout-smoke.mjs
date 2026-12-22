@@ -43,7 +43,7 @@ async function main() {
   };
   let failed = 0;
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) failed++; };
-  const url = 'http://127.0.0.1:' + server.address().port + '/layout.html';
+  const url = 'http://127.0.0.1:' + server.address().port + '/theme-maker/layout/';
   const source = () => js(`document.getElementById('source').value`);
   const count = () => js(`document.getElementById('count').textContent`);
   const canvas = () => js(`[document.getElementById('preview').width, document.getElementById('preview').height]`);

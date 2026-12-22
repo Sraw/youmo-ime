@@ -196,6 +196,11 @@ jobs:
         if: success() || failure()
         run: node web/theme-maker/test/layout-smoke.mjs "$(command -v google-chrome || command -v chromium)"
 
+      # 做主题 and 做键盘, the two pages' tabs: the draft kept on leaving and gone on with on coming back
+      - name: Run the makers' tabs smoke test
+        if: success() || failure()
+        run: node web/theme-maker/test/tabs-smoke.mjs "$(command -v google-chrome || command -v chromium)"
+
       - name: Annotate test failures
         if: failure()
         run: python3 .github/scripts/annotate_test_failures.py

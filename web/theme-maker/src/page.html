@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-maker="theme">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,9 @@
 <title>幽默输入法 · 主题制作</title>
 <script id="youmo-ai">
 {{ai}}
+</script>
+<script id="youmo-tabs">
+{{tabs}}
 </script>
 <style>
 {{css}}
@@ -113,12 +116,9 @@ body.codes .color .expr { display: inline-block; }
   #tabs { gap: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   #problems-area.none { display: none; }
   #problems-area > summary { min-height: 40px; padding: 10px 0; }
-  #top { flex-wrap: nowrap; }
-  #top > :is(#env, #help-button, .link) { display: none; }
+  #top > :is(#env, #help-button) { display: none; }
   .menu { min-width: 180px; }
-  .menu :is(button, .link) { font-size: 15px; padding: 8px 12px; }
-  .menu .link { display: flex; align-items: center; color: inherit; text-decoration: none; }
-  .menu .link { min-height: 40px; }
+  .menu button { font-size: 15px; padding: 8px 12px; }
   input[type="range"] { min-height: 32px; }
   .color input[type="color"], .swatch { width: 44px; height: 40px; }
   .row { padding: 5px 0; }
@@ -129,8 +129,8 @@ body.codes .color .expr { display: inline-block; }
 @media (max-width: 899px) and (orientation: landscape) and (max-height: 560px) {
   #main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
   #preview-area, #preview-area.folded { grid-row: 1 / 4; grid-column: 1; height: auto; border-bottom: 0; border-right: 1px solid var(--line); }
-  #preview { max-height: calc(100vh - 130px - var(--ai-tip)); }
-  #preview-area.choosing #preview { max-height: calc(100vh - 180px - var(--ai-tip)); }
+  #preview { max-height: calc(100vh - 130px - var(--pages) - var(--ai-tip)); }
+  #preview-area.choosing #preview { max-height: calc(100vh - 180px - var(--pages) - var(--ai-tip)); }
   #edit { grid-row: 1; grid-column: 2; }
   #problems-area { grid-row: 2; grid-column: 2; }
   #tabs { grid-row: 3; grid-column: 2; }
@@ -152,6 +152,10 @@ body.codes .color .expr { display: inline-block; }
 </style>
 </head>
 <body>
+<nav id="pages" aria-label="做主题还是做键盘">
+  <a data-page="theme" href="./" aria-current="page">做主题</a>
+  <a data-page="layout" href="layout/">做键盘</a>
+</nav>
 <header id="top" inert>
   <button id="file" aria-haspopup="menu">文件</button>
   <div id="file-menu" class="menu" role="menu" hidden>
@@ -161,7 +165,6 @@ body.codes .color .expr { display: inline-block; }
     <button data-act="env" role="menuitem" class="narrow">换手机看…</button>
     <button data-act="help" role="menuitem" class="narrow">帮助</button>
     <button data-ai="open" role="menuitem" class="narrow" aria-haspopup="dialog">让 AI 替你做主题…</button>
-    <a role="menuitem" class="link narrow" href="layout/">做键盘布局</a>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
   <button id="redo" title="重做" aria-label="重做">↷</button>
@@ -170,7 +173,6 @@ body.codes .color .expr { display: inline-block; }
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="env" title="预览用的手机、横竖屏、输入法">换手机看</button>
   <button id="help-button">帮助</button>
-  <a class="link" href="layout/">键盘布局</a>
   <button id="save" class="primary" title="Ctrl+S">保存</button>
 </header>
 <aside class="ai-tip" aria-label="让 AI 替你做">
@@ -310,7 +312,7 @@ body.codes .color .expr { display: inline-block; }
       <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</li>
       <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）。</li>
     </ol>
-    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
+    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复；点最上面的「做键盘」去排键位，再点「做主题」回来，直接接着做。什么都不会上传。</p>
     <p>主题文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-format.md" target="_blank" rel="noopener">主题格式参考（docs/theme-format.md）</a>；
       这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md" target="_blank" rel="noopener">docs/theme-maker.md</a>。</p>
     <p><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你做主题…</button></p>

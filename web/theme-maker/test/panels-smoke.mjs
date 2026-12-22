@@ -51,7 +51,7 @@ async function main() {
   let failed = 0;
   const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) failed++; };
   try {
-    await b.send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/page.html' });
+    await b.send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/theme-maker/' });
     // the start is done once it opens 新建 itself: a theme picked before that had 新建 opened over it on a loaded machine
     const started = () => js(`!!document.getElementById('new-panel')?.open`);
     for (let i = 0; i < 300 && !(await started()); i++) await wait(100);
@@ -407,8 +407,8 @@ async function main() {
     check(stopped[0] && stopped[1] === 1 && /nope\.png/.test(stopped[2]), '保存 with an error: nothing saved, the error in 问题: ' + JSON.stringify(stopped.slice(0, 2)));
     await b.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
     await wait(500);
-    const top = await js(`[document.documentElement.scrollWidth, ...[...document.querySelectorAll('#top a.link')].map((a) => Math.round(a.getBoundingClientRect().height))]`);
-    check(top[0] <= 360 && top.slice(1).every((h) => h < 24), '360 px: the top bar within the screen, its links one line each: ' + top);
+    const top = await js(`[document.documentElement.scrollWidth, document.getElementById('save').getBoundingClientRect().right]`);
+    check(top[0] <= 360 && top[1] <= 360, '360 px: the top bar within the screen: ' + top);
     await b.send('Emulation.clearDeviceMetricsOverride');
 
     // a skin dropped on the page, through the browser's own inflating, decrypting and decoding
@@ -675,7 +675,7 @@ async function main() {
     // to drop the draft instead
     await b.send('Page.enable');
     await b.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confirm = (m) => { window.__asked = m; return false; };' });
-    const url = 'http://127.0.0.1:' + server.address().port + '/page.html';
+    const url = 'http://127.0.0.1:' + server.address().port + '/theme-maker/';
     const offered = (q) => js(`(async () => { for (let i = 0; i < 300 && !document.getElementById('restore-panel')?.open; i++) await new Promise((r) => setTimeout(r, 50)); return ${q}; })()`);
     // a skin dropped while the draft is asked about: the question stays, the draft is not replaced, 新建 not shown
     const draftOf = `(async () => { const d = await window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB)); return d ? d.at + ' ' + d.doc.xml.length : ''; })()`;

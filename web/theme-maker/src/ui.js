@@ -18,6 +18,7 @@
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const L = window.YoumoLib;
   const M = window.YoumoMaker;
+  const T = window.YoumoTabs;
   const F = window.YoumoForm;
   const PANELS = window.YoumoPanels || [];
   const json = (id) => JSON.parse(document.getElementById(id).textContent);
@@ -109,15 +110,47 @@
   }
   // a store refusing (quota) is said once and the page goes on without drafts
   let keepFailed = false;
+  let keptAt = 0; // which draft the page is on: the one it wrote last or was restored from
+  let written = Promise.resolve(true);
   function keepNow() {
     clearTimeout(keeping);
     keeping = null;
-    if (!store || !edited || !history) return;
-    M.keepDraft(store, history.current, env).then((ok) => {
-      if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
-      keepFailed = !ok;
+    if (!edited || !history) return;
+    written = (store ? M.keepDraft(store, history.current, env, T.me) : Promise.resolve(false)).then((at) => {
+      if (at) keptAt = at;
+      if (!at && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      keepFailed = !at;
+      return !!at;
     });
   }
+
+  // pictures being drawn smaller, cut or read: what they make is applied when they are done
+  let working = 0;
+  const during = (act) => async (...args) => {
+    working++;
+    try {
+      return await act(...args);
+    } finally {
+      working--;
+    }
+  };
+  T.page({
+    toast,
+    name: () => history && (M.themeName(history.current.xml) || '无名'),
+    nameOf: (xml) => M.themeName(xml) || '无名',
+    async settled() {
+      if (typedIn(document.activeElement)) document.activeElement.blur();
+      typed();
+      do await new Promise((r) => setTimeout(r, 0)); while (working || busy);
+    },
+    made: () => edited,
+    unkept: () => !!keeping || (edited && !store),
+    write: keepNow,
+    written: () => written,
+    head: () => (store ? M.draftHead(store) : null),
+    at: () => keptAt,
+    left: () => ({ env, tab }),
+  });
 
   function changed(external = false) {
     const d = history.current;
@@ -1360,9 +1393,9 @@
     /** Every icon as drawn now, by name: the theme's, the keys', the bar's. */
     icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
-    choosePicture,
-    fitImage,
-    cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
+    choosePicture: during(choosePicture),
+    fitImage: during(fitImage),
+    cutPicture: during((src, rect) => cutOf(history.current.files[src], rect)),
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1794,6 +1827,8 @@
     });
   }
 
+  const tabIds = () => [...PANELS.map((p) => p.id), 'source'];
+
   async function start() {
     if (!E) {
       // a browser too old to read the engine's script leaves no 'youmo-engine' either
@@ -1807,6 +1842,37 @@
     wire();
     await fontsLoaded;
     let kept = store ? await M.draft(store) : null;
+    const restore = async (from) => {
+      // a board since gone would draw nothing
+      const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
+      if (from) {
+        env = M.restoreEnv(from, {
+          device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
+          field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
+        });
+      }
+      fillEnvForm();
+      history = new M.History(kept.doc);
+      await changed(true);
+      keptAt = kept.at;
+    };
+    const unrestored = () => {
+      history = null;
+      env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
+      $('top').inert = $('main').inert = true;
+    };
+    // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
+    if (kept && T.ours(kept)) {
+      try {
+        if (tabIds().includes(T.came.tab)) tab = T.came.tab;
+        await restore(T.came.env || kept.env);
+        showTab();
+        if (T.came.first) toast('接着做上次的「' + (M.themeName(kept.doc.xml) || '无名') + '」。想重新做一个，点「文件 › 新建…」');
+        return;
+      } catch (e) {
+        unrestored();
+      }
+    }
     const ask = $('restore-panel');
     ask.addEventListener('cancel', (e) => e.preventDefault());
     // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
@@ -1826,22 +1892,10 @@
         break;
       }
       try {
-        // a board since gone would draw nothing
-        const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
-        if (kept.env) {
-          env = M.restoreEnv(kept.env, {
-            device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
-            field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
-          });
-        }
-        fillEnvForm();
-        history = new M.History(kept.doc);
-        await changed(true);
+        await restore(kept.env);
         return;
       } catch (e) {
-        history = null;
-        env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
-        $('top').inert = $('main').inert = true;
+        unrestored();
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
         // the one said to be dropped, not a newer one another tab kept while this was asked
         const failed = kept.at;

@@ -5,6 +5,7 @@
   // compiled off the page's thread: nothing here is wired until it is in
   const E = globalThis['youmo-engine'] && await globalThis['youmo-engine'].ready;
   const M = window.YoumoMaker;
+  const T = window.YoumoTabs;
   const L = window.YoumoLib;
   const LM = window.YoumoLayoutMaker;
   const LE = window.YoumoLayoutEdit;
@@ -73,16 +74,46 @@
     keeping = setTimeout(keepNow, 500);
   }
   let keepFailed = false;
+  let keptAt = 0; // which draft the page is on: the one it wrote last or was restored from
+  let written = Promise.resolve(true);
+  const tooBig = () => new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes;
+  const made = () => !!history && !untouched.has(history.current);
   function keepNow() {
     clearTimeout(keeping);
     keeping = null;
-    if (!store || !history || untouched.has(history.current)) return;
-    if (new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes) return;
-    M.keepDraft(store, history.current, env).then((ok) => {
-      if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
-      keepFailed = !ok;
+    if (!made() || tooBig()) return;
+    written = (store ? M.keepDraft(store, history.current, env, T.me) : Promise.resolve(false)).then((at) => {
+      if (at) keptAt = at;
+      if (!at && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      keepFailed = !at;
+      return !!at;
     });
   }
+
+  let plain = null; // the layout there where 新建 was closed with nothing chosen
+  let restored = null; // {doc, at}: the draft restored
+  const nameOf = (xml) => (LM.info(xml) || {}).name || '无名';
+  T.page({
+    toast,
+    name: () => history && nameOf(history.current.xml),
+    nameOf,
+    async settled() {
+      // 源码 being typed is read on leaving it
+      if (typedIn(document.activeElement)) document.activeElement.blur();
+      await new Promise((r) => setTimeout(r, 0));
+    },
+    made,
+    unkept: () => !!keeping || (made() && !store),
+    write: keepNow,
+    written: async () => !(made() && tooBig()) && written,
+    head: () => (store ? M.draftHead(store) : null),
+    at: () => keptAt,
+    left: () => {
+      const d = history.current;
+      const draft = restored && d === restored.doc && keptAt === restored.at;
+      return { env, tab, over: made() || d === plain || draft ? undefined : d.xml };
+    },
+  });
 
   // 乱序17's and 注音's boards are typed with one input method alone: previewed with it, the one before back on another board
   const OWN_IME = { luan17: 'luan17', zhuyin: 'zhuyin', 'zhuyin-nine': 'zhuyin' };
@@ -1442,7 +1473,6 @@
       $('file-menu').hidden = true;
       if (act === 'new') showNew();
       else if (act === 'help') $('help-panel').showModal();
-      else if (act === 'themes') location.href = document.querySelector('#top .link').href;
       else if (act === 'open') openFile();
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
@@ -1536,6 +1566,7 @@
       if (history) return;
       const s = LM.suggested('qwerty', FORMAT, idTag());
       begin(LM.fromBuiltin(E, 'qwerty', s.id, s.name));
+      plain = history.current;
     });
     chooseBase('qwerty');
   }
@@ -1555,6 +1586,44 @@
     } catch (e) {
     }
     let kept = store ? await M.draft(store) : null;
+    const restore = (from) => {
+      env = LM.restoreEnv(from, [...E.themes()]);
+      fillEnv();
+      const read = M.oldGroupFaces(kept.doc.xml);
+      history = new M.History(M.doc(read.xml));
+      restored = { doc: history.current, at: kept.at };
+      untouched.add(history.current);
+      fitted = (LM.info(read.xml) || {}).family; // kept with the draft
+      changed();
+      keptAt = kept.at;
+      return read.keys;
+    };
+    const unrestored = () => {
+      history = null;
+      env = Object.assign({}, LM.ENV);
+      $('top').inert = $('main').inert = true;
+    };
+    // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
+    const back = T.came;
+    const ours = !!kept && T.ours(kept);
+    if (back && (ours || back.over)) {
+      try {
+        const old = ours && restore(back.env || kept.env);
+        // a new one nothing was changed in: over the draft, which 撤销 gives back
+        if (back.over) {
+          begin(back.over);
+          env = LM.restoreEnv(back.env, [...E.themes()]);
+          fitted = (LM.info(back.over) || {}).family;
+          fillEnv();
+          preview();
+        }
+        if ([...$('tabs').children].some((b) => b.dataset.tab === back.tab)) showTab(back.tab);
+        if (back.first) toast('接着做上次的「' + nameOf(kept.doc.xml) + '」。想重新做一块，点「文件 › 新建…」' + OLD_GROUPS(old));
+        return;
+      } catch (e) {
+        unrestored();
+      }
+    }
     const ask = $('restore-panel');
     ask.addEventListener('cancel', (e) => e.preventDefault());
     // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
@@ -1575,19 +1644,11 @@
         break;
       }
       try {
-        env = LM.restoreEnv(kept.env, [...E.themes()]);
-        fillEnv();
-        const restored = M.oldGroupFaces(kept.doc.xml);
-        history = new M.History(M.doc(restored.xml));
-        untouched.add(history.current);
-        fitted = (LM.info(restored.xml) || {}).family; // kept with the draft
-        changed();
-        if (restored.keys) toast('草稿已恢复' + OLD_GROUPS(restored.keys));
+        const old = restore(kept.env);
+        if (old) toast('草稿已恢复' + OLD_GROUPS(old));
         return;
       } catch (e) {
-        history = null;
-        env = Object.assign({}, LM.ENV);
-        $('top').inert = $('main').inert = true;
+        unrestored();
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
         // yes to the one that failed, not to a newer one another tab kept while it was asked
         const now = await M.draft(store);

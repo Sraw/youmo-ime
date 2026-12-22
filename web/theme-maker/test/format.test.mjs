@@ -398,7 +398,7 @@ test('an image is decoded only within what it may be: the source a photo, a cut 
 });
 
 test('each page runs only its own scripts, by their hashes, without the engine and as built', () => {
-  for (const [what, page, count] of [['the page', html, 7], ['the page built', built(), 7]]) {
+  for (const [what, page, count] of [['the page', html, 8], ['the page built', built(), 8]]) {
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page);
     assert.ok(m, 'no CSP meta in ' + what);
     const csp = m[1];
@@ -441,7 +441,7 @@ test('the dev server answers a malformed or outside path with no file, and the p
   assert.equal(answer('/fonts/..%2Flatin-400.woff2'), null);
   assert.equal(answer('/nothing'), null);
   assert.equal(answer('/fonts/latin-400.woff2')[0], 'font/woff2');
-  const [type, page] = answer('/page.html');
+  const [type, page] = answer('/theme-maker/');
   assert.equal(type, 'text/html; charset=utf-8');
   assert.equal(page, built());
 });

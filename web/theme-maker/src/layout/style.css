@@ -70,8 +70,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 }
 /* a phone: the tabs under the thumb, the preview its keyboard and one line, folded away when it is in the way */
 @media (max-width: 899px) {
-  #top { flex-wrap: nowrap; }
-  #top .link, #help-button { display: none; }
+  #help-button { display: none; }
   /* a phone turned, or the choices open: the page scrolls rather than the editing gone */
   #main { grid-template-rows: auto minmax(260px, 1fr) auto; overflow-y: auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
   #preview-area { padding: 6px; min-height: auto; justify-content: flex-start; }
@@ -85,5 +84,5 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
   #tabs [data-tab="save"] { display: block; }
   #tabs { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; overflow: visible; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   /* not over the problems and their buttons */
-  #toast { bottom: auto; top: 60px; width: max-content; max-width: 92vw; pointer-events: none; }
+  #toast { bottom: auto; top: calc(60px + var(--pages)); width: max-content; max-width: 92vw; pointer-events: none; }
 }

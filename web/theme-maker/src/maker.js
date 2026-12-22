@@ -388,10 +388,11 @@
     }
     return act(false);
   }
-  function keepDraft(store, d, env) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, serial));
+  /** When it was written (its `at`), false where the store refuses; [by] the window writing it. */
+  function keepDraft(store, d, env, by) {
+    return locked(store, (serial) => keepDraftNow(store, d, env, serial, by));
   }
-  async function keepDraftNow(store, d, env, serial) {
+  async function keepDraftNow(store, d, env, serial, by) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
@@ -403,7 +404,9 @@
         keptFiles.set(store, kept);
         await store.put(filesKey(id), { id, files: d.files });
       }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, at: Date.now() });
+      // told apart by it: never the one before's, written in the same millisecond
+      const at = Math.max(Date.now(), before && before.at >= Date.now() ? before.at + 1 : 0);
+      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, at, by });
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -416,7 +419,7 @@
       kept.own = [kept.id];
       for (const x of gone) await store.remove(filesKey(x));
       if (before && before.v !== 4) await store.remove(DRAFT_FILES);
-      return true;
+      return at;
     } catch (e) {
       return false;
     }
@@ -438,10 +441,15 @@
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, at: v.at };
+      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, at: v.at, by: v.by };
     } catch (e) {
       return null;
     }
+  }
+  /** Which draft is kept, without its files: `{at, by, xml}`, null for none. */
+  async function draftHead(store) {
+    const v = await locked(store, () => store.get(DRAFT));
+    return v && v.doc ? { at: v.at, by: v.by, xml: v.doc.xml } : null;
   }
   function dropDraft(store) {
     return locked(store, () => dropDraftNow(store));
@@ -1194,7 +1202,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
