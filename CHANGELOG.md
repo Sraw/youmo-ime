@@ -50,6 +50,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 语音：刚打开键盘就说话、模型还在载入时，说的话不再丢，载入后照样识别，这时显示「识别中…」；还没出字就离开了输入框的，说一声「上次说的没有上屏」。安卓、鸿蒙都有。安卓上没有麦克风权限时，键盘上方写明为什么用不了、去哪里打开。
 - 网页主题制作页能设空格键上写什么（**空格上显示**）：输入法名、自己写的字、图标，或什么都不写。
 - 鸿蒙：设置和安卓一样分了类，首页有「开始使用」几步和试一试，支持深色模式和系统大字。提示条移到键盘上方，不再盖住工具栏和按键。浏览器地址栏、邮箱框里能打中文了，`/`、`@`、`.`、`.com` 这几个键先把打着的字母原样上屏；应用自己的邮箱框打开时是英文。语音识别快了，**关于 → 诊断** 里能看上一次识别用了多久、**测速**。
+- 鸿蒙：**键盘底部边距** 里的 **贴底** 去掉了：键盘下面那一行是系统自己的（🌐、收起），输入法用不了，选了和没选一样。选过它的键盘位置不变。
 
 ### 修复
 
@@ -112,6 +113,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Voice: speak right after the keyboard opens, while the models load, and what you said is no longer lost: it is recognised once they are in, 「识别中…」 shown meanwhile. Leave the field before anything is typed and a line says that it was not. On Android and HarmonyOS. On Android, without the microphone permission, a line above the keyboard says why voice does not work and where to allow it.
 - The web theme maker sets what the space bar shows (**空格上显示**): the input method's name, words of your own, an icon, or nothing.
 - HarmonyOS: the settings are sorted as Android's, the first page has the steps to start and a field to try typing in, and dark mode and the system's large text are supported. Notices stand above the keyboard and no longer cover the toolbar and keys. Chinese can be typed in a browser's address bar and in email fields, where `/`, `@`, `.` and `.com` first commit the letters as typed; an app's own email field opens in English. Voice is recognised faster, and **关于 → 诊断** shows how long the last talk took, with a speed test (**测速**).
+- HarmonyOS: **贴底** is gone from **键盘底部边距**: the row under the keyboard is the system's own and no input method can use it, so the choice did nothing. The keyboard of those who chose it stays where it is.
 
 ### Fixes
 

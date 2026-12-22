@@ -89,10 +89,10 @@ const BOTTOM_STEP_NAMES = ['无', '少', '多'];
 export const SYSTEM_ROW = 45;
 export const MAX_FROM_EDGE = 100;
 
-/** 键盘底部边距: 跟随主题, 贴底, 自己调 (vp from the screen's edge), and the 无, 少 or 多 an older version stored, till another
- *  is picked. */
+/** 键盘底部边距: 跟随主题, 自己调 (vp from the screen's edge), and the 无, 少 or 多 an older version stored, till another
+ *  is picked. No 贴底: the system draws its own row there, over the keys; one stored is 自己调 at its lowest. */
 export class BottomPadding {
-  readonly names: string[] = [FOLLOW_THEME_LABEL, '贴底', '自己调'];
+  readonly names: string[] = [FOLLOW_THEME_LABEL, '自己调'];
   readonly at: number;
   // where the sliders are, upright and turned
   readonly from: number[];
@@ -103,7 +103,7 @@ export class BottomPadding {
     if (step) {
       this.names.push(`以前选的：${BOTTOM_STEP_NAMES[level]}`);
     }
-    this.at = follow ? 0 : level === -1 ? 1 : level === -2 ? 2 : 3;
+    this.at = follow ? 0 : step ? 2 : 1;
     const over = follow ? [0, 0] : held;
     this.from = [0, 1].map((i: number) => Math.min(MAX_FROM_EDGE, held[2] === 1 && !follow ? Math.max(SYSTEM_ROW, over[i]) : SYSTEM_ROW + over[i]));
   }
@@ -113,7 +113,7 @@ export class BottomPadding {
     if (at === 0) {
       return [[BOTTOM_FOLLOW, true], [BOTTOM, 0], [BOTTOM_LANDSCAPE, 0], [BOTTOM_FLUSH, 0]];
     }
-    return at === 1 ? BottomPadding.own(0, 0) : at === 2 ? BottomPadding.own(this.from[0], this.from[1]) : [];
+    return at === 1 ? BottomPadding.own(this.from[0], this.from[1]) : [];
   }
 
   /** Counted from the screen's edge, which older versions and Android read as the same place. */

@@ -36,12 +36,17 @@ export default function sizeStyleTest() {
 
     it('自己调 starts where the keys are, over the system\'s row, and is stored from the screen\'s edge', 0, () => {
       const more = new BottomPadding(false, [20, 12, 0], 2, steps);
-      expect(`${more.names} ${more.at}`).assertEqual('跟随主题,贴底,自己调,以前选的：多 3');
-      expect(JSON.stringify(more.puts(2)))
+      expect(`${more.names} ${more.at}`).assertEqual('跟随主题,自己调,以前选的：多 2');
+      expect(JSON.stringify(more.puts(1)))
         .assertEqual('[["keyboard_bottom_padding_follow_theme",false],["keyboard_bottom_padding",65],["keyboard_bottom_padding_landscape",57],["keyboard_bottom_flush",1]]');
-      expect(more.puts(3).length).assertEqual(0);
+      expect(more.puts(2).length).assertEqual(0);
       const own = new BottomPadding(false, [80, 20, 1], -2, steps);
-      expect(`${own.names} ${own.at} ${own.from}`).assertEqual('跟随主题,贴底,自己调 2 80,45');
+      expect(`${own.names} ${own.at} ${own.from}`).assertEqual('跟随主题,自己调 1 80,45');
+    });
+
+    it('a 贴底 stored is 自己调 at its lowest', 0, () => {
+      const flush = new BottomPadding(false, [0, 0, 1], -1, steps);
+      expect(`${flush.names} ${flush.at} ${flush.from}`).assertEqual('跟随主题,自己调 1 45,45');
     });
 
     it('跟随主题 leaves nothing of 底部边距 behind', 0, () => {
