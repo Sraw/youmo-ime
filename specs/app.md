@@ -1829,10 +1829,11 @@ the launcher opens the settings' home, which says the engine failed.
 - **Entry**, set once by `MainActivity`: `LAUNCHER` (the guide, else the intros due), `PACK_GATE` (the keyboard's
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard,
   or a file opened to import: nothing pops; a file not opened is the launcher's). A file opened (`ACTION_VIEW`: the dictionary
-  extensions, `.youmopack`, `.youmobackup`, or any `content:` URI of `application/octet-stream`, as file managers send one without
-  its name) is told by its first zip entry, then its name's `.youmopack`/`.youmobackup` (ime-core `OpenedFile`): a pack is asked
+  extensions, `.youmopack`, `.youmobackup`, `.theme`, `.layout`, or any `content:` URI of `application/octet-stream`, as file managers send one without
+  its name) is told by its first zip entry (a layout by its root element), then its name's extension (ime-core `OpenedFile`): a pack is asked
   about and goes to `PackImports` on the packs page, a backup to `SettingsRoute.Backup(uri)` (with a restore pending, the page
-  alone: no restart from another app's intent), anything else to the dictionary's question when its name is a dictionary's
+  alone: no restart from another app's intent), a theme or a layout to `SettingsRoute.OpenedLook` (外观, whose own import checks
+  and asks, a 3.0 theme too: `Opened.Unasked`), anything else to the dictionary's question when its name is a dictionary's
   (`namedAsDictionary`: the base's extensions, Rime's, `.fxlb`), else 「不是能导入的文件」 (octet-stream offers the app for every
   file of no known type). The import pickers ask for `*/*`
   and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at

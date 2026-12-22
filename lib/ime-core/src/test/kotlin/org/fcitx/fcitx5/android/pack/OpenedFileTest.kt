@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.pack
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,6 +60,45 @@ class OpenedFileTest {
             assertEquals(OpenedFile.PACK, of(gbk, "x.youmopack"))
         },
     )
+
+    @Test
+    @Uat("ST-535", "ST-536", "ST-537")
+    fun aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames() {
+        fun text(t: String, name: String? = null) = of(t.toByteArray(), name)
+        assertRows(
+            "a 4.0 pack without its name, as the app and the web maker write it" to {
+                assertEquals(OpenedFile.THEME, of(zip("theme.xml", "key.png")))
+                assertEquals(OpenedFile.OTHER, of(zip("key.png", "theme.xml")))
+            },
+            "a 3.0 theme's first entry says nothing: its name does, damaged ones too" to {
+                assertEquals(OpenedFile.THEME, of(zip("mine.json"), "mine.theme"))
+                assertEquals(OpenedFile.OTHER, of(zip("mine.json")))
+                assertEquals(OpenedFile.THEME, of(cut, "mine.THEME"))
+                assertEquals(OpenedFile.THEME, text("", "a.theme"))
+            },
+            "a layout by its root, past the declaration and what is said before it" to {
+                assertEquals(OpenedFile.LAYOUT, text("<keyboard id=\"a\">"))
+                assertEquals(OpenedFile.LAYOUT, text("\uFEFF<?xml version=\"1.0\"?>\n<!-- <theme> > -->\r\n<!--a--><keyboard\n id=\"a\"/>"))
+                assertEquals(OpenedFile.LAYOUT, text("<keyboard/>", "a.txt"))
+                assertEquals(OpenedFile.LAYOUT, text("<keyboard>", "a.layout.xml"))
+            },
+            "other text is not one, unless its name says so" to {
+                for (t in listOf("<keyboards>", "<keyboard", "<LinearLayout>", "<!-- <keyboard> ", "<?xml", "x<keyboard>", "<svg/>", "<!DOCTYPE keyboard><keyboard>")) {
+                    assertEquals(t, OpenedFile.OTHER, text(t))
+                    assertEquals(t, OpenedFile.LAYOUT, text(t, "a.layout"))
+                }
+            },
+            "past what a layout may hold it is not looked for" to {
+                assertEquals(OpenedFile.OTHER, text(" ".repeat(CustomLayoutFiles.MAX_BYTES.toInt()) + "<keyboard>"))
+            },
+            "one that did not open, by its name alone" to {
+                assertEquals(OpenedFile.THEME, OpenedFile.named("我的.theme"))
+                assertEquals(OpenedFile.LAYOUT, OpenedFile.named("a.b.Layout"))
+                assertEquals(OpenedFile.OTHER, OpenedFile.named("layout"))
+                assertEquals(OpenedFile.OTHER, OpenedFile.named(null))
+            },
+        )
+    }
 
     @Test
     fun aStreamThatFailsIsOtherAndClosed() {

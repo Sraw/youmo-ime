@@ -29,6 +29,7 @@
     <string name="whether_import_dict">您想要匯入此詞庫嗎？</string>
     <string name="opened_file_not_importable">不是能匯入的檔案</string>
     <string name="whether_import_pack">您想要匯入此資源包嗎？</string>
+    <string name="whether_import_theme">您想要匯入此主題嗎？</string>
     <string name="loading">正在載入</string>
     <string name="clipboard_listening">監聽剪貼簿</string>
     <string name="clipboard_limit">剪貼簿歷史紀錄限制</string>

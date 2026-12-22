@@ -21,6 +21,7 @@ fun ThemeFilesManager.importTheme(
     openTheme(src, themes).mapCatching { opened ->
         when (opened) {
             is ThemeFilesManager.Opened.Json -> opened.imported
+            is ThemeFilesManager.Opened.Unasked -> error("asked about, though not told to")
             is ThemeFilesManager.Opened.Pack -> {
                 opened.discard()
                 error("a theme 4.0 pack, not a 3.0 theme")

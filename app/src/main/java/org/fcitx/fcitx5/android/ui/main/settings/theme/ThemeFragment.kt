@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,8 +14,12 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.annotation.Keep
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.toRoute
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.R as MaterialR
@@ -27,6 +32,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.BuiltinThemeFiles
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.layout.LayoutListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
@@ -71,6 +77,21 @@ class ThemeFragment : Fragment(), SearchAnchors {
         if (key in SIZE_KEYS) lifecycleScope.launch { previewUi.recalculateSize() }
     }
 
+    // opened from another app: asked about once, not again on the way back or as the page is made anew
+    private var opened: SettingsRoute.OpenedLook? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) return
+        opened = findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+    }
+
+    /** The file a tab is to import on arrival, given once. */
+    fun takeOpened(layout: Boolean): Uri? = opened?.takeIf { it.layout == layout }?.let {
+        opened = null
+        it.uri.toUri()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -105,6 +126,8 @@ class ThemeFragment : Fragment(), SearchAnchors {
 
         // a look setting on the second tab, or a built-in theme on the first
         if (SearchHighlight.isWaiting(this@ThemeFragment) && SearchHighlight.waitingFor(this@ThemeFragment) == null) viewPager.setCurrentItem(1, false)
+
+        if (opened?.layout == true) viewPager.setCurrentItem(LAYOUTS_TAB, false)
 
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = getString(

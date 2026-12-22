@@ -2283,3 +2283,23 @@
 - **操作**：导入，看确认框；选用；按键音 **启用**，弹出键盘看日志，再按 a、s、空格。再到 **布局** 里导入一块在网页布局编辑器里从 26 键改的布局（文件里是 `based-on="qwerty"`）、用上，按 a、s。最后换回内置主题按一个字母。
 - **预期**：确认框写「带按键音：字母键、空格、回车、退格、单个按键。」。键盘弹出后不用按键，日志就有 `youmo theme sounds: backspace,enter,letter,space keys=26`；A、S 各是自己的音，自己的布局上也一样，连着快按不卡。
 - **iOS**：选哪个由 `ffi-ios` 的 `fx_door::tests` 断言；声音在真机上听。
+
+### ST-535 [P1] 在别的应用里点主题文件，用幽默输入法打开：先问，点了导入才装上
+- **前提**：B0-设置（debug 包）。网页主题制作器存的一个 `.theme`（4.0）、它的一份不带扩展名的副本、0.5 导出的一个旧 `.theme`，都在「下载」里，照 ST-372 让 MediaStore 收进去。
+- **操作**：A：在文件管理器里点 4.0 的 `.theme`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。B：照 ST-372 的 B 用不带名字的 MediaStore 地址、`application/octet-stream` 打开没有扩展名的副本。C：点旧的 `.theme`，点 **取消**；再来一次，点 **导入**。D：强行停止应用后做一遍 A；再在 **剪贴板与表情** 页开着时回文件管理器做一遍 A。E：导入后进别的设置页再返回，转一下屏。
+- **预期**：A、B：打开 **外观** 的 **主题** 页，弹出和「导入主题文件」一样的确认框（预览、名字、作者、版本、许可）；取消什么都不留，导入后列表里有它，正在用的主题不变。C：先问「您想导入这个主题吗？」，取消不留，导入后在列表里。D：应用没开着、停在别的页都一样。E：不再问。
+- **JVM**：`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`（哪些地址和类型会列出应用，哪些不列）、`OpenedLooksUatTest.aThemePackIsShownAndComesInOnlyByTheUsersTap`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`、`OpenedLooksUatTest.aLayoutStartsTheAppAndOneOpensOverAnotherPage`。
+- **设备**：手工，安卓 10 和 17 各一遍；再从 Chrome 的下载、QQ、微信里点一遍，看列不列出幽默输入法。
+
+### ST-536 [P1] 在别的应用里点布局文件，用幽默输入法打开：到布局页先问
+- **前提**：同 ST-535；`web/theme-maker/examples/layouts/azerty.layout` 和它不带扩展名的副本。
+- **操作**：点 `.layout`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。没有扩展名的照 ST-535 的 B 打开。
+- **预期**：打开 **外观** 的 **布局** 页，弹出「导入布局文件」一样的确认框（预览、能用在哪、要注意的地方）；取消什么都不留，导入后在列表里，照旧问要不要现在就用。
+- **JVM**：`OpenedLooksUatTest.aLayoutIsAskedAboutOnItsTab`、`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`。
+- **设备**：手工，同 ST-535；Chrome 从网页布局编辑器下载的，看存下来的名字还是不是 `.layout`。
+
+### ST-537 [P1] 打开的文件不对、打不开、连着打开两个
+- **前提**：同 ST-535。
+- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局。
+- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上。都不闪退。
+- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`；设备上手工看一遍 D。

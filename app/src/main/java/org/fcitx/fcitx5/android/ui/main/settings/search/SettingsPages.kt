@@ -98,6 +98,7 @@ object SettingsPages {
         SettingsRoute.RareChars::class.java to Source.Hand(SettingsRoute.RareChars, R.string.rare_chars, RareCharsFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.QuickPhrase::class.java to Source.Hand(SettingsRoute.QuickPhrase(), R.string.quick_phrases, QuickPhraseFragment, under = listOf(R.string.word_packs)),
         SettingsRoute.Theme::class.java to Source.Managed(SettingsRoute.Theme, R.string.theme_and_size, { ThemeSettingsFragment.build(it) }, also = ThemeFragment),
+        SettingsRoute.OpenedLook::class.java to Source.Elsewhere("外观's settings, with SettingsRoute.Theme"),
         SettingsRoute.Keys::class.java to Source.Managed(SettingsRoute.Keys, R.string.virtual_keyboard, { KeysSettingsFragment.build(it) }),
         SettingsRoute.ScrollList::class.java to Source.Elsewhere("each category's, with 按键字符和快捷键's cards"),
         SettingsRoute.PopupOverrides::class.java to Source.Hand(
