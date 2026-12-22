@@ -564,9 +564,22 @@
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
   const ACTION_TYPES = [
-    ['', '无'], ['char', '打一个字'], ['commit', '打一段文字（commit:）'], ['sym', '功能（sym:）'], ['layout', '切换面板（layout:）'],
-    ['shortcut', '快捷（shortcut:）'], ['keypad', '选第 N 个候选（keypad:）'], ['other', '其它（照写）'],
+    ['', '无'], ['char', '打一个字'], ['commit', '打一段文字'], ['sym', '按一个功能键'], ['layout', '切换面板'],
+    ['shortcut', '快捷操作'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
   ];
+  /** What an action of a type can be of, in the app's words; a type not here takes text. */
+  const ACTION_ARGS = {
+    sym: [['BackSpace', '退格'], ['Return', '回车'], ['space', '空格'], ['Tab', 'Tab'], ['Escape', 'Esc'], ['Left', '光标左移'], ['Right', '光标右移'], ['Up', '光标上移'], ['Down', '光标下移']],
+    layout: [['Text', '字母键盘'], ['Number', '数字键盘'], ['Symbol', '符号面板']],
+    keypad: [...'1234567890'].map((n) => [n, '第 ' + (n === '0' ? 10 : n) + ' 个']),
+    shortcut: [
+      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'],
+      ['field_start', '光标到开头'], ['field_end', '光标到结尾'], ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'], ['edit_menu', '编辑菜单'], ['swipe_select', '滑选'],
+      ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['voice', '语音输入'], ['trad_simp', '切简繁'], ['choose_keyboard', '切键盘'],
+      ['switch_input_method', '切输入法'], ['choose_input_method', '选输入法'], ['hide_keyboard', '收起键盘'],
+      ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'], ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'],
+    ],
+  };
   /** The attributes of a key's actions, in the panel's order, with their names. */
   const ACTIONS = [['send', '点按'], ['long-press', '长按'], ['swipe-up', '上滑'], ['swipe-down', '下滑'], ['double-tap', '双击']];
 
@@ -698,7 +711,7 @@
   }
 
   root.YoumoLayoutEdit = {
-    PROBE, MERGED, ACTION_TYPES, ACTIONS, FN_LABEL,
+    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
     freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, lettersOf, merge, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
