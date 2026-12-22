@@ -123,10 +123,11 @@ async function main() {
     const columns = () => js(`document.querySelectorAll('#preview-columns .column').length`);
     await type(`(t) => t.replace('</keyboard>', '')`);
     const broken = await columns();
+    const staleShown = await js(`document.getElementById('preview-stage').classList.contains('stale') && !document.getElementById('preview-stale').hidden`);
     await js(`document.getElementById('undo').click()`);
     await wait(900);
     const mended = await columns();
-    check(broken === 0 && mended === 1, 'the columns gone while the source does not read, back once it does: ' + broken + ' ' + mended);
+    check(broken === 1 && staleShown === true && mended === 1 && !(await js(`document.getElementById('preview-stage').classList.contains('stale')`)), 'the last drawing kept, dimmed and said so, while the source does not read; whole once it does: ' + broken + ' ' + mended);
 
     await js(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }`);
     await js(`document.querySelector('#file-menu [data-act=save]').click()`);
@@ -154,7 +155,7 @@ async function main() {
     await wait(800);
     const big = await js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
     const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`);
-    check(big.length === 1 && /超过 64 KB/.test(big[0]) && blank, 'past 64 KB: one error, nothing drawn: ' + JSON.stringify(big).slice(0, 120));
+    check(big.length === 1 && /超过 64 KB/.test(big[0]) && !blank, 'past 64 KB: one error, the last drawing kept: ' + JSON.stringify(big).slice(0, 120));
     const keptAfter = await js(`window.YoumoMaker.draft(window.YoumoMaker.idbStore(indexedDB, 'youmo-layout-maker')).then((d) => d && d.doc.xml)`);
     check(keptAfter !== null && keptAfter === keptBefore && keptAfter.length < 65536, 'past 64 KB: the draft not replaced');
     await js(`document.getElementById('undo').click()`);
@@ -607,6 +608,38 @@ async function main() {
     await wait(400);
     const added = await js(`(/<slot[^>]*kind="scroll"[^>]*>/.exec(document.getElementById('source').value) || [''])[0]`);
     check(/family="grouped"/.test(await source()) && /list="nine"/.test(added), '加一列 after the family is undone: the column of the board there is now: ' + added);
+
+    // a mistake: its line of the list goes to the field, one click narrows a row too wide
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    const listOf = () => js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
+    const goFirst = async () => {
+      await js(`document.querySelector('#problems li button').click()`);
+      await wait(300);
+      return js(`[document.activeElement.getAttribute('aria-label'), document.activeElement.id, document.getElementById('selected').textContent]`);
+    };
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await make('qwerty', 'wrong');
+    await wait(300);
+    await type(`(t) => t.replace('<key id="w"', '<key id="w" width="4"')`);
+    const wideList = await listOf();
+    check(wideList.length === 1 && /^错误 · 第 1 行：太宽了，放不下/.test(wideList[0]), 'a row too wide: said once, by its row: ' + JSON.stringify(wideList));
+    check(!(await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.toDataURL() === e.toDataURL(); })()`)), 'a row too wide: the board still seen');
+    const wideAt = await goFirst();
+    check(wideAt[0] === '宽度' && wideAt[2] === '选中 w', 'clicked: its widest key\'s 宽度: ' + wideAt);
+    await js(`[...document.querySelectorAll('#problems button')].find((x) => /压窄/.test(x.textContent)).click()`);
+    await wait(800);
+    check((await listOf()).length === 0, '压窄: no problem left');
+    await type(`(t) => t.replace('<key id="e"', '<key id="e" kind="big"')`);
+    const kindAt = await goFirst();
+    check(kindAt[0] === '种类' && kindAt[2] === '选中 e', 'a kind unknown: its key and field: ' + kindAt + ' ' + (await listOf()));
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    await type(`(t) => t.replace(/ id="wrong"/, ' id="qwerty"')`);
+    const idAt = await goFirst();
+    check(idAt[0] === 'id', 'an id of the app: the field in 整块: ' + idAt);
+    await js(`(() => { const el = document.activeElement; el.value = 'right-one'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await wait(800);
+    check(/ id="right-one"/.test(await source()) && (await listOf()).length === 0, 'written anew there: no problem left');
 
     // nothing made is lost: 新建, a file opened or dropped, a theme's keyboard, each undone back to what was there, the
     // kept draft what was made until something is made of the new one

@@ -231,10 +231,43 @@
     return { row: found.row, index: found.index };
   }
 
-  /** The cell whose element starts on [line] (a problem's), null for none. */
-  function atLine(xml, line) {
-    for (const r of parse(xml).rows) for (const c of r.cells) if (c.line === line) return { row: r.index, index: c.index };
-    return null;
+  /**
+   * [problems] of [xml] each with where it is: `at` a cell, `row` a row alone, `el` the keyboard or meta tag (none: the
+   * source's line), and `where` in words. A row too wide is its widest key's.
+   */
+  function located(xml, problems) {
+    const p = parse(xml);
+    const top = ['keyboard', 'meta'].flatMap((name) => F.elements(xml, name).slice(0, 1).map((e) => ({ name, line: e.line })));
+    const lines = (c) => c.line + (xml.slice(c.start, c.end).match(/\n/g) || []).length;
+    return problems.map((x) => {
+      const cell = x.line ? p.rows.flatMap((r) => r.cells).find((c) => c.line <= x.line && x.line <= lines(c) && !p.rows.some((r) => r.line === x.line)) : null;
+      const row = x.line && !cell ? p.rows.find((r) => r.line === x.line) : null;
+      if (cell) return { ...x, at: { row: cell.row, index: cell.index }, where: cell.a.id ? '键「' + cell.a.id + '」' : '第 ' + (cell.row + 1) + ' 行' };
+      if (row) {
+        const out = { ...x, row: row.index, where: '第 ' + (row.index + 1) + ' 行' };
+        if (x.kind !== 'wide' || !row.cells.length) return out;
+        const width = (c) => parseFloat(widthOf(xml, p, c)) || 0;
+        const widest = row.cells.reduce((b, c) => (width(c) > width(b) ? c : b));
+        return { ...out, at: { row: row.index, index: widest.index }, attr: 'width' };
+      }
+      const el = top.find((t) => t.line === x.line);
+      if (el || (!x.line && x.attr)) return { ...x, el: el ? el.name : 'keyboard' };
+      return { ...x };
+    });
+  }
+
+  /** [row]'s widths all narrowed so that [over] (`[taken, room]`, in units) fits; a key that fills keeps a unit of the room. */
+  function fitRow(xml, row, [taken, room]) {
+    const p = parse(xml);
+    if (!p.rows[row] || !(taken > 0)) return xml;
+    const cells = p.rows[row].cells.map((c) => ({ c, w: widthOf(xml, p, c) }));
+    const factor = Math.max(0, room - (cells.some((x) => x.w === 'fill') ? 1 : 0)) / taken;
+    let out = xml;
+    for (const { c, w } of cells.reverse()) {
+      if (w === 'fill') continue;
+      out = retag(out, c, { width: String(Math.max(0.1, Math.floor((parseFloat(w) || 1) * factor * 100) / 100)) });
+    }
+    return out;
   }
 
   // ---- new keys ----
@@ -594,7 +627,7 @@
 
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTIONS, FN_LABEL,
-    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, atLine,
+    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
     freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, lettersOf, merge, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
