@@ -94,10 +94,10 @@ impl Keyboard {
 
     /// [count] of the whole list from the [from]th, fewer at its end.
     pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<CandidateRead>, TypingError> {
-        let (texts, readings) = self.typist().candidates_read(from, count).map_err(failed)?;
-        let mut readings = readings.into_iter();
+        let page = self.typist().candidates_read(from, count).map_err(failed)?;
+        let mut readings = page.readings.into_iter();
         let read = |text| CandidateRead { text, readings: readings.next().unwrap_or_default() };
-        Ok(texts.into_iter().map(read).collect())
+        Ok(page.words.into_iter().map(read).collect())
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
