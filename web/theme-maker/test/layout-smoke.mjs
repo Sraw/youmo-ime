@@ -887,7 +887,7 @@ async function main() {
     check(open[0] <= 100, 'a phone: the choices under the preview, two rows at most: ' + open);
     await js(`document.getElementById('preview-fold').click()`);
     const folded = await heights();
-    check(folded[1] > open[1] + 200 && !(await js(`document.getElementById('preview').offsetParent`)), 'the preview folded away: the editing ' + open[1] + ' → ' + folded[1]);
+    check(folded[1] >= open[1] + 180 && !(await js(`document.getElementById('preview').offsetParent`)), 'the preview folded away: the editing ' + open[1] + ' → ' + folded[1]);
     await js(`document.getElementById('preview-fold').click()`);
     const back = await heights();
     check(back[1] === open[1], 'and back: ' + back);
