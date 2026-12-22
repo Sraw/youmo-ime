@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.framesInTime
 import org.fcitx.fcitx5.android.uat.ToolbarSpacingUatTest.Companion.barCells
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -121,8 +122,30 @@ class ToolbarEvenUatTest {
         h.drag(at(50), bar.left + 600f, bar.exactCenterY())
         assertTrue(s(R.string.undo) in barCells(h).map { it.first })
         h.drag(at(300), bar.left + 900f, bar.exactCenterY())
-        h.drag(at(400), bar.left + 400f, bar.exactCenterY())
-        h.waitFor("the clipboard's page") { h.relayout(); h.bar.let { barCells(h).none { (name) -> name == s(R.string.clipboard) } } }
+        framesInTime { h.drag(at(400), bar.left + 400f, bar.exactCenterY()) }
+        clipboardOpens()
+    }
+
+    private fun clipboardOpens() = h.waitFor("the clipboard's page") {
+        h.relayout()
+        barCells(h).none { (name) -> name == s(R.string.clipboard) }
+    }
+
+    // a real finger moves a little all through its tap
+    @Test
+    @Uat("TB-396")
+    fun aTapThatTremblesIsATap() {
+        for ((even, off) in listOf(true to 0f, true to 300f, false to 0f)) {
+            prefs.set(internal.toolbarEvenSpacing, even)
+            start("undo,redo,|,clipboard,hide")
+            val clipboard = h.described(s(R.string.clipboard))
+            val trembling = (1..12).map { h.at(clipboard, dx = if (it % 2 == 0) 1f else -1f, dy = (it % 3 - 1).toFloat(), ms = 16) }
+            val points = (listOf(h.at(clipboard)) + trembling).map { it.copy(x = it.x + off) }
+            val began = SystemClock.uptimeMillis()
+            framesInTime { h.touch(clipboard, *points.toTypedArray()) }
+            assertEquals("no longer than it says", 192L, SystemClock.uptimeMillis() - began)
+            clipboardOpens()
+        }
     }
 
     @Test

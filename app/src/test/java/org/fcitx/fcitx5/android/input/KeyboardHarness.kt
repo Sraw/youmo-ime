@@ -71,6 +71,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowSystemClock
@@ -1033,3 +1034,17 @@ fun KeyboardHarness.inLandscape(relayout: Boolean = false, block: () -> Unit) {
 }
 
 fun KeyboardHarness.sent() = api.calls.filter { it.startsWith("sendKey") && "up=false" in it }
+
+/**
+ * [act] with an animation's frames a display's apart. Otherwise each frame asked for moves the clock on, a whole
+ * ripple within one [KeyboardHarness.after], and a tap of 200 ms over an animation is held past the long press.
+ */
+fun framesInTime(act: () -> Unit) {
+    val was = ShadowChoreographer.isPaused()
+    ShadowChoreographer.setPaused(true)
+    try {
+        act()
+    } finally {
+        ShadowChoreographer.setPaused(was)
+    }
+}
