@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 /** [mark]: its short name, drawn on a key where its slot is shown as text. */
 class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableRes val icon: Int, @StringRes val mark: Int) {
     companion object {
-        /** A group's heading in the commands' pickers. */
+        /** A group's tab in the commands' picker: short, six in a phone's width. */
         @StringRes
         fun groupName(group: KeyCommand.Group): Int = when (group) {
             KeyCommand.Group.Edit -> R.string.shortcut_group_edit
