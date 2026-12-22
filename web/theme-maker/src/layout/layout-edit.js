@@ -231,10 +231,48 @@
     return { row: found.row, index: found.index };
   }
 
-  /** The cell whose element starts on [line] (a problem's), null for none. */
-  function atLine(xml, line) {
-    for (const r of parse(xml).rows) for (const c of r.cells) if (c.line === line) return { row: r.index, index: c.index };
-    return null;
+  /**
+   * [problems] of [xml] each with where it is: `at` a cell, `row` a row alone, `el` the keyboard or meta tag (none: the
+   * source's line), and `where` in words. A row too wide is its widest key's. A line that holds more than one of them
+   * names none: which one it is the problem does not say.
+   */
+  function located(xml, problems) {
+    const p = parse(xml);
+    const top = ['keyboard', 'meta'].flatMap((name) => F.elements(xml, name).slice(0, 1).map((e) => ({ name, line: e.line })));
+    const lines = (c) => c.line + (xml.slice(c.start, c.end).match(/\n/g) || []).length;
+    return problems.map((x) => {
+      const rows = x.line ? p.rows.filter((r) => r.line === x.line) : [];
+      const cells = x.line ? p.rows.flatMap((r) => r.cells).filter((c) => c.line <= x.line && x.line <= lines(c)) : [];
+      const tags = top.filter((t) => t.line === x.line);
+      // a row's own faults are told of the row, whatever keys are on its line
+      const row = rows.length === 1 && !tags.length && (!cells.length || ['wide', 'halves', 'rows'].includes(x.kind)) ? rows[0] : null;
+      const cell = cells.length === 1 && !rows.length && !tags.length ? cells[0] : null;
+      if (cell) return { ...x, at: { row: cell.row, index: cell.index }, where: cell.a.id ? '键「' + cell.a.id + '」' : '第 ' + (cell.row + 1) + ' 行' };
+      if (row) {
+        const out = { ...x, row: row.index, where: '第 ' + (row.index + 1) + ' 行' };
+        if (x.kind !== 'wide' || !row.cells.length) return out;
+        const width = (c) => parseFloat(widthOf(xml, p, c)) || 0;
+        const widest = row.cells.reduce((b, c) => (width(c) > width(b) ? c : b));
+        return { ...out, at: { row: row.index, index: widest.index }, attr: 'width' };
+      }
+      const el = tags.length === 1 && !rows.length && !cells.length ? tags[0] : null;
+      if (el || (!x.line && x.attr)) return { ...x, el: el ? el.name : 'keyboard' };
+      return { ...x };
+    });
+  }
+
+  /** [row]'s widths all narrowed so that [over] (`[taken, room]`, in units) fits; a key that fills keeps a unit of the room. */
+  function fitRow(xml, row, [taken, room]) {
+    const p = parse(xml);
+    if (!p.rows[row] || !(taken > 0)) return xml;
+    const cells = p.rows[row].cells.map((c) => ({ c, w: widthOf(xml, p, c) }));
+    const factor = Math.max(0, room - (cells.some((x) => x.w === 'fill') ? 1 : 0)) / taken;
+    let out = xml;
+    for (const { c, w } of cells.reverse()) {
+      if (w === 'fill') continue;
+      out = retag(out, c, { width: String(Math.max(0.1, Math.floor((parseFloat(w) || 1) * factor * 100) / 100)) });
+    }
+    return out;
   }
 
   // ---- new keys ----
@@ -331,9 +369,29 @@
   }
 
   /** A new character key typing [text] (one character: as typed; more: commit:), its own name (§12.3). */
+  // the marks with one Chinese form and one other; quotes, ; and ' do more than type themselves while pinyin is typed
+  const MARKS = [...',.?!:~()[]<>'].map((a) => [a, LM.PUNCTUATION[a]]);
+  /** The key that types the mark [text] is a form of (`，` and `,`: `,`), null for any other text. */
+  const markOf = (text) => (MARKS.find((pair) => pair.includes(text)) || [null])[0];
+  // the face and the tap that go with the input method, as the app's own comma has them
+  const FOLLOWS = (mark) => ({ label: '{punct:' + mark + '}', send: mark });
+
+  /**
+   * How the key [a] types a mark: `{mark, zh, follows}` (`follows`: Chinese or not with the input method; else the one
+   * written, whatever is typed with), null where it types none.
+   */
+  function markKey(a) {
+    const text = (a.send || '').replace(/^commit:/, '');
+    const mark = markOf(text);
+    if (!mark) return null;
+    return { mark, zh: LM.PUNCTUATION[mark], follows: a.send === mark && a.label === FOLLOWS(mark).label };
+  }
+
   function charKey(xml, text, source = null) {
     const i = LM.info(xml) || {};
     const id = freeId(xml, 'c1', null, source);
+    const mark = markOf(text);
+    if (mark) return el('key', { id, ...FOLLOWS(mark), shortcut: i.id + '/' + id });
     const one = [...text].length === 1 && !/\s/.test(text);
     return el('key', { id, label: text, send: one ? text : 'commit:' + text, shortcut: i.id + '/' + id });
   }
@@ -341,7 +399,7 @@
   // a function key's face in the palette, where its label is a binding or an icon
   const FN_LABEL = {
     shift: '⇧', backspace: '⌫', enter: '⏎', space: '空格', lang: '地球', symbols: '符', numbers: '123', apostrophe: '分词',
-    comma: '，', period: '。', emoji: '表情', voice: '语音', back: '返回',
+    comma: '，', period: '。', confirm: '确定', lock: '锁定', lookup: '拼', 'lookup-on': '拼（反查中）', emoji: '表情', voice: '语音', back: '返回',
   };
 
   /**
@@ -359,7 +417,8 @@
         if (!fn) continue;
         const text = reindent(LM.withAttr(k.tag, 'when', null) + t.slice(k.start + k.tag.length, k.end), indentAt(t, k.start), '');
         const face = a.role || a.id;
-        const label = a.label && !/[{}]/.test(a.label) ? a.label : Object.hasOwn(FN_LABEL, face) ? FN_LABEL[face] : a.id;
+        const punct = /^\{punct:([^{}])\}$/.exec(a.label || '');
+        const label = Object.hasOwn(FN_LABEL, face) ? FN_LABEL[face] : a.label && !/[{}]/.test(a.label) ? a.label : punct ? LM.PUNCTUATION[punct[1]] || punct[1] : a.id;
         out.set(a.id, { id: a.id, label, text });
       }
     }
@@ -373,6 +432,42 @@
     const id = F.unescape(m[2] ?? m[3]);
     const free = freeId(xml, id, null, source);
     return free === id ? text : text.replace(m[0], ' id=' + q(free));
+  }
+
+  /**
+   * The cell at [at] once more, right of it, its id free. A letter key's or a character's copy has a name of its own
+   * (`<layout id>/<its id>`): two keys of one name are one key's long press and swipes. An app function's name (`space`) stays.
+   */
+  function duplicate(xml, at, source = null) {
+    const c = cellAt(parse(xml), at);
+    if (!c || c.name === 'slot') return { xml, at };
+    return { xml: insert(xml, { row: at.row, index: at.index + 1 }, copied(xml, c, source)), at: { row: at.row, index: at.index + 1 } };
+  }
+
+  function copied(xml, c, source) {
+    const text = withFreeId(xml, reindent(xml.slice(c.start, c.end), indentAt(xml, c.start), ''), source);
+    if (c.name !== 'key' || !(c.a.shortcut || '').includes('/')) return text;
+    const tag = F.elements(text, 'key')[0].tag;
+    const { id } = attrs(F.elements(text, 'key')[0]);
+    return LM.withAttr(tag, 'shortcut', (LM.info(xml) || {}).id + '/' + id) + text.slice(tag.length);
+  }
+
+  /** The row [row] once more under it, its keys as [duplicate] makes them; a slot, which the board has once, a gap as wide. */
+  function duplicateRow(xml, row, source = null) {
+    const p = parse(xml);
+    const r = p.rows[row];
+    if (!r) return xml;
+    let out = addRow(xml, partOfRow(xml, row) + 1, '<gap/>');
+    out = retag(out, parse(out).rows[row + 1], Object.fromEntries(Object.entries(r.a)));
+    r.cells.forEach((c, index) => {
+      out = insert(out, { row: row + 1, index }, c.name === 'slot' ? el('gap', { width: c.a.width }) : copied(out, c, source));
+    });
+    out = remove(out, { row: row + 1, index: r.cells.length });
+    // what the row's keys take when they write none of their own
+    const defaults = F.elements(xml, 'defaults').filter((d) => d.start > r.start && d.start < r.end).map((d) => xml.slice(d.start, d.end));
+    const at = parse(out).rows[row + 1];
+    const open = at.start + at.tag.length;
+    return put(out, open, open, defaults.map((d) => '\n' + indentAt(out, at.start) + '  ' + d).join(''));
   }
 
   // ---- merging (§12.3 合并键) ----
@@ -437,6 +532,37 @@
     return { xml: out, at: { row: cells[0].row, index: cells[0].index } };
   }
 
+  /**
+   * The group key at [at] taken apart: a key for each of its letters, its width shared out. A 26 键's board whose keys
+   * then have one letter each is a letters board again, for English and every 双拼. `{xml, at, letters}` (whether it is) or `{error}`.
+   */
+  function takeApart(xml, at, source = null) {
+    const p = parse(xml);
+    const c = cellAt(p, at);
+    const letters = [...((c && lettersOf(c)) || '')];
+    if (letters.length < 2) return { error: '只有两个以上字母的分组键能拆开' };
+    const width = widthOf(xml, p, c);
+    // rounded down: a full row stays within its room
+    const each = width === 'fill' ? width : String(Math.max(0.01, Math.floor((parseFloat(width) || 1) / letters.length * 100 + 1e-6) / 100));
+    let out = remove(insert(xml, at, '<gap/>'), { row: at.row, index: at.index + 1 });
+    letters.forEach((l, n) => {
+      const key = letterKey(LM.setKeyboard(out, 'family', 'grouped'), l, source);
+      out = insert(out, { row: at.row, index: at.index + n }, LM.withAttr(LM.withAttr(key, 'width', each === '1' ? null : each), 'when', c.a.when || null));
+    });
+    out = remove(out, { row: at.row, index: at.index + letters.length });
+    const i = LM.info(out) || {};
+    const groups = parse(out).rows.flatMap((r) => r.cells).filter((x) => x.name === 'key' && x.a.letters);
+    if (i.basedOn !== 'qwerty' || groups.some((x) => x.a.letters.length > 1)) return { xml: out, at, letters: false };
+    out = LM.setKeyboard(out, 'family', 'letters');
+    for (const g of groups.reverse()) {
+      const l = g.a.letters;
+      const name = 'full/' + l;
+      const own = l !== ';' && (g.a.shortcut === name || !shortcuts(out, source).has(name));
+      out = retag(out, g, { letters: null, lean: null, send: l, ...(own ? { shortcut: name } : {}), ...(g.a.label === groupLabel(l) ? { label: l === ';' ? ';' : '{case:' + l + '}' } : {}) });
+    }
+    return { xml: out, at, letters: true };
+  }
+
   /** The note a merge shows (§12.3). */
   const MERGED = '变成分组键盘：只有拼音能用（双拼只在分组和 14 键或 18 键的组一样时能用，英文不能用）';
 
@@ -470,9 +596,22 @@
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
   const ACTION_TYPES = [
-    ['', '无'], ['char', '打一个字'], ['commit', '打一段文字（commit:）'], ['sym', '功能（sym:）'], ['layout', '切换面板（layout:）'],
-    ['shortcut', '快捷（shortcut:）'], ['keypad', '选第 N 个候选（keypad:）'], ['other', '其它（照写）'],
+    ['', '无'], ['char', '打一个字'], ['commit', '打一段文字'], ['sym', '按一个功能键'], ['layout', '切换面板'],
+    ['shortcut', '快捷操作'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
   ];
+  /** What an action of a type can be of, in the app's words; a type not here takes text. */
+  const ACTION_ARGS = {
+    sym: [['BackSpace', '退格'], ['Return', '回车'], ['space', '空格'], ['Tab', 'Tab'], ['Escape', 'Esc'], ['Left', '光标左移'], ['Right', '光标右移'], ['Up', '光标上移'], ['Down', '光标下移']],
+    layout: [['Text', '字母键盘'], ['Number', '数字键盘'], ['Symbol', '符号面板']],
+    keypad: [...'1234567890'].map((n) => [n, '第 ' + (n === '0' ? 10 : n) + ' 个']),
+    shortcut: [
+      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'],
+      ['field_start', '光标到开头'], ['field_end', '光标到结尾'], ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'], ['edit_menu', '编辑菜单'], ['swipe_select', '滑选'],
+      ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['voice', '语音输入'], ['trad_simp', '切简繁'], ['choose_keyboard', '切键盘'],
+      ['switch_input_method', '切输入法'], ['choose_input_method', '选输入法'], ['hide_keyboard', '收起键盘'],
+      ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'], ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'],
+    ],
+  };
   /** The attributes of a key's actions, in the panel's order, with their names. */
   const ACTIONS = [['send', '点按'], ['long-press', '长按'], ['swipe-up', '上滑'], ['swipe-down', '下滑'], ['double-tap', '双击']];
 
@@ -549,6 +688,17 @@
     return put(xml, c.start, c.end, text);
   }
 
+  /** A long-press list as the form writes it: spaces between, an item with a space in it in quotes (`"` in one doubled). */
+  function listText(items) {
+    const quoted = (t) => '"' + t.replace(/"/g, '""') + '"';
+    const plain = items.map((t) => (/\s/.test(t) ? quoted(t) : t)).join(' ');
+    return listItems(plain).join('\0') === items.join('\0') ? plain : items.map((t) => (/[\s"]/.test(t) ? quoted(t) : t)).join(' ');
+  }
+  /** What [listText] wrote, or a person typed, item by item; a quote with no other end is itself. */
+  function listItems(text) {
+    return [...text.matchAll(/"((?:[^"]|"")+)"(?=\s|$)|(\S+)/g)].map((m) => (m[1] != null ? m[1].replace(/""/g, '"') : m[2]));
+  }
+
   /** [units] snapped as a width is dragged (§12.3): to 0.5, to 1 (1 %) on a board of [columns] 100; 0.5 to 100. */
   function snap(units, columns) {
     const stepBy = Number(columns) === 100 ? 1 : 0.5;
@@ -593,10 +743,10 @@
   }
 
   root.YoumoLayoutEdit = {
-    PROBE, MERGED, ACTION_TYPES, ACTIONS, FN_LABEL,
-    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, atLine,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, lettersOf, merge, coverage,
-    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, snap, num, widthOf, unfill,
+    PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
+    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
+    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markOf, markKey, FOLLOWS, lettersOf, merge, coverage,
+    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
