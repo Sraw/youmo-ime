@@ -80,7 +80,7 @@
     [/^(?:one of )?([\w-]+(?:\|[\w-]+)+)$/, (m) => '只能是 ' + m[1].split('|').join('、')],
     [/^a value of .*$/, () => '没有这种取值'],
     [/^an action$/, () => '没有这个动作：打一段文字写 commit:文字，其它见格式说明里的「动作」'],
-    [/^an icon name/, () => 'App 没有这个图标：在「图标」里选一个'],
+    [/^an icon name/, () => 'App 没有这个图标'],
     [/^text or one binding/, () => '只能是文字，或者一个 {…} 绑定'],
     [/^a key id/, () => '要 1–32 个字符，不能有空格，不能以 view: 开头'],
     [/^a group's letters/, () => '只能是 a–z 和 ;'],
@@ -98,7 +98,7 @@
 
   const TAG = { key: '键', row: '行', gap: '空位', slot: '滑动列这类位置', keyboard: '整块键盘', meta: '信息', defaults: '默认样子', popup: '长按列表', menu: '长按菜单', item: '列表里的一项', variant: '变体', include: 'App 的底行' };
   const tagName = (t) => (Object.hasOwn(TAG, t) ? TAG[t] : '') + '（<' + t + '>）';
-  const broken = (what) => ({ message: '源码写坏了：' + what + '。点这里去那一行改，或者点 ↶ 撤销' });
+  const broken = (what) => ({ message: '源码写坏了：' + what, kind: 'broken' });
 
   // the reader's, the scene's and the XML parser's English: [what it says, it in Chinese with what to do]. `attr` the
   // attribute to go to, `kind` one mistake told from different places
@@ -115,7 +115,7 @@
     [/^xmlns= must be (.*)$/, (m) => ({ message: '开头的 <keyboard> 要写 xmlns="' + m[1] + '"' })],
     [/^the root is <(.*)>, not <(.*)>$/, (m) => ({ message: '最外层要是 <' + m[2] + '>，现在是 <' + m[1] + '>：这不是键盘布局' })],
     [/^<(.*)> is not allowed in <(.*)>$/, (m) => ({ message: tagName(m[2]) + '里不能放 <' + m[1] + '>：删掉它' })],
-    [/^<(keyboard|fragment)> has no rows$/, () => ({ message: '一行键都没有：到「行」页点「加一行」', kind: 'empty' })],
+    [/^<(keyboard|fragment)> has no rows$/, () => ({ message: '一行键都没有：至少加一行', kind: 'bare' })],
     [/^<row> has no keys$/, () => ({ message: '这一行是空的：加一个键，或者删掉这一行', kind: 'empty' })],
     [/^<menu> has no items$/, () => ({ message: '长按菜单是空的：删掉 <menu>，或加一项', kind: 'empty' })],
     [/^<popup>: from="list" with no items$/, () => ({ message: '长按列表是空的：填上几个字，或者删掉它', attr: 'popup', kind: 'empty' })],
@@ -124,8 +124,8 @@
     [/^a scroll slot is for .* boards, not (.*)$/, (m) => ({ message: '滑动列不能放在' + (FAMILY_LABEL[m[1]] || m[1]) + '键盘上，删掉它' })],
     [/^a scroll slot cannot be in a row split in halves$/, () => ({ message: '分成两半的行里放不了滑动列：挪到别的行' })],
     [/^a scroll slot goes in a board's own rows/, () => ({ message: '滑动列只能放在自己的行里' })],
-    [/^the id "(.*)" is used twice$/, (m) => ({ message: '有两个键的 id 都是' + q(m[1]) + '：在源码里把其中一个改成别的，如 ' + m[1] + '-2', kind: 'twice' })],
-    [/^two keys "(.*)" shown here$/, (m) => ({ message: '有两个 id 是' + q(m[1]) + '的键会同时出现：在源码里给其中一个换个 id，或改它的 when=', kind: 'twice' })],
+    [/^the id "(.*)" is used twice$/, (m) => ({ message: '有两个键的 id 都是' + q(m[1]) + '：把其中一个改成别的，如 ' + m[1] + '-2', kind: 'twice:' + m[1] })],
+    [/^two keys "(.*)" shown here$/, (m) => ({ message: '有两个 id 是' + q(m[1]) + '的键会同时出现：给其中一个换个 id，或改它的 when=', kind: 'twice:' + m[1] })],
     [/^key (.*): (.*) is another key's shortcut=, left unnamed$/, (m) => ({ message: '键' + q(m[1]) + '的按键名 ' + m[2] + ' 已经给了别的键：它在 App 里改不了长按和滑动' })],
     [/^<(.*)> given twice$/, (m) => ({ message: tagName(m[1]) + '写了两次，删掉一个' })],
     [/^<(.*)> must come first$/, (m) => ({ message: tagName(m[1]) + '要写在最前面' })],
@@ -138,14 +138,14 @@
     [/does nothing: 0\.6\.0's handwriting/, () => ({ message: '这是旧版手写键盘的写法，现在不起作用，删掉它' })],
     [/^the row is (.*) units wide here, over the (.*) it has$/, (m) => ({ message: '太宽了，放不下：几个键加起来宽 ' + m[1] + '，这一行只有 ' + m[2] + '。把键改窄，或删掉一个', kind: 'wide', over: [Number(m[1]), Number(m[2])] })],
     [/^an item reaches into the room/, () => ({ message: '有键伸进了上面那个跨行的键占的地方：把这一行的键改窄，或把上面那个键的「跨行」改小', kind: 'reach' })],
-    [/^an item across rows needs a width/, () => ({ message: '跨行的键宽度不能是「占满」：给它填一个数', attr: 'width' })],
+    [/^an item across rows needs a width/, () => ({ message: '跨行的键宽度不能是「占满」：给它填一个数', attr: 'width', kind: 'fill' })],
     [/^rows="(.*)" but (.*) rows from here$/, (m) => ({ message: '跨 ' + m[1] + ' 行，可是从这里往下只有 ' + m[2] + ' 行：把「跨行」改成 ' + m[2] + '，或在下面加行', attr: 'rows', kind: 'rows' })],
     [/^split="halves" with (\d+) keys here/, (m) => ({ message: '分体时这一行有 ' + m[1] + ' 个键，不是 9 或 10 个，分不成左右两半，只能整行缩小', kind: 'halves' })],
     [/^<include src="(.*)">: no such fragment$/, (m) => ({ message: 'App 没有叫' + q(m[1]) + '的底行，删掉这一段' })],
     [/^no row shows here$/, () => ({ message: '这时一行都不显示：至少留一行不带条件的', kind: 'nothing' })],
     [/^a row with nothing shown here$/, () => ({ message: '这时这一行一个键都不显示：给这一行加一个一直出现的键，或给整行也写上条件', kind: 'nothing' })],
-    [/^label (.*) not within its room/, (m) => ({ message: '显示的字' + q(m[1].replace(/^"|"$/g, '')) + '在键上放不下，缩到最小也不够：改短，或把键改宽', attr: 'label' })],
-    [/^(\d+) keys, not 1 to (\d+)$/, (m) => ({ message: '分组键有 ' + m[1] + ' 个，要 1–' + m[2] + ' 个', kind: 'empty' })],
+    [/^label (.*) not within its room/, (m) => ({ message: '显示的字' + q(m[1].replace(/^"|"$/g, '')) + '在键上放不下，缩到最小也不够：改短，或把键改宽', attr: 'label', kind: 'room' })],
+    [/^(\d+) keys, not 1 to (\d+)$/, (m) => ({ message: '分组键有 ' + m[1] + ' 个，要 1–' + m[2] + ' 个', kind: 'bare' })],
     [/^"(.*)" is not 1 to (\d+) letters$/, (m) => ({ message: q(m[1]) + '要 1–' + m[2] + ' 个字母', attr: 'letters' })],
     [/^"(.*)" is not letters in rows$/, (m) => ({ message: q(m[1]) + '只能是 a–z 和 ;', attr: 'letters' })],
     [/^"(.*)" has a letter twice$/, (m) => ({ message: q(m[1]) + '里有重复的字母', attr: 'letters' })],
@@ -171,7 +171,7 @@
   /** The engine's own words [raw] in Chinese: `{message, attr?, kind?}`; words not known here kept after a Chinese lead. */
   function said(raw) {
     const m = /^<([\w-]+)>: /.exec(raw);
-    const text = m && !/^<popup>: (from|items)/.test(raw) ? raw.slice(m[0].length) : raw;
+    const text = m && !/^<popup>: (from="list" with|items)/.test(raw) ? raw.slice(m[0].length) : raw;
     for (const [re, say] of SAID) {
       const hit = re.exec(text);
       if (hit) return say(hit);
@@ -252,6 +252,8 @@
   };
   const RAW = { read: (a) => a[0], scene: (a) => a[1], groups: (a) => a[0] };
 
+  const columnsOf = (k) => parseFloat(Object.fromEntries(k.attrs).columns) || 10;
+
   function problemOf(level, f) {
     const args = Array.from(f.args || []);
     const raw = Object.hasOwn(RAW, f.key) ? said(RAW[f.key](args)) : {};
@@ -264,20 +266,25 @@
     return p;
   }
 
-  function findings(report) {
-    return single([...(report.errors || []).map((f) => problemOf('error', f)), ...(report.warnings || []).map((f) => problemOf('warning', f))]);
+  function findings(report, xml) {
+    const k = xml ? keyboardOf(xml) : null;
+    return single([...(report.errors || []).map((f) => problemOf('error', f)), ...(report.warnings || []).map((f) => problemOf('warning', f))], k ? columnsOf(k) : 10);
   }
 
-  /** [list] with one mistake said once: not again for each screen it fails on, nor what only follows from another. */
-  function single(list) {
+  /**
+   * [list] with one mistake said once: not again for each screen it fails on, nor what only follows from another (a row
+   * or list empty because what is in it does not read; a row of [columns] too wide only for the key come down from above).
+   */
+  function single(list, columns = 10) {
     const errors = list.filter((p) => p.level === 'error');
     const seen = new Set();
     return list.filter((p) => {
-      if (p.kind === 'empty' && errors.some((e) => e.kind !== 'empty')) return false;
+      if (p.kind === 'bare' && errors.some((e) => e.line > p.line && e.kind !== 'bare')) return false;
+      if (p.kind === 'empty' && errors.some((e) => e !== p && e.kind !== 'empty' && e.line >= p.line && e.line <= p.line + 3)) return false;
       if (p.kind === 'required' && errors.some((e) => e !== p && e.line === p.line && e.attr === p.attr && e.kind !== 'required')) return false;
-      if (p.kind === 'wide' && errors.some((e) => e.kind === 'rows')) return false;
+      if (p.kind === 'wide' && p.over[0] <= columns && errors.some((e) => e.kind === 'rows' && e.line < p.line)) return false;
       if (p.kind === 'halves' && errors.some((e) => e.kind === 'wide' && e.line === p.line)) return false;
-      const key = p.line + '|' + (p.kind || p.message);
+      const key = p.line + '|' + (p.kind ? p.kind + '|' + (p.attr || '') : p.message);
       return !seen.has(key) && seen.add(key);
     });
   }
@@ -602,7 +609,7 @@
       read = { E, xml, version, theme: theme || null, report: big ? { errors: [big], warnings: [] } : report, r: big ? null : E.readOwnLayout(xml) };
     }
     const { report, r } = read;
-    const problems = findings(report);
+    const problems = findings(report, xml);
     const out = { problems, info: info(xml), layout: r && r.ok ? r.layout : null, scene: null, report };
     if (!r) return out;
     if (!r.ok) {
@@ -614,11 +621,11 @@
     for (const p of r.warnings || []) problems.push({ level: 'warning', line: p.line || 0, ...said(p.message) });
     if (!theme) return out;
     const s = E.buildScene(r.layout, theme, envJson(E, e, r.layout.family, r.layout), measurer || E.fixedMeasurer());
-    const add = (level, list) => { for (const p of list || []) { const s1 = said(p.message); problems.push({ level, line: p.line || 0, ...s1, message: '按现在的预览选项，' + s1.message }); } };
+    const add = (level, list) => { for (const p of list || []) { const s1 = said(p.message); problems.push({ level, line: p.line || 0, ...s1, preview: true }); } };
     add('error', s.problems);
     add('warning', s.ok ? s.scene.json().warnings : s.warnings);
     out.scene = s.ok ? s.scene : null;
-    out.problems = single(problems);
+    out.problems = single(problems, columnsOf(keyboardOf(xml)));
     return out;
   }
 

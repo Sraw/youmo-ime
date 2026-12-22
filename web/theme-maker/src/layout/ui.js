@@ -178,9 +178,11 @@
   const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '底稿', columns: '列数', 'on-split': '分体方式' };
   const META_FIELD = { author: '作者', version: '版本', license: '许可', description: '说明' };
 
+  // where on this page to put it right: the skill's command line says the message alone
+  const ONWARD = { broken: '。点这里去那一行改，或者点 ↶ 撤销', bare: '（「行」页里的「加一行」）' };
   const sayProblem = (p) => {
     const where = p.where && !p.message.includes(p.where) ? p.where + '：' : '';
-    return where + p.message;
+    return (p.preview ? '按现在的预览选项，' : '') + where + p.message + (ONWARD[p.kind] || '');
   };
 
   function showProblems(list) {

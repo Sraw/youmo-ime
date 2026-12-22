@@ -425,6 +425,23 @@ test('a condition in words, every one the app\'s boards use', () => {
   }
 });
 
+test('a mistake is one line, another mistake another', () => {
+  const list = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error');
+  const q = fresh('qwerty');
+  // two attributes missing from one tag
+  const bare = LM.setKeyboard(LM.setKeyboard(q, 'name', null), 'family', null);
+  assert.deepEqual(list(bare).map((p) => p.attr).sort(), ['family', 'name']);
+  // an empty row far under another mistake, a row too wide by itself under a key reaching past the end
+  const far = q.replace('<key id="q"', '<key id="q" colour="1"').replace('</keyboard>', '<row/></keyboard>');
+  assert.equal(list(far).length, 2, JSON.stringify(list(far)));
+  const reach = q.replace('<key id="q"', '<key id="z1" label="x" send="x" rows="9" width="0.1"/><key id="q"').replace('<key id="z"', '<key id="z" width="5"');
+  const r = list(reach);
+  assert.ok(r.some((p) => p.kind === 'rows') && r.some((p) => p.kind === 'wide' && p.over[0] > 12), JSON.stringify(r));
+  assert.match(LM.said('<popup>: from="zz" is not preset|list|none|nine|group').message, /^from= 写成了「zz」：只能是 preset、/);
+  // what only this page can do is the page's to add
+  for (const [raw] of [['no root element'], ['<keyboard> has no rows'], ['icon="x" is not an icon name']]) assert.doesNotMatch(LM.said(raw).message, /点|「行」页|「图标」里/);
+});
+
 test('the id written anew takes the names of its own keys with it', () => {
   const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" shortcut="mine/z1" label="x" send="x"/>');
   const other = LM.setId(q, 'yours');
