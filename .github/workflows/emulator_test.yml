@@ -47,7 +47,7 @@ jobs:
           - 35
           - 29
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       # the emulator's ABI, not the default (arm64-v8a, the release's)
       BUILD_ABI: x86_64
@@ -88,12 +88,13 @@ jobs:
           # one line a command: the runner runs each on its own. The packs before the tests, which
           # need them, each import's result checked as uat.py's import_packs checks it (a fresh emulator: no
           # pack there to compare against); installDebug installs what was built above. HostRestartWritesStressTest (G8, some
-          # 6 minutes) is left out, run on its own as its header says
+          # 6 minutes) is left out, run on its own as its header says. KeyboardPerfBaselineTest measures nothing worth reading on
+          # a shared runner drawing in software: one sample a row, to know that it still runs (11 minutes all the same, its rests)
           script: |
             ./gradlew --build-cache :app:installDebug
             for f in app/build/packs/*.youmopack; do n=$(basename $f); adb shell content write --uri content://io.github.sraw.youmo.debug.uat.packs/$n < $f && adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method import --arg $n | grep -Eq 'result=(imported|already):' || exit 1; done
             adb shell content call --uri content://io.github.sraw.youmo.debug.uat.packs --method state | grep -q 'text=v'
-            ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notPackage=org.fcitx.fcitx5.android.input.voice -Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest
+            ./gradlew --build-cache :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notPackage=org.fcitx.fcitx5.android.input.voice -Pandroid.testInstrumentationRunnerArguments.notClass=org.fcitx.fcitx5.android.engine.HostRestartWritesStressTest -Pandroid.testInstrumentationRunnerArguments.perfRuns=1
 
       - name: Upload test report
         if: always()
@@ -161,7 +162,7 @@ jobs:
 
       # a fresh emulator (the runner makes the AVD again): installDebug, the voice pack alone, the one class. RAM
       # for the recognizer's models (some 750 MB of native heap at the peak); a timeout of its own: a voice run that never
-      # ends must not hold the job to its 60 minutes
+      # ends must not hold the job to its 75 minutes
       - name: Run the voice engine test
         if: ${{ !cancelled() && steps.voice-pack-download.outcome == 'success' }}
         timeout-minutes: 20

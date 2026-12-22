@@ -277,7 +277,7 @@ class KeyboardPerfBaselineTest {
 
     // the number keyboard stays through the keyboards remade (as it does from field to field), so picking a board shows no other
     private fun backToLetters() {
-        val back = keyAt(onKeyboard().text("返回"))
+        val back = keyAt(onKeyboard().text(context.getString(R.string.picker_back)))
         val down = SystemClock.uptimeMillis()
         inject(MotionEvent.ACTION_DOWN, back, down, down)
         inject(MotionEvent.ACTION_UP, back, down, SystemClock.uptimeMillis())
