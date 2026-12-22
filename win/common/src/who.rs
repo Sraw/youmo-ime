@@ -121,6 +121,18 @@ pub fn say(text: &str) {
     }
 }
 
+/// `sid` as `S-1-…`, where it may be one of the two-letter names a descriptor's text has for some.
+pub fn spelled(sid: &str) -> Option<String> {
+    let mut psid = PSID::default();
+    // SAFETY: a NUL-terminated string and an out parameter; the SID is the system's to free once read.
+    unsafe {
+        ConvertStringSidToSidW(&HSTRING::from(sid), &mut psid).ok()?;
+        let text = sid_text(psid);
+        LocalFree(Some(HLOCAL(psid.0)));
+        text.ok()
+    }
+}
+
 /// # Safety
 /// `sid` is a valid SID.
 pub unsafe fn sid_text(sid: PSID) -> Result<String> {

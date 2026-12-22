@@ -6,7 +6,7 @@ use crate::who;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
-    E_FAIL, ERROR_ALREADY_EXISTS, ERROR_DIR_NOT_EMPTY, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
+    E_ACCESSDENIED, E_FAIL, ERROR_ALREADY_EXISTS, ERROR_DIR_NOT_EMPTY, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
     SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
 };
 use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
@@ -66,24 +66,53 @@ fn text(text: &BSTR) -> String {
     String::from_utf16_lossy(text)
 }
 
+// Whether `user` or the installer put it there: any user may put a task of any name into the folder, for one who first
+// signs in after the installation too, and it would run as its maker.
+fn theirs(task: &IRegisteredTask, user: &str) -> bool {
+    // SAFETY: a plain COM call.
+    let sddl = unsafe { task.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32) };
+    let owner = sddl.ok().and_then(|s| who::spelled(&owner_of(&text(&s))));
+    owner.is_some_and(|o| admins(&o) || o == user)
+}
+
+// `user`'s, and no other's of that name
+fn own(service: &ITaskService, user: &str) -> Result<IRegisteredTask> {
+    let task = task(service, &who::engine_task(user))?;
+    if theirs(&task, user) { Ok(task) } else { Err(E_ACCESSDENIED.into()) }
+}
+
 /// Starts the engine of `user`, a SID.
 pub fn start(user: &str) -> Result<()> {
     // SAFETY: plain COM calls.
-    with(|service| unsafe { task(service, &who::engine_task(user))?.Run(&VARIANT::default()).map(|_| ()) })
+    with(|service| unsafe { own(service, user)?.Run(&VARIANT::default()).map(|_| ()) })
 }
 
 /// The program `user`'s task starts, and whether it does so at the user's logon too; None where there is no task the
-/// user can read.
+/// user can read, or it is another user's.
 pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
     // SAFETY: plain COM calls.
-    let xml = with(|service| unsafe { Ok(text(&task(service, &who::engine_task(user))?.Xml()?)) }).ok()?;
+    let xml = with(|service| unsafe { Ok(text(&own(service, user)?.Xml()?)) }).ok()?;
     let (_, from) = xml.split_once("<Command>")?;
     Some((unescaped(from.split_once("</Command>")?.0).into(), xml.contains("<LogonTrigger>")))
 }
 
 /// The user's own: makes or changes `user`'s task to start `engine`, which an installer's task keeps its rights through.
+/// Another user's of the name goes first, or it is not made: its maker would keep the rights to it.
 pub fn make(user: &str, engine: &Path) -> Result<()> {
+    make_way(user)?;
     put(&who::engine_task(user), &described(user, engine, None, true), None)
+}
+
+// Another user's task of the name of `user`'s goes; the user's own or the installer's stays.
+fn make_way(user: &str) -> Result<()> {
+    // SAFETY: plain COM calls.
+    with(|service| unsafe {
+        let name = who::engine_task(user);
+        match there(task(service, &name))? {
+            Some(task) if !theirs(&task, user) => root(service)?.DeleteTask(&BSTR::from(name), 0),
+            _ => Ok(()),
+        }
+    })
 }
 
 /// The installer's: `user`'s task made anew, whatever there was, as any user may have put one of that name there first.
@@ -111,7 +140,7 @@ fn put(name: &str, xml: &str, fresh: Option<&str>) -> Result<()> {
         let Some(user) = fresh else {
             return root.RegisterTask(&name, &xml, TASK_CREATE_OR_UPDATE.0, &none, &none, how, &none).map(|_| ());
         };
-        let sddl = VARIANT::from(BSTR::from(format!("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFWFX;;;{user})")));
+        let sddl = VARIANT::from(BSTR::from(format!("O:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFWFX;;;{user})")));
         // another may put one of the name back between the two: deleted again
         let mut tries = 0;
         loop {
@@ -317,7 +346,7 @@ fn unescaped(text: &str) -> String {
 }
 
 // `words`: for a program run once. The engine's has its triggers: each minute too, which does nothing while it runs. Where
-// it ended and only programs that may not start it are typed in, as a sandboxed one or an elevated one, nothing else would
+// it ended and only programs that may not start it are typed in, as a sandboxed one or one raised above it, nothing else would
 // bring it back. Not at a task's default priority, which is below the programs'.
 fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) -> String {
     let (user, program) = (escaped(user), escaped(&program.to_string_lossy()));
@@ -386,6 +415,35 @@ mod tests {
         // SAFETY: plain COM calls.
         with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(task), 0) }).unwrap();
         assert_eq!(engine_of(&name), None);
+    }
+
+    #[test]
+    fn a_task_another_user_put_there_is_neither_read_nor_run_and_makes_way() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let user = who::Token::own().unwrap().user().unwrap();
+        let engine = Path::new(r"C:\Program Files\Youmo\3\youmo-engine.exe");
+        // no task is there yet for one who first signs in after the installation
+        let name = format!("{user}-planted");
+        let task_name = who::engine_task(&name);
+        put(&task_name, &described(&user, engine, None, true), None).unwrap();
+        let owned = |by: &str| {
+            let sddl = format!("O:{by}D:(A;;FA;;;{user})(A;;FA;;;BA)(A;;FA;;;SY)");
+            // SAFETY: plain COM calls.
+            with(|s| unsafe { task(s, &task_name)?.SetSecurityDescriptor(&BSTR::from(sddl), 0) }).unwrap();
+        };
+        for (by, whose) in [("BA", true), ("SY", true), ("BG", false), ("S-1-5-21-1-2-3-1002", false)] {
+            owned(by);
+            assert_eq!(engine_of(&name).is_some(), whose, "{by}");
+        }
+        assert!(start(&name).is_err_and(|e| e.code() == E_ACCESSDENIED));
+        make_way(&name).unwrap();
+        let there = || all_in(FOLDER).unwrap().iter().any(|t| task_name.ends_with(t.as_str()));
+        assert!(!there());
+        put(&task_name, &described(&user, engine, None, true), None).unwrap();
+        make_way(&name).unwrap();
+        assert!(there());
+        // SAFETY: plain COM calls.
+        with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(task_name.as_str()), 0) }).unwrap();
     }
 
     #[test]
