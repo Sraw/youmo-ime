@@ -41,6 +41,15 @@
     PREVIEW, PREVIEW_TAKE,
   };
 
+  /** The theme's name to type; one emptied is not taken (a theme has one): the field shows the theme's again. */
+  panels.nameField = (api) => {
+    const i = panels.ui.h('input', { type: 'text', value: root.YoumoMaker.themeName(api.doc().xml) ?? '', on: { change: () => {
+      if (i.value.trim()) api.apply((x) => ops.name(x, i.value.trim()));
+      else i.value = root.YoumoMaker.themeName(api.doc().xml);
+    } } });
+    return i;
+  };
+
   function render(el, api) {
     const { h, row } = panels.ui;
     const d = api.doc();
@@ -49,12 +58,7 @@
       const i = h('input', { type: 'text', value: value ?? '', placeholder, on: { change: () => change(i.value) } });
       return i;
     };
-    // a name emptied is not taken (a theme has one): the field shows the theme's again
-    const nameField = text(root.YoumoMaker.themeName(d.xml), (v) => {
-      if (v.trim()) api.apply((x) => ops.name(x, v.trim()));
-      else nameField.value = root.YoumoMaker.themeName(api.doc().xml);
-    });
-    el.append(row('名称', nameField,
+    el.append(row('名称', panels.nameField(api),
       h('span', { className: 'muted', textContent: '也是文件名；和 App 内置主题同名的 App 不收；和自己导入过的同名会覆盖它' })));
     for (const [a, label] of META) el.append(row(label, text(m[a], (v) => api.apply((x) => ops.meta(x, a, v)), '最多 64 个字')));
     el.append(row('最低 App 版本', text(m['min-app'], (v) => api.apply((x) => ops.meta(x, 'min-app', v)), '如 0.6.0')));
@@ -74,5 +78,5 @@
       m.preview ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.preview(x, api.lib, null)) } }) : null));
   }
 
-  panels.push({ id: 'info', label: '信息', ops, render });
+  panels.push({ id: 'info', label: '名字和作者', ops, render });
 })(typeof window !== 'undefined' ? window : globalThis);

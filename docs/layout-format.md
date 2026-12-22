@@ -51,7 +51,7 @@
 - **`<meta>`**（可选，写就写在最前面）：`author`、`version`、`license`、`description`（各 1–64 个字符，说明最多 200）和 `min-app`（需要的最低 App 版本，如 `0.6.1`；比手机上的 App 新时拒绝导入）。键盘布局页保存时自动算 `min-app`：用了 `<meta>`、`based-on`、`pads`、行中间的跨行键，或同一个 id 写了几处、只靠所在行的 `when=` 区分的，是 0.6.1；`based-on` 是必需的，所以存下来的文件至少是 0.6.1。缺了 App 那块键盘有的键（见下面「缺键的警告」），或有键在某种情况下什么都不显示的，是 0.6.3（0.6.3 以前的 App 不收）；条件里用了 `table-lookup` 的也是 0.6.3（以前的 App 不认这个开关，整块读不了），照 App 的全键盘做的都会用到它；动作里用了 `shortcut:switch_input_method`、`shortcut:choose_input_method`、`shortcut:select_to_start` 或 `shortcut:select_to_end` 的也是 0.6.3（以前的 App 不认这几个命令，键点了没反应）；有滑动列（`<slot kind="scroll">`）的，和数字键盘上有键做 `panel-lock`（点或长按，比如长按返回）的，也是 0.6.3。展开候选右边一列（主题包的 `expanded-side.xml`）条件里用了 `backspace-top` 的是 0.7.0（以前的 App 不认这个开关，整块读不了；主题包的 `min-app` 跟着变成 0.7.0，以前的 App 不收这个包）；别的键盘布局写了它一直不成立，只给警告，`min-app` 也是 0.7.0（以前的 App 一样读不了）。`family` 是 `zhuyin`、`zhuyin-nine`、`luan17` 的是 0.7.3（以前的 App 不认这几种，不收）。展开候选底栏（主题包的 `expanded-bottom.xml`）是 0.7.3；它的开关 `filter-tones`、`filter-kinds`、`filter-singles` 和动作 `action:filter-singles`、`action:filter-kind`、`action:filter-clear` 写在别的键盘布局里不起作用，保存时给警告。动作里用了 `shortcut:symbols`、`number_pad`、`chaizi`、`full_width`、`punctuation`、`candidate_reading`、`handwriting`、`floating`、`toolbar`、`filter_kind`、`tone_1`…`tone_4` 的是 0.8.0（以前的 App 不认这几个命令，键点了没反应）。
 - **`<defaults>`**（可选，`<meta>` 之后第一个）：整块键的默认属性，写法同 `<key>` 的外观和动作属性。行里也可以有自己的 `<defaults>`。
 - **`<row>`**：一行。`height`（行高，相对值，默认 1）、`indent`、`end-indent`（两头留空，单位同宽度）、`when=`（满足时才有这一行）、`split="halves"`（分体时分成两半：这一行要有 9 或 10 个键，`split="after"` 的键和空位不算，否则按比例缩小，检查会给警告；分成两半时每个键都按一个字母宽排，不看 `width=`，9 个键时中间那个两边各放一个）或 `split="scale"`（默认：分体时整行按比例缩小）。里面是 `<key>`、`<gap>`、`<slot>`。
-- **`<key>`**：一个键，属性见下。里面可以有 `<variant when="…">`（满足条件时换掉几个属性，键不挪位置）、`<popup>`（长按列表：`<popup from="list">` 里放 `<item text="…"/>`，可选 `send=`）、`<menu>`（长按菜单：里面放 `<item label="…" do="动作"/>`）。
+- **`<key>`**：一个键，属性见下。里面可以有 `<variant when="…">`（满足条件时换掉几个属性，键不挪位置）、`<popup>`（长按列表：`<popup from="list">` 里放 `<item text="…"/>`，可选 `send=`；不写 `from=` 是 `preset`：App 给键上这个字准备的列表，`preset="e"` 改用 e 键的，`transform-punctuation="false"` 时里面的标点不随中英文标点变；`from="list"` 时 `as-is="true"` 让每一项原样打出，不经输入法转成中文标点；`symbols-from=`、`in-row=`、`preview=`、`preview-alt=` 读得进，这一版不起作用）、`<menu>`（长按菜单：里面放 `<item label="…" do="动作"/>`）。
 - **`<gap>`**：空位，什么都不画，点了没反应。`width=`、`when=`。
 - **`<slot kind="…">`**：App 自己画的一块，`kind=` 必填：`nine-side`（九键左边的符号列）、`symbol-categories`、`symbol-grid`（符号面板的分类栏和符号格子）、`scroll`（滑动列，见下）。App 按 `kind=` 找位置，`id` 随便起。`width=`、`rows=`。没有某个位置时那一块不显示。
 - **滑动列 `<slot kind="scroll" list="…">`**：一列能上下（或左右）滑的符号，点一项打出它。里面的内容不写在布局里，由 App 按类别给，用户在「按键字符和快捷键」的「滑动列」里改：`list=` 必填，是 `nine`（九键）、`nine-english`（九键英文）、`number`（数字）、`url`（网址）、`email`（邮箱）之一；在网址、邮箱输入框里，App 自动换成那个框的类别。0.7.0 的 `phone`（电话）、`datetime`（日期时间）照样读，算作 `number`，网页编辑器提示一句（这两类已拿掉，电话、日期时间框用数字键盘和它的 `number` 一类）。`direction=`：`vertical`（默认，竖着滑）或 `horizontal`（横着滑）；`show=`：一屏显示几项，1–8，默认 4。只能放在 `letters`、`grouped`、`nine`、`number` 的键盘上，一块最多 2 列；不能放在 `split="halves"` 的行里（那种行要 9 或 10 个键，列不知道归哪一半），也不能放在片段里。`list=`、`direction=`、`show=` 只有滑动列能写，写在别的位置上是错误。没写 `look=`、`face=` 时按功能键的底画（等于 `look="function" face="keep"`），和九键左列一样。
@@ -71,7 +71,7 @@
 | `alt` | 键角的小字（默认的上滑首选） |
 | `badge` | 键角的小图标 |
 | `kind` | `letter`、`function`、`space`、`enter`：主题按它画 |
-| `role` | 键的角色：`shift`、`backspace`、`space`、`enter`、`symbols`、`numbers`、`back`、`lang`、`apostrophe`、`semicolon`、`star`、`lookup`…… App 按它认键（⌫ 连按、回车随输入框变字） |
+| `role` | 键的角色，App 按它认键（⌫ 连按、回车随输入框变字）：`shift`、`backspace`、`space`、`enter`、`confirm`（码表打字时的 确定）、`symbols`、`numbers`、`back`、`lang`、`comma`、`period`、`apostrophe`（分词）、`reset`（九键的 重输）、`semicolon`、`star`、`lookup`、`lookup-on`（「拼」键，关着和开着）、`slash`、`at`、`dot`、`domain`（网址、邮箱框里的那几个）、`lock`（数字键盘的锁）。同时也是主题的 `*/角色` 选择器 |
 | `width` | 宽度，单位见 `columns=`；`fill` 平分这一行剩下的宽度 |
 | `rows` | 往下跨几行（可以在行中间：下面几行跳过它占的那块） |
 | `letters` | 分组键的字母（a–z 和 `;`，1–5 个，不重复；可以用空格分行写，如 `"qw er"`） |
@@ -100,15 +100,18 @@
 
 | 写法 | 做什么 |
 |---|---|
-| 一个字符 | 打出这个字符（给输入法当按键打） |
-| `commit:文字` | 直接打出一段文字（导入时确认框里列出来） |
+| 一个字符 | 打出这个字符（给输入法当按键打：打中文时 `,` 出来是 `，`，数字会选候选；`，` 这样的中文标点原样打出） |
+| `commit:文字` | 直接打出一段文字，中英文下都不变，`commit:,` 一直是 `,`（打中文、正在打字时先上屏第一个候选；打英文时和网址、邮箱这类框里，已经打的字照原样留着；导入时确认框里列出来） |
 | `code:U+00E9` | 原样打出这个字符，不随 Shift 变 |
-| `sym:名字` | 按一个功能键：`BackSpace`、`Return`、`space`、`Tab`、`Left`、`KP_Decimal`…… |
+| `sym:名字` | 按一个功能键，只有这些：`BackSpace`、`Return`、`space`、`Escape`、`Clear`（九键的 重输）；小键盘的 `KP_0`…`KP_9`、`KP_Decimal`、`KP_Separator`、`KP_Add`、`KP_Subtract`、`KP_Multiply`、`KP_Divide`、`KP_Equal`。别的名字读得进，键点了没反应 |
 | `layout:Text`、`layout:Number`、`layout:Symbol` | 回字母键盘、到数字键盘、到符号面板 |
-| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`paste`、`undo`、`clipboard`、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏）、`panel`（打开 ⋯ 面板；这十个 0.8.0 起认；0.8.0 起还认 `filter_kind`（切换笔画/声调筛选）、`tone_1`…`tone_4`）、`switch_input_method`、`stroke_h`……（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
+| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`cut`、`paste`、`undo`、`redo`、`clear`（清空）、`restore`（恢复清空的）、`field_start`、`field_end`（到最前、最后）、`select_to_start`、`select_to_end`（选到最前、最后）、`swipe_select`、`edit_menu`、`clipboard`、`quick_input`（快速输入）、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏）、`panel`（打开 ⋯ 面板）、`filter_kind`（切换笔画/声调筛选）、`tone_1`、`tone_2`、`tone_3`、`tone_4`（从 `symbols` 到这里都是 0.8.0 起认）、`trad_simp`（简繁）、`choose_keyboard`、`choose_input_method`、`hide_keyboard`、`switch_input_method`、`stroke_h`、`stroke_s`、`stroke_p`、`stroke_n`、`stroke_z`（笔画筛选的横竖撇点折）。（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
-| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup`…… | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
+| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
+| `space-long-press`、`begin-selection-swipe`、`move-selection`、`delete-selection` | 长按空格、⌫ 左滑选字时 App 自己用的，读得进，布局里不用写 |
+| `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
+| `action:名字` | App 自带键盘的键用的：`zhuyin`、`zhuyin-slot`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`tone-5`（见上面「注音布局」）；笔画键盘的 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`、`stroke-any`、`stroke-split`、`stroke-clear`、`stroke-zero`；展开候选的 `page-up`、`page-down`、`filter-singles`、`filter-kind`、`filter-clear`。除了注音布局，自己的布局用不上 |
 | `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格） |
 
 ### 按键名

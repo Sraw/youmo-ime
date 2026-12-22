@@ -242,14 +242,19 @@
   };
   function draw(canvas, bmp, n, i) {
     const c = canvas.getContext('2d');
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    drawIn(c, bmp, n, i, 0, 0, canvas.width);
+  }
+  /** Frame [i] in the box of [side] at [x], [y]; standing ([feet]) its last row on the box's bottom, else in the middle. */
+  function drawIn(c, bmp, n, i, x, y, side, feet = false) {
     const fw = bmp.width / n.columns;
     const fh = bmp.height / n.rows;
-    const fit = Math.min(canvas.width / fw, canvas.height / fh);
+    const fit = Math.min(side / fw, side / fh);
     // as the app: twice or more a whole number of times, unsmoothed, so pixel art stays sharp
     const s = fit >= 2 ? Math.floor(fit) : fit;
-    c.clearRect(0, 0, canvas.width, canvas.height);
     c.imageSmoothingEnabled = fit < 2;
-    c.drawImage(bmp, (i % n.columns) * fw, Math.floor(i / n.columns) * fh, fw, fh, (canvas.width - fw * s) / 2, (canvas.height - fh * s) / 2, fw * s, fh * s);
+    c.drawImage(bmp, (i % n.columns) * fw, Math.floor(i / n.columns) * fh, fw, fh, x + (side - fw * s) / 2, y + (side - fh * s) / (feet ? 1 : 2), fw * s, fh * s);
+    c.imageSmoothingEnabled = true;
   }
 
   // a sheet decoded once while the document has it: a bytes object is never changed, only replaced
@@ -265,6 +270,7 @@
   }
   // the sheets [files] no longer has let go (up to 16 MB each decoded), a play drawing one stopped first
   function release(files) {
+    if (still.bytes && !Object.values(files).includes(still.bytes)) still = { bytes: null, bmp: null };
     const live = new Set(Object.values(files));
     const gone = [...decoded.keys()].filter((bytes) => !live.has(bytes));
     if (gone.length) stop();
@@ -288,8 +294,8 @@
     if (mine !== run || !sheets[name]) return;
     const t0 = Date.now();
     const step = () => {
-      // the tab drawn anew: nothing shows this canvas
-      if (mine !== run || !canvas.isConnected) return;
+      // the tab drawn anew: nothing shows this canvas; the theme changed: its new still is drawn, not this one's cut
+      if (mine !== run || !canvas.isConnected || api.doc() !== d) return;
       const ms = Date.now() - t0;
       const at = showing(pet, lim, name, ms);
       if (sheets[at.state]) draw(canvas, sheets[at.state], numbers(stateOf(pet, at.state), lim), at.frame);
@@ -298,16 +304,68 @@
     step();
   }
 
-  root.YoumoPet = { petProblems, numbers, sheetProblem, showing, play, stop, release };
+  /**
+   * Where the app has [xml]'s pet (PetPlacer) in a keyboard [width] wide of a [bar] and [keys] high, in px at [density]:
+   * `{left, top, side, feet, room, over}`, [top] from the bar's top, [room] what the bar's words leave free at their left
+   * and right, [over] how far it stands above the bar; null without one. [slot] the bar's end button, [tall] the room the app has above.
+   */
+  function placeIn(xml, lim, { width, bar, keys, density, slot = 40, tall = Infinity }) {
+    const pet = read(xml);
+    if (!pet || !stateOf(pet, 'idle')) return null;
+    const px = (v) => Math.round(v * density);
+    const num = (k, d, lo, hi) => { const v = parseFloat(get(pet.attrs, k)); return Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : d)); };
+    const side = px(num('size', 40, lim.minSizeDp, lim.maxSizeDp));
+    const place = get(pet.attrs, 'place') || 'keyboard';
+    const align = get(pet.attrs, 'align') || 'top-end';
+    const start = align.endsWith('start');
+    const gap = px(4);
+    if (place === 'bar-end') {
+      const s = Math.min(side, bar - gap);
+      return { left: width - s - gap / 2, top: Math.round((bar - s) / 2), side: s, feet: false, room: [0, s + gap], over: 0 };
+    }
+    if (place === 'above') {
+      const x = Math.min(px(num('offset-x', 0, 0, lim.offsetDp)), width - side);
+      const end = px(slot);
+      const fits = width >= 2 * (end + side + gap);
+      const sink = fits && Math.min(x, width - side - x) < side ? px(num('offset-y', 0, 0, lim.sinkDp)) : 0;
+      // in the bar it stands inside the end's button, which stays where it is, and the words give it the width
+      const inside = (s) => ({ left: start ? end + gap / 2 : width - end - gap / 2 - s, side: s, room: start ? [end + s + gap, 0] : [0, end + s + gap] });
+      if (tall < (side - sink) * lim.roomTimes) return { ...inside(bar - gap), top: gap / 2, feet: false, over: 0 };
+      const at = sink ? inside(side) : { left: start ? x : width - side - x, side, room: [0, 0] };
+      return { ...at, top: sink - side, feet: true, over: side - sink };
+    }
+    const [x, y] = ['offset-x', 'offset-y'].map((k) => px(num(k, 0, -lim.offsetDp, lim.offsetDp)));
+    return { left: start ? x : width - side - x, top: bar + (align.startsWith('top') ? y : keys - side - y), side, feet: false, room: [0, 0], over: 0 };
+  }
+
+  // the resting pet's sheet, decoded or being so
+  let still = { bytes: null, bmp: null };
+  /** [d]'s pet at rest drawn by the `(ctx, box)` answered; null where it has none yet ([again] once it is decoded). */
+  function resting(d, L, lim, again) {
+    const pet = read(d.xml);
+    const idle = pet && stateOf(pet, 'idle');
+    const bytes = idle && d.files[get(idle, 'sheet')];
+    if (!bytes || sheetProblem(L, lim, 'idle', get(idle, 'sheet'), bytes, idle)) return null;
+    if (still.bytes !== bytes) {
+      const mine = still = { bytes, bmp: null };
+      bitmap(L, lim, bytes).then((b) => { if (still === mine && b) { mine.bmp = b; again(); } });
+    }
+    const { bmp } = still;
+    return bmp && ((c, box) => drawIn(c, bmp, numbers(idle, lim), 0, box.left, box.top, box.side, box.feet));
+  }
+
+  root.YoumoPet = { placeIn, resting, petProblems, numbers, sheetProblem, showing, play, stop, release };
 
   function render(el, api) {
     const { h, row, select, number } = panels.ui;
     const d = api.doc();
     const lim = api.limits().pet;
     release(d.files);
-    el.append(h('p', { className: 'muted', textContent: '主题可以带一只小宠物，待在键盘角上、候选栏右边，或站在键盘上沿探到 App 上：按字母、退格、回车、空格时各做一个小动作，30 秒不按会睡着。' +
-      '每个动作一张图，帧从左到右、从上到下排，每帧一样大（PNG 或静态 WebP，单张不超过 ' + lim.sheetBytes / 1024 + ' KB、边长 ' + lim.sheetSide +
-      ' px，每帧不超过 ' + lim.frameSide + ' px，所有帧合计不超过 ' + lim.totalFrames + ' 帧）。没给的动作就不动。App 里由「键盘动效」开关管：关着时只显示「平时」的第一帧。键盘预览上不画宠物。' }));
+    el.append(h('p', { className: 'muted', textContent: '给键盘养一只小宠物：打字、退格、回车时各做一个小动作，30 秒不按会睡着。先给「平时」选一张图，其余的动作可以不给。' }));
+    const rules = panels.ui.fold('图要画成什么样');
+    rules.append(h('p', { className: 'muted', textContent: '每个动作一张图，帧从左到右、从上到下排，每帧一样大（PNG 或静态 WebP，单张不超过 ' + lim.sheetBytes / 1024 + ' KB、边长 ' + lim.sheetSide +
+      ' px，每帧不超过 ' + lim.frameSide + ' px，所有帧合计不超过 ' + lim.totalFrames + ' 帧）。App 里由「键盘动效」开关管：关着时只显示「平时」的第一帧。预览的键盘上画的就是它站的地方和大小。' }));
+    el.append(rules);
     const pet = read(d.xml);
     const pick = async (name) => {
       const f = await api.pickFile('.png,.webp,image/png,image/webp');
@@ -324,9 +382,8 @@
     const len = (k) => (v) => api.apply((x) => ops.set(x, k, v == null ? null : v + 'dp'));
     el.append(row('位置', select(PLACES, place, (v) => api.apply((x) => ops.set(x, 'place', v === 'keyboard' ? null : v)))));
     if (place === 'above') {
-      el.append(h('p', { className: 'muted', textContent: '站在键盘上面：宠物的脚踩在键盘上沿，身子探到 App 上；画出来的地方才挡手指，透明处点得到下面的 App，' +
-        '光标走到它身后时它会变淡、手指也穿过去。用的人可以长按把它拖到别处；点它、双击、划它做什么在 App 设置里定，不归主题管。' +
-        '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就待在候选栏右边。要 App 0.7.0 或更新。' }));
+      el.append(h('p', { className: 'muted', textContent: '脚踩在键盘上沿，身子探到 App 上；用的人可以长按把它拖到别处。' +
+        '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就缩到候选栏里，站在那一头的按钮旁边。要 App 0.7.0 或更新。' }));
       const side = get(pet.attrs, 'align') === 'top-start' ? 'top-start' : 'top-end';
       el.append(row('哪一边', select(SIDES, side, (v) => api.apply((x) => ops.set(x, 'align', v === 'top-end' ? null : v)))));
       el.append(row('往里挪', number(dp('offset-x'), len('offset-x'), { min: 0, max: lim.offsetDp, step: 1, unit: 'dp' })));
@@ -342,7 +399,8 @@
     el.append(row('预览', canvas));
     const idle = stateOf(pet, 'idle');
     const idleSheet = idle && d.files[get(idle, 'sheet')];
-    if (idleSheet) bitmap(api.lib, lim, idleSheet).then((b) => b && decoded.has(idleSheet) && draw(canvas, b, numbers(idle, lim), 0));
+    // the canvas in the page: an earlier draw's stays there when the tab is only brought up to date
+    if (idleSheet) bitmap(api.lib, lim, idleSheet).then((b) => b && decoded.has(idleSheet) && draw(canvas.isConnected ? canvas : document.querySelector('#tab-pet canvas.pet-preview') || canvas, b, numbers(idle, lim), 0));
     const problems = petProblems(api.lib, lim, { warnings: [] }, d);
     for (const [name, label] of STATES) {
       const s = stateOf(pet, name);
@@ -359,8 +417,14 @@
       if (!s) continue;
       const n = numbers(s, lim);
       const whole = (attr) => (v) => api.apply((x) => ops.setState(x, name, attr, v == null ? null : String(Math.round(v))));
+      // at most the frames there are now: this field stays when their number changes
+      const columns = (v) => {
+        const most = numbers(stateOf(read(api.doc().xml), name), lim).frames;
+        whole('columns')(v == null ? null : Math.min(v, most));
+        if (v > most) api.rerender();
+      };
       el.append(row('', number(n.frames, whole('frames'), { min: 1, max: lim.frames, unit: '帧' }),
-        number(n.columns, whole('columns'), { min: 1, max: n.frames, unit: '列' }),
+        number(n.columns, columns, { min: 1, unit: '列' }),
         number(n.fps, whole('fps'), { min: 1, max: RESTING.includes(name) ? lim.restingFps : lim.fps, unit: '帧/秒' }),
         name === 'idle' ? null : select([['', RESTING.includes(name) ? '循环' : '播一遍'], ['true', '循环'], ['false', '播一遍']], get(s, 'loop') || '',
           (v) => api.apply((x) => ops.setState(x, name, 'loop', v || null)))));
