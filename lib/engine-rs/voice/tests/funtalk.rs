@@ -343,6 +343,7 @@ fn run(f: &[&str]) -> Vec<String> {
     ]
 }
 
+// @Uat("VO-61", "VO-73")
 #[test]
 fn talks_as_kotlin_has_them() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/voice");
@@ -351,7 +352,7 @@ fn talks_as_kotlin_has_them() {
     });
 }
 
-// @Uat("VO-70")
+// @Uat("VO-70", "VO-76")
 #[test]
 fn a_block_after_a_pause_under_3_s_is_recognized_with_the_end_before_it() {
     let talk = |pause: f64| {
@@ -411,6 +412,7 @@ fn a_whole_block_failing_is_not_asked_again_and_again() {
 }
 
 // what was said while the models loaded is not all recognized while the part a soft cut opened in it shows nothing
+// @Uat("VO-95")
 #[test]
 fn a_part_the_soft_cut_opened_is_behind_till_its_own_tick() {
     let n = (i64::from(FunConfig::default().sample_rate) * WINDOW_MS / 1000) as usize;

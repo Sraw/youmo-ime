@@ -225,6 +225,7 @@ mod tests {
         BoardNow { time, composing: false, marks: HashMap::new(), upper: false, spells }
     }
 
+    // @Uat("T9-99")
     #[test]
     fn english_nine_keys_cycle_their_letters_where_they_do_not_guess() {
         let keys = letter_keys("EnglishNine".into(), String::new(), "Off".into(), String::new()).unwrap();

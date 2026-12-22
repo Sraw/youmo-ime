@@ -133,6 +133,7 @@ fn a_character_pinned_is_not_kept_in_sentences() {
 }
 
 // 过西 pinned reads guoxian as guo xi an, where the decoder's first is guo xian
+// @Uat("PY-344")
 #[test]
 fn a_sentence_with_the_word_split_otherwise_waits_until_typed_so() {
     let words =
@@ -197,6 +198,7 @@ fn a_pin_puts_two_sentences_first_and_as_many_as_before_after() {
     assert!(has(&pinned[2..], "我知道"), "{pinned:?}");
 }
 
+// @Uat("WD-78")
 #[test]
 fn a_word_added_over_the_whole_input_leaves_its_homophones_shown() {
     let words = || lexicon(&[("王", -2.0, "wang"), ("汪", -4.0, "wang"), ("小明", -2.0, "xiao ming")], &[]);
@@ -267,6 +269,7 @@ fn a_pin_the_decoders_first_lacks_goes_first_though_another_is_in_it() {
     assert!(page[..2].iter().any(|c| c.contains("指导")), "{page:?}");
 }
 
+// @Uat("PY-343")
 #[test]
 fn a_pin_over_the_whole_input_is_one_of_the_two() {
     let mut s = added(with_le(), |_| {});

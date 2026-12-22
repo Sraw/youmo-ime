@@ -809,6 +809,7 @@ mod tests {
         (Up, 0, 120, &[(0, 1.0, 77.0)]),
     ];
 
+    // @Uat("KB-451")
     #[test]
     fn two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch() {
         let swipe = [
@@ -831,6 +832,7 @@ mod tests {
         assert_eq!(run(&mut keys, &swipe), "KeysKept; Keys; Keys; CancelKeys two left; Taken; Taken; Taken; Taken");
     }
 
+    // @Uat("KB-453")
     #[test]
     fn two_thumbs_typing_type_both_keys_in_turn() {
         // e then o, overlapping; e's drift past where a stroke starts, short of its lift

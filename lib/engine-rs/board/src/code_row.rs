@@ -116,6 +116,7 @@ mod tests {
         assert_eq!(magnified(&wide, 2), ("a😀".into(), "b".into()));
     }
 
+    // @Uat("PY-355")
     #[test]
     fn the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it() {
         assert_eq!(magnifier_top(200, 230, 80, 8, 0), 112);

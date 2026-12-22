@@ -199,6 +199,7 @@ mod tests {
         assert_eq!(report("<keyboard", None, true).errors[0].key, "read");
     }
 
+    // @Uat("ST-345")
     #[test]
     fn a_layout_for_a_newer_app_is_read_with_its_problem_and_not_drawn() {
         let text = example("azerty");

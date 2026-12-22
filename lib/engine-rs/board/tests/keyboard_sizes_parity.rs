@@ -55,6 +55,7 @@ fn bits32(v: f32) -> i32 {
     v.to_bits() as i32
 }
 
+// @Uat("SP-107")
 #[test]
 fn heights_as_kotlin() {
     same("panels/code-row-height", |f| {

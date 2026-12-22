@@ -409,6 +409,7 @@ fn taking_an_act_back_never_drops_what_else_the_disk_refused() {
     assert_eq!(uses(s.log().state(), "直到"), 1);
 }
 
+// @Uat("WD-46")
 #[test]
 fn what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files() {
     let mut s = Scene::guided();
@@ -447,6 +448,7 @@ fn what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files() 
     assert_eq!(s.told(), 0);
 }
 
+// @Uat("WD-46")
 #[test]
 fn an_act_with_an_opposite_is_taken_back_whatever_is_unwritten() {
     type Act = fn(&mut LearnLog);
@@ -474,6 +476,7 @@ fn an_act_with_an_opposite_is_taken_back_whatever_is_unwritten() {
     }
 }
 
+// @Uat("WD-46")
 #[test]
 fn a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back() {
     let copied = |s: &Scene| {

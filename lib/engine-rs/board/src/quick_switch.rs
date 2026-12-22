@@ -175,6 +175,7 @@ mod tests {
         q
     }
 
+    // @Uat("SET-26")
     #[test]
     fn after_a_pause_back_to_the_previous() {
         let all = list(&["pinyin", "english", "wubi"]);
@@ -184,6 +185,7 @@ mod tests {
         assert_eq!(q.press("pinyin", &all, 10_000, true), Some("wubi"));
     }
 
+    // @Uat("SET-26")
     #[test]
     fn presses_close_together_go_on_down_the_list_from_where_they_began_past_the_one_gone_back_to() {
         let all = list(&["pinyin", "english", "wubi", "stroke"]);

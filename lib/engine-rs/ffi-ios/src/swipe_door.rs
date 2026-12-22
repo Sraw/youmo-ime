@@ -718,6 +718,7 @@ mod tests {
     }
 
     // a document proxy selects and undoes nothing, and 手写 and 悬浮键盘 are not here
+    // @Uat("KB-393")
     #[test]
     fn only_what_is_done_here_is_offered_and_one_stored_stays_shown() {
         let offered = [swipe_commands(None), scroll_commands(), pet_commands(None)];
@@ -731,6 +732,7 @@ mod tests {
     }
 
     // the same commands, under the board's groups: 光标与选择 has no 全选 here
+    // @Uat("KB-394")
     #[test]
     fn the_pickers_commands_come_under_their_groups() {
         let flat = |g: Vec<CommandGroup>| g.into_iter().flat_map(|g| g.commands).collect::<Vec<_>>();

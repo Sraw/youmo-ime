@@ -34,6 +34,7 @@ fn pair(a: &str, b: &str) -> (String, String) {
 const V1: &str =
     "#wz百度 www.baidu.com\n#wz新浪 www.sina.com.cn\n地址 \"北京市海淀区\\n3 号楼\"\ngh https://github.com\n";
 
+// @Uat("QU-27")
 #[test]
 fn a_file_of_before_has_its_keys_split_from_the_first_character_not_ascii_on_and_none_lost() {
     let mine = files::read_mine(V1.as_bytes());
@@ -148,6 +149,7 @@ fn keys_are_visible_ascii_notes_and_folders_one_line() {
     assert!(!baidu().same_as(&E::noted("#wz", "www.baidu.com", "新浪")));
 }
 
+// @Uat("QU-27")
 #[test]
 fn a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_piled_up() {
     let text = files::format_mine(&[baidu(), sina(), home()], &s(&["网址"]));
@@ -160,6 +162,7 @@ fn a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_
     assert_eq!(files::format_mine(&back.entries, &back.folders), text.replace("【目录】网址\n", ""));
 }
 
+// @Uat("QU-27")
 #[test]
 fn a_key_that_was_a_bar_alone_is_kept_as_its_note_and_one_with_neither_is_no_entry() {
     let bar = E::noted("", "内容 有空格", "｜");
@@ -223,6 +226,7 @@ fn a_notes_tabs_and_no_break_spaces_are_spaces_so_it_reads_back_as_it_is_written
     assert_eq!(files::parse_used(&files::format_used(&used, &[entry])), used);
 }
 
+// @Uat("QU-27")
 #[test]
 fn version2_keeps_the_content_limit_and_each_entry_once() {
     let limit = "x".repeat(MAX_CONTENT);

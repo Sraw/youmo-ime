@@ -74,6 +74,7 @@ fn with_nothing_typed_escape_and_digits_are_the_apps_after_the_fourteen_keys_too
     });
 }
 
+// @Uat("HK-44")
 #[test]
 fn a_hardware_digit_picks_of_the_fourteen_keys_and_escape_drops_them() {
     World::new().run(|e| {
@@ -114,6 +115,7 @@ fn turning_to_the_other_keyboard_puts_in_what_was_typed_as_typed() {
     });
 }
 
+// @Uat("HK-45")
 #[test]
 fn shuangpins_keyboards_are_typed_in_turn_too_and_a_key_its_scheme_types_is_the_full_ones() {
     let mut w = World::new();
@@ -346,6 +348,7 @@ fn a_glide_after_the_fourteen_keys_commit_is_full_pinyins() {
     assert!(!p.told(PINYIN_KEYS).contains(&glide));
 }
 
+// @Uat("HK-44")
 #[test]
 fn what_the_text_before_offers_on_the_fourteen_keys_is_closed_by_the_first_escape() {
     let mut p = Pair::new();
@@ -359,6 +362,7 @@ fn what_the_text_before_offers_on_the_fourteen_keys_is_closed_by_the_first_escap
 }
 
 // a mark after the nine keys' commit is theirs: 中文标点 follows what they typed
+// @Uat("HK-45")
 #[test]
 fn a_key_the_scheme_types_is_the_full_keyboards_only_while_something_is_typed() {
     let mut w = World::new();

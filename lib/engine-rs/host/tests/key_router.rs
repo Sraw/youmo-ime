@@ -267,6 +267,7 @@ fn key(r: &mut KeyRouter, ic: &mut InputContext, h: &mut Host, im_name: &str, sy
     e.accepted()
 }
 
+// @Uat("KB-62", "T9-103")
 #[test]
 fn retype_goes_to_the_engine_as_escape_and_never_to_the_app_an_escape_key_does() {
     // 九键's 重输 (the screen's Clear) with nothing typed: the engine leaves it, and the app would type U+001B

@@ -79,6 +79,7 @@ mod tests {
     }
 
     // IME Kit undoes nothing: neither offered, one stored still shown; voice is here
+    // @Uat("KB-393")
     #[test]
     fn only_what_is_done_here_is_offered_and_one_stored_stays_shown() {
         use crate::swipe_page::SwipeDoor;

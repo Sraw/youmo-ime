@@ -157,6 +157,7 @@ mod tests {
         StdFiles::new(d)
     }
 
+    // @Uat("PR-76")
     #[test]
     fn a_log_of_another_format_is_unreadable_not_a_panic() {
         let mut v2 = b"FXLR".to_vec();

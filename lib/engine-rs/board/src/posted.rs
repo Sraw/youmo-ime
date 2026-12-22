@@ -445,6 +445,7 @@ impl<T> Sent<T> {
 mod tests {
     use super::*;
 
+    // @Uat("TM-13")
     #[test]
     fn a_terminals_letter_is_taken_back_where_nothing_came_after_it() {
         let units = |s: &str| s.encode_utf16().collect::<Vec<u16>>();

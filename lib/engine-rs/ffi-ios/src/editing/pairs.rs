@@ -26,6 +26,7 @@ fn a_pair_goes_in_round_the_cursor_and_its_closer_steps_over() {
     assert_eq!(said(e.type_text(")", &at("a(x)", "", ""))), "+)");
 }
 
+// @Uat("TB-351")
 #[test]
 fn a_paste_goes_in_as_it_is() {
     // a whole pair, an opener alone, a closer before its own: none paired, the cursor after

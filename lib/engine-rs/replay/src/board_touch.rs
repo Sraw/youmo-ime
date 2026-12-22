@@ -382,6 +382,7 @@ mod tests {
     use super::two_fingers_read;
 
     // made-up touches of several fingers and a phone's recorded ones: no second finger is a swipe of two
+    // @Uat("KB-453")
     #[test]
     fn no_two_finger_swipe_is_read_in_the_board_scripts() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/touch/board-touch-in.txt");

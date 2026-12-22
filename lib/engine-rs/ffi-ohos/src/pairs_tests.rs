@@ -276,6 +276,7 @@ fn a_pair_is_typed_in_closed_and_taken_back() {
 }
 
 // a key's whole pair, as a swipe's text: the cursor between, as one opener's
+// @Uat("KB-348")
 #[test]
 fn a_whole_pair_goes_in_with_the_cursor_between() {
     for tells in TELLS {

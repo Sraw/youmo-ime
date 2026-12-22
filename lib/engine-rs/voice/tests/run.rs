@@ -363,6 +363,7 @@ fn a_password_field_is_never_typed_into() {
     assert!(x.committed().is_empty());
 }
 
+// @Uat("VO-89")
 #[test]
 fn the_models_never_coming_in_give_up_after_15_s() {
     let mut x = executor(Field::Other);
@@ -390,6 +391,7 @@ fn fun_text(now: i64) -> VoiceEvent {
     }
 }
 
+// @Uat("VO-95")
 #[test]
 fn a_tap_while_the_models_load_recognizes_what_was_said() {
     for engine in [Engine::Base, Engine::Fun] {
@@ -403,6 +405,7 @@ fn a_tap_while_the_models_load_recognizes_what_was_said() {
     }
 }
 
+// @Uat("VO-95")
 #[test]
 fn a_tap_just_after_the_models_came_recognizes_what_was_said_while_they_loaded() {
     for engine in [Engine::Base, Engine::Fun] {
@@ -423,6 +426,7 @@ fn a_tap_just_after_the_models_came_recognizes_what_was_said_while_they_loaded()
 }
 
 // the same talk once what was said meanwhile shows: what shows is typed at once
+// @Uat("VO-78", "VO-95")
 #[test]
 fn a_tap_past_what_the_load_held_up_types_what_shows() {
     for engine in [Engine::Base, Engine::Fun] {
@@ -439,6 +443,7 @@ fn a_tap_past_what_the_load_held_up_types_what_shows() {
     }
 }
 
+// @Uat("VO-96")
 #[test]
 fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
     for stopped in [false, true] {
@@ -462,6 +467,7 @@ fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
 }
 
 // the mic tapped by mistake
+// @Uat("VO-96")
 #[test]
 fn leaving_before_the_models_with_nothing_said_says_nothing_of_it() {
     for same_field in [true, false] {
@@ -497,6 +503,7 @@ fn a_tap_just_after_models_at_hand_came_late_recognizes_what_was_said_till_then(
     }
 }
 
+// @Uat("VO-93")
 #[test]
 fn a_room_that_never_comes_is_given_up_two_minutes_after_the_stop() {
     let mut x = executor(Field::Other);
@@ -510,6 +517,7 @@ fn a_room_that_never_comes_is_given_up_two_minutes_after_the_stop() {
     assert_eq!(Some(&VoiceOp::Stop(Some(Message::NoModel))), x.log.last());
 }
 
+// @Uat("VO-93")
 #[test]
 fn a_wait_for_the_models_room_is_not_the_recognizers_time() {
     for (engine, enhanced) in [(Engine::Base, false), (Engine::Fun, true)] {
@@ -668,6 +676,7 @@ fn blocks_after_lift(at: impl Fn(i64, i64) -> Option<RecordTime>) -> usize {
     n
 }
 
+// @Uat("VO-23")
 #[test]
 fn the_record_time_counts_the_tail_from_the_finger_not_from_what_was_read() {
     let read_only = blocks_after_lift(|_, _| None);
@@ -759,6 +768,7 @@ fn enhanced_executor(polish: bool) -> Executor {
 
 // tick's give-up for the enhanced voice: before its release the base's, after it the talk's own clock, asked again
 // till it says overdue; overdue or its work done, given up and FINISH_MS more
+// @Uat("VO-63")
 #[test]
 fn the_enhanced_voice_gives_up_by_its_release_and_its_clock() {
     struct Row {
@@ -881,6 +891,7 @@ fn the_talk_line_of_a_talk_cut_short_says_whether_it_typed() {
     }
 }
 
+// @Uat("VO-86")
 #[test]
 fn marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting() {
     for field in [Field::Other, Field::Chat, Field::Line] {
@@ -897,6 +908,7 @@ fn marks_as_spaces_types_spaces_and_no_end_mark_whatever_the_end_setting() {
     }
 }
 
+// @Uat("VO-86")
 #[test]
 fn marks_as_spaces_on_the_enhanced_voice_too() {
     let mut x = executor(Field::Other);
@@ -915,6 +927,7 @@ fn marks_as_spaces_on_the_enhanced_voice_too() {
 }
 
 // odds of 0.2 while speaking: under 标准's 0.35, over 很高's 0.15
+// @Uat("VO-85")
 #[test]
 fn the_sensitivity_sets_the_enhanced_voices_cut() {
     for (sensitivity, typed) in [(Sensitivity::Normal, false), (Sensitivity::High, false), (Sensitivity::Higher, true)]
@@ -934,6 +947,7 @@ fn the_sensitivity_sets_the_enhanced_voices_cut() {
 }
 
 // sent in the pause, before the block closes: neither the clause it then types nor the end it holds comes back
+// @Uat("VO-29")
 #[test]
 fn a_message_sent_before_the_enhanced_block_closes_is_not_typed_again() {
     for silent in [7, 9, 11] {
@@ -995,6 +1009,7 @@ fn what_went_reaches_past_the_block_that_closes_only_while_more_is_unclosed() {
 }
 
 // input restarted with no cursor told leaves the text in the field: what the polish makes of it later is not typed over it
+// @Uat("VO-29")
 #[test]
 fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
     for (left, then, typed) in [
@@ -1032,6 +1047,7 @@ fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
 }
 
 // the segment closes on what was left, its mark told only now, and the next one follows
+// @Uat("VO-29")
 #[test]
 fn the_mark_that_ends_what_was_left_goes_in_with_what_follows() {
     for (left, closed, next, typed) in
@@ -1076,6 +1092,7 @@ fn a_hot_phone_told_before_the_models_ticks_nothing_live() {
 }
 
 // the polish failed after a number was typed in digits: found again in what the recognizer said
+// @Uat("VO-29")
 #[test]
 fn what_follows_a_number_typed_in_digits_is_typed_once() {
     for (typed, raw, rest) in [

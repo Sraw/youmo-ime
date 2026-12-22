@@ -380,6 +380,7 @@ mod tests {
         assert!(read.voice_always == always[1..]);
     }
 
+    // @Uat("WD-76")
     #[test]
     fn an_address_book_is_the_users_but_not_an_empty_one() {
         let head = BackupHead { time: 1, day: 0, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };

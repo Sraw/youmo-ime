@@ -30,6 +30,7 @@ mod tests {
     use super::learnable;
     use crate::text::u16s;
 
+    // @Uat("PY-108")
     #[test]
     fn a_phrase_is_three_to_twelve_letters_not_a_number_nor_with_punctuation() {
         let rows = [

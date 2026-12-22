@@ -59,6 +59,7 @@ fn types_as_recorded_in_ziranma() {
 }
 
 /// Rust's alone, no golden: 符号候选 in a table, among the candidates and after a word the code put in by itself.
+// @Uat("PY-311")
 #[test]
 fn a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions() {
     let pinyin = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");

@@ -294,6 +294,7 @@ fn the_rest_of_a_phrase_goes_before_the_words_but_not_before_one_put_first_there
     assert_eq!(lossy(&f.p.why(true, 0).unwrap().whole), "你你们");
 }
 
+// @Uat("PY-37")
 #[test]
 fn a_coarse_word_is_offered_neither_whole_nor_in_two_till_the_user_puts_it_in() {
     let mut f = you();

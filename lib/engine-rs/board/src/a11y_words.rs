@@ -92,6 +92,7 @@ mod tests {
     use super::*;
     use crate::shortcut::KeyCommand;
 
+    // @Uat("KB-03")
     #[test]
     fn a_swipes_action_is_its_way_and_what_it_does() {
         let paste = SwipeSlot::Command { command: KeyCommand::Paste, as_text: false, label: None };

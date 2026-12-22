@@ -154,6 +154,7 @@ fn ways_along_and_in_effect() {
     assert_eq!(Ways::effective(true, true, false, true, false), Ways { right: true, ..Ways::BOTH });
 }
 
+// @Uat("KB-376")
 #[test]
 fn a_strokes_own_ways_and_the_guard_go_four_ways() {
     let slots = SwipeSlots::parse("@1\tfirst-up\nfull/a.left\tpaste\nfull/a.right\tvoice\nfull/s.right\ttext:x");

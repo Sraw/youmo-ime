@@ -164,6 +164,7 @@ fn in_a_password_field_mine_commits_but_its_use_is_not_kept() {
 }
 
 // an entry deleted from its card goes from the list at once, what is typed kept
+// @Uat("QU-17")
 #[test]
 fn refreshed_after_a_reload_the_list_is_the_new_books() {
     let book = book_of(vec![gh(), addr()]);

@@ -140,6 +140,7 @@ fn restored(ph: &Phone, zip: &[u8]) -> (Own, Vec<Skip>) {
     (own, p.skip)
 }
 
+// @Uat("PR-10", "PR-77", "QU-16")
 #[test]
 fn a_backup_restored_on_an_empty_phone_is_written_again_the_same() {
     let a = full(b"d");
@@ -302,6 +303,7 @@ fn androids_own_files_without_its_clipboard_or_its_packs() {
 }
 
 // handed every file of the phone's, as Android does
+// @Uat("ST-371")
 #[test]
 fn a_file_is_in_the_backup_once() {
     let ph = full(b"d");

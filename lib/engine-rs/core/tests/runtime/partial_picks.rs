@@ -71,6 +71,7 @@ fn code(s: &Snapshot) -> String {
     text(&s.preedit)
 }
 
+// @Uat("PY-347")
 #[test]
 fn a_pick_uses_a_stroke_a_character_and_the_rest_filter_what_is_left_to_the_end() {
     world().run(|e| {
@@ -131,6 +132,7 @@ fn space_a_digit_a_tap_and_a_key_that_ends_the_input_all_leave_the_rest_their_st
     });
 }
 
+// @Uat("PY-347")
 #[test]
 fn backspace_takes_the_kept_strokes_then_the_keys_and_the_used_return_with_the_pick() {
     world().run(|e| {
@@ -182,6 +184,7 @@ fn the_used_do_not_return_after_a_key_or_the_bars_clear() {
     });
 }
 
+// @Uat("PY-347")
 #[test]
 fn tones_go_a_character_each_in_either_mode_and_the_last_chosen_first() {
     for mode in [StrokeMode::PerChar, StrokeMode::Head] {
@@ -268,6 +271,7 @@ fn an_emoji_picked_ends_the_input_and_its_strokes() {
     });
 }
 
+// @Uat("PY-347")
 #[test]
 fn every_keyboard_keeps_the_rest_strokes() {
     let grouped = |first: i32, letters: &NineKeyLetters, keys: &str| -> Vec<i32> {

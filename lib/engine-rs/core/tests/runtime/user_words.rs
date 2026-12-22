@@ -71,6 +71,7 @@ fn learned(e: &mut Engines<'_>) -> Vec<(String, f32)> {
 }
 
 // a word, a sentence that is no word itself, and an English word of the dictionary
+// @Uat("PY-29")
 #[test]
 fn what_is_blocked_from_the_keyboard_is_not_offered_again_till_unblocked_the_rest_is() {
     for (keys, what, pinyin, left) in

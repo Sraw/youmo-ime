@@ -580,6 +580,7 @@ fn pet_down(owner: &mut PetTouchOwner, keys_held: i32, now: i64, at: (f32, f32),
 mod tests {
     use super::*;
 
+    // @Uat("MN-67")
     #[test]
     fn keys_play_as_android_says() {
         assert_eq!(trigger_of("a"), Some(Trigger::Typing));
@@ -634,6 +635,7 @@ mod tests {
         Petted::of(&theme, above, 40.0, 1.0, false, 8.0, 400, 300).unwrap()
     }
 
+    // @Uat("MN-79")
     #[test]
     fn a_finger_never_told_up_as_the_keyboard_went_down_holds_no_touch_after() {
         let mut p = petted(false);

@@ -63,7 +63,7 @@ class StrokeInputUatTest {
     }
 
     @Test
-    @Uat("TBL-64")
+    @Uat("TBL-64", "TBL-90")
     fun aWordByTheFirstStrokesOfEachCharacter() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         strokes("szh'szh")
         expectFirst("中国")

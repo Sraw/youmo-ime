@@ -588,6 +588,7 @@ fn the_paged_window_is_vertical_for_unicode() {
     assert_eq!(Some(LayoutHint::Vertical), hint);
 }
 
+// @Uat("SET-05", "SET-08")
 #[test]
 fn the_globe_key_enumerates_the_group_round_english_then_back_to_pinyin() {
     let mut m = Mods::new();
@@ -723,6 +724,7 @@ fn a_modules_file_to_save_goes_out_with_no_context_active() {
 
 // a converter that failed to load (as before HarmonyOS's first unlock) is read again when the files are: the next
 // commit converts
+// @Uat("SET-23b")
 #[test]
 fn a_reload_reads_a_converter_that_failed_again() {
     let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n"));

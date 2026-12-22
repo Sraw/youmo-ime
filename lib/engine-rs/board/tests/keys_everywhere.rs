@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! One key the same on every keyboard: ，'s long press, its edit and its first, the nine keys' 1 and 5, and what a key
+//! shows is what it types.
+
+use std::sync::Arc;
+use youmo_board::key_lists::{First, ItemMark, KeyLists, UserList};
+use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState, ResolvedKey};
+use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots};
+use youmo_engine::phrase::Now;
+use youmo_scene::built_in;
+use youmo_scene::engine::mark_content::MarkContent;
+use youmo_scene::keys::{Form, KeyId, KeyboardVariant, default_marks};
+use youmo_scene::kt::OMap;
+use youmo_scene::layout::reader;
+use youmo_scene::parsed::Parsed;
+
+const FULL: (&str, Form) = ("qwerty", Form::Full);
+const NINE: (&str, Form) = ("nine", Form::Nine);
+const K14: (&str, Form) = ("k14", Form::Grouped14);
+const COMMAS: [(&str, Form); 5] =
+    [FULL, K14, ("k18", Form::Grouped18), ("zhuyin", Form::ZhuyinFull), ("zhuyin-nine", Form::ZhuyinNine)];
+
+/// ，'s, as stored.
+const COMMA: [&str; 11] = [".", "?", "!", ":", ";", "\"", "'", "(", ")", "~", "…"];
+
+fn ok<T>(parsed: Parsed<T>) -> T {
+    match parsed {
+        Parsed::Ok { value, .. } => value,
+        _ => panic!("a layout not read"),
+    }
+}
+
+/// The user's settings: long presses by key, and the ways set to 长按首选.
+#[derive(Clone, Default)]
+struct Settings {
+    lists: Vec<(KeyId, UserList)>,
+    firsts: Vec<&'static str>,
+}
+
+impl Settings {
+    fn list(mut self, key: &str, items: &[&str], first: First) -> Self {
+        self.lists.push((KeyId::of(key), UserList::set(items.iter().map(|i| i.to_string()).collect(), first)));
+        self
+    }
+
+    fn first_up(mut self, key: &'static str) -> Self {
+        self.firsts.push(key);
+        self
+    }
+
+    fn on(&self, (board, form): (&str, Form)) -> KeyResolver {
+        self.with(board, KeyboardVariant::new(form))
+    }
+
+    fn with(&self, board: &str, variant: KeyboardVariant) -> KeyResolver {
+        let read = |name: &str| built_in::layout(name).expect("a built-in layout");
+        let fragments = vec![("grouped-bottom".to_string(), ok(reader::fragment(read("grouped-bottom"))))];
+        let nodes = default_marks::nodes(&ok(reader::layout(read(board))), &fragments);
+        let mut slots = SwipeSlots::default();
+        for key in &self.firsts {
+            slots.set(key, true, SwipeSlot::First);
+        }
+        // 2026-11-14 23:16, a Saturday
+        let clock = Box::new(|| Now::new(2026, 11, 14, 23, 16, 0));
+        KeyResolver::new(variant, KeyLists::new(self.lists.clone()), slots, nodes, clock)
+    }
+}
+
+fn state(chinese: bool) -> KeyState {
+    let marks = [
+        (",", "，"),
+        (".", "。"),
+        ("?", "？"),
+        ("!", "！"),
+        (":", "："),
+        (";", "；"),
+        ("\"", "“"),
+        ("'", "‘"),
+        ("(", "（"),
+        (")", "）"),
+        ("~", "～"),
+        ("^", "……"),
+        ("\\", "、"),
+    ];
+    let punctuation: OMap<String, String> =
+        marks.iter().filter(|_| chinese).map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    KeyState { punctuation: Arc::new(punctuation), ..Default::default() }
+}
+
+fn key(on: &mut KeyResolver, key: &str, chinese: bool) -> Arc<ResolvedKey> {
+    on.resolve(&KeyId::of(key), &state(chinese))
+}
+
+/// What the long press shows, and the one of it under the finger.
+fn held(key: &ResolvedKey) -> (Vec<&str>, &str) {
+    match &key.popup {
+        Some(KeyPopup::Items { labels, focus, .. }) => {
+            (labels.iter().map(String::as_str).collect(), labels[*focus].as_str())
+        }
+        _ => (Vec::new(), ""),
+    }
+}
+
+fn symbol(s: &str) -> MarkContent {
+    MarkContent::Symbol(s.into())
+}
+
+// @Uat("KB-73")
+#[test]
+fn the_commas_long_press_is_the_same_on_every_keyboard() {
+    for board in COMMAS {
+        let mut on = Settings::default().on(board);
+        let chinese = ["。", "？", "！", "：", "；", "“", "‘", "（", "）", "～"];
+        assert_eq!((chinese.to_vec(), "。"), held(&key(&mut on, "fn/comma", true)), "{}", board.0);
+        assert_eq!((COMMA[..10].to_vec(), "."), held(&key(&mut on, "fn/comma", false)), "{}", board.0);
+    }
+}
+
+// @Uat("KB-74")
+#[test]
+fn the_comma_edited_once_is_so_on_every_keyboard() {
+    let edited: Vec<&str> = COMMA.into_iter().filter(|i| *i != "~").collect();
+    let settings = Settings::default().list("fn/comma", &edited, First::Default);
+    for board in COMMAS {
+        let k = key(&mut settings.on(board), "fn/comma", true);
+        assert_eq!(vec!["。", "？", "！", "：", "；", "“", "‘", "（", "）", "…"], held(&k).0, "{}", board.0);
+    }
+}
+
+// @Uat("KB-75")
+#[test]
+fn the_commas_first_is_its_corner_and_its_swipe_up_on_every_keyboard() {
+    let settings = Settings::default().first_up("fn/comma");
+    for board in COMMAS {
+        let mut on = settings.on(board);
+        for (chinese, shown) in [(true, "。"), (false, ".")] {
+            let k = key(&mut on, "fn/comma", chinese);
+            assert_eq!((&SwipeSlot::First, symbol(shown)), (&k.swipe.up, k.up_mark.clone()), "{}", board.0);
+            assert_eq!(Some("."), k.first.as_ref().map(|f| &f.text[..]), "typed as a key, the engine's to turn");
+        }
+    }
+}
+
+// @Uat("KB-75")
+#[test]
+fn a_long_press_opens_on_the_first_wherever_it_is_in_the_list() {
+    let five = ["J", "K", "L", "5", "j", "k", "l", "#", "/"];
+    for (board, name, items, first) in
+        [(FULL, "fn/comma", &COMMA[..10], "!"), (NINE, "t9/5", &five, "/"), (FULL, "full/q", &["1", "Q"], "Q")]
+    {
+        let settings = Settings::default().list(name, items, First::Literal(first.into()));
+        assert_eq!(first, held(&key(&mut settings.on(board), name, false)).1, "{name}");
+    }
+}
+
+// @Uat("KB-76")
+#[test]
+fn the_nine_keys_one_is_one_list_as_the_punctuation_maps_it() {
+    let mut on = Settings::default().on(NINE);
+    let sorted = |k: &ResolvedKey| {
+        let mut items: Vec<String> = held(k).0.iter().map(|i| i.to_string()).collect();
+        items.sort();
+        items
+    };
+    let list = |items: [&str; 10]| {
+        let mut items = items.map(String::from).to_vec();
+        items.sort();
+        items
+    };
+    let chinese = list(["1", "……", "：", "；", "～", "。", "-", "@", "、", "“"]);
+    assert_eq!(chinese, sorted(&key(&mut on, "t9/1", true)));
+    assert_eq!(list(["1", "^", ":", ";", "~", ".", "-", "@", "\\", "\""]), sorted(&key(&mut on, "t9/1", false)));
+    // edited, for pinyin and English alike: one key, one list
+    let mut on = Settings::default().list("t9/1", &["1", ".", "@"], First::Default).on(NINE);
+    assert_eq!(vec!["1", ".", "@"], held(&key(&mut on, "t9/1", false)).0);
+}
+
+// @Uat("KB-83")
+#[test]
+fn a_key_shows_what_it_types_as_the_punctuation_is_turned_with_no_reopening() {
+    for board in COMMAS.into_iter().chain([NINE]) {
+        let mut on = Settings::default().first_up("fn/comma").on(board);
+        // there and back on the keyboard as it stands
+        for (chinese, shown) in [(true, "。"), (false, "."), (true, "。")] {
+            let k = key(&mut on, "fn/comma", chinese);
+            let (items, focused) = held(&k);
+            assert_eq!([shown; 3], [items[0], focused, k.first_shown.as_deref().unwrap()], "{}", board.0);
+            assert_eq!(symbol(shown), k.up_mark, "{}", board.0);
+        }
+    }
+}
+
+// @Uat("KB-77")
+#[test]
+fn the_nine_keys_five_keeps_its_symbols_its_letters_the_schemes() {
+    let settings =
+        Settings::default().list("t9/5", &["J", "K", "L", "5", "j", "k", "l", "#", "(", ")", "%"], First::Default);
+    let pinyin = key(&mut settings.on(NINE), "t9/5", false);
+    let items = held(&pinyin).0;
+    assert!(["J", "K", "L", "5", "j", "k", "l", "%"].iter().all(|i| items.contains(i)), "{items:?}");
+}
+
+// @Uat("KB-79")
+#[test]
+fn a_fourteen_keys_first_is_its_corner_and_the_full_keyboards_is_not_its() {
+    let settings = Settings::default().list("g14/qw", &["!"], First::Literal("!".into())).first_up("g14/qw");
+    let qw = key(&mut settings.on(K14), "g14/qw", true);
+    assert_eq!((Some("！"), symbol("！")), (qw.first_shown.as_deref(), qw.up_mark.clone()));
+    let as_built_in = key(&mut Settings::default().on(K14), "g14/qw", true);
+    let settings = Settings::default().list("full/q", &["?"], First::Literal("?".into()));
+    assert_eq!(as_built_in, key(&mut settings.on(K14), "g14/qw", true));
+}
+
+// @Uat("KB-04", "KB-06")
+#[test]
+fn a_letters_corner_is_what_its_long_press_types_let_go() {
+    let mut on = Settings::default().on(FULL);
+    assert_eq!("3", held(&key(&mut on, "full/e", true)).1);
+    for (name, chinese, english) in [("full/m", "、", "\\"), ("full/v", "？", "?")] {
+        assert_eq!(Some(chinese), key(&mut on, name, true).corner.as_deref());
+        assert_eq!(Some(english), key(&mut on, name, false).corner.as_deref());
+    }
+}
+
+/// q's long press, one item of it with its mark, and what it types.
+fn marked(items: &[&str], item: &str, mark: ItemMark, first: First) -> Settings {
+    let mut list = UserList::set(items.iter().map(|i| i.to_string()).collect(), first);
+    list.marks.push((item.into(), mark));
+    Settings { lists: vec![(KeyId::of("full/q"), list)], ..Default::default() }
+}
+
+fn typed(on: &KeyResolver, key: &ResolvedKey, at: usize) -> String {
+    let Some(KeyPopup::Items { items, templates, .. }) = &key.popup else { panic!("no long press") };
+    on.output(&items[at], templates.get(at).and_then(|t| t.as_deref()))
+}
+
+// @Uat("KB-93")
+#[test]
+fn an_item_of_variables_shows_and_types_todays() {
+    let day = "${weekday_cn}";
+    let mut on = marked(&["1", day], day, ItemMark::Variables, First::Default).on(FULL);
+    let q = key(&mut on, "full/q", true);
+    assert_eq!(vec!["1", "六"], held(&q).0);
+    assert_eq!("六", typed(&on, &q, 1));
+}
+
+// @Uat("KB-95")
+#[test]
+fn variables_not_marked_are_typed_as_written_and_filled_in_ones_as_they_are() {
+    let mut on = marked(&["$year", "x$month.$day"], "x$month.$day", ItemMark::Variables, First::Default).on(FULL);
+    let q = key(&mut on, "full/q", true);
+    assert_eq!(vec!["$year", "x11.14"], held(&q).0, "its . no 。");
+    assert_eq!(("$year", "x11.14"), (&typed(&on, &q, 0)[..], &typed(&on, &q, 1)[..]));
+    let q = on.resolve(&KeyId::of("full/q"), &KeyState { caps: true, ..state(true) });
+    assert_eq!(vec!["$YEAR", "x11.14"], held(&q).0);
+}
+
+// @Uat("KB-97")
+#[test]
+fn a_first_of_variables_is_swiped_as_todays() {
+    let date = "$month月$day日";
+    let mut on = marked(&["1", date], date, ItemMark::Variables, First::Literal(date.into())).on(FULL);
+    let q = key(&mut on, "full/q", true);
+    let first = q.first.as_ref().expect("a first");
+    assert_eq!("11月14日", on.output(first, q.first_template.as_deref()));
+}
+
+// @Uat("KB-98", "KB-100")
+#[test]
+fn a_mark_kept_as_it_is_shows_and_types_so_the_others_as_ever() {
+    let mut on = marked(&[".", "?"], ".", ItemMark::AsIs, First::Default).on(FULL);
+    let q = key(&mut on, "full/q", true);
+    assert_eq!(vec![".", "？"], held(&q).0);
+    use youmo_board::key_output::KeyOutput;
+    let Some(KeyPopup::Items { items, .. }) = &q.popup else { panic!("no long press") };
+    // as text, past the engine's punctuation; the other a key, which it turns
+    assert_eq!(
+        [Some(KeyOutput::Text(".".into())), Some(KeyOutput::Press("?".into()))],
+        [KeyOutput::of(&items[0]), KeyOutput::of(&items[1])]
+    );
+}
+
+// @Uat("KB-94")
+#[test]
+fn a_swipes_text_of_variables_shows_the_time_now_and_as_written_without_the_mark() {
+    for (ticked, shown) in [(true, "23:16"), (false, "${fullhour}:${minute}")] {
+        let slot = SwipeSlot::text("${fullhour}:${minute}".into(), ticked, None);
+        let mut slots = SwipeSlots::default();
+        slots.set("full/w", false, slot.clone());
+        let nodes = vec![("full/w".to_string(), Default::default())];
+        let clock = Box::new(|| Now::new(2026, 11, 14, 23, 16, 0));
+        let mut on = KeyResolver::new(KeyboardVariant::new(Form::Full), KeyLists::default(), slots, nodes, clock);
+        let w = key(&mut on, "full/w", true);
+        assert_eq!(slot, w.swipe.down);
+        let MarkContent::Text { text, .. } = &w.down_mark else { panic!("{:?}", w.down_mark) };
+        assert_eq!(shown, text);
+    }
+}
+
+// @Uat("T9-29")
+#[test]
+fn the_nine_keys_five_with_its_symbols_deleted_keeps_its_letters_and_reset_has_them_back() {
+    let sorted = |settings: Settings| {
+        let k = key(&mut settings.on(NINE), "t9/5", true);
+        let mut items: Vec<String> = held(&k).0.iter().map(|i| i.to_string()).collect();
+        items.sort();
+        items
+    };
+    let letters = ["5", "J", "K", "L", "j", "k", "l"];
+    let deleted = Settings::default().list("t9/5", &["J", "K", "L", "5", "j", "k", "l"], First::Default);
+    assert_eq!(letters.map(String::from).to_vec(), sorted(deleted));
+    let built_in = sorted(Settings::default());
+    assert!(["#", "（", "）"].iter().all(|s| built_in.contains(&s.to_string())), "{built_in:?}");
+}
+
+// @Uat("PY-84")
+#[test]
+fn the_fourteen_keys_and_their_corners() {
+    let read = |name: &str| built_in::layout(name).expect("a built-in layout");
+    let fragments = vec![("grouped-bottom".to_string(), ok(reader::fragment(read("grouped-bottom"))))];
+    let names: Vec<String> =
+        default_marks::nodes(&ok(reader::layout(read("k14"))), &fragments).into_iter().map(|(name, _)| name).collect();
+    let rows = [
+        "g14/qw",
+        "g14/er",
+        "g14/ty",
+        "g14/ui",
+        "g14/op",
+        "g14/as",
+        "g14/df",
+        "g14/gh",
+        "g14/jk",
+        "g14/l",
+        "fn/separator",
+        "g14/zx",
+        "g14/cv",
+        "g14/bn",
+        "g14/m",
+        "fn/backspace",
+        "fn/symbols",
+        "fn/numbers",
+        "fn/comma",
+    ];
+    assert_eq!(rows, names[..rows.len()]);
+    assert!(!names.iter().any(|n| n == "fn/shift"));
+    let mut on = Settings::default().on(K14);
+    let corners: Vec<String> = rows
+        .into_iter()
+        .filter(|n| n.starts_with("g14/"))
+        .map(|n| key(&mut on, n, true).corner.clone().expect("a corner"))
+        .collect();
+    assert_eq!("1234567890～！@？", corners.concat());
+}

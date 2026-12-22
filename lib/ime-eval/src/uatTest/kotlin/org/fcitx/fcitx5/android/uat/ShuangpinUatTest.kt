@@ -23,7 +23,7 @@ import org.junit.Test
 class ShuangpinUatTest {
 
     @Test
-    @Uat("SP-02")
+    @Uat("SP-02", "SP-93")
     fun xiaohe() = with(EngineReplay(settings(EngineSettings(shuangpin = "Xiaohe")), im = InputMethodCatalog.SHUANGPIN)) {
         type("nihc")
         space()

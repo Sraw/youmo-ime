@@ -65,6 +65,7 @@ fn pages_as_kotlin() {
     }
 }
 
+// @Uat("TB-44", "TB-46")
 #[test]
 fn chunks_as_kotlin() {
     // each code point on its own: a 汉字 is asked of the model, a Latin letter is kept apart from an a
@@ -153,6 +154,7 @@ fn a_reading_off_the_syllable_table_is_left_out() {
     assert_eq!(search.find(&utf16("公园"), "gong"), Some(0..1));
 }
 
+// @Uat("TB-49")
 #[test]
 fn sweeps_as_kotlin() {
     same("panels/swipe-pick", |f| {

@@ -207,6 +207,7 @@ impl ContextReads {
 mod tests {
     use super::*;
 
+    // @Uat("KB-370")
     #[test]
     fn newline_is_text_only_where_the_field_takes_lines() {
         let plain = EditorTraits { is_plain_text: true, ..Default::default() };
@@ -235,6 +236,7 @@ mod tests {
         assert_eq!(on_return(&qq), ReturnAction::PerformEditorAction(4));
     }
 
+    // @Uat("KB-470")
     #[test]
     fn return_sends_only_in_a_chat_whose_return_is_a_new_line() {
         let lines = EditorTraits { is_multi_line: true, is_plain_text: true, ..Default::default() };

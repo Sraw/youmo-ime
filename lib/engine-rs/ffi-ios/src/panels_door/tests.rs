@@ -135,6 +135,7 @@ fn recent_picks_keep_to_the_habits_and_go_with_a_clear() {
 
 // the bar a row across the page under the list and the column, its keys as Android's: tones or strokes by the flags,
 // 全 and × in the same places for each kind of input method, none while not typing
+// @Uat("PY-145")
 #[test]
 fn the_expanded_page_has_the_bar_under_the_list_and_its_keys() {
     let pixel = theme_plain(built_in::theme("pixel").unwrap()).or_null().unwrap();

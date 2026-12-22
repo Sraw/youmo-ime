@@ -101,6 +101,7 @@ fn layout_switch_as_kotlin() {
     });
 }
 
+// @Uat("PAN-43")
 #[test]
 fn sticky_numbers_as_kotlin() {
     let (mut sticky, mut track) = (StickyNumbers::default(), FieldTrack::default());
