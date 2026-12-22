@@ -8,6 +8,7 @@ import { Exported } from '../common/BackupTasks';
 import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
+import { saveCopy } from '../common/Files';
 import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
 import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
@@ -101,16 +102,7 @@ struct Backup {
       return '';
     }
     try {
-      const out = fileIo.openSync(uris[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-      try {
-        await fileIo.copyFile(made, out.fd);
-        fileIo.fsyncSync(out.fd);
-        if (fileIo.statSync(out.fd).size !== fileIo.statSync(made).size) {
-          throw new Error('short');
-        }
-      } finally {
-        fileIo.closeSync(out);
-      }
+      await saveCopy(made, uris[0]);
     } catch (e) {
       throw new Error('Unsaved');
     }

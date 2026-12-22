@@ -5243,3 +5243,6 @@ def st388(d):
     d.shot("full", "再点一下：结束，没有残留的「识别中」")
     check(d._node("keyboard") is not None, "语音后键盘不见了")
     return "三个状态都截了图"
+
+
+case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)

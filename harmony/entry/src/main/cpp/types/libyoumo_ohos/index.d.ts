@@ -2560,6 +2560,8 @@ export interface BaseDictionary {
   name: string;
   on: boolean;
   words: number;
+  /** 'unreadable': its file is damaged; 'unconverted': an older build's text, not gzipped yet; else ''. */
+  missing: string;
 }
 
 /** made false: nothing needed compiling. */

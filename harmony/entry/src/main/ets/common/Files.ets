@@ -1,4 +1,4 @@
-// What a file that does not open says.
+// What a file that does not open says, and an export written whole or said not to be.
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
 
@@ -49,4 +49,87 @@ export function readWhole(fd: number, most: number): Uint8Array | undefined {
     at += p.length;
   });
   return whole;
+}
+
+/** Of an export not all of which was taken. */
+export const SHORT = '没写全，清出一些空间再试';
+// fsync's "invalid argument", "function not implemented" and "unknown error" (ENOTSUP has no code of its own): a
+// provider without it (a cloud drive) has the copy all the same; a full or failing disk does not
+export function noSync(code: number): boolean {
+  return [13900020, 13900031, 13900042].includes(code);
+}
+
+// all of [bytes], however little [write] takes at a time
+export function writeWhole(write: (part: ArrayBuffer) => number, bytes: Uint8Array): void {
+  let at = 0;
+  while (at < bytes.length) {
+    // the bytes alone: the view's buffer may be larger
+    const from = bytes.byteOffset + at;
+    const n = write(bytes.buffer.slice(from, from + Math.min(PART, bytes.length - at)) as ArrayBuffer);
+    if (n <= 0) {
+      throw new Error(SHORT);
+    }
+    at += n;
+  }
+}
+
+/** The file an export goes into, open. */
+export interface OutFile {
+  sync: () => void;
+  size: () => number;
+  empty: () => void;
+  close: () => void;
+}
+
+/** [fill] writes all [size] bytes of the export; else it throws, the file left empty rather than looking good. */
+export async function filled(out: OutFile, size: number, fill: () => Promise<void>): Promise<void> {
+  try {
+    try {
+      await fill();
+      out.sync();
+      if (out.size() !== size) {
+        throw new Error(SHORT);
+      }
+    } catch (e) {
+      try {
+        out.empty();
+      } catch (_) {
+        // said to have failed all the same
+      }
+      throw NO_SPACE.includes(Number((e as BusinessError).code)) ? new Error(SHORT) : e as Error;
+    }
+  } finally {
+    out.close();
+  }
+}
+
+function outOf(fd: number, close: () => void): OutFile {
+  return {
+    sync: () => {
+      try {
+        fileIo.fsyncSync(fd);
+      } catch (e) {
+        if (!noSync(Number((e as BusinessError).code))) {
+          throw e as Error;
+        }
+      }
+    },
+    size: () => fileIo.statSync(fd).size,
+    empty: () => fileIo.truncateSync(fd, 0),
+    close: close
+  };
+}
+
+/** [bytes] into the file the user picked. */
+export async function saveBytes(uri: string, bytes: Uint8Array): Promise<void> {
+  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+  await filled(outOf(to.fd, () => fileIo.closeSync(to)), bytes.length, async () =>
+    writeWhole((part: ArrayBuffer) => fileIo.writeSync(to.fd, part), bytes));
+}
+
+/** The file [from] into the one the user picked. */
+export async function saveCopy(from: string, uri: string): Promise<void> {
+  const size = fileIo.statSync(from).size;
+  const to = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+  await filled(outOf(to.fd, () => fileIo.closeSync(to)), size, () => fileIo.copyFile(from, to.fd));
 }

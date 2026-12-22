@@ -9,7 +9,7 @@ import {
   Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
   phrasesImported, phraseSwitched, phrasesWithout
 } from '../common/Phrases';
-import { readWhole } from '../common/Files';
+import { readWhole, saveBytes } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -160,14 +160,7 @@ struct CustomPhrasesPage {
       if (uris.length === 0) {
         return;
       }
-      const file = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      try {
-        // the bytes alone: the view's buffer may be larger
-        const bytes = new util.TextEncoder().encodeInto(text);
-        fileIo.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-      } finally {
-        fileIo.closeSync(file);
-      }
+      await saveBytes(uris[0], new util.TextEncoder().encodeInto(text));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'phrases export: %{public}s', (e as Error).message);
       this.toast(`没能导出：${(e as Error).message}`);

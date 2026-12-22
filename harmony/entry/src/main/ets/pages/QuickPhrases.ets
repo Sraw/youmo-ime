@@ -8,7 +8,7 @@ import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedP
 import {
   ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
-import { readWhole } from '../common/Files';
+import { readWhole, saveBytes } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -260,14 +260,7 @@ struct QuickPhrasesPage {
       if (uris.length === 0 || text === undefined) {
         return;
       }
-      const file = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      try {
-        // the bytes alone: the view's buffer may be larger
-        const bytes = new util.TextEncoder().encodeInto(text);
-        fileIo.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-      } finally {
-        fileIo.closeSync(file);
-      }
+      await saveBytes(uris[0], new util.TextEncoder().encodeInto(text));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'quick phrases export: %{public}s', (e as Error).message);
       this.toast(`没能导出：${(e as Error).message}`);

@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead, VoiceRule } from 'libyoumo_ohos.so';
-import { readWhole } from '../common/Files';
+import { readWhole, saveBytes } from '../common/Files';
 import { ListSaves } from '../common/Phrases';
 import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../common/Settings';
 import {
@@ -179,13 +179,7 @@ struct VoiceWritingPage {
       if (uris.length === 0) {
         return;
       }
-      const file = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      try {
-        // the bytes alone: the view's buffer may be larger
-        fileIo.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-      } finally {
-        fileIo.closeSync(file);
-      }
+      await saveBytes(uris[0], bytes);
     } catch (e) {
       this.failed('没能导出', e as Error);
     }
