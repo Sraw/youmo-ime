@@ -580,10 +580,12 @@ export struct MorePanel {
   private cells(_turns: number): BarButton[] {
     const s = slotsNow();
     // floating, one-handed is of no use (PanelActions.oneHandedOffered)
-    const here = s.overflow.concat(s.panel).filter((b: BarButton) => !(b.key === 'one_handed' && STYLE.floating))
+    const here = s.panel.filter((b: BarButton) => !(b.key === 'one_handed' && STYLE.floating))
       .map((b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) }));
-    // the app's settings before the engine's toggles, as Android's; no button of the bar's, so always here
-    const toggles = here.findIndex((b: BarButton) => TOGGLES.includes(b.key));
+    // the app's settings before the engine's toggles, as Android's (not one the toolbar has no slot for, first here); no
+    // button of the bar's, so always here
+    const first = here.findIndex((b: BarButton) => !s.overflow.some((o: BarButton) => o.key === b.key));
+    const toggles = here.findIndex((b: BarButton, i: number) => i >= first && TOGGLES.includes(b.key));
     here.splice(toggles < 0 ? here.length : toggles, 0, { key: 'settings', icon: 'app-settings' });
     return here;
   }

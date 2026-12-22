@@ -2297,7 +2297,7 @@ export interface BarButton {
   icon: string;
 }
 
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel, panel after them; moreOnly: the menu key is ⋯ itself;
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; panel: all of it; moreOnly: the menu key is ⋯ itself;
 // menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
@@ -2310,8 +2310,8 @@ export interface BarSlots {
   menu: boolean;
 }
 
-// 工具栏按钮: the bar shut (left, pinned) and open (toolbar, ⋯ its last), what has no slot on it (overflow, first in ⋯'s
-// panel), the panel's others and the hidden
+// 工具栏按钮: the bar shut (left, pinned) and open (toolbar, ⋯ its last), what has no slot on it (overflow), all of ⋯'s
+// panel and the hidden
 export interface BarPage {
   cell: number;
   left: BarButton[];

@@ -88,7 +88,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         47 => {
             let (toolbar, pinned, left) = (i.buttons(), i.buttons(), i.buttons());
             let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
-            let layout = toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag(), panel: vec![] };
+            let layout =
+                toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag(), panel: vec![], first: 0 };
             let slots = layout.slots(row, preferred, reserved);
             o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
         }
@@ -144,7 +145,7 @@ pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
             o.maybe(zones::drawn(kind, &i.many(|i| i.float())).as_deref())
         }
         // RustBarRules' last, past where its own numbers end
-        534 => {
+        539 => {
             let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
             let (open, x) = (i.flag(), i.float());
             let (place, at) = config.held_over(button, open, x, i.room(), |_| true);

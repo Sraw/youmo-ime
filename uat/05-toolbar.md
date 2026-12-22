@@ -875,7 +875,7 @@
 - **前提**：B0，没改过工具栏按钮。
 - **操作**：展开工具栏点 **⋯**，长按 **主题**（截图），点 **展开后显示**；点提示条上的 **撤销**；再长按 **主题** 点 **隐藏**，再 **撤销**；长按右上角的齿轮。
 - **预期**：菜单是 **放到左边**、**放到右边**、**展开后显示**、**隐藏**、**工具栏设置…**；放进展开栏时提示「主题放进展开栏了，剪贴板挪到了面板」，面板还开着，主题不在面板里了，剪贴板排在最前面；撤销后面板和原来一样。隐藏后面板里没有主题，提示说在「工具栏按钮」设置里找回。齿轮长按打开 **工具栏按钮** 页，它自己不能挪、不能藏。面板最前面放不下的按钮（切换输入法）菜单里是 **从工具栏移除**。读屏在每个按钮上报长按能改按钮位置。
-- **JVM**：`ToolbarPinUatTest.aLongPressInThePanelIsTheSameMenu`、`aScreenReaderNamesThePanelsLongPress`；设备上冒烟一遍。
+- **JVM**：`ToolbarPinUatTest.aLongPressInThePanelIsTheSameMenu`、`theGearsLongPressOpensTheButtonsPage`、`aScreenReaderNamesThePanelsLongPress`；设备上冒烟一遍。
 - **iOS**：harness 的 `ToolbarExtrasHarnessTests.testPanelLongPress`（iPhone 的面板里没有齿轮）。
 - **鸿蒙**：手工照做。
 
@@ -896,10 +896,10 @@
 - **鸿蒙**：手工照做。
 
 ### TB-392 [P1] 能一步步撤销，恢复默认也能；升级后栏和面板跟原来一样
-- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销），升级到这一版。
+- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销，把主题、悬浮键盘放到栏上），升级到这一版。
 - **操作**：看栏和 **⋯** 面板；打开工具栏按钮页，藏起 **重做**，把 **剪贴板** 放到右边，关掉 **显示展开按钮**，点 **恢复默认**，再点三次 **撤销**。这一页开着时切到别的应用，在键盘上长按移一个按钮，切回来。
-- **预期**：升级后栏和面板跟升级前一样，面板里不多出按钮（快速输入、← →、按键音、振动、单词提示和去掉过的 **撤销** 在「已隐藏」里）；恢复默认不问，马上生效，**显示展开按钮** 也打开；撤销一步步退回去，退完按钮不见。转屏不丢。键盘上改过后切回来，页面显示新的样子，之前的撤销收起，不会盖掉键盘上改的。装回 0.7.3 时按钮一个不少。
-- **JVM**：`ToolbarPinUatTest.afterTheUpdateThePanelIsAsItWas`、`takenOffTheToolbarItIsInThePanel`、`ToolbarPageUatTest.eachChangeIsUndoneInTurnAndTheDefaultToo`、`aChangeOnTheKeyboardIsShownAndNeverUndoneHere`；存法见 Rust 的 `toolbar::tests`、`toolbar_edit_tests`；设备上不跑。
+- **预期**：升级后栏和面板跟升级前一样，面板里不多出按钮（快速输入、← →、按键音、振动、单词提示和去掉过的 **撤销** 在「已隐藏」里），也不少：放在栏上的 **主题**、**悬浮键盘** 在面板里也还有，顺序和以前一样；第一次挪按钮后每个只在一个地方，撤销后又和原来一样；恢复默认不问，马上生效，**显示展开按钮** 也打开；撤销一步步退回去，退完按钮不见。转屏不丢。键盘上改过后切回来，页面显示新的样子，之前的撤销收起，不会盖掉键盘上改的。装回 0.7.3 时按钮一个不少。
+- **JVM**：`ToolbarPinUatTest.afterTheUpdateThePanelIsAsItWas`、`theFirstMoveGivesEachButtonOnePlace`、`takenOffTheToolbarItIsInThePanel`、`ToolbarPageUatTest.eachChangeIsUndoneInTurnAndTheDefaultToo`、`aChangeOnTheKeyboardIsShownAndNeverUndoneHere`；存法见 Rust 的 `toolbar::tests`、`toolbar_edit_tests`；设备上不跑。
 - **iOS**：`ToolbarEditTests.testEachChangeIsUndoneInTurnAndTheDefaultToo`、`testAChangeOnTheKeyboardIsKept`。
 
 ### TB-393 [P1] 藏起来的按钮在这一页找回；读屏、最大字体、横屏也能改

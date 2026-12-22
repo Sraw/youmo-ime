@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.input.status
 
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.isVisible
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -185,6 +187,11 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
             contentDescription = context.getString(R.string.open_input_method_settings)
             fixIconSize(context.dp(KawaiiBarComponent.ICON_DP))
             setOnClickListener { AppUtil.launchMain(context) }
+            setOnLongClickListener {
+                AppUtil.launchMainToToolbar(context)
+                true
+            }
+            ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_LONG_CLICK, context.getString(R.string.toolbar_settings), null)
         }
     }
 

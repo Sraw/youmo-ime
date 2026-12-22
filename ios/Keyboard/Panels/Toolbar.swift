@@ -113,7 +113,7 @@ final class Toolbar: UIView {
         if let shown, shown == (bounds.width, open, stored, works, lit, menuShown) { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, open, stored, works, lit, menuShown)
-        panel = s.overflow + s.panel
+        panel = s.panel
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
         placed += s.left.enumerated().map { ($1, cell * CGFloat($0 + (s.menu ? 1 : 0))) }

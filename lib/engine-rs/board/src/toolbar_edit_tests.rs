@@ -54,8 +54,47 @@ fn a_list_of_0_7_3_keeps_its_bar_and_what_it_took_off_is_hidden_unless_the_panel
     for b in [Button::Floating, Button::Habits, Button::TradSimp, Button::KeySettings] {
         assert_eq!(c.place(b), Place::Panel, "{b:?}");
     }
-    assert!(!page.layout.panel.contains(&Button::Theme), "on the bar, not in the panel as well");
+    assert!(!page.layout.panel.contains(&Button::Theme), "on the page each is once");
     assert!(!c.serialize().contains(['+', '!']), "nothing said that the user did not choose");
+}
+
+// @Uat("TB-392")
+#[test]
+fn till_the_user_moves_one_the_panel_repeats_its_own_that_are_on_the_bar() {
+    let own = "theme input_method_settings key_settings keyboard one_handed floating habits clear_recent trad_simp \
+               punctuation full_width";
+    let panel = |c: &ToolbarConfig, slots: i32| {
+        let layout = c.layout(&Situation::everything(true));
+        keys(&layout.slots(slots * 100, 100, 0).panel).join(" ")
+    };
+    let c = ToolbarConfig::parse("undo,redo,floating,cursor_move,globe,habits,|,theme,hide,|,keyboard");
+    // 🌐 and 习惯 have no slot: 习惯 is where it always was
+    assert_eq!(panel(&c, 9), format!("globe {own}"));
+    assert_eq!(panel(&ToolbarConfig::parse(ARRANGED_073), 20), own);
+    let moved = c.moved(Button::Undo, Place::Left, None, room(12), ALL).unwrap().config;
+    let one = "input_method_settings key_settings one_handed clear_recent trad_simp punctuation full_width";
+    assert_eq!(panel(&moved, 20), one, "the first change gives each one home, though it moved none of these");
+    let stored = moved.serialize();
+    assert!(stored.ends_with(",keyboard,undo,+"), "{stored}");
+    assert_eq!(ToolbarConfig::parse(&stored), moved);
+    read_073(&stored);
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_panel_may_have_some_of_its_own_first_and_repeat_only_some() {
+    const OWN: &Own = &Own {
+        buttons: &[Button::QuickPhrase, Button::Keyboard, Button::Habits],
+        repeated: &[Button::Habits],
+        first: 1,
+    };
+    let panel = |raw: &str| {
+        let layout = ToolbarConfig::parse_for(raw, OWN).layout(&Situation::everything(true));
+        keys(&layout.slots(500, 100, 0).panel).join(" ")
+    };
+    assert_eq!(panel("undo,redo,keyboard,-globe,|,hide,habits"), "quick_input redo keyboard habits");
+    assert_eq!(panel("undo,redo,quick_input,-globe,|,hide,keyboard"), "redo quick_input habits");
+    assert_eq!(panel("undo,redo,-globe,|,hide,habits,+"), "quick_input redo keyboard");
 }
 
 // what 0.7.3 reads: names after `-` or bare, any other token skipped
@@ -87,7 +126,7 @@ fn a_hidden_one_and_one_put_in_the_panel_are_off_the_bar_for_an_older_version_an
         assert_eq!(c.place(button), to);
     }
     let stored = c.serialize();
-    assert!(stored.ends_with(",hide,+cursor_left,+clipboard,!floating,!theme"), "{stored}");
+    assert!(stored.ends_with(",hide,+,+cursor_left,+clipboard,!floating,!theme"), "{stored}");
     assert_eq!(ToolbarConfig::parse(&stored), c);
     let old = read_073(&stored);
     let was = read_073(ARRANGED_073);
@@ -114,7 +153,7 @@ fn a_newer_versions_names_are_written_back() {
     let parts: Vec<&str> = stored.split(",|,").collect();
     assert!(parts[0].starts_with("undo,") && parts[0].ends_with(",later"), "{stored}");
     assert_eq!(parts[1], "hide,-other");
-    assert_eq!(parts[2], "globe,+third,!other,+theme", "a shown one's mark and ⋯'s dropped, one mark a button");
+    assert_eq!(parts[2], "globe,+third,!other,+,+theme", "a shown one's mark and ⋯'s dropped, one mark a button");
     let moved = c.moved(Button::Undo, Place::Left, None, room(10), ALL).unwrap().config.serialize();
     for name in ["later", "-other", "+third", "!other"] {
         assert!(moved.split(',').any(|t| t == name), "{name}: {moved}");
@@ -217,7 +256,7 @@ fn hidden_and_back_again() {
 // @Uat("TB-393")
 #[test]
 fn one_a_platform_has_in_its_panel_is_there_only_on_it() {
-    const OWN: &[Button] = &[Button::QuickPhrase, Button::Theme];
+    const OWN: &Own = &Own { buttons: &[Button::QuickPhrase, Button::Theme], repeated: &[], first: 0 };
     let theirs = ToolbarConfig::parse_for("undo,-quick_input,|,hide", OWN);
     assert_eq!(keys(&theirs.page(room(10), ALL).layout.panel), ["quick_input", "theme"]);
     assert_eq!(ToolbarConfig::parse(&theirs.serialize()).place(Button::QuickPhrase), Place::Hidden);

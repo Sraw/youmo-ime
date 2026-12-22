@@ -616,8 +616,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val overflow: List<ToolbarButton> get() = idleUi.overflow
 
     /** ⋯'s panel, in order: the toolbar's with no slot first. [entries]: the engine's toggles there are now. */
-    fun panel(entries: List<StatusEntry>): List<ToolbarButton> =
-        overflow + RustBarRules.toolbar(toolbarButtons.getValue(), situation(entries)).panel
+    fun panel(entries: List<StatusEntry>): List<ToolbarButton> {
+        val own = RustBarRules.toolbar(toolbarButtons.getValue(), situation(entries)).panel
+        return overflow - own.toSet() + own
+    }
 
     /** 手写 not where it does not write; greyed in ⋯'s panel as on the bar. */
     fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwritingOffered()

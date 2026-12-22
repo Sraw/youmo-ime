@@ -164,7 +164,7 @@ final class ToolbarEdit: ObservableObject {
             to = barHeld(stored: stored, works: works, key: key, open: open, x: x, row: row, preferred: Self.button, menu: menuKey)
                 .map { ($0.place, Int32($0.at)) }
         // let go in the panel it came out of, it was not moved
-        case .panel: to = all(page.overflow + page.panel) ? nil : ("panel", nil)
+        case .panel: to = all(page.panel) ? nil : ("panel", nil)
         case .hidden: to = all(page.hidden) ? nil : ("hidden", nil)
         case .nowhere: to = nil
         }
@@ -212,7 +212,7 @@ final class ToolbarEdit: ObservableObject {
         let p = page
         let places: [(String, [BarButton])] = [
             ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar.filter { $0.key != "more" }),
-            ("在面板里", p.overflow + p.panel), ("已隐藏", p.hidden),
+            ("在面板里", p.panel), ("已隐藏", p.hidden),
         ]
         for (place, all) in places {
             if let at = all.firstIndex(where: { $0.key == key }) {

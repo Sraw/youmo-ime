@@ -154,8 +154,9 @@ impl Place {
 
 /// Stored as one list, [DIVIDER] between the toolbar's, those at the right and those at the left; then [IN_PANEL] and
 /// [AWAY] before the name of one off the bar (`-` in the list) whose place the user chose. Older versions skip those, so
-/// their `-` stays what it was: off the bar. Without one it is in the panel where the platform's `own` has it, else
-/// hidden, as both were before there was a choice.
+/// their `-` stays what it was: off the bar. Without one it is in the panel where the platform's [Own] has it, else
+/// hidden, as both were before there was a choice. [ONE_HOME] beside them: the user has moved one since, and each has
+/// one home; till then the panel repeats its own that are on the bar.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToolbarConfig {
     pub toolbar: Vec<Item>,
@@ -167,18 +168,32 @@ pub struct ToolbarConfig {
     in_panel: Vec<Button>,
     /// Hidden by the user.
     away: Vec<Button>,
+    one_home: bool,
     /// A newer version's names, of the toolbar's, the right's and the left's part of the list: written back as they were.
     unknown: [Vec<String>; 3],
-    own: &'static [Button],
+    own: &'static Own,
+}
+
+/// What a platform's ⋯ panel has unless put elsewhere, in this order.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Own {
+    pub buttons: &'static [Button],
+    /// Those in it even while on the bar, till the user moves one.
+    pub repeated: &'static [Button],
+    /// How many of `buttons` stand before the toolbar's with no slot.
+    pub first: usize,
 }
 
 const DIVIDER: &str = "|";
 const HIDDEN: char = '-';
 const IN_PANEL: char = '+';
 const AWAY: char = '!';
+const ONE_HOME: &str = "+";
 
-/// Android's ⋯ panel has these unless put elsewhere, in this order.
-pub const PANEL: &[Button] = &[
+/// Android's.
+pub const PANEL: &Own = &Own { buttons: ANDROIDS, repeated: ANDROIDS, first: 0 };
+
+const ANDROIDS: &[Button] = &[
     Button::Theme,
     Button::InputMethodSettings,
     Button::KeySettings,
@@ -225,6 +240,7 @@ impl Default for ToolbarConfig {
             left: vec![],
             in_panel: vec![],
             away: vec![],
+            one_home: false,
             unknown: Default::default(),
             own: PANEL,
         }
@@ -274,7 +290,8 @@ pub struct Moved {
     pub displaced: Vec<Button>,
 }
 
-/// The settings page: the bar shut and open as `slots` has it, ⋯'s panel past its overflow, and the hidden.
+/// The settings page: the bar shut and open and ⋯'s panel as `slots` has them, and the hidden; each once, as the first
+/// change makes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Page {
     pub layout: Layout,
@@ -297,7 +314,7 @@ impl ToolbarConfig {
     }
 
     /// [Self::parse] where ⋯'s panel has `own` in it as it comes.
-    pub fn parse_for(raw: &str, own: &'static [Button]) -> Self {
+    pub fn parse_for(raw: &str, own: &'static Own) -> Self {
         if raw.is_empty() {
             return Self { own, ..Self::default() };
         }
@@ -305,12 +322,13 @@ impl ToolbarConfig {
         let mut missing: Vec<Button> = Button::settable().collect();
         let (mut in_panel, mut away) = (Vec::new(), Vec::new());
         let mut unknown: [Vec<String>; 3] = Default::default();
-        let mut past = 0;
+        let (mut past, mut one_home) = (0, false);
         for token in raw.split(',') {
             if token == DIVIDER {
                 past = (past + 1).min(2);
                 continue;
             }
+            one_home |= token == ONE_HOME;
             let bare = token.strip_prefix([HIDDEN, IN_PANEL, AWAY]).unwrap_or(token);
             let Some(button) = Button::of_key(bare) else {
                 let name = !bare.is_empty() && bare.bytes().all(|c| c.is_ascii_lowercase() || c == b'_');
@@ -337,7 +355,7 @@ impl ToolbarConfig {
         }
         let globe_new = missing.contains(&Button::Globe);
         toolbar.extend(missing.into_iter().filter(|b| *b != Button::Globe).map(|button| Item { button, shown: false }));
-        let mut config = Self { toolbar, pinned, left, in_panel: vec![], away: vec![], unknown, own };
+        let mut config = Self { toolbar, pinned, left, in_panel: vec![], away: vec![], one_home, unknown, own };
         if globe_new {
             config.put_on_toolbar(Item { button: Button::Globe, shown: true });
         }
@@ -346,6 +364,7 @@ impl ToolbarConfig {
             let off = Button::settable().any(|b| b == button) && !config.shows(button);
             if off && !config.in_panel.contains(&button) && !config.away.contains(&button) {
                 (if panel { &mut config.in_panel } else { &mut config.away }).push(button);
+                config.one_home = true;
             }
         }
         config
@@ -364,6 +383,7 @@ impl ToolbarConfig {
             all.push(DIVIDER.to_owned());
             all.extend(left);
         }
+        all.extend(self.one_home.then(|| ONE_HOME.to_owned()));
         all.extend(self.in_panel.iter().map(|b| format!("{IN_PANEL}{}", b.key())));
         all.extend(self.away.iter().map(|b| format!("{AWAY}{}", b.key())));
         all.join(",")
@@ -388,13 +408,17 @@ impl ToolbarConfig {
         }
         toolbar.push(Button::More);
         let unavailable = if situation.handwriting { vec![] } else { vec![Button::Handwriting] };
+        let panel = self.panel().into_iter().filter(|&b| b == Button::Handwriting || situation.offers(b));
+        let panel: Vec<_> = panel.collect();
+        let first = panel.iter().take_while(|b| self.own.buttons[..self.own.first].contains(b)).count();
         Layout {
             toolbar,
             pinned: shown(&self.pinned),
             left: shown(&self.left),
             unavailable,
             menu: !situation.menu_hidden,
-            panel: self.panel().into_iter().filter(|&b| b == Button::Handwriting || situation.offers(b)).collect(),
+            panel,
+            first,
         }
     }
 
@@ -406,7 +430,8 @@ impl ToolbarConfig {
             Place::Right
         } else if shown(&self.toolbar) {
             Place::Toolbar
-        } else if self.in_panel.contains(&button) || self.own.contains(&button) && !self.away.contains(&button) {
+        } else if self.in_panel.contains(&button) || self.own.buttons.contains(&button) && !self.away.contains(&button)
+        {
             Place::Panel
         } else {
             Place::Hidden
@@ -415,9 +440,11 @@ impl ToolbarConfig {
 
     /// Its own in their order, then those the user put there, the newest last.
     fn panel(&self) -> Vec<Button> {
-        let there = |b: &&Button| self.toolbar.iter().any(|i| i.button == **b) && self.place(**b) == Place::Panel;
-        let put = self.in_panel.iter().filter(|b| !self.own.contains(b));
-        self.own.iter().chain(put).filter(there).copied().collect()
+        let has = |b: Button| [&self.toolbar, &self.pinned, &self.left].iter().any(|l| l.iter().any(|i| i.button == b));
+        let repeated = |b: Button| !self.one_home && self.own.repeated.contains(&b);
+        let put = self.in_panel.iter().filter(|b| !self.own.buttons.contains(b));
+        let there = |b: &Button| has(*b) && (self.place(*b) == Place::Panel || repeated(*b));
+        self.own.buttons.iter().chain(put).copied().filter(there).collect()
     }
 
     /// Whether it shows anywhere, on the toolbar when opened or pinned.
@@ -436,7 +463,7 @@ impl ToolbarConfig {
         room: Room,
         has: impl Fn(Button) -> bool,
     ) -> Option<Moved> {
-        let mut c = self.clone();
+        let mut c = Self { one_home: true, ..self.clone() };
         let was = c.take(button);
         let shown = Item { button, shown: true };
         let before = |items: &[Item], at: usize| {
@@ -519,7 +546,7 @@ impl ToolbarConfig {
 
     /// Every button this keyboard `has`, those only at times on offer too, on a bar of `room`.
     pub fn page(&self, room: Room, has: impl Fn(Button) -> bool) -> Page {
-        let c = self.clone().only(has);
+        let c = Self { one_home: true, ..self.clone() }.only(has);
         let layout = c.layout(&Situation::everything(room.menu));
         let slots = layout.slots(room.row_px, room.preferred_px, room.reserved);
         let hidden = c.toolbar.iter().map(|i| i.button).filter(|b| c.place(*b) == Place::Hidden).collect();
@@ -701,8 +728,9 @@ pub struct Layout {
     pub left: Vec<Button>,
     pub unavailable: Vec<Button>,
     pub menu: bool,
-    /// ⋯'s, after those of the toolbar with no slot ([Slots::overflow]).
+    /// ⋯'s, the toolbar's with no slot ([Slots::overflow]) after its `first`: [Slots::panel].
     pub panel: Vec<Button>,
+    pub first: usize,
 }
 
 fn slot_count(row_px: i32, preferred_px: i32, sides: i32) -> i32 {
@@ -721,7 +749,13 @@ impl Layout {
     /// the toolbar.
     pub fn slots(&self, row_px: i32, preferred_px: i32, reserved: i32) -> Slots {
         if row_px <= 0 || preferred_px <= 0 {
-            return Slots { count: 0, cell_px: preferred_px, toolbar: self.toolbar.clone(), overflow: vec![] };
+            return Slots {
+                count: 0,
+                cell_px: preferred_px,
+                toolbar: self.toolbar.clone(),
+                overflow: vec![],
+                panel: self.panel.clone(),
+            };
         }
         let sides = i32::from(self.menu) + (self.left.len() + self.pinned.len()) as i32;
         let count = slot_count(row_px, preferred_px, sides);
@@ -730,7 +764,9 @@ impl Layout {
         let room = (count - sides - 1 - reserved).max(0) as usize;
         let (on, overflow) = others.split_at(room.min(others.len()));
         let toolbar = [on, &[Button::More]].concat();
-        Slots { count, cell_px: row_px / count, toolbar, overflow: overflow.into() }
+        let (first, rest) = self.panel.split_at(self.first);
+        let panel = [first, &overflow.iter().filter(|b| !self.panel.contains(b)).copied().collect::<Vec<_>>(), rest];
+        Slots { count, cell_px: row_px / count, toolbar, overflow: overflow.into(), panel: panel.concat() }
     }
 }
 
@@ -741,6 +777,8 @@ pub struct Slots {
     pub cell_px: i32,
     pub toolbar: Vec<Button>,
     pub overflow: Vec<Button>,
+    /// All of ⋯'s panel.
+    pub panel: Vec<Button>,
 }
 
 /// 单词提示, English's setting flipped on the bar: not in a code field, where the switch would change nothing.
@@ -918,7 +956,7 @@ mod tests {
             config = config.moved(button, Place::Left, None, UNMEASURED, ALL).unwrap().config;
         }
         let stored = config.serialize();
-        assert!(stored.ends_with(",|,clipboard,globe"), "{stored}");
+        assert!(stored.ends_with(",|,clipboard,globe,+"), "{stored}");
         let [toolbar, pinned] = parse_073(&stored);
         assert_eq!(
             pinned.iter().map(|i| i.button.key()).collect::<Vec<_>>(),

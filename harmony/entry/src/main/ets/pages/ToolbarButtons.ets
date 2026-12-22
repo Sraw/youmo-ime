@@ -133,6 +133,7 @@ struct ToolbarButtons {
   private under: string = '';
   private underOnBar: boolean = false;
   private overNow: string = '';
+  private finger: number = 0;
   private downX: number = 0;
   private downY: number = 0;
   private x: number = 0;
@@ -348,14 +349,23 @@ struct ToolbarButtons {
     }
   }
 
+  // the finger that came first is followed; others come and go beside it
   private touched(e: TouchEvent): void {
-    const t = e.touches[0] ?? e.changedTouches[0];
-    if (t === undefined) {
+    if (e.type === TouchType.Down && e.touches.length === 1) {
+      this.finger = e.touches[0].id;
+    }
+    const changed = e.changedTouches.some((c: TouchObject) => c.id === this.finger);
+    const t = e.touches.find((c: TouchObject) => c.id === this.finger) ?? e.changedTouches.find((c: TouchObject) => c.id === this.finger);
+    if (e.type === TouchType.Cancel) {
+      this.end(false);
+      return;
+    }
+    if (t === undefined || !changed) {
       return;
     }
     this.x = t.windowX - this.pageAt[0];
     this.y = t.windowY - this.pageAt[1];
-    if (e.type === TouchType.Down && e.touches.length === 1) {
+    if (e.type === TouchType.Down) {
       this.downX = this.x;
       this.downY = this.y;
     } else if (e.type === TouchType.Move) {
@@ -370,8 +380,6 @@ struct ToolbarButtons {
       }
     } else if (e.type === TouchType.Up) {
       this.end(true);
-    } else if (e.type === TouchType.Cancel) {
-      this.end(false);
     }
   }
 
@@ -427,7 +435,7 @@ struct ToolbarButtons {
     let to: BarHeld | null = null;
     if (over.on === 'shut' || over.on === 'open') {
       to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
-    } else if (over.on === 'panel' && !keysOf(this.before.overflow.concat(this.before.panel)).includes(key) ||
+    } else if (over.on === 'panel' && !keysOf(this.before.panel).includes(key) ||
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
     }
@@ -506,7 +514,7 @@ struct ToolbarButtons {
   }
 
   private icon(key: string): IconData | undefined {
-    const all = [this.before.left, this.before.toolbar, this.before.pinned, this.before.overflow, this.before.panel, this.before.hidden];
+    const all = [this.before.left, this.before.toolbar, this.before.pinned, this.before.panel, this.before.hidden];
     for (const some of all) {
       const b = some.find((b: BarButton) => b.key === key);
       if (b !== undefined) {
@@ -543,7 +551,7 @@ struct ToolbarButtons {
     const p = this.page;
     const places: Map<string, BarButton[]> = new Map([
       ['左边', p.left], ['右边', p.pinned], ['展开后显示', p.toolbar.filter((b: BarButton) => b.key !== MORE)],
-      ['在面板里', p.overflow.concat(p.panel)], ['已隐藏', p.hidden]
+      ['在面板里', p.panel], ['已隐藏', p.hidden]
     ]);
     let said = barName(key);
     places.forEach((all: BarButton[], place: string) => {
@@ -564,7 +572,6 @@ struct ToolbarButtons {
     .fontSize(15)
     .width('100%')
     .padding({ left: 16, right: 16, top: 10, bottom: 8 })
-    .accessibilityRole(AccessibilityRoleType.TITLE)
     .id(id)
   }
 
@@ -585,7 +592,7 @@ struct ToolbarButtons {
       .accessibilityText(s.kind === 'fixed' ? `${s.key === MORE ? '更多' : '展开工具栏'}，固定在这里` : this.placeSaid(s.key))
       .accessibilityDescription(s.kind === 'fixed' ? '' : '选位置')
       .onTouch((e: TouchEvent) => {
-        if (e.type === TouchType.Down && s.kind === 'button') {
+        if (e.type === TouchType.Down && e.touches.length === 1 && s.kind === 'button') {
           this.under = s.key;
           this.underOnBar = true;
         }
@@ -659,7 +666,7 @@ struct ToolbarButtons {
         .accessibilityText(this.placeSaid(c.key))
         .accessibilityDescription('选位置')
         .onTouch((e: TouchEvent) => {
-          if (e.type === TouchType.Down) {
+          if (e.type === TouchType.Down && e.touches.length === 1) {
             this.under = c.key;
             this.underOnBar = false;
           }
@@ -792,7 +799,7 @@ struct ToolbarButtons {
         Scroll(this.scroller) {
           Column() {
             this.heading('⋯ 面板', '不在栏上的都在这里', 'toolbar-heading-panel')
-            this.grid(this.cells(this.page.overflow.concat(this.page.panel), this.before.overflow.concat(this.before.panel), 'panel'), true)
+            this.grid(this.cells(this.page.panel, this.before.panel, 'panel'), true)
             Divider().color(LINE)
             Row() {
               Text() {

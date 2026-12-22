@@ -31,7 +31,7 @@ struct ToolbarButtonsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         heading("⋯ 面板", "不在栏上的都在这里")
-                        grid(cells(page.overflow + page.panel, was.overflow + was.panel, "panel"), overflow: Set(page.overflow.map(\.key)))
+                        grid(cells(page.panel, was.panel, "panel"), overflow: Set(page.overflow.map(\.key)))
                         Divider()
                         hiddenLine(page.hidden.count).placed("hidden", Self.space)
                         if hiddenOpen { grid(cells(page.hidden, was.hidden, "hidden"), overflow: []) }
@@ -94,7 +94,7 @@ struct ToolbarButtonsView: View {
         if key == Self.more { return Self.more }
         if key == Self.arrow { return menuIcon(open: false) }
         let p = edit.before
-        return (p.left + p.toolbar + p.pinned + p.overflow + p.panel + p.hidden).first { $0.key == key }?.icon ?? key
+        return (p.left + p.toolbar + p.pinned + p.panel + p.hidden).first { $0.key == key }?.icon ?? key
     }
 
     private struct Slot: Identifiable {
@@ -345,10 +345,10 @@ struct ToolbarButtonsView: View {
     // MARK: the finger
 
     private func began(_ at: CGPoint, _ long: Bool) -> Bool {
-        guard menuOf == nil, let (id, _) = frames.first(where: { $0.key.contains(":") && $0.value.contains(at) }) else { return false }
-        let onBar = id.hasPrefix("b:")
-        // a move in the panel scrolls it, and what is scrolled away is not under the finger
-        guard onBar || long && (frames["list"]?.contains(at) ?? false) else { return false }
+        func under(_ kind: String) -> String? { frames.first { $0.key.hasPrefix(kind) && $0.value.contains(at) }?.key }
+        // a move in the panel scrolls it; what is scrolled out of it lies over the bars still
+        let inList = long && (frames["list"]?.contains(at) ?? false)
+        guard menuOf == nil, let id = under("b:") ?? (inList ? under("p:") : nil) else { return false }
         edit.lift(String(id.dropFirst(2)))
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         moved(at)
@@ -440,6 +440,8 @@ private struct ButtonDrag: UIViewRepresentable {
         private lazy var pan = UIPanGestureRecognizer(target: self, action: #selector(followed(_:)))
         private weak var on: UIView?
         private var holding = false
+        private var scrolling: CADisplayLink?
+        private static let edge: CGFloat = 48, by: CGFloat = 6
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -458,6 +460,7 @@ private struct ButtonDrag: UIViewRepresentable {
         }
 
         func leave() {
+            rest()
             for g in [hold, pan] { on?.removeGestureRecognizer(g) }
         }
 
@@ -470,7 +473,36 @@ private struct ButtonDrag: UIViewRepresentable {
                 at.y -= by.y
             }
             holding = drag.began(at, g === hold)
+            if holding {
+                scrolling = CADisplayLink(target: self, selector: #selector(scrollAtEdge))
+                scrolling?.add(to: .main, forMode: .common)
+            }
             return holding
+        }
+
+        private func rest() {
+            scrolling?.invalidate()
+            scrolling = nil
+            holding = false
+        }
+
+        private static func list(in v: UIView) -> UIScrollView? {
+            for s in v.subviews { if let found = s as? UIScrollView ?? list(in: s) { return found } }
+            return nil
+        }
+
+        // the panel's: the page's only list while a button is held
+        @objc private func scrollAtEdge() {
+            guard let on, let list = Self.list(in: on), let g = [hold, pan].first(where: { $0.state == .began || $0.state == .changed })
+            else { return }
+            let at = g.location(in: on), box = list.convert(list.bounds, to: on)
+            guard box.contains(at) else { return }
+            let by = at.y > box.maxY - Self.edge ? Self.by : at.y < box.minY + Self.edge ? -Self.by : 0
+            let end = max(0, list.contentSize.height - list.bounds.height)
+            let to = min(max(0, list.contentOffset.y + by), end)
+            guard to != list.contentOffset.y else { return }
+            list.contentOffset.y = to
+            drag?.moved(g.location(in: self))
         }
 
         @objc private func followed(_ g: UIGestureRecognizer) {
@@ -478,11 +510,11 @@ private struct ButtonDrag: UIViewRepresentable {
             switch g.state {
             case .began, .changed: drag?.moved(g.location(in: self))
             case .ended:
-                holding = false
+                rest()
                 drag?.moved(g.location(in: self))
                 drag?.ended(true)
             default:
-                holding = false
+                rest()
                 drag?.ended(false)
             }
         }
