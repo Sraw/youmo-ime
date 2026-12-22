@@ -1830,3 +1830,7 @@ case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打
 case("TB-348", platforms="harmony", needs="manual:鸿蒙栏上的清掉最近按钮")(lambda d: None)
 case("TB-349", platforms="harmony", needs="manual:鸿蒙换中英文标点后看逗号键的键面、气泡和长按")(lambda d: None)
 case("TB-350", platforms="harmony", needs="manual:鸿蒙在系统设置里关掉读取剪贴板、键盘弹出一次，再打开，其间别的输入法复制的不补记；判断由 ClipRead.test.ets 的 turnedOnElsewhereACopyMadeWhileTheKeyboardWasDownIsNotTakenIn、aCopyOfNoKnownTimeFoundAsItComesOnIsNotTakenIn 和 aCopyOfNoKnownTimeSeenWhileOffIsNotTakenInByTheNextProcess 断言")(lambda d: None)
+
+
+case("TB-400", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatIsCopiedIsNotTypedOver")(lambda d: None)

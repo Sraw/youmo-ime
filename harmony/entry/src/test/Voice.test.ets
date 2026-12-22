@@ -51,6 +51,18 @@ function answer(done: VoiceSpeed[], failed: string = '', busy: string = ''): Spe
   return { run: '7', done: done, failed: failed, busy: busy };
 }
 
+const whole = (text: string): string => text;
+
+// as Rust's voiceRestOf for what is heard the same: the marks are not in the preview
+function lacks(text: string, shown: string): string {
+  let at = 0;
+  for (let left = shown.length; left > 0 && at < text.length; at++) {
+    left -= '，。'.includes(text.charAt(at)) ? 0 : 1;
+  }
+  const rest = text.substring(at);
+  return rest === '。' || rest === '，' ? '' : rest;
+}
+
 export default function voiceTest() {
   describe('Voice', () => {
     // Android's VoiceSession.finish: at the lift 识别中… at once, not the hold's hint till the text is in
@@ -96,6 +108,27 @@ export default function voiceTest() {
       held.began(false);
       held.status(shown, '麦克风没有声音');
       expect(shown.status).assertEqual('麦克风没有声音');
+    });
+
+    // @Uat("VO-98")
+    it('speak_now_is_felt_once_a_talk_and_not_in_the_cancel_zone', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      for (const tapped of [false, true]) {
+        held.began(!tapped);
+        expect(['准备中…', '加载中…', '正在听…', '麦克风没有声音', '正在听…'].map((l: string) => held.status(shown, l)).join())
+          .assertEqual('false,false,true,false,false');
+      }
+      // slid up before it: felt as the finger is back
+      held.began(true);
+      expect(held.zone(shown, true)).assertFalse();
+      expect(shown.cancelling).assertTrue();
+      expect(held.status(shown, '正在听…')).assertFalse();
+      expect([held.zone(shown, false), held.zone(shown, true), held.zone(shown, false)].join()).assertEqual('true,false,false');
+      // let go first
+      held.began(true);
+      held.lift(shown);
+      expect(held.status(shown, '正在听…')).assertFalse();
     });
 
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
@@ -334,9 +367,9 @@ export default function voiceTest() {
           l.leave();
         }, '很好', false],
         ['shown in the field as its preview, off the field while it is left', (l: VoiceLost) => {
-          l.composes(true);
+          l.composes('今天');
           l.leave();
-          l.composes(false);
+          l.composes('');
         }, '今天', false],
         ['the talk gone with the field, a password\'s say', (l: VoiceLost) => {
           l.leave();
@@ -375,26 +408,84 @@ export default function voiceTest() {
       const after = new VoiceLost();
       after.began();
       after.took('今天', true);
-      after.composes(true);
+      after.composes('今天');
       after.takenOff();
-      after.untyped('很好');
+      after.untyped('很好', whole);
       after.leave();
       expect(after.ended('今天很好')).assertTrue();
       expect(after.text).assertEqual('很好');
       // still in the field as its preview: it stays there
       const left = new VoiceLost();
       left.began();
-      left.composes(true);
-      left.untyped('很好');
+      left.composes('很好');
+      left.untyped('', whole);
       left.leave();
       expect(left.refusedLeaving() || left.ended('很好')).assertFalse();
       // cancelled as the field goes
       const cancelled = new VoiceLost();
       cancelled.began();
-      cancelled.untyped('很好');
+      cancelled.untyped('很好', whole);
       cancelled.leave();
       cancelled.dropped();
       expect(cancelled.refusedLeaving() || cancelled.ended('很好')).assertFalse();
+    });
+
+    it('aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped', 0, () => {
+      const said = (turns: (l: VoiceLost) => void): string => {
+        const l = new VoiceLost();
+        l.began();
+        turns(l);
+        const told = l.ended('今天天气不错');
+        return `${told ? l.text : '-'} ${l.typed}`;
+      };
+      // hidden: the field gone with the preview in it, before the talk's text came
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天');
+        l.took('今天天气', false, lacks);
+        l.took('不错', false, lacks);
+      })).assertEqual('气不错 true');
+      // in two pieces, the first all in the preview
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天气不错下午一');
+        l.took('今天天气不错，', false, lacks);
+        l.composes('');
+        l.took('下午一起去公园吧。', false, lacks);
+      })).assertEqual('起去公园吧。 true');
+      // and one not typed yet as the field was left
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天');
+        l.took('今天天气', false, lacks);
+        l.untyped('不错', lacks);
+        l.leave();
+      })).assertEqual('气不错 true');
+      const leaves = new VoiceLost();
+      leaves.began();
+      leaves.leave();
+      leaves.took('今天', false, lacks);
+      leaves.untyped('很好', lacks);
+      expect(`${leaves.refusedLeaving()} ${leaves.text}`).assertEqual('true 今天很好');
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天气');
+        l.took('今天天气。', false, lacks);
+      })).assertEqual('- true');
+      expect(said((l: VoiceLost) => l.took('今天', false))).assertEqual('今天 false');
+      // another field: the old one keeps its preview
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天');
+        l.untyped('今天天气', lacks);
+        l.leave();
+      })).assertEqual('气 true');
+      expect(said((l: VoiceLost) => {
+        l.composes('今天天');
+        l.leave();
+        l.composes('');
+      })).assertEqual('- true');
+      // composed as it was left, and then its text
+      const l = new VoiceLost();
+      l.began();
+      l.leave();
+      l.composes('今');
+      expect(l.shown).assertEqual('今');
     });
 
     it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {

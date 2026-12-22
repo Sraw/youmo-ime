@@ -229,8 +229,11 @@ struct KeyboardPage {
     this.zonesMaskTimer = Clock.later(() => this.zonesMaskGone(false), times.fadeInMs + times.stayMs);
   }
 
-  // the system's animations off (动画时长缩放 0): the mask comes and goes at once
+  // 禁用动画, or the system's animations off (动画时长缩放 0): the mask comes and goes at once
   private animates(): boolean {
+    if (Typing.settingsNow().fx.noAnimation) {
+      return false;
+    }
     const context = Typing.contextOf();
     try {
       return context === undefined || settings.getValueSync(context, settings.display.ANIMATOR_DURATION_SCALE, '1') !== '0';
@@ -1463,6 +1466,7 @@ struct KeyboardPage {
 
   @Monitor('shown.shows')
   showsAgain(): void {
+    this.acts.shownAgain();
     this.awaitThemeFrame();
     // BaseKeyboard.catchUpMinute
     if (this.acts.builtMinute !== 0 && this.acts.builtMinute !== minuteNow()) {
@@ -1486,6 +1490,7 @@ struct KeyboardPage {
   }
 
   private nineSidePicked(i: number, cell: ScrollCell): void {
+    KeyFeedback.press();
     // as tapped: its turn may come after another list's
     if (this.shown.preedit.length > 0 && this.shown.syllables.length > 0) {
       const k = syllableKey(i, this.shown.syllablesId);
@@ -1747,7 +1752,7 @@ struct KeyboardPage {
       } else if (this.idle()) {
         Toolbar({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
       } else if (this.categoriesSlot !== undefined && !this.shown.clipboard) {
-        TitleRow({ title: '符号', colors: this.colors, back: () => this.closeSymbols() })
+        TitleRow({ title: '符号', colors: this.colors, back: () => this.acts.closeSymbols() })
       } else if (CANDIDATES.face === 'candidate' && !this.shown.clipboard) {
         CandidateBar({
           accent: this.color('accentKey'), accentText: this.color('accentKeyText'), alt: [this.color('altKey'), this.color('altKeyText')],
@@ -1779,11 +1784,6 @@ struct KeyboardPage {
     const built = buildScene(theme, this.symbolKey, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
     built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'symbol key refused: %{public}s', p.message));
     return built.scene;
-  }
-
-  private closeSymbols(): void {
-    this.acts.board = 'Text';
-    this.acts.rebuild();
   }
 
   // PickerWindow.onAttached: the panel opens where SymbolPanel says
@@ -1874,12 +1874,13 @@ struct KeyboardPage {
     const now = scroller.currentOffset().yOffset;
     const to = scrollRestItem(now, h, count, show) * h;
     if (Math.abs(to - now) > 0.5) {
-      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: COLUMN_REST_MS } });
+      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });
     }
   }
 
   // a scroll column's item tapped: typed as it is
   private columnPicked(cell: ScrollCell): void {
+    KeyFeedback.press();
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
     } else {
@@ -1958,7 +1959,7 @@ struct KeyboardPage {
     Typing.text(symbol);
     if (!this.acts.locked) {
       this.acts.fingers?.cancel();
-      this.closeSymbols();
+      this.acts.closeSymbols();
     }
   }
 
@@ -2076,7 +2077,12 @@ struct KeyboardPage {
             cell: (w: number, h: number) => this.symbolCell(w, h), themes: `${this.shown.theme}:${this.shown.dark}`,
             scroller: this.symbols, show: (i: number) => this.showCategory(i), pick: (s: string) => this.pickSymbol(s),
             // the recently used are as they were picked
-            held: (s: string) => this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s)
+            held: (s: string) => {
+              this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s);
+              if (this.heldSymbols.length > 0) {
+                KeyFeedback.buzz(true);
+              }
+            }
           })
           if (this.heldSymbols.length > 0) {
             Choices({ colors: this.colors, items: this.heldSymbols, done: (text?: string) => {
@@ -2114,7 +2120,7 @@ struct KeyboardPage {
           ClipboardPanel({ colors: this.colors })
         }
         if (this.shown.quickList && !this.shown.clipboard) {
-          QuickListPanel({ colors: this.colors })
+          QuickListPanel({ colors: this.colors, held: (index: number, text: string) => this.held(index, text, false) })
         }
         if (this.editing.open) {
           TextEditPanel({ colors: this.colors })

@@ -60,6 +60,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - 语音：选中着字说话，取消后选中的字还在，说完上屏才换掉它（以前一出字选中的就没了，取消也回不来）。说着时换到网页里的另一个框，说的不会再打进新框（包括密码框），没进原来那个框的在键盘上方提示「刚才没上屏的」，点 **放到这里** 才上屏。说着时应用重新开始输入，前后两句之间的标点不再丢。增强语音说完停顿时把消息发出去，最后半句不再又出现在空框里；写成「12.3万」「1/3」的数字后整理失败，也不再把这句重打一遍。安卓、鸿蒙都有。
 - 鸿蒙：打着的拼音还没上屏就说话，先上屏，说的接在后面；以前拼音会丢掉。说得长时，语音那一层显示最后说的几行，不再停在开头。
+- 鸿蒙：说着话时按返回收起键盘，框里只留下当时显示的半句，后面的没了也不说；现在下次打开键盘时提示「刚才没上屏的：…」，点 **放到这里** 补上后半句，已经在框里的不会再来一遍。**诊断** 里这一次也不再写「没出字」。
 - 从备份恢复后，导入的词库有时在键盘里不生效：安卓上偶尔出现，鸿蒙上要打开一次 **基础词库** 页才生效；备份里还没转换的 `.txt` 词库也一样。现在恢复完就能用。
 - 英文：句首打 `iphone` 不再变成 IPhone，这样中间有大写的名字照本来的写法（iPhone）；九键、滑行也一样。
 - iPhone：打字时候选栏右边的 ⌄ 和没打字时的 **隐藏键盘** 在有些屏幕宽度上错开 1–2 点，现在在同一个位置。
@@ -123,6 +124,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
 - 添加输入法的框里，名字和上一个输入法的说明挤在一起，分不清谁是谁的；现在一个一行，中间空开。新增主题、新增布局、插入变量、导入的词的列表也一样。安卓。
 - 鸿蒙、iPhone：主题给某块键盘的键单独设的样子（比如 `k18/r1c1`），在从那块键盘改来的自己的布局上也算数了，和安卓一样。
+- 鸿蒙：数字键盘能锁住了，和安卓一样：长按 **返回** 锁上（角上出现小锁），换框、收起再弹出都还是数字键盘，点 **返回** 或再长按解开。点 123 打开的数字键盘，换到下一个普通框也留着；从它打开的符号面板返回时回到数字键盘。
+- 鸿蒙：展开候选后，候选旁边的小字也在了（五笔等码表还要打什么、快速输入的注释），不再只有字。快速输入显示成列表时，长按一条有菜单（上屏、复制、编辑、删除），第 17 条起也有注释。
+- 鸿蒙：输入框收下了字却没写进去时（网页里的框转屏后最常见），字不再不声不响地丢掉：键盘上方写着「没写进去：…，点一下输入框」，点那一行再写一次。候选、手写、剪贴板、快速输入都一样，框只是慢的话不会写两份。
+- 鸿蒙：手写还没上屏就点到别的框或收起了键盘，写的字以前会丢；现在下一个框里提示「刚才没上屏的：…」，点 **放到这里** 才写，最多留 5 分钟。密码、数字、电话、日期的框里不提示，也不写。鸿蒙不告诉输入法一个框是不是无痕的，那里照样提示。
+- 鸿蒙：备份、主题、布局、词库和短语导出到一半没写全（存储满了、网盘断了）时，现在说没写全，不再当成已保存。空间不够时先说，不动原来的文件；覆盖到一半失败的，写明原来的文件已经没了。
+- 鸿蒙：**基础词库** 里坏掉的或没转换成的词库，以前照样写「已开启 · N 个词」；现在写明读不了或可能不全，叫你删掉后重新导入。
+- 鸿蒙：点候选、工具栏按钮、符号、表情、左边的滑动列、文本编辑、剪贴板和快速输入的条目，现在和按键一样振动、出按键音，照同样的设置。语音变成「正在听…」时振一下，按着空格不看屏幕也知道能说了；手指滑进、滑出取消区时也振。
+- 鸿蒙：设置里的开关，点整行都能开关，不用对准右边那个小开关；读屏念出是哪一项、开着还是关着。
+- 鸿蒙：**大小与样式** 最下面多了 **动画** 两项，和安卓一样：**禁用动画** 关掉键盘里的动画，**键盘动效** 只管主题的（按键渐变、缩放、涟漪、粒子和宠物）。从安卓恢复来的照样算数，以前鸿蒙上没有地方改。
+- 鸿蒙：**文本编辑** 里点 **复制** 以后，有的框还选中着那段字，接着打字会把它换掉；现在光标放到这段字的后面。
 
 ### Main changes
 
@@ -174,6 +185,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - Voice: speaking with text selected no longer loses it when you cancel; it is replaced only when what you said goes in. Moving to another box of the same web page while talking no longer types into that box (a password one included): what did not go into the first is offered above the keyboard, and **Insert here** types it. The mark between two clauses is no longer lost when the app restarts input while you talk. With the enhanced voice, a message sent in the pause after a sentence no longer leaves its last clause in the empty box, and a failed clean-up after a number written as 12.3万 or 1/3 no longer types the sentence again. Android and HarmonyOS.
 - HarmonyOS: pinyin still being typed when you start to talk goes in first, with what you say after it. It was lost before. In a long talk the voice layer shows the last lines, not the first.
+- HarmonyOS: pressing back while you talk left only the half sentence shown by then in the box, and the rest was lost unsaid. The next time the keyboard opens it now offers the rest above the keys (**放到这里** puts it in), never what the box already has, and the diagnosis page no longer says that nothing came.
 - Dictionaries you imported did not always work in the keyboard after restoring a backup: now and then on Android, and on HarmonyOS until the base dictionaries page was opened; `.txt` ones not yet converted neither. They work right after the restore now.
 - English: `iphone` at the start of a sentence no longer turns into IPhone; names with a capital inside keep their own spelling (iPhone), on the nine keys and when gliding too.
 - iPhone: on some screen widths the ⌄ at the right of the candidates stood 1–2 points off **Hide keyboard**, whose place it takes while you type; they are in the same place now.
@@ -238,6 +250,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
 - Android: in the box for adding an input method, a name stood closer to the description of the one above than to its own; each is a row of its own now, with space between. So are the lists for a new theme, a new layout, inserting a variable and imported words.
 - HarmonyOS and iPhone: a theme's styles for one keyboard's keys (such as `k18/r1c1`) now also reach a layout of your own made from that keyboard, as on Android.
+- HarmonyOS: the number pad can be locked as on Android: hold **返回** (a small lock appears) and it stays through other boxes and hiding, till you tap **返回** or hold it again. Opened with 123, it also stays for the next ordinary box, and symbols opened from it go back to it.
+- HarmonyOS: the expanded candidates keep the small text beside each (the rest of a table's code, quick input's notes). With quick input shown as a list, holding an entry opens its menu (put in, copy, edit, delete), and entries past the 16th have their notes.
+- HarmonyOS: text a box accepted but never put in (a web page's box after the screen turned, most often) is no longer lost without a word: the line above the keys says 「没写进去：…，点一下输入框」, and a tap on it writes the text again. So for candidates, handwriting, the clipboard and quick input; a box that is only slow does not get it twice.
+- HarmonyOS: handwriting not yet put in was lost when you tapped another box or put the keyboard away. The next box offers it now (「刚才没上屏的：…」); it is written only when you tap **放到这里**, and kept for five minutes at most. Never offered in password, number, phone or date boxes. HarmonyOS does not tell a keyboard that a box is incognito, so there it is offered.
+- HarmonyOS: a backup, theme, layout, word list or phrase list that could not be written whole (storage full, a cloud folder cut off) is said so, not called saved. With too little room it says so first and leaves the old file alone; one that fails while overwriting says the old file is gone.
+- HarmonyOS: under **基础词库**, a dictionary that is damaged or was not converted said 「已开启 · N 个词」 all the same; its row now says so and what to do.
+- HarmonyOS: candidates, toolbar buttons, symbols, emoji, the side columns, text editing, clipboard and quick input entries vibrate and click as keys do, by the same settings. Voice vibrates once as it says 「正在听…」, so with the space held you know when to speak, and as the finger enters or leaves the cancel zone.
+- HarmonyOS: a switch in the settings is turned by a tap anywhere on its row, and a screen reader says which setting it is and whether it is on.
+- HarmonyOS: **大小与样式** has Android's two animation switches at its end: **禁用动画** turns the keyboard's animations off, **键盘动效** only the theme's (keys fading and scaling, ripples, particles, the pet). What an Android backup brought was already followed, with nowhere to change it.
+- HarmonyOS: after **复制** in the text editing panel, some boxes keep the text selected and the next key replaced it; the cursor now goes to its end.
 
 ---
 

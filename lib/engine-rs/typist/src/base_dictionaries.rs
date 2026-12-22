@@ -14,7 +14,7 @@ use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use youmo_engine::PinyinData;
-use youmo_engine::data::{Bytes, DataFile};
+use youmo_engine::data::{Bytes, DataFile, crc32_on};
 use youmo_engine::pinyin::syllables;
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::store::crc32;
@@ -47,6 +47,8 @@ const REVISION: i32 = 2;
 // Android's marks (MergedDictionary.FAILED, ONCE): a stamp whose work failed, or with ONCE after it is begun and not ended
 const FAILED: &str = ".merged.failed";
 const ONCE: &str = "\tonce";
+// the compiled file's stamp, then the names of its sources found damaged, one a line
+const UNREAD: &str = ".merged.damaged";
 const FINGERPRINT_BYTES: usize = 64 << 10;
 const MAX_NAME: usize = 200;
 // DataFile's layout and caps: a header, then a 24-byte entry per section
@@ -114,6 +116,18 @@ pub struct BaseDictionary {
     pub name: String,
     pub on: bool,
     pub words: i32,
+    pub missing: Missing,
+}
+
+/// What of a dictionary is not in the base though its file is there (Android's `Missing`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Missing {
+    #[default]
+    None,
+    /// Its gzip is damaged: the words counted are those before the damage.
+    Unreadable,
+    /// An older build's text not gzipped, for want of room most likely.
+    Unconverted,
 }
 
 /// What the keyboard tells the engine (`MergedDictionary.current`'s `Seen`): the file and the token naming it, or the
@@ -200,13 +214,17 @@ fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
     }
     let Some(body) = bytes.get(at..) else { return damaged };
     let mut state = InflateState::new_boxed(DataFormat::Raw);
-    let (mut buf, mut input) = (vec![0; 1 << 16], body);
+    let (mut buf, mut input, mut total, mut crc) = (vec![0; 1 << 16], body, 0u32, 0);
     loop {
         let r = inflate(&mut state, input, &mut buf, MZFlush::None);
         let more = take(&buf[..r.bytes_written]);
         input = &input[r.bytes_consumed..];
+        total = total.wrapping_add(r.bytes_written as u32);
+        crc = crc32_on(crc, &buf[..r.bytes_written]);
         match r.status {
-            Ok(MZStatus::StreamEnd) => return false,
+            Ok(MZStatus::StreamEnd) => {
+                return input.get(..8) != Some(&[crc.to_le_bytes(), total.to_le_bytes()].concat()[..]);
+            }
             Ok(_) if r.bytes_consumed > 0 || r.bytes_written > 0 => {}
             _ => return true,
         }
@@ -217,15 +235,15 @@ fn inflated(bytes: &[u8], take: &mut dyn FnMut(&[u8]) -> bool) -> bool {
 }
 
 /// A source's lines, counted as far as a compile reads ([max] of text, then the piece that passed it): a restored gzip
-/// bomb is not inflated on every look at the page.
-fn source_lines(bytes: &[u8], max: usize) -> usize {
+/// bomb is not inflated on every look at the page. And whether it is damaged.
+fn source_lines(bytes: &[u8], max: usize) -> (usize, bool) {
     let (mut lines, mut read) = (LineCount::default(), 0);
-    inflated(bytes, &mut |piece| {
+    let damaged = inflated(bytes, &mut |piece| {
         lines.take(piece);
         read += piece.len();
         read <= max
     });
-    lines.total()
+    (lines.total(), damaged)
 }
 
 /// [text]'s lines as `String::from_utf8_lossy(text).lines()` has them, counted where not blank (trimmed) nor `#` nor
@@ -480,22 +498,53 @@ impl Dictionaries {
     }
 
     // words of each on: the compiled header's, else its lines
-    fn words_on(&self, header: &[(String, i32)], file: &str) -> io::Result<i32> {
+    fn words_on(&self, header: &[(String, i32)], damaged: &[String], file: &str) -> io::Result<(i32, Missing)> {
         let name = name_of(file);
+        let unread = |damaged| if damaged { Missing::Unreadable } else { Missing::None };
         if is_on(file)
             && let Some((_, n)) = header.iter().find(|(h, _)| h == name)
         {
-            return Ok(*n);
+            return Ok((*n, unread(damaged.iter().any(|d| d == name))));
         }
         let bytes = fs::read(self.path(file))?;
-        let lines = if is_source(file) {
-            source_lines(&bytes, MAX_KEPT_TEXT)
+        let (lines, missing) = if is_source(file) {
+            let (lines, damaged) = source_lines(&bytes, MAX_KEPT_TEXT);
+            (lines, unread(damaged))
         } else {
             let mut lines = LineCount::default();
             lines.take(&bytes);
-            lines.total()
+            // only once its converting failed: the page lists it before too
+            let failed = self.marked().is_some_and(|m| !m.ends_with(ONCE));
+            (lines.total(), if failed { Missing::Unconverted } else { Missing::None })
         };
-        Ok(i32::try_from(lines).unwrap_or(i32::MAX))
+        Ok((i32::try_from(lines).unwrap_or(i32::MAX), missing))
+    }
+
+    // of the sources compiled, the ones damaged, with its stamp: noted as they were, looked for once where an older
+    // build compiled them
+    fn damaged(&self, header: &[(String, i32)]) -> Option<(String, Vec<String>)> {
+        let (stamp, _) = compiled_header(&self.path(FILE))?;
+        let note = fs::read_to_string(self.path(UNREAD)).unwrap_or_default();
+        let mut lines = note.lines();
+        if lines.next() == Some(&stamp) {
+            let names = lines.map(str::to_string).collect();
+            return Some((stamp, names));
+        }
+        let damaged: Vec<String> = header
+            .iter()
+            .map(|(name, _)| name)
+            .filter(|n| fs::read(self.path(&now_name(n, true))).is_ok_and(|b| source_lines(&b, MAX_KEPT_TEXT).1))
+            .cloned()
+            .collect();
+        self.note_damaged(&stamp, &damaged);
+        Some((stamp, damaged))
+    }
+
+    fn note_damaged(&self, stamp: &str, names: &[String]) {
+        let note: String =
+            std::iter::once(stamp).chain(names.iter().map(String::as_str)).map(|l| format!("{l}\n")).collect();
+        // not written, it is looked for again
+        let _ = fs::write(self.path(UNREAD), note);
     }
 
     fn header(&self) -> Vec<(String, i32)> {
@@ -506,14 +555,15 @@ impl Dictionaries {
     pub fn list(&self) -> io::Result<Vec<BaseDictionary>> {
         self.settle()?;
         let header = self.header();
+        let damaged = self.damaged(&header).map_or_else(Vec::new, |d| d.1);
         let mut out: Vec<BaseDictionary> = Vec::new();
         for file in self.files(|f| is_source(f) || is_text(f))? {
             let name = name_of(&file).to_string();
             if out.iter().any(|d| d.name == name) {
                 continue;
             }
-            let words = self.words_on(&header, &file)?;
-            out.push(BaseDictionary { name, on: is_on(&file), words });
+            let (words, missing) = self.words_on(&header, &damaged, &file)?;
+            out.push(BaseDictionary { name, on: is_on(&file), words, missing });
         }
         Ok(out)
     }
@@ -577,6 +627,12 @@ impl Dictionaries {
 
     /// [name]'s files, text first so the two never part; false where one of them stays.
     pub fn delete(&self, name: &str) -> io::Result<bool> {
+        // one imported again under its name, not compiled yet, is another
+        let (stamp, mut damaged) = self.damaged(&self.header()).unwrap_or_default();
+        if let Some(i) = damaged.iter().position(|d| d == name) {
+            damaged.remove(i);
+            self.note_damaged(&stamp, &damaged);
+        }
         let mut all = true;
         for p in self.files_of(name) {
             all &= match fs::remove_file(&p) {
@@ -708,23 +764,28 @@ impl Dictionaries {
         let fingerprint = base.map_or("", |b| b.fingerprint.as_str());
         let failed = |e| format!("{FILE}: {e}");
         let mut compiler = Compiler::beside(&names, &self.path(FILE));
+        let mut damaged = Vec::new();
         for (i, f) in sources.iter().enumerate() {
             let source = map_file(&self.path(f)).map_err(|e| format!("{}: {e}", self.dir.display()))?;
-            text_lines(&source, &mut |l| compiler.line(i, l)).map_err(failed)?;
+            if text_lines(&source, &mut |l| compiler.line(i, l)).map_err(failed)? {
+                damaged.push(names[i].to_string());
+            }
         }
-        compiler.finish(stamp, fingerprint, in_base, &mut |_| true).map_err(failed)
+        let made = compiler.finish(stamp, fingerprint, in_base, &mut |_| true).map_err(failed)?;
+        self.note_damaged(stamp, &damaged);
+        Ok(made)
     }
 }
 
 /// A gzip's lines as `str::lines` has them, a piece of its text held at a time, one past [MAX_KEPT_LINE] skipped; a
-/// damaged one's as far as it read.
-fn text_lines<E>(gzip: &[u8], take: &mut dyn FnMut(&str) -> Result<(), E>) -> Result<(), E> {
+/// damaged one's as far as it read. Whether it was damaged.
+fn text_lines<E>(gzip: &[u8], take: &mut dyn FnMut(&str) -> Result<(), E>) -> Result<bool, E> {
     let (mut rest, mut read, mut long) = (Vec::new(), 0, false);
     let mut take = |text: &[u8]| {
         String::from_utf8_lossy(text).lines().filter(|l| l.len() <= MAX_KEPT_LINE).try_for_each(&mut *take)
     };
     let mut taken = Ok(());
-    inflated(gzip, &mut |mut piece| {
+    let damaged = inflated(gzip, &mut |mut piece| {
         read += piece.len();
         if long {
             let end = piece.iter().position(|&b| b == b'\n');
@@ -747,7 +808,7 @@ fn text_lines<E>(gzip: &[u8], take: &mut dyn FnMut(&str) -> Result<(), E>) -> Re
         taken.is_ok() && read <= MAX_KEPT_TEXT
     });
     taken?;
-    take(&rest)
+    take(&rest).map(|()| damaged)
 }
 
 /// The compiled file's stamp and the base it was compiled against, from its header and meta alone: the keyboard

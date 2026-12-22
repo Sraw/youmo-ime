@@ -12,7 +12,7 @@ import {
 import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
-import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
+import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, SwitchLine, TEXT } from '../common/Look';
 import { BarIcon } from '../ime/CandidateBar';
 import { css, IconData } from '../ime/scene/ScenePainter';
 import { TouchGuide } from '../ime/Speech';
@@ -706,25 +706,14 @@ struct ToolbarButtons {
 
   @Builder
   expandRow() {
-    Row({ space: 12 }) {
-      Column({ space: 2 }) {
-        Text('显示展开按钮').fontSize(15).fontColor(TEXT)
-        Text('关掉后，在栏上横滑来展开').fontSize(13).fontColor(GREY)
+    SwitchLine({
+      title: '显示展开按钮', summary: '关掉后，在栏上横滑来展开', on: this.s.toolbarExpand, name: 'toolbar-expand-button',
+      put: (on: boolean) => {
+        this.fresh();
+        this.put(this.mine, on);
       }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-      Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
-        .accessibilityText('显示展开按钮')
-        .onChange((on: boolean) => {
-          if (on !== this.s.toolbarExpand) {
-            this.fresh();
-            this.put(this.mine, on);
-          }
-        })
-        .id('toolbar-expand-button')
-    }
-    .width('100%')
-    .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+    })
+    .padding({ left: 16, right: 16, top: 2, bottom: 2 })
     .id('toolbar-footer')
   }
 

@@ -318,3 +318,15 @@
 - **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
 - **鸿蒙**：`entry/src/test` 的 AddressPieces（内容、两格的几项、最近和分类的记住）；格子在设备上看。
+
+### PAN-71 [P1] 鸿蒙：候选、按钮、符号、表情、条目按下时也振动、出按键音
+- **前提**：B0，鸿蒙真机（模拟器不振）；**声音与振动** 里 **按键时振动**、**按键音** 都选 **启用**。
+- **操作**：1. 打 `nihao`，点一个候选；长按一个候选；点 ⌄ 展开再点一个。2. 点工具栏的按钮、**⋯** 和里面的一个；长按一个按钮。3. 符号面板点分类、点符号、长按一个有别的写法的；表情面板点分类、点表情、长按一个能换肤色的，在弹出的里面左右滑。4. 九键点左边的滑动列、拼音；文本编辑点几个键和 ⌫；剪贴板点一条、长按一条；快速输入列表点一条。5. 两项都改成 **禁用**，各再点几下。
+- **预期**：1–4. 每次按下振一下、响一下，和按字母键一样；长按出菜单、弹出别的写法时重一档；表情弹出的里面换一个轻轻一下；文本编辑和剪贴板搜索的 ⌫ 是退格的声音。5. 都不振、不响。
+- **自动**：没有；`pressFeel`、`KeyFeedback` 的触感和声音要在真机上试。
+
+### PAN-70 [P1] 鸿蒙：点 123 打开的数字键盘跨框留着，长按返回锁住
+- **前提**：B0，鸿蒙；一个有几个普通框、一个数字框、一个邮箱框的页（备忘录、浏览器表单都行）。
+- **操作**：1. 普通框里点 123，换到另一个普通框、数字框、再回普通框；换到邮箱框，再回普通框。2. 点 123，长按 **返回**；收起键盘，点别的普通框、邮箱框、再点普通框；点 **符**，从符号面板返回；换到别的 App 的框。3. 锁着时再长按 **返回**；锁着时点一下 **返回**。
+- **预期**：1. 普通框、数字框里一直是数字键盘；邮箱框是字母，之后的普通框也是字母。2. 长按时震一下、不回字母，**返回** 角上出现小锁；收起再弹出、换普通框都是数字键盘带小锁，邮箱框是字母，之后的普通框又是数字键盘；从符号返回是数字键盘，还锁着；别的 App 里解开，是字母。3. 再长按小锁消失、键盘不变；点一下回到字母、锁解开。读屏把长按念成「锁定」「解锁」。
+- **自动**：`harness/Boards.test.ets` 的 `theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（`harmony/tools/harness.sh`）；规则见 Rust `sticky_door::tests`。

@@ -3,6 +3,8 @@
 export interface CandidatePage {
   words: string[];
   readings: string[][];
+  /** The small text after each word, as KeyReply's; none where no word has one. */
+  hints: string[];
 }
 
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
@@ -566,6 +568,33 @@ export class Editing {
   leave(): void;
   /** False while the field has not told a write made here: its text read is then from before it. */
   settled(): boolean;
+  /** A field started, on: checked (not a password's); same: what is kept stays. */
+  checkField(on: boolean, same: boolean): void;
+  /** Nothing kept of what the field did not take. */
+  forgetUnwritten(): void;
+  /** The text before the cursor is to be read before the next text is written, for checkRead. */
+  checkAsks(): boolean;
+  checkRead(before: string | null): void;
+  /** IME Kit threw at a write, which the field may have made all the same: it waits as one not told does. */
+  threw(): void;
+  /** Return, a command or the app may have changed the field: what waits is not judged. */
+  changedPast(): void;
+  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: 'yes', 'no', or
+   *  'aside' where it cannot be read, till asideNow says; gone: told to have ended. */
+  turnedAway(text: string, before: string | null, cursor: number | null, gone: boolean): string;
+  /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
+  waitLeft(): number;
+  judge(before: string | null, cursor: number | null): void;
+  /** The field may have made late what is kept: landed is to be told the text before the cursor, before moved. */
+  mayLand(begin: number, end: number): boolean;
+  landed(at: number, before: string | null): void;
+  /** What the field did not take, as the code row shows it. */
+  kept(): string | null;
+  /** It was asked for while another write was waited for: writeKept now. */
+  keptDue(): boolean;
+  writeKept(before: string | null): FieldEdit[];
+  /** text was written by edits not made here, in the place of [over] units before the cursor. */
+  wrotePast(text: string, over: number): void;
   /** The field's enter key type; null for none: a new line. */
   enter(action: number | null): FieldEdit[];
   /** The field tells its selection: true where the user or the app moved it, not an edit made here. */
@@ -717,7 +746,7 @@ export class Engine {
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
   candidates(from: number, count: number): string[];
-  /** candidates with their readings, as KeyReply's. */
+  /** candidates with their readings and hints, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
   /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
   quickListFolders(): string[];
@@ -804,6 +833,10 @@ export class Engine {
   takeLogs(): string[];
   /** 快速输入 opened with the files as they are now; those it was last given where they do not read. */
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
+  /** The menu of 快速输入's entry at index of its whole list; null for ＋添加. */
+  phraseMenu(index: number): PhraseMenu | null;
+  /** One deleted or put back from its open list: the list as it is now. */
+  phrasesChanged(phrases: QuickPhrases): KeyReply;
   /** Whether learning was set aside unread since the last ask (Android's RecordStore.KeptAside). */
   takeKeptAside(): boolean;
   /** Whether the disk refused something learned or a list since the last ask. */
@@ -1985,6 +2018,12 @@ export interface QuickPhrase {
   folder: string;
 }
 
+/** acts: its lines, 'commit', 'copy', 'edit' and 'delete'. */
+export interface PhraseMenu {
+  phrase: QuickPhrase;
+  acts: string[];
+}
+
 /** entries the last used first; off: the built-in tables turned off. */
 export interface QuickPhraseList {
   entries: QuickPhrase[];
@@ -2563,6 +2602,8 @@ export interface BaseDictionary {
   name: string;
   on: boolean;
   words: number;
+  /** 'unreadable': its file is damaged; 'unconverted': an older build's text, not gzipped yet; else ''. */
+  missing: string;
 }
 
 /** made false: nothing needed compiling. */
@@ -3165,6 +3206,23 @@ export const splitPlace: (dock: string, side: string, window: string, lettersLas
 /** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
 export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
 
+/** The number keyboard kept across fields and its lock (board's StickyNumbers). */
+export class NumbersKept {
+  constructor();
+  /**
+   * At each field's start, in app: plain text, or a field with a number pad of its own; same: all it tells of itself is
+   * the last one's. Whether the number keyboard shows, though the field has no pad.
+   */
+  started(app: string | null | undefined, plain: boolean, pad: boolean, same: boolean): boolean;
+  /** The user's switch shown. */
+  switched(numbers: boolean): void;
+  hidden(): void;
+  /** Shown again in the field it was hidden in, numbers on it. */
+  shownAgain(numbers: boolean): void;
+  toggleLock(): void;
+  locked(): boolean;
+}
+
 /** A fold, an unfold or a turn: the code kept through an app's stop and start of its same field (board's resized::Kept). */
 export class ResizeKept {
   constructor();
@@ -3314,8 +3372,15 @@ export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, ask
 /** Every voiceSpeed called so far ends soon. */
 export function voiceSpeedStop(): void;
 
-/** What a talk whose field went ends with, kept for the next field. */
-export function voiceFieldLeft(): string;
+/** What a talk whose field went ends with, kept for the next field; partly: some of it is in. */
+export function voiceFieldLeft(partly: boolean): string;
+
+/** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
+ *  text before the cursor. */
+export function asideNow(text: string, now: string | null, same: boolean): string;
+
+/** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
+export function voiceRestOf(text: string, shown: string): string;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;

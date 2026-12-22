@@ -39,7 +39,9 @@ import { BUZZ_KEYS, BUZZ_LEVELS, BUZZ_NAMES, FOLLOW_THEME, KEY_SOUND_SOURCE, SOU
 import { AUTO_BACKUP } from '../common/KeptBackups';
 import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
 import { ITEM_LISTS, ListsRead, TABLE_BLOCKS, WORD_KINDS, WordLists, WORDS_ASKED } from '../common/Words';
-import { BLUE, CARD, Chevron, GREY, HINT, HINT_TEXT, INSETS, LINE, longChoices, MAX_WIDTH, PAGE, PageBar, pickRow } from '../common/Look';
+import {
+  BLUE, CARD, Chevron, GREY, HINT, HINT_TEXT, INSETS, LINE, longChoices, MAX_WIDTH, PAGE, PageBar, pickRow, SwitchLine
+} from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -568,18 +570,9 @@ struct SettingsPage {
 
   @Builder
   switchRow(r: SwitchRow) {
-    Row() {
-      this.row({ title: r.title, summary: r.summary })
-      Toggle({ type: ToggleType.Switch, isOn: r.on })
-        .onChange((now: boolean) => {
-          if (now !== r.on) {
-            this.put(r.key, now ? r.yes : r.no);
-          }
-        })
-        .id(`settings-${r.key}`)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+    SwitchLine({
+      title: r.title, summary: r.summary, on: r.on, name: `settings-${r.key}`, put: (now: boolean) => this.put(r.key, now ? r.yes : r.no)
+    })
   }
 
   // 滑动方向: the four switches as one row, left and right greyed while 滑行输入 takes them
@@ -645,17 +638,12 @@ struct SettingsPage {
   // 顶字 kept as it was shown before AutoSelect changes, so it no longer follows it
   @Builder
   autoSelectSwitch(t: TableSettings, options: string[][]) {
-    Row() {
-      this.row({ title: '打满码只有一个字时直接上屏', summary: '关掉后不自动上屏，等打下一码时再上屏' })
-      Toggle({ type: ToggleType.Switch, isOn: optionIn(options, t.autoSelect) === 'True' })
-        // the page's options, not [options]: a builder's argument stays as it was when the page was built
-        .onChange((now: boolean) => {
-          autoSelectPuts(this.s.options, t, now).forEach((p: string[]) => this.put(p[0], p[1]));
-        })
-        .id(`settings-${storedAs(t.autoSelect)}`)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+    SwitchLine({
+      title: '打满码只有一个字时直接上屏', summary: '关掉后不自动上屏，等打下一码时再上屏',
+      on: optionIn(options, t.autoSelect) === 'True', name: `settings-${storedAs(t.autoSelect)}`,
+      // the page's options, not [options]: a builder's argument stays as it was when the page was built
+      put: (now: boolean) => autoSelectPuts(this.s.options, t, now).forEach((p: string[]) => this.put(p[0], p[1]))
+    })
   }
 
   @Builder
@@ -719,22 +707,14 @@ struct SettingsPage {
   // Android's Unless: with 简拼 on, two such keys read as two initials, so the row is off and says why
   @Builder
   unpairedSlips() {
-    Row() {
-      this.row({
-        title: '按偏到键中间也纠',
-        summary: optionIn(this.s.options, ABBREVIATIONS) === 'True' ? '先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读' :
-          '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用'
-      })
-      Toggle({
-        type: ToggleType.Switch,
-        isOn: optionIn(this.s.options, ABBREVIATIONS) !== 'True' && optionIn(this.s.options, SHUANGPIN_UNPAIRED_SLIPS) === 'True'
-      })
-        .enabled(optionIn(this.s.options, ABBREVIATIONS) !== 'True')
-        .onChange((now: boolean) => this.put(storedAs(SHUANGPIN_UNPAIRED_SLIPS), now ? 'True' : 'False'))
-        .id(`settings-${storedAs(SHUANGPIN_UNPAIRED_SLIPS)}`)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+    SwitchLine({
+      title: '按偏到键中间也纠',
+      summary: optionIn(this.s.options, ABBREVIATIONS) === 'True' ? '先在 通用输入 → 拼音 里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读' :
+        '两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用',
+      on: optionIn(this.s.options, ABBREVIATIONS) !== 'True' && optionIn(this.s.options, SHUANGPIN_UNPAIRED_SLIPS) === 'True',
+      offered: optionIn(this.s.options, ABBREVIATIONS) !== 'True', name: `settings-${storedAs(SHUANGPIN_UNPAIRED_SLIPS)}`,
+      put: (now: boolean) => this.put(storedAs(SHUANGPIN_UNPAIRED_SLIPS), now ? 'True' : 'False')
+    })
   }
 
   // 98's tables come with text pack v2
@@ -1153,18 +1133,10 @@ struct SettingsPage {
 
     this.section('学习')
     Column() {
-      Row() {
-        this.row({ title: '用我的输入习惯', summary: '关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用' })
-        Toggle({ type: ToggleType.Switch, isOn: this.s.useHabits })
-          .onChange((on: boolean) => {
-            if (on !== this.s.useHabits) {
-              this.put(USE_HABITS, on);
-            }
-          })
-          .id('settings-use-habits')
-      }
-      .width('100%')
-      .padding({ top: 8, bottom: 8 })
+      SwitchLine({
+        title: '用我的输入习惯', summary: '关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用',
+        on: this.s.useHabits, name: 'settings-use-habits', put: (on: boolean) => this.put(USE_HABITS, on)
+      })
       if (this.store?.shared ?? true) {
         Row() {
           this.row({ title: '清空学到的', summary: clearStatus(this.s, true) })
@@ -1176,18 +1148,10 @@ struct SettingsPage {
         .id('settings-clear-learned')
       }
       // the engine makes the backups, so the keyboard tells it at its next field
-      Row() {
-        this.row({ title: '自动备份', summary: '每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了' })
-        Toggle({ type: ToggleType.Switch, isOn: this.s.autoBackup })
-          .onChange((on: boolean) => {
-            if (on !== this.s.autoBackup) {
-              this.put(AUTO_BACKUP, on);
-            }
-          })
-          .id('settings-auto-backup')
-      }
-      .width('100%')
-      .padding({ top: 8, bottom: 8 })
+      SwitchLine({
+        title: '自动备份', summary: '每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了',
+        on: this.s.autoBackup, name: 'settings-auto-backup', put: (on: boolean) => this.put(AUTO_BACKUP, on)
+      })
       if (this.store?.shared ?? true) {
         this.link({ title: '学习备份', summary: '从备份恢复，或退回恢复前', id: 'settings-kept-backups', go: () => this.open('pages/KeptBackups') })
       }
@@ -1198,21 +1162,13 @@ struct SettingsPage {
   @Builder
   look() {
     Column() {
-      Row() {
-        this.row({ title: '跟随系统深色模式', summary: '系统切换深色模式时自动换浅色、深色两个主题' })
-        Toggle({ type: ToggleType.Switch, isOn: this.s.followDark })
-          .onChange((on: boolean) => {
-            if (on !== this.s.followDark) {
-              this.put(FOLLOW_DARK, on);
-            }
-          })
-          .id('settings-follow-dark')
-      }
-      .width('100%')
-      .padding({ top: 8, bottom: 8 })
+      SwitchLine({
+        title: '跟随系统深色模式', summary: '系统切换深色模式时自动换浅色、深色两个主题',
+        on: this.s.followDark, name: 'settings-follow-dark', put: (on: boolean) => this.put(FOLLOW_DARK, on)
+      })
       this.link({ title: '主题', summary: this.themes(), id: 'settings-themes', go: () => this.open('pages/Themes') })
       this.link({
-        title: '大小与样式', summary: '键盘高度、边距、编码行、候选字号、按键边框、间距和圆角', id: 'settings-size-style', go: () => this.open('pages/SizeStyle')
+        title: '大小与样式', summary: '键盘高度、边距、编码行、候选字号、按键边框、间距和圆角、动画', id: 'settings-size-style', go: () => this.open('pages/SizeStyle')
       })
       this.link({
         title: '布局', summary: '按键怎么排：导入在网页上做的布局，用在拼音、双拼、英文、数字键盘或符号面板上', id: 'settings-layouts', go: () => this.open('pages/Layouts')

@@ -5348,3 +5348,6 @@ def st533(d):
 
 
 case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme 听按键音，看键盘日志 youmo theme sounds … keys=26")(lambda d: None)
+case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
+case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
+case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)

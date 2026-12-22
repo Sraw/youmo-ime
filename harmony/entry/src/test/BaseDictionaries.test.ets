@@ -33,6 +33,12 @@ export default function baseDictionariesTest() {
       const p: PickedForBase = { outcome: 'words', reason: '', message: '', rime: true, words: 9, guessed: 2, unguessed: 1, unread: 0 };
       expect(baseDetected(p)).assertEqual('Rime 词库 · 9 个词 · 其中 2 个词的拼音按词库推出 · 1 个词推不出拼音（并入基础词库时跳过）');
       expect(rowSummary({ name: 'a', on: false, words: 3 })).assertEqual('已关闭 · 3 个词');
+      expect(rowSummary({ name: 'a', on: true, words: 3, missing: 'unreadable' }))
+        .assertEqual('已开启 · 文件损坏，并入了 3 个词，可能不全：删掉后重新导入');
+      expect(rowSummary({ name: 'a', on: true, words: 0, missing: 'unreadable' }))
+        .assertEqual('已开启 · 读不了，没有并入：删掉后重新导入');
+      expect(rowSummary({ name: 'a', on: true, words: 9, missing: 'unconverted' }))
+        .assertEqual('已开启 · 没转换成（手机空间不够？）：腾出空间后重新打开这一页');
     });
 
     it('asks where a file goes, the user dictionary alone where the base has its name or does not take it', 0, () => {

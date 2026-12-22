@@ -111,6 +111,48 @@ export struct Chevron {
   }
 }
 
+/** A setting turned on and off, as Android's: by its whole row, which a screen reader reads as one with its state. [name]
+ *  is the switch's id. */
+@ComponentV2
+export struct SwitchLine {
+  @Param @Require title: string;
+  @Param summary: string = '';
+  @Param @Require on: boolean;
+  @Param offered: boolean = true;
+  @Param @Require name: string;
+  @Param @Require put: (on: boolean) => void;
+
+  build() {
+    Row({ space: 12 }) {
+      Column({ space: 2 }) {
+        Text(this.title).fontSize(16)
+        if (this.summary.length > 0) {
+          Text(this.summary).fontSize(13).fontColor(GREY)
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      Toggle({ type: ToggleType.Switch, isOn: this.on })
+        .onChange((now: boolean) => {
+          if (now !== this.on) {
+            this.put(now);
+          }
+        })
+        .id(this.name)
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+    .enabled(this.offered)
+    .opacity(this.offered ? 1 : 0.4)
+    .accessibilityGroup(true)
+    .accessibilityRole(AccessibilityRoleType.TOGGLER)
+    .accessibilityText(this.title)
+    .accessibilityDescription(this.summary)
+    .accessibilityChecked(this.on)
+    .onClick(() => this.put(!this.on))
+  }
+}
+
 // characters past which an option's choice no longer fits beside its title
 const LONG_CHOICE = 8;
 

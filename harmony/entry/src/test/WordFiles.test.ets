@@ -3,10 +3,11 @@ import { preferences } from '@kit.ArkData';
 import { clearAsk, Settings } from '../main/ets/common/Settings';
 import {
   batchDetail, EXPORT_ASKED, EXPORT_DONE, EXPORT_KEPT, exportAgain, exportAnswer, Exported, exportFor, exportFound, exportLet, exportName, ExportQuestion, exportQuestion, exportReady, exportRemakes, exportResult, ExportResult, exportSaid, exportStatus,
-  exportToDo, exportUnsaved, noSync, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,
+  exportToDo, exportUnsaved, FileDoors, FileMail, IMPORT_ASKED, LET_GO, MAKE, REMAKE, SAVE,
   IMPORT_DONE, IMPORT_TRIED, importConfirm, ImportCounts, importResult, Imports, importStatus, importToDo, listDescribed, MailFiles,
   nextId, PickedFile, PickedList, refusedSaid, strayFiles, sweepFiles
 } from '../main/ets/common/WordFiles';
+import { noSync } from '../main/ets/common/Files';
 import { BLOCKED, listsOf, WordDoors, WordMail, WordPut, WordRow, ItemRow, ImportBatch, EnglishRow, WordOp, WORDS, wordsAnswer } from '../main/ets/common/Words';
 
 class Doors implements FileDoors, MailFiles, WordDoors {

@@ -409,3 +409,11 @@ export class KeyFeedback {
       (pool: media.SoundPool) => pool.release());
   }
 }
+
+/** A finger down on what is no key of a scene (a candidate, a button, an entry): felt and heard as a key is, as Android's
+ *  CustomGestureView. */
+export function pressFeel(e: TouchEvent): void {
+  if (e.type === TouchType.Down) {
+    KeyFeedback.press();
+  }
+}

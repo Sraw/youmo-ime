@@ -5,6 +5,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 // 候选字号's default, in vp: the bar does not grow with the system's font
 export const CANDIDATE_TEXT = 20;
@@ -262,6 +263,7 @@ export struct CandidateCell {
         this.down = e.type === TouchType.Down;
       }
       if (e.type === TouchType.Down) {
+        KeyFeedback.press();
         this.touched = this.word;
       }
     })
@@ -352,6 +354,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('清除联想')
+          .onTouch(pressFeel)
           .onClick(() => Typing.dropPredictions())
           .id('drop-predictions')
         }
@@ -372,6 +375,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.shown.auxCodeOn ? '辅助码，已开' : '辅助码')
+          .onTouch(pressFeel)
           .onClick(() => Typing.inTurn('engine', () => Typing.key('filter:aux', '')))
           .id('aux-code')
         }
@@ -384,6 +388,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - 2 * this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('手写，已开')
+          .onTouch(pressFeel)
           .onClick(() => Typing.flipHandwriting())
           .id('handwriting-on')
         }
@@ -399,6 +404,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.s.expand === 'closes' ? '隐藏候选词列表' : '展开候选词列表')
+          .onTouch(pressFeel)
           .onClick(() => this.toggle())
           .gesture(GestureGroup(GestureMode.Exclusive,
             PanGesture({ direction: PanDirection.Down, distance: this.swipe() }).onActionEnd((e: GestureEvent) => {
@@ -406,7 +412,10 @@ export struct CandidateBar {
                 Typing.hideKeyboard();
               }
             }),
-            LongPressGesture().onAction(() => Typing.hideKeyboard())))
+            LongPressGesture().onAction(() => {
+              KeyFeedback.buzz(true);
+              Typing.hideKeyboard();
+            })))
           .id('expand')
         }
       }

@@ -3,7 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { aboutOf, addable, ENABLED_METHODS, movedUp, nameOf, removed } from '../common/InputMethods';
 import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -52,17 +52,7 @@ struct InputMethodsPage {
       PageBar({ title: '输入法' })
       Scroll() {
         Column({ space: 8 }) {
-          Row({ space: 8 }) {
-            Text('在常用的两个之间切换').fontSize(18).layoutWeight(1)
-            Toggle({ type: ToggleType.Switch, isOn: this.s.quickSwitch })
-              .onChange((on: boolean) => {
-                if (on !== this.s.quickSwitch) {
-                  this.putQuick(on);
-                }
-              })
-              .id(QUICK_SWITCH)
-          }
-          .width('100%')
+          SwitchLine({ title: '在常用的两个之间切换', on: this.s.quickSwitch, name: QUICK_SWITCH, put: (on: boolean) => this.putQuick(on) })
           Text('隔一会儿再按 🌐，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')
             .fontSize(13).fontColor(GREY)
           Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选').fontSize(13).fontColor(GREY).margin({ top: 8 })

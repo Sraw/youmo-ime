@@ -33,9 +33,10 @@ use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
-    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsPlatformFacts,
-    RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
+    RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
+    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
+    Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -293,6 +294,30 @@ pub struct Toggle {
     pub name: String,
     pub label: String,
     pub on: bool,
+}
+
+/// Some of the candidates, a column each; `readings` and `hints` empty where none has one.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WordPage {
+    pub words: Vec<String>,
+    pub readings: Vec<Vec<String>>,
+    pub hints: Vec<String>,
+}
+
+impl WordPage {
+    pub(crate) fn of(candidates: &[RsCandidateEntry]) -> Self {
+        let read = candidates.iter().any(|c| !c.readings.is_empty());
+        let noted = candidates.iter().any(|c| !c.comment.0.is_empty());
+        WordPage {
+            words: candidates.iter().map(|c| c.text.lossy()).collect(),
+            readings: candidates
+                .iter()
+                .filter(|_| read)
+                .map(|c| c.readings.iter().map(|r| r.lossy()).collect())
+                .collect(),
+            hints: candidates.iter().filter(|_| noted).map(|c| c.comment.lossy()).collect(),
+        }
+    }
 }
 
 /// What one key or pick does: first delete [delete_before] code points before the cursor (Android deletes them with
@@ -805,7 +830,7 @@ impl Typist {
         self.did([self.host.commit_code(t), self.host.reset(t, false)])
     }
 
-    pub(crate) fn shown_now(&self) -> Reply {
+    pub fn shown_now(&self) -> Reply {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
 
@@ -1013,7 +1038,7 @@ impl Typist {
 
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>, String> {
-        Ok(self.candidates_read(from, count)?.0)
+        Ok(self.candidates_read(from, count)?.words)
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
@@ -1021,23 +1046,22 @@ impl Typist {
         self.host.quick_list_folders().map_err(|e| describe(&e))
     }
 
+    /// 快速输入's entry at [index] of the whole list; none for ＋添加 or where it is not open.
+    pub fn quick_phrase_at(&self, index: i32) -> Result<Option<RsQuickPhraseFound>, String> {
+        self.host.quick_phrase_at(index).map_err(|e| describe(&e))
+    }
+
     /// The candidates of the whole list of [folder]'s entries, ＋添加 last.
     pub fn quick_list_rows(&self, folder: &str) -> Result<Vec<i32>, String> {
         self.host.quick_list_rows(folder.to_string()).map_err(|e| describe(&e))
     }
 
-    /// [candidates] with their readings, as [Reply::readings].
-    pub fn candidates_read(&self, from: i32, count: i32) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
+    /// [candidates] with their readings and notes, as [Reply::readings] and [Reply::hints].
+    pub fn candidates_read(&self, from: i32, count: i32) -> Result<WordPage, String> {
         let list = self.host.candidates(self.time(), from, count);
         // a failure here is not the next key's
         self.failures.store(self.failed(), Ordering::Relaxed);
-        let list = list.map_err(|e| describe(&e))?;
-        let readings = if list.iter().all(|c| c.readings.is_empty()) {
-            Vec::new()
-        } else {
-            list.iter().map(|c| c.readings.iter().map(|r| r.lossy()).collect()).collect()
-        };
-        Ok((list.into_iter().map(|c| c.text.lossy()).collect(), readings))
+        Ok(WordPage::of(&list.map_err(|e| describe(&e))?))
     }
 
     /// The [index]th candidate of the whole list, as [candidates] counts, where it still is [text].
