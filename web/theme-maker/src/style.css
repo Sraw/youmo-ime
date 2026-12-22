@@ -90,7 +90,7 @@ dialog h2 { margin: 0; font-size: 16px; }
 .warnings { color: var(--warn); font-size: 12px; margin: 4px 0 8px; padding-left: 18px; }
 .bad { color: var(--err); }
 /* the skill for AI agents recommended (ai.js): a line under the top bar, and in 新建, which covers it on a first visit */
-:root { --ai-tip: 48px; }
+:root { --ai-tip: 48px; }  /* its height where it fits one line; ai.js measures it where it wraps */
 :root.ai-closed { --ai-tip: 0px; }
 h2:focus { outline: none; }
 .button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--accent); border-radius: 8px; padding: 5px 12px; color: var(--accent); background: var(--panel); font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -115,6 +115,7 @@ dialog .ai-tip .ai-close { position: absolute; top: 4px; right: 4px; }
 .ai-steps code { font: 12px ui-monospace, Menlo, monospace; background: var(--soft); border-radius: 4px; padding: 1px 4px; }
 .ai-say { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .ai-say q { flex: 1; quotes: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* 新建: what each start looks like, one chosen, then 新建 */
 #new-panel { width: min(760px, 94vw); max-width: 94vw; }
 #new-panel .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }

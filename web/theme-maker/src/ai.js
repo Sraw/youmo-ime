@@ -28,7 +28,13 @@
       done = '已选中，请按复制';
     }
     button.textContent = done;
-    setTimeout(() => { button.textContent = '复制'; }, 2500);
+    // a button's own label changing is not read out everywhere: a status says it
+    const status = document.getElementById('ai-copied');
+    if (status) status.textContent = done;
+    setTimeout(() => {
+      button.textContent = '复制';
+      if (status) status.textContent = '';
+    }, 2500);
   }
 
   function open() {
@@ -44,6 +50,12 @@
     if (what === 'open' || what === 'download') open();
     else if (what === 'close') close(at.closest('.ai-tip'));
     else if (what === 'copy') copy(at);
+  });
+  // the preview's height leaves the banner's room: as it is, where its sentence wraps to a second line
+  document.addEventListener('DOMContentLoaded', () => {
+    const tip = document.querySelector('body > .ai-tip');
+    if (!tip || !window.ResizeObserver) return;
+    new ResizeObserver(() => root.style.setProperty('--ai-tip', `${tip.offsetHeight}px`)).observe(tip);
   });
   // 新建 opens itself once the page is ready: not over the steps being read (a dialog's own `toggle` is too new for this)
   new MutationObserver((all) => {
