@@ -143,6 +143,14 @@
     return one.range === 'picked' ? Object.assign(one, { keys: found.map((f) => f.key) }) : one;
   }
 
+  /** What the preview shows for the choosers: the scene, and the keys changed as they are pressed or with Shift on. */
+  function shows(api) {
+    const state = { locked: { shift: 'lock' }, shifted: { shift: 'once' } }[chosen.state] || {};
+    if (chosen.state !== 'pressed') return Object.assign(panels.sceneEnv(chosen.scene), state);
+    const k = sample(api);
+    return Object.assign(panels.sceneEnv(chosen.scene), { pressed: outlined(api, api.board()) || (k ? [k.key] : []) });
+  }
+
   const TEXT_PROPS = ['color', 'icon-color', 'font', 'weight', 'scale', 'align', 'letter-spacing', 'stroke', 'text-shadow', 'visible', 'content'];
   /** The choosers set to [select]'s, its keys picked on the preview: the tab that has its [prop], null where neither does. */
   function place(select, prop, api) {
@@ -455,5 +463,5 @@
     return null;
   }
 
-  panels.push({ id: 'keys', label: '按键', ops, render, chooser, place, parse, onPick, follows, colorRow, sourcesTable, outlined });
+  panels.push({ id: 'keys', label: '按键', ops, render, shows, chooser, place, parse, onPick, follows, colorRow, sourcesTable, outlined });
 })(typeof window !== 'undefined' ? window : globalThis);

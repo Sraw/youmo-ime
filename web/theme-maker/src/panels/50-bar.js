@@ -36,6 +36,8 @@
     { id: 'toolbar-on', title: '工具栏按钮开着', select: 'toolbar:selected', props: [fill, { prop: 'icon-color', label: '图标颜色', kind: 'color' }] },
   ];
 
+  for (const p of PARTS) p.shows = { bar: p.id.startsWith('toolbar') ? 'idle' : 'typing' };
+
   // the bar is one over every window form: only these scenes tell it apart (ThemeReader's unplacedBar)
   panels.widgetTab({ id: 'bar', label: '栏', parts: PARTS, scenes: ['compact', 'landscape', 'flat', 'dark', 'field=password'] });
 })(typeof window !== 'undefined' ? window : globalThis);

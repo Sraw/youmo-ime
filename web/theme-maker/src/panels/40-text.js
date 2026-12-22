@@ -280,5 +280,5 @@
     return 'text';
   }
 
-  panels.push({ id: 'text', label: '字和图标', ops, render, part });
+  panels.push({ id: 'text', label: '字和图标', ops, render, part, shows: (api) => panels.find((p) => p.id === 'keys').shows(api) });
 })(typeof window !== 'undefined' ? window : globalThis);

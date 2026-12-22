@@ -4804,3 +4804,4 @@ case("ST-482", needs="manual:主题制作网页；预览和手机上的背景图
 case("ST-483", needs="manual:主题制作网页；照片主题看不看得清在浏览器和手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-484", needs="manual:主题制作网页；问题列表在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
