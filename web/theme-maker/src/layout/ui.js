@@ -1398,6 +1398,12 @@
         env = Object.assign({}, LM.ENV);
         $('top').inert = $('main').inert = true;
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
+        // yes to the one that failed, not to a newer one another tab kept while it was asked
+        const now = await M.draft(store);
+        if (now && now.at !== kept.at) {
+          kept = now;
+          continue;
+        }
         await M.dropDraft(store);
         break;
       }
