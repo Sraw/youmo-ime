@@ -965,6 +965,21 @@ pub struct Editing {
     inner: editing::Editing,
 }
 
+fn away(away: editing::Away) -> String {
+    match away {
+        editing::Away::No => "no",
+        editing::Away::Aside => "aside",
+        editing::Away::Yes => "yes",
+    }
+    .into()
+}
+
+/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text.
+#[napi(catch_unwind)]
+pub fn aside_now(text: String, now: Option<Utf16String>, same: bool) -> String {
+    away(editing::aside_now(&text, lossy(now).as_deref(), same))
+}
+
 #[napi]
 impl Editing {
     #[napi(constructor, catch_unwind)]
@@ -1333,8 +1348,14 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn turned_away(&mut self, text: String, before: Option<Utf16String>, cursor: Option<i32>, gone: bool) -> bool {
-        self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor }, gone)
+    pub fn turned_away(
+        &mut self,
+        text: String,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+        gone: bool,
+    ) -> String {
+        away(self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor }, gone))
     }
 
     #[napi(catch_unwind)]

@@ -579,9 +579,9 @@ export class Editing {
   threw(): void;
   /** Return, a command or the app may have changed the field: what waits is not judged. */
   changedPast(): void;
-  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: not where it has
-   *  it, nor where it cannot be read, unless it is gone, the keyboard put away. */
-  turnedAway(text: string, before: string | null, cursor: number | null, gone: boolean): boolean;
+  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: 'yes', 'no', or
+   *  'aside' where it cannot be read, till asideNow says; gone: told to have ended. */
+  turnedAway(text: string, before: string | null, cursor: number | null, gone: boolean): string;
   /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
   waitLeft(): number;
   judge(before: string | null, cursor: number | null): void;
@@ -3369,8 +3369,12 @@ export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, ask
 /** Every voiceSpeed called so far ends soon. */
 export function voiceSpeedStop(): void;
 
-/** What a talk whose field went ends with, kept for the next field. */
-export function voiceFieldLeft(): string;
+/** What a talk whose field went ends with, kept for the next field; partly: some of it is in. */
+export function voiceFieldLeft(partly: boolean): string;
+
+/** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
+ *  text before the cursor. */
+export function asideNow(text: string, now: string | null, same: boolean): string;
 
 /** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
 export function voiceRestOf(text: string, shown: string): string;

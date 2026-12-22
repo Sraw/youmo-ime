@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, packState, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -55,6 +55,8 @@ const FIELD_READ = 64;
 const OWED_MS = 100;
 // NoticeState.UNDO_MS
 const UNDO_MS = 3000;
+// the panel's hide may come after what was thrown at as it went
+const ASIDE_MS = 1000;
 
 const PHRASE_ACTS: Map<string, string> = new Map([['commit', '上屏'], ['copy', '复制'], ['edit', '编辑'], ['delete', '删除']]);
 
@@ -107,6 +109,14 @@ interface Unwritten {
   text: string;
   said: boolean;
   at: number;
+  // till it is known whether its field has it
+  aside: Aside | undefined;
+}
+
+interface Aside {
+  // as it was thrown at
+  text: string;
+  field: string;
 }
 
 interface Waited {
@@ -1039,16 +1049,51 @@ export class Typing {
   /** [text] its field could not take, [said] or written by hand, offered at the next one's start: put in by the user's
    *  tap alone. */
   static offerAtNext(text: string, said: boolean = true): void {
+    const aside = Typing.aside;
+    Typing.aside = undefined;
     const left = Typing.unwritten;
     // after what waits; what is written goes ahead of what a talk left as the same field went
     const ahead = said ? -1 : left.findIndex((l: Unwritten) => l.said && l.at === Typing.starts);
-    left.splice(ahead < 0 ? left.length : ahead, 0, { text: text, said: said, at: Typing.starts });
+    const now: Unwritten = { text: text, said: said, at: Typing.starts, aside: aside };
+    left.splice(ahead < 0 ? left.length : ahead, 0, now);
+    if (aside !== undefined) {
+      Clock.later(() => Typing.stillShown(now), ASIDE_MS);
+    }
     Typing.nextSaid = '';
     Typing.keepsNext();
     if (Typing.offering) {
       // its notice no longer names all of it
       Typing.hush(true);
     }
+  }
+
+  // the field stays, and more may be typed after it: whether it has the text is not told any more
+  private static stillShown(what: Unwritten): void {
+    if (what.aside !== undefined && Typing.shown.showing) {
+      Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => l !== what);
+    }
+  }
+
+  private static settleAside(client: Field): void {
+    Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => {
+      if (l.aside === undefined) {
+        return true;
+      }
+      const away = asideNow(l.aside.text, Typing.before(client, CHECK_READ), l.aside.field === Typing.fieldIdentity());
+      if (away === 'yes') {
+        l.aside = undefined;
+      }
+      return away !== 'no';
+    });
+  }
+
+  /** The field is told to have ended: what it did not take is not in it. */
+  static fieldGone(): void {
+    Typing.stopping = true;
+    Typing.aside = undefined;
+    Typing.unwritten.forEach((l: Unwritten) => {
+      l.aside = undefined;
+    });
   }
 
   static sayNext(): void {
@@ -1059,13 +1104,16 @@ export class Typing {
       // never into a password, nor kept past one
       Typing.unwritten = [];
     }
-    const all = Typing.unwritten.map((l: Unwritten) => l.text).join('');
+    Typing.settleAside(Typing.client);
+    const waits = Typing.unwritten.findIndex((l: Unwritten) => l.aside !== undefined);
+    const ready = waits < 0 ? Typing.unwritten : Typing.unwritten.slice(0, waits);
+    const all = ready.map((l: Unwritten) => l.text).join('');
     if (all.length > 0) {
       let from = Math.max(0, all.length - UNWRITTEN_SHOWN);
       if (from > 0 && /^[\uDC00-\uDFFF]/.test(all.charAt(from))) {
         from++;
       }
-      const count = Typing.unwritten.length;
+      const count = ready.length;
       Typing.tell(`刚才没上屏的：${from > 0 ? '…' : ''}${all.substring(from)}`, () => {
         Typing.unwritten = Typing.unwritten.slice(count);
         Typing.text(all, '', false);
@@ -1419,18 +1467,21 @@ export class Typing {
 
   /** The field is told to have ended, till another starts. */
   static stopping: boolean = false;
+  // the last thrown at, for [offerAtNext] to keep aside
+  private static aside: Aside | undefined = undefined;
 
-  // [text] was thrown at: whether the field lacks it all the same, and it is to be offered at the next one
+  // [text] was thrown at: whether the field lacks it all the same, or may, and it is to be offered at the next one
   private static turnedAway(text: string): boolean {
-    let away = true;
+    let away = 'yes';
     Typing.edit(() => {
       const client = Typing.client;
       if (client !== undefined) {
         away = Typing.editing.turnedAway(text, Typing.before(client, CHECK_READ), Typing.cursor(client),
-          Typing.stopping || !Typing.shown.showing);
+          Typing.stopping);
       }
     });
-    return away;
+    Typing.aside = away === 'aside' ? { text: text, field: Typing.fieldIdentity() } : undefined;
+    return away !== 'no';
   }
 
   // of the field as attributes() has it: a password's is never read
@@ -2226,7 +2277,7 @@ export class Typing {
     const want: Want = {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
-        'folder': more['folder'] }
+        'folder': more['folder'], 'phrase': more['phrase'], 'key': more['key'] }
     };
     const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
     started.catch((e: BusinessError) => {
@@ -2284,6 +2335,7 @@ export class Typing {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
     Typing.voiceSelected = false;
+    Typing.aside = undefined;
     Typing.voiceWatch = Typing.voiceWatch ?? new VoicePreviewWatch();
     Typing.voiceWatch.begin(hooks.field);
   }
@@ -2433,6 +2485,7 @@ export class Typing {
 
   // what the field takes nothing of, the talk itself offers
   private static saidText(text: string): Wrote {
+    Typing.aside = undefined;
     const wrote = Typing.text(text, '', false);
     return wrote === 'none' && !Typing.turnedAway(text) ? 'all' : wrote;
   }
@@ -3595,6 +3648,9 @@ export class Typing {
     Typing.sumAt = -1;
     Typing.beforeEmail = undefined;
     Typing.quickListFolder = undefined;
+    Typing.heldPhrase = undefined;
+    Typing.stopping = false;
+    Typing.aside = undefined;
     Typing.pageStarter = undefined;
     Typing.asideTold = false;
     Typing.unkeptTold = false;

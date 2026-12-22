@@ -35,7 +35,7 @@ export class ImeEvents {
 
   static inputStop(): void {
     ImeEvents.told('inputStop');
-    Typing.stopping = true;
+    Typing.fieldGone();
     VOICE.inputEnded();
     Typing.detach();
     HARDWARE.fieldStopped();

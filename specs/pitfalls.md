@@ -230,9 +230,11 @@ IME Kit's `insertTextSync` may throw and the text go in all the same, so a throw
 nothing of (`Editing::threw`): kept only where the field reads as before all that waits, and in doubt not, as text typed
 twice is worse than a notice missing. A field that cannot be read is given nothing again, else each tap queues another
 copy; after three such reads the text is let go of, unsaid. Handwriting's and a talk's text, which another field could take,
-is offered there though this one cannot be read only once the keyboard is put away or the field ended: back cuts IME
-Kit's connection before a talk's last text comes, and every call then throws `input method client error`, with the talk's
-preview left in the box as text, so only the rest is offered (`voice::rest_of`). The read before a write is `getForwardSync`, made
+is put aside where this one cannot be read: a busy app may take it later. It is offered once the field is told to have
+ended, another starts, or the same one starts again without it; still shown a second on, it is let go of, unsaid. Back
+is such a case: it cuts IME Kit's connection before a talk's last text comes, no `inputStop` told, and every call then
+throws `input method client error`, with the talk's preview left in the box as text, so only the rest is offered
+(`voice::rest_of`). The read before a write is `getForwardSync`, made
 only where the text is not known. And a field's end is often not told, so what is kept goes with `attach` to a field of another kind or application.
 
 On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types

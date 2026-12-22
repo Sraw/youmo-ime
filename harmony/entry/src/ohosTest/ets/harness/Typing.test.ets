@@ -149,28 +149,53 @@ export default function typingHarnessTest() {
         expect(text).assertEqual('你好今天天气不错');
       }));
     // @Uat("VO-91")
-    it('aTalksRestIsToldWhereItsFieldWentWithThePreview', 0, async () => harnessCase('TypingHarness/aTalksRestIsToldWhereItsFieldWentWithThePreview',
+    it('aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt', 0, async () => harnessCase('TypingHarness/aTalksRestIsOfferedOnceItsFieldIsSeenWithoutIt',
       async () => {
         const said: string[] = [];
-        for (const goes of ['away', 'held up', 'refuses']) {
+        const begun = '今天天气不错，下午一';
+        const whole = `${begun}起去公园吧。`;
+        // the panel hidden before the text or after it; the app only held up, and takes it later; told to have ended; still
+        // shown, the field held up; the field alive
+        for (const goes of ['hidden', 'then hidden', 'has it', 'ends', 'held up', 'refuses']) {
           const field = new FakeField();
           const h = await KeyboardHarness.typing(field);
           Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
-          Typing.voiceCompose('', '今天天气不错，下午一');
+          Typing.voiceCompose('', begun);
           const shown = Typing.voiceShows();
           if (goes === 'refuses') {
             field.inserts = 'throws';
           } else {
             field.letGo();
           }
-          Typing.shown.showing = goes !== 'away';
-          const text = '今天天气不错，下午一起去公园吧。';
-          const took = Typing.voiceCommit(text);
-          said.push(`${took} ${Typing.voiceRest(text, shown)}|${field.text}`);
+          if (goes === 'hidden') {
+            h.hide();
+          }
+          const took = Typing.voiceCommit(whole);
+          const rest = Typing.voiceRest(whole, shown);
+          Typing.voiceEnded();
+          if (!took) {
+            Typing.offerAtNext(rest);
+          }
+          Typing.sayNext();
+          const early = Typing.shown.said;
+          if (goes === 'ends') {
+            ImeEvents.inputStop();
+          } else if (goes === 'then hidden' || goes === 'has it') {
+            h.hide();
+          }
+          h.clock.advance(1000);
+          field.readable = true;
+          field.text = goes === 'has it' ? whole : field.text;
+          field.start = field.text.length;
+          field.end = field.start;
+          Typing.shown.showing = true;
+          h.switchField(field);
+          said.push([goes, early, Typing.shown.said].join('|'));
           h.close();
         }
-        expect(said.join('\n')).assertEqual('false 起去公园吧。|今天天气不错，下午一\n' +
-          'true 起去公园吧。|今天天气不错，下午一\nfalse 今天天气不错，下午一起去公园吧。|');
+        const offer = '刚才没上屏的：起去公园吧。';
+        expect(said.join('\n')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
+          `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join('\n'));
       }));
     // @Uat("VO-82")
     it('aTalkShowsNothingOverWhatIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsNothingOverWhatIsSelected',
