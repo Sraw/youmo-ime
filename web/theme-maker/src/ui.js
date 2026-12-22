@@ -51,7 +51,7 @@
   const boardName = () => (env.board === OWN && own ? own.id : env.board);
   let theme = null;
   let tab = PANELS.length ? PANELS[0].id : 'source';
-  let assets = { key: null, images: {}, fonts: {}, cuts: {} };
+  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {} };
   let loading = 0; // which loadAssets is the latest: an older one finishing late is dropped
   let edited = false;
   let keeping = null;
@@ -205,13 +205,14 @@
   async function loadAssets(d) {
     // a theme.xml edit copies the object, not the bytes: nothing decoded again
     const same = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
-    if (same(assets.key, d.files)) { ++loading; return true; }
+    const safe = new Set(M.decodableImages(L, FORMAT, d));
+    // the same files, but one of them named only now is still to be decoded
+    if (same(assets.key, d.files) && [...safe].every((n) => assets.asked.has(n))) { ++loading; return true; }
     const mine = ++loading;
     const images = {};
     const fonts = {};
     const cuts = {};
     const added = new Set();
-    const safe = new Set(M.decodableImages(L, FORMAT, d));
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
         if (IMAGE.test(name)) {
@@ -252,7 +253,7 @@
     for (const [family, face] of faces) {
       if (!families.has(family)) { document.fonts.delete(face); faces.delete(family); } else if (!document.fonts.has(face)) document.fonts.add(face);
     }
-    assets = { key: d.files, images, fonts, cuts };
+    assets = { key: d.files, asked: safe, images, fonts, cuts };
     return true;
   }
   const faces = new Map();
@@ -988,10 +989,16 @@
       }
       return { name: f.name, bytes: await f.arrayBuffer() };
     },
+    // each version's own picture (`{light, dark}`; none: no samples), null while one is not read yet
     async pictureSamples() {
-      const p = theme && theme.info(env.dark).picture;
-      const bmp = p && assets.cuts[(p.cuts || {}).portrait || p.src];
-      return bmp ? samplesOf(bmp) : null;
+      if (!theme) return null;
+      const bmps = [false, true].map((dark) => {
+        const p = theme.info(dark).picture;
+        return p ? assets.cuts[(p.cuts || {}).portrait || p.src] || null : undefined;
+      });
+      if (bmps.includes(null) || !bmps.some(Boolean)) return null;
+      const [light, dark] = bmps.map((bmp) => (bmp ? samplesOf(bmp) : []));
+      return { light, dark };
     },
   };
 
@@ -1223,6 +1230,8 @@
       if (!history) return;
       pressed = keyAt(e);
       const before = picked;
+      // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick
+      if (pressed && typedIn(document.activeElement)) document.activeElement.blur();
       if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey, { board: boardName(), layout: boardDrawn() });
       showPicked();
       preview();

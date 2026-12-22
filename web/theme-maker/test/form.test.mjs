@@ -812,3 +812,31 @@ test('the 内缩 note names only the scene-only key rules with an inset that out
   ];
   for (const [why, xml, sel, want] of rows) assert.deepEqual(F.sceneInsets(xml, sel), want, why);
 });
+
+test('从背景图取色: each version by its own picture, a light one and a black dark one', () => {
+  const ops = P.colors.ops;
+  const nord = '<theme name="x" variants="light dark">\n  <colors>\n  </colors>\n  <colors variant="dark">\n  </colors>\n</theme>';
+  const [white, black] = [[[250, 250, 250]], [[5, 5, 5]]];
+  const xml = ops.fromPictureAll({ xml: nord, files: {}, layouts: {} }, white, null, black).xml;
+  assert.equal(F.colors(xml, 'light').keyText, ops.fromPicture(white, false).keyText);
+  assert.equal(F.colors(xml, 'dark').keyText, ops.fromPicture(black, true).keyText);
+  assert.notEqual(F.colors(xml, 'light').keyText, F.colors(xml, 'dark').keyText);
+  // a version with no picture of its own nor a light one's: its colours left alone
+  assert.deepEqual(F.colors(ops.fromPictureAll({ xml: nord, files: {}, layouts: {} }, [], null, black).xml, 'light'), {});
+});
+
+test('a broken file of one opening repeated is read in no time, an unclosed tag ending at the next', () => {
+  const size = 1 << 18;
+  const t = Date.now();
+  for (const s of ['<style ', '<style>', '<style "', "<style '\"", '<!--', '<!-- <style ', '<style a']) {
+    const text = '<theme name="x">' + s.repeat(size / s.length);
+    F.uncommented(text);
+    F.elements(text, 'style');
+    F.stickers(text);
+  }
+  F.elements('<style ' + 'a'.repeat(size) + '/>', 'style');
+  assert.ok(Date.now() - t < 5000, (Date.now() - t) + ' ms');
+  assert.deepEqual(F.elements('<style <style select="key" a="x<y>"/>', 'style').map((e) => [e.start, e.tag]), [[7, '<style select="key" a="x<y>"/>']]);
+  assert.deepEqual(F.elements('<!-- <style/> --><style/><!-- <style/>', 'style').map((e) => e.start), [17, 30]);
+  assert.deepEqual(F.elements('<style>a</style><style>b<style>c</style>', 'style').map((e) => [e.start, e.end]), [[0, 16], [16, 40], [24, 40]]);
+});

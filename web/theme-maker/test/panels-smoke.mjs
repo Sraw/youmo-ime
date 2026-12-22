@@ -491,6 +491,147 @@ async function main() {
     const sound = await pickAny('sounds', '选文件…', 'photo.png', 'new Uint8Array([0x89, 0x50, 0x4e, 0x47])');
     check(sound === 'photo.png 用不了：只能用 .ogg、.wav 或 .mp3' && await js(`window.__reads`) === 0, '按键音 选文件… a picture: refused by its name, unread: ' + sound);
 
+    // ---- a control kept over a change acts on what the page shows now ----
+    const put = async (button, name, bytesExpr) => {
+      const was = await source();
+      await js(`(() => {
+        const input = document.getElementById('any-input');
+        const f = new File([${bytesExpr}], ${JSON.stringify(name)});
+        input.click = () => { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; input.onchange(); };
+        [...document.querySelectorAll('#edit .tab:not([hidden]) button')].find((b) => b.textContent === ${JSON.stringify(button)}).click();
+      })()`);
+      for (let i = 0; i < 50 && (await source()) === was; i++) await wait(100);
+      await wait(500);
+    };
+    await js(`(async () => {
+      const png = async (colour, w, h) => { const c = new OffscreenCanvas(w, h); const g = c.getContext('2d'); g.fillStyle = colour; g.fillRect(0, 0, w, h); return new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); };
+      window.__red = await png('#ff0000', 32, 32); window.__blue = await png('#0000ff', 32, 32);
+      window.__white = await png('#fafafa', 540, 400); window.__black = await png('#050505', 540, 400);
+      window.__wav = (samples) => { const b = new DataView(new ArrayBuffer(44 + samples * 2)); [...'RIFF'].forEach((c, i) => b.setUint8(i, c.charCodeAt(0))); b.setUint32(4, 36 + samples * 2, true);
+        [...'WAVEfmt '].forEach((c, i) => b.setUint8(8 + i, c.charCodeAt(0))); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true);
+        b.setUint16(32, 2, true); b.setUint16(34, 16, true); [...'data'].forEach((c, i) => b.setUint8(36 + i, c.charCodeAt(0))); b.setUint32(40, samples * 2, true); return new Uint8Array(b.buffer); };
+      window.__heard = []; const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (b, ...r) { window.__heard.push(b.byteLength); return d.call(this, b, ...r); };
+    })()`);
+    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
+    const range = (v) => js(`(() => { const r = [...document.querySelectorAll('#edit .tab:not([hidden]) select')].find((s) => [...s.options].some((o) => o.value === 'all')); r.value = '${v}'; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    const touchKey = async (x, y) => {
+      const p = await js(`(() => { const r = document.getElementById('preview').getBoundingClientRect(); return { x: r.left + r.width * ${x}, y: r.top + r.height * ${y} }; })()`);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+      await wait(60);
+      await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await wait(400);
+    };
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    for (const [t, field, prop] of [['keys', '圆角', 'radius'], ['text', '大小', 'scale']]) {
+      await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+      const names = () => js(`document.querySelector('#tab-${t} .selector code').textContent`);
+      const written = async (sel) => new RegExp('<style select="' + sel + '"[^>]*\\b' + prop + '="(\\d+)').exec(await source())?.[1];
+      await touchKey(0.25, 0.4);
+      await range('picked');
+      const one = await names();
+      await touchKey(0.65, 0.4);
+      const two = await names();
+      await press(true, field);
+      await type('91');
+      await touchKey(0.25, 0.4);
+      const [n1, n2] = [await written(one), await written(two)];
+      await press(true, field);
+      await type('99');
+      await js(`document.activeElement.blur()`);
+      await wait(300);
+      // the radius is kept to 24
+      const want = prop === 'radius' ? ['24', '24'] : ['91', '99'];
+      check(one !== two && n1 === undefined && n2 === want[0] && await written(one) === want[1] && await written(two) === want[0],
+        t + ': another key tapped: the number being typed goes to the key it was typed for, the next to the key tapped: ' + JSON.stringify([one, two, n1, n2, await written(one), await written(two)]));
+    }
+    await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+    await js(`document.querySelector('#tabs [data-tab=keys]').click()`);
+    await range('all');
+    const pixels = () => js(`(() => { const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, u = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i] > 250 && d[i + 1] < 5 && d[i + 2] < 5) r++; if (d[i] < 5 && d[i + 1] < 5 && d[i + 2] > 250) u++; } return [r > 10000, u > 10000]; })()`);
+    await put('上传键面图片…', 'a.png', 'window.__red');
+    const redKeys = await pixels();
+    await put('上传键面图片…', 'b.png', 'window.__blue');
+    const blueKeys = await pixels();
+    await js(`(() => { const s = [...document.querySelectorAll('#tab-keys label.row')].find((r) => r.querySelector('.what').textContent === '图片').querySelector('select'); s.value = 'key-a.png'; s.dispatchEvent(new Event('change')); })()`);
+    await wait(800);
+    check(String([redKeys, blueKeys, await pixels()]) === 'true,false,false,true,true,false', '按键: an earlier key image chosen again is drawn: ' + JSON.stringify([redKeys, blueKeys, await pixels()]));
+    for (const [side, v] of [['左', 1], ['上', 2], ['右', 3], ['下', 4]]) {
+      await js(`(() => { const i = [...document.querySelectorAll('#tab-keys .num')].find((n) => n.textContent.trim() === 'px ${side}').querySelector('input'); i.value = ${v}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(200);
+    }
+    check(/image\(key-a\.png, 1 2 3 4, 3x/.test(await source()), '按键: 四角不拉伸 written left, top, right, bottom: ' + /image\([^)]*\)/.exec(await source()));
+
+    await js(`document.querySelector('#tabs [data-tab=sounds]').click()`);
+    const listen = () => js(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '试听').click()`);
+    await put('选文件…', 'x.wav', 'window.__wav(500)');
+    await listen();
+    await wait(300);
+    await put('选文件…', 'y.wav', 'window.__wav(1500)');
+    await listen();
+    await wait(300);
+    check(String(await js(`window.__heard`)) === '1044,3044', '按键音: 试听 plays the file that took the other\'s place: ' + await js(`window.__heard`));
+
+    await js(`document.querySelector('#tabs [data-tab=pet]').click()`);
+    await wait(300);
+    const pet = () => js(`[...document.querySelector('#tab-pet canvas.pet-preview').getContext('2d').getImageData(70, 48, 1, 1).data].join()`);
+    await put('选帧图…', 'a.png', 'window.__red');
+    const redPet = await pet();
+    await put('选帧图…', 'b.png', 'window.__blue');
+    check(redPet === '255,0,0,255' && await pet() === '0,0,255,255', '宠物: 平时 replaced: 预览 shows the new one: ' + redPet + ' ' + await pet());
+
+    // half red, half blue: cut as one column its middle is blue, as two its first frame is all red
+    await js(`(async () => { const c = new OffscreenCanvas(64, 32); const g = c.getContext('2d'); g.fillStyle = '#ff0000'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#0000ff'; g.fillRect(32, 0, 32, 32); window.__half = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); })()`);
+    await put('选帧图…', 'c.png', 'window.__half');
+    const cut = async (unit, v) => {
+      await js(`(() => { const i = [...document.querySelectorAll('#tab-pet .num')].find((n) => n.textContent.trim() === '${unit}').querySelector('input'); i.value = ${v}; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(500);
+    };
+    await cut('帧', 2);
+    await cut('列', 1);
+    await js(`[...document.querySelectorAll('#tab-pet button')].find((x) => x.textContent === '播放').click()`);
+    await wait(500);
+    const oneColumn = await pet();
+    await cut('列', 2);
+    check(oneColumn === '0,0,255,255' && await pet() === '255,0,0,255', '宠物: 列 changed while 平时 plays: 预览 shows the new cut: ' + oneColumn + ' ' + await pet());
+    await cut('列', 9);
+    check(/<state name="idle"[^>]* columns="2"/.test(await source()) && await js(`[...document.querySelectorAll('#tab-pet .num')].find((n) => n.textContent.trim() === '列').querySelector('input').value`) === '2', '宠物: 列 kept to the frames there are');
+
+    // opened with nothing to say: done once the source is another
+    const openNow = async (name, bytesExpr) => {
+      const was = await source();
+      await js(`(() => {
+        const input = document.getElementById('open-input');
+        const f = new File([${bytesExpr}], ${JSON.stringify(name)});
+        input.click = () => { const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files; input.onchange(); };
+      })()`);
+      await js(`document.querySelector('#file-menu [data-act=open]').click()`);
+      for (let i = 0; i < 100 && (await source()) === was; i++) await wait(100);
+      await wait(500);
+    };
+    await js(`(() => {
+      const F = window.YoumoForm;
+      const p = (n) => ({ src: n + '.png', cuts: { portrait: { file: n + '.png' }, landscape: { file: n + '.png' } } });
+      const e = globalThis['youmo-engine'].YoumoEngine;
+      const xml = F.setPicture(F.setPicture(F.withDark(window.YoumoMaker.fromBuiltin(e, 'material').xml, true), p('white')).xml, p('black'), 'dark').xml;
+      window.__two = window.YoumoLib.writeZip([['theme.xml', new TextEncoder().encode(xml)], ['white.png', window.__white], ['black.png', window.__black]]);
+    })()`);
+    await openNow('two.theme', 'window.__two');
+    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`[...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);
+    await wait(800);
+    const inks = await js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
+    check(String(inks) === '#202124,#f1f3f4', '从背景图取色: each version by its own picture: ' + inks);
+
+    // a small file of one broken tag repeated: refused by the engine, the page still answering
+    const broken = Date.now();
+    await openNow('broken.xml', `'<theme name="x">' + '<style '.repeat(90000)`);
+    check(Date.now() - broken < 15000, 'a 630 KB theme.xml of <style alone opened, the page answering: ' + (Date.now() - broken) + ' ms');
+    await js(`document.querySelector('#builtins button').click()`);
+    await wait(500);
+
     // a draft restored through the page's own selects: a select id wrong threw inside the restore, and the page offered
     // to drop the draft instead
     await b.send('Page.enable');

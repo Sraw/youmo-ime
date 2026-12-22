@@ -288,8 +288,8 @@
     if (mine !== run || !sheets[name]) return;
     const t0 = Date.now();
     const step = () => {
-      // the tab drawn anew: nothing shows this canvas
-      if (mine !== run || !canvas.isConnected) return;
+      // the tab drawn anew: nothing shows this canvas; the theme changed: its new still is drawn, not this one's cut
+      if (mine !== run || !canvas.isConnected || api.doc() !== d) return;
       const ms = Date.now() - t0;
       const at = showing(pet, lim, name, ms);
       if (sheets[at.state]) draw(canvas, sheets[at.state], numbers(stateOf(pet, at.state), lim), at.frame);
@@ -342,7 +342,8 @@
     el.append(row('预览', canvas));
     const idle = stateOf(pet, 'idle');
     const idleSheet = idle && d.files[get(idle, 'sheet')];
-    if (idleSheet) bitmap(api.lib, lim, idleSheet).then((b) => b && decoded.has(idleSheet) && draw(canvas, b, numbers(idle, lim), 0));
+    // the canvas in the page: an earlier draw's stays there when the tab is only brought up to date
+    if (idleSheet) bitmap(api.lib, lim, idleSheet).then((b) => b && decoded.has(idleSheet) && draw(canvas.isConnected ? canvas : document.querySelector('#tab-pet canvas.pet-preview') || canvas, b, numbers(idle, lim), 0));
     const problems = petProblems(api.lib, lim, { warnings: [] }, d);
     for (const [name, label] of STATES) {
       const s = stateOf(pet, name);
@@ -359,8 +360,14 @@
       if (!s) continue;
       const n = numbers(s, lim);
       const whole = (attr) => (v) => api.apply((x) => ops.setState(x, name, attr, v == null ? null : String(Math.round(v))));
+      // at most the frames there are now: this field stays when their number changes
+      const columns = (v) => {
+        const most = numbers(stateOf(read(api.doc().xml), name), lim).frames;
+        whole('columns')(v == null ? null : Math.min(v, most));
+        if (v > most) api.rerender();
+      };
       el.append(row('', number(n.frames, whole('frames'), { min: 1, max: lim.frames, unit: '帧' }),
-        number(n.columns, whole('columns'), { min: 1, max: n.frames, unit: '列' }),
+        number(n.columns, columns, { min: 1, unit: '列' }),
         number(n.fps, whole('fps'), { min: 1, max: RESTING.includes(name) ? lim.restingFps : lim.fps, unit: '帧/秒' }),
         name === 'idle' ? null : select([['', RESTING.includes(name) ? '循环' : '播一遍'], ['true', '循环'], ['false', '播一遍']], get(s, 'loop') || '',
           (v) => api.apply((x) => ops.setState(x, name, 'loop', v || null)))));
