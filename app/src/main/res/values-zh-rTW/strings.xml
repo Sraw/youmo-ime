@@ -619,7 +619,7 @@
     <string name="vibration_on">振動：開</string>
     <string name="vibration_off">振動：關</string>
     <string name="reset_this_key">恢復此鍵預設</string>
-    <string name="long_press_editor_hint">帶框的是長按後直接放開得到的字元，也是滑動這個鍵輸入的字元，也就是鍵上的小字。鍵自己的字母、數字也和別的字元一樣能挪、刪、設為首個。18 鍵 L 上的 : 只在微軟雙拼的 18 鍵上出現。點一個字元選取它，再用下面的按鈕調整。</string>
+    <string name="long_press_editor_hint">和鍵盤上彈出的一樣排。手指下的那個是長按後直接放開得到的字元，也是滑動這個鍵輸入的字元，也就是鍵上的小字。鍵自己的字母、數字也和別的字元一樣能挪、刪、設為首選。18 鍵 L 上的 : 只在微軟雙拼的 18 鍵上出現。點一個字元選取它，再用下面的按鈕調整；也可以按住它拖到別的字上，兩個字換位置。字母和數字在最下面一行，符號在上面。</string>
     <string name="reset_all_long_press_message">將所有按鍵的長按字元和滑動列還原為內建預設值？</string>
     <string name="reset_all_long_presses_only_message">將所有按鍵的長按字元還原為內建預設值？滑動列是新版本的設定，保持不變。</string>
     <string name="reset_all_scroll_lists_message">將所有滑動列還原為內建預設值？長按字元是新版本的設定，保持不變。</string>
@@ -1215,6 +1215,7 @@
     <string name="scroll_list_reset">恢復預設</string>
     <string name="scroll_lists_card_edited">%1$s，改過 %2$d 類</string>
     <string name="long_press_add_hint">新增字元，空格分隔</string>
+    <string name="long_press_add_hint_short">新增字元</string>
     <string name="text_variables_use">使用變數</string>
     <string name="text_as_is">不轉中文標點</string>
     <string name="text_as_is_hint">只對有中文寫法的英文標點有效</string>
@@ -1738,6 +1739,7 @@
     <string name="shortcut_page_function">功能鍵</string>
     <string name="shortcut_shared_tag">共用</string>
     <string name="shortcut_shared_with">和「%1$s」共用：這裡改了，那邊的同名鍵也跟著變</string>
+    <string name="shortcut_shared_placed">按「%1$s」上的位置畫，別的佈局裡可能不同。</string>
     <string name="shortcut_key_elsewhere">在功能鍵頁改 %s</string>
     <string name="fn_key_space">空白</string>
     <string name="fn_key_backspace">退格</string>
@@ -1958,7 +1960,16 @@
     <string name="long_press_card_summary_no_first">無首選 · 共 %1$d 個</string>
     <string name="long_press_card_summary_none">長按不彈出字元</string>
     <string name="long_press_card_read_only">唯讀</string>
-    <string name="long_press_card_line">點一個字元選中它，再調整</string>
+    <string name="long_press_card_line">和鍵盤上彈出的一樣排，手指下的是首選</string>
+    <string name="long_press_selected">選中了「%1$s」。按住它拖到別的字上，兩個字換位置</string>
+    <string name="long_press_rows_apart">字母和數字在最下面一行，符號在上面</string>
+    <string name="long_press_spot">第 %1$d 行，左起第 %2$d 個</string>
+    <string name="long_press_is_first">首選</string>
+    <string name="long_press_move_up">上移</string>
+    <string name="long_press_move_down">下移</string>
+    <string name="long_press_deleted">已刪除 %1$s</string>
+    <string name="long_press_card_summary_short">首選 %1$s</string>
+    <string name="scroll_list_line">點一個字元選中它，再調整</string>
     <string name="settings_card_expanded">已展開</string>
     <string name="settings_card_collapsed">已收起</string>
     <string name="settings_card_info">說明</string>

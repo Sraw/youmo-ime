@@ -74,7 +74,6 @@ import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.keys.KeyListsCache
 import org.fcitx.fcitx5.android.input.keys.ScrollListStore
 import org.fcitx.fcitx5.android.input.keys.UserList
-import org.fcitx.fcitx5.android.input.popup.PopupEditor
 import org.fcitx.fcitx5.android.input.popup.PopupOverrides
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcutPages
@@ -109,6 +108,7 @@ import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
+import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import splitties.dimensions.dp
@@ -642,7 +642,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             ctx, label, hint, marked = marked, dimmed = set?.off == true, selected = slotKey in selected, state = state, said = said(slotKey, stored), shortcut = shortcut,
             tag = shared?.let { getString(R.string.shortcut_shared_tag) },
         ).apply {
-            setOnClickListener { tapped(slotKey) { edit(label, slotKey, longPress, shared?.let { getString(R.string.shortcut_shared_with, it) }) } }
+            setOnClickListener { tapped(slotKey) { edit(label, slotKey, longPress, shared?.let { getString(R.string.shortcut_shared_with, it) }, Placed(name, boardOf(page, name), titleOf(page))) } }
         }
     }
 
@@ -767,7 +767,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     private fun longPressViews(
         ctx: Context,
         start: KeyEdit?,
-        editor: PopupEditor?,
+        editor: RustListEditor?,
+        placed: Placed,
         field: EditText,
         onChange: () -> Unit,
         adder: (() -> Boolean) -> Unit,
@@ -776,28 +777,21 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         start == null || editor == null -> emptyList()
         else -> listOfNotNull(
             if (start.user?.off == true) text(ctx, getString(R.string.long_press_off), body = true) to 0 else null,
-        ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder)
-    }
-
-    // e.g. 首选 @ · 共 12 个, 长按不弹出字符, 只读
-    private fun longPressSummary(editor: PopupEditor?): String = when {
-        listsReadOnly || editor == null -> getString(R.string.long_press_card_read_only)
-        editor.items.isEmpty() -> getString(R.string.long_press_card_summary_none)
-        // a key with no first: not said, since neither long press nor 长按首选 types it
-        else -> editor.first?.let { getString(R.string.long_press_card_summary, it, editor.items.size) }
-            ?: getString(R.string.long_press_card_summary_no_first, editor.items.size)
+        ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, menu = { tag, refused, changed ->
+            MenuStage(ctx, editor, placed.name, placed.board, slots, tag, refused, changed)
+        })
     }
 
     /** [title] is the key alone as its cap shows it: the dialog edits slots too, so no 长按 prefix. */
-    private fun edit(title: String, slotKey: String, longPress: LongPress?, shared: String? = null) {
+    private fun edit(title: String, slotKey: String, longPress: LongPress?, shared: String?, placed: Placed) {
         if (unloaded) return
         val ctx = requireContext()
         val resolver = longPress?.let { resolverOf(ctx, it) }
         val start = longPress?.takeIf { !listsReadOnly }?.let { resolver?.edit(it.id) }
         val default = longPress?.let { resolver?.defaultOf(it.id) }
-        val editor = start?.let { PopupEditor(it.items, it.first, it.user?.marks.orEmpty()) }
+        val editor = start?.let { RustListEditor.menu(it, default) }
         val field = EditText(ctx).apply {
-            hint = getString(R.string.long_press_add_hint)
+            hint = getString(PopupItemMarks.addHint(ctx))
             inputType = InputType.TYPE_CLASS_TEXT
             imeOptions = EditorInfo.IME_ACTION_DONE
             isSingleLine = true
@@ -813,14 +807,14 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             ways = ways.map { wayTitle(ctx, it) },
             sections = sections,
             first = { editor?.first },
-            pressSummary = { longPressSummary(editor) },
+            pressSummary = { longPressSummary(ctx, editor.takeIf { !listsReadOnly }) },
         )
-        if (longPress != null) cards.fill(longPressViews(ctx, start, editor, field, cards::changed) { addTyped = it })
+        if (longPress != null) cards.fill(longPressViews(ctx, start, editor, placed, field, cards::changed) { addTyped = it })
         cards.changed()
         val compute = notes(slotKey, ways, sections) { open }
         val builder = AlertDialog.Builder(ctx)
             .setTitle(title)
-            .setMessage(shared)
+            .setMessage(shared?.let { if (editor == null) it else "$it\n${getString(R.string.shortcut_shared_placed, placed.title)}" })
             .setView(cards.layout)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
@@ -842,7 +836,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     }
 
     /** Untouched while unchanged; none where it equals [default]. First stored as `*` (the list's first) or `!` (none). */
-    private fun save(longPress: LongPress, editor: PopupEditor, start: KeyEdit, default: DefaultList?) {
+    private fun save(longPress: LongPress, editor: RustListEditor, start: KeyEdit, default: DefaultList?) {
         if (editor.items == start.items && editor.first == start.first && editor.marks == start.user?.marks.orEmpty().filterKeys { it in start.items }) return
         val list = UserList(off = false, items = editor.items, first = KeyEdit.firstToStore(editor.first, editor.items), marks = editor.marks.toMap())
         lists = lists.with(longPress.id, list, default)
@@ -1095,9 +1089,9 @@ private class ScrollListsCard(
             return
         }
         val (items, marks) = ScrollListStore.editing(lists[id])
-        val editor = PopupEditor(items, null, marks, ScrollListStore.MAX_ITEMS)
+        val editor = RustListEditor.scroll(items, marks, ScrollListStore.MAX_ITEMS)
         val field = EditText(ctx).apply {
-            hint = ctx.getString(R.string.long_press_add_hint)
+            hint = ctx.getString(PopupItemMarks.addHint(ctx))
             inputType = InputType.TYPE_CLASS_TEXT
             imeOptions = EditorInfo.IME_ACTION_DONE
             isSingleLine = true
@@ -1219,7 +1213,7 @@ private class ScrollEditing(asIs: Boolean, private val chooseCommand: ((KeyComma
     val offered = if (asIs) listOf(ItemMark.AsIs) else emptyList()
     val full = R.string.scroll_list_full
 
-    fun addCommandButton(ctx: Context, actions: FlexboxLayout, editor: PopupEditor, field: EditText, render: () -> Unit) {
+    fun addCommandButton(ctx: Context, actions: FlexboxLayout, editor: RustListEditor, field: EditText, render: () -> Unit) {
         val button = PopupItemMarks.textButton(ctx, R.string.scroll_list_add_command).apply {
             setOnClickListener {
                 chooseCommand { command ->
@@ -1232,7 +1226,7 @@ private class ScrollEditing(asIs: Boolean, private val chooseCommand: ((KeyComma
     }
 
     /** A command drawn as its icon; held, any item is dragged. */
-    fun key(ctx: Context, editor: PopupEditor, i: Int, tag: String?, moved: () -> Unit): View {
+    fun key(ctx: Context, editor: RustListEditor, i: Int, tag: String?, moved: () -> Unit): View {
         val item = editor.items[i]
         val command = ScrollListStore.commandIn(item)?.let(KeyCommand::ofKey)
         val key = KeyCaps.key(ctx, if (command != null) "" else item, "", marked = false, dimmed = false, selected = i == editor.selected, tag = tag)
@@ -1256,24 +1250,27 @@ private fun commandIcon(ctx: Context, command: KeyCommand) = ImageView(ctx).appl
 
 /**
  * A tap only selects; buttons act on it (a moving tap or a × beside it surprised). Buttons always there, so nothing moves.
- * Dragging only in a [scroll] list: a long press's items are never dragged.
+ * [menu]: a long press's items as they pop up (the item's mark in words, a drag refused, a change); a [scroll] list's in a
+ * column of their own order.
  */
 @Suppress("LongParameterList")
 private fun chars(
     ctx: Context,
-    editor: PopupEditor,
+    editor: RustListEditor,
     field: EditText,
     @StringRes emptyText: Int,
     punctuationKeys: Set<String>,
     onChange: () -> Unit,
     adder: (() -> Boolean) -> Unit,
     scroll: ScrollEditing? = null,
+    menu: ((tag: (String) -> String?, refused: () -> Unit, changed: () -> Unit) -> MenuStage)? = null,
 ): List<Pair<View, Int>> {
     val keys = FlexboxLayout(ctx).apply { flexWrap = FlexWrap.WRAP }
     val empty = text(ctx, ctx.getString(emptyText), body = true)
     val actions = FlexboxLayout(ctx).apply { flexWrap = FlexWrap.WRAP }
     lateinit var render: () -> Unit
-    val marks = PopupItemMarks(ctx, editor, field, punctuationKeys, scroll?.offered ?: ItemMark.entries) { render() }
+    val marks = PopupItemMarks(ctx, editor, field, punctuationKeys, scroll?.offered ?: ItemMark.entries, menu = menu != null) { render() }
+    val stage = menu?.invoke(marks::tag, marks::refused) { render() }
     val full = scroll?.full ?: R.string.long_press_full
     val buttons = listOfNotNull(
         Action(R.string.long_press_make_first, { editor.canMakeFirst }, editor::makeFirst).takeIf { scroll == null },
@@ -1290,10 +1287,10 @@ private fun chars(
     marks.addTo(actions)
     scroll?.addCommandButton(ctx, actions, editor, field) { render() }
     render = {
+        stage?.render()
         keys.removeAllViews()
-        editor.items.forEachIndexed { i, item ->
-            val key = scroll?.key(ctx, editor, i, marks.tag(item)) { keys.post { render() } }
-                ?: KeyCaps.key(ctx, item, "", marked = item == editor.first, dimmed = false, selected = i == editor.selected, tag = marks.tag(item))
+        if (scroll != null) editor.items.forEachIndexed { i, item ->
+            val key = scroll.key(ctx, editor, i, marks.tag(item)) { keys.post { render() } }
             key.setOnClickListener { editor.tap(i); render() }
             keys.add(key, otherParams(ctx))
         }
@@ -1336,15 +1333,15 @@ private fun chars(
         setBackgroundColor(ctx.styledColor(MaterialR.attr.colorOutlineVariant))
         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(1))
     }
-    return listOf(keys to 4, empty to 0, marks.line to 4, actions to 0, rule to 4, addRow to 4) + marks.underField()
+    return listOf((stage ?: keys) to 4, empty to 0, marks.line to 4, actions to 0, rule to 4, addRow to 4) + marks.underField()
 }
 
 /** Held, it is carried to the item it is let go on (left and right stay for a screen reader). */
-private fun draggable(key: View, i: Int, editor: PopupEditor, moved: () -> Unit) {
+private fun draggable(key: View, i: Int, editor: RustListEditor, moved: () -> Unit) {
     key.setOnLongClickListener { v -> v.startDragAndDrop(ClipData.newPlainText("", ""), View.DragShadowBuilder(v), i, 0) }
     key.setOnDragListener { _, e ->
         if (e.action == DragEvent.ACTION_DROP) {
-            (e.localState as? Int)?.let { from -> editor.move(from, i) }
+            (e.localState as? Int)?.let { from -> editor.dropOn(from, i) }
             // not while the drag is still being dispatched to these views
             moved()
         }
@@ -1439,4 +1436,18 @@ internal const val KEY_TEXT_MAX = 16384
 internal fun tooLong(was: String, next: String): Boolean {
     val size = next.toByteArray().size
     return size > KEY_TEXT_MAX && size > was.toByteArray().size
+}
+
+/** The key on the card tapped: a shared one's list may be another board's, its place is this one's. */
+private data class Placed(val name: String, val board: String, val title: String)
+
+// e.g. 首选 @ · 共 12 个, 长按不弹出字符, 只读
+private fun longPressSummary(ctx: Context, editor: RustListEditor?): String = when {
+    editor == null -> ctx.getString(R.string.long_press_card_read_only)
+    editor.items.isEmpty() -> ctx.getString(R.string.long_press_card_summary_none)
+    // the count is what large text or a narrow screen has no room for
+    editor.first != null && PopupItemMarks.cramped(ctx) -> ctx.getString(R.string.long_press_card_summary_short, editor.first)
+    // a key with no first: not said, since neither long press nor 长按首选 types it
+    else -> editor.first?.let { ctx.getString(R.string.long_press_card_summary, it, editor.items.size) }
+        ?: ctx.getString(R.string.long_press_card_summary_no_first, editor.items.size)
 }
