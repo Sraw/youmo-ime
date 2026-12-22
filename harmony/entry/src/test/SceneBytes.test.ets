@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { SceneSize } from 'libyoumo_ohos.so';
-import { Box, FillOp, GradientOp, KeyNode, Lacking, MAX_ROUNDS, NineSliceOp, Op, PictureOp, PopupAnswer, SceneBytes,
+import { Box, FillOp, GradientOp, KeyNode, Lacking, MAX_ROUNDS, NineSliceOp, Op, PictureOp, PopupAnswer, Scene, SceneBytes,
   ShadowOp, Shape, SlotNode, StrokeOp, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
 
 // contract: youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at
@@ -68,6 +68,21 @@ function at(b: Box): string {
   return `${b.left},${b.top},${b.right},${b.bottom}`;
 }
 
+// a key's name, role, top and bottom
+type Placed = [string, string | undefined, number, number];
+
+function sceneOf(keys: Placed[]): Scene {
+  const s = new Scene();
+  s.keys = keys.map((k: Placed) => {
+    const n = new KeyNode();
+    n.id = k[0];
+    n.role = k[1];
+    n.bounds = new Box(0, k[2], 100, k[3]);
+    return n;
+  });
+  return s;
+}
+
 function thrown(f: () => void): string {
   try {
     f();
@@ -100,6 +115,19 @@ export default function sceneBytesTest() {
       const texts = scene.keys.flatMap((k) => k.ops(false)).concat(scene.base)
         .filter((o: Op) => o instanceof TextOp).map((o: Op) => (o as TextOp).text);
       expect(texts.includes('q')).assertTrue();
+    });
+
+    // youmo-scene's Scene::backspace_on_top
+    it('backspace_is_on_top_only_in_the_top_row', 0, () => {
+      expect(sceneOf([['1', undefined, 4, 104], ['backspace', 'backspace', 4, 104], ['0', undefined, 304, 404]]).backspaceOnTop).assertTrue();
+      // a row a little lower than its neighbours is the top row still
+      expect(sceneOf([['1', undefined, 0, 100], ['backspace', 'backspace', 49, 149]]).backspaceOnTop).assertTrue();
+      expect(sceneOf([['1', undefined, 0, 100], ['backspace', 'backspace', 50, 150]]).backspaceOnTop).assertFalse();
+      expect(sceneOf([['q', undefined, 0, 100], ['backspace', 'backspace', 200, 300]]).backspaceOnTop).assertFalse();
+      // by its role, not its name
+      expect(sceneOf([['x', 'backspace', 0, 100], ['backspace', undefined, 200, 300]]).backspaceOnTop).assertTrue();
+      expect(sceneOf([['q', undefined, 0, 100]]).backspaceOnTop).assertFalse();
+      expect(sceneOf([]).backspaceOnTop).assertFalse();
     });
 
     it('another_format_is_refused', 0, () => {

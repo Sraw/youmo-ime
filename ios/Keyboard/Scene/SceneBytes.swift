@@ -183,6 +183,13 @@ struct Scene {
     var slots: [SlotNode]
     /// Whether keys bubble when pressed, and open their long-press lists.
     var preview = true, popups = true
+
+    /// ⌫ in the top row, as youmo-scene's Scene::backspace_on_top: the expanded candidates' side has its own on top then.
+    var backspaceOnTop: Bool {
+        guard let top = keys.map(\.bounds.top).min(), let b = keys.first(where: { $0.role == "backspace" })?.bounds
+        else { return false }
+        return b.top - top < b.height / 2
+    }
 }
 
 /// A text the build lacks the size of, to be measured and told.

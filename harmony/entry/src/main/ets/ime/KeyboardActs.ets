@@ -382,6 +382,19 @@ export class KeyboardActs {
     return own;
   }
 
+  /** The expanded candidates' side keys' env, over the keyboard shown; [pages]: whether the grid goes on up and down. */
+  sideEnv(width: number, height: number, density: number, pages: boolean[]): Env {
+    const env = new Env(width, height, density, this.shown.dark, 'none', '', false, undefined);
+    env.input.underBackspaceOnTop = this.scene?.backspaceOnTop ?? false;
+    if (!pages[0]) {
+      env.states['page-up'] = ['disabled'];
+    }
+    if (!pages[1]) {
+      env.states['page-down'] = ['disabled'];
+    }
+    return env;
+  }
+
   refuse(own: LayoutEntry | undefined): void {
     if (own !== undefined) {
       this.refused.add(own);
@@ -1389,6 +1402,7 @@ export class EnvInput {
   filterTones: boolean = false;
   filterSingles: boolean = false;
   filterStrokes: boolean = false;
+  underBackspaceOnTop: boolean = false;
 }
 
 export class EnvTexts {
