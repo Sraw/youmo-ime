@@ -75,9 +75,9 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         app.buttons["bar-clipboard"].press(forDuration: 1)
         app.buttons["toolbar-left"].tap()
         XCTAssertEqual(said, "剪贴板在左边了")
-        XCTAssertTrue((h.settings.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"))
+        XCTAssertTrue((h.settings.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,+"))
         app.buttons["undo-act"].tap()
-        XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"), "undone")
+        XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,+"), "undone")
         // again, the notice let go of the bar: folded, it stays after the menu key
         idleBar()
         app.buttons["bar-clipboard"].press(forDuration: 1)
