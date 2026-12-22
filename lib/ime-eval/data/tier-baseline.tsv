@@ -1,5 +1,5 @@
 # tier-guard.sh --rebaseline: rows of each set at each tier, the keys the high gate escalated, on this data
-sha256	pinyin.data	155641fe73eaf32984af5cae4cda815a3a87cc3f7501b3edd92cb18e64209f07
+sha256	pinyin.data	4ca722bc3de791baa3fdc2fb6efeb4a5171f02031c16ec36e3fa94a386a6044a
 sha256	sentence-model.safetensors	342ae775e1ee64b6c42af782f55f736c5bf58b904f3b880ee77a576e2268e7fb
 sha256	sentence-model-large.safetensors	6f7fcb724738e2fbe4c26db70fd53aa5b5729cb4af7ce7f1e7bfea73003e669a
 set	tier	rows	top1	top5	escalated	keys

@@ -186,7 +186,7 @@ APK and the text pack follow the rule above. It is disclosed on the licences pag
 
 The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never again),
 `remove.tsv` (libime words that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (what of those was read and kept), `readings.tsv` (libime words read wrongly),
-`misreadings.tsv`, `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words`. See `lexicon/README.md` for how a candidate is judged and how a
+`misreadings.tsv`, `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words` with `latin-case.tsv` (which of its words are names). See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
 
 ## Resource packs

@@ -1,0 +1,10 @@
+# The words latin_case.py's count of English gets wrong inside Chinese: which of a Latin word's two spellings,
+# lower case or with a capital, comes first. Fields: `kind  why  words`, the words in lower case with a space between.
+# name: keeps its capital first (or whichever is counted more).
+# word: lower case first, and given that spelling where latin.words has it with a capital alone.
+name	Microsoft's programs, by an everyday word	edge office outlook word
+name	other programs, services and frameworks	angular atom blender chromium electron flask flutter hibernate homebrew illustrator ionic meta notion premiere procreate putty qt rails react scratch selenium sketch solidity spring steam struts sublime subversion switch
+name	shops and makes	beats coach subway swatch
+word	greetings, mostly at a sentence's start in English	hey hi
+word	everyday words English writes more in titles and names	alpha bingo blueprint boolean bootcamp cafe city club college cup darling ghost hackathon hotel king lambda lookbook mall manager master mojito panda singleton sir sky spotlight sprint theta
+word	everyday words Chinese pages write nine times in ten in a heading or a name	activity all analytics antivirus art bacon bar beach beyond black bubble capital center champagne choice classic cloud computer currency cyber day diva doll dolphin doodle dream earbuds edition ego enter esports exchange fantasy fintech forex full games gear global hybrid intro kiosk lab lady lidar limited marathon matcha micro music national now park part partners pay player premium rabbit radar rain rate red risk rose signature sister ski space spam spirit sport street sugar summer system tattoo turbo umbrella university villa vitamin vol wedding whiskey wind yoga young

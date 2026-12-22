@@ -5,11 +5,15 @@
 package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
+import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** uat/03-t9.md, uat/06-pinyin.md: 中英混输 on 全拼's nine, 14 and 18 keys, a word's letters typed as their keys. */
@@ -47,6 +51,39 @@ class LatinOnKeysUatTest {
             type(keys(sentence))
             assertEquals("我们今天去吃饭", candidates.first())
             assertEquals(first, candidates.first())
+        }
+    }
+
+    // an everyday word in lower case first, a name as it is written, whatever the pages' headings do; the other spelling after it
+    @Test
+    @Uat("PY-364")
+    fun everydayWordsComeInLowerCaseAndNamesAsWritten() {
+        val words = listOf("hello" to "Hello", "world" to "World", "store" to "Store", "home" to "Home", "music" to "Music")
+        val names = listOf("google" to "Google", "apple" to "Apple", "iphone" to "iPhone", "word" to "Word", "wodeiphone" to "我的iPhone")
+        // 小鹤 types the letters as they are
+        val boards = listOf<Triple<String, String, (String) -> String>>(
+            Triple("full keyboard", InputMethodCatalog.PINYIN) { it },
+            Triple("nine keys", InputMethodCatalog.PINYIN, keyboards.first().second),
+            Triple("小鹤", InputMethodCatalog.SHUANGPIN) { it },
+        )
+        assertRows(boards, { it.first }) { (_, im, keys) ->
+            for ((letters, first) in words.map { it.first to it.first } + names) with(EngineReplay(im = im)) {
+                type(keys(letters))
+                val spelt = candidates.filter { it.equals(first, ignoreCase = true) }
+                assertEquals(letters, first, spelt.first())
+                words.find { it.first == letters }?.let { (_, capital) -> assertEquals(letters, capital, spelt.first { it != first && it.first().isUpperCase() }) }
+            }
+        }
+        with(EngineReplay()) {
+            type("women" + "de" + "store")
+            assertEquals("我们的store", candidates.first())
+            focus("")
+            // picks move no word of letters (HabitRanker): a pin puts the capital first
+            type("store")
+            assertTrue(engines.learning(im, LearningOp.Pin(candidates.indexOf("Store"), "Store")) is LearningResult.Done)
+            focus("")
+            type("store")
+            assertEquals("Store", candidates.first())
         }
     }
 }

@@ -211,6 +211,12 @@
 - **预期**：同 PY-158。
 - **JVM**：`LatinOnKeysUatTest.chineseAndEnglishMixedOnEveryKeyboard`（:lib:ime-eval:uatTest，真数据）；设备上留作冒烟。
 
+### PY-364 [P1] 中英混输：普通词小写在前，名字照本来的写法
+- **前提**：B0。
+- **操作**：分别打 `hello`、`world`、`store`、`home`、`music`，看候选；再打 `google`、`apple`、`iphone`、`word`、`wodeiphone`；打 `womendestore`；清空，打 `store`，长按「Store」选 **固定首位**，清空，再打一次 `store`。
+- **预期**：前五个先是小写（hello），大写开头的（Hello）在它后面；后五个是 Google、Apple、iPhone、Word、我的iPhone；`womendestore` 首选「我们的store」；固定后「Store」排第一。九键（`43556`）和双拼里英文词的先后一样。
+- **JVM**：`LatinOnKeysUatTest.everydayWordsComeInLowerCaseAndNamesAsWritten`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
+
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
 - **操作**：点 `bn ui`，在音节条上点 ni，再点 `zx ui as bn gh`（xiang），往下翻候选；取消勾选 l ↔ n 再做一遍。

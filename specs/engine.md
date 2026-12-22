@@ -753,6 +753,9 @@ short pieces a line, not every piece of it.
 - **Latin words** in pinyin (`iphone` → iPhone) come from the `latin` layer, spelt in letter
   syllables; full pinyin and 双拼 (every scheme and keyboard), not 注音 nor the tables (their reverse
   lookup neither), setting `EngineSettings.LATIN_WORDS` (one toggle on 通用输入's page for both).
+  Which spelling comes first is the data's score alone (lower case for an everyday word, a name's own capital:
+  `lexicon/tools/latin_case.py`, lexicon/README.md); the engine has no rule for a sentence's start here, as English has,
+  and no pick reorders them (`Item.letters` in `HabitRanker`): only a pin does.
   In 双拼 the letter edges cost each key, bare (no sentence models, `youmo-eval pinyin`, p50 median of three runs):
   0.10–0.11 → 0.11–0.13 ms on the full keyboard (within the runs' spread), +11–20% on the 18 keys,
   +20–24% on the 14, +24–33% on the nine (0.43 → 0.55 ms); with the sentence models the nine keys' is
