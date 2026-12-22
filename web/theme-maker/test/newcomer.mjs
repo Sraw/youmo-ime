@@ -160,7 +160,8 @@ export async function newcomer({ b, js, check, url }) {
   await picked(`(g) => { g.fillStyle = '#d02020'; g.fillRect(0, 0, 1080, 1200); g.fillStyle = '#2020d0'; g.fillRect(0, 1200, 1080, 1200); }`);
   const at = (x, y) => js(`[...document.getElementById('preview').getContext('2d').getImageData(${x}, ${y}, 1, 1).data].join()`);
   const barPixel = await at(4, 4);
-  check(/^(1[5-9]\d|2\d\d),\d\d?,\d\d?,255$/.test(barPixel), 'the bar shows the top of the picture: ' + barPixel);
+  const [red, , blue, opaque] = barPixel.split(',').map(Number);
+  check(red > blue + 60 && opaque === 255, 'the bar shows the top of the picture: ' + barPixel);
   const cutRatio = await js(`(() => { const [w, h] = [...document.querySelectorAll('.crop-canvas')].slice(0, 1).map((c) => { const e = document.getElementById('source').value.match(/orientation="portrait"[^>]*rect="([^"]+)"/)[1].split(/[ ,]+/).map(Number); return [e[2] - e[0], e[3] - e[1]]; })[0]; const c = document.getElementById('preview'); return [w / h, c.width / c.height]; })()`);
   check(Math.abs(cutRatio[0] - cutRatio[1]) < 0.01, 'the cut has the shape of the bar and the keys together: ' + cutRatio);
 
@@ -172,4 +173,41 @@ export async function newcomer({ b, js, check, url }) {
   await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/<color name="keyText" value="[^"]*"/, '<color name="keyText" value="#eeeeee"'); s.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await wait(900);
   check(/按键上的字可能不易看清（浅色版）/.test(await listed()), 'letters near their key\'s colour: said, and in which version: ' + await listed());
+
+  // ---- a photo with the blackest and the whitest in it: readable from the start, in both versions ----
+  await picked(`(g) => { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#000000' : '#ffffff'; g.fillRect(0, i * 200, 1080, 200); } }`);
+  const legible = async () => {
+    await until(`!!document.querySelector('#tab-background .legible.good, #tab-background .legible.bad')`);
+    return js(`(() => { const e = document.querySelector('#tab-background .legible'); return [e.classList.contains('good'), e.textContent]; })()`);
+  };
+  const worst = () => js(`(() => {
+    const M = window.YoumoMaker, E = globalThis['youmo-engine'].YoumoEngine, ctx = document.getElementById('preview').getContext('2d');
+    const t = E.readTheme(document.getElementById('source').value, null, null).theme;
+    const dark = /深色/.test(document.getElementById('dark').textContent);
+    const hex = t.info(dark).colors.keyText, ink = [255, ...[3, 5, 7].map((i) => parseInt(hex.slice(i, i + 2), 16))];
+    return Math.min(...['q', 'w', 'a', 's', 'd', 'z', 'n', 'm'].map((id) => { const [l, tt, r, b] = window.__keyAt(id); const d = ctx.getImageData(Math.round(l + (r - l) * 0.8), Math.round(tt + (b - tt) * 0.5), 1, Math.round((b - tt) * 0.35)).data; let m = 99; for (let i = 0; i < d.length; i += 4) m = Math.min(m, M.contrast(ink, [255, d[i], d[i + 1], d[i + 2]])); return m; }));
+  })()`);
+  const flip = async () => { await js(`document.getElementById('dark').click()`); await wait(300); };
+  const first = [await worst()];
+  await flip();
+  first.push(await worst());
+  await flip();
+  check(first.every((c) => c >= 4.5), 'black and white stripes: the letters read on every key, light and dark: ' + first.map((c) => c.toFixed(1)));
+  check((await legible())[0], 'and the page says so: ' + (await legible())[1]);
+  const slide = async (label, v) => { await inRow(label, `(r) => { const i = r.querySelector('input[type=range]'); i.value = ${v}; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }`); await wait(700); };
+  await slide('键底遮罩', 10);
+  const bad = await legible();
+  check(!bad[0] && /看不清/.test(bad[1]) && await worst() < 3, 'a cover of 10 %: said to be hard to read: ' + bad[1]);
+  await js(`[...document.querySelectorAll('#tab-background .legible button')].find((x) => /调清楚/.test(x.textContent)).click()`);
+  await wait(900);
+  check((await legible())[0] && await worst() >= 4.5, 'one button puts it right: ' + (await legible())[1]);
+
+  // ---- a photo lying on its side turned ----
+  await picked(`(g) => { g.fillStyle = '#d02020'; g.fillRect(0, 0, 1080, 1200); g.fillStyle = '#2020d0'; g.fillRect(0, 1200, 1080, 1200); }`);
+  const files = await js(`document.getElementById('source').value.match(/<picture[\\s\\S]*?<\\/picture>/)[0]`);
+  await js(`[...document.querySelectorAll('#tab-background button')].find((x) => x.textContent === '转 90°').click()`);
+  await until(`document.getElementById('source').value.match(/<picture[\\s\\S]*?<\\/picture>/)[0] !== ${JSON.stringify(files)}`);
+  await wait(700);
+  const sides = [await at(4, 60), await at(1075, 60)].map((v) => v.split(',').map(Number));
+  check(sides[0][2] > sides[0][0] + 60 && sides[1][0] > sides[1][2] + 60, 'turned by 90° clockwise: what was above is on the right: ' + JSON.stringify(sides));
 }

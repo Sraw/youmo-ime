@@ -18,10 +18,19 @@
   const DARK_INK = [32, 33, 36];
   const LIGHT_INK = [241, 243, 244];
 
+  // WCAG's 4.5 for text of any size, and some to spare for what a sample's mean hides
+  const READS = 5;
+  /** How much of [veil] (a colour, from [least] of it, 0–1) every one of [samples] needs over it for [ink] to read. */
+  function cover(samples, veil, ink, least) {
+    let a = least;
+    while (a < 0.9 && samples.some((px) => contrast(ink, over([...veil, a], px)) < READS)) a = Math.round((a + 0.05) * 100) / 100;
+    return a;
+  }
+
   /**
    * Colours for keys over a picture whose pixels are [samples] (`[[r, g, b]]`), for its light or [dark] version:
-   * see-through keys (white veils light, black veils dark), the text whichever of the two inks reads better on a key
-   * as laid over the picture's middle, the accent the mean of its most vivid tenth (one noisy pixel is never it),
+   * see-through keys (white veils under dark ink light, black ones under light ink dark), as thick as the ink needs to
+   * read wherever a key lies, the accent the mean of its most vivid tenth (one noisy pixel is never it),
    * its text the ink that reads on it. `{name: "#…"}`.
    */
   function fromPicture(samples, dark = null) {
@@ -29,28 +38,37 @@
     const sorted = samples.map(lum).sort((x, y) => x - y);
     const median = sorted[Math.floor(sorted.length / 2)];
     const light = dark == null ? median > 0.5 : !dark;
-    const mean = [0, 1, 2].map((i) => samples.reduce((t, px) => t + px[i], 0) / samples.length);
     const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
     const score = (px) => { const max = Math.max(...px); return max ? ((max - Math.min(...px)) / max) * max : 0; };
     const vivid = [...samples].sort((x, y) => score(y) - score(x)).slice(0, Math.max(1, Math.ceil(samples.length / 10)));
     const accent = [0, 1, 2].map((i) => vivid.reduce((t, px) => t + px[i], 0) / vivid.length);
-    const veil = light ? [255, 255, 255, 0.4] : [0, 0, 0, 0.3];
-    const keyOn = over(veil, mean);
-    const ink = contrast(DARK_INK, keyOn) >= contrast(LIGHT_INK, keyOn) ? DARK_INK : LIGHT_INK;
+    const veil = light ? [255, 255, 255] : [0, 0, 0];
+    const ink = light ? DARK_INK : LIGHT_INK;
     const inkHex = hex(ink);
+    const veiled = (least) => F.hexOf(hex(veil), cover(samples, veil, ink, least) * 100);
     const accentInk = contrast(DARK_INK, accent) >= contrast([255, 255, 255], accent) ? '#202124' : '#ffffff';
     return {
-      key: light ? '#66ffffff' : '#4d000000',
-      altKey: light ? '#40ffffff' : '#66000000',
-      spaceBar: light ? '#66ffffff' : '#4d000000',
+      key: veiled(light ? 0.4 : 0.3),
+      altKey: veiled(light ? 0.25 : 0.4),
+      spaceBar: veiled(light ? 0.4 : 0.3),
       accentKey: hex(accent),
       keyText: inkHex,
       altKeyText: inkHex,
       accentKeyText: accentInk,
-      keyHint: '#99' + inkHex.slice(1),
+      keyHint: '#cc' + inkHex.slice(1),
+      candidateText: inkHex,
+      candidateLabel: inkHex,
+      candidateComment: inkHex,
+      toolbarIcon: inkHex,
       keyShadow: '#00000000',
       keyPressHighlight: light ? '#1f000000' : '#33ffffff',
     };
+  }
+
+  // the words on the bar over a picture lie on what the keys' do: a bar with no colour of its own takes theirs
+  function barToo(xml) {
+    const f = F.valueOf(xml, 'bar', 'fill');
+    return F.picture(xml) && (f == null || ['transparent', 'none', '@bar'].includes(f)) ? F.setProp(xml, 'bar', 'fill', '@key') : xml;
   }
 
   const ops = {
@@ -78,7 +96,23 @@
       let xml = d.xml;
       const vs = F.variants(xml);
       for (const v of vs) for (const [n, c] of Object.entries(fromPicture(v === 'dark' ? darkSamples : samples, vs.length > 1 || v === 'dark' ? v === 'dark' : dark))) xml = F.setColor(xml, n, c, v);
-      return panels.next(d, xml);
+      return panels.next(d, barToo(xml));
+    },
+    /** [d]'s keys and bar over its picture made to read in each version, [grounds] the pixels under them; the accent and what a key was given of its own stay. */
+    readable: (d, grounds) => {
+      let xml = d.xml;
+      for (const [sel] of F.styles(xml).flatMap((s) => (/^key(\.\w+)?$/.test(s.select) ? [[s.select]] : []))) {
+        const f = F.valueOf(xml, sel, 'fill');
+        if (f && /^\s*picture/.test(f)) xml = F.setProp(xml, sel, 'fill', { 'key.function': '@altKey', 'key.enter': '@accentKey' }[sel] || '@key');
+      }
+      const vs = F.variants(xml);
+      for (const v of vs) {
+        const ink = F.parseHex(F.colors(xml, v).keyText);
+        const dark = v === 'dark' || (vs.length === 1 && !!ink && lum([1, 3, 5].map((i) => parseInt(ink.rgb.slice(i, i + 2), 16))) > 0.5);
+        const { accentKey, accentKeyText, keyShadow, keyPressHighlight, ...colors } = fromPicture(v === 'dark' ? grounds.dark : grounds.light, dark);
+        for (const [n, c] of Object.entries(colors)) xml = F.setColor(xml, n, c, v);
+      }
+      return panels.next(d, barToo(xml));
     },
     fromPicture, contrast,
   };

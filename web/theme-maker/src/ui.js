@@ -66,6 +66,7 @@
   let notice = null;
   let barH = 0;
   let playing = null;
+  const sameFiles = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
@@ -210,10 +211,9 @@
   // decoded only where the header says the app would take it: pack bytes are untrusted, and a huge decode kills the tab
   async function loadAssets(d) {
     // a theme.xml edit copies the object, not the bytes: nothing decoded again
-    const same = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
     const safe = new Set(M.decodableImages(L, FORMAT, d));
     // the same files, but one of them named only now is still to be decoded
-    if (same(assets.key, d.files) && [...safe].every((n) => assets.asked.has(n))) { ++loading; return true; }
+    if (sameFiles(assets.key, d.files) && [...safe].every((n) => assets.asked.has(n))) { ++loading; return true; }
     const mine = ++loading;
     const images = {};
     const fonts = {};
@@ -274,7 +274,8 @@
   }
 
   /** The picture as the app lays it: under the bar and the keys as one; [above]: the bar's height. */
-  function pictureOf(above) {
+  function pictureOf(above, at = { theme, scene, env }) {
+    const { theme, scene, env } = at;
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
     const cuts = p.cuts || {};
@@ -283,16 +284,17 @@
     const bmp = file && assets.cuts[file];
     if (!bmp || !scene) return null;
     const h = scene.height + above;
-    if (pictures.bmp !== bmp || pictures.w !== scene.width || pictures.h !== h || pictures.density !== env.density) Object.assign(pictures, { bmp, w: scene.width, h, density: env.density, made: new Map() });
-    const made = pictures.made;
+    if (!pictures.has(bmp)) pictures.set(bmp, new Map());
+    const made = pictures.get(bmp);
     return (blurDp, brightness) => {
       const b = blurDp == null ? p.blurDp : blurDp;
       const l = brightness == null ? p.brightness : brightness;
-      const key = b + '/' + l;
+      const key = [b, l, scene.width, h, env.density].join('/');
       if (made.has(key)) return made.get(key);
+      if (made.size > 8) made.clear(); // each a canvas of the keyboard's size
       const c = document.createElement('canvas');
-      c.width = pictures.w;
-      c.height = pictures.h;
+      c.width = scene.width;
+      c.height = h;
       const g = c.getContext('2d');
       const px = b * env.density;
       // where the browser has no filter, unblurred
@@ -328,7 +330,7 @@
       return c;
     };
   }
-  const pictures = { bmp: null, w: 0, h: 0, density: 0, made: new Map() };
+  const pictures = new WeakMap(); // a picture's bitmap -> it as drawn, by blur, brightness and size
 
   function pictureAt(picture, x, y, w, h) {
     if (!picture) return null;
@@ -717,6 +719,75 @@
     requestAnimationFrame(step);
   }
 
+  // ---- whether the letters read ----
+  let read = { d: null, board: null, said: null, asked: 0 };
+  /** The worst of the letters over the picture, null until it is measured (the tab is then drawn again). */
+  function legible() {
+    const d = history.current;
+    const board = boardDrawn();
+    if (read.d === d && read.board === board) return read.said;
+    clearTimeout(read.asked);
+    const mine = { d, board, said: null, asked: 0 };
+    const measure = () => {
+      if (history.current !== d || read !== mine) return;
+      // its pictures are still being read
+      if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
+      mine.said = measureLetters(d, board);
+      if (tab === 'background') refreshTab();
+    };
+    mine.asked = setTimeout(measure, 150);
+    read = mine;
+    return null;
+  }
+
+  /**
+   * The lowest contrast of the words on [board] with what is under them, in each version and both ways up: the theme
+   * drawn with its words and without, a word's pixels where the two differ, so that every fill, picture and veil counts.
+   */
+  function measureLetters(d, board) {
+    const themes = [d.xml, F.wordless(d.xml)].map((x) => E.readTheme(x, null, null).theme);
+    if (!themes[0] || !themes[1]) return null;
+    const m = measurerFor($('preview'), d.xml);
+    const vs = F.variants(d.xml);
+    let worst = null;
+    const tell = (ratio, key, dark, landscape) => { if (!worst || ratio < worst.ratio) worst = { ratio, key, dark, landscape, of: vs.length }; };
+    for (const v of vs) {
+      for (const landscape of [false, true]) {
+        const e = Object.assign({}, env, { dark: v === 'dark', landscape });
+        const j = M.envJson(E, e);
+        const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
+        const drawn = themes.map((t) => {
+          const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
+          const keys = E.buildScene(s, t, j, m.ok ? m.measurer : null);
+          const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
+          if (!keys.ok || !bar.ok) return null;
+          const c = document.createElement('canvas');
+          c.width = keys.scene.width;
+          c.height = keys.scene.height + above;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          const whole = pictureOf(above, { theme: t, scene: keys.scene, env: e });
+          const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
+          const at = (y, h) => { const p = pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
+          if (whole) g.drawImage(whole(), 0, 0);
+          E.paint(bar.scene, g, Object.assign({}, state, at(0, above)));
+          g.translate(0, above);
+          E.paint(keys.scene, g, Object.assign({}, state, at(above, keys.scene.height)));
+          return { keys: keys.scene.json().keys, w: c.width, px: g.getImageData(0, 0, c.width, c.height).data };
+        });
+        if (drawn.some((x) => !x)) return null;
+        const [a, b] = drawn;
+        const all = [{ box: [0, 0, a.w, above] }];
+        // the middle of a key: its word, not the marks in its corners
+        for (const k of a.keys) {
+          const [l, t, r, bt] = k.bounds;
+          if (k.kind !== 'space' && (k.role || (k.label && k.label.trim()))) all.push({ key: (k.role && KEY_NAME[k.role]) || k.label, box: [l + (r - l) * 0.2, above + t + (bt - t) * 0.3, r - (r - l) * 0.2, above + bt - (bt - t) * 0.12] });
+        }
+        for (const x of all) tell(M.wordContrast(a.px, b.px, a.w, x.box.map(Math.round)), x.key, v === 'dark', landscape);
+      }
+    }
+    return worst;
+  }
+
   function showProblems(list) {
     problems = list;
     const ul = $('problems');
@@ -903,9 +974,11 @@
 
   async function choosePicture() {
     const f = await pick($('image-input'));
-    if (!f) return null;
+    return f && pictureFrom(new Uint8Array(await f.arrayBuffer()));
+  }
+
+  async function pictureFrom(picked) {
     try {
-      const picked = new Uint8Array(await f.arrayBuffer());
       // decoded once, after pictureFile's header checks (never one too big)
       let bmp = null;
       const jpg = L.imageType(picked) === 'jpg';
@@ -960,14 +1033,13 @@
     env.dark = dark;
     fillEnvForm();
     let d = bg.setPicture(M.fromBuiltin(E, chosen ? chosen.value : 'material'), made);
-    const cut = made.cuts.portrait || { bytes: made.src };
-    const bmp = await createImageBitmap(new Blob([cut.bytes]));
-    d = colors.fromPictureAll(d, samplesOf(bmp), dark);
-    bmp.close();
+    const bmps = await Promise.all(Object.values(made.cuts).map((c) => createImageBitmap(new Blob([c.bytes]))));
+    d = colors.fromPictureAll(d, groundOf(bmps, 100), dark);
+    for (const bmp of bmps) bmp.close();
     startWith(() => d);
     tab = 'background';
     showTab();
-    toast('图片已做键盘背景：在「背景」里调裁切，「配色」里可以从图片取色');
+    toast('照片已垫在键盘下面，字的颜色和键底按它调好了');
   }
 
 
@@ -1039,6 +1111,33 @@
     limits: () => FORMAT.limits,
     goToLine,
     bitmap: (name) => assets.cuts[name] || null,
+    legible,
+    go: (id) => { tab = id; showTab(); preview(); $('edit').scrollTop = 0; },
+    /** The pixels a key may lie on in each version, both ways up, as dark as the picture is drawn; null until they are read. */
+    grounds: () => {
+      if (!theme || !sameFiles(assets.key, history.current.files)) return null;
+      const [light, dark] = [false, true].map((v) => {
+        const p = theme.info(v).picture;
+        return p ? groundOf([...new Set(Object.values(p.cuts || {}))].map((n) => assets.cuts[n]).filter(Boolean), p.brightness) : [];
+      });
+      return light.length || dark.length ? { light, dark } : null;
+    },
+    turnPicture: async (src) => {
+      const bytes = history.current.files[src];
+      const first = originals.get(L.contentId(bytes));
+      // from the picture as it was chosen each time: not a copy of a copy
+      const base = (first && first.base) || { bytes: first ? first.bytes : bytes, quarters: 0 };
+      const quarters = (base.quarters + 1) % 4;
+      try {
+        const turned = quarters ? await quarterTurned(base.bytes, quarters) : base.bytes;
+        const made = await pictureFrom(turned);
+        if (made) originals.get(L.contentId(made.src)).base = { bytes: base.bytes, quarters };
+        return made;
+      } catch (e) {
+        toast('这张图片转不了');
+        return null;
+      }
+    },
     iconGroups: () => BAR_ICONS.groups,
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
@@ -1060,13 +1159,27 @@
     // neither has any or one is still being read
     async pictureSamples() {
       if (!theme) return null;
-      const names = [false, true].map((dark) => theme.info(dark).picture).map((p) => p && ((p.cuts || {}).portrait || p.src));
-      const now = history.current.files;
-      if (names.some((n) => n && now[n] && assets.key?.[n] !== now[n]) || !names.some((n) => assets.cuts[n])) return null;
-      const [light, dark] = names.map((n) => (assets.cuts[n] ? samplesOf(assets.cuts[n]) : []));
-      return { light, dark };
+      return api.grounds();
     },
   };
+
+  const groundOf = (bmps, brightness) => bmps.flatMap(samplesOf).map((px) => px.map((c) => c * brightness / 100));
+
+  async function quarterTurned(bytes, quarters) {
+    const bmp = await createImageBitmap(new Blob([bytes]));
+    try {
+      const c = document.createElement('canvas');
+      [c.width, c.height] = quarters % 2 ? [bmp.height, bmp.width] : [bmp.width, bmp.height];
+      const g = c.getContext('2d');
+      g.translate(c.width / 2, c.height / 2);
+      g.rotate(quarters * Math.PI / 2);
+      g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+      const blob = await new Promise((ok) => (L.imageType(bytes) === 'jpg' ? c.toBlob(ok, 'image/jpeg', 0.95) : c.toBlob(ok, 'image/png')));
+      return new Uint8Array(await blob.arrayBuffer());
+    } finally {
+      bmp.close();
+    }
+  }
 
   function samplesOf(bmp) {
     const c = document.createElement('canvas');

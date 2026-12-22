@@ -109,3 +109,10 @@ dialog h2 { margin: 0; font-size: 16px; }
 .slider input[type="range"] { width: 160px; }
 .fold { border-top: 1px solid var(--line); margin-top: 8px; padding: 6px 0; }
 .fold > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
+/* whether the words read over the picture */
+.legible { border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.legible p { margin: 0; }
+.legible.good { border-color: #2e9e5b; }
+.legible.bad { border-color: #d33c3c; }
+.legible button { margin-top: 8px; }
+button.lead { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

@@ -624,6 +624,26 @@
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   }
 
+  /**
+   * How a word reads: the contrast of [a]'s pixels (RGBA, [width] wide) with [b]'s, the same drawn without the words, in
+   * [box], where they differ most (a letter's strokes, not its soft edges); the worst fifth of them, so that a letter
+   * half over a dark spot counts. 1 where nothing is seen of the word.
+   */
+  function wordContrast(a, b, width, [left, top, right, bottom]) {
+    const by = [];
+    let most = 0;
+    for (let y = top; y < bottom; y++) {
+      for (let x = left; x < right; x++) {
+        const i = (y * width + x) * 4;
+        const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+        if (d > 7) by.push([d, i]);
+        if (d > most) most = d;
+      }
+    }
+    const strokes = by.filter(([d]) => d >= most * 0.85).map(([, i]) => contrast([255, a[i], a[i + 1], a[i + 2]], [255, b[i], b[i + 1], b[i + 2]])).sort((x, y) => x - y);
+    return strokes.length ? strokes[Math.floor(strokes.length / 5)] : 1;
+  }
+
   /** What the app says of letters hard to read when it imports [theme]: by the colours alone, then as an iPhone has them, without the picture. */
   function faint(theme) {
     const { variants } = theme.info(false);
@@ -1125,7 +1145,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
