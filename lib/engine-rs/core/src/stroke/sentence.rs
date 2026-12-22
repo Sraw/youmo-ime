@@ -98,7 +98,7 @@ struct Position {
     joined: Vec<Sequence>,
 }
 
-/// What was made of a pattern's parts, kept from key to key: a key changes the last part alone.
+/// What was made of a pattern's parts, kept from key to key: a key changes one part alone, a pick takes the first.
 #[derive(Default)]
 pub struct Spans {
     parts: Vec<Vec<u16>>,
@@ -155,18 +155,30 @@ impl<S: WordScorer> StrokeFinder<'_, '_, '_, S> {
     /// Reads [parts], none empty, after the [previous] two words into [spans].
     pub(super) fn read(&self, spans: &mut Spans, parts: &[Vec<u16>], previous: (i32, i32)) {
         let user = self.user.stamp();
-        if (spans.user, spans.previous) != (user, previous) {
+        if spans.user != user {
             spans.positions.clear();
-            (spans.user, spans.previous) = (user, previous);
         }
         let same = spans.parts.iter().zip(parts).take_while(|(was, now)| was == now).count();
-        spans.sets.truncate(same);
-        spans.positions.truncate(same + 1);
+        let after = spans.parts[same..].iter().rev().zip(parts[same..].iter().rev());
+        let after = after.take_while(|(was, now)| was == now).count();
+        let (changed, was_changed) = (parts.len() - after, spans.parts.len() - after);
         let strokes = self.words.strokes();
-        spans.sets.extend(parts[same..].iter().map(|p| Rc::new(CharSet::of(strokes, p))));
-        spans.parts = parts.to_vec();
-        for to in spans.positions.len()..=parts.len() {
-            let fits: Vec<_> = (0..to).map(|from| self.fits(&parts[from..to], &spans.sets[from..to])).collect();
+        let sets = parts[same..changed].iter().map(|p| Rc::new(CharSet::of(strokes, p)));
+        spans.sets.splice(same..was_changed, sets);
+        // a run's words hang on its parts and the user's words alone, the sequences on all before them
+        let kept = if spans.previous == previous { same + 1 } else { 0 }.min(spans.positions.len());
+        let mut was = spans.positions.split_off(kept);
+        let mut read_before = |from: usize, to: usize| {
+            let moved =
+                |at: usize| if to <= same { Some(at) } else { (from >= changed).then(|| at - changed + was_changed) };
+            Some(std::mem::take(&mut was.get_mut(moved(to)? - kept)?.fits[moved(from)?]))
+        };
+        (spans.user, spans.previous, spans.parts) = (user, previous, parts.to_vec());
+        for to in kept..=parts.len() {
+            let fits = (0..to).map(|from| {
+                read_before(from, to).unwrap_or_else(|| self.fits(&parts[from..to], &spans.sets[from..to]))
+            });
+            let fits: Vec<_> = fits.collect();
             let joined = self.join(&spans.positions, &fits, 1, Vec::new());
             let sequences = if to == 0 {
                 vec![Sequence { score: 0.0, words: previous, from: 0, back: 0, fit: 0 }]
