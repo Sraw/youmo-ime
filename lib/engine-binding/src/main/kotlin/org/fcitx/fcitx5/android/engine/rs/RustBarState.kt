@@ -200,10 +200,14 @@ object RustBarRules {
 
     /**
      * [button] put [to] a place, before the [at]th shown there where given, else where the menu puts it; null where the
-     * bar's [room] cannot hold one more pinned, or the library did not load.
+     * bar's [room] cannot hold one more pinned, or the library did not load. [here]: those the keyboard shows now, of which
+     * some make way; none, all.
      */
-    fun toolbarMoved(stored: String, button: ToolbarButton, to: ToolbarConfig.Place, room: ToolbarConfig.Room, at: Int? = null): ToolbarConfig.Moved? =
-        KeyPolicyDoor.ask(53) { text(stored).number(button.ordinal).number(to.ordinal).number(at ?: -1).room(room) }?.moved()
+    @Suppress("LongParameterList")
+    fun toolbarMoved(
+        stored: String, button: ToolbarButton, to: ToolbarConfig.Place, room: ToolbarConfig.Room, at: Int? = null, here: List<ToolbarButton> = emptyList(),
+    ): ToolbarConfig.Moved? =
+        KeyPolicyDoor.ask(53) { text(stored).number(button.ordinal).number(to.ordinal).number(at ?: -1).room(room).buttons(here) }?.moved()
 
     /** [button] one to the left or the [right] among those beside it; null at the end. */
     fun toolbarStepped(stored: String, button: ToolbarButton, right: Boolean, room: ToolbarConfig.Room): ToolbarConfig.Moved? =
@@ -213,10 +217,10 @@ object RustBarRules {
     fun toolbarHeld(stored: String, button: ToolbarButton, open: Boolean, x: Float, room: ToolbarConfig.Room): Pair<ToolbarConfig.Place, Int>? =
         KeyPolicyDoor.ask(539) { text(stored).number(button.ordinal).flag(open).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
 
-    /** Null for ⋯ and 数字行, or where the library did not load. */
-    fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room): ToolbarConfig.Menu? =
-        KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal).room(room) }?.takeIf { it.flag() }?.run {
-            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(PLACES) { ToolbarConfig.Place.entries[number()] to flag() })
+    /** Null for 数字行, or where the library did not load; ⋯'s has no [ToolbarConfig.Place.Panel]. [here]: as [toolbarMoved]'s. */
+    fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room, here: List<ToolbarButton> = emptyList()): ToolbarConfig.Menu? =
+        KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal).room(room).buttons(here) }?.takeIf { it.flag() }?.run {
+            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(number()) { ToolbarConfig.Place.entries[number()] to flag() })
         }
 
     /** Whether a long press on [button] is the menu where [stored] has it, or (🌐 and the arrows pinned) its own. */
@@ -261,6 +265,4 @@ object RustBarRules {
     }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42
-
-    private val PLACES = ToolbarConfig.Place.entries.size
 }

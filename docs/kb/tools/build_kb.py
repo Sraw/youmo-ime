@@ -153,7 +153,7 @@ def schema_row(schema, key, im):
 
 
 def two_finger_defaults(stored):
-    """手势's five rows {key: default in the app's words} from the one setting they share: `on;up=none;down=toolbar;…`."""
+    """手势's five rows {key: default in the app's words} from the one setting they share: `on;up=none;down=panel;…`."""
     strings = dict(re.findall(r'<string name="(\w+)">([^<]*)</string>', open(STRINGS, encoding="utf-8").read()))
     on, *ways = stored.split(";")
     out = {"two_finger_on_row": "开" if on == "on" else "关"}

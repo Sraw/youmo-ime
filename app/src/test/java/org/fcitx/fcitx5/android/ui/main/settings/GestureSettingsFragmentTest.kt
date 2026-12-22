@@ -56,8 +56,8 @@ class GestureSettingsFragmentTest {
         st.open(SettingsRoute.Gestures)
         var picks = picker()
         // the default's group is open, it marked
-        assertEquals(st.s(R.string.shortcut_group_keyboard), picks.openTab())
-        assertEquals(listOf(label(KeyCommand.Toolbar)), picks.marked())
+        assertEquals(st.s(R.string.shortcut_group_panel), picks.openTab())
+        assertEquals(listOf(label(KeyCommand.Panel)), picks.marked())
         assertFalse(picks.none()!!.isChecked)
         picks.pick(KeyCommand.Tone1)
         assertFalse(picks.dialog.isShowing)
@@ -90,16 +90,16 @@ class GestureSettingsFragmentTest {
             assertEquals(commands.map(::label), picks.names())
             assertEquals(height, pages.height)
             assertTrue(picks.rows().all { it.height >= 48 * st.activity.resources.displayMetrics.density })
-            assertEquals(group.key, group == KeyCommand.Group.Keyboard, picks.tabs.getTabAt(i)!!.badge != null)
+            assertEquals(group.key, group == KeyCommand.Group.Panel, picks.tabs.getTabAt(i)!!.badge != null)
         }
         // one stop a row, a radio button said chosen or not; the tab says it has the chosen one
-        picks.open(st.s(R.string.shortcut_group_keyboard))
+        picks.open(st.s(R.string.shortcut_group_panel))
         val row = picks.rows().first { it.isChecked }.createAccessibilityNodeInfo()
         assertEquals(RadioButton::class.java.name to true, row.className to (row.isCheckable && row.isChecked))
         val tab = picks.tabs.getTabAt(picks.tabs.selectedTabPosition)!!.view.createAccessibilityNodeInfo()
         assertTrue(tab.isSelected)
-        assertEquals("its name and that", st.s(R.string.shortcut_group_has_chosen, st.s(R.string.shortcut_group_keyboard)), tab.contentDescription.toString())
-        assertTrue(st.s(R.string.shortcut_group_keyboard) in tab.contentDescription)
+        assertEquals("its name and that", st.s(R.string.shortcut_group_has_chosen, st.s(R.string.shortcut_group_panel)), tab.contentDescription.toString())
+        assertTrue(st.s(R.string.shortcut_group_panel) in tab.contentDescription)
     }
 
     @Test

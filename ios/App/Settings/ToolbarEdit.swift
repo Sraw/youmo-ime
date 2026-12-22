@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// 工具栏按钮's state: the stored list, what a held button would do, the undo. The places are the board crate's.
 final class ToolbarEdit: ObservableObject {
@@ -22,6 +22,14 @@ final class ToolbarEdit: ObservableObject {
     }
 
     static let button: Int32 = 44
+    static let empty = "拖一个进来"
+
+    /// Whether [words] have room on one line [width] wide on a bar; else they are not drawn at all.
+    static func whole(_ words: String, _ width: CGFloat, _ traits: UITraitCollection? = nil) -> Bool {
+        let font = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+        return (words as NSString).size(withAttributes: [.font: font]).width + 8 <= width
+    }
+
     static let hint = "按住拖到想放的地方，或点一下选位置"
     static let full = "两边满了，先拿一个下来"
 
@@ -163,8 +171,8 @@ final class ToolbarEdit: ObservableObject {
         case let .bar(open, x):
             to = barHeld(stored: stored, works: works, key: key, open: open, x: x, row: row, preferred: Self.button, menu: menuKey)
                 .map { ($0.place, Int32($0.at)) }
-        // let go in the panel it came out of, it was not moved
-        case .panel: to = all(page.panel) ? nil : ("panel", nil)
+        // let go in the panel it came out of, or ⋯ in its own, it was not moved
+        case .panel: to = key == "more" || all(page.panel) ? nil : ("panel", nil)
         case .hidden: to = all(page.hidden) ? nil : ("hidden", nil)
         case .nowhere: to = nil
         }
@@ -211,7 +219,7 @@ final class ToolbarEdit: ObservableObject {
     func said(_ key: String) -> String {
         let p = page
         let places: [(String, [BarButton])] = [
-            ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar.filter { $0.key != "more" }),
+            ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar),
             ("在面板里", p.panel), ("已隐藏", p.hidden),
         ]
         for (place, all) in places {

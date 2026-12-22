@@ -7,7 +7,7 @@ enum ToolbarWorks {
         ("keyboard", "键盘"), ("trad_simp", "简繁切换"), ("full_width", "全角"), ("punctuation", "中英文标点"), ("word_hint", "单词提示"),
         ("cursor_move", "文本编辑"), ("habits", "不用我的输入习惯"), ("clear_recent", "清掉最近"),
         ("cursor_left", "向左移动光标"), ("cursor_right", "向右移动光标"),
-        ("key_sound", "按键音"), ("vibration", "振动"), ("globe", "切换输入法"),
+        ("key_sound", "按键音"), ("vibration", "振动"), ("globe", "切换输入法"), ("more", "「更多」按钮"),
     ]
 
     /// Where a button goes, in the same words on the keyboard and on 工具栏按钮.

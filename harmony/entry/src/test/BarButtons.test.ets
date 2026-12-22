@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_NAMES, BAR_PLACES, barChoice, barMovedSaid, barSteppedSaid } from '../main/ets/common/BarButtons';
+import { BAR_NAMES, BAR_PLACES, barChoice, barMovedSaid, barSteppedSaid, barWordsFit } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
@@ -18,6 +18,19 @@ export default function barButtonsTest() {
       expect(barMovedSaid('theme', 'hidden', [])).assertEqual('主题藏起来了，在「工具栏按钮」设置里找回');
       expect(barMovedSaid('theme', 'hidden', [], true)).assertEqual('主题藏起来了');
       expect(barSteppedSaid('globe', false, [])).assertEqual('切换输入法往左挪了');
+    });
+
+    // @Uat("TB-394")
+    it('more_is_a_button_like_the_others', 0, () => {
+      expect(barMovedSaid('more', 'left', [])).assertEqual('「更多」按钮在左边了');
+    });
+
+    // @Uat("TB-390")
+    it('words_on_the_bar_are_whole_or_not_there', 0, () => {
+      const slot = 36;
+      const hint = 5 * 13;
+      expect([1, 2, 3, 9].map((free: number) => barWordsFit(hint, free * slot)).join(' ')).assertEqual('false false true true');
+      expect([1, 2, 3, 9].map((free: number) => barWordsFit(2 * hint, free * slot)).join(' ')).assertEqual('false false false true');
     });
 
     it('the_globe_has_a_name', 0, () => {

@@ -45,21 +45,22 @@ left, `-name` for one off the bar; after the list `+name` for one put in ⋯'s p
 neither mark it is in the panel where the platform's own panel has it, else hidden; `+` alone once the user has moved a button:
 from then on each has one place, till then the panel repeats its own that are on the bar. So what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
 button; a name this version does not know is kept in its section): the board crate's `toolbar::ToolbarConfig`
-parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
-offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end),
+parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ⋯ `more` is a button like the others but for its own panel, and a list without it has it last on the toolbar; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
+offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar,
 which at the left (after the menu key, or in its slot where 显示展开按钮, `internal.toolbarExpandButton`, is off and no screen reader
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `Layout::slots` (the board crate's `toolbar.rs`), again as its width
 changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
-between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
+between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`; never ⋯: past the last slot it takes that one), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
 (`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
 as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
-past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
-show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
-read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
-A long press on a button of the bar's or of the panel's (`KawaiiBarComponent.showButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
+past the toolbar's last stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
+show but ⋯ (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
+read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion); with ⋯ elsewhere or hidden too there is no menu key (`Layout.menu`) nor
+a swipe, and the 工具栏 command opens the panel.
+A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
 `ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
 chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so
 nobody locks himself out. Pinned 🌐 (the input method
@@ -67,7 +68,8 @@ picker) and the cursor arrows (their repeat) keep their own long press; on the t
 (`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
-menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
+menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListener.togglePanel`, two fingers down by default) opens
+⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is, and shuts it. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
 in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
 `stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
 a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
@@ -881,12 +883,15 @@ within 250ms, the first still (0.3 key widths) and holding no key, not drawing n
 keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the port told the way (`Port::two_finger`;
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
-`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `tone_1`–`tone_4`
+`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
+what is typed left (`CommonKeyActionListener.togglePanel`), and run over the panel shuts it, `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
 reads as one. The settings pages (`GestureSettingsFragment`, iOS `GestureSettingsView`, HarmonyOS `pages/Gestures`)
 offer `two_finger::offered` (all but 划动选择, of what the platform does) and write through `two_finger::with`.
+0.8.0's test packages had down = `toolbar`: a stored text of exactly that default reads as the default now, so
+`with` writes those ways, chosen since, with `;chosen` after them.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed

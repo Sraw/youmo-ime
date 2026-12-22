@@ -102,6 +102,25 @@ class ToolbarMoreUatTest {
     }
 
     @Test
+    @Uat("TB-394")
+    fun moreAtTheLeftWithNothingToOpenHasNoArrowBesideIt() {
+        prefs.set(internal.toolbarButtons, "-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,handwriting,voice,hide,|,more")
+        h.start()
+        assertFalse(has(R.string.toolbar_more) || has(R.string.expand_toolbar) || has(R.string.hide_toolbar))
+        h.tap(h.described(s(R.string.status_area)))
+        h.waitFor("⋯'s panel") { h.relayout(); panelOpen() }
+        backToKeyboard()
+        // the arrow stays an arrow where the toolbar has a button, and its panel is ⋯'s still
+        prefs.set(internal.toolbarButtons, "undo,|,emoji,handwriting,voice,hide,|,more")
+        h.relayout()
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.relayout()
+        assertTrue(has(R.string.undo) && has(R.string.status_area) && has(R.string.hide_toolbar))
+        h.tap(h.described(s(R.string.status_area)))
+        h.waitFor("⋯'s panel") { h.relayout(); panelOpen() }
+    }
+
+    @Test
     @Uat("TB-67")
     fun handwritingInMoresPanelIsGreyedAndLitAsOnTheBar() {
         prefs.set(internal.toolbarButtons, "undo,redo,cursor_move,clipboard,quick_input,handwriting,|,emoji,voice,hide")

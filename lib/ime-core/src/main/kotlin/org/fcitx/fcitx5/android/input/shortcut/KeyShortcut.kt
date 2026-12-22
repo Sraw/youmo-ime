@@ -55,6 +55,9 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
 
     /** Only by a swipe, selecting as the finger moves sideways; run any other way, nothing. */
     SwipeSelect("swipe_select", Group.Cursor),
+
+    /** ⋯'s tap, whatever the bar shows; the panel open, back to the keys. */
+    Panel("panel", Group.Panel),
     Clipboard("clipboard", Group.Panel),
     QuickInput("quick_input", Group.Panel),
     Emoji("emoji", Group.Panel),

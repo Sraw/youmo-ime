@@ -223,7 +223,7 @@ class ToolbarPageUatTest {
             listOf("往左挪", "往右挪", "放到左边，一直显示", "放到右边，一直显示", "展开后显示", "放回面板", "隐藏"),
             menu(ToolbarButton.Clipboard).map(::said),
         )
-        assertEquals("at the end", listOf(true, false), lines().take(2).map { it.isEnabled })
+        assertEquals("⋯ after it", listOf(true, true), lines().take(2).map { it.isEnabled })
         val ticked = lines().drop(2).filter { AccessibilityNodeInfo.obtain().apply(it::onInitializeAccessibilityNodeInfo).isChecked }
         assertEquals(listOf("展开后显示"), ticked.map(::said))
         lines()[0].performClick()
@@ -244,10 +244,77 @@ class ToolbarPageUatTest {
 
     @Test
     @Uat("TB-391")
-    fun theArrowAndTheDotsStay() = page {
-        rows[1].let { row -> (0 until row.childCount).map(row::getChildAt) }.first { "更多" in it.contentDescription?.toString().orEmpty() }.performClick()
+    fun theArrowStaysAndSaysSo() = page {
+        fixed(1).single().performClick()
         st.idle()
         says("固定在这里")
+    }
+
+    // the arrow, where the row has it
+    private fun Page.fixed(row: Int) = rows[row].let { r -> (0 until r.childCount).map(r::getChildAt) }
+        .filter { "固定在这里" in it.contentDescription?.toString().orEmpty() }
+
+    @Test
+    @Uat("TB-394")
+    fun moreGoesWhereAnyButtonDoesButItsOwnPanel() = page {
+        val more = ToolbarButton.More
+        assertEquals(
+            listOf("往左挪", "往右挪", "放到左边，一直显示", "放到右边，一直显示", "展开后显示", "隐藏"), menu(more).map(::said),
+        )
+        assertEquals("the last", listOf(true, false), lines().take(2).map { it.isEnabled })
+        lines()[0].performClick()
+        st.idle()
+        says("「更多」按钮往左挪了")
+        assertEquals(listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.CursorMove, more, ToolbarButton.Clipboard), now().toolbar)
+        ShadowDialog.getLatestDialog().dismiss()
+        click("撤销")
+        assertEquals("", stored.getValue())
+
+        drag(more, of(ToolbarButton.Floating))
+        assertEquals("not in its own panel: back where it was", "", stored.getValue())
+        drag(more, slot(0, 2))
+        assertEquals(listOf(more), now().left)
+        says("「更多」按钮在左边了")
+        choose(more, "放到右边")
+        assertEquals(more, now().pinned.first())
+        choose(more, "隐藏")
+        says("「更多」按钮藏起来了")
+        assertTrue(more in now().hidden)
+        assertEquals("its slot is another's", ToolbarButton.Globe, now().toolbar.last())
+        click("撤销")
+        assertEquals(more, now().pinned.first())
+        choose(more, "隐藏")
+        (st.page as ToolbarButtonsFragment).reset()
+        st.idle()
+        assertEquals(more, now().toolbar.last())
+    }
+
+    @Test
+    @Uat("TB-394")
+    fun moreMakesWayForNone() = page("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide") {
+        hold(ToolbarButton.Theme)
+        val (x, y) = slot(1, 2)
+        touch(MotionEvent.ACTION_MOVE, x, y)
+        says("放在这里，剪贴板会挪到面板")
+        touch(MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf(ToolbarButton.Undo, ToolbarButton.Theme, ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.More), now().toolbar)
+        assertEquals(listOf(ToolbarButton.Clipboard, ToolbarButton.Globe), now().overflow)
+    }
+
+    @Test
+    @Uat("TB-394")
+    fun withNothingToOpenThereIsNoArrow() = page("-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,hide,|,more,+,+undo") {
+        assertTrue(fixed(0).isEmpty() && fixed(1).isEmpty())
+        assertEquals("the left's have the arrow's slot", 0, editor.viewOf(ToolbarButton.More)!!.first.left)
+        drag(ToolbarButton.Undo, slot(1, 4))
+        assertEquals(listOf(ToolbarButton.Undo), now().toolbar)
+        assertEquals(1, fixed(0).size)
+        assertTrue(editor.viewOf(ToolbarButton.More)!!.first.left > 0)
+        drag(ToolbarButton.More, slot(1, 5))
+        choose(ToolbarButton.Undo, "隐藏")
+        assertEquals(listOf(ToolbarButton.More), now().toolbar)
+        assertTrue("alone, it is the arrow", fixed(0).isEmpty() && fixed(1).isEmpty())
+        assertEquals(0, editor.viewOf(ToolbarButton.More)!!.first.left)
     }
 
     @Test
@@ -303,7 +370,7 @@ class ToolbarPageUatTest {
     @Uat("TB-393")
     fun aScreenReaderIsToldWhereEachIs() = page {
         fun said(b: ToolbarButton) = editor.viewOf(b)!!.first.contentDescription.toString()
-        assertEquals("剪贴板，展开后显示，第 4 个，共 4 个", said(ToolbarButton.Clipboard))
+        assertEquals("剪贴板，展开后显示，第 4 个，共 5 个", said(ToolbarButton.Clipboard))
         assertEquals("表情，右边，第 1 个，共 4 个", said(ToolbarButton.Emoji))
         assertTrue(said(ToolbarButton.Globe), said(ToolbarButton.Globe).startsWith("切换输入法，在面板里，第 1 个"))
         val click = editor.viewOf(ToolbarButton.Theme)!!.first.createAccessibilityNodeInfo().actionList.single { it.id == AccessibilityNodeInfo.ACTION_CLICK }
@@ -327,6 +394,75 @@ class ToolbarPageUatTest {
         } finally {
             RuntimeEnvironment.setFontScale(before)
         }
+    }
+
+    // the open bar with [left] and [right] at its sides, nothing between but ⋯; whether the hint there is words or a slot
+    private fun hint(left: String, right: String): Boolean? {
+        prefs.set(expand, false)
+        var words: Boolean? = null
+        page("-globe,|,$right,|,$left") {
+            val label = KeyboardHarness.all(rows[1]).filterIsInstance<ToolbarRow.LabelView>().firstOrNull() ?: return@page
+            assertEquals("read out either way", "拖一个进来", label.text.toString())
+            assertEquals(1, label.maxLines)
+            words = label.whole
+            assertTrue(label.whole || label.slot != null)
+        }
+        return words
+    }
+
+    @Test
+    @Uat("TB-390")
+    fun theHintOnTheOpenBarIsWholeOrAnEmptySlot() {
+        val two = "emoji,voice,hide"
+        assertEquals("one slot free", false, hint("undo,redo,clipboard,theme", "handwriting,$two"))
+        assertEquals("two", false, hint("undo,redo,clipboard,theme", two))
+        assertEquals("all but ⋯ and ⌄", true, hint("", "hide"))
+        val before = RuntimeEnvironment.getFontScale()
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            assertEquals("three at the largest font", false, hint("undo,redo,clipboard", two))
+            assertEquals("a line taller than the bar", false, hint("", "hide"))
+        } finally {
+            RuntimeEnvironment.setFontScale(before)
+        }
+    }
+
+    // two lines may be few enough and still taller than the bar
+    @Test
+    @Uat("TB-390")
+    fun wordsTallerThanTheBarAreNotDrawnCut() {
+        val before = RuntimeEnvironment.getFontScale()
+        try {
+            for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+                RuntimeEnvironment.setFontScale(scale)
+                page("undo,redo,|,emoji,handwriting,voice,hide,|,theme") {
+                    hold(ToolbarButton.Undo)
+                    val (x, y) = slot(0, 2)
+                    touch(MotionEvent.ACTION_MOVE, x, y)
+                    val zones = KeyboardHarness.all(rows[0]).filterIsInstance<ToolbarRow.LabelView>().filter { it.isShown }.toList()
+                    assertEquals(listOf("放左边", "放右边"), zones.map { it.text.toString() })
+                    for (z in zones) assertTrue("$scale: ${z.layout.height} in ${z.height}", !z.whole || z.layout.height <= z.height)
+                    if (scale == 2f) assertFalse("two lines do not fit", zones.any { it.whole })
+                    touch(MotionEvent.ACTION_CANCEL, x, y)
+                }
+            }
+        } finally {
+            RuntimeEnvironment.setFontScale(before)
+        }
+    }
+
+    @Test
+    @Uat("TB-393")
+    @Config(qualifiers = "en-rUS-w360dp-h740dp-port-440dpi")
+    fun theMarkForLandscapeFitsItsCellInEnglish() = page {
+        val res = st.activity.resources
+        val cell = editor.viewOf(ToolbarButton.Globe)!!.first
+        val mark = KeyboardHarness.all(cell).filterIsInstance<TextView>().single { it.isShown && it.text.toString() == res.getString(R.string.toolbar_on_bar_landscape) }
+        fun wide(words: String) = mark.paint.measureText(words) + mark.paddingLeft + mark.paddingRight
+        val long = res.getString(R.string.toolbar_on_bar_landscape_said)
+        assertTrue("the measure tells", wide(long) > cell.width)
+        assertTrue("${wide(mark.text.toString())} in ${mark.width} of ${cell.width}", wide(mark.text.toString()) <= mark.width && mark.width <= cell.width)
+        assertTrue(cell.contentDescription.toString(), cell.contentDescription.endsWith(long))
     }
 
     @Test

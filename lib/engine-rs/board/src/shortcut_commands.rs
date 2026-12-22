@@ -151,6 +151,7 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::Undo
         | KeyCommand::Redo
         | KeyCommand::EditMenu
+        | KeyCommand::Panel
         | KeyCommand::Clipboard
         | KeyCommand::QuickInput
         | KeyCommand::Emoji

@@ -63,6 +63,7 @@ object SlotDefaults {
         "edit_menu" -> "cursor-move"
         // 🌐's own: a theme's globe drawn on the swipe that does its job
         "switch_input_method" -> "language"
+        "panel" -> "more"
         else -> command.replace('_', '-')
     }
 }

@@ -21,7 +21,7 @@ impl From<Button> for BarButton {
     }
 }
 
-/// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel; `panel`: all of it. `more_only`: the menu key is ⋯ itself.
+/// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel; `panel`: all of it. `more_only`: nothing to open, the menu key ⋯ itself or none.
 /// `menu`: the menu key has the first slot, `left` after it.
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarSlots {
@@ -36,7 +36,7 @@ pub struct BarSlots {
 }
 
 fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
-    |b| works.iter().any(|w| w == b.key())
+    |b| b == Button::More || works.iter().any(|w| w == b.key())
 }
 
 /// ⋯'s panel here has these unless put elsewhere, in this order: 快速输入 has no key nor swipe to it.
@@ -103,7 +103,7 @@ pub fn bar_press_menu(stored: String, key: String) -> bool {
     Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
 }
 
-/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it
+/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`), what has no slot on it
 /// (`overflow`), all of ⋯'s panel and the hidden, of the buttons this keyboard `works` with.
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarPage {
@@ -147,7 +147,7 @@ pub struct BarMenu {
     pub to_right: bool,
 }
 
-/// None for ⋯ and what is no button of the bar's.
+/// None for what is no button of the bar's.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_menu(
     stored: String,
@@ -175,11 +175,8 @@ pub struct BarMoved {
     pub displaced: Vec<String>,
 }
 
-impl From<Moved> for BarMoved {
-    fn from(m: Moved) -> Self {
-        let displaced = m.displaced.iter().map(|b| b.key().into()).collect();
-        BarMoved { stored: m.config.serialize(), displaced }
-    }
+fn barred(m: Moved, stored: &str) -> BarMoved {
+    BarMoved { stored: m.stored(stored), displaced: m.displaced.iter().map(|b| b.key().into()).collect() }
 }
 
 /// `key` put in `place`, there before the `at`th beside it, or with none where the menu puts it
@@ -200,7 +197,7 @@ pub fn bar_moved(
     let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
     let at = at.and_then(|at| usize::try_from(at).ok());
     let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
-    config(&stored).moved(button, to, at, room, has(&works)).map(BarMoved::from)
+    config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
 }
 
 /// `key` one to the left or the `right` on the settings page's bar; none at the end.
@@ -215,7 +212,7 @@ pub fn bar_stepped(
     menu: bool,
 ) -> Option<BarMoved> {
     let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
-    config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(BarMoved::from)
+    config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(|m| barred(m, &stored))
 }
 
 /// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one).
@@ -359,6 +356,8 @@ mod tests {
         assert_eq!(of(&page(&put(&away, "theme", "panel")).panel), ["theme"]);
         let stepped = bar_stepped(away, works.clone(), "undo".into(), true, 393, 44, true).unwrap();
         assert_eq!(of(&page(&stepped.stored).toolbar), ["clipboard", "undo", "globe", "more"]);
-        assert!(bar_stepped(stepped.stored, works.clone(), "globe".into(), true, 393, 44, true).is_none());
+        let past = bar_stepped(stepped.stored, works.clone(), "globe".into(), true, 393, 44, true).unwrap();
+        assert_eq!(of(&page(&past.stored).toolbar), ["clipboard", "undo", "more", "globe"], "past ⋯ too");
+        assert!(bar_stepped(past.stored, works.clone(), "globe".into(), true, 393, 44, true).is_none(), "the last");
     }
 }

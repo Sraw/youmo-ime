@@ -215,7 +215,7 @@ class ToolbarPlaceMenu(
             else -> null
         }?.let(context::getString)
         note?.let { addView(text(it, NOTE_SP, android.R.attr.textColorSecondary), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) }) }
-        contentDescription = listOfNotNull(name.text, note).joinToString("，")
+        contentDescription = note?.let { context.getString(R.string.toolbar_said_with, name.text, it) } ?: name.text
         isEnabled = fits
         alpha = if (fits) 1f else OFF
         accessibilityDelegate = object : View.AccessibilityDelegate() {

@@ -41,6 +41,17 @@ final class ToolbarEditTests: XCTestCase {
     }
 
     // @Uat("TB-390")
+    func testTheHintOnTheOpenBarIsWholeOrNotDrawn() {
+        let cell: CGFloat = 43
+        func whole(_ size: UIContentSizeCategory) -> [Bool] {
+            let traits = UITraitCollection(preferredContentSizeCategory: size)
+            return [1, 2, 8].map { ToolbarEdit.whole(ToolbarEdit.empty, $0 * cell, traits) }
+        }
+        XCTAssertEqual(whole(.large), [false, true, true])
+        XCTAssertEqual(whole(.accessibilityExtraExtraExtraLarge), [false, false, true])
+    }
+
+    // @Uat("TB-390")
     func testADragThatEndsNowherePutsItBack() {
         let e = page()
         e.lift("quick_input")
@@ -70,6 +81,29 @@ final class ToolbarEditTests: XCTestCase {
         let first = keys(page().before.toolbar)
         e.step(first[0], right: true)
         XCTAssertEqual(keys(e.before.toolbar).prefix(2), [first[1], first[0]])
+    }
+
+    // @Uat("TB-394")
+    func testMoreGoesWhereAnyButtonDoesButItsOwnPanel() throws {
+        let e = page()
+        XCTAssertEqual(try XCTUnwrap(e.menu("more")).places.map(\.place), ["left", "right", "toolbar", "hidden"])
+        e.lift("more")
+        e.hold(over: .panel)
+        XCTAssertEqual(e.line, "松手放回原处")
+        e.dropped()
+        XCTAssertEqual(stored, "")
+        e.lift("more")
+        e.hold(over: .bar(open: false, x: 0.2))
+        e.dropped()
+        XCTAssertEqual(e.line, "「更多」按钮在左边了")
+        XCTAssertEqual(keys(e.before.left), ["more"])
+        e.choose("more", "hidden")
+        XCTAssertEqual(e.line, "「更多」按钮藏起来了")
+        XCTAssertTrue(keys(e.before.hidden).contains("more"))
+        e.undo()
+        XCTAssertEqual(keys(e.before.left), ["more"])
+        e.reset()
+        XCTAssertEqual(keys(e.before.toolbar).last, "more")
     }
 
     // @Uat("TB-392")
