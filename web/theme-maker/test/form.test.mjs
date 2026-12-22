@@ -949,7 +949,7 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   const words = (message) => globalThis.YoumoPanels.said.tidy([{ level: 'error', line: 0, message }], x)[0].message;
   for (const m of ['a.mp3: over 256 KB', 'a.wav: no data chunk', 'a.ogg: Ogg Opus is not taken: Ogg Vorbis, WAV or MP3', 'a.mp3: over 2000 ms long (3100 ms)', 'a.png: not .ogg, .wav or .mp3',
     'a.mp3: its extension and its content differ (it is wav)', 'a.wav: 6 channels: 1 or 2 taken', 'a.wav: 96000 Hz: 8000–48000 Hz taken', '<pet> left out: the state idle is given twice', '<pet> left out: over 256 frames in all',
-    "tint= is a PNG's or WebP's: an SVG is drawn in icon-color"]) assert.doesNotMatch(words(m).replace(/\b(a\.\w+|OGG|Vorbis|Opus|WAV|MP3|PNG|WebP|SVG|KB|Hz|tint)\b/gi, ''), /[A-Za-z]{3,}/, m + ' → ' + words(m));
+    "tint= is a PNG's or WebP's: an SVG is drawn in icon-color"]) assert.doesNotMatch(words(m).replace(/\b(a\.\w+|OGG|Vorbis|Opus|WAV|MP3|PNG|WebP|SVG|KB|Hz|tint|App)\b/gi, ''), /[A-Za-z]{3,}/, m + ' → ' + words(m));
   one(add('<style select="key" raduis="4dp"/>'), /「raduis」.*拼错/);
   one(add('<style select="kye" radius="4dp"/>'), /「kye」/);
   one(add('<style select="key"/>'), /什么也没设/);

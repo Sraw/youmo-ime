@@ -688,7 +688,7 @@
     if (lined && lined.length) {
       ctx.save();
       // white under the blue: seen on any key and any picture
-      for (const [color, width] of [['#ffffff', 3.5], ['#1f5fd0', 2]]) {
+      for (const [color, width] of [['#ffffff', 3.5], ['#3b6fd8', 2]]) {
         ctx.strokeStyle = color;
         ctx.lineWidth = width * env.density;
         for (const k of scene.json().keys) {
@@ -1154,25 +1154,47 @@
     return { bytes: made.bytes, type: made.type, rect };
   }
 
+  // the photo picked in 新建, and the theme made of it as its choices there have it
+  let photo = null;
   async function fromImage() {
-    // before the picture is chosen, not after
-    if (newName(NEW_NAME) == null) return;
-    const chosen = document.querySelector('input[name="image-base"]:checked');
     const made = await choosePicture();
     if (!made) return;
+    photo = made;
+    await drawPhoto();
+  }
+
+  async function drawPhoto() {
+    if (!photo) return;
+    const made = photo;
+    const dark = darkPhoto();
+    const doc = await photoDoc(made, dark);
+    // another picked while this one was being made
+    if (made !== photo || dark !== darkPhoto()) return;
+    const start = { id: 'photo', make: () => doc, done: () => {
+      env.dark = dark;
+      fillEnvForm();
+      tab = 'background';
+      toast('照片已垫在键盘下面，字的颜色和键底按它调好了');
+    } };
+    $('photo').hidden = false;
+    $('photo').replaceChildren();
+    $('photo').onclick = () => choose(start);
+    card($('photo'), '你的照片', () => doc);
+    drawCards();
+    $('from-image').textContent = '换一张照片…';
+    choose(start);
+  }
+
+  const darkPhoto = () => document.querySelector('input[name="image-tone"]:checked').value === 'dark';
+  async function photoDoc(made, dark) {
+    const chosen = document.querySelector('input[name="image-base"]:checked');
     const bg = PANELS.find((p) => p.id === 'background').ops;
     const colors = PANELS.find((p) => p.id === 'colors').ops;
-    const dark = !!(document.querySelector('input[name="image-tone"]:checked') || {}).value?.startsWith('dark');
-    env.dark = dark;
-    fillEnvForm();
     let d = bg.setPicture(M.fromBuiltin(E, chosen ? chosen.value : 'material'), made);
     const bmps = await Promise.all(Object.values(made.cuts).map((c) => createImageBitmap(new Blob([c.bytes]))));
     d = colors.fromPictureAll(d, groundOf(bmps, 100), dark);
     for (const bmp of bmps) bmp.close();
-    startWith(() => d);
-    tab = 'background';
-    showTab();
-    toast('照片已垫在键盘下面，字的颜色和键底按它调好了');
+    return d;
   }
 
 
@@ -1482,15 +1504,23 @@
     return null;
   }
 
-  /** Starts on [make]'s document, named as 新建 asks. */
-  function startWith(make, fallback = NEW_NAME) {
-    const name = newName(fallback);
-    if (name == null) return false;
-    const d = make();
+  // what 新建 will start from: `{id, make, name?, done?}`, [done] once it is the page's
+  let chosen = null;
+  function choose(it) {
+    chosen = it;
+    for (const b of document.querySelectorAll('#new-panel .shot')) b.setAttribute('aria-pressed', String((b.dataset.start || b.id) === it.id));
+    $('new-name').placeholder = it.name || NEW_NAME;
+  }
+
+  function makeNew() {
+    const name = newName(chosen.name || NEW_NAME);
+    if (name == null) return;
+    const d = chosen.make();
+    if (chosen.done) chosen.done();
     set(M.doc(M.withName(d.xml, name), d.files, d.layouts), { other: true });
     $('new-panel').close();
     $('new-name').value = '';
-    return true;
+    showTab();
   }
 
   const cards = [];
@@ -1546,6 +1576,7 @@
       r.name = 'image-base';
       r.value = id;
       r.checked = id === 'material';
+      r.addEventListener('change', drawPhoto);
       label.append(r, ' ' + (THEME_LABEL[id] || id));
       $('image-base').append(label);
     }
@@ -1554,9 +1585,9 @@
       b.type = 'button';
       card(b, ex.label, () => M.exampleDoc(ex));
       b.title = ex.note;
-      b.addEventListener('click', () => {
-        if (startWith(() => M.exampleDoc(ex), M.themeName(ex.xml)) && Object.keys(ex.layouts).length) toast('带自定义布局：' + Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、') + '，保存时原样保留');
-      });
+      const own = Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、');
+      b.dataset.start = 'example ' + M.themeName(ex.xml);
+      b.addEventListener('click', () => choose({ id: b.dataset.start, make: () => M.exampleDoc(ex), name: M.themeName(ex.xml), done: () => own && toast('带自定义布局：' + own + '，保存时原样保留') }));
       $('examples').append(b);
     }
     $('help-button').addEventListener('click', () => $('help-panel').showModal());
@@ -1564,9 +1595,13 @@
       const b = document.createElement('button');
       b.type = 'button';
       card(b, THEME_LABEL[id] || id, () => M.fromBuiltin(E, id));
-      b.addEventListener('click', () => startWith(() => M.fromBuiltin(E, id)));
+      b.dataset.start = id;
+      b.addEventListener('click', () => choose({ id, make: () => M.fromBuiltin(E, id) }));
       $('builtins').append(b);
     }
+    for (const r of document.querySelectorAll('input[name="image-tone"]')) r.addEventListener('change', drawPhoto);
+    choose({ id: 'material', make: () => M.fromBuiltin(E, 'material') });
+    $('new-make').addEventListener('click', (e) => { e.preventDefault(); makeNew(); });
     drawCards();
     for (const p of PANELS) {
       const el = document.createElement('div');
@@ -1587,7 +1622,7 @@
     $('fold').addEventListener('click', () => {
       const folded = $('preview-area').classList.toggle('folded');
       $('fold').setAttribute('aria-expanded', String(!folded));
-      $('fold').textContent = folded ? '展开预览' : '收起';
+      $('fold').textContent = folded ? '展开预览' : '收起预览';
     });
     const choosing = (on) => { $('preview-area').classList.toggle('choosing', on); $('board-now').setAttribute('aria-expanded', String(on)); };
     $('board-now').addEventListener('click', () => choosing($('board-now').getAttribute('aria-expanded') !== 'true'));

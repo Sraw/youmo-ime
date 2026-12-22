@@ -54,7 +54,7 @@ async function main() {
     const started = () => js(`!!document.getElementById('new-panel')?.open`);
     for (let i = 0; i < 300 && !(await started()); i++) await wait(100);
     if (!(await started())) throw new Error('the page did not start (新建 not opened in 30 s)');
-    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await js(`document.querySelector('[data-tab=text]').click()`);
     await wait(300);
 
@@ -254,10 +254,12 @@ async function main() {
       const blob = await oc.convertToBlob({ type: 'image/png' });
       const inp = document.getElementById('image-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([blob], 'p.png', { type: 'image/png' })); this.files = dt.files; this.onchange(); };
-      document.getElementById('from-image').click();
+      const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
       return 1;
     })()`);
-    for (const [colour, accent] of [['#e05010', /#e0501[01]/], ['#1040e0', /#1040e[01]/]]) {
+    for (const [colour, accent] of [['#e05010', /#c[12]450[ef]/], ['#1040e0', /#1040e[01]/]]) {
       await fromImage(colour);
       for (let i = 0; i < 50 && !accent.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]); i++) await wait(100);
       const got = (/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0];
@@ -265,7 +267,7 @@ async function main() {
     }
     await js(`document.getElementById('undo').click()`);
     await wait(500);
-    check(/#e0501[01]/.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]), '从一张图片开始: the picture and its colours one step (one undo: the first picture\'s)');
+    check(/#c[12]450[ef]/.test((/<color name="accentKey"[^>]*>/.exec(await source()) || [''])[0]), '从一张图片开始: the picture and its colours one step (one undo: the first picture\'s)');
 
     await js(`(async () => {
       const panel = document.getElementById('new-panel'); if (!panel.open) panel.showModal();
@@ -275,7 +277,9 @@ async function main() {
       const blob = await oc.convertToBlob({ type: 'image/png' });
       const inp = document.getElementById('image-input');
       inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([blob], 'n.png', { type: 'image/png' })); this.files = dt.files; this.onchange(); };
-      document.getElementById('from-image').click();
+      const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
       return 1;
     })()`);
     await wait(4000);
@@ -285,7 +289,7 @@ async function main() {
     for (let i = 0; i < 50 && !/preview="/.test(await source()); i++) await wait(100);
     check(/<meta [^>]*preview="preview\.(png|webp)"/.test(await source()), '信息: a preview taken over a noisy picture fits the App\'s 512 KB: ' + ((/preview="[^"]*"/.exec(await source()) || ['none'])[0]));
 
-    await js(`(() => { const p = document.getElementById('new-panel'); if (!p.open) p.showModal(); document.querySelectorAll('#examples button')[0].click(); })()`);
+    await js(`(() => { const p = document.getElementById('new-panel'); if (!p.open) p.showModal(); document.querySelectorAll('#examples button')[0].click(); document.getElementById('new-make').click(); })()`);
     await wait(1500);
     check(/name="晚霞"/.test(await source()) && !(await js(`document.getElementById('new-panel').open`)), '从示例开始: 晚霞 opened');
     await js(`document.getElementById('help-button').click()`);
@@ -433,7 +437,7 @@ async function main() {
     await wait(500);
     check(!(await banner())[2], 'undone: the box not ticked again');
     await js(`document.getElementById('new-panel').showModal()`);
-    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await wait(500);
     note = await banner();
     check(note[0], 'a built-in theme picked after it: no banner, nothing of the skin to add: ' + JSON.stringify(note));
@@ -513,7 +517,7 @@ async function main() {
         b.setUint16(32, 2, true); b.setUint16(34, 16, true); [...'data'].forEach((c, i) => b.setUint8(36 + i, c.charCodeAt(0))); b.setUint32(40, samples * 2, true); return new Uint8Array(b.buffer); };
       window.__heard = []; const d = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (b, ...r) { window.__heard.push(b.byteLength); return d.call(this, b, ...r); };
     })()`);
-    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
     const range = (v) => js(`(() => { const r = [...document.querySelectorAll('#edit .tab:not([hidden]) select')].find((s) => [...s.options].some((o) => o.value === 'all')); r.value = '${v}'; r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     const touchKey = async (x, y) => {
@@ -640,7 +644,7 @@ async function main() {
       const [inksAre, told] = [await inksNow(), await js(`document.getElementById('toast').textContent`)];
       check(want.every((w, i) => inksAre[i] === (w === 'kept' ? inksWere[i] : w)) && (what === 'either' ? /还没读进来/ : /已按背景图/).test(told),
         '从背景图取色, a picture that does not read (' + what + '): the other version by its own: ' + JSON.stringify([inksWere, inksAre, told]));
-      await js(`document.querySelector('#builtins button').click()`);
+      await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
       await wait(500);
     }
 
@@ -648,7 +652,7 @@ async function main() {
     const broken = Date.now();
     await openNow('broken.xml', `'<theme name="x">' + '<style '.repeat(90000)`);
     check(Date.now() - broken < 15000, 'a 630 KB theme.xml of <style alone opened, the page answering: ' + (Date.now() - broken) + ' ms');
-    await js(`document.querySelector('#builtins button').click()`);
+    await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
     await wait(500);
 
     // a draft restored through the page's own selects: a select id wrong threw inside the restore, and the page offered

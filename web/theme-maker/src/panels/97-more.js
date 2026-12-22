@@ -38,7 +38,7 @@
       row('名字', panels.nameField(api)),
       h('p', { className: 'muted', textContent: '手机上有同名的主题时，导入会把它换掉：做第二个时换个名字。' }),
       h('p', { className: 'legible ' + (errors ? 'bad' : 'good'), textContent: errors ? '有 ' + errors + ' 个错误，App 导入不了：先按「问题」里写的改好。' : '没有错误，可以保存。' }),
-      h('p', {}, h('button', { type: 'button', className: 'lead', textContent: '保存 .theme', on: { click: () => api.save() } })),
+      h('p', {}, h('button', { type: 'button', className: 'primary', textContent: '保存 .theme', on: { click: () => api.save() } })),
       h('h3', { textContent: '怎么放到手机上' }),
       api.ways(),
     );

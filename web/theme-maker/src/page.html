@@ -10,21 +10,48 @@
 <title>幽默输入法 · 主题制作</title>
 <style>
 {{css}}
-/* this page's own: five tabs, along the bottom on a phone, over the editing on a computer; the preview folds away on a phone */
-:root { --bg: #eef1f5; --accent: #1f5fd0; --soft: #edf0f5; }
-@media (prefers-color-scheme: dark) { :root { --bg: #15171a; --accent: #8fb2ff; --soft: #2a2e34; } }
-button { border-radius: 8px; }
-#top button, .scope button { background: var(--soft); border-color: transparent; }
-#top button.name, #top .menu button { background: none; }
+/* this page's own: five tabs, over the editing on a computer; the preview folds away on a phone */
+#top button.name { background: none; padding: 4px 6px; }
+.crop-canvas { max-width: 100%; touch-action: none; display: block; }
+/* the pet preview: device pixels from the canvas's whole-number blocks without the browser smoothing them again */
+.pet-preview { width: 96px; height: 96px; image-rendering: pixelated; }
+.ways { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ways li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.ways li[hidden] { display: none; }
+.ways b { display: block; }
+.ways .here { border-color: var(--accent); }
+/* which keys a change goes to */
+.scope { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.scope button { padding: 7px 12px; }
+.scope button[aria-expanded="true"] { border-color: var(--accent); }
+.when { margin: 2px 0 6px; color: var(--warn); font-size: 13px; }
+.more-scope { border-left: 2px solid var(--line); padding-left: 8px; margin-bottom: 6px; }
+.more-scope[hidden] { display: none; }
+.swatch { width: 32px; height: 26px; border: 1px solid var(--line); border-radius: 4px; flex: none; background: linear-gradient(var(--c, transparent), var(--c, transparent)), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.slider { display: inline-flex; align-items: center; gap: 8px; }
+.slider input[type="range"] { width: 160px; }
+.fold { border-top: 1px solid var(--line); margin-top: 8px; padding: 6px 0; }
+.fold > summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 4px 0; }
+/* whether the words read over the picture */
+.legible { border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.legible p { margin: 0; }
+.legible.good { border-color: #2e9e5b; }
+.legible.bad { border-color: #d33c3c; }
+.legible button { margin-top: 8px; }
+/* a problem: what is wrong, and beside it its line of the source */
+#problems button { border: 0; background: none; padding: 4px 0; min-height: 0; text-align: left; font-size: 13px; color: inherit; }
+#problems button.said { text-decoration: underline; text-underline-offset: 3px; }
+#problems button.link { color: var(--accent); margin-left: 12px; font-size: 12px; }
+#problems li { cursor: default; }
+.row.spotted { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.color input[type="color"].unset { opacity: .3; }
+.color .follows { flex-basis: 100%; font-size: 12px; }
 .pick-row button { background: var(--panel); }
 h2:focus { outline: none; }
-#top button.lead, .scope button.lead, #top button[aria-pressed="true"], .scope button[aria-pressed="true"], .pick-row button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 :focus-visible:not(h2) { outline: 2px solid var(--accent); outline-offset: 2px; }
 #edit { padding: 12px 16px 24px; background: var(--panel); }
 #edit .tab { max-width: 720px; }
-#tabs { margin: 0; gap: 0; background: var(--panel); }
-#tabs button { flex: 1; border: 0; border-radius: 0; background: none; color: var(--muted); min-height: 48px; padding: 0 4px; }
-#tabs button[aria-selected="true"] { color: var(--accent); font-weight: 700; box-shadow: inset 0 var(--edge, 3px) var(--accent); }
+#tabs { margin: 0; background: var(--panel); }
 #sub { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 #sub[hidden] { display: none; }
 #sub h2 { margin: 0; font-size: 16px; }
@@ -46,13 +73,10 @@ h2:focus { outline: none; }
 .icons .row > * { order: 2; }
 .icons .row > .icon-thumb { order: 0; }
 .icons .row > .muted { flex: 1; }
-/* 新建: what each start looks like */
-#new-panel { width: min(680px, 94vw); max-width: none; }
-#new-panel .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 #new-panel h3 { margin: 6px 0 0; font-size: 14px; }
-.shot { display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--soft); border-color: transparent; }
-.shot canvas { width: 100%; border-radius: 5px; background: var(--line); }
-.shot:hover { border-color: var(--accent); }
+.shot canvas { background: var(--line); }
+.shot[hidden] { display: none !important; }
+#new-panel .cards:has(> [hidden]) { display: none; }
 @media (max-width: 899px) {
   #main { grid-template-rows: auto minmax(0, 1fr) auto auto; }
   #edit { grid-row: 2; }
@@ -69,7 +93,7 @@ h2:focus { outline: none; }
   #board-now, #fold { display: block; }
   .pick-row { width: 100%; margin-top: auto; }
   .pick-row #fold { margin-left: auto; }
-  #tabs { border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #tabs { gap: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   #problems-area.none { display: none; }
   #problems-area > summary { min-height: 40px; padding: 10px 0; }
   #top { flex-wrap: nowrap; }
@@ -77,10 +101,8 @@ h2:focus { outline: none; }
   .menu { min-width: 180px; }
   .menu :is(button, .link) { font-size: 15px; padding: 8px 12px; }
   .menu .link { display: flex; align-items: center; color: inherit; text-decoration: none; }
-  /* a finger's width */
-  button, select, .menu .link, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { min-height: 40px; }
+  .menu .link { min-height: 40px; }
   input[type="range"] { min-height: 32px; }
-  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
   .color input[type="color"], .swatch { width: 44px; height: 40px; }
   .row { padding: 5px 0; }
   .fold > summary { min-height: 40px; padding: 10px 0; }
@@ -89,7 +111,7 @@ h2:focus { outline: none; }
 @media (min-width: 900px) {
   #main { grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   #preview-area { grid-row: 1 / 3; }
-  #tabs { grid-row: 1; grid-column: 2; border-bottom: 1px solid var(--line); --edge: -3px; }
+  #tabs { grid-row: 1; grid-column: 2; padding: 8px 16px; border-bottom: 1px solid var(--line); }
   #edit { grid-row: 2; }
   #problems-area { grid-row: 3; }
   .menu .narrow { display: none; }
@@ -119,7 +141,7 @@ h2:focus { outline: none; }
   <button id="env" title="预览用的设备、横竖屏、输入法">环境</button>
   <button id="help-button">帮助</button>
   <a class="link" href="layout/">键盘布局</a>
-  <button id="save" class="lead" title="Ctrl+S">保存</button>
+  <button id="save" class="primary" title="Ctrl+S">保存</button>
 </header>
 <div id="skin-note" class="skin-note" role="status" hidden>
   <p id="skin-head">从别的输入法的皮肤转换而来。以下没有转过来：</p>
@@ -138,7 +160,7 @@ h2:focus { outline: none; }
       <span id="picked" class="muted"></span>
       <span id="showing" class="muted"></span>
       <button id="add-pick" aria-pressed="false" title="开着时点键是加选或取消（电脑上也可以按住 Shift 点）">加选</button>
-      <button id="fold" aria-expanded="true">收起</button>
+      <button id="fold" aria-expanded="true">收起预览</button>
     </div>
   </section>
   <nav id="tabs" role="tablist">
@@ -184,7 +206,8 @@ h2:focus { outline: none; }
     <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
     <p class="muted">做第二个时换个名字：手机上有同名的主题，导入会把它换掉。</p>
     <h3>用一张照片</h3>
-    <button type="button" id="from-image" class="lead">选照片…</button>
+    <div class="cards"><button type="button" id="photo" aria-pressed="false" hidden></button></div>
+    <button type="button" id="from-image">选照片…</button>
     <p class="muted">照片垫在键盘下面，颜色按它调好。在安卓和鸿蒙上显示；iPhone 键盘不显示背景图，只用颜色和按键样子。</p>
     <details class="fold">
       <summary>按键照哪个主题的样子、浅色还是深色</summary>
@@ -197,7 +220,7 @@ h2:focus { outline: none; }
     <div id="builtins" class="cards"></div>
     <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）</p>
     <p>用 AI 做主题：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">下载给 AI 的技能包</a>（zip），装进 Claude 等能用 Skill 的 AI，或在对话里发给它，再说想要什么样的键盘；做好的 .theme 可以在这里打开接着改。</p>
-    <button value="cancel">取消</button>
+    <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
 <dialog id="export-panel">
@@ -225,8 +248,8 @@ h2:focus { outline: none; }
   <form method="dialog">
     <h2>怎么做一个主题</h2>
     <ol>
-      <li>「文件 › 新建」：从一张照片、示例或内置主题开始，或者打开一个 .theme 文件（4.0、3.0、2.1 都行）；别的输入法的皮肤（百度、讯飞、搜狗手机版、FlorisBoard、同文）也能打开，转成主题再改。文件也可以直接拖进页面。</li>
-      <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「环境」换设备、横竖屏。手机上点「26 键」换键盘，点「收起」把预览收成一条。</li>
+      <li>「文件 › 新建」：选一张照片、一个示例或内置主题，点「新建」；或者打开一个 .theme 文件（4.0、3.0、2.1 都行）；别的输入法的皮肤（百度、讯飞、搜狗手机版、FlorisBoard、同文）也能打开，转成主题再改。文件也可以直接拖进页面。</li>
+      <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「环境」换设备、横竖屏。手机上点「26 键」换键盘，点「收起预览」把预览收成一条。</li>
       <li>「颜色」「背景」「按键」三页改得最多；字和图标、候选栏、弹出、面板和窗口、尺寸、动效、按键音、宠物、名字和作者在「更多」里；「更多 › 源码」是 theme.xml 全文。</li>
       <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。</li>
       <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）。</li>

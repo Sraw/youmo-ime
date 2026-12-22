@@ -250,8 +250,9 @@
     el.append(
       h('p', {}, h('b', { textContent: '点键盘上要变成和「' + api.keyName(from) + '」一样的键' })),
       h('p', { className: 'muted', textContent: to.length ? '选了 ' + to.length + ' 个：' + names + '。再点一下去掉。' : '还没选。这些键原来单独设的样子会换掉。' }),
+      h('p', { className: 'muted', textContent: '平铺的键盘上键本来没有底色，复制过的键在那里会露出一块底色。' }),
       h('div', { className: 'scope' },
-        h('button', { type: 'button', className: 'lead', textContent: '完成', disabled: !to.length, on: { click: () => {
+        h('button', { type: 'button', className: 'primary', textContent: '完成', disabled: !to.length, on: { click: () => {
           // not [to]: the button may be one drawn before the last key was tapped
           // plain: another scene's look would be set for every one
           const env = api.envJson(Object.assign({}, api.env(), { landscape: false, form: 'normal' }));
