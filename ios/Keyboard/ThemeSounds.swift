@@ -1,77 +1,140 @@
 import AVFoundation
 
-/// The theme's key sounds (Android's ThemeSounds): loaded at the first press that wants them, anew when the theme
-/// changes. Which sound a press plays is the engine's (keySound); one not loaded plays the keyboard's click.
+/// The theme's key sounds (Android's ThemeSounds): loaded as the keyboard draws a theme whose sounds are wanted, off the
+/// main thread, each file once. Which sound a press plays is the engine's (keySound); one not loaded plays the
+/// keyboard's click.
 final class ThemeSounds {
     // presses faster than a sound lasts each start one of their own, as Android's pool of 4 streams
     private static let streams = 4
-    private var theme: ObjectIdentifier?
-    private var read: () -> [ThemeSound] = { [] }
-    private var sounds: [ThemeSound]?
+    // a player that has played keeps about 0.25 MB, one never prepared next to none: past these the least recent is made anew
+    private static let warm = 16
+    private static let loader = DispatchQueue(label: "youmo.theme-sounds", qos: .userInitiated)
+    // the loader's own
+    private static var sessionSet = false
+    private var theme: AnyObject?
+    private var list: () -> () -> [File] = { { [] } }
+    // the theme's files are loaded, or loading
+    private var asked = false
+    // counted per ask and letting go: a load begun before the last of them is dropped
+    private var turn = 0
+    // the memory ran short in this field: the kinds alone, a few files, until the next one
+    private var short = false
+    private var classes: [String: String] = [:]
+    private var own: Set<String> = []
     private var players: [String: [AVAudioPlayer]] = [:]
-    private var loadedFor: ObjectIdentifier?
-    private var sessionSet = false
+    private var recent: [String] = []
 
-    /// The theme drawn now: how to read its sounds, once they are wanted.
-    func use(_ t: SceneTheme?) {
-        let id = t.map(ObjectIdentifier.init)
-        guard id != theme else { return }
-        theme = id
-        read = { t.map { themeSounds(theme: $0) } ?? [] }
-        sounds = nil
-        players = [:]
-        loadedFor = nil
+    /// A file of the theme: [key] its class, `keys` for single keys' (ThemeSound).
+    struct File {
+        let key: String
+        let path: String
+        let ok: Bool
     }
 
-    /// The classes the theme gives a sound, loaded or not; none where not [wanted].
-    func given(_ wanted: Bool) -> [String] {
-        guard wanted else { return [] }
-        if sounds == nil { sounds = read() }
-        return sounds?.map(\.key) ?? []
+    /// The theme drawn now, its sounds loaded by [load], which calls [list] where it is called itself, and what it
+    /// answers, the reading of the files, on another thread.
+    func use(_ t: AnyObject?, list: @escaping () -> () -> [File]) {
+        guard t !== theme else { return }
+        theme = t
+        self.list = list
+        letGo()
     }
 
-    /// The classes loaded: each its file read once, the first time the theme's sounds are wanted.
-    func loaded() -> [String] {
-        if loadedFor != theme, let sounds {
-            loadedFor = theme
-            players = [:]
-            if !sessionSet {
-                sessionSet = true
-                // mixed with what else plays, and quiet with the ring switch: a click, not media
-                try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+    func load() {
+        guard theme != nil, !asked else { return }
+        asked = true
+        turn += 1
+        let (now, short, read) = (turn, short, list())
+        Self.loader.async { [weak self] in
+            let sounds = read().filter { !short || $0.key != "keys" }
+            let made = Self.players(sounds)
+            DispatchQueue.main.async {
+                guard let self, self.turn == now else { return }
+                self.classes = Dictionary(sounds.filter { $0.key != "keys" }.map { ($0.key, $0.path) }) { $1 }
+                self.own = Set(sounds.filter { $0.key == "keys" }.map(\.path))
+                self.players = made
+                self.recent = []
+                guard !sounds.isEmpty else { return }
+                let single = self.own.filter { made[$0] != nil }.count
+                NSLog("youmo theme sounds: %@%@", self.loaded.sorted().joined(separator: ","), single > 0 ? " keys=\(single)" : "")
             }
-            for s in sounds where s.ok {
-                guard let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: s.path)) else {
-                    NSLog("youmo theme sound %@: unreadable", s.key)
-                    continue
-                }
-                p.prepareToPlay()
-                players[s.key] = [p]
-            }
-            NSLog("youmo theme sounds: %@", players.keys.sorted().joined(separator: ","))
         }
-        return Array(players.keys)
     }
+
+    private static func players(_ sounds: [File]) -> [String: [AVAudioPlayer]] {
+        if !sounds.isEmpty, !sessionSet {
+            sessionSet = true
+            // mixed with what else plays, and quiet with the ring switch: a click, not media
+            try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+        }
+        let first = Set(sounds.filter { $0.key != "keys" }.map(\.path))
+        var made: [String: [AVAudioPlayer]] = [:]
+        for f in Set(sounds.filter(\.ok).map(\.path)) {
+            guard let p = try? AVAudioPlayer(contentsOf: URL(fileURLWithPath: f)) else {
+                NSLog("youmo theme sound %@: unreadable", (f as NSString).lastPathComponent)
+                continue
+            }
+            if first.contains(f) { p.prepareToPlay() }
+            made[f] = [p]
+        }
+        return made
+    }
+
+    /// The classes the theme gives a sound, loaded or not.
+    var given: [String] { Array(classes.keys) }
+
+    var loaded: [String] { classes.filter { players[$0.value] != nil }.map(\.key) }
+
+    /// Whether [file], a key's own, is loaded; nil where the theme gives none such.
+    func has(_ file: String) -> Bool? { own.contains(file) ? players[file] != nil : nil }
+
+    func file(_ key: String) -> String? { classes[key] }
 
     /// False where not loaded (the caller plays the click).
-    func play(_ key: String, volume: Double) -> Bool {
-        guard var all = players[key], let first = all.first else { return false }
+    func play(_ file: String?, volume: Double) -> Bool {
+        guard let file, var all = players[file], let first = all.first else { return false }
         let p = all.first { !$0.isPlaying } ?? {
             // all busy: the one furthest on starts over
             guard all.count < Self.streams, let url = first.url, let made = try? AVAudioPlayer(contentsOf: url)
             else { return all.max { $0.currentTime < $1.currentTime } ?? first }
             all.append(made)
-            players[key] = all
+            players[file] = all
             return made
         }()
         p.volume = Float(min(1, max(0, volume)))
         p.currentTime = 0
+        keepWarm(file)
         return p.play()
     }
 
-    /// The players and their files let go of under memory pressure: loaded again at the next press.
-    func letGo() {
+    private func keepWarm(_ file: String) {
+        recent.removeAll { $0 == file }
+        recent.append(file)
+        guard recent.count > Self.warm, let old = players[recent[0]], !old.contains(where: \.isPlaying) else { return }
+        let gone = recent.removeFirst()
+        let made = old.first?.url.flatMap { try? AVAudioPlayer(contentsOf: $0) }
+        players[gone] = [made ?? old[0]]
+    }
+
+    /// The players and their files let go of: loaded again at the next press.
+    private func letGo() {
+        asked = false
+        turn += 1
+        classes = [:]
+        own = []
         players = [:]
-        loadedFor = nil
+        recent = []
+    }
+
+    func memoryShort() {
+        letGo()
+        short = true
+    }
+
+    /// Those of single keys again after [memoryShort], what is loaded playing until they are.
+    func fieldStarted() {
+        guard short else { return }
+        short = false
+        asked = false
     }
 }

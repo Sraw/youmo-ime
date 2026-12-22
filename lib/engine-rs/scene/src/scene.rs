@@ -109,6 +109,8 @@ pub struct KeyNode {
     pub popup: Option<Popup>,
     pub menu: Vec<MenuItem>,
     pub sound: String,
+    /// The file the theme gives this key alone (`<sound key="keys">`).
+    pub own_sound: Option<String>,
     pub shortcut: Option<String>,
     pub letters: Option<Letters>,
     pub lean: bool,

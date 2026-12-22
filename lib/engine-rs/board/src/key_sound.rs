@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Once 按键音 plays at all: the theme's sound of the key's class, else its `letter`, where loaded; else the system's
-//! click (ime-core's `KeySoundChoice`).
+//! Once 按键音 plays at all: the theme's sound of the key alone, else of its class, else its `letter`, where loaded; else
+//! the system's click.
 
 use youmo_scene::theme::sound_key::SoundKey;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Choice {
+    /// The key's own.
+    Own {
+        volume: f32,
+    },
     Theme {
         key: SoundKey,
         volume: f32,
@@ -34,11 +38,22 @@ fn volume(percent: i32, default: f32) -> f32 {
     if percent == 0 { default } else { percent as f32 / 100.0 }
 }
 
-/// `given`: the theme's sounds, none unless 按键音音色 is 跟随主题; `system` the system click the key's layout `sound=`
-/// gives.
-pub fn choose(key: SoundKey, given: &[SoundKey], loaded: &[SoundKey], percent: i32, system: SoundKey) -> Choice {
-    let own = [key, SoundKey::Letter].into_iter().find(|k| given.contains(k));
-    match own.filter(|k| loaded.contains(k)) {
+/// `own`: whether the key's own sound is loaded, None where the theme gives it none; `given`: the theme's sounds, none
+/// unless 按键音音色 is 跟随主题; `system` the system click the key's layout `sound=` gives.
+pub fn choose(
+    own: Option<bool>,
+    key: SoundKey,
+    given: &[SoundKey],
+    loaded: &[SoundKey],
+    percent: i32,
+    system: SoundKey,
+) -> Choice {
+    if own == Some(true) {
+        return Choice::Own { volume: volume(percent, THEME_DEFAULT_VOLUME) };
+    }
+    // one of its own not loaded clicks, rather than sound as its class now and as itself a moment later
+    let of = [key, SoundKey::Letter].into_iter().find(|k| own.is_none() && given.contains(k));
+    match of.filter(|k| loaded.contains(k)) {
         Some(key) => Choice::Theme { key, volume: volume(percent, THEME_DEFAULT_VOLUME) },
         None => Choice::System { key: system, volume: system_volume(percent) },
     }
@@ -67,7 +82,23 @@ mod tests {
             (Enter, all, all, 0, Letter, theme(Enter, 0.5)),
             (Enter, &[], &[], 0, Letter, system(Letter, SYSTEM_VOLUME)),
         ] {
-            assert_eq!(choice, choose(key, given, loaded, percent, click), "{key:?} {given:?} {loaded:?} {percent}");
+            assert_eq!(
+                choice,
+                choose(None, key, given, loaded, percent, click),
+                "{key:?} {given:?} {loaded:?} {percent}"
+            );
         }
+    }
+
+    // @Uat("ST-530")
+    #[test]
+    fn a_keys_own_sound_comes_before_its_class() {
+        let all: &[SoundKey] = &[Letter, Space];
+        assert_eq!(Choice::Own { volume: 0.5 }, choose(Some(true), Space, all, all, 0, Space));
+        assert_eq!(Choice::Own { volume: 0.2 }, choose(Some(true), Letter, &[], &[], 20, Letter));
+        assert_eq!(
+            Choice::System { key: Space, volume: SYSTEM_VOLUME },
+            choose(Some(false), Space, all, all, 0, Space)
+        );
     }
 }

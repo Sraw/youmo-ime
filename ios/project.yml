@@ -272,6 +272,8 @@ targets:
         group: UnitTests
       - path: Keyboard/CodeEdge.swift
         group: UnitTests
+      - path: Keyboard/ThemeSounds.swift
+        group: UnitTests
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests
       GENERATE_INFOPLIST_FILE: YES

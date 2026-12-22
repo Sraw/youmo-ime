@@ -13,7 +13,10 @@
     ['window', '悬浮、单手、剪贴板、表情'],
     ['size', '高度、边距、键缝'],
     ['motion', '按下时怎么动'],
-    ['sounds', (xml) => (count(xml, 'sound') ? '加了 ' + count(xml, 'sound') + ' 个' : '还没加')],
+    ['sounds', (xml) => {
+      const n = Object.keys(F.sounds(xml)).filter((k) => k !== 'keys').length + F.keySounds(xml).length;
+      return n ? '加了 ' + n + ' 个' : '还没加';
+    }],
     ['pet', (xml) => (count(xml, 'pet') ? '有一只' : '还没加')],
     ['info', (xml) => F.meta(xml).author || '作者、许可、预览图'],
     ['source', 'theme.xml，给会写的人和 AI 用'],

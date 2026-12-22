@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneFonts
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemes
 import org.fcitx.fcitx5.android.input.theme.ThemeAssetLimits
+import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.fcitx.fcitx5.android.scene.look.Crop
 import org.fcitx.fcitx5.android.scene.look.Insets
 import org.fcitx.fcitx5.android.scene.look.KeyFill
@@ -235,6 +236,29 @@ class ThemePackImportTest : ThemePackFixture() {
         assertTrue(ThemePackDialogs.confirmText(appContext, pack), told in ThemePackDialogs.confirmText(appContext, pack).lines())
         pack.commit().getOrThrow()
         assertEquals(setOf("tap.wav", "space.wav", "f.wav"), tree(packs).keys.filter { it.endsWith(".wav") }.map { File(it).name }.toSet())
+    }
+
+    // @Uat("ST-530")
+    @Test
+    fun singleKeysSoundsAreImportedKeptAndToldOf() {
+        val sounds = """<sounds><sound key="keys" src="a.wav"><key select="qwerty/a" src="a.wav"/><key select="qwerty/s" src="s.wav"/></sound></sounds>"""
+        val pack = opened(sample(xml(icons = sounds), "a.wav" to wav, "s.wav" to wav))
+        val told = appContext.getString(R.string.theme_pack_sounds, "single keys")
+        assertTrue(ThemePackDialogs.confirmText(appContext, pack), told in ThemePackDialogs.confirmText(appContext, pack).lines())
+        pack.commit().getOrThrow()
+        assertEquals(setOf("a.wav", "s.wav"), tree(packs).keys.filter { it.endsWith(".wav") }.map { File(it).name }.toSet())
+    }
+
+    @Test
+    fun aThemeOfTooManyKeySoundsIsRefused() {
+        val files = (0..SoundFile.MAX_FILES).map { "k$it.wav" }
+        val keys = files.joinToString("") { """<key select="qwerty/${it.removeSuffix(".wav")}" src="$it"/>""" }
+        val source = xml(icons = """<sounds><sound key="keys" src="k0.wav">$keys</sound></sounds>""")
+        val names = files.map { it to wav }.toTypedArray()
+        assertEquals(appContext.getString(R.string.exception_theme_sound_files, "64"), refusal(zip("theme.xml" to source, *names)))
+        // one file of them all is one
+        val one = source.replace(Regex("src=\"k\\d+\\.wav\""), "src=\"k0.wav\"")
+        opened(sample(one, "k0.wav" to wav))
     }
 
     @Test

@@ -1049,8 +1049,10 @@ long press and repeat fire is the gesture's own (a time to wake at, `RustKeyGest
 (`KeyWakeTimer`, the `Platform`, the window's lifecycle scope found once) waking it. It is read
 from the corner of the key's cell as a view's was from its own (a finger in a row's blank end is left of
 it, as it was left of A's view). `BaseKeyboard.wire` gives a `KeyHandle` its sound (`SceneBehavior.sound`, the class a theme's `<sounds>` plays,
-and `systemSound`, the system click it always had: `InputFeedbacks.soundEffect` → `KeySoundChoice`; the
-theme's samples in `ThemeSounds`, a SoundPool on its own HandlerThread, made anew per theme and stamp), the space's and
+and `systemSound`, the system click it always had: `InputFeedbacks.soundEffect` → `RustKeySound`, board's `key_sound.rs`; a
+key's own file, `<sound key="keys">`'s, is found as its scene is built, `KeyNode.ownSound`, set on its gesture at each touch, and comes before
+its class; the theme's samples in `ThemeSounds`, a SoundPool on its own HandlerThread, made anew per theme and stamp, each
+file loaded once whoever plays it), the space's and
 backspace's swipes, its press, long press, repeat (⌫'s carrying its hold, `BackspaceHold`: one begun with something
 typed stops once that is deleted: what is typed as ⌫ goes down told by `KeyAction.BackspaceDownAction` in its turn on the host's thread (another finger's
 commit in the long press's wait does not count), each repeat decided in its turn there, both by `HostApi.composingCached`, the ⌫ swipe's test of something

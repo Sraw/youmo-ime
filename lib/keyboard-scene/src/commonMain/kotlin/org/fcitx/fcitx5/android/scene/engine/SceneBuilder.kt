@@ -265,6 +265,7 @@ class SceneBuilder(
         val parts: Map<Set<KeyState>, (Part) -> TextLook>,
         val geometry: Map<Set<KeyState>, FaceGeometry>,
         val content: KeyContent,
+        val ownSound: String?,
     )
 
     private data class Settled(val glyph: Drawn?, val marks: List<Drawn?>)
@@ -273,6 +274,7 @@ class SceneBuilder(
         val states: Set<KeyState>,
         val looks: Map<Set<KeyState>, KeyLook>,
         val parts: Map<Set<KeyState>, (Part) -> TextLook>,
+        val ownSound: String?,
     ) {
         // built once per cached style, not per key a scene places
         val every: List<Looks> = parts.values.map(::Looks)
@@ -307,7 +309,7 @@ class SceneBuilder(
             val byPart = HashMap<Part, TextLook>()
             parts[s] = { part -> byPart.getOrPut(part) { TextLook(c.of(whole.copy(part = part.xml)), theme) } }
         }
-        return Styled(states, looks, parts)
+        return Styled(states, looks, parts, theme.keySound(Selector.Target("key", board, key.key.id, key.attrs.role, classes, base = env.base)))
     }
 
     /** For [BlankKeys]: keys of [roles] drawn blank (words and icon hidden, face not an image), pressed and not. */
@@ -376,7 +378,7 @@ class SceneBuilder(
         val looksNow = Looks(styled.parts.getValue(styled.states))
         val g = geometry.getValue(styled.states)
         val drawn = fitted(content.of(key, placed.cell, g.content, looksNow, g, short = short, states = styled.every), warnings)
-        return Prepared(placed, key, styled.states, styled.looks, styled.parts, geometry, drawn)
+        return Prepared(placed, key, styled.states, styled.looks, styled.parts, geometry, drawn, styled.ownSound)
     }
 
     private fun statesOf(key: ExpandedKey): Set<KeyState> = buildSet {
@@ -555,6 +557,7 @@ class SceneBuilder(
             fates = k.content.marks.zip(s.marks).mapNotNull { (m, d) -> m.way?.let { w -> w.up to (if (d == null) MarkFate.Dropped else w.fate) } }.toMap(),
             head = k.placed.head,
             content = normal.content,
+            ownSound = k.ownSound,
         )
     }
 

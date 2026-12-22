@@ -86,6 +86,8 @@ class KeyNode(
     val head: Box = bounds,
     /** What its glyph and sticker are placed in now: a state's picture read ahead is decoded at its size. */
     val content: Box = bounds,
+    /** The file the theme gives this key alone (`<sound key="keys">`). */
+    val ownSound: String? = null,
 ) {
     fun ops(pressed: Boolean): List<Op> = faces.getValue(if (pressed) states + KeyState.Pressed else states)
 }

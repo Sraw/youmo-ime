@@ -905,3 +905,26 @@ test('how a word reads: its strokes against what is under them, the worst fifth;
   assert.equal(M.wordContrast(ground, ground, 6, [0, 0, 6, 1]), 1);
   assert.equal(M.wordContrast(px([255, 0, 0, 128, 255, 0]), ground, 6, [4, 0, 6, 1]), 1, 'only its box');
 });
+
+test('more sounds than the app takes cannot be saved: how many files, and their length decoded, one file named twice counted once', () => {
+  const info = (n, decoded) => Array(n).fill({ decoded });
+  assert.equal(M.soundsProblem(FORMAT.limits, info(64, 88200)), null);
+  assert.match(M.soundsProblem(FORMAT.limits, info(65, 100)), /65 个文件，App 最多收 64 个/);
+  assert.match(M.soundsProblem(FORMAT.limits, info(44, 192000)), /8\.1 MB，App 最多收 8 MB/);
+  const wav = bytes('function.wav');
+  const base = M.fromBuiltin(E, 'nord');
+  const of = (n) => {
+    const files = Object.assign({}, base.files);
+    let xml = base.xml;
+    for (let i = 0; i < n; i++) {
+      files['k' + i + '.wav'] = wav;
+      xml = F.setKeySound(xml, ['qwerty/k' + i], 'k' + i + '.wav').xml;
+    }
+    return { xml, files, layouts: {} };
+  };
+  assert.deepEqual(M.saveProblems(E, L, FORMAT, of(64)), []);
+  assert.deepEqual(M.saveProblems(E, L, FORMAT, of(65)).map((p) => p.message), ['按键音有 65 个文件，App 最多收 64 个']);
+  const lost = of(2);
+  delete lost.files['k1.wav'];
+  assert.deepEqual(M.saveProblems(E, L, FORMAT, lost).map((p) => p.message), ['缺少文件 k1.wav']);
+});

@@ -50,13 +50,24 @@ object ThemeWriter {
             element("  ", "style", listOf("select" to s.selectors.joinToString(", ", transform = ::selector)) + props)
         }
         theme.icons.entries.sortedBy { it.key }.forEach { (name, src) -> element("  ", "icon", listOf("name" to name, "src" to src) + listOfNotNull(("tint" to "true").takeIf { name in theme.tintedIcons })) }
-        if (theme.soundFiles.isNotEmpty()) {
-            appendLine("  <sounds>")
-            theme.soundFiles.forEach { (key, src) -> element("    ", "sound", listOf("key" to key, "src" to src)) }
-            appendLine("  </sounds>")
-        }
+        sounds(theme)
         theme.pet?.let { append(PetWriter.write(it)) }
         appendLine("</theme>")
+    }
+
+    private fun StringBuilder.sounds(theme: Theme) {
+        if (theme.soundFiles.isEmpty()) return
+        appendLine("  <sounds>")
+        theme.soundFiles.forEach { (key, src) ->
+            if (key != SoundKey.SINGLE || theme.keySounds.isEmpty()) {
+                element("    ", "sound", listOf("key" to key, "src" to src))
+            } else {
+                appendLine("""    <sound key="$key" src="${escape(src)}">""")
+                theme.keySounds.forEach { element("      ", "key", listOf("select" to it.selectors.joinToString(", ", transform = ::selector), "src" to it.file)) }
+                appendLine("    </sound>")
+            }
+        }
+        appendLine("  </sounds>")
     }
 
     private val CUTS = listOf("portrait", "landscape")
