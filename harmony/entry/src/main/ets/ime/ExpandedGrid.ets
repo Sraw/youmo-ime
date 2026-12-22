@@ -48,7 +48,7 @@ export class GridState {
   page(down: boolean): void {
     const to = this.grid?.paged(down, this.scrolled(), this.high);
     if (to !== undefined) {
-      this.list.scrollTo({ xOffset: 0, yOffset: to / PANEL_ROOM.density, animation: { duration: PAGE_MS } });
+      this.list.scrollTo({ xOffset: 0, yOffset: to / PANEL_ROOM.density, animation: { duration: Typing.settingsNow().fx.lasts(PAGE_MS) } });
     }
   }
 

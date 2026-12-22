@@ -205,7 +205,7 @@ export struct DockMark {
       .hitTestBehavior(HitTestMode.None)
       // it opens up from the bottom and folds back down
       .transition(TransitionEffect.scale({ y: 0, centerY: '100%' }).combine(TransitionEffect.OPACITY)
-        .animation({ duration: MARK_MS, curve: Curve.FastOutSlowIn }))
+        .animation({ duration: Typing.settingsNow().fx.lasts(MARK_MS), curve: Curve.FastOutSlowIn }))
       .id('floating-dock-mark')
   }
 }

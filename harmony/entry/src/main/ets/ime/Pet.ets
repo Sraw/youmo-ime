@@ -649,7 +649,7 @@ export struct PetLayer {
           { x: this.pet.scale, y: this.pet.scale, centerX: 0, centerY: 0 })
         .translate({ y: this.pet.lifted ? -LIFT_VP : 0 })
         .opacity(this.pet.faded ? FADED : 1)
-        .animation({ duration: FADE_MS })
+        .animation({ duration: Typing.settingsNow().fx.lasts(FADE_MS) })
         .hitTestBehavior(this.pet.takes ? HitTestMode.Default : HitTestMode.None)
         .onTouchIntercept((e: TouchEvent) => {
           const t = e.touches.length > 0 ? e.touches[0] : undefined;

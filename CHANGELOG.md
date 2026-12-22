@@ -121,6 +121,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**基础词库** 里坏掉的或没转换成的词库，以前照样写「已开启 · N 个词」；现在写明读不了或可能不全，叫你删掉后重新导入。
 - 鸿蒙：点候选、工具栏按钮、符号、表情、左边的滑动列、文本编辑、剪贴板和快速输入的条目，现在和按键一样振动、出按键音，照同样的设置。语音变成「正在听…」时振一下，按着空格不看屏幕也知道能说了；手指滑进、滑出取消区时也振。
 - 鸿蒙：设置里的开关，点整行都能开关，不用对准右边那个小开关；读屏念出是哪一项、开着还是关着。
+- 鸿蒙：**大小与样式** 最下面多了 **动画** 两项，和安卓一样：**禁用动画** 关掉键盘里的动画，**键盘动效** 只管主题的（按键渐变、缩放、涟漪、粒子和宠物）。从安卓恢复来的照样算数，以前鸿蒙上没有地方改。
 - 鸿蒙：**文本编辑** 里点 **复制** 以后，有的框还选中着那段字，接着打字会把它换掉；现在光标放到这段字的后面。
 
 ### Main changes
@@ -235,6 +236,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: under **基础词库**, a dictionary that is damaged or was not converted said 「已开启 · N 个词」 all the same; its row now says so and what to do.
 - HarmonyOS: candidates, toolbar buttons, symbols, emoji, the side columns, text editing, clipboard and quick input entries vibrate and click as keys do, by the same settings. Voice vibrates once as it says 「正在听…」, so with the space held you know when to speak, and as the finger enters or leaves the cancel zone.
 - HarmonyOS: a switch in the settings is turned by a tap anywhere on its row, and a screen reader says which setting it is and whether it is on.
+- HarmonyOS: **大小与样式** has Android's two animation switches at its end: **禁用动画** turns the keyboard's animations off, **键盘动效** only the theme's (keys fading and scaling, ripples, particles, the pet). What an Android backup brought was already followed, with nowhere to change it.
 - HarmonyOS: after **复制** in the text editing panel, some boxes keep the text selected and the next key replaced it; the cursor now goes to its end.
 
 ---

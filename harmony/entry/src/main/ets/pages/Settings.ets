@@ -1168,7 +1168,7 @@ struct SettingsPage {
       })
       this.link({ title: '主题', summary: this.themes(), id: 'settings-themes', go: () => this.open('pages/Themes') })
       this.link({
-        title: '大小与样式', summary: '键盘高度、边距、编码行、候选字号、按键边框、间距和圆角', id: 'settings-size-style', go: () => this.open('pages/SizeStyle')
+        title: '大小与样式', summary: '键盘高度、边距、编码行、候选字号、按键边框、间距和圆角、动画', id: 'settings-size-style', go: () => this.open('pages/SizeStyle')
       })
       this.link({
         title: '布局', summary: '按键怎么排：导入在网页上做的布局，用在拼音、双拼、英文、数字键盘或符号面板上', id: 'settings-layouts', go: () => this.open('pages/Layouts')

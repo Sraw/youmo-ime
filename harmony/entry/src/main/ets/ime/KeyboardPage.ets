@@ -229,8 +229,11 @@ struct KeyboardPage {
     this.zonesMaskTimer = Clock.later(() => this.zonesMaskGone(false), times.fadeInMs + times.stayMs);
   }
 
-  // the system's animations off (动画时长缩放 0): the mask comes and goes at once
+  // 禁用动画, or the system's animations off (动画时长缩放 0): the mask comes and goes at once
   private animates(): boolean {
+    if (Typing.settingsNow().fx.noAnimation) {
+      return false;
+    }
     const context = Typing.contextOf();
     try {
       return context === undefined || settings.getValueSync(context, settings.display.ANIMATOR_DURATION_SCALE, '1') !== '0';
@@ -1845,7 +1848,7 @@ struct KeyboardPage {
     const now = scroller.currentOffset().yOffset;
     const to = scrollRestItem(now, h, count, show) * h;
     if (Math.abs(to - now) > 0.5) {
-      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: COLUMN_REST_MS } });
+      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });
     }
   }
 

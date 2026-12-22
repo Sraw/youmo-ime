@@ -7,7 +7,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { bottomEdge, bottomLevel, bottomSteps, heightLevels as boardHeights, nearestLevel, SceneBarLook, SceneTheme } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { PET_ABOVE } from '../common/FxSettings';
+import { KEYBOARD_MOTION, NO_ANIMATION, PET_ABOVE } from '../common/FxSettings';
 import {
   BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
@@ -253,6 +253,15 @@ struct SizeStylePage {
           this.choiceRow({ title: '横向间距', key: KEY_H_SPACING, choices: KEY_H_SPACINGS, value: this.s.size.keyHSpacing })
           this.choiceRow({ title: '纵向间距', key: KEY_V_SPACING, choices: KEY_V_SPACINGS, value: this.s.size.keyVSpacing })
           this.choiceRow({ title: '按键圆角', key: KEY_RADIUS, choices: KEY_RADII, value: this.s.size.keyRadius })
+
+          this.section('动画')
+          SwitchLine({
+            title: '禁用动画', on: this.s.fx.noAnimation, name: `size-${NO_ANIMATION}`, put: (on: boolean) => this.put([[NO_ANIMATION, on]])
+          })
+          SwitchLine({
+            title: '键盘动效', summary: '按主题的设定让按键渐变、缩放。系统省电模式或“禁用动画”时自动关闭', on: this.s.fx.keyMotion, name: `size-${KEYBOARD_MOTION}`,
+            put: (on: boolean) => this.put([[KEYBOARD_MOTION, on]])
+          })
         }
         .alignItems(HorizontalAlign.Start)
         .padding(24)
