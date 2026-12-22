@@ -26,7 +26,7 @@
 {"key":"ToneMode","store":"engine","type":"choice","values":["Head","PerChar","Any"],"default":"PerChar","page":"shared_input","section":"shared_section_all","platforms":["android","ios","ohos"]},
 {"key":"Abbreviations","store":"engine","type":"bool","default":true,"page":"shared_input","section":"shared_section_pinyin","platforms":["android","ios","ohos"]},
 {"key":"AuxCode","store":"engine","type":"choice","values":["Off","Ziranma","Imported"],"default":"Off","page":"shared_input","section":"shared_section_pinyin","platforms":["android","ios","ohos"]},
-{"key":"AuxCodeMode","store":"engine","type":"choice","values":["Head","PerChar","Any"],"default":"Head","page":"shared_input","section":"shared_section_pinyin","shownWhen":{"not":{"is":["AuxCode","Off"]}},"platforms":["android","ios","ohos"]},
+{"key":"AuxCodeMode","store":"engine","type":"choice","values":["Head","PerChar","Any"],"default":"Head","page":"shared_input","section":"shared_section_pinyin","shownWhen":{"any":[{"is":["AuxCode","Ziranma"]},{"is":["AuxCode","Imported"]}]},"platforms":["android","ios","ohos"]},
 {"key":"ShuangpinUnpairedSlips","store":"engine","type":"bool","default":false,"page":"im:shuangpin","section":"im_section_typing","disabledNote":"im_shuangpin_unpaired_slips_off","enabledWhen":{"not":{"is":["Abbreviations",true]}},"platforms":["android","ios","ohos"]},
 {"key":"t9_multi_tap","store":"app","type":"choice","values":["Off","Fast","Medium","Slow"],"default":"Off","page":"im:pinyin","section":"keyboard_nine","platforms":["android","ios","ohos"]},
 {"key":"pinyin_nine_keys","store":"row","type":"text","text":"free","page":"im:pinyin","section":"keyboard_nine","via":"pinyin_keyboard","shownWhen":{"fact":"pinyin_nine_drawn"},"platforms":["android","ios","ohos"]},

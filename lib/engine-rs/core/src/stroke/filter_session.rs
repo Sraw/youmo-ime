@@ -5,7 +5,7 @@
 
 use super::Strokes;
 use super::aux_code::{AuxKeys, AuxTable};
-use super::filter::{CandidateSource, StrokeFilter, StrokeMode, TONES, ideographs};
+use super::filter::{CandidateSource, StrokeFilter, StrokeMode, TONES};
 use crate::learn::Commit;
 use crate::pinyin::NineKeyLetters;
 use crate::reading::WordReading;
@@ -179,14 +179,8 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
     fn aux_place(&mut self, keys: Vec<u16>) -> Option<Snapshot> {
         let f = self.filter.as_mut()?;
-        // as many characters as what is typed reads as: the longest of the first page
-        let chars = if f.aux_per_char() {
-            let page = self.session.candidates(0, self.pager.size);
-            page.iter().map(|c| ideographs(&c.text)).max().unwrap_or(0).max(1)
-        } else {
-            0
-        };
-        if !f.aux_letter(keys, chars) {
+        let mut source = Source { session: &mut self.session, choices: &mut self.choices };
+        if !f.aux_letter(keys, &mut source) {
             return Some(if self.filtering() { self.snapshot() } else { self.unchanged() });
         }
         Some(self.again())
@@ -725,6 +719,8 @@ mod tests {
         assert_eq!(Filtered::aux_keys(b'5' as u16, &nine), Some("jkl".encode_utf16().collect()));
         assert_eq!(Filtered::aux_keys(b'8' as u16, &nine), None, "a key without letters");
         assert_eq!(Filtered::aux_keys(b'1' as u16, &nine), None, "分词");
+        let j_twice = AuxKeys::Nine(NineKeyLetters::of(&["abj", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"]));
+        assert_eq!(j_twice.nine_letters(b'j' as u16), Some("abjjkl".encode_utf16().collect()), "either key's");
         let sp = NineKeyLetters::nine_sp();
         assert_eq!(Filtered::aux_keys(sp.key(b';' as u16), &AuxKeys::Nine(sp.clone())), None, "分词 there");
     }

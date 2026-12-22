@@ -249,7 +249,7 @@ fn conditioned() -> Vec<SettingDef> {
                 SHARED,
                 "shared_section_pinyin",
             ),
-            not(is("AuxCode", "Off")),
+            Cond::Any(vec![is("AuxCode", "Ziranma"), is("AuxCode", "Imported")]),
             "",
         ),
         unpaired,

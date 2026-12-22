@@ -243,10 +243,16 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     /// The next place of the aux code, any of [keys]: whether it was taken, none past the table's longest code, or
-    /// past [chars] characters where each has its own.
-    pub fn aux_letter(&mut self, keys: Vec<u16>, chars: usize) -> bool {
-        let longest = if self.aux_per_char() { chars } else { self.aux.as_ref().map_or(0, |t| t.longest()) };
-        if !self.aux_on || self.aux_typed.len() >= longest {
+    /// where each character has its own, past the longest candidate kept of [source]'s.
+    pub fn aux_letter(&mut self, keys: Vec<u16>, source: &mut dyn CandidateSource) -> bool {
+        let typed = self.aux_typed.len();
+        let room = if !self.aux_per_char() {
+            typed < self.aux.as_ref().map_or(0, |t| t.longest())
+        } else {
+            // the first always: nothing is kept yet
+            typed == 0 || (0..).map_while(|i| self.in_order(source, i).map(ideographs)).any(|chars| chars > typed)
+        };
+        if !self.aux_on || !room {
             return false;
         }
         self.aux_typed.push(keys);
@@ -697,7 +703,8 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.strokes.is_some_and(|s| s.starts_with(c, strokes))
     }
 
-    // each tone a character's as read now; a lone character's any of its syllable's, a neutral or unknown one any
+    // each tone a character's as read now; a lone character's any of its syllable's, a neutral or unknown one any, but
+    // 任意字 one of a word's is met by a reading: every word of a neutral character would be kept else
     fn tones_fit(&self, chars: &[i32], words: Vec<WordReading>) -> bool {
         let Some(table) = self.tone_table else { return true };
         let lone = chars.len() == 1;
@@ -717,8 +724,9 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             lone && syllable >= 0 && table.allows(c, syllable, tone)
         };
         let from = |at: usize| self.tones.iter().enumerate().all(|(k, &tone)| fits(at + k, tone));
+        let met = |at: usize| lone || self.tones.iter().zip(&read[at..]).any(|(&tone, &(_, _, usual))| usual == tone);
         match self.tone_mode {
-            StrokeMode::Any => (0..(read.len() + 1).saturating_sub(self.tones.len())).any(from),
+            StrokeMode::Any => (0..(read.len() + 1).saturating_sub(self.tones.len())).any(|at| from(at) && met(at)),
             _ => from(0),
         }
     }
@@ -735,7 +743,7 @@ fn mark(text: &[u16]) -> bool {
 }
 
 /// How many characters of [text] are ideographs; 0 for a mark or an emoji.
-pub(super) fn ideographs(text: &[u16]) -> usize {
+fn ideographs(text: &[u16]) -> usize {
     code_points(text).into_iter().filter(|&c| is_ideographic(c)).count()
 }
 

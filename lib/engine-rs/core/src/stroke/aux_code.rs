@@ -60,11 +60,12 @@ impl AuxKeys {
         on_key.map_or_else(|| vec![c], |k| k.2.iter().map(|&l| u16::from(l)).collect())
     }
 
-    /// The letters of the nine keys' key [c], or of the one a letter on it is reached by; None for a key without any.
+    /// The letters of the nine keys' key [c], or of every key a letter is on; None for a key without any.
     pub fn nine_letters(&self, c: u16) -> Option<Vec<u16>> {
         let AuxKeys::Nine(nine) = self else { return None };
-        let on = nine.letters(if nine.is_code(c) { c } else { nine.key(c) });
-        let letters: Vec<u16> = on.iter().copied().filter(|l| (b'a' as u16..=b'z' as u16).contains(l)).collect();
+        let keys = if nine.is_code(c) { vec![c] } else { nine.keys_of(c) };
+        let on = keys.iter().flat_map(|&k| nine.letters(k));
+        let letters: Vec<u16> = on.copied().filter(|l| (b'a' as u16..=b'z' as u16).contains(l)).collect();
         (!letters.is_empty()).then_some(letters)
     }
 
