@@ -83,6 +83,10 @@ pub struct KeyReply {
     pub preedit: String,
     /// Where the cursor is in [preedit], in UTF-16 units.
     pub preedit_cursor: i32,
+    /// The syllables of [preedit] a tap lists, each its first and last place one after another, and which is listed, -1
+    /// for none.
+    pub code_syllables: Vec<i32>,
+    pub syllable_listed: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub total: i32,
@@ -179,6 +183,8 @@ impl From<Reply> for KeyReply {
             delete_before: r.delete_before,
             preedit: r.preedit,
             preedit_cursor: r.preedit_cursor,
+            code_syllables: r.code_syllables,
+            syllable_listed: r.syllable_listed,
             candidates: r.candidates,
             predicting: r.predicting,
             total: r.total,
@@ -363,6 +369,12 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn move_cursor(&mut self, at: i32) -> Result<KeyReply> {
         self.typist.move_cursor(at).map(Into::into).map_err(failed)
+    }
+
+    /// A tap within the code row's text: the cursor there too, and the syllable it falls in listed.
+    #[napi(catch_unwind)]
+    pub fn tap_code(&mut self, at: i32) -> Result<KeyReply> {
+        self.typist.tap_code(at).map(Into::into).map_err(failed)
     }
 
     /// 联想's words put away, what the engine knows of the text kept.

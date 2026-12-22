@@ -1,0 +1,391 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! A syllable of the input tapped and changed alone: its characters and other readings listed, those beside it held
+//! as shown.
+
+use super::nine_keys::NineKeys;
+use super::pinyin_read::is_one_han;
+use super::pinyin_session::{Held, Piece, PinyinSession};
+use super::pressed_keys::PressedKeys;
+use super::{Action, Cand, Snapshot};
+use crate::data::NO_WORD;
+use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, SyllableGraph, is_letter, skip_separators, syllables};
+use crate::text::{Text, u16s};
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// A syllable of the input held as shown, [at]..[end] without the separators after it (see [`Hold`]).
+#[derive(Clone, Debug)]
+pub(super) struct Fixed {
+    pub at: usize,
+    pub end: usize,
+    read: Option<(Kind, Arc<[i32]>)>,
+    pub chosen: Option<(Text, i32)>,
+}
+
+/// The syllable tapped, the [index]th of [row], and what the sentence has [now] for each.
+pub(super) struct Mark {
+    row: Vec<Fixed>,
+    now: Vec<Text>,
+    index: usize,
+    cursor: usize,
+    // a piece of what stands before it was put in, for the list to follow
+    lead: bool,
+}
+
+impl Mark {
+    pub fn cursor(&self) -> usize {
+        self.cursor
+    }
+
+    pub fn at(&self) -> usize {
+        self.row[self.index].at
+    }
+
+    pub fn now(&self) -> &Text {
+        &self.now[self.index]
+    }
+
+    pub fn leads(&self) -> bool {
+        self.lead
+    }
+}
+
+/// What a Backspace after a change puts back, while the input is still as the change left it.
+pub(super) struct Before {
+    then: Text,
+    input: Text,
+    pressed: PressedKeys,
+    nine_keys: Option<NineKeys>,
+    fixes: Vec<Fixed>,
+}
+
+impl PinyinSession<'_> {
+    pub(super) fn mark(&self) -> Option<&Mark> {
+        self.held.as_ref().and_then(|h| h.mark.as_ref())
+    }
+
+    /// A tap at [at] in the preedit: the cursor goes there, and the syllable it falls in is the one listed; the one
+    /// listed already is let go.
+    pub(super) fn tap(&mut self, at: i32) -> Snapshot {
+        let was = self.unmark();
+        let place = at.max(0) as usize;
+        let places = &self.last_read.places;
+        let hit = if places.piece_at(place).is_some() { None } else { places.syllable_at(place) };
+        if was.is_some() && was == hit {
+            return self.moved(self.input.len());
+        }
+        let row = if self.predicting || self.held.is_some() { None } else { hit.and_then(|h| self.marks(h)) };
+        let Some((row, now, index)) = row else { return self.act(&Action::Cursor(at)) };
+        // no cursor before a character chosen, as before a piece picked
+        let cursor = match &row[index] {
+            Fixed { chosen: Some(_), end, .. } => *end,
+            _ => self.last_read.places.input_at(place, self.read_from()),
+        };
+        self.cursor_moved = true;
+        let read = &self.last_read;
+        let (preedit, places, marks) = (read.preedit.clone(), read.places.clone(), read.marks.clone());
+        let (from, start) = (self.read_from(), row[index].at);
+        let to = skip_separators(&self.input, row[index].end);
+        let lead = start > from;
+        if lead {
+            let text = now[..index].concat();
+            let words = self.words.last_two(&text);
+            self.pieces.push(Piece { text, words, end: start, entries: None, learned: None });
+        }
+        let input = self.input.split_off(to);
+        let pressed = self.recorder.pressed.split_off(to);
+        self.cursor = to;
+        let mark = Mark { row, now, index, cursor, lead };
+        self.held = Some(Held { pieces: Vec::new(), input, pressed, preedit, places, marks, mark: Some(mark) });
+        self.read();
+        self.snapshot(Text::new(), true)
+    }
+
+    // every syllable shown, held as it is, with the sentence's character, and which one starts at [hit]
+    fn marks(&self, hit: usize) -> Option<(Vec<Fixed>, Vec<Text>, usize)> {
+        let graph = self.last_read.decoded.as_ref()?.graph.clone();
+        let best = self.last_read.best.clone()?;
+        let base = self.read_from();
+        let (mut row, mut now, mut index) = (Vec::new(), Vec::new(), None);
+        let mut from = graph.start;
+        for (&word, &to) in best.words.iter().zip(&best.ends) {
+            let r = if word == NO_WORD { None } else { self.reading(&graph, from, to, word) };
+            from = to;
+            let Some(r) = r else { continue };
+            let text = String::from_utf16_lossy(&self.text(word));
+            let characters: Vec<char> = text.chars().collect();
+            for (k, (&s, &e)) in r.syllables.iter().zip(&r.edges).enumerate() {
+                let at = base + graph.from(e);
+                let end = at + graph.edge_text(e).len();
+                if at == hit && !is_letter(s) {
+                    index = Some(row.len());
+                }
+                let chosen = self.fixes.iter().find(|f| f.at == at && f.end == end).and_then(|f| f.chosen.clone());
+                let read = Some((graph.kind(e), self.read_alike(&graph, e, s)));
+                row.push(Fixed { at, end, read, chosen });
+                let c = characters.get(k).filter(|_| characters.len() == r.syllables.len());
+                now.push(c.map_or_else(Text::new, |c| u16s(&c.to_string())));
+            }
+        }
+        index.map(|i| (row, now, i))
+    }
+
+    // what edge [e], shown as [syllable], may still be: its fuzzy partners, or all that shows the same
+    fn read_alike(&self, graph: &SyllableGraph, e: usize, syllable: i32) -> Arc<[i32]> {
+        let all = &graph.matches(e).syllables;
+        if graph.kind(e) != Kind::Syllable {
+            let shown = self.shown(graph, e, syllable);
+            return all.iter().copied().filter(|&s| self.shown(graph, e, s) == shown).collect();
+        }
+        let Some(k) = self.p.segmenter.bar() else {
+            return if graph.is_slip(e) { [syllable].into() } else { all.as_slice().into() };
+        };
+        let mut spelt = u16s(syllables().spelling(syllable));
+        let read = if k.pins() {
+            let keys = graph.edge_text(e);
+            k.segment_pinned(keys, None, &[Pin { at: 0, keys: keys.len(), spelling: spelt }])
+        } else {
+            spelt.push(SEPARATOR);
+            k.segment_touched(&spelt, None, None)
+        };
+        let whole = |&w: &usize| read.kind(w) == Kind::Syllable && read.to(w) == read.end();
+        let partners: Vec<i32> =
+            read.edges(0).filter(whole).flat_map(|w| read.matches(w).syllables.iter().copied()).collect();
+        all.iter().copied().filter(|s| *s == syllable || partners.contains(s)).collect()
+    }
+
+    /// The syllable listed let go, the whole input read again; where that syllable starts.
+    pub(super) fn unmark(&mut self) -> Option<usize> {
+        let mark = self.taken_apart()?;
+        self.read();
+        Some(mark.at())
+    }
+
+    // the input put together again, not read yet
+    fn taken_apart(&mut self) -> Option<Mark> {
+        self.mark()?;
+        let mut h = self.held.take()?;
+        let mark = h.mark.take()?;
+        if mark.lead {
+            self.pieces.pop();
+        }
+        self.put_back(h);
+        self.cursor = mark.cursor;
+        Some(mark)
+    }
+
+    fn as_it_is(&self) -> Before {
+        Before {
+            then: Text::new(),
+            input: self.input.clone(),
+            pressed: self.recorder.pressed.clone(),
+            nine_keys: self.nine_keys.clone(),
+            fixes: self.fixes.clone(),
+        }
+    }
+
+    fn changed(&mut self, before: Before) -> Snapshot {
+        self.fix_log.push(Before { then: self.input.clone(), ..before });
+        self.cursor = self.input.len();
+        self.read();
+        self.snapshot(Text::new(), true)
+    }
+
+    /// The character [c] picked for the syllable listed; of a lone syllable, the pick it would be anyway.
+    pub(super) fn pick_marked(&mut self, c: &Cand) -> Snapshot {
+        let mark = self.taken_apart().expect("a syllable listed");
+        if mark.row.len() == 1 && self.fixes.is_empty() {
+            self.cursor = self.input.len();
+            self.read();
+            loop {
+                let n = self.last_read.candidates.len();
+                if let Some(i) = self.last_read.candidates.iter().position(|x| x.text == c.text && x.end >= c.end) {
+                    return self.pick(i as i32);
+                }
+                self.read_until(n + 1, false);
+                if self.last_read.candidates.len() == n {
+                    return self.snapshot(Text::new(), true);
+                }
+            }
+        }
+        let before = self.as_it_is();
+        self.fixes = mark.row;
+        self.fixes[mark.index].chosen = Some((u16s(&c.text), c.words[0]));
+        self.changed(before)
+    }
+
+    /// The [index]th reading offered taken for the syllable listed, in place of the one it had.
+    pub(super) fn take_marked(&mut self, index: i32, of: i32) -> Snapshot {
+        let stale = self.nine_keys.as_ref().is_none_or(|n| {
+            of != Action::ANY && of != n.id || usize::try_from(index).ok().is_none_or(|i| i >= n.offered.len())
+        });
+        if stale {
+            return self.snapshot(Text::new(), true);
+        }
+        let mark = self.taken_apart().expect("a syllable listed");
+        let before = self.as_it_is();
+        let k = self.p.segmenter.bar().expect("a bar");
+        let n = self.nine_keys.as_mut().expect("nine keys");
+        let was = &mark.row[mark.index];
+        let length = self.input.len();
+        let end = n.take_again(&mut self.input, index, was.at, was.end, &mut self.recorder.pressed, k);
+        let delta = self.input.len() as i64 - length as i64;
+        let moved = |p: usize| (p as i64 + delta) as usize;
+        let mut fixes = mark.row.clone();
+        for (i, f) in fixes.iter_mut().enumerate() {
+            if i == mark.index {
+                *f = Fixed { at: f.at, end, read: None, chosen: None };
+            } else if i > mark.index {
+                (f.at, f.end) = (moved(f.at), moved(f.end));
+            }
+        }
+        self.fixes = fixes;
+        self.changed(before)
+    }
+
+    /// The readings the syllable listed may have instead, on its own keys.
+    pub(super) fn offer_marked(&mut self) {
+        let Some(m) = self.mark() else { return };
+        let (at, end) = (m.row[m.index].at, m.row[m.index].end);
+        let Some(k) = self.p.segmenter.bar() else { return };
+        let none = std::collections::BTreeMap::new();
+        let keys = self.recorder.pressed.keys(at, end, &none);
+        let graph = if k.pins() { k.segment_pinned(&keys, None, &[]) } else { k.segment_touched(&keys, None, None) };
+        let learns = self.learning() && self.recorder.learns();
+        let taken = if learns {
+            self.recorder.habits.bar(&self.recorder.take_layout, &keys)
+        } else {
+            std::collections::HashMap::new()
+        };
+        let data = self.p.data;
+        if let Some(n) = self.nine_keys.as_mut() {
+            n.offer_for(at, end - at, &keys, &graph, &taken, k, data);
+        }
+    }
+
+    /// What the graph read from [from] is held to.
+    fn holds(&self, from: usize) -> Vec<Hold> {
+        let hold = |f: &Fixed, chosen| Hold { from: f.at - from, to: f.end - from, read: f.read.clone(), chosen };
+        if let Some(m) = self.mark() {
+            return vec![hold(&m.row[m.index], None)];
+        }
+        let here = |f: &&Fixed| f.at >= from && f.end <= self.input.len();
+        self.fixes.iter().filter(here).map(|f| hold(f, f.chosen.clone())).collect()
+    }
+
+    /// [graph] with what is held; and as it was, for the readings offered. Held syllables that cannot stand go.
+    pub(super) fn held_graph(&mut self, graph: SyllableGraph) -> (SyllableGraph, Option<Rc<SyllableGraph>>) {
+        if self.fixes.is_empty() && self.mark().is_none() {
+            return (graph, None);
+        }
+        let mut holds = self.holds(self.read_from());
+        if holds.is_empty() {
+            return (graph, None);
+        }
+        if let Some(g) = graph.held(&holds) {
+            return (g, Some(Rc::new(graph)));
+        }
+        holds.iter_mut().for_each(|h| h.read = None);
+        if let Some(g) = graph.held(&holds) {
+            return (g, Some(Rc::new(graph)));
+        }
+        if self.mark().is_none() {
+            self.fixes.clear();
+        }
+        (graph, None)
+    }
+
+    /// The character chosen for the syllable at [at] of the input.
+    pub(super) fn chosen_at(&self, at: usize) -> Option<&Text> {
+        self.fixes.iter().find(|f| f.at == at).and_then(|f| f.chosen.as_ref()).map(|(t, _)| t)
+    }
+
+    /// Where characters were chosen: no keys left to read there.
+    pub(super) fn chosen_spans(&self) -> Vec<(usize, usize)> {
+        self.fixes.iter().filter(|f| f.chosen.is_some()).map(|f| (f.at, f.end)).collect()
+    }
+
+    /// The input about to have [added] keys for the [removed] at [at]: what is held moves along; one edited within,
+    /// or typed on at its end, is free again.
+    pub(super) fn edited(&mut self, at: usize, removed: usize, added: usize, separates: bool) {
+        self.fixes.retain(|f| {
+            f.at >= at + removed || f.end < at || f.end == at && (removed > 0 || separates || f.chosen.is_some())
+        });
+        for f in self.fixes.iter_mut().filter(|f| f.at >= at + removed) {
+            f.at = f.at + added - removed;
+            f.end = f.end + added - removed;
+        }
+    }
+
+    /// A Backspace right after a change takes it back; at a chosen character's end, the character.
+    pub(super) fn take_back_fix(&mut self) -> bool {
+        if self.cursor == self.input.len()
+            && self.fix_log.last().is_some_and(|b| b.then == self.input)
+            && let Some(b) = self.fix_log.pop()
+        {
+            self.input = b.input;
+            self.recorder.pressed = b.pressed;
+            self.nine_keys = b.nine_keys;
+            self.fixes = b.fixes;
+            self.cursor = self.input.len();
+            return true;
+        }
+        let added = self.nine_keys.as_ref().filter(|_| self.cursor > 0).is_some_and(|n| n.added_at(self.cursor - 1));
+        let end = if added { self.cursor - 1 } else { self.cursor };
+        match self.fixes.iter_mut().find(|f| f.end == end && f.chosen.is_some()) {
+            Some(f) => {
+                f.chosen = None;
+                self.fix_log.clear();
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// A reading taken from the left while others are held goes with them in one order.
+    pub(super) fn take_held(&mut self, index: i32, take: impl FnOnce(&mut Self) -> Option<usize>) -> Option<usize> {
+        if self.fixes.is_empty() && self.fix_log.is_empty() {
+            return take(self);
+        }
+        let before = self.as_it_is();
+        let (at, was) = self.nine_keys.as_ref()?.offered_span(index)?;
+        let length = self.input.len();
+        let cursor = take(self)?;
+        let put = was + self.input.len() - length;
+        self.edited(at, was, put, false);
+        self.nine_keys.as_mut()?.shift(at, put as i64 - was as i64);
+        self.fix_log.push(Before { then: self.input.clone(), ..before });
+        Some(cursor)
+    }
+
+    /// Enter's text where characters were chosen in the middle: each in place of its letters.
+    pub(super) fn raw_with_chosen(&self, from: usize) -> Text {
+        let mut out = Text::new();
+        let mut at = from;
+        for f in self.fixes.iter().filter(|f| f.at >= from) {
+            let Some((text, _)) = &f.chosen else { continue };
+            out.extend(self.p.segmenter.typed_or_self(&self.input[at..f.at]));
+            out.extend_from_slice(text);
+            at = f.end;
+        }
+        out.extend(self.p.segmenter.typed_or_self(&self.input[at..]));
+        out
+    }
+
+    /// Whether [c] may be offered: for the syllable listed, one character over all of it.
+    pub(super) fn listed_now(&self, graph: &SyllableGraph, c: &Cand) -> bool {
+        match self.mark() {
+            Some(_) => c.end == graph.end() && c.words.len() == 1 && is_one_han(&u16s(&c.text)),
+            None if !graph.has_chosen() => true,
+            None => {
+                let mut from = graph.start;
+                c.words.iter().zip(&c.ends).all(|(&word, &to)| {
+                    let text = if word == NO_WORD { Text::new() } else { self.text(word) };
+                    graph.agrees(std::mem::replace(&mut from, to), to, &text)
+                })
+            }
+        }
+    }
+}

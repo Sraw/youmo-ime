@@ -24,7 +24,8 @@ mod t9;
 mod zhuyin;
 
 pub use fuzzy::Fuzzy;
-pub use graph::{Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
+pub(crate) use graph::skip_separators;
+pub use graph::{Hold, Kind, SEPARATOR, SyllableGraph, is_separator, tone_of};
 pub use grouped_shuangpin::GroupedShuangpinSegmenter;
 pub use keyed::{Keyed, Pin};
 pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};

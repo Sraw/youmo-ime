@@ -64,6 +64,11 @@ impl Keyboard {
         self.typist().move_cursor(at).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row's text: the cursor there, and the syllable it falls in listed.
+    pub fn tap_code(&self, at: i32) -> Result<KeyReply, TypingError> {
+        self.typist().tap_code(at).map(Into::into).map_err(failed)
+    }
+
     /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade
     /// ([Typist::take_order_notice]).
     pub fn take_order_notice(&self, learning: bool) -> Result<bool, TypingError> {

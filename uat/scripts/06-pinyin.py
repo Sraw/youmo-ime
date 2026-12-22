@@ -1293,3 +1293,121 @@ def py345(d):
 
 
 case("PY-372", needs="manual:删除固定过的词、撤销、重启后再打；规则由 Rust 的测试断言")(lambda d: None)
+
+
+def _tap_syllable(d, text):
+    """tap [text] in the code row, by what a screen reader is told of it"""
+    n = next((n for n in d.screen().ime() if n.desc.startswith(f"{text}，第 ")), None)
+    if not n:
+        raise Blocked(f"编码行里没有 {text}：{d.preedit()}")
+    d.tap(n.c, 0.8)
+
+
+def _code(d):
+    """the code as typed, the cursor drawn in it and the blanks between syllables left out"""
+    return re.sub(r"[|' ]", "", d.preedit())
+
+
+def _alone(cands):
+    return cands and all(len(first([c])) == 1 for c in cands)
+
+
+def _tap_end(d):
+    end = d.screen().find(rid="code_row_end", where="ime")
+    check(end and end.b[2] - end.b[0] >= 48, f"放大的编码行右边没有回整句的空处：{end and end.b}")
+    d.tap(end.c, 0.8)
+
+
+@case("PY-420", base="B0-九键", mutates="learn", visual=True)
+def py420(d):
+    t9 = script("03-t9").t9
+    d.open_page("text")
+    t9(d, "6442662")
+    whole = d.cands()
+    check(_code(d) == "nihaoma", f"编码行 {d.preedit()}")
+    _tap_syllable(d, "hao")
+    listed = d.cands()
+    check(_alone(listed) and _code(d) == "nihaoma", f"点 hao 后 {d.preedit()}：{listed[:5]}")
+    s = d.screen()
+    column = [t for t in ("gao", "gan", "han") if s.find(text=t, where="ime") or s.find(desc=t, where="ime")]
+    check(len(column) == 3, f"左边一列只有 {column}")
+    d.shot("kb", "点 hao：标出 hao，左边一列是它的读法，候选是它的字")
+    gao = s.find(text="gao", where="ime") or s.find(desc="gao", where="ime")
+    d.tap(gao.c, 0.8)
+    check(_code(d) == "nigaoma", f"点 gao 后 {d.preedit()}")
+    d.shot("kb", "定成 gao：前后不动，候选回到整句")
+    _tap_syllable(d, "gao")
+    _tap_end(d)
+    check(d.cands()[:1] != listed[:1] and not _alone(d.cands()[:1]), f"点末尾空处后 {d.cands()[:3]}")
+    _tap_syllable(d, "gao")
+    one = first([d.cands()[2]])
+    d.pick(d.cands()[2])
+    check(_code(d) == f"ni{one}ma", f"选「{one}」后 {d.preedit()}")
+    d.shot("kb", f"只有中间定成「{one}」")
+    d.space()
+    t = d.field_text()
+    d.clear()
+    check(len(t) == 3 and t[1] == one, f"上屏「{t}」")
+    # longer than the row: it scrolls, and past its end is still there to tap
+    t9(d, "6442662" * 4)
+    whole_long = d.cands()
+    s = d.screen()
+    row = d.code_row(s)
+    read = [n for n in s.ime() if "个音节" in n.desc and n.b[0] >= row.b[0] and n.b[2] <= row.b[2]]
+    check(read, "长编码行里没有看得见的音节")
+    d.tap(read[-1].c, 0.8)
+    check(_alone(d.cands()), f"长编码点 {read[-1].desc} 后 {d.cands()[:5]}")
+    d.shot("kb", "一行放不下的编码：点中的音节标出来，右边留着回整句的空处")
+    _tap_end(d)
+    check(d.cands()[:1] == whole_long[:1], f"长编码点末尾空处后 {d.cands()[:2]}，原来 {whole_long[:2]}")
+    d.clear()
+    d.rotate(1)
+    try:
+        t9(d, "6442662")
+        _tap_syllable(d, "hao")
+        check(_alone(d.cands()), f"横屏点 hao 后 {d.cands()[:5]}")
+        d.shot("kb", "横屏点 hao")
+        d.clear()
+    finally:
+        d.rotate(0)
+    return f"{whole[0]} → {t}"
+
+
+@case("PY-421", base="B0-九键", mutates="learn")
+def py421(d):
+    t9 = script("03-t9").t9
+    d.open_page("text")
+    t9(d, "6442662")
+    _tap_syllable(d, "hao")
+    s = d.screen()
+    d.tap((s.find(text="gao", where="ime") or s.find(desc="gao", where="ime")).c, 0.8)
+    _tap_syllable(d, "ma")
+    d.pick(d.cands()[0])
+    seen = [_code(d)]
+    for _ in range(2):
+        d.bksp(1)
+        seen.append(_code(d))
+    check(seen[0].startswith("nigao") and seen[0] != "nigaoma" and seen[1:] == ["nigaoma", "nihaoma"], f"{seen}")
+    d.bksp(1)
+    check(len(_code(d)) == 6, f"再按 ⌫ 后 {d.preedit()}")
+    d.clear()
+
+
+@case("PY-422", base="B0-九键", mutates="learn")
+def py422(d):
+    t9 = script("03-t9").t9
+    d.open_page("text")
+    t9(d, "6442662")
+    _tap_syllable(d, "hao")
+    d.pick(d.cands()[1])
+    fixed = _code(d)
+    d.rotate(1)
+    try:
+        turned = _code(d)
+    finally:
+        d.rotate(0)
+    d.clear()
+    check(fixed != "nihaoma" and turned == fixed, f"转屏前 {fixed}，后 {turned}")
+
+
+case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点击由 FloatingCodeStripUatTest.aScreenReaderReachesEachSyllable 断言")(lambda d: None)

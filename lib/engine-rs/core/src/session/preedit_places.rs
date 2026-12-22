@@ -10,11 +10,19 @@ pub struct PreeditPlaces {
     in_input: Vec<usize>,
     /// Each piece picked: where its text ends in the preedit.
     pub pieces: Vec<usize>,
+    /// The syllables shown, each its first and last place and where it starts in the input.
+    pub syllables: Vec<(usize, usize, usize)>,
 }
 
 impl PreeditPlaces {
+    /// Where the syllable a tap at [at] falls in, or right after, starts in the input.
+    pub fn syllable_at(&self, at: usize) -> Option<usize> {
+        let within = |after: usize| self.syllables.iter().find(|&&(a, b, _)| a <= at && at <= b + after);
+        within(0).or_else(|| within(1)).map(|&(_, _, start)| start)
+    }
+
     pub fn none() -> Self {
-        PreeditPlaces { rest_at: 0, in_input: vec![0], pieces: Vec::new() }
+        PreeditPlaces { rest_at: 0, in_input: vec![0], pieces: Vec::new(), syllables: Vec::new() }
     }
 
     /// The piece picked whose text place [at] is on, its end taken as its own: a tap anywhere on a word picked is
@@ -46,6 +54,7 @@ impl PreeditPlaces {
 #[derive(Default)]
 pub struct PlacesBuilder {
     pub text: Text,
+    pub syllables: Vec<(usize, usize, usize)>,
     places: Vec<usize>,
     /// The pieces added marked, first and last place in [text].
     pub marks: Vec<(usize, usize)>,
@@ -71,6 +80,7 @@ impl PlacesBuilder {
 
     pub fn places(mut self, picked: usize, end: usize) -> (Text, PreeditPlaces) {
         self.places.push(end);
-        (self.text, PreeditPlaces { rest_at: picked, in_input: self.places, pieces: Vec::new() })
+        let syllables = self.syllables.iter().map(|&(a, b, at)| (a + picked, b + picked, at)).collect();
+        (self.text, PreeditPlaces { rest_at: picked, in_input: self.places, pieces: Vec::new(), syllables })
     }
 }

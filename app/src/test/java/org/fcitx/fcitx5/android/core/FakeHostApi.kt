@@ -369,6 +369,10 @@ class FakeHostApi : HostApi {
         return false
     }
 
+    override suspend fun tapCode(position: Int) {
+        calls += "tapCode($position)"
+    }
+
     override suspend fun moveCursor(position: Int) {
         calls += "moveCursor($position)"
     }

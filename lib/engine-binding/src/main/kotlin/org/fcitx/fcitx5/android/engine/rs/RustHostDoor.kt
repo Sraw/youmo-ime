@@ -233,7 +233,10 @@ internal fun toldOf(e: RsHostEvent): HostTold = when (e) {
 private fun eventOf(e: RsHostEvent): HostEvent = when (e) {
     is RsHostEvent.Commit -> HostEvent.Commit(e.text, e.cursor)
     is RsHostEvent.ClientPreedit -> HostEvent.ClientPreedit(formattedOf(e.text))
-    is RsHostEvent.InputPanel -> HostEvent.InputPanel(formattedOf(e.preedit), formattedOf(e.auxUp), formattedOf(e.auxDown), e.quickPhrase, e.code)
+    is RsHostEvent.InputPanel -> HostEvent.InputPanel(
+        formattedOf(e.preedit), formattedOf(e.auxUp), formattedOf(e.auxDown), e.quickPhrase, e.code,
+        e.codeSyllables.map { it.first..it.last }, e.syllableListed,
+    )
     is RsHostEvent.Candidates -> HostEvent.Candidates(e.total, e.candidates.map(::candidateOf), e.predicting, e.lead, e.leadIn)
     is RsHostEvent.Paged -> HostEvent.Paged(e.candidates.map(::candidateOf), e.cursorIndex, e.hasPrev, e.hasNext, layoutHintOf(e.layoutHint))
     is RsHostEvent.Key -> HostEvent.Key(e.sym, e.states, e.unicode, e.up, e.timestamp)

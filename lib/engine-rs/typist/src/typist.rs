@@ -307,6 +307,10 @@ pub struct Reply {
     pub preedit: String,
     /// Where the cursor is in [preedit], in UTF-16 units.
     pub preedit_cursor: i32,
+    /// The syllables of [preedit] a tap lists, each its first and last place one after another, and which is listed, -1
+    /// for none.
+    pub code_syllables: Vec<i32>,
+    pub syllable_listed: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -1097,6 +1101,13 @@ impl Typist {
     pub fn move_cursor(&mut self, at: i32) -> Result<Reply, String> {
         let moved = self.host.move_cursor(self.time(), at);
         self.told([moved])
+    }
+
+    /// A tap within the code row's text: the cursor there too, and the syllable it falls in listed. Past its end
+    /// [move_cursor](Self::move_cursor) to the end lists the whole again.
+    pub fn tap_code(&mut self, at: i32) -> Result<Reply, String> {
+        let tapped = self.host.tap_code(self.time(), at);
+        self.told([tapped])
     }
 
     /// 联想's × : its words put away, the context kept.

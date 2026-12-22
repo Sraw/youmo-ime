@@ -2257,3 +2257,47 @@ fn an_imported_table_is_read_from_the_user_directory_as_an_input_starts() {
     filter(&mut t, FilterAct::Aux);
     assert_eq!(t.key(Key::Char('q'), true).unwrap().candidates, vec![lone[2].clone()]);
 }
+
+// @Uat("PY-420")
+#[test]
+fn a_tap_on_the_code_lists_the_syllable_and_a_cursor_moved_does_not() {
+    let mut t = Typist::open(&pack("tap-code"), None, ZONE, NOW).unwrap();
+    let r = typed(&mut t, "nihao");
+    assert_eq!((r.preedit.as_str(), r.code_syllables.as_slice(), r.syllable_listed), ("ni hao", &[0, 1, 3, 5][..], -1));
+    assert_eq!(t.move_cursor(1).unwrap().syllable_listed, -1);
+    let r = t.tap_code(1).unwrap();
+    assert_eq!((r.preedit.as_str(), r.syllable_listed), ("ni hao", 0));
+    assert!(r.candidates.iter().all(|c| c.chars().count() == 1), "{r:?}");
+    let whole = t.move_cursor(6).unwrap();
+    assert_eq!((whole.preedit.as_str(), whole.syllable_listed), ("ni hao", -1));
+}
+
+// a syllable listed is filtered by strokes or 单 as any list is, and the one picked changes it alone
+// @Uat("PY-420")
+#[test]
+fn a_syllable_listed_is_filtered_and_the_pick_is_its_own() {
+    let strokes = "hspnz".chars().map(Key::Stroke);
+    let mut kept_by = 0;
+    for act in strokes.chain([Key::Filter(FilterAct::Singles(true))]) {
+        let mut t = Typist::open(&full_pack("tap-filter", false), None, ZONE, NOW).unwrap();
+        let typing = typed(&mut t, "nihaoma");
+        assert_eq!(typing.preedit, "ni hao ma");
+        let listed = t.tap_code(4).unwrap().candidates;
+        assert!(!listed.is_empty() && listed.iter().all(|c| c.chars().count() == 1), "{listed:?}");
+        let kept = t.key(act, true).unwrap();
+        assert!(kept.candidates.iter().all(|c| listed.contains(c)), "{act:?} {kept:?}");
+        // no character of it starts with this stroke
+        if kept.candidates.is_empty() {
+            continue;
+        }
+        kept_by += 1;
+        assert_eq!(kept.syllable_listed, 1, "{act:?}");
+        let last = kept.candidates.last().unwrap().clone();
+        let picked = t.pick_nth(kept.candidates.len() as i32 - 1, false).unwrap();
+        assert_eq!((picked.commit.as_str(), picked.syllable_listed), ("", -1), "{act:?}");
+        assert_eq!(picked.preedit.replace([' ', '\''], ""), format!("ni{last}ma"), "{act:?}");
+        let back = t.key(Key::Backspace, true).unwrap();
+        assert_eq!(back.preedit, "ni hao ma", "{act:?}");
+    }
+    assert!(kept_by >= 2, "{kept_by}");
+}

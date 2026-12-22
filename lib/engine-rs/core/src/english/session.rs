@@ -558,7 +558,7 @@ impl<'d> EnglishSession<'d> {
             Action::PreviousPage => self.turn(self.pager.page() - 1),
             Action::CommitRaw => self.commit_raw(),
             Action::NineKey { digit, upper, touch } => self.nine_key(*digit, *upper, touch.clone()),
-            Action::Cursor(at) => self.cursor(*at),
+            Action::Cursor(at) | Action::Tap(at) => self.cursor(*at),
             // the keyboard commits the word on an arrow (Keyboard.whileComposing): none comes here
             Action::Step(_) => self.snapshot(Text::new(), false, 0),
             Action::Context(c) => self.context(c),

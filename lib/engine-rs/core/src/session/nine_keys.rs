@@ -114,9 +114,12 @@ impl NineKeys {
         keyed: &dyn Keyed,
         bar: Bar,
         data: &PinyinData,
+        chosen: &[(usize, usize)],
     ) {
         // a letter taken off the bar is a fixed letter as 连按's is, but done with
-        let free = |i: usize| !pressed.column(i) && pressed.pinned(i).is_none();
+        let free = |i: usize| {
+            !pressed.column(i) && pressed.pinned(i).is_none() && !chosen.iter().any(|&(a, b)| (a..b).contains(&i))
+        };
         let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i]) && free(i)) else {
             return self.show(Vec::new(), -1, Vec::new());
         };
@@ -185,6 +188,90 @@ impl NineKeys {
         offered.extend(own);
         let presses = offered.iter().map(|s| presses.get(s).copied().unwrap_or(1)).collect();
         self.show(offered, at as i64, presses);
+    }
+
+    /// What the [length] places at [at] may be instead, all of them, per [graph] of their [keys]: the best reading's
+    /// first, then the most [taken], then commoner; of one key its initials too.
+    pub fn offer_for(
+        &mut self,
+        at: usize,
+        length: usize,
+        keys: &[u16],
+        graph: &SyllableGraph,
+        taken: &HashMap<Text, i32>,
+        keyed: &dyn Keyed,
+        data: &PinyinData,
+    ) {
+        let first = self.best.get(&at).copied().unwrap_or(-1);
+        let weights = self.weights(data);
+        let count = |s: i32| taken.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0);
+        let mut order: Vec<i32> =
+            syllables_at(graph, 0, 0).iter().filter(|&(_, &n)| n == keys.len()).map(|(&s, _)| s).collect();
+        order.sort_by(|&a, &b| {
+            (b == first)
+                .cmp(&(a == first))
+                .then(count(b).cmp(&count(a)))
+                .then(java_compare(weights[b as usize], weights[a as usize]))
+        });
+        let mut offered: Vec<Text> = order.iter().map(|&s| u16s(syllables().spelling(s))).collect();
+        if let [key] = keys {
+            // 双拼's initial would take the next key as its final
+            let alone = |i: &Text| keyed.keys_offered(i).is_none() && !keyed.pins();
+            for i in keyed.initials_of(*key).iter().map(|i| u16s(i)).filter(alone) {
+                if keyed.key_of(&i).is_some() {
+                    let shown = keyed.shown_offered(&i);
+                    offered.retain(|s| keyed.shown_offered(s) != shown);
+                }
+                offered.push(i);
+            }
+        }
+        offered.truncate(Action::SYLLABLE_MAX);
+        let presses = vec![length; offered.len()];
+        self.show(offered, at as i64, presses);
+    }
+
+    /// Where the [index]th reading offered stands, and over how many places.
+    pub fn offered_span(&self, index: i32) -> Option<(usize, usize)> {
+        let length = *self.offered_presses.get(usize::try_from(index).ok()?)?;
+        Some((usize::try_from(self.offered_at).ok()?, length))
+    }
+
+    /// The [index]th reading offered in place of the one at [at]..[end], taken before or not; where it ends.
+    pub fn take_again(
+        &mut self,
+        input: &mut Text,
+        index: i32,
+        at: usize,
+        end: usize,
+        pressed: &mut PressedKeys,
+        keyed: &dyn Keyed,
+    ) -> usize {
+        let length = input.len();
+        let keys = pressed.keys(at, end, &BTreeMap::new());
+        if input[at..end] != keys {
+            let was = |t: &Taken| !t.letter && t.at == at && input[at..end] == t.put;
+            if let Some(i) = self.taken.iter().rposition(was) {
+                let t = self.taken.remove(i);
+                input.splice(at..end + usize::from(t.added), t.was);
+                pressed.put_back(at, end + usize::from(t.added), t.runs);
+            } else {
+                input.splice(at..end, keys.iter().copied());
+                pressed.replace(at, end, keys.len(), keys.clone(), 0);
+            }
+        }
+        self.offered_presses = vec![keys.len(); self.offered.len()];
+        let before = self.taken.len();
+        let cursor = input.len();
+        self.take(input, index, Action::ANY, cursor, pressed, keyed);
+        self.shift(at, input.len() as i64 - length as i64);
+        at + if self.taken.len() > before { self.taken[before].put.len() } else { keys.len() }
+    }
+
+    /// The syllables taken after [at] now stand [by] further.
+    pub fn shift(&mut self, at: usize, by: i64) {
+        for t in self.taken.iter_mut().filter(|t| t.at > at) {
+            t.at = (t.at as i64 + by) as usize;
+        }
     }
 
     // whether [spelling]'s keys from [at] were tapped at or past the other letter's centre

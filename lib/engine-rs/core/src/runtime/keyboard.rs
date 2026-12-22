@@ -49,6 +49,7 @@ pub mod event {
     /// What is typed goes in for the user, before text typed past the engine. Argument: the first candidate's index
     /// among all.
     pub const COMMIT_FIRST: i32 = 21;
+    pub const TAP: i32 = 22;
 }
 
 const DIGITS: i32 = 10;
@@ -363,7 +364,7 @@ impl Keyboard {
             event::CHAR => self.char(s, arg, payload),
             event::KEYPAD => self.keypad(s, arg),
             event::BACKSPACE => s.apply(&Action::Backspace),
-            event::ENTER | event::PAGE_UP | event::PAGE_DOWN | event::CURSOR | event::OTHER => {
+            event::ENTER | event::PAGE_UP | event::PAGE_DOWN | event::CURSOR | event::TAP | event::OTHER => {
                 self.while_composing(s, event, arg)
             }
             event::ESCAPE => {
@@ -564,11 +565,12 @@ impl Keyboard {
                 event::PAGE_UP => Action::PreviousPage,
                 event::PAGE_DOWN => Action::NextPage,
                 event::CURSOR => Action::Cursor(utf16_offset(&self.shown.preedit, arg) as i32),
+                event::TAP => Action::Tap(utf16_offset(&self.shown.preedit, arg) as i32),
                 _ => panic!("event {event} is not one taken while composing"),
             };
             return s.apply(&action);
         }
-        if event == event::CURSOR {
+        if event == event::CURSOR || event == event::TAP {
             let out = self.again(false);
             s.passed_on();
             return out;

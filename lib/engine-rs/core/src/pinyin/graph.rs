@@ -82,6 +82,30 @@ pub struct SyllableGraph {
     letters_typed: bool,
     abbreviations: OnceCell<bool>,
     slips_before: OnceCell<Vec<u32>>,
+    // characters chosen for syllables in the middle: every word over one has it there
+    chosen: Arc<[Chosen]>,
+}
+
+/// A syllable held as shown: [from]..[to] without the separators after it, read as [kind] and one of [syllables]
+/// (None: however it reads), and the character chosen for it.
+#[derive(Clone, Debug)]
+pub struct Hold {
+    pub from: usize,
+    pub to: usize,
+    pub read: Option<(Kind, Arc<[i32]>)>,
+    pub chosen: Option<(Vec<u16>, i32)>,
+}
+
+/// A character chosen from [from] to [to], with how many edges may lead there from each place and from there on to
+/// each: bit k for k of them.
+#[derive(Debug, PartialEq)]
+struct Chosen {
+    from: usize,
+    to: usize,
+    text: Vec<u16>,
+    word: i32,
+    before: Vec<u128>,
+    after: Vec<u128>,
 }
 
 /// Builds a graph's edges (`GraphEdges`).
@@ -164,6 +188,7 @@ impl GraphEdges {
             letters_typed,
             abbreviations: OnceCell::new(),
             slips_before: OnceCell::new(),
+            chosen: Arc::new([]),
         }
     }
 
@@ -385,7 +410,117 @@ impl SyllableGraph {
             letters_typed: self.letters_typed,
             abbreviations: OnceCell::new(),
             slips_before: OnceCell::new(),
+            chosen: self.chosen.clone(),
         }
+    }
+
+    /// Only the readings with each of [holds] as it is held; None where that reads nothing to the end.
+    pub fn held(&self, holds: &[Hold]) -> Option<SyllableGraph> {
+        let end_of = |e: usize| self.from(e) + self.edge_text(e).len();
+        let over = |e: usize| holds.iter().find(|h| self.from(e) < h.to && end_of(e) > h.from);
+        let fits = |e: usize| match over(e) {
+            None => true,
+            Some(h) => {
+                self.from(e) == h.from
+                    && end_of(e) == h.to
+                    && h.read.as_ref().is_none_or(|(kind, all)| {
+                        self.kind(e) == *kind && self.matches(e).syllables.iter().any(|s| all.contains(s))
+                    })
+            }
+        };
+        let mut g = self.drop_edges(|_, e| !fits(e));
+        g.narrow(self, holds);
+        let end = g.end();
+        (g.start == end || (0..g.edge_count()).any(|e| g.to(e) == end)).then_some(())?;
+        g.chosen = holds
+            .iter()
+            .filter_map(|h| h.chosen.as_ref().map(|(text, word)| g.chosen_at(h, text.clone(), *word)))
+            .collect();
+        Some(g)
+    }
+
+    // each edge's matches cut to those held, tap places along with them, and slips, which drop_edges leaves in [was]
+    fn narrow(&mut self, was: &SyllableGraph, holds: &[Hold]) {
+        let mut slips: Vec<Option<Slips>> = Vec::new();
+        for e in 0..self.edge_count() {
+            let from = self.from(e);
+            let old = was
+                .edges(from)
+                .find(|&o| {
+                    was.to(o) == self.to(e)
+                        && was.kind(o) == self.kind(e)
+                        && was.edge_matches[o] == self.edge_matches[e]
+                })
+                .expect("an edge kept");
+            let old_slips = was.slips(old);
+            let read = holds.iter().find(|h| h.from == from).and_then(|h| h.read.as_ref());
+            let Some((_, all)) = read else {
+                slips.push(old_slips.cloned());
+                continue;
+            };
+            let m = self.matches(e);
+            let kept: Vec<usize> = (0..m.len()).filter(|&i| all.contains(&m.syllables[i])).collect();
+            if kept.len() == m.len() {
+                slips.push(old_slips.cloned());
+                continue;
+            }
+            let cut = SyllableMatches {
+                syllables: kept.iter().map(|&i| m.syllables[i]).collect(),
+                flags: kept.iter().map(|&i| m.flags[i]).collect(),
+            };
+            slips.push(old_slips.map(|s| {
+                let mut out = Slips::default();
+                kept.iter().for_each(|&i| out.add(s.cost(i), s.at(i), s.meant(i)));
+                out
+            }));
+            if let Some(Some(a)) = self.edge_against.as_mut().map(|a| &mut a[e]) {
+                *a = kept.iter().map(|&i| a[i]).collect();
+            }
+            self.edge_matches[e] = (self.arena.len() + self.own.len()) as u32;
+            self.own.push(cut);
+        }
+        self.edge_slips = slips.iter().any(|s| s.is_some()).then_some(slips);
+    }
+
+    fn chosen_at(&self, h: &Hold, text: Vec<u16>, word: i32) -> Chosen {
+        let end = self.end();
+        let mut before = vec![0u128; end + 1];
+        let mut after = vec![0u128; end + 1];
+        before[h.from] = 1;
+        for at in (0..h.from).rev() {
+            before[at] = self.edges(at).filter(|&e| self.to(e) <= h.from).fold(0, |m, e| m | before[self.to(e)] << 1);
+        }
+        let to = skip_separators(&self.input, h.to);
+        after[to] = 1;
+        for at in to..end {
+            for e in self.edges(at) {
+                after[self.to(e)] |= after[at] << 1;
+            }
+        }
+        Chosen { from: h.from, to, text, word, before, after }
+    }
+
+    pub fn has_chosen(&self) -> bool {
+        !self.chosen.is_empty()
+    }
+
+    /// The word of the character chosen from [at] on, and where it ends.
+    pub fn chosen_from(&self, at: usize) -> Option<(usize, i32)> {
+        self.chosen.iter().find(|c| c.from == at).map(|c| (c.to, c.word))
+    }
+
+    /// Whether [text], a character a syllable, has over [from]..[to] each character chosen where its syllable is.
+    pub fn agrees(&self, from: usize, to: usize, text: &[u16]) -> bool {
+        self.chosen.iter().filter(|c| from < c.to && to > c.from).all(|c| {
+            let characters: Vec<char> = char::decode_utf16(text.iter().copied()).filter_map(Result::ok).collect();
+            let n = characters.len();
+            let bit = |m: u128, k: usize| k < 128 && m >> k & 1 == 1;
+            (0..n).any(|k| {
+                bit(c.before[from], k)
+                    && bit(c.after[to], n - 1 - k)
+                    && characters[k].encode_utf16(&mut [0; 2])[..] == c.text[..]
+            })
+        })
     }
 
     /// Whether [from]..[to] reads as whole typed syllables (syllables or letters, no abbreviation or slip).
@@ -415,6 +550,9 @@ impl SyllableGraph {
 
     /// The first position whose edges or input differ from [other]'s: what is read before it is the same in both.
     pub fn same_until(&self, other: &SyllableGraph) -> usize {
+        if self.chosen != other.chosen {
+            return 0;
+        }
         let ends = self.end().min(other.end());
         let mut at = 0;
         while at < ends && self.input[at] == other.input[at] {

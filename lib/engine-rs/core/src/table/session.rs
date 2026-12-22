@@ -599,7 +599,7 @@ impl<'d> TableSession<'d> {
                 let handled = !text.is_empty();
                 self.snapshot(text, handled)
             }
-            Action::Cursor(at) => self.move_cursor(*at),
+            Action::Cursor(at) | Action::Tap(at) => self.move_cursor(*at),
             Action::Step(by) => self.move_cursor(Action::step_to(*by, self.cursor, self.input.len()) as i32),
             Action::Reset | Action::Context(_) => {
                 if let Action::Context(c) = action {

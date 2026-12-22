@@ -237,7 +237,9 @@ impl Reply {
                     KeySyms::PAGE_UP | KeySyms::PAGE_DOWN => {}
                     _ => self.commit.extend(char::from_u32(unicode as u32).filter(|c| *c != '\0')),
                 },
-                RsHostEvent::InputPanel { preedit, aux_up, quick_phrase, .. } => {
+                RsHostEvent::InputPanel { preedit, aux_up, quick_phrase, code_syllables, syllable_listed, .. } => {
+                    self.code_syllables = code_syllables.iter().flat_map(|r| [r.first, r.last]).collect();
+                    self.syllable_listed = syllable_listed;
                     self.preedit = text(&preedit);
                     self.preedit_cursor = preedit.cursor;
                     self.aux = text(&aux_up);

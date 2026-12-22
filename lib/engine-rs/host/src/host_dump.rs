@@ -294,7 +294,7 @@ pub fn event(e: &HostEvent, out: &mut String) {
     let line = match e {
         HostEvent::Commit(text, cursor) => format!("commit\t{}\t{cursor}", t(text)),
         HostEvent::ClientPreedit(text) => format!("clientpreedit\t{}", ft(text)),
-        HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code } => format!(
+        HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code, .. } => format!(
             "panel\t{}\t{}\t{}\t{}\t{}",
             ft(preedit),
             ft(aux_up),

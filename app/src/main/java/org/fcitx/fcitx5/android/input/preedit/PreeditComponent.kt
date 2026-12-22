@@ -45,6 +45,10 @@ class PreeditComponent(private val floats: Boolean = false) : TypedComponent<Pre
                 val tapped = shown
                 service.postFcitxJob { if (inputPanelCached.preedit.toString() == tapped) moveCursor(at) }
             }
+            onTapSyllable = { at ->
+                val tapped = shown
+                service.postFcitxJob { if (inputPanelCached.preedit.toString() == tapped) tapCode(at) }
+            }
             // a syllable taken goes as 九键's column's does, through the keys' listener
             onNotice = { service.writeKept() }
             syllables.onPick = { commonKeyActionListener.listener.onKeyAction(it, KeyActionListener.Source.Keyboard) }

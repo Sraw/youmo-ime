@@ -481,6 +481,8 @@
     <string name="a11y_key_stroke_clear">重輸</string>
     <string name="a11y_key_grouped">%1$s，%2$s</string>
     <string name="a11y_syllable">拼音 %1$s</string>
+    <string name="a11y_code_syllable">%1$s，第 %2$d 個音節，共 %3$d 個</string>
+    <string name="a11y_code_end">整句</string>
     <string name="a11y_key_number_pad">數字鍵盤</string>
     <string name="a11y_key_emoji">表情</string>
     <string name="voice_end_mark">句末句號</string>

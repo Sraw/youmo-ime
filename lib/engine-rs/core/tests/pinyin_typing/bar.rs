@@ -167,7 +167,7 @@ impl Bar {
         let habit = |digits: &[u16]| -> HashMap<Text, i32> {
             taken.get(lossy(digits).as_str()).map(|(s, n)| (u16s(s), *n)).into_iter().collect()
         };
-        self.keys.offer(&self.input, 0, &graph, &self.pressed, &*self.segmenter, &habit, words.data);
+        self.keys.offer(&self.input, 0, &graph, &self.pressed, &*self.segmenter, &habit, words.data, &[]);
         strings(&self.keys.offered)
     }
 
