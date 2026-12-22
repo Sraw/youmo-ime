@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
 
@@ -55,6 +55,12 @@ export default function keysTest() {
       expect(separating(PINYIN, '', false)).assertFalse();
       expect(separating(ENGLISH, 'ni', false)).assertFalse();
       expect(separating(PINYIN, '土', true) || separating(SHUANGPIN, '土', true)).assertFalse();
+    });
+
+    it('the_stroke_boards_wildcard_and_split_show_for_strokes_typed_not_for_what_is_written', 0, () => {
+      expect(strokesTyped('一丿', false)).assertTrue();
+      expect(strokesTyped('一', true)).assertFalse();
+      expect(strokesTyped('', false)).assertFalse();
     });
 
     it('a_nine_keys_digit_swiped_to_or_held_goes_as_a_keypads', 0, () => {

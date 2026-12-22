@@ -63,6 +63,11 @@ export function separating(im: string, preedit: string, writing: boolean): boole
   return !writing && (im === PINYIN || im === SHUANGPIN) && preedit.length > 0;
 }
 
+/** 笔画's * and 、 are 通配 and 分词 while strokes are typed: a tap puts what is written in and types them as they are. */
+export function strokesTyped(preedit: string, inking: boolean): boolean {
+  return preedit.length > 0 && !inking;
+}
+
 /** One code point: not by Array.from, which ArkTS's runtime takes a pair's halves from one by one. */
 export function oneCharacter(text: string): boolean {
   return text.length === 1 || (text.length === 2 && (text.codePointAt(0) as number) > 0xFFFF);

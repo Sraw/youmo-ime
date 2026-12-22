@@ -45,6 +45,8 @@ export interface KeyReply {
   /** The candidate bar's 形: shown, and lit (an aux code being typed). */
   auxCodeOffered: boolean;
   auxCodeOn: boolean;
+  /** preedit is written over the keys, not typed. */
+  inking: boolean;
 }
 
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */

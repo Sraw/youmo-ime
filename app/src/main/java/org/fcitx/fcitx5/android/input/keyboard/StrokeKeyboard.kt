@@ -92,7 +92,7 @@ class StrokeKeyboard(
         super.onAttachedToWindow()
         scope = CoroutineScope(Dispatchers.Main.immediate + Job()).also { s ->
             s.launch {
-                EngineState.syllables.map { it.im == InputMethodCatalog.STROKE && it.composing }.collectLatest(::showTyping)
+                EngineState.syllables.map { it.im == InputMethodCatalog.STROKE && it.composing && !it.inking }.collectLatest(::showTyping)
             }
         }
     }

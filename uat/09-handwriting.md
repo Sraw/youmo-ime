@@ -307,8 +307,8 @@
 ### HW-63 [P0] 笔画键盘上手写：九个键都能写，点一下是一个点，⌫、重输 和九键一样
 - **前提**：B0，添加「笔画」并换到笔画，**通用输入 → 手写** 里停笔时间选最长。
 - **操作**：点工具栏的 **手写**；从 一 丨 丿 丶 乛 * 、 ， 。 这九个键上起笔写「大」，停笔，点空格。写「六」（第一笔点一下 丶 键附近就行），停笔，点空格。写「大」的前两笔，点 ⌫；点 **重输**。写「大」，停笔后点 **重输**。点亮着的 **手写**，点 丶。
-- **预期**：打开后这九个键的字变淡，标点列、⌫、重输、0 和底排不变淡、照常是键；写字时不打出笔画、不弹气泡；框里先是「大」，再是「大六」。⌫ 只撤掉第二笔；**重输** 清掉写了一半的笔画，也清掉写好还没上屏的「大」，框里不多字。关掉后点 丶 打出笔画 丶。
-- **JVM**：`KeyHandwritingUatTest.onTheStrokeKeysATapIsADotAndBackspaceAndRetypeAreAsOnTheNineKeys`（九个键上点一下都是一个点，⌫ 撤一笔，重输清掉）、`KeyHandwritingUatTest.theOtherKeyboardsAreWrittenOnToo`（笔画一行）、`LetterAreaTest.theStrokeKeysWhereTheNineKeysAreWrittenOnAndOnlyWhileTheyAre`（写字区就是这九个键，关了就没有）、Rust `retype_drops_what_is_written_as_the_nine_keys_does`（重输不上屏写好的字）；设备上不跑。
+- **预期**：打开后这九个键的字变淡，标点列、⌫、重输、0 和底排不变淡、照常是键；写字时不打出笔画、不弹气泡；框里先是「大」，再是「大六」。⌫ 只撤掉第二笔；**重输** 清掉写了一半的笔画，也清掉写好还没上屏的「大」，框里不多字。写好没上屏时 * 和 、 两个键的字不变（打笔画时才是「通配」「分词」）。关掉后点 丶 打出笔画 丶。
+- **JVM**：`KeyHandwritingUatTest.onTheStrokeKeysATapIsADotAndBackspaceAndRetypeAreAsOnTheNineKeys`（九个键上点一下都是一个点，⌫ 撤一笔，重输清掉）、`KeyHandwritingUatTest.theOtherKeyboardsAreWrittenOnToo`（笔画一行）、`LetterAreaTest.theStrokeKeysWhereTheNineKeysAreWrittenOnAndOnlyWhileTheyAre`（写字区就是这九个键，关了就没有）、Rust `retype_drops_what_is_written_as_the_nine_keys_does`（重输不上屏写好的字）、`StrokeKeyboardTest`（写好没上屏时两个键的字不变）；设备上不跑。
 
 ### HW-64 [P1] 关着手写时笔画键盘和以前一样
 - **前提**：B0，换到笔画，手写关；**按键 → 长按和滑动** 的 **打字时不触发编辑类滑动** 开着（默认）；剪贴板里有「贴」。

@@ -28,6 +28,8 @@ object EngineState {
         val id: Int = 0,
         /** [syllables] as pinyin where they show as 双拼's keys, for TalkBack; empty: as shown. */
         val said: List<String> = emptyList(),
+        /** [composing] is of what is written over the keys, not typed. */
+        val inking: Boolean = false,
     )
 
     @VisibleForTesting

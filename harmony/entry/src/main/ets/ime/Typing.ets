@@ -138,6 +138,8 @@ export class Shown {
   // the candidate bar's 形: shown, and lit while an aux code is typed
   @Trace auxCodeOffered: boolean = false;
   @Trace auxCodeOn: boolean = false;
+  // preedit is written over the keys, not typed
+  @Trace inking: boolean = false;
   // how many there are, those in candidates the first (-1: more, not counted)
   total: number = 0;
   // the one space takes, drawn as the first; -1 for none
@@ -1720,6 +1722,7 @@ export class Typing {
     Typing.shown.singlesOnly = reply !== undefined && reply.singlesOnly;
     Typing.shown.auxCodeOffered = reply !== undefined && reply.auxCodeOffered;
     Typing.shown.auxCodeOn = reply !== undefined && reply.auxCodeOn;
+    Typing.shown.inking = reply !== undefined && reply.inking;
     const lead = reply?.lead ?? -1;
     const leadIn = reply?.leadIn ?? 0;
     Clock.stop(Typing.leading);

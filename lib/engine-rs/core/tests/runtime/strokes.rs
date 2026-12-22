@@ -115,8 +115,10 @@ fn strokes_half_typed_go_in_as_writing_begins_and_the_written_goes_in_before_a_s
         let written = write(e, &["你"]);
         assert_eq!((text(&written.commit).as_str(), text(&written.preedit).as_str()), ("好", "你"));
         assert_eq!(e.listed(STROKE), ["你"], "none of the strokes' candidates");
+        assert!(written.inking);
         let stroke = e.press(STROKE, event::CHAR, screen("p"));
         assert_eq!((text(&stroke.commit).as_str(), text(&stroke.preedit).as_str()), ("你", "丿"));
+        assert!(!stroke.inking);
     });
 }
 

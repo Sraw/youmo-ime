@@ -467,7 +467,8 @@ export default function keySwipesHarnessTest() {
       async () => {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field, settings(['handwriting_open', true],
-          ['input_methods', '["engine-pinyin","engine-stroke"]']));
+          // the clock goes on with the waits below: at 中 it could end the piece by itself
+          ['handwriting_pause', 'Slowest'], ['input_methods', '["engine-pinyin","engine-stroke"]']));
         Typing.chooseMethod('engine-stroke');
         h.settle();
         await h.until(() => Typing.shown.writing, 5000);
@@ -481,10 +482,14 @@ export default function keySwipesHarnessTest() {
         dot('n');
         const one = written();
         h.tap('backspace');
-        const none = written();
+        // behind the recognizer's read of the dot
+        await h.until(() => !written(), 5000);
+        const none = `${written()}|${h.preedit()}`;
         dot('comma');
         dot('period');
         const two = written();
+        await h.until(() => h.preedit().length > 0, 5000);
+        const waiting = `${h.key('any').label}${h.key('split').label}`;
         h.tap('reset');
         await h.until(() => !(Typing.ink?.busy() ?? false), 5000);
         const reset = `${written()}|${h.preedit()}|${field.text}`;
@@ -493,8 +498,10 @@ export default function keySwipesHarnessTest() {
         h.tap('n');
         h.settle();
         const typed = h.preedit();
+        const faces = `${h.key('any').label}${h.key('split').label}`;
         h.close();
-        expect(`${one} ${none} ${two}`).assertEqual('true false true');
+        expect(`${one} ${none} ${two}`).assertEqual('true false| true');
+        expect(`${waiting} ${faces}`).assertEqual('*、 通配分词');
         expect(reset).assertEqual('false||');
         expect(typed.replace('|', '')).assertEqual('丶');
       }));
