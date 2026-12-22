@@ -4,7 +4,9 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.res.Configuration
 import android.text.InputType
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputBinding
 import android.view.inputmethod.InputMethod
@@ -15,6 +17,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -25,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** What was written by hand and not yet put in, given back by the engine's focus out once its field is left. */
@@ -229,6 +233,158 @@ class FieldLeftUatTest {
         written = "人"
         h.hide()
         assertEquals("人", text)
+    }
+
+    private fun offers(text: String) = h.service.getString(R.string.left_unwritten, text) in h.noticeTexts()
+
+    private fun said(text: String) = h.service.leftUnwritten(text, sensitive = false)
+
+    /** A window with no text box: the home screen, a page's. */
+    private fun startNowhere() =
+        h.service.onStartInput(EditorInfo().apply { packageName = "home" }, false)
+
+    // the commit held back puts the notice away, as what is typed does
+    @Test
+    @Uat("HW-09")
+    fun leftWithAnOfferUpBothAreOffered() {
+        h.start(fieldId = FIRST)
+        said("你好")
+        h.idle()
+        assertTrue(offers("你好"))
+        written = "人"
+        goTo()
+        assertEquals("", text)
+        assertTrue(h.noticeTexts().toString(), offers("你好人"))
+        insert()
+        assertEquals("你好人", text)
+    }
+
+    @Test
+    @Uat("HW-09")
+    fun putInItsOwnBoxAsThatRestartsAnOfferUpStays() {
+        h.start(fieldId = LAYOUTS)
+        said("你好")
+        h.idle()
+        written = "人"
+        h.restart()
+        assertEquals("人", text)
+        assertTrue(h.noticeTexts().toString(), offers("你好"))
+    }
+
+    @Test
+    @Uat("HW-09")
+    fun aWindowWithNoBoxKeepsItForTheNextFiveMinutes() {
+        for ((minutes, offered) in listOf(4L to true, 6L to false)) {
+            h.start(fieldId = FIRST)
+            written = "人"
+            goTo()
+            assertTrue(offer in h.noticeTexts())
+            startNowhere()
+            h.idle()
+            assertFalse("not offered there", offer in h.noticeTexts())
+            h.service.onWindowShown()
+            h.advance(minutes * 60_000)
+            assertFalse("not offered there", offer in h.noticeTexts())
+            goTo(fieldId = FIRST)
+            assertEquals("$minutes", "" to offered, text to (offer in h.noticeTexts()))
+            if (!offered) continue
+            insert()
+            assertEquals("人", text)
+        }
+    }
+
+    // the engine's answer, and a talk's text, come once the window with no box has started
+    @Test
+    @Uat("HW-09")
+    fun leftForAWindowWithNoBoxItWaitsForABoxButAPasswordOrATerminal() {
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        val next = listOf<Pair<Boolean, () -> Unit>>(
+            true to {}, false to { goTo(inputType = password, fieldId = 3) }, false to { goTo(terminal = true, fieldId = 3) },
+        )
+        for ((offered, between) in next) {
+            h.start(fieldId = FIRST)
+            written = "人"
+            h.closeConnection()
+            h.service.onFinishInput()
+            startNowhere()
+            h.idle()
+            said("你好")
+            h.idle()
+            assertFalse(offers("人你好"))
+            between()
+            assertEquals("" to false, text to offers("人你好"))
+            goTo()
+            assertEquals("" to offered, text to offers("人你好"))
+            h.advance(10_000)
+        }
+    }
+
+    @Test
+    @Uat("HW-09")
+    fun theKeyboardGoneWithAnOfferUpItIsOfferedAgainAsItComes() {
+        for ((minutes, offered) in listOf(4L to true, 6L to false)) {
+            h.start(fieldId = FIRST)
+            written = "人"
+            goTo()
+            assertTrue(offer in h.noticeTexts())
+            // as hideWindow does
+            h.inputView.dispatchWindowVisibilityChanged(View.GONE)
+            h.service.onWindowHidden()
+            h.idle()
+            assertFalse(offer in h.noticeTexts())
+            h.advance(minutes * 60_000)
+            h.service.onWindowShown()
+            h.idle()
+            assertEquals("$minutes", offered, offer in h.noticeTexts())
+            h.advance(10_000)
+        }
+    }
+
+    // written, then said: the talk's text is kept as the next box starts, before the engine answers
+    @Test
+    @Uat("HW-09")
+    fun whatWasWrittenIsAheadOfWhatWasSaidAfterIt() {
+        // [earlier]: left by a box before, waiting already
+        for (earlier in listOf("", "早")) {
+            h.start(fieldId = -1) { it.setText("abc"); it.setSelection(3) }
+            said(earlier)
+            h.idle()
+            written = "人"
+            h.field.setText("")
+            h.restart(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT) { said("你好") }
+            assertTrue(h.noticeTexts().toString(), offers("${earlier}人你好"))
+            h.advance(10_000)
+        }
+    }
+
+    // the screen turned: the same box started anew
+    @Test
+    @Uat("HW-09")
+    fun leftWithNoBoxTheSameOneOffersItAfterATurn() {
+        h.start(fieldId = FIRST)
+        fake.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("ni"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty)
+        RuntimeEnvironment.setQualifiers("land")
+        h.service.onConfigurationChanged(Configuration(h.service.resources.configuration))
+        h.finish()
+        said("你好")
+        h.idle()
+        assertFalse(offers("你好"))
+        goTo(fieldId = FIRST)
+        assertTrue(h.noticeTexts().toString(), offers("你好"))
+    }
+
+    @Test
+    @Uat("HW-09")
+    fun moreLeftJustBeforeTheTapIsStillOffered() {
+        h.start(fieldId = FIRST)
+        said("你好")
+        h.idle()
+        said("人")
+        insert()
+        assertEquals("你好", text)
+        assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
+        insert()
+        assertEquals("你好人", text)
     }
 
     private companion object {
