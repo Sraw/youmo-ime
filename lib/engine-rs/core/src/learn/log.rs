@@ -540,7 +540,7 @@ impl LearnLog {
     }
 
     /// What is learned of [text]: a word of the user's deleted, never learned back with no pick of it; any other
-    /// (the dictionary's, one only recalled) has its uses and order alone gone and is learned again as it is typed.
+    /// (the dictionary's, one only recalled) has its uses and order alone gone and is learned again as it is typed, its pins kept.
     pub fn forget(&mut self, text: &[u16]) {
         let theirs = self.state.mine.contains_key(text)
             || self.added.contains(text)
@@ -561,10 +561,27 @@ impl LearnLog {
         for text in texts {
             let (minute, day) = (stamp.minute, stamp.day);
             let older = older.contains(text);
+            for unpin in self.pins_of(text, minute, day) {
+                self.put_quietly(unpin);
+            }
             self.put_quietly(LearnRecord::Forget { minute, day, text: text.clone(), older, buries: true });
         }
         self.changed();
         self.keep_beside();
+    }
+
+    // [text] unpinned under every code: a pin shows a word deleted all the same
+    fn pins_of(&self, text: &[u16], minute: i32, day: i32) -> Vec<LearnRecord> {
+        let pins = self.state.pins.iter().filter(|(_, w)| w.text == text);
+        pins.map(|(code, w)| LearnRecord::Pin {
+            minute,
+            day,
+            code: code.clone(),
+            text: w.text.clone(),
+            reading: w.reading.clone(),
+            on: false,
+        })
+        .collect()
     }
 
     fn forget_as(&mut self, text: &[u16], theirs: bool) {
@@ -572,6 +589,11 @@ impl LearnLog {
         // a word some table still keeps the old way goes from there too
         let older = self.state.table_words.keys().any(|k| k.2 == text);
         let buries = theirs || older;
+        if buries {
+            for unpin in self.pins_of(text, stamp.minute, stamp.day) {
+                self.write(unpin);
+            }
+        }
         self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
         self.keep_beside();
     }
