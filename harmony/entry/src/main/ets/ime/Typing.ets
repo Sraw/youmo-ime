@@ -322,6 +322,11 @@ export class Typing {
   // of a talk whose field was left, offered with it
   private static nextText: string = '';
   private static nextSaidAt: number = 0;
+  private static nextGoes: number = -1;
+  // what is said now is [offerAtNext]'s
+  private static offering: boolean = false;
+  // a selection made with no preview up was told the talk
+  private static voiceSelected: boolean = false;
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
   private static waited: Waited = { at: null, time: 0 };
@@ -689,9 +694,9 @@ export class Typing {
     Typing.tellRestore();
     Typing.startAddresses();
     Typing.voiceRestarted(true);
+    // the timer stands still while the phone sleeps
     if (Clock.now() - Typing.nextSaidAt > NEXT_SAID_MS) {
-      Typing.nextSaid = '';
-      Typing.nextText = '';
+      Typing.forgetNext();
     }
     if (Typing.shown.said.length === 0) {
       Typing.sayNext();
@@ -869,6 +874,7 @@ export class Typing {
     Typing.shown.undoable = undo !== 0;
     Typing.shown.act = '撤销';
     Typing.shown.said = said;
+    Typing.offering = false;
     Typing.saying = Clock.later(() => Typing.hush(), TouchGuide.stays(ms));
     TouchGuide.announce(said);
   }
@@ -885,6 +891,16 @@ export class Typing {
     Typing.nextSaid = said;
     Typing.nextText = '';
     Typing.nextSaidAt = Clock.now();
+    Clock.stop(Typing.nextGoes);
+    // kept no longer where no field starts to ask
+    Typing.nextGoes = Clock.later(() => Typing.forgetNext(), NEXT_SAID_MS);
+  }
+
+  private static forgetNext(): void {
+    Clock.stop(Typing.nextGoes);
+    Typing.nextGoes = -1;
+    Typing.nextSaid = '';
+    Typing.nextText = '';
   }
 
   /** [text] its field could not take, offered at the next one's start: put in by the user's tap alone. */
@@ -900,11 +916,11 @@ export class Typing {
       Typing.tell(Typing.nextSaid, () => {
         Typing.text(text, '', false);
       }, '放到这里');
+      Typing.offering = true;
     } else if (text.length === 0 && Typing.nextSaid.length > 0) {
       Typing.tell(Typing.nextSaid);
     }
-    Typing.nextSaid = '';
-    Typing.nextText = '';
+    Typing.forgetNext();
   }
 
   /** A password's, a one-time code's: its text is offered to no other field, nor another's to it. */
@@ -923,6 +939,7 @@ export class Typing {
   private static hush(): void {
     Clock.stop(Typing.saying);
     Typing.undoes = undefined;
+    Typing.offering = false;
     Typing.shown.said = '';
   }
 
@@ -963,6 +980,9 @@ export class Typing {
     TouchGuide.look();
     Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
+    if (Typing.offering && Typing.privateField()) {
+      Typing.hush();
+    }
     Typing.addressField = fieldAmong(attribute?.inputPattern, ADDRESS_PATTERNS);
     Typing.emailInEnglish(dropsChinese(attribute));
     Typing.tellWordHints();
@@ -1011,9 +1031,10 @@ export class Typing {
     if (Typing.voiceTalk !== undefined && Typing.client !== undefined) {
       // the echo of what was typed before the talk, told once the preview shows, is no tap away
       if (written && !moved && Typing.voicePreviewed) {
-        Typing.voiceWatch?.wrote(Typing.voicePreviewAt, Typing.voicePreviewText.length, newBegin);
+        Typing.voiceWatch?.echo(newBegin, newEnd);
+      } else {
+        Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
       }
-      Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
     }
     // with nothing shown too: the engine may hold what it put in (English's space, an emoji's word) to take back
     // the space's slide told after a key typed since: that key stays
@@ -1960,6 +1981,7 @@ export class Typing {
   static voiceBegan(hooks: VoiceHooks): void {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
+    Typing.voiceSelected = false;
     Typing.voiceWatch = Typing.voiceWatch ?? new VoicePreviewWatch();
     Typing.voiceWatch.begin(hooks.field);
   }
@@ -1997,6 +2019,7 @@ export class Typing {
   private static voiceRestarted(started: boolean): void {
     const talk = Typing.voiceTalk;
     if (started) {
+      Typing.voiceSelected = false;
       const client = Typing.client;
       // the system turns to the next field some ms before it tells: what was put then is in this one
       if (client !== undefined && Typing.voicePreviewed && !Typing.voiceOwns() && Clock.now() - Typing.voicePreviewPut < STRAY_MS) {
@@ -2022,8 +2045,8 @@ export class Typing {
   // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
   private static voiceMoved(client: Field, begin: number, end: number, talk: VoiceHooks): void {
     // selected while nothing of the talk shows in the field: from here the layer alone does, and the end types over it
-    if (begin !== end && !Typing.voicePreviewed) {
-      talk.restarted(Typing.voiceOwns(), false, false);
+    if (!Typing.voicePreviewed) {
+      Typing.tellSelected(begin !== end, talk);
     }
     const again = Typing.voiceWatch?.bounced(begin, end, Clock.now()) ?? [];
     if (again.length === 2) {
@@ -2044,6 +2067,15 @@ export class Typing {
         Typing.edit(() => client.selectByRangeSync({ start: to[0], end: to[1] }));
       }
       talk.taken(taken === 'gone');
+      Typing.tellSelected(begin !== end, talk);
+    }
+  }
+
+  private static tellSelected(selected: boolean, talk: VoiceHooks): void {
+    if (selected || Typing.voiceSelected) {
+      Typing.voiceSelected = selected;
+      const same = Typing.voiceOwns();
+      talk.restarted(same, same && !selected, false);
     }
   }
 
@@ -3263,8 +3295,7 @@ export class Typing {
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
     Typing.voicePreviewPut = 0;
-    Typing.nextSaid = '';
-    Typing.nextText = '';
+    Typing.forgetNext();
     Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;

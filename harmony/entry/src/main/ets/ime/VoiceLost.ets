@@ -9,6 +9,8 @@ export class VoiceLost {
   // a text of the talk's the field did not take
   private refused: boolean = false;
   private left: boolean = false;
+  // what the talk had not typed yet as its field became another's, in no preview either
+  private rest: string = '';
   /** What did not go in, once the end of it is told. */
   text: string = '';
   // the turns of a leaving are being applied
@@ -19,7 +21,20 @@ export class VoiceLost {
     this.composed = false;
     this.refused = false;
     this.left = false;
+    this.rest = '';
     this.text = '';
+  }
+
+  /** [text]: what the talk would have typed, told its field is another now. */
+  untyped(text: string): void {
+    if (!this.composed) {
+      this.rest = text;
+    }
+  }
+
+  /** The talk's preview was taken off the field, or went with its text. */
+  takenOff(): void {
+    this.composed = false;
   }
 
   /** [text] of the talk's to type, and whether the field took it; true where it did. */
@@ -27,7 +42,7 @@ export class VoiceLost {
     if (text.length === 0) {
       return false;
     }
-    this.refused = !taken && !this.typed && !this.composed;
+    this.refused = !taken && !this.composed;
     if (this.refused) {
       this.text = text;
     }
@@ -55,8 +70,10 @@ export class VoiceLost {
 
   /** The leaving's turns applied, the talk maybe still on: whether to tell at once, which the talk's end then does not. */
   refusedLeaving(): boolean {
-    const refused = this.refused;
+    const refused = this.refused || this.left && this.rest.length > 0;
     if (refused) {
+      this.text = this.refused ? this.text : this.rest;
+      this.rest = '';
       this.refused = false;
       this.left = false;
     }
@@ -66,10 +83,12 @@ export class VoiceLost {
   /** The talk over, [heard] what its layer showed at the end: whether to tell. */
   ended(heard: string): boolean {
     // a field that takes no preview keeps nothing of what only the layer showed
-    const lost = this.refused || this.left && heard.length > 0 && !this.typed && !this.composed;
+    const lost = this.refused || this.left &&
+      (this.rest.length > 0 || heard.length > 0 && !this.typed && !this.composed);
     if (lost && !this.refused) {
-      this.text = heard;
+      this.text = this.rest.length > 0 ? this.rest : heard;
     }
+    this.rest = '';
     this.refused = false;
     this.left = false;
     return lost;

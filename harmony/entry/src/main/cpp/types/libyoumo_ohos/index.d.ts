@@ -3303,6 +3303,8 @@ export class VoicePreviewWatch {
   putBack(now: number): number[];
   /** Before moved: [begin, end] to select again (ArkUI moved the cursor back after a put), [0] no news, empty for moved. */
   bounced(begin: number, end: number, now: number): number[];
+  /** In place of moved where the selection told is only the echo of what the keyboard wrote. */
+  echo(begin: number, end: number): void;
   /** away, gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
   /** [the talk's field, its preview still in it]; started: the field started again, not its attributes changed. */
