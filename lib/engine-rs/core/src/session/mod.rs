@@ -171,6 +171,12 @@ pub trait Session {
         0
     }
 
+    /// How many keys are typed and not put in yet, those of its picks too but not the one that starts a
+    /// lookup: a Backspace may delete none, or two.
+    fn keys_held(&self) -> usize {
+        0
+    }
+
     /// The pick gone back to, counted from 0, while a pick would take its place.
     fn piece_held(&self) -> Option<usize> {
         None

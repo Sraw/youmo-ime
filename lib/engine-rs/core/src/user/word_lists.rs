@@ -277,6 +277,15 @@ impl WordLists {
             self.always.clear();
             self.write_texts(ALWAYS);
         }
+        // what a write killed halfway left has the words too
+        for name in [ADDED, BLOCKED, ALWAYS] {
+            if let Some(half) = self.dir.as_ref().map(|d| d.file(&format!("{name}.new")))
+                && half.taken()
+                && !half.delete()
+            {
+                (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+            }
+        }
     }
 
     fn list(&mut self, name: &str) -> &mut LinkedMap<Entry, ()> {
@@ -869,6 +878,21 @@ mod tests {
         lists.clear();
         assert_eq!(lists.added_words(), []);
         assert_eq!((disk.text(ADDED), disk.text(BLOCKED)), (String::new(), String::new()));
+    }
+
+    #[test]
+    fn a_clear_takes_what_a_write_killed_halfway_left_of_any_list() {
+        // the lists empty, and not
+        for added in ["", "你好 ni'hao\n"] {
+            let disk = Disk::new("half");
+            fs::write(disk.at(ADDED), added).unwrap();
+            let halves = [ADDED, BLOCKED, ALWAYS].map(|n| disk.at(&format!("{n}.new")));
+            halves.iter().for_each(|f| fs::write(f, "幽默 you'mo\n").unwrap());
+            let (mut lists, told) = disk.lists();
+            lists.clear();
+            assert!(halves.iter().all(|f| !f.exists()), "{added:?}");
+            assert!(told.0.lock().unwrap().is_empty());
+        }
     }
 
     #[test]

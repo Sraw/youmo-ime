@@ -118,6 +118,7 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::Pin { .. }
             | LearnRecord::Demote { .. }
             | LearnRecord::Forget { .. }
+            | LearnRecord::ForgetUnsaid { .. }
             | LearnRecord::PhraseForget { .. }
             | LearnRecord::NoPredict { .. }
             | LearnRecord::TableOrderReset { .. }

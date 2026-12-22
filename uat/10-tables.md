@@ -52,9 +52,9 @@
 
 ### TBL-08 [P1] 五笔 z 键拼音反查
 - **前提**：B0-五笔。
-- **操作**：点 z，再点 n i。
-- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。
-- **JVM**：`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
+- **操作**：点 z，再点 n i。清空，点 z w o d e，选「我」（编码行「我de」），把光标移到「我」后面点 ⌫，再把光标移回最后，点一下 ⌫。
+- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。第一下 ⌫ 只撤销「我」这次选择，编码行又是 wo de；移回最后的那一下只删掉 e，剩 wo d。
+- **JVM**：Rust `a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after`（撤销选择的 ⌫ 不多删字母，回车上屏的字母也一个不少）、`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
 
 ### TBL-09 [P1] 五笔 z 是万能键
 - **前提**：B0-五笔。
@@ -489,7 +489,7 @@
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
 - **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
-- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
+- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion`（0.7.3 里在拼音里忘掉过的词：码表里记住的照旧成你的词，词库里的不算删掉、照旧能再学会，自己的词删掉的还是删掉的；读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
 
 ### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
 - **前提**：B0-五笔。空框。

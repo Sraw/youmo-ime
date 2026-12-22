@@ -407,6 +407,10 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin.picks_held()
     }
 
+    fn keys_held(&self) -> usize {
+        if self.looking { self.input.len() } else { self.pinyin.keys_held() }
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.pinyin.piece_held()
     }

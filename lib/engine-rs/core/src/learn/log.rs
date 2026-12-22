@@ -219,7 +219,7 @@ impl LearnLog {
                 let record = reader.decode(kind, fields);
                 split.see(record.as_ref(), fields.len());
                 if let Some(record) = record {
-                    state.apply(&record);
+                    state.replay(&record);
                     match record {
                         LearnRecord::Head(_) => in_tail = false,
                         LearnRecord::Cut => in_tail = true,
@@ -749,7 +749,7 @@ impl LearnLog {
         if tell {
             self.changing();
         }
-        self.state.apply(&record);
+        self.state.replay(&record);
         if let Some(a) = self.appended.as_mut() {
             a(&record, kept);
         }
@@ -986,7 +986,7 @@ pub fn replay(bytes: &[u8]) -> LearnState {
         if kind != EMPTIED
             && let Some(r) = reader.decode(kind, fields)
         {
-            state.apply(&r);
+            state.replay(&r);
         }
         Ok(())
     });
@@ -1061,7 +1061,7 @@ pub fn fold(log: &[u8], cut: i32, to: &mut dyn Write) -> io::Result<bool> {
     let mut state = LearnState::new();
     each(&log[..folded], &mut Reader::new(), &mut |r, _, _| {
         if let Some(r) = r {
-            state.apply(&r);
+            state.replay(&r);
         }
     });
     // told to nobody

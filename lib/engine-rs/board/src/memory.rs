@@ -58,6 +58,11 @@ impl ContextMemory {
         self.get(&app).is_some_and(|w| now - w.at <= fresh)
     }
 
+    /// Whether something written in the field, however long ago, is there still as far as is known.
+    pub fn holds(&self) -> bool {
+        self.written.iter().any(|(a, w)| Some(a) == self.app.as_ref() && !w.text.is_empty())
+    }
+
     /// `before` itself, or when empty what was written last, still fresh; `after` asked only then (a round trip).
     pub fn context(&mut self, before: &[u16], now: i64, after: impl FnOnce() -> Option<Vec<u16>>) -> Vec<u16> {
         let Some(app) = self.app.clone() else { return before.to_vec() };
