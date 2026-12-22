@@ -82,6 +82,7 @@ final class KeyboardPanels {
         }
         emoji.picked = { text in turn.run { host.type(text) } }
         emoji.keeps = host.learning
+        keys.keepsRecent = host.learning
         emoji.open = { board in keys.board = board }
         expanded.fetch = { Typing.shared.candidates(from: $0, count: $1) }
         expanded.held = { [weak self] i, text in self?.hold(i, text, paged: false) }

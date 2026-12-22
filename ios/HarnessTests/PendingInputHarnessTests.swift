@@ -1,7 +1,8 @@
 import UIKit
 import XCTest
 
-/// Text put in with a word half typed goes in after it, as Android's commitAndReset has it (board's `pending_input`).
+/// Text put in with a word half typed goes in after it, as Android's commitAndReset has it (board's `pending_input`);
+/// and what a private field's symbols leave behind: nothing.
 final class PendingInputHarnessTests: HarnessCase {
     // an empty field's text is its hint
     private var typedText: String { fieldText() == h.proxy.placeholder ? "" : fieldText() }
@@ -144,5 +145,23 @@ final class PendingInputHarnessTests: HarnessCase {
         h.proxy.tapCursor(at: 1)
         symbol("★", "shapes")
         XCTAssertEqual(fieldText(), "甲★乙")
+    }
+
+    /// Nothing of what is picked in a private field is among the recently used, which are still there to pick.
+    // @Uat("PAN-07")
+    func testNoRecentSymbolOfAPrivateField() throws {
+        try launch()
+        symbol("★", "shapes")
+        for (i, content) in [UITextContentType.username, .oneTimeCode, .creditCardNumber].enumerated() {
+            h.otherField { $0.textContentType = content }
+            let mark = ["◆", "●", "■"][i]
+            symbol(mark, "shapes")
+            XCTAssertEqual(fieldText(), mark)
+        }
+        h.otherField()
+        app.buttons["key-symbols"].tap()
+        app.buttons["category-recent"].tap()
+        XCTAssertTrue(app.buttons["symbol-★"].exists, app.debugDescription)
+        for mark in ["◆", "●", "■"] { XCTAssertFalse(app.buttons["symbol-\(mark)"].exists, mark) }
     }
 }

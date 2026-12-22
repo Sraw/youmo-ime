@@ -132,6 +132,8 @@ final class SceneView: UIView {
     private var slotViews: [UIView] = []
     private var symbolSide: SlotList?, symbolGrid: SlotList?, nineSide: SlotList?
     private let symbols = SymbolPanel(store: Shared.settings) { Shared.useHabits }
+    /// What is used in this field may be among the recently used.
+    var keepsRecent: () -> Bool = { true }
     /// The boards with a panel: their views and their keys' states.
     weak var panels: KeyboardPanels?
     func statesChanged() { rebuild(force: true) }
@@ -832,7 +834,7 @@ final class SceneView: UIView {
     private func pick(_ j: Int) {
         let shown = shownSymbols.items
         guard shown.indices.contains(j) else { return }
-        symbols.use(shown[j])
+        if keepsRecent() { symbols.use(shown[j]) }
         typed(shown[j])
         // locked, the panel stays: the recently used are there to go to now
         if locked { showCategories() } else { board = "Text" }
