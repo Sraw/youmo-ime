@@ -246,6 +246,14 @@ impl Tables {
                                 for keys in letters.typings(&spelt) {
                                     keep(&mut initials, keys, id, i_flags | COMPLETION, &spelt);
                                 }
+                                // as an initial, z also stands for zh (zg 中国), but not on a key that types a too (the 14
+                                // keys' as): 对啊心疼 would read 对手心疼
+                                if let [z, 0x68] = spelt[..] {
+                                    let a = letters.typings(&[u16::from(b'a')]);
+                                    for keys in letters.typings(&[z]).into_iter().filter(|k| !a.contains(k)) {
+                                        keep(&mut initials, keys, id, i_flags | COMPLETION, &[z]);
+                                    }
+                                }
                             }
                         }
                         // with no initial the final is the syllable: ou's partner u is none, as in 双拼

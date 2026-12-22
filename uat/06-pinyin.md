@@ -1208,3 +1208,9 @@
 - **操作**：依次打 duoshaonian、liuliangji、gongyingshang、haoqiguai、zhengyinwei 看注音；打 zhengyinwei，声调筛选依次点 ˋ ˉ ˋ。
 - **预期**：多少年 duō shǎo nián、流量计 liú liàng jì、供应商 gōng yìng shāng、好奇怪 hǎo qí guài、正因为 zhèng yīn wèi；筛选后「正因为」还在。
 - **JVM**：Rust `a_word_has_the_tones_of_the_listed_words_it_is_made_of`（youmo-dict）。
+
+### PY-364 [P1] 18 键、14 键、九键的简拼：z、c、s 也当 zh、ch、sh
+- **前提**：B0-18键，**简拼** 开，**模糊音** 全关。空框。
+- **操作**：依次打 z g、z d、s j、s m 对应的键，看第一页候选；换 14 键打 z d；换九键打 7 5。
+- **预期**：18 键第一页分别有中国、知道、时间、什么；14 键有知道；九键有时间。
+- **JVM**：Rust `a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial`。

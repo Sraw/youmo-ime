@@ -74,6 +74,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 滑行输入：移动过光标以后再点另外的读法，不再把原来的拼音留半截在后面；码表里点一个打满就自动上屏的，后面照样给联想和表情；**拼** 开着时划的按拼音查，不再当成码表的编码。
 - 候选词注音和词卡：小女儿、试管婴儿、幸运儿、弄潮儿这些词的「儿」读 ér，不再当成儿化。
 - 候选词注音和声调筛选：多少年、流量计、供应商、理发师、正因为这些词的声调标对了，按对的声调筛选不再被去掉。要导入新的文字包。
+- 简拼：九键、14 键、18 键上 z、c、s 也当 zh、ch、sh 读，18 键打 `zg` 有「中国」、`zd` 有「知道」、`sj` 有「时间」，不用再加分词键；14 键的 AS 键除外。
 
 ### Main changes
 
@@ -139,6 +140,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Glide typing: tapping another reading after moving the cursor no longer leaves part of the old pinyin behind; in the tables, one whose code commits itself is followed by its predictions and emoji; and with **拼** on a glide is looked up as pinyin, not as a table code.
 - Readings beside candidates and on word cards: the 儿 of 小女儿, 试管婴儿, 幸运儿 and 弄潮儿 is read ér, not as the r of 儿化.
 - Readings beside candidates and the tone filter: 多少年, 流量计, 供应商, 理发师, 正因为 and words like them have their right tones, so filtering by the right tone no longer drops them. This comes with the new text pack.
+- Initials alone: on the 9, 14 and 18 keys z, c and s stand for zh, ch and sh too, so on the 18 keys `zg` gives 中国, `zd` 知道 and `sj` 时间 without a separator; not on the 14 keys' AS key.
 
 ---
 

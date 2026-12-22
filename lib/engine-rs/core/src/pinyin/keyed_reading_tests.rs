@@ -90,8 +90,8 @@ fn a_taken_or_fixed_reading_reads_the_fuzzy_pairs_on() {
     has(&jin, &["jin", "jing~"]);
     assert!(!jin.contains("jing"));
     let z = of_kind(&t9(&[Fuzzy::ZZh]), "Z6", Kind::Initial);
-    has(&z, &["zi…", "zhi~…"]);
-    assert!(!z.contains("zhi…"));
+    // a z key stands for zh too, as z does in full pinyin
+    has(&z, &["zi…", "zhi…"]);
     // NI goes on as nian and, by its n spelling, lian
     has(&of_kind(&ln, "NI", Kind::Extended), &["nian…", "lian~…"]);
     // N45 with the 5 tapped towards 6 is N46: nin, and by its n spelling lin, each a slip
@@ -330,4 +330,27 @@ fn a_letter_another_initial_took_is_no_longer_its_own() {
     }
     assert_eq!(scheme("XIAOHE").initial_keys("zh"), "v");
     assert_eq!(scheme("ZIRANMA").initial_keys("sh"), "u");
+}
+
+// @Uat("PY-364")
+#[test]
+fn a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial() {
+    let keyed = |board: &NineKeyLetters, typed: &str| -> String {
+        String::from_utf16(&u(typed).iter().map(|&c| board.key(c)).collect::<Vec<_>>()).unwrap()
+    };
+    let (g18, g14, nine) = (NineKeyLetters::g18(), NineKeyLetters::g14(), NineKeyLetters::standard());
+    for (board, typed, want) in [
+        (&g18, "zg", "zhong…"),
+        (&g18, "zd", "zhi…"),
+        (&g18, "sj", "shi…"),
+        (&g18, "cf", "chi…"),
+        (&g14, "zd", "zhi…"),
+        (&nine, "sj", "shi…"),
+    ] {
+        let s = T9Segmenter::new(&[], false, board, false);
+        has(&of_kind(&s, &keyed(board, typed), Kind::Initial), &[want]);
+    }
+    // the 14 keys' s types a too: 对啊心疼 would read 对手心疼
+    let s = T9Segmenter::new(&[], false, g14, false);
+    assert!(!of_kind(&s, &keyed(g14, "sj"), Kind::Initial).contains("shou…"));
 }
