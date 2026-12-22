@@ -40,6 +40,9 @@ object InputMethodCatalog {
     /** 双拼 on the 14 keys; a scheme with its own `;` (微软) does not offer it. */
     const val SHUANGPIN_KEYS14 = "engine-shuangpin#keys14"
 
+    /** 双拼 on a layout's own letter groups, as [PINYIN_KEYS]. */
+    const val SHUANGPIN_KEYS_OWN = "engine-shuangpin#keysOwn"
+
     /** Pinyin's nine keys: once an input method of its own, never listed again; [PINYIN]'s session reads its codes. */
     const val T9 = "engine-t9"
 
@@ -89,7 +92,7 @@ object InputMethodCatalog {
     fun readsCode(im: String, c: Int): Boolean = when {
         c in Keyboard.CHAIZI_U -> im == Keyboard.chaiziIm(c)
         Keyboard.isTap(c) || c in NineKeyLetters.CUSTOM_BLOCK || c in Keyboard.PINYIN_NINE || c in Keyboard.PINYIN_18 || c in Keyboard.ZHUYIN_NINE || c in Keyboard.ZHUYIN_FULL -> im == PINYIN
-        c in Keyboard.SHUANGPIN_14 -> im == SHUANGPIN
+        c in Keyboard.SHUANGPIN_14 || c in Keyboard.SHUANGPIN_OWN -> im == SHUANGPIN
         c in Keyboard.STROKE_KEYS || c == Keyboard.STROKE_ZERO -> im == STROKE
         else -> when (NineKeyLetters.ofCode(c)) {
             null -> false

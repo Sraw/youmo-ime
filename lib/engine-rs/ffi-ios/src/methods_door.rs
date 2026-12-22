@@ -161,6 +161,11 @@ impl Keyboard {
         self.typist().set_options(&level, &options).map_err(failed)
     }
 
+    /// [typist::Typist::set_own_keys]: what the codes of a user's layout's keys are read by.
+    pub fn set_own_keys(&self, groups: Vec<String>) -> Result<(), TypingError> {
+        self.typist().set_own_keys(Some(groups)).map_err(failed)
+    }
+
     pub fn set_word_hints(&self, on: bool) {
         self.typist().set_word_hints(on);
     }

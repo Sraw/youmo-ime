@@ -149,7 +149,7 @@ class GroupedKeyboardTapTest {
     @Uat("PY-142", "SP-48", "SP-49")
     fun everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem() {
         val made = listOf(
-            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, ownGroups = true),
+            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false),
             "双拼 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18),
             "双拼 14" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key),
         )

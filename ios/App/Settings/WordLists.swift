@@ -240,7 +240,7 @@ struct LearnedItemsView: View {
 
     private static let forms = [
         "full": "全拼", "shuangpin": "双拼", "nine_keys": "拼音九键", "keys14": "拼音 14 键", "keys18": "拼音 18 键",
-        "keys_own": "拼音 自己的分组", "shuangpin_keys14": "双拼 14 键", "shuangpin_keys18": "双拼 18 键",
+        "keys_own": "拼音 自己的分组", "shuangpin_keys_own": "双拼 自己的分组", "shuangpin_keys14": "双拼 14 键", "shuangpin_keys18": "双拼 18 键",
         "shuangpin_nine": "双拼九键", "handwriting": "手写", "strokes": "笔画查字", "zhuyin_nine": "注音九键",
         "zhuyin_full": "注音", "table": "码表",
     ]

@@ -116,7 +116,7 @@ class PackLayoutRefusedTest {
             key.id to sent.toList()
         }
 
-    private fun grouped() = GroupedKeyboard(context, TestThemes.PixelDark, ownGroups = true).wired()
+    private fun grouped() = GroupedKeyboard(context, TestThemes.PixelDark).wired()
 
     private fun GroupedKeyboard.groupsTyped() = typed { it.node.letters != null }
 
@@ -133,7 +133,7 @@ class PackLayoutRefusedTest {
     @Test
     @Uat("ST-115")
     fun aLayoutTheEngineRefusesDrawsTheAppsOwnOfItsId() {
-        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, ownGroups = true).laidOut()
+        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark).laidOut()
         val labels = keyboard.shownKeys().map { it.label }
         assertTrue(labels.toString(), "PQRS" !in labels && "XYZ" !in labels)
         assertTrue(labels.toString(), "BN" in labels)
@@ -144,7 +144,7 @@ class PackLayoutRefusedTest {
     @Test
     @Uat("ST-115")
     fun aLayoutRefusedIsNotMadeAgainAsWhatTheKeysShowChanges() {
-        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, ownGroups = true).laidOut()
+        val keyboard = GroupedKeyboard(context, TestThemes.PixelDark).laidOut()
         assertTrue(keyboard.shownKeys().any { it.label == "BN" })
         val made = keyboard.scenesMade
         keyboard.onReturnDrawableUpdate(ReturnKeyAppearance(R.drawable.ic_baseline_search_24, R.string.a11y_key_action_search))
@@ -164,7 +164,7 @@ class PackLayoutRefusedTest {
         }
         Timber.plant(tree)
         try {
-            val keyboard = GroupedKeyboard(context, TestThemes.PixelDark, ownGroups = true).laidOut()
+            val keyboard = GroupedKeyboard(context, TestThemes.PixelDark).laidOut()
             assertTrue(keyboard.shownKeys().any { it.label == "BN" })
             val inUse = SceneBoard.refusals.last()
             val size = "${inUse.placing.width.roundToInt()}×${inUse.placing.height.roundToInt()}"

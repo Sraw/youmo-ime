@@ -111,6 +111,11 @@ impl LetterKeys {
 
 #[uniffi::export]
 impl LetterKeys {
+    /// The user's layout's own groups of the letters, for [Keyboard::set_own_keys]; empty where they are the app's.
+    pub fn own_groups(&self) -> Vec<String> {
+        lock(&self.0).own().unwrap_or_default().to_vec()
+    }
+
     /// Nil: not a key of these, the keyboard's own to act on. [x], [y]: where on the key, 0 to 1.
     pub fn press(&self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
         let marks: Vec<(String, String)> = now.marks.into_iter().collect();

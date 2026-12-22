@@ -366,6 +366,7 @@ final class Typing {
             opens += 1
             level = nil
             told = .opened
+            tellOwnKeys()
             methods.setAvailable(available: opened.methods().filter { $0 != InputMethod.nine })
             if !use(engineIm, in: opened) {
                 // its data does not open: the first of the user's that does
@@ -382,6 +383,18 @@ final class Typing {
             if Shared.passOver(pack, file) { return open() }
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
             refused = KeyboardGate.refused(packGate(path: pack.path))
+        }
+    }
+
+    /// The groups of the letters on the user's layout shown last.
+    var ownKeys: [String] = [] {
+        didSet { if ownKeys != oldValue { tellOwnKeys() } }
+    }
+
+    private func tellOwnKeys() {
+        guard !ownKeys.isEmpty else { return }
+        do { try engine?.setOwnKeys(groups: ownKeys) } catch {
+            Shared.log.error("own keys: \(String(describing: error), privacy: .public)")
         }
     }
 

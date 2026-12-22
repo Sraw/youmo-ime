@@ -15,6 +15,7 @@ import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METH
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
+import { slotOf } from '../common/KeyboardChoices';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
@@ -407,8 +408,8 @@ export class Typing {
 
   // before a key of the layout's: the engine reads its codes by them
   private static tellOwnKeys(): void {
-    const own = Typing.layouts.ownKeys;
-    // an address's field too: the next may be pinyin's
+    // an address's field too, and under English: the next may be pinyin's
+    const own = Typing.layouts.ownKeys(slotOf(Typing.engineIm) ?? '');
     Typing.edit(() => Typing.engine?.setOwnKeys(own.length > 0 ? own : null));
   }
 
@@ -2114,6 +2115,7 @@ export class Typing {
         Typing.tellField(false);
       }
     }
+    Typing.tellOwnKeys();
     Typing.tellTable();
     Typing.tellWriting();
     if (im !== Typing.shown.im) {
