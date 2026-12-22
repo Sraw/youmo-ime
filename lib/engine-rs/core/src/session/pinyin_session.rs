@@ -1084,9 +1084,10 @@ impl<'d> PinyinSession<'d> {
             self.read();
             return self.snapshot(Text::new(), true);
         }
+        let shown = self.shows_now();
         if self.take_back_fix() {
             self.read();
-            return self.snapshot(Text::new(), true);
+            return self.taken_back(shown);
         }
         let given = if self.cursor == self.input.len() {
             self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
@@ -1121,7 +1122,19 @@ impl<'d> PinyinSession<'d> {
             }
         }
         self.read();
-        self.snapshot(Text::new(), true)
+        self.taken_back(shown)
+    }
+
+    // what a user sees of what is typed, and the keys pressed for it
+    fn shows_now(&self) -> (Text, Vec<String>, Vec<Text>, Text) {
+        let bar = self.nine_keys.as_ref().map_or_else(Vec::new, |n| n.offered.clone());
+        (self.last_read.preedit.clone(), self.texts(), bar, self.keys_pressed())
+    }
+
+    // what no key was pressed for (a reading that stood, taken; its separator) goes with the next, where it showed
+    // nothing: [was]
+    fn taken_back(&mut self, was: (Text, Vec<String>, Vec<Text>, Text)) -> Snapshot {
+        if self.shows_now() == was { self.backspace() } else { self.snapshot(Text::new(), true) }
     }
 
     fn take_syllable(&mut self, index: i32, of: i32) -> Snapshot {

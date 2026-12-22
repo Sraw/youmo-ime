@@ -381,14 +381,16 @@ impl PinyinSession<'_> {
             self.cursor = self.input.len();
             return true;
         }
-        // the character chosen in the syllable whose reading would be given back goes first, alone
+        // the character chosen in the syllable whose reading would be given back goes first, alone; one a piece picked
+        // covers shows nowhere
+        let from = self.read_from();
         if self.cursor == self.input.len()
             && self.fixes.iter().any(|f| f.chosen.is_some())
             && let Some((at, ..)) = self
                 .nine_keys
                 .clone()
                 .and_then(|mut n| n.give_back(&mut self.input.clone(), &mut self.recorder.pressed.clone()))
-            && let Some(f) = self.fixes.iter_mut().find(|f| f.at == at && f.chosen.is_some())
+            && let Some(f) = self.fixes.iter_mut().find(|f| f.at == at && f.at >= from && f.chosen.is_some())
         {
             f.chosen = None;
             self.fix_log.clear();
@@ -400,7 +402,7 @@ impl PinyinSession<'_> {
             .filter(|_| self.cursor > 0)
             .is_some_and(|n| n.added_at(&self.input, self.cursor - 1));
         let end = if added { self.cursor - 1 } else { self.cursor };
-        match self.fixes.iter_mut().find(|f| f.end == end && f.chosen.is_some()) {
+        match self.fixes.iter_mut().find(|f| f.end == end && f.at >= from && f.chosen.is_some()) {
             Some(f) => {
                 f.chosen = None;
                 self.fix_log.clear();

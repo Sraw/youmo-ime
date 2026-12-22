@@ -851,3 +851,78 @@ fn a_character_chosen_after_letters_that_read_as_nothing_is_learned_alone() {
     assert_eq!(lossy(&s.act(Action::Pick(0)).commit), "vv号");
     assert_eq!(l.rows(), ["qp:hao|v|号(hao)|A|4"]);
 }
+
+#[test]
+fn a_character_chosen_under_a_piece_picked_costs_no_backspace_of_its_own() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let tapped = s.mark(1);
+    s.bar(&tapped, "mi");
+    s.mark(1);
+    s.take("米");
+    assert_eq!(code(&s.take("米")), "米hao ma");
+    assert_eq!(code(&s.backspace()), "ni hao ma");
+}
+
+// a key that showed nothing as it was typed has a backspace of its own
+#[test]
+fn every_backspace_changes_what_is_shown() {
+    let mut idle = Vec::new();
+    let mut pressed = 0;
+    for (name, keys, letters, alphabet) in boards() {
+        let alphabet: Vec<char> = alphabet.chars().chain(['\'']).collect();
+        for seed in 0..200u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+            let mut s = on(words(), keys(), |p| {
+                p.spell = name != "26";
+                p.prediction = false;
+            });
+            let mut page = s.home();
+            let mut said: Vec<String> = Vec::new();
+            for _ in 0..60 {
+                let action = match random.below(12) {
+                    0..4 => {
+                        let c = alphabet[random.below(alphabet.len())];
+                        Action::key(codes(letters, &c.to_string()).encode_utf16().next().unwrap())
+                    }
+                    4..6 => Action::Backspace,
+                    6..8 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
+                    8 => Action::Step(i32::MAX),
+                    9 | 10 if !page.syllables.is_empty() => {
+                        let index = random.below(page.syllables.len()) as i32;
+                        Action::Syllable { index, of: page.syllables_id }
+                    }
+                    _ if !page.candidates.is_empty() => Action::Pick(random.below(page.candidates.len().min(5)) as i32),
+                    _ => continue,
+                };
+                let keys = s.s.keys_pressed();
+                let before = page;
+                let back = action == Action::Backspace;
+                said.push(match &action {
+                    Action::Key { char, .. } => format!("key {char:x}"),
+                    Action::Syllable { index, .. } => format!("take {}", lossy(&before.syllables[*index as usize])),
+                    a => format!("{a:?}"),
+                });
+                page = s.act(action);
+                said.push(format!("[{}]", code(&page)));
+                if page.preedit.is_empty() {
+                    said.clear();
+                }
+                let texts = |p: &Snapshot| p.candidates.iter().map(|c| lossy(c)).collect::<Vec<_>>();
+                let at = |p: &Snapshot| (code(p), p.cursor, texts(p), p.total, bar(p), p.syllable_listed);
+                if back && !before.preedit.is_empty() && before.cursor != 0 {
+                    pressed += 1;
+                    if at(&before) == at(&page) && keys == s.s.keys_pressed() {
+                        idle.push(format!("{name} {seed}: {}", said[said.len().saturating_sub(24)..].join(" ")));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        idle.is_empty() && pressed > 1000,
+        "{} of {pressed}:\n{}",
+        idle.len(),
+        idle[..idle.len().min(12)].join("\n")
+    );
+}
