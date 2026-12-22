@@ -553,8 +553,8 @@ def tap_code(d, share):
     d.tap((b[0] + int((b[2] - b[0]) * share), (b[1] + b[3]) // 2), after=0.6)
 
 
-@case("TBL-124", base="B0-笔画", mutates="learn", visual=True)
-def tbl124(d):
+@case("TBL-126", base="B0-笔画", mutates="learn", visual=True)
+def tbl126(d):
     words_ready(d)
     stroke_keys(d, split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"]))
     d.pick("晚上")

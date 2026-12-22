@@ -758,7 +758,7 @@ fn a_pattern_typed_key_by_key_with_deletes_lists_what_it_does_read_anew() {
     }
 }
 
-// @Uat("TBL-123")
+// @Uat("TBL-125")
 #[test]
 fn the_strokes_are_edited_where_the_cursor_was_put() {
     // (why, typed, what is done, the row and the cursor then: -1 its end)
@@ -822,7 +822,7 @@ fn two_picked(typist: &Typist) -> Drawing {
     d
 }
 
-// @Uat("TBL-124")
+// @Uat("TBL-126")
 #[test]
 fn a_pick_is_gone_back_to_and_backspace_takes_it_back() {
     // (why, what is done to 乵亵丨, the row and the cursor then, the picks held and the one gone back to)
@@ -926,7 +926,7 @@ fn drawing_with_asides(typist: &Typist) -> Drawing {
     })
 }
 
-// @Uat("TBL-125")
+// @Uat("TBL-127")
 #[test]
 fn emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete() {
     let typist = Typist::new();

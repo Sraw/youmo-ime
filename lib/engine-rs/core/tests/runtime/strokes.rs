@@ -390,7 +390,7 @@ fn five_parts_put_in_at_once_are_no_word_of_the_users() {
     });
 }
 
-// @Uat("TBL-126")
+// @Uat("TBL-128")
 #[test]
 fn an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice() {
     ten_words().run(|e| {

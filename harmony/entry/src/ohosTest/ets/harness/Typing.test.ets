@@ -400,7 +400,7 @@ export default function typingHarnessTest() {
         expect(first).assertEqual('你');
         expect(undone).assertEqual('ni| hao');
       }));
-    // @Uat("TBL-124")
+    // @Uat("TBL-126")
     it('aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack', 0, async () =>
       harnessCase('TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack', async () => {
         const h = await KeyboardHarness.typing(new FakeField(),

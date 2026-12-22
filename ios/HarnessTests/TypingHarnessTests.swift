@@ -572,7 +572,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// Split strokes: the cursor goes among them, a word picked of them is gone back to and taken back.
-    // @Uat("TBL-124")
+    // @Uat("TBL-126")
     func testStrokeCodeRow() throws {
         try launch(methods: "engine-stroke", key: "key-reset")
         for k in ["s", "z", "split", "s", "h", "split", "s", "z"] { app.buttons["key-\(k)"].tap() }

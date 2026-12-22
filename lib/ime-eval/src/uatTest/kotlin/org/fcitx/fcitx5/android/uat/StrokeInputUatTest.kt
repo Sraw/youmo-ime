@@ -203,7 +203,7 @@ class StrokeInputUatTest {
     }
 
     @Test
-    @Uat("TBL-125")
+    @Uat("TBL-127")
     fun emojiAndDatesFollowTheCompleteCharacters() {
         with(HostReplay(im = InputMethodCatalog.STROKE)) {
             strokes("nznn")

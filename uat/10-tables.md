@@ -593,13 +593,13 @@
 - **预期**：三遍第一个候选都是「晚上回家吃饭」，前三个里有「晚上」（没打过这句时第二个），往后还有单字；空格上屏整句，编码栏空。打字跟手，按键不卡。
 - **JVM**：`StrokeInputUatTest.aSentenceOfThreeStrokesACharacterGoesFirst`（:lib:ime-eval:uatTest，真数据）、Rust `five_parts_and_more_make_a_sentence_first_where_enough_strokes_tell`、`a_split_just_pressed_lists_what_the_parts_before_it_are`、`a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts`；设备上照跑。
 
-### TBL-123 [P1] 笔画打错了，把光标移到中间改
+### TBL-125 [P1] 笔画打错了，把光标移到中间改
 - **前提**：B0-笔画。空框。
 - **操作**：打 丿 一 分词 丨 乛 一，点编码行里 丿一 和 ' 之间，点 ⌫，再点 丶。光标还在中间时点 通配，再点 ⌫。点两下 分词。光标移到最前面，点 ⌫。最后点「第一个候选」。
 - **预期**：光标停在点的地方，候选不变；⌫ 只删光标前的一笔，补的一笔插在那里，候选和从头打 `丿丶'丨乛一` 的一样；通配也插在光标处；挨着已有的 ' 再点 分词 没有反应；光标在最前面时 ⌫ 什么也不删，不会删到框里的字；点候选整个上屏，编码行空。
 - **JVM**：Rust `the_strokes_are_edited_where_the_cursor_was_put`、`strokes_put_right_in_the_middle_list_what_they_do_typed_so`；设备上不跑。
 
-### TBL-124 [P1] 笔画分词打一句话：点选好的词重选，退格撤销选择
+### TBL-126 [P1] 笔画分词打一句话：点选好的词重选，退格撤销选择
 - **前提**：B0-笔画。空框。
 - **操作**：打「晚上回家吃饭」每个字的头两笔，点「晚上」「回家」；点编码行里的「晚上」；点另一个两个字的词；再点它，点一个单字；再点那个单字，点 ⌫；在空格上往左滑过笔画的开头。最后按回车。
 - **预期**：点「晚上」后光标停在它后面，候选第一个是「晚上」，后面是 丨乛'丨一 的别的词和字；换成一样长的，「回家」和后面的笔画不动；换成单字，剩下的「丨一」和「回家」的笔画变回来接着选；⌫ 只把选择变回笔画，一笔都不少，光标在那几笔后面；空格左滑也能停到选好的词上。回车把选好的字和剩下的笔画一起上屏。
@@ -607,13 +607,13 @@
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testStrokeCodeRow。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack。
 
-### TBL-125 [P1] 笔画候选里有表情、符号和日期
+### TBL-127 [P1] 笔画候选里有表情、符号和日期
 - **前提**：B0-笔画。空框。
 - **操作**：打 丶 乛 丶 丶，看候选，点 ❤️。用分词打「日期」每个字的全部笔画（丨乛一一 分词 一丨丨一一一丿丶丿乛一一），看候选。在 **通用输入** 关掉 **表情候选**，再打 丶 乛 丶 丶。
 - **预期**：「心」第一，❤️ 在笔画正好打全的字后面、第一页里；点它框里就是 ❤️，之后「心」照旧第一。「日期」后面有今天的日期。关掉以后没有表情。
 - **JVM**：`StrokeInputUatTest.emojiAndDatesFollowTheCompleteCharacters`（:lib:ime-eval:uatTest，真数据）、Rust `emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete`、`an_aside_goes_in_as_text_no_word_and_nothing_of_a_word`；设备上不跑。
 
-### TBL-126 [P1] 导入的词用笔画分词打得出
+### TBL-128 [P1] 导入的词用笔画分词打得出
 - **前提**：B0-笔画。导入一个词库文件（并入用户词库），里面有词典没有的词。空框。
 - **操作**：用分词打其中一个词，每个字打开头几笔，看候选；再把每个字的笔画打全。点它上屏，再打一次再点。长按另一个导入的词选 **屏蔽**，再打它。
 - **预期**：只打开头几笔时，它在词典的词（最多前 16 个）后面、拼出来的句子前面；打全时排第二。长按写着是导入的词，能 **删除**、**屏蔽**。上屏一次不进「自动学到的词」，第二次进，以后排在前面。屏蔽的不再出现。
