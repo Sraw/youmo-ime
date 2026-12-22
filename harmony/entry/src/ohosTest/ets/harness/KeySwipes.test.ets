@@ -7,7 +7,7 @@ import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
-import { act } from '../../../main/ets/ime/Toolbar';
+import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { BarToggle } from 'libyoumo_ohos.so';
 import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
@@ -416,6 +416,26 @@ export default function keySwipesHarnessTest() {
         } finally {
           chooseTones(context, false);
         }
+      }));
+    // @Uat("KB-474")
+    it('thePanelOpensOverWhatIsTypedAndShutsAgain', 0, async () => harnessCase('KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_swipes', '@1\tfirst-up\nfull/q.up\tpanel']));
+        h.type('ni');
+        h.twoFingers('s', 'k', 0, 1.5);
+        const swiped = TOOLBAR.more && TOOLBAR.moreTitled;
+        h.acts.command('panel');
+        const shut = TOOLBAR.more;
+        h.swipe('q', 0, UP);
+        const again = TOOLBAR.more;
+        h.acts.command('panel');
+        const left = `${field.text}|${h.preedit().replace('|', '')}`;
+        h.close();
+        expect(swiped).assertTrue();
+        expect(shut).assertFalse();
+        expect(again).assertTrue();
+        expect(left).assertEqual('|ni');
       }));
     // @Uat("KB-453")
     it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',

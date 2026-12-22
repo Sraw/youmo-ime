@@ -44,6 +44,8 @@ final class KeyboardPanels {
     private var menu: CandidateMenu?
     private weak var shade: UIView?
     private var more: MorePanel?
+    // the candidates ⋯'s command opened it over: others shown, it gives way to them
+    private var moreOver: [UInt64]?
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
@@ -326,6 +328,8 @@ final class KeyboardPanels {
         if done || s.candidates.isEmpty && (s.preedit.isEmpty || bars == 0) { keys.board = under } else if anew { showExpanded() }
     }
 
+    private var barIdle: Bool { bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty }
+
     private func update() {
         toolbar.look = look
         offers.look = look
@@ -337,8 +341,8 @@ final class KeyboardPanels {
         } else if emoji.board != nil {
             bar.cover(emoji.tabs, alone: true)
         } else {
-            let idle = bar.isEmpty && bar.notice == nil && (bar.status ?? "").isEmpty
-            if !idle { closeMore() }
+            let idle = barIdle
+            if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
             bar.cover(idle ? (offers.isEmpty ? toolbar : offers) : nil)
         }
     }
@@ -385,6 +389,15 @@ final class KeyboardPanels {
     func toggleToolbar() {
         closeMore()
         toolbar.menuTapped()
+    }
+
+    /// ⋯'s tap whatever the bar shows, what is typed left as it is.
+    func togglePanel() {
+        guard more == nil else { return closeMore() }
+        remove(leaving: false)
+        if expanded.open { keys.board = under } else if emoji.board != nil { keys.board = "Text" }
+        moreOver = barIdle ? nil : bar.shown.list
+        showMore()
     }
 
     private func pressed(_ key: String) {
@@ -590,7 +603,9 @@ final class KeyboardPanels {
     private func showMore() {
         let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
                               closed: { [weak self] in self?.closeMore() })
+        let over = moreOver
         closeMore()
+        moreOver = over
         more = panel
         lay(panel)
     }
@@ -628,6 +643,7 @@ final class KeyboardPanels {
     private func closeMore() {
         more?.removeFromSuperview()
         more = nil
+        moreOver = nil
     }
 
     // MARK: 选键盘
