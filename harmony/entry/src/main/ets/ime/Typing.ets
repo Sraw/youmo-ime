@@ -20,6 +20,7 @@ import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
+  SYSTEM_ROWS,
   ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
@@ -377,6 +378,7 @@ export class Typing {
   static useStore(context: common.Context, store: SettingsStore): void {
     Typing.context = context;
     Typing.store = store;
+    PANEL_ROOM.rowTold = (turned: boolean, vp: number) => Typing.keepSystemRow(turned, vp);
     Typing.session = Typing.sessionOf(store, new SystemPacks(store, context.resourceManager));
     Typing.mailbox = new Mailbox(store, new DoneNotes(store.dataFiles));
     Typing.trySettings();
@@ -3235,6 +3237,16 @@ export class Typing {
     Typing.settings.zonesHint = hint;
     Typing.store?.put(ZONES_HINT, Typing.settings.zonesHintKept(hint))
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'zones hint: %{public}s', e.message));
+  }
+
+  // SYSTEM_ROWS, as the panel is told of it
+  private static keepSystemRow(turned: boolean, vp: number): void {
+    const way = turned ? 1 : 0;
+    if (Typing.settings.systemRows[way] === vp || !Typing.settings.imeOk) {
+      return;
+    }
+    Typing.settings.systemRows[way] = vp;
+    Typing.store?.put(SYSTEM_ROWS[way], vp).catch((e: Error) => hilog.error(DOMAIN, TAG, 'system row: %{public}s', e.message));
   }
 
   private static newInkSwitch(): InkSwitch {

@@ -13,7 +13,7 @@ import {
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
-  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, ZONES_HINT, ZONES_HINT_AGAIN
+  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, SYSTEM_ROWS, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
@@ -1008,6 +1008,20 @@ export default function settingsTest() {
       expect(keyboard.read().zonesHint).assertEqual('');
       keep('1');
       expect(keyboard.read().zonesHint).assertEqual('1');
+    });
+
+    it('the_systems_row_is_the_keyboards_to_tell_each_way_up', 0, () => {
+      const disk = new Disk();
+      const store = (writer: Writer): SettingsStore => {
+        const p = new Process(disk);
+        p.instant = true;
+        return new SettingsStore(p, writer, p, new SeenFiles(p));
+      };
+      const app = store(Writer.APP);
+      expect(`${app.read().systemRows}`).assertEqual('-1,-1');
+      store(Writer.KEYBOARD).put(SYSTEM_ROWS[1], 0);
+      expect(`${app.read().systemRows}`).assertEqual('-1,0');
+      expect(app.appValues()?.has(SYSTEM_ROWS[1])).assertFalse();
     });
 
     it('a_request_whose_done_mark_was_lost_with_the_keyboards_file_clears_nothing', 0, () => {
