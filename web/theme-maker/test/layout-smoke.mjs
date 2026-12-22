@@ -134,6 +134,9 @@ async function main() {
     await wait(500);
     const saved = await js(`window.__saved`);
     check(saved.length === 1 && saved[0] === '我的数字键盘.layout', '保存: ' + JSON.stringify(saved));
+    const told = await js(`[document.getElementById('saved-panel').open, [...document.querySelectorAll('#saved-panel details')].filter((d) => d.open).map((d) => d.id).join(), document.getElementById('saved-text').textContent]`);
+    check(told[0] && told[1] === 'saved-computer' && /我的数字键盘\.layout/.test(told[2]), 'saved the first time: the way into the phone, from a computer: ' + told);
+    await js(`document.querySelector('#saved-panel button[value=close]').click()`);
     // a new number board has the scroll column and the lock, both first read by 0.6.3
     check(/<meta min-app="0\.6\.3"\/>/.test(await source()), '保存 wrote min-app: ' + ((await source()).match(/<meta[^>]*>/) || [''])[0]);
     // Ctrl+S in the source: what is typed now saved, not waiting for the pause to read it
@@ -141,6 +144,10 @@ async function main() {
     await wait(500);
     const typedSave = await js(`window.__saved`);
     check(typedSave.length === 2 && typedSave[1] === '键盘 2.layout', 'Ctrl+S in the source saves what is typed: ' + JSON.stringify(typedSave));
+    check(!(await js(`document.querySelector('dialog[open]')`)), 'saved again: not told again');
+    await js(`document.querySelector('#file-menu [data-act=phone]').click()`);
+    check(await js(`document.getElementById('saved-panel').open`), '文件 › 怎么装进手机… tells it again');
+    await js(`document.querySelector('#saved-panel button[value=close]').click()`);
     await type(`(t) => t.replace('id="my-number"', 'id="number"')`);
     await js(`document.getElementById('problems').textContent = ''`);
     await js(`document.querySelector('#file-menu [data-act=save]').click()`);

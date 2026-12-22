@@ -1140,6 +1140,18 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     toast('已保存 ' + name);
+    if (told) return;
+    told = true;
+    showPhone('已保存「' + name + '」。接下来把它装进手机：');
+  }
+
+  let told = false; // the way into the phone, shown by itself after a visit's first save alone
+  function showPhone(text) {
+    $('saved-text').textContent = text;
+    const ua = navigator.userAgent;
+    const here = /OpenHarmony|HarmonyOS/.test(ua) ? 'harmony' : /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) ? 'iphone' : 'computer';
+    for (const d of $('saved-panel').querySelectorAll('details')) d.open = d.id === 'saved-' + here;
+    $('saved-panel').showModal();
   }
 
 
@@ -1197,7 +1209,7 @@
       const f = e.dataTransfer.files[0];
       if (!f) return;
       const asking = document.querySelector('dialog[open]');
-      if (asking && !['new-panel', 'help-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
+      if (asking && !['new-panel', 'help-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
       if (await openPicked(f) && asking && asking.open) asking.close();
     });
@@ -1210,6 +1222,7 @@
       if (act === 'new') $('new-panel').showModal();
       else if (act === 'open') openFile();
       else if (act === 'save') save();
+      else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
     });
     for (const b of $('tabs').children) b.addEventListener('click', () => showTab(b.dataset.tab));
     const canvas = $('preview');
