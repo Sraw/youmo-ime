@@ -58,6 +58,7 @@ class PinyinDictionaryFragmentTest {
     fun aCellDictionaryOfTooMuchTextForTheUserDictionaryIsRefusedInTheUsersWords() {
         val scel = ByteArray(0x1540).also {
             byteArrayOf(0x40, 0x15, 0, 0, 0x44, 0x43, 0x53, 0x01, 0x01, 0, 0, 0).copyInto(it)
+            it[0x120] = 6
         } + le(1, 0, 0, 12) + "zhuang".toByteArray(Charsets.UTF_16LE)
         val word = le(2, 0x4eac, 0)
         val words = ByteArray(word.size * 60_000) { word[it % word.size] }
