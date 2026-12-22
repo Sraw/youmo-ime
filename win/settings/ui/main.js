@@ -6,7 +6,7 @@ import { setLanguage, t } from './text.js';
 import { home } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
-import { keys } from './pages/keys.js';
+import { keys, leave } from './pages/keys.js';
 import { words } from './pages/words.js';
 import { phrases } from './pages/phrases.js';
 import { quick } from './pages/quick.js';
@@ -47,6 +47,7 @@ export const app = {
   },
 
   async go(page, at = null) {
+    leave();
     [current, app.at] = [page, at];
     if (!nav.contains(document.activeElement)) document.activeElement?.blur();
     main.scrollTop = 0;

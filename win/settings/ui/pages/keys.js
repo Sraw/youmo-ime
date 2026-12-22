@@ -15,18 +15,18 @@ const SETTING = 'desk_shortcuts';
 // the act whose new key is being pressed, and the listener waiting for it
 let recording = null;
 
-function stop() {
+export function leave() {
   if (recording) window.removeEventListener('keydown', recording.listen, true);
   recording = null;
 }
 
 function record(app, id) {
-  stop();
+  leave();
   const listen = (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Escape' && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-      stop();
+      leave();
       app.does(async () => {});
       return;
     }
@@ -37,7 +37,7 @@ function record(app, id) {
       return;
     }
     if (!change(app, read(app.is(SETTING)), id, got.key)) return;
-    stop();
+    leave();
   };
   recording = { id, listen };
   window.addEventListener('keydown', listen, true);
@@ -59,7 +59,7 @@ function settable(app, set, [id, standard, name]) {
     listening ? h('span', { class: 'keys' }, t('key_press')) : now ? held(names(now)) : h('span', { class: 'keys muted' }, t('key_off')),
     h('div', { class: 'what' }, t(name)),
     h('div', { class: 'ends' },
-      button(t('key_change'), () => (listening ? (stop(), app.does(async () => {})) : record(app, id)), '', { 'aria-label': `${t(name)} ${t('key_change')}` }),
+      button(t('key_change'), () => (listening ? (leave(), app.does(async () => {})) : record(app, id)), '', { 'aria-label': `${t(name)} ${t('key_change')}` }),
       now !== '' && button(t('key_off'), () => change(app, set, id, ''), '', { 'aria-label': `${t(name)} ${t('key_off')}` }),
       now !== standard && button(t('key_default'), () => change(app, set, id, standard), '', { 'aria-label': `${t(name)} ${t('key_default')}` })));
 }

@@ -6,7 +6,8 @@ import { has, list, t, time } from '../text.js';
 // a backup's kinds that are one word where Android's texts have two
 const KINDS = { customphrase: 'custom_phrase', commonwords: 'common_words', rarechars: 'rare_chars', auxcode: 'aux_code', quickphrase: 'quick_phrase' };
 export const kindText = (kind) => `backup_item_${KINDS[kind] ?? kind.replaceAll('-', '_')}`;
-const kindName = (kind) => t(has(kindText(kind)) ? kindText(kind) : 'backup_item_other');
+// no kind: those of a later version, all together
+const kindName = (kind) => t(kind && has(kindText(kind)) ? kindText(kind) : 'backup_item_other');
 
 const lacksLine = (l) => {
   if (l.why === 'value') return t('backup_lacks_value');
@@ -22,7 +23,7 @@ async function backUp() {
   await dialog(t('backup_done'), [t('backup_done_more'), ...(missing.length > 0 ? [missing.join('\n')] : [])], [[t('close'), true, 'first']]);
 }
 
-function skipLine(s) {
+export function skipLine(s) {
   const counted = ['hidden', 'unknown', 'value', 'theme'].includes(s.reason);
   const reason = s.reason === 'elsewhere' && s.kind === 'input-methods' ? 'input_methods' : s.reason;
   const name = has(`skip_${reason}`) ? `skip_${reason}` : 'skip_elsewhere';
