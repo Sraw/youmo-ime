@@ -6,6 +6,7 @@ import { GripPressDoor, HandPlace } from 'libyoumo_ohos.so';
 import { BarIcon } from './CandidateBar';
 import { IconData } from './scene/ScenePainter';
 import { DOCK_MARK_DP, FLOATING, ONE_HANDED, STRIP_BUTTON_DP, STRIP_DP, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
+import { Typing } from './Typing';
 
 // InputView's SIDE_BUTTON_DP (split_keyboard's least room beside the keys)
 const SIDE_BUTTON = 56;
