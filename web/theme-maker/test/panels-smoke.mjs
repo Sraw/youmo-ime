@@ -55,7 +55,7 @@ async function main() {
     for (let i = 0; i < 300 && !(await started()); i++) await wait(100);
     if (!(await started())) throw new Error('the page did not start (新建 not opened in 30 s)');
     await js(`document.querySelector('#builtins button').click()`);
-    await js(`document.querySelector('#tabs [data-tab=text]').click()`);
+    await js(`document.querySelector('[data-tab=text]').click()`);
     await wait(300);
 
     const groups = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('#edit .tab:not([hidden]) h4')].map((e) => e.textContent))`));
@@ -141,7 +141,7 @@ async function main() {
     await wait(300);
 
     // a colour renamed in the source, then undone: its row edits the colour it names, not the one it was drawn for
-    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`document.querySelector('[data-tab=colors]').click()`);
     await wait(200);
     await click('加一个');
     await type('aaa');
@@ -149,7 +149,7 @@ async function main() {
     await wait(300);
     await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace('name="aaa"', 'name="bbb"'); s.dispatchEvent(new Event('input')); })()`);
     await wait(700);
-    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`document.querySelector('[data-tab=colors]').click()`);
     await wait(200);
     await js(`document.getElementById('undo').click()`);
     await wait(300);
@@ -161,7 +161,7 @@ async function main() {
     const src = await source();
     check(/name="aaa" value="#123456"/.test(src) && !/name="bbb"/.test(src), 'undo a rename: the row edits the colour it shows');
 
-    await js(`document.querySelector('#tabs [data-tab=background]').click()`);
+    await js(`document.querySelector('[data-tab=background]').click()`);
     await wait(200);
     const choose = (color) => js(`(async () => {
       const oc = new OffscreenCanvas(800, 400); const g = oc.getContext('2d'); g.fillStyle = '${color}'; g.fillRect(0, 0, 800, 400);
@@ -188,12 +188,12 @@ async function main() {
     check(focused !== 'body' && !!(await js(`document.getElementById('tab-background').contains(document.activeElement)`)), '用这个裁切: the focus stays in the tab (' + focused + ')');
 
     for (const id of ['bar', 'popup', 'window', 'size', 'motion', 'sounds', 'info']) {
-      await js(`document.querySelector('#tabs [data-tab=${id}]').click()`);
+      await js(`document.querySelector('[data-tab=${id}]').click()`);
       await wait(300);
       const rows = await js(`document.querySelectorAll('#tab-${id} label.row').length`);
       check(rows > 0, id + ': the tab draws (' + rows + ' rows)');
     }
-    await js(`document.querySelector('#tabs [data-tab=info]').click()`);
+    await js(`document.querySelector('[data-tab=info]').click()`);
     await wait(200);
     await click('作者');
     await type('smoke');
@@ -201,7 +201,7 @@ async function main() {
     await wait(400);
     check(/<meta [^>]*author="smoke"/.test(await source()), '信息: the author written to <meta>');
     check(await js(`document.activeElement.closest('label.row') && document.activeElement.closest('label.row').querySelector('.what').textContent === '版本'`), '信息: the next field keeps the focus after the edit');
-    await js(`document.querySelector('#tabs [data-tab=motion]').click()`);
+    await js(`document.querySelector('[data-tab=motion]').click()`);
     await wait(200);
     const played = await js(`(async () => { [...document.querySelectorAll('#tab-motion button')].find((x) => x.textContent === '试一下').click(); await new Promise((ok) => setTimeout(ok, 1200)); return document.getElementById('preview').width; })()`);
     check(played > 0, '动效: 试一下 plays and ends with the keys drawn');
@@ -214,7 +214,7 @@ async function main() {
     check(h1 > h0, '环境: typing: the code strip over the bar (' + h0 + ' → ' + h1 + ')');
 
     // an edit that adds controls draws the tab anew: the field tapped or clicked next keeps its focus and what is typed
-    await js(`document.querySelector('#tabs [data-tab=popup]').click()`);
+    await js(`document.querySelector('[data-tab=popup]').click()`);
     await wait(300);
     const pos = (label, nth) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); const e = row.querySelectorAll('input:not([type=range])')[${nth}]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     const press = async (touch, label, nth = 0) => {
@@ -279,7 +279,7 @@ async function main() {
       return 1;
     })()`);
     await wait(4000);
-    await js(`document.querySelector('#tabs [data-tab=info]').click()`);
+    await js(`document.querySelector('[data-tab=info]').click()`);
     await wait(300);
     await js(`[...document.querySelectorAll('#tab-info button')].find((x) => x.textContent === '从预览截一张').click()`);
     for (let i = 0; i < 50 && !/preview="/.test(await source()); i++) await wait(100);
@@ -325,7 +325,7 @@ async function main() {
     await wait(500);
     const pickedOwn = await js(`document.getElementById('picked').textContent`);
     check(/选中的键：HJK（17 键）/.test(pickedOwn), 'a key of it picked: ' + pickedOwn);
-    await js(`document.querySelector('#tabs [data-tab=keys]').click()`);
+    await js(`document.querySelector('[data-tab=keys]').click()`);
     await wait(300);
     await js(`(() => {
       const r = [...document.querySelectorAll('#tab-keys select')].find((s) => [...s.options].some((o) => o.value === 'picked'));
@@ -475,7 +475,7 @@ async function main() {
     check(video === '打不开这个文件：文件太大或文件太多，超过了 App 的限制' && await js(`window.__reads`) === 0, 'a video picked through 打开文件…: refused unread: ' + video + ' ' + await js(`window.__reads`));
     const pickAny = async (tab, button, name, bytesExpr) => {
       await js(`document.getElementById('toast').textContent = ''`);
-      await js(`document.querySelector('#tabs [data-tab=${tab}]').click()`);
+      await js(`document.querySelector('[data-tab=${tab}]').click()`);
       await wait(300);
       await js(`(() => {
         const input = document.getElementById('any-input');
@@ -525,7 +525,7 @@ async function main() {
     };
     await b.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     for (const [t, field, prop] of [['keys', '圆角', 'radius'], ['text', '大小', 'scale']]) {
-      await js(`document.querySelector('#tabs [data-tab=${t}]').click()`);
+      await js(`document.querySelector('[data-tab=${t}]').click()`);
       const names = () => js(`document.querySelector('#tab-${t} .selector code').textContent`);
       const written = async (sel) => new RegExp('<style select="' + sel + '"[^>]*\\b' + prop + '="(\\d+)').exec(await source())?.[1];
       await touchKey(0.25, 0.4);
@@ -548,7 +548,7 @@ async function main() {
     }
     await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
-    await js(`document.querySelector('#tabs [data-tab=keys]').click()`);
+    await js(`document.querySelector('[data-tab=keys]').click()`);
     await range('all');
     const pixels = () => js(`(() => { const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, u = 0;
       for (let i = 0; i < d.length; i += 4) { if (d[i] > 250 && d[i + 1] < 5 && d[i + 2] < 5) r++; if (d[i] < 5 && d[i + 1] < 5 && d[i + 2] > 250) u++; } return [r > 10000, u > 10000]; })()`);
@@ -565,7 +565,7 @@ async function main() {
     }
     check(/image\(key-a\.png, 1 2 3 4, 3x/.test(await source()), '按键: 四角不拉伸 written left, top, right, bottom: ' + /image\([^)]*\)/.exec(await source()));
 
-    await js(`document.querySelector('#tabs [data-tab=sounds]').click()`);
+    await js(`document.querySelector('[data-tab=sounds]').click()`);
     const listen = () => js(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '试听').click()`);
     await put('选文件…', 'x.wav', 'window.__wav(500)');
     await listen();
@@ -575,7 +575,7 @@ async function main() {
     await wait(300);
     check(String(await js(`window.__heard`)) === '1044,3044', '按键音: 试听 plays the file that took the other\'s place: ' + await js(`window.__heard`));
 
-    await js(`document.querySelector('#tabs [data-tab=pet]').click()`);
+    await js(`document.querySelector('[data-tab=pet]').click()`);
     await wait(300);
     const pet = () => js(`[...document.querySelector('#tab-pet canvas.pet-preview').getContext('2d').getImageData(70, 48, 1, 1).data].join()`);
     await put('选帧图…', 'a.png', 'window.__red');
@@ -622,7 +622,7 @@ async function main() {
       window.__two = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', window.__white], ['black.png', window.__black]]);
     })()`);
     await openNow('two.theme', 'window.__two');
-    await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+    await js(`document.querySelector('[data-tab=colors]').click()`);
     await js(`[...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);
     await wait(800);
     const inks = await js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
@@ -632,7 +632,7 @@ async function main() {
     const pack = (light, dark) => `(() => { const files = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', ${light}], ['black.png', ${dark}]]); return files; })()`;
     for (const [what, light, dark, want] of [['dark', 'window.__white', 'window.__junk', ['#202124', 'kept']], ['light', 'window.__junk', 'window.__black', ['kept', '#f1f3f4']], ['either', 'window.__junk', 'window.__junk', ['kept', 'kept']]]) {
       await openNow('one.theme', pack(light, dark));
-      await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+      await js(`document.querySelector('[data-tab=colors]').click()`);
       const inksNow = () => js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
       const inksWere = await inksNow();
       await js(`document.getElementById('toast').textContent = ''; [...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);

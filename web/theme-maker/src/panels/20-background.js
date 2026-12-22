@@ -303,7 +303,7 @@
     el.append(h('p', {}, h('button', { type: 'button', textContent: '下一步：改按键的样子', on: { click: () => api.go('keys') } })));
     el.append(h('h3', { textContent: '深色版背景图' }));
     if (!ops.darkPictureOffered(d.xml)) {
-      el.append(h('p', { className: 'muted', textContent: '主题有深色版（在「配色」里打开）时，可以给深色版另选一张图；不选时深浅两版用同一张。' }));
+      el.append(h('p', { className: 'muted', textContent: '主题有深色版（在「颜色」里打开）时，可以给深色版另选一张图；不选时深浅两版用同一张。' }));
       return;
     }
     pictureForm(el, api, d, 'dark', '深色版（手机是深色模式时）用这张；不选时用上面那张。把预览切到「深色」看它。要 0.6.3 以上的输入法。');
