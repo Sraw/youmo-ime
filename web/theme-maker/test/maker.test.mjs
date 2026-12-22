@@ -836,3 +836,11 @@ test('letters hard to read: warned of as the app warns on import, by version, an
   assert.deepEqual(M.faint(theme({})), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
   assert.deepEqual(M.faint(theme(null)), [], 'no picture: nothing the phones draw apart');
 });
+
+test('how a word reads: its strokes against what is under them, the worst fifth; nothing of it seen is 1', () => {
+  const px = (list) => Uint8ClampedArray.from(list.flatMap((v) => [v, v, v, 255]));
+  const ground = px([255, 255, 255, 255, 255, 0]);
+  assert.equal(Math.round(M.wordContrast(px([255, 0, 0, 128, 255, 0]), ground, 6, [0, 0, 6, 1])), 21, 'the soft edge (128) left out');
+  assert.equal(M.wordContrast(ground, ground, 6, [0, 0, 6, 1]), 1);
+  assert.equal(M.wordContrast(px([255, 0, 0, 128, 255, 0]), ground, 6, [4, 0, 6, 1]), 1, 'only its box');
+});

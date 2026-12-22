@@ -238,6 +238,19 @@
     return xml;
   }
 
+  const WORD_COLORS = ['keyText', 'altKeyText', 'accentKeyText', 'keyHint', 'candidateText', 'candidateLabel', 'candidateComment', 'toolbarIcon'];
+  /** [xml] drawing what it draws but its words and icons: to see what lies under them. */
+  function wordless(xml) {
+    for (const v of variants(xml)) for (const n of WORD_COLORS) xml = setColor(xml, n, '#00000000', v);
+    for (const s of styles(xml).reverse()) {
+      const tag = xml.slice(s.start, s.start + s.tag.length);
+      let bare = tag;
+      for (const [n] of s.attrs) if (n === 'color' || n === 'icon-color') bare = withAttr(bare, n, '#00000000');
+      xml = xml.slice(0, s.start) + bare + xml.slice(s.start + tag.length);
+    }
+    return xml;
+  }
+
   function hexOf(rgb, opacity = 100) {
     const a = Math.round(Math.max(0, Math.min(100, opacity)) * 255 / 100);
     return a === 255 ? rgb.toLowerCase() : '#' + a.toString(16).padStart(2, '0') + rgb.slice(1).toLowerCase();
@@ -288,7 +301,8 @@
         const cut = elements(body, 'cut').find((e) => e.attrs.some((a) => a[0] === 'orientation' && a[1] === o));
         if (cut && !c) body = splice(body, cut.start, cut.end, '');
         else if (cut) {
-          const t = withAttr(withAttr(cut.tag, 'file', c.file), 'rect', c.rect ? c.rect.map(Math.round).join(' ') : null);
+          let t = withAttr(withAttr(cut.tag, 'file', c.file), 'rect', c.rect ? c.rect.map(Math.round).join(' ') : null);
+          if (c.fresh) t = withAttr(t, 'rotation', null); // cut from the picture as it lies now
           body = body.slice(0, cut.start) + t + body.slice(cut.start + cut.tag.length);
         } else if (c) {
           const close = body.lastIndexOf('</picture>');
@@ -541,7 +555,7 @@
   root.YoumoForm = {
     uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
     COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
-    picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
+    wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
     keyName, RANGES, SCENES, STATES, IMS, selector,

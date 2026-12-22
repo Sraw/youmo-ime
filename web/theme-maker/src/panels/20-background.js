@@ -68,7 +68,7 @@
         for (const [o] of ORIENTATIONS) {
           const c = p.cuts[o];
           if (!c) continue;
-          cuts[o] = { file: fileOf(variant, o, c.type), rect: c.rect };
+          cuts[o] = { file: fileOf(variant, o, c.type), rect: c.rect, fresh: true };
         }
         // a picture picked says whether it is animated (an animated WebP the app plays, kept as it is: ui.js
         // choosePicture); an animated="true" of the one it replaces goes with it otherwise
@@ -110,7 +110,7 @@
       const p = F.picture(d.xml, variant);
       if (!p) return d;
       const file = fileOf(variant, orientation, cut.type);
-      p.cuts[orientation] = { file, rect: cut.rect };
+      p.cuts[orientation] = { file, rect: cut.rect, fresh: true };
       const set = F.setPicture(d.xml, p, variant);
       const files = panels.without(d.files, set.gone);
       files[file] = cut.bytes;
@@ -139,6 +139,25 @@
       return panels.next(d, xml);
     },
     showsThrough,
+
+    /** How much of the picture the keys cover in the version [dark] shows, %: their colour's opacity. */
+    cover(xml, dark) {
+      const vs = F.variants(xml);
+      const c = F.parseHex(F.colors(xml, vs.length === 1 ? vs[0] : dark ? 'dark' : 'light').key);
+      return c ? c.opacity : 100;
+    },
+    /** [d] with every kind of key but Return covering [percent] of the picture, in each version. */
+    setCover(d, percent) {
+      let xml = seeThrough(d.xml, false, (f) => /^\s*picture/.test(f));
+      for (const v of F.variants(xml)) {
+        const colors = F.colors(xml, v);
+        for (const n of ['key', 'altKey', 'spaceBar']) {
+          const c = F.parseHex(colors[n]);
+          if (c) xml = F.setColor(xml, n, F.hexOf(c.rgb, percent), v);
+        }
+      }
+      return panels.next(d, xml);
+    },
 
     /** The width over the height of the bar and the keys in [env] (the page's: its device and orientation; [E] the engine): the app lays the picture under both. */
     ratio(E, env) {
@@ -221,19 +240,46 @@
     return box;
   }
 
+  // whether the letters read over the picture, measured on what the preview draws; the button that puts it right
+  function legibleBox(api) {
+    const { h } = panels.ui;
+    const m = api.legible();
+    const box = h('div', { className: 'legible' });
+    if (!m) { box.append(h('p', { textContent: '正在看字清不清楚…' })); return box; }
+    const where = (w) => (w.of > 1 ? (w.dark ? '深色版' : '浅色版') : '') + (w.landscape ? '横屏' : '竖屏') + '的' + (w.key ? '「' + w.key + '」' : '候选栏');
+    const ratio = m.ratio.toFixed(1);
+    box.classList.add(m.ratio >= 4.5 ? 'good' : 'bad');
+    box.append(h('p', { textContent: m.ratio >= 4.5 ? '看得清：最难认的是' + where(m) + '，对比度 ' + ratio + '（4.5 以上就好认）。竖屏、横屏' + (m.of > 1 ? '、浅色版、深色版' : '') + '都算过。'
+      : (m.ratio >= 3 ? '有点看不清' : '看不清') + '：' + where(m) + '，对比度只有 ' + ratio + '（4.5 以上才好认）。' }));
+    if (m.ratio < 4.5) {
+      box.append(h('button', { type: 'button', className: 'lead', textContent: '一键调清楚', on: { click: () => {
+        const grounds = api.grounds();
+        if (!grounds) { api.toast('背景图还没读进来'); return; }
+        api.apply((x) => panels.find((p) => p.id === 'colors').ops.readable(x, grounds));
+      } } }));
+    }
+    return box;
+  }
+
   // one version's picture: chosen, taken off, its brightness, blur and crops
   function pictureForm(el, api, d, variant, note) {
-    const { h, row, number } = panels.ui;
+    const { h, row, slider } = panels.ui;
     const p = F.picture(d.xml, variant);
     el.append(h('p', {}, h('button', { type: 'button', textContent: p ? '换一张图片…' : '选图片…', on: { click: async () => {
       const made = await api.choosePicture();
       if (made) api.apply((x) => ops.setPicture(x, made, variant));
-    } } }), ' ', p ? h('button', { type: 'button', textContent: variant ? '去掉深色版的图片' : '去掉图片', on: { click: () => api.apply((x) => ops.setPicture(x, null, variant)) } }) : null));
-    el.append(h('p', { className: 'muted', textContent: note }));
-    if (!p) return;
+    } } }), ' ', p && !p.animated ? h('button', { type: 'button', textContent: '转 90°', title: '照片躺着时把它转正', on: { click: async () => {
+      const made = await api.turnPicture(p.src);
+      if (made) api.apply((x) => ops.setPicture(x, made, variant));
+    } } }) : null, ' ', p ? h('button', { type: 'button', textContent: variant ? '去掉深色版的图片' : '去掉图片', on: { click: () => api.apply((x) => ops.setPicture(x, null, variant)) } }) : null));
+    if (!p) { el.append(h('p', { className: 'muted', textContent: note })); return; }
+    if (!variant) {
+      el.append(legibleBox(api), row('键底遮罩', slider(ops.cover(d.xml, api.env().dark), (v) => api.apply((x) => ops.setCover(x, Math.max(0, Math.min(100, v ?? 100)))), { min: 0, max: 100, unit: '%' })));
+      el.append(h('p', { className: 'muted', textContent: '遮罩是键和候选栏盖住照片多少：越大字越清楚，越小照片越清楚。模糊一点、压暗一点也能让字好认。' }));
+    }
     el.append(
-      row('亮度', number(p.brightness, (v) => api.apply((x) => ops.tune(x, { brightness: Math.max(0, Math.min(100, v ?? 100)) }, variant)), { min: 0, max: 100, unit: '%' })),
-      row('模糊', number(p.blur, (v) => api.apply((x) => ops.tune(x, { blur: Math.max(0, Math.min(25, v ?? 0)) }, variant)), { min: 0, max: 25, unit: 'dp' })),
+      row('亮度', slider(p.brightness, (v) => api.apply((x) => ops.tune(x, { brightness: Math.max(0, Math.min(100, v ?? 100)) }, variant)), { min: 0, max: 100, unit: '%' })),
+      row('模糊', slider(p.blur, (v) => api.apply((x) => ops.tune(x, { blur: Math.max(0, Math.min(25, v ?? 0)) }, variant)), { min: 0, max: 25, unit: 'dp' })),
     );
     if (!variant) {
       const through = showsThrough(d.xml);
@@ -244,6 +290,7 @@
       el.append(h('h3', { textContent: (variant ? '深色版' : '') + label + '裁切（框是这台设备' + label + '键盘的形状，拖动、放大）' }));
       el.append(cropper(api, d, o, variant));
     }
+    el.append(h('p', { className: 'muted', textContent: note }));
   }
 
   function render(el, api) {
@@ -253,6 +300,7 @@
     pictureForm(el, api, d, null, '图片：PNG、JPEG、WebP；保存时重新编码，长边不超过 2560，JPEG（有透明的用 PNG）。动画 WebP（在 App 的限制内：' + Math.round(lim.animatedBytes / 1048576) + ' MB、长边 ' + lim.animatedSide + '、' + lim.animatedFrames + ' 帧、每帧至少 ' + lim.animatedFrameMs + ' ms）原样保留成动态背景，App 里居中铺满播放、不按裁切框；裁切框只管静态图（第一帧，键盘不动时显示）。超过限制的存成静态图（第一帧）。');
     el.append(h('p', { className: 'muted', textContent: 'iPhone 键盘不显示背景图，只用主题的颜色和按键样子；安卓、鸿蒙都显示。' }));
     if (!F.picture(d.xml)) return;
+    el.append(h('p', {}, h('button', { type: 'button', textContent: '下一步：改按键的样子', on: { click: () => api.go('keys') } })));
     el.append(h('h3', { textContent: '深色版背景图' }));
     if (!ops.darkPictureOffered(d.xml)) {
       el.append(h('p', { className: 'muted', textContent: '主题有深色版（在「配色」里打开）时，可以给深色版另选一张图；不选时深浅两版用同一张。' }));

@@ -4801,3 +4801,4 @@ def st370(d):
 case("ST-480", needs="manual:主题制作网页；起名字、保存后的说明在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-481", needs="manual:主题制作网页；点键改键在浏览器上看，规则由 panels-smoke.mjs 查")(lambda d: None)
 case("ST-482", needs="manual:主题制作网页；预览和手机上的背景图、导入时的提醒对着看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-483", needs="manual:主题制作网页；照片主题看不看得清在浏览器和手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)

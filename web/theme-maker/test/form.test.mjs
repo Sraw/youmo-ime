@@ -743,7 +743,7 @@ test('从背景图取色: one noisy pixel is not the accent; both versions each 
   assert.notEqual(ops.fromPicture(greys.concat([[255, 0, 0]])).accentKey, '#ff0000');
   const both = ops.fromPictureAll({ xml: F.withDark(nord, true), files: {}, layouts: {} }, [[20, 20, 20], [40, 40, 40]]);
   assert.deepEqual(F.variants(both.xml), ['light', 'dark']);
-  assert.equal(F.colors(both.xml, 'light').key, '#66ffffff');
+  assert.equal(F.colors(both.xml, 'light').key, '#8cffffff', 'a white veil on a black picture, as thick as dark ink needs');
   assert.equal(F.colors(both.xml, 'dark').key, '#4d000000');
   read(both.xml);
 });
@@ -847,4 +847,51 @@ test('a broken file of one opening repeated is read in no time, an unclosed tag 
   assert.deepEqual(F.elements('<style <style select="key" a="x<y>"/>', 'style').map((e) => [e.start, e.tag]), [[7, '<style select="key" a="x<y>"/>']]);
   assert.deepEqual(F.elements('<!-- <style/> --><style/><!-- <style/>', 'style').map((e) => e.start), [17, 30]);
   assert.deepEqual(F.elements('<style>a</style><style>b<style>c</style>', 'style').map((e) => [e.start, e.end]), [[0, 16], [16, 40], [24, 40]]);
+});
+
+test('a photo\'s keys read wherever they lie: the veil as thick as the worst of its pixels needs, in each version, the bar with them', () => {
+  const ops = P.colors.ops;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const both = { xml: F.setPicture(F.withDark(nord, true), { src: 'p.png', brightness: 100, blur: 0, cuts: { portrait: { file: 'c.png' } } }).xml, files: {}, layouts: {} };
+  const reads = (xml, v, name, text, px) => {
+    const c = F.colors(xml, v);
+    const k = F.parseHex(c[name]);
+    const on = rgb(k.rgb).map((x, i) => x * k.opacity / 100 + px[i] * (1 - k.opacity / 100));
+    return ops.contrast(rgb(F.parseHex(c[text]).rgb), on);
+  };
+  const hard = [[0, 0, 0], [255, 255, 255], [128, 128, 128], [255, 0, 0], [0, 0, 255]];
+  const made = ops.fromPictureAll(both, hard);
+  for (const v of ['light', 'dark']) for (const [k, t] of [['key', 'keyText'], ['altKey', 'altKeyText'], ['spaceBar', 'keyText'], ['key', 'candidateText'], ['key', 'toolbarIcon']]) {
+    for (const px of hard) assert.ok(reads(made.xml, v, k, t, px) >= 4.5, [v, k, px, reads(made.xml, v, k, t, px)].join());
+    assert.ok(F.parseHex(F.colors(made.xml, v)[k]).opacity <= 65, 'the picture still seen through');
+  }
+  assert.equal(F.valueOf(made.xml, 'bar', 'fill'), '@key');
+  read(made.xml);
+  // put right later: the accent and a key's own colour stay, the keys' own see-through fills go
+  let xml = F.setProp(F.setProp(made.xml, 'key', 'fill', 'picture(0dp, 100%, #66ffffff)'), 'qwerty/q', 'fill', '#ff0000');
+  xml = F.setColor(F.setColor(xml, 'key', '#10ffffff', 'light'), 'accentKey', '#123456', 'light');
+  const right = ops.readable({ xml, files: {}, layouts: {} }, { light: hard, dark: hard }).xml;
+  assert.equal(F.colors(right, 'light').key, F.colors(made.xml, 'light').key);
+  assert.equal(F.colors(right, 'light').accentKey, '#123456');
+  assert.deepEqual([F.valueOf(right, 'key', 'fill'), F.valueOf(right, 'qwerty/q', 'fill')], ['@key', '#ff0000']);
+  // the cover: one number for the keys of every version, their colours kept
+  const thin = P.background.ops.setCover({ xml: right, files: {}, layouts: {} }, 20).xml;
+  assert.deepEqual([P.background.ops.cover(thin, false), P.background.ops.cover(thin, true)], [20, 20]);
+  assert.equal(F.parseHex(F.colors(thin, 'dark').key).rgb, '#000000');
+});
+
+test('a theme without its words: every text and icon see-through, the rest of the source as it was', () => {
+  const x = F.setProp(F.setProp(nord, 'key.letter', 'color', '#ff0000'), 'qwerty/q', 'icon-color', '@key');
+  const bare = F.wordless(x);
+  const info = read(bare).theme.info(true).colors;
+  assert.deepEqual([info.keyText, info.candidateText, info.toolbarIcon], ['#00000000', '#00000000', '#00000000']);
+  assert.deepEqual([F.valueOf(bare, 'key.letter', 'color'), F.valueOf(bare, 'qwerty/q', 'icon-color')], ['#00000000', '#00000000']);
+  assert.equal(info.key, read(x).theme.info(true).colors.key);
+});
+
+test('a cut made again lies as the picture does now: an old rotation goes, one not touched stays', () => {
+  const x = F.setPicture(nord, { src: 'p.png', brightness: 100, blur: 0, cuts: { portrait: { file: 'a.png' }, landscape: { file: 'b.png' } } }).xml.replace('orientation="portrait"', 'orientation="portrait" rotation="90"').replace('orientation="landscape"', 'orientation="landscape" rotation="180"');
+  const d = P.background.ops.setCut({ xml: x, files: {}, layouts: {} }, 'portrait', { bytes: new Uint8Array(1), type: 'png', rect: [0, 0, 1, 1] });
+  assert.ok(!/rotation="90"/.test(d.xml) && /rotation="180"/.test(d.xml));
+  assert.equal(P.background.ops.tune({ xml: x, files: {}, layouts: {} }, { blur: 2 }).xml.match(/rotation=/g).length, 2);
 });
