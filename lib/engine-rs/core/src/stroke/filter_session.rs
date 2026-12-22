@@ -578,6 +578,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         Some(self.filter_act(FilterAct::Singles(false)))
     }
 
+    fn unseen(&mut self, on: bool) {
+        self.session.unseen(on);
+    }
+
     fn learning(&self) -> bool {
         self.session.learning()
     }

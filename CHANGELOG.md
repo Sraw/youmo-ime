@@ -80,6 +80,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 语音输入后在同一处改两次词，以前手动加好的词不会再被删掉（安卓）。
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
+- 笔画：打了几画按回车上屏、再退格删掉，前面刚学会的词不再跟着忘掉；用 **分词** 打到一半就放进符号或表情时，后面没见过的字不再和前面的连成你的词。
+- 五笔拼音：带 `z` 的拼音（`zai`、`zhong`、`xianzai`）按拼音算，不再当成万能键：「在」排在五笔猜出来的字前面，选过的会往前排，长按也有 **固定首位**、**往后排**、**屏蔽**。
+- 滑行输入：移动过光标以后再点另外的读法，不再把原来的拼音留半截在后面；码表里点一个打满就自动上屏的，后面照样给联想和表情；**拼** 开着时划的按拼音查，不再当成码表的编码。
+- 候选词注音和词卡：小女儿、试管婴儿、幸运儿、弄潮儿这些词的「儿」读 ér，不再当成儿化。
+- 候选词注音和声调筛选：多少年、流量计、供应商、理发师、正因为这些词的声调标对了，按对的声调筛选不再被去掉。要导入新的文字包。
+- 简拼：九键、14 键、18 键上 z、c、s 也当 zh、ch、sh 读，18 键打 `zg` 有「中国」、`zd` 有「知道」、`sj` 有「时间」，不用再加分词键；14 键的 AS 键除外。
 - 安卓：在终端（如 Termux）里，英文九键用默认的 **预测** 打法什么都打不出来；现在和网址框一样，连按选字母。用 **连按** 打法（或连按 1 键选标点）时，以前每按一下多出一个（两下 5 打出 `jk`），现在换掉前一个。
 - 安卓：手写还没上屏的字，直接点到别的输入框时会写进新点的那个框；现在不会自己写进去，键盘上方提示一声，点 **放到这里** 才写。密码框、无痕输入和终端不提示，直接丢掉。
 - 安卓剪贴板：手机时间往回调以后，新复制的排不到最前，历史满了还会马上被删；从剪贴板的编辑页复制密码，会在历史里多出一条不遮住的。都修好了，个别应用复制的没有类型的文字也能记下。
@@ -161,6 +167,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Correcting the same place twice after voice input no longer deletes a word you had added by hand (Android).
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
+- Strokes: a few strokes put in with Enter and then deleted no longer take back the word learned just before them; with a **分词** pattern half picked, a symbol or an emoji put in no longer makes a word of yours out of characters you never saw.
+- Wubi Pinyin: a `z` in pinyin (`zai`, `zhong`, `xianzai`) is a letter, no longer the wildcard. 在 comes before the characters guessed from Wubi codes, picks move up, and a long press has **固定首位**, **往后排** and **屏蔽**.
+- Glide typing: tapping another reading after moving the cursor no longer leaves part of the old pinyin behind; in the tables, one whose code commits itself is followed by its predictions and emoji; and with **拼** on a glide is looked up as pinyin, not as a table code.
+- Readings beside candidates and on word cards: the 儿 of 小女儿, 试管婴儿, 幸运儿 and 弄潮儿 is read ér, not as the r of 儿化.
+- Readings beside candidates and the tone filter: 多少年, 流量计, 供应商, 理发师, 正因为 and words like them have their right tones, so filtering by the right tone no longer drops them. This comes with the new text pack.
+- Initials alone: on the 9, 14 and 18 keys z, c and s stand for zh, ch and sh too, so on the 18 keys `zg` gives 中国, `zd` 知道 and `sj` 时间 without a separator; not on the 14 keys' AS key.
 - Android: in a terminal (Termux and the like) nine-key English with its default setting, **predictive**, typed nothing; it types letters by multi-tap there now, as in a URL field. With **multi-tap** on (or 1 tapped again for its next mark), each tap added a character (5 twice typed `jk`); it replaces the one before now.
 - Android: handwriting not yet put in went into the next box when you tapped one; now nothing is written by itself: a line above the keyboard offers it, with **Insert here**. From or to a password, incognito or terminal box it is dropped.
 - Android's clipboard: with the phone's clock set back, a new copy was not listed first and a full history deleted it at once; copying a password from the clipboard's editor added a copy that was not hidden. Both are fixed, and text some apps copy with no type is kept too.

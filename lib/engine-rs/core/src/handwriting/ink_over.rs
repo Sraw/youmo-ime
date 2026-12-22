@@ -198,7 +198,9 @@ impl<'d, S: Session> InkOver<'d, S> {
         while self.typing() && picks < MAX_PICKS {
             self.unfilter();
             let before = self.inner.as_ref().map(|s| s.preedit.clone());
+            self.session.unseen(true);
             let next = self.inner_apply(&Action::Pick(0));
+            self.session.unseen(false);
             put = then(&put, next);
             picks += 1;
             if self.inner.as_ref().map(|s| s.preedit.clone()) == before {

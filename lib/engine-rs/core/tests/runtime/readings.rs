@@ -388,3 +388,24 @@ fn more_than_eight_han_characters_have_their_line_alone_as_far_as_it_goes() {
         });
     }
 }
+
+// @Uat("PY-366")
+#[test]
+fn a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r() {
+    let tones = [('女', "nv", 3), ('儿', "er", 2), ('小', "xiao", 3), ('孙', "sun", 1), ('哪', "na", 3)];
+    let words = [("小女儿", "xiao nv er"), ("孙女儿", "sun nv er"), ("哪儿", "na er"), ("打小儿", "da xiao er")];
+    let data = tones.iter().fold(Pinyin::new(), |d, &(c, s, t)| d.word(&c.to_string(), -5.0, s).tone(c, s, t));
+    let data = words.iter().fold(data.word("打", -5.0, "da").tone('打', "da", 3), |d, &(w, r)| d.word(w, -3.0, r));
+    styled(World::of(data.word("小儿", -3.0, "xiao er")), ReadingStyle::Pinyin).run(|e| {
+        for (keys, word, want) in [
+            ("xiaonver", "小女儿", "xiǎo nǚ ér"),
+            ("xiaoer", "小儿", "xiǎo ér"),
+            ("sunnver", "孙女儿", "sūn nǚ r"),
+            ("naer", "哪儿", "nǎ r"),
+            ("daxiaoer", "打小儿", "dǎ xiǎo r"),
+        ] {
+            e.reset(PINYIN);
+            assert_eq!(above(&e.keys(PINYIN, keys), word).0.join(" "), want, "{word}");
+        }
+    });
+}

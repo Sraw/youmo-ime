@@ -1196,3 +1196,27 @@
 - **操作**：点 UI，看编码行上面的音节条；点条上的 **I**；再点 BN、GH，条上依次点 **N**、**G**；看候选。
 - **预期**：点 UI 后音节条最后是 **U I**（以前 UI 一项都不列）；定完 I N G 候选第一个是 `ing`。18 键一样。
 - **JVM**：`EngineCasesUatTest.theFourteenKeysUiOffersItsLettersOneByOne`。
+
+### PY-362 [P2] 滑行输入：移动光标以后点另外的读法，整个换掉
+- **前提**：B0-拼音，**在键上划** 选 **滑行输入**。空框。
+- **操作**：划 n-i-h-a-o；点编码行 i 和 h 之间；点第一个候选后面的「鸟」（或别的读法）。再划一次，把光标移到最前面，再点。九键、五笔（划 w-q-i-y）各来一遍。
+- **预期**：每次框里只有点的那个词，编码行收起，不留 `hao`。
+- **JVM**：Rust `another_reading_of_a_glide_replaces_it_wherever_the_cursor_is`。
+
+### PY-366 [P2] 候选词注音：小女儿、幸运儿的「儿」读 ér，孙女儿、哪儿照旧是儿化
+- **前提**：B0-拼音，**候选词注音** 选拼音。空框。
+- **操作**：依次打 xiaonver、xingyuner、shiguanyinger、sunnver、naer，看候选上的注音；长按「小女儿」看词卡。
+- **预期**：小女儿 xiǎo nǚ ér、幸运儿 xìng yùn ér、试管婴儿 shì guǎn yīng ér；孙女儿 sūn nǚ r、哪儿 nǎ r。词卡和候选上的一样。
+- **JVM**：Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。
+
+### PY-368 [P2] 几个词连成的词，声调跟着里面的词
+- **前提**：B0-拼音，**候选词注音** 选拼音；装的是新的文字包。空框。
+- **操作**：依次打 duoshaonian、liuliangji、gongyingshang、haoqiguai、zhengyinwei 看注音；打 zhengyinwei，声调筛选依次点 ˋ ˉ ˋ。
+- **预期**：多少年 duō shǎo nián、流量计 liú liàng jì、供应商 gōng yìng shāng、好奇怪 hǎo qí guài、正因为 zhèng yīn wèi；筛选后「正因为」还在。
+- **JVM**：Rust `a_word_has_the_tones_of_the_listed_words_it_is_made_of`（youmo-dict）。
+
+### PY-367 [P1] 18 键、14 键、九键的简拼：z、c、s 也当 zh、ch、sh
+- **前提**：B0-18键，**简拼** 开，**模糊音** 全关。空框。
+- **操作**：依次打 z g、z d、s j、s m 对应的键，看第一页候选；换 14 键打 z d；换九键依次打 7 5、2 9。
+- **预期**：18 键第一页分别有中国、知道、时间、什么；14 键有知道；九键 7 5 有时间，2 9 有出现。
+- **JVM**：Rust `a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial`。

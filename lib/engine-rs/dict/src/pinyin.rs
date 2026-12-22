@@ -227,23 +227,47 @@ impl PinyinBuilder {
     }
 
     /// Tones by rule for a word no curated source reads, from its characters' [usual] ones: those of the longest
-    /// listed word it ends with (个人爱好 as 爱好), and 为 as wéi at the end but in 因为.
+    /// listed word it ends with (个人爱好 as 爱好) and of the longest it begins with (更改为 as 更改); where the two
+    /// share a character, the likelier split's (its end too, if they read it alike) (多少|年, not 多|少年); and 为 as wéi at
+    /// the end but after 因.
     fn ruled(&self, word: &str, cps: &[i32], reading: &[i32], usual: &[i32]) -> Vec<i32> {
         let mut out = usual.to_vec();
         let n = cps.len();
         if n < 2 {
             return out;
         }
-        let ends = word.char_indices().map(|(at, _)| at).enumerate().take(n - 1).skip(1);
-        if let Some((from, listed)) = ends.into_iter().find_map(|(i, at)| {
-            self.word_tones.get(&word[at..]).and_then(|r| r.get(&reading[i..].to_vec())).map(|tones| (i, tones))
-        }) {
-            out[from..].copy_from_slice(listed);
+        let at: Vec<usize> = word.char_indices().map(|(at, _)| at).chain([word.len()]).collect();
+        let listed = |from: usize, to: usize| {
+            let r = self.word_tones.get(&word[at[from]..at[to]])?;
+            r.get(&reading[from..to].to_vec())
+        };
+        let mut end = (1..n - 1).find_map(|i| listed(i, n).map(|t| (i, t)));
+        let mut start = (2..n).rev().find_map(|i| listed(0, i).map(|t| (i, t)));
+        if let (Some((from, e)), Some((to, s))) = (end, start)
+            && from < to
+        {
+            let split = |i: usize| self.log_prob(&word[..at[i]]) + self.log_prob(&word[at[i]..]);
+            if split(to) <= split(from) {
+                start = None;
+            } else if s[from..] != e[..to - from] {
+                end = None;
+            }
         }
-        if word.ends_with('为') && reading[n - 1] == syllables().id("wei") && word != "因为" {
+        if let Some((to, tones)) = start {
+            out[..to].copy_from_slice(tones);
+        }
+        if let Some((from, tones)) = end {
+            out[from..].copy_from_slice(tones);
+        }
+        if word.ends_with('为') && reading[n - 1] == syllables().id("wei") && !word.ends_with("因为") {
             out[n - 1] = 2;
         }
         out
+    }
+
+    fn log_prob(&self, word: &str) -> f32 {
+        let known = |w: &str| self.model.id(w).filter(|&id| (id as usize) < self.model.size());
+        known(word).or_else(|| known("<unk>")).map_or(0.0, |id| self.model.prob(id))
     }
 
     fn dictionary(&self, ids: &[i32], out: &mut Writer, score: impl Fn(i32) -> f32) {
@@ -352,6 +376,59 @@ pub mod tests {
                 .collect();
             assert_eq!(words, [("银行".into(), -0.25, 0), ("引航".into(), 0.0, 1)]);
             assert_eq!(d.model.vocabulary_size, 5);
+        });
+    }
+
+    // @Uat("PY-368")
+    #[test]
+    fn a_word_has_the_tones_of_the_listed_words_it_is_made_of() {
+        let mut b = builder();
+        let usual = [
+            ("多", "duo", 1),
+            ("少", "shao", 3),
+            ("年", "nian", 2),
+            ("更", "geng", 4),
+            ("改", "gai", 3),
+            ("为", "wei", 4),
+            ("好", "hao", 3),
+            ("奇", "qi", 2),
+            ("怪", "guai", 4),
+            ("正", "zheng", 4),
+            ("因", "yin", 1),
+        ];
+        for (c, s, t) in usual {
+            b.char_tone(code_points(c)[0], syllables().id(s), t).unwrap();
+            b.model.unigram(c, -4.0, 0.0).unwrap();
+        }
+        let listed = [
+            ("多少", "duo shao", [1, 3], -3.0),
+            ("少年", "shao nian", [4, 2], -4.0),
+            ("更改", "geng gai", [1, 3], -4.0),
+            ("改为", "gai wei", [3, 2], -5.0),
+            ("好奇", "hao qi", [4, 2], -5.0),
+            ("奇怪", "qi guai", [2, 4], -3.0),
+            ("因为", "yin wei", [1, 4], -2.0),
+        ];
+        for (w, p, t, prob) in listed {
+            b.word_tones(w, ids(p), t.to_vec()).unwrap();
+            b.model.unigram(w, prob, 0.0).unwrap();
+        }
+        let words = [
+            // 多少|年, not 多|少年
+            ("多少年", "duo shao nian", [1, 3, 2]),
+            ("更改为", "geng gai wei", [1, 3, 2]),
+            // 好|奇怪, not 好奇|怪
+            ("好奇怪", "hao qi guai", [3, 2, 4]),
+            ("正因为", "zheng yin wei", [4, 1, 4]),
+        ];
+        for (w, p, _) in words {
+            b.entry(w, ids(p), 0.0, 0).unwrap();
+        }
+        read(b, &[], |d| {
+            for (w, p, tones) in words {
+                let id = (0..d.vocabulary.size()).position(|i| d.vocabulary.word(i) == w).unwrap() as i32;
+                assert_eq!(d.tones.tones(w, &ids(p), id).unwrap(), tones, "{w}");
+            }
         });
     }
 

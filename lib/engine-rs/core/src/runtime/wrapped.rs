@@ -106,6 +106,14 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).unfilter_rest()
     }
 
+    fn unseen(&mut self, on: bool) {
+        (**self).unseen(on);
+    }
+
+    fn tapped(&mut self, s: Snapshot) -> Snapshot {
+        (**self).tapped(s)
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         (**self).hand_back()
     }

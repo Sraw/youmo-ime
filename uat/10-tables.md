@@ -550,3 +550,33 @@
 - **操作**：点 u g a 选「開」，点 w g l j 选「會」，点 `，`；打开 **用户词库** 看「自动学到的词」；回测试页点 u g w g 看候选。
 - **预期**：「自动学到的词」里没有「开会」，也没有「開會」；u g w g 的候选里没有「開會」。
 - **JVM**：Rust `a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users`（码表里有的繁体词照旧在它的编码下算选了一次）；设备上手工跑。
+
+### TBL-116 [P1] 笔画：回车上屏的笔画删掉以后，前面学到的词还在
+- **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
+- **操作**：用分词打 乛丿一乛丨一 分词 一丨一乛丿丶，选「好拟」；接着打 一丨，按回车（框里是「好拟一丨」）；按两次 ⌫，再打一画 一；打开 **用户词库** 看「自动学到的词」。
+- **预期**：「好拟」还在。按四次 ⌫（「好拟」也删掉）再打一画，「好拟」不在了。
+- **JVM**：Rust `strokes_put_in_by_enter_and_deleted_leave_the_word_before_them_learned`。
+
+### TBL-117 [P1] 笔画分词打到一半放进符号：没见过的字不连成你的词
+- **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
+- **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★。
+- **预期**：两遍框里都是「好」加第二个字再加 ★。第一遍不学成词；第二遍（第二个字的候选看见过）学成「好拟」。
+- **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+
+### TBL-118 [P1] 五笔拼音：带 z 的拼音不当万能键，选过的往前排
+- **前提**：B0-五笔拼音。空框；没学过东西。
+- **操作**：打 z a i 看候选；选「在」两次；再打 z a i，长按第一个。打 z h o n g，选「重」两次，再打一遍。
+- **预期**：z a i 的拼音候选（再、在……）排在陈、礴等五笔猜出来的字前面；选过两次后「在」第一，长按菜单有 **固定首位**、**往后排**、**屏蔽**。z h o n g 选过两次后「重」第一。
+- **JVM**：Rust `a_z_in_what_pinyin_spells_is_a_letter_not_the_wildcard`、`a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint`。
+
+### TBL-119 [P2] 码表滑行：点另一个打满就上屏的读法，后面照样有联想
+- **前提**：B0-五笔，**在键上划** 选 **滑行输入**，**联想** 开。空框。
+- **操作**：划一个编码，点第一个候选后面那个编码打满、只有它一个的词；再把同一个词用编码敲出来。
+- **预期**：两次上屏后的联想、表情一样；词只记一次。点完马上按空格，照常打出空格（编码敲满自动上屏后 1 秒内的空格仍被吃掉）。
+- **JVM**：Rust `another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is`、`a_space_after_another_reading_tapped_is_the_users_own`。
+
+### TBL-120 [P2] 拼 开着时滑行按拼音查
+- **前提**：B0-自然码，**在键上划** 选 **滑行输入**。空框。
+- **操作**：点 **拼**，划 h-a-o；再划一个音节；再点 **拼** 关掉，划 h-a-o。
+- **预期**：拼 开着时编码行是 `拼 hao`，候选有「好」并带自然码编码；接着划先上屏第一个候选。关掉后按自然码的编码读。
+- **JVM**：Rust `a_glide_with_the_pinyin_key_on_is_read_as_pinyin`。

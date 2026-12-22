@@ -3166,8 +3166,8 @@ c	亶丐	亵亷	亶亸	亵亸	亵丐
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
-=		x xian zhang	0	0	1	1	0	43	0	1		80	0	1	0	0	-1	0	0
-c	亸亶丐	亶亶丐	丑亶丐	京亶丐	今亴亴义
+=		z xian zhang	0	0	1	1	0	52	0	1		80	0	1	0	0	-1	0	0
+c	仇亶丐	亸亶丐	仈亶丐	亶亶丐	丑亶丐
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
@@ -4531,7 +4531,7 @@ c	丐乀丅乖	丐丿丅乖	亸丿丅乖	丐乀亃乖	丐丿亃乖
 y	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhang	xiang	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	9
-=		z xi ang'ge shang jie	0	0	1	1	0	44	0	1		90	0	1	0	0	-1	0	0
+=		z xi ang'ge shang jie	0	0	1	1	0	53	0	1		90	0	1	0	0	-1	0	0
 c	仁亲丑丿丅乖	亸丐乀丅乖	亸丐丿丅乖	仁亲丑丿亃乖	亸丐乀亃乖
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
@@ -17767,8 +17767,8 @@ c	丐乀世乓义乿	丐乀世乓义业	丐乀世乓义三	丐乀世乑义乿	�
 y	le	ke	j	k	l	J	K	L
 ys	le	ke	j	k	l	字母 J	字母 K	字母 L
 >key	9
-=		a x ng'ge'le jian h r	0	0	1	1	0	10	0	1		4	0	3	0	0	-1	0	0
-c	一亸乱乀世乓义乿	一亸乱乀世乓义业	一亸乱乀世乓义三	一亽乱乀世乓义乿	一亸乱乀世乑义乿
+=		a z ng'ge'le jian h r	0	0	1	1	0	10	0	1		4	0	3	0	0	-1	0	0
+c	一仈乱乀世乓义乿	一亸乱乀世乓义乿	一仇乱乀世乓义乿	一仈乱乀世乓义业	一亸乱乀世乓义业
 y	w	x	y	z	W	X	Y	Z
 ys	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 >key	4
