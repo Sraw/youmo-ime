@@ -257,9 +257,6 @@ fn read_whole(s: &Snapshot) -> bool {
     s.preedit.iter().enumerate().all(read)
 }
 
-// whatever is typed and picked before: a syllable changed and Backspace leave all as it was, and changing one leaves
-// the rest of the code line as it was
-// @Uat("PY-421")
 type Board = (&'static str, fn() -> Keys<'static>, Option<&'static NineKeyLetters>, String);
 
 fn boards() -> [Board; 9] {
@@ -379,6 +376,9 @@ fn no_key_is_lost_or_doubled() {
     }
 }
 
+// whatever is typed and picked before: a syllable changed and Backspace leave all as it was, and changing one leaves
+// the rest of the code line as it was
+// @Uat("PY-421")
 #[test]
 fn a_change_is_one_syllables_and_one_backspace_takes_it_back_on_every_keyboard() {
     let mut changed = 0;
