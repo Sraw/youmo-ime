@@ -468,8 +468,8 @@ test('SKILL.md says which phones can have the app as docs/platforms.md does, and
   const status = /^\| 状态 \|(.*)\|(.*)\|$/m.exec(platforms);
   assert.match(status[2], /还没上架/);
   assert.match(s, /iPhone 版还没上架/);
-  assert.match(status[1], /邀请测试/);
-  assert.match(s, /鸿蒙版.*邀请测试/);
+  assert.match(status[1], /已在华为应用市场上架/);
+  assert.match(s, /鸿蒙版已在华为应用市场上架/);
   assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
 });
 
