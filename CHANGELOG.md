@@ -72,6 +72,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
 - 鸿蒙：导入别的输入法的皮肤时图片能读出来了，没加密的搜狗皮肤能导入；加密的导入不了，会说明原因（iPhone 也一样）。
 - 备份里带上了关掉的词库和快速输入的开关：关掉的词库以前只有安卓自己恢复得了，恢复到 iPhone、鸿蒙就没有了；快速输入里关掉的自带表、条目的使用顺序，从 iPhone、鸿蒙的备份恢复后都不见了。现在恢复后词库还是关着的，自带的表该关的关着，顺序也在。0.7.3 及以前的版本恢复新的备份时会跳过这些，并说一声。
+- 在很多键的长按里加了很多字符或短语、加起来超过 4 KB 时（比如 26 个字母每个十条），备份里没有它们，也不说；从 iPhone 自己的备份恢复，还会把所有键的长按变回自带的。现在带到 16 KB，滑动列也一样；再多就不让存，提示删短一些。备份里没带上的设置，备份完会点名说。安卓、鸿蒙、iPhone 都一样。
 
 ### Main changes
 
@@ -135,6 +136,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
 - HarmonyOS: the pictures of other keyboards' skins are read on import, so unencrypted Sogou skins can be imported; encrypted ones cannot, and the app says why (the same on iPhone).
 - Backups now carry dictionaries you turned off and quick input's switches. A dictionary turned off came back only from Android to Android, never on an iPhone or HarmonyOS; built-in quick input tables you had turned off, and the order your phrases were used in, were lost from a backup made on iPhone or HarmonyOS. After a restore the dictionary is there, still off, the tables that were off are off, and the order is kept. Versions up to 0.7.3 skip these in a new backup and say so.
+- Long-press lists on many keys that came to more than 4 KB together (ten phrases on each of the 26 letters, say) were left out of a backup without a word, and restoring an iPhone's own backup put every key's long press back to the built-in one. Up to 16 KB is carried now, for the scrolling columns too; past that the edit is not saved and the app says to shorten some. A setting a backup had to leave out is named once it is made. On Android, HarmonyOS and iPhone.
 
 ---
 

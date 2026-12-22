@@ -32,10 +32,14 @@ fn an_older_builds_places_do_not_take_the_new_ones() {
     assert_eq!(old.accept(&text("TopLeft")), Some(text("TopLeft")));
 }
 
+// Android's KEY_SWIPES_MAX is the same number
+// @Uat("ST-403")
 #[test]
-fn key_swipes_takes_up_to_16384_bytes() {
+fn every_keys_swipes_and_lists_take_up_to_16384_bytes() {
     let defs = youmo_settings::schema();
-    let kind = &find(&defs, "key_swipes").unwrap().kind;
-    assert!(kind.accept(&text(&"a".repeat(16384))).is_some());
-    assert!(kind.accept(&text(&"a".repeat(16385))).is_none());
+    for key in ["key_swipes", "key_lists", "scroll_lists"] {
+        let kind = &find(&defs, key).unwrap().kind;
+        assert!(kind.accept(&text(&"x".repeat(16384))).is_some(), "{key}");
+        assert!(kind.accept(&text(&"x".repeat(16385))).is_none(), "{key}");
+    }
 }

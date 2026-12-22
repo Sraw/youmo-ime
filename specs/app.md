@@ -347,7 +347,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's

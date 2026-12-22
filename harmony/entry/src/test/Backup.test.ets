@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import type { BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
+import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
 
@@ -84,6 +84,10 @@ export default function backupTest() {
       expect(skippedText(p.skip)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
       expect(lacksText([], false, true).length > 0 && lacksText([], true, true).length === 0).assertTrue();
       expect(lacksText([], true, false)).assertContain('剪贴板收藏没有带上');
+      // a setting left out is told; one whose theme is, by the theme alone
+      const lacks = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"key_lists"},' +
+        '{"kind":"Settings","why":"ThemeMissing","what":"dark_mode_theme"}]') as BackupLacks[];
+      expect(lacksText(lacks, true, true)).assertEqual('设置 (key_lists)：取值太长或认不出，没有带上');
     });
 
     it('says why by the failure\'s name and item', 0, () => {
