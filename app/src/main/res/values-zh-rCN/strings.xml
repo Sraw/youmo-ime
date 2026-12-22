@@ -1696,7 +1696,7 @@
     <string name="shortcut_group_keyboard">键盘</string>
     <string name="shortcut_group_switch">开关</string>
     <string name="shortcut_group_stroke">笔画声调</string>
-    <string name="shortcut_group_has_chosen">有选中的命令</string>
+    <string name="shortcut_group_has_chosen">%1$s，有选中的命令</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>

@@ -1733,7 +1733,7 @@
     <string name="shortcut_group_keyboard">Keyboard</string>
     <string name="shortcut_group_switch">Switches</string>
     <string name="shortcut_group_stroke">Strokes, tones</string>
-    <string name="shortcut_group_has_chosen">Has the command chosen now</string>
+    <string name="shortcut_group_has_chosen">%1$s, has the command chosen now</string>
     <string name="shortcut_command">Command</string>
     <string name="shortcut_command_is">%1$s: %2$s</string>
     <string name="shortcut_text">Text</string>

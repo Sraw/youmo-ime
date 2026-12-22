@@ -337,9 +337,9 @@ input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's c
 is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
 unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
 Every platform's command pickers (a way's, a scroll list's 加命令…) show a tab a group, the board crate's `shortcut::Group`s
-(编辑, 光标, 面板, 键盘, 开关, 笔画声调; Android's `CommandPicker` for all three of its users; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
+(编辑, 光标, 面板, 键盘, 开关, 笔画声调; Android's `CommandPicker` for all its users; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
 keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
-HarmonyOS's `SwipePageDoor.commandGroups`. The pet's picker keeps its own order (`pet_stores::offered`).
+HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs (`pet_stores::offered`), 不做什么 over the tabs.
 
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,

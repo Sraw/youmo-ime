@@ -1389,6 +1389,7 @@ class PopupOverridesFragmentTest {
                 assertFalse(picks.tabNames().toString(), st.s(R.string.shortcut_group_stroke) in picks.tabNames())
                 assertNull(picks.none())
                 assertTrue(picks.marked().isEmpty() && (0 until picks.tabs.tabCount).all { picks.tabs.getTabAt(it)!!.badge == null })
+                assertFalse("only added: not said as not checked", picks.rows().first().createAccessibilityNodeInfo().isCheckable)
                 picks.pick(command)
                 st.idle()
                 // drawn as its icon, said by its name; a text of the same name is another item
@@ -1760,9 +1761,7 @@ class PopupOverridesFragmentTest {
         private fun pick(g: PetActionStore.Gesture, command: KeyCommand?) {
             row(g).performClick()
             st.idle()
-            val list = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-            val i = (listOf<KeyCommand?>(null) + RustPetActions.OFFERED).indexOf(command)
-            list.performItemClick(list.adapter.getView(i, null, list), i, i.toLong())
+            CommandPicks().run { command?.let(::pick) ?: none(R.string.pet_gesture_none)!!.performClick() }
             st.idle()
         }
 
@@ -1811,6 +1810,14 @@ class PopupOverridesFragmentTest {
             assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
             undo()
             assertEquals(set, actions.getValue())
+            // the commands a pet runs, by their groups: of the strokes' the filter's switch alone
+            row(PetActionStore.Gesture.DOUBLE).performClick()
+            st.idle()
+            CommandPicks().run {
+                assertEquals(RustPetActions.OFFERED.size, tabNames().sumOf { open(it); names().size })
+                assertEquals(listOf(st.s(R.string.shortcut_filter_kind)), names())
+                dialog.dismiss()
+            }
             // back to 不做什么
             pick(PetActionStore.Gesture.DOUBLE, null)
             assertTrue(RustPetActions.parse(actions.getValue()).isEmpty)
