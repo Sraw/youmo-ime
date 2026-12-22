@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { lost } from './tabs-lost.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEME = 'theme';
@@ -167,7 +168,7 @@ async function main() {
     await a.tab(LAYOUT);
     await a.js(`(async () => {
       const M = window.YoumoMaker, s = ${STORE.theme}, d = await M.draft(s);
-      await M.keepDraft(s, d.doc, d.env, [{ src: ${JSON.stringify(src)}, orientation: 'portrait', rect: [10, 10, 1510, 1010] }], window.YoumoTabs.me);
+      await M.keepDraft(s, d.doc, d.env, [{ src: ${JSON.stringify(src)}, orientation: 'portrait', rect: [10, 10, 1510, 1010] }], { id: d.key });
       sessionStorage.setItem('uncuttable', '1');
     })()`);
     const opened = await a.tab(THEME);
@@ -187,12 +188,13 @@ async function main() {
     await a.js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
 
-    // ---- a new one not changed yet: there again, the draft before it not written over ----
+    // ---- a new one not changed yet: there again, in the draft over the one before ----
     await a.js(`document.querySelector('#file-menu [data-act=new]').click(); document.querySelector('#bases [data-base=nine]').click()`);
     await a.start();
     const fresh = await a.source();
     await a.tab(THEME);
-    check(/name="我的排法"/.test((await a.draft(LAYOUT)).xml), 'a new keyboard not changed yet: the draft is still the one before');
+    const under = await a.js(`window.YoumoMaker.draftHead(${STORE.layout}).then((d) => d.under)`);
+    check((await a.draft(LAYOUT)).xml === fresh && /name="我的排法"/.test(under), 'a new keyboard not changed yet: in the draft, the one before kept with it');
     check(await a.tab(LAYOUT) === 'on' && await a.source() === fresh, 'and the new one is there on coming back');
     await a.js(`document.getElementById('undo').click()`);
     check(await a.name() === '我的排法', '撤销 gives the one before');
@@ -209,7 +211,7 @@ async function main() {
     // ---- a draft that does not open: asked, never written over ----
     await a.tab(THEME);
     await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `if (sessionStorage.getItem('break')) { sessionStorage.removeItem('break'); addEventListener('DOMContentLoaded', () => { const M = window.YoumoMaker, real = M.oldGroupFaces, env = M.restoreEnv; M.oldGroupFaces = () => { M.oldGroupFaces = real; throw new Error('试'); }; M.restoreEnv = () => { M.restoreEnv = env; throw new Error('试'); }; }); }` });
-    for (const [which, other] of [[LAYOUT, THEME], [THEME, LAYOUT]]) {
+    for (const which of [LAYOUT, THEME]) {
       const was = JSON.stringify(await a.draft(which));
       await a.js(`sessionStorage.setItem('break', '1')`);
       const asked = await a.tab(which);
@@ -217,7 +219,6 @@ async function main() {
       await a.js(`document.querySelector('#restore-panel button[value=restore]').click()`);
       await wait(600);
       check(await a.settled(which) === 'on', which + ': and 恢复 opens it');
-      if (which === LAYOUT) await a.tab(which === LAYOUT ? LAYOUT : other).catch(() => null);
     }
 
     // ---- the store refusing: asked before anything is lost ----
@@ -293,17 +294,15 @@ async function main() {
     await a.js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
 
-    // ---- 后退 to a page left before this window went on: the newer draft, not the older page writing over it ----
-    await a.js(`(async () => { const M = window.YoumoMaker, s = ${STORE.theme}, d = await M.draft(s); await M.keepDraft(s, M.doc(M.withName(d.doc.xml, '后来的'), d.doc.files, d.doc.layouts), d.env, [], window.YoumoTabs.me); window.__old = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); })()`);
-    await a.until(`!window.__old`, 'the page taken up anew');
-    check(await a.settled(THEME) === 'on' && await a.name() === '后来的', '后退 to an older page: the newer draft, nothing asked: ' + await a.name());
-
     // ---- an old draft of the other page, never opened in this window ----
     await a.js(`sessionStorage.clear()`);
     await a.from(THEME);
     await a.js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
     check(await a.tab(LAYOUT) === 'on' && /接着做上次的「我的排法」/.test(await a.js(`document.getElementById('toast').textContent`)), 'the first time to the other tab in this window: on with its draft, said so');
+
+    await lost({ b, a, check, second, STORE, URLS });
+    await a.start();
 
     // ---- one place at every size, on both pages, light and dark ----
     const parts = () => a.js(`JSON.stringify(Object.fromEntries(['#pages', '#pages [data-page=theme]', '#pages [data-page=layout]', '#top', '#file', '#undo', 'body > .ai-tip', '#main'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [s, s === '#main' || s === 'body > .ai-tip' ? [r.top] : [r.left, r.top, r.width, r.height]]; })))`);

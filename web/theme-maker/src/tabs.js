@@ -2,41 +2,49 @@
 // draft before the page is left, and coming by a tab goes on with it. In the head: a tab works before the page is ready.
 (() => {
   const NOTE = 'youmo-tabs';
-  const OTHER = { theme: 'layout', layout: 'theme' };
   const LABEL = { theme: '做主题', layout: '做键盘' };
   const here = document.documentElement.dataset.maker;
-  // this window's alone (sessionStorage): `me`, what each page left, and `to`, which page a tab was just pressed for
+  const LIMIT = 15000; // a file, a picture or the store may never answer
+  // this window's alone (sessionStorage): `to`, which page a tab was just pressed for, and for each page the drafts written
+  // or taken up there (`wrote`) with what the last one left does not hold (`key`: which it was; env, tab)
   const read = () => { try { return JSON.parse(sessionStorage.getItem(NOTE)) || {}; } catch (e) { return {}; } };
-  const write = (n) => { try { sessionStorage.setItem(NOTE, JSON.stringify(n)); return true; } catch (e) { return false; } };
+  const write = (n) => { try { sessionStorage.setItem(NOTE, JSON.stringify(n)); } catch (e) { /* the page come to asks */ } };
+  const wrote = (n) => (n[here] && n[here].wrote) || [];
+  const note = (change) => { const n = read(); n[here] = { ...n[here], wrote: change(wrote(n)).slice(0, 20) }; write(n); };
 
-  const note = read();
-  const me = note.me || (note.me = Math.random().toString(36).slice(2));
+  const found = read();
   // read once and gone, so a reload, a bookmark or a window opened later is no tab pressed; a minute, for a page that never came
-  const age = Date.now() - note.when;
-  const came = note.to === here && age >= 0 && age < 60000 ? { first: !note[here], ...note[here], keys: note.keys } : null;
-  delete note.to;
-  delete note.keys;
-  delete note.when;
-  write(note);
+  const age = Date.now() - found.when;
+  const came = found.to === here && age >= 0 && age < 60000 ? { first: !found[here], ...found[here], wrote: wrote(found), keys: found.keys } : null;
+  delete found.to;
+  delete found.keys;
+  delete found.when;
+  write(found);
 
   let page = null; // the page's own side, once it can say what is being made
   let going = false;
+  let working = 0; // files being read, pictures being made: what comes of them is put in when they are done
   const link = (which) => document.querySelector('#pages a[data-page="' + which + '"]');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /** What is being made put in the draft: null where it is (or nothing is), else why not: {other: another window's name}. */
+  /** What the page shows put in the draft: null where it is (or nothing is made), else why not: {other: another window's name}. */
   async function keep() {
-    await page.settled();
+    const end = Date.now() + LIMIT;
     for (;;) {
-      if (page.unkept() || !(await page.written())) page.write();
-      if (!(await page.written())) return {};
-      if (page.unkept()) continue;
-      if (!page.made()) return null;
+      page.settle();
+      do {
+        await wait(20);
+        if (Date.now() > end) return { slow: true };
+      } while (working || page.busy());
+      if (page.unkept()) page.write();
+      const ok = await page.written();
+      if (page.unkept() || working) continue;
+      if (!page.shown()) return null;
       const now = await page.head();
       // another window has written its own since: this one's is nowhere, and writing it again would take that one's place
-      if (now && now.at !== page.at()) return { other: page.nameOf(now.xml) };
-      if (now) return null;
-      page.write();
+      if (now && now.key !== page.key()) return { other: page.nameOf(now.xml) };
+      if (ok && now && page.inDraft()) return null;
+      page.write(now || {});
       if (!(await page.written())) return {};
     }
   }
@@ -48,23 +56,24 @@
     const slow = setTimeout(() => { at.setAttribute('aria-busy', 'true'); if (page) page.toast('正在存草稿…'); }, 600);
     let lost = null;
     try {
-      if (page && page.name()) lost = await Promise.race([keep(), wait(15000).then(() => ({ slow: true }))]);
+      if (page && page.name()) lost = await Promise.race([keep(), wait(LIMIT).then(() => ({ slow: true }))]);
     } catch (e) {
       lost = {};
     }
     clearTimeout(slow);
     at.removeAttribute('aria-busy');
-    const n = read();
-    n.me = me;
-    if (page && page.name()) n[here] = { at: page.at(), ...page.left() };
-    // a new one not changed yet is no draft: only this note has it
-    if (!lost && n[here] && n[here].over && !write(n)) lost = {};
-    if (lost) {
-      if (!(await ask(which, lost))) { going = false; at.focus(); return; }
-      n[here] = { lost: true };
+    if (lost && !(await ask(which, lost))) {
+      going = false;
+      at.focus();
+      return;
     }
+    const n = read();
+    if (lost) n[here] = { wrote: [] }; // whatever is in the store is not what was here
+    else if (page && page.name()) n[here] = { wrote: wrote(n), key: page.key(), ...page.left() };
     Object.assign(n, { to: which, keys, when: Date.now() });
     write(n);
+    // a page that does not come (the network, 停止) leaves this one: the tab can be pressed again
+    going = false;
     location.href = at.href;
   }
 
@@ -95,7 +104,8 @@
     const tabs = document.getElementById('pages');
     leaving = document.createElement('dialog');
     leaving.id = 'leave-panel';
-    leaving.innerHTML = '<form method="dialog"><h2>先别走，这里做的还没存着</h2><p></p><p class="muted">想留着它：点「留在这里」，再点「保存」存成文件；或者另开一个标签页，这一页不动。</p>'
+    leaving.setAttribute('aria-labelledby', 'leave-title');
+    leaving.innerHTML = '<form method="dialog"><h2 id="leave-title">先别走，这里做的还没存着</h2><p></p><p class="muted">想留着它：点「留在这里」，再点「保存」存成文件；或者另开一个标签页，这一页不动。</p>'
       + '<a class="button primary" target="_blank" rel="noopener" autofocus></a><button value="stay">留在这里</button><button value="go">不要它了，换过去</button></form>';
     leaving.querySelector('a').addEventListener('click', () => leaving.close('stay'));
     document.body.append(leaving);
@@ -110,21 +120,37 @@
 
   // 后退 gives this page back as it was left; where this window went on with the draft since, that one is taken up instead
   window.addEventListener('pageshow', async (e) => {
-    if (!e.persisted) return;
-    going = false;
-    if (!page || !(await page.written())) return;
-    const now = await page.head();
-    if (!now || now.by !== me || now.at === page.at()) return;
+    if (!e.persisted || !page || !(await page.written())) return;
+    const now = await page.head().catch(() => null);
+    if (!now || now.key === page.key() || !wrote(read()).includes(now.key)) return;
     write({ ...read(), to: here, when: Date.now() });
     location.reload();
   });
 
   window.YoumoTabs = {
-    me,
-    /** What this page left when a tab brought the user here, `first` where it never was in this window; null from anywhere else. */
+    /** What this page left when a tab brought the user here, `first` where this window never had a draft of it; null from anywhere else. */
     came,
-    /** Whether [draft] is the one this window left here, or there was none to compare. */
-    ours: (draft) => !!came && !came.lost && (came.first || draft.by === me || draft.at === came.at),
+    /** Whether [draft] is one this window wrote or took up here, or it never had one to compare. */
+    ours: (draft) => !!came && (came.first || came.wrote.includes(draft.key)),
+    /** What was left with [draft] and is not in it: `{env, tab}`, empty where another has been written since. */
+    left: (draft) => (came && came.key === draft.key ? came : {}),
+    /** The id of a draft about to be written: noted first, a page being closed has no time after. */
+    writing() {
+      const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      note((all) => [id, ...all]);
+      return id;
+    },
+    refused: (id) => note((all) => all.filter((x) => x !== id)),
+    takenUp: (draft) => note((all) => [draft.key, ...all]),
+    /** [act], a tab pressed meanwhile waiting for it. Not for the picking of a file: an older browser never says it was cancelled. */
+    during: (act) => async (...args) => {
+      working++;
+      try {
+        return await act(...args);
+      } finally {
+        working--;
+      }
+    },
     page: (p) => { page = p; },
   };
 })();

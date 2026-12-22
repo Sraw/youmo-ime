@@ -74,45 +74,52 @@
     keeping = setTimeout(keepNow, 500);
   }
   let keepFailed = false;
-  let keptAt = 0; // which draft the page is on: the one it wrote last or was restored from
+  let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the layout in it
+  let keptDoc = null;
   let written = Promise.resolve(true);
   const tooBig = () => new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes;
   const made = () => !!history && !untouched.has(history.current);
-  function keepNow() {
+  /** [over]: the draft there now, for a tab pressed, which leaves nothing out: a layout nothing has been made of goes in over it, never in its place. */
+  function keepNow(over = null) {
     clearTimeout(keeping);
     keeping = null;
-    if (!made() || tooBig()) return;
-    written = (store ? M.keepDraft(store, history.current, env, [], T.me) : Promise.resolve(false)).then((at) => {
-      if (at) keptAt = at;
-      if (!at && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
-      keepFailed = !at;
-      return !!at;
+    if (!(made() || over) || tooBig()) return;
+    const doc = history.current;
+    let under;
+    if (!made()) {
+      const last = history.past.findLast((d) => !untouched.has(d));
+      under = last ? last.xml : over.under || over.xml;
+      if (under === doc.xml) under = undefined;
+    }
+    const id = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, [], { id, under }) : Promise.resolve(false)).then((ok) => {
+      if (ok) [keptKey, keptDoc] = [id, doc];
+      else T.refused(id);
+      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      keepFailed = !ok;
+      return ok;
     });
   }
 
   let plain = null; // the layout there where 新建 was closed with nothing chosen
-  let restored = null; // {doc, at}: the draft restored
   const nameOf = (xml) => (LM.info(xml) || {}).name || '无名';
   T.page({
     toast,
     name: () => history && nameOf(history.current.xml),
     nameOf,
-    async settled() {
+    settle() {
       // 源码 being typed is read on leaving it
       if (typedIn(document.activeElement)) document.activeElement.blur();
-      await new Promise((r) => setTimeout(r, 0));
     },
-    made,
-    unkept: () => !!keeping || (made() && !store),
-    write: keepNow,
-    written: async () => !(made() && tooBig()) && written,
-    head: () => (store ? M.draftHead(store) : null),
-    at: () => keptAt,
-    left: () => {
-      const d = history.current;
-      const draft = restored && d === restored.doc && keptAt === restored.at;
-      return { env, tab, over: made() || d === plain || draft ? undefined : d.xml };
-    },
+    busy: () => false,
+    shown: () => !!history && history.current !== plain,
+    unkept: () => !!keeping,
+    write: (over) => keepNow(over),
+    written: async () => !(history && tooBig()) && written,
+    inDraft: () => keptDoc === history.current,
+    head: async () => (store ? M.draftHead(store) : null),
+    key: () => keptKey,
+    left: () => ({ env, tab }),
   });
 
   // 乱序17's and 注音's boards are typed with one input method alone: previewed with it, the one before back on another board
@@ -1220,7 +1227,8 @@
     return !!f && openPicked(f);
   }
 
-  async function openPicked(f) {
+  const openPicked = (f) => T.during(readPicked)(f);
+  async function readPicked(f) {
     // by its bytes, not its name: one saved as .zip or x.theme.zip is still a theme
     const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
     if (/\.theme$/i.test(f.name) || (head[0] === 0x50 && head[1] === 0x4b)) return openTheme(f);
@@ -1601,35 +1609,35 @@
       env = LM.restoreEnv(from, [...E.themes()]);
       fillEnv();
       const read = M.oldGroupFaces(kept.doc.xml);
-      history = new M.History(M.doc(read.xml));
-      restored = { doc: history.current, at: kept.at };
-      untouched.add(history.current);
+      const d = M.doc(read.xml);
+      // 撤销 gives back what it stands over
+      history = new M.History(kept.under ? M.doc(M.oldGroupFaces(kept.under).xml) : d);
+      if (kept.under) history.push(d);
+      for (const x of [d, ...history.past]) untouched.add(x);
       fitted = (LM.info(read.xml) || {}).family; // kept with the draft
       changed();
-      keptAt = kept.at;
+      [keptKey, keptDoc] = [kept.key, d];
+      T.takenUp(kept);
       return read.keys;
     };
     const unrestored = () => {
-      history = null;
+      history = keptKey = keptDoc = null;
       env = Object.assign({}, LM.ENV);
       $('top').inert = $('main').inert = true;
     };
+    // the draft gone, the one it stood over the draft again: null where there was none
+    const drop = async () => {
+      if (!kept.under) return M.dropDraft(store).then(() => null);
+      await M.keepDraft(store, M.doc(kept.under), kept.env);
+      return M.draft(store);
+    };
     // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
-    const back = T.came;
-    const ours = !!kept && T.ours(kept);
-    if (back && (ours || back.over)) {
+    if (kept && T.ours(kept)) {
       try {
-        const old = ours && restore(back.env || kept.env);
-        // a new one nothing was changed in: over the draft, which 撤销 gives back
-        if (back.over) {
-          begin(back.over);
-          env = LM.restoreEnv(back.env, [...E.themes()]);
-          fitted = (LM.info(back.over) || {}).family;
-          fillEnv();
-          preview();
-        }
-        if ([...$('tabs').children].some((b) => b.dataset.tab === back.tab)) showTab(back.tab);
-        if (back.first) toast('接着做上次的「' + nameOf(kept.doc.xml) + '」。想重新做一块，点「文件 › 新建…」' + OLD_GROUPS(old));
+        const left = T.left(kept);
+        const old = restore(left.env || kept.env);
+        if ([...$('tabs').children].some((b) => b.dataset.tab === left.tab)) showTab(left.tab);
+        if (T.came.first) toast('接着做上次的「' + nameOf(kept.doc.xml) + '」。想重新做一块，点「文件 › 新建…」' + OLD_GROUPS(old));
         return;
       } catch (e) {
         unrestored();
@@ -1651,8 +1659,8 @@
       kept = (await M.draft(store)) || kept;
       if (answer === 'discard') {
         if (kept.at !== shown) continue;
-        await M.dropDraft(store);
-        break;
+        kept = await drop();
+        continue;
       }
       try {
         const old = restore(kept.env);
@@ -1667,8 +1675,8 @@
           kept = now;
           continue;
         }
-        await M.dropDraft(store);
-        break;
+        kept = await drop();
+        continue;
       }
     }
     fillEnv();

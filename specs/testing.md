@@ -496,15 +496,20 @@ The banner that recommends the skill (`.ai-tip`, once under the top bar and once
 steps (`#ai-panel`) are both pages': `src/ai.js` measures its height for the preview;
 `src/ai-steps.html` is how the skill is installed, put in both by `assemble.mjs`. `test/ai-tip.mjs`, run by both smoke tests, drives it.
 
-The two tabs at the top (`#pages`: 做主题, 做键盘) are both pages' too: links between two pages, `src/tabs.js` in the head. Pressed, a tab
-waits for what is being worked on, writes the draft, then goes; a draft not written (the store refusing, a layout past its size) or another
-window's since (the draft's `at` is not the one this page wrote) is asked about first (`#leave-panel`). That a tab was pressed is told by a note in
-`sessionStorage` (`youmo-tabs`: `to`, `when`), read once as the next page's head runs and taken away, good for a minute: so a reload, a bookmark, another
-window or a tab opened with the middle button is none, and asks as before. The note also keeps, for each page, what the draft does not: the preview's environment, the
-editing's tab, a layout begun and not changed (`over`; the draft before it is not written over). The draft carries the window that wrote it (`by`), so one another
-window wrote meanwhile is asked about, not taken for this one's. A page 后退 brings back older than this window's draft is loaded anew. 新建 and the
-draft's question take `#pages` in while open, so the tabs work over them.
-`node web/theme-maker/test/tabs-smoke.mjs` (CI's unit test job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it, and holds the top parts to one place on both pages at five sizes.
+The two tabs at the top (`#pages`: 做主题, 做键盘) are both pages' too: links between two pages, `src/tabs.js` in the head. Two rules hold them: whatever is on the page
+when a tab is pressed is in the draft or asked about, and what opens on coming back is the newest of this window's or asked about.
+- Pressed, a tab waits for what is being worked on (files read, pictures made: `T.during`; not the picking of a file, which an older browser never says was cancelled), 15 s
+  at most, and leaves only with what the page shows in the draft: written again where it is not there any more, asked about (`#leave-panel`) where it cannot be (the store
+  refusing, a layout past its size, the limit) or where another window's draft has taken its place.
+- Each draft has an id. The window's `sessionStorage` note (`youmo-tabs`) lists the ids it wrote or took up on each page: a draft of another id is another window's, also in a
+  duplicated tab, whose copy of the note ends at the copying. The note also keeps the preview's environment and the editing's tab with the draft they were left with.
+- A new keyboard nothing was changed in goes in the draft over the one before, kept with it (`under`): 撤销 gives that one back, 丢弃 asks about it.
+- That a tab was pressed is in the note too (`to`, `when`), read once as the next page's head runs and taken away, good for a minute: a reload, a bookmark, another window or
+  a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
+- A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
+
+`node web/theme-maker/test/tabs-smoke.mjs` (CI's unit test job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
+the top parts to one place on both pages at five sizes. Headless Chromium loads a page again on 后退, so a page given back as it was is told by the event alone.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.

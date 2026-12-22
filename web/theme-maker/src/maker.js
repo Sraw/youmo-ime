@@ -388,11 +388,11 @@
     }
     return act(false);
   }
-  /** When it was written (its `at`), false where the store refuses. [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each; [by]: the window writing it. */
-  function keepDraft(store, d, env, crops = [], by = undefined) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, crops, by, serial));
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. */
+  function keepDraft(store, d, env, crops = [], { id, under } = {}) {
+    return locked(store, (serial) => keepDraftNow(store, d, env, crops, { id, under }, serial));
   }
-  async function keepDraftNow(store, d, env, crops, by, serial) {
+  async function keepDraftNow(store, d, env, crops, more, serial) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
@@ -404,9 +404,7 @@
         keptFiles.set(store, kept);
         await store.put(filesKey(id), { id, files: d.files });
       }
-      // told apart by it: never the one before's, written in the same millisecond
-      const at = Math.max(Date.now(), before && before.at >= Date.now() ? before.at + 1 : 0);
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at, by });
+      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now(), ...more });
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -419,7 +417,7 @@
       kept.own = [kept.id];
       for (const x of gone) await store.remove(filesKey(x));
       if (before && before.v !== 4) await store.remove(DRAFT_FILES);
-      return at;
+      return true;
     } catch (e) {
       return false;
     }
@@ -441,15 +439,17 @@
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at, by: v.by };
+      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at, key: keyOf(v), under: v.under || null };
     } catch (e) {
       return null;
     }
   }
-  /** Which draft is kept, without its files: `{at, by, xml}`, null for none. */
+  // one written before drafts had an id: by its time
+  const keyOf = (v) => v.id || 'at ' + v.at;
+  /** Which draft is kept, without its files: `{key, xml, under}`, null for none. */
   async function draftHead(store) {
     const v = await locked(store, () => store.get(DRAFT));
-    return v && v.doc ? { at: v.at, by: v.by, xml: v.doc.xml } : null;
+    return v && v.doc ? { key: keyOf(v), xml: v.doc.xml, under: v.under || null } : null;
   }
   function dropDraft(store) {
     return locked(store, () => dropDraftNow(store));

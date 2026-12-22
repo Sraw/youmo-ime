@@ -115,19 +115,23 @@
   }
   // a store refusing (quota) is said once and the page goes on without drafts
   let keepFailed = false;
-  let keptAt = 0; // which draft the page is on: the one it wrote last or was restored from
+  let keptKey = null; // which draft the page is on, the one it wrote last or was restored from, and the theme in it
+  let keptDoc = null;
   let written = Promise.resolve(true);
-  function keepNow() {
+  function keepNow(all = false) {
     clearTimeout(keeping);
     keeping = null;
-    if (!edited || !history) return;
+    if (!history || !(edited || all)) return;
     // cut when the draft is restored: a closing page has no time to, and a tab pressed need not wait
     const uncut = [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }));
-    written = (store ? M.keepDraft(store, history.current, env, uncut, T.me) : Promise.resolve(false)).then((at) => {
-      if (at) keptAt = at;
-      if (!at && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
-      keepFailed = !at;
-      return !!at;
+    const doc = history.current;
+    const id = T.writing();
+    written = (store ? M.keepDraft(store, doc, env, uncut, { id }) : Promise.resolve(false)).then((ok) => {
+      if (ok) [keptKey, keptDoc] = [id, doc];
+      else T.refused(id);
+      if (!ok && store && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
+      keepFailed = !ok;
+      return ok;
     });
   }
 
@@ -145,7 +149,10 @@
   /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
   function crop(c, ms, done) {
     const key = cropKey(c);
-    if (crops.has(key)) clearTimeout(crops.get(key).timer);
+    if (crops.has(key)) {
+      clearTimeout(crops.get(key).timer);
+      edited = true; // the draft has it, a restored one's too: written without it
+    }
     crops.delete(key);
     const p = F.picture(history.current.xml, c.variant);
     const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
@@ -175,7 +182,7 @@
         let made = null;
         let limit = 0;
         try {
-          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { limit = setTimeout(ok, CROP_MS, null); })]);
+          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { c.stop = ok; limit = setTimeout(ok, CROP_MS, null); })]);
         } catch (e) {
           // said below, as one that never ends
         }
@@ -199,6 +206,14 @@
   }
   /** The crops let go waited for; false where one could not be cut. */
   async function cropsDone() {
+    for (const [key, c] of crops) {
+      if (cropFits(c)) continue;
+      // another theme's or picture's since: not waited for
+      clearTimeout(c.timer);
+      crops.delete(key);
+      c.done();
+      if (c.stop) c.stop(null);
+    }
     if (!crops.size) return true;
     for (const c of crops.values()) {
       clearTimeout(c.timer);
@@ -214,31 +229,23 @@
     }
   }
 
-  // pictures being drawn smaller or read: what they make is applied when they are done
-  let working = 0;
-  const during = (act) => async (...args) => {
-    working++;
-    try {
-      return await act(...args);
-    } finally {
-      working--;
-    }
-  };
   T.page({
     toast,
     name: () => history && (M.themeName(history.current.xml) || '无名'),
     nameOf: (xml) => M.themeName(xml) || '无名',
-    async settled() {
+    settle() {
       if (typedIn(document.activeElement)) document.activeElement.blur();
       typed();
-      do await new Promise((r) => setTimeout(r, 0)); while (working || busy);
     },
-    made: () => edited,
-    unkept: () => !!keeping || (edited && !store),
-    write: keepNow,
+    busy: () => busy,
+    // not the theme there before anything is made
+    shown: () => !!history && (edited || !!keptKey),
+    unkept: () => !!keeping,
+    write: (over) => keepNow(!!over),
     written: () => written,
-    head: () => (store ? M.draftHead(store) : null),
-    at: () => keptAt,
+    inDraft: () => keptDoc === history.current,
+    head: async () => (store ? M.draftHead(store) : null),
+    key: () => keptKey,
     left: () => ({ env, tab }),
   });
 
@@ -1285,7 +1292,7 @@
 
   async function choosePicture() {
     const f = await pick($('image-input'));
-    return f && pictureFrom(new Uint8Array(await f.arrayBuffer()));
+    return f && T.during(async () => pictureFrom(new Uint8Array(await f.arrayBuffer())))();
   }
 
   async function pictureFrom(picked) {
@@ -1472,7 +1479,7 @@
       });
       return light.length || dark.length ? { light, dark } : null;
     },
-    turnPicture: async (src) => {
+    turnPicture: T.during(async (src) => {
       const bytes = history.current.files[src];
       const first = originals.get(L.contentId(bytes));
       // from the picture as it was chosen each time: not a copy of a copy
@@ -1487,13 +1494,13 @@
         toast('这张图片转不了');
         return null;
       }
-    },
+    }),
     iconGroups: () => BAR_ICONS.groups,
     /** Every icon as drawn now, by name: the theme's, the keys', the bar's. */
     icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
-    choosePicture: during(choosePicture),
-    fitImage: during(fitImage),
+    choosePicture,
+    fitImage: T.during(fitImage),
     crop,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
@@ -1506,7 +1513,7 @@
         toast(f.name + ' 用不了：' + no);
         return null;
       }
-      return { name: f.name, bytes: await f.arrayBuffer() };
+      return { name: f.name, bytes: await T.during(() => f.arrayBuffer())() };
     },
     // each version's own picture's (`{light, dark}`; no samples for none or one that does not read), null where
     // neither has any or one is still being read
@@ -1592,7 +1599,13 @@
   }
   async function saveNow() {
     typed();
-    if (!(await cropsDone())) {
+    const theme = themeNow();
+    const cut = await cropsDone();
+    if (themeNow() !== theme) {
+      toast('换了主题，刚才点的保存没有做：要存现在这个，再点「保存」');
+      return;
+    }
+    if (!cut) {
       toast('裁切没用上，这次没有保存：再拖一下，或者不改了直接再点「保存」');
       return;
     }
@@ -1861,8 +1874,14 @@
       else if (act === 'help') $('help-panel').showModal();
     });
     $('save').addEventListener('click', () => save());
-    $('undo').addEventListener('click', async () => { if (crops.size && !(await cropsDone())) return; if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
-    $('redo').addEventListener('click', async () => { if (crops.size && !(await cropsDone())) return; if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
+    const step = async (can, act) => {
+      const theme = history && themeNow();
+      // another theme opened during the wait: the step was not for it
+      if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
+      if (history && history[can]) { history[act](); edited = true; changed(true); }
+    };
+    $('undo').addEventListener('click', () => step('canUndo', 'undo'));
+    $('redo').addEventListener('click', () => step('canRedo', 'redo'));
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
@@ -1966,21 +1985,23 @@
       fillEnvForm();
       themeOf.set(kept.doc, {});
       history = new M.History(kept.doc);
-      keptAt = kept.at; // first: a crop cut below may write a newer one while the pictures load
+      [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
       cropAgain(kept.crops);
       await changed(true);
+      T.takenUp(kept);
     };
     const unrestored = () => {
       crops.clear();
-      history = null;
+      history = keptKey = keptDoc = null;
       env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
       $('top').inert = $('main').inert = true;
     };
     // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
     if (kept && T.ours(kept)) {
       try {
-        if (tabIds().includes(T.came.tab)) tab = T.came.tab;
-        await restore(T.came.env || kept.env);
+        const left = T.left(kept);
+        if (tabIds().includes(left.tab)) tab = left.tab;
+        await restore(left.env || kept.env);
         showTab();
         if (T.came.first) toast('接着做上次的「' + (M.themeName(kept.doc.xml) || '无名') + '」。想重新做一个，点「文件 › 新建…」');
         return;
