@@ -340,6 +340,32 @@
     return xml.slice(0, m.start) + tag + xml.slice(m.start + m.tag.length);
   }
 
+  const IME_WORD = { pinyin: '拼音', shuangpin: '双拼', english: '英文', table: '五笔、仓颉这类码表', stroke: '笔画', handwriting: '手写' };
+  const FIELD_WORD = { text: '普通输入框', url: '网址框', email: '邮箱框', number: '数字框', phone: '电话框', date: '日期框', password: '密码框' };
+  // a condition's flag: [where it holds, where it does not]
+  const FLAG_WORD = {
+    table: ['用五笔、仓颉这类码表时', '不用码表时'], roots: ['键上显示字根时', '键上不显示字根时'], compact: ['键盘变紧凑时', '键盘不紧凑时'], landscape: ['手机横着时', '手机竖着时'],
+    split: ['键盘分体时', '键盘不分体时'], floating: ['键盘悬浮时', '键盘不悬浮时'], 'one-handed': ['单手模式时', '不是单手模式时'], voice: ['能语音输入时', '不能语音输入时'],
+    'hold-voice': ['开了按住说话时', '没开按住说话时'], 'lang-key': ['开了切换键（地球）时', '没开切换键（地球）时'], composing: ['正在打字、还没选字时', '没在打字时'],
+    'looking-up': ['正在用拼音反查时', '没在反查时'], 'table-lookup': ['码表能用拼音反查时', '码表不能反查时'], shifted: ['按了 ⇧ 时', '没按 ⇧ 时'], 'caps-lock': ['大写锁定时', '没有大写锁定时'],
+  };
+  const VALUE_WORD = {
+    ime: (v) => '输入法是' + v.map((x) => IME_WORD[x] || x).join('或'), field: (v) => '在' + v.map((x) => FIELD_WORD[x] || x).join('或') + '里',
+    scheme: (v) => '双拼方案是 ' + v.join(' 或 '), 'scheme-types': (v) => '双拼方案要用 ' + v.map((x) => (x === 'semicolon' ? ';' : x)).join('、') + ' 键',
+    table: (v) => '码表是 ' + v.join(' 或 '), 'table-extra': (v) => '码表要用 ' + v.map((x) => ({ star: '*', semicolon: ';' })[x] || x).join('、') + ' 键',
+    action: (v) => '回车键是 ' + v.join(' 或 '), 'split-side': (v) => '在分体的' + v.map((x) => ({ left: '左', right: '右' })[x] || x).join('、') + '半边', pad: (v) => '数字键盘是 ' + v.join(' 或 '),
+  };
+  /** A when= in words: when the key is there. */
+  function whenWords(when) {
+    const term = (t) => {
+      const no = t.startsWith('!');
+      const [name, value] = (no ? t.slice(1) : t).split('=');
+      if (value != null && VALUE_WORD[name]) return (no ? '除了' : '') + VALUE_WORD[name](value.split('|')) + '时';
+      return FLAG_WORD[name] ? FLAG_WORD[name][no ? 1 : 0] : (no ? '不满足 ' : '满足 ') + t.replace(/^!/, '') + ' 时';
+    };
+    return when.split(',').map((g) => g.trim().split(/\s+/).filter(Boolean).map(term).join('，并且')).filter(Boolean).join('；或者');
+  }
+
   /** [xml] under another id, its own keys' names (`<id>/…`) with it. */
   function setId(xml, id) {
     const was = (info(xml) || {}).id;
@@ -371,6 +397,7 @@
    * (an example's long id cut, no hyphen left at its end).
    */
   function suggested(base, format) {
+    if (base === 'blank') return { id: 'my-layout', name: '我的键盘' };
     const from = typeof base === 'string' ? { id: base, label: BASE_LABEL[base] } : base;
     return {
       id: ('my-' + from.id).slice(0, format.limits.id).replace(/-+$/, ''),
@@ -383,6 +410,11 @@
    * kept: the app's bottom row followed when it changes), under [id] and [name], `based-on` [base]. Its family the board's.
    */
   function fromBuiltin(E, base, id, name) {
+    if (base === 'blank') {
+      const empty = '<?xml version="1.0" encoding="UTF-8"?>\n<keyboard xmlns="https://youmo-ime/layout/1" id="" name="" family="letters" on-split="split" based-on="qwerty">\n'
+        + '  <defaults kind="letter" text-size="23"/>\n  <row>\n    <gap/>\n  </row>\n</keyboard>\n';
+      return setKeyboard(setKeyboard(empty, 'id', id), 'name', name.trim());
+    }
     const l = E.layout(base);
     if (!l) throw new Error('no built-in layout ' + base);
     let xml = E.writeLayout(l);
@@ -452,7 +484,15 @@
     { id: 'shuangpin', label: '双拼（自然码）', input: { ime: 'shuangpin', scheme: 'Ziranma' } },
     { id: 'shuangpin-xiaohe', label: '双拼（小鹤）', input: { ime: 'shuangpin', scheme: 'Xiaohe' } },
     { id: 'shuangpin-ms', label: '双拼（微软）', input: { ime: 'shuangpin', scheme: 'MS', schemeTypes: ['semicolon'] } },
+    { id: 'luan17', label: '双拼（乱序17）', input: { ime: 'shuangpin', scheme: 'Luan17' } },
+    { id: 'zhuyin', label: '注音', input: { ime: 'pinyin' } },
     { id: 'english', label: '英文', input: { ime: 'english' } },
+    // as the app sets a table's keyboard up: 五笔 no key of its own, 仓颉 its roots and *, 二笔 its ;
+    { id: 'wubi', label: '五笔', input: { ime: 'table', table: 'table' } },
+    { id: 'wubipinyin', label: '五笔拼音', input: { ime: 'table', table: 'table' } },
+    { id: 'cangjie', label: '仓颉', input: { ime: 'table', table: 'table', tableLookUp: true, tableExtra: 'star', roots: true }, roots: '日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜' },
+    { id: 'erbi', label: '二笔', input: { ime: 'table', table: 'table', tableLookUp: true, tableExtra: 'semicolon' } },
+    { id: 'ziranma', label: '自然码（形码）', input: { ime: 'table', table: 'table', tableLookUp: true } },
   ];
   /** The fields a letters board is previewed in (LayoutCheck's and a number field's, a phone's and a date's alike); a number board's is the number field. */
   const FIELDS = [['text', '普通'], ['url', '网址'], ['email', '邮箱'], ['number', '数字（含电话、日期）']];
@@ -463,7 +503,7 @@
 
   const ENV = {
     device: 'oneplus-6t', w: 1080, h: 2340, density: 2.625, turned: false, form: 'normal', ime: 'pinyin', shift: 'none',
-    field: 'text', upAt: '', downAt: '', theme: 'material', dark: false,
+    field: 'text', upAt: '', downAt: '', theme: 'material', dark: false, composing: false,
   };
 
   /**
@@ -485,7 +525,7 @@
     one('upAt', first(AT));
     one('downAt', first(AT));
     one('theme', themes);
-    for (const key of ['turned', 'dark']) if (typeof k[key] === 'boolean') e[key] = k[key];
+    for (const key of ['turned', 'dark', 'composing']) if (typeof k[key] === 'boolean') e[key] = k[key];
     return e;
   }
 
@@ -513,13 +553,16 @@
     else if (e.form === 'floating') out.floating = 1;
     else if (e.form === 'left' || e.form === 'right') out.oneHanded = e.form;
     else if (e.form === 'split') out.split = true;
-    const ime = (IMES.find((x) => x.id === e.ime) || IMES[0]).input;
+    const chosen = IMES.find((x) => x.id === e.ime) || IMES[0];
+    const ime = chosen.input;
     const input = Object.assign({}, ime);
+    if (e.composing) input.composing = true;
     if (family === 'number') Object.assign(input, { field: 'number', pad: 'full' });
     else if (e.field && e.field !== 'text') input.field = e.field;
     out.input = input;
     const punctuation = ime.ime === 'english' ? null : M.ZH_PUNCTUATION;
     if (punctuation) out.texts = { punctuation };
+    if (chosen.roots) out.texts.other = Object.fromEntries([...chosen.roots].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
     let marks = null;
     try {
       marks = layout ? E.defaultMarks(layout, punctuation) : null;
@@ -619,7 +662,7 @@
 
   root.YoumoLayoutMaker = {
     BASE_LABEL, FAMILY_LABEL, PAD_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
-    words, said, whereWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, fileName, saveCheck,
+    words, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, fileName, saveCheck,
     restoreEnv, shape, envJson, check, themeBoards, refusal,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

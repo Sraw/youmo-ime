@@ -47,6 +47,7 @@
       <span id="env-shape" class="muted"></span>
       <label>形态 <select id="env-form"></select></label>
       <label>输入法 <select id="env-ime"></select></label>
+      <label>正在打字 <select id="env-composing"><option value="">没有</option><option value="on">打了几个字母，还没选字</option></select></label>
       <label>Shift <select id="env-shift"></select></label>
       <label id="env-field-label">输入框 <select id="env-field"></select></label>
       <label>上滑图标 <select id="env-up"></select></label>
@@ -171,7 +172,7 @@
       <p class="muted">也可以直接用手机的浏览器打开这个页面来做，就不用传了。</p>
     </details>
     <p>以后又改了，再保存、再导入一次就行：id 不变是更新原来那块，不会多出一块。</p>
-    <button value="close">知道了</button>
+    <button value="close" autofocus>知道了</button>
   </form>
 </dialog>
 <dialog id="theme-panel">
