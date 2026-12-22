@@ -362,14 +362,21 @@ fn shown_key(key: &str) -> Option<String> {
     (!key.is_empty() && key.len() <= SHOWN && key.bytes().all(fits)).then(|| key.to_owned())
 }
 
+fn last(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// The files of each item this system cannot name.
+type Odd = BTreeMap<usize, Vec<String>>;
+
 /// `android`: the `android/` files staged, and those of a prefix this reader does not know. `parts`: what is restored
-/// of an item looked into, and what is left.
+/// of an item looked into, and what is left. `odd`: the files of an item left out by name.
 fn preview(
     m: &Manifest,
     fates: &[Fate],
     caps: &Caps,
     android: (u64, u64),
-    parts: &BTreeMap<usize, (u64, Left)>,
+    (parts, odd): (&BTreeMap<usize, (u64, Left)>, &Odd),
     stand_in: Option<StandIn>,
 ) -> Preview {
     let mut restore: BTreeMap<ItemKind, u64> = BTreeMap::new();
@@ -386,13 +393,17 @@ fn preview(
     };
     for (at, (i, f)) in m.items.iter().zip(fates).enumerate() {
         let part = parts.get(&at);
+        let out = odd.get(&at).map_or(&[][..], |names| names);
+        for name in out {
+            skipped(ItemKind::of(&i.kind), SkipReason::BadItem, 1, Some(shown(name)));
+        }
         match f {
             Fate::Staged(k, _) => {
                 let n = match k {
                     // a theme is one, whatever it holds
                     ItemKind::Theme => 1,
                     ItemKind::Android => android.0,
-                    _ => part.map(|p| p.0).or(i.count).or(i.files).unwrap_or(1),
+                    _ => part.map(|p| p.0).or(i.count).or(i.files).unwrap_or(1).saturating_sub(out.len() as u64),
                 };
                 if *k == ItemKind::Android && android.1 > 0 {
                     skipped(Some(*k), SkipReason::NewerItem, android.1, None);
@@ -405,13 +416,13 @@ fn preview(
                     *sum = sum.saturating_add(n);
                 }
             }
+            // said above, by name
+            Fate::Skipped(_) if !out.is_empty() => {}
             Fate::Skipped(reason) => {
                 let kind = ItemKind::of(&i.kind);
                 let named = matches!(kind, Some(ItemKind::Theme | ItemKind::Layout));
-                let odd = (*reason == SkipReason::BadItem && !keeps(&i.path, caps))
-                    .then(|| i.path.rsplit('/').next())
-                    .flatten();
-                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { odd };
+                let own = (*reason == SkipReason::BadItem && !keeps(&i.path, caps)).then(|| last(&i.path));
+                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { own };
                 skipped(kind, *reason, 1, name.map(shown));
             }
         }
@@ -471,6 +482,8 @@ struct Staging<'a> {
     open: Option<Open>,
     /// what is restored of each item looked into, and what is left
     parts: BTreeMap<usize, (u64, Left)>,
+    /// quick input's tables of a name this system has not, each left out by itself
+    odd: Odd,
     stand_in: Option<StandIn>,
     /// the staged themes' versions (has light, has dark)
     versions: BTreeMap<usize, (bool, bool)>,
@@ -562,6 +575,7 @@ impl Staging<'_> {
         };
         self.open = None;
         self.listed.remove(&item);
+        self.odd.remove(&item);
         let mut room = self.taken.remove(&item).unwrap_or_default().room;
         room.entry(self.volume(&dst)).or_default();
         for (volume, bytes) in room {
@@ -571,6 +585,18 @@ impl Staging<'_> {
             gone.or_else(|e| if disk::absent(&e) { Ok(()) } else { Err(e) }).map_err(refusal)?;
             // the last in it; a words/ left would be a stash
             let _ = at.parent().map(fs::remove_dir);
+        }
+        Ok(())
+    }
+
+    /// Quick input of which no table can be put here stays as it is on this phone.
+    fn check_odd(&mut self) -> Result<(), Refusal> {
+        for item in self.odd.keys().copied().collect::<Vec<_>>() {
+            if !self.listed.get(&item).is_some_and(|l| l.keys().any(|n| !n.ends_with('/'))) {
+                let names = self.odd.remove(&item).unwrap_or_default();
+                self.skip(item, SkipReason::BadItem)?;
+                self.odd.insert(item, names);
+            }
         }
         Ok(())
     }
@@ -782,9 +808,15 @@ impl Sink for Staging<'_> {
         };
         let files = &mut self.taken.entry(item).or_default().files;
         *files += 1;
-        if !keeps(name, self.caps) || !entry_fits(kind, name, dir) || (kind == ItemKind::Theme && *files > THEME_FILES)
-        {
+        if !entry_fits(kind, name, dir) || (kind == ItemKind::Theme && *files > THEME_FILES) {
             return self.skip(item, SkipReason::BadItem);
+        }
+        if !keeps(name, self.caps) {
+            if kind != ItemKind::QuickPhrase {
+                return self.skip(item, SkipReason::BadItem);
+            }
+            self.odd.entry(item).or_default().push(last(name).to_owned());
+            return Ok(());
         }
         if kind == ItemKind::Android {
             let known = self.roots.android(name).is_some();
@@ -860,6 +892,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         android: (0, 0),
         open: None,
         parts: BTreeMap::new(),
+        odd: BTreeMap::new(),
         stand_in: None,
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
@@ -877,12 +910,13 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         .and_then(|()| File::open(file).map_err(|_| Refusal::Io))
         .and_then(|f| read(BufReader::new(f), &mut s))
         .and_then(|m| {
+            s.check_odd()?;
             s.check_items()?;
             s.check_data(&m)?;
             s.still_owned()?;
             s.write_inspected(&m)?;
             s.still_owned()?;
-            Ok(preview(&m, &s.fates, caps, s.android, &s.parts, s.stand_in))
+            Ok(preview(&m, &s.fates, caps, s.android, (&s.parts, &s.odd), s.stand_in))
         });
     if done.is_err() {
         drop(s.open.take());

@@ -821,6 +821,49 @@ fn what_windows_cannot_name_is_skipped_alone() {
 }
 
 #[test]
+fn a_quick_input_table_windows_cannot_name_is_left_out_by_itself() {
+    let on = |platform| {
+        let mut ph = phone();
+        ph.caps.platform = platform;
+        ph.caps.restores.retain(|k| !matches!(k, ItemKind::Android | ItemKind::Favorites));
+        ph
+    };
+    let ph = on(Platform::Windows);
+    let dir = "data/quickphrase.d/";
+    let of = |entries: &[(&str, &[u8])]| written("android", &["quickphrase"], vec![it("quickphrase", dir)], entries);
+    let there = |ph: &Phone| {
+        let files = data(ph).into_keys().map(|p| p.to_string_lossy().replace('\\', "/"));
+        files.filter_map(|p| Some(p.split_once("/quickphrase.d/")?.1.to_owned())).collect::<Vec<_>>()
+    };
+    let restored = |ph: &Phone, zip: &[u8]| {
+        let p = inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        prepare(&ph.roots, &token(), &LocalState::default(), Vec::new()).unwrap();
+        crate::journal::commit(&ph.roots, &token()).unwrap();
+        p
+    };
+    let named = |n, examples: &[&str]| [skip(Some(ItemKind::QuickPhrase), SkipReason::BadItem, n, examples)];
+    // none of them can be here: what is stays
+    let none = of(&[(dir, b""), ("data/quickphrase.d/a|b.mb", b"a b"), ("data/quickphrase.d/CON.mb", b"a b")]);
+    let p = restored(&ph, &none);
+    assert_eq!((p.skip, p.restore.len()), (named(2, &["CON.mb", "a|b.mb"]).to_vec(), 0));
+    assert_eq!(there(&ph), ["old.mb"]);
+    let some = of(&[
+        ("data/quickphrase.d/人名.mb", b"a b"),
+        ("data/quickphrase.d/地名?.mb", b"a b"),
+        ("data/quickphrase.d/emoji.mb", b"a b"),
+    ]);
+    let ph = on(Platform::Windows);
+    let p = restored(&ph, &some);
+    assert_eq!(p.skip, named(1, &["地名?.mb"]));
+    assert_eq!(p.restore, [Restore { kind: ItemKind::QuickPhrase, count: 2, how: ItemKind::QuickPhrase.how() }]);
+    assert_eq!(there(&ph), ["emoji.mb", "人名.mb"]);
+    // a phone takes them all
+    if !cfg!(windows) {
+        assert_eq!(previewed(&some, &on(Platform::Ohos)).skip, []);
+    }
+}
+
+#[test]
 fn androids_own_backup_without_a_layer_it_reads_is_restored_by_kind() {
     let layer = |v| Item { v, ..it("android", "android/") };
     for (v, rules) in [(1, Rules::AndroidSame), (2, Rules::Portable)] {
@@ -1165,6 +1208,7 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
         places: Names::default(),
         android: (0, 0),
         open: None,
+        odd: BTreeMap::new(),
         parts: BTreeMap::new(),
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
