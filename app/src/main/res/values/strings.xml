@@ -185,7 +185,7 @@
     <string name="exception_skin_not_zip">This skin file is damaged, or it is not a skin</string>
     <string name="exception_skin_unknown">This file is no skin the app converts: Baidu\'s (.bds, .bdi, .bda), iFlytek\'s (.it), Sogou\'s phone skins (.ssf), FlorisBoard\'s themes (.flex) and Trime\'s (.yaml) are</string>
     <string name="exception_skin_too_big">The skin file is over %1$s MB</string>
-    <string name="exception_skin_unpacked_too_big">A file of the skin is too large unpacked</string>
+    <string name="exception_skin_unpacked_too_big">The skin\'s pictures or files are too large unpacked</string>
     <string name="exception_skin_encrypted">The skin has files that are encrypted or packed in a way that cannot be read</string>
     <string name="exception_skin_unsafe_name">The skin has a file named as a place outside it: %1$s</string>
     <string name="exception_skin_sogou_encrypted">This Sogou skin cannot be read (the file may be incomplete, or of a newer format)</string>

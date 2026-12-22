@@ -180,7 +180,7 @@ pub fn refused(r: &Refused, name: &str) -> String {
             Reason::Unknown => "这个文件不是能转换的皮肤：能转换的是百度（.bds、.bdi、.bda）、讯飞（.it）、搜狗手机版（.ssf）的皮肤和 FlorisBoard（.flex）、同文（.yaml）的主题".into(),
             Reason::TooBig => format!("皮肤文件超过 {} MB", mb(limits::MAX_ARCHIVE_BYTES as u64)),
             Reason::TooManyFiles => format!("主题里的文件超过 {} 个", limits::MAX_ENTRIES),
-            Reason::UnpackedTooBig => "皮肤里有文件解压后太大".into(),
+            Reason::UnpackedTooBig => "皮肤里的图片或文件解压后太大".into(),
             Reason::Encrypted => "皮肤里有加密或用读不了的方式压缩的文件".into(),
             Reason::UnsafeName => format!("皮肤里有文件的名字指向皮肤以外的位置：{}", e.detail),
             Reason::SogouEncrypted => "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）".into(),
