@@ -1217,16 +1217,16 @@ has them, each key its group's code, on 双拼's keyboards too), as always, thei
 unchanged, the `Grouping`'s letters equal to them with each key's letters as the layout writes them (`NineKeyLetters.rowsOf`:
 across, or stacked down; `pressed` hands them `tapped` for where a tap falls, review L4 S1; the engine's G14/G18 read a
 place along a key's letters: across, or down a key the layout stacks, `tapped` sending that as the place and
-`stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn); on pinyin's 14 and 18 keys (`ownGroups`, KeyboardWindow) a grouping of its own that makes a
+`stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
 keyboard (`NineKeyLetters.custom` over `SceneGroups.written`, engine.md) is typed as such: each key's code
 its key's place among the keyboard's groups (`SceneGroups.ids`, by the node's id; `CUSTOM_BLOCK`, sent as
-it is, no `wire`; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` with where across and down its scene cell the
+it is, no `wire`, on 双拼's keyboards `Keyboard.shuangpinOwnKey` and never a place; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` with where across and down its scene cell the
 finger came down (`KeyGesture.clickAt`, `clickDown`; a click no touch made, the code alone), and the groups
 told the engine as the keyboard is shown, not as it is made (`onAttach`, `EngineState.ownKeys`; the bridge's `syncOwnKeys` before
 each key sets `NineKeyLetters.inUse` and `EngineSettings.ownKeys`, `configure` and `reload` keep them: `configure` the ones
 synced, not others shown and not yet typed on, review L4 S3; `NineKeyLetters.ownOf`, none for the 14 or 18 keys' groups). Other groups told while
 a code is typed on the ones before take over as `KeyboardPair` turns keyboards (ime-core `OwnKeysTurn`, `EngineBridge.turnAt`,
-061-custom-layout L4): a key that is no own code (`CUSTOM_BLOCK`, `PLACES`: a Backspace, space, the separator, a syllable)
+061-custom-layout L4): a key that is no own code (`CUSTOM_BLOCK`, `PLACES`, `SHUANGPIN_OWN`: a Backspace, space, the separator, a syllable)
 stays with the groups before, unsynced, so it edits what they typed; their first code commits the code as Return commits it
 (`HostCore.commitCode`, pinyin's letters as typed), not lost with the session made anew, then syncs; no reset, so
 the next word keeps its 前文. None told after some (a fallback took them back) waits the same (review L4 N1): its keys
@@ -1234,8 +1234,8 @@ send the built-in groups' codes, which `KeyboardPair` turns at, the groups told 
 leaves them (sticky). The field's composing text (English's word) is no such code and is left alone
 (`KotlinHostOwnKeysTest`, `OwnKeysTurnTest`; the whole way, two keyboards to the real engine: `OwnKeysTurnChainTest`).
 Anything else is refused, logged with why, and the app's own layout drawn instead (`SceneLayouts.builtIn`):
-groups that make no keyboard, the other built-in keyboard's groups, and any grouping of its own on 双拼's
-keyboards (`GroupedKeyboardOwnGroupsTest`). The theme's board stays `k14`/`k18`.
+groups that make no keyboard, the other built-in keyboard's groups, and on 双拼's keyboards a grouping without every
+key its scheme types (`GroupedKeyboardOwnGroupsTest`). The theme's board stays `k14`/`k18`.
 A layout of the user's refused so (a file of an older build's rules; a pack's in the tests, `SceneLayouts.of` still taking one) is drawn as its base, the app's own (`SceneBoard.ownLayout`), and typed as it: the built-in groups'
 letters, codes, `wire` and leaning (`GroupedKeyboard` by the layout drawn, `BaseKeyboard.drawnLayout`, the settings
 preview's `shownAs` too); the pack's groups are not told the engine (`onAttach` only where the pack's own is drawn;
@@ -1547,7 +1547,7 @@ board lacking keys is drawn as it is, a grouped one lacking letters on its own g
 `drawn = false`. `ImKeyboards.usable` is §5.1's table (a table only where the layout has `table-extra=semicolon` and
 `=star` keys, `tableExtras`); `effective(…, custom)` draws a layout not usable, not read or refused as its base
 (`baseOf`: `based-on` k18/k14/nine, else the full keyboard), the pref left as it is; `shown` gives the built-in
-`Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14) and the
+`Layout` it is typed as (`letters` TEXT, `nine` *_NINE, a G18/G14 group set *18/*14, its own groups PINYIN14 or SHUANGPIN14) and the
 `CustomChoice`. `KeyboardWindow` names such a keyboard `<built-in name>|<id>@<stamp>` (`KeyboardNames`), its maker
 given the `id@stamp`; `TextKeyboard`, `T9Keyboard` and `GroupedKeyboard` draw `SceneLayouts.custom` (source key
 `custom:<id>@<stamp>`, `CustomLayoutSource`, whose `refuses` is `CustomKeyboards.refusal`: the read refused where its

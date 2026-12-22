@@ -242,13 +242,13 @@ samples first, `--gate` fails on a FAIL or when nothing was checked; a `space` w
 list imported into the user dictionary), `t9` (a set turned into digits, then read with `pinyin --scheme
 t9-strict`, as the app types it; `--presses once`, 连按 off, the default, or `letters`, each letter
 spelt by 连按, a letter past its key's first as the letter typed as itself, as the session has it;
-`--keys nine|14|18`, the nine keys by default, `14` the 14 keys' codes read with `--scheme g14-strict`,
+`--keys nine|14|18|<qw,er,…>`, the nine keys by default (a layout's own groups read with `--scheme <qw,er,…>-strict`), `14` the 14 keys' codes read with `--scheme g14-strict`,
 `18` pinyin's 18 keys' read with `--scheme g18-strict`, neither taking `--presses letters`; the schemes
 `g14`/`g14-strict` and `g18`/`g18-strict` are `T9Segmenter` over `NineKeyLetters.G14` and `G18`, only
 the `-strict` ones reading as the app does (its grouped sessions take no abbreviations); `release-report.sh` reports `g14-chat` and `g14-pinyin` at weight 0, as
-`t9-chat`, never in the weighted score; `shuangpin <scheme> … --keys 18|14|nine [--same <kept.tsv>]` types
+`t9-chat`, never in the weighted score; `shuangpin <scheme> … --keys 18|14|nine|<qw,er,…> [--same <kept.tsv>]` types
 a set on 双拼's grouped keys, samples with a Latin letter left out, `--same` keeping the samples typed
-as they were for the full keyboard to be scored on, read with `--scheme <scheme>-18`, `<scheme>-14` or `<scheme>-nine`
+as they were for the full keyboard to be scored on, read with `--scheme <scheme>-18`, `<scheme>-14`, `<scheme>-nine` or `<scheme>-<qw,er,…>`
 (`GroupedShuangpinSegmenter`; on the 14 keys a sample needing `;`, 微软's ing, is left out too); `sp18-chat` and `spnine-chat` (小鹤) are reported at weight 0 too; a `--keys` a command does not
 take is a usage error, exit 2), `english-glide` (glide
 typing on simulated paths, `--wobble` the key-width noise), `pinyin-glide` (the same per dictionary word

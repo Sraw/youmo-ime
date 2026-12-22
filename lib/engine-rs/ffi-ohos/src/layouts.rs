@@ -214,6 +214,7 @@ mod tests {
         assert!(l.uses.iter().all(|u| !u.usable));
     }
 
+    // @Uat("SP-110")
     #[test]
     fn a_grouped_layout_is_typed_by_its_own_groups_or_as_the_apps_keys() {
         let k17 = read(&example("k17")).unwrap();

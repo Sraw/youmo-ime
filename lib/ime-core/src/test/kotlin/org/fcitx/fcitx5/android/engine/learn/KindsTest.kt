@@ -46,7 +46,7 @@ class KindsTest {
         assertNull(Kinds.keysTag("spk:Ziranma"))
     }
 
-    // a qk: kind is shown as its keyboard, an spk: kind by the grouped keyboards alone
+    // @Uat("SP-109")
     @Test
     fun keysOfIsTheKeyboardEachGroupedKindWasTypedOn() {
         assertEquals(NineKeyLetters.G14, Kinds.keysOf(Kinds.keys(NineKeyLetters.G14.tag())))
@@ -55,10 +55,9 @@ class KindsTest {
         val filed = Kinds.keysOf(Kinds.keys(own.tag()))
         assertEquals(own, filed)
         assertEquals("bn ui", filed!!.shown(own.key('b').toString() + own.key('u')))
-        // 双拼's: its grouped keyboards; a layout's own groups are pinyin's alone
         assertEquals(nine, Kinds.keysOf("spk:MS:${nine.tag()}"))
         assertEquals(NineKeyLetters.G14, Kinds.keysOf("spk:MS:${NineKeyLetters.G14.tag()}"))
-        assertNull(Kinds.keysOf("spk:MS:${own.tag()}"))
+        assertEquals(own, Kinds.keysOf("spk:MS:${own.tag()}"))
         // 双拼's nine keys' groups under qk: a layout's own (NineKeyLetters.filedAs); no keyboard at all: none, the keys shown as stored
         assertNotEquals(nine, Kinds.keysOf(Kinds.keys(nine.tag())))
         assertNull(Kinds.keysOf(Kinds.keys("q,1")))

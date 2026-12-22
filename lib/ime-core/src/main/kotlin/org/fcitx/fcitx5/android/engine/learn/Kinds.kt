@@ -61,10 +61,11 @@ object Kinds {
 
     /**
      * The grouped keyboard a [keys] or [shuangpinKeys] kind was typed on, to show its codes as letters
-     * (`bn ui`): a `qk:` kind's [NineKeyLetters.filedAs], a `spk:` kind's [NineKeyLetters.grouped]; null for others.
+     * (`bn ui`): a `qk:` kind's [NineKeyLetters.filedAs], a `spk:` kind's
+     * [NineKeyLetters.grouped] (its nine keys' groups are a built-in keyboard) or filedAs; null for others.
      */
     fun keysOf(kind: String): NineKeyLetters? = keysTag(kind)?.let { tag ->
-        if (kind.startsWith(KEYS)) NineKeyLetters.filedAs(tag) else NineKeyLetters.grouped(tag)
+        (if (kind.startsWith(KEYS)) null else NineKeyLetters.grouped(tag)) ?: NineKeyLetters.filedAs(tag)
     }
 
     /** [code]'s keys as the user reads them: a grouped keyboard's as letters ([keysOf]), zhuyin's as symbols and tone marks, else as stored (private-use codes are blank in most fonts). */

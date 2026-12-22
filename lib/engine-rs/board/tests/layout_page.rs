@@ -238,6 +238,7 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     }
 }
 
+// @Uat("SP-110")
 #[test]
 fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it() {
     use youmo_board::im_keyboards::{self, Chosen, CustomChoice, Layout, TypedWith};

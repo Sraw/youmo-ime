@@ -429,7 +429,7 @@
   }
 
   /** The note a merge shows (§12.3). */
-  const MERGED = '变成分组键盘：只有拼音能用（双拼只在分组和 14 键或 18 键的组一样时能用，英文不能用）';
+  const MERGED = '变成分组键盘：拼音和双拼能用（双拼要每个字母都在键上，微软还要 ;），英文不能用';
 
   /** How many keys type each letter a–z and ; as a group (§12.3 分组字母): `{a: 1, …}`, a letter no key types absent. */
   function coverage(xml) {

@@ -1635,7 +1635,7 @@ case("KB-174", base="B0-英文", platforms="harmony", needs="harmonyunit:BoardsH
 @case("KB-175", mutates=True, platforms="harmony", needs="harmony:布局页")
 def kb175(d):
     said = d.import_layout(os.path.join(REPO, "web/theme-maker/examples/layouts/k17.layout"))
-    check("能用在：拼音的键盘" in said, said)
+    check("能用在：拼音、双拼的键盘" in said, said)
     for k in ("r3c4", "r1c6", "hjk", "r2c1", "r1c6"):
         d.press(k)
     c = d.cands()

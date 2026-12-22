@@ -615,3 +615,28 @@
 - **操作**：依次点 a、b、d 所在的键，左列依次点 **A**、**B**、**D**，看候选栏第一个，按空格；再点 h e l l o 所在的键，左列点 **H**，看左列。
 - **预期**：左列最后是这个键上的字母（大写）；定完 A B D 候选第一个是 `abd`，空格上屏 abd；hello 定了 H 后左列接着列 e 那个键的字母（有 **E**）。
 - **JVM**：ime-eval `ColumnLettersUatTest.shuangpinsNineKeysTakeLettersOneByOne`；设备上留作冒烟（看左列的样子）。
+
+### SP-109 [P1] 自己分组的键盘上打双拼：按键读出这个方案的音节，单独学
+- **前提**：无（引擎级）。
+- **操作**：用自己分组的键盘（17 键；一个字母在两个键上的也试）按每个方案打每个音节；在双拼上把「拟」选两次；看双拼 14 键、同一块键盘上的拼音；换一套分组再打。
+- **预期**：每个音节都读得出，一个字母在几个键上时按哪个都行；「拟」只在双拼的这套分组上提前，双拼 14 键和同一块键盘上的拼音不变；「已学条目」里标「双拼 自己的分组」和方案，按键显示成字母（`bn ui`）；换了分组按新的读，没有这种布局时按键没有反应、不上屏私用区字符。
+- **JVM**：Rust `a_layouts_own_groups_type_shuangpin_and_learn_apart`、`other_groups_make_shuangpins_own_keyboard_anew_and_none_swallow_its_keys`、`every_syllable_typed_in_every_scheme_reads_back_on_a_layouts_own_groups_by_each_key_of_a_letter`；ime-core `KindsTest.keysOfIsTheKeyboardEachGroupedKindWasTypedOn`；app `LearnedItemsFragmentTest.eachKeyboardsKindIsNamed`；设备上不跑。
+
+### SP-110 [P1] 布局上缺双拼方案用的键时双拼用不了它
+- **前提**：无（规则）。
+- **操作**：看这几种布局在每个方案下双拼能不能选：26 个字母都在、没有 `;` 的 17 键；同一块加上 `;`；少了 v 的；选着第一块时把方案换成微软、乱序17。
+- **预期**：小鹤、自然码、首道能用前两块，微软只能用有 `;` 的，少了 v 的哪个都用不了，乱序17 都用不了；换成微软后键盘是这块布局的底稿（18 键），换成乱序17 是它自己的键盘，换回小鹤仍是这块布局。拼音在这几块上照旧能用。
+- **JVM**：Rust `a_scheme_fits_the_keys_that_have_all_of_its_own`、`a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it`、`a_grouped_layout_is_typed_by_its_own_groups_or_as_the_apps_keys`；设备上不跑。
+
+### SP-111 [P1] 双拼用导入的 17 键（H 和 JK 并成一键）
+- **前提**：B0-18键（自然码）；没导入过布局；「下载」里有 `uat/fixtures/layouts/uat-k17-1.0.layout`。
+- **操作**：**设置 → 外观 → 布局 → + → 导入布局文件** 选它，点 **导入**；在「现在就用在」里勾 **双拼**，点 **确定**；回测试页，双拼下依次点 BN、IO、HJK、HJK（自然码 ni hk），看候选，点「你好」；看 **输入法 → 双拼 → 键盘**。
+- **预期**：键盘第 2 行是 A、SD、FG、HJK、L 五个键。候选前 5 个里有「你好」，点了框里是「你好」。双拼的 **键盘** 写「UAT 17 键（自定义）」。
+- **JVM**：app `GroupedKeyboardOwnGroupsTest.shuangpinTypesTheSampleOnCodesOfItsOwn`、`aSchemesKeyTheSampleLacksRefusesItAndDrawsTheBuiltInOne`；ime-core `KeyedKeyboardsTest.shuangpinsOwnCodesAreReadByItAloneAsTheLayoutsKeys`；Rust `a_layouts_own_groups_send_shuangpin_its_own_codes`；设备上留作冒烟。
+
+### SP-112 [P1] 鸿蒙、iPhone：导入自己分组的布局打拼音和双拼
+- **前提**：B0，鸿蒙或 iPhone；方案是小鹤。
+- **操作**：设置 → 外观 → 布局，导入 web/theme-maker/examples/layouts/k17.layout，用在拼音和双拼上；回到框里拼音按 BN、IO、HJK、A、IO，点「你好」；切到双拼，按 BN、IO、HJK、XC（小鹤 ni hc），点「你好」；再切回拼音按一遍；收起键盘再打开，再按一遍。
+- **预期**：两个输入法的键盘都是导入的 17 键；每次前五个候选里都有「你好」，点了上屏；没有按了没反应的键，也没有乱码。
+- **iOS**：Rust `a_layouts_own_groups_are_typed_by_pinyin_and_shuangpin`（引擎读 iPhone 键盘送的键）；模拟器上手工看一次。
+- **鸿蒙**：`Layouts.test.ets` 的 aGroupedLayoutIsPinyinsAnd双拼sBySchemeAndItsGroupsGoToTheEngine；模拟器上手工看一次。

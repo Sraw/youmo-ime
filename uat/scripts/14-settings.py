@@ -3235,8 +3235,10 @@ def st177(d):
     check(d.wait_text("导入布局 17 键？", timeout=8, where="all"), f"没出导入确认：{d.screen().texts('all')[:10]}")
     check(d.screen().find(contains="拼音", where="all"), f"确认框没写能用在拼音：{d.screen().texts('all')[:16]}")
     d.tap_text("导入", where="all", scroll=False, after=3.0)
-    check(d.wait_text("现在就用在 拼音 上吗？", timeout=6, where="all"), f"没直接问用在拼音：{d.screen().texts('all')[:10]}")
-    d.tap_text("用", where="all", scroll=False, after=2.0)
+    check(d.wait_text("现在就用在", timeout=6, where="all", contains=True), f"没问用在哪：{d.screen().texts('all')[:10]}")
+    check(d.screen().find(text="双拼", where="all"), "「现在就用在」里没有双拼")
+    d.tap_text("拼音", where="all", scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=2.0)
     check(layout_card(d, "17 键"), "导入后列表里没有 17 键")
     check(d.wait_text("用在：拼音", timeout=5, where="all"), f"卡片下没写「用在：拼音」：{d.screen().texts()[:20]}")
     d.step("拼音用 17 键：第二行 A SD FG HJK L")
@@ -3250,7 +3252,7 @@ def st177(d):
     centre = lambda b: ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
     text = types_a_word(d, [centre(keys["hjk"]), centre(keys["r2c1"])])
     check(han(text), f"HJK A 空格没上屏汉字：{text!r}")
-    return f"确认框能用在拼音；直接问用在拼音；第二行 A SD FG HJK L；HJK A 空格上屏「{text}」"
+    return f"确认框能用在拼音、双拼；用在拼音；第二行 A SD FG HJK L；HJK A 空格上屏「{text}」"
 
 
 @case("ST-178", base="B0-设置", mutates=True, visual=True)
