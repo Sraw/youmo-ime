@@ -102,6 +102,34 @@ test('every element and attribute the readers read is in the reference', () => {
   held('layout attributes', new Set([...attributes(layout), ...listed(layout, 'const ACTIONS', '];')]), 60, layoutDoc, attribute);
 });
 
+test('the actions, when= switches and roles a layout may write are in the reference, and no key name the app does not know', () => {
+  const at = (...p) => readFileSync(join(repo, ...p), 'utf8');
+  const between = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); return s.slice(i + start.length, s.indexOf(end, i)); };
+  const words = (s) => [...s.matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
+  const reader = at('lib', 'engine-rs', 'scene', 'src', 'layout', 'reader.rs');
+  const model = at('lib', 'engine-rs', 'scene', 'src', 'layout', 'model.rs');
+  const boards = join(repo, 'lib', 'keyboard-scene', 'src', 'commonMain', 'layouts');
+  const roles = new Set(readdirSync(boards).flatMap((f) => [...readFileSync(join(boards, f), 'utf8').matchAll(/ role="([\w-]+)"/g)].map((m) => m[1])));
+  const commands = [...at('lib', 'ime-core', 'src', 'main', 'kotlin', 'org', 'fcitx', 'fcitx5', 'android', 'input', 'shortcut', 'KeyShortcut.kt').matchAll(/^    [A-Z]\w+\("([a-z_0-9]+)", Group\./gm)].map((m) => m[1]);
+  const keys = at('app', 'src', 'main', 'java', 'org', 'fcitx', 'fcitx5', 'android', 'input', 'keyboard', 'SceneKeyDef.kt');
+  const syms = [...(between(keys, 'val KEYPAD = mapOf(', '\n        )') + between(keys, 'val SYMS = mapOf(', '\n        )')).matchAll(/"(\w+)" to /g)].map((m) => m[1]);
+  const doc = text('references/layout-format.md');
+  const held = (what, names, floor, prefix = '') => {
+    assert.ok(names.length >= floor, what + ': only ' + names.length + ' found');
+    assert.deepEqual(names.filter((n) => !doc.includes('`' + prefix + n + '`') && !doc.includes('`' + n + '`') && !doc.includes('`' + n + '=`')), [], what + ' the reference does not name');
+  };
+  held('actions of a word', words(between(reader, 'pub const WORDS', '];')), 12);
+  held('action: names', words(between(reader, 'const ACTION_WORDS', '];')), 21, 'action:');
+  held('shortcut: names', commands, 28, 'shortcut:');
+  held('sym: names', syms, 12, 'sym:');
+  held('when= switches', words(between(model, 'pub const FLAGS', '];')), 19);
+  held('when= names of a value', words(between(model, 'pub const VALUED', '];')), 9);
+  held('roles', [...roles], 20);
+  const known = new Set([...syms, ...Array.from('0123456789', (d) => 'KP_' + d)]);
+  const row = /^\| `sym:名字` \|.*$/m.exec(doc)[0];
+  assert.deepEqual([...row.matchAll(/`([A-Za-z]\w+)`/g)].map((m) => m[1]).filter((n) => !known.has(n)), []);
+});
+
 test('a reference has a list of its sections, and its links lead to the skill or to the web', () => {
   for (const d of REFERENCE) {
     const t = text('references/' + d);
