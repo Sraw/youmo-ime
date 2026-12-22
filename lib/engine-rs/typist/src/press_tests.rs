@@ -133,26 +133,42 @@ fn no_line_offers_to_delete_a_phrase_or_a_common_word() {
     }
 }
 
-// words.blocked cannot be written: a directory stands where its next version goes
+// words.blocked cannot be written while a directory stands where its next version goes
 // @Uat("WD-84")
 #[test]
-fn an_act_the_disk_refused_is_not_said_to_be_done_and_is_taken_back_all_the_same() {
+fn an_act_the_disk_refused_is_taken_back_and_can_be_tried_again() {
     let dir = scratch("menu-refused").join("user");
-    std::fs::create_dir_all(dir.join("words.blocked.new/x")).unwrap();
+    let at = dir.join("words.blocked.new");
+    std::fs::create_dir_all(at.join("x")).unwrap();
     let mut t = open("menu-refused-pack", Some(&dir));
     let shown = typed(&mut t, "n").candidates;
     let first = shown[0].clone();
-    let block = line(&t.menu(0, &first, true, true).unwrap(), "屏蔽");
+    let block = |t: &mut Typist| {
+        let id = line(&t.menu(0, &first, true, true).unwrap(), "屏蔽").then[2].id;
+        t.menu_act(id).unwrap()
+    };
     assert!(!t.take_unkept());
-    let done = t.menu_act(block.then[2].id).unwrap();
-    assert_eq!(done.said, "没存下：腾出空间，再试一次");
-    assert!(!done.reply.candidates.contains(&first));
+    let done = block(&mut t);
+    assert_eq!((done.said.as_str(), done.undo), ("没存下：腾出空间，再试一次", 0));
+    assert_eq!(done.reply.candidates, shown);
     assert!(t.take_unkept() && !t.take_unkept(), "told once");
-    let undone = t.undo_act(done.undo).unwrap();
-    assert!(undone.said.is_empty() && undone.reply.candidates.contains(&first), "{undone:?}");
     // what the record takes is done, whatever a list refused before
     let lines = t.menu(1, &shown[1], true, true).unwrap();
-    assert_eq!(t.menu_act(line(&lines, "固定首位").id).unwrap().said, format!("已固定「{}」", shown[1]));
+    let pin = t.menu_act(line(&lines, "固定首位").id).unwrap();
+    assert_eq!(pin.said, format!("已固定「{}」", shown[1]));
+    assert_eq!(t.undo_act(pin.undo).unwrap().said, "");
+
+    std::fs::remove_dir_all(&at).unwrap();
+    let done = block(&mut t);
+    assert_eq!(done.said, format!("已屏蔽「{first}」"));
+    assert!(!done.reply.candidates.contains(&first));
+    // back in the list, and blocked again at the next start
+    std::fs::create_dir_all(at.join("x")).unwrap();
+    let undone = t.undo_act(done.undo).unwrap();
+    assert_eq!(
+        (undone.said.as_str(), undone.reply.candidates),
+        ("撤销没存下：键盘重启后可能变回去，请腾出空间", shown)
+    );
 }
 
 #[test]

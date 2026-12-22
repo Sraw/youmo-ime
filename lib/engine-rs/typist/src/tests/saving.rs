@@ -363,6 +363,51 @@ fn unkept_learning_is_told_once() {
     on_a_full_disk("unkept_learning_is_told_once", &p, &user);
 }
 
+// @Uat("WD-84")
+#[test]
+fn what_a_menu_does_that_the_record_refuses_is_taken_back() {
+    if let Some((mut t, _)) = full_disk() {
+        // till not the shortest record fits
+        for n in (1..200).rev() {
+            let item = |text: String| RsLearningOp::RemoveItems {
+                items: vec![RsListedItem {
+                    code: None,
+                    prev: "".into(),
+                    text: text.as_str().into(),
+                    reading: "".into(),
+                    blocked: false,
+                    demoted: false,
+                }],
+            };
+            while matches!(op(&t, item("x".repeat(n))), RsLearningResult::Done { .. }) && saving(&t).0 {}
+        }
+        let shown = typed(&mut t, "ni").candidates;
+        for label in ["固定首位", "往后排", "忘掉学到的"] {
+            let l = (0..shown.len())
+                .flat_map(|i| t.menu(i as i32, &shown[i], true, true).unwrap())
+                .rfind(|l| l.label == label)
+                .unwrap_or_else(|| panic!("{label}"));
+            let id = l.then.last().map_or(l.id, |sure| sure.id);
+            let done = t.menu_act(id).unwrap();
+            assert_eq!((done.said.as_str(), done.undo), ("没存下：腾出空间，再试一次", 0), "{label}");
+            assert_eq!(done.reply.candidates, shown, "{label}");
+        }
+        assert!(t.list_items(ItemList::Pins).unwrap().is_empty());
+        return;
+    }
+    let (p, dir) = (pack("menu-full"), scratch("menu-full-files"));
+    let user = dir.join("user");
+    let mut t = Typist::open(&p, Some(&user), ZONE, NOW).unwrap();
+    for _ in 0..3 {
+        typed(&mut t, "ni");
+        let word = t.candidates(4, 1).unwrap().remove(0);
+        t.pick(4, &word, true).unwrap();
+        t.reset().unwrap();
+    }
+    t.close(5000).unwrap();
+    on_a_full_disk("what_a_menu_does_that_the_record_refuses_is_taken_back", &p, &user);
+}
+
 #[test]
 fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
     if let Some((t, dir)) = full_disk() {

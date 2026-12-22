@@ -50,6 +50,8 @@ pub(crate) struct Held {
 
 const UNDO_GONE: &str = "已经撤销不了了";
 const UNSAVED: &str = "没存下：腾出空间，再试一次";
+const IN_MEMORY: &str = "没存下：键盘重启后就没了，请腾出空间";
+const UNDO_UNSAVED: &str = "撤销没存下：键盘重启后可能变回去，请腾出空间";
 const UNDO_FAILED: &str = "没撤销成：学到的词现在存不下";
 
 /// The app's wording (values-zh-rCN) by its resource's name; a plural's is its one Chinese form.
@@ -266,16 +268,22 @@ impl Typist {
         let Some(op) = op_of(&op) else { return Ok(None) };
         let refused = self.refused();
         let (result, reply) = self.learn(op)?;
-        let said = self.done_said(&done, refused);
         Ok(Some(match result {
-            RsLearningResult::Done { undo } => MenuDone { reply, said, undo, copy: None },
+            RsLearningResult::Done { undo } => self.acted(&done, undo, reply, refused)?,
             _ => MenuDone { reply, said: say(&Said { key: NOT_DONE, ..Said::default() }), undo: NO_UNDO, copy: None },
         }))
     }
 
-    // [refused] before the act: done in memory all the same, so it can still be taken back
-    fn done_said(&self, done: &Said, refused: i32) -> String {
-        if self.refused() > refused { UNSAVED.to_string() } else { say(done) }
+    // an act [done], or what the disk refused of it taken back at once: gone from the list here and back at the next
+    // start, it could not be tried again. [refused] before the act.
+    fn acted(&mut self, done: &Said, undo: i64, reply: Reply, refused: i32) -> Result<MenuDone, String> {
+        if self.refused() <= refused {
+            return Ok(MenuDone { reply, said: say(done), undo, copy: None });
+        }
+        let (result, reply) = self.learn(RsLearningOp::Undo { token: undo })?;
+        // not where other changes wait unwritten too: they would go with it
+        let said = if matches!(result, RsLearningResult::Done { .. }) { UNSAVED } else { IN_MEMORY };
+        Ok(MenuDone { reply, said: said.to_string(), undo: NO_UNDO, copy: None })
     }
 
     fn numbered(&mut self, line: Line) -> MenuLine {
@@ -303,9 +311,7 @@ impl Typist {
         let refused = self.refused();
         let (result, reply) = self.learn(op)?;
         Ok(match result {
-            RsLearningResult::Done { undo } if !reports => {
-                MenuDone { reply, said: self.done_said(done, refused), undo, copy: None }
-            }
+            RsLearningResult::Done { undo } if !reports => self.acted(done, undo, reply, refused)?,
             RsLearningResult::Text { text } if reports => {
                 MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
             }
@@ -316,8 +322,10 @@ impl Typist {
 
     /// 撤销 of the act whose [MenuDone::undo] was [token].
     pub fn undo_act(&mut self, token: i64) -> Result<MenuDone, String> {
+        let refused = self.refused();
         let (result, reply) = self.learn(RsLearningOp::Undo { token })?;
         let said = match result {
+            RsLearningResult::Done { .. } if self.refused() > refused => UNDO_UNSAVED,
             RsLearningResult::Unavailable => UNDO_GONE,
             RsLearningResult::Failed => UNDO_FAILED,
             _ => "",

@@ -167,8 +167,8 @@ impl LearningControl {
     }
 
     /// Takes back the act [token] names, if still the last: by writing opposites where they exist (pin, prediction
-    /// off), else by rewriting the log without it, or, if the file took none of its records, by resetting the
-    /// state to the file. Not after a rewrite (restore, clear): its records may be gone.
+    /// off) and the file took any of its records, else by rewriting the log without it, or, if the file took none, by
+    /// resetting the state to the file. Not after a rewrite (restore, clear): its records may be gone.
     pub fn undo(&mut self, token: i64) -> bool {
         self.take_back(token) == TakenBack::Done
     }
@@ -192,7 +192,9 @@ impl LearningControl {
         }
         if !act.records.is_empty() {
             let opposites: Vec<Option<Opposite>> = act.records.iter().map(|(r, _)| opposite(r)).collect();
-            if opposites.iter().all(Option::is_some) {
+            // an act the disk took nothing of is dropped, no opposite left unwritten to keep the next one from being so
+            let unwritten = act.records.iter().all(|(_, kept)| !kept) && log.unwritten() == act.records.len();
+            if !(log.on_disk() && unwritten) && opposites.iter().all(Option::is_some) {
                 for o in opposites.into_iter().rev().flatten() {
                     o(&mut log);
                 }
