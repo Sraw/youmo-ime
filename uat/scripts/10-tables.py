@@ -592,7 +592,7 @@ def tbl126(d):
     d.expect_field("")
 
 
-@case("TBL-122", base="B0-笔画", mutates="learn", visual=True)
+@case("TBL-122", base="B0-笔画", mutates="learn", clean=True, visual=True)
 def tbl122(d):
     whole = ["丨乛一", "丨一一", "丨乛丨", "丶丶乛", "丨乛一", "丿乛乛"]
     known = split_keys(whole)
