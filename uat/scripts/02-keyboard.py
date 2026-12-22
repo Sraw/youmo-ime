@@ -1842,8 +1842,8 @@ case("KB-177", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testSwipeC
 case("KB-340", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSizes")(lambda d: None)
 case("KB-341", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateLooks")(lambda d: None)
 case("KB-342", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testOneHanded")(lambda d: None)
-@case("KB-475", mutates="learn", platforms="harmony", needs="harmony:画出来的面板和返回那一行")
-def kb475(d):
+@case("KB-485", mutates="learn", platforms="harmony", needs="harmony:画出来的面板和返回那一行")
+def kb485(d):
     d.settings(key_swipes="@1\tfirst-up\nfull/q.up\tpanel")
     d.type("ni")
     d.slide("q", 0, -1.5)

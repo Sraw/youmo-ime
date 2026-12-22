@@ -732,6 +732,52 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit.filter(\.isLetter), "nihao")
     }
 
+    /// ⋯'s buttons over pinyin typed: 简繁 and its like and 用我的输入习惯 leave it typed and the panel open; another keyboard
+    /// picked there leaves it typed.
+    // @Uat("KB-474")
+    func testPanelButtonsOverTypedText() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        drag("q", 0, -60)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3))
+        for key in ["trad_simp", "full_width", "punctuation", "habits"] {
+            // and back: some are kept
+            for _ in 0..<2 {
+                let was = app.buttons["more-\(key)"].label
+                app.buttons["more-\(key)"].tap()
+                waitFor(app.buttons["more-\(key)"], "label != '\(was)'", key)
+                // what is said takes the preedit's place
+                if app.staticTexts["notice"].exists { h.advance(8.5) }
+                XCTAssertEqual(preedit.filter(\.isLetter), "ni", key)
+                XCTAssertTrue(app.buttons["more-close"].exists, key)
+            }
+        }
+        app.buttons["more-keyboard"].tap()
+        XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
+        app.buttons["keyboard-Keys18"].tap()
+        XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText().count, 1, fieldText())
+    }
+
+    /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
+    // @Uat("KB-474")
+    func testChooseKeyboardSwipeOverTypedText() throws {
+        for (keyboard, there, typed, inField) in [("Keys18", "key-r1c1", "ni", "在这里打字"), ("NineKeys", "key-4", "", "ni")] {
+            try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
+            type("ni")
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            drag("w", 0, -60)
+            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3))
+            app.buttons["keyboard-\(keyboard)"].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
+            XCTAssertEqual(preedit.filter(\.isLetter), typed, keyboard)
+            XCTAssertEqual(fieldText(), inField, keyboard)
+        }
+    }
+
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's
     /// tests: XCTest takes one finger for the other there.
     // @From("testOverlappingTaps")

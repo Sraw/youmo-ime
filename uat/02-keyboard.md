@@ -1293,9 +1293,9 @@
 - **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，点返回。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
 - **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；点宠物也打开面板，返回后回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
 - **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
-- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯、换键盘，ni 都还在）、`testChooseKeyboardSwipeOverTypedText`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`thePanelPutsTheQuickListAway`；画出来的看 KB-475。
+- **iOS**：`TypingHarnessTests.testPanelCommand`、`testPanelButtonsOverTypedText`（面板里点简繁、全角、标点、用我的输入习惯、换键盘，ni 都还在）、`testChooseKeyboardSwipeOverTypedText`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`、`thePanelsButtonsLeaveWhatIsTyped`、`thePanelPutsTheQuickListAway`；画出来的看 KB-485。
 
-### KB-475 [P1] 鸿蒙：⋯ 面板盖在打着的字上，栏上是返回那一行
+### KB-485 [P1] 鸿蒙：⋯ 面板盖在打着的字上，栏上是返回那一行
 - **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**。
 - **操作**：打 ni，上滑 q；点 **简体**，再点回来；点栏最左边的返回；按空格。
 - **预期**：面板画出来，栏上只有返回那一行，看不到候选；点 **简体** 变成 **繁体**，面板还开着；返回后候选还在，编码行还是 ni，空格上屏「你」。

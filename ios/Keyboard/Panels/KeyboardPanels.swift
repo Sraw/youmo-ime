@@ -17,6 +17,9 @@ final class KeyboardPanels {
         let hide: () -> Void
         /// A setting changed: the field started anew with it.
         let restart: () -> Void
+        /// 用我的输入习惯 flipped, and another keyboard picked: what is typed stays.
+        let habits: () -> Void
+        let picked: () -> Void
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
@@ -358,11 +361,11 @@ final class KeyboardPanels {
         case "trad_simp", "full_width", "punctuation":
             turn.run { [weak self] in
                 guard let self else { return }
-                let flipped = Typing.shared.flip(key)
-                self.host.reply(flipped)
-                if flipped != nil { ReadOnlySettings.alsoChanged() }
-                self.toolbar.setNeedsLayout()
-                if self.more != nil { self.showMore() }
+                self.keepingMore {
+                    let flipped = Typing.shared.flip(key)
+                    self.host.reply(flipped)
+                    if flipped != nil { ReadOnlySettings.alsoChanged() }
+                }
             }
         case "clipboard", "quick_input":
             closeMore()
@@ -520,7 +523,12 @@ final class KeyboardPanels {
     private func flipHabits() {
         let on = !Shared.useHabits
         Shared.settings?.set(on, forKey: Shared.useHabitsKey)
-        flipped(on ? "已恢复用我的输入习惯" : "已不用我的输入习惯，在 ⋯ 里恢复")
+        turn.run { [weak self] in
+            self?.keepingMore {
+                self?.host.habits()
+                self?.host.say(on ? "已恢复用我的输入习惯" : "已不用我的输入习惯，在 ⋯ 里恢复", nil)
+            }
+        }
     }
 
     private func askClear() {
@@ -609,6 +617,16 @@ final class KeyboardPanels {
         lay(panel)
     }
 
+    // ⋯'s panel stays over its own cell's work, as Android's status area, over the candidates that gave too
+    private func keepingMore(_ work: () -> Void) {
+        let open = more != nil, over = moreOver != nil
+        work()
+        toolbar.setNeedsLayout()
+        guard open else { return }
+        moreOver = over ? bar.shown.list : nil
+        showMore()
+    }
+
     /// A button in ⋯'s panel, in its state.
     private func cell(_ b: BarButton) -> MorePanel.Cell {
         var c = MorePanel.Cell(key: b.key, name: ToolbarWorks.name(b.key), icon: b.icon) { [weak self] in self?.act(b.key) }
@@ -659,7 +677,7 @@ final class KeyboardPanels {
             self?.closeKeyboardPicker()
             guard let value else { return }
             for put in page.choose(im: im, value: value) { SettingValues.put(put.key, .text(text: put.value)) }
-            self?.host.restart()
+            self?.host.picked()
         }
         keyboardPicker = p
         lay(p)

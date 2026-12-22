@@ -19,6 +19,7 @@ final class KeyboardViewController: UIInputViewController {
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
+        habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
@@ -668,8 +669,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldPairs(on: (Shared.settings?.object(forKey: "auto_pairs") as? Bool ?? true) && !t.password && t.keyboard != .phonePad)
         addresses.row = panels.addresses
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
-        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
-        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
+        startAddresses(t)
         let g = KeyboardGate.of(packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
@@ -699,6 +699,35 @@ final class KeyboardViewController: UIInputViewController {
             // else the reset above said what was not kept: this waits for another field
             sayOrderChanged()
         }
+    }
+
+    private func startAddresses(_ t: FieldTraits) {
+        let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
+        addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
+    }
+
+    // 用我的输入习惯 flipped: the field goes on, what is typed left as it is
+    private func habitsFlipped() {
+        Typing.shared.settingsChanged()
+        startAddresses(traits)
+    }
+
+    /// Another keyboard picked: the field goes on, what is typed left as it is; put in where the nine keys' engine takes over.
+    private func keyboardPicked() {
+        keys.letGo()
+        _ = reground(key: nil, wanted: true)
+        let left = Typing.shared.engineIm
+        UserLayouts.shared.choose()
+        Typing.shared.keyboardPicked()
+        if let reply = Typing.shared.useMethod(learning: learning) {
+            apply(reply, key: nil)
+        } else if Typing.shared.engineIm != left {
+            drop()
+        }
+        keys.board = "Text"
+        sizing?.read()
+        showMethod()
+        keys.layoutsChanged()
     }
 
     // once a showing: a setting flipped starts the field anew

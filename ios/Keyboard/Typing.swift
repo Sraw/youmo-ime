@@ -213,7 +213,7 @@ final class Typing {
         engine.setWordHints(on: wordHints)
     }
 
-    /// A setting changed while the keyboard is shown, nothing typed. Not open: told as it opens.
+    /// A setting changed while the keyboard is shown. Not open: told as it opens.
     func settingsChanged() {
         if engine != nil { prepare() }
     }
@@ -231,6 +231,9 @@ final class Typing {
         self.password = password
         self.wordHints = wordHints
     }
+
+    /// Another keyboard picked: whether pinyin is typed by the nine keys now.
+    func keyboardPicked() { nine = UserLayouts.shared.nine }
 
     /// The engine on the input method typed with: what was typed there goes in, as Return commits it. Nil: nothing to show.
     /// [goesOn]: past those whose data does not open.
