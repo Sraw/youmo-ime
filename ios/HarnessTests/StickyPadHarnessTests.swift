@@ -73,4 +73,133 @@ final class StickyPadHarnessTests: HarnessCase {
         h.otherField()
         XCTAssertTrue(numbers)
     }
+
+    /// Put away before the app is left: another app's field has its letters, one of the same app after Control Center the
+    /// numbers.
+    // @Uat("PAN-42")
+    func testTheLockGoesIntoNoOtherApp() throws {
+        try launch()
+        lock()
+        h.hide()
+        h.covered()
+        h.uncovered()
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "the same app's")
+        h.hide()
+        h.covered()
+        h.proxy.another()
+        h.show()
+        XCTAssertFalse(numbers, "another app's")
+    }
+
+    /// Another app active before its keyboard is up, the controller put away told so too.
+    // @Uat("PAN-42")
+    func testAnotherAppActiveBeforeItsField() throws {
+        try launch()
+        lock()
+        h.hostLeaves()
+        h.proxy.another()
+        h.hostBack(activeFirst: true)
+        XCTAssertFalse(numbers, "another app's")
+        h.hostLeaves()
+        h.hostBack(activeFirst: true)
+        lock()
+        h.hostLeaves()
+        h.hostBack(activeFirst: true)
+        XCTAssertTrue(numbers, "the same field again")
+    }
+
+    /// The keyboard put away before the app is left: whose word it is that a host is active tells the two apart.
+    // @Uat("PAN-42")
+    func testAnotherHostsNews() throws {
+        try launch()
+        let own = NSExtensionContext(), other = NSExtensionContext()
+        func tell(_ name: Notification.Name, _ host: NSExtensionContext) {
+            NotificationCenter.default.post(name: name, object: host)
+            h.settle()
+        }
+        h.controller.testContext = own
+        lock()
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, own)
+        tell(.NSExtensionHostDidBecomeActive, own)
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "the same app's")
+        h.controller.testContext = own
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, other)
+        h.proxy.another()
+        h.show()
+        XCTAssertTrue(numbers, "not its app that was left")
+        h.controller.testContext = own
+        h.hide()
+        tell(.NSExtensionHostWillResignActive, own)
+        tell(.NSExtensionHostDidBecomeActive, other)
+        h.proxy.another()
+        h.show()
+        XCTAssertFalse(numbers, "another app's")
+    }
+
+    /// A web page's fields share a document: another keyboard asked for is another field.
+    // @Uat("PAN-42")
+    func testAnotherFieldOfTheSameDocument() throws {
+        try launch()
+        lock()
+        h.proxy.keyboardType = .emailAddress
+        h.proxy.tell(.otherField)
+        h.settle()
+        XCTAssertFalse(numbers, "an email field has its letters")
+    }
+
+    // @Uat("PAN-42")
+    func testTheLockStaysAsTheInputMethodIsSwitched() throws {
+        try launch()
+        lock()
+        h.controller.gesture(.command("switch_input_method"))
+        h.settle()
+        XCTAssertTrue(numbers)
+        h.otherField()
+        XCTAssertTrue(numbers, "still locked")
+    }
+
+    // @Uat("PAN-42")
+    func testTheLockStaysAsAKeyboardIsPicked() throws {
+        try launch()
+        lock()
+        h.controller.gesture(.command("choose_keyboard"))
+        XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
+        app.buttons["keyboard-Keys18"].tap()
+        h.settle()
+        XCTAssertTrue(numbers)
+        h.otherField()
+        XCTAssertTrue(numbers, "still locked")
+        app.buttons["key-back"].tap()
+        XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5), "the one picked")
+    }
+
+    /// A number layout's own lock key, tapped: 0.6.2's had one.
+    // @Uat("PAN-42")
+    func testALayoutsLockKey() throws {
+        try harness()
+        let file = try XCTUnwrap(Bundle(for: KeyboardHarness.self).url(forResource: "number", withExtension: "xml"))
+        let text = try String(contentsOf: file, encoding: .utf8)
+            .replacingOccurrences(of: "id=\"number\" name=\"数字\"", with: "id=\"my-number\" name=\"我的\" based-on=\"number\"")
+            .replacingOccurrences(of: "<key id=\"=\" kind=\"letter\" class=\"alt-text\" width=\"18\" label=\"=\" text-size=\"23\" send=\"sym:KP_Equal\"/>",
+                                  with: "<key id=\"lock\" role=\"lock\" kind=\"function\" width=\"18\" icon=\"{lock-icon}\" a11y=\"a11y_key_panel_lock\" send=\"panel-lock\"/>")
+        let dir = h.home.appendingPathComponent("layouts", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try text.write(to: dir.appendingPathComponent("my-number.xml"), atomically: true, encoding: .utf8)
+        try launch(options: "number_keyboard_layout=my-number")
+        app.buttons["key-numbers"].tap()
+        app.buttons["key-lock"].tap()
+        h.hide()
+        h.show()
+        XCTAssertTrue(numbers)
+        app.buttons["key-lock"].tap()
+        h.hide()
+        h.show()
+        XCTAssertFalse(numbers, "unlocked by a second tap")
+    }
 }
