@@ -4,7 +4,7 @@ import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSk
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',
-  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入',
+  'CommonWords': '常用词', 'RareChars': '生僻字屏蔽', 'VoiceWriting': '语音写法', 'AuxCode': '辅助码码表', 'QuickPhrase': '快速输入', 'QuickPhraseState': '快速输入的开关',
   'Dictionary': '词库', 'FcitxConfig': '标点等配置', 'Theme': '主题', 'Layout': '布局', 'Favorites': '剪贴板收藏', 'Android': '只有安卓用得上的'
 };
 const FROM: Record<string, string> = { 'android': '安卓手机', 'ios': 'iPhone', 'ohos': '鸿蒙手机' };

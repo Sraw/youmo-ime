@@ -247,6 +247,31 @@ pub(crate) fn settings_json(values: &BTreeMap<&'static str, Value>) -> String {
     format!("{{\"v\":{SETTINGS_V},\"values\":{{{}}}}}\n", values.join(","))
 }
 
+/// What goes with the quick phrases: the built-in tables turned off, and `mine.used` as it is.
+#[derive(Deserialize)]
+pub(crate) struct QuickPhraseState {
+    off: Few<String>,
+    #[serde(default)]
+    pub used: Option<String>,
+}
+
+impl QuickPhraseState {
+    pub fn read(bytes: &[u8]) -> Result<QuickPhraseState, SkipReason> {
+        version(bytes, DATA_V)?;
+        body(bytes)
+    }
+
+    pub fn is_off(&self, table: &str) -> bool {
+        self.off.0.iter().flatten().any(|t| t == table)
+    }
+}
+
+pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> String {
+    let mut o = serde_json::Map::from_iter([("v".to_owned(), DATA_V.into()), ("off".to_owned(), off.into())]);
+    o.extend(used.map(|u| ("used".to_owned(), u.into())));
+    format!("{}\n", serde_json::Value::Object(o))
+}
+
 #[derive(Deserialize)]
 struct InputMethodsFile {
     enabled: Few<String>,

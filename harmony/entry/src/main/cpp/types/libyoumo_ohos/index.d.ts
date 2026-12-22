@@ -1538,6 +1538,7 @@ export enum BackupKind {
   VoiceWriting = 'VoiceWriting',
   AuxCode = 'AuxCode',
   QuickPhrase = 'QuickPhrase',
+  QuickPhraseState = 'QuickPhraseState',
   Dictionary = 'Dictionary',
   FcitxConfig = 'FcitxConfig',
   Theme = 'Theme',

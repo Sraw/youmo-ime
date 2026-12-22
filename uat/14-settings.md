@@ -2053,3 +2053,9 @@
 - **操作**：下面每一步之前都把幽默输入法从最近任务里划掉（脚本里 `aa force-stop`），在别的 App 里点输入框：① **⋯** → **主题**；② **⋯** → **设置**；③ 左边一列长按 → **编辑这一列…**，再点添加的输入框，截图。每次打开后按返回。
 - **预期**：打开的就是那一页，不是盖在上面的首页；返回到首页。③ 里键盘弹出后，标题、「取消」「确定」都在屏幕里，内容缩在键盘上方。
 - **ArkTS**：`AskedPage.test.ets`（先后顺序、连要两次只开一页）。
+
+### ST-402 [P1] 关掉的词库、快速输入的开关和使用顺序跟着备份走，换平台也一样
+- **前提**：B0-设置，导入两个词库。
+- **操作**：关掉其中一个词库；**快速输入** 里加两条、用一次第二条、关掉「emoji」和「latex」两张自带的表；**备份全部**；在一台全新的手机上从它恢复，三个平台两两各来一次。再从一份 0.7.3 做的备份恢复到关了「emoji」的手机上。
+- **预期**：两个词库都在，关着的还是关着；快速输入里两条都在、用过的那条排前面，「emoji」「latex」关着、第三张开着。没有自己的条目、只关了自带表的，开关也带过去。0.7.3 的备份里没有这些开关，手机上的不动。
+- **JVM**：Rust `backup` 的 `what_is_turned_off_is_off_on_the_next_phone_too`、`the_switches_of_the_built_in_tables_go_without_a_phrase`、`a_backup_that_does_not_know_the_switches_leaves_the_phones`、`a_dictionary_turned_off_is_in_androids_backup_once`；设备上不跑。

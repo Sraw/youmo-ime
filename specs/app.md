@@ -2394,6 +2394,11 @@ The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` it
 `engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
 the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
 what was there or takes the restored one away.
+Quick input's switches and order are an item of their own (`quickphrase-state`, `quickphrase/state.json`: `off`, the
+built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops the whole phrases item for a file of another
+name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
+`android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
+(`<name>.disable`), which 0.7.3 skips and says so.
 
 ## Permissions and privacy
 

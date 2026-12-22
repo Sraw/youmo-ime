@@ -19,6 +19,7 @@ enum BackupTexts {
         case .voiceWriting: return "语音写法"
         case .auxCode: return "辅助码码表"
         case .quickPhrase: return "快速输入"
+        case .quickPhraseState: return "快速输入的开关"
         case .dictionary: return "词库"
         case .fcitxConfig: return "标点等配置"
         case .theme: return "主题"

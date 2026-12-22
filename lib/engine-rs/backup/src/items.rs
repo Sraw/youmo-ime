@@ -21,6 +21,9 @@ pub enum ItemKind {
     VoiceWriting,
     AuxCode,
     QuickPhrase,
+    /// which of the built-in tables are off, and when each of the user's was used: apart, as an earlier app refuses
+    /// the phrases beside any file but a `.mb`
+    QuickPhraseState,
     Dictionary,
     FcitxConfig,
     Theme,
@@ -71,6 +74,8 @@ impl RootId {
 pub enum Dst {
     /// written by the platform from the staging (settings, input methods, favorites)
     Platform,
+    /// written into the quick phrases' directory, the staged one where the backup has one
+    QuickPhrases,
     /// a stash under the engine's root, merged when the engine next opens
     Stash,
     /// `rel` under the root; a directory's ending in `/`
@@ -79,7 +84,7 @@ pub enum Dst {
     Android,
 }
 
-pub const ALL: [ItemKind; 16] = [
+pub const ALL: [ItemKind; 17] = [
     ItemKind::Settings,
     ItemKind::InputMethods,
     ItemKind::Learning,
@@ -90,6 +95,7 @@ pub const ALL: [ItemKind; 16] = [
     ItemKind::VoiceWriting,
     ItemKind::AuxCode,
     ItemKind::QuickPhrase,
+    ItemKind::QuickPhraseState,
     ItemKind::Dictionary,
     ItemKind::FcitxConfig,
     ItemKind::Theme,
@@ -100,6 +106,10 @@ pub const ALL: [ItemKind; 16] = [
 
 /// The imported 辅助码 table in a backup.
 pub const AUX_CODE: &str = "engine/auxcode.txt";
+
+/// The quick phrases' directory in a backup, and what goes with them.
+pub(crate) const QUICK_PHRASES: &str = "data/quickphrase.d/";
+pub const QUICK_PHRASE_STATE: &str = "quickphrase/state.json";
 
 /// The fcitx modules' configs a backup carries, each its own item.
 pub const FCITX_CONFIGS: [&str; 2] = ["punctuation.conf", "chttrans.conf"];
@@ -134,6 +144,7 @@ impl ItemKind {
             ItemKind::VoiceWriting => "voice-writing",
             ItemKind::AuxCode => "auxcode",
             ItemKind::QuickPhrase => "quickphrase",
+            ItemKind::QuickPhraseState => "quickphrase-state",
             ItemKind::Dictionary => "dictionary",
             ItemKind::FcitxConfig => "fcitx-config",
             ItemKind::Theme => "theme",
@@ -155,6 +166,7 @@ impl ItemKind {
             | ItemKind::VoiceWriting
             | ItemKind::AuxCode
             | ItemKind::QuickPhrase
+            | ItemKind::QuickPhraseState
             | ItemKind::FcitxConfig
             | ItemKind::Android => How::Replace,
             _ => How::Merge,
@@ -173,7 +185,8 @@ impl ItemKind {
             ItemKind::RareChars => "data/pinyin/rarechars.txt",
             ItemKind::VoiceWriting => "data/voice/writing.txt",
             ItemKind::AuxCode => AUX_CODE,
-            ItemKind::QuickPhrase => "data/quickphrase.d/",
+            ItemKind::QuickPhrase => QUICK_PHRASES,
+            ItemKind::QuickPhraseState => QUICK_PHRASE_STATE,
             ItemKind::Favorites => "clipboard/favorites.json",
             ItemKind::Android => "android/",
             ItemKind::Dictionary | ItemKind::FcitxConfig | ItemKind::Theme | ItemKind::Layout => return None,
@@ -195,6 +208,7 @@ pub fn classify(item: &Item) -> Result<Option<(ItemKind, Dst)>, Refusal> {
         ItemKind::Settings | ItemKind::InputMethods | ItemKind::Favorites => Dst::Platform,
         ItemKind::Learning | ItemKind::EnglishBlocked => Dst::Stash,
         ItemKind::Android => Dst::Android,
+        ItemKind::QuickPhraseState => Dst::QuickPhrases,
         ItemKind::AuxCode => root(RootId::Engine, &p["engine/".len()..]),
         // fcitx keeps quick phrases under data/ of its data directory, the rest at its top
         ItemKind::QuickPhrase => root(RootId::HostData, p),
@@ -203,7 +217,9 @@ pub fn classify(item: &Item) -> Result<Option<(ItemKind, Dst)>, Refusal> {
         }
         ItemKind::Dictionary => {
             let name = p.strip_prefix("data/pinyin/dictionaries/").filter(|n| !n.contains('/')).ok_or_else(corrupt)?;
-            match name.strip_suffix(".txt.gz").or_else(|| name.strip_suffix(".txt")) {
+            // one turned off keeps its name with `.disable` after it, and stays off
+            let on = name.strip_suffix(".disable").unwrap_or(name);
+            match on.strip_suffix(".txt.gz").or_else(|| on.strip_suffix(".txt")) {
                 None => return Ok(None),
                 Some("") => return Err(corrupt()),
                 Some(_) => {}
@@ -323,6 +339,11 @@ mod tests {
         assert_eq!(d("sticker-pack", "stickers/"), None, "a newer writer's kind");
         assert_eq!(d("fcitx-config", "config/conf/pinyin.conf"), None, "and what it adds to a known one");
         assert_eq!(d("dictionary", "data/pinyin/dictionaries/a.scel"), None);
+        assert_eq!(d("dictionary", "data/pinyin/dictionaries/a.dict.disable"), None);
+        assert_eq!(
+            d("dictionary", "data/pinyin/dictionaries/a.txt.disable"),
+            at(RootId::HostData, "pinyin/dictionaries/a.txt.disable")
+        );
     }
 
     #[test]
@@ -333,6 +354,7 @@ mod tests {
             ("customphrase", "data/pinyin/commonwords.txt"),
             ("auxcode", "engine/auxcode.data"),
             ("dictionary", "data/pinyin/dictionaries/.txt"),
+            ("dictionary", "data/pinyin/dictionaries/.txt.disable"),
             ("dictionary", "data/pinyin/dictionaries/x/a.txt"),
             ("fcitx-config", "config/conf/x/punctuation.conf"),
             ("theme", "themes/Mine/"),

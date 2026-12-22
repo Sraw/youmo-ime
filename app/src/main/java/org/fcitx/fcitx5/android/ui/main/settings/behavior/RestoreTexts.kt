@@ -98,6 +98,7 @@ internal object RestoreTexts {
         BackupKind.AUX_CODE -> R.string.backup_item_aux_code
         BackupKind.QUICK_PHRASE -> R.string.backup_item_quick_phrase
         BackupKind.DICTIONARY -> R.string.backup_item_dictionary
+        BackupKind.QUICK_PHRASE_STATE -> R.string.backup_item_quick_phrase_state
         BackupKind.FCITX_CONFIG -> R.string.backup_item_fcitx_config
         BackupKind.THEME -> R.string.backup_item_theme
         BackupKind.LAYOUT -> R.string.backup_item_layout

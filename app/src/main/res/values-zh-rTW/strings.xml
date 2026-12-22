@@ -330,6 +330,7 @@
     <string name="backup_item_aux_code">輔助碼碼表</string>
     <string name="backup_item_quick_phrase">快速輸入</string>
     <string name="backup_item_dictionary">詞庫</string>
+    <string name="backup_item_quick_phrase_state">快速輸入的開關</string>
     <string name="backup_item_fcitx_config">標點等配置</string>
     <string name="backup_item_theme">主題</string>
     <string name="backup_item_layout">版面</string>

@@ -337,6 +337,7 @@
     <string name="backup_item_aux_code">imported aux code table</string>
     <string name="backup_item_quick_phrase">quick input</string>
     <string name="backup_item_dictionary">dictionaries</string>
+    <string name="backup_item_quick_phrase_state">quick input switches</string>
     <string name="backup_item_fcitx_config">punctuation and other configs</string>
     <string name="backup_item_theme">themes</string>
     <string name="backup_item_layout">layouts</string>

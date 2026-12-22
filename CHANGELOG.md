@@ -71,6 +71,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
 - 鸿蒙：导入别的输入法的皮肤时图片能读出来了，没加密的搜狗皮肤能导入；加密的导入不了，会说明原因（iPhone 也一样）。
+- 备份里带上了关掉的词库和快速输入的开关：关掉的词库以前只有安卓自己恢复得了，恢复到 iPhone、鸿蒙就没有了；快速输入里关掉的自带表、条目的使用顺序，从 iPhone、鸿蒙的备份恢复后都不见了。现在恢复后词库还是关着的，自带的表该关的关着，顺序也在。0.7.3 及以前的版本恢复新的备份时会跳过这些，并说一声。
 
 ### Main changes
 
@@ -133,6 +134,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
 - HarmonyOS: the pictures of other keyboards' skins are read on import, so unencrypted Sogou skins can be imported; encrypted ones cannot, and the app says why (the same on iPhone).
+- Backups now carry dictionaries you turned off and quick input's switches. A dictionary turned off came back only from Android to Android, never on an iPhone or HarmonyOS; built-in quick input tables you had turned off, and the order your phrases were used in, were lost from a backup made on iPhone or HarmonyOS. After a restore the dictionary is there, still off, the tables that were off are off, and the order is kept. Versions up to 0.7.3 skip these in a new backup and say so.
 
 ---
 

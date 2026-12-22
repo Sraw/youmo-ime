@@ -4,7 +4,9 @@ use crate::checks::{PACK_LAYOUTS, THEME_FILES, THEME_XML, theme_of};
 use crate::data::{self, Favorite, InputMethods};
 use crate::disk;
 use crate::inspect::{Caps, Platform, Roots, SkipReason};
-use crate::items::{AUX_CODE, Dst, How, ItemKind, RootId, classify, entry_fits, never_restored, replaced};
+use crate::items::{
+    AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, classify, entry_fits, never_restored, replaced,
+};
 use crate::limits::{LEARNING, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
 use crate::paths::{ID_BYTES, Names, to_id, to_nfc, valid_id};
@@ -19,6 +21,7 @@ use std::thread;
 use std::time::Duration;
 use youmo_engine::english::blocks;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
+use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
 use youmo_settings::schema::{schema, theme_version};
 
 /// What the platform hands in, all else read from its roots.
@@ -307,7 +310,19 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
                 }
             }
             // none is no item, not an empty directory: whether that empties the next phone's is for `owns` to say
-            w.add(kind, Item { path, ..Item::default() }, files)?;
+            let mine = w.add(kind, Item { path, ..Item::default() }, files)?;
+            let mut off = Vec::new();
+            for t in BUILT_IN {
+                if is(&at.join(disable(t)), false)? {
+                    off.push(t);
+                }
+            }
+            let used = if mine && is(&at.join(USED), false)? { Some(settled(&at.join(USED))?) } else { None };
+            if mine || !off.is_empty() {
+                let used = used.map(|u| String::from_utf8_lossy(&u).into_owned());
+                let json = data::quick_phrase_state_json(&off, used.as_deref()).into_bytes();
+                w.bytes(ItemKind::QuickPhraseState, QUICK_PHRASE_STATE, None, json)?;
+            }
         }
     }
     if let Some(at) = kept_at(roots, ItemKind::AuxCode, AUX_CODE) {
