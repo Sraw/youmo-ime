@@ -19,7 +19,7 @@ object BarIcons {
         Keyboard, QuickPhrase, Handwriting, Close, OpenInFull, PuncActive, PuncInactive, FullwidthActive,
         FullwidthInactive, PredictionActive, PredictionInactive, Settings, Backspace, ArrowPrev, ArrowNext, VerticalAlignBottom,
         Search, Lock, LockOpen, WordHint, WordHintOff, NumberPad, CursorLeft, CursorRight, VolumeUp, VolumeOff,
-        Vibration, VibrationOff,
+        Vibration, VibrationOff, Translate,
     }
 
     data class Icon(val name: String, val fallback: Fallback)
@@ -63,7 +63,7 @@ object BarIcons {
     val LOCK = Icon("lock", Fallback.Lock)
     val LOCK_OPEN = Icon("lock-open", Fallback.LockOpen)
     val THEME = Icon("theme", Fallback.Palette)
-    val INPUT_METHOD_SETTINGS = Icon("input-method-settings", Fallback.Language)
+    val INPUT_METHOD_SETTINGS = Icon("input-method-settings", Fallback.Translate)
     val CHOOSE_KEYBOARD = Icon("choose-keyboard", Fallback.Dialpad)
     val QUICK_INPUT = Icon("quick-input", Fallback.QuickPhrase)
 
@@ -109,7 +109,7 @@ object BarIcons {
     val CANDIDATES_PREV = Icon("candidates-prev", Fallback.ArrowPrev)
     val CANDIDATES_NEXT = Icon("candidates-next", Fallback.ArrowNext)
 
-    /** The status panel's 虚拟键盘, the settings' 按键 page: no button of the bar's. */
+    /** 按键, its settings page. */
     val KEYBOARD_SETTINGS = Icon("keyboard-settings", Fallback.Keyboard)
 
     val APP_SETTINGS = Icon("app-settings", Fallback.Settings)
@@ -149,6 +149,7 @@ object BarIcons {
         ToolbarButton.KeySound -> KEY_SOUND
         ToolbarButton.Vibration -> VIBRATION
         ToolbarButton.Globe -> LANGUAGE
+        ToolbarButton.KeySettings -> KEYBOARD_SETTINGS
     }
 
     /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */

@@ -21,7 +21,7 @@ sealed class StatusAreaEntry(
     val named: BarIcons.Icon?,
     val available: Boolean = true,
 ) {
-    /** The bar's button it is or could be; null where no bar can have it. */
+    /** The bar's button it is; null where no bar can have it. */
     abstract val button: ToolbarButton?
 
     class Android(label: String, val type: Type, active: Boolean = false) :
@@ -42,7 +42,7 @@ sealed class StatusAreaEntry(
 
         override val button = when (type) {
             Type.InputMethod -> ToolbarButton.InputMethodSettings
-            Type.Keyboard -> null
+            Type.Keyboard -> ToolbarButton.KeySettings
             Type.ThemeList -> ToolbarButton.Theme
             Type.OneHandedToggle -> ToolbarButton.OneHanded
             Type.FloatingToggle -> ToolbarButton.Floating

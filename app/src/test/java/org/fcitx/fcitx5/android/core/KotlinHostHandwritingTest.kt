@@ -157,7 +157,7 @@ class KotlinHostHandwritingTest {
         internal.handwritingRetired.setValue(true)
         internal.handwritingOpen.setValue(false)
         // the user took 手写 off the bar since
-        val buttons = RustBarRules.toolbarStored(RustBarRules.toolbarConfig(""), "").split(',').filterNot { it.removePrefix("-") == ToolbarButton.Handwriting.key }.joinToString(",")
+        val buttons = "undo,redo,cursor_move,clipboard,globe,|,emoji,voice,hide"
         internal.toolbarButtons.setValue(buttons)
         try {
             start()
@@ -179,7 +179,7 @@ class KotlinHostHandwritingTest {
         zeroSixInstalled(first = true)
         internal.handwritingRetired.setValue(true)
         internal.handwritingOpen.setValue(false)
-        internal.toolbarButtons.setValue(RustBarRules.toolbarStored(RustBarRules.toolbarConfig(""), "").split(',').filterNot { it.removePrefix("-") == ToolbarButton.Handwriting.key }.joinToString(","))
+        internal.toolbarButtons.setValue("undo,redo,cursor_move,clipboard,globe,|,emoji,voice,hide")
         try {
             // an old prefs file has neither key
             rawPrefs().edit().remove(internal.handwritingRetired.key).remove(internal.toolbarButtons.key).commit()

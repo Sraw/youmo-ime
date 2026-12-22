@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.PopupMenu
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionsResponse
@@ -84,6 +85,8 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.learning.UndoChip
+import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
@@ -125,9 +128,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val toolbarButtons = prefs.internal.toolbarButtons
 
     private val toolbarExpandButton = prefs.internal.toolbarExpandButton
-
-    /** Where a held button goes: the bar's, and ⋯'s panel's (StatusAreaWindow). */
-    val buttonMenu by lazy { ToolbarButtonMenu(context, service, toolbarButtons, idleUi, ::menuShown) }
 
     private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
@@ -526,6 +526,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }
         ToolbarButton.InputMethodSettings -> { _ -> panelActions.inputMethodSettings() }
+        ToolbarButton.KeySettings -> { _ -> panelActions.keys() }
         ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(v) }
         // as a long press on 符: what is typed goes in first
         ToolbarButton.QuickPhrase -> { _ ->
@@ -553,11 +554,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     // where it is now: on the toolbar the menu of where it goes; pinned, 🌐's list and an arrow's repeat as before
     private fun setLongPress(button: ToolbarButton, made: ToolButton) {
-        val press = RustBarRules.toolbarPress(toolbarButtons.getValue(), button)
-        if (button == ToolbarButton.CursorLeft || button == ToolbarButton.CursorRight) made.repeatEnabled = !press.menu
+        val menu = RustBarRules.longPressIsMenu(toolbarButtons.getValue(), button)
+        if (button == ToolbarButton.CursorLeft || button == ToolbarButton.CursorRight) made.repeatEnabled = !menu
         made.setOnLongClickListener(
             when {
-                press.menu -> View.OnLongClickListener { v -> buttonMenu.show(button, press.choices, v, panelActions).let { true } }
+                menu -> View.OnLongClickListener { v -> showButtonMenu(button, v, panelActions) {}.let { true } }
                 button == ToolbarButton.Globe -> View.OnLongClickListener {
                     commonKeyActionListener.listener.onKeyAction(KeyAction.ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard)
                     true
@@ -567,17 +568,56 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         )
     }
 
-    // a screen reader has no swipe to open the toolbar by: the menu key stays for it
-    private fun menuShown() = toolbarExpandButton.getValue() ||
-        context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+    private fun room() = ToolbarConfig.Room(idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown(context), idleUi.reserved)
+
+    /**
+     * Where [button] may go; null, one no bar can have (an engine's own in ⋯'s panel): the settings page's way alone.
+     * [changed]: the bar arranged anew, by the undo too.
+     */
+    fun showButtonMenu(button: ToolbarButton?, anchor: View, actions: PanelActions, changed: () -> Unit) {
+        val popup = PopupMenu(context, anchor)
+        button?.let { RustBarRules.toolbarMenu(toolbarButtons.getValue(), it, room()) }?.let { menu ->
+            // worked out with every button on offer: one with a slot now for lack of another is on the toolbar all the same
+            val here = menu.here ?: ToolbarConfig.Place.Toolbar.takeIf { button !in overflow }
+            for ((place, fits) in menu.places) if (place != here) {
+                popup.menu.add(ToolbarPlaces.choice(context, place, fits)).setEnabled(fits).setOnMenuItemClickListener {
+                    choose(button, place, changed)
+                    true
+                }
+            }
+        }
+        popup.menu.add(R.string.toolbar_settings).setOnMenuItemClickListener {
+            AppUtil.launchMainToToolbar(context)
+            true
+        }
+        actions.show(popup)
+    }
+
+    // saved and laid out at once, said with its undo, which leaves a bar changed since alone
+    private fun choose(button: ToolbarButton, place: ToolbarConfig.Place, changed: () -> Unit) {
+        val before = toolbarButtons.getValue()
+        val moved = RustBarRules.toolbarMoved(before, button, place, room()) ?: return service.say(R.string.toolbar_drop_full)
+        toolbarButtons.setValue(moved.stored)
+        changed()
+        val undo = UndoChip.Undo({
+            if (toolbarButtons.getValue() == moved.stored) {
+                toolbarButtons.setValue(before)
+                changed()
+            }
+        })
+        service.say(ToolbarPlaces.said(context, button, place, moved.displaced), undo)
+    }
 
     private fun askNumberRow(asked: Boolean) {
         idle.askNumberRow(asked)
         evalIdleUiState(fromUser = true)
     }
 
-    /** ⋯'s panel offers them (StatusAreaWindow). */
-    val overflow: List<ToolbarButton> get() = idleUi.overflow
+    private val overflow: List<ToolbarButton> get() = idleUi.overflow
+
+    /** ⋯'s panel, in order: the toolbar's with no slot first. [entries]: the engine's toggles there are now. */
+    fun panel(entries: List<StatusEntry>): List<ToolbarButton> =
+        overflow + RustBarRules.toolbar(toolbarButtons.getValue(), situation(entries)).panel
 
     /** 手写 not where it does not write; greyed in ⋯'s panel as on the bar. */
     fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwritingOffered()
@@ -594,7 +634,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun press(button: ToolbarButton, anchor: View) = tap(button)(anchor)
 
     // the engine's toggle the button flips, where its status area has it
-    private fun statusEntry(button: ToolbarButton) = statusEntries.firstOrNull { it.name == PanelActions.action(button) }
+    private fun statusEntry(button: ToolbarButton, entries: List<StatusEntry> = statusEntries) =
+        entries.firstOrNull { it.name == PanelActions.action(button) }
 
     /** A key's shortcut (KeyShortcutRunner). */
     fun press(button: ToolbarButton) = tap(button)(view)
@@ -605,23 +646,24 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)
 
+    private fun situation(entries: List<StatusEntry>) = ToolbarConfig.Situation(
+        // nothing said out loud goes into a password
+        voice = !service.inPasswordField,
+        tradSimp = statusEntry(ToolbarButton.TradSimp, entries) != null,
+        oneHanded = panelActions.oneHandedOffered,
+        keyboards = panelActions.keyboardsOffered,
+        handwriting = handwritingOffered(),
+        wordHint = RustBarRules.wordHintOffered(im(), capabilities),
+        fullWidth = statusEntry(ToolbarButton.FullWidth, entries) != null,
+        punctuation = statusEntry(ToolbarButton.Punctuation, entries) != null,
+        numberRow = idle.offersNumberRow,
+        menuHidden = !menuShown(context),
+    )
+
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
-        val situation = ToolbarConfig.Situation(
-            // nothing said out loud goes into a password
-            voice = !service.inPasswordField,
-            tradSimp = statusEntry(ToolbarButton.TradSimp) != null,
-            oneHanded = panelActions.oneHandedOffered,
-            keyboards = panelActions.keyboardsOffered,
-            handwriting = handwritingOffered(),
-            wordHint = RustBarRules.wordHintOffered(im(), capabilities),
-            fullWidth = statusEntry(ToolbarButton.FullWidth) != null,
-            punctuation = statusEntry(ToolbarButton.Punctuation) != null,
-            numberRow = idle.offersNumberRow,
-            menuHidden = !menuShown(),
-        )
         val moreOnly = idleUi.moreOnly
-        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation))
+        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)))
         if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
         showToggles()
@@ -812,6 +854,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         fun candidatePaddingDp(): Int = RustBar.paddingDp(ThemeManager.prefs.candidateTextSize.getValue())
 
         fun buttonWidthDp(context: Context = appContext): Int = maxOf(heightDp(context), MIN_TOUCH_DP)
+
+        /** A screen reader has no swipe to open the toolbar by: the menu key stays for it. */
+        fun menuShown(context: Context): Boolean = AppPrefs.getInstance().internal.toolbarExpandButton.getValue() ||
+            context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
 
         /**
          * The keyboard's own row, as 搜狗's, so it covers nothing of the app; there whether or not a code is

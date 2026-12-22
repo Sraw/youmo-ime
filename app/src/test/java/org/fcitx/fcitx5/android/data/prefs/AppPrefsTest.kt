@@ -141,7 +141,7 @@ class AppPrefsTest {
         assertTrue(offered, offered.startsWith("undo,redo,cursor_move,clipboard,") && offered.endsWith(",|,emoji,handwriting,voice,hide"))
         assertEquals("0.6.0's", offered, start(zeroSix))
         assertEquals("0.6.0's restored after a start", offered, start(zeroSix, looked = true))
-        val beta = RustBarRules.toolbarStored(RustBarRules.toolbarConfig(zeroSix), "")
+        val beta = "undo,redo,cursor_move,clipboard,-handwriting,|,emoji,voice,hide"
         assertEquals("the first test build's", offered, start(beta))
         assertEquals("unticked on the toolbar since", beta, start(beta, looked = true))
         val off = offered.replace("handwriting", "-handwriting")

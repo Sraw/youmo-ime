@@ -9,12 +9,9 @@ import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -27,9 +24,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
-import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
-import org.fcitx.fcitx5.android.ui.common.drag
-import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,11 +93,11 @@ class ToolbarPinUatTest {
         prefs.set(toolbarButtons, "")
         h.start()
         expand()
-        val choices = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_remove, R.string.toolbar_settings).map(::s)
+        val choices = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_remove, R.string.toolbar_hide, R.string.toolbar_settings).map(::s)
         assertEquals(choices, hold(R.string.clipboard))
         h.menuPick(s(R.string.toolbar_pin_left))
         assertEquals(listOf(ToolbarButton.Clipboard), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
-        assertTrue(h.noticeTexts().toString(), s(R.string.toolbar_pinned_left) in h.noticeTexts())
+        said("剪贴板在左边了")
         // folded: right after the menu key, the right's as they were
         h.tap(h.described(s(R.string.hide_toolbar)))
         h.after(500)
@@ -118,22 +112,19 @@ class ToolbarPinUatTest {
         assertEquals(right, barButtons())
         toolbarButtons.setValue(pinned)
         h.relayout()
-        assertEquals("pinned: across, unpin, remove, settings",
-            listOf(R.string.toolbar_pin_right, R.string.toolbar_unpin, R.string.toolbar_remove, R.string.toolbar_settings).map(::s), hold(R.string.clipboard))
+        assertEquals("pinned: across, on the toolbar, off it, away, settings",
+            listOf(R.string.toolbar_pin_right, R.string.toolbar_show, R.string.toolbar_remove, R.string.toolbar_hide, R.string.toolbar_settings).map(::s), hold(R.string.clipboard))
     }
 
     @Test
     @Uat("TB-372")
-    fun aPinTheBarHasNoRoomForIsRefused() {
+    fun aPinTheBarHasNoRoomForIsGreyAndSaysSo() {
         prefs.set(toolbarButtons, "undo,redo,cursor_move,clipboard,globe,|,emoji,handwriting,voice,hide,|,theme,input_method_settings,key_sound")
         h.start()
         expand()
-        hold(R.string.undo)
-        h.menuPick(s(R.string.toolbar_pin_left))
-        val said = h.noticeTexts()
-        assertTrue(said.toString(), s(R.string.toolbar_too_narrow) in said)
-        assertEquals(listOf(ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.KeySound),
-            RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+        assertEquals(listOf("放到左边（满了）", "放到右边（满了）"), hold(R.string.undo).take(2))
+        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
+        assertEquals(listOf(false, false, true, true, true), (0 until menu.size()).map { menu.getItem(it).isEnabled })
     }
 
     private fun cell(label: Int): View {
@@ -159,58 +150,49 @@ class ToolbarPinUatTest {
 
     // ten slots: 🌐 is the toolbar's fifth and has none; the panel stays open over each choice
     @Test
-    @Uat("TB-381")
-    fun aLongPressInThePanelIsTheBarsMenu() {
+    @Uat("TB-381", "TB-392")
+    fun aLongPressInThePanelIsTheSameMenu() {
         prefs.set(toolbarButtons, "")
         h.start()
         expand()
         val more = ToolbarSpacingUatTest.openMore(h)
         assertEquals(s(R.string.toolbar_globe), more.first())
-        val onIt = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_remove, R.string.toolbar_settings).map(::s)
-        val offIt = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_show, R.string.toolbar_settings).map(::s)
-        assertEquals("not its list of input methods", onIt, holdCell(R.string.toolbar_globe))
-        for (own in listOf(R.string.input_method_options, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent)) {
-            assertEquals(s(own), offIt, holdCell(own))
+        val sides = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_show)
+        val inPanel = (sides + R.string.toolbar_hide + R.string.toolbar_settings).map(::s)
+        assertEquals("the toolbar's, with no slot", (sides + R.string.toolbar_remove + R.string.toolbar_hide + R.string.toolbar_settings).map(::s), holdCell(R.string.toolbar_globe))
+        for (own in listOf(R.string.input_method_options, R.string.virtual_keyboard, R.string.one_handed, R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent, R.string.theme)) {
+            assertEquals(s(own), inPanel, holdCell(own))
         }
-        assertEquals("no button of the bar's", listOf(s(R.string.toolbar_settings)), holdCell(R.string.virtual_keyboard))
-        assertEquals(offIt, holdCell(R.string.theme))
 
         h.menuPick(s(R.string.toolbar_show))
-        val instead = h.service.getString(R.string.toolbar_shown_instead, s(R.string.clipboard))
-        said(instead)
+        said("主题放进展开栏了，剪贴板挪到了面板")
         h.relayout()
-        assertEquals("the panel open still, the one it took the slot of in it", listOf(s(R.string.clipboard), s(R.string.toolbar_globe)), panel().take(2))
-        undo()
-        assertEquals(more, panel())
-
-        holdCell(R.string.toolbar_globe)
-        h.menuPick(s(R.string.toolbar_remove))
-        said(s(R.string.toolbar_removed))
-        h.relayout()
-        assertFalse(panel().toString(), s(R.string.toolbar_globe) in panel())
+        assertEquals("open still, whom it sent here first, itself gone", listOf(s(R.string.clipboard), s(R.string.toolbar_globe)), panel().take(2))
+        assertFalse(s(R.string.theme) in panel())
         undo()
         assertEquals(more, panel())
 
         holdCell(R.string.theme)
-        h.menuPick(s(R.string.toolbar_pin_left))
-        said(s(R.string.toolbar_pinned_left))
-        assertEquals(listOf(ToolbarButton.Theme), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+        h.menuPick(s(R.string.toolbar_hide))
+        said("主题藏起来了，在「工具栏按钮」设置里找回")
         h.relayout()
-        assertEquals("pinned, still in its own place here", s(R.string.toolbar_unpin), holdCell(R.string.theme)[1])
+        assertEquals(more - s(R.string.theme), panel())
+        undo()
+        assertEquals(more, panel())
     }
 
     @Test
-    @Uat("TB-381")
-    fun aPinFromThePanelTheBarHasNoRoomForIsRefused() {
-        val stored = "undo,redo,cursor_move,clipboard,globe,|,emoji,handwriting,voice,hide,|,floating,input_method_settings,key_sound"
-        prefs.set(toolbarButtons, stored)
+    @Uat("TB-392")
+    fun takenOffTheToolbarItIsInThePanel() {
+        prefs.set(toolbarButtons, "")
         h.start()
         expand()
-        ToolbarSpacingUatTest.openMore(h)
-        holdCell(R.string.theme)
-        h.menuPick(s(R.string.toolbar_pin_right))
-        said(s(R.string.toolbar_too_narrow))
-        assertEquals(stored, toolbarButtons.getValue())
+        hold(R.string.undo)
+        h.menuPick(s(R.string.toolbar_remove))
+        said("撤销在「⋯」面板里了")
+        h.relayout()
+        assertFalse(has(R.string.undo))
+        assertTrue(s(R.string.undo) in ToolbarSpacingUatTest.openMore(h))
     }
 
     @Test
@@ -220,10 +202,25 @@ class ToolbarPinUatTest {
         h.start()
         expand()
         ToolbarSpacingUatTest.openMore(h)
-        fun named(label: Int) = cell(label).createAccessibilityNodeInfo().actionList
-            .single { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK }.label?.toString()
-        assertEquals(s(R.string.toolbar_move), named(R.string.theme))
-        assertEquals(s(R.string.toolbar_settings), named(R.string.virtual_keyboard))
+        val named = cell(R.string.theme).createAccessibilityNodeInfo().actionList.single { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK }.label?.toString()
+        assertEquals(s(R.string.toolbar_move), named)
+    }
+
+    // what the bar and the panel showed before there was a choice: 0.7.3's strings
+    @Test
+    @Uat("TB-392")
+    fun afterTheUpdateThePanelIsAsItWas() {
+        val own = listOf(R.string.theme, R.string.input_method_options, R.string.virtual_keyboard)
+        for (stored in listOf("", "undo,redo,-quick_input,-theme,-floating,|,emoji,-voice,hide")) {
+            prefs.set(toolbarButtons, stored)
+            h.start()
+            expand()
+            val cells = ToolbarSpacingUatTest.openMore(h)
+            assertEquals(stored, own.map(::s), cells.filter { it in own.map(::s) })
+            assertFalse(stored, listOf(R.string.quick_phrases, R.string.move_cursor_left, R.string.toolbar_key_sound, R.string.toolbar_vibration, R.string.im_word_hint).any { s(it) in cells })
+            harness?.close()
+            harness = null
+        }
     }
 
     @Test
@@ -315,102 +312,5 @@ class ToolbarPinUatTest {
         assertTrue(has(R.string.hide_toolbar))
         command()
         assertTrue(has(R.string.expand_toolbar))
-    }
-
-    private fun DynamicListAdapter<ToolbarConfig.Item>.indexOf(button: ToolbarButton) =
-        entries.indexOfFirst { it is ToolbarConfig.Item.Button && it.button == button }
-
-    private fun page(st: SettingsHarness): DynamicListAdapter<ToolbarConfig.Item> {
-        st.open(SettingsRoute.ToolbarButtons)
-        val rows = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as ConcatAdapter
-        @Suppress("UNCHECKED_CAST")
-        return rows.adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
-    }
-
-    // an unticked one is the expanded toolbar's, wherever it was let go: shown where it is stored
-    @Test
-    @Uat("TB-42")
-    fun anUntickedButtonAtASideGoesBack() {
-        fun shownAsStored(button: ToolbarButton, change: DynamicListAdapter<ToolbarConfig.Item>.(Int) -> Unit) {
-            prefs.set(toolbarButtons, "")
-            SettingsHarness().use { st ->
-                val adapter = page(st)
-                adapter.change(adapter.indexOf(button))
-                st.idle()
-                assertEquals(RustBarRules.toolbarConfig(toolbarButtons.getValue()).items, adapter.entries)
-                val at = adapter.indexOf(button)
-                assertFalse("unticked", (adapter.entries[at] as ToolbarConfig.Item.Button).shown)
-                fun heading(place: ToolbarConfig.Place) = adapter.entries.indexOf(ToolbarConfig.Item.Section(place))
-                assertTrue("$at", at > heading(ToolbarConfig.Place.Toolbar) && at < heading(ToolbarConfig.Place.Right))
-            }
-        }
-        assertRows(
-            "unticked, dropped at the left" to {
-                shownAsStored(ToolbarButton.Theme) { drag(it, entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Left)) + 1) }
-            },
-            "unticked, dropped at the right" to {
-                shownAsStored(ToolbarButton.Theme) { drag(it, entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))) }
-            },
-            "pinned at the right, then unticked" to {
-                shownAsStored(ToolbarButton.Emoji) { updateItem(it, (entries[it] as ToolbarConfig.Item.Button).copy(shown = false)) }
-            },
-        )
-    }
-
-    // another app's keyboard, the page open behind it or beside it in a split screen
-    @Test
-    @Uat("TB-42")
-    fun aPinMadeOnTheKeyboardWithThePageOpenIsKept() {
-        fun kept(act: DynamicListAdapter<ToolbarConfig.Item>.(SettingsHarness, pin: () -> Unit) -> Unit) {
-            prefs.set(toolbarButtons, "")
-            SettingsHarness().use { st ->
-                val adapter = page(st)
-                adapter.act(st) {
-                    toolbarButtons.setValue(RustBarRules.toolbarEdited(toolbarButtons.getValue(), ToolbarButton.Clipboard, ToolbarConfig.Choice.PinLeft, 1080, 110, true)!!)
-                }
-                st.idle()
-                assertEquals(listOf(ToolbarButton.Clipboard), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
-                assertEquals(RustBarRules.toolbarConfig(toolbarButtons.getValue()).items, adapter.entries)
-            }
-        }
-        assertRows(
-            "the page come back to" to { kept { st, pin -> st.leaveAndReturn(pin) } },
-            "another button moved" to {
-                kept { _, pin ->
-                    pin()
-                    drag(indexOf(ToolbarButton.Undo), indexOf(ToolbarButton.Redo))
-                    assertEquals(indexOf(ToolbarButton.Redo) + 1, indexOf(ToolbarButton.Undo))
-                }
-            },
-            "another moved under where the pinned one was" to {
-                kept { _, pin ->
-                    pin()
-                    drag(indexOf(ToolbarButton.Undo), indexOf(ToolbarButton.Clipboard))
-                    assertEquals(indexOf(ToolbarButton.CursorMove) + 1, indexOf(ToolbarButton.Undo))
-                }
-            },
-            "another unticked" to {
-                kept { _, pin ->
-                    pin()
-                    val undo = indexOf(ToolbarButton.Undo)
-                    updateItem(undo, (entries[undo] as ToolbarConfig.Item.Button).copy(shown = false))
-                    assertFalse((entries[indexOf(ToolbarButton.Undo)] as ToolbarConfig.Item.Button).shown)
-                }
-            },
-        )
-    }
-
-    @Test
-    @Uat("TB-42")
-    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
-    fun inLandscapeTheToolbarButtonsPageScrollsToItsButtons() {
-        SettingsHarness().use { st ->
-            st.open(SettingsRoute.ToolbarButtons)
-            val list = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first()
-            val buttons = (list.adapter as ConcatAdapter).adapters.single { it is DynamicListAdapter<*> }
-            list.scrollToPosition(buttons.itemCount)
-            st.idle()
-            assertTrue((0 until list.childCount).count { list.getChildViewHolder(list.getChildAt(it)).bindingAdapter === buttons } > 2)
-        }
     }
 }

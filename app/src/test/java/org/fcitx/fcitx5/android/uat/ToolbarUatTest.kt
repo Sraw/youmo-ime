@@ -6,12 +6,9 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.Intent
 import android.view.View
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
@@ -28,12 +25,11 @@ import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
-import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
-import org.fcitx.fcitx5.android.ui.common.drag
 import org.fcitx.fcitx5.android.ui.main.ClipboardEditActivity
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.ToolbarButtonsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.ToolbarEditor
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -584,80 +580,29 @@ class ToolbarUatTest {
 
     private val everywhere = ToolbarConfig.Situation(voice = true, tradSimp = false, oneHanded = true, keyboards = true)
 
-    private fun DynamicListAdapter<ToolbarConfig.Item>.indexOf(button: ToolbarButton) =
-        entries.indexOfFirst { it is ToolbarConfig.Item.Button && it.button == button }
-
-    private fun page(st: SettingsHarness): DynamicListAdapter<ToolbarConfig.Item> {
-        st.open(SettingsRoute.ToolbarButtons)
-        val rows = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as ConcatAdapter
-        @Suppress("UNCHECKED_CAST")
-        return rows.adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
-    }
-
-    // the whole list on the screen at once, none scrolled out of reach
     @Test
     @Uat("TB-42", "TB-68")
-    @Config(qualifiers = "+h2000dp")
     fun theToolbarButtonsPageSetsTheBar() {
         prefs.set(toolbarButtons, "")
         SettingsHarness().use { st ->
-            val adapter = page(st)
-            val list = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first()
-            fun row(name: String): View = KeyboardHarness.all(list).first { it is TextView && it.text.toString() == name }.parent as View
-            fun check(name: String) {
-                KeyboardHarness.all(row(name)).filterIsInstance<CheckBox>().first { it.isShown }.performClick()
-                st.idle()
-            }
-            assertTrue(st.texts().containsAll(listOf(st.s(R.string.undo), st.s(R.string.theme)) + listOf(R.string.toolbar_section_left, R.string.toolbar_section_toolbar, R.string.toolbar_section_right).map(st::s)))
-            assertFalse(st.texts().contains(st.s(R.string.status_area)))
-            check(st.s(R.string.undo))
-            check(st.s(R.string.theme))
-            check(st.s(R.string.quick_phrases))
-            val divider = adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))
-            adapter.drag(adapter.indexOf(ToolbarButton.Theme), divider)
-            st.idle()
+            st.open(SettingsRoute.ToolbarButtons)
+            val page = st.page as ToolbarButtonsFragment
+            page.dropped(ToolbarButton.Undo, ToolbarEditor.Over.Panel)
+            page.dropped(ToolbarButton.Theme, ToolbarEditor.Over.Bar(open = false, x = 0.55f))
+            page.dropped(ToolbarButton.QuickPhrase, ToolbarEditor.Over.Bar(open = true, x = 0.45f))
         }
-        assertEquals(
-            ToolbarConfig.Layout(
-                listOf(ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard, ToolbarButton.Globe, ToolbarButton.QuickPhrase, ToolbarButton.More),
-                listOf(ToolbarButton.Theme, ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide)
-            ),
-            RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
-        )
+        val layout = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
+        assertEquals(listOf(ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.QuickPhrase, ToolbarButton.Clipboard, ToolbarButton.Globe, ToolbarButton.More), layout.toolbar)
+        assertEquals(listOf(ToolbarButton.Theme, ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide), layout.pinned)
         h.start()
         val pinned = listOf(R.string.theme, R.string.a11y_key_emoji, R.string.handwriting, R.string.voice_input, R.string.hide_keyboard)
         assertEquals(pinned.map(::s), barButtons())
         expand()
-        assertEquals((listOf(R.string.redo, R.string.text_editing, R.string.clipboard, R.string.status_area) + pinned).map(::s), barButtons())
-        // the globe, put in for a bar arranged before it, and 快速输入 have no room: ⋯'s first, in order
-        assertEquals(listOf(R.string.toolbar_globe, R.string.quick_phrases).map(::s), ToolbarSpacingUatTest.openMore(h).take(2))
-    }
-
-    @Test
-    @Uat("TB-42")
-    fun theToolbarButtonsPageResetsAndKeepsTheVoice() {
-        prefs.set(toolbarButtons, "undo,|,voice,emoji,hide")
-        SettingsHarness().use { st ->
-            val adapter = page(st)
-            assertTrue(adapter.entries.any { it is ToolbarConfig.Item.Button && it.button == ToolbarButton.Voice })
-            val emoji = adapter.indexOf(ToolbarButton.Emoji)
-            adapter.drag(emoji, emoji + 1)
-            st.idle()
-            val pinned = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).pinned
-            assertEquals(listOf(ToolbarButton.Voice, ToolbarButton.Hide, ToolbarButton.Emoji), pinned)
-            (st.page as ToolbarButtonsFragment).reset()
-            st.idle()
-            for (b in listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Hide)) {
-                adapter.drag(adapter.indexOf(b), adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right)))
-                st.idle()
-            }
-            val moved = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
-            assertEquals(listOf(ToolbarButton.Voice), moved.pinned)
-            (st.page as ToolbarButtonsFragment).reset()
-            st.idle()
-            assertEquals("", toolbarButtons.getValue())
-            assertEquals(RustBarRules.toolbarConfig("").items, adapter.entries)
-        }
+        assertEquals((listOf(R.string.redo, R.string.text_editing, R.string.quick_phrases, R.string.status_area) + pinned).map(::s), barButtons())
+        // no room for these two: ⋯'s first, in order
+        val panel = ToolbarSpacingUatTest.openMore(h)
+        assertEquals(listOf(R.string.clipboard, R.string.toolbar_globe).map(::s), panel.take(2))
+        assertEquals("put there by the user, last of the bar's", s(R.string.undo), panel.last())
     }
 
     @Test

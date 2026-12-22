@@ -144,6 +144,10 @@
         <item>顶栏</item>
         <item>单词提示</item>
         <item>单字母</item>
+        <item>隐藏按钮</item>
+        <item>找回按钮</item>
+        <item>更多面板</item>
+        <item>拖动按钮</item>
     </string-array>
     <string-array name="kw_candidate_size">
         <item>字太小</item>

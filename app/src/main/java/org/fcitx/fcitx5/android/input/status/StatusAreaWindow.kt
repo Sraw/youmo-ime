@@ -72,23 +72,6 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     // one told while the panel's own read was on its way is the newer
     private var statusesTold = 0
 
-    private val staticEntries by lazy {
-        arrayOf(
-            StatusAreaEntry.Android(
-                context.getString(R.string.theme),
-                ThemeList
-            ),
-            StatusAreaEntry.Android(
-                context.getString(R.string.input_method_options),
-                InputMethod
-            ),
-            StatusAreaEntry.Android(
-                context.getString(R.string.virtual_keyboard),
-                Keyboard
-            )
-        )
-    }
-
     private val actions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
     private val adapter: StatusAreaAdapter by lazy {
@@ -117,7 +100,8 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
                 }
             }
 
-            override fun onItemLongClick(view: View, entry: StatusAreaEntry) = bar.buttonMenu.showPanels(entry.button, view, actions) { show(hostEntries) }
+            override fun onItemLongClick(view: View, entry: StatusAreaEntry) =
+                bar.showButtonMenu(entry.button, view, actions) { show(hostEntries) }
 
             override val theme = this@StatusAreaWindow.theme
         }
@@ -155,47 +139,35 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
 
     private fun show(entries: List<StatusEntry>) {
         hostEntries = entries
-        val floating = actions.floating
-        val oneHanded = if (!actions.oneHandedOffered) emptyArray() else arrayOf(
-            StatusAreaEntry.Android(
-                context.getString(R.string.one_handed),
-                OneHandedToggle,
-                active = actions.oneHanded
-            )
-        )
-        val keyboards = if (!actions.keyboardsOffered) emptyArray() else arrayOf(
-            StatusAreaEntry.Android(context.getString(R.string.status_keyboard), KeyboardChoice)
-        )
-        // the toolbar's with no slot on the bar, first, in its order (none scrolled); the panel's own already below
-        val overflow = bar.overflow.filter { it !in PanelActions.OWN }.map {
-            val label = context.getString(ToolbarButtonLooks.of(it).label)
-            val available = bar.available(it)
-            // greyed and said so, as on the bar
-            val said = if (available || it != ToolbarButton.Handwriting) label else context.getString(R.string.handwriting_unavailable, label)
-            StatusAreaEntry.Bar(it, said, active = bar.lit(it), available = available)
+        // an engine's own no bar can have (unikey's): always here, last
+        val others = entries.filter { e -> ToolbarButton.entries.none { PanelActions.action(it) == e.name } }
+        adapter.entries = (bar.panel(entries).mapNotNull(::entryOf) + others.map { StatusAreaEntry.fromEntry(context, it) }).toTypedArray()
+    }
+
+    private fun entryOf(button: ToolbarButton): StatusAreaEntry? {
+        PanelActions.action(button)?.let { name ->
+            return hostEntries.firstOrNull { it.name == name }?.let { StatusAreaEntry.fromEntry(context, it) }
         }
-        adapter.entries = arrayOf(
-            *overflow.toTypedArray(),
-            *staticEntries,
-            *keyboards,
-            *oneHanded,
-            StatusAreaEntry.Android(
-                context.getString(R.string.floating_keyboard),
-                FloatingToggle,
-                active = floating
-            ),
+        val label = context.getString(ToolbarButtonLooks.of(button).label)
+        return when (button) {
+            ToolbarButton.Theme -> StatusAreaEntry.Android(label, ThemeList)
+            ToolbarButton.InputMethodSettings -> StatusAreaEntry.Android(label, InputMethod)
+            ToolbarButton.KeySettings -> StatusAreaEntry.Android(label, Keyboard)
+            ToolbarButton.Keyboard -> StatusAreaEntry.Android(label, KeyboardChoice)
+            ToolbarButton.OneHanded -> StatusAreaEntry.Android(label, OneHandedToggle, active = actions.oneHanded)
+            ToolbarButton.Floating -> StatusAreaEntry.Android(label, FloatingToggle, active = actions.floating)
             // off, shown lit: the keyboard is not as the user left it
-            StatusAreaEntry.Android(
-                context.getString(if (actions.habitsOn) R.string.learning_habits_off else R.string.learning_habits_on),
-                HabitsToggle,
-                active = !actions.habitsOn
-            ),
-            StatusAreaEntry.Android(
-                context.getString(R.string.learning_clear_recent),
-                ClearRecent
-            ),
-            *Array(entries.size) { StatusAreaEntry.fromEntry(context, entries[it]) }
-        )
+            ToolbarButton.Habits -> StatusAreaEntry.Android(
+                if (actions.habitsOn) label else context.getString(R.string.learning_habits_on), HabitsToggle, active = !actions.habitsOn,
+            )
+            ToolbarButton.ClearRecent -> StatusAreaEntry.Android(label, ClearRecent)
+            else -> {
+                val available = bar.available(button)
+                // greyed and said so, as on the bar
+                val said = if (available || button != ToolbarButton.Handwriting) label else context.getString(R.string.handwriting_unavailable, label)
+                StatusAreaEntry.Bar(button, said, active = bar.lit(button), available = available)
+            }
+        }
     }
 
     override fun onCreateView() = view
