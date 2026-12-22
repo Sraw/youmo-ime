@@ -166,6 +166,7 @@ class Keyboard {
   readonly own: Process;
   readonly mail: Mailbox;
   settings: Settings = new Settings();
+  typing: boolean = false;
   doors: Doors;
   settler: Settler;
   private readonly did: string[];
@@ -184,6 +185,7 @@ class Keyboard {
   private settlerOf(doors: Doors): Settler {
     const host: SettleHost = {
       live: () => this.doors === doors,
+      idle: () => !this.typing,
       settings: () => this.settings,
       dropTyped: () => {
         this.did.push('typed dropped');
@@ -718,13 +720,36 @@ export default function settleTest() {
       k.doors.fullDisk = true;
       k.field();
       await written();
-      expect(p.did.join()).assertEqual('add 新,typed dropped,reopened');
+      expect(p.did.join()).assertEqual('add 新,reopened');
       const s = p.app.read();
       expect(opsMissed(opsOf(s.wordOps), s.wordsDone, s.wordResults).join()).assertEqual('「新」没全存下：腾出空间，再试一次');
       k.doors.fullDisk = true;
       k.field();
       await written();
-      expect(p.did.join()).assertEqual('add 新,typed dropped,reopened');
+      expect(p.did.join()).assertEqual('add 新,reopened');
+    });
+
+    it('the_engine_is_opened_anew_only_once_nothing_is_being_typed', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      p.add('新');
+      k.doors.fullDisk = true;
+      k.typing = true;
+      k.field();
+      await written();
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('add 新');
+      k.typing = false;
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('add 新,reopened');
+      expect(p.listed()).assertEqual('add 新,reopened');
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('add 新,reopened');
     });
 
     it('common_words_reach_the_engine_and_those_that_do_not_read_stay_as_they_were', 0, async () => {

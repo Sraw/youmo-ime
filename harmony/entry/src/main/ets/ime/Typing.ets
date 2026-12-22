@@ -602,6 +602,7 @@ export class Typing {
   private static settlerOf(engine: Engine): Settler {
     const host: SettleHost = {
       live: () => Typing.engine === engine,
+      idle: () => Typing.idle(),
       settings: () => Typing.settings,
       dropTyped: () => Typing.clear(),
       reopen: () => {
