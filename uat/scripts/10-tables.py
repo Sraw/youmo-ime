@@ -3,7 +3,7 @@ follows its case's 前提/操作/预期."""
 import statistics
 import time
 
-from uat import (Blocked, add_im, block_candidate, case, check, gear, home, script)
+from uat import (Blocked, add_im, block_candidate, case, check, gear, home, reset, script)
 
 
 def word(c):
@@ -577,15 +577,18 @@ def tbl126(d):
 
 @case("TBL-122", base="B0-笔画", mutates="learn", visual=True)
 def tbl122(d):
-    words_ready(d)
     whole = ["丨乛一", "丨一一", "丨乛丨", "丶丶乛", "丨乛一", "丿乛乛"]
     known = split_keys(whole)
     wild = split_keys(whole[:1]) + ["分词", "丨", "通配", "一", "分词"] + split_keys(whole[2:])
     for keys, what in ((known, "每个字三笔"), (known + ["分词"], "最后多按一下 分词"), (wild, "上 的第二笔 通配")):
+        # what one put in teaches the next
+        if keys is not known:
+            reset(d, "B0-笔画", "text")
+        words_ready(d)
         stroke_keys(d, keys)
         cs = words(d.cands())
-        d.shot("kb", f"晚上回家吃饭 {what}：整句第一，前三个里有「晚上」")
-        check(cs[0] == "晚上回家吃饭" and "晚上" in cs[:3], f"{what} 的候选 {cs[:8]}")
+        d.shot("kb", f"晚上回家吃饭 {what}：整句第一，「晚上」第二")
+        check(cs[:2] == ["晚上回家吃饭", "晚上"], f"{what} 的候选 {cs[:8]}")
         d.space()
         d.expect_field("晚上回家吃饭")
         d.clear()

@@ -1330,10 +1330,10 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   ahead of the dictionary's (`OWN_FIRST`), the
   rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then sentences (`sentence.rs`,
   where the dictionary found fewer than `MAX_FOUND`), 10 at most: for every run of parts the words that fit it (the user's own, then the
-  dictionary's 64 likeliest of the 3 000 looked at; a part alone its 48 likeliest characters), joined in a beam of 48 by the word model after the text before; a
+  dictionary's 64 likeliest of the 3 000 looked at, of all of 5 characters and more; a part alone its 48 likeliest characters), joined in a beam of 48 by the word model after the text before; a
   character written in just its part's strokes counts `WHOLE` more, a coarse word `CoarseWords::PENALTY`. The runs and beams of the parts before the last are kept from key to
-  key (`Spans`, let go as the user's words or the text before change), so a key makes those ending in the last part alone; the counts bound it, no clock. The tier's sentence model picks
-  the first of them (`reranker`, as a table's) where the sentence leads. None of two parts where one starts with `*`. An empty last part: the sentences are of those before it. A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
+  key (`Spans`, let go as the user's words or the text before change), so a key makes those ending in the last part alone; the counts bound it, no clock. No tier's sentence model picks among them: the
+  small one was right at three strokes a character one time in a hundred more, written out less often, for slower keys. None of two parts where one starts with `*`. An empty last part: the sentences are of those before it. A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
   strokes or more, none with `*`), not already among the typed or the user's words, goes second (`WHOLE_PLACES[0]`), as such a character is among
   characters (of 5 parts and more after the first page's words: seldom a word); the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
   them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
@@ -1341,11 +1341,14 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
   Of three parts and more, words of the first ones stand between (`first_words`: those the best sentences begin with, then by the word model and `LONGER` a character), `Found.partial` the parts
   a candidate takes. The order after what the lists above have (`FIRST_FEW`): a sentence, 3 such words, 2 characters, then the rest of each (3, 2 and 2 of up to 4 parts); with fewer than
-  `TOLD` (2.5) strokes a part on average the words and characters go before the sentences. By `youmo-eval stroke-sentences` over the chat set, the sentence is
-  first 26 % of the time at 3 strokes a character, 47 % at 4 and 94 % written out; at 2, put first, it would be 6 %, its first word on a page of seven 46 %.
-- **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
-  the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
-  that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
+  `TOLD` (2.3) strokes a finished part on average (all but the last, or the order would turn as it is typed) the words and characters go before the sentences. Of three parts and more
+  with that few, where the best sentence is likelier than the best one word by more than `APART` (2, in the word model's log probability), the 3 words and a sentence go before the dictionary's
+  words of all the parts, after the user's and what was used or pinned here. As 分词 is pressed the first `LEFT_FIRST` (4) of what the parts were stay first, longer words after. By `youmo-eval stroke-sentences` over the chat set, the sentence is
+  first 26 % of the time at 3 strokes a character, 47 % at 4 and 94 % written out; at 2, put first, it would be 7 %, its first word on a page of seven 46 %.
+- **After.** 联想 as a table's (`Predictions`). A word typed with 分词 that the dictionary lacks is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too: 2–4 Chinese characters
+  picked whole or part by part, up to 12 part by part, none of the parts a sentence of 5 or more. Such a sentence put in whole is a commit of its words (`TextWords::boundaries`), as in pinyin; what a key put in after picks is no part of the word where that is
+  longer than 4, and the word then is a commit of its own, not undone with the last. A key, 0 or a panel's symbol puts in the first candidate that reads all the parts (`StrokeSession::whole`), unlearned where it is not the first; part by part only where none does. The word is undone with
+  its commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
   `Forget`'s last byte, always written): a dictionary's or a recalled word has its uses gone, and is learned again. 0.7.3's `Forget` ends before that
   byte (`ForgetUnsaid`): `LearnState::apply` buries only what was the user's own then (`mine` or an import), not a word a table
   keeps (0.7.3 left it there), nor a hand-added word the record has not as theirs: the list it stood in is a file of its own, so the log does not tell

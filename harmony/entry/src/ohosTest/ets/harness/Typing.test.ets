@@ -405,9 +405,19 @@ export default function typingHarnessTest() {
       harnessCase('TypingHarness/aTapOnStrokesPickedGoesBackToThemAndBackspaceTakesThemBack', async () => {
         const h = await KeyboardHarness.typing(new FakeField(),
           new Map<string, preferences.ValueType>([['input_methods', '["engine-stroke"]']]));
-        for (const c of "sz'sh'sz") {
-          Typing.key(c);
-          h.settle();
+        // the words are read off the main thread: strokes typed before them list characters alone, not listed again
+        for (let tries = 0; tries < 50 && !Typing.shown.candidates.includes('晚上'); tries++) {
+          while (Typing.shown.code !== '') {
+            h.tap('backspace');
+            h.settle();
+          }
+          await new Promise<void>((done: () => void) => {
+            setTimeout(done, 100);
+          });
+          for (const c of "sz'sh'sz") {
+            Typing.key(c);
+            h.settle();
+          }
         }
         Typing.codeCursorTo(1);
         h.settle();

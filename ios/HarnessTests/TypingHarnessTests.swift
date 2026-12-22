@@ -575,8 +575,13 @@ final class TypingHarnessTests: HarnessCase {
     // @Uat("TBL-126")
     func testStrokeCodeRow() throws {
         try launch(methods: "engine-stroke", key: "key-reset")
-        for k in ["s", "z", "split", "s", "h", "split", "s", "z"] { app.buttons["key-\(k)"].tap() }
-        XCTAssertTrue(candidate("晚上").waitForExistence(timeout: 5), app.debugDescription)
+        // the words are read off the main thread: strokes typed before them list characters alone, not listed again
+        let listed = h.until {
+            app.buttons["key-reset"].tap()
+            for k in ["s", "z", "split", "s", "h", "split", "s", "z"] { app.buttons["key-\(k)"].tap() }
+            return candidate("晚上").exists
+        }
+        XCTAssertTrue(listed, app.debugDescription)
         func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
         let b = try XCTUnwrap(bar(in: h.controller.view))
         b.tapCode(atX: 0)

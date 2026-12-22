@@ -193,20 +193,20 @@ impl<'d, S: Session> InkOver<'d, S> {
     // [first] picked, then the first of what each pick leaves, till one takes nothing
     fn put_all(&mut self, first: &Action) -> Snapshot {
         self.unfilter();
+        self.session.unseen(true);
         let mut put = self.inner_apply(first);
         let mut picks = 1;
         while self.typing() && picks < MAX_PICKS {
             self.unfilter();
             let before = self.inner.as_ref().map(|s| s.preedit.clone());
-            self.session.unseen(true);
             let next = self.inner_apply(&Action::Pick(0));
-            self.session.unseen(false);
             put = then(&put, next);
             picks += 1;
             if self.inner.as_ref().map(|s| s.preedit.clone()) == before {
                 break;
             }
         }
+        self.session.unseen(false);
         put
     }
 

@@ -377,16 +377,59 @@ fn parts_put_in_from_a_list_never_shown_are_no_word_of_the_users() {
 fn five_parts_put_in_at_once_are_no_word_of_the_users() {
     nihao_ni(&Disk::new()).run(|e| {
         e.reset(STROKE);
-        // too few strokes for the sentence to go first: the first characters are put in one after another, unseen
+        // too few strokes for the sentence to go first: it goes in from further down
         e.keys(STROKE, "zp'hs'zp'hs'zp");
         assert_eq!(e.listed(STROKE), ["好", "好拟好拟好"]);
         assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
         assert!(learned(e).is_empty(), "{:?}", learned(e));
-        // the sentence, seen, is as any word typed split
+        // first and seen, it is still the finder's
         e.keys(STROKE, "zphz'hshn'zphz'hshn'zphz");
         assert_eq!(e.listed(STROKE), ["好拟好拟好", "好"]);
         assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
-        assert_eq!(learned(e), ["好拟好拟好"]);
+        assert!(learned(e).is_empty(), "{:?}", learned(e));
+        assert_eq!(e.afresh(STROKE, "zp'hs'zp'hs'zp")[0], "好", "nor recalled at fewer strokes");
+    });
+}
+
+// 回家吃饭 and 呆头呆脑, whose characters start alike, the second as likely as [idiom]
+fn going_home(idiom: f32) -> World {
+    let orders = [("回", "shsh"), ("呆", "shhs"), ("家", "npzh"), ("头", "npnh"), ("吃", "shzp"), ("饭", "pzhp")];
+    let orders = [&orders[..], &[("脑", "pzsh"), ("去", "hshz")]].concat();
+    let data = orders.iter().fold(Pinyin::new(), |data, (c, _)| data.word(c, -7.0, "jia"));
+    let data = data.word("回家", -2.0, "jia jia").word("吃饭", -2.0, "jia jia").word("回家去", -2.5, "jia jia jia");
+    let mut w = World::of(data.word("呆头呆脑", idiom, "jia jia jia jia"));
+    w.put(files::STROKE_DATA, strokes(&orders));
+    w
+}
+
+// @Uat("TBL-121")
+#[test]
+fn the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than() {
+    let keys = "sh'np'sh'pz";
+    going_home(-9.0).run(|e| {
+        assert_eq!(e.afresh(STROKE, keys)[..3], ["回家", "回家吃饭", "呆头呆脑"]);
+        // by a key after it, and by a symbol of a panel
+        assert_eq!(text(&e.press(STROKE, event::HARD_CHAR, ',' as i32).commit), "回家吃饭");
+        e.keys(STROKE, keys);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "回家吃饭");
+        // one picked here before stays in front
+        e.keys(STROKE, keys);
+        e.pick(STROKE, "呆头呆脑");
+        assert_eq!(e.afresh(STROKE, keys)[..2], ["呆头呆脑", "回家"]);
+    });
+    going_home(-5.0).run(|e| assert_eq!(e.afresh(STROKE, keys)[..2], ["呆头呆脑", "回家"], "nearly as likely"));
+}
+
+// @Uat("TBL-121")
+#[test]
+fn a_split_after_a_word_leaves_it_first() {
+    going_home(-9.0).run(|e| {
+        for keys in ["sh'np'", "shsh'npzh'"] {
+            let before = e.afresh(STROKE, &keys[..keys.len() - 1]);
+            let after = e.afresh(STROKE, keys);
+            assert_eq!((&before[0][..], &after[0][..]), ("回家", "回家"), "{keys}");
+            assert!(after.contains(&"回家去".into()), "{keys}: {after:?}");
+        }
     });
 }
 

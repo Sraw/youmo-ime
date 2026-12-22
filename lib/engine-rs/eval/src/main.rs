@@ -413,9 +413,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "stroke-sentences",
-        usage: "<pinyin.data> <stroke.data> <set.tsv>... [--strokes 1,2,3,4,all] [--limit <n>] [--page <n>] [--tier low|medium|high --models <dir>] [--misses <out.tsv>]",
+        usage: "<pinyin.data> <stroke.data> <set.tsv>... [--strokes 1,2,3,4,all] [--limit <n>] [--page <n>] [--misses <out.tsv>]",
         operands: (3, usize::MAX),
-        options: "strokes limit page tier models misses",
+        options: "strokes limit page misses",
         run: stroke_sentences::command,
     },
     Command {

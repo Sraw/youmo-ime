@@ -561,7 +561,7 @@
 - **前提**：B0-笔画。空框；用户词库「自动学到的词」里没有「好拟」。
 - **操作**：打 乛丿一乛丨一 分词 ＊ 丨一乛丿丶（候选只有「好」这类单字），不选，从符号面板点一个 ★；看「自动学到的词」。清空，再打一遍，先点「好」，看到「拟」后从符号面板点 ★。
 - **预期**：两遍框里都是「好」加第二个字再加 ★。第一遍不学成词；第二遍（第二个字的候选看见过）学成「好拟」。
-- **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+- **JVM**：Rust `parts_put_in_from_a_list_never_shown_are_no_word_of_the_users`。
 
 ### TBL-118 [P1] 五笔拼音：带 z 的拼音不当万能键，选过的往前排
 - **前提**：B0-五笔拼音。空框；没学过东西。
@@ -589,9 +589,21 @@
 
 ### TBL-122 [P1] 笔画分词打一句话：每个字三笔，整句排第一
 - **前提**：B0-笔画。空框。
-- **操作**：打「晚上回家吃饭」每个字的头三笔：丨乛一 分词 丨一一 分词 丨乛丨 分词 丶丶乛 分词 丨乛一 分词 丿乛乛，看第一页，点空格。再打一遍，最后多按一下 分词，点空格。第三遍「上」的第二笔用 通配。
-- **预期**：三遍第一个候选都是「晚上回家吃饭」，前三个里有「晚上」（没打过这句时第二个），往后还有单字；空格上屏整句，编码栏空。打字跟手，按键不卡。
+- **操作**：打「晚上回家吃饭」每个字的头三笔：丨乛一 分词 丨一一 分词 丨乛丨 分词 丶丶乛 分词 丨乛一 分词 丿乛乛，看第一页，点空格。清掉 App 数据（文字包留着），再打一遍，最后多按一下 分词，点空格。再清掉，第三遍「上」的第二笔用 通配。
+- **预期**：三遍第一个候选都是「晚上回家吃饭」，第二个是「晚上」，往后还有单字；空格上屏整句，编码栏空。打字跟手，按键不卡。
 - **JVM**：`StrokeInputUatTest.aSentenceOfThreeStrokesACharacterGoesFirst`（:lib:ime-eval:uatTest，真数据）、Rust `five_parts_and_more_make_a_sentence_first_where_enough_strokes_tell`、`a_split_just_pressed_lists_what_the_parts_before_it_are`、`a_wildcard_stands_for_a_stroke_in_words_and_sentences_of_the_parts`；设备上照跑。
+
+### TBL-123 [P1] 笔画分词打一句话：整句一下上屏不算你的词，一段段选的算
+- **前提**：B0-笔画。空框，没学过东西。
+- **操作**：打「晚上回家吃饭」每个字的头三笔，点空格上屏第一个「晚上回家吃饭」。清空，打每个字的头两笔，看第一个候选；依次点「晚上」「回家」「吃饭」。清空，再打每个字的头两笔。
+- **预期**：整句上屏以后，打两笔第一个还是「晚上」。一段段选过以后，打两笔第一个是「晚上回家吃饭」。
+- **JVM**：`StrokeInputUatTest.aSentencePutInWholeIsNoWordOfTheUsersOnePickedInPiecesIs`（:lib:ime-eval:uatTest，真数据）、Rust `a_sentence_of_five_characters_is_the_users_only_as_picked_in_pieces`、`five_parts_put_in_at_once_are_no_word_of_the_users`。
+
+### TBL-124 [P1] 笔画分词打一句话：打标点、0、符号，上屏的是读完所有字的那一个
+- **前提**：B0-笔画。空框，没学过东西。
+- **操作**：打「晚上回家吃饭」每个字的头两笔（第一个是「晚上」），看往后第一个六个字的候选，点 ，。清空，再打一遍，点 **0**；清空，再打一遍，从符号面板点 ★。
+- **预期**：三遍上屏的都是看到的那个六个字的候选，后面跟着 ，、0、★；它不算你的词，再打两笔第一个还是「晚上」。
+- **JVM**：`StrokeInputUatTest.aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence`（:lib:ime-eval:uatTest，真数据）、Rust `a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned`、`the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than`。
 
 ### TBL-125 [P1] 笔画打错了，把光标移到中间改
 - **前提**：B0-笔画。空框。

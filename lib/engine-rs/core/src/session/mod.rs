@@ -188,7 +188,8 @@ pub trait Session {
         None
     }
 
-    /// Whether the picks from now on are of lists not shown, the rest put in for the user.
+    /// Whether the picks from now on put in for the user what is typed: the first of the list shown, then of lists not
+    /// shown.
     fn unseen(&mut self, _on: bool) {}
 
     /// [s] committed a word that was tapped, though its keys were typed for it: a space next is the user's own.

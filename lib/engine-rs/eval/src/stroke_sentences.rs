@@ -4,7 +4,7 @@
 //! Sentences typed in 笔画 with 分词, the first strokes of each character (`stroke-sentences`).
 
 use crate::args::Options;
-use crate::engine::{self, Models, text_words};
+use crate::engine::{self, text_words};
 use crate::metrics::percent;
 use crate::strokes::{micros, ms, on_screen, session};
 use crate::{Result, ensure, fail, read, sets};
@@ -51,8 +51,6 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let index = engine::index(data);
     let strokes = engine::strokes(&operands[1], data, index)?;
     let words = text_words(data, index);
-    let models = Models::new(o);
-    models.check()?;
     let page = o.count("page", 7)? as i32;
     let counts: Vec<usize> = o
         .get("strokes")
@@ -71,7 +69,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         println!("{set}");
         for &count in &counts {
             let label = if count == usize::MAX { "all".into() } else { count.to_string() };
-            let mut session = session(data, index, &words, by.clone(), buckets.clone(), models.small_picker());
+            let mut session = session(data, index, &words, by.clone(), buckets.clone());
             let mut tally = Tally::default();
             let mut times: [Vec<i64>; TIMED.len()] = Default::default();
             // its first character picked at the most parts: all after it are read anew
