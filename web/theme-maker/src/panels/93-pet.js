@@ -306,8 +306,8 @@
 
   /**
    * Where the app has [xml]'s pet (PetPlacer) in a keyboard [width] wide of a [bar] and [keys] high, in px at [density]:
-   * `{left, top, side, feet, room, over}`, [top] from the bar's top, [room] what the bar leaves it at its right, [over] how
-   * far it stands above the bar; null without one. [slot] the bar's end button, [tall] the room the app has above.
+   * `{left, top, side, feet, room, over}`, [top] from the bar's top, [room] what the bar's words leave free at their left
+   * and right, [over] how far it stands above the bar; null without one. [slot] the bar's end button, [tall] the room the app has above.
    */
   function placeIn(xml, lim, { width, bar, keys, density, slot = 40, tall = Infinity }) {
     const pet = read(xml);
@@ -319,17 +319,23 @@
     const align = get(pet.attrs, 'align') || 'top-end';
     const start = align.endsWith('start');
     const gap = px(4);
-    const inBar = (s, atStart) => ({ left: atStart ? gap / 2 : width - s - gap / 2, top: Math.round((bar - s) / 2), side: s, feet: false, room: atStart ? 0 : s + gap, over: 0 });
-    if (place === 'bar-end') return inBar(Math.min(side, bar - gap), false);
+    if (place === 'bar-end') {
+      const s = Math.min(side, bar - gap);
+      return { left: width - s - gap / 2, top: Math.round((bar - s) / 2), side: s, feet: false, room: [0, s + gap], over: 0 };
+    }
     if (place === 'above') {
-      const sink = px(num('offset-y', 0, 0, lim.sinkDp));
-      if (tall < (side - sink) * lim.roomTimes) return inBar(Math.min(side, bar - gap), start);
-      // sunk into the bar it stands inside the end's button, wherever offset-x has it
-      const x = sink ? px(slot) + gap : px(num('offset-x', 0, 0, lim.offsetDp));
-      return { left: start ? x : width - side - x, top: sink - side, side, feet: true, room: 0, over: side - sink };
+      const x = Math.min(px(num('offset-x', 0, 0, lim.offsetDp)), width - side);
+      const end = px(slot);
+      const fits = width >= 2 * (end + side + gap);
+      const sink = fits && Math.min(x, width - side - x) < side ? px(num('offset-y', 0, 0, lim.sinkDp)) : 0;
+      // in the bar it stands inside the end's button, which stays where it is, and the words give it the width
+      const inside = (s) => ({ left: start ? end + gap / 2 : width - end - gap / 2 - s, side: s, room: start ? [end + s + gap, 0] : [0, end + s + gap] });
+      if (tall < (side - sink) * lim.roomTimes) return { ...inside(bar - gap), top: gap / 2, feet: false, over: 0 };
+      const at = sink ? inside(side) : { left: start ? x : width - side - x, side, room: [0, 0] };
+      return { ...at, top: sink - side, feet: true, over: side - sink };
     }
     const [x, y] = ['offset-x', 'offset-y'].map((k) => px(num(k, 0, -lim.offsetDp, lim.offsetDp)));
-    return { left: start ? x : width - side - x, top: bar + (align.startsWith('top') ? y : keys - side - y), side, feet: false, room: 0, over: 0 };
+    return { left: start ? x : width - side - x, top: bar + (align.startsWith('top') ? y : keys - side - y), side, feet: false, room: [0, 0], over: 0 };
   }
 
   // the resting pet's sheet, decoded or being so
@@ -377,7 +383,7 @@
     el.append(row('位置', select(PLACES, place, (v) => api.apply((x) => ops.set(x, 'place', v === 'keyboard' ? null : v)))));
     if (place === 'above') {
       el.append(h('p', { className: 'muted', textContent: '脚踩在键盘上沿，身子探到 App 上；用的人可以长按把它拖到别处。' +
-        '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就待在候选栏右边。要 App 0.7.0 或更新。' }));
+        '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就缩到候选栏里，站在那一头的按钮旁边。要 App 0.7.0 或更新。' }));
       const side = get(pet.attrs, 'align') === 'top-start' ? 'top-start' : 'top-end';
       el.append(row('哪一边', select(SIDES, side, (v) => api.apply((x) => ops.set(x, 'align', v === 'top-end' ? null : v)))));
       el.append(row('往里挪', number(dp('offset-x'), len('offset-x'), { min: 0, max: lim.offsetDp, step: 1, unit: 'dp' })));

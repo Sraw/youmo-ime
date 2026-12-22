@@ -393,14 +393,15 @@
 
   const PREEDIT_DP = 24;
   /** [room] px of its right left to a pet. */
-  function barOf(m, room = 0) {
+  /** The bar shown; [room]: what a pet in it takes of its words at their left and right. */
+  function barOf(m, room = [0, 0]) {
     if (!env.bar || !theme) return null;
     const j = M.envJson(E, env);
-    const r = E.buildBar(theme, Object.assign({}, j, { width: j.width - room }), m);
+    const r = E.buildBar(theme, Object.assign({}, j, { width: j.width - room[0] - room[1] }), m);
     const l = E.looks(theme, M.envJson(E, env));
     if (!r.ok || !l.ok) return null;
     const pre = env.bar === 'typing' ? Math.round(PREEDIT_DP * env.density) : 0;
-    return { scene: r.scene, looks: l.looks, pre, height: pre + r.scene.height };
+    return { scene: r.scene, looks: l.looks, pre, room, height: pre + r.scene.height };
   }
 
   PANELS.colorOf = (expr) => colorOf(expr);
@@ -459,11 +460,17 @@
       }
     }
     ctx.translate(0, bar.pre);
+    const h = bar.scene.height;
+    const [left, right] = bar.room;
+    if (lk.bar) {
+      // the words' own ground is the scene's
+      ctx.fillStyle = css(lk.bar);
+      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) ctx.fillRect(x, 0, w, h);
+    }
+    ctx.translate(left, 0);
     if (env.bar === 'typing') E.paint(bar.scene, ctx, state);
     else {
       // the menu key's ⌄ turned where it is the app's
-      const h = bar.scene.height;
-      if (lk.bar) { ctx.fillStyle = css(lk.bar); ctx.fillRect(0, 0, bar.scene.width, h); }
       const size = Math.min(h - 8 * dp, 36 * dp);
       const step = bar.scene.width / 6;
       const icons = barIconsNow();
@@ -644,7 +651,7 @@
     });
     const drawPet = pet && YoumoPet.resting(d, L, FORMAT.limits.pet, preview);
     try {
-      bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : 0);
+      bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : undefined);
       popup = popupOf(m.ok ? m.measurer : null);
     } catch (e) {
     }
@@ -1358,8 +1365,18 @@
   }
 
   // an error stops it; warnings are the user's to ignore
+  let typing = null;
+  /** 源码 as it is typed, read now and not a while after the last letter. */
+  function typed() {
+    if (!typing) return;
+    clearTimeout(typing);
+    typing = null;
+    if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
+  }
+
   async function save() {
     if (!history) return;
+    typed();
     const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
@@ -1613,13 +1630,6 @@
     $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
-    let typing = null;
-    const typed = () => {
-      if (!typing) return;
-      clearTimeout(typing);
-      typing = null;
-      if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
-    };
     // typed back to what it was: no change event, so the field is let go on leaving it
     let focusValue = null;
     $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
@@ -1631,7 +1641,6 @@
         if (document.querySelector('dialog[open]')) return;
         // what is still being typed is part of what is saved
         if (typedIn(e.target)) e.target.blur();
-        typed();
         save();
         return;
       }

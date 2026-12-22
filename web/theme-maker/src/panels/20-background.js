@@ -255,7 +255,8 @@
       box.append(h('button', { type: 'button', className: 'lead', textContent: '一键调清楚', on: { click: () => {
         const grounds = api.grounds();
         if (!grounds) { api.toast('背景图还没读进来'); return; }
-        api.apply((x) => panels.find((p) => p.id === 'colors').ops.readable(x, grounds));
+        const theme = api.theme();
+        api.apply((x) => panels.find((p) => p.id === 'colors').ops.readable(x, grounds, theme ? (v) => theme.info(v === 'dark').colors : undefined));
       } } }));
     }
     return box;

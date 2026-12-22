@@ -24,28 +24,31 @@
   const BOARD = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', k17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbol: '符号键盘', '*': '所有键盘' };
   const PART = { label: '的字', alt: '的角标', icon: '的图标', comment: '的注释', mic: '的话筒', categories: '的分类栏', swipe: '的滑动标' };
   const word = (list, v) => (list.find(([x]) => x === v) || [, v])[1];
-  const prop = (n) => PROP[n] || '「' + n + '」';
-  const color = (n) => (F.COLOR_LABEL[n] ? '「' + F.COLOR_LABEL[n] + '」（' + n + '）' : '「' + n + '」');
+  const prop = (n, tag) => (n === 'src' && /^sound/.test(tag) ? '文件' : PROP[n] || '「' + n + '」');
+  const color = (n) => (!n ? '' : F.COLOR_LABEL[n] ? '「' + F.COLOR_LABEL[n] + '」（' + n + '）' : '「' + n + '」');
 
+  const SELECTOR = new RegExp(String.raw`^(?:([\w*-]+)\/)?(\*|(?:${F.KEY_NAME})?)(?:\.([\w-]+))?(?::([\w-]+))?$`);
   /** Where a style shows, in words: `@landscape qwerty/q:pressed` as 「26 键的 q，横屏时，按下」; a select= not read stays as written. */
   function where(select) {
-    const one = String(select || '').split(',')[0].trim();
+    if (!select) return '一条样式';
+    const list = F.selectors(select);
+    const one = list[0] || '';
     const words = one.split(/\s+/);
     const when = [];
     while (words[0] && words[0][0] === '@') {
       const s = words.shift().slice(1);
       when.push(s.startsWith('im=') ? '打' + word(F.IMS, s.slice(3)) + '时' : word(F.SCENES, s));
     }
-    const m = /^(?:([\w*-]+)\/)?([\w*-]*)(?:\.([\w-]+))?(?::([\w-]+))?$/.exec(words[0] || '');
+    const m = SELECTOR.exec(words[0] || '');
     if (!m) return '「' + select + '」';
     const [, board, id, cls, state] = m;
     let what;
-    if (board) what = (BOARD[board] || board) + '的' + (id === '*' ? (cls ? '一组键' : '全部键') : ' ' + id);
+    if (board) what = (BOARD[board] || board) + '的' + (id === '*' ? (cls ? '一组键' : '全部键') : ' ' + F.keyOf(id));
     else if (id === 'key' && cls) what = KIND[cls] || '一组键';
     else what = WIDGET[id] || '「' + one + '」';
     if (state) when.push(word(F.STATES, state) === state ? { selected: '选中', first: '第一个', disabled: '不能选' }[state] || state : word(F.STATES, state));
     const part = words[1] && (PART[words[1]] || '的' + words[1]);
-    return what + (part || '') + (when.length ? '（' + when.join('、') + '）' : '') + (String(select).includes(',') ? '等几个键' : '');
+    return what + (part || '') + (when.length ? '（' + when.join('、') + '）' : '') + (list.length > 1 ? '等几个键' : '');
   }
 
   const L = () => F.LIMITS;
@@ -67,13 +70,41 @@
   const should = (what) => { for (const [re, t] of KINDS) { const m = re.exec(what); if (m) return typeof t === 'string' ? t : t(...m.slice(1)); } return '这里不能这样写'; };
   const quoted = (v) => '「' + (v.length > 40 ? v.slice(0, 40) + '…' : v) + '」';
 
+  const names = (list) => list.split(/[ ,]+/);
+  // what is wrong with a sound's file, by what the engine says of it
+  const SOUND = [
+    [/^over (\d+) KB$/, (n) => '超过 ' + n + ' KB'], [/^over (\d+) ms long/, (n) => '太长，最多 ' + n / 1000 + ' 秒'], [/^not \.ogg, /, () => '不是声音文件：只认 .ogg、.wav、.mp3'], [/^not an Ogg, /, () => '不是 Ogg、WAV 或 MP3 声音'],
+    [/^its extension and its content differ \(it is (.+)\)$/, (t) => '名字的后缀不对：里面其实是 ' + t.toUpperCase()], [/^no audio|no data chunk/, () => '里面没有声音'], [/^\d+ channels/, () => '声道太多，只认单声道和双声道'],
+    [/ Hz: (\d+)–(\d+) Hz taken$/, (a, b) => '采样率要在 ' + a + ' 到 ' + b + ' Hz 之间'], [/Opus/, () => '是 Ogg Opus，App 不认，换成 Ogg Vorbis、WAV 或 MP3'], [/PCM/, () => '的 WAV 要是 8 位或 16 位 PCM'], [/^truncated/, () => '不完整，像是没下载完'],
+    [/./, () => '用不了：文件坏了或格式不常见，重新导出成 WAV 或 MP3 再试'],
+  ];
+  const ofSound = (what) => { for (const [re, t] of SOUND) { const m = re.exec(what); if (m) return t(...m.slice(1)); } };
+
   // the engine's own words -> ours; [at] `{tag, select, name}`: the element on that line. The first that matches says it
   const RULES = [
+    [/^(\S+\.\w+): ([\x20-\x7e–×]+)$/, (m) => '按键音「' + m[1] + '」' + ofSound(m[2])],
+    [/^<pet> left out: (.+)$/, (m, at) => ({ tab: 'pet', text: '宠物不会画出来：' + chinese({ message: m[1] }, at).message })],
+    [/^the (state|sound|font|icon) (\S+) is given twice$/, (m) => ({ state: '宠物的动作', sound: '按键音', font: '字体', icon: '图标' }[m[1]] + '「' + m[2] + '」写了两遍，删掉一个')],
+    [/^over (\d+) frames in all$/, (m) => '所有动作的帧加起来超过 ' + m[1] + ' 帧'],
+    [/^<pet> needs a <state name="idle">$/, () => ({ tab: 'pet', text: '宠物少了「平时」的图' })],
+    [/^the state (drag) plays only/, () => '宠物「拖动」的图只在它站在键盘上面时用得上'],
+    [/^the state (\S+) is not one this version knows/, (m) => '宠物没有「' + m[1] + '」这个动作，不起作用'],
+    [/^(\S+)= does nothing at the bar's end$/, (m) => '宠物待在候选栏右边时，' + prop(m[1]) + '用不上'],
+    [/^(\S+)="([^"]*)" is taken as (\S+?)(?::.*)?$/, (m) => ({ tab: 'pet', text: '宠物的' + ({ align: '位置', 'offset-x': '往里挪', 'offset-y': '往下沉', size: '大小' }[m[1]] || prop(m[1])) + '写的是' + quoted(m[2]) + '，会当成 ' + m[3] })],
+    [/^fps=(\S+) is taken as (\S+)$/, (m) => '宠物的快慢（fps）写的是 ' + m[1] + '，会当成 ' + m[2]],
+    [/^loop="false" on idle/, () => '宠物「平时」的动作总是循环的'],
+    [/^tint= is a PNG's/, () => ({ tab: 'text', text: 'tint 只给 PNG、WebP 图标用；SVG 图标本来就跟着图标颜色走' })],
+    [/^radius= of the frame is one radius/, (m, at) => ({ prop: 'radius', text: where(at.select) + '的圆角只有一个值，四个角一样：用写的第一个' })],
+    [/^shadow= of the frame has no offset/, (m, at) => ({ prop: 'shadow', text: where(at.select) + '的阴影不能挪位置，只有模糊起作用' })],
+    [/over an animated <picture> is not drawn|^blur= on an animated/, () => ({ tab: 'background', text: '动态背景图不能模糊，照原样画' })],
+    [/over an animated <picture> is no lighter/, () => ({ tab: 'background', text: '动态背景图上不能再调亮：看一下字清不清楚' })],
+    [/^color="follow" is the navigation bar's alone/, () => '「follow」只给导航栏用，这里不起作用'],
+    [/ is not supported by this version, ignored$/, (m, at) => (at.tag === 'style' ? where(at.select) : TAG[at.tag] || '这里') + '有一项这个版本不认识，不起作用'],
     [/^(\S+)="([^"]*)" is not a value of (\S+)$/, (m, at) => ({ prop: m[1], text: where(at.select) + '的' + prop(m[1]) + '写的是' + quoted(m[2]) + '，用不了：' + (SHOULD[m[1]] ? SHOULD[m[1]]() : /color$|^fill$|^overlay$/.test(m[1]) ? COLOR_HOW : '换一个值') })],
     [/^value="([^"]*)" is not a colour$/, (m, at) => ({ color: at.name, text: '颜色' + color(at.name) + '写的是' + quoted(m[1]) + '，不是颜色：' + COLOR_HOW })],
-    [/^(\S+)="([^"]*)" is not (.+)$/, (m, at) => ({ prop: m[1], text: (TAG[at.tag] || at.tag || '') + '的' + prop(m[1]) + '写的是' + quoted(m[2]) + '，用不了：' + should(m[3]) })],
+    [/^(\S+)="([^"]*)" is not (.+)$/, (m, at) => ({ prop: m[1], text: (TAG[at.tag] || at.tag || '这里') + '的' + prop(m[1], at.tag) + '写的是' + quoted(m[2]) + '，用不了：' + should(m[3]) })],
     [/^@(\S+) is no colour( in the dark colours)?$/, (m, at) => ({ color: at.name, text: '用到了颜色「' + m[1] + '」，可是主题' + (m[2] ? '的深色版' : '') + '没有这个颜色（检查名字，或在「颜色」里加上）' })],
-    [/^colours missing: (.+)$/, (m) => ({ color: m[1].split(', ')[0], text: '缺少颜色：' + m[1].split(', ').map(color).join('、') + '。在「颜色」里选上' })],
+    [/^colours missing: (.+)$/, (m) => ({ color: names(m[1])[0], text: '缺少颜色：' + names(m[1]).map(color).join('、') + '。在「颜色」里选上' })],
     [/^the colour (\S+) is not in the light <colors>$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '只有深色版有，浅色版也要有' })],
     [/^the colour (\S+) is given twice$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '写了两遍，删掉一个' })],
     [/^the colour (\S+) is defined by itself$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '绕了一圈又用到它自己，给它一个真正的颜色' })],
@@ -87,7 +118,7 @@
     [/^(\S+)="([^"]*)" is no <font>$/, (m) => '用到了字体「' + m[2] + '」，主题里没有：在「字和图标」里传这个字体，或换一个'],
     [/^(\S+)="icon\((.*)\)" is no icon/, (m) => '用到了图标「' + m[2] + '」，App 和主题里都没有'],
     [/^<icon name="(.*)"> is no icon/, (m) => '图标「' + m[1] + '」没有地方用到，不会画出来'],
-    [/^(\S+)= is required$/, (m, at) => (TAG[at.tag] || '这里') + '少了' + prop(m[1])],
+    [/^(\S+)= is required$/, (m, at) => (TAG[at.tag] || '这里') + '少了' + prop(m[1], at.tag)],
     [/^name= must be 1–(\d+) characters$/, (m) => ({ tab: 'info', text: '主题名要有 1 到 ' + m[1] + ' 个字' })],
     [/^the theme needs the app (\S+) or newer/, (m) => ({ tab: 'info', text: '这个主题要 ' + m[1] + ' 以上的输入法' })],
     [/^size= in % is ignored/, () => '大小写成百分比只对按键气泡有用，别处写 sp'],
@@ -120,7 +151,7 @@
 
   /** [p] `{level, line, message}` in Chinese, with what a click goes to: `{…, message, raw, tab?, prop?, select?, color?}`. */
   function chinese(p, at) {
-    const bare = p.message.replace(/^<[\w-]+>: /, '');
+    const bare = p.message.replace(/^(?!<pet> left out)<[\w-]+>: /, '');
     const given = Object.assign({}, p, { raw: p.message, select: at.tag === 'style' ? at.select : undefined });
     for (const [re, say] of RULES) {
       const m = re.exec(bare);
@@ -133,16 +164,30 @@
     return Object.assign(given, { message: (at.tag === 'style' ? where(at.select) + '：' : '') + '这里有一处写得不对（' + bare + '）' });
   }
 
-  /** What stands on each line of [xml] a problem names: `{tag, name, select}`. */
+  /**
+   * What a problem on a line of [xml] is about: `{tag, name, select}` of the element that starts there (an attribute's
+   * line may be a later one's), of several the one with what [message] quotes; only what they agree on where that tells none.
+   */
   function lines(xml) {
     const starts = [0];
     for (let i = xml.indexOf('\n'); i >= 0; i = xml.indexOf('\n', i + 1)) starts.push(i + 1);
-    return (line) => {
+    const all = [...F.uncommented(xml).matchAll(/<([\w-]+)([^<]*)/g)].map((m) => ({ at: m.index, end: m.index + m[0].trimEnd().length, tag: m[1], attrs: F.attrsOf(m[0]).map(([k, v]) => [k, v]) }));
+    return (line, message) => {
       if (!line || !starts[line - 1] && line !== 1) return {};
-      const m = /<([\w-]+)([^<]*)/.exec(xml.slice(starts[line - 1], starts[line] ?? xml.length));
-      if (!m) return {};
-      const a = Object.fromEntries(F.attrsOf('<' + m[1] + m[2]).map(([k, v]) => [k, v]));
-      return { tag: m[1], name: a.name, select: a.select };
+      const [from, to] = [starts[line - 1], starts[line] ?? xml.length];
+      let here = all.filter((e) => e.at >= from && e.at < to);
+      if (!here.length) here = all.filter((e) => e.at < from && e.end > from).slice(-1);
+      const [, tag] = /^<([\w-]+)>: /.exec(message) || [];
+      if (here.some((e) => e.tag === tag)) here = here.filter((e) => e.tag === tag);
+      if (here.length > 1) {
+        const [, n, v] = /(?:^|: )([\w-]+)="([^"]*)" is /.exec(message) || [];
+        const color = /^@(\S+) is no colour/.exec(message);
+        const has = (e) => (n ? e.attrs.some(([k, x]) => k === n && x === v) : color ? e.attrs.some(([, x]) => new RegExp('@' + color[1] + '(?![\\w-])').test(x)) : false);
+        if (here.some(has)) here = here.filter(has);
+      }
+      const same = (of) => (here.length && here.every((e) => of(e) === of(here[0])) ? of(here[0]) : undefined);
+      const attr = (k) => (e) => (e.attrs.find((a) => a[0] === k) || [])[1];
+      return { tag: same((e) => e.tag), name: same(attr('name')), select: same(attr('select')) };
     };
   }
 
@@ -153,7 +198,7 @@
    */
   function tidy(list, xml) {
     const at = lines(xml);
-    const on = list.map((p) => at(p.line));
+    const on = list.map((p) => at(p.line, p.message));
     const gone = new Set(); // colours a problem already told of leaves without a value
     const first = (i) => on[i].tag === 'color' && on[i].name;
     list.forEach((p, i) => { if (first(i) && /is not a colour$|is not a value|is required|defined by itself/.test(p.message)) gone.add(on[i].name); });
@@ -175,10 +220,10 @@
       if (/a style that sets nothing$/.test(p.message) && wrong.has(p.line)) return;
       const lacks = /^colours missing: (.+)$/.exec(p.message);
       if (lacks) {
-        const left = lacks[1].split(', ').filter((n) => !gone.has(n));
+        const left = names(lacks[1]).filter((n) => !gone.has(n));
         for (const n of left) told.add(n);
         if (!left.length) return;
-        q = Object.assign({}, p, { message: 'colours missing: ' + left.join(', ') });
+        q = Object.assign({}, p, { message: 'colours missing: ' + left.join(' ') });
       }
       const dark = /^the colour (\S+) is not in the light/.exec(p.message);
       if (dark && (told.has(dark[1]) || gone.has(dark[1]))) return;
