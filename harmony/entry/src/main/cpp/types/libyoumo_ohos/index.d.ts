@@ -2791,6 +2791,15 @@ export interface SwipeItem {
   mark: string;
 }
 
+/** A long press being edited as it pops up, in px of the page: rows from the bottom, each place's item, -1 empty; each item's row from the top and its place from the left, from 1. */
+export interface SwipeMenuGrid {
+  left: number;
+  top: number;
+  rows: number[][];
+  itemRows: number[];
+  itemPlaces: number[];
+}
+
 /** first and selected -1 for none. */
 export interface SwipeEditorState {
   items: SwipeItem[];
@@ -2857,9 +2866,15 @@ export class SwipePageDoor {
   editorState(): SwipeEditorState | null;
   editorTap(i: number): void;
   editorMakeFirst(): void;
-  editorMove(by: number): void;
-  /** An item dragged from one place and let go on another. */
-  editorMoveTo(from: number, to: number): void;
+  /** The item changes places with the one next to it toward `left`, `right`, `up` or `down`; false where it cannot. */
+  editorStep(item: number, toward: string): boolean;
+  editorCanStep(item: number, toward: string): boolean;
+  /** An item dragged and let go on another: a long press's two change places, false where they cannot; a scroll list's is put there. */
+  editorDrop(from: number, to: number): boolean;
+  /** How many columns the long press being edited pops up in over the key [trigger], to size its keys by; 0 for none. */
+  menuColumns(outer: PopupFrame, trigger: PopupFrame, keyHeight: number, lift: number): number;
+  /** Where it pops up, its keys [keyWidth] wide; [editorState] after it, the order it is stored in may be another. */
+  menuPlace(outer: PopupFrame, trigger: PopupFrame, keyHeight: number, lift: number, keyWidth: number): SwipeMenuGrid | null;
   editorDelete(): void;
   editorToggle(mark: string): void;
   editorAdd(text: string, mark: string): SwipeAdded;

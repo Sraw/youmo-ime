@@ -37,6 +37,7 @@ import themesTest from './Themes.test';
 import keptBackupsTest from './KeptBackups.test';
 import baseDictionariesTest from './BaseDictionaries.test';
 import keySwipesTest from './KeySwipes.test';
+import menuStageTest from './MenuStage.test';
 import hardwareSettingsTest from './HardwareSettings.test';
 import hardwareTest from './Hardware.test';
 import styleSettingsTest from './StyleSettings.test';
@@ -59,6 +60,7 @@ export default function testsuite() {
   privacyLinkTest();
   sizeStyleTest();
   keySwipesTest();
+  menuStageTest();
   keysTest();
   keyboardPicksTest();
   symbolsTest();
