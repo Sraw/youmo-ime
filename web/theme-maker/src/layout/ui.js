@@ -1203,10 +1203,16 @@
     if (kept) {
       const i = LM.info(kept.doc.xml);
       $('restore-text').textContent = '上次的草稿「' + ((i && i.name) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
-      $('restore-panel').addEventListener('cancel', (e) => e.preventDefault());
-      $('restore-panel').returnValue = '';
-      $('restore-panel').showModal();
-      const answer = await new Promise((ok) => $('restore-panel').addEventListener('close', () => ok($('restore-panel').returnValue), { once: true }));
+      // only 恢复 or 丢弃 answers: Esc or back closes the dialog on a page not touched yet, whatever `cancel` says
+      // (Chrome), and going on from there would write a new layout over the draft; so it is asked again
+      const ask = $('restore-panel');
+      ask.addEventListener('cancel', (e) => e.preventDefault());
+      let answer = '';
+      while (answer !== 'restore' && answer !== 'discard') {
+        ask.returnValue = '';
+        ask.showModal();
+        answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));
+      }
       if (answer === 'restore') {
         try {
           if (!LM.info(kept.doc.xml)) throw new Error('没有 <keyboard>');
@@ -1222,7 +1228,7 @@
           env = Object.assign({}, LM.ENV);
           if (confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) await M.dropDraft(store);
         }
-      } else if (answer === 'discard') await M.dropDraft(store);
+      } else await M.dropDraft(store);
     }
     fillEnv();
     $('new-panel').showModal();
