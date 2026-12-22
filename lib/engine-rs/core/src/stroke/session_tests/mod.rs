@@ -1155,11 +1155,11 @@ fn five_picks_that_go_in_with_nothing_after_them_are_a_word() {
 // before handwriting or a symbol, at a piece gone back to: the first keeps it as picked, one further down is its list's
 #[test]
 fn what_goes_in_for_the_user_at_a_piece_gone_back_to_is_of_its_list() {
-    for (index, put) in [(0, "人"), (1, "乵")] {
+    for (index, put) in [(0, "乵"), (1, "人")] {
         let typist = Typist::new();
         let mut d = Drawing::new(&typist);
-        d.pick("p'szh", "人");
-        assert_eq!(texts(&d.act(Action::Cursor(1)).candidates), ["人", "乵"]);
+        d.pick("p'szh", "乵");
+        assert_eq!(texts(&d.act(Action::Cursor(1)).candidates), ["乵", "人"]);
         d.session.unseen(true);
         let mut s = d.act(Action::Pick(index));
         let mut commit = s.commit.clone();
@@ -1169,6 +1169,7 @@ fn what_goes_in_for_the_user_at_a_piece_gone_back_to_is_of_its_list() {
         }
         d.session.unseen(false);
         assert_eq!(lossy(&commit), format!("{put}交"));
+        assert!(!counts(&typist, "人交"), "the user picked neither");
     }
 }
 

@@ -816,10 +816,15 @@ impl<'d> StrokeSession<'d> {
             // the first of a piece gone back to is nobody's choice: the piece stays, as with the cursor at the end
             if i == 0 {
                 self.put_back();
+                // the filter has not seen the rest's list: the next pick is its first there
+                if self.kept {
+                    return self.snapshot(Text::new(), true);
+                }
             } else {
                 self.ending = false;
                 let s = self.pick(i, predict);
-                self.ending = true;
+                // the rest's list was never shown
+                (self.ending, self.unseen) = (true, true);
                 self.put_back();
                 return s;
             }
@@ -1416,9 +1421,6 @@ impl Session for StrokeSession<'_> {
 
     fn unseen(&mut self, on: bool) {
         // a piece gone back to stays for the first pick, which is of its list ([Self::pick])
-        if on && self.held.is_none() {
-            self.put_back();
-        }
         (self.ending, self.unseen) = (on, false);
     }
 

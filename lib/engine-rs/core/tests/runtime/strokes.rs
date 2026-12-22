@@ -576,6 +576,14 @@ fn what_a_filter_kept_goes_in_before_a_symbol_not_what_reads_all_the_parts() {
             assert_eq!(e.listed(STROKE)[0], first);
             assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), put, "{singles}");
         }
+        // at a pick gone back to, the filter keeps the rest's as with the cursor at the end
+        e.reset(STROKE);
+        e.keys(STROKE, "zp'sh'np");
+        assert_eq!(e.pick(STROKE, "好"), "");
+        e.press(STROKE, event::CURSOR, 1);
+        e.press(STROKE, event::CHAR, filter_key(FilterAct::Singles(true)));
+        assert_eq!(e.listed(STROKE)[0], "好");
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好呆头");
     });
 }
 
