@@ -103,6 +103,23 @@ impl Boards for Board<'_, '_> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Left {
+    Nothing,
+    Typed,
+    Predicted,
+}
+
+impl Left {
+    fn by(s: &Snapshot) -> Self {
+        match (s.predicting, s.preedit.is_empty() && s.candidates.is_empty()) {
+            (_, true) => Left::Nothing,
+            (true, _) => Left::Predicted,
+            _ => Left::Typed,
+        }
+    }
+}
+
 /// `Engines`.
 pub struct Engines<'d> {
     pub(super) parts: Parts<'d>,
@@ -120,6 +137,9 @@ pub struct Engines<'d> {
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
+    // what the last answer left shown, and whether the habits changed over it: [Engines::habits_to]
+    left: Left,
+    habits_due: bool,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -166,6 +186,8 @@ impl<'d> Engines<'d> {
             shuangpin: KeyboardPair::shuangpin(),
             undo: None,
             ink_ended_before: NO_PIECE,
+            left: Left::Nothing,
+            habits_due: false,
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -220,6 +242,10 @@ impl<'d> Engines<'d> {
 
     // `dropSessions`: every session remade at next use
     fn remake_sessions(&mut self) {
+        self.left = Left::Nothing;
+        if std::mem::take(&mut self.habits_due) {
+            self.parts.extensions.drop_all();
+        }
         self.ink_ended_before = self.latest_piece();
         self.desk.keyboards.clear();
         self.pinyin.drop_all();
@@ -260,6 +286,13 @@ impl<'d> Engines<'d> {
         (pair, Board { desk: &mut self.desk, maker })
     }
 
+    // 联想 of the habits before a flip give way to what is typed next
+    fn predicted_go(&mut self) {
+        if self.habits_due && self.left == Left::Predicted {
+            self.drop_sessions();
+        }
+    }
+
     /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
     pub fn on_event(&mut self, im: &str, event: i32, arg: i32, learning: bool, payload: Option<&Action>) -> Snapshot {
         if event == event::RESET && arg == event::RESET_LEAVE {
@@ -267,7 +300,11 @@ impl<'d> Engines<'d> {
             self.let_go(im);
             return s;
         }
-        if im::LATIN_IMS.contains(&im) {
+        if matches!(event, event::CHAR | event::HARD_CHAR) {
+            self.predicted_go();
+        }
+        let learning = learning && !self.habits_due;
+        if im::LATIN_IMS.contains(&im) && !self.habits_due {
             self.sync_latin();
         }
         if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
@@ -287,6 +324,10 @@ impl<'d> Engines<'d> {
         };
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
+        self.left = Left::by(&s);
+        if self.habits_due && self.left == Left::Nothing {
+            self.drop_sessions();
+        }
         self.annotated(im, s)
     }
 
@@ -376,6 +417,7 @@ impl<'d> Engines<'d> {
         if !im::glides(im) {
             return None;
         }
+        self.predicted_go();
         let name = self.pair(im).and_then(|p| p.glided_by_path(g)).unwrap_or(im).to_string();
         let (_, board) = self.split(im);
         board.desk.session(&name, &board.maker).glide(g.clone())
@@ -566,6 +608,7 @@ impl<'d> Engines<'d> {
     /// field's starting input method. True where English now offers a word in place of the one before the cursor.
     pub fn context(&mut self, im: &str, c: &Context, learning: bool) -> bool {
         self.voice_context(c, learning);
+        let learning = learning && !self.habits_due;
         // its session holds what is let go for another input method
         if im != im::STROKE && self.desk.sessions.remove(im::STROKE).is_some() {
             self.desk.keyboards.remove(im::STROKE);
@@ -633,13 +676,18 @@ impl<'d> Engines<'d> {
         }
     }
 
-    /// `LearningFacade.useHabits =`, the management door's op: sessions are remade when it changes.
+    /// `LearningFacade.useHabits =`, the management door's op: sessions are remade when it changes, but not under
+    /// what is typed, which would be shown with nothing behind it: that goes on as it was, and is not learned.
     pub fn habits_to(&mut self, on: bool) {
         if on == self.use_habits() {
             return;
         }
         self.parts.learner.borrow_mut().use_habits = on;
-        self.drop_sessions();
+        if self.left == Left::Nothing {
+            self.drop_sessions();
+        } else {
+            self.habits_due = true;
+        }
     }
 
     /// `addWord`: false if [text] does not read as [pinyin].

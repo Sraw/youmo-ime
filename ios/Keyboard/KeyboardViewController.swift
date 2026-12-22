@@ -20,6 +20,7 @@ final class KeyboardViewController: UIInputViewController {
         acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
         habits: { [weak self] in self?.habitsFlipped() }, picked: { [weak self] in self?.turn.run { self?.keyboardPicked() } },
+        hinted: { [weak self] in self?.hintsFlipped() }, clears: { [weak self] in self?.typedInUnlearned() },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
@@ -712,6 +713,21 @@ final class KeyboardViewController: UIInputViewController {
         startAddresses(traits)
     }
 
+    // 单词提示 flipped: the word being typed is done with
+    private func hintsFlipped() {
+        drop()
+        Typing.shared.settingsChanged()
+        showMethod()
+    }
+
+    // ahead of 清掉最近, whose sessions made anew would leave the bar what they no longer hold
+    private func typedInUnlearned() {
+        if keys.composing, !Typing.shared.english, reground(key: nil, wanted: true) != .reset {
+            apply(Typing.shared.commitFirst(learning: false), key: nil)
+        }
+        drop()
+    }
+
     /// Another keyboard picked: the field goes on, what is typed left as it is; put in where the nine keys' engine takes over.
     private func keyboardPicked() {
         keys.letGo()
@@ -719,11 +735,15 @@ final class KeyboardViewController: UIInputViewController {
         let left = Typing.shared.engineIm
         UserLayouts.shared.choose()
         Typing.shared.keyboardPicked()
+        let changes = Typing.shared.engineIm != left
+        // the engine takes over with nothing of 快速输入's keyword: as Return puts it in
+        if changes, bar.shown.quick, keys.composing { apply(Typing.shared.key("enter", touch: nil, learning: learning), key: nil) }
         if let reply = Typing.shared.useMethod(learning: learning) {
             apply(reply, key: nil)
-        } else if Typing.shared.engineIm != left {
+        } else if changes {
             drop()
         }
+        if changes { tell(started: false) }
         keys.board = "Text"
         sizing?.read()
         showMethod()

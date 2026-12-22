@@ -20,6 +20,10 @@ final class KeyboardPanels {
         /// 用我的输入习惯 flipped, and another keyboard picked: what is typed stays.
         let habits: () -> Void
         let picked: () -> Void
+        /// 单词提示 flipped, the field going on.
+        let hinted: () -> Void
+        /// What is typed goes in, not learned, before 清掉最近.
+        let clears: () -> Void
         /// A setting changed with nothing typed: read again, the field and its board left as they are.
         let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
@@ -462,25 +466,18 @@ final class KeyboardPanels {
 
     // MARK: 单词提示, 用我的输入习惯, 清掉最近 (Android's PanelActions)
 
-    /// The field started anew with a setting flipped; what it says after, which the start would hush.
-    private func flipped(_ said: String) {
-        // the start puts ⋯ away; it stays open over its own cells, as Android's status area
-        let open = more != nil
-        host.restart()
-        turn.run { [weak self] in
-            self?.host.say(said, nil)
-            self?.toolbar.setNeedsLayout()
-            if open { self?.showMore() }
-        }
-    }
-
     private var wordHintOn: Bool { EngineOptions.set([Self.wordHintKey], in: Shared.settings)[Self.wordHintKey] != "False" }
     private static let wordHintKey = "EnglishSuggest"
 
     private func flipWordHint() {
         let on = !wordHintOn
         Shared.settings?.set(on, forKey: Self.wordHintKey)
-        flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
+        turn.run { [weak self] in
+            self?.keepingMore {
+                self?.host.hinted()
+                self?.host.say(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）", nil)
+            }
+        }
     }
 
     /// The 候选词注音 command's: off, the style kept, or back on in it.
@@ -555,6 +552,7 @@ final class KeyboardPanels {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
         }
+        host.clears()
         do {
             guard try engine.clearRecent(span: span) else {
                 // a keyboard on memory alone has no record: the app has the store

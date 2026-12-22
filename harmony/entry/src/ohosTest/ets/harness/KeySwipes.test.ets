@@ -468,21 +468,44 @@ export default function keySwipesHarnessTest() {
         act(key, () => {});
         h.settle();
       }
-      const habits = Typing.settingsNow().useHabits;
-      act('habits', () => {});
-      await h.until(() => Typing.settingsNow().useHabits !== habits, 5000);
-      h.settle();
-      if (typed() !== '|ni|true') {
-        left.push(`habits: ${typed()}`);
+      // typed on after each flip: what is drawn may have nothing behind it
+      for (const word of ['你好', '你好你好']) {
+        const habits = Typing.settingsNow().useHabits;
+        act('habits', () => {});
+        await h.until(() => Typing.settingsNow().useHabits !== habits, 5000);
+        h.settle();
+        h.type('ha');
+        h.tap('backspace');
+        h.type('ao');
+        h.tap('space');
+        if (field.text !== word || h.preedit().length > 0) {
+          left.push(`habits: ${typed()}`);
+        }
+        h.type('ni');
       }
       act('keyboard', () => {});
       KEYBOARD_PICKER.pick('Keys18');
       h.settle();
-      if (typed() !== '|ni|false') {
+      if (typed() !== '你好你好|ni|false') {
         left.push(`keyboard: ${typed()}`);
       }
       h.close();
       expect(left.join(' ')).assertEqual('');
+    }));
+    // @Uat("KB-474")
+    it('clearingPutsInWhatIsTyped', 0, async () => harnessCase('KeySwipesHarness/clearingPutsInWhatIsTyped', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.type('ni');
+      Typing.clearRecent('Hour');
+      h.settle();
+      const cleared = `${field.text}|${h.preedit()}|${Typing.shown.candidates.length}`;
+      h.type('hao');
+      h.tap('space');
+      const on = field.text;
+      h.close();
+      expect(cleared).assertEqual('你||0');
+      expect(on).assertEqual('你好');
     }));
     // @Uat("KB-453")
     it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',

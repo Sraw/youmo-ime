@@ -1859,13 +1859,18 @@ def kb485(d):
     d._tap_node("more-trad_simp")
     time.sleep(0.8)
     check(flipped == "繁体" and label() == "简体", f"点简繁后是「{flipped}」，再点是「{label()}」")
+    d._tap_node("more-habits")
+    time.sleep(0.8)
+    d._tap_node("more-habits")
+    time.sleep(0.8)
     d._tap_node("title-back")
     time.sleep(0.8)
     check(not d._node("more-panel") and d._node("cand-0"), "返回后面板还在，或候选不见了")
     check(d.preedit() == "ni" and d.field_text() == "", f"返回后编码行「{d.preedit()}」，框里「{d.field_text()}」")
+    d.type("hao")
     d.space()
-    d.expect_field("你")
-    return "你"
+    d.expect_field("你好")
+    return "你好"
 
 
 case("KB-343", platforms="ios", needs="manual:iOS 真机看振动长短；读设置见 ios/UnitTests/BuzzLengthTests")(lambda d: None)
