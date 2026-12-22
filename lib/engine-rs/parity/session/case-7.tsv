@@ -10644,13 +10644,13 @@ ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	667154
 >key	2
 =		s h b i'hao ju ge	0	0	0	1	0	5	0	1		53	0	5	0	0	-1	0	0
-c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s义专i义乗丿
+c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s义丢i义乗丿
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	667684
 >step	max
 =		s h b i'hao ju ge	0	0	0	1	0	5	0	1		53	0	-1	0	0	-1	0	0
-c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s义专i义乗丿
+c	s义世i义乗丿	s义一i义乗丿	s义丒i义乗丿	s义七i义乗丿	s义丢i义乗丿
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >select	0

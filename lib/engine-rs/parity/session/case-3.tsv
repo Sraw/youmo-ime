@@ -5447,7 +5447,7 @@ y	ba	ca	a	b	c	A	B	C
 ys	ba	ca	a	b	c	字母 A	字母 B	字母 C
 @uptime	251859
 >select	4
-=		丄b yi ge	0	0	1	1	0	19	0	1		55	0	-1	0	0	-1	0	0
+=		丄b yi ge	0	0	1	1	0	29	0	1		55	0	-1	0	0	-1	0	0
 c	世丑丿	一丑丿	丗亰丿	丒丑丿	七丑丿
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
@@ -5491,29 +5491,29 @@ y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	253388
 >key	5
-=		b l	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
+=		b l	0	0	1	1	0	30	0	1		63	0	-1	0	0	-1	0	0
 c	丘乛	世世	世乓	世乑	一世
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	253434
 >key	4
-=		b ji	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+=		b ji	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	世乓	世乑	一乓	一乑	丄乕
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >key	2
-=		b jia	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
+=		b jia	0	0	1	1	0	29	0	1		63	0	-1	0	0	-1	0	0
 c	世乎	世乌	一乌	一乎	世乓
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	253764
 >key	6
-=		b jian	0	0	1	1	0	19	0	1		63	0	-1	0	0	-1	0	0
+=		b jian	0	0	1	1	0	29	0	1		63	0	-1	0	0	-1	0	0
 c	世乓	世乑	一乓	一乑	丒乓
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 >letter	b	0	0
-=		b jian b	0	0	1	1	0	18	0	1		63	0	-1	0	0	-1	0	0
+=		b jian b	0	0	1	1	0	28	0	1		63	0	-1	0	0	-1	0	0
 c	世乓世	世乓丒	一乓世	世乓丘	世乑世
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
@@ -5522,13 +5522,13 @@ Q	PIN,BLOCK,DEMOTE
 ?why	2
 Q	DICTIONARY	0	t9:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz	25426b		0	0
 >block	2
-=		b jian b	0	0	1	1	0	17	0	1		63	0	-1	0	0	-1	0	0
-c	世乓世	世乓丒	世乓丘	世乑世	世
+=		b jian b	0	0	1	1	0	27	0	1		63	0	-1	0	0	-1	0	0
+c	世乓世	世乓丒	世乓丘	世乑世	両乏
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 ?reread
-=		b jian b	0	0	1	1	0	17	0	1		63	0	-1	0	0	-1	0	0
-c	世乓世	世乓丒	世乓丘	世乑世	世
+=		b jian b	0	0	1	1	0	27	0	1		63	0	-1	0	0	-1	0	0
+c	世乓世	世乓丒	世乓丘	世乑世	両乏
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	254362
@@ -5537,10 +5537,10 @@ Q	世乓世
 Q	世乓丒		
 Q	世乓丘		
 Q	世乑世		
+Q	両乏		
 Q	世		
 Q	七		
 Q	丄		
-Q	一		
 @uptime	255085
 >select	0
 =	世乓世		0	0	0	1	1	3	0	1		64	0	-1	0	0	-1	0	0
@@ -11948,7 +11948,7 @@ ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	536681
 >key	4
 =		ou'a yi	0	0	1	1	0	10	0	1		34	0	-1	0	0	-1	0	0
-c	乸一丑	乸丗亰	乸世丑	乷丗亰	乷世丑
+c	乸一丑	乸丗亰	乸世丑	乸丛亲	乷丗亰
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	536729
@@ -12458,8 +12458,8 @@ c	习亭丙	习亭丘	乡亭丙	乡亭丘	习亭丗
 y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
 ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 >key	2
-=		b lve wo bu	0	0	1	1	0	18	0	1		67	0	1	0	0	-1	0	0
-c	丒习亭丙	一习亭丙	七习亭丙	世习亭丙	专习亭丙
+=		b lve wo bu	0	0	1	1	0	27	0	1		67	0	1	0	0	-1	0	0
+c	丒习亭丙	一习亭丙	七习亭丙	世习亭丙	丢习亭丙
 y	a	b	c	A	B	C
 ys	a	b	c	字母 A	字母 B	字母 C
 @uptime	558903
