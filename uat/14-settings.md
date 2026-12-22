@@ -1924,3 +1924,10 @@
 - **预期**：A、B：都弹「您想导入这个资源包吗？」，确定后打开 **资源包** 页，那一行显示正在导入和进度，结束后结果框说「…vN 已经导入过，没有变化」（或「已导入 vN」）。C：打开 **备份与恢复** 页，弹出和「从备份恢复」选了它一样的确认框。D：照旧问「您想导入这个词库吗？」。E：提示「不是能导入的文件」，什么都不问。设备上不做、只在 JVM 上断言的：地址里没有名字、内容也不是资源包或备份的同样提示「不是能导入的文件」；第一个条目不对的 `.youmopack`、`.youmobackup` 按名字交给资源包、备份的导入，由它说哪里不对；上次恢复还没做完时打开备份，只打开 **备份与恢复** 页，不重启。
 - **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`。
 - **设备**：模拟器上手工跑（A、C、D 要点文件管理器，B、E 照上面的命令）。
+
+### ST-410 [P2] 网页：给 AI 的技能包能下载、能用
+- **不在 0.5.x 跑**：只在电脑浏览器和一个 AI 工具上手工跑，技能包随 Pages 站点发布后才能下载。
+- **前提**：电脑上有 Node.js（用 24 版试过），和一个能用 Agent Skills 的 AI 工具（如 Claude Code）。
+- **操作**：打开网页主题制作页，在 **新建主题** 和 **帮助** 里点技能包的链接；键盘布局页同样看一遍。解压 zip，把 `youmo-theme-layout` 文件夹放进 AI 工具的技能文件夹，在一个空文件夹里对它说「给幽默输入法做一个海边的主题，深色也要」；再说「把 26 键的退格和回车挪到左边」。把得到的 `.theme`、`.layout` 导入手机。
+- **预期**：两页给的是同一个 zip，下得下来，里面只有一个文件夹。AI 会用这个技能，做完跑检查、画出预览图自己看，交出文件并说怎么导入。两个文件都能导入，样子和预览图一样；两个键挪到了左边，打字中途也不跳走。
+- **JVM**：没有；包里的内容、检查工具和打包由 `web/theme-maker/test/skill.test.mjs`（`node --test`）查，这一条手工跑。
