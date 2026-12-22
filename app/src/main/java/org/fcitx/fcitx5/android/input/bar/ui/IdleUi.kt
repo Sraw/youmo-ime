@@ -399,27 +399,31 @@ class IdleUi(
         private var downX = 0f
         private var downY = 0f
 
-        private fun across(e: MotionEvent) = across(e.x - downX, e.y - downY)
+        // no swipe once a second finger is down: with the first lifted, the other would be measured from where it began
+        private var alone = false
 
-        // taken from a button it began on once it is a swipe across: the button gets a cancel, no tap
-        override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
-                downX = e.x
-                downY = e.y
-            }
-            return onSwipedAcross != null && swipesHere && e.actionMasked == MotionEvent.ACTION_MOVE && across(e)
-        }
+        private fun across(e: MotionEvent) = alone && across(e.x - downX, e.y - downY)
 
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(e: MotionEvent): Boolean {
-            if (onSwipedAcross == null || !swipesHere) return false
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.x
                     downY = e.y
+                    alone = true
                 }
-                MotionEvent.ACTION_UP -> if (across(e)) onSwipedAcross?.invoke()
+                MotionEvent.ACTION_POINTER_DOWN -> alone = false
             }
+            return super.dispatchTouchEvent(e)
+        }
+
+        // taken from a button it began on once it is a swipe across: the button gets a cancel, no tap
+        override fun onInterceptTouchEvent(e: MotionEvent) =
+            onSwipedAcross != null && swipesHere && e.actionMasked == MotionEvent.ACTION_MOVE && across(e)
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (onSwipedAcross == null || !swipesHere) return false
+            if (e.actionMasked == MotionEvent.ACTION_UP && across(e)) onSwipedAcross?.invoke()
             return true
         }
     }.apply {
