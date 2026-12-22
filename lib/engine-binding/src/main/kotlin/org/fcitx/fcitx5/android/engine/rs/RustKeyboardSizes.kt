@@ -35,7 +35,8 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
             figure(bottom.follow), bottom.portrait.toDouble(), bottom.landscape.toDouble(), figure(sizes.bottomFlush),
             theme.height?.portrait ?: Double.NaN, theme.height?.landscape ?: Double.NaN,
             theme.sidePadding?.portrait ?: Double.NaN, theme.sidePadding?.landscape ?: Double.NaN,
-            theme.bottomPadding?.portrait ?: Double.NaN, theme.bottomPadding?.landscape ?: Double.NaN, a, b, c, d,
+            theme.bottomPadding?.portrait ?: Double.NaN, theme.bottomPadding?.landscape ?: Double.NaN,
+            sizes.bottomOver.first.toDouble(), sizes.bottomOver.second.toDouble(), a, b, c, d,
         )
     }
 
@@ -59,7 +60,10 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
     /** The keys' distance from the screen's edge now, dp, over a [bar] in dp: where 自己调 starts. */
     fun fromEdgeDp(landscape: Boolean, bar: Double): Int = of(101, figure(landscape), bar)?.toInt() ?: plain(sizes.bottomPadding, landscape)
 
-    val flush: Boolean get() = of(13)?.let { it != 0.0 } ?: sizes.bottomFlush
+    /** What a way up keeps over the system's bar when 自己调 is kept without its slider moved, -1 where it is placed from the edge. */
+    fun keptOverDp(landscape: Boolean): Int = of(103, figure(landscape))?.toInt() ?: -1
+
+    fun flush(landscape: Boolean): Boolean = of(13, figure(landscape))?.let { it != 0.0 } ?: sizes.bottomFlush
 
     val compact: Boolean get() = of(14) == 1.0
 
@@ -70,8 +74,8 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
         const val OWN = 2
         const val OLD_STEP = 3
 
-        fun bottomChoice(follow: Boolean, portrait: Int, landscape: Int, flush: Boolean): Int =
-            KeyPolicyDoor.figures(102, figure(follow), portrait.toDouble(), landscape.toDouble(), figure(flush))?.get(0)?.toInt() ?: 0
+        fun bottomChoice(follow: Boolean, portrait: Int, landscape: Int, flush: Boolean, over: Pair<Int, Int> = -1 to -1): Int =
+            KeyPolicyDoor.figures(102, figure(follow), portrait.toDouble(), landscape.toDouble(), figure(flush), over.first.toDouble(), over.second.toDouble())?.get(0)?.toInt() ?: 0
 
         @Suppress("LongParameterList")
         fun keysHeight(

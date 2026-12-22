@@ -195,7 +195,7 @@
 - **前提**：B0-设置，**大小与样式**。
 - **操作**：**键盘两侧边距** 选"宽"，**键盘底部边距** 选"自己调"、竖屏调到 70；回测试页看。
 - **预期**：键盘左右和下面多出空白，键变窄、整体上移。
-- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距大时下面留白）；设备上不跑。
+- **JVM**：`SettingsEffectUatTest.sideAndBottomMarginsNarrowAndLiftTheKeys`（两侧边距宽时键变窄，底部边距自己调到 70 时键离底边 70 dp）；设备上不跑。
 
 ### ST-39 [P1] 底部边距：贴底
 - **前提**：B0-设置，**大小与样式**；系统导航栏（手势条或三键）在。
@@ -206,8 +206,8 @@
 ### ST-402 [P1] 底部边距：自己调
 - **前提**：B0-设置，**大小与样式**；系统导航栏在。
 - **操作**：**键盘底部边距** 选"自己调"：先不动滑块看两个数；竖屏拖到 80，看预览，点取消；再进来拖到 80，点确定；回测试页看，横过来看，再转回来；键盘开着时在系统设置里换导航方式（三键、手势），回来看；单手、分体、悬浮各看一次；再进"自己调"点 **默认**。
-- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；确定后竖屏的键离屏幕底边 80 dp，横屏按横屏那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。
-- **JVM**：`BottomPaddingPreferenceTest.theSlidersStartAtTodaysPlaceAndWriteOnlyOnOk`；`KeyboardAreaTest.theSlidersStartWhereTheKeysAre`、`aDraggedSliderShowsInThePreviewAndIsNotKept`；`ImeRoomViewTest.fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar`（全键盘、单手，导航栏 48、24、0 dp）；`ThemePrefsTest.theBottomPaddingIsFlushOrTheUsersOwnDistance`；board `keyboard_sizes`。
+- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；一条都没拖就点确定，横竖键盘都不动；确定后竖屏的键离屏幕底边 80 dp，没拖过的横屏还在原处；横着打开这个对话框能上下滚、两条滑块都够得着；平板和展开的折叠屏上写着竖着、横着都用「横屏」那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。
+- **JVM**：`BottomPaddingPreferenceTest.theSlidersStartAtTodaysPlaceAndWriteOnlyOnOk`、`nothingMovedNothingMoves`、`theWayUpWhoseSliderWasNotMovedStaysWhereItIs`、`turnedTheLandscapeSliderStartsWhereTheKeysAre`、`onAWideScreenTheDialogSaysWhichSliderActs`、`theDialogScrollsAndEachSliderSaysWhichItIsAndWhere`；`KeyboardAreaTest.theSlidersStartWhereTheKeysAre`、`onAWideScreenEachSliderStartsAtItsOwnNumber`、`theSliderOfTheOtherWayUpStartsOverTheBarSeenThere`、`aDraggedSliderShowsInThePreviewAndIsNotKept`；`ImeRoomViewTest.fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar`（全键盘、单手，导航栏 48、24、0 dp）；`ThemePrefsTest.theBottomPaddingIsFlushOrTheUsersOwnDistance`；board `keyboard_sizes`。
 
 ### ST-403 [P1] 底部边距：以前选的无、少、多
 - **前提**：装 0.7.3，**键盘底部边距** 选"多"，量键盘位置。

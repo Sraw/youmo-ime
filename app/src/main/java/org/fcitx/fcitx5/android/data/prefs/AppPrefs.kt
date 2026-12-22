@@ -629,6 +629,15 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             int(R.string.keyboard_bottom_padding, "keyboard_bottom_flush", 0, 0, 1)
         }
 
+        // 自己调 kept with one slider not moved: that way up stays this far over the navigation bar, as it was, whatever the bar
+        // turns out to be there; its padding is then only a guess, for versions without these. -1: from the edge
+        val keyboardBottomOver = hidden {
+            int(R.string.keyboard_bottom_padding, "keyboard_bottom_over", -1, -1, 100)
+        }
+        val keyboardBottomOverLandscape = hidden {
+            int(R.string.keyboard_bottom_padding, "keyboard_bottom_over_landscape", -1, -1, 100)
+        }
+
         /** 贴底 or 自己调 chosen ([keyboardBottomFlush]). */
         val bottomFlush: Boolean get() = keyboardBottomFlush.getValue() == 1
 

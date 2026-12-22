@@ -41,6 +41,9 @@ pub struct KeyboardSizes {
     pub bottom_padding: Setting,
     /// 贴底 and 自己调: no room for the navigation bar, `bottom_padding` from the screen's edge.
     pub bottom_flush: bool,
+    /// 自己调 with one slider moved: what the way up of the other, upright and turned, keeps over the system's bar as before,
+    /// its number in `bottom_padding` being only where the keys were by the bar known then.
+    pub bottom_over: [Option<i32>; 2],
     pub theme: ThemeSizes,
 }
 
@@ -67,11 +70,11 @@ pub enum BottomChoice {
     Step(usize),
 }
 
-pub fn bottom_choice(setting: &Setting, flush: bool) -> BottomChoice {
+pub fn bottom_choice(setting: &Setting, flush: bool, over: [Option<i32>; 2]) -> BottomChoice {
     let held = [setting.portrait, setting.landscape];
     match (setting.follow, flush) {
         (true, _) => BottomChoice::Theme,
-        (_, true) if held == [0, 0] => BottomChoice::Flush,
+        (_, true) if held == [0, 0] && over == [None; 2] => BottomChoice::Flush,
         (_, true) => BottomChoice::Own,
         _ => BottomChoice::Step(nearest(held, &BOTTOM_STEPS)),
     }
@@ -105,19 +108,37 @@ impl KeyboardSizes {
     }
 
     pub fn bottom_padding_dp(&self, landscape: bool) -> f64 {
-        self.bottom_padding.dp(self.theme.bottom_padding, landscape)
+        match self.bottom_padding.themed(self.theme.bottom_padding) {
+            Some(t) => t.of(landscape),
+            None => {
+                let own = self.own_over(landscape).unwrap_or(self.bottom_padding.of(landscape));
+                own.clamp(0, MAX_FROM_EDGE_DP).into()
+            }
+        }
     }
 
-    /// A theme's bottom padding followed is over the navigation bar's room, not instead of it.
-    pub fn flush(&self) -> bool {
-        self.bottom_flush && self.bottom_padding.themed(self.theme.bottom_padding).is_none()
+    fn own_over(&self, landscape: bool) -> Option<i32> {
+        self.bottom_over[usize::from(landscape)].filter(|_| self.bottom_flush)
+    }
+
+    /// A theme's bottom padding followed is over the navigation bar's room, not instead of it; so is a way up whose slider
+    /// was not moved.
+    pub fn flush(&self, landscape: bool) -> bool {
+        self.bottom_flush
+            && self.bottom_padding.themed(self.theme.bottom_padding).is_none()
+            && self.own_over(landscape).is_none()
+    }
+
+    /// For `bottom_over` as 自己调 is kept with this way's slider not moved; none where the keys are placed from the edge.
+    pub fn kept_over_dp(&self, landscape: bool) -> Option<i32> {
+        (!self.flush(landscape)).then(|| round_int(self.bottom_padding_dp(landscape)))
     }
 
     /// What the keys keep under them, over a `bar` of the system's. Flush, the padding is counted from the screen's edge
     /// and may be under the bar.
     pub fn bottom_px(&self, landscape: bool, bar: i32, density: f32) -> Bottom {
         let padding = (self.bottom_padding_dp(landscape) as f32 * density) as i32;
-        if !self.flush() {
+        if !self.flush(landscape) {
             return Bottom { under: bar, over: padding };
         }
         let under = padding.min(bar);
@@ -127,14 +148,14 @@ impl KeyboardSizes {
     /// The same where the keys cannot go under the system's `row`, dp: what is kept over it.
     pub fn over_row_dp(&self, landscape: bool, row: f64) -> f64 {
         let padding = self.bottom_padding_dp(landscape);
-        if self.flush() { (padding - row).max(0.0) } else { padding }
+        if self.flush(landscape) { (padding - row).max(0.0) } else { padding }
     }
 
     /// Where 自己调 starts, so that nothing moves till it is dragged: the keys' distance from the screen's edge now, over
     /// a `bar` in dp.
     pub fn from_edge_dp(&self, landscape: bool, bar: f64) -> i32 {
         let padding = self.bottom_padding_dp(landscape);
-        round_int(if self.flush() { padding } else { bar + padding }).clamp(0, MAX_FROM_EDGE_DP)
+        round_int(if self.flush(landscape) { padding } else { bar + padding }).clamp(0, MAX_FROM_EDGE_DP)
     }
 
     /// By the height followed, the theme's percentages rounded as a setting's; one answer for both orientations.
@@ -263,6 +284,7 @@ mod tests {
             side_padding: none,
             bottom_padding: none,
             bottom_flush: false,
+            bottom_over: [None; 2],
             theme: ThemeSizes::default(),
         }
     }
@@ -337,8 +359,52 @@ mod tests {
 
     // @Uat("ST-402")
     #[test]
+    fn the_way_up_whose_slider_was_not_moved_keeps_its_place() {
+        let mut themed = bottom(0, 0, false);
+        themed.bottom_padding.follow = true;
+        themed.theme.bottom_padding = Some(Twin { portrait: 10.0, landscape: 6.0 });
+        for before in [bottom(0, 0, false), bottom(20, 12, false), themed] {
+            // the bar turned was guessed at 48; upright dragged to 70
+            let guess = before.from_edge_dp(true, 48.0);
+            let own = KeyboardSizes { bottom_over: [None, before.kept_over_dp(true)], ..bottom(70, guess, true) };
+            for bar in [0, 24, 48] {
+                assert_eq!(before.bottom_px(true, bar, 1.0), own.bottom_px(true, bar, 1.0), "{bar}");
+                assert_eq!(before.over_row_dp(true, bar.into()), own.over_row_dp(true, bar.into()), "{bar}");
+                assert_eq!(before.from_edge_dp(true, bar.into()), own.from_edge_dp(true, bar.into()), "{bar}");
+                let upright = own.bottom_px(false, bar, 1.0);
+                assert_eq!(70, upright.under + upright.over, "{bar}");
+            }
+            assert_eq!(before.kept_over_dp(true), own.kept_over_dp(true), "again");
+        }
+        assert_eq!([None; 2], [false, true].map(|l| bottom(0, 30, true).kept_over_dp(l)), "already from the edge");
+        let zeros = Setting { follow: false, portrait: 0, landscape: 0 };
+        assert_eq!(BottomChoice::Own, bottom_choice(&zeros, true, [None, Some(0)]));
+        // no flag, as an older version's list leaves it
+        let old = KeyboardSizes { bottom_over: [Some(3); 2], ..bottom(8, 4, false) };
+        assert_eq!(Bottom { under: 48, over: 8 }, old.bottom_px(false, 48, 1.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
+    fn a_number_out_of_range_is_the_nearest_in_it_but_a_themes_own() {
+        for flush in [true, false] {
+            let far = bottom(5000, -40, flush);
+            assert_eq!((100.0, 0.0), (far.over_row_dp(false, 0.0), far.over_row_dp(true, 0.0)));
+            assert_eq!(Bottom { under: 0, over: 100 }, far.bottom_px(false, 0, 1.0));
+            assert_eq!(Bottom { under: 0, over: 0 }, far.bottom_px(true, 0, 1.0));
+        }
+        let mut themed = bottom(0, 0, false);
+        themed.bottom_padding.follow = true;
+        themed.theme.bottom_padding = Some(Twin { portrait: 120.0, landscape: 6.0 });
+        assert_eq!(Bottom { under: 0, over: 120 }, themed.bottom_px(false, 0, 1.0));
+    }
+
+    // @Uat("ST-402")
+    #[test]
     fn what_is_stored_reads_as_what_was_picked() {
-        let read = |follow, portrait, landscape, flush| bottom_choice(&Setting { follow, portrait, landscape }, flush);
+        let read = |follow, portrait, landscape, flush| {
+            bottom_choice(&Setting { follow, portrait, landscape }, flush, [None; 2])
+        };
         assert_eq!(BottomChoice::Theme, read(true, 56, 30, true));
         assert_eq!(BottomChoice::Flush, read(false, 0, 0, true));
         assert_eq!(BottomChoice::Own, read(false, 56, 0, true));

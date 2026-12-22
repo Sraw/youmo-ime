@@ -209,6 +209,41 @@ class KeyboardAreaTest {
         assertEquals(20 to 12, KeyboardArea.fromEdge(ctx, null))
     }
 
+    // unfolded, a tablet: 600 dp wide upright too, the keyboard on the landscape number either way up
+    @Test
+    @Uat("ST-402")
+    @Config(qualifiers = "w700dp-h900dp-port-440dpi")
+    fun onAWideScreenEachSliderStartsAtItsOwnNumber() {
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        prefs.set(keyboard.keyboardBottomPadding, 70)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 30)
+        assertEquals(70 to 30, KeyboardArea.fromEdge(ctx, null))
+        prefs.set(keyboard.keyboardBottomFlush, 0)
+        prefs.set(keyboard.keyboardBottomPadding, 20)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, 12)
+        KeyboardArea.navReported(ctx, ctx.dp(24))
+        assertEquals("the landscape one over the bar under the keyboard now", 36, KeyboardArea.fromEdge(ctx, null).second)
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theSliderOfTheOtherWayUpStartsOverTheBarSeenThere() {
+        KeyboardArea.navReported(ctx, ctx.dp(48))
+        KeyboardArea.realSizeOf = { realSize(it).let { p -> Point(maxOf(p.x, p.y), minOf(p.x, p.y)) } }
+        KeyboardArea.navReported(ctx, ctx.dp(10))
+        KeyboardArea.realSizeOf = realSize
+        assertEquals(48 to 10, KeyboardArea.fromEdge(ctx, null))
+    }
+
+    // LineageOS: gestures, their inset alone told
+    @Test
+    @Uat("ST-39")
+    fun aPageToldOfNoBarButTheGesturesHasTheirsUnderTheKeys() {
+        val page = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemGestures(), Insets.of(0, 0, 0, ctx.dp(30))).build()
+        assertEquals(maxOf(ctx.dp(30), ctx.navbarFrameHeight()), KeyboardArea.navUnder(ctx, page))
+    }
+
     @Test
     @Uat("ST-402")
     fun aDraggedSliderShowsInThePreviewAndIsNotKept() {

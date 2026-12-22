@@ -8,7 +8,11 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
+import androidx.core.view.children
+import androidx.core.widget.NestedScrollView
 import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -98,6 +102,93 @@ class BottomPaddingPreferenceTest {
         press(AlertDialog.BUTTON_NEUTRAL)
         assertEquals(listOf(0, 0, 0, true), stored())
     }
+
+    // px under the keys by the bar: upright and turned, whatever it turns out to be
+    private fun places() = listOf(false, true).map { landscape ->
+        listOf(0, 24, 48).map { bar -> KeyboardArea.bottomSpace(KeyboardArea.screen(app).copy(landscape = landscape, imeNavPx = app.dp(bar))).let { (under, over) -> under + over } }
+    }
+
+    private fun sliders(row: BottomPaddingPreference): Pair<SeekBar, SeekBar> {
+        assertFalse(row.callChangeListener("2"))
+        return bars(dialog().window!!.decorView).let { (a, b) -> a to b }
+    }
+
+    private fun step(portrait: Int, landscape: Int) {
+        prefs.set(keyboard.keyboardBottomPaddingFollowTheme, false)
+        prefs.set(keyboard.keyboardBottomFlush, 0)
+        prefs.set(keyboard.keyboardBottomPadding, portrait)
+        prefs.set(keyboard.keyboardBottomPaddingLandscape, landscape)
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun nothingMovedNothingMoves() {
+        for (old in listOf(false, true)) {
+            if (old) step(20, 12)
+            val before = places()
+            val row = row()
+            sliders(row)
+            press(AlertDialog.BUTTON_POSITIVE)
+            assertEquals("2", row.value)
+            assertEquals(before, places())
+        }
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theWayUpWhoseSliderWasNotMovedStaysWhereItIs() {
+        step(20, 12)
+        val (_, turned) = places()
+        val row = row()
+        sliders(row).first.progress = 70
+        press(AlertDialog.BUTTON_POSITIVE)
+        val upright = List(3) { app.dp(70) }
+        assertEquals(listOf(upright, turned), places())
+        // asked again, the other one moved: the first keeps its distance
+        sliders(row).second.progress = 5
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertEquals(listOf(upright, List(3) { app.dp(5) }), places())
+    }
+
+    @Test
+    @Uat("ST-402")
+    @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
+    fun turnedTheLandscapeSliderStartsWhereTheKeysAre() {
+        KeyboardArea.navReported(app, app.dp(10))
+        val before = places()
+        val row = row()
+        assertEquals(10, sliders(row).second.progress)
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertEquals(before, places())
+    }
+
+    @Test
+    @Uat("ST-402")
+    @Config(qualifiers = "zh-rCN-w700dp-h900dp-port-440dpi")
+    fun onAWideScreenTheDialogSaysWhichSliderActs() {
+        step(70, 30)
+        prefs.set(keyboard.keyboardBottomFlush, 1)
+        val row = row()
+        val (upright, turned) = sliders(row)
+        assertEquals(70 to 30, upright.progress to turned.progress)
+        assertTrue(texts(dialog().window!!.decorView).any { "都用「横屏」" in it })
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertEquals(listOf(70, 30, 1, false), stored())
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theDialogScrollsAndEachSliderSaysWhichItIsAndWhere() {
+        val (upright, turned) = sliders(row())
+        assertTrue(generateSequence(upright.parent) { it.parent }.any { it is NestedScrollView })
+        assertEquals(listOf("竖屏", "横屏"), listOf(upright, turned).map { it.contentDescription?.toString() })
+        assertEquals("48 dp", ViewCompat.getStateDescription(upright)?.toString())
+        upright.progress = 70
+        assertEquals("70 dp", ViewCompat.getStateDescription(upright)?.toString())
+        assertFalse(texts(dialog().window!!.decorView).any { "都用「横屏」" in it })
+    }
+
+    private fun texts(v: View): List<String> = listOfNotNull((v as? TextView)?.text?.toString()) + ((v as? ViewGroup)?.children?.flatMap(::texts)?.toList().orEmpty())
 
     @Test
     @Uat("ST-403")

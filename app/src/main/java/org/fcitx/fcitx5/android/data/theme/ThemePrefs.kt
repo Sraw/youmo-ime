@@ -75,7 +75,10 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         )
         ManagedPreferenceUi.BottomPadding(
             R.string.keyboard_bottom_padding, BOTTOM_PADDING_LIST, sharedPreferences,
-            defaults(keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape, keyboard.keyboardBottomFlush),
+            defaults(
+                keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape, keyboard.keyboardBottomFlush,
+                keyboard.keyboardBottomOver, keyboard.keyboardBottomOverLandscape,
+            ),
             follow = keyboard.keyboardBottomPaddingFollowTheme.let { it.key to it.defaultValue },
         ).registerUi()
     }

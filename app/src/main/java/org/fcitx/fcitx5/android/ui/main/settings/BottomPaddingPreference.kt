@@ -82,13 +82,18 @@ class BottomPaddingPreference(context: Context, private val padding: ManagedPref
             label = context.getString(R.string.portrait)
             secondaryLabel = context.getString(R.string.landscape)
             setDialogTitle(R.string.level_own)
-            setDialogMessage(R.string.bottom_padding_message)
+            dialogMessage = listOfNotNull(
+                context.getString(R.string.bottom_padding_message),
+                context.getString(R.string.bottom_padding_wide).takeIf { KeyboardArea.wideUpright(context) },
+            ).joinToString("\n")
             onDrag = { p, l -> onTry?.invoke(p to l) }
             onDialogClosed = { onTry?.invoke(null) }
             onDefault = { this@BottomPaddingPreference.value = "0" }
             setOnPreferenceChangeListener { _, picked ->
                 val (p, l) = picked as Pair<*, *>
-                padding.own(p as Int, l as Int)
+                val (over, overLandscape) = KeyboardArea.keptOver()
+                // one not moved stays where it is, whatever the bar the slider's start was worked out with
+                padding.own(p as Int, l as Int, (if (p == portrait) over else -1) to (if (l == landscape) overLandscape else -1))
                 list()
                 val now = padding.current().toString()
                 if (now != this@BottomPaddingPreference.value) this@BottomPaddingPreference.value = now else this@BottomPaddingPreference.notifyChanged()

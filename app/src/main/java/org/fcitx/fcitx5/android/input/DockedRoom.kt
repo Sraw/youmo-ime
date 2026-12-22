@@ -67,7 +67,8 @@ internal class DockedRoom(
         if (told && px == bar) return
         told = true
         bar = px
-        KeyboardArea.navReported(view.context, px)
+        // floating, a window may be told of none (Android 14 and older: decorFitsSystemWindows)
+        if (docked()) KeyboardArea.navReported(view.context, px)
         placeKept()
     }
 

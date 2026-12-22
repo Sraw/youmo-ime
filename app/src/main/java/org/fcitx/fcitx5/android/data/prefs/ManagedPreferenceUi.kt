@@ -115,18 +115,19 @@ abstract class ManagedPreferenceUi<T : Preference>(
      * flag with numbers, dp from the screen's edge: older versions put the keyboard in the same place.
      */
     class BottomPadding(@StringRes title: Int, key: String, private val store: SharedPreferences, keys: List<Pair<String, Int>>, follow: Pair<String, Boolean>) :
-        Levels(title, key, store, keys, listOf(Level(R.string.level_flush, 0, 0, 1)), follow = follow) {
+        Levels(title, key, store, keys, listOf(Level(R.string.level_flush, 0, 0, 1, -1, -1)), follow = follow) {
 
         fun held(): List<Int> = keys.map { (name, default) -> store.getInt(name, default) }
 
-        override fun current(): Int = held().let { (portrait, landscape, flush) -> RustKeyboardSizes.bottomChoice(following(), portrait, landscape, flush == 1) }
+        override fun current(): Int = held().let { RustKeyboardSizes.bottomChoice(following(), it[0], it[1], it[2] == 1, it[3] to it[4]) }
 
         // 自己调 is written by [own]; an old step is only what is there already
         override fun pick(index: Int, again: Boolean): Boolean = index == current() && !again || index < RustKeyboardSizes.OWN && super.pick(index, again)
 
-        fun own(portrait: Int, landscape: Int) = store.edit {
+        /** [over]: for a slider not moved, what its way up keeps over the navigation bar; -1 for one that was. */
+        fun own(portrait: Int, landscape: Int, over: Pair<Int, Int> = -1 to -1) = store.edit {
             follow?.let { putBoolean(it.first, false) }
-            keys.zip(listOf(portrait, landscape, 1)).forEach { (k, v) -> putInt(k.first, v) }
+            keys.zip(listOf(portrait, landscape, 1, over.first, over.second)).forEach { (k, v) -> putInt(k.first, v) }
         }
 
         override fun createUi(context: Context): BottomPaddingPreference = BottomPaddingPreference(context, this)

@@ -826,6 +826,7 @@
     <string name="bottom_padding_own">Set it yourself: portrait %1$d dp · landscape %2$d dp</string>
     <string name="bottom_padding_hint">Bottom keys hard to reach? Choose “Set it yourself” to raise the keyboard</string>
     <string name="bottom_padding_message">How far the keys are from the edge of the screen. The system’s navigation bar is there too: lower than it, the bottom keys go under it.</string>
+    <string name="bottom_padding_wide">On this screen the keyboard uses the Landscape slider held either way.</string>
     <string name="level_none">None</string>
     <string name="level_narrow">Narrow</string>
     <string name="level_wide">Wide</string>

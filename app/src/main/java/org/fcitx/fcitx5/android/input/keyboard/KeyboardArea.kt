@@ -55,6 +55,7 @@ object KeyboardArea {
                 ?: setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
             bottomTried != null || keyboard.bottomFlush,
             theme,
+            if (bottomTried != null) -1 to -1 else keyboard.keyboardBottomOver.getValue() to keyboard.keyboardBottomOverLandscape.getValue(),
         )
         return RustKeyboardSizes(sizes)
     }
@@ -196,12 +197,22 @@ object KeyboardArea {
     fun navUnder(ctx: Context, insets: WindowInsetsCompat?): Int {
         navSeen[turned(ctx)]?.takeIf { it.first == navKind(ctx) }?.let { return it.second }
         if (insets == null) return displayScreen(ctx).imeNavPx
-        val told = maxOf(
-            insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom,
-            // the gesture line hidden, some still take its room
-            insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom,
-        )
+        val told = navBarBottom(ctx, insets)
         return if (told > 0) maxOf(told, ctx.navbarFrameHeight()) else 0
+    }
+
+    /** The bar last [navReported] with the display [turned] or not, the other way than it is held now: what apps are told of may differ. */
+    private fun navLast(ctx: Context, turned: Boolean): Int? =
+        navSeen[turned]?.takeIf { it.first.mode == navKind(ctx).mode }?.second
+
+    /** The navigation bar's height at the bottom by [insets]. */
+    fun navBarBottom(ctx: Context, insets: WindowInsetsCompat): Int {
+        fun bottom(type: Int) = insets.getInsets(type).bottom
+        // in case navigation bar insets goes wrong (eg. on LineageOS 21+ with gesture navigation), or the gesture line hidden
+        // still takes its room: use mandatory system gesture insets
+        val told = maxOf(bottom(WindowInsetsCompat.Type.navigationBars()), bottom(WindowInsetsCompat.Type.mandatorySystemGestures()))
+        val gestures = bottom(WindowInsetsCompat.Type.systemGestures())
+        return if (told <= 0 && gestures > 0) maxOf(gestures, ctx.navbarFrameHeight()) else told
     }
 
     fun landscape(ctx: Context): Boolean = ctx.resources.configuration.let {
@@ -403,14 +414,28 @@ object KeyboardArea {
     /** Px kept under the keys: in the place of [s]'s navigation bar, and over that. */
     fun bottomSpace(s: Screen, sizes: RustKeyboardSizes = sizes()): Pair<Int, Int> = sizes.bottomPx(s.landscape, s.imeNavPx, s.density)
 
-    /** The keys' distance from the screen's edge now, dp, upright and turned; [insets] a settings page's. */
+    /**
+     * The keys' distance from the screen's edge now, dp, by the portrait and the landscape number: where 自己调's sliders start.
+     * [insets] a settings page's.
+     */
     fun fromEdge(ctx: Context, insets: WindowInsetsCompat?): Pair<Int, Int> {
         val (both, turned) = held(ctx)
         val sizes = sizes()
-        fun dp(s: Screen, bar: Int) = sizes.fromEdgeDp(s.landscape, (bar / s.density).toDouble())
-        val now = navUnder(ctx, insets)
-        return dp(both.first, if (turned) both.first.imeNavPx else now) to dp(both.second, if (turned) now else both.second.imeNavPx)
+        fun dp(landscape: Boolean): Int {
+            // as held where that way up has this number, else the other; no way up has the portrait one on a wide screen
+            val at = listOf(turned, !turned).firstOrNull { (if (it) both.second else both.first).landscape == landscape } ?: landscape
+            val s = if (at) both.second else both.first
+            val bar = if (at == turned) navUnder(ctx, insets) else navLast(ctx, at) ?: s.imeNavPx
+            return sizes.fromEdgeDp(landscape, (bar / s.density).toDouble())
+        }
+        return dp(false) to dp(true)
     }
+
+    /** 自己调's landscape number is the keyboard's upright too ([landscape]). */
+    fun wideUpright(ctx: Context): Boolean = screens(ctx).first.landscape
+
+    /** For a slider of 自己调 left alone, portrait and landscape: what is kept over the bar, -1 where the number is from the edge. */
+    fun keptOver(): Pair<Int, Int> = sizes().let { it.keptOverDp(false) to it.keptOverDp(true) }
 
     /** 横屏时铺到刘海下面: turned, the keys reach under a cutout; off, InputView pads its side. */
     fun underCutout(): Boolean = ThemeManager.prefs.landscapeUnderCutout.getValue()

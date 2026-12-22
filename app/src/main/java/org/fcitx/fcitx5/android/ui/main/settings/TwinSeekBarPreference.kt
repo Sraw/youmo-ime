@@ -13,6 +13,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.widget.NestedScrollView
 import androidx.preference.DialogPreference
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.utils.setOnChangeListener
@@ -116,8 +118,11 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         val seekBar = seekBar {
             max = progressForValue(this@TwinSeekBarPreference.max)
             progress = progressForValue(initialValue)
+            contentDescription = label
+            ViewCompat.setStateDescription(this, valueLabel.text)
             setOnChangeListener {
                 valueLabel.text = textForValue(valueForProgress(it), defaultValue)
+                ViewCompat.setStateDescription(this, valueLabel.text)
                 onMoved()
             }
         }
@@ -165,7 +170,8 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         }
         AlertDialog.Builder(context)
             .setTitle(this@TwinSeekBarPreference.dialogTitle)
-            .setView(dialogContent)
+            // a phone turned has no room for the message and both sliders
+            .setView(NestedScrollView(context).apply { addView(dialogContent) })
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val primary = valueForProgress(primarySeekBar.progress)
                 val secondary = valueForProgress(secondarySeekBar.progress)

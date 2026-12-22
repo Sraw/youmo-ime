@@ -302,6 +302,7 @@ pub fn sized(
         side_padding: setting(set.side_follow, &set.side, [0, 0]),
         bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
         bottom_flush: set.bottom_flush,
+        bottom_over: [None; 2],
         theme: ThemeSizes {
             height: twin(look.and_then(|l| l.keys_percent.as_ref())),
             side_padding: twin(look.and_then(|l| l.side_dp.as_ref())),
@@ -319,7 +320,7 @@ pub fn sized(
     let code = set.code_dp.map_or(0, |c| dp(c.max(0) as f32));
     let room = sizes::Room {
         // a stored 贴底 keeps the taller keys it had; a distance of the user's own is no such thing
-        available: sizes::ime_room(high, 0, below, sizes.flush() && sizes.bottom_padding_dp(turned) == 0.0),
+        available: sizes::ime_room(high, 0, below, sizes.flush(turned) && sizes.bottom_padding_dp(turned) == 0.0),
         bars: bar + code,
         bottom_padding: bottom,
         handle,

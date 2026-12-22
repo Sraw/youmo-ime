@@ -107,6 +107,23 @@ class ThemePrefsTest {
         assertEquals(0, list.current())
     }
 
+    @Test
+    @Uat("ST-402")
+    fun whatASliderNotMovedKeepsIsGoneWithAnotherChoice() {
+        val list = ThemePrefs(sp).managedPreferencesUi.filterIsInstance<ManagedPreferenceUi.BottomPadding>().single()
+        val over = { listOf("keyboard_bottom_over", "keyboard_bottom_over_landscape").map { sp.getInt(it, -2) } }
+        val keep = { sp.edit { putInt("keyboard_bottom_over", -1); putInt("keyboard_bottom_over_landscape", 0) } }
+        list.own(0, 0)
+        keep()
+        assertEquals("no 贴底: turned it is over the bar", 2, list.current())
+        list.pick(1)
+        assertEquals(listOf(-1, -1), over())
+        list.own(70, 48)
+        keep()
+        list.pick(0)
+        assertEquals(listOf(-2, -2), over())
+    }
+
     // the four in this order, then the following note; older keys are the migrations' to set
     @Test
     fun theKeyStyleSectionIsItsFourAndALine() {

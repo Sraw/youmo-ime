@@ -94,6 +94,7 @@ pub fn keyboard_room(
         side_padding: setting(set.side_follow, &set.side, [0, 0]),
         bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
         bottom_flush: set.bottom_flush,
+        bottom_over: [None; 2],
         theme: themed,
     };
     let text_sp = text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1);

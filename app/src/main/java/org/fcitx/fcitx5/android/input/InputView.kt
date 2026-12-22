@@ -339,6 +339,8 @@ class InputView(
         keyboardBottomPadding,
         keyboardBottomPaddingLandscape,
         keyboardBottomFlush,
+        keyboardPrefs.keyboardBottomOver,
+        keyboardPrefs.keyboardBottomOverLandscape,
         keyboardHeightFollowTheme,
         keyboardSidePaddingFollowTheme,
         keyboardBottomPaddingFollowTheme,

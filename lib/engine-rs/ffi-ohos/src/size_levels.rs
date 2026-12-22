@@ -17,7 +17,7 @@ pub fn bottom_steps() -> Vec<Vec<i32>> {
 /// What 底部边距 not following the theme is: -1 贴底, -2 自己调, else which of [bottom_steps].
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn bottom_level(portrait: i32, landscape: i32, flush: bool) -> i32 {
-    match bottom_choice(&Setting { follow: false, portrait, landscape }, flush) {
+    match bottom_choice(&Setting { follow: false, portrait, landscape }, flush, [None; 2]) {
         BottomChoice::Theme | BottomChoice::Flush => -1,
         BottomChoice::Own => -2,
         BottomChoice::Step(i) => i as i32,
