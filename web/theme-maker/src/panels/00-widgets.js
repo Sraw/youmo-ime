@@ -87,6 +87,7 @@
       if (part.note) el.append(h('p', { className: 'muted', textContent: part.note }));
       propRows(el, api, F, sel, part.props);
       if (def.after) def.after(el, api, part);
+      el.append(panels.ui.codes());
     }
     /** The part and scene of [select] chosen, where this tab has its [prop]: its own id then, else null. */
     const place = (select, prop) => {
@@ -116,10 +117,14 @@
   };
 
   // a label's click goes to its first control: a field is meant to have it, a button beside the words pressed is not
-  const row = (label, ...controls) => h('label', { className: 'row', on: { click: (e) => {
-    const c = e.currentTarget.control;
-    if (c && c.tagName === 'BUTTON' && !e.target.closest('button, input, select')) e.preventDefault();
-  } } }, h('span', { className: 'what' }, label), ...controls);
+  const row = (label, ...controls) => {
+    const r = h('label', { className: 'row', on: { click: (e) => {
+      const c = e.currentTarget.control;
+      if (c && c.tagName === 'BUTTON' && !e.target.closest('button, input, select')) e.preventDefault();
+    } } }, h('span', { className: 'what' }, label), ...controls);
+    if (typeof label === 'string') for (const c of r.querySelectorAll('.color:not([data-named])')) nameColor(c, label);
+    return r;
+  };
 
   const select = (options, value, change) => {
     const s = h('select', { on: { change: () => change(s.value) } }, options.map(([v, t]) => h('option', { value: v, textContent: t })));
@@ -144,21 +149,50 @@
     return h('span', { className: 'num' }, i, unit ? ' ' + unit : '');
   };
 
-  const color = (value, change, F) => {
+  /**
+   * A colour: its swatch, its opacity (said beside the slider) and, while 显示颜色代码 is on, the code. [o].name names
+   * each control for a screen reader; [o].opaque: the swatch's first colour is written opaque (one key given its own
+   * colour over a see-through one: yellow over 45% came out olive); [o].after: put beside the slider.
+   */
+  const color = (value, change, F, o = {}) => {
     const hex = F.parseHex(value);
     const text = h('input', { type: 'text', className: 'expr', value: value ?? '', placeholder: '#rrggbb、@名字、darker(@key, 8%)…' });
     // an expression (`@key`, `darker(@key, 8%)`) shown as the colour it is; picking another writes that one in its place
     const now = hex || (value != null && panels.colorOf ? panels.colorOf(value) : null);
     const pick = h('input', { type: 'color', value: now ? now.rgb : '#000000', title: value == null ? '没有设：点一下选颜色' : '选颜色' });
-    const alpha = h('input', { type: 'range', min: 0, max: 100, value: now ? now.opacity : 100, title: '不透明度' });
+    const alpha = h('input', { type: 'range', min: 0, max: 100, value: now ? now.opacity : 100 });
+    const said = h('span', { className: 'alpha-said', textContent: '不透明度 ' + (now ? now.opacity + '%' : '') });
+    alpha.addEventListener('input', () => { said.textContent = '不透明度 ' + alpha.value + '%'; });
     // black here is no colour of the theme's, and the slider alone would write it
     if (!now) { pick.className = 'unset'; alpha.disabled = true; }
     const follows = value != null && !hex ? h('span', { className: 'muted follows', textContent: panels.expression(F, value) }) : null;
-    const fromPicker = () => change(F.hexOf(pick.value, +alpha.value));
-    pick.addEventListener('change', fromPicker);
-    alpha.addEventListener('change', fromPicker);
+    pick.addEventListener('change', () => change(F.hexOf(pick.value, o.opaque ? 100 : +alpha.value)));
+    alpha.addEventListener('change', () => change(F.hexOf(pick.value, +alpha.value)));
     text.addEventListener('change', () => change(text.value.trim() === '' ? null : text.value.trim()));
-    return h('span', { className: 'color' }, pick, alpha, text, follows);
+    const out = h('span', { className: 'color' }, pick, h('span', { className: 'alpha' }, said, alpha), o.after || null, text, follows);
+    if (o.name) nameColor(out, o.name);
+    return out;
+  };
+  // a row's label names only its first control: a screen reader hears whose slider and code the others are
+  const nameColor = (span, name) => {
+    span.dataset.named = '1';
+    span.querySelector('input[type=color]').setAttribute('aria-label', name);
+    span.querySelector('input[type=range]').setAttribute('aria-label', name + '的不透明度');
+    span.querySelector('input.expr').setAttribute('aria-label', name + '的颜色代码');
+  };
+
+  const CODES = 'youmo-show-codes';
+  const codesShown = () => { try { return localStorage.getItem(CODES) === '1'; } catch (e) { return false; } };
+  /** 显示颜色代码: the codes (`@key`, `#eceff1`) beside every colour, folded away until asked for; kept in this browser. */
+  const codes = () => {
+    document.body.classList.toggle('codes', codesShown());
+    const box = h('input', { type: 'checkbox', checked: codesShown(), on: { change: () => {
+      try { localStorage.setItem(CODES, box.checked ? '1' : '0'); } catch (e) { /* kept for the page only */ }
+      document.body.classList.toggle('codes', box.checked);
+      for (const b of document.querySelectorAll('.codes-box')) b.checked = box.checked;
+    } } });
+    box.className = 'codes-box';
+    return h('label', { className: 'check codes-row' }, box, ' 显示颜色代码');
   };
 
   // which folded parts are open, kept while the page is
@@ -193,7 +227,7 @@
       const v = val(p.prop);
       const o = p;
       let controls;
-      if (p.kind === 'color') controls = [color(v, put(p, 'color'), F)];
+      if (p.kind === 'color') controls = [color(v, put(p, 'color'), F, { name: p.label })];
       else if (p.kind === 'dp' || p.kind === 'percent' || p.kind === 'ms') {
         const unit = { dp: 'dp', percent: '%', ms: 'ms' }[p.kind];
         controls = [number(v == null ? null : parseFloat(v), put(p, p.kind, o), { min: p.min ?? 0, max: p.max, step: p.step ?? 1, unit }), v != null && !Number.isFinite(parseFloat(v)) ? h('code', { textContent: v }) : null];
@@ -234,14 +268,14 @@
         const b = F.parseBorder(v);
         const putB = (patch) => put(p, 'border')(Object.assign({ width: 1, color: '#33000000' }, F.parseBorder(now(p.prop)), patch));
         controls = [number(b ? b.width : null, (w) => (w ? putB({ width: w }) : put(p, 'choice')(w === 0 ? 'none' : null)), { min: 0, max: F.LIMITS.borderDp, step: 0.5, unit: 'dp' }),
-          b ? color(b.color, (c) => (c ? putB({ color: c }) : put(p, 'choice')(null)), F) : null];
+          b ? color(b.color, (c) => (c ? putB({ color: c }) : put(p, 'choice')(null)), F, { name: p.label + '颜色' }) : null];
       } else if (p.kind === 'shadow') {
         const sh = F.parseShadow(v);
         const putS = (patch) => put(p, 'shadow')(Object.assign({ dx: 0, dy: 1, blur: 2, color: '#33000000' }, F.parseShadow(now(p.prop)), patch));
         const lim = F.LIMITS.offsetDp;
         controls = [number(sh ? sh.dy : null, (x) => (x == null ? put(p, 'choice')(null) : putS({ dy: x })), { min: -lim, max: lim, step: 0.5, unit: 'dp 偏移' }),
           number(sh ? sh.blur : null, (x) => putS({ blur: x ?? 0 }), { min: 0, max: lim, step: 0.5, unit: 'dp 模糊' }),
-          sh ? color(sh.color, (c) => (c ? putS({ color: c }) : put(p, 'choice')(null)), F) : null];
+          sh ? color(sh.color, (c) => (c ? putS({ color: c }) : put(p, 'choice')(null)), F, { name: p.label + '颜色' }) : null];
       } else controls = [h('input', { type: 'text', value: v ?? '', on: { change: (e) => put(p, 'text')(e.target.value.trim() || null) } })];
       el.append(row(p.label, ...controls, p.note ? h('span', { className: 'muted', textContent: p.note }) : null));
     }
@@ -257,5 +291,6 @@
     el.append(ul);
   };
 
-  panels.ui = { h, row, select, number, slider, fold, color, clear, propRows, warnings };
+  document.body.classList.toggle('codes', codesShown());
+  panels.ui = { h, row, select, number, slider, fold, color, codes, clear, propRows, warnings };
 })(typeof window !== 'undefined' ? window : globalThis);

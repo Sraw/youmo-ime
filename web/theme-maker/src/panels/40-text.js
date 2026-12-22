@@ -250,7 +250,7 @@
         ...(one ? [h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
           const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
           if (!f) return;
-          const bytes = new Uint8Array(f.bytes);
+          const bytes = await fit(f.bytes);
           const wrong = iconProblems(api.engine, api.lib, bytes, api.limits());
           if (wrong.length) { api.toast(f.name + ' 用不了：' + wrong[0]); return; }
           const picked = api.picked();
@@ -262,14 +262,17 @@
     // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
     for (const e of el.children) e.dataset.key = sel;
     keys.sourcesTable(el, api, chosen.part);
+    el.append(panels.ui.codes());
 
+    // a picture icon past the app's side or bytes drawn smaller (an SVG is as it is)
+    const fit = (buf) => { const b = new Uint8Array(buf); const lim = api.limits(); return raster(api.lib, b) ? api.fitImage(b, lim.rasterIconSide, lim.rasterIconBytes) : b; };
     el.append(h('h3', { textContent: '换图标' }));
     el.append(h('p', { className: 'muted', textContent: '点一组打开，点「换…」选一张 SVG、PNG 或 WebP。同一个图标在键上、栏上、面板里一起换。' }));
     const rules = panels.ui.fold('什么样的图能用');
     el.append(rules);
     rules.append(h('p', { className: 'muted', textContent: 'App 只收只有填充路径的 SVG：<svg>、<g>、<path> 和 fill 一类的属性，没有 transform、style、描边、渐变；不能用的会在这里说，也存不了。' }));
     const lim = api.limits();
-    rules.append(h('p', { className: 'muted', textContent: 'PNG 和静态 WebP：边长不超过 ' + lim.rasterIconSide + '、' + Math.round(lim.rasterIconBytes / 1024) + ' KB，放进图标的框里、不放大到原图的 3 倍以上；勾「上色」只用图的形状，颜色是图标颜色，不勾保留图自己的颜色。要 0.6.3 以上的输入法。' }));
+    rules.append(h('p', { className: 'muted', textContent: 'PNG 和静态 WebP：大的自动缩小到边长 ' + lim.rasterIconSide + '、' + Math.round(lim.rasterIconBytes / 1024) + ' KB 以内，放进图标的框里、不放大到原图的 3 倍以上；勾「上色」只用图的形状，颜色是图标颜色，不勾保留图自己的颜色。要 0.6.3 以上的输入法。' }));
     rules.append(h('p', { className: 'muted', textContent: '“栏”是候选栏、工具栏、剪贴板条和悬浮键盘的条；“状态面板”是工具栏 ⋯ 打开的那一页。' }));
     const tinted = ops.tinted(d.xml);
     // by where each is drawn (the app's BarIcons and the scene's Icons: youmo-bar-icons); a name in two groups is one icon
@@ -302,7 +305,7 @@
     async function pickIcon(name, tint) {
       const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
       if (!f) return;
-      const bytes = new Uint8Array(f.bytes);
+      const bytes = await fit(f.bytes);
       const wrong = iconProblems(api.engine, api.lib, bytes, api.limits());
       if (wrong.length) api.toast(f.name + ' 用不了：' + wrong[0]);
       else api.apply((x) => ops.setIcon(x, api.lib, name, bytes, tint));

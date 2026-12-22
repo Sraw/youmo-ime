@@ -104,7 +104,10 @@
     [/^value="([^"]*)" is not a colour$/, (m, at) => ({ color: at.name, text: '颜色' + color(at.name) + '写的是' + quoted(m[1]) + '，不是颜色：' + COLOR_HOW })],
     [/^(\S+)="([^"]*)" is not (.+)$/, (m, at) => ({ prop: m[1], text: (TAG[at.tag] || at.tag || '这里') + '的' + prop(m[1], at.tag) + '写的是' + quoted(m[2]) + '，用不了：' + should(m[3]) })],
     [/^@(\S+) is no colour( in the dark colours)?$/, (m, at) => ({ color: at.name, text: '用到了颜色「' + m[1] + '」，可是主题' + (m[2] ? '的深色版' : '') + '没有这个颜色（检查名字，或在「颜色」里加上）' })],
-    [/^colours missing: (.+)$/, (m) => ({ color: names(m[1])[0], text: '缺少颜色：' + names(m[1]).map(color).join('、') + '。在「颜色」里选上' })],
+    [/^colours missing: (.+)$/, (m) => { const all = names(m[1]); return { color: all[0], missing: all, text: all.length > 2 ? '缺 ' + all.length + ' 个颜色（' + all.slice(0, 2).map((n) => '「' + (F.COLOR_LABEL[n] || n) + '」').join('、') + '等）' : '缺颜色' + all.map(color).join('、') }; }],
+    [/^xmlns= must be /, () => '开头那一行不是 4.0 主题的写法：照「新建」做出来的主题的开头改'],
+    [/^variants= is required$/, () => '开头那一行没写有哪几版：浅色、深色，还是两版都有'],
+    [/^dark= and variants= both given$/, () => '开头那一行写了两遍有哪几版，删掉一个'],
     [/^the colour (\S+) is not in the light <colors>$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '只有深色版有，浅色版也要有' })],
     [/^the colour (\S+) is given twice$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '写了两遍，删掉一个' })],
     [/^the colour (\S+) is defined by itself$/, (m) => ({ color: m[1], text: '颜色' + color(m[1]) + '绕了一圈又用到它自己，给它一个真正的颜色' })],
@@ -133,7 +136,7 @@
     [/^<(\S+?)> is out of order/, (m) => (TAG[m[1]] || '<' + m[1] + '>') + '放的位置不对：依次是信息、颜色、背景图、字体、样式、图标、按键音、宠物'],
     [/^<(\S+?)> is not allowed in <(\S+?)>/, (m) => '<' + m[2] + '> 里不能有 <' + m[1] + '>：是不是拼错了'],
     [/^<(\S+?)(?: .*)?> given twice$/, (m) => (TAG[m[1]] || '<' + m[1] + '>') + '写了两遍，只留一个'],
-    [/^<picture> needs a <cut>$/, () => ({ tab: 'background', text: '背景图没有裁切：在「背景」里点「用这个裁切」' })],
+    [/^<picture> needs a <cut>$/, () => ({ tab: 'background', text: '背景图没有裁切：在「背景」里拖一下裁切框' })],
     [/^<picture variant="dark">/, () => ({ tab: 'background', text: '深色版的背景图用不上：主题要有深色版，也要先有一张平时的背景图' })],
     [/^<colors variant="dark"> in a theme/, () => '有深色版的颜色，可是主题没写有深色版'],
     [/^<theme> needs one <colors>$/, () => '主题里没有颜色表（<colors>）'],
@@ -161,7 +164,8 @@
     }
     // the page's own, in Chinese as they are
     if (/[\u4e00-\u9fff]/.test(p.message)) return Object.assign({}, p, /看清|看不清/.test(p.message) ? { color: 'keyText' } : {});
-    return Object.assign(given, { message: (at.tag === 'style' ? where(at.select) + '：' : '') + '这里有一处写得不对（' + bare + '）' });
+    // the engine's words stay on the line's title, for whoever reads the source
+    return Object.assign(given, { message: (at.tag === 'style' ? where(at.select) + '：' : '') + '这一行有一处写得不对，到源码里看' });
   }
 
   /**

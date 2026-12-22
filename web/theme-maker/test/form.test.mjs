@@ -935,8 +935,18 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   one(x.replace(/name="key" value="[^"]*"/, 'name="key" value="red"'), /「字母键底色」（key）写的是「red」/, { color: 'key' });
   one(x.replace('value="#ffffff"', 'value="red"'), /「回车键的字」/, { color: 'accentKeyText' });
   one(x.replace('value="@altKeyText"', 'value="@nope"'), /没有这个颜色/, { color: 'keyHint' });
-  one(x.replace(/<color name="keyText"[^>]*>/, ''), /缺少颜色：「字母键的字」/, { color: 'keyText' });
-  one(x.replace(/<color name="(keyText|divider)"[^>]*>/g, ''), /^缺少颜色：「字母键的字」（keyText）、「[^」]+」（divider）。/, { color: 'keyText' });
+  one(x.replace(/<color name="keyText"[^>]*>/, ''), /^缺颜色「字母键的字」（keyText）$/, { color: 'keyText' });
+  one(x.replace(/<color name="(keyText|divider)"[^>]*>/g, ''), /^缺颜色「字母键的字」（keyText）、「[^」]+」（divider）$/, { color: 'keyText' });
+  // many missing: one short line, and the names for 用默认颜色补上, which puts the built-in's back in each version
+  const three = x.replace(/<color name="(keyText|divider|bar)"[^>]*>/g, '');
+  one(three, /^缺 3 个颜色（「[^」]+」、「[^」]+」等）$/);
+  assert.deepEqual(said(three)[0].missing.slice().sort(), ['bar', 'divider', 'keyText']);
+  const filled = globalThis.YoumoPanels.find((p) => p.id === 'colors').ops.defaults({ xml: three, files: {}, layouts: {} }, E, said(three)[0].missing);
+  assert.deepEqual(said(filled.xml), []);
+  assert.equal(F.colors(filled.xml, 'light').keyText, F.colors(x, 'light').keyText);
+  // the engine's words for a wrong head never shown as they are
+  one(x.replace('xmlns="https://youmo-ime/theme/4"', 'xmlns="x"'), /^开头那一行不是 4\.0 主题的写法/);
+  assert.match(said(x.replace(' variants="light dark"', ''))[0].message, /^开头那一行没写有哪几版/);
   // several on a line, a tag over two lines: the one with the mistake, or none named
   one(x.replace(/>\s*<color /g, '><color ').replace(/name="key" value="[^"]*"/, 'name="key" value="red"'), /「字母键底色」（key）写的是「red」/, { color: 'key' });
   one(add('<style select="popup" radius="2dp"/><style select="key.enter" radius="40dp"/>'), /^回车的圆角写的是「40dp」/, { select: 'key.enter' });
@@ -961,7 +971,10 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   assert.equal(said(add('<style select="key" radius="40dp"/>\n<style select="key" depth="90dp #000000"/>')).length, 2);
   const own = [{ level: 'warning', line: 0, message: '按键上的字可能不易看清（浅色版）' }];
   assert.deepEqual(globalThis.YoumoPanels.said.tidy(own, x), [{ ...own[0], color: 'keyText' }]);
-  assert.match(globalThis.YoumoPanels.said.tidy([{ level: 'warning', line: 0, message: 'something new' }], x)[0].message, /something new/);
+  // a message the page has no words for: plain words shown, the engine's kept as raw (the line's tooltip)
+  const unknown = globalThis.YoumoPanels.said.tidy([{ level: 'warning', line: 0, message: 'something new' }], x)[0];
+  assert.equal(unknown.message, '这一行有一处写得不对，到源码里看');
+  assert.equal(unknown.raw, 'something new');
 });
 
 test('a select= read back into the choosers that wrote it; one they cannot make is null', () => {

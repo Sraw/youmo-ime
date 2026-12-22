@@ -513,9 +513,9 @@
    * [xml] with the letter keys at [ats] made one group key where the first of them is (§12.3): its letters theirs in
    * order, its width theirs summed (fill where one fills), a name of its own (`<layout id>/<key id>`). The board becomes
    * `grouped`, every other letter key a group of its one letter (a grouped board's keys type groups). `{xml, at}` or
-   * `{error}` in words.
+   * `{error}` in words. [unnamed]: a text's keys the checker says have no name (their ids), named where the merge made them so.
    */
-  function merge(xml, ats, source = null) {
+  function merge(xml, ats, source = null, unnamed = null) {
     const p = parse(xml);
     const cells = ats.map((at) => cellAt(p, at)).filter(Boolean).sort((x, y) => x.start - y.start);
     if (cells.length < 2) return { error: '选两个以上的字母键再合并' };
@@ -538,7 +538,27 @@
       }
     }
     out = LM.setKeyboard(dropEmpty(out), 'family', 'grouped');
+    // a grouped board is held to 18 键's names: the keys qwerty leaves unnamed (; * 拼) get their own, or each is warned of
+    if (unnamed) {
+      const before = unnamed(xml);
+      out = nameKeys(out, unnamed(out).filter((id) => !before.includes(id)), source);
+    }
     return { xml: out, at: { row: cells[0].row, index: cells[0].index } };
+  }
+
+  /** [xml]'s keys of the ids [ids] with no shortcut= given one of their own (`<layout id>/<key id>`). */
+  function nameKeys(xml, ids, source = null) {
+    const id = (LM.info(xml) || {}).id;
+    if (!id || !ids.length) return xml;
+    let out = xml;
+    for (const c of parse(xml).rows.flatMap((r) => r.cells).reverse()) {
+      if (c.name !== 'key' || c.a.shortcut || !ids.includes(c.a.id)) continue;
+      const taken = shortcuts(out, source);
+      let name = id + '/' + c.a.id;
+      for (let n = 2; taken.has(name); n++) name = id + '/' + c.a.id + '-' + n;
+      out = retag(out, c, { shortcut: name });
+    }
+    return out;
   }
 
   /**
@@ -572,8 +592,8 @@
     return { xml: out, at, letters: true };
   }
 
-  /** The note a merge shows (§12.3). */
-  const MERGED = '变成分组键盘：只有拼音能用（双拼只在分组和 14 键或 18 键的组一样时能用，英文不能用）';
+  /** What a grouped board is typed with, said before a merge and while the board is one. */
+  const MERGED = '只有拼音能用；双拼要分组和 14 键或 18 键的一样才能用，英文不能用';
 
   /** How many keys type each letter a–z and ; as a group (§12.3 分组字母): `{a: 1, …}`, a letter no key types absent. */
   function coverage(xml) {
@@ -590,7 +610,7 @@
   function labelParts(raw) {
     if (raw == null || raw === '') return { type: 'none', arg: '' };
     // one binding alone; a label of two ({punct:,}{punct:.}) is written as it is, never one binding of `,}{punct:.`
-    const m = /^\{(case|punct):([^{}]+)\}$/.exec(raw);
+    const m = /^\{(case|punct|group):([^{}]+)\}$/.exec(raw);
     if (m) return { type: m[1], arg: m[2] };
     return { type: /[{}]/.test(raw) ? 'other' : 'text', arg: raw };
   }
@@ -600,7 +620,7 @@
   }
   function labelText(type, arg) {
     if (type === 'none' || !arg) return null;
-    return type === 'case' || type === 'punct' ? '{' + type + ':' + arg + '}' : arg;
+    return type === 'case' || type === 'punct' || type === 'group' ? '{' + type + ':' + arg + '}' : arg;
   }
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
@@ -645,12 +665,12 @@
    */
   function sharedName(a, prefixes) {
     const s = a.shortcut;
-    if (!s) return '这个键没有自己的名字（shortcut=），长按、滑动跟底稿里同 id 的键，在 App 的按键字符和快捷键里改';
+    if (!s) return '长按、上下滑和双击跟原来那块键盘上同 id 的键一样，在 App 的「按键 → 按键字符和快捷键」里设';
     const at = s.indexOf('/');
     const form = at < 0 ? 'fn' : s.slice(0, at);
     if (at >= 0 && !prefixes.includes(form)) return null;
     const key = at < 0 ? s : s.slice(at + 1);
-    return '这个键的长按、滑动跟内置的' + (BOARD_OF[form] || form) + ' ' + (form === 'fn' ? key : key.toUpperCase()) + '，在 App 的按键字符和快捷键里改';
+    return '长按、上下滑和双击跟 App 自带的「' + (BOARD_OF[form] || form) + ' ' + (form === 'fn' ? key : key.toUpperCase()) + '」一样，在 App 的「按键 → 按键字符和快捷键」里设';
   }
 
   /**
@@ -754,7 +774,7 @@
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, coverage,
+    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };

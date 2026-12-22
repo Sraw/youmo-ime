@@ -75,9 +75,9 @@ export async function newcomer({ b, js, check, url }) {
   await until(`/<picture/.test(document.getElementById('source').value) && !document.getElementById('new-panel').open`);
   await wait(400);
   check(await js(`document.getElementById('tab-background').textContent.includes('iPhone')`), '背景: iPhone shows no picture, said');
-  const through = () => js(`[...document.querySelectorAll('#tab-background label.row')].find((r) => /透出/.test(r.textContent)).querySelector('input').checked`);
+  const through = () => js(`[...document.querySelectorAll('#tab-background label')].find((r) => /透出/.test(r.textContent)).querySelector('input').checked`);
   check(await through(), '背景: the keys of a picture\'s theme show it: ticked');
-  await js(`[...document.querySelectorAll('#tab-background label.row')].find((r) => /透出/.test(r.textContent)).querySelector('input').click()`);
+  await js(`[...document.querySelectorAll('#tab-background label')].find((r) => /透出/.test(r.textContent)).querySelector('input').click()`);
   await wait(400);
   const solid = await js(`window.YoumoForm.colors(document.getElementById('source').value).key`);
   check(!(await through()) && /^#[0-9a-f]{6}$/.test(solid), '背景: unticked, the keys are solid: ' + solid);

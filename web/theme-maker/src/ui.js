@@ -46,6 +46,12 @@
 
   let history = null;
   let env = Object.assign({}, M.ENV);
+  // a phone's own screen, the preview's first: the keyboard it will be used on (a computer has none to show)
+  const HERE = typeof screen !== 'undefined' && M.deviceOf(navigator.userAgent, navigator.maxTouchPoints) !== 'computer' ? (() => {
+    const r = devicePixelRatio || 1;
+    const [w, h] = [screen.width, screen.height].map((v) => Math.round(v * r)).sort((a, b) => a - b);
+    return w >= 200 && h <= 4000 ? { id: 'here', w, h, density: Math.round(r * 40) / 40 } : null;
+  })() : null;
   let scene = null;
   let pressed = null;
   let picked = null; // the key tapped last: {board, key, layout, keys} (layout: the one drawn, an id or own's; keys: all picked on it, in order)
@@ -628,6 +634,7 @@
     }
   }
 
+  let drawn = false; // the preview has shown a theme once
   function drawPreview() {
     const d = history.current;
     const canvas = $('preview');
@@ -642,7 +649,12 @@
     theme = r.theme;
     if (theme) lastTheme = theme;
     showProblems(PANELS.said.tidy(r.problems, d.xml));
+    // a theme that cannot be drawn leaves the last one drawn: said, or it reads as this one
+    canvas.classList.toggle('stale', !scene && drawn);
+    $('preview-stale').hidden = !!scene;
+    $('preview-stale').textContent = drawn ? '预览停在上一次能画出来的样子：先改好「问题」里标着错误的' : '这个主题现在画不出来：先改好「问题」里标着错误的';
     if (!scene) return;
+    drawn = true;
     let bar = null;
     let popup = null;
     const above = barAbove();
@@ -887,6 +899,8 @@
       const button = (t, cls, go) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: t }); b.addEventListener('click', go); return b; };
       if (p.line || p.color || p.tab) li.append(button(text, 'said', () => goTo(p)));
       else li.textContent = text;
+      if (p.raw && p.raw !== p.message) li.title = p.raw;
+      if (p.missing) li.append(button('用默认颜色补上', 'link', () => api.apply((x) => PANELS.find((q) => q.id === 'colors').ops.defaults(x, E, p.missing))));
       if (p.line) li.append(button('源码第 ' + p.line + ' 行', 'link', () => goToLine(p.line)));
       ul.append(li);
     }
@@ -1105,6 +1119,43 @@
     }
   }
 
+  /**
+   * [bytes] drawn smaller where its long side is past [side] or it is past [max] bytes, as a picked background is:
+   * PNG where any pixel is see-through or [jpg] is not taken, else JPEG; then still WebP, then smaller again, till it
+   * fits. What is no still PNG, JPEG or WebP the browser decodes is given back as it is, for its check to say why.
+   */
+  async function fitImage(bytes, side, max, jpg = false) {
+    const type = L.imageType(bytes);
+    const size = L.imageSize(bytes);
+    if (!size || !['png', 'jpg', 'webp'].includes(type) || (Math.max(size[0], size[1]) <= side && bytes.length <= max)) return bytes;
+    if (type === 'webp' && (L.raster(bytes) || {}).animated) return bytes;
+    if (!L.decodable(size, L.decodeCaps(FORMAT, 'source'))) return bytes;
+    let bmp;
+    try { bmp = await createImageBitmap(new Blob([bytes])); } catch (e) { return bytes; }
+    try {
+      const blob = (c, t, q) => new Promise((ok) => c.toBlob(ok, t, q)).then((b) => (b && b.type === t ? b.arrayBuffer().then((a) => new Uint8Array(a)) : null));
+      let out = bytes;
+      for (let s = side; s >= 16; s = Math.floor(s * 0.8)) {
+        const [w, h] = L.resizeInside(bmp.width, bmp.height, s, s);
+        const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+        const g = c.getContext('2d');
+        g.drawImage(bmp, 0, 0, w, h);
+        const px = g.getImageData(0, 0, w, h).data;
+        let alpha = false;
+        for (let i = 3; i < px.length && !alpha; i += 4) alpha = px[i] < 255;
+        const tries = jpg && !alpha ? [['image/jpeg', M.PICTURE_SAVE.quality]] : [['image/png'], ...[0.9, 0.8].map((q) => ['image/webp', q])];
+        for (const [t, q] of tries) {
+          const made = await blob(c, t, q);
+          if (made) out = made;
+          if (made && made.length <= max) return made;
+        }
+      }
+      return out;
+    } finally {
+      bmp.close();
+    }
+  }
+
   async function choosePicture() {
     const f = await pick($('image-input'));
     return f && pictureFrom(new Uint8Array(await f.arrayBuffer()));
@@ -1205,7 +1256,7 @@
     doc: () => history.current,
     env: () => env,
     envJson: (e = env) => M.envJson(E, e),
-    /** The preview on input method [ime] (one the 环境 form offers), as a style kept to it is chosen. */
+    /** The preview on input method [ime] (one 换手机看 offers), as a style kept to it is chosen. */
     setEnvIme: (ime) => {
       if (env.ime === ime || !M.IMES.includes(ime)) return;
       env.ime = ime;
@@ -1310,6 +1361,7 @@
     icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
+    fitImage,
     cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
@@ -1458,6 +1510,7 @@
 
   function fillEnvForm() {
     $('env-device').value = env.device;
+    $('env-custom').hidden = env.device !== 'custom';
     $('env-w').value = env.w;
     $('env-h').value = env.h;
     $('env-density').value = env.density;
@@ -1476,7 +1529,7 @@
 
   function readEnvForm(e) {
     if (e && e.target === $('env-device')) {
-      const dev = M.DEVICES.find((x) => x.id === $('env-device').value);
+      const dev = [HERE, ...M.DEVICES].find((x) => x && x.id === $('env-device').value);
       if (dev) Object.assign(env, { device: dev.id, w: dev.w, h: dev.h, density: dev.density });
       else env.device = 'custom';
     } else {
@@ -1549,8 +1602,10 @@
     // now, not debounced: a closed tab is gone by then
     window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && keeping) keepNow(); });
+    if (HERE) $('env-device').add(new Option('这台手机（' + HERE.w + '×' + HERE.h + '）', HERE.id));
     for (const d of M.DEVICES) $('env-device').add(new Option(d.label + '（' + d.w + '×' + d.h + '）', d.id));
     $('env-device').add(new Option('自定义', 'custom'));
+    if (HERE) env = Object.assign({}, env, { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density });
     $('boards').addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
@@ -1785,7 +1840,7 @@
         return;
       } catch (e) {
         history = null;
-        env = Object.assign({}, M.ENV);
+        env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
         $('top').inert = $('main').inert = true;
         if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
         // the one said to be dropped, not a newer one another tab kept while this was asked

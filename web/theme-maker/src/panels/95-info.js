@@ -73,7 +73,7 @@
       } } }),
       h('button', { type: 'button', textContent: '上传…', on: { click: async () => {
         const f = await api.pickFile('image/png,image/webp,.png,.webp');
-        if (f) api.apply((x) => ops.preview(x, api.lib, new Uint8Array(f.bytes)));
+        if (f) { const bytes = await api.fitImage(new Uint8Array(f.bytes), PREVIEW.side, PREVIEW.bytes); api.apply((x) => ops.preview(x, api.lib, bytes)); }
       } } }),
       m.preview ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.preview(x, api.lib, null)) } }) : null));
   }

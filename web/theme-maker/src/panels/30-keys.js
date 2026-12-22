@@ -365,18 +365,23 @@
   }
 
   /**
-   * A colour's row: set here, its control and 跟着走 to take it out again; not set, the colour it has and what it
-   * follows, 单独改 to give these keys their own, starting from that colour.
+   * A colour's row: set here, its control and 恢复跟随 to take it out again; not set, the colour it has and what it
+   * follows, 单独改 to give these keys their own, starting from that colour. Keys picked one by one get their first
+   * colour opaque: the rest's see-through one under a new colour reads as another colour (yellow over 45%: olive).
    */
   function colorRow(api, title, value, from, set) {
     const { h, row, color } = panels.ui;
-    if (value != null) return row(title, color(value, set, F), h('button', { type: 'button', textContent: '跟着走', title: '去掉单独设的颜色', on: { click: () => set(null) } }));
+    const own = chosen.range === 'picked';
+    if (value != null) {
+      const back = h('button', { type: 'button', textContent: '恢复跟随', title: '去掉单独设的颜色，跟着更大范围的键', on: { click: () => set(null) } });
+      return row(title, color(value, set, F, { opaque: own && !F.parseHex(value), after: back }));
+    }
     const now = from && api.colorOf(from.value);
     const swatch = h('span', { className: 'swatch' });
     if (now) swatch.style.setProperty('--c', now.css);
     const at = from && /^@([\w-]+)$/.exec(from.value);
     return row(title, now ? swatch : null, h('span', { className: 'muted', textContent: at ? '跟「' + (F.COLOR_LABEL[at[1]] || at[1]) + '」走' : now ? '跟更大范围的键一样' : '没有设' }),
-      h('button', { type: 'button', textContent: '单独改', on: { click: () => set(now ? F.hexOf(now.rgb, now.opacity) : '#808080') } }));
+      h('button', { type: 'button', textContent: '单独改', on: { click: () => set(now ? F.hexOf(now.rgb, own ? 100 : now.opacity) : '#808080') } }));
   }
 
   function sourcesTable(el, api, part) {
@@ -464,9 +469,11 @@
     return h('button', { type: 'button', textContent: '上传键面图片…', on: { click: async () => {
       const f = await api.pickFile('image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp');
       if (!f) return;
+      const lim = api.limits();
+      const bytes = await api.fitImage(new Uint8Array(f.bytes), lim.keyImageSide, lim.keyImageBytes, true);
       // the image and the fill it is, one step (undone together: no file left that nothing names)
       api.apply((x) => {
-        const made = ops.addKeyImage(x, api.lib, api.limits(), f.name, new Uint8Array(f.bytes));
+        const made = ops.addKeyImage(x, api.lib, lim, f.name, bytes);
         const c = F.parseFill(F.valueOf(made.xml, sel, 'fill')) || { kind: 'none' };
         return ops.fill(made, sel, c.kind === 'image' ? Object.assign({}, c, { file: made.file }) : { kind: 'image', file: made.file, insets: [0, 0, 0, 0], scale: 3, fallback: c.kind === 'solid' ? c.color : null });
       });
@@ -486,11 +493,13 @@
     out.append(row('贴纸', select(choices, value || '', (v) => set(v || null)), h('button', { type: 'button', textContent: '上传贴纸…', on: { click: async () => {
       const f = await api.pickFile('image/png,image/webp,.png,.webp');
       if (!f) return;
-      api.apply((x) => ops.addSticker(x, api.lib, api.limits(), sel, f.name, new Uint8Array(f.bytes)));
+      const lim = api.limits();
+      const bytes = await api.fitImage(new Uint8Array(f.bytes), lim.stickerSide, lim.stickerBytes);
+      api.apply((x) => ops.addSticker(x, api.lib, lim, sel, f.name, bytes));
     } } })));
     if (value && value !== 'none') out.append(row('藏起主字（贴纸画的就是字时）', hide));
     const lim = api.limits();
-    out.append(h('p', { className: 'muted', textContent: '贴纸画在键面上、字和图标下，放进键的内容框里，不放大到原图的 3 倍以上；PNG 或静态 WebP，边长不超过 ' + lim.stickerSide + '、' + Math.round(lim.stickerBytes / 1024) + ' KB，最多 ' + lim.stickers + ' 张。要 0.6.3 以上的输入法。' }));
+    out.append(h('p', { className: 'muted', textContent: '贴纸画在键面上、字和图标下，放进键的内容框里，不放大到原图的 3 倍以上；PNG 或静态 WebP，大的自动缩小到边长 ' + lim.stickerSide + '、' + Math.round(lim.stickerBytes / 1024) + ' KB 以内，最多 ' + lim.stickers + ' 张。要 0.6.3 以上的输入法。' }));
     return out;
   }
 
@@ -571,6 +580,7 @@
     // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
     for (const e of el.children) e.dataset.key = sel;
     sourcesTable(el, api, '');
+    el.append(panels.ui.codes());
   }
 
   /** The keys the range takes on [board] (several picked, or a group), for the preview to outline; null: none to show. */
