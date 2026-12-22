@@ -147,8 +147,7 @@ fn menu_of(m: RsMenu) -> Menu {
             "UNPIN" => MenuItem::Unpin,
             "DEMOTE" => MenuItem::Demote,
             "UNDEMOTE" => MenuItem::Undemote,
-            "DELETE_PHRASE" => MenuItem::DeletePhrase,
-            "DELETE_COMMON_WORD" => MenuItem::DeleteCommonWord,
+            // DELETE_PHRASE and DELETE_COMMON_WORD too: in the app's files, which this keyboard only reads
             "NO_PREDICT" => MenuItem::NoPredict,
             "WHY" => MenuItem::Why,
             _ => return None,

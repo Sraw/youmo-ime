@@ -1,5 +1,6 @@
 //! What a finger does past typing a key: where it touched one, and a held candidate's menu.
 
+use crate::common_words::common_words_text;
 use crate::menu::{MenuLine, TABLES, WORDS};
 use crate::touch::{KeyBox, Tap};
 use crate::typist::{ItemList, Key, Reply, Typist};
@@ -115,6 +116,21 @@ fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
     let why = line(&lines, "为什么排在这").then;
     assert_eq!((why[0].enabled, why[1].label.as_str()), (false, "复制给开发者"));
     assert!(t.menu_act(why[1].id).unwrap().copy.is_some_and(|c| c.contains(&first)));
+}
+
+// the app's page deletes them: the phrases reach this keyboard as text it only reads
+// @Uat("WD-43")
+#[test]
+fn no_line_offers_to_delete_a_phrase_or_a_common_word() {
+    let mut t = open("menu-additions", None);
+    let made = t.import_common_words(&[], "尼尼[ni'ni] 米\n".as_bytes()).unwrap();
+    t.set_additions("dz,1=北京\n", &common_words_text(&made.list, "").unwrap(), "").unwrap();
+    for (keys, word) in [("dz", "北京"), ("nini", "米")] {
+        assert_eq!(typed(&mut t, keys).candidates[0], word);
+        let lines = t.menu(0, word, true, true).unwrap();
+        assert!(!lines.iter().any(|l| l.label.contains("删除")), "{lines:?}");
+        t.reset().unwrap();
+    }
 }
 
 #[test]
