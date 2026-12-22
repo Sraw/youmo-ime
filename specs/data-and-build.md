@@ -253,9 +253,12 @@ they stay: a pack carries no code.
   hooks, then `release-check.py` on it (arm64 for iOS alone, the iPhone alone as device (`TARGETED_DEVICE_FAMILY` 1 on the app and
   keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and
   with Apple's reasons, one pack, whole, of packs.properties' version and signed with the release key, no test code, no network
-  symbol, no path of the machine, sizes); on the exported .ipa too, with its entitlements. `sign` and `upload` take the team and
+  symbol, no path of the machine, sizes); on the exported .ipa too, with its signature, certificate, team, profiles
+  and entitlements. `sign` and `upload` take the team and
   the API key from a file the user names, both private to their owner; `sign` wants HEAD tagged
-  `ios-v<x.y.z>-<build>`, `upload` only the .ipa `sign` got through Apple's validation at this commit, its tag on origin. The version is Versions.kt's, which a tag has to agree with
+  `ios-v<x.y.z>-<build>`, signs with the Apple Distribution certificate beside that file, in a keychain of the run, and the
+  profiles kept on this Mac (`profiles` makes them), asking nothing of Apple; `validate` has Apple check that .ipa, `upload` sends only
+  the one `sign` made at this commit for this tag, the tag on origin. An export given the account's key leaves an upload awaiting its file in App Store Connect. The version is Versions.kt's, which a tag has to agree with
   (`ios/tools/version.sh`), the build number its version code and `BUILD`. `ios/tools/test_release.py` holds each check to a bad sample.
   The app's Info.plist carries `YoumoICPNumber` (关于's 「ICP备案号：…」, linking beian.miit.gov.cn, shown once set) and
   `YoumoPrivacyPolicyURL` (关于's 隐私政策 when an https address, else PRIVACY.md), both empty in the repository; `YoumoSourceTag`, that tag,
