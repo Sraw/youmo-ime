@@ -18,7 +18,7 @@ button { border-radius: 8px; }
 #top button.name, #top .menu button { background: none; }
 .pick-row button { background: var(--panel); }
 h2:focus { outline: none; }
-#top button.lead, #top button[aria-pressed="true"], .scope button[aria-pressed="true"], .pick-row button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+#top button.lead, .scope button.lead, #top button[aria-pressed="true"], .scope button[aria-pressed="true"], .pick-row button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 :focus-visible:not(h2) { outline: 2px solid var(--accent); outline-offset: 2px; }
 #edit { padding: 12px 16px 24px; background: var(--panel); }
 #edit .tab { max-width: 720px; }
@@ -39,6 +39,13 @@ h2:focus { outline: none; }
 #preview-area { justify-content: flex-start; background: var(--bg); }
 #board-now, #fold { display: none; }
 .color input[type="range"], .slider input[type="range"] { accent-color: var(--accent); }
+/* a picture beside each icon's name */
+.icon-thumb { width: 24px; height: 24px; flex: none; }
+.icons .row { border-bottom: 1px solid var(--line); }
+.icons .row .what { order: 1; color: var(--ink); }
+.icons .row > * { order: 2; }
+.icons .row > .icon-thumb { order: 0; }
+.icons .row > .muted { flex: 1; }
 /* 新建: what each start looks like */
 #new-panel { width: min(680px, 94vw); max-width: none; }
 #new-panel .cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -125,7 +132,7 @@ h2:focus { outline: none; }
 <main id="main" inert>
   <section id="preview-area">
     <div id="boards" class="boards" role="radiogroup" aria-label="键盘"></div>
-    <canvas id="preview" aria-label="键盘预览"></canvas>
+    <canvas id="preview" tabindex="0" role="application" aria-label="键盘预览：方向键选要改的键" aria-describedby="picked"></canvas>
     <div class="pick-row">
       <button id="board-now" aria-expanded="false" aria-controls="boards" title="换一块键盘看"></button>
       <span id="picked" class="muted"></span>

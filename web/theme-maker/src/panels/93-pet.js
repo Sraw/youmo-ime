@@ -355,9 +355,11 @@
     const d = api.doc();
     const lim = api.limits().pet;
     release(d.files);
-    el.append(h('p', { className: 'muted', textContent: '主题可以带一只小宠物，待在键盘角上、候选栏右边，或站在键盘上沿探到 App 上：按字母、退格、回车、空格时各做一个小动作，30 秒不按会睡着。' +
-      '每个动作一张图，帧从左到右、从上到下排，每帧一样大（PNG 或静态 WebP，单张不超过 ' + lim.sheetBytes / 1024 + ' KB、边长 ' + lim.sheetSide +
-      ' px，每帧不超过 ' + lim.frameSide + ' px，所有帧合计不超过 ' + lim.totalFrames + ' 帧）。没给的动作就不动。App 里由「键盘动效」开关管：关着时只显示「平时」的第一帧。预览的键盘上画的就是它站的地方和大小。' }));
+    el.append(h('p', { className: 'muted', textContent: '给键盘养一只小宠物：打字、退格、回车时各做一个小动作，30 秒不按会睡着。先给「平时」选一张图，其余的动作可以不给。' }));
+    const rules = panels.ui.fold('图要画成什么样');
+    rules.append(h('p', { className: 'muted', textContent: '每个动作一张图，帧从左到右、从上到下排，每帧一样大（PNG 或静态 WebP，单张不超过 ' + lim.sheetBytes / 1024 + ' KB、边长 ' + lim.sheetSide +
+      ' px，每帧不超过 ' + lim.frameSide + ' px，所有帧合计不超过 ' + lim.totalFrames + ' 帧）。App 里由「键盘动效」开关管：关着时只显示「平时」的第一帧。预览的键盘上画的就是它站的地方和大小。' }));
+    el.append(rules);
     const pet = read(d.xml);
     const pick = async (name) => {
       const f = await api.pickFile('.png,.webp,image/png,image/webp');
@@ -374,8 +376,7 @@
     const len = (k) => (v) => api.apply((x) => ops.set(x, k, v == null ? null : v + 'dp'));
     el.append(row('位置', select(PLACES, place, (v) => api.apply((x) => ops.set(x, 'place', v === 'keyboard' ? null : v)))));
     if (place === 'above') {
-      el.append(h('p', { className: 'muted', textContent: '站在键盘上面：宠物的脚踩在键盘上沿，身子探到 App 上；画出来的地方才挡手指，透明处点得到下面的 App，' +
-        '光标走到它身后时它会变淡、手指也穿过去。用的人可以长按把它拖到别处；点它、双击、划它做什么在 App 设置里定，不归主题管。' +
+      el.append(h('p', { className: 'muted', textContent: '脚踩在键盘上沿，身子探到 App 上；用的人可以长按把它拖到别处。' +
         '上面放不下（高度不到宠物的 ' + lim.roomTimes + ' 倍，横屏多半如此）或用的人关了这项，就待在候选栏右边。要 App 0.7.0 或更新。' }));
       const side = get(pet.attrs, 'align') === 'top-start' ? 'top-start' : 'top-end';
       el.append(row('哪一边', select(SIDES, side, (v) => api.apply((x) => ops.set(x, 'align', v === 'top-end' ? null : v)))));

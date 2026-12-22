@@ -20,7 +20,51 @@
     inset: ([y, x]) => F.clamp(y, 0, LIM.lengthDp, 1) + 'dp ' + F.clamp(x, 0, LIM.lengthDp, 1) + 'dp',
   };
 
+  // the rest of a select= item naming the one key [board]/[key] (`:pressed label`), with its scenes before it; else null
+  const oneKey = (item, board, key) => {
+    const m = /^((?:@\S+\s+)*)([\w-]+)\/([\w-]+)((?::[\w-]+)*(?:\s+[\w-]+)?)$/.exec(item);
+    return m && m[2] === board && m[3] === key ? [m[1], m[4]] : null;
+  };
+  const items = (s) => (s.select || '').split(',').map((x) => x.trim().replace(/\s+/g, ' '));
+  /** [xml] with style [s] for [list] of its items only; gone where none is left. */
+  const forItems = (s, list) => s.tag.replace(/(\sselect\s*=\s*)("[^"]*"|'[^']*')/, (all, a) => a + '"' + F.escape(list.join(', ')) + '"');
+  function reselect(xml, s, list) {
+    if (list.length) return xml.slice(0, s.start) + forItems(s, list) + xml.slice(s.start + s.tag.length);
+    return xml.slice(0, s.start).replace(/[ \t]*$/, '').replace(/\n$/, '') + xml.slice(s.end);
+  }
+
   const ops = {
+    /** Whether [d] sets anything on key [key] of [board] alone. */
+    hasOwn: (d, board, key) => F.styles(d.xml).some((s) => items(s).some((i) => oneKey(i, board, key))),
+    /** [d] with [keys] of [board] as their kind has them: what is set on each alone gone, in every scene and state, the files it named with it. */
+    plain(d, board, keys) {
+      let xml = d.xml;
+      for (const s of F.styles(xml).reverse()) {
+        const left = items(s).filter((i) => !keys.some((k) => oneKey(i, board, k)));
+        if (left.length < items(s).length) xml = reselect(xml, s, left);
+      }
+      const gone = Object.keys(d.files).filter((f) => F.isNamed(d.xml, f) && !F.isNamed(xml, f));
+      return { xml, files: panels.without(d.files, gone), layouts: d.layouts };
+    },
+    /**
+     * [d] with [to] of [board] looking as key [from]: what is set on that one alone, in every scene and state, and
+     * [face] (`{property: value}`, what it has from its kind and another kind has not) set on theirs.
+     */
+    copyLook(d, board, from, to, face = () => ({})) {
+      const keys = to.filter((k) => k !== from);
+      const out = ops.plain(d, board, keys);
+      let xml = out.xml;
+      for (const s of F.styles(xml).reverse()) {
+        // a style of its own for each: a form shows and changes only what its own select= has
+        const at = items(s).map((i) => oneKey(i, board, from)).filter(Boolean);
+        const more = at.length ? keys.map((k) => '\n  ' + forItems(s, at.map((m) => m[0] + board + '/' + k + m[1])) + xml.slice(s.start + s.tag.length, s.end)) : [];
+        xml = xml.slice(0, s.end) + more.join('') + xml.slice(s.end);
+      }
+      const own = new Set(F.styles(d.xml).filter((s) => items(s).some((i) => (oneKey(i, board, from) || ['x']).join('') === '')).flatMap((s) => s.attrs.map((a) => a[0])));
+      for (const k of keys) for (const [p, v] of Object.entries(face(k))) if (!own.has(p)) xml = F.setProp(xml, board + '/' + k, p, v);
+      // a file only the keys' old look named is gone, one the copied look names stays
+      return { xml, files: Object.fromEntries(Object.entries(d.files).filter(([f]) => f in out.files || F.isNamed(xml, f))), layouts: d.layouts };
+    },
     /** [d] with [select]'s fill [fill] (F.fillText's; null: not set). At most 8 stops (the engine's). */
     fill: (d, select, fill) => {
       if (fill && fill.kind === 'linear' && fill.stops.length > LIM.stops[1]) fill = Object.assign({}, fill, { stops: fill.stops.slice(0, LIM.stops[1]) });
@@ -112,6 +156,8 @@
 
   // what the page chose, kept while the page is open
   const chosen = { range: 'all', group: '', scene: '', state: '', im: '' };
+  // 复制样子到…: the key copied and those tapped to take its look, till 完成 or 取消
+  let copying = null;
   let more = false; // the rest of the choosers shown
   // the built-in zhuyin boards' classes; a layout's own are shown as written
   const GROUP_LABEL = { initial: '声母', medial: '介音', final: '韵母', tone: '声调' };
@@ -168,6 +214,58 @@
 
   /** The key tapped is the one changed, whatever the range was. */
   function onPick() { chosen.range = 'picked'; }
+
+  /** While a look is being copied a key tapped on [board] is one to take it, or not to any more; false where none is. */
+  function take(key, board) {
+    if (copying && copying.board !== board) copying = null;
+    if (!copying) return false;
+    if (key !== copying.from) copying.to = copying.to.includes(key) ? copying.to.filter((k) => k !== key) : copying.to.concat([key]);
+    return true;
+  }
+
+  /** The face's properties [from] has of its kind and [k] has not, as the engine gives them. */
+  function faceOf(api, from, k) {
+    const theme = api.theme();
+    if (!theme || (api.key(from) || {}).kind === (api.key(k) || {}).kind) return {};
+    const env = api.envJson(api.env());
+    const of = (key) => Object.fromEntries(ops.sources(api.engine, F, api.doc(), theme, api.drawn(), env, { key, part: null, states: [] }).filter((r) => r.value != null).map((r) => [r.property, r.value]));
+    const [a, b] = [of(from), of(k)];
+    const out = {};
+    for (const p of ['fill', 'color', 'icon-color', 'radius', 'border', 'shadow', 'inner-shadow', 'depth', 'depth-color', 'shape']) if (a[p] != null && a[p] !== b[p]) out[p] = a[p];
+    return out;
+  }
+
+  function copyForm(el, api, rerender) {
+    const { h } = panels.ui;
+    const { board, from, to } = copying;
+    const end = () => { copying = null; rerender(); api.repaint(); };
+    const names = to.map((k) => api.keyName(k)).join('、');
+    const letters = api.keys().filter((k) => k.kind === 'letter' && k.id !== from).map((k) => k.id);
+    el.append(
+      h('p', {}, h('b', { textContent: '点键盘上要变成和「' + api.keyName(from) + '」一样的键' })),
+      h('p', { className: 'muted', textContent: to.length ? '选了 ' + to.length + ' 个：' + names + '。再点一下去掉。' : '还没选。这些键原来单独设的样子会换掉。' }),
+      h('div', { className: 'scope' },
+        h('button', { type: 'button', className: 'lead', textContent: '完成', disabled: !to.length, on: { click: () => {
+          // not [to]: the button may be one drawn before the last key was tapped
+          api.apply((x) => ops.copyLook(x, board, from, copying.to, (k) => faceOf(api, from, k)));
+          end();
+        } } }),
+        h('button', { type: 'button', textContent: '所有字母键', on: { click: () => { copying.to = letters; rerender(); api.repaint(); } } }),
+        h('button', { type: 'button', textContent: '取消', on: { click: end } })),
+    );
+  }
+
+  /** The key tapped: its look given to others, or taken off it. */
+  function lookButtons(api, rerender) {
+    const { h, row } = panels.ui;
+    const picked = api.picked();
+    if (chosen.range !== 'picked' || !picked || picked.board !== api.board()) return null;
+    const keys = picked.keys || [picked.key];
+    const own = keys.some((k) => ops.hasOwn(api.doc(), picked.board, k));
+    return row(keys.length > 1 ? '这些键' : '这个键',
+      keys.length > 1 ? null : h('button', { type: 'button', textContent: '复制样子到…', on: { click: () => { copying = { board: picked.board, from: picked.key, to: [] }; rerender(); api.repaint(); } } }),
+      h('button', { type: 'button', textContent: '恢复原样', disabled: !own, title: own ? '去掉单独给它设的样子，和同类的键一样' : '没有单独设过', on: { click: () => api.apply((x) => ops.plain(x, picked.board, keys)) } }));
+  }
 
   /**
    * Which keys: the ones tapped, all of their kind, all of them, one tap each; the rest (a group, a board, an input
@@ -396,6 +494,8 @@
   function render(el, api) {
     const { h, row, select, number, color, clear } = panels.ui;
     const rerender = () => api.rerender();
+    if (copying && copying.board !== api.board()) copying = null;
+    if (copying) { copyForm(el, api, rerender); return; }
     const sel = chooser(el, api, rerender);
     if (!sel) return;
     const xml = api.doc().xml;
@@ -448,6 +548,8 @@
     rest.append(row('形状', select([['', '不设'], ['rect', '方块'], ['circle', '圆'], ['bar', '条']], val('shape') || '', (v) => set('shape')(v || null))));
     rest.append(row('按下效果', select([['', '不设'], ['tint', '变色'], ['ripple', '涟漪'], ['face', '换面']], val('press') || '', (v) => set('press')(v || null))));
     rest.append(row('按下时盖的颜色', color(val('overlay'), set('overlay'), F), clear(set('overlay'))));
+    const buttons = lookButtons(api, rerender);
+    if (buttons) el.append(buttons);
     el.append(rest);
     // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
     for (const e of el.children) e.dataset.key = sel;
@@ -457,11 +559,12 @@
   /** The keys the range takes on [board] (several picked, or a group), for the preview to outline; null: none to show. */
   function outlined(api, board) {
     const picked = api.picked();
+    if (copying && copying.board === board) return [copying.from, ...copying.to];
     if (chosen.range === 'picked' && picked && picked.board === board) return picked.keys;
     if (chosen.range === 'role' && picked && api.key(picked.key)) return api.keys().filter((k) => k.role === api.key(picked.key).role).map((k) => k.id);
     if (chosen.range === 'class') return api.groups()[chosen.group] || null;
     return null;
   }
 
-  panels.push({ id: 'keys', label: '按键', ops, render, shows, chooser, place, parse, onPick, follows, colorRow, sourcesTable, outlined });
+  panels.push({ id: 'keys', label: '按键', ops, render, shows, take, sample, chooser, place, parse, onPick, follows, colorRow, sourcesTable, outlined });
 })(typeof window !== 'undefined' ? window : globalThis);

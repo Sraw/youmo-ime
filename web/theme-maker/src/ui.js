@@ -595,6 +595,7 @@
 
   const NOW = { landscape: () => '横屏', dark: () => '深色', field: () => '密码框', shift: (v) => (v === 'lock' ? '大写锁定' : 'Shift 按过'),
     form: (v) => ({ compact: '紧凑', flat: '平铺', floating: '悬浮', split: '分体', left: '单手', right: '单手' }[v]), pressed: () => '按下的样子',
+    returns: (v) => ({ send: '要发送的框里', search: '搜索框里', go: '要前往的框里', next: '还有下一项的框里', done: '要完成的框里' }[v]),
     show: (v) => ({ preview: '按键气泡', keys: '长按弹出', menu: '菜单' }[v]), bar: (v) => ({ typing: '打字时的候选栏' }[v]),
     panel: (v) => ({ clipboard: '剪贴板', picker: '符号、表情', editing: '编辑面板', voice: '语音面板' }[v]) };
   let shownFor = '';
@@ -1276,6 +1277,8 @@
       }
     },
     iconGroups: () => BAR_ICONS.groups,
+    /** Every icon as drawn now, by name: the theme's, the keys', the bar's. */
+    icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
@@ -1659,6 +1662,7 @@
       const before = picked;
       // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick
       if (pressed && typedIn(document.activeElement)) document.activeElement.blur();
+      if (pressed && tab === 'keys' && keysPanel && keysPanel.take(pressed, boardName())) { preview(); refreshTab(); return; }
       if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey, { board: boardName(), layout: boardDrawn() });
       if (pressed) {
         if (keysPanel) keysPanel.onPick();
@@ -1672,6 +1676,23 @@
     const up = () => { if (pressed && history) { pressed = null; preview(); } };
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointerleave', up);
+    // the arrows go from key to key, to the nearest that way
+    canvas.addEventListener('keydown', (e) => {
+      const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] || [];
+      if (dx == null || !scene || !history) return;
+      e.preventDefault();
+      const all = scene.json().keys.map((k) => ({ id: k.id, x: (k.bounds[0] + k.bounds[2]) / 2, y: (k.bounds[1] + k.bounds[3]) / 2 }));
+      const at = picked && all.find((k) => k.id === picked.key);
+      const far = (k) => { const along = (k.x - at.x) * dx + (k.y - at.y) * dy; const off = Math.abs((k.x - at.x) * dy) + Math.abs((k.y - at.y) * dx); return along > 1 && along >= off / 2 ? along + 2 * off : Infinity; };
+      const to = at ? all.reduce((a, b) => (far(b) < far(a) ? b : a)) : all[0];
+      if (!to || (at && far(to) === Infinity)) return;
+      if (keysPanel) keysPanel.onPick();
+      picked = pickKey(null, to.id, false, { board: boardName(), layout: boardDrawn() });
+      if (tab === 'colors') tab = 'keys';
+      showPicked();
+      showTab();
+      preview();
+    });
   }
 
   async function start() {

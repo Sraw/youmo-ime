@@ -197,7 +197,8 @@
       else if (p.kind === 'dp' || p.kind === 'percent' || p.kind === 'ms') {
         const unit = { dp: 'dp', percent: '%', ms: 'ms' }[p.kind];
         controls = [number(v == null ? null : parseFloat(v), put(p, p.kind, o), { min: p.min ?? 0, max: p.max, step: p.step ?? 1, unit }), v != null && !Number.isFinite(parseFloat(v)) ? h('code', { textContent: v }) : null];
-      } else if (p.kind === 'choice') controls = [select([['', '不设']].concat(p.options), v ?? '', (x) => put(p, 'choice')(x || null))];
+      } else if (p.kind === 'font') controls = panels.fontControls(api, v, put(p, 'choice'));
+      else if (p.kind === 'choice') controls = [select([['', '不设']].concat(p.options), v ?? '', (x) => put(p, 'choice')(x || null))];
       else if (p.kind === 'flag') controls = [select([['', '不设'], ['true', '是'], ['false', '否']], v ?? '', (x) => put(p, 'choice')(x || null))];
       else if (p.kind === 'radius') {
         const r = F.parseRadius(v);
