@@ -630,7 +630,9 @@ short pieces a line, not every piece of it.
   its characters' usual ones (爱好 ài hào, ~4,800 of them) has its own, kept by word id and reading.
   Later sources win: phrase-pinyin-data, then `tones.tsv`, then `misreadings.tsv`'s readings. Words of
   the dictionary and phrase-pinyin-data go through `ToneRules`: a word no source lists takes the tones of
-  the longest listed word it ends with; a final 为 is wéi (but 因为). `tones.tsv` is curated and taken as
+  the longest listed word it ends with and of the longest it begins with; where the two share a character the likelier
+  split's by the word model (多少|年, 更改|为, 好|奇怪); a final 为 is wéi (but 因为, 正因为). Held out, 92.4% of
+  phrase-pinyin-data's 26,688 words of three characters or more come out as listed, 91.2% by the ending alone. `tones.tsv` is curated and taken as
   written. Then no word keeps a 轻声 (the user, 2026-11-02: every reading in its characters' own tones):
   a syllable any source reads neutral takes its character's usual tone (东西 dōng xī, 桌子 zhuō zǐ,
   记得 jì dé), unless that is the neutral one too (的, 吗, 们: no other to take). 一 and 不 are always yī

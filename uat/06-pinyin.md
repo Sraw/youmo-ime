@@ -1202,3 +1202,9 @@
 - **操作**：依次打 xiaonver、xingyuner、shiguanyinger、sunnver、naer，看候选上的注音；长按「小女儿」看词卡。
 - **预期**：小女儿 xiǎo nǚ ér、幸运儿 xìng yùn ér、试管婴儿 shì guǎn yīng ér；孙女儿 sūn nǚ r、哪儿 nǎ r。词卡和候选上的一样。
 - **JVM**：Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。
+
+### PY-365 [P2] 几个词连成的词，声调跟着里面的词
+- **前提**：B0-拼音，**候选词注音** 选拼音；装的是新的文字包。空框。
+- **操作**：依次打 duoshaonian、liuliangji、gongyingshang、haoqiguai、zhengyinwei 看注音；打 zhengyinwei，声调筛选依次点 ˋ ˉ ˋ。
+- **预期**：多少年 duō shǎo nián、流量计 liú liàng jì、供应商 gōng yìng shāng、好奇怪 hǎo qí guài、正因为 zhèng yīn wèi；筛选后「正因为」还在。
+- **JVM**：Rust `a_word_has_the_tones_of_the_listed_words_it_is_made_of`（youmo-dict）。
