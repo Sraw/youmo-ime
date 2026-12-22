@@ -21,7 +21,7 @@
   let FORMAT = null; // the engine's layoutFormat()
   let history = null; // a document: M.doc(the layout's text)
   let env = Object.assign({}, LM.ENV);
-  let edited = false; // the draft is kept only once the user has changed something
+  const untouched = new WeakSet(); // the documents nothing has been made of yet: never written over the kept draft
   let keeping = null;
   let measurer = null; // {key: its fonts, m}
   let opened = null; // a .theme opened: {name, theme, images, fonts}, its bitmaps and font faces let go when another is
@@ -37,20 +37,37 @@
     t.textContent = text;
     t.classList.add('on');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove('on'), 3500);
+    toast.timer = setTimeout(() => t.classList.remove('on'), Math.max(3500, 120 * text.length));
   }
 
 
-  function set(xml, { fresh = false, external = false } = {}) {
+  function set(xml, external = false) {
+    const before = history.current;
+    if (!history.push(M.doc(xml))) return;
+    untouched.delete(before);
+    changed(external);
+  }
+
+  /** Another layout in this one's place, 撤销 giving this one back. */
+  function begin(xml) {
+    if (history) {
+      if (typedIn(document.activeElement)) document.activeElement.blur();
+      if (keeping) keepNow();
+    }
     const d = M.doc(xml);
-    if (fresh || !history) history = new M.History(d);
-    else if (!history.push(d)) return;
-    else edited = true;
-    changed(fresh || external);
+    const was = history && ((LM.info(history.current.xml) || {}).name || '无名');
+    if (!history) history = new M.History(d);
+    else if (!history.push(d)) return '';
+    untouched.add(d);
+    sel = [];
+    fragmentKey = null;
+    rowTarget = -1;
+    changed(true);
+    return was ? '。原来的「' + was + '」没有丢：点 ↶ 撤销就回来' : '';
   }
 
   function keep() {
-    if (!store || !edited || !history) return;
+    if (!store || !history || untouched.has(history.current)) return;
     clearTimeout(keeping);
     keeping = setTimeout(keepNow, 500);
   }
@@ -58,7 +75,7 @@
   function keepNow() {
     clearTimeout(keeping);
     keeping = null;
-    if (!store || !edited || !history) return;
+    if (!store || !history || untouched.has(history.current)) return;
     if (new TextEncoder().encode(history.current.xml).length > FORMAT.limits.bytes) return;
     M.keepDraft(store, history.current, env).then((ok) => {
       if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
@@ -928,7 +945,10 @@
 
   async function openFile() {
     const f = await pick($('open-input'));
-    if (!f) return false;
+    return !!f && openPicked(f);
+  }
+
+  async function openPicked(f) {
     // by its bytes, not its name: one saved as .zip or x.theme.zip is still a theme
     const head = new Uint8Array(await f.slice(0, 2).arrayBuffer());
     if (/\.theme$/i.test(f.name) || (head[0] === 0x50 && head[1] === 0x4b)) return openTheme(f);
@@ -936,10 +956,7 @@
       // a file far past the limit is not read whole to be refused
       const bytes = new Uint8Array(await f.slice(0, FORMAT.limits.bytes + 1).arrayBuffer());
       const read = M.oldGroupFaces(LM.openText(bytes, FORMAT.limits.bytes, f.size));
-      set(read.xml, { fresh: true });
-      edited = true;
-      keep();
-      toast('已打开 ' + f.name + OLD_GROUPS(read.keys));
+      toast('已打开 ' + f.name + OLD_GROUPS(read.keys) + begin(read.xml));
       return true;
     } catch (e) {
       toast('打不开 ' + f.name + '：' + (e.message || e));
@@ -979,10 +996,7 @@
         const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: '从「' + b.name + '」开始' });
         btn.addEventListener('click', () => {
           $('theme-panel').close();
-          set(b.text, { fresh: true });
-          edited = true;
-          keep();
-          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）');
+          toast('已打开「' + theme.name + '」带的 ' + (LM.BASE_LABEL[b.board] || b.board) + '（id ' + b.id + '）' + begin(b.text));
         });
         li.append(btn);
       } else li.textContent = (LM.BASE_LABEL[b.board] || b.board) + '：转不出来（' + b.why + '）';
@@ -1086,10 +1100,9 @@
       $('new-problem').textContent = why;
       return;
     }
-    set(typeof base === 'string' ? LM.fromBuiltin(E, base, id, name) : LM.fromExample(E, base, id, name), { fresh: true });
-    edited = true;
-    keep();
+    const undoable = begin(typeof base === 'string' ? LM.fromBuiltin(E, base, id, name) : LM.fromExample(E, base, id, name));
     $('new-panel').close();
+    if (undoable) toast('已新建「' + name.trim() + '」' + undoable);
   }
 
 
@@ -1108,6 +1121,23 @@
     $('env-bar').addEventListener('change', readEnv);
     $('env-theme').addEventListener('change', readEnv);
     $('dark').addEventListener('click', () => { env.dark = !env.dark; fillEnv(); keep(); preview(); });
+
+    // said in a dialog that then closes: still seen
+    document.addEventListener('close', () => { if ($('toast').parentNode !== document.body) document.body.append($('toast')); }, true);
+
+    // a file dropped anywhere is opened here, never by the browser in the page's place
+    const carriesFile = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    document.addEventListener('dragover', (e) => { if (carriesFile(e)) e.preventDefault(); });
+    document.addEventListener('drop', async (e) => {
+      if (!carriesFile(e)) return;
+      e.preventDefault();
+      const f = e.dataTransfer.files[0];
+      if (!f) return;
+      const asking = document.querySelector('dialog[open]');
+      if (asking && !['new-panel', 'help-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
+      if (asking && asking.id === 'theme-panel') asking.close();
+      if (await openPicked(f) && asking && asking.open) asking.close();
+    });
 
     $('file').addEventListener('click', () => { $('file-menu').hidden = !$('file-menu').hidden; });
     document.addEventListener('click', (e) => { if (!e.target.closest('#file, #file-menu')) $('file-menu').hidden = true; });
@@ -1136,8 +1166,8 @@
       e.preventDefault();
       removeSelected();
     });
-    $('undo').addEventListener('click', () => { if (history.canUndo) { history.undo(); edited = true; changed(true); } });
-    $('redo').addEventListener('click', () => { if (history.canRedo) { history.redo(); edited = true; changed(true); } });
+    $('undo').addEventListener('click', () => { if (history.canUndo) { history.undo(); changed(true); } });
+    $('redo').addEventListener('click', () => { if (history.canRedo) { history.redo(); changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
@@ -1151,7 +1181,7 @@
       const k = e.key.toLowerCase();
       if (e.target === $('source')) {
         // 保存 there takes what is typed now, not what the pause last read
-        if (k === 's') { e.preventDefault(); clearTimeout(typing); set($('source').value, { external: true }); save(); }
+        if (k === 's') { e.preventDefault(); clearTimeout(typing); set($('source').value, true); save(); }
         return;
       }
       // selects, boxes and sliders have no undo of their own
@@ -1166,9 +1196,9 @@
     });
     $('source').addEventListener('input', () => {
       clearTimeout(typing);
-      typing = setTimeout(() => set($('source').value, { external: true }), 300);
+      typing = setTimeout(() => set($('source').value, true), 300);
     });
-    $('source').addEventListener('change', () => { clearTimeout(typing); set($('source').value, { external: true }); });
+    $('source').addEventListener('change', () => { clearTimeout(typing); set($('source').value, true); });
 
     for (const b of FORMAT.bases) {
       const btn = document.createElement('button');
@@ -1191,7 +1221,7 @@
     $('new-make').addEventListener('click', (e) => { e.preventDefault(); makeNew(); });
     $('help-button').addEventListener('click', () => $('help-panel').showModal());
     $('new-open').addEventListener('click', async () => { if (await openFile()) $('new-panel').close(); });
-    $('new-panel').addEventListener('close', () => { if (!history) set(LM.fromBuiltin(E, 'qwerty', LM.suggested('qwerty', FORMAT).id, LM.suggested('qwerty', FORMAT).name), { fresh: true }); });
+    $('new-panel').addEventListener('close', () => { if (!history) begin(LM.fromBuiltin(E, 'qwerty', LM.suggested('qwerty', FORMAT).id, LM.suggested('qwerty', FORMAT).name)); });
     chooseBase('qwerty');
   }
 
@@ -1234,6 +1264,7 @@
         fillEnv();
         const restored = M.oldGroupFaces(kept.doc.xml);
         history = new M.History(M.doc(restored.xml));
+        untouched.add(history.current);
         changed();
         if (restored.keys) toast('草稿已恢复' + OLD_GROUPS(restored.keys));
         return;

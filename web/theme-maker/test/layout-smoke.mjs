@@ -268,9 +268,10 @@ async function main() {
     // near the accent, not one exact pixel, which a stroke's width or anti-aliasing moves
     const { b: qb } = await at('q');
     const [mx, my] = [(qb[0] + qb[2]) / 2, (qb[1] + qb[3]) / 2];
+    const accent = (await js(`getComputedStyle(document.body).getPropertyValue('--accent').trim()`)).match(/[0-9a-f]{2}/gi).map((x) => parseInt(x, 16));
     const sides = await js(`[[${qb[0] + 3}, ${my}], [${qb[2] - 3}, ${my}], [${mx}, ${qb[1] + 3}], [${mx}, ${qb[3] - 3}]].map(([x, y]) =>
       Array.from(document.getElementById('preview').getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data).slice(0, 3))`);
-    check(sides.every((px) => px.every((v, i) => Math.abs(v - [59, 111, 216][i]) <= 16)), 'the selected key outlined in the accent: ' + JSON.stringify(sides));
+    check(sides.every((px) => px.every((v, i) => Math.abs(v - accent[i]) <= 16)), 'the selected key outlined in the accent: ' + JSON.stringify(sides));
     await press('右移');
     await wait(300);
     check((await rowIds(0)).startsWith('w q e'), '→ moves it right: ' + await rowIds(0));
@@ -606,6 +607,84 @@ async function main() {
     await wait(400);
     const added = await js(`(/<slot[^>]*kind="scroll"[^>]*>/.exec(document.getElementById('source').value) || [''])[0]`);
     check(/family="grouped"/.test(await source()) && /list="nine"/.test(added), '加一列 after the family is undone: the column of the board there is now: ' + added);
+
+    // nothing made is lost: 新建, a file opened or dropped, a theme's keyboard, each undone back to what was there, the
+    // kept draft what was made until something is made of the new one
+    const undo = async () => { await js(`document.getElementById('undo').click()`); await wait(300); };
+    const newOne = async (base, id) => { await js(`document.querySelector('#file-menu [data-act=new]').click()`); await make(base, id); await wait(300); };
+    const settled = () => wait(900);
+    const drop = async (name, bytes, on = 'document.body') => {
+      const left = await js(`(() => {
+        const dt = new DataTransfer(); dt.items.add(new File([${bytes}], ${JSON.stringify(name)}));
+        const over = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt });
+        const drop = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt });
+        ${on}.dispatchEvent(over); ${on}.dispatchEvent(drop);
+        return [over.defaultPrevented, drop.defaultPrevented];
+      })()`);
+      await wait(600);
+      return left;
+    };
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+    await newOne('qwerty', 'my-qwerty');
+    await type(`(t) => t.replace('name="我的26 键"', 'name="做了一半"')`);
+    await settled();
+    const half = await source();
+    check(/做了一半/.test(half) && (await draftText()) === half, 'a layout half made is the draft');
+    await newOne('k18', 'other');
+    check(/id="other"/.test(await source()) && !(await js(`document.getElementById('undo').disabled`)), '新建 over it: can be undone');
+    await settled();
+    check((await draftText()) === half, '新建 alone: the draft still the one half made');
+    await choose('env-shift', 'once');
+    await choose('env-shift', 'none');
+    await settled();
+    check((await draftText()) === half, 'the preview\'s 环境 changed: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    await js(`document.getElementById('redo').click()`);
+    await settled();
+    check(/id="other"/.test(await source()) && (await draftText()) === half, 'redone, nothing made of it: the draft still the one half made');
+    await type(`(t) => t.replace('name="我的18 键"', 'name="又做"')`);
+    await settled();
+    check(/又做/.test(await draftText()), 'something made of the new one: it is the draft');
+    await undo();
+    await undo();
+    await settled();
+    check((await source()) === half && (await draftText()) === half, 'undone twice: the one half made, the draft again');
+
+    const file = half.replace('id="my-qwerty"', 'id="from-file"');
+    const taken = await drop('a.layout', JSON.stringify(file));
+    check(String(taken) === 'true,true' && (await source()) === file, 'a .layout dropped on the page: opened: ' + taken);
+    await settled();
+    check((await draftText()) === half, 'a file opened: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    const notLayout = await drop('a.txt', JSON.stringify('hello'), `document.getElementById('top')`);
+    check(String(notLayout) === 'true,true' && (await source()) === half && /^打不开 a\.txt/.test(await js(`document.getElementById('toast').textContent`)), 'another file dropped: refused, said why, the layout as it was');
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await drop('b.layout', JSON.stringify(file), `document.getElementById('new-panel')`);
+    check((await source()) === file && !(await js(`document.getElementById('new-panel').open`)), 'dropped on 新建: opened, the dialog closed');
+    await undo();
+    await js(`document.getElementById('help-button').click()`);
+    await drop('c.layout', JSON.stringify(file), `document.getElementById('help-panel')`);
+    check((await source()) === file && !(await js(`document.querySelector('dialog[open]')`)), 'dropped on the help: opened, the help closed');
+    await undo();
+    const zipped = `window.YoumoLib.writeZip([['theme.xml', new TextEncoder().encode(${JSON.stringify(pack.theme)})], ['layouts/k18.xml', new TextEncoder().encode(${JSON.stringify(pack.k18)})]])`;
+    await drop('mint.theme', zipped);
+    await until(`document.getElementById('theme-panel').open`, 'a .theme dropped: no panel');
+    await js(`document.querySelector('#theme-boards button').click()`);
+    await settled();
+    check(/letters="hjk"/.test(await source()) && (await draftText()) === half, 'from the theme\'s keyboard: the draft still the one half made');
+    await undo();
+    check((await source()) === half, 'undone: the one half made');
+    await choose('env-theme', 'material');
+
+    // asked about the draft: a file dropped is neither opened nor let to the browser
+    await question();
+    const asked = await drop('d.layout', JSON.stringify(file), `document.getElementById('restore-panel')`);
+    check(String(asked) === 'true,true' && await js(`document.getElementById('restore-panel').open`), 'dropped on the draft\'s question: asked still: ' + asked);
+    await answer('restore');
+    await wait(500);
+    check((await source()) === half, 'and 恢复 gives the draft');
   } finally {
     await b.close();
     server.close();
