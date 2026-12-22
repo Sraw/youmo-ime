@@ -2406,14 +2406,15 @@ fn candidates_past_the_first_page_show_their_aux_codes() {
     t.set_options("HIGH", &options(&[("AuxCode", "Ziranma"), ("PageSize", "3"), ("StrokeSingles", "0")])).unwrap();
     typed(&mut t, "hao");
     let on = filter(&mut t, FilterAct::Aux);
-    let (list, readings) = t.candidates_read(0, 40).unwrap();
+    let WordPage { words: list, readings, .. } = t.candidates_read(0, 40).unwrap();
     let at = list.iter().position(|c| *c == lone[3]).unwrap();
     assert!(at >= on.candidates.len(), "{on:?}");
     assert_eq!(readings[at], ["bc"], "{list:?}");
     // a letter typed: the candidates kept
     let a = t.key(Key::Char('b'), true).unwrap();
     assert_eq!((&a.candidates[0], &a.readings[0][..]), (&lone[3], &["bc".to_string()][..]), "{a:?}");
-    assert_eq!(t.candidates_read(0, 40).unwrap(), (a.candidates, a.readings));
+    let page = t.candidates_read(0, 40).unwrap();
+    assert_eq!((page.words, page.readings), (a.candidates, a.readings));
 }
 
 // 候选词注音 on: a typed aux code's codes are drawn above in its place, as they are, not read as pinyin
