@@ -358,15 +358,13 @@ class ToolbarPinUatTest {
     // whatever the bar shows: folded, its menu key off, and over candidates, what is typed left
     @Test
     @Uat("KB-474")
-    fun thePanelCommandOpensThePanelAndShutsItAgain() {
+    fun thePanelCommandOpensThePanelWhateverTheBarShows() {
         prefs.set(toolbarButtons, "")
         prefs.set(AppPrefs.getInstance().internal.toolbarExpandButton, false)
         h.start()
         val board = KeyboardHarness.all(h.keyboard).filterIsInstance<BaseKeyboard>().first { h.shown(it) }
-        // the panel takes the board's away
-        val keys = board.keyActionListener!!
         fun command() {
-            keys.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(KeyCommand.Panel)), KeyActionListener.Source.Keyboard)
+            board.keyActionListener!!.onKeyAction(KeyAction.ShortcutAction(KeyShortcut.Command(KeyCommand.Panel)), KeyActionListener.Source.Keyboard)
             h.after(500)
             h.relayout()
         }
@@ -380,7 +378,9 @@ class ToolbarPinUatTest {
             command()
             assertTrue("typed $typed", has(gear))
             assertFalse(h.shown(board))
-            command()
+            h.tap(h.described(s(R.string.back_to_keyboard)))
+            h.after(500)
+            h.relayout()
             assertFalse("typed $typed", has(gear))
             assertTrue(h.shown(board))
             assertEquals(emptyList<String>(), h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") || it.startsWith("sendKey") })

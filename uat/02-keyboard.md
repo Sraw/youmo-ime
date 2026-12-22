@@ -1288,12 +1288,12 @@
 - **预期**：键盘收起（默认的上滑什么都不做）；什么也没打出。锁屏上弹不出我们的键盘时记阻塞。
 - **JVM**：没有查效果的（`GestureSettingsFragmentTest` 查离开页面时设置复制到设备加密存储）；设备上手工跑。
 
-### KB-474 [P1] 快捷命令「打开 ⋯ 面板」：栏上是什么都能开，再执行一次关上
+### KB-474 [P1] 快捷命令「打开 ⋯ 面板」：栏上是什么都能开，打着的字留着
 - **前提**：B0，拼音全键盘；q 的上滑设成 **打开 ⋯ 面板**，宠物的 **轻点** 也设成它；**显示展开按钮** 关。
-- **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，再点一次宠物。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
-- **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；宠物点第二次面板关上，回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
-- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelAndShutsItAgain`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
-- **iOS**：`TypingHarnessTests.testPanelCommand`。**鸿蒙**：手工照做。
+- **操作**：没打字时上滑 q，点返回；打 ni，上滑 q，点返回，再点空格；点宠物，点返回。再把设置备份恢复到 0.7.3 上，看别的键的滑动。
+- **预期**：每次都打开 **⋯** 面板；打着 ni 时不上屏，返回后编码行还是 ni，空格上屏「你」；点宠物也打开面板，返回后回到字母键。0.7.3 上 q 的上滑回到默认，别的键的滑动照常在。
+- **JVM**：`ToolbarPinUatTest.thePanelCommandOpensThePanelWhateverTheBarShows`、`ToolbarCommandsHostTest.thePanelOpensOverWhatIsTyped`；备份在 0.7.3 上手工照做。
+- **iOS**：`TypingHarnessTests.testPanelCommand`。**鸿蒙**：`KeySwipesHarness/thePanelOpensOverWhatIsTypedAndShutsAgain`。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。

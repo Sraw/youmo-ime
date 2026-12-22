@@ -108,13 +108,13 @@ class CommonKeyActionListener :
 
     private val keyboardWindow get() = windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow
 
-    // as a panel's 123 and its letters key do
     // ⋯'s tap, whether ⋯ is there or not; run over the panel, back to the keys
     private fun togglePanel() {
         if (windowManager.currentWindow is StatusAreaWindow) windowManager.attachWindow(KeyboardWindow)
         else windowManager.attachWindow(StatusAreaWindow())
     }
 
+    // as a panel's 123 and its letters key do
     private fun showKeyboard(name: String) {
         val window = keyboardWindow
         window.switchLayout(name)
