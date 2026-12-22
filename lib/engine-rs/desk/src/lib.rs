@@ -13,6 +13,7 @@ pub mod packs;
 pub mod settings;
 
 use bindings::{Act, Bindings, Through};
+use blank::{Blank, Known};
 use card::Held;
 use settings::Settings;
 use std::collections::HashMap;
@@ -513,6 +514,20 @@ impl Desk {
             self.focus = Some(field);
             self.told_field();
             let _ = self.typist.field("", true, self.learns());
+        }
+    }
+
+    /// Every connection `blank` answered until now is this desk's: greeted, its program known, in the field it is in. A key
+    /// asks anew who is in front.
+    pub fn take_over(&mut self, blank: &mut Blank) {
+        for Known { connection, hello, program, focus } in blank.known() {
+            self.hear(connection, false, &hello, 0, |_| false);
+            if let Some(file) = program {
+                self.told_program(connection, &file);
+            }
+            if let Some(focus) = focus {
+                self.hear(connection, false, &focus, 0, |_| false);
+            }
         }
     }
 

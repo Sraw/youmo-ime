@@ -881,9 +881,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W98 [P1] Windows：终端里打的字不学
 - **前提**：B0-Windows，Windows Terminal。
-- **操作**：在终端里用拼音打一个生造词组（逐字选出）并上屏，再在记事本里打同样的拼音。
-- **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。
-- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`。
+- **操作**：在终端里用拼音打一个生造词组（逐字选出）并上屏，再在记事本里打同样的拼音。再删掉数据文件夹里的 `packs`、结束引擎，像还没导入过文字包那样：先开着终端，切到幽默打几个字母，在设置里导入文字包，回到**同一个**终端窗口再打一个生造词组和一个逗号。
+- **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。导入以后也一样，逗号是半角「,」。
+- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`、`tests::a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it`。
 
 
 ### HK-W99 [P1] Windows：只在「有变化」时读候选的游戏，第一个键就拿到候选

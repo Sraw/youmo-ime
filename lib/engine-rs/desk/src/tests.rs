@@ -1495,3 +1495,27 @@ fn nothing_is_learned_in_a_terminal() {
     r.desk.told_program(1, r"C:\Windows\System32\conhost.exe");
     assert!(notepad && !r.desk.learns());
 }
+
+#[test]
+fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
+    let mut blank = Blank::default();
+    let programs = [(1, r"C:\Windows\System32\conhost.exe"), (2, r"C:\Windows\notepad.exe")];
+    let mut said = |connection, seq, request| {
+        blank.hear(connection, &Envelope { seq, expires_ms: NOW, request }, "", "", &Look::default(), |_| true)
+    };
+    for (c, _) in programs {
+        said(c, 1, Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() });
+        said(c, 2, told(7, false, false));
+    }
+    for (c, file) in programs {
+        blank.told_program(c, file);
+    }
+    let mut desk = Desk::new(typist("terminal-before"), "0.8.0", false, Shortcuts::Shift).unwrap();
+    desk.take_over(&mut blank);
+    let mut r = Room { desk, seq: 9, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+    let comma = Key { sym: ',' as i32, time_ms: 20, ..Key::default() };
+    let mark = r.shown(1, Request::Key { context: 7, key: comma }).commit;
+    assert!(!r.desk.learns() && mark != "，", "{mark}");
+    let mark = r.shown(2, Request::Key { context: 7, key: comma }).commit;
+    assert!(r.desk.learns() && mark == "，", "{mark}");
+}

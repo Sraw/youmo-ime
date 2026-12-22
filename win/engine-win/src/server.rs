@@ -210,9 +210,10 @@ impl Work {
             note(format!("{e}"));
         }
         desk.warm(WARM_MOST)?;
-        for (connection, envelope) in self.blank.known() {
-            // its greeting and its field, which give nothing away; a key asks anew who is in front
-            desk.hear(connection, false, &envelope, 0, |_| false);
+        desk.take_over(&mut self.blank);
+        // with no engine there was nothing to time
+        if self.timing.is_none() && !self.timed && self.settings.times_level() {
+            self.timing = Some(Timing::default());
         }
         Ok(())
     }
@@ -476,10 +477,12 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             let _ = reply.send(Reply { seq: envelope.seq, engine_us, answer });
             if hello {
                 note(format!("{connection} hello"));
-                // a terminal's: English offers no words there
+                // a terminal's: English offers no words there, and nothing typed there is learned
                 let file = youmo_win_common::who::process(process).and_then(|p| youmo_win_common::engine::file(&p));
-                if let (Some(desk), Ok(file)) = (&mut work.desk, file) {
-                    desk.told_program(connection, &file.to_string_lossy());
+                match (&mut work.desk, file.as_deref().map(Path::to_string_lossy)) {
+                    (Some(desk), Ok(file)) => desk.told_program(connection, &file),
+                    (None, Ok(file)) => work.blank.told_program(connection, &file),
+                    (_, Err(e)) => note(format!("{connection} is of a program not known: {e}")),
                 }
             }
         }

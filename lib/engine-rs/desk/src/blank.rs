@@ -7,6 +7,8 @@ use youmo_wire::{PROTO, speaks};
 
 struct Client {
     hello: Envelope,
+    // its program's file
+    program: Option<String>,
     // its field, for an engine that comes
     focus: Option<Envelope>,
     // when it was first told why, by its keys' clock
@@ -15,6 +17,14 @@ struct Client {
 
 // Long enough to read while the word goes on being typed.
 const TELLS_MS: i64 = 4_000;
+
+/// What a [Desk](crate::Desk) that comes now is to hear of a connection first.
+pub(crate) struct Known {
+    pub(crate) connection: u32,
+    pub(crate) hello: Envelope,
+    pub(crate) program: Option<String>,
+    pub(crate) focus: Option<Envelope>,
+}
 
 #[derive(Default)]
 pub struct Blank {
@@ -48,7 +58,7 @@ impl Blank {
             if !speaks(proto) {
                 return Some(Answer::Refused { proto: PROTO });
             }
-            self.clients.insert(connection, Client { hello: e.clone(), focus: None, told: None });
+            self.clients.insert(connection, Client { hello: e.clone(), program: None, focus: None, told: None });
             return Some(Answer::Welcome { proto: PROTO, version: version.to_owned(), chinese: true, notes: false });
         }
         let client = self.clients.get_mut(&connection)?;
@@ -81,12 +91,22 @@ impl Blank {
         self.clients.remove(&connection);
     }
 
-    /// What a [Desk](crate::Desk) that comes now is to hear of each connection first: its greeting and its field.
-    pub fn known(&mut self) -> Vec<(u32, Envelope)> {
-        let said = |(c, all): (u32, Client)| {
-            [Some(all.hello), all.focus].into_iter().flatten().map(move |e| (c, Envelope { expires_ms: u64::MAX, ..e }))
-        };
-        self.clients.drain().flat_map(said).collect()
+    /// As [Desk::told_program](crate::Desk::told_program).
+    pub fn told_program(&mut self, connection: u32, file: &str) {
+        if let Some(c) = self.clients.get_mut(&connection) {
+            c.program = Some(file.to_owned());
+        }
+    }
+
+    /// Each connection there is, given up here.
+    pub(crate) fn known(&mut self) -> impl Iterator<Item = Known> {
+        let still = |e| Envelope { expires_ms: u64::MAX, ..e };
+        self.clients.drain().map(move |(connection, Client { hello, program, focus, .. })| Known {
+            connection,
+            hello: still(hello),
+            program,
+            focus: focus.map(still),
+        })
     }
 
     /// As [Desk::opens_settings](crate::Desk::opens_settings).
@@ -149,8 +169,9 @@ mod tests {
         assert_eq!(b.opens_settings(), None);
         say(&mut b, 1, pick(), true);
         assert_eq!((b.opens_settings(), b.opens_settings()), (Some("home"), None));
-        let known: Vec<_> = b.known().into_iter().filter(|(c, _)| *c == 1).map(|(_, e)| e.request).collect();
-        assert!(matches!(known[..], [Request::Hello { .. }, Request::Focus { context: Some(1), .. }]), "{known:?}");
-        assert!(b.known().is_empty());
+        let known = b.known().find(|k| k.connection == 1).unwrap();
+        assert!(matches!(known.hello.request, Request::Hello { .. }));
+        assert!(matches!(known.focus.unwrap().request, Request::Focus { context: Some(1), .. }));
+        assert_eq!(b.known().count(), 0);
     }
 }
