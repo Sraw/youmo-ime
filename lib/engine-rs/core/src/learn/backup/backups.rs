@@ -444,24 +444,26 @@ impl Backups {
     }
 
     /// Before a clear's rewrite: finishes pending automatic backups, then deletes this install's made at or after
-    /// [from_minute], the pre-restore copy and what a write killed halfway left, so none brings back what is cleared.
+    /// [from_minute] (from the first, those that do not read too), the pre-restore copy and what a write killed halfway
+    /// left, so none brings back what is cleared. One not deleted is told.
     pub fn invalidate(&self, from_minute: i32) {
         let pending: Vec<Arc<Task>> = std::mem::take(&mut *locked(&self.writing));
         for t in pending {
             t.wait();
         }
         let from = if from_minute == i32::MIN { i64::MIN } else { from_minute as i64 * MINUTE };
-        for b in self.list() {
-            if b.own && b.head.kind == BackupHead::AUTO && b.head.time >= from {
-                self.delete(&b.name);
-            }
-        }
+        let listed = self.list();
         if let Err(e) = self.drop_before_restore() {
             (self.shared.on_error)(e);
         }
-        // of any time: one cut short has no head to say when
         if let Some(d) = &self.shared.dir {
-            for name in d.files().iter().filter(|n| n.ends_with(NEW)) {
+            let taken = |name: &str| match listed.iter().find(|b| b.name == name) {
+                Some(b) => b.own && b.head.kind == BackupHead::AUTO && b.head.time >= from,
+                // one that does not read may be this install's: all are cleared, or it is left
+                None => from_minute == i32::MIN && name.starts_with(AUTO_PREFIX) && name.ends_with(EXTENSION),
+            };
+            // [NEW] of any time: one cut short has no head to say when
+            for name in d.files().iter().filter(|n| n.ends_with(NEW) || taken(n)) {
                 if let Err(e) = gone(&*d.file(name)) {
                     (self.shared.on_error)(e);
                 }
@@ -788,6 +790,38 @@ mod tests {
             let left: Vec<_> = std::fs::read_dir(dir.0.join(DIR)).unwrap().map(|f| f.unwrap().file_name()).collect();
             assert_eq!(left, ["copied.fxlb"], "{from}");
             assert!(locked(&dir.1).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_clear_of_everything_takes_an_automatic_backup_that_does_not_read_and_only_that() {
+        for (from, taken) in [(i32::MIN, true), (15, false)] {
+            let dir = Kept::new("unread");
+            let backups = dir.install(1);
+            dir.put("auto-1.fxlb", b"garbled");
+            dir.put("auto-2.fxlb", &bytes_of(3, 2, 30 * MINUTE, BackupHead::AUTO));
+            dir.put("copied.fxlb", b"garbled");
+            backups.invalidate(from);
+            let there = |name: &str| dir.0.join(DIR).join(name).exists();
+            assert_eq!([there("auto-1.fxlb"), there("auto-2.fxlb"), there("copied.fxlb")], [!taken, true, true]);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_clear_says_which_backups_it_could_not_delete() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = Kept::new("undeleted");
+        let backups = dir.install(1);
+        save(&backups, 1, 10 * MINUTE);
+        dir.put("auto-1.fxlb", b"garbled");
+        let writable = |mode| std::fs::set_permissions(dir.0.join(DIR), PermissionsExt::from_mode(mode)).unwrap();
+        writable(0o555);
+        backups.invalidate(i32::MIN);
+        writable(0o755);
+        let told: Vec<String> = locked(&dir.1).iter().map(|e| e.to_string()).collect();
+        for name in ["auto-600000.fxlb", "auto-1.fxlb"] {
+            assert!(told.iter().any(|t| t.ends_with(&format!("{name} is not deleted"))), "{name}: {told:?}");
         }
     }
 
