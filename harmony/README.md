@@ -76,7 +76,7 @@ Once, and again when `ort/` or the script changes: `harmony/tools/build-ort.sh` 
 
 ```sh
 harmony/tools/build-hap.sh   # the steps below; BUILD_MODE=release for a release build, which ends with tools/release-check.sh (no uat.py page in it)
-harmony/tools/release-check.sh <file.app>   # the same check of the signed .app
+harmony/tools/release.sh           # the AppGallery .app, unsigned, checked and kept with its symbols; sign <config> signs it
 ```
 
 Step by step, what the script runs:
@@ -158,6 +158,19 @@ names this machine's key files and holds their passwords, so it never goes into 
    worktree with uncommitted changes records its results as `<HEAD>-dirty`, which `uat.py harmony-unit` refuses.
 3. In case DevEco writes the entry again: `git update-index --skip-worktree harmony/build-profile.json5` in each
    worktree keeps `git add -A`/`commit -a` from taking it.
+
+## Release
+
+`AppScope/app.json5` holds the version, checked against `Versions.kt` by every build: `harmony/tools/version.sh write` after
+`baseVersionName` is raised, `write <n>` (1 to 9) before the same version is uploaded again. Then commit, tag
+`hm-v<version>-<code>` and `harmony/tools/release.sh sign <config>`; the config names the keystore, its password's file, the
+certificate and the profile, all outside the repo (the script's header). It builds, packs the `.app` in release mode, runs
+`release-check.sh` (version, release mode, nothing of the tests', stripped libraries, no path of this machine, a release
+profile), signs, and keeps the `.app` with ArkTS's source maps and the unstripped libraries in `releases/`
+(`tools/keep-release.sh`). It sends nothing: push the tag first, since the app names its source on GitHub.
+
+A crash's address in one of our libraries, by the kept copy: `$D/sdk/default/openharmony/native/llvm/bin/llvm-symbolizer
+--obj=releases/harmony-<version>-<code>/symbols/libyoumo_ohos.so <address>`.
 
 ## Install and try
 

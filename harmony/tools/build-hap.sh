@@ -15,6 +15,8 @@
 # Needs the onnxruntime of handwriting and voice, built once by build-ort.sh (YOUMO_ORT_DIR as there).
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
+version="$("$here/version.sh")"
+echo "HarmonyOS $version"
 if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${YOUMO_OHOS_FEATURES:-}" ]; then
   echo "YOUMO_OHOS_FEATURES=$YOUMO_OHOS_FEATURES is a test library's: not in a release (unset it)" >&2
   exit 1

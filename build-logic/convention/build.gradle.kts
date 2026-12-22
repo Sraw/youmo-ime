@@ -72,5 +72,6 @@ tasks.named<Test>("test") {
         fileTree(repo.resolve("app/pack-keys")),
         repo.resolve("PRIVACY.md"),
         repo.resolve("harmony/entry/src/main/module.json5"),
+        repo.resolve("harmony/AppScope/app.json5"),
     ).withPropertyName("repoFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

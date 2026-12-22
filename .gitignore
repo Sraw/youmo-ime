@@ -94,3 +94,6 @@ lint/tmp/
 .kotlin/
 __pycache__/
 textpack/src/main/assets/
+
+# release packages with their symbols (tools/keep-release.sh)
+/releases/

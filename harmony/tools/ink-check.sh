@@ -5,7 +5,9 @@
 # HDC_SERIAL: the device (default hdc's only one); TEXT_PACK as for build-hap.sh; CARGO, YOUMO_ORT_DIR as elsewhere.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
-repo="$here/../.."
+repo="$(cd "$here/../.." && pwd)"
+. "$repo/tools/rust.sh"
+rust_targets aarch64-unknown-linux-ohos
 sdk="${DEVECO_SDK_HOME:-/Applications/DevEco-Studio.app/Contents/sdk}/default/openharmony"
 hdc="$sdk/toolchains/hdc${HDC_SERIAL:+ -t $HDC_SERIAL}"
 version="$(sed -n 's/^text\.version=//p' "$repo/app/packs.properties")"
@@ -22,7 +24,7 @@ if [ "$(sed -n 's/^# inks //p' "$check/golden.tsv")" != "$(shasum -a 256 < "$dir
 fi
 "$here/build-ink.sh"
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER="$here/ohos-cc.sh"
-(cd "$repo/lib/engine-rs" && "${CARGO:-cargo}" build --locked --release --target aarch64-unknown-linux-ohos \
+(cd "$repo/lib/engine-rs" && "$CARGO" build --locked --release --target aarch64-unknown-linux-ohos \
   --manifest-path "$check/Cargo.toml" --target-dir target/ink-check)
 $hdc shell mkdir -p $on
 for f in "$dir/inks.tsv" "$check/golden.tsv" "$here/../entry/libs/arm64-v8a/libyoumo_ink.so" \

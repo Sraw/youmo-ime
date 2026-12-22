@@ -57,6 +57,7 @@ class SoftKeyboardTest {
     private lateinit var scenario: ActivityScenario<TypingHostActivity>
 
     private var pinyinKeyboardWas: PinyinKeyboard? = null
+    private var englishAutoCapsWas: Boolean? = null
 
     /** From the app's strings, so the tests run in any device language. */
     private fun string(id: Int, vararg args: Any): String = context.getString(id, *args)
@@ -66,6 +67,10 @@ class SoftKeyboardTest {
         val keyboard = AppPrefs.getInstance().keyboard.pinyinKeyboard
         if (pinyinKeyboardWas == null) pinyinKeyboardWas = keyboard.getValue()
         keyboard.setValue(if (nineKeys) PinyinKeyboard.NineKeys else PinyinKeyboard.Full)
+        // a sentence's first key is upper case with it: the tests type the lower case they ask for
+        val autoCaps = AppPrefs.getInstance().keyboard.englishAutoCaps
+        if (englishAutoCapsWas == null) englishAutoCapsWas = autoCaps.getValue()
+        autoCaps.setValue(false)
         // in the debug app (app/src/debug)
         val intent = Intent(context, TypingHostActivity::class.java)
         action?.let { intent.putExtra(TypingHostActivity.EXTRA_ACTION, it) }
@@ -111,6 +116,7 @@ class SoftKeyboardTest {
     fun close() {
         if (::scenario.isInitialized) scenario.close()
         pinyinKeyboardWas?.let { AppPrefs.getInstance().keyboard.pinyinKeyboard.setValue(it) }
+        englishAutoCapsWas?.let { AppPrefs.getInstance().keyboard.englishAutoCaps.setValue(it) }
     }
 
     private fun key(selector: BySelector): UiObject2 =

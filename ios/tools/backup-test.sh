@@ -3,8 +3,8 @@
 # CARGO: as build.sh's.
 set -euo pipefail
 TOOLS=$(cd "$(dirname "$0")" && pwd)
-export PATH=$PATH:$HOME/.cargo/bin:$(echo "$HOME"/.rustup/toolchains/stable-*/bin | tr ' ' :)
-CARGO=${CARGO:-cargo}
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+. "$repo/tools/rust.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$TOOLS/../../lib/engine-rs"

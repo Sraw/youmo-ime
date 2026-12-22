@@ -46,6 +46,9 @@ class VoiceSettingsLanguageDeviceTest {
         // the guide or an intro over the page would stop it, and a stopped page reads no pack
         SetupActivity.skipped = true
         VoiceSettingsFragment.lastEngineLine = null
+        // from 13, an install's first activity has appcompat hand the system the language it kept before 13, none here,
+        // over whatever is chosen: that one is had before the test chooses
+        ActivityScenario.launch(MainActivity::class.java).close()
     }
 
     @After

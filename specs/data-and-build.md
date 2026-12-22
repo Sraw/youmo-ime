@@ -368,13 +368,26 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
 
 ## Versions and releases
 
+- What reads a crash report is made with the package and never again, as another build's addresses are others:
+  `tools/keep-release.sh` puts both, with the commit and SHA-256s, in `releases/<platform>-<version>-<build>/` (git-ignored;
+  `YOUMO_RELEASES` elsewhere; an unsigned package's name ends in `-unsigned`, and another signed package of the same build
+  leaves the first beside it as `.1`) at the end of `assembleRelease`, `releaseBundles`, `bundlePlay` and both `release.sh`, and
+  fails naming what is missing. The Rust release profile carries line tables for it (`debug = "line-tables-only"`); every
+  package's libraries are stripped of them.
+- No package names a directory of the machine it was built on: rustc and clang are told other names (`no_paths` of
+  `tools/rust.sh`, `builtPathNames` in build-logic) and each release's check looks in every file for the home directory, on
+  Android for the directories built from as well (on CI for those alone: the prebuilt onnxruntime names GitHub's home).
+
 - The version name comes only from `v*` tags, lightweight or annotated (`git describe --tags`; a
   release is tagged with `git tag -a`): `0.1.0` at `v0.1.0`, `0.1.0-5-gabc1234` five commits later,
   `Versions.baseVersionName` marked `-untagged` (`0.1.0-untagged`) with no tag, as a source archive
   or a fork without the tags builds: never the name of a release.
 - `versionCode = baseVersionCode × 10 + ABI id`, and `baseVersionCode` follows from
   `Versions.baseVersionName` (`versionCodeOf`: 12 at 0.1.0, 1 more a patch, 100 a minor, 10,000 a
-  major; minor and patch below 100). Raise `baseVersionName` for each release.
+  major; minor and patch below 100). Raise `baseVersionName` for each release, then
+  `harmony/tools/version.sh write`: HarmonyOS's `app.json5` holds its own copy, `baseVersionCode × 10 +` the upload
+  (0 to 9; `write <n>` before the same version goes up again), and `VersionsTest` and `build-hap.sh` fail where it says
+  another version. The iPhone's is computed (`ios/tools/version.sh`).
 - A release: bump versions (and a pack's `version` in `app/packs.properties` if its content
   changed) → commit → `git tag -a vX.Y.Z` → `./gradlew :app:releaseBundles` (arm64-v8a, the default)
   with the APK signed with the release key (kept outside the repo; `signKeyFile`/`signKeyAlias`/`signKeyPwd` in

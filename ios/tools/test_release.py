@@ -283,6 +283,78 @@ class ScriptTest(ScriptCase):
         self.git("tag", "v1.2.4")
         self.assertStops("built at v1.2.4 with 1.2.3", version)
 
+    def test_the_pinned_rust_alone(self):
+        for name in ["tools/rust.sh", "lib/engine-rs/rust-toolchain.toml"]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / "tools/rust.sh", self.repo / "tools/rust.sh")
+        (self.repo / "lib/engine-rs/rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.50.2"\n')
+
+        def toolchain(folder, version):
+            for name in ["rustc", "cargo"]:
+                tool = self.dir / "rustup/toolchains" / folder / "bin" / name
+                tool.parent.mkdir(parents=True, exist_ok=True)
+                tool.write_text(f"#!/bin/sh\necho {name} {version}\n")
+                tool.chmod(0o755)
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.dir), "RUSTUP_HOME": str(self.dir / "rustup"), "CARGO": "", "RUSTC": ""}
+        script = 'repo=$PWD; . tools/rust.sh; "$CARGO" --version'
+        toolchain("stable-mac", "1.49.0")
+        self.assertStops("rustup toolchain install 1.50.2", script, **env)
+        other = self.dir / "rustup/toolchains/stable-mac/bin/cargo"
+        self.assertStops("found: rustc 1.49.0", script, **{**env, "CARGO": str(other)})
+        toolchain("1.50.2-mac", "1.50.2")
+        code, said = self.sh(script, **env)
+        self.assertEqual((code, said.splitlines()[0]), (0, "cargo 1.50.2"))
+        self.assertIn("Rust 1.50.2: ", said)
+
+    def test_a_kept_release_stays_until_a_whole_one_takes_its_place(self):
+        for name in ["tools/keep-release.sh", "lib/engine-rs/rust-toolchain.toml"]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / name, self.repo / name)
+        kept = self.dir / "the releases"
+        package, library = self.dir / "a.apk", self.dir / "the libs/libyoumo_engine_ffi.so"
+        library.parent.mkdir()
+
+        def keep(text, lines, build="7"):
+            package.write_text(text)
+            library.write_text(lines)
+            return self.sh(f'tools/keep-release.sh android 1.2.3 {build} "{package}" "{library.parent}"', YOUMO_RELEASES=str(kept))
+
+        def there():
+            return {p.name: (p / "a.apk").read_text() for p in kept.iterdir()}
+        whole = "debug_line /youmo/lib/engine-rs/core"
+        self.assertEqual(keep("one", whole)[0], 0)
+        code, said = keep("two", "stripped")
+        self.assertNotEqual(code, 0)
+        self.assertIn("SYMBOLS MISSING", said)
+        self.assertEqual(there(), {"android-1.2.3-7": "one"})
+        self.assertEqual(keep("one", whole)[0], 0)
+        self.assertEqual(there(), {"android-1.2.3-7": "one"})
+        self.assertIn("ANOTHER PACKAGE", keep("two", whole)[1])
+        for text in ["three", "four"]:
+            self.assertEqual(keep(text, whole, "7-unsigned")[0], 0)
+        self.assertEqual(there(), {"android-1.2.3-7": "two", "android-1.2.3-7.1": "one", "android-1.2.3-7-unsigned": "four"})
+
+    def test_app_refuses_an_engine_of_other_sources(self):
+        script = (REPO / "ios/tools/build.sh").read_text()
+        functions = script[script.index("engine_sources() {"):script.index("\nrust() {")]
+        source = self.repo / "lib/engine-rs/core/src/lib.rs"
+        source.parent.mkdir(parents=True)
+        source.write_text("one")
+        fresh = f"repo=$PWD OUT=$PWD/ios/build\n{functions}\nfresh_engine && echo taken"
+        self.assertStops("no engine library", fresh)
+        (self.repo / "ios/build/YoumoEngine.xcframework").mkdir()
+        self.assertStops("of other sources", fresh)
+        self.assertEqual(self.sh(f"repo=$PWD\n{functions}\nengine_sources > ios/build/engine-sources")[0], 0)
+        self.assertEqual(self.sh(fresh), (0, "taken\n"))
+        self.commit()
+        self.assertEqual(self.sh(fresh), (0, "taken\n"), "committed as it was")
+        source.write_text("two")
+        self.assertStops("of other sources", fresh)
+        self.assertIn("OLD_ENGINE: ", self.sh(fresh, OLD_ENGINE="1")[1])
+        source.write_text("one")
+        (source.parent / "new.rs").write_text("")
+        self.assertStops("of other sources", fresh)
+
     def test_sign_wants_the_sources_tag(self):
         tag = '. ios/tools/version.sh; echo "[$YOUMO_SOURCE_TAG]"'
         sign = f"ios/tools/release.sh sign {self.config}"
@@ -342,6 +414,7 @@ class SignTest(ScriptCase):
         self.file("distribution.key", "k")
         self.tag = "ios-v1.2.3-10115.0"
         for name, text in [("ios/tools/build.sh", "mkdir -p ios/build/engine; touch ios/build/engine/charlevels.data"),
+                           ("tools/rust.sh", "CARGO=cargo"), ("tools/keep-release.sh", f'echo "$@" >> "{self.dir}/kept"'),
                            ("ios/tools/release-check.py", None), ("app/packs.properties", "text.version=1"),
                            ("ios/App/Youmo.entitlements", "$(YOUMO_APP_GROUP)"),
                            ("ios/Keyboard/YoumoKeyboard.entitlements", "$(YOUMO_APP_GROUP)")]:
@@ -361,7 +434,7 @@ class SignTest(ScriptCase):
         self.lists(self.login)
         for name, script in {
             "codesign": "true", "gradle": '[ -z "${DURING:-}" ] || eval "$DURING"', "xcrun": f'echo "$@" >> "{self.dir}/asked"',
-            "xcodebuild": """if [ "$1" = archive ]; then
+            "xcodebuild": """if [ "$1" = -version ]; then echo Xcode; elif [ "$1" = archive ]; then
                 app=ios/build/release/Youmo.xcarchive/Products/Applications/Youmo.app
                 mkdir -p $app/PlugIns/YoumoKeyboard.appex
                 for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
@@ -400,6 +473,7 @@ class SignTest(ScriptCase):
         self.assertEqual(code, 0, said)
         self.assertCleared()
         self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'ipa').hexdigest()} {self.tag}\n")
+        self.assertEqual((self.dir / "kept").read_text(), f"ios 1.2.3 10115.0 {self.ipa} {self.ipa.parent}/Youmo.xcarchive/dSYMs\n")
         self.assertNotIn("authentication", (self.dir / "export").read_text(), "nothing asked of Apple")
         self.assertIn("add", (self.dir / "calls").read_text().split())
 

@@ -11,6 +11,7 @@
 # Xcode makes it as soon as it is given the account's key.
 # sign wants HEAD tagged ios-v<x.y.z>-<build>: the app names the source it was made from by it, as the LGPL asks. upload
 # wants that tag on GitHub (origin) as well.
+# Both archives are kept with their dSYMs, the engine's Rust in them by file and line (tools/keep-release.sh).
 # <config>: a file with the lines TEAM_ID=, API_KEY_ID=, API_ISSUER_ID= and API_KEY_PATH= (the .p8's absolute path), both
 # outside the repo and read by their owner alone (mode 600). It is read here and never printed. Beside it distribution.cer
 # and distribution.key (PEM): the Apple Distribution certificate signed with, through a keychain made for the run.
@@ -66,6 +67,9 @@ pack() {
 }
 
 build() {
+  # for Gradle too: the engine's own tools make the pack
+  local repo=$REPO
+  . "$repo/tools/rust.sh"
   (cd "$REPO" && ${GRADLE:-./gradlew} :app:packTextIosPack :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode \
     :app:compileCharInfo :app:compileCharLevels)
   TEXT_PACK=$(pack)
@@ -90,6 +94,11 @@ archive() {
 check() {
   RELEASE_TEAM=${TEAM:-} python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
     "$YOUMO_VERSION" "$YOUMO_BUILD"
+}
+# <package>
+# <package> [-unsigned]
+keep() {
+  KEEP_TOOLS=$(xcodebuild -version | tr '\n' ' ') "$REPO/tools/keep-release.sh" ios "$YOUMO_VERSION" "$YOUMO_BUILD${2:-}" "$1" "$ARCHIVE/dSYMs"
 }
 # <bundle in the app> <its entitlements in ios/>: an ad hoc signature with them, from which the export takes what to sign for
 entitle() {
@@ -175,7 +184,8 @@ case $what in
   archive)
     build
     archive CODE_SIGNING_ALLOWED=NO
-    check ;;
+    check
+    keep "$ARCHIVE/Products/Applications/Youmo.app" -unsigned ;;
   check) check "${2:-}" ;;
   sign)
     config "${2:-}"
@@ -193,6 +203,7 @@ case $what in
     TEAM=$(conf TEAM_ID)
     check "$IPA"
     unmoved
+    keep "$IPA"
     signed > "$SIGNED" ;;
   profiles)
     config "${2:-}"

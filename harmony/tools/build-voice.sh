@@ -1,16 +1,18 @@
 #!/bin/sh
 # Voice input's native library for HarmonyOS, libyoumo_voice.so (lib/engine-rs/voice-ohos), stripped, into
-# entry/libs/arm64-v8a; and silero v6.3, the VAD Android's APK carries, in ORT format (this onnxruntime reads no other)
+# entry/libs/arm64-v8a, with its symbols in harmony/.symbols; and silero v6.3, the VAD Android's APK carries, in ORT format (this onnxruntime reads no other)
 # as .voice/silero_vad.ort, which build-hap.sh puts in rawfile/voice. sherpa-onnx with its C door and Fun-ASR's runtime
 # on llama.cpp are built static by the SDK's CMake on build-ort.sh's onnxruntime; their downloads are checked by their
 # own CMake files. The work stays in harmony/.voice (git-ignored) between runs, a few minutes the first time.
-# DEVECO_SDK_HOME as for ohos-cc.sh; YOUMO_ORT_DIR as for build-ort.sh; JOBS: compiles at once (default 6); CARGO,
-# RUSTC as for build-so.sh.
+# DEVECO_SDK_HOME as for ohos-cc.sh; YOUMO_ORT_DIR as for build-ort.sh; JOBS: compiles at once (default 6); CARGO
+# as for build-so.sh.
 set -e
 # onnxruntime's official builds send usage records to Microsoft unless told not to
 export ORT_DISABLE_TELEMETRY=1
 here="$(cd "$(dirname "$0")" && pwd)"
-repo="$here/../.."
+repo="$(cd "$here/../.." && pwd)"
+. "$repo/tools/rust.sh"
+rust_targets aarch64-unknown-linux-ohos
 ort="${YOUMO_ORT_DIR:-$here/../.ort}"
 if [ "$(cat "$ort/key" 2>/dev/null)" != "$("$here/build-ort.sh" --key)" ]; then
   echo "no onnxruntime of this source in $ort: run harmony/tools/build-ort.sh, or set YOUMO_ORT_DIR" >&2
@@ -25,7 +27,8 @@ work="$(cd "$work" && pwd)"
 jobs="${JOBS:-6}"
 cmake="$native/build-tools/cmake/bin/cmake"
 # sections apart so that the link keeps only what the library reaches
-flags="-ffunction-sections -fdata-sections"
+no_paths
+flags="-ffunction-sections -fdata-sections -gline-tables-only$NO_PATHS_C"
 configure() {
   "$cmake" -G Ninja -DCMAKE_MAKE_PROGRAM="$native/build-tools/cmake/bin/ninja" \
     -DCMAKE_TOOLCHAIN_FILE="$native/build/cmake/ohos.toolchain.cmake" -DOHOS_ARCH=arm64-v8a -DOHOS_STL=c++_static \
@@ -63,9 +66,10 @@ export OHOS_NDK_HOME="$sdk"
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER="$here/ohos-cc.sh"
 export YOUMO_VOICE_NATIVE="$work/lib"
 (cd "$repo/lib/engine-rs" &&
-  "${CARGO:-cargo}" build --locked -p youmo-voice-ohos --target aarch64-unknown-linux-ohos --release)
+  "$CARGO" build --locked -p youmo-voice-ohos --target aarch64-unknown-linux-ohos --release)
 out="$here/../entry/libs/arm64-v8a"
-mkdir -p "$out"
+mkdir -p "$out" "$here/../.symbols"
+cp "$repo/lib/engine-rs/target/aarch64-unknown-linux-ohos/release/libyoumo_voice.so" "$here/../.symbols/"
 "$native/llvm/bin/llvm-strip" -o "$out/libyoumo_voice.so" \
   "$repo/lib/engine-rs/target/aarch64-unknown-linux-ohos/release/libyoumo_voice.so"
 ls -l "$out/libyoumo_voice.so"
