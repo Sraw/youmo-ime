@@ -77,6 +77,10 @@ pub fn settle(dir: &Path, pack: &Path, waits: Option<&Path>, done: bool) -> Resu
     let new = dir.join(format!("{CURRENT}.new"));
     let name = pack.file_name().and_then(OsStr::to_str).unwrap_or_default();
     let write = || {
+        // the same again would turn a pack that works away where nothing can be written
+        if named(dir).is_ok_and(|now| now.as_deref() == Some(pack)) {
+            return Ok(());
+        }
         let mut file = fs::File::create(&new)?;
         std::io::Write::write_all(&mut file, name.as_bytes())?;
         file.sync_all()?;

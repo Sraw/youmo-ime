@@ -190,6 +190,23 @@ fn a_learning_that_cannot_be_written_is_not_opened_again_and_again() {
 }
 
 #[test]
+fn a_pack_in_use_opens_where_its_name_cannot_be_written_again() {
+    let root = scratch("home-packs-unwritable");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b"one"));
+    home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
+    std::fs::create_dir(root.join("packs/current.new")).unwrap();
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    assert!(t.keeps());
+    // another one's name has to be written: it is refused, and the one in use opens again
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"two"));
+    let other = h.dropped().unwrap()().unwrap();
+    t.close(1_000).unwrap();
+    assert!(h.open(&other, 0, WAIT).is_err());
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+}
+
+#[test]
 fn a_toggle_that_could_not_be_written_is_written_later() {
     let root = scratch("home-unkept");
     put_in(&root, &pack(TEXT_MIN_VERSION, b""));
