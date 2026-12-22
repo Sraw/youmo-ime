@@ -536,6 +536,11 @@ pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
     at == b.len()
 }
 
+/// Rime's share of a polyphone's readings (`的 di 10%`): no weight.
+pub(crate) fn is_percent(s: &str) -> bool {
+    s.strip_suffix('%').is_some_and(|n| !n.starts_with('-') && is_number(n, false))
+}
+
 /// A token of pinyin letters alone: ASCII letters, `'` and ü (none for an empty one too).
 pub(crate) fn is_pinyin_token(token: &str) -> bool {
     token.chars().all(|c| c.is_ascii_alphabetic() || c == '\'' || c == 'ü')
@@ -555,7 +560,9 @@ pub fn line(line: &str) -> Option<Line> {
     let mut text: Option<&str> = None;
     let mut pinyin = Vec::new();
     for token in split_spaces(rest) {
-        if token.is_empty() || is_number(token, false) {
+        // never the first: a word may look like either
+        let after = text.is_some() || !pinyin.is_empty();
+        if token.is_empty() || is_number(token, false) || after && (is_number(token, true) || is_percent(token)) {
         } else if is_pinyin_token(token) {
             pinyin.push(token);
         } else if text.is_none() {

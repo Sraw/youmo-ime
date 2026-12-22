@@ -10,7 +10,7 @@ use super::dictionary_compiler::MAX_WORDS;
 use super::imports::word_text;
 use super::source_text::{escape_value, java_double, java_double_string, split_values, trim};
 use super::word_list_files::Open;
-use super::word_lists::{self, bom_charset, is_number, is_pinyin_token, split_spaces};
+use super::word_lists::{self, bom_charset, is_number, is_percent, is_pinyin_token, split_spaces};
 use crate::text::charset::{Charset, StrictLines, StrictReader};
 use crate::text::{code_points, is_ideographic, java_encoded, u16s};
 use crate::util::{JavaRandom, LinkedMap};
@@ -752,11 +752,6 @@ struct Tokens<'l> {
     pinyin: Vec<&'l str>,
     pinyin_first: bool,
     value: Option<f64>,
-}
-
-// Rime's share of a polyphone's readings (`的	di	10%`): no weight
-fn is_percent(s: &str) -> bool {
-    s.strip_suffix('%').is_some_and(|n| !n.starts_with('-') && is_number(n, false))
 }
 
 fn tokens(line: &str) -> Option<Tokens<'_>> {

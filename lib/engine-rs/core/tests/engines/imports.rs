@@ -6,6 +6,8 @@
 
 use crate::fixture::{Dir, Files, With, World, done, record, run, shown};
 use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
 use youmo_engine::learn::control::learning_op::{CandidateAct, MenuItem, WordKind};
 use youmo_engine::learn::control::{BackupOp, LearningOp, LearningResult, Span};
 use youmo_engine::pinyin::Fuzzy;
@@ -307,6 +309,33 @@ fn a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked() {
         w.engines.remove_words(&blocked);
         assert!(w.words(UserWordKind::Blocked).is_empty());
         assert!(w.every("wodeiphone").contains(&"我的iPhone".to_string()));
+    });
+}
+
+// @Uat("WD-14n")
+#[test]
+fn a_share_in_percent_or_a_number_with_an_exponent_is_no_part_of_the_word() {
+    let dir = Dir::new();
+    run(&files(), With::dir(&dir), |w| {
+        // tabs as Rime writes them; those with a frequency first
+        let list =
+            ["王晓明\twang xiao ming\t5%", "汪晓明 wang'xiao'ming 6.1e-05", "wang'xiao'ming 汪小鸣 12.5% 1.0E-6"];
+        let done = w.import(&list);
+        assert_eq!((done.imported, done.unread), (3, 0));
+        assert_eq!(w.imported(), ["汪晓明", "汪小鸣", "王晓明"]);
+        let shown = w.every("wangxiaoming");
+        assert!(
+            at(&shown, "汪晓明") < at(&shown, "汪小鸣") && at(&shown, "汪小鸣") < at(&shown, "王晓明"),
+            "{shown:?}"
+        );
+        // the words of a Rime file, its header's lines apart
+        let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../uat/fixtures/rime-percent.dict.yaml");
+        let file = fs::read_to_string(file).unwrap();
+        let lines: Vec<&str> = file.lines().collect();
+        assert_eq!((w.import(&lines).imported, w.imported().len()), (3, 6));
+        // a first field is the word, whatever it looks like
+        let done = w.import(&["5% wu"]);
+        assert_eq!((done.imported, done.unread), (0, 1));
     });
 }
 

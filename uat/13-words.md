@@ -196,9 +196,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-14n [P2] Rime 词库里写成百分数的权重照常导入
 - **前提**：B0-设置，`rime-percent.dict.yaml`（Rime 表头，三个词，两行第三列是 `5%`、`80%` 这样的百分数，一行没有）已放到"下载"目录。
-- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。
-- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。
-- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）；设备上不跑。
+- **操作**：**导入词库** 选它，看标题；选"基础词库（推荐）"导入；回测试页打 k e m i a o d e n g g a n g。删掉它，再导入一次，这次选"用户词库"，打开 **导入的词**，再打一遍。
+- **预期**：不提示格式不支持；标题下面写着"Rime 词库"和"3 个词"、没有"读不懂"；词库页列出 rime-percent；候选里有「氪喵灯港」。导入用户词库时提示导入 3 个词，**导入的词** 里三个都在，「氪喵灯港」也打得出。
+- **JVM**：`DictionaryUatTest.rimesPercentWeightsImported`（Rime、3 个词、没有读不懂；有氪喵灯港）、Rust `a_share_in_percent_or_a_number_with_an_exponent_is_no_part_of_the_word`（用户词库那一遍）；设备上不跑。
 
 ### WD-14o [P1] 用户词库 10 万词的上限按导入的词总数算
 - **前提**：B0-设置，"下载"里有 `big-words.txt` 和 `user-99k.txt`（99,500 个六字词带拼音，生成法同 WD-14g，把 `100001` 换成 `99500`、文件名换成 `user-99k.txt`）。
