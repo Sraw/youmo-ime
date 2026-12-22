@@ -302,6 +302,16 @@ fn a_lookups_cursor_is_the_pinyins_and_at_its_start_a_backspace_deletes_nothing(
 }
 
 #[test]
+fn the_keys_held_are_the_codes_or_the_lookups_pinyins() {
+    let (mut t, _) = looking(&wubi(), TableOptions::wubi());
+    t.keys("wq");
+    assert_eq!(t.session.keys_held(), 2);
+    t.act(Action::Reset);
+    t.keys("zwod");
+    assert_eq!(t.session.keys_held(), 3, "without the key that started it");
+}
+
+#[test]
 fn a_key_the_pinyin_refuses_is_swallowed_and_each_lookup_starts_afresh() {
     let (mut t, told) = looking(&wubi(), TableOptions::wubi());
     t.keys("z");

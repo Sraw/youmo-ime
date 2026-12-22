@@ -262,6 +262,10 @@ impl<'d> PinyinLookUp<'d> {
         self.pinyin.picks_held()
     }
 
+    pub fn keys_held(&self) -> usize {
+        self.pinyin.keys_held()
+    }
+
     pub fn piece_held(&self) -> Option<usize> {
         self.pinyin.piece_held()
     }

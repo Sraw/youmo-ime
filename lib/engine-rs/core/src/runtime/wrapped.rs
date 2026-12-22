@@ -94,6 +94,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).picks_held()
     }
 
+    fn keys_held(&self) -> usize {
+        (**self).keys_held()
+    }
+
     fn piece_held(&self) -> Option<usize> {
         (**self).piece_held()
     }
@@ -207,5 +211,59 @@ impl<S: EngineSession> EngineSession for StrokeFilterSession<'_, '_, S> {
 impl<S: EngineSession> EngineSession for GlideSession<'_, S> {
     fn glide(&mut self, g: GlidePath) -> Option<Action> {
         Some(self.read_glide(g))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::keyboard::idle;
+
+    // two keys typed, held whatever is done
+    struct Two;
+
+    impl Session for Two {
+        fn apply(&mut self, _action: &Action) -> Snapshot {
+            idle()
+        }
+
+        fn reads(&self, _c: u16) -> bool {
+            true
+        }
+
+        fn ends_input(&self, _c: u16) -> bool {
+            false
+        }
+
+        fn learning(&self) -> bool {
+            true
+        }
+
+        fn set_learning(&mut self, _on: bool) {}
+
+        fn candidates(&mut self, _from: i32, _count: i32) -> Vec<Choice> {
+            Vec::new()
+        }
+
+        fn offers(&mut self, _index: i32) -> Offers {
+            Offers::NONE
+        }
+
+        fn keys_held(&self) -> usize {
+            2
+        }
+    }
+
+    impl EngineSession for Two {}
+
+    #[test]
+    fn the_keys_held_are_the_innermosts() {
+        let boxed: Box<dyn EngineSession> = Box::new(Two);
+        assert_eq!(Session::keys_held(&boxed), 2, "boxed");
+        let glide = GlideSession::new(boxed, Action::Reset, Box::new(|_, _| Vec::new()));
+        assert_eq!(glide.keys_held(), 2, "a glide's");
+        let filter = StrokeFilterSession::new(glide, None, 5);
+        assert_eq!(filter.keys_held(), 2, "a stroke filter's");
+        assert_eq!(InkOver::new(filter, Box::new(|| unreachable!())).keys_held(), 2, "the handwriting's");
     }
 }
