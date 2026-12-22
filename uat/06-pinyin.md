@@ -1190,3 +1190,9 @@
 - **操作**：点 UI，看编码行上面的音节条；点条上的 **I**；再点 BN、GH，条上依次点 **N**、**G**；看候选。
 - **预期**：点 UI 后音节条最后是 **U I**（以前 UI 一项都不列）；定完 I N G 候选第一个是 `ing`。18 键一样。
 - **JVM**：`EngineCasesUatTest.theFourteenKeysUiOffersItsLettersOneByOne`。
+
+### PY-362 [P2] 滑行输入：移动光标以后点另外的读法，整个换掉
+- **前提**：B0-拼音，**在键上划** 选 **滑行输入**。空框。
+- **操作**：划 n-i-h-a-o；点编码行 i 和 h 之间；点第一个候选后面的「鸟」（或别的读法）。再划一次，把光标移到最前面，再点。九键、五笔（划 w-q-i-y）各来一遍。
+- **预期**：每次框里只有点的那个词，编码行收起，不留 `hao`。
+- **JVM**：Rust `another_reading_of_a_glide_replaces_it_wherever_the_cursor_is`。

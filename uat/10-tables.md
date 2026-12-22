@@ -568,3 +568,15 @@
 - **操作**：打 z a i 看候选；选「在」两次；再打 z a i，长按第一个。打 z h o n g，选「重」两次，再打一遍。
 - **预期**：z a i 的拼音候选（再、在……）排在陈、礴等五笔猜出来的字前面；选过两次后「在」第一，长按菜单有 **固定首位**、**往后排**、**屏蔽**。z h o n g 选过两次后「重」第一。
 - **JVM**：Rust `a_z_in_what_pinyin_spells_is_a_letter_not_the_wildcard`、`a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint`。
+
+### TBL-119 [P2] 码表滑行：点另一个打满就上屏的读法，后面照样有联想
+- **前提**：B0-五笔，**在键上划** 选 **滑行输入**，**联想** 开。空框。
+- **操作**：划一个编码，点第一个候选后面那个编码打满、只有它一个的词；再把同一个词用编码敲出来。
+- **预期**：两次上屏后的联想、表情一样；词只记一次。
+- **JVM**：Rust `another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is`。
+
+### TBL-120 [P2] 拼 开着时滑行按拼音查
+- **前提**：B0-自然码，**在键上划** 选 **滑行输入**。空框。
+- **操作**：点 **拼**，划 h-a-o；再划一个音节；再点 **拼** 关掉，划 h-a-o。
+- **预期**：拼 开着时编码行是 `拼 hao`，候选有「好」并带自然码编码；接着划先上屏第一个候选。关掉后按自然码的编码读。
+- **JVM**：Rust `a_glide_with_the_pinyin_key_on_is_read_as_pinyin`。

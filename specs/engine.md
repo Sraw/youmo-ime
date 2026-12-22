@@ -1444,7 +1444,7 @@ too: their trie (`UserWords`) is walked alongside the dictionary's, a reading in
 cannot glide, though the unsplit letter keyboard has a `;` key for them), the nine keys
 the letters too, on their digits' keys (`GlideLayout.sameKey`: letters on one key follow without
 the path moving). A table glides its codes (`engine/glide/TableGlide`): its entries walked in code
-order as a trie, a code scored by its likeliest entry under the word model. `GlideSession` wraps
+order as a trie, a code scored by its likeliest entry under the word model; with 拼 on, full pinyin. `GlideSession` wraps
 each of their sessions (`InputMethodCatalog.glides`: all but handwriting, English its own): `Action.Glide`
 types the best reading's keys (the nine keys' as `Action.Letter`, so 426 is not read as gan), after
 `between` where something is typed already (pinyin's `'`, so glides chain into a sentence; a

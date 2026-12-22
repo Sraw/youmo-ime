@@ -19,11 +19,11 @@ use youmo_engine::learn::{LearnLog, LearnRecord, Row, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::EngineHost;
 use youmo_engine::runtime::assets::files;
-use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, WUBI98, ZHUYIN_NINE};
-use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, T9, WUBI98, ZHUYIN_NINE, ZIRANMA};
+use youmo_engine::runtime::keyboard::{AGAIN, GLIDE, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
-use youmo_engine::session::{Action, Context, Offer, Snapshot};
+use youmo_engine::session::{Action, Context, GlideReading, Offer, Snapshot};
 use youmo_engine::table::{KeyLabels, TableRoots};
 use youmo_engine::text::{Text, u16s};
 
@@ -1275,4 +1275,87 @@ fn a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_differ
     assert!(!stretch_learned(true, &["山水甜王"]), "seen once");
     assert!(!stretch_learned(true, &["山水甜王", "山水甜王"]), "between the same characters");
     assert!(!stretch_learned(false, &["山水甜王", "甜王山水"]), "not held together");
+}
+
+fn glide_of(readings: &[(&str, &str)]) -> Action {
+    let readings = readings.iter().map(|&(keys, word)| GlideReading {
+        keys: u16s(keys),
+        word: u16s(word),
+        score: 0.0,
+        pinyin: Text::new(),
+    });
+    Action::Glide { glide: None, readings: Some(readings.collect()) }
+}
+
+// @Uat("PY-362")
+#[test]
+fn another_reading_of_a_glide_replaces_it_wherever_the_cursor_is() {
+    world(false).wubi_shown().run(|e| {
+        for (im, best, other) in [
+            (PINYIN, ("nihao", "你好"), ("hao", "好")),
+            (T9, ("nihao", "你好"), ("hao", "好")),
+            (WUBI, ("wqiy", "你"), ("vbg", "好")),
+        ] {
+            for cursor in [None, Some(2), Some(0)] {
+                e.reset(im);
+                let s = e.sent(im, GLIDE, &glide_of(&[best, other]));
+                assert_eq!(listed(&s)[1], "好", "{im}: {:?}", listed(&s));
+                if let Some(at) = cursor {
+                    e.press(im, event::CURSOR, at);
+                }
+                let s = e.press(im, event::PICK, 1);
+                assert_eq!(
+                    (text(&s.commit).as_str(), text(&s.preedit).as_str()),
+                    ("好", ""),
+                    "{im}, cursor {cursor:?}"
+                );
+            }
+        }
+    });
+}
+
+// @Uat("TBL-119")
+#[test]
+fn another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is() {
+    let disk = Disk::new();
+    let data = pinyin().word("日期", -3.0, "ri qi").after("日期", "好", -0.3).after("日期", "日期", -0.4);
+    let mut w = World::of(data).on(disk.files());
+    w.settings = EngineSettings { prediction: true, ..EngineSettings::default() };
+    let after = |act: &dyn Fn(&mut Engines<'_>) -> Snapshot| {
+        w.run(|e| {
+            e.reset(WUBI);
+            let s = act(e);
+            assert_eq!(text(&s.commit), "日期");
+            (listed(&s), e.listed(WUBI))
+        })
+    };
+    let typed = after(&|e| e.keys(WUBI, "jjad"));
+    let records = disk.records().len();
+    let picked = after(&|e| {
+        e.sent(WUBI, GLIDE, &glide_of(&[("wqi", "你"), ("jjad", "日期")]));
+        e.press(WUBI, event::PICK, 1)
+    });
+    assert!(typed.1.contains(&"日期".to_string()), "{typed:?}");
+    assert_eq!(picked, typed);
+    assert_eq!(disk.records().len(), records * 2, "learned once");
+}
+
+// @Uat("TBL-120")
+#[test]
+fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
+    let mut w = World::new();
+    w.put_table(
+        "zrm.data",
+        table("abcdefghijklmnopqrstuvwxyz", 4, &[], &[("hc", "毫"), ("hco", "号"), ("nihk", "你")]),
+    );
+    w.run(|e| {
+        e.reset(ZIRANMA);
+        assert_ne!(text(&e.glided(ZIRANMA, "hao").preedit), "hao");
+        e.reset(ZIRANMA);
+        e.press(ZIRANMA, event::CHAR, LOOKUP);
+        let s = e.glided(ZIRANMA, "hao");
+        assert!(text(&s.preedit).ends_with("hao") && listed(&s)[0] == "好", "{:?} {:?}", text(&s.preedit), listed(&s));
+        assert_eq!(e.pick(ZIRANMA, "好"), "好");
+        e.press(ZIRANMA, event::CHAR, LOOKUP);
+    });
 }
