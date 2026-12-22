@@ -44,6 +44,18 @@ class HarnessCase: XCTestCase {
         XCTAssertTrue(app.buttons[key ?? (nine ? "key-6" : "key-n")].waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// The notice is one line of the bar's: smaller, not cut.
+    func assertNoticeWhole(line: UInt = #line) {
+        guard let said = label("notice", in: h.window), let text = said.text else { return XCTFail("no notice", line: line) }
+        let width = text.size(withAttributes: [.font: UIFont.systemFont(ofSize: 14)]).width
+        XCTAssertLessThanOrEqual(width * (said.adjustsFontSizeToFitWidth ? said.minimumScaleFactor : 1), said.bounds.width, line: line)
+    }
+
+    private func label(_ id: String, in view: UIView) -> UILabel? {
+        if let l = view as? UILabel, l.accessibilityIdentifier == id { return l }
+        return view.subviews.lazy.compactMap { self.label(id, in: $0) }.first
+    }
+
     let names = ["engine-pinyin": "拼音", "engine-shuangpin": "双拼", "engine-wubi": "五笔", "engine-wubipinyin": "五笔拼音",
                  "engine-cangjie": "仓颉", "engine-ziranma": "自然码", "engine-erbi": "二笔", "engine-stroke": "笔画",
                  "keyboard-us": "英文"]

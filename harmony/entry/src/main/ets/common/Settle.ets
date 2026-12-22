@@ -6,7 +6,7 @@ import {
   CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
 import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
-import { WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
+import { anyUnsaved, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
 import { BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
@@ -252,6 +252,15 @@ export class Settler {
     }
   }
 
+  // another engine: this one has the word already, so asking for it again would not write it. The op stays marked done,
+  // or a disk still full would open one after another
+  private hasOnDiskAlone(mail: Mailbox): void {
+    this.host.dropTyped();
+    this.host.settings().wordsAnswered = '';
+    mail.store.put(WORDS_ANSWERED, '').catch(failed('words'));
+    this.host.reopen();
+  }
+
   // 学习备份's requests, before the words so their lists are of what a restore left
   private backups(s: Settings, mail: Mailbox): void {
     const done = backupsAnswer(this.doors, s.backupAsk, s.backupAnswer, Date.now());
@@ -279,8 +288,17 @@ export class Settler {
   }
 
   private words(s: Settings, mail: Mailbox, put: MailPut): void {
+    let unsaved = false;
+    const noting: MailPut = (key: string, value: string | number) => {
+      unsaved = unsaved || (key === WORD_RESULTS && anyUnsaved(String(value)));
+      return put(key, value);
+    };
     tried('words', () => {
-      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, put).catch(failed('words'));
+      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting).catch(failed('words')).then(() => {
+        if (unsaved && this.host.live()) {
+          this.hasOnDiskAlone(mail);
+        }
+      });
     });
     mail.notes.save(s);
   }

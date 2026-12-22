@@ -49,6 +49,7 @@ pub(crate) struct Held {
 }
 
 const UNDO_GONE: &str = "已经撤销不了了";
+const UNSAVED: &str = "没存下：腾出空间，再试一次";
 const UNDO_FAILED: &str = "没撤销成：学到的词现在存不下";
 
 /// The app's wording (values-zh-rCN) by its resource's name; a plural's is its one Chinese form.
@@ -263,12 +264,18 @@ impl Typist {
             return Ok(None);
         };
         let Some(op) = op_of(&op) else { return Ok(None) };
+        let refused = self.refused();
         let (result, reply) = self.learn(op)?;
-        let said = say(&done);
+        let said = self.done_said(&done, refused);
         Ok(Some(match result {
             RsLearningResult::Done { undo } => MenuDone { reply, said, undo, copy: None },
             _ => MenuDone { reply, said: say(&Said { key: NOT_DONE, ..Said::default() }), undo: NO_UNDO, copy: None },
         }))
+    }
+
+    // [refused] before the act: done in memory all the same, so it can still be taken back
+    fn done_said(&self, done: &Said, refused: i32) -> String {
+        if self.refused() > refused { UNSAVED.to_string() } else { say(done) }
     }
 
     fn numbered(&mut self, line: Line) -> MenuLine {
@@ -293,9 +300,12 @@ impl Typist {
             Some(Act::Phrase(_)) | None => return Ok(none),
         };
         let Some(op) = op_of(op) else { return Ok(none) };
+        let refused = self.refused();
         let (result, reply) = self.learn(op)?;
         Ok(match result {
-            RsLearningResult::Done { undo } if !reports => MenuDone { reply, said: say(done), undo, copy: None },
+            RsLearningResult::Done { undo } if !reports => {
+                MenuDone { reply, said: self.done_said(done, refused), undo, copy: None }
+            }
             RsLearningResult::Text { text } if reports => {
                 MenuDone { reply, said: say(done), undo: NO_UNDO, copy: Some(text.lossy()) }
             }

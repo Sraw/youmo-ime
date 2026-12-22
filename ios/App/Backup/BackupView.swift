@@ -169,6 +169,7 @@ struct BackupView: View {
 
     var body: some View {
         Form {
+            KeptAsideNote()
             row("备份全部", BackupTexts.exportSummary, id: "backup-export", on: model.pending == nil) { model.export() }
             row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import") {
                 #if DEBUG

@@ -338,6 +338,31 @@ fn many(n: usize) -> String {
     (0..n).map(|i| (0..8).map(|b| c[i >> b & 1]).collect::<String>() + " ni'ni'ni'ni'ni'ni'ni'ni 5\n").collect()
 }
 
+// @Uat("WD-84")
+#[test]
+fn unkept_learning_is_told_once() {
+    let learn = |t: &mut Typist, words: usize| {
+        for _ in 0..words {
+            typed(t, "ni");
+            t.pick(4, &t.candidates(4, 1).unwrap()[0], true).unwrap();
+            t.reset().unwrap();
+        }
+    };
+    if let Some((mut t, _)) = full_disk() {
+        learn(&mut t, 400);
+        assert!(!saving(&t).2, "written behind the keys");
+        assert!(t.take_unkept() && !t.take_unkept());
+        return;
+    }
+    let (p, dir) = (pack("unkept"), scratch("unkept-files"));
+    let user = dir.join("user");
+    let mut t = Typist::open(&p, Some(&user), ZONE, NOW).unwrap();
+    learn(&mut t, 1);
+    assert!(saving(&t).2 && !t.take_unkept());
+    assert!(t.close(5000).unwrap());
+    on_a_full_disk("unkept_learning_is_told_once", &p, &user);
+}
+
 #[test]
 fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
     if let Some((t, dir)) = full_disk() {

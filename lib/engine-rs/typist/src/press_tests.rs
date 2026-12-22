@@ -133,6 +133,28 @@ fn no_line_offers_to_delete_a_phrase_or_a_common_word() {
     }
 }
 
+// words.blocked cannot be written: a directory stands where its next version goes
+// @Uat("WD-84")
+#[test]
+fn an_act_the_disk_refused_is_not_said_to_be_done_and_is_taken_back_all_the_same() {
+    let dir = scratch("menu-refused").join("user");
+    std::fs::create_dir_all(dir.join("words.blocked.new/x")).unwrap();
+    let mut t = open("menu-refused-pack", Some(&dir));
+    let shown = typed(&mut t, "n").candidates;
+    let first = shown[0].clone();
+    let block = line(&t.menu(0, &first, true, true).unwrap(), "屏蔽");
+    assert!(!t.take_unkept());
+    let done = t.menu_act(block.then[2].id).unwrap();
+    assert_eq!(done.said, "没存下：腾出空间，再试一次");
+    assert!(!done.reply.candidates.contains(&first));
+    assert!(t.take_unkept() && !t.take_unkept(), "told once");
+    let undone = t.undo_act(done.undo).unwrap();
+    assert!(undone.said.is_empty() && undone.reply.candidates.contains(&first), "{undone:?}");
+    // what the record takes is done, whatever a list refused before
+    let lines = t.menu(1, &shown[1], true, true).unwrap();
+    assert_eq!(t.menu_act(line(&lines, "固定首位").id).unwrap().said, format!("已固定「{}」", shown[1]));
+}
+
 #[test]
 fn a_menu_whose_list_changed_does_nothing_and_says_so() {
     let mut t = open("menu-stale", None);

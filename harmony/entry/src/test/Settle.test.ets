@@ -12,7 +12,7 @@ import {
   EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, ImportAsk, ImportCounts, Imports, importStatus
 } from '../main/ets/common/WordFiles';
 import {
-  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
+  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsMissed, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
 } from '../main/ets/common/Words';
 import { Disk, Process } from './Settings.test';
 import { answerOf, askedAgain, askOf, AUTO_BACKUP, BACKUP_ASK, KeptList, KeptRestored, RESTORE } from '../main/ets/common/KeptBackups';
@@ -68,8 +68,16 @@ class Doors implements SettleDoors {
     return this.kept;
   }
 
+  refusals: number = 0;
+  fullDisk: boolean = false;
+
+  refused(): number {
+    return this.refusals;
+  }
+
   putWord(text: string, pinyin: string, block: boolean): WordPut {
     this.did.push(`add ${text}`);
+    this.refusals += this.fullDisk ? 1 : 0;
     return { outcome: 'put' };
   }
 
@@ -698,6 +706,25 @@ export default function settleTest() {
       expect(p.did.join()).assertEqual('import,typed dropped,reopened');
       expect(p.listed()).assertEqual(p.did.join());
       expect(importStatus(p.app.read())).assertEqual('表.txt：没全存下：腾出空间，再导入一次');
+    });
+
+    // the engine that has the word in memory would not write it when asked again
+    it('a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once', 0, async () => {
+      const p = new Phone();
+      const k = p.keyboard();
+      k.field();
+      await written();
+      p.add('新');
+      k.doors.fullDisk = true;
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('add 新,typed dropped,reopened');
+      const s = p.app.read();
+      expect(opsMissed(opsOf(s.wordOps), s.wordsDone, s.wordResults).join()).assertEqual('「新」没全存下：腾出空间，再试一次');
+      k.doors.fullDisk = true;
+      k.field();
+      await written();
+      expect(p.did.join()).assertEqual('add 新,typed dropped,reopened');
     });
 
     it('common_words_reach_the_engine_and_those_that_do_not_read_stay_as_they_were', 0, async () => {

@@ -804,6 +804,10 @@ export class Engine {
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
   /** Whether learning was set aside unread since the last ask (Android's RecordStore.KeptAside). */
   takeKeptAside(): boolean;
+  /** Whether the disk refused something learned or a list since the last ask. */
+  takeUnkept(): boolean;
+  /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
+  refused(): number;
   /** Unicode input opened: characters by code or name. */
   unicode(learning: boolean): KeyReply;
   /** After a pick in 快速输入: when its phrase was last used, written. */

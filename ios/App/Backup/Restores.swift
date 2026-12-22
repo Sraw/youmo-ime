@@ -114,7 +114,10 @@ final class Restores {
             if !PackImport.opens(pack) { return nil }
             throw RestoreFailure.wordsUnread
         }
-        defer { if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) } }
+        defer {
+            KeptAside.shared.ask(opened)
+            if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) }
+        }
         try opened.tellStored(in: settings)
         return try use(opened)
     }

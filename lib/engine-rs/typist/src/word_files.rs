@@ -279,6 +279,12 @@ impl Typist {
         }
     }
 
+    /// The changes the disk did not take so far, the lists' too: more after one than before it, and that one is in memory
+    /// alone or not done.
+    pub fn refused(&self) -> i32 {
+        self.saving().map_or(0, |s| s.2)
+    }
+
     /// Whether all this engine learned reached the disk: the last append may have fitted where those before it did not.
     /// False too for a record that did not open or a list that did not read, which list as empty.
     pub fn record_saved(&self) -> Result<bool, String> {

@@ -75,6 +75,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 在很多键的长按里加了很多字符或短语、加起来超过 4 KB 时（比如 26 个字母每个十条），备份里没有它们，也不说；从 iPhone 自己的备份恢复，还会把所有键的长按变回自带的。现在带到 16 KB，滑动列也一样；再多就不让存，提示删短一些。备份里没带上的设置，备份完会点名说。安卓、鸿蒙、iPhone 都一样。
 - 复制的链接里有像跟踪参数、后面却不是网址的一段（比如 Instagram 分享链接的 `igsh=…U=`）时，**去除链接中的跟踪参数** 会把整条链接换成一两个字符，甚至清空；现在只有后面真是一个网址时才换。安卓、鸿蒙都一样（iPhone 没有这一项）。
 - 鸿蒙、iPhone：键盘上长按自定义短语、常用词，菜单里不再有 **从自定义词组中删除**、**从常用词中删除**：点了会说删好了，其实没有删，下次打开又出来。要删到 App 的 **词库与短语** 里删；安卓不变。
+- 鸿蒙、iPhone：存储满了、没存下时照实说。键盘上屏蔽、固定一个词没存下，提示「没存下：腾出空间，再试一次」，不再说做好了；学到的词存不下时在键盘上说一声；鸿蒙 App 里加、删、屏蔽的词没存下，那一条写着「没全存下」。iPhone 上学习记录有一部分读不出来时，键盘和 App 的词库页也会说，告诉你去 **学习备份** 里恢复。
 
 ### Main changes
 
@@ -141,6 +142,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Long-press lists on many keys that came to more than 4 KB together (ten phrases on each of the 26 letters, say) were left out of a backup without a word, and restoring an iPhone's own backup put every key's long press back to the built-in one. Up to 16 KB is carried now, for the scrolling columns too; past that the edit is not saved and the app says to shorten some. A setting a backup had to leave out is named once it is made. On Android, HarmonyOS and iPhone.
 - A copied link with a part that only looks like a wrapped address (the `igsh=…U=` of an Instagram share link, say) was replaced by a character or two, or by nothing, when tracking parameters are stripped. Now it is replaced only when what follows is an address. The same on Android and HarmonyOS (iPhone does not have the setting).
 - HarmonyOS and iPhone: the menu of a held custom phrase or common word no longer offers **从自定义词组中删除** (delete from custom phrases) or **从常用词中删除** (delete from common words): it said the word was deleted, but it was not and came back at the next opening. Delete them in the app, under **词库与短语**; nothing changes on Android.
+- HarmonyOS and iPhone: with the storage full, what was not saved is said not to be. Blocking or pinning a word on the keyboard says so instead of saying it is done, words learned that cannot be saved are told of on the keyboard, and in the HarmonyOS app a word added, deleted or blocked says it was not all saved. When part of what was learned cannot be read, the iPhone keyboard and the app's word pages now say so too, and point to **学习备份** (learning backups) to restore it.
 
 ---
 

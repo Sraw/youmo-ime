@@ -70,6 +70,16 @@ impl Keyboard {
         self.typist().take_order_notice(learning).map_err(failed)
     }
 
+    /// Whether learning was set aside unread since the last ask ([Typist::take_kept_aside]).
+    pub fn take_kept_aside(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_kept_aside())
+    }
+
+    /// Whether the disk refused something learned or a list since the last ask ([Typist::take_unkept]).
+    pub fn take_unkept(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_unkept())
+    }
+
     /// 联想's ×.
     pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
         self.typist().drop_predictions().map(Into::into).map_err(failed)

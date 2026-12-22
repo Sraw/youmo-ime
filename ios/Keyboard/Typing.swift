@@ -557,6 +557,14 @@ final class Typing {
     /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade.
     func takeOrderNotice(learning: Bool) -> Bool { (try? engine?.takeOrderNotice(learning: learning)) ?? false }
 
+    /// What went wrong with what was learned, not told yet; nil: nothing. A read-only store's engine keeps nothing, which
+    /// is told otherwise.
+    func takeStoreNotice() -> String? {
+        guard keeps, let engine else { return nil }
+        if engine.takeKeptAside() { return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复" }
+        return engine.takeUnkept() ? "学到的词现在存不下，键盘收起后会丢：请腾出手机空间" : nil
+    }
+
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
 

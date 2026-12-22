@@ -692,7 +692,8 @@ final class KeyboardViewController: UIInputViewController {
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true
             notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
-        } else {
+        } else if !unkeptSaid {
+            // else the reset above said what was not kept: this waits for another field
             sayOrderChanged()
         }
     }
@@ -717,7 +718,12 @@ final class KeyboardViewController: UIInputViewController {
 
     /// What is learned this time is not kept: said once a field, and not over the code of what is typed.
     private func sayUnkept() {
-        guard !unkeptSaid, !Shared.readOnly, learning, !keys.composing, Typing.shared.problem == nil, !Typing.shared.keeps else { return }
+        guard !unkeptSaid, !Shared.readOnly, !keys.composing, Typing.shared.problem == nil else { return }
+        if let text = Typing.shared.takeStoreNotice() {
+            unkeptSaid = true
+            return notices.say(text, lasts: 8)
+        }
+        guard learning, !Typing.shared.keeps else { return }
         unkeptSaid = true
         notices.say("这次学的词不保存：词库暂时打不开")
     }
