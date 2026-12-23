@@ -32,12 +32,27 @@ fn coerce_in(x: f32, min: f32, max: f32) -> f32 {
     }
 }
 
+/// A whole float within ±2^22 as an int, read from the bits of its sum with 1.5 × 2^23: Rust's `as` saturates, for
+/// which x86-64 takes the numbers one by one.
+#[inline(always)]
+fn whole(x: f32) -> i32 {
+    (x + 12582912.0).to_bits() as i32 - 0x4b40_0000
+}
+
 /// `quantize`: `x` as int8 into `out`, scaled by its largest magnitude; returns the scale back.
+// inlined where it is called, as are the other loops over floats: a SIMD kernel compiles them for its CPU's features
+#[inline(always)]
 pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
-    let mut max = 0f32;
-    for &v in x {
-        max = java_max(max, v.abs());
+    // the largest is the same in any order, and a NaN anywhere wins
+    let eights = x.chunks_exact(LANES);
+    let rest = eights.remainder();
+    let mut largest = [0f32; LANES];
+    for eight in eights {
+        for (m, v) in largest.iter_mut().zip(eight) {
+            *m = java_max(*m, v.abs());
+        }
     }
+    let max = largest.iter().chain(rest).fold(0f32, |m, v| java_max(m, v.abs()));
     let out = &mut out[..x.len()];
     if max == 0.0 {
         out.fill(0);
@@ -45,16 +60,17 @@ pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
     }
     let inv = Q8 / max;
     for (o, &v) in out.iter_mut().zip(x) {
-        // f64 to i32 saturates and takes NaN to 0, as Java's conversion does
-        *o = (((v * inv + 0.5) as f64).floor() as i32).clamp(-127, 127) as i8;
+        let t = (v * inv + 0.5).floor();
+        // Java's conversion takes NaN to 0
+        let t = if t.is_nan() { 0.0 } else { t };
+        *o = whole(coerce_in(t, -Q8, Q8)) as i8;
     }
     max / Q8
 }
 
 /// `MatrixKernel.kt`: the int8 matrix products, which hold nearly all of a sentence model's time. Every kernel
 /// gives [`Scalar`]'s bits; one in another crate may use SIMD (core has no `unsafe`), and a binding passes it
-/// to [`super::SentenceModel::load_with`]. The float formulas (GELU, the log-sums) are not here: they are scalar
-/// on every kernel.
+/// to [`super::SentenceModel::load_with`].
 pub trait MatrixKernel: Send + Sync {
     /// `times`: `y[r] = scales[r] × (row r · x)` in floats, summed as [`dot_q`].
     fn times(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], y: &mut [f32]) {
@@ -74,6 +90,16 @@ pub trait MatrixKernel: Send + Sync {
     fn times_many_q8(&self, q: &[u8], scales: &[f32], rows: usize, columns: usize, x: &[f32], m: usize, y: &mut [f32]) {
         times_many_q8_by(q, scales, rows, columns, x, m, y, dots_q8);
     }
+
+    /// `geluF`: [`gelu_all`].
+    fn gelu_all(&self, x: &mut [f32]) {
+        gelu_all(x);
+    }
+
+    /// `logSumsF`: [`log_sums_f`].
+    fn log_sums(&self, logits: &[f32], m: usize, vocab: usize, out: &mut [f32]) {
+        log_sums_f(logits, m, vocab, out);
+    }
 }
 
 /// `MatrixKernel.JVM`: the kernel in plain loops, the reference every other kernel is held to.
@@ -83,7 +109,7 @@ impl MatrixKernel for Scalar {}
 
 /// The integer dot product of an int8 row and an int8-rounded vector: exact in any order, wrapping as Java's `Int`.
 #[inline]
-fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
+pub fn dot_i8(row: &[u8], x: &[i8]) -> i32 {
     row.iter().zip(x).fold(0i32, |s, (&a, &b)| s.wrapping_add(a as i8 as i32 * b as i32))
 }
 
@@ -101,6 +127,7 @@ pub fn dots_q8(q: &[u8], columns: usize, xq: &[i8], m: usize, rows: usize, dots:
 /// `MatrixKernel.timesManyQ8`: `m` vectors of `x`, each rounded to int8 ([`quantize`]), times the int8 rows of `q`
 /// and their `scales`, into `y`; `dots` takes the integer products as [`dots_q8`] does, so a SIMD kernel shares the
 /// float steps around them.
+#[inline(always)]
 pub fn times_many_q8_by(
     q: &[u8],
     scales: &[f32],
@@ -171,9 +198,10 @@ pub fn dot_f(w: &[f32], columns: usize, x: &[f32], r: usize) -> f32 {
 
 /// `expF`: e^x in floats, Cephes' expf; within 2 ulp of e^x on [-87, 88].
 #[allow(clippy::approx_constant)]
+#[inline(always)]
 pub fn exp_f(x0: f32) -> f32 {
     let x1 = coerce_in(x0, -87.3, 88.3);
-    let fx = ((x1 * 1.442695 + 0.5) as f64).floor() as f32;
+    let fx = (x1 * 1.442695 + 0.5).floor();
     let mut x = x1 - fx * 0.6933594;
     x -= fx * -2.1219444e-4;
     let z = x * x;
@@ -184,10 +212,11 @@ pub fn exp_f(x0: f32) -> f32 {
     y = y * x + 0.16666666;
     y = y * x + 0.5;
     y = y * z + x + 1.0;
-    y * f32::from_bits(((fx as i32).wrapping_add(127) << 23) as u32)
+    y * f32::from_bits((whole(fx).wrapping_add(127) << 23) as u32)
 }
 
 /// `geluF`: GELU with Abramowitz–Stegun 7.1.26's erf on [`exp_f`].
+#[inline(always)]
 pub fn gelu_f(x: f32) -> f32 {
     let z = (x * 0.70710677).abs();
     let t = 1.0 / (1.0 + 0.3275911 * z);
@@ -249,21 +278,35 @@ pub fn log_f(x0: f32) -> f32 {
 const MIN_NORMAL_BITS: i32 = 0x0080_0000;
 
 /// `logSumF`: log Σ e^l over `logits`, the max plus [`log_f`] of the sum in doubles of [`exp_f`] terms.
+#[inline(always)]
 pub fn log_sum_f(logits: &[f32]) -> f32 {
-    let mut max = f32::NEG_INFINITY;
-    for &l in logits {
-        if l > max {
-            max = l;
+    // a NaN is never the larger; of 0 and -0 either may win, log_f being above -0 then
+    let larger = |a: f32, b: f32| if b > a { b } else { a };
+    let eights = logits.chunks_exact(LANES);
+    let rest = eights.remainder();
+    let mut largest = [f32::NEG_INFINITY; LANES];
+    for eight in eights {
+        for (m, &l) in largest.iter_mut().zip(eight) {
+            *m = larger(*m, l);
         }
     }
+    let max = largest.iter().chain(rest).fold(f32::NEG_INFINITY, |m, &l| larger(m, l));
     let mut sum = 0f64;
-    for &l in logits {
-        sum += exp_f(l - max) as f64;
+    // the terms some at a time, the sum in their order
+    for some in logits.chunks(64) {
+        let mut terms = [0f32; 64];
+        for (t, &l) in terms.iter_mut().zip(some) {
+            *t = exp_f(l - max);
+        }
+        for &t in &terms[..some.len()] {
+            sum += t as f64;
+        }
     }
     max + log_f(sum as f32)
 }
 
 /// `MatrixKernel.geluF` over a run of floats in place.
+#[inline(always)]
 pub fn gelu_all(x: &mut [f32]) {
     for v in x {
         *v = gelu_f(*v);
@@ -271,6 +314,7 @@ pub fn gelu_all(x: &mut [f32]) {
 }
 
 /// `MatrixKernel.logSumsF`: each of `m` rows of `vocab` logits' [`log_sum_f`].
+#[inline(always)]
 pub fn log_sums_f(logits: &[f32], m: usize, vocab: usize, out: &mut [f32]) {
     for v in 0..m {
         out[v] = log_sum_f(&logits[v * vocab..(v + 1) * vocab]);
@@ -302,6 +346,112 @@ mod tests {
         assert_eq!(log_f(0.0), f32::NEG_INFINITY);
         assert!(log_f(-1.0).is_nan());
         assert!((log_sum_f(&[0.0, 0.0]) - 2f32.ln()).abs() < 1e-6);
+    }
+
+    // contract: the formulas one number after another, which the loops above only rearrange for the compiler
+    mod plain {
+        use super::super::{Q8, java_max, log_f};
+
+        pub fn quantize(x: &[f32], out: &mut [i8]) -> f32 {
+            let max = x.iter().fold(0f32, |m, v| java_max(m, v.abs()));
+            if max == 0.0 {
+                out.fill(0);
+                return 0.0;
+            }
+            let inv = Q8 / max;
+            for (o, &v) in out.iter_mut().zip(x) {
+                *o = (((v * inv + 0.5) as f64).floor() as i32).clamp(-127, 127) as i8;
+            }
+            max / Q8
+        }
+
+        #[allow(clippy::approx_constant)]
+        pub fn exp(x0: f32) -> f32 {
+            let x1 = x0.clamp(-87.3, 88.3);
+            let fx = ((x1 * 1.442695 + 0.5) as f64).floor() as f32;
+            let x = x1 - fx * 0.6933594 - fx * -2.1219444e-4;
+            let powers = [1.3981999e-3, 8.333452e-3, 4.1665796e-2, 0.16666666, 0.5];
+            let y = powers.iter().fold(1.9875691e-4f32, |y, c| y * x + c);
+            (y * (x * x) + x + 1.0) * f32::from_bits((((fx as i32) + 127) << 23) as u32)
+        }
+
+        pub fn gelu(x: f32) -> f32 {
+            let z = (x * 0.70710677).abs();
+            let t = 1.0 / (1.0 + 0.3275911 * z);
+            let p = [-1.4531521, 1.4214138, -0.28449672, 0.2548296].iter().fold(1.0614054f32, |p, c| p * t + c);
+            let e = 1.0 - p * t * exp(-(z * z));
+            0.5 * x * (1.0 + if x >= 0.0 { e } else { -e })
+        }
+
+        pub fn log_sum(logits: &[f32]) -> f32 {
+            let max = logits.iter().fold(f32::NEG_INFINITY, |m, &l| if l > m { l } else { m });
+            let sum = logits.iter().fold(0f64, |s, &l| s + exp(l - max) as f64);
+            max + log_f(sum as f32)
+        }
+    }
+
+    // to the bit, and a NaN as any NaN
+    fn same(a: f32, b: f32) -> bool {
+        a.to_bits() == b.to_bits() || a.is_nan() && b.is_nan()
+    }
+
+    #[test]
+    fn the_formulas_are_the_plain_ones() {
+        let mut seed = 1u32;
+        let mut random = move || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            seed ^ seed >> 16
+        };
+        // NaNs whose payloads' low bits are not 0, which a conversion by the number's bits must not let through
+        let special = [0x7fc0_0001, 0xffc1_2345, 0x7f80_0055, 0x7f80_0000, 0xff80_0000, 0x8000_0000, 1, 0x7f7f_ffff];
+        for n in (0..=200).chain([8192]) {
+            for kind in 0..5 {
+                let x: Vec<f32> = (0..n)
+                    .map(|i| match (kind, i % 13) {
+                        (0, _) => (random() >> 8) as f32 / (1 << 22) as f32 - 2.0,
+                        (1, _) => (random() >> 8) as f32 / (1 << 17) as f32 - 64.0,
+                        // a NaN among ordinary numbers, at any place
+                        (2, _) if i == n / 2 => f32::from_bits(special[n % 3]),
+                        (3, 5) => f32::from_bits(special[(i / 13 + n) % special.len()]),
+                        (2 | 3, _) => (random() >> 8) as f32 / (1 << 20) as f32 - 8.0,
+                        _ => f32::from_bits(random()),
+                    })
+                    .collect();
+                let (mut expected, mut actual) = (vec![1i8; n], vec![1i8; n]);
+                let scales = (plain::quantize(&x, &mut expected), quantize(&x, &mut actual));
+                assert!(same(scales.0, scales.1), "quantize's scale, {n} kind {kind}: {scales:?}");
+                assert_eq!(expected, actual, "quantize, {n} kind {kind}");
+                let sums = (plain::log_sum(&x), log_sum_f(&x));
+                assert!(same(sums.0, sums.1), "log sum, {n} kind {kind}: {sums:?}");
+                let mut gelu = x.clone();
+                gelu_all(&mut gelu);
+                for (&x, &g) in x.iter().zip(&gelu) {
+                    assert!(same(plain::gelu(x), g), "gelu {x} ({:#x})", x.to_bits());
+                    assert!(same(plain::exp(x), exp_f(x)), "exp {x} ({:#x})", x.to_bits());
+                }
+            }
+        }
+    }
+
+    // the doubles' sum rounds to a float, which hides its order but for a sum halfway between two floats: 1 and a term
+    // that makes it so, then terms that are each lost beside 1 and that count when they are added to one another first
+    #[test]
+    fn the_log_sum_adds_the_terms_in_their_order() {
+        let halfway = (0..4000)
+            .filter_map(|i| {
+                let term = (4 * i + 1) as f32 * f32::EPSILON / 2.0;
+                let near = term.ln().to_bits();
+                (near - 8..near + 8).map(f32::from_bits).find(|&x| exp_f(x) == term)
+            })
+            .next()
+            .expect("a logit whose term is halfway");
+        for n in [10, 64, 65, 130, 200] {
+            let mut logits = vec![-37.5; n];
+            logits[..2].copy_from_slice(&[0.0, halfway]);
+            assert_eq!(plain::log_sum(&logits).to_bits(), log_sum_f(&logits).to_bits(), "{n}");
+            logits.reverse();
+            assert_eq!(plain::log_sum(&logits).to_bits(), log_sum_f(&logits).to_bits(), "{n} reversed");
+        }
     }
 
     #[test]

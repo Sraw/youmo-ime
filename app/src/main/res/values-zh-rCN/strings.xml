@@ -316,6 +316,9 @@
     <string name="portable_from_android">安卓手机</string>
     <string name="portable_from_ios">iPhone</string>
     <string name="portable_from_ohos">鸿蒙手机</string>
+    <string name="portable_from_windows">Windows 电脑</string>
+    <string name="portable_from_macos">Mac</string>
+    <string name="portable_from_linux">Linux 电脑</string>
     <string name="portable_from_other">别的设备</string>
     <string name="portable_will_replace">会换成备份里的：%1$s。</string>
     <string name="portable_will_clear">备份里没有、手机上的会清空：%1$s。</string>

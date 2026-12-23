@@ -377,9 +377,10 @@ class EmulatorTest(unittest.TestCase):
             (gates.Gate, gates.retarget, gates.upgrade_into, gates.youmo_backup, gates.empty_backup,
              gates.VERSIONS) = saved
         self.assertEqual([("ios", "first.youmobackup"), ("ohos", "ios-ohos-ios.youmobackup"),
-                          ("ohos", "first.youmobackup"), ("ios", "ohos-ios-ohos.youmobackup")], turns)
-        self.assertEqual(["ios-ohos-ohos.youmobackup", "ohos-ios-ios.youmobackup", "empty.youmobackup",
-                          "ios-ohos-ohos.youmobackup", "v0.3.2-for-new.zip"],
+                          ("ohos", "first.youmobackup"), ("ios", "ohos-ios-ohos.youmobackup"),
+                          ("windows", "first.youmobackup")], turns)
+        self.assertEqual(["ios-ohos-ohos.youmobackup", "ohos-ios-ios.youmobackup", "windows-windows.youmobackup",
+                          "empty.youmobackup", "ios-ohos-ohos.youmobackup", "v0.3.2-for-new.zip"],
                          [f for _, step, f in phases if step == "import"])
         self.assertTrue(rows and all(r[1] for r in rows), rows)
 

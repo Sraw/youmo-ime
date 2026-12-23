@@ -1,0 +1,275 @@
+//! The engine's process on Windows: its pipes, told of in the registry, and what the engine asks of the system.
+
+use crate::{front, listen, manage};
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::mpsc::channel;
+use std::time::Duration;
+use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+use windows::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
+use windows::core::{HSTRING, w};
+use youmo_desk::run::{self, Heard};
+use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_pack::built;
+use youmo_scene::APP_VERSION;
+use youmo_win_common::diag::{self, Log};
+use youmo_win_common::place::{Door, Place};
+use youmo_win_common::{engine, installed, label, now_ms, who};
+use youmo_wire::message::Program;
+
+// between looks at whether this is still the engine told of
+const SETTLE: Duration = Duration::from_secs(5);
+
+/// Serves until the engine fails, the process then ending with it; returns where there is nothing to serve.
+pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
+    if Place::read(Door::Typing).is_some_and(|p| p.lives()) {
+        return 0;
+    }
+    diag::note(|| format!("engine {APP_VERSION} starts"));
+    // told before the engine opens, so a caller finds it and waits; every pipe there can be of the names is made by then
+    let (Ok(place), Ok(managing)) = (Place::new(), Place::new()) else { return 1 };
+    let (Ok(ends), Ok(managed)) = (listen::ends(&place.pipe), manage::ends(&managing.pipe)) else { return 1 };
+    if place.write(Door::Typing).is_err() {
+        return 1;
+    }
+    let (to_engine, heard) = channel();
+    let system = Windows(RefCell::new(log.and_then(Log::open)));
+    let setup = setup(data);
+    if let Ok(theirs) = manage::settings_exe() {
+        let _ = managing.write(Door::Managing);
+        manage::listen(managed, theirs, &to_engine);
+    }
+    std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(SETTLE);
+            match Place::read(Door::Typing) {
+                Some(p) if p == place => {}
+                // two started together, and the other told of itself last
+                Some(p) if p.lives() => std::process::exit(0),
+                _ => drop(place.write(Door::Typing)),
+            }
+            if Place::read(Door::Managing).as_ref() != Some(&managing) {
+                let _ = managing.write(Door::Managing);
+            }
+        }
+    });
+    let replaced = to_engine.clone();
+    installed::when_replaced(move || drop(replaced.send(Heard::Replaced)));
+    std::thread::spawn(move || {
+        let served = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run::serve(&system, setup, &heard)));
+        // a dead process is started again; a live one with no engine would hold the pipe for nothing
+        std::process::exit(i32::from(!matches!(served, Ok(Ok(())))));
+    });
+    listen::listen(ends, &to_engine)
+}
+
+fn setup(data: &Path) -> Setup {
+    let app = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_owned())).unwrap_or_default();
+    Setup { computer: Computer::Windows, data: data.to_owned(), app, checker: built::checker() }
+}
+
+// with the log asked for by `--log`
+struct Windows(RefCell<Option<Log>>);
+
+impl System for Windows {
+    fn now_ms(&self) -> u64 {
+        now_ms()
+    }
+
+    fn front(&self) -> Front {
+        Front::These(front::processes())
+    }
+
+    fn program(&self, process: u32) -> Result<Program, String> {
+        let file = who::process(process).and_then(|p| engine::file(&p)).map_err(|e| e.to_string())?;
+        Ok(kind(&file.to_string_lossy()))
+    }
+
+    fn dark(&self) -> bool {
+        system_dark()
+    }
+
+    fn offset_ms(&self) -> i32 {
+        offset_ms()
+    }
+
+    fn free(&self) -> fn(&Path) -> Option<u64> {
+        free
+    }
+
+    fn open_settings(&self, page: &str) -> Result<(), String> {
+        let exe = manage::settings_exe().map_err(|e| e.to_string())?;
+        let child = Command::new(exe).arg(page).spawn().map_err(|e| e.to_string())?;
+        // may come to the front if this process may, as the text service said it could
+        // SAFETY: a process's number.
+        let _ = unsafe { AllowSetForegroundWindow(child.id()) };
+        Ok(())
+    }
+
+    fn shut(&self, data: &Path) -> Result<(), String> {
+        label::shut(data).map_err(|e| e.to_string())
+    }
+
+    fn notes(&self) -> bool {
+        self.0.borrow().is_some() || diag::on()
+    }
+
+    fn note(&self, line: String) {
+        match &mut *self.0.borrow_mut() {
+            Some(log) => log.line(&line),
+            None => diag::note(|| line),
+        }
+    }
+}
+
+// the bytes the user may still write where `path` is
+fn free(path: &Path) -> Option<u64> {
+    let mut free = 0;
+    // SAFETY: an out parameter.
+    unsafe { GetDiskFreeSpaceExW(&HSTRING::from(path), Some(&mut free), None, None).ok()? };
+    Some(free)
+}
+
+// Windows is light where it does not say.
+fn system_dark() -> bool {
+    let (mut light, mut size) = (1_u32, size_of::<u32>() as u32);
+    let key = w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+    let to = Some(std::ptr::from_mut(&mut light).cast());
+    // SAFETY: room for the number asked for, its size with it.
+    let read = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, key, w!("AppsUseLightTheme"), RRF_RT_REG_DWORD, None, to, Some(&mut size))
+    };
+    read.is_ok() && light == 0
+}
+
+fn offset_ms() -> i32 {
+    let mut zone = TIME_ZONE_INFORMATION::default();
+    // SAFETY: an out parameter; 2 is daylight time.
+    let daylight = unsafe { GetTimeZoneInformation(&mut zone) } == 2;
+    -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
+}
+
+// Terminals by their program's file name: a console program's window is its console host's.
+const TERMINALS: [&str; 14] = [
+    "windowsterminal.exe",
+    "openconsole.exe",
+    "conhost.exe",
+    "mintty.exe",
+    "alacritty.exe",
+    "wezterm-gui.exe",
+    "tabby.exe",
+    "putty.exe",
+    "kitty.exe",
+    "mobaxterm.exe",
+    "conemu.exe",
+    "conemu64.exe",
+    "hyper.exe",
+    "warp.exe",
+];
+
+// the kind of the program of `file`
+fn kind(file: &str) -> Program {
+    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
+    if TERMINALS.contains(&name.as_str()) { Program::Terminal } else { Program::Ordinary }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+    use serde_json::{Value as Json, json};
+    use sha2::{Digest, Sha256};
+    use std::process::Stdio;
+    use youmo_desk::manage::Answered;
+    use youmo_pack::built::TEXT_MIN_VERSION;
+    use youmo_pack::testing::{scratch, stored_zip, test_seed};
+    use youmo_wire::PROTO;
+    use youmo_wire::message::{Answer, Envelope, Field, Key, Request};
+
+    fn said(answered: Answered) -> Json {
+        let said = match answered {
+            Answered::Now(said) => said,
+            Answered::Later(does) => does(),
+        };
+        assert!(said.get("error").is_none(), "{said}");
+        said
+    }
+
+    // a small text pack, signed with the test key
+    fn pack() -> Vec<u8> {
+        let data = include_bytes!("../../../lib/engine-rs/parity/fixture.data").as_slice();
+        let files = [("engine/pinyin.data", data), ("engine/english.data", b"none")];
+        let hex = |b: &[u8]| Sha256::digest(b).iter().map(|b| format!("{b:02x}")).collect::<String>();
+        let line = |(name, b): &(&str, &[u8])| json!({"path": name, "size": b.len(), "sha256": hex(b)});
+        let list: Vec<Json> = files.iter().map(line).collect();
+        let (version, format) = (TEXT_MIN_VERSION, built::TEXT_FORMAT);
+        let manifest =
+            json!({"pack": "text", "version": version, "format": format, "key": "test", "files": list}).to_string();
+        let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+        stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
+    }
+
+    #[test]
+    fn a_terminal_is_told_by_its_file_whatever_its_folder_and_case() {
+        for (file, is) in [
+            ("conhost.exe", Program::Terminal),
+            (r"C:\x\OpenConsole.EXE", Program::Terminal),
+            (r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe", Program::Terminal),
+            (r"C:\x\notepad.exe", Program::Ordinary),
+        ] {
+            assert_eq!(kind(file), is, "{file}");
+        }
+    }
+
+    #[test]
+    fn a_terminal_open_before_the_first_pack_comes_is_one_after_it() {
+        let data = scratch("engine-terminal");
+        let file = data.join("a.youmopack");
+        std::fs::write(&file, pack()).unwrap();
+        // two programs of their own names, and one that is gone, of which no file is read
+        let mut programs = ["putty.exe", "notes.exe"].map(|name| {
+            let exe = data.join(name);
+            std::fs::copy(r"C:\Windows\System32\ping.exe", &exe).unwrap();
+            Command::new(exe).args(["-n", "120", "127.0.0.1"]).stdout(Stdio::null()).spawn().unwrap()
+        });
+        let (to, heard) = channel();
+        let folder = data.clone();
+        let serving = std::thread::spawn(move || run::serve(&Windows(RefCell::default()), setup(&folder), &heard));
+        let ask = |ask: Json| {
+            let (reply, answer) = channel();
+            to.send(Heard::Asked { ask, reply }).unwrap();
+            said(answer.recv().unwrap())
+        };
+        let say = |connection: u32, seq, request| {
+            let (reply, answer) = channel();
+            let process = programs.get(connection as usize).map_or(3, std::process::Child::id);
+            let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+            to.send(Heard::Said { connection, process, sandboxed: false, envelope, reply }).unwrap();
+            answer.recv().unwrap().answer
+        };
+        for c in 0..3 {
+            let hello = Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() };
+            assert!(matches!(say(c, 1, hello), Answer::Welcome { .. }));
+            say(c, 2, Request::Focus { context: Some(1), field: Field::default() });
+        }
+        let read = ask(json!({"do": "pack.file", "path": file}));
+        ask(json!({"do": "pack.use", "token": read["token"]}));
+        let marks = [0, 1, 2].map(|c| {
+            let key = Key { sym: ',' as i32, time_ms: 20 + i64::from(c), ..Key::default() };
+            match say(c, 3, Request::Key { context: 1, key }) {
+                Answer::Shown(shown) => shown.commit,
+                other => panic!("{other:?}"),
+            }
+        });
+        for p in &mut programs {
+            p.kill().unwrap();
+            p.wait().unwrap();
+        }
+        drop(to);
+        assert_eq!(serving.join().unwrap(), Ok(()));
+        assert!(marks[0] != "，" && marks[1] == "，" && marks[2] == "，", "{marks:?}");
+    }
+}

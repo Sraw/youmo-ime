@@ -58,7 +58,9 @@ fn first(at: &Path) {
         (
             "input-methods",
             "input-methods.json",
-            r#"{"v":1,"enabled":["en","pinyin"],"offered":["pinyin","en"]}"#.into(),
+            r#"{"v":1,"enabled":["engine-stroke","keyboard-us","engine-t9","engine-pinyin"],
+                "offered":["engine-pinyin","engine-t9","engine-stroke","keyboard-us"]}"#
+                .into(),
         ),
         ("learning", "words/learning.fxlb", learning()),
         ("english-blocked", "words/words.en.blocked", "teh\n".into()),
@@ -94,7 +96,7 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
     for line in [
         "setting\tauto_pairs=false",
         "setting\tnormal_mode_theme=\"user:theme-ae506736#light\"",
-        "input-methods\t[\"en\",\"pinyin\"]",
+        "input-methods\t[\"engine-stroke\",\"keyboard-us\",\"engine-t9\",\"engine-pinyin\"]",
         "phrase\t明天见\t\t3",
         "table-blocked\t恭恭敬敬\twubi98:aaaa\t1",
         "no-predict\t你 妈\t\t1",
@@ -116,6 +118,23 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
         assert!(lost.len() == 1 && lost[0].starts_with("file\tclipboard/favorites.json\t"), "{lost:?}");
         assert_eq!(again(platform, to, &format!("{to}-again")), theirs);
     }
+    // a computer has no keys on its screen, and gives back what was set of a phone's
+    let windows = again("windows", "1", "5");
+    let lost: Vec<&String> = android.difference(&windows).collect();
+    // and a computer's own settings, which a phone skips
+    let extra: Vec<&String> = windows.difference(&android).collect();
+    assert!(extra.iter().all(|l| l.contains("desk_english_autocorrect") || l.contains("desk_shortcuts")), "{extra:#?}");
+    // the phone's defaults of what a computer has its own default for are not taken
+    let gone = |l: &String| {
+        l.starts_with("file\tclipboard/favorites.json\t")
+            || l.contains("candidates_window_font_size")
+            || l == "setting\tPrediction=true"
+            || l == "setting\tEnglishSuggest=true"
+    };
+    assert!(lost.iter().all(|l| gone(l)), "{lost:?}");
+    let back = again("android", "5", "6");
+    let lost: Vec<&String> = android.difference(&back).filter(|l| !l.starts_with("file\tclipboard/")).collect();
+    assert!(lost.is_empty() && back.is_subset(&android), "{lost:?}");
 }
 
 #[test]

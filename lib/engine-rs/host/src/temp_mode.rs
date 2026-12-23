@@ -423,6 +423,9 @@ pub trait TempMode {
 
     fn is_active(&self, ic: &InputContext) -> bool;
 
+    /// Whether a press of `key`, normalized, opens it.
+    fn triggered_by(&self, key: Key) -> bool;
+
     /// `e` normalized, untaken before PostInputMethod, releases too; starting, the mode activates and the key is
     /// filtered and accepted.
     fn trigger(&mut self, ic: &mut InputContext, e: &KeyEvent, out: &mut Vec<TempEvent>) -> bool;

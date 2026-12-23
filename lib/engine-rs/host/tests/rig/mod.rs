@@ -122,6 +122,13 @@ impl Rig {
         self.apply(out);
     }
 
+    #[allow(dead_code, reason = "the suites that turn no folder have it too")]
+    pub fn turn_folder(&mut self, next: bool) {
+        let mut out = Vec::new();
+        self.quick_phrase.turn_folder(&mut self.ic, next, &mut out);
+        self.apply(out);
+    }
+
     pub fn reload(&mut self, book: Arc<QuickPhraseBook>) {
         self.quick_phrase.reload(Box::new(move || book.clone()));
     }

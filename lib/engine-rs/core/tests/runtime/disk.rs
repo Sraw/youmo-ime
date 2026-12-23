@@ -39,7 +39,7 @@ impl Refusing {
     }
 
     fn keeps(&self, path: &str) -> bool {
-        self.deletes.lock().unwrap().is_some_and(|name| path.contains(name))
+        self.deletes.lock().unwrap().is_some_and(|name| path.replace('\\', "/").contains(name))
     }
 }
 

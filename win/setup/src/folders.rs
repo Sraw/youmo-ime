@@ -1,0 +1,138 @@
+//! The builds' folders, one beside another under Program Files.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::E_ACCESSDENIED;
+use windows::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::UI::Shell::{
+    FOLDERID_CommonPrograms, FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
+};
+use windows::core::{GUID, HSTRING, Result};
+use youmo_win_common::installed;
+
+// for an engine, a settings window that is ending by itself
+const ENDS: Duration = Duration::from_secs(5);
+
+fn known(id: &GUID) -> Result<PathBuf> {
+    // SAFETY: the string is ours to free once copied.
+    unsafe {
+        let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None)?;
+        let out = path.to_string();
+        CoTaskMemFree(Some(path.0.cast()));
+        Ok(out?.into())
+    }
+}
+
+/// Where all builds are.
+pub fn root() -> Result<PathBuf> {
+    Ok(known(&FOLDERID_ProgramFiles)?.join("Youmo"))
+}
+
+/// This build's, which has to be one of them: only administrators write there, and programs of all users load from it.
+pub fn own() -> Result<PathBuf> {
+    let own = installed::own().ok_or(E_ACCESSDENIED)?;
+    let root = root()?;
+    if own.parent().is_some_and(|p| p.as_os_str().eq_ignore_ascii_case(root.as_os_str())) {
+        Ok(own)
+    } else {
+        Err(E_ACCESSDENIED.into())
+    }
+}
+
+/// The input method's, as the task bar shows it.
+pub fn icon(root: &Path) -> PathBuf {
+    root.join("icon.ico")
+}
+
+/// Deleted, or out of the way under a name of its own where a program holds it, then deleted as Windows starts next: an
+/// install before that writes the icon anew.
+pub fn icon_gone(root: &Path) {
+    let icon = icon(root);
+    if fs::remove_file(&icon).is_err() && icon.exists() {
+        let aside = root.join(format!("icon-{}.old", std::process::id()));
+        if fs::rename(&icon, &aside).is_ok() {
+            later(&aside);
+        }
+    }
+}
+
+/// The line in the Start menu, which the installer makes.
+pub fn shortcut() -> Result<PathBuf> {
+    Ok(known(&FOLDERID_CommonPrograms)?.join("幽默输入法设置.lnk"))
+}
+
+/// A test build's second line there.
+pub fn shortcut_diagnosis() -> Result<PathBuf> {
+    Ok(known(&FOLDERID_CommonPrograms)?.join("幽默输入法 导出诊断信息.lnk"))
+}
+
+pub fn size(folder: &Path) -> u64 {
+    let files = fs::read_dir(folder).into_iter().flatten().flatten();
+    files.filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum()
+}
+
+/// The installer's logs in a test build, beside the builds: never swept, deleted with the rest as Windows starts next after
+/// an uninstall.
+pub const LOGS: &str = "logs";
+
+/// Deletes every build's folder but `keeps`; true: programs have some of it in use still, and Windows deletes that as it
+/// starts next.
+pub fn sweep(root: &Path, keeps: Option<&Path>) -> bool {
+    let until = Instant::now() + ENDS;
+    let mut waits = false;
+    // one made after it is a later installer's, being written: this one may outlive its own when that is ended
+    let made = |f: &Path| fs::metadata(f).and_then(|m| m.created()).ok();
+    let since = keeps.and_then(made);
+    for folder in fs::read_dir(root).into_iter().flatten().flatten().map(|f| f.path()) {
+        let logs = folder.file_name().is_some_and(|n| n.eq_ignore_ascii_case(LOGS));
+        let newer = since.is_some_and(|since| made(&folder).is_some_and(|m| m > since));
+        if !folder.is_dir()
+            || logs
+            || newer
+            || keeps.is_some_and(|k| k.as_os_str().eq_ignore_ascii_case(folder.as_os_str()))
+        {
+            continue;
+        }
+        while fs::remove_dir_all(&folder).is_err() && folder.exists() {
+            if Instant::now() > until {
+                later(&folder);
+                waits = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+    }
+    waits
+}
+
+/// Deleted as Windows starts next, with all in it: what is in a folder before it.
+pub fn later(path: &Path) {
+    if path.is_dir() {
+        fs::read_dir(path).into_iter().flatten().flatten().for_each(|f| later(&f.path()));
+    }
+    // SAFETY: the path outlives the call.
+    let _ = unsafe { MoveFileExW(&HSTRING::from(path), None, MOVEFILE_DELAY_UNTIL_REBOOT) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_builds_before_go_and_the_logs_and_a_later_one_stay() {
+        let root = std::env::temp_dir().join(format!("youmo-sweep-{}", std::process::id()));
+        // a later installer's last, which an earlier one's sweep must not take
+        for folder in ["0.8.0-test.1-a", "0.8.0-test.2-b", LOGS, "0.8.0-test.3-c"] {
+            fs::create_dir_all(root.join(folder)).unwrap();
+            fs::write(root.join(folder).join("f"), b"x").unwrap();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(!sweep(&root, Some(&root.join("0.8.0-test.2-b"))));
+        let mut left: Vec<_> = fs::read_dir(&root).unwrap().flatten().map(|f| f.file_name()).collect();
+        left.sort();
+        assert_eq!(left, ["0.8.0-test.2-b", "0.8.0-test.3-c", LOGS]);
+        fs::remove_dir_all(&root).unwrap();
+    }
+}

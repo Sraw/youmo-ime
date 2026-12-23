@@ -9,7 +9,7 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::rerank::kernel::{MatrixKernel, Scalar};
-use youmo_engine_kernel::{Kind, Neon, has_dotprod};
+use youmo_engine_kernel::{Kind, Simd};
 
 fn median(mut f: impl FnMut()) -> f64 {
     f();
@@ -24,15 +24,17 @@ fn median(mut f: impl FnMut()) -> f64 {
     times[times.len() / 2]
 }
 
+/// Which loops this CPU has: what the numbers are of.
+fn loops() {
+    let (has, not): (Vec<Kind>, Vec<Kind>) = Kind::ALL.into_iter().partition(|k| k.runs());
+    let names = |kinds: Vec<Kind>| kinds.into_iter().map(Kind::name).collect::<Vec<_>>().join(" ");
+    println!("loops: {}; not on this CPU: {}; the engine's: {}", names(has), names(not), Simd::best().kind().name());
+}
+
 fn kernels() -> Vec<(&'static str, &'static dyn MatrixKernel)> {
-    let mut all: Vec<(&'static str, &'static dyn MatrixKernel)> = vec![("scalar", &Scalar)];
-    if cfg!(target_arch = "aarch64") {
-        all.push(("neon", Neon::of(Kind::Mlal)));
-        if has_dotprod() {
-            all.push(("sdot", Neon::of(Kind::Sdot)));
-        }
-    }
-    all
+    let simd = Kind::ALL.into_iter().filter(|&k| k != Kind::Portable && k.runs());
+    let simd = simd.map(|k| (k.name(), Simd::of(k) as &dyn MatrixKernel));
+    std::iter::once(("scalar", &Scalar as &dyn MatrixKernel)).chain(simd).collect()
 }
 
 fn products() {
@@ -108,6 +110,7 @@ fn scores() {
 }
 
 fn main() {
+    loops();
     products();
     scores();
 }

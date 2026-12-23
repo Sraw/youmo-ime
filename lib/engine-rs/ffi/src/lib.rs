@@ -1,5 +1,7 @@
 //! The Rust engine bound for Android (and any JVM): one exported object, [RustEngine], whose methods are the app's
 //! doors (`EngineDoors`), each run on the thread that made it, a panic caught and answered as an error.
+// without the binding the exports the app alone calls are unused: what typist calls is the rest
+#![cfg_attr(not(feature = "binding"), allow(dead_code))]
 
 // every door catches its panic as an error; under abort one would end the host's process
 #[cfg(panic = "abort")]
@@ -8,42 +10,64 @@ compile_error!("the doors catch panics with catch_unwind: build with panic = \"u
 mod aux_code_door;
 mod background;
 #[path = "../../backup/door/uniffi.rs"]
+#[cfg(feature = "binding")]
 mod backup;
+#[cfg(feature = "binding")]
 mod bar_door;
+#[cfg(feature = "binding")]
 mod board_door;
+#[cfg(feature = "binding")]
 mod board_touch_door;
 mod bound;
 mod cards;
 mod convert;
+#[cfg(feature = "binding")]
 mod dictionary_door;
+#[cfg(feature = "binding")]
 mod edit_door;
 mod error;
+#[cfg(feature = "binding")]
 mod floating_door;
+#[cfg(feature = "binding")]
 mod fun_hints_door;
 mod guide_door;
+#[cfg(feature = "binding")]
 mod hardware_door;
 mod host;
+#[cfg(feature = "binding")]
 mod ink_door;
+#[cfg(feature = "binding")]
 mod jni_door;
+#[cfg(feature = "binding")]
 mod keys_door;
 mod listener;
 mod mapped;
+#[cfg(feature = "binding")]
 mod notice_door;
 mod owner;
 mod pack_door;
+#[cfg(feature = "binding")]
 mod panel_door;
+#[cfg(feature = "binding")]
 mod policy_door;
+#[cfg(feature = "binding")]
 mod popup_door;
+#[cfg(feature = "binding")]
 mod quickphrase_door;
 mod replay_door;
 mod scene;
+#[cfg(feature = "binding")]
 mod scene_door;
 mod settings_door;
+#[cfg(feature = "binding")]
 mod swipe_door;
 mod text;
+#[cfg(feature = "binding")]
 mod touch_door;
 mod voice_door;
+#[cfg(feature = "binding")]
 mod voice_text_door;
+#[cfg(feature = "binding")]
 mod words_door;
 
 #[cfg(test)]
@@ -84,13 +108,15 @@ use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::{Action, Clock};
 use youmo_engine::store::Executor;
 use youmo_engine::text::Text;
-use youmo_engine_kernel::{Kind, Neon};
+use youmo_engine_kernel::{Kind, Simd};
 
+#[cfg(feature = "binding")]
 uniffi::setup_scaffolding!();
 
 /// What the app has added to pinyin (`Engines.Additions`), read by the app; the merged dictionaries' file by path
 /// and the stamp `MergedDictionary.current` read with it.
-#[derive(Clone, Debug, Default, uniffi::Record)]
+#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsAdditions {
     pub phrases: String,
     pub dictionaries: String,
@@ -104,14 +130,16 @@ pub struct RsAdditions {
     pub unread: bool,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsMergedRef {
     pub path: String,
     pub stamp: String,
 }
 
 /// What the engine starts with beyond the files the listener opens.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsStart {
     /// Where the user's data lives (`files/engine`); none: learning in memory alone.
     pub user_dir: Option<String>,
@@ -127,26 +155,26 @@ pub struct RsStart {
     pub reads_ahead: bool,
     /// Traditional characters read as simplified by learning (OpenCC's tables, opened through the listener).
     pub simplifier: bool,
-    /// The sentence model's kernel by `NativeMatrixKernel`'s names (PORTABLE, MLAL, SDOT; SDOT only where the CPU
-    /// reports it or [kernel_tested]); none: the best this CPU reports.
+    /// The sentence model's kernel by its name (`NativeMatrixKernel`'s PORTABLE, MLAL, SDOT, or an x86-64 one; SDOT
+    /// only where the CPU reports it or [kernel_tested]); none: the best this CPU reports.
     pub kernel: Option<String>,
     /// The app's CPU profile ran SDOT on every core and it passed (`SdotTrial.PASSED`): SDOT taken even where the CPU
     /// does not report it, as Kotlin's `useKernel(kind, tested)`.
-    #[uniffi(default = false)]
+    #[cfg_attr(feature = "binding", uniffi(default = false))]
     pub kernel_tested: bool,
     pub time: Time,
 }
 
 /// The host's text as it shows the engine's (繁體), for a learning op or a card: the engine is lent to the doors it
 /// calls, as the conversion asks `withheld`.
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait TextShown: Send + Sync {
     fn shown(&self, text: Utf16) -> Utf16;
 }
 
 /// The host sends a long press's event for a candidate (`learning`'s act): the engine is lent to the doors it calls.
 /// A `learning` from inside it with an act of its own answers a panic (the controls are lent out), unlike Kotlin's.
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait CandidateAct: Send + Sync {
     fn act(&self, event: i32, index: i32, text: Utf16) -> bool;
 }
@@ -199,7 +227,7 @@ enum Held {
     AutoBackup(Time, bool),
 }
 
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RustEngine {
     inner: ThreadBound<Inner>,
     listener: Arc<dyn EngineListener>,
@@ -222,23 +250,24 @@ struct DoorCounts {
 }
 
 /// A voice session's homophones as the engine reads them: its words crossed once, not at every pick.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsVoiceSet(youmo_engine::voice::homophones::VoiceHomophones);
 
 /// The doors called so far and the time spent inside them, the core's answer made into the records included.
-#[derive(Clone, Copy, Debug, uniffi::Record)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsDoorStats {
     pub calls: u64,
     pub core_nanos: u64,
 }
 
-fn kernel_of(name: Option<&str>, tested: bool) -> &'static Neon {
-    let kind = name.and_then(Kind::named).unwrap_or(Kind::Sdot);
+fn kernel_of(name: Option<&str>, tested: bool) -> &'static Simd {
+    let kind = name.and_then(Kind::named).unwrap_or(Kind::BEST);
     if tested {
         // SAFETY: the app's CPU profile ran SDOT on each core and it passed
-        unsafe { Neon::of_tested(kind) }
+        unsafe { Simd::of_tested(kind) }
     } else {
-        Neon::of(kind)
+        Simd::of(kind)
     }
 }
 
@@ -281,6 +310,11 @@ impl RustEngine {
         self.learn_clock.now.store(t.now, Ordering::SeqCst);
         inner.clock.uptime.set(t.uptime);
         inner.clock.now.set(wall_time(t.now + i64::from(t.offset)));
+    }
+
+    /// Whether [im]'s session would take a hardware key ([Engines::would_take]).
+    pub(crate) fn would_take(&self, im: &str, event: i32, arg: i32) -> Result<bool, EngineError> {
+        self.call(None, |e, _| e.would_take(im, event, arg))
     }
 
     /// [f] through the door: on the engine's thread, the time set, a panic caught; what the engine told handed to
@@ -464,10 +498,10 @@ impl RustEngine {
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RustEngine {
     /// The engine over the files [listener] opens. If pinyin's data does not open, every door answers why.
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn open(listener: Arc<dyn EngineListener>, start: RsStart) -> Arc<RustEngine> {
         hook_panics();
         let tells = Tells::new(listener.clone());
@@ -532,7 +566,9 @@ impl RustEngine {
             };
             let files = start.user_dir.clone().map(|d| {
                 let _ = std::fs::create_dir_all(&d);
-                Arc::new(StdFiles::new(d)) as Arc<dyn UserFiles>
+                let files = Arc::new(StdFiles::new(d));
+                // for its renames, which a scanner on the file would fail on Windows
+                if cfg!(windows) { Arc::new(mapped::MappedFiles(files)) } else { files as Arc<dyn UserFiles> }
             });
             let (le, lt) = (listener.clone(), listener.clone());
             let made = Made {
@@ -1050,7 +1086,7 @@ impl RustEngine {
         self.broken.load(Ordering::SeqCst)
     }
 
-    /// The sentence model's kernel in use (PORTABLE, MLAL, SDOT).
+    /// The sentence model's kernel in use, by its name ([RsStart::kernel]).
     pub fn kernel(&self) -> String {
         self.kernel.name().to_string()
     }
@@ -1064,6 +1100,16 @@ impl RustEngine {
         }
         let cell = inner.door.cell.try_borrow().map_err(|_| EngineError::Reentry)?;
         Ok(cell.as_ref().map(|l3| l3.mapped().names()).unwrap_or_default())
+    }
+}
+
+impl RustEngine {
+    /// One timing of the sentence models on this machine ([owner::Mapped::time_models]); None without them, or before the
+    /// engine's data was read.
+    pub fn time_models(&self) -> Result<Option<Duration>, EngineError> {
+        let inner = self.inner.get()?;
+        let cell = inner.door.cell.try_borrow().map_err(|_| EngineError::Reentry)?;
+        Ok(cell.as_ref().and_then(|l3| l3.mapped().time_models()))
     }
 }
 

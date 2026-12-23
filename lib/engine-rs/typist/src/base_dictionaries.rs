@@ -487,7 +487,7 @@ impl Dictionaries {
             let temp = self.path(&format!("{}{TMP}", now_name(&name, true)));
             write_synced(&temp, &gzip(&bytes))?;
             File::options().write(true).open(&temp)?.set_modified(fs::metadata(&from)?.modified()?)?;
-            fs::rename(&temp, &dest)?;
+            youmo_os_file::rename(&temp, &dest)?;
             fs::remove_file(&from)?;
         }
         Ok(())
@@ -595,7 +595,7 @@ impl Dictionaries {
             if self.has(name) {
                 return Err(io::Error::new(io::ErrorKind::AlreadyExists, "taken"));
             }
-            fs::rename(&temp, self.path(&now_name(name, true)))
+            youmo_os_file::rename(&temp, self.path(&now_name(name, true)))
         });
         let _ = fs::remove_file(&temp);
         match made {
@@ -619,7 +619,7 @@ impl Dictionaries {
         for (from, to) in [(text_name(name, !on), text_name(name, on)), (now_name(name, !on), now_name(name, on))] {
             let from = self.path(&from);
             if from.exists() {
-                fs::rename(from, self.path(&to))?;
+                youmo_os_file::rename(from, self.path(&to))?;
             }
         }
         Ok(true)
@@ -764,6 +764,7 @@ impl Dictionaries {
         let fingerprint = base.map_or("", |b| b.fingerprint.as_str());
         let failed = |e| format!("{FILE}: {e}");
         let mut compiler = Compiler::beside(&names, &self.path(FILE));
+        compiler.rename = |from, to| youmo_os_file::rename(from, to);
         let mut damaged = Vec::new();
         for (i, f) in sources.iter().enumerate() {
             let source = map_file(&self.path(f)).map_err(|e| format!("{}: {e}", self.dir.display()))?;

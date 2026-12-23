@@ -20,6 +20,7 @@ pub mod bar_state;
 pub mod board_touch;
 pub mod calculation;
 pub mod candidate_menu;
+pub mod candidate_window;
 pub mod card_nav;
 pub mod cleared_text;
 pub mod clipboard_chunks;

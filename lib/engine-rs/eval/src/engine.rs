@@ -243,7 +243,7 @@ impl Models {
 }
 
 pub fn model(path: &str) -> Result<SentenceModel<'static>> {
-    SentenceModel::load_with(map(path)?, false, youmo_engine_kernel::Neon::best())
+    SentenceModel::load_with(map(path)?, false, youmo_engine_kernel::Simd::best())
         .or_else(|e| fail(format!("{path}: {e}")))
 }
 

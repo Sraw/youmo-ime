@@ -1347,6 +1347,16 @@ impl Session for TableSession<'_> {
         }
     }
 
+    // as [type_key] leaves a key no code starts
+    fn starts(&self, c: u16) -> bool {
+        self.reads(c)
+            && (!self.input_empty()
+                || c == 0x20
+                || self.starts_look_up(c)
+                || self.looking_up()
+                || self.leads_anywhere(&[c]))
+    }
+
     // as [type_key] goes: a selection key picks first, then a key the code cannot take commits the first shown
     fn tops(&self, c: u16) -> bool {
         !self.looking_up()

@@ -401,6 +401,21 @@ impl Keyboard {
         self.shown.clone()
     }
 
+    /// Whether a hardware key's [event] finds anything to do: something typed, or a character that starts something.
+    pub fn would_take(&self, s: &dyn EngineSession, event: i32, arg: i32) -> bool {
+        if self.composing() {
+            return true;
+        }
+        let c = u16::try_from(arg).unwrap_or(REPLACEMENT);
+        match event {
+            event::ESCAPE => self.shown.predicting,
+            // as [keypad] and [char] go
+            event::KEYPAD if !s.takes_every_character() && (0..DIGITS).contains(&(arg - '0' as i32)) => false,
+            event::CHAR | event::KEYPAD => s.starts(c) || s.takes_every_character(),
+            _ => false,
+        }
+    }
+
     /// `context`: [before] the cursor, moved where the engine did not. Whether the session offers candidates now.
     pub fn context(&mut self, s: &mut dyn EngineSession, c: &Context, learning: bool) -> bool {
         if !self.shown.preedit.is_empty() || !self.shown.candidates.is_empty() {

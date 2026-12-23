@@ -11,7 +11,6 @@ use std::collections::VecDeque;
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
-use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
@@ -108,7 +107,7 @@ impl PackListener {
 impl EngineListener for PackListener {
     fn open(&self, path: String) -> Opened {
         match self.source.open_region(&path) {
-            Ok((f, r)) => Opened::Region { fd: f.into_raw_fd(), offset: r.offset, length: r.length },
+            Ok((f, r)) => Opened::Region { fd: youmo_os_file::into_descriptor(f), offset: r.offset, length: r.length },
             Err(e) => Opened::Missing { message: e.to_string() },
         }
     }
@@ -572,6 +571,8 @@ pub struct Typist {
     pub(crate) wubi98: AtomicBool,
     // the field takes English suggestions ([Typist::set_word_hints])
     word_hints: bool,
+    // the field is a terminal's ([Typist::set_terminal])
+    terminal: bool,
     // there is text before the cursor, as told or committed ([Typist::field])
     wrote: bool,
     // the user directory asked for, while it could not be written when the engine opened
@@ -678,6 +679,7 @@ impl Typist {
             im: im::PINYIN.to_string(),
             wubi98: AtomicBool::new(false),
             word_hints: true,
+            terminal: false,
             wrote: false,
             waiting,
             cleared: None,
@@ -729,6 +731,11 @@ impl Typist {
         self.configure(level, options, false)
     }
 
+    /// [options] as [Typist::set_options] takes them, till the user's own are read: none of 0.7.3's firsts move by these.
+    pub fn set_options_for_now(&self, level: &str, options: &[(String, String)]) -> Result<(), String> {
+        self.configure(level, options, true)
+    }
+
     // [stand_in]: not the user's, or not all of them
     fn configure(&self, level: &str, options: &[(String, String)], stand_in: bool) -> Result<(), String> {
         let auto = match level {
@@ -758,6 +765,12 @@ impl Typist {
         let Some(taken) = &out.settings else { return Err("the engine did not take the settings".into()) };
         self.wubi98.store(taken.wubi98, Ordering::Relaxed);
         self.told([Ok(out)]).map(|_| ())
+    }
+
+    /// What a key costs here that asks both sentence models, timed once; None without them. The first time also reads
+    /// them from the file.
+    pub fn time_models(&self) -> Result<Option<Duration>, String> {
+        self.engine.time_models().map_err(|e| describe(&e))
     }
 
     /// A layout's own groups of the letters, whose codes pinyin then reads; None for the app's keyboards. Not mid-word.
@@ -836,6 +849,7 @@ impl Typist {
         self.did([self.host.commit_code(t), self.host.reset(t, false)])
     }
 
+    /// The last reply's panel, with nothing that went into the field.
     pub fn shown_now(&self) -> Reply {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
@@ -884,7 +898,9 @@ impl Typist {
     // the field as the host knows it: [learning] false a sensitive one, English suggestions by [word_hints]
     fn capabilities(&mut self, learning: bool) -> Result<(), String> {
         let sensitive = if learning { 0 } else { Capability::SENSITIVE };
-        let flags = sensitive | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK };
+        let flags = sensitive
+            | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK }
+            | if self.terminal { Capability::TERMINAL } else { 0 };
         if flags != self.flags {
             let told = self.host.set_capabilities(self.time(), flags);
             self.told([told])?;
@@ -897,6 +913,22 @@ impl Typist {
     /// `english_field`). Without them English's keys type themselves.
     pub fn set_word_hints(&mut self, on: bool) {
         self.word_hints = on;
+    }
+
+    /// Whether the field is a terminal's: half-width marks, as Android's terminals have them.
+    pub fn set_terminal(&mut self, on: bool) {
+        self.terminal = on;
+    }
+
+    /// The field's kind told now, not at the next key: [Typist::would_take] reads it.
+    pub fn tell_field_kind(&mut self, learning: bool) -> Result<(), String> {
+        self.capabilities(learning)
+    }
+
+    /// English as a computer has it, `Some(autocorrect)`: the hardware keys get suggestions, what was typed goes in as
+    /// it is and nothing is added after it; None: a phone's.
+    pub fn set_desk_english(&self, desk: Option<bool>) -> Result<(), String> {
+        self.told([self.host.set_desk_english(self.time(), desk)]).map(|_| ())
     }
 
     /// The text before the cursor where the engine did not put it: a field [started], the cursor moved, text typed past
@@ -1016,7 +1048,7 @@ impl Typist {
     /// The text pack's files and which pack it is, for the handwriting models the platform runs.
     pub fn data(&self) -> std::io::Result<(Stamp, DataSource)> {
         let (file, region) = self.listener.source.open_region(PINYIN_DATA)?;
-        Ok((Stamp::of(&file.metadata()?, region.offset), self.listener.source.try_clone()?))
+        Ok((Stamp::of(&file, region.offset)?, self.listener.source.try_clone()?))
     }
 
     /// The latest piece the engine ended, whose ink the pad wipes; -1 for none.
@@ -1040,6 +1072,12 @@ impl Typist {
         }
         let picked = self.host.select(self.time(), index, text.to_string());
         self.did([picked])
+    }
+
+    /// The page after or before the one shown, of any list: [press]'s keys turn an input method's alone.
+    pub fn turn_page(&mut self, next: bool) -> Result<Reply, String> {
+        let turned = self.host.offset_candidate_page(self.time(), if next { 1 } else { -1 });
+        self.did([turned])
     }
 
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.

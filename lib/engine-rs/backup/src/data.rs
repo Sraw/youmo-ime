@@ -1,7 +1,7 @@
 //! The backup's JSON items as this phone takes them: the settings it has, the input methods it offers, the favorites.
 //! Read straight into what they hold, as the manifest is.
 
-use crate::inspect::SkipReason;
+use crate::inspect::{SkipReason, StandIn};
 use crate::limits::{ENTRIES, SMALL_BYTES};
 use crate::manifest::Few;
 use serde::Deserialize;
@@ -9,7 +9,10 @@ use serde::de::{Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::json;
 use std::collections::{BTreeMap, HashSet};
 use std::fmt;
-use youmo_settings::schema::{Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate};
+use youmo_engine::runtime::im;
+use youmo_settings::schema::{
+    COMPUTERS, Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
+};
 
 /// The `v` of input-methods.json and favorites.json.
 const DATA_V: u64 = 1;
@@ -136,20 +139,46 @@ pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -
     }
 }
 
-/// An empty list of the layouts offered is none ever saved, no choice of the user's.
-fn never_saved(d: &SettingDef, v: &Value) -> bool {
-    d.key == "keyboard_layouts_offered" && matches!(v, Value::Text(t) if t.is_empty())
+/// The `build` of a computer's backups, one row of numbers for the three systems: what each means is of the settings
+/// they share. Below it 单词提示 on may be the default of then written out, which no user chose.
+pub const COMPUTER_BUILD: u64 = 2;
+
+/// No choice of the user's: an empty list of the layouts offered, none ever saved; and on a computer the size a phone's window of
+/// candidates has by default, its own being the theme's where none is set. `from`: the platform it was saved on, and that
+/// app's `build`.
+fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: (&str, u64)) -> bool {
+    let default = d.default.as_ref() == Some(v);
+    match d.key {
+        "keyboard_layouts_offered" => matches!(v, Value::Text(t) if t.is_empty()),
+        // a computer's default is not a phone's: a phone's untouched one, or none, leaves the computer's as it is
+        "candidates_window_font_size" | "Prediction" | "EnglishSuggest" if !computer(from.0) => {
+            computer(platform) && default
+        }
+        "EnglishSuggest" => from.1 < COMPUTER_BUILD && default,
+        _ => false,
+    }
 }
 
-/// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as
-/// this phone writes it, None for a theme or a version it has not.
+fn computer(platform: &str) -> bool {
+    COMPUTERS.contains(&platform)
+}
+
+/// Whether one the platform does nothing with is left out: a computer keeps it, for the phone its next backup goes to.
+fn hidden(d: &SettingDef, platform: &str) -> bool {
+    !d.on(platform) && !computer(platform)
+}
+
+/// The settings of a settings.json that `platform` has or keeps, by key. `from`: the platform it is of, and that app's
+/// `build`. `theme`: the value of the theme setting of a key as this phone writes it, None for a theme or a version it
+/// has not.
 pub(crate) fn settings(
     bytes: &[u8],
     defs: &[SettingDef],
     platform: &str,
+    from: (&str, u64),
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
-    read_settings(bytes, defs, platform, false, theme)
+    read_settings(bytes, defs, platform, Some(from), theme)
 }
 
 /// The phone's own settings as a backup has them, each it gives none of at its default. `theme`: a theme setting's
@@ -160,10 +189,10 @@ pub(crate) fn own_settings(
     platform: &str,
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
-    let (mut out, left) = read_settings(bytes, defs, platform, true, theme)?;
-    for d in defs.iter().filter(|d| d.carried() && d.platforms.contains(&platform)) {
+    let (mut out, left) = read_settings(bytes, defs, platform, None, theme)?;
+    for d in defs.iter().filter(|d| d.carried() && d.on(platform)) {
         if let Some(v) = &d.default
-            && !never_saved(d, v)
+            && !never_saved(d, v, platform, ("", 0))
             && !left.iter().any(|(_, k)| find(defs, k).is_some_and(|l| l.key == d.key))
         {
             out.entry(d.key).or_insert_with(|| v.clone());
@@ -175,7 +204,7 @@ pub(crate) fn own_settings(
 // an install's own record or a setting an older app's backup has, gone from the schema since: dropped, as
 // [SettingDef::local] is, not left as a later app's setting (calculation_replaces_sum: both of the sum's results
 // offered; */OfferWords: the tables and strokes learn their words unasked)
-const RETIRED: &[&str] = &[
+pub const RETIRED: &[&str] = &[
     "stroke_page_hint_shown",
     "calculation_replaces_sum",
     "Wubi/OfferWords",
@@ -190,7 +219,7 @@ fn read_settings(
     bytes: &[u8],
     defs: &[SettingDef],
     platform: &str,
-    own: bool,
+    from: Option<(&str, u64)>,
     theme: &dyn Fn(&str, &str) -> Option<String>,
 ) -> Result<(BTreeMap<&'static str, Value>, Left), SkipReason> {
     let v = version(bytes, u64::from(SETTINGS_V))?;
@@ -206,7 +235,7 @@ fn read_settings(
     let values = u32::try_from(v).ok().and_then(|v| migrate(v, values)).ok_or(SkipReason::BadItem)?;
     // the phone's own theme may have any name
     let accept = |d: &SettingDef, v: &Value| match (v, &d.kind) {
-        (Value::Text(_), Kind::Text(TextRule::Checked(Check::ThemeRef))) if own => Some(v.clone()),
+        (Value::Text(_), Kind::Text(TextRule::Checked(Check::ThemeRef))) if from.is_none() => Some(v.clone()),
         _ => d.kind.accept(v),
     };
     let (mut out, mut left) = (BTreeMap::new(), Left::new());
@@ -217,7 +246,7 @@ fn read_settings(
             // an earlier app's, this install's own since
             Some(d) if d.local => continue,
             Some(d) if d.key != key && now.contains(d.key) => continue,
-            Some(d) if d.carried() && !d.platforms.contains(&platform) => SkipReason::SettingHidden,
+            Some(d) if d.carried() && hidden(d, platform) => SkipReason::SettingHidden,
             Some(d) if d.carried() => match (value.and_then(|v| accept(d, v)), &d.kind) {
                 (None, _) => SkipReason::BadValue,
                 (Some(Value::Text(t)), Kind::Text(TextRule::Checked(Check::ThemeRef))) => match theme(d.key, &t) {
@@ -227,7 +256,7 @@ fn read_settings(
                     }
                     None => SkipReason::ThemeMissing,
                 },
-                (Some(v), _) if never_saved(d, &v) => continue,
+                (Some(v), _) if never_saved(d, &v, platform, from.unwrap_or((platform, u64::MAX))) => continue,
                 (Some(v), _) => {
                     out.insert(d.key, v);
                     continue;
@@ -276,6 +305,10 @@ pub(crate) fn quick_phrase_state_json(off: &[&str], used: Option<&str>) -> Strin
 struct InputMethodsFile {
     enabled: Few<String>,
     offered: Few<String>,
+    #[serde(default)]
+    all: Vec<String>,
+    #[serde(default)]
+    hints_off: bool,
 }
 
 /// The input methods in use, in their order, and all a phone has.
@@ -283,39 +316,92 @@ struct InputMethodsFile {
 pub(crate) struct InputMethods {
     pub enabled: Vec<String>,
     offered: Vec<String>,
+    /// Told to a desktop alone: those in use where the backup was made, the desktop's or not.
+    all: Vec<String>,
+    /// Said by a desktop of its own, for the steps of a restore it prepares: another build of it may do them.
+    pub hints_off: bool,
 }
 
 impl InputMethods {
     pub(crate) fn read(bytes: &[u8]) -> Result<InputMethods, SkipReason> {
         version(bytes, DATA_V)?;
         match body(bytes)? {
-            InputMethodsFile { enabled: Few(Some(enabled)), offered: Few(Some(offered)) } => {
-                Ok(InputMethods { enabled, offered })
+            InputMethodsFile { enabled: Few(Some(enabled)), offered: Few(Some(offered)), all, hints_off } => {
+                Ok(InputMethods { enabled, offered, all, hints_off })
             }
             _ => Err(SkipReason::BadItem),
         }
     }
 
-    /// Those in use that `here`, the phone's, has not are dropped.
-    pub(crate) fn only(&mut self, here: &[String]) -> Left {
-        let (on, off) = std::mem::take(&mut self.enabled).into_iter().partition(|i| here.contains(i));
-        self.enabled = on;
-        Vec::into_iter(off).map(|i| (SkipReason::NotOnThisPlatform, i)).collect()
+    /// Those in use that `here`, the phone's, has not are dropped; `keeps`, for a desktop: told of all the same, to go
+    /// back to a phone, and the nine keys are 全拼 where nothing else of them types Chinese.
+    pub(crate) fn only(&mut self, here: &[String], keeps: bool) -> Left {
+        let all = std::mem::take(&mut self.enabled);
+        let pinyin = here
+            .iter()
+            .find(|i| *i == im::PINYIN)
+            .filter(|_| keeps && !all.iter().any(|i| here.contains(i) && chinese(i)));
+        let stands = |i: &String| if i == im::T9 { pinyin.cloned() } else { None };
+        self.enabled = all.iter().filter_map(|i| if here.contains(i) { Some(i.clone()) } else { stands(i) }).collect();
+        let off =
+            all.iter().filter(|i| !here.contains(i)).map(|i| (SkipReason::NotOnThisPlatform, i.clone())).collect();
+        self.all = if keeps { all } else { Vec::new() };
+        off
     }
 
-    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are.
+    /// What types Chinese on a desktop after [InputMethods::only], where it is nothing the backup has in use.
+    pub(crate) fn stand_in(&self) -> Option<StandIn> {
+        let typed = self.enabled.iter().find(|i| chinese(i));
+        match typed {
+            _ if self.all.is_empty() => None,
+            None => Some(StandIn::Own),
+            Some(i) => (!self.all.contains(i)).then_some(StandIn::Pinyin),
+        }
+    }
+
+    /// These in use, then the phone's that their writer had none of; none at all, the phone's as they are. A desktop
+    /// keeps its own that type Chinese where none of these does.
     pub(crate) fn merged(self, phone: InputMethods) -> InputMethods {
+        let (own, none) = (self.stand_in() == Some(StandIn::Own), self.enabled.is_empty());
+        let kept: Vec<String> = phone.enabled.iter().filter(|i| own && (none || chinese(i))).cloned().collect();
         let offered: HashSet<String> = self.offered.into_iter().collect();
         let own = phone.enabled.iter().filter(|i| !offered.contains(*i)).cloned();
         let mut seen = HashSet::new();
-        let mut enabled: Vec<String> = self.enabled.into_iter().chain(own).collect();
+        let mut enabled: Vec<String> = kept.into_iter().chain(self.enabled).chain(own).collect();
         enabled.retain(|i| seen.insert(i.clone()));
-        if enabled.is_empty() { phone } else { InputMethods { enabled, offered: phone.offered } }
+        let enabled = if enabled.is_empty() { phone.enabled } else { enabled };
+        InputMethods { enabled, offered: phone.offered, all: self.all, hints_off: phone.hints_off }
     }
 
     pub(crate) fn json(&self) -> String {
-        format!("{}\n", json!({"v": DATA_V, "enabled": self.enabled, "offered": self.offered}))
+        let mut json = json!({"v": DATA_V, "enabled": self.enabled, "offered": self.offered});
+        if !self.all.is_empty() {
+            json["all"] = json!(self.all);
+        }
+        if self.hints_off {
+            json["hints_off"] = json!(true);
+        }
+        format!("{json}\n")
     }
+}
+
+fn chinese(method: &str) -> bool {
+    method != im::ENGLISH
+}
+
+/// The input methods a desktop's backup has in use: `now` with those in use where its last restore came from, `all`, of
+/// which it `took` some. Those it did not take are where they were, its own in the places of those it took; 全拼 that only
+/// stands for the nine keys is them again while nothing changed.
+pub fn sent_home(now: &[String], took: &[String], all: &[String]) -> Vec<String> {
+    let has = |list: &[String], name: &str| list.iter().any(|i| i == name);
+    let stood_in = now == took && has(all, im::T9) && !has(all, im::PINYIN);
+    let mut left = now.iter().filter(|i| !(stood_in && *i == im::PINYIN));
+    let mut out: Vec<String> = (all.iter())
+        .filter_map(|i| if took.contains(i) { left.next() } else { Some(i).filter(|i| !now.contains(i)) })
+        .cloned()
+        .collect();
+    out.extend(left.cloned());
+    out
 }
 
 #[derive(Deserialize)]
@@ -372,11 +458,12 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_settings::schema::{IOS, OHOS, Store, schema};
+    use youmo_settings::schema::{IOS, LINUX, MACOS, OHOS, Store, WINDOWS, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
         let theme = |_: &str, t: &str| (t != "gone").then(|| t.to_owned());
-        settings(json.as_bytes(), &schema(), platform, &theme).map(|(v, left)| (settings_json(&v), left))
+        settings(json.as_bytes(), &schema(), platform, ("android", 1), &theme)
+            .map(|(v, left)| (settings_json(&v), left))
     }
 
     fn one(key: &str, value: &str) -> (String, Vec<(SkipReason, String)>) {
@@ -385,7 +472,8 @@ mod tests {
 
     #[test]
     fn every_setting_takes_its_default_and_no_value_of_another_kind_or_range() {
-        for d in schema().iter().filter(|d| d.carried()) {
+        // read as a phone's, so a computer's own are hidden
+        for d in schema().iter().filter(|d| d.carried() && d.on("android")) {
             let mut bad = vec!["null".to_owned(), "[1]".into(), "{\"a\":1}".into()];
             match &d.kind {
                 Kind::Bool => bad.extend(["1".into(), "\"true\"".into()]),
@@ -470,12 +558,137 @@ mod tests {
     }
 
     #[test]
+    fn a_computer_keeps_a_phones_settings_and_gives_them_back() {
+        let json = r#"{"v":1,"values":{"keyboard_long_press_delay":450,"PageSize":5,"haptic_on_keypress":"loud",
+            "candidates_window_font_size":20,"dark_mode_theme":"gone","later_key":1}}"#;
+        let (values, left) = take(json, WINDOWS).unwrap();
+        assert_eq!(values, "{\"v\":1,\"values\":{\"PageSize\":5,\"keyboard_long_press_delay\":450}}\n");
+        let left: Vec<_> = left.iter().map(|(_, k)| k.as_str()).collect();
+        assert_eq!(left, ["haptic_on_keypress", "dark_mode_theme", "later_key"]);
+        let own = |json: &str| {
+            let (v, left) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            v
+        };
+        let back = own(&values);
+        assert_eq!(back.get("keyboard_long_press_delay"), Some(&Value::Int(450)));
+        assert_eq!(back.get("PageSize"), Some(&Value::Int(5)));
+        assert_eq!(back.get("Prediction"), None, "the phone's default is not the computer's");
+        assert_eq!(back.get("PageSize"), Some(&Value::Int(5)), "its own at their defaults");
+        assert!(!back.contains_key("swipe_up") && !back.contains_key("candidates_window_font_size"));
+        assert_eq!(
+            own(r#"{"v":1,"values":{"candidates_window_font_size":20}}"#).get("candidates_window_font_size"),
+            Some(&Value::Int(20)),
+            "chosen on this computer, though it is a phone's default"
+        );
+        let (theirs, _) =
+            settings(json.as_bytes(), &schema(), WINDOWS, (WINDOWS, COMPUTER_BUILD), &|_, _| None).unwrap();
+        assert_eq!(theirs.get("candidates_window_font_size"), Some(&Value::Int(20)));
+    }
+
+    #[test]
+    fn next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup() {
+        for key in ["Prediction", "EnglishSuggest"] {
+            let own = |json: &str| {
+                let (v, _) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
+                settings_json(&v)
+            };
+            let restored = |json: &str, from: &str| {
+                settings(json.as_bytes(), &schema(), WINDOWS, (from, COMPUTER_BUILD), &|_, t| Some(t.to_owned()))
+                    .unwrap()
+                    .0
+                    .get(key)
+                    .cloned()
+            };
+            let set = |on: bool| format!("{{\"v\":1,\"values\":{{\"{key}\":{on}}}}}");
+            // the computer's own, never set: not in its backup, so a restore to a computer leaves it off, a phone's as it is
+            let untouched = own(r#"{"v":1,"values":{"PageSize":5}}"#);
+            assert!(!untouched.contains(&format!("\"{key}\"")), "{untouched}");
+            assert_eq!(restored(&untouched, WINDOWS), None);
+            // turned on at the computer: back on
+            assert_eq!(restored(&own(&set(true)), WINDOWS), Some(Value::Bool(true)));
+            // a phone's, at its default or not
+            assert_eq!(restored(&set(true), "android"), None, "a phone's default leaves the computer's off");
+            assert_eq!(restored(&set(false), "android"), Some(Value::Bool(false)));
+            // a phone's own backup still has it
+            let (v, _) =
+                own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
+            assert_eq!(v.get(key), Some(&Value::Bool(true)));
+        }
+    }
+
+    #[test]
+    fn englishs_words_on_in_an_older_backup_of_a_computer_are_no_choice() {
+        let read = |platform: &str, from: (&str, u64), on: bool| {
+            let json = format!("{{\"v\":1,\"values\":{{\"EnglishSuggest\":{on},\"Prediction\":{on}}}}}");
+            let (v, left) = settings(json.as_bytes(), &schema(), platform, from, &|_, _| None).unwrap();
+            assert!(left.is_empty(), "{left:?}");
+            let is = |key: &str| match v.get(key) {
+                Some(Value::Bool(b)) => Some(*b),
+                _ => None,
+            };
+            (is("EnglishSuggest"), is("Prediction"))
+        };
+        for platform in [WINDOWS, MACOS, LINUX, "android", IOS, OHOS] {
+            assert_eq!(read(platform, (WINDOWS, 1), true), (None, Some(true)), "{platform}");
+            assert_eq!(read(platform, (WINDOWS, 1), false), (Some(false), Some(false)), "{platform}");
+            assert_eq!(read(platform, (WINDOWS, 2), true), (Some(true), Some(true)), "{platform}");
+        }
+        assert_eq!(read(IOS, ("android", 1), true), (Some(true), Some(true)), "a phone's own numbers say nothing here");
+    }
+
+    // `key` saved on `from` as `set` there, or never, and restored on `to`
+    fn over(from: &str, to: &str, key: &'static str, set: Option<&Value>) -> Option<Value> {
+        let one = set.map(|v| (key, v.clone())).into_iter().collect::<BTreeMap<_, _>>();
+        let as_told = |_: &str, t: &str| Some(t.to_owned());
+        let (own, _) = own_settings(settings_json(&one).as_bytes(), &schema(), from, &as_told).unwrap();
+        let build = if computer(from) { COMPUTER_BUILD } else { 1 };
+        let json = settings_json(&own);
+        settings(json.as_bytes(), &schema(), to, (from, build), &as_told).unwrap().0.get(key).cloned()
+    }
+
+    #[test]
+    fn between_any_two_systems_what_was_chosen_goes_over_and_a_default_changes_nothing() {
+        let phones = ["android", IOS, OHOS];
+        let sizes = [Value::Int(16), Value::Int(20), Value::Int(24)];
+        let bools = [Value::Bool(false), Value::Bool(true)];
+        let all: [(&'static str, &[Value]); 3] =
+            [("Prediction", &bools), ("EnglishSuggest", &bools), ("candidates_window_font_size", &sizes)];
+        for (key, values) in all {
+            let phones_default = find(&schema(), key).unwrap().default.clone();
+            for from in COMPUTERS.iter().chain(&phones) {
+                for to in COMPUTERS.iter().chain(&phones) {
+                    let way = format!("{key} {from} -> {to}");
+                    if computer(from) || computer(to) {
+                        assert_eq!(over(from, to, key, None), None, "{way}, never set");
+                    }
+                    for v in values {
+                        // a phone's own at its default is not told from one never set
+                        let untold = computer(to) && !computer(from) && phones_default.as_ref() == Some(v);
+                        let expected = (!untold).then(|| v.clone());
+                        assert_eq!(over(from, to, key, Some(v)), expected, "{way}, {v:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_computer_keeps_what_only_a_phone_has_for_its_next_backup() {
+        let v = Value::Int(450);
+        for at in COMPUTERS {
+            assert_eq!(over("android", at, "keyboard_long_press_delay", Some(&v)).as_ref(), Some(&v), "{at}");
+            assert_eq!(over(at, "android", "keyboard_long_press_delay", Some(&v)).as_ref(), Some(&v), "{at}");
+        }
+    }
+
+    #[test]
     fn a_renamed_settings_old_key_is_read_unless_the_new_one_is_there() {
         let mut defs = schema();
         let at = defs.iter().position(|d| d.carried() && d.kind == Kind::Bool && d.store == Store::App).unwrap();
         defs[at].renamed_from = &["old_key"];
         let key = defs[at].key;
-        let read = |json: String| settings(json.as_bytes(), &defs, "android", &|_, _| None).unwrap();
+        let read = |json: String| settings(json.as_bytes(), &defs, "android", ("android", 1), &|_, _| None).unwrap();
         for b in [true, false] {
             let expected = (BTreeMap::from([(key, Value::Bool(b))]), vec![]);
             assert_eq!(read(format!("{{\"v\":1,\"values\":{{\"old_key\":{b}}}}}")), expected);
@@ -507,6 +720,8 @@ mod tests {
         let ims = |enabled: &[&str], offered: &[&str]| InputMethods {
             enabled: enabled.iter().map(|s| s.to_string()).collect(),
             offered: offered.iter().map(|s| s.to_string()).collect(),
+            all: Vec::new(),
+            hints_off: false,
         };
         let here = ["pinyin", "wubi98", "stroke", "en"];
         for (backup, offered, phone, merged) in [
@@ -520,9 +735,75 @@ mod tests {
             (&["cangjie"], &["cangjie", "en", "pinyin"], &["pinyin", "en"], &["pinyin", "en"]),
         ] {
             let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
-            let left = b.only(&here.map(str::to_owned));
+            let left = b.only(&here.map(str::to_owned), false);
             assert_eq!(left.len(), usize::from(backup.contains(&"cangjie")));
             assert_eq!(b.merged(ims(phone, &here)), ims(merged, &here));
+            // a desktop is told what there was, too, and no phone is, whatever a backup says
+            let mut b = InputMethods::read(ims(backup, offered).json().as_bytes()).unwrap();
+            b.only(&here.map(str::to_owned), true);
+            let mut told = InputMethods::read(b.merged(ims(phone, &here)).json().as_bytes()).unwrap();
+            assert_eq!((&told.all, &told.enabled), (&ims(backup, &[]).enabled, &ims(merged, &[]).enabled));
+            told.only(&here.map(str::to_owned), false);
+            assert!(told.all.is_empty() && !told.json().contains("all"));
+        }
+    }
+
+    fn list(s: &str) -> Vec<String> {
+        s.split_whitespace().map(str::to_owned).collect()
+    }
+
+    #[test]
+    fn a_phones_input_methods_go_home_in_their_places() {
+        let (all, took) = ("stroke shuangpin engine-t9 keyboard-us", "shuangpin keyboard-us");
+        for (all, took, now, goes) in [
+            (all, took, took, all),
+            (all, took, "keyboard-us shuangpin", "stroke keyboard-us engine-t9 shuangpin"),
+            (all, took, "wubi shuangpin keyboard-us", "stroke wubi engine-t9 shuangpin keyboard-us"),
+            (all, took, "shuangpin", "stroke shuangpin engine-t9"),
+            (all, took, "engine-pinyin", "stroke engine-pinyin engine-t9"),
+            // none of the phone's are here: the desktop's own go into its backup, changed or not
+            ("stroke", "wubi keyboard-us", "wubi keyboard-us", "stroke wubi keyboard-us"),
+            ("stroke keyboard-us", "wubi keyboard-us", "wubi keyboard-us", "stroke wubi keyboard-us"),
+            ("stroke engine-t9", "wubi", "wubi engine-pinyin", "stroke engine-t9 wubi engine-pinyin"),
+            // 全拼 for the nine keys is the phone's nine keys, and the user's own once something changed
+            (
+                "engine-t9 keyboard-us",
+                "engine-pinyin keyboard-us",
+                "engine-pinyin keyboard-us",
+                "engine-t9 keyboard-us",
+            ),
+            ("engine-t9 keyboard-us", "engine-pinyin keyboard-us", "engine-pinyin", "engine-t9 engine-pinyin"),
+            // a pack since has one of them, and the user has it on
+            ("cangjie wubi keyboard-us", "wubi keyboard-us", "wubi cangjie keyboard-us", "wubi cangjie keyboard-us"),
+        ] {
+            assert_eq!(sent_home(&list(now), &list(took), &list(all)), list(goes), "{all}: {now}");
+        }
+    }
+
+    #[test]
+    fn a_desktop_types_chinese_after_a_restore_as_before_it() {
+        let here = list("engine-pinyin engine-shuangpin engine-wubi keyboard-us");
+        let ims = |enabled: &str, offered: &[String]| {
+            let json = json!({"v": 1, "enabled": list(enabled), "offered": offered}).to_string();
+            InputMethods::read(json.as_bytes()).unwrap()
+        };
+        let phones = list("engine-pinyin engine-t9 engine-stroke engine-shuangpin engine-wubi keyboard-us");
+        for (phone, desktop, after, stands) in [
+            ("engine-t9 keyboard-us", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Pinyin)),
+            ("engine-stroke engine-t9", "engine-wubi", "engine-pinyin", Some(StandIn::Pinyin)),
+            ("engine-t9 engine-shuangpin", "engine-pinyin", "engine-shuangpin", None),
+            ("engine-stroke keyboard-us", "engine-wubi keyboard-us", "engine-wubi keyboard-us", Some(StandIn::Own)),
+            ("engine-stroke", "engine-pinyin keyboard-us", "engine-pinyin keyboard-us", Some(StandIn::Own)),
+            ("engine-stroke keyboard-us", "keyboard-us", "keyboard-us", Some(StandIn::Own)),
+        ] {
+            let mut b = ims(phone, &phones);
+            b.only(&here, true);
+            assert_eq!(b.stand_in(), stands, "{phone}");
+            assert_eq!(b.merged(ims(desktop, &here)).enabled, list(after), "{phone} on {desktop}");
+            // a phone's as it was
+            let mut b = ims(phone, &phones);
+            b.only(&here, false);
+            assert!(b.stand_in().is_none() && !b.enabled.contains(&"engine-pinyin".to_owned()));
         }
     }
 }

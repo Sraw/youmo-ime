@@ -1,0 +1,846 @@
+//! The messages and their bytes: little-endian numbers, strings as UTF-8 with their length before them. One frame is a
+//! `u32` length and that many bytes; what does not read whole is no message, and the connection ends.
+
+/// The longest frame's bytes after its length: a page of candidates is far under it.
+pub const MAX_FRAME: usize = 64 * 1024;
+
+/// A hardware key as fcitx has it: `states` as X11's, a modifier's own bit off as it goes down and on as it comes up.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Key {
+    pub sym: i32,
+    pub states: i32,
+    pub up: bool,
+    pub repeat: bool,
+    /// Milliseconds on a clock of the caller's own, for telling a tap from a hold.
+    pub time_ms: i64,
+    /// Windows' virtual-key code, where the shortcuts are matched by the key and not by what the layout types on it;
+    /// 0: not told (an older text service).
+    pub vk: u16,
+    /// The text service has the candidates and cannot show them now: a digit picks none of what the user cannot see.
+    pub unseen: bool,
+    /// The key typed a character with the right Alt (AltGr), which Windows gives as Ctrl and Alt and the text service
+    /// tells without them: a shortcut set with it is still Ctrl+Alt.
+    pub alt_gr: bool,
+}
+
+/// The program a field is in, as far as learning and marks go.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Program {
+    /// Not told with the field: the engine goes by the process the connection is from.
+    #[default]
+    Untold,
+    Ordinary,
+    /// Nothing typed there is learned, marks are half-width, and English offers no words: a shell's are no dictionary's.
+    Terminal,
+    /// The shell could not tell, so nothing is learned there either.
+    Unknown,
+}
+
+impl Program {
+    fn read(byte: u8) -> Program {
+        match byte {
+            0 => Program::Untold,
+            1 => Program::Ordinary,
+            2 => Program::Terminal,
+            _ => Program::Unknown,
+        }
+    }
+}
+
+/// What a field is to the engine. [Field::default]: one like any other.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Field {
+    /// A password or the like: its keys are the program's, nothing is composed, shown or learned.
+    pub secret: bool,
+    /// Typed in as any, and nothing is learned of it.
+    pub private: bool,
+    /// A web address's, a search box's (a browser's address bar is one), an email's or a number's: English offers no
+    /// words, so a digit goes in as itself.
+    pub address: bool,
+    /// Where one connection is for every program, as an input method framework's is.
+    pub program: Program,
+}
+
+/// What the text service asks. `context` is one of its fields, by a number of its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Request {
+    /// The first message; `client` names this text service for as long as it lives, over any number of connections.
+    Hello {
+        proto: u16,
+        client: u64,
+        version: String,
+    },
+    /// Whether [Request::Key] would do anything with the key. Changes nothing.
+    WouldTake {
+        context: u32,
+        key: Key,
+    },
+    Key {
+        context: u32,
+        key: Key,
+    },
+    /// A key the program has instead, [Request::WouldTake] having said no; not answered.
+    Seen {
+        context: u32,
+        key: Key,
+    },
+    /// The candidate at `index` of `page`, where that is what is on show still: [Shown::page].
+    Pick {
+        context: u32,
+        page: u32,
+        index: u32,
+    },
+    /// The page after or before `page`, whatever keys turn it.
+    Turn {
+        context: u32,
+        page: u32,
+        next: bool,
+    },
+    /// The card of the candidate at `index`, as a long press on a phone: [Shown::card].
+    Hold {
+        context: u32,
+        page: u32,
+        index: u32,
+    },
+    /// A row of the card `page`, by its id.
+    Choose {
+        context: u32,
+        page: u32,
+        row: u32,
+    },
+    /// What the mode's button offers; [Answer::Menu].
+    Menu,
+    /// A line of it, by its id.
+    MenuPick {
+        context: Option<u32>,
+        id: String,
+    },
+    /// The field typed in now and what it is; None: none of this text service's. Said again where it turns into another
+    /// kind. Nothing is learned in a field the engine was never told of.
+    Focus {
+        context: Option<u32>,
+        field: Field,
+    },
+    /// 中 or else 英 from here on, as the user or the program turned it; what is typed goes in as at a switch by a key.
+    Mode {
+        context: Option<u32>,
+        chinese: bool,
+    },
+    /// The program ended the composition itself: what is typed is dropped.
+    Reset {
+        context: u32,
+    },
+    /// A measurement for the engine's log, where it keeps one; not answered.
+    Note(String),
+}
+
+impl Request {
+    pub fn answered(&self) -> bool {
+        !matches!(self, Request::Seen { .. } | Request::Note(_))
+    }
+}
+
+/// A request as sent. `seq` only goes up over a client's life, so one the engine gets late or twice is known for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Envelope {
+    pub seq: u64,
+    /// On the machine's clock ([link::Ports::now_ms](crate::link::Ports::now_ms)): past it the caller has given the
+    /// key to the program, and the engine must not act on it. `u64::MAX`: any time.
+    pub expires_ms: u64,
+    pub request: Request,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Candidate {
+    pub label: String,
+    pub text: String,
+    /// Beside it, smaller; empty for none.
+    pub comment: String,
+    /// One for each character of `text`, or none at all.
+    pub readings: Vec<String>,
+}
+
+/// The card of a candidate, on show in the candidates' place.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Card {
+    pub title: String,
+    pub lines: Vec<String>,
+    pub rows: Vec<Row>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Row {
+    /// None: to read, not to click.
+    pub id: Option<u32>,
+    pub text: String,
+    pub comment: String,
+}
+
+/// A candidate's colours, as 0xAARRGGBB; none of them is 0.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Ink {
+    pub text: u32,
+    pub label: u32,
+    pub comment: u32,
+}
+
+/// The theme's, for the candidate window; lengths in dp.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Look {
+    pub paper: u32,
+    pub edge: u32,
+    pub radius: u16,
+    pub shadow: u32,
+    pub shadow_blur: u16,
+    pub plain: Ink,
+    pub chosen: Ink,
+    /// Under the highlighted one; 0: nothing.
+    pub fill: u32,
+    pub fill_radius: u16,
+    pub head: u32,
+    pub arrow: u32,
+    /// The text's, in dp.
+    pub size: u16,
+    pub weight: u16,
+    /// Room is kept over the candidates for their readings.
+    pub reads: bool,
+}
+
+/// A line of the mode button's menu; one with no id parts the groups.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MenuLine {
+    pub id: String,
+    pub label: String,
+    pub checked: bool,
+    /// One of several of which one is on.
+    pub one_of: bool,
+}
+
+/// What a key did and what is on show after it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Shown {
+    /// The program does not get the key.
+    pub taken: bool,
+    /// Goes into the field, in place of the composition if there is one.
+    pub commit: String,
+    /// Characters the cursor goes back by once `commit` is in.
+    pub cursor_back: u32,
+    /// The composition after it; empty: none.
+    pub preedit: String,
+    /// In UTF-16 units of `preedit`.
+    pub preedit_cursor: u32,
+    /// Before the candidates: a mode's name.
+    pub aux: String,
+    /// What a click on a candidate or the card's rows says it was on: another number for other ones, 0 for none.
+    pub page: u32,
+    pub candidates: Vec<Candidate>,
+    pub highlighted: Option<u32>,
+    pub has_previous: bool,
+    pub has_next: bool,
+    /// 中, else 英.
+    pub chinese: bool,
+    /// Said beside the cursor for a moment: what a shortcut did. Empty: nothing new.
+    pub tip: String,
+    /// The candidates one under another.
+    pub vertical: bool,
+    pub card: Option<Box<Card>>,
+    /// Wherever there is anything to have a window for.
+    pub look: Option<Box<Look>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Answer {
+    /// `notes`: the engine keeps [Request::Note]s.
+    Welcome {
+        proto: u16,
+        version: String,
+        chinese: bool,
+        notes: bool,
+    },
+    /// The engine does not speak the caller's version; its own.
+    Refused {
+        proto: u16,
+    },
+    Would(bool),
+    Shown(Shown),
+    Menu(Vec<MenuLine>),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reply {
+    /// The envelope's it answers.
+    pub seq: u64,
+    /// What the engine took of the round trip.
+    pub engine_us: u32,
+    pub answer: Answer,
+}
+
+struct Writer(Vec<u8>);
+
+impl Writer {
+    // room for the frame's length, written last
+    fn new() -> Writer {
+        Writer(vec![0; 4])
+    }
+
+    fn u8(&mut self, v: u8) {
+        self.0.push(v);
+    }
+
+    fn bool(&mut self, v: bool) {
+        self.u8(v.into());
+    }
+
+    fn u16(&mut self, v: u16) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn u32(&mut self, v: u32) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn i32(&mut self, v: i32) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn u64(&mut self, v: u64) {
+        self.0.extend(v.to_le_bytes());
+    }
+
+    fn option(&mut self, v: Option<u32>) {
+        self.bool(v.is_some());
+        self.u32(v.unwrap_or(0));
+    }
+
+    fn text(&mut self, v: &str) {
+        self.u32(v.len() as u32);
+        self.0.extend(v.as_bytes());
+    }
+
+    fn list<T>(&mut self, all: &[T], one: impl Fn(&mut Writer, &T)) {
+        self.u32(all.len() as u32);
+        all.iter().for_each(|v| one(self, v));
+    }
+
+    fn ink(&mut self, ink: &Ink) {
+        [ink.text, ink.label, ink.comment].into_iter().for_each(|c| self.u32(c));
+    }
+
+    fn look(&mut self, l: &Look) {
+        [l.paper, l.edge, l.shadow, l.fill, l.head, l.arrow].into_iter().for_each(|c| self.u32(c));
+        [l.radius, l.shadow_blur, l.fill_radius, l.size, l.weight].into_iter().for_each(|v| self.u16(v));
+        self.ink(&l.plain);
+        self.ink(&l.chosen);
+        self.bool(l.reads);
+    }
+
+    fn key(&mut self, context: u32, k: &Key) {
+        self.u32(context);
+        self.i32(k.sym);
+        self.i32(k.states);
+        self.bool(k.up);
+        self.bool(k.repeat);
+        self.0.extend(k.time_ms.to_le_bytes());
+        self.u16(k.vk);
+        self.bool(k.unseen);
+        self.bool(k.alt_gr);
+    }
+
+    fn frame(mut self) -> Vec<u8> {
+        let len = (self.0.len() - 4) as u32;
+        self.0[..4].copy_from_slice(&len.to_le_bytes());
+        self.0
+    }
+}
+
+struct Reader<'a>(&'a [u8]);
+
+impl<'a> Reader<'a> {
+    fn bytes(&mut self, n: usize) -> Option<&'a [u8]> {
+        let (head, rest) = self.0.split_at_checked(n)?;
+        self.0 = rest;
+        Some(head)
+    }
+
+    fn array<const N: usize>(&mut self) -> Option<[u8; N]> {
+        self.bytes(N)?.try_into().ok()
+    }
+
+    fn u8(&mut self) -> Option<u8> {
+        self.array::<1>().map(|b| b[0])
+    }
+
+    fn bool(&mut self) -> Option<bool> {
+        match self.u8()? {
+            0 => Some(false),
+            1 => Some(true),
+            _ => None,
+        }
+    }
+
+    fn u16(&mut self) -> Option<u16> {
+        self.array().map(u16::from_le_bytes)
+    }
+
+    fn u32(&mut self) -> Option<u32> {
+        self.array().map(u32::from_le_bytes)
+    }
+
+    fn i32(&mut self) -> Option<i32> {
+        self.array().map(i32::from_le_bytes)
+    }
+
+    fn u64(&mut self) -> Option<u64> {
+        self.array().map(u64::from_le_bytes)
+    }
+
+    fn option(&mut self) -> Option<Option<u32>> {
+        let some = self.bool()?;
+        let v = self.u32()?;
+        Some(some.then_some(v))
+    }
+
+    fn text(&mut self) -> Option<String> {
+        let len = self.u32()? as usize;
+        std::str::from_utf8(self.bytes(len)?).ok().map(str::to_owned)
+    }
+
+    // not made as large as the count says before anything of it is read
+    fn list<T>(&mut self, mut one: impl FnMut(&mut Self) -> Option<T>) -> Option<Vec<T>> {
+        let n = self.u32()?;
+        (0..n).map(|_| one(self)).collect()
+    }
+
+    fn ink(&mut self) -> Option<Ink> {
+        Some(Ink { text: self.u32()?, label: self.u32()?, comment: self.u32()? })
+    }
+
+    fn look(&mut self) -> Option<Look> {
+        let (paper, edge, shadow) = (self.u32()?, self.u32()?, self.u32()?);
+        let (fill, head, arrow) = (self.u32()?, self.u32()?, self.u32()?);
+        let (radius, shadow_blur, fill_radius) = (self.u16()?, self.u16()?, self.u16()?);
+        let (size, weight) = (self.u16()?, self.u16()?);
+        let (plain, chosen, reads) = (self.ink()?, self.ink()?, self.bool()?);
+        Some(Look {
+            paper,
+            edge,
+            radius,
+            shadow,
+            shadow_blur,
+            plain,
+            chosen,
+            fill,
+            fill_radius,
+            head,
+            arrow,
+            size,
+            weight,
+            reads,
+        })
+    }
+
+    fn key(&mut self) -> Option<(u32, Key)> {
+        let context = self.u32()?;
+        let (sym, states, up, repeat) = (self.i32()?, self.i32()?, self.bool()?, self.bool()?);
+        let time_ms = self.array().map(i64::from_le_bytes)?;
+        // an older text service says nothing more: a key is the last of its message
+        let (vk, unseen) = if self.0.is_empty() { (0, false) } else { (self.u16()?, self.bool()?) };
+        let alt_gr = if self.0.is_empty() { false } else { self.bool()? };
+        Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen, alt_gr }))
+    }
+
+    // nothing may be left over
+    fn end<T>(self, v: T) -> Option<T> {
+        self.0.is_empty().then_some(v)
+    }
+}
+
+/// The length a frame starts with; None for one no frame has.
+pub fn frame_length(head: [u8; 4]) -> Option<usize> {
+    let len = u32::from_le_bytes(head) as usize;
+    (1..=MAX_FRAME).contains(&len).then_some(len)
+}
+
+impl Envelope {
+    /// The whole frame, its length first.
+    pub fn frame(&self) -> Vec<u8> {
+        let mut w = Writer::new();
+        w.u64(self.seq);
+        w.u64(self.expires_ms);
+        match &self.request {
+            Request::Hello { proto, client, version } => {
+                w.u8(0);
+                w.u16(*proto);
+                w.u64(*client);
+                w.text(version);
+            }
+            Request::WouldTake { context, key } => {
+                w.u8(1);
+                w.key(*context, key);
+            }
+            Request::Key { context, key } => {
+                w.u8(2);
+                w.key(*context, key);
+            }
+            Request::Seen { context, key } => {
+                w.u8(3);
+                w.key(*context, key);
+            }
+            Request::Pick { context, page, index } => {
+                w.u8(4);
+                w.u32(*context);
+                w.u32(*page);
+                w.u32(*index);
+            }
+            Request::Focus { context, field } => {
+                w.u8(5);
+                w.option(*context);
+                w.bool(field.secret);
+                w.bool(field.private);
+                w.bool(field.address);
+                w.u8(field.program as u8);
+            }
+            Request::Reset { context } => {
+                w.u8(6);
+                w.u32(*context);
+            }
+            Request::Note(text) => {
+                w.u8(7);
+                w.text(text);
+            }
+            Request::Mode { context, chinese } => {
+                w.u8(8);
+                w.option(*context);
+                w.bool(*chinese);
+            }
+            Request::Hold { context, page, index } => {
+                w.u8(9);
+                w.u32(*context);
+                w.u32(*page);
+                w.u32(*index);
+            }
+            Request::Choose { context, page, row } => {
+                w.u8(10);
+                w.u32(*context);
+                w.u32(*page);
+                w.u32(*row);
+            }
+            Request::Menu => w.u8(11),
+            Request::MenuPick { context, id } => {
+                w.u8(12);
+                w.option(*context);
+                w.text(id);
+            }
+            Request::Turn { context, page, next } => {
+                w.u8(13);
+                w.u32(*context);
+                w.u32(*page);
+                w.bool(*next);
+            }
+        }
+        w.frame()
+    }
+
+    /// From a frame's bytes after its length.
+    pub fn read(bytes: &[u8]) -> Option<Envelope> {
+        let mut r = Reader(bytes);
+        let (seq, expires_ms) = (r.u64()?, r.u64()?);
+        let request = match r.u8()? {
+            0 => Request::Hello { proto: r.u16()?, client: r.u64()?, version: r.text()? },
+            1 => r.key().map(|(context, key)| Request::WouldTake { context, key })?,
+            2 => r.key().map(|(context, key)| Request::Key { context, key })?,
+            3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
+            4 => Request::Pick { context: r.u32()?, page: r.u32()?, index: r.u32()? },
+            5 => {
+                let (context, secret, private) = (r.option()?, r.bool()?, r.bool()?);
+                // an older text service says nothing more
+                let address = if r.0.is_empty() { false } else { r.bool()? };
+                let program = if r.0.is_empty() { Program::Untold } else { Program::read(r.u8()?) };
+                Request::Focus { context, field: Field { secret, private, address, program } }
+            }
+            6 => Request::Reset { context: r.u32()? },
+            7 => Request::Note(r.text()?),
+            8 => Request::Mode { context: r.option()?, chinese: r.bool()? },
+            9 => Request::Hold { context: r.u32()?, page: r.u32()?, index: r.u32()? },
+            10 => Request::Choose { context: r.u32()?, page: r.u32()?, row: r.u32()? },
+            11 => Request::Menu,
+            12 => Request::MenuPick { context: r.option()?, id: r.text()? },
+            13 => Request::Turn { context: r.u32()?, page: r.u32()?, next: r.bool()? },
+            _ => return None,
+        };
+        r.end(Envelope { seq, expires_ms, request })
+    }
+}
+
+impl Reply {
+    /// The whole frame, its length first.
+    pub fn frame(&self) -> Vec<u8> {
+        let mut w = Writer::new();
+        w.u64(self.seq);
+        w.u32(self.engine_us);
+        match &self.answer {
+            Answer::Welcome { proto, version, chinese, notes } => {
+                w.u8(0);
+                w.u16(*proto);
+                w.text(version);
+                w.bool(*chinese);
+                w.bool(*notes);
+            }
+            Answer::Refused { proto } => {
+                w.u8(1);
+                w.u16(*proto);
+            }
+            Answer::Would(take) => {
+                w.u8(2);
+                w.bool(*take);
+            }
+            Answer::Shown(s) => {
+                w.u8(3);
+                w.bool(s.taken);
+                w.text(&s.commit);
+                w.u32(s.cursor_back);
+                w.text(&s.preedit);
+                w.u32(s.preedit_cursor);
+                w.text(&s.aux);
+                w.u32(s.page);
+                w.list(&s.candidates, |w, c| {
+                    w.text(&c.label);
+                    w.text(&c.text);
+                    w.text(&c.comment);
+                    w.list(&c.readings, |w, r| w.text(r));
+                });
+                w.option(s.highlighted);
+                w.bool(s.has_previous);
+                w.bool(s.has_next);
+                w.bool(s.chinese);
+                w.text(&s.tip);
+                w.bool(s.vertical);
+                w.bool(s.card.is_some());
+                if let Some(card) = &s.card {
+                    w.text(&card.title);
+                    w.list(&card.lines, |w, l| w.text(l));
+                    w.list(&card.rows, |w, row| {
+                        w.option(row.id);
+                        w.text(&row.text);
+                        w.text(&row.comment);
+                    });
+                }
+                w.bool(s.look.is_some());
+                if let Some(look) = &s.look {
+                    w.look(look);
+                }
+            }
+            Answer::Menu(lines) => {
+                w.u8(4);
+                w.list(lines, |w, l| {
+                    w.text(&l.id);
+                    w.text(&l.label);
+                    w.bool(l.checked);
+                    w.bool(l.one_of);
+                });
+            }
+        }
+        w.frame()
+    }
+
+    /// From a frame's bytes after its length.
+    pub fn read(bytes: &[u8]) -> Option<Reply> {
+        let mut r = Reader(bytes);
+        let (seq, engine_us) = (r.u64()?, r.u32()?);
+        let answer =
+            match r.u8()? {
+                0 => Answer::Welcome { proto: r.u16()?, version: r.text()?, chinese: r.bool()?, notes: r.bool()? },
+                1 => Answer::Refused { proto: r.u16()? },
+                2 => Answer::Would(r.bool()?),
+                3 => Answer::Shown(Shown {
+                    taken: r.bool()?,
+                    commit: r.text()?,
+                    cursor_back: r.u32()?,
+                    preedit: r.text()?,
+                    preedit_cursor: r.u32()?,
+                    aux: r.text()?,
+                    page: r.u32()?,
+                    candidates: r.list(|r| {
+                        let (label, text, comment) = (r.text()?, r.text()?, r.text()?);
+                        Some(Candidate { label, text, comment, readings: r.list(Reader::text)? })
+                    })?,
+                    highlighted: r.option()?,
+                    has_previous: r.bool()?,
+                    has_next: r.bool()?,
+                    chinese: r.bool()?,
+                    tip: r.text()?,
+                    vertical: r.bool()?,
+                    card: if r.bool()? {
+                        let (title, lines) = (r.text()?, r.list(Reader::text)?);
+                        let row = |r: &mut Reader| Some(Row { id: r.option()?, text: r.text()?, comment: r.text()? });
+                        Some(Box::new(Card { title, lines, rows: r.list(row)? }))
+                    } else {
+                        None
+                    },
+                    look: if r.bool()? { Some(Box::new(r.look()?)) } else { None },
+                }),
+                4 => Answer::Menu(r.list(|r| {
+                    Some(MenuLine { id: r.text()?, label: r.text()?, checked: r.bool()?, one_of: r.bool()? })
+                })?),
+                _ => return None,
+            };
+        r.end(Reply { seq, engine_us, answer })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn requests() -> Vec<Request> {
+        let (vk, unseen, alt_gr) = (0xbf, true, true);
+        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN, vk, unseen, alt_gr };
+        vec![
+            Request::Hello { proto: 1, client: u64::MAX, version: "0.8.0".into() },
+            Request::WouldTake { context: 1, key },
+            Request::Key { context: 2, key: Key::default() },
+            Request::Seen { context: u32::MAX, key },
+            Request::Pick { context: 3, page: 5, index: 4 },
+            Request::Focus { context: Some(0), field: Field { secret: true, ..Field::default() } },
+            Request::Focus {
+                context: None,
+                field: Field { private: true, address: true, program: Program::Terminal, ..Field::default() },
+            },
+            Request::Reset { context: 9 },
+            Request::Note("key 120 us".into()),
+            Request::Mode { context: Some(3), chinese: true },
+            Request::Mode { context: None, chinese: false },
+            Request::Hold { context: 1, page: 6, index: 2 },
+            Request::Choose { context: 1, page: 7, row: 3 },
+            Request::Menu,
+            Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
+            Request::Turn { context: 1, page: 8, next: true },
+        ]
+    }
+
+    fn answers() -> Vec<Answer> {
+        let candidate = |t: &str| Candidate { label: "1".into(), text: t.into(), ..Candidate::default() };
+        let read =
+            Candidate { comment: "ni".into(), readings: vec!["nǐ".into(), String::new()], ..candidate("你啊") };
+        let ink = |n: u32| Ink { text: n, label: n + 1, comment: n + 2 };
+        let look = Look {
+            paper: 1,
+            edge: 2,
+            radius: 3,
+            shadow: 4,
+            shadow_blur: 5,
+            plain: ink(6),
+            chosen: ink(9),
+            fill: 12,
+            fill_radius: 13,
+            head: 14,
+            arrow: 15,
+            size: 16,
+            weight: 17,
+            reads: true,
+        };
+        let row = |id| Row { id, text: "固定首位".into(), comment: "x".into() };
+        let card =
+            Card { title: "银行".into(), lines: vec!["yín háng".into()], rows: vec![row(Some(0)), row(None)] };
+        vec![
+            Answer::Welcome { proto: 1, version: "0.8.0".into(), chinese: true, notes: false },
+            Answer::Refused { proto: 7 },
+            Answer::Would(true),
+            Answer::Shown(Shown::default()),
+            Answer::Shown(Shown {
+                taken: true,
+                commit: "你".into(),
+                cursor_back: 1,
+                preedit: "ni hao".into(),
+                preedit_cursor: 6,
+                aux: "拼".into(),
+                page: 9,
+                candidates: vec![candidate("你好"), candidate(""), read],
+                highlighted: Some(1),
+                has_previous: false,
+                has_next: true,
+                chinese: true,
+                tip: "繁体中文".into(),
+                vertical: true,
+                card: Some(Box::new(card)),
+                look: Some(Box::new(look)),
+            }),
+            Answer::Menu(Vec::new()),
+            Answer::Menu(vec![
+                MenuLine { id: "engine-pinyin".into(), label: "拼音".into(), checked: true, one_of: true },
+                MenuLine::default(),
+            ]),
+        ]
+    }
+
+    #[test]
+    fn what_is_written_is_what_is_read() {
+        for request in requests() {
+            let e = Envelope { seq: 7, expires_ms: u64::MAX, request };
+            let frame = e.frame();
+            let head = frame[..4].try_into().unwrap();
+            assert_eq!(frame_length(head), Some(frame.len() - 4));
+            assert_eq!(Envelope::read(&frame[4..]), Some(e));
+        }
+        for answer in answers() {
+            let r = Reply { seq: 1 << 40, engine_us: 250, answer };
+            assert_eq!(Reply::read(&r.frame()[4..]), Some(r));
+        }
+    }
+
+    #[test]
+    fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
+        for request in requests() {
+            let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
+            // a Focus without its last byte or two, a key without its last four (test.2's) or its last one, is an older one's
+            let (last, key) = match request {
+                Request::Focus { .. } => (frame.len() - 2, false),
+                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),
+                _ => (frame.len(), false),
+            };
+            for cut in (4..last).chain(if key { last + 1..frame.len() - 1 } else { 0..0 }) {
+                assert_eq!(Envelope::read(&frame[4..cut]), None);
+            }
+            assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
+        }
+        let older = Envelope {
+            seq: 7,
+            expires_ms: 9,
+            request: requests().into_iter().rfind(|r| matches!(r, Request::Focus { .. })).unwrap(),
+        }
+        .frame();
+        // 3's says neither what is typed there nor the program, 4's and 5's the first
+        let field = Field { private: true, ..Field::default() };
+        for (cut, field) in [(2, field), (1, Field { address: true, ..field })] {
+            let request = Request::Focus { context: None, field };
+            assert_eq!(Envelope::read(&older[4..older.len() - cut]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        }
+        let unheard = [&older[4..older.len() - 1], &[9]].concat();
+        let request =
+            Request::Focus { context: None, field: Field { address: true, program: Program::Unknown, ..field } };
+        assert_eq!(Envelope::read(&unheard), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        let key = Key { sym: 0x2f, states: 5, time_ms: 3, vk: 0xbf, unseen: true, alt_gr: true, ..Key::default() };
+        let older = Envelope { seq: 7, expires_ms: 9, request: Request::Key { context: 2, key } }.frame();
+        let request = Request::Key { context: 2, key: Key { vk: 0, unseen: false, alt_gr: false, ..key } };
+        assert_eq!(Envelope::read(&older[4..older.len() - 4]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        let request = Request::Key { context: 2, key: Key { alt_gr: false, ..key } };
+        assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        for answer in answers() {
+            let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
+            for cut in 4..frame.len() {
+                assert_eq!(Reply::read(&frame[4..cut]), None);
+            }
+        }
+    }
+
+    #[test]
+    fn a_length_no_frame_has_is_refused_before_anything_is_read() {
+        assert_eq!(frame_length([0; 4]), None);
+        assert_eq!(frame_length((MAX_FRAME as u32 + 1).to_le_bytes()), None);
+        assert_eq!(frame_length(u32::MAX.to_le_bytes()), None);
+        // a string or a list said to be longer than the frame
+        let mut note = Envelope { seq: 1, expires_ms: 1, request: Request::Note("abc".into()) }.frame();
+        note[21..25].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(Envelope::read(&note[4..]), None);
+    }
+}
