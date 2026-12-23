@@ -5,6 +5,8 @@
 use crate::PROTO;
 use crate::message::{Answer, Envelope, Reply, Request};
 
+/// Waits as long as it takes.
+pub const FOREVER: u64 = u64::MAX;
 /// How long a key may wait for its answer.
 pub const CALL_MS: u64 = 150;
 /// How long the greeting may take: in the background, over an engine maybe still opening.
@@ -12,6 +14,8 @@ pub const HELLO_MS: u64 = 5_000;
 // between dials that failed; only a key or a focus change starts one
 const REDIAL_MS: u64 = 500;
 const REDIAL_MOST_MS: u64 = 30_000;
+// an engine of an older protocol ends within seconds of its file being replaced, and the next one is this shell's
+const REFUSED_MS: u64 = 1_000;
 // answers in time that show an engine keeps up again
 const STEADY: u32 = 8;
 
@@ -31,6 +35,11 @@ pub trait Ports {
     fn dial(&mut self, seq: u64);
     /// The dial's outcome once, when there is one; `Some(None)`: it failed.
     fn dialled(&mut self) -> Option<Option<(Self::Pipe, Welcome)>>;
+    /// Whether the last dial that failed was refused for its protocol ([greet]), where the platform's engine leaves on its
+    /// own once it was replaced.
+    fn refused(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,14 +49,23 @@ pub struct Welcome {
     pub notes: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Refused;
+
 /// Greets the engine over a new connection; None where it does not answer or does not speak this version.
 pub fn hello(pipe: &mut impl Pipe, client: u64, seq: u64, version: &str) -> Option<Welcome> {
+    greet(pipe, client, seq, version)?.ok()
+}
+
+/// As [hello], telling an engine of another protocol from one that does not answer.
+pub fn greet(pipe: &mut impl Pipe, client: u64, seq: u64, version: &str) -> Option<Result<Welcome, Refused>> {
     let request = Request::Hello { proto: PROTO, client, version: version.to_owned() };
     pipe.send(&Envelope { seq, expires_ms: u64::MAX, request }.frame(), HELLO_MS)?;
     match Reply::read(&pipe.receive(HELLO_MS)?)? {
         Reply { seq: s, answer: Answer::Welcome { version, chinese, notes, .. }, .. } if s == seq => {
-            Some(Welcome { version, chinese, notes })
+            Some(Ok(Welcome { version, chinese, notes }))
         }
+        Reply { seq: s, answer: Answer::Refused { .. }, .. } if s == seq => Some(Err(Refused)),
         _ => None,
     }
 }
@@ -98,6 +116,10 @@ impl<P: Ports> Link<P> {
                     self.state = State::Up(pipe);
                     self.failed = 0;
                     self.welcome = Some(welcome);
+                }
+                None if self.ports.refused() => {
+                    self.state = State::Down;
+                    self.redial_at = self.ports.now_ms() + REFUSED_MS;
                 }
                 None => {
                     self.wait(self.failed);
@@ -198,6 +220,7 @@ mod tests {
         script: VecDeque<Act>,
         dials: Vec<u64>,
         dialled: VecDeque<bool>,
+        refuses: bool,
     }
 
     #[derive(Clone)]
@@ -262,6 +285,9 @@ mod tests {
             let up = self.0.borrow_mut().dialled.pop_front()?;
             let welcome = Welcome { version: "0".into(), chinese: true, notes: false };
             Some(up.then(|| (FakePipe(self.0.clone(), VecDeque::new()), welcome)))
+        }
+        fn refused(&self) -> bool {
+            self.0.borrow().refuses
         }
     }
 
@@ -386,6 +412,20 @@ mod tests {
         w.borrow_mut().script.push_back(Act::Never);
         link.call(would(1));
         assert_eq!(w.borrow().dials.len(), dials + 1, "kept up for a while, so dialled again at once");
+    }
+
+    #[test]
+    fn an_engine_that_refuses_is_dialled_every_second_however_often_it_did() {
+        let w = Shared::default();
+        w.borrow_mut().refuses = true;
+        let mut link = Link::new(FakePorts(w.clone()));
+        for _ in 0..60_000 {
+            w.borrow_mut().dialled.push_back(false);
+            link.settle();
+            w.borrow_mut().dialled.clear();
+            w.borrow_mut().now += 1;
+        }
+        assert!((58..=60).contains(&w.borrow().dials.len()), "{}", w.borrow().dials.len());
     }
 
     #[test]

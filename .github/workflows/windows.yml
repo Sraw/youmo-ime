@@ -15,6 +15,7 @@ on:
     paths:
       - "lib/engine-rs/**"
       - "win/**"
+      - "desktop/**"
       - ".github/workflows/windows.yml"
   push:
     branches:
@@ -22,6 +23,7 @@ on:
     paths:
       - "lib/engine-rs/**"
       - "win/**"
+      - "desktop/**"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
 
@@ -91,7 +93,7 @@ jobs:
         run: >-
           cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
           -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
-          -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk
+          -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk -p youmo-desk-ui
 
       # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call: the runners are of
       # several makes, some with a loop no machine here has, so each run says whose numbers these are (the test above says

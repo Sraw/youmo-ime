@@ -10,7 +10,10 @@ pub mod look;
 pub mod manage;
 pub mod pace;
 pub mod packs;
+pub mod run;
 pub mod settings;
+pub mod system;
+pub mod talk;
 
 use bindings::{Act, Bindings, Through};
 use blank::{Blank, Known};
@@ -25,14 +28,16 @@ use youmo_host::full_width::FullWidth;
 use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, to_sink};
-use youmo_wire::message::{Answer, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Request, Shown};
+use youmo_wire::message::{
+    Answer, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
+};
 use youmo_wire::{PROTO, speaks};
 
 const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
 const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
 
 // a field not told of: typed in, and nothing learned of it
-const UNTOLD: Kind = Kind { secret: false, private: true, address: false };
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false, program: Program::Untold };
 
 // input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
 const TOUCH: [&str; 2] = [im::T9, im::STROKE];
@@ -67,16 +72,6 @@ struct Client {
     // its own, as another's would tell how much was typed there
     page: Page,
     program: Program,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Program {
-    /// a terminal's window: a shell's words are no dictionary's, so English offers none there
-    Terminal,
-    Other,
-    /// not told, or its file could not be read: it may be a terminal, so nothing typed there is learned, as in a
-    /// private field
-    Unknown,
 }
 
 /// What its number in the answers stands for.
@@ -525,11 +520,15 @@ impl Desk {
 
     // not what a program types that the user is not in, as any may where no field is held
     fn learns(&self) -> bool {
-        self.front && !self.kind().secret && !self.kind().private && self.program() == Program::Other
+        self.front && !self.kind().secret && !self.kind().private && self.program() == Program::Ordinary
     }
 
     // of the field typed in now
     fn program(&self) -> Program {
+        let told = self.kind().program;
+        if told != Program::Untold {
+            return told;
+        }
         let held = self.focus.and_then(|f| self.clients.values().find(|c| c.id == f.0));
         held.map_or(Program::Unknown, |c| c.program)
     }
@@ -592,8 +591,8 @@ impl Desk {
     pub fn take_over(&mut self, blank: &mut Blank) {
         for Known { connection, hello, program, focus } in blank.known() {
             self.hear(connection, false, &hello, 0, |_| false);
-            if let Some(file) = program {
-                self.told_program(connection, &file);
+            if let Some(program) = program {
+                self.told_program(connection, program);
             }
             if let Some(focus) = focus {
                 self.hear(connection, false, &focus, 0, |_| false);
@@ -601,11 +600,11 @@ impl Desk {
         }
     }
 
-    /// The file of the program the connection is from, as the platform found it on its greeting. Until it is told,
-    /// nothing typed there is learned.
-    pub fn told_program(&mut self, connection: u32, file: &str) {
+    /// The program the connection is from, as the platform found it on its greeting, for the fields that do not say
+    /// ([Kind::program]). Until it is told, nothing typed there is learned.
+    pub fn told_program(&mut self, connection: u32, program: Program) {
         if let Some(c) = self.clients.get_mut(&connection) {
-            c.program = if is_terminal(file) { Program::Terminal } else { Program::Other };
+            c.program = program;
             let id = c.id;
             if self.focus.is_some_and(|f| f.0 == id) {
                 self.told_field();
@@ -985,29 +984,6 @@ fn held(shortcut: &mut TakenKey, set: &Bindings, key: &Key, take: impl FnOnce() 
 fn fit(typist: &mut Typist) -> Result<(), String> {
     typist.hardware_paging(true)?;
     Ok(())
-}
-
-// Terminals by their program's file name: a console program's window is its console host's.
-const TERMINALS: [&str; 14] = [
-    "windowsterminal.exe",
-    "openconsole.exe",
-    "conhost.exe",
-    "mintty.exe",
-    "alacritty.exe",
-    "wezterm-gui.exe",
-    "tabby.exe",
-    "putty.exe",
-    "kitty.exe",
-    "mobaxterm.exe",
-    "conemu.exe",
-    "conemu64.exe",
-    "hyper.exe",
-    "warp.exe",
-];
-
-fn is_terminal(file: &str) -> bool {
-    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
-    TERMINALS.contains(&name.as_str())
 }
 
 fn taken(now: Shown) -> Shown {

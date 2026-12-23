@@ -44,15 +44,24 @@ pub enum Platform {
     Ios,
     Ohos,
     Windows,
+    Mac,
+    Linux,
 }
 
 impl Platform {
+    /// With keys of its own and no keyboard on a screen.
+    pub fn computer(self) -> bool {
+        matches!(self, Platform::Windows | Platform::Mac | Platform::Linux)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Platform::Android => "android",
             Platform::Ios => "ios",
             Platform::Ohos => "ohos",
             Platform::Windows => "windows",
+            Platform::Mac => "macos",
+            Platform::Linux => "linux",
         }
     }
 }
@@ -711,7 +720,7 @@ impl Staging<'_> {
                         .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
-                    let left = i.only(&self.caps.input_methods, self.caps.platform == Platform::Windows);
+                    let left = i.only(&self.caps.input_methods, self.caps.platform.computer());
                     self.stand_in = i.stand_in();
                     (i.enabled.len() as u64, left, Some(i.json()))
                 }),

@@ -479,7 +479,7 @@ impl Manager {
     fn settings(&self, at: &Here) -> Json {
         let (stored, read) = at.home.stored().map_or_else(|_| (Map::new(), false), |s| (s, true));
         let mut defs = Map::new();
-        for d in settings::here() {
+        for d in settings::here(at.home.computer()) {
             let set = stored.get(d.key).and_then(settings::value).and_then(|v| d.kind.accept(&v));
             let is = set.as_ref().or(d.default.as_ref()).map_or(Json::Null, json_of);
             let mut def = kind(&d);
@@ -497,7 +497,7 @@ impl Manager {
         let mut stored = at.home.stored().map_err(|why| Fail::with("settings.unread", json!({"why": why})))?;
         // where the start could not: what is set now is the user's
         settings::take_back_hints(&mut stored);
-        let defs: Vec<SettingDef> = settings::here().collect();
+        let defs: Vec<SettingDef> = settings::here(at.home.computer()).collect();
         for (key, v) in ask["values"].as_object().into_iter().flatten() {
             let wrong = || Fail::with("settings.value", json!({"key": key}));
             let def = defs.iter().find(|d| d.key == key).ok_or_else(wrong)?;

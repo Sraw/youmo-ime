@@ -3,7 +3,7 @@
 
 use crate::narrator::Narrator;
 use crate::paint::{Canvas, Pen};
-use crate::{guard, module, page};
+use crate::{guard, module};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -28,6 +28,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{PCWSTR, Result, w};
 use youmo_board::candidate_window::{self, Look, Page, Target};
+use youmo_desk_ui::page;
 use youmo_scene::shape::Rect;
 use youmo_wire::message::Shown;
 

@@ -2,7 +2,6 @@
 //! makes another of the same name would be given some of the callers.
 
 use crate::front;
-use crate::server::Heard;
 use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::ffi::c_void;
@@ -15,11 +14,11 @@ use windows::Win32::System::IO::{GetOverlappedResult, OVERLAPPED};
 use windows::Win32::System::Pipes::{ConnectNamedPipe, DisconnectNamedPipe, GetNamedPipeClientProcessId};
 use windows::Win32::System::Threading::{CreateEventW, INFINITE, SetEvent, WaitForSingleObject};
 use windows::core::{PCWSTR, Result};
-use youmo_win_common::pipe::{self, End, FOREVER};
+use youmo_desk::run::Heard;
+use youmo_desk::talk;
+use youmo_win_common::pipe::{self, End};
 use youmo_win_common::who::{self, Token};
 use youmo_win_common::{descriptor, now_ms};
-use youmo_wire::link::Pipe;
-use youmo_wire::message::{Answer, Envelope, Request};
 
 // The most a pipe can have: each thread of a program that takes text has one.
 const MOST: usize = 254;
@@ -27,9 +26,6 @@ const MOST: usize = 254;
 // one that said nothing for longest makes room, so that callers who only hold on keep nobody out.
 const LIMITS: Limits = Limits { all: MOST - 8, of_one: 64, sandboxed: 160 };
 
-// for the greeting, which a caller sends at once, and for an answer to be read
-const GREETING_MS: u64 = 5_000;
-const ANSWER_MS: u64 = 1_000;
 const STACK: usize = 256 << 10;
 
 /// Every end of the pipe `name`; fails where another program has any.
@@ -232,7 +228,8 @@ impl Talks {
         let (give, given) = channel::<End>();
         let thread = std::thread::Builder::new().stack_size(STACK).spawn(move || {
             let Ok(mut end) = given.recv() else { return };
-            self.talk(&mut end);
+            let caller = talk::Caller { connection: self.connection, process: self.process, sandboxed: self.sandboxed };
+            talk::typing(&mut end, caller, &self.to_engine, now_ms, || self.heard.store(now_ms(), Ordering::Relaxed));
             let _ = self.to_engine.send(Heard::Gone(self.connection));
             let _ = self.back.send((self.connection, end));
             // SAFETY: the listener's own event, held here.
@@ -243,30 +240,6 @@ impl Talks {
             Err(_) => Some(end),
         }
     }
-
-    // Each message is dealt with before the next is read, answered or not, so a caller has no more than one waiting.
-    fn talk(&self, end: &mut End) -> Option<()> {
-        let (connection, process, sandboxed) = (self.connection, self.process, self.sandboxed);
-        let until = now_ms() + GREETING_MS;
-        let mut greeted = false;
-        loop {
-            let wait = if greeted { FOREVER } else { until.checked_sub(now_ms())? };
-            let envelope = Envelope::read(&end.receive(wait)?)?;
-            self.heard.store(now_ms(), Ordering::Relaxed);
-            if matches!(envelope.request, Request::Hello { .. }) == greeted {
-                return None;
-            }
-            let (reply, answered) = channel();
-            self.to_engine.send(Heard::Said { connection, process, sandboxed, envelope, reply }).ok()?;
-            if let Ok(reply) = answered.recv() {
-                greeted = true;
-                end.send(&reply.frame(), ANSWER_MS)?;
-                if matches!(reply.answer, Answer::Refused { .. }) {
-                    return None;
-                }
-            }
-        }
-    }
 }
 
 #[cfg(test)]
@@ -274,7 +247,9 @@ mod tests {
     use super::*;
     use std::sync::mpsc::Receiver;
     use std::time::{Duration, Instant};
-    use youmo_wire::message::{Field, Key, Reply};
+    use youmo_desk::talk::GREETING_MS;
+    use youmo_wire::link::Pipe;
+    use youmo_wire::message::{Answer, Envelope, Field, Key, Reply, Request};
 
     // an engine that answers what is to be answered after `slow`, and counts what it is told
     fn engine(name: &str, slow: Duration) -> Receiver<u64> {

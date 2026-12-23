@@ -1,13 +1,6 @@
 //! The text service Windows' text framework (TSF) loads into every program that takes text. It is kept thin: each key
 //! goes to the engine's process and back, what comes back goes into the field and the candidate window, and where no
 //! engine answers the keys are the program's. A panic stops at the COM method it came in by ([guard]).
-// on the Mac only what needs no Windows is tested
-#![cfg_attr(not(windows), allow(dead_code))]
-
-mod keys;
-mod page;
-mod reply;
-mod spaces;
 
 #[cfg(windows)]
 mod attribute;

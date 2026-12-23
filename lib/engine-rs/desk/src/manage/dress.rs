@@ -156,7 +156,7 @@ impl Manager {
                 at.home.store(&stored)?;
             }
         }
-        debug_assert!(SLOTS.iter().all(|s| settings::here().any(|d| d.key == *s)));
+        debug_assert!(SLOTS.iter().all(|s| settings::here(at.home.computer()).any(|d| d.key == *s)));
         Ok(json!({}))
     }
 }

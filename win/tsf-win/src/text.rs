@@ -3,7 +3,6 @@
 
 use crate::attribute;
 use crate::edit::put_cursor;
-use crate::spaces::{letters, own};
 use std::cell::{Cell, RefCell};
 use std::mem::ManuallyDrop;
 use std::ops::Range;
@@ -14,6 +13,7 @@ use windows::Win32::UI::TextServices::{
     TF_TF_MOVESTART,
 };
 use windows::core::{IUnknown, Interface, Result};
+use youmo_desk_ui::spaces::{letters, own};
 use youmo_wire::message::Shown;
 
 pub struct Text {

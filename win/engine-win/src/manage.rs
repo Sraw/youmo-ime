@@ -1,25 +1,23 @@
 //! The management door: a pipe of its own, for the settings program that lies beside this one and no other.
 
-use crate::server::Heard;
-use serde_json::Value as Json;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::Sender;
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::System::Threading::GetCurrentProcessId;
 use windows::core::Result;
-use youmo_desk::manage::Answered;
+use youmo_desk::run::Heard;
+use youmo_desk::talk;
 use youmo_win_common::descriptor;
 use youmo_win_common::engine::file;
-use youmo_win_common::pipe::{self, End, FOREVER};
+use youmo_win_common::pipe::{self, End};
 use youmo_win_common::who::{self, Token};
 
 pub const SETTINGS_EXE: &str = "youmo-settings.exe";
 
 // a settings program, and one started as the last one ends
 const MOST: usize = 4;
-const ANSWER_MS: u64 = 5_000;
 
 /// The settings program of this build.
 pub fn settings_exe() -> Result<PathBuf> {
@@ -59,7 +57,7 @@ pub fn listen(ends: Vec<End>, theirs: PathBuf, to_engine: &Sender<Heard>) {
                 if allowed(&end, &theirs).unwrap_or(false) {
                     let _ = to_engine.send(Heard::Manager(true));
                     // one that panics costs its answer, not the end
-                    let talked = std::panic::AssertUnwindSafe(|| talk(&mut end, &to_engine));
+                    let talked = std::panic::AssertUnwindSafe(|| talk::managing(&mut end, &to_engine));
                     let _ = std::panic::catch_unwind(talked);
                     let _ = to_engine.send(Heard::Manager(false));
                 }
@@ -69,24 +67,13 @@ pub fn listen(ends: Vec<End>, theirs: PathBuf, to_engine: &Sender<Heard>) {
     }
 }
 
-// one request after another, each answered before the next is read
-fn talk(end: &mut End, to_engine: &Sender<Heard>) -> Option<()> {
-    loop {
-        let ask: Json = serde_json::from_slice(&end.receive_long(FOREVER)?).ok()?;
-        let (reply, answered) = channel();
-        to_engine.send(Heard::Asked { ask, reply }).ok()?;
-        let answer = match answered.recv().ok()? {
-            Answered::Now(answer) => answer,
-            Answered::Later(work) => work(),
-        };
-        end.send_long(answer.to_string().as_bytes(), ANSWER_MS)?;
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
+    use serde_json::{Value as Json, json};
+    use std::sync::mpsc::channel;
+    use youmo_desk::manage::Answered;
+    use youmo_wire::long;
 
     fn engine(name: &str, theirs: PathBuf) {
         let (to_engine, heard) = channel();
@@ -106,8 +93,8 @@ mod tests {
     }
 
     fn ask(end: &mut End, ask: Json) -> Option<Json> {
-        end.send_long(ask.to_string().as_bytes(), 1_000)?;
-        serde_json::from_slice(&end.receive_long(2_000)?).ok()
+        long::send(end, ask.to_string().as_bytes(), 1_000)?;
+        serde_json::from_slice(&long::receive(end, 2_000)?).ok()
     }
 
     #[test]

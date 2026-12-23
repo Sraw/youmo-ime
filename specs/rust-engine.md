@@ -608,6 +608,9 @@ per line.
   An engine answers a text service of its own protocol version and of any before it back to test.2's; one newer is refused at
   `hello`, and that program's keys go to it untouched, with nothing said, until it is restarted (only a program left open
   while an older build is put back over a newer one meets it).
+  A field tells with it which `Program` it is in: ordinary, a terminal, not known, or nothing, and then the engine goes by
+  the process the connection is from. Windows tells nothing, its text service being in the program itself; macOS and
+  Linux have one connection for every program. Only an ordinary program's fields teach.
 - `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
@@ -645,6 +648,25 @@ per line.
   and said, the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. A key not in it is
   a phone's default but for `DESK_DEFAULTS` (联想 and English's 单词提示, off at a desk), which `youmo-backup` carries neither way untouched. `home`'s
   tests kill a process that types at a dozen moments and hold the learning to what it was.
+- What the desktops share of an engine's process is in `desk` too: `run` its main loop, `talk` one connection from the
+  greeting on, over any `wire::link::Pipe`, `system` the one trait (`System`) for what the loop asks its system: the clock,
+  the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
+  makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
+- `desk-socket` (`youmo-desk-socket`): macOS and Linux. An engine first shuts the user's folder to others (0700, made or
+  found; another user's is refused), then holds `data.lock` in it, waiting ten seconds for one that is leaving, and ends
+  where it does not get it: it never learns in memory beside another. Then it holds `run.lock` beside the sockets, takes
+  away those an engine before left, listens, and only then opens. A folder that cannot be written has no lock: it types
+  there and keeps nothing; one that can and yet gives no lock ends it. Once it listens it writes where into `run.path`
+  in the user's folder, so a session whose runtime folder is another finds the one engine. `typing.sock` and
+  `admin.sock` let in this user alone, by the socket's own word for who is there. An engine looks at its own program
+  file every three seconds and leaves once it is another (`watch`), and so it does once its sockets are gone or others
+  stand there; a settings program of another version asks it to (`hello`, `leave`), unless it is the old one itself.
+  `inside` is the socket's stand-in where the shell is in the engine's process. The engine's half is behind a feature: a
+  shell is loaded into another program.
+- `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
+  window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
+  (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
+  (`spoken`). It never needs `desk` (`tests/crates.rs`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
@@ -704,7 +726,7 @@ per line.
   engine's own folder. Any other end is closed unanswered. The data folder has a label (`common`'s `label.rs`) that lets nothing below medium read it, put on at each
   start of the engine over what is there too, links not followed (what they lead to stays as it is, and the log says so); WebView2's own folder is let be, as its sandboxed
   processes read it. A file is named only by the program's own side: the page can ask for none.
-- `win/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
+- `desktop/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
   user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
   (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
   door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
@@ -712,7 +734,7 @@ per line.
   administrator (a token with an ordinary one beside it: `common`'s `who::raised`), it and the engine say to be opened the
   ordinary way and end before anything is read, as WebView2's variables and folder are any program's of the user to set;
   with UAC off there is no other way and they run. Texts: `ui/android.js` is made from Android's `strings.xml` by
-  `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
+  `node desktop/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
   `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
   the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
 - **Installed.** Each build has a folder of its own under `Program Files\Youmo\`, named by its version and a stamp never used

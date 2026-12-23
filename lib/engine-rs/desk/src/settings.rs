@@ -3,9 +3,10 @@
 //! by hand: a line that is wrong is left out and said, and the others hold.
 
 use crate::bindings::{Bindings, DESK_SHORTCUTS};
+use crate::system::Computer;
 use serde_json::{Map, Value as Json};
 use youmo_engine::runtime::im;
-use youmo_settings::schema::{self, Kind, SettingDef, Store, Value, WINDOWS};
+use youmo_settings::schema::{self, Kind, SettingDef, Store, Value};
 use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
@@ -175,9 +176,9 @@ pub fn file(all: &Map<String, Json>) -> String {
     format!("{:#}\n", Json::Object(all.clone()))
 }
 
-/// The settings a desktop has.
-pub fn here() -> impl Iterator<Item = SettingDef> {
-    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).map(|mut d| {
+/// The settings `computer` has.
+pub fn here(computer: Computer) -> impl Iterator<Item = SettingDef> {
+    schema::schema().into_iter().filter(move |d| d.on(computer.name())).map(|mut d| {
         if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
             d.default = Some(Value::Bool(*on));
         }
@@ -241,7 +242,7 @@ const READING: &str = "CandidateReading";
 
 /// Every setting a desktop has, with what it takes and its default, for a person editing settings.json; `methods`: the
 /// input methods there are.
-pub fn guide(methods: &[String]) -> String {
+pub fn guide(computer: Computer, methods: &[String]) -> String {
     let mut out = format!(
         "settings.json: {{ \"key\": value, ... }}. A setting not in it is its default. Read again as you go back to typing.\n\n\
          {METHODS}: a list, the first one typed with at the start, Shift going between {english} and the Chinese one last used\n    {}\n    default [\"{}\", \"{english}\"]\n",
@@ -250,9 +251,9 @@ pub fn guide(methods: &[String]) -> String {
         english = im::ENGLISH,
     );
     // OrderPolicy: read for 0.7.3's old order alone
-    for d in here().filter(|d| !d.key.ends_with("/OrderPolicy")) {
+    for d in here(computer).filter(|d| !d.key.ends_with("/OrderPolicy")) {
         if d.key == FONT_SIZE {
-            out += &format!("{FONT_SIZE}: {}, as large as Windows' own where not set\n", takes(&d.kind));
+            out += &format!("{FONT_SIZE}: {}, as large as the system's own where not set\n", takes(&d.kind));
         } else if let Some(default) = &d.default {
             out += &format!("{}: {}, default {}\n", d.key, takes(&d.kind), schema::backup_json(default));
         }
@@ -330,7 +331,7 @@ mod tests {
             assert_eq!(told("{}".into()), ["False"]);
             assert_eq!(told(format!("{{\"{key}\": true}}")), ["True"]);
             assert_eq!(told(format!("{{\"{key}\": \"yes\"}}")), ["False"]);
-            let def = here().find(|d| d.key == key).unwrap();
+            let def = here(Computer::Windows).find(|d| d.key == key).unwrap();
             assert_eq!(def.default, Some(Value::Bool(false)));
             // a phone's own default is untouched
             let phones = schema::schema().into_iter().find(|d| d.key == key).unwrap().default;
@@ -344,7 +345,7 @@ mod tests {
         assert!(s.options.contains(&("ShuangpinProfile".into(), "Xiaohe".into())) && s.wrong.is_empty(), "{s:?}");
         let s = Settings::read(br#"{"ShuangpinProfile": "Ziranma"}"#).unwrap();
         assert!(s.options.contains(&("ShuangpinProfile".into(), "Ziranma".into())));
-        let def = here().find(|d| d.key == "ShuangpinProfile").unwrap();
+        let def = here(Computer::Windows).find(|d| d.key == "ShuangpinProfile").unwrap();
         assert!(matches!(&def.kind, Kind::Choice(n) if !n.contains(&"Luan17") && n.len() == 4), "{:?}", def.kind);
     }
 
@@ -358,7 +359,7 @@ mod tests {
     #[test]
     fn the_first_file_is_the_defaults_and_the_guides_defaults_are_taken() {
         assert_eq!(Settings::read(first().as_bytes()), Ok(Settings { stand_in: false, ..Settings::default() }));
-        let guide = guide(&["engine-pinyin".into()]);
+        let guide = guide(Computer::Windows, &["engine-pinyin".into()]);
         for line in guide.lines().filter(|l| l.contains(", default ")) {
             let (key, default) = (line.split_once(": ").unwrap().0, line.rsplit_once(", default ").unwrap().1);
             let one = format!("{{\"{key}\": {default}}}");

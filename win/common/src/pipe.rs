@@ -15,17 +15,12 @@ use windows::Win32::System::Pipes::{
 };
 use windows::Win32::System::Threading::{CreateEventW, INFINITE, ResetEvent, WaitForSingleObject};
 use windows::core::{Error, PCWSTR, Result};
+pub use youmo_wire::link::FOREVER;
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{MAX_FRAME, frame_length};
-
-/// Waits as long as it takes.
-pub const FOREVER: u64 = u64::MAX;
+use youmo_wire::message::frame_length;
 
 /// What the pipe lets a program in an app container have: to read, write, and see whose it is.
 pub const ACCESS: u32 = 0x12019b;
-
-/// The longest message in parts.
-pub const MOST: usize = 16 << 20;
 
 // either way, a page of candidates several times over
 const BUFFER: u32 = 8192;
@@ -98,34 +93,6 @@ impl End {
         // SAFETY: an out parameter.
         unsafe { GetNamedPipeClientProcessId(self.handle(), &mut process)? };
         Ok(process)
-    }
-
-    /// A message of any length up to [MOST], in as many frames as it takes: each begins with whether more follow.
-    pub fn send_long(&mut self, message: &[u8], wait_ms: u64) -> Option<()> {
-        let parts = message.chunks(MAX_FRAME - 1).count().max(1);
-        for (i, part) in message.chunks(MAX_FRAME - 1).chain(message.is_empty().then_some(&[][..])).enumerate() {
-            let length = u32::try_from(part.len() + 1).ok()?.to_le_bytes();
-            let frame = [&length[..], &[u8::from(i + 1 < parts)], part].concat();
-            self.send(&frame, wait_ms)?;
-        }
-        Some(())
-    }
-
-    /// One [End::send_long] sent, its first frame waited for `wait_ms` and each other one for a second.
-    pub fn receive_long(&mut self, wait_ms: u64) -> Option<Vec<u8>> {
-        let (mut out, mut wait) = (Vec::new(), wait_ms);
-        loop {
-            let frame = self.receive(wait)?;
-            let (more, part) = frame.split_first()?;
-            out.extend(part);
-            if *more == 0 {
-                return Some(out);
-            }
-            if out.len() > MOST {
-                return None;
-            }
-            wait = 1_000;
-        }
     }
 
     /// The engine's end let go by its caller, to wait for another.
@@ -207,6 +174,8 @@ mod tests {
     use super::*;
     use crate::descriptor;
     use std::time::{Duration, Instant};
+    use youmo_wire::long;
+    use youmo_wire::message::MAX_FRAME;
 
     fn ends(name: &str) -> (End, End) {
         let name = format!(r"\\.\pipe\youmo-test-{name}-{}", std::process::id());
@@ -246,10 +215,10 @@ mod tests {
             let sent: Vec<u8> = (0..length).map(|n| n as u8).collect();
             let message = sent.clone();
             let sends = std::thread::spawn(move || {
-                program.send_long(&message, 2_000).unwrap();
+                long::send(&mut program, &message, 2_000).unwrap();
                 program
             });
-            assert!(engine.receive_long(2_000).unwrap() == sent, "{length}");
+            assert!(long::receive(&mut engine, 2_000).unwrap() == sent, "{length}");
             program = sends.join().unwrap();
         }
     }

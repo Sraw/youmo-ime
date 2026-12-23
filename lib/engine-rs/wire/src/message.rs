@@ -23,6 +23,30 @@ pub struct Key {
     pub alt_gr: bool,
 }
 
+/// The program a field is in, as far as learning and marks go.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Program {
+    /// Not told with the field: the engine goes by the process the connection is from.
+    #[default]
+    Untold,
+    Ordinary,
+    /// Nothing typed there is learned, marks are half-width, and English offers no words: a shell's are no dictionary's.
+    Terminal,
+    /// The shell could not tell, so nothing is learned there either.
+    Unknown,
+}
+
+impl Program {
+    fn read(byte: u8) -> Program {
+        match byte {
+            0 => Program::Untold,
+            1 => Program::Ordinary,
+            2 => Program::Terminal,
+            _ => Program::Unknown,
+        }
+    }
+}
+
 /// What a field is to the engine. [Field::default]: one like any other.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Field {
@@ -33,6 +57,8 @@ pub struct Field {
     /// A web address's, a search box's (a browser's address bar is one), an email's or a number's: English offers no
     /// words, so a digit goes in as itself.
     pub address: bool,
+    /// Where one connection is for every program, as an input method framework's is.
+    pub program: Program,
 }
 
 /// What the text service asks. `context` is one of its fields, by a number of its own.
@@ -472,6 +498,7 @@ impl Envelope {
                 w.bool(field.secret);
                 w.bool(field.private);
                 w.bool(field.address);
+                w.u8(field.program as u8);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -528,7 +555,8 @@ impl Envelope {
                 let (context, secret, private) = (r.option()?, r.bool()?, r.bool()?);
                 // an older text service says nothing more
                 let address = if r.0.is_empty() { false } else { r.bool()? };
-                Request::Focus { context, field: Field { secret, private, address } }
+                let program = if r.0.is_empty() { Program::Untold } else { Program::read(r.u8()?) };
+                Request::Focus { context, field: Field { secret, private, address, program } }
             }
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
@@ -673,8 +701,11 @@ mod tests {
             Request::Key { context: 2, key: Key::default() },
             Request::Seen { context: u32::MAX, key },
             Request::Pick { context: 3, page: 5, index: 4 },
-            Request::Focus { context: Some(0), field: Field { secret: true, private: false, address: false } },
-            Request::Focus { context: None, field: Field { secret: false, private: true, address: true } },
+            Request::Focus { context: Some(0), field: Field { secret: true, ..Field::default() } },
+            Request::Focus {
+                context: None,
+                field: Field { private: true, address: true, program: Program::Terminal, ..Field::default() },
+            },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
             Request::Mode { context: Some(3), chinese: true },
@@ -761,9 +792,9 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte, a key without its last four (test.2's) or its last one, is an older one's
+            // a Focus without its last byte or two, a key without its last four (test.2's) or its last one, is an older one's
             let (last, key) = match request {
-                Request::Focus { .. } => (frame.len() - 1, false),
+                Request::Focus { .. } => (frame.len() - 2, false),
                 Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),
                 _ => (frame.len(), false),
             };
@@ -778,9 +809,16 @@ mod tests {
             request: requests().into_iter().rfind(|r| matches!(r, Request::Focus { .. })).unwrap(),
         }
         .frame();
-        let field = Field { secret: false, private: true, address: false };
-        let request = Request::Focus { context: None, field };
-        assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        // 3's says neither what is typed there nor the program, 4's and 5's the first
+        let field = Field { private: true, ..Field::default() };
+        for (cut, field) in [(2, field), (1, Field { address: true, ..field })] {
+            let request = Request::Focus { context: None, field };
+            assert_eq!(Envelope::read(&older[4..older.len() - cut]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        }
+        let unheard = [&older[4..older.len() - 1], &[9]].concat();
+        let request =
+            Request::Focus { context: None, field: Field { address: true, program: Program::Unknown, ..field } };
+        assert_eq!(Envelope::read(&unheard), Some(Envelope { seq: 7, expires_ms: 9, request }));
         let key = Key { sym: 0x2f, states: 5, time_ms: 3, vk: 0xbf, unseen: true, alt_gr: true, ..Key::default() };
         let older = Envelope { seq: 7, expires_ms: 9, request: Request::Key { context: 2, key } }.frame();
         let request = Request::Key { context: 2, key: Key { vk: 0, unseen: false, alt_gr: false, ..key } };

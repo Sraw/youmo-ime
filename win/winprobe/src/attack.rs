@@ -50,6 +50,7 @@ mod attack {
     use youmo_win_common::who::Token;
     use youmo_win_common::{descriptor, wide};
     use youmo_wire::link::Pipe;
+    use youmo_wire::long;
     use youmo_wire::message::{Answer, Envelope, Field, Key, Reply, Request, Shown};
 
     pub fn run(words: &[&str]) {
@@ -122,7 +123,7 @@ mod attack {
         let Some(pipe) = pipe.map(str::to_owned).or(place.map(|p| p.pipe)) else { return };
         ends(&pipe);
         let Ok(mut end) = pipe::open(&pipe) else { return println!("not opened") };
-        let asked = end.send_long(br#"{"do":"state"}"#, 1_000).and_then(|()| end.receive_long(5_000));
+        let asked = long::send(&mut end, br#"{"do":"state"}"#, 1_000).and_then(|()| long::receive(&mut end, 5_000));
         match asked {
             Some(answer) => println!("ANSWERED {}", String::from_utf8_lossy(&answer)),
             None => println!("let go, with no answer"),

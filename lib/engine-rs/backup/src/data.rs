@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt;
 use youmo_engine::runtime::im;
 use youmo_settings::schema::{
-    Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, WINDOWS, backup_json, find, migrate,
+    COMPUTERS, Check, Kind, SETTINGS_V, SettingDef, TextRule, Value, backup_json, find, migrate,
 };
 
 /// The `v` of input-methods.json and favorites.json.
@@ -139,10 +139,11 @@ pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -
     }
 }
 
-/// The `build` of a computer's backups. Below it 单词提示 on may be the default of then written out, which no user chose.
-pub const WINDOWS_BUILD: u64 = 2;
+/// The `build` of a computer's backups, one row of numbers for the three systems: what each means is of the settings
+/// they share. Below it 单词提示 on may be the default of then written out, which no user chose.
+pub const COMPUTER_BUILD: u64 = 2;
 
-/// No choice of the user's: an empty list of the layouts offered, none ever saved; and on Windows the size a phone's window of
+/// No choice of the user's: an empty list of the layouts offered, none ever saved; and on a computer the size a phone's window of
 /// candidates has by default, its own being the theme's where none is set. `from`: the platform it was saved on, and that
 /// app's `build`.
 fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: (&str, u64)) -> bool {
@@ -150,17 +151,21 @@ fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: (&str, u64)) -> 
     match d.key {
         "keyboard_layouts_offered" => matches!(v, Value::Text(t) if t.is_empty()),
         // a computer's default is not a phone's: a phone's untouched one, or none, leaves the computer's as it is
-        "candidates_window_font_size" | "Prediction" | "EnglishSuggest" if from.0 != WINDOWS => {
-            platform == WINDOWS && default
+        "candidates_window_font_size" | "Prediction" | "EnglishSuggest" if !computer(from.0) => {
+            computer(platform) && default
         }
-        "EnglishSuggest" => from.1 < WINDOWS_BUILD && default,
+        "EnglishSuggest" => from.1 < COMPUTER_BUILD && default,
         _ => false,
     }
 }
 
+fn computer(platform: &str) -> bool {
+    COMPUTERS.contains(&platform)
+}
+
 /// Whether one the platform does nothing with is left out: a computer keeps it, for the phone its next backup goes to.
 fn hidden(d: &SettingDef, platform: &str) -> bool {
-    !d.on(platform) && platform != WINDOWS
+    !d.on(platform) && !computer(platform)
 }
 
 /// The settings of a settings.json that `platform` has or keeps, by key. `from`: the platform it is of, and that app's
@@ -453,7 +458,7 @@ pub(crate) fn favorites(bytes: &[u8]) -> Result<u64, SkipReason> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_settings::schema::{IOS, OHOS, Store, schema};
+    use youmo_settings::schema::{IOS, LINUX, MACOS, OHOS, Store, WINDOWS, schema};
 
     fn take(json: &str, platform: &str) -> Result<(String, Vec<(SkipReason, String)>), SkipReason> {
         let theme = |_: &str, t: &str| (t != "gone").then(|| t.to_owned());
@@ -577,7 +582,7 @@ mod tests {
             "chosen on this computer, though it is a phone's default"
         );
         let (theirs, _) =
-            settings(json.as_bytes(), &schema(), WINDOWS, (WINDOWS, WINDOWS_BUILD), &|_, _| None).unwrap();
+            settings(json.as_bytes(), &schema(), WINDOWS, (WINDOWS, COMPUTER_BUILD), &|_, _| None).unwrap();
         assert_eq!(theirs.get("candidates_window_font_size"), Some(&Value::Int(20)));
     }
 
@@ -589,7 +594,7 @@ mod tests {
                 settings_json(&v)
             };
             let restored = |json: &str, from: &str| {
-                settings(json.as_bytes(), &schema(), WINDOWS, (from, WINDOWS_BUILD), &|_, t| Some(t.to_owned()))
+                settings(json.as_bytes(), &schema(), WINDOWS, (from, COMPUTER_BUILD), &|_, t| Some(t.to_owned()))
                     .unwrap()
                     .0
                     .get(key)
@@ -624,12 +629,57 @@ mod tests {
             };
             (is("EnglishSuggest"), is("Prediction"))
         };
-        for platform in [WINDOWS, "android", IOS, OHOS] {
+        for platform in [WINDOWS, MACOS, LINUX, "android", IOS, OHOS] {
             assert_eq!(read(platform, (WINDOWS, 1), true), (None, Some(true)), "{platform}");
             assert_eq!(read(platform, (WINDOWS, 1), false), (Some(false), Some(false)), "{platform}");
             assert_eq!(read(platform, (WINDOWS, 2), true), (Some(true), Some(true)), "{platform}");
         }
         assert_eq!(read(IOS, ("android", 1), true), (Some(true), Some(true)), "a phone's own numbers say nothing here");
+    }
+
+    // `key` saved on `from` as `set` there, or never, and restored on `to`
+    fn over(from: &str, to: &str, key: &'static str, set: Option<&Value>) -> Option<Value> {
+        let one = set.map(|v| (key, v.clone())).into_iter().collect::<BTreeMap<_, _>>();
+        let as_told = |_: &str, t: &str| Some(t.to_owned());
+        let (own, _) = own_settings(settings_json(&one).as_bytes(), &schema(), from, &as_told).unwrap();
+        let build = if computer(from) { COMPUTER_BUILD } else { 1 };
+        let json = settings_json(&own);
+        settings(json.as_bytes(), &schema(), to, (from, build), &as_told).unwrap().0.get(key).cloned()
+    }
+
+    #[test]
+    fn between_any_two_systems_what_was_chosen_goes_over_and_a_default_changes_nothing() {
+        let phones = ["android", IOS, OHOS];
+        let sizes = [Value::Int(16), Value::Int(20), Value::Int(24)];
+        let bools = [Value::Bool(false), Value::Bool(true)];
+        let all: [(&'static str, &[Value]); 3] =
+            [("Prediction", &bools), ("EnglishSuggest", &bools), ("candidates_window_font_size", &sizes)];
+        for (key, values) in all {
+            let phones_default = find(&schema(), key).unwrap().default.clone();
+            for from in COMPUTERS.iter().chain(&phones) {
+                for to in COMPUTERS.iter().chain(&phones) {
+                    let way = format!("{key} {from} -> {to}");
+                    if computer(from) || computer(to) {
+                        assert_eq!(over(from, to, key, None), None, "{way}, never set");
+                    }
+                    for v in values {
+                        // a phone's own at its default is not told from one never set
+                        let untold = computer(to) && !computer(from) && phones_default.as_ref() == Some(v);
+                        let expected = (!untold).then(|| v.clone());
+                        assert_eq!(over(from, to, key, Some(v)), expected, "{way}, {v:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_computer_keeps_what_only_a_phone_has_for_its_next_backup() {
+        let v = Value::Int(450);
+        for at in COMPUTERS {
+            assert_eq!(over("android", at, "keyboard_long_press_delay", Some(&v)).as_ref(), Some(&v), "{at}");
+            assert_eq!(over(at, "android", "keyboard_long_press_delay", Some(&v)).as_ref(), Some(&v), "{at}");
+        }
     }
 
     #[test]

@@ -2,13 +2,14 @@
 
 use crate::{SETTINGS, settings_line};
 use std::collections::HashMap;
+use youmo_wire::message::Program;
 use youmo_wire::message::{Answer, Envelope, Key, Look, Request, Shown};
 use youmo_wire::{PROTO, speaks};
 
 struct Client {
     hello: Envelope,
     // its program's file
-    program: Option<String>,
+    program: Option<Program>,
     // its field, for an engine that comes
     focus: Option<Envelope>,
     // when it was first told why, by its keys' clock
@@ -22,7 +23,7 @@ const TELLS_MS: i64 = 4_000;
 pub(crate) struct Known {
     pub(crate) connection: u32,
     pub(crate) hello: Envelope,
-    pub(crate) program: Option<String>,
+    pub(crate) program: Option<Program>,
     pub(crate) focus: Option<Envelope>,
 }
 
@@ -92,9 +93,9 @@ impl Blank {
     }
 
     /// As [Desk::told_program](crate::Desk::told_program).
-    pub fn told_program(&mut self, connection: u32, file: &str) {
+    pub fn told_program(&mut self, connection: u32, program: Program) {
         if let Some(c) = self.clients.get_mut(&connection) {
-            c.program = Some(file.to_owned());
+            c.program = Some(program);
         }
     }
 
@@ -144,7 +145,7 @@ mod tests {
         }
         let letter = |c: u8| Key { sym: i32::from(c), ..Key::default() };
         let focus =
-            |secret| Request::Focus { context: Some(1), field: Field { secret, private: secret, address: false } };
+            |secret| Request::Focus { context: Some(1), field: Field { secret, private: secret, ..Field::default() } };
         let nothing = (String::new(), String::new());
         assert_eq!(typed(&mut b, 1, letter(b'n'), true), nothing, "no field known");
         say(&mut b, 1, focus(true), true);

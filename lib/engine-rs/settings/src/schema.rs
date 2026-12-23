@@ -118,9 +118,13 @@ pub const ANDROID: &str = "android";
 pub const IOS: &str = "ios";
 pub const OHOS: &str = "ohos";
 pub const WINDOWS: &str = "windows";
+pub const MACOS: &str = "macos";
+pub const LINUX: &str = "linux";
+/// Those with a keyboard of their own and a candidate window.
+pub const COMPUTERS: &[&str] = &[WINDOWS, MACOS, LINUX];
 /// Where the keyboard is on the screen.
 pub const TOUCH: &[&str] = &[ANDROID, IOS, OHOS];
-pub const EVERY: &[&str] = &[ANDROID, IOS, OHOS, WINDOWS];
+pub const EVERY: &[&str] = &[ANDROID, IOS, OHOS, WINDOWS, MACOS, LINUX];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettingDef {

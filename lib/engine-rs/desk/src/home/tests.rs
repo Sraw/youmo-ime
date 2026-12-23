@@ -1,4 +1,5 @@
 use super::*;
+use crate::system::Computer;
 use ed25519_dalek::{Signer, SigningKey};
 use sha2::{Digest, Sha256};
 use std::io::{BufRead, BufReader};
@@ -45,7 +46,7 @@ fn pack_over(data: &str, seed: [u8; 32], version: i32, format: i32, more: &[u8])
 }
 
 fn home(root: &Path) -> Home {
-    Home::new(root, &root.join("app"), checker()).unwrap()
+    Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap()
 }
 
 fn put_in(root: &Path, bytes: &[u8]) {

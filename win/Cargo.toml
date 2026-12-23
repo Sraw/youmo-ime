@@ -2,7 +2,7 @@
 # Kept out of lib/engine-rs: these need unsafe Win32 and COM calls, which are forbidden there.
 [workspace]
 resolver = "2"
-members = ["common", "devtip", "engine-win", "probe", "settings", "setup", "tsf-win", "winprobe"]
+members = ["common", "devtip", "engine-win", "probe", "../desktop/settings", "setup", "tsf-win", "winprobe"]
 
 [workspace.package]
 # the installer's own line of versions: raised for every package handed to anybody

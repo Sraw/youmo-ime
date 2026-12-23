@@ -59,7 +59,7 @@ fn session(
         let scopes = unsafe { scopes(&of, cookie) };
         then(scopes.ok().map(|scopes| {
             let any = |of: &[InputScope]| scopes.iter().any(|s| of.contains(s));
-            Field { secret: any(&SECRET), private: any(&[IS_PRIVATE]), address: any(&ADDRESS) }
+            Field { secret: any(&SECRET), private: any(&[IS_PRIVATE]), address: any(&ADDRESS), ..Field::default() }
         }));
         Ok(())
     })
