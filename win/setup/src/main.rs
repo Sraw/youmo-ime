@@ -58,5 +58,22 @@ fn main() {
         _ => std::process::exit(2),
     };
     youmo_win_common::diag::note(|| format!("done: {done:?}"));
-    std::process::exit(done.err().map_or(0, |e| e.code().0));
+    std::process::exit(done.err().map_or(0, |e| failure(e.code())));
+}
+
+// 0 is success to the installer, and the error of a call that gave nothing has that code too.
+#[cfg(windows)]
+fn failure(code: windows::core::HRESULT) -> i32 {
+    if code.is_ok() { windows::Win32::Foundation::E_FAIL.0 } else { code.0 }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use windows::Win32::Foundation::{E_ACCESSDENIED, E_FAIL};
+
+    #[test]
+    fn a_failure_never_ends_as_a_success() {
+        assert_eq!(super::failure(windows::core::Error::empty().code()), E_FAIL.0);
+        assert_eq!(super::failure(E_ACCESSDENIED), E_ACCESSDENIED.0);
+    }
 }

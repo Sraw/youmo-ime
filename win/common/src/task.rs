@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
     E_ACCESSDENIED, E_FAIL, ERROR_ALREADY_EXISTS, ERROR_DIR_NOT_EMPTY, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
-    SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
+    SCHED_E_TASK_NOT_RUNNING, SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_QUEUED, SCHED_S_TASK_RUNNING,
 };
 use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
 use windows::Win32::System::Com::{
@@ -15,7 +15,7 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::System::TaskScheduler::{
     IRegisteredTask, ITaskFolder, ITaskService, TASK_CREATE, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN,
-    TASK_LOGON_INTERACTIVE_TOKEN, TASK_STATE_RUNNING, TaskScheduler,
+    TASK_LOGON_INTERACTIVE_TOKEN, TaskScheduler,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, HRESULT, Result};
@@ -27,6 +27,7 @@ const STARTS: Duration = Duration::from_secs(10);
 // a task's last result before it has run, and while it does
 const NOT_RUN: i32 = SCHED_S_TASK_HAS_NOT_RUN.0;
 const RUNS: i32 = SCHED_S_TASK_RUNNING.0;
+const QUEUED: i32 = SCHED_S_TASK_QUEUED.0;
 // ERROR_REQUEST_REFUSED: what each minute's trigger leaves while the engine already runs (IgnoreNew), not a failure
 const IGNORED: i32 = 0x8007_10e0_u32 as i32;
 
@@ -153,8 +154,15 @@ fn put(name: &str, xml: &str, fresh: Option<&str>) -> Result<()> {
     })
 }
 
+// How a run whose process was never seen failed, by the task's record: `refreshed`, what the run answered with. The record
+// reads 0 while the task is queued and again just before the exit code is written, so a 0 in it tells nothing.
+fn failed(refreshed: Option<HRESULT>, last: Option<i32>) -> Option<i32> {
+    let ended = refreshed == Some(SCHED_E_TASK_NOT_RUNNING);
+    last.filter(|last| ended && ![0, NOT_RUN, RUNS, QUEUED].contains(last))
+}
+
 /// Runs `program` with `words` as `user`, where that is logged on, with the user's ordinary rights. `wait`: how long for its
-/// end, whose exit code is given; None: it is not waited for.
+/// end, whose exit code is given; None: only for its start. Not knowing in time is an error, never an exit code.
 /// `started`: told the process's number, where it is known.
 pub fn run_once(
     user: &str,
@@ -170,23 +178,30 @@ pub fn run_once(
         let task = task(service, &name)?;
         let running = task.Run(&VARIANT::default())?;
         let until = Instant::now() + wait.unwrap_or(STARTS);
-        let mut told = false;
+        let mut process = None;
         loop {
-            std::thread::sleep(Duration::from_millis(50));
-            if !told
-                && running.Refresh().is_ok()
+            let refreshed = running.Refresh();
+            if process.is_none()
+                && refreshed.is_ok()
                 && let Ok(pid @ 1..) = running.EnginePID()
             {
                 started(pid);
-                told = true;
+                if wait.is_none() {
+                    return Ok(None);
+                }
+                process = who::process(pid).ok();
             }
-            let (runs, result) = (task.State()? == TASK_STATE_RUNNING, task.LastTaskResult()?);
-            match wait {
-                None if runs || result != NOT_RUN => return Ok(None),
-                Some(_) if !runs && result != NOT_RUN && result != RUNS => return Ok(Some(result)),
-                _ if Instant::now() > until => return Err(E_FAIL.into()),
-                _ => {}
+            if let Some(process) = &process {
+                if let Some(code) = who::exit_code(process)? {
+                    return Ok(Some(code));
+                }
+            } else if let Some(code) = failed(refreshed.err().map(|e| e.code()), task.LastTaskResult().ok()) {
+                return if wait.is_some() { Ok(Some(code)) } else { Err(E_FAIL.into()) };
             }
+            if Instant::now() > until {
+                return Err(E_FAIL.into());
+            }
+            std::thread::sleep(Duration::from_millis(10));
         }
     });
     // what runs goes on
@@ -523,15 +538,46 @@ mod tests {
     }
 
     #[test]
+    fn a_record_that_is_not_of_the_runs_end_is_no_exit_code() {
+        let gone = Some(SCHED_E_TASK_NOT_RUNNING);
+        // what the scheduler was seen to answer for `exit 7`, in this order
+        for (refreshed, last) in
+            [(None, NOT_RUN), (None, 0), (None, QUEUED), (None, RUNS), (None, 0), (gone, RUNS), (gone, 0)]
+        {
+            assert_eq!(failed(refreshed, Some(last)), None, "{refreshed:?} {last:#x}");
+        }
+        assert_eq!(failed(gone, Some(7)), Some(7));
+        assert_eq!(failed(None, Some(7)), None, "an earlier run's");
+        assert_eq!(failed(Some(E_FAIL), Some(7)), None);
+        assert_eq!(failed(gone, None), None);
+    }
+
+    #[test]
+    fn a_program_that_is_not_there_or_does_not_end_in_time_is_no_success() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let user = who::Token::own().unwrap().user().unwrap();
+        let none = Path::new(r"C:\Windows\System32\youmo-none.exe");
+        let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
+        let soon = Duration::from_secs(20);
+        assert!(!matches!(run_once(&user, none, "", Some(soon), |_| ()), Ok(None | Some(0))));
+        assert!(run_once(&user, none, "", None, |_| ()).is_err());
+        let slow = "/c ping -n 4 127.0.0.1 >nul";
+        assert!(run_once(&user, cmd, slow, Some(Duration::from_millis(500)), |_| ()).is_err());
+    }
+
+    #[test]
     fn a_program_runs_once_as_the_user_and_says_how_it_ended() {
         let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let user = who::Token::own().unwrap().user().unwrap();
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
         // a runner's user is not logged on at a desktop
         let pid = std::sync::atomic::AtomicU32::new(0);
-        match run_once(&user, cmd, "/c exit 7", Some(Duration::from_secs(20)), |p| pid.store(p, Ordering::Relaxed)) {
-            Ok(code) => assert_eq!(code, Some(7), "process {}", pid.load(Ordering::Relaxed)),
-            Err(e) => println!("not run: {e}"),
+        for ends in [7, 0] {
+            let words = format!("/c exit {ends}");
+            match run_once(&user, cmd, &words, Some(Duration::from_secs(20)), |p| pid.store(p, Ordering::Relaxed)) {
+                Ok(code) => assert_eq!(code, Some(ends), "process {}", pid.load(Ordering::Relaxed)),
+                Err(e) => println!("not run: {e}"),
+            }
         }
         assert!(with(|s| task(s, &format!(r"\{FOLDER}\Once-{user}")).map(|_| ())).is_err());
     }

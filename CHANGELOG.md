@@ -165,6 +165,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 候选窗上点箭头、滚滚轮，快速输入和符号的列表也能翻页了，不会再什么都不动，或把列表关掉。
 - 按 `Shift` 或点任务栏的「中」切换中英文，候选词旁边的说明卡片跟着收起，不再留在屏幕上。
 - 在 Edge 里上屏一个词后按 `Alt`，接着出的联想词跟着收起，不再留在网页上。
+- 卸载时选了同时删除学到的词、设置和文字包，没删干净会照实说；以前偶尔还没删完就当成删好了。
 - 正在用的主题重新导入一次，候选窗马上换成新的样子。
 - 手机的备份里有 Windows 用不了的文件名（带 `?`、`:` 这些）时，只跳过这一个、写出它的名字，其余照常恢复；快速输入里有一个这样的文件，别的文件不会一起丢。更新的版本做的备份也能恢复，认不出的会说。
 - 恢复卡住时点「放弃」，真的退回恢复前，不会反倒做完；已经做完或退回了的，照实说没有可放弃的。
@@ -331,6 +332,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The candidate window's arrows and the wheel turn the pages of quick input and of the marks too; they no longer do nothing or close the list.
 - Switching between Chinese and English with `Shift` or the taskbar's button takes a candidate's card away with the list.
 - In Edge, pressing `Alt` after a word takes the words that may follow away; they no longer stay over the page.
+- Uninstalling with the words learned, the settings and the text pack deleted too says so where not all of them could be; it sometimes took them as deleted before that was done.
 - Importing the theme in use again changes the candidate window at once.
 - A phone's backup with a file name Windows cannot have (with `?` or `:`) is restored without that one file, which is named; one such file of quick input no longer takes the others with it. A newer version's backup is restored too, and what is not known is said.
 - Giving up a stuck restore really goes back to before it and no longer finishes it instead; where it is already finished or taken back, the page says there is nothing to give up.

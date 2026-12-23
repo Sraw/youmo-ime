@@ -178,10 +178,15 @@ pub fn process(id: u32) -> Result<OwnedHandle> {
 }
 
 pub fn runs(process: &OwnedHandle) -> bool {
+    matches!(exit_code(process), Ok(None))
+}
+
+/// None: it runs.
+pub fn exit_code(process: &OwnedHandle) -> Result<Option<i32>> {
     let mut code = 0;
     // SAFETY: an out parameter.
-    let read = unsafe { GetExitCodeProcess(HANDLE(process.as_raw_handle()), &mut code) };
-    read.is_ok() && code == STILL_ACTIVE.0 as u32
+    unsafe { GetExitCodeProcess(HANDLE(process.as_raw_handle()), &mut code)? };
+    Ok((code != STILL_ACTIVE.0 as u32).then_some(code as i32))
 }
 
 /// When a process started: with its number, that process alone.
