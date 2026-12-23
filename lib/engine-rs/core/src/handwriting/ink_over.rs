@@ -445,7 +445,7 @@ impl<S: Session> Session for InkOver<'_, S> {
         if let Some(s) = &s {
             self.inked = Some(s.clone());
         }
-        s
+        Some(Snapshot { inking: self.inking(), ..s? })
     }
 
     fn rereads(&self) -> bool {

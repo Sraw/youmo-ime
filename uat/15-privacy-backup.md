@@ -46,6 +46,7 @@
 - **操作**：点「密码」框，点地球键；点 w a n g x i a o m i n g，依次点「汪」「小明」，这样做两次；回「普通文本」框再打 w a n g x i a o m i n g，看第一个；打开 **词库与短语 → 用户词库**。
 - **预期**：第一个仍是「王小明」；用户词库里没有「汪小明」。
 - **JVM**：`PrivacyUatTest.chineseTypedInAPasswordIsNotLearned`（:lib:ime-eval:uatTest，真数据）（密码框里换成拼音、选两次「汪小明」后，普通框里仍是王小明，学习记录没有变）、`PrivacyUatTest.aWordMadeInAPasswordIsNotLearnedByTablesAndStrokes`（五笔逐字打三次「王红」、笔画用分词打「日王」也一样）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testNothingOfAPasswordIsLearned。
 
 ### PR-109 [P1] 密码输错、应用清空了框，重输时还是中文
 - **前提**：B0。
@@ -77,7 +78,12 @@
 - **操作**：在这个框里点 w a n g x i a o m i n g，依次点「汪」「小明」，清空，再这样做一次；第三次点 w a n g x i a o m i n g；然后打开 **词库与短语 → 用户词库**。
 - **预期**：第三次第一个仍是「王小明」（不学，排序照旧）；用户词库里没有「汪小明」。
 - **JVM**：`PrivacyUatTest.aFieldThatAsksNotToLearnLearnsNothing`（:lib:ime-eval:uatTest，真数据）（不要个性化学习的框里选两次后仍是王小明，用户词库没有汪小明）；设备上不跑。
-- **iOS**：`FullAccessHarnessTests.testASensitiveFieldIsNotReadWithFullAccess`、`testASensitiveFieldIsNotReadWithoutFullAccess`（用户名、密码、验证码、卡号框，和不说自己是不是密码框的框：光标前的字一律不读，开没开完全访问都一样；别的框照读，没开完全访问时也读）。
+
+### PR-119 [P1] iOS：用户名、密码、验证码、卡号框里不读光标前的字
+- **前提**：iOS，B0；开着、关着 **允许完全访问** 各一遍。
+- **操作**：在标着用户名、密码、新密码、验证码、卡号的框里，和不说自己是不是密码框的框里，光标前有「前文」时弹出键盘；再到名字、邮箱、地址、电话、网址框和普通框里看。
+- **预期**：前一类框里光标前的字一律不读，候选不看它；后一类照读。开没开完全访问都一样。
+- **iOS**：harness 的 `FullAccessHarnessTests.testASensitiveFieldIsNotReadWithFullAccess`、`testASensitiveFieldIsNotReadWithoutFullAccess`。
 
 ### PR-08 [P1] 敏感的剪贴板内容显示为圆点
 - **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。
@@ -93,6 +99,7 @@
 - **操作**：**备份与恢复 → 备份全部**，存到"下载"；重置应用（README「重置」）；**备份与恢复 → 从备份恢复**，选那个文件并确认；等应用重启；回测试页打 d z，再打 lanjinghuayuan，看词库页，打 k e m i a o t a n g p u。接着加一个短语 `yx` → test@example.com，把 **实体键盘 → 每页候选数** 改成 5，在「长文本」框里选中「公园」复制；从同一个备份再恢复一次；看 **实体键盘 → 每页候选数**；回测试页点底排的 **，**，打 y x，打开剪贴板面板。
 - **预期**：备份得到 `youmo_<时间>.youmobackup`，提示「已备份到 …」；选好文件后的确认框写着「这是幽默输入法 … 做的备份。恢复会覆盖设置、自定义短语、常用词、生僻字屏蔽、语音写法和快速输入，标点用自带的…剪贴板最近记录不动…恢复前的样子留 7 天…」（字符串 `confirm_import_android_backup`）；应用自动重启；`dz` 出「北京市海淀区」，「澜境花园」排第一；词库页"基础词库"一节列出 dict-words 和它的词数；合好以后（备份不带合成的 `merged.ymd`，恢复后重新合，小词库几秒）kemiaotangpu 候选里有「氪喵糖铺」；备份里的词库是 `data/pinyin/dictionaries/dict-words.txt.gz`，没有 `merged.ymd` 和 `.tmp` 文件（`unzip -l` 看）；第二次恢复后每页候选数回到 7（设置被备份覆盖），`yx` 那条短语没有了（自定义短语照备份覆盖），点 **，** 打出「，」（自带的标点表：0.6.1 起备份里的标点表不恢复，PR-62），剪贴板最近页里备份之后复制的「公园」还在（备份不带最近条目，恢复不动手机上的；收藏合并，见 PR-70）。
 - **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）、`MergedDictionaryHostStartTest.dictionariesCompiledWhileTheHostStartsAreReadOnceItIsReady`（键盘还在启动时词库就合好了：启动完再读一次，词在）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
+- **鸿蒙**：设备脚本 PR-140（改过的设置、备份之后加的短语照备份覆盖，备份之后复制的还在最近）；基础词库见 PR-95。
 
 ### PR-10a [P1] 在已有导入词库的手机上恢复 0.3.2 的备份
 - **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；按 WD-14u 的做法做好带 dict-words 的 0.3.2 备份 `youmo_032.zip` 放到"下载"；然后在词库页把 dict-words **关闭**。
@@ -546,3 +553,18 @@
 - **操作**：从甲恢复；看 **手动添加的词**；点 **退回恢复前**，确认；看 **手动添加的词** 和 **自动学到的词**；打 n i h a o。再从 B0 导入一份只有 `拟好 ni'hao` 的 `.txt` 到用户词库，代替打两遍，做同样的恢复和退回。
 - **预期**：恢复后 **手动添加的词** 里有「拟好」。退回后它不在 **手动添加的词** 里，但还是自动学到的词（第二遍：还在 **导入的词** 里），「打过 N 次」和恢复前一样，n i h a o 的候选也和恢复前一样，固定、屏蔽都没变。
 - **JVM**：Rust `a_word_the_user_had_before_a_restore_added_it_is_theirs_after_going_back`、`a_word_only_a_restore_brought_goes_with_it_and_comes_back_from_the_next`、`going_back_puts_the_lists_back_without_unblocking_or_unpinning`；设备上手工跑。
+
+### PR-140 [P0] 鸿蒙：备份全部再在同一台恢复，短语、快速输入的条目和先后、关掉的表都和备份时一样
+- **前提**：鸿蒙，B0；自定义短语 dz → 北京市海淀区；快速输入有 addr、gh 两条，用过一次 addr（它在前），关掉一张自带的表；**按键 → 长按延迟** 选「长」。
+- **操作**：**备份全部**；删掉那条短语和一条快速输入，打开那张表，加一条短语 yx → test@example.com，长按延迟改成「短」；复制「公园」，在剪贴板面板里点 **粘贴**；从这份备份恢复，看两页和长按延迟，打 dz、打 yx，打开剪贴板。
+- **预期**：确认框说是鸿蒙手机上做的；恢复后短语、两条快速输入、先后、关掉的表都回来，dz 第一个是「北京市海淀区」；长按延迟回到「长」，yx 没有了；剪贴板最近里还有「公园」。
+
+### PR-141 [P0] 鸿蒙：不用我的输入习惯，像刚装好，只有屏蔽照常
+- **前提**：鸿蒙，B0；短语 dz → 北京市海淀区；shi 的第五个候选固定首位，屏蔽「是」；在表情面板点过 😀。
+- **操作**：看 shi、dz 的候选和表情面板；**⋯ → 不用我的输入习惯**；再看一遍；**设置 → 词库与短语** 里看 **用我的输入习惯**，打开它；再看一遍。
+- **预期**：不用时提示「已不用我的输入习惯，在 ⋯ 里恢复」，shi 首选不是固定的那个、仍没有「是」，dz 没有短语，表情面板没有最近，**⋯** 里那一项变成「恢复我的输入习惯」，设置里的开关关着；打开后都和之前一样，一直没有「是」。
+
+### PR-142 [P0] 鸿蒙：不联网
+- **前提**：鸿蒙，装好要测的包。
+- **操作**：`hdc shell bm dump -n io.github.sraw.youmo` 看包要的权限。
+- **预期**：没有 `ohos.permission.INTERNET`；只有振动、读取剪贴板、录音。

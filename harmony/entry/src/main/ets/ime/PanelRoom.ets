@@ -27,6 +27,8 @@ export class PanelRoom {
   @Trace compact: boolean = false;
   // 编码行 嵌在键盘里: its row over the bar, px, the bottom of above
   @Trace code: number = 0;
+  // 工具栏占满编码行
+  @Trace toolbarFills: boolean = false;
   private codeRow: string = 'Floating';
   private letters: string = '';
   // 候选字号, 候选词注音 and 首选词加底色, which the bar reads too
@@ -215,6 +217,7 @@ export class PanelRoom {
     this.text = { textSp: s.candidateTextSp, reading: reading, count: s.candidateBarCount };
     this.block = s.candidateFirstBlock;
     this.codeRow = s.codeRow;
+    this.toolbarFills = s.toolbarFills;
     const sizes: SizeSettings = {
       heightFollow: s.heightFollow, height: s.height, sideFollow: s.sideFollow, side: s.side,
       bottomFollow: s.bottomFollow, bottom: s.bottom.slice(0, 2), bottomFlush: s.bottom[2] === 1, bottomOver: s.bottomOver, text: this.text,
@@ -255,7 +258,7 @@ export class PanelRoom {
     }
     this.told = told;
     try {
-      // the system takes four rectangles at most: the pet's whole box, not the cells it draws on
+      // the system takes four rectangles at most: the one around the pet's cells, not the cells
       const over = floats.concat(this.petBox === undefined ? [] : [this.petBox]);
       this.panel.updateRegion([this.keyboard].concat(over.map((f: window.Rect): window.Rect =>
         ({ left: f.left + this.shift, top: f.top, width: f.width, height: f.height }))));

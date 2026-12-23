@@ -305,9 +305,12 @@ def ax25(d):
         check(r.heard()[-1] == "英文" and over_the_keys(d, r)["space"] == "空格，英文", f"切换后读了 {r.heard()[-1]}")
         for board in ("numbers", "symbols"):
             r.twice(r.keys()[board])
+            back = lambda: [a for a in r.keys().values() if a["text"] == "返回"]
+            check(r.comes(back), f"双击 {board} 没换过去")
             said = over_the_keys(d, r)
             check(all(said.values()) and not [w for w in said.values() if "a11y" in w], f"{board} 的键读 {said}")
-            r.twice(next(a for k, a in r.keys().items() if a["text"] == "返回"))
+            r.twice(back()[0])
+            r.comes(lambda: "symbols" in r.keys())
         check(len(r.keys()) == 35, f"返回后 {len(r.keys())} 个节点")
     check(r.node("keyboard") and r.comes(lambda: not r.keys()), "关了朗读，键盘上还有节点")
     try:

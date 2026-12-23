@@ -8,7 +8,7 @@ import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
   scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
-  zonesHintDue, zonesHintShown } from 'libyoumo_ohos.so';
+  zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -28,14 +28,14 @@ import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speec
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
-import { MorePanel, togglePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
+import { MorePanel, togglePanel, Toolbar, toolbarBare, TOOLBAR, ToolbarState } from './Toolbar';
 import { isPanel } from './EmojiData';
-import { Choices, EmojiPanel, EmojiTabs } from './EmojiPanel';
+import { Choices, EMOJI_PANEL, EmojiPanel, EmojiState, EmojiTabs } from './EmojiPanel';
 import { QuickListPanel } from './QuickListPanel';
 import { Shown, Typing } from './Typing';
 import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
 import { ExpandedGrid, GRID, GridZones } from './ExpandedGrid';
-import { OverApp, TitleRow, stripGround } from './OverApp';
+import { codeLine, codeSyllables, OverApp, TitleRow, stripGround } from './OverApp';
 import { EDITING, EditingState, TextEditPanel } from './TextEditPanel';
 import { VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
@@ -698,6 +698,10 @@ struct KeyboardPage {
   // under the bar: the keyboard's ground and the bar's own, as Android's board and SceneBar.background
   private readonly barCtx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
+  // the code row's part of the bar's ground, for the toolbar over both
+  private readonly rowCtx: CanvasRenderingContext2D =
+    new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
+  @Local emoji: EmojiState = EMOJI_PANEL;
   private barPxHeight: number = 0;
   @Local barBase: SceneBarBase | null = null;
   @Local pickerLook: ScenePickerLook | undefined = undefined;
@@ -1094,8 +1098,8 @@ struct KeyboardPage {
     }
     painter.width = this.acts.pxWidth;
     painter.height = this.acts.pxHeight;
-    painter.pictureTop = this.barPxHeight;
-    painter.pictureHeight = this.barPxHeight + this.acts.pxHeight;
+    painter.pictureTop = this.rowPx() + this.barPxHeight;
+    painter.pictureHeight = painter.pictureTop + this.acts.pxHeight;
     const c = this.ctx;
     const into = (b: Box): boolean => around === undefined ||
       (b.right + MOTION_REACH > around.left && b.left - MOTION_REACH < around.right &&
@@ -1164,9 +1168,13 @@ struct KeyboardPage {
   // Android's bar over its board: the keyboard's picture where the scene fills the keyboard with it (else the
   // background colour), then the bar's own ground over that, if any
   private drawBar(): void {
-    const c = this.barCtx;
+    this.drawGround(this.barCtx, this.rowPx(), this.barPxHeight);
+    this.drawGround(this.rowCtx, 0, this.rowPx());
+  }
+
+  // [h] px of it from [top] down
+  private drawGround(c: CanvasRenderingContext2D, top: number, h: number): void {
     const w = this.barPxWidth();
-    const h = this.barPxHeight;
     if (w <= 0 || h <= 0) {
       return;
     }
@@ -1175,31 +1183,30 @@ struct KeyboardPage {
     c.fillRect(0, 0, w, h);
     const board = this.acts.scene?.base.find((op) => op instanceof PictureOp) as PictureOp | undefined;
     if (board !== undefined) {
-      this.drawPicture(board.blurDp, board.brightness, board.over);
+      this.drawPicture(c, top, h, [board.blurDp, board.brightness, board.over]);
     }
     const b = this.barBase;
     if (b === null) {
       return;
     }
-    if (!b.picture || !this.drawPicture(b.blurDp, b.brightness, b.over)) {
+    if (!b.picture || !this.drawPicture(c, top, h, [b.blurDp, b.brightness, b.over])) {
       c.fillStyle = css(b.color);
       c.fillRect(0, 0, w, h);
     }
   }
 
   // the bar's part of the picture over the whole keyboard; false with none to draw
-  private drawPicture(blurDp: number | undefined, brightness: number | undefined, over: number | undefined): boolean {
-    const whole = this.barPxHeight + this.acts.pxHeight;
+  private drawPicture(c: CanvasRenderingContext2D, top: number, h: number, how: (number | undefined)[]): boolean {
+    const whole = this.rowPx() + this.barPxHeight + this.acts.pxHeight;
     const w = this.barPxWidth();
-    const p = this.themeAssets?.picture(blurDp, brightness, w, whole, this.getUIContext().vp2px(1));
+    const p = this.themeAssets?.picture(how[0], how[1], w, whole, this.getUIContext().vp2px(1));
     if (p === undefined) {
       return false;
     }
-    const c = this.barCtx;
-    c.drawImage(p, 0, 0, w, whole);
-    if (over !== undefined) {
-      c.fillStyle = css(over);
-      c.fillRect(0, 0, w, this.barPxHeight);
+    c.drawImage(p, 0, -top, w, whole);
+    if (how[2] !== undefined) {
+      c.fillStyle = css(how[2]);
+      c.fillRect(0, 0, w, h);
     }
     return true;
   }
@@ -1393,6 +1400,26 @@ struct KeyboardPage {
 
   private idle(): boolean {
     return CANDIDATES.face === 'idle' && !this.expanded && !this.shown.quick && !this.shown.clipboard;
+  }
+
+  // px of the code row the toolbar may stand over
+  private rowPx(): number {
+    return this.room.toolbarFills && this.style.barUnderRow() ? this.room.code : 0;
+  }
+
+  // typed or not, the picture runs through the row the toolbar may take
+  @Monitor('room.toolbarFills', 'room.code', 'style.floating', 'style.dockedHandle', 'style.handleTop')
+  rowChanged(): void {
+    this.draw();
+    this.drawBar();
+  }
+
+  // the toolbar over the empty code row and the bar
+  private filled(): boolean {
+    const toolbar = this.idle() && !this.editing.open && !(this.barState.moreTitled && this.moreShown()) &&
+      this.emoji.board !== 'Emoji' && this.emoji.board !== 'Emoticon' && toolbarBare();
+    const empty = codeLine(this.shown).length === 0 && codeSyllables(this.shown).length === 0;
+    return toolbarFills(this.room.toolbarFills, this.rowPx() > 0, empty, toolbar);
   }
 
   // ⋯'s panel, over the keys: by its button in an idle bar, by its command whatever is on it
@@ -1735,6 +1762,15 @@ struct KeyboardPage {
   @Builder
   bar() {
     Stack() {
+      if (this.rowPx() > 0) {
+        Canvas(this.rowCtx)
+          .width('100%')
+          .height(`${this.rowPx()}px`)
+          .position({ x: 0, y: `${-this.rowPx()}px` })
+          .opacity(this.filled() ? 1 : 0)
+          .hitTestBehavior(HitTestMode.None)
+          .onReady(() => this.drawBar())
+      }
       Canvas(this.barCtx)
         .width('100%')
         .height('100%')
@@ -1752,6 +1788,9 @@ struct KeyboardPage {
         TitleRow({ title: '', colors: this.colors, back: () => togglePanel() })
       } else if (this.idle()) {
         Toolbar({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
+          .width('100%')
+          .height(`${this.room.bar + (this.filled() ? this.rowPx() : 0)}px`)
+          .position({ x: 0, y: `${this.filled() ? -this.rowPx() : 0}px` })
       } else if (this.categoriesSlot !== undefined && !this.shown.clipboard) {
         TitleRow({ title: '符号', colors: this.colors, back: () => this.acts.closeSymbols() })
       } else if (CANDIDATES.face === 'candidate' && !this.shown.clipboard) {
@@ -2017,13 +2056,14 @@ struct KeyboardPage {
       // showing is no traced field: the counts its changes come with are
       PetLayer({
         visible: this.shown.shows + this.shown.hides > 0 && this.shown.showing && !this.shown.clipboard && !isPanel(this.acts.board) &&
-          this.categoriesSlot === undefined
+          this.categoriesSlot === undefined,
+        lift: this.filled() ? Math.round(this.rowPx() / 2) : 0
       })
       // the band's height only: centred, it would lie over the keys
       Stack({ alignContent: Alignment.TopStart }) {
         OverApp({
           colors: this.colors, ground: stripGround(this.colors['background'] ?? 0, this.barBase?.color ?? 0),
-          inset: this.keysLeft(), picked: (key: string) => this.acts.inTurn('engine', () => Typing.key(key))
+          filled: this.filled(), inset: this.keysLeft(), picked: (key: string) => this.acts.inTurn('engine', () => Typing.key(key))
         })
         Canvas(this.popCtx)
           .width('100%')

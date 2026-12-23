@@ -74,7 +74,9 @@ export async function late({ b, js, check, url }) {
   check(await source() === other, 'a crop let go, another theme made at once: its crop is its own: ' + cutsOf(await source()).portrait);
   // never the theme already there: one made the same is no other
   let next = 'Material';
-  for (const [id, label, name] of [['keys', '上传键面图片…', 'late-face.png'], ['keys', '上传贴纸…', 'late-sticker.png'], ['text', '换…', 'late-icon.png'], ['motion', '上传特效图片…', 'late-effect.png'], ['info', '上传…', 'late-preview.png']]) {
+  await js(`(() => { const read = window.__read = File.prototype.arrayBuffer; File.prototype.arrayBuffer = async function () { await new Promise((r) => setTimeout(r, 600)); return read.call(this); }; })()`);
+  for (const [id, label, name] of [['keys', '上传键面图片…', 'late-face.png'], ['keys', '上传贴纸…', 'late-sticker.png'], ['text', '换…', 'late-icon.png'], ['motion', '上传特效图片…', 'late-effect.png'], ['info', '上传…', 'late-preview.png'],
+    ['text', '上传字体…', 'late.ttf'], ['sounds', '选文件…', 'late.wav'], ['sounds', '选多个文件…', 'q.wav'], ['pet', '选帧图…', 'late-pet.png']]) {
     await js(`document.getElementById('toast').textContent = ''`);
     await tab(id);
     await give('any-input', pictureOf(3000, 2000), name, `[...document.querySelectorAll('#tab-${id} button')].find((x) => x.textContent === ${JSON.stringify(label)})`);
@@ -85,6 +87,8 @@ export async function late({ b, js, check, url }) {
     await wait(300);
     check(await source() === made && /主题换了/.test(await js(`document.getElementById('toast').textContent`)), label + ', another theme made before it is ready: left out, and said: ' + await js(`document.getElementById('toast').textContent`));
   }
+
+  await js(`File.prototype.arrayBuffer = window.__read`);
 
   // ---- the page closed before the crop is ready: the draft has it ----
   await slow(0);
@@ -229,10 +233,13 @@ export async function late({ b, js, check, url }) {
   check(await source() === once, 'a key held on it: one step');
 
   // ---- another theme that cannot be drawn: not the last one's keyboard faded as its own ----
-  await give('open-input', `(() => { const M = window.YoumoMaker; return M.save(window.YoumoLib, M.doc(document.getElementById('source').value.replace(/<color name="bar"[^>]*>/, ''))).bytes; })()`, 'broken.theme', `document.querySelector('#file-menu [data-act=open]')`);
+  await give('open-input', `(() => { const M = window.YoumoMaker; return M.save(window.YoumoLib, M.doc(document.getElementById('source').value.replace(/<color name="bar"[^>]*>/, '').replace(/<color name="candidateText"[^>]*>/g, '<color name="candidateText" value="@keyText"/>'))).bytes; })()`, 'broken.theme', `document.querySelector('#file-menu [data-act=open]')`);
   await until(`!document.getElementById('preview-stale').hidden`);
   const undrawn = await js(`[document.getElementById('preview').getBoundingClientRect().height, document.getElementById('preview-stale').textContent]`);
   check(undrawn[0] === 0 && /现在画不出来/.test(undrawn[1]), 'another theme that cannot be drawn: no keyboard of the last one: ' + undrawn);
+  await tab('colors');
+  const swatches = await js(`[...document.querySelectorAll('#tab-colors .color')].filter((c) => c.querySelector('input.expr').value === '@keyText').map((c) => c.querySelector('input[type=color]').className)`);
+  check(swatches.length > 0 && swatches.every((c) => c === 'unset'), 'nor a colour of the last one as its own: ' + JSON.stringify(swatches));
 
   // ---- another theme made while a crop is under way: its ↶ and 保存 do not wait for that one ----
   {

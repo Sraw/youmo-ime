@@ -1,5 +1,5 @@
-{"app": "0.7.3", "packs": [
-  {"pack": "text", "version": 3, "format": 2, "file": "youmo-text-v3.youmopack", "size": 330241865, "sha256": "ae277cfe1cc4a2ea9b23fdb9e802bdf1fee9b7f8d616bc15d6177db8206a24f9", "contentSha256": "b626896d73fc226dee8760297804198a0f13bf757502c93a28cc2ead11e10d0c", "changed": true},
+{"app": "0.8.0", "packs": [
+  {"pack": "text", "version": 4, "format": 2, "file": "youmo-text-v4.youmopack", "size": 328188707, "sha256": "d0abad5b1eebadb83290d98986bcb58f25023bc55ec5a0d0dbac22c9492b8768", "contentSha256": "13e568f92cda6cdf92dde05bd873fba615f0f28659d2a8fae27f074930c0c326", "changed": true},
   {"pack": "voice", "version": 4, "format": 1, "file": "youmo-voice-basic-v4.youmopack", "size": 184648891, "sha256": "ba820b8649287e49193fd82f73d733b515bdec1d35fab8308c153626150ad1f9", "contentSha256": "b28b2ddaa404a9957e2649dd7196d69407fe6b492b9d77db232e75fe69515651", "changed": false},
   {"pack": "voice-fun", "version": 1, "format": 2, "file": "youmo-voice-enhanced-v1.youmopack", "size": 588120542, "sha256": "c6aac3ff36521610926b0d203822ddec08ff6cdd16db85c0079e61b85364b932", "contentSha256": "3276ee0921124c116560e03ef18f88c7b83038a80c965706f2149d6261f28ed5", "changed": false}
 ]}

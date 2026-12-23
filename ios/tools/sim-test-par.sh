@@ -58,6 +58,9 @@ if [ -n "${ONLY:-}" ]; then
   for t in ${ONLY//,/ }; do grep -qx "$t" <<<"$ALL" || { echo "no such UI test: $t" >&2; exit 1; }; done
   ALL=$(tr , '\n' <<<"$ONLY" | sort -u)
   UNIT=""
+else
+  # the App Store's pictures, made when asked for by name
+  ALL=$(grep -vx testStoreScreens <<<"$ALL")
 fi
 # the quiet lane: tests of time that the other simulators' load makes late, run alone once the shards are done
 QUIET="testEdgeKeysAnswerAtOnce test7StoreWanted testMenuGoes testLetGo testLetGoSameKind testCandidateMenu testExpanded"

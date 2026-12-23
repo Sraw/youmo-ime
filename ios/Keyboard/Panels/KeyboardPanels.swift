@@ -413,6 +413,11 @@ final class KeyboardPanels {
 
     /// The menu key's tap, there or taken off.
     func toggleToolbar() {
+        // the toolbar has ⋯ alone: its panel, over what is typed too
+        if toolbar.moreOnly {
+            if more == nil { togglePanel() }
+            return
+        }
         closeMore()
         toolbar.menuTapped()
     }
@@ -440,12 +445,13 @@ final class KeyboardPanels {
     /// Where [key]'s button goes; held in ⋯'s panel, the panel stays open under the menu.
     private func showBarMenu(_ key: String) {
         closeBarMenu()
-        let stored = Self.storedBar, room = toolbar.room
-        guard let menu = barMenu(stored: stored, works: room.works, key: key, row: room.row, preferred: Int32(Toolbar.button),
+        let room = toolbar.room
+        guard let menu = barMenu(stored: Self.storedBar, works: room.works, key: key, row: room.row, preferred: Int32(Toolbar.button),
                                  menu: room.menu, reserved: 0) else { return }
         let p = ToolbarMenuPanel(name: ToolbarWorks.name(key), places: menu.places.filter { $0.place != menu.here }, look: look, chosen: { [weak self] place in
             self?.closeBarMenu()
-            self?.choose(key, place, stored)
+            // read again: the last move may have been undone under the menu
+            self?.choose(key, place, Self.storedBar)
         }, settings: { [weak self] in
             self?.closeBarMenu()
             // a keyboard may not open its app: the page is told
@@ -463,7 +469,7 @@ final class KeyboardPanels {
         let room = toolbar.room
         guard let moved = barMoved(stored: before, works: room.works, key: key, place: place, at: nil, row: room.row,
                                    preferred: Int32(Toolbar.button), menu: room.menu, reserved: 0)
-        else { return host.say("栏太窄，放不下", nil) }
+        else { return host.say("两边满了，先拿一个下来", nil) }
         let after = moved.stored
         Shared.settings?.set(after, forKey: ToolbarWorks.key)
         toolbar.setNeedsLayout()

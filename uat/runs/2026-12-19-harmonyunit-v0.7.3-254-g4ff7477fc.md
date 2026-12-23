@@ -1,6 +1,6 @@
 # 2026-12-19-harmonyunit-v0.7.3-254-g4ff7477fc
 
-- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（/Users/sraw/workspace/youmo-ime-hmport/harmony/entry/build/harness-results.tsv）；共 25 条：通过 25
+- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（harmony/entry/build/harness-results.tsv）；共 25 条：通过 25
 
 | 编号 | 结果 | 测试 |
 |---|---|---|

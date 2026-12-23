@@ -47,6 +47,19 @@ class SkinHostileTest {
         SkinConverter.convert(pictures(600), Sized, "p.trime.yaml")
     }
 
+    @Test
+    fun aNinePatchManyKeysShareIsCutAndCountedOnce() {
+        val w = sqrt(SkinLimits.MAX_IMAGE_PIXELS.toDouble()).toInt()
+        val files = SkinFiles(listOf("a", "b", "c").associate { "$it.9.png" to text("PIC ${w}x$w") }, Sized)
+        val a = assertNotNull(files.nine("a.9.png")).pixels
+        assertEquals(w - 2, a.width)
+        repeat(20) { assertTrue(a === files.nine("a.9.png")?.pixels) }
+        assertNotNull(files.nine("b.9.png"))
+        assertTrue(!files.tooBig)
+        assertNull(files.nine("c.9.png"))
+        assertTrue(files.tooBig)
+    }
+
     private fun levels(v: Any?): Int = when (v) {
         is List<*> -> 1 + (v.maxOfOrNull(::levels) ?: 0)
         is Map<*, *> -> 1 + (v.values.maxOfOrNull(::levels) ?: 0)

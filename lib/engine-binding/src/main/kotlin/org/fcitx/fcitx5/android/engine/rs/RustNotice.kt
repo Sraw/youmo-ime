@@ -164,6 +164,10 @@ object RustCodeRow {
     fun enlarged(was: Boolean, touched: Boolean, empty: Boolean, cursor: Int): Boolean =
         KeyPolicyDoor.figures(71, was.d, touched.d, empty.d, cursor.toDouble())?.get(0) == 1.0
 
+    /** The toolbar as tall as the code row over it and the bar: the setting [on], the row empty and the bar showing the toolbar. */
+    fun toolbarFills(on: Boolean, rowInKeyboard: Boolean, rowEmpty: Boolean, toolbarShown: Boolean): Boolean =
+        KeyPolicyDoor.figures(75, on.d, rowInKeyboard.d, rowEmpty.d, toolbarShown.d)?.get(0) == 1.0
+
     /** The magnifier's text before and after the cursor at code point [cursor] of [code]. */
     fun magnified(code: String, cursor: Int): Pair<String, String> =
         KeyPolicyDoor.ask(65) { text(code).number(cursor) }?.let { (it.text() ?: "") to (it.text() ?: "") } ?: ("" to "")

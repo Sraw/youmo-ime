@@ -63,12 +63,22 @@ class PickerDataTest {
         assertTrue(pieces.all { p -> p.all { it in '!'..'~' } })
     }
 
+    @Test
+    @Uat("PAN-110")
+    fun thePinyinTabHasAVowelsFourTonesToARow() {
+        val pinyin = PickerData.Symbol.last()
+        assertEquals("last, so that no tab moved", "pinyin", pinyin.first.id)
+        val letters = pinyin.second.toList()
+        assertEquals("āáǎà ōóǒò ēéěè īíǐì ūúǔù ǖǘǚǜ üêḿń ňǹ", letters.chunked(4).joinToString(" ") { it.joinToString("") })
+        assertTrue("each one character, so ⌫ takes it whole", letters.all { it.length == 1 })
+    }
+
     // three lists kept by hand: a symbol added on one platform alone fails here
     @Test
     @Uat("PAN-61")
     fun iosAndHarmonyHaveTheSameSymbols() {
         val here = PickerData.Symbol.map { (category, symbols) -> category.id to symbols.toList() }
-        assertEquals(10, here.size)
+        assertEquals(11, here.size)
         listOf(
             "../ios/Keyboard/Symbols.swift" to Regex("""^ +SymbolCategory\(id: "(\w+)", name: "[^"]+", symbols: \[(.*)]\),?$"""),
             "../harmony/entry/src/main/ets/ime/Symbols.ets" to Regex("""^ +new SymbolCategory\('(\w+)', '[^']+', \[(.*)]\),?$"""),

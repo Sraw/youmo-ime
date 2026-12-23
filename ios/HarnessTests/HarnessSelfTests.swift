@@ -32,17 +32,6 @@ final class HarnessSelfTests: HarnessCase {
         XCTAssertEqual(ran, ["r", "r", "a"])
     }
 
-    /// Without a pack the keyboard is the gate that asks for one.
-    func testNoPackGate() throws {
-        try harness(pack: false)
-        h.show()
-        XCTAssertTrue(app.staticTexts["gateTitle"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual(app.staticTexts["gateTitle"].label, "需要导入文字包才能打字")
-        XCTAssertFalse(app.buttons["key-n"].exists)
-        app.buttons["gateSwitch"].tap()
-        XCTAssertEqual(h.system.advanced, 1)
-    }
-
     /// The harness's moves of the keyboard make the controllers' calls testFieldNews measured; back from the home
     /// screen also in the order seen under load, the controller put away told too. The keyboard types after each.
     func testLifecycleAsMeasured() throws {

@@ -20,10 +20,13 @@ final class SceneBytesTests: XCTestCase {
     // then, told their sizes, the scene
     private static let lackingQ = copied("LACKING_Q")
     private static let previewQ = copied("PREVIEW_Q")
+    // two keys, a with a sound of its own
+    private static let ownSoundA = copied("OWN_SOUND_A")
 
     func testTheFixturesAreRead() {
         XCTAssertFalse(Self.lackingQ.isEmpty, "SceneBytes.test.ets not read beside the sources")
         XCTAssertFalse(Self.previewQ.isEmpty)
+        XCTAssertFalse(Self.ownSoundA.isEmpty)
     }
 
     private func bytes(_ hex: String) -> Data {
@@ -60,6 +63,11 @@ final class SceneBytesTests: XCTestCase {
             return nil
         }
         XCTAssertTrue(texts.contains("q"), "\(texts)")
+    }
+
+    func testAKeysOwnSoundIsRead() throws {
+        guard case let .scene(scene) = try SceneBytes.read(bytes(Self.ownSoundA)) else { return XCTFail("no scene") }
+        XCTAssertEqual(scene.keys.map(\.ownSound), ["own.wav", nil])
     }
 
     /// youmo-scene's Scene::backspace_on_top.

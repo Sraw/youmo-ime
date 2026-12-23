@@ -357,6 +357,33 @@ fn a_forget_is_not_taken_back_where_the_disk_still_refuses() {
 }
 
 #[test]
+fn pins_the_file_took_in_part_are_not_said_to_be_taken_back_while_it_has_one() {
+    let pinned = |full: bool| {
+        let mut s = Scene::guided();
+        let (log, disk) = (s.log.clone(), s.disk.clone());
+        let pin = |keys: &str| {
+            let code = Code::new(u16s(kinds::FULL), u16s(keys));
+            log.lock().unwrap().pin(&code, &u16s("指导"), &u16s("zhi dao"), true);
+        };
+        let token = s.control.undoable(
+            || {},
+            || {
+                pin("zhidao");
+                set(&disk.full, true);
+                pin("zd");
+            },
+        );
+        s.full(full);
+        (s, token)
+    };
+    let (mut s, token) = pinned(true);
+    s.not_taken_back(token, TakenBack::Failed, "the storage still full");
+    let (mut s, token) = pinned(false);
+    assert_eq!(s.control.take_back(token), TakenBack::Done);
+    assert!(s.filed().pins.is_empty() && s.log().state().pins.is_empty());
+}
+
+#[test]
 fn an_act_the_file_took_in_part_is_taken_back_whole() {
     let mut s = Scene::guided();
     s.clicked();
@@ -367,6 +394,55 @@ fn an_act_the_file_took_in_part_is_taken_back_whole() {
     assert_eq!(s.uses(), (1, 1));
     assert!(s.state() == dump(&s.filed()), "the forget refused is gone with the rewrite");
     assert_eq!(s.told(), 0);
+}
+
+#[test]
+fn the_file_has_an_act_of_several_records_whole_or_not_at_all_wherever_the_disk_fills() {
+    let pin = |l: &mut LearnLog, keys: &str, text: &str, reading: &str| {
+        l.pin(&Code::new(u16s(kinds::FULL), u16s(keys)), &u16s(text), &u16s(reading), true)
+    };
+    type Act<'a> = (&'a str, &'a dyn Fn(&mut LearnLog));
+    let acts: [Act<'_>; 4] = [
+        ("固定首位 over another", &|l| pin(l, "zhidao", "直到", "zhi dao")),
+        ("忘掉 of one pinned", &|l| l.delete(&u16s("指导"))),
+        ("several deleted", &|l| l.delete_all(&[u16s("指导"), u16s("点了")])),
+        ("an English word", &|l| l.forget_english(&u16s("store"))),
+    ];
+    for (why, act) in acts {
+        for undone in [false, true] {
+            // where the disk fills in the act, or in its undo; till it does not
+            for room in 1.. {
+                let mut s = Scene::guided();
+                s.clicked();
+                pin(&mut s.log(), "zhidao", "指导", "zhi dao");
+                pin(&mut s.log(), "zd", "指导", "zhi dao");
+                s.log().demote(&Code::new(u16s(kinds::FULL), u16s("zhidao")), &u16s("直到"), &u16s("zhi dao"), true);
+                s.log().add_english(&u16s("store"), true);
+                pin(&mut s.log(), "store", "store", "S T O R E");
+                let before = dump(&s.filed());
+                let fills = |s: &Scene| s.disk.room.store(room, Ordering::SeqCst);
+                if !undone {
+                    fills(&s);
+                }
+                let log = s.log.clone();
+                let token = s.control.undoable(|| {}, || act(&mut log.lock().unwrap()));
+                let after = s.state();
+                assert!(before != after, "{why}");
+                if undone {
+                    fills(&s);
+                    let told = s.control.take_back(token);
+                    let state = if told == TakenBack::Done { &before } else { &after };
+                    assert!(s.state() == *state, "{why}, {room}: {told:?}, the state");
+                }
+                let filed = dump(&s.filed());
+                assert!(filed == before || filed == after, "{why}, {undone}, {room}: in part");
+                if !s.disk.full.load(Ordering::SeqCst) {
+                    assert!((filed == before) == undone, "{why}, {undone}, {room}");
+                    break;
+                }
+            }
+        }
+    }
 }
 
 #[test]

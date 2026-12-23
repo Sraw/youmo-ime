@@ -2,7 +2,8 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
-import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
+import { UNSURE } from '../main/ets/common/Files';
+import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -100,6 +101,9 @@ export default function backupTest() {
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
       expect(notExportedText('Unsaved:没写全')).assertEqual('没有备份成：没写全');
       expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
+      // no app opens a backup: how to look into it is told
+      expect(notBackedUpText(`Unsaved:${UNSURE}`, 0)).assertContain('在「从备份恢复」里选它');
+      expect(notBackedUpText('Unsaved:没写全', 0)).assertEqual('没有备份成：没写全');
     });
   });
 }

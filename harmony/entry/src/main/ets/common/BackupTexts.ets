@@ -1,6 +1,7 @@
 // What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 // everything anew as it next opens.
 import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo } from 'libyoumo_ohos.so';
+import { UNSURE } from './Files';
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',
@@ -130,6 +131,13 @@ export function notExportedText(message: string): string {
     'TooManyEntries': '没有备份：内容超过 2 GB 或 5 万个文件',
     'Unsaved': '没有备份成：%'
   }, '没有备份成，再试一次');
+}
+
+/** Of 备份全部, made at [made] (ms): a backup can be looked into in 从备份恢复 alone. */
+export function notBackedUpText(message: string, made: number): string {
+  return message === `Unsaved:${UNSURE}` ?
+    `没能核对备份有没有写完整：在「从备份恢复」里选它，确认框里写着是 ${timeText(made)} 做的备份，就是好的，看完点取消；不是就再备份一次，别拿它当备份` :
+    notExportedText(message);
 }
 
 // why neither a restore nor an undo can be made now

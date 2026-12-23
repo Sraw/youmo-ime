@@ -266,12 +266,18 @@
     const p = parse(xml);
     if (!p.rows[row] || !(taken > 0)) return xml;
     const cells = p.rows[row].cells.map((c) => ({ c, w: widthOf(xml, p, c) }));
-    const factor = Math.max(0, room - (cells.some((x) => x.w === 'fill') ? 1 : 0)) / taken;
+    const least = cells.some((x) => x.w === 'fill') ? 1 : 0;
+    // [taken] has the row's indents in it: kept as they are unless they alone leave the keys no room
+    const own = { indent: parseFloat(p.rows[row].a.indent) || 0, 'end-indent': parseFloat(p.rows[row].a['end-indent']) || 0 };
+    const indents = own.indent + own['end-indent'];
+    const kept = room - indents - least > 0 && taken > indents;
+    const factor = kept ? (room - indents - least) / (taken - indents) : Math.max(0, room - least) / taken;
     let out = xml;
     for (const { c, w } of cells.reverse()) {
       if (w === 'fill') continue;
       out = retag(out, c, { width: String(Math.max(0.1, Math.floor((parseFloat(w) || 1) * factor * 100) / 100)) });
     }
+    if (!kept) for (const [n, v] of Object.entries(own)) if (v) out = setRow(out, row, { [n]: String(Math.floor(v * factor * 100) / 100) });
     return out;
   }
 
@@ -398,7 +404,6 @@
   const faceOf = (text) => text.replaceAll('{', '｛').replaceAll('}', '｝');
 
   /** A new character key typing [text] as entered, whatever is typed with; its own name (§12.3). */
-
   function charKey(xml, text, source = null) {
     const i = LM.info(xml) || {};
     const id = freeId(xml, 'c1', null, source);
@@ -461,17 +466,24 @@
     return LM.withAttr(tag, 'shortcut', (LM.info(xml) || {}).id + '/' + id) + text.slice(tag.length);
   }
 
-  /** The row [row] once more under it, its keys as [duplicate] makes them; a slot, which the board has once, a gap as wide. */
+  /** Whether a cell goes on into the rows below its own. */
+  const spans = (c) => parseFloat(c.a.rows) > 1;
+
+  /**
+   * The row [row] once more under it, its keys as [duplicate] makes them; a slot, which the board has once, a gap as wide.
+   * What goes on into the rows below is left out: it takes its room in the copy already.
+   */
   function duplicateRow(xml, row, source = null) {
     const p = parse(xml);
     const r = p.rows[row];
     if (!r) return xml;
     let out = addRow(xml, partOfRow(xml, row) + 1, '<gap/>');
     out = retag(out, parse(out).rows[row + 1], Object.fromEntries(Object.entries(r.a)));
-    r.cells.forEach((c, index) => {
+    const cells = r.cells.filter((c) => !spans(c));
+    cells.forEach((c, index) => {
       out = insert(out, { row: row + 1, index }, c.name === 'slot' ? el('gap', { width: c.a.width }) : copied(out, c, source));
     });
-    out = remove(out, { row: row + 1, index: r.cells.length });
+    if (cells.length) out = remove(out, { row: row + 1, index: cells.length });
     // what the row's keys take when they write none of their own
     const defaults = F.elements(xml, 'defaults').filter((d) => d.start > r.start && d.start < r.end).map((d) => xml.slice(d.start, d.end));
     const at = parse(out).rows[row + 1];
@@ -777,7 +789,7 @@
 
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
-    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
+    parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow, spans,
     freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,

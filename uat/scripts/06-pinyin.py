@@ -38,7 +38,8 @@ def py184(d):
     return f"菜单 {list(lines)}，「{said}」"
 
 
-@case("PY-185", platforms="harmony", needs="harmony:画的菜单")
+@case("PY-185", platforms="harmony", needs="harmony:画的菜单",
+      covers="PY-124")
 def py185(d):
     d.clear()
     d.type("yinhang")
@@ -926,7 +927,6 @@ def py145(d):
     was = d.cands()
     d.tap(d.screen().find(desc="展开候选词列表", where="ime").c)
     time.sleep(0.8)
-    d.shot("kb", "展开候选底栏：全、调 比候选的字小，ˉ ˊ ˇ ˋ 在键的上下正中")
 
     def key(desc):
         n = d.screen().find(desc=desc, where="ime")
@@ -935,6 +935,8 @@ def py145(d):
         d.tap(n.c)
         time.sleep(0.8)
 
+    key("按笔画筛选，点按改按声调")
+    d.shot("kb", "展开候选底栏：全、调 比候选的字小，ˉ ˊ ˇ ˋ 在键的上下正中")
     key("四声")
     c, p = d.cands(), d.preedit()
     check("十" in was and "十" not in c and "是" in c, f"点四声前 {was[:6]}，后 {c[:6]}")
@@ -944,6 +946,7 @@ def py145(d):
     key("清空声调和笔画")
     back = d.cands()
     check("十" in back and not d.preedit().endswith("ˋ"), f"点 × 后 {back[:6]}，拼音行「{d.preedit()}」")
+    key("按声调筛选，点按改按笔画")   # as a fresh install has it, for the cases after
     return f"{was[:3]} → 四声 {c[:3]} → × {back[:3]}"
 
 
@@ -1466,4 +1469,5 @@ def py422(d):
 
 case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点击由 FloatingCodeStripUatTest.aScreenReaderReachesEachSyllable 断言")(lambda d: None)
 case("PY-424", needs="jvm:core pinyin_typing::marked 的 one_backspace_takes_back_the_character_and_the_next_its_reading")(lambda d: None)
+case("PY-427", needs="jvm:core pinyin_typing::marked 的 a_change_after_a_piece_picked_leaves_what_was_chosen_under_it")(lambda d: None)
 case("PY-425", needs="jvm:core pinyin_typing::marked 的 what_is_chosen_or_taken_already_costs_no_backspace_again")(lambda d: None)

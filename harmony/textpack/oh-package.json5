@@ -1,0 +1,9 @@
+{
+  "name": "textpack",
+  "version": "0.0.1",
+  "description": "The text pack, installed with the app",
+  "main": "Index.ets",
+  "author": "",
+  "license": "LGPL-2.1-or-later",
+  "dependencies": {}
+}

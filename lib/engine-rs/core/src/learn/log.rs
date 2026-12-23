@@ -389,10 +389,11 @@ impl LearnLog {
     /// Pins [text] first under [code], or unpins it.
     pub fn pin(&mut self, code: &Code, text: &[u16], reading: &[u16], on: bool) {
         let stamp = self.stamp(false);
+        let mut records = Vec::new();
         // another pin there is unpinned first in its own record, so an act's undo (the opposites) pins it again
         let was = self.state.pins.get(code).filter(|w| on && (w.text != text || w.reading != reading)).cloned();
         if let Some(w) = was {
-            self.write(LearnRecord::Pin {
+            records.push(LearnRecord::Pin {
                 minute: stamp.minute,
                 day: stamp.day,
                 code: code.clone(),
@@ -411,7 +412,7 @@ impl LearnLog {
                 .map(|set| set.iter().filter(|w| habit_ranker::matches(&words, w)).cloned().collect())
                 .unwrap_or_default();
             for w in lifted {
-                self.write(LearnRecord::Demote {
+                records.push(LearnRecord::Demote {
                     minute: stamp.minute,
                     day: stamp.day,
                     code: code.clone(),
@@ -421,7 +422,7 @@ impl LearnLog {
                 });
             }
         }
-        self.write(LearnRecord::Pin {
+        records.push(LearnRecord::Pin {
             minute: stamp.minute,
             day: stamp.day,
             code: code.clone(),
@@ -429,6 +430,7 @@ impl LearnLog {
             reading: reading.to_vec(),
             on,
         });
+        self.write_all(records);
     }
 
     /// 往后排 [text] under [code], or puts it back.
@@ -557,16 +559,14 @@ impl LearnLog {
     pub fn delete_all(&mut self, texts: &[Text]) {
         let stamp = self.stamp(false);
         let older: HashSet<Text> = self.state.table_words.keys().map(|k| k.2.clone()).collect();
-        self.changing();
+        let mut records = Vec::new();
         for text in texts {
             let (minute, day) = (stamp.minute, stamp.day);
             let older = older.contains(text);
-            for unpin in self.pins_of(text, minute, day) {
-                self.put_quietly(unpin);
-            }
-            self.put_quietly(LearnRecord::Forget { minute, day, text: text.clone(), older, buries: true });
+            records.extend(self.pins_of(text, minute, day));
+            records.push(LearnRecord::Forget { minute, day, text: text.clone(), older, buries: true });
         }
-        self.changed();
+        self.write_all(records);
         self.keep_beside();
     }
 
@@ -589,12 +589,9 @@ impl LearnLog {
         // a word some table still keeps the old way goes from there too
         let older = self.state.table_words.keys().any(|k| k.2 == text);
         let buries = theirs || older;
-        if buries {
-            for unpin in self.pins_of(text, stamp.minute, stamp.day) {
-                self.write(unpin);
-            }
-        }
-        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
+        let mut records = if buries { self.pins_of(text, stamp.minute, stamp.day) } else { Vec::new() };
+        records.push(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
+        self.write_all(records);
         self.keep_beside();
     }
 
@@ -644,10 +641,9 @@ impl LearnLog {
     pub fn forget_english(&mut self, word: &[u16]) {
         let stamp = self.stamp(false);
         let minute = stamp.minute;
-        for unpin in self.pins_of(word, minute, stamp.day) {
-            self.write(unpin);
-        }
-        self.write(LearnRecord::EnForget { minute, word: word.to_vec() });
+        let mut records = self.pins_of(word, minute, stamp.day);
+        records.push(LearnRecord::EnForget { minute, word: word.to_vec() });
+        self.write_all(records);
     }
 
     /// Writes an import's [records], each applied as written, the listener told once at the end. One too long to
@@ -660,30 +656,7 @@ impl LearnLog {
             )),
             "not an import's"
         );
-        let mut kept = Vec::with_capacity(records.len());
-        let mut bytes = Vec::with_capacity(records.len());
-        for record in records {
-            let Some(b) = encoded(&record) else {
-                (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
-                continue;
-            };
-            kept.push(record);
-            bytes.push(b);
-        }
-        // one write for all: a write per word took over a second for 100 000 words
-        let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
-        if self.refuses(written) {
-            return;
-        }
-        self.tell_if_unkept(written, kept.len());
-        self.changing();
-        for record in &kept {
-            self.state.apply(record);
-            if let Some(a) = self.appended.as_mut() {
-                a(record, written);
-            }
-        }
-        self.changed();
+        self.write_all(records);
         // a word deleted before is no longer one
         self.keep_beside();
     }
@@ -727,8 +700,43 @@ impl LearnLog {
         self.write(record)
     }
 
+    /// [event](Self::event) of several records: the file has them all or none.
+    pub fn events(&mut self, make: impl FnOnce(i32, i32) -> Vec<LearnRecord>) {
+        let stamp = self.stamp(false);
+        self.write_all(make(stamp.minute, stamp.day));
+    }
+
     fn write(&mut self, record: LearnRecord) -> bool {
         !matches!(self.put(record), Put::TooLong | Put::Refused)
+    }
+
+    // [records] of one act written at once, applied and told after: the file has them all or none. One too long to keep
+    // is left out and reported.
+    fn write_all(&mut self, records: Vec<LearnRecord>) {
+        let mut kept = Vec::with_capacity(records.len());
+        let mut bytes = Vec::with_capacity(records.len());
+        for record in records {
+            let Some(b) = encoded(&record) else {
+                (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
+                continue;
+            };
+            kept.push(record);
+            bytes.push(b);
+        }
+        // one write for all: a write per word took over a second for 100 000 words
+        let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
+        if self.refuses(written) {
+            return;
+        }
+        self.tell_if_unkept(written, kept.len());
+        self.changing();
+        for record in &kept {
+            self.state.apply(record);
+            if let Some(a) = self.appended.as_mut() {
+                a(record, written);
+            }
+        }
+        self.changed();
     }
 
     // [record] applied unless too long to keep; on disk or in the state alone

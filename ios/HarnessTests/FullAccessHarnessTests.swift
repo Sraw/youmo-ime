@@ -86,13 +86,13 @@ final class FullAccessHarnessTests: HarnessCase {
 
     /// The text before the cursor ranks the words without 完全访问 too, but a sensitive field's is never read
     /// (PRIVACY.md), with it or without.
-    // @Uat("PR-07")
+    // @Uat("PR-119")
     func testASensitiveFieldIsNotReadWithoutFullAccess() throws {
         try without()
         readsOnlyPlainFields()
     }
 
-    // @Uat("PR-07")
+    // @Uat("PR-119")
     func testASensitiveFieldIsNotReadWithFullAccess() throws {
         try launch()
         readsOnlyPlainFields()
@@ -396,7 +396,7 @@ final class FullAccessHarnessTests: HarnessCase {
         try harness()
         let dir = try XCTUnwrap(Shared.learningDir())
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try XCTUnwrap(Data(base64Encoded: Self.orderRecord)).write(to: dir.appendingPathComponent("learn.log"))
+        try XCTUnwrap(Data(base64Encoded: LearnLog073.orders)).write(to: dir.appendingPathComponent("learn.log"))
         // never shown with full access: that would take the notice
         try group(writable: false)
         h.fullAccess = false
@@ -408,22 +408,6 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertEqual(contents(), before, "the group's files")
         XCTAssertEqual(h.settings.writtenWithout, [], "the group's settings")
     }
-
-    private static let orderRecord = """
-        RlhMUgAAAAEAAAAjIAHJLVAByS1QAAAAAIAAAAAAAAAAAAAAEv////8ByS1QAADnWIlwAAAAEyEAAAAOdGI6ZW5naW5lLWVyYmk+\
-        rdoOAAAALCIAAAACZGcAAQAD5525AAAAAQAAAAAAAgABAAAAAAACAAAAAAAAAAAAAAADRfbtIQAAABMhAAEADnRiOmVuZ2luZS13\
-        dWJpRlSY3AAAAC0iAAEAA2ZjdQABAAPkupEAAAABAAAAAAACAAEAAAAAAAIAAAAAAAAAAAAAAAHdHRy/AAAAJiIAAQACaWcAAQAD\
-        5rGqAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAHq20AxwAAACYiAAEAAmloAAEAA+WwjwAAAAEAAAAAAAEAAAAAAAAAAAAAAAAACNrC\
-        JOoAAAA0IgABAARpaWplAAEACeaxquWwj+aYjgAAAAEAAAAAAAEAAQAAAAAAAQAAAAAAAAAAAAAAERq9QIoAAAAmIgABAAJqZQAB\
-        AAPmmI4AAAABAAAAAAACAAAAAAAAAAAAAAAAAAbYt9mVAAAAJiIAAQACc2IAAQAD5p2OAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAF\
-        pgPSEgAAACAjAAAAAmRnAAAAAQAD5525AAAAAAAAAAAAAAAAAAAABJDv9UAAAAAhIwABAANmY3UAAAABAAPkupEAAAAAAAAAAAAA\
-        AAAAAAAClh/WKQAAACojAAEABGlpamUAAAAAAAEAAQAJ5rGq5bCP5piOAAAAAAAAAAAAAAAAABErgB5vAAAAFSYAA+WwjwAD5piO\
-        AAAAAAABAAAAAH+tAC8AAAAVJgAD5p2OAAPmmI4AAAAAAAEAAAAAB17dNAAAABUmAAPmsaoAA+WwjwAAAAAAAQAAAAAdkq5tAAAA\
-        IysAC2VuZ2luZS13dWJpAARpaWplAAnmsarlsI/mmI4AAAAA4C7NDgAAABAwAAPkupEAAAABAAAAAAACwdtLOwAAABAwAAPlsI8A\
-        AAABAAAAAAABk/PEqAAAABAwAAPmmI4AAAABAAAAAAACaIOLGgAAABAwAAPmnY4AAAABAAAAAAABaSmtsAAAABAwAAPmsaoAAAAB\
-        AAAAAAABQlfHnAAAABYwAAnmsarlsI/mmI4AAAABAAAAAAABUQkZPAAAABAwAAPnnbkAAAABAAAAAAACLOd7EAAAAAlQAAAAAAAA\
-        UUaoRN1oAAAADUlldj4WXdZLIwAAAADfJKgKAAAADUlMvWZSMGLUlf/////DUdH4AAAAAS2X3bP4
-        """
 
     /// The app's settings are read; one changed on the keyboard holds while it runs, is said not to be kept, and the app's stays.
     // @Uat("SET-24")

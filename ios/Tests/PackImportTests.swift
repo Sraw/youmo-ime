@@ -4,6 +4,7 @@ import XCTest
 /// The pack page's decisions: what it says of the installed pack, which opened files are the system's copies to
 /// remove, and that a file which is not a pack is refused with the shelf's reason, nothing installed.
 final class PackImportTests: XCTestCase {
+    // @Uat("ST-63")
     func testInstalledSaysVersionAndSize() {
         let info = PackInfo(version: 3, format: 1, size: 312_400_000)
         XCTAssertEqual(PackImport.describe(.success(info)), "已导入 v3（312 MB）")
@@ -187,17 +188,20 @@ final class PackImportTests: XCTestCase {
         }
     }
 
+    // @Uat("ST-63")
     func testImportNotNewerRefused() throws {
         let p = try packs(own: 3, imported: nil)
         let picked = p.dir.appendingPathComponent("picked.youmopack")
         for version in [2, 3] {
             try TestPack.make(version: version).write(to: picked)
             XCTAssertEqual(PackImport.run(from: picked), "导入失败：App 自带的文字包（v3）不比它旧，不用导入")
+            XCTAssertTrue(FileManager.default.fileExists(atPath: picked.path), "the user's file is left")
         }
         XCTAssertFalse(PackImport.imported)
         XCTAssertFalse(FileManager.default.fileExists(atPath: p.imported.path + ".part"))
     }
 
+    // @Uat("ST-63")
     func testNotAPackRefused() throws {
         let pack = try XCTUnwrap(Shared.pack)
         let before = FileManager.default.fileExists(atPath: pack.path)
@@ -205,6 +209,7 @@ final class PackImportTests: XCTestCase {
         try Data("not a zip".utf8).write(to: junk)
         defer { try? FileManager.default.removeItem(at: junk) }
         XCTAssertEqual(PackImport.run(from: junk), "导入失败：不是幽默输入法的资源包")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: junk.path), "the user's file is left")
         XCTAssertEqual(FileManager.default.fileExists(atPath: pack.path), before, "the installed pack untouched")
         XCTAssertFalse(FileManager.default.fileExists(atPath: pack.path + ".part"))
     }

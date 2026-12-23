@@ -210,7 +210,8 @@
     });
     const [one] = found;
     if (!one || found.some((f) => !f)) return null;
-    if (found.length > 1 && found.some((f) => f.range !== 'picked' || f.board !== one.board)) return null;
+    // the form has one scene, state, input method and part for all its keys
+    if (found.length > 1 && found.some((f) => f.range !== 'picked' || ['board', 'scene', 'state', 'im', 'part'].some((k) => f[k] !== one[k]))) return null;
     const known = (list, v) => list.some(([x]) => x === v);
     if (!known(F.SCENES, one.scene) || !known(F.STATES, one.state) || !known(F.IMS, one.im) || !known(F.RANGES, one.range)) return null;
     return one.range === 'picked' ? Object.assign(one, { keys: found.map((f) => f.key) }) : one;
@@ -224,7 +225,7 @@
     return Object.assign(panels.sceneEnv(chosen.scene), { pressed: outlined(api, api.board()) || (k ? [k.key] : []) });
   }
 
-  const TEXT_PROPS = ['color', 'icon-color', 'font', 'weight', 'scale', 'align', 'letter-spacing', 'stroke', 'text-shadow', 'visible', 'content'];
+  const TEXT_PROPS = ['color', 'icon-color', 'font', 'weight', 'scale', 'align', 'letter-spacing', 'stroke', 'text-shadow', 'hidden', 'content'];
   /** The choosers set to [select]'s, its keys picked on the preview: the tab that has its [prop], null where neither does. */
   function place(select, prop, api) {
     const to = parse(select);

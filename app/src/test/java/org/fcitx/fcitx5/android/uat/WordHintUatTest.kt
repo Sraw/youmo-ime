@@ -173,16 +173,17 @@ class WordHintUatTest {
     @Test
     @Uat("TB-87")
     fun inThePanelItsStateIsItsPicture() {
-        // ticked last on a phone's bar: no slot left, so first in ⋯'s panel
+        // the panel stays up at the tap. Ticked last on a phone's bar: no slot left, so first in ⋯'s panel
         on(InputMethodCatalog.ENGLISH, bar = "undo,redo,cursor_move,clipboard,quick_input,word_hint,|,emoji,handwriting,voice,hide")
+        assertEquals(null, button())
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
         fun grid(): RecyclerView {
-            expand()
-            ToolbarSpacingUatTest.openMore(h)
+            h.relayout()
             return KeyboardHarness.all(h.inputView).first { h.shown(it) && it is RecyclerView && it.layoutManager is GridLayoutManager } as RecyclerView
         }
         fun entry(grid: RecyclerView) = (grid.adapter as StatusAreaAdapter).entries.filterIsInstance<StatusAreaEntry.Bar>()
             .first { it.button == ToolbarButton.WordHint }
-        assertEquals(null, button())
         var g = grid()
         entry(g).let {
             assertTrue(it.active)

@@ -429,6 +429,7 @@ test('the 字和图标 panel: each part apart, its properties as the engine read
   }
   const ttf = new Uint8Array([0, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8]);
   const withFont = t.addFont(doc, 'Hand.ttf', ttf);
+  assert.equal(withFont.name, 'hand');
   assert.equal(withFont.files['hand.ttf'], ttf);
   assert.match(withFont.xml, /<font name="hand" src="hand.ttf"\/>/);
   const used = t.set(withFont, 'key.letter label', 'font', 'hand');
@@ -776,7 +777,7 @@ test('按键音: a sound goes in <sounds> after the icons, one per key, its old 
   d = s.setSound(d, E, 'letter', 'b.ogg', ogg);
   assert.equal(F.sounds(d.xml).letter, 'sound-letter.ogg');
   assert.ok(!('sound-letter.wav' in d.files));
-  assert.throws(() => s.setSound(d, E, 'enter', 'a.mp3', wav), /extension and its content differ/);
+  assert.throws(() => s.setSound(d, E, 'enter', 'a.mp3', wav), { message: '「a.mp3」名字的后缀不对：里面其实是 WAV' });
   // the suffix said in Chinese before the engine's English, the same words the picker says before reading
   assert.throws(() => s.setSound(d, E, 'enter', 'photo.png', PNG4), { message: 'photo.png 用不了：只能用 .ogg、.wav 或 .mp3' });
   assert.equal(s.soundRefused('photo.png'), '只能用 .ogg、.wav 或 .mp3');
@@ -878,6 +879,18 @@ test('a photo\'s keys read wherever they lie: the veil as thick as the worst of 
   const thin = P.background.ops.setCover({ xml: right, files: {}, layouts: {} }, 20).xml;
   assert.deepEqual([P.background.ops.cover(thin, false), P.background.ops.cover(thin, true)], [20, 20]);
   assert.equal(F.parseHex(F.colors(thin, 'dark').key).rgb, '#000000');
+  // colours written as expressions: the engine's of them thinned, one that is another key's left to follow it
+  const bg = P.background.ops;
+  const monet = { xml: E.themeSource('monet'), files: {}, layouts: {} };
+  const drawn = (xml) => (v) => read(xml).theme.info(v === 'dark').colors;
+  assert.equal(F.parseHex(F.colors(monet.xml, 'light').key), null);
+  const veiled = bg.setCover(monet, 40, drawn(monet.xml)).xml;
+  for (const v of ['light', 'dark']) {
+    const [was, now] = [drawn(monet.xml)(v), drawn(veiled)(v)];
+    assert.equal(bg.cover(veiled, v === 'dark', drawn(veiled)), 40);
+    for (const n of ['key', 'altKey', 'spaceBar']) assert.deepEqual(F.parseHex(now[n]), { rgb: F.parseHex(was[n]).rgb, opacity: 40 }, v + ' ' + n);
+  }
+  assert.equal(bg.setCover(monet, 40), monet, 'nothing to thin: the keys keep their see-through fill');
 });
 
 test('the accent a photo gives, and the one a theme has when it is put right, is one its Return key reads on', () => {
@@ -976,9 +989,20 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   const own = [{ level: 'warning', line: 0, message: '按键上的字可能不易看清（浅色版）' }];
   assert.deepEqual(globalThis.YoumoPanels.said.tidy(own, x), [{ ...own[0], color: 'keyText' }]);
   // a message the page has no words for: plain words shown, the engine's kept as raw (the line's tooltip)
-  const unknown = globalThis.YoumoPanels.said.tidy([{ level: 'warning', line: 0, message: 'something new' }], x)[0];
-  assert.equal(unknown.message, '这一行有一处写得不对，到源码里看');
-  assert.equal(unknown.raw, 'something new');
+  for (const [line, text] of [[1, '这一行有一处写得不对，到源码里看'], [0, '主题里有一处写得不对，到源码里看']]) {
+    const unknown = globalThis.YoumoPanels.said.tidy([{ level: 'warning', line, message: 'something new' }], x)[0];
+    assert.equal(unknown.message, text);
+    assert.equal(unknown.raw, 'something new');
+  }
+  // an icon's file refused: which, and why, as saveProblems says it
+  const files = { 'my icon.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle r="4"/></svg>', 'b.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h4v4z" onclick="x"/></svg>', 'c.svg': '<html/>' };
+  const FORMAT = { limits: { iconBytes: 65536, entries: 64, fileBytes: 1 << 25, totalBytes: 1 << 26 } };
+  const doc = { xml: add('<icon name="undo" src="my icon.svg"/><icon name="voice" src="b.svg"/><icon name="emoji" src="c.svg"/>'), files: Object.fromEntries(Object.entries(files).map(([n, t]) => [n, new TextEncoder().encode(t)])), layouts: {} };
+  const bad = globalThis.YoumoPanels.said.tidy(globalThis.YoumoMaker.saveProblems(E, L, FORMAT, doc), doc.xml);
+  assert.deepEqual(bad.map((p) => [p.tab, p.message]), [['text', '图标「my icon.svg」用不了：里面有 <circle>，图标只能用 <svg>、<g>、<path>'], ['text', '图标「b.svg」用不了：<path> 上不能写 onclick='], ['text', '图标「c.svg」用不了：不是 SVG']]);
+  // every board has its name
+  for (const b of globalThis.YoumoMaker.BOARDS) assert.ok(globalThis.YoumoPanels.said.BOARD[b], b);
+  assert.equal(globalThis.YoumoPanels.said.sound('a.wav: over 1000 ms long (1300 ms)'), '「a.wav」太长，最多 1 秒');
 });
 
 test('a select= read back into the choosers that wrote it; one they cannot make is null', () => {
@@ -992,7 +1016,7 @@ test('a select= read back into the choosers that wrote it; one they cannot make 
     assert.ok(back, written);
     assert.equal(F.selector(back), written);
   }
-  for (const s of ['bar', 'key, popup', 'qwerty/q, nine/q', '@landscape @dark key', '@nope key', 'key:first', 'kye']) assert.equal(parse(s), null, s);
+  for (const s of ['bar', 'key, popup', 'qwerty/q, nine/q', '@landscape @dark key', '@nope key', 'key:first', 'kye', 'qwerty/q:pressed, qwerty/w', '@landscape qwerty/q, qwerty/w', 'qwerty/q icon, qwerty/w label']) assert.equal(parse(s), null, s);
 });
 
 test('a colour worked out from another, in words', () => {
@@ -1119,7 +1143,7 @@ test('按键音 of single keys: one file for keys that share it, the five kinds 
   assert.deepEqual(F.sounds(d.xml), { letter: 'sound-letter.ogg' });
   assert.ok(d.files['sound-letter.ogg']);
   // a file refused: nothing changed, and why
-  assert.throws(() => s.setKeySounds(d, E, [{ selects: ['qwerty/a'], name: 'a.wav', bytes: wav }, { selects: ['qwerty/b'], name: 'b.wav', bytes: ogg }]), /b\.wav: its extension and its content differ/);
+  assert.throws(() => s.setKeySounds(d, E, [{ selects: ['qwerty/a'], name: 'a.wav', bytes: wav }, { selects: ['qwerty/b'], name: 'b.wav', bytes: ogg }]), { message: '「b.wav」名字的后缀不对：里面其实是 OGG' });
   // written by hand: a key in a list goes out of it alone, a wider selector stays
   const hand = nord.replace('</theme>', '  <sounds>\n    <sound key="keys" src="a.wav">\n      <!-- mine -->\n      <key select="qwerty/a, k18/as" src="a.wav"/>\n      <key select="*/shift" src="b.wav"/>\n    </sound>\n  </sounds>\n</theme>');
   const cut = F.setKeySound(hand, ['qwerty/a'], null);

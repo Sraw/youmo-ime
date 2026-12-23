@@ -114,11 +114,13 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             return SkinText.color(s["NM_COLOR"]) to SkinText.color(s["HL_COLOR"])
         }
 
-        // a fore style list's first, where it is a picture: at rest and pressed
+        // a fore style list's first at rest, where it is a picture
+        private fun resting(fore: String?): Pixels? = tile(style(styles(fore).firstOrNull())["NM_IMG"])?.pixels
+
+        // [resting] and pressed
         private fun picture(fore: String?): SkinIcon? {
-            val s = style(styles(fore).firstOrNull())
-            val nm = tile(s["NM_IMG"]) ?: return null
-            return SkinIcon(nm.pixels, tile(s["HL_IMG"])?.pixels)
+            val nm = resting(fore) ?: return null
+            return SkinIcon(nm, tile(style(styles(fore).firstOrNull())["HL_IMG"])?.pixels)
         }
 
         fun look(): SkinLook {
@@ -229,7 +231,7 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
                 return
             }
             if (!primary) return
-            val mine = pictures.mapValues { picture(it.value)?.normal }
+            val mine = pictures.mapValues { resting(it.value) }
             // stickers are one for all versions: another's letters in pictures of their own (light on dark) would be lost under them
             if (roots.values.any { it != r && !Reader(it, false).drawsLetters(mine) }) {
                 letterImages = true
@@ -245,7 +247,7 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
             val keys = f.ini(board()).filterKeys { it.startsWith("KEY") }.values
             val mine = keys.mapNotNull { k -> BaiduNames.letter(k["CENTER"]?.trim().orEmpty())?.let { it to k["FORE_STYLE"] } }.distinctBy { it.first }
             return mine.size == pictures.size && mine.all { (c, fore) ->
-                val a = picture(fore)?.normal
+                val a = resting(fore)
                 val b = pictures[c]
                 a != null && b != null && a.width == b.width && a.height == b.height && a.argb.contentEquals(b.argb)
             }

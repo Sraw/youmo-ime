@@ -74,6 +74,7 @@ export async function newcomer({ b, js, check, url }) {
   })()`);
   await until(`/<picture/.test(document.getElementById('source').value) && !document.getElementById('new-panel').open`);
   await wait(400);
+  check(await js(`(() => { const t = document.getElementById('toast'); return /照片已垫在键盘下面/.test(t.textContent) && t.checkVisibility(); })()`), 'started from a photo: what was done to it is said where it is seen');
   check(await js(`document.getElementById('tab-background').textContent.includes('iPhone')`), '背景: iPhone shows no picture, said');
   const through = () => js(`[...document.querySelectorAll('#tab-background label')].find((r) => /透出/.test(r.textContent)).querySelector('input').checked`);
   check(await through(), '背景: the keys of a picture\'s theme show it: ticked');
@@ -220,6 +221,33 @@ export async function newcomer({ b, js, check, url }) {
   await wait(900);
   check((await legible())[0] && await worst() >= 4.5, 'one button puts it right: ' + (await legible())[1]);
 
+  // ---- measured anew on another phone, on the keys the preview shows, and not at all where nothing can be drawn ----
+  await js(`(() => { const M = window.YoumoMaker, real = M.wordContrast; window.__measured = 0; M.wordContrast = (...a) => { window.__measured++; return real(...a); }; })()`);
+  const setEnv = (id, v) => js(`(() => { const s = document.getElementById('${id}'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event('change', { bubbles: true })); window.__measured = 0; })()`);
+  const phones = await js(`(() => { const s = document.getElementById('env-device'); return [s.value, [...s.options].map((o) => o.value).find((v) => v !== s.value && v !== 'custom')]; })()`);
+  await setEnv('env-device', phones[1]);
+  check(await until(`window.__measured > 0`), 'another phone: 看得清 measured again');
+  await setEnv('env-device', phones[0]);
+  await until(`window.__measured > 0`);
+  // a key no phone shows (this board is never told 英文), its letters in its own colour
+  await setEnv('env-ime', 'english');
+  await js(`(() => {
+    const s = document.getElementById('source'); s.value = s.value.replace('</theme>', '<style select="mine/hidden" fill="#808080" color="#808080"/></theme>'); s.dispatchEvent(new Event('input', { bubbles: true }));
+    const letter = (id, x) => '<key id="' + id + '" label="' + x + '" send="' + x + '" shortcut="mine/' + id + '"';
+    const board = '<keyboard xmlns="https://youmo-ime/layout/1" id="mine" name="我的" family="letters" columns="10"><row>' + letter('a', 'a') + '/>' + letter('hidden', '隐') + ' when="ime=english"/></row></keyboard>';
+    const i = document.getElementById('layout-input');
+    i.click = () => { const t = new DataTransfer(); t.items.add(new File([board], 'mine.layout')); i.files = t.files; i.onchange(); };
+    document.querySelector('#boards [data-board="@open"]').click();
+  })()`);
+  check(await until(`document.querySelector('#boards [aria-checked=true]').dataset.board === '@own'`), 'the .layout opened is the board shown');
+  await wait(700);
+  const own = await legible();
+  check(!/隐/.test(own[1]), 'a key the preview does not show: not measured: ' + own[1]);
+  await setEnv('env-ime', 'pinyin');
+  await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
+  await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/<color name="bar"[^>]*>/g, ''); s.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  check(await until(`/画不出来/.test(document.querySelector('#tab-background .legible')?.textContent)`), 'a theme that cannot be drawn: said in its place: ' + await js(`document.querySelector('#tab-background .legible')?.textContent`));
+
   // ---- a photo lying on its side turned ----
   await picked(`(g) => { g.fillStyle = '#d02020'; g.fillRect(0, 0, 1080, 1200); g.fillStyle = '#2020d0'; g.fillRect(0, 1200, 1080, 1200); }`);
   const files = await js(`document.getElementById('source').value.match(/<picture[\\s\\S]*?<\\/picture>/)[0]`);
@@ -233,9 +261,10 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click(); document.getElementById('new-make').click();`);
   await wait(300);
   const good = await source();
-  const write = async (from, to) => { await js(`(() => { const s = document.getElementById('source'); s.value = ${JSON.stringify(good)}.replace(${JSON.stringify(from)}, ${JSON.stringify(to)}); s.dispatchEvent(new Event('input', { bubbles: true })); })()`); await wait(900); };
+  /** [want]: what an error then says; none: no error is left. */
+  const write = async (from, to, want) => { await js(`(() => { const s = document.getElementById('source'); s.value = ${JSON.stringify(good)}.replace(${JSON.stringify(from)}, ${JSON.stringify(to)}); s.dispatchEvent(new Event('input', { bubbles: true })); })()`); await until(`(() => { const e = [...document.querySelectorAll('#problems li.error .said')].map((x) => x.textContent); return ${want ? `e.some((x) => ${want}.test(x))` : '!e.length'}; })()`); };
   const errors = () => js(`[...document.querySelectorAll('#problems li.error .said')].map((x) => x.textContent)`);
-  await write('</theme>', '<style select="qwerty/q" radius="40dp"/></theme>');
+  await write('</theme>', '<style select="qwerty/q" radius="40dp"/></theme>', /圆角/);
   let told = await errors();
   check(told.length === 1 && /26 键的 q的圆角|26 键的 q 的圆角/.test(told[0]) && /24dp/.test(told[0]) && !/is not/.test(told[0]), 'a radius too big: one error, in Chinese, with what it may be: ' + JSON.stringify(told));
   await tab('colors');
@@ -248,7 +277,7 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.querySelector('#problems li.error .link').click()`);
   await wait(200);
   check(await js(`document.activeElement.id`) === 'source', 'the source\'s line beside it');
-  await write('<color name="altKey" value="#dfe2e4"/>', '<color name="altKey" value="red"/>');
+  await write('<color name="altKey" value="#dfe2e4"/>', '<color name="altKey" value="red"/>', /功能键底色/);
   told = await errors();
   await js(`document.querySelector('#problems li.error .said')?.click()`);
   await wait(300);
@@ -326,7 +355,7 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.querySelector('#tabs [data-tab=save]').click()`); await wait(200);
   check(await js(`document.querySelector('#tab-save .ways .here b').textContent`) === '在电脑上' && /没有错误/.test(await js(`document.getElementById('tab-save').textContent`)), '保存: ready to save, and how it gets onto the phone');
   await js(`(() => { const i = document.querySelector('#tab-save input'); i.value = '小猫'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`); await wait(300);
-  check(/<theme[^>]* name="小猫"/.test(await source()) || /name="小猫"/.test(await source()), '保存: the name changed there');
+  check(/<theme[^>]* name="小猫"/.test(await source()), '保存: the name changed there');
   await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }))`); await wait(500);
   check(await js(`document.getElementById('saved-panel').open && document.getElementById('saved-name').textContent`) === '小猫.theme', 'Ctrl+S saves');
   await js(`document.getElementById('saved-panel').close()`);

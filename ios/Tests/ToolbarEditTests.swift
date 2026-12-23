@@ -1,3 +1,4 @@
+import UIKit.UIGestureRecognizerSubclass
 import XCTest
 @testable import Youmo
 
@@ -155,6 +156,55 @@ final class ToolbarEditTests: XCTestCase {
         XCTAssertEqual(ended, [false])
         XCTAssertTrue(catcher.gestureRecognizerShouldBegin(g))
         XCTAssertEqual(began, 2)
+    }
+
+    /// What was held stays so till the last finger is gone, whichever lifts first: the first one's lift is a tap of its button.
+    // @Uat("TB-390")
+    func testAHoldIsPastOnceTheLastFingerIsGone() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600)), home = UIViewController()
+        window.rootViewController = home
+        window.isHidden = false
+        let catcher = ButtonDrag.Catcher(frame: home.view.bounds)
+        var lifted = 0
+        catcher.drag = ButtonDrag(lifted: { lifted += 1 }, began: { _, _ in true }, moved: { _ in }, ended: { _ in })
+        let before = home.view.gestureRecognizers ?? []
+        home.view.addSubview(catcher)
+        let fingers = try XCTUnwrap((home.view.gestureRecognizers ?? []).first { !before.contains($0) && $0.delegate == nil })
+        XCTAssertFalse(fingers.canBePrevented(by: UILongPressGestureRecognizer()) || fingers.canPrevent(UILongPressGestureRecognizer()))
+        let one = UITouch(), two = UITouch()
+        fingers.touchesBegan([one], with: UIEvent())
+        fingers.touchesBegan([two], with: UIEvent())
+        fingers.touchesEnded([two], with: UIEvent())
+        XCTAssertEqual(lifted, 0, "the holding finger still down")
+        fingers.touchesEnded([one], with: UIEvent())
+        XCTAssertEqual(lifted, 1)
+        fingers.touchesBegan([two], with: UIEvent())
+        fingers.touchesCancelled([two], with: UIEvent())
+        XCTAssertEqual(lifted, 2, "the system's cancel too")
+        catcher.removeFromSuperview()
+        XCTAssertFalse((home.view.gestureRecognizers ?? []).contains(fingers), "gone with it")
+    }
+
+    /// SwiftUI's own for the button under the finger goes on with the hold, which it would else keep from beginning; the
+    /// page's scrolling goes on with neither.
+    // @Uat("TB-392")
+    func testAHoldBeginsOverAButtonsOwnGesture() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 600)), home = UIViewController()
+        window.rootViewController = home
+        window.isHidden = false
+        let catcher = ButtonDrag.Catcher(frame: home.view.bounds)
+        home.view.addSubview(catcher)
+        let ours = (home.view.gestureRecognizers ?? []).filter { $0.delegate === catcher }
+        XCTAssertEqual(ours.count, 2)
+        let hold = try XCTUnwrap(ours.first { $0 is UILongPressGestureRecognizer }), pan = try XCTUnwrap(ours.first { $0 is UIPanGestureRecognizer })
+        for others in [UITapGestureRecognizer(), UILongPressGestureRecognizer()] {
+            XCTAssertTrue(catcher.gestureRecognizer(hold, shouldRecognizeSimultaneouslyWith: others))
+            XCTAssertFalse(catcher.gestureRecognizer(pan, shouldRecognizeSimultaneouslyWith: others))
+        }
+        XCTAssertFalse(catcher.gestureRecognizer(hold, shouldRecognizeSimultaneouslyWith: UIScrollView().panGestureRecognizer))
+        XCTAssertFalse(catcher.gestureRecognizer(hold, shouldRecognizeSimultaneouslyWith: pan))
+        catcher.removeFromSuperview()
+        XCTAssertFalse((home.view.gestureRecognizers ?? []).contains { $0.delegate === catcher }, "gone with it")
     }
 
     // @Uat("TB-392")

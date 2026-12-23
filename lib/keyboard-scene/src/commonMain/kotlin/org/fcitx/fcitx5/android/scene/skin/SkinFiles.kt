@@ -23,6 +23,9 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
     private val held = HashMap<String, Pixels>()
     private var heldPixels = 0L
 
+    // the pictures inside the `.9.png` handed to a look by [nine], by name
+    private val nines = HashMap<String, SkinFill.Image>()
+
     /** Whether the skin's looks asked for more pixels than they may hold. */
     val tooBig: Boolean get() = heldPixels > SkinLimits.MAX_HELD_PIXELS
 
@@ -82,6 +85,16 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
         val px = pixels(name)?.takeIf { hold(it.width, it.height) } ?: return null
         held[name!!] = px
         return px
+    }
+
+    /**
+     * [face] of an uncompiled `.9.png`: the picture inside its border, cut once however many keys share it. A fill of
+     * its own each time: the theme's files are named by the fill.
+     */
+    fun nine(name: String?): SkinFill.Image? {
+        nines[name]?.let { return SkinFill.Image(it.pixels, it.insets) }
+        val px = pixels(name)?.takeIf { hold(it.width, it.height) } ?: return null
+        return SkinPatch.nine(px).also { nines[name!!] = it }
     }
 
     /**

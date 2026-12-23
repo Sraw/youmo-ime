@@ -12,6 +12,7 @@ use super::marked::{Before, Fixed, Mark};
 use super::nine_keys::NineKeys;
 use super::pinyin_read::{Owned, Read, Shows, is_one_han, misreading, own_word, semicolon_read, separates, u_alone};
 use super::predictions::{ModelWords, Parts, Predictions};
+use super::stood::Stood;
 use super::{
     Action, BlockScope, ById, Cand, Choice, Clock, Context, HandedBack, Offer, Offers, Pager, Session, Snapshot, Why,
     offer_rules,
@@ -469,6 +470,7 @@ pub struct PinyinSession<'d> {
     // syllables held as shown since one in the middle was changed, and what a Backspace puts back
     pub(super) fixes: Vec<Fixed>,
     pub(super) fix_log: Vec<Before>,
+    pub(super) stood: Vec<Stood>,
     context: Vec<i32>,
     last_entry: Option<Entry>,
     recent: Text,
@@ -512,6 +514,7 @@ impl<'d> PinyinSession<'d> {
             held: None,
             fixes: Vec::new(),
             fix_log: Vec::new(),
+            stood: Vec::new(),
             context: Vec::new(),
             last_entry: None,
             recent: Text::new(),
@@ -954,7 +957,8 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn type_key(&mut self, typed: u16, glided: bool, at: f32, touch: Option<Touch>) -> Snapshot {
-        if self.ends_input(typed) {
+        // a space that takes a prediction was picked before this ([Self::apply]): in their first moments it is a space
+        if self.ends_input(typed) || typed == b' ' as u16 && self.space_picks_now() {
             return self.leave();
         }
         let from = self.read_from();
@@ -1099,6 +1103,7 @@ impl<'d> PinyinSession<'d> {
                 self.pieces.pop();
             }
             self.fixes_edited(given, had, keys, false);
+            self.stood_replaced(given, had, keys);
             self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
@@ -1151,6 +1156,7 @@ impl<'d> PinyinSession<'d> {
             let n = self.nine_keys.as_ref().expect("nine keys");
             self.recorder.taking(n, read.offered.as_deref().unwrap_or(&read.candidates), rest, &aside);
         }
+        self.note_stood(self.stands());
         // a piece gone back to is read anew with all after it; not read here: a stale syllable takes nothing
         if self.nine_keys.as_ref().is_some_and(|n| of == Action::ANY || of == n.id)
             && let Some(h) = self.held.take()
@@ -1682,6 +1688,7 @@ impl<'d> PinyinSession<'d> {
             read.offered.as_deref().unwrap_or(&read.candidates),
             &aside,
             &text,
+            &|x| self.stood_first(x),
             taken,
             self.pieces.is_empty(),
             own,
@@ -1905,6 +1912,7 @@ impl<'d> PinyinSession<'d> {
         self.held = None;
         self.fixes.clear();
         self.fix_log.clear();
+        self.stood.clear();
         self.pager.reset();
         self.predicting = false;
     }

@@ -18,6 +18,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.TextFormatFlag
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -205,6 +206,22 @@ class BarToolbarThemeTest {
         button.setOn(true)
         assertEquals(listOf(listOf(0xFF112233.toInt(), 0x30000000), listOf(0xFF112233.toInt())), fills(button))
         assertTrue(states(button).last() is ToolButton.Circle)
+    }
+
+    @Test
+    fun theFillAndThePressAreNoTallerThanTheirMostInTheMiddle() {
+        themes.styled("<style select=\"toolbar\" fill=\"#ffeeeeee\" radius=\"8dp\"/>")
+        val background = ToolButton(ctx, R.drawable.ic_clipboard, ThemeManager.activeTheme).apply { backgroundMaxPx = 100 }.background
+        fun row(height: Int, drawn: Rect, vararg state: Int): () -> Unit = {
+            background.state = state
+            background.setBounds(0, 0, 90, height)
+            assertEquals(drawn, background.current.bounds)
+        }
+        assertRows(
+            "as high as the bar" to row(100, Rect(0, 0, 90, 100)),
+            "over the code row too" to row(261, Rect(0, 80, 90, 180)),
+            "over the code row too, pressed" to row(261, Rect(0, 80, 90, 180), android.R.attr.state_pressed),
+        )
     }
 
     @Test

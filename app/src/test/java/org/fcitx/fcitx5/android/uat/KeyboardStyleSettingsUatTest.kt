@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
@@ -68,6 +69,21 @@ class KeyboardStyleSettingsUatTest {
         assertEquals("FLOATING" to "SPLIT", ThemeManager.prefs.keyboardStyleLandscape.getValue() to ThemeManager.prefs.keyboardStyleUnderLandscape.getValue())
         assertEquals("NORMAL", ThemeManager.prefs.keyboardStylePortrait.getValue())
         assertTrue(st.pref(R.string.split_dock).isEnabled)
+    }
+
+    @Test
+    @Uat("ST-573")
+    fun theToolbarFillsTheCodeRowOnlyWhereTheRowIsInTheKeyboard() {
+        prefs.set(ThemeManager.prefs.codeRow, CodeRowStyle.Floating)
+        val st = opened()
+        val titles = st.titles()
+        assertEquals(titles.indexOf(s(R.string.code_row_style)) + 1, titles.indexOf(s(R.string.toolbar_fills_code_row)))
+        val row = st.pref(R.string.toolbar_fills_code_row)
+        assertFalse(row.isEnabled)
+        ThemeManager.prefs.codeRow.setValue(CodeRowStyle.Embedded)
+        st.idle()
+        assertTrue(row.isEnabled)
+        assertFalse(ThemeManager.prefs.toolbarFillsCodeRow.getValue())
     }
 
     // not set: split as this phone turned shows it; the page opened stores nothing; picked as it is, stored

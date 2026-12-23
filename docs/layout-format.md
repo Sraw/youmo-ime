@@ -71,7 +71,7 @@
 | `alt` | 键角的小字（默认的上滑首选） |
 | `badge` | 键角的小图标 |
 | `kind` | `letter`、`function`、`space`、`enter`：主题按它画 |
-| `role` | 键的角色，App 按它认键（⌫ 连按、回车随输入框变字）：`shift`、`backspace`、`space`、`enter`、`confirm`（码表打字时的 确定）、`symbols`、`numbers`、`back`、`lang`、`comma`、`period`、`apostrophe`（分词）、`reset`（九键的 重输）、`semicolon`、`star`、`lookup`、`lookup-on`（「拼」键，关着和开着）、`slash`、`at`、`dot`、`domain`（网址、邮箱框里的那几个）、`lock`（数字键盘的锁）。同时也是主题的 `*/角色` 选择器 |
+| `role` | 键的角色，App 按它认键（⌫ 连按、回车随输入框变字）：`shift`、`backspace`、`space`、`enter`、`confirm`（码表打字时的 确定）、`symbols`、`numbers`、`back`、`lang`、`comma`、`period`、`apostrophe`（分词）、`reset`（九键的 重输）、`semicolon`、`star`、`lookup`、`lookup-on`（「拼」键，关着和开着）、`slash`、`at`、`dot`、`domain`（网址、邮箱框里的那几个）、`lock`（数字键盘的锁）、`search`、`emoji`、`emoticon`（表情面板的搜索、表情、颜文字键，自己的布局用不上）。同时也是主题的 `*/角色` 选择器 |
 | `width` | 宽度，单位见 `columns=`；`fill` 平分这一行剩下的宽度 |
 | `rows` | 往下跨几行（可以在行中间：下面几行跳过它占的那块） |
 | `letters` | 分组键的字母（a–z 和 `;`，1–5 个，不重复；可以用空格分行写，如 `"qw er"`） |
@@ -111,6 +111,7 @@
 | `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
 | `space-long-press`、`begin-selection-swipe`、`move-selection`、`delete-selection` | 长按空格、⌫ 左滑选字时 App 自己用的，读得进，布局里不用写 |
 | `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
+| `emoji-search:on`、`emoji-search:off` | 表情面板的搜索打开、关上；自己的布局用不上 |
 | `action:名字` | App 自带键盘的键用的：`zhuyin`、`zhuyin-slot`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`tone-5`（见上面「注音布局」）；笔画键盘的 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`、`stroke-any`、`stroke-split`、`stroke-clear`、`stroke-zero`；展开候选的 `page-up`、`page-down`、`filter-singles`、`filter-kind`、`filter-clear`。除了注音布局，自己的布局用不上 |
 | `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格） |
 

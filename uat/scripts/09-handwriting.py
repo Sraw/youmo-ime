@@ -8,7 +8,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hw_strokes import STROKES  # noqa: E402
 
-from uat import Blocked, block_candidate, case, check, handwriting  # noqa: E402
+from uat import Blocked, block_candidate, case, check, handwriting, script  # noqa: E402
 
 
 def letters_box(d):
@@ -196,17 +196,54 @@ case("HW-53", needs="jvm:KeyHandwritingUatTest.aFingerRestingThroughSeveralStrok
               "KeyHandwritingUatTest.theThumbLiftedMidStrokeLeavesTheStrokeAlone、KeyHandwritingUatTest.aFingerDownAndUpWhileWritingIsNotHeard")(lambda d: None)
 
 
-@case("HW-54", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字")
+def _hm_marks(d, keys):
+    """how far each key's label stands out from its face on a screenshot"""
+    d.type("")
+    im = script("19-motion-notices")._hm_screen(d).convert("L")
+    out = {}
+    for k in keys:
+        d._place(k, "看")
+        x1, y1, x2, y2 = d._boxes[k]
+        px = sorted(im.crop((x1 + (x2 - x1) // 4, y1 + (y2 - y1) // 4, x2 - (x2 - x1) // 4, y2 - (y2 - y1) // 4)).getdata())
+        face = px[len(px) // 2]
+        out[k] = max(px[-1] - face, face - px[0])
+    return out
+
+
+def _hm_colour(d, id):
+    """how coloured a button's icon is on a screenshot: 0 for greys, some 200 for the blue of one that is on"""
+    im = script("19-motion-notices")._hm_screen(d)
+    node = d._node(id)
+    check(node, f"没有 {id}")
+    return max(max(p) - min(p) for p in im.crop(tuple(map(int, re.findall(r"-?\d+", node["bounds"])[:4]))).getdata())
+
+
+@case("HW-54", mutates="learn", platforms="harmony", needs="harmony:画的键盘上写字",
+      covers="HW-01 HW-03 HW-32 HW-41")
 def hw54(d):
+    keys = ("q", "h", "m", "shift", "backspace", "numbers", "enter")
+    plain, off = _hm_marks(d, keys), _hm_colour(d, "bar-handwriting")
     d.bar("handwriting")
     time.sleep(1)
     d.shot("kb", "手写开着，字母变淡")
+    on = _hm_colour(d, "bar-handwriting")
+    check(off < 40 and on > 100, f"工具栏的手写没亮：颜色深浅关着 {off}，开着 {on}")
+    faded = {k: v / plain[k] for k, v in _hm_marks(d, keys).items()}
+    check(all(faded[k] < 0.6 for k in keys[:4]), f"字母和 ⇧ 没变淡，和关着时的深浅比：{faded}")
+    check(all(faded[k] > 0.9 for k in keys[4:]), f"别的键也变淡了：{faded}")
+    # a short stroke on w, which shut is the 2 of its corner
+    d.write([[(0.112, 0), (0.112, 0.45)]])
+    time.sleep(1.5)
+    stroke = d.preedit(), d.cands()[:3], d.field_text()
+    check(stroke[1] and "2" not in stroke[0] + stroke[2], f"w 上往下短划：编码处「{stroke[0]}」，候选 {stroke[1]}，框里「{stroke[2]}」")
+    d.clear()
     d.write(STROKES["人"][:1])
     d.shot("kb", "写了一笔")
     time.sleep(1.5)
     d.press("backspace")
     d.write(STROKES["大"])
     c = d.cands()
+    check(d._node("handwriting-on"), "有候选时，栏上没有亮着的手写")
     check(c[0] == "大" and d.preedit() == "大" and d.field_text() == "", f"候选 {c[:5]}，编码处「{d.preedit()}」，框里「{d.field_text()}」")
     time.sleep(1)
     d.write(STROKES["人"])
@@ -340,4 +377,4 @@ case("HW-65", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 KeySwip
 case("HW-70", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatIsWrittenIsOfferedInTheNextBoxNotPutIn、"
      "whatWasLeftIsOfferedInItsOrderTillPutInOnce、"
-     "anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField；在键上手写再换框的手工看")(lambda d: None)
+     "anOfferGoesAfterEightSecondsAtAKeyATapAndInANumbersField；在键上手写再换框的手工看")(lambda d: None)

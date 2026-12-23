@@ -1,13 +1,14 @@
-//! The text pack in the app data group: imported by the app, checked by the keyboard before it opens it. The wording
-//! is iOS's (`ffi-ios`).
+//! The text packs: the app's own, lying in its package, and one imported into the app data group, used where it is newer.
+//! The keyboard checks either before it opens it. The wording is iOS's (`ffi-ios`).
 
 use std::ffi::OsString;
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::ErrorKind;
-use std::os::unix::fs::FileExt;
+use std::os::unix::fs::{FileExt, MetadataExt};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use youmo_engine::learn::backup::restore_stash;
+use youmo_pack::DataSource;
 use youmo_pack::manifest::{Manifest, PackKind};
 use youmo_pack::shelf::{self, Checker, Refusal, Status};
 
@@ -67,13 +68,14 @@ pub enum Stopped {
 
 /// The pack read from [file] into [dir]: every byte checked as Android's import does into [PART], opened once by
 /// [probe], then renamed over the old one, which a keyboard that has it open keeps reading. Refused before a byte is
-/// written: not a text pack, one that does not fit in [free] bytes, or older than one there that works. Until the rename the
-/// old pack is as it was, whatever stops this.
+/// written: not a text pack, one no newer than the app's [own] (its version, 0 for none), one that does not fit in [free]
+/// bytes, or older than one there that works. Until the rename the old pack is as it was, whatever stops this.
 pub fn import(
     checker: &Checker,
     file: File,
     dir: &Path,
     free: u64,
+    own: i32,
     watch: &Watch,
     probe: impl FnOnce(&Path) -> Result<(), String>,
 ) -> Result<Manifest, Stopped> {
@@ -84,6 +86,9 @@ pub fn import(
     if m.kind != PackKind::Text {
         return Err(Stopped::Refused("这是语音包，不是文字包".into()));
     }
+    if m.version <= own {
+        return Err(Stopped::Refused(format!("应用自带的文字包（v{own}）不比这个（v{}）旧，不用导入", m.version)));
+    }
     let need = m.size().saturating_add(SPACE_MARGIN);
     if need > free {
         return Err(said(Refusal::NoSpace { need, free }));
@@ -92,6 +97,8 @@ pub fn import(
         return Err(Stopped::Refused(format!("这个包（{}）比已导入的（{}）旧", m.version, installed.version)));
     }
     let made = (|| {
+        // [sweep] takes one no import holds
+        let _writing = claimed(&part).map_err(|e| said(Refusal::Unreadable(e.to_string())))?;
         let written = checking.write_watched(&part, &mut |copied, total| {
             watch.total.store(total, Ordering::Relaxed);
             watch.copied.store(copied, Ordering::Relaxed);
@@ -101,6 +108,8 @@ pub fn import(
         let m = written.map_err(said)?;
         probe(&part).map_err(|e| Stopped::Refused(format!("文字包打不开（{}）", shelf::shown(&e))))?;
         watch.check()?;
+        // not between [sweep]'s look and its delete, which are the keyboard's and short
+        let _held = held(&pack);
         fs::rename(&part, &pack).map_err(|e| said(Refusal::Unreadable(e.to_string())))?;
         shelf::sync_directory(dir);
         Ok(m)
@@ -111,40 +120,173 @@ pub fn import(
     made
 }
 
-/// The pack at [path], its signature checked again by this build's keys and its format by what this build reads.
-pub fn installed(checker: &Checker, path: &Path) -> Result<Manifest, Refusal> {
-    match checker.judge(&checker.installed(path)?) {
+fn judged(checker: &Checker, manifest: Manifest) -> Result<Manifest, Refusal> {
+    match checker.judge(&manifest) {
         Status::Ready(m) if m.kind == PackKind::Text => Ok(m),
         Status::Ready(_) | Status::Missing => Err(Refusal::NotAPack(String::new())),
         Status::NeedsUpdate(m) | Status::NeedsNewerApp(m) | Status::Damaged(m) => Err(Refusal::Incompatible(m)),
     }
 }
 
+/// The pack at [path], its signature checked again by this build's keys and its format by what this build reads.
+pub fn installed(checker: &Checker, path: &Path) -> Result<Manifest, Refusal> {
+    judged(checker, checker.installed_in(&DataSource::open(path).map_err(unopened)?)?)
+}
+
+// a zip that is wrong, which is damaged, told from a read that failed, which says nothing of the pack
+fn unopened(e: std::io::Error) -> Refusal {
+    match e.kind() {
+        ErrorKind::InvalidData | ErrorKind::InvalidInput | ErrorKind::UnexpectedEof => Refusal::BadFile(PACK.into()),
+        _ => Refusal::Unreadable(e.to_string()),
+    }
+}
+
 /// The pack at [path] as the keyboard takes it, or its gate and what is told of it.
 pub fn state(checker: &Checker, path: &Path) -> Result<Manifest, (Gate, String)> {
+    stated(checker, || installed(checker, path), || File::open(path).and_then(|f| reads(&f, 0, f.metadata()?.len())))
+}
+
+/// The same of the pack lying in [file] from [offset] for [length] bytes, as the app's own does in its package.
+pub fn state_within(checker: &Checker, file: &File, offset: u64, length: u64) -> Result<Manifest, (Gate, String)> {
+    let look = || {
+        let source =
+            file.try_clone().and_then(|f| DataSource::open_within(f, offset, length, PACK)).map_err(unopened)?;
+        judged(checker, checker.installed_in(&source)?)
+    };
+    stated(checker, look, || reads(file, offset, length))
+}
+
+fn stated(
+    checker: &Checker,
+    look: impl Fn() -> Result<Manifest, Refusal>,
+    reads: impl Fn() -> std::io::Result<()>,
+) -> Result<Manifest, (Gate, String)> {
     let said = |r: &Refusal| refused(checker, r.clone());
-    let first = match installed(checker, path) {
+    let first = match look() {
         Ok(m) => return Ok(m),
         Err(r) => r,
     };
-    if !matches!(first, Refusal::Unreadable(_) | Refusal::NotAPack(_)) {
+    if !matches!(first, Refusal::Unreadable(_) | Refusal::NotAPack(_) | Refusal::BadFile(_)) {
         return Err((gate_of(checker, first.clone()), said(&first)));
     }
     // a zip that is wrong and a read that failed are refused alike: only a file that reads is judged
-    if let Err(e) = reads(path) {
+    if let Err(e) = reads() {
         return Err((Gate::Later, said(&Refusal::Unreadable(e.to_string()))));
     }
-    installed(checker, path).map_err(|r| (gate_of(checker, r.clone()), said(&r)))
+    look().map_err(|r| match r {
+        Refusal::Unreadable(_) => (Gate::Later, said(&r)),
+        r => (gate_of(checker, r.clone()), said(&r)),
+    })
 }
 
-// its start and its end, where a pack's manifest and directory are
-fn reads(path: &Path) -> std::io::Result<()> {
-    let file = File::open(path)?;
-    let size = file.metadata()?.len();
-    let len = size.min(1 << 16);
+// a pack's start and its end, where its manifest and directory are
+fn reads(file: &File, offset: u64, length: u64) -> std::io::Result<()> {
+    let len = length.min(1 << 16);
     let mut part = vec![0u8; len as usize];
-    file.read_exact_at(&mut part, 0)?;
-    file.read_exact_at(&mut part, size - len)
+    file.read_exact_at(&mut part, offset)?;
+    file.read_exact_at(&mut part, offset + length - len)
+}
+
+/// An imported pack beside the app's own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Standing {
+    /// Used in the app's own place.
+    Newer,
+    /// Of no use beside it: deleted once the app's own is open.
+    Spare,
+    /// Not used and left: a newer app's, or it does not read now.
+    Kept,
+}
+
+/// Where the imported pack of [state] stands beside the app's [own] version, one that works.
+pub fn standing(own: i32, state: &Result<Manifest, (Gate, String)>) -> Standing {
+    match state {
+        Ok(m) if m.version > own => Standing::Newer,
+        Err((Gate::NeedsNewerApp(_) | Gate::Later, _)) => Standing::Kept,
+        _ => Standing::Spare,
+    }
+}
+
+/// What [sweep] deleted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Swept {
+    pub pack: bool,
+    pub part: bool,
+    /// An import holds one of them.
+    pub held: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Look {
+    Deleted,
+    Held,
+    // of use, or none there
+    Left,
+}
+
+/// What is of no use in [dir] beside the app's [own] pack, deleted: the imported one that is [Standing::Spare], and what an
+/// import killed left. What an import holds is left for the next time, never waited for.
+pub fn sweep(checker: &Checker, dir: &Path, own: i32) -> std::io::Result<Swept> {
+    if own <= 0 {
+        return Ok(Swept::default());
+    }
+    let spare = |p: &Path| standing(own, &state(checker, p)) == Standing::Spare;
+    let (part, pack) = (drop_free(&dir.join(PART), |_| true)?, drop_free(&dir.join(PACK), spare)?);
+    let swept =
+        Swept { pack: pack == Look::Deleted, part: part == Look::Deleted, held: [part, pack].contains(&Look::Held) };
+    if swept.pack || swept.part {
+        shelf::sync_directory(dir);
+    }
+    Ok(swept)
+}
+
+// [path] deleted if no one holds it and it is [useless]
+fn drop_free(path: &Path, useless: impl Fn(&Path) -> bool) -> std::io::Result<Look> {
+    drop_opened(path, useless, |_| ())
+}
+
+// [opened]: a test's, which another process comes in at
+fn drop_opened(path: &Path, useless: impl Fn(&Path) -> bool, opened: impl Fn(&File)) -> std::io::Result<Look> {
+    let file = match File::open(path) {
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Look::Left),
+        file => file?,
+    };
+    opened(&file);
+    match file.try_lock() {
+        Err(TryLockError::WouldBlock) => return Ok(Look::Held),
+        locked => locked?,
+    }
+    // an import put another in its place meanwhile
+    if !lies_at(&file, path)? || !useless(path) {
+        return Ok(Look::Left);
+    }
+    fs::remove_file(path)?;
+    Ok(Look::Deleted)
+}
+
+fn lies_at(file: &File, path: &Path) -> std::io::Result<bool> {
+    let ino = file.metadata()?.ino();
+    Ok(fs::metadata(path).is_ok_and(|now| now.ino() == ino))
+}
+
+// the imported pack locked against the app's and the keyboard's processes: itself, as HarmonyOS lets an app lock no
+// directory, and a full disk takes no file for one
+fn held(pack: &Path) -> std::io::Result<File> {
+    let f = File::open(pack)?;
+    f.lock()?;
+    Ok(f)
+}
+
+// [part] there and locked, for its writer, who truncates it and leaves it the file it is
+fn claimed(part: &Path) -> std::io::Result<File> {
+    loop {
+        let f = OpenOptions::new().write(true).create(true).truncate(false).open(part)?;
+        f.lock()?;
+        // [sweep] deleted it between the two
+        if lies_at(&f, part)? {
+            return Ok(f);
+        }
+    }
 }
 
 /// Whether the lock `youmo-typist` holds beside a learning directory in use is free. Not one that does not open: an
@@ -256,11 +398,12 @@ mod tests {
         pack("text", version, TEXT_FORMAT, &vec![fill; 300_000])
     }
 
-    struct Place(PathBuf);
+    // the directory, and the app's own pack's version
+    struct Place(PathBuf, i32);
 
     impl Place {
         fn new(name: &str) -> Place {
-            Place(scratch(&format!("ohos-{name}")))
+            Place(scratch(&format!("ohos-{name}")), 0)
         }
 
         fn take(&self, bytes: &[u8], free: u64, watch: &Watch) -> Result<i32, Stopped> {
@@ -276,7 +419,7 @@ mod tests {
         ) -> Result<i32, Stopped> {
             let picked = self.0.join("picked");
             fs::write(&picked, bytes).unwrap();
-            import(&checker(), File::open(&picked).unwrap(), &self.0, free, watch, probe).map(|m| m.version)
+            import(&checker(), File::open(&picked).unwrap(), &self.0, free, self.1, watch, probe).map(|m| m.version)
         }
 
         fn version(&self) -> Option<i32> {
@@ -289,6 +432,152 @@ mod tests {
             Err(Stopped::Refused(s)) => s,
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn a_pack_in_a_package_is_judged_as_one_of_its_own() {
+        let dir = scratch("ohos-within");
+        let of = |bytes: &[u8]| {
+            let file = dir.join("app.hsp");
+            fs::write(&file, [&[9; 93_944], bytes, &[9; 5000]].concat()).unwrap();
+            state_within(&checker(), &File::open(&file).unwrap(), 93_944, bytes.len() as u64).map(|m| m.version)
+        };
+        assert_eq!(of(&text(VERSION, 1)), Ok(VERSION));
+        let gate = |r: Result<i32, (Gate, String)>| r.unwrap_err().0;
+        assert_eq!(gate(of(&signed([7; 32], "text", VERSION, TEXT_FORMAT, b"x"))), Gate::Unsigned);
+        assert_eq!(gate(of(&pack("text", VERSION, TEXT_FORMAT + 1, b"x"))), Gate::NeedsNewerApp(VERSION));
+        assert_eq!(gate(of(b"")), Gate::Damaged);
+        // past the file's end: nothing to be said of the pack
+        let file = File::open(dir.join("app.hsp")).unwrap();
+        assert_eq!(state_within(&checker(), &file, 1 << 20, 10).unwrap_err().0, Gate::Later);
+    }
+
+    // else a good import would be spare, and deleted
+    #[test]
+    fn a_read_that_fails_at_either_look_is_not_the_packs_fault() {
+        let gate = |second: Refusal| {
+            let looks = std::cell::Cell::new(0);
+            let look = || {
+                looks.set(looks.get() + 1);
+                Err(if looks.get() == 1 { Refusal::Unreadable("no descriptor".into()) } else { second.clone() })
+            };
+            stated(&checker(), look, || Ok(())).unwrap_err().0
+        };
+        assert_eq!(gate(Refusal::Unreadable("no descriptor".into())), Gate::Later);
+        assert_eq!(gate(Refusal::BadFile("cut".into())), Gate::Damaged);
+    }
+
+    // @Uat("SET-42", "SET-43")
+    #[test]
+    fn only_a_newer_import_is_used_and_only_one_of_no_use_goes() {
+        let p = Place::new("spare");
+        let at = p.0.join(PACK);
+        let other_key = signed([7; 32], "text", VERSION + 1, TEXT_FORMAT, b"x");
+        let rows = [
+            ("newer: used", text(VERSION + 1, 1), Standing::Newer),
+            ("the same: the app's own does", text(VERSION, 1), Standing::Spare),
+            ("older than this build reads", text(TEXT_MIN_VERSION - 1, 1), Standing::Spare),
+            ("cut short: never of use", b"cut short".to_vec(), Standing::Spare),
+            ("a key this build does not trust", other_key, Standing::Spare),
+            ("a newer app's, kept for it", pack("text", VERSION + 1, TEXT_FORMAT + 1, b"x"), Standing::Kept),
+        ];
+        let mut misses = Vec::new();
+        for (why, bytes, stands) in rows {
+            fs::write(&at, bytes).unwrap();
+            let is = standing(VERSION, &state(&checker(), &at));
+            let swept = sweep(&checker(), &p.0, VERSION).unwrap().pack;
+            if is != stands || swept != (stands == Standing::Spare) || swept == at.exists() {
+                misses.push(format!("{why}: {is:?}, deleted: {swept}"));
+            }
+        }
+        // no pack of the app's own that works
+        fs::write(&at, text(VERSION, 1)).unwrap();
+        if sweep(&checker(), &p.0, 0).unwrap() != Swept::default() || !at.exists() {
+            misses.push("the only pack there is deleted".into());
+        }
+        // it does not read now: a directory reads as nothing
+        fs::remove_file(&at).unwrap();
+        fs::create_dir(&at).unwrap();
+        let is = standing(VERSION, &state(&checker(), &at));
+        if is != Standing::Kept || sweep(&checker(), &p.0, VERSION).is_ok_and(|s| s.pack) || !at.exists() {
+            misses.push(format!("one that does not read now: {is:?}"));
+        }
+        fs::remove_dir(&at).unwrap();
+        if sweep(&checker(), &p.0, VERSION).unwrap() != Swept::default() {
+            misses.push("none there".into());
+        }
+        assert!(misses.is_empty(), "{misses:#?}");
+    }
+
+    #[test]
+    fn what_an_import_holds_is_neither_waited_for_nor_deleted() {
+        let p = Place::new("held");
+        let (at, part) = (p.0.join(PACK), p.0.join(PART));
+        fs::write(&at, text(VERSION, 1)).unwrap();
+        let left = Swept { held: true, ..Swept::default() };
+        // at the import's rename: a sweep that waited would never end here
+        let rename = held(&at).unwrap();
+        assert_eq!(sweep(&checker(), &p.0, VERSION).unwrap(), left);
+        assert!(at.exists());
+        fs::write(p.0.join("new"), text(VERSION + 1, 1)).unwrap();
+        fs::rename(p.0.join("new"), &at).unwrap();
+        drop(rename);
+        // half written, by an import running and by one killed
+        let writing = claimed(&part).unwrap();
+        assert_eq!(sweep(&checker(), &p.0, VERSION).unwrap(), left);
+        assert!(part.exists());
+        drop(writing);
+        assert_eq!(sweep(&checker(), &p.0, VERSION).unwrap(), Swept { part: true, ..Swept::default() });
+        assert!(!part.exists() && at.exists());
+    }
+
+    #[test]
+    fn a_pack_put_in_place_as_the_old_one_is_judged_stays() {
+        let p = Place::new("race");
+        let at = p.0.join(PACK);
+        fs::write(&at, text(VERSION, 1)).unwrap();
+        fs::write(p.0.join("new"), text(VERSION + 1, 1)).unwrap();
+        // the import's rename between the sweep's open and its look
+        let swap = |_: &File| fs::rename(p.0.join("new"), &at).unwrap();
+        assert_eq!(drop_opened(&at, |_| true, swap).unwrap(), Look::Left);
+        assert_eq!(p.version(), Some(VERSION + 1));
+    }
+
+    #[test]
+    fn an_import_locks_its_part_and_waits_for_a_sweep_at_its_rename() {
+        let p = Place::new("waits");
+        let (at, part) = (p.0.join(PACK), p.0.join(PART));
+        fs::write(&at, text(VERSION, 1)).unwrap();
+        let sweeping = held(&at).unwrap();
+        let (at_probe, probed) = std::sync::mpsc::channel();
+        std::thread::scope(|s| {
+            let import = s.spawn(|| {
+                p.probed(&text(VERSION + 1, 1), u64::MAX, &Watch::default(), |part| {
+                    let free = File::open(part).unwrap().try_lock().is_ok();
+                    at_probe.send(free).unwrap();
+                    Ok(())
+                })
+            });
+            assert!(!probed.recv().unwrap(), "a sweep would take the part being written");
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            assert!(!import.is_finished() && part.exists());
+            assert_eq!(p.version(), Some(VERSION));
+            drop(sweeping);
+            assert_eq!(import.join().unwrap(), Ok(VERSION + 1));
+        });
+        assert_eq!(p.version(), Some(VERSION + 1));
+    }
+
+    // @Uat("SET-44")
+    #[test]
+    fn an_import_no_newer_than_the_apps_own_is_refused_before_a_byte_is_written() {
+        let mut p = Place::new("own");
+        p.1 = VERSION;
+        let all = u64::MAX;
+        let told = format!("应用自带的文字包（v{VERSION}）不比这个（v{VERSION}）旧，不用导入");
+        assert_eq!(said(p.take(&text(VERSION, 1), all, &Watch::default())), told);
+        assert_eq!(p.version(), None);
+        assert_eq!(p.take(&text(VERSION + 1, 1), all, &Watch::default()), Ok(VERSION + 1));
     }
 
     #[test]

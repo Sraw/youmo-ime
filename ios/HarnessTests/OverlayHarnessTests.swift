@@ -110,6 +110,33 @@ final class OverlayHarnessTests: HarnessCase {
         XCTAssertEqual(try kept(), ["zhang@gmail.com 1"])
     }
 
+    /// Nor is one the app was left over, once its field is back: the keyboard still up, or made anew.
+    // @Uat("LC-42")
+    func testAnAddressHalfTypedIsNotKeptAcrossTheBackground() throws {
+        let back: [(why: String, leave: () -> Void, back: () -> Void)] = [
+            ("still up", {
+                self.h.covered()
+                NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil)
+                self.h.settle()
+            }, { self.h.uncovered() }),
+            ("made anew", { self.h.hostLeaves() }, { self.h.hostBack() }),
+        ]
+        for i in back.indices {
+            try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+            let row = back[i]
+            h.controller.typeText("zhang\(i)@gmail.co")
+            h.settle()
+            row.leave()
+            XCTAssertTrue(try kept().contains("zhang\(i)@gmail.co 1"), "\(row.why): the app may be gone")
+            row.back()
+            XCTAssertFalse(try kept().contains("zhang\(i)@gmail.co 1"), "\(row.why): the address goes on")
+            h.controller.typeText("m")
+            h.settle()
+            h.hide()
+            XCTAssertEqual(try kept().filter { $0.hasPrefix("zhang\(i)") }, ["zhang\(i)@gmail.com 1"], row.why)
+        }
+    }
+
     // @Uat("LC-42")
     func testAnAddressOfAFieldTurnedSecretIsNotKept() throws {
         try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")

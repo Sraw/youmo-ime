@@ -2,6 +2,7 @@
 //! board crate's `picker`, `emoji_tones`, `toolbar`, `idle_bar`, `bar_icons` and `a11y_tree`. What the system draws as
 //! one emoji is Swift's to see.
 
+use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
@@ -34,12 +35,12 @@ impl EmojiBook {
     }
 
     pub fn groups(&self) -> Vec<EmojiGroup> {
-        self.0.groups().into_iter().map(|(id, emoji)| EmojiGroup { id, emoji }).collect()
+        calm(Vec::new, || self.0.groups().into_iter().map(|(id, emoji)| EmojiGroup { id, emoji }).collect())
     }
 
     /// By the pinyin of their words.
     pub fn search(&self, typed: String) -> Vec<String> {
-        self.0.search(&typed, EmojiData::SEARCH_LIMIT)
+        calm(Vec::new, || self.0.search(&typed, EmojiData::SEARCH_LIMIT))
     }
 }
 
@@ -72,36 +73,47 @@ impl EmojiQuery {
     }
 
     pub fn text(&self) -> String {
-        held(&self.0).text().to_string()
+        calm(String::new, || held(&self.0).text().to_string())
     }
 
     pub fn clear(&self) {
-        held(&self.0).clear();
+        calm(
+            || {},
+            || {
+                held(&self.0).clear();
+            },
+        )
     }
 
     pub fn letters(&self, letters: String) -> QueryOutcome {
-        held(&self.0).type_letters(&letters).into()
+        calm(|| QueryOutcome::Swallowed, || held(&self.0).type_letters(&letters).into())
     }
 
     /// [repeat]: one of a held key's.
     pub fn backspace(&self, repeat: bool) -> QueryOutcome {
-        held(&self.0).backspace(repeat).into()
+        calm(|| QueryOutcome::Swallowed, || held(&self.0).backspace(repeat).into())
     }
 }
 
 /// [emoji] in [tone] (默认 0, then the five), drawn or not.
 #[uniffi::export]
 pub fn emoji_in_tone(emoji: String, tone: u32) -> String {
-    if tone as usize >= emoji_tones::TONES.len() {
-        return emoji;
-    }
-    emoji_tones::preferred(&emoji, tone as usize, |_| true)
+    let same = emoji.clone();
+    calm(
+        || same,
+        || {
+            if tone as usize >= emoji_tones::TONES.len() {
+                return emoji;
+            }
+            emoji_tones::preferred(&emoji, tone as usize, |_| true)
+        },
+    )
 }
 
 /// An emoji's long press: its tones but [tone], none for one without.
 #[uniffi::export]
 pub fn emoji_tones(emoji: String, tone: u32) -> Vec<String> {
-    emoji_tones::others(&emoji, tone as usize, |_| true).unwrap_or_default()
+    calm(Vec::new, || emoji_tones::others(&emoji, tone as usize, |_| true).unwrap_or_default())
 }
 
 /// A panel's 「最近」 as kept, oldest first, each with its time (epoch ms).
@@ -125,22 +137,32 @@ impl RecentPicks {
 /// Newest first; nothing while the habits are off.
 #[uniffi::export]
 pub fn recent_shown(kept: RecentPicks, limit: u32, habits: bool) -> Vec<String> {
-    kept.items(limit).shown(habits)
+    calm(Vec::new, || kept.items(limit).shown(habits))
 }
 
 /// With [text] used [at]; nil where nothing is to be kept.
 #[uniffi::export]
 pub fn recent_used(kept: RecentPicks, limit: u32, text: String, at: i64, habits: bool) -> Option<RecentPicks> {
-    let mut items = kept.items(limit);
-    items.use_item(&text, at, habits).then(|| RecentPicks::of(&items))
+    calm(
+        || None,
+        || {
+            let mut items = kept.items(limit);
+            items.use_item(&text, at, habits).then(|| RecentPicks::of(&items))
+        },
+    )
 }
 
 /// Without what was used at [from] or later (0: all).
 #[uniffi::export]
 pub fn recent_cleared(kept: RecentPicks, from: i64) -> RecentPicks {
-    let mut items = kept.items(u32::MAX);
-    items.clear_since(from);
-    RecentPicks::of(&items)
+    calm(
+        || RecentPicks { texts: Vec::new(), times: Vec::new() },
+        || {
+            let mut items = kept.items(u32::MAX);
+            items.clear_since(from);
+            RecentPicks::of(&items)
+        },
+    )
 }
 
 /// [icon]: its name among the engine's icons.
@@ -158,7 +180,7 @@ impl From<Button> for BarButton {
 
 /// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel; [panel]: all of it. [more_only]: nothing to open, the menu key ⋯ itself or none.
 /// [menu]: the menu key has the first slot, [left] after it.
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Default)]
 pub struct BarSlots {
     pub cell: i32,
     pub toolbar: Vec<BarButton>,
@@ -214,19 +236,21 @@ fn told(b: &[Button]) -> Vec<BarButton> {
 /// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`).
 #[uniffi::export]
 pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, menu_hidden: bool) -> BarSlots {
-    let layout = config(&stored).only(has(&works)).layout(&Situation::everything(!menu_hidden));
-    let s = layout.slots(row, preferred, 0);
-    BarSlots {
-        cell: s.cell_px,
-        toolbar: told(&s.toolbar),
-        pinned: told(&layout.pinned),
-        left: told(&layout.left),
-        overflow: told(&s.overflow),
-        panel: told(&s.panel),
-        more_only: s.more_only,
-        menu: s.menu,
-        addresses: s.addresses,
-    }
+    calm(BarSlots::default, || {
+        let layout = config(&stored).only(has(&works)).layout(&Situation::everything(!menu_hidden));
+        let s = layout.slots(row, preferred, 0);
+        BarSlots {
+            cell: s.cell_px,
+            toolbar: told(&s.toolbar),
+            pinned: told(&layout.pinned),
+            left: told(&layout.left),
+            overflow: told(&s.overflow),
+            panel: told(&s.panel),
+            more_only: s.more_only,
+            menu: s.menu,
+            addresses: s.addresses,
+        }
+    })
 }
 
 /// 按钮均匀排开's button: its slot begins `at`, and a touch from `from` until `to` is its.
@@ -241,23 +265,30 @@ pub struct BarSpot {
 /// and `pet_end`: how far in from the ends a pet in the bar reaches.
 #[uniffi::export]
 pub fn bar_spread(row: f64, cell: f64, left: u32, right: u32, pet_start: f64, pet_end: f64) -> Vec<BarSpot> {
-    toolbar::spread(row as f32, cell as f32, left as usize, right as usize, [pet_start as f32, pet_end as f32])
-        .iter()
-        .map(|s| BarSpot { at: s.at.into(), from: s.from.into(), to: s.to.into() })
-        .collect()
+    calm(Vec::new, || {
+        toolbar::spread(row as f32, cell as f32, left as usize, right as usize, [pet_start as f32, pet_end as f32])
+            .iter()
+            .map(|s| BarSpot { at: s.at.into(), from: s.from.into(), to: s.to.into() })
+            .collect()
+    })
 }
 
 /// The menu key on the bar: as set, and always for VoiceOver.
 #[uniffi::export]
 pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
-    toolbar::menu_key_shown(setting, screen_reader)
+    calm(|| true, || toolbar::menu_key_shown(setting, screen_reader))
 }
 
 /// Whether a long press on the bar's button is the menu of where it goes ([bar_menu]), or, pinned, the button's own.
 #[uniffi::export]
 pub fn bar_press_menu(stored: String, key: String) -> bool {
-    let c = config(&stored);
-    Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
+    calm(
+        || false,
+        || {
+            let c = config(&stored);
+            Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
+        },
+    )
 }
 
 /// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`), what has no slot on it
@@ -318,22 +349,27 @@ pub fn bar_menu(
     menu: bool,
     reserved: i32,
 ) -> Option<BarMenu> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
-    let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
-    Some(BarMenu {
-        here: m.here.map(|p| p.key().into()),
-        places: m
-            .places
-            .iter()
-            .map(|(p, fits)| BarPlace {
-                place: p.key().into(),
-                fits: *fits,
-                two_free: m.two_free && *p == Place::Toolbar,
+    calm(
+        || None,
+        || {
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
+            Some(BarMenu {
+                here: m.here.map(|p| p.key().into()),
+                places: m
+                    .places
+                    .iter()
+                    .map(|(p, fits)| BarPlace {
+                        place: p.key().into(),
+                        fits: *fits,
+                        two_free: m.two_free && *p == Place::Toolbar,
+                    })
+                    .collect(),
+                to_left: m.steps[0],
+                to_right: m.steps[1],
             })
-            .collect(),
-        to_left: m.steps[0],
-        to_right: m.steps[1],
-    })
+        },
+    )
 }
 
 /// The setting with a button moved, and the keys of those that lost their slot on the bar to it.
@@ -362,10 +398,15 @@ pub fn bar_moved(
     menu: bool,
     reserved: i32,
 ) -> Option<BarMoved> {
-    let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
-    let at = at.and_then(|at| usize::try_from(at).ok());
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
-    config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
+    calm(
+        || None,
+        || {
+            let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
+            let at = at.and_then(|at| usize::try_from(at).ok());
+            let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
+            config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
+        },
+    )
 }
 
 /// [key] one to the left or the [right] on the settings page's bar; none at the end.
@@ -412,7 +453,7 @@ pub fn bar_held(
 /// A finger moved [x] and [y] pt on the bar's empty middle: a swipe across, which opens or folds the toolbar.
 #[uniffi::export]
 pub fn bar_swiped_across(x: f64, y: f64, threshold: f64) -> bool {
-    idle_bar::swiped_across(x as f32, y as f32, threshold as f32)
+    calm(|| false, || idle_bar::swiped_across(x as f32, y as f32, threshold as f32))
 }
 
 /// Whether the toolbar is open: as the user left it.
@@ -427,39 +468,64 @@ impl BarFold {
     }
 
     pub fn open(&self, more_only: bool) -> bool {
-        let mut bar = held(&self.0);
-        bar.decide(more_only);
-        bar.shown() == Display::Toolbar
+        calm(
+            || false,
+            || {
+                let mut bar = held(&self.0);
+                bar.decide(more_only);
+                bar.shown() == Display::Toolbar
+            },
+        )
     }
 
     /// 按钮均匀排开 now: told before [open](Self::open).
     pub fn evenly(&self, even: bool) {
-        held(&self.0).evenly(even);
+        calm(
+            || {},
+            || {
+                held(&self.0).evenly(even);
+            },
+        )
     }
 
     /// Other address suggestions than before, or none.
     pub fn addresses(&self, offered: bool) {
-        held(&self.0).addresses(offered);
+        calm(
+            || {},
+            || {
+                held(&self.0).addresses(offered);
+            },
+        )
     }
 
     /// Whether they cover the bar, after [open](Self::open).
     pub fn addresses_shown(&self) -> bool {
-        held(&self.0).shown() == Display::Addresses
+        calm(|| false, || held(&self.0).shown() == Display::Addresses)
     }
 
     /// The menu key's tap and the 工具栏 command's.
     pub fn menu_tapped(&self) {
-        held(&self.0).menu_tapped(0);
+        calm(
+            || {},
+            || {
+                held(&self.0).menu_tapped(0);
+            },
+        )
     }
 
     pub fn field_started(&self, password: bool) {
-        held(&self.0).field_started(password, false);
+        calm(
+            || {},
+            || {
+                held(&self.0).field_started(password, false);
+            },
+        )
     }
 
     /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed
     /// anything.
     pub fn swiped(&self) -> bool {
-        held(&self.0).swiped(0).is_some()
+        calm(|| false, || held(&self.0).swiped(0).is_some())
     }
 }
 
@@ -474,32 +540,41 @@ pub fn menu_icon(open: bool) -> String {
 /// [bar]: the expanded candidates' bar's layout (`expanded-bottom`), a row under them all, none where empty.
 #[uniffi::export]
 pub fn panel_layout(board: String, text: String, backspace_top: bool, bar: String) -> String {
-    const SLOT: &str = r#"<slot id="grid" kind="symbol-grid""#;
-    let over = |rows: u32| {
-        text.replacen("<row>", &format!("<row height=\"{rows}\">{SLOT} width=\"fill\"/></row>\n  <row>"), 1)
-    };
-    match board.as_str() {
-        "Emoji" | "Emoticon" => over(3),
-        "EmojiSearch" => over(1),
-        "Expanded" => {
-            let (first, other) = ("<row when=\"backspace-top\">", "<row when=\"!backspace-top\">");
-            let (kept, gone) = if backspace_top { (first, other) } else { (other, first) };
-            let mut text =
-                text.replacen("columns=\"1\"", "columns=\"20\"", 1).replacen("width=\"1\"", "width=\"3\"", 1);
-            if let Some(from) = text.find(gone)
-                && let Some(len) = text[from..].find("</row>")
-            {
-                text.replace_range(from..from + len + "</row>".len(), "");
+    let same = text.clone();
+    calm(
+        || same,
+        || {
+            const SLOT: &str = r#"<slot id="grid" kind="symbol-grid""#;
+            let over = |rows: u32| {
+                text.replacen("<row>", &format!("<row height=\"{rows}\">{SLOT} width=\"fill\"/></row>\n  <row>"), 1)
+            };
+            match board.as_str() {
+                "Emoji" | "Emoticon" => over(3),
+                "EmojiSearch" => over(1),
+                "Expanded" => {
+                    let (first, other) = ("<row when=\"backspace-top\">", "<row when=\"!backspace-top\">");
+                    let (kept, gone) = if backspace_top { (first, other) } else { (other, first) };
+                    let mut text =
+                        text.replacen("columns=\"1\"", "columns=\"20\"", 1).replacen("width=\"1\"", "width=\"3\"", 1);
+                    if let Some(from) = text.find(gone)
+                        && let Some(len) = text[from..].find("</row>")
+                    {
+                        text.replace_range(from..from + len + "</row>".len(), "");
+                    }
+                    let text = text.replacen(kept, "<row>", 1).replacen(
+                        "<row>",
+                        &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"),
+                        1,
+                    );
+                    match bar_row(&bar) {
+                        Some(row) => text.replacen("</keyboard>", &format!("{row}\n</keyboard>"), 1),
+                        None => text,
+                    }
+                }
+                _ => text,
             }
-            let text =
-                text.replacen(kept, "<row>", 1).replacen("<row>", &format!("<row>{SLOT} width=\"17\" rows=\"4\"/>"), 1);
-            match bar_row(&bar) {
-                Some(row) => text.replacen("</keyboard>", &format!("{row}\n</keyboard>"), 1),
-                None => text,
-            }
-        }
-        _ => text,
-    }
+        },
+    )
 }
 
 /// The bar's first row in the side column's 20 columns, its keys' widths given, as low as Android's bar is to a row.
@@ -599,13 +674,15 @@ const WORDS: [(&str, &str); 33] = [
 /// What a screen reader says of each key.
 #[uniffi::export]
 pub fn keys_speech(keys: Vec<KeySaid>) -> Vec<KeyWords> {
-    let string = |name: &str| WORDS.iter().find(|w| w.0 == name).map(|w| w.1.to_string());
-    keys.into_iter()
-        .map(|k| {
-            let said = a11y_tree::speech(&node(k), None, string);
-            KeyWords { label: said.description, value: said.state, held: said.long_click, enabled: said.enabled }
-        })
-        .collect()
+    calm(Vec::new, || {
+        let string = |name: &str| WORDS.iter().find(|w| w.0 == name).map(|w| w.1.to_string());
+        keys.into_iter()
+            .map(|k| {
+                let said = a11y_tree::speech(&node(k), None, string);
+                KeyWords { label: said.description, value: said.state, held: said.long_click, enabled: said.enabled }
+            })
+            .collect()
+    })
 }
 
 fn node(k: KeySaid) -> KeyNode {

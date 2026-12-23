@@ -21,6 +21,21 @@ final class WordPagesTests: XCTestCase {
         XCTAssertThrowsError(try WordText.phrases.read(in: nil))
     }
 
+    // @Uat("WD-95")
+    func testADamagedDictionarySaysSoOnOrOff() {
+        let rows: [(on: Bool, words: Int32, missing: BaseMissing?, says: String)] = [
+            (true, 12, nil, "已开启 · 12 个词"),
+            (false, 12, nil, "已关闭"),
+            (true, 0, .unreadable, "已开启 · 读不了，没有并入：删掉后重新导入"),
+            (false, 0, .unreadable, "已关闭 · 读不了，没有并入：删掉后重新导入"),
+            (true, 7, .unreadable, "已开启 · 文件损坏，并入了 7 个词，可能不全：删掉后重新导入"),
+            (true, 0, .unconverted, "已开启 · 没转换成（手机空间不够？）：腾出空间后重新打开这一页"),
+        ]
+        for r in rows {
+            XCTAssertEqual(BaseDictionariesView.summary(BaseDictionaryRow(name: "a", on: r.on, words: r.words, missing: r.missing)), r.says)
+        }
+    }
+
     /// The keyboard reads a file again only when its stamp changed: unchanged, the same; any write, another, even one
     /// of the same size within the same second.
     func testAFileIsReadAgainOnlyOnceWritten() throws {

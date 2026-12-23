@@ -7,7 +7,7 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, Opener, packState, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
+  learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
@@ -16,7 +16,8 @@ import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METH
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
-import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
+import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
+import { SystemPacks } from '../common/SystemPacks';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
@@ -42,6 +43,8 @@ import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
 import { Clock } from './Touches';
+import { Aside, Piece } from './VoiceLost';
+import { CHANGED_MS } from './VoiceWait';
 import { TouchGuide } from './Speech';
 import { BAR_FOLD, SUMS } from './SumOffer';
 import { ADDRESSES } from './AddressOffers';
@@ -84,6 +87,8 @@ const ORDER_CHANGED_MS = 8000;
 const STRAY_MS = 300;
 // the field's text read lags what was put by some 20 ms (measured)
 const STRAY_READ_MS = 50;
+// an app hides the keyboard as its →| submits, and focuses the next field some 20 ms later
+const REFOCUS_MS = 500;
 const NEXT_SAID_MS = 5 * 60 * 1000;
 // on the notice's one line
 const UNWRITTEN_SHOWN = 24;
@@ -111,12 +116,6 @@ interface Unwritten {
   at: number;
   // till it is known whether its field has it
   aside: Aside | undefined;
-}
-
-interface Aside {
-  // as it was thrown at
-  text: string;
-  field: string;
 }
 
 interface Waited {
@@ -355,7 +354,10 @@ export class Typing {
   private static sumAt: number = -1;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
+  // an engine closed before it could be told
+  private static asideWaits: boolean = false;
   private static unkeptTold: boolean = false;
+  private static unkeptRead: number = -1;
   private static methods: InputMethods = new InputMethods();
   // the one before the current as the keyboard's file has it: read once, then written as it changes
   private static previousMethod: string | undefined = undefined;
@@ -376,6 +378,9 @@ export class Typing {
   private static offering: boolean = false;
   // a selection made with no preview up was told the talk
   private static voiceSelected: boolean = false;
+  // the Return key of the talk's field, and whether another started since that only its own tells apart
+  private static voiceReturn: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
+  private static voiceApart: boolean = false;
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
   private static waited: Waited = { at: null, time: 0 };
@@ -437,7 +442,7 @@ export class Typing {
     Typing.context = context;
     Typing.store = store;
     PANEL_ROOM.rowTold = (turned: boolean, vp: number) => Typing.keepSystemRow(turned, vp);
-    Typing.session = Typing.sessionOf(store, new SystemPacks(store, context.resourceManager));
+    Typing.session = Typing.sessionOf(store, new SystemPacks(store, context));
     Typing.mailbox = new Mailbox(store, new DoneNotes(store.dataFiles));
     Typing.trySettings();
     onStoreWanted(() => Typing.letGo());
@@ -797,9 +802,10 @@ export class Typing {
     if (Typing.client === undefined || !Typing.idle()) {
       return;
     }
-    let aside = false;
+    let aside = Typing.asideWaits;
+    Typing.asideWaits = false;
     Typing.edit(() => {
-      aside = Typing.engine?.takeKeptAside() ?? false;
+      aside = (Typing.engine?.takeKeptAside() ?? false) || aside;
     });
     if (aside && !Typing.asideTold) {
       Typing.asideTold = true;
@@ -1073,6 +1079,14 @@ export class Typing {
     }
   }
 
+  /** A talk's text its field could not take, each piece told and let go of apart from the others. */
+  static offerPieces(pieces: Piece[]): void {
+    for (const p of pieces) {
+      Typing.aside = p.aside;
+      Typing.offerAtNext(p.text);
+    }
+  }
+
   private static dropOffered(offered: Unwritten[]): void {
     Typing.unwritten = Typing.unwritten.filter((l: Unwritten) => !offered.includes(l));
   }
@@ -1158,7 +1172,17 @@ export class Typing {
     }
     Typing.edit(() => Typing.editing.forgetUnwritten());
     Typing.showKept();
-    Typing.numbers.hidden();
+    Typing.hidAt = Clock.now();
+  }
+
+  private static hidAt: number | undefined = undefined;
+
+  /** The number pad's keeping told of the hiding, which a field started at once after it takes back. */
+  static numbersHidden(): void {
+    if (Typing.hidAt !== undefined) {
+      Typing.hidAt = undefined;
+      Typing.numbers.hidden();
+    }
   }
 
   static shownAgain(): void {
@@ -1190,6 +1214,11 @@ export class Typing {
     Typing.undoes = undefined;
     Typing.offering = false;
     Typing.shown.said = '';
+  }
+
+  /** The notice tapped off its button: gone with what it offers, as Android's. */
+  static noticeTapped(): void {
+    Typing.hush();
   }
 
   // what the table's keyboard shows, where it changed
@@ -1250,6 +1279,10 @@ export class Typing {
     Typing.tellBoard();
     Typing.shown.numberField = attribute !== undefined && NUMBER_PATTERNS.includes(attribute.inputPattern);
     Typing.shown.field = attribute === undefined ? 'text' : fieldOf(attribute.inputPattern);
+    if (Typing.hidAt !== undefined && Clock.now() - Typing.hidAt >= REFOCUS_MS) {
+      Typing.numbersHidden();
+    }
+    Typing.hidAt = undefined;
     Typing.shown.numbersKept = Typing.numbers.started(attribute?.bundleName ?? '', !Typing.plainField && !Typing.addressField,
       Typing.shown.numberField, same);
     Typing.shown.action = actionOf(Typing.enterKeyType);
@@ -1324,6 +1357,9 @@ export class Typing {
     Typing.readAddresses(newBegin === newEnd);
   }
 
+  // the field the addresses were last offered for
+  private static addressesOf: string = '';
+
   // AddressStrip.start: the field left before learned if the user changed it, not where it asks not to be (a password's,
   // the habits off); and this one read for the suggestions alone there
   private static startAddresses(): void {
@@ -1342,6 +1378,9 @@ export class Typing {
     const a = Typing.attribute;
     const field = Typing.shown.field;
     const name = `${a?.bundleName ?? ''}\t${a?.windowId ?? -1}\t${a?.inputPattern ?? -1}\t${a?.placeholder ?? ''}`;
+    // not attachField's: the attributes told just before another field's start have made it the same by then
+    const anew = name !== Typing.addressesOf;
+    Typing.addressesOf = name;
     const learns = !Typing.passwordField && !Typing.ownField() && Typing.settings.useHabits;
     const read = field === 'text' || !learns ? undefined : Typing.around(client, true);
     const s = Typing.settings;
@@ -1349,7 +1388,7 @@ export class Typing {
       strip.start(name, field, read, learns, s.addressEmail, s.addressUrl, s.rememberAddresses);
     });
     if (strip.reads) {
-      Typing.offerAddresses(strip, read ?? Typing.around(client, true), true);
+      Typing.offerAddresses(strip, read ?? Typing.around(client, true), anew);
     } else {
       ADDRESSES.offer([]);
     }
@@ -1622,6 +1661,9 @@ export class Typing {
     Typing.settler = undefined;
     Typing.shown.writing = false;
     if (engine !== undefined) {
+      Typing.edit(() => {
+        Typing.asideWaits = engine.takeKeptAside() || Typing.asideWaits;
+      });
       try {
         engine.close(2000);
       } catch (e) {
@@ -1651,7 +1693,6 @@ export class Typing {
           Typing.tellField(true);
         }
       },
-      check: (pack: OpenPack) => packState(pack.path),
       readSettings: () => Typing.readSettings(),
       open: (pack: OpenPack) => Typing.open(pack),
       idle: () => Typing.idle(),
@@ -1992,7 +2033,8 @@ export class Typing {
     }
     Typing.show(reply);
     if (reply.commit.length > 0 && !Typing.unkeptTold) {
-      Clock.later(() => Typing.tellUnkept(), UNKEPT_READ_MS);
+      Clock.stop(Typing.unkeptRead);
+      Typing.unkeptRead = Clock.later(() => Typing.tellUnkept(), UNKEPT_READ_MS);
     }
     if (quick) {
       Typing.edit(() => Typing.engine?.keepPhrases(Typing.phrases!));
@@ -2359,9 +2401,10 @@ export class Typing {
     return Typing.settings;
   }
 
+  // not its Return key, which a chat box changes once it has text, a talk's preview too
   private static fieldIdentity(): string {
     const a = Typing.attribute;
-    return a === undefined ? '' : `${a.bundleName}|${a.windowId}|${a.inputPattern}|${a.enterKeyType}|${a.placeholder ?? ''}`;
+    return a === undefined ? '' : `${a.bundleName}|${a.windowId}|${a.inputPattern}|${a.placeholder ?? ''}`;
   }
 
   /** A talk began in this field: told, while it is on, of the field starting again and of its preview taken. */
@@ -2369,6 +2412,8 @@ export class Typing {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
     Typing.voiceSelected = false;
+    Typing.voiceReturn = Typing.enterKeyType;
+    Typing.voiceApart = false;
     Typing.aside = undefined;
     Typing.voiceWatch = Typing.voiceWatch ?? new VoicePreviewWatch();
     Typing.voiceWatch.begin(hooks.field);
@@ -2391,7 +2436,7 @@ export class Typing {
 
   // a talk's text goes into the field it began in alone: a late turn never reaches the next field or app
   private static voiceOwns(): boolean {
-    return Typing.voiceTalk !== undefined && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
+    return Typing.voiceTalk !== undefined && !Typing.voiceApart && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
   }
 
   /** What of the talk shows in the field as its preview. */
@@ -2415,6 +2460,7 @@ export class Typing {
   private static voiceRestarted(started: boolean): void {
     const talk = Typing.voiceTalk;
     if (started) {
+      Typing.voiceApart = Typing.voiceApart || Typing.enterKeyType !== Typing.voiceReturn;
       Typing.voiceSelected = false;
       const client = Typing.client;
       // the system turns to the next field some ms before it tells: what was put then is in this one
@@ -2427,7 +2473,15 @@ export class Typing {
     }
     if (talk !== undefined) {
       const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity(), started) ?? [false, false];
-      talk.restarted(said[0], said[1] && Typing.voicePreviewed, started);
+      const same = said[0] && !Typing.voiceApart;
+      if (!started) {
+        // the field's own once no other started right after it
+        Clock.later(() => {
+          Typing.voiceReturn = talk === Typing.voiceTalk ? Typing.enterKeyType : Typing.voiceReturn;
+        }, CHANGED_MS);
+      }
+      // changed alone, it may compose there though nothing does now (a chat box emptied as it sent)
+      talk.restarted(same, started ? said[1] && Typing.voicePreviewed : same && !Typing.voiceSelected, started);
     }
   }
 
@@ -2478,6 +2532,7 @@ export class Typing {
   /** A talk's text: [typed] goes in as typed, never paired as keys are (Android's voice text), then [composing] shows
    *  in the field's preview after it. False: the field took nothing of [typed]. */
   static voiceCompose(typed: string, composing: string): boolean {
+    Typing.aside = undefined;
     const client = Typing.client;
     if (client === undefined || !Typing.voiceOwns()) {
       return false;
@@ -2502,6 +2557,7 @@ export class Typing {
   // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's.
   // False: the field took nothing of [text]
   static voiceCommit(text: string): boolean {
+    Typing.aside = undefined;
     const client = Typing.client;
     if (client === undefined) {
       return false;
@@ -2515,6 +2571,11 @@ export class Typing {
       Typing.voiceWrote(client);
     }
     return wrote !== 'none';
+  }
+
+  /** Where the field may yet take what it was just given of a talk. */
+  static voiceAside(): Aside | undefined {
+    return Typing.aside;
   }
 
   // what the field takes nothing of, the talk itself offers
@@ -3324,9 +3385,10 @@ export class Typing {
     }
   }
 
-  // the number board's key: as it is, a digit would pick a candidate; in 快速输入 the keyword's, as Android's
+  // the number board's key: as it is, but in 快速输入 the keyword's, and with a word half typed the engine says
+  // whether a digit picks, as on Android
   static keypad(text: string): void {
-    if (Typing.shown.quick) {
+    if (Typing.shown.quick || Typing.composing() && /^\d$/.test(text)) {
       Typing.key(keypadKey(text), text);
     } else {
       Typing.text(text);
@@ -3385,7 +3447,7 @@ export class Typing {
     }
   }
 
-  // typed as it is: a symbol picked on the panel, a clip, the number board's keys (a digit would pick a candidate);
+  // typed as it is: a symbol picked on the panel, a clip, the number board's marks;
   // [replacing]: the last press's of a run on one nine key, taken back; [paired] false for a paste, no bracket closed
   // nor stepped over (照原样上屏)
   static text(text: string, replacing: string = '', paired: boolean = true): Wrote {
@@ -3690,10 +3752,13 @@ export class Typing {
     Typing.quickListFolder = undefined;
     Typing.heldPhrase = undefined;
     Typing.stopping = false;
+    Typing.hidAt = undefined;
     Typing.aside = undefined;
     Typing.pageStarter = undefined;
     Typing.asideTold = false;
+    Typing.asideWaits = false;
     Typing.unkeptTold = false;
+    Typing.unkeptRead = -1;
     Typing.methods = new InputMethods();
     Typing.previousMethod = undefined;
     Typing.capsMode = 0;
@@ -3713,6 +3778,7 @@ export class Typing {
     Typing.editing = new Editing();
     Typing.store = undefined;
     Typing.addresses = undefined;
+    Typing.addressesOf = '';
     Typing.ink = undefined;
     Typing.inkDrawn = () => {};
     Typing.inkRest = -1;
@@ -3739,6 +3805,8 @@ export class Typing {
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
     Typing.voicePreviewPut = 0;
+    Typing.voiceReturn = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
+    Typing.voiceApart = false;
     Typing.offering = false;
     Typing.forgetNext();
     Typing.nextSaidAt = 0;

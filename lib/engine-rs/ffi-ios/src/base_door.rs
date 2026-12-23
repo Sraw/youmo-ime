@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::Duration;
 use youmo_engine::text::charset::Charset;
 use youmo_engine::user::dictionary_format::{Detected, Order, Reading, Source, Weight};
-use youmo_typist::base_dictionaries::{self, Base, Dictionaries, Refusal};
+use youmo_typist::base_dictionaries::{self, Base, Dictionaries, Missing, Refusal};
 use youmo_typist::typist::Typist;
 
 /// What reading a picked file found: `refused` (a `DictionaryFormat.Reason`'s name, `OWN` the user dictionary's own
@@ -30,12 +30,22 @@ pub struct BasePicked {
     pub unread: i32,
 }
 
-/// A dictionary as the page lists it: `words` from the compiled file, 0 while it is off or not compiled yet.
+/// What of a dictionary is not in the base though its file is there ([Missing]).
+#[derive(Debug, PartialEq, uniffi::Enum)]
+pub enum BaseMissing {
+    /// Damaged: `words` are those before the damage.
+    Unreadable,
+    /// An older build's, not converted.
+    Unconverted,
+}
+
+/// A dictionary as the page lists it: `words` as compiled in, its file's lines where it is off or not compiled.
 #[derive(Debug, PartialEq, uniffi::Record)]
 pub struct BaseDictionaryRow {
     pub name: String,
     pub on: bool,
     pub words: i32,
+    pub missing: Option<BaseMissing>,
 }
 
 /// A compile's counts; `made` false where nothing needed compiling.
@@ -135,7 +145,18 @@ pub fn base_prepare(path: String, name: String, out: String, pack: Option<String
 #[uniffi::export]
 pub fn base_dictionaries(dir: String) -> Result<Vec<BaseDictionaryRow>, TypingError> {
     let list = Dictionaries::new(Path::new(&dir)).list().map_err(|e| failed(e.to_string()))?;
-    Ok(list.into_iter().map(|d| BaseDictionaryRow { name: d.name, on: d.on, words: d.words }).collect())
+    let missing = |m| match m {
+        Missing::None => None,
+        Missing::Unreadable => Some(BaseMissing::Unreadable),
+        Missing::Unconverted => Some(BaseMissing::Unconverted),
+    };
+    let row = |d: base_dictionaries::BaseDictionary| BaseDictionaryRow {
+        name: d.name,
+        on: d.on,
+        words: d.words,
+        missing: missing(d.missing),
+    };
+    Ok(list.into_iter().map(row).collect())
 }
 
 /// [base_prepare]'s [lines], [words] of them, kept in [dir] as [name], on; refused as [base_prepare] says. [base_make]
@@ -223,7 +244,7 @@ mod tests {
         assert!(!base_make(dicts.clone(), None).unwrap().made, "made once");
         assert_eq!(
             base_dictionaries(dicts.clone()).unwrap(),
-            vec![BaseDictionaryRow { name: name.clone(), on: true, words: 3 }]
+            vec![BaseDictionaryRow { name: name.clone(), on: true, words: 3, missing: None }]
         );
         assert_eq!(base_turn(dicts.clone(), name.clone(), false), None);
         assert!(!base_dictionaries(dicts.clone()).unwrap()[0].on);
@@ -231,6 +252,23 @@ mod tests {
         assert!(base_delete(dicts.clone(), name.clone()).unwrap());
         assert!(base_dictionaries(dicts.clone()).unwrap().is_empty());
         assert_eq!(base_turn(dicts, name, true).and_then(|t| t.refused).as_deref(), Some("GONE"));
+    }
+
+    // @Uat("WD-95")
+    #[test]
+    fn a_damaged_dictionary_is_listed_so_on_or_off() {
+        let home = dir();
+        let dicts = home.path().join("dictionaries").to_string_lossy().into_owned();
+        let lines = home.path().join("lines");
+        std::fs::write(&lines, "你好\tni'hao\t0\n").unwrap();
+        assert_eq!(base_import(dicts.clone(), lines.to_string_lossy().into(), "坏的".into(), 1), None);
+        let kept = std::fs::read_dir(&dicts).unwrap().map(|e| e.unwrap().path()).find(|p| p.is_file()).unwrap();
+        std::fs::write(&kept, &std::fs::read(&kept).unwrap()[..5]).unwrap();
+        base_make(dicts.clone(), None).unwrap();
+        let listed = || base_dictionaries(dicts.clone()).unwrap().remove(0);
+        assert_eq!((listed().on, listed().words, listed().missing), (true, 0, Some(BaseMissing::Unreadable)));
+        assert_eq!(base_turn(dicts.clone(), "坏的".into(), false), None);
+        assert_eq!((listed().on, listed().missing), (false, Some(BaseMissing::Unreadable)));
     }
 
     #[test]

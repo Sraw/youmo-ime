@@ -359,119 +359,160 @@ impl KeyboardPet {
 
     /// Each state's sheet, to read the size of.
     pub fn sheets(&self) -> Vec<PetSheet> {
-        let s = self.state();
-        s.setup.pet.states.iter().map(|(n, st)| PetSheet { state: named(*n), path: st.sheet.clone() }).collect()
+        crate::panics::calm(Vec::new, || {
+            let s = self.state();
+            s.setup.pet.states.iter().map(|(n, st)| PetSheet { state: named(*n), path: st.sheet.clone() }).collect()
+        })
     }
 
     /// What to decode of the sheets of [sizes] (one left out is not read); none where idle cannot be.
     pub fn plan(&self, sizes: Vec<PetSheetSize>) -> Vec<PetDecode> {
-        let mut s = self.state();
-        let pet = s.setup.pet.clone();
-        let size = |n: Name| {
-            let st = pet.state(n)?;
-            let z = sizes.iter().find(|z| z.state == n.id())?;
-            youmo_scene::pet::check(st, z.width, z.height, z.bytes, z.animated).is_none().then_some((z.width, z.height))
-        };
-        let Some(plan) = pet_frames::plan(&pet, size, s.setup.size, s.setup.budget) else { return Vec::new() };
-        let out = plan
-            .targets
-            .iter()
-            .filter_map(|(n, t)| {
+        crate::panics::calm(Vec::new, || {
+            let mut s = self.state();
+            let pet = s.setup.pet.clone();
+            let size = |n: Name| {
+                let st = pet.state(n)?;
                 let z = sizes.iter().find(|z| z.state == n.id())?;
-                let st = pet.state(*n)?;
-                Some(PetDecode {
-                    state: named(*n),
-                    path: st.sheet.clone(),
-                    width: t.width,
-                    height: t.height,
-                    sample: pet_frames::sample((z.width, z.height), *t),
-                    frame_w: t.width / st.columns.max(1),
-                    frame_h: t.height / st.rows().max(1),
+                youmo_scene::pet::check(st, z.width, z.height, z.bytes, z.animated)
+                    .is_none()
+                    .then_some((z.width, z.height))
+            };
+            let Some(plan) = pet_frames::plan(&pet, size, s.setup.size, s.setup.budget) else { return Vec::new() };
+            let out = plan
+                .targets
+                .iter()
+                .filter_map(|(n, t)| {
+                    let z = sizes.iter().find(|z| z.state == n.id())?;
+                    let st = pet.state(*n)?;
+                    Some(PetDecode {
+                        state: named(*n),
+                        path: st.sheet.clone(),
+                        width: t.width,
+                        height: t.height,
+                        sample: pet_frames::sample((z.width, z.height), *t),
+                        frame_w: t.width / st.columns.max(1),
+                        frame_h: t.height / st.rows().max(1),
+                    })
                 })
-            })
-            .collect();
-        s.plan = Some(plan);
-        out
+                .collect();
+            s.plan = Some(plan);
+            out
+        })
     }
 
     /// The sheets of [decoded] states are in: the pet plays from now, shown. False: no pet (idle not decoded).
     pub fn start(&self, decoded: Vec<String>, now_ms: i64) -> bool {
-        let mut s = self.state();
-        let Some(plan) = s.plan.clone() else { return false };
-        let is = |n: Name| decoded.iter().any(|d| d == n.id());
-        let Some(kept) = plan.kept(&s.setup.pet, is) else { return false };
-        s.sheets = kept
-            .states
-            .iter()
-            .filter_map(|(n, st)| {
-                let t = plan.target(*n)?;
-                let columns = st.columns.max(1);
-                Some(Sheet { name: *n, columns, frame_w: t.width / columns, frame_h: t.height / st.rows().max(1) })
-            })
-            .collect();
-        s.machine = PetMachine::new(&kept);
-        if let Some(m) = s.machine.as_mut() {
-            m.shown(now_ms);
-        }
-        s.machine.is_some()
+        crate::panics::calm(
+            || false,
+            || {
+                let mut s = self.state();
+                let Some(plan) = s.plan.clone() else { return false };
+                let is = |n: Name| decoded.iter().any(|d| d == n.id());
+                let Some(kept) = plan.kept(&s.setup.pet, is) else { return false };
+                s.sheets = kept
+                    .states
+                    .iter()
+                    .filter_map(|(n, st)| {
+                        let t = plan.target(*n)?;
+                        let columns = st.columns.max(1);
+                        Some(Sheet {
+                            name: *n,
+                            columns,
+                            frame_w: t.width / columns,
+                            frame_h: t.height / st.rows().max(1),
+                        })
+                    })
+                    .collect();
+                s.machine = PetMachine::new(&kept);
+                if let Some(m) = s.machine.as_mut() {
+                    m.shown(now_ms);
+                }
+                s.machine.is_some()
+            },
+        )
     }
 
     /// Its drawn cells ([pet_hit]): where a finger is on it.
     pub fn set_cells(&self, cells: Vec<PetRect>) {
-        self.state().cells = cells
-            .into_iter()
-            .map(|c| pet_touch::Cells { left: c.left, top: c.top, right: c.right, bottom: c.bottom })
-            .collect();
+        crate::panics::calm(
+            || {},
+            || {
+                self.state().cells = cells
+                    .into_iter()
+                    .map(|c| pet_touch::Cells { left: c.left, top: c.top, right: c.right, bottom: c.bottom })
+                    .collect();
+            },
+        )
     }
 
     /// The field's: a password one runs nothing that reads it; [writes] the keys take handwriting.
     pub fn field(&self, password: bool, writes: bool) {
-        let mut s = self.state();
-        s.password = password;
-        s.writes = writes;
+        crate::panics::calm(
+            || {},
+            || {
+                let mut s = self.state();
+                s.password = password;
+                s.writes = writes;
+            },
+        )
     }
 
     /// Where its box goes: [keys] the keys as drawn, [words] the bar's words once narrowed by [PetLooks::bar_room],
     /// [bar] the bar, [slot] the width of its end button (⌄, on the right).
     pub fn place(&self, keys: PetRect, words: PetRect, bar: PetRect, slot: i32, landscape: bool) -> PetPlaced {
-        let mut s = self.state();
-        s.landscape = landscape;
-        let setup = s.setup.clone();
-        let out = if setup.above {
-            // nothing above the keyboard's own top: the room there is none
-            let top = bar.top;
-            let room = Room { keys: Frame { top, ..Frame::from(keys) }, top, size: setup.size };
-            let spot = s.spots.get(SpotsWhere { landscape, floating: false });
-            // the bar's one fixed end button is ⌄ on the right: at the left end it stands at the bar's edge
-            let dock = Dock { left: bar.left - slot, right: bar.right, slot, gap: setup.gap };
-            let st = setup.stand(&room, spot, true, &dock, &bar.into());
-            s.room = Some(room);
-            s.dock = Some((dock, bar.into()));
-            let (room_start, room) = st.words_room.map_or((false, 0), |w| (w.start, w.width));
-            PetPlaced { left: st.left, top: st.top, scale: st.scale, room_start, room }
-        } else {
-            let (left, top) = setup.over_keys(&keys.into(), &words.into(), true);
-            let room = if setup.pet.place == Place::BarEnd { setup.bar_room() } else { 0 };
-            PetPlaced { left, top, scale: 1.0, room_start: false, room }
-        };
-        s.placed = (out.left, out.top, out.scale);
-        out
+        crate::panics::calm(
+            || PetPlaced { left: 0, top: 0, scale: 1.0, room_start: false, room: 0 },
+            || {
+                let mut s = self.state();
+                s.landscape = landscape;
+                let setup = s.setup.clone();
+                let out = if setup.above {
+                    // nothing above the keyboard's own top: the room there is none
+                    let top = bar.top;
+                    let room = Room { keys: Frame { top, ..Frame::from(keys) }, top, size: setup.size };
+                    let spot = s.spots.get(SpotsWhere { landscape, floating: false });
+                    // the bar's one fixed end button is ⌄ on the right: at the left end it stands at the bar's edge
+                    let dock = Dock { left: bar.left - slot, right: bar.right, slot, gap: setup.gap };
+                    let st = setup.stand(&room, spot, true, &dock, &bar.into());
+                    s.room = Some(room);
+                    s.dock = Some((dock, bar.into()));
+                    let (room_start, room) = st.words_room.map_or((false, 0), |w| (w.start, w.width));
+                    PetPlaced { left: st.left, top: st.top, scale: st.scale, room_start, room }
+                } else {
+                    let (left, top) = setup.over_keys(&keys.into(), &words.into(), true);
+                    let room = if setup.pet.place == Place::BarEnd { setup.bar_room() } else { 0 };
+                    PetPlaced { left, top, scale: 1.0, room_start: false, room }
+                };
+                s.placed = (out.left, out.top, out.scale);
+                out
+            },
+        )
     }
 
     pub fn shown(&self, now_ms: i64) {
-        if let Some(m) = self.state().machine.as_mut() {
-            m.shown(now_ms);
-        }
+        crate::panics::calm(
+            || {},
+            || {
+                if let Some(m) = self.state().machine.as_mut() {
+                    m.shown(now_ms);
+                }
+            },
+        )
     }
 
     /// Hidden, or 键盘动效 off: still on idle's first frame.
     pub fn hidden(&self, now_ms: i64) {
-        let mut s = self.state();
-        s.owner.gate.cancel();
-        if let Some(m) = s.machine.as_mut() {
-            m.drop(now_ms);
-            m.hidden();
-        }
+        crate::panics::calm(
+            || {},
+            || {
+                let mut s = self.state();
+                s.owner.gate.cancel();
+                if let Some(m) = s.machine.as_mut() {
+                    m.drop(now_ms);
+                    m.hidden();
+                }
+            },
+        )
     }
 
     /// The frame to show at [now_ms]; none before [start].
@@ -495,26 +536,36 @@ impl KeyboardPet {
 
     /// A key typed by [name]: true where the pet plays another state now.
     pub fn key(&self, name: String, now_ms: i64) -> bool {
-        let mut s = self.state();
-        if s.owner.key(now_ms) {
-            s.last_key_ms = Some(now_ms);
-        }
-        let Some(t) = pet_triggers::of(key_of(&name)) else { return false };
-        s.machine.as_mut().is_some_and(|m| {
-            m.on(t, now_ms);
-            true
-        })
+        crate::panics::calm(
+            || false,
+            || {
+                let mut s = self.state();
+                if s.owner.key(now_ms) {
+                    s.last_key_ms = Some(now_ms);
+                }
+                let Some(t) = pet_triggers::of(key_of(&name)) else { return false };
+                s.machine.as_mut().is_some_and(|m| {
+                    m.on(t, now_ms);
+                    true
+                })
+            },
+        )
     }
 
     /// Whether a finger going down at [x], [y] is the pet's: on its drawn cells where it takes touches, and, over the
     /// keys or the bar, no typing brushing it ([keys_down]: a finger is on the keys).
     pub fn wants(&self, x: f32, y: f32, now_ms: i64, keys_down: bool) -> bool {
-        let s = self.state();
-        if !s.takes() || !s.on_cells(x, y) {
-            return false;
-        }
-        let mut g = s.owner.gate.clone();
-        g.down(now_ms, (x, y), s.last_key_ms, keys_down) || s.place_now() == Where::Above
+        crate::panics::calm(
+            || false,
+            || {
+                let s = self.state();
+                if !s.takes() || !s.on_cells(x, y) {
+                    return false;
+                }
+                let mut g = s.owner.gate.clone();
+                g.down(now_ms, (x, y), s.last_key_ms, keys_down) || s.place_now() == Where::Above
+            },
+        )
     }
 
     /// A finger down on it ([wants] said so): true where it counts, to be asked [held] at the long press's time.
@@ -535,13 +586,18 @@ impl KeyboardPet {
 
     /// The long press's time: true where it is lifted to be dragged.
     pub fn held(&self, now_ms: i64) -> bool {
-        let mut s = self.state();
-        let lifts = s.setup.above && s.room.is_some();
-        let lifted = s.owner.gate.held(now_ms, lifts);
-        if lifted && let Some(m) = s.machine.as_mut() {
-            m.lift(now_ms);
-        }
-        lifted
+        crate::panics::calm(
+            || false,
+            || {
+                let mut s = self.state();
+                let lifts = s.setup.above && s.room.is_some();
+                let lifted = s.owner.gate.held(now_ms, lifts);
+                if lifted && let Some(m) = s.machine.as_mut() {
+                    m.lift(now_ms);
+                }
+                lifted
+            },
+        )
     }
 
     /// The finger at [x], [y]: where a lifted one goes.
@@ -590,111 +646,140 @@ impl KeyboardPet {
 
     /// The double tap's time after [PetUp::wait]: the tap, where no second came.
     pub fn timeout(&self, now_ms: i64) -> PetUp {
-        let mut s = self.state();
-        let act = s.owner.gate.timeout(now_ms);
-        s.performed(act, now_ms)
+        crate::panics::calm(PetUp::default, || {
+            let mut s = self.state();
+            let act = s.owner.gate.timeout(now_ms);
+            s.performed(act, now_ms)
+        })
     }
 
     /// The touch taken away: put down where it is, one [hidden] in the middle of its drag too.
     pub fn cancel(&self, now_ms: i64) {
-        let mut s = self.state();
-        s.owner.gate.cancel();
-        s.owner.arriving(Edge::Cancel, 0);
-        if let Some(m) = s.machine.as_mut() {
-            m.drop(now_ms);
-        }
+        crate::panics::calm(
+            || {},
+            || {
+                let mut s = self.state();
+                s.owner.gate.cancel();
+                s.owner.arriving(Edge::Cancel, 0);
+                if let Some(m) = s.machine.as_mut() {
+                    m.drop(now_ms);
+                }
+            },
+        )
     }
 
     /// Its own command runs: the keys it types are not typing that brushed it.
     pub fn running(&self, on: bool) {
-        self.state().owner.running = on;
+        crate::panics::calm(
+            || {},
+            || {
+                self.state().owner.running = on;
+            },
+        )
     }
 
     /// What a screen reader is offered now: told again whenever its place, the gestures or the keys' writing changed.
     pub fn reader(&self) -> PetReader {
-        let s = self.state();
-        let shown = s.takes();
-        let gestures = if shown {
-            youmo_board::pet_stores::Gesture::ALL
-                .into_iter()
-                .filter_map(|g| {
-                    s.actions.get(g).map(|c| PetGesture { gesture: g.id().into(), command: c.key().into() })
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
-        let place = s.said_now().filter(|_| shown);
-        PetReader { shown, gestures, moves: place.is_some(), place }
+        crate::panics::calm(
+            || PetReader { shown: false, gestures: Vec::new(), moves: false, place: None },
+            || {
+                let s = self.state();
+                let shown = s.takes();
+                let gestures = if shown {
+                    youmo_board::pet_stores::Gesture::ALL
+                        .into_iter()
+                        .filter_map(|g| {
+                            s.actions.get(g).map(|c| PetGesture { gesture: g.id().into(), command: c.key().into() })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let place = s.said_now().filter(|_| shown);
+                PetReader { shown, gestures, moves: place.is_some(), place }
+            },
+        )
     }
 
     /// A screen reader's gesture [gesture] (`tap` for its double tap on it): what it runs, as a key's swipe, none in a
     /// password field for what reads it; [plays] the tap played as a finger's (the reader's own tap on it).
     pub fn perform(&self, gesture: String, plays: bool, now_ms: i64) -> Option<String> {
-        let mut s = self.state();
-        let g = gesture_of(&gesture)?;
-        let (trigger, command) = pet_host::perform(&s.actions, g, s.password);
-        if plays && let Some(m) = s.machine.as_mut() {
-            m.on(trigger, now_ms);
-        }
-        command.map(|c| c.key().into())
+        crate::panics::calm(
+            || None,
+            || {
+                let mut s = self.state();
+                let g = gesture_of(&gesture)?;
+                let (trigger, command) = pet_host::perform(&s.actions, g, s.password);
+                if plays && let Some(m) = s.machine.as_mut() {
+                    m.on(trigger, now_ms);
+                }
+                command.map(|c| c.key().into())
+            },
+        )
     }
 
     /// A screen reader's move, standing above: `left`, `right`, `up`, `down` a tenth of the way, `back` where the theme
     /// puts it.
     pub fn step(&self, way: String) -> PetStep {
-        let mut s = self.state();
-        let Some(from) = s.spot_now() else { return PetStep::default() };
-        let Some(m) = pet_host::Move::ALL.into_iter().find(|m| format!("{m:?}").eq_ignore_ascii_case(&way)) else {
-            return PetStep::default();
-        };
-        let at = s.spots_at();
-        let to = if m == pet_host::Move::Back {
-            None
-        } else {
-            // a tenth at a time till it stands elsewhere: at a bar's end (no room above it) only a side is told apart
-            let (dx, dy) = m.step();
-            let (Some(room), was) = (s.room, s.stands_at(Some(from))) else { return PetStep::default() };
-            let mut to = from;
-            loop {
-                match room.nudged(to, dx, dy) {
-                    None => return PetStep { spots: None, edge: true },
-                    Some(next) if s.stands_at(Some(next)) != was => break Some(next),
-                    Some(next) => to = next,
+        crate::panics::calm(PetStep::default, || {
+            let mut s = self.state();
+            let Some(from) = s.spot_now() else { return PetStep::default() };
+            let Some(m) = pet_host::Move::ALL.into_iter().find(|m| format!("{m:?}").eq_ignore_ascii_case(&way)) else {
+                return PetStep::default();
+            };
+            let at = s.spots_at();
+            let to = if m == pet_host::Move::Back {
+                None
+            } else {
+                // a tenth at a time till it stands elsewhere: at a bar's end (no room above it) only a side is told apart
+                let (dx, dy) = m.step();
+                let (Some(room), was) = (s.room, s.stands_at(Some(from))) else { return PetStep::default() };
+                let mut to = from;
+                loop {
+                    match room.nudged(to, dx, dy) {
+                        None => return PetStep { spots: None, edge: true },
+                        Some(next) if s.stands_at(Some(next)) != was => break Some(next),
+                        Some(next) => to = next,
+                    }
                 }
-            }
-        };
-        s.spots.set(at, to);
-        PetStep { spots: Some(s.spots.serialize()), edge: false }
+            };
+            s.spots.set(at, to);
+            PetStep { spots: Some(s.spots.serialize()), edge: false }
+        })
     }
 }
 
 /// The theme's pet; none for a theme without one, or one that does not read.
 #[uniffi::export]
 pub fn keyboard_pet(theme: Arc<SceneTheme>, ask: PetAsk) -> Option<Arc<KeyboardPet>> {
-    let pet = theme_of(&theme.0)?.pet.clone()?;
-    let setup = Setup::new(&pet, ask.above, ask.bar_height_dp, ask.density, ask.low_memory);
-    let gate = PetTouchGate::new(ask.slop, ask.long_press_ms, ask.double_ms);
-    Some(Arc::new(KeyboardPet(Mutex::new(State {
-        setup,
-        plan: None,
-        machine: None,
-        sheets: Vec::new(),
-        cells: Vec::new(),
-        actions: PetActions::parse(&ask.actions),
-        spots: PetSpots::parse(&ask.spots),
-        owner: PetTouchOwner::new(gate),
-        room: None,
-        dock: None,
-        landscape: false,
-        placed: (0, 0, 1.0),
-        from: (0.0, 0.0),
-        lifted_at: (0, 0),
-        snapped: false,
-        last_key_ms: None,
-        password: false,
-        writes: false,
-    }))))
+    crate::panics::calm(
+        || None,
+        || {
+            let pet = theme_of(&theme.0)?.pet.clone()?;
+            let setup = Setup::new(&pet, ask.above, ask.bar_height_dp, ask.density, ask.low_memory);
+            let gate = PetTouchGate::new(ask.slop, ask.long_press_ms, ask.double_ms);
+            Some(Arc::new(KeyboardPet(Mutex::new(State {
+                setup,
+                plan: None,
+                machine: None,
+                sheets: Vec::new(),
+                cells: Vec::new(),
+                actions: PetActions::parse(&ask.actions),
+                spots: PetSpots::parse(&ask.spots),
+                owner: PetTouchOwner::new(gate),
+                room: None,
+                dock: None,
+                landscape: false,
+                placed: (0, 0, 1.0),
+                from: (0.0, 0.0),
+                lifted_at: (0, 0),
+                snapped: false,
+                last_key_ms: None,
+                password: false,
+                writes: false,
+            }))))
+        },
+    )
 }
 
 /// Whether the theme in [text] has a pet: 宠物's rows on 按键字符和快捷键 only take where one is in use.
@@ -720,33 +805,35 @@ pub fn pet_spots_cleared(spots: String) -> Option<String> {
 /// cells: off the main thread, as the sheets come in.
 #[uniffi::export]
 pub fn pet_hit(sheets: Vec<PetAlpha>, box_px: i32, cell: i32, stands: bool) -> Vec<PetRect> {
-    let alphas: Vec<Box<dyn Fn(i32, i32) -> u8 + '_>> = sheets
-        .iter()
-        .map(|a| -> Box<dyn Fn(i32, i32) -> u8 + '_> {
-            Box::new(move |x, y| {
-                let at = i64::from(y) * i64::from(a.width) + i64::from(x);
-                usize::try_from(at).ok().and_then(|at| a.alpha.get(at)).copied().unwrap_or(0)
+    crate::panics::calm(Vec::new, || {
+        let alphas: Vec<Box<dyn Fn(i32, i32) -> u8 + '_>> = sheets
+            .iter()
+            .map(|a| -> Box<dyn Fn(i32, i32) -> u8 + '_> {
+                Box::new(move |x, y| {
+                    let at = i64::from(y) * i64::from(a.width) + i64::from(x);
+                    usize::try_from(at).ok().and_then(|at| a.alpha.get(at)).copied().unwrap_or(0)
+                })
             })
-        })
-        .collect();
-    let pixels: Vec<Pixels> = sheets
-        .iter()
-        .zip(&alphas)
-        .filter(|(a, _)| {
-            a.frame_w > 0 && a.frame_h > 0 && a.alpha.len() as i64 >= i64::from(a.width) * i64::from(a.height)
-        })
-        .map(|(a, f)| Pixels {
-            frame_w: a.frame_w,
-            frame_h: a.frame_h,
-            width: a.width,
-            height: a.height,
-            alpha: f.as_ref(),
-        })
-        .collect();
-    pet_frames::hit(&pixels, box_px, cell.max(1), stands)
-        .into_iter()
-        .map(|c| PetRect { left: c.left, top: c.top, right: c.right, bottom: c.bottom })
-        .collect()
+            .collect();
+        let pixels: Vec<Pixels> = sheets
+            .iter()
+            .zip(&alphas)
+            .filter(|(a, _)| {
+                a.frame_w > 0 && a.frame_h > 0 && a.alpha.len() as i64 >= i64::from(a.width) * i64::from(a.height)
+            })
+            .map(|(a, f)| Pixels {
+                frame_w: a.frame_w,
+                frame_h: a.frame_h,
+                width: a.width,
+                height: a.height,
+                alpha: f.as_ref(),
+            })
+            .collect();
+        pet_frames::hit(&pixels, box_px, cell.max(1), stands)
+            .into_iter()
+            .map(|c| PetRect { left: c.left, top: c.top, right: c.right, bottom: c.bottom })
+            .collect()
+    })
 }
 
 #[cfg(test)]

@@ -75,6 +75,7 @@ extension TypingUITests {
 
     /// The word pages' half of 用我的输入习惯 (the keyboard's: PanelsHarnessTests.testHabits): a word 我加的词 adds is
     /// offered, the switch reaches the keyboard, and 最近 is gone with 清空学到的.
+    // @Uat("PR-17")
     func testHabits() {
         func recent() -> Bool {
             app.buttons["key-symbols"].tap()

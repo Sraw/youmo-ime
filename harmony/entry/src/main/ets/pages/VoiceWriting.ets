@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { voiceWritingEdited, voiceWritingFormat, voiceWritingImported, voiceWritingRead, VoiceRule } from 'libyoumo_ohos.so';
-import { readWhole, saveBytes } from '../common/Files';
+import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { ListSaves } from '../common/Phrases';
 import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../common/Settings';
 import {
@@ -176,7 +176,7 @@ struct VoiceWritingPage {
 
   private async exportFile(): Promise<void> {
     try {
-      const bytes = new util.TextEncoder().encodeInto(voiceWritingFormat(this.list.slice(), this.kept));
+      const bytes = utf8(voiceWritingFormat(this.list.slice(), this.kept));
       const uris = await new picker.DocumentViewPicker(this.context()).save({ newFileNames: [writingExportName(new Date())] });
       if (uris.length === 0) {
         return;

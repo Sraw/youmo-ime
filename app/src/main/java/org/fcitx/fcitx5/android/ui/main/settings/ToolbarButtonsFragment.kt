@@ -57,8 +57,12 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     private var menu: ToolbarPlaceMenu? = null
 
-    // what letting go now would do
-    private var dropping: Triple<Over?, Place?, ToolbarConfig.Moved?>? = null
+    /** What letting go now would do; [place] null: nowhere. */
+    private data class Drop(val over: Over?, val place: Place?, val moved: ToolbarConfig.Moved?) {
+        val refused get() = place != null && moved == null
+    }
+
+    private var dropping: Drop? = null
 
     // a button moved on the keyboard beside the page (a split screen, a pop-up): undoing here would put that back too
     private val onStored = ManagedPreference.OnChangeListener<String> { _, now -> if (now != stored) readAnew() }
@@ -175,7 +179,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
     override fun fixedTapped() = say(getString(R.string.toolbar_fixed))
 
     override fun held(button: ToolbarButton, over: Over?) {
-        if (dropping != null && dropping?.first == over) return
+        if (dropping != null && dropping?.over == over) return
         val room = room()
         val at = when (over) {
             null -> null
@@ -192,10 +196,11 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
     }
 
     private fun would(over: Over?, place: Place?, moved: ToolbarConfig.Moved?, button: ToolbarButton) {
-        val same = dropping?.let { (_, p, m) -> p == place && m == moved } == true
-        dropping = Triple(over, place, moved)
-        if (same) return
-        val refused = place != null && moved == null
+        val was = dropping
+        val drop = Drop(over, place, moved)
+        dropping = drop
+        if (drop.copy(over = was?.over) == was) return
+        val refused = drop.refused
         val twoFree = refused && place == Place.Toolbar && RustBarRules.toolbarMenu(stored, button, room())?.twoFree == true
         show(button, place, moved, twoFree)
         val text = when {
@@ -211,8 +216,9 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     override fun dropped(button: ToolbarButton, over: Over?): Boolean {
         if (over != null) held(button, over)
-        val (place, moved) = dropping?.takeIf { over != null }?.let { it.second to it.third } ?: (null to null)
+        val drop = dropping?.takeIf { over != null }
         dropping = null
+        val (place, moved) = drop?.place to drop?.moved
         if (place == null || moved == null || moved.stored == stored) {
             show()
             idle()
@@ -263,10 +269,10 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         }
     }
 
-    // the theme or the keyboard's width may have changed meanwhile
+    // the keyboard's width may have changed meanwhile, or a screen reader come or gone
     override fun onStart() {
         super.onStart()
-        if (prefs.toolbarButtons.getValue() != stored) readAnew()
+        if (prefs.toolbarButtons.getValue() != stored) readAnew() else show()
     }
 
     // shown before the first unlock too: copied there as the page is left

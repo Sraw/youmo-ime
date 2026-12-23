@@ -1,6 +1,6 @@
 // When the keyboard opens an engine on the text pack and what it shows while it has none, apart from Typing.ets so it
 // loads where the engine's library does not (unit tests).
-import { PackState } from 'libyoumo_ohos.so';
+import { PacksSwept } from 'libyoumo_ohos.so';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { lookForPack, OpenPack, PackDoors, PackFound, PackGate, PackLook, PackWatch } from '../common/Packs';
 
@@ -9,16 +9,21 @@ const TAG = 'youmo';
 const UNREAD = '文字包还读不到，先只能打字母';
 // a file that never reads is replaced by an import
 const STILL_UNREAD = `${UNREAD}；解锁后老这样就重新导入`;
+// an import would be refused beside the app's own
+const OWN_STILL_UNREAD = `${UNREAD}；解锁后老这样就重启手机`;
 const UNREAD_FIELDS = 3;
-// no data group, or so the system says, and no pack in the HAP
-const NO_GROUP_PACK = '文字包还用不了，先只能打字母；一直这样请从应用市场重新安装';
+// no data group, or so the system says. Not to install again, which loses the words that are only out of sight
+const NO_GROUP = '读不到你的词和设置，先只能打字母；一直这样就重启手机';
 const NOT_OPENED = '文字包没打开，先只能打字母；老这样就重新导入';
+const OWN_NOT_OPENED = '文字包没打开，先只能打字母；老这样就重启手机，或到应用市场更新';
 // engines in a row opened for a learning directory that was free and did not give it: what they learned in memory goes
 // with each, so it ends there
 const KEEP_TRIES = 3;
 // while another engine is still closing on it: what is learned meanwhile is lost, so the wait is short; not for ever
 const KEEP_MS = 200;
 const KEEP_LOOKS = 150;
+// from the engine's opening to the delete of what an import left of no use: past the first keys
+const SPARE_MS = 3000;
 
 // of libyoumo_ohos.so's Engine
 export interface SessionEngine {
@@ -38,7 +43,6 @@ export interface SessionHost {
   // nothing is being typed, which a close would drop
   idle: () => boolean;
   later: (f: () => void, ms: number) => void;
-  check: (pack: OpenPack) => PackState;
   readSettings: () => void;
   // an engine on [pack], given the settings as last read; false: it did not open
   open: (pack: OpenPack) => boolean;
@@ -64,6 +68,15 @@ export class PackSession {
   private keepTries: number = 0;
   // fields in a row the pack did not read in
   private unread: number = 0;
+  // the stamp of an imported pack that did not open, newer than the app's own, which is used instead
+  private passed: string = '';
+  // the version of the app's own pack at the last look
+  private own: number = 0;
+  // a sweep is waiting or under way; one was done since the session began
+  private sweeping: boolean = false;
+  private swept: boolean = false;
+  // the app's pages may be told of an imported pack that did not open
+  private marked: boolean = true;
 
   constructor(host: SessionHost) {
     this.host = host;
@@ -71,7 +84,7 @@ export class PackSession {
 
   /** The pack is there but does not read yet, as before the first unlock. */
   unreadable(): boolean {
-    return this.status === UNREAD || this.status === STILL_UNREAD;
+    return [UNREAD, STILL_UNREAD, OWN_STILL_UNREAD].includes(this.status);
   }
 
   // a field started: an engine is closed that has another pack than the one there, or could keep what it learns
@@ -89,11 +102,13 @@ export class PackSession {
   look(): void {
     try {
       const packs = this.host.packs;
-      let look = lookForPack(packs);
-      if (look.found === PackFound.NONE && !packs.shared() && packs.regroup()) {
-        look = lookForPack(packs);
+      // asked whatever pack is there: the app's own types without the group, on settings and a learning of no one's
+      if (!packs.shared() && packs.regroup()) {
+        this.host.close();
       }
+      const look = lookForPack(packs, this.passed);
       look.pack?.close();
+      this.own = look.own;
       if (this.watch.changed(look, packs.shared())) {
         this.failed = false;
         this.keepTries = 0;
@@ -101,6 +116,11 @@ export class PackSession {
       }
       if (look.found !== PackFound.LATER && !this.failed) {
         this.status = '';
+      }
+      const engine = this.host.engine();
+      if (engine !== undefined) {
+        this.unmark(look);
+        this.sweep(engine, look);
       }
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'pack: %{public}s', (e as Error).message);
@@ -119,23 +139,23 @@ export class PackSession {
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'engine not opened: %{public}s', (e as Error).message);
       this.failed = this.host.engine() === undefined;
-      this.status = this.failed ? NOT_OPENED : '';
+      this.status = this.failed ? this.notOpened() : '';
     }
     this.show();
   }
 
   private tryOpen(settingsRead: boolean): void {
     const packs = this.host.packs;
-    const look: PackLook = lookForPack(packs);
+    const look: PackLook = lookForPack(packs, this.passed);
+    this.own = look.own;
     if (look.pack !== undefined) {
-      try {
-        this.status = this.openOn(look.pack, settingsRead);
-      } finally {
-        look.pack.close();
+      this.status = this.openLook(look, settingsRead);
+      if (this.failed && look.imported() && look.own > 0) {
+        this.insteadOf(look.pack.stamp);
       }
     } else if (look.found === PackFound.NONE) {
       this.watch.changed(look, packs.shared());
-      this.status = packs.shared() ? '' : NO_GROUP_PACK;
+      this.status = packs.shared() ? '' : NO_GROUP;
     } else if (!packs.ready()) {
       this.find();
     } else {
@@ -145,20 +165,101 @@ export class PackSession {
   }
 
   private unreadSaid(): string {
-    return this.unread >= UNREAD_FIELDS ? STILL_UNREAD : UNREAD;
+    if (!this.host.packs.shared()) {
+      return NO_GROUP;
+    }
+    return this.unread < UNREAD_FIELDS ? UNREAD : this.own > 0 ? OWN_STILL_UNREAD : STILL_UNREAD;
+  }
+
+  private notOpened(): string {
+    return this.own > 0 ? OWN_NOT_OPENED : NOT_OPENED;
+  }
+
+  // the app's own pack for the imported one of [stamp], which did not open
+  private insteadOf(stamp: string): void {
+    hilog.error(DOMAIN, TAG, 'the imported pack did not open: the app\'s own instead');
+    const look = lookForPack(this.host.packs, stamp);
+    if (look.pack === undefined) {
+      return;
+    }
+    this.failed = false;
+    this.status = this.openLook(look, true);
+    // neither opens: not the imported one's fault, which is tried again at the next field
+    this.passed = this.failed ? '' : stamp;
+    this.note(this.passed);
+  }
+
+  // for the app's pages, which would open it again and say it is in use
+  private note(stamp: string): void {
+    try {
+      this.host.packs.note(stamp);
+      this.marked = stamp.length > 0;
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'pack: %{public}s', (e as Error).message);
+    }
+  }
+
+  // the engine is on the pack of [look]: an imported one opens after all
+  private unmark(look: PackLook): void {
+    if (this.marked && look.imported() && look.own > 0) {
+      this.note('');
+    }
+  }
+
+  private openLook(look: PackLook, settingsRead: boolean): string {
+    const pack = look.pack as OpenPack;
+    try {
+      return this.openOn(look, pack, settingsRead);
+    } finally {
+      pack.close();
+    }
+  }
+
+  // what is of no use beside the app's own pack deleted once [engine] has its pack: an import the own one caught up with, at
+  // each field until it is gone, and once whatever an import killed left, or later where one running holds it
+  private sweep(engine: SessionEngine, look: PackLook): void {
+    if (this.sweeping || look.own === 0 || this.swept && look.beside?.standing !== 'spare') {
+      return;
+    }
+    this.sweeping = true;
+    this.sweepSoon(engine, look.own);
+  }
+
+  private sweepSoon(engine: SessionEngine, own: number): void {
+    this.host.later(() => {
+      if (this.host.engine() !== engine) {
+        this.sweeping = false;
+        return;
+      }
+      if (!this.host.idle()) {
+        this.sweepSoon(engine, own);
+        return;
+      }
+      let swept: Promise<PacksSwept>;
+      try {
+        swept = this.host.packs.sweep(own);
+      } catch (e) {
+        swept = Promise.reject(e as Error);
+      }
+      swept.then((s: PacksSwept) => {
+        this.swept = !s.held;
+        hilog.info(DOMAIN, TAG, 'an import of no use: %{public}s', s.pack || s.part ? 'deleted' : s.held ? 'held' : 'none');
+      }).catch((e: Error) => {
+        hilog.warn(DOMAIN, TAG, 'an import of no use is not deleted: %{public}s', e.message);
+      }).finally(() => {
+        this.sweeping = false;
+      });
+    }, SPARE_MS);
   }
 
   // the status to show
-  private openOn(pack: OpenPack, settingsRead: boolean): string {
-    // the HAP's is the build's own
-    if (pack.path.length > 0) {
-      const state = this.host.check(pack);
-      if (state.gate.length > 0) {
-        hilog.error(DOMAIN, TAG, 'pack: %{public}s: %{public}s', state.gate, state.said);
-        const gate = PackGate.refused(state.gate, state.version);
-        this.watch.tried(pack, gate);
-        return gate === undefined ? this.unreadSaid() : '';
-      }
+  private openOn(look: PackLook, pack: OpenPack, settingsRead: boolean): string {
+    const state = look.state;
+    if (state !== undefined && state.gate.length > 0) {
+      hilog.error(DOMAIN, TAG, 'pack: %{public}s: %{public}s', state.gate, state.said);
+      const gate = PackGate.refused(state.gate, state.version);
+      this.watch.tried(pack, gate);
+      return gate === undefined ? this.unreadSaid() : '';
     }
     // those read before the first unlock are the defaults
     if (!settingsRead) {
@@ -172,9 +273,13 @@ export class PackSession {
     this.failed = !this.host.open(pack);
     this.watch.tried(pack, undefined);
     if (this.failed) {
-      return NOT_OPENED;
+      return this.notOpened();
     }
+    this.unmark(look);
     const engine = this.host.engine();
+    if (engine !== undefined) {
+      this.sweep(engine, look);
+    }
     if (engine?.keeps()) {
       this.keepTries = 0;
     } else if (engine !== undefined && !this.host.learningFree()) {

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +30,8 @@ import org.fcitx.fcitx5.android.ui.main.settings.ToolbarGrid
 import org.fcitx.fcitx5.android.ui.main.settings.ToolbarRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -300,6 +303,20 @@ class ToolbarPageUatTest {
         says("固定在这里")
     }
 
+    @Test
+    @Uat("TB-391")
+    fun aFaintButtonOnTheOpenBarTakesNoTap() = page {
+        fun tap(v: View) {
+            val (x, y) = centre(v)
+            touch(MotionEvent.ACTION_DOWN, x, y)
+            touch(MotionEvent.ACTION_UP, x, y)
+        }
+        tap(rows[1].let { r -> (0 until r.childCount).map(r::getChildAt) }.first { !it.isEnabled })
+        assertNull(ShadowDialog.getLatestDialog())
+        tap(editor.viewOf(ToolbarButton.Undo)!!.first)
+        assertNotNull("a tap on one of its own", ShadowDialog.getLatestDialog())
+    }
+
     // the arrow, where the row has it
     private fun Page.fixed(row: Int) = rows[row].let { r -> (0 until r.childCount).map(r::getChildAt) }
         .filter { "固定在这里" in it.contentDescription?.toString().orEmpty() }
@@ -422,10 +439,17 @@ class ToolbarPageUatTest {
     @Test
     @Uat("TB-392")
     fun theUndosAVersionWithoutTheSwitchesSavedComeBack() = page {
+        prefs.set(expand, true)
+        prefs.set(even, true)
         val saved = bundleOf("stored" to stored.getValue(), "undos" to arrayOf("undo,|,hide"))
         val shown = st.activity.supportFragmentManager.primaryNavigationFragment ?: st.activity.supportFragmentManager.fragments.first()
         val fragment = (listOf(shown) + shown.childFragmentManager.fragments).filterIsInstance<ToolbarButtonsFragment>().single()
         ToolbarButtonsFragment::class.java.getDeclaredMethod("restore", Bundle::class.java).apply { isAccessible = true }.invoke(fragment, saved)
+        // the line drawn anew, with the undo
+        fragment.fixedTapped()
+        click("撤销")
+        assertEquals(Triple("undo,|,hide", true, true), Triple(stored.getValue(), expand.getValue(), even.getValue()))
+        assertFalse("nothing more to undo", "撤销" in texts())
     }
 
     @Test
@@ -438,6 +462,23 @@ class ToolbarPageUatTest {
         assertTrue(editor.viewOf(ToolbarButton.Clipboard)!!.first.contentDescription.startsWith("剪贴板，左边"))
         choose(ToolbarButton.Redo, "放到右边")
         assertEquals("theirs kept", listOf(ToolbarButton.Clipboard), now().left)
+    }
+
+    // the arrow taken off is on the bar all the same for a screen reader
+    @Test
+    @Uat("TB-393")
+    fun aScreenReaderTurnedOnMeanwhileHasItsArrowAsThePageIsBack() {
+        prefs.set(expand, false)
+        page {
+            val before = editor.viewOf(ToolbarButton.Undo)!!.first.left
+            val reader = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AccessibilityManager::class.java))
+            try {
+                st.leaveAndReturn { reader.setTouchExplorationEnabled(true) }
+                assertTrue("after the arrow", editor.viewOf(ToolbarButton.Undo)!!.first.left > before)
+            } finally {
+                reader.setTouchExplorationEnabled(false)
+            }
+        }
     }
 
     @Test

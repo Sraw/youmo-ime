@@ -269,11 +269,15 @@ class ToolbarUatTest {
         h.copied("公园")
         h.clipboard("公园")
         menu("公园", R.string.edit)
-        val started = shadowOf(h.service).nextStartedActivity ?: shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+        var started: Intent? = null
+        h.waitFor("the editor asked for") {
+            started = shadowOf(h.service).nextStartedActivity ?: shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+            started != null
+        }
         val edit = Robolectric.buildActivity(ClipboardEditActivity::class.java, started).setup().get()
         h.idle()
         val box = edit.findViewById<EditText>(R.id.clipboard_edit_text)
-        h.waitFor("the entry read: ${started.extras?.keySet()}, ${box.text}") { box.text.toString() == "公园" }
+        h.waitFor("the entry read: ${started?.extras?.keySet()}, ${box.text}") { box.text.toString() == "公园" }
         box.setText("公园门口")
         edit.findViewById<View>(R.id.clipboard_edit_ok).performClick()
         h.waitFor("saved") { h.entry("公园门口") != null }

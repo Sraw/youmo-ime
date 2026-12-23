@@ -11,7 +11,7 @@ import { KEYBOARD_MOTION, NO_ANIMATION, PET_ABOVE } from '../common/FxSettings';
 import {
   BottomPadding, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
-  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW
+  MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW, TOOLBAR_FILLS
 } from '../common/SizeStyle';
 import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, SwitchLine } from '../common/Look';
 
@@ -229,6 +229,10 @@ struct SizeStylePage {
             title: '编码行', summary: '', names: CODE_ROWS.map((c: string[]) => c[1]),
             at: Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), puts: (i: number) => this.codeRowPuts(i),
             id: `size-${CODE_ROW}`
+          })
+          SwitchLine({
+            title: '工具栏占满编码行', summary: '不打字时，工具栏用上编码行空着的地方，图标上下居中', on: this.s.size.toolbarFills,
+            offered: this.s.size.codeRow === 'Embedded', name: `size-${TOOLBAR_FILLS}`, put: (on: boolean) => this.put([[TOOLBAR_FILLS, on]])
           })
           this.listRow({
             title: '候选字号', summary: '候选栏里字的大小；联想词和展开的候选跟着变', names: CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),

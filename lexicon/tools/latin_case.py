@@ -91,8 +91,8 @@ def main(words_path, arpa_path):
         form = w if w in words else names.get(w, spelt[0])
         if w in english and w in spelt and form == w.capitalize():
             form = w
-        elif w in english and w not in spelt:
-            print(f'no lower-case form, a word or a name? {w} ({", ".join(spelt)})', file=sys.stderr)
+        elif w in english and form != w:
+            print(f'written in capitals, a word or a name? {w} ({", ".join(spelt)})', file=sys.stderr)
         if form != spelt[0]:
             changed.append(form)
         kept[form] = scores[spelt[0]]

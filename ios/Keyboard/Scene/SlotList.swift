@@ -12,6 +12,8 @@ final class SlotList: UIScrollView {
         var background: UIColor = .clear
         /// Lanes it takes; one that does not fit in what is left of its row starts the next.
         var span = 1
+        /// The one shown of a panel's categories, said so.
+        var selected = false
         /// What VoiceOver says where it is not the text.
         var said: String?
         /// Drawn in the text's place.
@@ -172,6 +174,7 @@ final class SlotList: UIScrollView {
         b.tag = i
         b.accessibilityIdentifier = item.id
         b.accessibilityLabel = item.said
+        b.accessibilityTraits = item.selected ? [.button, .selected] : .button
     }
 
     @objc private func tap(_ b: UIButton) { picked(b.tag) }

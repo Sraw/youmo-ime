@@ -6,8 +6,9 @@ import {
   BaseDictionary, baseDictionaries, BaseMade, baseOwed, BasePicked, deleteBase, importBase, makeBase, prepareBase, turnBase
 } from 'libyoumo_ohos.so';
 import { BASE_DIR, BASE_MADE, Listed, PickedForBase } from './BaseDictionaries';
-import { OpenPack, withPack } from './Packs';
+import { OpenPack } from './Packs';
 import { SettingsStore, Writer } from './Settings';
+import { withPack } from './SystemPacks';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -53,7 +54,7 @@ export class BaseShelf {
   }
 
   private pack<T>(use: (pack: OpenPack) => T): T {
-    return withPack(this.store, this.context.resourceManager, use);
+    return withPack(this.store, this.context, use);
   }
 
   list(): Promise<Listed[]> {

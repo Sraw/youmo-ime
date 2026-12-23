@@ -132,6 +132,65 @@ export default function boardsHarnessTest() {
         }
         expect(said.join('; ')).assertEqual('Keys14 你好; Keys18 你好; ZhuyinNine 你好');
       }));
+    // the grouped keys' own 分词 types with nothing typed; the full keyboard's stands in ⇧'s place only while a word is typed
+    // @Uat("PY-87")
+    it('theGroupedKeysDividerTypesQuotesWithNothingTyped', 0, async () => harnessCase('BoardsHarness/theGroupedKeysDividerTypesQuotesWithNothingTyped',
+      async () => {
+        const wrong: string[] = [];
+        // [the keyboard, x and i, an and n]
+        const boards: string[][] = [['Keys14', 'r3c1 r1c4', 'r2c1 r3c3'], ['Keys18', 'r3c2 r1c6', 'r2c1 r3c4']];
+        for (const b of boards) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', b[0]]));
+          taps(h, ['apostrophe']);
+          const idle = field.text;
+          h.switchField(new FakeField());
+          taps(h, b[1].split(' ').concat(['apostrophe'], b[2].split(' ')));
+          const word = Typing.shown.candidates[0];
+          h.close();
+          if (idle !== '‘’' || word !== '西安') {
+            wrong.push(`${b[0]}: ${idle} ${word}`);
+          }
+        }
+        expect(wrong.join('; ')).assertEqual('');
+      }));
+    // ⇧ held as another finger's letter makes it 分词: lifted, that, and no capital after
+    // @Uat("KB-107")
+    it('aShiftLiftedOnceItIsTheDividerTypesIt', 0, async () => harnessCase('BoardsHarness/aShiftLiftedOnceItIsTheDividerTypesIt',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', 'Full']));
+        const shift = h.press('shift');
+        h.lift(h.press('x'), 'x');
+        h.lift(shift, 'apostrophe');
+        const after = h.acts.shift;
+        taps(h, ['i']);
+        const code = Typing.shown.preedit.replace(' ', "'");
+        h.close();
+        expect(`${after} ${code}`).assertEqual("none x'i");
+      }));
+    // a strip docked on top stands between the code row and the bar: a toolbar over the row would cover its grip
+    // @Uat("ST-575")
+    it('aStripOnTopKeepsTheToolbarOffTheCodeRow', 0, async () => harnessCase('BoardsHarness/aStripOnTopKeepsTheToolbarOffTheCodeRow', async () => {
+      const was = [STYLE.floating, STYLE.dockedHandle, STYLE.handleTop];
+      afterCase(() => {
+        STYLE.floating = was[0];
+        STYLE.dockedHandle = was[1];
+        STYLE.handleTop = was[2];
+      });
+      // [why, floating, the strip on the docked keyboard too, the strip on top, whether the bar is right under the row]
+      const rows: [string, boolean, boolean, boolean, boolean][] = [
+        ['docked, no strip', false, false, false, true], ['docked, no strip, on top where it floats', false, false, true, true],
+        ['docked, the strip below', false, true, false, true], ['docked, the strip on top', false, true, true, false],
+        ['floating, the strip below', true, false, false, false], ['floating, the strip on top', true, false, true, false]
+      ];
+      const wrong = rows.filter((r: [string, boolean, boolean, boolean, boolean]) => {
+        STYLE.floating = r[1];
+        STYLE.dockedHandle = r[2];
+        STYLE.handleTop = r[3];
+        return STYLE.barUnderRow() !== r[4];
+      }).map((r: [string, boolean, boolean, boolean, boolean]) => r[0]);
+      expect(wrong.join('; ')).assertEqual('');
+    }));
     // @Uat("PY-384")
     it('anAuxCodeOnTheNineKeysIsInLetters', 0, async () => harnessCase('BoardsHarness/anAuxCodeOnTheNineKeysIsInLetters', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'NineKeys'], [storedAs(AUX_CODE), 'Ziranma']));
@@ -279,6 +338,20 @@ export default function boardsHarnessTest() {
       expect(t.trim()).assertEqual(first);
       expect(fast === 'good' || fast === 'home').assertTrue();
     }));
+    // the engine's word is not in the field yet there, so a digit of the pad picks, as on the Chinese nine keys
+    // @Uat("KB-170")
+    it('aDigitOfThePadPicksOnTheEnglishNine', 0, async () => harnessCase('BoardsHarness/aDigitOfThePadPicksOnTheEnglishNine', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['english_keyboard', 'NineKeys']));
+      english(h);
+      taps(h, ['4', '6', '6', '3']);
+      const second = Typing.shown.candidates[1] ?? '';
+      taps(h, ['numbers', '2']);
+      h.settle();
+      h.close();
+      expect(second.length > 0).assertTrue();
+      expect(field.text.trim()).assertEqual(second);
+    }));
     // @Uat("KB-174")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb174
     it('englishNineMultiTap', 0, async () => harnessCase('BoardsHarness/englishNineMultiTap', async () => {
@@ -345,6 +418,37 @@ export default function boardsHarnessTest() {
         h.close();
         expect(typing).assertEqual('ok');
         expect(after).assertEqual('ok ');
+      }));
+    // 句首自动大写 turned off is told to the engine there is at the next field, and to the next one as it opens
+    // @Uat("EN-47")
+    it('theSentenceCapitalsSettingIsToldToEachEngine', 0, async () => harnessCase('BoardsHarness/theSentenceCapitalsSettingIsToldToEachEngine',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['double_space', 'FullStop'], ['english_auto_caps', true]));
+        english(h);
+        // the words offered after "ok. "
+        const offered = (): string => {
+          h.type('ok');
+          taps(h, ['space', 'space']);
+          h.clock.advance(500);
+          h.settle();
+          const words = Typing.shown.candidates.filter((c: string) => ['the', 'this', 'it'].includes(c.toLowerCase()));
+          return words.length === 0 ? `none of ${Typing.shown.candidates.slice(0, 9).join()}` :
+            words.every((c: string) => c === c.toLowerCase()) ? 'small' : 'capital';
+        };
+        const on = offered();
+        await h.put('english_auto_caps', false);
+        h.switchField(new FakeField());
+        const off = offered();
+        const opens = Typing.shown.opens;
+        Typing.close();
+        h.switchField(new FakeField());
+        await h.until(() => Typing.shown.opens > opens && Typing.shown.gate === undefined, 20000);
+        h.settle();
+        const reopened = offered();
+        h.close();
+        expect(on).assertEqual('capital');
+        expect(off).assertEqual('small');
+        expect(reopened).assertEqual('small');
       }));
     // 快速输入's keywords are letters: opened over the number pad or the symbols it shows the letters (九键's), which stay
     // once it ends; 123 within it is the pad again, kept as it ends
@@ -422,7 +526,48 @@ export default function boardsHarnessTest() {
         expect(back).assertEqual('true 20 true');
       }));
 
-    // @Uat("PAN-70")
+    // with a word half typed a digit on the pad picks, as Android's and the iPhone's; its marks go after the first
+    // candidate, and in an address every one is typed
+    // @Uat("KB-481")
+    it('aDigitOnThePadPicksWithAWordHalfTyped', 0, async () => harnessCase('BoardsHarness/aDigitOnThePadPicksWithAWordHalfTyped',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        taps(h, ['n', 'i']);
+        h.settle();
+        const words = Typing.candidatesFrom(0, 2).words;
+        taps(h, ['numbers', '2']);
+        h.settle();
+        const picked = `${field.text}|${h.preedit()}`;
+        taps(h, ['2']);
+        h.settle();
+        const typed = field.text;
+        taps(h, ['back', 'n', 'i']);
+        h.settle();
+        const first = Typing.candidatesFrom(0, 1).words[0];
+        taps(h, ['numbers', '=']);
+        h.settle();
+        const marked = field.text;
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        h.switchField(email);
+        taps(h, ['n', 'i', 'numbers', '2']);
+        h.settle();
+        // English's word is in the field already: its digit goes on after it
+        taps(h, ['back']);
+        const latin = new FakeField();
+        h.switchField(latin);
+        english(h);
+        taps(h, ['t', 'h', 'numbers', '2']);
+        h.settle();
+        h.close();
+        expect(words.length).assertEqual(2);
+        expect(picked).assertEqual(`${words[1]}|`);
+        expect(typed).assertEqual(`${words[1]}2`);
+        expect(marked).assertEqual(`${words[1]}2${first}=`);
+        expect(email.text).assertEqual('ni2');
+        expect(latin.text).assertEqual('th2');
+      }));
+    // @Uat("PAN-70", "PAN-39", "PAN-42")
     it('theNumberPadStaysAcrossFieldsAndItsLockThroughHiding', 0, async () => harnessCase('BoardsHarness/theNumberPadStaysAcrossFieldsAndItsLockThroughHiding',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
@@ -435,6 +580,16 @@ export default function boardsHarnessTest() {
           h.hide();
           h.acts.shownAgain();
         };
+        // the symbols over the letters, done with, are not what the emoji on the pad was opened over
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        taps(h, ['numbers']);
+        h.acts.openPanel('Emoji');
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        const overEmoji = h.acts.board;
+        h.acts.showLayout('Text');
+        h.settle();
         taps(h, ['numbers']);
         goes();
         goes(inputMethodEngine.PATTERN_NUMBER);
@@ -454,6 +609,15 @@ export default function boardsHarnessTest() {
         h.acts.showLayout('Symbol');
         h.acts.closeSymbols();
         seen.push(h.acts.board + (Typing.numbers.locked() ? '+' : ''));
+        // the symbols asked for again over themselves, and over the emoji opened there
+        h.acts.showLayout('Symbol');
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        seen.push(h.acts.board);
+        h.acts.openPanel('Emoji');
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        seen.push(h.acts.board);
         goes(inputMethodEngine.PATTERN_TEXT, 'another.app');
         const locked = seen.splice(0).join(' ');
         taps(h, ['numbers']);
@@ -470,12 +634,36 @@ export default function boardsHarnessTest() {
         h.settle();
         const quick = h.acts.board + (Typing.numbers.locked() ? '+' : '');
         h.close();
+        expect(overEmoji).assertEqual('Number');
         expect(quick).assertEqual('Text');
         expect(kept).assertEqual('Number Number Number Text Text');
         expect(locks).assertEqual('Number+');
-        expect(locked).assertEqual('Number+ Text+ Number+ Number+ Text');
+        expect(locked).assertEqual('Number+ Text+ Number+ Number+ Number Number Text');
         expect(unlocked).assertEqual('Number');
         expect(seen.join()).assertEqual('Text');
+      }));
+
+    // @Uat("PAN-39")
+    it('theNumberPadStaysWhereTheNextKeyHidesTheKeyboardForAMoment', 0, async () => harnessCase('BoardsHarness/theNumberPadStaysWhereTheNextKeyHidesTheKeyboardForAMoment',
+      async () => {
+        const NEXT = inputMethodEngine.ENTER_KEY_TYPE_NEXT;
+        const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, NEXT));
+        let n = 0;
+        // as an app's →| was seen to: the panel hidden, the next field's start, the panel shown
+        const next = (ms: number, pattern: number = inputMethodEngine.PATTERN_TEXT): string => {
+          taps(h, ['enter']);
+          h.hide();
+          h.clock.advance(ms);
+          h.switchField(new FakeField(pattern, NEXT, `${++n}`));
+          h.acts.shownAgain();
+          return h.acts.board;
+        };
+        taps(h, ['numbers']);
+        const kept = [next(20), next(20, inputMethodEngine.PATTERN_NUMBER), next(20), next(20)].join(' ');
+        const later = next(2000);
+        h.close();
+        expect(kept).assertEqual('Number Number Number Number');
+        expect(later).assertEqual('Text');
       }));
   });
 }

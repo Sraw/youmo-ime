@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -57,6 +58,7 @@ class ContextAfterEmptyingTest {
     }
 
     @Test
+    @Uat("PY-426")
     fun allSelectedAndDeleted() {
         typed()
         h.field.selectAll()
@@ -67,6 +69,7 @@ class ContextAfterEmptyingTest {
     }
 
     @Test
+    @Uat("PY-426")
     fun allSelectedAndCut() {
         typed()
         h.service.performContextMenuAction(android.R.id.selectAll)
@@ -76,6 +79,7 @@ class ContextAfterEmptyingTest {
     }
 
     @Test
+    @Uat("PY-426")
     fun clearedByASwipe() {
         prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/q", up = true, SwipeSlot.Command(KeyCommand.Clear)).serialize())
         typed()

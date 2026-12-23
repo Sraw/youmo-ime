@@ -46,7 +46,7 @@ jobs:
   core:
     name: Core, tools and static analysis
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
@@ -142,6 +142,16 @@ jobs:
         if: success() || failure()
         working-directory: ios/tools
         run: python3 -m unittest test_release
+
+      # the facts the group's bot answers from
+      - name: Run knowledge bundle tests
+        if: success() || failure()
+        run: python3 docs/kb/tools/test_kb.py
+
+      # what the HarmonyOS release's checks refuse
+      - name: Run HarmonyOS release tool tests
+        if: success() || failure()
+        run: python3 harmony/tools/test_release.py
 
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
@@ -372,7 +382,8 @@ jobs:
       - name: Run app unit tests (SDK ${{ matrix.sdk }})
         env:
           BUILD_ABI: x86_64
-        run: ./gradlew --build-cache ${{ matrix.run }}
+        # 4 GB: with gradle.properties' 2 the app's and Google Play's Kotlin, compiled at the same time in the daemon, ran out
+        run: ./gradlew --build-cache "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000" ${{ matrix.run }}
 
       - name: Upload heap dumps
         if: failure()

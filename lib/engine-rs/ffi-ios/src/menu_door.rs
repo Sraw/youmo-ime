@@ -136,14 +136,19 @@ pub fn filter_bar_height(row: i32) -> i32 {
 /// What that bar filters [im]'s candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone.
 #[uniffi::export]
 pub fn filter_bar(im: String) -> i32 {
-    expanded_layout::FilterBar::of(&im).code()
+    crate::panics::calm(|| 0, || expanded_layout::FilterBar::of(&im).code())
 }
 
 /// How many of [columns] each expanded candidate takes, one after another; [ems]: each one's width in its text's size.
 #[uniffi::export]
 pub fn expanded_spans(columns: u32, ems: Vec<f32>) -> Vec<u32> {
-    let mut spans = Spans { columns: columns.max(1) as usize, at: 0, row: 0 };
-    (0..ems.len()).map(|i| spans.next(ems[i], ems.get(i + 1).copied()) as u32).collect()
+    crate::panics::calm(
+        || vec![1; ems.len()],
+        || {
+            let mut spans = Spans { columns: columns.max(1) as usize, at: 0, row: 0 };
+            (0..ems.len()).map(|i| spans.next(ems[i], ems.get(i + 1).copied()) as u32).collect()
+        },
+    )
 }
 
 #[cfg(test)]

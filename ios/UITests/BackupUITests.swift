@@ -30,6 +30,7 @@ extension TypingUITests {
     }
 
     /// A backup made, the phone wiped, the backup restored, the restore undone.
+    // @Uat("PR-10", "PR-77", "PR-83")
     func testBackup() {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).youmobackup")
         launch(["-testBackup", file.path])

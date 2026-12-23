@@ -315,3 +315,40 @@ def en43(d):
     check(t2 == "the. ", f"再按空格后框里「{t2}」")
     check(t3 == "the. the,", f"接逗号后框里「{t3}」")
     return f"「{t1}」联想 {offered[:3]}「{t2}」「{t3}」"
+
+
+@case("EN-60", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的英文词库页",
+      covers="EN-04")
+def en60(d):
+    d.type("teh ")
+    d.expect_field("the ")
+    d.press("backspace")
+    d.expect_field("teh")
+    d.type(" ")
+    d.type("teh ")
+    d.expect_field("teh teh ")
+    # the page asks for the list, and the keyboard answers at its next field
+    d.app_page("words-english")
+    d.back_to_field()
+    d.app_page("words-english")
+    time.sleep(1)
+    layout = d.hdc.layout()
+    texts = [t for t in uat._layout_texts(layout) if t]
+    at = next((k.rsplit("-", 1)[1] for k in uat._layout_nodes(layout, "english-restore-")), None)
+    check("teh" in texts and at is not None, f"英文词库里没有不再自动改的「teh」：{texts}")
+    said = [t for t in texts if "不再自动改" in (t or "") or "不自动改" in (t or "")]
+    d.shot("full", "英文词库：teh 标着不再自动改")
+    d._tap_node(f"english-restore-{at}")
+    time.sleep(1)
+    d.back_to_field()
+    d.clear()
+    # the keyboard may have come up on its first input method
+    d.type("teh")
+    if d.cands()[:1] != ["the"]:
+        d.clear()
+        d.press("lang", after=0.5)
+        d.type("teh")
+    d.type(" ")
+    t = d.expect_field("the ")
+    check(said, "「teh」没标着不再自动改")
+    return f"退格恢复原样、以后不改（{said[0]}）；恢复后又改成「{t}」"

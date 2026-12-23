@@ -3,13 +3,12 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { util } from '@kit.ArkTS';
 import { checkCommonWord, commonWords, Engine, formatCommonWords } from 'libyoumo_ohos.so';
 import { commonWordsImported, withEngine } from '../common/AppEngine';
 import {
   COMMON_WORDS, commonEdited, commonEntry, commonExportName, commonImportSaid, CommonItem, commonKeys, CommonMade, commonProblem
 } from '../common/CommonWords';
-import { saveBytes } from '../common/Files';
+import { saveBytes, utf8 } from '../common/Files';
 import { ListSaves } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -176,7 +175,7 @@ struct CommonWordsPage {
   private async exportFile(): Promise<void> {
     try {
       // as the list is now: it may change while the picker is up
-      const bytes = new util.TextEncoder().encodeInto(formatCommonWords(this.list.slice(), this.file));
+      const bytes = utf8(formatCommonWords(this.list.slice(), this.file));
       const uris = await new picker.DocumentViewPicker(this.context()).save({ newFileNames: [commonExportName(new Date())] });
       if (uris.length === 0) {
         return;

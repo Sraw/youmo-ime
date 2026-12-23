@@ -17,6 +17,7 @@ use crate::learn::record::{Commit, Row};
 use crate::reading::{ReadingTable, ToneMark};
 use crate::session::{Context, Snapshot};
 use crate::text::{Text, code_point_count, code_points, is_letter_or_digit, is_whitespace, lossy, take_last};
+use crate::user::Entry;
 use crate::user::imports::word_text;
 use crate::voice::edits::{Ask, Mine, Reply, Takes, VoiceEdits, Words};
 use crate::voice::homophones::{self, ADDED_BONUS, ALWAYS, Dictionary, Span, VoiceHomophones, char_readings, reading};
@@ -296,11 +297,22 @@ struct Held {
 pub struct VoiceGlue {
     pub edits: VoiceEdits,
     held: Held,
+    // what the word last remembered took the place of, for its undo
+    replaced: Option<Replaced>,
+}
+
+struct Replaced {
+    by: Text,
+    text: Text,
+    // on the list of added words where it was taken off it
+    places: Vec<(usize, Entry)>,
+    always: bool,
 }
 
 impl Default for VoiceGlue {
     fn default() -> Self {
-        VoiceGlue { edits: VoiceEdits::new(Simplifier::none()), held: Held { field_learns: true, ..Held::default() } }
+        let held = Held { field_learns: true, ..Held::default() };
+        VoiceGlue { edits: VoiceEdits::new(Simplifier::none()), held, replaced: None }
     }
 }
 
@@ -627,25 +639,35 @@ impl<'d> Engines<'d> {
             if ask.always && !lexicon.set_voice_always(&word, true) && !lexicon.voice_always().contains(&word) {
                 return false;
             }
-            if let Some(r) = &ask.replaces {
+            self.voice.replaced = ask.replaces.as_ref().map(|r| {
+                let mut old = Replaced { by: ask.word.clone(), text: r.clone(), places: Vec::new(), always: false };
                 if self.voice.edits.added_here(r) {
+                    old.places = lexicon.added_places(&[], std::slice::from_ref(r));
+                    old.always = lexicon.voice_always().contains(&lossy(r));
                     lexicon.un_add(r);
                 } else {
-                    lexicon.set_voice_always(&lossy(r), false);
+                    old.always = lexicon.set_voice_always(&lossy(r), false);
                 }
-            }
+                old
+            });
         }
         self.voice.edits.remembered(ask);
         true
     }
 
     /// `voiceForget`: 撤销 of [Engines::voice_remember]: off the added words, nothing forgotten; one added before the
-    /// ask stays, no longer always put in.
+    /// ask stays, no longer always put in; the one it took the place of is as it was.
     pub fn voice_forget(&mut self, ask: &Ask) {
         self.voice.edits.forgot(&ask.word);
         let mut lexicon = self.parts.lexicon.borrow_mut();
         if ask.always {
             lexicon.set_voice_always(&lossy(&ask.word), false);
+        }
+        if let Some(old) = self.voice.replaced.take_if(|r| r.by == ask.word) {
+            lexicon.re_add(&old.places);
+            if old.always {
+                lexicon.set_voice_always(&lossy(&old.text), true);
+            }
         }
         if ask.added {
             return;

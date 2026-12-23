@@ -86,7 +86,9 @@ final class ThemeSoundsTests: XCTestCase {
     func testShortOfMemoryTheKindsAloneUntilTheNextField() throws {
         let (letter, own) = (try wav("letter.wav"), try wav("a.wav"))
         let gate = DispatchSemaphore(value: 0)
+        var reads = 0
         use(Theme()) { [self] in
+            reads += 1
             gate.wait()
             return [file("letter", letter), file("keys", own)]
         }
@@ -111,19 +113,22 @@ final class ThemeSoundsTests: XCTestCase {
         sounds.load()
         settle()
         XCTAssertEqual(sounds.has(own), true)
+        XCTAssertEqual(reads, 3)
     }
 
     func testAFileLongUnplayedKeepsAPlayer() throws {
-        let files = try (0..<20).map { try wav("\($0).wav") }
-        use(Theme()) { [self] in files.map { file("keys", $0) } }
-        sounds.load()
-        wait("loaded") { self.sounds.has(files[19]) == true }
-        // the theme deleted while it is drawn
-        try files.forEach { try FileManager.default.removeItem(atPath: $0) }
-        for f in files {
-            _ = sounds.play(f, volume: 0)
-            settle()
+        for deleted in [true, false] {
+            let files = try (0..<20).map { try wav("\(deleted)\($0).wav") }
+            use(Theme()) { [self] in files.map { file("keys", $0) } }
+            sounds.load()
+            wait("loaded") { self.sounds.has(files[19]) == true }
+            // the theme deleted while it is drawn
+            if deleted { try files.forEach { try FileManager.default.removeItem(atPath: $0) } }
+            for f in files {
+                _ = sounds.play(f, volume: 0)
+                settle()
+            }
+            XCTAssertTrue(files.allSatisfy { sounds.has($0) == true }, "deleted: \(deleted)")
         }
-        XCTAssertTrue(files.allSatisfy { sounds.has($0) == true })
     }
 }

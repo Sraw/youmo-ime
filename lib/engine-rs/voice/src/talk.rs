@@ -14,6 +14,7 @@ use crate::numbers::{self, Kind};
 use crate::spaces;
 use crate::text;
 use crate::writing::VoiceWriting;
+use std::sync::Arc;
 
 // what a number is said in, but its 万, 亿, 点 and 分之, which stay or are matched as characters
 const SAID_DIGITS: &str = "零〇一二两三四五六七八九十百千幺";
@@ -37,7 +38,7 @@ pub struct Step {
 #[derive(Clone, Debug)]
 pub struct VoiceTalk {
     as_it_goes: bool,
-    writing: VoiceWriting,
+    writing: Arc<VoiceWriting>,
     // the start of the heard text (before the clean-up) typed, or taken by the app, so far
     typed: Text,
     last: Text,
@@ -56,7 +57,7 @@ impl VoiceTalk {
     pub fn new(as_it_goes: bool, writing: VoiceWriting) -> Self {
         VoiceTalk {
             as_it_goes,
-            writing,
+            writing: Arc::new(writing),
             typed: Text::new(),
             last: Text::new(),
             last_raw: false,

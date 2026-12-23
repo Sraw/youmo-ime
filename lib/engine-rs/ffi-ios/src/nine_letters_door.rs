@@ -1,6 +1,7 @@
 //! 九键's 按键字母 page (Android's NineKeyLettersFragment): the `t9_letters` setting as each key's letters, edited,
 //! and the letters on no key, by the engine's `NineKeyLetters`.
 
+use crate::panics::calm;
 use youmo_engine::pinyin::NineKeyLetters;
 
 // 2–9, Android's `serialize`: as many keys, comma-separated
@@ -22,7 +23,7 @@ fn kept(l: &NineKeyLetters) -> String {
 /// The letters of 2–9 as `t9_letters` [text] has them; anything not eight keys as on a phone.
 #[uniffi::export]
 pub fn nine_letters(text: String) -> Vec<String> {
-    keys(&read(&text))
+    calm(Vec::new, || keys(&read(&text)))
 }
 
 /// A phone's letters of 2–9.

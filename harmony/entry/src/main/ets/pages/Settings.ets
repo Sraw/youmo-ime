@@ -33,7 +33,7 @@ import {
   Settings, SettingsStore, ThemeChoice, SOUND, SPACE_MOVES, STROKE_LIFT, STROKE_LIFTS, STROKE_PLAIN_KEYS, SWIPE_GUARD_TYPING, SWIPE_WAYS, USE_HABITS,
   MULTI_TAPS, T9_ENGLISH, T9_ENGLISH_TYPINGS, T9_MULTI_TAP, AUTO_PAIRS, DOUBLE_SPACE, DOUBLE_SPACES,
   LETTER_CASE, LETTER_CASES, POPUP_ON_KEY_PRESS,
-  Writer, DISABLED
+  NO_SHARED_DATA, Writer, DISABLED
 } from '../common/Settings';
 import { BUZZ_KEYS, BUZZ_LEVELS, BUZZ_NAMES, FOLLOW_THEME, KEY_SOUND_SOURCE, SOUND_VOLUME } from '../common/FxSettings';
 import { AUTO_BACKUP } from '../common/KeptBackups';
@@ -793,7 +793,7 @@ struct SettingsPage {
   @Builder
   page() {
     if (this.store !== undefined && !this.store.shared) {
-      Text('键盘读不到这里的设置：这个版本没有和键盘共用的数据目录。请从应用市场重新安装幽默输入法。')
+      Text(NO_SHARED_DATA)
         .attributeModifier(HINT)
         .margin({ top: 8 })
         .id('settings-no-group')
@@ -946,7 +946,7 @@ struct SettingsPage {
       if (this.s.drawing === DRAWS_STROKES) {
         pickRow({
           title: '笔画筛选灵敏度',
-          summary: '手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项',
+          summary: '手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项。不适用：笔画。',
           choices: STROKE_LIFTS, value: this.s.strokeLift, said: '', id: 'settings-stroke-lift', offered: true, wide: this.long(STROKE_LIFTS),
           pick: (i: number) => this.put(STROKE_LIFT, STROKE_LIFTS[i][0])
         })

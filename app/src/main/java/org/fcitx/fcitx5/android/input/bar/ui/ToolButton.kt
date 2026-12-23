@@ -125,6 +125,16 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         setOn(on ?: false, checkable)
     }
 
+    /** Its fill and its press no taller, in the middle: the toolbar over the empty code row too is taller than its buttons are drawn. */
+    var backgroundMaxPx = Int.MAX_VALUE
+
+    private inner class Fill : StateListDrawable() {
+        override fun setBounds(left: Int, top: Int, right: Int, bottom: Int) {
+            val over = (bottom - top - backgroundMaxPx).coerceAtLeast(0)
+            super.setBounds(left, top + over / 2, right, bottom - (over - over / 2))
+        }
+    }
+
     private fun chipShape(@ColorInt color: Int): Drawable = LayerDrawable(arrayOf(GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(CHIP_RADIUS_DP).toFloat()
@@ -163,7 +173,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         val fill = if (on) look.onFill else look.fill
         if (look.radius == null && fill == null) return pressHighlight(look.pressed.value)
         fun shape(color: Argb): Drawable = look.radius?.let { SceneBar.shape(context, it, color) } ?: Circle(color.value)
-        return StateListDrawable().apply {
+        return Fill().apply {
             addState(intArrayOf(android.R.attr.state_pressed), LayerDrawable(listOfNotNull(fill?.let(::shape), shape(look.pressed)).toTypedArray()))
             addState(intArrayOf(), fill?.let(::shape) ?: ColorDrawable(Color.TRANSPARENT))
         }
@@ -338,7 +348,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     // the ripple's spread is animation too: off with 移除动画 as with 禁用动画
     private fun pressHighlight(@ColorInt color: Int): Drawable = if (!RustMotion.animates(motionSettings())) {
-        circlePressHighlightDrawable(color)
+        Fill().apply { addState(intArrayOf(android.R.attr.state_pressed), circlePressHighlightDrawable(color)) }
     } else {
         borderlessRippleDrawable(color, dp(20))
     }

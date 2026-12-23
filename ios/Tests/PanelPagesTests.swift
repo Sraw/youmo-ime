@@ -48,6 +48,31 @@ final class PanelPagesTests: XCTestCase {
         XCTAssertEqual(try phrases.list().off, ["latex.mb"])
     }
 
+    /// A file of 0.5.x: Chinese after a keyword is its note; one all Chinese has none, is said and listed till given one.
+    // @Uat("QU-27")
+    func testOldKeywordsInChinese() throws {
+        let host = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: host) }
+        let phrases = QuickPhrases(host: host.path)
+        let old = "#wz百度 www.baidu.com\n#wz新浪 www.sina.com.cn\n地址 北京市海淀区\n"
+        let said = PhraseWords.imported(try phrases.importFile(bytes: Data(old.utf8)))
+        XCTAssertTrue(said.hasPrefix("导入 3 条") && said.contains("其中 1 条没有英文关键词"), said)
+        var list = try phrases.list()
+        XCTAssertEqual(list.entries.map { [$0.key, $0.note, $0.content] },
+                       [["#wz", "百度", "www.baidu.com"], ["#wz", "新浪", "www.sina.com.cn"], ["", "地址", "北京市海淀区"]])
+        XCTAssertEqual(PhraseWords.keyless(list)?.hasPrefix("有 1 条原来的关键词是中文"), true)
+        let one = try XCTUnwrap(PhraseShelf.keyless.shows(list, "").first)
+        var given = one
+        given.key = "dz"
+        XCTAssertTrue(try phrases.put(old: one, phrase: given, now: 1))
+        list = try phrases.list()
+        XCTAssertEqual(list.entries.count, 3)
+        XCTAssertNil(PhraseWords.keyless(list))
+        XCTAssertEqual(PhraseShelf.keyless.kept(in: list), .all)
+        XCTAssertTrue(try String(contentsOf: host.appendingPathComponent("data/quickphrase.d/mine.mb"), encoding: .utf8)
+            .hasPrefix("#youmo-quickphrase-v2\n"))
+    }
+
     func testTheClipboardStaysOutOfBackupsAlsoInANewDirectory() throws {
         try keepingClipboard()
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

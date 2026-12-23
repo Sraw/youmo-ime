@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.daemon.HostDaemon
+import org.fcitx.fcitx5.android.data.clipboard.CLIPBOARD_DATABASE
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
@@ -25,6 +26,7 @@ import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
 import java.io.File
 import java.io.OutputStream
+import java.nio.file.Files
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -38,6 +40,23 @@ internal object Restores {
     // When: all of it (0: never), and 最近; a restore that leaves the clipboard alone has there what was added since
     private fun cleared(context: Context) = File(context.noBackupFilesDir, "clipboard-cleared")
     private fun toClear(context: Context) = File(context.noBackupFilesDir, "clipboard-to-clear")
+
+    // which file the clipboard was before the restore or undo under way: another in its place now, that one is held to come back
+    private fun clipboardWas(context: Context) = File(context.noBackupFilesDir, "clipboard-was")
+
+    private fun clipboardNow(context: Context): String? =
+        runCatching { Files.getAttribute(context.getDatabasePath(CLIPBOARD_DATABASE).toPath(), "unix:ino").toString() }.getOrNull()
+
+    /** Before a restore or an undo is committed. */
+    fun noteClipboard(context: Context) {
+        val now = clipboardNow(context)
+        if (now == null) clipboardWas(context).delete() else clipboardWas(context).writeText(now)
+    }
+
+    private fun clipboardReplaced(context: Context): Boolean {
+        val was = runCatching { clipboardWas(context).readText() }.getOrNull() ?: return false
+        return was != clipboardNow(context)
+    }
 
     private fun phone() = PhoneBackup(UserDataManager.appDirs)
 
@@ -59,6 +78,7 @@ internal object Restores {
     fun undoInfo(context: Context): BackupUndoInfo? = if (RestoreAtStart.mayHold(context)) phone().backups.undoInfo() else null
 
     fun undo(context: Context): BackupPending = phone().run {
+        noteClipboard(context)
         replacing(context) { settle(backups.undo(UUID.randomUUID().toString(), local())) }
     }
 
@@ -125,7 +145,8 @@ internal object Restores {
 
     fun clipboardCleared(context: Context, all: Boolean) {
         if (!RestoreAtStart.mayHold(context)) return
-        val now = System.currentTimeMillis()
+        // of a clipboard held aside all is older than this, whatever its clips' times say: they run ahead of a clock set back
+        val now = if (clipboardReplaced(context)) Long.MAX_VALUE else System.currentTimeMillis()
         if (RestoreAtStart.committed(context)) cleared(context).run { writeText("${if (all) now else times(this).first} $now") }
         dropUndo(context)
     }

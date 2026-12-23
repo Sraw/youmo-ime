@@ -277,6 +277,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
                 timeClipboard()
             }
+            onStateChanged = { onToolbarShown?.invoke() }
             // none on the arrow: held it would buzz and show nothing
             onMenuKeyMore = { more ->
                 menuButton.setOnLongClickListener(
@@ -417,7 +418,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             titleUi.removeExtension()
         }
         view.displayedChild = index
+        onToolbarShown?.invoke()
     }
+
+    /** The toolbar, open or not, with what is said on its line; no suggestion or numbers over it. */
+    val toolbarShown: Boolean get() = view.currentView === idleUi.root && idleUi.bare
+
+    /** [toolbarShown] may have changed. */
+    var onToolbarShown: (() -> Unit)? = null
 
     fun shownButton(button: ToolbarButton): View? = idleUi.madeButton(button)?.takeIf {
         view.currentView === idleUi.root && idleUi.onScreen(button) && it.isShown
@@ -811,12 +819,12 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         inlineSuggestionsJob = imeScope.launch {
             launch {
                 idleUi.inlineSuggestionsBar.setPinnedView(
-                    pinned?.let { inflateInlineContentView(it) }
+                    pinned?.let { it.inflated(context, suggestionSize, directExecutor) }
                 )
             }
             val views = scrollable.map { s ->
                 async {
-                    inflateInlineContentView(s)
+                    s.inflated(context, suggestionSize, directExecutor)
                 }
             }.awaitAll()
             idleUi.inlineSuggestionsBar.setScrollableViews(views)
@@ -824,16 +832,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         idle.inlineSuggestions(present = true)
         evalIdleUiState()
         return true
-    }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    private suspend fun inflateInlineContentView(suggestion: InlineSuggestion): InlineContentView? {
-        return suspendCancellableCoroutine { c ->
-            // callback view might be null
-            suggestion.inflate(context, suggestionSize, directExecutor) { v ->
-                c.resume(v)
-            }
-        }
     }
 
     companion object {
@@ -889,3 +887,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 private fun tonesDrawn(prefs: AppPrefs, im: String) =
     EngineState.filter.value.typing && prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
         prefs.internal.expandedFilterKind.getValue() == AppPrefs.FILTER_TONE && InputMethodCatalog.filtersByStrokes(im)
+
+@RequiresApi(Build.VERSION_CODES.R)
+private suspend fun InlineSuggestion.inflated(context: Context, size: Size, executor: Executor): InlineContentView? =
+    suspendCancellableCoroutine { c ->
+        // callback view might be null
+        inflate(context, size, executor) { v -> c.resume(v) }
+    }

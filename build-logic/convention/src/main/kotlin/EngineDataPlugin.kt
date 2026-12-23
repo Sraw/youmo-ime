@@ -72,7 +72,7 @@ class EngineDataPlugin : Plugin<Project> {
             "engine-data/$LM_RELEASE-lm.tar.zst",
         )
         private const val LM_FILE = "lm.arpa"
-        const val WORDS_TASK = "downloadEngineWords"
+        private const val WORDS_TASK = "downloadEngineWords"
         // the curated new words (lexicon/add.tsv) packed for that model: a layer of pinyin.data
         private const val WORDS_RELEASE = "words-202612"
         private val WORDS = Download(

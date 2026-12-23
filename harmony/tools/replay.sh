@@ -22,7 +22,7 @@ export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
 version="$(sed -n 's/^text\.version=//p' "$repo/app/packs.properties")"
 pack="${HARMONY_TEXT_PACK:-$repo/app/build/packs/youmo-text-v$version.youmopack}"
 [ -f "$pack" ] || { echo "no text pack at $pack: set HARMONY_TEXT_PACK" >&2; exit 1; }
-# the harness's cases run here too: without one in the HAP each waits 20 s for its engine, then fails
+# the harness's cases run here too: without one each waits 20 s for its engine, then fails
 export TEXT_PACK="${TEXT_PACK:-$pack}"
 # the test library from here on (hvigorfile.ts lets a HAP take it only so), the app's again however this ends
 export YOUMO_OHOS_FEATURES=replay
@@ -34,7 +34,12 @@ trap 'exit 130' INT TERM
 (cd "$here/.." && "$deveco/tools/hvigor/bin/hvigorw" --mode module -p module=entry@ohosTest -p isOhosTest=true \
   -p product=default -p buildMode=test assembleHap --no-daemon)
 out="$here/../entry/build/default/outputs"
+# the text pack, installed with the app
+pack_hsp="$here/../textpack/build/default/outputs/default/textpack-default-signed.hsp"
+[ -f "$pack_hsp" ] || { echo "no text pack beside the HAP: build with TEXT_PACK" >&2; exit 1; }
 $hdc install -r "$out/default/entry-default-signed.hap" "$out/ohosTest/entry-ohosTest-signed.hap"
+# after them: a module does not go on an app of another version
+$hdc install -r "$pack_hsp"
 # the app's el2 directory comes with its first start; hdc file send -b writes into a debug app's sandbox
 $hdc shell aa start -a EntryAbility -b $bundle
 stage="$(mktemp -d)"

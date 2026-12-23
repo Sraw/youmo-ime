@@ -162,6 +162,136 @@ final class LooksHarnessTests: HarnessCase {
         XCTAssertTrue(floating.keyboard.contains(floating.code), "\(floating.code) out of \(floating.keyboard)")
     }
 
+    /// Nothing typed, the toolbar is on the candidates' line, or with 工具栏占满编码行 on in the middle of the code's too;
+    /// ⌄ is beside the candidates and the bar as tall either way.
+    // @Uat("ST-574")
+    func testTheToolbarFillsTheEmptyCodeRowWhereAsked() throws {
+        let rows = ["Floating", "Embedded"].flatMap { row in [false, true].map { (row, $0) } }
+        try eachRow(rows) { row, fills in
+            let said = "\(row) \(fills)"
+            try launch(options: "code_row_style=\(row),toolbar_fills_code_row=\(fills)")
+            let shown = try XCTUnwrap(bar), whole = h.frame(of: shown)
+            let middle = whole.midY + (fills ? 0 : shown.codeHeight / 2)
+            let icon = { (id: String) in
+                self.h.frame(of: try XCTUnwrap((self.view(id) as? UIButton)?.imageView, "\(said) \(id)")).midY
+            }
+            for id in ["bar-menu", "bar-hide"] { XCTAssertEqual(try icon(id), middle, accuracy: 0.5, "\(said) \(id)") }
+            let menu = try XCTUnwrap(view("bar-menu"))
+            let over = CGPoint(x: menu.convert(menu.bounds, to: shown).midX, y: 2)
+            XCTAssertTrue(shown.hitTest(over, with: nil) === menu, "\(said): over the icon is the button's too")
+            step("fills-\(row)-\(fills)-idle")
+            app.buttons["bar-menu"].tap()
+            h.settle()
+            step("fills-\(row)-\(fills)-open")
+            app.buttons["bar-menu"].tap()
+            typed("nihao")
+            XCTAssertNil(menu.window, said)
+            XCTAssertEqual(h.frame(of: shown), whole, said)
+            XCTAssertEqual(try icon("expand"), h.frame(of: try XCTUnwrap(view("cand-0"))).midY, accuracy: 1, said)
+            step("fills-\(row)-\(fills)-typing")
+            for _ in 0..<5 { app.buttons["key-backspace"].tap() }
+            XCTAssertTrue(h.until(5) { self.view("bar-menu")?.window != nil }, said)
+            h.settle()
+            XCTAssertEqual(try icon("bar-menu"), middle, accuracy: 0.5, said)
+        }
+    }
+
+    /// What the idle bar offers over its buttons, and predictions in their place, are on the candidates' line, 工具栏占满编码行
+    /// on or not; the empty code row over an offer is its to tap, and no swipe that opens the toolbar begins there. The
+    /// suggestions beside the folded toolbar go where its buttons do. Put away, the buttons are where the switch has them.
+    // @Uat("ST-574")
+    func testWhatStandsForTheToolbarStaysOnTheCandidatesLine() throws {
+        let rows = [("sum", "calculation"), ("covering", "address-0"), ("beside", "address-0"), ("predictions", "cand-0")]
+            .flatMap { row in [false, true].map { (row.0, row.1, $0) } }
+        try eachRow(rows) { what, id, fills in
+            try harness()
+            let options = "toolbar_fills_code_row=\(fills)"
+            if id == "address-0" {
+                try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", options: options, key: "key-y")
+            } else {
+                try launch(options: options)
+            }
+            if what == "covering" {
+                h.hide()
+                h.settings.set("cursor_move,|,emoji,clipboard,hide", forKey: ToolbarWorks.key)
+                h.settings.set(false, forKey: ToolbarWorks.expandKey)
+                h.settings.set(true, forKey: ToolbarWorks.evenKey)
+                h.show()
+            }
+            if what == "beside", app.buttons["bar-menu"].label == "隐藏工具栏" { app.buttons["bar-menu"].tap() }
+            if what == "sum" {
+                h.otherField(text: "3+")
+                app.buttons["key-numbers"].tap()
+                app.buttons["key-3"].tap()
+            }
+            if what == "predictions" {
+                typed("nihao")
+                app.buttons["key-space"].tap()
+                XCTAssertTrue(app.buttons["drop-predictions"].waitForExistence(timeout: 5), app.debugDescription)
+            }
+            XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 5), app.debugDescription)
+            h.settle()
+            let shown = try XCTUnwrap(bar), whole = h.frame(of: shown)
+            let line = whole.midY + shown.codeHeight / 2, buttons = fills ? whole.midY : line
+            let icon = { self.h.frame(of: try XCTUnwrap((self.view("bar-hide") as? UIButton)?.imageView)).midY }
+            let offer = try XCTUnwrap(view(id))
+            XCTAssertEqual(h.frame(of: offer).midY, what == "beside" ? buttons : line, accuracy: 1, "the offer")
+            if what != "predictions" {
+                XCTAssertEqual(try icon(), what == "beside" ? buttons : line, accuracy: 0.5, "the button beside it")
+                let over = CGPoint(x: offer.convert(offer.bounds, to: shown).midX, y: 2)
+                XCTAssertTrue(shown.hitTest(over, with: nil) === offer, "over the offer: \(String(describing: shown.hitTest(over, with: nil)))")
+            }
+            if id == "address-0" {
+                let toolbar = try XCTUnwrap(view("toolbar") as? Toolbar)
+                XCTAssertFalse(try begins(toolbar, at: offer.convert(offer.bounds, to: toolbar).midX), "a swipe over the suggestions")
+                let end = try XCTUnwrap(view("bar-hide"))
+                XCTAssertTrue(try begins(toolbar, at: end.convert(end.bounds, to: toolbar).midX), "a swipe over the buttons")
+            }
+            app.buttons[what == "predictions" ? "drop-predictions" : "bar-menu"].tap()
+            XCTAssertTrue(h.until(5) { !self.app.buttons[id].exists && self.view("bar-hide")?.window != nil }, app.debugDescription)
+            h.settle()
+            XCTAssertEqual(try icon(), buttons, accuracy: 0.5, "put away")
+        }
+    }
+
+    /// A sideways pan with its finger 2 pt under the toolbar's top: whether the toolbar's swipe begins.
+    private func begins(_ toolbar: Toolbar, at x: CGFloat) throws -> Bool {
+        let pan = try XCTUnwrap(toolbar.gestureRecognizers?.first { $0 is UIPanGestureRecognizer })
+        object_setClass(pan, PanAt.self)
+        PanAt.at = CGPoint(x: x, y: 2)
+        return toolbar.gestureRecognizerShouldBegin(pan)
+    }
+
+    /// A pet in the bar is level with the toolbar's icons, 工具栏占满编码行 on or not, with ⌄ and the candidates while
+    /// something is typed.
+    // @Uat("ST-574")
+    func testAPetInTheBarIsLevelWithWhatIsBesideIt() throws {
+        let rows = ["fx-above", "fx-bar"].flatMap { theme in [false, true].map { (theme, $0) } }
+        try eachRow(rows) { theme, fills in
+            try harness()
+            try launch(["-testTheme", theme], options: "keyboard_motion=true,disable_animation=false,toolbar_fills_code_row=\(fills)")
+            XCTAssertTrue(h.until { self.view("pet") != nil }, app.debugDescription)
+            h.settle()
+            func found(_ v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(found).first }
+            let root = try XCTUnwrap(self.h.controller.view), bar = try XCTUnwrap(found(root))
+            let level = { (id: String) in
+                let pet = self.h.frame(of: try XCTUnwrap(self.view("pet"))), beside = try XCTUnwrap(self.view(id))
+                let middle = self.h.frame(of: ((beside as? UIButton)?.imageView as UIView?) ?? beside).midY
+                XCTAssertEqual(pet.midY, middle, accuracy: 1, "beside \(id)")
+                let line = bar.level
+                XCTAssertLessThanOrEqual(pet.height, line.height - 3.5, "beside \(id)")
+            }
+            try level("bar-hide")
+            typed("nihao")
+            h.settle()
+            try level("expand")
+            for _ in 0..<5 { app.buttons["key-backspace"].tap() }
+            XCTAssertTrue(h.until(5) { self.view("bar-hide")?.window != nil })
+            h.settle()
+            try level("bar-hide")
+        }
+    }
+
     private func rows() throws -> (code: CGRect, first: CGRect, keyboard: CGRect) {
         let code = try XCTUnwrap(view("preedit")), first = try XCTUnwrap(view("cand-0"))
         let root = try XCTUnwrap(h.controller.view)
@@ -181,4 +311,11 @@ final class LooksHarnessTests: HarnessCase {
         XCTAssertTrue(h.until(5) { keys.sceneTheme?.dark == false }, "not light again")
         XCTAssertEqual(String(describing: keys.scene?.base), light)
     }
+}
+
+/// A pan as it begins at [at], moved sideways.
+private final class PanAt: UIPanGestureRecognizer {
+    static var at = CGPoint.zero
+    override func location(in view: UIView?) -> CGPoint { Self.at }
+    override func translation(in view: UIView?) -> CGPoint { CGPoint(x: 40, y: 0) }
 }

@@ -1466,7 +1466,7 @@ fn a_space_after_another_reading_tapped_is_the_users_own() {
 // @Uat("TBL-120")
 #[test]
 fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
-    let mut w = World::new();
+    let mut w = World::of(pinyin().word("高", -4.5, "gao"));
     w.put_table(
         "zrm.data",
         table("abcdefghijklmnopqrstuvwxyz", 4, &[], &[("hc", "毫"), ("hco", "号"), ("nihk", "你")]),
@@ -1478,6 +1478,13 @@ fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
         e.press(ZIRANMA, event::CHAR, LOOKUP);
         let s = e.glided(ZIRANMA, "hao");
         assert!(text(&s.preedit).ends_with("hao") && listed(&s)[0] == "好", "{:?} {:?}", text(&s.preedit), listed(&s));
+        // another of the glide's is under pinyin's keys, no code of the table's to block it under
+        let at = e.at(ZIRANMA, "高");
+        let LearningResult::Menu(menu) = e.act(ZIRANMA, CandidateAct::Menu, at, "高") else { panic!() };
+        assert!(!menu.items.contains(&MenuItem::Block), "{:?}", menu.items);
+        e.press(ZIRANMA, event::BLOCK, at);
+        assert!(items(e, Listed::TableBlocks).is_empty());
+        assert_eq!(e.words(UserWordKind::Blocked), [""; 0]);
         assert_eq!(e.pick(ZIRANMA, "好"), "好");
         e.press(ZIRANMA, event::CHAR, LOOKUP);
     });

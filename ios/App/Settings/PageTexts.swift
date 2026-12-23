@@ -80,6 +80,7 @@ extension SettingTexts {
                 // nothing is drawn above an iOS keyboard, nor typed into the field meanwhile: the row is thin or a little less so
                 SettingItem(id: "code_row_style", title: "编码行", summary: "候选栏上沿那一行拼音有多高",
                             look: .plain(names: [("Floating", "矮一点"), ("Embedded", "高一点")])),
+                SettingItem(id: "toolbar_fills_code_row", title: "工具栏占满编码行", summary: "不打字时，工具栏用上编码行空着的地方，图标上下居中"),
                 SettingItem(id: "candidate_text_size", title: "候选字号"),
                 SettingItem(id: "candidate_bar_count", title: "候选栏最多显示几个词", look: .plain(names: [
                     ("Auto", "自动"), ("Three", "3 个"), ("Four", "4 个"), ("Five", "5 个"), ("Six", "6 个"), ("Seven", "7 个"),

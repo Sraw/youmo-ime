@@ -20,7 +20,7 @@ class NineKeysHostUatTest {
     }
 
     @Test
-    @Uat("T9-18", "T9-22")
+    @Uat("T9-18", "T9-22", "T9-23")
     fun theNumberPadsDigitsAreTypedOrPick() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
         keypad("23")
         expectText("23")
@@ -36,7 +36,7 @@ class NineKeysHostUatTest {
     }
 
     @Test
-    @Uat("T9-22")
+    @Uat("T9-22", "T9-23")
     fun aSwipedDigitPicksItsCandidate() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
         pinyinNine("64")
         val second = candidates[1]
@@ -46,11 +46,10 @@ class NineKeysHostUatTest {
     }
 
     @Test
-    @Uat("T9-23")
     fun resetPutsTheFirstCandidateIn() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
         pinyinNine("64")
         val first = candidates.first()
-        // a long-pressed digit's commitOverEngine starts so: what is typed resolved, then fcitx's reset
+        // what 符, a long press's letter and .com start with: what is typed resolved, then the engine's reset
         assertEquals(PendingInputPolicy.Resolution.SelectFirstCandidate, commitAndReset())
         pause()
         expectText(first)

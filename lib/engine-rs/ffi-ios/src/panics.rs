@@ -1,7 +1,7 @@
 //! Panics in the doors Swift calls without `throws`: UniFFI turns one into a trap there, which ends the keyboard and
-//! leaves the user on the system's. Caught in the doors of the field, the fingers, the letter keyboards, 清除 and two quick
-//! spaces, which a key or a touch goes through (`tests` calls each by name), counted, kept for Swift's log, and answered
-//! "nothing happened", so the key is dropped as on Android.
+//! leaves the user on the system's. Caught in every door the keyboard calls but those `tests` names with their reasons (it
+//! finds the calls in the Swift sources), counted, kept for Swift's log, and answered "nothing happened", so the key is
+//! dropped as on Android.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};

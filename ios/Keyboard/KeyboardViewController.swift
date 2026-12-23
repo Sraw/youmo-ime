@@ -32,14 +32,18 @@ final class KeyboardViewController: UIInputViewController {
     private var seenSecret = false
     /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
     var learning: Bool {
-        seeSecret()
-        return mayLearn && !Shared.readOnly && (turn.changing || traits.learned)
+        // each read asks the field five things
+        let t = mayLearn && !turn.changing ? traits : nil
+        seeSecret(t)
+        return mayLearn && !Shared.readOnly && t?.learned ?? true
     }
 
     /// A field may turn secret while it is typed in, and is one till it is left; as last seen while the proxy is not to be
     /// asked ([ProxyTurn]).
-    private func seeSecret() {
-        guard mayLearn, !turn.changing, Typing.shared.owned(by: self), traits.secret == true else { return }
+    private func seeSecret() { seeSecret(mayLearn && !turn.changing ? traits : nil) }
+
+    private func seeSecret(_ t: FieldTraits?) {
+        guard mayLearn, let t, t.secret == true, Typing.shared.owned(by: self) else { return }
         mayLearn = false
         seenSecret = true
         // the next field's, not told of yet: the address of the one before stays
@@ -158,7 +162,10 @@ final class KeyboardViewController: UIInputViewController {
             self?.turn.run(.key) { self?.typeSent(sent, touch) }
         }
         keys.gesture = { [weak self] g in self?.turn.run(.key) { self?.gesture(g) } }
-        keys.langHeld = { [weak self] in self?.showPicker() }
+        keys.langHeld = { [weak self] in
+            self?.lettersForSwitch()
+            self?.showPicker()
+        }
         keys.lettersBack = { [weak self] in self?.turn.run { self?.startSentence() } }
         keys.touching = { [weak self] down in
             if down { self?.panels.fingerDown() }
@@ -275,7 +282,7 @@ final class KeyboardViewController: UIInputViewController {
         if Typing.shared.owned(by: self) {
             seeSecret()
             // no other call need come before the process is gone
-            if !background { addresses.pause() }
+            addresses.pause()
             // a password's letters are not to be seen in the app switcher
             if keys.composing, keys.touches.password || seenSecret || !turn.changing && traits.password {
                 _ = Typing.shared.reset()
@@ -294,7 +301,6 @@ final class KeyboardViewController: UIInputViewController {
         turn.drop([.key, .backspace])
         if Typing.shared.owned(by: self) {
             fieldEnd()
-            addresses.end()
             clearsStart()
             fieldLeft = true
         }
@@ -400,7 +406,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldLeft = false
         if Typing.shared.owned(by: self) {
             fieldEnd()
-            addresses.end()
+            addresses.pause()
             clearsStart()
         }
         Typing.shared.endField(owner: self)
@@ -561,17 +567,18 @@ final class KeyboardViewController: UIInputViewController {
         _ = reground(key: nil, wanted: true)
         let left = Typing.shared.engineIm
         guard change() else { return false }
+        // before the reply, which may say that what is learned is not kept
+        notices.forget()
         if let reply = Typing.shared.useMethod(learning: learning, goesOn: goesOn) {
             apply(reply, key: nil)
         } else if Typing.shared.engineIm != left {
             drop()
         }
-        notices.forget()
         keys.board = keys.beneath
         showMethod()
         tell(started: false)
         UIAccessibility.post(notification: .announcement, argument: InputMethod.name(Typing.shared.im))
-        sayOrderChanged()
+        if !sayOrderChanged() { sayZhuyin() }
         return true
     }
 
@@ -705,10 +712,10 @@ final class KeyboardViewController: UIInputViewController {
     /// Which leaving of the host's 数字键盘's lock was told of, and whether the keyboard was up.
     private var leaving: (which: UInt32, up: Bool)?
 
-    private func startAddresses() {
+    private func startAddresses(again: Bool = false) {
         let t = traits
         addresses.start(name: "\(field?.document?.uuidString ?? "")\t\(field?.kind ?? "")", kind: t.password ? "text" : t.kind,
-                        around: around, learns: learning && Shared.useHabits)
+                        around: around, learns: learning && Shared.useHabits, again: again)
     }
 
     /// [again]: the same field after the host came back; the clipboard (kept while the system asked to paste) and the
@@ -757,7 +764,7 @@ final class KeyboardViewController: UIInputViewController {
         fieldPairs(on: (Shared.settings?.object(forKey: "auto_pairs") as? Bool ?? true) && !t.password && t.keyboard != .phonePad)
         addresses.row = panels.addresses
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
-        startAddresses()
+        startAddresses(again: again)
         let g = KeyboardGate.of(packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
@@ -785,14 +792,14 @@ final class KeyboardViewController: UIInputViewController {
             notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
         } else if !unkeptSaid {
             // else the reset above said what was not kept: this waits for another field
-            sayOrderChanged()
+            if !sayOrderChanged() { sayZhuyin() }
         }
     }
 
     // 用我的输入习惯 flipped: the field goes on, what is typed left as it is
     private func habitsFlipped() {
         Typing.shared.settingsChanged()
-        startAddresses()
+        startAddresses(again: true)
     }
 
     // 单词提示 flipped: the word being typed is done with
@@ -831,15 +838,27 @@ final class KeyboardViewController: UIInputViewController {
         sizing?.read()
         showMethod()
         keys.layoutsChanged()
+        sayZhuyin()
+    }
+
+    /// Once ever, as 注音 is first typed with in 简体: it usually goes with 繁体. Left for another field over the code of what
+    /// is typed, or another notice.
+    private func sayZhuyin() {
+        let told = "zhuyin_traditional_told"
+        guard keys.shownBoard.hasPrefix("Zhuyin"), !keys.composing, bar.notice == nil, !UserDefaults.standard.bool(forKey: told),
+              Typing.shared.toggles.contains(where: { $0.key == "trad_simp" && !$0.on }) else { return }
+        UserDefaults.standard.set(true, forKey: told)
+        notices.say("注音一般配繁体字：要繁体，在 ⋯ 里点「简体」切换。", lasts: 8)
     }
 
     // once a showing: a setting flipped starts the field anew
     private var accessSaid = false
 
-    /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows).
-    private func sayOrderChanged() {
-        guard !Shared.readOnly, !keys.composing, Typing.shared.takeOrderNotice(learning: learning) else { return }
+    /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); whether it was said.
+    private func sayOrderChanged() -> Bool {
+        guard !Shared.readOnly, !keys.composing, bar.notice == nil, Typing.shared.takeOrderNotice(learning: learning) else { return false }
         notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: 8)
+        return true
     }
 
     private func reread() {
@@ -873,7 +892,9 @@ final class KeyboardViewController: UIInputViewController {
         lastSpace = name == "space" ? KeyClock.now() : nil
         switch name {
         case "space" where secondSpace(spaceBefore): return
-        case "lang": if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
+        case "lang":
+            if !switchMethod(goesOn: true, Typing.shared.nextMethod) { showPicker() }
+            lettersForSwitch()
         // a held ⌫'s repeat for pinyin all deleted while it waited: none into the field's text
         case "backspace-bar": if keys.composing { keyTapped("backspace", touch) }
         // 重输: what is typed dropped

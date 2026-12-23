@@ -195,12 +195,9 @@ class TrimeSkin(private val f: SkinFiles) : SkinSource {
             val v = raw(name) ?: return null
             if (!IMAGE.containsMatchIn(v)) return SkinText.color(v)?.let { SkinFill.Color(it) }
             val at = f.first("backgrounds/$folder/$v", "backgrounds/$v", v)
-            val px = f.face(at)
-            if (px == null) {
-                look.notes += SkinNote.IMAGES
-                return null
-            }
-            return if (at!!.lowercase().endsWith(".9.png")) SkinPatch.nine(px) else SkinFill.Image(px, null)
+            val fill = if (at?.lowercase()?.endsWith(".9.png") == true) f.nine(at) else f.face(at)?.let { SkinFill.Image(it, null) }
+            if (fill == null) look.notes += SkinNote.IMAGES
+            return fill
         }
 
         fun look(): SkinLook {

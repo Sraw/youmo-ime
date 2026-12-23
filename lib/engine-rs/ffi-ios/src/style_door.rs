@@ -2,6 +2,7 @@
 //! (`keyboard_style_portrait` and `_under`, `one_handed_side`), and where the scene puts the keys (`split_keyboard`).
 //! An iOS keyboard neither splits nor floats.
 
+use crate::panics::calm;
 use youmo_board::keyboard_style::{KeyboardStyle, StyleState, Under};
 use youmo_scene::rules::split_keyboard::{self, Dock};
 
@@ -44,14 +45,23 @@ fn stored(s: StyleState) -> StoredStyle {
 /// Whether one-handed is what [style] over [under] shows; "" for none stored.
 #[uniffi::export]
 pub fn one_handed(style: String, under: String) -> bool {
-    state(&style, &under).style() == KeyboardStyle::OneHanded
+    calm(|| false, || state(&style, &under).style() == KeyboardStyle::OneHanded)
 }
 
 /// The toolbar's 单手模式: on, or back to what was under it.
 #[uniffi::export]
 pub fn one_handed_toggled(style: String, under: String) -> StoredStyle {
-    let s = state(&style, &under);
-    stored(if s.style() == KeyboardStyle::OneHanded { s.one_handed_off() } else { s.set(KeyboardStyle::OneHanded) })
+    calm(
+        || StoredStyle { style: style.clone(), under: under.clone() },
+        || {
+            let s = state(&style, &under);
+            stored(if s.style() == KeyboardStyle::OneHanded {
+                s.one_handed_off()
+            } else {
+                s.set(KeyboardStyle::OneHanded)
+            })
+        },
+    )
 }
 
 /// The keys' side and width (pt) one-handed at [side] (`one_handed_side`: Right, Left) on a keyboard [width] wide;
@@ -64,9 +74,14 @@ pub struct HandPlace {
 
 #[uniffi::export]
 pub fn one_handed_place(side: String, width: i32) -> Option<HandPlace> {
-    let dock = if side == "Left" { Dock::Left } else { Dock::Right };
-    split_keyboard::placement(dock, Dock::Right, false, true, width)
-        .map(|p| HandPlace { left: p.side == Dock::Left, width: p.width_dp })
+    calm(
+        || None,
+        || {
+            let dock = if side == "Left" { Dock::Left } else { Dock::Right };
+            split_keyboard::placement(dock, Dock::Right, false, true, width)
+                .map(|p| HandPlace { left: p.side == Dock::Left, width: p.width_dp })
+        },
+    )
 }
 
 #[cfg(test)]

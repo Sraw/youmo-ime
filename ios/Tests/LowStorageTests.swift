@@ -5,32 +5,6 @@ import XCTest
 /// half written and what was there before left as it was. On sim-test.sh's tiny volume (YOUMO_FULL_VOLUME), whose
 /// `filler` is shortened to set up and filled again before the work is tried.
 final class LowStorageTests: XCTestCase {
-    /// The volume, room made on it by shortening its filler, and filled again until the disk says ENOSPC.
-    private struct FullVolume {
-        let root: URL
-        var filler: URL { root.appendingPathComponent("filler") }
-
-        func room(_ bytes: Int64 = 4 << 20) throws {
-            let size = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: filler.path)[.size] as? Int64)
-            XCTAssertEqual(truncate(filler.path, max(0, size - bytes)), 0, String(cString: strerror(errno)))
-        }
-
-        func fill() {
-            let fd = open(filler.path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
-            guard fd >= 0 else { return XCTFail("filler: \(String(cString: strerror(errno)))") }
-            defer { close(fd) }
-            var disk = statfs()
-            guard fstatfs(fd, &disk) == 0, UInt64(disk.f_bsize) * disk.f_blocks < 64 << 20 else {
-                return XCTFail("not the tiny volume: \(root.path)")
-            }
-            // ever smaller, to the last byte of the last block
-            for size in [1 << 16, 4096, 512, 1] {
-                let chunk = [UInt8](repeating: 0, count: size)
-                while chunk.withUnsafeBytes({ write(fd, $0.baseAddress, size) }) == size {}
-            }
-        }
-    }
-
     private var volume: FullVolume!
     private var made: [URL] = []
     private var suites: [String] = []

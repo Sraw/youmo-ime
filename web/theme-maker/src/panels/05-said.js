@@ -12,7 +12,7 @@
     scale: '大小', align: '位置', 'letter-spacing': '字距', content: '键上显示的内容', appear: '出现动画', transition: '状态过渡', 'press-scale': '按下缩放', 'press-sink': '按下下沉', effect: '按键特效', tail: '尾巴',
     height: '高度', width: '宽度', 'side-padding': '两侧边距', 'bottom-padding': '底部边距', blur: '模糊', brightness: '亮度', underline: '下划线', 'cursor-color': '光标颜色',
     'ink-color': '笔迹颜色', 'ink-width': '笔迹粗细', 'label-style': '序号', value: '值', name: '名字', file: '文件', src: '图片', select: '用在哪里（select）', rect: '裁切的位置',
-    'min-app': '需要的输入法版本', author: '作者', license: '许可', variants: '有哪几版', version: '格式版本', animated: '动态图',
+    'min-app': '需要的输入法版本', author: '作者', license: '许可', variants: '有哪几版', version: '格式版本', animated: '动态图', hidden: '藏起来',
   };
   const TAG = { style: '一条样式', color: '颜色', colors: '颜色表', picture: '背景图', cut: '背景图的裁切', font: '字体', icon: '图标', sounds: '按键音', sound: '按键音', key: '单个按键的声音', meta: '信息', theme: '主题', pet: '宠物', path: '图标的线条', svg: '图标', g: '图标' };
   const WIDGET = {
@@ -21,7 +21,7 @@
     picker: '符号、表情面板', editing: '编辑面板', voice: '语音面板', panel: '面板', handwriting: '手写',
   };
   const KIND = { letter: '字母键', function: '功能键', space: '空格', enter: '回车' };
-  const BOARD = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', k17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbol: '符号键盘', '*': '所有键盘' };
+  const BOARD = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', luan17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbols: '符号键盘', '*': '所有键盘' };
   const PART = { label: '的字', alt: '的角标', icon: '的图标', comment: '的注释', mic: '的话筒', categories: '的分类栏', swipe: '的滑动标' };
   const word = (list, v) => (list.find(([x]) => x === v) || [, v])[1];
   const prop = (n, tag) => (n === 'src' && /^(sound|key)/.test(tag) ? '文件' : PROP[n] || '「' + n + '」');
@@ -80,9 +80,22 @@
   ];
   const ofSound = (what) => { for (const [re, t] of SOUND) { const m = re.exec(what); if (m) return t(...m.slice(1)); } };
 
+  // what is wrong with an SVG, by what the engine says of it (svg_subset.rs)
+  const ICON = [
+    [/^<([^>]+)> is not allowed in an icon/, (t) => '里面有 <' + t + '>，图标只能用 <svg>、<g>、<path>'], [/^<svg> is not allowed in/, () => '<svg> 里又套了一个 <svg>'], [/^text is not allowed/, () => '里面有文字，要先转成路径'],
+    [/^([\w:-]+)= is not allowed on <([^>]+)>$/, (a, t) => '<' + t + '> 上不能写 ' + a + '='], [/^over (\d+) paths$/, (n) => '路径超过 ' + n + ' 条'], [/^over (\d+) numbers/, (n) => '路径太复杂，超过 ' + n + ' 个数'],
+    [/^the root is/, () => '不是 SVG'], [/./, () => '里面有 App 不认的写法，用画图软件转成纯路径的 SVG 再试'],
+  ];
+  const ofIcon = (what) => { for (const [re, t] of ICON) { const m = re.exec(what); if (m) return t(...m.slice(1)); } };
+
+  /** The engine's words for a sound file it refuses (`a.wav: over 1000 ms long`), ours. */
+  const sound = (message) => { const m = /^(.+\.\w+): ([\x20-\x7e–×]+)$/.exec(message); return m ? '「' + m[1] + '」' + ofSound(m[2]) : message; };
+
   // the engine's own words -> ours; [at] `{tag, select, name}`: the element on that line. The first that matches says it
   const RULES = [
-    [/^(\S+\.\w+): ([\x20-\x7e–×]+)$/, (m) => '按键音「' + m[1] + '」' + ofSound(m[2])],
+    [/^(\S+\.\w+): ([\x20-\x7e–×]+)$/, (m) => '按键音' + sound(m[0])],
+    // the page's own of an icon's file (saveProblems), the reason the engine's
+    [/^(.+\.\w+)：([\x20-\x7e–×]+)$/, (m) => ({ tab: 'text', text: '图标「' + m[1] + '」用不了：' + ofIcon(m[2]) })],
     [/^<pet> left out: (.+)$/, (m, at) => ({ tab: 'pet', text: '宠物不会画出来：' + chinese({ message: m[1] }, at).message })],
     [/^the (state|sound|font|icon) (\S+) is given twice$/, (m) => ({ state: '宠物的动作', sound: '按键音', font: '字体', icon: '图标' }[m[1]] + '「' + (m[1] === 'state' ? word(panels.find((p) => p.id === 'pet').ops.STATES, m[2]) : m[2]) + '」写了两遍，删掉一个')],
     [/^over (\d+) frames in all$/, (m) => '所有动作的帧加起来超过 ' + m[1] + ' 帧'],
@@ -168,7 +181,7 @@
     // the page's own, in Chinese as they are
     if (/[\u4e00-\u9fff]/.test(p.message)) return Object.assign({}, p, /看清|看不清/.test(p.message) ? { color: 'keyText' } : {});
     // the engine's words stay on the line's title, for whoever reads the source
-    return Object.assign(given, { message: (at.tag === 'style' ? where(at.select) + '：' : '') + '这一行有一处写得不对，到源码里看' });
+    return Object.assign(given, { message: (at.tag === 'style' ? where(at.select) + '：' : '') + (p.line ? '这一行' : '主题里') + '有一处写得不对，到源码里看' });
   }
 
   /**
@@ -250,5 +263,5 @@
     return out;
   }
 
-  panels.said = { tidy, where, PROP };
+  panels.said = { tidy, where, PROP, BOARD, sound };
 })(typeof window !== 'undefined' ? window : globalThis);

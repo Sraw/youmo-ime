@@ -10,6 +10,7 @@ import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { BarToggle } from 'libyoumo_ohos.so';
+import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
@@ -213,11 +214,16 @@ export default function keySwipesHarnessTest() {
     }));
     // KeyboardWindow.lettersForSwitch: run over the number pad opened by hand they show the letters they are for; a number
     // field keeps its own
-    // @Uat("KB-113")
+    // @Uat("KB-113", "KB-488")
     it('switchesOverTheNumberPadShowTheLetters', 0, async () => harnessCase('KeySwipesHarness/switchesOverTheNumberPadShowTheLetters', async () => {
       const h = await KeyboardHarness.typing(new FakeField(), settings(['input_methods', '["engine-pinyin","keyboard-us"]']));
+      // 🌐 as a user's number layout may have it: the letters' own
+      const lang = h.acts.scene?.keys.find((k: KeyNode) => k.actions.get('send') === 'lang');
       const runs: (() => void)[] = [() => h.acts.command('switch_input_method'), () => h.acts.command('choose_input_method'),
         () => h.acts.command('choose_keyboard'), () => h.acts.typeItem('', 'method:engine-pinyin')];
+      if (lang !== undefined) {
+        runs.push(() => h.acts.act(lang, 'lang'), () => h.acts.heldLong(0, lang));
+      }
       const after = (opened: boolean): string => runs.map((run: () => void): string => {
         if (opened) {
           h.acts.command('number_pad');
@@ -240,9 +246,10 @@ export default function keySwipesHarnessTest() {
       h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER));
       const field = after(false);
       h.close();
-      expect(byHand).assertEqual('Number>Text Number>Text Number>Text Number>Text');
-      expect(locked).assertEqual('Number>Number Number>Number Number>Number Number>Number');
-      expect(field).assertEqual('Number>Number Number>Number Number>Number Number>Number');
+      const each = (went: string): string => new Array<string>(6).fill(went).join(' ');
+      expect(byHand).assertEqual(each('Number>Text'));
+      expect(locked).assertEqual(each('Number>Number'));
+      expect(field).assertEqual(each('Number>Number'));
     }));
     // pinyin types in an address as anywhere; a number's keys type themselves, so nothing there opens 拆字
     // @Uat("KB-391")
@@ -315,6 +322,7 @@ export default function keySwipesHarnessTest() {
       expect(was).assertEqual('你好\n我们');
       expect(left.length < 3).assertTrue();
     }));
+    // @Uat("KB-351")
     it('anEditingSwipeWhileTypingDoesNothing', 0, async () => harnessCase('KeySwipesHarness/anEditingSwipeWhileTypingDoesNothing',
       async () => {
         const field = new FakeField();

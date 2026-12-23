@@ -7,7 +7,9 @@ import {
   SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_HIDDEN,
   STOPPED_SHORT
 } from '../main/ets/common/VoiceSpeed';
-import { VoiceLost } from '../main/ets/ime/VoiceLost';
+import { Clock, KeyClock } from '../main/ets/ime/Touches';
+import { Aside, Piece, VoiceLost } from '../main/ets/ime/VoiceLost';
+import { VoiceWait } from '../main/ets/ime/VoiceWait';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -49,6 +51,33 @@ function all(): VoiceSpeed[] {
 
 function answer(done: VoiceSpeed[], failed: string = '', busy: string = ''): SpeedFile {
   return { run: '7', done: done, failed: failed, busy: busy };
+}
+
+class OneTimer implements KeyClock {
+  asked: number[] = [];
+  private due: (() => void) | undefined = undefined;
+
+  now(): number {
+    return 0;
+  }
+
+  later(f: () => void, ms: number): number {
+    this.asked.push(ms);
+    this.due = f;
+    return this.asked.length;
+  }
+
+  stop(id: number): void {
+    if (id === this.asked.length) {
+      this.due = undefined;
+    }
+  }
+
+  run(): void {
+    const f = this.due;
+    this.due = undefined;
+    f?.();
+  }
 }
 
 const whole = (text: string): string => text;
@@ -380,7 +409,11 @@ export default function voiceTest() {
         }, '', true],
         ['refused, then a later text went in', (l: VoiceLost) => {
           l.took('今天', false);
-          l.took('今天', true);
+          l.took('很好', true);
+        }, '', true],
+        ['put aside, then a later text went in', (l: VoiceLost) => {
+          l.took('今天', false, whole, { text: '今天', field: '' });
+          l.took('很好', true);
         }, '', false]
       ];
       const wrong = rows.map((r: [string, (l: VoiceLost) => void, string, boolean]) => {
@@ -430,6 +463,7 @@ export default function voiceTest() {
       expect(cancelled.refusedLeaving() || cancelled.ended('很好')).assertFalse();
     });
 
+    // @Uat("VO-121")
     it('aRefusedTextsRestIsOfferedAfterItsPreviewAndCountsAsTyped', 0, () => {
       const said = (turns: (l: VoiceLost) => void): string => {
         const l = new VoiceLost();
@@ -486,6 +520,171 @@ export default function voiceTest() {
       l.leave();
       l.composes('今');
       expect(l.shown).assertEqual('今');
+    });
+
+    // @Uat("VO-121")
+    it('eachRefusedPieceIsToldWithWhatIsKnownOfItAlone', 0, () => {
+      const aside = (text: string): Aside => {
+        return { text: text, field: 'a' };
+      };
+      // [why, the talk's turns, the pieces offered: in brackets what each may yet go in as]
+      const rows: [string, (l: VoiceLost) => void, string][] = [
+        ['one certain, one that may go in late', (l: VoiceLost) => {
+          l.took('今天', false);
+          l.took('很好', false, whole, aside('很好'));
+        }, '今天+很好(很好)'],
+        ['the other way round', (l: VoiceLost) => {
+          l.took('今天', false, whole, aside('今天'));
+          l.took('很好', false);
+        }, '今天(今天)+很好'],
+        ['a field that took both late ends in the second', (l: VoiceLost) => {
+          l.took('今天', false, whole, aside('今天'));
+          l.took('很好', false, whole, aside('很好'));
+        }, '今天很好(今天很好)'],
+        ['refused before one that went in, and after it', (l: VoiceLost) => {
+          l.took('今天', false);
+          l.took('天气', true);
+          l.took('很好', false);
+        }, '今天+很好'],
+        ['refused before one that went in, the field changed after it', (l: VoiceLost) => {
+          l.took('今天', false);
+          l.took('天气', true);
+          l.untyped('很好', whole);
+          l.leave();
+        }, '今天+很好'],
+        ['the preview left in the field has the first and some of the second', (l: VoiceLost) => {
+          l.composes('今天很');
+          l.took('今天', false, lacks);
+          l.took('很好', false, lacks, aside('很好'));
+        }, '好(很好)'],
+        ['the field changed under the talk, its preview taken off it', (l: VoiceLost) => {
+          l.took('今天', true);
+          l.composes('很');
+          l.untyped('很好', lacks);
+          l.stays(false);
+          l.leave();
+          l.composes('');
+        }, '很好'],
+        ['refused with its preview shown and seen not to be there, then the field changed', (l: VoiceLost) => {
+          l.composes('今天');
+          l.took('今天', false, whole);
+          l.composes('很');
+          l.untyped('很好', lacks);
+          l.leave();
+        }, '今天+好'],
+        ['the same, that preview taken off it', (l: VoiceLost) => {
+          l.composes('今天');
+          l.took('今天', false, whole);
+          l.composes('很');
+          l.untyped('很好', lacks);
+          l.stays(false);
+          l.leave();
+        }, '今天+很好'],
+        ['refused as the field changed, the preview that had it taken off after', (l: VoiceLost) => {
+          l.composes('今天');
+          l.took('今天', false, lacks);
+          l.composes('今天');
+          l.untyped('天气', lacks);
+          l.stays(false);
+          l.leave();
+        }, '今天+天气'],
+        ['the same, what it had not typed told only as it leaves', (l: VoiceLost) => {
+          l.composes('今天');
+          l.took('今天', false, lacks);
+          l.stays(false);
+          l.leave();
+          l.untyped('天气', lacks);
+        }, '今天+天气'],
+        ['all of it in the preview taken off', (l: VoiceLost) => {
+          l.composes('今天天气');
+          l.untyped('今天天气', lacks);
+          l.stays(false);
+          l.leave();
+        }, '今天天气'],
+        ['a password\'s by then', (l: VoiceLost) => {
+          l.composes('今天天气');
+          l.untyped('今天天气', lacks);
+          l.stays(true);
+          l.leave();
+        }, '']
+      ];
+      const wrong = rows.map((r: [string, (l: VoiceLost) => void, string]) => {
+        const l = new VoiceLost();
+        l.began();
+        r[1](l);
+        const told = l.refusedLeaving() || l.ended('');
+        const pieces = l.offered().map((p: Piece) => `${p.text}${p.aside === undefined ? '' : `(${p.aside.text})`}`).join('+');
+        return told && pieces === r[2] ? '' : `${r[0]}: ${told} ${pieces}`;
+      }).filter((w: string) => w.length > 0);
+      expect(wrong.join('\n')).assertEqual('');
+    });
+
+    // @Uat("VO-96")
+    it('aFieldChangedUnderATalkIsWaitedForTillItIsKnownWhichItIs', 0, () => {
+      const system = Clock.current;
+      // [why, what the field tells and the talk does, what is done]
+      const rows: [string, string[], string][] = [
+        ['another field starts after its attributes: the preview stays in the last', ['changed', 'started', 'waited'], 'left'],
+        ['another starts with none told', ['started', 'waited'], 'left'],
+        ['the same again', ['changed', 'same', 'waited'], 'back'],
+        ['the same all along', ['same', 'waited'], ''],
+        ['changed twice: once, from the first', ['changed', 'changed', 'waited', 'waited'], 'stays'],
+        ['the talk ends, or the field, before it is known', ['changed', 'over', 'waited'], 'over'],
+        ['and after', ['changed', 'waited', 'over'], 'stays'],
+        ['and with nothing changed', ['over'], ''],
+        ['the next change is waited for anew', ['changed', 'same', 'changed', 'waited'], 'back stays']
+      ];
+      const wrong = rows.map((r: [string, string[], string]) => {
+        const did: string[] = [];
+        const clock = new OneTimer();
+        Clock.current = clock;
+        const wait = new VoiceWait();
+        r[1].forEach((what: string) => {
+          if (what === 'waited') {
+            clock.run();
+          } else if (what === 'over') {
+            did.push(wait.over() ? 'over' : '');
+          } else {
+            did.push(wait.told(what === 'same', what === 'started', () => {
+              did.push('stays');
+            }));
+          }
+        });
+        const got = did.filter((d: string) => d.length > 0).join(' ');
+        return got === r[2] && clock.asked.every((ms: number) => ms === 300) ? '' : `${r[0]}: ${got}, waits of ${clock.asked.join()} ms`;
+      }).filter((w: string) => w.length > 0);
+      Clock.current = system;
+      expect(wrong.join('\n')).assertEqual('');
+    });
+
+    // leaving, it is kept for the next field's start: a field that stays has none, so there it is said at once
+    // @Uat("VO-96")
+    it('onlyAFieldThatGoesKeepsItForTheNextStart', 0, () => {
+      const leaving = (stays: boolean): boolean => {
+        const l = new VoiceLost();
+        l.began();
+        l.took('今天', false);
+        l.leave(stays);
+        const kept = l.leaving;
+        // told either way
+        expect(l.refusedLeaving()).assertTrue();
+        return kept;
+      };
+      expect(leaving(false)).assertTrue();
+      expect(leaving(true)).assertFalse();
+    });
+
+    // @Uat("VO-121")
+    it('whatAPrivateFieldRefusedIsSaidButNotOffered', 0, () => {
+      const offered = (privately: boolean): string => {
+        const l = new VoiceLost();
+        l.began(privately);
+        l.took('今天', false);
+        const told = l.ended('');
+        return `${told} ${l.offered().map((p: Piece) => p.text).join('+')} ${l.offered().length}`;
+      };
+      expect(offered(false)).assertEqual('true 今天 0');
+      expect(offered(true)).assertEqual('true  0');
     });
 
     it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {

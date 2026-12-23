@@ -2,6 +2,7 @@
 //! changes kept where Android keeps them, `conf/<name>.conf` under the host's config directory, which a backup takes and
 //! puts back.
 
+use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use youmo_board::bar_icons;
 use youmo_board::toolbar::Button;
@@ -55,31 +56,33 @@ impl Keyboard {
 /// The bar button [key]'s icon drawn [on] (`bar_icons::toggled`); the others as they are.
 #[uniffi::export]
 pub fn bar_icon(key: String, on: bool) -> String {
-    let button = Button::ALL.into_iter().find(|b| b.key() == key);
-    button.map_or(String::new(), |b| bar_icons::toggled(b, on).name.into())
+    calm(String::new, || {
+        let button = Button::ALL.into_iter().find(|b| b.key() == key);
+        button.map_or(String::new(), |b| bar_icons::toggled(b, on).name.into())
+    })
 }
 
 /// 按键音's or 振动's stored mode a bar tap sets (`toolbar::feedback_flipped`); [system] the system's switch, none where
 /// it cannot be read.
 #[uniffi::export]
 pub fn feedback_flipped(mode: String, system: Option<bool>) -> String {
-    youmo_board::toolbar::feedback_flipped(&mode, system).into()
+    calm(|| mode.clone(), || youmo_board::toolbar::feedback_flipped(&mode, system).into())
 }
 
 /// 按键音 or 振动 as the keys have it now, lit on the bar (`toolbar::feedback_on`).
 #[uniffi::export]
 pub fn feedback_on(mode: String, system: Option<bool>) -> bool {
-    youmo_board::toolbar::feedback_on(&mode, system)
+    calm(|| false, || youmo_board::toolbar::feedback_on(&mode, system))
 }
 
 /// The 候选词注音 command's `CandidateReading` (`toolbar::reading_flipped`).
 #[uniffi::export]
 pub fn reading_flipped(now: String, last: String) -> String {
-    youmo_board::toolbar::reading_flipped(&now, &last).into()
+    calm(|| now.clone(), || youmo_board::toolbar::reading_flipped(&now, &last).into())
 }
 
 /// The letter the 拆字 command picks on the keyboard `kind` (`letter_board::chaizi_pick`); none where nothing opens it.
 #[uniffi::export]
 pub fn chaizi_pick(im: String, kind: String, on: bool) -> Option<String> {
-    youmo_board::letter_board::chaizi_pick(&im, &kind, on).map(Into::into)
+    calm(|| None, || youmo_board::letter_board::chaizi_pick(&im, &kind, on).map(Into::into))
 }

@@ -140,22 +140,28 @@
     },
     showsThrough,
 
-    /** How much of the picture the keys cover in the version [dark] shows, %: their colour's opacity. */
-    cover(xml, dark) {
+    /**
+     * How much of the picture the keys cover in the version [dark] shows, %: their colour's opacity. [colorsOf] (version):
+     * its colours as the engine works them out, for one written as an expression (`system(…)`, `@bar`).
+     */
+    cover(xml, dark, colorsOf = () => ({})) {
       const vs = F.variants(xml);
-      const c = F.parseHex(F.colors(xml, vs.length === 1 ? vs[0] : dark ? 'dark' : 'light').key);
+      const v = vs.length === 1 ? vs[0] : dark ? 'dark' : 'light';
+      const c = F.parseHex(F.colors(xml, v).key) || F.parseHex(colorsOf(v).key);
       return c ? c.opacity : 100;
     },
-    /** [d] with every kind of key but Return covering [percent] of the picture, in each version. */
-    setCover(d, percent) {
+    /** [d] with every kind of key but Return covering [percent] of the picture, in each version; [colorsOf] as [cover]'s. */
+    setCover(d, percent, colorsOf = () => ({})) {
+      const covered = F.variants(d.xml).map((v) => {
+        const [written, seen] = [F.colors(d.xml, v), colorsOf(v)];
+        // one that is another of these goes with it
+        const own = ['key', 'altKey', 'spaceBar'].filter((n) => written[n] && !/^\s*@(key|altKey|spaceBar)\s*$/.test(written[n]));
+        return [v, own.map((n) => [n, F.parseHex(written[n]) || F.parseHex(seen[n])]).filter(([, c]) => c)];
+      });
+      // no colour to thin (the theme does not read): the keys' see-through fill is not taken from them for nothing
+      if (!covered.some(([, colors]) => colors.length)) return d;
       let xml = seeThrough(d.xml, false, (f) => /^\s*picture/.test(f));
-      for (const v of F.variants(xml)) {
-        const colors = F.colors(xml, v);
-        for (const n of ['key', 'altKey', 'spaceBar']) {
-          const c = F.parseHex(colors[n]);
-          if (c) xml = F.setColor(xml, n, F.hexOf(c.rgb, percent), v);
-        }
-      }
+      for (const [v, colors] of covered) for (const [n, c] of colors) xml = F.setColor(xml, n, F.hexOf(c.rgb, percent), v);
       return panels.next(d, xml);
     },
 
@@ -250,7 +256,7 @@
     const { h } = panels.ui;
     const m = api.legible();
     const box = h('div', { className: 'legible' });
-    if (!m) { box.append(h('p', { textContent: '正在看字清不清楚…' })); return box; }
+    if (!m) { box.append(h('p', { textContent: m === false ? '这个主题现在画不出来，看不了字清不清楚：先改好「问题」里标着错误的' : '正在看字清不清楚…' })); return box; }
     const where = (w) => (w.of > 1 ? (w.dark ? '深色版' : '浅色版') : '') + (w.landscape ? '横屏' : '竖屏') + '的' + (w.key ? '「' + w.key + '」' : '候选栏');
     const ratio = m.ratio.toFixed(1);
     box.classList.add(m.ratio >= 4.5 ? 'good' : 'bad');
@@ -280,12 +286,15 @@
       if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }), ' ', p && !p.animated ? h('button', { type: 'button', textContent: '转 90°', title: '照片躺着时把它转正', on: { click: async () => {
       const apply = api.applyLater();
-      const made = await api.turnPicture(p.src);
+      // the picture as it is now: this button stays when another takes its place
+      const now = F.picture(api.doc().xml, variant);
+      const made = now && await api.turnPicture(now.src);
       if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }) : null, ' ', p ? h('button', { type: 'button', textContent: variant ? '去掉深色版的图片' : '去掉图片', on: { click: () => api.apply((x) => ops.setPicture(x, null, variant)) } }) : null));
     if (!p) { if (note) el.append(h('p', { className: 'muted', textContent: note })); return; }
     if (!variant) {
-      el.append(legibleBox(api), row('键底遮罩', slider(ops.cover(d.xml, api.env().dark), (v) => api.apply((x) => ops.setCover(x, Math.max(0, Math.min(100, v ?? 100)))), { min: 0, max: 100, unit: '%' })));
+      const colorsOf = () => { const theme = api.theme(); return theme ? (v) => theme.info(v === 'dark').colors : undefined; };
+      el.append(legibleBox(api), row('键底遮罩', slider(ops.cover(d.xml, api.env().dark, colorsOf()), (v) => api.apply((x) => ops.setCover(x, Math.max(0, Math.min(100, v ?? 100)), colorsOf())), { min: 0, max: 100, unit: '%' })));
       el.append(h('p', { className: 'muted', textContent: '遮罩是键和候选栏盖住照片多少：越大字越清楚，越小照片越清楚。模糊一点、压暗一点也能让字好认。' }));
     }
     el.append(

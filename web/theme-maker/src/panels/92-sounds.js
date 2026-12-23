@@ -27,7 +27,7 @@
       const no = ops.soundRefused(name);
       if (no) throw new Error(name + ' 用不了：' + no);
       const r = E.readSound(name, bytes);
-      if (!r.ok) throw new Error(r.problems[0].message);
+      if (!r.ok) throw new Error(panels.said.sound(r.problems[0].message));
       let files = panels.filesOf(d);
       const file = panels.fileName(files, 'sound-', key, r.info.format);
       files[file] = bytes;
@@ -47,7 +47,7 @@
         const no = ops.soundRefused(name);
         if (no) throw new Error(name + ' 用不了：' + no);
         const r = E.readSound(name, bytes);
-        if (!r.ok) throw new Error(r.problems[0].message);
+        if (!r.ok) throw new Error(panels.said.sound(r.problems[0].message));
         let file = Object.keys(files).find((f) => f.startsWith('sound-') && same(files[f], bytes));
         if (!file) {
           const id = F.keyOf(selects[0].slice(selects[0].indexOf('/') + 1));
@@ -113,7 +113,7 @@
   function status(key, file, bytes, r) {
     if (!file) return { text: key === 'letter' ? '没有（放系统按键音）' : '没有（用字母键的）', bad: false };
     if (!bytes) return { text: file + '：缺少文件', bad: true };
-    if (!r.ok) return { text: r.problems[0].message, bad: true };
+    if (!r.ok) return { text: panels.said.sound(r.problems[0].message), bad: true };
     return { text: file + '：' + describe(r.info, bytes.length), bad: false };
   }
 
@@ -132,13 +132,14 @@
       const s = status(key, file, bytes, r);
       el.append(row(label, h('span', { className: s.bad ? 'bad' : 'muted', textContent: s.text }),
         known.includes(key) ? h('button', { type: 'button', textContent: '选文件…', on: { click: async () => {
+          const apply = api.applyLater();
           // any file: Android names these types differently from the page (audio/x-wav, application/ogg) and greys them out
           const f = await api.pickFile('', (name, size) => ops.soundRefused(name) || panels.tooBig(size, api.limits()));
           if (!f) return;
           const picked = new Uint8Array(f.bytes);
           // setSound reads it by the engine's rule and throws why where the app would refuse it (apply toasts that,
           // the message naming the file); an MP3's note shows under its row once the panel is drawn again
-          api.apply((x) => ops.setSound(x, api.engine, key, f.name, picked));
+          apply((x) => ops.setSound(x, api.engine, key, f.name, picked));
         } } }) : null,
         bytes ? h('button', { type: 'button', textContent: '试听', on: { click: () => {
           // the sound as it is now: this button stays when another file takes the place of [bytes]
@@ -180,14 +181,16 @@
       const name = keys.length > 3 ? '选中的 ' + keys.length + ' 个键' : keys.map((k) => api.keyName(k)).join('、');
       el.append(of(selects.join(), row(name, h('span', { className: 'muted', textContent: files.length > 1 ? '各有各的' : wide ? files[0] + '（和别的键一起设的）' : files[0] || '没有单独的' }),
         button('选文件…', async () => {
+          const apply = api.applyLater();
           const f = await api.pickFile('', refused);
-          if (f) api.apply((x) => ops.setKeySounds(x, api.engine, [{ selects, name: f.name, bytes: new Uint8Array(f.bytes) }]));
+          if (f) apply((x) => ops.setKeySounds(x, api.engine, [{ selects, name: f.name, bytes: new Uint8Array(f.bytes) }]));
         }),
         files[0] && keys.length === 1 ? button('试听', play(selects[0], keys[0])) : null,
         has ? button('去掉', () => api.apply((x) => ops.removeKeySound(x, selects))) : null)));
     } else el.append(h('p', { className: 'muted', textContent: '点一下键盘上的键，就能给它自己的声音。' }));
     el.append(h('p', { className: 'muted', textContent: 'App 0.8.0 起才认单个按键的声音，旧版放这个键那一类的。' }));
     el.append(row('按文件名配', h('span', { className: 'muted', textContent: '比如 a.wav、b.wav 放到 A、B 键' }), button('选多个文件…', async () => {
+      const apply = api.applyLater();
       const files = await api.pickFiles(refused);
       if (!files.length) return;
       const keys = api.keys();
@@ -195,7 +198,7 @@
       const picks = to.filter(([, k]) => k).map(([f, k]) => ({ selects: [api.board() + '/' + F.keyName(k.id)], name: f.name, bytes: new Uint8Array(f.bytes) }));
       const lost = to.filter(([, k]) => !k).map(([f]) => f.name);
       let done = false;
-      if (picks.length) api.apply((x) => { const next = ops.setKeySounds(x, api.engine, picks); done = true; return next; });
+      if (picks.length) apply((x) => { const next = ops.setKeySounds(x, api.engine, picks); done = true; return next; });
       if (lost.length && (done || !picks.length)) api.toast((picks.length ? '配好 ' + picks.length + ' 个。' : '') + '这块键盘上没有对得上的键：' + lost.join('、'));
     })));
     if (own.size) {

@@ -151,7 +151,7 @@ class InputMethodSettingsTest {
         }
         // one list whose choices reach different input methods: said in the docs, not under it
         // 笔画's keys are strokes: nothing is drawn over them, though 展开候选's bar filters there as elsewhere
-        listOf(AppPrefs.KEY_DRAWING, AppPrefs.STROKE_PLAIN_KEYS).forEach { assertEquals(it, listOf(InputMethodCatalog.STROKE), notFor(it)) }
+        listOf(AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS).forEach { assertEquals(it, listOf(InputMethodCatalog.STROKE), notFor(it)) }
         assertEquals(emptyList<String>(), notFor(EngineSettings.STROKE_SINGLES))
         assertEquals(emptyList<String>(), notFor(AppPrefs.AUTO_PAIRS))
         // the section says English for all of it: under a row, only an exception

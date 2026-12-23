@@ -1,6 +1,7 @@
 //! 「用我的输入习惯」 flipped by ⋯'s panel over what is typed, and 清掉最近 there.
 
 use super::*;
+use std::collections::HashMap;
 use youmo_engine::handwriting::InkReading;
 
 fn at(r: &Reply, c: &str) -> i32 {
@@ -310,9 +311,11 @@ fn a_character_chosen_in_the_middle_stays_as_the_habits_are_flipped() {
 fn what_is_typed_goes_in_whole_while_a_syllable_of_it_is_listed() {
     let p = full_pack("first-syllable", false);
     let read = |texts: &[&str]| InkReading::new(texts.iter().map(|x| Utf16::from(*x).0).collect(), vec![0.9, 0.1]);
+    let mut went_in = HashMap::new();
     for at in [1, 4, 9] {
         for chosen in [false, true] {
-            for by in ["first", "ink", "stroke", "singles"] {
+            for by in ["first", "ink", "singles", "h", "s", "p", "n", "z"] {
+                let stroke = by.len() == 1;
                 let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
                 let mut shown = typed(&mut t, "nihaoma");
                 if chosen {
@@ -327,7 +330,11 @@ fn what_is_typed_goes_in_whole_while_a_syllable_of_it_is_listed() {
                     "ink" => t.ink(1, read(&["我", "找"]), true).unwrap().unwrap(),
                     "first" => t.commit_first(true).unwrap(),
                     _ => {
-                        let act = if by == "stroke" { Key::Stroke('p') } else { Key::Filter(FilterAct::Singles(true)) };
+                        let act = if stroke {
+                            Key::Stroke(by.chars().next().unwrap())
+                        } else {
+                            Key::Filter(FilterAct::Singles(true))
+                        };
                         // none of its characters starts so: nothing goes in, as with no syllable listed
                         if t.key(act, true).unwrap().candidates.is_empty() {
                             continue;
@@ -336,9 +343,11 @@ fn what_is_typed_goes_in_whole_while_a_syllable_of_it_is_listed() {
                     }
                 };
                 // strokes drawn choose among the syllable's characters
-                let is = if by == "stroke" { got.commit.chars().count() == 3 } else { got.commit == whole };
+                let is = if stroke { got.commit.chars().count() == 3 } else { got.commit == whole };
                 assert!(is, "{at} {chosen} {by}: {:?}, {whole}", got.commit);
+                *went_in.entry(if stroke { "stroke" } else { by }).or_insert(0) += 1;
             }
         }
     }
+    assert_eq!(went_in.len(), 4, "{went_in:?}");
 }

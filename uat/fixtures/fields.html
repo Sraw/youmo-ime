@@ -112,6 +112,12 @@
 <label for="switching">邮箱，聚焦两秒后变成电话框（email→tel，框重新开始）</label>
 <input id="switching" type="email">
 
+<label for="changing">会换类型的框（text→url，聚焦 8 秒后）</label>
+<input id="changing" type="text">
+
+<label for="returnkey">有字才发送的框（有字时回车键是“发送”，空着时是换行）</label>
+<input id="returnkey" type="text" enterkeyhint="enter">
+
 <label for="long">长文本（用来测光标移动、选择，预先填好）</label>
 <textarea id="long">今天天气很好，我们一起去公园散步吧。The quick brown fox jumps over the lazy dog.</textarea>
 
@@ -127,6 +133,15 @@
   document.getElementById('switching').addEventListener('focus', e => {
     e.target.type = 'email';
     setTimeout(() => { e.target.type = 'tel'; }, 2000);
+  });
+  // VO-96: another kind under a talk, one whose text is not private; a search box would differ in its Return key alone
+  document.getElementById('changing').addEventListener('focus', e => {
+    e.target.type = 'text';
+    setTimeout(() => { e.target.type = 'url'; }, 8000);
+  });
+  // VO-29: the Return key alone changes under a talk, as a chat app's does
+  document.getElementById('returnkey').addEventListener('input', e => {
+    e.target.enterKeyHint = e.target.value ? 'send' : 'enter';
   });
   // fields.html#<id>: that field alone, at the top (the chat's send button and log, the search's
   // result with it), the chat at the bottom; again as the #<id> changes in a tab showing the page

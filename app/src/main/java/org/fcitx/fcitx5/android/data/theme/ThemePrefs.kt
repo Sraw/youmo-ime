@@ -152,6 +152,11 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         confirm = ManagedPreferenceUi.Confirm(CodeRowStyle.InField, R.string.code_row_in_field, R.string.code_row_in_field_note),
     )
 
+    val toolbarFillsCodeRow = switch(
+        R.string.toolbar_fills_code_row, "toolbar_fills_code_row", false, summary = R.string.toolbar_fills_code_row_summary,
+        enableUiOn = SettingConditions.enabled(::ownValue, "toolbar_fills_code_row"),
+    )
+
     // the bar grows, the keys keep their height; the floating window has its own size
     val candidateTextSize = int(
         R.string.candidate_text_size, "candidate_text_size",

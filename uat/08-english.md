@@ -36,7 +36,7 @@
 - **前提**：B0-英文，**句首自动大写** 关着（基线）。
 - **操作**：打 ok，连按两下空格（「ok. 」），看联想；到英文设置打开 **句首自动大写**，回来再打一遍。
 - **预期**：关着时联想是小写的 the、this、it，只有 I 还是大写；打开后都是大写开头（The、This）。
-- **JVM**：Rust `a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own`、`the_sentence_capitals_setting_reaches_the_engine`；设备上不跑。
+- **JVM**：Rust `a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own`、`the_sentence_capitals_setting_reaches_the_engine`、`KotlinHostTest.theSentenceCapitalsSettingIsToldAtTheNextKeyWithNothingTypedAndAfterARestart`（安卓：键盘开着时改，下一次没打着字的按键就告诉引擎）；鸿蒙 `BoardsHarness/theSentenceCapitalsSettingIsToldToEachEngine`（键盘开着时关掉、引擎重开以后）；设备上不跑。
 
 ### EN-04 [P0] 改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
 <!-- learning: U-31 D11 C13 -->
@@ -44,6 +44,7 @@
 - **操作**：点 t e h，点空格（变成 the）；马上点 ⌫；再点空格；然后再打一次 t e h 空格。再打开 **输入法 → 英文 → 英文词库**，找「teh」，点它选 **恢复自动改**；回测试页清空，切到英文，打 t e h 点空格；马上点 ⌫，再点三次 ⌫ 删光，打 a d n 点空格。
 - **预期**：退格后框里恢复成「teh」；最后一次打 teh 空格不再被改，框里末尾是「teh 」。英文词库的列表里有「teh」，标着不再自动改；恢复后 teh 空格又变成「the」；删光后打的 adn 照常改成「and 」，英文词库里没有「adn」。
 - **JVM**：`OtherInputMethodsUatTest.englishBackspaceRightAfterACorrectionUndoesItForGoodUntilRestored`（:lib:ime-eval:uatTest，真数据：打字和词库这一半）、`WordsPagesUatTest.anEnglishWordNoLongerCorrectedIsMarkedAndCorrectedAgainOnATap`（英文词库里 teh 标着不再自动改，点它选恢复自动改，引擎被告知、标记没了）、Rust `only_the_word_given_back_stays_uncorrected_another_typed_in_its_place_does_not`（删光后打的另一个词）；设备上不跑。
+- **iOS**：做到第二次 teh 不再改为止，再打 adn，仍改成「and 」；没有英文词库页，恢复自动改那几步不做：FlowsUatHarnessTests.testACorrectionTakenBack。
 
 ### EN-06 [P1] [共用] 打标点时空格移到标点后面
 - **前提**：B0-英文。
@@ -74,6 +75,7 @@
 - **操作**：点 a b c。
 - **预期**：打出的是小写「abc」，Shift 没有自己亮起。
 - **JVM**：`EnglishCapsUatTest.anAddressFieldGetsNoCapitals`（Robolectric，KeyboardHarness）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testEnglishInEachKindOfField。
 
 ### EN-11 [P1] [共用] 过后点回被改的词换回原词，以后也不再改
 <!-- learning: U-31 -->
@@ -193,12 +195,14 @@
 - **操作**：测试台 `types` 页点「不要提示」框（`no_suggestions`），切到英文，点 t e h，看候选栏，点空格；再到 `types` 页的「显示明文的密码」（`pw_visible`）、「网址」（`uri`）、「邮箱」（`email`）框和 `behavior` 页的终端框（`terminal`，TYPE_NULL）各点 t e h，看候选栏。
 - **预期**：不要提示的框：开头 t 自动大写，候选栏有「The」，空格后框里是「The 」。明文密码、网址、邮箱、终端框：t e h 直接上屏，小写，没有候选。
 - **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`（哪些框不出单词提示）+ `EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（EN-42）+ `EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（EN-14）；设备上照跑。
+- **iOS**：BoardsUatHarnessTests.testEnglishInEachKindOfField。
 
 ### EN-42 [P1] 句首自动大写不看应用要不要：除网址、邮箱、密码框和终端外都大写
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着）。
 - **操作**：在测试台的「普通文本」框（没要求大写）、「不要提示」框、「单词首字母」框各点 a b；在「网址」「邮箱」「显示明文的密码」框和 `behavior` 页的终端框（`terminal`）各点 a b。到英文设置关掉 **句首自动大写**，在「句首」框点 a，再打开。
 - **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码、终端框是「ab」；关掉后「句首」框是小写「a」。
 - **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness）；终端框由 Rust `a_password_a_url_an_email_or_a_terminal_is_code`、`a_field_asking_no_capitals_gets_a_sentences_start_a_code_field_none` 断言；设备上 EN-41 看不要提示的框和终端框。
+- **iOS**：BoardsUatHarnessTests.testEnglishInEachKindOfField。
 
 ### EN-44 [P1] [共用] 句首的 iPhone 还是 iPhone，不变成 IPhone
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），点「句子」框（空的，Shift 自己亮着）。
@@ -233,3 +237,8 @@
 - **操作**：在聊天框打 ok，发送；再打 yes 和空格。
 - **预期**：框里是「yes 」：新词不接在 ok 后面（没有「okyes」，也没有接出来的词带的大写）。
 - **iOS**：手工照做；模拟器上 testEnglishWebSent 只断言打进了词。
+
+### EN-60 [P0] 鸿蒙：改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
+- **前提**：鸿蒙，B0-英文。
+- **操作**：点 t e h 空格，马上点 ⌫，再点空格，再打 t e h 空格；**设置 → 词库与短语 → 英文词库** 里「teh」那一行选 **恢复自动改**；回试用框清空，打 t e h 空格。
+- **预期**：先是「the 」，退格后是「teh」，再打的 teh 不改；英文词库里有「teh」，标着不再自动改；恢复后又改成「the 」。

@@ -238,20 +238,24 @@ class ToolbarCommandsHostTest {
         return read
     }
 
+    // the command is launched beside the queue [host] waits for; it says so last, the style to go back to kept by then
+    private fun reads(style: String, notice: Int) {
+        host.until("candidate reading $style, said", { "${reading()} ${said()}" }) { reading() == style && s(notice) in said() }
+    }
+
     @Test
     @Uat("KB-392")
     fun candidateReadingGoesOffAndBackToItsStyle() {
         start(KeyCommand.CandidateReading)
         swipeQ()
-        assertEquals("Pinyin", reading())
-        assertTrue(said(), s(R.string.candidate_reading_pinyin_said) in said())
+        reads("Pinyin", R.string.candidate_reading_pinyin_said)
         h.service.postFcitxJob { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.CANDIDATE_READING to "Zhuyin")) }
         host.synced()
         h.idle()
         swipeQ()
-        assertEquals("Off", reading())
+        reads("Off", R.string.candidate_reading_off_said)
         swipeQ()
-        assertEquals("Zhuyin", reading())
+        reads("Zhuyin", R.string.candidate_reading_zhuyin_said)
     }
 
     @Test

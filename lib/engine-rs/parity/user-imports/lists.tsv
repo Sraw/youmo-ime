@@ -1090,14 +1090,14 @@ d
 q	幽默测试 you'mo'ce'shi	幽默测试	you'mo'ce'shi	false	幽默测试 you'mo'ce'shi	幽默测试 you'mo'ce'shi	true
 q	蓝鲸花园	蓝鲸花园	-	false	-	-	true
 q	!马上就好	马上就好	-	true	-	-	true
-C	uat-fields.html--	9312
+C	uat-fields.html--	10098
 A	Refused	UNREADABLE
 W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
 B	0	0
-D	191	2e03cee2
+D	206	59852b49
 d	<!doctype html>
 d	<html lang="zh-CN" translate="no">
 d	<head>
@@ -1121,14 +1121,14 @@ q	  body { font: 16px/1.4 sans-serif; margin: 12px; }		-	false	-	-	false
 q	  label { display: block; margin: 14px 0 4px; font-weight: bold; }		-	false	-	-	false
 q	  input, textarea { width: 100%; box-sizing: border-box; font-size: 18px; padding: 8px; }		-	false	-	-	false
 q	  textarea { height: 90px; }		-	false	-	-	false
-C	uat-fields.html-dict	9312
+C	uat-fields.html-dict	10098
 A	Refused	UNREADABLE
 W	0	0
 P	0.5
 G	
 F	UTF-8	false	false	false	false	false	false
 B	0	0
-D	191	2e03cee2
+D	206	59852b49
 d	<!doctype html>
 d	<html lang="zh-CN" translate="no">
 d	<head>

@@ -534,6 +534,46 @@ class KotlinHostTest {
     }
 
     @Test
+    @Uat("EN-47")
+    fun theSentenceCapitalsSettingIsToldAtTheNextKeyWithNothingTypedAndAfterARestart() = runBlocking {
+        val caps = AppPrefs.getInstance().keyboard.englishAutoCaps
+        val was = caps.getValue()
+        fcitx.stop()
+        try {
+            caps.setValue(true)
+            // an engine of its own each start, as the app's
+            start { s -> object : KotlinHost.EngineSide by s { override fun doors() = TinyEngine(home).also { engine = it }.doors() } }
+            fcitx.activate(1, "org.example")
+            fcitx.setCapFlags(CapabilityFlags.DefaultFlags)
+            fcitx.focus(true)
+            suspend fun type(keys: String) = keys.forEach { fcitx.sendKey(it, 0u, 0, false, 0) }
+            assertTrue(engine.settings.englishSentenceCaps)
+            caps.setValue(false)
+            type("n")
+            assertFalse("told at the key", engine.settings.englishSentenceCaps)
+            caps.setValue(true)
+            type("ihao")
+            assertFalse("not over what is typed", engine.settings.englishSentenceCaps)
+            fcitx.select(0, null)
+            type("nihao")
+            assertTrue("once it is in", engine.settings.englishSentenceCaps)
+            fcitx.select(0, null)
+            caps.setValue(false)
+            type("n")
+            assertFalse(engine.settings.englishSentenceCaps)
+            val stopped = engine
+            fcitx.stop()
+            fcitx.start()
+            until("the host ready again") { fcitx.isReady }
+            assertTrue(engine !== stopped)
+            assertFalse("the next engine told as it starts", engine.settings.englishSentenceCaps)
+        } finally {
+            caps.setValue(was)
+            if (!fcitx.isReady) start()
+        }
+    }
+
+    @Test
     fun aPageSentDropsTheCachedListAndAListThePage() = runBlocking {
         fcitx.activate(1, "org.example")
         fcitx.setCapFlags(CapabilityFlags.DefaultFlags)

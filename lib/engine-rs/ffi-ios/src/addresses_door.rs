@@ -82,54 +82,61 @@ impl AddressStrip {
         url: Option<String>,
         remember: bool,
     ) -> bool {
-        let stored = crate::address_lists_door::address_suffixes(email, url);
-        let lists = AddressLists { email: stored.email, url: stored.url };
-        let mut strip = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        strip.start(&name, field_of(&kind), read(around), learns, lists, remember).is_ok()
+        crate::panics::calm(
+            || false,
+            || {
+                let stored = crate::address_lists_door::address_suffixes(email, url);
+                let lists = AddressLists { email: stored.email, url: stored.url };
+                let mut strip = self.0.lock().unwrap_or_else(|e| e.into_inner());
+                strip.start(&name, field_of(&kind), read(around), learns, lists, remember).is_ok()
+            },
+        )
     }
 
     /// The field read again as it changed: nil where it gave nothing, or the cursor selects.
     pub fn seen(&self, around: Option<Around>) {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).seen(read(around));
+        crate::panics::calm(
+            || {},
+            || {
+                self.0.lock().unwrap_or_else(|e| e.into_inner()).seen(read(around));
+            },
+        )
     }
 
     /// What the bar offers for the text around the cursor; `habits` off: the suffixes in order alone; `remembers` off:
     /// no address offered.
     pub fn suggest(&self, before: String, after: String, habits: bool, remembers: bool) -> Vec<AddressOffer> {
-        let offer = |s: youmo_board::address_suggestions::AddressSuggestion| AddressOffer {
-            shown: s.shown,
-            text: s.text,
-            cursor: s.cursor as u32,
-            delete_before: s.delete_before as u32,
-            delete_after: s.delete_after as u32,
-        };
-        let strip = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        strip.suggest(&before, &after, habits, remembers).into_iter().map(offer).collect()
+        crate::panics::calm(Vec::new, || {
+            let offer = |s: youmo_board::address_suggestions::AddressSuggestion| AddressOffer {
+                shown: s.shown,
+                text: s.text,
+                cursor: s.cursor as u32,
+                delete_before: s.delete_before as u32,
+                delete_after: s.delete_after as u32,
+            };
+            let strip = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            strip.suggest(&before, &after, habits, remembers).into_iter().map(offer).collect()
+        })
     }
 
     /// Whether the field is an address's, to be read as it changes.
     pub fn reads(&self) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).field().is_some()
+        crate::panics::calm(|| false, || self.0.lock().unwrap_or_else(|e| e.into_inner()).field().is_some())
     }
 
     /// The app may go without another word, or be back at once: the field learned as it is, till [Self::resume].
     pub fn pause(&self, remember: bool) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).pause(remember).is_ok()
+        crate::panics::calm(|| false, || self.0.lock().unwrap_or_else(|e| e.into_inner()).pause(remember).is_ok())
     }
 
     /// The same field goes on: what [Self::pause] learned taken back.
     pub fn resume(&self) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).resume().is_ok()
+        crate::panics::calm(|| false, || self.0.lock().unwrap_or_else(|e| e.into_inner()).resume().is_ok())
     }
 
     /// The field turned secret: nothing of it is learned.
     pub fn unlearn(&self) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).unlearn().is_ok()
-    }
-
-    /// The keyboard going away: the field as left learned.
-    pub fn end(&self, remember: bool) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).end(remember).is_ok()
+        crate::panics::calm(|| false, || self.0.lock().unwrap_or_else(|e| e.into_inner()).unlearn().is_ok())
     }
 }
 
@@ -230,5 +237,10 @@ mod tests {
 /// opens there, in each process.
 #[uniffi::export]
 pub fn back_up_addresses(user_dir: String, dir: String) {
-    addresses::back_up_with(Path::new(&user_dir), kept(&dir));
+    crate::panics::calm(
+        || {},
+        || {
+            addresses::back_up_with(Path::new(&user_dir), kept(&dir));
+        },
+    )
 }

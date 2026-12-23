@@ -504,6 +504,18 @@
     return /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touches > 1) ? 'iphone' : 'computer';
   }
 
+  /** A rounded box as [ctx]'s path: its own roundRect is Chrome 99's, and the page is for 97 on. */
+  function roundBox(ctx, x, y, w, h, radius) {
+    const r = Math.max(0, Math.min(radius, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   const KEYBOARD_DP = { portrait: 267, landscape: 192, landscapeLarge: 224 };
   const LARGE_SHORT_SIDE_DP = 600;
 
@@ -567,6 +579,20 @@
     // as the app's keyboard: a table is @im=table and @im=<its name>
     if (TABLES.includes(e.ime)) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
     return out;
+  }
+
+  const NINE = ['nine', 'zhuyin-nine'];
+  /** What the app tells a board of [family] of the input method in [input]: only the nine keys know 英文, others 双拼 by its ; alone. */
+  function toldIme(input, family) {
+    if (NINE.includes(family)) return input.ime === 'english' ? 'english' : 'pinyin';
+    return input.ime === 'english' || (input.ime === 'shuangpin' && !input.schemeTypes) ? 'pinyin' : input.ime;
+  }
+  /** [j] (EnvJson) with the input method as [family]'s board is told it; the theme's `@im=` styles still have the one typed with. */
+  function tellBoard(j, family) {
+    const i = j.input;
+    if (!i || !i.ime) return j;
+    const typed = j.typed || ['im=' + i.ime].concat(i.field && i.field !== 'text' ? ['field=' + i.field] : []);
+    return Object.assign({}, j, { typed, input: Object.assign({}, i, { ime: toldIme(i, family) }) });
   }
 
   function layoutText(bytes, max, size = bytes.length) {
@@ -1194,8 +1220,8 @@
   }
 
   root.YoumoMaker = {
-    THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, NINE, ZH_PUNCTUATION,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, sameFiles, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, roundBox, envJson, toldIme, tellBoard, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

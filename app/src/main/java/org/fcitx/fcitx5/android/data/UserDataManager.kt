@@ -373,6 +373,7 @@ object UserDataManager {
         ThemePackFiles.dropStamps(dirs.theme)
         prepare(steps + layoutsListedOver(steps, dirs))
         RestoreAtStart.remember(appContext, dirs)
+        Restores.noteClipboard(appContext)
         // reset at the next start, not here, where AppPrefs would write its copy over the imported one
         if (prefsReplaced) importedUserDataMarker(appContext).createNewFile()
         // made after the copy it would write the phone's over the backup's; dropped only after the checks

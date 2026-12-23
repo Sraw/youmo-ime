@@ -38,17 +38,20 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
     @Uat("VO-30")
     fun anotherBoxOfTheSameViewIsOfferedWhatOnlyTheCardShowed() {
         allowMicrophone()
-        for ((type, offered) in listOf(InputType.TYPE_CLASS_TEXT to true, password to false)) {
-            h.start(fieldId = -1) { it.setText("甲乙"); it.setSelection(0, 2) }
+        val plain = InputType.TYPE_CLASS_TEXT
+        // the next box's type, whether the first is one not to be learned from, and whether it is offered
+        for ((type, unlearned, offered) in listOf(Triple(plain, false, true), Triple(password, false, false), Triple(plain, true, false))) {
+            h.start(fieldId = -1, imeOptions = if (unlearned) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0) { it.setText("甲乙"); it.setSelection(0, 2) }
             tapMic()
             voice.heard("你好")
             h.advance(100)
             assertTrue(shown().toString(), "你好" in shown())
             h.field.setText("")
+            h.field.imeOptions = 0
             h.restart(inputType = type)
-            assertEquals("$type", "", text())
+            assertEquals("$type $unlearned", "", text())
             h.advance(500)
-            assertEquals("$type", "" to offered, text() to (offer in h.noticeTexts()))
+            assertEquals("$type $unlearned", "" to offered, text() to (offer in h.noticeTexts()))
             if (!offered) continue
             h.tap(insertButton())
             assertEquals("你好", text())
@@ -274,6 +277,22 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         assertEquals("今天天气，很好，我们走吧", text())
         assertFalse(talking)
         assertEquals(1, voice.closes)
+    }
+
+    // settled in the moment before: the main thread has not typed it yet
+    @Test
+    @Uat("VO-30")
+    fun theKeyboardHiddenJustAfterWordsSettledTheyAreTypedOnce() {
+        allowMicrophone()
+        h.start(MULTI_LINE)
+        tapMic()
+        voice.heard("今天天气，")
+        voice.heard("很好，")
+        assertEquals("", text())
+        h.hide()
+        h.advance(500)
+        assertEquals("今天天气，很好，", text())
+        assertFalse(talking)
     }
 
     @Test

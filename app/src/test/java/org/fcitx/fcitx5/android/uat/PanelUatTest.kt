@@ -92,7 +92,7 @@ class PanelUatTest {
     fun symbolPanelTypesAndCloses() {
         h.start()
         h.tap(h.key("符"))
-        val all = listOf("Common", "Chinese", "ASCII", "URL", "Brackets", "Arrows", "Math", "Numbering", "Shapes", "Full width")
+        val all = listOf("Common", "Chinese", "ASCII", "URL", "Brackets", "Arrows", "Math", "Numbering", "Shapes", "Full width", "Pinyin")
         assertEquals(all, categories())
         h.captureBoard("PanelUatTest/symbols")
         h.tap(KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text == "Chinese" })

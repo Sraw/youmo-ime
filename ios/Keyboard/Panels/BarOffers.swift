@@ -28,6 +28,8 @@ final class BarOffers: UIStackView {
     /// Something was written or deleted, the text around the cursor now [before] and [after]: a sum it ends, its `=`
     /// typed or not, is offered.
     func wrote(_ edits: [FieldEdit], before: String?, after: String?, password: Bool) {
+        // English's session ends with a write of nothing after a digit's: the sum it ended is still there
+        guard !edits.isEmpty else { return }
         sum = nil
         reached = false
         let ends: Bool

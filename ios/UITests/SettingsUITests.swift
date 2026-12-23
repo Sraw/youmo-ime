@@ -23,6 +23,7 @@ extension TypingUITests {
     }
 
     /// 通用输入's and 拼音's settings reach the keyboard: 模糊音, 联想, the nine keys; kept by the app.
+    // @Uat("ST-40")
     func testSettings() {
         launch()
         type("nanse")
@@ -85,6 +86,7 @@ extension TypingUITests {
 
     /// A word added by hand, a custom phrase and a common word are typed at the keyboard's next showing, and no more
     /// once they are deleted.
+    // @Uat("WD-03", "WD-18", "WD-39")
     func testWords() {
         launch()
         open("settings-words")

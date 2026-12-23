@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.uat.PrefsRule
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,6 +53,9 @@ class BottomPaddingPreferenceTest {
         KeyboardArea.forgetDisplay()
         KeyboardArea.navReported(app, app.dp(48))
     }
+
+    @After
+    fun forgotten() = KeyboardArea.forgetDisplay()
 
     // as a page opens it: read from what is stored
     private fun row() = ThemeManager.prefs.managedPreferencesUi.filterIsInstance<ManagedPreferenceUi.BottomPadding>().single()

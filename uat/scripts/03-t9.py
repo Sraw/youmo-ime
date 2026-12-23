@@ -21,7 +21,7 @@ def t9(d, digits, gap=0.35, after=0.6):
     d.taps([k[c] for c in digits], gap=gap, after=after)
 
 
-@case("T9-02", base="B0-九键", mutates="learn", platforms="android,ios,harmony")
+@case("T9-02", base="B0-九键", mutates="learn", clean=True, platforms="android,ios,harmony")
 def t902(d):
     t9(d, "64426")
     c = d.cands()

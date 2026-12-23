@@ -48,9 +48,9 @@ final class ToolbarEdit: ObservableObject {
     @Published private(set) var drop: Drop?
     @Published private(set) var line = ToolbarEdit.hint
     @Published private(set) var tone = Tone.hint
-    private var twoFree = false
+    private var needsTwo = false
     /// Said on the row that has no slot for the held one.
-    var noRoom: String? { held != nil && tone == .refused ? ToolbarWorks.noRoom(twoFree) : nil }
+    var noRoom: String? { held != nil && tone == .refused ? ToolbarWorks.noRoom(needsTwo) : nil }
     @Published private(set) var row: Int32 = 0
     @Published var screenReader = false
     @Published private var undos: [Before] = []
@@ -79,8 +79,22 @@ final class ToolbarEdit: ObservableObject {
     var page: BarPage { page(drop?.moved?.stored ?? stored) }
     var before: BarPage { page(stored) }
 
+    private struct Asked: Hashable {
+        let stored: String
+        let row: Int32
+        let menu: Bool
+    }
+
+    // each icon and label of a frame asks for the page
+    private var pages: [Asked: BarPage] = [:]
+
     private func page(_ stored: String, row: Int32? = nil) -> BarPage {
-        barPage(stored: stored, works: works, row: row ?? self.row, preferred: Self.button, menu: menuKey)
+        let asked = Asked(stored: stored, row: row ?? self.row, menu: menuKey)
+        if let page = pages[asked] { return page }
+        let page = barPage(stored: stored, works: works, row: asked.row, preferred: Self.button, menu: asked.menu)
+        if pages.count > 8 { pages = [:] }
+        pages[asked] = page
+        return page
     }
 
     /// Those on the bar [row] wide.
@@ -218,8 +232,8 @@ final class ToolbarEdit: ObservableObject {
             default: line = moved.displaced.isEmpty ? "放在这里" : "放在这里，\(ToolbarWorks.joined(moved.displaced))会挪到面板"
             }
         } else {
-            twoFree = menu(key)?.places.contains { $0.place == to.place && $0.twoFree } == true
-            line = twoFree ? Self.twoFree : Self.full
+            needsTwo = menu(key)?.places.contains { $0.place == to.place && $0.twoFree } == true
+            line = needsTwo ? Self.twoFree : Self.full
         }
     }
 

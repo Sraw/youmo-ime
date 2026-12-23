@@ -1,6 +1,7 @@
 //! The shared settings table for Swift: the app's pages drawn from it, the keyboard's engine told by it. The values
 //! stay in the App Group's UserDefaults, under the table's keys.
 
+use crate::panics::calm;
 use std::collections::HashMap;
 use youmo_settings::schema::{IOS, Kind, Store, Value, schema};
 
@@ -56,11 +57,13 @@ pub struct SettingRow {
 /// The keys iOS keeps values under; [engine]: the engine's options alone.
 #[uniffi::export]
 pub fn setting_keys(engine: bool) -> Vec<String> {
-    let kept = |store| store == Store::Engine || (!engine && store != Store::Row);
-    schema().iter().filter(|d| kept(d.store) && d.platforms.contains(&IOS)).map(|d| d.key.to_string()).collect()
+    calm(Vec::new, || {
+        let kept = |store| store == Store::Engine || (!engine && store != Store::Row);
+        schema().iter().filter(|d| kept(d.store) && d.platforms.contains(&IOS)).map(|d| d.key.to_string()).collect()
+    })
 }
 
-/// Each setting of iOS by its key, over what is [stored]; [facts]: those of the table's that hold.
+/// Each setting of iOS by its key, over what is [stored]; [facts]: those of the table's that hold, past those every iPhone has.
 #[uniffi::export]
 pub fn setting_rows(stored: HashMap<String, SettingValue>, facts: Vec<String>) -> HashMap<String, SettingRow> {
     let defs = schema();
@@ -72,7 +75,7 @@ pub fn setting_rows(stored: HashMap<String, SettingValue>, facts: Vec<String>) -
         })
         .collect();
     let read = |key: &str| values.get(key).cloned();
-    let fact = |name: &str| facts.iter().any(|f| f == name);
+    let fact = |name: &str| facts.iter().any(|f| f == name) || name == "code_row_inside";
     defs.iter()
         .filter(|d| d.platforms.contains(&IOS))
         .filter_map(|d| {
@@ -98,24 +101,26 @@ pub fn setting_rows(stored: HashMap<String, SettingValue>, facts: Vec<String>) -
 /// the models' level, which the keyboard lowers by itself when short of memory.
 #[uniffi::export]
 pub fn engine_options(stored: HashMap<String, SettingValue>) -> HashMap<String, String> {
-    schema()
-        .into_iter()
-        .filter(|d| d.store == Store::Engine && d.key != "ModelLevel" && d.platforms.contains(&IOS))
-        .filter_map(|d| {
-            let set = d.kind.accept(&stored.get(d.key)?.value())?;
-            // a stored TopOnNext goes even as its default: without it the engine takes AutoSelect's value for it
-            if d.default.as_ref() == Some(&set) && !d.key.ends_with("/TopOnNext") {
-                return None;
-            }
-            let text = match set {
-                Value::Bool(on) => if on { "True" } else { "False" }.to_string(),
-                Value::Int(n) => n.to_string(),
-                Value::Float(n) => n.to_string(),
-                Value::Text(t) => t,
-            };
-            Some((d.key.to_string(), text))
-        })
-        .collect()
+    calm(HashMap::new, || {
+        schema()
+            .into_iter()
+            .filter(|d| d.store == Store::Engine && d.key != "ModelLevel" && d.platforms.contains(&IOS))
+            .filter_map(|d| {
+                let set = d.kind.accept(&stored.get(d.key)?.value())?;
+                // a stored TopOnNext goes even as its default: without it the engine takes AutoSelect's value for it
+                if d.default.as_ref() == Some(&set) && !d.key.ends_with("/TopOnNext") {
+                    return None;
+                }
+                let text = match set {
+                    Value::Bool(on) => if on { "True" } else { "False" }.to_string(),
+                    Value::Int(n) => n.to_string(),
+                    Value::Float(n) => n.to_string(),
+                    Value::Text(t) => t,
+                };
+                Some((d.key.to_string(), text))
+            })
+            .collect()
+    })
 }
 
 #[cfg(test)]

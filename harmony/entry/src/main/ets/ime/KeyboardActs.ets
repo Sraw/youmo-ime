@@ -264,6 +264,7 @@ export class KeyboardActs {
 
   /** Shown again: the lock goes on where no field started meanwhile. */
   shownAgain(): void {
+    Typing.numbersHidden();
     Typing.numbers.shownAgain(this.board === 'Number');
   }
 
@@ -992,6 +993,7 @@ export class KeyboardActs {
       return;
     }
     if (key.actions.get('send') === 'lang') {
+      this.lettersForSwitch();
       this.view.pick(Typing.enabledMethods());
       return;
     }
@@ -1229,7 +1231,15 @@ export class KeyboardActs {
     this.view.clearPop();
   }
 
+  // [under] as a panel opens: over another one, what that one was opened over
+  private goesOver(): void {
+    if (this.board === 'Text' || this.board === 'Number') {
+      this.under = this.board;
+    }
+  }
+
   openPanel(board: string): void {
+    this.goesOver();
     this.board = board;
     this.shift = 'none';
     EMOJI_PANEL.open(board);
@@ -1249,7 +1259,7 @@ export class KeyboardActs {
     // another finger's key would be typed on the new board
     this.fingers?.cancel();
     if (board === 'Symbol') {
-      this.under = this.board === 'Number' ? 'Number' : 'Text';
+      this.goesOver();
     } else {
       Typing.numbers.switched(board === 'Number');
     }
@@ -1274,6 +1284,11 @@ export class KeyboardActs {
       return;
     }
     if (send === 'caps' || send === 'caps:lock') {
+      // pressed as ⇧ and lifted once 分词 took its place: that, ⇧ as it was (TextKeyboard.pressed)
+      if (this.separatorTook(key)) {
+        Typing.key("'", "'");
+        return;
+      }
       this.caps(send === 'caps:lock');
       return;
     }
@@ -1307,6 +1322,7 @@ export class KeyboardActs {
       // a long press taken back as a tap (its lift waited behind a stalled main thread) had opened it
       this.view.pick([]);
       this.nextMethod();
+      this.lettersForSwitch();
       return;
     }
     if (send === 'sym:Clear' || send === 'sym:Escape') {
@@ -1333,8 +1349,8 @@ export class KeyboardActs {
       hilog.info(DOMAIN, TAG, 'scene: the key %{public}s does nothing yet', key.id);
       return;
     }
-    // 分词 idle (drawn before the typing ended) would type the engine's ‘
-    if (key.role === 'apostrophe' && name === "'" && !Typing.composing()) {
+    // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
+    if (key.role === 'apostrophe' && name === "'" && !Typing.composing() && this.scene?.keys.some((k: KeyNode) => k.id === 'q')) {
       return;
     }
     if (name.length === 1 && name >= 'a' && name <= 'z' && this.shift !== 'none') {
@@ -1345,6 +1361,13 @@ export class KeyboardActs {
       return;
     }
     Typing.key(name, typed.plain, this.tapOf(key));
+  }
+
+  private separatorTook(shift: KeyNode): boolean {
+    this.preeditChanged();
+    const keys = this.scene?.keys ?? [];
+    return separating(this.shown.im, this.shown.preedit, false) && keys.some((k: KeyNode) => k.id === 'apostrophe') &&
+      !keys.some((k: KeyNode) => k.id === shift.id);
   }
 
   // where the finger came down on a typing key, for the slips the engine corrects by place

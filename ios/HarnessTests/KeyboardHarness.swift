@@ -49,7 +49,7 @@ final class KeyboardHarness {
         // an animation's completion waits for the real clock, which the tests do not move
         UIView.setAnimationsEnabled(false)
         // the keyboard's keys in the process's own defaults, not in the settings' suite
-        UserDefaults.standard.removeObject(forKey: "expanded_filter_kind")
+        for key in ["expanded_filter_kind", "kept_aside_unsaid"] { UserDefaults.standard.removeObject(forKey: key) }
         resetProcess()
     }
 

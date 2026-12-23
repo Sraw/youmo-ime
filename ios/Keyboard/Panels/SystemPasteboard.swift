@@ -8,8 +8,16 @@ struct SystemPasteboard: Pasteboard {
     /// By way of a file, whose size is known before it is read: a whole book as a string would end the keyboard.
     func text(most: Int) -> ClipTake.Copy {
         let items = UIPasteboard.general.itemProviders
+        // rich text is parsed whole, at many times its size
+        let richMost = min(most, ClipTake.mostBytes)
+        var html: [Int: Loaded] = [:]
         // an item that gave no text leaves the next one's, its rich text or the address to be read
-        for item in items where !Self.htmlFirst(item, most: min(most, ClipTake.mostBytes)) {
+        for (i, item) in items.enumerated() {
+            if Self.plainOfHtml(item.registeredTypeIdentifiers) {
+                let loaded = Self.load(item, UTType.html.identifier, most: richMost)
+                html[i] = loaded
+                if Self.htmlFirst(loaded) { continue }
+            }
             let plain = item.registeredTypeIdentifiers.filter { id in
                 id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
             }
@@ -18,23 +26,26 @@ struct SystemPasteboard: Pasteboard {
             if copy != .none { return copy }
         }
         // only rich text, as some apps and web views copy: its text, as Android's coerceToText
-        for item in items {
+        for (i, item) in items.enumerated() {
             guard let type = item.registeredTypeIdentifiers.first(where: { Self.rich($0) != nil }) else { continue }
-            // rich text is parsed whole, at many times its size
-            let copy = Self.read(item, type, most: min(most, ClipTake.mostBytes))
+            let copy = Self.read(item, type, most: richMost, loaded: type == UTType.html.identifier ? html[i] : nil)
             if copy != .none { return copy }
         }
         return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
     }
 
-    /// The item's plain text is passed over for its HTML: it is the system's own, which reads HTML that names no charset by
+    /// An item's file read: its [bytes], or in [copy] why there are none; [named]: HTML too long, which names its charset.
+    private struct Loaded {
+        var bytes: Data?
+        var copy = ClipTake.Copy.none
+        var named = false
+    }
+
+    /// The item's plain text is passed over for its [html]: it is the system's own, which reads HTML that names no charset by
     /// the phone's language, UTF-8 as GBK on a Chinese one. Kept where the HTML is in another charset, which only the
-    /// system reads.
-    private static func htmlFirst(_ item: NSItemProvider, most: Int) -> Bool {
-        guard plainOfHtml(item.registeredTypeIdentifiers) else { return false }
-        let (bytes, copy) = load(item, UTType.html.identifier, most: most)
-        // HTML too long or too slow is said so when it is read
-        return bytes.map(ClipTake.readsHtml) ?? (copy != .none)
+    /// system reads, or too long but naming one.
+    private static func htmlFirst(_ html: Loaded) -> Bool {
+        html.bytes.map(ClipTake.readsHtml) ?? (html.copy == .slow || html.copy == .long && !html.named)
     }
 
     /// The item's plain text is the system's own, made of its HTML and listed after the RTFD it makes too; one the app
@@ -50,11 +61,9 @@ struct SystemPasteboard: Pasteboard {
         return type.conforms(to: .html) ? .html : type.conforms(to: .rtf) ? .rtf : nil
     }
 
-    /// The bytes of the item's [type], or why there are none.
-    private static func load(_ item: NSItemProvider, _ type: String, most: Int) -> (bytes: Data?, copy: ClipTake.Copy) {
+    private static func load(_ item: NSItemProvider, _ type: String, most: Int) -> Loaded {
         let done = DispatchSemaphore(value: 0)
-        var copy = ClipTake.Copy.none
-        var bytes: Data?
+        var loaded = Loaded()
         // the file is there for as long as the block runs
         item.loadFileRepresentation(forTypeIdentifier: type) { url, error in
             defer { done.signal() }
@@ -63,22 +72,27 @@ struct SystemPasteboard: Pasteboard {
                 return
             }
             if size > most {
-                copy = .long
+                loaded.copy = .long
+                // the head of a page, where it names one
+                let head = (try? FileHandle(forReadingFrom: url))?.readData(ofLength: 4096)
+                loaded.named = head.map(ClipTake.namesCharset) ?? false
             } else {
-                bytes = try? Data(contentsOf: url)
+                loaded.bytes = try? Data(contentsOf: url)
             }
         }
         // a provider that never calls back would leave the panel reading for good, and this copy never kept
         guard done.wait(timeout: .now() + 10) == .success else {
             Shared.log.error("paste: no file in 10 s")
-            return (nil, .slow)
+            return Loaded(copy: .slow)
         }
-        return (bytes, copy)
+        return loaded
     }
 
-    private static func read(_ item: NSItemProvider, _ type: String, most: Int) -> ClipTake.Copy {
-        var (bytes, copy) = load(item, type, most: most)
-        if let bytes {
+    /// [loaded]: the same, read already.
+    private static func read(_ item: NSItemProvider, _ type: String, most: Int, loaded: Loaded? = nil) -> ClipTake.Copy {
+        let loaded = loaded ?? load(item, type, most: most)
+        var copy = loaded.copy
+        if let bytes = loaded.bytes {
             if let rich = rich(type) {
                 copy = Self.text(of: bytes, rich).map { $0.isEmpty ? ClipTake.Copy.none : .text($0) } ?? .none
             } else {

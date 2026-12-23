@@ -8,7 +8,7 @@ import { prepareImport } from 'libyoumo_ohos.so';
 import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed, PickedForBase } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
-import { clearToDo, Settings, SettingsStore, Writer } from '../common/Settings';
+import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
   exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId,
@@ -334,7 +334,7 @@ struct WordFilesPage {
       Scroll() {
         Column() {
           if (this.store !== undefined && !this.store.shared) {
-            Text('读不到和键盘共用的数据目录，键盘收不到文件：请从应用市场重新安装。')
+            Text(NO_SHARED_DATA)
               .fontSize(13)
               .fontColor(HINT_TEXT)
               .backgroundColor(HINT_FILL)

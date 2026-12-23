@@ -40,7 +40,8 @@ extension TypingUITests {
     }
 
     /// 工具栏按钮: 快速输入 put on the toolbar by its menu is on the bar at the next showing, 恢复默认 takes it off again, a
-    /// drag puts it at the left; 按键's rows are there.
+    /// drag puts it at the left, a hold let go where it was does nothing; 按键's rows are there.
+    // @Uat("TB-390")
     func testToolbarPage() {
         launch()
         open("settings-keys")
@@ -65,8 +66,21 @@ extension TypingUITests {
         open("setting-toolbar_buttons")
         open("toolbar-default")
         XCTAssertTrue(quick.label.contains("在面板里"), quick.label)
+        quick.press(forDuration: 0.8)
+        XCTAssertFalse(app.descendants(matching: .any)["toolbar-menu-away"].waitForExistence(timeout: 1), "let go of where it was")
+        XCTAssertTrue(quick.label.contains("在面板里"), quick.label)
         quick.press(forDuration: 0.8, thenDragTo: app.buttons["toolbar-shown-menu"].firstMatch)
         XCTAssertTrue(quick.label.contains("左边"), quick.label)
+        quick.tap()
+        let away = app.descendants(matching: .any)["toolbar-menu-away"].firstMatch
+        XCTAssertTrue(away.waitForExistence(timeout: 5), "a tap after a hold opens the menu")
+        // under the bars, clear of the menu
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()
+        XCTAssertTrue(away.waitForNonExistence(timeout: 5), app.debugDescription)
+        // 展开后's row shows it too, for its place alone; VoiceOver has no such button, so by its place
+        let arrow = app.buttons.matching(identifier: "toolbar-shown-menu").element(boundBy: 1).frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: arrow.maxX + arrow.width / 2, dy: arrow.midY)).tap()
+        XCTAssertFalse(app.descendants(matching: .any)["toolbar-menu-away"].waitForExistence(timeout: 1), "no menu from there")
         open("toolbar-default")
         back()
         reveal(row("keyboard_long_press_delay_level"), up: true)
@@ -151,6 +165,7 @@ extension TypingUITests {
     }
 
     /// 大小与样式: the levels kept as picked and back to 跟随主题; 编码行's two.
+    // @Uat("ST-10", "ST-11")
     func testLookPage() {
         launch()
         open("themes")

@@ -14,6 +14,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
@@ -68,6 +69,7 @@ class ClipboardEditCopyTest {
     }
 
     @Test
+    @Uat("TB-401")
     fun aPasswordCopiedFromItsEditorIsStillMarkedOne() = assertEquals(listOf("mima1234" to true), copyFromTheEditor(sensitive = true))
 
     @Test

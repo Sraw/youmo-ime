@@ -69,7 +69,7 @@
   let edited = false;
   let keeping = null;
   let problems = [];
-  let lastTheme = null; // the last that could be read
+  let lastTheme = null; // the last that could be read: {theme, of: themeNow() then}
   // said in the problems till the next edit (min-app= filled in)
   let notice = null;
   let barH = 0;
@@ -553,8 +553,8 @@
   let resolved = { xml: null, dark: null, of: new Map() };
   /** The engine reads the expression as a colour of the theme's own. */
   function colorOf(expr) {
-    // a theme with a mistake in it still shows its other colours: as they last were
-    const read = theme || lastTheme;
+    // a theme with a mistake in it still shows its other colours as they last were: its own, never another theme's
+    const read = theme || (lastTheme && lastTheme.of === themeNow() ? lastTheme.theme : null);
     if (expr == null || !read) return null;
     const xml = history.current.xml;
     if (resolved.xml !== xml || resolved.dark !== env.dark) resolved = { xml, dark: env.dark, of: new Map() };
@@ -627,8 +627,7 @@
         const r = lk.toolbar.radiusDp == null ? size / 2 : Math.min(size / 2, lk.toolbar.radiusDp * dp);
         if (fill) {
           ctx.fillStyle = css(fill);
-          ctx.beginPath();
-          ctx.roundRect(cx - size / 2, (h - size) / 2, size, size, r);
+          M.roundBox(ctx, cx - size / 2, (h - size) / 2, size, size, r);
           ctx.fill();
         }
         const name = names[i];
@@ -642,7 +641,7 @@
 
   function drawPanel(ctx, lk, w, h) {
     const dp = env.density;
-    const round = (x, y, ww, hh, r, fill) => { if (!fill) return; ctx.fillStyle = css(fill); ctx.beginPath(); ctx.roundRect(x, y, ww, hh, Math.max(0, r)); ctx.fill(); };
+    const round = (x, y, ww, hh, r, fill) => { if (!fill) return; ctx.fillStyle = css(fill); M.roundBox(ctx, x, y, ww, hh, r); ctx.fill(); };
     const text = (t, x, y, color) => { ctx.fillStyle = css(color) || '#000'; ctx.font = Math.round(13 * dp) + 'px "Youmo Han", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); };
     ctx.save();
     const p = 8 * dp;
@@ -714,17 +713,18 @@
   let checked = null;
 
   // the pad named, as the app does; avoids the engine's no-pad warning
-  function ownEnv(board) {
-    const e = M.envJson(E, env);
+  function ownEnv(board, of = env) {
+    const e = M.envJson(E, of);
     if (board === 'number' || (typeof board === 'object' && board.family === 'number')) {
       e.input = Object.assign({ field: 'number', ime: 'pinyin' }, e.input, { pad: 'full' });
     }
-    return e;
+    return M.tellBoard(e, typeof board === 'object' ? board.family : E.layout(board).family);
   }
   function showPicked() {
     const where = picked && (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board));
     $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.map(api.keyName).join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + api.keyName(picked.key) + '（' + where + '）';
   }
+  function unpick() { picked = null; showPicked(); }
   const appBoards = () => { const has = new Set(E.layouts()); return M.BOARDS.filter((b) => has.has(b)); };
   /** The keyboards over the preview: the app's, a .layout opened, 打开 .layout…; the one drawn checked. */
   function fillBoards() {
@@ -786,7 +786,7 @@
     checked = { d, env: envKey, board, m, r };
     scene = r.scene;
     theme = r.theme;
-    if (theme) lastTheme = theme;
+    if (theme) lastTheme = { theme, of: themeNow() };
     showProblems(PANELS.said.tidy(r.problems, d.xml));
     // a theme that cannot be drawn keeps its own last drawing, said to be that; never another theme's
     const drawn = drawnOf === themeNow();
@@ -851,8 +851,7 @@
           if (!lined.includes(k.id)) continue;
           const [l, t, r, b] = k.shape.rect || k.bounds;
           const out = env.density;
-          ctx.beginPath();
-          ctx.roundRect(l - out, t - out, r - l + 2 * out, b - t + 2 * out, ((k.shape.radii || [0])[0] || 0) + out);
+          M.roundBox(ctx, l - out, t - out, r - l + 2 * out, b - t + 2 * out, ((k.shape.radii || [0])[0] || 0) + out);
           ctx.stroke();
         }
       }
@@ -963,19 +962,21 @@
   }
 
   // ---- whether the letters read ----
-  let read = { d: null, board: null, said: null, asked: 0 };
-  /** The worst of the letters over the picture, null until it is measured (the tab is then drawn again). */
+  let read = { d: null, board: null, on: null, said: null, asked: 0 };
+  /** The worst of the letters over the picture, null until it is measured (the tab is then drawn again), false where the theme cannot be drawn. */
   function legible() {
     const d = history.current;
     const board = boardDrawn();
-    if (read.d === d && read.board === board) return read.said;
+    // both ways up and both versions are measured, so neither is part of what it was measured on
+    const on = JSON.stringify([false, true].map((landscape) => M.envJson(E, Object.assign({}, env, { dark: false, landscape }))));
+    if (read.d === d && read.board === board && read.on === on) return read.said;
     clearTimeout(read.asked);
-    const mine = { d, board, said: null, asked: 0 };
+    const mine = { d, board, on, said: null, asked: 0 };
     const measure = () => {
       if (history.current !== d || read !== mine) return;
       // its pictures are still being read
       if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
-      mine.said = measureLetters(d, board);
+      mine.said = measureLetters(d, board) || false;
       if (tab === 'background') refreshTab();
     };
     mine.asked = setTimeout(measure, 150);
@@ -1001,7 +1002,7 @@
         const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
         const drawn = themes.map((t) => {
           const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
-          const keys = E.buildScene(s, t, j, m.ok ? m.measurer : null);
+          const keys = E.buildScene(s, t, ownEnv(s, e), m.ok ? m.measurer : null);
           const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
           if (!keys.ok || !bar.ok) return null;
           const c = document.createElement('canvas');
@@ -1056,7 +1057,7 @@
   // where a property stands on the tabs, by its row's words
   const ROW = {
     fill: ['键面颜色', '键面', '底色', '颜色'], color: ['字的颜色', '文字颜色', '颜色'], 'icon-color': ['图标颜色', '字的颜色'], font: ['字体'], weight: ['字重'], scale: ['大小'], align: ['位置'],
-    'letter-spacing': ['字距'], stroke: ['描边'], 'text-shadow': ['投影'], visible: ['藏起来'], content: ['画的图标'], radius: ['圆角'], border: ['描边'], shadow: ['阴影'], 'inner-shadow': ['内阴影'],
+    'letter-spacing': ['字距'], stroke: ['描边'], 'text-shadow': ['投影'], hidden: ['藏起来'], content: ['画的图标'], radius: ['圆角'], border: ['描边'], shadow: ['阴影'], 'inner-shadow': ['内阴影'],
     depth: ['厚度'], inset: ['键缝', '键缝（每个键四边缩进）', '底色内缩'], shape: ['形状'], press: ['按下效果'], overlay: ['按下时盖的颜色', '盖的颜色'], sticker: ['贴纸'],
   };
 
@@ -1130,7 +1131,7 @@
       toast('打不开这个布局：' + (e.message || e));
       return;
     }
-    if (picked && picked.board === own.id) picked = null;
+    unpick();
     env.board = OWN;
     fillEnvForm();
     keep();
@@ -1422,6 +1423,7 @@
     show: (id) => {
       if (boardName() === id) return true;
       if (![...$('boards').children].some((b) => b.dataset.board === id)) return false;
+      unpick();
       env.board = id;
       fillEnvForm();
       return true;
@@ -1446,7 +1448,7 @@
     /** An `apply` for what is awaited first: another theme opened meanwhile is left as it is, and that is said. */
     applyLater: () => {
       const theme = themeNow();
-      return (fn) => (themeNow() === theme ? api.apply(fn) : toast('主题换了，这张图没有加进来'));
+      return (fn) => (themeNow() === theme ? api.apply(fn) : toast('主题换了，这个文件没有加进来'));
     },
     rerender: () => showTab(),
     repaint: () => preview(),
@@ -1456,7 +1458,7 @@
     ways: () => { const ul = $('saved-ways').cloneNode(true); ul.removeAttribute('id'); return waysHere(ul); },
     play,
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
-    async previewImage(width, bytes = Infinity) {
+    previewImage: T.during(async (width, bytes = Infinity) => {
       const c = $('preview');
       const encode = async (w, type, q) => {
         const k = Math.min(1, w / c.width);
@@ -1475,7 +1477,7 @@
         }
       }
       return out;
-    },
+    }),
     toast,
     lib: L,
     limits: () => FORMAT.limits,
@@ -1493,12 +1495,12 @@
       return light.length || dark.length ? { light, dark } : null;
     },
     turnPicture: T.during(async (src) => {
-      const bytes = history.current.files[src];
-      const first = originals.get(L.contentId(bytes));
-      // from the picture as it was chosen each time: not a copy of a copy
-      const base = (first && first.base) || { bytes: first ? first.bytes : bytes, quarters: 0 };
-      const quarters = (base.quarters + 1) % 4;
       try {
+        const bytes = history.current.files[src];
+        const first = originals.get(L.contentId(bytes));
+        // from the picture as it was chosen each time: not a copy of a copy
+        const base = (first && first.base) || { bytes: first ? first.bytes : bytes, quarters: 0 };
+        const quarters = (base.quarters + 1) % 4;
         const turned = quarters ? await quarterTurned(base.bytes, quarters) : base.bytes;
         const made = await pictureFrom(turned);
         if (made) originals.get(L.contentId(made.src)).base = { bytes: base.bytes, quarters };
@@ -1530,7 +1532,9 @@
     },
     /** As [pickFile], any number at once: `[]` where one is refused. */
     async pickFiles(check) {
-      const files = await pick($('any-input'), true);
+      const input = $('any-input');
+      input.accept = ''; // [pickFile]'s last is still on it
+      const files = await pick(input, true);
       for (const f of files) {
         const no = check(f.name, f.size);
         if (no) {
@@ -1538,7 +1542,7 @@
           return [];
         }
       }
-      return Promise.all(files.map(async (f) => ({ name: f.name, bytes: await f.arrayBuffer() })));
+      return T.during(() => Promise.all(files.map(async (f) => ({ name: f.name, bytes: await f.arrayBuffer() }))))();
     },
     // each version's own picture's (`{light, dark}`; no samples for none or one that does not read), null where
     // neither has any or one is still being read
@@ -1752,9 +1756,9 @@
     const name = newName(chosen.name || NEW_NAME);
     if (name == null) return;
     const d = chosen.make();
+    $('new-panel').close(); // first: what done() says would go into it, and away with it
     if (chosen.done) chosen.done();
     set(M.doc(M.withName(d.xml, name), d.files, d.layouts), { other: true });
-    $('new-panel').close();
     $('new-name').value = '';
     showTab();
   }
@@ -1797,7 +1801,7 @@
       if (!b) return;
       if (b.dataset.board === OPEN_LAYOUT) { openLayout(); return; }
       // a key of the board that is gone from sight would still be the one changed
-      if (env.board !== b.dataset.board) picked = null;
+      if (env.board !== b.dataset.board) unpick();
       env.board = b.dataset.board;
       fillEnvForm();
       keep();

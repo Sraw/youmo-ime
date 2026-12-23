@@ -285,6 +285,8 @@ targets:
       - Tests
       - path: TestSupport/TestPack.swift
         group: Tests
+      - path: TestSupport/FullVolume.swift
+        group: Tests
     dependencies:
       - target: Youmo
     settings:

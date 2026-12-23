@@ -1,6 +1,7 @@
 // The keyboard's keys with no page: KeyboardActs builds the board's scene from the HAP's own layouts and theme, and a
 // tap goes in as a finger at a key's centre, through the same Rust touch rules, on the virtual clock.
 import { abilityDelegatorRegistry } from '@kit.TestKit';
+import { common } from '@kit.AbilityKit';
 import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
@@ -154,6 +155,22 @@ class PageRecord implements ActsView {
   };
 }
 
+// the app's own pack is installed: the HSP beside the HAPs
+function ownPack(context: common.Context): boolean {
+  try {
+    return context.createModuleContext('textpack').resourceManager.getRawFileListSync('').includes(PACK_NAME);
+  } catch (e) {
+    return false;
+  }
+}
+
+// the case's directory for the data group's, which the test process has none of
+class CaseData extends SystemData {
+  find(_grouped: boolean | undefined): Promise<void> {
+    return super.find(false);
+  }
+}
+
 export class KeyboardHarness {
   readonly clock: VirtualClock = new VirtualClock();
   readonly view: PageRecord = new PageRecord();
@@ -222,10 +239,14 @@ export class KeyboardHarness {
     }
   }
 
-  /** The keyboard with the real engine and the HAP's text pack, typing into [field] once the engine is open. */
-  static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map()): Promise<KeyboardHarness> {
+  /** The keyboard with the real engine and the app's own text pack, typing into [field] once the engine is open; with
+   *  [files], by name, in a data group's directory. */
+  static async typing(field: FakeField, settings: Map<string, preferences.ValueType> = new Map(),
+    files?: Map<string, string>): Promise<KeyboardHarness> {
     const context = abilityDelegatorRegistry.getAbilityDelegator().getAppContext();
-    need(context.resourceManager.getRawFileListSync('').includes(PACK_NAME), 'the text pack (build-hap.sh TEXT_PACK)');
+    need(ownPack(context), 'the text pack (build-hap.sh TEXT_PACK, its HSP installed)');
+    // the event loop turns between cases: run on in one task, they are a main thread stuck, which the system kills
+    await realWait(1);
     const h = new KeyboardHarness();
     // each case's own process, as it were: the last one's engine closed, its words and files gone
     await Typing.resetForTests();
@@ -235,17 +256,24 @@ export class KeyboardHarness {
     }
     fileIo.mkdirSync(dir);
     Typing.setFiles(dir, context.resourceManager);
+    files?.forEach((text: string, name: string) => {
+      const f = fileIo.openSync(`${dir}/${name}`, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+      fileIo.writeSync(f.fd, text);
+      fileIo.closeSync(f);
+    });
     const own = new SystemData(context, dir);
     own.find(false);
-    const prefs = new MemoryPrefs();
+    const prefs = new MemoryPrefs(files !== undefined);
     // as the app's uat build writes them (UatReset's `set`), before the keyboard reads any
-    const app = new SettingsStore(prefs, Writer.APP, new SystemData(context, dir), new SeenFiles(own));
+    const data = new CaseData(context, dir);
+    data.find(false);
+    const app = new SettingsStore(prefs, Writer.APP, data, new SeenFiles(own));
     // uat.py's HarmonyOS baseline first (its one change to the defaults), then the case's own
     await app.put('english_auto_caps', false);
     for (const e of settings.entries()) {
       await app.put(e[0], e[1]);
     }
-    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new SystemData(context, dir), new SeenFiles(own)));
+    Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new CaseData(context, dir), new SeenFiles(own)));
     h.app = app;
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();

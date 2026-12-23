@@ -1343,7 +1343,7 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn check_asks(&self) -> bool {
+    pub fn check_asks(&mut self) -> bool {
         self.inner.check_asks()
     }
 
@@ -2144,6 +2144,7 @@ pub struct PackImporting {
     file: Option<File>,
     dir: String,
     free: u64,
+    own: i32,
     watch: Arc<packs::Watch>,
 }
 
@@ -2159,7 +2160,7 @@ impl Task for PackImporting {
         };
         let checker = youmo_pack::built::checker();
         let made = catch_unwind(AssertUnwindSafe(|| {
-            packs::import(&checker, file, Path::new(&self.dir), self.free, &self.watch, probe)
+            packs::import(&checker, file, Path::new(&self.dir), self.free, self.own, &self.watch, probe)
         }))
         .map_err(|_| failed("the engine panicked".into()))?;
         let (outcome, version, said) = match made {
@@ -2183,11 +2184,12 @@ impl PackImport {
     }
 
     /// The pack in [fd] (the caller's to close once this returns) into the data group's [dir], [free] bytes free there,
-    /// off the calling thread: every byte checked, then put in the old one's place in one step.
+    /// off the calling thread: every byte checked, then put in the old one's place in one step. Refused where it is no newer
+    /// than the app's [own], its version (0: none).
     #[napi(catch_unwind)]
-    pub fn run(&self, fd: i32, dir: String, free: i64) -> Result<AsyncTask<PackImporting>> {
+    pub fn run(&self, fd: i32, dir: String, free: i64, own: i32) -> Result<AsyncTask<PackImporting>> {
         let file = Some(borrowed(fd)?);
-        Ok(AsyncTask::new(PackImporting { file, dir, free: free.max(0) as u64, watch: self.watch.clone() }))
+        Ok(AsyncTask::new(PackImporting { file, dir, free: free.max(0) as u64, own, watch: self.watch.clone() }))
     }
 
     /// From 0 to 1.
@@ -2202,22 +2204,27 @@ impl PackImport {
     }
 }
 
-/// The pack at a path as this build takes it; `gate`: empty for one it opens, else unsigned, needsUpdate,
-/// needsNewerApp (with the version the gate names), damaged, or later (the file does not read now), and [said] why.
+/// A pack as this build takes it; `gate`: empty for one it opens, else unsigned, needsUpdate, needsNewerApp (with the
+/// version the gate names), damaged, or later (the file does not read now), and [said] why. `standing`, an imported one's
+/// beside the app's own: newer (used), spare (to be deleted) or kept; empty for the app's own.
 #[napi(object)]
 pub struct PackState {
     pub gate: String,
     pub version: i32,
     pub size: i64,
     pub said: String,
+    pub standing: String,
 }
 
-/// The pack at [path], its signature checked again by this build's keys.
-#[napi(catch_unwind)]
-pub fn pack_state(path: String) -> PackState {
-    let checker = youmo_pack::built::checker();
-    match packs::state(&checker, Path::new(&path)) {
-        Ok(m) => PackState { gate: String::new(), version: m.version, size: m.size() as i64, said: String::new() },
+fn told(
+    state: std::result::Result<youmo_pack::manifest::Manifest, (packs::Gate, String)>,
+    standing: &str,
+) -> PackState {
+    let standing = standing.to_string();
+    match state {
+        Ok(m) => {
+            PackState { gate: String::new(), version: m.version, size: m.size() as i64, said: String::new(), standing }
+        }
         Err((gate, said)) => {
             let (gate, version) = match gate {
                 packs::Gate::Later => ("later", 0),
@@ -2226,9 +2233,65 @@ pub fn pack_state(path: String) -> PackState {
                 packs::Gate::NeedsNewerApp(v) => ("needsNewerApp", v),
                 packs::Gate::Damaged => ("damaged", 0),
             };
-            PackState { gate: gate.into(), version, size: 0, said }
+            PackState { gate: gate.into(), version, size: 0, said, standing }
         }
     }
+}
+
+/// The imported pack at [path], its signature checked again by this build's keys, beside the app's [own] (its version, 0
+/// for none that works).
+#[napi(catch_unwind)]
+pub fn pack_state(path: String, own: i32) -> PackState {
+    let state = packs::state(&youmo_pack::built::checker(), Path::new(&path));
+    let standing = match packs::standing(own, &state) {
+        packs::Standing::Newer => "newer",
+        packs::Standing::Spare => "spare",
+        packs::Standing::Kept => "kept",
+    };
+    told(state, standing)
+}
+
+/// The app's own pack, lying in [fd] from [offset] for [length] bytes, checked the same.
+#[napi(catch_unwind)]
+pub fn pack_state_within(fd: i32, offset: i64, length: i64) -> Result<PackState> {
+    let (file, _) = regions(fd, offset, length, Vec::new())?;
+    Ok(told(packs::state_within(&youmo_pack::built::checker(), &file, offset as u64, length as u64), ""))
+}
+
+/// What [sweep_packs] deleted.
+#[napi(object)]
+pub struct PacksSwept {
+    pub pack: bool,
+    pub part: bool,
+    /// An import holds one of them: to be asked again.
+    pub held: bool,
+}
+
+pub struct Sweeping {
+    dir: String,
+    own: i32,
+}
+
+#[napi]
+impl Task for Sweeping {
+    type Output = PacksSwept;
+    type JsValue = PacksSwept;
+
+    fn compute(&mut self) -> Result<PacksSwept> {
+        let swept = packs::sweep(&youmo_pack::built::checker(), Path::new(&self.dir), self.own);
+        swept.map(|s| PacksSwept { pack: s.pack, part: s.part, held: s.held }).map_err(|e| failed(e.to_string()))
+    }
+
+    fn resolve(&mut self, _env: Env, swept: PacksSwept) -> Result<PacksSwept> {
+        Ok(swept)
+    }
+}
+
+/// The imported pack in the data group's [dir] deleted if it is of no use beside the app's [own] version, and what an import
+/// killed left there, off the caller's thread. The keyboard's, once it has its engine.
+#[napi(catch_unwind)]
+pub fn sweep_packs(dir: String, own: i32) -> AsyncTask<Sweeping> {
+    AsyncTask::new(Sweeping { dir, own })
 }
 
 /// Whether no engine is on the learning directory [dir]: one that opened while another still was ([Engine::keeps] false)

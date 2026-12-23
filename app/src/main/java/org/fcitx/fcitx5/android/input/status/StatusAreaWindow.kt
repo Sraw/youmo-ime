@@ -81,10 +81,17 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
             override fun onItemClick(view: View, entry: StatusAreaEntry) {
                 when (entry) {
                     is StatusAreaEntry.Host -> actions.activate(entry.action)
-                    // back on the letters, then as the bar's button: what it opens over them, what it types into the app
-                    is StatusAreaEntry.Bar -> {
-                        windowManager.attachWindow(KeyboardWindow)
-                        bar.press(entry.button, view)
+                    is StatusAreaEntry.Bar -> when (entry.button) {
+                        ToolbarButton.KeySound, ToolbarButton.Vibration -> {
+                            bar.press(entry.button, view)
+                            show(hostEntries)
+                        }
+                        ToolbarButton.WordHint -> actions.toggleWordHint { show(hostEntries) }
+                        // back on the letters, then as the bar's button: what it opens over them, what it types into the app
+                        else -> {
+                            windowManager.attachWindow(KeyboardWindow)
+                            bar.press(entry.button, view)
+                        }
                     }
                     is StatusAreaEntry.Android -> when (entry.type) {
                         InputMethod -> actions.inputMethodSettings()

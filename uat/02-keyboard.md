@@ -25,30 +25,35 @@
 - **操作**：长按 e 键，弹出字符后不移动手指直接松开。
 - **预期**：框里是「3」。
 - **JVM**：`KeyboardUatTest.aLongPressLetGoTypesTheCorner`（长按 e 原地松开只发角标 3）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testALetterHeld。
 
 ### KB-05 [P1] 长按弹出更多字符，滑到哪个打哪个
 - **前提**：B0。
 - **操作**：长按 q 键，弹出一排字符后手指滑到 `Q` 上再松开。
 - **预期**：弹出的字符里有 `1` 和 `Q`；框里是「Q」。
 - **JVM**：`KeyboardUatTest.aLongPressesChoicesTypeWhereTheFingerIs`（长按 q 弹出 1 和 Q，滑到 Q 松开只发 Q）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testALetterHeld。
 
 ### KB-06 [P1] 打中文时键角显示中文标点
 - **前提**：B0。
 - **操作**：看 m 键和 v 键的键角。
 - **预期**：m 的键角是「、」，v 的键角是「？」（全角）。切到英文后再看，分别是 `\` 和 `?`。
 - **JVM**：`KeyboardUatTest.cornersShowChinesePunctuationWhileChinese`（标点开着时 m、v 角标是、和？，英文时是 \ 和 ?）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testTheCornersMarks。
 
 ### KB-07 [P0] Shift 让下一个字母大写
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 ⇧，点 h，点 i。
 - **预期**：候选栏最左边是「Hi」；点空格后框里是「Hi 」。
 - **JVM**：`KeysUatTest.shiftCapitalisesTheNextLetter`（:lib:ime-eval:uatTest，真数据）（Hi 第一、空格后「Hi 」（⇧ 送出大写由 KeyboardUatTest KB-08 看））；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testShiftMakesTheNextLetterACapital。
 
 ### KB-08 [P1] 双击 Shift 大写锁定
 - **前提**：B0，点地球键切到英文。
 - **操作**：快速点两下 ⇧，点 o、k；再点一下 ⇧，点 a。
 - **预期**：锁定后 ⇧ 键样子变了（表示锁定），o、k 都是大写，候选最左是「OK」；再点 ⇧ 解除锁定后打的 a 是小写。
 - **JVM**：`KeyboardUatTest.shiftTwiceLocksCaps`（双击 Shift 状态为大写锁定，O K 都是大写，再按一下回到小写）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testShift。
 
 ### KB-09 [P0] 退格删除一个字
 - **前提**：B0，「普通文本」框里已有「你好」，光标在末尾。
@@ -122,6 +127,7 @@
 - **操作**：点 s h i j i a n，点空格。
 - **预期**：框里是候选栏原来的第一个候选（例如「时间」），候选栏回到工具栏或显示联想。
 - **JVM**：`KeysUatTest.spaceCommitsTheFirstCandidate`（:lib:ime-eval:uatTest，真数据）（shijian 空格上屏第一候选、没有剩下的拼音）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testSpaceTakesTheFirstCandidate。
 
 ### KB-19 [P0] [共用] 打拼音时回车把字母原样上屏
 - **前提**：B0。
@@ -158,6 +164,7 @@
 - **操作**：点 x i a o m i n g，再点 **@** 键，再点 q q，点 **.com**。
 - **预期**：框里是「xiaoming@qq.com」，没有出现汉字。
 - **JVM**：`KeysUatTest.anEmailFieldsLettersBeforeAtAreCommittedAsTyped`（:lib:ime-eval:uatTest，真数据）（邮箱框 @ 和 .com 按共用的规则（board 的 `pending_input.rs`）先把字母原样上屏：「xiaoming@qq.com」）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testPinyinInAnEmailGoesInAsTyped。
 
 ### KB-25 [P1] 网址框里数字和符号原样打出
 - **前提**：B0，点「网址」框。
@@ -188,15 +195,17 @@
 
 ### KB-348 [P1] 上滑、下滑设成一对符号，光标停在中间
 - **前提**：B0-设置，**按键 → 按键字符和快捷键 → 全键盘**：q 的下滑设成文字 `“”`，w 的下滑设成文字 `《`；回测试页点「普通文本」框。
-- **操作**：下滑 q；点 ⌫；下滑 w。再到「密码」框、「电话」框各下滑 q。最后到设置 **按键** 里关掉 **括号成对**，回「普通文本」框清空后下滑 q。
-- **预期**：下滑 q 后框里是「“”」，光标在两个中间；⌫ 把两个一起删掉，框空了；下滑 w 后是「《》」，光标在中间（和符号面板点「《」一样，PAN-30）。「密码」框、「电话」框里是「“”」，光标在最后。**括号成对** 关掉后也是光标在最后。
+- **操作**：下滑 q；点 ⌫；下滑 w。再到「密码」框、「电话」框各下滑 q。最后关掉 **通用输入 → 括号和引号成对输入，光标停在中间**，回「普通文本」框清空后下滑 q。
+- **预期**：下滑 q 后框里是「“”」，光标在两个中间；⌫ 把两个一起删掉，框空了；下滑 w 后是「《》」，光标在中间（和符号面板点「《」一样，PAN-30）。「密码」框、「电话」框里是「“”」，光标在最后。这个开关关掉后也是光标在最后。
 - **JVM**：`TypedPairsUatTest.aSwipesPairLeavesTheCursorBetween`（「“|”」、⌫ 后空、「《|》」，密码框、电话框、只收按键的框和关掉时「“”|」）；Rust `youmo-board` 的 auto_pairs 测试和编辑 parity 语料，鸿蒙 `pairs_tests::a_whole_pair_goes_in_with_the_cursor_between`；设备上做一次 q 的下滑（经设置页真的设好，看光标）。
+- **iOS**：FlowsUatHarnessTests.testAPairOnAKey。
 
 ### KB-349 [P1] 长按列表里的一对符号，选它或滑到它，光标停在中间
 - **前提**：B0-设置，**按键 → 按键字符和快捷键 → 全键盘**：k 的长按添加 `（）` 并设为首选，l 的长按添加 `【】`；回测试页点「普通文本」框。
 - **操作**：上滑 k（打出首选）；长按 l 选 `【】`。再到「密码」框上滑 k。
 - **预期**：上滑 k 后框里是「（）」，光标在中间；再长按 l 选 `【】` 后是「（【】）」，光标在「【」和「】」中间。「密码」框里是「（）」，光标在最后。
 - **JVM**：`TypedPairsUatTest.aLongPressListsPairLeavesTheCursorBetween`（「（|）」、「（【|】）」，密码框「（）|」）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testAPairOnAKey。
 
 ### KB-30 [P1] 按键时弹出放大的字符
 - **前提**：B0。
@@ -249,18 +258,23 @@
 - **预期**：没开 Shift 时三排字母都是小写（包括最下面一排 z x c v b n m），开了 Shift 三排都是大写，再点回到小写。
   （0.3.0 发版前发现：加了 ; 键以后最下面一排一直显示大写。）
 - **JVM**：`KeyboardUatTest.shiftChangesAllThreeRows`（三排字母关/开/关；图）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testShift。
 
 ### KB-106 [P1] 全键盘打拼音时 ⇧ 是分词
 - **前提**：B0（全拼，全键盘）；读屏关。
 - **操作**：点 x i，看 ⇧ 的位置；点它，再点 a n，看编码行和候选；点「西安」。再把输入法换成双拼（自然码），点 x i、⇧ 的位置、a j（自然码的 an）。
 - **预期**：没打字时那里是 ⇧；打出 `xi` 后变成写着「分词」的键（字和 14 键的分词键一样，宽度和位置同 ⇧），点了编码行是 `xi'an`，候选有「西安」，选了框里是「西安」，键又变回 ⇧（字母小写）。双拼下一样：打字时是分词，编码里有分隔，选「西安」上屏。键盘没有闪一下或整个重画（其它键不动）。开着读屏时，打字中摸到这个键念「分词」。
 - **JVM**：`ShiftSeparatorTypedTest.shiftSplitsXianWhilePinyinIsTyped`（真引擎：xi 分词 an 是 xi'an，选西安上屏，分词的位置同 ⇧、读「Syllable separator」，上屏后是 ⇧）、`ShiftSeparatorTypedTest.shiftSplitsOnZiranmasFullKeyboard`（真引擎，自然码：xi 分词 aj，选西安上屏）、`ShiftSeparatorCanvasTest.pinyinTypedSwapsShiftKeepingTheScenes`（打字开始做一次画面，之后来回复用）、`ShiftSeparatorCanvasTest.aFieldsActionAndTheSeparatorReuseTheKeptScenes`（带「发送」的框：回车字样和分词分开变，之后各轮全用留着的画面）、`TextBoardSceneTest.separatingShowsTheSeparatorInShiftsPlace`；设备上截图看打字中的「分词」。
+- **iOS**：FlowsUatHarnessTests.testTheDividerInShiftsPlace。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `CommonHarness.shiftIsTheSeparatorWhilePinyinIsTyped`（全拼：xi 分词 an，选西安，键变回 ⇧）。双拼、读屏没有测试，手工看。
 
 ### KB-107 [P1] 分词不动 ⇧ 的状态；英文、码表打字时 ⇧ 不变
 - **前提**：B0（全拼，全键盘）。
-- **操作**：点 ⇧（字母变大写），点 x i，点「分词」，点 a n，点空格；看字母。切到英文打 `he`，看 ⇧ 的位置；切到五笔打 `gg`，看那个位置。
-- **预期**：分词打出 `'`，不是大写的 `"`；上屏后 ⇧ 还亮着（字母大写，下一个字母大写）。英文打字时那里仍是 ⇧（点了下一个字母大写）；五笔打字时那里仍是 ⇧（五笔没有「拼」键），不是分词。按住 ⇧ 时打出第一个字母（另一指）、在分词上松手：打出分词，⇧ 不变。按住「分词」时上屏（另一指点空格）再松手：打出 `'`，⇧ 还亮着。之后导入的、恢复 0.6.1 及以后做的备份带进来的主题自带全键盘布局（没写分词键），在 **外观 → 布局** 里选它给拼音用后，⇧ 一直是 ⇧：打拼音时点它字母变大写，不打 `'`；升级时已装的见 ST-143，旧备份恢复的见 PR-63。
-- **JVM**：`ShiftSeparatorCanvasTest.aShiftKeptBesideTheSeparatorStaysShift`（布局另有分词键、⇧ 还在时点 ⇧ 仍是 ⇧）、`ShiftSeparatorCanvasTest.theSeparatorKeepsShiftAsItWas`（分词发 `'`、不带 Shift，打完 ⇧ 还开着）、`ShiftSeparatorCanvasTest.shiftDownAsTypingBeginsUpIsTheSeparator`（⇧ 上按下、换成分词后松手发 `'`）、`ShiftSeparatorCanvasTest.theSeparatorLiftedAfterTypingEndedKeepsShiftOnce`（打完才松开的分词发 `'`，⇧ 不用掉）、`ShiftSeparatorCanvasTest.aThemesOwnShiftStaysShiftWhilePinyinIsTyped`（没分词键的主题布局 ⇧ 照旧是 Shift，点、长按都不发 `'`）、`ShiftSeparatorCanvasTest.aThemesPlainApostropheKeyUsesUpShiftOnce`（主题里发 `'` 的普通键照旧：带 Shift，一次性大写用掉）；设备上切英文、五笔看一眼。
+- **操作**：点 x i，点「分词」，点 a n，点空格。清空，点 ⇧（字母变大写），点 x i，点「分词」，点 a n，点空格；看字母。切到英文打 `he`，看 ⇧ 的位置；切到五笔打 `gg`，看那个位置。
+- **预期**：分词打出 `'`，不是大写的 `"`。先点了 ⇧ 的那次：第一个字母作大写 `X` 直接进框，⇧ 随之用掉，后面的照常是拼音 `i'an`，上屏后字母是小写。英文打字时那里仍是 ⇧（点了下一个字母大写）；五笔打字时那里仍是 ⇧（五笔没有「拼」键），不是分词。按住 ⇧ 时打出第一个字母（另一指）、在分词上松手：打出分词，⇧ 不变。按住「分词」时上屏（另一指点空格）再松手：⇧ 和按下前一样；安卓照样发出 `'`，这时没在打字，和没打字时点全键盘的 `'` 一样，开着中文标点时框里是「‘’」；iPhone、鸿蒙什么都不打（有意这样：这个键是打完之前画的，不让它打出「‘」）。之后导入的、恢复 0.6.1 及以后做的备份带进来的主题自带全键盘布局（没写分词键），在 **外观 → 布局** 里选它给拼音用后，⇧ 一直是 ⇧：打拼音时点它字母变大写，不打 `'`；升级时已装的见 ST-143，旧备份恢复的见 PR-63。
+- **JVM**：`ShiftSeparatorCanvasTest.aShiftKeptBesideTheSeparatorStaysShift`（布局另有分词键、⇧ 还在时点 ⇧ 仍是 ⇧）、`ShiftSeparatorCanvasTest.theSeparatorKeepsShiftAsItWas`（分词发 `'`、不带 Shift，打完 ⇧ 还开着）、`ShiftSeparatorCanvasTest.shiftDownAsTypingBeginsUpIsTheSeparator`（⇧ 上按下、换成分词后松手发 `'`）、`ShiftSeparatorCanvasTest.theSeparatorLiftedAfterTypingEndedKeepsShiftOnce`（打完才松开的分词照样发 `'`，⇧ 不用掉；只看发出的键，不看框里的字）、`ShiftSeparatorCanvasTest.aThemesOwnShiftStaysShiftWhilePinyinIsTyped`（没分词键的主题布局 ⇧ 照旧是 Shift，点、长按都不发 `'`）、`ShiftSeparatorCanvasTest.aThemesPlainApostropheKeyUsesUpShiftOnce`（主题里发 `'` 的普通键照旧：带 Shift，一次性大写用掉）；设备上切英文、五笔看一眼。
+- **iOS**：FlowsUatHarnessTests.testTheDividerInShiftsPlace（⇧ 点一下时 x 作大写 X 直接进框、⇧ 随之用掉，分词仍是 `'`；按住 ⇧、另一指打 x、松手：打出分词，之后没有大写）。按住「分词」时上屏再松手没有测试，手工看。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.aShiftLiftedOnceItIsTheDividerTypesIt`（按住 ⇧、另一指打 x、松手：打出分词，⇧ 不变）、`CommonHarness.shiftIsTheSeparatorWhilePinyinIsTyped`（英文打字时 ⇧ 不变）。先点了 ⇧ 的那次、五笔、按住「分词」时上屏再松手没有测试，手工看。
 
 ### KB-41 [P2] 等长按时已滑出键的下边，弹出后第一下往旁边挪不关掉
 - **前提**：B0。
@@ -283,6 +297,7 @@
 - **操作**：回「普通文本」框打 wo；在 q 上往下滑一行；按退格；在 w 上往下滑一行；按退格；在 q 上往上滑一行；在 q 上往右划过两个键。
 - **预期**：q 下滑后编码行末尾多一个 一（横），不是 丨（竖），候选按横筛；w 下滑（没设）多一个 丨（竖）；q 上滑（没设，默认长按首选）照样当成画笔画，往上划不算一笔，编码行不变；q 往右划是画出的横。都不打出 q、w 的字母或角标。把 **在键上划** 改回「关」后 q 下滑照样发横（ST-120）。
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnWayWinsItsOtherWaysAndOtherKeysStillDraw`（全键盘：q 下滑发横、w 下滑画竖、q 上滑不发）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testAKeysOwnStrokeBeforeTheLineDrawn。
 
 ### KB-350 [P1] 刚上屏、刚删空马上下划：照常全选、剪切
 - **前提**：笔画开；**按键 → 长按和滑动** 的 **打字时不触发编辑类滑动** 开着（默认）。测试页「普通文本」框先打几个字。
@@ -303,7 +318,8 @@
 - **操作**：打 hao，在 l 上往上划（长按首选「？」之类，以键角为准）；点空格上屏后马上再上划 l；打 hao，在空格上往上划；打 hao，在 q 上往下划、在 w 上往下划；在 e 上往下划；换到英文，点 h 后马上在 a 上往下划。再把 **在键上划** 选成 **笔画筛选** 重做一遍。
 - **预期**：两次上划都打出键角的字符（打着拼音时先上屏首选）；打着拼音时空格上滑照常弹编辑菜单；q、w 下划什么也不出（不弹菜单、光标不动；开了笔画筛选时是一笔竖）；e 下划照常切到下一个输入法；英文点 h 后下划 a 照常全选（英文不开编码区）。
 - **JVM**：`SwipeSlotsUatTest.whileTypingTheFirstsSwitchesAndTheSpacesSwipesStillRun`；Rust `key_touches/tests.rs`（EditMenu、FieldStart 槽打字时被挡，空格上滑照常）。
-- **iOS、鸿蒙**：手工照做（同 KB-350）。iOS 的英文虽把正在打的词留在引擎里，也不算打字中：点 h 后马上下划 a 照常全选，和安卓一样（iOS harness testSwipeCommands 开着开关测英文的 x 后马上 s 上滑）。
+- **iOS**：FlowsUatHarnessTests.testUsualSwipesWhileTyping 测了打字时和刚按空格后 l 上滑、e 切换输入法；空格的编辑菜单、q 和 w 不动、英文的 a、开着笔画筛选那一轮手工照做。
+- **iOS、鸿蒙**：鸿蒙手工照做（同 KB-350）。iOS 的英文虽把正在打的词留在引擎里，也不算打字中：点 h 后马上下划 a 照常全选，和安卓一样（iOS harness testSwipeCommands 开着开关测英文的 x 后马上 s 上滑）。
 
 ### KB-353 [P1] 只从没有下滑命令的键起笔
 - **前提**：笔画开；**通用输入 → 在键上划** 下面的 **只从没有下滑命令的键起笔** 打开。
@@ -362,6 +378,7 @@
 - **操作**：打 zhang@g，看候选栏；点给出的那一项。
 - **预期**：只剩「@gmail.com」；点后框里是 `zhang@gmail.com`，光标在末尾。
 - **JVM**：`AddressUatTest.afterTheAtTheLettersTypedFilter`（@g 只剩 gmail.com，点后补全）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testLettersAfterTheAt。
 
 ### KB-47 [P0] 网址框：空框给 https:// 和 www.，打了主机名给 .com 等后缀
 - **前提**：B0，点「网址」框（空的）。
@@ -392,6 +409,7 @@
 - **操作**：点「邮箱，聚焦两秒后变成电话框」，先看到后缀，等两秒它变成电话框。
 - **预期**：变成电话框时栏上的邮箱后缀立刻没了，电话框里什么也不给（换成拨号盘）；再点一次这个框（又先变回邮箱框）又给后缀。
 - **JVM**：`AddressUatTest.aRestartedFieldOffersNothingOfTheOneBefore`（同一个框重新开始成电话框、普通框都清掉，改回邮箱框又给）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testAnotherKindOfFieldHasNoSuffixes。
 
 ### KB-52 [P1] 只在离开框时记，收起键盘、转屏、框重新开始都不算
 - **前提**：B0，「记住打过的邮箱地址」开着，没记过地址。
@@ -410,6 +428,7 @@
 - **操作**：打 baidu.c，看候选栏，点「.com」。清空，打 sina.com.c，看候选栏，点「.com.cn」。清空，打 sina.cn.c，看候选栏。
 - **预期**：只给 .com、.cn、.com.cn（.net、.org 对不上）；点后框里是 `baidu.com`，不是 `baidu.c.com`，之后不再给后缀。sina.com.c 只给 .com.cn（不在 .com 后面再加 .com、.cn），点后是 `sina.com.cn`。sina.cn.c 什么都不给（打了一半的 .c 对不上能接在 .cn 后面的后缀，也不另给整段后缀）。
 - **JVM**：`AddressUatTest.aSuffixHalfTypedIsFinished`（baidu.c 只给三个，点 .com 成 baidu.com；sina.com.c 只给 .com.cn，点后成 sina.com.cn；sina.cn.c 不给）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testAHalfTypedEnding。
 
 ### KB-55 [P2] 首次解锁前、超长的内容里什么都不记
 - **前提**：B0；手机重启后还没解锁过（直接启动模式）。
@@ -458,6 +477,7 @@
 - **操作**：空格上滑不松手，左挪一格松开；框里写 `one two three`，选中 `two` 退格上滑；光标放在 `one` 后再上滑两次；退格下滑三次；打拼音 `nihao` 时退格上滑，再下滑。换到 B0-九键，打 6 4，点音节栏上第一个音节，退格上滑清除，再退格下滑。开着 TalkBack（做法同 MN-13）时空格上滑，手指在编辑菜单的格子上移动。
 - **预期**：空格上滑出一排五格（全选、剪切、复制、粘贴、撤销），在键盘上方（"已复制"这类提示出现的地方，手指挡不住），粘贴对着空格；和菜单重叠的提示先收起，按键出错的提示（「词库没装上」这类）和菜单开着时新来的提示藏到菜单后、菜单收起后出现；候选栏上的提示不受影响；左挪一格松开是复制。悬浮键盘、横屏时也在键盘上方。第一次上滑删掉 `two`，接着删掉光标前的 `one`，再删掉光标后的部分，框空了；每次提示"已清除"带撤销。下滑三次按倒序放回，最后 `two` 又是选中的。打拼音时上滑只清掉拼音串，什么都不上屏；下滑拼音串回来，候选照旧。清除后打了字再下滑，提示"没有可恢复的内容"。九键在音节栏选了音节后清除的，下滑也提示"没有可恢复的内容"，拼音不回来（14、18 键的音节栏一样）。TalkBack 按格子上的字读（全选、剪切、复制、粘贴、撤销），不读 select_all 这类内部名字。
 - **JVM**：`BaseKeyboardTest.theSpaceUpIsTheEditMenuAndTheBackspaceUpAndDownClearAndRestore`（弹出编辑菜单；退格上下滑发出清除、恢复）；菜单在键盘上方、提示收起、左挪一格松开复制见 `SwipePopupScreenshotTest.theEditMenuIsAboveTheKeyboardAndPicksAsBefore`，出错提示藏起再回来见 `SwipePopupScreenshotTest.aFailureIsHiddenUnderTheEditMenuAndBackAsItGoes`、`UndoChipTest.theEditMenuPutsAwayWhatWasDoneAndHidesAFailureTillItGoes`，摆放规则见 Rust `finger_menus_as_kotlin`，竖屏、紧凑、悬浮、横屏的样子见 `SwipePopupScreenshotTest` 的 `edit_menu_*` 金样；清除和恢复对输入框做什么、倒序放回、改动后不放回，只给出部分光标前文本的应用里清除只删那部分、撤销放回光标处、在光标前打了字就不放回，光标前什么都不给的应用里清除光标后的部分、撤销后放回，光标回到原处而不是开头见 Rust `edit_plan_as_kotlin`、`shortcut_commands_as_kotlin`；最后一种设备上在输入测试台的 `null_before` 框里手工看见 KB-88；光标刚挪、输入框的报告还没到就清除的，放回后光标在输入框那时报告的位置（不是清除时滞后的那个）见 `KeyShortcutsHostTest.aClearMadeBeforeTheCursorsReportIsInIsPutBackWithTheCursorWhereItIsReportedThen`；拼音串清掉不上屏见 Rust `retype_goes_to_the_engine_as_escape_and_never_to_the_app_an_escape_key_does`；TalkBack 读格子的字见 `SwipePopupScreenshotTest.theEditMenusCellsAreReadByTheirLabels`；设备上的冒烟见报告。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `CommonHarness.backspaceUpClearsAndDownPutsBack`（退格上滑清除、下滑恢复；没有选中的字）。空格的编辑菜单、选中时清除、打拼音时清除没有测试，手工看。
 
 ### KB-105 [P1] 编辑菜单看得清选了哪一格
 - **前提**：B0，输入框里有字；主题依次换成 Material 浅色、Material 深色、Deep Blue（再看一个自己的 3.0 主题更好）；Android 12+ 的 Monet（动态取色）也看一眼。
@@ -469,7 +489,7 @@
 - **前提**：B0，输入法里启用拼音和英文；**按键 → 显示语言切换键** 关掉；**按键字符和快捷键** 里把 q 的上滑设成 **切输入法**。
 - **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。再把空格的上滑也设成 **切输入法**：点 123，在数字键盘上空格上滑；再点 123、长按 **返回** 锁住，空格上滑，长按 **返回** 解开；再到数字框里空格上滑。
 - **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。点 123 打开的数字键盘上切输入法，换到的字母键盘露出来；锁住的、数字框自带的数字键盘不动（选输入法、切键盘也是这样）。
-- **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`、`aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters`、`aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters`、`aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters`、`aNumberFieldKeepsItsNumbersThroughTheSwitches`（鸿蒙 `KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`，iOS `StickyPadHarnessTests.testTheSwitchesShowTheLettersOverNumbersOpenedByHand`）；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
+- **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`、`aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters`、`aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters`、`aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters`、`aNumberFieldKeepsItsNumbersThroughTheSwitches`（鸿蒙 `KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`）；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
 
 ### KB-114 [P1] 选输入法：滑出一排输入法选
 - **前提**：B0，输入法里再添加双拼（列表是拼音、英文、双拼），现在是拼音；q 的上滑设成 **选输入法**。
@@ -584,6 +604,7 @@
 - **操作（续）**：功能键里把 ， 的首选设成 `！`，九键里给 5 添加 `/` 再把它设成首选，全键盘里把 q 的首选设成 `Q`；分别长按 ，、九键 5、全键盘 q，不动，松手。
 - **预期（续）**：弹窗一打开焦点就在首选上（`！`、`/`、`Q`，首选在行上面的符号层里或键没有行也一样）；不动松手打出首选。
 - **JVM**：app `KeysEverywhereUatTest.commaFirstDrawnAndTyped`（英文标点下键角 `.`、上滑打 `.`；中文标点下的 `。` 由 `DisplayIsTypedUatTest` 管）、`.heldAndLetGoTypesTheFirst`、`.heldAndLetGoTypesTheFirstOnANarrowKeyboard`（九键 5、全键盘 q 的首选；， 的首选 `！` 手工看）。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.whatAHeldOrSwipedMarkShowsIsWhatItTypes`（全键盘、注音九键的 ，：上滑设成首选，中英文标点下键角、打出的字；长按不动松手打出首选）。改首选（`！`、`/`、`Q`）那几步没有测试，手工看。
 
 ### KB-76 [P0] 九键 1：按中英文标点转换，英文与拼音相同，改了共享
 - **前提**：B0，拼音的键盘选九键，英文的键盘也选九键；九键 1 的长按没改过；中文标点开。
@@ -600,6 +621,7 @@
   4. 英文九键的 1 也只剩 `1 . @`（行里的 `1` 还在）。
   5. 中文标点下键面 `，。？！`，依次打出 `，` `。` `？` `！` `，`；中文标点关和英文下键面 `,.?!`，依次是 `,` `.` `?` `!` `,`（英文不再有 `'` `-`，它们在长按里）。
 - **JVM**：app `KeysEverywhereUatTest.nineKeysOneThroughThePunctuationEverywhereAndSharedOnceEdited`、`.nineKeysOnesTapCyclesThePunctuationAsItMapsInBothLanguages`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.theNinesOneByTheMarksInBothLanguages`（第 1–3 步的弹窗和上滑选词）。改 1 的符号、连按那两步没有测试，手工看。
 
 ### KB-77 [P1] 九键 5：符号共享，英文与拼音的长按相同
 - **前提**：拼音、英文、双拼（小鹤）的键盘都选九键。
@@ -651,6 +673,7 @@
     `"` 显示 “，打出由引擎交替 “/”，第二次可能是 ”：允许的例外（KB-81）。
   - 另外：九键 1 键面中文标点时 `，。？！`，切到英文标点后立刻变成 `,.?!`；点按打出的和键面一致（KB-76）。九键左列切英文标点时不用收键盘，立刻从 `，。？！…、：～@` 变成 `, . ? ! … 、 : ~ @`，点 ？ 打出 `?`；切回中文标点又变回全角。
 - **JVM**：app `DisplayIsTypedUatTest.everyKeyShowsWhatItTypes`、`.toggledWithTheKeyboardUp`；九键左列 `NineSceneGesturesTest.pinyinsOneAndColumnTypeAsThePunctuationMapsThem`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeysHarness.whatAHeldOrSwipedMarkShowsIsWhatItTypes`（全键盘、九键 1、注音九键：不收键盘切标点，焦点项、键角和打出的字一致）。14、18 键、注音全键盘、颜文字、表情、九键左列和英文下没有测试，手工看。
 
 ### KB-84 [P1] 18 键 L 的列表一份通用：只有 `:` 跟着双拼方案
 - **前提**：B0-设置，**输入法 → 拼音** 和 **输入法 → 双拼**（微软）的 **键盘** 都选「18 键」；18 键的长按都没改过。
@@ -681,12 +704,14 @@
 - **操作**：记下九键上 1–9、⌫、回车、**符**、**123** 的位置；点 **123**；再点 **返回**。
 - **预期**：数字键盘上 1–9、⌫（右上角）、回车、**符**（底排第一格，灰底、字同九键）都和九键上同一个位置、同样大小；九键左边那一列的位置，数字键盘上也是一列（运算符，上下滑），同样宽；**返回** 从刚才 **123** 的左边起，占 1 4 7 那一列（0.6.1，用户 2026-11-14，dev/design/061-layout-survey.md Q1-A、Q3-1；0.6.3 底排和数字对齐，用户 2026-11-23）；0 在 8 正下方、. 在 9 正下方，同宽。点 **返回** 回到九键，各键位置不变。
 - **JVM**：`T9UatTest.going123FromTheNineKeysMovesNoKey`（九键的 1–9、⌫、回车、符 和数字键盘的同名键位置相同，返回从 123 的左边起、宽到和 1 的右边齐（盖住 123，占 1 4 7 那一列），键上写「符」和「返回」，返回后九键不变）；keyboard-scene `NumberPadsTest.everyPadSitsOnTheNineKeysFrame`（七种数字键盘 × 各种形态都和九键同格子，返回在 1、0 在 8 正下方，. 在 9 正下方（电话键盘那一格是空的）；不在 `uat.py jvm` 的结果里）；设备上比较两块键盘的键位，并查返回、0、. 和上面的 1、8、9 左右对齐。
+- **iOS**：FlowsUatHarnessTests.testTheNumberPadsKeysWhereTheNineKeysAre。
 
 ### KB-91 [P1] 符号面板底排：返回、123、锁
 - **前提**：B0。
 - **操作**：点 **符**，看底排；点底排第二格的 **123**；在数字键盘上点 **符**；再点符号面板的 **返回**。
 - **预期**：符号面板底排从左到右是 **返回**、**123**、锁、空格、⌫、回车：**返回** 在字母键盘 **符** 的那一格，**123** 是第二格，写「123」、灰底，和字母键盘上的 **123** 一样（0.6.1，Q4-a）。点 **123** 打开数字键盘；数字键盘上点 **符** 又是符号面板，点 **返回** 回到数字键盘（回到来的那块键盘）。
 - **JVM**：`KeyboardUatTest.theSymbolPanelsRowIsBackThen123ThenTheLock`（底排次序、返回 和 123 的字、123 打开数字键盘）；keyboard-scene `NumberPadsTest.theSymbolPanelsBottomRowIsBackThen123ThenTheLock`（各种形态的次序，123 的字、键类和读屏同字母键盘；不在 `uat.py jvm` 的结果里）；设备上看底排、走一遍。
+- **iOS**：FlowsUatHarnessTests.testTheSymbolsBottomRow。
 
 ### KB-92 [P1] 返回键都写「返回」
 - **前提**：B0，测试页的「电话」框（`tel`）。
@@ -705,6 +730,7 @@
 - **操作**：回测试页看 w 的键角；在 w 上向下滑。
 - **预期**：键角和滑动气泡是现在的时间（如 `23:16`）；滑出打出 **滑的那一刻** 的时间。文字是 `$zodiac_cn年$lunar_month_cn$lunar_day_cn` 时打出今天的农历（如 `马年冬月初八`）。不勾 **使用变量** 时原样打出 `${fullhour}:${minute}`。
 - **JVM**：`TextVariablesUatTest.aSwipesTextOfVariablesTypesTheTimeItIsSwiped`、ime-core `SwipeSlotVariablesTest`（存法 `vtext:`、勾不勾两样、键角和气泡是现在的值、填出空的槽当作点按）；设备上手工滑一次。
+- **iOS**：BoardsUatHarnessTests.testATextWithTheTimeInIt。
 
 ### KB-95 [P2] 不勾「使用变量」原样打出；带变量的项不变大写、不转中文标点
 - **前提**：B0；q 的长按列表里有不勾的 `$year` 和勾了 **使用变量** 的 `x$month.$day`；拼音、中文标点开着。
@@ -870,6 +896,7 @@
 - **操作**：打 a；在 g 键正中按下，快快地往右滑到 h 上松手（离按下处 0.9 个键，抬手处出了 g 的右边）。清空，打 a；在 g 上往右滑过 1.2 个键（到 j 上）松手。清空，打 a；在回车键正中按下，往左滑一个键宽松手（出了回车的左边半个键）。
 - **预期**：第一次拼音行和「打 ag」一样，不是 ah；第二次什么也不打，拼音行还是 `a`；回车那次不上屏、不换行，拼音行还是 `a`、框里是空的。上滑、下滑都关掉时，字母键这样滑出不到一个键远也照样打出按下的字母（ST-15 里滑出超过一个键远才是取消）。
 - **JVM**：`BaseKeyboardTest.aLetterRolledOffItsKeyTypesItTillAKeyAway`（g 往右 0.9 个键打出 g，1.2 个键什么也不打，回车滑出半个键什么也不发；抬手处之前有没有移动事件都一样，和设备上的 `input motionevent` 一样只发抬手的也测）、`BaseKeyboardTest.aFunctionKeyLiftedJustPastItsEdgeStillTaps`（回车抬手在键边外 4 dp 以内照样算点）、`BaseKeyboardTest.aLetterLooksPressedTillAKeyAway`（上下滑开着关着，0.9 个键还显示按下，1.2 个键不再按下、气泡收起）、`FastTypingTest.fourteenKeysAFingerRolledOffWhileTheOtherIsDownIsMeasuredFromItsOwnDown`（14 键 UI 两指叠按，先按的滑出时按它自己的落点量）、`BaseKeyboardTest.withSwipingOffALetterRolledOffItsKeyStillTypesIt`（上下滑都关掉时也一样）、`NeighbourTouchTest.aTapRolledOffItsKeyGoesWithWhereItCameDown`（全键盘 g、14 键按在右边 0.3 处滑出键，落点还是按下的 0.3，14 键照样按半边纠错）；设备上跑（真的触屏事件，`input motionevent`）。
+- **iOS**：FlowsUatHarnessTests.testATapThatSlidesOffItsKey。
 
 ## 快捷键显示成文字
 
@@ -1014,9 +1041,9 @@
 
 ### KB-170 [P1] 鸿蒙：九键英文猜词
 - **前提**：B0-英文，鸿蒙。
-- **操作**：设置里 **英文键盘** 选九键，按 4663，看候选；再按 7、空格；一次注入里连着点 4663 空格。
-- **预期**：候选有 good 和 home；按 7 后首选是 46637 拼得出的词，空格上屏的就是它；快按打出 good 或 home。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.englishNinePredicts。
+- **操作**：设置里 **英文键盘** 选九键，按 4663，看候选；再按 7、空格；一次注入里连着点 4663 空格。清空，按 4663，记下第二个候选，点 **123**，点 2。
+- **预期**：候选有 good 和 home；按 7 后首选是 46637 拼得出的词，空格上屏的就是它；快按打出 good 或 home。数字键盘上点 2 是选第二个候选：框里是它，没有数字 2，也没有还在打的字。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.englishNinePredicts、aDigitOfThePadPicksOnTheEnglishNine（数字键盘选词）。
 
 ### KB-171 [P1] 鸿蒙：括号成对输入
 - **前提**：B0，鸿蒙。
@@ -1167,6 +1194,7 @@
 - **操作**：回到键盘看 q、j、k 的键角；在 k 上下滑；把键盘高度改成紧凑再看 j。
 - **预期**：q 上画「你好」整个两个字（以前也是两个字）；j 上整段画出「现在怎么样了」，放不下时先压窄，压到不到 65% 才画「现在…」，再放不下画「现…」（和 0.7.2 一样），最后才画图标（窄屏、紧凑、横屏时）；k 上画现在的时间（如「09:05」），过一分钟跟着变，滑出打出「早上好」；按键字符和快捷键页 k 的卡片收起时写「文字：早上好（显示为「${fullhour}:${minute}」）」。鸿蒙版、iPhone 版的键角一样（同一套画法；手工看）。
 - **JVM**：`SwipeSlotVariablesTest.aLabelOfVariablesIsDrawnFilledIn`、`SwipeSlotVariablesTest.typedAndDrawnFilledIn`、`PopupOverridesFragmentTest$Dialog.eachWaysNoteIsWhatTheKeyboardMakesOfIt`；Rust `slot_marks::tests`；设备上截图看一遍。
+- **iOS**：BoardsUatHarnessTests.testATextWithTheTimeInIt。
 
 ### KB-373 [P1] 开右滑：给 i 设的右滑文字右滑打出，左滑（关着）打 i
 - **前提**：B0，拼音全键盘；**按键 → 滑动方向** 勾上 **右**；**按键字符和快捷键** 里 i 的 **右滑** 设成文字「右」。
@@ -1224,7 +1252,7 @@
 ### KB-394 [P1] 选命令时一组一个标签页：三个平台同一份分组
 - **前提**：B0。
 - **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，逐个点标签看一遍，再左右滑换页，选「笔画声调」里的「四声」；再点 **换**；换到别的标签看哪个标签有圆点；再到滑动列里点一行，点 **加命令…** 看一遍；**手势** 页点 **两指上滑**，换几个标签，点 **无**。安卓上横屏、字体最大、深色下各看一次。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
+- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（打开 ⋯ 面板、剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、全/单、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势（**轻点**、**双击**、**划一下**）也一样分标签，标签上面是 **不做什么**；「光标」里没有滑选，「笔画声调」里只有切换笔画/声调筛选。
 - **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…、`GestureSettingsFragmentTest`（停在哪一页、各页的命令、高度不变、**无**、读屏念的、横屏最大字体）；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
 - **iOS**：手工照做（点 **命令** 一行、「加命令…」、手势页的一行，进去是标签和列表）。
 - **鸿蒙**：手工照做（标签 id `swipes-group-<组>`、`gestures-group-<组>`）。
@@ -1307,11 +1335,25 @@
 - **JVM**：`FilterBarUatTest.theCommandIsTheBarsKeyFoldedOrNot`；只列哪些、什么时候回到 **全** 是 PY-145 那些测试。
 - **iOS**：`TypingHarnessTests.testSinglesCommand`。**鸿蒙**：`KeySwipesHarness/singlesIsTheExpandedBarsKey`。
 
-### KB-481 [P0] iOS：打到一半放进别的字，先上屏第一个候选
-- **前提**：B0，iOS；拼音全键盘，点「普通」框。
-- **操作**：打 ni，点 **符**，在「图形」里点「★」；打 ni，打开表情面板点一个表情，再打 ni 点一个颜文字；打 ni，用剪贴板面板贴一条，再打 ni 点 **粘贴**；打 ni，点 **123**，点左边一列的「+」；打 ni，点 **123**，点 2。拼音九键、双拼、五笔、仓颉、笔画各打一点再点「★」。切到英文打 th，点「★」。换到邮箱框打 baidu，点「★」；再打 zhang，点 **123**，点 1，回到字母点 `_`。英文下打开快速输入，打一条的缩写，点「★」。
-- **预期**：每次都是第一个候选先上屏，符号、表情、贴的字接在它后面（「你★」），栏上不留打的字；123 上点 2 是选第二个候选。英文是「th★」；邮箱框里是「baidu★」，不是「百度★」，接着是「zhang1_」，1 不选候选。快速输入的是那一条内容接「★」。
-- **iOS**：`PendingInputHarnessTests`（各输入法的符号、表情、颜文字、数字键盘、键上的文字、粘贴和剪贴板、快速输入打到一半（中英文下）、邮箱框（数字和符号原样、分隔号还是分隔号）、光标移开以后）。
+### KB-487 [P2] 一个框里的前引号没闭合，换到别的框还是从前引号开始
+- **前提**：B0，中文标点；**通用输入** 里的 **括号和引号成对输入，光标停在中间** 关掉。
+- **操作**：在「普通文本」框打一个双引号；点「句子」框，再打一个双引号。回「普通文本」框清空，打一个双引号，收起键盘再点同一个框，再打一个。
+- **预期**：两个框里各是「“」；同一个框里收起再打开后接着打的是「”」，框里是「“”」。
+- **JVM**：`QuotesAcrossFieldsTest.anotherBoxStartsWithAnOpeningOne`、`QuotesAcrossFieldsTest.theSameBoxHiddenAndShownAgainClosesIt`、`QuotesAcrossFieldsTest.aBoxEmptiedByItsAppStartsAnew`；设备上不跑。
+
+### KB-488 [P2] 数字键盘上的地球键：点、长按都先回到字母键盘
+- **前提**：B0，拼音和英文；导入 `uat/fixtures/layouts/uat-number-globe.layout`（数字键盘，「返回」右边是地球键），在 **外观 → 布局** 里选成数字键盘。
+- **操作**：在「普通文本」框点 **123**，点地球键；再点 **123**，长按地球键，点列表的 **取消**（安卓的列表没有这一项，按返回）。再点 **123**，长按 **返回** 锁住，点地球键。
+- **预期**：点一下换到另一个输入法，露出来的是字母键盘；长按弹出选输入法的列表，取消后也是字母键盘，不是数字键盘。锁住的数字键盘不动，输入法照样换。
+- **iOS**：`StickyPadHarnessTests.testTheSwitchesShowTheLettersOverNumbersOpenedByHand`（🌐 点、长按两行，数字框里不动）。
+- **鸿蒙**：`KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`（`act(lang)`、`heldLong` 两步）；布局导入那一步手工。
+
+### KB-481 [P0] iOS、鸿蒙：打到一半放进别的字，先上屏第一个候选
+- **前提**：B0，iOS 或鸿蒙；拼音全键盘，点「普通」框。
+- **操作**：打 ni，点 **符**，在「图形」里点「★」；打 ni，打开表情面板点一个表情，再打 ni 点一个颜文字；打 ni，用剪贴板面板贴一条，再打 ni 点 **粘贴**；打 ni，点 **123**，点左边一列的「+」；打 ni，点 **123**，点 2。拼音九键、双拼、五笔、仓颉、笔画各打一点再点「★」。切到英文打 th，点「★」；清空，再打 th，点 **123**，点 2。换到邮箱框打 baidu，点「★」；再打 zhang，点 **123**，点 1，回到字母点 `_`。英文下打开快速输入，打一条的缩写，点「★」。
+- **预期**：每次都是第一个候选先上屏，符号、表情、贴的字接在它后面（「你★」），栏上不留打的字；123 上点 2 是选第二个候选。英文是「th★」，接着那次是「th2」（英文全键盘打的词，数字不选候选）；邮箱框里是「baidu★」，不是「百度★」，接着是「zhang1_」，1 不选候选。快速输入的是那一条内容接「★」。
+- **iOS**：`PendingInputHarnessTests`（各输入法的符号、表情、颜文字、数字键盘、键上的文字、粘贴和剪贴板、快速输入打到一半（中英文下）、邮箱框（数字和符号原样、分隔号还是分隔号）、光标移开以后）；英文 th 后点 **123**、2 见其中的 testTheNumberPadWithAWordHalfTyped。
+- **鸿蒙**：harness/Boards.test.ets 的 aDigitOnThePadPicksWithAWordHalfTyped（数字选词、符号接在首选后面、邮箱框里数字原样打出、英文 th 后的 2）；其余在设备上走一遍。
 
 ### KB-482 [P1] iOS：滑动列里的命令、带冒号的几个字和原样的标点
 - **前提**：B0，iOS；**按键字符和快捷键 → 滑动列** 里，九键改成 `.`、`!`（标 **不转中文标点**）、`https://`、命令 **粘贴**；数字键盘改成 `%`、命令 **粘贴**、`https://`、命令 **剪切**、命令 **打开 ⋯ 面板**；复制好一段字。

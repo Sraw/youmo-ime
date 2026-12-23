@@ -388,6 +388,20 @@ fn asked_again_at_the_same_place_the_word_it_adds_takes_the_firsts_place() {
     }
 }
 
+// @Uat("VO-44")
+#[test]
+fn a_word_added_here_then_always_put_in_is_still_added_here() {
+    for (added_before, here) in [(false, true), (true, false)] {
+        let mut f = Follow::new(Fake::default());
+        let first = f.retype("我找徐静", 2, "徐婧").expect("asked");
+        f.e.remembered(&Ask { added: added_before, ..first.clone() });
+        f.e.remembered(&Ask { added: true, always: true, ..first });
+        assert_eq!(f.e.added_here(&u("徐婧")), here, "added before: {added_before}");
+        f.e.forgot(&u("徐婧"));
+        assert_eq!(f.e.added_here(&u("徐婧")), here, "always taken back, added before: {added_before}");
+    }
+}
+
 // @Uat("VO-49")
 #[test]
 fn only_the_last_characters_are_kept() {

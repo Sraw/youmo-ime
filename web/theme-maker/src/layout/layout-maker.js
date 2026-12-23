@@ -289,7 +289,6 @@
     });
   }
 
-
   const keyboardOf = (xml) => F.elements(xml, 'keyboard')[0] || null;
 
   function info(xml) {
@@ -366,7 +365,7 @@
   };
   /** A when= in words: when the key of a [family] board is there. */
   function whenWords(when, family = null) {
-    const imes = NINE.includes(family) ? IME_WORD_NINE : IME_WORD;
+    const imes = M.NINE.includes(family) ? IME_WORD_NINE : IME_WORD;
     const term = (t) => {
       const no = t.startsWith('!');
       const [name, value] = (no ? t.slice(1) : t).split('=');
@@ -482,23 +481,22 @@
    * the preview's, for the keys it leaves blank.
    */
   function saveCheck(E, xml, version, theme) {
-    const said = (report, prefix = '') => {
-      const all = findings(report).map((p) => Object.assign(p, { message: prefix + p.message }));
+    const said = (report, of, prefix = '') => {
+      const all = findings(report, of).map((p) => Object.assign(p, { message: prefix + p.message }));
       return { errors: all.filter((p) => p.level === 'error'), warnings: all.filter((p) => p.level === 'warning') };
     };
     const report = E.checkLayout(xml, version, theme || null);
-    const { errors, warnings } = said(report);
+    const { errors, warnings } = said(report, xml);
     if (errors.length) return { errors, warnings, xml };
     const out = setMeta(xml, 'min-app', report.minApp);
     if (out === xml) return { errors, warnings, xml };
-    const again = said(E.checkLayout(out, version, theme || null), '写进 min-app 以后：');
+    const again = said(E.checkLayout(out, version, theme || null), out, '写进 min-app 以后：');
     return again.errors.length ? { errors: again.errors, warnings: again.warnings, xml } : { errors, warnings, xml: out };
   }
 
   // ---- the preview's environment (§12.2 环境栏) ----
 
   /** The input methods offered: each as the engine's Input (`{case:}`, `scheme=`, `scheme-types=`), LayoutCheck's set. */
-  const NINE = ['nine', 'zhuyin-nine'];
   const IMES = [
     { id: 'pinyin', label: '拼音', input: { ime: 'pinyin' } },
     { id: 'shuangpin', label: '双拼（自然码）', input: { ime: 'shuangpin', scheme: 'Ziranma' } },
@@ -576,9 +574,7 @@
     const chosen = IMES.find((x) => x.id === e.ime) || IMES[0];
     const ime = chosen.input;
     const input = Object.assign({}, ime);
-    // what the app tells a board of the input method: only the nine keys know 英文, others 双拼 by its ; alone
-    if (NINE.includes(family)) input.ime = ime.ime === 'english' ? 'english' : 'pinyin';
-    else if (ime.ime === 'english' || (ime.ime === 'shuangpin' && !ime.schemeTypes)) input.ime = 'pinyin';
+    input.ime = M.toldIme(ime, family);
     delete input.scheme;
     if (e.composing && ime.ime !== 'english') input.composing = true;
     if (family === 'number') Object.assign(input, { field: 'number', pad: 'full' });

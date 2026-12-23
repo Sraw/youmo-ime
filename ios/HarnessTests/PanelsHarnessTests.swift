@@ -36,9 +36,10 @@ final class PanelsHarnessTests: HarnessCase {
         }
     }
 
-    /// 用我的输入习惯 off: neither the user's words nor the symbol panel's 最近; both there again once it is on (the
-    /// pages that add the word, turn it and clear: testHabits' XCUITest).
+    /// 用我的输入习惯 off: neither the user's words, 固定首位 and phrases nor the symbol panel's 最近, all there again once it
+    /// is on; what is blocked is blocked in both (the pages that add the word, turn it and clear: testHabits' XCUITest).
     // @From("testHabits")
+    // @Uat("PR-17")
     func testHabits() throws {
         func recent() -> Bool {
             app.buttons["key-symbols"].tap()
@@ -55,9 +56,16 @@ final class PanelsHarnessTests: HarnessCase {
         let engine = try Keyboard.onStore(data: try XCTUnwrap(Shared.pack).path, userDir: store.path, offsetMs: Shared.offsetMs,
                                           lockWaitMs: Shared.appLockWaitMs, clearing: false)
         XCTAssertEqual(try engine.putWord(text: "莫猴键", pinyin: "", block: false), .done)
+        XCTAssertEqual(try engine.putWord(text: "是", pinyin: "", block: true), .done)
         _ = try engine.close(timeoutMs: 5000)
+        try WordText.phrases.write("dz,1=北京市海淀区\n", in: h.home)
         h.show()
         _ = recent()
+        type("shi")
+        let shown = Typing.shared.candidates(from: 0, count: 5).map(\.text), own = shown[0], pinned = shown[4]
+        let pin = try XCTUnwrap(Typing.shared.menu(4, pinned, paged: false, learning: true).first { $0.label == "固定首位" })
+        XCTAssertNotNil(Typing.shared.menuAct(pin.id))
+        for _ in 0..<3 { app.buttons["key-backspace"].tap() }
         for on in [false, true] {
             // as 词库's switch writes it, read at the next showing
             h.hide()
@@ -67,6 +75,13 @@ final class PanelsHarnessTests: HarnessCase {
             XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
             XCTAssertEqual(candidate("莫猴键").exists, on)
             for _ in 0..<9 { app.buttons["key-backspace"].tap() }
+            type("shi")
+            XCTAssertEqual(app.buttons["cand-0"].label, on ? pinned : own)
+            XCTAssertFalse(Typing.shared.candidates(from: 0, count: 100).contains { $0.text == "是" }, "blocked, \(on)")
+            for _ in 0..<3 { app.buttons["key-backspace"].tap() }
+            type("dz")
+            XCTAssertEqual(candidate("北京市海淀区").exists, on)
+            for _ in 0..<2 { app.buttons["key-backspace"].tap() }
             XCTAssertEqual(recent(), on)
         }
     }

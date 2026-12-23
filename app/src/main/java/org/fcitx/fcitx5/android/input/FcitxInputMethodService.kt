@@ -130,6 +130,7 @@ import org.fcitx.fcitx5.android.input.shortcut.ClearedText
 import org.fcitx.fcitx5.android.input.voice.VoiceAsk
 import org.fcitx.fcitx5.android.input.voice.VoiceAsking
 import org.fcitx.fcitx5.android.input.voice.VoiceCommit
+import org.fcitx.fcitx5.android.input.voice.VoiceTaken
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.scene.engine.section
@@ -1301,28 +1302,42 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val address = inAddressField
         val asked = startedWith
         val talk = if (voice) voiceAsk.posting() else 0
+        val posted = if (voice) VoiceTaken(if (editingSession.provisional) voiceComposed else "", inSensitiveField) else null
+        if (posted != null) postedVoice = posted
         return commit@{ replacing ->
-            if (!stillIn(asked, text)) {
-                if (voice) lifecycleScope.launch(Dispatchers.Main) { voiceAsk.landed(talk, inField = false) }
+            if (!stillIn(asked, text, voice)) {
+                if (posted != null) lifecycleScope.launch(Dispatchers.Main) { voiceNotIn(posted, talk, text) }
                 return@commit
             }
             commitAndReset(address)
             // Main, never in place: must land after the engine's own commit event (in place it typed `.你` for 你)
             lifecycleScope.launch(Dispatchers.Main) {
-                if (!stillIn(asked, text)) {
-                    if (voice) voiceAsk.landed(talk, inField = false)
+                if (!stillIn(asked, text, voice)) {
+                    if (posted != null) voiceNotIn(posted, talk, text)
                     return@launch
                 }
                 val replaced = replacing()
                 if (postedField.terminal && SystemClock.uptimeMillis() < terminalSlowTill) editingSession.forgetPosted()
-                if (!voice) {
+                if (posted == null) {
                     val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
                     return@launch editingSession.putIn(replaced, text, field)
                 }
-                voiceAsk.voice(talk) { editingSession.putIn(replaced, text, postedField) }
+                if (postedVoice === posted) postedVoice = null
+                val rest = posted.rest(text, inField = true) ?: return@launch voiceNotIn(posted, talk, text)
+                voiceAsk.voice(talk) { editingSession.putIn(replaced, rest, postedField) }
                 voiceAsk.landed(talk, inField = true)?.let(voiceAsking::tell)
             }
         }
+    }
+
+    // the last talk's text posted behind fcitx, till it is in
+    private var postedVoice: VoiceTaken? = null
+
+    // its field finished, or another started, before fcitx's turn
+    private fun voiceNotIn(posted: VoiceTaken, talk: Int, text: String) {
+        if (postedVoice === posted) postedVoice = null
+        voiceAsk.landed(talk, inField = false)
+        leftUnwritten(posted.rest(text, inField = false) ?: return, posted.sensitive)
     }
 
     private val voiceAsk = VoiceAsk()
@@ -1340,9 +1355,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         voiceAsk.ended()?.let(voiceAsking::tell)
     }
 
-    // the field it was asked for in, restarted or not (the screen turned); not another, nor none
-    private fun stillIn(asked: EditorInfo?, text: String): Boolean {
-        if (asked != null && asked === startedWith) return true
+    // the field it was asked for in, restarted or not (the screen turned); not another, nor none. [voice]'s over a restart
+    // with a new EditorInfo too: what composed was taken away for it
+    private fun stillIn(asked: EditorInfo?, text: String, voice: Boolean = false): Boolean {
+        val same = asked === startedWith || voice && sameField(asked, startedWith)
+        if (asked != null && same) return true
         // its length alone: the debug log can be exported
         Timber.d("commitOverEngine: the field changed or finished, ${text.length} chars dropped")
         return false
@@ -2145,7 +2162,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
 
     fun watchVoice(taken: ((how: RustEditing.Taken) -> Unit)?) {
-        editingSession.provisionalTaken = taken
+        editingSession.provisionalTaken = { how ->
+            // the next talk may have begun before the posted text is in: what composes is still that one's till the next composes
+            postedVoice?.takeIf { it.shown == voiceComposed }?.how = how
+            taken?.invoke(how)
+        }
     }
 
     /** One batch, so the app sees one change, not the tail gone for a moment. Whether [composing] shows in the field. */
@@ -2161,12 +2182,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     /** The text itself, as English's word is (specs/pitfalls.md); its commit through fcitx replaces it. Whether it shows. */
     fun composeVoice(text: String): Boolean {
         if (!voiceOwnsComposing) return false
+        voiceComposed = text
         editingSession.updateComposingText(
             if (text.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(text), intArrayOf(0), -1),
             provisional = true,
         )
         return text.isNotEmpty()
     }
+
+    /** What voice last composed in the field. */
+    var voiceComposed = ""
+        private set
 
     /**
      * Not through fcitx: posted, it would land after the tail composed next or after the connection

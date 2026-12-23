@@ -11,7 +11,7 @@ use youmo_engine::learn::control::learning_op::{
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{INK, STROKE_KEYS, STROKE_ZERO, event, filter_key};
+use youmo_engine::runtime::keyboard::{AGAIN, INK, STROKE_KEYS, STROKE_ZERO, event, filter_key};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{Engines, UserWordKind};
 use youmo_engine::session::{Action, Context, Snapshot};
@@ -120,6 +120,21 @@ fn strokes_half_typed_go_in_as_writing_begins_and_the_written_goes_in_before_a_s
         let stroke = e.press(STROKE, event::CHAR, screen("p"));
         assert_eq!((text(&stroke.commit).as_str(), text(&stroke.preedit).as_str()), ("你", "丿"));
         assert!(!stroke.inking);
+    });
+}
+
+// @Uat("HW-71")
+#[test]
+fn what_is_written_is_still_ink_as_the_list_is_read_again() {
+    World::new().run(|e| {
+        e.reset(STROKE);
+        write(e, &["你", "好"]);
+        let again = e.press(STROKE, event::CHAR, AGAIN);
+        assert_eq!((text(&again.preedit).as_str(), again.inking), ("你", true));
+        assert_eq!(text(&e.press(STROKE, event::CHAR, screen("any")).commit), "你*");
+        // the strokes' own
+        e.press(STROKE, event::CHAR, screen("p"));
+        assert!(!e.press(STROKE, event::CHAR, AGAIN).inking);
     });
 }
 

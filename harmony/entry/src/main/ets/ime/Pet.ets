@@ -11,6 +11,7 @@ import { CANDIDATES } from './CandidateBar';
 import { KEY_EFFECTS } from './KeyEffects';
 import { KeyFeedback } from './KeyFeedback';
 import { STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
+import { drawnPart, drawnRegion, hitCell } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { Typing } from './Typing';
 
@@ -212,7 +213,11 @@ export class PetHost {
       pixels.push(new Uint8Array(buffer));
     });
     pet.hit(names, widths, heights, rows, pixels);
+    this.painted = drawnPart((x: number, y: number) => pet.drawn(x, y), pet.size(), hitCell(PANEL_ROOM.density));
   }
+
+  // of its box, each side 0 to 1: left, top, right, bottom
+  private painted: number[] = [0, 0, 1, 1];
 
   /** Over the keys' board, shown (not under a panel, the keyboard up). */
   show(visible: boolean): void {
@@ -261,6 +266,9 @@ export class PetHost {
     }
   }
 
+  /** The toolbar's middle, px over the bar's: a pet at its end goes with it. */
+  lift: number = 0;
+
   /** Placed anew from the panel's room. */
   place(): void {
     const pet = this.pet;
@@ -275,7 +283,7 @@ export class PetHost {
     const bottom = this.high - r.bottom - r.below;
     if (!pet.above()) {
       const keys: PetBox = { left: kl, top: barBottom, right: kr, bottom: bottom };
-      const words: PetBox = { left: kl, top: barTop, right: kr - this.endSlot() - this.barRoom, bottom: barBottom };
+      const words: PetBox = { left: kl, top: barTop - this.lift, right: kr - this.endSlot() - this.barRoom, bottom: barBottom - this.lift };
       this.reachEnd = this.barRoom > 0 ? this.endSlot() + this.barRoom : 0;
       const at = pet.overKeys(keys, words, true);
       this.left = at[0];
@@ -287,7 +295,7 @@ export class PetHost {
     }
     const end = this.endSlot();
     const stand = pet.stand({ left: kl, top: barTop - r.code, right: kr, bottom: bottom }, 0, true, this.spot(),
-      { left: kl, top: barTop, right: kr, bottom: barBottom }, end);
+      { left: kl, top: barTop - this.lift, right: kr, bottom: barBottom - this.lift }, end);
     this.left = stand.left;
     this.top = stand.top;
     this.scale = stand.scale;
@@ -432,7 +440,7 @@ export class PetHost {
     this.takes = pet !== undefined && this.on && pet.takes(this.faded, this.writes(), this.actions());
     const box = pet === undefined || !this.on || !this.takes ? undefined : pet.boxAbove() ?? undefined;
     const rect: window.Rect | undefined = box === undefined ? undefined :
-      { left: box.left, top: box.top, width: box.right - box.left, height: box.bottom - box.top };
+      drawnRegion(this.painted, box.left, box.top, box.right - box.left, box.bottom - box.top);
     PANEL_ROOM.petTakes(rect);
   }
 
@@ -578,12 +586,15 @@ export const PET: PetHost = new PetHost();
 export struct PetLayer {
   // over the keys' board with the keyboard up
   @Param visible: boolean = false;
+  // px, PetHost.lift
+  @Param lift: number = 0;
   @Local pet: PetHost = PET;
   @Local room: PanelRoom = PANEL_ROOM;
   private settling: number = -1;
   private highPx: number = 0;
 
   aboutToAppear(): void {
+    this.pet.lift = this.lift;
     this.pet.show(this.visible);
   }
 
@@ -611,6 +622,12 @@ export struct PetLayer {
       hilog.warn(DOMAIN, TAG, 'pet layer: %{public}s', (e as Error).message);
       return 0;
     }
+  }
+
+  @Monitor('lift')
+  lifted(): void {
+    this.pet.lift = this.lift;
+    this.pet.place();
   }
 
   @Monitor('room.bar', 'room.density')

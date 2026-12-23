@@ -75,14 +75,14 @@ final class HardeningHarnessTests: HarnessCase {
     func testLearningOnAFullDiskKeepsWhatWasLearned() throws {
         let given = ProcessInfo.processInfo.environment["YOUMO_FULL_VOLUME"] ?? ""
         guard !given.isEmpty else { throw KeyboardHarness.missing("no YOUMO_FULL_VOLUME: sim-test.sh gives a full volume") }
-        let volume = FullVolume(URL(fileURLWithPath: given, isDirectory: true))
+        let volume = FullVolume(root: URL(fileURLWithPath: given, isDirectory: true))
         try launch()
         learnMohou()
         h.hide()
         let learned = try Data(contentsOf: learnLog)
 
         // the container moved onto the volume, the pack read where it is (no link across volumes)
-        try volume.makeRoom()
+        try volume.room(nil)
         let home = volume.root.appendingPathComponent("harness-\(UUID().uuidString)", isDirectory: true)
         let was = Shared.testContainer
         defer {
@@ -108,45 +108,15 @@ final class HardeningHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("世界").waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["key-space"].tap()
         XCTAssertTrue(fieldText().hasSuffix("世界"), fieldText())
-        let said = app.staticTexts["notice"]
-        print("on a full disk the keyboard says: \(said.exists ? said.label : "(nothing)")")
         h.hide()
         let log = home.appendingPathComponent("engine/learn.log")
         XCTAssertTrue(try Data(contentsOf: log).starts(with: learned), "learn.log damaged")
 
-        try volume.makeRoom()
+        try volume.room(nil)
         newProcess()
         type("mohou")
         waitFirst("莫猴")
         h.hide()
-    }
-}
-
-/// A volume sim-test.sh left full but for a file `filler` in its root: room made by emptying it, filled again by
-/// writing it till the disk refuses.
-struct FullVolume {
-    let root: URL
-    private var filler: String { root.appendingPathComponent("filler").path }
-
-    init(_ root: URL) { self.root = root }
-
-    func makeRoom() throws {
-        guard truncate(filler, 0) == 0 else { throw KeyboardHarness.missing("no \(filler) to make room with: \(errno)") }
-    }
-
-    func fill() {
-        let fd = open(filler, O_WRONLY | O_CREAT | O_APPEND, 0o644)
-        guard fd >= 0 else { return }
-        defer { close(fd) }
-        // never the Mac's own disk: the volume may not have been mounted, or be gone by now
-        var disk = statfs()
-        guard fstatfs(fd, &disk) == 0, UInt64(disk.f_bsize) * disk.f_blocks < 64 << 20 else {
-            return XCTFail("not the tiny volume: \(root.path)")
-        }
-        let zeros = [UInt8](repeating: 0, count: 1 << 20)
-        for size in [1 << 20, 4096, 512, 1] {
-            while write(fd, zeros, size) > 0 {}
-        }
     }
 }
 

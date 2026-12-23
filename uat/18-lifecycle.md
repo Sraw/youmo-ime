@@ -7,6 +7,7 @@
 - **操作**：把设备转成横屏；点空格。
 - **预期**：转屏前框里一直是空的（拼音在候选栏上方）；转屏后框里还是空的，不留一串字母，拼音和候选还在（折叠、展开也一样，见 LS-61）。转屏后键盘不收起（Gboard 也一样），直接换成横屏分体键盘，网页框不丢焦点；最后框里是「你好」。
 - **JVM**：`StuckBarUatTest.theScreenTurnedMidPinyinKeepsIt`（转屏后拼音栏、候选栏还在，引擎没重置，选候选照常上屏）；设备上照跑。
+- **iOS**：BarUatHarnessTests.testTurnedWhileTyping。
 
 ### LC-01b [P1] 手势导航下打拼音时转屏
 - **前提**：B0，系统导航改成手势导航（模拟器：`adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural`；也可以在 Pixel Fold 模拟器合上时跑），点 n i h a o（还没上屏）。
@@ -24,12 +25,14 @@
 - **操作**：按系统的"最近任务"切到别的应用，再切回 Chrome，点「普通文本」框；点 h a o 空格。
 - **预期**：框里没有留下「ni」；键盘上没有残留的拼音和候选；最后框里是「好」。
 - **JVM**：`StuckBarUatTest.pinyinLeftForAnotherAppAndBackLeavesNothing`（收起键盘、离开输入框再回来，拼音栏、候选栏都空，再打照常出候选）；设备上照跑。
+- **iOS**：BarUatHarnessTests.testLeftForAnotherAppWhileTyping。
 
 ### LC-04 [P0] 打拼音时点别的输入框
 - **前提**：B0，点 n i（还没上屏）。
 - **操作**：点「句子」框。
 - **预期**：「普通文本」框里是空的，没有留下「ni」；「句子」框里也没有字，候选栏上方没有残留的拼音，能正常打字。
 - **JVM**：`HostCasesUatTest.anotherFieldTappedWhilePinyinIsTypedLeavesNothing`（换框后原框空、拼音行空，新框照常打字）；设备上不跑。
+- **iOS**：BarUatHarnessTests.testAnotherFieldWhileTyping。
 
 ### LC-05 [P1] 换到数字框再回来，键盘回到字母
 - **前提**：B0。
@@ -42,12 +45,14 @@
 - **操作**：点「句子」框。
 - **预期**：键盘回到字母键盘。
 - **JVM**：`LifecycleUatTest.anotherFieldFromTheSymbolsIsLetters`（符号面板没锁时换框回到字母）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testAnotherFieldAndTheKeyboardPutAway。
 
 ### LC-07 [P1] 收起再弹出，保持当前输入法
 - **前提**：B0，点地球键切到英文。
 - **操作**：点 ⌄ 收起键盘；再点「普通文本」框。
 - **预期**：还是英文。
 - **JVM**：`LifecycleUatTest.hiddenAndShownAgainIsStillTheInputMethod`（切到英文、⌄ 收起再点框弹出：没有切输入法，仍是英文字母键盘）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testAnotherFieldAndTheKeyboardPutAway。
 
 ### LC-08 [P1] 锁屏解锁
 - **前提**：B0，点 n i（还没上屏）。
@@ -69,17 +74,20 @@
 - **前提**：B0。
 - **操作**：以 root 杀掉输入法进程（debug 包的进程名是 `io.github.sraw.youmo.debug`，发布包是 `io.github.sraw.youmo`；root 过的手机用 `adb shell su 0 sh -c 'kill -9 $(pidof io.github.sraw.youmo.debug)'`（Magisk 的 su 也接受 `su -c '…'`），模拟器上 `adb root` 后直接 `adb shell` 执行；手机没有 root 就记为 **阻塞**；系统回收内存时就是这样杀的。不要用 `am force-stop`：AOSP 在当前输入法被强行停止时会改用另一个已启用的输入法）；点「普通文本」框；打 n i h a o 空格。
 - **预期**：键盘重新弹出，能打出「你好」；设置和学到的词都还在。
+- **iOS**：BarUatHarnessTests.testKilledAndShownAgain。
 
 ### LC-13 [P0] 键盘上改的设置马上保存，立刻杀掉也不丢
 - **前提**：B0。
 - **操作**：展开工具栏点 **⋯**，点 **简体** 切到繁體，再点 **中文标点** 切到英文标点；回到键盘后马上（一秒内）以 root 杀掉输入法进程（同 LC-11 的做法）；点「普通文本」框，打 g u o j i a 空格，再打 `,`；看 **⋯**。
 - **预期**：键盘重新弹出；框里是「國家」和英文逗号 `,`；**⋯** 里还是繁體、英文标点。
+- **iOS**：BarUatHarnessTests.testSwitchedThenKilled。
 
 ### LC-14 [P1] 打拼音时改「键盘」设置
 - **前提**：B0，点 n i（还没上屏）。
 - **操作**：在不收起键盘的情况下把拼音的「键盘」从全键盘改成 14 键（设备上走不到：去设置要离开输入框，离开时拼音已经清掉，所以只在 JVM 上直接改设置）；再改回全键盘，点 h a o。
 - **预期**：改设置时还没选的拼音直接清掉、不上屏：框里是空的，拼音栏和候选栏都空着；之后打 h a o，拼音栏是「hao」，候选跟着出来，没有「ni」的残留。
 - **JVM**：`StuckBarUatTest.aKeyboardSettingChangedMidPinyinDropsIt`；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testAnotherKeyboardUnderPinyin。
 
 ### LC-15 [P1] 打拼音时换主题
 - **前提**：B0，点 n i（还没上屏）。
@@ -92,6 +100,7 @@
 - **操作**：系统让输入法重建视图（`onCreateInputView`，没有改任何设置）。
 - **预期**：新键盘上拼音栏还是「ni」，候选栏照样有候选，不是只剩拼音栏、候选栏空着。
 - **JVM**：`StuckBarUatTest.aViewMadeAnewMidPinyinShowsTheEnginesState`；设备上不跑（没有办法从外面触发）。
+- **iOS**：BoardsUatHarnessTests.testTheKeysDrawnAnewUnderPinyin。
 
 ### LC-17 [P1] 英文打到一半时换主题
 - **前提**：B0，切到英文，点 h e（「he」带下划线在框里，还没上屏）。
@@ -242,9 +251,9 @@
 
 ### LC-42 [P1] iOS：拉下控制中心再回来，括号成对和网址后缀照旧
 - **前提**：B0，iOS；**通用输入** 里「括号和引号成对输入，光标停在中间」开着（默认）。
-- **操作**：在「普通文本」框点一下，键盘弹出；从屏幕右上角拉下控制中心，再收起（键盘一直在）；打 `(`。在网址框点一下，同样拉下控制中心再收起，看候选栏。回「普通文本」框打开表情面板，拉下控制中心再收起；回字母键盘打 `(`。
-- **预期**：回来后不用换框：打 `(` 出来 `()`，光标在中间；网址框的栏上照样给 `https://`、`www.`。拉下时打了一半的拼音还在，能接着打，点空格只上屏一次；回来的是另一个框时清掉，不打进那个框；密码框里打了一半的，一拉下就清掉。表情面板开着时拉下再回来：面板还在，回字母键盘后括号照样成对。
-- **iOS**：XCUITest testControlCentreAndBack（普通文本框：打了一半的拼音还在，点空格上屏，不用再点框就有键盘，长按 k 出「（）」、光标在中间）、`OverlayHarnessTests`（打的还在且只上屏一次、别的框不收、按着的 ⌫ 停、密码框里打了一半的清掉、正在清除的停下并说「没能全部清除」、打好的邮箱地址只记一次、打到一半的回来后不记、中途变成密码框的不记、密码点小眼睛显示出来后照样不学（到换文档或键盘重开为止）、App 正在改框里的字时来也不去问框、进后台时词库放开）、testOverlayLife（控制中心和系统弹框各自的调用次序，打的还在）；网址框和表情面板手工（宿主重新激活时键盘重开这个框；模拟器上从右上角往下拉）。
+- **操作**：在「普通文本」框点一下，键盘弹出；从屏幕右上角拉下控制中心，再收起（键盘一直在）；打 `(`。在网址框点一下，同样拉下控制中心再收起，看候选栏。回「普通文本」框打开表情面板，拉下控制中心再收起；回字母键盘打 `(`。在邮箱框（App 自己的，网页里的不算：调试包带 `-nativeFields YES` 启动，首页有一个 `emailField`；或别的应用里的邮箱框）打 zhang@gmail.co，回桌面，再回来补一个 m，点「普通文本」框；再点邮箱框，清空，看栏上给的地址。
+- **预期**：回来后不用换框：打 `(` 出来 `()`，光标在中间；网址框的栏上照样给 `https://`、`www.`。拉下时打了一半的拼音还在，能接着打，点空格只上屏一次；回来的是另一个框时清掉，不打进那个框；密码框里打了一半的，一拉下就清掉。表情面板开着时拉下再回来：面板还在，回字母键盘后括号照样成对。记住的地址只有 zhang@gmail.com，没有 zhang@gmail.co。
+- **iOS**：XCUITest testControlCentreAndBack（普通文本框：打了一半的拼音还在，点空格上屏，不用再点框就有键盘，长按 k 出「（）」、光标在中间）、`OverlayHarnessTests`（打的还在且只上屏一次、别的框不收、按着的 ⌫ 停、密码框里打了一半的清掉、正在清除的停下并说「没能全部清除」、打好的邮箱地址只记一次、打到一半的回来后不记（控制中心、切到后台再回来、键盘重开都一样）、中途变成密码框的不记、密码点小眼睛显示出来后照样不学（到换文档或键盘重开为止）、App 正在改框里的字时来也不去问框、进后台时词库放开）、testOverlayLife（控制中心和系统弹框各自的调用次序，打的还在）；网址框和表情面板手工（宿主重新激活时键盘重开这个框；模拟器上从右上角往下拉）。
 
 ### LC-43 [P1] 鸿蒙：键盘进程刚起来就点框，不闪退
 - **前提**：B0，鸿蒙，数据组包（`UAT=1 PASTEBOARD=1`，用带数据组的签名）。
@@ -321,3 +330,13 @@
 - **操作**：打两个词上屏，看键盘上方；点一下框，再点键盘上方那一行。另在普通框、微信、备忘录、浏览器里连着快打几句，发送几次。
 - **预期**：框里没有字时，编码行写着「没写进去：……，点一下输入框」（两个词按顺序都在）；框恢复后点它，写在光标处，只写一次，这一行消失；还没恢复时点它，字照旧留着。框只是慢：字晚到了，这一行自己消失，不会多一份。候选、手写、剪贴板、快速输入、符号、表情上屏的都一样。换到别的框、收起键盘后不再留；密码框里不检查（鸿蒙认不出无痕的框，那里照样检查）。照常收字的框、发送后清空的框里不出现这一行；快打的字全进去了、转眼又发送（键盘的发送键、应用自己的发送按钮、实体键盘的回车都试）、挪光标或删字的也不出现，之后点什么都不会多出一份。应用卡住读不出时点那一行，不写也不排队，等它能读了再点才写一次。
 - **自动**：`harness/Typing.test.ets` 的 `whatAFieldDoesNotTakeIsKeptAndPutInOnce`、`aThrowThatWentInIsNotOfferedAfterMoreIsTyped`、`aBoxSentByItsOwnButtonOffersNothing`、`twoPiecesTakenLateGoOneAtATime`、`aFieldThatCannotBeReadIsGivenNoCopies`、`aFieldHeldUpThatTakesItLateHasItOnce`、`whatIsKeptGoesWithItsFieldAndIsNoneInAPassword`（`harmony/tools/harness.sh`）；规则见 Rust `unwritten::tests`。
+
+### LC-80 [P0] 鸿蒙：打拼音时转屏
+- **前提**：鸿蒙，B0；点 n i h a o，还没上屏。
+- **操作**：转成横屏，看键盘；点空格；转回竖屏，打 women 空格。
+- **预期**：转前转后框里都是空的，拼音和候选还在，键盘没收起；横屏的键盘分成左右两半（见 LS-01）；空格后是「你好」，转回来接着打出「你好我们」。
+
+### LC-81 [P0] 鸿蒙：键盘被系统杀掉后，学到的词、键盘上刚改的设置都还在
+- **前提**：鸿蒙，B0。
+- **操作**：shi 的第三个候选连选三次；停掉 App 和键盘（`aa force-stop`），再点框，打 shi 看候选，打 nihao 空格；**⋯** 里点成繁体、英文标点，一秒内再停掉；点框，打 guojia 空格、逗号，看 **⋯**。
+- **预期**：两次键盘都重新弹出；选过的字还排在前面；「你好」；刚改的也存下了：框里「國家,」（英文逗号），**⋯** 里还是繁体、英文标点。

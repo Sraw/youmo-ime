@@ -131,6 +131,11 @@ final class KeptAside: ObservableObject {
         guard engine.takeKeptAside() else { return }
         DispatchQueue.main.async { self.found = true }
     }
+
+    /// The learning restored or cleared: nothing more to restore. After [ask] of the engine that did it.
+    func over() {
+        DispatchQueue.main.async { self.found = false }
+    }
 }
 
 struct KeptAsideNote: View {

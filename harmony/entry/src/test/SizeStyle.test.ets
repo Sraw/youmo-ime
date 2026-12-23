@@ -24,6 +24,12 @@ export default function sizeStyleTest() {
       expect(read(new Map<string, preferences.ValueType>([['candidate_bar_count', 'Nine']])).candidateBarCount).assertEqual('Auto');
     });
 
+    it('工具栏占满编码行 is off till stored on', 0, () => {
+      const on = (v: preferences.ValueType): boolean => read(new Map<string, preferences.ValueType>([['toolbar_fills_code_row', v]])).toolbarFills;
+      expect(read(new Map<string, preferences.ValueType>()).toolbarFills || on('on') || on(false)).assertFalse();
+      expect(on(true)).assertTrue();
+    });
+
     it('候选栏最多显示几个词 is read as stored, one not offered as 自动', 0, () => {
       expect(read(new Map<string, preferences.ValueType>([['candidate_bar_count', 'Four']])).candidateBarCount).assertEqual('Four');
       expect(read(new Map<string, preferences.ValueType>()).candidateBarCount).assertEqual('Auto');

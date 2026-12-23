@@ -413,7 +413,7 @@ class SignTest(ScriptCase):
         self.file("distribution.cer", "c")
         self.file("distribution.key", "k")
         self.tag = "ios-v1.2.3-10115.0"
-        for name, text in [("ios/tools/build.sh", "mkdir -p ios/build/engine; touch ios/build/engine/charlevels.data"),
+        for name, text in [("ios/tools/build.sh", "mkdir -p ios/build/engine; touch ios/build/engine/charlevels.data ios/build/engine/opencc-s2tw.data"),
                            ("tools/rust.sh", "CARGO=cargo"), ("tools/keep-release.sh", f'echo "$@" >> "{self.dir}/kept"'),
                            ("ios/tools/release-check.py", None), ("app/packs.properties", "text.version=1"),
                            ("ios/App/Youmo.entitlements", "$(YOUMO_APP_GROUP)"),
@@ -439,6 +439,22 @@ class SignTest(ScriptCase):
                 mkdir -p $app/PlugIns/YoumoKeyboard.appex
                 for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
               else printf ipa > ios/build/release/Youmo.ipa; echo "$@" > "$T/export"; fi""",
+            # what release.sh and the stub above ask of it, for a Linux without one
+            "plutil": """exec python3 - "$@" <<'PY'
+import plistlib, sys
+verb, a = sys.argv[1], sys.argv[2:]
+if verb == "-create":
+    kept = {}
+elif verb == "-insert":
+    kept = plistlib.load(open(a[3], "rb"))
+    kept[a[0]] = {"-string": str, "-bool": lambda v: v == "YES"}[a[1]](a[2])
+elif verb == "-extract" and a[1] == "raw":
+    print(plistlib.load(open(a[2], "rb"))[a[0]])
+    sys.exit()
+else:
+    sys.exit(f"plutil {verb}: not in the stub")
+plistlib.dump(kept, open(a[-1], "wb"))
+PY""",
             "security": """cmd=$1; what=$cmd
               if [ $cmd = list-keychains ] && [ "${4:-}" = -s ]; then what=restore; [ -z "$(ls "$T"/keys 2>/dev/null)" ] || what=add; fi
               echo "$what" >> "$T/calls"
@@ -497,7 +513,9 @@ class SignTest(ScriptCase):
     def test_each_step_that_fails(self):
         for step in ["create-keychain", "unlock-keychain", "import", "set-key-partition-list", "add", "find-identity", "delete-keychain"]:
             with self.subTest(step):
+                (self.dir / "calls").unlink(missing_ok=True)
                 code, said = self.sign(FAIL=step)
+                self.assertIn(step, (self.dir / "calls").read_text().split(), said)
                 self.assertEqual(code == 0, step == "delete-keychain", said)
                 self.assertCleared()
                 shutil.rmtree(self.dir / "keys", ignore_errors=True)

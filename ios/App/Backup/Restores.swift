@@ -140,7 +140,9 @@ final class Restores {
     func merge() -> UInt64 {
         guard !listed(engine.appendingPathComponent("learn.restore")).isEmpty else { return 0 }
         do {
-            return try onStore { try $0.trimRestored(userDir: engine.path) } ?? 0
+            guard let left = try onStore({ try $0.trimRestored(userDir: engine.path) }) else { return 0 }
+            KeptAside.shared.over()
+            return left
         } catch {
             Shared.log.error("restore: the learning waits: \(String(describing: error), privacy: .private)")
             return 0

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -49,6 +50,7 @@ class QuotesAcrossFieldsTest {
     }
 
     @Test
+    @Uat("KB-487")
     fun anotherBoxStartsWithAnOpeningOne() {
         h.start(fieldId = 2)
         quote()
@@ -56,6 +58,7 @@ class QuotesAcrossFieldsTest {
     }
 
     @Test
+    @Uat("KB-487")
     fun theSameBoxHiddenAndShownAgainClosesIt() {
         h.restart()
         quote()
@@ -63,6 +66,7 @@ class QuotesAcrossFieldsTest {
     }
 
     @Test
+    @Uat("KB-487")
     fun aBoxEmptiedByItsAppStartsAnew() {
         h.field.setText("")
         h.restart()

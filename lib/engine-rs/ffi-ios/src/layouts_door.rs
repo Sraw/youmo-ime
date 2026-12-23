@@ -360,13 +360,18 @@ impl LayoutPage {
 
     /// Nil where there is nothing to choose.
     pub fn keyboards(&self, im: String) -> Option<LayoutChoices> {
-        let (all, now) = self.page.keyboards(&im)?;
-        let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
-        Some(LayoutChoices { choices, now })
+        calm(
+            || None,
+            || {
+                let (all, now) = self.page.keyboards(&im)?;
+                let choices = all.into_iter().map(|(value, name)| LayoutChoice { value, name }).collect();
+                Some(LayoutChoices { choices, now })
+            },
+        )
     }
 
     pub fn choose(&self, im: String, value: String) -> Vec<LayoutPut> {
-        puts(self.page.choose(&im, &value))
+        calm(Vec::new, || puts(self.page.choose(&im, &value)))
     }
 
     /// The layouts the keyboard ended drawing, twice in a row each; none for those imported anew or deleted since.
@@ -570,38 +575,52 @@ impl ChosenLayouts {
 
     /// A field starts: the settings and the files as they are now. With no layout chosen no file is touched.
     pub fn choose(&self, stored: HashMap<String, SettingValue>) {
-        let (set, scheme) = set_of(&stored);
-        self.held(|s| {
-            let panels = page::panels(&set);
-            let mut ids: Vec<String> = page::chosen(&set, |_| None)
-                .layouts
-                .into_iter()
-                .map(|(_, id)| id)
-                .chain(panels.iter().map(|(_, id)| id.clone()))
-                .filter(|id| valid_id(id))
-                .collect();
-            ids.sort();
-            ids.dedup();
-            s.kept.retain(|id, _| ids.contains(id));
-            let chosen = |id: &str| ids.iter().any(|i| i == id);
-            let stopped =
-                if ids.is_empty() { Vec::new() } else { guard::stopped_here(&self.home, &self.own, GUARD, chosen) };
-            for id in &ids {
-                s.read(&self.home, id, &stopped);
-            }
-            s.chosen = page::chosen(&set, |id| s.kept.get(id)?.entry.choice.clone());
-            (s.panels, s.scheme) = (panels, scheme);
-        });
+        calm(
+            || {},
+            || {
+                let (set, scheme) = set_of(&stored);
+                self.held(|s| {
+                    let panels = page::panels(&set);
+                    let mut ids: Vec<String> = page::chosen(&set, |_| None)
+                        .layouts
+                        .into_iter()
+                        .map(|(_, id)| id)
+                        .chain(panels.iter().map(|(_, id)| id.clone()))
+                        .filter(|id| valid_id(id))
+                        .collect();
+                    ids.sort();
+                    ids.dedup();
+                    s.kept.retain(|id, _| ids.contains(id));
+                    let chosen = |id: &str| ids.iter().any(|i| i == id);
+                    let stopped = if ids.is_empty() {
+                        Vec::new()
+                    } else {
+                        guard::stopped_here(&self.home, &self.own, GUARD, chosen)
+                    };
+                    for id in &ids {
+                        s.read(&self.home, id, &stopped);
+                    }
+                    s.chosen = page::chosen(&set, |id| s.kept.get(id)?.entry.choice.clone());
+                    (s.panels, s.scheme) = (panels, scheme);
+                });
+            },
+        )
     }
 
     /// Whether pinyin is typed by the nine keys, the app's or the user's.
     pub fn nine(&self) -> bool {
-        self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, s.scheme, false).layout == Layout::PinyinNine)
+        calm(
+            || false,
+            || self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, s.scheme, false).layout == Layout::PinyinNine),
+        )
     }
 
     /// The letters' keyboard [im] is typed on, as `Layout` names it; [password]: English's nine keys fall to the full one.
     pub fn letters(&self, im: String, password: bool) -> String {
-        self.held(|s| format!("{:?}", im_keyboards::shown(&im, &s.chosen, s.scheme, password).layout))
+        calm(
+            || "Text".into(),
+            || self.held(|s| format!("{:?}", im_keyboards::shown(&im, &s.chosen, s.scheme, password).layout)),
+        )
     }
 
     /// The keys of [letters](Self::letters)' keyboard, by the groups of the user's layout drawn for it; nil for one
@@ -656,16 +675,21 @@ impl ChosenLayouts {
 
     /// Before the layout [key] is drawn; whether its first frame is to be waited for, then [drew].
     pub fn begin(&self, key: String) -> bool {
-        self.held(|s| s.guard.begin(&key, false))
+        calm(|| false, || self.held(|s| s.guard.begin(&key, false)))
     }
 
     pub fn drew(&self) {
-        self.held(|s| s.guard.drew());
+        calm(
+            || {},
+            || {
+                self.held(|s| s.guard.drew());
+            },
+        )
     }
 
     /// The keyboard hidden, or the app's board shown, before that.
     pub fn hidden(&self) -> bool {
-        self.held(|s| s.guard.hidden())
+        calm(|| false, || self.held(|s| s.guard.hidden()))
     }
 }
 

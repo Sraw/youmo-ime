@@ -18,15 +18,15 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
-/** A row the list protects is not swiped away by a vertical move on an ordered list. */
+/** Which rows of an ordered list are swiped away, and where one is dropped. */
 @RunWith(RobolectricTestRunner::class)
 class DynamicListTouchCallbackTest {
 
     private val ctx: Context = RuntimeEnvironment.getApplication()
 
-    private val list = object : DynamicListAdapter<String>(listOf("kept", "free"), enableOrder = true) {
+    private val list = object : DynamicListAdapter<String>(listOf("first", "second"), enableOrder = true) {
         override fun showEntry(x: String) = x
-    }.apply { removable = { it != "kept" } }
+    }
 
     private val callback = DynamicListTouchCallback(ctx, list)
 
@@ -52,12 +52,7 @@ class DynamicListTouchCallbackTest {
         callback.getSwipeDirs(recyclerView, recyclerView.findViewHolderForAdapterPosition(position)!!)
 
     @Test
-    fun protectedRowHasNoSwipeDirection() {
-        assertEquals(0, swipeDirsAt(0))
-    }
-
-    @Test
-    fun removableRowSwipesLeft() {
+    fun aRowSwipesLeft() {
         assertEquals(ItemTouchHelper.LEFT, swipeDirsAt(1))
     }
 
@@ -76,8 +71,8 @@ class DynamicListTouchCallbackTest {
         val size = View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY)
         recyclerView.measure(size, size)
         recyclerView.layout(0, 0, 1000, 1000)
-        val (top, kept, free) = (0..2).map { recyclerView.findViewHolderForAdapterPosition(it)!! }
-        assertEquals(listOf(false, true), listOf(top, kept).map { callback.canDropOver(recyclerView, free, it) })
+        val (top, first, second) = (0..2).map { recyclerView.findViewHolderForAdapterPosition(it)!! }
+        assertEquals(listOf(false, true), listOf(top, first).map { callback.canDropOver(recyclerView, second, it) })
     }
 
     @Test

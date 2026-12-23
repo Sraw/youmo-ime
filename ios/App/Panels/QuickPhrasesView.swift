@@ -32,6 +32,12 @@ enum PhraseWords {
         if r.keyless > 0 { said += "；其中 \(r.keyless) 条没有英文关键词，原来的关键词放进了注释，在「待补关键词」里补上" }
         return said
     }
+
+    /// quick_phrase_keyless_banner; nil: every phrase has its keyword.
+    static func keyless(_ list: QuickPhraseList) -> String? {
+        let n = list.entries.filter(\.key.isEmpty).count
+        return n == 0 ? nil : "有 \(n) 条原来的关键词是中文，转不出英文关键词：原来的关键词放进了注释，条目都还在。点「待补关键词」给它们补上。"
+    }
 }
 
 /// What the page lists of the phrases.
@@ -107,6 +113,9 @@ struct QuickPhrasesView: View {
                     Text("没能读出快速输入，这里先不显示也不保存，免得盖掉原来的。稍后重新打开这一页。").foregroundStyle(.red)
                         .accessibilityIdentifier("quickUnread")
                 } else {
+                    if let banner = PhraseWords.keyless(list) {
+                        Text(banner).font(.footnote).accessibilityIdentifier("quickKeyless")
+                    }
                     shelves
                 }
             } footer: {

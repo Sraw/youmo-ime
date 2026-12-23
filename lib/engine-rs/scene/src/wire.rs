@@ -368,16 +368,13 @@ pub type Panicked<'a> = &'a dyn Fn(&(dyn Any + Send)) -> String;
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …).build(layout, fragments)`: [env] as EnvJson's; the
 /// scene's bytes (SceneBytes), the problems that refused it, or the texts [sizes] is to be told first.
 pub fn build(theme: &ThemeText, layout: &LayoutText, env: &str, sizes: &Sizes, panicked: Panicked<'_>) -> Vec<u8> {
-    answered(theme, env, sizes, panicked, Bytes::scene, |t, env, asking| {
+    answered(theme, env, sizes, panicked, Bytes::scene, |t, mut env, asking| {
         let l = layout_read(layout);
         let (built, fragments) = l.as_ref().as_ref().map_err(Clone::clone)?;
         // where the env names none: the layout's own name, and for a user's its based-on's too
         let based = built.based_on.clone().filter(|b| matches!(layout.source, LayoutSource::User(_)) && *b != built.id);
-        let env = Env {
-            board: env.board.clone().or_else(|| Some(built.id.clone())),
-            base: env.base.clone().or(based),
-            ..env.clone()
-        };
+        env.board.get_or_insert_with(|| built.id.clone());
+        env.base = env.base.take().or(based);
         problems(SceneBuilder::new(t.theme.clone(), &env, asking, &Material, Some(&t.cascades)).build(built, fragments))
     })
 }
@@ -405,7 +402,7 @@ pub enum PopupAsk {
 /// Kotlin `SceneBuilder(theme, env, measurer, cascades = …)`'s popup methods, as [build] answers.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: PopupAsk, panicked: Panicked<'_>) -> Vec<u8> {
     answered(theme, env, sizes, panicked, Bytes::popup, |t, env, asking| {
-        let b = SceneBuilder::new(t.theme.clone(), env, asking, &Material, Some(&t.cascades));
+        let b = SceneBuilder::new(t.theme.clone(), &env, asking, &Material, Some(&t.cascades));
         problems(match ask {
             PopupAsk::Preview { text, key_width, size } => b.preview(&text, key_width, size).map(PopupAnswer::Scene),
             PopupAsk::Motion { widget } => b.popup_motion(&widget).map(PopupAnswer::Motion),
@@ -444,7 +441,7 @@ fn answered<T>(
     measurer: &Sizes,
     panicked: Panicked<'_>,
     write: fn(&mut Bytes, &T),
-    make: impl FnOnce(&ThemeRead, &Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
+    make: impl FnOnce(&ThemeRead, Env, &Asking<'_>) -> Result<T, Vec<Problem>>,
 ) -> Vec<u8> {
     // the encoding too: a panic anywhere is a refusal, never one through the binding
     catch_unwind(AssertUnwindSafe(|| {
@@ -453,7 +450,7 @@ fn answered<T>(
             let t = theme_read(theme);
             let t = t.as_ref().as_ref().map_err(Clone::clone)?;
             let env: Env = problems(env_json::read(env))?;
-            make(t, &env, &asking)
+            make(t, env, &asking)
         }))
         .unwrap_or_else(|p| Err(vec![Problem::new(0, format!("the scene could not be built: {}", panicked(&*p)))]));
         let mut out = Bytes(Vec::with_capacity(16 * 1024));

@@ -1,5 +1,6 @@
 //! Themes for Swift: `youmo-themes` through UniFFI, its sentences those of an iPhone's keyboard.
 
+use crate::panics::calm;
 use crate::{TypingError, failed};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -236,39 +237,48 @@ impl Themes {
 
     /// The theme the settings show in the system's light or dark; not one that ended the keyboard ([ended]).
     pub fn shown(&self, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
-        let stopped = match &self.own {
-            Some(own) => guard::stopped_here(&self.home, own, guard::KEYBOARD, |name| {
-                let chosen = |s: &Option<String>| s.as_deref().is_some_and(|s| t::named(s).0 == t::named(name).0);
-                [&slots.light, &slots.dark, &slots.normal].into_iter().any(chosen)
-            }),
-            None => guard::stopped(&self.home, guard::KEYBOARD),
-        };
-        let key = |id: &str| guard::key(&format!("user:{id}"), &self.themes.join(id));
-        let drawn = |id: &str| {
-            (youmo_backup::valid_id(id) && (stopped.is_empty() || !stopped.contains(&key(id))))
-                .then(|| t::drawn(&self.themes.join(id)))
-                .flatten()
-        };
-        let slots = t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
-        // the built-in packs are in the keyboard's bundle, and not guarded
-        let s =
-            t::shown(
-                &slots,
-                system_dark,
-                |id, user| {
+        calm(
+            || ThemeShown {
+                id: "pixel".into(),
+                user: false,
+                key: String::new(),
+                dark: system_dark,
+                copies: HashMap::new(),
+            },
+            || {
+                let stopped = match &self.own {
+                    Some(own) => guard::stopped_here(&self.home, own, guard::KEYBOARD, |name| {
+                        let chosen =
+                            |s: &Option<String>| s.as_deref().is_some_and(|s| t::named(s).0 == t::named(name).0);
+                        [&slots.light, &slots.dark, &slots.normal].into_iter().any(chosen)
+                    }),
+                    None => guard::stopped(&self.home, guard::KEYBOARD),
+                };
+                let key = |id: &str| guard::key(&format!("user:{id}"), &self.themes.join(id));
+                let drawn = |id: &str| {
+                    (youmo_backup::valid_id(id) && (stopped.is_empty() || !stopped.contains(&key(id))))
+                        .then(|| t::drawn(&self.themes.join(id)))
+                        .flatten()
+                };
+                let slots =
+                    t::Slots { follow: slots.follow, light: slots.light, dark: slots.dark, normal: slots.normal };
+                // the built-in packs are in the keyboard's bundle, and not guarded
+                let s = t::shown(&slots, system_dark, |id, user| {
                     if user { drawn(id).map(|d| (d.light, d.dark)) } else { t::built_in(id) }
-                },
-            );
-        let copies = s.user.then(|| drawn(&s.id)).flatten().map(|d| d.copies).unwrap_or_default();
-        let copy =
-            |(i, c): (usize, t::Copy)| (c.file, ThemeDrawn { path: t::copy_name(i), width: c.width, height: c.height });
-        ThemeShown {
-            key: if s.user { key(&s.id) } else { String::new() },
-            id: s.id,
-            user: s.user,
-            dark: s.dark,
-            copies: copies.into_iter().enumerate().map(copy).collect(),
-        }
+                });
+                let copies = s.user.then(|| drawn(&s.id)).flatten().map(|d| d.copies).unwrap_or_default();
+                let copy = |(i, c): (usize, t::Copy)| {
+                    (c.file, ThemeDrawn { path: t::copy_name(i), width: c.width, height: c.height })
+                };
+                ThemeShown {
+                    key: if s.user { key(&s.id) } else { String::new() },
+                    id: s.id,
+                    user: s.user,
+                    dark: s.dark,
+                    copies: copies.into_iter().enumerate().map(copy).collect(),
+                }
+            },
+        )
     }
 
     /// The keys of the themes the keyboard ended drawing, twice in a row each: not shown until [settle].
@@ -354,17 +364,22 @@ impl ThemeGuard {
     /// Before any file of the theme [key] is read, the screen turned or not; whether its first frame is to be waited
     /// for, then [drew].
     pub fn begin(&self, key: String, landscape: bool) -> bool {
-        self.held(|g| g.begin(&key, landscape))
+        calm(|| false, || self.held(|g| g.begin(&key, landscape)))
     }
 
     /// What was begun is on the screen.
     pub fn drew(&self) {
-        self.held(Guard::drew);
+        calm(
+            || {},
+            || {
+                self.held(Guard::drew);
+            },
+        )
     }
 
     /// Hidden, or another shown, before that; whether one was begun, to be begun again when shown.
     pub fn hidden(&self) -> bool {
-        self.held(Guard::hidden)
+        calm(|| false, || self.held(Guard::hidden))
     }
 
     pub fn stopped(&self, key: String) -> bool {
@@ -449,8 +464,13 @@ pub fn theme_picked(id: String, user: bool, light: bool, dark: bool) -> ThemePic
 /// The id of the user's theme a setting names; nil for a built-in or none.
 #[uniffi::export]
 pub fn theme_user_id(slot: String) -> Option<String> {
-    let (id, user, _) = t::named(&slot);
-    user.then(|| id.to_string())
+    calm(
+        || None,
+        || {
+            let (id, user, _) = t::named(&slot);
+            user.then(|| id.to_string())
+        },
+    )
 }
 
 #[uniffi::export]
@@ -463,7 +483,7 @@ pub fn built_in_themes() -> Vec<BuiltInTheme> {
 /// A built-in theme's or layout's file where the engine has it (not a pack's).
 #[uniffi::export]
 pub fn built_in_theme_text(id: String) -> Option<String> {
-    built_in::theme(&id).map(String::from)
+    calm(|| None, || built_in::theme(&id).map(String::from))
 }
 
 #[uniffi::export]

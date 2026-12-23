@@ -76,22 +76,24 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         fun fold(open: Boolean)
     }
 
-    /**
-     * [page]: as it is, or would be with [held] let go where it [goes] ([goes] null: nowhere); [displaced] by that. [refused]:
-     * the place that has no room for it, for want of two slots where [twoFree]. [landscape]: on the bar with the phone turned. [menu]: the arrow is on the bar, as [expand]
-     * has it or for a screen reader. [even]: 按钮均匀排开 as set, which counts with neither.
-     */
+    /** [page] as it is, or as it would be with [held] let go. */
     data class Shown(
         val page: Page,
+        /** The arrow is on the bar: as [expand] has it, or for a screen reader. */
         val menu: Boolean,
         val expand: Boolean,
+        /** As set, though it counts for nothing with [menu]. */
         val even: Boolean,
         val hiddenOpen: Boolean,
+        /** On the bar with the phone turned. */
         val landscape: Set<ToolbarButton> = emptySet(),
         val held: ToolbarButton? = null,
+        /** Where [held] would go; null: nowhere. */
         val goes: Place? = null,
         val displaced: List<ToolbarButton> = emptyList(),
+        /** The place with no room for it. */
         val refused: Place? = null,
+        /** [refused] for want of two slots. */
         val twoFree: Boolean = false,
     )
 

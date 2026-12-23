@@ -165,6 +165,10 @@
         <item>composing</item>
         <item>preedit</item>
     </string-array>
+    <string-array name="kw_toolbar_fills">
+        <item>toolbar height</item>
+        <item>centre icons</item>
+    </string-array>
     <string-array name="kw_motion">
         <item>animation</item>
     </string-array>

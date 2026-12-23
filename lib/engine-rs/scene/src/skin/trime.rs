@@ -465,15 +465,15 @@ impl Look<'_, '_> {
         let folder = &self.t.folder;
         let (a, b) = (format!("backgrounds/{folder}/{v}"), format!("backgrounds/{v}"));
         let at = self.t.f.first(&[&a, &b, &v]).map(str::to_string);
-        let Some(px) = self.t.f.face(at.as_deref()) else {
-            self.look.notes.add(SkinNote::Images);
-            return None;
-        };
-        Some(if at.expect("a picture there").to_lowercase().ends_with(".9.png") {
-            patch::nine(&px)
+        let fill = if at.as_ref().is_some_and(|n| n.to_lowercase().ends_with(".9.png")) {
+            self.t.f.nine(at.as_deref())
         } else {
-            SkinFill::image(px, None)
-        })
+            self.t.f.face(at.as_deref()).map(|px| SkinFill::image(px, None))
+        };
+        if fill.is_none() {
+            self.look.notes.add(SkinNote::Images);
+        }
+        fill
     }
 
     fn look(mut self) -> SkinLook {

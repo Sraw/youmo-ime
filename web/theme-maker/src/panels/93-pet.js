@@ -368,10 +368,11 @@
     el.append(rules);
     const pet = read(d.xml);
     const pick = async (name) => {
+      const apply = api.applyLater();
       const f = await api.pickFile('.png,.webp,image/png,image/webp');
       if (!f) return;
       const picked = new Uint8Array(f.bytes);
-      api.apply((x) => ops.setSheet(x, api.lib, lim, name, f.name, picked));
+      apply((x) => ops.setSheet(x, api.lib, lim, name, f.name, picked));
     };
     if (!pet) {
       el.append(row('平时', h('button', { type: 'button', textContent: '选帧图…', on: { click: () => pick('idle') } })));

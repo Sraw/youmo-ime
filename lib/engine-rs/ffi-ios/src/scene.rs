@@ -1,5 +1,6 @@
 //! The keyboard's Scene for Swift: youmo-scene's `wire`, the same bytes Android's and HarmonyOS's painters read,
 //! behind UniFFI in the shapes the Android binding (`ffi`) gives Kotlin.
+use crate::panics::calm;
 use std::any::Any;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -31,47 +32,57 @@ impl SceneTheme {
 
     /// The theme's colours by name as 0xAARRGGBB, for the panels a host draws itself.
     pub fn colors(&self) -> HashMap<String, u32> {
-        wire::theme_colors(&self.0).into_iter().map(|(name, c)| (name, c.0 as u32)).collect()
+        calm(HashMap::new, || wire::theme_colors(&self.0).into_iter().map(|(name, c)| (name, c.0 as u32)).collect())
     }
 
     /// The theme's fonts by name, each a file in its `files_in`: a text op names its font.
     pub fn fonts(&self) -> HashMap<String, String> {
-        wire::theme_files(&self.0).0.into_iter().collect()
+        calm(HashMap::new, || wire::theme_files(&self.0).0.into_iter().collect())
     }
 
     /// The theme's raster and SVG icons by name, each a file in its `files_in`: an icon op names its icon.
     pub fn icons(&self) -> HashMap<String, String> {
-        wire::theme_files(&self.0).1.into_iter().collect()
+        calm(HashMap::new, || wire::theme_files(&self.0).1.into_iter().collect())
     }
 
     /// The picture shown for this light or dark, as a picture op draws its part: none when the theme has none.
     pub fn picture(&self) -> Option<ScenePicture> {
-        let p = wire::theme_picture(&self.0)?;
-        let cut = |o: &str| p.cuts.iter().find(|(k, _)| k == o).map(|(_, f)| f.clone());
-        Some(ScenePicture {
-            portrait: cut("portrait"),
-            landscape: cut("landscape"),
-            blur_dp: p.blur_dp,
-            brightness: p.brightness,
-        })
+        calm(
+            || None,
+            || {
+                let p = wire::theme_picture(&self.0)?;
+                let cut = |o: &str| p.cuts.iter().find(|(k, _)| k == o).map(|(_, f)| f.clone());
+                Some(ScenePicture {
+                    portrait: cut("portrait"),
+                    landscape: cut("landscape"),
+                    blur_dp: p.blur_dp,
+                    brightness: p.brightness,
+                })
+            },
+        )
     }
 
     /// The bar's own ground, as Android's SceneBar.background; none where the keyboard's shows through. [scenes]: the
     /// window's (compact, landscape, floating, one-handed, split, flat); dark comes from the theme.
     pub fn bar_base(&self, scenes: Vec<String>) -> Option<SceneBarBase> {
-        use youmo_scene::engine::bar_look::Base;
-        wire::theme_bar_base(&self.0, &scenes.into_iter().collect()).map(|b| match b {
-            Base::Solid(c) => {
-                SceneBarBase { picture: false, color: c.0 as u32, blur_dp: 0.0, brightness: 0.0, over: None }
-            }
-            Base::Picture { blur_dp, brightness, over, fallback } => SceneBarBase {
-                picture: true,
-                color: fallback.0 as u32,
-                blur_dp,
-                brightness,
-                over: over.map(|c| c.0 as u32),
+        calm(
+            || None,
+            || {
+                use youmo_scene::engine::bar_look::Base;
+                wire::theme_bar_base(&self.0, &scenes.into_iter().collect()).map(|b| match b {
+                    Base::Solid(c) => {
+                        SceneBarBase { picture: false, color: c.0 as u32, blur_dp: 0.0, brightness: 0.0, over: None }
+                    }
+                    Base::Picture { blur_dp, brightness, over, fallback } => SceneBarBase {
+                        picture: true,
+                        color: fallback.0 as u32,
+                        blur_dp,
+                        brightness,
+                        over: over.map(|c| c.0 as u32),
+                    },
+                })
             },
-        })
+        )
     }
 }
 
@@ -118,34 +129,39 @@ pub struct SceneSvg {
 /// icon of that name is drawn instead, as on Android.
 #[uniffi::export]
 pub fn scene_svg(text: String) -> Option<SceneSvg> {
-    use youmo_scene::parsed::Parsed;
-    use youmo_scene::theme::shape_path::Segment;
-    use youmo_scene::theme::svg_subset;
-    let Parsed::Ok { value: icon, .. } = svg_subset::read(&text) else { return None };
-    let d = |segments: &[Segment]| {
-        let mut d = String::new();
-        for s in segments {
-            d.push_str(&match *s {
-                Segment::Move(x, y) => format!("M{x} {y}"),
-                Segment::Line(x, y) => format!("L{x} {y}"),
-                Segment::Quad(cx, cy, x, y) => format!("Q{cx} {cy} {x} {y}"),
-                Segment::Cubic(a, b, c, e, x, y) => format!("C{a} {b} {c} {e} {x} {y}"),
-                Segment::Close => "Z".to_string(),
-            });
-        }
-        d
-    };
-    let paths = icon
-        .paths
-        .iter()
-        .map(|p| SvgPathPart {
-            d: d(&p.segments),
-            color: p.color.map(|c| c.0 as u32),
-            even_odd: p.even_odd,
-            alpha: p.alpha,
-        })
-        .collect();
-    Some(SceneSvg { x: icon.x, y: icon.y, width: icon.width, height: icon.height, paths })
+    calm(
+        || None,
+        || {
+            use youmo_scene::parsed::Parsed;
+            use youmo_scene::theme::shape_path::Segment;
+            use youmo_scene::theme::svg_subset;
+            let Parsed::Ok { value: icon, .. } = svg_subset::read(&text) else { return None };
+            let d = |segments: &[Segment]| {
+                let mut d = String::new();
+                for s in segments {
+                    d.push_str(&match *s {
+                        Segment::Move(x, y) => format!("M{x} {y}"),
+                        Segment::Line(x, y) => format!("L{x} {y}"),
+                        Segment::Quad(cx, cy, x, y) => format!("Q{cx} {cy} {x} {y}"),
+                        Segment::Cubic(a, b, c, e, x, y) => format!("C{a} {b} {c} {e} {x} {y}"),
+                        Segment::Close => "Z".to_string(),
+                    });
+                }
+                d
+            };
+            let paths = icon
+                .paths
+                .iter()
+                .map(|p| SvgPathPart {
+                    d: d(&p.segments),
+                    color: p.color.map(|c| c.0 as u32),
+                    even_odd: p.even_odd,
+                    alpha: p.alpha,
+                })
+                .collect();
+            Some(SceneSvg { x: icon.x, y: icon.y, width: icon.width, height: icon.height, paths })
+        },
+    )
 }
 
 /// A layout and the fragments it includes, each as its file's text.
@@ -171,30 +187,45 @@ impl SceneLayout {
         on: Vec<bool>,
         positions: Vec<String>,
     ) -> Option<String> {
-        let done = &crate::touch_door::DONE;
-        let is = |w: usize| on.get(w).copied().unwrap_or(false);
-        let listed =
-            youmo_board::key_slots::marks_listed(&self.0, punctuation, &swipes, &lists, clock, (is(0), is(1)), done)?;
-        Some(with_sides(&self.0, &listed, &swipes, clock, [is(0), is(1), is(2), is(3)], &positions))
+        calm(
+            || None,
+            || {
+                let done = &crate::touch_door::DONE;
+                let is = |w: usize| on.get(w).copied().unwrap_or(false);
+                let listed = youmo_board::key_slots::marks_listed(
+                    &self.0,
+                    punctuation,
+                    &swipes,
+                    &lists,
+                    clock,
+                    (is(0), is(1)),
+                    done,
+                )?;
+                Some(with_sides(&self.0, &listed, &swipes, clock, [is(0), is(1), is(2), is(3)], &positions))
+            },
+        )
     }
 
     /// Its named keys' built-in long-press lists, the letters' as [caps] has them; none for a layout not read.
     pub fn key_lists(&self, caps: bool) -> Vec<KeyList> {
-        wire::key_lists(&self.0, caps)
-            .into_iter()
-            .map(|(name, l)| {
-                let items = l.items();
-                let first = l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
-                KeyList {
-                    name,
-                    commits: items.iter().map(|i| commit_of(&i.commit)).collect(),
-                    items: items.into_iter().map(|i| i.text).collect(),
-                    row: l.row.len() as i32,
-                    first,
-                    focus: l.focus,
-                }
-            })
-            .collect()
+        calm(Vec::new, || {
+            wire::key_lists(&self.0, caps)
+                .into_iter()
+                .map(|(name, l)| {
+                    let items = l.items();
+                    let first =
+                        l.first.as_ref().and_then(|f| items.iter().position(|i| i == f)).map_or(-1, |i| i as i32);
+                    KeyList {
+                        name,
+                        commits: items.iter().map(|i| commit_of(&i.commit)).collect(),
+                        items: items.into_iter().map(|i| i.text).collect(),
+                        row: l.row.len() as i32,
+                        first,
+                        focus: l.focus,
+                    }
+                })
+                .collect()
+        })
     }
 }
 
@@ -316,15 +347,20 @@ impl SceneMeasurer {
     }
 
     pub fn tell(&self, sizes: Vec<SceneSize>) {
-        self.0.tell(sizes.into_iter().map(|s| {
-            let m = TextMetrics {
-                advance: s.advance,
-                ink: Rect::new(s.ink_left, s.ink_top, s.ink_right, s.ink_bottom),
-                top: s.top,
-                bottom: s.bottom,
-            };
-            ((s.text, s.font, s.weight, s.size, s.letter_spacing), m)
-        }));
+        calm(
+            || {},
+            || {
+                self.0.tell(sizes.into_iter().map(|s| {
+                    let m = TextMetrics {
+                        advance: s.advance,
+                        ink: Rect::new(s.ink_left, s.ink_top, s.ink_right, s.ink_bottom),
+                        top: s.top,
+                        bottom: s.bottom,
+                    };
+                    ((s.text, s.font, s.weight, s.size, s.letter_spacing), m)
+                }));
+            },
+        )
     }
 }
 
@@ -647,6 +683,8 @@ mod tests {
 /// keyboard has them: a table's name and every 双拼 scheme too, where `input.ime` says only the keyboard's kind.
 #[uniffi::export]
 pub fn scene_typed(unique_name: String, field: Option<String>) -> Vec<String> {
-    let field = field.filter(|f| youmo_scene::theme::selector::FIELDS.contains(&f.as_str()));
-    youmo_board::scene_typing::scenes(Some(&unique_name), field.as_deref())
+    calm(Vec::new, || {
+        let field = field.filter(|f| youmo_scene::theme::selector::FIELDS.contains(&f.as_str()));
+        youmo_board::scene_typing::scenes(Some(&unique_name), field.as_deref())
+    })
 }

@@ -1,6 +1,7 @@
 //! 快速输入 and the clipboard for Swift: `youmo-kept` through UniFFI, on the App Group's files. A failure's message is the
 //! system's, with nothing of the user's in it.
 
+use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::io;
 use std::sync::{Arc, MutexGuard};
@@ -162,13 +163,18 @@ impl Keyboard {
 
     /// Whether 快速输入 last opened with none of the user's, as they did not read.
     pub fn phrases_unread(&self) -> bool {
-        self.phrases().as_ref().is_some_and(|p| p.unread)
+        calm(|| false, || self.phrases().as_ref().is_some_and(|p| p.unread))
     }
 
     /// After a key in 快速输入: when the phrase picked was last used, to be written; nil with none picked.
     pub fn used_phrases(&self) -> Option<Arc<UsedPhrases>> {
-        let used = self.phrases().as_ref().and_then(|p| p.used(&self.typist()));
-        used.map(|u| Arc::new(UsedPhrases(u)))
+        calm(
+            || None,
+            || {
+                let used = self.phrases().as_ref().and_then(|p| p.used(&self.typist()));
+                used.map(|u| Arc::new(UsedPhrases(u)))
+            },
+        )
     }
 }
 
@@ -198,41 +204,46 @@ impl ClipPieces {
     /// The first [most] units of [text], at the model's words; 汉字 one by one with no [engine].
     #[uniffi::constructor]
     pub fn new(text: String, most: u32, engine: Option<Arc<Keyboard>>) -> Arc<Self> {
-        let text: Vec<u16> = text.encode_utf16().collect();
-        let typist = engine.as_ref().map(|e| e.typist());
-        Arc::new(Self(panel::ClipPieces::of(&text, most as usize, typist.as_deref())))
+        calm(
+            || Arc::new(Self(panel::ClipPieces::of(&[], 0, None))),
+            || {
+                let text: Vec<u16> = text.encode_utf16().collect();
+                let typist = engine.as_ref().map(|e| e.typist());
+                Arc::new(Self(panel::ClipPieces::of(&text, most as usize, typist.as_deref())))
+            },
+        )
     }
 
     pub fn texts(&self) -> Vec<String> {
-        self.0.texts().collect()
+        calm(Vec::new, || self.0.texts().collect())
     }
 
     /// Whether the text goes on past the pieces.
     pub fn cut(&self) -> bool {
-        self.0.cut
+        calm(|| false, || self.0.cut)
     }
 
     /// The pieces picked, in their order, as one text.
     pub fn join(&self, picked: Vec<u32>) -> String {
-        self.0.join(&picked)
+        calm(String::new, || self.0.join(&picked))
     }
 
     /// The pieces picked once a sweep from [anchor] is at [at], [before] picked already.
     pub fn swept(&self, before: Vec<u32>, anchor: u32, at: i32) -> Vec<u32> {
-        self.0.swept(&before, anchor, at)
+        calm(|| before.clone(), || self.0.swept(&before, anchor, at))
     }
 }
 
 /// nil under [slop]; true sideways (a sweep over the pieces), false up or down (a scroll).
 #[uniffi::export]
 pub fn starts_sweep(dx: f32, dy: f32, slop: f32) -> Option<bool> {
-    chunks::starts_swipe(dx, dy, slop)
+    calm(|| None, || chunks::starts_swipe(dx, dy, slop))
 }
 
 /// Which way a sweep at [y] of [height] scrolls the pieces: -1, 1 or 0; [min_y], [max_y]: as far as it went.
 #[uniffi::export]
 pub fn sweep_scrolls(y: f32, min_y: f32, max_y: f32, height: i32, band: i32, slop: f32) -> i32 {
-    chunks::scroll_direction(y, (min_y, max_y), height, band, slop)
+    calm(|| 0, || chunks::scroll_direction(y, (min_y, max_y), height, band, slop))
 }
 
 /// `shown`: the text around the match, which is from `start` to `end` of it in UTF-16 units.
@@ -272,15 +283,17 @@ impl ClipSearch {
     }
 
     pub fn find(&self, typed: String, before: u32, chars: u32) -> Vec<ClipHit> {
-        let hit = |h: panel::Hit| ClipHit {
-            id: h.id,
-            shown: String::from_utf16_lossy(&h.shown),
-            start: h.at.start as u32,
-            end: h.at.end as u32,
-            favorite: h.favorite,
-            actions: names(h.actions),
-        };
-        self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
+        calm(Vec::new, || {
+            let hit = |h: panel::Hit| ClipHit {
+                id: h.id,
+                shown: String::from_utf16_lossy(&h.shown),
+                start: h.at.start as u32,
+                end: h.at.end as u32,
+                favorite: h.favorite,
+                actions: names(h.actions),
+            };
+            self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
+        })
     }
 }
 
@@ -288,37 +301,37 @@ impl ClipSearch {
 /// marked so is never kept.
 #[uniffi::export]
 pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
-    names(pages::actions(page(favorites), false, false, first, false))
+    calm(Vec::new, || names(pages::actions(page(favorites), false, false, first, false)))
 }
 
 /// What the panel's page shows: `List`, `Empty` or `EnableListening`.
 #[uniffi::export]
 pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String {
-    format!("{:?}", pages::shows(page(favorites), listening, empty))
+    calm(String::new, || format!("{:?}", pages::shows(page(favorites), listening, empty)))
 }
 
 /// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
 #[uniffi::export]
 pub fn clip_shows_enter(locked: bool, returns: bool) -> bool {
-    pages::shows_enter(locked, returns)
+    calm(|| false, || pages::shows_enter(locked, returns))
 }
 
 /// Whether 快速输入's list opens: the list chosen, 快速输入 just `entered`, nothing typed.
 #[uniffi::export]
 pub fn quick_list_opens(list: bool, entered: bool, typed_empty: bool) -> bool {
-    youmo_board::quick_list::opens(list, entered, typed_empty)
+    calm(|| false, || youmo_board::quick_list::opens(list, entered, typed_empty))
 }
 
 /// Whether 快速输入's list gives the keys back: `quick` over, or letters typed.
 #[uniffi::export]
 pub fn quick_list_closes(quick: bool, typed_empty: bool) -> bool {
-    youmo_board::quick_list::closes(quick, typed_empty)
+    calm(|| false, || youmo_board::quick_list::closes(quick, typed_empty))
 }
 
 /// Why there are no favourites: `LongPressARecent`, `TurnOnHistory` or `LimitIsZero`.
 #[uniffi::export]
 pub fn clip_favorites_empty(listening: bool, limit: i32) -> String {
-    format!("{:?}", pages::favorites_empty(listening, limit))
+    calm(String::new, || format!("{:?}", pages::favorites_empty(listening, limit)))
 }
 
 /// The clipboard's history and favourites in the App Group's [dir].
@@ -335,7 +348,7 @@ impl Clips {
     /// Whether a restore's favourites wait: to be taken in with the process kept from suspension, as a read never takes
     /// them in.
     pub fn restored(&self) -> bool {
-        self.0.restored()
+        calm(|| false, || self.0.restored())
     }
 
     pub fn take_in(&self) -> Result<(), TypingError> {

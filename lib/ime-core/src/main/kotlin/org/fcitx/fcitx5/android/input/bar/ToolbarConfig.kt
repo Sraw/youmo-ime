@@ -4,14 +4,14 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
-/** The bar's optional buttons; the menu key and [More] are always there. [key] is stored: never rename it. */
+/** The bar's buttons but the menu key. [key] is stored: never rename it. */
 enum class ToolbarButton(val key: String) {
     Undo("undo"),
     Redo("redo"),
     CursorMove("cursor_move"),
     Clipboard("clipboard"),
 
-    /** Fixed, the toolbar's last, never set by the user. */
+    /** Anywhere but in its own panel; the toolbar's last where the stored list does not have it. */
     More("more"),
     Emoji("emoji"),
 

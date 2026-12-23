@@ -100,16 +100,19 @@ class LatinCaseTest(unittest.TestCase):
                           ('music', -7.1)], self.forms(text))
 
     def test_an_everyday_word_with_capitals_alone_is_told_until_settled(self):
-        self.add('latin.words', MORE_WORDS)
         arpa = self.dir / 'english.arpa'
         text = arpa.read_text(encoding='utf-8')
         for old, new in TO_IN_ENGLISH.items():
             text = text.replace(old, new)
         arpa.write_text(text, encoding='utf-8')
-        words = (self.dir / 'latin.words').read_text(encoding='utf-8')
-        _, text = self.run_on_pack()
-        self.assertIn(('TO', -7.2), self.forms(text))
-        self.assertIn('a word or a name? to (TO, To)', self.warned.getvalue())
+        # the first is told though it has a lower-case form, its capitals being the commoner
+        for more, forms in (("TO\tT'O\t-7.2\nto\tT'O\t-7.4\n", 'TO, to'), (MORE_WORDS, 'TO, To')):
+            with self.subTest(forms):
+                words = WORDS + more
+                (self.dir / 'latin.words').write_text(words, encoding='utf-8')
+                _, text = self.run_on_pack()
+                self.assertIn(('TO', -7.2), self.forms(text))
+                self.assertIn(f'a word or a name? to ({forms})', self.warned.getvalue())
         (self.dir / 'latin.words').write_text(words, encoding='utf-8')
         self.add('latin-case.tsv', 'word\ta short one\tto\n')
         _, text = self.run_on_pack()

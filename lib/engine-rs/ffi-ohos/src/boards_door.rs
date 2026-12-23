@@ -116,6 +116,12 @@ pub fn code_row_enlarged_size() -> Vec<f64> {
     vec![f64::from(ENLARGED_DP), f64::from(ENLARGED_TEXT)]
 }
 
+/// `code_row::toolbar_fills`.
+#[napi(catch_unwind)]
+pub fn toolbar_fills(on: bool, row_in_keyboard: bool, row_empty: bool, toolbar_shown: bool) -> bool {
+    youmo_board::code_row::toolbar_fills(on, row_in_keyboard, row_empty, toolbar_shown)
+}
+
 /// `code_row::magnified`: what is before the cursor at code point [cursor] and after it.
 #[napi(catch_unwind)]
 pub fn code_magnified(code: String, cursor: u32) -> Vec<String> {

@@ -483,6 +483,11 @@ impl NineKeys {
         self.taken.iter().any(|t| !t.letter)
     }
 
+    /// Whether a syllable taken ends at [at].
+    pub fn taken_to(&self, at: usize) -> bool {
+        self.taken.iter().any(|t| !t.letter && t.at + t.put.len() == at)
+    }
+
     // each syllable's commonest character's score; for the order offered only
     fn weights(&mut self, data: &PinyinData) -> std::rc::Rc<[f32]> {
         if self.weights.is_none() {

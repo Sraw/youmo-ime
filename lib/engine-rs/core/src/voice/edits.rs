@@ -107,6 +107,13 @@ impl Cell {
     }
 }
 
+// [here]: its prompt added it; one added before stays when another takes its place
+struct Remembered {
+    cells: HashSet<i32>,
+    word: Text,
+    here: bool,
+}
+
 // a range of cells, end excluded
 type Range = (usize, usize);
 
@@ -133,8 +140,9 @@ pub struct VoiceEdits {
     // till the app's read confirms it
     pending: Option<Ask>,
     asked: HashSet<Text>,
-    // where, the word, and whether its prompt added it: one added before stays when another takes its place
-    remembered: Vec<(HashSet<i32>, Text, bool)>,
+    remembered: Vec<Remembered>,
+    // those the last of [remembered] put out, for its undo
+    put_out: Vec<Remembered>,
     pub hinted: bool,
 }
 
@@ -175,6 +183,7 @@ impl VoiceEdits {
         self.pending = None;
         self.asked.clear();
         self.remembered.clear();
+        self.put_out.clear();
     }
 
     /// `said`: [before] read once it was in (None: not read). Joins the window if it goes on at its end.
@@ -372,18 +381,27 @@ impl VoiceEdits {
         if ask.hint {
             return;
         }
-        self.remembered.retain(|(_, w, _)| Some(w) != ask.replaces.as_ref() && *w != ask.word);
-        self.remembered.push((ask.cells.clone(), ask.word.clone(), !ask.added));
+        // one added by a prompt here is so still as the next asks whether always to put it in
+        let here = !ask.added || self.added_here(&ask.word);
+        let all = std::mem::take(&mut self.remembered);
+        (self.put_out, self.remembered) =
+            all.into_iter().partition(|r| Some(&r.word) == ask.replaces.as_ref() || r.word == ask.word);
+        self.remembered.push(Remembered { cells: ask.cells.clone(), word: ask.word.clone(), here });
     }
 
     /// Whether a prompt of this window added [word], not the user before.
     pub fn added_here(&self, word: &[u16]) -> bool {
-        self.remembered.iter().any(|(_, w, added)| *added && w == word)
+        self.remembered.iter().any(|r| r.here && r.word == word)
     }
 
-    /// `forgot`.
+    /// `forgot`: what the last remembered put out is remembered again as it is forgotten.
     pub fn forgot(&mut self, word: &[u16]) {
-        self.remembered.retain(|(_, w, _)| w != word);
+        if self.remembered.last().is_some_and(|r| r.word == word) {
+            self.remembered.pop();
+            self.remembered.append(&mut self.put_out);
+        } else {
+            self.remembered.retain(|r| r.word != word);
+        }
     }
 
     fn goes_on(&self, read: Option<&[u16]>, said: &[u16]) -> bool {
@@ -579,8 +597,8 @@ impl VoiceEdits {
         let replaces = self
             .remembered
             .iter()
-            .find(|(over, word, _)| word.as_slice() != w && over.iter().any(|i| ids.contains(i)))
-            .map(|(_, word, _)| word.clone());
+            .find(|r| r.word != w && r.cells.iter().any(|i| ids.contains(i)))
+            .map(|r| r.word.clone());
         let added = mine.added.contains(w);
         let ask = |always: bool| Ask {
             word: w.to_vec(),

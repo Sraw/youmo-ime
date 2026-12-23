@@ -8,7 +8,6 @@ import android.content.Context
 import android.view.Gravity
 import android.widget.LinearLayout
 import org.fcitx.fcitx5.android.data.theme.Theme
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import splitties.dimensions.dp
 import splitties.views.dsl.core.Ui
@@ -37,7 +36,6 @@ class ButtonsBarUi(override val ctx: Context, private val theme: Theme) : Ui {
     /** None of them in another parent. */
     fun show(toolButtons: List<ToolButton>) {
         root.removeAllViews()
-        val height = ctx.dp(KawaiiBarComponent.heightDp(ctx))
-        toolButtons.forEach { root.addView(it, LinearLayout.LayoutParams(cellPx, height)) }
+        toolButtons.forEach { root.addView(it, LinearLayout.LayoutParams(cellPx, LinearLayout.LayoutParams.MATCH_PARENT)) }
     }
 }
