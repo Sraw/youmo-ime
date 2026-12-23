@@ -8,6 +8,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.8.1
+
+### 修复
+
+- 长按笔画查出的字（和别的带字卡的候选）点 **屏蔽**，确认的那句话在字卡下面右边被切掉；现在换行，整句看得到。只有安卓有这个问题。
+
+---
+
 ## 0.8.0（2026-12-23）
 
 ### 主要变化
