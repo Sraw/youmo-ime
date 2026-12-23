@@ -344,7 +344,18 @@ impl<'a> Work<'a> {
 /// The engine on the thread that calls, until there is nobody left to hear or another build is installed. Err: it failed,
 /// and a process that goes on without it would hold its callers for nothing.
 pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Result<(), String> {
-    let mut note = |line: String| system.note(line);
+    // the engine's own messages have whole paths, and the folder's names the user
+    let data = setup.data.to_string_lossy().into_owned();
+    let bare = |line: String| line.replace(&data, "…");
+    served(system, setup, heard, |line| system.note(bare(line))).map_err(bare)
+}
+
+fn served(
+    system: &dyn System,
+    setup: Setup,
+    heard: &Receiver<Heard>,
+    mut note: impl FnMut(String),
+) -> Result<(), String> {
     let start = Instant::now();
     let mut work = Work::new(system, setup, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
     note(format!("opened in {} ms", start.elapsed().as_millis()));

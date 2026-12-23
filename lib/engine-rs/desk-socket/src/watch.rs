@@ -8,6 +8,7 @@ use youmo_os_file::FileId;
 const LOOK: Duration = Duration::from_secs(3);
 
 /// This process's program file, as it was at the start.
+#[derive(Clone)]
 pub struct Own {
     file: PathBuf,
     id: FileId,

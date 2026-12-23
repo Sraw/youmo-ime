@@ -5,6 +5,10 @@ use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key};
 
+thread_local! {
+    static NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 struct Machine;
 
 impl System for Machine {
@@ -28,6 +32,9 @@ impl System for Machine {
     }
     fn open_settings(&self, _: &str) -> Result<(), String> {
         Ok(())
+    }
+    fn note(&self, line: String) {
+        NOTES.with_borrow_mut(|all| all.push(line));
     }
 }
 
@@ -181,4 +188,30 @@ fn a_settings_program_hears_the_version_and_sends_an_engine_away_what_was_learne
     ask(json!({"do": "leave"}));
     // `to` still stands: it ends for having been asked
     assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+// on Windows a folder in the lock's place is no failure
+#[cfg(unix)]
+#[test]
+fn no_note_has_the_folders_path_which_names_the_user() {
+    let data = scratch("engine-notes");
+    let packs = data.join("packs");
+    std::fs::create_dir_all(&packs).unwrap();
+    std::fs::write(packs.join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    // the learning's lock cannot be had, which the engine itself tells of
+    std::fs::create_dir(data.join("engine.lock")).unwrap();
+    let notes = || {
+        let (to, heard) = channel();
+        to.send(Heard::Replaced).unwrap();
+        serve(&Machine, setup(&data), &heard).unwrap();
+        NOTES.take()
+    };
+    let unkept = notes();
+    let name = std::fs::read_to_string(packs.join("current")).unwrap();
+    std::fs::write(packs.join(&name), "a photo").unwrap();
+    let damaged = notes();
+    for (notes, of) in [(unkept, "engine.lock"), (damaged, name.as_str())] {
+        assert!(notes.iter().any(|n| n.contains(of)), "{of}: {notes:?}");
+        assert!(!notes.iter().any(|n| n.contains(data.to_str().unwrap())), "{notes:?}");
+    }
 }

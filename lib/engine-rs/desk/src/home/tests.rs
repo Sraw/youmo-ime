@@ -119,6 +119,12 @@ fn a_pack_that_is_damaged_older_or_anothers_leaves_the_one_in_use() {
     }
     std::fs::write(root.join("packs/current"), "../../text-aa.youmopack").unwrap();
     assert!(home(&root).pack().unwrap_err().contains("not a pack's name"));
+    let name = first.file_name().unwrap().to_str().unwrap();
+    std::fs::write(root.join("packs/current"), name).unwrap();
+    std::fs::write(&first, "a photo").unwrap();
+    for said in [home(&root).pack().unwrap_err(), home(&root).open(&first, 0, WAIT).err().unwrap()] {
+        assert!(said.contains(name) && !said.contains(root.to_str().unwrap()), "{said}");
+    }
 }
 
 #[test]

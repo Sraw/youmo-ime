@@ -13,10 +13,14 @@ pub const DROPPED: &str = "text.youmopack";
 const CURRENT: &str = "current";
 const PART: &str = "text.part";
 
-/// The pack in use in `dir`, its signature checked again; Ok(None) where there is none.
+/// The pack in use in `dir`, its signature checked again; Ok(None) where there is none. What is said goes into a log, so
+/// it has the file's name alone: the path names the user.
 pub fn current(checker: &Checker, dir: &Path) -> Result<Option<PathBuf>, String> {
     let Some(path) = named(dir)? else { return Ok(None) };
-    manifest(checker, &path).map(|_| Some(path.clone())).map_err(|e| format!("{}: {e}", path.display()))
+    match manifest(checker, &path) {
+        Ok(_) => Ok(Some(path)),
+        Err(e) => Err(format!("{}: {e}", path.file_name().unwrap_or_default().display())),
+    }
 }
 
 fn named(dir: &Path) -> Result<Option<PathBuf>, String> {
