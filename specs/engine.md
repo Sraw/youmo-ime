@@ -635,8 +635,17 @@ short pieces a line, not every piece of it.
 - **Misreadings** (`lexicon/misreadings.tsv`): a word is also under its common misreading, a tenth
   as likely, and its candidate then shows the right reading with tones when the typed letters fit
   a misreading and not the reading, syllable by syllable, each by a start of it, the last ones
-  maybe untyped (`xxxuez` → 莘莘学子 shēn shēn xué zǐ; `shu` for 说服 none). A label only, in
-  `hint()`: it ranks nothing; the misread entry itself is what offers the word.
+  maybe untyped (`xxxuez` → 莘莘学子 shēn shēn xué zǐ; `shu` for 说服 none); a misreading typed whole shows it
+  even where it starts the reading too (`le` → 嘞 lei). A label only, in
+  `hint()`: it ranks nothing; the misread entry itself is what offers the word. A character has them too (唔 ńg, typed
+  `en`), its other readings as they were.
+- **A character's readings** (`lexicon/char-readings.tsv`): each reading has its own weight (libime's third column,
+  log10), added to the character's one frequency in the model, which knows no readings: `LatticeBuilder` puts it on the
+  arc, `PinyinDecoder` adds the model's score after the text before, and the characters of a syllable come in that
+  order (`youmo-dict` stores each syllable's words by the two summed). The sentence models then put one of the best five first,
+  by the character alone: a rare reading of a common character may need a weight that leaves it out of the five (着 zhuo).
+  The weights' codebook is fitted to those the dictionaries list, corrected or not, so a correction moves no other
+  word's weight.
 - **Tones** (`engine/reading/`, the tones sections of `pinyin.data`, `ToneTable`): each character
   read as a syllable has a usual tone and the tones it may have (Unihan's, the likeliest list first;
   a character alone in `lexicon/tones.tsv` sets its usual one, 谁 shéi); a word whose tones are not

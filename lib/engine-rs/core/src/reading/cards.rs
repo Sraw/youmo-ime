@@ -10,7 +10,7 @@ use crate::stroke::{StrokeShape, Strokes};
 use crate::text::is_ideographic;
 
 /// A candidate's reading of a character, for its word-card row or card's first row; [tone] None where unknown
-/// (䏝 chun): `CardReading`.
+/// (囖 lo): `CardReading`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CardReading {
     pub syllable: i32,
@@ -327,7 +327,7 @@ impl WordCard {
     }
 
     /// `readingOf`: a character's syllable and tone from its candidate pinyin and zhuyin; tone None where neither
-    /// marks it (䏝 chun); None for none, or 儿化's r.
+    /// marks it (囖 lo); None for none, or 儿化's r.
     pub fn reading_of(pinyin: &str, zhuyin: &str) -> Option<CardReading> {
         let (spelling, tone) = ToneMark::parse(pinyin)?;
         let syllable = syllables().id(&spelling);

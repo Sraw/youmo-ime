@@ -251,6 +251,7 @@ class EngineDataPlugin : Plugin<Project> {
             together.set(lexicon.file("together.tsv"))
             readings.set(lexicon.file("readings.tsv"))
             misreadings.set(lexicon.file("misreadings.tsv"))
+            charReadings.set(lexicon.file("char-readings.tsv"))
             unihan.forEach { download -> charTones.from(download.flatMap { it.outputFile }) }
             phraseTones.set(phrases.flatMap { it.outputFile })
             tones.set(lexicon.file("tones.tsv"))
@@ -422,6 +423,10 @@ class EngineDataPlugin : Plugin<Project> {
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val misreadings: RegularFileProperty
 
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val charReadings: RegularFileProperty
+
         // in order: a character's first reading is its usual one
         @get:InputFiles
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
@@ -444,6 +449,7 @@ class EngineDataPlugin : Plugin<Project> {
                     "--apart", apart.get().asFile.path, "--together", together.get().asFile.path,
                     "--readings", readings.get().asFile.path,
                     "--misreadings", misreadings.get().asFile.path,
+                    "--char-readings", charReadings.get().asFile.path,
                     "--char-tones", charTones.files.joinToString(File.pathSeparator) { file -> file.path },
                     "--phrase-tones", phraseTones.get().asFile.path, "--tones", tones.get().asFile.path,
                 ) + dictionaries.files.map { file -> file.path }

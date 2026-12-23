@@ -41,7 +41,7 @@ const MANY: usize = usize::MAX;
 
 const COMMANDS: [Command; 15] = [
     Command {
-        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
+        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--char-readings <char-readings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
 the text's words corrected by lexicon/'s lists; the tones of Unihan's readings (likeliest list first), of
 phrase-pinyin-data's words and tones.tsv's; what --apart and --together have to no use fails it, or with --idle,
@@ -350,6 +350,8 @@ fn pinyin_data(o: &Options) -> Result<()> {
         removed,
         readings: o.text("--readings")?.map_or(Ok(Ordered::new()), |(t, path)| lists::curated(&t, path))?,
         misread: Ordered::new(),
+        chars: o.text("--char-readings")?.map_or(Ok(Ordered::new()), |(t, path)| lists::char_edits(&t, path))?,
+        met: HashSet::new(),
         entries: 0,
         corrections: 0,
         unknown: BTreeMap::new(),
@@ -871,12 +873,16 @@ mod tests {
     // contract: lexicon/'s files, passed as EngineDataPlugin passes them, are read by this build
     #[test]
     fn the_lists_the_app_build_passes_compile() {
-        let d = lists("lexicon");
         let lexicon = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../lexicon");
-        let flags = ["remove", "reject", "apart", "together", "readings", "misreadings", "tones"]
+        // char-readings.tsv's lines are of a dictionary that has what they change
+        let edits = std::fs::read_to_string(format!("{lexicon}/char-readings.tsv")).unwrap();
+        let edited = edits.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>());
+        let had: String = edited.filter(|f| f[2] != "add").map(|f| format!("{} {} 0\n", f[0], f[1])).collect();
+        let d = lists("lexicon").with(&[("chars.txt", &had)]);
+        let flags = ["remove", "reject", "apart", "together", "readings", "misreadings", "char-readings", "tones"]
             .map(|list| format!("--{list} {lexicon}/{list}.tsv"));
         d.run(&format!(
-            "pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv {} @dict.txt {lexicon}/latin.words",
+            "pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv {} @dict.txt @chars.txt {lexicon}/latin.words",
             flags.join(" ")
         ))
         .unwrap();

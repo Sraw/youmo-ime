@@ -60,12 +60,12 @@ class WordCardUatTest {
                 assertEquals(readingOf("角色"), word("角色").line(ReadingStyle.PINYIN))
             }
         },
-        "䏝 under chun: toneless chun, no zhuyin, its card chun first" to {
+        "囖 under lo: toneless lo, no zhuyin, its card lo first" to {
             with(replay()) {
-                type("chun")
-                val card = cardOf("䏝") as CandidateCard.Char
-                assertEquals("chun", card.line.substringBefore(" / "))
-                assertEquals("chun", card.card.readings.first().pinyin)
+                type("lo")
+                val card = cardOf("囖") as CandidateCard.Char
+                assertEquals("lo", card.line.substringBefore(" / "))
+                assertEquals("lo", card.card.readings.first().pinyin)
             }
         },
         "五笔 长大: the dictionary's reading, the code hint as it was" to {
@@ -151,6 +151,7 @@ class WordCardUatTest {
         const val CHAT_ROWS = 100
         const val SHOWN = 10
         const val PAGE = 20
-        const val MISREAD_PAGES = 3
+        // a character misread (幀 zheng) comes after the other characters of the syllable
+        const val MISREAD_PAGES = 15
     }
 }

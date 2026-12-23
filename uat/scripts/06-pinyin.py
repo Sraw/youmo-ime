@@ -435,11 +435,11 @@ case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCo
 
 @case("PY-121", base="B0-设置", mutates=True, visual=True)
 def py121(d):
-    """the readings are drawn, not in the bar's accessibility: the machine finds the rare characters of
-    chun in the expanded list, the shots show their toneless chun (none in zhuyin) and each row's
+    """the readings are drawn, not in the bar's accessibility: the machine finds the character of no
+    known tone under lo in the expanded list, the shots show its toneless lo (none in zhuyin) and each row's
     characters on one line; and the floating window's emoji and word in English as tall as the candidates
     with readings, their bottoms aligned"""
-    rare = ("䏝", "䏰", "䄝")
+    rare = ("囖",)
     d.goto("通用输入")
     choose(d, "候选词注音", "拼音")
     d.open_page("text")
@@ -452,11 +452,11 @@ def py121(d):
             d.goto("通用输入")
             choose(d, "候选词注音", "注音符号")
             d.open_page("text")
-        d.type("chun")
+        d.type("lo")
         d.cands()
         b = d.screen().find(desc="展开候选词列表", where="ime")
         if not b:
-            raise Blocked("chun 的候选栏没有「展开候选词列表」")
+            raise Blocked("lo 的候选栏没有「展开候选词列表」")
         d.tap(b.c, 0.6)
         found = []
         for _ in range(15):
@@ -470,8 +470,8 @@ def py121(d):
             if not nxt or not nxt.enabled:
                 break
             d.tap(nxt.c, 0.5)
-        check(found, f"{style}：chun 的展开候选里没翻到 {'、'.join(rare)}")
-        d.shot("kb", f"{style}：{'、'.join(found)} " + ("上方是不带声调的 chun，别的字带调" if style == "拼音" else "不标注音")
+        check(found, f"{style}：lo 的展开候选里没翻到 {'、'.join(rare)}")
+        d.shot("kb", f"{style}：{'、'.join(found)} " + ("上方是不带声调的 lo，别的字带调" if style == "拼音" else "不标注音")
                + "；每一行的字底边在一条线上")
         if style == "拼音":
             d.clear()
