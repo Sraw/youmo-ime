@@ -372,7 +372,8 @@ jobs:
       - name: Run app unit tests (SDK ${{ matrix.sdk }})
         env:
           BUILD_ABI: x86_64
-        run: ./gradlew --build-cache ${{ matrix.run }}
+        # 4 GB: with gradle.properties' 2 the app's and Google Play's Kotlin, compiled at the same time in the daemon, ran out
+        run: ./gradlew --build-cache "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -XX:+UseG1GC -XX:G1PeriodicGCInterval=60000" ${{ matrix.run }}
 
       - name: Upload heap dumps
         if: failure()
