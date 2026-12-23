@@ -1507,7 +1507,7 @@ def dialog_pick(d, item):
     if not n:
         raise Blocked(f"对话框的长按菜单里没有 {item}")
     # just added, it is selected already: a tap would let it go
-    if "选中了" not in "".join(t for t in d.screen().texts() if f"「{item}」" in t):
+    if not any(t.startswith("选中了「" + item[:6]) for t in d.screen().texts()):
         d.tap(n.c, 0.4)
 
 
@@ -1778,7 +1778,7 @@ def st107(d):
     key_dialog(d, "5")
     s = d.screen()
     d.shot("full", "按键字符和快捷键的九键页：5 的对话框")
-    items = [n.desc for n in s.app() if n.clickable and n.desc and len(n.desc) <= 2]
+    items = list(menu_items(s))
     check("#" in items, f"九键 5 的对话框里没有 #：{items}")
     return f"拼音页 {len(titles)} 行无长按入口；九键页 5：{items[:10]}"
 
@@ -3374,7 +3374,7 @@ def st180(d):
 
 
 def import_uat_names(d, use=True):
-    """uat-names imported; 现在就用在 拼音 上吗？ answered 用 (or 先不用); the confirm dialog's texts returned"""
+    """uat-names imported; 现在就用在 answered with 拼音 alone (or 先不用); the confirm dialog's texts returned"""
     push_layout(d, "uat-names")
     import_layout(d, "uat-names")
     d.wait_text("导入布局 UAT 键名？", timeout=8, where="all")
@@ -3383,8 +3383,9 @@ def import_uat_names(d, use=True):
     if not use:
         skip_use(d)
         return told
-    d.wait_text("现在就用在 拼音 上吗？", timeout=6, where="all")
-    d.tap_text("用", where="all", scroll=False, after=2.0)
+    d.wait_text("现在就用在", timeout=6, where="all")
+    d.tap_text("拼音", where="all", scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=2.0)
     return told
 
 
@@ -3406,7 +3407,7 @@ def st185(d):
     check(we.desc.endswith("共用"), f"WE 没写共用：{we.desc!r}")
     check(not hjk.desc.endswith("共用") and not ha.desc.endswith("共用"), f"HJK、哈 写了共用：{hjk.desc!r} {ha.desc!r}")
     key_dialog(d, "WE")
-    check(d.wait_text("和「18 键」共用：这里改了，那边的同名键也跟着变", timeout=5, where="all"), f"WE 的对话框没说和 18 键共用：{d.screen().texts('all')[:8]}")
+    check(d.wait_text("和「18 键」共用：这里改了，那边的同名键也跟着变", timeout=5, where="all", contains=True), f"WE 的对话框没说和 18 键共用：{d.screen().texts('all')[:8]}")
     d.tap_text("取消", where="all", scroll=False, after=1.0)
     key_dialog(d, "哈")
     dialog_card(d, "长按菜单")

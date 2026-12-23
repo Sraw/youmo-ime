@@ -17,7 +17,7 @@ family number ims [] pads [full] min-app 0.6.3 commits []
 family symbols ims [] pads [] min-app 0.6.1 commits []
 
 # k17
-family grouped ims [pinyin] pads [] min-app 0.6.3 commits []
+family grouped ims [pinyin, shuangpin] pads [] min-app 0.6.3 commits []
 W lacks [backspace]
 W line 10: unnamed [r1c1]
 W line 11: unnamed [r1c2]

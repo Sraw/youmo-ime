@@ -93,7 +93,7 @@ class LayoutCheckTest {
     }
 
     @Test
-    fun theEighteenKeysRearrangedAreShuangpinsAndAGroupTwiceIsNot() {
+    fun aGroupedBoardOfEveryLetterIsShuangpinsOnEightKeysOfThemOrMore() {
         val k18 = own("k18")
         val q = Regex("<key [^>]*letters=\"q\"[^>]*/>").find(k18)!!.value
         val we = Regex("<key [^>]*letters=\"we\"[^>]*/>").find(k18)!!.value
@@ -101,7 +101,8 @@ class LayoutCheckTest {
         assertEquals(emptyList(), check(swapped).errors)
         assertEquals(listOf("pinyin", "shuangpin"), check(swapped).ims)
         val twice = k18.replace(q, q + "<key id=\"r1c0\" label=\"{group:q}\" letters=\"q\"/>")
-        assertEquals(listOf("pinyin"), check(twice).ims)
+        assertEquals(listOf("pinyin", "shuangpin"), check(twice).ims)
+        assertEquals(listOf("pinyin"), check(k18.replace(q, "")).ims, "no Q")
     }
 
     // a grouped board's groups in an included fragment count too (SceneGroups.of)

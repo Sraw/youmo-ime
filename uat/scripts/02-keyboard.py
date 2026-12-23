@@ -635,7 +635,7 @@ def kb93(d):
     value = now.removeprefix("现在打出：")
     d.tap_text("添加", scroll=False, after=0.6)
     d.shot("app", "q 的对话框：加了一项「变量」")
-    marked = any(n.desc == f"{value}, 变量" or n.desc == "${weekday_cn}, 变量" for n in d.screen().app())
+    marked = any((n.desc or "").startswith((f"{value}, 变量, ", "${weekday_cn}, 变量, ")) for n in d.screen().app())
     st.dialog_ok(d)
     d.open_page("text")
     d.clear()

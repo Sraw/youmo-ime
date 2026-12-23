@@ -122,7 +122,7 @@ impl LetterKeys {
 impl LetterKeys {
     /// The user's layout's own groups of the letters, for [Keyboard::set_own_keys]; empty where they are the app's.
     pub fn own_groups(&self) -> Vec<String> {
-        lock(&self.0).own().unwrap_or_default().to_vec()
+        self.calm(Vec::new(), |board| board.own().unwrap_or_default().to_vec())
     }
 
     /// Nil: not a key of these, the keyboard's own to act on. [x], [y]: where on the key, 0 to 1.

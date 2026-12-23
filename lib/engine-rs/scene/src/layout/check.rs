@@ -1189,22 +1189,17 @@ pub(crate) fn groups_of(layout: &Layout, fragments: &OMap<String, Fragment>) -> 
     keys_in(&cells(layout, fragments)).filter_map(|k| k.letters.as_ref().map(|l| l.rows.join(" "))).collect()
 }
 
-// 双拼 on a grouped board only with 14 or 18 key groups, each once, as NineKeyLetters.custom takes them
+// 双拼 on a grouped board of every letter and no fewer than 8 keys of them, as the engine's types_shuangpin takes it
 fn ims(layout: &Layout, sources: &Sources) -> Vec<String> {
     let list = |l: &[&str]| l.iter().map(|s| s.to_string()).collect();
     match layout.family.as_str() {
         "letters" => list(&["pinyin", "shuangpin", "english", "table"]),
         "nine" => list(&["pinyin", "shuangpin", "english"]),
         "grouped" => {
-            let of = |l: &Layout| {
-                let mut g: Vec<String> =
-                    groups_of(l, &base_fragments(l, sources)).iter().map(|g| g.replace(' ', "")).collect();
-                g.sort();
-                g
-            };
-            let mine = of(layout);
-            let app: Vec<Vec<String>> = ["k14", "k18"].iter().filter_map(|id| sources.layout(id).map(of)).collect();
-            if app.contains(&mine) { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
+            let groups = groups_of(layout, &base_fragments(layout, sources));
+            let lettered = groups.iter().filter(|g| g.contains(|c: char| c.is_ascii_lowercase())).count();
+            let whole = ('a'..='z').all(|c| groups.iter().any(|g| g.contains(c)));
+            if whole && lettered >= 8 { list(&["pinyin", "shuangpin"]) } else { list(&["pinyin"]) }
         }
         f if ZHUYIN_FAMILIES.contains(&f) => list(&["pinyin"]),
         LUAN17 => list(&["shuangpin"]),
