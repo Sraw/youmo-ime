@@ -3115,7 +3115,7 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
 
 The app speaks 简体中文, 繁體中文 and English (`AppLanguage`, chosen in the settings, independent of
 the phone's language; below Android 13 appcompat gives it to the activities alone, so `FcitxApplication.getResources` and the service's
-have it from the app's own copy, `Locales.picked`, and are told of a pick before appcompat, which takes the application's languages for the phone's when the
-phone's are picked again) and nothing else: `androidResources.localeFilters` drops libraries'
+have it from the app's own copy, `Locales.picked`, as the settings' row does, and are told of a pick before appcompat, which takes the application's languages for the phone's when the
+phone's are picked again; a backup restores the app's copy, not appcompat's own, so each start hands appcompat the app's, `AppLanguage.handStored`) and nothing else: `androidResources.localeFilters` drops libraries'
 other translations. The host's own texts (the status area's toggles, tips, the input method name
 overlay, the default group's name) are app string resources too (`AppHostStrings`); there is no gettext.

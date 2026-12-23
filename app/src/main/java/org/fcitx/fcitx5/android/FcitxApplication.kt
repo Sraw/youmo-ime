@@ -17,6 +17,7 @@ import android.os.Environment
 import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.annotation.VisibleForTesting
 import androidx.preference.PreferenceManager
 import com.google.android.material.color.DynamicColors
 import kotlinx.coroutines.CoroutineName
@@ -40,6 +41,7 @@ import org.fcitx.fcitx5.android.guide.GuideState
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.ServiceLocaleResources
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
+import org.fcitx.fcitx5.android.ui.main.AppLanguage
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
@@ -225,9 +227,11 @@ class FcitxApplication : Application() {
         )
     }
 
-    private fun startPrefs(stored: SharedPreferences) {
+    @VisibleForTesting
+    internal fun startPrefs(stored: SharedPreferences) {
         AppPrefs.init(HeldStore(stored))
         languagePicked()
+        AppLanguage.handStored()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

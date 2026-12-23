@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.until
@@ -625,6 +626,23 @@ class ClipboardFavoritesUatTest {
         val question = KeyboardHarness.all(list).filterIsInstance<TextView>().first()
         assertEquals(s(R.string.delete_all_recent), question.text.toString())
         assertEquals("on two lines, all of it", 2, question.lineCount)
+    }
+
+    // as TalkBack's double tap opens one: no touch reaches the keyboard
+    @Test
+    @Uat("TB-442")
+    fun aToolbarButtonsMenuGoesAsAnotherPanelOpensWithNoTouch() {
+        h.start()
+        for (panel in listOf(StatusAreaWindow(), ClipboardWindow())) {
+            assertTrue(h.described(s(R.string.a11y_key_emoji)).performLongClick())
+            h.idle()
+            val menu = h.menuPopup() ?: error("no menu")
+            assertTrue(menu.isShowing)
+            h.inputView.windowManager.attachWindow(panel)
+            assertFalse("gone as $panel opens", menu.isShowing)
+            h.inputView.windowManager.attachWindow(KeyboardWindow)
+            h.relayout()
+        }
     }
 
     @Test

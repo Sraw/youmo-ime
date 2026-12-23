@@ -506,7 +506,7 @@
 - **前提**：B0，复制「北京」「公园」；网页里会重新开始输入的框（测试 App 的 WebView 页）和普通输入框各一次。中文、English 界面各看一次菜单。
 - **操作**：打开剪贴板面板，长按「公园」选 **删除**，点 **撤销**；点垃圾桶，按返回；再点垃圾桶选 **确定**，点 **撤销**。回到键盘，长按工具栏的 **剪贴板**；打开 **⋯** 面板，长按 **主题**，点 **键盘**，点 **清掉最近**；每个菜单按返回关一次、点键盘别处关一次，**键盘** 里换一种再换回来。
 - **预期**：菜单出来、关掉、选了以后，面板都不自己关，光标还在框里；「已删除 N 项」带 **撤销** 的提示留着，撤销后都回来。返回和点别处只关菜单，键盘不收、不打字。**键盘** 里用着的那个打勾；菜单里的字都看得全。
-- **JVM**：`ClipboardFavoritesUatTest.theMenusOfThePanelsAndTheBarGoByBackOrATouchAlone`、`ClipboardFavoritesUatTest.aQuestionWiderThanTheScreenWraps`、`ToolbarUatTest.clearingRecentAskedUndoneFavoritesStay`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`；网页里的看设备。
+- **JVM**：`ClipboardFavoritesUatTest.theMenusOfThePanelsAndTheBarGoByBackOrATouchAlone`、`ClipboardFavoritesUatTest.aQuestionWiderThanTheScreenWraps`、`ClipboardFavoritesUatTest.aToolbarButtonsMenuGoesAsAnotherPanelOpensWithNoTouch`、`ToolbarUatTest.clearingRecentAskedUndoneFavoritesStay`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`；网页里的看设备。
 
 ### TB-71 [P1] 最近和收藏互不干扰
 - **前提**：B0，复制「公园」「散步」，收藏「公园」。
