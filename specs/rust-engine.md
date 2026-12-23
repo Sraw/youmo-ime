@@ -657,8 +657,9 @@ per line.
   leaving, and ends where it does not get it: it never learns in memory beside another. Then it holds `run.lock` beside
   the sockets, takes away those an engine before left, listens, and only then opens. A folder that cannot be written has
   no lock: it types there and keeps nothing; one that can and yet gives no lock ends it. Its shell hears of an end that
-  is not a leaving by `System::ended`; on macOS, where the shell is in the process, one that could not start lives on
-  without an engine, every key the program's, until another build is installed. No note has the folder's path. Once it
+  is not a leaving, and of why, by `System::ended`; on macOS, where the shell is in the process, one that fails in its
+  first minute is started once again, and after a second time the process lives on without an engine, every key the
+  program's, until another build is installed. No note has the folder's path. Once it
   listens it writes where into `run.path` in the user's folder, so a session whose runtime folder is another finds the
   one engine. `typing.sock` and `admin.sock` let in this user alone, by the socket's own word for who is there. An
   engine looks at its own program file every three seconds and leaves once it is another (`watch`), and so it does once
@@ -805,8 +806,14 @@ per line.
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view.
-- `ffi-mac` (`youmo-engine-mac`, `libyoumo_mac.a`): what the macOS input method (`mac/`, not yet on the engine) decides,
-  exported to Swift by UniFFI, every door of values in and values out. `keys`: an event as fcitx's keysym and states, with
+- `ffi-mac` (`youmo-engine-mac`, `libyoumo_mac.a`): the macOS input method's engine and what its shell (`mac/`) decides,
+  exported to Swift by UniFFI. `engine`: `mac_open` starts `desk-socket`'s `serve` on a thread of its own, and `MacEngine`
+  speaks to it through `wire`'s `Link` over `inside`, so a key waits 150 ms at most; its answer (`MacShown`) is only what
+  goes into the program's text and whether there is a window. A key the program gets ends what is composed first; an
+  engine that answers no more leaves the letters without their spaces, and the rest of that word is the program's. The
+  window is `board`'s, measured by the shell (`MacMeasure`). At the first letter of a word the text before the cursor is
+  asked for and told (`Request::Before`, 64 UTF-16 units), in no password field, terminal or unknown program. `faults`,
+  behind a feature, is what the self-test breaks. The rest is values in and values out. `keys`: an event as fcitx's keysym and states, with
   Windows' virtual key beside it, by which every computer keeps its shortcuts: a letter or mark by what the layout has on
   the key, a digit by the key's place; a Shift is down or up by its own device bit. `field`: a password by the program and
   by who has secure input on. `fields`: which field is typed in, by its program and name, as macOS may drop and remake a

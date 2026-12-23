@@ -2,7 +2,7 @@ import AppKit
 import InputMethodKit
 
 /// A program's field, with what was done to it in order.
-final class FakeField: NSObject, IMKTextInput {
+class FakeField: NSObject, IMKTextInput {
     var program: String? = "com.apple.TextEdit"
     var name = "field"
     var text = "", marked = ""
@@ -11,10 +11,16 @@ final class FakeField: NSObject, IMKTextInput {
     var insideMarked = false
 
     private func string(_ s: Any!) -> String { (s as? NSAttributedString)?.string ?? s as? String ?? "" }
+    var onInsert: (String) -> Void = { _ in }
     func insertText(_ s: Any!, replacementRange _: NSRange) {
+        onInsert(string(s))
         said.append("insert \(string(s))")
         text += string(s)
         marked = ""
+    }
+    /// A key the input method left to the program.
+    func typed(_ s: String, _ code: UInt16) {
+        if code == 51 { text = String(text.dropLast()) } else if (s.unicodeScalars.first?.value ?? 0) >= 0x20 { text += s }
     }
     func setMarkedText(_ s: Any!, selectionRange: NSRange, replacementRange _: NSRange) {
         said.append("mark \(string(s))|\(selectionRange.location)")
@@ -22,7 +28,14 @@ final class FakeField: NSObject, IMKTextInput {
     }
     func selectedRange() -> NSRange { NSRange(location: text.utf16.count, length: 0) }
     func markedRange() -> NSRange { NSRange(location: text.utf16.count, length: marked.utf16.count) }
-    func attributedSubstring(from _: NSRange) -> NSAttributedString! { XCTFailRead(); return nil }
+    /// The program tells its text, all of it whatever is asked for where `tells` is more than the range.
+    var tells = true, tellsAll = false
+    var read: [NSRange] = []
+    func attributedSubstring(from range: NSRange) -> NSAttributedString! {
+        read.append(range)
+        guard tells else { return nil }
+        return NSAttributedString(string: tellsAll ? text : (text as NSString).substring(with: range))
+    }
     func length() -> Int { XCTFailRead(); return 0 }
     func characterIndex(for _: NSPoint, tracking _: IMKLocationToOffsetMappingMode, inMarkedRange: UnsafeMutablePointer<ObjCBool>!) -> Int {
         inMarkedRange?.pointee = ObjCBool(insideMarked)
@@ -50,39 +63,59 @@ final class FakeEngine: Engine {
     var chinese = true
     var answers = true
     var said: [String] = []
-    var laid: Laid?
+    var laid: MacWindow?
     var asked: (line: Spot, screen: CGSize, scale: Double)?
+    var before: [String?] = []
+    var tips = false
+    var lines: [MacMenuLine] = []
 
-    func key(_ key: MacKey, field: UInt32) -> Shown? {
-        guard answers else { composed = ""; return nil }
-        said.append("key \(key.sym) \(field)")
-        if key.sym == 0xFFE1, key.up { chinese.toggle() }
+    private func shown(taken: Bool = false, put: String = "", window: Bool = false, passing: Bool = false) -> MacShown {
+        MacShown(taken: taken, put: put, preedit: composed, cursor: UInt32(composed.count), window: window, passing: passing)
+    }
+
+    func key(key: MacKey, before: String?) -> MacShown {
+        guard answers else { return shown(put: finish()) }
+        said.append("key \(key.sym)")
+        if reads(key: key) { self.before.append(before) }
+        if key.sym == 0xFFE1, key.up {
+            chinese.toggle()
+            return shown(window: tips, passing: tips)
+        }
         let plain = !key.up && key.states == 0
         if chinese, plain, (0x61...0x7A).contains(key.sym) {
             composed.unicodeScalars.append(Unicode.Scalar(UInt32(key.sym))!)
-            return Shown(taken: true, preedit: composed, cursor: composed.count, window: true)
+            return shown(taken: true, window: true)
         }
         if plain, key.sym == 0x20, !composed.isEmpty {
             composed = ""
-            return Shown(taken: true, commit: "你好")
+            return shown(taken: true, put: "你好")
         }
-        return Shown(preedit: composed, cursor: composed.count, window: !composed.isEmpty)
+        return shown(window: !composed.isEmpty)
     }
 
-    func focus(_ field: UInt32?, _ kind: MacField) -> Shown? {
+    func reads(key: MacKey) -> Bool { composed.isEmpty && !key.up && (0x61...0x7A).contains(key.sym) }
+
+    func focus(field: UInt32?, kind: MacField) {
         composed = ""
         said.append("focus \(field.map(String.init) ?? "none")\(kind.secret ? " secret" : "")\(kind.private ? " private" : "")")
-        return Shown()
     }
 
-    func reset(field: UInt32) {
-        composed = ""
-        said.append("reset \(field)")
+    func finish() -> String {
+        defer { composed = "" }
+        if !composed.isEmpty { said.append("finish") }
+        return composed
     }
 
-    func window(line: Spot, screen: CGSize, scale: Double, measure _: @escaping (Lacking) -> SceneSize) -> Laid? {
-        asked = (line, screen, scale)
+    func window(line: Spot, width: Double, height: Double, scale: Double, over _: Bool, measure _: MacMeasure) -> MacWindow? {
+        asked = (line, CGSize(width: width, height: height), scale)
         return laid
+    }
+
+    func menu() -> [MacMenuLine] { lines }
+
+    func menuPick(id: String) -> MacShown {
+        said.append("menu \(id)")
+        return shown()
     }
 }
 
@@ -93,6 +126,9 @@ final class FakeAround: Around {
     var front: Area? = Area(x: 100, y: 90, width: 800, height: 600)
     private var waiting: [(at: Int64, work: () -> Void)] = []
 
+    var ended = false
+
+    override func quit() { ended = true }
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }

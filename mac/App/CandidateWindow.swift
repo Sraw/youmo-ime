@@ -8,7 +8,7 @@ final class CandidateWindow {
     var order: (NSPanel, Bool) -> Void = { $1 ? $0.orderFrontRegardless() : $0.orderOut(nil) }
     private(set) var shown = false
 
-    func show(_ scene: Scene, _ laid: Laid, on display: Display, over level: Int) {
+    func show(_ scene: Scene, _ laid: MacWindow, on display: Display, over level: Int) {
         let panel = self.panel ?? make()
         self.panel = panel
         let m = laid.margin, height = scene.height + 2 * m

@@ -1,0 +1,26 @@
+import AppKit
+
+/// What the engine asks of the app, on its own thread: the shell goes to the main one by itself.
+final class Host: MacApp, @unchecked Sendable {
+    private let shell: Shell
+
+    init(_ shell: Shell) { self.shell = shell }
+
+    // the settings program comes with M4
+    func openSettings(page _: String) -> Bool { false }
+
+    func ended(text: String) { shell.ended(text) }
+
+    func note(line _: String) {}
+
+    private static var colours: NSKeyValueObservation?
+
+    static func start(_ shell: Shell, data: String, app: String) {
+        let dark = { NSApplication.shared.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua }
+        let engine = macOpen(data: data, app: app, dark: dark(), host: Host(shell))
+        shell.engine = engine
+        colours = NSApplication.shared.observe(\.effectiveAppearance) { _, _ in engine?.dark(dark: dark()) }
+        // the engine ends the process from its own thread, in the middle of a word too
+        atexit { YoumoController.shell.end() }
+    }
+}

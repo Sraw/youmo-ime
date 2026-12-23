@@ -2,17 +2,17 @@ import AppKit
 import InputMethodKit
 import XCTest
 
-/// The program's own text is never read: some programs hang where it is at every key.
-func XCTFailRead() { XCTFail("the program's text was read") }
+/// The program's text is read in one way alone, once a word: some programs hang where it is at every key.
+func XCTFailRead() { XCTFail("the program's text was read some other way") }
 
 /// Keys as macOS gives them, a new controller for every one: what a controller kept would be lost.
 final class ShellTests: XCTestCase {
     private var engine = FakeEngine(), around = FakeAround(), field = FakeField()
-    private var fixture: Laid!
+    private var fixture: MacWindow!
 
     override func setUpWithError() throws {
         let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "window", withExtension: "scene"))
-        fixture = Laid(scene: try Data(contentsOf: file), left: 600, top: 972, margin: 16)
+        fixture = MacWindow(scene: try Data(contentsOf: file), left: 600, top: 972, margin: 16, over: false)
         engine = FakeEngine()
         around = FakeAround()
         field = FakeField()
@@ -55,6 +55,7 @@ final class ShellTests: XCTestCase {
             _ = type(String(c))
             YoumoController().deactivateServer(field)
             around.pass(40)
+            XCTAssertTrue(shell.window.shown)
         }
         XCTAssertEqual(field.marked, "nihao")
         _ = type(" ")
@@ -79,7 +80,8 @@ final class ShellTests: XCTestCase {
         YoumoController().deactivateServer(other)
         around.pass(1000)
         XCTAssertEqual(other.text, "hao")
-        XCTAssertEqual(engine.said.filter { !$0.hasPrefix("key") }, ["focus 1", "focus 2", "focus none"])
+        XCTAssertFalse(shell.window.shown)
+        XCTAssertEqual(engine.said.filter { !$0.hasPrefix("key") }, ["focus 1", "finish", "focus 2", "finish", "focus none"])
     }
 
     func testAnEngineThatDoesNotAnswerLosesNoLetter() {
@@ -131,7 +133,7 @@ final class ShellTests: XCTestCase {
         field.insideMarked = false
         XCTAssertFalse(YoumoController().handle(click, client: field))
         XCTAssertEqual(field.text, "ni")
-        XCTAssertEqual(engine.said.last, "reset 1")
+        XCTAssertEqual(engine.said.last, "finish")
         YoumoController().commitComposition(field)
         XCTAssertEqual(field.text, "ni")
     }
@@ -158,5 +160,78 @@ final class ShellTests: XCTestCase {
         XCTAssertTrue(shell.window.panel === panel)
         shell.window.hide()
         XCTAssertTrue(shell.window.panel === panel, "one for the process")
+    }
+
+    func testTheTextBeforeTheCursorIsAskedForOnceAWordAndNoMoreThanSixtyFour() {
+        field.text = String(repeating: "好", count: 70)
+        _ = type("nihao ni")
+        XCTAssertEqual(field.read, [NSRange(location: 6, length: 64), NSRange(location: 8, length: 64)])
+        XCTAssertEqual(engine.before, [String(repeating: "好", count: 64), String(repeating: "好", count: 62) + "你好"])
+        // one that says no more than its length, and one that gives all it has
+        let silent = FakeField()
+        silent.name = "silent"
+        silent.text = "一"
+        silent.tells = false
+        _ = type("n", in: silent)
+        let whole = FakeField()
+        whole.name = "whole"
+        whole.text = String(repeating: "一", count: 65)
+        whole.tellsAll = true
+        _ = type("n", in: whole)
+        XCTAssertEqual(engine.before.suffix(2), [nil, nil])
+        XCTAssertEqual(whole.marked, "n")
+    }
+
+    func testAWordSaidForAMomentGoesByItself() {
+        engine.tips = true
+        press(56, "", .shift, type: .flagsChanged)
+        press(56, "", [], type: .flagsChanged)
+        XCTAssertTrue(shell.window.shown)
+        around.pass(1000)
+        XCTAssertTrue(shell.window.shown)
+        around.pass(1000)
+        XCTAssertFalse(shell.window.shown)
+        press(56, "", .shift, type: .flagsChanged)
+        press(56, "", [], type: .flagsChanged)
+        _ = type("ni")
+        around.pass(5000)
+        XCTAssertTrue(shell.window.shown, "the candidates' window is another")
+    }
+
+    func testAnEngineThatEndedIsToldOfOnceAndTheMenuHasWhatStartsItAgain() {
+        engine.lines = [MacMenuLine(id: "wbx", label: "五笔", checked: true), MacMenuLine(id: "", label: "", checked: false),
+                        MacMenuLine(id: "settings", label: "设置…", checked: false)]
+        let menu = YoumoController().menu()!
+        XCTAssertEqual(menu.items.map(\.title), ["五笔", "", "设置…"])
+        XCTAssertEqual(menu.items[0].state, .on)
+        YoumoController().chosen([kIMKCommandMenuItemName: menu.items[2]])
+        XCTAssertEqual(engine.said.last, "menu settings")
+        engine.answers = false
+        shell.ended("打不了中文")
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        XCTAssertEqual(type("ni"), [false, false])
+        XCTAssertTrue(shell.window.shown)
+        around.pass(8000)
+        XCTAssertFalse(shell.window.shown)
+        _ = type("ni")
+        XCTAssertFalse(shell.window.shown, "said once")
+        let failed = YoumoController().menu()!
+        XCTAssertEqual(failed.items.map(\.title), ["打不了中文", "重试"])
+        XCTAssertEqual(failed.items.map(\.isEnabled), [false, true])
+        XCTAssertFalse(around.ended)
+        YoumoController().chosen([kIMKCommandMenuItemName: failed.items[1]])
+        XCTAssertTrue(around.ended)
+    }
+
+    func testAProcessThatEndsPutsInWhatIsComposed() {
+        _ = type("ni")
+        let done = expectation(description: "over")
+        Thread.detachNewThread { [shell] in
+            shell.end()
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 5)
+        XCTAssertEqual(field.text, "ni")
+        XCTAssertEqual(field.marked, "")
     }
 }

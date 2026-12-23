@@ -1,10 +1,14 @@
 #!/bin/bash
-# The macOS input method: its Rust as a static library with UniFFI's Swift, the app of swiftc's, signed ad hoc, and its tests.
+# The macOS input method: its Rust as a static library with UniFFI's Swift, the app of swiftc's, signed ad hoc, its tests,
+# and the self-test, which types with the real engine and pack on fields of its own.
 # Nothing is installed, registered or opened, and no window is put up: all of it runs over ssh. Run from anywhere.
 #   mac/tools/build.sh         everything
 #   mac/tools/build.sh rust    the library and its Swift alone
 #   mac/tools/build.sh app     mac/build/幽默输入法.app, on the library already built
 #   mac/tools/build.sh test    the tests, on the library already built
+#   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
+# ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
+# PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
 # Launch Services is not told of the app either, so xcodebuild is not used, which tells it; starting the app from its
 # bundle does too (lsregister -u <app> takes it out). The version: ios/tools/version.sh.
 set -euo pipefail
@@ -17,32 +21,49 @@ RS=$repo/lib/engine-rs
 export MACOSX_DEPLOYMENT_TARGET=14.0
 TARGET=arm64-apple-macos$MACOSX_DEPLOYMENT_TARGET
 what=${1:-all}
+PROFILE=${PROFILE:-release}
+GENERATED=$OUT/generated
 
-rust() {
+# <folder> [cargo flag]...: libyoumo_mac.a and its Swift
+library() {
+  local to=$OUT/$1
+  shift
   . "$repo/tools/rust.sh"
   rust_targets aarch64-apple-darwin
-  no_paths
-  cd "$RS"
-  "$CARGO" rustc --locked --release -p youmo-engine-mac --crate-type staticlib
-  unset CARGO_ENCODED_RUSTFLAGS CFLAGS
-  "$CARGO" build --locked -p youmo-engine-mac -p youmo-uniffi-bindgen
-  rm -rf "$OUT/generated"
-  mkdir -p "$OUT/generated"
-  target/debug/uniffi-bindgen generate target/debug/libyoumo_mac.dylib --language swift --crate youmo_mac -o "$OUT/generated"
-  mv "$OUT/generated/youmo_macFFI.modulemap" "$OUT/generated/module.modulemap"
-  cp target/release/libyoumo_mac.a "$OUT/generated/"
+  (
+    no_paths
+    cd "$RS"
+    "$CARGO" rustc --locked --profile "$PROFILE" -p youmo-engine-mac --crate-type staticlib "$@"
+    unset CARGO_ENCODED_RUSTFLAGS CFLAGS
+    "$CARGO" build --locked -p youmo-engine-mac "$@"
+    "$CARGO" build --locked -p youmo-uniffi-bindgen
+    rm -rf "$to"
+    mkdir -p "$to"
+    target/debug/uniffi-bindgen generate target/debug/libyoumo_mac.dylib --language swift --crate youmo_mac -o "$to"
+    mv "$to/youmo_macFFI.modulemap" "$to/module.modulemap"
+    cp "target/$PROFILE/libyoumo_mac.a" "$to/"
+  )
 }
 
 # <output> <flag>...: the app's sources but main.swift, and what is given
 compile() {
   local to=$1
   shift
-  [ -f "$OUT/generated/libyoumo_mac.a" ] || { echo "no library: mac/tools/build.sh rust" >&2; exit 1; }
+  [ -f "$GENERATED/libyoumo_mac.a" ] || { echo "no library: mac/tools/build.sh rust" >&2; exit 1; }
   local sources=()
   for f in "$MAC"/App/*.swift; do [ "$(basename "$f")" = main.swift ] || sources+=("$f"); done
-  xcrun --sdk macosx swiftc -target "$TARGET" -swift-version 5 -warnings-as-errors -I "$OUT/generated" \
+  xcrun --sdk macosx swiftc -target "$TARGET" -swift-version 5 -warnings-as-errors -I "$GENERATED" \
     "${sources[@]}" "$repo/ios/Keyboard/Scene/SceneBytes.swift" "$repo/ios/Keyboard/Scene/ScenePainterShapes.swift" \
-    "$OUT/generated/youmo_mac.swift" "$OUT/generated/libyoumo_mac.a" -o "$to" "$@"
+    "$GENERATED/youmo_mac.swift" "$GENERATED/libyoumo_mac.a" -o "$to" "$@"
+}
+
+# <folder>: what the engine has from the app and the pack lacks
+lend() {
+  local name data=${ENGINE_DATA:-$repo/app/build/generated}
+  for name in emoji chaizi charinfo charlevels opencc auxcode; do
+    cp "$data/engine-$name/engine/"*.data "$1/" || { echo "./gradlew :app:assembleDebug makes it, or set ENGINE_DATA" >&2; exit 1; }
+  done
+  cp "$repo/app/src/main/host-assets/pkgdata/unicode/charselectdata" "$repo/app/src/main/res/raw/"builtin_theme_*.theme "$1/"
 }
 
 app() {
@@ -51,6 +72,8 @@ app() {
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources"
   compile "$to/Contents/MacOS/Youmo" -O -module-name Youmo "$MAC/App/main.swift"
   sed -e "s/@VERSION@/$YOUMO_VERSION/" -e "s/@BUILD@/$YOUMO_BUILD/" "$MAC/App/Info.plist" > "$to/Contents/Info.plist"
+  lend "$to/Contents/Resources"
+  cp "$MAC"/App/Resources/* "$to/Contents/Resources/"
   plutil -lint "$to/Contents/Info.plist" >&2
   codesign --force --sign - --options runtime "$to"
   codesign --verify --strict "$to"
@@ -78,10 +101,23 @@ PLIST
   xcrun xctest "$to"
 }
 
+self() {
+  [ $# -gt 0 ] && [ -f "$1" ] || { echo "usage: $0 self <text pack> [case]..." >&2; exit 2; }
+  local pack=$1
+  shift
+  library faults --features faults
+  GENERATED=$OUT/faults compile "$OUT/SelfTest" -O -module-name SelfTest "$MAC/Tests/Fakes.swift" "$MAC"/SelfTest/*.swift
+  rm -rf "$OUT/lent"
+  mkdir -p "$OUT/lent"
+  lend "$OUT/lent"
+  "$OUT/SelfTest" "$pack" "$OUT/lent" "$@"
+}
+
 case $what in
-  all) rust; app; tests ;;
-  rust) rust ;;
+  all) library generated; app; tests ;;
+  rust) library generated ;;
   app) app ;;
   test) tests ;;
-  *) echo "usage: $0 [rust|app|test]" >&2; exit 2 ;;
+  self) shift; self "$@" ;;
+  *) echo "usage: $0 [rust|app|test|self]" >&2; exit 2 ;;
 esac

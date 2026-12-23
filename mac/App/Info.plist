@@ -32,6 +32,11 @@
 	<string>io.github.sraw.inputmethod.youmo</string>
 	<key>TISIntendedLanguage</key>
 	<string>zh-Hans</string>
+	<!-- in the menu bar and the list of input sources; one colour, which the system turns light on a dark bar -->
+	<key>tsInputMethodIconFileKey</key>
+	<string>menu.pdf</string>
+	<key>TISIconIsTemplate</key>
+	<true/>
 	<key>TICapsLockLanguageSwitchCapable</key>
 	<true/>
 	<key>tsInputMethodCharacterRepertoireKey</key>

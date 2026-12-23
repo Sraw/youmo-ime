@@ -1411,6 +1411,13 @@ name = "youmo-engine-mac"
 version = "0.1.0"
 dependencies = [
  "uniffi",
+ "youmo-board",
+ "youmo-desk",
+ "youmo-desk-socket",
+ "youmo-desk-ui",
+ "youmo-pack",
+ "youmo-scene",
+ "youmo-wire",
 ]
 
 [[package]]

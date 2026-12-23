@@ -62,7 +62,7 @@ ios_lacks() {
 }
 ios() { data && ios/tools/build.sh; }
 mac_lacks() { xcodebuild -version >/dev/null 2>&1 || echo "no Xcode"; }
-mac() { mac/tools/build.sh; }
+mac() { mac/tools/build.sh rust && mac/tools/build.sh test; }
 
 [ $# -gt 0 ] || set -- rust android harmony ios mac
 for part; do

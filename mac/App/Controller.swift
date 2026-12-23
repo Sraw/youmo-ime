@@ -12,6 +12,9 @@ typealias Client = IMKTextInput & NSObjectProtocol
 
     override func recognizedEvents(_: Any!) -> Int { Int(Self.events.rawValue) }
 
+    /// A key as read off an event.
+    func handle(_ press: Press, client: Client) -> Bool { Self.shell.key(press, client) }
+
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         guard let event, let client = sender as? Client else { return false }
         switch event.type {
@@ -32,5 +35,13 @@ typealias Client = IMKTextInput & NSObjectProtocol
 
     override func commitComposition(_ sender: Any!) {
         if let client = sender as? Client { Self.shell.finish(client) }
+    }
+
+    override func menu() -> NSMenu! { Self.shell.menu(for: self, action: #selector(chosen(_:))) }
+
+    /// macOS gives the item inside a dictionary.
+    @objc func chosen(_ sender: Any!) {
+        let item = sender as? NSMenuItem ?? (sender as? [String: Any])?[kIMKCommandMenuItemName] as? NSMenuItem
+        if let item { Self.shell.chosen(item.tag) }
     }
 }

@@ -12,8 +12,19 @@ publish.workspace = true
 name = "youmo_mac"
 crate-type = ["staticlib", "cdylib", "lib"]
 
+[features]
+# what the self-test program breaks on purpose; never in an app
+faults = []
+
 [dependencies]
 uniffi = "0.33"
+youmo-board = { path = "../board" }
+youmo-desk = { path = "../desk" }
+youmo-desk-socket = { path = "../desk-socket", features = ["engine"] }
+youmo-desk-ui = { path = "../desk-ui" }
+youmo-pack = { path = "../pack" }
+youmo-scene = { path = "../scene" }
+youmo-wire = { path = "../wire" }
 
 [lints]
 workspace = true

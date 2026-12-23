@@ -32,12 +32,12 @@ enum WindowPainter {
         }
     }
 
-    static func size(_ t: Lacking) -> SceneSize {
-        let l = line(t.text, weight: t.weight, size: t.size, letterSpacing: t.letterSpacing, color: 0xFF00_0000)
+    static func size(_ text: String, weight: Int32, size: Double) -> MacSize {
+        let l = line(text, weight: weight, size: size, letterSpacing: 0, color: 0xFF00_0000)
         var up: CGFloat = 0, down: CGFloat = 0
         let advance = CTLineGetTypographicBounds(l, &up, &down, nil)
         let ink = CTLineGetBoundsWithOptions(l, .useGlyphPathBounds)
-        return SceneSize(advance: advance, inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -up, bottom: down)
+        return MacSize(advance: advance, inkLeft: ink.minX, inkTop: -ink.maxY, inkRight: ink.maxX, inkBottom: -ink.minY, top: -up, bottom: down)
     }
 
     private static func line(_ text: String, weight: Int32, size: Double, letterSpacing: Double, color: Argb) -> CTLine {
@@ -62,4 +62,9 @@ enum WindowPainter {
         g.fillPath()
         g.restoreGState()
     }
+}
+
+/// The painter's own measures, for the engine's layout.
+final class PainterMeasure: MacMeasure {
+    func size(text: String, font _: String, weight: Int32, size: Double) -> MacSize { WindowPainter.size(text, weight: weight, size: size) }
 }

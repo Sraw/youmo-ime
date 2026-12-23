@@ -15,8 +15,19 @@ final class Shell {
         // the text underlined in the program
         var marked = ""
         var caret: Area?
+        // the window was above the line of this composition
+        var over = false
     }
     private var typing: Typing?
+    // no engine serves any more, and whether the user was told of it beside what is typed
+    private(set) var failed: String?
+    private var told = false
+    // it stays while the user types on
+    private var telling = false
+    private var lines: [MacMenuLine] = []
+    // what was last put up or taken away, by which a word said for a moment knows it is still there
+    private var shows = 0
+    private let measure = PainterMeasure()
 
     init(engine: Engine? = nil, around: Around = Around(), window: CandidateWindow = CandidateWindow()) {
         self.engine = engine
@@ -24,28 +35,26 @@ final class Shell {
         self.window = window
     }
 
-    func key(_ event: NSEvent, _ client: Client) -> Bool {
+    func key(_ event: NSEvent, _ client: Client) -> Bool { key(Press(event), client) }
+
+    func key(_ press: Press, _ client: Client) -> Bool {
         entered(client)
-        guard let engine, let field = fields.current(), let key = macKey(press: Press(event)) else { return false }
+        guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
-        guard let shown = engine.key(key, field: field) else {
-            // the engine drops its own when it answers no more
-            putIn(client)
-            window.hide()
-            return false
-        }
+        let shown = engine.key(key: key, before: engine.reads(key: key) ? around.before(client) : nil)
         show(shown, client)
+        if !shown.taken, !key.up { tell(client) }
         // a modifier is the program's too, whatever its tap did
-        return shown.taken && event.type != .flagsChanged
+        return shown.taken && !press.modifier
     }
 
     func entered(_ client: Client) {
         act(fields.entered(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? ""), client)
     }
 
+    /// The window stays until the field is known to be left: a session may end and begin again at every key.
     func letGo(_ client: Client) {
-        window.hide()
         guard let wait = fields.letGo(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "",
                                       nowMs: around.now()) else { return }
         around.after(Double(wait) / 1000) { [weak self] in
@@ -54,12 +63,31 @@ final class Shell {
         }
     }
 
-    /// The system or the program ends the composition: it goes in as it is.
+    /// The system or the program ends the composition: it goes in as the letters typed.
     func finish(_ client: Client) {
-        guard typing?.marked.isEmpty == false else { return }
+        guard typing?.marked.isEmpty == false || window.shown else { return }
         putIn(client)
-        window.hide()
-        if let field = fields.current() { engine?.reset(field: field) }
+    }
+
+    /// The process ends, on whatever thread: what is composed goes in first, unless the program is busy.
+    func end() {
+        let last = { if let client = self.typing?.client { self.finish(client) } }
+        if Thread.isMainThread { return last() }
+        let done = DispatchSemaphore(value: 0)
+        DispatchQueue.main.async {
+            last()
+            done.signal()
+        }
+        // longer than a key waits for an engine that is gone
+        _ = done.wait(timeout: .now() + 0.5)
+    }
+
+    /// Told on the engine's thread.
+    func ended(_ text: String) {
+        DispatchQueue.main.async {
+            self.failed = text
+            self.told = false
+        }
     }
 
     /// macOS ends a composition clicked out of only for an input method that hears of no clicks.
@@ -76,13 +104,12 @@ final class Shell {
             case .leave:
                 if let left = typing?.client { putIn(left) }
                 typing = nil
-                window.hide()
-                if client == nil { _ = engine?.focus(nil, MacField(secret: false, private: false, program: .unknown)) }
+                if client == nil { engine?.focus(field: nil, kind: MacField(secret: false, private: false, program: .unknown)) }
             case let .enter(field):
                 guard let client else { continue }
                 let kind = around.kind(client)
                 typing = Typing(client: client, kind: kind)
-                _ = engine?.focus(field, kind)
+                engine?.focus(field: field, kind: kind)
             }
         }
     }
@@ -91,52 +118,116 @@ final class Shell {
     private func look(again client: Client) {
         let kind = around.kind(client)
         guard kind != typing?.kind, let field = fields.current() else { return }
-        if kind.secret { putIn(client); window.hide() }
+        putIn(client)
         typing?.kind = kind
-        _ = engine?.focus(field, kind)
+        engine?.focus(field: field, kind: kind)
     }
 
     private static let anywhere = NSRange(location: NSNotFound, length: NSNotFound)
 
+    // what is composed ends as its letters, and nothing stays over it
     private func putIn(_ client: Client) {
-        guard let marked = typing?.marked, !marked.isEmpty else { return }
-        client.insertText(marked, replacementRange: Self.anywhere)
-        typing?.marked = ""
+        let letters = engine?.finish() ?? ""
+        if typing?.marked.isEmpty == false {
+            client.insertText(letters.isEmpty ? typing?.marked ?? "" : letters, replacementRange: Self.anywhere)
+            typing?.marked = ""
+        }
+        hide()
     }
 
-    private func show(_ shown: Shown, _ client: Client) {
-        if !shown.commit.isEmpty {
-            client.insertText(shown.commit, replacementRange: Self.anywhere)
+    private func show(_ shown: MacShown, _ client: Client) {
+        if !shown.put.isEmpty {
+            client.insertText(shown.put, replacementRange: Self.anywhere)
             typing?.marked = ""
         }
         // an empty one told where there was none is an edit all the same to some programs
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
             let text = NSAttributedString(string: shown.preedit, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
-            client.setMarkedText(text, selectionRange: NSRange(location: shown.cursor, length: 0), replacementRange: Self.anywhere)
+            client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
             typing?.marked = shown.preedit
         }
-        if shown.window { showWindow(client) } else { window.hide() }
+        guard shown.window else { return telling ? () : hide() }
+        place(client) { [typing, measure, engine] line, screen, scale in
+            engine?.window(line: line, width: screen.width, height: screen.height, scale: scale, over: typing?.over ?? false, measure: measure)
+        }
+        if shown.passing { passes(after: 1.5) }
     }
 
-    private func showWindow(_ client: Client) {
+    // the reason there is no engine, once, at the first key that would have been typed with it
+    private func tell(_ client: Client) {
+        guard let failed, !told else { return }
+        told = true
+        place(client) { [measure] line, screen, scale in
+            macNotice(text: failed, line: line, width: screen.width, height: screen.height, scale: scale, measure: measure)
+        }
+        telling = window.shown
+        passes(after: 8)
+    }
+
+    private func hide() {
+        shows += 1
+        telling = false
+        typing?.over = false
+        window.hide()
+    }
+
+    private func passes(after seconds: Double) {
+        let this = shows
+        around.after(seconds) { [weak self] in
+            if self?.shows == this { self?.hide() }
+        }
+    }
+
+    private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
         var line = NSRect.zero
         _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
         let displays = around.displays()
         let caret = Area(line)
-        guard let engine, let spot = macSpot(caret: caret, last: typing?.caret, window: around.frontWindow(), displays: displays) else {
-            window.hide()
-            return
-        }
+        guard let spot = macSpot(caret: caret, last: typing?.caret, window: around.frontWindow(), displays: displays) else { return hide() }
         // believed: on some screen by itself
         if macSpot(caret: caret, last: nil, window: nil, displays: displays) != nil { typing?.caret = caret }
         let display = displays[Int(spot.display)]
         let size = CGSize(width: display.area.width * display.scale, height: display.area.height * display.scale)
-        guard let laid = engine.window(line: spot, screen: size, scale: display.scale, measure: WindowPainter.size),
-              case let .scene(scene) = try? SceneBytes.read(laid.scene) else {
-            window.hide()
-            return
-        }
+        guard let laid = lay(spot, size, display.scale), case let .scene(scene) = try? SceneBytes.read(laid.scene) else { return hide() }
+        typing?.over = laid.over
+        telling = false
+        shows += 1
         window.show(scene, laid, on: display, over: Int(client.windowLevel()))
+    }
+
+    // MARK: the system's menu of the input method
+
+    private static let retry = "retry"
+
+    func menu(for target: AnyObject, action: Selector) -> NSMenu {
+        lines = failed == nil ? engine?.menu() ?? [] : []
+        if let failed {
+            lines = [MacMenuLine(id: "", label: failed, checked: false), MacMenuLine(id: Self.retry, label: "重试", checked: false)]
+        }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for (at, line) in lines.enumerated() {
+            if line.id.isEmpty, line.label.isEmpty {
+                menu.addItem(.separator())
+                continue
+            }
+            let item = NSMenuItem(title: line.label, action: action, keyEquivalent: "")
+            item.target = target
+            item.tag = at
+            item.isEnabled = !line.id.isEmpty
+            item.state = line.checked ? .on : .off
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    func chosen(_ tag: Int) {
+        guard lines.indices.contains(tag) else { return }
+        // the system starts it again at the next field
+        if lines[tag].id == Self.retry { return around.quit() }
+        guard let engine else { return }
+        let shown = engine.menuPick(id: lines[tag].id)
+        if let client = typing?.client { show(shown, client) }
     }
 }
 
@@ -149,6 +240,19 @@ class Around {
     }
 
     func displays() -> [Display] { NSScreen.screens.map { Display(area: Area($0.frame), scale: $0.backingScaleFactor) } }
+
+    func quit() { exit(0) }
+
+    /// At most 64 UTF-16 units before the cursor, asked for at the first letter of a word alone. nil: the program tells none.
+    func before(_ client: Client) -> String? {
+        let at = client.selectedRange()
+        guard at.location != NSNotFound, at.location >= 0 else { return nil }
+        let range = NSRange(location: max(0, at.location - 64), length: min(64, at.location))
+        guard range.length > 0 else { return "" }
+        let text = client.attributedSubstring(from: range)?.string
+        // some give their whole text whatever is asked for
+        return text.flatMap { $0.utf16.count <= range.length ? $0 : nil }
+    }
 
     func kind(_ client: Client) -> MacField { macField(bundle: client.bundleIdentifier(), secure: secure()) }
 

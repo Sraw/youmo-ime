@@ -2,7 +2,7 @@
 //! that some program has secure input on.
 
 /// `youmo-wire`'s `Field`, and the program's kind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Record)]
 pub struct MacField {
     /// A password: its keys are the program's.
     pub secret: bool,
@@ -11,11 +11,12 @@ pub struct MacField {
     pub program: Program,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, uniffi::Enum)]
 pub enum Program {
     Ordinary,
     Terminal,
     /// Nothing is learned in one that says no name.
+    #[default]
     Unknown,
 }
 

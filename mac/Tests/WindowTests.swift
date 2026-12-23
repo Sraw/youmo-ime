@@ -67,20 +67,20 @@ final class WindowTests: XCTestCase {
     }
 
     func testATextIsMeasuredAsItIsDrawn() {
-        let one = WindowPainter.size(Lacking(text: "你", font: "system", weight: 400, size: 28, letterSpacing: 0))
+        let one = WindowPainter.size("你", weight: 400, size: 28)
         XCTAssertEqual(one.advance, 28, accuracy: 2)
         XCTAssertLessThan(one.inkTop, 0)
         XCTAssertGreaterThan(one.bottom, 0)
         XCTAssertLessThan(one.top, one.inkTop)
         XCTAssertTrue(one.inkLeft >= 0 && one.inkRight <= one.advance)
-        let two = WindowPainter.size(Lacking(text: "你好", font: "system", weight: 400, size: 28, letterSpacing: 0))
+        let two = WindowPainter.size("你好", weight: 400, size: 28)
         XCTAssertEqual(two.advance, 2 * one.advance, accuracy: 0.5)
     }
 
     func testAWindowBetweenPointsIsDrawnWhereItWasLaidOut() throws {
         let window = CandidateWindow()
         window.order = { _, _ in }
-        let laid = Laid(scene: Data(), left: 601, top: 973, margin: 16)
+        let laid = MacWindow(scene: Data(), left: 601, top: 973, margin: 16, over: false)
         window.show(scene, laid, on: Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2), over: 0)
         let panel = try XCTUnwrap(window.panel), view = try XCTUnwrap(panel.contentView as? CandidateView)
         XCTAssertEqual(panel.frame, NSRect(x: 292, y: 454, width: 353, height: 50))
@@ -93,7 +93,7 @@ final class WindowTests: XCTestCase {
         var ordered: [Bool] = []
         window.order = { ordered.append($1) }
         window.hide()
-        let laid = Laid(scene: Data(), left: 10, top: 10, margin: 16)
+        let laid = MacWindow(scene: Data(), left: 10, top: 10, margin: 16, over: false)
         window.show(scene, laid, on: Display(area: Area(x: 0, y: 0, width: 800, height: 600), scale: 1), over: 3)
         let panel = try XCTUnwrap(window.panel)
         XCTAssertEqual(ordered, [true])
