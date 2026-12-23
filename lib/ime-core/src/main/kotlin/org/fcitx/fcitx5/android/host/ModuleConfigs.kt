@@ -12,6 +12,7 @@ object ModuleConfigs {
     const val CHTTRANS = "conf/chttrans.conf"
 
     private const val ENABLED = "Enabled"
+    private const val IN_TERMINAL = "EnabledInTerminal"
     private const val HALF_WIDTH = "HalfWidthPuncAfterLetterOrNumber"
     private const val PAIRED = "TypePairedPunctuationsTogether"
     private const val ENABLED_IM = "EnabledIM"
@@ -24,6 +25,7 @@ object ModuleConfigs {
         val default = PunctuationConfig()
         return PunctuationConfig(
             enabled = flag(tree, ENABLED, default.enabled),
+            enabledInTerminal = flag(tree, IN_TERMINAL, default.enabledInTerminal),
             halfWidthAfterLatinOrNumber = flag(tree, HALF_WIDTH, default.halfWidthAfterLatinOrNumber),
             typePairedTogether = flag(tree, PAIRED, default.typePairedTogether),
         )

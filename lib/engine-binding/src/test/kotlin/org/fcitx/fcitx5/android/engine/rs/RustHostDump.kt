@@ -78,6 +78,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
         return RsModuleFiles(
             punctuation = File(pkg, "punctuation/punc.mb.zh_CN").readText(),
             punctuationEnabled = true,
+            punctuationEnabledInTerminal = false,
             halfWidthAfterLatinOrNumber = halfWidth,
             typePairedTogether = false,
             chttransEnabled = chttrans,

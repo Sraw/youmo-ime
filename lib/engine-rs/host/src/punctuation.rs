@@ -148,10 +148,12 @@ impl PunctuationProfile {
     }
 }
 
-/// `PunctuationConfig` (`conf/punctuation.conf`): [enabled] is the toggle (saved, hidden); the hotkey is fixed.
+/// `PunctuationConfig` (`conf/punctuation.conf`): [enabled] is the toggle (saved, hidden) of every field but a
+/// terminal's, which has its own; the hotkey is fixed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PunctuationConfig {
     pub enabled: bool,
+    pub enabled_in_terminal: bool,
     // off by default, as the app always set it: a Chinese comma after 3 stays one
     pub half_width_after_latin_or_number: bool,
     pub type_paired_together: bool,
@@ -159,7 +161,12 @@ pub struct PunctuationConfig {
 
 impl Default for PunctuationConfig {
     fn default() -> Self {
-        Self { enabled: true, half_width_after_latin_or_number: false, type_paired_together: false }
+        Self {
+            enabled: true,
+            enabled_in_terminal: false,
+            half_width_after_latin_or_number: false,
+            type_paired_together: false,
+        }
     }
 }
 
@@ -195,9 +202,8 @@ pub struct Punctuation<C> {
     told: u32,
     told_for: Told<C>,
     focused: Option<C>,
-    // the focused context is a terminal: its toggle is `terminal_on`, off at the start and never saved
+    // the focused context is a terminal
     in_terminal: bool,
-    terminal_on: bool,
 }
 
 impl<C: Copy + Eq + Hash> Punctuation<C> {
@@ -213,7 +219,6 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
             told_for: Told::Nobody,
             focused: None,
             in_terminal: false,
-            terminal_on: false,
         }
     }
 
@@ -225,9 +230,9 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         self.config
     }
 
-    /// The toggle as the focused context has it: a terminal's own, else the saved one.
+    /// The toggle as the focused context has it: a terminal's own, else every other field's.
     pub fn enabled(&self) -> bool {
-        if self.in_terminal { self.terminal_on } else { self.config.enabled }
+        if self.in_terminal { self.config.enabled_in_terminal } else { self.config.enabled }
     }
 
     /// The focused context is a terminal (`Capability::TERMINAL`) or no longer: the keys' marks told anew.
@@ -325,20 +330,17 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         out.push(ModuleEvent::AsTyped(ic, marks));
     }
 
-    /// `setEnabled`: saved, and the action shown anew; in a terminal its own toggle, not saved.
+    /// `setEnabled`: saved, and the action shown anew; in a terminal its own toggle.
     pub fn set_enabled(&mut self, enabled: bool, ic: C, out: &mut Vec<ModuleEvent<C>>) {
         if enabled == self.enabled() {
             return;
         }
-        if self.in_terminal {
-            self.terminal_on = enabled;
-            for c in self.focused.into_iter().chain((Some(ic) != self.focused).then_some(ic)) {
-                out.push(ModuleEvent::StatusChanged(c));
-                self.tell(c, false, out);
-            }
-            return;
-        }
-        self.set_config(PunctuationConfig { enabled, ..self.config }, out);
+        let config = if self.in_terminal {
+            PunctuationConfig { enabled_in_terminal: enabled, ..self.config }
+        } else {
+            PunctuationConfig { enabled, ..self.config }
+        };
+        self.set_config(config, out);
         if Some(ic) != self.focused {
             out.push(ModuleEvent::StatusChanged(ic));
             self.tell(ic, false, out);
@@ -350,7 +352,7 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         self.marks(self.enabled() && self.in_white_list(area, ic))
     }
 
-    /// `keys(hasToggle)`: before a context exists (the host's start), so by the saved toggle, not a terminal's.
+    /// `keys(hasToggle)`: before a context exists (the host's start), so by the ordinary fields' toggle, not a terminal's.
     pub fn keys_with(&self, has_toggle: bool) -> Vec<(Text, Text)> {
         self.marks(self.config.enabled && has_toggle)
     }

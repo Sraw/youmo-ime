@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.ModuleConfigs
+import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
@@ -491,6 +492,29 @@ class KotlinHostTest {
         val sent = events.list().filterIsInstance<HostEvent.StatusArea>().drop(before)
         assertEquals(1, sent.size)
         assertEquals(mapOf("," to "、"), sent.single().punctuation)
+    }
+
+    @Test
+    @Uat("TM-05")
+    fun aTerminalsMarksAndEveryOtherFieldsAreEachAsLastTurnedAfterARestart() = runBlocking {
+        suspend fun enter(vararg flags: CapabilityFlag): StatusEntry {
+            fcitx.activate(1, "org.example")
+            fcitx.setCapFlags(CapabilityFlags(*flags))
+            fcitx.focus(true)
+            return fcitx.statusArea().first { it.name == "punctuation" }
+        }
+        suspend fun both() = enter(CapabilityFlag.Terminal).active to enter().active
+        assertEquals("half width in a terminal till turned", false to true, both())
+        fcitx.activateAction(enter(CapabilityFlag.Terminal).id)
+        assertEquals(true to true, both())
+        fcitx.activateAction(enter().id)
+        assertEquals(true to false, both())
+        restart()
+        assertEquals(true to false, both())
+        // an older version's file, as a restored backup has it
+        config(ModuleConfigs.PUNCTUATION).writeText("Enabled=True\n")
+        fcitx.reloadConfig()
+        assertEquals(false to true, both())
     }
 
     @Test

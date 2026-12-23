@@ -64,7 +64,7 @@ class InkHost(parity: File) : AutoCloseable {
             }
         }
         made = TestRustDoors.engines(blobs)
-        val marks = RsModuleFiles(", ，\n. 。\n", true, false, false, emptyList(), emptyList(), emptyList(), emptyList())
+        val marks = RsModuleFiles(", ，\n. 。\n", true, false, false, false, emptyList(), emptyList(), emptyList(), emptyList())
         core = RustHostDoor.open(engines, RsHostSetup(null, true, false, "HIGH", null), RsModuleInputs(marks, null, background = false)).first
         tell { core.configure(EngineOptions().text()) }
         tell { core.enter { setInputMethods(it, InputMethodCatalog.LISTED.map { im -> im.name }) } }
