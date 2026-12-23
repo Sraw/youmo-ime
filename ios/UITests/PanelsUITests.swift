@@ -172,6 +172,38 @@ extension TypingUITests {
         XCTAssertTrue(cell("clip-hit-1").waitForExistence(timeout: 5), "back in the search")
     }
 
+    /// 切词's 复制: joined as 上屏 joins them, nothing typed, the picks cleared and the pieces still up; in 最近 at the
+    /// panel's next opening, as any copy, and compared there: the runner reading the pasteboard would be asked 允许粘贴.
+    // @Uat("TB-403")
+    func testPiecesCopied() {
+        launch(["-testPanels", "YES", "-fillClips", "1"])
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-0").waitForExistence(timeout: 5), app.debugDescription)
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Split"].tap()
+        XCTAssertTrue(cell("clip-piece-1").waitForExistence(timeout: 5), app.debugDescription)
+        let buttons = ["clip-split-reset", "clip-split-copy", "clip-split-commit"]
+        let places = buttons.map { app.buttons[$0].frame }
+        XCTAssertFalse(app.buttons["clip-split-copy"].isEnabled)
+        XCTAssertFalse(app.buttons["clip-split-commit"].isEnabled)
+        step("66-clip-split-copy")
+        let first = cell("clip-piece-0").label
+        cell("clip-piece-0").tap()
+        XCTAssertTrue(app.buttons["clip-split-copy"].isEnabled)
+        XCTAssertEqual(buttons.map { app.buttons[$0].frame }, places)
+        let count = UIPasteboard.general.changeCount
+        app.buttons["clip-split-copy"].tap()
+        XCTAssertNotEqual(UIPasteboard.general.changeCount, count)
+        XCTAssertEqual(notice, "已复制")
+        XCTAssertFalse(app.buttons["clip-split-copy"].isEnabled, "still picked")
+        XCTAssertTrue(cell("clip-piece-0").exists, "the pieces gone")
+        app.buttons["clip-split-back"].tap()
+        app.buttons["clip-back"].tap()
+        panel("clipboard")
+        XCTAssertTrue(cell("clip-1").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(cell("clip-0").label, first)
+    }
+
     /// A thousand clips at HIGH: the keyboard's log says how long each opening took, the last step its memory.
     func testClipboardFull() {
         launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", "1000"])

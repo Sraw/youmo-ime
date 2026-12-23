@@ -1610,7 +1610,7 @@ def tb314(d):
     return f"网址框「{url}」，邮箱「{suffix}」，记住后「{again}」"
 
 
-case("TB-403", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPiecesCopied；系统问不问「允许粘贴」真机看")(lambda d: None)
+case("TB-403", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPiecesCopied；系统问不问「允许粘贴」真机看")(lambda d: None)
 
 case("TB-128", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testChooseKeyboard")(lambda d: None)
 case("TB-380", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPanelsFitLowKeys；样子看截图")(lambda d: None)
