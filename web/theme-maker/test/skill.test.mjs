@@ -500,7 +500,7 @@ test('SKILL.md says which phones can have the app as docs/platforms.md does, and
   }
   assert.match(status[1], /已在华为应用市场上架/);
   assert.match(s, /鸿蒙版已在华为应用市场上架/);
-  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version on TestFlight/);
+  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
 });
 
 test('the lowest versions SKILL.md gives are those the engine writes', () => {

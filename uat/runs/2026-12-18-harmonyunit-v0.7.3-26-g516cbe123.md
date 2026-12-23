@@ -1,6 +1,6 @@
 # 2026-12-18-harmonyunit-v0.7.3-26-g516cbe123
 
-- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（/Users/sraw/workspace/youmo-ime-hmbrowser/harmony/entry/build/harness-results.tsv）；共 22 条：通过 22
+- 跑法：`harmony/tools/harness.sh`，`uat/tools/uat.py harmony-unit`（harmony/entry/build/harness-results.tsv）；共 22 条：通过 22
 
 | 编号 | 结果 | 测试 |
 |---|---|---|
