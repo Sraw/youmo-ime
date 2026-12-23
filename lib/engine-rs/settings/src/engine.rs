@@ -1,7 +1,7 @@
 //! fcitx's `conf/androidengine.conf` options as `EngineOptions` declares them, by path (`Fuzzy/L_N`); a table's group by
 //! its name (`Wubi/Hint`). EngineOptionsSchemaTest holds them so. Which input method's page shows which stays the host's.
 
-use crate::schema::{EVERY, Kind, SettingDef, Store, Value};
+use crate::schema::{Check, EVERY, Kind, SettingDef, Store, TextRule, Value};
 
 fn option(key: &'static str, kind: Kind, default: Value) -> SettingDef {
     SettingDef {
@@ -27,7 +27,7 @@ fn text(s: &str) -> Value {
 
 pub(crate) fn all() -> Vec<SettingDef> {
     vec![
-        option("ShuangpinProfile", Kind::Choice(vec!["Ziranma", "MS", "Xiaohe", "Shoudao", "Luan17"]), text("Xiaohe")),
+        option("ShuangpinProfile", Kind::Text(TextRule::Checked(Check::Scheme)), text("Xiaohe")),
         option("PageSize", Kind::Int { min: 3, max: 10, step: 1 }, Value::Int(7)),
         option("Prediction", Kind::Bool, Value::Bool(true)),
         option("SpacePicksPrediction", Kind::Bool, Value::Bool(false)),

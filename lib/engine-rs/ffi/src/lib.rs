@@ -38,6 +38,7 @@ mod quickphrase_door;
 mod replay_door;
 mod scene;
 mod scene_door;
+mod scheme_door;
 mod settings_door;
 mod swipe_door;
 mod text;

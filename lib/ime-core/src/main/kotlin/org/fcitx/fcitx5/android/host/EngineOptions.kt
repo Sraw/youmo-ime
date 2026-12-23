@@ -42,6 +42,11 @@ class EngineOptions {
         override fun read(value: String) = value.takeIf { it in names }
     }
 
+    /** 双拼's: the app's own, or the id of one of the user's. */
+    object Scheme : Kind {
+        override fun read(value: String) = value.takeIf(EngineSettings::isScheme)
+    }
+
     class Option(val key: String, val kind: Kind, val default: String)
 
     /**
@@ -53,7 +58,7 @@ class EngineOptions {
     }
 
     // each option written once and shared by the pages
-    private val shuangpin = Option(EngineSettings.SHUANGPIN_PROFILE, Names(EngineSettings.SCHEMES.keys.toList()), EngineSettings.XIAOHE)
+    private val shuangpin = Option(EngineSettings.SHUANGPIN_PROFILE, Scheme, EngineSettings.XIAOHE)
     private val pageSize = Option(EngineSettings.PAGE_SIZE, Number(EngineSettings.PAGE_SIZES), EngineSettings.DEFAULT_PAGE_SIZE.toString())
     private val prediction = Option(EngineSettings.PREDICTION, Flag, TRUE)
     private val spacePicks = Option(EngineSettings.SPACE_PICKS_PREDICTION, Flag, FALSE)
@@ -129,8 +134,8 @@ class EngineOptions {
     /** `AndroidEngine::suggestsEnglish`. */
     val suggestsEnglish: Boolean get() = values.getValue(englishSuggest.key) == TRUE
 
-    /** Non-null: the config is to be written, and a dropped scheme told. */
-    var schemeMigrated: SchemeMigration.Outcome? = null
+    /** Non-null: the config is to be written. */
+    var schemeMigrated: String? = null
         private set
 
     /** As the addon does at start (not partial): what it does not say is the default. [upgrade]: from before 0.5, not yet settled. */
@@ -139,7 +144,7 @@ class EngineOptions {
         val tree = IniFile.read(text)
         load(tree, partial = false)
         schemeMigrated = SchemeMigration.settle(tree.find(shuangpin.key)?.value, upgrade)
-        schemeMigrated?.let { values[shuangpin.key] = it.name }
+        schemeMigrated?.let { values[shuangpin.key] = it }
     }
 
     // Configuration::load over entries

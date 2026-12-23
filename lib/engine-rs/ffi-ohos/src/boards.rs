@@ -35,13 +35,9 @@ pub fn im_of(slot: &str) -> &'static str {
     }
 }
 
-/// The engine's name of a 双拼 scheme as the app's settings call it.
+/// The boards' name of a 双拼 scheme as the app's settings call it.
 pub fn scheme_in_app(scheme: &str) -> &str {
-    match scheme {
-        "MS" => "MICROSOFT",
-        "Luan17" => "LUAN17",
-        other => other,
-    }
+    youmo_board::scheme_page::board_name(scheme).unwrap_or(scheme)
 }
 
 /// The keyboard shown for [im] (`Layout`'s name), of pinyin's, 双拼's and English's keyboards [chosen].

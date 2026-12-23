@@ -3,7 +3,10 @@
 
 //! The user's input-method settings (`EngineSettings.kt`) and 双拼's stored scheme read anew (`SchemeMigration`).
 
+use crate::pinyin::own_schemes::OwnSchemes;
+use crate::pinyin::scheme_file::is_id;
 use crate::pinyin::{Fuzzy, NineKeyLetters, ShuangpinScheme};
+use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::stroke::StrokeMode;
 use crate::stroke::aux_code::AuxScheme;
@@ -63,6 +66,8 @@ pub struct TableSettings {
 #[derive(Clone, Debug)]
 pub struct EngineSettings {
     pub shuangpin: String,
+    /// [shuangpin](Self::shuangpin)'s where it is a user's id, by [read_scheme](Self::read_scheme).
+    pub own_scheme: Option<&'static ShuangpinScheme>,
     /// 双拼's code shows the keys pressed, not the pinyin they read.
     pub shuangpin_keys_shown: bool,
     /// 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off.
@@ -117,6 +122,7 @@ impl Default for EngineSettings {
     fn default() -> Self {
         EngineSettings {
             shuangpin: ZIRANMA.to_string(),
+            own_scheme: None,
             shuangpin_keys_shown: false,
             shuangpin_unpaired_slips: false,
             fuzzy: Vec::new(),
@@ -158,7 +164,9 @@ impl PartialEq for EngineSettings {
             v.dedup();
             v
         };
+        let own = |s: &Self| s.own_scheme.map(std::ptr::from_ref);
         self.shuangpin == o.shuangpin
+            && own(self) == own(o)
             && self.shuangpin_keys_shown == o.shuangpin_keys_shown
             && self.shuangpin_unpaired_slips == o.shuangpin_unpaired_slips
             && set(&self.fuzzy) == set(&o.fuzzy)
@@ -190,14 +198,33 @@ impl PartialEq for EngineSettings {
 }
 
 impl EngineSettings {
-    /// `scheme`: by libime's name, 自然码 for any other.
+    /// The user's scheme read from their directory where one is chosen; 小鹤 in its place, which is what is then typed
+    /// and learned, where it does not read.
+    pub fn read_scheme(&mut self, files: Option<&dyn UserFiles>) {
+        self.own_scheme = None;
+        if SCHEMES.iter().any(|(n, _)| *n == self.shuangpin) || !is_id(&self.shuangpin) {
+            return;
+        }
+        self.own_scheme = files.and_then(|f| OwnSchemes::new(f).load(&self.shuangpin));
+        if self.own_scheme.is_none() {
+            self.shuangpin = XIAOHE.to_string();
+        }
+    }
+
+    /// `scheme`: by libime's name or a user's id, 自然码 for any other.
     pub fn scheme(&self) -> &'static ShuangpinScheme {
+        if let Some(own) = self.own_scheme {
+            return own;
+        }
         let name = SCHEMES.iter().find(|(n, _)| *n == self.shuangpin).map_or("ZIRANMA", |(_, s)| *s);
         ShuangpinScheme::named(name).expect("a built-in scheme")
     }
 
-    /// The scheme's own name (`scheme.name`), as the segmenters' tags and the record's kinds know it.
-    pub fn scheme_name(&self) -> &'static str {
+    /// The scheme's own name (`scheme.name`), as [ShuangpinScheme::named] knows it; a user's id.
+    pub fn scheme_name(&self) -> &str {
+        if self.own_scheme.is_some() {
+            return &self.shuangpin;
+        }
         SCHEMES.iter().find(|(n, _)| *n == self.shuangpin).map_or("ZIRANMA", |(_, s)| *s)
     }
 
@@ -246,23 +273,9 @@ pub fn own_of(groups: &[&str]) -> Option<NineKeyLetters> {
     (k != *NineKeyLetters::g14() && k != *NineKeyLetters::g18()).then_some(k)
 }
 
-/// `SchemeMigration.RETIRED`: offered by 0.4, dropped in 0.5, by libime's names.
-pub const RETIRED: [&str; 5] = ["Ziguang", "ABC", "Zhongwenzhixing", "PinyinJiajia", "GB Standard"];
-
-/// `SchemeMigration.Outcome`: [retired], the dropped scheme it replaces, for the user to be told.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Outcome {
-    pub name: String,
-    pub retired: Option<String>,
-}
-
-/// `SchemeMigration.settle`: [stored] None for none in the config; None for nothing to change.
-pub fn settle_scheme(stored: Option<&str>, upgrade: bool) -> Option<Outcome> {
-    match stored {
-        Some(s) if RETIRED.contains(&s) => Some(Outcome { name: XIAOHE.to_string(), retired: Some(s.to_string()) }),
-        _ if upgrade && !SCHEMES.iter().any(|(n, _)| Some(*n) == stored) => {
-            Some(Outcome { name: ZIRANMA.to_string(), retired: None })
-        }
-        _ => None,
-    }
+/// The scheme [stored] in the config (None for none) becomes; None for nothing to change. 0.4 took 自然码 where none was
+/// said, so a phone from then ([upgrade]) goes on with it.
+pub fn settle_scheme(stored: Option<&str>, upgrade: bool) -> Option<&'static str> {
+    let known = stored.is_some_and(|s| SCHEMES.iter().any(|(n, _)| *n == s) || is_id(s));
+    (upgrade && !known).then_some(ZIRANMA)
 }

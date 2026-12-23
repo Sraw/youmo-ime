@@ -133,7 +133,7 @@ pub(crate) fn types_semicolon(scheme: &str) -> bool {
 }
 
 /// None for a table, nor for 双拼 under a scheme with a keyboard of its own. 双拼's 14 keys not under a scheme that types
-/// `;` (微软: ing), which no key of theirs has.
+/// `;` (微软: ing), which no key of theirs has; its nine keys not where `;` starts a syllable, for their 1 key parts them.
 pub fn choices(im: &str, scheme: &str) -> &'static [ImKeyboard] {
     use ImKeyboard::{Full, Keys14, Keys18, NineKeys, ZhuyinFull, ZhuyinNine};
     match im {
@@ -141,6 +141,7 @@ pub fn choices(im: &str, scheme: &str) -> &'static [ImKeyboard] {
         im::PINYIN => &[Full, Keys18, Keys14, NineKeys, ZhuyinNine, ZhuyinFull],
         im::SHUANGPIN if own_keyboard(scheme) => &[],
         im::SHUANGPIN if has_14(scheme) => &[Full, Keys18, Keys14, NineKeys],
+        im::SHUANGPIN if !has_nine(scheme) => &[Full, Keys18],
         im::SHUANGPIN => &[Full, Keys18, NineKeys],
         im::ENGLISH => &[Full, NineKeys],
         _ => &[],
@@ -149,6 +150,10 @@ pub fn choices(im: &str, scheme: &str) -> &'static [ImKeyboard] {
 
 pub fn has_14(scheme: &str) -> bool {
     !types_semicolon(scheme)
+}
+
+fn has_nine(scheme: &str) -> bool {
+    !ShuangpinScheme::named(scheme).is_some_and(|s| s.types_initial(';'))
 }
 
 /// 乱序17's keys are its own 17, no grouping of the 26: no other keyboard is offered under it, only a user's layout made
@@ -172,7 +177,7 @@ pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     let typed = [im::PINYIN, im::SHUANGPIN, im::ENGLISH].contains(&im);
     match layout.family.as_str() {
         LETTERS => typed || (im::is_table(im) && layout.table_extras),
-        NINE => typed,
+        NINE => typed && (im != im::SHUANGPIN || has_nine(scheme)),
         GROUPED | ZHUYIN | ZHUYIN_NINE if im == im::PINYIN => true,
         GROUPED if im == im::SHUANGPIN => {
             letters_of(layout).is_some_and(|l| l.types_shuangpin(types_semicolon(scheme)))

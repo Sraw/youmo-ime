@@ -115,6 +115,7 @@ pub mod resized;
 pub mod scene_behavior;
 pub mod scene_groups;
 pub mod scene_typing;
+pub mod scheme_page;
 pub mod scroll_column;
 pub mod scroll_list_menu;
 pub mod scroll_list_store;

@@ -20,6 +20,7 @@ use std::sync::{Arc, OnceLock};
 /// notation) says how initial-less syllables are typed: its letters stand for "no initial" (`o` in 微软: `oj`
 /// an), `*` puts the final's first letter there (小鹤: `aa`, `ah`). [alone] writes whole syllables' two keys out
 /// (`an=an an=aj`, the first the taught one), before what the rest types them by.
+#[derive(Debug)]
 pub struct ShuangpinScheme {
     initials: HashMap<String, String>,
     finals: HashMap<String, String>,
@@ -85,16 +86,25 @@ impl ShuangpinScheme {
         Ok(ShuangpinScheme { initials, finals, alone, zero_keys, lead_vowel: zero.contains('*') })
     }
 
-    /// A built-in scheme by its Kotlin name (`ZIRANMA`, `MICROSOFT`, `XIAOHE`, `SHOUDAO`, `LUAN17`).
+    /// A built-in scheme by its Kotlin name (`ZIRANMA`, `MICROSOFT`, `XIAOHE`, `SHOUDAO`, `LUAN17`), or a user's
+    /// [loaded](super::own_schemes::OwnSchemes::load) one by its id.
     pub fn named(name: &str) -> Option<&'static ShuangpinScheme> {
+        let own = || super::own_schemes::by_id(name);
+        Self::built_in().iter().find(|(n, _)| *n == name).map(|(_, s)| s).or_else(own)
+    }
+
+    fn built_in() -> &'static [(&'static str, ShuangpinScheme)] {
         static ALL: OnceLock<Vec<(&str, ShuangpinScheme)>> = OnceLock::new();
-        let all = ALL.get_or_init(|| {
+        ALL.get_or_init(|| {
             BUILT_IN
                 .iter()
                 .map(|(n, k, z, s)| (*n, ShuangpinScheme::new(k, z, s).expect("a built-in scheme")))
                 .collect()
-        });
-        all.iter().find(|(n, _)| *n == name).map(|(_, s)| s)
+        })
+    }
+
+    pub(crate) fn is_built_in(scheme: *const ShuangpinScheme) -> bool {
+        Self::built_in().iter().any(|(_, s)| std::ptr::eq(s, scheme))
     }
 
     /// 乱序17: a key of its 17 is several initials, so its syllables are taken off a bar.
@@ -162,7 +172,7 @@ impl ShuangpinScheme {
     }
 
     /// Alone it starts a syllable, never is one whole.
-    pub(crate) fn types_initial(&self, key: char) -> bool {
+    pub fn types_initial(&self, key: char) -> bool {
         self.initials.values().any(|k| k.contains(key))
             || INITIALS.iter().any(|i| i.len() == 1 && i.starts_with(key))
             || key == ';'

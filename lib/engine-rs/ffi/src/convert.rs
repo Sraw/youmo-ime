@@ -464,6 +464,8 @@ impl From<&RsSettings> for EngineSettings {
     fn from(s: &RsSettings) -> Self {
         EngineSettings {
             shuangpin: s.shuangpin.clone(),
+            // read by the engines from the user directory
+            own_scheme: None,
             shuangpin_keys_shown: s.shuangpin_keys_shown,
             shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
             fuzzy: s.fuzzy.iter().filter_map(|f| Fuzzy::of_name(f)).collect(),

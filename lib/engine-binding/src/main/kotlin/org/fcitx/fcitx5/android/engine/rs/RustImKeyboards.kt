@@ -18,15 +18,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards.TypedWith
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy.Resolution
 
-private val SCHEMES = listOf(
-    "ZIRANMA" to ShuangpinScheme.ZIRANMA,
-    "MICROSOFT" to ShuangpinScheme.MICROSOFT,
-    "XIAOHE" to ShuangpinScheme.XIAOHE,
-    "SHOUDAO" to ShuangpinScheme.SHOUDAO,
-    "LUAN17" to ShuangpinScheme.LUAN17,
-)
-
-private fun Packed.scheme(scheme: ShuangpinScheme) = text(SCHEMES.first { it.second === scheme }.first)
+private fun Packed.scheme(scheme: ShuangpinScheme) = text(scheme.name)
 
 // its name decides nothing
 internal fun Packed.custom(custom: CustomChoice?) {

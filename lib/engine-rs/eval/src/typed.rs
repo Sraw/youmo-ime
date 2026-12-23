@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Mutex;
 use youmo_board::im_keyboards::own_keyboard;
 use youmo_engine::pinyin::{
-    Fuzzy, NineKeyLetters, ShuangpinScheme, Zhuyin, ZhuyinKeys, key_neighbours, split_spelling, syllables,
+    Fuzzy, NineKeyLetters, ShuangpinScheme, Zhuyin, ZhuyinKeys, key_neighbours, scheme_file, split_spelling, syllables,
 };
 use youmo_engine::reading::ToneMark;
 
@@ -87,8 +87,13 @@ pub fn press(letters: &str, by_letters: bool, keys: &NineKeyLetters) -> Option<S
 pub const SHUANGPIN: [(&str, &str); 5] =
     [("ziranma", "ZIRANMA"), ("ms", "MICROSOFT"), ("xiaohe", "XIAOHE"), ("shoudao", "SHOUDAO"), ("luan17", "LUAN17")];
 
+/// The app's scheme of that [name], or a user's of the file of that name (`mine.youmosp`).
 pub fn shuangpin(name: &str) -> Option<&'static ShuangpinScheme> {
-    ShuangpinScheme::named(SHUANGPIN.iter().find(|s| s.0 == name)?.1)
+    if let Some((_, scheme)) = SHUANGPIN.iter().find(|s| s.0 == name) {
+        return ShuangpinScheme::named(scheme);
+    }
+    let bytes = std::fs::read(name).ok().filter(|_| name.contains('.'))?;
+    Some(Box::leak(Box::new(scheme_file::read(&bytes).ok()?.keys.scheme())))
 }
 
 /// The grouped keyboards 双拼 is typed on, `shuangpin --keys`.

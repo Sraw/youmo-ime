@@ -7,11 +7,10 @@
 use crate::ini::{self, ConfigTree};
 use std::collections::{BTreeMap, HashMap};
 use youmo_engine::pinyin::Fuzzy;
+use youmo_engine::pinyin::scheme_file::is_id;
 use youmo_engine::reading::ReadingStyle;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::settings::{
-    self, EngineSettings, ModelLevel, Outcome, SCHEMES, STROKE_GROUP, TableSettings, XIAOHE,
-};
+use youmo_engine::runtime::settings::{self, EngineSettings, ModelLevel, SCHEMES, STROKE_GROUP, TableSettings, XIAOHE};
 use youmo_engine::runtime::shelf;
 use youmo_engine::stroke::StrokeMode;
 use youmo_engine::stroke::aux_code::AuxScheme;
@@ -118,6 +117,8 @@ enum Kind {
     /// `std::from_chars` (a leading `-`, digits, the rest ignored), then the range.
     Number(i32, i32),
     Names(Vec<&'static str>),
+    /// 双拼's: the app's own, or a user's id.
+    Scheme,
 }
 
 impl Kind {
@@ -134,6 +135,7 @@ impl Kind {
                 (*lo..=*hi).contains(&n).then(|| n.to_string())
             }
             Kind::Names(names) => names.contains(&value).then(|| value.to_string()),
+            Kind::Scheme => (SCHEMES.iter().any(|(n, _)| *n == value) || is_id(value)).then(|| value.to_string()),
         }
     }
 }
@@ -206,7 +208,7 @@ pub struct EngineOptions {
     /// Each table's group by its input method, as androidengine.cpp lists them; 笔画's too: indexes into entries.
     tables: Vec<(&'static str, usize)>,
     values: HashMap<String, String>,
-    scheme_migrated: Option<Outcome>,
+    scheme_migrated: Option<&'static str>,
     /// Not the user's, which are not read (yet): [EngineSettings::stand_in].
     pub stand_in: bool,
 }
@@ -233,7 +235,7 @@ impl EngineOptions {
         let mut fuzzy = vec![opt(TYPOS, Kind::Flag, TRUE)];
         fuzzy.extend(FUZZY_KEYS.iter().map(|k| opt(k, Kind::Flag, FALSE)));
         let mut entries = vec![
-            Entry::Opt(opt(SHUANGPIN_PROFILE, names(&SCHEMES.map(|(n, _)| n)), XIAOHE)),
+            Entry::Opt(opt(SHUANGPIN_PROFILE, Kind::Scheme, XIAOHE)),
             Entry::Opt(opt(PAGE_SIZE, Kind::Number(PAGE_SIZES.0, PAGE_SIZES.1), &page_size)),
             Entry::Opt(opt(PREDICTION, Kind::Flag, TRUE)),
             Entry::Opt(opt(SPACE_PICKS_PREDICTION, Kind::Flag, FALSE)),
@@ -326,9 +328,9 @@ impl EngineOptions {
         self.value(ENGLISH_SUGGEST) == TRUE
     }
 
-    /// `schemeMigrated`: Some, the config is to be written, and a dropped scheme told.
-    pub fn scheme_migrated(&self) -> Option<&Outcome> {
-        self.scheme_migrated.as_ref()
+    /// `schemeMigrated`: Some, the config is to be written.
+    pub fn scheme_migrated(&self) -> Option<&'static str> {
+        self.scheme_migrated
     }
 
     /// `load`, as the addon does at start (not partial): what it does not say is the default. [upgrade]: from
@@ -338,8 +340,8 @@ impl EngineOptions {
         let tree = ini::read(text);
         self.load_tree(&tree, false);
         self.scheme_migrated = settings::settle_scheme(tree.find(SHUANGPIN_PROFILE).map(|n| n.value.as_str()), upgrade);
-        if let Some(m) = &self.scheme_migrated {
-            self.values.insert(SHUANGPIN_PROFILE.to_string(), m.name.clone());
+        if let Some(m) = self.scheme_migrated {
+            self.values.insert(SHUANGPIN_PROFILE.to_string(), m.to_string());
         }
     }
 
@@ -723,15 +725,22 @@ mod tests {
     }
 
     #[test]
-    fn unknown_keys_are_gone_at_the_next_save_a_retired_scheme_settled() {
+    fn unknown_keys_are_gone_at_the_next_save_a_users_scheme_stays() {
         let text = loaded("Unknown=1\nShuangpinChaizi=False\n[Wubi]\nAutoPhraseLength=4\n").text();
         assert!(!text.contains("Unknown") && !text.contains("AutoPhraseLength") && !text.contains("ShuangpinChaizi"));
-        let o = loaded("ShuangpinProfile=ABC\n");
-        assert_eq!(o.scheme_migrated().and_then(|m| m.retired.as_deref()), Some("ABC"));
-        assert_eq!(o.get(SHUANGPIN_PROFILE), Some(XIAOHE));
+        for own in ["ABC", "GB Standard", "own-3f9a1c07"] {
+            for upgrade in [false, true] {
+                let mut o = EngineOptions::new();
+                o.load(&format!("ShuangpinProfile={own}\n"), upgrade);
+                assert_eq!((o.scheme_migrated(), o.get(SHUANGPIN_PROFILE)), (None, Some(own)));
+                assert_eq!(loaded(&o.text()).get(SHUANGPIN_PROFILE), Some(own));
+                assert!(o.set_page(im::SHUANGPIN, &ConfigTree::of([(SHUANGPIN_PROFILE, "own-../x")])));
+                assert_eq!(o.get(SHUANGPIN_PROFILE), Some(XIAOHE));
+            }
+        }
         let mut up = EngineOptions::new();
         up.load("", true);
-        assert_eq!(up.get(SHUANGPIN_PROFILE), Some("Ziranma"));
+        assert_eq!((up.get(SHUANGPIN_PROFILE), up.scheme_migrated()), (Some("Ziranma"), Some("Ziranma")));
         assert!(loaded("").scheme_migrated().is_none());
     }
 }

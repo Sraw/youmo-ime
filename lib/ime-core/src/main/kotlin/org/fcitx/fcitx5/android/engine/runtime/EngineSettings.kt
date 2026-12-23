@@ -64,7 +64,6 @@ data class EngineSettings(
     /** The tones' way. */
     val toneMode: String = STROKE_PER_CHAR,
 ) {
-    val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
     companion object {
         const val SHUANGPIN_PROFILE = "ShuangpinProfile"
@@ -119,7 +118,7 @@ data class EngineSettings(
         /** libime's and 0.4's default, which upgrades with none stored are pinned to ([SchemeMigration]); still this class's default, the app's is EngineOptions'. */
         const val ZIRANMA = "Ziranma"
 
-        /** The app's default (EngineOptions), and what a dropped scheme is read as ([SchemeMigration]). */
+        /** The app's default (EngineOptions), and what stands in for a user's scheme that does not read. */
         const val XIAOHE = "Xiaohe"
 
         const val MS = "MS"
@@ -130,7 +129,7 @@ data class EngineSettings(
         /** Not libime's either; typed on a keyboard of its own (ImKeyboards.ownKeyboard). */
         const val LUAN17 = "Luan17"
 
-        /** By libime's config names. */
+        /** The app's own, by libime's config names. */
         val SCHEMES: Map<String, ShuangpinScheme> = linkedMapOf(
             ZIRANMA to ShuangpinScheme.ZIRANMA,
             MS to ShuangpinScheme.MICROSOFT,
@@ -138,6 +137,15 @@ data class EngineSettings(
             SHOUDAO to ShuangpinScheme.SHOUDAO,
             LUAN17 to ShuangpinScheme.LUAN17,
         )
+
+        // scheme_file.rs's is_id: 现成的方案, 0.4's names among them, and an import's
+        private val READY_MADE = setOf("ABC", "PinyinJiajia", "Ziguang", "GB Standard", "Zhongwenzhixing", "Sogou")
+        private val OWN = Regex("own-[0-9a-f]{8}")
+
+        /** Whether [name] can be stored as 双拼's scheme: the app's own, or the id of one of the user's. */
+        fun isScheme(name: String): Boolean = name in SCHEMES || isOwnScheme(name)
+
+        fun isOwnScheme(name: String): Boolean = name in READY_MADE || OWN.matches(name)
     }
 }
 

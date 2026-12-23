@@ -4,7 +4,7 @@
 //! The engine's data, a scheme's keys and the sentence models, as the options ask for them.
 
 use crate::args::Options;
-use crate::typed::{SHUANGPIN, ZHUYIN_SCHEMES, grouped_scheme, shuangpin, t9_letters, zhuyin_keys};
+use crate::typed::{ZHUYIN_SCHEMES, grouped_scheme, shuangpin, t9_letters, zhuyin_keys};
 use crate::{Result, ensure, fail};
 use std::cell::RefCell;
 use std::path::Path;
@@ -106,7 +106,7 @@ pub fn family(scheme: Option<&str>) -> Option<Family> {
     Some(match scheme {
         None => Family::Pinyin,
         Some(NO_LATIN) => Family::NoLatin,
-        Some(s) if SHUANGPIN.iter().any(|x| x.0 == s) => Family::Shuangpin,
+        Some(s) if shuangpin(s).is_some() => Family::Shuangpin,
         Some(s) if grouped_scheme(s).is_some() => Family::Grouped,
         Some(s) if ZHUYIN_SCHEMES.contains(&s) => Family::Zhuyin,
         Some(s) if t9_letters(s).is_some() => Family::Keys,
