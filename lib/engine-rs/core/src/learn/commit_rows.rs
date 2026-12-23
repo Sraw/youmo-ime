@@ -196,7 +196,9 @@ fn words(
         if sentence.bounds(start, end) && !(p.in_parts && word.reading.is_empty()) {
             let there = shown_between(sentence, start, end);
             let words = Words::new(vec![word.clone()]);
-            let flags = Row::WORD | if there != word.text { Row::CORRECTED } else { 0 };
+            // nothing told of what stood there: a longer syllable's, told at its first word
+            let told = p.in_parts || !there.is_empty();
+            let flags = Row::WORD | if told && there != word.text { Row::CORRECTED } else { 0 };
             let origin = origin(&words);
             add(Row {
                 flags,

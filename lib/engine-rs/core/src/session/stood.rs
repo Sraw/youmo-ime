@@ -59,7 +59,7 @@ impl PinyinSession<'_> {
         let words = self.by_syllable(c, graph).into_iter().zip(&c.ends).map(|(now, end)| {
             let start = std::mem::replace(&mut from, base + end);
             let mut all: Vec<&Stood> = self.stood.iter().filter(|s| (start..from).contains(&s.at)).collect();
-            all.extend(now.iter().filter(|n| !self.stood.iter().any(|s| (s.at..s.end).contains(&n.at))));
+            all.extend(now.iter().filter(|n| !self.stood.iter().any(|s| s.over(n))));
             all.sort_by_key(|s| s.at);
             all.into_iter().flat_map(|s| s.text.iter().copied()).collect()
         });
@@ -102,12 +102,12 @@ impl PinyinSession<'_> {
                 s.end = s.end + put - was;
             } else if s.end > at {
                 s.at = s.at.min(at);
-                s.end = s.end.max(at + was) + put - was;
+                s.end = (s.end.max(at + was) + put - was).max(s.at + 1);
                 // one given back may leave another taken beside it, run together with it here
                 let left = |n: &NineKeys| s.taken && n.taken_in(s.at, s.end);
                 s.taken = taken || self.nine_keys.as_ref().is_some_and(left);
                 // a separator put in after a reading goes without it
-                while s.end > s.at && self.input.get(s.end - 1) == Some(&SEPARATOR) {
+                while s.end > s.at + 1 && self.input.get(s.end - 1) == Some(&SEPARATOR) {
                     s.end -= 1;
                 }
             }

@@ -5,6 +5,7 @@
 
 use crate::boards::{code, codes, first, nine, nine_on, on, plain, scheme, shuangpin};
 use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
+use youmo_engine::learn::Row;
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, NineKeyLetters, PinyinSegmenter, ShuangpinSegmenter, ZhuyinKeys};
 use youmo_engine::session::{Action, Keys, PinyinParts, Session, Snapshot};
@@ -1368,6 +1369,7 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
             }
             let (stood, pressed) = (first(&page), s.s.keys_pressed());
             let mut said = vec![code(&page)];
+            let mut pieces = false;
             for _ in 0..1 + random.below(8) {
                 let action = match random.below(8) {
                     0..4 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
@@ -1389,6 +1391,7 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
                 said.push(format!("{action:?}"));
                 page = s.act(action);
                 said.push(code(&page));
+                pieces |= s.s.picks_held() > 0;
             }
             let whole = s.end();
             if s.s.keys_pressed() != pressed || s.s.picks_held() > 0 || whole.candidates.is_empty() {
@@ -1403,6 +1406,11 @@ fn whatever_is_changed_is_recorded_against_what_stood_first() {
                 continue;
             }
             assert_eq!(row.1, picked != stood, "{name} {seed}: {stood}, {said:?}, {row:?}");
+            let untold = |r: &&Row| r.corrected() && r.shown.is_empty();
+            let commit = l.commits().pop().expect("a commit");
+            assert_eq!(commit.rows.iter().find(untold), None, "{name} {seed}: {said:?}");
+            // what comes after a piece gone back to is read anew, and what stood there is not kept
+            assert!(pieces || row.2 == stood, "{name} {seed}: {stood}, {said:?}, {row:?}");
             *(if row.1 { &mut corrected } else { &mut same }) += 1;
         }
     }
@@ -1437,6 +1445,101 @@ fn a_reading_edited_within_is_corrected_with_another_syllable_still_held() {
     s.act(Action::Pick(0));
     let row = whole_row(&l);
     assert!(row.1 && row.0 != row.2, "{row:?}");
+}
+
+#[test]
+fn a_syllable_edited_after_the_change_counts_as_it_stands_then() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    s.keys("6442662");
+    read_as(&mut s, 1, "mi");
+    // 吗's first key taken out and another put at its end
+    s.cursor(6);
+    s.backspace();
+    s.end();
+    s.keys("6");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("米好案".into(), true, "你好案".into()));
+    // what the first input's changes noted is none of the next one's
+    s.keys("426");
+    let page = s.end();
+    s.bar(&page, "gan");
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("感".into(), true, "好".into()));
+}
+
+// each place is told once, whatever lies over it
+#[test]
+fn what_stood_first_is_put_together_once() {
+    let shown = |name: &str, way: fn(&mut Typist)| {
+        let keys = boards().into_iter().find(|b| b.0 == name).expect("a board").1();
+        let l = Learner::new(words());
+        let mut s = learning_on(&l, name, keys);
+        way(&mut s);
+        s.end();
+        s.act(Action::Pick(0));
+        whole_row(&l)
+    };
+    // a reading taken, then a key put in within the syllable before it
+    let over = shown("luan17", |s| {
+        let page = s.keys("hhh");
+        s.act(Action::Syllable { index: 0, of: page.syllables_id });
+        s.cursor(2);
+        s.keys("h");
+    });
+    // a key's reading of a syllable, a separator after it, made its initial, and the next one changed
+    let alone = shown("zhuyin 9", |s| {
+        s.act(Action::key(63655));
+        let page = s.act(Action::key(63654));
+        s.bar(&page, "ㄢ");
+        read_as(s, 0, "ㄓ");
+        let page = s.mark(2);
+        s.act(Action::Syllable { index: 2, of: page.syllables_id });
+    });
+    assert_eq!(over, ("哈哈".into(), true, "哈好".into()));
+    assert_eq!(alone, ("ㄓㄐ".into(), true, "案高".into()));
+}
+
+#[test]
+fn a_reading_given_back_moves_what_stood_after_it() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    s.keys("6442662");
+    chosen(&mut s, 4, "号");
+    let page = s.end();
+    s.bar(&page, "mi");
+    s.backspace();
+    s.end();
+    s.act(Action::Pick(0));
+    assert_eq!(whole_row(&l), ("你号码".into(), true, "你好吗".into()));
+}
+
+// the decoder's own first is what it made of the keys alone
+#[test]
+fn the_first_of_what_a_change_left_is_not_the_decoders_own() {
+    let own = |way: fn(&mut Typist)| {
+        let l = Learner::new(words());
+        let mut s = l.nine_keys(|_| ());
+        way(&mut s);
+        s.act(Action::Pick(0));
+        let commit = l.commits().pop().expect("a commit");
+        commit.rows.iter().map(|r| (r.corrected(), r.own_first())).filter(|r| r.0).collect::<Vec<_>>()
+    };
+    let changed: [fn(&mut Typist); 2] = [
+        |s| {
+            let page = s.keys("6442662");
+            let page = s.bar(&page, "ni");
+            s.bar(&page, "gao");
+        },
+        |s| {
+            s.keys("6442662");
+            read_as(s, 4, "gao");
+        },
+    ];
+    for way in changed {
+        let rows = own(way);
+        assert!(!rows.is_empty() && rows.iter().all(|r| !r.1), "{rows:?}");
+    }
 }
 
 #[test]

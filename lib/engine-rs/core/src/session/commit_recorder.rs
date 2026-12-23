@@ -336,6 +336,8 @@ impl CommitRecorder {
         } as u16;
         let over = first_shown(candidates, c.end, aside);
         let stood_over = over.and_then(stood);
+        // the first of what a change left is not the decoder's own first
+        let own = own && stood_over.is_none();
         let reference: Text =
             stood_over.map_or_else(|| over.map(|s| u16s(&s.text)).unwrap_or_default(), |words| words.concat());
         let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
