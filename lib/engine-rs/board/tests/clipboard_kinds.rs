@@ -51,6 +51,18 @@ fn only_the_first_5000_are_looked_at() {
     assert!(at(4900) && !at(4995));
 }
 
+#[test]
+fn an_entry_may_end_anywhere() {
+    let sets = [include_str!("data/clipboard_kinds.tsv"), include_str!("data/clipboard_kinds_held.tsv")];
+    for text in sets.iter().flat_map(|s| s.lines()) {
+        let text: Vec<u16> = text.encode_utf16().collect();
+        for end in 0..=text.len() {
+            kinds(&text[..end]);
+            kinds(&text[end..]);
+        }
+    }
+}
+
 /// `cargo test --release -p youmo-board --test clipboard_kinds -- --ignored --nocapture`
 #[test]
 #[ignore = "a measure"]
@@ -67,6 +79,9 @@ fn how_long_it_takes() {
         ("chat", "今天我们在这里说话"),
         ("roads", "小熊路口三"),
         ("marks", "a."),
+        ("dashes", "a-"),
+        ("numerals", "一二"),
+        ("all roads", "海通路 3 "),
     ];
     sets.extend(long.map(|(name, s)| (name, vec![of(s, 5000)])));
     for (name, texts) in sets {

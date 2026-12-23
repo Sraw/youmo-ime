@@ -136,14 +136,20 @@ class ClipboardState {
   // off the UI thread: a history with no limit takes a while
   private tell(): void {
     const n = ++this.tellings;
-    Typing.clips()?.kindsLater(this.favorites).then((told: ClipKinds) => {
-      if (n === this.tellings) {
-        this.told = told;
-        this.offered = told.offered;
-        this.chosen = clipKindKept(this.chosen, told.offered);
-        this.filter();
-      }
-    }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'clip kinds: %{public}s', e.message));
+    Typing.clips()?.kindsLater(this.favorites).then((told: ClipKinds) => this.took(n, told)).catch((e: Error) => {
+      hilog.warn(DOMAIN, TAG, 'clip kinds: %{public}s', e.message);
+      // unread: all of them, no row
+      this.took(n, { ids: [], kinds: [], offered: 0 });
+    });
+  }
+
+  private took(n: number, told: ClipKinds): void {
+    if (n === this.tellings) {
+      this.told = told;
+      this.offered = told.offered;
+      this.chosen = clipKindKept(this.chosen, told.offered);
+      this.filter();
+    }
   }
 
   choose(kind: number): void {
@@ -187,7 +193,10 @@ class ClipboardState {
   show(favorites: boolean): void {
     this.endSearch();
     this.menu = undefined;
-    this.told = undefined;
+    // the same page keeps its cards under the filter till a new copy is told
+    if (this.favorites !== favorites) {
+      this.told = undefined;
+    }
     this.favorites = favorites;
     this.load();
   }

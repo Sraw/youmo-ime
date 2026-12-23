@@ -336,18 +336,27 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
             val key = (params.key ?: 0).coerceIn(0, ids.size)
             val from = if (params is LoadParams.Prepend) (key - params.loadSize).coerceAtLeast(0) else key
             val to = if (params is LoadParams.Prepend) key else (key + params.loadSize).coerceAtMost(ids.size)
-            val found = clbDao.entriesOf(ids.subList(from, to)).associateBy { it.id }
-            return LoadResult.Page(ids.subList(from, to).mapNotNull(found::get), from.takeIf { it > 0 }, to.takeIf { it < ids.size })
+            // thrown, it would end the keyboard: the panel's launch has no handler
+            val found = orNeutral(null) { clbDao.entriesOf(ids.subList(from, to)) }?.associateBy { it.id }
+                ?: return LoadResult.Error(IOException("clipboard entries not read"))
+            return LoadResult.Page(
+                ids.subList(from, to).mapNotNull(found::get),
+                from.takeIf { it > 0 },
+                to.takeIf { it < ids.size },
+                // the list holds its place by them over a refresh
+                itemsBefore = from,
+                itemsAfter = ids.size - to,
+            )
         }
     }
 
     /** Each entry of a page in its order with the kinds it holds; none of one [masked], or the filter would tell what the dots hide. */
-    suspend fun kinds(favorite: Boolean, masked: Boolean): List<Pair<Int, Int>> = withContext(Dispatchers.Default) {
-        buildList {
-            do {
-                val some = clbDao.starts(favorite, KINDS_CHARS, size, KINDS_AT_ONCE)
-                some.mapTo(this) { it.id to if (it.sensitive && masked) 0 else RustClipboardPages.kinds(it.text) }
-            } while (some.size == KINDS_AT_ONCE)
+    suspend fun kinds(favorite: Boolean, masked: Boolean): List<Pair<Int, Int>> = orNeutral(emptyList()) {
+        withContext(Dispatchers.Default) {
+            clbDao.idsInOrder(favorite).chunked(KINDS_AT_ONCE).flatMap { ids ->
+                val some = clbDao.starts(ids, KINDS_CHARS).associateBy { it.id }
+                ids.mapNotNull(some::get).map { it.id to if (it.sensitive && masked) 0 else RustClipboardPages.kinds(it.text) }
+            }
         }
     }
 

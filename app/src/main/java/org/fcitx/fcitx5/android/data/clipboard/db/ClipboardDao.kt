@@ -71,12 +71,13 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
     suspend fun entries(favorite: Boolean): List<ClipboardEntry>
 
-    // what the panel's filter tells an entry's kinds by, a part of the page at a time: never all its texts at once
-    @Query(
-        "SELECT id, substr(text, 1, :chars) AS text, sensitive FROM ${ClipboardEntry.TABLE_NAME} " +
-            "WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC LIMIT :count OFFSET :from"
-    )
-    suspend fun starts(favorite: Boolean, chars: Int, from: Int, count: Int): List<EntryStart>
+    // sorted once: a page read by OFFSET is sorted anew, texts and all, for each part
+    @Query("SELECT id FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=:favorite AND deleted=0 ORDER BY timestamp DESC")
+    suspend fun idsInOrder(favorite: Boolean): List<Int>
+
+    // what the panel's filter tells an entry's kinds by, some at a time: never all the texts at once
+    @Query("SELECT id, substr(text, 1, :chars) AS text, sensitive FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
+    suspend fun starts(ids: List<Int>, chars: Int): List<EntryStart>
 
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE id IN (:ids) AND deleted=0")
     suspend fun entriesOf(ids: List<Int>): List<ClipboardEntry>

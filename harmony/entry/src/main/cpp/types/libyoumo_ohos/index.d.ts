@@ -2132,13 +2132,14 @@ export interface ClipCard {
   time: number;
 }
 
-/** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 /** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
 export interface ClipKinds {
   ids: number[];
   kinds: number[];
   offered: number;
 }
+
+/** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
   /** For a backup: 收藏 alone, nothing of 最近. */

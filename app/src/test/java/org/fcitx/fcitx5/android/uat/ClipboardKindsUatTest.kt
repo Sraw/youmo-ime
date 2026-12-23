@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.content.ClipData
 import android.os.PersistableBundle
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -111,6 +112,35 @@ class ClipboardKindsUatTest {
         h.tap(h.entry(s(R.string.clipboard_favorites))!!)
         waitForKinds(R.string.clipboard_kind_all, R.string.clipboard_kind_link)
         waitFor(LINK)
+    }
+
+    // each delete reads the page anew: one that did not say how many are before it began again at its 48 first
+    @Test
+    fun oneDeletedInTheMiddleOfALongFilteredPageLeavesTheRestInPlace() {
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 500)
+        h.start()
+        h.copied(CHAT)
+        val links = List(120) { "https://example.com/$it" }
+        links.forEach(h::copied)
+        h.clipboard(links.last())
+        waitForKinds(R.string.clipboard_kind_all, R.string.clipboard_kind_link)
+        choose(R.string.clipboard_kind_link)
+        h.idle()
+        val list = generateSequence(h.entry(links.last())!!.parent) { it.parent }.filterIsInstance<RecyclerView>().first()
+        h.waitFor("the links alone") { h.relayout(); list.adapter!!.itemCount == links.size }
+        val at = links.size / 2
+        h.waitFor("the middle read") {
+            list.scrollToPosition(at)
+            h.relayout()
+            h.entry(links[links.size - 1 - at]) != null
+        }
+        val top = list.getChildAt(0).top
+        menu(links[links.size - 1 - at], R.string.delete)
+        h.waitFor("one less") { h.relayout(); list.adapter!!.itemCount == links.size - 1 }
+        h.after(500)
+        h.relayout()
+        assertTrue("${links[links.size - 2 - at]} gone from sight", h.entry(links[links.size - 2 - at]) != null)
+        assertTrue("moved from $top to ${list.getChildAt(0).top}", list.computeVerticalScrollOffset() > 0)
     }
 
     @Test

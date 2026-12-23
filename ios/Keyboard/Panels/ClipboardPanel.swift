@@ -167,7 +167,8 @@ final class ClipboardPanel: UIView {
             unread = true
         }
         filterCards()
-        tell()
+        // told as the search goes: it has read the clips too, and a full clipboard's twice is too much memory
+        if search == nil { tell() }
     }
 
     private func filterCards() {
@@ -183,9 +184,10 @@ final class ClipboardPanel: UIView {
         let (n, favorites) = (tellings, settings.favorites)
         telling.cancelAllOperations()
         telling.addOperation { [weak self] in
-            let told = try? clips.kinds(favorites: favorites)
+            // unread: all of them, no row
+            let told = (try? clips.kinds(favorites: favorites)) ?? ClipKinds(ids: [], kinds: [], offered: 0)
             DispatchQueue.main.async {
-                guard let self, n == self.tellings, let told else { return }
+                guard let self, n == self.tellings else { return }
                 self.took(told)
             }
         }
@@ -213,6 +215,7 @@ final class ClipboardPanel: UIView {
     func reload() {
         load()
         guard search != nil else { return show() }
+        telling.cancelAllOperations()
         // what it looks through was read as it was made; let go first, as a full clipboard's twice is too much memory
         // (a find still running holds it until it ends)
         search = nil
@@ -225,9 +228,11 @@ final class ClipboardPanel: UIView {
     }
 
     private func choose(favorites: Bool) {
+        let turned = settings.favorites != favorites
         Shared.settings?.set(favorites ? "Favorites" : "Recent", forKey: ClipSettings.pageKey)
         search = nil
-        told = nil
+        // the same page keeps its cards under the filter till a new copy is told
+        if turned { told = nil }
         reload()
     }
 
@@ -614,13 +619,12 @@ final class ClipboardPanel: UIView {
         out.accessibilityIdentifier = "clip-sheet"
         let leave = { [weak self, weak out] in
             out?.removeFromSuperview()
-            self?.sheet = nil
+            guard let self else { return }
+            self.sheet = nil
+            // what was told under it, the filter's row too
+            if self.search == nil, self.split == nil { self.show() }
         }
-        out.addAction(UIAction { [weak self] _ in
-            leave()
-            // what was told under it
-            if let self, self.search == nil, self.split == nil { self.show() }
-        }, for: .touchUpInside)
+        out.addAction(UIAction { _ in leave() }, for: .touchUpInside)
         let all = UIStackView()
         all.axis = .vertical
         if let title {
@@ -667,6 +671,7 @@ final class ClipboardPanel: UIView {
     private func toggleSearch() {
         if search != nil {
             search = nil
+            tell()
         } else {
             do {
                 search = try newSearch()
