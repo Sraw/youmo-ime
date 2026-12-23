@@ -39,6 +39,10 @@ final class Restores {
     private let settingsFile: URL?
     private let settingsFileWait: TimeInterval
     private let room: () -> Int64
+    /// When this turn stops waiting for [settingsFile]: one for all its steps, the keyboard kept off the learning meanwhile.
+    private var fileEnd: Date?
+    /// The last step's settings did not get into [settingsFile].
+    private var fileLate = false
     let backups: Backups
     /// A restore or an undo committed and not over: neither can be made, nor a backup.
     private(set) var pending: BackupPending?
@@ -61,13 +65,14 @@ final class Restores {
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
 
     /// [launch]: this process's own name, another each start. [pack]: the text pack in force. [settingsFile]: where the
-    /// system keeps [settings], waited for that long where there is little [room]; nil: not looked at.
+    /// system keeps [settings], waited for that long in a turn where there is little [room]; nil: not looked at. Two steps
+    /// come to 20 s, each written some 10 s after the last; the system leaves an app put away about 30.
     init(dir: URL, settings: UserDefaults, launch: String = Restores.random(), wait: UInt32 = Shared.appLockWaitMs,
          wantStore: @escaping () -> Void = Shared.wantStore, pack: @escaping () -> URL? = { Shared.pack },
-         settingsFile: URL? = nil, settingsFileWait: TimeInterval = 15, room: (() -> Int64)? = nil) throws {
+         settingsFile: URL? = nil, settingsFileWait: TimeInterval = 22, room: (() -> Int64)? = nil) throws {
         (self.dir, self.settings, self.wait, self.wantStore, self.pack) = (dir, settings, wait, wantStore, pack)
         (self.settingsFile, self.settingsFileWait) = (settingsFile, settingsFileWait)
-        self.room = room ?? { Self.free(at: dir) }
+        self.room = room ?? { Self.roomNow(at: dir) }
         backups = try Backups(roots: .inGroup(dir), launch: launch)
     }
 
@@ -85,8 +90,17 @@ final class Restores {
         FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path)
     }
 
-    private static func free(at dir: URL) -> Int64 {
+    private var free: Int64 {
         (try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
+    }
+
+    /// What the system's own writes find: [free] counts what it would purge for the app.
+    private static func roomNow(at dir: URL) -> Int64 {
+        var dir = dir
+        // a URL keeps what it read
+        dir.removeAllCachedResourceValues()
+        let v = try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        return min(v?.volumeAvailableCapacityForImportantUsage ?? 0, Int64(v?.volumeAvailableCapacity ?? 0))
     }
 
     func local() -> BackupLocal {
@@ -99,7 +113,7 @@ final class Restores {
     func caps() -> BackupCaps {
         BackupCaps(platform: .ios, appVersion: readsAppVersion(), restores: Self.restores, owns: [],
                    themes: builtInThemes().map { BackupBuiltIn(id: $0.id, here: $0.id, light: $0.light, dark: $0.dark) },
-                   inputMethods: InputMethod.all.map(\.id), free: [BackupRoom(volume: dir.path, free: room(), disk: 0)])
+                   inputMethods: InputMethod.all.map(\.id), free: [BackupRoom(volume: dir.path, free: free, disk: 0)])
     }
 
     // MARK: the learning
@@ -283,7 +297,8 @@ final class Restores {
             committed: { self.committed }, held: { try self.held($0) }, begins: { try self.backups.platformStepBegins(turn: $0, step: $1) },
             write: write, revert: { try self.onStore { try $0.revertLearning() } != nil },
             done: { try self.backups.platformStepDone(turn: $0, step: $1) },
-            failed: { self.backups.platformStepFailed(turn: $0, noRoom: self.room() < Self.noRoom) }, recover: { self.backups.recover() }, warn: log)
+            failed: { self.backups.platformStepFailed(turn: $0, noRoom: self.fileLate || self.room() < Self.noRoom) }, recover: { self.backups.recover() }, warn: log)
+        fileEnd = nil
         let p = try turn.run(before: pending, commit)
         pending = p.stillPending ? p : nil
         changed = true
@@ -297,6 +312,7 @@ final class Restores {
 
     /// Thrown where the settings do not hold what the step asks for.
     private func write(_ step: String, _ p: BackupPending) throws {
+        fileLate = false
         var puts: [String: SettingValue] = [:], removes: [String] = []
         if step == "settings" {
             let change = try restoredSettings(json: p.settingsJson ?? "")
@@ -326,14 +342,24 @@ final class Restores {
         #endif
         guard held(settings.object) else { throw CocoaError(.fileWriteUnknown) }
         // The system's cfprefsd has them now, which outlives this process, and writes the file up to 10 s later: waited
-        // for only where that may fail, on a full phone.
-        if room() < Self.noRoom, let settingsFile {
-            let end = Date(timeIntervalSinceNow: settingsFileWait)
-            while !(NSDictionary(contentsOf: settingsFile).map { file in held { file[$0] } } ?? false) {
-                guard Date() < end else { throw CocoaError(.fileWriteOutOfSpace) }
-                Thread.sleep(forTimeInterval: 0.25)
+        // for only where that may fail, on a full phone, and after it did, till it is seen there: set again, they are
+        // written again.
+        guard let settingsFile, p.reason == "NoRoom" || room() < Self.noRoom else { return }
+        let end = fileEnd ?? Date(timeIntervalSinceNow: settingsFileWait)
+        fileEnd = end
+        while !filed(removes + puts.keys, in: settingsFile) {
+            guard Date() < end else {
+                fileLate = true
+                throw CocoaError(.fileWriteOutOfSpace)
             }
+            Thread.sleep(forTimeInterval: 0.25)
         }
+    }
+
+    /// [file] has [keys] as they are set now, which one changed since the step wrote it is too.
+    private func filed(_ keys: [String], in file: URL) -> Bool {
+        guard let there = NSDictionary(contentsOf: file) else { return false }
+        return keys.allSatisfy { there[$0] as? NSObject == settings.object(forKey: $0) as? NSObject }
     }
 
     /// The crate's `Stage::ALL`: past its steps too, one is not over.

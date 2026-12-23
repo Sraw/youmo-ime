@@ -361,31 +361,105 @@ final class BackupTests: XCTestCase {
         let file = try full()
         let (p, settings) = try onPhone("no-room")
         let kept = home.appendingPathComponent("settings.plist")
-        var left: Int64 = 1 << 30
         try (["Prediction": true] as NSDictionary).write(to: kept)
+        func on() throws -> Restores {
+            try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
+                         settingsFile: kept, settingsFileWait: 0.3, room: { 0 })
+        }
+        let r = try on()
+        _ = try r.restore(r.inspect(file).id)
+        XCTAssertEqual(r.pending?.stillPending, true)
+        XCTAssertEqual(r.pending?.reason, "NoRoom")
+
+        try write(settings, to: kept)
+        let next = try on()
+        next.recover()
+        XCTAssertEqual(next.pending?.stillPending, true, "the input methods, not in the file yet")
+        try write(settings, to: kept)
+        next.recover()
+        XCTAssertNil(next.pending)
+        try checkRestored(p)
+    }
+
+    private func write(_ settings: UserDefaults, to file: URL) throws {
+        let keys = settingKeys(engine: false) + [InputMethod.listKey]
+        try (settings.dictionaryRepresentation().filter { keys.contains($0.key) } as NSDictionary).write(to: file)
+    }
+
+    /// Room again is no sign that the settings an attempt without it left behind got into the file.
+    // @Uat("PR-143")
+    func testSpaceFreedAndTheFileStillOld() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("freed")
+        settings.set(true, forKey: "Prediction")
+        let kept = home.appendingPathComponent("settings.plist")
+        try write(settings, to: kept)
+        var left: Int64 = 0
         func on() throws -> Restores {
             try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
                          settingsFile: kept, settingsFileWait: 0.3, room: { left })
         }
-        let r = try on()
-        let read = try r.inspect(file)
-        left = 0
-        _ = try r.restore(read.id)
-        XCTAssertEqual(r.pending?.stillPending, true)
-        XCTAssertEqual(r.pending?.reason, "NoRoom")
-
-        func write() throws {
-            let keys = settingKeys(engine: false) + [InputMethod.listKey]
-            try (settings.dictionaryRepresentation().filter { keys.contains($0.key) } as NSDictionary).write(to: kept)
+        _ = try on().restore(on().inspect(file).id)
+        left = 1 << 30
+        // not the next attempt alone
+        for n in 1...2 {
+            let next = try on()
+            next.recover()
+            XCTAssertEqual(next.pending?.reason, "NoRoom", "attempt \(n)")
         }
-        try write()
-        let next = try on()
-        next.recover()
-        XCTAssertEqual(next.pending?.stillPending, true, "the input methods, not in the file yet")
-        try write()
-        next.recover()
-        XCTAssertNil(next.pending)
-        try checkRestored(p)
+        // given up: the settings from before are to be in the file too
+        try write(settings, to: kept)
+        let last = try on()
+        _ = try last.abandon()
+        XCTAssertEqual(last.pending?.abandoning, true)
+        XCTAssertEqual(settings.object(forKey: "Prediction") as? Bool, true)
+        for _ in 0..<2 where last.pending != nil {
+            try write(settings, to: kept)
+            last.recover()
+        }
+        XCTAssertNil(last.pending)
+        XCTAssertNil(settings.object(forKey: InputMethod.listKey))
+    }
+
+    /// One the user turns while the file is waited for is no want of room.
+    func testASettingTurnedDuringTheWait() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("turned")
+        let kept = home.appendingPathComponent("settings.plist")
+        let r = try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
+                             settingsFile: kept, settingsFileWait: 6, room: { 0 })
+        let read = try r.inspect(file)
+        let stop = DispatchSemaphore(value: 0), stopped = expectation(description: "stopped")
+        DispatchQueue.global().async {
+            sleep(1)
+            settings.set(true, forKey: "Prediction")
+            while stop.wait(timeout: .now() + 0.2) == .timedOut { try? self.write(settings, to: kept) }
+            stopped.fulfill()
+        }
+        _ = try r.restore(read.id)
+        stop.signal()
+        wait(for: [stopped], timeout: 5)
+        XCTAssertNil(r.pending)
+        XCTAssertEqual(settings.object(forKey: "Prediction") as? Bool, true)
+        XCTAssertEqual(settings.integer(forKey: "keyboard_long_press_delay"), 450)
+    }
+
+    func testOneWaitServesBothSteps() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("one-wait")
+        let kept = home.appendingPathComponent("settings.plist")
+        let r = try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
+                             settingsFile: kept, settingsFileWait: 3, room: { 0 })
+        let read = try r.inspect(file)
+        // the first step's settings in the file late, the second's never
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
+            let first = settings.dictionaryRepresentation().filter { settingKeys(engine: false).contains($0.key) }
+            (first as NSDictionary).write(to: kept, atomically: true)
+        }
+        let start = Date()
+        _ = try r.restore(read.id)
+        XCTAssertEqual(r.pending?.steps, ["input-methods"])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 4.5, "not 3 s more for the second")
     }
 
     func testNothingIsChangedWhileTheKeyboardHoldsTheLearning() throws {

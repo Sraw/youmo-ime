@@ -119,6 +119,19 @@ extension TypingUITests {
     }
 
     #if !targetEnvironment(simulator)
+    /// The phone as it is backed up to RESTORE_FILE in the app's tmp/, for [testDeviceRestore] to put back after tests
+    /// that clear the words.
+    func testDeviceExport() throws {
+        let name = try XCTUnwrap(ProcessInfo.processInfo.environment["RESTORE_FILE"])
+        start([])
+        let home = try XCTUnwrap(answer("app-home"))
+        start(["-testBackup", "\(home)/tmp/\(name)"])
+        open("settings-backup")
+        checkOver("the start")
+        export()
+        closeShare()
+    }
+
     /// A start with a restore left unfinished gets out of it by itself; RESTORE_FILE, a backup in the app's tmp/, is
     /// restored, undone and, RESTORE_KEEP set, restored for good.
     func testDeviceRestore() {

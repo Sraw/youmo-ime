@@ -604,7 +604,9 @@ per line.
   The app's restore writes the settings through the App Group's `UserDefaults` and believes what it reads back, never
   `synchronize()`: on a phone that is false for any App Group (its any-user part is refused; a simulator allows it), and true
   for a value the system then drops. What is read back is this process's own view; the file follows within some 10 s, and
-  is waited for only with under 1 MB free (`Restores.write`).
+  is waited for only with under 1 MB free or after an attempt that ended for want of room (`Restores.write`). Else a gap
+  remains: the crate's journal is on the disk at once with the step done, so a power cut (not the app's end) before the
+  file is written, or a file the system cannot write with room free, leaves the old settings and no restore to go on with.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
