@@ -667,6 +667,13 @@ per line.
   window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
   (`spoken`). It never needs `desk` (`tests/crates.rs`).
+- `linux/` (its own workspace; linux/README.md): `engine` is the shared `serve` on Linux's answers, started by the
+  session's D-Bus under a name it takes once its socket is there, so whoever had it started hears of one that ended first.
+  `addon` is fcitx5's side, a C++ shell that decides nothing over `addon/door`, a static library around `Link`. fcitx5
+  asks once about a key, so there is no `WouldTake`; it says of each field what the program is (`Focus`'s `program`), from
+  the field's own word or the program's name. fcitx5 types for every program: a panic stops at the door, whose threads
+  may outlive the addon (it is never unloaded). A word begun while no engine answers is the program's to its end, and
+  after three engines in a row that did not stay the door starts no more until one answers.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at

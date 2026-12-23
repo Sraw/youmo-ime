@@ -27,7 +27,7 @@ f.wait(lambda: os.path.exists("/tmp/.X11-unix/X7"))
 start(["openbox"])
 run("xsetroot", "-solid", "#8fa0b0") if os.path.exists("/usr/bin/xsetroot") else None
 settle(1)
-fc = f.Fcitx(ACTIVE, files=theme.files(modern=False))
+fc = f.Fcitx(ACTIVE, tap=True, files=theme.files(modern=False))
 settle(1)
 
 
@@ -48,7 +48,9 @@ def opened(command, name, title, env=None):
 
 
 def codes(name):
-    calls = [c for c in fc.calls() if c.startswith("key")]
+    calls = fc.calls()
+    look(f"{name} told", [c for c in calls if c.startswith("focus")])
+    calls = [c for c in calls if c.startswith("key")]
     look(f"{name} keys", calls[:4], "of", len(calls))
 
 

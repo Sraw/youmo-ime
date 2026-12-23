@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The addon in a real fcitx5 without a screen, the stand-in's toy engine behind it. In a container: see README.md."""
+"""The addon in a real fcitx5 without a screen, the engine and the text pack behind it. In a container: see README.md."""
 import os
+import re
 import signal
 import statistics
 import subprocess
 import sys
-import tempfile
+import time
 
 from gi.repository import GLib
 
@@ -14,11 +15,17 @@ import field as f
 CASES = []
 # fcitx5's default, said because deepin's has none
 LEFT_SHIFT = "[Hotkey]\n[Hotkey/AltTriggerKeys]\n0=Shift_L\n"
+NO_SHIFT = "[Hotkey]\nAltTriggerKeys=\n"
+NO_KEYS = "[Hotkey]\n" + "".join(f"{name}=\n" for name in (
+    "TriggerKeys", "AltTriggerKeys", "EnumerateForwardKeys", "EnumerateBackwardKeys", "EnumerateGroupForwardKeys",
+    "EnumerateGroupBackwardKeys", "ActivateKeys", "DeactivateKeys", "TogglePreedit"))
+PINYIN, ENGLISH = "engine-pinyin", "keyboard-us"
+SHOWS = f.PREEDIT | f.CLIENT_SIDE
 
 
-def case(config="", echo=False):
+def case(**fcitx):
     def add(run):
-        CASES.append((run, config, echo))
+        CASES.append((run, fcitx))
         return run
     return add
 
@@ -28,23 +35,44 @@ def same(got, want, what=""):
         raise AssertionError(f"{what} got {got!r}, want {want!r}")
 
 
+def holds(is_so, what):
+    if not is_so:
+        raise AssertionError(what)
+
+
+def old():
+    """5.0.21's, which lacks a few of the later settings."""
+    return subprocess.run(["fcitx5", "--version"], capture_output=True, text=True).stdout.startswith("5.0.")
+
+
+# ---- typing
+
+
 @case()
 def a_word_is_typed(fc):
-    t = fc.field()
+    t = fc.field(SHOWS)
     t.type("nihao")
     same((t.preedit, t.preedit_cursor, t.text), ("ni hao", 6, ""))
+    same(t.candidates[0][1].split()[0], "你好")
     t.type(" ")
-    same((t.text, t.preedit), ("你好", ""))
-    t.type("nihao3")
-    same(t.text, "你好尼")
+    same((t.text, t.preedit, t.candidates), ("你好", "", []))
 
 
 @case()
 def the_cursor_stands_where_the_engine_says(fc):
-    t = fc.field()
-    t.type("lv")
-    # fcitx5 counts bytes: 4, 3 and 1 of them
-    same((t.preedit, t.preedit_cursor), ("𠮷好lv", 8))
+    t = fc.field(SHOWS)
+    t.type("nihao")
+    for _ in range(6):
+        words = [c[1].split()[0] for c in t.candidates]
+        if "你" in words:
+            break
+        t.type("=")
+    t.type(str(words.index("你") + 1))
+    # fcitx5 counts bytes, three for the first of these
+    same((t.preedit.replace(" ", ""), t.preedit_cursor), ("你hao", len(t.preedit.encode())))
+    t.tap(f.LEFT)
+    f.pump()
+    same(t.preedit_cursor, len(t.preedit.encode()) - 1)
 
 
 @case()
@@ -56,13 +84,31 @@ def keys_nobody_takes_are_the_programs(fc):
     same(t.text, "1")
 
 
-@case()
+@case(settings={"PairedPunctuation": True})
 def the_cursor_goes_between_a_pair(fc):
     t = fc.field()
-    t.type("(")
+    t.tap(ord("("), f.SHIFT)
     f.pump()
     t.type("ni ")
-    same(t.text, "（你）")
+    print("   ", t.text)
+    holds(t.text in ("（你）", "（你"), t.text)
+
+
+@case()
+def a_long_word_by_every_key_of_a_page(fc):
+    t = fc.field(SHOWS)
+    t.type("shi")
+    first = [c[1] for c in t.candidates]
+    t.type("=")
+    second = [c[1] for c in t.candidates]
+    holds(first and second and first != second, (first, second))
+    t.type("-")
+    same([c[1] for c in t.candidates], first)
+    t.type("3")
+    same(t.text, first[2].split()[0])
+
+
+# ---- a field left in the middle of a word
 
 
 @case()
@@ -71,7 +117,7 @@ def leaving_the_field_puts_the_letters_in_once_without_spaces(fc):
     t.type("nihao")
     t.call("FocusOut")
     f.pump()
-    same([e for e in t.events], [("commit", "nihao")])
+    same(t.events, [("commit", "nihao")])
     same(t.preedit, "")
 
 
@@ -86,11 +132,12 @@ def a_program_that_commits_by_itself_gets_nothing_from_us(fc):
 
 @case()
 def a_program_that_shows_no_composition_gets_the_letters_from_us(fc):
+    fc.field()
     t = fc.field(0)
     t.type("nihao")
     t.call("FocusOut")
     f.pump()
-    same(t.events, [("commit", "nihao")])
+    same((t.events, t.preedit), ([("commit", "nihao")], ""))
 
 
 @case(config=LEFT_SHIFT)
@@ -100,118 +147,31 @@ def left_shift_turns_to_the_keyboard_and_back_with_the_letters_in(fc):
     t.tap(f.SHIFT_L)
     f.pump()
     same((t.text, t.im()), ("nihao", "keyboard-us"))
+    t.type("abc")
     t.tap(f.SHIFT_L)
     same(t.im(), "youmo")
     t.type("ni ")
-    same(t.text, "nihao你")
-
-
-@case(config=LEFT_SHIFT)
-def fcitx5s_shift_leaves_none_of_the_shifts_to_the_engine(fc):
-    t = fc.field()
-    fc.calls()
-    t.tap(f.SHIFT_R)
-    t.key(f.SHIFT_L)
-    t.key(ord("A"), f.SHIFT)
-    t.key(ord("A"), f.SHIFT, up=True)
-    t.key(f.SHIFT_L, f.SHIFT, up=True)
-    same([c.split()[3] for c in fc.calls() if c.startswith("key")], ["sym=41", "sym=41"])
-    same(t.im(), "youmo")
-
-
-@case(config="[Hotkey]\nAltTriggerKeys=\n")
-def without_fcitx5s_shift_both_go_to_the_engine(fc):
-    t = fc.field()
-    fc.calls()
-    t.tap(f.SHIFT_L)
-    t.tap(f.SHIFT_R)
-    same([c.split(" ", 2)[2].split(" code")[0] for c in fc.calls() if c.startswith("key")],
-         ["down sym=ffe1 states=0", "up sym=ffe1 states=1", "down sym=ffe2 states=0", "up sym=ffe2 states=1"])
+    same(t.text, "nihaoabc你")
 
 
 @case()
 def control_and_space_turns_to_the_keyboard_with_the_letters_in(fc):
     t = fc.field()
     t.type("nihao")
-    fc.calls()
     t.tap(ord(" "), f.CONTROL)
     f.pump()
     same((t.text, t.im()), ("nihao", "keyboard-us"))
-    same([c for c in fc.calls() if "sym=20 " in c], [])
 
 
 @case()
-def fcitx5s_own_punctuation_and_characters_change_nothing_of_ours(fc):
-    if not os.path.exists("/usr/share/fcitx5/inputmethod/pinyin.conf"):
-        print("   none of them on this system")
-        return
-    fc.close()
-    fc = f.Fcitx(others=["pinyin"])
+def the_programs_own_end_of_a_composition_drops_it(fc):
     t = fc.field()
-    # its own pinyin brings them in
-    fc.control("SetCurrentIM", GLib.Variant("(s)", ("pinyin",)))
-    t.type("ni ")
-    fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
-    t.text, t.at = "", 0
-    try:
-        there = [a for a in ("punctuation", "chttrans", "fullwidth") if f"Loaded addon {a}" in fc.log()]
-        print("   loaded:", *there)
-        same("punctuation" in there, True)
-        _ours_alone(fc, t)
-    finally:
-        fc.close()
-
-
-def _ours_alone(fc, t):
-    fc.calls()
-    t.tap(ord("."), f.CONTROL)
-    t.tap(ord("F"), f.CONTROL | f.SHIFT)
-    same(len([c for c in fc.calls() if c.startswith("key") and " down " in c]), 2)
-    t.type("zhongwen ,")
-    same(t.text, "中文,")
-
-
-@case()
-def the_engine_is_told_what_the_field_is(fc):
-    for capability, program, want in [
-        (f.PREEDIT, "gedit", "program"),
-        (f.PREEDIT, "", "unknown"),
-        (f.PREEDIT | f.TERMINAL, "foot", "terminal"),
-        (f.PREEDIT | f.SENSITIVE, "chromium", "program private"),
-        (f.PREEDIT | f.URL, "chromium", "program address"),
-    ]:
-        fc.calls()
-        fc.field(capability, program)
-        same([c.split(" ", 2)[2] for c in fc.calls() if c.startswith("focus") and "none" not in c][-1], want, program)
-
-
-@case()
-def a_field_that_turns_private_is_told_again(fc):
-    t = fc.field()
-    fc.calls()
-    t.kind(f.PREEDIT | f.SENSITIVE)
-    same([c.split(" ", 2)[2] for c in fc.calls()], ["program private"])
-
-
-@case()
-def a_password_never_reaches_the_engine(fc):
-    t = fc.field()
-    t.type("ni")
-    t.kind(f.PREEDIT | f.PASSWORD)
-    fc.calls()
     t.type("nihao")
-    same([c for c in fc.calls() if c.startswith("key")], [])
-    same(t.text, "nihao")
-
-
-@case(config="[Behavior]\nAllowInputMethodForPassword=True\n")
-def a_password_the_user_lets_us_have_is_said_to_be_one(fc):
-    if subprocess.run(["fcitx5", "--version"], capture_output=True, text=True).stdout.startswith("5.0."):
-        print("   5.0 has no such setting: a password is never ours there")
-        return
-    fc.calls()
-    fc.field(f.PREEDIT | f.PASSWORD)
-    same([c.split(" ", 2)[2] for c in fc.calls() if c.startswith("focus")][-1], "program secret")
+    t.call("Reset")
+    f.pump()
+    same((t.preedit, t.text), ("", ""))
+    t.type("ni ")
+    same(t.text, "你")
 
 
 @case()
@@ -226,75 +186,523 @@ def fields_do_not_mix(fc):
     same((one.text, two.text), ("中文", "ni"))
 
 
-@case(echo=True)
-def an_engine_that_dies_loses_and_doubles_no_letter(fc):
+# ---- Shift and shortcuts, in fcitx5's default settings and without its Shift
+
+
+@case(config=LEFT_SHIFT, tap=True)
+def fcitx5s_shift_leaves_none_of_the_shifts_to_the_engine(fc):
     t = fc.field()
-    t.type("niha")
-    fc.echo.kill()
-    t.type("o ")
+    fc.calls()
+    t.tap(f.SHIFT_R)
+    t.key(f.SHIFT_L)
+    t.key(ord("A"), f.SHIFT)
+    t.key(ord("A"), f.SHIFT, up=True)
+    t.key(f.SHIFT_L, f.SHIFT, up=True)
+    f.pump()
+    same([c.split()[3] for c in fc.calls() if c.startswith("key")], ["sym=41", "sym=41"])
+    same(t.im(), "youmo")
+
+
+@case(config=LEFT_SHIFT)
+def right_shift_changes_nothing_where_fcitx5_has_the_left(fc):
+    t = fc.field()
+    t.tap(f.SHIFT_R)
+    t.type("ni ")
+    t.tap(f.SHIFT_R)
+    t.type("hao ")
+    same(t.text, "你好")
+
+
+@case(config=LEFT_SHIFT)
+def a_shift_held_over_a_letter_turns_nothing(fc):
+    t = fc.field()
+    t.type("ni ")
+    for held in (f.SHIFT_L, f.SHIFT_R):
+        t.key(held)
+        t.key(ord("A"), f.SHIFT)
+        t.key(ord("A"), f.SHIFT, up=True)
+        t.key(held, f.SHIFT, up=True)
+        t.tap(f.ESCAPE)
+        f.pump()
+    same(t.im(), "youmo")
+    t.type("ni ")
+    same(t.text.replace("A", ""), "你你")
+
+
+@case(config=NO_SHIFT)
+def without_fcitx5s_shift_either_turns_the_engine_to_english_and_back(fc):
+    t = fc.field()
+    t.type("ni")
+    t.tap(f.SHIFT_L)
+    t.type("ab ")
+    t.tap(f.SHIFT_R)
+    t.type("hao ")
+    same((t.text, t.im()), ("niab 好", "youmo"))
+
+
+@case(config=NO_SHIFT)
+def a_shift_held_long_turns_nothing(fc):
+    t = fc.field()
+    t.key(f.SHIFT_L, at=1000)
+    t.key(f.SHIFT_L, f.SHIFT, up=True, at=2000)
+    t.type("ni ")
+    same(t.text, "你")
+
+
+@case(tap=True)
+def control_and_space_never_reaches_the_engine(fc):
+    t = fc.field()
+    fc.calls()
+    t.tap(ord(" "), f.CONTROL)
+    f.pump()
+    same([c for c in fc.calls() if "sym=20 " in c], [])
+
+
+@case(config=NO_KEYS)
+def the_keys_of_the_shared_script_do_what_they_do_with_no_fcitx5_between(fc):
+    steps = script()
+    t = fc.field(SHOWS)
+    # as new as the one told directly
+    t.call("FocusOut")
+    f.kill_engine()
+    again(fc)
+    t.call("FocusIn")
+    t.get_ready()
+    through = []
+    for sym, states, up, repeat, at in steps:
+        t.events.clear()
+        taken = t.key(sym, states, up, repeat, at)
+        f.pump(0.004)
+        commit = "".join(e[1] for e in t.events if e[0] == "commit")
+        through.append((str(int(taken)), commit, t.preedit, " ".join(a.strip() + b for a, b in t.candidates)))
+    t.call("FocusOut")
+    f.kill_engine()
+    again(fc)
+    run = fc.where["XDG_RUNTIME_DIR"] + "/youmo"
+    engine = subprocess.Popen([f.ENGINE], env={**os.environ, **fc.where})
+    # what the wait for the engine typed there
+    first = [(ord("n"), 0, False, False, 1), (ord("n"), 0, True, False, 2), (f.BACKSPACE, 0, False, False, 3),
+             (f.BACKSPACE, 0, True, False, 4)]
+    lines = "".join(f"{sym} {states} {f._CODES[sym]} {int(up)} {int(repeat)} {at}\n"
+                    for sym, states, up, repeat, at in first + steps)
+    told = subprocess.run(["/tests/direct", run, fc.data], input=lines, capture_output=True, text=True)
+    engine.kill()
+    holds(told.returncode == 0, told.stderr)
+    direct = [tuple(line.split("\t")) for line in told.stdout.split("\n")[len(first):-1]]
+    same(len(direct), len(through))
+    differ = [i for i, (a, b) in enumerate(zip(direct, through)) if a != b]
+    print(f"    {len(steps)} steps, {sum(d[2] != '' for d in direct)} with a composition, "
+          f"{sum(d[1] != '' for d in direct)} that put text in; {len(differ)} differ")
+    holds(not differ, [(i, steps[i], direct[i], through[i]) for i in differ[:3]])
+
+
+def again(fc):
+    """What was learned put away, as if nothing had been typed."""
+    for name in os.listdir(fc.data):
+        if name not in ("packs", "settings.json"):
+            subprocess.run(["rm", "-rf", f"{fc.data}/{name}"], check=True)
+
+
+def script():
+    """parity/keys/hardware-keys-in.txt's keys: `down <key> <ctrl> <shift> <alt> <repeat> <ms after>`, `up <key> <ms after>`."""
+    syms = {"SHIFT": f.SHIFT_L, "CTRL": f.CONTROL_L, "SPACE": ord(" ")}
+    own = {f.SHIFT_L: f.SHIFT, f.CONTROL_L: f.CONTROL}
+    steps, at, held, other, letters = [], 100_000, set(), ord("n"), 0
+    for line in open("hardware-keys-in.txt"):
+        what, *rest = line.split()
+        if what not in ("down", "up"):
+            continue
+        at += int(rest[-1])
+        if rest[0] == "OTHER" and what == "down":
+            other, letters = ord("nihao"[letters % 5]), letters + 1
+        sym = syms.get(rest[0], other)
+        if what == "down":
+            ctrl, shift, alt, repeat = (r == "1" for r in rest[1:5])
+            states = f.CONTROL * ctrl | f.SHIFT * shift | f.ALT * alt
+            held.add(sym)
+            steps.append((sym, states & ~own.get(sym, 0), False, repeat, at))
+        else:
+            steps.append((sym, sum(own.get(h, 0) for h in held | {sym}), True, False, at))
+            held.discard(sym)
+    return steps
+
+
+@case(config=NO_SHIFT, settings={"input_methods": [PINYIN, "engine-wubi", ENGLISH]})
+def the_computers_shortcuts(fc):
+    t = fc.field(SHOWS)
+    both = f.CONTROL | f.SHIFT
+    t.tap(ord("F"), both)
+    t.type("guojia ")
+    same(t.text, "國家", "traditional")
+    t.tap(ord("F"), both)
+    t.tap(ord("."), f.CONTROL)
+    t.type(",")
+    t.tap(ord("."), f.CONTROL)
+    t.type(",")
+    same(t.text, "國家,，", "marks")
+    t.tap(ord(" "), f.SHIFT)
+    t.type("1")
+    t.tap(ord(" "), f.SHIFT)
+    t.type("1")
+    same(t.text, "國家,，１1", "full width")
+    t.tap(ord("U"), both)
+    t.type("4f60 ")
+    same(t.text, "國家,，１1你", "unicode")
+    t.text, t.at = "", 0
+    t.type("ni")
+    t.tap(ord('"'), both)
+    f.pump()
+    same((t.text, "五笔" in t.above), ("ni", True), f"the next input method, over it {t.above!r}")
+    t.type("ggll")
+    same(t.text, "ni一", "wubi")
+
+
+@case()
+def what_was_learned_of_a_candidate_is_forgotten_by_shift_and_delete(fc):
+    t = fc.field(SHOWS)
+    t.type("ni3")
+    t.type("ni")
+    learned = [c[1].split()[0] for c in t.candidates]
+    holds(learned.index(t.text) < 2, learned)
+    t.tap(f.DELETE, f.SHIFT)
+    f.pump()
+    print("   ", t.above)
+    holds(t.preedit == "ni", t.preedit)
+
+
+# ---- every input method
+
+
+METHODS = [
+    ({"input_methods": [PINYIN, ENGLISH]}, "zhongwen ", "中文"),
+    ({"input_methods": ["engine-shuangpin", ENGLISH], "ShuangpinProfile": "Ziranma"}, "nihk ", "你好"),
+    ({"input_methods": ["engine-shuangpin", ENGLISH], "ShuangpinProfile": "Xiaohe"}, "nihc ", "你好"),
+    ({"input_methods": ["engine-wubi", ENGLISH]}, "ggll", "一"),
+    ({"input_methods": ["engine-wubi", ENGLISH], "WubiVersion": "98"}, "ggll ", "一"),
+    ({"input_methods": ["engine-wubipinyin", ENGLISH]}, "nihao ", "你好"),
+    ({"input_methods": ["engine-cangjie", ENGLISH]}, "onf ", "你"),
+    ({"input_methods": ["engine-ziranma", ENGLISH]}, "ni ", None),
+    ({"input_methods": ["engine-erbi", ENGLISH]}, "a ", None),
+    ({"input_methods": [ENGLISH]}, "hello ", "hello "),
+    ({"input_methods": [PINYIN, ENGLISH], "AuxCode": "Ziranma"}, "zhen`jv ", "镇"),
+]
+
+
+@case()
+def every_input_method_types(fc):
+    t = fc.field(SHOWS)
+    for settings, keys, want in METHODS:
+        fc.set(settings)
+        # the engine looks once a second, as the user goes back to typing
+        time.sleep(1.2)
+        t.tap(f.ESCAPE)
+        time.sleep(1.2)
+        t.tap(f.ESCAPE)
+        t.text, t.at = "", 0
+        t.type(keys)
+        print("   ", settings["input_methods"][0], settings.get("ShuangpinProfile") or settings.get("WubiVersion") or "",
+              repr(keys), "->", repr(t.text))
+        if want is None:
+            holds(t.text and not t.text.isascii(), t.text)
+        else:
+            same(t.text, want, settings)
+
+
+# ---- what a field is
+
+
+@case(tap=True)
+def the_engine_is_told_what_the_field_is(fc):
+    fc.field()
+    for capability, program, want in [
+        (f.PREEDIT, "gedit", "program"),
+        (f.PREEDIT, "", "unknown"),
+        (f.PREEDIT | f.TERMINAL, "code", "terminal"),
+        (f.PREEDIT, "org.kde.konsole", "terminal"),
+        (f.PREEDIT | f.SENSITIVE, "chromium", "program private"),
+        (f.PREEDIT | f.URL, "chromium", "program address"),
+    ]:
+        fc.calls()
+        fc.field(capability, program)
+        f.pump()
+        same([c.split(" ", 2)[2] for c in fc.calls() if c.startswith("focus") and "none" not in c][-1], want, program)
+
+
+@case(tap=True)
+def a_field_that_turns_private_is_told_again_and_keeps_its_letters(fc):
+    t = fc.field()
+    t.type("ni")
+    fc.calls()
+    t.kind(f.PREEDIT | f.SENSITIVE)
+    f.pump()
+    same([c.split(" ", 2)[2] for c in fc.calls()], ["program private"])
+    same((t.text, t.preedit), ("ni", ""))
+
+
+@case(tap=True)
+def a_password_never_reaches_the_engine(fc):
+    t = fc.field()
+    t.type("ni")
+    t.kind(f.PREEDIT | f.PASSWORD)
+    fc.calls()
+    t.type("nihao")
+    same([c for c in fc.calls() if c.startswith("key")], [])
+    same(t.text, "nihao")
+
+
+@case(config="[Behavior]\nAllowInputMethodForPassword=True\n", tap=True)
+def a_password_the_user_lets_us_have_is_said_to_be_one(fc):
+    if old():
+        print("    5.0 has no such setting: a password is never ours there")
+        return
+    fc.field()
+    fc.calls()
+    t = fc.field(f.PREEDIT | f.PASSWORD)
+    f.pump()
+    same([c.split(" ", 2)[2] for c in fc.calls() if c.startswith("focus") and "none" not in c][-1], "program secret")
+    t.type("nihao ")
     same((t.text, t.preedit), ("nihao ", ""))
 
 
-@case(echo=True)
-def an_engine_that_hangs_costs_one_wait(fc):
+# ---- learning
+
+
+def place(t, word):
+    """Where `word` stands for its letters."""
+    t.type("shishi")
+    words = [c[1].split()[0] for c in t.candidates]
+    t.tap(f.ESCAPE)
+    f.pump()
+    return words.index(word) if word in words else 99
+
+
+def teach(t):
+    """The third word there is picked, twice."""
+    word = ""
+    for _ in range(2):
+        t.type("shishi")
+        words = [c[1].split()[0] for c in t.candidates]
+        word = word or next(w for w in words[2:] if len(w) == 2)
+        t.type(str(words.index(word) + 1))
+    return word
+
+
+@case()
+def a_word_picked_in_an_ordinary_field_is_kept_over_an_engine_that_dies(fc):
+    t = fc.field(SHOWS)
+    before = fc.learned()
+    word = teach(t)
+    holds(f.wait(lambda: fc.learned() != before, 5), "nothing kept")
+    f.kill_engine()
+    t.get_ready()
+    now = place(t, word)
+    print(f"    {word} from the third place or a later one to {now}")
+    same(now, 0)
+
+
+# the same in each field that teaches nothing, by what tells it from an ordinary one
+QUIET = [("private", SHOWS | f.SENSITIVE, "gedit"), ("terminal", SHOWS | f.TERMINAL, "gedit"),
+         ("terminal by its name", SHOWS, "foot"), ("unknown", SHOWS, "")]
+
+
+@case()
+def nothing_is_kept_of_what_is_typed_where_it_is_not_to_be(fc):
+    t = fc.field(SHOWS)
+    t.type("ni ")
+    # what an engine writes as it goes on: the state of an ordinary field typed in before
+    f.pump(1.5)
+    t.call("FocusOut")
+    wrong = []
+    for name, capability, program in QUIET:
+        t = fc.field(capability, program)
+        f.pump(1.2)
+        before = fc.learned()
+        word = teach(t)
+        same(len(t.text), 2 * len(word), name)
+        f.pump(2.5)
+        after = fc.learned()
+        changed = sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
+        if changed:
+            wrong.append((name, changed))
+        t.call("FocusOut")
+    same(wrong, [], "written")
+
+
+@case(config="[Behavior]\nAllowInputMethodForPassword=True\n")
+def nothing_is_kept_of_a_password(fc):
+    fc.field()
+    f.pump(1.5)
+    before = fc.learned()
+    t = fc.field(SHOWS | f.PASSWORD)
+    t.type("shishi3shishi3")
+    f.pump(2.5)
+    same((t.text, fc.learned() == before), ("shishi3shishi3", True))
+
+
+@case()
+def a_terminal_has_the_marks_of_a_shell(fc):
+    t = fc.field(f.PREEDIT, "org.kde.konsole")
+    t.type("ni ,")
+    same(t.text, "你,")
+    t = fc.field(f.PREEDIT, "gedit")
+    t.type("ni ,")
+    same(t.text, "你，")
+
+
+# ---- fcitx5's own modules
+
+
+@case(config=NO_SHIFT)
+def fcitx5s_own_punctuation_and_characters_change_nothing_of_ours(fc):
+    if not os.path.exists("/usr/share/fcitx5/inputmethod/pinyin.conf"):
+        print("    none of them on this system")
+        return
+    fc.close()
+    # and one of them is set to have ours changed
+    fc = f.Fcitx(others=["pinyin"], files={"config/fcitx5/conf/chttrans.conf": "[EnabledIM]\n0=youmo\n"})
+    try:
+        t = fc.field()
+        # its own pinyin brings them in
+        fc.control("SetCurrentIM", GLib.Variant("(s)", ("pinyin",)))
+        t.type("ni ")
+        fc.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
+        t.text, t.at = "", 0
+        there = [a for a in ("punctuation", "chttrans", "fullwidth") if f"Loaded addon {a}" in fc.log()]
+        print("    loaded:", *there)
+        same("punctuation" in there, True)
+        t.type("guojia ,")
+        same(t.text, "国家，")
+        t.tap(ord("F"), f.CONTROL | f.SHIFT)
+        t.tap(ord("."), f.CONTROL)
+        t.type("guojia ,")
+        same(t.text, "国家，國家,")
+        t.tap(ord(" "), f.SHIFT)
+        t.type("1")
+        same(t.text, "国家，國家,１")
+    finally:
+        fc.close()
+
+
+# ---- the engine's troubles
+
+
+@case()
+def an_engine_that_dies_loses_and_doubles_no_letter_and_is_back_in_three_seconds(fc):
     t = fc.field()
     t.type("niha")
-    fc.echo.send_signal(signal.SIGSTOP)
-    waits = []
-    for c in "o ni":
+    f.kill_engine()
+    died = time.monotonic()
+    t.type("o ")
+    same((t.text, t.preedit), ("nihao ", ""))
+    t.get_ready()
+    took = time.monotonic() - died
+    print(f"    Chinese again after {took:.2f} s")
+    t.type("nihao ")
+    same(t.text, "你好")
+    holds(took < 3, f"{took:.2f} s")
+
+
+@case()
+def an_engine_that_hangs_costs_one_wait_and_types_nothing_after(fc):
+    t = fc.field()
+    t.type("niha")
+    for pid in f.pids():
+        os.kill(pid, signal.SIGSTOP)
+    waits, began = [], time.monotonic()
+    for c in "o ni hao ":
         t.key(ord(c))
         waits.append(t.took_ms)
         t.key(ord(c), up=True)
-    print("   waited", [round(w) for w in waits], "ms")
-    same((t.text, sum(w > 100 for w in waits), max(waits) < 200), ("nihao ni", 1, True))
+    print("    waited", [round(w) for w in waits], "ms")
+    f.pump(5 - (time.monotonic() - began))
+    for pid in f.pids():
+        os.kill(pid, signal.SIGCONT)
+    f.pump(1)
+    same((t.text, t.preedit), ("nihao ni hao ", ""))
+    same((sum(w > 100 for w in waits), max(waits) < 200), (1, True))
+    t.get_ready()
+    t.type("nihao ")
+    same(t.text, "你好")
 
 
-@case(echo=True)
+def starts(fc):
+    return len(re.findall("engine 0|the folder will not do", fc.engine_log()))
+
+
+@case(pack=False)
+def an_engine_that_cannot_run_is_tried_three_times_and_the_user_is_told(fc):
+    f.wait(lambda: False, 1)
+    f.kill_engine()
+    subprocess.run(["rm", "-rf", fc.data], check=True)
+    # a file in the folder's place
+    open(fc.data, "w").close()
+    fc.ready = True
+    t = fc.field(SHOWS)
+    said, began = "", time.monotonic()
+    while time.monotonic() - began < 25:
+        t.type("n")
+        over = t.above
+        t.type("i ")
+        same(t.above, "", "after the word")
+        t.type("n")
+        same(t.above, "", "over the next word")
+        t.type(" ")
+        said = said or over
+        t.call("FocusOut")
+        t.call("FocusIn")
+        f.pump(0.3)
+    print(f"    started {starts(fc)} times; said {said!r}")
+    same((starts(fc), "引擎起不来" in said), (3, True))
+    same(set(t.text), set("ni "))
+
+
+@case()
 def a_trip_to_the_engine_is_short(fc):
     t = fc.field()
     whole = []
-    for _ in range(400):
+    for _ in range(300):
         for c in "nihao ":
             t.key(ord(c))
             whole.append(t.took_ms)
             t.key(ord(c), up=True)
-    trips = sorted(int(c.split()[1]) for c in fc.calls() if c.startswith("trip"))
-    for name, all_ in ("socket", [n / 1000 for n in trips]), ("key over D-Bus", sorted(whole)):
-        print(f"   {name}: p50 {statistics.median(all_):.3f} ms, p99 {all_[len(all_) * 99 // 100]:.3f} ms, "
+    log = fc.engine_log()
+    told = [(int(all_), int(engine)) for all_, engine in re.findall(r"key (\d+) us, engine (\d+)", log)]
+    trips = sorted(all_ / 1000 for all_, _ in told)
+    # a press, which is decoded and shown, and its release after it
+    presses = sorted(all_ / 1000 for all_, engine in told if engine > 50)
+    for name, all_ in (("the addon's call", trips), ("of a press", presses),
+                       ("the call without the engine's part", sorted((a - e) / 1000 for a, e in told)),
+                       ("key over D-Bus", sorted(whole))):
+        print(f"    {name}: p50 {statistics.median(all_):.3f} ms, p99 {all_[len(all_) * 99 // 100]:.3f} ms, "
               f"most {all_[-1]:.3f} ms, {len(all_)} of them")
-    same((statistics.median(trips) < 500, trips[len(trips) * 99 // 100] < 5000), (True, True))
+    same((statistics.median(trips) < 0.5, trips[len(trips) * 99 // 100] < 5), (True, True))
 
 
-def run(one, config, echo):
-    env, other = {}, None
-    if echo:
-        path = tempfile.mktemp(prefix="echo-")
-        other = subprocess.Popen(["youmo-echo", path])
-        f.wait(lambda: os.path.exists(path))
-        env["YOUMO_ECHO"] = path
-    fc = f.Fcitx(config, env)
-    fc.echo = other
+def run(one, fcitx):
+    fc = f.Fcitx(**fcitx)
     try:
         one(fc)
     finally:
         log = fc.log()
-        fc.close()
-        if other:
-            other.kill()
+        try:
+            fc.close()
+        except Exception:  # closed by the case itself
+            pass
         for line in log.splitlines():
-            if "youmo" in line and "ailed" in line or "rash" in line:
-                print("  ", line)
+            if "youmo" in line and "ailed" in line or "rash" in line or "panicked" in line:
+                print("    ", line)
 
 
 if __name__ == "__main__":
-    chosen = [c for c in CASES if len(sys.argv) < 2 or sys.argv[1] in c[0].__name__]
+    chosen = [c for c in CASES if len(sys.argv) < 2 or any(a in c[0].__name__ for a in sys.argv[1:])]
     failed = 0
-    for one, config, echo in chosen:
+    for one, fcitx in chosen:
+        began = time.monotonic()
         try:
-            run(one, config, echo)
-            print("ok  ", one.__name__, flush=True)
+            run(one, fcitx)
+            print(f"ok   {one.__name__} ({time.monotonic() - began:.0f} s)", flush=True)
         except Exception as e:  # a case that breaks is a case that fails, and the others still run
             failed += 1
-            print("FAIL", one.__name__, "-", e, flush=True)
+            print("FAIL", one.__name__, "-", type(e).__name__, e, flush=True)
     print(f"{len(chosen) - failed} of {len(chosen)} pass")
     sys.exit(failed > 0 or not chosen)

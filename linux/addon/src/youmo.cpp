@@ -1,5 +1,6 @@
 #include "door.h"
 
+#include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/utf8.h>
 #include <fcitx/addonfactory.h>
@@ -13,6 +14,7 @@
 #include <fcitx/instance.h>
 #include <fcitx/userinterface.h>
 
+#include <exception>
 #include <memory>
 #include <string>
 #include <vector>
@@ -91,10 +93,25 @@ Text composition(const std::string &shown, uint32_t cursor, TextFormatFlags form
     return text;
 }
 
+// The bus starts it, once for all who ask, and answers when it is there or has ended.
+bool startEngine() {
+    // longer than the engine waits for one that is leaving
+    constexpr uint64_t MOST_US = 15'000'000;
+    try {
+        dbus::Bus bus(dbus::BusType::Session);
+        auto call = bus.createMethodCall("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                                         "StartServiceByName");
+        call << "io.github.sraw.youmo.Engine" << static_cast<uint32_t>(0);
+        return call.call(MOST_US).type() == dbus::MessageType::Reply;
+    } catch (const std::exception &) {
+        return false;
+    }
+}
+
 class Youmo : public InputMethodEngine {
 public:
     explicit Youmo(Instance *instance)
-        : instance_(instance), door_(youmo_open()), contexts_([this](InputContext &) { return new Context(++last_); }) {
+        : instance_(instance), door_(youmo_open(startEngine)), contexts_([this](InputContext &) { return new Context(++last_); }) {
         instance_->inputContextManager().registerProperty("youmo", &contexts_);
         changes_ = instance_->watchEvent(
             EventType::InputContextCapabilityChanged, EventWatcherPhase::PostInputMethod, [this](Event &event) {
@@ -119,12 +136,22 @@ public:
         const YoumoKey key{static_cast<int32_t>(raw.sym()),
                            static_cast<int32_t>(states.toInteger()),
                            static_cast<uint32_t>(raw.code()),
-                           event.time(),
+                           static_cast<uint32_t>(event.time()),
                            event.isRelease(),
                            repeat};
         const auto *shown = youmo_key(door_, idOf(ic), &key);
         if (shown == nullptr) {
+            const auto &panel = ic->inputPanel();
+            if (event.isRelease() && panel.clientPreedit().empty() && panel.preedit().empty()) {
+                // what its press had to say stays to be read
+                return;
+            }
             leave(ic, true);
+            const auto *why = event.isRelease() ? nullptr : youmo_trouble(door_);
+            if (why != nullptr) {
+                ic->inputPanel().setAuxUp(Text(why));
+                ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+            }
             return;
         }
         show(ic, *shown);
@@ -146,7 +173,7 @@ public:
         leave(ic, keep);
         if (focused_ == idOf(ic)) {
             focused_ = 0;
-            youmo_focus(door_, idOf(ic), nullptr);
+            youmo_left(door_, idOf(ic));
         }
     }
 
@@ -175,13 +202,13 @@ private:
         const auto is = ic->capabilityFlags();
         const CapabilityFlags address{CapabilityFlag::Url, CapabilityFlag::Email, CapabilityFlag::Digit,
                                       CapabilityFlag::Number, CapabilityFlag::Dialable};
-        const auto program = is.test(CapabilityFlag::Terminal) ? YOUMO_TERMINAL
-                             : ic->program().empty()           ? YOUMO_UNKNOWN
-                                                               : YOUMO_PROGRAM;
+        const auto program = ic->program();
         const YoumoField field{is.test(CapabilityFlag::Password), is.test(CapabilityFlag::Sensitive),
-                               is.testAny(address), static_cast<uint8_t>(program)};
+                               is.testAny(address), is.test(CapabilityFlag::Terminal), program.c_str()};
         focused_ = idOf(ic);
-        youmo_focus(door_, focused_, &field);
+        if (youmo_focus(door_, focused_, &field)) {
+            leave(ic, !field.secret);
+        }
     }
 
     void after(InputContext *ic, const YoumoShown *shown) {
@@ -255,7 +282,8 @@ Page::Page(Youmo *youmo, InputContext *ic, const YoumoShown &shown)
       next_(shown.has_next), vertical_(shown.vertical) {
     setPageable(this);
     for (size_t i = 0; i < shown.candidate_count; i++) {
-        labels_.emplace_back(std::string(shown.candidates[i].label) + " ");
+        const std::string label = shown.candidates[i].label;
+        labels_.emplace_back(label.empty() ? label : label + " ");
         words_.push_back(std::make_unique<Word>(youmo, page_, static_cast<uint32_t>(i), shown.candidates[i]));
     }
 }

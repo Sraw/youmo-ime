@@ -1,0 +1,7 @@
+[package]
+name = "youmo-linux-common"
+description = "Where the user's folder is and what the engine is called on Linux, for the engine and for what looks for it"
+version.workspace = true
+edition = "2024"
+license = "LGPL-2.1-or-later"
+publish = false

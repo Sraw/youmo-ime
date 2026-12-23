@@ -1,16 +1,20 @@
-"""A fcitx5 of its own on a bus of its own, and a text field on it as a program's: over fcitx5's D-Bus interface, no screen."""
+"""A fcitx5 and an engine of their own on a bus of their own, and a text field as a program's: over fcitx5's D-Bus
+interface, no screen."""
+import json
 import os
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import time
 
 from gi.repository import Gio, GLib
 
 PREEDIT, PASSWORD, EMAIL, URL = 1 << 1, 1 << 3, 1 << 7, 1 << 12
-CLIENT_UNFOCUS_COMMIT, TERMINAL, SENSITIVE, REPEATS = 1 << 5, 1 << 32, 1 << 36, 1 << 38
-SHIFT, CONTROL = 1, 4
-SHIFT_L, SHIFT_R, CONTROL_L, BACKSPACE, LEFT = 0xFFE1, 0xFFE2, 0xFFE3, 0xFF08, 0xFF51
+CLIENT_UNFOCUS_COMMIT, TERMINAL, SENSITIVE, CLIENT_SIDE = 1 << 5, 1 << 32, 1 << 36, 1 << 39
+SHIFT, CONTROL, ALT = 1, 4, 8
+SHIFT_L, SHIFT_R, CONTROL_L, BACKSPACE, LEFT, ESCAPE, DELETE = 0xFFE1, 0xFFE2, 0xFFE3, 0xFF08, 0xFF51, 0xFF1B, 0xFFFF
 
 # another of fcitx5's, such as pinyin, to see whose doing something is
 IM = os.environ.get("IM", "youmo")
@@ -18,7 +22,13 @@ IM = os.environ.get("IM", "youmo")
 # X11's codes of a US keyboard: fcitx5 reads the key anew by them where it has a layout of its own
 _ROWS = {10: "1234567890-=", 24: "qwertyuiop[]", 38: "asdfghjkl;'", 52: "zxcvbnm,./"}
 _CODES = {ord(c): first + i for first, row in _ROWS.items() for i, c in enumerate(row)}
-_CODES |= {ord(" "): 65, ord("F"): 41, ord("("): 18, SHIFT_L: 50, SHIFT_R: 62, CONTROL_L: 37, BACKSPACE: 22}
+_CODES |= {ord(" "): 65, ord("`"): 49, ord("\\"): 51, ord("|"): 51, ord("("): 18, ord('"'): 48, ord("_"): 20,
+           ord("F"): 41, ord("U"): 30, SHIFT_L: 50, SHIFT_R: 62, CONTROL_L: 37, BACKSPACE: 22, ESCAPE: 9, DELETE: 119,
+           LEFT: 113}
+
+ENGINE = "/usr/libexec/youmo/youmo-engine"
+PACK = "/cache/target/pack/text.youmopack"
+_PACKS = "/tmp/packs"
 
 
 def pump(seconds=0.05):
@@ -38,11 +48,51 @@ def wait(what, seconds=10):
     return False
 
 
+def pids():
+    """The engines that run, not one that ended and is still listed."""
+    found = []
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            name, state = open(f"/proc/{pid}/stat").read().split("(", 1)[1].rsplit(") ", 1)
+        except (OSError, IndexError):
+            continue
+        if name == "youmo-engine" and state[0] != "Z":
+            found.append(int(pid))
+    return found
+
+
+def kill_engine():
+    for pid in pids():
+        os.kill(pid, signal.SIGKILL)
+    if not wait(lambda: not pids()):
+        raise RuntimeError("an engine that does not die")
+
+
+def packs():
+    """A folder with the text pack in use, as an engine left it that took it in: once for all."""
+    if not os.path.exists(_PACKS):
+        home = tempfile.mkdtemp(prefix="first-")
+        os.makedirs(f"{home}/youmo/packs")
+        shutil.copy(PACK, f"{home}/youmo/packs/text.youmopack")
+        env = {**os.environ, "XDG_DATA_HOME": home, "XDG_RUNTIME_DIR": home, "XDG_STATE_HOME": home}
+        os.chmod(home, 0o700)
+        first = subprocess.Popen([ENGINE], env=env)
+        there = wait(lambda: os.path.exists(f"{home}/youmo/packs/current"), 60)
+        first.kill()
+        first.wait()
+        if not there:
+            raise RuntimeError("the pack was not taken: " + open(f"{home}/youmo/logs/engine.log").read())
+        os.rename(f"{home}/youmo/packs", _PACKS)
+    return _PACKS
+
+
 class Fcitx:
     """`config`: the text of fcitx5's own config file; none: its defaults. `files`: others, by their path from its home.
-    `others`: input methods beside ours. `through`: what starts it in its own time, {} being the script that does."""
+    `others`: input methods beside ours. `through`: what starts it in its own time, {} being the script that does.
+    `settings`: the engine's. `tap`: what the addon says to it is written down, and the engine is not the bus's to start.
+    `pack`: whether it has the text pack."""
 
-    def __init__(self, config="", env=None, files=None, through=("{}",), others=()):
+    def __init__(self, config="", env=None, files=None, through=("{}",), others=(), settings=None, tap=False, pack=True):
         self.home = tempfile.mkdtemp(prefix="youmo-")
         os.makedirs(f"{self.home}/config/fcitx5")
         for path, content in (files or {}).items():
@@ -56,9 +106,33 @@ class Fcitx:
                     f"[Groups/0/Items/0]\nName=keyboard-us\nLayout=\n[Groups/0/Items/1]\nName={IM}\nLayout=\n"
                     + "".join(f"[Groups/0/Items/{i}]\nName={name}\nLayout=\n" for i, name in enumerate(others, 2)) +
                     "[GroupOrder]\n0=Default\n")
+        # a session with a compositor has one
+        run = os.environ.get("XDG_RUNTIME_DIR") or f"{self.home}/run"
+        os.makedirs(run, 0o700, exist_ok=True)
+        self.data = f"{self.home}/data/youmo"
+        os.makedirs(f"{self.data}/packs")
+        if pack:
+            for name in os.listdir(packs()):
+                os.link(f"{packs()}/{name}", f"{self.data}/packs/{name}")
+        if settings:
+            self.set(settings)
+        self.where = {"XDG_CONFIG_HOME": f"{self.home}/config", "XDG_DATA_HOME": f"{self.home}/data",
+                      "XDG_STATE_HOME": f"{self.home}/state", "XDG_RUNTIME_DIR": run, **(env or {})}
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        # for what the bus starts, the engine
+        self.bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                           "UpdateActivationEnvironment", GLib.Variant("(a{ss})", (self.where,)), None, 0, 2000)
         self.calls_path = f"{self.home}/calls"
-        env = {**os.environ, "XDG_CONFIG_HOME": f"{self.home}/config", "XDG_DATA_HOME": f"{self.home}/data",
-               "YOUMO_CALLS": self.calls_path, **(env or {})}
+        self.tapped = tap
+        self.tap = []
+        if tap:
+            self.start_engine()
+            wait(lambda: os.path.exists(f"{self.home}/real/youmo/typing.sock"))
+            self.tap.append(subprocess.Popen([sys.executable, f"{os.path.dirname(os.path.abspath(__file__))}/tap.py",
+                                              f"{run}/youmo/typing.sock", f"{self.home}/real/youmo/typing.sock",
+                                              self.calls_path]))
+            wait(lambda: os.path.exists(f"{run}/youmo/typing.sock"))
+        env = {**os.environ, **self.where}
         self.log_path = f"{self.home}/log"
         start = f"{self.home}/start"
         with open(start, "w") as f:
@@ -66,9 +140,33 @@ class Fcitx:
         os.chmod(start, 0o755)
         self.process = subprocess.Popen([w.replace("{}", start) for w in through], env=env, stdout=subprocess.DEVNULL,
                                         stderr=open(f"{self.home}/through", "w"))
-        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         if not wait(lambda: self._owned("org.fcitx.Fcitx5")):
             raise RuntimeError("fcitx5 is not up: " + self.log())
+        self.ready = False
+
+    def set(self, settings):
+        with open(f"{self.data}/settings.json", "w") as f:
+            json.dump(settings, f)
+
+    def start_engine(self):
+        """By hand, behind the tap."""
+        real = f"{self.home}/real"
+        os.makedirs(real, 0o700, exist_ok=True)
+        self.tap.append(subprocess.Popen([ENGINE], env={**os.environ, **self.where, "XDG_RUNTIME_DIR": real}))
+
+    def engine_log(self):
+        path = f"{self.home}/state/youmo/logs/engine.log"
+        return open(path).read() if os.path.exists(path) else ""
+
+    def learned(self):
+        """What is kept of what was typed, byte for byte."""
+        kept = {}
+        for folder, inside, names in os.walk(self.data):
+            inside[:] = [d for d in inside if d != "packs"]
+            for name in names:
+                with open(f"{folder}/{name}", "rb") as f:
+                    kept[os.path.relpath(f"{folder}/{name}", self.data)] = f.read()
+        return kept
 
     def _owned(self, name):
         return self.bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
@@ -78,7 +176,7 @@ class Fcitx:
         return open(self.log_path, errors="replace").read() if os.path.exists(self.log_path) else ""
 
     def calls(self):
-        """What the addon asked of the stand-in's door, since the last look."""
+        """What the addon said to the engine through the tap, since the last look."""
         lines = open(self.calls_path).read().splitlines() if os.path.exists(self.calls_path) else []
         new, self._read = lines[getattr(self, "_read", 0):], len(lines)
         return new
@@ -93,6 +191,11 @@ class Fcitx:
     def close(self):
         self.process.terminate()
         self.process.wait(10)
+        kill_engine()
+        for one in self.tap:
+            one.kill()
+            one.wait()
+        shutil.rmtree(f"{self.where['XDG_RUNTIME_DIR']}/youmo", ignore_errors=True)
         shutil.rmtree(self.home, ignore_errors=True)
 
 
@@ -101,6 +204,8 @@ class Field:
         self.fcitx = fcitx
         self.text, self.at = "", 0
         self.preedit, self.preedit_cursor = "", -1
+        # with CLIENT_SIDE
+        self.above, self.candidates, self.highlighted = "", [], -1
         self.events = []
         self.path = fcitx.bus.call_sync(
             "org.fcitx.Fcitx5", "/org/freedesktop/portal/inputmethod", "org.fcitx.Fcitx.InputMethod1",
@@ -111,6 +216,24 @@ class Field:
         self.kind(capability)
         self.call("FocusIn")
         fcitx.control("SetCurrentIM", GLib.Variant("(s)", ("youmo",)))
+        if not fcitx.ready and not capability & PASSWORD:
+            self.get_ready()
+            fcitx.ready = True
+
+    def get_ready(self, seconds=20):
+        """Until the engine has a letter; how long that took."""
+        began = time.monotonic()
+        while time.monotonic() - began < seconds:
+            self.tap(ord("n"))
+            pump()
+            there = self.preedit != ""
+            # else a letter would only go on with the word begun without it
+            self.tap(BACKSPACE)
+            pump()
+            self.text, self.at, self.events = "", 0, []
+            if there:
+                return time.monotonic() - began
+        raise RuntimeError("no engine: " + self.fcitx.engine_log() + self.fcitx.log())
 
     def call(self, method, args=None):
         return self.fcitx.bus.call_sync("org.fcitx.Fcitx5", self.path, "org.fcitx.Fcitx.InputContext1", method, args,
@@ -135,14 +258,17 @@ class Field:
             self.events.append(("forward", args[0]))
             if args[0] == LEFT:
                 self.at -= 1
+        elif signal == "UpdateClientSideUI":
+            self.above = "".join(t for t, _ in args[2])
+            self.candidates, self.highlighted = args[4], args[5]
 
-    def key(self, sym, states=0, up=False):
+    def key(self, sym, states=0, up=False, repeat=False, at=0):
         """Whether fcitx5 took it; a character it did not take goes into the field, as in a program."""
         began = time.monotonic()
-        taken = self.call("ProcessKeyEvent", GLib.Variant("(uuubu)", (sym, _CODES.get(sym, 0), states, up, 0)))[0]
+        taken = self.call("ProcessKeyEvent", GLib.Variant("(uuubu)", (sym, _CODES.get(sym, 0), states | repeat << 31, up, at)))[0]
         self.took_ms = (time.monotonic() - began) * 1000
         pump(0.002)
-        if not up and not taken and 0x20 <= sym < 0x7F and not states & CONTROL:
+        if not up and not taken and 0x20 <= sym < 0x7F and not states & (CONTROL | ALT):
             self._insert(chr(sym))
         return taken
 

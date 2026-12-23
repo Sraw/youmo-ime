@@ -1,0 +1,105 @@
+//! The engine's process: one for a user, started by the session's D-Bus as the first shell asks for it, never by hand.
+//! It says nothing of what is typed. Where it cannot run it says why on standard error, which systemd's journal has.
+
+mod log;
+
+use log::Log;
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::mpsc::channel;
+use std::time::Duration;
+use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_desk_socket::doors::Numbers;
+use youmo_desk_socket::folder::{self, TYPING};
+use youmo_desk_socket::serve::{self, FAILED, Sockets};
+use youmo_desk_socket::stream::Socket;
+use youmo_desk_socket::system::{free, now_ms, offset_ms};
+use youmo_desk_socket::watch::Own;
+use youmo_linux_common::{NAME, data};
+use youmo_pack::built;
+use youmo_wire::message::Program;
+
+const LOOK: Duration = Duration::from_millis(20);
+
+fn main() {
+    let own = Own::new();
+    let fail = |why: &str| -> ! {
+        eprintln!("youmo-engine: {why}");
+        std::process::exit(FAILED)
+    };
+    let own = own.unwrap_or_else(|e| fail(&format!("its own file: {}", e.kind())));
+    let run = folder::runtime().unwrap_or_else(|why| fail(&why));
+    let data = data().unwrap_or_else(|| fail("no home folder"));
+    let (to, heard) = channel();
+    let there = run.clone();
+    std::thread::spawn(move || told(&there));
+    let setup = Setup { computer: Computer::Linux, data, app: app(), checker: built::checker() };
+    let system = Linux(RefCell::new(Log::open()));
+    serve::serve(&system, setup, &Sockets { run, typing: true }, own, &Numbers::default(), &to, &heard)
+}
+
+// The bus tells whoever had it start this process once the name is taken: not before the socket is there, so that one
+// that ends before is told of as one that did not start.
+fn told(run: &Path) {
+    while Socket::connect(run, TYPING).is_err() {
+        std::thread::sleep(LOOK);
+    }
+    let taken = zbus::blocking::connection::Builder::session().and_then(|b| b.name(NAME)).and_then(|b| b.build());
+    match taken {
+        // had for as long as the process lives
+        Ok(connection) => std::mem::forget(connection),
+        Err(e) => eprintln!("youmo-engine: not on the session's bus: {e}"),
+    }
+}
+
+// what the packages put in `share/youmo`, beside the `libexec` this program is in
+fn app() -> PathBuf {
+    let exe = std::env::current_exe().unwrap_or_default();
+    exe.ancestors().nth(3).map(|top| top.join("share/youmo")).unwrap_or_default()
+}
+
+struct Linux(RefCell<Log>);
+
+impl System for Linux {
+    fn now_ms(&self) -> u64 {
+        now_ms()
+    }
+
+    // the framework gives a key only of the field the user is in
+    fn front(&self) -> Front {
+        Front::Whoever
+    }
+
+    // One connection is for every program: the shell says with each field what it is in.
+    fn program(&self, _: u32) -> Result<Program, String> {
+        Ok(Program::Unknown)
+    }
+
+    // fcitx5 and IBus draw the candidates by themes of their own, dark and light: the look told with them is not used
+    fn dark(&self) -> bool {
+        false
+    }
+
+    fn offset_ms(&self) -> i32 {
+        offset_ms()
+    }
+
+    fn free(&self) -> fn(&Path) -> Option<u64> {
+        free
+    }
+
+    fn open_settings(&self, page: &str) -> Result<(), String> {
+        let mut child = Command::new("youmo-settings").arg(page).spawn().map_err(|e| e.kind().to_string())?;
+        std::thread::spawn(move || child.wait());
+        Ok(())
+    }
+
+    fn notes(&self) -> bool {
+        log::ON
+    }
+
+    fn note(&self, line: String) {
+        self.0.borrow_mut().line(&line);
+    }
+}

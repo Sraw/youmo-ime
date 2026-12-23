@@ -24,7 +24,7 @@ f.wait(lambda: any(n.startswith("wayland-") and not n.endswith(".lock") for n in
 os.environ["WAYLAND_DISPLAY"] = "wayland-1"
 f.wait(lambda: any(n.startswith("sway-ipc") for n in os.listdir("/tmp/run")))
 os.environ["SWAYSOCK"] = "/tmp/run/" + next(n for n in os.listdir("/tmp/run") if n.startswith("sway-ipc"))
-fc = f.Fcitx(ACTIVE, files=theme.files(modern=True, dark=os.environ.get("THEME") != "light"))
+fc = f.Fcitx(ACTIVE, tap=True, files=theme.files(modern=True, dark=os.environ.get("THEME") != "light"))
 
 
 def windows(node=None):
@@ -58,6 +58,13 @@ def key(*args):
     settle(0.6)
 
 
+def taught(what, before, should):
+    """Whether what was typed since `before` left something in the user's folder."""
+    settle(2.5)
+    does = fc.learned() != before
+    look(f"{what} teaches", does, "" if does == should else "WRONG")
+
+
 def shoot(name):
     run("grim", f"{OUT}/{name}-{SCALE}.png")
 
@@ -73,7 +80,10 @@ key(" ")
 key("zhongwen")
 opened(["foot", "sh", "-c", "cat > /tmp/foot"], "foot", "foot")
 look("foot told", told(fc))
+settle(2)
+before = fc.learned()
 key("ni ")
+taught("foot", before, False)
 key("nihao")
 shoot("foot")
 go("zenity")
@@ -95,8 +105,11 @@ for name, kind, extra in [("plain", "", []), ("incognito", "", ["--incognito"]),
     browser = opened(["chromium", "--no-sandbox", "--ozone-platform=wayland", "--disable-gpu", "--no-first-run",
                       f"--user-data-dir=/tmp/chromium-{name}", *extra, "--app=" + PAGE.format(kind)], f"chromium-{name}",
                      "chrom")
-    look(f"chromium {name} told", sorted({c.split(" ", 2)[2] for c in told(fc)}))
+    look(f"chromium {name} told", sorted({c.split(" ", 2)[-1] for c in told(fc)}))
+    settle(2)
+    before = fc.learned()
     key("ni ")
+    taught(f"chromium {name}", before, name in ("plain", "url"))
     key("nihao")
     shoot(f"chromium-{name}")
     opened(["foot", "cat"], "foot2", "foot")

@@ -840,3 +840,7 @@ for _n in (*range(1, 13), *range(31, 101), *range(102, 113)):
     case(f"HK-W{_n:02}", needs="manual:Windows 虚拟机")(lambda d: None)
 # the test VM runs no Source 2 game
 case("HK-W101", needs="manual:用户的 Windows 电脑")(lambda d: None)
+
+# fcitx5's addon and the engine: linux/test, in a container
+for _n in range(1, 33):
+    case(f"HK-L{_n:02}", needs="manual:Linux 容器")(lambda d: None)

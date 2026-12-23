@@ -22,6 +22,7 @@ ios	PR-14	还没有出过上一版
 ios	VO-*	没有语音输入：键盘扩展用不了麦克风
 ios	ST-69 ST-230 ST-231 ST-233 ST-234 ST-235 ST-236 ST-246 ST-250	没有语音输入，也就没有语音包
 android,harmony,ios	HK-W*	电脑版（Windows）自己的用例
+android,harmony,ios	HK-L*	电脑版（Linux）自己的用例
 ios	HK-* KB-131	没有实体键盘：键盘扩展收不到它的按键
 ios	AX-13 HW-* LC-35 ST-122 ST-123 ST-124 TB-67	没有手写
 ios	LC-18 LS-40 LS-45 LS-67 MN-03 MN-10 MN-11 MN-12 MN-13 TB-22 TB-23 TB-24 TB-32 TB-34 TB-35 TB-36 TB-37 TB-39 TB-53 TB-58 TB-59 TB-60 TB-62 TB-63 TB-91 TB-371	没有悬浮键盘

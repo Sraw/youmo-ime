@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The engine and the addon compiled in the deb12 container from this checkout, as <results>/built.tar: a tree of files as
+# the packages will put them, the addon's place apart, which is each system's own.
+#   compile.sh <results>          CHECK=1: clippy and the unit tests too, on Linux
+# ENGINE_DATA: where `./gradlew :app:assembleDebug` made what the engine has beside the text pack (default this
+# checkout's app/build/generated). PACK=<text pack>: put into the volume, for the tests to type with; once.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+top=$(cd "$here/../.." && pwd)
+out=$1
+mkdir -p "$out"
+if [ -n "${PACK:-}" ]; then
+  CACHE=rw "$here/box.sh" run deb12 900 sh -c 'mkdir -p /cache/target/pack && cat >/cache/target/pack/text.youmopack' <"$PACK"
+fi
+share=$(mktemp -d)
+trap 'rm -rf "$share"' EXIT
+mkdir "$share/share"
+for name in emoji chaizi charinfo charlevels opencc auxcode; do
+  cp "${ENGINE_DATA:-$top/app/build/generated}/engine-$name/engine/"*.data "$share/share/" ||
+    { echo "./gradlew :app:assembleDebug makes it, or set ENGINE_DATA" >&2; exit 1; }
+done
+cp "$top/app/src/main/host-assets/pkgdata/unicode/charselectdata" "$top/app/src/main/res/raw/"builtin_theme_*.theme \
+  "$share/share/"
+# what the crates read outside their own folders
+read=(app/packs.properties app/pack-keys app/src/main/host-assets/pkgdata app/src/main/res/raw
+  app/src/main/res/values-zh-rCN/strings.xml lib/ime-core/src/main/resources
+  lib/keyboard-scene/src/commonMain/layouts lib/keyboard-scene/src/commonMain/themes)
+# the times are the files' own, by which cargo knows what is new
+COPYFILE_DISABLE=1 tar --no-xattrs --exclude target --exclude lib/engine-rs/parity --exclude '*.png' \
+  -cf - -C "$top" lib/engine-rs linux "${read[@]}" -C "$share" share |
+  CACHE=rw MEMORY=4g "$here/box.sh" run deb12 3000 bash -c "
+    mkdir -p /work /out && cd /work && tar -xf - && CHECK=${CHECK:-} linux/test/make.sh /out >/out/said 2>&1 || echo failed >>/out/said
+    tar -C /out -cf - ." | tar -C "$out" -xf -
+cat "$out/said"
+! tail -1 "$out/said" | grep -qx failed

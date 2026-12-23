@@ -23,7 +23,7 @@ WHERE = ("--x11-display", ":8") if os.path.exists("/usr/bin/Xvfb") else ("--virt
 if WHERE != ("--virtual",):
     start(["Xvfb", ":8", "-screen", "0", "1200x700x24"])
     f.wait(lambda: os.path.exists("/tmp/.X11-unix/X8"))
-fc = f.Fcitx(ACTIVE, files=theme.files(modern=True), env={"XDG_CONFIG_DIRS": "/etc/xdg"},
+fc = f.Fcitx(ACTIVE, tap=True, files=theme.files(modern=True), env={"XDG_CONFIG_DIRS": "/etc/xdg"},
              through=("/tmp/kwin_wayland", *WHERE, "--width", "1200", "--height", "700", "--no-lockscreen", "--socket",
                       "wayland-9", "--inputmethod", "{}"))
 os.environ["WAYLAND_DISPLAY"] = "wayland-9"

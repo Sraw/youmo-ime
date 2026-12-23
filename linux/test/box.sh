@@ -2,7 +2,9 @@
 # One image built, or one command run in one, on the home server, within what was agreed for it: one container at a time,
 # half the cores and none of the fast ones, no swap, no port, no directory of the server's, no network but for a build.
 #   box.sh build <image>                       from images/<image>.Dockerfile
-#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g, NET=1 for the network
+#   box.sh run <image> <seconds> <command>     standard input is the command's; MEMORY=3g
+# For run, CACHE=rw: compiling, with the network and the two volumes of what cargo fetched and made; CACHE=ro: with what
+# it made to read, at /cache/target.
 set -euo pipefail
 cd "$(dirname "$0")"
 host=${YOUMO_LINUX_HOST:-sraw-server}
@@ -29,9 +31,19 @@ case $what in
     seconds=$3
     shift 3
     net=none
-    [ "${NET:-}" = 1 ] && net=bridge
+    volumes=()
+    case ${CACHE:-} in
+      rw)
+        net=bridge
+        for of in cargo target; do
+          docker --context "$host" volume create --label youmo-linux=1 "youmo-linux-$of" </dev/null >/dev/null
+          volumes+=(-v "youmo-linux-$of:/cache/$of")
+        done
+        ;;
+      ro) volumes=(-v youmo-linux-target:/cache/target:ro) ;;
+    esac
     timeout $((seconds + 30)) docker --context "$host" run --rm -i --init --label youmo-linux=1 --name youmo-linux \
-      --network "$net" "${limits[@]}" --pids-limit 1000 --shm-size 512m --security-opt no-new-privileges \
+      --network "$net" "${limits[@]}" ${volumes[@]+"${volumes[@]}"} --pids-limit 1000 --shm-size 512m --security-opt no-new-privileges \
       "youmo-linux:$image" timeout -k 5 "$seconds" "$@"
     ;;
   *) echo "build or run" >&2; exit 2 ;;

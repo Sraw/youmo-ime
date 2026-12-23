@@ -964,3 +964,200 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 输入法 → 拼音 **›**，「辅助码」选「导入的码表」，点下面的「导入」选这个文件；在记事本里打 `ni`，按 `` ` `` 再打「你」的码。再导入照片。
 - **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说不是 UTF-8 文本文件，原来的码表还在用。
 - **Rust**：youmo-desk 的 `manage::tests::an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with`。
+
+## Linux
+
+在 sraw-server 的容器里跑（linux/README.md）：引擎和插件是真的，fcitx5 是真的，框是测试程序经 D-Bus 建的。先 `linux/test/compile.sh`，再
+`linux/test/in-box.sh <镜像> 900 <结果> dbus-run-session -- python3 headless.py`；「容器」一行写的是 `headless.py` 里的名字。前提里的「普通框」是能显示编码、有程序名的框。
+
+### HK-L01 [P0] Linux：打拼音，编码在框里，候选在下面，空格上屏
+- **前提**：普通框。
+- **操作**：按 n i h a o，看一眼，按空格。
+- **预期**：编码「ni hao」在框里、光标在最后，第一个候选是「你好」；空格上屏「你好」，编码和候选都收起。
+- **容器**：`a_word_is_typed`。
+
+### HK-L02 [P1] Linux：先选前面的字，光标还在对的地方
+- **前提**：普通框。
+- **操作**：按 n i h a o，翻到「你」按它的数字；按一次 ←。
+- **预期**：编码是「你 hao」一类，光标在最后；← 以后光标在 o 前面，没有跑到汉字中间。
+- **容器**：`the_cursor_stands_where_the_engine_says`。
+
+### HK-L03 [P0] Linux：我们不要的键归程序
+- **前提**：空的普通框。
+- **操作**：按 Ctrl+A、退格、1。
+- **预期**：都由程序收到，框里是「1」。
+- **容器**：`keys_nobody_takes_are_the_programs`。
+
+### HK-L04 [P1] Linux：成对标点，光标回到中间
+- **前提**：设置里打开成对标点。
+- **操作**：按 (，再打 n i 空格。
+- **预期**：「你」在两个括号中间。
+- **容器**：`the_cursor_goes_between_a_pair`。
+
+### HK-L05 [P1] Linux：= - 翻页，数字选字
+- **前提**：普通框。
+- **操作**：按 s h i，按 =，按 -，按 3。
+- **预期**：翻到下一页、翻回来；上屏第一页的第 3 个。
+- **容器**：`a_long_word_by_every_key_of_a_page`。
+
+### HK-L06 [P0] Linux：打到一半点别处，X11 程序里留下「nihao」
+- **前提**：X11 程序（XIM 的除外）。
+- **操作**：按 n i h a o，点别的窗口。
+- **预期**：框里是「nihao」，不带空格，只有一份。
+- **容器**：`leaving_the_field_puts_the_letters_in_once_without_spaces`。
+
+### HK-L07 [P0] Linux：打到一半点别处，Wayland 程序自己决定留什么
+- **前提**：Wayland 程序（sway、KDE）。
+- **操作**：按 n i h a o，点别的窗口。
+- **预期**：我们不再上屏。Chrome 留下「ni hao」，带空格；GTK 4 和 foot 什么也不留：fcitx5 自带的拼音也一样。
+- **容器**：`a_program_that_commits_by_itself_gets_nothing_from_us`。
+
+### HK-L08 [P1] Linux：不能在框里显示编码的程序
+- **前提**：xterm 等 XIM 程序。
+- **操作**：按 n i h a o，点别的窗口。
+- **预期**：打字时编码在候选窗上面一行；点走后框里是「nihao」。
+- **容器**：`a_program_that_shows_no_composition_gets_the_letters_from_us`。
+
+### HK-L09 [P0] Linux：左 Shift 由 fcitx5 切到键盘，打到一半的字母留下
+- **前提**：fcitx5 默认设置。
+- **操作**：按 n i h a o，按一下左 Shift，按 a b c，再按一下左 Shift，按 n i 空格。
+- **预期**：框里是「nihaoabc你」。
+- **容器**：`left_shift_turns_to_the_keyboard_and_back_with_the_letters_in`。
+
+### HK-L10 [P0] Linux：Ctrl+空格 同左 Shift
+- **前提**：fcitx5 默认设置。
+- **操作**：按 n i h a o，按 Ctrl+空格。
+- **预期**：切到键盘，框里是「nihao」。
+- **容器**：`control_and_space_turns_to_the_keyboard_with_the_letters_in`。
+
+### HK-L11 [P1] Linux：程序自己清掉编码
+- **前提**：普通框。
+- **操作**：打到一半时程序清掉（比如发出消息），再打 n i 空格。
+- **预期**：清掉的不再出现，只有「你」。
+- **容器**：`the_programs_own_end_of_a_composition_drops_it`。
+
+### HK-L12 [P1] Linux：两个框各打各的
+- **前提**：两个窗口。
+- **操作**：在一个里按 n i，点另一个打 z h o n g w e n 空格。
+- **预期**：一个是「ni」，一个是「中文」。
+- **容器**：`fields_do_not_mix`。
+
+### HK-L13 [P0] Linux：fcitx5 管着左 Shift 时，右 Shift 不切
+- **前提**：fcitx5 默认设置。
+- **操作**：按一下右 Shift，按 n i 空格；再来一遍。
+- **预期**：一直是中文。
+- **容器**：`right_shift_changes_nothing_where_fcitx5_has_the_left` 和 `fcitx5s_shift_leaves_none_of_the_shifts_to_the_engine`。
+
+### HK-L14 [P1] Linux：按住 Shift 打大写，不切
+- **前提**：fcitx5 默认设置。
+- **操作**：按住左 Shift 按 A，放开；右 Shift 同样。
+- **预期**：还是中文。
+- **容器**：`a_shift_held_over_a_letter_turns_nothing`。
+
+### HK-L15 [P1] Linux：fcitx5 不管 Shift 时，左右都由幽默切
+- **前提**：fcitx5 的「临时切换输入法」清空。
+- **操作**：按 n i，按一下左 Shift，按 a b 空格，按一下右 Shift，按 h a o 空格。
+- **预期**：「niab 好」。
+- **容器**：`without_fcitx5s_shift_either_turns_the_engine_to_english_and_back`。
+
+### HK-L16 [P2] Linux：Shift 按住一秒再放，不切
+- **前提**：同 HK-L15。
+- **操作**：按住左 Shift 一秒放开，按 n i 空格。
+- **预期**：「你」。
+- **容器**：`a_shift_held_long_turns_nothing`。
+
+### HK-L17 [P1] Linux：各种修饰键的先后，和没有 fcitx5 时一样
+- **前提**：fcitx5 的快捷键全清空。
+- **操作**：照 `parity/keys/hardware-keys-in.txt` 按一遍；同一份直接给引擎一遍。
+- **预期**：每一步收不收、上屏什么、编码、候选都相同。
+- **容器**：`the_keys_of_the_shared_script_do_what_they_do_with_no_fcitx5_between`。
+
+### HK-L18 [P1] Linux：电脑版的快捷键
+- **前提**：fcitx5 不管 Shift；开着拼音、五笔。
+- **操作**：Ctrl+Shift+F 打 guojia；Ctrl+. 按逗号，两次；Shift+空格 打 1，两次；Ctrl+Shift+U 打 4f60；打 ni 按 Ctrl+Shift+'，打 ggll。
+- **预期**：「國家」、「,」「，」、「１」「1」、「你」；最后「ni」上屏，光标旁写「五笔」，出「一」。
+- **容器**：`the_computers_shortcuts`。
+
+### HK-L19 [P1] Linux：Shift+Delete 忘掉高亮的候选
+- **前提**：普通框。
+- **操作**：按 n i 3，再按 n i，按 Shift+Delete。
+- **预期**：写「已忘掉「…」学到的」，编码还在，框里的字没动。
+- **容器**：`what_was_learned_of_a_candidate_is_forgotten_by_shift_and_delete`。
+
+### HK-L20 [P0] Linux：每个输入法都能打，改了设置下一个字就是新的
+- **前提**：设置文件依次写全拼、双拼（自然码、小鹤）、五笔 86 和 98、五笔拼音、仓颉、自然码、二笔、英文、带辅码的拼音。
+- **操作**：各打一个字或词。
+- **预期**：都出对的字；不用重启 fcitx5。
+- **容器**：`every_input_method_types`。
+
+### HK-L21 [P0] Linux：密码框里打的是字母，不给引擎
+- **前提**：fcitx5 默认设置。
+- **操作**：打到一半框变成密码框，按 n i h a o。
+- **预期**：框里是「nihao」，前面打到一半的丢掉；引擎一个键也收不到。
+- **容器**：`a_password_never_reaches_the_engine`。
+
+### HK-L22 [P1] Linux：打开了「密码框里允许输入法」也不组字、不学
+- **前提**：fcitx5 5.1 起；打开这一项。
+- **操作**：在密码框里打 nihao 空格、shishi3。
+- **预期**：框里就是这些字母，没有候选；用户文件夹里一个字节没变。
+- **容器**：`a_password_the_user_lets_us_have_is_said_to_be_one` 和 `nothing_is_kept_of_a_password`。
+
+### HK-L23 [P0] Linux：选过的词排到前面，引擎被结束也不丢
+- **前提**：普通框。
+- **操作**：打 shishi，选第三个以后的一个词，两次；结束 `youmo-engine`；再打 shishi。
+- **预期**：它排第一。
+- **容器**：`a_word_picked_in_an_ordinary_field_is_kept_over_an_engine_that_dies`。
+
+### HK-L24 [P0] Linux：无痕、终端、认不出的程序里不学
+- **前提**：四种框：标了无痕的、标了终端的、只认得出名字是终端的、没有程序名的。
+- **操作**：各选两次第三个词。
+- **预期**：照常上屏；用户文件夹里一个字节没变。
+- **容器**：`nothing_is_kept_of_what_is_typed_where_it_is_not_to_be`。
+
+### HK-L25 [P1] Linux：打到一半框变成无痕的
+- **前提**：普通框。
+- **操作**：按 n i，框变成无痕的。
+- **预期**：「ni」留在框里，之后打的不学。
+- **容器**：`a_field_that_turns_private_is_told_again_and_keeps_its_letters`。
+
+### HK-L26 [P1] Linux：终端里标点是半角
+- **前提**：Konsole；另一个普通框。
+- **操作**：各打 n i 空格 逗号。
+- **预期**：终端里「你,」，普通框「你，」。
+- **容器**：`a_terminal_has_the_marks_of_a_shell`。
+
+### HK-L27 [P1] Linux：fcitx5 自带的标点、简繁、全角不改我们的字
+- **前提**：fcitx5-chinese-addons 装着，自带拼音用过一次。
+- **操作**：打 guojia 空格 逗号；按 Ctrl+Shift+F、Ctrl+.，再打一遍；按 Shift+空格，按 1。
+- **预期**：「国家，國家,１」，没有转换两遍。
+- **容器**：`fcitx5s_own_punctuation_and_characters_change_nothing_of_ours`。
+
+### HK-L28 [P0] Linux：引擎被结束，一个字母不少，三秒内又能打中文
+- **前提**：普通框。
+- **操作**：按 n i h a，结束 `youmo-engine`，按 o 空格，再打 nihao 空格。
+- **预期**：「nihao 」一份，三秒内打出「你好」。
+- **容器**：`an_engine_that_dies_loses_and_doubles_no_letter_and_is_back_in_three_seconds`。
+
+### HK-L29 [P0] Linux：引擎卡住，只等一下，之后不补打
+- **前提**：普通框。
+- **操作**：按 n i h a，让引擎停 5 秒（`kill -STOP`），接着打，再让它继续。
+- **预期**：只有一个键等 0.15 秒，字母都直接进框；引擎继续以后框里不多出字，又能打中文。
+- **容器**：`an_engine_that_hangs_costs_one_wait_and_types_nothing_after`。
+
+### HK-L30 [P0] Linux：引擎起不来，试三次就停，告诉用户
+- **前提**：数据目录的位置放一个文件。
+- **操作**：打几个词。
+- **预期**：引擎最多被起三次；光标旁写「打不了中文：幽默输入法的引擎起不来，请注销再登录」，每次点进一个框说一次、只在一个词上；字母照常进框。
+- **容器**：`an_engine_that_cannot_run_is_tried_three_times_and_the_user_is_told`。
+
+### HK-L31 [P1] Linux：一个键很快
+- **前提**：普通框。
+- **操作**：连着打三百遍 nihao 空格。
+- **预期**：插件等引擎：中位数 0.5 毫秒以内，百分之一的键不超过 5 毫秒。
+- **容器**：`a_trip_to_the_engine_is_short`。
+
+### HK-L32 [P0] Linux：真的程序里打字，学不学分得清
+- **前提**：Arch 镜像里没有屏幕的 sway：GTK 4、foot、Chromium 的普通窗口、无痕窗口、密码框、网址框。
+- **操作**：各打 n i 空格、n i h a o，打到一半点别的窗口；看截图。
+- **预期**：编码在框里，候选窗在光标下面；普通窗口和网址框打的学，foot、无痕窗口和密码框的不学；密码框一个键也不给引擎。
+- **容器**：`sway.py`，看它写的和截图。

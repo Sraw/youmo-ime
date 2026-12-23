@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# This directory sent into a container, the addon installed there, and a command run beside it.
+# What compile.sh made installed in a container, and a command run in this directory there, with no network.
 #   in-box.sh <image> <seconds> <results' directory> <command>
-# BUILT=<archive>: that build of the addon instead of the container's own compiler; one is left in the results as
-# built.tar. EXTRA=<directory>: sent along, as linux/extra/<its name>. What the command puts into /out comes back too.
+# BUILT: the archive (default <results>/built.tar). EXTRA=<directory>: sent along, as linux/extra/<its name>. What the
+# command puts into /out comes back too.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 image=$1 seconds=$2 out=$3
@@ -10,13 +10,15 @@ shift 3
 mkdir -p "$out"
 send=$(mktemp -d)
 trap 'rm -rf "$send"' EXIT
-cp -R "$here/.." "$send/linux"
-[ -n "${BUILT:-}" ] && cp "$BUILT" "$send/linux/built.tar"
+mkdir "$send/linux"
+cp -R "$here" "$send/linux/test"
+cp "$here/../../lib/engine-rs/parity/keys/hardware-keys-in.txt" "$send/linux/test/"
+cp "${BUILT:-$out/built.tar}" "$send/linux/built.tar"
 [ -n "${EXTRA:-}" ] && mkdir "$send/linux/extra" && cp -R "$EXTRA" "$send/linux/extra/"
 command=$(printf '%q ' "$@")
-COPYFILE_DISABLE=1 tar --no-xattrs -C "$send" -cf - linux | "$here/box.sh" run "$image" "$seconds" bash -c "
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$send" -cf - linux | CACHE=ro "$here/box.sh" run "$image" "$seconds" bash -c "
   mkdir -p /out && tar -xf - && cd linux && {
-    test/build.sh \$([ -f built.tar ] && echo built.tar) && cd test && $command; echo \"exit \$?\"; } >/out/said 2>&1
-  tar -C /tmp/built -cf /out/built.tar . ; tar -C /out -cf - ." | tar -C "$out" -xf -
-cat "$out/said"
+    test/install.sh built.tar && cd test && $command; echo \"exit \$?\"; } >/out/said 2>&1
+  tar -C /out -cf - ." | tar -C "$out" -xf -
+grep -v "^dbus-daemon" "$out/said"
 tail -1 "$out/said" | grep -qx 'exit 0'

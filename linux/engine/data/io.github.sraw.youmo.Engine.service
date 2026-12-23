@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=io.github.sraw.youmo.Engine
+Exec=/usr/libexec/youmo/youmo-engine
+SystemdService=youmo-engine.service

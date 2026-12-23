@@ -18,7 +18,7 @@ os.environ["DBUS_SYSTEM_BUS_ADDRESS"] = system.stdout.readline().strip()
 start(["python3", "-m", "dbusmock", "--system", "--template", "logind"], name="logind")
 settle(2)
 # before the shell, which finds it as IBus by a file in the configuration both have
-fc = f.Fcitx(ACTIVE)
+fc = f.Fcitx(ACTIVE, tap=True)
 os.environ["XDG_CONFIG_HOME"] = f"{fc.home}/config"
 run("gsettings", "set", "org.gnome.desktop.interface", "enable-animations", "false")
 KIMPANEL = "/usr/share/gnome-shell/extensions/kimpanel@kde.org"
