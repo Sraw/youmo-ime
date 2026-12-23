@@ -77,6 +77,9 @@ final class BackupTests: XCTestCase {
         let p = try phone("full")
         p.settings.set(false, forKey: "Prediction")
         p.settings.set(450, forKey: "keyboard_long_press_delay")
+        // stored as numbers with a point, one of them whole
+        p.settings.set(1.0, forKey: "keyboard_button_x")
+        p.settings.set(0.1, forKey: "keyboard_button_y")
         p.settings.set("[\"engine-wubi\",\"keyboard-us\"]", forKey: InputMethod.listKey)
         p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
@@ -109,6 +112,8 @@ final class BackupTests: XCTestCase {
     private func checkRestored(_ p: Phone, _ line: UInt = #line) throws {
         XCTAssertEqual(p.settings.object(forKey: "Prediction") as? Bool, false, line: line)
         XCTAssertEqual(p.settings.integer(forKey: "keyboard_long_press_delay"), 450, line: line)
+        XCTAssertEqual(p.settings.object(forKey: "keyboard_button_x") as? Double, 1, line: line)
+        XCTAssertEqual(p.settings.object(forKey: "keyboard_button_y") as? Double ?? 0, 0.1, accuracy: 1e-6, "kept as an f32", line: line)
         XCTAssertEqual(InputMethod.list(p.settings.string(forKey: InputMethod.listKey)), ["engine-wubi", "keyboard-us"], line: line)
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "dz,1=北京\n", line: line)
         // back where the keyboard reads them (Shared.dictionariesDir), on
@@ -253,6 +258,134 @@ final class BackupTests: XCTestCase {
         try checkRestored(p)
         try next.undo()
         XCTAssertNil(p.settings.object(forKey: "Prediction"))
+    }
+
+    /// An App Group's settings on a phone: [synchronize] says false whatever was kept.
+    private final class PhoneSettings: UserDefaults {
+        /// what is set for it is lost
+        var lost: String?
+        /// set by the keyboard as a restore writes, once
+        var meanwhile: (key: String, value: Any)?
+
+        override func set(_ value: Any?, forKey key: String) { if key != lost { super.set(value, forKey: key) } }
+        override func set(_ value: Bool, forKey key: String) { if key != lost { super.set(value, forKey: key) } }
+        override func set(_ value: Int, forKey key: String) { if key != lost { super.set(value, forKey: key) } }
+        override func set(_ value: Double, forKey key: String) { if key != lost { super.set(value, forKey: key) } }
+        override func removeObject(forKey key: String) { if key != lost { super.removeObject(forKey: key) } }
+
+        @discardableResult
+        override func synchronize() -> Bool {
+            super.synchronize()
+            if let (key, value) = meanwhile { super.set(value, forKey: key) }
+            meanwhile = nil
+            return false
+        }
+    }
+
+    private func onPhone(_ name: String) throws -> (Phone, PhoneSettings) {
+        let p = try phone(name)
+        let settings = try XCTUnwrap(PhoneSettings(suiteName: "backup-test-\(name)"))
+        return (Phone(dir: p.dir, settings: settings), settings)
+    }
+
+    // @Uat("PR-143")
+    func testDoneWhereThePhoneSaysTheSettingsWereNotWritten() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("says-no")
+        settings.set(true, forKey: "Prediction")
+        settings.meanwhile = ("Prediction", true)
+        let r = try p.restores()
+        XCTAssertEqual(try r.restore(r.inspect(file).id), 0)
+        XCTAssertNil(r.pending)
+        try checkRestored(p)
+        try r.undo()
+        XCTAssertNil(r.pending)
+        XCTAssertEqual(settings.object(forKey: "Prediction") as? Bool, true)
+        XCTAssertNil(settings.object(forKey: InputMethod.listKey))
+    }
+
+    // @Uat("PR-143")
+    func testASettingNotKeptIsNotDone() throws {
+        let file = try full()
+        for (key, name) in [("keyboard_long_press_delay", "lost"), (InputMethod.listKey, "lost-methods")] {
+            let (p, settings) = try onPhone(name)
+            settings.set(true, forKey: "Prediction")
+            settings.lost = key
+            let r = try p.restores()
+            _ = try r.restore(r.inspect(file).id)
+            XCTAssertEqual(r.pending?.stillPending, true, key)
+            XCTAssertThrowsError(try r.export(to: home.appendingPathComponent("half")), key)
+
+            settings.lost = nil
+            let next = try p.restores()
+            next.recover()
+            XCTAssertNil(next.pending, key)
+            try checkRestored(p)
+
+            settings.lost = key
+            try next.undo()
+            XCTAssertEqual(next.pending?.stillPending, true, "\(key) not taken away")
+            settings.lost = nil
+            next.recover()
+            XCTAssertNil(next.pending, key)
+            XCTAssertNil(settings.object(forKey: key))
+        }
+    }
+
+    /// 放弃 with a restore's settings half written.
+    // @Uat("PR-143")
+    func testGivenUpOnAPhone() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("given-up")
+        settings.set(true, forKey: "Prediction")
+        settings.lost = InputMethod.listKey
+        let r = try p.restores()
+        _ = try r.restore(r.inspect(file).id)
+        XCTAssertEqual(r.pending?.canAbandon, false)
+        XCTAssertEqual(settings.object(forKey: "Prediction") as? Bool, false)
+        // offered once three starts did not get it done
+        try p.restores().recover()
+        let third = try p.restores()
+        third.recover()
+        XCTAssertEqual(third.pending?.canAbandon, true)
+        settings.lost = nil
+        _ = try third.abandon()
+        XCTAssertNil(third.pending)
+        XCTAssertEqual(settings.object(forKey: "Prediction") as? Bool, true)
+        XCTAssertNil(settings.object(forKey: "keyboard_long_press_delay"))
+    }
+
+    /// On a full phone the settings are there and their file may never be written.
+    // @Uat("PR-143")
+    func testWithNoRoomTheSettingsFileIsWaitedFor() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("no-room")
+        let kept = home.appendingPathComponent("settings.plist")
+        var left: Int64 = 1 << 30
+        try (["Prediction": true] as NSDictionary).write(to: kept)
+        func on() throws -> Restores {
+            try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
+                         settingsFile: kept, settingsFileWait: 0.3, room: { left })
+        }
+        let r = try on()
+        let read = try r.inspect(file)
+        left = 0
+        _ = try r.restore(read.id)
+        XCTAssertEqual(r.pending?.stillPending, true)
+        XCTAssertEqual(r.pending?.reason, "NoRoom")
+
+        func write() throws {
+            let keys = settingKeys(engine: false) + [InputMethod.listKey]
+            try (settings.dictionaryRepresentation().filter { keys.contains($0.key) } as NSDictionary).write(to: kept)
+        }
+        try write()
+        let next = try on()
+        next.recover()
+        XCTAssertEqual(next.pending?.stillPending, true, "the input methods, not in the file yet")
+        try write()
+        next.recover()
+        XCTAssertNil(next.pending)
+        try checkRestored(p)
     }
 
     func testNothingIsChangedWhileTheKeyboardHoldsTheLearning() throws {

@@ -601,6 +601,10 @@ per line.
   group's, by the defaults system or else its plist; a change held in memory), the marks of `themes::guard` are in the
   extension's own directory until the group takes them (`guard::marks`), the pasteboard is not asked, and `FullAccess` has
   the sentences said. The simulator's sandbox does not enforce this; the tests make the directory read-only.
+  The app's restore writes the settings through the App Group's `UserDefaults` and believes what it reads back, never
+  `synchronize()`: on a phone that is false for any App Group (its any-user part is refused; a simulator allows it), and true
+  for a value the system then drops. What is read back is this process's own view; the file follows within some 10 s, and
+  is waited for only with under 1 MB free (`Restores.write`).
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:

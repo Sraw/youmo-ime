@@ -568,3 +568,9 @@
 - **前提**：鸿蒙，装好要测的包。
 - **操作**：`hdc shell bm dump -n io.github.sraw.youmo` 看包要的权限。
 - **预期**：没有 `ohos.permission.INTERNET`；只有振动、读取剪贴板、录音。
+
+### PR-143 [P0] iOS：真机上恢复、撤销、放弃都做得完，做完后不再说「上次恢复还没做完」
+- **前提**：iPhone 真机（模拟器上系统的回话不一样，这个问题出不来），开着 **允许完全访问**，键盘打过字；**联想** 关。
+- **操作**：(1) **备份全部**；打开 **联想**；从这份备份恢复；完全退出 App 再打开，看备份页；**撤销上次恢复**。(2) 让恢复连着三次启动都做不完（调试版带 `-testSettingsFail 1` 启动三次），点 **放弃这次恢复，退回恢复前**；再恢复一次。(3) 装着 0.7.3、停在「上次恢复还没做完」时，覆盖安装这一版，打开 App，什么都不点。
+- **预期**：(1) 提示「已恢复」，**联想** 关；重开后备份页是 **从备份恢复**，**备份全部**、**撤销上次恢复** 能点；撤销提示「已撤销」，**联想** 开。(2) 第三次启动后才出现「放弃」；提示「已退回恢复前。」，**联想** 开；再恢复提示「已恢复」。(3) 打开后自己做完，备份页不再说没做完。设置真没写进去时仍说「上次恢复还没做完」，不当成做完。
+- **iOS**：真机上跑 testBackup、testRestoreGivenUp、testDeviceRestore（后一条先看刚打开时有没有没做完的；`RESTORE_FILE` 是放在 App 的 tmp 里的备份）；单测 BackupTests 的 testDoneWhereThePhoneSaysTheSettingsWereNotWritten、testASettingNotKeptIsNotDone、testGivenUpOnAPhone、testWithNoRoomTheSettingsFileIsWaitedFor 用的设置和真机一样总回「没写成」。

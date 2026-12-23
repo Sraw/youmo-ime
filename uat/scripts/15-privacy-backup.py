@@ -927,6 +927,7 @@ case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份�
 case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)
 case("PR-118", needs="manual:恢复、退回以后看学到的、导入的词还在；规则由 Rust 的测试断言")(lambda d: None)
 case("PR-119", platforms="ios", needs="iosunit:FullAccessHarnessTests 的 testASensitiveFieldIsNotReadWithFullAccess、testASensitiveFieldIsNotReadWithoutFullAccess")(lambda d: None)
+case("PR-143", platforms="ios", needs="release:iPhone 真机上备份、恢复、撤销、放弃（testBackup、testRestoreGivenUp、testDeviceRestore）；模拟器上系统的回话不一样，单测 BackupTests 照真机的回话断言")(lambda d: None)
 
 
 @case("PR-140", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页",

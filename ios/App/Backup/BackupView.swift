@@ -4,7 +4,7 @@ import SwiftUI
 /// Main thread.
 final class BackupModel: ObservableObject {
     static let shared = BackupModel(Shared.container.flatMap { dir in
-        Shared.settings.flatMap { try? Restores(dir: dir, settings: $0) }
+        Shared.settings.flatMap { try? Restores(dir: dir, settings: $0, settingsFile: Shared.settingsFile) }
     })
 
     @Published private(set) var works = 0
@@ -174,7 +174,7 @@ struct BackupView: View {
             row(model.pending == nil ? "从备份恢复" : "接着做上次恢复", model.pending.map(BackupTexts.waiting) ?? "", id: "backup-import") {
                 #if DEBUG
                 // the tests' path past the picker, and the share sheet: `-testBackup <file>`
-                if let path = UserDefaults.standard.string(forKey: "testBackup") { return model.open(URL(fileURLWithPath: path)) }
+                if model.pending == nil, let path = UserDefaults.standard.string(forKey: "testBackup") { return model.open(URL(fileURLWithPath: path)) }
                 #endif
                 if model.pending == nil { picking = true } else { model.goOn() }
             }

@@ -20,7 +20,7 @@ enum SettingValues {
         }
     }
 
-    private static func value(_ any: Any) -> SettingValue? {
+    static func value(_ any: Any) -> SettingValue? {
         if let text = any as? String { return .text(text: text) }
         guard let n = any as? NSNumber else { return nil }
         if CFGetTypeID(n) == CFBooleanGetTypeID() { return .bool(on: n.boolValue) }
