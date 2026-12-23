@@ -174,7 +174,7 @@ impl Home {
     /// The engine over `pack`, which is then the one in use. It learns in memory alone where the learning is another
     /// process's for longer than `wait` ([Typist::keeps]). Not while a pack put in is being checked.
     pub fn open(&mut self, pack: &Path, offset_ms: i32, wait: Duration) -> Result<Typist, String> {
-        let name = pack.display().to_string();
+        let name = pack.file_name().unwrap_or_default().display().to_string();
         let file = fs::File::open(pack).map_err(|e| format!("{name}: {e}"))?;
         let size = file.metadata().map_err(|e| format!("{name}: {e}"))?.len();
         let lent = LENT.iter().filter_map(|name| {
