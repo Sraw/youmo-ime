@@ -331,14 +331,14 @@
 
 ### ST-22 [P1] 按键字符：添加、恢复默认
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
-- **操作**：点 a 键，**添加字符** `α β ⒜`；回测试页长按 a 看；再回来点 a 键，点列表里的 β 看；最后点 **恢复此键默认**。（β 的 **左移**、**删除** 是 ST-70，手工跑。）（仅 JVM）拼音键盘改成「14 键」，对 q 添加 `⒜`，回测试页长按 QW 选 ⒜；双拼键盘改成「九键」，**按键字符和快捷键 → 九键** 页对 2 添加 `⒉`，长按 2 选 ⒉。（仅 JVM）再点 q 键，在添加框里单独输入一个键盘内部码（如 U+F8C1）点确定：设备上手工输不进私用区字符，这一步只由 JVM 测试做。
+- **操作**：点 a 键，**添加字符** `α β ⒜`；回测试页长按 a 看；再回来点 a 键，点长按菜单里的 β 看；最后点 **恢复此键默认**。（β 的 **左移**、**删除** 是 ST-70，手工跑。）（仅 JVM）拼音键盘改成「14 键」，对 q 添加 `⒜`，回测试页长按 QW 选 ⒜；双拼键盘改成「九键」，**按键字符和快捷键 → 九键** 页对 2 添加 `⒉`，长按 2 选 ⒉。（仅 JVM）再点 q 键，在添加框里单独输入一个键盘内部码（如 U+F8C1）点确定：设备上手工输不进私用区字符，这一步只由 JVM 测试做。
 - **预期**：长按 a 时弹出里有 α、β 和 ⒜（⒜ 这类带圈、带括号的字母数字是普通文字，可以设）；点 β 后它有一圈主题主色的轮廓，和首位那一项的颜色不同。恢复默认后没有了。14 键上的 ⒜、九键双拼上的 ⒉ 作为文字上屏，拼音行是空的（不当成按键码读）。单独一个内部码：输入框下提示「U+F8C1 是键盘内部用的按键码，不能设成按键字符。」，确定不起作用、对话框不关，什么也没存。
 - **JVM**：`SettingsEffectUatTest.charactersAddedThenTheDefaultBack`（加了 α β ⒜ 后长按 a 有它们，恢复默认后没有）；`KotlinHostKeyboardTest.aCircledLetterLongPressedOnTheFourteenKeysIsTypedAsText`、`KotlinHostKeyboardTest.aParenthesisedDigitLongPressedOnShuangpinsNineKeysIsTypedAsText`（14 键长按 ⒜、九键双拼长按 ⒉：原样上屏，没有拼音）；`PopupOverridesFragmentTest$Dialog.aKeyCodeAloneIsRefusedAndTheDialogStays`（内部码单独输入：报错、对话框不关、设置不变）；`KeyCapsTest.theEnginesCapFadesItsWordsAloneAndOutlinesItsFace`（选中的一项有主色轮廓，单独时和叠在标记的轮廓上时都是）；设备上不跑。
 
 ### ST-70 [P1] 按键字符：选中的一项左移、删除
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：点 a 键，**添加字符** `α β ⒜`；点列表里的 β，用 **左移**，再点 **删除**；最后点 **恢复此键默认**。
-- **预期**：点 β 后它有一圈主题主色的轮廓；左移后 β 在 α 前面，轮廓跟着 β 走；删除删掉的是选中的 β（α、⒜ 还在）。恢复默认后加的都没有了。
+- **预期**：点 β 后它有一圈系统主色的轮廓；左移后 β 和它左边那个字换了位置，轮廓跟着 β 走（β 已经在一行最左边时 **左移** 是灰的，改用 **右移**）；删除删掉的是选中的 β（α、⒜ 还在）。恢复默认后加的都没有了。
 - 真机或模拟器上手工跑（左移、删除选中项没有 JVM 测试），不在自动跑里。
 
 ## 其他
@@ -887,7 +887,7 @@
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q。
 - **操作**：勾输入框旁的 **使用变量**；点 **插入变量** 看列表；框里写 `$month月$day日`，看下面；改成 `$yaer年`，看下面；改回 `$month月$day日`，添加，确定；再点 q，点列表里这一项，看按钮排；展开 **下滑** 卡片选 **文字**，填 `${fullhour}:${minute}` 并勾它下面的 **使用变量**。
 - **预期**：勾上后框里的提示变成「整段算一项，比如 $month月$day日」，出现 **插入变量**；列表每行是变量名、说明和现在的值，选了在光标处插入 `${名字}`；框下实时写「现在打出：11月14日」；写错的名字下面红字「不认识 $yaer，会被去掉；要打出 $ 就写 $$」。整段（去掉首尾空白、换行变空格，最多 64 个字）存成一项，键帽下边写「变量」，读屏念「…，变量」。选中它时按钮排的 **使用变量** 开着（读屏念「使用变量，已开」），**不转中文标点** 置灰，上面一行写它现在打出的值。滑动文字槽勾上后同样有插入变量和预览。
-- **JVM**：`PopupMarksEditorTest.aFieldOfVariablesIsOneItemOfThemPreviewedAndTold`、`PopupMarksEditorTest.anItemOfVariablesIs64AtMostAndInsertedByName`、`PopupMarksEditorTest.aSwipesTextOfVariablesIsSetAndPreviewed`；ime-core `TextVariablesTest`、`PopupEditorTest`；设备上的一遍随 KB-93。
+- **JVM**：`PopupMarksEditorTest.aFieldOfVariablesIsOneItemOfThemPreviewedAndTold`、`PopupMarksEditorTest.anItemOfVariablesIs64AtMostAndInsertedByName`、`PopupMarksEditorTest.aSwipesTextOfVariablesIsSetAndPreviewed`；ime-core `TextVariablesTest`、`RustListEditorTest`；设备上的一遍随 KB-93。
 
 ### ST-126 [P2] 用了变量和「不转中文标点」的设置：备份恢复、降级到 0.6.0
 - **前提**：ST-125、KB-98 做过；装着 0.6.0 的 APK 备用。
@@ -899,7 +899,7 @@
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q。
 - **操作**：勾输入框旁的 **不转中文标点**，看提示；再勾 **使用变量**，看前一个；勾回 **不转中文标点**，框里写 `, ab .`，添加，确定；再点 q，分别点 `ab` 和 `,`，看按钮排，点按钮排的 **不转中文标点**。
 - **预期**：输入框旁两个勾选框只能勾一个；勾 **不转中文标点** 时写「只对有中文写法的英文标点有效」；添加后 `,` 和 `.` 的键帽下边写「原样」，`ab` 不带。选 `ab` 时按钮排的 **不转中文标点** 置灰，选 `,` 时开着（读屏念「不转中文标点，已开」），点一下关掉（「已关」）。**功能键** 里的键只开这一项、不改列表时也存下。
-- **JVM**：`PopupMarksEditorTest.noChinesePunctuationIsForTheMarksATableConverts`、`PopupMarksEditorTest.aKeyOfTheUsersOwnTableCanBeKeptAsIs`、`PopupMarksEditorTest.aDefaultListMarkedAloneIsStored`；ime-core `PopupEditorTest`；设备上的一遍随 KB-98。
+- **JVM**：`PopupMarksEditorTest.noChinesePunctuationIsForTheMarksATableConverts`、`PopupMarksEditorTest.aKeyOfTheUsersOwnTableCanBeKeptAsIs`、`PopupMarksEditorTest.aDefaultListMarkedAloneIsStored`；engine-binding `RustListEditorTest`；设备上的一遍随 KB-98。
 
 ### ST-128 [P1] 主题换栏上的图标：菜单键两态、撤销、剪贴板、表情；换回内置主题恢复自带
 - **前提**：B0-设置；**外观 → 大小与样式** 的 **跟随系统深色模式** 关。一个主题包（Nord 改名 `uat-bar-icons`），带 `<icon>`：`toolbar-expand`、`toolbar-collapse`、`undo`、`more`、`emoji`、`clipboard`（各是一个实心方块的 SVG）。
@@ -1155,8 +1155,8 @@
 <!-- 061-custom-layout §9 (L6) -->
 - **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：上滑写「哈哈」，长按写「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在 拼音 上吗？」点 **用**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
-- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 键帽下边写「共用」，`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（带框，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
-- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`。
+- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（带框，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
+- **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
 - **前提**：B0-设置；「下载」里有 `uat-names.layout`。
@@ -1402,7 +1402,7 @@
 - **前提**：B0-设置，拼音九键，开着中文标点。
 - **操作**：**按键字符和快捷键**，看卡片的顺序，点 **滑动列**；点「九键」那一行，勾输入框旁的 **不转中文标点**，加 `#`，长按 `#` 拖到第 2 位，确定；在测试 App 里九键没打字时滑左列点 `#`。回来点「九键」那一行，点 **恢复默认**。再点「数字键盘」那一行，看有没有 **不转中文标点** 和 **使用变量**，把项删光；最后打开 14 键的 QW，长按一项。
 - **预期**：**滑动列** 卡片在 **功能键** 前面，大卡片一类一行（九键、九键英文、数字键盘、网址、邮箱，0.7.1 起没有电话、日期时间），每行写名字和前六项；改过九键后那一行描边，卡片右上角写 1（读屏念「改过 1 类」）；键盘上 `#` 在第 2 位，键帽下边写「原样」，中文标点下打出 `#`。恢复默认后描边和角上的数没了，键盘上是 `, . ? ! … 、 : ~ @`。数字键盘那一类没有 **不转中文标点**、**使用变量**，也没有 **设为首选**；删光时 **确定** 是灰的，写「至少留一项」。长按列表（QW）里的项只点不拖。⋮ 的 **全部恢复默认** 连滑动列一起恢复，提示上的 **撤销** 连滑动列一起撤回；多选时滑动列卡片没有勾选条；↶ 不撤滑动列。
-- **JVM**：`PopupOverridesFragmentTest$ScrollLists.theScrollListsAreACardBeforeTheFunctionKeysARowEach`、`.onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept`、`.aLongPressEditorsItemsAreNotHeld`、`.aListIsPutBackAloneOrWithEverythingByResetAll`、`.undoAfterResetAllBringsTheScrollListsBackToo`；拖动本身（`View.startDragAndDrop`）Robolectric 发不出，排序规则见 ime-core `PopupEditorTest.aDraggedItemGoesWhereItIsDropped`；键盘上打出的样子在设备上看。
+- **JVM**：`PopupOverridesFragmentTest$ScrollLists.theScrollListsAreACardBeforeTheFunctionKeysARowEach`、`.onlyTheNineKeysListsOfferNotConvertingAndNoneLeftCannotBeKept`、`.aLongPressEditorsItemsAreNotHeld`、`.aListIsPutBackAloneOrWithEverythingByResetAll`、`.undoAfterResetAllBringsTheScrollListsBackToo`；拖动本身（`View.startDragAndDrop`）Robolectric 发不出，排序规则见 engine-binding `RustListEditorTest.aDraggedItemGoesWhereItIsDropped`；键盘上打出的样子在设备上看。
 
 ### ST-219 [P1] 数字键盘列加命令「复制」和文字 `copy`
 <!-- dev/design/063-number-pad-t9 -->
@@ -1753,7 +1753,7 @@
 
 ### ST-320 [P1] 鸿蒙：按键字符和快捷键改长按字符，全部恢复默认
 - **前提**：B0，鸿蒙。
-- **操作**：进 **按键字符和快捷键**，点 q；长按菜单的输入框填「★」点 **添加**，点 ★，点 **设为首选**，确定；回到输入框在键盘上 q 上滑；再进这一页点右上角 **全部恢复默认** 并确定。
+- **操作**：进 **按键字符和快捷键**，点 q；长按菜单的输入框填「★」点 **添加**（加完就选中），点 **设为首选**，确定；回到输入框在键盘上 q 上滑；再进这一页点右上角 **全部恢复默认** 并确定。
 - **预期**：添加后长按菜单写「首选 ★ · 共 N 个」；确定后 q 的键带框（主题的强调色）、长按首选 ★ 画在键上（读屏念「改过 q」和 ★）；确定后回到输入框，键盘上 q 上滑打出「★」（键盘读 key_lists，角标同）；全部恢复默认问「将所有按键的长按字符和滑动列恢复为内置默认值？」，确定后 q 不再带 ★。
 
 ### ST-321 [P1] 鸿蒙：按键字符和快捷键的滑动列
@@ -2417,3 +2417,46 @@
   3. 不打字时宠物和图标在同一条中线上，不压着按钮；打第一个字母起回到候选那一行，删光又上去。
   4. 图标上下居中，按键不挪。
 - **设备**：手工看。
+
+### ST-542 [P1] 长按菜单画成键盘上弹出的样子
+- **前提**：B0-设置，**按键 → 按键字符和快捷键 → 九键**。
+- **操作**：点 5 键；看长按菜单；点 K；点 **确定**。
+- **预期**：长按菜单和键盘上长按 5 弹出的一样：`#`、`(`、`)` 在上面一行，J K L 5 j k l 在下面一行，首选是强调色、在 5 键正上方，5 键和旁边的键淡淡地画在下面。下面写「和键盘上弹出的一样排，手指下的是首选」。点 K 后它描一圈边，写「选中了「K」。按住它拖到别的字上，两个字换位置」；六个按钮在原位没动，做不了的是灰的。只看不改，确定后什么也没存。
+- **JVM**：`MenuStageTest.theNineKeysFiveIsAsItPopsUp`；字号 150%、小屏 200%、英文深色：`MenuStageTest.inLargeText`、`onTheSmallestScreenInTheLargestText`、`inEnglishAtNight`（整个弹出都在框里，行不被截断，按钮不挪）；和键盘弹出的排法一样由 lib/engine-rs 的 `menu_editor` 测试断言。
+- **鸿蒙**、**iOS**：ST-540、ST-541。
+
+### ST-543 [P1] 长按菜单：拖到别的字上，两个字换位置
+- **前提**：同 ST-542，点开九键 5。
+- **操作**：按住 K，等它浮起来，拖到 l 上松手；再按住一个字拖到空处松手；**确定** 后再点开 5。
+- **预期**：K 和 l 换了位置，别的字都没动；拖到空处的回到原位。再点开还是换过的样子，键盘上长按 5 弹出的也是。
+- **JVM**：`MenuStageTest.aDragSwapsTheTwoAlone`；随机列表上每个动作只动该动的由 lib/engine-rs 的 `menu_editor_tests::an_action_moves_only_what_it_should` 断言。
+
+### ST-544 [P2] 长按菜单：字母和符号不互换
+- **前提**：同 ST-542，点开九键 5。
+- **操作**：按住 K 拖到上面一行的 `#` 上松手；**确定**。
+- **预期**：K 弹回原位，下面写「字母和数字在最下面一行，符号在上面」，列表没变，什么也没存。
+- **JVM**：`MenuStageTest.aLetterDroppedOnASymbolSpringsBack`
+
+### ST-538 [P2] 长按菜单：读屏时不用拖也能挪
+- **前提**：B0-设置，九键 5 的长按有三行以上（添加 `! ? * + = / : ; ~`）；开着 TalkBack。
+- **操作**：点开 5，逐个听；对最上面一行的一个符号用操作菜单里的 **下移**、**上移**、**设为首选**、**删除**。
+- **预期**：每个字念出它自己、第几行、左起第几个，首选的念「首选」。下移后它到下面一行，上移又回来，都接着念新位置；最上面一行没有 **上移**。
+- **JVM**：`MenuStageTest.movesWithoutADrag`；TalkBack 怎么念在设备上听。
+
+### ST-539 [P2] 长按菜单：靠屏幕边的键
+- **前提**：B0-设置，**按键字符和快捷键 → 全键盘**。
+- **操作**：点 q，在添加框填 `① ②` 点 **添加**。
+- **预期**：弹出从 q 上面往右排，和键盘上的一样，整个看得见；加进来的字和符号排在一起，原来的字不动，选中的是最后加的 ②。
+- **JVM**：`MenuStageTest.aKeyByTheEdge`
+
+### ST-540 [P1] 鸿蒙：长按菜单画成弹出的样子、拖动换位
+- **前提**：鸿蒙手机，B0，**按键 → 按键字符和快捷键 → 九键**。
+- **操作**：点 5；点 K；按住 K 拖到 l 上松手；按住 K 拖到 `#` 上松手；开着屏幕朗读再点开，逐个听，选中一个符号点 **上移**、**下移**。系统字号调到最大再看一遍。
+- **预期**：和 ST-542 到 ST-544、ST-538 一样；拖着的时候页面不跟着滚；开着屏幕朗读时多出 **上移**、**下移** 两个按钮。
+- **鸿蒙**：排法和挪动由 lib/engine-rs 的测试断言，看得见的部分和读屏在真机上看。
+
+### ST-541 [P1] iOS：长按菜单画成弹出的样子、拖动换位
+- **前提**：iPhone，B0，**按键 → 按键字符和快捷键 → 九键**。
+- **操作**：点 5；点 K；按住 K 拖到 l 上松手；按住 K 拖到 `#` 上松手；开着旁白再点开，逐个听，用操作里的 **左移**、**下移**、**设为首选**。字号调到最大、换深色再看一遍。
+- **预期**：和 ST-542 到 ST-544、ST-538 一样；拖着的时候表单不跟着滚。
+- **iOS**：`ffi-ios` 的 `swipe_door::tests::a_long_press_is_edited_where_it_pops_up` 断言排法和换位；看得见的部分和旁白在真机上看。

@@ -1,13 +1,15 @@
 //! 按键字符和快捷键 for the app: board's [SwipePage] (Android's `PopupOverridesFragment` without its views), its keys'
 //! long-press lists edited through [PopupEditor], each key's built-in list from the built-in board it is on.
 
-use crate::touch_door::DONE;
+use crate::touch_door::{DONE, TouchBox};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::key_lists::{ItemMark, KeyLists};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
+use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::pet_stores::Gesture;
 use youmo_board::popup_editor::PopupEditor;
+use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
 use youmo_board::shortcut::{self, KeyCommand};
 use youmo_board::shortcut_pages::{self, APP};
@@ -275,15 +277,61 @@ fn page_key(form: &str, key: &shortcut_pages::Key) -> (Option<KeyId>, String, St
 /// The long press of one key, or a scroll list, being edited.
 #[derive(uniffi::Object)]
 pub struct ListEditor {
-    editor: Mutex<PopupEditor>,
+    editor: Mutex<ListEditing>,
     key: Option<(KeyId, KeyEdit, Option<DefaultList>)>,
     off: bool,
 }
 
 impl ListEditor {
-    fn lock(&self) -> MutexGuard<'_, PopupEditor> {
+    fn lock(&self) -> MutexGuard<'_, ListEditing> {
         self.editor.lock().unwrap_or_else(|p| p.into_inner())
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum Way4 {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+impl From<Way4> for Toward {
+    fn from(w: Way4) -> Self {
+        match w {
+            Way4::Left => Self::Left,
+            Way4::Right => Self::Right,
+            Way4::Up => Self::Up,
+            Way4::Down => Self::Down,
+        }
+    }
+}
+
+/// The key a long press pops up over, in px of the page.
+#[derive(Clone, Copy, uniffi::Record)]
+pub struct MenuOn {
+    pub outer: TouchBox,
+    pub trigger: TouchBox,
+    pub key_height: i32,
+    pub lift: i32,
+}
+
+impl From<MenuOn> for MenuKey {
+    fn from(m: MenuOn) -> Self {
+        let size = PopupKeysSize { key_height: m.key_height, lift: m.lift };
+        MenuKey { outer: m.outer.into(), trigger: m.trigger.into(), size }
+    }
+}
+
+/// Where the long press being edited pops up, in px of the page: [rows] from the bottom, each place's item, -1 empty; each
+/// item's row from the top and its place in it from the left, from 1.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct MenuPlaced {
+    pub left: i32,
+    pub top: i32,
+    pub rows: Vec<Vec<i32>>,
+    pub item_rows: Vec<u32>,
+    pub item_places: Vec<u32>,
 }
 
 fn mark_of(name: &str) -> Option<ItemMark> {
@@ -297,7 +345,8 @@ fn mark_of(name: &str) -> Option<ItemMark> {
 #[uniffi::export]
 impl ListEditor {
     pub fn items(&self) -> Vec<ListItem> {
-        let e = self.lock();
+        let list = self.lock();
+        let e = list.editor();
         e.items()
             .iter()
             .map(|t| ListItem {
@@ -315,7 +364,7 @@ impl ListEditor {
     }
 
     pub fn selected(&self) -> Option<u32> {
-        self.lock().selected().map(|i| i as u32)
+        self.lock().editor().selected().map(|i| i as u32)
     }
 
     pub fn tap(&self, index: u32) {
@@ -323,29 +372,42 @@ impl ListEditor {
     }
 
     pub fn can_make_first(&self) -> bool {
-        self.key.is_some() && self.lock().can_make_first()
+        self.lock().can_make_first()
     }
 
-    pub fn can_move_left(&self) -> bool {
-        self.lock().can_move_left()
-    }
-
-    pub fn can_move_right(&self) -> bool {
-        self.lock().can_move_right()
+    pub fn can_step(&self, item: u32, toward: Way4) -> bool {
+        self.lock().can_step(item as usize, toward.into())
     }
 
     pub fn make_first(&self) {
         self.lock().make_first()
     }
 
-    pub fn move_by(&self, step: i32) {
-        let mut e = self.lock();
-        if let Some(at) = e.selected() {
-            let to = at as i64 + i64::from(step);
-            if to >= 0 {
-                e.shift(at, to as usize);
-            }
-        }
+    /// The item changes places with the one next to it that way; false where it cannot.
+    pub fn step(&self, item: u32, toward: Way4) -> bool {
+        self.lock().step(item as usize, toward.into())
+    }
+
+    /// An item dragged from [from] and let go on [to]: the two change places in a long press, false where they cannot; in a
+    /// scroll list it is put there.
+    pub fn drop_on(&self, from: u32, to: u32) -> bool {
+        self.lock().drop_on(from as usize, to as usize)
+    }
+
+    /// How many columns the long press pops up in over [key], to size its keys by; 0 for a scroll list.
+    pub fn menu_columns(&self, key: MenuOn) -> u32 {
+        self.lock().menu().map_or(0, |m| m.columns(&key.into()) as u32)
+    }
+
+    /// The long press as it pops up over [key], its keys so wide; [items] after it: a list just added to or deleted from is
+    /// put in the order that keeps what was seen.
+    pub fn menu_place(&self, key: MenuOn, key_width: i32) -> Option<MenuPlaced> {
+        let mut list = self.lock();
+        let menu = list.menu()?;
+        let grid = menu.place(key.into(), key_width);
+        let spots = (0..menu.editor().items().len()).filter_map(|i| grid.spot(i));
+        let (item_rows, item_places) = spots.map(|s| (s.row as u32, s.place as u32)).unzip();
+        Some(MenuPlaced { left: grid.left, top: grid.top, rows: grid.rows, item_rows, item_places })
     }
 
     pub fn delete(&self) {
@@ -364,7 +426,7 @@ impl ListEditor {
     }
 
     pub fn can_mark(&self, mark: String) -> bool {
-        mark_of(&mark).is_some_and(|m| self.lock().can_mark(m, &punctuation_keys()))
+        mark_of(&mark).is_some_and(|m| self.lock().editor().can_mark(m, &punctuation_keys()))
     }
 
     pub fn toggle(&self, mark: String) {
@@ -523,8 +585,8 @@ impl SwipeEditor {
         let start = r.edit(&id);
         let default = r.default_of(&id, false);
         let off = lists.get(&id).is_some_and(|u| u.off);
-        let marks: Vec<(String, ItemMark)> = start.user.as_ref().map(|u| u.marks.to_vec()).unwrap_or_default();
-        let editor = PopupEditor::new(&start.items, start.first.as_deref(), &marks, youmo_board::key_lists::MAX_ITEMS);
+        let menu = MenuEditor::new(&start, default.as_ref(), youmo_board::key_lists::MAX_ITEMS);
+        let editor = ListEditing::Menu(Box::new(menu));
         Some(Arc::new(ListEditor { editor: Mutex::new(editor), key: Some((id, start, default)), off }))
     }
 
@@ -549,7 +611,7 @@ impl SwipeEditor {
         let held = editor.as_ref().map(|e| (e.lock(), e));
         let long_press = held.as_ref().and_then(|(guard, e)| {
             let (id, start, default) = e.key.as_ref()?;
-            Some(LongPress { id: id.clone(), start, editor: guard, default: default.as_ref() })
+            Some(LongPress { id: id.clone(), start, editor: guard.editor(), default: default.as_ref() })
         });
         let ways = [(Way::Up, Some(up)), (Way::Down, Some(down)), (Way::Left, left), (Way::Right, right)];
         let ways = ways.into_iter().filter_map(|(w, s)| Some((w, slot(&s?)))).collect();
@@ -594,7 +656,7 @@ impl SwipeEditor {
 
     pub fn scroll_editor(&self, id: String) -> Arc<ListEditor> {
         let (items, marks) = scroll_list_store::editing(&self.page().scroll_items(&id));
-        let editor = PopupEditor::new(&items, None, &marks, MAX_ITEMS);
+        let editor = ListEditing::Scroll(PopupEditor::new(&items, None, &marks, MAX_ITEMS));
         Arc::new(ListEditor { editor: Mutex::new(editor), key: None, off: false })
     }
 
@@ -602,7 +664,7 @@ impl SwipeEditor {
     pub fn save_scroll(&self, id: String, editor: Arc<ListEditor>) -> bool {
         // the editor before the page, as save_key takes them
         let held = editor.lock();
-        self.page().save_scroll(&id, &held)
+        self.page().save_scroll(&id, held.editor())
     }
 
     pub fn reset_scroll(&self, id: String) -> bool {
@@ -699,6 +761,34 @@ mod tests {
         assert!(again.undo());
         assert_eq!(again.settings().swipes, "");
         assert!(!again.tabs()[0].rows[0][0].marked);
+    }
+
+    // a drag off the letters' row springs back; one within it exchanges the two
+    #[test]
+    fn a_long_press_is_edited_where_it_pops_up() {
+        let e = SwipeEditor::new(fresh(), None);
+        let ed = e.key_editor("t9/5".into()).expect("5 has a long press");
+        let frame = |left, top, right, bottom| TouchBox { left, top, right, bottom };
+        let on = MenuOn {
+            outer: frame(0.0, 0.0, 1080.0, 900.0),
+            trigger: frame(400.0, 500.0, 600.0, 650.0),
+            key_height: 100,
+            lift: 10,
+        };
+        assert_eq!(ed.menu_columns(on), 7);
+        let grid = ed.menu_place(on, 90).unwrap();
+        let at = |text: &str| ed.items().iter().position(|i| i.text == text).unwrap() as u32;
+        let (k, five) = (at("k"), at("5"));
+        assert_eq!((grid.item_rows[k as usize], grid.item_places[k as usize]), (2, 7));
+        assert!(!ed.drop_on(k, at("#")));
+        assert!(!ed.can_step(k, Way4::Right) && ed.can_step(k, Way4::Left));
+        assert!(!ed.can_step(five, Way4::Left), "the first stays under the finger");
+        assert!(ed.drop_on(k, five));
+        assert!(ed.items()[at("k") as usize].first);
+        let grid = ed.menu_place(on, 90).unwrap();
+        assert_eq!(grid.item_places[at("5") as usize], 7);
+        let scroll = e.scroll_editor("nine".into());
+        assert!(scroll.menu_columns(on) == 0 && scroll.menu_place(on, 90).is_none());
     }
 
     #[test]

@@ -4,15 +4,18 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.text.StaticLayout
 import android.text.TextUtils
 import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.google.android.flexbox.FlexWrap
@@ -22,9 +25,9 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.KotlinHost
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMaps
+import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.keys.ItemMark
-import org.fcitx.fcitx5.android.input.popup.PopupEditor
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 import splitties.views.dsl.core.add
@@ -40,17 +43,28 @@ import com.google.android.material.R as MaterialR
  */
 class PopupItemMarks(
     private val ctx: Context,
-    private val editor: PopupEditor,
+    private val editor: RustListEditor,
     private val field: EditText,
     private val convertible: Set<String>,
     private val offered: List<ItemMark> = ItemMark.entries,
+    private val menu: Boolean = true,
     private val changed: () -> Unit,
 ) {
-    /** Always one line so nothing under it moves: a hint with nothing selected, what a variable item types now, else blank. */
-    val line: TextView = small().apply {
-        maxLines = 1
-        isSingleLine = true
-        ellipsize = TextUtils.TruncateAt.END
+    /**
+     * Always as many lines so nothing under it moves: a hint with nothing selected, what a variable item types now, else
+     * how the selected is dragged; in a scroll list one line, blank for the last.
+     */
+    val line: TextView = SteadyLine(ctx, if (menu) listOf(ctx.getString(R.string.long_press_card_line), selected("国"), ctx.getString(R.string.long_press_rows_apart)) else emptyList()).apply {
+        textSize = 12f
+        setTextColor(ctx.styledColor(MaterialR.attr.colorOnSurfaceVariant))
+        ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+    }
+
+    private fun selected(item: String) = ctx.getString(R.string.long_press_selected, item)
+
+    /** A drag sprang back: said till the next change. */
+    fun refused() {
+        line.setText(R.string.long_press_rows_apart)
     }
 
     private val toggles = MARKS.filter { it.first in offered }.map { (mark, title) ->
@@ -69,7 +83,7 @@ class PopupItemMarks(
         Triple(button, mark, title)
     }
 
-    private val help = TextVariableHelp(ctx, field, PopupEditor::template)
+    private val help = TextVariableHelp(ctx, field, RustListEditor::template)
     private val asIsHint = small().apply {
         setText(R.string.text_as_is_hint)
         isVisible = false
@@ -87,7 +101,7 @@ class PopupItemMarks(
         addVariables.setOnCheckedChangeListener { _, on ->
             if (on) addAsIs.isChecked = false
             help.on = on
-            field.hint = ctx.getString(if (on) R.string.text_variables_item_hint else R.string.long_press_add_hint)
+            field.hint = ctx.getString(if (on) R.string.text_variables_item_hint else addHint(ctx))
         }
         addAsIs.setOnCheckedChangeListener { _, on ->
             if (on) addVariables.isChecked = false
@@ -121,7 +135,8 @@ class PopupItemMarks(
         val template = editor.items.getOrNull(editor.selected)?.takeIf { editor.selectedMark == ItemMark.Variables }
         line.text = when {
             template != null -> TextVariableHelp.typedNow(ctx, template, Calendar.getInstance())
-            editor.selected !in editor.items.indices -> ctx.getString(R.string.long_press_card_line)
+            editor.selected !in editor.items.indices -> ctx.getString(if (menu) R.string.long_press_card_line else R.string.scroll_list_line)
+            menu -> selected(shortened(editor.items[editor.selected]))
             else -> ""
         }
     }
@@ -135,6 +150,8 @@ class PopupItemMarks(
         }
         return listOf(row to 0, asIsHint to 0, help.view to 0)
     }
+
+    private fun shortened(item: String) = if (item.codePointCount(0, item.length) <= SHOWN) item else item.substring(0, item.offsetByCodePoints(0, SHOWN)) + "…"
 
     private fun small() = TextView(ctx).apply {
         textSize = 12f
@@ -155,6 +172,16 @@ class PopupItemMarks(
             setPaddingRelative(ctx.dp(TEXT_BUTTON_PAD_DP), paddingTop, ctx.dp(TEXT_BUTTON_PAD_DP), paddingBottom)
         }
 
+        /** What a field has room for: its longer words are cut at large text. */
+        @StringRes
+        fun addHint(ctx: Context) = if (cramped(ctx)) R.string.long_press_add_hint_short else R.string.long_press_add_hint
+
+        /** Large text or a narrow screen. */
+        fun cramped(ctx: Context) = ctx.resources.configuration.run { fontScale > LARGE_TEXT || screenWidthDp < NARROW_DP }
+
+        private const val LARGE_TEXT = 1.2f
+        private const val NARROW_DP = 360
+        private const val SHOWN = 6
         private const val TEXT_BUTTON_DP = 40
         private const val TEXT_BUTTON_PAD_DP = 12
 
@@ -180,5 +207,20 @@ class PopupItemMarks(
             val lang = KotlinHost.ZH_CN
             return (maps.builtIn(lang) + maps.load(lang)).mapTo(HashSet()) { it.key }
         }
+    }
+}
+
+/** As tall as the longest of [rooms] would be whatever it says, one line with none; more than fits ends in an ellipsis. */
+@SuppressLint("ViewConstructor")
+private class SteadyLine(ctx: Context, private val rooms: List<String>) : AppCompatTextView(ctx) {
+    init {
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight).coerceAtLeast(1)
+        val lines = rooms.maxOfOrNull { StaticLayout.Builder.obtain(it, 0, it.length, paint, width).build().lineCount } ?: 1
+        if (minLines != lines || maxLines != lines) setLines(lines)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }

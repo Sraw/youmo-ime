@@ -5,13 +5,21 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use napi_derive_ohos::napi;
+use youmo_board::menu_editor::MenuKey;
+use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::swipe_editor::Step;
 use youmo_scene::wire::LayoutText;
 
+use crate::popups_door::PopupFrame;
+
 use crate::swipe_page::{
-    SwipeAdded, SwipeCommandGroup, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeScrollRow, SwipeSlotData,
-    SwipeStored, SwipeTab, SwipeVariables,
+    SwipeAdded, SwipeCommandGroup, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeMenuGrid, SwipeScrollRow,
+    SwipeSlotData, SwipeStored, SwipeTab, SwipeVariables,
 };
+
+fn menu_key(outer: PopupFrame, trigger: PopupFrame, key_height: i32, lift: i32) -> MenuKey {
+    MenuKey { outer: outer.into(), trigger: trigger.into(), size: PopupKeysSize { key_height, lift } }
+}
 
 /// A layout given a tab: its id (`luan17`, `stroke`, a user layout's), its name and its file's text; `user`: a layout of
 /// the user's, what it includes the app's.
@@ -133,13 +141,35 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
-    pub fn editor_move(&mut self, by: i32) {
-        self.0.editor_move(by)
+    pub fn editor_step(&mut self, item: u32, toward: String) -> bool {
+        self.0.editor_step(item, &toward)
     }
 
     #[napi(catch_unwind)]
-    pub fn editor_move_to(&mut self, from: u32, to: u32) {
-        self.0.editor_move_to(from, to)
+    pub fn editor_can_step(&self, item: u32, toward: String) -> bool {
+        self.0.editor_can_step(item, &toward)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn editor_drop(&mut self, from: u32, to: u32) -> bool {
+        self.0.editor_drop(from, to)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn menu_columns(&mut self, outer: PopupFrame, trigger: PopupFrame, key_height: i32, lift: i32) -> u32 {
+        self.0.menu_columns(&menu_key(outer, trigger, key_height, lift))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn menu_place(
+        &mut self,
+        outer: PopupFrame,
+        trigger: PopupFrame,
+        key_height: i32,
+        lift: i32,
+        key_width: f64,
+    ) -> Option<SwipeMenuGrid> {
+        self.0.menu_place(menu_key(outer, trigger, key_height, lift), key_width.round() as i32)
     }
 
     #[napi(catch_unwind)]

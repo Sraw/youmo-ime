@@ -657,7 +657,7 @@
 - **前提**：B0；**设置 → 按键 → 按键字符和快捷键 → 功能键**，点 ，，在它自带的 10 项后面添加 `Ａ Ｂ Ｃ Ｄ Ｅ Ｆ`，列表到 16 项（上限），再添加一个 `Ｇ`，确定（对话框不关、提示出现、输入框已清空），再点确定。， 没有手指下那一行，每行最多 5 项，16 项是 4 行。
 - **操作**：1. 竖屏最窄的机型（320 dp 宽）在 ⋯ 里开单手模式（靠右），长按 ，，不松手滑到最后一项再松手。2. **横屏**同样做一次（键盘矮，最容易放不下）。
 - **预期**：添加 `Ｇ` 时输入框下提示「一个键最多 16 个字符，多出的没有加上」，列表仍是 16 项。16 项全部显示，没有一项伸出屏幕（上下左右都不出屏）；松手打出最后一项。
-- **JVM**：app `PanelKeysUatTest.aLayerOf16OnTheNarrowestOneHanded`、`.aLayerOf16Landscape`；加不上第 17 项 ime-core `PopupEditorTest.addStopsAtSixteen`。
+- **JVM**：app `PanelKeysUatTest.aLayerOf16OnTheNarrowestOneHanded`、`.aLayerOf16Landscape`；加不上第 17 项 engine-binding `RustListEditorTest.addStopsAtSixteen`。
 
 ### KB-83 [P0] 显示即所打：弹窗、角标、上滑气泡显示的就是打出的字符
 - **前提**：B0；上滑、下滑都开；中文拼音，中文标点。

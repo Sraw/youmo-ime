@@ -38,8 +38,13 @@ impl KeysLayout {
         self.0.columns
     }
 
+    /// Where its keys go, for what draws them with no finger on them.
+    pub fn place(&self, key_width: i32) -> Placed {
+        self.0.place(key_width, self.1)
+    }
+
     pub fn open(&self, key_width: i32, trigger: Frame) -> Popup {
-        let placed = self.0.place(key_width, self.1);
+        let placed = self.place(key_width);
         Popup::new(self.0.focus(&placed), placed, trigger, Vec::new())
     }
 }

@@ -111,7 +111,7 @@ class ScrollListStore private constructor(
         // no typed item (PopupOverrides.tokens) nor stored text starts with it, so a text named as a command stays a text
         private const val EDITOR_COMMAND = "\u0000"
 
-        /** As PopupEditor holds it: a text as itself, a command marked off from any text. */
+        /** As the editor holds it: a text as itself, a command marked off from any text. */
         fun editorItem(item: ScrollItem): String = when (item) {
             is ScrollItem.Text -> item.text
             is ScrollItem.Command -> EDITOR_COMMAND + item.key

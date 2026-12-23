@@ -77,7 +77,9 @@ class PopupScenes(
 
     val density: Double get() = view.resources.displayMetrics.density.toDouble()
 
-    fun view(context: Context): PopupSceneView = PopupSceneView(context) { ScenePainter(it, look, BoardImages.NONE, fonts, icons) }
+    fun view(context: Context): PopupSceneView = PopupSceneView(context, ::painter)
+
+    fun painter(view: View) = ScenePainter(view, look, BoardImages.NONE, fonts, icons)
 }
 
 /**

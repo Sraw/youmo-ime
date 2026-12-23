@@ -98,6 +98,17 @@ impl PopupEditor {
         }
     }
 
+    /// The same items in another order, `first` one of them; what was selected stays selected.
+    pub(crate) fn arrange(&mut self, items: Vec<String>, first: Option<String>) {
+        let was = self.chosen().cloned();
+        self.selected = was.and_then(|w| items.iter().position(|i| *i == w));
+        (self.items, self.first) = (items, first);
+    }
+
+    pub(crate) fn select(&mut self, item: Option<&str>) {
+        self.selected = item.and_then(|item| self.items.iter().position(|i| i == item));
+    }
+
     /// Dragged (or a step left or right): `from` put at `to`; whatever was selected stays selected.
     pub fn shift(&mut self, from: usize, to: usize) {
         if from.max(to) >= self.items.len() {

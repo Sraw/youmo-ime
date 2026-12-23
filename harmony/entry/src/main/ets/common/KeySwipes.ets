@@ -145,6 +145,11 @@ export function layoutTabsOf(scheme: string, methods: string[], drawn: (LayoutEn
   return tabs;
 }
 
+/** A row of caps as tall as its tallest key with its 共用 under it ([tagged], [tag] high), so the next row starts below both. */
+export function capRowHeight(caps: number[], tagged: boolean[], tag: number): number {
+  return Math.max(0, ...caps.map((h: number, i: number) => tagged[i] ? h + tag : h));
+}
+
 /** A tab's title: a layout's name, else the app's tab's. */
 export function titleOf(tab: SwipeTab | undefined, form: string): string {
   return tab !== undefined && tab.title.length > 0 ? tab.title : tabTitle(form);

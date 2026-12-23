@@ -82,6 +82,7 @@ pub mod letter_board;
 pub mod letter_keys;
 pub mod mark_text;
 pub mod memory;
+pub mod menu_editor;
 pub mod motion;
 pub mod multi_tap;
 pub mod notice;

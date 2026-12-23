@@ -1,5 +1,6 @@
 // 按键字符和快捷键 (Android's PopupOverridesFragment): each keyboard's keys, what their long press offers and what
 // swiping them up and down does, and the scroll lists; board's SwipePage through SwipePageDoor, written back key by key.
+import { accessibility } from '@kit.AccessibilityKit';
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { display, KeyboardAvoidMode, LengthMetricsUnit, promptAction } from '@kit.ArkUI';
@@ -14,6 +15,8 @@ import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { KeyNode } from '../ime/scene/SceneBytes';
 import { css, IconData } from '../ime/scene/ScenePainter';
 import { CapBoard, capBoard, KeyCap } from './SwipeCaps';
+import { MenuStage } from './MenuStage';
+import { menuLine } from '../common/MenuStageRules';
 import { ChosenLayouts } from '../common/Layouts';
 import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, PINYIN, SHUANGPIN, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
@@ -22,7 +25,7 @@ import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import { SYSTEM_ROW } from '../common/SizeStyle';
 import {
-  commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  capRowHeight, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
@@ -42,6 +45,8 @@ const TOO_LONG = '所有键设的滑动或长按字符加起来太长，备份�
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;
+const SHARED_TAG = '共用';
+const SHARED_TAG_SIZE = '9fp';
 // the page's board each keyboard an input method shows is drawn on (boardShown's names, as KeyRules.shownBoard reads them)
 const SHOWN_BOARDS: Record<string, string> = {
   'Text': 'qwerty', 'Nine': 'nine', 'PinyinNine': 'nine', 'ShuangpinNine': 'nine', 'EnglishNine': 'nine',
@@ -165,6 +170,10 @@ struct KeySwipesPage {
   @Local right: WayEdit = new WayEdit();
   @Local ed: SwipeEditorState | undefined = undefined;
   @Local field: string = '';
+  // a drag of the long press sprang back: said till the next change
+  @Local refused: boolean = false;
+  // a screen reader is on
+  @Local reads: boolean = false;
   @Local addMark: string = '';
   @Local fieldError: string = '';
   @Local scrollId: string = '';
@@ -676,6 +685,8 @@ struct KeySwipesPage {
     this.field = '';
     this.addMark = '';
     this.fieldError = '';
+    this.refused = false;
+    this.reads = accessibility.isScreenReaderOpenSync();
   }
 
   private leaveEditor(): void {
@@ -684,7 +695,18 @@ struct KeySwipesPage {
     this.mode = 'page';
   }
 
+  private stepped(toward: string): void {
+    this.door?.editorStep(this.edNow().selected, toward);
+    this.edited();
+  }
+
+  private canStep(toward: string): boolean {
+    const at = this.edNow().selected;
+    return at >= 0 && (this.door?.editorCanStep(at, toward) ?? false);
+  }
+
   private edited(): void {
+    this.refused = false;
     this.ed = this.door?.editorState() ?? undefined;
   }
 
@@ -888,15 +910,30 @@ struct KeySwipesPage {
 
   @Builder
   cap(k: SwipeKey, height: number) {
-    if (this.nodeOf(this.tabNow(), k) !== undefined && this.boardOf(this.tabNow(), k) !== undefined) {
-      this.drawnCap(k, this.nodeOf(this.tabNow(), k) as KeyNode, this.boardOf(this.tabNow(), k) as CapBoard, height)
-    } else {
-      this.textCap(k, height)
+    Column() {
+      if (this.nodeOf(this.tabNow(), k) !== undefined && this.boardOf(this.tabNow(), k) !== undefined) {
+        this.drawnCap(k, this.nodeOf(this.tabNow(), k) as KeyNode, this.boardOf(this.tabNow(), k) as CapBoard, height)
+      } else {
+        this.textCap(k, height)
+      }
+      // under the cap, never on it: its corners are drawn to its edge
+      if (k.shared.length > 0) {
+        Text(SHARED_TAG).fontColor(GREY).maxLines(1).maxFontSize(SHARED_TAG_SIZE).minFontSize('5vp')
+          .width('100%').height(this.sharedTagHeight()).textAlign(TextAlign.Center)
+          .onClick(() => this.tapKey(k))
+          .accessibilityLevel('no')
+      }
     }
+    .width('100%')
+  }
+
+  private sharedTagHeight(): number {
+    const ui = this.getUIContext();
+    return ui.px2vp(Number(ui.getMeasureUtils().measureTextSize({ textContent: SHARED_TAG, fontSize: SHARED_TAG_SIZE }).height));
   }
 
   // the key as the keyboard draws it: outlined where changed (the theme's accent) or picked, its words faded with its
-  // long press off, 共用 on a layout's key another tab has too
+  // long press off
   @Builder
   drawnCap(k: SwipeKey, node: KeyNode, board: CapBoard, height: number) {
     Stack({ alignContent: Alignment.TopStart }) {
@@ -904,10 +941,6 @@ struct KeySwipesPage {
         node: node, board: board, icons: this.icons, ground: this.theme?.colors()['background'] ?? 0, dimmed: k.off,
         ring: this.selected.includes(k.slotKey) ? RING : k.marked ? css(this.theme?.colors()['accentKey'] ?? 0) : ''
       })
-      if (k.shared.length > 0) {
-        Text('共用').fontSize(9).fontColor(Color.White).backgroundColor(BLUE).borderRadius(3).padding({ left: 2, right: 2 })
-          .margin(2)
-      }
     }
     .width('100%')
     .height(height)
@@ -1000,7 +1033,7 @@ struct KeySwipesPage {
             }, (k: SwipeKey) => `${k.slotKey}|${k.marked}|${k.off}|${k.hint}|${JSON.stringify(k.up)}|${JSON.stringify(k.down)}|${JSON.stringify(k.left)}|${JSON.stringify(k.right)}|${this.selected.includes(k.slotKey)}`)
           }
           .width('100%')
-          .height(Math.max(...r.map((k: SwipeKey) => this.capHeight(k))))
+          .height(capRowHeight(r.map((k: SwipeKey) => this.capHeight(k)), r.map((k: SwipeKey) => k.shared.length > 0), this.sharedTagHeight()))
           .margin({ top: 6 })
         }, (r: SwipeKey[], i: number) => `${this.form}:${this.made}:${this.boards.size}:${this.capsWidth}:${i}`)
       } else {
@@ -1477,15 +1510,41 @@ struct KeySwipesPage {
   private firstNow(): string | undefined {
     const ed = this.ed;
     if (ed !== undefined && this.mode !== 'scroll') {
-      return ed.first < 0 ? undefined : ed.items[ed.first].text;
+      if (ed.first >= 0 && this.largeText()) {
+      return `首选 ${ed.items[ed.first].text}`;
+    }
+    return ed.first < 0 ? undefined : ed.items[ed.first].text;
     }
     const k = this.picked;
     return k === undefined || k.hint.length === 0 ? undefined : k.hint;
   }
 
-  // the long press's items, or a scroll list's: a tap selects, the buttons act on it
+  // the long press as it pops up over the key; its board not drawn (no theme), nothing to show it on
   @Builder
-  items(scroll: boolean) {
+  menuItems() {
+    if (this.door !== undefined && this.theme !== undefined && this.pressBoard() !== undefined && this.pressKey() !== undefined) {
+      MenuStage({
+        door: this.door, theme: this.theme, board: this.pressBoard()!, cap: this.pressKey()!, icons: this.icons, editor: this.edNow(),
+        dark: this.dark, ground: this.theme.colors()['background'] ?? 0,
+        onChanged: () => {
+          this.refused = false;
+          this.edited();
+        },
+        onRefused: () => this.refused = true
+      })
+    }
+  }
+
+  private pressBoard(): CapBoard | undefined {
+    return this.picked === undefined ? undefined : this.boardOf(this.tabNow(), this.picked);
+  }
+
+  private pressKey(): KeyNode | undefined {
+    return this.picked === undefined ? undefined : this.nodeOf(this.tabNow(), this.picked);
+  }
+
+  @Builder
+  scrollItems() {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.edNow().items, (item: SwipeItem, i: number) => {
         Stack() {
@@ -1500,8 +1559,8 @@ struct KeySwipesPage {
         .padding({ left: 4, right: 4 })
         .margin({ right: 6, bottom: 6 })
         .borderRadius(6)
-        .borderWidth(!scroll && i === this.edNow().first ? 2 : 1)
-        .borderColor(!scroll && i === this.edNow().first ? BLUE : LINE)
+        .borderWidth(1)
+        .borderColor(LINE)
         .backgroundColor(i === this.edNow().selected ? PICKED : CARD_FILL)
         .onClick(() => {
           this.door?.editorTap(i);
@@ -1515,19 +1574,37 @@ struct KeySwipesPage {
         })
         .onDrop(() => {
           if (this.dragFrom >= 0 && this.dragFrom !== i) {
-            this.door?.editorMoveTo(this.dragFrom, i);
+            this.door?.editorDrop(this.dragFrom, i);
             this.edited();
           }
           this.dragFrom = -1;
         })
         .onDragEnd(() => this.dragFrom = -1)
         .id(`swipes-item-${i}`)
-      }, (item: SwipeItem, i: number) => `${i}|${item.text}|${item.command}|${item.mark}|${i === this.edNow().selected}|${i === this.edNow().first}`)
+      }, (item: SwipeItem, i: number) => `${i}|${item.text}|${item.command}|${item.mark}|${i === this.edNow().selected}`)
+    }
+  }
+
+  // the long press's items, or a scroll list's: a tap selects, the buttons act on it
+  @Builder
+  items(scroll: boolean) {
+    if (scroll) {
+      this.scrollItems()
+    } else {
+      this.menuItems()
     }
     if (this.edNow().items.length === 0) {
       this.small(scroll ? '至少留一项' : '长按这个键不弹出字符。')
     }
-    Text(this.edNow().selected < 0 ? '点一个字符选中它，再调整' : ' ').fontSize(12).fontColor(GREY)
+    if (scroll) {
+      Text(this.edNow().selected < 0 ? '点一个字符选中它，再调整' : ' ').fontSize(12).fontColor(GREY)
+    } else {
+      // the longest words hold its height, so nothing under it moves
+      Stack({ alignContent: Alignment.TopStart }) {
+        Text('选中了「国」。按住它拖到别的字上，两个字换位置').fontSize(12).visibility(Visibility.Hidden).accessibilityLevel('no')
+        Text(menuLine(this.edNow(), this.refused)).fontSize(12).fontColor(GREY).id('swipes-menu-line')
+      }
+    }
     Flex({ wrap: FlexWrap.Wrap }) {
       if (!scroll) {
         this.button('设为首选', 'swipes-make-first', () => this.edNow().canMakeFirst, () => {
@@ -1536,13 +1613,20 @@ struct KeySwipesPage {
         })
       }
       this.button('左移', 'swipes-left', () => this.edNow().canLeft, () => {
-        this.door?.editorMove(-1);
-        this.edited();
+        this.stepped('left');
       })
       this.button('右移', 'swipes-right', () => this.edNow().canRight, () => {
-        this.door?.editorMove(1);
-        this.edited();
+        this.stepped('right');
       })
+      // a screen reader has no drag: the symbols' rows are changed by these
+      if (!scroll && this.reads) {
+        this.button('上移', 'swipes-up', () => this.canStep('up'), () => {
+          this.stepped('up');
+        })
+        this.button('下移', 'swipes-down', () => this.canStep('down'), () => {
+          this.stepped('down');
+        })
+      }
       this.button('删除', 'swipes-delete', () => this.edNow().canDelete, () => {
         this.door?.editorDelete();
         this.edited();
@@ -1565,7 +1649,7 @@ struct KeySwipesPage {
     }
     Divider().color(LINE).margin({ top: 4, bottom: 4 })
     Row({ space: 8 }) {
-      TextInput({ text: this.field, placeholder: this.addMark === 'v' ? '整段算一项，比如 $month月$day日' : '添加字符，空格分隔' })
+      TextInput({ text: this.field, placeholder: this.addMark === 'v' ? '整段算一项，比如 $month月$day日' : this.largeText() ? '添加字符' : '添加字符，空格分隔' })
         .layoutWeight(1)
         .onChange((s: string) => {
           this.field = s;
@@ -1625,7 +1709,7 @@ struct KeySwipesPage {
       Text(this.tabNow().form === FUNCTION_FORM ? functionLabel(this.picked?.label ?? '') : this.picked?.label ?? '')
         .fontSize(22).fontWeight(FontWeight.Medium).id('swipes-key-title')
       if ((this.picked?.shared ?? '').length > 0) {
-        this.small(`和「${this.sharedTitle(this.picked?.shared ?? '')}」共用：这里改了，那边的同名键也跟着变`)
+        this.small(`和「${this.sharedTitle(this.picked?.shared ?? '')}」共用：这里改了，那边的同名键也跟着变${this.ed === undefined ? '' : `\n按「${this.sharedTitle(this.tabNow().form)}」上的位置画，别的布局里可能不同。`}`)
       }
       if (this.opened !== undefined && this.opened.list.length > 0) {
         Column({ space: 4 }) {
@@ -1633,7 +1717,7 @@ struct KeySwipesPage {
           if (this.openCard === 'press' && (this.opened.list === 'newer' || this.ed === undefined)) {
             this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。')
           } else if (this.openCard === 'press') {
-            this.small('带框的是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首个。18 键 L 上的 : 只在微软双拼的 18 键上出现。点一个字符选中它，再用下面的按钮调整。')
+            this.small('和键盘上弹出的一样排。手指下的那个是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首选。18 键 L 上的 : 只在微软双拼的 18 键上出现。点一个字符选中它，再用下面的按钮调整；也可以按住它拖到别的字上，两个字换位置。字母和数字在最下面一行，符号在上面。')
             if (this.opened.off) {
               this.small('这个键的长按已关。添加字符就重新打开。')
             }
@@ -1665,6 +1749,11 @@ struct KeySwipesPage {
     return titleOf(this.tabs.find((t: SwipeTab) => t.form === form), form);
   }
 
+  // where a card's summary and a field's words have no room for all they say
+  private largeText(): boolean {
+    return this.getUIContext().fp2px(1) / this.getUIContext().vp2px(1) > 1.2;
+  }
+
   // e.g. 首选 @ · 共 12 个
   private pressSummary(): string {
     const ed = this.ed;
@@ -1673,6 +1762,9 @@ struct KeySwipesPage {
     }
     if (ed.items.length === 0) {
       return '长按不弹出字符';
+    }
+    if (ed.first >= 0 && this.largeText()) {
+      return `首选 ${ed.items[ed.first].text}`;
     }
     return ed.first < 0 ? `无首选 · 共 ${ed.items.length} 个` : `首选 ${ed.items[ed.first].text} · 共 ${ed.items.length} 个`;
   }

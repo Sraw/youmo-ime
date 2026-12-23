@@ -342,17 +342,42 @@ struct SwipeKeysView: View {
 /// The items of a long press or a scroll list, each tapped to select it, then moved, made first, marked or deleted.
 private struct ItemsEditor: View {
     let editor: ListEditor
-    let long: Bool
+    /// A long press's key, over which its items pop up; nil for a scroll list.
+    let slotKey: String?
     let asIs: Bool
     @Binding var version: Int
     @State private var adding = ""
     @State private var full = false
+    @State private var refused = false
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var long: Bool { slotKey != nil }
+
+    private func can(_ toward: Way4) -> Bool { editor.selected().map { editor.canStep(item: $0, toward: toward) } ?? false }
+
+    private func step(_ toward: Way4) {
+        guard let at = editor.selected() else { return }
+        refused = false
+        _ = editor.step(item: at, toward: toward)
+        version += 1
+    }
 
     var body: some View {
         let _ = version
         let items = editor.items()
         let at = editor.selected()
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], spacing: 6) {
+        if let slotKey {
+            MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { version += 1; refused = false } refused: { refused = true }
+                .listRowSeparator(.hidden)
+            // the longest words hold its height, so nothing under it moves
+            ZStack(alignment: .topLeading) {
+                Text("选中了「国」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
+                Text(MenuStage.line(selected: at.map { items[Int($0)].text }, refused: refused)).accessibilityIdentifier("menuLine")
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+        } else {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                 Button { editor.tap(index: UInt32(i)); version += 1 } label: {
                     Text(item.command.map { SwipeKeysView.commandNames[$0] ?? $0 } ?? item.text)
@@ -369,12 +394,13 @@ private struct ItemsEditor: View {
                 .accessibilityIdentifier("item-\(i)")
                 .accessibilityValue(item.first ? "首选" : "")
             }
+            }
         }
         ScrollView(.horizontal, showsIndicators: false) {
             HStack {
                 if long { Button("设为首选") { editor.makeFirst(); version += 1 }.disabled(!editor.canMakeFirst()) }
-                Button("左移") { editor.moveBy(step: -1); version += 1 }.disabled(!editor.canMoveLeft())
-                Button("右移") { editor.moveBy(step: 1); version += 1 }.disabled(!editor.canMoveRight())
+                Button("左移") { step(.left) }.disabled(!can(.left))
+                Button("右移") { step(.right) }.disabled(!can(.right))
                 Button("删除") { editor.delete(); version += 1 }.disabled(at == nil).accessibilityIdentifier("itemDelete")
                 if long {
                     Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
@@ -386,7 +412,8 @@ private struct ItemsEditor: View {
             .buttonStyle(.bordered)
         }
         HStack {
-            TextField("添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
+            // large text has no room for it all
+            TextField(textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
             Button("添加") {
                 full = !editor.add(text: adding, mark: nil)
                 adding = ""
@@ -444,8 +471,8 @@ private struct KeyDialog: View {
                 if let list {
                     Section {
                         if list.off() { Text("这个键的长按已关。添加字符就重新打开。").font(.footnote) }
-                        ItemsEditor(editor: list, long: true, asIs: true, version: $version)
-                        Text("带框的是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首个。点一个字符选中它，再用下面的按钮调整。")
+                        ItemsEditor(editor: list, slotKey: cap.slotKey, asIs: true, version: $version)
+                        Text("和键盘上弹出的一样排。手指下的那个是长按后直接松手得到的字符，也是滑动这个键输入的字符，也就是键上的小字。键自己的字母、数字也和别的字符一样能挪、删、设为首选。点一个字符选中它，再用下面的按钮调整；也可以按住它拖到别的字上，两个字换位置。字母和数字在最下面一行，符号在上面。")
                             .font(.caption).foregroundStyle(.secondary)
                     } header: { Text("长按菜单") }
                 } else if editor.listsNewer() {
@@ -565,7 +592,7 @@ private struct ScrollDialog: View {
         Pages {
             Form {
                 Section {
-                    ItemsEditor(editor: list, long: false, asIs: row.keepsAsIs, version: $version)
+                    ItemsEditor(editor: list, slotKey: nil, asIs: row.keepsAsIs, version: $version)
                     NavigationLink("加命令…") {
                         CommandPicker(title: "加命令…", groups: scrollCommandGroups(), chosen: "") { _ = list.addCommand(key: $0); version += 1 }
                     }

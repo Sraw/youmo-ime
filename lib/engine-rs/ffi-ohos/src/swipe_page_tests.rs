@@ -1,4 +1,6 @@
 use super::*;
+use youmo_board::notice_place::Frame;
+use youmo_board::popup_layout::PopupKeysSize;
 
 fn stored() -> SwipeStored {
     SwipeStored {
@@ -103,17 +105,38 @@ fn the_long_press_editor_adds_refuses_key_codes_and_is_saved_with_the_key() {
     assert_eq!(door.editor_add("a \u{F8C1}", "").code, "U+F8C1", "a key code: nothing added");
     assert_eq!(door.editor_state().unwrap().items.len(), before.items.len());
     assert_eq!(door.editor_add("★ ☆ ✓", "").code, "");
-    door.editor_tap(before.items.len() as u32 + 2);
+    assert_eq!(door.editor_state().unwrap().selected, before.items.len() as i32 + 2, "the last added");
     door.editor_delete();
     let state = door.editor_state().unwrap();
     assert_eq!(state.items.len(), before.items.len() + 2);
-    assert_eq!(state.selected, state.items.len() as i32 - 1, "the one before the deleted is selected");
-    assert!(state.can_make_first);
+    assert_eq!(state.selected, -1, "nothing is selected after a deletion");
+    let at = |door: &SwipeDoor, text: &str| {
+        door.editor_state().unwrap().items.iter().position(|i| i.text == text).unwrap() as u32
+    };
+    let star = at(&door, "☆");
+    door.editor_tap(star);
+    assert!(door.editor_state().unwrap().can_make_first);
+    let (outer, trigger) =
+        (Frame { left: 0, top: 0, right: 1080, bottom: 900 }, Frame { left: 0, top: 500, right: 100, bottom: 650 });
+    let on = MenuKey { outer, trigger, size: PopupKeysSize { key_height: 100, lift: 10 } };
+    let columns = door.menu_columns(&on);
+    let grid = door.menu_place(on, 90).unwrap();
+    assert!(grid.rows.iter().all(|r| r.len() == columns as usize));
+    let place = |g: &SwipeMenuGrid, item: usize| (g.item_rows[item], g.item_places[item]);
+    let (was_first, was) = (state.items[state.first as usize].clone(), place(&grid, star as usize));
     door.editor_make_first();
-    door.editor_move(-1);
+    let grid = door.menu_place(on, 90).unwrap();
     let moved = door.editor_state().unwrap();
-    assert_eq!(moved.items[moved.items.len() - 2].text, "☆");
-    assert_eq!(moved.first, moved.items.len() as i32 - 2);
+    assert_eq!(moved.items[moved.first as usize].text, "☆");
+    let old = moved.items.iter().position(|i| *i == was_first).unwrap();
+    assert_eq!(place(&grid, old), was, "the two changed places");
+    let next = at(&door, "★");
+    let toward = ["left", "right", "up", "down"].into_iter().find(|t| door.editor_can_step(next, t)).unwrap();
+    let was = place(&grid, next as usize);
+    assert!(door.editor_step(next, toward));
+    let grid = door.menu_place(on, 90).unwrap();
+    assert_ne!(place(&grid, at(&door, "★") as usize), was);
+    assert!(!door.editor_drop(next, next) && !door.editor_step(next, "in"));
     assert!(door.save_key("full/q", &kind("first"), &kind("first"), None, None));
     assert!(door.stored().lists.unwrap().contains('☆'));
     let tabs = door.tabs();
@@ -155,10 +178,10 @@ fn a_full_editor_says_so_and_variables_are_one_item() {
     door.editor_add("$month 月", "v");
     let state = door.editor_state().unwrap();
     assert_eq!(state.items.len(), n + 1);
-    assert_eq!(state.items[n].mark, "v");
-    door.editor_tap(n as u32);
+    let at = state.items.iter().position(|i| i.text == "$month 月").unwrap();
+    assert_eq!((state.selected, state.items[at].mark.as_str()), (at as i32, "v"), "added, it is selected");
     door.editor_toggle("v");
-    assert_eq!(door.editor_state().unwrap().items[n].mark, "");
+    assert_eq!(door.editor_state().unwrap().items[at].mark, "");
     door.close_editor();
     assert!(door.editor_state().is_none());
 }
@@ -267,11 +290,11 @@ fn an_item_dragged_is_put_where_it_is_let_go() {
     let mut door = SwipeDoor::open(&stored(), None, HashMap::new(), Vec::new());
     door.open_scroll("number");
     let before = door.editor_state().unwrap().items;
-    door.editor_move_to(0, 2);
+    door.editor_drop(0, 2);
     let after = door.editor_state().unwrap().items;
     assert_eq!(after[2], before[0]);
     assert_eq!(after[0], before[1]);
-    door.editor_move_to(0, 99);
+    door.editor_drop(0, 99);
     assert_eq!(door.editor_state().unwrap().items, after);
 }
 
@@ -302,8 +325,6 @@ fn a_boards_marks_are_the_users_lists_and_swipes_as_the_scene_reads_them() {
     let q = key(&door.tabs(), "full", "full/q").clone();
     door.open_key(&q.slot_key, &q.long_press, &q.board);
     door.editor_add("★", "");
-    let at = door.editor_state().unwrap().items.iter().position(|i| i.text == "★").unwrap();
-    door.editor_tap(at as u32);
     door.editor_make_first();
     let year = SwipeSlotData { variables: true, ..text("$year") };
     assert!(door.save_key(&q.slot_key, &year, &kind("first"), None, None));
