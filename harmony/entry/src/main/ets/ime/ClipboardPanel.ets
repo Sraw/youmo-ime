@@ -595,7 +595,7 @@ export struct ClipboardPanel {
   private rowHeight: number = 0;
   private readonly scroller: Scroller = new Scroller();
   private readonly flow: Scroller = new Scroller();
-  @Local height: number = 0;
+  @Local panelHeight: number = 0;
   @Local kindsHeight: number = clipFilterRow(0).height;
   @Local scrolled: number = 0;
   private down: number[] = [];
@@ -701,7 +701,7 @@ export struct ClipboardPanel {
 
   // in a panel too low for the row and a card it goes up with them
   private stays(): boolean {
-    return this.row(this.height - (this.kindsHeight - this.row(0).height)).stays;
+    return this.row(this.panelHeight - (this.kindsHeight - this.row(0).height)).stays;
   }
 
   private rowRoom(): number {
@@ -769,7 +769,7 @@ export struct ClipboardPanel {
     // a card scrolled into the padding takes its tap there: drawn there too
     .clipContent(ContentClipMode.BOUNDARY)
     .width('100%')
-    .height(this.stays() ? this.height - this.rowRoom() : '100%')
+    .height(this.stays() ? this.panelHeight - this.rowRoom() : '100%')
   }
 
   @Builder
@@ -1061,7 +1061,7 @@ export struct ClipboardPanel {
     .height('100%')
     .backgroundColor(this.color('keyboard'))
     .onAreaChange((_old: Area, now: Area) => {
-      this.height = now.height as number;
+      this.panelHeight = now.height as number;
     })
     .id('clipboard')
   }
