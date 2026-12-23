@@ -53,6 +53,9 @@ pub type PutFn<'a, T> = dyn Fn(&T, bool) + 'a;
 /// before the learning have it (a backup's old firsts move by it): None while the user's settings are not told.
 pub type OldOrderFn<'a> = dyn Fn() -> (Vec<Text>, Option<Vec<(Text, i32)>>) + 'a;
 
+/// The input methods whose order changes for the user of an old backup's record.
+pub type OrderChangedFn<'a> = dyn Fn(&LearnState) -> Vec<String> + 'a;
+
 /// Restores and makes learning backups (`BackupControl`); its callbacks run on the owner's thread, only the log's
 /// read goes to the background.
 pub struct BackupControl<'a> {
@@ -75,6 +78,9 @@ pub struct BackupControl<'a> {
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
     put_voice_always: Box<PutFn<'a, [Text]>>,
     old_order: Box<OldOrderFn<'a>>,
+    order_changed_by: Box<OrderChangedFn<'a>>,
+    /// Those are to be told so.
+    order_changed: Box<dyn Fn(Vec<String>) + 'a>,
     /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose
     /// them.
     read: Box<dyn Fn() -> bool + 'a>,
@@ -124,6 +130,8 @@ impl<'a> BackupControl<'a> {
             voice_always: Box::new(Vec::new),
             put_voice_always: Box::new(|_, _| {}),
             old_order: Box::new(|| (Vec::new(), Some(Vec::new()))),
+            order_changed_by: Box::new(|_| Vec::new()),
+            order_changed: Box::new(|_| {}),
             read: Box::new(|| true),
             saved: Box::new(|| true),
             left: Cell::new(false),
@@ -225,6 +233,16 @@ impl<'a> BackupControl<'a> {
 
     pub fn old_order(mut self, get: impl Fn() -> (Vec<Text>, Option<Vec<(Text, i32)>>) + 'a) -> Self {
         self.old_order = Box::new(get);
+        self
+    }
+
+    pub fn order_changed(
+        mut self,
+        by: impl Fn(&LearnState) -> Vec<String> + 'a,
+        tell: impl Fn(Vec<String>) + 'a,
+    ) -> Self {
+        self.order_changed_by = Box::new(by);
+        self.order_changed = Box::new(tell);
         self
     }
 
@@ -376,7 +394,9 @@ impl<'a> BackupControl<'a> {
                 return Err(io::Error::other("the tables' old order waits for the user's settings"));
             }
         }
+        let mut order_changed = Vec::new();
         if moved && !theirs {
+            order_changed = (self.order_changed_by)(&backup.state);
             backup.state.move_firsts(&tables, &kept.unwrap_or_default());
         }
         // a word deleted on the phone comes back from no backup, unless the user has it again; one the backup has added
@@ -445,6 +465,7 @@ impl<'a> BackupControl<'a> {
         if !written {
             return Err(io::Error::other("the learning was not written"));
         }
+        (self.order_changed)(order_changed);
         if !add.is_empty() || !block.is_empty() {
             (self.add_lists)(&add, &block);
         }
