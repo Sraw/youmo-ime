@@ -13,6 +13,7 @@ pub const PUNCTUATION: &str = "conf/punctuation.conf";
 pub const CHTTRANS: &str = "conf/chttrans.conf";
 
 const ENABLED: &str = "Enabled";
+const IN_TERMINAL: &str = "EnabledInTerminal";
 const HALF_WIDTH: &str = "HalfWidthPuncAfterLetterOrNumber";
 const PAIRED: &str = "TypePairedPunctuationsTogether";
 const ENABLED_IM: &str = "EnabledIM";
@@ -26,6 +27,7 @@ pub fn punctuation(text: Option<&str>) -> PunctuationConfig {
     let default = PunctuationConfig::default();
     PunctuationConfig {
         enabled: flag(&tree, ENABLED, default.enabled),
+        enabled_in_terminal: flag(&tree, IN_TERMINAL, default.enabled_in_terminal),
         half_width_after_latin_or_number: flag(&tree, HALF_WIDTH, default.half_width_after_latin_or_number),
         type_paired_together: flag(&tree, PAIRED, default.type_paired_together),
     }
@@ -38,7 +40,25 @@ pub fn punctuation_text(old: Option<&str>, config: PunctuationConfig) -> String 
     put(&mut tree, ENABLED, config.enabled, default.enabled);
     put(&mut tree, HALF_WIDTH, config.half_width_after_latin_or_number, default.half_width_after_latin_or_number);
     put(&mut tree, PAIRED, config.type_paired_together, default.type_paired_together);
+    // not in the file until it is first turned, which leaves the others' files as they were
+    if config.enabled_in_terminal || tree.find(IN_TERMINAL).is_some() {
+        put(&mut tree, IN_TERMINAL, config.enabled_in_terminal, default.enabled_in_terminal);
+    }
     ini::write(&tree)
+}
+
+/// [new] with what another process wrote to the file since this one had [was] of it: [there], the file now, but for
+/// what [new] turned.
+pub fn punctuation_over(there: Option<&str>, was: Option<&str>, new: &str) -> String {
+    let (at, was, new) = (punctuation(there), punctuation(was), punctuation(Some(new)));
+    let turned = |of: fn(&PunctuationConfig) -> bool| if of(&new) == of(&was) { of(&at) } else { of(&new) };
+    let config = PunctuationConfig {
+        enabled: turned(|c| c.enabled),
+        enabled_in_terminal: turned(|c| c.enabled_in_terminal),
+        half_width_after_latin_or_number: turned(|c| c.half_width_after_latin_or_number),
+        type_paired_together: turned(|c| c.type_paired_together),
+    };
+    punctuation_text(there, config)
 }
 
 /// `ModuleConfigs.chttrans`: `EnabledIM/0`, `/1`, … till the first missing, upstream names mapped, each once.
@@ -110,8 +130,7 @@ mod tests {
         let read = punctuation(Some(
             "HalfWidthPuncAfterLetterOrNumber=False\nEnabled=false\nTypePairedPunctuationsTogether=True\n",
         ));
-        let expected =
-            PunctuationConfig { enabled: true, half_width_after_latin_or_number: false, type_paired_together: true };
+        let expected = PunctuationConfig { type_paired_together: true, ..PunctuationConfig::default() };
         assert_eq!(read, expected);
     }
 
@@ -125,6 +144,35 @@ mod tests {
             "# HalfWidthPuncAfterLetterOrNumber=False\nEnabled=False\n# TypePairedPunctuationsTogether=False\n\n[Hotkey]\n0=Control+period\n\n"
         );
         assert_eq!(punctuation(Some(&text)), config);
+    }
+
+    #[test]
+    fn a_terminals_marks_are_a_line_of_their_own_only_once_turned() {
+        // as 0.8.0 wrote it
+        let old = "# HalfWidthPuncAfterLetterOrNumber=False\nEnabled=False\n# TypePairedPunctuationsTogether=False\n\n";
+        let read = punctuation(Some(old));
+        assert!(!read.enabled && !read.enabled_in_terminal);
+        assert!(!punctuation_text(Some(old), read).contains("Terminal"));
+        let turned = PunctuationConfig { enabled_in_terminal: true, ..read };
+        let text = punctuation_text(Some(old), turned);
+        assert!(text.lines().any(|l| l == "EnabledInTerminal=True") && text.lines().any(|l| l == "Enabled=False"));
+        assert_eq!(punctuation(Some(&text)), turned);
+        assert_eq!(punctuation(Some(&punctuation_text(Some(&text), read))), read, "turned back");
+    }
+
+    #[test]
+    fn what_another_process_turned_is_not_turned_back() {
+        let with = |enabled, enabled_in_terminal| {
+            let config = PunctuationConfig { enabled, enabled_in_terminal, ..PunctuationConfig::default() };
+            punctuation_text(None, config)
+        };
+        let over = |there: &str, was: Option<&str>, new: &str| {
+            let c = punctuation(Some(&punctuation_over(Some(there), was, new)));
+            (c.enabled, c.enabled_in_terminal)
+        };
+        assert_eq!(over(&with(false, false), None, &with(true, true)), (false, true));
+        assert_eq!(over(&with(true, true), Some(&with(true, false)), &with(false, false)), (false, true));
+        assert_eq!(over(&with(false, false), Some(&with(false, false)), &with(true, false)), (true, false), "the last");
     }
 
     #[test]

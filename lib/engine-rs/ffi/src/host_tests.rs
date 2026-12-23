@@ -83,6 +83,7 @@ fn module_files(mine: Vec<RsQuickPhraseEntry>) -> RsModuleFiles {
     RsModuleFiles {
         punctuation: std::fs::read_to_string(pkg().join("punctuation/punc.mb.zh_CN")).unwrap(),
         punctuation_enabled: true,
+        punctuation_enabled_in_terminal: false,
         half_width_after_latin_or_number: false,
         type_paired_together: false,
         chttrans_enabled: Vec::new(),
