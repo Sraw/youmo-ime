@@ -20,7 +20,7 @@ export interface CodeTap {
 
 /** Whether anything of a box of [CodeRow.box] is in the row: not where it is cut off whole with the line's start. */
 export function inSight(box: number[]): boolean {
-  return box[0] + box[1] > CODE_PADDING;
+  return box[1] > 1;
 }
 
 @ObservedV2
@@ -28,6 +28,19 @@ export class CodeRow {
   @Trace grown: boolean = false;
   // vp, as last laid out: what is drawn by it is drawn again once the layout has it
   @Trace width: number = 0;
+  // the size that width is of
+  @Trace private laidGrown: boolean = false;
+
+  /** The row laid out, [width] vp wide. */
+  laid(width: number): void {
+    this.width = width;
+    this.laidGrown = this.grown;
+  }
+
+  /** Whether the row is laid out at its size of now: grown or back since, its letters are not yet where [width] has them. */
+  settled(): boolean {
+    return this.laidGrown === this.grown;
+  }
 
   // grown, room past the end to tap the whole input back: a long code would leave none. None before syllables beside it,
   // which it would push away
@@ -55,7 +68,7 @@ export class CodeRow {
   /** vp: where the line's [from] to before [to] is drawn in the row, and how wide. */
   box(line: CodeLine, from: number, to: number): number[] {
     const cut = this.cutOff(line.wide(line.text), line.beside);
-    const left = Math.max(0, CODE_PADDING + line.wide(line.text.substring(0, from)) - cut);
+    const left = Math.max(CODE_PADDING, CODE_PADDING + line.wide(line.text.substring(0, from)) - cut);
     const right = CODE_PADDING + line.wide(line.text.substring(0, to)) - cut;
     return [left, Math.max(1, right - left)];
   }

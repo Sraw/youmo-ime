@@ -261,7 +261,7 @@ export struct OverApp {
         .width(fills ? '100%' : undefined)
         .height('100%')
         .onAreaChange((_old: Area, now: Area) => {
-          this.row.width = now.width as number;
+          this.row.laid(now.width as number);
         })
         .overlay(this.syllablesRead(), { align: Alignment.TopStart })
         .onTouch((e: TouchEvent) => this.touch(e))
@@ -285,7 +285,7 @@ export struct OverApp {
   // there being drawn as a picture that stays, stretched, once it has nothing to draw
   @Builder
   syllableMark() {
-    if (this.shown.syllableListed >= 0 && 2 * this.shown.syllableListed + 1 < this.shown.codeSyllables.length) {
+    if (this.row.settled() && this.shown.syllableListed >= 0 && 2 * this.shown.syllableListed + 1 < this.shown.codeSyllables.length) {
       ForEach([this.readBox(this.shown.syllableListed)].filter(inSight), (box: number[]) => {
         Text('')
           .position({ x: box[0], y: 0 })
@@ -479,7 +479,10 @@ export struct OverApp {
       }, HOLD_MS);
     } else if (e.type === TouchType.Move) {
       if (this.holding) {
-        this.heldTo(x, this.row.edgeAt(this.line(), x));
+        // by the enlarged letters in the small row's width the finger would be past the end
+        if (this.row.settled()) {
+          this.heldTo(x, this.row.edgeAt(this.line(), x));
+        }
       } else if (this.holdTimer >= 0 && Math.abs(x - this.downX) > SLOP) {
         clearTimeout(this.holdTimer);
         this.holdTimer = -1;

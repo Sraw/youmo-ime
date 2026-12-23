@@ -8,7 +8,7 @@ function lineOf(row: CodeRow, text: string, beside: boolean = false): CodeLine {
 
 // laid out: as wide as the line and its sides, up to [most]
 function lay(row: CodeRow, line: CodeLine, most: number): void {
-  row.width = Math.min(most, line.wide(line.text) + 8 + row.endPadding(line.beside));
+  row.laid(Math.min(most, line.wide(line.text) + 8 + row.endPadding(line.beside)));
 }
 
 function said(at: CodeTap): string {
@@ -36,7 +36,7 @@ export default function codeRowTest() {
         const row = new CodeRow();
         const line = lineOf(row, r[1], r[2]);
         if (r[3] < 0) {
-          row.width = 300;
+          row.laid(300);
         } else {
           lay(row, line, r[3]);
         }
@@ -59,6 +59,21 @@ export default function codeRowTest() {
       expect([10, 150, 160].map((x: number) => said(row.touch(long, x))).join()).assertEqual('10,19,19 past');
     });
 
+    // @Uat("PY-355")
+    it('a_finger_held_is_not_read_till_the_grown_row_is_laid_out', 0, () => {
+      const row = new CodeRow();
+      const line = lineOf(row, 'ni hao ma');
+      lay(row, line, 300);
+      const seen: string[] = [`${row.settled()} ${row.touch(line, 59).edge}`];
+      // the small row's width and the enlarged letters: the end, wherever the finger is
+      seen.push(`${row.settled()} ${row.edgeAt(line, 59)}`);
+      lay(row, line, 300);
+      seen.push(`${row.settled()} ${row.edgeAt(line, 59)}`);
+      row.grown = false;
+      seen.push(`${row.settled()}`);
+      expect(seen.join()).assertEqual('true 5,false 9,true 3,false');
+    });
+
     // @Uat("PY-420")
     it('a_syllable_is_marked_where_it_is_drawn', 0, () => {
       const row = new CodeRow();
@@ -70,8 +85,8 @@ export default function codeRowTest() {
       expect(row.box(line, 3, 7).join()).assertEqual('56,64');
       // cut off at its start by 160 - 104
       lay(row, line, 160);
-      expect(row.box(line, 3, 7).join()).assertEqual('0,64');
-      expect(row.box(line, 0, 2).join()).assertEqual('0,1');
+      expect(row.box(line, 3, 7).join()).assertEqual('8,56');
+      expect(row.box(line, 0, 2).join()).assertEqual('8,1');
       expect([[0, 2], [3, 7], [8, 10]].map((at: number[]) => inSight(row.box(line, at[0], at[1]))).join()).assertEqual('false,true,true');
       expect(row.box(line, 8, 10).join()).assertEqual('80,32');
     });
