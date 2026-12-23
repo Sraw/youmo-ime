@@ -105,6 +105,8 @@ export function nameOf(im: string): string {
 export interface EngineOption {
   key: string;
   values: string[];
+  // what else may be stored: the user's own
+  others?: RegExp;
 }
 
 const ON_FIRST: string[] = ['True', 'False'];
@@ -112,10 +114,14 @@ const OFF_FIRST: string[] = ['False', 'True'];
 
 export const ENGLISH_SUGGEST: EngineOption = { key: 'EnglishSuggest', values: ON_FIRST };
 export const ENGLISH_AUTO_SPACE: EngineOption = { key: 'EnglishAutoSpace', values: ON_FIRST };
-export const SHUANGPIN_SCHEME: EngineOption = { key: 'ShuangpinProfile', values: ['Xiaohe', 'Ziranma', 'MS', 'Shoudao', 'Luan17'] };
+// own_schemes::is_id
+export const SHUANGPIN_SCHEME: EngineOption = {
+  key: 'ShuangpinProfile', values: ['Xiaohe', 'Ziranma', 'MS', 'Shoudao', 'Luan17'],
+  others: /^(own-[0-9a-f]{8}|ABC|PinyinJiajia|Ziguang|GB Standard|Zhongwenzhixing|Sogou)$/
+};
+// the schemes that type on `;`: 微软, and the user's as their files were last read (Schemes.schemeRead)
+export const SEMICOLON_SCHEMES: Set<string> = new Set(['MS']);
 export const SHUANGPIN_KEYS_SHOWN: EngineOption = { key: 'ShuangpinKeysShown', values: OFF_FIRST };
-// ShuangpinNames, as Android's page lists them
-export const SCHEMES: string[][] = [['Ziranma', '自然码'], ['MS', '微软'], ['Xiaohe', '小鹤'], ['Shoudao', '首道'], ['Luan17', '乱序17']];
 // 五笔 and 五笔拼音 share it
 export const WUBI_VERSION: EngineOption = { key: 'WubiVersion', values: ['86', '98'] };
 
@@ -205,7 +211,7 @@ export function storedAs(o: EngineOption): string {
 /** The engine options set apart from their defaults, each its key and value; 顶字 wherever it is kept. */
 export function optionsOf(app: (key: string, fallback: preferences.ValueType) => preferences.ValueType): string[][] {
   return ENGINE_OPTIONS.map((o: EngineOption) => [o.key, String(app(storedAs(o), o.values[0]))])
-    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0 ||
+    .filter((v: string[], i: number) => ENGINE_OPTIONS[i].values.indexOf(v[1]) > 0 || ENGINE_OPTIONS[i].others?.test(v[1]) === true ||
       (v[0].endsWith(TOP_ON_NEXT) && app(storedAs(ENGINE_OPTIONS[i]), '') !== ''));
 }
 

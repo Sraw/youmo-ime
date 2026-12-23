@@ -21,9 +21,9 @@ export function strokeLetters(shortcut: string | undefined, writing: boolean): s
   return writing && /^stroke\/[1-9]$/.test(shortcut ?? '') ? ' ' : '';
 }
 
-/** SemicolonKey: 微软 双拼 types a final on `;`. */
-export function semicolonKey(im: string, scheme: string): boolean {
-  return im === SHUANGPIN && scheme === 'MS';
+/** SemicolonKey: [typed], whether 双拼's scheme types on `;` (微软's ing). */
+export function semicolonKey(im: string, typed: boolean): boolean {
+  return im === SHUANGPIN && typed;
 }
 
 // TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names

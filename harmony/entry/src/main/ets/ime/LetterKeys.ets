@@ -19,7 +19,7 @@ export class LetterKeys {
   /** Before each question: null where the keys of [letters] (Typing.shown's) type themselves. */
   private of(letters: string): LetterBoard | null {
     const nine = Typing.keySettings().nineLetters;
-    const kind = `${letters} ${Typing.shown.scheme} ${Typing.multiTapMs()} ${nine}`;
+    const kind = `${letters} ${Typing.shown.scheme} ${Typing.shown.semicolon} ${Typing.multiTapMs()} ${nine}`;
     if (kind !== this.made || this.drawn !== this.madeFor) {
       this.made = kind;
       this.madeFor = this.drawn;

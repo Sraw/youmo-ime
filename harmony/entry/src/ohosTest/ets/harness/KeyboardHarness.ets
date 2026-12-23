@@ -298,6 +298,11 @@ export class KeyboardHarness {
     UIUtils.addMonitor(Typing.shown, FOLLOWED, hear, { isSynchronous: true });
   }
 
+  /** Where the keyboard's own files are, 双拼's schemes among them. */
+  engineDir(): string {
+    return present(this.app?.foundPath('engine'), 'the engine directory');
+  }
+
   /** [field] focused, as ClientCases measured IME Kit telling it. */
   switchField(field: FakeField): void {
     this.field = field;

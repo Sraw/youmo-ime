@@ -29,6 +29,8 @@ final class LayoutModel: ObservableObject {
     /// What an input method's page shows its choices by.
     static func page() throws -> LayoutPage {
         guard let home = Shared.container else { throw CocoaError(.fileNoSuchFile) }
+        // which keyboards 双拼 takes is asked by its scheme's keys
+        Schemes.read()
         return try LayoutPage(home: home.path, stored: SettingValues.stored())
     }
 
@@ -52,7 +54,7 @@ final class LayoutModel: ObservableObject {
     }
 
     // a byte past what a layout may have tells it is none
-    private static func read(_ url: URL) throws -> Data {
+    static func read(_ url: URL) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?, read: Result<Data, Error>?

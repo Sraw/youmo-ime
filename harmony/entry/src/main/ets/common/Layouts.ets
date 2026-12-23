@@ -5,6 +5,7 @@ import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import { noFile } from './Files';
+import { SEMICOLON_SCHEMES } from './InputMethods';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -166,7 +167,8 @@ function waitsFor17(slot: string, l: UserLayout | undefined): boolean {
 // as the engine's library judged it (ImKeyboards), for 双拼's scheme
 function useOf(c: LayoutChoice, slot: string, l: UserLayout | undefined): LayoutUse | undefined {
   const uses = (l?.uses ?? []).filter((u: LayoutUse) => u.slot === slot);
-  return uses.find((u: LayoutUse) => u.scheme === c.scheme) ?? uses.find((u: LayoutUse) => u.scheme === '');
+  return uses.find((u: LayoutUse) => u.scheme === c.scheme) ??
+    uses.find((u: LayoutUse) => u.scheme === (SEMICOLON_SCHEMES.has(c.scheme) ? 'MS' : ''));
 }
 
 export function usable(c: LayoutChoice, slot: string, l: UserLayout | undefined): boolean {

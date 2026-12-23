@@ -256,6 +256,7 @@ struct HomeView: View {
         .modifier(ThemeNotices())
         .modifier(BackupNotices())
         .modifier(LayoutNotices())
+        .modifier(SchemeQuestions(outside: true))
         // the system's document picker (UIDocumentPickerViewController): Files, iCloud Drive, other providers
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
@@ -276,6 +277,7 @@ struct HomeView: View {
             guard url.isFileURL else { return }
             if BackupModel.takes(url) { return BackupModel.shared.open(url, given: true) }
             if ThemeModel.takes(url) { return ThemeModel.shared.open(url, given: true) }
+            if SchemeModel.takes(url) { return SchemeModel.shared.open(url, given: true) }
             if busy { queued.append(url) } else { importPack(url, opened: true) }
         }
         .onReceive(NotificationCenter.default.publisher(for: Shared.keyboardShownNote)) { _ in

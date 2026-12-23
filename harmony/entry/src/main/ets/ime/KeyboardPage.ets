@@ -1446,7 +1446,7 @@ struct KeyboardPage {
     this.acts.quickChanged();
   }
 
-  @Monitor('shown.letters', 'shown.scheme')
+  @Monitor('shown.letters', 'shown.scheme', 'shown.schemeHints')
   nineChanged(): void {
     if (this.acts.board === 'Text') {
       this.expanded = false;

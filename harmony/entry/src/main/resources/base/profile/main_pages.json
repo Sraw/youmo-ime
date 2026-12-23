@@ -10,6 +10,7 @@
     "pages/CommonWords",
     "pages/InputMethods",
     "pages/Layouts",
+    "pages/Schemes",
     "pages/Themes",
     "pages/ToolbarButtons",
     "pages/Gestures",

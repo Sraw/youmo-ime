@@ -1,0 +1,56 @@
+// The user's 双拼 schemes as this side reads them: the files are the keyboard's own (`shuangpin` beside its learning), and
+// what they say is the engine's library's (scheme_page).
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { boardFallback, SchemeInUse, schemeInUse, schemeName, SchemeRow, schemeRows } from 'libyoumo_ohos.so';
+import { optionIn, SEMICOLON_SCHEMES, SHUANGPIN_SCHEME } from './InputMethods';
+import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, LayoutWrite } from './Layouts';
+import { Settings, SettingsStore } from './Settings';
+
+const DOMAIN = 0x5970;
+const TAG = 'youmo';
+
+/** The scheme typed with where [stored] is chosen, its file read so that the library's boards know it. */
+export function schemeRead(store: SettingsStore | undefined, stored: string): SchemeInUse {
+  const own = SHUANGPIN_SCHEME.values.indexOf(stored) < 0;
+  const dir = own ? store?.foundPath('engine') : '';
+  if (dir !== undefined) {
+    try {
+      const now = schemeInUse(dir, stored);
+      if (own) {
+        if (now.stored === stored && now.semicolon) {
+          SEMICOLON_SCHEMES.add(stored);
+        } else {
+          SEMICOLON_SCHEMES.delete(stored);
+        }
+      }
+      return now;
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'scheme: %{public}s', (e as Error).message);
+    }
+  }
+  const xiaohe = SHUANGPIN_SCHEME.values[0];
+  return { stored: xiaohe, scheme: xiaohe, semicolon: false };
+}
+
+/** The app's own, then the user's; the app's alone where the directory is not found yet. */
+export function schemesOf(store: SettingsStore | undefined, stored: string): SchemeRow[] {
+  const dir = store?.foundPath('engine');
+  return dir === undefined ? schemeRows('', SHUANGPIN_SCHEME.values[0]) : schemeRows(dir, stored);
+}
+
+export function schemeCalled(store: SettingsStore | undefined, stored: string): string {
+  const dir = store?.foundPath('engine');
+  try {
+    return dir === undefined ? '' : schemeName(dir, stored);
+  } catch (e) {
+    hilog.error(DOMAIN, TAG, 'scheme: %{public}s', (e as Error).message);
+    return '';
+  }
+}
+
+/** Once a scheme is chosen or its keys changed: what it does not offer is stored as the keyboard drawn for it, as Android does. */
+export function schemeChosen(store: SettingsStore | undefined, s: Settings, layouts: LayoutEntry[]): LayoutWrite[] {
+  schemeRead(store, optionIn(s.options, SHUANGPIN_SCHEME));
+  const back = s.shuangpinKeyboard === CUSTOM ? null : boardFallback(s.shuangpinKeyboard, s.scheme);
+  return back !== null ? keyboardPuts('shuangpin', back, '') : afterScheme(s, layouts);
+}

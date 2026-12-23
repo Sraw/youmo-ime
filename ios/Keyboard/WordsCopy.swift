@@ -46,6 +46,19 @@ final class WordsCopy {
         }
     }
 
+    /// 双拼's schemes as the app has them now: the copy was made as the engine opened.
+    func schemes() {
+        guard let from = Shared.container?.appendingPathComponent("engine/shuangpin", isDirectory: true) else { return }
+        let fm = FileManager.default, to = dir.appendingPathComponent("shuangpin", isDirectory: true)
+        guard fm.fileExists(atPath: from.path), !fm.contentsEqual(atPath: from.path, andPath: to.path) else { return }
+        do {
+            try? fm.removeItem(at: to)
+            try fm.copyItem(at: from, to: to)
+        } catch {
+            Shared.log.error("schemes not copied: \(String(describing: error), privacy: .private)")
+        }
+    }
+
     deinit { drop() }
 
     /// Deleted; any thread, and again does nothing.

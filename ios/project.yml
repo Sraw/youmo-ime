@@ -163,6 +163,9 @@ targets:
           - CFBundleTypeName: 幽默输入法备份
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.sraw.youmo.backup]
+          - CFBundleTypeName: 幽默输入法双拼方案
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.sraw.youmo.scheme]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.sraw.youmo.pack
             UTTypeDescription: 幽默输入法资源包
@@ -179,6 +182,11 @@ targets:
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [youmobackup]
+          - UTTypeIdentifier: io.github.sraw.youmo.scheme
+            UTTypeDescription: 幽默输入法双拼方案
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [youmosp]
     entitlements:
       path: App/Youmo.entitlements
       properties:

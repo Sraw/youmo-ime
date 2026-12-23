@@ -1612,6 +1612,7 @@ export enum BackupKind {
   RareChars = 'RareChars',
   VoiceWriting = 'VoiceWriting',
   AuxCode = 'AuxCode',
+  Shuangpin = 'Shuangpin',
   QuickPhrase = 'QuickPhrase',
   QuickPhraseState = 'QuickPhraseState',
   Dictionary = 'Dictionary',
@@ -3665,3 +3666,89 @@ export interface AuxKept {
 }
 
 export function auxCodeImported(userDir: string): AuxKept;
+
+/** The 双拼 scheme typed with: stored its setting's value, scheme its name to the boards; missing, notice: one chosen that does not read. */
+export interface SchemeInUse {
+  stored: string;
+  scheme: string;
+  semicolon: boolean;
+  missing?: string;
+  notice?: string;
+}
+
+/** Reads the scheme for this process: before a board is made or asked about it, and again where its file may have changed. */
+export function schemeInUse(userDir: string, stored: string): SchemeInUse;
+
+/** A choice of 双拼方案: own, the user's; reads false: its file is broken. */
+export interface SchemeRow {
+  stored: string;
+  name: string;
+  own: boolean;
+  inUse: boolean;
+  reads: boolean;
+}
+
+/** The app's five, then the user's. */
+export function schemeRows(userDir: string, stored: string): SchemeRow[];
+
+/** Empty for one never here; a deleted one says so. */
+export function schemeName(userDir: string, stored: string): string;
+
+/** A scheme by its setting's value, and its name or what is said of it. */
+export interface SchemeNamed {
+  stored: string;
+  said: string;
+}
+
+/** 现成的方案 not added yet. */
+export function schemeReadyMade(userDir: string): SchemeNamed[];
+
+/** A change's outcome: error what to say, else the scheme's id. */
+export interface SchemeKept {
+  error?: string;
+  id: string;
+}
+
+export function schemeAddReady(userDir: string, id: string): SchemeKept;
+
+export interface SchemeKey {
+  key: string;
+  initials: string;
+  finals: string;
+}
+
+/** 键位图: the letter rows, and how a syllable with no initial is typed. */
+export interface SchemeMap {
+  rows: SchemeKey[][];
+  zero: string;
+}
+
+export function schemeMap(userDir: string, stored: string): SchemeMap | null;
+
+/** A file before it is imported; error: why it cannot be. sameAs: the app's own with the same keys; twin: the user's it would replace. */
+export interface SchemeLook {
+  error?: string;
+  name: string;
+  map: SchemeMap;
+  notes: string[];
+  sameAs?: SchemeNamed;
+  twin?: SchemeNamed;
+}
+
+/** bytes, a file's of the name file, or a pasted text's. */
+export function schemeLook(userDir: string, bytes: Uint8Array, file: string): SchemeLook;
+
+/** over: the user's scheme it replaces, empty for a new one. */
+export function schemeKeep(userDir: string, bytes: Uint8Array, name: string, over: string): SchemeKept;
+
+export function schemeRename(userDir: string, id: string, name: string): SchemeKept;
+
+export function schemeDelete(userDir: string, id: string): SchemeKept;
+
+/** What is shared, saved and edited; null where it does not read. */
+export function schemeText(userDir: string, id: string): string | null;
+
+export function schemeFileName(userDir: string, id: string): string;
+
+/** A layout's {sp-hint:q} by its name (`sp-hint:q`), for the scheme typed with: the boards' texts take them. */
+export function schemeKeyHints(scheme: string): Record<string, string>;

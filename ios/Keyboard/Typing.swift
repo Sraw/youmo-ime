@@ -139,6 +139,9 @@ final class Typing {
     var english: Bool { im == InputMethod.english }
     var enabled: [String] { methods.enabled() }
     private(set) var scheme = ""
+    private(set) var schemeHints: [String: String] = [:]
+    /// What to say where the scheme chosen does not read, and what was said: once for each, and again after one that did.
+    private var schemeUnread: String?, schemeSaid: String?
     /// The controller showing the keyboard: one hiding after another showed does not close the other's engine. Weak: one
     /// let go without its field's end (its host killed) is not taken for the next made at its address.
     private weak var owner: AnyObject?
@@ -233,9 +236,23 @@ final class Typing {
         if engine != nil { prepare() }
     }
 
+    /// 双拼's scheme as the app has it now, before the boards are asked about it.
+    func readScheme() {
+        let now = Schemes.read()
+        scheme = now.stored
+        schemeHints = schemeKeyHints(scheme: scheme)
+        schemeUnread = now.notice
+        if schemeUnread == nil { schemeSaid = nil }
+    }
+
+    func takeSchemeUnread() -> String? {
+        defer { schemeSaid = schemeUnread }
+        return schemeUnread == schemeSaid ? nil : schemeUnread
+    }
+
     /// A field starts: the settings as the app has them now, and what the field takes.
     func startField(password: Bool, wordHints: Bool) {
-        scheme = EngineOptions.set([EngineOptions.scheme], in: Shared.settings)[EngineOptions.scheme] ?? ""
+        copy?.schemes()
         methods.setListed(list: Shared.inputMethods)
         if previousKept == nil {
             let kept = Shared.settings?.string(forKey: Self.lastOtherKey) ?? ""

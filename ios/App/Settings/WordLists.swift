@@ -248,7 +248,8 @@ struct LearnedItemsView: View {
 
     private func detail(_ i: LearnedItem) -> String {
         if list == .noPredict { return i.prev.isEmpty ? "整段：哪里都不再联想" : "不再跟在「\(i.prev)」后面联想" }
-        let form = Self.forms[i.form] ?? "码表"
+        let scheme = i.scheme.isEmpty ? "" : schemeName(userDir: Schemes.dir, stored: i.scheme)
+        let form = (Self.forms[i.form] ?? "码表") + (scheme.isEmpty ? "" : " · \(scheme)")
         switch list {
         case .demoted: return "在 \(i.shown) 下排到第一页后面 · \(form)"
         case .tableBlocks: return "在 \(i.shown) 下不显示 · \(form)"

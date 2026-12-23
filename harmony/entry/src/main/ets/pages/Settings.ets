@@ -7,7 +7,7 @@ import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, underKey, WIDE_SI
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
+  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, Engine, nearestLevel, RareChars, readLayout, SchemeRow,
   splitDockOffered
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -16,17 +16,18 @@ import { rareCharsOf, withEngine } from '../common/AppEngine';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { APP_IMPORTS } from '../common/PackImports';
 import { keyboardOf, keyboardsOf } from '../common/KeyboardChoices';
-import { afterScheme, CUSTOM, keyboardPicked, keyboardPuts, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
+import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite } from '../common/Layouts';
 import {
   ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE, TYPOS,
   CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
-  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
+  ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
   PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
+import { schemeChosen, schemeRead, schemesOf } from '../common/Schemes';
 import {
   clearAsk, clearMessage, clearNotes, clearStatus, DRAWS_GLIDE, DRAWS_STROKES, EMOJI_TONE, EMOJI_TONES, ENGLISH_AUTO_CAPS, FEEDBACK_MODES, FOLLOW_DARK, FUZZY,
   FUZZY_PAIRS, fuzzyToggled, HANDWRITING_PAUSE, HAPTIC, KEY_DRAWING, KEY_DRAWINGS, LONG_PRESS_DELAY, LONG_PRESS_LEVELS, PAUSES,
@@ -173,6 +174,8 @@ struct SettingsPage {
   // 辅助码's imported table: how many characters
   @Local auxChars: number = 0;
   @Local auxOnLuan17: boolean = false;
+  @Local schemes: string[][] = [];
+  @Local scheme: string = SHUANGPIN_SCHEME.values[0];
   // a count begun before an import lands may read the old table and finish after it: only the latest is kept
   private auxSeq: number = 0;
   // whether the text pack has 98's tables
@@ -319,6 +322,7 @@ struct SettingsPage {
         }
       }
       this.wubi98 = hasWubi98 ?? false;
+      this.readSchemes();
       this.readLayouts(this.store);
     }
   }
@@ -417,11 +421,11 @@ struct SettingsPage {
     return keyboardOf(this.s, slot, this.layouts);
   }
 
-  // what the scheme does not offer is stored as the keyboard drawn for it, as Android does
-  private schemeChosen(): void {
-    const back = this.s.shuangpinKeyboard === CUSTOM ? null : boardFallback(this.s.shuangpinKeyboard, this.s.scheme);
-    (back !== null ? keyboardPuts('shuangpin', back, '') : afterScheme(this.s, this.layouts))
-      .forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+  // 双拼方案's choices, and which is typed with where the one chosen does not read
+  private readSchemes(): void {
+    const stored = optionIn(this.s.options, SHUANGPIN_SCHEME);
+    this.scheme = schemeRead(this.store, stored).stored;
+    this.schemes = schemesOf(this.store, stored).filter((r: SchemeRow) => r.reads).map((r: SchemeRow) => [r.stored, r.name]);
   }
 
   private readLayouts(store: SettingsStore): void {
@@ -663,7 +667,8 @@ struct SettingsPage {
     }
     this.put(storedAs(o), value);
     if (o === SHUANGPIN_SCHEME) {
-      this.schemeChosen();
+      schemeChosen(this.store, this.s, this.layouts).forEach((w: LayoutWrite) => this.put(w[0], w[1]));
+      this.readSchemes();
     }
   }
 
@@ -897,7 +902,10 @@ struct SettingsPage {
           })
         }
         this.optionRow({
-          title: '双拼方案', summary: '', option: SHUANGPIN_SCHEME, choices: SCHEMES, value: optionIn(this.s.options, SHUANGPIN_SCHEME)
+          title: '双拼方案', summary: '', option: SHUANGPIN_SCHEME, choices: this.schemes, value: this.scheme
+        })
+        this.link({
+          title: '我的双拼方案', summary: '导入、修改、分享方案，看每个方案的键位', id: 'settings-schemes', go: () => this.open('pages/Schemes')
         })
         this.optionSwitch({
           title: '编码行显示双拼按键', summary: '编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）', option: SHUANGPIN_KEYS_SHOWN,

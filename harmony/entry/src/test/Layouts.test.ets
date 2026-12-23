@@ -4,6 +4,7 @@ import {
   afterScheme, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
   LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, sweepLayouts
 } from '../main/ets/common/Layouts';
+import { SEMICOLON_SCHEMES } from '../main/ets/common/InputMethods';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -182,6 +183,23 @@ export default function layoutsTest() {
       expect(k.shuangpinKeyboard).assertEqual('Keys18');
       put(s, afterScheme(s, [g]));
       expect(`${s.shuangpinKeyboard} ${s.pinyinKeyboard}`).assertEqual('Keys18 Custom');
+    });
+
+    // @Uat("SP-116")
+    it('aSchemeOfTheUsersWithASemicolonIsOfferedWhat微软Is', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('g'), 'g:grouped');
+      const s = new Settings();
+      put(s, keyboardPuts('shuangpin', CUSTOM, 'g'));
+      s.options = [['ShuangpinProfile', 'own-3f9a1c07']];
+      const k = new ChosenLayouts(reader);
+      k.choose(s, 1, f);
+      expect(k.shuangpinKeyboard).assertEqual('Keys14');
+      SEMICOLON_SCHEMES.add('own-3f9a1c07');
+      k.choose(s, 1, f);
+      const marked = k.shuangpinKeyboard;
+      SEMICOLON_SCHEMES.delete('own-3f9a1c07');
+      expect(marked).assertEqual('Keys18');
     });
 
     it('a乱序17LayoutIs双拼sUnder乱序17AndWaitsUnderAnother', 0, () => {
