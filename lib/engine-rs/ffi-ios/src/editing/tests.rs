@@ -743,6 +743,16 @@ fn a_tables_emoji_is_not_asked_for_where_the_cursor_left_its_word() {
 }
 
 #[test]
+fn a_tables_emoji_whose_word_is_no_longer_surely_the_engines_empties_the_bar() {
+    let hi = at("你好", "", "");
+    let (mut e, t) = wrote(&at("", "", ""), "你好", &hi);
+    t.set(3000);
+    // it may be of a tap on the same words elsewhere
+    assert_eq!(e.told(&hi, News::Selection), Told::Own);
+    assert_eq!(e.ask(&hi, "engine-wubi", None, Some("👋"), false, true), Ready::Reset);
+}
+
+#[test]
 fn pinyin_keeps_what_it_knows_of_text_told_late() {
     // the app shows what was there before the write: perhaps late
     let (mut e, _) = wrote(&at("x", "", ""), "你好", &at("x", "", ""));

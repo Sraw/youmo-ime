@@ -149,7 +149,7 @@ struct Board {
     /// The text as typed into a plain field, and the word typed there last.
     before: String,
     typed: String,
-    /// That word was dropped for a pause.
+    /// That word was dropped for a pause, or by a pick over letters no longer the engine's.
     paused: bool,
     /// When the user or the app last did something but type.
     others: i64,
@@ -374,7 +374,14 @@ impl Board {
         let bar = self.english.offered();
         let Some(text) = bar.get(i).cloned() else { return };
         self.tally.picks += 1;
+        // letters no longer the engine's: the word was lost before, and this counts as a pick not taken, the rest of the
+        // word as one's dropped for a pause
+        let was = self.paused;
+        self.paused |= self.e.own < units(&self.english.input).len();
         if !self.reground(None, Some(&text), true) {
+            if !self.english.input.is_empty() {
+                self.paused = was;
+            }
             return;
         }
         let was = self.english.input.clone();
@@ -751,6 +758,20 @@ fn the_field_has_what_was_typed_and_the_engine_learns_nothing_else() {
         }
     }
     assert_eq!(bad, 0);
+}
+
+#[test]
+fn a_pick_over_letters_no_longer_surely_the_engines_empties_the_bar() {
+    // a tap where the cursor was already: the word shows as before, but it may be another just like it
+    let mut b = Board::new(quiet(20), "x ");
+    b.word("cb", 100);
+    b.wait(1000);
+    b.tap(4, 4);
+    b.wait(1000);
+    assert_eq!(b.english.input, "cb");
+    b.pick(0);
+    b.wait(500);
+    assert_eq!((b.f.text().as_str(), b.english.input.as_str(), b.tally.picked), ("x cb", "", 0));
 }
 
 /// As typed_fields' `fills`, English's letters in the field as they are typed.

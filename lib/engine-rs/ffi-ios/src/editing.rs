@@ -20,7 +20,8 @@
 //!   certain, and the engine keeps the rest.
 //! - Space, a mark, Return or a candidate may put another word in its place. The letters both start with stay; the
 //!   others go only once a look has found them, else a key leaves the word as typed and a candidate is
-//!   not taken, the bar emptied after a look in vain. A candidate that only goes on, like a prediction, always goes in.
+//!   not taken, the bar emptied after a look in vain or where the letters are no longer surely the engine's. A candidate
+//!   that only goes on, like a prediction, always goes in.
 //! - ⌫ after a correction takes it back by the rule for any text of the engine's, the shared start again left alone.
 //! - The engine is asked only for what the field will take, as it learns before it answers. A word typed on to letters it
 //!   does not know (the end of a dropped one) is not a word to learn or to correct.
@@ -788,7 +789,7 @@ impl Editing {
             }
             match self.held(deletes, seen) {
                 Held::Look => return Ready::Look,
-                Held::No if self.answers(seen) => return Ready::Not,
+                Held::No if self.fresh() && self.answers(seen) => return Ready::Not,
                 Held::No => {
                     self.forget();
                     return Ready::Reset;
@@ -826,8 +827,8 @@ impl Editing {
             Some(_) if !there => Ready::Not,
             _ if own && (replaced == 0 || self.certain(seen)) => Ready::Go,
             _ if own && self.may_look(seen) => Ready::Look,
-            // the app may yet tell of the letters; where it answers no look a pick kept would do nothing each time
-            Some(_) if self.answers(seen) => Ready::Not,
+            // the app may yet tell of the letters; later, or where it answers no look, a pick kept would do nothing each time
+            Some(_) if self.fresh() && self.answers(seen) => Ready::Not,
             _ => Ready::Reset,
         }
     }
