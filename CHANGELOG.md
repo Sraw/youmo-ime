@@ -161,6 +161,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **学到的词存不下时说一声**：磁盘满了，或存词的文件夹写不进去时，再打字，候选窗上方说一次：现在学到的词只记在内存里，电脑重启后就会丢失。清出空间后照常保存。
 - **从手机 0.7.3 带来的码表说一次候选怎么排**：0.7.3 里用过码表、没开 **调频** 的，把手机的备份恢复到电脑后，第一次用那个码表时说一次：候选现在会按前文和你的选择排；要某个字一直第一，右键点它选 **固定首位**。开着调频的、新装的不说。
 - **快速输入按目录看**：自己的条目分在不止一个目录里时，按 `Ctrl+Shift+\` 打开后候选窗上方列出「全部」「未分类」和各个目录，按 `←`、`→` 换，只列这个目录里的；每次打开从「全部」开始。打关键词照旧在所有条目里找。
+- **常用词、生僻字屏蔽、辅助码码表有设置页了**：**常用词** 给一个词定几个排在最前面的替换项，能导入、导出、上下挪；**生僻字屏蔽** 按四组或一个个字挡掉不想看到的生僻字，改动马上生效，能撤销一步；**拼音** 页的 **辅助码** 选 **导入的码表** 后，下面能选文件导入。和手机上的是同一份，跟着备份走。
 - 候选窗上点箭头、滚滚轮，快速输入和符号的列表也能翻页了，不会再什么都不动，或把列表关掉。
 - 按 `Shift` 或点任务栏的「中」切换中英文，候选词旁边的说明卡片跟着收起，不再留在屏幕上。
 - 在 Edge 里上屏一个词后按 `Alt`，接着出的联想词跟着收起，不再留在网页上。
@@ -326,6 +327,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **You are told when learned words cannot be saved**: with the disk full, or the folder of the words not writable, a line over the candidates says once, as you next type, that what is learned now is kept in memory only and is lost when the computer restarts. Free some space and it is saved as usual again.
 - **Tables brought from a phone's 0.7.3 say once how their candidates are ordered**: if a table was used there with **Order by use** off, a line says, the first time it is typed with after the phone's backup is restored on the computer, that its candidates now follow the text before and your choices; to keep one always first, right-click it and choose **固定首位**. With order by use on, or on a new install, nothing is said.
 - **Quick input by folder**: with your entries in more than one folder, the candidate window opened by `Ctrl+Shift+\` names them over the list (全部 for all, 未分类 for those in none, then each folder); `←` and `→` go through them, and only that one's entries are listed. Each opening starts from all of them, and a typed key still looks in all.
+- **Common words, rare characters and auxiliary code tables have settings here**: **Common words** sets what comes first where a word is typed, with import, export and moving up and down; **Rare characters** holds back what you do not want to see, by its four groups or one by one, at once and with one step of undo; on the Pinyin page, **Auxiliary code** set to **Imported table** has a file picked below it. They are the phone's own and go with a backup.
 - The candidate window's arrows and the wheel turn the pages of quick input and of the marks too; they no longer do nothing or close the list.
 - Switching between Chinese and English with `Shift` or the taskbar's button takes a candidate's card away with the list.
 - In Edge, pressing `Alt` after a word takes the words that may follow away; they no longer stay over the page.

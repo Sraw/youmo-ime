@@ -67,9 +67,7 @@ impl Manager {
             all.insert(place, new);
         }
         at.home.put_text(PHRASES, &phrases_text(&all))?;
-        if let Some(desk) = at.desk.as_ref() {
-            at.home.add(desk.typist())?;
-        }
+        at.added()?;
         self.phrases(at)
     }
 

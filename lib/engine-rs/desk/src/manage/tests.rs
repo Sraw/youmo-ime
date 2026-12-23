@@ -1,5 +1,5 @@
 use super::*;
-use crate::home::tests::{checker, make_a_word, pack, pack_by};
+use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
@@ -1071,4 +1071,210 @@ fn make_a_word_in(e: &mut Engine, words: &mut Vec<String>) {
     words.extend(typist.user_words(WordKind::Learned).unwrap().into_iter().map(|w| w.text));
     typist.close(5_000).unwrap();
     e.desk = None;
+}
+
+fn typed(e: &mut Engine, keys: &str) -> Vec<String> {
+    let t = &mut e.desk.as_mut().unwrap().typist;
+    keys.chars().for_each(|c| drop(t.hardware_key(c as i32, 0, false, false).unwrap()));
+    let all = t.candidates(0, 60).unwrap();
+    t.reset().unwrap();
+    all
+}
+
+fn list(said: &Json, field: &str) -> Vec<String> {
+    said["rows"].as_array().unwrap().iter().map(|r| r[field].as_str().unwrap().to_owned()).collect()
+}
+
+#[test]
+fn a_common_word_gives_what_is_set_for_it_first_as_soon_as_it_is_put() {
+    let root = scratch("manage-common");
+    let mut e = Engine::open(&root);
+    assert_eq!(e.ok(json!({"do": "common"}))["rows"], json!([]));
+    assert_eq!(e.ok(json!({"do": "common.pinyin", "text": "亭乩"}))["pinyin"], json!("wo men"));
+    assert_eq!(e.ok(json!({"do": "common.pinyin", "text": "abc"}))["pinyin"], Json::Null);
+    let word = |text: &str, pinyin: &str, all: &str| json!({"text": text, "pinyin": pinyin, "replacements": all});
+    let put = |old: Json, new: Json| json!({"do": "common.put", "old": old, "new": new});
+    let said = e.ok(put(Json::Null, word(" 你泥 ", "ni ni", "米\n\n糸\n")));
+    assert_eq!(said["rows"][0]["replacements"], json!(["米", "糸"]));
+    assert_eq!((&said["rows"][0]["keys"][0], &said["rows"][0]["full_only"]), (&json!("nini"), &json!(true)));
+    assert_eq!(typed(&mut e, "nini")[..2], ["米", "糸"]);
+
+    let long = "长".repeat(33);
+    for (new, what) in [
+        (word(" ", "", "米"), "no_text"),
+        (word("我们", "wo", "米"), "no_pinyin"),
+        (word("我们", "wo men", " \n"), "no_replacement"),
+        (word("我们", "wo men", "a b"), "blank_in_replacement"),
+        (word("我们", "wo men", &long), "too_long"),
+    ] {
+        let said = e.ask(put(Json::Null, new));
+        assert_eq!((&said["error"], &said["what"]), (&json!("common.wrong"), &json!(what)));
+    }
+    assert_eq!(e.error(put(Json::Null, word("你泥", "ni ni", "尼"))), "common.listed");
+    assert_eq!(e.error(put(json!("没有"), Json::Null)), "gone");
+
+    // of two read alike the first in the list gives first
+    e.ok(put(Json::Null, word("呢泥", "ni ni", "尼")));
+    assert_eq!(typed(&mut e, "nini")[..3], ["米", "糸", "尼"]);
+    let up = |up: bool| json!({"do": "common.move", "text": "呢泥", "up": up});
+    assert_eq!(list(&e.ok(up(true)), "text"), ["呢泥", "你泥"]);
+    assert_eq!(e.error(up(true)), "gone");
+    assert_eq!(typed(&mut e, "nini")[0], "尼");
+    let said = e.ok(put(json!("呢泥"), word("呢泥", "ni ni", "拟")));
+    assert_eq!(list(&said, "text"), ["呢泥", "你泥"], "in its place");
+    assert_eq!(list(&e.ok(put(json!("呢泥"), Json::Null)), "text"), ["你泥"]);
+
+    // a line written elsewhere stays through a change, and goes out with the rest
+    let file = root.join("host-data/pinyin/commonwords.txt");
+    let text = fs::read_to_string(&file).unwrap() + "x 尼\n";
+    fs::write(&file, text).unwrap();
+    e.ok(put(Json::Null, word("亭乩", "wo men", "窝")));
+    let out = root.join("out.txt");
+    e.ok(json!({"do": "common.export", "path": out}));
+    assert!(fs::read_to_string(&out).unwrap().contains("x 尼"));
+
+    e.ok(json!({"do": "common.clear"}));
+    assert!(!typed(&mut e, "nini").contains(&"糸".to_owned()));
+    // a later version's file is not shown nor written over
+    fs::write(&file, "# youmo-common-words 2\n你泥[ni'ni]\t米\n").unwrap();
+    assert_eq!(e.error(json!({"do": "common"})), "common.newer");
+    assert_eq!(e.error(json!({"do": "common.clear"})), "common.newer");
+    assert_eq!(e.error(put(Json::Null, word("亭乩", "wo men", "窝"))), "common.newer");
+    e.close();
+}
+
+#[test]
+fn a_file_of_common_words_is_counted_before_it_is_laid_over_the_list() {
+    let root = scratch("manage-common-file");
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "common.put", "new": {"text": "你泥", "pinyin": "ni ni", "replacements": "米"}}));
+    let file = root.join("mine.txt");
+    fs::write(&file, "你泥[ni'ni] 泥\n亭乩 尼\nx 尼\n").unwrap();
+    let read = e.ok(json!({"do": "common.file", "path": file}));
+    assert_eq!(read["name"], json!("mine.txt"));
+    let told = e.ok(json!({"do": "common.import", "token": read["token"]}));
+    assert_eq!((&told["added"], &told["updated"], &told["passed"]), (&json!(1), &json!(1), &json!(1)));
+    assert_eq!(told["skipped"], json!([{"line": 3, "text": "x 尼", "what": "no_pinyin"}]));
+    assert_eq!(list(&e.ok(json!({"do": "common"})), "text"), ["你泥"], "not yet");
+    assert_eq!(e.error(json!({"do": "aux.import", "token": read["token"]})), "gone", "read for another thing");
+    let read = e.ok(json!({"do": "common.file", "path": file}));
+    e.ok(json!({"do": "common.import", "token": read["token"]}));
+    e.ok(json!({"do": "common.import", "token": read["token"], "sure": true}));
+    let rows = e.ok(json!({"do": "common"}));
+    assert_eq!(
+        (list(&rows, "text"), &rows["rows"][0]["replacements"]),
+        (vec!["你泥".into(), "亭乩".into()], &json!(["泥"]))
+    );
+    assert_eq!(e.error(json!({"do": "common.import", "token": read["token"], "sure": true})), "gone");
+    e.close();
+}
+
+#[test]
+fn rare_characters_are_held_at_once_by_group_and_by_one_and_the_last_step_taken_back() {
+    let root = scratch("manage-rare");
+    fs::create_dir_all(root.join("app")).unwrap();
+    let levels = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/user/rare-levels.data");
+    fs::copy(levels, root.join("app/charlevels.data")).unwrap();
+    let mut e = Engine::new(&root);
+    assert_eq!(e.error(json!({"do": "rare"})), "no_engine");
+    let file = root.join("rare.youmopack");
+    fs::write(&file, rare_pack(TEXT_MIN_VERSION + 1)).unwrap();
+    let read = e.ok(json!({"do": "pack.file", "path": file}));
+    e.ok(json!({"do": "pack.use", "token": read["token"]}));
+    let offered = |e: &mut Engine| typed(e, "zhong").contains(&"𠃷".to_owned());
+
+    let page = e.ok(json!({"do": "rare"}));
+    assert_eq!((&page["on"], &page["held"], &page["undo"]), (&json!(false), &json!(0), &json!(false)));
+    let ext = &page["groups"][0];
+    assert_eq!((&ext["level"], &ext["total"], &ext["held"]), (&json!("ext"), &json!(9), &json!(9)));
+    assert!(offered(&mut e));
+    let on = e.ok(json!({"do": "rare.set", "on": true}));
+    assert_eq!((&on["held"], &on["undo"]), (&json!(9), &json!(false)), "the switch is no step");
+    assert!(!offered(&mut e));
+
+    let group = e.ok(json!({"do": "rare.group", "level": "ext", "letter": "z"}));
+    assert_eq!((&group["letters"][0], &group["letter"]), (&json!("h"), &json!("z")));
+    assert_eq!(e.ok(json!({"do": "rare.group", "level": "ext"}))["letter"], json!("h"));
+    let cell = group["cells"].as_array().unwrap().iter().find(|c| c["char"] == "𠃷").unwrap().clone();
+    assert_eq!(cell["held"], json!(true));
+    let let_through = e.ok(json!({"do": "rare.set", "cells": [cell], "held": false}));
+    assert_eq!((&let_through["held"], &let_through["undo"]), (&json!(8), &json!(true)));
+    assert!(offered(&mut e));
+    let mut other = cell.clone();
+    other["char"] = json!("我");
+    assert_eq!(e.error(json!({"do": "rare.set", "cells": [other], "held": true})), "gone", "another pack's place");
+    let back = e.ok(json!({"do": "rare.set", "undo": true}));
+    assert_eq!((&back["held"], &back["undo"]), (&json!(9), &json!(false)));
+    assert!(!offered(&mut e));
+    assert_eq!(e.error(json!({"do": "rare.set", "undo": true})), "gone");
+
+    assert_eq!(e.ok(json!({"do": "rare.set", "level": "l3"}))["held"], json!(27));
+    assert_eq!(e.ok(json!({"do": "rare.set", "level": "l3"}))["held"], json!(9), "all held: none");
+    e.ok(json!({"do": "rare.set", "level": "l3"}));
+    assert_eq!(e.ok(json!({"do": "rare.set", "reset": true}))["held"], json!(9));
+
+    let find = |e: &mut Engine, find: &str| e.ok(json!({"do": "rare.search", "find": find}));
+    let xing = find(&mut e, "xing");
+    assert_eq!((&xing["groups"][0]["level"], &xing["groups"][0]["total"]), (&json!("ext"), &json!(2)));
+    assert_eq!(xing["groups"][0]["cells"].as_array().unwrap().len(), 2);
+    assert_eq!(find(&mut e, "，")["is"], json!("not_ours"));
+    assert_eq!(find(&mut e, "q")["groups"], json!([]));
+
+    // a restore put another file there: the step before is not to be taken back over it
+    let kept = root.join("host-data/pinyin/rarechars.txt");
+    fs::write(&kept, "# youmo-rare-chars 2\non\t1\n").unwrap();
+    let later = e.ok(json!({"do": "rare"}));
+    assert_eq!((&later["newer"], &later["undo"]), (&json!(true), &json!(false)));
+    assert_eq!(e.error(json!({"do": "rare.set", "on": false})), "rare.newer");
+    e.close();
+}
+
+#[test]
+fn without_the_levels_there_are_no_rare_characters_to_hold() {
+    let root = scratch("manage-rare-none");
+    let mut e = Engine::open(&root);
+    assert_eq!(e.ok(json!({"do": "rare"})), json!({"unavailable": true}));
+    assert_eq!(e.error(json!({"do": "rare.set", "on": true})), "rare.unavailable");
+    e.close();
+}
+
+#[test]
+fn an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with() {
+    let root = scratch("manage-aux");
+    let mut e = Engine::open(&root);
+    assert_eq!(e.ok(json!({"do": "aux"}))["chars"], json!(0));
+    e.ok(json!({"do": "settings.set", "values": {"AuxCode": "Imported"}}));
+    let file = root.join("codes.txt");
+    let import = |e: &mut Engine, bytes: &[u8]| {
+        fs::write(&file, bytes).unwrap();
+        let read = e.ok(json!({"do": "aux.file", "path": file}));
+        e.ask(json!({"do": "aux.import", "token": read["token"]}))
+    };
+    let filtered = |e: &mut Engine, code: &str| {
+        let t = &mut e.desk.as_mut().unwrap().typist;
+        "ni`".chars().chain(code.chars()).for_each(|c| drop(t.hardware_key(c as i32, 0, false, false).unwrap()));
+        let all = t.candidates(0, 60).unwrap();
+        t.reset().unwrap();
+        all
+    };
+    let mut single = typed(&mut e, "ni").into_iter().filter(|c| c.chars().count() == 1);
+    let (first, second) = (single.next().unwrap(), single.next().unwrap());
+    let table = |a: &str, b: &str| format!("{first}={a}\n{second}={b}\nnot a line\n");
+    assert_eq!(import(&mut e, table("ab", "cd").as_bytes()), json!({"chars": 2, "codes": 2, "skipped": 1}));
+    assert_eq!(e.ok(json!({"do": "aux"}))["chars"], json!(2));
+    let only = |e: &mut Engine, code: &str| {
+        let all = filtered(e, code);
+        (all.contains(&first), all.contains(&second))
+    };
+    assert_eq!((only(&mut e, "a"), only(&mut e, "c")), ((true, false), (false, true)));
+    import(&mut e, table("cd", "ab").as_bytes());
+    assert_eq!((only(&mut e, "a"), only(&mut e, "c")), ((false, true), (true, false)), "at the next key");
+    for (bytes, what) in [(&b"nothing\n"[..], "empty"), (&[0xff, 0xfe, 0, 1][..], "not_text")] {
+        let said = import(&mut e, bytes);
+        assert_eq!((&said["error"], &said["what"]), (&json!("aux.refused"), &json!(what)));
+    }
+    assert_eq!(e.ok(json!({"do": "aux"}))["chars"], json!(2), "the last one stays");
+    fs::write(&file, vec![b'a'; youmo_engine::stroke::aux_code::MOST_BYTES + 1]).unwrap();
+    assert_eq!(e.error(json!({"do": "aux.file", "path": file})), "too_large");
+    e.close();
 }

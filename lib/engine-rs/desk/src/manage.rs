@@ -2,9 +2,12 @@
 //! `{"do": …}`, and one an answer. What went wrong is `{"error": <name>, …}`, its words the program's own. Nothing here
 //! tells of what is typed or where.
 
+mod auxiliary;
 mod backup;
+mod common;
 mod dress;
 mod phrases;
+mod rare;
 mod words;
 
 use crate::home::Home;
@@ -13,7 +16,7 @@ use crate::{Desk, Shortcuts, name, packs};
 use serde_json::{Map, Value as Json, json};
 use std::fs;
 use std::hash::{BuildHasher, RandomState};
-use std::io;
+use std::io::{self, Read};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -50,6 +53,13 @@ pub struct Here<'a> {
     /// None where there is no pack to open, or none that opens.
     pub desk: &'a mut Option<Desk>,
     pub offset_ms: i32,
+}
+
+impl Here<'_> {
+    // the user's texts as they are now, told to the engine there is
+    fn added(&self) -> Result<(), String> {
+        self.desk.as_ref().map_or(Ok(()), |desk| self.home.add(desk.typist()))
+    }
 }
 
 /// An answer, or the work that gives it without the engine: for a thread where it may take long.
@@ -102,8 +112,16 @@ fn answer(done: Done) -> Json {
     done.unwrap_or_else(Fail::json)
 }
 
+// what a file read whole is for
+#[derive(Clone, Copy, PartialEq)]
+enum Picked {
+    Common,
+    Aux,
+}
+
 // read and checked, shown to the user, and not done yet
 enum What {
+    Read(Picked, Vec<u8>),
     /// and whether it is there by this reading alone
     Pack(PathBuf, bool),
     Words {
@@ -122,7 +140,7 @@ impl What {
     fn give_up(self) {
         match self {
             What::Pack(path, true) => _ = fs::remove_file(path),
-            What::Pack(..) => {}
+            What::Pack(..) | What::Read(..) => {}
             What::Words { file, .. } => _ = fs::remove_file(file),
             What::Theme(opened, themes) => youmo_themes::give_up(&themes, &opened.dir),
             What::Backup { roots, owner } => youmo_backup::discard(&roots, &owner),
@@ -147,6 +165,8 @@ pub struct Manager {
     // a restore begun and not done
     pending: Option<Pending>,
     opened: u32,
+    // the rare characters' file before the last step and after it
+    rare_step: Option<(String, String)>,
 }
 
 fn random() -> Token {
@@ -163,7 +183,7 @@ fn text<'a>(ask: &'a Json, key: &str) -> Result<&'a str, Fail> {
 
 impl Manager {
     pub fn new(about: About) -> Manager {
-        Manager { about, launch: random(), stage: Arc::default(), pending: None, opened: 0 }
+        Manager { about, launch: random(), stage: Arc::default(), pending: None, opened: 0, rare_step: None }
     }
 
     /// The engine's first opening: a restore a process before began is gone on with, and then the pack in use or one put
@@ -256,6 +276,8 @@ impl Manager {
             "theme.file" => return self.theme_file(at, ask),
             "backup.file" => return self.backup_file(at, ask),
             "backup.export" => return self.export(at, ask),
+            "common.file" => return self.common_file(ask),
+            "aux.file" => return self.aux_file(ask),
             "cancel" => {
                 self.let_go();
                 Ok(json!({}))
@@ -285,6 +307,19 @@ impl Manager {
             "quick" => self.quick(at),
             "quick.put" => self.quick_put(at, ask),
             "quick.table" => self.quick_table(at, ask),
+            "common" => self.common(at),
+            "common.pinyin" => self.common_pinyin(at, ask),
+            "common.put" => self.common_put(at, ask),
+            "common.move" => self.common_move(at, ask),
+            "common.clear" => self.common_clear(at),
+            "common.import" => self.common_import(at, ask),
+            "common.export" => self.common_export(at, ask),
+            "rare" => self.rare(at),
+            "rare.group" => self.rare_group(at, ask),
+            "rare.search" => self.rare_search(at, ask),
+            "rare.set" => self.rare_set(at, ask),
+            "aux" => self.aux(at),
+            "aux.import" => self.aux_import(at, ask),
             "themes" => self.themes(at),
             "theme.import" => self.theme_import(at, ask),
             "theme.remove" => self.theme_remove(at, ask),
@@ -351,6 +386,38 @@ impl Manager {
             return Err(fail("gone"));
         }
         stage.what.take().ok_or_else(|| fail("gone"))
+    }
+
+    // The file at `ask`'s path read whole, `most` bytes at most, for what goes on with it under its token.
+    fn picked(&mut self, ask: &Json, what: Picked, most: usize) -> Answered {
+        let path = match text(ask, "path") {
+            Ok(p) => PathBuf::from(p),
+            Err(f) => return Answered::Now(f.json()),
+        };
+        self.stage(move || {
+            let mut bytes = Vec::new();
+            fs::File::open(&path)?.take(most as u64 + 1).read_to_end(&mut bytes)?;
+            if bytes.len() > most {
+                return Err(fail("too_large"));
+            }
+            let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            Ok((What::Read(what, bytes), json!({"name": name})))
+        })
+    }
+
+    fn take_picked(&mut self, ask: &Json, what: Picked) -> Result<Vec<u8>, Fail> {
+        match self.take(ask)? {
+            What::Read(read, bytes) if read == what => Ok(bytes),
+            other => {
+                other.give_up();
+                Err(fail("gone"))
+            }
+        }
+    }
+
+    // under the token it was taken by
+    fn keep_picked(&mut self, what: Picked, bytes: Vec<u8>) {
+        self.staged().what = Some(What::Read(what, bytes));
     }
 
     // a file's name there, as made for a moment

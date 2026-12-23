@@ -20,12 +20,15 @@ struct Kind {
     endings: &'static str,
 }
 
-const KINDS: [Kind; 6] = [
+const KINDS: [Kind; 9] = [
     Kind { ask: "pack.file", saves: false, name: "", endings: "*.youmopack" },
     Kind { ask: "words.file", saves: false, name: "", endings: "*.*" },
     Kind { ask: "theme.file", saves: false, name: "", endings: "*.theme;*.zip" },
     Kind { ask: "backup.file", saves: false, name: "", endings: "*.youmobackup;*.zip" },
     Kind { ask: "backup.export", saves: true, name: "youmo-%.youmobackup", endings: "*.youmobackup" },
+    Kind { ask: "common.file", saves: false, name: "", endings: "*.*" },
+    Kind { ask: "aux.file", saves: false, name: "", endings: "*.*" },
+    Kind { ask: "common.export", saves: true, name: "youmo-common-words-%.txt", endings: "*.txt" },
     Kind { ask: "words.export", saves: true, name: "youmo-words-%.zip", endings: "*.zip" },
 ];
 

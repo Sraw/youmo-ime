@@ -109,6 +109,14 @@ kbd {
 
 .words .row { min-height: 40px; padding-block: 6px; }
 .words .text { font-size: 15px; user-select: text; }
+
+.cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin: 8px 0 12px; }
+.cell { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 4px 2px; cursor: pointer; }
+.cell:hover:enabled { background: var(--hover); }
+.cell .char { display: block; font-size: 22px; line-height: 1.35; }
+.cell[aria-pressed="true"] { background: none; border-style: dashed; }
+.cell[aria-pressed="true"] .char { color: var(--muted); text-decoration: line-through; }
+.cell:disabled { cursor: default; }
 .empty { padding: 28px 14px; text-align: center; color: var(--muted); }
 
 dialog {
@@ -118,10 +126,13 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / .4); }
 dialog h3 { margin: 0 0 8px; font-size: 16px; }
 dialog p { margin: 0 0 10px; white-space: pre-line; user-select: text; overflow-wrap: anywhere; }
+/* a line kept for what is said, as Save would move away from under the pointer */
+dialog .said { min-height: 1.5em; }
 dialog label.field { display: block; margin: 0 0 10px; }
 dialog label.field > span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
 dialog label.field input { width: 100%; }
-dialog label.check { display: flex; gap: 8px; margin: 0 0 10px; align-items: center; }
+label.check { display: flex; gap: 8px; align-items: center; }
+dialog label.check { margin: 0 0 10px; }
 dialog .ends { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 dialog details { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 dialog details p { margin: 6px 0 0; }

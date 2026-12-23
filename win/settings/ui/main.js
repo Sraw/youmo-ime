@@ -9,10 +9,12 @@ import { look } from './pages/window.js';
 import { keys, leave } from './pages/keys.js';
 import { words } from './pages/words.js';
 import { phrases } from './pages/phrases.js';
+import { common, leave as leaveCommon } from './pages/common.js';
 import { quick } from './pages/quick.js';
+import { leave as leaveRare, rare } from './pages/rare.js';
 import { backup } from './pages/backup.js';
 
-const PAGES = { home, methods, window: look, keys, words, phrases, quick, backup };
+const PAGES = { home, methods, window: look, keys, words, phrases, common, quick, rare, backup };
 const POLL_MS = 4_000;
 
 const main = document.getElementById('main');
@@ -47,7 +49,7 @@ export const app = {
   },
 
   async go(page, at = null) {
-    leave();
+    [leave, leaveCommon, leaveRare].forEach((left) => left());
     [current, app.at] = [page, at];
     if (!nav.contains(document.activeElement)) document.activeElement?.blur();
     main.scrollTop = 0;
@@ -74,7 +76,7 @@ let shown = 0;
 function side() {
   const names = {
     home: 'nav_home', methods: 'input_methods', window: 'nav_window', keys: 'shortcuts',
-    words: 'my_words', phrases: 'custom_phrases', quick: 'quick_phrases', backup: 'user_data',
+    words: 'my_words', phrases: 'custom_phrases', common: 'common_words', quick: 'quick_phrases', rare: 'rare_chars', backup: 'user_data',
   };
   nav.replaceChildren(h('div', { class: 'name' }, t('app')), ...Object.entries(names).map(([page, name]) =>
     h('button', { type: 'button', 'data-id': `nav ${page}`, 'aria-current': page === current && 'page', onclick: () => app.go(page) }, t(name))));

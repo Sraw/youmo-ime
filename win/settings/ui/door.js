@@ -33,6 +33,12 @@ export const enable = () => call('enable');
 export const languages = () => call('languages');
 export const diagnosis = async () => given(await call('diagnosis'));
 
+/** What is wrong with a common word, by the engine's name for it. */
+export const wrongWord = (what) => t({
+  no_text: 'common_word_empty', no_replacement: 'common_word_no_replacement', no_pinyin: 'word_pinyin_invalid', bad_pinyin: 'word_pinyin_invalid',
+  too_long: 'common_word_too_long', too_many: 'common_word_too_many', blank_in_replacement: 'common_word_blank', newer: 'common_words_newer_file',
+}[what] ?? 'learning_try_again');
+
 /** What to say of a failure. */
 export function why(e) {
   if (!(e instanceof Failed)) return `${t('learning_try_again')}（${e.message ?? e}）`;
@@ -49,6 +55,12 @@ export function why(e) {
     case 'words.format': return t('e_words.format', t(`dict_refused_${said.reason.toLowerCase()}`));
     case 'words.full': return t('e_words.full', said.most);
     case 'quick.wrong': return t(`e_quick.${said.what}`);
+    case 'common.wrong': return wrongWord(said.what);
+    case 'common.listed': return t('common_word_listed');
+    case 'common.newer': return t('common_words_newer');
+    case 'rare.newer': return t('rare_chars_newer');
+    case 'rare.unavailable': return t('rare_chars_unavailable');
+    case 'aux.refused': return t(said.what === 'write' ? 'aux_code_import_failed' : `aux_code_import_${said.what}`);
     case 'theme.refused': return said.said;
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'io':

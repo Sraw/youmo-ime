@@ -1,5 +1,6 @@
 // 输入法: which are on and in what order, and how each reads its keys.
 import { button, choice, h, row, section, toast, toggle } from '../dom.js';
+import { ask, askFile } from '../door.js';
 import { has, t } from '../text.js';
 
 const TABLES = [
@@ -65,9 +66,15 @@ const chinese = (app) => section(t('shared_section_chinese'),
     ['Off', t('im_candidate_reading_off')], ['Pinyin', t('im_candidate_reading_pinyin')], ['Zhuyin', t('im_candidate_reading_zhuyin')],
   ], 'im_candidate_reading_summary'));
 
-function pinyin(app) {
-  const aux = [['Off', t('aux_code_off')], ['Ziranma', t('aux_code_ziranma')]];
-  if (app.is('AuxCode') === 'Imported') aux.push(['Imported', t('aux_code_imported')]);
+async function importCodes() {
+  const read = await askFile('aux.file', t('aux_code_import'), t('working'));
+  if (!read) return;
+  const done = await ask('aux.import', { token: read.token });
+  return t('aux_code_import_done', done.chars, done.codes, done.skipped);
+}
+
+function pinyin(app, chars) {
+  const aux = [['Off', t('aux_code_off')], ['Ziranma', t('aux_code_ziranma')], ['Imported', t('aux_code_imported')]];
   const fuzzy = Object.entries(FUZZY).map(([flag, text]) => h('label', {},
     h('input', { type: 'checkbox', checked: app.is(`Fuzzy/${flag}`), 'data-id': flag, onchange: (e) => app.set({ [`Fuzzy/${flag}`]: e.target.checked }) }), text));
   return section(t('section_pinyin'),
@@ -78,6 +85,8 @@ function pinyin(app) {
     choiceRow(app, 'AuxCode', 'aux_code', aux, 'aux_code_summary'),
     app.is('AuxCode') !== 'Off' && choiceRow(app, 'AuxCodeMode', 'aux_mode',
       [['Head', t('filter_way_head')], ['PerChar', t('filter_way_per_char')], ['Any', t('filter_way_any')]], 'aux_mode_summary'),
+    app.is('AuxCode') === 'Imported' && row({ title: t('aux_code_import'), summary: chars > 0 ? t('aux_code_import_count', chars) : t('aux_code_import_none') },
+      button(t('import_file'), () => app.does(importCodes), 'small', { 'aria-label': t('aux_code_import') })),
     row({ title: t('im_fuzzy') }),
     h('div', { class: 'checks', role: 'group', 'aria-label': t('im_fuzzy') }, fuzzy));
 }
@@ -103,9 +112,9 @@ const english = (app) => section(t('im_english'),
 
 // each input method's own page, as on the phones: the list's › opens it
 const PAGES = {
-  'engine-pinyin': (app) => pinyin(app),
+  'engine-pinyin': pinyin,
   // 双拼 reads its syllables as pinyin does
-  'engine-shuangpin': (app) => [shuangpin(app), pinyin(app)],
+  'engine-shuangpin': (app, chars) => [shuangpin(app), pinyin(app, chars)],
   'keyboard-us': (app) => english(app),
   ...Object.fromEntries(TABLES.map(([id, of, name]) => [id, (app) => table(app, of, name)])),
 };
@@ -115,7 +124,7 @@ export async function methods(app) {
     const label = NAMES[app.at] ? t(NAMES[app.at]) : app.at;
     return [
       h('h1', {}, button('‹', () => app.go('methods'), 'small', { 'aria-label': t('input_methods'), 'data-id': 'back' }), label),
-      PAGES[app.at](app),
+      PAGES[app.at](app, app.is('AuxCode') === 'Imported' ? (await ask('aux')).chars : 0),
     ];
   }
   return [

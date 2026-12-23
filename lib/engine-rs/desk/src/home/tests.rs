@@ -23,7 +23,16 @@ pub(crate) fn pack_by(seed: [u8; 32], version: i32, more: &[u8]) -> Vec<u8> {
 }
 
 fn pack_of(seed: [u8; 32], version: i32, format: i32, more: &[u8]) -> Vec<u8> {
-    let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+    pack_over("fixture.data", seed, version, format, more)
+}
+
+/// With the made-up characters of every group that `user/rare-levels.data` has the levels of.
+pub(crate) fn rare_pack(version: i32) -> Vec<u8> {
+    pack_over("user/rare-pinyin.data", test_seed(), version, TEXT_FORMAT, b"")
+}
+
+fn pack_over(data: &str, seed: [u8; 32], version: i32, format: i32, more: &[u8]) -> Vec<u8> {
+    let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity").join(data)).unwrap();
     let files = [("engine/pinyin.data", data.as_slice()), ("engine/english.data", more)];
     let list: Vec<String> = files
         .iter()

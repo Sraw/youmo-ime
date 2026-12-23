@@ -946,3 +946,21 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在 Edge 的网页输入框里打一个词上屏，联想词出来后按一下 `Alt`；再按 `Esc`，接着打字。打到一半（有编码）时按一下 `Alt`。在记事本里同样做一遍。
 - **预期**：按 `Alt` 后联想词收起；回到输入框照常打字。有编码时按 `Alt`：记事本里编码和候选都还在；Edge 自己结束编码，打的字母留在框里。
 - **Rust**：youmo-tip 的 `an_alt_alone_takes_the_words_that_may_follow_away_and_not_a_code`（只在 Windows 上跑）。
+
+### HK-W110 [P1] Windows：常用词的设置页
+- **前提**：B0-Windows；设置窗口打开「常用词」页，记事本开着。
+- **操作**：点「添加词」，原词写「米字旁」，拼音空着，替换项两行「米」「糸」，点「保存」两次；在记事本里打 `mzp`、`mizipang`。再加「木字旁」→「木」，点它的 **↑**，再点「编辑」改替换项。导出成一个文件；用记事本在文件末尾加一行 `x 尼`，再导入它，看完点取消，再导入一次点「导入」。点「全部删除」。换成英文界面、深色、窗口最小时各看一眼。
+- **预期**：第一次点「保存」时填上拼音 `mi zi pang`，请你看一眼，第二次才存；下一次打字前两个候选就是「米」「糸」。**↑** 后「木字旁」在前面。导入前说新增、更新、跳过各几个，跳过的那行写着第几行和为什么；取消什么都不改。全部删除后打 `mzp` 不再有这些。
+- **Rust**：youmo-desk 的 `manage::tests::a_common_word_gives_what_is_set_for_it_first_as_soon_as_it_is_put`、`manage::tests::a_file_of_common_words_is_counted_before_it_is_laid_over_the_list`；页面 `win/settings/test/pages.test.mjs`。
+
+### HK-W111 [P1] Windows：生僻字屏蔽的设置页
+- **前提**：B0-Windows；设置窗口打开「生僻字屏蔽」页，记事本开着。
+- **操作**：先关着看一眼；打开开关，勾上「繁体字」，打 `guo` 往后翻；点「繁体字」右边的 **›**，按字母选 G，点「國」，再打 `guo`；点「撤销」；回到上一页，搜 `guo`、粘贴「国」、粘贴「，」；点「恢复默认」。
+- **预期**：关着时勾和字都点不动，写着只能看。打开后默认只有扩展区勾着；勾上「繁体字」后候选里没有「國」，下面说挡了多少个；单独放行「國」后，那一组的勾变成半勾，候选里又有它；撤销后又没有。搜索按组列出；「国」说是常用字不能屏蔽，「，」说不是这里管的字。恢复默认要先确认。
+- **Rust**：youmo-desk 的 `manage::tests::rare_characters_are_held_at_once_by_group_and_by_one_and_the_last_step_taken_back`、`manage::tests::without_the_levels_there_are_no_rare_characters_to_hold`；页面 `win/settings/test/pages.test.mjs`。
+
+### HK-W112 [P1] Windows：导入辅助码码表
+- **前提**：B0-Windows；一个 UTF-8 文本文件，几行 `字=码`（有「你」「泥」，码不同），夹一行读不懂的；另备一张照片。
+- **操作**：设置 → 输入法 → 拼音 **›**，「辅助码」选「导入的码表」，点下面的「导入」选这个文件；在记事本里打 `ni`，按 `` ` `` 再打「你」的码。再导入照片。
+- **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说不是 UTF-8 文本文件，原来的码表还在用。
+- **Rust**：youmo-desk 的 `manage::tests::an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with`。
