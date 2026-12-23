@@ -13,13 +13,13 @@ use super::nine_keys::NineKeyLetters;
 use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants};
 use super::{Fuzzy, Segmenter, syllables};
 use crate::text::lossy;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
 /// A 双拼 scheme: [keys] as `zh=v ai=d ...`, unlisted one-letter parts typed as themselves. [zero] (libime's
 /// notation) says how initial-less syllables are typed: its letters stand for "no initial" (`o` in 微软: `oj`
-/// an), `*` puts the final's first letter there (小鹤: `aa`, `ah`). [syllables] writes initial-less ones out
-/// instead (`an=an an=aj`, the first the taught one); a final there reads no [zero] way.
+/// an), `*` puts the final's first letter there (小鹤: `aa`, `ah`). [alone] writes whole syllables' two keys out
+/// (`an=an an=aj`, the first the taught one), before what the rest types them by.
 pub struct ShuangpinScheme {
     initials: HashMap<String, String>,
     finals: HashMap<String, String>,
@@ -29,11 +29,13 @@ pub struct ShuangpinScheme {
     pub(crate) lead_vowel: bool,
 }
 
-fn finals_set() -> &'static HashSet<&'static str> {
-    static F: OnceLock<HashSet<&'static str>> = OnceLock::new();
+pub(crate) fn finals_in_order() -> &'static [&'static str] {
+    static F: OnceLock<Vec<&'static str>> = OnceLock::new();
     F.get_or_init(|| {
         let s = syllables();
-        (0..s.count() as i32).filter_map(|id| split(s.spelling(id)).map(|(_, f)| f)).collect()
+        let all: BTreeSet<&str> =
+            (0..s.count() as i32).filter_map(|id| split(s.spelling(id)).map(|(_, f)| f)).collect();
+        all.into_iter().collect()
     })
 }
 
@@ -55,7 +57,7 @@ impl ShuangpinScheme {
             }
             let into = if INITIALS.contains(&part) {
                 &mut initials
-            } else if finals_set().contains(part) {
+            } else if finals_in_order().contains(&part) {
                 &mut finals
             } else {
                 return Err(format!("no initial or final in {entry}"));
@@ -68,16 +70,16 @@ impl ShuangpinScheme {
         }
         let mut alone: Vec<(String, Vec<String>)> = Vec::new();
         for entry in alone_syllables.split(' ').filter(|e| !e.is_empty()) {
-            let (fin, code) = entry.split_once('=').unwrap_or((entry, ""));
+            let (syllable, code) = entry.split_once('=').unwrap_or((entry, ""));
             if code.chars().count() != 2 || !code.chars().all(is_key) {
                 return Err(format!("bad code in {entry}"));
             }
-            if syllables().id(fin) < 0 || split(fin).map(|(i, _)| i) != Some("") {
-                return Err(format!("no initial-less syllable in {entry}"));
+            if syllables().id(syllable) < 0 || split(syllable).is_none() {
+                return Err(format!("no syllable in {entry}"));
             }
-            match alone.iter_mut().find(|(f, _)| f == fin) {
+            match alone.iter_mut().find(|(s, _)| s == syllable) {
                 Some((_, codes)) => codes.push(code.to_string()),
-                None => alone.push((fin.to_string(), vec![code.to_string()])),
+                None => alone.push((syllable.to_string(), vec![code.to_string()])),
             }
         }
         Ok(ShuangpinScheme { initials, finals, alone, zero_keys, lead_vowel: zero.contains('*') })
@@ -118,7 +120,7 @@ impl ShuangpinScheme {
     /// In the order a user would reach for them.
     pub(crate) fn codes(&self, init: &str, fin: &str) -> Vec<String> {
         let final_keys = self.final_keys(fin);
-        let mut codes = Vec::new();
+        let mut codes = self.alone_codes(init, fin).to_vec();
         if !init.is_empty() {
             for i in self.initial_keys(init).chars() {
                 for f in final_keys.chars() {
@@ -126,9 +128,6 @@ impl ShuangpinScheme {
                 }
             }
             return codes;
-        }
-        if let Some((_, c)) = self.alone.iter().find(|(f, _)| f == fin) {
-            return c.clone();
         }
         if self.lead_vowel {
             let leads = if fin.len() == 1 { final_keys.clone() } else { self.final_keys(&fin[..1]) };
@@ -146,12 +145,17 @@ impl ShuangpinScheme {
         codes
     }
 
+    fn alone_codes(&self, init: &str, fin: &str) -> &[String] {
+        let written = |s: &str| s.strip_prefix(init) == Some(fin);
+        self.alone.iter().find(|(s, _)| written(s)).map_or(&[], |(_, codes)| codes)
+    }
+
     /// None if not initial plus final (Latin letters, 嗯); the scheme's taught way where several work.
     pub fn encode(&self, syllable: i32) -> Option<String> {
         let (init, fin) = split(syllables().spelling(syllable))?;
         let spelt = (init.is_empty() && fin.len() == 2).then(|| fin.to_string());
         // 小鹤 teaches an, not aj
-        if self.lead_vowel && spelt.is_some() {
+        if self.lead_vowel && spelt.is_some() && self.alone_codes(init, fin).is_empty() {
             return spelt;
         }
         self.codes(init, fin).into_iter().next().or(spelt)
@@ -159,7 +163,11 @@ impl ShuangpinScheme {
 
     /// Alone it starts a syllable, never is one whole.
     pub(crate) fn types_initial(&self, key: char) -> bool {
-        self.initials.values().any(|k| k.contains(key)) || INITIALS.iter().any(|i| i.len() == 1 && i.starts_with(key))
+        self.initials.values().any(|k| k.contains(key))
+            || INITIALS.iter().any(|i| i.len() == 1 && i.starts_with(key))
+            || key == ';'
+                && (self.zero_keys.contains(key)
+                    || self.alone.iter().any(|(_, c)| c.iter().any(|c| c.starts_with(key))))
     }
 
     /// In [INITIALS]' order: 自然码's v types zh, and v itself none.
@@ -178,6 +186,11 @@ impl ShuangpinScheme {
         if own { format!("{mapped}{init}") } else { mapped.to_string() }
     }
 
+    /// The finals [key] types, in the syllables' order.
+    pub fn finals_on(&self, key: char) -> Vec<&'static str> {
+        finals_in_order().iter().copied().filter(|f| self.final_keys(f).contains(key)).collect()
+    }
+
     pub(crate) fn final_keys(&self, fin: &str) -> String {
         match self.finals.get(fin) {
             Some(k) => k.clone(),
@@ -188,7 +201,7 @@ impl ShuangpinScheme {
 }
 
 // name, keys, zero, alone: libime's shuangpindata.h for the first three
-const BUILT_IN: [(&str, &str, &str, &str); 5] = [
+pub(crate) const BUILT_IN: [(&str, &str, &str, &str); 5] = [
     (
         "ZIRANMA",
         "zh=v ch=i sh=u ai=l an=j ang=h ao=k ei=z en=f eng=g er=r ia=w ian=m iang=d iao=c ie=x in=n ing=y \

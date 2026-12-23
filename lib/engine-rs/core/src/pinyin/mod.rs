@@ -15,6 +15,7 @@ mod latin;
 #[cfg(test)]
 mod neighbour_slip_tests;
 mod nine_keys;
+pub mod scheme_file;
 mod segmenter;
 mod settings_memo;
 mod shuangpin;
