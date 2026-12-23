@@ -462,9 +462,10 @@
 
 ### KB-60 [P1] 打到一半从最近任务切到别的应用，回来时拼音栏和候选栏是空的
 - **前提**：两个应用都开过、各有一个输入框（例如联系人的新建和搜索）。
-- **操作**：在 A 的框里打 `nih`，看到候选；按最近任务键，点 B 的卡片，键盘在 B 的框里弹出。
-- **预期**：拼音栏和候选栏都是空的，没有 nih；接着打 a 只出 a 的候选。
+- **操作**：在 A 的框里打 `nih`，看到候选；按最近任务键，点 B 的卡片，键盘在 B 的框里弹出。再点地球键，编码行左上角冒出输入法的字标（「拼」「En」）的那一秒里按 Home 键回桌面，过两秒回到 B，点输入框。
+- **预期**：拼音栏和候选栏都是空的，没有 nih；接着打 a 只出 a 的候选。回到 B 时编码行上没有字标。
 - **JVM**：`EngineCasesUatTest.anAppUnboundWithACodeTypedLeavesTheNextFieldsPanelEmpty`；2026-11-02 还在 redroid 上时手动跑过一次（没在模拟器上重跑）。
+- **Rust**：`the_name_goes_as_its_field_is_left`、`an_app_unbound_after_the_next_one_bound_leaves_no_code_before_that_ones_field_opens`（cargo test）。
 
 ### KB-61 [P1] 字母下滑是快捷键，上滑是长按首选
 - **前提**：B0，上滑、下滑是默认（上滑长按首选，下滑快捷键），测试页输入框里有字。
