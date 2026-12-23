@@ -68,11 +68,16 @@ object Kinds {
         (if (kind.startsWith(KEYS)) null else NineKeyLetters.grouped(tag)) ?: NineKeyLetters.filedAs(tag)
     }
 
+    /** The keyboard of [code]: a layout's own groups may be written as 双拼's nine keys are filed, and its codes are others. */
+    fun keysOf(code: Code): NineKeyLetters? = keysOf(code.kind)?.let { k ->
+        if (k !== NineKeyLetters.NINE_SP || code.keys.any(k::isCode)) k else NineKeyLetters.filedAs(k.tag())
+    }
+
     /** [code]'s keys as the user reads them: a grouped keyboard's as letters ([keysOf]), zhuyin's as symbols and tone marks, else as stored (private-use codes are blank in most fonts). */
     fun shownKeys(code: Code): String = when (code.kind) {
         ZHUYIN_NINE -> ZhuyinKeys.shown(code.keys, grouped = true)
         ZHUYIN_DACHEN -> ZhuyinKeys.shown(code.keys, grouped = false)
-        else -> keysOf(code.kind)?.shown(code.keys) ?: code.keys
+        else -> keysOf(code)?.shown(code.keys) ?: code.keys
     }
 
     /** A zhuyin code with a tone, written before 0.6.3 (`PressedKeys.keyOf` files none since): kept, never looked up. */

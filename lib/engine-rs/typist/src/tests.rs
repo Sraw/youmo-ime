@@ -1223,6 +1223,7 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
     };
     let g18 = youmo_engine::pinyin::NineKeyLetters::g18().tag();
     let g14 = youmo_engine::pinyin::NineKeyLetters::g14().tag();
+    let nine = youmo_engine::pinyin::NineKeyLetters::nine_sp();
     for (kind, form, scheme) in [
         ("qp", "full", ""),
         ("hw", "handwriting", ""),
@@ -1243,6 +1244,14 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         let r = row(kind, "ni");
         assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");
     }
+    // a layout's own groups written as 双拼's nine keys are filed: the codes tell them apart
+    let kind = format!("spk:Xiaohe:{}", nine.tag());
+    let typed =
+        |keys: &youmo_engine::pinyin::NineKeyLetters| row(&kind, &String::from_utf16(&keys.codes[4..6]).unwrap());
+    let own = youmo_engine::pinyin::NineKeyLetters::custom(&nine.tag().split(',').collect::<Vec<_>>());
+    let (nine, own) = (typed(nine), typed(&own));
+    assert_eq!((nine.form.as_str(), nine.shown.as_str()), ("shuangpin_nine", "mno pqrs"));
+    assert_eq!((own.form.as_str(), own.shown.as_str()), ("shuangpin_keys_own", "mno pqrs"));
     assert_eq!(row("tb:strokes", "hs'p").shown, "一丨'丿");
     assert_eq!(row("tb:wbx", "hs").shown, "hs");
     let tone = String::from_utf16(&[ZhuyinKeys::tone_code(3)]).unwrap();

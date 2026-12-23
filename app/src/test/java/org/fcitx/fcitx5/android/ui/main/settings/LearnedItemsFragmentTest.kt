@@ -60,7 +60,11 @@ class LearnedItemsFragmentTest {
         assertEquals(R.string.learning_kind_table, kind(Kinds.table("wbx")))
         assertEquals(R.string.learning_kind_keys14, kind(Kinds.keys(NineKeyLetters.G14.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys18, kind(shuangpinKeys("Ziranma", NineKeyLetters.G18.tag())))
-        assertEquals(R.string.learning_kind_shuangpin_nine, kind(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())))
+        val nine = shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())
+        assertEquals(R.string.learning_kind_shuangpin_nine, LearnedItemsFragment.kind(Code(nine, nineSp("64"))))
+        // a layout's own groups, the same as written: its codes are others
+        val same = NineKeyLetters.custom(NineKeyLetters.NINE_SP.tag().split(','))
+        assertEquals(R.string.learning_kind_shuangpin_keys_own, LearnedItemsFragment.kind(Code(nine, same.key('m').toString())))
         assertEquals(R.string.learning_kind_keys18, kind(Kinds.keys(NineKeyLetters.G18.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys14, kind(shuangpinKeys("Ziranma", NineKeyLetters.G14.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys_own, kind(shuangpinKeys("Xiaohe", OWN.tag())))
@@ -112,7 +116,7 @@ class LearnedItemsFragmentTest {
             val ctx = RuntimeEnvironment.getApplication()
             fun label(kind: String) = LearnedItemsFragment.label(ctx, Code(kind, "ab"))
             assertEquals("Shuangpin, 18 keys · Ziranma", label(shuangpinKeys("Ziranma", NineKeyLetters.G18.tag())))
-            assertEquals("Shuangpin, 9 keys · Xiaohe", label(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())))
+            assertEquals("Shuangpin, 9 keys · Xiaohe", LearnedItemsFragment.label(ctx, Code(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag()), nineSp("64"))))
             // a retired scheme (SchemeMigration.RETIRED): still named, what was learned under it kept
             assertEquals("Shuangpin, 18 keys · Ziguang", label(shuangpinKeys("Ziguang", NineKeyLetters.G18.tag())))
             assertEquals("Shuangpin · GB standard", label(Kinds.shuangpin("GB Standard")))

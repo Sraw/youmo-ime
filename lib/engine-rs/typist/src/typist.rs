@@ -1638,7 +1638,7 @@ impl ItemRow {
             kind: lossy(&code.kind),
             keys: lossy(&code.keys),
             shown: item_keys(&code),
-            form: item_form(&code.kind).to_string(),
+            form: item_form(&code).to_string(),
             scheme: kinds::shuangpin_scheme(&code.kind).map(|s| lossy(&s)).unwrap_or_default(),
             old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
             ..row
@@ -1667,8 +1667,10 @@ fn item_keys(code: &Code) -> String {
 }
 
 /// `LearnedItemsFragment.kind`.
-fn item_form(kind: &[u16]) -> &'static str {
+fn item_form(code: &Code) -> &'static str {
+    let kind = code.kind.as_slice();
     let tag = kinds::keys_tag(kind);
+    let nine_sp = NineKeyLetters::nine_sp();
     let on = |k: &NineKeyLetters| tag.as_deref() == Some(u16s(&k.tag()).as_slice());
     if kinds::is(kind, kinds::FULL) {
         "full"
@@ -1683,7 +1685,8 @@ fn item_form(kind: &[u16]) -> &'static str {
     } else if kinds::is_shuangpin(kind) {
         match tag {
             None => "shuangpin",
-            Some(_) if on(NineKeyLetters::nine_sp()) => "shuangpin_nine",
+            // a layout's own groups may be written the same: its codes are others
+            Some(_) if on(nine_sp) && code.keys.iter().any(|&c| !nine_sp.letters(c).is_empty()) => "shuangpin_nine",
             Some(_) if on(NineKeyLetters::g14()) => "shuangpin_keys14",
             Some(_) if on(NineKeyLetters::g18()) => "shuangpin_keys18",
             Some(_) => "shuangpin_keys_own",

@@ -165,10 +165,10 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
             code.kind == STROKES -> R.string.learning_kind_strokes
             code.kind.startsWith(Kinds.shuangpin("")) -> R.string.learning_kind_shuangpin
             // the scheme is said by [label]
-            Kinds.isShuangpin(code.kind) -> when (Kinds.keysTag(code.kind)) {
-                NineKeyLetters.NINE_SP.tag() -> R.string.learning_kind_shuangpin_nine
-                NineKeyLetters.G14.tag() -> R.string.learning_kind_shuangpin_keys14
-                NineKeyLetters.G18.tag() -> R.string.learning_kind_shuangpin_keys18
+            Kinds.isShuangpin(code.kind) -> when (Kinds.keysOf(code)) {
+                NineKeyLetters.NINE_SP -> R.string.learning_kind_shuangpin_nine
+                NineKeyLetters.G14 -> R.string.learning_kind_shuangpin_keys14
+                NineKeyLetters.G18 -> R.string.learning_kind_shuangpin_keys18
                 else -> R.string.learning_kind_shuangpin_keys_own
             }
             code.kind.startsWith(Kinds.nineKeys("")) || code.kind.startsWith(Kinds.nineKeysMultiTap("")) -> R.string.learning_kind_nine_keys

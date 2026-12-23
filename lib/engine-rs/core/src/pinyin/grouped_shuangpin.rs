@@ -173,16 +173,18 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                 abbrevs.insert(*key, add(SyllableMatches::of(m).with(ABBREV)));
             }
         }
-        let mut vowels = HashMap::new();
+        // a layout's own key may hold several of them
+        let mut alone: BTreeMap<u16, BTreeMap<i32, i32>> = BTreeMap::new();
         for vowel in ["a", "e", "o"] {
             for key in scheme.final_keys(vowel).chars() {
                 if !scheme.types_initial(key) {
                     for k in letters.keys_of(key as u16) {
-                        vowels.insert(k, add(single(syl.id(vowel))));
+                        keep_best(alone.entry(k).or_default(), syl.id(vowel), 0);
                     }
                 }
             }
         }
+        let vowels = alone.iter().map(|(&k, m)| (k, add(SyllableMatches::of(m)))).collect();
         let by_initial = initial_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect();
         let with_final = final_ids.iter().map(|(k, m)| (k.clone(), add(SyllableMatches::of(m)))).collect();
         let picked = ways.then(|| picked_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect());

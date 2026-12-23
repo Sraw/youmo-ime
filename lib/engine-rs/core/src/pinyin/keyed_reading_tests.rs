@@ -206,7 +206,10 @@ fn every_syllable_typed_in_every_scheme_reads_back_on_both_keyboards() {
 fn every_syllable_typed_in_every_scheme_reads_back_on_a_layouts_own_groups_by_each_key_of_a_letter() {
     let xiaohe17 = "qw er ty u i op as d fg h jk l z xc vb n m";
     let twice = "qw er ty ui op as df gh jkl; zx cv bn m; hv";
-    for (groups, schemes) in [(xiaohe17, &["ZIRANMA", "XIAOHE", "SHOUDAO"][..]), (twice, &SCHEMES[..4])] {
+    // a, e and o alone by one key, each still read
+    let ao = "ao eu i dhtns fg cr l py qj kx bm wvz";
+    let three = &["ZIRANMA", "XIAOHE", "SHOUDAO"][..];
+    for (groups, schemes) in [(xiaohe17, three), (twice, &SCHEMES[..4]), (ao, three)] {
         let l = NineKeyLetters::custom(&groups.split(' ').collect::<Vec<_>>());
         for &name in schemes {
             assert!(scheme(name).fits(&l), "{name} {groups}");
