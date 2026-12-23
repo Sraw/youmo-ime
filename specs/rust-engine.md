@@ -653,16 +653,18 @@ per line.
   the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
   makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
 - `desk-socket` (`youmo-desk-socket`): macOS and Linux. An engine first shuts the user's folder to others (0700, made or
-  found; another user's is refused), then holds `data.lock` in it, waiting ten seconds for one that is leaving, and ends
-  where it does not get it: it never learns in memory beside another. Then it holds `run.lock` beside the sockets, takes
-  away those an engine before left, listens, and only then opens. A folder that cannot be written has no lock: it types
-  there and keeps nothing; one that can and yet gives no lock ends it. Once it listens it writes where into `run.path`
-  in the user's folder, so a session whose runtime folder is another finds the one engine. `typing.sock` and
-  `admin.sock` let in this user alone, by the socket's own word for who is there. An engine looks at its own program
-  file every three seconds and leaves once it is another (`watch`), and so it does once its sockets are gone or others
-  stand there; a settings program of another version asks it to (`hello`, `leave`), unless it is the old one itself.
-  `inside` is the socket's stand-in where the shell is in the engine's process. The engine's half is behind a feature: a
-  shell is loaded into another program.
+  found; another user's is refused, written or not), then holds `data.lock` in it, waiting ten seconds for one that is
+  leaving, and ends where it does not get it: it never learns in memory beside another. Then it holds `run.lock` beside
+  the sockets, takes away those an engine before left, listens, and only then opens. A folder that cannot be written has
+  no lock: it types there and keeps nothing; one that can and yet gives no lock ends it. Its shell hears of an end that
+  is not a leaving by `System::ended`; on macOS, where the shell is in the process, one that could not start lives on
+  without an engine, every key the program's, until another build is installed. No note has the folder's path. Once it
+  listens it writes where into `run.path` in the user's folder, so a session whose runtime folder is another finds the
+  one engine. `typing.sock` and `admin.sock` let in this user alone, by the socket's own word for who is there. An
+  engine looks at its own program file every three seconds and leaves once it is another (`watch`), and so it does once
+  its sockets are gone or others stand there; a settings program of another version asks it to (`hello`, `leave`),
+  unless it is the old one itself. `inside` is the socket's stand-in where the shell is in the engine's process. The
+  engine's half is behind a feature: a shell is loaded into another program.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
   window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says

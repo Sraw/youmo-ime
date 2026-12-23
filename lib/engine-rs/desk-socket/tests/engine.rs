@@ -67,6 +67,9 @@ impl System for Machine {
     fn open_settings(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
+    fn ended(&self, code: i32) {
+        eprintln!("ended {code}");
+    }
     fn note(&self, line: String) {
         eprintln!("{line}");
     }
@@ -86,7 +89,16 @@ fn child() {
     let (to, heard) = channel();
     let run = std::env::var_os(RUN).map_or_else(|| root.join("run"), PathBuf::from);
     let sockets = Sockets { run, typing: std::env::var_os(SILENT).is_none() };
-    serve::serve(&Machine, setup(root.join("data")), &sockets, own, &Numbers::default(), &to, &heard)
+    let numbers = Numbers::default();
+    if !sockets.typing {
+        // the shell of this process, which must not be held by an engine that is not there
+        let mut shell = Shell::new(inside::to_engine(to.clone(), numbers.clone()));
+        std::thread::spawn(move || {
+            let up = shell.up(lock::WAIT + Duration::from_secs(3));
+            eprintln!("typed {}", up && shell.press('n').is_some());
+        });
+    }
+    serve::serve(&Machine, setup(root.join("data")), &sockets, own, &numbers, &to, &heard)
 }
 
 /// Another user, where [UID] says so, tries the sockets of the folder it is given.
@@ -439,24 +451,53 @@ fn the_folder_is_shut_to_others_before_anything_is_kept_there() {
 
 #[test]
 fn a_lock_that_cannot_be_had_in_a_folder_that_can_be_written_ends_the_engine() {
-    // a folder in the lock's place, which not even root opens to write; over a socket, and as on macOS beside none
-    for (lock, silent) in [("data/data.lock", false), ("run/run.lock", false), ("run/run.lock", true)] {
+    // a folder in the lock's place, which not even root opens to write
+    for lock in ["data/data.lock", "run/run.lock"] {
         let place = Place::new();
         std::fs::create_dir_all(place.root().join(lock)).unwrap();
         let before = place.data();
-        let mut c = place.command();
-        if silent {
-            c.env(SILENT, "1");
-        }
-        let mut engine = Engine(c.stderr(Stdio::piped()).spawn().unwrap());
-        assert_eq!(engine.ended(UP).expect(lock).code(), Some(FAILED), "{lock} {silent}");
+        let mut engine = Engine(place.command().stderr(Stdio::piped()).spawn().unwrap());
+        assert_eq!(engine.ended(UP).expect(lock).code(), Some(FAILED), "{lock}");
         let log = io::read_to_string(engine.0.stderr.take().unwrap()).unwrap();
+        assert!(log.contains("ended 1"), "{log}");
         // the user's name is in the path
         assert!(!log.is_empty() && !log.contains(place.root().to_str().unwrap()), "{log}");
         let mut after = place.data();
         after.remove(&place.data_dir().join(DATA_LOCK));
-        assert!(after == before, "{lock} {silent}");
+        assert!(after == before, "{lock}");
     }
+}
+
+#[test]
+fn a_shells_process_whose_engine_cannot_start_is_told_and_lives_on_until_it_is_replaced() {
+    let lives_on = |lock: &str, code: i32| {
+        let place = Place::new();
+        let _held = if lock.is_empty() {
+            Some(lock::take(&place.data_dir().join(DATA_LOCK), Duration::ZERO).unwrap())
+        } else {
+            std::fs::create_dir_all(place.root().join(lock)).unwrap();
+            None
+        };
+        let log = place.root().join("log");
+        let mut c = place.command();
+        c.env(SILENT, "1").stderr(std::fs::File::create(&log).unwrap());
+        let mut engine = Engine(c.spawn().unwrap());
+        for what in [&format!("ended {code}"), "typed false"] {
+            let start = Instant::now();
+            while !std::fs::read_to_string(&log).unwrap().contains(what) {
+                assert!(start.elapsed() < lock::WAIT + UP, "{lock}: not {what}");
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
+        assert!(engine.ended(Duration::ZERO).is_none(), "{lock}");
+        place.install();
+        assert_eq!(engine.ended(Duration::from_secs(10)).expect("left").code(), Some(LEFT), "{lock}");
+    };
+    std::thread::scope(|all| {
+        for (lock, code) in [("data/data.lock", FAILED), ("run/run.lock", FAILED), ("", TAKEN)] {
+            all.spawn(move || lives_on(lock, code));
+        }
+    });
 }
 
 /// Where [UID] is `thread`: a process that has room for no thread more, as [Dialler] finds it.

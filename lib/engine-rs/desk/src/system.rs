@@ -93,6 +93,10 @@ pub trait System {
         Ok(())
     }
 
+    /// No engine will serve, told on its thread before the process ends or goes on without one; `code` is the exit
+    /// code. For the user to be told that nothing can be typed.
+    fn ended(&self, _code: i32) {}
+
     /// Whether [System::note] keeps anything.
     fn notes(&self) -> bool {
         false

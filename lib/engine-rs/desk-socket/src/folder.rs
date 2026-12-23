@@ -3,9 +3,9 @@
 
 use crate::system::user;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 /// For typing: the words learned are never listed here.
@@ -37,7 +37,8 @@ pub fn make(dir: &Path) -> Result<(), String> {
 }
 
 /// The data folder, made where it is not there, with those above it that are not. What is in it is readable by others as
-/// files are made, so it is shut to them; one its user made a link to is where that leads. Whether it can be written.
+/// files are made, so it is shut to them; one its user made a link to is where that leads. Another user's will not do,
+/// written or not: its words are not this user's. Whether it can be written.
 pub fn keep(data: &Path) -> Result<bool, String> {
     let kind = |e: io::Error| e.kind().to_string();
     match fs::DirBuilder::new().recursive(true).mode(0o700).create(data) {
@@ -45,15 +46,14 @@ pub fn keep(data: &Path) -> Result<bool, String> {
         _ => {}
     }
     let dir = fs::canonicalize(data).map_err(kind)?;
+    ours(&dir)?;
     let written = writable(&dir);
-    let shut = ours(&dir).and_then(|()| {
-        let mode = fs::metadata(&dir).map_err(kind)?.permissions().mode() & 0o7777;
-        // one its user keeps from being written stays so
-        let own = mode & 0o700;
-        if mode == own { Ok(()) } else { fs::set_permissions(&dir, fs::Permissions::from_mode(own)).map_err(kind) }
-    });
+    let mode = fs::metadata(&dir).map_err(kind)?.permissions().mode() & 0o7777;
+    // one its user keeps from being written stays so
+    let own = mode & 0o700;
+    let shut = if mode == own { Ok(()) } else { fs::set_permissions(&dir, fs::Permissions::from_mode(own)) };
     match shut {
-        Err(why) if written => Err(why),
+        Err(e) if written => Err(kind(e)),
         // nothing is put there for others to read
         _ => Ok(written),
     }
@@ -87,16 +87,24 @@ const RUN: &str = "run.path";
 #[cfg(feature = "engine")]
 pub fn tell(data: &Path, run: &Path) -> io::Result<()> {
     let new = data.join("run.path.new");
-    fs::write(&new, run.as_os_str().as_bytes())?;
+    // never through a link that was put there
+    let _ = fs::remove_file(&new);
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&new)?;
+    io::Write::write_all(&mut file, run.as_os_str().as_bytes())?;
     fs::rename(new, data.join(RUN))
 }
 
 /// What the engine before, or the one there, told. Only where to look: a folder and an engine found there are held to be
 /// this user's as any are.
 pub fn told(data: &Path) -> Option<PathBuf> {
+    // a pipe there would hold the open until somebody writes
+    let flags = libc::O_NONBLOCK | libc::O_NOFOLLOW;
+    let file = fs::OpenOptions::new().read(true).custom_flags(flags).open(data.join(RUN)).ok()?;
+    if !file.metadata().ok()?.is_file() {
+        return None;
+    }
     let mut text = Vec::new();
-    io::Read::read_to_end(&mut io::Read::take(fs::File::open(data.join(RUN)).ok()?, PATH_MOST as u64), &mut text)
-        .ok()?;
+    file.take(PATH_MOST as u64).read_to_end(&mut text).ok()?;
     Some(PathBuf::from(std::ffi::OsString::from_vec(text))).filter(|run| run.is_absolute())
 }
 
@@ -145,10 +153,41 @@ mod tests {
             assert_eq!((keep(&data), mode(&data)), (Ok(false), 0o500));
             assert_eq!(keep(&data.join("in")), Ok(false));
             set(&data, 0o700);
-            // another's: written by all, and by its owner alone
-            assert_eq!(keep(Path::new("/tmp")), Err("another user's".to_owned()));
-            assert_eq!(keep(Path::new("/")), Ok(false));
+            // written by all, and by its owner alone
+            for another in ["/tmp", "/"] {
+                assert_eq!(keep(Path::new(another)), Err("another user's".to_owned()), "{another}");
+            }
         }
+    }
+
+    #[cfg(feature = "engine")]
+    #[test]
+    fn a_link_where_the_sockets_place_is_written_is_not_followed() {
+        let at = tempfile::tempdir().unwrap();
+        let (data, other) = (at.path().join("data"), at.path().join("other"));
+        fs::create_dir(&data).unwrap();
+        fs::write(&other, "as it was").unwrap();
+        std::os::unix::fs::symlink(&other, data.join("run.path.new")).unwrap();
+        tell(&data, Path::new("/run/youmo")).unwrap();
+        assert_eq!(fs::read_to_string(&other).unwrap(), "as it was");
+        assert_eq!(told(&data), Some(PathBuf::from("/run/youmo")));
+    }
+
+    #[test]
+    fn a_pipe_or_a_link_where_the_sockets_place_is_told_is_none_and_holds_nobody() {
+        let at = tempfile::tempdir().unwrap();
+        let file = at.path().join(RUN);
+        let path = std::ffi::CString::new(file.as_os_str().as_bytes()).unwrap();
+        // SAFETY: `path` ends in a 0.
+        assert_eq!(unsafe { libc::mkfifo(path.as_ptr(), 0o600) }, 0);
+        let (to, said) = std::sync::mpsc::channel();
+        let data = at.path().to_owned();
+        std::thread::spawn(move || to.send(told(&data)));
+        assert_eq!(said.recv_timeout(std::time::Duration::from_secs(5)), Ok(None));
+        fs::remove_file(&file).unwrap();
+        fs::write(at.path().join("other"), "/run/youmo").unwrap();
+        std::os::unix::fs::symlink(at.path().join("other"), &file).unwrap();
+        assert_eq!(told(at.path()), None);
     }
 
     #[test]
