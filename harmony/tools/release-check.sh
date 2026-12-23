@@ -48,9 +48,11 @@ print(m["name"], m["type"], m["deliveryWithInstall"])' "$dir/hap/module.json")"
 import sys, zipfile
 print(zipfile.ZipFile(sys.argv[1]).getinfo("resources/rawfile/text.youmopack").compress_type)' "$1")"
     [ "$stored" = 0 ] || miss "$2: the text pack is compressed (method $stored): the app cannot map it"
-    if ! "$here/pack-check.py" "$dir/hap/resources/rawfile/text.youmopack" 2>"$dir/said"; then
-      # killed, it says nothing
-      [ -s "$dir/said" ] || echo "pack-check.py did not end" >"$dir/said"
+    ended=0
+    "$here/pack-check.py" "$dir/hap/resources/rawfile/text.youmopack" 2>"$dir/said" || ended=$?
+    if [ "$ended" != 0 ]; then
+      # killed, it says nothing, or the shell says so in its own words
+      if [ "$ended" -gt 128 ] || [ ! -s "$dir/said" ]; then echo "pack-check.py did not end" >"$dir/said"; fi
       while IFS= read -r m; do miss "$2: $m"; done <"$dir/said"
     fi
   else
