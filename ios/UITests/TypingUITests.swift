@@ -260,9 +260,11 @@ final class TypingUITests: XCTestCase {
     /// The page scrolled till [e] is there and on screen: a List makes rows below the screen only once scrolled to.
     func reveal(_ e: XCUIElement, up: Bool = false) {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
-        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable) {
-            // one scrolled past is there above the screen
-            let up = e.exists ? e.frame.midY < app.frame.height * 0.15 : up
+        // XCTest calls a row under the navigation bar hittable, and a tap on it there is the bar's
+        let bar = app.navigationBars.firstMatch
+        for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable && !(bar.exists && e.frame.midY < bar.frame.maxY)) {
+            // one scrolled past is there above the screen, or under the bar
+            let up = e.exists ? e.frame.midY < max(app.frame.height * 0.15, bar.exists ? bar.frame.maxY : 0) : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
         }
