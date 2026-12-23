@@ -4805,8 +4805,9 @@ def st370(d):
     """辅助码's choices; 导入的码表 shows the import row, a small table filters by it, a bad file leaves it"""
     fixture = os.path.join(os.path.dirname(__file__), "..", "fixtures", "aux-sample.txt")
     d.adb("push", fixture, "/sdcard/Download/aux-sample.txt")
+    d.adb("push", os.path.join(os.path.dirname(fixture), "aux-tabs.txt"), "/sdcard/Download/aux-tabs.txt")
     d.sh("printf '\\377\\376\\000' > /sdcard/Download/aux-bad.txt")
-    for f in ("aux-sample.txt", "aux-bad.txt"):
+    for f in ("aux-sample.txt", "aux-bad.txt", "aux-tabs.txt"):
         d.sh(f"touch /sdcard/Download/{f}; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{f}")
     home(d, "通用输入")
     d.scroll_top()
@@ -4820,6 +4821,9 @@ def st370(d):
     aux_import(d, "aux-bad.txt")
     time.sleep(1.0)
     kept = aux_row(d, "已导入 3 个字")
+    aux_import(d, "aux-tabs.txt")
+    time.sleep(1.0)
+    tabs = aux_row(d, "已导入 3 个字")
     d.open_page("text")
     d.type("zhen")
     n = d.screen().find(desc="辅助码", where="ime")
@@ -4830,6 +4834,7 @@ def st370(d):
     c = d.cands()
     check(off is None and row is not None and none is not None, f"选之前有导入行：{off is not None}，之后 {row is not None}，说明 {none is not None}")
     check(count is not None and kept is not None, f"导入后说明「{count.text if count else None}」，坏文件后「{kept.text if kept else None}」")
+    check(tabs is not None, "制表符、空格隔开的码表没导入")
     check("镇" in c[:2] and "真" in c[:2] and "针" not in c, f"打 q 后 {c[:5]}")
     return f"导入 3 个字，坏文件后还是；q {c[:3]}"
 

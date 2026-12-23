@@ -17,7 +17,7 @@ pub struct AuxImport {
     pub on_luan17: bool,
 }
 
-/// [bytes], a `字=码` file the user chose, as the table [user_dir]'s keyboard reads.
+/// [bytes], a file of characters and their codes the user chose, as the table [user_dir]'s keyboard reads.
 #[uniffi::export]
 pub fn aux_code_import(user_dir: String, bytes: Vec<u8>) -> AuxImport {
     match aux_code::import_into(Path::new(&user_dir), &bytes) {

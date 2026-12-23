@@ -207,7 +207,7 @@ struct SettingsPage {
 
   private auxSaid(): string {
     if (this.auxChars === 0) {
-      return '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的';
+      return '还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的';
     }
     const count = `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
     // only one using 乱序17 is told why it has no 形 with the table
@@ -247,7 +247,7 @@ struct SettingsPage {
         this.auxOnLuan17 = done.onLuan17;
       }
       toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
-        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是「字=码」' :
+        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）' :
           done.failure === 'not_text' ? '没有导入：不是 UTF-8 文本文件' : '没有导入：存不下');
     } catch (e) {
       toast(`没能导入：${(e as Error).message}`);

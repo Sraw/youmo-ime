@@ -133,7 +133,7 @@ enum SettingTexts {
                         look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
             SettingItem(id: "AuxCodeMode", title: "辅助码方式", summary: "打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」",
                         look: .plain(names: filterWays)),
-            SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",
+            SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个字和它的码的文本文件",
                         look: .link { AnyView(AuxCodeView()) }),
             SettingItem(id: "Fuzzy", title: "模糊音", look: .flags(none: "未开启", [
                 ("Fuzzy/V_U", "u ↔ v"), ("Fuzzy/AN_ANG", "an ↔ ang"), ("Fuzzy/EN_ENG", "en ↔ eng"),

@@ -135,7 +135,7 @@ SETTING	pref:AuxCodeMode	辅助码方式	打的字母给哪个字。例：逐字
 VALUE	value:AuxCodeMode=Head	首字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
 VALUE	value:AuxCodeMode=PerChar	逐字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
 VALUE	value:AuxCodeMode=Any	任意字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	
-SETTING	pref:aux_code_import	导入辅助码码表	还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:aux_code_import	导入辅助码码表	还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的	通用输入 › 拼音（全拼、双拼、九键）	
 SETTING	pref:Fuzzy	模糊音		通用输入 › 拼音（全拼、双拼、九键）	前后鼻音|平翘舌|方言
 VALUE	value:Fuzzy=V_U	u ↔ v		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
 VALUE	value:Fuzzy=AN_ANG	an ↔ ang		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
