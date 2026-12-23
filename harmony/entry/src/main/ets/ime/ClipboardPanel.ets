@@ -120,7 +120,10 @@ class ClipboardState {
       this.page = [];
     }
     this.filter();
-    this.tell();
+    // told as the search goes: it reads the clips too
+    if (this.search === undefined) {
+      this.tell();
+    }
   }
 
   private filter(): void {
@@ -186,12 +189,12 @@ class ClipboardState {
     }
     this.menu = undefined;
     this.asking = false;
-    this.endSearch();
+    this.dropSearch();
     this.endSplit();
   }
 
   show(favorites: boolean): void {
-    this.endSearch();
+    this.dropSearch();
     this.menu = undefined;
     // the same page keeps its cards under the filter till a new copy is told
     if (this.favorites !== favorites) {
@@ -336,6 +339,11 @@ class ClipboardState {
   }
 
   endSearch(): void {
+    this.dropSearch();
+    this.tell();
+  }
+
+  private dropSearch(): void {
     this.menu = undefined;
     this.searching = false;
     this.search = undefined;

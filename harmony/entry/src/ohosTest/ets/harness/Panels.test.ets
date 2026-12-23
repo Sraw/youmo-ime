@@ -293,7 +293,7 @@ export default function panelsHarnessTest() {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field);
       const now = Date.now();
-      ['13800000001', 'https://example.com/a', '张三 13800000002 小熊路18号', '明天见'].forEach((text: string, i: number) => clip(text, now - 4000 + i));
+      ['SF0000000000012', 'https://example.com/a', '张三 13800000002 小熊路18号', '明天见'].forEach((text: string, i: number) => clip(text, now - 4000 + i));
       Typing.openClipboard();
       CLIPBOARD.open();
       h.settle();
@@ -310,7 +310,7 @@ export default function panelsHarnessTest() {
       CLIPBOARD.close();
       Typing.shown.clipboard = false;
       h.close();
-      expect(numbers).assertEqual('张三 13800000002 小熊路18号|13800000001');
+      expect(numbers).assertEqual('张三 13800000002 小熊路18号|SF0000000000012');
       expect(addresses).assertEqual('张三 13800000002 小熊路18号');
       expect(offered).assertEqual(3);
       expect(all).assertEqual(3);

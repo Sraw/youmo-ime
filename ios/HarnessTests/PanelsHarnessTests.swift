@@ -41,7 +41,7 @@ final class PanelsHarnessTests: HarnessCase {
     func testClipKinds() throws {
         try launch(["-testPanels", "YES", "-fillClips", "0"])
         let clips = try XCTUnwrap(ClipStore.clips)
-        for (i, text) in ["13800000001", "https://example.com/a", "张三 13800000002 小熊路18号", "明天见"].enumerated() {
+        for (i, text) in ["SF0000000000012", "https://example.com/a", "张三 13800000002 小熊路18号", "明天见"].enumerated() {
             _ = try clips.add(text: text, now: Int64(i + 1), limit: 50)
         }
         panel("clipboard")

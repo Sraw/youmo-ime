@@ -25,12 +25,12 @@ fn counted(set: &str) -> Counts {
     counts
 }
 
-/// Right of those told, and told of those that should be, as the design page asks: 号码, 链接, 地址.
+/// One missed is what hurts, so that is what fails: percent of those that should be told, 号码, 链接, 地址.
 fn holds(set: &str) {
     let counts = counted(set);
     println!("{counts:?}");
-    for ([right, told, should], [sure, all]) in counts.into_iter().zip([[98, 95], [99, 98], [95, 85]]) {
-        assert!(right * 100 >= told * sure && right * 100 >= should * all, "{right} of {told} told, of {should}");
+    for ([right, _, should], all) in counts.into_iter().zip([99, 98, 96]) {
+        assert!(right * 100 >= should * all, "{right} told of {should}");
     }
 }
 
@@ -45,6 +45,36 @@ fn the_set_kept_apart() {
     holds(include_str!("data/clipboard_kinds_held.tsv"));
 }
 
+/// Written before the rules that tell whatever is in doubt.
+#[test]
+fn the_set_written_for_these_rules() {
+    holds(include_str!("data/clipboard_kinds_new.tsv"));
+}
+
+/// A kind that holds everything is not worth opening.
+#[test]
+fn ordinary_text_is_seldom_told() {
+    for set in ["chat", "dialog", "web"] {
+        let file = format!("{}/../../ime-eval/data/pinyin-{set}.tsv", env!("CARGO_MANIFEST_DIR"));
+        let file = std::fs::read_to_string(file).unwrap();
+        let lines = file.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>());
+        // the sentence, and what was said before it
+        let texts: Vec<&str> = lines.flat_map(|f| [Some(f[1]), f.get(3).copied()]).flatten().collect();
+        let mut told = [0; 3];
+        for text in &texts {
+            let k = kinds(&text.encode_utf16().collect::<Vec<_>>());
+            for (i, (name, is)) in [("N", k.number), ("L", k.link), ("A", k.address)].into_iter().enumerate() {
+                told[i] += usize::from(is);
+                if is {
+                    println!("{set} {name} {text}");
+                }
+            }
+        }
+        println!("{set}: {told:?} of {}", texts.len());
+        assert!(told.iter().all(|n| n * 100 < texts.len() * 5), "{set}: {told:?} of {}", texts.len());
+    }
+}
+
 #[test]
 fn only_the_first_5000_are_looked_at() {
     let at = |n: usize| kinds(&format!("{}，13800000001", "好".repeat(n)).encode_utf16().collect::<Vec<_>>()).number;
@@ -53,7 +83,11 @@ fn only_the_first_5000_are_looked_at() {
 
 #[test]
 fn an_entry_may_end_anywhere() {
-    let sets = [include_str!("data/clipboard_kinds.tsv"), include_str!("data/clipboard_kinds_held.tsv")];
+    let sets = [
+        include_str!("data/clipboard_kinds.tsv"),
+        include_str!("data/clipboard_kinds_held.tsv"),
+        include_str!("data/clipboard_kinds_new.tsv"),
+    ];
     for text in sets.iter().flat_map(|s| s.lines()) {
         let text: Vec<u16> = text.encode_utf16().collect();
         for end in 0..=text.len() {

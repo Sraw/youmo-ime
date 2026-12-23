@@ -178,7 +178,7 @@ class ClipboardKindsUatTest {
     }
 
     private companion object {
-        const val NUMBER = "13800000001"
+        const val NUMBER = "SF0000000000012"
         const val LINK = "https://example.com/a"
         const val PARCEL = "张三 13800000002 小熊路18号"
         const val CHAT = "明天见"

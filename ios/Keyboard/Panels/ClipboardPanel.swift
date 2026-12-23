@@ -215,11 +215,11 @@ final class ClipboardPanel: UIView {
     func reload() {
         load()
         guard search != nil else { return show() }
-        telling.cancelAllOperations()
         // what it looks through was read as it was made; let go first, as a full clipboard's twice is too much memory
         // (a find still running holds it until it ends)
         search = nil
         search = try? newSearch()
+        if search == nil { tell() }
         guard search != nil, list?.accessibilityIdentifier == "clip-hits" else { return show() }
         sheet?.removeFromSuperview()
         sheet = nil
@@ -673,9 +673,13 @@ final class ClipboardPanel: UIView {
             search = nil
             tell()
         } else {
+            // cancelled, one already running still reads the clips to its end
+            telling.cancelAllOperations()
+            telling.waitUntilAllOperationsAreFinished()
             do {
                 search = try newSearch()
             } catch {
+                tell()
                 host.say("剪贴板现在读不出，过一会儿再试", nil)
             }
         }

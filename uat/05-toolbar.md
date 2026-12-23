@@ -1008,7 +1008,7 @@
 - **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`、`FeedbackButtonsUatTest.withTheSystemsOffFollowingItIsDrawnOffAndTheFirstTapTurnsItOn`、`FeedbackButtonsUatTest.inThePanelATapFlipsItAndThePanelStays`；设备上冒烟一遍。
 
 ### TB-430 [P0] 剪贴板按号码、链接、地址筛，粘贴的是整条
-- **前提**：B0；依次复制 `13800000001`、`https://example.com/a`、`张三 13800000002 小熊路18号`、`明天见`。
+- **前提**：B0；依次复制 `SF0000000000012`、`https://example.com/a`、`张三 13800000002 小熊路18号`、`明天见`。
 - **操作**：打开剪贴板面板（截图）；依次点 **号码**（截图）、**链接**、**地址**；在 **地址** 里点那一条；再打开面板。
 - **预期**：卡片上面一行「全部 号码 链接 地址」，**全部** 选中。号码里是第一、三条，链接里是第二条，地址里是第三条，次序不变，那一行不动，只换选中的。粘贴的是第三条整条。再打开时回到 **全部**，四条都在。读屏念「筛选：号码」和已选中。
 - **JVM**：`ClipboardKindsUatTest.eachKindShowsItsEntriesAndPastesThemWhole`；鸿蒙 harness `PanelsHarness/theClipboardFiltersByKind`；iOS harness `PanelsHarnessTests.testClipKinds`。
