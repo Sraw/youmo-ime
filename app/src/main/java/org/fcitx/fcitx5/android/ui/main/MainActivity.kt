@@ -227,6 +227,9 @@ class MainActivity : AppCompatActivity() {
         return navController.navigateUp() || super.onSupportNavigateUp() || moveTaskToBack(false)
     }
 
+    private var opened: Job? = null
+    private var asked: AlertDialog? = null
+
     private fun processIntent(intent: Intent?): GuidePolicy.Entry {
         if (intent?.getBooleanExtra(EXTRA_HOME, false) == true) navController.popBackStack(SettingsRoute.Index, false)
         val action = intent?.action ?: return GuidePolicy.Entry.LAUNCHER
@@ -234,11 +237,14 @@ class MainActivity : AppCompatActivity() {
             // a file to import: nothing else shown over its question; one not opened asks nothing, as the launcher
             Intent.ACTION_VIEW -> {
                 val uri = intent.data?.takeIf { importable(this, it) } ?: return GuidePolicy.Entry.LAUNCHER
-                lifecycleScope.launch {
+                // the last one opened is the one asked about
+                opened?.cancel()
+                asked?.dismiss()
+                opened = lifecycleScope.launch {
                     val (kind, name) = withContext(Dispatchers.IO) {
                         val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
                         val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
-                        (kind ?: OpenedFile.OTHER) to name
+                        (kind ?: OpenedFile.named(name)) to name
                     }
                     // application/octet-stream's filter offers the app for every file of no known type: no question for those
                     if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
@@ -280,14 +286,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun askImport(uri: Uri, kind: OpenedFile) {
-        if (kind == OpenedFile.BACKUP) {
-            // the backup page asks with what the backup holds
+        // these pages ask with what the file holds
+        val page = when (kind) {
+            OpenedFile.BACKUP -> SettingsRoute.Backup(uri)
+            OpenedFile.THEME -> SettingsRoute.OpenedLook(uri, layout = false)
+            OpenedFile.LAYOUT -> SettingsRoute.OpenedLook(uri, layout = true)
+            OpenedFile.PACK, OpenedFile.OTHER -> null
+        }
+        if (page != null) {
             navController.popBackStack(SettingsRoute.Index, false)
-            navController.navigateWithAnim(SettingsRoute.Backup(uri))
+            navController.navigateWithAnim(page)
             return
         }
         val pack = kind == OpenedFile.PACK
-        AlertDialog.Builder(this)
+        asked = AlertDialog.Builder(this)
             .setTitle(if (pack) R.string.packs else R.string.pinyin_dict)
             .setMessage(if (pack) R.string.whether_import_pack else R.string.whether_import_dict)
             .setNegativeButton(android.R.string.cancel) { _, _ -> }

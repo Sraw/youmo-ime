@@ -110,6 +110,15 @@
                 <data android:pathPattern=".*\\..*\\.youmobackup" />
                 <data android:pathPattern=".*\\..*\\..*\\.youmobackup" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.youmobackup" />
+                <!-- a theme, a keyboard layout: likewise -->
+                <data android:pathPattern=".*\\.theme" />
+                <data android:pathPattern=".*\\..*\\.theme" />
+                <data android:pathPattern=".*\\..*\\..*\\.theme" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.theme" />
+                <data android:pathPattern=".*\\.layout" />
+                <data android:pathPattern=".*\\..*\\.layout" />
+                <data android:pathPattern=".*\\..*\\..*\\.layout" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.layout" />
                 <!-- pathSuffix works on API 31+ -->
                 <data android:pathSuffix=".dict" />
                 <data android:pathSuffix=".scel" />
@@ -117,9 +126,12 @@
                 <data android:pathSuffix=".fxlb" />
                 <data android:pathSuffix=".youmopack" />
                 <data android:pathSuffix=".youmobackup" />
+                <data android:pathSuffix=".theme" />
+                <data android:pathSuffix=".layout" />
             </intent-filter>
             <!--
-              a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads
+              a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads.
+              Not zip or xml, a theme's and a layout's inside: the app would be offered for every one of those on the phone
             -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

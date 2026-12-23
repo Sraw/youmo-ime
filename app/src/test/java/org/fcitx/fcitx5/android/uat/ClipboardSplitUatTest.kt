@@ -15,6 +15,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.junit.After
@@ -196,5 +198,88 @@ class ClipboardSplitUatTest {
         h.tap(h.entry(s(R.string.clipboard_split_commit))!!)
         assertEquals("lix.com", h.field.text.toString())
         assertTrue("back on the keys", h.entry("x.com") == null)
+    }
+
+    private fun button(id: Int) = h.entry(s(id))!!
+
+    private fun buttonPlaces() = listOf(R.string.clipboard_split_reset, R.string.clipboard_split_copy, R.string.clipboard_split_commit)
+        .map { h.box(button(it)) }
+
+    private val copy get() = h.service.getSystemService(android.content.ClipboardManager::class.java).primaryClip!!
+
+    private fun split(entry: String, piece: String) {
+        held(h.entry(entry)!!)
+        h.menuPick(s(R.string.clipboard_split))
+        h.waitFor("the pieces shown") { h.entry(piece) != null }
+    }
+
+    @Test
+    @Uat("TB-404")
+    fun thePiecesCopiedStayOnThePageAndAreTheHistorysFirst() {
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.clipboard("发到 li@x.com 看看")
+        split("发到 li@x.com 看看", "x.com")
+        val none = buttonPlaces()
+        assertFalse(button(R.string.clipboard_split_copy).isEnabled)
+        assertEquals(button(R.string.clipboard_split_commit).alpha, button(R.string.clipboard_split_copy).alpha)
+        h.tap(piece("x.com"))
+        h.tap(piece("li"))
+        assertTrue(button(R.string.clipboard_split_copy).isEnabled)
+        assertEquals(1f, button(R.string.clipboard_split_copy).alpha)
+        assertEquals("no button moves", none, buttonPlaces())
+        ClipboardManager.lastClipTimestamp = -1L
+        h.tap(button(R.string.clipboard_split_copy))
+        // joined as 上屏 joins them
+        assertEquals("x.com li", copy.getItemAt(0).text.toString())
+        assertEquals(null, copy.description.extras)
+        h.waitFor("kept as any copy") { ClipboardManager.lastEntry?.text == "x.com li" }
+        h.idle()
+        assertEquals(listOf(s(R.string.text_copied)), h.noticeTexts())
+        assertEquals("", h.field.text.toString())
+        assertEquals(listOf(null, null), listOf("li", "x.com").map(::place))
+        assertFalse(button(R.string.clipboard_split_copy).isEnabled)
+        assertEquals("no hint over the page", none, buttonPlaces())
+        h.tap(h.described(s(R.string.back_to_clipboard)))
+        h.waitFor("listed") { h.entry("x.com li") != null }
+    }
+
+    /** Shown as text with 隐藏敏感信息 off, an entry marked sensitive can be split: what is copied of it is marked too. */
+    @Test
+    @Uat("TB-404")
+    fun aSensitiveEntrysPiecesAreCopiedSensitive() {
+        val masks = AppPrefs.getInstance().clipboard.clipboardMaskSensitive
+        masks.setValue(false)
+        h.start()
+        ClipboardManager.lastClipTimestamp = -1L
+        ClipboardManager.lastEntry = null
+        h.service.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(ClipboardEntry.clipOf("mima 1234", sensitive = true))
+        h.waitFor("stored") { ClipboardManager.lastEntry?.text == "mima 1234" }
+        h.clipboard("mima 1234")
+        split("mima 1234", "1234")
+        h.tap(piece("1234"))
+        ClipboardManager.lastClipTimestamp = -1L
+        h.tap(button(R.string.clipboard_split_copy))
+        assertTrue(copy.description.extras.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE))
+        h.waitFor("kept sensitive") { ClipboardManager.lastEntry?.let { it.text == "1234" && it.sensitive } == true }
+    }
+
+    @Test
+    @Uat("TB-404")
+    fun copiedFromTheBarsSuggestionThePiecesAreItsNextOne() {
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.start()
+        held(suggestion("发到"))
+        h.waitFor("the pieces shown") { h.entry("x.com") != null }
+        h.tap(piece("x.com"))
+        ClipboardManager.lastClipTimestamp = -1L
+        h.tap(button(R.string.clipboard_split_copy))
+        h.waitFor("kept") { ClipboardManager.lastEntry?.text == "x.com" }
+        assertTrue("still on the pieces", h.entry(s(R.string.clipboard_split_commit)) != null)
+        h.tap(h.described(s(R.string.back_to_keyboard)))
+        h.waitFor("the keys back") { h.entry(s(R.string.clipboard_split_commit)) == null }
+        h.tap(suggestion("x.com"))
+        assertEquals("x.com", h.field.text.toString())
     }
 }

@@ -390,6 +390,23 @@ object ThemeFilesManager {
     sealed interface Opened {
         data class Json(val imported: Imported) : Opened
 
+        /** A 3.0 theme the user is asked about first. */
+        class Unasked internal constructor(private val unpacked: File, private val import: () -> Imported) : Opened {
+            /** Off the main thread; what was unpacked is removed either way. */
+            fun commit(): Result<Imported> = runCatching {
+                try {
+                    if (!writable) notSettled()
+                    import()
+                } finally {
+                    discard()
+                }
+            }
+
+            fun discard() {
+                unpacked.deleteRecursively()
+            }
+        }
+
         class Pack internal constructor(
             val staged: ThemePackFiles.Staged,
             private val packThere: Boolean,
@@ -482,8 +499,11 @@ object ThemeFilesManager {
     private var unpackingSwept = false
     private const val STALE_UNPACKED_MS = 60 * 60 * 1000L
 
-    /** A zip with a top-level `theme.xml` is a 4.0 pack kept for [Opened.Pack.commit]; else a 3.0 theme imported at once. */
-    fun openTheme(src: InputStream, themes: List<Theme> = ThemeManager.getAllThemes()): Result<Opened> =
+    /**
+     * A zip with a top-level `theme.xml` is a 4.0 pack kept for [Opened.Pack.commit]; else a 3.0 theme imported at once, or
+     * with [asks] kept for [Opened.Unasked.commit].
+     */
+    fun openTheme(src: InputStream, themes: List<Theme> = ThemeManager.getAllThemes(), asks: Boolean = false): Result<Opened> =
         runCatching {
             if (!writable) notSettled()
             unpacked { temp ->
@@ -494,7 +514,15 @@ object ThemeFilesManager {
                     }
                 }
                 if (ThemePackFiles.themeXmlInFolder(names)) errorRuntime(R.string.exception_theme_xml_top)
-                if (!File(temp, ThemePackFiles.THEME_XML).isFile) Opened.Json(importJson(extracted, themes)) else pack(temp, names, themes)
+                when {
+                    File(temp, ThemePackFiles.THEME_XML).isFile -> pack(temp, names, themes)
+                    asks -> {
+                        // what is no theme is said so, not asked about
+                        themeJson(extracted)
+                        Opened.Unasked(temp) { importJson(extracted, themes) }
+                    }
+                    else -> Opened.Json(importJson(extracted, themes))
+                }
             }
         }
 
@@ -508,7 +536,11 @@ object ThemeFilesManager {
             return runInterruptible(Dispatchers.IO) { open().also { made = it } }
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             if (e !is CancellationException && currentCoroutineContext().isActive) throw e
-            (made as? Opened.Pack)?.discard()
+            when (val m: Opened? = made) {
+                is Opened.Pack -> m.discard()
+                is Opened.Unasked -> m.discard()
+                is Opened.Json, null -> Unit
+            }
             throw e as? CancellationException ?: CancellationException("import let go", e)
         }
     }
@@ -562,7 +594,7 @@ object ThemeFilesManager {
         if (!temp.mkdirs()) throw IOException("Cannot create '${temp.name}'")
         var kept = false
         try {
-            return use(temp).also { kept = it is Opened.Pack }
+            return use(temp).also { kept = it !is Opened.Json }
         } finally {
             if (!kept) temp.deleteRecursively()
         }
@@ -624,10 +656,12 @@ object ThemeFilesManager {
         if (staged.name in ThemeManager.BuiltinPackNames) errorRuntime(R.string.exception_theme_name_clash)
     }
 
+    // not a Mac's "._<name>" (attributes some zippers put at the top)
+    private fun themeJson(extracted: List<File>): File =
+        extracted.find { it.isFile && it.extension == "json" && !it.name.startsWith("._") } ?: errorRuntime(R.string.exception_theme_json)
+
     private fun importJson(extracted: List<File>, themes: List<Theme>): Imported {
-        // not a Mac's "._<name>" (attributes some zippers put at the top)
-        val jsonFile = extracted.find { it.isFile && it.extension == "json" && !it.name.startsWith("._") }
-            ?: errorRuntime(R.string.exception_theme_json)
+        val jsonFile = themeJson(extracted)
         val (read, migrated) = Json.decodeFromString(
             CustomThemeSerializer.WithMigrationStatus,
             jsonFile.readText()

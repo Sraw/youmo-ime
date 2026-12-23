@@ -105,6 +105,7 @@ class LayoutListFragment : Fragment() {
     // kept with the page, which may be recreated meanwhile
     private var beingExported: String? = null
     private var reloading: Job? = null
+    private var asking: AlertDialog? = null
 
     private val adapter = Adapter()
 
@@ -174,7 +175,15 @@ class LayoutListFragment : Fragment() {
         }
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        (parentFragment as? ThemeFragment)?.takeOpened(layout = true)?.let(::importLayout)
+    }
+
     override fun onDestroyView() {
+        // not over the page that comes after, a second file opened meanwhile
+        asking?.dismiss()
+        asking = null
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         // the adapter outlives the view (外观 stays on the back stack): detach so the old list is not held and told of reloads
         grid?.adapter = null
@@ -300,7 +309,7 @@ class LayoutListFragment : Fragment() {
     internal fun confirm(ctx: Context, text: String, ok: LayoutImport.Verdict.Ok, preview: SceneLayout?, back: Map<String, ImKeyboard>) {
         val layout = ok.layout
         val name = LayoutTexts.shown(layout.name, layout.id)
-        dialog(ctx, ctx.getString(R.string.layout_import_title, name), LayoutTexts.confirm(ctx, ok, goesBack(ctx, back)), preview)
+        asking = dialog(ctx, ctx.getString(R.string.layout_import_title, name), LayoutTexts.confirm(ctx, ok, goesBack(ctx, back)), preview)
             .setPositiveButton(R.string.theme_pack_import) { _, _ ->
                 lifecycleScope.withLoadingDialog(ctx) {
                     try {

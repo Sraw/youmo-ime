@@ -910,8 +910,8 @@ export class Typing {
     }
   }
 
-  static copy(text: string): void {
-    Typing.edit(() => pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text)));
+  static copy(text: string): boolean {
+    return Typing.edit(() => pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text)));
   }
 
   // Android's quickPhraseLines, their ids below the engine's

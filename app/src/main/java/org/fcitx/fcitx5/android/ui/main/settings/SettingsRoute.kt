@@ -55,6 +55,12 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data object Theme : SettingsRoute()
 
+    /** 外观 with [uri], a theme or a keyboard layout opened from another app, asked about on arrival. */
+    @Serializable
+    data class OpenedLook(val uri: String, val layout: Boolean) : SettingsRoute() {
+        constructor(uri: Uri, layout: Boolean) : this(uri.toString(), layout)
+    }
+
     /** 按键, one of the three pages of AppPrefs.Keyboard. */
     @Serializable
     data object Keys : SettingsRoute()
@@ -185,9 +191,8 @@ sealed class SettingsRoute : Parcelable {
             fragment<InputMethodConfigFragment, InputMethodConfig>()
             fragment<SharedInputFragment, SharedInput>()
 
-            fragment<ThemeFragment, Theme> {
-                label = ctx.getString(R.string.theme_and_size)
-            }
+            fragment<ThemeFragment, Theme> { label = ctx.getString(R.string.theme_and_size) }
+            fragment<ThemeFragment, OpenedLook> { label = ctx.getString(R.string.theme_and_size) }
             // titled as the home page's rows that open them (MainFragment.HOME)
             fragment<KeysSettingsFragment, Keys> {
                 label = ctx.getString(R.string.virtual_keyboard)

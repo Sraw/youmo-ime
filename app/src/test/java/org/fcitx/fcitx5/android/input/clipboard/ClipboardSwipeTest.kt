@@ -31,7 +31,7 @@ class ClipboardSwipeTest {
 
     private fun grid(text: String, cut: Boolean = false): ClipboardChunksUi {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val ui = ClipboardChunksUi(activity, TestThemes.PixelLight, PanelLooks.Clipboard(Argb(0xFFFFFFFF.toInt()), 8.0, false, Argb(0xFF000000.toInt())), text, cut) {}
+        val ui = ClipboardChunksUi(activity, TestThemes.PixelLight, PanelLooks.Clipboard(Argb(0xFFFFFFFF.toInt()), 8.0, false, Argb(0xFF000000.toInt())), text, cut, onCopy = {}) {}
         activity.setContentView(ui.root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, HEIGHT))
         ui.show(RustClipboardChunks.chunks(text))
         idle(0)

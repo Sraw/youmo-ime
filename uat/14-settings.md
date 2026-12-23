@@ -81,7 +81,6 @@
 
 ## 外观
 
-
 ### ST-353 [P1] 只从没有下滑命令的键起笔、打字时不触发编辑类滑动：在哪、默认、备份
 - **前提**：B0-设置。
 - **操作**：打开 **通用输入**，看 **在键上划** 下面；改成 **笔画筛选** 再看；改成 **滑行输入** 再看。打开 **按键**，看 **长按和滑动** 那一组。把 **只从没有下滑命令的键起笔** 打开、**打字时不触发编辑类滑动** 关掉，**笔画筛选灵敏度** 设成「低」，备份；恢复默认后再从备份恢复，回去看三项。
@@ -787,7 +786,6 @@
 - **预期**：第一次打开列表不是空的：是键盘上长按 QW 弹出的那些（带框的第一个是 `1`，和键角小字一样，后面 Q W q w 和符号）；不改直接确定，QW 不显示改过。编辑器里 Q W 1 q w 和符号一样（没有变淡的项，都能挪、删、设为首选）。加了 `①` 后长按弹出的还是原来的样子（Q W 1 q w 一排，符号在上面），多一个 `①`；上滑打出 `1`。全删光（字母和角标也删）后长按不弹出字符，上滑等于点这个键。九键 2 列表第一个是 `2`；九键 1 列表第一个是键角的 `1`，后面是 1 键弹出的符号，改过后弹出的符号和没改时一样按中英文标点转换（中文标点下 `.` 打出 `。`，见 T9-29、KB-76）；注音全键盘的键本来没有长按，列表空，写着「长按这个键不弹出字符」。
 - **JVM**：`PopupOverridesFragmentTest$Dialog.anotherKeyboardsLongPressIsSetByName`、`PopupOverridesFragmentTest$Dialog.everyKeysEditorStartsFromItsKeyboardsOwnLongPress`、`PopupOverridesFragmentTest$Dialog.aListBackToTheEditorsDefaultStoresNothing`、`PopupOverridesFragmentTest$Row.anEmptiedListIsOffItsRowGoneToo`、`SwipeSlotsUatTest.aGroupKeysLongPressSetByName`；设备上不跑。
 
-
 ### ST-103 [P1] 0.6.0 新增的内置主题
 - **前提**：B0-设置，**跟随系统深色模式** 开着（默认），系统是浅色模式。
 - **操作**：**外观 → 主题**，从上往下翻主题列表；依次点简蓝、橙风、素雅、清心、墨灰、液态玻璃、霓虹赛博、国风·天青、机械键帽、奶油、护眼·纸色、多巴胺，每点一个回测试页 26 键打 nihao 看键盘和候选；液态玻璃、霓虹赛博、国风·天青隔一秒各截一张；机械键帽开着按键音（**声音与振动**，音色跟随主题）按几个键听；长按一个新内置主题看菜单。最后选用简蓝，手机设一个字母密码（不是 PIN：PIN 键盘不用输入法）作锁屏，重启，不解锁，在锁屏的密码框打开键盘。
@@ -962,7 +960,6 @@
 - **操作**：先在测试页看 ㄅ 的键角、在 ㄅ 上向上滑；**外观 → 主题 → 新增主题 → 导入主题文件** 选这个包，看确认框，点 **导入**，点这个主题；回测试页看 ㄅ 的键角、在 ㄅ 上向上滑。
 - **预期**：确认框写「此主题包含自定义布局：zhuyin……」，另有一行「主题自带的布局里有 2 处长按、角标、滑动的写法不起作用：0.6.1 起主题只管样子，这些由 按键 → 按键字符和快捷键 管。」；能导入。换上后 ㄅ 的键角和上滑打出的跟换主题前一样（内置的），不画 `!`、不打 ㄅㄅ。
 - **JVM**：`ThemePackLayoutsTest.aPacksZhuyinKeysAreHeldAndSwipedAsTheAppsTheUsersFirstKept`（报告 3 处不起作用、`commit:` 只数换过之后的；键的上滑是内置的，键角和首选等于内置的，用户设过首选的键用用户的）、`ThemePackLayoutsTest.theImportTellsTheKeyboardsUsedAndTheirCommitsEvenOnesWrittenAsReferences`（确认框那一行）、keyboard-scene 的 `KeyDataTest`；设备上跑。
-
 
 ### ST-147 [P1] 外观 → 布局：三段列出自带的布局，点卡片只在预览里换
 - **前提**：B0-设置；没导入过布局。
@@ -1676,7 +1673,6 @@
 - **预期**：关于页最上面一行链接是「隐私政策」（和 Android 关于页一样排第一）；点它离开本应用，系统浏览器打开隐私政策：应用市场上架的包打开 AppGallery 托管的隐私声明（AppGallery Kit `privacyManager.getAppPrivacyMgmtInfo()` 给的链接）；查不到时（模拟器、没上架的包，隐私托管不支持模拟器）打开 https://github.com/Sraw/youmo-ime/blob/main/PRIVACY.md；返回回到关于页。打不开时提示网址，不闪退。关于页的版本一行是「幽默输入法 <版本>」，不写「测试版」。
 - **鸿蒙**：单测 `harmony/entry/src/test/PrivacyLink.test.ets` 的 `theHostedStatementElseGitHubs`（托管的隐私声明；调用出错、没有托管、只有用户协议、链接为空时退回 GitHub）；托管链接只能在真机上的上架包里看。
 
-
 ### ST-405 [P1] iOS：关于页的 ICP 备案号
 - **前提**：B0，iOS。
 - **操作**：**关于**，滑到页面最下面。再用带备案号的包（`project.yml` 的 `YoumoICPNumber` 填了号；测试包用启动参数 `-icpNumber 京ICP备12345678号-1A`）打开 **关于**，滑到最下面，点那一行。
@@ -1958,7 +1954,6 @@
 - **前提**：B0-设置；`uat/fixtures/theme-im-key/theme.xml`（内置 Nord 改名 `uat-im-key`，多一行 `<style select="@im=english qwerty/g" fill="#ff0000"/>`）打成包放进「下载」：`cd uat/fixtures/theme-im-key && zip -X /tmp/uat-im-key.theme theme.xml && adb push /tmp/uat-im-key.theme /sdcard/Download/`。
 - **操作**：**外观 → 主题 → 新增主题 → 导入主题文件** 选 `uat-im-key.theme`，点它用上；回测试页点「普通文本」框，看 g 键；点地球键换到英文，再看 g 键。
 - **预期**：拼音下 g 键和旁边的 f、h 一个颜色（Nord 的键色）；换到英文后同一块 26 键上只有 g 是红的。主题只改了样子，g 的长按、角标两边一样。鸿蒙、iOS 上码表名（`@im=wubi`）和各双拼方案（`@im=shuangpin`）也这样选中（Rust `scene_typed`，cargo test）。
-
 
 ### ST-370 [P1] 辅助码的三个选项；导入码表后 形 按它筛，坏文件不动原来的
 - **前提**：B0-设置；`uat/fixtures/aux-sample.txt`（三行：`镇=qq`、`真=qw`、`针=zz`）和一个不是文本的文件推到「下载」。
@@ -2301,6 +2296,26 @@
 - **操作**：导入，看确认框；选用；按键音 **启用**，弹出键盘看日志，再按 a、s、空格。再到 **布局** 里导入一块在网页布局编辑器里从 26 键改的布局（文件里是 `based-on="qwerty"`）、用上，按 a、s。最后换回内置主题按一个字母。
 - **预期**：确认框写「带按键音：字母键、空格、回车、退格、单个按键。」。键盘弹出后不用按键，日志就有 `youmo theme sounds: backspace,enter,letter,space keys=26`；A、S 各是自己的音，自己的布局上也一样，连着快按不卡。
 - **iOS**：选哪个由 `ffi-ios` 的 `fx_door::tests` 断言；声音在真机上听。
+
+### ST-535 [P1] 在别的应用里点主题文件，用幽默输入法打开：先问，点了导入才装上
+- **前提**：B0-设置（debug 包）。网页主题制作器存的一个 `.theme`（4.0）、它的一份不带扩展名的副本、0.5 导出的一个旧 `.theme`，都在「下载」里，照 ST-372 让 MediaStore 收进去。
+- **操作**：A：在文件管理器里点 4.0 的 `.theme`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。B：照 ST-372 的 B 用不带名字的 MediaStore 地址、`application/octet-stream` 打开没有扩展名的副本。C：点旧的 `.theme`，点 **取消**；再来一次，点 **导入**。D：强行停止应用后做一遍 A；再在 **剪贴板与表情** 页开着时回文件管理器做一遍 A。E：导入后进别的设置页再返回，转一下屏。
+- **预期**：A、B：打开 **外观** 的 **主题** 页，弹出和「导入主题文件」一样的确认框（预览、名字、作者、版本、许可）；取消什么都不留，导入后列表里有它，正在用的主题不变。C：先问「您想导入这个主题吗？」，取消不留，导入后在列表里。D：应用没开着、停在别的页都一样。E：不再问。
+- **JVM**：`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`（哪些地址和类型会列出应用，哪些不列）、`OpenedLooksUatTest.aThemePackIsShownAndComesInOnlyByTheUsersTap`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`、`OpenedLooksUatTest.aLayoutStartsTheAppAndOneOpensOverAnotherPage`。
+- **设备**：手工，安卓 10 和 17 各一遍；再从 Chrome 的下载、QQ、微信里点一遍，看列不列出幽默输入法。
+
+### ST-536 [P1] 在别的应用里点布局文件，用幽默输入法打开：到布局页先问
+- **前提**：同 ST-535；`web/theme-maker/examples/layouts/azerty.layout` 和它不带扩展名的副本。
+- **操作**：点 `.layout`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。没有扩展名的照 ST-535 的 B 打开。
+- **预期**：打开 **外观** 的 **布局** 页，弹出「导入布局文件」一样的确认框（预览、能用在哪、要注意的地方）；取消什么都不留，导入后在列表里，照旧问要不要现在就用。
+- **JVM**：`OpenedLooksUatTest.aLayoutIsAskedAboutOnItsTab`、`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`。
+- **设备**：手工，同 ST-535；Chrome 从网页布局编辑器下载的，看存下来的名字还是不是 `.layout`。
+
+### ST-537 [P1] 打开的文件不对、打不开、连着打开两个
+- **前提**：同 ST-535。
+- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局。
+- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上。都不闪退。
+- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`；设备上手工看一遍 D。
 
 ### ST-561 [P2] 带单个按键声音的主题导入 0.7.3：照常能用，只是没有单个按键的声音
 - **前提**：装 0.7.3 正式包和它的文字包，设为当前键盘；「下载」里有 `uat/tools/key_sounds_theme.py` 做的 `uat-key-sounds.theme`；按键音 **启用**，按键音音色 **跟随主题**。

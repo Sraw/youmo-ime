@@ -29,6 +29,7 @@
     <string name="whether_import_dict">您想导入这个词库吗？</string>
     <string name="opened_file_not_importable">不是能导入的文件</string>
     <string name="whether_import_pack">您想导入这个资源包吗？</string>
+    <string name="whether_import_theme">您想导入这个主题吗？</string>
     <string name="loading">加载中</string>
     <string name="clipboard_listening">记录剪贴板历史</string>
     <string name="clipboard_limit">剪贴板历史记录上限</string>
@@ -1591,6 +1592,7 @@
     </plurals>
     <string name="clipboard_split_commit">上屏</string>
     <string name="clipboard_split_reset">重选</string>
+    <string name="clipboard_split_copy">复制</string>
     <string name="clipboard_split_cut">只切了前 %d 字</string>
     <string name="swipe_shortcut_up_symbol_down">上滑快捷键，下滑符号</string>
     <string name="swipe_symbol_up_shortcut_down">上滑符号，下滑快捷键</string>

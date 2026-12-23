@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
 import android.view.LayoutInflater
@@ -50,6 +51,8 @@ class ThemeListFragment : Fragment() {
 
     private lateinit var themeListAdapter: ThemeListAdapter
 
+    private var asking: AlertDialog? = null
+
     private var followSystemDayNightTheme by ThemeManager.prefs.followSystemDayNightTheme
 
     // its name and whether a pack, which may share a name with an older theme: kept with the page, which may be recreated meanwhile
@@ -68,50 +71,7 @@ class ThemeListFragment : Fragment() {
 
         importLauncher =
             registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-                if (uri == null) return@registerForActivityResult
-                val ctx = requireContext()
-                val cr = ctx.contentResolver
-                lifecycleScope.withLoadingDialog(ctx) {
-                    // .theme has no MIME type, so the picker shows every file: the name decides (none: refused); other IMEs' skins are converted
-                    val name = cr.queryFileName(uri)
-                    val skin = ThemeFileName.isSkinFile(name)
-                    if (!skin && !ThemeFileName.isThemeFile(name)) {
-                        ctx.importErrorDialog(R.string.exception_theme_filename, name ?: ctx.getString(R.string.theme_file_unnamed))
-                        return@withLoadingDialog
-                    }
-                    try {
-                        // read here, where it is changed, not on the importing thread
-                        val themes = ThemeManager.getAllThemes()
-                        val opened = ThemeFilesManager.opening {
-                            // not over the start's pack listing (ThemeLayoutsToList.atStart): it would see the pack replaced under it
-                            ThemeLayoutsToList.awaitStart()
-                            val inputStream = cr.openInputStreamOrThrow(uri)
-                            if (skin) {
-                                ThemeFilesManager.openSkin(inputStream, name!!, themes).getOrThrow()
-                            } else {
-                                ThemeFilesManager.openTheme(inputStream, themes).getOrThrow()
-                            }
-                        }
-                        // a theme 4.0 pack: shown, taken only if the user does
-                        if (opened is ThemeFilesManager.Opened.Pack) {
-                            confirmPack(opened)
-                            return@withLoadingDialog
-                        }
-                        val (newCreated, theme, migrated) = (opened as ThemeFilesManager.Opened.Json).imported
-                        // reimported under its name: new files under old names, the keyboard redrawn if in use
-                        ThemeManager.filesChanged(theme.name) { ThemeManager.refreshThemes() }
-                        if (newCreated) {
-                            themeListAdapter.prependTheme(theme)
-                        } else {
-                            themeListAdapter.replaceTheme(theme)
-                        }
-                        importedNotice(ctx, migrated, opened.imported.renamedFrom, theme.name)?.let { (text, length) -> ctx.toast(text, length) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        ctx.importErrorDialog(e)
-                    }
-                }
+                if (uri != null) importTheme(uri)
             }
         exportLauncher =
             registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -137,6 +97,91 @@ class ThemeListFragment : Fragment() {
                     }
                 }
             }
+    }
+
+    /** [fromOutside]: opened from another app, which has said what it is (OpenedFile) and imports nothing unasked. */
+    private fun importTheme(uri: Uri, fromOutside: Boolean = false) {
+        val ctx = requireContext()
+        val cr = ctx.contentResolver
+        lifecycleScope.withLoadingDialog(ctx) {
+            // .theme has no MIME type, so the picker shows every file: the name decides (none: refused); other IMEs' skins are converted
+            val name = if (fromOutside) null else cr.queryFileName(uri)
+            val skin = ThemeFileName.isSkinFile(name)
+            if (!fromOutside && !skin && !ThemeFileName.isThemeFile(name)) {
+                ctx.importErrorDialog(R.string.exception_theme_filename, name ?: ctx.getString(R.string.theme_file_unnamed))
+                return@withLoadingDialog
+            }
+            try {
+                // read here, where it is changed, not on the importing thread
+                val themes = ThemeManager.getAllThemes()
+                val opened = ThemeFilesManager.opening {
+                    // not over the start's pack listing (ThemeLayoutsToList.atStart): it would see the pack replaced under it
+                    ThemeLayoutsToList.awaitStart()
+                    val inputStream = cr.openInputStreamOrThrow(uri)
+                    if (skin) {
+                        ThemeFilesManager.openSkin(inputStream, name!!, themes).getOrThrow()
+                    } else {
+                        ThemeFilesManager.openTheme(inputStream, themes, asks = fromOutside).getOrThrow()
+                    }
+                }
+                when (opened) {
+                    // a theme 4.0 pack: shown, taken only if the user does
+                    is ThemeFilesManager.Opened.Pack -> confirmPack(opened)
+                    is ThemeFilesManager.Opened.Unasked -> confirmJson(ctx, opened)
+                    is ThemeFilesManager.Opened.Json -> listImported(ctx, opened.imported)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ctx.importErrorDialog(e)
+            }
+        }
+    }
+
+    private fun confirmJson(ctx: Context, theme: ThemeFilesManager.Opened.Unasked) {
+        var taken = false
+        asking = AlertDialog.Builder(ctx)
+            .setTitle(R.string.theme)
+            .setMessage(R.string.whether_import_theme)
+            .setPositiveButton(R.string.theme_pack_import) { _, _ ->
+                taken = true
+                lifecycleScope.withLoadingDialog(ctx) {
+                    try {
+                        listImported(ctx, withContext(Dispatchers.IO) { theme.commit().getOrThrow() })
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                        ctx.importErrorDialog(e)
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setOnDismissListener { if (!taken) lifecycleScope.launch(Dispatchers.IO) { theme.discard() } }
+            .show()
+    }
+
+    private fun listImported(ctx: Context, imported: ThemeFilesManager.Imported) {
+        val (newCreated, theme, migrated) = imported
+        // reimported under its name: new files under old names, the keyboard redrawn if in use
+        ThemeManager.filesChanged(theme.name) { ThemeManager.refreshThemes() }
+        if (newCreated) {
+            themeListAdapter.prependTheme(theme)
+        } else {
+            themeListAdapter.replaceTheme(theme)
+        }
+        importedNotice(ctx, migrated, imported.renamedFrom, theme.name)?.let { (text, length) -> ctx.toast(text, length) }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        (parentFragment as? ThemeFragment)?.takeOpened(layout = false)?.let { importTheme(it, fromOutside = true) }
+    }
+
+    override fun onDestroyView() {
+        // not over the page that comes after, a second file opened meanwhile
+        asking?.dismiss()
+        asking = null
+        super.onDestroyView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -237,7 +282,7 @@ class ThemeListFragment : Fragment() {
                 isChecked = !pack.fromSkin
             }
         }
-        ThemePackDialogs.builder(ctx, title, ThemePackDialogs.confirmText(ctx, pack), pack.staged.preview, withLayouts)
+        asking = ThemePackDialogs.builder(ctx, title, ThemePackDialogs.confirmText(ctx, pack), pack.staged.preview, withLayouts)
             .setPositiveButton(R.string.theme_pack_import) { _, _ ->
                 taken = true
                 val listLayouts = withLayouts?.isChecked == true
