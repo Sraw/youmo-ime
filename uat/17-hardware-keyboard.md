@@ -964,3 +964,103 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 输入法 → 拼音 **›**，「辅助码」选「导入的码表」，点下面的「导入」选这个文件；在记事本里打 `ni`，按 `` ` `` 再打「你」的码。再导入照片。
 - **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说不是 UTF-8 文本文件，原来的码表还在用。
 - **Rust**：youmo-desk 的 `manage::tests::an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with`。
+
+## macOS
+
+用本机编出的包（`mac/tools/build.sh`）。**自测**写的是 `mac/tools/build.sh self <文字包>` 里的名字：真的引擎和文字包，框是假的，不装输入法。真的程序里要在虚拟机里装好再看，还没跑过。
+
+### HK-M01 [P0] macOS：打拼音，编码带下划线，候选在光标旁，空格上屏
+- **前提**：备忘录、Safari 网页的文本框。
+- **操作**：打 nihao，看一眼，按空格；打 jintiantianqizhenbucuo 空格；打 ni 逗号；打 ni 按 Esc；打 nihao 按退格；接着按 ⌘C。
+- **预期**：编码「ni hao」有下划线，候选窗贴着它；上屏「你好」「今天天气真不错」「你，」；Esc 什么也不留；⌘C 归程序，编码先以字母 `niha`（没有空格）上屏。每个键换一个新的控制器也一样。
+- **自测**：`types`。
+
+### HK-M02 [P0] macOS：密码框里打的是字母，没有候选，不给引擎，也不学
+- **前提**：Safari 网页的密码框；系统要密码的窗口（SecurityAgent）。
+- **操作**：打 yishi3 几遍；关掉密码框以后回到普通框打 nihao 空格。
+- **预期**：框里是打的字母，没有候选窗；学习文件一个字节没变；回到普通框照常打中文。先看清当时的输入法是幽默，系统自己换成 ABC 的不算。
+- **自测**：`password`、`asking`。
+
+### HK-M03 [P0] macOS：引擎卡住、出错时一个字母也不丢
+- **前提**：开发版。
+- **操作**：打 ni 时让引擎停 5 秒，接着打 hao 空格，等它回来再打 nihao 空格；打 ni 时让引擎线程出错，接着打 hao 空格，再打 nihao 空格。
+- **预期**：卡住时第一个键最多等 0.15 秒，后面的不等；字母全在框里，引擎回来以后也不再补打；之后照常打中文。引擎开了不到一分钟就出错的，自己再起一次；开了一分钟以上的，整个输入法 1 秒内退出，由系统再开。
+- **自测**：`stall`、`crash`、`crash-early`、`exit`。
+
+### HK-M04 [P0] macOS：单按 Shift 切中英，光标旁说一下
+- **前提**：备忘录。
+- **操作**：打 nihao 空格；按一下 Shift；打 nihao 空格；再按一下 Shift；打 nihao 空格；按住 Shift 打 a，放开，再打 nihao 空格。
+- **预期**：「你好」；光标旁闪一下「英」，字母直接上屏；闪一下「中」，约 1.5 秒后自己消失，又是「你好」；带字母的 Shift 不切换。
+- **自测**：`shift`。
+
+### HK-M05 [P1] macOS：打到一半点别处，留下的是字母
+- **前提**：备忘录，两个窗口。
+- **操作**：打 nihao，点编码以外的地方；再打 nihao，点另一个窗口。
+- **预期**：编码以字母 `nihao` 留在原来的框里，没有空格，只有一份；候选窗收起。
+- **自测**：外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
+
+### HK-M06 [P0] macOS：法文、德文、Dvorak 键盘按布局打
+- **前提**：系统里加上这几种键盘。
+- **操作**：每种各打一句拼音、ni 逗号；按反斜杠位置的 Ctrl+Shift+\；按写着 F 的键的 Ctrl+Shift+F，打 guojia 空格，再按一次换回来；打 ni 按 ⌘C；法文键盘打 ni 后按 Shift+é。
+- **预期**：字母按键上写的来，和美式一样上屏；快速输入按位置、简繁按字母；⌘C 归程序；Shift+é（2）选第二个。
+- **自测**：`layouts`。
+
+### HK-M07 [P0] macOS：终端里照常打，不学，标点半角
+- **前提**：终端、iTerm2；再开着终端的「安全键盘输入」来一遍。
+- **操作**：打 yishi 选几遍，打 ni 逗号。
+- **预期**：能打中文，标点是「,」；学习文件一个字节没变。
+- **自测**：`terminal`；标点是 youmo-desk 的 `tests::a_terminals_marks_are_half_width_and_another_programs_are_not`。
+
+### HK-M08 [P0] macOS：选过的字往前挪，重开输入法也在
+- **前提**：备忘录。
+- **操作**：打 yishi 选第三个，再打 yishi 选同一个，共六遍；打 yishi 空格；结束输入法再打 yishi 空格。
+- **预期**：两次都是选过的那个字。
+- **自测**：`learns`。
+
+### HK-M09 [P0] macOS：别的程序开着安全输入、认不出的程序里：能打，不学
+- **前提**：后台的 Safari 停在密码框；一个没有标识的程序。
+- **操作**：在备忘录和那个程序里各打 yishi 选几遍。
+- **预期**：照常上屏中文；学习文件一个字节没变。
+- **自测**：`secure-behind`、`unknown`。
+
+### HK-M10 [P1] macOS：双拼、五笔 86 和 98、仓颉
+- **前提**：设置文件依次写 `{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Ziranma"}`、`engine-wubi`（再加 `"WubiVersion": "98"`）、`engine-cangjie`。
+- **操作**：nihk 空格；ggll；ggll 空格；onf 空格。
+- **预期**：「你好」；86 的 ggll 直接上屏「一」；98 按空格上屏「一」；「你」。改了设置文件，切回来就生效。
+- **自测**：`methods`。
+
+### HK-M11 [P1] macOS：` 进出辅码
+- **前提**：设置文件里 `"AuxCode": "Ziranma"`。
+- **操作**：打 zhen，按 `` ` ``，打 jv，空格。
+- **预期**：「镇」。
+- **自测**：`methods`。
+
+### HK-M12 [P1] macOS：快捷键：换输入法、中英文标点、简繁、全角半角
+- **前提**：开着拼音、五笔、英文。
+- **操作**：打 ni 按 Ctrl+Shift+' 打 ggll，再按两次；Ctrl+. 后打逗号；Ctrl+Shift+F 后打 guojia 空格；Shift+空格 后打 1；各再按一次。
+- **预期**：ni 先以字母上屏，依次是五笔、英文、拼音，光标旁说名字；「,」和「，」；「國家」和「国家」；「１」和「1」。
+- **自测**：`shortcuts`。
+
+### HK-M13 [P1] macOS：Ctrl+Shift+U、Ctrl+Shift+\、Shift+Delete
+- **前提**：备忘录。
+- **操作**：Ctrl+Shift+U 打 4f60 空格；Ctrl+Shift+\ 打 s，Esc；打 ni 按 Shift+Delete，Esc，再按一次。
+- **预期**：「你」；快速输入打开，Esc 什么也不上屏；忘掉候选时编码还在，没在打字时那个键归程序。
+- **自测**：`shortcuts`。
+
+### HK-M14 [P1] macOS：[ ] 不翻页，= - 翻页
+- **前提**：备忘录，设置没动过。
+- **操作**：打 ni] 空格；ni[ 空格；ni= 再按 1。
+- **预期**：「你】」「你【」；= 换到下一页。
+- **自测**：`brackets`。
+
+### HK-M15 [P1] macOS：光标前的字帮着排候选
+- **前提**：备忘录。
+- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；在密码框、终端里再打。
+- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次，密码框和终端里一次也不读。
+- **自测**：`before`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`。
+
+### HK-M16 [P0] macOS：引擎开不起来：说为什么，字母照常打，菜单里能重试
+- **前提**：数据文件夹换成别的用户的；data.lock 换成一个文件夹；另一个引擎占着；各来一次。
+- **操作**：打 nihao；点菜单栏的输入法菜单。
+- **预期**：字母一个不少；第一次打字时光标旁说原因和怎么办，最多 8 秒，只说一次；菜单里是原因和「重试」，点了输入法自己重开。
+- **自测**：`crash-early`；外壳的 `testAnEngineThatEndedIsToldOfOnceAndTheMenuHasWhatStartsItAgain`；youmo-desk-socket 的 `a_shells_process_whose_engine_cannot_start_is_told_why_and_lives_on_until_it_is_replaced`。

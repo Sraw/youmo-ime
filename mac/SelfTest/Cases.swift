@@ -7,10 +7,42 @@ struct Case {
     let run: (Child) -> Void
 }
 
-private let delete: UInt16 = 51, escape: UInt16 = 53
-private let space: UInt16 = 49
+private let delete: UInt16 = 51, escape: UInt16 = 53, quote: UInt16 = 39
+private let backslash: UInt16 = 42, forward: UInt16 = 117, space: UInt16 = 49
 
 private func pinyin(_ more: String = "") -> String { #"{"input_methods": ["engine-pinyin", "keyboard-us"]\#(more)}"# }
+
+// a candidate of yishi picked as somebody would who wants it, wherever it is by then
+private func teach(_ c: Child) -> String {
+    c.hands.type("yishi")
+    let word = c.candidates().dropFirst(2).first ?? "?"
+    for _ in 0 ..< 6 {
+        guard let at = c.candidates().firstIndex(of: word) else { break }
+        c.hands.type("\(at + 1)")
+        c.hands.type("yishi")
+    }
+    c.hands.tap(escape)
+    c.wait(4)
+    return word
+}
+
+/// The strings [teach] types, in a field that must not teach; what is learned must be as it was.
+private func teachesNothing(_ name: String, _ into: @escaping (Child) -> Void, types: Bool) -> Case {
+    Case(name: name) { c in
+        c.up()
+        _ = c.put("nihao ")
+        c.wait(4)
+        let before = c.learned()
+        check(!before.isEmpty, "something is kept")
+        into(c)
+        let put = c.put("yishi3")
+        check(types == (put != "yishi3"), "typed \(put)")
+        // with no candidates the same keys
+        if types { _ = teach(c) } else { for _ in 0 ..< 6 { c.hands.type("yishi1") }; c.wait(4) }
+        let after = c.learned()
+        check(after == before, "nothing learned: \(before.filter { after[$0.key] != $0.value }.keys.sorted())")
+    }
+}
 
 let cases: [Case] = [
     Case(name: "import") { c in
@@ -114,5 +146,145 @@ let cases: [Case] = [
         equal(c.put("nihao "), "你好", "中 again")
         equal(c.put { c.hands.type("A") ; c.hands.tap(36) }, "A", "a Shift with a letter is no tap")
         equal(c.put("nihao "), "你好", "still 中")
+    },
+
+    // M2
+    Case(name: "methods") { c in
+        c.settings(#"{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Ziranma"}"#)
+        c.up()
+        equal(c.put("nihk "), "你好", "双拼")
+        c.settings(#"{"input_methods": ["engine-wubi", "keyboard-us"]}"#)
+        equal(c.put("ggll"), "一", "五笔 86")
+        c.settings(#"{"input_methods": ["engine-wubi", "keyboard-us"], "WubiVersion": "98"}"#)
+        equal(c.put("ggll "), "一", "五笔 98")
+        c.settings(#"{"input_methods": ["engine-cangjie", "keyboard-us"]}"#)
+        equal(c.put("onf "), "你", "仓颉")
+        c.settings(pinyin(#", "AuxCode": "Ziranma""#))
+        equal(c.put("zhen`jv "), "镇", "辅码")
+        let menu = YoumoController().menu()!
+        check(menu.items.contains { $0.title.hasPrefix("设置") }, "the menu: \(menu.items.map(\.title))")
+    },
+    Case(name: "learns") { c in
+        // the program that ranks it is another process
+        c.field.program = "com.apple.Notes"
+        c.up()
+        let was = c.learned(), first = c.put("yishi ")
+        let word = teach(c)
+        check(word != first && word.count == 2, "taught \(word), not \(first)")
+        check(c.learned() != was, "kept")
+        equal(c.put("yishi "), word, "it is first")
+        c.wait(4)
+        // a copy, as this engine has the folder
+        let again = c.copied()
+        defer { try? FileManager.default.removeItem(at: again) }
+        let other = Process(), out = Pipe()
+        other.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+        other.arguments = ["--child", "first", again.path, arguments[3]]
+        other.standardOutput = out
+        try! other.run()
+        let lines = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        check(lines.contains("first \(word)\n"), "after a new start: \(lines.split(separator: "\n"))")
+    },
+    Case(name: "first", ends: { _, _, _ in true }) { c in
+        c.up()
+        say("first \(c.put("yishi "))")
+    },
+    teachesNothing("password", { $0.around.held = .front }, types: false),
+    teachesNothing("secure-behind", { $0.around.held = .behind }, types: true),
+    teachesNothing("terminal", { $0.field.program = "com.apple.Terminal" }, types: true),
+    teachesNothing("unknown", { $0.field.program = nil }, types: true),
+    teachesNothing("asking", { $0.field.program = "com.apple.SecurityAgent" }, types: false),
+    Case(name: "shortcuts") { c in
+        c.settings(#"{"input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"]}"#)
+        c.up()
+        equal(c.put { c.hands.type("ni"); c.hands.tap(quote, [.control, .shift]) }, "ni", "Ctrl+Shift+' puts ni in")
+        check(c.window.shown, "and says which")
+        equal(c.put("ggll"), "一", "五笔")
+        c.hands.tap(quote, [.control, .shift])
+        equal(c.put("ni"), "ni", "英文")
+        c.hands.tap(quote, [.control, .shift])
+        equal(c.put("nihao "), "你好", "拼音")
+        c.hands.tap(47, .control)
+        equal(c.put(","), ",", "Ctrl+.: English marks")
+        c.hands.tap(47, .control)
+        equal(c.put(","), "，", "and Chinese ones")
+        c.hands.tap(3, [.control, .shift])
+        equal(c.put("guojia "), "國家", "Ctrl+Shift+F")
+        c.hands.tap(3, [.control, .shift])
+        equal(c.put("guojia "), "国家", "and back")
+        c.hands.tap(space, .shift)
+        equal(c.put("1"), "１", "Shift+Space: wide")
+        c.hands.tap(space, .shift)
+        equal(c.put("1"), "1", "narrow")
+        c.hands.tap(32, [.control, .shift])
+        equal(c.put("4f60 "), "你", "Ctrl+Shift+U")
+        c.hands.tap(backslash, [.control, .shift])
+        check(c.window.shown, "Ctrl+Shift+\\: quick input")
+        equal(c.put { c.hands.type("s"); c.hands.tap(escape) }, "", "which Esc leaves")
+        c.hands.type("ni")
+        c.hands.tap(forward, .shift)
+        equal(c.field.marked, "ni", "Shift+Delete forgets, and stays")
+        c.hands.tap(escape)
+        check(c.hands.tap(forward, .shift), "with nothing composed it is the program's")
+    },
+    Case(name: "layouts") { c in
+        c.up()
+        for (id, sentence) in [("French", "qiaozhuangwei"), ("German", "zhiyizhongyao"), ("Dvorak", "nihao"), ("DVORAK-QWERTYCMD", "nihao")] {
+            c.hands.layout = Layout("US")
+            let want = c.put(sentence + " ")
+            c.hands.layout = Layout(id)
+            equal(c.put(sentence + " "), want, "\(id): letters")
+            equal(c.put("ni,"), "你，", "\(id): a mark")
+            // by the place of the key, whatever is on it
+            c.hands.tap(backslash, [.control, .shift])
+            check(c.window.shown, "\(id): Ctrl+Shift+\\")
+            c.hands.tap(escape)
+            c.wait(0.1)
+            // F by its letter
+            let f = c.hands.layout.key(for: "f").0
+            c.hands.tap(f, [.control, .shift])
+            equal(c.put("guojia "), "國家", "\(id): Ctrl+Shift+F")
+            c.hands.tap(f, [.control, .shift])
+            let copy = c.hands.layout.key(for: "c").0
+            c.hands.type("ni")
+            equal(c.put { check(c.hands.tap(copy, .command), "\(id): ⌘C is the program's") }, "ni", "\(id): and ends what is composed")
+        }
+        // a French digit is typed with Shift, and picks
+        c.hands.layout = Layout("French")
+        let second = c.put { c.hands.type("ni"); c.hands.tap(19, .shift) }
+        check(second.count == 1 && second != "你", "French: Shift+é picks the second, \(second)")
+    },
+    Case(name: "brackets") { c in
+        c.up()
+        // a mark is composed until it is chosen
+        equal(c.put("ni] "), "你】", "] is no page")
+        equal(c.put("ni[ "), "你【", "nor [")
+        let first = c.put("ni1"), next = c.put { c.hands.type("ni="); c.hands.type("1") }
+        check(next != first && next.count == 1, "= is: \(first), \(next)")
+    },
+    Case(name: "before") { c in
+        c.up()
+        func after(_ text: String, _ code: String) -> String {
+            c.field.name += "+"
+            YoumoController().activateServer(c.field)
+            c.field.text = text
+            return c.put(code + " ")
+        }
+        for (text, code, alone, there) in [("他在银行取", "qian", "前", "钱"), ("她眼睛里都是", "lei", "类", "泪"), ("他很会打", "qiu", "求", "球")] {
+            equal(after("", code), alone, "\(code) alone")
+            equal(after(text, code), there, "after \(text)")
+        }
+        let far = String(repeating: "钱", count: 100)
+        equal(after(far, "qiu"), after(String(far.suffix(64)), "qiu"), "a long text as its end")
+        equal(c.field.read.map(\.length).max(), 64, "no more than 64")
+    },
+    Case(name: "latency") { c in
+        c.up()
+        let text = "jintiantianqizhenbucuo womenyiqiqugongyuanzoulu ranhouhuijiachifan mingtianhaiyaoshangban nihao xiexie zaijian "
+        for _ in 0 ..< 10 { _ = c.put(text) }
+        let all = c.hands.took.sorted()
+        func at(_ part: Double) -> String { String(format: "%.1f", all[min(all.count - 1, Int(Double(all.count) * part))]) }
+        say("latency of \(all.count) keys, the window laid out: median \(at(0.5)) ms, 99% \(at(0.99)) ms, most \(at(1)) ms")
+        check(all[all.count / 2] < 20, "a key is quick")
     },
 ]
