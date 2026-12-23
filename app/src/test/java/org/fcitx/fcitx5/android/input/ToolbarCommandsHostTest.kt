@@ -245,9 +245,10 @@ class ToolbarCommandsHostTest {
         swipeQ()
         assertEquals("Pinyin", reading())
         assertTrue(said(), s(R.string.candidate_reading_pinyin_said) in said())
+        val before = h.inputView
         h.service.postFcitxJob { setImOptions(InputMethodCatalog.PINYIN, mapOf(EngineSettings.CANDIDATE_READING to "Zhuyin")) }
-        host.synced()
-        h.idle()
+        // the keyboard is made anew for it: a swipe on the one before is lost
+        host.until("the keyboard made anew") { h.idle(); h.inputView !== before }
         swipeQ()
         assertEquals("Off", reading())
         swipeQ()
