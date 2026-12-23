@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.clipboardMenu
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.ui.main.MainActivity
@@ -43,7 +44,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowToast
 import java.io.File
 
@@ -339,10 +339,7 @@ class QuickPhraseKeyboardUatTest {
         h.idle()
     }
 
-    private fun menuTitles(): List<String> {
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        return (0 until menu.size()).map { menu.getItem(it).title.toString() }
-    }
+    private fun menuTitles(): List<String> = h.clipboardMenu()
 
     @Test
     @Uat("QU-18")

@@ -1716,7 +1716,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // Shift+Delete forgets the highlighted candidate: taken while one is highlighted, since the engine's
-        // answer comes too late for the key. Back closes a scroll column's menu, which takes no focus to hear it
+        // answer comes too late for the key. Back closes a scroll column's menu or a clipboard entry's, which take no focus to hear it
         val forgets = keyTaken.down(keyCode, repeat = event.repeatCount > 0) {
             keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.isShiftPressed && candidatesView?.forgetHighlighted() == true ||
                 keyCode == KeyEvent.KEYCODE_BACK && inputView?.dismissMenu() == true

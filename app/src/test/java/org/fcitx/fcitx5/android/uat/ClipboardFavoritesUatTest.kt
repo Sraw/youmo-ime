@@ -7,10 +7,15 @@ package org.fcitx.fcitx5.android.uat
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.os.PersistableBundle
+import android.view.KeyEvent
 import android.view.View
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.ListPopupWindow
 import android.widget.TextView
 import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.DefaultTaskExecutor
+import androidx.core.view.children
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.paging.PagingSource
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -21,6 +26,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.input.clipboardMenu
+import org.fcitx.fcitx5.android.input.clipboardPopup
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
@@ -38,9 +45,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /** The clipboard panel's 最近 and 收藏: a favourite a copy, each page its own. */
@@ -62,8 +69,7 @@ class ClipboardFavoritesUatTest {
     private fun menuItems(entry: View): List<String> {
         entry.performLongClick()
         h.idle()
-        val menu = ShadowPopupMenu.getLatestPopupMenu()
-        return (0 until menu.menu.size()).map { menu.menu.getItem(it).title.toString() }.also { menu.dismiss() }
+        return h.clipboardMenu().also { h.inputView.dismissMenu() }
     }
 
     private fun menu(entry: String, item: Int) {
@@ -534,5 +540,47 @@ class ClipboardFavoritesUatTest {
             "opened after: said" to { assertTrue(counted) },
             "and marked" to { assertTrue(told.getValue()) },
         )
+    }
+
+    @Test
+    @Uat("TB-422")
+    fun anEntrysMenuTakesNoFocusAndGoesByATouchOrBackWithThePanelKept() {
+        val reader = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AccessibilityManager::class.java))
+        reader.setEnabled(true)
+        reader.setTouchExplorationEnabled(true)
+        h.start()
+        h.copied("北京")
+        h.copied("公园")
+        h.clipboard("公园")
+        fun open(): ListPopupWindow {
+            // a screen reader's double tap and hold
+            assertTrue(h.entry("公园")!!.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
+            h.idle()
+            return h.clipboardPopup()!!
+        }
+        val touched = open()
+        assertFalse("the editor keeps the window focus", touched.isModal)
+        val list = touched.listView!!
+        list.measure(View.MeasureSpec.makeMeasureSpec(touched.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.AT_MOST))
+        list.layout(0, 0, list.measuredWidth, list.measuredHeight)
+        list.viewTreeObserver.dispatchOnPreDraw()
+        list.children.filterIsInstance<TextView>().forEach {
+            val needs = it.paint.measureText(it.text.toString()) + it.compoundPaddingLeft + it.compoundPaddingRight
+            assertTrue("${it.text} whole: $needs in ${it.width}", needs <= it.width + 1)
+        }
+        assertTrue("a screen reader is on its first row", list.getChildAt(0).isAccessibilityFocused)
+        h.press(h.entry("北京")!!)
+        h.release()
+        assertFalse("gone by a touch on the panel", touched.isShowing)
+        assertEquals("which pastes nothing", "", h.field.text.toString())
+        val back = open()
+        assertTrue("back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
+        h.idle()
+        assertFalse("gone by back", back.isShowing)
+        assertTrue("the panel kept", h.entry("公园") != null)
+        h.after(1000)
+        h.press(h.entry("北京")!!)
+        h.release()
+        assertEquals("the next touch is the panel's", "北京", h.field.text.toString())
     }
 }

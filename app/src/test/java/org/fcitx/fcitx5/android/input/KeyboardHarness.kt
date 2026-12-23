@@ -25,6 +25,7 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.widget.EditText
+import android.widget.ListPopupWindow
 import android.widget.PopupWindow
 import android.widget.TextView
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -42,6 +43,7 @@ import org.fcitx.fcitx5.android.comparesScreenshots
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.host.StatusEntry
+import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.core.FakeHostApi
@@ -730,7 +732,7 @@ class KeyboardHarness(
 
     /** Picked as a tap does, by title: the app adds every item with one id. */
     fun menuPick(title: String) {
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
+        val menu = if (clipboardPick(title)) return else ShadowPopupMenu.getLatestPopupMenu().menu
         val item = (0 until menu.size()).map(menu::getItem).firstOrNull { it.title.toString() == title }
             ?: error("no $title in ${(0 until menu.size()).map { menu.getItem(it).title }}")
         // a tap puts the menu away first: the notice it leads to is the popup up next
@@ -1047,4 +1049,21 @@ fun framesInTime(act: () -> Unit) {
     } finally {
         ShadowChoreographer.setPaused(was)
     }
+}
+
+/** The clipboard entry's menu up. */
+fun KeyboardHarness.clipboardPopup(): ListPopupWindow? = (inputView.windowManager.currentWindow as? ClipboardWindow)?.shownMenu
+
+/** Its rows, none where it is not up. */
+fun KeyboardHarness.clipboardMenu(): List<String> =
+    clipboardPopup()?.listView?.adapter?.let { a -> (0 until a.count).map { a.getItem(it).toString() } }.orEmpty()
+
+private fun KeyboardHarness.clipboardPick(title: String): Boolean {
+    val open = clipboardPopup() ?: return false
+    menuUp()
+    val titles = clipboardMenu()
+    check(open.performItemClick(titles.indexOf(title))) { "no $title in $titles" }
+    idle()
+    relayout()
+    return true
 }

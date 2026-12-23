@@ -26,6 +26,8 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.clipboardMenu
+import org.fcitx.fcitx5.android.input.clipboardPopup
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
@@ -38,10 +40,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** The clipboard panel's lock (a paste stays in the panel) and its search by letters over both pages. */
 @RunWith(RobolectricTestRunner::class)
@@ -274,8 +274,7 @@ class ClipboardSearchUatTest {
         entry.performLongClick()
         h.idle()
         h.menuUp()
-        val menu = ShadowPopupMenu.getLatestPopupMenu()
-        return (0 until menu.menu.size()).map { menu.menu.getItem(it).title.toString() }.also { menu.dismiss() }
+        return h.clipboardMenu().also { h.inputView.dismissMenu() }
     }
 
     private fun menu(entry: View, item: Int) {
@@ -446,11 +445,11 @@ class ClipboardSearchUatTest {
             result("公园").performLongClick()
             h.idle()
             h.menuUp()
-            val menu = ShadowPopupMenu.getLatestPopupMenu()
-            assertTrue("open", shadowOf(menu).isShowing)
+            val menu = h.clipboardPopup()!!
+            assertTrue("open", menu.isShowing)
             leave()
             h.idle()
-            return shadowOf(menu).isShowing
+            return menu.isShowing
         }
         val typed = openAfter { type("y") }
         found("still", listOf("公园"))
@@ -481,7 +480,7 @@ class ClipboardSearchUatTest {
         type("s")
         found("narrowed under it", listOf("公园散步"))
         h.advance(ViewConfiguration.getLongPressTimeout() + 100L)
-        assertNull("held on, no menu of the one now there", ShadowPopupMenu.getLatestPopupMenu())
+        assertNull("held on, no menu of the one now there", h.clipboardPopup())
         finger.up(h.at(chip))
         assertEquals("", h.field.text.toString())
         assertTrue("still searching", searching())

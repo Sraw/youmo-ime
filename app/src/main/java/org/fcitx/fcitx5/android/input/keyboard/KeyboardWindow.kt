@@ -410,8 +410,8 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         return keyboards[currentKeyboardName]?.columns?.dismissMenu() == true
     }
 
-    /** A touch going down where a scroll column's menu is up or just went: it only closes the menu. */
-    fun menuTakes(downTime: Long): Boolean = keyboards[currentKeyboardName]?.columns?.takes(downTime) == true
+    /** A scroll column's menu. */
+    override fun menuTakes(downTime: Long): Boolean = keyboards[currentKeyboardName]?.columns?.takes(downTime) == true
 
     fun switchLayout(to: String, remember: Boolean = true) {
         val lastSymbol = lastSymbolType

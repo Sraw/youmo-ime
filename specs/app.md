@@ -1335,7 +1335,7 @@ in a password. Touches: `BaseKeyboard.findTouchTarget` asks the columns first an
 alone, as its own target in the keyboard's per-finger dispatch (the keyboard intercepts as before: a child taking the
 finger would have the others cancelled); a second finger on a column does nothing and voids the first's tap (not its
 drag once the column has moved), one on a key types, a column's finger never glides. A press held `longPressDelay` without passing the touch slop or scrolling opens the item's menu, a non-focusable
-`ListPopupWindow` anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
+`ListPopupWindow` (`IconMenu`, a clipboard entry's too: a focusable one takes the editor's window focus, and a field that starts its input again on getting it back puts the panel away) anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
 each a TalkBack action too): the finger's moves and lift after it do nothing, an item is run by a tap, the item stays
 `activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays), a tap elsewhere on the
 keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). The board crate's `scroll_list_menu.rs` decides (ime-core's `ScrollListMenu` its values): the first has no 移到最前, an only

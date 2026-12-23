@@ -6,8 +6,10 @@ package org.fcitx.fcitx5.android.input.clipboard
 
 import android.content.Intent
 import android.view.View
+import android.widget.ListPopupWindow
 import android.widget.PopupMenu
 import androidx.annotation.Keep
+import androidx.annotation.VisibleForTesting
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
@@ -298,7 +300,15 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         searchFor(query.text)
     }
 
-    private fun closeMenus() = lists.values.forEach { it.adapter.closeMenu() }
+    private fun closeMenus() = lists.values.count { it.adapter.closeMenu() } > 0
+
+    /** An entry's menu. */
+    override fun dismissMenu(): Boolean = closeMenus()
+
+    override fun menuTakes(downTime: Long): Boolean = lists.values.count { it.adapter.menuTakes(downTime) } > 0
+
+    @VisibleForTesting
+    internal val shownMenu: ListPopupWindow? get() = lists.values.firstNotNullOfOrNull { it.adapter.popupMenu }
 
     private suspend fun readSearched(from: ClipboardPage, listening: Boolean): Searched {
         // no readings (the engine failed): Latin letters still match

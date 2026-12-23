@@ -4,11 +4,13 @@
  */
 package org.fcitx.fcitx5.android.input.clipboard
 
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
+import android.widget.ListPopupWindow
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
@@ -17,10 +19,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
+import org.fcitx.fcitx5.android.input.IconMenu
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
-import org.fcitx.fcitx5.android.utils.DeviceUtil
-import org.fcitx.fcitx5.android.utils.item
-import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.min
 
 abstract class ClipboardAdapter(
@@ -75,7 +75,10 @@ abstract class ClipboardAdapter(
         }
     }
 
-    private var popupMenu: PopupMenu? = null
+    @VisibleForTesting
+    internal var popupMenu: ListPopupWindow? = null
+        private set
+    private var menuClosed = 0L
 
     init {
         // 移到最前 is offered by place, and a card moved down by another's coming first keeps its contents: bound again
@@ -130,19 +133,9 @@ abstract class ClipboardAdapter(
         val ctx = view.context
         val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred != null)
         view.setOnLongClickListener {
-            val popup = PopupMenu(ctx, view)
-            val menu = popup.menu
-            val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
-            actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry, starred) } }
-            if (!DeviceUtil.isSamsungOneUI && !DeviceUtil.isFlyme) {
-                popup.setForceShowIcon(true)
-            }
-            popup.setOnDismissListener {
-                if (it === popupMenu) popupMenu = null
-            }
-            popupMenu?.dismiss()
-            popupMenu = popup
-            popup.show()
+            closeMenu()
+            val rows = actions.map { IconMenu.Row(ctx.getString(label(it)), icon(it)) }
+            popupMenu = IconMenu(view, rows) { act(actions[it], entry, starred) }.show { if (it === popupMenu) closed() }
             true
         }
         return readOut.map { action ->
@@ -155,10 +148,21 @@ abstract class ClipboardAdapter(
 
     fun getEntryAt(position: Int) = getItem(position)
 
-    fun closeMenu() {
-        popupMenu?.dismiss()
-        popupMenu = null
+    /** True where one was up. */
+    fun closeMenu(): Boolean {
+        val open = popupMenu ?: return false
+        closed()
+        open.dismiss()
+        return true
     }
+
+    private fun closed() {
+        popupMenu = null
+        menuClosed = SystemClock.uptimeMillis()
+    }
+
+    /** As a scroll column's: a touch gone down at [downTime] closes the menu, or closed it before it came here, and does nothing else. */
+    fun menuTakes(downTime: Long): Boolean = closeMenu() || downTime <= menuClosed
 
     abstract fun onPaste(entry: ClipboardEntry)
 
