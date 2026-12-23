@@ -86,8 +86,14 @@ fn kept(k: page::Kept) -> SchemeKept {
 /// changed.
 #[uniffi::export]
 pub fn scheme_in_use(user_dir: String, stored: String) -> SchemeInUse {
-    let s = page::in_use(&user_dir, &stored);
-    SchemeInUse { stored: s.stored, scheme: s.scheme, semicolon: s.semicolon, missing: s.missing, notice: s.notice }
+    let of = |s: page::InUse| SchemeInUse {
+        stored: s.stored,
+        scheme: s.scheme,
+        semicolon: s.semicolon,
+        missing: s.missing,
+        notice: s.notice,
+    };
+    crate::panics::calm(|| of(page::in_use("", "")), || of(page::in_use(&user_dir, &stored)))
 }
 
 #[uniffi::export]
@@ -161,5 +167,7 @@ pub fn scheme_file_name(user_dir: String, id: String) -> String {
 /// A layout's `{sp-hint:q}` by its name, for the scheme typed with: the boards' texts take them.
 #[uniffi::export]
 pub fn scheme_key_hints(scheme: String) -> HashMap<String, String> {
-    page::board_name(&scheme).map_or_else(HashMap::new, |s| page::key_hints(s).into_iter().collect())
+    crate::panics::calm(HashMap::new, || {
+        page::board_name(&scheme).map_or_else(HashMap::new, |s| page::key_hints(s).into_iter().collect())
+    })
 }

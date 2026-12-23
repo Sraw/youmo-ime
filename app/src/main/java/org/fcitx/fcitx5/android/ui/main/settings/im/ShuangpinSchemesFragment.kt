@@ -40,6 +40,8 @@ import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
+import org.fcitx.fcitx5.android.ui.main.settings.search.SearchAnchors
+import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.ui.main.settings.showingFileErrors
 import org.fcitx.fcitx5.android.utils.lazyRoute
@@ -49,7 +51,7 @@ import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
 
 /** 我的双拼方案: every scheme with its keys; the user's own are added, renamed, edited, shared and deleted here. */
-class ShuangpinSchemesFragment : KeyCapsPageFragment() {
+class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private val viewModel: MainViewModel by activityViewModels()
     private val route by lazyRoute<SettingsRoute.ShuangpinSchemes>()
@@ -115,10 +117,16 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment() {
             content.removeAllViews()
             content.addView(MaterialButton(ctx).apply {
                 setText(R.string.scheme_add)
+                tag = ADD
                 setOnClickListener { add() }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             read.forEach { (row, map) -> content.addView(card(ctx, row, map)) }
+            SearchHighlight.ready(this@ShuangpinSchemesFragment)
         }
+    }
+
+    override fun reveal(id: String, found: (View) -> Unit) {
+        content.findViewWithTag<View>(id)?.let(found)
     }
 
     private fun card(ctx: Context, row: RustSchemes.Row, map: RustSchemes.KeyMap?): View = LinearLayout(ctx).apply {
@@ -403,6 +411,8 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment() {
         // scheme_file::MOST_BYTES
         private const val MOST_BYTES = 64 shl 10
 
-        override fun searchEntries(context: Context) = emptyList<PageEntry>()
+        private const val ADD = SearchHighlight.VIEW + "ShuangpinSchemes/add"
+
+        override fun searchEntries(context: Context) = listOf(PageEntry(context.getString(R.string.scheme_add), ADD))
     }
 }

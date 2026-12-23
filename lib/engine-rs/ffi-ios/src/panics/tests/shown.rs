@@ -13,6 +13,7 @@ use crate::nine_letters_door::*;
 use crate::panels_door::*;
 use crate::pet_door::*;
 use crate::scene::*;
+use crate::scheme_door::*;
 use crate::settings_door::*;
 use crate::sizes_door::*;
 use crate::sticky_door::*;
@@ -220,6 +221,8 @@ fn of_the_choices(home: &str) -> Vec<Door> {
             Box::new(|| assert!(letter_keys(text("EnglishNine"), text(""), text("Off"), text("")).is_none())),
         ),
         ("board_choices", Box::new(|| assert!(board_choices(text("engine-pinyin"), text("")).is_empty()))),
+        ("scheme_in_use", Box::new(|| assert_eq!(scheme_in_use(text(""), text("Sogou")).scheme, "XIAOHE"))),
+        ("scheme_key_hints", Box::new(|| assert!(scheme_key_hints(text("Xiaohe")).is_empty()))),
         ("nine_spells", Box::new(|| assert!(!nine_spells(text(""), true, false, false)))),
         ("setting_keys", Box::new(|| assert!(setting_keys(false).is_empty()))),
         ("engine_options", Box::new(|| assert!(engine_options(HashMap::new()).is_empty()))),

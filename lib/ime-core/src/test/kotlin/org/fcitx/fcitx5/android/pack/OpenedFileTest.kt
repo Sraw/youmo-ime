@@ -62,7 +62,7 @@ class OpenedFileTest {
     )
 
     @Test
-    @Uat("ST-535", "ST-536", "ST-537")
+    @Uat("ST-535", "ST-536", "ST-537", "SP-125")
     fun aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames() {
         fun text(t: String, name: String? = null) = of(t.toByteArray(), name)
         assertRows(

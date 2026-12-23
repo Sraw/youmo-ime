@@ -33,7 +33,7 @@ fn baidu() -> String {
 fn reads_alike(a: &ShuangpinScheme, b: &ShuangpinScheme) {
     for fuzzy in [&[][..], &Fuzzy::ALL[..]] {
         let [x, y] = [a, b].map(|s| ShuangpinSegmenter::new(s, fuzzy, true, true));
-        let keys: Vec<u16> = (b'a'..=b'z').chain([b';']).map(u16::from).collect();
+        let keys: Vec<u16> = (b'a'..=b'z').chain(*b";").map(u16::from).collect();
         for &p in &keys {
             for &q in &keys {
                 let edges = |s: &ShuangpinSegmenter| {
@@ -82,6 +82,7 @@ fn the_text_ids_are_made_of_never_changes() {
     );
 }
 
+// @Uat("SP-114")
 #[test]
 fn the_other_programs_files_read() {
     let r = read_text(&baidu());
