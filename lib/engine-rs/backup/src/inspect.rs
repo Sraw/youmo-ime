@@ -44,6 +44,8 @@ pub enum Platform {
     Ios,
     Ohos,
     Windows,
+    Mac,
+    Linux,
 }
 
 impl Platform {
@@ -53,6 +55,8 @@ impl Platform {
             Platform::Ios => "ios",
             Platform::Ohos => "ohos",
             Platform::Windows => "windows",
+            Platform::Mac => "macos",
+            Platform::Linux => "linux",
         }
     }
 }

@@ -94,11 +94,11 @@ struct Work<'a> {
 
 impl<'a> Work<'a> {
     fn new(system: &'a dyn System, setup: Setup, note: &mut Note) -> Result<Work<'a>, String> {
-        let Setup { data, app, checker } = setup;
+        let Setup { computer, data, app, checker } = setup;
         if let Err(e) = std::fs::create_dir_all(&data).map_err(|e| e.to_string()).and_then(|()| system.shut(&data)) {
             note(format!("not all of the folder is kept from programs of low integrity: {e}"));
         }
-        let mut home = Home::new(&data, &app, checker).map_err(|e| format!("{}: {e}", data.display()))?;
+        let mut home = Home::new(computer, &data, &app, checker).map_err(|e| format!("{}: {e}", data.display()))?;
         if let Ok(ahead) = home.pack() {
             std::thread::spawn(move || fetch(&ahead));
         }
@@ -214,6 +214,19 @@ impl<'a> Work<'a> {
 
     // What the settings program asks. False: the engine there was is gone for good, and this process with it.
     fn asked(&mut self, ask: &Json, reply: &Sender<Answered>, note: &mut Note) -> Result<bool, String> {
+        // of this process, whatever engine it has: a settings program of another version speaks of nothing else with it
+        match ask["do"].as_str() {
+            Some("hello") => {
+                let _ = reply.send(Answered::Now(json!({"version": APP_VERSION})));
+                return Ok(true);
+            }
+            Some("leave") => {
+                self.replaced.get_or_insert_with(Instant::now);
+                let _ = reply.send(Answered::Now(json!({})));
+                return Ok(true);
+            }
+            _ => {}
+        }
         let there = self.desk.is_some();
         if self.checking.is_some() && ask["do"].as_str().is_some_and(|what| OPENS.contains(&what)) {
             let _ = reply.send(Answered::Now(json!({"error": "busy"})));
@@ -426,8 +439,8 @@ pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Resu
                 // a terminal's: English offers no words there, and nothing typed there is learned, as nothing is
                 // where the file is not told
                 match (&mut work.desk, system.program(process)) {
-                    (Some(desk), Ok(file)) => desk.told_program(connection, &file),
-                    (None, Ok(file)) => work.blank.told_program(connection, &file),
+                    (Some(desk), Ok(program)) => desk.told_program(connection, program),
+                    (None, Ok(program)) => work.blank.told_program(connection, program),
                     (_, Err(e)) => note(format!("{connection} is of a program not known: {e}")),
                 }
             }

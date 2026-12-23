@@ -1,6 +1,7 @@
 use super::*;
 use crate::home::COMMON_WORDS;
 use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
+use crate::system::Computer;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
@@ -20,7 +21,7 @@ impl Engine {
     }
 
     fn with(root: &Path, free: fn(&Path) -> Option<u64>) -> Engine {
-        let home = Home::new(root, &root.join("app"), checker()).unwrap();
+        let home = Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap();
         let about = About { version: "0.8.0".into(), notes: false, which: Shortcuts::Shift, free };
         let mut e = Engine { home, desk: None, manager: Manager::new(about) };
         let Engine { home, desk, manager } = &mut e;

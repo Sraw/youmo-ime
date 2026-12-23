@@ -298,7 +298,8 @@ fn run(args: &[String]) -> Res<()> {
             Ok(std::io::stdout().write_all(lines.as_bytes())?)
         }
         ["again", platform, backup, dir, out] => {
-            let platforms = [Platform::Android, Platform::Ios, Platform::Ohos, Platform::Windows];
+            let platforms =
+                [Platform::Android, Platform::Ios, Platform::Ohos, Platform::Windows, Platform::Mac, Platform::Linux];
             let platform =
                 platforms.into_iter().find(|p| p.name() == platform).ok_or("android, ios, ohos or windows")?;
             again(platform, Path::new(backup), &PathBuf::from(dir), Path::new(out))

@@ -1,8 +1,10 @@
 use super::*;
 use crate::home::tests::{checker, pack};
+use crate::system::Computer;
 use crate::system::Front;
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
+use youmo_wire::message::Program;
 
 struct Machine;
 
@@ -13,8 +15,8 @@ impl System for Machine {
     fn front(&self) -> Front {
         Front::Whoever
     }
-    fn program(&self, _: u32) -> Result<String, String> {
-        Ok("notes".into())
+    fn program(&self, _: u32) -> Result<Program, String> {
+        Ok(Program::Ordinary)
     }
     fn dark(&self) -> bool {
         false
@@ -31,7 +33,7 @@ impl System for Machine {
 }
 
 fn setup(data: &Path) -> Setup {
-    Setup { data: data.to_owned(), app: PathBuf::new(), checker: checker() }
+    Setup { computer: Computer::Windows, data: data.to_owned(), app: PathBuf::new(), checker: checker() }
 }
 
 fn said(answered: Answered) -> Json {
@@ -91,4 +93,28 @@ fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
     let (reply, _answer) = channel();
     work.asked(&json!({"do": "theme.import", "token": "gone"}), &reply, &mut |_| {}).unwrap();
     assert_eq!(work.look.paper, 0);
+}
+
+#[test]
+fn a_settings_program_hears_the_version_and_sends_an_engine_away_what_was_learned_written() {
+    let data = scratch("engine-leaves");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    // before there is any pack, and with one
+    assert_eq!(ask(json!({"do": "hello"})), json!({"version": APP_VERSION}));
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    assert_eq!(ask(json!({"do": "hello"})), json!({"version": APP_VERSION}));
+    assert!(!serving.is_finished());
+    ask(json!({"do": "leave"}));
+    // `to` still stands: it ends for having been asked
+    assert_eq!(serving.join().unwrap(), Ok(()));
 }

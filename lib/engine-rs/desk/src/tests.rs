@@ -41,7 +41,7 @@ fn settings(json: &str) -> Settings {
 }
 
 fn told(context: u32, secret: bool, private: bool) -> Request {
-    Request::Focus { context: Some(context), field: Kind { secret, private, address: false } }
+    Request::Focus { context: Some(context), field: Kind { secret, private, ..Kind::default() } }
 }
 
 // a desk and the connections talking to it
@@ -77,7 +77,7 @@ impl Room {
             Some(Answer::Welcome { proto: PROTO, version, chinese, notes: false }) if version == "0.8.0" => chinese,
             other => panic!("{other:?}"),
         };
-        self.desk.told_program(connection, r"C:\Windows\notepad.exe");
+        self.desk.told_program(connection, Program::Ordinary);
         chinese
     }
 
@@ -1497,7 +1497,7 @@ fn a_key_the_shortcuts_give_the_program_puts_in_the_english_typed_first() {
 #[test]
 fn english_offers_nothing_in_a_web_address_and_its_digits_go_in() {
     let mut r = Room::new("english-address");
-    r.shown(1, Request::Focus { context: Some(1), field: Kind { secret: false, private: false, address: true } });
+    r.shown(1, Request::Focus { context: Some(1), field: Kind { address: true, ..Kind::default() } });
     r.shift(1);
     let s = r.typed(1, "user");
     assert_eq!((s.preedit.as_str(), s.candidates.len()), ("", 0), "{s:?}");
@@ -1524,7 +1524,7 @@ fn english_learns_what_goes_in_and_corrects_only_when_asked() {
 #[test]
 fn english_offers_nothing_in_a_terminal_or_a_password_box() {
     let mut r = Room::new("english-terminal");
-    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    r.desk.told_program(1, Program::Terminal);
     r.shift(1);
     let s = r.typed(1, "hi");
     assert_eq!((s.taken, s.preedit.as_str(), s.candidates.len()), (false, "", 0));
@@ -1532,7 +1532,6 @@ fn english_offers_nothing_in_a_terminal_or_a_password_box() {
     r.shown(1, told(1, true, false));
     r.shift(1);
     assert_eq!(r.typed(1, "hi"), Shown::default());
-    assert!(is_terminal("conhost.exe") && is_terminal(r"C:\x\OpenConsole.EXE") && !is_terminal(r"C:\x\notepad.exe"));
 }
 
 #[test]
@@ -1551,7 +1550,7 @@ fn a_terminals_marks_are_half_width_and_another_programs_are_not() {
     let mut r = Room::new("terminal-marks");
     r.shown(1, told(1, false, false));
     assert_eq!(r.press(1, ',' as i32, 0, false).commit, "，");
-    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    r.desk.told_program(1, Program::Terminal);
     let typed = r.typed(1, "ni");
     let mark = r.press(1, '.' as i32, 0, false);
     assert!(typed.taken && mark.commit.chars().count() > 1 && mark.commit.ends_with('.'), "{mark:?}");
@@ -1563,7 +1562,7 @@ fn a_terminals_marks_are_half_width_and_another_programs_are_not() {
 fn a_word_picked_in_a_terminal_stays_where_it_was() {
     let mut r = Room::new("terminal-picks");
     r.shown(1, told(1, false, false));
-    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    r.desk.told_program(1, Program::Terminal);
     let before = r.typed(1, "ni").candidates;
     let third = before[2].clone();
     r.press(1, '3' as i32, 0, false);
@@ -1575,7 +1574,7 @@ fn nothing_is_learned_in_a_terminal() {
     let mut r = Room::new("terminal-learns");
     r.shown(1, told(1, false, false));
     let notepad = r.desk.learns();
-    r.desk.told_program(1, r"C:\Windows\System32\conhost.exe");
+    r.desk.told_program(1, Program::Terminal);
     assert!(notepad && !r.desk.learns());
 }
 
@@ -1588,7 +1587,7 @@ fn nothing_is_learned_in_a_program_whose_file_is_not_known() {
     r.shown(1, told(1, false, false));
     assert!(!r.desk.learns());
     assert_eq!(r.press(1, ',' as i32, 0, false).commit, "，", "but it types as in any other");
-    r.desk.told_program(1, r"C:\Windows\notepad.exe");
+    r.desk.told_program(1, Program::Ordinary);
     assert!(r.desk.learns());
 }
 
@@ -1596,7 +1595,7 @@ fn nothing_is_learned_in_a_program_whose_file_is_not_known() {
 fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
     let mut blank = Blank::default();
     // the last one's file could not be read
-    let programs = [(1, r"C:\Windows\System32\conhost.exe"), (2, r"C:\Windows\notepad.exe"), (3, "")];
+    let programs = [(1, Some(Program::Terminal)), (2, Some(Program::Ordinary)), (3, None)];
     let mut said = |connection, seq, request| {
         blank.hear(connection, &Envelope { seq, expires_ms: NOW, request }, "", "", &Look::default(), |_| true)
     };
@@ -1604,8 +1603,8 @@ fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
         said(c, 1, Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() });
         said(c, 2, told(7, false, false));
     }
-    for (c, file) in programs.into_iter().filter(|p| !p.1.is_empty()) {
-        blank.told_program(c, file);
+    for (c, program) in programs.into_iter().filter_map(|(c, p)| Some((c, p?))) {
+        blank.told_program(c, program);
     }
     let mut desk = Desk::new(typist("terminal-before"), "0.8.0", false, Shortcuts::Shift).unwrap();
     desk.take_over(&mut blank);
@@ -1744,4 +1743,81 @@ fn quick_inputs_list_is_turned_through_its_folders_by_the_arrows() {
     tell(&r, &[line("dz", "地址", "工作")]);
     assert_eq!(open(&mut r).aux, "快速输入: ");
     assert!(r.tap(1, KeySyms::RIGHT).taken);
+}
+
+// everything the engine keeps below `dir`, byte for byte
+fn kept(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let mut all = std::collections::BTreeMap::new();
+    for e in std::fs::read_dir(dir).unwrap().map(Result::unwrap) {
+        if e.path().is_dir() {
+            all.extend(kept(&e.path()));
+        } else {
+            all.insert(e.path(), std::fs::read(e.path()).unwrap());
+        }
+    }
+    all
+}
+
+// the third word for `ni` picked four times in `field` and the engine closed: whether a byte it keeps changed, and
+// whether the word stands higher where the engine opens again
+fn taught(name: &str, field: Kind, front: bool) -> (bool, bool) {
+    let dir = scratch(name);
+    let desk = || {
+        let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
+        let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+        r.hello(1, 11);
+        r
+    };
+    let mut r = desk();
+    r.shown(1, told(1, false, false));
+    let word = r.typed(1, "ni").candidates[2].text.clone();
+    r.desk.close();
+    let before = kept(&dir.join("user"));
+    let mut r = desk();
+    r.front = (!front).then_some(2);
+    r.shown(1, Request::Focus { context: Some(1), field });
+    for _ in 0..4 {
+        let at = r.typed(1, "ni").candidates.iter().position(|c| c.text == word);
+        r.press(1, '1' as i32 + at.unwrap_or(2) as i32, 0, false);
+    }
+    r.desk.close();
+    let changed = kept(&dir.join("user")) != before;
+    let mut r = desk();
+    r.shown(1, told(1, false, false));
+    (changed, r.typed(1, "ni").candidates[..2].iter().any(|c| c.text == word))
+}
+
+#[test]
+fn an_ordinary_programs_field_teaches_and_the_others_leave_every_byte_as_it_was() {
+    let field = Kind { program: Program::Ordinary, ..Kind::default() };
+    assert_eq!(taught("teaches", field, true), (true, true));
+    assert_eq!(taught("teaches-untold", Kind::default(), true), (true, true), "the connection's program");
+    let not = [
+        ("secret", Kind { secret: true, ..field }, true),
+        ("private", Kind { private: true, ..field }, true),
+        ("terminal", Kind { program: Program::Terminal, ..field }, true),
+        ("unknown", Kind { program: Program::Unknown, ..field }, true),
+        ("behind", field, false),
+    ];
+    for (name, field, front) in not {
+        assert_eq!(taught(&format!("teaches-not-{name}"), field, front), (false, false), "{name}");
+    }
+}
+
+#[test]
+fn one_connection_is_a_terminal_in_one_field_and_not_in_another() {
+    let mut r = Room::new("programs-of-one");
+    let of = |program| Kind { program, ..Kind::default() };
+    let fields = [(1, Program::Ordinary), (2, Program::Terminal), (3, Program::Unknown), (4, Program::Untold)];
+    for (context, program) in fields.into_iter().chain(fields) {
+        r.shown(1, Request::Focus { context: Some(context), field: of(program) });
+        let mark = r.press(context, ',' as i32, 0, false).commit;
+        let learns = matches!(program, Program::Ordinary | Program::Untold);
+        assert_eq!((r.desk.learns(), mark == "，"), (learns, program != Program::Terminal), "{context}");
+    }
+    // the same field told anew, as a terminal inside an editor is
+    r.shown(1, Request::Focus { context: Some(1), field: of(Program::Terminal) });
+    assert!(!r.desk.learns());
+    r.shown(1, Request::Focus { context: Some(1), field: of(Program::Ordinary) });
+    assert!(r.desk.learns());
 }

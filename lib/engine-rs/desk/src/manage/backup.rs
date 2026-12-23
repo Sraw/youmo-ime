@@ -10,8 +10,8 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use youmo_backup::{
     BackupError, BuiltIn, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo, LocalState, Own,
-    Pending, Platform, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, StandIn,
-    UNDO_DIR, WINDOWS_BUILD, Why, sent_home,
+    Pending, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, StandIn, UNDO_DIR,
+    WINDOWS_BUILD, Why, sent_home,
 };
 use youmo_settings::schema::{SETTINGS_V, SettingDef, schema};
 use youmo_themes::BUILT_IN;
@@ -210,7 +210,7 @@ impl Manager {
             .map(|b| BuiltIn { id: b.id.into(), here: b.id.into(), light: b.light, dark: b.dark })
             .collect();
         Caps {
-            platform: Platform::Windows,
+            platform: at.home.computer().platform(),
             app_version: self.about.version.clone(),
             restores: youmo_backup::ALL.iter().copied().filter(|k| !NOT_HERE.contains(k)).collect(),
             owns: Vec::new(),

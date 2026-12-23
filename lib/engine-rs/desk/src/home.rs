@@ -13,6 +13,7 @@
 use crate::look;
 use crate::packs;
 use crate::settings::{self, Settings};
+use crate::system::Computer;
 use serde_json::{Map, Value as Json};
 use std::fs;
 use std::io::{self, ErrorKind, Read, Write};
@@ -61,6 +62,7 @@ const KEEP_AGAIN: Duration = Duration::from_secs(10);
 pub(crate) type Seen = Option<(SystemTime, u64)>;
 
 pub struct Home {
+    computer: Computer,
     root: PathBuf,
     app: PathBuf,
     checker: Arc<Checker>,
@@ -81,7 +83,7 @@ pub struct Home {
 
 impl Home {
     /// `app`: where [LENT] lie, and the built-in themes' packs.
-    pub fn new(root: &Path, app: &Path, checker: Checker) -> io::Result<Home> {
+    pub fn new(computer: Computer, root: &Path, app: &Path, checker: Checker) -> io::Result<Home> {
         for dir in ["packs", "engine", "host-config", "host-data", "themes"] {
             fs::create_dir_all(root.join(dir))?;
         }
@@ -89,6 +91,7 @@ impl Home {
         let (phrases, confs) = (Phrases::new(&text("host-data")), Confs::new(&text("host-config")));
         let (root, app, checker) = (root.to_owned(), app.to_owned(), Arc::new(checker));
         let mut home = Home {
+            computer,
             root,
             app,
             checker,
@@ -128,12 +131,16 @@ impl Home {
         })
     }
 
+    pub fn computer(&self) -> Computer {
+        self.computer
+    }
+
     /// What a program is told where no engine opened.
     pub fn why_none(&self) -> &'static str {
         match packs::status(&self.checker, &self.packs()) {
-            Status::Missing => "还没有文字包：右键点任务栏的「中」，在设置里导入",
+            Status::Missing => self.computer.no_pack(),
             Status::NeedsNewerApp(_) => "文字包要更新版本的输入法才能用：装新版本，或在设置里导入旧一点的文字包",
-            _ => "文字包打不开：右键点任务栏的「中」，在设置里重新导入",
+            _ => self.computer.bad_pack(),
         }
     }
 
@@ -320,7 +327,7 @@ impl Home {
 
     /// The list of settings beside settings.json, for a person editing it.
     pub fn guide(&self, methods: &[String]) -> io::Result<()> {
-        let (path, text) = (self.root.join(GUIDE), settings::guide(methods));
+        let (path, text) = (self.root.join(GUIDE), settings::guide(self.computer, methods));
         if fs::read(&path).is_ok_and(|old| old == text.as_bytes()) { Ok(()) } else { put(&path, &text) }
     }
 

@@ -608,6 +608,9 @@ per line.
   An engine answers a text service of its own protocol version and of any before it back to test.2's; one newer is refused at
   `hello`, and that program's keys go to it untouched, with nothing said, until it is restarted (only a program left open
   while an older build is put back over a newer one meets it).
+  A field tells with it which `Program` it is in: ordinary, a terminal, not known, or nothing, and then the engine goes by
+  the process the connection is from. Windows tells nothing, its text service being in the program itself; macOS and
+  Linux have one connection for every program. Only an ordinary program's fields teach.
 - `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
@@ -650,7 +653,8 @@ per line.
   the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
   makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
-  window's content (`page`), what goes into the field (`reply`, `spaces`), the keys (`keys`), what a screen reader says
+  window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
+  (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says
   (`spoken`). It never needs `desk` (`tests/crates.rs`).
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
