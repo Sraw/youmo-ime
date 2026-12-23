@@ -652,6 +652,14 @@ per line.
   greeting on, over any `wire::link::Pipe`, `system` the one trait (`System`) for what the loop asks its system: the clock,
   the program in front, a process's program, the colours, the room on a disk, the notes. A system's own engine program
   makes the pipes and says who may connect. `wire`'s `long` carries what is longer than a frame.
+- `desk-socket` (`youmo-desk-socket`): macOS and Linux. An engine first holds `data.lock` in the user's folder, waiting ten
+  seconds for one that is leaving, and ends where it does not get it: it never learns in memory beside another. Then it
+  holds `run.lock` beside the sockets, takes away those an engine before left, listens, and only then opens. A folder that
+  cannot be written has no lock: it types there and keeps nothing. `typing.sock` and `admin.sock` let in this user alone,
+  by the socket's own word for who is there. An engine looks at its own program file every three seconds and leaves once it
+  is another (`watch`); a settings program of another version asks it to (`hello`, `leave`), unless it is the old one
+  itself. `inside` is the socket's stand-in where the shell is in the engine's process. The engine's half is behind a
+  feature: a shell is loaded into another program.
 - `desk-ui` (`youmo-desk-ui`): what a desktop's shell makes of the engine's answers, tested once for all: the candidate
   window's content (`page`), what goes into the field (`reply`, `spaces`), the keys
   (`keys`; `codes` has where a Mac's and Linux's are), what a screen reader says

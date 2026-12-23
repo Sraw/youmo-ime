@@ -1815,6 +1815,9 @@ fn one_connection_is_a_terminal_in_one_field_and_not_in_another() {
         let learns = matches!(program, Program::Ordinary | Program::Untold);
         assert_eq!((r.desk.learns(), mark == "，"), (learns, program != Program::Terminal), "{context}");
     }
+    let secret = Kind { secret: true, ..of(Program::Ordinary) };
+    r.shown(1, Request::Focus { context: Some(5), field: secret });
+    assert!(!r.desk.learns(), "though no key of it comes here");
     // the same field told anew, as a terminal inside an editor is
     r.shown(1, Request::Focus { context: Some(1), field: of(Program::Terminal) });
     assert!(!r.desk.learns());

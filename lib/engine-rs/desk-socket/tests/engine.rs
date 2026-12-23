@@ -1,0 +1,535 @@
+//! Engines as processes of their own: this test program again, as [child] ([ENGINE] tells it the folder).
+#![cfg(unix)]
+
+use ed25519_dalek::{Signer, SigningKey};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::io;
+use std::os::unix::net::UnixListener;
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::channel;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_desk_socket::admin;
+use youmo_desk_socket::dial::{Dialler, to_engine};
+use youmo_desk_socket::doors::Numbers;
+use youmo_desk_socket::folder::{ADMIN, TYPING};
+use youmo_desk_socket::serve::{self, DATA_LOCK, LEFT, Sockets, TAKEN};
+use youmo_desk_socket::stream::Socket;
+use youmo_desk_socket::system::{free, now_ms, offset_ms};
+use youmo_desk_socket::watch::Own;
+use youmo_desk_socket::{inside, lock};
+use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
+use youmo_pack::manifest::hex;
+use youmo_pack::shelf::Checker;
+use youmo_pack::testing::{stored_zip, test_seed};
+use youmo_scene::APP_VERSION;
+use youmo_wire::link::{Link, Pipe};
+use youmo_wire::long;
+use youmo_wire::message::{Answer, Field, Key, Program, Request, Shown};
+
+const ENGINE: &str = "YOUMO_TEST_ENGINE";
+const UID: &str = "YOUMO_TEST_UID";
+
+// one that fits a frame, as `long` sends it
+fn long_frame(message: &[u8]) -> Vec<u8> {
+    [&(message.len() as u32 + 1).to_le_bytes()[..], &[0], message].concat()
+}
+
+struct Machine;
+
+impl System for Machine {
+    fn now_ms(&self) -> u64 {
+        now_ms()
+    }
+    fn front(&self) -> Front {
+        Front::Whoever
+    }
+    fn program(&self, _: u32) -> Result<Program, String> {
+        Ok(Program::Unknown)
+    }
+    fn dark(&self) -> bool {
+        false
+    }
+    fn offset_ms(&self) -> i32 {
+        offset_ms()
+    }
+    fn free(&self) -> fn(&Path) -> Option<u64> {
+        free
+    }
+    fn open_settings(&self, _: &str) -> Result<(), String> {
+        Ok(())
+    }
+    fn note(&self, line: String) {
+        eprintln!("{line}");
+    }
+}
+
+fn setup(data: PathBuf) -> Setup {
+    let checker =
+        Checker::new(vec![SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes()], requirements()).unwrap();
+    Setup { computer: Computer::Linux, data, app: PathBuf::new(), checker }
+}
+
+/// The engine, where [ENGINE] says so; else nothing.
+#[test]
+fn child() {
+    let Some(root) = std::env::var_os(ENGINE).map(PathBuf::from) else { return };
+    let own = Own::new().unwrap();
+    let (to, heard) = channel();
+    let sockets = Sockets { run: root.join("run"), typing: true };
+    serve::serve(&Machine, setup(root.join("data")), &sockets, own, &Numbers::default(), &to, &heard)
+}
+
+/// Another user, where [UID] says so, tries the sockets of the folder it is given.
+#[test]
+fn other_user() {
+    let Some(root) = std::env::var_os(UID).map(PathBuf::from) else { return };
+    for name in [TYPING, ADMIN] {
+        // past the look at the folder, which would keep this user from trying
+        let mut stream = std::os::unix::net::UnixStream::connect(root.join("run").join(name)).unwrap();
+        stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let hello = br#"{"do":"hello"}"#;
+        let frame = long_frame(hello);
+        let _ = io::Write::write_all(&mut stream, &frame);
+        let read = io::Read::read(&mut stream, &mut [0; 64]);
+        assert!(matches!(&read, Ok(0)) || read.is_err_and(|e| e.kind() == io::ErrorKind::ConnectionReset), "{name}");
+    }
+}
+
+// a folder with the text pack put in, and the program there
+struct Place(tempfile::TempDir);
+
+impl Place {
+    fn new() -> Place {
+        // macOS's own temporary folder is too long a path for a socket
+        let dir = tempfile::Builder::new().prefix("youmo-").tempdir_in("/tmp").unwrap();
+        let packs = dir.path().join("data/packs");
+        std::fs::create_dir_all(&packs).unwrap();
+        std::fs::write(packs.join(youmo_desk::packs::DROPPED), pack()).unwrap();
+        let place = Place(dir);
+        place.install();
+        place
+    }
+
+    fn root(&self) -> &Path {
+        self.0.path()
+    }
+
+    fn run(&self) -> PathBuf {
+        self.root().join("run")
+    }
+
+    // the program file, as a package puts it: another file under the same name
+    fn install(&self) {
+        let new = self.root().join("engine.new");
+        std::fs::copy(std::env::current_exe().unwrap(), &new).unwrap();
+        std::fs::rename(new, self.root().join("engine")).unwrap();
+    }
+
+    fn command(&self) -> Command {
+        let mut c = Command::new(self.root().join("engine"));
+        c.args(["--exact", "child", "--nocapture"]).env(ENGINE, self.root());
+        c.stdout(Stdio::null()).stderr(Stdio::null()).stdin(Stdio::null());
+        c
+    }
+
+    fn start(&self) -> Engine {
+        Engine(self.command().spawn().unwrap())
+    }
+
+    // everything below the data folder, byte for byte
+    fn data(&self) -> BTreeMap<PathBuf, Vec<u8>> {
+        fn below(dir: &Path, all: &mut BTreeMap<PathBuf, Vec<u8>>) {
+            for e in std::fs::read_dir(dir).unwrap().map(Result::unwrap) {
+                if e.path().is_dir() {
+                    below(&e.path(), all)
+                } else {
+                    drop(all.insert(e.path(), std::fs::read(e.path()).unwrap()))
+                }
+            }
+        }
+        let mut all = BTreeMap::new();
+        below(&self.root().join("data"), &mut all);
+        all
+    }
+
+    fn shell(&self) -> Shell<Socket> {
+        Shell::new(to_engine(self.run(), || {}))
+    }
+}
+
+struct Engine(Child);
+
+impl Engine {
+    fn ended(&mut self, most: Duration) -> Option<ExitStatus> {
+        let start = Instant::now();
+        loop {
+            match self.0.try_wait().unwrap() {
+                Some(status) => return Some(status),
+                None if start.elapsed() > most => return None,
+                None => std::thread::sleep(Duration::from_millis(20)),
+            }
+        }
+    }
+
+    fn signal(&self, signal: i32) {
+        // SAFETY: a child of this process, not yet waited for.
+        assert_eq!(unsafe { libc::kill(self.0.id() as i32, signal) }, 0);
+    }
+}
+
+impl Drop for Engine {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn pack() -> Vec<u8> {
+    let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+    let files = [("engine/pinyin.data", data.as_slice()), ("engine/english.data", b"")];
+    let of = |(n, b): &(&str, &[u8])| {
+        format!(r#"{{"path":"{n}","size":{},"sha256":"{}"}}"#, b.len(), hex(&Sha256::digest(b)))
+    };
+    let list = files.iter().map(of).collect::<Vec<_>>().join(",");
+    let manifest = format!(
+        r#"{{"pack":"text","version":{TEXT_MIN_VERSION},"format":{TEXT_FORMAT},"key":"test","files":[{list}]}}"#
+    );
+    let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+    stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
+}
+
+struct Shell<P: Pipe + Send + 'static> {
+    link: Link<Dialler<P>>,
+    time: i64,
+}
+
+impl<P: Pipe + Send + 'static> Shell<P> {
+    fn new(connect: impl Fn() -> Option<P> + Send + Sync + 'static) -> Shell<P> {
+        static CLIENTS: Mutex<u64> = Mutex::new(0);
+        let mut last = CLIENTS.lock().unwrap();
+        *last += 1;
+        Shell { link: Link::new(Dialler::new(u64::from(std::process::id()) << 32 | *last, "shell", connect)), time: 0 }
+    }
+
+    // up, within `most`, and in an ordinary field
+    fn up(&mut self, most: Duration) -> bool {
+        let start = Instant::now();
+        while start.elapsed() < most {
+            self.link.settle();
+            if self.link.is_up() {
+                let field = Field { program: Program::Ordinary, ..Field::default() };
+                return self.link.call(Request::Focus { context: Some(1), field }).is_some();
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        false
+    }
+
+    // None: the key is the program's
+    fn press(&mut self, c: char) -> Option<Shown> {
+        self.time += 20;
+        let key = Key { sym: c as i32, time_ms: self.time, ..Key::default() };
+        let reply = self.link.call(Request::Key { context: 1, key })?;
+        self.link.call(Request::Key { context: 1, key: Key { up: true, ..key } })?;
+        match reply.answer {
+            Answer::Shown(shown) => Some(shown),
+            other => panic!("{other:?}"),
+        }
+    }
+
+    fn typed(&mut self, text: &str) -> Shown {
+        text.chars().fold(Shown::default(), |_, c| self.press(c).unwrap())
+    }
+
+    fn cleared(&mut self) {
+        self.link.call(Request::Reset { context: 1 }).unwrap();
+    }
+
+    fn place_of(&mut self, word: &str) -> Option<usize> {
+        let at = self.typed("ni").candidates.iter().position(|c| c.text == word);
+        self.cleared();
+        at
+    }
+
+    // the word that is third for `ni`, picked four times
+    fn teach(&mut self) -> String {
+        let word = self.typed("ni").candidates[2].text.clone();
+        self.cleared();
+        for _ in 0..4 {
+            let at = self.typed("ni").candidates.iter().position(|c| c.text == word).unwrap();
+            self.press(char::from(b'1' + at as u8)).unwrap();
+        }
+        word
+    }
+}
+
+const UP: Duration = Duration::from_secs(20);
+
+#[test]
+fn of_five_engines_started_at_once_one_stays_and_its_sockets_answer() {
+    let place = Place::new();
+    let mut all: Vec<Engine> = (0..5).map(|_| place.start()).collect();
+    let start = Instant::now();
+    let mut ended = Vec::new();
+    while start.elapsed() < lock::WAIT + UP && ended.len() < 4 {
+        all.retain_mut(|e| {
+            e.0.try_wait().unwrap().is_none_or(|status| {
+                ended.push(status.code());
+                false
+            })
+        });
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!((ended, all.len()), (vec![Some(TAKEN); 4], 1));
+    let mut shell = place.shell();
+    assert!(shell.up(UP) && !shell.typed("ni").candidates.is_empty());
+}
+
+#[test]
+fn an_engine_whose_folder_is_taken_leaves_in_time_with_every_file_as_it_was() {
+    let place = Place::new();
+    let mut first = place.start();
+    assert!(place.shell().up(UP));
+    first.0.kill().unwrap();
+    first.0.wait().unwrap();
+    let held = lock::take(&place.root().join("data").join(DATA_LOCK), Duration::ZERO).unwrap();
+    assert!(matches!(held, lock::Lock::Held(_)));
+    let before = place.data();
+    let start = Instant::now();
+    let mut second = place.start();
+    assert_eq!(second.ended(Duration::from_secs(11) + UP).unwrap().code(), Some(TAKEN));
+    assert!((10..12).contains(&start.elapsed().as_secs()), "{:?}", start.elapsed());
+    assert!(place.data() == before);
+    drop(held);
+    let mut third = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    let word = shell.teach();
+    third.signal(libc::SIGKILL);
+    third.0.wait().unwrap();
+    let _fourth = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP) && shell.place_of(&word).is_some_and(|at| at < 2), "{word}");
+}
+
+#[test]
+fn a_program_replaced_is_left_within_ten_seconds_what_was_learned_written() {
+    let place = Place::new();
+    let mut engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    // five looks at its file
+    assert!(engine.ended(Duration::from_secs(15)).is_none());
+    let word = shell.teach();
+    place.install();
+    let left = engine.ended(Duration::from_secs(10)).expect("left");
+    assert_eq!(left.code(), Some(LEFT));
+    let _next = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP) && shell.place_of(&word).is_some_and(|at| at < 2), "{word}");
+}
+
+// a shell of the next protocol, for as long as the engine is `old`
+struct Newer(Socket, Arc<AtomicBool>);
+
+impl Pipe for Newer {
+    fn send(&mut self, frame: &[u8], wait_ms: u64) -> Option<()> {
+        let mut frame = frame.to_vec();
+        // Hello: length, seq, deadline, the message's number, then the protocol
+        if self.1.load(Ordering::Acquire) && frame[20] == 0 {
+            frame[21] += 1;
+        }
+        self.0.send(&frame, wait_ms)
+    }
+    fn receive(&mut self, wait_ms: u64) -> Option<Vec<u8>> {
+        self.0.receive(wait_ms)
+    }
+}
+
+#[test]
+fn a_newer_shell_types_within_ten_seconds_of_the_engine_being_replaced() {
+    let place = Place::new();
+    let mut engine = place.start();
+    assert!(place.shell().up(UP));
+    let old = Arc::new(AtomicBool::new(true));
+    let next: Arc<Mutex<Option<Engine>>> = Arc::default();
+    let start = {
+        let (old, next, command) = (old.clone(), next.clone(), Mutex::new(place.command()));
+        move || {
+            let mut there = next.lock().unwrap();
+            if there.is_none() {
+                old.store(false, Ordering::Release);
+                *there = Some(Engine(command.lock().unwrap().spawn().unwrap()));
+            }
+        }
+    };
+    let connect = to_engine(place.run(), start);
+    let mut shell = Shell::new(move || Some(Newer(connect()?, old.clone())));
+    assert!(!shell.up(Duration::from_secs(4)), "refused");
+    assert!(engine.ended(Duration::ZERO).is_none() && next.lock().unwrap().is_none(), "it is nobody's to end");
+    place.install();
+    assert!(shell.up(Duration::from_secs(10)) && !shell.typed("ni").candidates.is_empty());
+}
+
+#[test]
+fn a_settings_program_of_another_version_has_the_engine_leave() {
+    let place = Place::new();
+    let mut engine = place.start();
+    assert!(place.shell().up(UP));
+    let own = Own::new().unwrap();
+    let mut same = admin::connect(&place.run(), APP_VERSION, &own, || panic!("it is there")).unwrap();
+    long::send(&mut same, br#"{"do":"state"}"#, 5_000).unwrap();
+    assert!(long::receive(&mut same, 5_000).is_some_and(|said| said.starts_with(b"{")));
+    // the engine of the other version, once there is none: a door that says so
+    let run = place.run();
+    let next = AtomicBool::new(false);
+    let start = || {
+        if !next.swap(true, Ordering::AcqRel) {
+            std::fs::remove_file(run.join(ADMIN)).unwrap();
+            let door = UnixListener::bind(run.join(ADMIN)).unwrap();
+            std::thread::spawn(move || {
+                let mut stream = door.accept().unwrap().0;
+                let mut head = [0; 4];
+                io::Read::read_exact(&mut stream, &mut head).unwrap();
+                let said = br#"{"version":"99.0.0"}"#;
+                let frame = long_frame(said);
+                io::Write::write_all(&mut stream, &frame).unwrap();
+                std::thread::sleep(Duration::from_secs(1));
+            });
+        }
+    };
+    assert!(admin::connect(&place.run(), "99.0.0", &own, start).is_ok());
+    assert_eq!(engine.ended(Duration::ZERO).and_then(|s| s.code()), Some(LEFT));
+    assert!(next.load(Ordering::Acquire));
+}
+
+#[test]
+fn an_engine_that_stops_costs_a_key_its_wait_and_types_nothing_later() {
+    let place = Place::new();
+    let engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    engine.signal(libc::SIGSTOP);
+    let start = Instant::now();
+    assert!(shell.press('n').is_none());
+    let took = start.elapsed().as_millis();
+    assert!((140..400).contains(&took), "{took} ms");
+    // all the program's own meanwhile, at once
+    let start = Instant::now();
+    assert!("hello".chars().all(|c| shell.press(c).is_none()) && start.elapsed().as_millis() < 100);
+    std::thread::sleep(Duration::from_secs(5));
+    engine.signal(libc::SIGCONT);
+    assert!(shell.up(UP));
+    assert_eq!(shell.typed("ha").preedit.replace([' ', '\''], ""), "ha");
+}
+
+#[test]
+fn a_door_lets_in_so_many_and_another_once_one_has_left() {
+    let place = Place::new();
+    let _engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    for (name, most) in [(TYPING, 31), (ADMIN, 4)] {
+        let mut all: Vec<Socket> = (0..most).map(|_| Socket::connect(&place.run(), name).unwrap()).collect();
+        // one let in is waited for, one that is not is cut off
+        let cut = |socket: &mut Socket, within: u64| {
+            let start = Instant::now();
+            socket.receive(within).is_none() && start.elapsed().as_millis() < u128::from(within) * 9 / 10
+        };
+        // all of them well before one that never greets is cut off for it
+        assert!(all.iter_mut().all(|s| !cut(s, 40)), "{name}");
+        assert!(cut(&mut Socket::connect(&place.run(), name).unwrap(), 1_000), "{name}");
+        all.pop();
+        let start = Instant::now();
+        while cut(&mut Socket::connect(&place.run(), name).unwrap(), 1_000) {
+            assert!(start.elapsed() < UP, "{name}");
+        }
+    }
+    assert!(!shell.typed("ni").candidates.is_empty());
+}
+
+#[test]
+fn a_folder_that_cannot_be_written_is_typed_from_and_nothing_is_kept() {
+    use std::os::unix::fs::PermissionsExt;
+    // SAFETY: no arguments.
+    if unsafe { libc::geteuid() } == 0 {
+        return eprintln!("not run: root may write anywhere");
+    }
+    let place = Place::new();
+    let mut engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    assert_ne!(shell.place_of("none such"), Some(0));
+    engine.0.kill().unwrap();
+    engine.0.wait().unwrap();
+    std::fs::remove_file(place.root().join("data").join(DATA_LOCK)).unwrap();
+    fn mode(dir: &Path, bits: u32) {
+        let set = || std::fs::set_permissions(dir, std::fs::Permissions::from_mode(bits)).unwrap();
+        if bits & 0o200 != 0 {
+            set();
+        }
+        for e in std::fs::read_dir(dir).unwrap().map(Result::unwrap).filter(|e| e.path().is_dir()) {
+            mode(&e.path(), bits);
+        }
+        set();
+    }
+    let data = place.root().join("data");
+    mode(&data, 0o500);
+    let before = place.data();
+    // what a settings program before left to pass on
+    std::fs::create_dir_all(place.run().join("in")).unwrap();
+    std::fs::write(place.run().join("in/a.txt"), "a").unwrap();
+    let engine = place.start();
+    let mut shell = place.shell();
+    let up = shell.up(UP);
+    let typed = up.then(|| shell.teach());
+    drop(engine);
+    let after = place.data();
+    mode(&data, 0o700);
+    assert!(typed.is_some_and(|word| !word.is_empty()) && after == before);
+    assert!(!place.run().join("in").exists());
+}
+
+#[test]
+fn the_shell_in_the_engines_process_speaks_through_the_same_link() {
+    let place = Place::new();
+    let (to, heard) = channel();
+    let data = place.root().join("data");
+    let numbers = Numbers::default();
+    let mut shell = Shell::new(inside::to_engine(to.clone(), numbers));
+    let serving = std::thread::spawn(move || youmo_desk::run::serve(&Machine, setup(data), &heard));
+    assert!(shell.up(UP) && !shell.typed("ni").candidates.is_empty());
+    to.send(youmo_desk::run::Heard::Replaced).unwrap();
+    assert_eq!(serving.join().unwrap(), Ok(()));
+    assert!(shell.press('n').is_none(), "and one that is gone answers nothing");
+}
+
+/// As root alone: another user is let into the folder and gets no word out of either socket, and this one does.
+#[test]
+#[ignore = "needs root, to be another user as well; run in a container"]
+fn another_user_is_cut_off_at_the_socket_itself() {
+    use std::os::unix::fs::PermissionsExt;
+    // SAFETY: no arguments.
+    assert_eq!(unsafe { libc::geteuid() }, 0);
+    let place = Place::new();
+    let _engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    let open = |path: &Path, mode| std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).unwrap();
+    open(place.root(), 0o755);
+    open(&place.run(), 0o755);
+    for name in [TYPING, ADMIN] {
+        open(&place.run().join(name), 0o777);
+    }
+    let mut c = Command::new(place.root().join("engine"));
+    c.args(["--exact", "other_user", "--nocapture"]).env(UID, place.root()).uid(65_534).gid(65_534);
+    let done = c.output().unwrap();
+    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stdout));
+    assert!(!shell.typed("ni").candidates.is_empty());
+}

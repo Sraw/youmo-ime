@@ -4,7 +4,7 @@ use crate::system::Computer;
 use crate::system::Front;
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
-use youmo_wire::message::Program;
+use youmo_wire::message::{Field, Key, Program};
 
 struct Machine;
 
@@ -93,6 +93,44 @@ fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
     let (reply, _answer) = channel();
     work.asked(&json!({"do": "theme.import", "token": "gone"}), &reply, &mut |_| {}).unwrap();
     assert_eq!(work.look.paper, 0);
+}
+
+#[test]
+fn an_engine_replaced_amid_a_word_hears_it_out() {
+    let data = scratch("engine-mid-word");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    let say = |seq, request| {
+        let (reply, answer) = channel();
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap().answer
+    };
+    let key = |seq: u64, c: char| {
+        let key = Key { sym: c as i32, time_ms: seq as i64 * 20, ..Key::default() };
+        match say(seq, Request::Key { context: 1, key }) {
+            Answer::Shown(shown) => shown,
+            other => panic!("{other:?}"),
+        }
+    };
+    say(1, Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(2, Request::Focus { context: Some(1), field: Field::default() });
+    assert!(key(3, 'n').taken);
+    to.send(Heard::Replaced).unwrap();
+    assert!(key(4, 'i').taken);
+    let last = key(5, ' ');
+    assert!(!last.commit.is_empty() && last.preedit.is_empty(), "{last:?}");
+    assert_eq!(serving.join().unwrap(), Ok(()));
 }
 
 #[test]
