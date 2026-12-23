@@ -922,3 +922,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。在 `youmo-field edit` 里打 `hao` 再按 `Ctrl+Alt+N`，再按 `Ctrl+Shift+'`（Windows 11 的记事本自己拿走 Ctrl+Alt 的组合键，到不了输入法）。把「中英文标点」设成「不用」，再给「换到下一个输入法」按 `Ctrl+.`，在记事本里按 `Ctrl+.`；把「中英文标点」点「恢复默认」。点「全部恢复默认」。再给「换到下一个输入法」点「改」，不按键，用鼠标点到「用户词库」→「手动添加的词」，在搜索框里打字、按 `Ctrl+V`。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
 - **预期**：`hao` 先上屏，`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了程序。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。`Ctrl+.` 换输入法；「中英文标点」恢复默认时说「换到下一个输入法」已经用了这个键，没改。恢复默认后 `Ctrl+Shift+'` 又能换。离开这一页就不再等按键：搜索框里照常打字、粘贴，快捷键没变。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
 - **Rust**：youmo-desk 的 `bindings::tests::a_shortcut_is_its_key_on_any_layout`、`bindings::tests::a_key_the_host_let_go_is_the_act_the_user_set_on_it`、`tests::the_shortcuts_are_where_the_user_set_them`；**JS**：`shortcuts.test.mjs`、`pages.test.mjs`。
+
+### HK-W106 [P1] Windows：学到的词存不下时，打字时说一次
+- **前提**：B0-Windows；开发版。用管理员的 PowerShell 建一个几十 MB 的虚拟磁盘，把 `%LOCALAPPDATA%\Youmo\engine` 换成指到它上面的目录联接（先退出引擎），再用一个大文件把它填满。
+- **操作**：在记事本里打几个词，选不是第一个的候选；接着打下一个词；过 8 秒再打；删掉大文件，再打。再把 `engine` 换成一个写不进去的文件夹，重启引擎，打几个词。
+- **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，约 8 秒后的下一个键起不再有，这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
+- **Rust**：youmo-desk 的 `tests::learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while`、`tests::an_engine_on_memory_alone_never_says_that_nothing_is_kept`。

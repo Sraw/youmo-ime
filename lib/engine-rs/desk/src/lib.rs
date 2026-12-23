@@ -47,6 +47,10 @@ pub enum Shortcuts {
     Shift,
 }
 
+const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
+// as long as the phones say it
+const TELLS_MS: i64 = 8_000;
+
 // as long as a code gets: each letter past it costs every program more time
 const CODE_MOST: usize = 256;
 
@@ -111,6 +115,10 @@ pub struct Desk {
     opens_settings: Option<&'static str>,
     // the learning was not read in full as it opened, and the file set aside
     kept_aside: bool,
+    // said over what is typed, and since when by its keys' clock
+    notice: Option<(&'static str, i64)>,
+    // of this engine
+    unkept_told: bool,
 }
 
 impl Desk {
@@ -139,6 +147,8 @@ impl Desk {
             card: None,
             kept_aside: false,
             opens_settings: None,
+            notice: None,
+            unkept_told: false,
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -212,6 +222,7 @@ impl Desk {
         let _ = self.typist.close(1_000);
         self.typist = open()?;
         fit(&mut self.typist)?;
+        self.unkept_told = false;
         self.methods.clear();
         self.set(self.settings.clone())?;
         if self.methods.contains(&method) {
@@ -335,7 +346,10 @@ impl Desk {
         let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
         let shown = match &e.request {
             Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
-            Request::Key { key, .. } => self.key(key),
+            Request::Key { key, .. } => {
+                self.tells(key);
+                self.key(key)
+            }
             Request::Seen { key, .. } => {
                 self.note(key);
                 return None;
@@ -408,7 +422,27 @@ impl Desk {
         // a notice stays while the keys it came by are held and let go
         let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
         self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
+        let types = matches!(e.request, Request::Key { .. } | Request::Pick { .. } | Request::Turn { .. });
+        if let Some((notice, _)) = self.notice.filter(|_| types && self.tip.is_empty() && !self.kind().secret) {
+            self.tip = notice.to_owned();
+        }
         Some(Answer::Shown(self.told(shown)))
+    }
+
+    // Begins what the user is to be told, as a word begins: it stands over the word, as the next letter is there before
+    // a notice between two words could be read.
+    fn tells(&mut self, key: &Key) {
+        self.notice = self.notice.filter(|(_, since)| (0..TELLS_MS).contains(&(key.time_ms - since)));
+        let letter = key.states == 0 && typed(key.sym).is_some_and(|c| c.is_ascii_lowercase());
+        let begins = letter && !key.up && !key.repeat && self.typist.shown_now().preedit.is_empty();
+        if self.notice.is_some() || !begins || !self.front || self.kind().secret {
+            return;
+        }
+        // one with nowhere to keep it never had a disk to refuse it
+        if !self.unkept_told && self.typist.keeps() && self.typist.take_unkept() {
+            self.unkept_told = true;
+            self.notice = Some((UNKEPT, key.time_ms));
+        }
     }
 
     fn holds(&self, id: u64) -> bool {

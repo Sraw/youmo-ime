@@ -1618,3 +1618,60 @@ fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
     let mark = r.shown(3, Request::Key { context: 7, key: comma }).commit;
     assert!(!r.desk.learns() && mark == "，", "{mark}");
 }
+
+// what a letter on `dir`'s engine has over the word it begins, a field entered first
+fn said_over_a_word(r: &mut Room) -> String {
+    let field = r.seq as u32 + 100;
+    r.shown(1, told(field, false, false));
+    let tip = r.typed(field, "n").tip;
+    r.shown(1, Request::Reset { context: field });
+    tip
+}
+
+#[test]
+fn learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while() {
+    let dir = scratch("desk-unkept");
+    let mut r = Room::new("desk-unkept-room");
+    r.desk.reopen(|| Ok(opened(&dir))).unwrap();
+    assert_eq!(said_over_a_word(&mut r), "");
+    // the list cannot be written: its new file's name is a folder's
+    let refuse = |r: &Room| {
+        std::fs::create_dir_all(dir.join("user/words.blocked.new/x")).unwrap();
+        r.desk.typist().put_word("泥你", "ni ni", true).unwrap();
+    };
+    refuse(&r);
+    r.shown(1, told(7, true, true));
+    assert!(!r.press(7, 'n' as i32, 0, false).taken, "a password's keys are its own, and nothing is said over them");
+    r.shown(1, told(8, false, false));
+    let first = r.tap(8, 'n' as i32);
+    assert_eq!((first.tip.as_str(), first.preedit.as_str()), (super::UNKEPT, "n"));
+    let word = r.typed(8, "i ");
+    assert_eq!((word.tip.as_str(), word.commit.is_empty()), (super::UNKEPT, false), "still there to be read");
+    r.time += super::TELLS_MS;
+    assert_eq!(r.typed(8, "ni").tip, "");
+    r.shown(1, Request::Reset { context: 8 });
+    refuse(&r);
+    assert_eq!(said_over_a_word(&mut r), "", "once");
+    // another engine's own
+    std::fs::remove_dir_all(dir.join("user/words.blocked.new")).unwrap();
+    r.desk.reopen(|| Ok(opened(&dir))).unwrap();
+    assert_eq!(said_over_a_word(&mut r), "");
+    refuse(&r);
+    assert_eq!(said_over_a_word(&mut r), super::UNKEPT);
+}
+
+#[test]
+fn an_engine_on_memory_alone_never_says_that_nothing_is_kept() {
+    let dir = scratch("desk-memory");
+    opened(&dir).close(1_000).unwrap();
+    let mut r = Room::new("desk-memory-room");
+    // a folder that cannot be written: a file is in its place
+    std::fs::remove_dir_all(dir.join("user")).unwrap();
+    std::fs::write(dir.join("user"), "").unwrap();
+    r.desk.reopen(|| Ok(opened(&dir))).unwrap();
+    assert!(!r.desk.typist().keeps());
+    r.shown(1, told(1, false, false));
+    r.typed(1, "ni ");
+    r.desk.typist().put_word("泥你", "ni ni", true).unwrap();
+    assert_eq!(said_over_a_word(&mut r), "");
+}
