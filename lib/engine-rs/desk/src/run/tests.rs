@@ -1,6 +1,6 @@
 use super::*;
 use crate::home::tests::{checker, pack};
-use crate::system::Front;
+use crate::system::{Front, Setup};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key};
@@ -56,7 +56,7 @@ fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
     let data = scratch("engine-timed");
     let file = data.join("a.youmopack");
     std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
-    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
     // as the loop does, with no engine to time
     work.time(&mut |_| {}).unwrap();
     assert!(work.desk.is_none() && work.timing.is_none());
@@ -74,7 +74,7 @@ fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
 fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
     let data = scratch("engine-theme");
     let file = data.join("夜.theme");
-    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
     let ask = |work: &mut Work<'_>, ask: Json| {
         let (reply, answer) = channel();
         assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));

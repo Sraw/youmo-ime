@@ -83,13 +83,13 @@ pub struct Home {
 
 impl Home {
     /// `app`: where [LENT] lie, and the built-in themes' packs.
-    pub fn new(computer: Computer, root: &Path, app: &Path, checker: Checker) -> io::Result<Home> {
+    pub fn new(computer: Computer, root: &Path, app: &Path, checker: impl Into<Arc<Checker>>) -> io::Result<Home> {
         for dir in ["packs", "engine", "host-config", "host-data", "themes"] {
             fs::create_dir_all(root.join(dir))?;
         }
         let text = |dir: &str| root.join(dir).to_string_lossy().into_owned();
         let (phrases, confs) = (Phrases::new(&text("host-data")), Confs::new(&text("host-config")));
-        let (root, app, checker) = (root.to_owned(), app.to_owned(), Arc::new(checker));
+        let (root, app, checker) = (root.to_owned(), app.to_owned(), checker.into());
         let mut home = Home {
             computer,
             root,
