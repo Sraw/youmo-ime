@@ -1595,6 +1595,11 @@
     <string name="clipboard_unlimited_summary">A very large number may affect performance.</string>
     <string name="clipboard_recent">Recent</string>
     <string name="clipboard_favorites">Favorites</string>
+    <string name="clipboard_kind_all">All</string>
+    <string name="clipboard_kind_number">Numbers</string>
+    <string name="clipboard_kind_link">Links</string>
+    <string name="clipboard_kind_address">Addresses</string>
+    <string name="clipboard_kind_description">Filter: %s</string>
     <string name="clipboard_search">Search the clipboard</string>
     <string name="clipboard_search_hint">Type pinyin or letters</string>
     <string name="clipboard_search_found">%1$s: %2$d found</string>
@@ -1620,6 +1625,7 @@
     <string name="favorites_empty_history_off">Turn on “Clipboard listening”, then long-press a copy in Recent to add it</string>
     <string name="favorites_empty_limit_zero">The clipboard history limit is 0, so nothing copied is kept. Raise it, then long-press an entry in Recent</string>
     <string name="delete_all_recent">Delete all recent entries? Favorites are not affected.</string>
+    <string name="delete_all_recent_filtered">Delete all recent entries, those not shown too? Favorites are not affected.</string>
     <string name="delete_all_recent_description">Delete all recent entries</string>
     <string name="a11y_tab">Tab</string>
     <string name="a11y_sensitive_hidden">Sensitive content, hidden</string>

@@ -6,9 +6,10 @@ use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::io;
 use std::sync::{Arc, MutexGuard};
 use youmo_board::clipboard_chunks as chunks;
+use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
-use youmo_kept::clips::{self, Clip, ClipCard, ClipUndo, UnfavoredClip};
+use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
 use youmo_kept::panel::{self, GivenPhrases, page};
 use youmo_kept::phrases::{self, ImportedPhrases, Phrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 
@@ -28,6 +29,13 @@ pub struct ClipCard {
     pub id: i64,
     pub shown: String,
     pub time: i64,
+}
+
+#[uniffi::remote(Record)]
+pub struct ClipKinds {
+    pub ids: Vec<i64>,
+    pub kinds: Vec<u32>,
+    pub offered: u32,
 }
 
 #[uniffi::remote(Record)]
@@ -310,6 +318,26 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
     calm(String::new, || format!("{:?}", pages::shows(page(favorites), listening, empty)))
 }
 
+/// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
+#[uniffi::export]
+pub fn clip_kind_kept(chosen: u32, offered: u32) -> u32 {
+    calm(|| 0, || kinds::kept(chosen as u8, offered as u8).into())
+}
+
+/// The filter's row in a panel `height` points high: its own height, how far below it a finger still means it, whether it
+/// stays as the cards scroll.
+#[derive(uniffi::Record)]
+pub struct ClipFilterRow {
+    pub height: f32,
+    pub reach: f32,
+    pub stays: bool,
+}
+
+#[uniffi::export]
+pub fn clip_filter_row(height: f32) -> ClipFilterRow {
+    ClipFilterRow { height: kinds::ROW_DP, reach: kinds::ROW_REACH_DP, stays: kinds::row_stays(height) }
+}
+
 /// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
 #[uniffi::export]
 pub fn clip_shows_enter(locked: bool, returns: bool) -> bool {
@@ -362,6 +390,11 @@ impl Clips {
 
     pub fn list(&self, favorites: bool) -> Result<Vec<ClipCard>, TypingError> {
         told(self.0.cards(favorites))
+    }
+
+    /// The kinds of a page's clips; off the main thread.
+    pub fn kinds(&self, favorites: bool) -> Result<ClipKinds, TypingError> {
+        told(self.0.kinds(favorites))
     }
 
     /// The favourites whole, for a backup: 最近 never goes in one.

@@ -288,6 +288,33 @@ export default function panelsHarnessTest() {
       expect(pieces > 0).assertTrue();
       expect(split).assertEqual('true true true 0');
     }));
+    // @Uat("TB-430")
+    it('theClipboardFiltersByKind', 0, async () => harnessCase('PanelsHarness/theClipboardFiltersByKind', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const now = Date.now();
+      ['13800000001', 'https://example.com/a', '张三 13800000002 小熊路18号', '明天见'].forEach((text: string, i: number) => clip(text, now - 4000 + i));
+      Typing.openClipboard();
+      CLIPBOARD.open();
+      h.settle();
+      const shown = (): string => CLIPBOARD.list.map((c: ClipCard) => c.shown).join('|');
+      await h.until(() => CLIPBOARD.offered === 7, 5000);
+      CLIPBOARD.choose(1);
+      const numbers = shown();
+      CLIPBOARD.choose(4);
+      const addresses = shown();
+      CLIPBOARD.remove(idOf('张三 13800000002 小熊路18号'));
+      await h.until(() => CLIPBOARD.chosen === 0, 5000);
+      const offered = CLIPBOARD.offered;
+      const all = CLIPBOARD.list.length;
+      CLIPBOARD.close();
+      Typing.shown.clipboard = false;
+      h.close();
+      expect(numbers).assertEqual('张三 13800000002 小熊路18号|13800000001');
+      expect(addresses).assertEqual('张三 13800000002 小熊路18号');
+      expect(offered).assertEqual(3);
+      expect(all).assertEqual(3);
+    }));
     // @Uat("LS-03", "LS-04")
     it('bothHalvesOfASplitKeyboardType', 0, async () => harnessCase('PanelsHarness/bothHalvesOfASplitKeyboardType', async () => {
       const field = new FakeField();

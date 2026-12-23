@@ -1560,6 +1560,11 @@
     <string name="clipboard_unlimited_summary">条数设得太大可能会影响性能。</string>
     <string name="clipboard_recent">最近</string>
     <string name="clipboard_favorites">收藏</string>
+    <string name="clipboard_kind_all">全部</string>
+    <string name="clipboard_kind_number">号码</string>
+    <string name="clipboard_kind_link">链接</string>
+    <string name="clipboard_kind_address">地址</string>
+    <string name="clipboard_kind_description">筛选：%s</string>
     <string name="clipboard_search">搜索剪贴板</string>
     <string name="clipboard_search_hint">打拼音或字母</string>
     <string name="clipboard_search_found">搜索 %1$s：找到 %2$d 条</string>
@@ -1585,6 +1590,7 @@
     <string name="favorites_empty_history_off">打开「记录剪贴板历史」，复制后在「最近」里长按收藏</string>
     <string name="favorites_empty_limit_zero">剪贴板历史上限是 0，复制的内容不会留下。调大上限后，在「最近」里长按收藏</string>
     <string name="delete_all_recent">要删除全部最近条目吗？收藏不受影响。</string>
+    <string name="delete_all_recent_filtered">要删除全部最近条目吗？包括没显示出来的。收藏不受影响。</string>
     <string name="delete_all_recent_description">删除全部最近条目</string>
     <string name="a11y_tab">标签</string>
     <string name="a11y_sensitive_hidden">敏感内容，已隐藏</string>

@@ -8,6 +8,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::PathBuf;
+use youmo_board::clipboard_kinds;
 use youmo_board::clipboard_pages::{EXCERPT_CHARS, EXCERPT_LINES, Unfavorited, excerpt, unfavorited};
 
 const FILE: &str = "clips.json";
@@ -38,6 +39,16 @@ object! {
         pub id: i64,
         pub shown: String,
         pub time: i64,
+    }
+}
+
+object! {
+    /// The kinds of a page's clips by the panel's bits ([youmo_board::clipboard_kinds]), and all there are.
+    #[derive(Clone, Debug, Default, PartialEq, Eq)]
+    pub struct ClipKinds {
+        pub ids: Vec<i64>,
+        pub kinds: Vec<u32>,
+        pub offered: u32,
     }
 }
 
@@ -256,6 +267,19 @@ impl Clips {
             ClipCard { id: c.id, shown, time: c.time }
         };
         Ok(self.now()?.sorted(favorite).into_iter().map(card).collect())
+    }
+
+    /// Told off the UI thread: a full clipboard is some 700,000 characters.
+    pub fn kinds(&self, favorite: bool) -> io::Result<ClipKinds> {
+        let mut told = ClipKinds::default();
+        for c in self.now()?.sorted(favorite) {
+            let text: Vec<u16> = c.text.encode_utf16().take(clipboard_kinds::LOOKED_AT).collect();
+            let kinds = clipboard_kinds::kinds(&text).bits().into();
+            told.ids.push(c.id);
+            told.kinds.push(kinds);
+            told.offered |= kinds;
+        }
+        Ok(told)
     }
 
     pub fn get(&self, id: i64) -> io::Result<Option<Clip>> {
@@ -551,6 +575,17 @@ mod tests {
         c.add("a text past the room".into(), 9, UNLIMITED).unwrap();
         assert_eq!((texts(&c, false).len(), texts(&c, true)), (1, vec!["bbbb".to_string()]));
         assert_eq!(c.favorite(id(&c, false, "a text past the room"), 1).unwrap(), "full");
+    }
+
+    #[test]
+    fn the_kinds_are_the_pages_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = of(&dir, &["https://example.com", "张三 13800000001 小熊路18号"]);
+        let told = c.kinds(false).unwrap();
+        assert_eq!((told.ids.len(), told.offered), (2, 7));
+        let by = |text: &str| told.kinds[told.ids.iter().position(|i| *i == id(&c, false, text)).unwrap()];
+        assert_eq!((by("https://example.com"), by("张三 13800000001 小熊路18号")), (2, 5));
+        assert_eq!(c.kinds(true).unwrap(), ClipKinds::default());
     }
 
     #[test]

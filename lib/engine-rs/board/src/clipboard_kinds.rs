@@ -8,19 +8,40 @@ use std::sync::LazyLock;
 
 use crate::clipboard_chunks::links;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ClipboardKind {
-    Number,
-    Link,
-    Address,
-}
-
 /// The kinds one entry is of: none, or several.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Kinds {
     pub number: bool,
     pub link: bool,
     pub address: bool,
+}
+
+impl Kinds {
+    /// A bit a kind: 1 号码, 2 链接, 4 地址.
+    pub fn bits(self) -> u8 {
+        u8::from(self.number) | u8::from(self.link) << 1 | u8::from(self.address) << 2
+    }
+}
+
+/// The filter's row, dp: its height, and how far below it a finger still means it, 44 in all.
+pub const ROW_DP: f32 = 36.0;
+pub const ROW_REACH_DP: f32 = 8.0;
+/// Of one card with a line of text: less room than it under the row, and the row scrolls away with the cards.
+const CARD_DP: f32 = 48.0;
+
+/// The filter once a page's entries are told, `offered` the bits of them all: `chosen` (0 全部) while any is still of it.
+pub fn kept(chosen: u8, offered: u8) -> u8 {
+    chosen & offered
+}
+
+/// Whether an entry of `kinds` shows under `chosen`.
+pub fn shown(kinds: u8, chosen: u8) -> bool {
+    chosen == 0 || kinds & chosen != 0
+}
+
+/// In a panel `height` dp high the row stays while the cards scroll.
+pub fn row_stays(height: f32) -> bool {
+    height >= ROW_DP + CARD_DP
 }
 
 /// As much of an entry as is looked at, 切词's own length.
@@ -341,38 +362,124 @@ struct Found {
 
 const REGIONS: [&str; 10] = ["自治区", "开发区", "街道", "省", "市", "区", "县", "镇", "乡", "旗"];
 const NOT_REGIONS: [&str; 36] = [
-    "全市", "超市", "城市", "本市", "夜市", "股市", "上市", "门市", "都市", "集市", "菜市", "楼市", "入市", "地区", "小区",
-    "社区", "景区", "园区", "市区", "山区", "城区", "校区", "郊区", "专区", "分区", "时区", "战区", "全区", "全县", "全省",
-    "省区", "城镇", "下乡", "故乡", "护区", "的省",
+    "全市", "超市", "城市", "本市", "夜市", "股市", "上市", "门市", "都市", "集市", "菜市", "楼市", "入市", "地区",
+    "小区", "社区", "景区", "园区", "市区", "山区", "城区", "校区", "郊区", "专区", "分区", "时区", "战区", "全区",
+    "全县", "全省", "省区", "城镇", "下乡", "故乡", "护区", "的省",
 ];
 const SHORT_REGIONS: [&str; 34] = [
-    "北京", "上海", "天津", "重庆", "河北", "山西", "辽宁", "吉林", "江苏", "浙江", "安徽", "福建", "江西", "山东", "河南",
-    "湖北", "湖南", "广东", "海南", "四川", "贵州", "云南", "陕西", "甘肃", "青海", "台湾", "台北", "广西", "西藏", "宁夏",
-    "新疆", "香港", "澳门", "黑龙江",
+    "北京",
+    "上海",
+    "天津",
+    "重庆",
+    "河北",
+    "山西",
+    "辽宁",
+    "吉林",
+    "江苏",
+    "浙江",
+    "安徽",
+    "福建",
+    "江西",
+    "山东",
+    "河南",
+    "湖北",
+    "湖南",
+    "广东",
+    "海南",
+    "四川",
+    "贵州",
+    "云南",
+    "陕西",
+    "甘肃",
+    "青海",
+    "台湾",
+    "台北",
+    "广西",
+    "西藏",
+    "宁夏",
+    "新疆",
+    "香港",
+    "澳门",
+    "黑龙江",
 ];
 
 const ROADS: [&str; 7] = ["大道", "胡同", "弄堂", "路", "街", "巷", "道"];
 const NOT_ROADS: [&str; 64] = [
-    "马路", "公路", "铁路", "网路", "线路", "电路", "思路", "套路", "上路", "半路", "走路", "道路", "大路", "小路", "过路",
-    "问路", "领路", "速路", "字路", "出路", "让路", "回路", "销路", "门路", "通路", "末路", "生路", "退路", "赶路", "带路",
-    "修路", "堵路", "条路", "段路", "顺路", "绕路", "迷路", "气路", "油路", "逛街", "上街", "条街", "行街", "扫街", "小街",
-    "知道", "味道", "频道", "通道", "轨道", "报道", "管道", "隧道", "赛道", "渠道", "地道", "难道", "行道", "车道", "跑道",
-    "一道", "几道", "小巷", "街巷",
+    "马路", "公路", "铁路", "网路", "线路", "电路", "思路", "套路", "上路", "半路", "走路", "道路", "大路", "小路",
+    "过路", "问路", "领路", "速路", "字路", "出路", "让路", "回路", "销路", "门路", "通路", "末路", "生路", "退路",
+    "赶路", "带路", "修路", "堵路", "条路", "段路", "顺路", "绕路", "迷路", "气路", "油路", "逛街", "上街", "条街",
+    "行街", "扫街", "小街", "知道", "味道", "频道", "通道", "轨道", "报道", "管道", "隧道", "赛道", "渠道", "地道",
+    "难道", "行道", "车道", "跑道", "一道", "几道", "小巷", "街巷",
 ];
 
 /// Named by the two 汉字 or more before them.
 const PLACES: [&str; 60] = [
-    "购物中心", "写字楼", "科技园", "软件园", "产业园", "创意园", "工业园", "物流园", "工业区", "图书馆", "体育馆", "电影院",
-    "菜市场", "火车站", "停车场", "小区", "花园", "公寓", "家园", "嘉园", "佳园", "佳苑", "新村", "庄园", "公馆", "名邸",
-    "别墅", "大厦", "大楼", "广场", "中心", "酒店", "饭店", "宾馆", "商场", "商城", "市场", "医院", "大学", "中学", "小学",
-    "学院", "学校", "社区", "公园", "农场", "名苑", "雅苑", "豪庭", "华府", "山庄", "新城", "大院", "园区", "车站", "苑",
-    "府", "城", "坊", "湾",
+    "购物中心",
+    "写字楼",
+    "科技园",
+    "软件园",
+    "产业园",
+    "创意园",
+    "工业园",
+    "物流园",
+    "工业区",
+    "图书馆",
+    "体育馆",
+    "电影院",
+    "菜市场",
+    "火车站",
+    "停车场",
+    "小区",
+    "花园",
+    "公寓",
+    "家园",
+    "嘉园",
+    "佳园",
+    "佳苑",
+    "新村",
+    "庄园",
+    "公馆",
+    "名邸",
+    "别墅",
+    "大厦",
+    "大楼",
+    "广场",
+    "中心",
+    "酒店",
+    "饭店",
+    "宾馆",
+    "商场",
+    "商城",
+    "市场",
+    "医院",
+    "大学",
+    "中学",
+    "小学",
+    "学院",
+    "学校",
+    "社区",
+    "公园",
+    "农场",
+    "名苑",
+    "雅苑",
+    "豪庭",
+    "华府",
+    "山庄",
+    "新城",
+    "大院",
+    "园区",
+    "车站",
+    "苑",
+    "府",
+    "城",
+    "坊",
+    "湾",
 ];
 // one 汉字, in many words: a place only with a door right after
 const ONE_CHAR_PLACES: &str = "苑府城坊湾里郡阁轩邸居园庭庄寨";
 const NOT_PLACES: [&str; 18] = [
-    "这个", "那个", "哪个", "整个", "一个", "每个", "各个", "我们", "你们", "他们", "咱们", "全国", "附近", "所有", "本地",
-    "城市", "其他", "什么",
+    "这个", "那个", "哪个", "整个", "一个", "每个", "各个", "我们", "你们", "他们", "咱们", "全国", "附近", "所有",
+    "本地", "城市", "其他", "什么",
 ];
 /// Ends no name: 我住 5栋, 送到 5栋.
 const NO_NAME_END: &str = "在住是到的了去和你我他她们来从有或跟与给说往叫送这那哪第共及至";
@@ -388,18 +495,47 @@ const VILLAGES: [&str; 3] = ["村", "寨", "屯"];
 const NOT_VILLAGES: [&str; 6] = ["农村", "全村", "乡村", "新村", "山村", "本村"];
 
 const LABELS: [&str; 14] = [
-    "地址", "住址", "地点", "位置", "送到", "寄到", "导航到", "所在地", "送货", "收货", "集合", "看房", "定位", "地区",
+    "地址",
+    "住址",
+    "地点",
+    "位置",
+    "送到",
+    "寄到",
+    "导航到",
+    "所在地",
+    "送货",
+    "收货",
+    "集合",
+    "看房",
+    "定位",
+    "地区",
 ];
 const BESIDE: [&str; 17] = [
-    "东门", "南门", "西门", "北门", "正门", "后门", "侧门", "大门", "门口", "对面", "旁边", "隔壁", "村口", "村委会", "驿站",
-    "居委会", "停车场",
+    "东门",
+    "南门",
+    "西门",
+    "北门",
+    "正门",
+    "后门",
+    "侧门",
+    "大门",
+    "门口",
+    "对面",
+    "旁边",
+    "隔壁",
+    "村口",
+    "村委会",
+    "驿站",
+    "居委会",
+    "停车场",
 ];
 const CROSSING: [&str; 5] = ["路口", "交叉", "交汇", "交界", "街口"];
 
 /// 12号 is the 12th before these.
 const DATE_AFTER: [&str; 34] = [
-    "上午", "下午", "中午", "早", "晚", "凌晨", "起", "前", "后", "止", "截", "开", "线", "选手", "停", "举", "出发", "去",
-    "来", "到", "发", "公告", "方案", "调研", "同事", "电池", "赶集", "同学", "决赛", "有", "是", "要", "会", "就",
+    "上午", "下午", "中午", "早", "晚", "凌晨", "起", "前", "后", "止", "截", "开", "线", "选手", "停", "举", "出发",
+    "去", "来", "到", "发", "公告", "方案", "调研", "同事", "电池", "赶集", "同学", "决赛", "有", "是", "要", "会",
+    "就",
 ];
 
 const DOOR_FIRST: &str = "甲乙丙丁附负底地";
@@ -423,8 +559,7 @@ fn clues(text: &[char]) -> Vec<Found> {
 
 fn found(text: &[char], at: usize) -> Option<(Clue, usize)> {
     static CLUES: LazyLock<Firsts> = LazyLock::new(|| {
-        let words: [&[&str]; 8] =
-            [&LABELS, &BESIDE, &CROSSING, &ROADS, &VILLAGES, &PLACES, &REGIONS, &SHORT_REGIONS];
+        let words: [&[&str]; 8] = [&LABELS, &BESIDE, &CROSSING, &ROADS, &VILLAGES, &PLACES, &REGIONS, &SHORT_REGIONS];
         let firsts = words.into_iter().flatten().filter_map(|w| w.chars().next());
         Firsts::of(firsts.chain(NUMERALS.chars()).chain(DOOR_FIRST.chars()))
     });
@@ -592,7 +727,9 @@ fn door(text: &[char], at: usize) -> Option<(Door, usize)> {
     ];
     if let Some((word, door)) = UNITS.iter().find(|(w, _)| starts(text, unit, w)) {
         let end = unit + word.chars().count();
-        if *door == Door::Number && starts_any(text, end, &DATE_AFTER) && !starts_any(text, end, &["前面", "后面", "对面"])
+        if *door == Door::Number
+            && starts_any(text, end, &DATE_AFTER)
+            && !starts_any(text, end, &["前面", "后面", "对面"])
         {
             return None;
         }
@@ -704,4 +841,27 @@ fn has_one_char_place(text: &[char], clues: &[Found]) -> bool {
 
 fn is_region_name(c: char) -> bool {
     !(c.is_ascii_alphanumeric() || NUMERALS.contains(c) || "东西南北中".contains(c))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_filter_falls_back_to_all_with_the_last_of_its_kind() {
+        let told =
+            [Kinds { number: true, address: true, ..Kinds::default() }, Kinds { link: true, ..Kinds::default() }];
+        let offered = |all: &[Kinds]| all.iter().fold(0, |o, k| o | k.bits());
+        assert_eq!(offered(&told), 7);
+        assert_eq!(kept(4, offered(&told)), 4);
+        // the address deleted, or the other page has none
+        assert_eq!(kept(4, offered(&told[1..])), 0);
+        assert_eq!(told.map(|k| shown(k.bits(), 4)), [true, false]);
+        assert_eq!(told.map(|k| shown(k.bits(), 0)), [true, true]);
+    }
+
+    #[test]
+    fn the_row_scrolls_away_where_it_leaves_no_card() {
+        assert!(row_stays(200.0) && !row_stays(80.0));
+    }
 }

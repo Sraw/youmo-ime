@@ -21,5 +21,12 @@ enum class FavoritesEmpty { LongPressARecent, TurnOnHistory, LimitIsZero }
 
 enum class ClipboardAction { Favorite, Unfavorite, MoveFirst, Split, Edit, SaveQuickPhrase, Share, Delete }
 
+/** What an entry holds, several at once; the filter keeps those chosen as [bit]s, 0 for all. */
+enum class ClipboardKind {
+    Number, Link, Address;
+
+    val bit get() = 1 shl ordinal
+}
+
 /** What is said of a favourite no longer one. */
 enum class Unfavorited { Dropped, Moved, Merged }

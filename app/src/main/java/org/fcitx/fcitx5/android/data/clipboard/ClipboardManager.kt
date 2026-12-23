@@ -20,6 +20,7 @@ import android.database.sqlite.SQLiteTableLockedException
 import androidx.annotation.Keep
 import androidx.annotation.VisibleForTesting
 import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
@@ -28,6 +29,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,6 +45,7 @@ import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Kept
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDao
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.utils.WeakHashSet
@@ -306,7 +310,13 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         it.registerInvalidatedCallback { synchronized(pages) { pages.remove(it) } }
     }
 
-    private fun listsChanged() = synchronized(pages) { pages.snapshot() }.forEach { it.invalidate() }
+    private fun listsChanged() {
+        synchronized(pages) { pages.snapshot() }.forEach { it.invalidate() }
+        changes.update { it + 1 }
+    }
+
+    /** Counts the writes a page could show. */
+    val changes = MutableStateFlow(0L)
 
     // every write a page could show goes through it; a purge alone does not: it takes only marked rows, which no page lists
     private inline fun <T> written(write: () -> T): T = write().also { listsChanged() }
@@ -314,6 +324,36 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
     fun recentEntries() = paged(clbDao.recentEntries())
 
     fun favoriteEntries() = paged(clbDao.favoriteEntries())
+
+    /** Those of [ids] still there, in that order: a page filtered. */
+    fun entriesOf(ids: List<Int>): PagingSource<Int, ClipboardEntry> = paged(EntriesOf(ids))
+
+    private class EntriesOf(private val ids: List<Int>) : PagingSource<Int, ClipboardEntry>() {
+        override fun getRefreshKey(state: PagingState<Int, ClipboardEntry>): Int? =
+            state.anchorPosition?.let { (it - state.config.initialLoadSize / 2).coerceAtLeast(0) }
+
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ClipboardEntry> {
+            val key = (params.key ?: 0).coerceIn(0, ids.size)
+            val from = if (params is LoadParams.Prepend) (key - params.loadSize).coerceAtLeast(0) else key
+            val to = if (params is LoadParams.Prepend) key else (key + params.loadSize).coerceAtMost(ids.size)
+            val found = clbDao.entriesOf(ids.subList(from, to)).associateBy { it.id }
+            return LoadResult.Page(ids.subList(from, to).mapNotNull(found::get), from.takeIf { it > 0 }, to.takeIf { it < ids.size })
+        }
+    }
+
+    /** Each entry of a page in its order with the kinds it holds; none of one [masked], or the filter would tell what the dots hide. */
+    suspend fun kinds(favorite: Boolean, masked: Boolean): List<Pair<Int, Int>> = withContext(Dispatchers.Default) {
+        buildList {
+            do {
+                val some = clbDao.starts(favorite, KINDS_CHARS, size, KINDS_AT_ONCE)
+                some.mapTo(this) { it.id to if (it.sensitive && masked) 0 else RustClipboardPages.kinds(it.text) }
+            } while (some.size == KINDS_AT_ONCE)
+        }
+    }
+
+    // as much as the rules look at
+    private const val KINDS_CHARS = 5000
+    private const val KINDS_AT_ONCE = 64
 
     /** A page's entries in its order, read whole: what a search looks through. */
     suspend fun entries(favorite: Boolean): List<ClipboardEntry> = orNeutral(emptyList()) { clbDao.entries(favorite) }

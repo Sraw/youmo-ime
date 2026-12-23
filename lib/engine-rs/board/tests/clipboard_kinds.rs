@@ -60,13 +60,26 @@ fn how_long_it_takes() {
     let lines: Vec<&str> = set.lines().collect();
     let usual = (0..lines.len()).map(|i| of(&format!("{} {}", lines[i], lines[(i * 7 + 3) % lines.len()]), 50));
     let mut sets = vec![("50 long", usual.collect::<Vec<_>>())];
-    let long = [("mixed", &*set), ("digits", "1234567890"), ("spaced", "12 345 6 "), ("chat", "今天我们在这里说话"), ("roads", "小熊路口三"), ("marks", "a.")];
+    let long = [
+        ("mixed", &*set),
+        ("digits", "1234567890"),
+        ("spaced", "12 345 6 "),
+        ("chat", "今天我们在这里说话"),
+        ("roads", "小熊路口三"),
+        ("marks", "a."),
+    ];
     sets.extend(long.map(|(name, s)| (name, vec![of(s, 5000)])));
     for (name, texts) in sets {
-        for n in [1000, 5000] {
-            let from = std::time::Instant::now();
-            let told = texts.iter().cycle().take(n).filter(|t| kinds(t).address).count();
-            println!("{name} {n}: {:?} ({told})", from.elapsed());
-        }
+        // the best of many for each text: what else the machine does is left out
+        let best = |t: &Vec<u16>| {
+            let once = || {
+                let from = std::time::Instant::now();
+                std::hint::black_box(kinds(t));
+                from.elapsed()
+            };
+            (0..200).map(|_| once()).min().unwrap()
+        };
+        let one = texts.iter().map(best).sum::<std::time::Duration>() / texts.len() as u32;
+        println!("{name}: {one:?}, 1000 {:?}, 5000 {:?}", one * 1000, one * 5000);
     }
 }

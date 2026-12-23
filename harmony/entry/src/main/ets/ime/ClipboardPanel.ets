@@ -5,14 +5,14 @@
 import { BusinessError, pasteboard, systemDateTime } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, ClipHit, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
+  clearUrls, Clip, clipActions, ClipCard, clipFavoritesEmpty, clipFilterRow, ClipFilterRow, ClipHit, clipKindKept, ClipKinds, clipPageShows, ClipPieces, clipShowsEnter, Clips, ClipSearch, ClipUndo,
   plainClipPieces, plainClipSearch, sweepStarts, UnfavoredClip
 } from 'libyoumo_ohos.so';
 import { util } from '@kit.ArkTS';
 import { ClipRecord, clipText, ClipTake, notWhole } from '../common/ClipTake';
 import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
-import { CLIP_LINES, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
+import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
@@ -47,7 +47,15 @@ interface ClipMenu {
 @ObservedV2
 class ClipboardState {
   @Trace favorites: boolean = false;
+  // those shown: the page's, or of the kind chosen alone
   @Trace list: ClipCard[] = [];
+  @Trace page: ClipCard[] = [];
+  // the filter's bits, 0 全部
+  @Trace chosen: number = 0;
+  @Trace offered: number = 0;
+  // undefined till the page just turned to is told, its row then the page's before
+  private told: ClipKinds | undefined = undefined;
+  private tellings: number = 0;
   // its file did not read: not the same as none
   @Trace unread: boolean = false;
   @Trace menu: ClipMenu | undefined = undefined;
@@ -105,16 +113,50 @@ class ClipboardState {
   load(): void {
     this.unread = true;
     this.with((clips: Clips) => {
-      this.list = clips.list(this.favorites);
+      this.page = clips.list(this.favorites);
       this.unread = false;
     });
     if (this.unread) {
-      this.list = [];
+      this.page = [];
     }
+    this.filter();
+    this.tell();
+  }
+
+  private filter(): void {
+    const told = this.told;
+    if (this.chosen === 0 || told === undefined) {
+      this.list = this.page;
+      return;
+    }
+    const shown = new Set(told.ids.filter((_id: number, i: number) => (told.kinds[i] & this.chosen) !== 0));
+    this.list = this.page.filter((c: ClipCard) => shown.has(c.id));
+  }
+
+  // off the UI thread: a history with no limit takes a while
+  private tell(): void {
+    const n = ++this.tellings;
+    Typing.clips()?.kindsLater(this.favorites).then((told: ClipKinds) => {
+      if (n === this.tellings) {
+        this.told = told;
+        this.offered = told.offered;
+        this.chosen = clipKindKept(this.chosen, told.offered);
+        this.filter();
+      }
+    }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'clip kinds: %{public}s', e.message));
+  }
+
+  choose(kind: number): void {
+    this.menu = undefined;
+    this.chosen = kind;
+    this.filter();
   }
 
   open(): void {
     this.close();
+    this.chosen = 0;
+    this.offered = 0;
+    this.told = undefined;
     this.load();
     const next = this.splitNext;
     this.splitNext = undefined;
@@ -145,6 +187,7 @@ class ClipboardState {
   show(favorites: boolean): void {
     this.endSearch();
     this.menu = undefined;
+    this.told = undefined;
     this.favorites = favorites;
     this.load();
   }
@@ -506,7 +549,7 @@ export struct ClipboardBar {
           }
           this.button('搜索', 'clip-search', () => this.s.searching, () => this.s.searching ? this.s.endSearch() : this.s.startSearch())
           this.button('清空', 'clip-clear', () => this.s.asking, () => {
-            if (!this.s.favorites && this.s.list.length > 0) {
+            if (!this.s.favorites && this.s.page.length > 0) {
               this.s.asking = true;
             }
           })
@@ -551,6 +594,10 @@ export struct ClipboardPanel {
   private pieceWidths: number[] = [];
   private rowHeight: number = 0;
   private readonly scroller: Scroller = new Scroller();
+  private readonly flow: Scroller = new Scroller();
+  @Local height: number = 0;
+  @Local kindsHeight: number = clipFilterRow(0).height;
+  @Local scrolled: number = 0;
   private down: number[] = [];
   private swept: SweepFrom | undefined = undefined;
   // a card of 最近 swiped sideways, and how far
@@ -590,7 +637,7 @@ export struct ClipboardPanel {
   }
 
   private shows(): string {
-    return clipPageShows(this.s.favorites, Typing.settingsNow().clipboardOn, this.s.list.length === 0);
+    return clipPageShows(this.s.favorites, Typing.settingsNow().clipboardOn, this.s.page.length === 0);
   }
 
   @Builder
@@ -606,9 +653,64 @@ export struct ClipboardPanel {
     .id(id)
   }
 
+  // over the cards, those there are of; a finger a little below it means it still
+  @Builder
+  kinds() {
+    Scroll() {
+      Row() {
+        ForEach(CLIP_KINDS.filter((k: ClipKindName) => k.bit === 0 || (this.s.offered & k.bit) !== 0), (k: ClipKindName) => {
+          Stack() {
+            Text(k.name)
+              .fontSize(14)
+              .fontColor(this.color(this.s.chosen === k.bit ? 'genericActiveForeground' : 'keyText'))
+              .textAlign(TextAlign.Center)
+              .maxLines(1)
+              .constraintSize({ minWidth: 44, minHeight: this.row(0).height - 8 })
+              .padding({ left: 12, right: 12 })
+              .borderRadius(this.row(0).height / 2)
+              .backgroundColor(this.color(this.s.chosen === k.bit ? 'genericActiveBackground' : 'clipboardEntry'))
+          }
+          .padding({ left: 4, right: 4, top: 4, bottom: 4 + this.row(0).reach })
+          .accessibilityGroup(true)
+          .accessibilityText(`筛选：${k.name}`)
+          .accessibilitySelected(this.s.chosen === k.bit)
+          .onTouch(pressFeel)
+          .onClick(() => {
+            this.s.choose(k.bit);
+            this.flow.scrollEdge(Edge.Top);
+          })
+          .id(`clip-kind-${k.bit}`)
+        }, (k: ClipKindName) => `${k.bit}`)
+      }
+      .padding({ left: 2, right: 2 })
+      .onAreaChange((_old: Area, now: Area) => {
+        // a large font makes it higher
+        this.kindsHeight = (now.height as number) - this.row(0).reach;
+      })
+    }
+    .scrollable(ScrollDirection.Horizontal)
+    .scrollBar(BarState.Off)
+    .constraintSize({ maxWidth: '100%' })
+    .translate({ y: this.stays() ? 0 : -Math.max(0, this.scrolled) })
+    .id('clip-kinds')
+  }
+
+  private row(height: number): ClipFilterRow {
+    return clipFilterRow(height);
+  }
+
+  // in a panel too low for the row and a card it goes up with them
+  private stays(): boolean {
+    return this.row(this.height - (this.kindsHeight - this.row(0).height)).stays;
+  }
+
+  private rowRoom(): number {
+    return this.s.offered === 0 ? 0 : this.kindsHeight;
+  }
+
   @Builder
   cards() {
-    WaterFlow() {
+    WaterFlow({ scroller: this.flow }) {
       // hundreds of cards made at once would freeze the keyboard
       Repeat<ClipCard>(this.s.list).each((c: RepeatItem<ClipCard>) => {
         FlowItem() {
@@ -625,7 +727,7 @@ export struct ClipboardPanel {
             .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture().onAction(() => {
               KeyFeedback.buzz(true);
-              this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.list[0]?.id === c.item.id) };
+              this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.page[0]?.id === c.item.id) };
             }))
             .id(`clip-${c.index}`)
         }
@@ -659,11 +761,15 @@ export struct ClipboardPanel {
     .columnsTemplate('1fr 1fr')
     .columnsGap(6)
     .rowsGap(6)
-    .padding(6)
+    .padding({ left: 6, right: 6, bottom: 6, top: this.stays() ? 6 : 6 + this.rowRoom() })
+    .margin({ top: this.stays() ? this.rowRoom() : 0 })
+    .onDidScroll(() => {
+      this.scrolled = this.flow.currentOffset().yOffset;
+    })
     // a card scrolled into the padding takes its tap there: drawn there too
     .clipContent(ContentClipMode.BOUNDARY)
     .width('100%')
-    .height('100%')
+    .height(this.stays() ? this.height - this.rowRoom() : '100%')
   }
 
   @Builder
@@ -695,7 +801,7 @@ export struct ClipboardPanel {
   @Builder
   ask() {
     Column({ space: 16 }) {
-      Text('要删除全部最近条目吗？收藏不受影响。').fontSize(16).fontColor(this.color('popupText'))
+      Text(this.s.chosen === 0 ? '要删除全部最近条目吗？收藏不受影响。' : '要删除全部最近条目吗？包括没显示出来的。收藏不受影响。').fontSize(16).fontColor(this.color('popupText'))
       Row({ space: 24 }) {
         Text('取消').fontSize(16).fontColor(this.color('popupText')).padding(8).onClick(() => {
           this.s.asking = false;
@@ -901,7 +1007,7 @@ export struct ClipboardPanel {
 
   build() {
     Stack() {
-      Stack() {
+      Stack({ alignContent: Alignment.TopStart }) {
         if (this.s.pieces.length > 0) {
           this.split()
         } else if (this.s.searching) {
@@ -924,6 +1030,9 @@ export struct ClipboardPanel {
             '复制后点右上角的「粘贴」：文字上屏，也记在这里。没在设置的「剪贴板」里允许读取剪贴板，键盘自己读不了', 'clip-empty')
         } else {
           this.cards()
+          if (this.s.offered !== 0) {
+            this.kinds()
+          }
         }
       }
       .width('100%')
@@ -951,6 +1060,9 @@ export struct ClipboardPanel {
     .width('100%')
     .height('100%')
     .backgroundColor(this.color('keyboard'))
+    .onAreaChange((_old: Area, now: Area) => {
+      this.height = now.height as number;
+    })
     .id('clipboard')
   }
 }

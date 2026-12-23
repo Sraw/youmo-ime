@@ -59,6 +59,20 @@ object RustClipboardPages {
         }?.all { all[number()] }.orEmpty()
     }
 
+    /** The kinds [text] holds, [ClipboardKind.bit]s; none where the library did not load. */
+    fun kinds(text: String): Int = KeyPolicyDoor.ask(148) { text(text) }?.number() ?: 0
+
+    /** The kind still chosen once a page's entries hold the kinds [offered]. */
+    fun kindKept(chosen: Int, offered: Int): Int = asked(76, chosen.toDouble(), offered.toDouble()) ?: 0
+
+    /** In dp: the filter row's height, how far below it a finger still means it; whether it [stays] as the cards scroll. */
+    data class FilterRow(val height: Float, val reach: Float, val stays: Boolean)
+
+    /** In a panel [height] dp high. */
+    fun filterRow(height: Float): FilterRow =
+        KeyPolicyDoor.figures(77, height.toDouble())?.let { FilterRow(it[0].toFloat(), it[1].toFloat(), it[2] != 0.0) }
+            ?: FilterRow(0f, 0f, stays = true)
+
     private const val BULLET = "•"
 
     // what the crate looks at: four lines of 128 and their breaks

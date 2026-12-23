@@ -645,7 +645,9 @@ per line.
   for a change alone on iOS, nothing written over what did not read. A restore leaves a backup's favourites beside the
   clips (`TO_MERGE`); the next read takes them in under the lock, the newest first while there is room (2 MB of text on
   iOS), and counts those left out for the app's page. `panel`: 快速输入 opened with the files as they are,
-  the clipboard's 切词 and search by the engine's words and readings.
+  the clipboard's 切词 and search by the engine's words and readings. What a clip holds for the panel's 号码 链接 地址 is `board`'s
+  `clipboard_kinds`, told anew each time the panel opens and kept nowhere; its two sets of made-up examples (`board/tests/data/clipboard_kinds*.tsv`)
+  hold how many are told right, and a rule is worked on against the first alone.
 - The backup in all three bindings is one source, `backup/door/`: `door.rs` (the types and `Door`, conversions only)
   compiled into each, `uniffi.rs` (`Backups` for Kotlin and Swift) into `ffi` and `ffi-ios`; `ffi-ohos/src/backups.rs` is
   ArkTS's. Each runs the same turn (a restore killed before the platform's steps, done at the next start, written

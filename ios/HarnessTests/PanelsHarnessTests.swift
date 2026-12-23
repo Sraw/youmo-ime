@@ -68,6 +68,28 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertEqual(cell("clip-0").label, first)
     }
 
+    /// The row over the cards: each kind its own, 全部 again with the last of one.
+    // @Uat("TB-430")
+    func testClipKinds() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "0"])
+        let clips = try XCTUnwrap(ClipStore.clips)
+        for (i, text) in ["13800000001", "https://example.com/a", "张三 13800000002 小熊路18号", "明天见"].enumerated() {
+            _ = try clips.add(text: text, now: Int64(i + 1), limit: 50)
+        }
+        panel("clipboard")
+        XCTAssertTrue(app.buttons["clip-kind-1"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.buttons["clip-kind-1"].label, "筛选：号码")
+        app.buttons["clip-kind-1"].tap()
+        XCTAssertTrue(cell("clip-1").exists)
+        XCTAssertFalse(cell("clip-2").exists, "all still shown")
+        app.buttons["clip-kind-2"].tap()
+        XCTAssertEqual(cell("clip-0").label, "https://example.com/a")
+        cell("clip-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Delete"].tap()
+        XCTAssertTrue(cell("clip-2").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["clip-kind-2"].exists)
+    }
+
     /// 用我的输入习惯 off: neither the user's words, 固定首位 and phrases nor the symbol panel's 最近, all there again once it
     /// is on; what is blocked is blocked in both (the pages that add the word, turn it and clear: testHabits' XCUITest).
     // @From("testHabits")
