@@ -134,9 +134,8 @@ impl Manager {
             }
             (page.updated(&before)?, step)
         };
-        at.home.put_text(RARE_CHARS, &after)?;
+        at.changed(RARE_CHARS, &before, &after)?;
         self.rare_step = back.then_some((before, after));
-        at.added()?;
         self.rare(at)
     }
 

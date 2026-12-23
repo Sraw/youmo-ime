@@ -1,4 +1,5 @@
 use super::*;
+use crate::home::COMMON_WORDS;
 use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
@@ -1247,8 +1248,8 @@ fn an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with() {
     let file = root.join("codes.txt");
     let import = |e: &mut Engine, bytes: &[u8]| {
         fs::write(&file, bytes).unwrap();
-        let read = e.ok(json!({"do": "aux.file", "path": file}));
-        e.ask(json!({"do": "aux.import", "token": read["token"]}))
+        let read = e.ask(json!({"do": "aux.file", "path": file}));
+        if read.get("error").is_some() { read } else { e.ask(json!({"do": "aux.import", "token": read["token"]})) }
     };
     let filtered = |e: &mut Engine, code: &str| {
         let t = &mut e.desk.as_mut().unwrap().typist;
@@ -1274,7 +1275,34 @@ fn an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with() {
         assert_eq!((&said["error"], &said["what"]), (&json!("aux.refused"), &json!(what)));
     }
     assert_eq!(e.ok(json!({"do": "aux"}))["chars"], json!(2), "the last one stays");
+    assert!(matches!(e.hear(json!({"do": "aux"})), Answered::Now(_)), "counted once");
+    let asked = json!({"do": "aux.file", "path": file});
+    let Answered::Later(read) = e.hear(asked) else { panic!("read on the engine's thread") };
+    read();
     fs::write(&file, vec![b'a'; youmo_engine::stroke::aux_code::MOST_BYTES + 1]).unwrap();
     assert_eq!(e.error(json!({"do": "aux.file", "path": file})), "too_large");
+    e.close();
+}
+
+#[test]
+fn a_list_that_cannot_be_written_stays_as_it_was() {
+    let root = scratch("manage-unwritten");
+    let mut e = Engine::open(&root);
+    let new = |text: &str| json!({"text": text, "pinyin": "mi zi pang", "replacements": "米"});
+    e.ok(json!({"do": "common.put", "new": new("米字旁")}));
+    let before = e.ok(json!({"do": "common"}));
+    let path = e.home.host_data().join(COMMON_WORDS);
+    let in_the_way = PathBuf::from(format!("{}.new", path.display()));
+    fs::create_dir(&in_the_way).unwrap();
+    e.error(json!({"do": "common.put", "new": new("木字旁")}));
+    assert_eq!(e.ok(json!({"do": "common"})), before);
+    // an export that cannot be written leaves the last one
+    let out = root.join("out.txt");
+    fs::write(&out, "earlier").unwrap();
+    fs::create_dir(root.join("out.txt.new")).unwrap();
+    e.error(json!({"do": "common.export", "path": out}));
+    assert_eq!(fs::read_to_string(&out).unwrap(), "earlier");
+    fs::remove_dir(&in_the_way).unwrap();
+    e.ok(json!({"do": "common.put", "new": new("木字旁")}));
     e.close();
 }

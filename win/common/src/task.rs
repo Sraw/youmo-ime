@@ -3,6 +3,7 @@
 //! the same way.
 
 use crate::who;
+use std::os::windows::io::OwnedHandle;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
@@ -19,6 +20,10 @@ use windows::Win32::System::TaskScheduler::{
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, HRESULT, Result};
+
+/// What the settings program run to take the user's own part away ends with where all of it went: a code the scheduler
+/// itself never has for a task, as its 0 may be of a run that has not begun.
+pub const LEFT: i32 = 77;
 
 const FOLDER: &str = "Youmo";
 const ENGINE: &str = "Engine-";
@@ -154,15 +159,17 @@ fn put(name: &str, xml: &str, fresh: Option<&str>) -> Result<()> {
     })
 }
 
-// How a run whose process was never seen failed, by the task's record: `refreshed`, what the run answered with. The record
-// reads 0 while the task is queued and again just before the exit code is written, so a 0 in it tells nothing.
-fn failed(refreshed: Option<HRESULT>, last: Option<i32>) -> Option<i32> {
+// What a run whose process could not be opened ended with, by the task's record: `refreshed`, what the run answered with.
+// The record reads 0 while the task is queued and again just before the exit code is written, so a 0 in it tells nothing.
+fn recorded(refreshed: Option<HRESULT>, last: Option<i32>) -> Option<i32> {
     let ended = refreshed == Some(SCHED_E_TASK_NOT_RUNNING);
     last.filter(|last| ended && ![0, NOT_RUN, RUNS, QUEUED].contains(last))
 }
 
 /// Runs `program` with `words` as `user`, where that is logged on, with the user's ordinary rights. `wait`: how long for its
 /// end, whose exit code is given; None: only for its start. Not knowing in time is an error, never an exit code.
+/// A 0 is known only of a process this one may open, which another user's may refuse: what is waited for across users says
+/// that it went well by another code.
 /// `started`: told the process's number, where it is known.
 pub fn run_once(
     user: &str,
@@ -171,11 +178,23 @@ pub fn run_once(
     wait: Option<Duration>,
     started: impl Fn(u32) + Send + Sync,
 ) -> Result<Option<i32>> {
+    run_opened(user, program, words, wait, started, |pid| who::process(pid).ok())
+}
+
+fn run_opened(
+    user: &str,
+    program: &Path,
+    words: &str,
+    wait: Option<Duration>,
+    started: impl Fn(u32) + Send + Sync,
+    open: impl Fn(u32) -> Option<OwnedHandle> + Send + Sync,
+) -> Result<Option<i32>> {
     let name = format!(r"\{FOLDER}\Once-{user}");
     put(&name, &described(user, program, Some(words), false), Some(user))?;
     // SAFETY: plain COM calls.
     let ran = with(|service| unsafe {
         let task = task(service, &name)?;
+        let before = who::now();
         let running = task.Run(&VARIANT::default())?;
         let until = Instant::now() + wait.unwrap_or(STARTS);
         let mut process = None;
@@ -189,13 +208,14 @@ pub fn run_once(
                 if wait.is_none() {
                     return Ok(None);
                 }
-                process = who::process(pid).ok();
+                // one that began before is another, which has the number of a run already over
+                process = open(pid).filter(|p| who::created(p).is_ok_and(|at| at >= before));
             }
             if let Some(process) = &process {
                 if let Some(code) = who::exit_code(process)? {
                     return Ok(Some(code));
                 }
-            } else if let Some(code) = failed(refreshed.err().map(|e| e.code()), task.LastTaskResult().ok()) {
+            } else if let Some(code) = recorded(refreshed.err().map(|e| e.code()), task.LastTaskResult().ok()) {
                 return if wait.is_some() { Ok(Some(code)) } else { Err(E_FAIL.into()) };
             }
             if Instant::now() > until {
@@ -544,12 +564,12 @@ mod tests {
         for (refreshed, last) in
             [(None, NOT_RUN), (None, 0), (None, QUEUED), (None, RUNS), (None, 0), (gone, RUNS), (gone, 0)]
         {
-            assert_eq!(failed(refreshed, Some(last)), None, "{refreshed:?} {last:#x}");
+            assert_eq!(recorded(refreshed, Some(last)), None, "{refreshed:?} {last:#x}");
         }
-        assert_eq!(failed(gone, Some(7)), Some(7));
-        assert_eq!(failed(None, Some(7)), None, "an earlier run's");
-        assert_eq!(failed(Some(E_FAIL), Some(7)), None);
-        assert_eq!(failed(gone, None), None);
+        assert_eq!(recorded(gone, Some(7)), Some(7));
+        assert_eq!(recorded(None, Some(7)), None, "an earlier run's");
+        assert_eq!(recorded(Some(E_FAIL), Some(7)), None);
+        assert_eq!(recorded(gone, None), None);
     }
 
     #[test]
@@ -563,6 +583,23 @@ mod tests {
         assert!(run_once(&user, none, "", None, |_| ()).is_err());
         let slow = "/c ping -n 4 127.0.0.1 >nul";
         assert!(run_once(&user, cmd, slow, Some(Duration::from_millis(500)), |_| ()).is_err());
+    }
+
+    // as an administrator's setup is refused by the process of the standard user whose password it was not
+    #[test]
+    fn a_program_that_may_not_be_opened_is_known_by_its_code_and_a_0_of_it_is_not() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let user = who::Token::own().unwrap().user().unwrap();
+        let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
+        let run = |words: &str, most: u64| {
+            let begun = Instant::now();
+            let ended = run_opened(&user, cmd, words, Some(Duration::from_secs(most)), |_| (), |_| None);
+            (ended, begun.elapsed())
+        };
+        let (left, took) = run(&format!("/c exit {LEFT}"), 60);
+        assert_eq!(left.unwrap(), Some(LEFT));
+        assert!(took < Duration::from_secs(30), "{took:?}");
+        assert!(run("/c exit 0", 5).0.is_err());
     }
 
     #[test]

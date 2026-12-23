@@ -54,7 +54,8 @@ fn main() {
         // the folder by the system's word, not by a variable any of the user's programs may set
         let local = system::known(&windows::Win32::UI::Shell::FOLDERID_LocalAppData);
         let Some(data) = local.map(|l| l.join("Youmo")) else { std::process::exit(2) };
-        std::process::exit(i32::from(!user::leave(&data, words.get(1).is_some_and(|w| w == "forget"))));
+        let left = user::leave(&data, words.get(1).is_some_and(|w| w == "forget"));
+        std::process::exit(if left { youmo_win_common::task::LEFT } else { 1 });
     }
     let local = std::env::var_os("LOCALAPPDATA").filter(|l| !l.is_empty());
     let Some(data) = local.map(|l| std::path::PathBuf::from(l).join("Youmo")) else { std::process::exit(2) };

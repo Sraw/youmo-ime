@@ -1,27 +1,69 @@
-//! 辅助码's imported table.
+//! 辅助码's imported table. It may be of megabytes, so it is read and counted off the engine's thread, which answers keys.
 
-use super::{Answered, Done, Fail, Here, Manager, Picked, fail};
+use super::{Answered, Done, Fail, Here, Manager, What, fail, text};
+use crate::home::{place, seen, write_new};
 use serde_json::{Value as Json, json};
-use youmo_engine::stroke::aux_code::{self, MOST_BYTES};
+use std::io::Read;
+use std::path::PathBuf;
+use std::sync::PoisonError;
+use std::{fs, io};
+use youmo_engine::stroke::aux_code::{self, IMPORTED, MOST_BYTES};
 
 impl Manager {
-    pub(super) fn aux(&self, at: &Here) -> Done {
-        Ok(json!({"chars": aux_code::imported(&at.home.learning()).0}))
-    }
-
-    pub(super) fn aux_file(&mut self, ask: &Json) -> Answered {
-        self.picked(ask, Picked::Aux, MOST_BYTES)
-    }
-
-    /// The file read in the place of the last table, which stays where this one does not go well.
-    pub(super) fn aux_import(&mut self, at: &Here, ask: &Json) -> Done {
-        let bytes = self.take_picked(ask, Picked::Aux)?;
-        // the backups' and the learning's folder: another engine has it
-        if !at.desk.as_ref().ok_or_else(|| fail("no_engine"))?.typist().keeps() {
-            return Err(fail("words.elsewhere"));
+    pub(super) fn aux(&self, at: &Here) -> Answered {
+        let dir = at.home.learning();
+        let now = seen(&dir.join(IMPORTED));
+        let count = self.aux_count.clone();
+        let (then, chars) = *count.lock().unwrap_or_else(PoisonError::into_inner);
+        if now == then {
+            return Answered::Now(json!({"chars": chars}));
         }
-        let done = aux_code::import_into(&at.home.learning(), &bytes)
-            .map_err(|e| Fail::with("aux.refused", json!({"what": e.key()})))?;
-        Ok(json!({"chars": done.chars, "codes": done.codes, "skipped": done.skipped}))
+        Answered::Later(Box::new(move || {
+            let chars = aux_code::imported(&dir).0;
+            *count.lock().unwrap_or_else(PoisonError::into_inner) = (now, chars);
+            json!({"chars": chars})
+        }))
+    }
+
+    pub(super) fn aux_file(&mut self, at: &Here, ask: &Json) -> Answered {
+        let (path, to) = match text(ask, "path").and_then(|p| Ok((PathBuf::from(p), self.passing(at, IMPORTED)?))) {
+            Ok(both) => both,
+            Err(f) => return Answered::Now(f.json()),
+        };
+        self.stage(move || {
+            let mut bytes = Vec::new();
+            fs::File::open(&path)?.take(MOST_BYTES as u64 + 1).read_to_end(&mut bytes)?;
+            if bytes.len() > MOST_BYTES {
+                return Err(fail("too_large"));
+            }
+            let read = aux_code::import(&bytes, |table| write_new(&to, table))
+                .map_err(|e| Fail::with("aux.refused", json!({"what": e.key()})))?;
+            Ok((What::Codes(to, read), json!({})))
+        })
+    }
+
+    /// The table read in the place of the last one, which stays where this one does not go well.
+    pub(super) fn aux_import(&mut self, at: &Here, ask: &Json) -> Done {
+        let (file, read) = match self.take(ask)? {
+            What::Codes(file, read) => (file, read),
+            other => {
+                other.give_up();
+                return Err(fail("gone"));
+            }
+        };
+        let put = || {
+            // the backups' and the learning's folder: another engine has it
+            if !at.desk.as_ref().ok_or_else(|| fail("no_engine"))?.typist().keeps() {
+                return Err(fail("words.elsewhere"));
+            }
+            let dir = at.home.learning();
+            fs::create_dir_all(&dir).and_then(|()| place(&file, &dir.join(IMPORTED))).map_err(|e: io::Error| {
+                Fail::with("aux.refused", json!({"what": aux_code::ImportError::Write(e.to_string()).key()}))
+            })
+        };
+        put().inspect_err(|_| _ = fs::remove_file(&file))?;
+        let count = (seen(&at.home.learning().join(IMPORTED)), read.chars);
+        *self.aux_count.lock().unwrap_or_else(PoisonError::into_inner) = count;
+        Ok(json!({"chars": read.chars, "codes": read.codes, "skipped": read.skipped}))
     }
 }

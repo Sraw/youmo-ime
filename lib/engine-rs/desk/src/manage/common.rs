@@ -1,8 +1,9 @@
 //! 常用词: the user's words and what each is to give first, listed, edited, moved, and in and out of files.
 
 use super::{Answered, Done, Fail, Here, Manager, Picked, fail, text};
-use crate::home::COMMON_WORDS;
+use crate::home::{COMMON_WORDS, put};
 use serde_json::{Value as Json, json};
+use std::path::Path;
 use youmo_engine::phrase::CommonWords;
 use youmo_typist::common_words::{CommonWord, common_word, common_words_of, common_words_text};
 use youmo_typist::word_files::MAX_TEXT;
@@ -22,9 +23,8 @@ fn listed(at: &Here) -> Result<Vec<CommonWord>, Fail> {
 }
 
 fn written(at: &mut Here, list: &[CommonWord]) -> Done {
-    let file = common_words_text(list, &at.home.text(COMMON_WORDS)?)?;
-    at.home.put_text(COMMON_WORDS, &file)?;
-    at.added()?;
+    let before = at.home.text(COMMON_WORDS)?;
+    at.changed(COMMON_WORDS, &before, &common_words_text(list, &before)?)?;
     Ok(json!({"rows": list.iter().map(row).collect::<Vec<_>>()}))
 }
 
@@ -110,7 +110,7 @@ impl Manager {
     /// With the file's lines that did not read, so that another computer or phone loses none.
     pub(super) fn common_export(&self, at: &Here, ask: &Json) -> Done {
         let file = common_words_text(&listed(at)?, &at.home.text(COMMON_WORDS)?)?;
-        std::fs::write(text(ask, "path")?, file)?;
+        put(Path::new(text(ask, "path")?), &file)?;
         Ok(json!({}))
     }
 }

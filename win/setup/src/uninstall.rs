@@ -46,7 +46,7 @@ pub fn uninstall(quiet: bool) -> Result<()> {
     // last: while it is there, all of this can be done again
     Key::open_to_change(HKEY_LOCAL_MACHINE, PROGRAMS, View::Bits64)?.delete(PROGRAM)?;
     if !quiet {
-        done(words_go && !matches!(left, Ok(Some(0))));
+        done(words_go && !matches!(left, Ok(Some(task::LEFT))));
     }
     Ok(())
 }

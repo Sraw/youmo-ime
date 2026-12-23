@@ -10,7 +10,7 @@ mod phrases;
 mod rare;
 mod words;
 
-use crate::home::Home;
+use crate::home::{Home, Seen};
 use crate::settings::{self, METHODS, Settings};
 use crate::{Desk, Shortcuts, name, packs};
 use serde_json::{Map, Value as Json, json};
@@ -23,6 +23,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use youmo_backup::{Pending, Roots, Token};
 use youmo_engine::runtime::im;
+use youmo_engine::stroke::aux_code::AuxImported;
 use youmo_pack::manifest::PackKind;
 use youmo_pack::shelf::{Checker, Refusal, Status};
 use youmo_settings::schema::{Kind, SettingDef, Value, backup_json};
@@ -59,6 +60,16 @@ impl Here<'_> {
     // the user's texts as they are now, told to the engine there is
     fn added(&self) -> Result<(), String> {
         self.desk.as_ref().map_or(Ok(()), |desk| self.home.add(desk.typist()))
+    }
+
+    // a text of the user's written and told; as it was `before` again where the engine does not take it
+    fn changed(&self, name: &str, before: &str, after: &str) -> Result<(), Fail> {
+        self.home.put_text(name, after)?;
+        self.added().inspect_err(|_| {
+            let _ = self.home.put_text(name, before);
+            let _ = self.added();
+        })?;
+        Ok(())
     }
 }
 
@@ -116,12 +127,13 @@ fn answer(done: Done) -> Json {
 #[derive(Clone, Copy, PartialEq)]
 enum Picked {
     Common,
-    Aux,
 }
 
 // read and checked, shown to the user, and not done yet
 enum What {
     Read(Picked, Vec<u8>),
+    /// a table written out, and what was read of it
+    Codes(PathBuf, AuxImported),
     /// and whether it is there by this reading alone
     Pack(PathBuf, bool),
     Words {
@@ -141,7 +153,7 @@ impl What {
         match self {
             What::Pack(path, true) => _ = fs::remove_file(path),
             What::Pack(..) | What::Read(..) => {}
-            What::Words { file, .. } => _ = fs::remove_file(file),
+            What::Codes(file, _) | What::Words { file, .. } => _ = fs::remove_file(file),
             What::Theme(opened, themes) => youmo_themes::give_up(&themes, &opened.dir),
             What::Backup { roots, owner } => youmo_backup::discard(&roots, &owner),
         }
@@ -167,6 +179,8 @@ pub struct Manager {
     opened: u32,
     // the rare characters' file before the last step and after it
     rare_step: Option<(String, String)>,
+    // the auxiliary table's file as it was counted, and its characters
+    aux_count: Arc<Mutex<(Seen, usize)>>,
 }
 
 fn random() -> Token {
@@ -183,7 +197,15 @@ fn text<'a>(ask: &'a Json, key: &str) -> Result<&'a str, Fail> {
 
 impl Manager {
     pub fn new(about: About) -> Manager {
-        Manager { about, launch: random(), stage: Arc::default(), pending: None, opened: 0, rare_step: None }
+        Manager {
+            about,
+            launch: random(),
+            stage: Arc::default(),
+            pending: None,
+            opened: 0,
+            rare_step: None,
+            aux_count: Arc::default(),
+        }
     }
 
     /// The engine's first opening: a restore a process before began is gone on with, and then the pack in use or one put
@@ -277,7 +299,8 @@ impl Manager {
             "backup.file" => return self.backup_file(at, ask),
             "backup.export" => return self.export(at, ask),
             "common.file" => return self.common_file(ask),
-            "aux.file" => return self.aux_file(ask),
+            "aux.file" => return self.aux_file(at, ask),
+            "aux" => return self.aux(at),
             "cancel" => {
                 self.let_go();
                 Ok(json!({}))
@@ -318,7 +341,6 @@ impl Manager {
             "rare.group" => self.rare_group(at, ask),
             "rare.search" => self.rare_search(at, ask),
             "rare.set" => self.rare_set(at, ask),
-            "aux" => self.aux(at),
             "aux.import" => self.aux_import(at, ask),
             "themes" => self.themes(at),
             "theme.import" => self.theme_import(at, ask),

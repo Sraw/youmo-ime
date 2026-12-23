@@ -58,7 +58,7 @@ const LEARNING_AGAIN: Duration = Duration::from_secs(600);
 const KEEP_AGAIN: Duration = Duration::from_secs(10);
 
 // a file as last looked at
-type Seen = Option<(SystemTime, u64)>;
+pub(crate) type Seen = Option<(SystemTime, u64)>;
 
 pub struct Home {
     root: PathBuf,
@@ -361,20 +361,24 @@ pub(crate) fn put(path: &Path, text: &str) -> io::Result<()> {
     let mut new = path.as_os_str().to_owned();
     new.push(".new");
     let new = Path::new(&new);
-    let write = || {
-        let mut file = fs::File::create(new)?;
-        file.write_all(text.as_bytes())?;
-        file.sync_all()?;
-        drop(file);
-        rename(new, path)
-    };
-    write().inspect_err(|_| _ = fs::remove_file(new))?;
+    write_new(new, text).and_then(|()| place(new, path)).inspect_err(|_| _ = fs::remove_file(new))
+}
+
+/// A file that is to be put in another's place whole, on the disk before that.
+pub(crate) fn write_new(new: &Path, text: &str) -> io::Result<()> {
+    let mut file = fs::File::create(new)?;
+    file.write_all(text.as_bytes())?;
+    file.sync_all()
+}
+
+pub(crate) fn place(new: &Path, path: &Path) -> io::Result<()> {
+    rename(new, path)?;
     // the name too, where a directory syncs
     let _ = path.parent().map(|d| youmo_os_file::open_to_sync(d).and_then(|d| d.sync_all()));
     Ok(())
 }
 
-fn seen(path: &Path) -> Seen {
+pub(crate) fn seen(path: &Path) -> Seen {
     let m = fs::metadata(path).ok()?;
     Some((m.modified().ok()?, m.len()))
 }

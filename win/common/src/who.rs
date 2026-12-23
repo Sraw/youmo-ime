@@ -9,6 +9,7 @@ use windows::Win32::Security::{
     TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+use windows::Win32::System::SystemInformation::GetSystemTimeAsFileTime;
 use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
 use windows::Win32::System::Threading::{
     GetCurrentProcess, GetCurrentProcessId, GetExitCodeProcess, GetProcessTimes, OpenProcess, OpenProcessToken,
@@ -187,6 +188,13 @@ pub fn exit_code(process: &OwnedHandle) -> Result<Option<i32>> {
     // SAFETY: an out parameter.
     unsafe { GetExitCodeProcess(HANDLE(process.as_raw_handle()), &mut code)? };
     Ok((code != STILL_ACTIVE.0 as u32).then_some(code as i32))
+}
+
+/// The time as [created] has it.
+pub fn now() -> u64 {
+    // SAFETY: no arguments.
+    let now = unsafe { GetSystemTimeAsFileTime() };
+    u64::from(now.dwHighDateTime) << 32 | u64::from(now.dwLowDateTime)
 }
 
 /// When a process started: with its number, that process alone.

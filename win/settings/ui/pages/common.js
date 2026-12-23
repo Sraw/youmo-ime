@@ -79,7 +79,8 @@ export async function common(app) {
   const item = (w, i) => {
     const keys = w.keys.map((key, k) => (w.full_only && k === w.keys.length - 1 ? t('common_word_keys_full_pinyin_only', key) : key));
     const arrow = (up, sign, text) => button(sign, () => app.does(() => ask('common.move', { text: w.text, up }).then(() => {})), 'small',
-      { 'aria-label': `${t(text)} ${w.text}`, title: t(text), disabled: !((up ? i - 1 : i + 1) in rows), 'data-id': `${text} ${w.text}` });
+      { 'aria-label': `${t(text)} ${w.text}`, title: t(text), // among what a search found, a place in the whole list would not be seen to change
+        disabled: Boolean(view.find.trim()) || !((up ? i - 1 : i + 1) in rows), 'data-id': `${text} ${w.text}` });
     return row({ title: `${w.text} → ${w.replacements.join('、')}`, summary: keys.join(' · ') },
       arrow(true, '↑', 'move_up'), arrow(false, '↓', 'move_down'),
       button(t('edit'), () => app.does(() => open(w)), 'small', { 'aria-label': `${t('edit')} ${w.text}` }),
