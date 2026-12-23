@@ -14,6 +14,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 use youmo_desk::run::Heard;
+use youmo_desk::system::Ended;
 use youmo_desk::talk::{self, Caller};
 use youmo_os_file::FileId;
 
@@ -52,15 +53,15 @@ impl There {
     }
 }
 
-/// Why there are no sockets. `lock`: for want of the lock on them.
+/// Why there are no sockets. `lock`: why the lock on them is not had, where it is for want of that.
 pub struct Shut {
     pub why: String,
-    pub lock: bool,
+    pub lock: Option<Ended>,
 }
 
 impl From<String> for Shut {
     fn from(why: String) -> Shut {
-        Shut { why, lock: false }
+        Shut { why, lock: None }
     }
 }
 
@@ -72,8 +73,9 @@ pub fn open(run: &Path, typing: bool) -> Result<Doors, Shut> {
     }
     let lock = match lock::take(&run.join("run.lock"), lock::WAIT) {
         Ok(lock @ Lock::Held(_)) => lock,
-        Ok(Lock::None(why)) => return Err(Shut { why, lock: true }),
-        Err(Taken) => return Err(Shut { why: "another engine has them".to_owned(), lock: true }),
+        Ok(Lock::None(why)) => return Err(Shut { why, lock: Some(Ended::NoLock) }),
+        Ok(Lock::Lockless(why)) => return Err(Shut { why, lock: Some(Ended::NoLocks) }),
+        Err(Taken) => return Err(Shut { why: "another engine has them".to_owned(), lock: Some(Ended::Taken) }),
     };
     let mut there = There(Vec::new());
     let mut listen = |name: &str| {
