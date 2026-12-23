@@ -1,0 +1,672 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! What a clipboard entry holds, for the panel's 号码 链接 地址: told by rules from its text each time, kept nowhere. An
+//! address missed is still under 全部, so where it is unsure it says none.
+
+use crate::clipboard_chunks::links;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClipboardKind {
+    Number,
+    Link,
+    Address,
+}
+
+/// The kinds one entry is of: none, or several.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Kinds {
+    pub number: bool,
+    pub link: bool,
+    pub address: bool,
+}
+
+/// As much of an entry as is looked at, 切词's own length.
+pub const LOOKED_AT: usize = 5000;
+
+// stands where a link was: neither digit, letter nor 汉字
+const LINK: char = '\u{1}';
+
+pub fn kinds(text: &[u16]) -> Kinds {
+    let text = &text[..text.len().min(LOOKED_AT)];
+    let links = links(text);
+    let mut plain: Vec<char> = Vec::with_capacity(text.len());
+    let mut at = 0;
+    for link in &links {
+        plain.extend(folded(&text[at..link.start]));
+        plain.push(LINK);
+        at = link.end;
+    }
+    plain.extend(folded(&text[at..]));
+    Kinds { number: has_number(&plain), link: !links.is_empty(), address: has_address(&plain) }
+}
+
+/// Full-width letters, digits and marks as ASCII; the traditional characters the rules look for as simplified.
+fn folded(text: &[u16]) -> impl Iterator<Item = char> {
+    const TRADITIONAL: &str = "號号樓楼棟栋層层區区縣县鎮镇鄉乡單单廈厦廣广場场園园門门莊庄電电話话機机學学醫医臺台灣湾國国幾几熱热線线館馆寫写貨货點点網网鐵铁馬马這这條条個个";
+    char::decode_utf16(text.iter().copied()).map(|c| {
+        let c = c.unwrap_or(char::REPLACEMENT_CHARACTER);
+        match c {
+            '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
+            '\u{3000}' | '\u{A0}' | '\t' => ' ',
+            '–' | '—' | '‐' | '‑' => '-',
+            '\u{4E00}'..='\u{9FFF}' => {
+                let mut pairs = TRADITIONAL.chars();
+                while let (Some(from), Some(to)) = (pairs.next(), pairs.next()) {
+                    if from == c {
+                        return to;
+                    }
+                }
+                c
+            }
+            _ => c,
+        }
+    })
+}
+
+fn is_han(c: char) -> bool {
+    matches!(c, '\u{4E00}'..='\u{9FFF}' | '\u{3400}'..='\u{4DBF}' | '〇')
+}
+
+fn starts(text: &[char], at: usize, with: &str) -> bool {
+    let mut i = at;
+    with.chars().all(|c| {
+        i += 1;
+        text.get(i - 1) == Some(&c)
+    })
+}
+
+fn ends(text: &[char], with: &str) -> bool {
+    let mut left = text.iter().rev();
+    with.chars().rev().all(|c| left.next() == Some(&c))
+}
+
+fn starts_any(text: &[char], at: usize, with: &[&str]) -> bool {
+    with.iter().any(|w| starts(text, at, w))
+}
+
+fn ends_any(text: &[char], with: &[&str]) -> bool {
+    with.iter().any(|w| ends(text, w))
+}
+
+// ---- numbers
+
+/// Digits, and what stands between them and the group before.
+struct Group {
+    from: usize,
+    to: usize,
+    spaced: bool,
+    dotted: bool,
+}
+
+const PHONE_WORDS: [&str; 17] = [
+    "电话", "手机", "座机", "客服", "热线", "拨打", "致电", "总机", "前台", "传真", "拨", "请打", "tel", "phone",
+    "mobile", "call", "咨询",
+];
+const NOT_PHONE_WORDS: [&str; 10] = ["单号", "编号", "卡号", "流水号", "qq", "群", "群号", "验证码", "尾号", "id"];
+const COUNTED: &str = "元块人个件次张条日美万亿%度分";
+
+fn has_number(text: &[char]) -> bool {
+    let mut at = 0;
+    while at < text.len() {
+        if !text[at].is_ascii_alphanumeric() {
+            at += 1;
+            continue;
+        }
+        let groups = groups(text, &mut at);
+        if !groups.is_empty() && any_phone(text, &groups) {
+            return true;
+        }
+    }
+    false
+}
+
+/// From the word at `at`: the groups of digits joined by single marks, `at` moved past them; none of a word with letters.
+fn groups(text: &[char], at: &mut usize) -> Vec<Group> {
+    let mut out: Vec<Group> = Vec::new();
+    loop {
+        let from = *at;
+        while text.get(*at).is_some_and(char::is_ascii_alphanumeric) {
+            *at += 1;
+        }
+        if !text[from..*at].iter().all(char::is_ascii_digit) {
+            return out;
+        }
+        let between = out.last().map_or(&[][..], |g| &text[g.to..from]);
+        let spaced = between.iter().any(|c| " ()".contains(*c));
+        out.push(Group { from, to: *at, spaced, dotted: between.contains(&'.') });
+        let mut next = *at;
+        while next < text.len() && next - *at < 3 && " -.()".contains(text[next]) {
+            next += 1;
+        }
+        if next == *at || !text.get(next).is_some_and(char::is_ascii_digit) {
+            return out;
+        }
+        *at = next;
+    }
+}
+
+fn any_phone(text: &[char], groups: &[Group]) -> bool {
+    let before = &text[..groups[0].from];
+    let abroad = ends(before, "+") || ends(before, "+(");
+    let near = trimmed_end(before);
+    let last = near[near.len().saturating_sub(12)..].iter().map(char::to_ascii_lowercase).collect::<Vec<_>>();
+    if near.last().is_some_and(|c| "¥$€£￥#_".contains(*c)) || (!abroad && ends_any(&last, &NOT_PHONE_WORDS)) {
+        return false;
+    }
+    if abroad && is_abroad(text, groups) {
+        return true;
+    }
+    (0..groups.len()).filter(|&i| i == 0 || groups[i].spaced).any(|i| {
+        (i + 1..=groups.len())
+            .filter(|&j| j == groups.len() || groups[j].spaced)
+            .take(5)
+            .any(|j| is_phone(text, &groups[i..j], i == 0 && j == groups.len()))
+            || (i == 0 && is_spelled_out(text, groups))
+    })
+}
+
+fn trimmed_end(text: &[char]) -> &[char] {
+    let end = text.iter().rposition(|c| !" :+(".contains(*c)).map_or(0, |i| i + 1);
+    &text[..end]
+}
+
+fn digits(text: &[char], groups: &[Group]) -> String {
+    groups.iter().flat_map(|g| &text[g.from..g.to]).collect()
+}
+
+/// After a +: a country's code and 8 to 15 digits in all.
+fn is_abroad(text: &[char], groups: &[Group]) -> bool {
+    let mut count = 0;
+    for (i, g) in groups.iter().enumerate() {
+        count += g.to - g.from;
+        let ends = groups.get(i + 1).is_none_or(|next| next.spaced);
+        if ends && (8..=15).contains(&count) {
+            return text[groups[0].from] != '0' && !counted(text, g.to);
+        }
+    }
+    false
+}
+
+/// 1 3 8 0 0 …: a mobile's 11 digits however they are parted, nothing else beside them.
+fn is_spelled_out(text: &[char], groups: &[Group]) -> bool {
+    groups.len() <= 11 && !groups.iter().any(|g| g.dotted) && is_mobile(&digits(text, groups))
+}
+
+fn is_mobile(digits: &str) -> bool {
+    let d = digits.as_bytes();
+    d.len() == 11 && d[0] == b'1' && (b'3'..=b'9').contains(&d[1])
+}
+
+fn is_phone(text: &[char], mut groups: &[Group], alone: bool) -> bool {
+    let end = groups[groups.len() - 1].to;
+    let mut first = digits(text, &groups[..1]);
+    if groups.len() > 1 && (first == "86" || first == "0086") {
+        groups = &groups[1..];
+        first = digits(text, &groups[..1]);
+    }
+    let shape: Vec<usize> = groups.iter().map(|g| g.to - g.from).collect();
+    let all = digits(text, groups);
+    let local = all.strip_prefix("0086").or(all.strip_prefix("86")).filter(|d| d.len() == 11);
+    match shape[..] {
+        [11] | [3, 4, 4] | [3, 8] | [5, 6] | [7, 4] | [3, 3, 5] if is_mobile(&all) => return true,
+        [13 | 15] => return local.is_some_and(is_mobile),
+        _ => {}
+    }
+    if groups.iter().any(|g| g.dotted) || counted(text, end) {
+        return false;
+    }
+    if (all.starts_with("400") || all.starts_with("800")) && all.len() == 10 {
+        // 700 800 900 1000 is a list
+        return shape.len() == 1 || (alone && matches!(shape[..], [3, 7] | [3, 3, 4] | [3, 4, 3]));
+    }
+    if is_landline(&first, &all, &shape) {
+        return true;
+    }
+    let short = match shape[..] {
+        [5 | 6] => all.starts_with("95"),
+        [7] | [3, 4] => true,
+        [8] | [4, 4] => !is_date(&all),
+        _ => false,
+    };
+    short && alone && has_phone_word(text, groups[0].from)
+}
+
+/// An area's code of 3 or 4 digits, a number of 7 or 8, an extension or none.
+fn is_landline(first: &str, all: &str, shape: &[usize]) -> bool {
+    let d = all.as_bytes();
+    let area = if d.len() < 10 || d[0] != b'0' || d[1] == b'0' {
+        return false;
+    } else if d[1] <= b'2' {
+        3
+    } else {
+        4
+    };
+    if shape.len() == 1 {
+        return d.len() == 11 || (d.len() == 12 && area == 4);
+    }
+    first.len() == area && matches!(shape[1..], [7 | 8] | [7 | 8, 1..=5] | [3 | 4, 4] | [3 | 4, 4, 1..=5])
+}
+
+fn is_date(d: &str) -> bool {
+    let part = |r: std::ops::Range<usize>| d[r].parse::<u32>().unwrap_or(0);
+    (1900..2100).contains(&part(0..4)) && (1..=12).contains(&part(4..6)) && (1..=31).contains(&part(6..8))
+}
+
+fn counted(text: &[char], at: usize) -> bool {
+    let next = at + text[at..].iter().take_while(|c| **c == ' ').count();
+    text.get(next).is_some_and(|c| COUNTED.contains(*c)) && !starts(text, next, "人工")
+}
+
+/// 电话, 客服 … within a few characters before, no sentence ended between; another number may stand there (95019 或 95020).
+fn has_phone_word(text: &[char], at: usize) -> bool {
+    let from = at.saturating_sub(18);
+    let before: Vec<char> = text[from..at].iter().map(char::to_ascii_lowercase).collect();
+    let cut = before.iter().rposition(|c| "。;!?".contains(*c)).map_or(0, |i| i + 1);
+    let before = &before[cut..];
+    (0..=before.len()).rev().any(|end| {
+        let gap = &before[end..];
+        let far = gap.iter().filter(|c| !c.is_ascii_digit() && !" :-(\n".contains(**c)).count();
+        far <= 3 && ends_any(&before[..end], &PHONE_WORDS)
+    })
+}
+
+// ---- addresses
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Clue {
+    /// 省 市 区 县 镇 乡 街道
+    Region,
+    /// 路 街 大道 巷 胡同
+    Road,
+    /// A named 小区, 大厦, 医院 …
+    Place,
+    Village,
+    Door(Door),
+    /// 地址: 送到
+    Label,
+    /// 东门 路口 对面: beside a named place.
+    Beside,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Door {
+    /// 18号
+    Number,
+    /// 3弄 3号院
+    Lane,
+    /// 3栋 A座 2单元 3号楼
+    Building,
+    /// 5楼 3层
+    Floor,
+    /// 501室, 3-2-501
+    Room,
+    /// 501, 12-3: only right after a building
+    Bare,
+    /// 村's 3组
+    Group,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Found {
+    clue: Clue,
+    from: usize,
+    to: usize,
+}
+
+const REGIONS: [&str; 10] = ["自治区", "开发区", "街道", "省", "市", "区", "县", "镇", "乡", "旗"];
+const NOT_REGIONS: [&str; 36] = [
+    "全市", "超市", "城市", "本市", "夜市", "股市", "上市", "门市", "都市", "集市", "菜市", "楼市", "入市", "地区", "小区",
+    "社区", "景区", "园区", "市区", "山区", "城区", "校区", "郊区", "专区", "分区", "时区", "战区", "全区", "全县", "全省",
+    "省区", "城镇", "下乡", "故乡", "护区", "的省",
+];
+const SHORT_REGIONS: [&str; 34] = [
+    "北京", "上海", "天津", "重庆", "河北", "山西", "辽宁", "吉林", "江苏", "浙江", "安徽", "福建", "江西", "山东", "河南",
+    "湖北", "湖南", "广东", "海南", "四川", "贵州", "云南", "陕西", "甘肃", "青海", "台湾", "台北", "广西", "西藏", "宁夏",
+    "新疆", "香港", "澳门", "黑龙江",
+];
+
+const ROADS: [&str; 7] = ["大道", "胡同", "弄堂", "路", "街", "巷", "道"];
+const NOT_ROADS: [&str; 64] = [
+    "马路", "公路", "铁路", "网路", "线路", "电路", "思路", "套路", "上路", "半路", "走路", "道路", "大路", "小路", "过路",
+    "问路", "领路", "速路", "字路", "出路", "让路", "回路", "销路", "门路", "通路", "末路", "生路", "退路", "赶路", "带路",
+    "修路", "堵路", "条路", "段路", "顺路", "绕路", "迷路", "气路", "油路", "逛街", "上街", "条街", "行街", "扫街", "小街",
+    "知道", "味道", "频道", "通道", "轨道", "报道", "管道", "隧道", "赛道", "渠道", "地道", "难道", "行道", "车道", "跑道",
+    "一道", "几道", "小巷", "街巷",
+];
+
+/// Named by the two 汉字 or more before them.
+const PLACES: [&str; 60] = [
+    "购物中心", "写字楼", "科技园", "软件园", "产业园", "创意园", "工业园", "物流园", "工业区", "图书馆", "体育馆", "电影院",
+    "菜市场", "火车站", "停车场", "小区", "花园", "公寓", "家园", "嘉园", "佳园", "佳苑", "新村", "庄园", "公馆", "名邸",
+    "别墅", "大厦", "大楼", "广场", "中心", "酒店", "饭店", "宾馆", "商场", "商城", "市场", "医院", "大学", "中学", "小学",
+    "学院", "学校", "社区", "公园", "农场", "名苑", "雅苑", "豪庭", "华府", "山庄", "新城", "大院", "园区", "车站", "苑",
+    "府", "城", "坊", "湾",
+];
+// one 汉字, in many words: a place only with a door right after
+const ONE_CHAR_PLACES: &str = "苑府城坊湾里郡阁轩邸居园庭庄寨";
+const NOT_PLACES: [&str; 26] = [
+    "这个", "那个", "哪个", "整个", "一个", "我们", "你们", "他们", "咱们", "全国", "附近", "所有", "每个", "各个", "本地",
+    "城市", "农贸的", "股票", "期货", "国际的", "其他", "什么", "到了", "去了", "公司的", "政府",
+];
+/// Ends no name: 我住 5栋, 送到 5栋.
+const NO_NAME_END: &str = "在住是到的了去和你我他她们来从有或跟与给说往叫送这那哪第共及至";
+
+/// A bare number right after these is a room's.
+const WITH_ROOMS: [&str; 13] =
+    ["写字楼", "公寓", "大厦", "大楼", "酒店", "宾馆", "小区", "花园", "家园", "苑", "中心", "公馆", "塔"];
+
+/// Of a hospital or a hotel, between its name and the floor.
+const PARTS: [&str; 7] = ["住院部", "门诊楼", "门诊部", "主楼", "附楼", "写字楼", "教学楼"];
+
+const VILLAGES: [&str; 3] = ["村", "寨", "屯"];
+const NOT_VILLAGES: [&str; 6] = ["农村", "全村", "乡村", "新村", "山村", "本村"];
+
+const LABELS: [&str; 14] = [
+    "地址", "住址", "地点", "位置", "送到", "寄到", "导航到", "所在地", "送货", "收货", "集合", "看房", "定位", "地区",
+];
+const BESIDE: [&str; 17] = [
+    "东门", "南门", "西门", "北门", "正门", "后门", "侧门", "大门", "门口", "对面", "旁边", "隔壁", "村口", "村委会", "驿站",
+    "居委会", "停车场",
+];
+const CROSSING: [&str; 5] = ["路口", "交叉", "交汇", "交界", "街口"];
+
+/// 12号 is the 12th before these.
+const DATE_AFTER: [&str; 34] = [
+    "上午", "下午", "中午", "早", "晚", "凌晨", "起", "前", "后", "止", "截", "开", "线", "选手", "停", "举", "出发", "去",
+    "来", "到", "发", "公告", "方案", "调研", "同事", "电池", "赶集", "同学", "决赛", "有", "是", "要", "会", "就",
+];
+
+const NUMERALS: &str = "零〇一二三四五六七八九十百两";
+
+fn clues(text: &[char]) -> Vec<Found> {
+    let mut out: Vec<Found> = Vec::new();
+    let mut at = 0;
+    while at < text.len() {
+        let found = found(text, at);
+        match found {
+            Some((clue, to)) => {
+                out.push(Found { clue, from: at, to });
+                at = to;
+            }
+            None => at += 1,
+        }
+    }
+    out
+}
+
+fn found(text: &[char], at: usize) -> Option<(Clue, usize)> {
+    let c = text[at];
+    if c.is_ascii_alphanumeric() || NUMERALS.contains(c) || "甲乙丙丁附负底地".contains(c) {
+        if let Some((door, to)) = door(text, at) {
+            return Some((Clue::Door(door), to));
+        }
+    }
+    if !is_han(c) {
+        return None;
+    }
+    let of = |words: &[&str]| words.iter().find(|w| starts(text, at, w)).map(|w| at + w.chars().count());
+    if let Some(to) = of(&LABELS)
+        && (starts_any(text, at, &["送到", "寄到", "导航到"]) || text.get(to).is_none_or(|c| ": \n在是就".contains(*c)))
+    {
+        return Some((Clue::Label, to));
+    }
+    if let Some(to) = of(&BESIDE).or_else(|| of(&CROSSING)) {
+        return Some((Clue::Beside, to));
+    }
+    let name = han_before(text, at);
+    if name >= 1
+        && let Some(to) = of(&ROADS)
+        && !ends_any(&text[..to], &NOT_ROADS)
+        && !starts_any(text, to, &["由", "人", "灯", "况", "程", "线", "上", "过", "舞", "头", "具", "理", "德", "歉"])
+    {
+        // 一路平安 is no road, 泡泡一路 is
+        let counted_road = text[at - 1..at].iter().all(|c| NUMERALS.contains(*c)) && name < 2;
+        if !(counted_road || ends(&text[..to], "街") && text.get(to) == Some(&'道')) {
+            return Some((Clue::Road, section(text, to)));
+        }
+    }
+    if name >= 1
+        && let Some(to) = of(&VILLAGES)
+        && !ends_any(&text[..to], &NOT_VILLAGES)
+        && !starts_any(text, to, &["里", "民", "干", "庄", "子"])
+    {
+        return Some((Clue::Village, to));
+    }
+    if name >= 2
+        && let Some(to) = of(&PLACES)
+        && !ends_any(&text[..at], &NOT_PLACES)
+        && !NO_NAME_END.contains(text[at - 1])
+        && !starts_any(text, to, &["部", "价", "化", "舞", "市"])
+    {
+        return Some((Clue::Place, part(text, to)));
+    }
+    if name >= 2
+        && let Some(to) = of(&REGIONS)
+        && !ends_any(&text[..to], &NOT_REGIONS)
+        && !starts_any(text, to, &["场", "民", "长", "值", "级"])
+    {
+        return Some((Clue::Region, to));
+    }
+    of(&SHORT_REGIONS).map(|to| (Clue::Region, to))
+}
+
+/// 汉字 right before, no more than three counted.
+fn han_before(text: &[char], at: usize) -> usize {
+    text[..at].iter().rev().take(3).take_while(|c| is_han(**c)).count()
+}
+
+/// A road's 四段 or 中段 with it.
+fn section(text: &[char], at: usize) -> usize {
+    match text.get(at..at + 2) {
+        Some([c, '段']) if NUMERALS.contains(*c) || c.is_ascii_digit() || "东西南北中".contains(*c) => at + 2,
+        _ => at,
+    }
+}
+
+/// A place's 东区, B区, 二期, 南塔 with it.
+fn part(text: &[char], mut at: usize) -> usize {
+    while let Some([c, '区' | '期' | '塔' | '馆']) = text.get(at..at + 2)
+        && (NUMERALS.contains(*c) || c.is_ascii_alphanumeric() || "东西南北中".contains(*c))
+    {
+        at += 2;
+    }
+    at
+}
+
+/// The door that begins at `at`, and where it ends.
+fn door(text: &[char], at: usize) -> Option<(Door, usize)> {
+    if at > 0 && (text[at - 1].is_ascii_alphanumeric() || (text[at - 1] == '.' && text[at].is_ascii_digit())) {
+        return None;
+    }
+    if starts(text, at, "地下") || starts(text, at, "底楼") || starts(text, at, "底层") {
+        return Some((Door::Floor, at + 2));
+    }
+    let mut to = at;
+    if starts_any(text, at, &["No.", "NO.", "no."]) {
+        to = at + 3;
+        while text.get(to) == Some(&' ') {
+            to += 1;
+        }
+        let digits = text[to..].iter().take_while(|c| c.is_ascii_digit()).count();
+        return (digits > 0).then_some((Door::Number, to + digits));
+    }
+    if "甲乙丙丁附负".contains(text[to]) {
+        to += 1;
+    }
+    let from = to;
+    let numeral = text.get(to).is_some_and(|c| NUMERALS.contains(*c));
+    let mut dashes = 0;
+    let mut last = to;
+    while let Some(&c) = text.get(to) {
+        if (numeral && NUMERALS.contains(c)) || (!numeral && c.is_ascii_alphanumeric()) {
+            to += 1;
+        } else if !numeral
+            && to > last
+            && "-~～".contains(c)
+            && text.get(to + 1).is_some_and(char::is_ascii_alphanumeric)
+        {
+            dashes += 1;
+            to += 1;
+            last = to;
+        } else {
+            break;
+        }
+    }
+    if to == from || to - from > 11 || to - last > 5 {
+        return None;
+    }
+    // a word (Room, Tel) is no door's number
+    let letters = text[from..to].iter().filter(|c| c.is_ascii_alphabetic()).count();
+    if letters > 1 {
+        return None;
+    }
+    let mut unit = to;
+    while text.get(unit) == Some(&' ') && unit < to + 2 {
+        unit += 1;
+    }
+    const UNITS: [(&str, Door); 28] = [
+        ("号楼", Door::Building),
+        ("号院", Door::Lane),
+        ("号门", Door::Building),
+        ("号馆", Door::Building),
+        ("号库", Door::Building),
+        ("号厂房", Door::Building),
+        ("号别墅", Door::Building),
+        ("号宿舍", Door::Building),
+        ("号摊位", Door::Room),
+        ("号教学楼", Door::Building),
+        ("单元", Door::Building),
+        ("栋", Door::Building),
+        ("幢", Door::Building),
+        ("座", Door::Building),
+        ("弄", Door::Lane),
+        ("巷", Door::Lane),
+        ("院", Door::Lane),
+        ("楼", Door::Floor),
+        ("层", Door::Floor),
+        ("室", Door::Room),
+        ("铺", Door::Room),
+        ("房", Door::Room),
+        ("门", Door::Building),
+        ("组", Door::Group),
+        ("队", Door::Group),
+        ("社", Door::Group),
+        ("户", Door::Room),
+        ("号", Door::Number),
+    ];
+    if let Some((word, door)) = UNITS.iter().find(|(w, _)| starts(text, unit, w)) {
+        let end = unit + word.chars().count();
+        if *door == Door::Number && starts_any(text, end, &DATE_AFTER) && !starts_any(text, end, &["前面", "后面", "对面"])
+        {
+            return None;
+        }
+        return Some((*door, end));
+    }
+    if numeral || !text[from].is_ascii_alphanumeric() {
+        return None;
+    }
+    let digits = to - last - text[last..to].iter().filter(|c| c.is_ascii_alphabetic()).count();
+    match dashes {
+        2 if (2..=4).contains(&digits) => Some((Door::Room, to)),
+        0 if letters <= 1 && (3..=4).contains(&digits) => Some((Door::Bare, to)),
+        1 if digits >= 1 => Some((Door::Bare, to)),
+        _ => None,
+    }
+}
+
+fn has_address(text: &[char]) -> bool {
+    let clues = clues(text);
+    // right after, but for a space or a mark
+    let next = |a: &Found, b: &Found| {
+        let part = PARTS.iter().find(|p| starts(text, a.to, p)).map_or(0, |p| p.chars().count());
+        let between = text.get(a.to + part..b.from).unwrap_or(&text[a.to..b.from]);
+        between.len() <= 3 && between.iter().all(|c| " ,、\n()-·".contains(*c))
+    };
+    // 汉字 only from one to the next: a name, no sentence's mark
+    let runs_on = |a: &Found, b: &Found| {
+        b.from - a.to <= 10 && text[a.to..b.from].iter().all(|c| is_han(*c) || " \n".contains(*c))
+    };
+    let after = |f: &Found| text.get(f.to).copied();
+    clues.iter().enumerate().any(|(i, a)| {
+        let b = clues.get(i + 1);
+        let door = b.filter(|b| next(a, b)).and_then(|b| match b.clue {
+            Clue::Door(d) => Some((d, b)),
+            _ => None,
+        });
+        let beside = b.is_some_and(|b| b.clue == Clue::Beside && b.from - a.to <= 2);
+        match a.clue {
+            Clue::Road => {
+                matches!(door, Some((Door::Number | Door::Lane | Door::Building | Door::Room, _)))
+                    || b.is_some_and(|b| {
+                        // 小熊路和饼干街路口
+                        b.clue == Clue::Road
+                            && b.from - a.to <= 7
+                            && text[a.to..b.from].iter().any(|c| "和与、/".contains(*c))
+                            && clues.get(i + 2).is_some_and(|c| c.clue == Clue::Beside && c.from - b.to <= 1)
+                    })
+            }
+            Clue::Place => {
+                beside
+                    || match door {
+                        // 咕噜小区8号停水
+                        Some((Door::Number, d)) => after(d).is_none_or(|c| !is_han(c)),
+                        // 彩虹写字楼1506, no 公园100
+                        Some((Door::Bare, d)) => {
+                            after(d).is_none_or(|c| !is_han(c))
+                                && text[a.to..d.from].iter().all(|c| *c == ' ')
+                                && ends_any(&text[..a.to], &WITH_ROOMS)
+                        }
+                        Some(_) => true,
+                        None => false,
+                    }
+            }
+            Clue::Village => {
+                beside || matches!(door, Some((Door::Number | Door::Group | Door::Building | Door::Room, _)))
+            }
+            Clue::Region => {
+                // 星河市云岭区彩虹大厦, 泡泡镇饼干村
+                let Some(b) = b.filter(|b| runs_on(a, b)) else { return false };
+                let ended = |f: &Found| after(f).is_none_or(|c| !is_han(c));
+                let place = |f: &Found| matches!(f.clue, Clue::Place | Clue::Village) && ended(f);
+                b.clue == Clue::Region && clues.get(i + 2).is_some_and(|c| runs_on(b, c) && place(c))
+            }
+            Clue::Label => clues[i + 1..].iter().take_while(|b| b.from <= a.to + 25).enumerate().any(|(n, b)| {
+                matches!(b.clue, Clue::Road | Clue::Place | Clue::Village)
+                    || (n > 0 && b.clue == Clue::Region)
+                    || (b.clue == Clue::Beside && starts(text, b.from, "路口") && han_before(text, b.from) >= 2)
+            }),
+            Clue::Door(Door::Building) => {
+                // 万花城市之光5栋302: a name of no known kind, then a building and what is in it
+                let named = han_before(text, a.from) >= 3 && !NO_NAME_END.contains(text[a.from - 1]);
+                named && matches!(door, Some((Door::Building | Door::Room | Door::Bare | Door::Floor, _)))
+            }
+            _ => false,
+        }
+    }) || has_one_char_place(text, &clues)
+}
+
+/// 小熊苑8号楼, 饼干里7号: a character of many words names a place only with a door behind it.
+fn has_one_char_place(text: &[char], clues: &[Found]) -> bool {
+    clues.iter().any(|d| {
+        let Clue::Door(door) = d.clue else { return false };
+        let sure = match door {
+            Door::Building | Door::Room => true,
+            Door::Number => text.get(d.to).is_none_or(|c| !is_han(*c)),
+            _ => false,
+        };
+        let mut end = d.from;
+        while end > 1 && text[end - 1] == ' ' {
+            end -= 1;
+        }
+        // its 南区, 3期
+        while end > 2 && "区期".contains(text[end - 1]) && !is_region_name(text[end - 2]) {
+            end -= 2;
+        }
+        sure && end > 0 && ONE_CHAR_PLACES.contains(text[end - 1]) && han_before(text, end - 1) >= 2
+    })
+}
+
+fn is_region_name(c: char) -> bool {
+    !(c.is_ascii_alphanumeric() || NUMERALS.contains(c) || "东西南北中".contains(c))
+}

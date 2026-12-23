@@ -23,6 +23,7 @@ pub mod candidate_menu;
 pub mod card_nav;
 pub mod cleared_text;
 pub mod clipboard_chunks;
+pub mod clipboard_kinds;
 pub mod clipboard_pages;
 pub mod clipboard_search;
 pub mod code_route;
