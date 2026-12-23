@@ -242,13 +242,14 @@ fn plainly_none(text: &[char], from: usize, to: usize) -> Option<usize> {
         && !from.checked_sub(1).is_some_and(|i| is(i, "."))
         && let Some((part, _)) = number(end + 1)
         && !(is(part, ".") && number(part + 1).is_some())
-        // 1.13800000001 is a list's first
-        && (part - end - 1 != 11 || value == 0)
+        // 1.13800000001 is a list's first, 010.62345678 a phone
+        && (part - end - 1 < 8 || (value == 0 && len == 1))
     {
         return Some(part);
     }
     let next = end + text[end..].iter().take(3).take_while(|c| **c == ' ').count();
-    let unit = starts_any(text, next, &UNITS) && !starts(text, next, "元旦");
+    // 13800000001 万先生
+    let unit = len < 11 && starts_any(text, next, &UNITS) && !starts(text, next, "元旦");
     (unit || from.checked_sub(1).is_some_and(|i| is(i, "¥$€£￥"))).then_some(end)
 }
 
@@ -311,7 +312,7 @@ const CITIES: [&str; 35] = [
     "黑龙江",
     "内蒙古",
 ];
-const PLACES: [&str; 29] = [
+const PLACES: [&str; 30] = [
     "小区",
     "公寓",
     "新村",
@@ -339,6 +340,7 @@ const PLACES: [&str; 29] = [
     "农场",
     "山庄",
     "车站",
+    "地铁站",
     "图书馆",
     "高速",
 ];
