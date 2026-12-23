@@ -65,6 +65,12 @@ class VoiceDataPlugin : Plugin<Project> {
         private const val VAD_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
         private const val VAD_SHA256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
 
+        // the hotwords' words: those of the pack released, so that newer words for the text pack do not make users fetch
+        // this one again; raised with voice.version
+        private const val WORDS_RELEASE = "words-202610"
+        private const val WORDS_URL = "https://github.com/Sraw/youmo-ime/releases/download/$WORDS_RELEASE/youmo-new.words"
+        private const val WORDS_SHA256 = "92fec7e7b8d0e9540676a87a27e93d824428e170e7bcf183a5c9af924dc52b76"
+
         // silero v6.3 (the tag's commit; it has no release asset), in the APK for either pack's engine: v4 cut speech in
         // loud noise and let the room through, v5 typed more noise than it
         private const val APK_VAD_URL =
@@ -80,7 +86,7 @@ class VoiceDataPlugin : Plugin<Project> {
         check(ORT_MODEL == MODEL_NAME) {
             "$ORT_RELEASE is $ORT_MODEL converted, not $MODEL_NAME: publish $MODEL_NAME's as a new voice-models release and pin it"
         }
-        // its downloadEngineWords and its tool make the hotwords, whichever plugin the build script names first
+        // its tool makes the hotwords, whichever plugin the build script names first
         target.pluginManager.apply(EngineDataPlugin::class.java)
         val downloadsDir = target.rootProject.layout.projectDirectory.dir(".gradle/engine-downloads/voice")
 
@@ -125,7 +131,11 @@ class VoiceDataPlugin : Plugin<Project> {
         target.extensions.getByType<ApplicationAndroidComponentsExtension>().onVariants { variant ->
             variant.sources.assets?.addGeneratedSourceDirectory(apkVadAsset, CopyApkVad::outputDir)
         }
-        val words = target.tasks.named<DownloadTask>(EngineDataPlugin.WORDS_TASK)
+        val words = target.tasks.register<DownloadTask>("downloadVoiceWords") {
+            url.set(WORDS_URL)
+            sha256.set(WORDS_SHA256)
+            outputFile.set(downloadsDir.file("$WORDS_RELEASE-youmo-new.words"))
+        }
         val hotwords = target.tasks.register<CompileHotwords>("compileVoiceHotwords") {
             tool.set(EngineDataPlugin.tool(target))
             this.words.set(words.flatMap { it.outputFile })

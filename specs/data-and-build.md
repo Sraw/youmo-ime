@@ -199,7 +199,7 @@ with the system's picker (several at once); the app keeps no network permission.
 | Pack | Holds (asset paths, `PackKind`) | Without it |
 |---|---|---|
 | `text` (文字包) | `engine/pinyin.data`, `english.data`, `sentence-model*`, `stroke.data`, `table/`, `handwriting/` | the keyboard is `PackGateView`: 需要导入文字包, a tap opens the page, its 切换输入法 button the system's keyboard picker |
-| `voice` (语音包) | `voice/` (recognizer, hotwords, polish tagger; a silero v4 the app no longer reads, the APK's v6.3 in its place) | the microphone says 语音输入需要导入语音包 and a tap opens the page; the space's hold does nothing (it is not voice without the pack) |
+| `voice` (语音包) | `voice/` (recognizer, hotwords from a words release of its own (`VoiceDataPlugin`, raised with `voice.version`), polish tagger; a silero v4 the app no longer reads, the APK's v6.3 in its place) | the microphone says 语音输入需要导入语音包 and a tap opens the page; the space's hold does nothing (it is not voice without the pack) |
 
 The `voice` slot takes either of two packs, told apart by the manifest's `engine`: the basic one (format 1, no
 `engine`, read as `xasr`) and the enhanced one (listing id `voice-fun`, `"pack": "voice"`, format 2, `"engine": "fun"`:
