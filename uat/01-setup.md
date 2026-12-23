@@ -90,11 +90,11 @@
 - **预期**：方案和升级前一样（没动过的是自然码，不会变成新装默认的小鹤），键盘上方没有提示。
 - **JVM**：`KotlinHostSchemeTest.anUpgradeKeepsItsScheme`（配置里没有方案、没有配置文件、注释掉的自然码：定成自然码并明写进配置，不提示；写着自然码、微软、小鹤的不变、不写）、`SchemeMigrationTest.anUpgradeWithAnEmptyOrUnknownSchemeIsPinnedToZiranmaAsWithNone`（ime-core：写着空值或不认识的名字也和没有方案一样，定成自然码，不提示）、`KotlinHostSchemeTest.directBootSettlesNothing`、`KotlinHostSchemeTest.aPinNotOnDiskIsMadeAgainAtTheNextStart`（配置不可写、读不到、写不进：本次定成自然码但不算定下，下次启动再写）；设备上不跑。
 
-### SET-15 [P0] 0.4 留下的双拼配置：不再提供的方案改成小鹤，提示一次
+### SET-15 [P0] 0.4 留下的双拼配置：紫光这些方案接着用
 - **前提**：双拼的配置还是 0.4 留下的样子（同 SET-14），方案是紫光（再分别试智能ABC、中文之星、拼音加加、国标）。
-- **操作**：打开测试页点「普通文本」框，换到双拼；看键盘上方的提示；看 **输入法 → 双拼 → 方案**；收起键盘再点一次框；重启手机后再点框。另：在 0.5 新装上恢复一个方案是紫光的 0.4 备份，再恢复一个没改过方案的 0.4 备份。
-- **预期**：第一次弹出时上方提示「你用的紫光双拼已不再提供，已改成小鹤双拼，可在双拼设置里换。」（普通提示的样子，不是出错的样子），方案是小鹤；之后再弹出、重启后都不再提示。之前在紫光下学到的、固定的词还在 **已学条目** 里，标着紫光，能忘掉。恢复紫光的备份后同样改成小鹤并提示一次；恢复没改过方案的备份后是自然码（0.4 的默认），不提示。
-- **JVM**：`KotlinHostSchemeTest.aDroppedSchemeIsXiaoheAndTheUserIsToldOnce`（五个方案各一遍：小鹤，写回配置，提示一次、普通样子，重启后不再提示）、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`（新装上恢复备份：0.4 的紫光改成小鹤并提示，0.4 的没有方案是自然码，0.5 的没有方案是小鹤）、`SchemeMigrationTest`（ime-core）、`LearnedItemsFragmentTest`（已学条目里标着旧方案的名字）；设备上不跑。
+- **操作**：打开测试页点「普通文本」框，换到双拼打 ni hao；看 **输入法 → 双拼 → 方案**；重启手机后再看。另：在新装上恢复一个方案是紫光的 0.4 备份，再恢复一个没改过方案的 0.4 备份。
+- **预期**：方案仍是原来那种（紫光），按它的键位打得出「你好」，键盘上方没有提示；之前在它下面学到的、固定的词照旧排在前面，**已学条目** 里标着紫光。恢复紫光的备份后方案是紫光；恢复没改过方案的备份后是自然码（0.4 的默认）。
+- **JVM**：`KotlinHostSchemeTest.aSchemeOfZeroFoursIsKept`、`KotlinHostSchemeTest.aZeroFourBackupRestoredHasItsSchemeRead`、`SchemeMigrationTest`（ime-core）、`LearnedItemsFragmentTest`；Rust `a_semicolon_scheme_and_the_ready_made_types_on_the_keys_it_has`；设备上不跑。
 
 ### SET-41 [P0] 鸿蒙：装好就能打字，不用导入文字包
 - **前提**：鸿蒙，自带文字包的包，删掉应用后全新安装，在系统设置里打开幽默输入法（完整体验模式）、选作当前输入法。

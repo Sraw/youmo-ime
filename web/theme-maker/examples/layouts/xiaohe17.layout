@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  布局编辑器的示例「小鹤 17 键」：26 个字母并成 17 个键，按小鹤双拼分的组。
+  键上写的是 {sp-keys:…}：第一行是分组的字母，下面一行是现在用的双拼方案在这几个键上的声母（zh ch sh）和韵母，换了方案跟着换，不打双拼时只有字母。
+  键名都是新的（xiaohe17/qw…），角标和上滑写在键上，是它们的默认值，用户在 App 里改的优先。
+-->
+<keyboard xmlns="https://youmo-ime/layout/1" id="xiaohe17" name="小鹤 17 键" family="grouped" based-on="k18" columns="100">
+  <meta author="幽默输入法" version="1.0" license="CC0-1.0" min-app="0.8.1" description="小鹤双拼的 17 键，键上写着声母韵母，换了方案跟着换；拼音也能用"/>
+  <defaults kind="letter" text-size="20" width="fill"/>
+  <row>
+    <key id="qw" label="{sp-keys:qw}" letters="qw" alt="1" swipe-up="1" shortcut="xiaohe17/qw"/>
+    <key id="er" label="{sp-keys:er}" letters="er" alt="2" swipe-up="2" shortcut="xiaohe17/er"/>
+    <key id="ty" label="{sp-keys:ty}" letters="ty" alt="3" swipe-up="3" shortcut="xiaohe17/ty"/>
+    <key id="u" label="{sp-keys:u}" letters="u" alt="4" swipe-up="4" shortcut="xiaohe17/u"/>
+    <key id="i" label="{sp-keys:i}" letters="i" alt="5" swipe-up="5" shortcut="xiaohe17/i"/>
+    <key id="op" label="{sp-keys:op}" letters="op" alt="6" swipe-up="6" shortcut="xiaohe17/op"/>
+  </row>
+  <row>
+    <key id="as" label="{sp-keys:as}" letters="as" alt="7" swipe-up="7" shortcut="xiaohe17/as"/>
+    <key id="d" label="{sp-keys:d}" letters="d" alt="8" swipe-up="8" shortcut="xiaohe17/d"/>
+    <key id="fg" label="{sp-keys:fg}" letters="fg" alt="9" swipe-up="9" shortcut="xiaohe17/fg"/>
+    <key id="h" label="{sp-keys:h}" letters="h" alt="0" swipe-up="0" shortcut="xiaohe17/h"/>
+    <key id="jk" label="{sp-keys:jk}" letters="jk" alt="-" swipe-up="-" shortcut="xiaohe17/jk"/>
+    <key id="l" label="{sp-keys:l}" letters="l" alt="/" swipe-up="/" shortcut="xiaohe17/l"/>
+  </row>
+  <row>
+    <key id="apostrophe" role="apostrophe" kind="function" width="15" label="分词" text-size="16" a11y="a11y_key_separator"
+         send="'" shortcut="separator"/>
+    <key id="z" width="14" label="{sp-keys:z}" letters="z" alt="@" swipe-up="@" shortcut="xiaohe17/z"/>
+    <key id="xc" width="14" label="{sp-keys:xc}" letters="xc" alt="#" swipe-up="#" shortcut="xiaohe17/xc"/>
+    <key id="vb" width="14" label="{sp-keys:vb}" letters="vb" alt="%" swipe-up="%" shortcut="xiaohe17/vb"/>
+    <key id="n" width="14" label="{sp-keys:n}" letters="n" alt="!" swipe-up="!" shortcut="xiaohe17/n"/>
+    <key id="m" width="14" label="{sp-keys:m}" letters="m" alt="?" swipe-up="?" shortcut="xiaohe17/m"/>
+    <key id="backspace" role="backspace" kind="function" width="15" icon="backspace" a11y="a11y_key_backspace"
+         sound="delete" send="sym:BackSpace" repeat="true" swipe-axis="both" shortcut="backspace"/>
+  </row>
+  <include src="grouped-bottom"/>
+</keyboard>

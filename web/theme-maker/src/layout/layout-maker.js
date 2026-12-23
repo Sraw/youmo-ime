@@ -496,13 +496,40 @@
 
   // ---- the preview's environment (§12.2 环境栏) ----
 
+  // what each scheme has on a key, `{sp-keys:}`'s: board's test (scheme_page.rs) holds it to the engine
+  const SP_KEYS = {
+    Ziranma: 'b ou|c iao|d iang uang|f en|g eng|h ang|i ch|j an|k ao|l ai|m ian|n in|o uo|p un|q iu|r er uan|s iong ong|t ue|u sh|v zh ui|w ia ua|x ie|y ing uai|z ei',
+    MS: 'b ou|c iao|d iang uang|f en|g eng|h ang|i ch|j an|k ao|l ai|m ian|n in|o uo|p un|q iu|r er uan|s iong ong|t ue|u sh|v zh ui üe|w ia ua|x ie|y uai ü|z ei|; ing',
+    Xiaohe: 'b in|c ao|d ai|f en|g eng|h ang|i ch|j an|k ing uai|l iang uang|m ian|n iao|o uo|p ie|q iu|r uan|s iong ong|t ue|u sh|v zh ui|w ei|x ia ua|y un|z ou',
+    Shoudao: 'b üe|c in|d ao|e sh|f eng|g ing uai|h iong ong|i ch|j an|k en ia|l ai ue|m ei|n ian|o uo|p iao|q iu|r ie|s ou|t uan|v zh ui|w ua|x iang uang|y ang|z un',
+    Luan17: 'b ao iong|c ch iang ui|d u|f c iu ou|g ei un|h p a ia ua|j k i|l ai ue|m s ie uo|n r an|q ian uang|s sh en in|t er ong|w z e|x o uai uan ü|y eng ing|z zh ang iao',
+    ABC: 'a zh|b ou|c in uai|d ia ua|e ch|f en|g eng|h ang|j an|k ao|l ai|m ue ui|n un|o uo|p uan|q ei|r er iu|s iong ong|t iang uang|v sh|w ian|x ie|y ing|z iao',
+    PinyinJiajia: 'b ia ua|c uan|d ao|f an|g ang|h iang uang|i sh|j ian|k iao|l in|m ie|n iu|o uo|p ou|q er ing|r en|s ai|t eng|u ch|v zh ui|w ei|x uai ue|y iong ong|z un',
+    Ziguang: 'a ch|b iao|d ie|f ian|g iang uang|h iong ong|i sh|j er iu|k ei|l uan|m un|n ue ui|o uo|p ai|q ao|r an|s ang|t eng|u zh|w en|x ia ua|y in uai|z ou|; ing',
+    'GB Standard': 'b ei|c ao|d ian|f an|g ang|h eng|i ch|j ing|k ai|l er in|m iao|n iang uang|o uo|p ou|q ia ua|r en|s iong ong|t ie|u sh|v zh ui|w uan|x ue|y iu uai|z un',
+    Zhongwenzhixing: 'b ia ua|c uan|d ao|f an|g ang|h iang uang|i sh|j ian|k iao|l in|m ie|n iu|o uo|p ou|q er ing|r en|s ai|t eng|u ch|v zh ui|w ei|x uai ue|y iong ong|z un',
+    Sogou: 'b ou|c iao|d iang uang|f en|g eng|h ang|i ch|j an|k ao|l ai|m ian|n in|o uo|p un|q iu|r er uan|s iong ong|t ue|u sh|v zh ui|w ia ua|x ie|y uai ü|z ei|; ing',
+  };
+  const shuangpin = (id, label, scheme, input = {}) => ({
+    id, label: '双拼（' + label + '）', input: { ime: 'shuangpin', scheme, ...input },
+    texts: Object.fromEntries((SP_KEYS[scheme] || '').split('|').map((k) => ['sp-hint:' + k[0], k.slice(2)])),
+  });
+  const SEMICOLON = { schemeTypes: ['semicolon'] };
+
   /** The input methods offered: each as the engine's Input (`{case:}`, `scheme=`, `scheme-types=`), LayoutCheck's set. */
   const IMES = [
     { id: 'pinyin', label: '拼音', input: { ime: 'pinyin' } },
-    { id: 'shuangpin', label: '双拼（自然码）', input: { ime: 'shuangpin', scheme: 'Ziranma' } },
-    { id: 'shuangpin-xiaohe', label: '双拼（小鹤）', input: { ime: 'shuangpin', scheme: 'Xiaohe' } },
-    { id: 'shuangpin-ms', label: '双拼（微软）', input: { ime: 'shuangpin', scheme: 'MS', schemeTypes: ['semicolon'] } },
-    { id: 'luan17', label: '双拼（乱序17）', input: { ime: 'shuangpin', scheme: 'Luan17' } },
+    shuangpin('shuangpin', '自然码', 'Ziranma'),
+    shuangpin('shuangpin-xiaohe', '小鹤', 'Xiaohe'),
+    shuangpin('shuangpin-ms', '微软', 'MS', SEMICOLON),
+    shuangpin('shuangpin-shoudao', '首道', 'Shoudao'),
+    shuangpin('luan17', '乱序17', 'Luan17'),
+    shuangpin('shuangpin-abc', '智能ABC', 'ABC'),
+    shuangpin('shuangpin-pinyinjiajia', '拼音加加', 'PinyinJiajia'),
+    shuangpin('shuangpin-ziguang', '紫光', 'Ziguang', SEMICOLON),
+    shuangpin('shuangpin-gb-standard', '国标', 'GB Standard'),
+    shuangpin('shuangpin-zhongwenzhixing', '中文之星', 'Zhongwenzhixing'),
+    shuangpin('shuangpin-sogou', '搜狗', 'Sogou', SEMICOLON),
     { id: 'zhuyin', label: '注音', input: { ime: 'pinyin' } },
     { id: 'english', label: '英文', input: { ime: 'english' } },
     // as the app sets a table's keyboard up: 五笔 no key of its own, 仓颉 its roots and *, 二笔 its ;
@@ -582,6 +609,7 @@
     out.input = input;
     const punctuation = ime.ime === 'english' ? null : M.ZH_PUNCTUATION;
     if (punctuation) out.texts = { punctuation };
+    if (chosen.texts) out.texts.other = chosen.texts;
     if (chosen.roots) out.texts.other = Object.fromEntries([...chosen.roots].map((r, n) => ['root:' + String.fromCharCode(97 + n), r]));
     let marks = null;
     try {

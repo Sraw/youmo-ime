@@ -159,3 +159,21 @@ fn every_scheme_has_a_key_map() {
     }
     assert_eq!(page::map(d.path(), "own-12345678"), None);
 }
+
+/// The layout maker's page has no engine of typing: its preview's schemes are written in it.
+#[test]
+fn the_web_preview_shows_each_schemes_keys() {
+    let js = include_str!("../../../../web/theme-maker/src/layout/layout-maker.js");
+    let d = Dir::new("web");
+    let ready = page::ready(d.path()).into_iter().map(|(id, _)| id);
+    let ids: Vec<String> = page::rows(d.path(), "").into_iter().map(|r| r.stored).chain(ready).collect();
+    let said = |id: &String| {
+        let _ = page::add_ready(d.path(), id);
+        let keys = page::key_hints(&page::in_use(d.path(), id).scheme);
+        let keys: Vec<String> = keys.iter().map(|(k, v)| format!("{} {v}", k.trim_start_matches("sp-hint:"))).collect();
+        let id = if id.contains(' ') { format!("'{id}'") } else { id.clone() };
+        format!("    {id}: '{}',\n", keys.join("|"))
+    };
+    let table: String = ids.iter().map(said).collect();
+    assert!(js.contains(&format!("  const SP_KEYS = {{\n{table}  }};\n")), "{table}");
+}

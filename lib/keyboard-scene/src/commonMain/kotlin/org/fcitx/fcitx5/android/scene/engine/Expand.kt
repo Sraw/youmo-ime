@@ -135,7 +135,8 @@ object Expand {
 
     // as following Shift shows it: a capital not read as one only because it is drawn so
     private fun heard(attrs: KeyAttrs, label: String?, env: Env): String? =
-        if (env.texts.letterCase == LetterCase.Shift) label
+        // the letters: what is under them is for the eye
+        (attrs.label as? Text.Binding)?.takeIf { it.name == Text.SP_KEYS }?.arg?.uppercase() ?: if (env.texts.letterCase == LetterCase.Shift) label
         else attrs.label?.let { text(it, env.copy(texts = env.texts.copy(letterCase = LetterCase.Shift))) }
 
     /** As theme 3.0's keys said it: TalkBack reads the description, so a group's letters are spaced ("Q W"), not read as a word. */
@@ -173,6 +174,7 @@ object Expand {
             // so a screen reader's text, read under 跟随 Shift, is the same whatever 中文键盘字母大小写 draws
             "root" -> texts.other["root:$arg"]?.takeIf { it.isNotEmpty() } ?: cased(arg, env)
             "group" -> LetterCaseRule.shown(arg, LetterCaseRule.upper(texts.letterCase, env.shift, shiftless = true))
+            Text.SP_KEYS -> spKeys(arg, env)
             // no built-in layout binds it any more; a theme's own written before still reads
             "alt" -> texts.alts?.get("full/$arg").orEmpty()
             "punct" -> arg.map { c -> c.toString().let { texts.punctuation[it] ?: it } }.joinToString("")
@@ -185,6 +187,14 @@ object Expand {
             "nine-letters" -> nineLetters(texts.nineLetters[arg].orEmpty(), env)
             else -> texts.other[if (arg.isEmpty()) name else "$name:$arg"].orEmpty()
         }
+    }
+
+    // its letters, then a line of what they type: initials first, each once; with no 双拼 the letters alone
+    private fun spKeys(letters: String, env: Env): String {
+        val shown = LetterCaseRule.shown(letters, LetterCaseRule.upper(env.texts.letterCase, env.shift, shiftless = true))
+        val on = letters.flatMap { env.texts.other["sp-hint:$it"].orEmpty().split(' ') }.filter { it.isNotEmpty() }.distinct()
+        val (finals, initials) = on.partition { it[0] in "aeiouvü" }
+        return if (on.isEmpty()) shown else shown + "\n" + (initials + finals).joinToString(" ")
     }
 
     private fun cased(letter: String, env: Env): String =

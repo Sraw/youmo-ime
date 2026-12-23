@@ -852,10 +852,10 @@ pub fn text(raw: &str) -> Option<Text> {
     binding(raw).filter(|b| matches!(b, Text::Binding { name, .. } if !text::ICONS.contains(&name.as_str())))
 }
 
-// a run of {punct:} is the face's alone: older readers took one
+// a run of {punct:} is the face's alone: older readers took one; {sp-keys:} is two lines
 fn one_mark(raw: &str) -> Option<Text> {
     text(raw).filter(
-        |t| !matches!(t, Text::Binding { name, arg } if name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
+        |t| !matches!(t, Text::Binding { name, arg } if name == text::SP_KEYS || name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
     )
 }
 
@@ -881,6 +881,9 @@ fn binding(raw: &str) -> Option<Text> {
         }
         Some(a) if name == text::GROUP => {
             (1..=2).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
+        }
+        Some(a) if name == text::SP_KEYS => {
+            (1..=8).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
         }
         Some(a) if text::WITH_LETTER.contains(&name) => {
             let mut c = a.chars();

@@ -1019,14 +1019,25 @@ setting either: it reads the codes.
   reset get 小鹤 with nothing written. `SchemeMigration.settle`, run by `EngineOptions.load` at every
   read (startup, the module files read again, so a restore too): on an upgrade (`KotlinHost.loadOptions`:
   not the first run, not `Internal.schemeSettled`; a 0.4 backup's prefs restored have neither) none
-  stored is 自然码, 0.4's default, written explicitly, nothing said; any of the five 0.4 had besides
-  (`RETIRED`: 紫光, 智能ABC, 中文之星, 拼音加加, 国标) is 小鹤, the user told once
-  (`Internal.schemeRetiredTold` set once it is seen, the scheme waiting in `schemeRetiredUnseen` till
-  then; a 0.4 backup restored tells again). Settled where a read says the same again: a scheme kept or
-  dropped at once, the 自然码 pin once its write is on disk (`ConfigWriter.write`'s landed), so a config
-  held as unreadable, not writable or a failed write is pinned again at the next start; direct boot
-  settles nothing. Learning under a dropped scheme (`sp:Ziguang`, `spk:Ziguang:…`) is kept as it
-  is, listed and forgotten by its old name (`ShuangpinNames` names all eight).
+  stored is 自然码, 0.4's default, written explicitly, nothing said; the five 0.4 had besides (紫光, 智能ABC, 中文之星,
+  拼音加加, 国标) are ready-made schemes under the ids they had, so they and what was learned under them (`sp:Ziguang`,
+  `spk:Ziguang:…`) go on. Settled where a read says the same again: a scheme kept at once, the 自然码 pin once its write is
+  on disk (`ConfigWriter.write`'s landed), so a config held as unreadable, not writable or a failed write is pinned again at
+  the next start; direct boot settles nothing.
+- **The user's own 双拼 schemes** (081-shuangpin-import). `pinyin::scheme_file` reads any text of `拼音=键` lines, whichever
+  sections it has (fcitx5's `sp.dat`, 百度's, 搜狗's, a pasted list), and writes one form. `SchemeKeys` is that form without
+  name or id; the first import's id is `own-` and 8 hex digits of its hash, so **the form never changes** (a test pins the
+  hashes). `pinyin::own_schemes` keeps `<user dir>/shuangpin/<id>.youmosp` and `known.tsv` (which id each set of keys had,
+  the deleted ones' names too): importing again what was deleted takes its id, so its learning, back; an edit, a rename and
+  替换 keep the id. The id is the scheme's name everywhere the built-in ones have theirs: the setting `ShuangpinProfile`, the
+  learning's kinds (`sp:own-…`), the boards' rules. `READY` has the six ready-made ones, typed by their id even with no file.
+  - The engine reads the file as the settings are set and again at each reset, by its size and time (`Engines::scheme_again`);
+    one that does not read is typed as 小鹤, the setting left alone. A process that asks the boards' rules without an engine
+    (the settings app, a keyboard before its first key) calls `scheme_page::in_use` first: `ShuangpinScheme::named` knows an
+    own scheme only after that.
+  - Only the app writes the files (part and rename); keyboards read. 乱序17's own board, bar and aux code are the built-in
+    scheme's alone (`is_luan17`), an imported copy types on the others.
+  - `;` is a key where a scheme uses it (`types(b';')`): no 14 keys, and no nine keys where an initial is on it.
 - Pinyin's 18 keys' taps (061-neighbour-18key, the user's 2026-11-16) are a block of their own,
   `Keyboard.TAPS_18` (U+F0500 on, `pinyin18Tap(code, at) = TAPS_18.first + (code − G18_BLOCK.first) × 17 +
   round(at × 16)`), not `TAPS`' indices 26–51 the design left (k14-tap §1.4): 双拼's 18 keys send the same G18

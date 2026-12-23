@@ -179,7 +179,7 @@ fn label_of(name: &str, a: &KeyAttrs, chinese: bool) -> String {
         Some(Text::Literal(text)) => text.split('\n').next().map(String::from),
         Some(Text::Binding { name, arg }) => arg.as_ref().map(|arg| match (name.as_str(), arg.as_str()) {
             // `{group:xy}`, `{case:a}`
-            ("group" | "case", _) => arg.replace(';', "").to_uppercase(),
+            ("group" | "case" | text::SP_KEYS, _) => arg.replace(';', "").to_uppercase(),
             // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
             (text::PUNCT, ",") if chinese => "，".into(),
             (text::PUNCT, ".") if chinese => "。".into(),

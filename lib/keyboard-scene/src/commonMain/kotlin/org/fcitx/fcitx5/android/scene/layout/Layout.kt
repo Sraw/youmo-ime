@@ -173,6 +173,9 @@ sealed interface Text {
 
         const val GROUP = "group"
 
+        /** The letters given, over what 双拼's scheme has on them; `{sp-hint:x}` is that alone. */
+        const val SP_KEYS = "sp-keys"
+
         /** Up to four in `label=` alone: older readers took one anywhere, so a pack for them writes no run. */
         const val PUNCT = "punct"
         val PLAIN = setOf("ime-name", "return", "confirm", "table-extra", "comma", "period", "back")

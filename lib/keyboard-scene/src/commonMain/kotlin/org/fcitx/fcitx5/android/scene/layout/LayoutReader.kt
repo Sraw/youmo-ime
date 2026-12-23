@@ -389,8 +389,10 @@ object LayoutReader {
         else -> binding(raw)?.takeIf { it.name !in Text.ICONS }
     }
 
-    // a run of {punct:} is the face's alone: older readers took one
-    private fun oneMark(raw: String): Text? = text(raw)?.takeUnless { it is Text.Binding && it.name == Text.PUNCT && it.arg.orEmpty().length > 1 }
+    // a run of {punct:} is the face's alone: older readers took one; {sp-keys:} is two lines
+    private fun oneMark(raw: String): Text? = text(raw)?.takeUnless {
+        it is Text.Binding && (it.name == Text.SP_KEYS || it.name == Text.PUNCT && it.arg.orEmpty().length > 1)
+    }
 
     private fun binding(raw: String): Text.Binding? {
         val m = BINDING.matchEntire(raw) ?: return null
@@ -401,6 +403,7 @@ object LayoutReader {
             // basic plane alone: 1 to 4 counted alike on the JVM (code points) and JS (UTF-16 units)
             name == Text.PUNCT -> PUNCT_ARG.matches(arg) && arg.none { it.isSurrogate() }
             name == Text.GROUP -> GROUP_ARG.matches(arg)
+            name == Text.SP_KEYS -> SP_KEYS_ARG.matches(arg)
             name in Text.WITH_LETTER -> LETTER_ARG.matches(arg)
             name in Text.WITH_NUMBER -> NUMBER_ARG.matches(arg)
             else -> false
@@ -465,6 +468,7 @@ object LayoutReader {
     private val POPUP_FROM = listOf("preset", "list", "none", "nine", "group")
     private val NUMBER_ARG = Regex("[0-9]{1,2}")
     private val GROUP_ARG = Regex("[a-z;]{1,2}")
+    private val SP_KEYS_ARG = Regex("[a-z;]{1,8}")
     private val FAMILIES = listOf("letters", "luan17", "zhuyin", "nine", "zhuyin-nine", "stroke", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row", "expanded-bottom", "wide")
     private val KINDS = listOf("letter", "function", "space", "enter")
     const val SCROLL = "scroll"

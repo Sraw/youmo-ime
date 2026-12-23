@@ -155,7 +155,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 15] = [
+pub const FEATURES: [(&str, &str); 16] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -175,6 +175,8 @@ pub const FEATURES: [(&str, &str); 15] = [
     // the bar's flags and actions: an older app reads neither the board nor them
     ("expanded-bottom", "0.7.3"),
     ("commands-080", "0.8.0"),
+    // an older app does not read the layout
+    (text::SP_KEYS, "0.8.1"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
@@ -527,6 +529,10 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     }
     if acts.iter().any(|(_, a)| COMMANDS_080.contains(&a.as_str())) {
         out.push("commands-080");
+    }
+    let sp_keys = |a: &KeyAttrs| matches!(&a.label, Some(Text::Binding { name, .. }) if name == text::SP_KEYS);
+    if own_keys(layout).iter().any(|k| states(k, &k.attrs).iter().any(sp_keys)) {
+        out.push(text::SP_KEYS);
     }
     if own_cells(layout).any(|c| matches!(c, Cell::Slot(s) if s.kind == reader::SCROLL)) {
         out.push("scroll");
@@ -1125,6 +1131,7 @@ fn shows_letter(label: Option<&Text>) -> bool {
             text::WITH_LETTER.contains(&name.as_str())
                 || text::WITH_NUMBER.contains(&name.as_str())
                 || name == text::GROUP
+                || name == text::SP_KEYS
                 || (name == text::PUNCT && sight::reads_as_letters(arg.as_deref().unwrap_or("")))
         }
         None => false,

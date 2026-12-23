@@ -190,4 +190,4 @@ metadata:
 | 配色、背景图、贴纸、宠物、布局怎么做得好看好用 | `references/design.md` |
 | 检查说的话是什么意思、怎么改 | `references/problems.md` |
 | 网页制作页怎么用（用户想自己接着改） | `references/theme-maker.md`、`references/layout-maker.md` |
-| 完整的例子 | `assets/examples/`：三个主题、三个布局 |
+| 完整的例子 | `assets/examples/`：三个主题、四个布局 |

@@ -988,16 +988,17 @@
       return !why;
     };
     // a group key's face is its letters: said as 「AD（分组）」, changed in 分组字母
-    const grouped = label.type === 'group';
+    const ofLetters = (type) => type === 'group' || type === 'sp-keys';
+    const grouped = ofLetters(label.type);
     const labelInput = field(grouped ? groupWords(label.arg) : label.arg, (v) => writeLabel(labelKind.value, v), { 'aria-label': '显示的字', maxlength: 32, disabled: label.type === 'none' || grouped });
-    const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母']] : LABELS, label.type, (v) => {
-      labelInput.disabled = v === 'none' || v === 'group';
-      if (v === 'group') return set1({ label: LE.groupLabel(now().letters || '') });
+    const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母'], ['sp-keys', '分组字母和双拼的声母韵母']] : LABELS, label.type, (v) => {
+      labelInput.disabled = v === 'none' || ofLetters(v);
+      if (ofLetters(v)) return set1({ label: (v === 'group' ? LE.groupLabel : LE.spLabel)(now().letters || LE.labelParts(now().label).arg) });
       // a group's field says 「RT（分组）」: its letters are what is written
       const was = LE.labelParts(now().label);
-      if (writeLabel(v, was.type === 'group' ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
+      if (writeLabel(v, ofLetters(was.type) ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
       labelKind.value = was.type;
-      labelInput.disabled = was.type === 'none' || was.type === 'group';
+      labelInput.disabled = was.type === 'none' || ofLetters(was.type);
     }, { 'aria-label': '显示的字是' });
     const icons = [['', '无'], ...Object.keys(ICONS).sort().map((n) => [n, M.iconLabel(n) === n ? n : M.iconLabel(n) + '（' + n + '）'])];
     const iconName = a.icon && !/[{}]/.test(a.icon) ? a.icon : '';

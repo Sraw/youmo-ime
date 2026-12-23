@@ -329,6 +329,12 @@
     return l.length <= 2 ? '{group:' + l + '}' : l.toUpperCase();
   }
 
+  /** A group key's letters over what 双拼's scheme has on them, as many as the reader takes; more: the letters alone. */
+  function spLabel(letters) {
+    const l = letters.replace(/ /g, '');
+    return l.length >= 1 && l.length <= 8 ? '{sp-keys:' + l + '}' : groupLabel(letters);
+  }
+
   /**
    * [xml] with the key at [at]'s group letters [letters] (the 分组字母 box; null: taken out). Its face follows them where
    * it is the group's own: none, a `{group:…}` (one a page before L8 wrote of three letters too, which the reader
@@ -342,7 +348,8 @@
     if (!c) return xml;
     const a = c.a;
     const own = !a.label || /^\{group:[a-z;]*\}$/.test(a.label) || a.label === groupLabel(a.letters || '');
-    let out = retag(xml, c, { letters: letters || null, ...(own && letters ? { label: groupLabel(letters) } : {}) });
+    const keys = a.label === spLabel(a.letters || '');
+    let out = retag(xml, c, { letters: letters || null, ...((own || keys) && letters ? { label: keys ? spLabel(letters) : groupLabel(letters) } : {}) });
     if (!letters || !held) return out;
     const now = cellAt(parse(out), at);
     const i = LM.info(out) || {};
@@ -622,7 +629,7 @@
   function labelParts(raw) {
     if (raw == null || raw === '') return { type: 'none', arg: '' };
     // one binding alone; a label of two ({punct:,}{punct:.}) is written as it is, never one binding of `,}{punct:.`
-    const m = /^\{(case|punct|group):([^{}]+)\}$/.exec(raw);
+    const m = /^\{(case|punct|group|sp-keys):([^{}]+)\}$/.exec(raw);
     if (m) return { type: m[1], arg: m[2] };
     return { type: /[{}]/.test(raw) ? 'other' : 'text', arg: raw };
   }
@@ -634,7 +641,7 @@
   function labelText(type, arg) {
     if (type === 'none' || !arg) return null;
     if (type === 'case') return '{case:' + arg.toLowerCase() + '}';
-    return type === 'punct' || type === 'group' ? '{' + type + ':' + arg + '}' : arg;
+    return type === 'punct' || type === 'group' || type === 'sp-keys' ? '{' + type + ':' + arg + '}' : arg;
   }
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
@@ -790,7 +797,7 @@
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow, spans,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
+    freeId, letterKey, groupLabel, spLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, nameKeys, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
