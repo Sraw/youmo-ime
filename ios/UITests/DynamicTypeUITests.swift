@@ -40,7 +40,7 @@ extension TypingUITests {
         open("setting-Fuzzy")
         hittable("setting-Fuzzy/L_N", "on 模糊音")
         step("dt-3-fuzzy")
-        backPage()
+        // 模糊音 unfolds in the page: one back to the first page
         backPage()
         open("settings-words")
         open("clipboardPage")

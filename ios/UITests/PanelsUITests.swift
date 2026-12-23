@@ -38,6 +38,13 @@ extension TypingUITests {
         return false
     }
 
+    /// The question a phone asks and a simulator cannot, of a copy the keyboard reads; no wait there, a notice is short.
+    private func allowPhonePaste() {
+        #if !targetEnvironment(simulator)
+        allowPaste(within: 8)
+        #endif
+    }
+
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
     // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {
@@ -226,8 +233,10 @@ extension TypingUITests {
         let first = opened("preedit")
         step("62-copy-long")
         panel("clipboard")
+        allowPhonePaste()
         XCTAssertTrue(app.staticTexts["刚复制的内容太长，没记下"].waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["clip-paste"].tap()
+        allowPhonePaste()
         let whole = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in fieldText().utf16.count == typed.utf16.count + 297_000 },
                                               object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [whole], timeout: 120), .completed, "\(fieldText().utf16.count) characters")
@@ -245,6 +254,7 @@ extension TypingUITests {
         let first = opened("preedit")
         step("60-copy-huge")
         panel("clipboard")
+        allowPhonePaste()
         XCTAssertTrue(app.staticTexts["刚复制的内容太长，没记下"].waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["clip-paste"].tap()
         XCTAssertTrue(app.staticTexts["内容太长，键盘不读，请用系统的粘贴"].waitForExistence(timeout: 20))

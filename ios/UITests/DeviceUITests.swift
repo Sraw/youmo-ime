@@ -21,17 +21,6 @@ extension TypingUITests {
         pid = now
     }
 
-    private func barButton(_ id: String) {
-        if app.buttons["drop-predictions"].exists { app.buttons["drop-predictions"].tap() }
-        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
-        app.buttons[id].tap()
-    }
-
-    private func lettersAgain(_ back: [String]) {
-        for id in back where !app.buttons["key-n"].exists && app.buttons[id].exists { app.buttons[id].tap() }
-        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), app.debugDescription)
-    }
-
     /// SET-31, after the upgrade over a version used ([testUpgradeBefore] there): nothing set by the launch.
     func testUpgradeAfter() {
         start([])
@@ -110,6 +99,19 @@ extension TypingUITests {
         type("nihao")
         app.buttons["key-space"].tap()
         app.buttons["key-backspace"].press(forDuration: 1)
+    }
+
+    /// 备份全部 made and held open BACKUP_HOLD seconds, for the Mac to take the file from the app's tmp (devicectl).
+    func testDeviceBackup() throws {
+        let hold = TimeInterval(ProcessInfo.processInfo.environment["BACKUP_HOLD"] ?? "") ?? 0
+        try XCTSkipUnless(hold > 0, "no BACKUP_HOLD")
+        start([])
+        open("settings-backup")
+        app.buttons["backup-export"].tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 60), app.debugDescription)
+        mark("backup made")
+        Thread.sleep(forTimeInterval: hold)
+        app.buttons.matching(NSPredicate(format: "identifier == 'header.closeButton' OR label IN {'关闭', 'Close'}")).firstMatch.tap()
     }
 
     /// What VoiceOver reads: each key, candidate and toolbar button has a name that is not its id.

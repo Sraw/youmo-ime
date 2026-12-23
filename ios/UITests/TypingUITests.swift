@@ -134,8 +134,23 @@ final class TypingUITests: XCTestCase {
 
     var preedit: String { app.staticTexts["preedit"].label }
 
+    #if !targetEnvironment(simulator)
+    // made anew by each run: the last one's answers are of the same names
+    private static let phoneSteps: String = {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("steps")
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.path
+    }()
+    #endif
+
     func step(_ name: String) {
-        guard let dir = env["SHOTS_DIR"], !dir.isEmpty else { return }
+        guard var dir = env["SHOTS_DIR"], !dir.isEmpty else { return }
+        #if !targetEnvironment(simulator)
+        // the Mac reads the step in the log, and puts its answer here with devicectl
+        dir = Self.phoneSteps
+        print("DEVICE step \(name)")
+        #endif
         let ready = URL(fileURLWithPath: dir).appendingPathComponent("\(name).ready")
         let done = URL(fileURLWithPath: dir).appendingPathComponent("\(name).done")
         FileManager.default.createFile(atPath: ready.path, contents: nil)
@@ -143,6 +158,16 @@ final class TypingUITests: XCTestCase {
         while !FileManager.default.fileExists(atPath: done.path) && Date() < until {
             Thread.sleep(forTimeInterval: 0.2)
         }
+    }
+
+    /// What the Mac answered to a step with; nil on a simulator, whose steps are answered with nothing.
+    func answer(_ name: String) -> String? {
+        #if targetEnvironment(simulator)
+        return nil
+        #else
+        step(name)
+        return try? String(contentsOfFile: "\(Self.phoneSteps)/\(name).done", encoding: .utf8)
+        #endif
     }
 
     /// [step]'s screenshot and footprint taken while [action] runs (a key held down).
