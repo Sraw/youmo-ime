@@ -1103,7 +1103,7 @@ impl<'d> PinyinSession<'d> {
                 self.pieces.pop();
             }
             self.fixes_edited(given, had, keys, false);
-            self.stood_replaced(given, had, keys, None);
+            self.stood_replaced(given, had, keys, false);
             self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {

@@ -10,7 +10,7 @@ import java.io.File
 
 /** 辅助码's imported table, read and written by the engine's own rules into the directory it reads it from. */
 object RustAuxCode {
-    /** [failure]: `too_large`, `not_text`, `empty` or `write`, the last table kept; null where [chars] were kept. */
+    /** [failure]: `too_large`, `too_many`, `not_text`, `empty` or `write`, the last table kept; null where [chars] were kept. */
     data class Imported(val failure: String?, val chars: Int, val codes: Int, val skipped: Int)
 
     /** A table there: its characters, 0 for none, and whether 乱序17 types it (its letters stand for initials). */

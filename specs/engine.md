@@ -343,8 +343,9 @@ its learning still its own), and handwriting and the tables keep the text before
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
    syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user
    made of it. The same for a reading taken off the left column, piece picked before it or not; one edited within stays
-   taken while letters of it are left. Typing on after a reading that stood there already, and changed nothing, lets
-   its note go: what is typed may still change its characters, and nothing was corrected. A syllable typed after that
+   taken while letters of it are left. Typing on after a reading taken that changed no character of the first
+   candidate (the one that stood there, or its initial) lets its note go: what is typed may still change its characters,
+   and nothing was corrected. A syllable typed after that
    counts as it stands now. Such a pick never has `Row.OWN_FIRST`: the first of what a change left is not the
    decoder's own.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the

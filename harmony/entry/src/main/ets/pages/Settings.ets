@@ -247,7 +247,8 @@ struct SettingsPage {
         this.auxOnLuan17 = done.onLuan17;
       }
       toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
-        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）' :
+        done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'too_many' ? '没有导入：编码太多' :
+        done.failure === 'empty' ? '没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）' :
           done.failure === 'not_text' ? '没有导入：不是 UTF-8 文本文件' : '没有导入：存不下');
     } catch (e) {
       toast(`没能导入：${(e as Error).message}`);

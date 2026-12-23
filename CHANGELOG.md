@@ -17,7 +17,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 修复
 
 - 点地球键换输入法后马上离开输入框（回桌面、切到别的 App），回来时编码行上不再一直挂着「拼」「双」「En」。
-- 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；挑的就是编码行上那个读音（只打 744 就挑 `shi`、接着打完「时间」），不算改选。以前学到的不变。
+- 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；挑了以后第一个候选没变的（只打 744 就挑 `shi`、接着打完「时间」；注音打 ㄕ 就挑 ㄕ），不算改选。以前学到的不变。
 
 ### Smaller changes
 
@@ -26,7 +26,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Fixes
 
 - Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
-- On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking the reading the code line already shows (744, `shi`, then the rest of 「时间」) is none. What was learned before stays.
+- On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking a reading that leaves the first candidate as it was (744, `shi`, then the rest of 「时间」; ㄕ taken for ㄕ in Zhuyin) is none. What was learned before stays.
 
 ---
 

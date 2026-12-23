@@ -6,7 +6,7 @@
 use std::path::Path;
 use youmo_engine::stroke::aux_code;
 
-/// An import's outcome: [failure] `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
+/// An import's outcome: [failure] `too_large`, `too_many`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
 /// and whether 乱序17 types it: its letters stand for initials.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsAuxImport {

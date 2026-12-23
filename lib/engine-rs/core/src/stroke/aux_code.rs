@@ -168,6 +168,8 @@ const _: () = assert!(MOST_LINES * (char::MAX.len_utf8() + "=\n".len() + KEPT_LE
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuxError {
     TooLarge,
+    /// More codes than are kept, in a file that may be small.
+    TooMany,
     NotText,
     /// Not one line of a character and its code.
     Empty,
@@ -215,7 +217,7 @@ impl AuxTable {
         entries.sort_unstable();
         entries.dedup();
         if entries.len() > MOST_LINES {
-            return Err(AuxError::TooLarge);
+            return Err(AuxError::TooMany);
         }
         let longest = entries.iter().map(|(_, code)| letters(code).len()).max().unwrap_or(0);
         Ok(AuxRead { table: AuxTable { entries, longest }, skipped })
@@ -367,10 +369,11 @@ pub enum ImportError {
 }
 
 impl ImportError {
-    /// The platforms' word for it: `too_large`, `not_text`, `empty` or `write`.
+    /// The platforms' word for it: `too_large`, `too_many`, `not_text`, `empty` or `write`.
     pub fn key(&self) -> &'static str {
         match self {
             ImportError::Table(AuxError::TooLarge) => "too_large",
+            ImportError::Table(AuxError::TooMany) => "too_many",
             ImportError::Table(AuxError::NotText) => "not_text",
             ImportError::Table(AuxError::Empty) => "empty",
             ImportError::Write(_) => "write",
@@ -511,7 +514,7 @@ mod tests {
         assert_eq!(imported(&dir).0, MOST_LINES / 5);
         // one code more: refused, and the last one stays
         let over = at + "镇=jv\n";
-        assert_eq!(import_into(&dir, over.as_bytes()).map_err(|e| e.key()), Err("too_large"));
+        assert_eq!(import_into(&dir, over.as_bytes()).map_err(|e| e.key()), Err("too_many"));
         assert_eq!(imported(&dir).0, MOST_LINES / 5);
         // a BOM is no character to lose, alone or where files were put together
         assert_eq!(import_into(&dir, "\u{FEFF}\tab\n".as_bytes()).map_err(|e| e.key()), Err("empty"));

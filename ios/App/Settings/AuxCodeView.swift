@@ -57,6 +57,7 @@ struct AuxCodeView: View {
         case nil: return ("导入了 \(done.chars) 个字（\(done.codes) 个码），\(done.skipped) 行读不懂跳过了",
                           AuxKept(chars: done.chars, onLuan17: done.onLuan17))
         case "too_large": return ("没有导入：文件太大", nil)
+        case "too_many": return ("没有导入：编码太多", nil)
         case "empty": return ("没有导入：没有一行是一个字和它的码（「字=码」或「字 码」）", nil)
         case "not_text": return ("没有导入：不是 UTF-8 文本文件", nil)
         default: return ("没有导入：存不下", nil)

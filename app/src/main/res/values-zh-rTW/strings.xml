@@ -1144,6 +1144,7 @@
     <string name="aux_code_import_not_luan17">亂序17 上用不了：這份碼表的字母不是按聲母編的（自然碼、鶴形、墨奇的是）</string>
     <string name="aux_code_import_done">匯入了 %1$d 個字（%2$d 個碼），%3$d 行讀不懂跳過了</string>
     <string name="aux_code_import_too_large">沒有匯入：檔案太大</string>
+    <string name="aux_code_import_too_many">沒有匯入：編碼太多</string>
     <string name="aux_code_import_empty">沒有匯入：沒有一行是一個字和它的碼（「字=碼」或「字 碼」）</string>
     <string name="aux_code_import_not_text">沒有匯入：不是 UTF-8 文字檔</string>
     <string name="import_not_text">沒有匯入：這不是文字檔</string>
