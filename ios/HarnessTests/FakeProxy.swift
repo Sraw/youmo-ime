@@ -17,6 +17,14 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     /// The test app's `-sendAt`: the field cleared 100 ms after its text first reads so (a message sent).
     var sendAt: String?
 
+    /// A web page's field that holds so many UTF-16 units and tells nothing of what it refuses: the proxy shows that as
+    /// taken till a move of the cursor, told first as the proxy was before it, then as the page has it.
+    var room: Int? {
+        didSet { page = room.map { _ in (text, selection) } }
+    }
+    /// What the page has, where it may be other than what the proxy shows.
+    private var page: (text: String, selection: NSRange)?
+
     var keyboardType: UIKeyboardType = .default
     var returnKeyType: UIReturnKeyType = .default
     var autocapitalizationType: UITextAutocapitalizationType = .sentences
@@ -61,7 +69,10 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     }
 
     /// The value a UI test reads off the field.
-    var value: String { text.isEmpty ? placeholder : text }
+    var value: String {
+        let there = page?.text ?? text
+        return there.isEmpty ? placeholder : there
+    }
 
     // MARK: what the keyboard reads
 
@@ -95,6 +106,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     func insertText(_ s: String) {
         calls.append("insert \(s)")
+        onPage { if text.utf16.count + s.utf16.count <= room ?? .max { replace(selection, with: s) } }
         replace(selection, with: s)
         tell(.keyboardInsert)
         sent()
@@ -102,6 +114,13 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     func deleteBackward() {
         calls.append("delete")
+        onPage { erase() }
+        erase()
+        tell(.keyboardDelete)
+        sent()
+    }
+
+    private func erase() {
         if selection.length > 0 {
             replace(selection, with: "")
         } else if selection.location > 0 {
@@ -110,8 +129,16 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
             let last = before.last.map { String($0).utf16.count } ?? 1
             replace(NSRange(location: selection.location - last, length: last), with: "")
         }
-        tell(.keyboardDelete)
-        sent()
+    }
+
+    /// [act] done to what the page has.
+    private func onPage(_ act: () -> Void) {
+        guard let there = page else { return }
+        let shown = (text, selection)
+        (text, selection) = there
+        act()
+        page = (text, selection)
+        (text, selection) = shown
     }
 
     private func sent() {
@@ -122,10 +149,24 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     func adjustTextPosition(byCharacterOffset offset: Int) {
         calls.append("move \(offset)")
+        let shown = (text, selection)
+        onPage { step(offset) }
+        step(offset)
+        guard page != nil else { return tell(.keyboardMove) }
+        for old in [true, false] {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let page = self.page else { return }
+                self.controller?.textWillChange(nil)
+                (self.text, self.selection) = old ? shown : page
+                self.controller?.textDidChange(nil)
+            }
+        }
+    }
+
+    private func step(_ offset: Int) {
         // in UTF-16 units, and a move past either end not made at all: what ProxyCases found the real one does
         let to = selection.location + (offset > 0 ? selection.length : 0) + offset
         if (0...text.utf16.count).contains(to) { selection = NSRange(location: to, length: 0) }
-        tell(.keyboardMove)
     }
 
     func setMarkedText(_ markedText: String?, selectedRange: NSRange) {

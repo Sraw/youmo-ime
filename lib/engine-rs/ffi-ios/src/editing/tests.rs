@@ -27,6 +27,31 @@ pub(super) fn said(edits: impl Into<Option<Vec<Write>>>) -> String {
     edits.iter().map(one).collect::<Vec<_>>().join(" ")
 }
 
+/// [seen] with the cursor back over its last character.
+fn back(seen: &Context) -> Context {
+    let mut moved = seen.clone();
+    let last = String::from_utf16_lossy(&seen.before).graphemes(true).next_back().map_or(0, |g| units(g).len());
+    let passed = moved.before.split_off(seen.before.len() - last);
+    moved.after.splice(0..0, passed);
+    moved
+}
+
+/// A look where one may be made, the app having just what [seen] shows; whether it found the engine's text.
+fn looks(e: &mut Editing, seen: &Context) -> bool {
+    if e.may_look(seen) {
+        let move_back = e.look(seen);
+        assert!(matches!(move_back[..], [Write::Move(..0)]), "{move_back:?}");
+        assert!(e.looked(Some(&back(seen))).is_some());
+    }
+    e.found()
+}
+
+/// The engine's reply after a look.
+fn sure(e: &mut Editing, text: &str, delete: i32, seen: &Context) -> String {
+    looks(e, seen);
+    said(e.write(text, delete, seen))
+}
+
 #[test]
 fn its_own_edits_are_not_moves_and_a_tap_is() {
     let (mut e, t) = field(&at("", "", ""));
@@ -46,6 +71,9 @@ fn englishs_word_is_typed_and_corrected_in_the_field() {
     let mut seen = at("x ", "", "");
     let mut reply = |commit: &str, typed: &str, delete: i32, after: &str, ms: i64| {
         t.set(t.get() + ms);
+        if !commit.is_empty() || delete > 0 {
+            looks(&mut e, &seen);
+        }
         let edits = said(e.reply(commit, typed, delete, &[], &seen));
         seen = at(after, "", "");
         edits
@@ -59,9 +87,9 @@ fn englishs_word_is_typed_and_corrected_in_the_field() {
     assert_eq!(reply("", "te", 0, "x te", 100), "<");
     // committed as it is
     assert_eq!(reply("te", "", 0, "x te", 100), "");
-    // corrected before the app could have refused the letters: not deleted
+    // corrected with no look: not deleted
     assert_eq!(reply("", "a", 0, "x tea", 100), "+a");
-    assert_eq!(reply("b ", "", 0, "x tea", 10), "no");
+    assert_eq!(said(e.reply("b ", "", 0, &[], &at("x tea", "", ""))), "no");
 }
 
 #[test]
@@ -159,7 +187,7 @@ fn the_engine_deletes_only_what_it_wrote_and_the_field_shows() {
         e.write("hi ", 0, &at("x ", "", ""));
         e.told(&at("x hi ", "", ""), News::Text);
         t.set(3000);
-        said(e.write(". ", 1, seen))
+        sure(&mut e, ". ", 1, seen)
     };
     assert_eq!(typed(&at("x hi ", "", "")), "< +. ");
     // cut short, still shown
@@ -169,24 +197,24 @@ fn the_engine_deletes_only_what_it_wrote_and_the_field_shows() {
         assert_eq!(typed(&seen), "no", "{seen:?}");
     }
     // more than it wrote
-    let (mut e, _) = field(&at("x ", "", ""));
+    let (mut e, t) = field(&at("x ", "", ""));
     e.write("a", 0, &at("x ", "", ""));
     e.told(&at("x a", "", ""), News::Text);
-    assert_eq!(said(e.write("b", 2, &at("x a", "", ""))), "no");
+    assert_eq!(sure(&mut e, "b", 2, &at("x a", "", "")), "no");
     assert_eq!(said(e.write("b", 0, &at("x a", "", ""))), "+b");
     // a digit past the engine came between
     e.told(&at("x ab", "", ""), News::Text);
     e.type_text("5", &at("x ab", "", ""));
     e.told(&at("x ab5", "", ""), News::Text);
-    assert_eq!(said(e.write("c", 1, &at("x ab5", "", ""))), "no");
+    assert_eq!(sure(&mut e, "c", 1, &at("x ab5", "", "")), "no");
     assert_eq!(said(e.write("c", 0, &at("x ab5", "", ""))), "+c");
     // the user's deletion leaves the rest its own
-    e.told(&at("x ab5c", "", ""), News::Text);
+    t.set(3000);
     e.write("de", 0, &at("x ab5c", "", ""));
     e.told(&at("x ab5cde", "", ""), News::Text);
     e.backspace(&at("x ab5cde", "", ""));
     e.told(&at("x ab5cd", "", ""), News::Text);
-    assert_eq!(said(e.write("", 2, &at("x ab5cd", "", ""))), "< <");
+    assert_eq!(sure(&mut e, "", 2, &at("x ab5cd", "", "")), "< <");
 }
 
 #[test]
@@ -195,14 +223,13 @@ fn the_engine_never_deletes_part_of_a_character() {
     let (mut e, _) = field(&at("", "", ""));
     e.write(&format!("好{family}"), 0, &at("", "", ""));
     let seen = at(&format!("好{family}"), "", "");
-    e.told(&seen, News::Text);
-    assert_eq!(said(e.write("", 2, &seen)), "no");
+    assert_eq!(sure(&mut e, "", 2, &seen), "no");
     assert_eq!(said(e.write("", 6, &seen)), "< <");
     // what it wrote joined the user's character: not its own to take
     let (mut e, _) = field(&at("👍", "", ""));
     e.write("🏽", 0, &at("👍", "", ""));
     e.told(&at("👍🏽", "", ""), News::Text);
-    assert_eq!(said(e.write("", 1, &at("👍🏽", "", ""))), "no");
+    assert_eq!(sure(&mut e, "", 1, &at("👍🏽", "", "")), "no");
 }
 
 #[test]
@@ -212,7 +239,7 @@ fn a_field_that_drops_a_space_keeps_its_letter() {
     e.told(&at("word", "", ""), News::Text);
     e.write(" ", 0, &at("word", "", ""));
     e.told(&at("word", "", ""), News::Text);
-    assert_eq!(said(e.write(".", 1, &at("word", "", ""))), "no");
+    assert_eq!(sure(&mut e, ".", 1, &at("word", "", "")), "no");
     assert_eq!(said(e.write(".", 0, &at("word", "", ""))), "+.");
     t.set(5000);
     e.told(&at("word.", "", ""), News::Text);
@@ -280,7 +307,7 @@ fn a_field_told_after_it_started_is_no_move() {
 fn an_app_rewriting_what_is_typed_is_taken_as_shown() {
     let shown = at("123-4", "", "");
     let (mut e, t) = wrote(&at("123", "", ""), "4", &shown);
-    assert_eq!(said(e.write("", 1, &shown)), "no", "not surely its own");
+    assert_eq!(sure(&mut e, "", 1, &shown), "no", "not surely its own");
     t.set(1501);
     assert_eq!(e.told(&shown, News::Again), Told::Own);
     assert_eq!(e.field(), shown);
@@ -308,8 +335,8 @@ fn a_field_showing_no_text_resets_the_engine_before_the_key() {
     assert_eq!(said(e.backspace(&none)), "<");
     t.set(3000);
     let (mut e, _) = wrote(&none, "the ", &at("the ", "", ""));
-    assert!(!e.ready(&at("the ", "", ""), Deletes::Last, false));
-    assert_eq!(said(e.write("", 4, &at("the ", "", ""))), "< < < <");
+    assert_eq!(e.readiness(&at("the ", "", ""), Deletes::Last, false), Ready::Look);
+    assert_eq!(sure(&mut e, "", 4, &at("the ", "", "")), "< < < <");
 }
 
 #[test]
@@ -338,23 +365,184 @@ fn a_field_cleared_is_known_before_the_next_key() {
 }
 
 #[test]
-fn only_what_the_app_tells_or_its_silence_confirms_a_write() {
+fn neither_silence_nor_news_confirms_a_write_only_a_look_does() {
     let (from, to) = (at("x ", "", ""), at("x the ", "", ""));
     for news in [News::Text, News::Selection, News::Again] {
+        for wait in [0, SILENT_MS, 9000] {
+            let (mut e, t) = field(&from);
+            e.write("the ", 0, &from);
+            t.set(1000 + wait);
+            if wait < 9000 || news == News::Again {
+                e.told(&to, news);
+            }
+            assert_eq!(said(e.write("", 4, &to)), "no", "{news:?} {wait}");
+            assert_eq!(e.readiness(&to, Deletes::Undo, false), Ready::Look, "{news:?} {wait}");
+            assert!(looks(&mut e, &to));
+            assert_eq!(e.readiness(&to, Deletes::Undo, false), Ready::Go);
+            assert_eq!(said(e.write("", 4, &to)), "< < < <");
+            // for what was there then alone
+            assert_eq!(said(e.write("", 1, &from)), "no");
+        }
+    }
+}
+
+#[test]
+fn a_look_is_answered_by_the_text_told_after_its_move() {
+    let (from, to) = (at("x ", "", "z"), at("x the ", "", "z"));
+    let look = || {
         let (mut e, t) = field(&from);
         e.write("the ", 0, &from);
-        e.told(&to, news);
-        let sure = news == News::Text;
-        assert_eq!(!e.ready(&to, Deletes::Last, false), sure, "{news:?}");
-        assert_eq!(e.write("", 4, &to).is_some(), sure, "{news:?}");
-        // what it tells late may be a tap; silence is enough
-        t.set(5000);
-        e.start(&from);
-        t.set(6000);
-        e.write("the ", 0, &from);
-        t.set(6501);
-        e.told(&to, news);
-        assert_eq!(e.write("", 4, &to).is_some(), news == News::Again);
+        assert_eq!(said(e.look(&to)), "@-1");
+        (e, t)
+    };
+    // a web page tells the text as before the move first: no answer, whatever it shows
+    let (mut e, _) = look();
+    assert_eq!(e.looked(Some(&to)), None);
+    assert_eq!(said(e.looked(Some(&at("x the", "", " z")))), "@1");
+    assert!(e.found());
+    // refused, and refused in part; the cursor went back, so it goes on again
+    for told in [at("x", "", " z"), at("x t", "", "hz")] {
+        let (mut e, _) = look();
+        assert_eq!(said(e.looked(Some(&told))), "@1", "{told:?}");
+        assert!(!e.found());
+        assert_eq!(e.ask(&to, "engine-wubi", Some("backspace"), None, false, false), Ready::Reset);
+    }
+    // the app put the cursor elsewhere, or the user did: left there
+    for told in [at("", "", "x the z"), at("x the z", "", ""), at("x ", "the", " z")] {
+        let (mut e, t) = look();
+        assert_eq!(e.looked(Some(&told)), None, "{told:?}");
+        t.set(1000 + LOOK_MS);
+        assert_eq!(said(e.looked(None)), "", "{told:?}");
+        assert!(!e.found());
+    }
+    // a refusal told late, the move's answer after it, or none yet
+    for answered in [true, false] {
+        let (mut e, t) = look();
+        assert_eq!(e.looked(Some(&at("x the", "", "z"))), None);
+        t.set(1000 + if answered { 20 } else { LOOK_MS });
+        let told = at("x th", "", "ez");
+        assert_eq!(said(e.looked(answered.then_some(&told))), "@1");
+        assert!(!e.found());
+    }
+    // no answer in time: the move may yet be made, so the one on goes after it
+    for told in [None, Some(&at("", "", ""))] {
+        let (mut e, t) = look();
+        assert!(told.is_none() || e.looked(told).is_none());
+        t.set(1000 + LOOK_MS);
+        assert_eq!(said(e.looked(None)), "@1");
+        assert!(!e.found());
+    }
+    let (mut e, t) = look();
+    t.set(1000 + LOOK_MS);
+    assert_eq!(said(e.looked(None)), "@1");
+    assert!(!e.found() && e.write("", 4, &to).is_none());
+}
+
+#[test]
+fn nothing_goes_on_at_the_start_of_a_full_field() {
+    // `adn` refused before the text: no move back was made
+    let (mut e, t) = field(&at("", "", "older"));
+    e.write("adn", 0, &at("", "", "older"));
+    e.look(&at("adn", "", "older"));
+    assert_eq!(e.looked(Some(&at("adn", "", "older"))), None);
+    assert_eq!((e.looked(Some(&at("", "", "older"))), e.look_ms()), (None, START_LOOK_MS));
+    t.set(1000 + START_LOOK_MS);
+    assert_eq!(said(e.looked(None)), "");
+    assert!(!e.found());
+}
+
+#[test]
+fn the_same_letters_in_the_users_text_are_not_the_engines() {
+    // shown whole; cut to a line or a window; with nothing known before them
+    for (before, shows, told) in [("my adn", "my adnadn", "my ad"), ("zz adn", "zz adnadn", "ad"), ("", "adn", "my ad")]
+    {
+        let (mut e, _) = field(&at(before, "", ""));
+        e.write("adn", 0, &at(before, "", ""));
+        e.look(&at(shows, "", ""));
+        assert_eq!(said(e.looked(Some(&at(told, "", "n")))), "@1");
+        assert!(!e.found(), "{before}");
+    }
+    // what is there is known from then on
+    let (mut e, t) = field(&at("", "", ""));
+    e.write("adn", 0, &at("", "", ""));
+    e.look(&at("adn", "", ""));
+    e.looked(Some(&at("my ad", "", "n")));
+    t.set(1100);
+    e.write("teh", 0, &at("my adn", "", ""));
+    assert_eq!(sure(&mut e, "the", 3, &at("my adnteh", "", "")), "< < < +the");
+}
+
+#[test]
+fn an_app_that_puts_the_cursor_back_is_looked_at_no_more() {
+    let (mut e, t) = field(&at("", "", ""));
+    let mut seen = at("", "", "");
+    for n in 0..3 {
+        t.set(t.get() + 1000);
+        e.write("the ", 0, &seen);
+        seen = at(&"the ".repeat(n + 1), "", "");
+        assert_eq!(e.readiness(&seen, Deletes::Undo, false), if n < 2 { Ready::Look } else { Ready::Reset }, "{n}");
+        e.look(&seen);
+        assert_eq!(e.looked(Some(&seen)), None);
+        t.set(t.get() + LOOK_MS);
+        assert_eq!(said(e.looked(None)), "@1");
+    }
+}
+
+#[test]
+fn a_key_that_deletes_nothing_asks_for_no_look() {
+    let english = youmo_engine::runtime::im::ENGLISH;
+    let ask = |e: &mut Editing, seen: &str, key: &str| {
+        e.ask(&at(seen, "", ""), english, Some(key), None, !e.word.is_empty(), false)
+    };
+    let typed = |word: &str, offered: &[String]| {
+        let (mut e, t) = field(&at("x ", "", ""));
+        e.reply("", word, 0, offered, &at("x ", "", ""));
+        t.set(1100);
+        (e, t)
+    };
+    // a word as typed, by any key
+    let (mut e, t) = typed("ok", &["ok".into()]);
+    for key in ["k", "backspace", "space", ","] {
+        assert_eq!(ask(&mut e, "x ok", key), Ready::Go, "{key}");
+    }
+    e.reply("ok ", "", 0, &[], &at("x ok", "", ""));
+    t.set(1300);
+    // its Backspace is the user's own; a mark takes its space, a letter nothing
+    assert_eq!(ask(&mut e, "x ok ", "backspace"), Ready::Go);
+    assert_eq!(ask(&mut e, "x ok ", "a"), Ready::Go);
+    assert_eq!(ask(&mut e, "x ok ", ","), Ready::Look);
+    // a slip: at the key that corrects it, then at the Backspace that takes that back
+    let (mut e, _) = typed("teh", &["the".into(), "teh".into()]);
+    assert_eq!((ask(&mut e, "x teh", "backspace"), ask(&mut e, "x teh", "a")), (Ready::Go, Ready::Go));
+    assert_eq!(ask(&mut e, "x teh", "space"), Ready::Look);
+    assert!(looks(&mut e, &at("x teh", "", "")));
+    assert_eq!(ask(&mut e, "x teh", "space"), Ready::Go);
+    assert_eq!(said(e.reply("the ", "", 0, &[], &at("x teh", "", ""))), "< < +he ");
+    assert_eq!(ask(&mut e, "x the ", "backspace"), Ready::Look);
+    // a glide's word, taken back or put another for; a word offered next goes after it
+    let (mut e, t) = field(&at("x ", "", ""));
+    e.reply("hello ", "", 0, &[], &at("x ", "", ""));
+    t.set(1100);
+    let pick = |e: &mut Editing| e.ask(&at("x hello ", "", ""), english, None, Some("help"), false, true);
+    assert_eq!((pick(&mut e), ask(&mut e, "x hello ", "backspace")), (Ready::Go, Ready::Go));
+    e.glided();
+    assert_eq!((pick(&mut e), ask(&mut e, "x hello ", "backspace")), (Ready::Look, Ready::Look));
+}
+
+#[test]
+fn the_nine_keys_guess_is_looked_for_where_a_key_changes_it() {
+    let (mut e, t) = field(&at("x ", "", ""));
+    let mut seen = at("x ", "", "");
+    for (typed, looked_for) in
+        [("g", false), ("go", false), ("inn", true), ("inne", false), ("inn", false), ("good", true)]
+    {
+        t.set(t.get() + 200);
+        assert_eq!(e.rewrites(typed, &seen), looked_for, "{typed}");
+        if looked_for {
+            assert!(looks(&mut e, &seen));
+        }
+        assert!(e.reply("", typed, 0, &[], &seen).is_some(), "{typed}");
+        seen = at(&format!("x {typed}"), "", "");
     }
 }
 
@@ -366,24 +554,14 @@ fn less_shown_in_silence_holds_the_last_word_not_all() {
     e.write("two ", 0, &at("x one ", "", ""));
     t.set(3000);
     let less = at("e two ", "", "");
-    assert!(!e.ready(&less, Deletes::Undo, false) && !e.ready(&less, Deletes::Last, false));
-    assert!(e.write("", 7, &less).is_none());
-    assert!(e.ready(&less, Deletes::Any, false));
+    assert_eq!(e.readiness(&less, Deletes::Undo, false), Ready::Look);
+    assert_eq!(e.readiness(&less, Deletes::Last, false), Ready::Look);
+    assert_eq!(e.readiness(&less, Deletes::Any, false), Ready::Reset);
 }
 
 #[test]
-fn a_refusal_makes_silence_worthless_and_an_old_state_told_first_does_not() {
-    let [a, b, c, d] = ["x ", "x the ", "x the a ", "x a "].map(|s| at(s, "", ""));
-    // an old state, then the word
-    let (mut e, t) = field(&a);
-    e.write("the ", 0, &a);
-    e.told(&a, News::Text);
-    e.told(&b, News::Text);
-    t.set(2000);
-    e.write("a ", 0, &b);
-    t.set(2100);
-    assert!(e.write("", 2, &c).is_some());
-    // refused, the next word told
+fn a_refusal_told_does_not_end_the_corrections_of_a_field() {
+    let [a, d] = ["x ", "x a "].map(|s| at(s, "", ""));
     let (mut e, t) = field(&a);
     e.write("the ", 0, &a);
     e.told(&a, News::Text);
@@ -392,8 +570,8 @@ fn a_refusal_makes_silence_worthless_and_an_old_state_told_first_does_not() {
     e.told(&d, News::Text);
     t.set(3000);
     e.write("the ", 0, &d);
-    t.set(3100);
-    assert!(e.write("", 4, &at("x a the ", "", "")).is_none());
+    let seen = at("x a the ", "", "");
+    assert_eq!(sure(&mut e, "", 4, &seen), "< < < <");
 }
 
 #[test]
@@ -416,17 +594,16 @@ fn a_word_shown_in_part_is_not_held() {
 }
 
 #[test]
-fn silence_confirms_only_a_field_left_as_written() {
+fn a_look_is_only_for_a_field_that_shows_what_was_written() {
     let (from, to) = (at("x ", "", "z"), at("x the ", "", "z"));
-    let after = |ms: i64, seen: &Context| {
-        let (mut e, t) = field(&from);
+    let after = |seen: &Context| {
+        let (mut e, _) = field(&from);
         e.write("the ", 0, &from);
-        t.set(1000 + ms);
-        e.write("", 4, seen).is_some()
+        sure(&mut e, "", 4, seen)
     };
-    assert!(!after(59, &to) && after(60, &to) && after(SILENT_MS, &at(" the ", "", "z")));
+    assert_eq!((after(&to), after(&at(" the ", "", "z"))), ("< < < <".into(), "< < < <".into()));
     for seen in [at("x the ", "q", "z"), at("x th", "", "z"), from.clone(), at("the ", "", "z"), at("x the ", "", "")] {
-        assert!(!after(SILENT_MS, &seen), "{seen:?}");
+        assert_eq!(after(&seen), "no", "{seen:?}");
     }
 }
 
@@ -463,7 +640,7 @@ fn a_confirmed_write_needs_a_ground_and_nothing_else_told() {
     // the same again at once, each told
     let (mut e, _) = wrote(&from, "the ", &to);
     for _ in 0..2 {
-        assert_eq!(said(e.write("", 4, &to)), "< < < <");
+        assert_eq!(sure(&mut e, "", 4, &to), "< < < <");
         e.told(&from, News::Text);
         write(&mut e);
         e.told(&to, News::Text);
@@ -492,7 +669,7 @@ fn a_write_after_one_not_yet_told_is_not_confirmed() {
     t.set(1501);
     e.write("c", 0, &at("xab", "", ""));
     e.told(&at("xabc", "", ""), News::Text);
-    assert_eq!(said(e.write("", 1, &at("xabc", "", ""))), "<");
+    assert_eq!(sure(&mut e, "", 1, &at("xabc", "", "")), "<");
 }
 
 #[test]
@@ -525,7 +702,7 @@ fn a_key_deletes_the_last_text_and_a_pick_any_where_all_is_told() {
     e.told(&at("x ", "", ""), News::Text);
     e.write("hi ", 0, &at("x ", "", ""));
     e.told(&hi, News::Text);
-    assert!(!e.ready(&hi, Deletes::Last, false));
+    assert_eq!(e.readiness(&hi, Deletes::Last, false), Ready::Look);
     assert!(e.ready(&hi, Deletes::Any, false) && !e.ready(&hi, Deletes::Any, false));
 
     let of = |im, key| Deletes::of(im, key, None, false);
@@ -613,14 +790,14 @@ fn text_a_full_field_refused_is_not_found_in_the_users() {
     assert_eq!(said(e.write("", 5, &at("the ,", "", ""))), "no");
     // a window sliding on is no refusal
     let (mut e, _) = wrote(&at("abcdefgh", "", ""), "hi ", &at("defghhi ", "", ""));
-    assert_eq!(said(e.write(",", 1, &at("defghhi ", "", ""))), "< +,");
+    assert_eq!(sure(&mut e, ",", 1, &at("defghhi ", "", "")), "< +,");
 }
 
 #[test]
 fn a_long_word_taken_back_is_its_own_though_told_late() {
     let word = "responsibilities and ";
     let (mut e, _) = wrote(&at("", "", ""), word, &at(word, "", ""));
-    assert_eq!(e.write("", 21, &at(word, "", "")).map(|w| w.len()), Some(21));
+    assert_eq!(sure(&mut e, "", 21, &at(word, "", "")), ["<"; 21].join(" "));
     e.told(&at(word, "", ""), News::Text);
     assert_eq!(e.told(&at("", "", ""), News::Text), Told::Own);
 }
@@ -659,10 +836,19 @@ fn text_past_the_engine_resets_it_once_nothing_is_being_typed() {
 
 #[test]
 fn a_run_on_one_nine_key_takes_back_its_last_letter_only_where_it_is_still_there() {
+    let replaced = |e: &mut Editing, text: &str, replacing: &str, seen: &Context| {
+        let first = e.replace(text, replacing, seen);
+        if first.is_some() {
+            return said(first);
+        }
+        e.look(seen);
+        e.looked(Some(&back(seen)));
+        format!("look {}", said(e.replace(text, replacing, seen)))
+    };
     let (mut e, _) = field(&at("x", "", ""));
-    assert_eq!(said(e.replace("a", "", &at("x", "", ""))), "+a");
-    assert_eq!(said(e.replace("b", "a", &at("xa", "", ""))), "< +b");
+    assert_eq!(replaced(&mut e, "a", "", &at("x", "", "")), "+a");
+    assert_eq!(replaced(&mut e, "b", "a", &at("xa", "", "")), "look < +b");
     // the cursor moved away from it: nothing of the field is taken
-    assert_eq!(said(e.replace("c", "b", &at("xb ", "", ""))), "+c");
-    assert_eq!(said(e.replace("，", "", &at("", "", ""))), "+，");
+    assert_eq!(replaced(&mut e, "c", "b", &at("xb ", "", "")), "+c");
+    assert_eq!(replaced(&mut e, "，", "", &at("", "", "")), "+，");
 }

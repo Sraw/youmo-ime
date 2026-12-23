@@ -260,7 +260,7 @@ def en36(d):
         check("the" in c[:3], f"{name} 候选 {c[:4]}")
         check(t == "the ", f"{name} 框里「{t}」")
     return "；".join(seen)
-case("EN-40", platforms="ios", needs="manual:iOS 网页聊天框发送清空后打下一个词；模拟器上 testEnglishWebSent 只断言打进了词")(lambda d: None)
+case("EN-40", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEnglishWebSent；真的聊天网页手工看")(lambda d: None)
 
 
 @case("EN-41", base="B0-英文", mutates=True)
@@ -315,6 +315,9 @@ def en43(d):
     check(t2 == "the. ", f"再按空格后框里「{t2}」")
     check(t3 == "the. the,", f"接逗号后框里「{t3}」")
     return f"「{t1}」联想 {offered[:3]}「{t2}」「{t3}」"
+
+
+case("EN-61", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEnglishFullWebField、testEnglishFieldsOfTheAppsOwn，harness 的 EditingHarnessTests.testFullPage、testPageWithRoom；Safari 里的网页框手工看")(lambda d: None)
 
 
 @case("EN-60", base="B0-英文", mutates=True, platforms="harmony", needs="harmony:鸿蒙的英文词库页",

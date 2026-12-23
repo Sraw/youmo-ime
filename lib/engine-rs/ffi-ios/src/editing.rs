@@ -1,9 +1,13 @@
 //! A field seen only as the text around its cursor and written to through a proxy, edited by youmo-board's session: each
 //! call gives the writes for the platform to make. A write changes what the proxy shows at once, as if the app had taken
 //! it; the app's own state comes later, at times after one from before the write, cut at a length of its choosing, with
-//! no text at all, or, where it took the write, not at all. So the engine deletes only what it wrote itself and the app
-//! has told of since, or left as written without a word ([Editing::certain]), and for a while after an edit the app has
-//! not told of, whatever it shows is its answer to that edit, not a move.
+//! no text at all, or not at all, whether it took the write or refused it (a full `<input maxlength>`). So for a while
+//! after an edit the app has not told of, whatever it shows is its answer to that edit, not a move; and nothing is
+//! deleted for the engine but after a look ([Editing::look]):
+//! - A move of the cursor is the one thing every app answers with the text it really has. The cursor goes back over the
+//!   last character, the app tells, and it goes on again with the correction, if the text told is all the keyboard wrote.
+//! - A web page tells twice, first what the proxy showed before the move: that is waited through, never taken for its answer.
+//! - Text the app did not tell of, or told otherwise, stays: the word as typed, the engine reset on what is there.
 //!
 //! English's word is typed into the field ([Editing::word]):
 //! - Its letters are the user's from the key on: they go in at once and stay, whatever becomes of the engine.
@@ -15,7 +19,7 @@
 //! - A letter goes after the word, and ⌫ takes its last one, as on a keyboard without an engine: neither needs to be
 //!   certain, and the engine keeps the rest.
 //! - Space, a mark, Return or a candidate may put another word in its place. The letters both start with stay; the
-//!   others go only where [Editing::certain]ly the engine's, else a key leaves the word as typed and a candidate is
+//!   others go only once a look has found them, else a key leaves the word as typed and a candidate is
 //!   not taken, the bar as it was. A candidate that only goes on, like a prediction, always goes in.
 //! - ⌫ after a correction takes it back by the rule for any text of the engine's, the shared start again left alone.
 //! - The engine is asked only for what the field will take, as it learns before it answers. A word typed on to letters it
@@ -45,9 +49,10 @@ mod typed_words;
 pub const TOLD_WITHIN_MS: i64 = 500;
 /// An app that has not spoken against a write for this long took it: ordinary fields never tell of one they take.
 pub const SILENT_MS: i64 = 60;
-/// Backspace takes back a word the app was only silent about no later than this: many fields say nothing of a word they
-/// refused, and then it is the user's older text that goes.
-pub const UNDO_SILENT_MS: i64 = 5000;
+/// A look waits this long for an answer, the keys behind it: the app that gives none deletes nothing. 7 to 38 ms measured.
+pub const LOOK_MS: i64 = 400;
+/// The same once the app told the cursor at the start of its text: it cannot go back there, and there may be no more to tell.
+pub const START_LOOK_MS: i64 = 100;
 /// A word the app never told of since its last letter is dropped at a letter or ⌫ this much later: a web page that clears
 /// its field (a chat's send) tells nothing, the proxy still shows the word, and the next message's letters would go on
 /// from it. A message begun sooner after the last letter may still go on from it, a risk taken (the user's choice, to be
@@ -93,6 +98,9 @@ pub enum Told {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ready {
     Go,
+    /// Only after a look ([Editing::look]): the answer may delete what the app never told of. Asked again after it, never
+    /// this.
+    Look,
     /// Only once it is reset: what it knows of the text before the cursor is not there, or not surely.
     Reset,
     /// Not at all, and nothing changes: the pick would delete what it may not.
@@ -100,6 +108,14 @@ pub enum Ready {
     /// The app shows no text: the engine goes on with [Typist::unseen_field] over what it wrote, here, in place of a
     /// reset, which would lose the predictions too.
     Unseen(String),
+}
+
+/// Whether what an input method may delete is its own: to be looked for first.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Held {
+    Yes,
+    Look,
+    No,
 }
 
 /// What an input method may delete to answer.
@@ -224,17 +240,57 @@ impl Editor for Writes {
 
 /// Whether [seen] can be [field], either showing more of the text around the same cursor than the other.
 fn shows(field: &Context, seen: &Context) -> bool {
-    let meet = |a: &[u16], b: &[u16], end: fn(&[u16], &[u16]) -> bool| {
-        a == b || (!a.is_empty() && !b.is_empty() && (end(a, b) || end(b, a)))
-    };
-    field.selected == seen.selected
-        && meet(&field.before, &seen.before, |a, b| a.ends_with(b))
-        && meet(&field.after, &seen.after, |a, b| a.starts_with(b))
+    field.selected == seen.selected && meet(&field.before, &seen.before, true) && meet(&field.after, &seen.after, false)
 }
 
 /// Whether a field in the state [field] can show [seen] without showing more of it than was seen then.
 fn cut(field: &Context, seen: &Context) -> bool {
     field.before.ends_with(&seen.before) && shows(field, seen)
+}
+
+/// Whether [a] and [b] can be the same text shown cut at another length: [end], of the text before the cursor.
+fn meet(a: &[u16], b: &[u16], end: bool) -> bool {
+    let holds = |a: &[u16], b: &[u16]| if end { a.ends_with(b) } else { a.starts_with(b) };
+    a == b || (!a.is_empty() && !b.is_empty() && (holds(a, b) || holds(b, a)))
+}
+
+/// A look under way.
+struct Look {
+    /// What the proxy showed before it.
+    from: Context,
+    /// The code units the cursor was sent back over.
+    by: usize,
+    /// [Editing::written]: how much of the text before the cursor may not be there.
+    ours: usize,
+    /// The app told the text as it was before the move, or none.
+    stood: bool,
+    /// It told the cursor elsewhere than the move puts it: perhaps its late answer to an edit before.
+    other: Option<Context>,
+    /// Till when to wait for more.
+    until: i64,
+}
+
+impl Look {
+    /// The length of the character the cursor went back over, the app telling [seen] after: the one sent over, or
+    /// whatever stands there before the same text; None where it shows the cursor anywhere else.
+    fn over(&self, seen: &Context) -> Option<usize> {
+        let sent = &self.from.before[self.from.before.len() - self.by..];
+        let after = &seen.after;
+        let first = String::from_utf16_lossy(after).graphemes(true).next().map_or(0, |g| g.encode_utf16().count());
+        let on = |n: &usize| *n > 0 && after.get(*n..).is_some_and(|rest| meet(rest, &self.from.after, false));
+        let same = after.starts_with(sent).then_some(sent.len());
+        let n = same.or_else(|| [sent.len(), first].into_iter().find(on))?;
+        (seen.selected.is_empty() && *after != self.from.after).then_some(n)
+    }
+
+    /// Whether [there], the text before the cursor, has all that was written: cut at another length, not what it would be
+    /// with an end of it refused, nor, where nothing was known before it, a text longer than it.
+    fn found(&self, there: &[u16]) -> bool {
+        let all = &self.from.before;
+        let refused = || (1..=all.len()).any(|k| meet(&all[..all.len() - k], there, true));
+        *there == **all
+            || (meet(all, there, true) && !(there.len() > all.len() && all.len() <= self.ours) && !refused())
+    }
 }
 
 /// What the last write makes of the text before the cursor if the app takes all of it.
@@ -335,6 +391,20 @@ pub struct Editing {
     pairing: bool,
     /// The end of the next [Editing::write]'s text that may open or close a pair, in bytes.
     pair_tail: usize,
+    look: Option<Look>,
+    /// Whether the last look found what was written, nothing written since.
+    found: Option<bool>,
+    /// How many looks on end the app only answered with the text as before, or none: with two it puts the cursor back, or
+    /// shows no text, and each more would hold the keys for [LOOK_MS] to find nothing.
+    unanswered: u32,
+    /// How many code units before the cursor were written since a look, or the field's start, last showed what is there.
+    written: usize,
+    /// Backspace takes the last text back whole: a correction, or a glide.
+    undoes: bool,
+    /// It was a glide, whose other words a pick puts in its place.
+    glided: bool,
+    /// Such a pick was asked for.
+    repicks: bool,
 }
 
 impl Default for Editing {
@@ -384,6 +454,13 @@ impl Editing {
             gone_at: None,
             pairing: false,
             pair_tail: 0,
+            look: None,
+            found: None,
+            unanswered: 0,
+            written: 0,
+            undoes: false,
+            glided: false,
+            repicks: false,
         }
     }
 
@@ -405,6 +482,118 @@ impl Editing {
         self.edited_at = (self.session.clock)();
         self.unsure_until = self.edited_at + TOLD_WITHIN_MS;
         self.session.pairs.forget();
+        (self.look, self.found, self.unanswered, self.written) = (None, None, 0, 0);
+    }
+
+    /// The move that makes the app tell what it has around the cursor, [seen] being what the proxy shows: back over the
+    /// last character. What the app tells then goes to [Editing::looked].
+    pub fn look(&mut self, seen: &Context) -> Vec<Write> {
+        let before = String::from_utf16_lossy(&seen.before);
+        let Some(n) = before.graphemes(true).next_back().map(|g| g.encode_utf16().count()) else { return Vec::new() };
+        let until = (self.session.clock)() + LOOK_MS;
+        self.look = Some(Look { from: seen.clone(), by: n, ours: self.written, stood: false, other: None, until });
+        vec![Write::Move(-(n as i32))]
+    }
+
+    /// How long the look still waits for news, in ms.
+    pub fn look_ms(&mut self) -> i64 {
+        let now = (self.session.clock)();
+        self.look.as_ref().map_or(0, |l| (l.until - now).max(0))
+    }
+
+    /// The app [told] its text after [Editing::look]'s move, or nothing for as long as was waited: the writes that end the
+    /// look, or None to wait on.
+    pub fn looked(&mut self, told: Option<&Context>) -> Option<Vec<Write>> {
+        let Some(mut look) = self.look.take() else { return Some(Vec::new()) };
+        let now = (self.session.clock)();
+        // as before the move: a web page tells that first, an app that puts the cursor back nothing else
+        look.stood |= told.is_some_and(|t| *t == look.from || *t == Context::default());
+        // nor is it an edit before told late: but at the start of a text the cursor cannot go back, and that is an answer
+        let late = |t: &Context| !t.before.is_empty() && t.after == look.from.after && self.passed.contains(t);
+        let told = told.filter(|t| **t != look.from && !late(t));
+        if let Some(t) = told.filter(|t| look.over(t).is_none()) {
+            if look.other.is_none() && t.before.is_empty() && !t.after.is_empty() {
+                // at the start of the text the cursor stays, so there may be no more to come
+                look.until = look.until.min(now + START_LOOK_MS);
+            }
+            look.other = Some(t.clone());
+        }
+        if now < look.until && (told.is_none() || look.other.as_ref() == told) {
+            self.look = Some(look);
+            return None;
+        }
+        // before the same text the cursor was not moved yet, and where none is shown it may have been: it goes on after it is
+        let elsewhere = |o: &Context| o.before.is_empty() || !meet(&o.after, &look.from.after, false);
+        let other = look.other.take().filter(|o| *o != Context::default() && elsewhere(o));
+        let told = told.filter(|t| look.over(t).is_some()).or(other.as_ref());
+        self.passed.clear();
+        self.keep = PASSED;
+        let Some(seen) = told else {
+            // it may still come: the moves are made in turn
+            let mut seen = look.from.clone();
+            let passed = seen.before.split_off(seen.before.len() - look.by);
+            seen.after.splice(0..0, passed);
+            self.forget();
+            let writes = self.stepped(seen, look.by);
+            self.found = Some(false);
+            self.unanswered = if look.stood { self.unanswered + 1 } else { 0 };
+            return Some(writes);
+        };
+        let over = look.over(seen);
+        let mut truth = seen.clone();
+        truth.before.extend(truth.after.drain(..over.unwrap_or(0)));
+        // no part of what follows it
+        let found = over.is_some() && meet(&truth.after, &look.from.after, false) && look.found(&truth.before);
+        self.silence = Silence::Taken;
+        (self.unanswered, self.written) = (0, 0);
+        if found {
+            self.agree(&truth);
+            self.claim = None;
+        } else {
+            self.adopt(&truth);
+            self.forget();
+        }
+        self.showed = true;
+        let writes = over.map_or(Vec::new(), |n| self.stepped(seen.clone(), n));
+        self.unsure_until = (self.session.clock)();
+        self.found = Some(found);
+        Some(writes)
+    }
+
+    /// The last look found what was written, and nothing was written since.
+    pub fn found(&self) -> bool {
+        self.found == Some(true)
+    }
+
+    /// The look's move back to where the cursor was, from [seen].
+    fn stepped(&mut self, seen: Context, by: usize) -> Vec<Write> {
+        self.pass_from(seen, Last::Text);
+        vec![Write::Move(by as i32)]
+    }
+
+    /// Whether the [units] before the cursor, or English's word being typed (None), are to be looked for before they are
+    /// deleted for the user's asking: the app has not told of them.
+    pub fn unsure(&mut self, units_asked: Option<usize>, seen: &Context) -> bool {
+        units_asked != Some(0)
+            && (units_asked.is_some() || !self.word.is_empty())
+            && self.written > 0
+            && self.unanswered < 2
+            && self.found.is_none()
+            && seen.selected.is_empty()
+            && !seen.before.is_empty()
+    }
+
+    /// Whether English's word becoming [typed] takes letters of it out of the field, other than ⌫ its last: the nine keys'
+    /// guess, which each key may turn into another word. To be looked for first, the engine having answered: nothing is
+    /// learned from a word still typed.
+    pub fn rewrites(&mut self, typed: &str, seen: &Context) -> bool {
+        let erased = self.word.strip_prefix(typed).is_some_and(|last| last.chars().count() == 1);
+        !erased && beyond(&self.word, typed) > 0 && self.may_look(seen)
+    }
+
+    /// The word just written was glided: Backspace takes it back whole, a pick puts another in its place.
+    pub fn glided(&mut self) {
+        (self.undoes, self.glided) = (true, true);
     }
 
     /// Whether marks are paired in this field (Android's FieldPolicy.pairs).
@@ -439,7 +628,7 @@ impl Editing {
             let stood = self.silence == Silence::Taken && (self.session.clock)() - self.edited_at >= SILENT_MS;
             self.showed |= *seen != Context::default() || (stood && self.field() != *seen);
         }
-        let told = self.looked(seen, news);
+        let told = self.judged(seen, news);
         if self.word.is_empty() || self.there(seen) {
             self.gone_at = None;
         } else if told == Told::Own && (self.heard || !self.fresh()) {
@@ -464,7 +653,7 @@ impl Editing {
         !self.showed || (seen.selected.is_empty() && seen.before.ends_with(&units(&self.word)))
     }
 
-    fn looked(&mut self, seen: &Context, news: News) -> Told {
+    fn judged(&mut self, seen: &Context, news: News) -> Told {
         let fresh = self.fresh();
         if fresh && self.starting {
             self.adopt(seen);
@@ -581,6 +770,13 @@ impl Editing {
         wanted: bool,
     ) -> Ready {
         self.english = im == youmo_engine::runtime::im::ENGLISH;
+        if self.found == Some(false) {
+            // the answer to what this was asked for already
+            self.found = None;
+            self.forget();
+            return Ready::Reset;
+        }
+        self.repicks = self.english && !composing && self.glided && picked.is_some();
         if composing && self.english {
             let ready = self.ask_word(seen, key, picked);
             if ready == Ready::Reset {
@@ -588,13 +784,15 @@ impl Editing {
             }
             return ready;
         }
-        let deletes = Deletes::of(im, key, picked, composing);
+        let deletes = if self.repicks { Deletes::Undo } else { Deletes::of(im, key, picked, composing) };
         if deletes == Deletes::Any {
             if self.told(seen, News::Again) == Told::Moved {
                 return Ready::Reset;
             }
-            if !self.held(deletes, seen) {
-                return Ready::Not;
+            match self.held(deletes, seen) {
+                Held::Look => return Ready::Look,
+                Held::No => return Ready::Not,
+                Held::Yes => {}
             }
         }
         self.readiness(seen, deletes, composing || wanted)
@@ -622,9 +820,11 @@ impl Editing {
             return Ready::Reset;
         }
         let replaced = picked.map_or(self.corrected, |text| beyond(&self.word, text));
+        let own = replaced == 0 || self.characters(replaced as i32, seen).is_some();
         match picked {
             Some(_) if !there => Ready::Not,
-            _ if replaced == 0 || self.deletable(replaced as i32, seen).is_some() => Ready::Go,
+            _ if own && (replaced == 0 || self.certain(seen)) => Ready::Go,
+            _ if own && self.may_look(seen) => Ready::Look,
             None => Ready::Reset,
             Some(_) => Ready::Not,
         }
@@ -639,7 +839,10 @@ impl Editing {
         }
         // an app that shows no text at all: the engine would learn from what may be gone
         let absent = matches!(told, Told::Later(_)) && *seen == Context::default() && self.believed > 0;
-        let held = self.held(deletes, seen);
+        let held = match self.held(deletes, seen) {
+            Held::Look => return Ready::Look,
+            held => held == Held::Yes,
+        };
         if held && !wanted && absent && !self.astray {
             let before = self.field().before;
             let wrote = String::from_utf16_lossy(&before[before.len().saturating_sub(self.believed)..]);
@@ -660,18 +863,24 @@ impl Editing {
     }
 
     /// Whether what may be deleted is the engine's.
-    fn held(&mut self, deletes: Deletes, seen: &Context) -> bool {
+    fn held(&mut self, deletes: Deletes, seen: &Context) -> Held {
         let shown = seen.before.len();
         let own = self.own.min(shown);
-        match deletes {
-            Deletes::Nothing => true,
-            Deletes::Any => !self.wrote || (self.complete && self.own <= shown && self.certain(seen)),
-            _ if self.newest == 0 => true,
-            Deletes::Undo => {
-                let late = !self.heard && (self.session.clock)() - self.edited_at > UNDO_SILENT_MS;
-                !late && own >= self.newest.max(self.whole) && self.certain(seen)
-            }
-            Deletes::Last => own >= self.newest && self.certain(seen),
+        let last = self.newest.max(if deletes == Deletes::Undo { self.whole } else { 0 });
+        // what there is to delete, or none, where the engine is only to know the text before the cursor
+        let (held, wanted) = match deletes {
+            Deletes::Nothing => return Held::Yes,
+            Deletes::Any if !self.wrote => return Held::Yes,
+            Deletes::Any => (self.complete && self.own <= shown, own > 0),
+            _ if self.newest == 0 => return Held::Yes,
+            Deletes::Undo => (own >= last, self.undoes && last > 0),
+            Deletes::Last => (own >= last, seen.before.last() == Some(&(b' ' as u16)) && last > 0),
+        };
+        match () {
+            _ if !held => Held::No,
+            _ if self.certain(seen) || (!wanted && self.taken(seen)) => Held::Yes,
+            _ if wanted && self.may_look(seen) => Held::Look,
+            () => Held::No,
         }
     }
 
@@ -699,6 +908,7 @@ impl Editing {
         self.believed += new.len();
         self.newest = new.len();
         self.whole = new.len();
+        (self.undoes, self.glided) = (true, false);
         self.wrote = true;
         // joined to the character before it, it cannot be deleted alone
         let joined = !text.is_empty() && {
@@ -758,6 +968,8 @@ impl Editing {
             return Some(Vec::new());
         }
         let word = std::mem::take(&mut self.word);
+        let again = std::mem::take(&mut self.repicks) && !commit.is_empty();
+        let mended = !word.is_empty() && !commit.is_empty() && commit.trim_end() != word;
         let erased = word.strip_prefix(typed).is_some_and(|last| last.chars().count() == 1);
         let writes = if commit.is_empty() && delete == 0 && erased {
             Some(self.backspace(seen))
@@ -768,6 +980,7 @@ impl Editing {
             self.forget();
             return None;
         }
+        (self.undoes, self.glided) = (again || mended, again);
         self.word = typed.to_string();
         // Space commits the correction, which is before the word as typed, or that
         let kept = offered.iter().position(|o| o.eq_ignore_ascii_case(typed));
@@ -853,12 +1066,17 @@ impl Editing {
         self.made()
     }
 
-    /// [text] past the engine in place of [replacing], the last press's of a run on one nine key: that stays where it is
-    /// not what is just before the cursor.
-    pub fn replace(&mut self, text: &str, replacing: &str, seen: &Context) -> Vec<Write> {
+    /// [text] past the engine in place of [replacing], the last press's of a run on one nine key, or a pair's first space:
+    /// that stays where it is not what is just before the cursor. None: only after a look, then asked again.
+    pub fn replace(&mut self, text: &str, replacing: &str, seen: &Context) -> Option<Vec<Write>> {
+        let there = !replacing.is_empty() && seen.selected.is_empty() && seen.before.ends_with(&units(replacing));
+        if there && self.found.is_none() && self.unanswered < 2 {
+            return None;
+        }
+        let there = there && self.certain(seen);
         self.begin(seen);
         self.word.clear();
-        if !replacing.is_empty() && seen.before.ends_with(&units(replacing)) {
+        if there {
             for g in replacing.graphemes(true).rev() {
                 self.delete(g.encode_utf16().count());
             }
@@ -867,7 +1085,7 @@ impl Editing {
         self.disown();
         self.believed = 0;
         self.astray = true;
-        self.made()
+        Some(self.made())
     }
 
     /// Return's [text], a key the engine handed back: it knows, and looks no further back.
@@ -884,7 +1102,8 @@ impl Editing {
     pub fn backspace(&mut self, seen: &Context) -> Vec<Write> {
         let sure = self.begin(seen);
         let old = self.field().before;
-        let paired = self.pairing && {
+        // a pair refused is not there: its cursor's move made the app tell so
+        let paired = self.pairing && *seen == self.field() && {
             // an empty pair's closer first
             let was = self.field();
             self.session.backspace_pair();
@@ -921,10 +1140,26 @@ impl Editing {
         self.claim = Some(Claim { expected: self.field().before, others, after: seen.after.clone(), new });
     }
 
-    /// Whether the app has told of the engine's text since it was written, or taken it in silence, and nothing changed
-    /// after.
+    /// Whether a look found the engine's text, and nothing changed after: the one ground to delete on.
     fn certain(&mut self, seen: &Context) -> bool {
-        (self.heard && self.claim.is_none() && *seen == self.shown) || self.silent(seen)
+        self.found() && *seen == self.field()
+    }
+
+    /// Whether a look may find it: the field shows what was written, as far as the proxy knows.
+    fn may_look(&mut self, seen: &Context) -> bool {
+        self.found.is_none()
+            && self.unanswered < 2
+            && seen.selected.is_empty()
+            && !seen.before.is_empty()
+            && ((self.heard && *seen == self.shown)
+                || *seen == self.field()
+                || self.claim.as_ref().is_some_and(|c| c.holds(seen)))
+    }
+
+    /// Whether the app has told of the last edits, or taken them in silence as far as is known: enough to go on from the
+    /// text, not to delete any.
+    fn taken(&mut self, seen: &Context) -> bool {
+        self.certain(seen) || (self.heard && self.claim.is_none() && *seen == self.shown) || self.silent(seen)
     }
 
     /// The last edits stand as made, and the app had the time to say otherwise. Not [Editing::heard]: what it says later
@@ -959,12 +1194,14 @@ impl Editing {
         self.disown();
     }
 
-    /// The characters the engine may delete for [code_points], the last first, each one's code units; None unless they
-    /// are all [Editing::certain]ly its own, and whole characters, as a deletion takes no less of an emoji.
+    /// The characters the engine may delete for [code_points] ([Editing::characters]); None unless [Editing::certain].
     fn deletable(&mut self, code_points: i32, seen: &Context) -> Option<Vec<usize>> {
-        if !self.certain(seen) {
-            return None;
-        }
+        self.certain(seen).then(|| self.characters(code_points, seen)).flatten()
+    }
+
+    /// The last characters of [code_points], the last first, each one's code units; None unless they are all the engine's
+    /// own, and whole characters, as a deletion takes no less of an emoji.
+    fn characters(&self, code_points: i32, seen: &Context) -> Option<Vec<usize>> {
         let own = &seen.before[seen.before.len().saturating_sub(self.own)..];
         let n = length_of_last(own, code_points)?;
         if youmo_board::text::code_points(&own[own.len() - n..]).count() != code_points as usize {
@@ -987,7 +1224,8 @@ impl Editing {
     /// come faster: those it may yet refuse are looked at together, once it had the time for the last.
     fn begin(&mut self, seen: &Context) -> bool {
         self.told(seen, News::Again);
-        let silent = self.silent(seen);
+        let found = self.certain(seen);
+        let silent = found || self.silent(seen);
         self.showed |= silent && *seen != Context::default();
         self.joined = !self.heard && !silent;
         let silent = silent || (self.english && (self.silence == Silence::Late || self.stands(seen)));
@@ -995,9 +1233,11 @@ impl Editing {
             self.passed.clear();
         }
         self.keep = PASSED;
-        // an app silent so far may still answer the edit before
-        self.chained = !self.heard && self.fresh();
-        (self.heard || silent) && (self.session.clock)() >= self.unsure_until
+        // an app silent so far may still answer the edit before; a look's answer settled those
+        self.chained = !found && !self.heard && self.fresh();
+        // shown as written it may have been refused all the same: a look before a deletion tells
+        let shown = self.heard || silent || *seen == self.field();
+        found || (shown && (self.session.clock)() >= self.unsure_until)
     }
 
     /// [text] as a pair's mark where it opens one or closes the one the cursor is in; false, and nothing written, where
@@ -1017,7 +1257,9 @@ impl Editing {
     fn insert(&mut self, text: &str, last: Last) {
         if !text.is_empty() {
             self.pass(last);
-            self.session.commit_text(&units(text), -1);
+            let new = units(text);
+            self.written += new.len();
+            self.session.commit_text(&new, -1);
         }
     }
 
@@ -1027,6 +1269,7 @@ impl Editing {
         self.own = self.own.saturating_sub(units);
         self.believed = self.believed.saturating_sub(units);
         self.newest = self.newest.saturating_sub(units);
+        self.written = self.written.saturating_sub(units);
         self.whole = self.whole.saturating_sub(units);
     }
 
@@ -1051,6 +1294,7 @@ impl Editing {
         self.answered = false;
         self.answer = None;
         self.heard = false;
+        self.found = None;
         self.last = last;
         self.edited_at = (self.session.clock)();
     }
@@ -1094,6 +1338,7 @@ impl Editing {
         self.selected.clone_from(&seen.selected);
         self.shown = seen.clone();
         self.heard = true;
+        self.found = None;
         self.own = self.own.min(seen.before.len());
         self.believed = self.believed.min(seen.before.len());
     }

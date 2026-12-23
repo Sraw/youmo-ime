@@ -1,7 +1,8 @@
 //! An app's field as a keyboard's process sees it: the proxy takes each write at once as if the app had, the app does
 //! it later in its own way, and what it then shows comes back later still.
 
-use super::{Write, units};
+use super::{Editing, LOOK_MS, START_LOOK_MS, Write, units};
+use std::cell::Cell;
 use std::collections::HashMap;
 use unicode_segmentation::UnicodeSegmentation;
 use youmo_board::context::Context;
@@ -35,6 +36,10 @@ pub struct Habits {
     pub mute: bool,
     /// Nor one that did what the proxy shows already (a SwiftUI text field on the simulator).
     pub quiet: bool,
+    /// A move is first told as the proxy was before it, then as it is (a web page). Any app tells of a move.
+    pub web: bool,
+    /// The app puts the cursor back at the end of what is there.
+    pub pinned: bool,
 }
 
 impl Habits {
@@ -53,6 +58,8 @@ impl Habits {
             twice: false,
             mute: false,
             quiet: false,
+            web: false,
+            pinned: false,
         }
     }
 }
@@ -77,6 +84,8 @@ pub struct Report {
     pub by_others: bool,
     /// The second telling of the same.
     pub again: bool,
+    /// Told of a move, which no app keeps to itself.
+    pub moved: bool,
 }
 
 /// What a deletion of the engine's, meant for [word], took.
@@ -172,7 +181,14 @@ impl FakeField {
                 let shown = self.shown();
                 let wait = self.habits.back.min(self.habits.there);
                 self.told = self.told.max(self.now + wait);
-                self.due(wait, Event::Report(Report { shown, by_others: false, again: false }));
+                self.due(wait, Event::Report(Report { shown, by_others: false, again: false, moved: false }));
+            }
+            if self.habits.web && matches!(write, Write::Move(_)) {
+                let shown = self.proxy.clone();
+                self.due(
+                    self.habits.there,
+                    Event::Report(Report { shown, by_others: false, again: false, moved: true }),
+                );
             }
             let p = &mut self.proxy;
             match write {
@@ -212,7 +228,7 @@ impl FakeField {
         self.before.clear();
         self.selected.clear();
         self.after.clear();
-        self.tell(true);
+        self.tell(true, false);
     }
 
     /// The app clears its field and tells nothing (a web page's script).
@@ -225,7 +241,7 @@ impl FakeField {
     /// The user selects from the [from]th place between characters to the [to]th, or taps there.
     pub fn select(&mut self, from: usize, to: usize) {
         self.put(from, to);
-        self.tell(true);
+        self.tell(true, false);
     }
 
     fn put(&mut self, from: usize, to: usize) {
@@ -248,18 +264,16 @@ impl FakeField {
 
     /// The user taps another place that shows the same as this one, if there is one.
     pub fn tap_alike(&mut self) {
-        let (here, shown) = (self.before.len(), self.shown());
+        let (here, shown, was) = (self.before.len(), self.shown(), (self.before.clone(), self.after.clone()));
         let places = self.places();
         let alike = (0..places.len()).find(|&i| {
             self.put(i, i);
             places[i] != here && self.shown() == shown
         });
         match alike {
-            Some(_) => self.tell(true),
-            None => {
-                let i = places.iter().position(|&p| p == here).unwrap_or(0);
-                self.put(i, i);
-            }
+            Some(_) => self.tell(true, false),
+            // not by its place: a character may have joined the one after
+            None => (self.before, self.after) = was,
         }
     }
 
@@ -269,7 +283,7 @@ impl FakeField {
         self.due.insert(i, (at, event));
     }
 
-    fn tell(&mut self, by_others: bool) {
+    fn tell(&mut self, by_others: bool, moved: bool) {
         let shown = self.shown();
         self.told = self.now + self.habits.back;
         if by_others {
@@ -277,7 +291,7 @@ impl FakeField {
         }
         for again in [false, true] {
             if !again || self.habits.twice {
-                self.due(self.habits.back, Event::Report(Report { shown: shown.clone(), by_others, again }));
+                self.due(self.habits.back, Event::Report(Report { shown: shown.clone(), by_others, again, moved }));
             }
         }
     }
@@ -288,7 +302,7 @@ impl FakeField {
             let (at, event) = self.due.remove(0);
             self.now = at;
             match event {
-                Event::Report(r) if self.habits.quiet && !r.by_others && r.shown == self.proxy => {
+                Event::Report(r) if self.habits.quiet && !r.by_others && !r.moved && r.shown == self.proxy => {
                     // a refusal that looks just like the word taken
                     self.refused.values_mut().filter(|t| **t == at).for_each(|t| *t = i64::MAX);
                 }
@@ -370,13 +384,64 @@ impl FakeField {
         let same = was == (self.before.clone(), self.selected.clone());
         // not where text comes into sight that the proxy could not know of
         let predicted = self.told <= self.now - self.habits.there && expected.ends_with(&self.shown().before);
-        let told =
-            if whole { !(self.habits.quiet && predicted) && !(self.habits.mute && same) } else { !self.habits.mute };
+        let moves = matches!(write, Write::Move(_));
+        if moves && self.habits.pinned {
+            self.before.append(&mut self.after);
+        }
+        let told = if moves {
+            true
+        } else if whole {
+            !(self.habits.quiet && predicted) && !(self.habits.mute && same)
+        } else {
+            !self.habits.mute
+        };
         if told {
-            self.tell(by_others);
+            self.tell(by_others, moves);
         }
         if !whole {
             self.refused.insert(by, if told { self.now + self.habits.back } else { i64::MAX });
         }
     }
+}
+
+/// A look as the controller makes it, the keys waiting meanwhile: only what textDidChange tells is an answer. It leaves
+/// the cursor where it was.
+pub fn look(e: &mut Editing, f: &mut FakeField, clock: &Cell<i64>) {
+    let was = f.settled();
+    // a tap not told yet, or a change of the app's, moves it too; and at the start of the text or the line shown, a
+    // refusal, or an old state told late, looks like a move not made
+    let (h, answers) = (&f.habits, f.habits.there + f.habits.back);
+    let refuses = h.room < 99 || h.drops_spaces;
+    let unclear =
+        if answers > START_LOOK_MS { h.stale || refuses || h.lines } else { refuses && (h.window < 99 || h.lines) };
+    // nor is it known that the character sent over is another, where the text after it went untold too
+    let untold = h.mute && h.sends && (h.rewrites || refuses);
+    // nor which of two alike the cursor is before
+    let [before, after] = [&f.proxy.before, &f.proxy.after].map(|t| String::from_utf16_lossy(t));
+    let alike = after.starts_with(last_character(&before));
+    let apart = unclear || untold || alike || h.pinned || answers > LOOK_MS || f.others_told > f.now;
+    let mut log = format!("{:?} proxy {:?} passed {:?}", f.habits, st(&f.proxy), f.now);
+    let moves = e.look(&f.proxy);
+    f.make(&moves, 0, None);
+    loop {
+        let until = clock.get() + e.look_ms();
+        let told = f.next(until);
+        clock.set(f.now);
+        log += &format!("\n {} {:?}", f.now, told.as_ref().map(|r| st(&r.shown)));
+        if let Some(r) = &told {
+            f.proxy = r.shown.clone();
+            if f.habits.twice && !r.again {
+                continue;
+            }
+        }
+        if let Some(writes) = e.looked(told.map(|r| r.shown).as_ref()) {
+            f.make(&writes, 0, None);
+            assert!(apart || f.settled() == was, "{was:?} {:?} {log} {writes:?}", f.settled());
+            return;
+        }
+    }
+}
+
+fn st(c: &Context) -> (String, String, String) {
+    (String::from_utf16_lossy(&c.before), String::from_utf16_lossy(&c.selected), String::from_utf16_lossy(&c.after))
 }

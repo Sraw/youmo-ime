@@ -1,7 +1,7 @@
 //! English as KeyboardViewController runs it, its word written into the field letter by letter, in fields of every habit:
 //! the field held to a plain model of the text, the words learned to what was typed.
 
-use super::fake_field::{FakeField, Habits, Report};
+use super::fake_field::{FakeField, Habits, Report, look};
 use super::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -156,6 +156,9 @@ struct Board {
     /// When the keyboard last wrote, and the engine in place of something.
     wrote: i64,
     replaced: i64,
+    /// Looks made, and keys pressed.
+    looks: usize,
+    keys: usize,
 }
 
 impl Board {
@@ -179,6 +182,8 @@ impl Board {
             others: i64::MIN / 2,
             wrote: 0,
             replaced: 0,
+            looks: 0,
+            keys: 0,
         };
         b.wait(1000);
         b
@@ -260,7 +265,13 @@ impl Board {
 
     fn reground(&mut self, key: Option<&str>, picked: Option<&str>, wanted: bool) -> bool {
         let composing = !self.english.input.is_empty();
-        let ready = self.e.ask(&self.f.proxy, ENGLISH, key, picked, composing, wanted);
+        let mut ready = self.e.ask(&self.f.proxy, ENGLISH, key, picked, composing, wanted);
+        if ready == Ready::Look {
+            self.looks += 1;
+            look(&mut self.e, &mut self.f, &self.clock);
+            ready = self.e.ask(&self.f.proxy, ENGLISH, key, picked, composing, wanted);
+            assert_ne!(ready, Ready::Look, "one look at most");
+        }
         if ready == Ready::Reset {
             let goes_on = key.is_some_and(|k| (k.len() == 1 && k != ",") || k == "backspace");
             self.drop_for(composing && goes_on && !self.e.heard && self.clock.get() - self.e.edited_at >= UNHEARD_MS);
@@ -300,6 +311,7 @@ impl Board {
 
     /// [key] sent as the controller sends it, and the plain text as it should leave it.
     fn press(&mut self, key: &str) {
+        self.keys += 1;
         let letter = key.len() == 1 && key != ",";
         if letter && self.typed.is_empty() {
             self.paused = false;
@@ -571,26 +583,36 @@ fn a_candidate_that_may_not_replace_the_letters_leaves_the_bar() {
     b.word("cb", 100);
     b.press("d");
     b.wait(30);
-    // the app has not had the time to refuse them
+    // only just typed, they are looked for
     b.pick(0);
-    assert_eq!((b.tally.picked, b.english.input.as_str(), b.f.proxy.before.clone()), (0, "cbd", units("x cbd")));
-    // one that goes on from them
+    b.wait(500);
+    assert_eq!((b.f.text().as_str(), b.looks), ("x cad ", 1));
+    // one that goes on from them needs none
+    b.word("cbd", 100);
     b.pick(2);
     b.wait(500);
-    assert_eq!(b.f.text(), "x cbdcd ");
+    assert_eq!((b.f.text().as_str(), b.looks), ("x cad cbdcd ", 1));
     // the app shows the field as it was before them: perhaps late
     b.word("cb", 100);
-    b.f.proxy = Context { before: units("x cbdcd "), ..Context::default() };
+    b.f.proxy = Context { before: units("x cad cbdcd "), ..Context::default() };
     b.tell(News::Text);
     b.pick(1);
-    assert_eq!((b.tally.picked, b.english.input.as_str()), (1, "cb"));
+    assert_eq!((b.tally.picked, b.english.input.as_str()), (2, "cb"));
+    // refused by a full field
+    let mut b = Board::new(Habits { room: 7, ..quiet(20) }, "xbc xbc");
+    b.word("cb", 100);
+    b.pick(0);
+    b.wait(500);
+    assert_eq!((b.tally.picked, b.f.text().as_str()), (0, "xbc xbc"));
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum App {
     /// It takes what is typed, and only the keyboard changes it.
     Quiet,
-    /// The same, telling of each change.
+    /// A web page: the same, and a move told twice.
+    Web,
+    /// It tells of each change.
     Telling,
     Odd,
 }
@@ -605,7 +627,9 @@ fn run(seed: u64, round_trip: i64, app: App) -> Board {
         x ^= x << 17;
         (x >> 33) as usize % n
     };
-    let mut h = Habits { quiet: app == App::Quiet || (!plain && pick(4) > 0), ..Habits::of(round_trip) };
+    let untold = [App::Quiet, App::Web].contains(&app);
+    let quiet = untold || (!plain && pick(4) > 0);
+    let mut h = Habits { quiet, mute: app == App::Web, web: app == App::Web, ..Habits::of(round_trip) };
     if !plain {
         h.stale = pick(4) == 0;
         h.room = [usize::MAX, usize::MAX, 9, 14][pick(4)];
@@ -617,6 +641,8 @@ fn run(seed: u64, round_trip: i64, app: App) -> Board {
         h.lines = pick(3) == 0;
         h.twice = pick(4) == 0;
         h.mute = pick(6) == 0;
+        h.web = pick(3) == 0;
+        h.pinned = pick(8) == 0;
     }
     let mut b = Board::new(h, ["", "ca ", "ab", "你好", "cab cab "][pick(5)]);
     for _ in 0..40 {
@@ -661,13 +687,15 @@ fn run(seed: u64, round_trip: i64, app: App) -> Board {
 fn the_field_has_what_was_typed_and_the_engine_learns_nothing_else() {
     let runs = std::env::var("YOUMO_FIELD_RUNS").map_or(200, |n| n.parse().expect("a number"));
     let mut bad = 0;
-    for app in [App::Quiet, App::Telling, App::Odd] {
+    for app in [App::Quiet, App::Web, App::Telling, App::Odd] {
         let plain = app != App::Odd;
+        let silent = [App::Quiet, App::Web].contains(&app);
         for round_trip in [20, 60, 120, 250] {
             // the runs with each, and the first of them
             let (mut n, mut first) = ([0; 7], [0; 7]);
             let (mut slips, mut fixed, mut picks, mut picked) = (0, 0, 0, 0);
             let (mut pauses, mut paused, mut slips_paused) = (0, 0, 0);
+            let (mut looks, mut keys) = (0, 0);
             for seed in 1..=runs {
                 let b = run(seed, round_trip, app);
                 let t = &b.tally;
@@ -686,9 +714,11 @@ fn the_field_has_what_was_typed_and_the_engine_learns_nothing_else() {
                 pauses += t.pauses;
                 paused += t.paused;
                 slips_paused += t.slips_paused;
+                looks += b.looks;
+                keys += b.keys;
             }
             println!(
-                "words {app:?} {round_trip} ms, {runs} runs: lost, mislearned, refused, wrong, dropped, untold, \
+                "words {app:?} {round_trip} ms, {runs} runs, looks at {looks} of {keys} keys: lost, mislearned, refused, wrong, dropped, untold, \
                  mislearned untold {n:?} first {first:?}; fixed {fixed} of {slips}, picked {picked} of {picks}; \
                  dropped for a pause {paused} of {pauses}, slips there {slips_paused}"
             );
@@ -698,20 +728,25 @@ fn the_field_has_what_was_typed_and_the_engine_learns_nothing_else() {
             let untold = (n[5], n[6]);
             let runs = runs as usize;
             // what the rule costs where the app does not tell in time, not what is wanted: per 1000 runs, measured in
-            // 3000 at most 2.7 (Telling), 34 and 170 (Odd; 25 and 230 in the first 200)
+            // 3000 at most 1 and 2.7 (Quiet, Telling), 1.7 and 135 (Odd; 0 and 175 in the first 200)
             let (lost, mislearned) = match app {
-                App::Quiet => (0, 0),
+                App::Quiet | App::Web => (0, usize::from(round_trip > 120)),
                 App::Telling => (0, usize::from(round_trip > SILENT_MS) * 3),
-                App::Odd => (45, 250),
+                App::Odd => (usize::from(round_trip > SILENT_MS) * 5, 200),
             };
             assert!(
                 untold.0 * 1000 <= runs * lost && untold.1 * 1000 <= runs * mislearned,
                 "{app:?} {round_trip}: {untold:?}"
             );
-            assert!(app != App::Quiet || picked * 20 >= picks * 19, "{round_trip}: picked {picked} of {picks}");
+            assert!(
+                !silent || round_trip > 120 || picked * 20 >= picks * 19,
+                "{round_trip}: picked {picked} of {picks}"
+            );
             // told late of each letter the engine cannot tell one refused, and leaves the word as typed
-            if plain && (app == App::Quiet || round_trip <= SILENT_MS) {
-                assert!(n[4] * 50 <= runs && fixed * 10 >= slips * 9, "{app:?} {round_trip}: {n:?} {fixed} of {slips}");
+            if plain && round_trip <= if app == App::Quiet { 120 } else { SILENT_MS } {
+                // a look's moves are told late too, in the middle of the next word
+                let dropped = n[4] * if round_trip <= if app == App::Web { 20 } else { SILENT_MS } { 50 } else { 20 };
+                assert!(dropped <= runs && fixed * 10 >= slips * 9, "{app:?} {round_trip}: {n:?} {fixed} of {slips}");
             }
         }
     }
@@ -719,7 +754,7 @@ fn the_field_has_what_was_typed_and_the_engine_learns_nothing_else() {
 }
 
 /// As typed_fields' `fills`, English's letters in the field as they are typed.
-fn fills(seed: u64, parts: bool) -> usize {
+fn fills(seed: u64, parts: bool, web: bool) -> (usize, usize) {
     let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     let mut pick = move |n: usize| {
         x ^= x << 13;
@@ -727,37 +762,33 @@ fn fills(seed: u64, parts: bool) -> usize {
         x ^= x << 17;
         (x >> 33) as usize % n
     };
-    let mut b = Board::new(Habits { room: 20 + pick(40), parts, mute: true, ..quiet(20) }, "hello ");
+    let mut b = Board::new(Habits { room: 20 + pick(40), parts, web, mute: true, ..quiet(20) }, "hello ");
     loop {
         let older = b.f.text();
+        let lost = |b: &Board| older.len() - older.bytes().zip(b.f.text().bytes()).take_while(|(a, b)| a == b).count();
         for _ in 0..2 + pick(7) {
             b.wait(100 + pick(200) as i64);
             b.press("b");
-            b.wait(50);
-            if b.f.text() != b.before {
-                // seen at once: the word is never finished
-                return 0;
-            }
         }
         b.wait(100 + pick(200) as i64);
         b.press("space");
         b.wait(300 + pick(2000) as i64);
         if b.f.text() != b.before {
+            let engine = lost(&b);
             b.press("backspace");
             b.wait(1000);
-            let left = b.f.text();
-            return older.len() - older.bytes().zip(left.bytes()).take_while(|(a, b)| a == b).count();
+            return (engine, lost(&b));
         }
     }
 }
 
-/// What the rule costs, not what is wanted.
 #[test]
-fn a_silent_field_that_fills_up_loses_at_most_a_word() {
-    for parts in [true, false] {
-        let mut lost = [0; 10];
-        (1..=1000).for_each(|seed| lost[fills(seed, parts)] += 1);
-        println!("fills in_field reply parts {parts}: 1000 fields by characters lost {lost:?}");
-        assert!(lost[0] > 800);
+fn a_silent_field_that_fills_up_loses_nothing_to_the_engine() {
+    for (web, parts) in [(true, true), (true, false), (false, true), (false, false)] {
+        for seed in 1..=1000 {
+            let (engine, user) = fills(seed, parts, web);
+            // the one character the user's own Backspace asks for
+            assert!(engine == 0 && user <= 1, "{web} {parts} {seed}: {engine} {user}");
+        }
     }
 }

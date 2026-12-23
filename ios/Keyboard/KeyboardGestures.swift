@@ -10,7 +10,7 @@ extension KeyboardViewController: GestureField {
         case .deleteBegin: gestures.deleteBegin()
         case let .deleteMove(steps): gestures.deleteMove(steps)
         case .deleteEnd: gestures.deleteEnd()
-        case .reset: reset()
+        case .reset: withWord { [weak self] in self?.reset() }
         case .command("switch_input_method"):
             keyTapped("lang", nil)
         case .command("choose_input_method"):
@@ -47,6 +47,7 @@ extension KeyboardViewController: GestureField {
         case .command("filter_kind"):
             panels.flipFilterKind()
             notices.say(panels.tonesShown ? "声调筛选" : "笔画筛选")
+        case .command("clear"): withWord { [weak self] in self?.gestures.command("clear") }
         case let .command(name): gestures.command(name)
         case let .method(im):
             choose(im)
@@ -55,7 +56,8 @@ extension KeyboardViewController: GestureField {
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):
             // ends English's word before it, which is corrected only where the field is sure to have it
-            _ = reground(key: Typing.shared.english ? "space" : "a")
+            let ends = Typing.shared.english && typing
+            if reground(key: ends ? "space" : "a") == .look { return look { [weak self] in self?.gesture(g) } }
             for _ in 0..<2 {
                 // failed, the engine dropped what was typed: the bar too, as a key's failure has it
                 guard let reply = Typing.shared.glide(path, centres, shift: shift, capsLock: capsLock, learning: learning)
@@ -65,6 +67,7 @@ extension KeyboardViewController: GestureField {
                 }
                 // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
                 if apply(reply, key: nil) {
+                    if Typing.shared.english { fieldGlided() }
                     keys.shiftUsed()
                     return
                 }

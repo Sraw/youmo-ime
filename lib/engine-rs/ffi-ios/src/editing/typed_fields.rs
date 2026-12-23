@@ -1,7 +1,7 @@
 //! The keyboard as KeyboardViewController runs it, with an engine that corrects as English does, typing into fields of
 //! every habit.
 
-use super::fake_field::{FakeField, Habits, Report};
+use super::fake_field::{FakeField, Habits, Report, look};
 use super::*;
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -47,6 +47,8 @@ struct Typist {
     alike: bool,
     /// When each word's deletion was decided, and whether [Typist::alike] then.
     decided: HashMap<u32, (i64, bool)>,
+    /// When the look before that began: a tap told during it is taken for its answer.
+    looked: Option<i64>,
     tally: Tally,
 }
 
@@ -70,6 +72,7 @@ impl Typist {
             edited: 0,
             alike: false,
             decided: HashMap::new(),
+            looked: None,
             tally: Tally::default(),
         };
         t.wait(1000);
@@ -154,7 +157,15 @@ impl Typist {
 
     fn ready(&mut self, key: &str, composing: bool) -> bool {
         let deletes = Deletes::of("engine-wbx", Some(key), None, composing);
-        let reset = self.e.ready(&self.f.proxy, deletes, composing);
+        let mut ready = self.e.readiness(&self.f.proxy, deletes, composing);
+        if ready == Ready::Look {
+            self.looked = Some(self.clock.get());
+            look(&mut self.e, &mut self.f, &self.clock);
+            self.edited = self.clock.get();
+            ready = self.e.ask(&self.f.proxy, "engine-wbx", Some(key), None, composing, composing);
+            assert_ne!(ready, Ready::Look, "one look at most");
+        }
+        let reset = ready != Ready::Go;
         if reset {
             self.reset();
         }
@@ -172,7 +183,7 @@ impl Typist {
         assert_eq!(writes.iter().filter(|w| **w == Write::Delete).count(), delete.min(writes.len()));
         let takes = (delete > 0).then(|| self.last.as_ref().expect("a word to delete").1);
         if let Some(word) = takes {
-            self.decided.insert(word, (self.clock.get(), self.alike));
+            self.decided.insert(word, (self.looked.take().unwrap_or(self.clock.get()), self.alike));
         }
         if !text.is_empty() {
             self.just = !self.e.astray && self.f.others_told + 1000 < self.clock.get() && text != "\u{1f3fd}";
@@ -292,6 +303,8 @@ fn run(seed: u64, round_trip: i64, plain: bool, quiet: bool) -> Tally {
         h.lines = pick(3) == 0;
         h.twice = pick(3) == 0;
         h.mute = pick(4) == 0;
+        h.web = pick(3) == 0;
+        h.pinned = pick(8) == 0;
     }
     // lines like the words the engine writes
     let list = h.lines.then_some(["the \na \nthe \n", ""]);
@@ -348,7 +361,9 @@ fn whatever_the_app_does_the_users_text_stays() {
                 "quiet {quiet} plain {plain} {round_trip} ms, {runs} runs: \
                  lost, learned, dropped, kept, late, never, untold, alike {n:?} first {first:?}; undone {undone} of {asked}"
             );
-            bad += n[..4].iter().sum::<usize>();
+            // an app that answers a look only after it is over: up to 2 in 3000 runs
+            let late: usize = if round_trip <= LOOK_MS { 0 } else { runs as usize / 500 };
+            bad += n[0] + n[1] + n[3] + usize::from(n[2] > late);
             // told within the silence waited for
             bad += if round_trip <= SILENT_MS { n[4] } else { 0 };
             // a slower field's answer to a tap comes after the keys
@@ -378,10 +393,9 @@ fn text_a_full_field_has_not_yet_refused_is_not_taken_back() {
     assert_eq!((t.f.text(), t.tally.learned), ("the".into(), 0));
 }
 
-/// A field that fills up and says nothing of what it refuses, as web fields do. Each word is corrected; the user goes on
-/// till the field visibly lacks some of what was typed, then presses Backspace. How much older text goes with the undo.
-/// [in_field]: the letters go to the field as they are typed, else the word goes there whole, as the keyboard does it.
-fn fills(seed: u64, parts: bool, in_field: bool) -> usize {
+/// Words committed to a field that is silent as it fills up, till one is not all there; what is then lost of the text
+/// before it: to the engine, and with the user's own Backspace.
+fn fills(seed: u64, parts: bool, web: bool) -> (usize, usize) {
     let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     let mut pick = move |n: usize| {
         x ^= x << 13;
@@ -389,64 +403,48 @@ fn fills(seed: u64, parts: bool, in_field: bool) -> usize {
         x ^= x << 17;
         (x >> 33) as usize % n
     };
-    let mut t = typist(Habits { room: 20 + pick(40), parts, mute: true, quiet: true, ..Habits::of(20) }, "hello ");
+    let mut t = typist(Habits { room: 20 + pick(40), parts, web, mute: true, quiet: true, ..Habits::of(20) }, "hello ");
     loop {
         let older = t.f.text();
+        let lost = |t: &Typist| older.len() - older.bytes().zip(t.f.text().bytes()).take_while(|(a, b)| a == b).count();
         let n = 2 + pick(7);
-        let typed = "x".repeat(n);
-        for i in 0..n {
+        for _ in 0..n {
             t.wait(100 + pick(200) as i64);
-            if !in_field {
-                t.letter();
-                continue;
-            }
-            t.ready("x", true);
-            t.write("x", 0);
-            t.wait(50);
-            if t.f.text().len() < older.len() + i + 1 {
-                // seen at once: the word is never finished
-                return 0;
-            }
+            t.letter();
         }
         t.wait(100 + pick(200) as i64);
         let word = "y".repeat(n) + " ";
-        if in_field {
-            t.last = Some((typed, t.words));
-            assert!(t.write(&word, n));
-        } else {
-            t.space(&word);
-        }
+        t.space(&word);
         t.wait(300 + pick(2000) as i64);
         if t.f.text() != older.clone() + &word {
+            let engine = lost(&t);
             t.backspace();
             t.wait(1000);
-            let left = t.f.text();
-            return older.len() - older.bytes().zip(left.bytes()).take_while(|(a, b)| a == b).count();
+            return (engine, lost(&t));
         }
     }
 }
 
-/// What the rule costs, not what is wanted.
 #[test]
-fn a_silent_field_that_fills_up_loses_at_most_a_word() {
-    for (in_field, parts) in [(true, true), (true, false), (false, true), (false, false)] {
-        let mut lost = [0; 10];
-        (1..=1000).for_each(|seed| lost[fills(seed, parts, in_field)] += 1);
-        println!("fills in_field {in_field} parts {parts}: 1000 fields by characters lost {lost:?}");
-        assert!(lost[0] < 1000);
+fn a_silent_field_that_fills_up_loses_nothing_to_the_engine() {
+    for (web, parts) in [(true, true), (true, false), (false, true), (false, false)] {
+        for seed in 1..=1000 {
+            let (engine, user) = fills(seed, parts, web);
+            // the one character the user's own Backspace asks for
+            assert!(engine == 0 && user <= 1, "{web} {parts} {seed}: {engine} {user}");
+        }
     }
 }
 
 #[test]
-fn a_word_the_app_was_silent_about_is_taken_back_only_soon() {
-    for (quiet, wait, left) in [(true, 5000, ""), (true, 5001, "the"), (false, 5001, "")] {
+fn a_word_the_app_was_silent_about_is_taken_back_however_late() {
+    for (quiet, wait) in [(true, 100), (true, 60_000), (false, 60_000)] {
         let mut t = typist(Habits { quiet, ..Habits::of(20) }, "");
         commit(&mut t, "the ");
         t.wait(wait);
         t.backspace();
         t.wait(1000);
-        assert_eq!((t.f.text(), t.tally.learned), (left.into(), 0), "{wait}");
-        // a mark takes one space at most
+        assert_eq!((t.f.text(), t.tally.learned), (String::new(), 0), "{wait}");
         commit(&mut t, "the ");
         t.wait(wait);
         t.comma();
@@ -461,21 +459,6 @@ fn a_mark_that_may_join_a_character_not_shown_is_not_taken_back() {
     commit(&mut t, "\u{1f3fd}");
     t.wait(1000);
     assert!(t.e.write("", 1, &t.f.proxy).is_none());
-}
-
-#[test]
-fn after_a_refusal_the_apps_silence_says_nothing_till_another_field() {
-    let mut t = typist(Habits { room: 8, quiet: true, ..Habits::of(20) }, "the the");
-    commit(&mut t, "the ");
-    t.wait(1000);
-    t.f.habits.room = 99;
-    for taken in [false, true] {
-        commit(&mut t, "the ");
-        t.wait(1000);
-        assert_eq!(t.e.write("", 4, &t.f.proxy).is_some(), taken);
-        t.e.start(&t.f.proxy);
-        t.wait(1000);
-    }
 }
 
 #[test]

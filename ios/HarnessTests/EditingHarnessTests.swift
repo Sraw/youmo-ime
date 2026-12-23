@@ -157,6 +157,58 @@ final class EditingHarnessTests: HarnessCase {
         wait("Teh is. A 你好")
     }
 
+    /// A web page's field that is full tells nothing of the letters it refuses: what the keyboard then takes back by itself
+    /// (a correction, its undo, a glide's other word, a pair's space, 重输) was never there, and the user's text stays.
+    // @Uat("EN-61")
+    func testFullPage() throws {
+        let old = "older words "
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop,key_drawing=Glide")
+        for (text, room) in [(old, old.count), (old, old.count + 1)] {
+            let full = { (typed: String) in String((text + typed).prefix(room)) }
+            for (typed, keys) in [("teh", ["space"]), ("teh", ["comma"]), ("teh", ["lang", "lang"]), ("", ["space", "space"])]
+                where room == text.count || !typed.isEmpty {
+                page(text, room: room)
+                type(typed)
+                h.settle()
+                for k in keys { app.buttons["key-\(k)"].tap() }
+                h.settle()
+                XCTAssertEqual(fieldText(), full(typed + " "), "\(typed) \(keys)")
+            }
+            page(text, room: room)
+            type("hel")
+            XCTAssertTrue(candidate("help").waitForExistence(timeout: 5))
+            candidate("help").tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), full("h"), "a candidate")
+        }
+    }
+
+    /// The same page with room: corrected and taken back as in any other field, the cursor where it was after each look.
+    // @Uat("EN-61")
+    func testPageWithRoom() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop")
+        page("older words ", room: 99)
+        type("teh")
+        app.buttons["key-space"].tap()
+        wait("older words the ")
+        app.buttons["key-backspace"].tap()
+        wait("older words teh")
+        app.buttons["key-space"].tap()
+        h.advance(1)
+        app.buttons["key-comma"].tap()
+        wait("older words teh, ")
+        type("ok")
+        for _ in 0..<2 { app.buttons["key-space"].tap() }
+        wait("older words teh, ok. ")
+    }
+
+    /// Another field, a web page's: it has [text] and holds [room].
+    private func page(_ text: String, room: Int) {
+        h.otherField(text: text) { $0.room = room }
+        // the field's start over
+        h.advance(1)
+    }
+
     /// The word typed in English is in the field when another takes the cursor. There the app's page that hid the
     /// keyboard was opened; here the keyboard is put away and shown again, the tap on the field putting the cursor.
     // @From("testEnglishLeft")

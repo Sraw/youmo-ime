@@ -588,7 +588,10 @@ per line.
   `replayCheck` from Swift on this Mac.
   `methods_door.rs` has the user's input methods (`InputMethods`), each one's keyboard, the tap's place and the words to
   remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
-  there, and English's word, typed into the field letter by letter; its rules are at the top of the file, held by the
+  there, and English's word, typed into the field letter by letter. The proxy shows what was written also where the app
+  refused it (a full `<input maxlength>`), and an app says nothing of either, so nothing is deleted for the engine but after
+  a look (`FieldReady.look`, the controller's `look`): the cursor goes back a character, the app's textDidChange tells what
+  is really there, and it goes on again with the correction, in one turn. Its rules are at the top of the file, held by the
   random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
   A panic in a door without `throws` traps in Swift and ends the keyboard, so every one the keyboard's Swift calls runs
   under `panics::calm`, which counts it, keeps its line for Swift's log and answers "nothing happened", but those
