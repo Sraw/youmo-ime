@@ -162,12 +162,11 @@ impl LetterKeys {
         self.calm(None, |board| board.peek(&send, time))
     }
 
-    /// Each key's character for the taps between neighbours, empty for one that types no letter.
+    /// Each key's character for the taps between neighbours ([LetterBoard::typing_mark]), empty for one that types no
+    /// letter.
     pub fn typing_chars(&self, keys: Vec<BoardKey>) -> Vec<String> {
         let none = vec![String::new(); keys.len()];
-        self.calm(none, |board| {
-            keys.iter().map(|k| board.typing_char(k.face()).map(String::from).unwrap_or_default()).collect()
-        })
+        self.calm(none, |board| keys.iter().map(|k| board.typing_mark(k.face())).collect())
     }
 
     /// The next press is a key of its own: something else was written, the cursor moved.

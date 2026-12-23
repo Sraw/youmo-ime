@@ -631,8 +631,8 @@
 
 ### SP-110 [P1] 布局上缺双拼方案用的键时双拼用不了它
 - **前提**：无（规则）。
-- **操作**：看这几种布局在每个方案下双拼能不能选：26 个字母都在、没有 `;` 的 17 键；同一块加上 `;`；少了 v 的；26 个字母分在 8 个键、7 个键上的；选着第一块时把方案换成微软、乱序17。
-- **预期**：小鹤、自然码、首道能用前两块，微软只能用有 `;` 的，少了 v 的和 7 个键的哪个都用不了，8 个键的能用（微软要有 `;`），乱序17 都用不了；换成微软后键盘是这块布局的底稿（18 键），换成乱序17 是它自己的键盘，换回小鹤仍是这块布局。拼音在这几块上照旧能用。
+- **操作**：看这几种布局在每个方案下双拼能不能选：26 个字母都在、没有 `;` 的 17 键；同一块加上 `;`；少了 v 的；26 个字母分在 6 个键上的（一个键最多 5 个字母，再少就放不下）；选着第一块时把方案换成微软、乱序17。
+- **预期**：小鹤、自然码、首道能用前两块，微软只能用有 `;` 的，少了 v 的哪个都用不了，6 个键的能用（微软要有 `;`），乱序17 都用不了；换成微软后键盘是这块布局的底稿（18 键），换成乱序17 是它自己的键盘，换回小鹤仍是这块布局。拼音在这几块上照旧能用。
 - **JVM**：Rust `a_scheme_fits_the_keys_that_have_all_of_its_own`、`a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it`、`a_grouped_layout_is_typed_by_its_own_groups_or_as_the_apps_keys`；设备上不跑。
 
 ### SP-111 [P1] 双拼用导入的 17 键（H 和 JK 并成一键）
@@ -728,6 +728,12 @@
 - **预期**：直接到 **我的双拼方案** 的确认框，画着键位；取消后什么都没加；导入后在列表里。点开 `.ini` 时不会列出幽默输入法；`.txt` 会列出（那是词库的类型），里面是双拼方案（第一行 `[方案]`）时在安卓上也到这里。安卓上确认框开着时转屏，框和改过的名字都还在。
 - **JVM**：`OpenedFileTest`（ime-core，按名字和类型认）、`ShuangpinSchemesFragmentTest.aFileOpenedFromAnotherAppIsAskedAboutAgainWithThePageMadeAgain`；设备上留作冒烟。
 - **iOS**：SchemesTests.testOnlyItsOwnFilesAreOpenedFromOutside；设备上手工看一次。
+
+### SP-126 [P1] [共用] 18 键、14 键、九键和自己分组的键盘上打双拼：看点在键的哪一边，点偏到旁边的键也纠
+- **前提**：无（引擎级）。
+- **操作**：小鹤，自己分组的 17 键（UI 一个键，H 和 JK 并成一键）。依次点 T、UI：UI 点正中、点最左边、点最右边；HJK 点正中、点最右边；点 TY 的最右边再点 L（要的是 UI）；上下叠字母的键点上半、下半；同一个字母在几个键上的，各按一次；布局写了 `lean="off"` 的键点在边上；布局挨着功能键、空档的键点在边上。再用自然码在 App 自带的 14 键、18 键上：依次点 BN 和带 I 的键（14 键是 UI，18 键是 IO），都点正中、都点最左边、都点最右边；九键点 WXYZ、TUV：都点中间，WXYZ 点最左边、点最右边；切到拼音再点一次。
+- **预期**：点正中时「突」「提」这些音谁也不多扣，和不看位置时一样；点最左边 tu 在前，点最右边 ti 在前；三个字母的键按离得最近的排；点偏到旁边的键上时那个键也能读出，靠点的地方近的字母略优先；叠着写的看上下；`lean="off"` 的键不看；功能键和空档不当成字母键。App 自带的 18 键、14 键上点正中和不看位置时一样，都点最左边 bi 在前；都点最右边时 14 键 ni 在前，18 键 nuo 在前（IO 的右边是 O）；九键依次是和不看位置时一样、wu 在前、zu 在前；拼音不读双拼的键；九键在快速输入里不管点在哪一边都算这个数字。
+- **JVM**：Rust `shuangpin_on_a_layouts_own_groups_weighs_the_letters_of_a_key_by_where_it_was_tapped`、`shuangpin_on_a_layouts_own_groups_weighs_the_key_slipped_to_a_little`、`a_letter_on_two_keys_or_under_another_is_weighed_on_the_key_tapped`、`a_slip_costs_as_little_on_the_apps_grouped_keys_as_on_a_layouts_own`、`a_function_key_or_a_gap_beside_a_key_is_no_neighbour`、`where_a_shuangpin_tap_fell_on_a_layouts_own_key_picks_the_letter`、`where_a_shuangpin_tap_fell_on_the_apps_grouped_keys_picks_the_letter`、`shuangpins_nine_keys_send_where_across_the_digit_the_tap_fell`、`shuangpins_taps_are_read_as_pinyins_of_the_same_place`、`a_tap_on_shuangpins_groups_is_weighed_by_the_schemes_letters`；设备上不跑。键盘发出落点见 PY-152。
 
 ### SP-130 [P1] [共用] 双拼编码行里的光标停在声母和韵母之间
 - **前提**：B0-双拼。

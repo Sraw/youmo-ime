@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use youmo_board::handwriting::{Stroke, Writes};
 use youmo_board::ink_keys::InkAction;
+use youmo_board::letter_board::marked;
 use youmo_scene::wire::{LayoutText, PopupAsk, Sizes, ThemeText};
 use youmo_typist::common_words;
 use youmo_typist::menu;
@@ -114,7 +115,7 @@ pub struct KeyReply {
     pub inking: bool,
 }
 
-/// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
+/// Where a finger pressed a typing key, in vp: [chars] what each of those keys types (`typingChars`), [boxes] four numbers apiece
 /// (left, top, right, bottom), [hit] the one pressed.
 #[napi(object)]
 pub struct KeyTap {
@@ -337,8 +338,8 @@ impl Engine {
         let k = Key::named(&key).ok_or_else(|| failed("no such key".to_string()))?;
         let Some(tap) = tap else { return self.typist.key(k, learning).map(Into::into).map_err(failed) };
         let at = |b: &[f64; 4]| b.map(|v| v as f32);
-        let keys: Vec<KeyBox> = (tap.chars.chars().zip(tap.boxes.as_chunks::<4>().0.iter().map(at)))
-            .map(|(char, [left, top, right, bottom])| KeyBox { char, left, top, right, bottom })
+        let keys: Vec<KeyBox> = (marked(&tap.chars).into_iter().zip(tap.boxes.as_chunks::<4>().0.iter().map(at)))
+            .map(|((char, stacked), [left, top, right, bottom])| KeyBox { char, left, top, right, bottom, stacked })
             .collect();
         let tap = Tap { keys: &keys, hit: tap.hit as usize, x: tap.x as f32, y: tap.y as f32 };
         self.typist.key_at(k, tap, learning).map(Into::into).map_err(failed)

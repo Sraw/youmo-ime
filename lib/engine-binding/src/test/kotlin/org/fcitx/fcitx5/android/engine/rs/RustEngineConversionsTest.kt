@@ -123,8 +123,8 @@ class RustEngineConversionsTest {
 
     @Test
     fun everyActionCrossesAsItsVariant() {
-        val touch = Touch(0.1f, 0.2f, 30f, 40f, listOf(Near('w', 1f, 0f, 1f, 1f, true)))
-        val rsTouch = RsTouch(0.1f, 0.2f, 30f, 40f, listOf(RsNear('w'.code.toUShort(), 1f, 0f, 1f, 1f, true)))
+        val touch = Touch(0.1f, 0.2f, 30f, 40f, listOf(Near('w', 1f, 0f, 1f, 1f, true)), stacked = true)
+        val rsTouch = RsTouch(0.1f, 0.2f, 30f, 40f, true, listOf(RsNear('w'.code.toUShort(), 1f, 0f, 1f, 1f, true)))
         val layout = GlideLayout(listOf('a' to (0.5f to 1.5f), ';' to (9.5f to 1.5f)))
         val glide = Glide(floatArrayOf(1f, 2f, 3f, 4f), layout, shift = true)
         val path = RsGlidePath(listOf(1f, 2f, 3f, 4f), listOf(RsGlideKey('a'.code.toUShort(), 0.5f, 1.5f), RsGlideKey(';'.code.toUShort(), 9.5f, 1.5f)), true, false)

@@ -334,6 +334,7 @@ fn toward(left: u16) -> Touch {
         dy: 0.0,
         width_dp: 36.0,
         height_dp: 52.0,
+        stacked: false,
         near: vec![Near { char: left, nx: -1.0, ny: 0.0, nw: 1.0, nh: 1.0, stacked: false }],
     }
 }

@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.pinyin.nineSpCode
 import org.fcitx.fcitx5.android.engine.rs.RustMultiTap
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,11 +67,12 @@ class T9ShuangpinKeyboardTest {
 
     // a digit's tap goes with the digits around as their NINE_SP codes; 1 none
     @Test
-    @Uat("SP-50")
+    @Uat("SP-50", "PY-152")
     fun aDigitKeysTapGoesWithWhereItFellAndTheKeysAroundItByTheirCodes() {
         val touch = Touch(0f, -0.45f, 72f, 50f, listOf(Near(nineSpCode('6'), 0f, -1f)))
         val sent = T9Keyboard.resolveShuangpin(KeyAction.HostKeyAction("9", touch = touch), keys, RustMultiTap(0), 0L, composing = true, semicolon = false)
-        assertEquals(code(nineSpCode('9')).copy(touch = touch), sent)
+        val nine = nineSpCode('9')
+        assertEquals(KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpinTap(nine, 0.5f)), KeyStates.Virtual, touch), sent)
         val keyboard = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = true)
         assertEquals(('2'..'9').map { nineSpCode(it) to KeyRef(it.toString()) }, keyboard.typingKeys())
         assertEquals(('2'..'9').toList(), T9Keyboard(context, TestThemes.PixelDark, semicolon = false).typingKeys().map { it.first })

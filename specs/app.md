@@ -1273,16 +1273,18 @@ has them, each key its group's code, on 双拼's keyboards too), as always, thei
 unchanged, the `Grouping`'s letters equal to them with each key's letters as the layout writes them (`NineKeyLetters.rowsOf`:
 across, or stacked down; `pressed` hands them `tapped` for where a tap falls, review L4 S1; the engine's G14/G18 read a
 place along a key's letters: across, or down a key the layout stacks, `tapped` sending that as the place and
-`stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
+`stackedKeys` marking the keys around a tap (`Near.stacked`) so a slip onto one is placed down it too, T9Segmenter.placeOn,
+and the key tapped (`Touch.stacked`), whose height 双拼 weighs such a place by; HarmonyOS's and iPhone's boards mark theirs in
+`LetterBoard::typing_mark`); on any of these keyboards (`SceneGroups.Typist`, KeyboardWindow: pinyin's, or 双拼's with or without the scheme's `;`) a grouping of its own that makes a
 keyboard (`NineKeyLetters.custom` over `SceneGroups.written`, engine.md) is typed as such: each key's code
 its key's place among the keyboard's groups (`SceneGroups.ids`, by the node's id; `CUSTOM_BLOCK`, sent as
-it is, no `wire`, on 双拼's keyboards `Keyboard.shuangpinOwnKey` and never a place; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` with where across and down its scene cell the
+it is, no `wire`, on 双拼's keyboards `Keyboard.shuangpinOwnKey`; a letter, or the same letters, on two keys each key its own), a leaning tap `Keyboard.tapKey(code, x, y)` (双拼's `shuangpinOwnTap`) with where across and down its scene cell the
 finger came down (`KeyGesture.clickAt`, `clickDown`; a click no touch made, the code alone), and the groups
 told the engine as the keyboard is shown, not as it is made (`onAttach`, `EngineState.ownKeys`; the bridge's `syncOwnKeys` before
 each key sets `NineKeyLetters.inUse` and `EngineSettings.ownKeys`, `configure` and `reload` keep them: `configure` the ones
 synced, not others shown and not yet typed on, review L4 S3; `NineKeyLetters.ownOf`, none for the 14 or 18 keys' groups). Other groups told while
 a code is typed on the ones before take over as `KeyboardPair` turns keyboards (ime-core `OwnKeysTurn`, `EngineBridge.turnAt`,
-061-custom-layout L4): a key that is no own code (`CUSTOM_BLOCK`, `PLACES`, `SHUANGPIN_OWN`: a Backspace, space, the separator, a syllable)
+061-custom-layout L4): a key that is no own code (`CUSTOM_BLOCK`, `PLACES`, `SHUANGPIN_OWN`, `SHUANGPIN_PLACES`: a Backspace, space, the separator, a syllable)
 stays with the groups before, unsynced, so it edits what they typed; their first code commits the code as Return commits it
 (`HostCore.commitCode`, pinyin's letters as typed), not lost with the session made anew, then syncs; no reset, so
 the next word keeps its 前文. None told after some (a fallback took them back) waits the same (review L4 N1): its keys
@@ -1308,8 +1310,8 @@ word centred), so no label is drawn by the rows yet. Whether a tap leans (按落
 a group of two letters or more without `lean="off"` (`SceneGroups.leaning`, read whichever draws the
 keys; k18.xml wrote `lean="off"` until 061-neighbour-18key); a layout whose groups are not the keyboard's, or none
 read, leans as built in (G14's and G18's two-letter groups); the engine places taps of G14's
-codes and a layout's own codes (`Keyboard.placesTaps`), and pinyin's 18 keys' as `Keyboard.pinyin18Tap`, so 双拼's 14
-keys (sent as `shuangpin14Key`) and 18 keys send the code only, as before; the built-in 14 keys' taps are their `TAPS`
+codes and a layout's own codes as `Keyboard.tapKey` (`Keyboard.tapOn` picks by the code sent alone), pinyin's 18 keys' as `Keyboard.pinyin18Tap` and 双拼's 14
+and 18 keys' and its nine keys' digits' as `Keyboard.shuangpinTap`; the built-in 14 keys' taps are their `TAPS`
 character, wherever down the key. A key of one letter a–z (`NineKeyLetters.weighs`: L, M, Q, the 18 keys' `l;`, a
 layout's own) sends its place too where any group of the layout leans: it weighs nothing of its own, but a slip from it
 onto a key of two has that key's letters weighed by where the tap lies on it (T9Segmenter, 061-neighbour-18key S1).
@@ -1762,7 +1764,7 @@ setting asks first (`ManagedPreferenceUi.Confirm`, the list's OK/Cancel note).
 
 Pinyin's 18 keys (`Keys18`) are the grouped keyboard over `G18`, sending `Keyboard.pinyin18Key(code)`, a tap
 `Keyboard.pinyin18Tap(code, at)` (a key of one letter too, its place for a slip from it; L; is just L on pinyin); 双拼's 18 keys (`shuangpinKeyboard == Keys18`) the same keyboard with 双拼's
-codes, and 双拼's 14 keys (`Keys14`) the 14 keys' groups sending `Keyboard.shuangpin14Key(code)`; each
+codes, and 双拼's 14 keys (`Keys14`) the 14 keys' groups sending `Keyboard.shuangpin14Key(code)`, their taps `Keyboard.shuangpinTap(code, at)`; each
 with the syllable strip and the 32 dp row. 九键双拼 (`NineKeys`) is `T9Keyboard`
 built for 双拼: its digits send `NINE_SP`'s codes, its 1 key `'` while typing, a wider
 space, no 连按 or custom letters; its syllables in its own left column, the strip off

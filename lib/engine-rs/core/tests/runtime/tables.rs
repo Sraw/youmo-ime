@@ -441,7 +441,7 @@ fn a_table_tells_its_roots_what_they_show_and_whether_it_looks_up_by_pinyin() {
 // e tapped at its edge toward [side]
 fn e_toward(side: char, dx: f32) -> Action {
     let near = Near { char: side as u16, nx: dx.signum(), ny: 0.0, nw: 1.0, nh: 1.0, stacked: false };
-    let touch = Touch { dx, dy: 0.0, width_dp: 36.0, height_dp: 50.0, near: vec![near] };
+    let touch = Touch { dx, dy: 0.0, width_dp: 36.0, height_dp: 50.0, stacked: false, near: vec![near] };
     Action::Key { char: 'e' as u16, glided: false, at: 0.0, touch: Some(touch), caps_lock: false }
 }
 
@@ -488,7 +488,7 @@ fn zhuyins_nine_keys_read_a_slip_unless_slips_are_off() {
             e.reset(ZHUYIN_NINE);
             for (i, &c) in keys.iter().enumerate() {
                 let (dx, near) = if i == 0 { (dx, vec![beside.clone()]) } else { (0.0, vec![]) };
-                let touch = Some(Touch { dx, dy: 0.0, width_dp: 100.0, height_dp: 50.0, near });
+                let touch = Some(Touch { dx, dy: 0.0, width_dp: 100.0, height_dp: 50.0, stacked: false, near });
                 e.sent(
                     ZHUYIN_NINE,
                     c as i32,

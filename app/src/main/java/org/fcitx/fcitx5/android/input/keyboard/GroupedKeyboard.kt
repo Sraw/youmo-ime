@@ -37,7 +37,7 @@ import timber.log.Timber
 /**
  * A tap sends its group's code (private use), read by the engine as any of its letters, with where across
  * the key it fell so that side's letter weighs more (讯飞's 你好 for nihao). A layout's own groups (a theme's
- * 17 keys) go on codes of their own, 双拼's apart from pinyin's and with no place; any other grouping is logged and the built-in layout drawn.
+ * 17 keys) go on codes of their own, 双拼's apart from pinyin's; any other grouping is logged and the built-in layout drawn.
  */
 @SuppressLint("ViewConstructor")
 class GroupedKeyboard private constructor(
@@ -115,19 +115,14 @@ class GroupedKeyboard private constructor(
         internal fun tapped(action: KeyAction, at: Float, letters: NineKeyLetters, leaning: Set<String>, down: Float = Float.NaN): KeyAction {
             val sym = (action as? KeyAction.SymAction)?.sym?.sym ?: return action
             val wired = sym - UNICODE
-            // pinyin's 18 keys' code past the BMP (Keyboard.PINYIN_18): its G18 code
-            val pinyin18 = Keyboard.keyedChar(wired)?.takeIf { wired in Keyboard.PINYIN_18 }
-            val c = pinyin18 ?: wired.takeIf { it in 0..Char.MAX_VALUE.code }?.toChar() ?: return action
+            val c = Keyboard.keyedChar(wired) ?: wired.takeIf { it in 0..Char.MAX_VALUE.code }?.toChar() ?: return action
             // a one-letter key weighs nothing itself, but where it was tapped weighs a key it slipped from (T9Segmenter)
-            val placed = pinyin18 != null || Keyboard.placesTaps(c)
-            val leans = letters.isCode(c) && placed && (letters.letters(c) in leaning || leaning.isNotEmpty() && !letters.weighs(c))
+            val leans = letters.isCode(c) && (letters.letters(c) in leaning || leaning.isNotEmpty() && !letters.weighs(c))
             val own = c.code in NineKeyLetters.CUSTOM_BLOCK
             val along = if (!own && letters.rowsOf(c).size > 1) down else at
-            if (along.isNaN() || !leans) return action
-            if (pinyin18 != null) return action.copy(sym = KeySym(UNICODE + Keyboard.pinyin18Tap(c, along)), states = KeyStates.Virtual)
-            if (own && down.isNaN()) return action
-            val sent = if (own) Keyboard.tapKey(c, at, down) else Keyboard.tapKey(c, along)
-            return action.copy(sym = KeySym(UNICODE + sent), states = KeyStates.Virtual)
+            val untouched = along.isNaN() || own && down.isNaN()
+            if (untouched || !leans) return action
+            return action.copy(sym = KeySym(UNICODE + Keyboard.tapOn(wired, along, down)), states = KeyStates.Virtual)
         }
 
         internal fun layoutOf(letters: NineKeyLetters): String = when (letters) {

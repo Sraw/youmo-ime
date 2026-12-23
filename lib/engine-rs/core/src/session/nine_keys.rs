@@ -143,7 +143,10 @@ impl NineKeys {
         let objections: HashMap<i32, bool> = match &taps {
             None => HashMap::new(),
             Some(t) => {
-                found.iter().map(|(&s, &len)| (s, self.objected(input, at, syllables().spelling(s), len, t))).collect()
+                let typed = |s: i32, len: usize| {
+                    keyed.keys_shown(&input[at..at + len], s).unwrap_or_else(|| u16s(syllables().spelling(s)))
+                };
+                found.iter().map(|(&s, &len)| (s, self.objected(input, at, &typed(s, len), len, t))).collect()
             }
         };
         let weights = self.weights(data);
@@ -289,9 +292,9 @@ impl NineKeys {
         self.id = (now.id + 1) % Action::SYLLABLE_IDS;
     }
 
-    // whether [spelling]'s keys from [at] were tapped at or past the other letter's centre
-    fn objected(&self, input: &[u16], at: usize, spelling: &str, presses: usize, taps: &[f32]) -> bool {
-        let spelling = u16s(spelling);
+    // whether [spelling]'s keys (its letters as typed, 双拼's the scheme's) from [at] were tapped at or past
+    // the other letter's centre
+    fn objected(&self, input: &[u16], at: usize, spelling: &[u16], presses: usize, taps: &[f32]) -> bool {
         (0..spelling.len().min(presses)).any(|k| {
             let tap = taps.get(k).copied().unwrap_or(f32::NAN);
             let group: &[u16] = if at + k < input.len() { self.letters.letters(input[at + k]) } else { &[] };

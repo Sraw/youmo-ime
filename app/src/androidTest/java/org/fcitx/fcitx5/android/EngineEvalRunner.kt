@@ -224,7 +224,8 @@ class EngineEvalRunner {
     private fun wired(board: String, c: Char, at: Float): Int = when (board) {
         "18" -> if (at.isNaN()) Keyboard.pinyin18Key(c) else Keyboard.pinyin18Tap(c, at)
         "14" -> if (at.isNaN()) c.code else Keyboard.tapKey(c, at)
-        "sp14" -> Keyboard.shuangpin14Key(c)
+        "sp14" -> if (at.isNaN()) Keyboard.shuangpin14Key(c) else Keyboard.shuangpinTap(c, at)
+        "sp18", "sp9" -> if (at.isNaN()) c.code else Keyboard.shuangpinTap(c, at)
         "zy9" -> Keyboard.ZHUYIN_NINE.first { Keyboard.keyedChar(it) == c }
         "zy" -> Keyboard.ZHUYIN_FULL.first { Keyboard.keyedChar(it) == c }
         else -> c.code

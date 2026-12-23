@@ -30,7 +30,7 @@ fn qwerty() -> Vec<KeyBox> {
     let row = |keys: &str, at: f32, top: f32| {
         let key = |(i, char): (usize, char)| {
             let left = at + 40.0 * i as f32;
-            KeyBox { char, left, top, right: left + 40.0, bottom: top + 56.0 }
+            KeyBox { char, left, top, right: left + 40.0, bottom: top + 56.0, stacked: false }
         };
         keys.chars().enumerate().map(key).collect::<Vec<_>>()
     };
@@ -53,14 +53,20 @@ fn a_touch_is_told_by_its_key_and_the_keys_around() {
     assert_eq!((t.near[1].nx, t.near[1].ny, t.near[2].nx, t.near[2].ny), (1.0, 0.0, -0.5, -1.0));
     // a split keyboard's second g: the copy nearest counts
     let mut split = qwerty();
-    split.push(KeyBox { char: 'h', left: 1000.0, top: 56.0, right: 1040.0, bottom: 112.0 });
+    split.push(KeyBox { char: 'h', left: 1000.0, top: 56.0, right: 1040.0, bottom: 112.0, stacked: false });
     assert_eq!(tap(&split, 'g', 0.0).touch().unwrap().near[1].nx, 1.0);
     // a key two rows high is beside both
-    let tall = KeyBox { char: '0', left: 400.0, top: 0.0, right: 440.0, bottom: 112.0 };
+    let tall = KeyBox { char: '0', left: 400.0, top: 0.0, right: 440.0, bottom: 112.0, stacked: false };
     let with_tall = [qwerty(), vec![tall]].concat();
     let near: String =
         tap(&with_tall, '0', 0.0).touch().unwrap().near.iter().map(|n| char::from(n.char as u8)).collect();
     assert_eq!(near, "pl");
+    // stacked letters are told of the key hit and of those around it
+    let mut stacked = qwerty();
+    stacked.iter_mut().filter(|k| k.char == 'g').for_each(|k| k.stacked = true);
+    let (g, h) = (tap(&stacked, 'g', 0.0).touch().unwrap(), tap(&stacked, 'h', 0.0).touch().unwrap());
+    assert!(g.stacked && g.near.iter().all(|n| !n.stacked));
+    assert!(!h.stacked && h.near.iter().any(|n| n.stacked && n.char == u16::from(b'g')));
     assert!(Tap { keys: &keys, hit: 99, x: 0.0, y: 0.0 }.touch().is_none());
 }
 

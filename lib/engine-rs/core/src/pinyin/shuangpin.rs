@@ -122,9 +122,9 @@ impl ShuangpinScheme {
             || self.alone.iter().any(|(_, codes)| codes.iter().any(|code| code.contains(c)))
     }
 
-    /// Whether the scheme is typed on [letters]' keys.
+    /// Whether every key the scheme types is on [letters]' keys.
     pub fn fits(&self, letters: &NineKeyLetters) -> bool {
-        letters.types_shuangpin(self.types(u16::from(b';')))
+        letters.types_all(self.types(u16::from(b';')))
     }
 
     /// In the order a user would reach for them.

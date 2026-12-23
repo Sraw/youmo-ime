@@ -7,7 +7,8 @@
 
 use super::im;
 use super::keyboard::{
-    self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, SYLLABLES, event,
+    self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, SHUANGPIN_PLACES,
+    SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE, SYLLABLES, event,
 };
 use super::keyboard::{CUSTOM_BLOCK, TAPS, TAPS_18, ZHUYIN_FULL, ZHUYIN_NINE};
 use crate::glide::GlideLayout;
@@ -369,11 +370,17 @@ pub fn shuangpin_keyed(c: i32, own: Option<&NineKeyLetters>) -> Option<&'static 
     if CHAIZI_U.has(c) {
         return (!pinyins_chaizi(c)).then(|| keyboard::chaizi_session(c));
     }
-    if SHUANGPIN_14.has(c) {
+    if SHUANGPIN_14.has(c) || SHUANGPIN_TAPS.has(c) {
         return Some(im::SHUANGPIN_KEYS14);
     }
-    if SHUANGPIN_OWN.has(c) {
+    if SHUANGPIN_OWN.has(c) || SHUANGPIN_PLACES.has(c) {
         return Some(im::SHUANGPIN_KEYS_OWN);
+    }
+    if SHUANGPIN_TAPS_18.has(c) {
+        return Some(im::SHUANGPIN_KEYS18);
+    }
+    if SHUANGPIN_TAPS_NINE.has(c) {
+        return Some(im::SHUANGPIN_NINE);
     }
     let k = keyboard::keyboard_of_code(c, own)?;
     if *k == *NineKeyLetters::g18() {

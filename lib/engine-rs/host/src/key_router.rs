@@ -207,6 +207,9 @@ pub fn reads_code(im_name: &str, c: i32) -> bool {
     if CHAIZI_U.has(c) {
         return im_name == chaizi_im(c);
     }
+    if [SHUANGPIN_PLACES, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE].iter().any(|b| b.has(c)) {
+        return im_name == im::SHUANGPIN;
+    }
     if is_tap(c)
         || CUSTOM_BLOCK.has(c)
         || PINYIN_NINE.has(c)

@@ -1382,7 +1382,7 @@ export class KeyboardActs {
       return { send: chars === undefined ? k.actions.get('send') ?? '' : chars[i], left: b.left, top: b.top, right: b.right, bottom: b.bottom };
     });
     return tapOn(boxes, keys.indexOf(key), this.downX, this.downY, this.density,
-      chars === undefined ? letterSends(semicolonKey(this.shown.im, this.shown.semicolon)) : /^.$/);
+      chars === undefined ? letterSends(semicolonKey(this.shown.im, this.shown.semicolon)) : /^.\|?$/);
   }
 
   readonly letterKeys: LetterKeys = new LetterKeys();

@@ -39,7 +39,7 @@ pub fn letters(groups: &[&str]) -> Option<NineKeyLetters> {
 }
 
 /// The groups that lean; `groups` a layout's, None (or other groups than the keyboard's): the 14 and 18 keys' two-letter
-/// ones (the engine does not place 双拼's 18-key taps).
+/// ones.
 pub fn leaning(expected: &NineKeyLetters, groups: Option<&[Group]>) -> Vec<String> {
     match groups.filter(|g| mismatch(g, expected).is_none()) {
         Some(groups) => groups.iter().filter(|g| g.leans).map(|g| g.letters.clone()).collect(),
@@ -59,7 +59,7 @@ pub enum Refused {
     NoKeyboard,
     /// They make another than the one wanted.
     Another,
-    /// They lack a key 双拼's scheme types, or are too few for it.
+    /// They lack a key 双拼's scheme types.
     LacksKey,
 }
 
@@ -86,7 +86,7 @@ impl Typist {
     fn types_on(self, letters: &NineKeyLetters) -> bool {
         match self {
             Typist::Pinyin => true,
-            Typist::Shuangpin { semicolon } => letters.types_shuangpin(semicolon),
+            Typist::Shuangpin { semicolon } => letters.types_all(semicolon),
         }
     }
 }

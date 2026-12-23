@@ -612,7 +612,7 @@
   }
 
   /** What a grouped board is typed with, said before a merge and while the board is one. */
-  const MERGED = '拼音能用；双拼要每个字母都在键上（微软还要 ;）、带字母的键不少于 8 个才能用，英文不能用';
+  const MERGED = '拼音能用；双拼要每个字母都在键上（微软还要 ;）才能用，英文不能用';
 
   /** How many keys type each letter a–z and ; as a group (§12.3 分组字母): `{a: 1, …}`, a letter no key types absent. */
   function coverage(xml) {

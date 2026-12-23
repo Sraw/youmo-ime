@@ -8,7 +8,8 @@ use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{
-    G14_FIRST, G18_FIRST, NINE_SP_FIRST, STROKE_KEYS, TAP_STEPS, TAPS, TAPS_18, event, stroke_key, tap_key,
+    G14_FIRST, G18_FIRST, NINE_SP_FIRST, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, STROKE_KEYS, TAP_STEPS, TAPS, TAPS_18,
+    event, stroke_key, tap_key,
 };
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offers, Snapshot};
@@ -139,7 +140,8 @@ fn codes() -> Vec<i32> {
 }
 
 fn grouped_or_tap(c: i32) -> bool {
-    (G18_FIRST..=NINE_SP_FIRST + 8).contains(&c) || TAPS.has(c) || TAPS_18.has(c)
+    (G18_FIRST..=NINE_SP_FIRST + 8).contains(&c)
+        || [TAPS, TAPS_18, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18].iter().any(|b| b.has(c))
 }
 
 #[test]
@@ -172,9 +174,12 @@ fn a_code_of_another_input_methods_keyboard_is_swallowed() {
     let tap = tap_key(g14('b') as u16, 0.75);
     // pinyin's 18 keys' tap pinyin's though 双拼's 18 keys send its G18 code (0xF8C1)
     let tap18 = pinyin18_tap(0xF8C1, 0.75);
-    for (im_name, read) in [(im::PINYIN, vec![g14('b'), tap, tap18]), (im::SHUANGPIN, vec![0xF8C1, nine_sp('6')])] {
+    let (own14, own18) = (SHUANGPIN_TAPS.0 + 29, SHUANGPIN_TAPS_18.0 + 29);
+    for (im_name, read) in
+        [(im::PINYIN, vec![g14('b'), tap, tap18]), (im::SHUANGPIN, vec![0xF8C1, nine_sp('6'), own14, own18])]
+    {
         let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT), Host::default());
-        for c in [g14('b'), 0xF8C1, nine_sp('6'), g14('w'), tap, tap18] {
+        for c in [g14('b'), 0xF8C1, nine_sp('6'), g14('w'), tap, tap18, own14, own18] {
             assert!(send(&mut r, &mut ic, &mut h, im_name, c, true));
         }
         assert!(h.commits.is_empty());

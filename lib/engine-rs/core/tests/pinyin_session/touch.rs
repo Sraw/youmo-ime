@@ -81,7 +81,7 @@ impl Board {
             nh: 1.0,
             stacked: false,
         });
-        Touch { dx, dy, width_dp: here.width * 40.0, height_dp: 56.0, near: near.collect() }
+        Touch { dx, dy, width_dp: here.width * 40.0, height_dp: 56.0, stacked: false, near: near.collect() }
     }
 
     /// Types [keys], each tapped at its centre but the one at [slip].0, [slip].1 across and [slip].2 down.

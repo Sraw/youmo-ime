@@ -55,6 +55,8 @@ pub struct Touch {
     pub dy: f32,
     pub width_dp: f32,
     pub height_dp: f32,
+    /// As [Near::stacked], of the key hit.
+    pub stacked: bool,
     pub near: Vec<Near>,
 }
 
@@ -85,7 +87,7 @@ impl Touch {
             }
             near.push(Near { char: unit[0], nx: n[0], ny: n[1], nw: n[2], nh: n[3], stacked: false });
         }
-        Some(Touch { dx: t[0], dy: t[1], width_dp: t[2], height_dp: t[3], near })
+        Some(Touch { dx: t[0], dy: t[1], width_dp: t[2], height_dp: t[3], stacked: false, near })
     }
 }
 
@@ -233,7 +235,7 @@ pub(crate) mod boxes {
         for other in [r.checked_sub(1), Some(r + 1)].into_iter().flatten().filter_map(|o| rows.get(o)) {
             out.extend(other.iter().filter(|k| k.3.min(rt) - k.1.max(l) > 0.01 * w).map(near));
         }
-        Touch { dx, dy, width_dp: w, height_dp: h, near: out }
+        Touch { dx, dy, width_dp: w, height_dp: h, stacked: false, near: out }
     }
 
     /// `touchesAt`: [n] places, [touch] at [at] alone.

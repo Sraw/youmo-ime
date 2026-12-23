@@ -12,8 +12,9 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im::{PINYIN, SHUANGPIN, WUBI};
 use youmo_engine::runtime::keyboard::{
-    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, PINYIN_18, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, TAP_ROWS, TAP_STEPS,
-    TAPS_18, event, pinyin_nine_key,
+    CUSTOM_BLOCK, G14_FIRST, G18_FIRST, INK, NINE_SP_FIRST, PINYIN_18, PLACES, SHUANGPIN_14, SHUANGPIN_OWN,
+    SHUANGPIN_PLACES, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE, TAP_ROWS, TAP_STEPS, TAPS_18, event,
+    pinyin_nine_key,
 };
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::Snapshot;
@@ -252,6 +253,49 @@ fn a_layouts_own_groups_type_shuangpin_and_learn_apart() {
         assert_ne!(w.coded(SHUANGPIN, &shuangpin14("ni"))[0], "拟");
         w.afresh(SHUANGPIN);
         assert_eq!(w.coded(SHUANGPIN, &shuangpin_own(&own, &NI))[0], "拟");
+    });
+}
+
+// @Uat("SP-126")
+#[test]
+fn where_a_shuangpin_tap_fell_on_a_layouts_own_key_picks_the_letter() {
+    let own = Own::of(&OWN);
+    let words = Files::with_words(&[("你", -2.0, "ni"), ("不", -2.0, "bu")]);
+    run(&words, With::settings(told(&OWN)), |w| {
+        let mut tapped = |x: f32| {
+            let taps: Vec<i32> = NI.iter().map(|g| SHUANGPIN_PLACES.0 + own.tap(g, x) - PLACES.0).collect();
+            let shown = w.coded(SHUANGPIN, &taps);
+            w.afresh(SHUANGPIN);
+            shown
+        };
+        assert_eq!(tapped(0.0)[0], "不");
+        assert_eq!(tapped(1.0)[0], "你");
+        let middle = tapped(0.5);
+        assert_eq!(middle, w.coded(SHUANGPIN, &shuangpin_own(&own, &NI)));
+    });
+}
+
+// @Uat("SP-126")
+#[test]
+fn where_a_shuangpin_tap_fell_on_the_apps_grouped_keys_picks_the_letter() {
+    let words = Files::with_words(&[("你", -2.0, "ni"), ("比", -2.0, "bi"), ("屋", -2.0, "wu"), ("租", -2.0, "zu")]);
+    let (left, middle, right) = (0, TAP_STEPS / 2, TAP_STEPS - 1);
+    let ni = (['n', 'i'], [([left, left], "比"), ([right, right], "你")]);
+    // WXYZ, TUV
+    let wu = (['w', 'u'], [([left, middle], "屋"), ([right, middle], "租")]);
+    run(&words, With::default(), |w| {
+        for (keys, taps, alone, first, (typed, sides)) in [
+            (NineKeyLetters::g14(), SHUANGPIN_TAPS, SHUANGPIN_14.0, G14_FIRST, ni),
+            (NineKeyLetters::g18(), SHUANGPIN_TAPS_18, G18_FIRST, G18_FIRST, ni),
+            (NineKeyLetters::nine_sp(), SHUANGPIN_TAPS_NINE, NINE_SP_FIRST, NINE_SP_FIRST, wu),
+        ] {
+            let key = typed.map(|c| i32::from(keys.key(c as u16)) - first);
+            let mut tapped = |at: [i32; 2]| w.coded(SHUANGPIN, &[0, 1].map(|n| taps.0 + key[n] * TAP_STEPS + at[n]));
+            for (at, word) in sides {
+                assert_eq!(tapped(at)[0], word, "{} {at:?}", keys.tag());
+            }
+            assert_eq!(tapped([middle; 2]), w.coded(SHUANGPIN, &key.map(|n| alone + n)), "{}", keys.tag());
+        }
     });
 }
 

@@ -162,7 +162,10 @@ class T9Keyboard(
         }
 
         internal fun codeOf(digit: Char, touch: Touch? = null) =
-            KeyAction.SymAction(KeySym(UNICODE + NineKeyLetters.NINE_SP.codes[digit - '2'].code), KeyStates.Virtual, touch)
+            NineKeyLetters.NINE_SP.codes[digit - '2'].let { code ->
+                val sent = touch?.let { Keyboard.shuangpinTap(code, it.dx + 0.5f) } ?: code.code
+                KeyAction.SymAction(KeySym(UNICODE + sent), KeyStates.Virtual, touch)
+            }
 
         internal fun lettersOn(d: Char, letters: NineKeyLetters, english: Boolean, shuangpin: Boolean) = when {
             shuangpin -> NineKeyLetters.NINE_SP.letters(NineKeyLetters.NINE_SP.codes[d - '2']).uppercase()
@@ -345,7 +348,7 @@ class T9Keyboard(
     private fun isTypingKey(action: KeyAction) = when (action) {
         is KeyAction.HostKeyAction -> action.act.singleOrNull()?.let { it in '2'..'9' && letters.letters(it).isNotEmpty() } == true
         is KeyAction.SymAction -> (action.sym.sym - UNICODE).let { c ->
-            c in Keyboard.LETTERS || shuangpin && c in 0..Char.MAX_VALUE.code && NineKeyLetters.NINE_SP.isCode(c.toChar())
+            c in Keyboard.LETTERS || shuangpin && (c in Keyboard.SHUANGPIN_TAPS_NINE || c in NineKeyLetters.NINE_SP_BLOCK)
         }
         else -> false
     }

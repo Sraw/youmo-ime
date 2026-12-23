@@ -101,7 +101,7 @@ mod tests {
     use super::*;
 
     fn at(dx: f32) -> Option<Touch> {
-        Some(Touch { dx, dy: 0.0, width_dp: 40.0, height_dp: 56.0, near: Vec::new() })
+        Some(Touch { dx, dy: 0.0, width_dp: 40.0, height_dp: 56.0, stacked: false, near: Vec::new() })
     }
 
     #[test]

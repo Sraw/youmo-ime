@@ -9,7 +9,8 @@ use std::path::PathBuf;
 
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::keyboard::{
-    Codes, INK, LETTERS, LOOKUP, NINE_DIGITS, NINE_LETTERS, STROKES, SYLLABLES, TAPS, TAPS_18,
+    Codes, INK, LETTERS, LOOKUP, NINE_DIGITS, NINE_LETTERS, SHUANGPIN_TAPS, SHUANGPIN_TAPS_18, SHUANGPIN_TAPS_NINE,
+    STROKES, SYLLABLES, TAPS, TAPS_18,
 };
 use youmo_host::key::{
     ForwardKeyEvent, InvokeAction, InvokeActionEvent, Key, KeyCodes, KeyEvent, KeyStates, KeySyms, UNICODE,
@@ -184,8 +185,19 @@ fn keysym_to_unicode() {
 
 #[test]
 fn every_keyboard_code_is_internal() {
-    let blocks: Vec<Codes> =
-        vec![TAPS, TAPS_18, LETTERS, NINE_DIGITS, NINE_LETTERS, Codes(INK, LOOKUP + 1), STROKES, SYLLABLES];
+    let blocks: Vec<Codes> = vec![
+        TAPS,
+        TAPS_18,
+        SHUANGPIN_TAPS,
+        SHUANGPIN_TAPS_18,
+        SHUANGPIN_TAPS_NINE,
+        LETTERS,
+        NINE_DIGITS,
+        NINE_LETTERS,
+        Codes(INK, LOOKUP + 1),
+        STROKES,
+        SYLLABLES,
+    ];
     for b in blocks {
         for code in b.0..b.1 {
             assert!(KeyCodes::is_internal(code), "U+{code:X}");

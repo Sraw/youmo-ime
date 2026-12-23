@@ -111,10 +111,10 @@ private fun Char.unit(): UShort = code.toUShort()
 private fun UShort.char(): Char = toInt().toChar()
 
 internal fun rsTouch(t: Touch) = RsTouch(
-    t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { RsNear(it.char.unit(), it.nx, it.ny, it.nw, it.nh, it.stacked) },
+    t.dx, t.dy, t.widthDp, t.heightDp, t.stacked, t.near.map { RsNear(it.char.unit(), it.nx, it.ny, it.nw, it.nh, it.stacked) },
 )
 
-internal fun touchOf(t: RsTouch) = Touch(t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { Near(it.char.char(), it.nx, it.ny, it.nw, it.nh, it.stacked) })
+internal fun touchOf(t: RsTouch) = Touch(t.dx, t.dy, t.widthDp, t.heightDp, t.near.map { Near(it.char.char(), it.nx, it.ny, it.nw, it.nh, it.stacked) }, t.stacked)
 
 internal fun rsGlide(g: Glide) = RsGlidePath(
     g.path.toList(), g.layout.keys.map { (c, at) -> RsGlideKey(c.unit(), at.first, at.second) }, g.shift, g.capsLock,

@@ -244,15 +244,15 @@ fn a_scheme_fits_the_keys_that_have_all_of_its_own() {
     let whole = own("qw er ty u i op as d fg h jk l z xc vb n m");
     let semicolon = own("qw er ty u i op as d fg h jk l; z xc vb n m");
     let no_v = own("qw er ty u i op as d fg h jk l; z xc b n m");
-    let eight = own("qwe rty uiop asd fghj kl;z xcvb nm");
-    let seven = own("qwert yuiop asd fghj kl;z xcvb nm");
+    // no fewer: a key has five letters at most
+    let six = own("qwert yuiop asdfg hjkl; zxcv bnm");
     for name in SCHEMES {
         let types = name == "MICROSOFT";
         assert_eq!(scheme(name).fits(&whole), !types, "{name}");
         assert_eq!(scheme(name).fits(NineKeyLetters::g14()), !types, "{name}");
         assert!(scheme(name).fits(&semicolon) && scheme(name).fits(NineKeyLetters::g18()), "{name}");
         assert!(!scheme(name).fits(&no_v), "{name}");
-        assert!(scheme(name).fits(&eight) && !scheme(name).fits(&seven), "{name}");
+        assert!(scheme(name).fits(&six), "{name}");
     }
 }
 

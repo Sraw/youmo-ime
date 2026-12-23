@@ -132,6 +132,7 @@ pub struct RsTouch {
     pub dy: f32,
     pub width_dp: f32,
     pub height_dp: f32,
+    pub stacked: bool,
     pub near: Vec<RsNear>,
 }
 
@@ -142,6 +143,7 @@ impl From<RsTouch> for Touch {
             dy: t.dy,
             width_dp: t.width_dp,
             height_dp: t.height_dp,
+            stacked: t.stacked,
             near: t
                 .near
                 .into_iter()
@@ -158,6 +160,7 @@ impl From<Touch> for RsTouch {
             dy: t.dy,
             width_dp: t.width_dp,
             height_dp: t.height_dp,
+            stacked: t.stacked,
             near: t
                 .near
                 .into_iter()

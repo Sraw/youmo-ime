@@ -943,7 +943,7 @@ setting either: it reads the codes.
   `abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz`, codes U+F8F4 + (digit − 2), always the standard letters.
   Neither is normalized and neither has a separator; `;` (微软's ing) is on L's key.
   `NineKeyLetters.ofCode(c)` names the grouped keyboard a code is of (G14, G18, NINE_SP; null for
-  the nine keys' digits). `InputMethodCatalog.readsCode(im, c)`: pinyin reads G14's, `PINYIN_NINE` and `PINYIN_18`; 双拼 G18's, NINE_SP's, `SHUANGPIN_14` and `SHUANGPIN_OWN`;
+  the nine keys' digits). `InputMethodCatalog.readsCode(im, c)`: pinyin reads G14's, `PINYIN_NINE` and `PINYIN_18`; 双拼 G18's, NINE_SP's, `SHUANGPIN_14`, `SHUANGPIN_OWN`, `SHUANGPIN_PLACES`, `SHUANGPIN_TAPS`, `SHUANGPIN_TAPS_18` and `SHUANGPIN_TAPS_NINE`;
   `KeyRouter` swallows any other code an input method gets (the old keyboard still on screen just
   after a switch), so a code is never read as another keyboard's group.
 - **Sessions.** `InputMethodCatalog.SHUANGPIN_KEYS18`, `SHUANGPIN_KEYS14` (`engine-shuangpin#keys14`, the 14 keys'
@@ -963,6 +963,16 @@ setting either: it reads the codes.
   over pinyin's groups: each key's touch onto the key meant (`slipped`), its cost `SlipCost`'s (floor −5 on the
   18 and 14 keys, −3 on the nine keys' digits as on pinyin's; above); a pair read through a slip carries its slips,
   its arc marked `SLIPPED`, as 全键盘 双拼's are.
+  A pair also goes against where its taps fell (`weighed`): each
+  letter of a key as many dp farther from the tap than from the key's middle, less 21, at 0.3 (log10) a dp and 3 at
+  most, so a tap in the middle, or that near it, weighs nothing and one who aims there loses nothing; in dp by the
+  touch's size, as a share of the key would misread narrow keys. A syllable goes by the best of its codes with the
+  fewest flags. The key slipped to is weighed by the place on it nearest the tap (`place_on`) at a tenth of that: a
+  slip lands by its near edge whichever letter was meant. A slip onto a pair that reads as typed costs 1 more, not
+  2. No side is read of a key with `lean="off"` (it sends no place), of `l;`, nor for the key after an initial taken off
+  the bar. At σ 0.15 this turns 1 of 23,352 chat sentences typed on the 18, 14 and nine keys wrong; with every tap aimed
+  at the letter's part of the key the first choice goes from 59.4 to 60.8 % (18 keys, 小鹤), 47.0 to 55.9 % (14 keys)
+  and 29.0 to 39.9 % (nine keys).
   It and `T9Segmenter` are `KeyedSegmenter`s: `letters`, `isKey`, `asTyped`, `initialsOf` (the
   bar's initials: the scheme's initials on the key's letters, 自然码's v zh) and `started` (a
   syllable not whole yet shows as its initial in 双拼, as many letters on the nine keys).
@@ -1062,7 +1072,9 @@ setting either: it reads the codes.
   round(at × 16)`), not `TAPS`' indices 26–51 the design left (k14-tap §1.4): 双拼's 18 keys send the same G18
   codes, so a tap there would read as 双拼's; as `PINYIN_18` is pinyin's alone (`KeyboardPair.pinyinKeyed` →
   `PINYIN_KEYS18`), so are its taps. Decoded, typed letters and quick phrase as `TAPS` (`Keyboard.isTap`,
-  `untapped`, `typedLetter`). Every key sends one where the layout leans; only a key of two letters a–z
+  `untapped`, `typedLetter`). 双拼's 14 and 18 keys' taps (the user's 2026-12-23) are `SHUANGPIN_TAPS` (U+F3400 on) and
+  `SHUANGPIN_TAPS_18` (U+F3600 on), numbered alike, and its nine keys' `SHUANGPIN_TAPS_NINE` (U+F3800 on, 2 to 9), all
+  `shuangpinTap(code, at)` and 双拼's alone. Every key sends one where the layout leans; only a key of two letters a–z
   (`NineKeyLetters.weighs`: WE RT IO SD FG JK XC BN; not pinyin's L, the group `l;`) has its own letters weighed by it,
   and the engine, the app and the eval count alike. A key of one letter's place is for a slip from it alone: the key
   slipped onto has its letters weighed by where the tap lies on it (`T9Segmenter.slipAgainst`, `placeOn`; the code
@@ -1109,10 +1121,11 @@ setting either: it reads the codes.
   codes of those, `learning_ops::shown_keys`).
   双拼 types them by `SHUANGPIN_KEYS_OWN` (`engine-shuangpin#keysOwn`), on codes of its own, `Keyboard.SHUANGPIN_OWN`
   (U+F04E0 on, by the key's index), read as `CUSTOM_BLOCK`'s (`keyedChar`): a key sent just before a switch is never the
-  other input method's. No tap carries a place, as on 双拼's 18 and 14 keys. A scheme fits where every key it types, a–z and
-  微软's `;`, is on the layout and no fewer than 8 keys have letters, the nine-key pad's (`NineKeyLetters.types_shuangpin`): the
-  first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`, 63.4 / 51.1 / 32.1 % on
-  18 / 14 / nine keys, 29.0 % on 8 and 17.6 % on 6. An initial spelt by another letter and a zero initial need nothing
+  other input method's. A leaning tap is `Keyboard.shuangpinOwnTap(code, x, y)` (`SHUANGPIN_PLACES`, U+F2200 on, 16 places
+  across and 8 down as `PLACES`; weighed below under Segmenter). A scheme fits where every key it types, a–z and
+  微软's `;`, is on the layout (`NineKeyLetters.types_all`), however few the keys (the user's 2026-12-23; five letters a key make six the
+  fewest): the first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`,
+  63.4 / 51.1 / 32.1 % on 18 / 14 / nine keys, 29.0 % on 8 and 17.6 % on 6. An initial spelt by another letter and a zero initial need nothing
   more; 乱序17 has its own keyboard. `GroupedShuangpinSegmenter` reads a letter on two keys by each of them. Learned under
   `spk:<scheme>:<tag>`, codes from `CUSTOM_BLOCK` as pinyin's `qk:` rows: a version before 0.8.1 keeps the rows, lists them
   as 双拼 18 键's with the codes unread, and types on none. Both sessions are dropped where `ownKeys` changes; the glide

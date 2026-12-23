@@ -237,7 +237,7 @@ mod tests {
         assert!(youmo_engine::runtime::keyboard::PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
         let mut board = boards::board("Shuangpin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
         let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;
-        assert!(youmo_engine::runtime::keyboard::SHUANGPIN_OWN.has(sent.chars().next().unwrap() as i32), "{sent:?}");
+        assert!(youmo_engine::runtime::keyboard::SHUANGPIN_PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
 
         let mine = built_in::layout("k14").unwrap().replace("id=\"k14\"", "id=\"mine\" based-on=\"k14\"");
         let k14 = read(&mine).unwrap();

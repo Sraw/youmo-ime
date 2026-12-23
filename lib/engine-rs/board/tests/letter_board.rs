@@ -5,7 +5,7 @@
 //! to the same file, so the same taps are the same codes (whose candidates the engine's golden files hold).
 
 use youmo_board::im_keyboards::Layout;
-use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick};
+use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick, marked};
 use youmo_engine::runtime::im;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 use youmo_scene::layout::reader;
@@ -229,24 +229,50 @@ fn the_built_in_keys_undrawn_send_what_they_do_drawn() {
     }
 }
 
-// 双拼's codes are its own, with no place: after a switch pinyin never reads one still on its way
+// 双拼's codes are its own, a leaning key's with where it was tapped: after a switch pinyin never reads one still on its way
 // @Uat("SP-111")
 #[test]
 fn a_layouts_own_groups_send_shuangpin_its_own_codes() {
-    use youmo_engine::runtime::keyboard::{SHUANGPIN_OWN, chaizi_session};
+    use youmo_engine::pinyin::place;
+    use youmo_engine::runtime::keyboard::{SHUANGPIN_OWN, SHUANGPIN_PLACES, chaizi_session, untapped};
     let k17 = layout(K17);
     for kind in [Layout::Shuangpin14, Layout::Shuangpin18] {
         let (mut b, refused) = LetterBoard::new(kind, false, 0, Some((&k17, &fragments()))).unwrap();
         assert!(!refused);
         let written = b.own().expect("groups of its own").to_vec();
         for (n, group) in written.iter().map(|g| g.replace(' ', "")).enumerate() {
-            let sent = b.press(Face { letters: &group, ..Face::default() }, Some((0.1, 0.5)), Now::default());
-            assert_eq!(sent, Some(Sent::Key(char::from_u32((SHUANGPIN_OWN.0 + n as i32) as u32).unwrap())), "{group}");
+            let mut press = |at| match b.press(Face { letters: &group, ..Face::default() }, at, Now::default()) {
+                Some(Sent::Key(c)) => c as i32,
+                other => panic!("{group}: {other:?}"),
+            };
+            let alone = SHUANGPIN_OWN.0 + n as i32;
+            assert_eq!(press(None), alone, "{group}");
+            let tapped = press(Some((0.125, 0.5)));
+            if group == "abc" {
+                assert_eq!(tapped, alone, "lean=off");
+            } else {
+                assert!(SHUANGPIN_PLACES.has(tapped), "{group}");
+                assert_eq!(untapped(tapped), (0xF840 + n as u16, place(0.125, 0.5)), "{group}");
+            }
         }
         let Some(Sent::Key(u)) = b.picked('U', Now::default()) else { panic!("U") };
         assert_eq!(chaizi_session(u as i32), im::SHUANGPIN_KEYS_OWN);
         assert_eq!(chaizi_key(im::SHUANGPIN, kind, true, true), Some(u as i32));
     }
+}
+
+// @Uat("SP-126")
+#[test]
+fn shuangpins_nine_keys_send_where_across_the_digit_the_tap_fell() {
+    use youmo_engine::runtime::keyboard::untapped;
+    let mut b = board(Layout::ShuangpinNine, false, 0);
+    let mut press = |at| match b.press(Face { send: "9", ..Face::default() }, at, Now::default()) {
+        Some(Sent::Key(c)) => c as i32,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(untapped(press(Some((0.75, 0.1)))), (0xF8FB, 0.75));
+    assert_eq!(press(None), 0xF8FB);
+    assert_eq!(press(Some((f32::NAN, 0.5))), 0xF8FB);
 }
 
 #[test]
@@ -289,6 +315,19 @@ fn a_typing_key_is_filed_by_what_its_session_reads() {
     assert_eq!(of(Layout::ZhuyinFull, face("action:zhuyin", "ㄆ", "")), Some(0xF881));
     assert_eq!(of(Layout::ZhuyinFull, face("action:tone-3", "ˇ", "")), None);
     assert_eq!(of(Layout::ZhuyinNine, face("action:zhuyin", "ㄅㄉㄚ", "")), Some(0xF880 + 37));
+}
+
+#[test]
+fn a_stacked_key_is_marked_with_its_character() {
+    // QW as a layout stacks it, and ER as the app has it
+    let drawn = youmo_scene::built_in::layout("k14").unwrap().replace("letters=\"qw\"", "letters=\"q w\"");
+    let (b, refused) =
+        LetterBoard::new(Layout::Shuangpin14, false, 0, Some((&layout(&drawn), &fragments()))).expect("a board");
+    assert!(!refused);
+    let mark = |letters| b.typing_mark(Face { letters, ..Face::default() });
+    let (qw, er) = (mark("qw"), mark("er"));
+    assert_eq!(marked(&format!("{qw}{er}")).iter().map(|k| k.1).collect::<Vec<_>>(), [true, false]);
+    assert_eq!(b.typing_mark(Face { send: "sym:space", ..Face::default() }), "");
 }
 
 #[test]
