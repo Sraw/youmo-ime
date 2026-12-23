@@ -112,6 +112,11 @@ pub trait Session {
         !self.reads(c)
     }
 
+    /// Whether [c] typed now is taken: [reads](Session::reads), less what nothing starts with.
+    fn starts(&self, c: u16) -> bool {
+        self.reads(c)
+    }
+
     /// Whether [c] commits the first shown and then starts the next input with itself (a table's 顶字).
     /// 笔画筛选 takes such a commit as the input's end (单 goes): a session committing part of an input mid-way would
     /// end 单 early.

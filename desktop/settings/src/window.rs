@@ -1,0 +1,216 @@
+//! The window, and what its page may ask of this program.
+
+use crate::alone::Alone;
+use crate::engine::Engine;
+use crate::{files, system};
+use serde_json::{Value as Json, json};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::thread::sleep;
+use std::time::Duration;
+use tauri::webview::PageLoadEvent;
+use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use windows::Win32::Foundation::HWND;
+use windows::Win32::UI::WindowsAndMessaging::{
+    IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT,
+    MESSAGEBOX_STYLE, MessageBoxW,
+};
+use windows::core::{HSTRING, w};
+use youmo_win_common::label;
+
+const MAIN: &str = "main";
+// where Tauri serves the page from
+const HOST: &str = "tauri.localhost";
+const BROWSER_PAGE: &str = "https://developer.microsoft.com/microsoft-edge/webview2/consumer/";
+// What the browser would fetch by itself is off, and no name is looked up but those served from this program.
+const ARGUMENTS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+    --disable-background-networking --disable-component-update --disable-domain-reliability --no-pings \
+    --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE *.localhost\"";
+
+struct Began(&'static str);
+
+/// One request to the engine, and its answer. A file is picked by [file] alone.
+#[tauri::command(async)]
+fn ask(engine: State<'_, Engine>, request: Json) -> Json {
+    if files::names_one(&request) {
+        return json!({"error": "asked"});
+    }
+    engine.ask(&request)
+}
+
+/// The user picks a file in Windows' dialog, and the engine is asked about it.
+#[tauri::command(async)]
+fn file(
+    engine: State<'_, Engine>,
+    window: WebviewWindow,
+    what: String,
+    title: String,
+    date: String,
+) -> Json {
+    // another version's handle type
+    let owner = window.hwnd().map(|h| HWND(h.0)).unwrap_or_default();
+    match files::pick(owner, &what, &title, &date) {
+        Some(Ok(request)) => {
+            // the page says what goes on only from here: the dialog was over it till now
+            let _ = window.eval("window.dispatchEvent(new Event('picked'))");
+            engine.ask(&request)
+        }
+        Some(Err(none)) => none,
+        None => json!({"error": "asked"}),
+    }
+}
+
+/// What Windows says: whether the input method is installed and on, and this program's own state.
+#[tauri::command(async)]
+fn system(began: State<'_, Began>) -> Json {
+    let on = system::enabled();
+    json!({
+        "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
+        "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON,
+        "platform": "windows"
+    })
+}
+
+/// A test build's logs and state into a zip on the desktop; its name, or the error.
+#[tauri::command(async)]
+fn diagnosis(engine: State<'_, Engine>) -> Json {
+    // a test build's alone; a release's page has no button, and the call is refused all the same
+    if !youmo_win_common::diag::ON {
+        return json!({"error": "diagnosis", "why": "not in this build"});
+    }
+    match crate::diagnosis::export(&engine) {
+        Ok(path) => {
+            let _ = Command::new("explorer.exe")
+                .arg(format!("/select,{}", path.display()))
+                .spawn();
+            json!({"file": path.file_name().map(|n| n.to_string_lossy().into_owned())})
+        }
+        Err(e) => json!({"error": "diagnosis", "why": e}),
+    }
+}
+
+/// Says in a box where the zip went, from the Start menu's line, with no window of the settings.
+pub fn exported(made: Result<PathBuf, String>) {
+    match made {
+        Ok(path) => {
+            let _ = Command::new("explorer.exe")
+                .arg(format!("/select,{}", path.display()))
+                .spawn();
+            let text = format!(
+                "诊断信息已保存到桌面：\n{}\n\n里面只有日志和这台电脑的设置情况，没有你打过的字和词库。",
+                path.display()
+            );
+            let _ = say(&text, MB_ICONINFORMATION);
+        }
+        Err(e) => drop(say(&format!("诊断信息没有导出：{e}"), MB_ICONERROR)),
+    }
+}
+
+#[tauri::command(async)]
+fn enable() -> bool {
+    // the profile says so a little after the call has come back
+    let on = || {
+        (0..30).any(|_| {
+            system::enabled() == Some(true) || {
+                sleep(Duration::from_millis(100));
+                false
+            }
+        })
+    };
+    system::enable().is_ok() && on()
+}
+
+#[tauri::command(async)]
+fn languages() -> bool {
+    system::open_languages()
+}
+
+pub fn run(page: &'static str, alone: Alone, data: &Path) {
+    if tauri::webview_version().is_err() {
+        return no_browser();
+    }
+    let browser = data.join(label::BROWSER);
+    let _ = label::browsers(&browser);
+    let built = tauri::Builder::default()
+        .manage(Engine::default())
+        .manage(Began(page))
+        .invoke_handler(tauri::generate_handler![
+            ask, file, system, enable, languages, diagnosis
+        ])
+        .setup(|app| {
+            open(app.handle(), browser)?;
+            let handle = app.handle().clone();
+            alone.listen(move |page| show(&handle, page));
+            Ok(())
+        })
+        .run(tauri::generate_context!());
+    if let Err(e) = built {
+        no_window(&e.to_string());
+    }
+}
+
+fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
+        .title("幽默输入法设置")
+        .inner_size(980.0, 700.0)
+        .min_inner_size(720.0, 480.0)
+        .center()
+        // its fields then say they are private, and nothing typed in them is learned
+        .incognito(true)
+        .additional_browser_args(ARGUMENTS)
+        .devtools(false)
+        .on_navigation(|to| to.host_str() == Some(HOST))
+        .visible(false)
+        .on_page_load(|window, load| {
+            if load.event() == PageLoadEvent::Finished {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        })
+        .data_directory(data);
+    let window = window.build()?;
+    // what shows before the page has drawn
+    let dark = matches!(window.theme(), Ok(Theme::Dark));
+    let _ = window.set_background_color(Some(
+        if dark {
+            [0x15, 0x17, 0x1a, 255]
+        } else {
+            [0xf6, 0xf7, 0xf9, 255]
+        }
+        .into(),
+    ));
+    Ok(())
+}
+
+// asked for by another start of this program, `page` one of [crate::alone::PAGES]
+fn show(app: &AppHandle, page: &'static str) {
+    let Some(window) = app.get_webview_window(MAIN) else {
+        return;
+    };
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    // an open dialog of the page's keeps it where it is
+    let _ = window.eval(format!(
+        "window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"
+    ));
+}
+
+// Windows 10 may lack WebView2. This program connects to nothing, so the user's own browser fetches it.
+fn no_browser() {
+    let get = "设置窗口要用微软的 Edge WebView2 运行时，这台电脑上没有。输入法本身不需要它，只是导入文字包和改设置要用这个窗口。\n\n点「确定」打开微软的下载页，下载安装后再打开一次设置。\n\nThe settings window needs Microsoft's Edge WebView2 Runtime, which is not on this computer. Choose OK to open Microsoft's page for it, install it, then open the settings again.";
+    if say(get, MB_OKCANCEL | MB_ICONINFORMATION) == IDOK {
+        let _ = Command::new("explorer.exe").arg(BROWSER_PAGE).spawn();
+    }
+}
+
+fn no_window(why: &str) {
+    say(
+        &format!("设置窗口打不开 / The settings window does not open\n\n{why}"),
+        MB_OK | MB_ICONERROR,
+    );
+}
+
+fn say(text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
+    // SAFETY: strings that outlive the call.
+    unsafe { MessageBoxW(None, &HSTRING::from(text), w!("幽默输入法"), style) }
+}

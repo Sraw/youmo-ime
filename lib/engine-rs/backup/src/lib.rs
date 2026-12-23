@@ -22,12 +22,12 @@ pub use checks::{
     Checked, Checks, PACK_LAYOUTS, PACKS, THEME_BYTES, THEME_FILE_BYTES, THEME_FILES, THEME_XML, THEME_XML_BYTES,
     ThemeFault, listed,
 };
-pub use data::Favorite;
+pub use data::{COMPUTER_BUILD, Favorite, RETIRED, sent_home};
 pub use disk::{LOCK, TRASH, full};
 pub use export::{CustomTheme, Lacks, Own, Summary, Why, export, theme_id};
 pub use inspect::{
     BuiltIn, Caps, INSPECTED, Origin, Platform, Preview, RESTORE_DIR, Restore, Room, Root, Roots, Rules, STAGING, Skip,
-    SkipReason, Token, inspect,
+    SkipReason, StandIn, Token, inspect,
 };
 pub use items::{
     ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, QUICK_PHRASE_STATE, RootId, classify, entry_fits,
@@ -35,14 +35,14 @@ pub use items::{
 };
 pub use journal::{
     INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit, leave_theme,
-    platform_step_begins, platform_step_done, platform_step_failed, prepare, recover,
+    platform_step_begins, platform_step_done, platform_step_failed, prepare, recover, waits,
 };
 pub use limits::{
     BLOCK, ENTRIES, ENTRY_BYTES, FILE_BYTES, LEARNING_BYTES, LIMITS, NAMES_BYTES, RATIO, RATIO_FROM, RATIO_SLACK,
     ROOM_MARGIN, SMALL_BYTES, TOTAL_BYTES, entry_cap, fits,
 };
 pub use manifest::{AppInfo, FORMAT, Item, Line, MANIFEST, Manifest, digest, sha256};
-pub use paths::{Names, check_name, to_id, to_nfc, valid_id, valid_name};
+pub use paths::{Names, fits_here, to_id, to_nfc, valid_id, valid_name, windows_keeps};
 pub use slot::{KEPT_DIR, Place, UNDO, begin, discard, drop_kept, heartbeat, kept_aside};
 pub use snapshot::{LearningUndo, UNDO_DIR, UNDO_MILLIS, UndoInfo, drop_undo, undo, undo_info};
 pub use zip::{Discard, Entry, Sink, Source, read, write};

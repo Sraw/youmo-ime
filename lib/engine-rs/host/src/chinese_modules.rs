@@ -13,6 +13,7 @@ use crate::chinese_converter::ChineseConverter;
 use crate::chttrans::{Chttrans, Conversion, CurrentIm};
 use crate::formatted_text::FormattedText;
 use crate::full_width::FullWidth;
+use crate::key::Key;
 use crate::key_router::HostStrings;
 use crate::module_configs;
 use crate::punctuation::{Punctuation, PunctuationConfig, PunctuationProfile};
@@ -114,6 +115,16 @@ impl ChineseModules {
     /// The temp modes in fcitx's registration order.
     pub fn temp_modes(&mut self) -> [&mut dyn TempMode; 2] {
         [&mut self.quick_phrase, &mut self.unicode]
+    }
+
+    /// Whether a press of `key` does something past the engine: opens a temp mode, types a full-width character,
+    /// turns a toggle over.
+    pub fn would_take(&self, ic: i32, im: CurrentIm, key: Key) -> bool {
+        self.quick_phrase.triggered_by(key)
+            || self.unicode.triggered_by(key)
+            || self.full_width.key_hook(&self.status_area, ic, key, false).is_some()
+            || self.punctuation.toggled_by(&self.status_area, ic, key)
+            || self.chttrans.toggled_by(&self.status_area, ic, im, key)
     }
 
     // loaded once chttrans first converts, as Kotlin's `by lazy`

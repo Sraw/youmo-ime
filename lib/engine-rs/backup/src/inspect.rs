@@ -11,7 +11,7 @@ use crate::items::{
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
 use crate::manifest::Manifest;
-use crate::paths::{Names, ignorable, valid_id};
+use crate::paths::{Names, fits_here, ignorable, place, valid_id, windows_keeps};
 use crate::slot::{self, Place, token_dir, way};
 use crate::zip::{Sink, read};
 use crate::{BackupError, Refusal};
@@ -43,14 +43,25 @@ pub enum Platform {
     Android,
     Ios,
     Ohos,
+    Windows,
+    Mac,
+    Linux,
 }
 
 impl Platform {
+    /// With keys of its own and no keyboard on a screen.
+    pub fn computer(self) -> bool {
+        matches!(self, Platform::Windows | Platform::Mac | Platform::Linux)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Platform::Android => "android",
             Platform::Ios => "ios",
             Platform::Ohos => "ohos",
+            Platform::Windows => "windows",
+            Platform::Mac => "macos",
+            Platform::Linux => "linux",
         }
     }
 }
@@ -239,12 +250,22 @@ pub struct Skip {
     pub examples: Vec<String>,
 }
 
+/// What types Chinese on a desktop that has none of the backup's input methods that do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StandIn {
+    /// 全拼, for the nine keys.
+    Pinyin,
+    /// The desktop's own, as before.
+    Own,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Preview {
     pub from: Origin,
     pub rules: Rules,
     pub restore: Vec<Restore>,
     pub skip: Vec<Skip>,
+    pub stand_in: Option<StandIn>,
 }
 
 /// An entry's bytes between two looks at whether the staging is still wanted.
@@ -259,6 +280,11 @@ enum Fate {
 
 fn newer_item(item: &crate::Item, caps: &Caps) -> bool {
     item.v > KNOWN_V || item.min_app.as_deref().is_some_and(|m| reader::newer(m, &caps.app_version))
+}
+
+/// Whether a file of this name can be put here. A phone's backup may hold one it cannot, sound as it is.
+fn keeps(name: &str, caps: &Caps) -> bool {
+    fits_here(name) && (caps.platform != Platform::Windows || windows_keeps(name))
 }
 
 /// Each item's fate: staged, or skipped and why.
@@ -281,6 +307,7 @@ fn fates(m: &Manifest, caps: &Caps) -> Result<Vec<Fate>, Refusal> {
                 Some((k, _)) if !caps.restores.contains(&k) => Fate::Skipped(SkipReason::NotOnThisPlatform),
                 // another platform's: no rules of the old restore's would be run on it
                 Some((ItemKind::Android, _)) if !same => Fate::Skipped(SkipReason::NotOnThisPlatform),
+                Some(_) if !keeps(&i.path, caps) => Fate::Skipped(SkipReason::BadItem),
                 Some((k @ (ItemKind::Theme | ItemKind::Layout), d)) => {
                     let n = counts.entry((k, same && i.from_custom.is_some())).or_default();
                     *n += 1;
@@ -315,7 +342,7 @@ fn kept(m: &Manifest, fates: &[Fate], caps: &Caps) -> Vec<Place> {
             paths.extend(replaced().into_iter().filter(|(k, p)| k.name() == i.kind && !there(p)).map(|(_, p)| p));
         }
     }
-    paths.iter().filter_map(|p| on_phone(p)).collect()
+    paths.iter().filter(|p| keeps(p, caps)).filter_map(|p| on_phone(p)).collect()
 }
 
 /// Where a cleared item is on the phone.
@@ -347,14 +374,22 @@ fn shown_key(key: &str) -> Option<String> {
     (!key.is_empty() && key.len() <= SHOWN && key.bytes().all(fits)).then(|| key.to_owned())
 }
 
+fn last(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// The files of each item this system cannot name.
+type Odd = BTreeMap<usize, Vec<String>>;
+
 /// `android`: the `android/` files staged, and those of a prefix this reader does not know. `parts`: what is restored
-/// of an item looked into, and what is left.
+/// of an item looked into, and what is left. `odd`: the files of an item left out by name.
 fn preview(
     m: &Manifest,
     fates: &[Fate],
     caps: &Caps,
     android: (u64, u64),
-    parts: &BTreeMap<usize, (u64, Left)>,
+    (parts, odd): (&BTreeMap<usize, (u64, Left)>, &Odd),
+    stand_in: Option<StandIn>,
 ) -> Preview {
     let mut restore: BTreeMap<ItemKind, u64> = BTreeMap::new();
     let mut skip: Vec<Skip> = Vec::new();
@@ -370,13 +405,17 @@ fn preview(
     };
     for (at, (i, f)) in m.items.iter().zip(fates).enumerate() {
         let part = parts.get(&at);
+        let out = odd.get(&at).map_or(&[][..], |names| names);
+        for name in out {
+            skipped(ItemKind::of(&i.kind), SkipReason::BadItem, 1, Some(shown(name)));
+        }
         match f {
             Fate::Staged(k, _) => {
                 let n = match k {
                     // a theme is one, whatever it holds
                     ItemKind::Theme => 1,
                     ItemKind::Android => android.0,
-                    _ => part.map(|p| p.0).or(i.count).or(i.files).unwrap_or(1),
+                    _ => part.map(|p| p.0).or(i.count).or(i.files).unwrap_or(1).saturating_sub(out.len() as u64),
                 };
                 if *k == ItemKind::Android && android.1 > 0 {
                     skipped(Some(*k), SkipReason::NewerItem, android.1, None);
@@ -389,10 +428,13 @@ fn preview(
                     *sum = sum.saturating_add(n);
                 }
             }
+            // said above, by name
+            Fate::Skipped(_) if !out.is_empty() => {}
             Fate::Skipped(reason) => {
                 let kind = ItemKind::of(&i.kind);
                 let named = matches!(kind, Some(ItemKind::Theme | ItemKind::Layout));
-                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { None };
+                let own = (*reason == SkipReason::BadItem && !keeps(&i.path, caps)).then(|| last(&i.path));
+                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { own };
                 skipped(kind, *reason, 1, name.map(shown));
             }
         }
@@ -409,6 +451,7 @@ fn preview(
         rules: rules(m, caps),
         restore: out,
         skip,
+        stand_in,
     }
 }
 
@@ -451,6 +494,9 @@ struct Staging<'a> {
     open: Option<Open>,
     /// what is restored of each item looked into, and what is left
     parts: BTreeMap<usize, (u64, Left)>,
+    /// quick input's tables of a name this system has not, each left out by itself
+    odd: Odd,
+    stand_in: Option<StandIn>,
     /// the staged themes' versions (has light, has dark)
     versions: BTreeMap<usize, (bool, bool)>,
     /// item → entry → bytes
@@ -523,9 +569,7 @@ impl Staging<'_> {
         // in an item replaced whole, what its files are over goes with it
         let whole = matches!(dst, Dst::Root { rel, .. } if rel.ends_with('/'));
         let file = !name.ends_with('/');
-        if way(&r.path, &rel).is_none()
-            || (file && ((!whole && to.is_dir()) || !self.places.add(&to.to_string_lossy())))
-        {
+        if way(&r.path, &rel).is_none() || (file && ((!whole && to.is_dir()) || !self.places.add(&place(&to)))) {
             return Err(Refusal::BadPath);
         }
         Ok(volume)
@@ -548,6 +592,7 @@ impl Staging<'_> {
         };
         self.open = None;
         self.listed.remove(&item);
+        self.odd.remove(&item);
         let mut room = self.taken.remove(&item).unwrap_or_default().room;
         room.entry(self.volume(&dst)).or_default();
         for (volume, bytes) in room {
@@ -557,6 +602,18 @@ impl Staging<'_> {
             gone.or_else(|e| if disk::absent(&e) { Ok(()) } else { Err(e) }).map_err(refusal)?;
             // the last in it; a words/ left would be a stash
             let _ = at.parent().map(fs::remove_dir);
+        }
+        Ok(())
+    }
+
+    /// Quick input of which no table can be put here stays as it is on this phone.
+    fn check_odd(&mut self) -> Result<(), Refusal> {
+        for item in self.odd.keys().copied().collect::<Vec<_>>() {
+            if !self.listed.get(&item).is_some_and(|l| l.keys().any(|n| !n.ends_with('/'))) {
+                let names = self.odd.remove(&item).unwrap_or_default();
+                self.skip(item, SkipReason::BadItem)?;
+                self.odd.insert(item, names);
+            }
         }
         Ok(())
     }
@@ -658,11 +715,13 @@ impl Staging<'_> {
             let bytes = fs::read(&at).map_err(refusal)?;
             let took = match kind {
                 ItemKind::Settings => {
-                    data::settings(&bytes, &schema(), self.caps.platform.name(), &|k, t| self.theme(m, k, t))
+                    let from = (m.app.platform.as_str(), m.app.build);
+                    data::settings(&bytes, &schema(), self.caps.platform.name(), from, &|k, t| self.theme(m, k, t))
                         .map(|(v, left)| (v.len() as u64, left, Some(data::settings_json(&v))))
                 }
                 ItemKind::InputMethods => InputMethods::read(&bytes).map(|mut i| {
-                    let left = i.only(&self.caps.input_methods);
+                    let left = i.only(&self.caps.input_methods, self.caps.platform.computer());
+                    self.stand_in = i.stand_in();
                     (i.enabled.len() as u64, left, Some(i.json()))
                 }),
                 _ => data::favorites(&bytes).map(|n| (n, Left::new(), None)),
@@ -839,6 +898,13 @@ impl Sink for Staging<'_> {
         if !entry_fits(kind, name, dir) || (kind == ItemKind::Theme && *files > THEME_FILES) {
             return self.skip(item, SkipReason::BadItem);
         }
+        if !keeps(name, self.caps) {
+            if kind != ItemKind::QuickPhrase {
+                return self.skip(item, SkipReason::BadItem);
+            }
+            self.odd.entry(item).or_default().push(last(name).to_owned());
+            return Ok(());
+        }
         if kind == ItemKind::Android {
             let known = self.roots.android(name).is_some();
             if !known || never_restored(name) {
@@ -913,6 +979,8 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         android: (0, 0),
         open: None,
         parts: BTreeMap::new(),
+        odd: BTreeMap::new(),
+        stand_in: None,
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
         made: BTreeMap::new(),
@@ -931,13 +999,14 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         .and_then(|()| File::open(file).map_err(|_| Refusal::Io))
         .and_then(|f| read(BufReader::new(f), &mut s))
         .and_then(|m| {
+            s.check_odd()?;
             s.check_items()?;
             s.check_data(&m)?;
             s.check_quick_phrases(&m)?;
             s.still_owned()?;
             s.write_inspected(&m)?;
             s.still_owned()?;
-            Ok(preview(&m, &s.fates, caps, s.android, &s.parts))
+            Ok(preview(&m, &s.fates, caps, s.android, (&s.parts, &s.odd), s.stand_in))
         });
     if done.is_err() {
         drop(s.open.take());

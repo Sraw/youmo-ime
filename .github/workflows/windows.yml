@@ -1,0 +1,200 @@
+name: Windows
+
+# The Windows port: the Rust engine's tests on Windows x64 and ARM64, the text service and the engine's process built
+# there, the int8 kernels' speed, and two probes the design waits on: what rename and delete do to a file that is
+# mapped or open (win/probe), and whether the hosted runner has a desktop session that takes SendInput and lets a
+# process change the foreground window (win/winprobe, the VM's test agent). The probes report; only the tests fail
+# the run.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+    paths:
+      - "lib/engine-rs/**"
+      - "win/**"
+      - "desktop/**"
+      - ".github/workflows/windows.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/engine-rs/**"
+      - "win/**"
+      - "desktop/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            arch: x86_64
+            kernel: AVX2
+          - name: Windows ARM64
+            os: windows-11-arm
+            arch: aarch64
+            kernel: SDOT
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      # rustup for the runner's own architecture where the image has none (an x64 rustup on ARM64 would build x64),
+      # then rust-toolchain.toml's Rust
+      - name: Set up Rust
+        run: |
+          if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
+            $init = "$env:RUNNER_TEMP\rustup-init.exe"
+            Invoke-WebRequest "https://static.rust-lang.org/rustup/dist/${{ matrix.arch }}-pc-windows-msvc/rustup-init.exe" -OutFile $init
+            & $init -y --profile minimal --default-toolchain none
+            "$env:USERPROFILE\.cargo\bin" >> $env:GITHUB_PATH
+            $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+          }
+          $rust = (Select-String -Path lib/engine-rs/rust-toolchain.toml -Pattern '^channel *= *"([^"]*)"').Matches[0].Groups[1].Value
+          rustup toolchain install $rust --profile minimal
+          rustup default $rust
+          rustc -vV
+          "CARGO_INCREMENTAL=0" >> $env:GITHUB_ENV
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            lib/engine-rs
+            win
+
+      # The crates a Windows engine is made of: the bindings for other platforms, the web build and the CLI are not
+      - name: Run the Rust engine's tests
+        working-directory: lib/engine-rs
+        env:
+          # the loop this runner's CPU is known to have (the kernel's bits.rs)
+          YOUMO_EXPECT: ${{ matrix.kernel }}
+        run: >-
+          cargo test --locked -p youmo-engine -p youmo-engine-kernel -p youmo-host -p youmo-board -p youmo-typist
+          -p youmo-settings -p youmo-pack -p youmo-backup -p youmo-kept -p youmo-themes -p youmo-zip -p youmo-scene
+          -p youmo-replay -p youmo-voice -p youmo-os-file -p youmo-wire -p youmo-desk -p youmo-desk-ui
+
+      # The products the sentence models run, scalar against this CPU's SIMD loops, µs per call: the runners are of
+      # several makes, some with a loop no machine here has, so each run says whose numbers these are (the test above says
+      # which loops it skipped). Whole scores need the text pack's models, which this job does not download
+      - name: Time the kernels
+        working-directory: lib/engine-rs
+        run: |
+          $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+          $cpu
+          cargo bench --locked -p youmo-engine-kernel | Tee-Object -Variable out
+          "### Kernels on ${{ matrix.name }}, $cpu`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Build the text service, the engine and the probes
+        working-directory: win
+        run: |
+          cargo build --locked --release
+          # the text service's tests share the foreground window and the keyboard's state: one at a time
+          cargo test --locked --release --workspace --exclude youmo-tip
+          cargo test --locked --release -p youmo-tip -- --test-threads=1
+
+      # 32-bit programs load a DLL of their own kind; the engine stays one
+      - name: Build the text service for 32-bit programs and load it
+        if: matrix.arch == 'x86_64'
+        working-directory: win
+        run: |
+          cargo build --locked --release --target i686-pc-windows-msvc -p youmo-tip
+          cargo build --locked --release --target i686-pc-windows-msvc -p youmo-winprobe --bin youmo-field
+          $dir = "target/i686-pc-windows-msvc/release"
+          & tools/load.ps1 "$dir/youmo-field.exe" (Resolve-Path "$dir/youmo_tip.dll") 'x86 32' youmo_tip.dll
+
+      # On ARM one file is registered for ARM64 and x64 programs, and each is to get the DLL of its own kind from it
+      - name: Load the text service from ARM64 and x64 programs through the one file
+        if: matrix.arch == 'aarch64'
+        working-directory: win
+        run: |
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p youmo-tip
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p youmo-winprobe --bin youmo-field
+          $dir = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/youmo"
+          Copy-Item target/release/youmo_tip.dll "$dir/youmo_tip_arm64.dll"
+          Copy-Item target/x86_64-pc-windows-msvc/release/youmo_tip.dll "$dir/youmo_tip_x64.dll"
+          python tools/arm64x.py $dir
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $arm64 = 'target/release/youmo-field.exe'
+          $x64 = 'target/x86_64-pc-windows-msvc/release/youmo-field.exe'
+          & tools/load.ps1 $arm64 "$dir\youmo_tip.dll" 'aarch64 64' youmo_tip_arm64.dll
+          & tools/load.ps1 $x64 "$dir\youmo_tip.dll" 'x86_64 64' youmo_tip_x64.dll
+          # and as Windows has it: registered, made by COM
+          $r = Start-Process regsvr32.exe -ArgumentList '/s', "`"$dir\youmo_tip.dll`"" -Wait -PassThru
+          if ($r.ExitCode -ne 0) { throw "regsvr32 exited $($r.ExitCode)" }
+          & tools/load.ps1 $arm64 '' 'aarch64 64' youmo_tip_arm64.dll
+          & tools/load.ps1 $x64 '' 'x86_64 64' youmo_tip_x64.dll
+
+      - name: Probe file semantics
+        working-directory: win
+        run: |
+          target/release/youmo-fileprobe.exe "$env:RUNNER_TEMP" | Tee-Object -Variable out
+          "### File semantics on ${{ matrix.name }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+
+      # Is there an interactive desktop: which session the job runs in, whether SendInput reaches Notepad and comes back
+      # through WM_GETTEXT, and whether a background process may bring a window to the front
+      - name: Probe the desktop session
+        continue-on-error: true
+        working-directory: win
+        run: |
+          $A = 'http://127.0.0.1:47800'
+          $utf8 = 'text/plain; charset=utf-8'
+          function Call($method, $path, $body) {
+            try { Invoke-RestMethod -Method $method -Uri "$A$path" -Body $body -ContentType $utf8 -TimeoutSec 30 }
+            catch { "ERR $($_.Exception.Message)" }
+          }
+          Start-Process target/release/youmo-winprobe.exe
+          $ping = 'ERR the agent did not answer in 30 s'
+          foreach ($i in 1..30) {
+            try { $ping = Invoke-RestMethod "$A/ping"; break } catch { Start-Sleep 1 }
+          }
+          $want = "hello youmo 你好"
+          $r = [ordered]@{}
+          $r.ping = $ping
+          $r.run = Call Post /run 'notepad.exe'
+          Start-Sleep 3
+          $r.activate_notepad = Call Post '/activate?title=Notepad'
+          $r.keys = Call Post /keys $want
+          Start-Sleep 1
+          $r.text = Call Get /text
+          $r.text_matches = [bool]("$($r.text)".Contains($want))
+          $r.run_second = Call Post /run 'cmd.exe'
+          Start-Sleep 2
+          $r.foreground_after_second = Call Get /ping
+          $r.activate_back = Call Post '/activate?title=Notepad'
+          $r.foreground_after_switch = Call Get /ping
+          try { Invoke-WebRequest "$A/screenshot" -OutFile "$env:RUNNER_TEMP/desktop.png" -TimeoutSec 30; $r.screenshot = 'ok' } catch { $r.screenshot = "ERR $($_.Exception.Message)" }
+          $lines = $r.GetEnumerator() | ForEach-Object { "$($_.Key): $($_.Value)" }
+          $lines
+          "### Desktop session on ${{ matrix.name }}`n``````n$($lines -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
+          if (Test-Path C:\youmo\winprobe.log) { Get-Content C:\youmo\winprobe.log }
+
+      - name: Upload the desktop screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-desktop-${{ matrix.arch }}
+          path: ${{ runner.temp }}/desktop.png
+          if-no-files-found: ignore
+          retention-days: 14

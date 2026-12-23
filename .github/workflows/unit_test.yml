@@ -107,7 +107,10 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo clippy --locked --all-targets --all-features -- -D warnings
-          cargo test --locked --all-features
+          # every x64 runner's CPU has AVX2: a detection gone wrong fails here rather than passing its tests unrun (bits.rs)
+          YOUMO_EXPECT=AVX2 cargo test --locked --all-features
+          # another user at the engine's sockets, whom only root can be; the same features, so nothing is built anew
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER='sudo -E' cargo test --locked --all-features --test engine -- --ignored
           # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger)
           cargo test --locked --profile android-dev -p youmo-scene --test skin_parts deep_includes
 
@@ -204,6 +207,15 @@ jobs:
         if: success() || failure()
         run: |
           node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs web/theme-maker/test/skill.test.mjs
+
+      - name: Run the tests of what keeps the test key out of a Windows release
+        if: success() || failure()
+        working-directory: win/tools
+        run: python3 -m unittest test_release_keys
+
+      - name: Run the Windows settings program's page tests
+        if: success() || failure()
+        run: node --test desktop/settings/test/*.test.mjs
 
       # the maker's tabs driven in a real browser (B13: every run and before a release): the runner's Chrome, without
       # its sandbox where CI is set (Ubuntu 24.04's AppArmor keeps it from user namespaces); its exit 2 (no browser
@@ -320,7 +332,7 @@ jobs:
           cargo clippy --locked --all-targets --all-features -- -D warnings
           # the dispatch held to the CPU too: SDOT among the kernels tested (bits.rs); youmo-replay's cases, the ones every
           # binding answers, on the kernels phones run
-          YOUMO_EXPECT_SDOT=1 cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi -p youmo-replay
+          YOUMO_EXPECT=SDOT cargo test --locked --all-features -p youmo-engine-kernel -p youmo-engine-ffi -p youmo-replay
 
   # Android 10 (minSdk 29) must keep working: every app Robolectric test again at SDK 29, a task of
   # its own (robolectric.properties, app/build.gradle.kts); 0.5.1 shipped two crashes only it shows.

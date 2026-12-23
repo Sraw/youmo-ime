@@ -5,7 +5,8 @@ use std::sync::Arc;
 use youmo_settings::device::{self, CoreFacts, CpuFacts, Profile, SdotResult};
 use youmo_settings::search::{self, Entry, Kind, SettingsSearch};
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSettingKind {
     Page,
     Setting,
@@ -14,7 +15,8 @@ pub enum RsSettingKind {
 }
 
 /// `SettingsSearch.Entry` without its target: a result names it by its place in the list given.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSettingEntry {
     pub title: String,
     pub summary: String,
@@ -25,20 +27,21 @@ pub struct RsSettingEntry {
     pub demoted: bool,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsSettingFound {
     pub at: u32,
     pub alias: Option<String>,
 }
 
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsSettingsSearch {
     search: SettingsSearch<u32>,
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsSettingsSearch {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(entries: Vec<RsSettingEntry>) -> Self {
         let entries = entries
             .into_iter()
@@ -71,13 +74,14 @@ impl RsSettingsSearch {
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn settings_worth_a_value(label: String) -> bool {
     search::is_worth_a_value(&label)
 }
 
 /// `CoreFacts`.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCoreFacts {
     pub id: u32,
     pub midr: Option<u64>,
@@ -86,7 +90,8 @@ pub struct RsCoreFacts {
 }
 
 /// `CpuFacts`.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCpuFacts {
     pub arm64: bool,
     pub hwcap: u64,
@@ -94,28 +99,32 @@ pub struct RsCpuFacts {
     pub cores: Vec<RsCoreFacts>,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsLevel {
     Low,
     Medium,
     High,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsKernel {
     Portable,
     Mlal,
     Sdot,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsDotprod {
     Hwcap,
     Midr,
     None,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSdotTrial {
     None,
     Passed,
@@ -123,7 +132,8 @@ pub enum RsSdotTrial {
     Failed,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsLevelReason {
     I8mm,
     NewBigCore,
@@ -134,21 +144,24 @@ pub enum RsLevelReason {
     Dotprod,
 }
 
-#[derive(Clone, Copy, Debug, uniffi::Enum)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSdotResult {
     Passed,
     Elsewhere,
     Failed,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCoreMidr {
     pub cpu: u32,
     pub midr: Option<u64>,
 }
 
 /// `DeviceProfile`.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsDeviceProfile {
     pub auto_level: RsLevel,
     pub kernel: RsKernel,
@@ -162,7 +175,7 @@ pub struct RsDeviceProfile {
 }
 
 /// `DeviceProfiles.get`'s decision up to its trial: values only, no callback, so a JVM test's sandbox runs it too.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsDeviceOpen {
     /// Each written synchronously, in order, before anything else.
     pub writes: Vec<HashMap<String, Option<String>>>,
@@ -173,14 +186,14 @@ pub struct RsDeviceOpen {
 
 /// A pending profile's self-trial, which the app runs on its native calls: [mark] written first; where that did not
 /// reach the disk, no trial and the open's profile stands.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsDeviceTrial {
     key: String,
     pending: Profile,
     mark: device::Writes,
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsDeviceTrial {
     pub fn mark(&self) -> HashMap<String, Option<String>> {
         values(&self.mark)
@@ -208,7 +221,7 @@ impl RsDeviceTrial {
     }
 }
 
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsDeviceTried {
     pub write: HashMap<String, Option<String>>,
     pub profile: RsDeviceProfile,
@@ -216,7 +229,7 @@ pub struct RsDeviceTried {
 
 /// The decision on [saved], stored per [key]; [can_try] where the native library loaded. None where no profile is
 /// stored for [key] and no [facts] are given: ask again with them.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn device_profile_open(
     saved: HashMap<String, String>,
     key: String,

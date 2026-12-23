@@ -1600,6 +1600,7 @@ export enum BackupPlatform {
   Android = 'Android',
   Ios = 'Ios',
   Ohos = 'Ohos',
+  Windows = 'Windows',
 }
 
 export enum BackupKind {

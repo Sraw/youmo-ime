@@ -1,0 +1,14 @@
+# The Windows port, cross-built on the Mac with `cargo xwin build --release --target x86_64-pc-windows-msvc`.
+# Kept out of lib/engine-rs: these need unsafe Win32 and COM calls, which are forbidden there.
+[workspace]
+resolver = "2"
+members = ["common", "devtip", "engine-win", "probe", "../desktop/settings", "setup", "tsf-win", "winprobe"]
+
+[workspace.package]
+# the installer's own line of versions: raised for every package handed to anybody
+version = "0.8.0-test.6"
+
+# panic stays "unwind": the text service runs inside other programs and stops a panic at each of its COM methods
+[profile.release]
+lto = true
+codegen-units = 1

@@ -4,14 +4,16 @@
 use std::sync::Mutex;
 use youmo_settings::guide::{self, Decision, Entry, GuideOpening, GuidePage, GuideState, Intro};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsGuideEntry {
     Launcher,
     PackGate,
     KeyboardRoute,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGuideState {
     pub intro_seen: Option<String>,
     pub intro_never: bool,
@@ -21,26 +23,30 @@ pub struct RsGuideState {
 
 /// A `GuidePage` then those standing in for it, in order (a record cannot hold itself); never empty, [ids] and
 /// [features] pairs, as [rs_page] writes them and the platforms give back what it wrote.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsGuidePage {
     pub ids: Vec<String>,
     pub features: Vec<String>,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsIntro {
     pub version: String,
     pub pages: Vec<RsGuidePage>,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsShown {
     pub id: String,
     pub version: Option<String>,
 }
 
 /// `Decision`; `Home` is its `None` (a name Swift's optionals hold).
-#[derive(Clone, Debug, uniffi::Enum)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsGuideDecision {
     Full { start_at: String },
     Intro { pages: Vec<RsShown>, system: bool, newest: String },
@@ -100,12 +106,12 @@ fn intros(i: Vec<RsIntro>) -> Vec<Intro> {
     i.into_iter().map(|i| Intro { version: i.version, pages: pages(i.pages) }).collect()
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_had_data(first_run: Option<bool>, engine_dir: bool, packs: bool) -> bool {
     GuideState::had_data(first_run, engine_dir, packs)
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_classify(had_data: bool, newest_intro: String) -> RsGuideState {
     let s = GuideState::classify(had_data, &newest_intro);
     RsGuideState {
@@ -116,7 +122,7 @@ pub fn guide_classify(had_data: bool, newest_intro: String) -> RsGuideState {
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_decide(
     state_now: RsGuideState,
     enabled: bool,
@@ -147,25 +153,25 @@ pub fn guide_decide(
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_may_show_intro(state_now: RsGuideState, by: RsGuideEntry, all_intros: Vec<RsIntro>) -> bool {
     guide::may_show_intro(&state(state_now), entry(by), &intros(all_intros))
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_land_on(page_id: String, shown: Vec<String>, guide: Vec<RsGuidePage>) -> i64 {
     guide::land_on(&page_id, &shown, &pages(guide))
 }
 
 /// Each page or its stand-in for one with `available` (feature names; `EVERYONE` needs none), the rest left out.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn guide_shown_to(guide: Vec<RsGuidePage>, available: Vec<String>) -> Vec<RsGuidePage> {
     let has = |f: &str| available.iter().any(|a| a == f);
     pages(guide).iter().filter_map(|p| p.shown_to(&has)).map(|p| rs_page(&p)).collect()
 }
 
 /// `GuideOpening`, kept by the activity it decides for.
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RsGuideOpening {
     opening: Mutex<GuideOpening>,
 }
@@ -176,9 +182,9 @@ impl RsGuideOpening {
     }
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RsGuideOpening {
-    #[uniffi::constructor]
+    #[cfg_attr(feature = "binding", uniffi::constructor)]
     pub fn new(by: RsGuideEntry, decide: Option<bool>) -> Self {
         RsGuideOpening { opening: Mutex::new(GuideOpening::new(entry(by), decide)) }
     }

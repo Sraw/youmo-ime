@@ -48,7 +48,8 @@ struct EngineDoor {
 }
 
 /// What only the platform knows about the settings, laid over the host's before they reach the engine.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsPlatformFacts {
     /// The nine keys' letters as the user set them.
     pub nine_keys: RsNineKeys,
@@ -117,7 +118,8 @@ impl EngineHost for EngineDoor {
     }
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHostSetup {
     /// The profile file's text; none: the default group.
     pub profile: Option<String>,
@@ -130,7 +132,8 @@ pub struct RsHostSetup {
 }
 
 /// `HostStrings` as the app translates them.
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHostStrings {
     pub default_group: String,
     pub half: String,
@@ -194,7 +197,8 @@ impl From<RsHostStrings> for HostStrings {
 /// The engine's last answer in an entry, for what the platform shows beside the host (the syllable bar, the English
 /// keyboard's state); [failure] when the door refused it or the engine panicked, for the platform to say why (a pack
 /// missing or damaged) as it did when it called the engine itself.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsAnswered {
     pub im: String,
     pub failure: Option<EngineError>,
@@ -233,7 +237,8 @@ impl RsAnswered {
 }
 
 /// What [RustHost::clear_typed] dropped, to be typed again by [RustHost::retype].
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsRetyping {
     pub im: String,
     /// None: kept back (a sensitive field's).
@@ -241,7 +246,8 @@ pub struct RsRetyping {
     pub keyboard: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTyped {
     pub event: i32,
     pub arg: i32,
@@ -263,7 +269,8 @@ impl From<RsRetyping> for Retyping {
 }
 
 /// A quick input entry as its list shows it.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsQuickPhraseFound {
     pub key: String,
     pub content: String,
@@ -272,7 +279,8 @@ pub struct RsQuickPhraseFound {
     pub folder: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsQuickPhraseEntry {
     pub key: String,
     pub content: String,
@@ -280,14 +288,16 @@ pub struct RsQuickPhraseEntry {
     pub folder: String,
 }
 
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsQuickPhraseUsed {
     pub entry: RsQuickPhraseEntry,
     pub at: i64,
 }
 
 /// What the module files say, given at the host's making and again at each [RustHost::reload_modules].
-#[derive(Clone, Debug, uniffi::Record)]
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsModuleFiles {
     /// `punc.mb.zh_CN`'s text.
     pub punctuation: String,
@@ -304,7 +314,7 @@ pub struct RsModuleFiles {
 
 /// The modules' large data, asked where first needed (the first 繁體 text, Unicode's first trigger), on the host's
 /// thread, each at most once: not read while the host opens. A read that fails answers none, the app saying why.
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait RsModuleData: Send + Sync {
     /// OpenCC's s2tw, as `OpenCcData::write` lays it out; none: 繁體 shows 简体.
     fn converter(&self) -> Option<Vec<u8>>;
@@ -312,7 +322,8 @@ pub trait RsModuleData: Send + Sync {
     fn char_select_data(&self) -> Option<Vec<u8>>;
 }
 
-#[derive(Clone, uniffi::Record)]
+#[derive(Clone)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsModuleInputs {
     pub files: RsModuleFiles,
     /// None: no converter, no Unicode input.
@@ -322,14 +333,16 @@ pub struct RsModuleInputs {
     pub background: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsFormattedText {
     pub strings: Vec<Utf16>,
     pub flags: Vec<i32>,
     pub cursor: i32,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCandidateEntry {
     pub label: Utf16,
     pub text: Utf16,
@@ -337,7 +350,8 @@ pub struct RsCandidateEntry {
     pub readings: Vec<Utf16>,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsStatusEntry {
     pub id: i32,
     pub name: String,
@@ -346,13 +360,15 @@ pub struct RsStatusEntry {
     pub active: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsTextPair {
     pub key: Utf16,
     pub value: Utf16,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsSwitchReason {
     Trigger,
     Deactivate,
@@ -364,7 +380,8 @@ pub enum RsSwitchReason {
     Other,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsLayoutHint {
     NotSet,
     Vertical,
@@ -372,7 +389,8 @@ pub enum RsLayoutHint {
 }
 
 /// `HostEvent`, one per frontend callback.
-#[derive(Clone, Debug, PartialEq, uniffi::Enum)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum RsHostEvent {
     Commit {
         text: Utf16,
@@ -450,7 +468,8 @@ pub enum RsHostEvent {
 }
 
 /// An entry's answer (false where it has none) and the events it made, in order.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHostOut {
     pub answer: bool,
     pub events: Vec<RsHostEvent>,
@@ -488,13 +507,13 @@ impl HostState {
 }
 
 /// The host made, and what its making told.
-#[derive(uniffi::Record)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsHostMade {
     pub host: Arc<RustHost>,
     pub events: Vec<RsHostEvent>,
 }
 
-#[derive(uniffi::Object)]
+#[cfg_attr(feature = "binding", derive(uniffi::Object))]
 pub struct RustHost {
     // taken by close_host on the host's thread: dropped on a cleaner's, it would be leaked with the engine it holds
     inner: ThreadBound<RefCell<Option<HostState>>>,
@@ -735,7 +754,7 @@ fn asked(data: &Option<Arc<dyn RsModuleData>>, read: impl Fn(&dyn RsModuleData) 
 
 /// The host over [engine], on the thread that calls it after: the engine's own, else OffThread. Close it with
 /// [RustHost::close_host] before the engine.
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 pub fn open_host(
     engine: Arc<RustEngine>,
     time: Time,
@@ -765,7 +784,7 @@ pub fn open_host(
     Ok(RsHostMade { host: Arc::new(host), events })
 }
 
-#[uniffi::export]
+#[cfg_attr(feature = "binding", uniffi::export)]
 impl RustHost {
     /// The uptime of the next timer, for the platform to call [tick] at.
     pub fn next_due(&self) -> Result<Option<i64>, EngineError> {
@@ -1061,14 +1080,16 @@ impl RustHost {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsClearedOut {
     pub typing: Option<RsRetyping>,
     pub out: RsHostOut,
 }
 
 /// A candidate's action as the panel lists it.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct RsCandidateAction {
     pub id: i32,
     pub text: String,
@@ -1079,6 +1100,13 @@ impl RustHost {
         // a listener calling back into the host while one of its entries runs
         let s = self.inner.get()?.try_borrow_mut().map_err(|_| EngineError::Reentry)?;
         std::cell::RefMut::filter_map(s, Option::as_mut).map_err(|_| EngineError::Closed)
+    }
+
+    /// Whether a hardware key would do anything here ([HostCore::would_take]), [engine] the host's; changes nothing.
+    pub fn would_take(&self, engine: &RustEngine, sym: i32, states: i32, release: bool) -> Result<bool, EngineError> {
+        self.ask(|c| {
+            c.would_take(Key::new(sym, states), release, |im, e, arg| engine.would_take(im, e, arg).unwrap_or(false))
+        })
     }
 
     // [f] at [time], with the events it made (the timers' due by then first)
@@ -1092,6 +1120,21 @@ impl RustHost {
         let events = s.core.take_events().into_iter().map(Into::into).collect();
         let next_due = s.core.next_due();
         Ok(RsHostOut { answer, events, answered, settings, next_due })
+    }
+
+    /// A computer's English, `Some(autocorrect)` ([`HostCore::set_desk_english`]); no platform binding has it.
+    pub fn set_desk_english(&self, time: Time, desk: Option<bool>) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_desk_english(desk))
+    }
+
+    /// The folder quick input's open list is viewed by; no platform binding has it.
+    pub fn quick_list_folder(&self) -> Result<Option<String>, EngineError> {
+        self.ask(|c| c.quick_list_folder())
+    }
+
+    /// The open list of the next folder, or the one before; no platform binding has it.
+    pub fn turn_quick_folder(&self, time: Time, next: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.turn_quick_folder(next))
     }
 
     fn act(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>)) -> Result<RsHostOut, EngineError> {

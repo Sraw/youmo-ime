@@ -1273,6 +1273,7 @@ dependencies = [
  "unicode-normalization",
  "youmo-engine",
  "youmo-host",
+ "youmo-os-file",
  "youmo-scene",
  "youmo-settings",
  "youmo-zip",
@@ -1288,6 +1289,53 @@ dependencies = [
  "youmo-golden",
  "youmo-scene",
  "youmo-settings",
+]
+
+[[package]]
+name = "youmo-desk"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "serde_json",
+ "sha2",
+ "youmo-backup",
+ "youmo-board",
+ "youmo-engine",
+ "youmo-host",
+ "youmo-kept",
+ "youmo-os-file",
+ "youmo-pack",
+ "youmo-scene",
+ "youmo-settings",
+ "youmo-themes",
+ "youmo-typist",
+ "youmo-wire",
+ "youmo-zip",
+]
+
+[[package]]
+name = "youmo-desk-socket"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "libc",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "youmo-desk",
+ "youmo-os-file",
+ "youmo-pack",
+ "youmo-scene",
+ "youmo-wire",
+]
+
+[[package]]
+name = "youmo-desk-ui"
+version = "0.1.0"
+dependencies = [
+ "youmo-board",
+ "youmo-scene",
+ "youmo-wire",
 ]
 
 [[package]]
@@ -1321,6 +1369,7 @@ dependencies = [
  "youmo-engine",
  "youmo-engine-kernel",
  "youmo-host",
+ "youmo-os-file",
  "youmo-pack",
  "youmo-replay",
  "youmo-scene",
@@ -1418,6 +1467,7 @@ version = "0.1.0"
 name = "youmo-host"
 version = "0.1.0"
 dependencies = [
+ "miniz_oxide",
  "sha2",
  "youmo-engine",
  "youmo-golden",
@@ -1436,8 +1486,17 @@ dependencies = [
  "tempfile",
  "youmo-board",
  "youmo-host",
+ "youmo-os-file",
  "youmo-pack",
  "youmo-typist",
+]
+
+[[package]]
+name = "youmo-os-file"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "windows-sys",
 ]
 
 [[package]]
@@ -1448,6 +1507,7 @@ dependencies = [
  "miniz_oxide",
  "serde_json",
  "sha2",
+ "youmo-os-file",
  "youmo-zip",
 ]
 
@@ -1484,6 +1544,7 @@ dependencies = [
  "tempfile",
  "youmo-backup",
  "youmo-engine",
+ "youmo-os-file",
  "youmo-scene",
  "youmo-zip",
 ]
@@ -1499,6 +1560,7 @@ dependencies = [
  "youmo-engine-ffi",
  "youmo-golden",
  "youmo-host",
+ "youmo-os-file",
  "youmo-pack",
  "youmo-settings",
 ]
@@ -1526,6 +1588,10 @@ dependencies = [
  "napi-derive-ohos",
  "napi-ohos",
 ]
+
+[[package]]
+name = "youmo-wire"
+version = "0.1.0"
 
 [[package]]
 name = "youmo-zip"

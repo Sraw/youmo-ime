@@ -1,0 +1,217 @@
+use super::*;
+use crate::home::tests::{checker, pack};
+use crate::system::Front;
+use youmo_pack::built::TEXT_MIN_VERSION;
+use youmo_pack::testing::{scratch, stored_zip};
+use youmo_wire::message::{Field, Key};
+
+thread_local! {
+    static NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+struct Machine;
+
+impl System for Machine {
+    fn now_ms(&self) -> u64 {
+        0
+    }
+    fn front(&self) -> Front {
+        Front::Whoever
+    }
+    fn program(&self, _: u32) -> Result<Program, String> {
+        Ok(Program::Ordinary)
+    }
+    fn dark(&self) -> bool {
+        false
+    }
+    fn offset_ms(&self) -> i32 {
+        0
+    }
+    fn free(&self) -> fn(&Path) -> Option<u64> {
+        |_| None
+    }
+    fn open_settings(&self, _: &str) -> Result<(), String> {
+        Ok(())
+    }
+    fn note(&self, line: String) {
+        NOTES.with_borrow_mut(|all| all.push(line));
+    }
+}
+
+fn setup(data: &Path) -> Setup {
+    Setup { computer: Computer::Windows, data: data.to_owned(), app: PathBuf::new(), checker: checker() }
+}
+
+fn said(answered: Answered) -> Json {
+    let said = match answered {
+        Answered::Now(said) => said,
+        Answered::Later(does) => does(),
+    };
+    assert!(said.get("error").is_none(), "{said}");
+    said
+}
+
+#[test]
+fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
+    let data = scratch("engine-timed");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    // as the loop does, with no engine to time
+    work.time(&mut |_| {}).unwrap();
+    assert!(work.desk.is_none() && work.timing.is_none());
+    let ask = |work: &mut Work<'_>, ask: Json| {
+        let (reply, answer) = channel();
+        assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+        said(answer.recv().unwrap())
+    };
+    let read = ask(&mut work, json!({"do": "pack.file", "path": file}));
+    ask(&mut work, json!({"do": "pack.use", "token": read["token"]}));
+    assert!(work.desk.is_some() && work.timing.is_some());
+}
+
+#[test]
+fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
+    let data = scratch("engine-theme");
+    let file = data.join("夜.theme");
+    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    let ask = |work: &mut Work<'_>, ask: Json| {
+        let (reply, answer) = channel();
+        assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+        said(answer.recv().unwrap())
+    };
+    let put_in = |work: &mut Work<'_>, paper: &str| {
+        let xml = youmo_scene::built_in::theme("amoled-black").unwrap();
+        let xml = xml.replacen("name=\"amoled-black\"", "name=\"夜\"", 1).replace("#000000", paper);
+        std::fs::write(&file, stored_zip(&[("theme.xml", xml.as_bytes())])).unwrap();
+        let read = ask(work, json!({"do": "theme.file", "path": file}));
+        ask(work, json!({"do": "theme.import", "token": read["token"]}))["value"].clone()
+    };
+    let value = put_in(&mut work, "#102030");
+    let values = json!({"follow_system_dark_mode": false, "normal_mode_theme": value});
+    let (reply, _answer) = channel();
+    work.asked(&json!({"do": "settings.set", "values": values}), &reply, &mut |_| {}).unwrap();
+    assert_eq!(work.look.paper, 0xff10_2030);
+    assert_eq!(put_in(&mut work, "#302010"), value);
+    assert_eq!(work.look.paper, 0xff30_2010);
+    // one that failed changed nothing to show
+    work.look.paper = 0;
+    let (reply, _answer) = channel();
+    work.asked(&json!({"do": "theme.import", "token": "gone"}), &reply, &mut |_| {}).unwrap();
+    assert_eq!(work.look.paper, 0);
+}
+
+#[test]
+fn an_engine_replaced_amid_a_word_hears_it_out() {
+    let data = scratch("engine-mid-word");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    let say = |seq, request| {
+        let (reply, answer) = channel();
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+        answer.recv().unwrap().answer
+    };
+    let key = |seq: u64, c: char| {
+        let key = Key { sym: c as i32, time_ms: seq as i64 * 20, ..Key::default() };
+        match say(seq, Request::Key { context: 1, key }) {
+            Answer::Shown(shown) => shown,
+            other => panic!("{other:?}"),
+        }
+    };
+    say(1, Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+    say(2, Request::Focus { context: Some(1), field: Field::default() });
+    assert!(key(3, 'n').taken);
+    to.send(Heard::Replaced).unwrap();
+    assert!(key(4, 'i').taken);
+    let last = key(5, ' ');
+    assert!(!last.commit.is_empty() && last.preedit.is_empty(), "{last:?}");
+    assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+#[test]
+fn a_program_says_what_its_field_is_in_but_on_windows_where_its_file_does() {
+    for (computer, mark) in [(Computer::Windows, "，"), (Computer::Linux, "")] {
+        let data = scratch(&format!("engine-says-{computer:?}"));
+        std::fs::create_dir_all(data.join("packs")).unwrap();
+        std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+        let (to, heard) = channel();
+        let serving = std::thread::spawn(move || serve(&Machine, Setup { computer, ..setup(&data) }, &heard));
+        let say = |seq, request| {
+            let (reply, answer) = channel();
+            let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+            to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+            answer.recv().unwrap().answer
+        };
+        say(1, Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+        let field = Field { program: Program::Terminal, ..Field::default() };
+        say(2, Request::Focus { context: Some(1), field });
+        let key = Key { sym: ',' as i32, time_ms: 20, ..Key::default() };
+        match say(3, Request::Key { context: 1, key }) {
+            Answer::Shown(shown) => assert_eq!(shown.commit, mark, "{computer:?}"),
+            other => panic!("{other:?}"),
+        }
+        drop(to);
+        assert_eq!(serving.join().unwrap(), Ok(()));
+    }
+}
+
+#[test]
+fn a_settings_program_hears_the_version_and_sends_an_engine_away_what_was_learned_written() {
+    let data = scratch("engine-leaves");
+    let file = data.join("a.youmopack");
+    std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let folder = data.clone();
+    let serving = std::thread::spawn(move || serve(&Machine, setup(&folder), &heard));
+    let ask = |ask: Json| {
+        let (reply, answer) = channel();
+        to.send(Heard::Asked { ask, reply }).unwrap();
+        said(answer.recv().unwrap())
+    };
+    // before there is any pack, and with one
+    assert_eq!(ask(json!({"do": "hello"})), json!({"version": APP_VERSION}));
+    let read = ask(json!({"do": "pack.file", "path": file}));
+    ask(json!({"do": "pack.use", "token": read["token"]}));
+    assert_eq!(ask(json!({"do": "hello"})), json!({"version": APP_VERSION}));
+    assert!(!serving.is_finished());
+    ask(json!({"do": "leave"}));
+    // `to` still stands: it ends for having been asked
+    assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+// on Windows a folder in the lock's place is no failure
+#[cfg(unix)]
+#[test]
+fn no_note_has_the_folders_path_which_names_the_user() {
+    let data = scratch("engine-notes");
+    let packs = data.join("packs");
+    std::fs::create_dir_all(&packs).unwrap();
+    std::fs::write(packs.join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    // the learning's lock cannot be had, which the engine itself tells of
+    std::fs::create_dir(data.join("engine.lock")).unwrap();
+    let notes = || {
+        let (to, heard) = channel();
+        to.send(Heard::Replaced).unwrap();
+        serve(&Machine, setup(&data), &heard).unwrap();
+        NOTES.take()
+    };
+    let unkept = notes();
+    let name = std::fs::read_to_string(packs.join("current")).unwrap();
+    std::fs::write(packs.join(&name), "a photo").unwrap();
+    let damaged = notes();
+    for (notes, of) in [(unkept, "engine.lock"), (damaged, name.as_str())] {
+        assert!(notes.iter().any(|n| n.contains(of)), "{of}: {notes:?}");
+        assert!(!notes.iter().any(|n| n.contains(data.to_str().unwrap())), "{notes:?}");
+    }
+}

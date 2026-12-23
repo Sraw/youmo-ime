@@ -55,7 +55,7 @@ impl UserFiles for MappedFiles {
     }
 
     fn rename_to(&self, dest: &dyn UserFiles) -> bool {
-        self.0.rename_to(dest)
+        youmo_os_file::rename(self.0.path(), dest.path()).is_ok()
     }
 
     fn path(&self) -> String {
@@ -91,6 +91,10 @@ impl LogFile for MappedFile {
     }
 
     fn map(&self) -> io::Result<Bytes> {
+        // Windows moves no directory with a mapped file in it, and a restore moves the user's
+        if cfg!(windows) {
+            return self.0.read().map(Bytes::Owned);
+        }
         let file = File::open(self.0.path())?;
         if file.metadata()?.len() == 0 {
             return Ok(Bytes::Owned(Vec::new()));
@@ -122,7 +126,7 @@ impl LogFile for MappedFile {
     }
 
     fn rename_to(&self, dest: &dyn LogFile) -> bool {
-        self.0.rename_to(dest)
+        youmo_os_file::rename(self.0.path(), dest.path()).is_ok()
     }
 
     fn delete(&self) -> bool {
@@ -159,7 +163,7 @@ mod tests {
         let (file, next) = (files.file("merged.wubi.ymc"), files.file("next.tmp"));
         youmo_engine::platform::write(&*file, b"first").unwrap();
         let mapped = file.map().unwrap();
-        assert!(matches!(mapped, Bytes::Shared(_)), "mapped, not read");
+        assert_eq!(matches!(mapped, Bytes::Shared(_)), cfg!(unix), "mapped, not read");
         assert_eq!(&mapped[..], b"first");
         youmo_engine::platform::write(&*next, b"second, longer").unwrap();
         assert!(next.rename_to(&*file));

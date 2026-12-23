@@ -1,0 +1,367 @@
+use super::*;
+use crate::system::Computer;
+use ed25519_dalek::{Signer, SigningKey};
+use sha2::{Digest, Sha256};
+use std::io::{BufRead, BufReader};
+use std::process::{Command, Stdio};
+use youmo_pack::built::{TEXT_FORMAT, TEXT_MIN_VERSION, requirements};
+use youmo_pack::manifest::hex;
+use youmo_pack::testing::{scratch, stored_zip, test_seed};
+
+const WAIT: Duration = Duration::from_secs(5);
+
+pub(crate) fn checker() -> Checker {
+    Checker::new(vec![SigningKey::from_bytes(&test_seed()).verifying_key().to_bytes()], requirements()).unwrap()
+}
+
+// a signed text pack; `more`: a file that only tells one from another
+pub(crate) fn pack(version: i32, more: &[u8]) -> Vec<u8> {
+    pack_by(test_seed(), version, more)
+}
+
+pub(crate) fn pack_by(seed: [u8; 32], version: i32, more: &[u8]) -> Vec<u8> {
+    pack_of(seed, version, TEXT_FORMAT, more)
+}
+
+fn pack_of(seed: [u8; 32], version: i32, format: i32, more: &[u8]) -> Vec<u8> {
+    pack_over("fixture.data", seed, version, format, more)
+}
+
+/// With the made-up characters of every group that `user/rare-levels.data` has the levels of.
+pub(crate) fn rare_pack(version: i32) -> Vec<u8> {
+    pack_over("user/rare-pinyin.data", test_seed(), version, TEXT_FORMAT, b"")
+}
+
+fn pack_over(data: &str, seed: [u8; 32], version: i32, format: i32, more: &[u8]) -> Vec<u8> {
+    let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity").join(data)).unwrap();
+    let files = [("engine/pinyin.data", data.as_slice()), ("engine/english.data", more)];
+    let list: Vec<String> = files
+        .iter()
+        .map(|(n, b)| format!(r#"{{"path":"{n}","size":{},"sha256":"{}"}}"#, b.len(), hex(&Sha256::digest(b))))
+        .collect();
+    let manifest =
+        format!(r#"{{"pack":"text","version":{version},"format":{format},"key":"test","files":[{}]}}"#, list.join(","));
+    let sig = SigningKey::from_bytes(&seed).sign(manifest.as_bytes()).to_bytes();
+    stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
+}
+
+fn home(root: &Path) -> Home {
+    Home::new(Computer::Windows, root, &root.join("app"), checker()).unwrap()
+}
+
+fn put_in(root: &Path, bytes: &[u8]) {
+    std::fs::create_dir_all(root.join("packs")).unwrap();
+    std::fs::write(root.join("packs").join(packs::DROPPED), bytes).unwrap();
+}
+
+#[test]
+fn a_pack_a_newer_version_left_says_so_where_none_opens() {
+    let root = scratch("home-newer");
+    let packs = root.join("packs");
+    std::fs::create_dir_all(&packs).unwrap();
+    assert!(home(&root).why_none().starts_with("还没有文字包"));
+    std::fs::write(packs.join("text-0a.youmopack"), pack_of(test_seed(), TEXT_MIN_VERSION, TEXT_FORMAT + 1, b""))
+        .unwrap();
+    std::fs::write(packs.join("current"), "text-0a.youmopack").unwrap();
+    assert!(home(&root).why_none().contains("更新版本"), "{}", home(&root).why_none());
+}
+
+fn names(root: &Path) -> Vec<String> {
+    let mut all: Vec<_> =
+        std::fs::read_dir(root.join("packs")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    all.sort();
+    all
+}
+
+#[test]
+fn a_pack_put_in_is_checked_and_named_once_an_engine_opened_on_it() {
+    let root = scratch("home-pack");
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"one"));
+    let mut h = home(&root);
+    let first = h.pack().unwrap();
+    assert!(names(&root).contains(&packs::DROPPED.to_owned()), "a kill here starts over");
+    assert!(h.dropped().is_none(), "already taken");
+    let mut t = h.open(&first, 0, WAIT).unwrap();
+    assert!(t.keeps());
+    let name = |p: &Path| p.file_name().unwrap().to_str().unwrap().to_owned();
+    assert_eq!(names(&root), ["current", &name(&first)]);
+    assert_eq!(h.pack().unwrap(), first);
+    // another while that one is open
+    put_in(&root, &pack(TEXT_MIN_VERSION + 2, b"two"));
+    let second = h.dropped().unwrap()().unwrap();
+    assert_ne!(second, first);
+    assert_eq!(h.pack().unwrap(), first, "not in use before an engine opened on it");
+    t.close(1_000).unwrap();
+    let mut t = h.open(&second, 0, WAIT).unwrap();
+    assert_eq!(h.pack().unwrap(), second);
+    assert!(names(&root).contains(&name(&second)) && !names(&root).contains(&packs::DROPPED.to_owned()));
+    t.close(1_000).unwrap();
+}
+
+#[test]
+fn a_pack_that_is_damaged_older_or_anothers_leaves_the_one_in_use() {
+    let root = scratch("home-bad");
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"one"));
+    let mut h = home(&root);
+    let first = h.pack().unwrap();
+    h.open(&first, 0, WAIT).unwrap().close(1_000).unwrap();
+    let mut damaged = pack(TEXT_MIN_VERSION + 2, &[7; 5_000]);
+    let at = damaged.windows(100).position(|w| w == [7; 100]).unwrap();
+    damaged[at] = 8;
+    for (bytes, why) in
+        [(damaged, "BadFile"), (pack(TEXT_MIN_VERSION, b"old"), "older"), (b"a photo".to_vec(), "NotAPack")]
+    {
+        put_in(&root, &bytes);
+        let said = h.dropped().unwrap()().unwrap_err();
+        assert!(said.contains(why), "{said}");
+        assert!(h.dropped().is_none(), "told once");
+        assert_eq!(h.pack().unwrap(), first);
+    }
+    std::fs::write(root.join("packs/current"), "../../text-aa.youmopack").unwrap();
+    assert!(home(&root).pack().unwrap_err().contains("not a pack's name"));
+    let name = first.file_name().unwrap().to_str().unwrap();
+    std::fs::write(root.join("packs/current"), name).unwrap();
+    std::fs::write(&first, "a photo").unwrap();
+    for said in [home(&root).pack().unwrap_err(), home(&root).open(&first, 0, WAIT).err().unwrap()] {
+        assert!(said.contains(name) && !said.contains(root.to_str().unwrap()), "{said}");
+    }
+}
+
+#[test]
+fn a_pack_in_use_that_is_damaged_gives_way_to_one_put_in() {
+    let root = scratch("home-damaged");
+    let version = TEXT_MIN_VERSION + 2;
+    for put in [pack(version + 1, b"newer"), pack(version, b"one"), pack(version - 1, b"older")] {
+        let _ = std::fs::remove_dir_all(root.join("packs"));
+        put_in(&root, &pack(version, b"one"));
+        let mut h = home(&root);
+        h.start(0, WAIT).unwrap().close(1_000).unwrap();
+        let current = h.pack().unwrap();
+        let mut bytes = std::fs::read(&current).unwrap();
+        let head = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
+        let at = bytes.windows(64).position(|w| w == &head[..64]).unwrap();
+        bytes[at..at + 4_096].fill(0);
+        std::fs::write(&current, bytes).unwrap();
+        assert!(home(&root).start(0, WAIT).is_err(), "nothing else to open");
+        assert_eq!(h.pack().unwrap(), current, "it may open the next time");
+        put_in(&root, &put);
+        let mut h = home(&root);
+        h.start(0, WAIT).unwrap().close(1_000).unwrap();
+        assert!(h.dropped().is_none() && names(&root).len() == 2, "{:?}", names(&root));
+        home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
+    }
+}
+
+#[test]
+fn a_pack_put_in_while_another_is_opened_is_looked_at_too() {
+    let root = scratch("home-third");
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"one"));
+    let mut h = home(&root);
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    put_in(&root, &pack(TEXT_MIN_VERSION + 2, b"two"));
+    let second = h.dropped().unwrap()().unwrap();
+    put_in(&root, &pack(TEXT_MIN_VERSION + 3, b"the third"));
+    h.open(&second, 0, WAIT).unwrap().close(1_000).unwrap();
+    let third = h.dropped().unwrap()().unwrap();
+    // and one put in while no engine ran
+    let mut h = home(&root);
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+    assert_eq!(h.dropped().unwrap()().unwrap(), third);
+}
+
+#[test]
+fn a_learning_that_cannot_be_written_is_not_opened_again_and_again() {
+    let root = scratch("home-unwritable");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    std::fs::remove_dir(root.join("engine")).unwrap();
+    std::fs::write(root.join("engine"), "").unwrap();
+    let mut opened = 0;
+    let mut t = h.start(0, WAIT).unwrap();
+    let start = Instant::now();
+    for second in 0..=600 {
+        if h.learning_back(start + Duration::from_secs(second)) {
+            t.close(1_000).unwrap();
+            t = h.start(0, WAIT).unwrap();
+            assert!(!t.keeps());
+            opened += 1;
+        }
+    }
+    assert_eq!(opened, 2, "at once, and 10 minutes after");
+    t.hardware_key('n' as i32, 0, false, true).unwrap();
+    assert_eq!(t.shown_now().preedit, "n");
+    // once it can be written it is back
+    std::fs::remove_file(root.join("engine")).unwrap();
+    std::fs::create_dir(root.join("engine")).unwrap();
+    assert!(h.learning_back(start + Duration::from_secs(1_200)));
+    t.close(1_000).unwrap();
+    let mut t = h.start(0, WAIT).unwrap();
+    assert!(t.keeps());
+    // and where another has it as the engine is next opened, and lets go before anyone looks
+    t.close(1_000).unwrap();
+    let mut other = home(&root).start(0, WAIT).unwrap();
+    assert!(!h.start(0, Duration::ZERO).unwrap().keeps());
+    other.close(1_000).unwrap();
+    assert!(h.learning_back(start + Duration::from_secs(1_201)));
+}
+
+#[test]
+fn a_pack_in_use_opens_where_its_name_cannot_be_written_again() {
+    let root = scratch("home-packs-unwritable");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b"one"));
+    home(&root).start(0, WAIT).unwrap().close(1_000).unwrap();
+    std::fs::create_dir(root.join("packs/current.new")).unwrap();
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    assert!(t.keeps());
+    // another one's name has to be written: it is refused, and the one in use opens again
+    put_in(&root, &pack(TEXT_MIN_VERSION + 1, b"two"));
+    let other = h.dropped().unwrap()().unwrap();
+    t.close(1_000).unwrap();
+    assert!(h.open(&other, 0, WAIT).is_err());
+    h.start(0, WAIT).unwrap().close(1_000).unwrap();
+}
+
+#[test]
+fn a_toggle_that_could_not_be_written_is_written_later() {
+    let root = scratch("home-unkept");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let mut t = h.start(0, WAIT).unwrap();
+    // a file where its folder would be
+    let conf = root.join("host-config/conf");
+    let _ = std::fs::remove_dir_all(&conf);
+    std::fs::write(&conf, "").unwrap();
+    let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
+    t.toggle(marks.id).unwrap();
+    let start = Instant::now();
+    assert!(h.keep(&t, start).is_err());
+    std::fs::remove_file(&conf).unwrap();
+    h.keep(&t, start + Duration::from_secs(1)).unwrap();
+    assert!(!conf.exists(), "not with every key");
+    h.keep(&t, start + Duration::from_secs(10)).unwrap();
+    assert!(conf.exists());
+    t.close(1_000).unwrap();
+    let t = h.start(0, WAIT).unwrap();
+    assert_ne!(t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on, marks.on);
+}
+
+#[test]
+fn settings_are_read_as_they_change_and_a_first_file_is_made() {
+    let root = scratch("home-settings");
+    let mut h = home(&root);
+    assert_eq!(h.settings(), Some(Ok(Settings { stand_in: false, ..Settings::default() })));
+    assert_eq!(h.settings(), None);
+    let path = root.join(SETTINGS);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), settings::first());
+    std::fs::write(&path, r#"{"PageSize": 5}"#).unwrap();
+    let options = [("Prediction", "False"), ("EnglishSuggest", "False"), ("PageSize", "5")];
+    let options = options.map(|(key, value)| (key.to_owned(), value.to_owned()));
+    assert_eq!(h.settings().unwrap().unwrap().options, options);
+    std::fs::write(&path, r#"{"PageSize": 5"#).unwrap();
+    assert!(h.settings().unwrap().is_err());
+    assert_eq!(h.settings(), None, "said once");
+    h.guide(&["engine-pinyin".into()]).unwrap();
+    assert!(root.join(GUIDE).exists());
+}
+
+#[test]
+fn what_a_toggle_set_is_there_for_the_next_engine() {
+    let root = scratch("home-toggle");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let pack = h.pack().unwrap();
+    let on = |t: &Typist| t.toggles().unwrap().iter().map(|t| t.on).collect::<Vec<_>>();
+    let mut t = h.open(&pack, 0, WAIT).unwrap();
+    let marks = t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap();
+    t.toggle(marks.id).unwrap();
+    h.keep(&t, Instant::now()).unwrap();
+    let now = on(&t);
+    t.close(1_000).unwrap();
+    let t = h.open(&pack, 0, WAIT).unwrap();
+    assert_eq!(on(&t), now);
+}
+
+#[test]
+fn a_second_engine_learns_in_memory_until_the_first_lets_go() {
+    let root = scratch("home-two");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut h = home(&root);
+    let pack = h.pack().unwrap();
+    let mut first = h.open(&pack, 0, WAIT).unwrap();
+    let second = h.open(&pack, 0, Duration::ZERO).unwrap();
+    assert!(!second.keeps() && !h.learning_back(Instant::now()));
+    first.close(1_000).unwrap();
+    // the child another test starts has a copy of the lock for the moment before it is its own program
+    let until = Instant::now() + WAIT;
+    while !h.learning_back(Instant::now()) {
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(!h.learning_back(Instant::now()), "once");
+    assert!(h.open(&pack, 0, WAIT).unwrap().keeps());
+}
+
+const CHILD: &str = "YOUMO_KILLED_AT";
+
+// two characters picked apart, twice: a word of the user's own, another each `round`
+pub(crate) fn make_a_word(t: &mut Typist, round: usize) {
+    for _ in 0..2 {
+        "women".chars().for_each(|c| drop(t.hardware_key(c as i32, 0, false, true).unwrap()));
+        for nth in [round, round / 3] {
+            let all = t.candidates(0, 200).unwrap();
+            let lone: Vec<_> = (0..).zip(&all).filter(|(_, c)| c.chars().count() == 1).collect();
+            if let Some((at, text)) = lone.get(nth % lone.len().max(1)) {
+                t.pick_at(*at, text, true).unwrap();
+            }
+        }
+        t.reset().unwrap();
+    }
+}
+
+// Run by the test below in a process of its own; on its own there is nothing to do.
+#[test]
+fn types_until_it_is_killed() {
+    let Some(root) = std::env::var_os(CHILD) else { return };
+    let mut h = home(Path::new(&root));
+    let pack = h.pack().unwrap();
+    let mut typist = h.open(&pack, 0, WAIT).unwrap();
+    for round in 0..10_000 {
+        make_a_word(&mut typist, round);
+        typist.hardware_key('.' as i32, youmo_host::key::KeyStates::CTRL, false, true).unwrap();
+        h.keep(&typist, Instant::now()).unwrap();
+        println!("round {round}");
+    }
+}
+
+#[test]
+fn killed_at_any_moment_the_learning_opens_and_never_shrinks() {
+    let root = scratch("home-killed");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut known = Vec::new();
+    for kill in 0..12 {
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "home::tests::types_until_it_is_killed", "--nocapture"])
+            .env(CHILD, &root)
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
+        // some rounds in, however slow the machine is
+        let round = format!("round {}", kill / 2);
+        let typing = |l: &str| l.contains(&round);
+        assert!(lines.by_ref().map_while(Result::ok).any(|l| typing(&l)), "{:?}", child.wait());
+        std::thread::sleep(Duration::from_micros(kill * 2_700));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        let mut h = home(&root);
+        let pack = h.pack().unwrap();
+        let mut t = h.open(&pack, 0, WAIT).unwrap();
+        assert!(t.keeps() && !t.take_kept_aside(), "kill {kill}");
+        let words: Vec<_> = t.learned_words().unwrap().into_iter().map(|w| w.text).collect();
+        assert!(known.iter().all(|w| words.contains(w)), "kill {kill}: {known:?} then {words:?}");
+        known = words;
+        assert!(t.close(5_000).unwrap());
+    }
+    assert!(known.len() > 2, "{known:?}");
+}

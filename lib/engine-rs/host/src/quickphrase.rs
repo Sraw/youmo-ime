@@ -13,7 +13,7 @@ use crate::formatted_text::TextFormatFlag;
 use crate::input_context::{Capability, InputContext};
 use crate::key::{InvokeAction, InvokeActionEvent, Key, KeyEvent, KeyStates, KeySyms};
 use crate::panel::{LayoutHint, TempOwner};
-use crate::quickphrase_book::{Found, QuickPhraseBook, excerpt};
+use crate::quickphrase_book::{Found, QuickPhraseBook, QuickPhraseEntry, excerpt};
 use crate::quickphrase_keys;
 use crate::temp_mode::{
     TempCandidate, TempCandidateList, TempComment, TempEvent, TempInputBuffer, TempMode, TempPanel, key_to_label,
@@ -80,6 +80,8 @@ struct State {
     found: Vec<Option<Found>>,
     // the book's, while the user's entries are listed (nothing typed)
     folders: Vec<String>,
+    // the one the list is viewed by; None: all together
+    folder: Option<String>,
 }
 
 impl State {
@@ -188,11 +190,32 @@ impl QuickPhrase {
         s.found.iter().enumerate().filter(|(_, f)| of(f)).map(|(i, _)| i).collect()
     }
 
+    /// The folder [turn_folder](Self::turn_folder) has the open list viewed by; None: all together.
+    pub fn list_folder(&self, ic: &InputContext) -> Option<String> {
+        state_ref(ic).filter(|s| s.active).and_then(|s| s.folder.clone())
+    }
+
+    /// The open list of the next of [list_folders](Self::list_folders) alone, or the one before, all together coming
+    /// before the first and after the last. For a list turned by keys: its pages and its lit entry are the folder's.
+    pub fn turn_folder(&mut self, ic: &mut InputContext, next: bool, out: &mut Vec<TempEvent>) {
+        let folders = self.list_folders(ic);
+        if folders.is_empty() {
+            return;
+        }
+        let s = state(ic);
+        let now = s.folder.as_ref().and_then(|f| folders.iter().position(|g| g == f)).map_or(0, |i| i + 1);
+        let places = folders.len() + 1;
+        let to = (now + if next { 1 } else { places - 1 }) % places;
+        s.folder = to.checked_sub(1).map(|i| folders[i].clone());
+        self.update_ui(ic, None, out);
+    }
+
     /// `QuickPhraseTempMode::trigger`; fcitx's text/prefix/key arguments only come from pinyin's hand-off, never here.
     pub fn start(&mut self, ic: &mut InputContext, out: &mut Vec<TempEvent>) {
         let s = state(ic);
         s.typed = false;
         s.active = true;
+        s.folder = None;
         s.buffer.clear();
         s.keys.clear();
         self.update_ui(ic, None, out);
@@ -204,9 +227,13 @@ impl QuickPhrase {
         let with_mine = self.hooks.with_mine;
         let s = state(ic);
         let empty = s.buffer.is_empty();
+        // its last entry was deleted
+        s.folder = s.folder.take().filter(|f| book.folders().contains(f));
+        let of = |e: &&QuickPhraseEntry| s.folder.as_ref().is_none_or(|f| e.folder == *f);
         let found: Vec<Option<Found>> = if empty {
+            let mine = || book.mine().iter().filter(of).map(|e| Some(Found::of(e))).chain([None]).collect();
             // the built-in tables are thousands, not listed
-            if with_mine { book.mine().iter().map(|e| Some(Found::of(e))).chain([None]).collect() } else { Vec::new() }
+            if with_mine { mine() } else { Vec::new() }
         } else {
             book.find(&s.keys, with_mine).into_iter().map(Some).collect()
         };
@@ -349,9 +376,13 @@ impl TempMode for QuickPhrase {
         state_ref(ic).is_some_and(|s| s.active)
     }
 
+    fn triggered_by(&self, key: Key) -> bool {
+        TRIGGER_KEYS.iter().any(|&t| temp_keys::check(key, t))
+    }
+
     /// `triggerTempMode`.
     fn trigger(&mut self, ic: &mut InputContext, e: &KeyEvent, out: &mut Vec<TempEvent>) -> bool {
-        if e.release || !TRIGGER_KEYS.iter().any(|&t| temp_keys::check(e.key(), t)) {
+        if e.release || !self.triggered_by(e.key()) {
             return false;
         }
         self.start(ic, out);

@@ -1,0 +1,76 @@
+// 首页: what is missing and one button for each, and where to try it.
+import { button, choice, confirm, h, row, section, toast, waiting } from '../dom.js';
+import { ask, askFile, diagnosis, enable, languages, system, why } from '../door.js';
+import { megabytes, t } from '../text.js';
+
+export async function importPack(app) {
+  const read = await askFile('pack.file', t('pack_import_text'), t('pack_checking'));
+  if (!read) return;
+  if (read.now !== null && read.now !== undefined && app.state.open) {
+    const about = t(read.version < read.now ? 'pack_confirm_older' : 'pack_confirm_now', read.version, read.now);
+    if (!await confirm(t('pack_confirm', read.version), about, t('pack_replace'))) {
+      await ask('cancel');
+      return;
+    }
+  }
+  await waiting(t('pack_opening'), ask('pack.use', { token: read.token }));
+  return t('pack_done', read.version);
+}
+
+function pack(app) {
+  const { is, version, bytes } = app.state.pack;
+  const ready = is === 'ready' && app.state.open;
+  const said = {
+    missing: () => t('pack_status_missing'),
+    old: () => t('e_pack.older', version),
+    new: () => t('pack_status_needs_app', version),
+    damaged: () => t('pack_status_damaged', version),
+    ready: () => (ready ? t('pack_status_ready_sized', version, megabytes(bytes)) : t('pack_ready_not_open', version)),
+  }[is]();
+  return row({ title: t('pack_text'), summary: ready ? said : `${said}\n${t('pack_text_use')}`, mark: ready ? 'ok' : 'err' },
+    button(t('pack_import_text'), () => app.does(() => importPack(app)), ready ? '' : 'first', { 'data-id': 'pack' }));
+}
+
+async function turnOn() {
+  if (await enable()) return t('service_enabled');
+  await languages();
+  return t('service_by_hand');
+}
+
+function service(app) {
+  const { installed, enabled } = app.system;
+  if (!installed) return row({ title: t('service'), summary: t('service_missing'), mark: 'err' });
+  return row({ title: t('service'), summary: t(enabled ? 'service_on' : 'service_off'), mark: enabled ? 'ok' : 'warn' },
+    enabled ? button(t('service_settings'), languages)
+      : button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''));
+}
+
+const troubles = (app) => [
+  app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),
+  app.state.kept_aside && row({ title: t('words_kept'), summary: t('words_set_aside'), mark: 'warn' }),
+  !app.read && row({ title: t('settings_unread'), summary: t(app.broken ? 'settings_unread_more' : 'settings_held'), mark: 'err' },
+    app.broken && button(t('settings_put_by'), () => app.does(async () => t('settings_put_by_done', (await ask('settings.put_by')).name)))),
+  app.state.restore?.pending && row({ title: t('restore_waits'), mark: 'warn' }, button(t('go_there'), () => app.go('backup'))),
+];
+
+const LANGUAGES = () => [['', t('language_follow_system')], ['zh-CN', '简体中文'], ['en', 'English']];
+
+export async function home(app) {
+  app.system = await system().catch((e) => {
+    toast(why(e));
+    return app.system;
+  });
+  const language = app.is('app_language') ?? '';
+  return [
+    h('h1', {}, t('app')),
+    h('p', { class: 'lead' }, t('home_lead')),
+    section(t('home_state'), pack(app), service(app), troubles(app)),
+    section(t('try_it'), h('div', { class: 'row' }, h('textarea', { rows: 3, placeholder: t('try_here'), 'aria-label': t('try_it'), 'data-id': 'try', spellcheck: 'false' }))),
+    section(t('about'),
+      row({ title: t('app_language') },
+        choice(t('app_language'), LANGUAGES(), language.startsWith('zh') ? 'zh-CN' : language, (v) => app.set({ app_language: v || null }))),
+      row({ title: t('version_line', app.system.build, app.state.version) }),
+      app.system.diag && row({ title: t('diagnosis'), summary: t('diagnosis_about') },
+        button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' }))),
+  ];
+}

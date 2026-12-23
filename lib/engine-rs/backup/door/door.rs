@@ -28,7 +28,7 @@ macro_rules! mirrors {
 }
 
 mirrors! {
-    BackupPlatform of Platform { Android, Ios, Ohos }
+    BackupPlatform of Platform { Android, Ios, Ohos, Windows, Mac, Linux }
     BackupKind of ItemKind {
         Settings, InputMethods, Learning, EnglishBlocked, CustomPhrase, CommonWords, RareChars, VoiceWriting, AuxCode,
         QuickPhrase, QuickPhraseState, Dictionary, FcitxConfig, Theme, Layout, Favorites, Android,

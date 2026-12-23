@@ -201,7 +201,6 @@ impl Checker {
 
     /// The same of a pack already open, as one lying in an app's package.
     pub fn installed_in(&self, source: &crate::DataSource) -> Result<Manifest, Refusal> {
-        use std::os::unix::fs::FileExt;
         let unreadable = |e: io::Error| Refusal::Unreadable(e.to_string());
         let entry = |name: &str, max: usize| -> Result<Vec<u8>, Refusal> {
             let (file, r) = source.open_region(name).map_err(|e| match e.kind() {
@@ -215,7 +214,7 @@ impl Checker {
                 return Err(Refusal::NotAPack(format!("{name} too large")));
             }
             let mut out = vec![0u8; r.length as usize];
-            file.read_exact_at(&mut out, r.offset).map_err(unreadable)?;
+            crate::source::read_exact_at(&file, &mut out, r.offset).map_err(unreadable)?;
             Ok(out)
         };
         let bytes = entry(manifest::NAME, manifest::MAX_BYTES)?;
@@ -817,7 +816,7 @@ impl Shelf {
             File::create(&installing).map_err(io)?;
             #[cfg(test)]
             BEFORE_RENAME.with_borrow(|hook| hook.as_ref().map(|h| h(&generation)));
-            fs::rename(&staging, &generation).map_err(io)?;
+            youmo_os_file::rename(&staging, &generation).map_err(io)?;
             // only now ours: a failed rename leaves whatever took the name, maybe the pack in use
             unused = Some(generation.clone());
             // or a power cut could leave `current` naming a generation whose rename was lost
@@ -825,7 +824,7 @@ impl Shelf {
             let pointer = dir.join(format!("{CURRENT}.tmp"));
             write_synced(&pointer, generation.file_name().unwrap_or_default().as_encoded_bytes()).map_err(io)?;
             // the one step that changes which pack is used
-            fs::rename(&pointer, dir.join(CURRENT)).map_err(io)?;
+            youmo_os_file::rename(&pointer, dir.join(CURRENT)).map_err(io)?;
             unused = None;
             sync_directory(&dir);
             // not marked verified: read through at the next start; the old generation kept till [sweep]

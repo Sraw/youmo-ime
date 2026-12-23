@@ -278,6 +278,17 @@ impl<'d> Engines<'d> {
         }
     }
 
+    /// [Keyboard::would_take] of [im]'s session, what it has typed counted where the panel shows something else. Asked
+    /// before the key is pressed; a session not made takes nothing.
+    pub fn would_take(&self, im: &str, event: i32, arg: i32) -> bool {
+        let name = self.pair(im).map_or(im, |p| p.session_of(im));
+        let Some(s) = self.desk.sessions.get(name) else { return false };
+        match self.desk.keyboards.get(name) {
+            Some(k) => k.would_take(s.as_ref(), event, arg),
+            None => Keyboard::new(im::keyed(name)).would_take(s.as_ref(), event, arg),
+        }
+    }
+
     /// `pairs.shownSession`: a pair's keyed session where it took the last key.
     pub fn shown_session(&self, im: &str) -> String {
         self.pair(im).map_or(im, |p| p.session_of(im)).to_string()

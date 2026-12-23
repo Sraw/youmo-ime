@@ -14,7 +14,7 @@ first start moves them). Build the APK and pack before.
 | Gate | Command | What |
 |---|---|---|
 | 2 | `python3 uat/gates/gates.py upgrade <new.apk> [--old <dir>]` | paused: not run at a release (below) |
-| 3 | `python3 uat/gates/gates.py backups <new.apk> [--old <dir>]` | the new build's 备份全部 handed round iOS and HarmonyOS, both ways, and restored where it came from and on a clean install; a new iPhone's empty one restored; each fixture's `backup.zip` restored into the new build |
+| 3 | `python3 uat/gates/gates.py backups <new.apk> [--old <dir>]` | the new build's 备份全部 handed round iOS and HarmonyOS, both ways, and to Windows, and restored where it came from and on a clean install; a new iPhone's empty one restored; each fixture's `backup.zip` restored into the new build |
 
 Gate 2 upgrades each `uat/fixtures/upgrade` fixture (v0.3.0–v0.4.0) in place, a path this build no longer
 supports (0.4 and before upgrade to 0.6.2 first), so it is paused till there are 0.5.x fixtures
@@ -27,7 +27,8 @@ supports (0.4 and before upgrade to 0.6.2 first), so it is paused till there are
 Gate 3's other platforms are `youmo-backup again` (lib/engine-rs/backup, built by `cargo`, on the PATH), not their apps:
 their backup pages (PR-90, PR-95) have no device automation here. What it holds to each other is Android's own export and
 restore, and each backup's `youmo-backup dump`, settings, learned words with their counts and files; a hop may lose only
-the settings the settings schema does not give its platform. A released build does not read this one's
+the settings the settings schema does not give its platform (Windows keeps them for the phone, but for the size of its window where
+that was never changed). A released build does not read this one's
 backups (0.7.2 on writes `.youmobackup`): PR-85, by hand.
 
 The checks (`phase.py check`), the same after every upgrade and restore: the fixtures' settings

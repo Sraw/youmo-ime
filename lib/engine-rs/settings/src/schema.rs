@@ -117,7 +117,14 @@ pub const FACTS: &[(&str, &str)] = &[
 pub const ANDROID: &str = "android";
 pub const IOS: &str = "ios";
 pub const OHOS: &str = "ohos";
-pub const EVERY: &[&str] = &[ANDROID, IOS, OHOS];
+pub const WINDOWS: &str = "windows";
+pub const MACOS: &str = "macos";
+pub const LINUX: &str = "linux";
+/// Those with a keyboard of their own and a candidate window.
+pub const COMPUTERS: &[&str] = &[WINDOWS, MACOS, LINUX];
+/// Where the keyboard is on the screen.
+pub const TOUCH: &[&str] = &[ANDROID, IOS, OHOS];
+pub const EVERY: &[&str] = &[ANDROID, IOS, OHOS, WINDOWS, MACOS, LINUX];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettingDef {
@@ -146,6 +153,11 @@ pub struct SettingDef {
 }
 
 impl SettingDef {
+    /// Whether `platform` has it; a desktop keeps one it has not for the phones its backups go back to.
+    pub fn on(&self, platform: &str) -> bool {
+        self.platforms.contains(&platform)
+    }
+
     /// Whether a backup's settings.json has it.
     pub fn carried(&self) -> bool {
         !self.local && self.store != Store::Row

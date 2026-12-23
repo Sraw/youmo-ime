@@ -177,6 +177,8 @@ pub struct Compiler {
     counts: Vec<i32>,
     unread: i32,
     dest: PathBuf,
+    /// Puts the written file in its place; Windows' retries while a scanner holds it.
+    pub rename: fn(&Path, &Path) -> io::Result<()>,
     work: Option<Arc<WorkDir>>,
     budget: Budget,
 }
@@ -198,6 +200,7 @@ impl Compiler {
             lines: 0,
             unread: 0,
             dest: PathBuf::new(),
+            rename: |from, to| std::fs::rename(from, to),
             work: work.map(Arc::new),
             budget,
         }
@@ -254,7 +257,7 @@ impl Compiler {
         in_base: &dyn Fn(&[u16], &[i32]) -> bool,
         went: &mut dyn FnMut(f32) -> bool,
     ) -> Result<Made> {
-        let dest = self.dest.clone();
+        let (dest, rename) = (self.dest.clone(), self.rename);
         let mut temp = dest.clone().into_os_string();
         temp.push(".tmp");
         let temp = PathBuf::from(temp);
@@ -265,7 +268,7 @@ impl Compiler {
                 return Err(CompileError(CANCELLED.into()));
             }
             drop(file);
-            std::fs::rename(&temp, &dest)?;
+            rename(&temp, &dest)?;
             Ok(made)
         });
         if made.is_err() {

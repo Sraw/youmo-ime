@@ -2,6 +2,7 @@
 
 use crate::source::{CENTRAL, END, LOCAL};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// A zip of [files] as the pack's build writes one: every entry STORED, an extra field in the local headers.
 pub fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
@@ -44,8 +45,11 @@ pub fn stored_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
     out
 }
 
+/// An empty folder, another each time: two tests may well ask by one name.
 pub fn scratch(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("youmo-pack-{name}-{}", std::process::id()));
+    static MADE: AtomicU32 = AtomicU32::new(0);
+    let n = MADE.fetch_add(1, Ordering::Relaxed);
+    let d = std::env::temp_dir().join(format!("youmo-pack-{name}-{}-{n}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
     d

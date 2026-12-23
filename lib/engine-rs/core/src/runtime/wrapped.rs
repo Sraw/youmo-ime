@@ -22,6 +22,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).reads(c)
     }
 
+    fn starts(&self, c: u16) -> bool {
+        (**self).starts(c)
+    }
+
     fn ends_input(&self, c: u16) -> bool {
         (**self).ends_input(c)
     }

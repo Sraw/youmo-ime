@@ -9,7 +9,7 @@ use crate::items::{
 };
 use crate::limits::{LEARNING, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
-use crate::paths::{ID_BYTES, Names, to_id, to_nfc, valid_id};
+use crate::paths::{ID_BYTES, Names, place, to_id, to_nfc, valid_id};
 use crate::slot::committed;
 use crate::zip::{Entry, Source, write};
 use crate::{BackupError, KNOWN_V, Refusal};
@@ -141,7 +141,7 @@ impl Writer {
             if let Source::File(p) = &source
                 && !matches!(kind, ItemKind::Theme | ItemKind::Android)
             {
-                self.places.add(&to_nfc(&p.to_string_lossy()));
+                self.places.add(&to_nfc(&place(p)));
                 self.shared.insert(p.clone());
             }
             match self.names.take(&name) {
@@ -389,8 +389,10 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     let json = data::settings_json(&values).into_bytes();
     w.bytes(ItemKind::Settings, "settings.json", Some(values.len() as u64), json)?;
-    let ims = InputMethods::read(own.input_methods_json.as_bytes())
+    let mut ims = InputMethods::read(own.input_methods_json.as_bytes())
         .map_err(|_| BackupError::Invalid("the input methods".into()))?;
+    // a restore's alone
+    ims.hints_off = false;
     w.bytes(ItemKind::InputMethods, "input-methods.json", Some(ims.enabled.len() as u64), ims.json().into_bytes())?;
     let (json, n, all) = data::favorites_json(own.favorites);
     if n > 0 {
@@ -410,7 +412,7 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
             files.push((format!("{name}/"), Source::Dir));
         } else if !w.shared.contains(&at) {
             let name = to_nfc(&name);
-            let free = roots.android(&name).is_none_or(|(r, rel)| w.places.add(&r.path.join(rel).to_string_lossy()));
+            let free = roots.android(&name).is_none_or(|(r, rel)| w.places.add(&place(&r.path.join(rel))));
             if free {
                 files.push((name, Source::File(at)));
             } else {
@@ -469,7 +471,7 @@ pub fn export(roots: &Roots, caps: &Caps, own: Own, out: &Path) -> Result<Summar
     part.push(".part");
     let part = Part(PathBuf::from(part));
     let summary = whole(roots).and_then(|()| collect(roots, caps, own)).and_then(|c| write_out(roots, c, &part.0))?;
-    fs::rename(&part.0, out)?;
+    youmo_os_file::rename(&part.0, out)?;
     Ok(summary)
 }
 

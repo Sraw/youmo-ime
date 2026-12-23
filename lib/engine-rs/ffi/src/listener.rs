@@ -9,7 +9,8 @@ use youmo_engine::learn::clock::LearnClock;
 
 /// A file as `AppData` opens it: a descriptor the engine owns from here (a pack's file at 0, the APK's asset at its
 /// offset), or why there is none.
-#[derive(Debug, uniffi::Enum)]
+#[derive(Debug)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum Opened {
     Region {
         fd: i32,
@@ -27,7 +28,8 @@ pub enum Opened {
 }
 
 /// What went wrong with the user's data (`userDataFailed`'s cases).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Enum))]
 pub enum ErrorKind {
     /// `RecordStore.KeptAside`: an unreadable record set aside.
     KeptAside,
@@ -41,13 +43,14 @@ pub enum ErrorKind {
 }
 
 /// The address bar's learning, carried by backups as is.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "binding", derive(uniffi::Record))]
 pub struct AddressData {
     pub counts: Utf16,
     pub addresses: Utf16,
 }
 
-#[uniffi::export(with_foreign)]
+#[cfg_attr(feature = "binding", uniffi::export(with_foreign))]
 pub trait EngineListener: Send + Sync {
     /// A data file by its name in the text pack (`engine/pinyin.data`), an APK asset's path, or an absolute path.
     fn open(&self, path: String) -> Opened;

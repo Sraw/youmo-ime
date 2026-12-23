@@ -482,7 +482,15 @@ fn a_sweep_clears_what_a_first_import_cut_short_left() {
     s.sweep();
     assert_eq!(in_folder(&root).len(), 1, "may still be going on");
     let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
-    std::fs::File::open(&staged).unwrap().set_modified(old).unwrap();
+    let mut dir = std::fs::File::options();
+    dir.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // FILE_WRITE_ATTRIBUTES, and FILE_FLAG_BACKUP_SEMANTICS as it is a directory
+        dir.access_mode(0x100).custom_flags(0x0200_0000);
+    }
+    dir.open(&staged).unwrap().set_modified(old).unwrap();
     s.sweep();
     assert!(in_folder(&root).is_empty(), "{:?}", in_folder(&root));
     let _ = std::fs::remove_dir_all(&root);

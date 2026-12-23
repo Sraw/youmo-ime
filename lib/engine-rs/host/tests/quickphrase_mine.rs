@@ -317,3 +317,40 @@ fn typing_case_aside_finds_mine() {
     r.press(KeySyms::SPACE);
     assert_eq!(v(&[&addr().content]), r.as_is);
 }
+
+#[test]
+fn the_open_list_is_turned_through_its_folders_and_round() {
+    let of = |key: &str, folder: &str| E { folder: folder.into(), ..E::new(key, key) };
+    let mine = vec![of("a", "工作"), of("b", ""), of("c", "聊天"), of("d", "工作")];
+    let mut r = rig_of(&book_of(mine.clone()));
+    r.turn_folder(true);
+    assert!(r.list().is_none(), "not open");
+    open(&mut r);
+    let mut seen = Vec::new();
+    for _ in 0..4 {
+        r.turn_folder(true);
+        seen.push((r.quick_phrase.list_folder(&r.ic), r.page().join(" ")));
+    }
+    let some = |f: &str| Some(f.to_owned());
+    let all = (None, "a b c d + Add".to_owned());
+    let work = (some("工作"), "a d + Add".to_owned());
+    assert_eq!(seen, [(some(""), "b + Add".into()), work.clone(), (some("聊天"), "c + Add".into()), all.clone()]);
+    r.turn_folder(false);
+    r.turn_folder(false);
+    assert_eq!((r.quick_phrase.list_folder(&r.ic), r.page().join(" ")), work);
+    // a key finds in all of them, and its arrows are its own
+    send(&mut r, 'c' as i32);
+    r.turn_folder(true);
+    assert_eq!(r.page(), ["c"]);
+    r.press(KeySyms::ESCAPE);
+    open(&mut r);
+    assert_eq!((r.quick_phrase.list_folder(&r.ic), r.page().join(" ")), all, "opened anew on all");
+    r.turn_folder(true);
+    r.reload(book_of(vec![mine[0].clone(), mine[2].clone()]));
+    r.refresh();
+    assert_eq!((r.quick_phrase.list_folder(&r.ic), r.page().join(" ")), (None, "a c + Add".into()), "its last is gone");
+    r.turn_folder(true);
+    r.press(temp_keys::NEXT_CANDIDATE.sym);
+    r.press(KeySyms::SPACE);
+    assert_eq!(r.as_is, ["a"]);
+}

@@ -1,7 +1,7 @@
 //! The table itself: the settings whose rows are enabled or shown by a condition and those the conditions read; the
 //! others are in `plain` and `engine`.
 
-use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TextRule, Value};
+use crate::schema::{Check, Cond, EVERY, Kind, SettingDef, Store, TOUCH, TextRule, Value};
 
 const FEEDBACK: &[&str] = &["FollowingSystem", "Enabled", "Disabled"];
 const NOT_IOS: &[&str] = &["android", "ohos"];
@@ -27,7 +27,7 @@ fn def(
         via: "",
         renamed_from: &[],
         local: false,
-        platforms: EVERY,
+        platforms: TOUCH,
     }
 }
 
@@ -74,7 +74,35 @@ pub(crate) fn all() -> Vec<SettingDef> {
     let mut all = conditioned();
     all.extend(crate::plain::all());
     all.extend(crate::engine::all());
+    for d in all.iter_mut().filter(|d| on_desktop(d)) {
+        d.platforms = EVERY;
+    }
     all
+}
+
+// what does something with the keys of a computer and a window of candidates
+fn on_desktop(d: &SettingDef) -> bool {
+    const APP: [&str; 10] = [
+        "learning.use_habits",
+        "learning.auto_backup",
+        "app_language",
+        "hardware_switch_shortcuts",
+        "candidates_window_orientation",
+        "candidates_window_font_size",
+        "follow_system_dark_mode",
+        "light_mode_theme",
+        "dark_mode_theme",
+        "normal_mode_theme",
+    ];
+    // a computer's English suggests too, but never puts in a space of its own
+    const SCREENS: [&str; 5] = ["StrokeSingles", "StrokeMode", "ToneMode", "EnglishAutoSpace", "ShuangpinKeysShown"];
+    match d.store {
+        Store::Engine => {
+            let screens = SCREENS.contains(&d.key) || d.key.ends_with("/KeyLabels");
+            !screens && !d.key.starts_with("Stroke/")
+        }
+        _ => APP.contains(&d.key),
+    }
 }
 
 fn conditioned() -> Vec<SettingDef> {
