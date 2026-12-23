@@ -1,0 +1,19 @@
+[package]
+name = "youmo-engine-mac"
+description = "What the macOS input method decides in Rust, exported through UniFFI for its Swift shell"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# libyoumo_mac.a is linked into the app; the cdylib is for UniFFI's Swift generator
+name = "youmo_mac"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[dependencies]
+uniffi = "0.33"
+
+[lints]
+workspace = true

@@ -605,6 +605,13 @@ per line.
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:
   `panel_layout` gives the shared layout a slot for its view.
+- `ffi-mac` (`youmo-engine-mac`, `libyoumo_mac.a`): what the macOS input method (`mac/`, not yet on the engine) decides,
+  exported to Swift by UniFFI, every door of values in and values out. `keys`: an event as fcitx's keysym and states, with
+  Windows' virtual key beside it, by which every computer keeps its shortcuts: a letter or mark by what the layout has on
+  the key, a digit by the key's place; a Shift is down or up by its own device bit. `field`: a password by the program and
+  by who has secure input on. `fields`: which field is typed in, by its program and name, as macOS may drop and remake a
+  controller, or end and begin a session, at every key; a field let go is left after 150 ms or once another is typed in.
+  `place`: the caret's line from points to px of its screen and the window's corner back, a caret on no screen not believed.
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin
   keyboards send, for the platforms past Android; `parity/keys/letter-board.tsv` holds each press, and the app's
   `LetterBoardParityTest` holds Android's keyboards to the same file. HarmonyOS asks it through `ffi-ohos`'s `boards`.
