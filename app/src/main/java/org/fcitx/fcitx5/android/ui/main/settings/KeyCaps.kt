@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
@@ -271,6 +272,7 @@ object KeyCaps {
     private const val TAG_SP = 9f
 
     /** One line, smaller where the key is narrower than it. */
+    @SuppressLint("AppCompatCustomView")
     private class KeyTag(ctx: Context, tag: String) : TextView(ctx) {
         private val most: Float
 
