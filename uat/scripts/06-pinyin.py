@@ -1471,3 +1471,49 @@ case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点
 case("PY-424", needs="jvm:core pinyin_typing::marked 的 one_backspace_takes_back_the_character_and_the_next_its_reading")(lambda d: None)
 case("PY-427", needs="jvm:core pinyin_typing::marked 的 a_change_after_a_piece_picked_leaves_what_was_chosen_under_it")(lambda d: None)
 case("PY-425", needs="jvm:core pinyin_typing::marked 的 what_is_chosen_or_taken_already_costs_no_backspace_again")(lambda d: None)
+
+
+def _hm_words(d, n):
+    """the code row's (left, top, right, bottom) and the [n] stretches of letters drawn in it, (left, right) each: px"""
+    node = d._node("preedit")
+    check(node, "没有编码行")
+    row = [int(v) for v in re.findall(r"-?\d+", node["bounds"])[:4]]
+    im = script("19-motion-notices")._hm_screen(d).convert("L").crop(row)
+    ink = [x for x in range(im.width) if im.crop((x, im.height // 4, x + 1, im.height * 3 // 4)).getextrema()[0] < 110]
+    gaps = sorted(sorted(zip(ink, ink[1:]), key=lambda g: g[0] - g[1])[:n - 1])
+    ends = [ink[0]] + [x for g in gaps for x in g] + [ink[-1]]
+    return row, [(row[0] + a, row[0] + b) for a, b in zip(ends[::2], ends[1::2])]
+
+
+@case("PY-429", base="B0-九键", mutates="learn", platforms="harmony", needs="harmony:画的编码行", covers="PY-420", visual=True)
+def py429(d):
+    for base, keys in (("B0-九键", "6442662"), ("B0", "nihaoma")):
+        if base == "B0":
+            d.reach("B0", "text")
+        for i, syllable in enumerate(("ni", "hao", "ma")):
+            d.step(f"{base} 小行第一下点 {syllable}")
+            for c in keys:
+                d.press(c)
+            time.sleep(1)
+            small, words = _hm_words(d, 3)
+            vp = (small[3] - small[1]) / 24
+            d._click(sum(words[i]) // 2, (small[1] + small[3]) // 2)
+            time.sleep(1)
+            check(_alone(d.cands()) and "|" in d.preedit(), f"{d.preedit()}：{d.cands()[:4]}")
+            grown, words = _hm_words(d, 3)
+            check(grown[3] - grown[1] > small[3] - small[1], f"编码行没有放大：{small} → {grown}")
+            node = d._node("code-syllable-mark")
+            check(node, f"没有标出 {syllable}")
+            mark = [int(v) for v in re.findall(r"-?\d+", node["bounds"])]
+            check(abs(mark[0] - words[i][0]) <= 2.5 * vp and abs(mark[2] - words[i][1]) <= 2.5 * vp,
+                  f"底色 {mark[0]}–{mark[2]}，{syllable} 画在 {words[i][0]}–{words[i][1]}")
+            d.shot("kb", f"{base}：小行第一下点 {syllable}，底色正在它下面")
+            one = first([d.cands()[1]])
+            d.pick(d.cands()[1])
+            time.sleep(0.5)
+            check(one in d.preedit() and not d._node("code-syllable-mark"), f"选「{one}」后 {d.preedit()}，底色还在")
+            d.shot("kb", f"{base}：选「{one}」后行缩回，没有底色")
+            d.space()
+            t = d.field_text()
+            check(len(t) == 3 and t[i] == one, f"选「{one}」后上屏「{t}」")
+            d.clear()
