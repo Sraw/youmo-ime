@@ -60,14 +60,19 @@ export default function codeRowTest() {
     });
 
     // @Uat("PY-355")
-    it('a_finger_held_is_not_read_till_the_grown_row_is_laid_out', 0, () => {
+    it('a_finger_held_is_read_once_the_grown_row_is_laid_out', 0, () => {
       const row = new CodeRow();
       const line = lineOf(row, 'ni hao ma');
       lay(row, line, 300);
       const seen: string[] = [`${row.settled()} ${row.touch(line, 59).edge}`];
       // the small row's width and the enlarged letters: the end, wherever the finger is
       seen.push(`${row.settled()} ${row.edgeAt(line, 59)}`);
-      lay(row, line, 300);
+      expect(row.moved(80)).assertFalse();
+      expect(row.moved(59)).assertFalse();
+      expect(row.laid(9 * 16 + 56)).assertEqual(59);
+      expect(row.laid(9 * 16 + 56)).assertUndefined();
+      expect(row.moved(80)).assertTrue();
+      expect(row.laid(9 * 16 + 56)).assertUndefined();
       seen.push(`${row.settled()} ${row.edgeAt(line, 59)}`);
       row.grown = false;
       seen.push(`${row.settled()}`);

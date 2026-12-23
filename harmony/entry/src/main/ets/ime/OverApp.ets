@@ -261,7 +261,10 @@ export struct OverApp {
         .width(fills ? '100%' : undefined)
         .height('100%')
         .onAreaChange((_old: Area, now: Area) => {
-          this.row.laid(now.width as number);
+          const x = this.row.laid(now.width as number);
+          if (x !== undefined && this.holding) {
+            this.heldTo(x, this.row.edgeAt(this.line(), x));
+          }
         })
         .overlay(this.syllablesRead(), { align: Alignment.TopStart })
         .onTouch((e: TouchEvent) => this.touch(e))
@@ -479,8 +482,7 @@ export struct OverApp {
       }, HOLD_MS);
     } else if (e.type === TouchType.Move) {
       if (this.holding) {
-        // by the enlarged letters in the small row's width the finger would be past the end
-        if (this.row.settled()) {
+        if (this.row.moved(x)) {
           this.heldTo(x, this.row.edgeAt(this.line(), x));
         }
       } else if (this.holdTimer >= 0 && Math.abs(x - this.downX) > SLOP) {

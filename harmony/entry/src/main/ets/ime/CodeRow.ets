@@ -31,10 +31,22 @@ export class CodeRow {
   // the size that width is of
   @Trace private laidGrown: boolean = false;
 
-  /** The row laid out, [width] vp wide. */
-  laid(width: number): void {
+  // where a finger held moved to with the row not yet laid out
+  private owed: number | undefined = undefined;
+
+  /** The row laid out, [width] vp wide: where the finger held is to be read now, if it moved meanwhile. */
+  laid(width: number): number | undefined {
     this.width = width;
     this.laidGrown = this.grown;
+    const x = this.owed;
+    this.owed = undefined;
+    return x;
+  }
+
+  /** A finger held moved to [x]: whether it can be read now, else once the row is laid out, as it may move no more. */
+  moved(x: number): boolean {
+    this.owed = this.settled() ? undefined : x;
+    return this.settled();
   }
 
   /** Whether the row is laid out at its size of now: grown or back since, its letters are not yet where [width] has them. */
@@ -62,6 +74,7 @@ export class CodeRow {
     // before it grows: the finger is on the row as it was laid out
     const at = this.at(line, x);
     this.grown = true;
+    this.owed = undefined;
     return at;
   }
 
