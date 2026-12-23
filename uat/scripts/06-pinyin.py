@@ -154,8 +154,11 @@ def py153(d):
     told = import_grouped(d, "uat-k17-1.0", "UAT 17 键")
     held = [t for t in told if "是 18 键的键" in t]
     check(not held, f"确认框提醒了 App 的键：{held}")
-    check(d.wait_text("现在就用在 拼音 上吗？", timeout=6, where="all"), f"没只问拼音：{d.screen().texts('all')[:10]}")
-    d.tap_text("用", where="all", scroll=False, after=2.0)
+    check(d.wait_text("现在就用在", timeout=6, where="all", contains=True), f"没问用在哪：{d.screen().texts('all')[:10]}")
+    check(d.screen().find(text="双拼", where="all"), "「现在就用在」里没有双拼")
+    check(not d.screen().find(text="英文", where="all"), "「现在就用在」里有英文")
+    d.tap_text("拼音", where="all", scroll=False, after=0.5)
+    d.tap_text("确定", where="all", scroll=False, after=2.0)
     d.open_page("text")
     k = d.keys(refresh=True)
     check("hjk" in k and "jk" not in k and "h" not in k, f"键盘上不是 17 键（有 HJK，没有 H、JK）：{sorted(k)}")

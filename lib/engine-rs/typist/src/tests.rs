@@ -1233,6 +1233,7 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         ("sp:Ziranma", "shuangpin", "Ziranma"),
         (&format!("spk:Xiaohe:{g18}"), "shuangpin_keys18", "Xiaohe"),
         (&format!("spk:Xiaohe:{g14}"), "shuangpin_keys14", "Xiaohe"),
+        ("spk:Xiaohe:abcdef,ghijkl", "shuangpin_keys_own", "Xiaohe"),
         ("t9:abc", "nine_keys", ""),
         ("t9m:abc", "nine_keys", ""),
         (&format!("qk:{g18}"), "keys18", ""),

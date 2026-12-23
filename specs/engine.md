@@ -924,7 +924,7 @@ setting either: it reads the codes.
   `abc,def,ghi,jkl;,mno,pqrs,tuv,wxyz`, codes U+F8F4 + (digit − 2), always the standard letters.
   Neither is normalized and neither has a separator; `;` (微软's ing) is on L's key.
   `NineKeyLetters.ofCode(c)` names the grouped keyboard a code is of (G14, G18, NINE_SP; null for
-  the nine keys' digits). `InputMethodCatalog.readsCode(im, c)`: pinyin reads G14's, `PINYIN_NINE` and `PINYIN_18`; 双拼 G18's, NINE_SP's and `SHUANGPIN_14`;
+  the nine keys' digits). `InputMethodCatalog.readsCode(im, c)`: pinyin reads G14's, `PINYIN_NINE` and `PINYIN_18`; 双拼 G18's, NINE_SP's, `SHUANGPIN_14` and `SHUANGPIN_OWN`;
   `KeyRouter` swallows any other code an input method gets (the old keyboard still on screen just
   after a switch), so a code is never read as another keyboard's group.
 - **Sessions.** `InputMethodCatalog.SHUANGPIN_KEYS18`, `SHUANGPIN_KEYS14` (`engine-shuangpin#keys14`, the 14 keys'
@@ -1049,7 +1049,7 @@ setting either: it reads the codes.
   read a place along it: a stacked key's tap is sent with where down it fell, a slip onto one placed down it,
   `Near.stacked`, `T9Segmenter.placeOn`).
   A group is its letters in their order: `wq` is not the 14 keys' `qw` (a tap's place goes against the first letter on
-  the left), a grouping with it one of its own, pinyin's alone (docs/settings.md); any other gets
+  the left), a grouping with it one of its own (docs/settings.md); any other gets
   codes `NineKeyLetters.CUSTOM_BLOCK` (U+F840 + its key's index, freed by `Action.Syllable.IDS` 98 → 97,
   so `Keyboard.SYLLABLES` ends at U+F83F): a stable encoding, kept in its `qk:<tag>` record (and backups),
   never to move; the record filed under its `tag()` (the keys' letters, commas between;
@@ -1075,7 +1075,18 @@ setting either: it reads the codes.
   abbreviations, `spell = true`, its letters `inUse` as it is made; learned under
   `qk:<tag>`. Settings naming no keyboard (none, or groups `problem` refuses):
   `Engines` swallows those codes, what is shown left as it is (no `picked` carried), never typed as characters. The learning
-  report and the learned list show a grouped kind's keys by `Kinds.keysOf` (`qk:` `filedAs`, `spk:` `grouped`).
+  report and the learned list show a grouped kind's keys by `Kinds.keysOf` (`filedAs`; a `spk:` tag of the nine keys' groups first by the
+  codes of those, `learning_ops::shown_keys`).
+  双拼 types them by `SHUANGPIN_KEYS_OWN` (`engine-shuangpin#keysOwn`), on codes of its own, `Keyboard.SHUANGPIN_OWN`
+  (U+F04E0 on, by the key's index), read as `CUSTOM_BLOCK`'s (`keyedChar`): a key sent just before a switch is never the
+  other input method's. No tap carries a place, as on 双拼's 18 and 14 keys. A scheme fits where every key it types, a–z and
+  微软's `;`, is on the layout and no fewer than 8 keys have letters, the nine-key pad's (`NineKeyLetters.types_shuangpin`): the
+  first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`, 63.4 / 51.1 / 32.1 % on
+  18 / 14 / nine keys, 29.0 % on 8 and 17.6 % on 6. An initial spelt by another letter and a zero initial need nothing
+  more; 乱序17 has its own keyboard. `GroupedShuangpinSegmenter` reads a letter on two keys by each of them. Learned under
+  `spk:<scheme>:<tag>`, codes from `CUSTOM_BLOCK` as pinyin's `qk:` rows: a version before 0.8.1 keeps the rows, lists them
+  as 双拼 18 键's with the codes unread, and types on none. Both sessions are dropped where `ownKeys` changes; the glide
+  and 辅助码 are not on them, 拆字's U, a stroke drawn and English words are.
 
 ### 注音 on the nine keys and on 大千
 

@@ -63,6 +63,7 @@ class LearnedItemsFragmentTest {
         assertEquals(R.string.learning_kind_shuangpin_nine, kind(shuangpinKeys("Xiaohe", NineKeyLetters.NINE_SP.tag())))
         assertEquals(R.string.learning_kind_keys18, kind(Kinds.keys(NineKeyLetters.G18.tag())))
         assertEquals(R.string.learning_kind_shuangpin_keys14, kind(shuangpinKeys("Ziranma", NineKeyLetters.G14.tag())))
+        assertEquals(R.string.learning_kind_shuangpin_keys_own, kind(shuangpinKeys("Xiaohe", OWN.tag())))
         assertEquals(R.string.learning_kind_strokes, kind(Kinds.table(StrokeKeys.BLOCK_TABLE)))
         assertEquals(R.string.learning_kind_keys_own, kind(Kinds.keys(OWN.tag())))
         assertEquals(R.string.keyboard_zhuyin_nine, kind(Kinds.ZHUYIN_NINE))

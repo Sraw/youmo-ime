@@ -12,7 +12,7 @@ use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 
 use crate::im_keyboards::Layout;
 use crate::multi_tap::MultiTap;
-use crate::scene_groups::{self, Group, Taken};
+use crate::scene_groups::{self, Group, Taken, Typist};
 
 /// English's 连按 where the setting is off (ms).
 pub const ENGLISH_TAP_MS: i64 = 600;
@@ -64,7 +64,8 @@ impl Sent {
 
 fn chaizi_code(kind: Layout, own: bool) -> Option<i32> {
     let session = match kind {
-        Layout::Pinyin14 | Layout::Pinyin18 | Layout::Shuangpin14 | Layout::Shuangpin18 if own => im::PINYIN_KEYS_OWN,
+        Layout::Pinyin14 | Layout::Pinyin18 if own => im::PINYIN_KEYS_OWN,
+        Layout::Shuangpin14 | Layout::Shuangpin18 if own => im::SHUANGPIN_KEYS_OWN,
         Layout::Pinyin14 => im::PINYIN_KEYS,
         Layout::Pinyin18 => im::PINYIN_KEYS18,
         Layout::Shuangpin18 => im::SHUANGPIN_KEYS18,
@@ -150,7 +151,8 @@ impl LetterBoard {
             let groups = drawn.map(|(l, f)| scene_groups::of(l, f)).unwrap_or_default();
             let written: Vec<&str> = groups.iter().map(|g| g.written.as_str()).collect();
             let pinyins = matches!(kind, Layout::Pinyin14 | Layout::Pinyin18);
-            match scene_groups::taken(&groups, built_in, pinyins) {
+            let typist = if pinyins { Typist::Pinyin } else { Typist::Shuangpin { semicolon } };
+            match scene_groups::taken(&groups, built_in, typist) {
                 Taken::BuiltIn => board.letters = NineKeyLetters::custom(&written),
                 Taken::Own(letters) => {
                     board.own = Some(written.iter().map(|w| w.to_string()).collect());
@@ -275,6 +277,7 @@ impl LetterBoard {
         let code = i32::from(c);
         let own = self.own.is_some();
         let wire = match self.kind {
+            Layout::Shuangpin14 | Layout::Shuangpin18 if own => codes::SHUANGPIN_OWN.0 + code - codes::CUSTOM_BLOCK.0,
             _ if own => code,
             Layout::Pinyin18 => codes::PINYIN_18.0 + code - codes::G18_FIRST,
             Layout::Shuangpin14 => codes::SHUANGPIN_14.0 + code - codes::G14_FIRST,

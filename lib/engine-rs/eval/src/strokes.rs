@@ -45,7 +45,7 @@ fn first_chars(samples: &[Sample], scheme: Option<&str>) -> Vec<Sample> {
         let name = scheme.unwrap_or_default();
         let typed = match family(scheme)? {
             Family::Pinyin | Family::NoLatin => one.to_vec(),
-            Family::Keys => on_nine_keys(&one, false, t9_letters(name)),
+            Family::Keys => on_nine_keys(&one, false, t9_letters(name)?),
             Family::Grouped => grouped_scheme(name).map(|(s, keys)| in_shuangpin(&one, s, Some(keys)))?,
             Family::Shuangpin => in_shuangpin(&one, shuangpin(name)?, None),
             Family::Zhuyin => in_zhuyin(&one, zhuyin_keys(name)?, None),

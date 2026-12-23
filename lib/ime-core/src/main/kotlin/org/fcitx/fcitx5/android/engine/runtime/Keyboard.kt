@@ -201,6 +201,11 @@ object Keyboard {
         return ZHUYIN_FULL.first + ZhuyinKeys.SYMBOLS.length + tone - 1
     }
 
+    /** 双拼's keys on a layout's own groups ([shuangpinOwnKey]), separate from pinyin's; read as [NineKeyLetters.CUSTOM_BLOCK]'s ([keyedChar]). */
+    val SHUANGPIN_OWN = 0xF04E0 until 0xF04E0 + NineKeyLetters.CUSTOM_MAX
+
+    fun shuangpinOwnKey(code: Char): Int = SHUANGPIN_OWN.first + groupIndex(NineKeyLetters.CUSTOM_BLOCK, code)
+
     // each with the input method it is a keyboard of, in code order
     private val CHAIZI_KEYBOARDS = listOf(
         InputMethodCatalog.T9 to InputMethodCatalog.PINYIN,
@@ -210,6 +215,7 @@ object Keyboard {
         InputMethodCatalog.SHUANGPIN_KEYS18 to InputMethodCatalog.SHUANGPIN,
         InputMethodCatalog.SHUANGPIN_KEYS14 to InputMethodCatalog.SHUANGPIN,
         InputMethodCatalog.SHUANGPIN_NINE to InputMethodCatalog.SHUANGPIN,
+        InputMethodCatalog.SHUANGPIN_KEYS_OWN to InputMethodCatalog.SHUANGPIN,
     )
 
     /** The keyed sessions a key list's U enters 拆字 on, one [CHAIZI_U] code each. */
@@ -241,7 +247,7 @@ object Keyboard {
     fun chaiziIm(codePoint: Int): String = CHAIZI_KEYBOARDS[codePoint - CHAIZI_U.first].second
 
     /** All keyed keyboards' codes past the BMP, the unused ones between their blocks too: swallowed, never typed. */
-    val KEYED_CODES = PINYIN_NINE.first..CHAIZI_U.last
+    val KEYED_CODES = PINYIN_NINE.first..SHUANGPIN_OWN.last
 
     private fun groupIndex(block: IntRange, code: Char): Int {
         require(code.code in block) { "code ${code.code} of no block $block" }
@@ -253,6 +259,7 @@ object Keyboard {
         in PINYIN_NINE -> '0' + (codePoint - PINYIN_NINE.first)
         in PINYIN_18 -> (NineKeyLetters.G18_BLOCK.first + (codePoint - PINYIN_18.first)).toChar()
         in SHUANGPIN_14 -> (NineKeyLetters.G14_BLOCK.first + (codePoint - SHUANGPIN_14.first)).toChar()
+        in SHUANGPIN_OWN -> (NineKeyLetters.CUSTOM_BLOCK.first + (codePoint - SHUANGPIN_OWN.first)).toChar()
         in ZHUYIN_NINE -> ZhuyinKeys.nineChar(codePoint - ZHUYIN_NINE.first)
         in ZHUYIN_FULL -> ZhuyinKeys.fullChar(codePoint - ZHUYIN_FULL.first)
         in STROKE_KEYS -> StrokeKeys.CHARS[codePoint - STROKE_KEYS.first]

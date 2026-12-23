@@ -13,7 +13,7 @@ object KeyedKeyboards {
     val KEYED = setOf(
         InputMethodCatalog.PINYIN_KEYS, InputMethodCatalog.PINYIN_KEYS18, InputMethodCatalog.PINYIN_KEYS_OWN, InputMethodCatalog.T9,
         InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN,
-        InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_NINE,
+        InputMethodCatalog.SHUANGPIN_KEYS18, InputMethodCatalog.SHUANGPIN_KEYS14, InputMethodCatalog.SHUANGPIN_KEYS_OWN, InputMethodCatalog.SHUANGPIN_NINE,
     )
 
     /** Null for none. */
@@ -33,6 +33,7 @@ object KeyedKeyboards {
     fun shuangpinKeyed(c: Int): String? = when {
         c in Keyboard.CHAIZI_U -> Keyboard.chaiziSession(c).takeUnless { pinyinsChaizi(c) }
         c in Keyboard.SHUANGPIN_14 -> InputMethodCatalog.SHUANGPIN_KEYS14
+        c in Keyboard.SHUANGPIN_OWN -> InputMethodCatalog.SHUANGPIN_KEYS_OWN
         else -> when (NineKeyLetters.ofCode(c)) {
             NineKeyLetters.G18 -> InputMethodCatalog.SHUANGPIN_KEYS18
             NineKeyLetters.NINE_SP -> InputMethodCatalog.SHUANGPIN_NINE

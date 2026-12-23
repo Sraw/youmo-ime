@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.popup.PopupActionListener
+import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -120,10 +121,13 @@ class GroupedKeyboardOwnGroupsTest {
         laidOut(1080, 800)
     }
 
-    private fun grouped(ownGroups: Boolean = true) = GroupedKeyboard(context, TestThemes.PixelDark, ownGroups = ownGroups).wired()
+    private fun grouped() = GroupedKeyboard(context, TestThemes.PixelDark).wired()
+
+    private fun shuangpin14(typist: SceneGroups.Typist = SceneGroups.Typist.SHUANGPIN) =
+        GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key, typist = typist).wired()
 
     private fun pinyin18() =
-        GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, ownGroups = true).wired()
+        GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false).wired()
 
     private fun symOf(action: KeyAction) = (action as KeyAction.SymAction).sym.sym - UNICODE
 
@@ -181,7 +185,7 @@ class GroupedKeyboardOwnGroupsTest {
     fun theSampleLackingALetterIsDrawnAsItIs() {
         k14Text = k17.replace(Regex("<key id=\"r3c2\"[^>]*/>"), "<gap width=\"20\"/>")
         check(k14Text != k17)
-        val grouping = GroupedKeyboard.grouping(context, NineKeyLetters.G14, own = true, log = false)
+        val grouping = GroupedKeyboard.grouping(context, NineKeyLetters.G14, SceneGroups.Typist.PINYIN, log = false)
         assertEquals(written - "m", grouping.own)
         val keyboard = grouped()
         val labels = keyboard.shownKeys().map { it.label }
@@ -198,14 +202,17 @@ class GroupedKeyboardOwnGroupsTest {
         k18Text = twice
         val k14 = grouped()
         val k18 = pinyin18()
-        val shuangpin = grouped(ownGroups = false)
+        val refused = shuangpin14(SceneGroups.Typist.SHUANGPIN_SEMICOLON)
+        val shuangpin = shuangpin14()
         assertNull(EngineState.ownKeys)
         k14.onAttach()
         assertEquals(written, EngineState.ownKeys)
         k18.onAttach()
         assertEquals(writtenTwice, EngineState.ownKeys)
-        shuangpin.onAttach()
+        refused.onAttach()
         assertEquals(writtenTwice, EngineState.ownKeys)
+        shuangpin.onAttach()
+        assertEquals(written, EngineState.ownKeys)
         k14.onAttach()
         assertEquals(written, EngineState.ownKeys)
     }
@@ -301,9 +308,25 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(KeyAction.HostKeyAction("q"), actions[3])
     }
 
-    // 双拼's 14 keys type the built-in groups alone: the sample refused, logged, the app's drawn
+    // 双拼's own codes, so pinyin never reads one still on its way; no place in the key
     @Test
-    fun shuangpinsKeyboardRefusesTheSampleAndDrawsTheBuiltInOne() {
+    @Uat("SP-111")
+    fun shuangpinTypesTheSampleOnCodesOfItsOwn() {
+        val keyboard = shuangpin14()
+        keyboard.onAttach()
+        assertEquals(written, EngineState.ownKeys)
+        keyboard.touch(keyboard.shownKey("PQRS"), 0.75f, 0.25f)
+        keyboard.touch(keyboard.shownKey("BN"), 0.1f, 0.5f)
+        val own = listOf("pq rs", "bn").map { Keyboard.shuangpinOwnKey(codeOf(it)) }
+        assertEquals(own, sent.map(::symOf))
+        assertEquals(listOf("pq rs", "bn").map(::codeOf), own.map(Keyboard::keyedChar))
+        keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
+        assertEquals(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS_OWN), keyboard.chaiziU)
+    }
+
+    // 微软's ; is on none of the sample's keys: refused, logged, the app's drawn
+    @Test
+    fun aSchemesKeyTheSampleLacksRefusesItAndDrawsTheBuiltInOne() {
         val logged = mutableListOf<String>()
         val tree = object : timber.log.Timber.Tree() {
             override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
@@ -312,15 +335,15 @@ class GroupedKeyboardOwnGroupsTest {
         }
         timber.log.Timber.plant(tree)
         try {
-            val keyboard = grouped(ownGroups = false)
+            val keyboard = shuangpin14(SceneGroups.Typist.SHUANGPIN_SEMICOLON)
             val labels = keyboard.shownKeys().map { it.label }
             assertTrue(labels.toString(), "PQRS" !in labels && "BN" in labels)
             keyboard.onAttach()
             assertNull(EngineState.ownKeys)
             val bn = keyboard.shownKey("BN")
             keyboard.touch(bn, 0.75f, 0.5f)
-            assertEquals(listOf<KeyAction>(KeyAction.SymAction(KeySym(UNICODE + Keyboard.tapKey(g14Code('b'), 0.75f)), KeyStates.Virtual)), sent)
-            assertTrue(logged.toString(), logged.single().contains("pinyin's alone"))
+            assertEquals(listOf<KeyAction>(KeyAction.SymAction(KeySym(UNICODE + Keyboard.shuangpin14Key(g14Code('b'))), KeyStates.Virtual)), sent)
+            assertTrue(logged.toString(), logged.single().contains("lack a key"))
         } finally {
             timber.log.Timber.uproot(tree)
         }
@@ -333,7 +356,7 @@ class GroupedKeyboardOwnGroupsTest {
         val qw = Regex("<key [^>]*letters=\"qw\"[^>]*/>").find(app)!!.value
         val er = Regex("<key [^>]*letters=\"er\"[^>]*/>").find(app)!!.value
         k14Text = app.replace(qw, "@@").replace(er, qw.replace("letters=\"qw\"", "letters=\"q w\"")).replace("@@", er)
-        val stacked = GroupedKeyboard.grouping(context, NineKeyLetters.G14, own = true, log = false)
+        val stacked = GroupedKeyboard.grouping(context, NineKeyLetters.G14, SceneGroups.Typist.PINYIN, log = false)
         assertEquals(NineKeyLetters.G14, stacked.letters)
         assertNull(stacked.own)
         assertEquals(listOf("q", "w"), stacked.letters.rowsOf(NineKeyLetters.G14.key('q')))
@@ -354,7 +377,7 @@ class GroupedKeyboardOwnGroupsTest {
         val q = Regex("<key [^>]*letters=\"q\"[^>]*/>").find(k18)!!.value
         val we = Regex("<key [^>]*letters=\"we\"[^>]*/>").find(k18)!!.value
         k18Text = k18.replace(q, "@@").replace(we, q).replace("@@", we)
-        val swapped = GroupedKeyboard.grouping(context, NineKeyLetters.G18, own = false, log = false)
+        val swapped = GroupedKeyboard.grouping(context, NineKeyLetters.G18, SceneGroups.Typist.SHUANGPIN, log = false)
         assertEquals(NineKeyLetters.G18, swapped.letters)
         assertEquals(listOf("we"), swapped.letters.rowsOf(NineKeyLetters.G18.key('w')))
     }

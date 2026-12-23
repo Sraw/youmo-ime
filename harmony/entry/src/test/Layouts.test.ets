@@ -166,7 +166,8 @@ export default function layoutsTest() {
       const g = entry('g', 'grouped');
       const k = new ChosenLayouts(reader);
       k.choose(s, 1, f);
-      expect(`${k.pinyinKeyboard} ${k.shuangpinKeyboard} ${k.ownKeys.join()}`).assertEqual('Keys14 Keys14 ab,c');
+      expect(`${k.pinyinKeyboard} ${k.shuangpinKeyboard} ${k.ownKeys('pinyin').join()}`).assertEqual('Keys14 Keys14 ab,c');
+      expect(k.ownKeys('shuangpin').join()).assertEqual('ab,c');
       expect([k.drawn('Pinyin14', 'pinyin')?.id, k.drawn('Shuangpin14', 'shuangpin')?.id, k.drawn('Text', 'english')?.id,
         k.drawn('ZhuyinNine', 'pinyin')?.id, k.drawn('Text', '')?.id].join()).assertEqual('g,g,,,');
       expect(afterScheme(s, [g]).length).assertEqual(0);

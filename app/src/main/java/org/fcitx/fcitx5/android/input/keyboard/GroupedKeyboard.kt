@@ -37,7 +37,7 @@ import timber.log.Timber
 /**
  * A tap sends its group's code (private use), read by the engine as any of its letters, with where across
  * the key it fell so that side's letter weighs more (讯飞's 你好 for nihao). A layout's own groups (a theme's
- * 17 keys) go on codes of their own; any other grouping is logged and the built-in layout drawn.
+ * 17 keys) go on codes of their own, 双拼's apart from pinyin's and with no place; any other grouping is logged and the built-in layout drawn.
  */
 @SuppressLint("ViewConstructor")
 class GroupedKeyboard private constructor(
@@ -56,9 +56,9 @@ class GroupedKeyboard private constructor(
         letters: NineKeyLetters = NineKeyLetters.G14,
         wire: (Char) -> Int = Char::code,
         semicolon: Boolean = true,
-        ownGroups: Boolean = false,
+        typist: SceneGroups.Typist = SceneGroups.Typist.PINYIN,
         custom: String? = null,
-    ) : this(context, theme, letters, wire, semicolon, grouping(context, letters, ownGroups, custom = custom))
+    ) : this(context, theme, letters, wire, semicolon, grouping(context, letters, typist, custom = custom))
 
     // not the app's own of its id, drawn where the engine refused the pack's (SceneBoard.ownLayout): those
     // keys are the built-in groups'
@@ -70,7 +70,7 @@ class GroupedKeyboard private constructor(
     // (NineKeyLetters.rowsOf, for where a tap falls)
     private val letters: NineKeyLetters get() = if (ownDrawn || drawnLayout === grouping.layout) grouping.letters else builtInLetters
 
-    private val wire: (Char) -> Int get() = if (ownDrawn) Char::code else builtInWire
+    private val wire: (Char) -> Int get() = if (ownDrawn) grouping.ownWire else builtInWire
 
     private fun semicolonOn(layout: SceneLayout?): Boolean = builtInSemicolon || ownOn(layout)
 
@@ -89,15 +89,15 @@ class GroupedKeyboard private constructor(
 
         const val NameShuangpin14 = "GroupedShuangpin14"
 
-        internal class Grouping(val letters: NineKeyLetters, val own: List<String>?, val layout: SceneLayout?)
+        internal class Grouping(val letters: NineKeyLetters, val own: List<String>?, val layout: SceneLayout?, val ownWire: (Char) -> Int = Char::code)
 
-        internal fun grouping(context: Context, builtIn: NineKeyLetters, own: Boolean, log: Boolean = true, custom: String? = null): Grouping {
+        internal fun grouping(context: Context, builtIn: NineKeyLetters, typist: SceneGroups.Typist, log: Boolean = true, custom: String? = null): Grouping {
             val id = layoutOf(builtIn)
             val shown = custom?.let { customLayout(context, it) } ?: SceneLayouts.of(context, id) ?: return Grouping(builtIn, null, null)
             val groups = RustSceneGroups(shown.layout, shown.fragments)
-            return when (val taken = groups.taken(builtIn, own)) {
+            return when (val taken = groups.taken(builtIn, typist)) {
                 SceneGroups.Taken.BuiltIn -> Grouping(NineKeyLetters.custom(groups.written), null, shown)
-                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown)
+                is SceneGroups.Taken.Own -> Grouping(taken.letters, taken.written, shown, if (typist == SceneGroups.Typist.PINYIN) Char::code else Keyboard::shuangpinOwnKey)
                 is SceneGroups.Taken.Refused -> {
                     // a settings page asks on each refresh ([KeyboardLabels]): only the keyboard made logs it
                     if (log) Timber.e("scene layout %s: %s", id, taken.why)
@@ -207,7 +207,7 @@ class GroupedKeyboard private constructor(
 
     // any key's code names the session the keys go to
     internal val chaiziU: Int? get() =
-        Keyboard.chaiziU(keysIm, if (ownDrawn) grouping.letters.codes.first().code else builtInWire(builtInLetters.codes.first()))
+        Keyboard.chaiziU(keysIm, if (ownDrawn) grouping.ownWire(grouping.letters.codes.first()) else builtInWire(builtInLetters.codes.first()))
 
     override fun pressed(key: KeyRef, clickAt: Float, clickDown: Float, action: KeyAction): KeyAction = tapped(action, clickAt, letters, leaning, clickDown)
 

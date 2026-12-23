@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +17,7 @@ class KeyedKeyboardsTest {
     fun theKeyedBlocksAndStrokesZeroDoNotOverlap() {
         // a block grown into the next (a ninth 笔画 key onto its 0) would read the other's codes as its own
         val blocks = with(Keyboard) {
-            listOf(PINYIN_NINE, PINYIN_18, SHUANGPIN_14, ZHUYIN_NINE, ZHUYIN_FULL, STROKE_KEYS, STROKE_ZERO..STROKE_ZERO, CHAIZI_U)
+            listOf(PINYIN_NINE, PINYIN_18, SHUANGPIN_14, ZHUYIN_NINE, ZHUYIN_FULL, STROKE_KEYS, STROKE_ZERO..STROKE_ZERO, CHAIZI_U, SHUANGPIN_OWN)
         }
         for ((i, a) in blocks.withIndex()) for (b in blocks.drop(i + 1)) {
             assertTrue("$a $b", a.last < b.first || b.last < a.first)
@@ -23,4 +25,16 @@ class KeyedKeyboardsTest {
         assertEquals('0', Keyboard.keyedChar(Keyboard.STROKE_ZERO))
     }
 
+    // @Uat("SP-111")
+    @Test
+    fun shuangpinsOwnCodesAreReadByItAloneAsTheLayoutsKeys() {
+        for (code in NineKeyLetters.CUSTOM_BLOCK) {
+            val sent = Keyboard.shuangpinOwnKey(code.toChar())
+            assertEquals(code.toChar(), Keyboard.keyedChar(sent))
+            assertEquals(InputMethodCatalog.SHUANGPIN_KEYS_OWN, KeyedKeyboards.shuangpinKeyed(sent))
+            assertEquals(null, KeyedKeyboards.pinyinKeyed(sent))
+            assertTrue(InputMethodCatalog.isCode(sent) && OwnKeysTurn.isCode(sent))
+            assertTrue(InputMethodCatalog.readsCode(InputMethodCatalog.SHUANGPIN, sent) && !InputMethodCatalog.readsCode(InputMethodCatalog.PINYIN, sent))
+        }
+    }
 }

@@ -6,7 +6,9 @@
 //! typed before the keyboard is remade still reaches its grouped session.
 
 use super::im;
-use super::keyboard::{self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SYLLABLES, event};
+use super::keyboard::{
+    self, CHAIZI_U, LETTERS, PINYIN_18, PINYIN_NINE, PLACES, SHUANGPIN_14, SHUANGPIN_OWN, SYLLABLES, event,
+};
 use super::keyboard::{CUSTOM_BLOCK, TAPS, TAPS_18, ZHUYIN_FULL, ZHUYIN_NINE};
 use crate::glide::GlideLayout;
 use crate::pinyin::NineKeyLetters;
@@ -50,7 +52,7 @@ impl KeyboardPair {
         Self::new(im::PINYIN, false, Some(im::T9))
     }
 
-    /// `shuangpin`: the 18, 14 and nine keys each to their own session.
+    /// `shuangpin`: the 18, 14 and nine keys and a layout's own groups, each to its session.
     pub fn shuangpin() -> Self {
         Self::new(im::SHUANGPIN, true, None)
     }
@@ -370,6 +372,9 @@ pub fn shuangpin_keyed(c: i32, own: Option<&NineKeyLetters>) -> Option<&'static 
     if SHUANGPIN_14.has(c) {
         return Some(im::SHUANGPIN_KEYS14);
     }
+    if SHUANGPIN_OWN.has(c) {
+        return Some(im::SHUANGPIN_KEYS_OWN);
+    }
     let k = keyboard::keyboard_of_code(c, own)?;
     if *k == *NineKeyLetters::g18() {
         Some(im::SHUANGPIN_KEYS18)
@@ -380,7 +385,7 @@ pub fn shuangpin_keyed(c: i32, own: Option<&NineKeyLetters>) -> Option<&'static 
     }
 }
 
-/// `lettersOf`: a keyed 双拼 session's groups.
+/// `lettersOf`: a keyed 双拼 session's groups, but for a layout's own.
 pub fn letters_of(name: &str) -> &'static NineKeyLetters {
     match name {
         im::SHUANGPIN_KEYS18 => NineKeyLetters::g18(),

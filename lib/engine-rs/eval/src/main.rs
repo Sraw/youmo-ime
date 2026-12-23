@@ -108,7 +108,9 @@ fn to_shuangpin(operands: &[String], o: &Options) -> Result<i32> {
     let keys = match on {
         None => None,
         Some(k) => match typed::shuangpin_keys(k) {
-            None => return usage(format!("shuangpin: --keys 18, 14 or nine, not {k}")),
+            None => {
+                return usage(format!("shuangpin: --keys 18, 14, nine or a layout's own groups (qw,er,…), not {k}"));
+            }
             keys => keys,
         },
     };
@@ -129,7 +131,7 @@ fn to_shuangpin(operands: &[String], o: &Options) -> Result<i32> {
 fn to_t9(operands: &[String], o: &Options) -> Result<i32> {
     let set = &operands[0];
     let presses = o.one_of("presses", &["once", "letters"])?.unwrap_or("once");
-    let on = o.one_of("keys", &["nine", "14", "18"])?.unwrap_or("nine");
+    let on = o.get("keys").unwrap_or("nine");
     ensure!(presses == "once" || on == "nine", "t9: --presses {presses} is the nine keys' alone, not --keys {on}");
     let Some(keys) = typed::t9_keys(on) else {
         return usage(format!("t9: no keys {on}"));
@@ -322,14 +324,14 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "shuangpin",
-        usage: "<scheme> <set.tsv> <shuangpin-set.tsv> [--keys 18|14|nine] [--same <set-kept.tsv>]",
+        usage: "<scheme> <set.tsv> <shuangpin-set.tsv> [--keys 18|14|nine|<qw,er,…>] [--same <set-kept.tsv>]",
         operands: (3, 3),
         options: "keys same",
         run: to_shuangpin,
     },
     Command {
         name: "t9",
-        usage: "<set.tsv> <t9-set.tsv> [--presses once|letters] [--keys nine|14|18] [--same <set-kept.tsv>]",
+        usage: "<set.tsv> <t9-set.tsv> [--presses once|letters] [--keys nine|14|18|<qw,er,…>] [--same <set-kept.tsv>]",
         operands: (2, 2),
         options: "presses keys same",
         run: to_t9,

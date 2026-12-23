@@ -922,7 +922,7 @@ test('letter keys merged into a group key: the board grouped, every letter a gro
   assert.deepEqual(LE.merge(xml, [{ row: 0, index: 0 }, { row: 2, index: 0 }]), { error: '只有字母键能合并' });
   const six = [0, 1, 2, 3, 4, 5].map((index) => ({ row: 0, index }));
   assert.deepEqual(LE.merge(xml, six), { error: '分组字母是 1–5 个 a–z 或 ;' });
-  assert.match(LE.MERGED, /^只有拼音能用；双拼要分组和 14 键或 18 键的一样/);
+  assert.match(LE.MERGED, /^拼音能用；双拼要每个字母都在键上/);
 });
 
 test("merging keys leaves no warning of keys it did not touch: the ones a grouped board would find unnamed are named", () => {

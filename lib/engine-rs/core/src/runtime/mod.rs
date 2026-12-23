@@ -50,6 +50,7 @@ pub mod im {
     pub const SHUANGPIN_KEYS18: &str = "engine-shuangpin#keys18";
     pub const SHUANGPIN_NINE: &str = "engine-shuangpin#nine";
     pub const SHUANGPIN_KEYS14: &str = "engine-shuangpin#keys14";
+    pub const SHUANGPIN_KEYS_OWN: &str = "engine-shuangpin#keysOwn";
     pub const T9: &str = "engine-t9";
     pub const WUBI: &str = "engine-wubi";
     pub const CANGJIE: &str = "engine-cangjie";
@@ -67,7 +68,7 @@ pub mod im {
     /// `READS_PINYIN_DATA`.
     pub const READS_PINYIN_DATA: [&str; 4] = [PINYIN, SHUANGPIN, T9, STROKE];
     /// `KeyboardPair.KEYED`: sessions taking grouped keys' codes, nine-keys-kind keyboards.
-    pub const KEYED: [&str; 9] = [
+    pub const KEYED: [&str; 10] = [
         PINYIN_KEYS,
         PINYIN_KEYS18,
         PINYIN_KEYS_OWN,
@@ -76,6 +77,7 @@ pub mod im {
         ZHUYIN,
         SHUANGPIN_KEYS18,
         SHUANGPIN_KEYS14,
+        SHUANGPIN_KEYS_OWN,
         SHUANGPIN_NINE,
     ];
     /// `FieldContext.LATIN_IMS`: typing 中英混输's Latin words.

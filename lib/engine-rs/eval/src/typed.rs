@@ -5,8 +5,9 @@
 //! in 双拼, in zhuyin, and with slips.
 
 use crate::sets::{Read, Sample, exact_reading, pick};
-use std::collections::{HashMap, HashSet};
-use youmo_board::im_keyboards::{has_14, own_keyboard};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::Mutex;
+use youmo_board::im_keyboards::own_keyboard;
 use youmo_engine::pinyin::{
     Fuzzy, NineKeyLetters, ShuangpinScheme, Zhuyin, ZhuyinKeys, key_neighbours, split_spelling, syllables,
 };
@@ -16,12 +17,25 @@ use youmo_engine::reading::ToneMark;
 /// where nothing else is read.
 pub const T9_SCHEMES: [&str; 6] = ["t9", "t9-strict", "g14", "g14-strict", "g18", "g18-strict"];
 
-pub fn t9_letters(scheme: &str) -> &'static NineKeyLetters {
+/// [T9_SCHEMES]' keys, or a layout's own groups (`qw,er,…-strict`).
+pub fn t9_letters(scheme: &str) -> Option<&'static NineKeyLetters> {
     match scheme.trim_end_matches("-strict") {
-        "g14" => NineKeyLetters::g14(),
-        "g18" => NineKeyLetters::g18(),
-        _ => NineKeyLetters::standard(),
+        "t9" => Some(NineKeyLetters::standard()),
+        "g14" => Some(NineKeyLetters::g14()),
+        "g18" => Some(NineKeyLetters::g18()),
+        groups => own_groups(groups),
     }
+}
+
+/// A layout's own groups, a comma between keys (`qw,er,ty,…`); None for one key or none.
+fn own_groups(groups: &str) -> Option<&'static NineKeyLetters> {
+    static MADE: Mutex<BTreeMap<String, &'static NineKeyLetters>> = Mutex::new(BTreeMap::new());
+    let keys: Vec<&str> = groups.split(',').collect();
+    if keys.len() < 2 || !NineKeyLetters::fits(&keys) {
+        return None;
+    }
+    let mut made = MADE.lock().expect("no thread panicked in here");
+    Some(made.entry(groups.into()).or_insert_with(|| Box::leak(Box::new(NineKeyLetters::custom(&keys)))))
 }
 
 /// `t9 --keys`.
@@ -30,7 +44,7 @@ pub fn t9_keys(name: &str) -> Option<&'static NineKeyLetters> {
         "nine" => NineKeyLetters::standard(),
         "14" => NineKeyLetters::g14(),
         "18" => NineKeyLetters::g18(),
-        _ => return None,
+        groups => return own_groups(groups),
     })
 }
 
@@ -85,17 +99,17 @@ pub fn shuangpin_keys(name: &str) -> Option<&'static NineKeyLetters> {
         "18" => NineKeyLetters::g18(),
         "14" => NineKeyLetters::g14(),
         "nine" => NineKeyLetters::nine_sp(),
-        _ => return None,
+        groups => return own_groups(groups),
     })
 }
 
 /// Why [scheme] is not typed on [keys], if the app offers none such.
 pub fn not_offered(scheme: &str, keys: &str) -> Option<String> {
     let in_app = SHUANGPIN.iter().find(|s| s.0 == scheme)?.1;
-    if keys == "14" && !has_14(in_app) {
-        Some(format!("{scheme} types ; and has no 14 keys, as the app offers none"))
-    } else if own_keyboard(in_app) {
+    if own_keyboard(in_app) {
         Some(format!("{scheme} is typed on its own keyboard alone, as the app offers no other"))
+    } else if !shuangpin(scheme)?.fits(shuangpin_keys(keys)?) {
+        Some(format!("{scheme} is not typed on {keys}: a key it types is missing, or they are too few"))
     } else {
         None
     }

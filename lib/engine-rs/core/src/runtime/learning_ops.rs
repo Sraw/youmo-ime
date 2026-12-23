@@ -630,20 +630,18 @@ pub fn shown_keys(code: &Code) -> String {
         return zhuyin_shown(&code.keys, "");
     }
     let Some(tag) = kinds::keys_tag(&code.kind) else { return lossy(&code.keys) };
-    let keys = if code.kind.starts_with(&u16s("qk:")) {
-        NineKeyLetters::filed_as(&tag)
-    } else {
-        [NineKeyLetters::g18(), NineKeyLetters::g14(), NineKeyLetters::nine_sp()]
-            .into_iter()
-            .find(|k| u16s(&k.tag()) == tag)
-            .cloned()
-    };
-    let Some(keys) = keys else { return lossy(&code.keys) };
+    // a layout's own groups may be written as 双拼's nine keys are filed: the codes tell them apart
+    let nine_sp = kinds::is_shuangpin(&code.kind) && u16s(&NineKeyLetters::nine_sp().tag()) == tag;
+    let nine_sp = nine_sp.then(|| NineKeyLetters::nine_sp().clone());
+    let keys: Vec<NineKeyLetters> = nine_sp.into_iter().chain(NineKeyLetters::filed_as(&tag)).collect();
+    if keys.is_empty() {
+        return lossy(&code.keys);
+    }
     let shown: Vec<String> = code
         .keys
         .iter()
         .map(|&c| {
-            let letters = keys.letters(c);
+            let letters = keys.iter().map(|k| k.letters(c)).find(|l| !l.is_empty()).unwrap_or_default();
             if letters.is_empty() { lossy(&[c]) } else { lossy(letters) }
         })
         .collect();

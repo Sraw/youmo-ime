@@ -4,7 +4,7 @@
 //! The engine's data, a scheme's keys and the sentence models, as the options ask for them.
 
 use crate::args::Options;
-use crate::typed::{self, SHUANGPIN, T9_SCHEMES, ZHUYIN_SCHEMES, grouped_scheme, shuangpin, t9_letters, zhuyin_keys};
+use crate::typed::{SHUANGPIN, ZHUYIN_SCHEMES, grouped_scheme, shuangpin, t9_letters, zhuyin_keys};
 use crate::{Result, ensure, fail};
 use std::cell::RefCell;
 use std::path::Path;
@@ -108,8 +108,8 @@ pub fn family(scheme: Option<&str>) -> Option<Family> {
         Some(NO_LATIN) => Family::NoLatin,
         Some(s) if SHUANGPIN.iter().any(|x| x.0 == s) => Family::Shuangpin,
         Some(s) if grouped_scheme(s).is_some() => Family::Grouped,
-        Some(s) if T9_SCHEMES.contains(&s) => Family::Keys,
         Some(s) if ZHUYIN_SCHEMES.contains(&s) => Family::Zhuyin,
+        Some(s) if t9_letters(s).is_some() => Family::Keys,
         _ => return None,
     })
 }
@@ -146,7 +146,8 @@ pub fn segmenter(o: &Options, data: Data) -> Keys<'static> {
             Keys::Keyed(Box::new(T9Segmenter::new(&fuzzy, false, keys, neighbours)))
         }
         Family::Keys => {
-            let seg = T9Segmenter::new(&fuzzy, !name.ends_with("-strict"), t9_letters(name), neighbours);
+            let keys = t9_letters(name).expect("keys");
+            let seg = T9Segmenter::new(&fuzzy, !name.ends_with("-strict"), keys, neighbours);
             Keys::Keyed(Box::new(seg.with_latin(latin())))
         }
         Family::Grouped => {
@@ -167,9 +168,9 @@ pub fn tones(o: &Options, data: Data) -> Option<impl Fn(u32, i32, i32) -> bool +
     zhuyin.then_some(move |c: u32, syllable, tone| data.tones.allows(c as i32, syllable, tone))
 }
 
-/// The grouped or nine keys a scheme of [T9_SCHEMES] types on.
+/// The grouped or nine keys a pinyin scheme types on.
 pub fn keys_of(scheme: Option<&str>) -> Option<&'static NineKeyLetters> {
-    scheme.filter(|s| typed::T9_SCHEMES.contains(s)).map(t9_letters)
+    scheme.and_then(t9_letters)
 }
 
 type Lazy = LazyLock<

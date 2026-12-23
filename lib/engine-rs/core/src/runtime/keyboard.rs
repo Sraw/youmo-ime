@@ -123,10 +123,12 @@ pub const ZHUYIN_NINE: Codes = Codes(0xF0450, 0xF0450 + ZHUYIN_GROUPS + 1 + ZHUY
 pub const ZHUYIN_FULL: Codes = Codes(0xF0490, 0xF0490 + ZHUYIN_SYMBOLS + ZHUYIN_TONES);
 /// `STROKE_KEYS`: 笔画's keys.
 pub const STROKE_KEYS: Codes = Codes(0xF04C0, 0xF04C0 + StrokeKeys::CHARS.len() as i32);
+/// 双拼's keys on a layout's own groups, by their place: apart from [CUSTOM_BLOCK]'s, pinyin's.
+pub const SHUANGPIN_OWN: Codes = Codes(0xF04E0, 0xF04E0 + CUSTOM_MAX);
 /// `STROKE_ZERO`: 笔画's screen 0.
 pub const STROKE_ZERO: i32 = 0xF04C8;
 /// `CHAIZI_SESSIONS`: the keyed sessions a key list's U enters 拆字 on, with the input method each is a keyboard of.
-pub const CHAIZI_KEYBOARDS: [(&str, &str); 7] = [
+pub const CHAIZI_KEYBOARDS: [(&str, &str); 8] = [
     (im::T9, im::PINYIN),
     (im::PINYIN_KEYS, im::PINYIN),
     (im::PINYIN_KEYS18, im::PINYIN),
@@ -134,6 +136,7 @@ pub const CHAIZI_KEYBOARDS: [(&str, &str); 7] = [
     (im::SHUANGPIN_KEYS18, im::SHUANGPIN),
     (im::SHUANGPIN_KEYS14, im::SHUANGPIN),
     (im::SHUANGPIN_NINE, im::SHUANGPIN),
+    (im::SHUANGPIN_KEYS_OWN, im::SHUANGPIN),
 ];
 /// `CHAIZI_U`: a grouped keyboard's U.
 pub const CHAIZI_U: Codes = Codes(0xF04D0, 0xF04D0 + CHAIZI_KEYBOARDS.len() as i32);
@@ -222,6 +225,7 @@ pub fn keyed_char(c: i32) -> Option<u16> {
         _ if PINYIN_NINE.has(c) => b'0' as u16 + at(PINYIN_NINE) as u16,
         _ if PINYIN_18.has(c) => (G18_FIRST + at(PINYIN_18) as i32) as u16,
         _ if SHUANGPIN_14.has(c) => (G14_FIRST + at(SHUANGPIN_14) as i32) as u16,
+        _ if SHUANGPIN_OWN.has(c) => (CUSTOM_BLOCK.0 + at(SHUANGPIN_OWN) as i32) as u16,
         _ if ZHUYIN_NINE.has(c) => ZhuyinKeys::nine_char(at(ZHUYIN_NINE)),
         _ if ZHUYIN_FULL.has(c) => full_char(at(ZHUYIN_FULL)),
         _ if STROKE_KEYS.has(c) => StrokeKeys::CHARS[at(STROKE_KEYS)],

@@ -87,7 +87,7 @@ pub struct EngineSettings {
     pub tables: BTreeMap<String, TableSettings>,
     /// Set by the keyboard, not the addon's config.
     pub nine_keys: NineKeyLetters,
-    /// A layout's own letter groups replacing the 14/18 keys, typed by `PINYIN_KEYS_OWN`.
+    /// A layout's own letter groups replacing the 14/18 keys, typed by `PINYIN_KEYS_OWN` and `SHUANGPIN_KEYS_OWN`.
     pub own_keys: Option<Vec<String>>,
     pub english_suggest: bool,
     /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.

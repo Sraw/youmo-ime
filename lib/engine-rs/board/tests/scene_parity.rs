@@ -8,7 +8,7 @@ use youmo_board::a11y_tree::{self, KeyA11y, KeyTaps, Told};
 use youmo_board::field::EditorTraits;
 use youmo_board::key_output::SceneAction;
 use youmo_board::scene_behavior::{LongPopup, SceneBehavior};
-use youmo_board::scene_groups::{self, Taken};
+use youmo_board::scene_groups::{self, Taken, Typist};
 use youmo_board::scene_typing;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_scene::layout::model::{Face, Letters, MenuItem, Popup};
@@ -246,7 +246,8 @@ fn groups_as_kotlin() {
         let all = [NineKeyLetters::g14(), NineKeyLetters::g18(), NineKeyLetters::standard()];
         let expected = all[num::<usize>(f[2])];
         let groups = scene_groups::of(&layout, &fragments);
-        let taken = match scene_groups::taken(&groups, expected, f[3] == "1") {
+        let typist = if f[3] == "1" { Typist::Pinyin } else { Typist::Shuangpin { semicolon: true } };
+        let taken = match scene_groups::taken(&groups, expected, typist) {
             Taken::BuiltIn => "BuiltIn".into(),
             Taken::Own(letters) => format!("Own {}", letters.tag()),
             Taken::Refused(why) => format!("Refused {why:?}"),

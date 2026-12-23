@@ -99,11 +99,11 @@ fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
     SCHEMES.iter().flat_map(|scheme| ["pinyin", "shuangpin", "english"].map(|slot| of(scheme, slot))).collect()
 }
 
-// a grouped layout's own groups as written, where they are pinyin's alone
+// a grouped layout's own groups as written, None where they are a built-in keyboard's
 fn own_keys(layout: &youmo_scene::layout::model::Layout) -> Vec<String> {
     let Some((held, fragments)) = user::held(layout) else { return Vec::new() };
     let groups = scene_groups::of(&held, &fragments);
-    match scene_groups::taken(&groups, NineKeyLetters::g14(), true) {
+    match scene_groups::taken(&groups, NineKeyLetters::g14(), scene_groups::Typist::Pinyin) {
         scene_groups::Taken::Own(_) => groups.into_iter().map(|g| g.written).collect(),
         _ => Vec::new(),
     }
@@ -215,6 +215,7 @@ mod tests {
         assert!(l.uses.iter().all(|u| !u.usable));
     }
 
+    // @Uat("SP-110")
     #[test]
     fn a_grouped_layout_is_typed_by_its_own_groups_or_as_the_apps_keys() {
         let k17 = read(&example("k17")).unwrap();
@@ -224,13 +225,18 @@ mod tests {
         };
         assert!(k17.problems.is_empty());
         assert_eq!((k17.own_keys.len(), k17.typed_as.as_str()), (17, "Keys14"));
-        assert!(of(&k17, "", "pinyin").0 && !of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
+        assert!(of(&k17, "", "pinyin").0 && of(&k17, "", "shuangpin").0 && !of(&k17, "", "english").0);
+        // 微软's ; is on its l; 乱序17 has its own keys
+        assert_eq!((of(&k17, "MS", "shuangpin").0, of(&k17, "Luan17", "shuangpin").0), (true, false));
         let mut board = boards::board("Pinyin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
         let first = k17.own_keys[0].replace(' ', "");
         let face = youmo_board::letter_board::Face { letters: &first, ..Default::default() };
         let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;
         // a place of the layout's own keyboard
         assert!(youmo_engine::runtime::keyboard::PLACES.has(sent.chars().next().unwrap() as i32), "{sent:?}");
+        let mut board = boards::board("Shuangpin14", "Xiaohe", 0, Some(&example("k17")), "").unwrap();
+        let sent = boards::press(&mut board, face, (0.5, 0.5), Default::default()).unwrap().key;
+        assert!(youmo_engine::runtime::keyboard::SHUANGPIN_OWN.has(sent.chars().next().unwrap() as i32), "{sent:?}");
 
         let mine = built_in::layout("k14").unwrap().replace("id=\"k14\"", "id=\"mine\" based-on=\"k14\"");
         let k14 = read(&mine).unwrap();

@@ -1013,8 +1013,9 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             spec.tones = true;
             spec
         }
-        im::SHUANGPIN_KEYS18 | im::SHUANGPIN_KEYS14 | im::SHUANGPIN_NINE => {
-            let letters = letters_of(im);
+        im::SHUANGPIN_KEYS18 | im::SHUANGPIN_KEYS14 | im::SHUANGPIN_KEYS_OWN | im::SHUANGPIN_NINE => {
+            let own = if im == im::SHUANGPIN_KEYS_OWN { s.own_keyboard() } else { None };
+            let letters = own.as_ref().unwrap_or_else(|| letters_of(im));
             let seg = GroupedShuangpinSegmenter::new(s.scheme(), letters, &s.fuzzy, true)
                 .with_initials_alone(s.abbreviations, s.shuangpin_unpaired_slips)
                 .with_neighbours(s.typos)

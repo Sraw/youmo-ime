@@ -547,6 +547,8 @@ final class KeyboardViewController: UIInputViewController {
         keys.touches.tones = { [weak self] in self.map { $0.panels.tonesShown && Typing.shared.tones } ?? false }
         let t = traits
         keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
+        // no key of another keyboard sends their codes: left as told there
+        if let own = keys.letterKeys?.ownGroups(), !own.isEmpty { typing.ownKeys = own }
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)
         keys.spells = nineSpells(englishTyping: Shared.settings?.string(forKey: "t9_english_typing") ?? "",
                                  suggests: options["EnglishSuggest"] != "False", password: t.password,

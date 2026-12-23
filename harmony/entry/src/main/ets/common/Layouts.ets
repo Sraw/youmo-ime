@@ -265,9 +265,9 @@ export class ChosenLayouts {
     return this.pinyinKeyboard === NINE_KEYS;
   }
 
-  // pinyin's layout's own groups of the letters, for the engine; none where it types as the app's
-  get ownKeys(): string[] {
-    return this.pinyin?.layout?.ownKeys ?? [];
+  // [slot]'s layout's own groups of the letters, for the engine; none where it types as the app's
+  ownKeys(slot: string): string[] {
+    return (slot === 'shuangpin' ? this.shuangpin : this.pinyin)?.layout?.ownKeys ?? [];
   }
 
   // the one drawn for [board] (shownBoard's), [slot]'s input method typed with; '' for one that takes none

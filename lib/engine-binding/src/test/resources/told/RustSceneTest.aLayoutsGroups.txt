@@ -1,16 +1,20 @@
 [] []
 Refused
 Refused
+Refused
 []
 []
+Refused
 Refused
 Refused
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
 Refused
 Refused
+Refused
 [we, rt, io, sd, fg, jk, l;, xc, bn]
 [we, rt, io, sd, fg, jk, l;, xc, bn]
+Refused
 Refused
 Refused
 []
@@ -18,16 +22,20 @@ Refused
 [] []
 Refused
 Refused
+Refused
 []
 []
+Refused
 Refused
 Refused
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
 Refused
 Refused
+Refused
 [we, rt, io, sd, fg, jk, l;, xc, bn]
 [we, rt, io, sd, fg, jk, l;, xc, bn]
+Refused
 Refused
 Refused
 []
@@ -35,28 +43,20 @@ Refused
 [] []
 Refused
 Refused
+Refused
 []
 []
 Refused
 Refused
+Refused
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
 [qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
+Refused
 Refused
 Refused
 [we, rt, io, sd, fg, jk, l;, xc, bn]
 [we, rt, io, sd, fg, jk, l;, xc, bn]
 Refused
 Refused
-[]
-[]
-[] []
-Refused
-Refused
-[]
-[]
-Refused
-Refused
-[qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
-[qw, er, ty, ui, op, as, df, gh, jk, zx, cv, bn]
-61-260 bba2dbb8a5b7eb17
-261-344 2d0beb71c58e2628
+61-260 5a916eb1c08ba649
+261-424 5d6a88cb832a1a05

@@ -32,5 +32,5 @@ object OwnKeysTurn {
     }
 
     /** A layout's own keyboard's code, or a tap of one with its place ([Keyboard.PLACES]). */
-    fun isCode(codePoint: Int): Boolean = codePoint in NineKeyLetters.CUSTOM_BLOCK || codePoint in Keyboard.PLACES
+    fun isCode(codePoint: Int): Boolean = codePoint in NineKeyLetters.CUSTOM_BLOCK || codePoint in Keyboard.PLACES || codePoint in Keyboard.SHUANGPIN_OWN
 }

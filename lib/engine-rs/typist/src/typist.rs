@@ -1685,7 +1685,8 @@ fn item_form(kind: &[u16]) -> &'static str {
             None => "shuangpin",
             Some(_) if on(NineKeyLetters::nine_sp()) => "shuangpin_nine",
             Some(_) if on(NineKeyLetters::g14()) => "shuangpin_keys14",
-            Some(_) => "shuangpin_keys18",
+            Some(_) if on(NineKeyLetters::g18()) => "shuangpin_keys18",
+            Some(_) => "shuangpin_keys_own",
         }
     } else if kinds::is_nine_keys(&kinds::keyboard(kind)) {
         "nine_keys"

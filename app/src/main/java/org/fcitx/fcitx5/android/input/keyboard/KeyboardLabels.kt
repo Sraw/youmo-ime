@@ -6,12 +6,14 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.prefs.EnglishKeyboard
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.scene.SceneGroups
 
 /** With the theme's layout a keyboard is drawn with: `18 键（主题：17 键）`. */
 object KeyboardLabels {
@@ -37,8 +39,14 @@ object KeyboardLabels {
         val shown = SceneLayouts.of(context, id) ?: return null
         if (shown === SceneLayouts.builtIn(context, id)) return null
         val letters = listOf(NineKeyLetters.G14, NineKeyLetters.G18).firstOrNull { GroupedKeyboard.layoutOf(it) == id }
-        if (letters != null && GroupedKeyboard.grouping(context, letters, own = im == InputMethodCatalog.PINYIN, log = false).layout !== shown) return null
+        if (letters != null && GroupedKeyboard.grouping(context, letters, typistOf(im), log = false).layout !== shown) return null
         return shortName(shown.layout.name)
+    }
+
+    private fun typistOf(im: String) = when {
+        im == InputMethodCatalog.PINYIN -> SceneGroups.Typist.PINYIN
+        EngineState.shuangpinScheme.types(';') -> SceneGroups.Typist.SHUANGPIN_SEMICOLON
+        else -> SceneGroups.Typist.SHUANGPIN
     }
 
     /** Cut by characters, not UTF-16 units, so an emoji or an extension-B character is never cut in half. */

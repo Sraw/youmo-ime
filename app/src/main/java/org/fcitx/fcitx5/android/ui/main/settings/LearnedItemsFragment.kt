@@ -168,7 +168,8 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
             Kinds.isShuangpin(code.kind) -> when (Kinds.keysTag(code.kind)) {
                 NineKeyLetters.NINE_SP.tag() -> R.string.learning_kind_shuangpin_nine
                 NineKeyLetters.G14.tag() -> R.string.learning_kind_shuangpin_keys14
-                else -> R.string.learning_kind_shuangpin_keys18
+                NineKeyLetters.G18.tag() -> R.string.learning_kind_shuangpin_keys18
+                else -> R.string.learning_kind_shuangpin_keys_own
             }
             code.kind.startsWith(Kinds.nineKeys("")) || code.kind.startsWith(Kinds.nineKeysMultiTap("")) -> R.string.learning_kind_nine_keys
             // pinyin's 18 and 14 keys by tag; a theme's own groups

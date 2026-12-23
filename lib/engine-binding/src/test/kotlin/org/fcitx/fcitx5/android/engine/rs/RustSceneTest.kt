@@ -158,8 +158,8 @@ class RustSceneTest {
             val groups = RustSceneGroups(layout, fragments)
             t += groups.ids to groups.written
             for (expected in listOf(NineKeyLetters.STANDARD, NineKeyLetters.G14, NineKeyLetters.G18, NineKeyLetters.NINE_SP)) {
-                for (pinyins in listOf(true, false)) {
-                    val rust = groups.taken(expected, pinyins)
+                for (typist in SceneGroups.Typist.entries) {
+                    val rust = groups.taken(expected, typist)
                     t += rust::class.simpleName
                     if (rust is SceneGroups.Taken.Own) {
                         own++

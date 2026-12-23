@@ -163,8 +163,8 @@ fn unjudged(slot: &str, scheme: &str) -> bool {
 }
 
 /// Whether `im` may be typed on a user's layout: `letters` by every input method that chooses (a table if it has the
-/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';
-/// the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
+/// table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its scheme is typed on
+/// those groups; the two 注音 ones by pinyin; 乱序17's by 双拼 under 乱序17, which takes no other.
 pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
     if !layout.drawn || unjudged(im, scheme) {
         return layout.drawn && layout.family == LUAN17;
@@ -174,10 +174,9 @@ pub fn usable(im: &str, layout: &CustomChoice, scheme: &str) -> bool {
         LETTERS => typed || (im::is_table(im) && layout.table_extras),
         NINE => typed,
         GROUPED | ZHUYIN | ZHUYIN_NINE if im == im::PINYIN => true,
-        GROUPED if im == im::SHUANGPIN => match grouped_as(layout) {
-            Some(ImKeyboard::Keys14) => has_14(scheme),
-            as_18 => as_18.is_some(),
-        },
+        GROUPED if im == im::SHUANGPIN => {
+            letters_of(layout).is_some_and(|l| l.types_shuangpin(types_semicolon(scheme)))
+        }
         _ => false,
     }
 }
@@ -191,13 +190,15 @@ pub fn offers(im: &str, scheme: &str, all: &[CustomChoice]) -> bool {
     !choices(im, scheme).is_empty() || all.iter().any(|c| usable(im, c, scheme))
 }
 
+// a grouped layout's, None where its groups make no keyboard
+fn letters_of(layout: &CustomChoice) -> Option<NineKeyLetters> {
+    let groups: Vec<&str> = layout.groups.iter().map(String::as_str).collect();
+    (layout.family == GROUPED && NineKeyLetters::fits(&groups)).then(|| NineKeyLetters::custom(&groups))
+}
+
 /// The built-in keyboard the engine reads a grouped layout as, None for groups of its own.
 pub fn grouped_as(layout: &CustomChoice) -> Option<ImKeyboard> {
-    let groups: Vec<&str> = layout.groups.iter().map(String::as_str).collect();
-    if layout.family != GROUPED || !NineKeyLetters::fits(&groups) {
-        return None;
-    }
-    let letters = NineKeyLetters::custom(&groups);
+    let letters = letters_of(layout)?;
     if letters == *NineKeyLetters::g14() {
         Some(ImKeyboard::Keys14)
     } else {

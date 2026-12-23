@@ -12,7 +12,7 @@ use youmo_board::a11y_tree::{self as a11y, KeyA11y, KeyTaps};
 use youmo_board::field::EditorTraits;
 use youmo_board::key_output::SceneAction;
 use youmo_board::scene_behavior::{self as behavior, LongPopup, SceneBehavior};
-use youmo_board::scene_groups::{self as groups, Group, Taken};
+use youmo_board::scene_groups::{self as groups, Group, Taken, Typist};
 use youmo_board::scene_typing;
 use youmo_scene::layout::model::{Face, Letters, MenuItem, Popup};
 use youmo_scene::scene::{KeyNode, KeyState, Op, Scene, States};
@@ -86,6 +86,13 @@ impl In<'_> {
         let board = Rect::new(0.0, 0.0, 0.0, 0.0);
         let (base, slots, warnings) = (vec![], vec![], vec![]);
         (Scene { width: 0.0, height: 0.0, base, keys, slots, board, preview: true, popups: true, warnings }, outset)
+    }
+
+    fn typist(&mut self) -> Typist {
+        match self.number() {
+            0 => Typist::Pinyin,
+            n => Typist::Shuangpin { semicolon: n == 2 },
+        }
     }
 
     /// Kotlin's `NineKeyLetters`: built in by its name, else its groups and whether a layout's own.
@@ -207,7 +214,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (scene, outset) = i.popup_scene();
             o.number(a11y::popup_at(&scene, outset, x, y).map_or(-1, |k| k as i32))
         }
-        126 => match groups::taken(&i.groups(), &i.nine_keys(), i.flag()) {
+        126 => match groups::taken(&i.groups(), &i.nine_keys(), i.typist()) {
             Taken::BuiltIn => o.number(0),
             Taken::Own(_) => o.number(1),
             Taken::Refused(why) => o.number(2 + why as i32),

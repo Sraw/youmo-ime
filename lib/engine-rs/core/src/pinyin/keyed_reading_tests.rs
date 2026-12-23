@@ -200,6 +200,59 @@ fn every_syllable_typed_in_every_scheme_reads_back_on_both_keyboards() {
     }
 }
 
+// a layout's own groups may have a letter on more than one key: each key reads
+// @Uat("SP-109")
+#[test]
+fn every_syllable_typed_in_every_scheme_reads_back_on_a_layouts_own_groups_by_each_key_of_a_letter() {
+    let xiaohe17 = "qw er ty u i op as d fg h jk l z xc vb n m";
+    let twice = "qw er ty ui op as df gh jkl; zx cv bn m; hv";
+    for (groups, schemes) in [(xiaohe17, &["ZIRANMA", "XIAOHE", "SHOUDAO"][..]), (twice, &SCHEMES[..4])] {
+        let l = NineKeyLetters::custom(&groups.split(' ').collect::<Vec<_>>());
+        for &name in schemes {
+            assert!(scheme(name).fits(&l), "{name} {groups}");
+            let s = grouped(name, &l, &[]);
+            for id in 0..syllables().count() as i32 {
+                let Some(code) = scheme(name).encode(id) else { continue };
+                let ways = l.typings(&u(&code));
+                assert!(!ways.is_empty(), "{name} {code}");
+                for typed in ways {
+                    let g = s.segment_touched(&typed, None, None);
+                    let e = g.edges(0).find(|&e| g.kind(e) == Kind::Syllable && g.to(e) == 2).expect("a pair");
+                    let i = g.matches(e).index_of(id);
+                    assert!(i >= 0 && g.matches(e).flags[i as usize] == 0, "{name} {code} for {}", spelt(id));
+                }
+            }
+            for vowel in ["a", "e", "o"] {
+                let alone = sp_read(&full(name), vowel).contains(vowel);
+                for k in l.keys_of(u(vowel)[0]) {
+                    let g = s.segment_touched(&[k], None, None);
+                    let read = marked(&g, |e| g.kind(e) == Kind::Syllable);
+                    assert!(!alone || read.contains(vowel), "{name} {vowel} {read:?}");
+                }
+            }
+        }
+    }
+}
+
+// @Uat("SP-110")
+#[test]
+fn a_scheme_fits_the_keys_that_have_all_of_its_own() {
+    let own = |groups: &str| NineKeyLetters::custom(&groups.split(' ').collect::<Vec<_>>());
+    let whole = own("qw er ty u i op as d fg h jk l z xc vb n m");
+    let semicolon = own("qw er ty u i op as d fg h jk l; z xc vb n m");
+    let no_v = own("qw er ty u i op as d fg h jk l; z xc b n m");
+    let eight = own("qwe rty uiop asd fghj kl;z xcvb nm");
+    let seven = own("qwert yuiop asd fghj kl;z xcvb nm");
+    for name in SCHEMES {
+        let types = name == "MICROSOFT";
+        assert_eq!(scheme(name).fits(&whole), !types, "{name}");
+        assert_eq!(scheme(name).fits(NineKeyLetters::g14()), !types, "{name}");
+        assert!(scheme(name).fits(&semicolon) && scheme(name).fits(NineKeyLetters::g18()), "{name}");
+        assert!(!scheme(name).fits(&no_v), "{name}");
+        assert!(scheme(name).fits(&eight) && !scheme(name).fits(&seven), "{name}");
+    }
+}
+
 // @Uat("ST-96")
 #[test]
 fn no_slip_is_read_not_even_u_typed_with_the_key_of_u() {

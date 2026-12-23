@@ -26,6 +26,7 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.LayoutSource
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneKey
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.scene.SceneGroups
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -149,7 +150,7 @@ class GroupedKeyboardTapTest {
     @Uat("PY-142", "SP-48", "SP-49")
     fun everyGroupedKeyboardsTapCarriesTheKeysAroundItAsTheEngineReadsThem() {
         val made = listOf(
-            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false, ownGroups = true),
+            "拼音 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18, Keyboard::pinyin18Key, semicolon = false),
             "双拼 18" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G18),
             "双拼 14" to GroupedKeyboard(context, TestThemes.PixelDark, NineKeyLetters.G14, Keyboard::shuangpin14Key),
         )
@@ -207,7 +208,7 @@ class GroupedKeyboardTapTest {
         }
     }
 
-    // groups a layout writes that are not the keyboard's, on a keyboard of no own groups (双拼's): logged, the
+    // groups a layout writes that are not the keyboard's and lack a key typed there (微软's ;): logged, the
     // keyboard's groups typed as ever
     @Test
     fun aLayoutsOtherGroupsAreLoggedAndTheKeyboardsKept() {
@@ -224,7 +225,7 @@ class GroupedKeyboardTapTest {
         }
         timber.log.Timber.plant(tree)
         try {
-            keyboard = grouped()
+            keyboard = wired(GroupedKeyboard(context, TestThemes.PixelDark, typist = SceneGroups.Typist.SHUANGPIN_SEMICOLON))
             val bn = key("BN")
             assertTrue(bn is SceneShownKey)
             touch(bn, bn.width * 0.25f)

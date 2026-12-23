@@ -754,6 +754,59 @@ mod tests {
         stored.extend(puts.into_iter().map(|p| (p.key, SettingValue::Text { text: p.value })));
     }
 
+    // @Uat("SP-112")
+    #[test]
+    fn a_layouts_own_groups_are_typed_by_pinyin_and_shuangpin() {
+        let d = tempfile::tempdir().unwrap();
+        let home = || d.path().to_string_lossy().into_owned();
+        let mut stored = Stored::new();
+        let page = |s: &Stored| LayoutPage::new(home(), s.clone()).unwrap();
+        let saved = page(&stored).save(example("k17")).unwrap().puts;
+        put(&mut stored, saved);
+        let asked: Vec<String> = page(&stored).ask("k17".into(), true).slots.into_iter().map(|s| s.id).collect();
+        assert_eq!(asked, [im::PINYIN, im::SHUANGPIN]);
+        let more = page(&stored).ticked("k17".into(), asked.clone(), asked, true);
+        put(&mut stored, more);
+        let k = ChosenLayouts::new(home(), format!("{}/own", home()));
+        k.choose(stored);
+
+        fs::create_dir_all(d.path().join("data/engine")).unwrap();
+        let fixture = format!("{}/../parity/fixture.data", env!("CARGO_MANIFEST_DIR"));
+        fs::copy(fixture, d.path().join("data/engine/pinyin.data")).unwrap();
+        let engine = crate::Keyboard::new(format!("{}/data", home()), None, 0, 0).unwrap();
+        let now = || crate::boards_door::BoardNow {
+            time: 0,
+            composing: true,
+            marks: HashMap::new(),
+            upper: false,
+            spells: false,
+        };
+        for im in [im::PINYIN, im::SHUANGPIN] {
+            let letters = k.letter_keys(im.into(), false, "Off".into()).unwrap();
+            let groups = letters.own_groups();
+            assert_eq!(groups.len(), 17, "{im}");
+            engine.set_own_keys(groups.clone()).unwrap();
+            engine.set_method(im.into(), false).unwrap();
+            engine.key("n".into(), false).unwrap();
+            let plain = engine.key("i".into(), false).unwrap().candidates.remove(0);
+            engine.reset().unwrap();
+            let mut first = Vec::new();
+            for c in "ni".chars() {
+                let group = groups.iter().map(|g| g.replace(' ', "")).find(|g| g.contains(c)).unwrap();
+                let key = crate::boards_door::BoardKey {
+                    id: String::new(),
+                    send: String::new(),
+                    label: String::new(),
+                    letters: group,
+                };
+                let sent = letters.press(key, 0.5, 0.5, now()).unwrap().key;
+                first = engine.key(sent, false).unwrap().candidates;
+            }
+            assert!(first.contains(&plain), "{im}: {plain} {first:?}");
+            engine.reset().unwrap();
+        }
+    }
+
     #[test]
     fn a_layout_imported_is_drawn_once_chosen_and_the_apps_once_it_does_not_read() {
         let d = tempfile::tempdir().unwrap();
