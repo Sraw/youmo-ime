@@ -2,12 +2,10 @@
 
 use youmo_board::clipboard_kinds::kinds;
 
-const WORKED_ON: &str = include_str!("data/clipboard_kinds.tsv");
-
 /// Of a kind: told and right, told, should be told.
 type Counts = [[u32; 3]; 3];
 
-fn counted(set: &str, show: bool) -> Counts {
+fn counted(set: &str) -> Counts {
     let mut counts = Counts::default();
     for line in set.lines() {
         let fields: Vec<&str> = line.split('\t').collect();
@@ -19,7 +17,7 @@ fn counted(set: &str, show: bool) -> Counts {
             counts[i][0] += u32::from(told && should);
             counts[i][1] += u32::from(told);
             counts[i][2] += u32::from(should);
-            if show && told != should {
+            if told != should {
                 println!("{} {name} {text:?} ({why})", if told { "wrong " } else { "missed" });
             }
         }
@@ -27,38 +25,48 @@ fn counted(set: &str, show: bool) -> Counts {
     counts
 }
 
-#[test]
-fn worked_on() {
-    println!("{:?}", counted(WORKED_ON, true));
+/// Right of those told, and told of those that should be, as the design page asks: 号码, 链接, 地址.
+fn holds(set: &str) {
+    let counts = counted(set);
+    println!("{counts:?}");
+    for ([right, told, should], [sure, all]) in counts.into_iter().zip([[98, 95], [99, 98], [95, 85]]) {
+        assert!(right * 100 >= told * sure && right * 100 >= should * all, "{right} of {told} told, of {should}");
+    }
 }
 
 #[test]
-#[ignore]
-fn tmp_corpus() {
-    for p in std::env::var("CORPUS").unwrap().split(':') {
-        let s = String::from_utf8_lossy(&std::fs::read(p).unwrap()).into_owned();
-        let (mut n, mut c) = (0, [0; 3]);
-        for l in s.lines().flat_map(|l| l.split('\t')) {
-            n += 1;
-            let k = kinds(&l.encode_utf16().collect::<Vec<_>>());
-            for (i, t) in [k.number, k.link, k.address].into_iter().enumerate() {
-                c[i] += u32::from(t);
-                if t { println!("{} {}", ["N", "L", "A"][i], l.chars().take(1900).collect::<String>()); }
-            }
-        }
-        println!("== {p} {n} {c:?}");
-    }
+fn the_set_worked_on() {
+    holds(include_str!("data/clipboard_kinds.tsv"));
 }
+
+/// Written before the rules and not worked on: a rule changed for one of these makes it no measure.
 #[test]
-#[ignore]
-fn tmp_dbg() {
-    for l in std::fs::read_to_string("../../../docs/keyboard.md").unwrap().lines() {
-        if !(l.contains("粤州") || l.contains("3+3=6")) { continue; }
-        let v: Vec<char> = l.chars().collect();
-        // shortest failing piece
-        let t = |s: &[char]| { let k = kinds(&s.iter().collect::<String>().encode_utf16().collect::<Vec<_>>()); k.number || k.address };
-        if let Some((a, b)) = (1..60).flat_map(|n| (0..v.len().saturating_sub(n)).map(move |a| (a, a + n))).find(|&(a, b)| t(&v[a..b])) {
-            println!("DBG {}", v[a..b].iter().collect::<String>());
+fn the_set_kept_apart() {
+    holds(include_str!("data/clipboard_kinds_held.tsv"));
+}
+
+#[test]
+fn only_the_first_5000_are_looked_at() {
+    let at = |n: usize| kinds(&format!("{}，13800000001", "好".repeat(n)).encode_utf16().collect::<Vec<_>>()).number;
+    assert!(at(4900) && !at(4995));
+}
+
+/// `cargo test --release -p youmo-board --test clipboard_kinds -- --ignored --nocapture`
+#[test]
+#[ignore = "a measure"]
+fn how_long_it_takes() {
+    let set = include_str!("data/clipboard_kinds.tsv").replace('\t', " ");
+    let of = |s: &str, n: usize| s.encode_utf16().collect::<Vec<_>>().into_iter().cycle().take(n).collect::<Vec<u16>>();
+    let lines: Vec<&str> = set.lines().collect();
+    let usual = (0..lines.len()).map(|i| of(&format!("{} {}", lines[i], lines[(i * 7 + 3) % lines.len()]), 50));
+    let mut sets = vec![("50 long", usual.collect::<Vec<_>>())];
+    let long = [("mixed", &*set), ("digits", "1234567890"), ("spaced", "12 345 6 "), ("chat", "今天我们在这里说话"), ("roads", "小熊路口三"), ("marks", "a.")];
+    sets.extend(long.map(|(name, s)| (name, vec![of(s, 5000)])));
+    for (name, texts) in sets {
+        for n in [1000, 5000] {
+            let from = std::time::Instant::now();
+            let told = texts.iter().cycle().take(n).filter(|t| kinds(t).address).count();
+            println!("{name} {n}: {:?} ({told})", from.elapsed());
         }
     }
 }

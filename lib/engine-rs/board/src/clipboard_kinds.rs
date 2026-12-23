@@ -4,6 +4,8 @@
 //! What a clipboard entry holds, for the panel's 号码 链接 地址: told by rules from its text each time, kept nowhere. An
 //! address missed is still under 全部, so where it is unsure it says none.
 
+use std::sync::LazyLock;
+
 use crate::clipboard_chunks::links;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,16 +43,36 @@ pub fn kinds(text: &[u16]) -> Kinds {
     Kinds { number: has_number(&plain), link: !links.is_empty(), address: has_address(&plain) }
 }
 
+/// The characters some words begin with, a bit each: most of a text begins none, and every word tried at each of its
+/// characters is many times as slow.
+struct Firsts(Vec<u64>);
+
+impl Firsts {
+    fn of(chars: impl Iterator<Item = char>) -> Self {
+        let mut bits = vec![0; 1024];
+        for c in chars {
+            bits[c as usize >> 6 & 1023] |= 1 << (c as u32 & 63);
+        }
+        Self(bits)
+    }
+
+    fn has(&self, c: char) -> bool {
+        self.0[c as usize >> 6 & 1023] >> (c as u32 & 63) & 1 == 1
+    }
+}
+
+const TRADITIONAL: &str = "號号樓楼棟栋層层區区縣县鎮镇鄉乡單单廈厦廣广場场園园門门莊庄電电話话機机學学醫医臺台灣湾國国幾几熱热線线館馆寫写貨货點点網网鐵铁馬马這这條条個个";
+
 /// Full-width letters, digits and marks as ASCII; the traditional characters the rules look for as simplified.
 fn folded(text: &[u16]) -> impl Iterator<Item = char> {
-    const TRADITIONAL: &str = "號号樓楼棟栋層层區区縣县鎮镇鄉乡單单廈厦廣广場场園园門门莊庄電电話话機机學学醫医臺台灣湾國国幾几熱热線线館馆寫写貨货點点網网鐵铁馬马這这條条個个";
+    static FOLDED: LazyLock<Firsts> = LazyLock::new(|| Firsts::of(TRADITIONAL.chars().step_by(2)));
     char::decode_utf16(text.iter().copied()).map(|c| {
         let c = c.unwrap_or(char::REPLACEMENT_CHARACTER);
         match c {
             '\u{FF01}'..='\u{FF5E}' => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),
             '\u{3000}' | '\u{A0}' | '\t' => ' ',
             '–' | '—' | '‐' | '‑' => '-',
-            '\u{4E00}'..='\u{9FFF}' => {
+            '\u{4E00}'..='\u{9FFF}' if FOLDED.has(c) => {
                 let mut pairs = TRADITIONAL.chars();
                 while let (Some(from), Some(to)) = (pairs.next(), pairs.next()) {
                     if from == c {
@@ -161,6 +183,8 @@ fn any_phone(text: &[char], groups: &[Group]) -> bool {
         (i + 1..=groups.len())
             .filter(|&j| j == groups.len() || groups[j].spaced)
             .take(5)
+            // no number is as long, a table's column of them is
+            .take_while(|&j| groups[j - 1].to - groups[i].from <= 24)
             .any(|j| is_phone(text, &groups[i..j], i == 0 && j == groups.len()))
             || (i == 0 && is_spelled_out(text, groups))
     })
@@ -190,7 +214,7 @@ fn is_abroad(text: &[char], groups: &[Group]) -> bool {
 
 /// 1 3 8 0 0 …: a mobile's 11 digits however they are parted, nothing else beside them.
 fn is_spelled_out(text: &[char], groups: &[Group]) -> bool {
-    groups.len() <= 11 && !groups.iter().any(|g| g.dotted) && is_mobile(&digits(text, groups))
+    (4..=11).contains(&groups.len()) && !groups.iter().any(|g| g.dotted) && is_mobile(&digits(text, groups))
 }
 
 fn is_mobile(digits: &str) -> bool {
@@ -209,7 +233,8 @@ fn is_phone(text: &[char], mut groups: &[Group], alone: bool) -> bool {
     let all = digits(text, groups);
     let local = all.strip_prefix("0086").or(all.strip_prefix("86")).filter(|d| d.len() == 11);
     match shape[..] {
-        [11] | [3, 4, 4] | [3, 8] | [5, 6] | [7, 4] | [3, 3, 5] if is_mobile(&all) => return true,
+        [11] | [3, 4, 4] if is_mobile(&all) => return true,
+        [3, 8] | [5, 6] | [7, 4] | [3, 3, 5] if is_mobile(&all) && !groups.iter().any(|g| g.dotted) => return true,
         [13 | 15] => return local.is_some_and(is_mobile),
         _ => {}
     }
@@ -345,9 +370,9 @@ const PLACES: [&str; 60] = [
 ];
 // one 汉字, in many words: a place only with a door right after
 const ONE_CHAR_PLACES: &str = "苑府城坊湾里郡阁轩邸居园庭庄寨";
-const NOT_PLACES: [&str; 26] = [
-    "这个", "那个", "哪个", "整个", "一个", "我们", "你们", "他们", "咱们", "全国", "附近", "所有", "每个", "各个", "本地",
-    "城市", "农贸的", "股票", "期货", "国际的", "其他", "什么", "到了", "去了", "公司的", "政府",
+const NOT_PLACES: [&str; 18] = [
+    "这个", "那个", "哪个", "整个", "一个", "每个", "各个", "我们", "你们", "他们", "咱们", "全国", "附近", "所有", "本地",
+    "城市", "其他", "什么",
 ];
 /// Ends no name: 我住 5栋, 送到 5栋.
 const NO_NAME_END: &str = "在住是到的了去和你我他她们来从有或跟与给说往叫送这那哪第共及至";
@@ -377,6 +402,7 @@ const DATE_AFTER: [&str; 34] = [
     "来", "到", "发", "公告", "方案", "调研", "同事", "电池", "赶集", "同学", "决赛", "有", "是", "要", "会", "就",
 ];
 
+const DOOR_FIRST: &str = "甲乙丙丁附负底地";
 const NUMERALS: &str = "零〇一二三四五六七八九十百两";
 
 fn clues(text: &[char]) -> Vec<Found> {
@@ -396,8 +422,17 @@ fn clues(text: &[char]) -> Vec<Found> {
 }
 
 fn found(text: &[char], at: usize) -> Option<(Clue, usize)> {
+    static CLUES: LazyLock<Firsts> = LazyLock::new(|| {
+        let words: [&[&str]; 8] =
+            [&LABELS, &BESIDE, &CROSSING, &ROADS, &VILLAGES, &PLACES, &REGIONS, &SHORT_REGIONS];
+        let firsts = words.into_iter().flatten().filter_map(|w| w.chars().next());
+        Firsts::of(firsts.chain(NUMERALS.chars()).chain(DOOR_FIRST.chars()))
+    });
     let c = text[at];
-    if c.is_ascii_alphanumeric() || NUMERALS.contains(c) || "甲乙丙丁附负底地".contains(c) {
+    if !c.is_ascii_alphanumeric() && !CLUES.has(c) {
+        return None;
+    }
+    if c.is_ascii_alphanumeric() || NUMERALS.contains(c) || DOOR_FIRST.contains(c) {
         if let Some((door, to)) = door(text, at) {
             return Some((Clue::Door(door), to));
         }
