@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use youmo_engine::pinyin::scheme_file::SchemeKeys;
 
 const IMS: &str = r#"{"offered":["pinyin","wubi98","en"],"enabled":["en","pinyin"],"v":1}"#;
 
@@ -35,6 +36,8 @@ fn full(dictionary: &[u8]) -> Phone {
         ("files/engine/words.en.blocked", "teh\n"),
         ("files/engine/learn.log", "the engine's, in no backup"),
         ("files/engine/auxcode.txt", "啊=kk\n"),
+        ("files/engine/shuangpin/ABC.youmosp.new", "half written"),
+        ("files/engine/shuangpin/known.tsv", "000000000000000a\tABC\t智能ABC\n"),
         ("ext/data/pinyin/customphrase", "yx=1\n我的邮箱"),
         ("ext/data/pinyin/commonwords.txt", "常用"),
         ("ext/data/pinyin/rarechars.txt", ""),
@@ -49,6 +52,7 @@ fn full(dictionary: &[u8]) -> Phone {
     ] {
         put(p, f, b);
     }
+    put(p, "files/engine/shuangpin/ABC.youmosp", SchemeKeys::ready("ABC").unwrap().write("智能ABC", "ABC"));
     put(p, "ext/data/pinyin/dictionaries/大.txt", dictionary);
     put(p, "ext/theme/v4/薄荷/theme.xml", pixel_named("薄荷"));
     put(p, "ext/theme/v4/薄荷/layouts/qwerty.xml", "<layout/>");
@@ -229,6 +233,8 @@ fn a_backup_has_the_phones_files_and_every_setting() {
             "data/quickphrase.d/快捷.mb",
             "data/voice/writing.txt",
             "engine/auxcode.txt",
+            "engine/shuangpin/ABC.youmosp",
+            "engine/shuangpin/known.tsv",
             "input-methods.json",
             "layouts/tide-18.xml",
             "quickphrase/state.json",

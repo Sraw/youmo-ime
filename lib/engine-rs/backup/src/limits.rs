@@ -57,6 +57,8 @@ pub fn entry_cap(name: &str) -> u64 {
 
 /// a text file the engine or the host reads whole
 pub const TEXT_BYTES: u64 = 16 << 20;
+// what the engine reads of a scheme; the table of a thousand ids is within it
+const SCHEME_BYTES: u64 = youmo_engine::pinyin::scheme_file::MOST_BYTES as u64;
 const AUX_BYTES: u64 = youmo_engine::stroke::aux_code::MOST_BYTES as u64;
 
 /// The most bytes the file `name` of an item of `kind` may have, and all the item's, for the item to be restored;
@@ -84,6 +86,7 @@ pub fn item_cap(kind: ItemKind, name: &str) -> (u64, u64) {
         | ItemKind::FcitxConfig => (TEXT_BYTES, TEXT_BYTES),
         // past what the engine reads a table restored would do nothing
         ItemKind::AuxCode => (AUX_BYTES, AUX_BYTES),
+        ItemKind::Shuangpin => (SCHEME_BYTES, SCHEME_BYTES),
         _ => (ENTRY_BYTES, TOTAL_BYTES),
     }
 }

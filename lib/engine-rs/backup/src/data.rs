@@ -177,6 +177,8 @@ pub(crate) fn own_settings(
 // offered; */OfferWords: the tables and strokes learn their words unasked)
 const RETIRED: &[&str] = &[
     "stroke_page_hint_shown",
+    "scheme_retired_told",
+    "scheme_retired_unseen",
     "calculation_replaces_sum",
     "Wubi/OfferWords",
     "Cangjie/OfferWords",
@@ -381,6 +383,29 @@ mod tests {
 
     fn one(key: &str, value: &str) -> (String, Vec<(SkipReason, String)>) {
         take(&format!("{{\"v\":1,\"values\":{{\"{key}\":{value}}}}}"), "android").unwrap()
+    }
+
+    // each crate names the schemes itself: the settings' table stands without the engine
+    #[test]
+    fn a_scheme_is_a_setting_where_it_is_one_to_the_engine() {
+        use youmo_engine::pinyin::scheme_file::{is_id, ready_made};
+        use youmo_engine::runtime::settings::SCHEMES;
+        let ids = SCHEMES.iter().map(|(n, _)| *n).chain(ready_made().map(|(id, _)| id));
+        let odd = [
+            "own-3f9a1c07",
+            "own-3F9A1C07",
+            "own-3f9a1c0",
+            "own-3f9a1c077",
+            "own-",
+            "",
+            "xiaohe",
+            "../a",
+            "own-3f9a1c0g",
+        ];
+        for s in ids.chain(odd) {
+            let known = SCHEMES.iter().any(|(n, _)| *n == s) || is_id(s);
+            assert_eq!(Check::Scheme.takes(s), known, "{s}");
+        }
     }
 
     #[test]

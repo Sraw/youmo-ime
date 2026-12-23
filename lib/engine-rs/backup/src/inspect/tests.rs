@@ -4,6 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use tempfile::TempDir;
+use youmo_engine::pinyin::own_schemes::{self, OwnSchemes};
+use youmo_engine::pinyin::scheme_file::{self, SchemeKeys};
 use youmo_scene::theme::pack_check;
 
 /// A phone: the App's files on volume 0, its external storage on volume 1, Android's way.
@@ -1219,6 +1221,95 @@ fn the_aux_code_table_is_replaced_where_the_backup_has_one_and_never_cleared() {
     let without = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = previewed(&without, &ph);
     assert!(p.restore.iter().all(|r| r.kind != ItemKind::AuxCode), "{:?}", p.restore);
+}
+
+fn restored_on(zip: &[u8], ph: &Phone) {
+    inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+    commit(&ph.roots, &token()).unwrap();
+}
+
+fn scheme(id: &str, name: &str, ing: char) -> String {
+    let keys = SchemeKeys::built_in("XIAOHE").unwrap().write(name, id);
+    keys.replace("ing=K", &format!("ing={ing}"))
+}
+
+/// The user's schemes on the phone.
+fn schemes(ph: &Phone) -> OwnSchemes {
+    OwnSchemes::at(&ph.roots.root(RootId::Engine).path)
+}
+
+fn names_of(ph: &Phone) -> Vec<(String, String)> {
+    schemes(ph).list().into_iter().map(|s| (s.id, s.name)).collect()
+}
+
+// @Uat("SP-122")
+#[test]
+fn the_schemes_of_a_backup_join_the_phones_and_take_the_place_of_their_own() {
+    let ph = phone();
+    let of = |id: &str, name: &str, ing| scheme_file::read(scheme(id, name, ing).as_bytes()).unwrap();
+    for (id, name, ing) in
+        [("own-00000001", "手机的", 'K'), ("own-00000002", "两边都有", 'K'), ("own-00000003", "删掉的", 'L')]
+    {
+        schemes(&ph).keep(&of(id, name, ing), "", own_schemes::Place::New).unwrap();
+    }
+    schemes(&ph).delete("own-00000003").unwrap();
+    let both = scheme("own-00000002", "改过的", ';');
+    let (path, gone, bad) = (
+        format!("{SCHEMES}own-00000002.youmosp"),
+        format!("{SCHEMES}ABC.youmosp"),
+        format!("{SCHEMES}own-00000009.youmosp"),
+    );
+    let known = format!("{SCHEMES}known.tsv");
+    let ready = scheme("ABC", "智能ABC", 'Y');
+    let items = [&path, &gone, &bad, &known].map(|p| it("shuangpin", p)).to_vec();
+    let rows = "0000000000000001\town-0000000a\t别处删的\n";
+    let zip = written(
+        "ios",
+        &["shuangpin"],
+        items,
+        &[(&path, both.as_bytes()), (&gone, ready.as_bytes()), (&bad, b"junk"), (&known, rows.as_bytes())],
+    );
+    let p = previewed(&zip, &ph);
+    assert_eq!(p.restore, [Restore { kind: ItemKind::Shuangpin, count: 2, how: How::Merge }]);
+    assert_eq!(
+        p.skip.iter().map(|s| (s.kind, s.reason, s.count)).collect::<Vec<_>>(),
+        [(Some(ItemKind::Shuangpin), SkipReason::BadItem, 1)]
+    );
+    restored_on(&zip, &ph);
+    let mut here = names_of(&ph);
+    here.sort();
+    let want = [("ABC", "智能ABC"), ("own-00000001", "手机的"), ("own-00000002", "改过的")];
+    assert_eq!(here, want.map(|(i, n)| (i.to_string(), n.to_string())));
+    let deleted = |id| schemes(&ph).name_of(id).unwrap();
+    assert_eq!([deleted("own-00000003"), deleted("own-0000000a")].map(|d| d.0), ["删掉的", "别处删的"]);
+    // imported again, the one deleted here is the same scheme
+    let again = scheme("", "x", 'L').replace("编号=\n", "");
+    let again = scheme_file::read(again.as_bytes()).unwrap();
+    assert_eq!(schemes(&ph).keep(&again, "", own_schemes::Place::New).unwrap(), "own-00000003");
+}
+
+#[test]
+fn a_backup_from_before_the_schemes_leaves_the_phones_and_twenty_are_the_most() {
+    let ph = phone();
+    let finals = "QWERTYUIOPASDFGHJKLZ";
+    for ing in finals.chars().take(19) {
+        let read = scheme_file::read(scheme("", "x", ing).replace("编号=\n", "").as_bytes()).unwrap();
+        schemes(&ph).keep(&read, "", own_schemes::Place::New).unwrap();
+    }
+    let without = written("ios", &[], vec![it("auxcode", AUX_CODE)], &[(AUX_CODE, "啊=kk\n".as_bytes())]);
+    let other = phone();
+    schemes(&other).add_ready("ABC").unwrap();
+    restored_on(&without, &other);
+    assert_eq!(names_of(&other).len(), 1);
+    let paths = ["own-0000000a", "own-0000000b"].map(|id| format!("{SCHEMES}{id}.youmosp"));
+    let texts = ["own-0000000a", "own-0000000b"].map(|id| scheme(id, id, 'Z'));
+    let entries: Vec<_> = paths.iter().zip(&texts).map(|(p, t)| (p.as_str(), t.as_bytes())).collect();
+    let zip = written("ios", &[], paths.iter().map(|p| it("shuangpin", p)).collect(), &entries);
+    let p = previewed(&zip, &ph);
+    assert_eq!(p.skip.iter().map(|s| s.reason).collect::<Vec<_>>(), [SkipReason::TooMany]);
+    restored_on(&zip, &ph);
+    assert_eq!(names_of(&ph).len(), 20);
 }
 
 fn quick(ph: &Phone) -> Vec<String> {

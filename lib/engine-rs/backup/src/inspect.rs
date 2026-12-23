@@ -6,7 +6,8 @@ use crate::data::{self, InputMethods, Left, QuickPhraseState, version_for};
 use crate::disk::{self, lock, refusal};
 use crate::export::theme_id;
 use crate::items::{
-    Dst, How, ItemKind, KNOWN_V, QUICK_PHRASES, RootId, classify, entry_fits, never_restored, on_phone, replaced,
+    Dst, How, ItemKind, KNOWN_V, QUICK_PHRASES, RootId, SCHEMES, classify, entry_fits, never_restored, on_phone,
+    replaced,
 };
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
@@ -23,6 +24,8 @@ use std::io::{BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
+use youmo_engine::pinyin::own_schemes::{KNOWN, Known, MOST_SCHEMES, OwnSchemes, id_of};
+use youmo_engine::pinyin::scheme_file;
 use youmo_engine::store::RecordFormat;
 use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
 use youmo_scene::theme::reader;
@@ -384,7 +387,9 @@ fn preview(
                 for (reason, key) in part.iter().flat_map(|p| &p.1) {
                     skipped(Some(*k), *reason, 1, shown_key(key));
                 }
-                if n > 0 || !matches!(k, ItemKind::Android | ItemKind::Settings | ItemKind::Favorites) {
+                if n > 0
+                    || !matches!(k, ItemKind::Android | ItemKind::Settings | ItemKind::Favorites | ItemKind::Shuangpin)
+                {
                     let sum = restore.entry(*k).or_default();
                     *sum = sum.saturating_add(n);
                 }
@@ -681,6 +686,35 @@ impl Staging<'_> {
         Ok(())
     }
 
+    /// The staged 双拼 schemes that do not read skipped, and those past how many the phone holds with its own; the
+    /// table of ids made the phone's with the backup's put in.
+    fn check_schemes(&mut self) -> Result<(), Refusal> {
+        let phone = OwnSchemes::at(&self.roots.root(RootId::Engine).path);
+        let mut held: BTreeSet<String> = phone.list().into_iter().map(|s| s.id).collect();
+        for item in 0..self.fates.len() {
+            let Fate::Staged(ItemKind::Shuangpin, dst) = &self.fates[item] else { continue };
+            let at = self.staged(self.volume(dst), &self.paths[item]);
+            let bytes = fs::read(&at).map_err(refusal)?;
+            let name = self.paths[item].strip_prefix(SCHEMES).unwrap_or_default();
+            if name == KNOWN {
+                let text = phone.known().merged(&Known::parse(&bytes)).text();
+                fs::write(&at, &text).map_err(refusal)?;
+                self.listed.entry(item).or_default().insert(self.paths[item].clone(), text.len() as u64);
+                self.parts.insert(item, (0, Left::new()));
+                continue;
+            }
+            let id = id_of(name).unwrap_or_default().to_owned();
+            if scheme_file::read(&bytes).is_err() {
+                self.skip(item, SkipReason::BadItem)?;
+            } else if held.len() >= MOST_SCHEMES && !held.contains(&id) {
+                self.skip(item, SkipReason::TooMany)?;
+            } else {
+                held.insert(id);
+            }
+        }
+        Ok(())
+    }
+
     /// The backup's switches and times of use put into its quick phrases' directory, which takes the place of the
     /// phone's whole; the phone's own switches where the backup has none. Without phrases the switches alone.
     fn check_quick_phrases(&mut self, m: &Manifest) -> Result<(), Refusal> {
@@ -932,6 +966,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         .and_then(|f| read(BufReader::new(f), &mut s))
         .and_then(|m| {
             s.check_items()?;
+            s.check_schemes()?;
             s.check_data(&m)?;
             s.check_quick_phrases(&m)?;
             s.still_owned()?;

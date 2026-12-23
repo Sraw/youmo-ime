@@ -5,7 +5,7 @@ use crate::data::{self, Favorite, InputMethods};
 use crate::disk;
 use crate::inspect::{Caps, Platform, Roots, SkipReason};
 use crate::items::{
-    AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, classify, entry_fits, never_restored, replaced,
+    AUX_CODE, Dst, How, ItemKind, QUICK_PHRASE_STATE, RootId, SCHEMES, classify, entry_fits, never_restored, replaced,
 };
 use crate::limits::{LEARNING, item_cap};
 use crate::manifest::{AppInfo, FORMAT, Item, Manifest, sha256};
@@ -21,6 +21,7 @@ use std::thread;
 use std::time::Duration;
 use youmo_engine::english::blocks;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
+use youmo_engine::pinyin::own_schemes;
 use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
 use youmo_settings::schema::{schema, theme_version};
 
@@ -327,6 +328,13 @@ fn collect(roots: &Roots, caps: &Caps, own: Own) -> Result<(Manifest, Writer), B
     }
     if let Some(at) = kept_at(roots, ItemKind::AuxCode, AUX_CODE) {
         w.file(ItemKind::AuxCode, AUX_CODE, at)?;
+    }
+    for f in disk::names(&roots.root(RootId::Engine).path.join(own_schemes::DIR))? {
+        // one not to be read is not carried: it types nothing here either
+        let path = format!("{SCHEMES}{f}");
+        if let Some(at) = kept_at(roots, ItemKind::Shuangpin, &path) {
+            w.file(ItemKind::Shuangpin, &path, at)?;
+        }
     }
     let dictionaries = "data/pinyin/dictionaries/";
     let dir = roots.root(RootId::HostData).path.join(&dictionaries["data/".len()..]);

@@ -30,8 +30,8 @@ pub use inspect::{
     SkipReason, Token, inspect,
 };
 pub use items::{
-    ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, QUICK_PHRASE_STATE, RootId, classify, entry_fits,
-    replaced,
+    ALL, AUX_CODE, Dst, FCITX_CONFIGS, How, ItemKind, KNOWN_V, QUICK_PHRASE_STATE, RootId, SCHEMES, classify,
+    entry_fits, replaced,
 };
 pub use journal::{
     INPUT_METHODS, LEARNING_REVERT, LocalState, Pending, Reason, Role, SETTINGS, Step, abandon, commit, leave_theme,
