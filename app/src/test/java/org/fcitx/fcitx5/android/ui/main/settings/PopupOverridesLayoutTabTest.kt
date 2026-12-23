@@ -129,6 +129,24 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals("哈哈", list.first)
     }
 
+    // the keyboard drawn over has no such key as it is typed on there: the items in their own order, not an empty card
+    @Test
+    @Uat("ST-544")
+    fun aKeyItsOwnWhenHidesIsEditedInAFlatList() {
+        k17 { it.replace("<key id=\"ha\"", "<key id=\"ha\" when=\"ime=english\"") }
+        assertTrue("ha\" when=\"ime=english\"" in File(dir, "my-k17.xml").readText())
+        keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "my-k17")
+        openPage()
+        clickName("我的 17 键")
+        val d = dialogOf("哈")
+        fun views() = KeyboardHarness.all(d.window!!.decorView)
+        assertTrue(views().filterIsInstance<MenuStage>().none())
+        val items = views().filter { it.hasOnClickListeners() }.mapNotNull { it.contentDescription?.toString()?.substringBefore(", ") }.toList()
+        assertTrue("$items", listOf("哈哈", "嘿").all { it in items })
+        d.dismiss()
+        st.idle()
+    }
+
     // an app-named key is the app's: letters and swipes the layout's own, the long press and editor the 18 keys'; the layout
     // let go, its tab goes and 全键盘 is picked
     @Test

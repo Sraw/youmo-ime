@@ -65,6 +65,12 @@ export function menuSpot(editor: SwipeEditorState, item: number, grid: SwipeMenu
   return words.filter((w: string) => w.length > 0).join('，');
 }
 
+/** The items row by row from the top, as seen: a screen reader goes by the elements' order. */
+export function menuOrder(grid: SwipeMenuGrid | undefined): number[] {
+  const at = (i: number): number => grid === undefined ? i : grid.itemRows[i] * 1000 + grid.itemPlaces[i];
+  return (grid?.itemRows ?? []).map((_: number, i: number) => i).sort((a: number, b: number) => at(a) - at(b));
+}
+
 /** The line under the popup: how the selected is dragged, or why a drag sprang back. */
 export function menuLine(editor: SwipeEditorState, refused: boolean): string {
   if (refused) {
@@ -72,7 +78,9 @@ export function menuLine(editor: SwipeEditorState, refused: boolean): string {
   }
   const chars = Array.from(editor.items[editor.selected]?.text ?? '');
   if (chars.length === 0) {
-    return '和键盘上弹出的一样排，手指下的是首选';
+    // with no first the one letting go types is not one the user set
+    return editor.first < 0 && editor.under >= 0 ? `松手打出 ${editor.items[editor.under].text}，未设首选` :
+      '和键盘上弹出的一样排，手指下的是首选';
   }
   return `选中了「${chars.length > 6 ? chars.slice(0, 6).join('') + '…' : chars.join('')}」。按住它拖到别的字上，两个字换位置`;
 }

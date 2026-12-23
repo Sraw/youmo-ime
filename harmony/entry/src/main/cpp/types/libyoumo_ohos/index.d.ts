@@ -2822,10 +2822,11 @@ export interface SwipeMenuGrid {
   itemPlaces: number[];
 }
 
-/** first and selected -1 for none. */
+/** first, selected and under -1 for none; under: what the long press let go at once types, the first or with none the one it opens on. */
 export interface SwipeEditorState {
   items: SwipeItem[];
   first: number;
+  under: number;
   selected: number;
   canMakeFirst: boolean;
   canLeft: boolean;

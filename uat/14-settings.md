@@ -1003,11 +1003,11 @@
 ### ST-153 [P1] 按键编辑框：三张卡片，打开就看得到上滑、下滑现在是什么
 - **前提**：B0-设置，上滑、下滑默认。
 - **操作**：选全键盘，点 a；不滚动，看对话框；点「下滑」那张的标题；点「长按首选」；看「下滑」的标题行；点「上滑」的标题。
-- **预期**：打开时「长按菜单」展开着（@ 带框），「上滑」的标题行写「长按首选 @」，「下滑」写「命令：全选」，三个标题行和「确定」都在屏幕里；
+- **预期**：打开时「长按菜单」展开着（@ 在手指下亮着），「上滑」的标题行写「长按首选 @」，「下滑」写「命令：全选」，三个标题行和「确定」都在屏幕里；
   点「下滑」后它展开、「长按菜单」收起成一行「首选 @ · 共 N 个」，三个标题行还都在；选了「长按首选」，标题行跟着变；点「上滑」后「下滑」收起，写「长按首选 @」。取消，键没变。
   另：「下滑」选「文字」、在它的文字框里打几个字（键盘弹出来），再点「上滑」的标题：「下滑」收起，键盘跟着收下去，不留在屏幕上。
-  另：选注音九键，点一个长按列表里有字、却没有首选的注音组键：「长按菜单」的标题行写「无首选 · 共 N 个」，不写「首选 … · 共 N 个」；「上滑」「下滑」的选项里「长按首选」后面不跟字。
-- **JVM**：`PopupOverridesFragmentTest$Cards.theEditorsCardsOpenOneAtATimeEachSayingWhatIsSet`、`PopupOverridesFragmentTest$Row.aGroupOfNoFirstIsSaidToHaveNone`（无首选的组：「无首选 · 共 N 个」，「长按首选」不带字）、`SettingsCardsLayoutTest.smallPhonesWindow`（三个标题行和「确定」在可见区里，按钮竖排时也是）；`FoldCardTest.a card folded over its focused field lets the focus and the keyboard go`（收起的卡里有焦点的输入框：键盘收下）。
+  另：选注音九键，点一个长按列表里有字、却没有首选的注音组键：「长按菜单」的标题行写「松手打出 X，未设首选 · 共 N 个」（X 是手指下亮着的那个），下面没选中字时也写「松手打出 X，未设首选」，不写「首选 … · 共 N 个」；「上滑」「下滑」的选项里「长按首选」后面不跟字。
+- **JVM**：`PopupOverridesFragmentTest$Cards.theEditorsCardsOpenOneAtATimeEachSayingWhatIsSet`、`PopupOverridesFragmentTest$Row.aGroupOfNoFirstIsSaidToHaveNone`（无首选的组：「松手打出 X，未设首选 · 共 N 个」，「长按首选」不带字）、`SettingsCardsLayoutTest.smallPhonesWindow`（三个标题行和「确定」在可见区里，按钮竖排时也是）；`FoldCardTest.a card folded over its focused field lets the focus and the keyboard go`（收起的卡里有焦点的输入框：键盘收下）。
 
 ### ST-154 [P1] 按键编辑框：出错时自动展开出错的那张；选中字符时输入框不跳
 - **前提**：B0-设置。
@@ -1155,7 +1155,7 @@
 <!-- 061-custom-layout §9 (L6) -->
 - **前提**：B0-设置；「下载」里有 `uat/fixtures/layouts/uat-names.layout`（18 键的 H、JK 并成 `HJK`，底排上面多一个打「哈」的键：上滑写「哈哈」，长按写「嘿」）。
 - **操作**：**外观 → 布局 → + → 导入布局文件** 选它，点 **导入**，「现在就用在」只勾 **拼音**，点 **确定**；**按键 → 按键字符和快捷键**，看顶上的卡片；点「UAT 键名」；看 `WE`、`HJK`、`哈` 三个键；点 `WE`，看对话框顶上，取消；点 `哈`，看长按菜单和上滑。
-- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（带框，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
+- **预期**：卡片多出一张「UAT 键名」，在「功能键」前面。点它后下面画的是 17 键：`WE` 的下面写「共用」（在边框外，不压键的边框和下滑角标，这几行的行距跟着加；`HJK` 和同一行别的键一样高），`HJK`、`哈` 没有；`WE` 的对话框顶上写「和「18 键」共用：这里改了，那边的同名键也跟着变」；`哈` 的长按菜单里有「哈哈」（手指下亮着的，是长按首选）和「嘿」，上滑是「长按首选 哈哈」。
 - **JVM**：`PopupOverridesLayoutTabTest.aLayoutInUseHasATabOfItsOwnKeys`、`KeyShortcutPagesTest.aLayoutsTabIsMadeFromItsKeys`、`KeyDataTest.aUsersNewNamesDefaultsAreWhatItsLayoutWrites`、`SharedKeyTagTest`（26 键的窄键、最小的屏、字号 200%、横屏深色时「共用」都整个在键下面，功能键下面的名字也一样）。
 
 ### ST-186 [P2] 按键字符和快捷键：导入了没用的布局没有卡片
@@ -2313,9 +2313,9 @@
 
 ### ST-537 [P1] 打开的文件不对、打不开、连着打开两个
 - **前提**：同 ST-535。
-- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局。
-- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上。都不闪退。
-- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`；设备上手工看一遍 D。
+- **操作**：A：把 `notes.md` 改名 `a.theme` 打开；一个超过 64 KB 的 `a.layout` 打开。B：打开一个已经删掉的 `.theme` 的地址。C：没有名字、内容也不是主题或布局的打开。D：打开一个主题，确认框还在时回文件管理器再打开一个布局；导入它，「现在就用在」还在时再打开一个主题，取消，点那个旧框原来的位置。E：确认框还在时转屏。F：手机上有同名的 3.0 主题时再打开它。
+- **预期**：A：到 **外观** 页说导入出错和原因（不是主题、文件太大），什么都不留。B：同样由主题的导入说打不开。C：提示「不是能导入的文件」。D：前一个的确认框收起，只问后一个；前一个没装上；「现在就用在」也跟着它那一页收起。E：转过来再问一次，取消后再转不再问。F：标题写着主题名，下面写「会替换你已有的同名主题。」。都不闪退。
+- **JVM**：`OpenedLooksUatTest.aFileOnlyNamedAsOneIsRefusedByItsImport`、`OpenedLooksUatTest.ofTwoOpenedQuicklyTheLastIsAskedAbout`、`OpenedLooksUatTest.theQuestionAfterAnImportGoesWithItsPage`、`OpenedLooksUatTest.aFileNotYetAnsweredIsAskedAboutAgainAfterATurn`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`；设备上手工看一遍 D。
 
 ### ST-561 [P2] 带单个按键声音的主题导入 0.7.3：照常能用，只是没有单个按键的声音
 - **前提**：装 0.7.3 正式包和它的文字包，设为当前键盘；「下载」里有 `uat/tools/key_sounds_theme.py` 做的 `uat-key-sounds.theme`；按键音 **启用**，按键音音色 **跟随主题**。

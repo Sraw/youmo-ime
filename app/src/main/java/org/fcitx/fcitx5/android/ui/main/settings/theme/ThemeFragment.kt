@@ -77,13 +77,25 @@ class ThemeFragment : Fragment(), SearchAnchors {
         if (key in SIZE_KEYS) lifecycleScope.launch { previewUi.recalculateSize() }
     }
 
-    // opened from another app: asked about once, not again on the way back or as the page is made anew
+    // opened from another app: asked about once, not again on the way back; the page made anew (a turn) before the answer asks again
     private var opened: SettingsRoute.OpenedLook? = null
+    private var unanswered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null) return
+        if (savedInstanceState?.getBoolean(UNANSWERED) == false) return
         opened = findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+        unanswered = opened != null
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(UNANSWERED, unanswered)
+    }
+
+    /** Taken, declined, or said to be no import. */
+    fun openedAnswered() {
+        unanswered = false
     }
 
     /** The file a tab is to import on arrival, given once. */
@@ -251,6 +263,12 @@ class ThemeFragment : Fragment(), SearchAnchors {
         super.onStop()
     }
 
+    override fun onDestroyView() {
+        // left with the question open: not asked again on the way back
+        if (activity?.isChangingConfigurations != true) unanswered = false
+        super.onDestroyView()
+    }
+
     override fun onDestroy() {
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         AppPrefs.getInstance().keyboard.unregisterOnChangeListener(onSizeChangeListener)
@@ -260,6 +278,7 @@ class ThemeFragment : Fragment(), SearchAnchors {
     // the built-in themes by name (the user's own are not searched; the list shows them)
     companion object : SearchablePage {
         private const val LAYOUTS_TAB = 2
+        private const val UNANSWERED = "opened_unanswered"
 
         private const val THEME = "view:theme/"
 

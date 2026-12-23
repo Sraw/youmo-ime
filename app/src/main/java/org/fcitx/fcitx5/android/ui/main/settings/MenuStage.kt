@@ -83,6 +83,9 @@ class MenuStage(
         )
     }
 
+    /** False where the key is on no board as it stands (a layout's own `when=` hides it): nothing to draw the list over. */
+    val drawn: Boolean get() = on != null
+
     private var grid: RustListEditor.Grid? = null
     private var keyWidth = 1
     private var popup: Scene? = null

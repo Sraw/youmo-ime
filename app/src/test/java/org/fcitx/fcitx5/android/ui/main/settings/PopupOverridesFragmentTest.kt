@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.g14
 import org.fcitx.fcitx5.android.engine.pinyin.nineSp
+import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -1677,7 +1678,11 @@ class PopupOverridesFragmentTest {
             val items = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!.edit(KeyId.of(key.name)).items
             val d = dialogOf(key.label)
             val texts = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
-            assertTrue(texts.toString(), st.s(R.string.long_press_card_summary_no_first, items.size) in texts)
+            val resolver = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!
+            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(it, resolver.defaultOf(KeyId.of(key.name))).under }
+            assertTrue(opens in items)
+            assertTrue(texts.toString(), st.s(R.string.long_press_card_summary_no_first, opens, items.size) in texts)
+            assertTrue(texts.toString(), st.s(R.string.long_press_no_first, opens) in texts)
             assertTrue(texts.toString(), items.none { st.s(R.string.long_press_card_summary, it, items.size) in texts })
             assertTrue(texts.toString(), texts.none { t -> items.any { t == st.s(R.string.swipe_way_said, st.s(R.string.slot_first), it) } })
             d.dismiss()

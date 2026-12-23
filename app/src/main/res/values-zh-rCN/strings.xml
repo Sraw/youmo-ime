@@ -29,7 +29,6 @@
     <string name="whether_import_dict">您想导入这个词库吗？</string>
     <string name="opened_file_not_importable">不是能导入的文件</string>
     <string name="whether_import_pack">您想导入这个资源包吗？</string>
-    <string name="whether_import_theme">您想导入这个主题吗？</string>
     <string name="loading">加载中</string>
     <string name="clipboard_listening">记录剪贴板历史</string>
     <string name="clipboard_limit">剪贴板历史记录上限</string>
@@ -1963,7 +1962,8 @@
     <string name="shortcut_card_count">%1$d/%2$d</string>
     <string name="long_press_card">长按菜单</string>
     <string name="long_press_card_summary">首选 %1$s · 共 %2$d 个</string>
-    <string name="long_press_card_summary_no_first">无首选 · 共 %1$d 个</string>
+    <string name="long_press_card_summary_no_first">松手打出 %1$s，未设首选 · 共 %2$d 个</string>
+    <string name="long_press_no_first">松手打出 %1$s，未设首选</string>
     <string name="long_press_card_summary_none">长按不弹出字符</string>
     <string name="long_press_card_read_only">只读</string>
     <string name="long_press_card_line">和键盘上弹出的一样排，手指下的是首选</string>

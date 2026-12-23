@@ -244,6 +244,22 @@ class ClipboardSplitUatTest {
         h.waitFor("listed") { h.entry("x.com li") != null }
     }
 
+    /** The title gives way, not the buttons. */
+    @Test
+    @Uat("TB-404")
+    fun largeTextCutsTheTitleNotTheButtons() {
+        org.robolectric.RuntimeEnvironment.setFontScale(1.3f)
+        h.start()
+        h.copied("发到 li@x.com 看看")
+        h.clipboard("发到 li@x.com 看看")
+        split("发到 li@x.com 看看", "x.com")
+        val title = h.box(KeyboardHarness.all(h.inputView).first { h.shown(it) && it is TextView && it.text.toString() == s(R.string.clipboard_split) })
+        val places = buttonPlaces()
+        assertTrue("$title $places", title.right <= places[0].left)
+        places.zipWithNext { a, b -> assertTrue("$places", a.right <= b.left) }
+        assertTrue("$places", places.last().right <= h.box(h.inputView).right)
+    }
+
     /** Shown as text with 隐藏敏感信息 off, an entry marked sensitive can be split: what is copied of it is marked too. */
     @Test
     @Uat("TB-404")

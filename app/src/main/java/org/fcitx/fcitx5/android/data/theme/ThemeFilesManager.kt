@@ -390,8 +390,13 @@ object ThemeFilesManager {
     sealed interface Opened {
         data class Json(val imported: Imported) : Opened
 
-        /** A 3.0 theme the user is asked about first. */
-        class Unasked internal constructor(private val unpacked: File, private val import: () -> Imported) : Opened {
+        /** A 3.0 theme the user is asked about first: [name] as it would be listed, [replaces] the user's one of that name. */
+        class Unasked internal constructor(
+            private val unpacked: File,
+            val name: String,
+            val replaces: Boolean,
+            private val import: () -> Imported,
+        ) : Opened {
             /** Off the main thread; what was unpacked is removed either way. */
             fun commit(): Result<Imported> = runCatching {
                 try {
@@ -518,8 +523,8 @@ object ThemeFilesManager {
                     File(temp, ThemePackFiles.THEME_XML).isFile -> pack(temp, names, themes)
                     asks -> {
                         // what is no theme is said so, not asked about
-                        themeJson(extracted)
-                        Opened.Unasked(temp) { importJson(extracted, themes) }
+                        val read = readJson(extracted, themes)
+                        Opened.Unasked(temp, read.theme.name, read.replaces != null) { importJson(extracted, themes) }
                     }
                     else -> Opened.Json(importJson(extracted, themes))
                 }
@@ -660,7 +665,10 @@ object ThemeFilesManager {
     private fun themeJson(extracted: List<File>): File =
         extracted.find { it.isFile && it.extension == "json" && !it.name.startsWith("._") } ?: errorRuntime(R.string.exception_theme_json)
 
-    private fun importJson(extracted: List<File>, themes: List<Theme>): Imported {
+    /** [theme] as it would be listed, [renamed] where its own name is taken; [replaces]: the user's one of that name. */
+    private class ReadJson(val theme: Theme.Custom, val own: String, val renamed: Boolean, val migrated: Boolean, val replaces: Theme.Custom?)
+
+    private fun readJson(extracted: List<File>, themes: List<Theme>): ReadJson {
         val jsonFile = themeJson(extracted)
         val (read, migrated) = Json.decodeFromString(
             CustomThemeSerializer.WithMigrationStatus,
@@ -676,7 +684,13 @@ object ThemeFilesManager {
         val renamed = taken(read.name)
         val decoded = if (!renamed) read else generateSequence(1) { it + 1 }.map { read.copy(name = suffixed(read.name, "-$it")) }
             .first { free(it.name) }
-        val oldTheme = themes.find { it.name == decoded.name } as? Theme.Custom
+        return ReadJson(decoded, read.name, renamed, migrated, themes.find { it.name == decoded.name } as? Theme.Custom)
+    }
+
+    private fun importJson(extracted: List<File>, themes: List<Theme>): Imported {
+        val read = readJson(extracted, themes)
+        val decoded = read.theme
+        val oldTheme = read.replaces
         val newCreated = oldTheme == null
         val unlisted = if (oldTheme == null) themeFile(decoded).takeIf { it.isFile }?.let { file ->
             runCatching { Json.decodeFromString(CustomThemeSerializer, file.readText()) }.onFailure {
@@ -692,7 +706,7 @@ object ThemeFilesManager {
         writingInSaving { place(files, oldFiles, newTheme) }
         // only once the json names the new files, so a failed write leaves the replaced theme whole
         (oldFiles - files.keys - others).mapNotNull(::importedFile).forEach { it.delete() }
-        return Imported(newCreated, newTheme, migrated, read.name.takeIf { renamed })
+        return Imported(newCreated, newTheme, read.migrated, read.own.takeIf { read.renamed })
     }
 
     // cut by whole code points so the json's file name stays within 255 bytes

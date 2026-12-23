@@ -102,8 +102,8 @@ class MainActivity : AppCompatActivity() {
             // no up arrow at the top level (system back still leaves)
             supportActionBar?.setDisplayHomeAsUpEnabled(!dest.hasRoute<SettingsRoute.Index>())
         }
-        // recreated: the pages are restored and the intent was acted on
-        val entry = if (savedInstanceState == null) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
+        // recreated: the pages are restored and the intent was acted on, but for a file still read or asked about
+        val entry = if (savedInstanceState?.getBoolean(KEY_OPENED) != false) processIntent(intent) else GuidePolicy.Entry.LAUNCHER
         opening = try {
             Hooks.opening(entry, savedInstanceState?.getBoolean(KEY_DECIDE))
         } catch (e: LinkageError) {
@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_OPENED, opened?.isActive == true || asked?.isShowing == true)
         opening?.let { outState.putBoolean(KEY_DECIDE, it.saved(reading = introRead?.isActive == true)) }
     }
 
@@ -316,6 +317,11 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    override fun onDestroy() {
+        asked?.dismiss()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         viewModel.fcitx.runIfReady {
             save()
@@ -339,6 +345,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_HOME = "${BuildConfig.APPLICATION_ID}.EXTRA_HOME"
 
         private const val KEY_DECIDE = "guide_decide"
+        private const val KEY_OPENED = "opened_unanswered"
 
         /**
          * `content://`, or `file://` outside this app's own directories: read with the app's rights, such a path would import

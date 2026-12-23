@@ -379,7 +379,7 @@ async function main() {
     // the keys it did not touch named as they need: none warned of (the first row not split in halves: no other warning)
     check(/^0 个错误，0 个提醒/.test(await count()) || (await count()) === '没有', 'merged: no errors, no warnings: ' + (await count()) + ' ' + await js(`document.getElementById('problems').textContent`));
     const note = await js(`[document.getElementById('grouped-note').hidden, document.getElementById('grouped-note').textContent, document.getElementById('tab-key').textContent]`);
-    check(!note[0] && /^分组键盘：拼音和双拼能用，英文不能用$/.test(note[1]), 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
+    check(!note[0] && note[1] === '分组键盘：拼音和双拼能用（微软双拼除外：没有 ; 键），英文不能用', 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
     check(/键 QW（分组）/.test(note[2]), 'the group key named as 「QW（分组）」: ' + note[2].slice(0, 40));
     // the page's own name of a group is never written as the key's words
     const kindTo = async (v) => {

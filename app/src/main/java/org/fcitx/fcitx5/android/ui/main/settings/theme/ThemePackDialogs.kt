@@ -54,6 +54,10 @@ object ThemePackDialogs {
         SoundKey.BACKSPACE -> R.string.sound_class_backspace
     }
 
+    /** A 3.0 theme's: it has no author nor version to say. */
+    fun confirmText(ctx: Context, theme: ThemeFilesManager.Opened.Unasked): String =
+        (lines(ctx, null, CUSTOM_FORMAT) + listOfNotNull(ctx.getString(R.string.theme_pack_replaces).takeIf { theme.replaces })).joinToString("\n")
+
     fun confirmText(ctx: Context, pack: ThemeFilesManager.Opened.Pack): String {
         val staged = pack.staged
         val out = lines(ctx, staged.theme.meta, staged.theme.version).toMutableList()

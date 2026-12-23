@@ -3,7 +3,8 @@ import UIKit
 
 /// A key's long press in its editor as it pops up over the key (Android's MenuStage): the keyboard's own popup, laid out and
 /// drawn by what the keyboard does both with, over its board drawn pale. A tap selects; held, a character is carried onto
-/// another and the two change places. [refused]: a drag that sprang back; [changed] after any change.
+/// another and the two change places. [refused]: a drag that sprang back; [changed] after any change; [placed]: what can be
+/// done with the list, or its order, is another once placed.
 struct MenuStage: UIViewRepresentable {
     let editor: ListEditor
     let slotKey: String
@@ -11,11 +12,12 @@ struct MenuStage: UIViewRepresentable {
     let version: Int
     let changed: () -> Void
     let refused: () -> Void
+    let placed: () -> Void
 
     func makeUIView(context: Context) -> MenuStageView { MenuStageView(editor: editor, slotKey: slotKey) }
 
     func updateUIView(_ v: MenuStageView, context: Context) {
-        (v.changed, v.refused) = (changed, refused)
+        (v.changed, v.refused, v.replaced) = (changed, refused, placed)
         v.show(dark: dark)
     }
 
@@ -26,9 +28,10 @@ struct MenuStage: UIViewRepresentable {
     }
 
     /// The line under it: how the selected is dragged, or why a drag sprang back.
-    static func line(selected: String?, refused: Bool) -> String {
+    /// [opens]: what letting go types where no first is set.
+    static func line(selected: String?, opens: String?, refused: Bool) -> String {
         if refused { return "字母和数字在最下面一行，符号在上面" }
-        guard let s = selected else { return "和键盘上弹出的一样排，手指下的是首选" }
+        guard let s = selected else { return opens.map { "松手打出 \($0)，未设首选" } ?? "和键盘上弹出的一样排，手指下的是首选" }
         return "选中了「\(s.count > 6 ? s.prefix(6) + "…" : s)」。按住它拖到别的字上，两个字换位置"
     }
 }
@@ -36,6 +39,7 @@ struct MenuStage: UIViewRepresentable {
 final class MenuStageView: UIView {
     var changed: () -> Void = {}
     var refused: () -> Void = {}
+    var replaced: () -> Void = {}
 
     private let editor: ListEditor
     private let slotKey: String
@@ -99,6 +103,12 @@ final class MenuStageView: UIView {
         lay()
     }
 
+    /// Whether [slotKey] is on its board, to draw the list over.
+    static func drawn(_ slotKey: String, dark: Bool) -> Bool {
+        guard let drawing = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs).map(ThemeDrawing.init) else { return false }
+        return (try? drawing.keyboard(of: slotKey, width: ThemeDrawing.size.width))?.scene.keys.contains { $0.shortcut == slotKey } ?? false
+    }
+
     // sized, placed and drawn as the keyboard's openPopup does; the placing may put a list just added to in another order
     private func lay() {
         guard let drawing else { return }
@@ -117,15 +127,24 @@ final class MenuStageView: UIView {
                                             minWidth: Self.keyMinWidth, height: Self.keyHeight, env: board.env))
             ?? [Self.keyMinWidth, Self.keyHeight, Self.keyHeight / 2]
         keyWidth = max(1, sizes[0].rounded(.down))
+        let was = state()
         placed = editor.menuPlace(key: on, keyWidth: Int32(keyWidth))
+        // not while SwiftUI is updating this very view
+        if state() != was { DispatchQueue.main.async { [weak self] in self?.replaced() } }
         let now = editor.items()
         popup = now.isEmpty ? nil : placed.flatMap {
             try? drawing.popup(now.map(\.text), rows: $0.rows, sizes: [keyWidth, sizes[1], sizes[2]],
-                               selected: Int32(now.firstIndex(where: \.first) ?? -1), env: board.env)
+                               selected: editor.under().map(Int32.init) ?? -1, env: board.env)
         }
         if bounds.width > 0 { fit(bounds.width) }
         draw()
         invalidateIntrinsicContentSize()
+    }
+
+    // what the buttons under it read
+    private func state() -> [String] {
+        let at = editor.selected()
+        return editor.items().map(\.text) + [Way4.left, .right].map { way in "\(at.map { editor.canStep(item: $0, toward: way) } ?? false)" }
     }
 
     /// As much of the board as [width] has room for, about the key and all of the popup.
@@ -199,7 +218,7 @@ final class MenuStageView: UIView {
                 let key = CALayer()
                 popup.keys.first { $0.id == "popup/\(i)" }.map { drawing.add($0.ops(pressed: false), to: key) }
                 if let words = Self.tag(marked[i].mark), let b = popup.keys.first(where: { $0.id == "popup/\(i)" })?.bounds {
-                    key.addSublayer(tagLayer(words, under: b, first: marked[i].first))
+                    key.addSublayer(tagLayer(words, under: b, first: editor.under() == UInt32(i)))
                 }
                 l.addSublayer(key)
                 items.append(key)

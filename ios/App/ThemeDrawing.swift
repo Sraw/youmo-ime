@@ -17,10 +17,6 @@ final class ThemeDrawing {
     static let icons: [String: SceneIcon] = keyboardBundle?.url(forResource: "youmo-engine-icons", withExtension: "json")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([String: SceneIcon].self, from: $0) } ?? [:]
 
-    /// A key's list's board (its slot's form), as the keyboard draws it.
-    private static let forms = ["full": "qwerty", "t9": "nine", "g14": "k14", "g18": "k18", "zy9": "zhuyin-nine",
-                                "zyfull": "zhuyin", "num": "number"]
-
     static let keyboardBundle = Bundle.main.builtInPlugInsURL
         .flatMap { Bundle(url: $0.appendingPathComponent("YoumoKeyboard.appex")) }
     /// The built-in packs, in the keyboard.
@@ -84,7 +80,7 @@ final class ThemeDrawing {
 
     /// The board [slotKey]'s key is on (`t9/5`), upright and [width] points wide.
     func keyboard(of slotKey: String, width: CGFloat) throws -> (scene: Scene, env: String) {
-        guard let board = slotKey.split(separator: "/").first.flatMap({ Self.forms[String($0)] }), let text = builtInLayoutText(id: board)
+        guard let board = longPressBoard(slotKey: slotKey), let text = builtInLayoutText(id: board)
         else { throw SceneFailure.problems(["no board for \(slotKey)"]) }
         let env = try env(shift: "none", width: width)
         let layout = SceneLayout(layout: text, fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])

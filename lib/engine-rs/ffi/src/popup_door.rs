@@ -212,6 +212,7 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
     });
     o.number(index(e.selected()))
         .maybe(e.first())
+        .number(index(list.under()))
         .flag(list.can_make_first())
         .all([Toward::Left, Toward::Right], |o, t| o.flag(e.selected().is_some_and(|s| list.can_step(s, t))))
 }

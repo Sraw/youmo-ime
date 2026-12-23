@@ -62,6 +62,7 @@ import org.fcitx.fcitx5.android.input.layout.LayoutThumbnail
 import org.fcitx.fcitx5.android.scene.layout.KeyData
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
@@ -105,7 +106,11 @@ class LayoutListFragment : Fragment() {
     // kept with the page, which may be recreated meanwhile
     private var beingExported: String? = null
     private var reloading: Job? = null
-    private var asking: AlertDialog? = null
+    private val dialogs = PageDialogs(this)
+
+    private fun own(dialog: AlertDialog) = dialogs.own(dialog)
+
+    private fun AlertDialog.Builder.owned() = own(show())
 
     private val adapter = Adapter()
 
@@ -182,8 +187,7 @@ class LayoutListFragment : Fragment() {
 
     override fun onDestroyView() {
         // not over the page that comes after, a second file opened meanwhile
-        asking?.dismiss()
-        asking = null
+        dialogs.dismiss()
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         // the adapter outlives the view (外观 stays on the back stack): detach so the old list is not held and told of reloads
         grid?.adapter = null
@@ -262,6 +266,9 @@ class LayoutListFragment : Fragment() {
         LayoutAddMenu.show(ctx) { importLauncher.launch("*/*") }
     }
 
+    // the file opened from another app, if that is what this was
+    private fun answered() = (parentFragment as? ThemeFragment)?.openedAnswered()
+
     private fun importLayout(uri: android.net.Uri) {
         val ctx = requireContext()
         // made here, SceneThemes keeps its own on the main thread
@@ -278,16 +285,18 @@ class LayoutListFragment : Fragment() {
             }.getOrElse { e ->
                 if (e is CancellationException) throw e
                 Timber.w(e, "cannot import layout")
-                ctx.importErrorDialog(e)
+                answered()
+                own(ctx.importErrorDialog(e))
                 return@withLoadingDialog
             }
+            if ((opened as? CustomLayouts.Opened.Judged)?.verdict !is LayoutImport.Verdict.Ok) answered()
             when (opened) {
-                CustomLayouts.Opened.TooBig -> ctx.importErrorDialog(R.string.layout_import_too_big)
-                CustomLayouts.Opened.NotText -> ctx.importErrorDialog(R.string.layout_import_not_text)
+                CustomLayouts.Opened.TooBig -> own(ctx.importErrorDialog(R.string.layout_import_too_big))
+                CustomLayouts.Opened.NotText -> own(ctx.importErrorDialog(R.string.layout_import_not_text))
                 is CustomLayouts.Opened.Judged -> when (val v = opened.verdict) {
                     is LayoutImport.Verdict.Refused -> dialog(ctx, ctx.getString(R.string.layout_import_refused), LayoutTexts.refused(ctx, v), null)
-                        .setPositiveButton(android.R.string.ok, null).show()
-                    is LayoutImport.Verdict.TooMany -> ctx.importErrorDialog(R.string.layout_import_too_many, v.max)
+                        .setPositiveButton(android.R.string.ok, null).owned()
+                    is LayoutImport.Verdict.TooMany -> own(ctx.importErrorDialog(R.string.layout_import_too_many, v.max))
                     is LayoutImport.Verdict.Ok -> {
                         // fragments read and key data held off the main thread
                         val layout = v.layout
@@ -309,7 +318,7 @@ class LayoutListFragment : Fragment() {
     internal fun confirm(ctx: Context, text: String, ok: LayoutImport.Verdict.Ok, preview: SceneLayout?, back: Map<String, ImKeyboard>) {
         val layout = ok.layout
         val name = LayoutTexts.shown(layout.name, layout.id)
-        asking = dialog(ctx, ctx.getString(R.string.layout_import_title, name), LayoutTexts.confirm(ctx, ok, goesBack(ctx, back)), preview)
+        dialog(ctx, ctx.getString(R.string.layout_import_title, name), LayoutTexts.confirm(ctx, ok, goesBack(ctx, back)), preview)
             .setPositiveButton(R.string.theme_pack_import) { _, _ ->
                 lifecycleScope.withLoadingDialog(ctx) {
                     try {
@@ -326,12 +335,13 @@ class LayoutListFragment : Fragment() {
                         // one: asked of it; more: ticked
                         read?.let { askUse(ctx, it, ask = true) }
                     } catch (e: IOException) {
-                        ctx.importErrorDialog(e)
+                        own(ctx.importErrorDialog(e))
                     }
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .setOnDismissListener { answered() }
+            .owned()
     }
 
     // asked again once saved: a keyboard chosen meanwhile kept, as a delete does
@@ -424,7 +434,7 @@ class LayoutListFragment : Fragment() {
                 .setMessage(ctx.getString(R.string.layout_use_now_panel, panelName(ctx, panel)))
                 .setPositiveButton(R.string.layout_use_yes) { _, _ -> usePanel(ctx, panel, layout.id, layout.name) }
                 .setNegativeButton(R.string.layout_use_no, null)
-                .show()
+                .owned()
             return
         }
         val scheme = EngineState.shuangpinScheme
@@ -451,7 +461,7 @@ class LayoutListFragment : Fragment() {
                 .setMessage(ctx.getString(R.string.layout_use_now, names.single()))
                 .setPositiveButton(R.string.layout_use_yes) { _, _ -> done(slots) }
                 .setNegativeButton(R.string.layout_use_no, null)
-                .show()
+                .owned()
             return
         }
         val checked = BooleanArray(slots.size) { !ask && slots[it] in on }
@@ -460,7 +470,7 @@ class LayoutListFragment : Fragment() {
             .setMultiChoiceItems(names.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton(android.R.string.ok) { _, _ -> done(slots.filterIndexed { i, _ -> checked[i] }) }
             .setNegativeButton(if (ask) R.string.layout_use_no else android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     private fun actions(card: Item.Card) {
@@ -483,14 +493,14 @@ class LayoutListFragment : Fragment() {
                     else -> delete(entry)
                 }
             }
-            .show()
+            .owned()
     }
 
     private fun info(card: Item.Card, entry: CustomLayouts.Entry) {
         val ctx = requireContext()
         val layout = entry.layout
         if (layout == null) {
-            dialog(ctx, entry.id, ctx.getString(R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).show()
+            dialog(ctx, entry.id, ctx.getString(R.string.layout_info_unreadable), null).setPositiveButton(android.R.string.ok, null).owned()
             return
         }
         lifecycleScope.withLoadingDialog(ctx) {
@@ -500,7 +510,7 @@ class LayoutListFragment : Fragment() {
                     runCatching { LayoutCheck.check(text, CustomLayouts.sources, LayoutImport.appVersion(null), strict = false) }.getOrNull()
                 }
             }
-            dialog(ctx, entry.name, LayoutTexts.info(ctx, layout, report), card.scene).setPositiveButton(android.R.string.ok, null).show()
+            dialog(ctx, entry.name, LayoutTexts.info(ctx, layout, report), card.scene).setPositiveButton(android.R.string.ok, null).owned()
         }
     }
 
@@ -545,7 +555,7 @@ class LayoutListFragment : Fragment() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     private fun imName(ctx: Context, slot: String): String = ctx.getString(

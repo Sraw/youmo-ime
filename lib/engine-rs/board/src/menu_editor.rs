@@ -173,6 +173,16 @@ impl MenuEditor {
         KeysLayout::new(list, key.size, key.outer, key.trigger)
     }
 
+    /// Laid out over its key at least once; until then (its key on no board here) it is edited in its own order.
+    fn placed(&self) -> bool {
+        self.seen.is_some() || self.change.is_some()
+    }
+
+    /// The one letting go picks at once: the first, or with none the one the popup opens on.
+    pub fn under(&self) -> Option<usize> {
+        (!self.editor.items().is_empty()).then(|| self.arranged().focus)
+    }
+
     /// For the engine to size the keys, before [place].
     pub fn columns(&self, key: &MenuKey) -> usize {
         self.layout(self.arranged(), key).columns()
@@ -473,6 +483,14 @@ impl ListEditing {
         }
     }
 
+    /// [MenuEditor::under]; none in a column.
+    pub fn under(&self) -> Option<usize> {
+        match self {
+            Self::Menu(m) => m.under(),
+            Self::Scroll(_) => None,
+        }
+    }
+
     /// Selects it, or nothing if it was selected already.
     pub fn tap(&mut self, item: usize) {
         self.editor_mut().tap(item);
@@ -495,24 +513,24 @@ impl ListEditing {
 
     pub fn can_step(&self, item: usize, toward: Toward) -> bool {
         match self {
-            Self::Menu(m) => m.can_step(item, toward),
-            Self::Scroll(e) => beside(e, item, toward).is_some(),
+            Self::Menu(m) if m.placed() => m.can_step(item, toward),
+            _ => beside(self.editor(), item, toward).is_some(),
         }
     }
 
     pub fn step(&mut self, item: usize, toward: Toward) -> bool {
         match self {
-            Self::Menu(m) => m.step(item, toward),
-            Self::Scroll(e) => beside(e, item, toward).map(|to| e.shift(item, to)).is_some(),
+            Self::Menu(m) if m.placed() => m.step(item, toward),
+            _ => beside(self.editor(), item, toward).map(|to| self.editor_mut().shift(item, to)).is_some(),
         }
     }
 
     /// `from` let go on `to`: the two change places in a menu, false where they cannot; in a column it is put there.
     pub fn drop_on(&mut self, from: usize, to: usize) -> bool {
         match self {
-            Self::Menu(m) => m.swap(from, to),
-            Self::Scroll(e) => {
-                e.shift(from, to);
+            Self::Menu(m) if m.placed() => m.swap(from, to),
+            _ => {
+                self.editor_mut().shift(from, to);
                 true
             }
         }
@@ -545,7 +563,7 @@ impl ListEditing {
 fn beside(e: &PopupEditor, item: usize, toward: Toward) -> Option<usize> {
     let to = match toward {
         Toward::Left | Toward::Up => item.checked_sub(1)?,
-        Toward::Right | Toward::Down => item + 1,
+        Toward::Right | Toward::Down => item.checked_add(1)?,
     };
     (to < e.items().len()).then_some(to)
 }

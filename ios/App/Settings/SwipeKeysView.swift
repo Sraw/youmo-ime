@@ -100,7 +100,7 @@ struct SwipeKeysView: View {
 
     // MARK: settings
 
-    private static func read() -> SwipeSettings {
+    static func read() -> SwipeSettings {
         let s = Shared.settings
         let on = { (k: String) in s?.object(forKey: k) as? Bool ?? true }
         return SwipeSettings(swipes: s?.string(forKey: "key_swipes") ?? "", lists: s?.string(forKey: "key_lists"),
@@ -346,6 +346,8 @@ private struct ItemsEditor: View {
     let slotKey: String?
     let asIs: Bool
     @Binding var version: Int
+    /// Its key is on no board as it stands: the items in their own order then.
+    @State private var drawn = true
     @State private var adding = ""
     @State private var full = false
     @State private var refused = false
@@ -356,30 +358,37 @@ private struct ItemsEditor: View {
 
     private func can(_ toward: Way4) -> Bool { editor.selected().map { editor.canStep(item: $0, toward: toward) } ?? false }
 
+    // any change after a refused drag ends its line
+    private func act(_ run: () -> Void) {
+        run()
+        refused = false
+        version += 1
+    }
+
     private func step(_ toward: Way4) {
         guard let at = editor.selected() else { return }
-        refused = false
-        _ = editor.step(item: at, toward: toward)
-        version += 1
+        act { _ = editor.step(item: at, toward: toward) }
     }
 
     var body: some View {
         let _ = version
         let items = editor.items()
         let at = editor.selected()
-        if let slotKey {
-            MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { version += 1; refused = false } refused: { refused = true }
+        if let slotKey, drawn {
+            MenuStage(editor: editor, slotKey: slotKey, dark: scheme == .dark, version: version) { act {} } refused: { refused = true } placed: { version += 1 }
                 .listRowSeparator(.hidden)
+                .onAppear { drawn = MenuStageView.drawn(slotKey, dark: scheme == .dark) }
             // the longest words hold its height, so nothing under it moves
             ZStack(alignment: .topLeading) {
-                Text("选中了「国」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
-                Text(MenuStage.line(selected: at.map { items[Int($0)].text }, refused: refused)).accessibilityIdentifier("menuLine")
+                Text("选中了「国国国国国国…」。按住它拖到别的字上，两个字换位置").hidden().accessibilityHidden(true)
+                Text(MenuStage.line(selected: at.map { items[Int($0)].text },
+                                    opens: items.contains(where: \.first) ? nil : editor.under().map { items[Int($0)].text }, refused: refused)).accessibilityIdentifier("menuLine")
             }
             .font(.footnote).foregroundStyle(.secondary)
         } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                Button { editor.tap(index: UInt32(i)); version += 1 } label: {
+                Button { act { editor.tap(index: UInt32(i)) } } label: {
                     Text(item.command.map { SwipeKeysView.commandNames[$0] ?? $0 } ?? item.text)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity, minHeight: 36)
@@ -398,10 +407,10 @@ private struct ItemsEditor: View {
         }
         ScrollView(.horizontal, showsIndicators: false) {
             HStack {
-                if long { Button("设为首选") { editor.makeFirst(); version += 1 }.disabled(!editor.canMakeFirst()) }
+                if long { Button("设为首选") { act { editor.makeFirst() } }.disabled(!editor.canMakeFirst()) }
                 Button("左移") { step(.left) }.disabled(!can(.left))
                 Button("右移") { step(.right) }.disabled(!can(.right))
-                Button("删除") { editor.delete(); version += 1 }.disabled(at == nil).accessibilityIdentifier("itemDelete")
+                Button("删除") { act { editor.delete() } }.disabled(at == nil).accessibilityIdentifier("itemDelete")
                 if long {
                     Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
                 }
@@ -415,9 +424,8 @@ private struct ItemsEditor: View {
             // large text has no room for it all
             TextField(textSize > .xxLarge ? "添加字符" : "添加字符，空格分隔", text: $adding).accessibilityIdentifier("itemAdd")
             Button("添加") {
-                full = !editor.add(text: adding, mark: nil)
+                act { full = !editor.add(text: adding, mark: nil) }
                 adding = ""
-                version += 1
             }
             .disabled(adding.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityIdentifier("itemAddButton")
@@ -429,7 +437,7 @@ private struct ItemsEditor: View {
         Binding(get: {
             guard let at = editor.selected() else { return false }
             return editor.items()[Int(at)].mark == m
-        }, set: { _ in editor.toggle(mark: m); version += 1 })
+        }, set: { _ in act { editor.toggle(mark: m) } })
     }
 }
 

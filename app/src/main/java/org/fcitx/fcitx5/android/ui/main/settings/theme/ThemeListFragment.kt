@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
 import org.fcitx.fcitx5.android.input.theme.ThemeFileName
+import org.fcitx.fcitx5.android.ui.common.PageDialogs
 import org.fcitx.fcitx5.android.ui.common.withLoadingDialog
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.openOutputStreamOrThrow
@@ -51,7 +52,9 @@ class ThemeListFragment : Fragment() {
 
     private lateinit var themeListAdapter: ThemeListAdapter
 
-    private var asking: AlertDialog? = null
+    private val dialogs = PageDialogs(this)
+
+    private fun AlertDialog.Builder.owned() = dialogs.own(show())
 
     private var followSystemDayNightTheme by ThemeManager.prefs.followSystemDayNightTheme
 
@@ -108,7 +111,7 @@ class ThemeListFragment : Fragment() {
             val name = if (fromOutside) null else cr.queryFileName(uri)
             val skin = ThemeFileName.isSkinFile(name)
             if (!fromOutside && !skin && !ThemeFileName.isThemeFile(name)) {
-                ctx.importErrorDialog(R.string.exception_theme_filename, name ?: ctx.getString(R.string.theme_file_unnamed))
+                dialogs.own(ctx.importErrorDialog(R.string.exception_theme_filename, name ?: ctx.getString(R.string.theme_file_unnamed)))
                 return@withLoadingDialog
             }
             try {
@@ -133,16 +136,20 @@ class ThemeListFragment : Fragment() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ctx.importErrorDialog(e)
+                answered()
+                dialogs.own(ctx.importErrorDialog(e))
             }
         }
     }
 
+    // the file opened from another app, if that is what this was
+    private fun answered() = (parentFragment as? ThemeFragment)?.openedAnswered()
+
     private fun confirmJson(ctx: Context, theme: ThemeFilesManager.Opened.Unasked) {
         var taken = false
-        asking = AlertDialog.Builder(ctx)
-            .setTitle(R.string.theme)
-            .setMessage(R.string.whether_import_theme)
+        AlertDialog.Builder(ctx)
+            .setTitle(ctx.getString(R.string.theme_pack_import_title, theme.name))
+            .setMessage(ThemePackDialogs.confirmText(ctx, theme))
             .setPositiveButton(R.string.theme_pack_import) { _, _ ->
                 taken = true
                 lifecycleScope.withLoadingDialog(ctx) {
@@ -151,13 +158,16 @@ class ThemeListFragment : Fragment() {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                        ctx.importErrorDialog(e)
+                        dialogs.own(ctx.importErrorDialog(e))
                     }
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .setOnDismissListener { if (!taken) lifecycleScope.launch(Dispatchers.IO) { theme.discard() } }
-            .show()
+            .setOnDismissListener {
+                answered()
+                if (!taken) lifecycleScope.launch(Dispatchers.IO) { theme.discard() }
+            }
+            .owned()
     }
 
     private fun listImported(ctx: Context, imported: ThemeFilesManager.Imported) {
@@ -179,8 +189,7 @@ class ThemeListFragment : Fragment() {
 
     override fun onDestroyView() {
         // not over the page that comes after, a second file opened meanwhile
-        asking?.dismiss()
-        asking = null
+        dialogs.dismiss()
         super.onDestroyView()
     }
 
@@ -282,7 +291,7 @@ class ThemeListFragment : Fragment() {
                 isChecked = !pack.fromSkin
             }
         }
-        asking = ThemePackDialogs.builder(ctx, title, ThemePackDialogs.confirmText(ctx, pack), pack.staged.preview, withLayouts)
+        ThemePackDialogs.builder(ctx, title, ThemePackDialogs.confirmText(ctx, pack), pack.staged.preview, withLayouts)
             .setPositiveButton(R.string.theme_pack_import) { _, _ ->
                 taken = true
                 val listLayouts = withLayouts?.isChecked == true
@@ -294,7 +303,7 @@ class ThemeListFragment : Fragment() {
                         themeListAdapter.resetThemes(ThemeManager.getAllThemes())
                         updateSelectedThemes()
                     } catch (e: Exception) {
-                        ctx.importErrorDialog(e)
+                        dialogs.own(ctx.importErrorDialog(e))
                         return@withLoadingDialog
                     }
                     // the theme is in whatever becomes of its layouts: their failure is said as theirs, not the import's
@@ -311,8 +320,11 @@ class ThemeListFragment : Fragment() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .setOnDismissListener { if (!taken) lifecycleScope.launch(Dispatchers.IO) { pack.discard() } }
-            .show()
+            .setOnDismissListener {
+                answered()
+                if (!taken) lifecycleScope.launch(Dispatchers.IO) { pack.discard() }
+            }
+            .owned()
     }
 
     // [listed]: put in 外观 → 布局 (none chosen), told where fewer than [expected]; unticked: recorded so a restore does not list them
@@ -341,7 +353,7 @@ class ThemeListFragment : Fragment() {
         val ctx = requireContext()
         ThemePackDialogs.builder(ctx, ThemePackDialogs.title(theme), ThemePackDialogs.infoText(ctx, theme), ThemePackDialogs.preview(theme))
             .setPositiveButton(android.R.string.ok, null)
-            .show()
+            .owned()
     }
 
     private fun deleteTheme(theme: Theme) {
@@ -353,7 +365,7 @@ class ThemeListFragment : Fragment() {
                 if (ThemeManager.deleteTheme(theme)) themeListAdapter.removeTheme(theme)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .owned()
     }
 
     override fun onDestroy() {
