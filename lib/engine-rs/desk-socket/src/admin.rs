@@ -24,16 +24,16 @@ pub enum Fault {
     None,
 }
 
-/// Connects to the engine of `version` whose sockets are in `run`: one of another version is asked to leave, and where
+/// Connects to the engine of `version` whose sockets are in `run`, or that has the folder `data`: one of another version is asked to leave, and where
 /// there is none it is `start`ed.
-pub fn connect(run: &Path, version: &str, own: &Own, start: impl Fn()) -> Result<Socket, Fault> {
+pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn()) -> Result<Socket, Fault> {
     let until = now_ms() + MOST_MS;
     let mut start_at = 0;
     while now_ms() < until {
         if own.replaced() {
             return Err(Fault::Replaced);
         }
-        match Socket::connect(run, ADMIN) {
+        match Socket::reach(run, data, ADMIN) {
             Ok(mut socket) => match ask(&mut socket, &json!({"do": "hello"})) {
                 Some(said) if said["version"] == version => return Ok(socket),
                 Some(_) => {

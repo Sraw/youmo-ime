@@ -1,6 +1,7 @@
 //! The engine's process: in which order it takes what it needs, and that it ends where it cannot go on.
 
-use crate::doors::{self, Numbers};
+use crate::doors::{self, Numbers, Shut, There};
+use crate::folder;
 use crate::lock::{self, Lock, Taken};
 use crate::watch::Own;
 use std::fs;
@@ -10,7 +11,7 @@ use std::sync::mpsc::{Receiver, Sender};
 use youmo_desk::run::{self, Heard};
 use youmo_desk::system::{Setup, System};
 
-/// The engine left, or another build is installed.
+/// The engine left: it was asked to, another build is installed, or its sockets are gone.
 pub const LEFT: i32 = 0;
 pub const FAILED: i32 = 1;
 /// Another engine has the folder.
@@ -52,11 +53,22 @@ fn served(
     heard: &Receiver<Heard>,
 ) -> i32 {
     // before anything there is touched
-    let lock = lock::take(&setup.data.join(DATA_LOCK), lock::WAIT);
-    let _held = match lock {
+    let writable = match folder::keep(&setup.data) {
+        Ok(writable) => writable,
+        Err(why) => {
+            system.note(format!("the folder will not do: {why}"));
+            return FAILED;
+        }
+    };
+    let _held = match lock::take(&setup.data.join(DATA_LOCK), lock::WAIT) {
         Ok(Lock::Held(file)) => Some(file),
+        // what is written there without it may be written by two
+        Ok(Lock::None(why)) if writable => {
+            system.note(format!("the folder's lock cannot be had: {why}"));
+            return FAILED;
+        }
         Ok(Lock::None(why)) => {
-            system.note(format!("the folder has no lock, nothing is kept: {why}"));
+            system.note(format!("the folder cannot be written, nothing is kept: {why}"));
             None
         }
         Err(Taken) => {
@@ -64,20 +76,26 @@ fn served(
             return TAKEN;
         }
     };
-    match doors::open(&sockets.run, sockets.typing) {
+    let there = match doors::open(&sockets.run, sockets.typing) {
         Ok(doors) => {
             empty(&sockets.run);
-            doors.serve(numbers, to_engine);
+            let there = doors.serve(numbers, to_engine);
+            if writable && let Err(e) = folder::tell(&setup.data, &sockets.run) {
+                system.note(format!("the user's other sessions are not told: {}", e.kind()));
+            }
+            Some(there)
         }
-        Err(why) => {
+        Err(Shut { why, lock }) => {
             system.note(format!("no sockets: {why}"));
-            if sockets.typing {
+            if sockets.typing || (lock && writable) {
                 return FAILED;
             }
+            None
         }
-    }
+    };
     let to = to_engine.clone();
-    own.watch(move || {
+    let unheard = move || there.as_ref().is_some_and(There::gone);
+    own.watch(unheard, move || {
         let _ = to.send(Heard::Replaced);
     });
     match run::serve(system, setup, heard) {

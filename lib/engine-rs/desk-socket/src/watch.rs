@@ -29,10 +29,10 @@ impl Own {
         FileId::at(&self.file).map_or_else(|e| e.kind() == io::ErrorKind::NotFound, |id| id != self.id)
     }
 
-    /// Calls `then` once it is, on a thread of its own.
-    pub fn watch(self, then: impl FnOnce() + Send + 'static) {
+    /// Calls `then` once it is, or `else_too` says so, on a thread of its own.
+    pub fn watch(self, else_too: impl Fn() -> bool + Send + 'static, then: impl FnOnce() + Send + 'static) {
         std::thread::spawn(move || {
-            while !self.replaced() {
+            while !self.replaced() && !else_too() {
                 std::thread::sleep(LOOK);
             }
             then();

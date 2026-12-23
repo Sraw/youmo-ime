@@ -1,10 +1,9 @@
 use super::*;
 use crate::home::tests::{checker, pack};
-use crate::system::Computer;
 use crate::system::Front;
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
-use youmo_wire::message::{Field, Key, Program};
+use youmo_wire::message::{Field, Key};
 
 struct Machine;
 
@@ -131,6 +130,33 @@ fn an_engine_replaced_amid_a_word_hears_it_out() {
     let last = key(5, ' ');
     assert!(!last.commit.is_empty() && last.preedit.is_empty(), "{last:?}");
     assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+#[test]
+fn a_program_says_what_its_field_is_in_but_on_windows_where_its_file_does() {
+    for (computer, mark) in [(Computer::Windows, "，"), (Computer::Linux, "")] {
+        let data = scratch(&format!("engine-says-{computer:?}"));
+        std::fs::create_dir_all(data.join("packs")).unwrap();
+        std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+        let (to, heard) = channel();
+        let serving = std::thread::spawn(move || serve(&Machine, Setup { computer, ..setup(&data) }, &heard));
+        let say = |seq, request| {
+            let (reply, answer) = channel();
+            let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+            to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply }).unwrap();
+            answer.recv().unwrap().answer
+        };
+        say(1, Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() });
+        let field = Field { program: Program::Terminal, ..Field::default() };
+        say(2, Request::Focus { context: Some(1), field });
+        let key = Key { sym: ',' as i32, time_ms: 20, ..Key::default() };
+        match say(3, Request::Key { context: 1, key }) {
+            Answer::Shown(shown) => assert_eq!(shown.commit, mark, "{computer:?}"),
+            other => panic!("{other:?}"),
+        }
+        drop(to);
+        assert_eq!(serving.join().unwrap(), Ok(()));
+    }
 }
 
 #[test]

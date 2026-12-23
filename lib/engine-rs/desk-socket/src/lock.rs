@@ -1,6 +1,6 @@
 //! One engine to a folder: whoever holds the lock may write it, for as long as its process lives.
 
-use std::fs::{self, File, OpenOptions, TryLockError};
+use std::fs::{File, OpenOptions, TryLockError};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -13,7 +13,7 @@ const AGAIN: Duration = Duration::from_millis(100);
 pub enum Lock {
     /// Let go with the process.
     Held(File),
-    /// The folder cannot be written or its disk has no locks: the engine types, and nothing is kept.
+    /// The file cannot be made or written, or its disk has no locks.
     None(String),
 }
 
@@ -24,17 +24,14 @@ pub struct Taken;
 /// Takes `file`, waiting up to `most` for the engine that has it.
 pub fn take(file: &Path, most: Duration) -> Result<Lock, Taken> {
     let start = Instant::now();
-    if let Some(dir) = file.parent() {
-        let _ = fs::create_dir_all(dir);
-    }
     let held = match OpenOptions::new().create(true).truncate(false).write(true).mode(0o600).open(file) {
         Ok(held) => held,
-        Err(e) => return Ok(Lock::None(e.to_string())),
+        Err(e) => return Ok(Lock::None(e.kind().to_string())),
     };
     loop {
         match held.try_lock() {
             Ok(()) => return Ok(Lock::Held(held)),
-            Err(TryLockError::Error(e)) => return Ok(Lock::None(e.to_string())),
+            Err(TryLockError::Error(e)) => return Ok(Lock::None(e.kind().to_string())),
             Err(TryLockError::WouldBlock) if start.elapsed() >= most => return Err(Taken),
             Err(TryLockError::WouldBlock) => std::thread::sleep(AGAIN),
         }

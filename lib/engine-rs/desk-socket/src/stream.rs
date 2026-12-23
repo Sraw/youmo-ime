@@ -17,7 +17,16 @@ impl Socket {
     pub fn connect(dir: &Path, name: &str) -> Result<Socket, String> {
         folder::ours(dir)?;
         let at = dir.join(name);
-        Socket::of(UnixStream::connect(&at).map_err(|e| format!("{}: {e}", at.display()))?)
+        Socket::of(UnixStream::connect(&at).map_err(|e| e.kind().to_string())?)
+    }
+
+    /// Connects to `name` in `run`, or else where the engine that has the folder `data` says its sockets are: a user in
+    /// two sessions may have two of the first, and has one engine.
+    pub fn reach(run: &Path, data: &Path, name: &str) -> Result<Socket, String> {
+        Socket::connect(run, name).or_else(|why| match folder::told(data) {
+            Some(other) if other != run => Socket::connect(&other, name),
+            _ => Err(why),
+        })
     }
 
     /// Err: the other end is another user's.
@@ -25,8 +34,16 @@ impl Socket {
         match peer(&stream) {
             Ok(uid) if uid == user() => Ok(Socket(stream)),
             Ok(uid) => Err(format!("user {uid}'s")),
-            Err(e) => Err(e.to_string()),
+            Err(e) => Err(e.kind().to_string()),
         }
+    }
+}
+
+// a wait set on the socket: macOS refuses one whose other end is gone, and what that sent before is still to be read
+fn set(done: io::Result<()>) -> Option<()> {
+    match done {
+        Err(e) if e.raw_os_error() == Some(libc::EINVAL) => Some(()),
+        done => done.ok(),
     }
 }
 
@@ -42,7 +59,7 @@ impl Pipe for Socket {
     fn send(&mut self, mut frame: &[u8], wait_ms: u64) -> Option<()> {
         let until = now_ms().saturating_add(wait_ms);
         while !frame.is_empty() {
-            self.0.set_write_timeout(left(until)?).ok()?;
+            set(self.0.set_write_timeout(left(until)?))?;
             // SAFETY: the pointer and length are `frame`'s.
             let n = unsafe { libc::send(self.0.as_raw_fd(), frame.as_ptr().cast(), frame.len(), QUIET) };
             match usize::try_from(n) {
@@ -58,7 +75,7 @@ impl Pipe for Socket {
         let until = now_ms().saturating_add(wait_ms);
         let mut fill = |mut to: &mut [u8]| {
             while !to.is_empty() {
-                self.0.set_read_timeout(left(until)?).ok()?;
+                set(self.0.set_read_timeout(left(until)?))?;
                 match self.0.read(to) {
                     Ok(0) => return None,
                     Ok(n) => to = &mut to[n..],
@@ -141,6 +158,15 @@ mod tests {
         assert_eq!(mine.receive(100), None);
         assert!((90..3_000).contains(&start.elapsed().as_millis()));
         drop(theirs);
+    }
+
+    #[test]
+    fn what_one_that_is_gone_sent_before_is_read() {
+        let (mut mine, mut theirs) = pair();
+        theirs.write_all(&[2, 0, 0, 0, 7, 8]).unwrap();
+        drop(theirs);
+        assert_eq!(mine.receive(1_000), Some(vec![7, 8]));
+        assert_eq!(mine.receive(1_000), None);
     }
 
     #[test]

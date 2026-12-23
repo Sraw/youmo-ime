@@ -109,6 +109,8 @@ jobs:
           cargo clippy --locked --all-targets --all-features -- -D warnings
           # every x64 runner's CPU has AVX2: a detection gone wrong fails here rather than passing its tests unrun (bits.rs)
           YOUMO_EXPECT=AVX2 cargo test --locked --all-features
+          # another user at the engine's sockets, whom only root can be; the same features, so nothing is built anew
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER='sudo -E' cargo test --locked --all-features --test engine -- --ignored
           # a skin's deepest includes on a 1 MB stack, with the optimisation the app's builds have (debug frames are larger)
           cargo test --locked --profile android-dev -p youmo-scene --test skin_parts deep_includes
 

@@ -18,7 +18,7 @@ use youmo_desk_socket::admin;
 use youmo_desk_socket::dial::{Dialler, to_engine};
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::folder::{ADMIN, TYPING};
-use youmo_desk_socket::serve::{self, DATA_LOCK, LEFT, Sockets, TAKEN};
+use youmo_desk_socket::serve::{self, DATA_LOCK, FAILED, LEFT, Sockets, TAKEN};
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::{free, now_ms, offset_ms};
 use youmo_desk_socket::watch::Own;
@@ -34,6 +34,9 @@ use youmo_wire::message::{Answer, Field, Key, Program, Request, Shown};
 
 const ENGINE: &str = "YOUMO_TEST_ENGINE";
 const UID: &str = "YOUMO_TEST_UID";
+// where [child] has its sockets, if not in the folder; that it types over none, as on macOS
+const RUN: &str = "YOUMO_TEST_RUN";
+const SILENT: &str = "YOUMO_TEST_SILENT";
 
 // one that fits a frame, as `long` sends it
 fn long_frame(message: &[u8]) -> Vec<u8> {
@@ -81,14 +84,15 @@ fn child() {
     let Some(root) = std::env::var_os(ENGINE).map(PathBuf::from) else { return };
     let own = Own::new().unwrap();
     let (to, heard) = channel();
-    let sockets = Sockets { run: root.join("run"), typing: true };
+    let run = std::env::var_os(RUN).map_or_else(|| root.join("run"), PathBuf::from);
+    let sockets = Sockets { run, typing: std::env::var_os(SILENT).is_none() };
     serve::serve(&Machine, setup(root.join("data")), &sockets, own, &Numbers::default(), &to, &heard)
 }
 
 /// Another user, where [UID] says so, tries the sockets of the folder it is given.
 #[test]
 fn other_user() {
-    let Some(root) = std::env::var_os(UID).map(PathBuf::from) else { return };
+    let Some(root) = std::env::var_os(UID).map(PathBuf::from).filter(|r| r.is_absolute()) else { return };
     for name in [TYPING, ADMIN] {
         // past the look at the folder, which would keep this user from trying
         let mut stream = std::os::unix::net::UnixStream::connect(root.join("run").join(name)).unwrap();
@@ -122,6 +126,10 @@ impl Place {
 
     fn run(&self) -> PathBuf {
         self.root().join("run")
+    }
+
+    fn data_dir(&self) -> PathBuf {
+        self.root().join("data")
     }
 
     // the program file, as a package puts it: another file under the same name
@@ -159,7 +167,7 @@ impl Place {
     }
 
     fn shell(&self) -> Shell<Socket> {
-        Shell::new(to_engine(self.run(), || {}))
+        Shell::new(to_engine(self.run(), self.data_dir(), || {}))
     }
 }
 
@@ -369,7 +377,7 @@ fn a_newer_shell_types_within_ten_seconds_of_the_engine_being_replaced() {
             }
         }
     };
-    let connect = to_engine(place.run(), start);
+    let connect = to_engine(place.run(), place.data_dir(), start);
     let mut shell = Shell::new(move || Some(Newer(connect()?, old.clone())));
     assert!(!shell.up(Duration::from_secs(4)), "refused");
     assert!(engine.ended(Duration::ZERO).is_none() && next.lock().unwrap().is_none(), "it is nobody's to end");
@@ -378,12 +386,116 @@ fn a_newer_shell_types_within_ten_seconds_of_the_engine_being_replaced() {
 }
 
 #[test]
+fn an_engine_whose_sockets_are_gone_leaves_what_was_learned_written_and_another_is_typed_with() {
+    let place = Place::new();
+    let mut engine = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP));
+    let word = shell.teach();
+    // as a login manager does once the user's last session is over
+    std::fs::remove_dir_all(place.run()).unwrap();
+    assert_eq!(engine.ended(Duration::from_secs(8)).expect("left").code(), Some(LEFT));
+    let mut next = place.start();
+    let mut shell = place.shell();
+    assert!(shell.up(UP) && shell.place_of(&word).is_some_and(|at| at < 2), "{word}");
+    // and where another's stand in their place
+    std::fs::remove_file(place.run().join(ADMIN)).unwrap();
+    let _other = UnixListener::bind(place.run().join(ADMIN)).unwrap();
+    assert_eq!(next.ended(Duration::from_secs(8)).expect("left").code(), Some(LEFT));
+}
+
+#[test]
+fn a_session_with_sockets_of_its_own_types_with_the_engine_the_user_has() {
+    let place = Place::new();
+    let mut c = place.command();
+    c.env(RUN, place.root().join("other"));
+    let mut engine = Engine(c.spawn().unwrap());
+    let mut there = Shell::new(to_engine(place.root().join("other"), place.data_dir(), || {}));
+    assert!(there.up(UP));
+    let start = || panic!("there is one");
+    let mut here = Shell::new(to_engine(place.run(), place.data_dir(), start));
+    assert!(here.up(UP) && !here.typed("ni").candidates.is_empty());
+    let own = Own::new().unwrap();
+    assert!(admin::connect(&place.run(), &place.data_dir(), APP_VERSION, &own, start).is_ok());
+    // what is told is where to look, and no reason to trust what is there
+    let told = place.data_dir().join("run.path");
+    for bad in ["other", "/", ""] {
+        std::fs::write(&told, bad).unwrap();
+        assert!(Socket::reach(&place.run(), &place.data_dir(), TYPING).is_err(), "{bad}");
+    }
+    assert!(engine.ended(Duration::ZERO).is_none());
+}
+
+#[test]
+fn the_folder_is_shut_to_others_before_anything_is_kept_there() {
+    use std::os::unix::fs::PermissionsExt;
+    let place = Place::new();
+    let mode = |mode| std::fs::set_permissions(place.data_dir(), std::fs::Permissions::from_mode(mode)).unwrap();
+    mode(0o755);
+    let _engine = place.start();
+    assert!(place.shell().up(UP));
+    assert_eq!(std::fs::metadata(place.data_dir()).unwrap().permissions().mode() & 0o777, 0o700);
+}
+
+#[test]
+fn a_lock_that_cannot_be_had_in_a_folder_that_can_be_written_ends_the_engine() {
+    // a folder in the lock's place, which not even root opens to write; over a socket, and as on macOS beside none
+    for (lock, silent) in [("data/data.lock", false), ("run/run.lock", false), ("run/run.lock", true)] {
+        let place = Place::new();
+        std::fs::create_dir_all(place.root().join(lock)).unwrap();
+        let before = place.data();
+        let mut c = place.command();
+        if silent {
+            c.env(SILENT, "1");
+        }
+        let mut engine = Engine(c.stderr(Stdio::piped()).spawn().unwrap());
+        assert_eq!(engine.ended(UP).expect(lock).code(), Some(FAILED), "{lock} {silent}");
+        let log = io::read_to_string(engine.0.stderr.take().unwrap()).unwrap();
+        // the user's name is in the path
+        assert!(!log.is_empty() && !log.contains(place.root().to_str().unwrap()), "{log}");
+        let mut after = place.data();
+        after.remove(&place.data_dir().join(DATA_LOCK));
+        assert!(after == before, "{lock} {silent}");
+    }
+}
+
+/// Where [UID] is `thread`: a process that has room for no thread more, as [Dialler] finds it.
+#[cfg(target_os = "linux")]
+#[test]
+fn no_thread() {
+    use youmo_wire::link::Ports;
+    if std::env::var(UID).as_deref() != Ok("thread") {
+        return;
+    }
+    let mut dialler = Dialler::new(1, "shell", || None::<Socket>);
+    let pages: u64 = std::fs::read_to_string("/proc/self/statm").unwrap().split(' ').next().unwrap().parse().unwrap();
+    // SAFETY: numbers, and a structure of this call's own.
+    unsafe {
+        let most = pages * libc::sysconf(libc::_SC_PAGESIZE) as u64 + (1 << 20);
+        let limit = libc::rlimit { rlim_cur: most as libc::rlim_t, rlim_max: libc::RLIM_INFINITY };
+        assert_eq!(libc::setrlimit(libc::RLIMIT_AS, &limit), 0);
+    }
+    assert!(std::thread::Builder::new().spawn(|| {}).is_err(), "there is room");
+    dialler.dial(1);
+    assert!(matches!(dialler.dialled(), Some(None)) && !dialler.refused());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_host_with_no_room_for_a_thread_goes_on_without_the_engine() {
+    let mut c = Command::new(std::env::current_exe().unwrap());
+    let done = c.args(["--exact", "no_thread", "--nocapture"]).env(UID, "thread").output().unwrap();
+    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
+}
+
+#[test]
 fn a_settings_program_of_another_version_has_the_engine_leave() {
     let place = Place::new();
     let mut engine = place.start();
     assert!(place.shell().up(UP));
     let own = Own::new().unwrap();
-    let mut same = admin::connect(&place.run(), APP_VERSION, &own, || panic!("it is there")).unwrap();
+    let mut same =
+        admin::connect(&place.run(), &place.data_dir(), APP_VERSION, &own, || panic!("it is there")).unwrap();
     long::send(&mut same, br#"{"do":"state"}"#, 5_000).unwrap();
     assert!(long::receive(&mut same, 5_000).is_some_and(|said| said.starts_with(b"{")));
     // the engine of the other version, once there is none: a door that says so
@@ -404,7 +516,7 @@ fn a_settings_program_of_another_version_has_the_engine_leave() {
             });
         }
     };
-    assert!(admin::connect(&place.run(), "99.0.0", &own, start).is_ok());
+    assert!(admin::connect(&place.run(), &place.data_dir(), "99.0.0", &own, start).is_ok());
     assert_eq!(engine.ended(Duration::ZERO).and_then(|s| s.code()), Some(LEFT));
     assert!(next.load(Ordering::Acquire));
 }

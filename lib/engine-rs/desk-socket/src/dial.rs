@@ -41,7 +41,8 @@ impl<P: Pipe + Send + 'static> Ports for Dialler<P> {
         let (to, coming) = channel();
         let (connect, client, version) = (self.connect.clone(), self.client, self.version.clone());
         self.coming = Some(coming);
-        std::thread::spawn(move || {
+        // where no thread starts, what it was given goes, and that is a dial that came to nothing
+        let _ = std::thread::Builder::new().spawn(move || {
             let up = connect().and_then(|mut pipe| Some((greet(&mut pipe, client, seq, &version)?, pipe)));
             let refused = matches!(up, Some((Err(_), _)));
             let _ = to.send((up.and_then(|(said, pipe)| Some((pipe, said.ok()?))), refused));
@@ -63,18 +64,22 @@ impl<P: Pipe + Send + 'static> Ports for Dialler<P> {
     }
 }
 
-/// Connects to the engine whose sockets are in `run`, `start`ing it where none listens. `start` may be called while one
-/// is starting: of two engines one stays.
-pub fn to_engine(run: PathBuf, start: impl Fn() + Send + Sync + 'static) -> impl Fn() -> Option<Socket> + Send + Sync {
+/// Connects to the engine whose sockets are in `run`, or to the one that has the folder `data`, `start`ing it where none
+/// listens. `start` may be called while one is starting: of two engines one stays.
+pub fn to_engine(
+    run: PathBuf,
+    data: PathBuf,
+    start: impl Fn() + Send + Sync + 'static,
+) -> impl Fn() -> Option<Socket> + Send + Sync {
     move || {
-        if let Ok(socket) = Socket::connect(&run, TYPING) {
+        if let Ok(socket) = Socket::reach(&run, &data, TYPING) {
             return Some(socket);
         }
         start();
         let until = now_ms() + HELLO_MS;
         while now_ms() < until {
             std::thread::sleep(LOOKS);
-            if let Ok(socket) = Socket::connect(&run, TYPING) {
+            if let Ok(socket) = Socket::reach(&run, &data, TYPING) {
                 return Some(socket);
             }
         }

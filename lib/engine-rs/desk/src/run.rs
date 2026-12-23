@@ -5,7 +5,7 @@ use crate::home::Home;
 use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
 use crate::settings::Settings;
-use crate::system::{Setup, System};
+use crate::system::{Computer, Setup, System};
 use crate::{Desk, Shortcuts};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
 use std::time::{Duration, Instant};
 use youmo_scene::APP_VERSION;
-use youmo_wire::message::{Answer, Envelope, Look, Reply, Request};
+use youmo_wire::message::{Answer, Envelope, Look, Program, Reply, Request};
 use youmo_zip::ZipStream;
 
 // the pack's files the keys need
@@ -98,7 +98,7 @@ impl<'a> Work<'a> {
         if let Err(e) = std::fs::create_dir_all(&data).map_err(|e| e.to_string()).and_then(|()| system.shut(&data)) {
             note(format!("not all of the folder is kept from programs of low integrity: {e}"));
         }
-        let mut home = Home::new(computer, &data, &app, checker).map_err(|e| format!("{}: {e}", data.display()))?;
+        let mut home = Home::new(computer, &data, &app, checker).map_err(|e| format!("the folder: {}", e.kind()))?;
         if let Ok(ahead) = home.pack() {
             std::thread::spawn(move || fetch(&ahead));
         }
@@ -378,7 +378,7 @@ pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Resu
             work.dark = !work.dark;
             work.dress();
         }
-        let (connection, process, sandboxed, envelope, reply) = match said {
+        let (connection, process, sandboxed, mut envelope, reply) = match said {
             Heard::Said { connection, process, sandboxed, envelope, reply } => {
                 (connection, process, sandboxed, envelope, reply)
             }
@@ -415,6 +415,12 @@ pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Resu
                 note(format!("{connection} {}", text.escape_debug()));
             }
             continue;
+        }
+        // there the process is known, which any program that says otherwise is not
+        if work.home.computer() == Computer::Windows
+            && let Request::Focus { field, .. } = &mut envelope.request
+        {
+            field.program = Program::Untold;
         }
         if zone.elapsed() > ZONE_AGAIN {
             zone = Instant::now();
