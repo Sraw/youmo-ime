@@ -70,7 +70,7 @@ object RustClipboardPages {
 
     /** In a panel [height] dp high. */
     fun filterRow(height: Float): FilterRow =
-        KeyPolicyDoor.figures(77, height.toDouble())?.let { FilterRow(it[0].toFloat(), it[1].toFloat(), it[2] != 0.0) }
+        KeyPolicyDoor.figures(77, height.toDouble(), 0.0, 0.0)?.let { FilterRow(it[0].toFloat(), it[1].toFloat(), it[2] != 0.0) }
             ?: FilterRow(0f, 0f, stays = true)
 
     private const val BULLET = "•"

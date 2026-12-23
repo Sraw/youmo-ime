@@ -52,7 +52,7 @@ import splitties.views.setPaddingDp
 import timber.log.Timber
 import kotlin.math.ceil
 
-class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseKind: (Int) -> Unit) : Ui {
+class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseKind: (Int) -> Unit = {}) : Ui {
 
     private fun list() = recyclerView {
         addItemDecoration(SpacesItemDecoration(dp(CARD_GAP_DP)))

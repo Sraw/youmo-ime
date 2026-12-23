@@ -72,13 +72,14 @@ class ClipboardKindsUatTest {
         h.clipboard(CHAT)
         waitForKinds(*KINDS)
         assertTrue(h.entry(s(R.string.clipboard_kind_all))!!.isSelected)
-        assertEquals("筛选：号码", h.entry("号码")!!.contentDescription)
-        h.capture("ClipboardKindsUatTest/all")
+        assertEquals(
+            h.service.getString(R.string.clipboard_kind_description, s(R.string.clipboard_kind_number)),
+            h.entry(s(R.string.clipboard_kind_number))!!.contentDescription,
+        )
         choose(R.string.clipboard_kind_number)
         waitFor(NUMBER, PARCEL)
-        assertTrue(h.entry("号码")!!.isSelected)
-        assertFalse(h.entry("全部")!!.isSelected)
-        h.capture("ClipboardKindsUatTest/numbers")
+        assertTrue(h.entry(s(R.string.clipboard_kind_number))!!.isSelected)
+        assertFalse(h.entry(s(R.string.clipboard_kind_all))!!.isSelected)
         choose(R.string.clipboard_kind_link)
         waitFor(LINK)
         choose(R.string.clipboard_kind_address)
