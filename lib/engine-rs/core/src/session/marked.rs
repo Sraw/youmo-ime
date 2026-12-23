@@ -29,7 +29,7 @@ pub(super) struct Fixed {
 pub(super) struct Mark {
     row: Vec<Fixed>,
     now: Vec<Text>,
-    stands: Vec<Stood>,
+    pub(super) stands: Vec<Stood>,
     index: usize,
     cursor: usize,
     // a piece of what stands before it was put in, for the list to follow
@@ -273,7 +273,7 @@ impl PinyinSession<'_> {
         self.note_stood(std::mem::take(&mut mark.stands));
         let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
-        let letter = nine_keys::is_letter(&n.offered[index as usize]);
+        let taken = Some(n.offered[index as usize].clone()).filter(|t| !nine_keys::is_letter(t));
         let was = &mark.row[mark.index];
         let length = self.input.len();
         let end = n.take_again(&mut self.input, index, was.at, was.end, &mut self.recorder.pressed, k);
@@ -291,7 +291,7 @@ impl PinyinSession<'_> {
                 (f.at, f.end) = (moved(f.at), moved(f.end));
             }
         }
-        self.stood_replaced(was.at, was.end - was.at, moved(was.end) - was.at, !letter);
+        self.stood_replaced(was.at, was.end - was.at, moved(was.end) - was.at, taken.as_deref());
         self.fix_row(fixes);
         self.changed(before)
     }
@@ -442,11 +442,11 @@ impl PinyinSession<'_> {
         let before = (!self.fixes.is_empty() || !self.fix_log.is_empty()).then(|| self.as_it_is());
         let n = self.nine_keys.as_ref()?;
         let (at, was) = n.offered_span(index)?;
-        let letter = nine_keys::is_letter(&n.offered[index as usize]);
+        let taken = Some(n.offered[index as usize].clone()).filter(|t| !nine_keys::is_letter(t));
         let length = self.input.len();
         let cursor = take(self)?;
         let put = was + self.input.len() - length;
-        self.stood_replaced(at, was, put, !letter);
+        self.stood_replaced(at, was, put, taken.as_deref());
         if let Some(before) = before {
             self.fixes_edited(at, was, put, false);
             self.fix_log.push(Before { then: self.input.clone(), ..before });

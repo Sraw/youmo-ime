@@ -12,12 +12,21 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
-- **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里的单字也读得出（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
+- **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
 
 ### 修复
 
 - 点地球键换输入法后马上离开输入框（回桌面、切到别的 App），回来时编码行上不再一直挂着「拼」「双」「En」。
-- 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；只打 64 就挑 `ni`、接着打完「你好吗」，不算改选。挑好或点编码行改过以后又在中间插、删字母的也照这样算。以前学到的不变。
+- 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；挑的就是编码行上那个读音（只打 744 就挑 `shi`、接着打完「时间」），不算改选。以前学到的不变。
+
+### Smaller changes
+
+- **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
+
+### Fixes
+
+- Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
+- On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking the reading the code line already shows (744, `shi`, then the rest of 「时间」) is none. What was learned before stays.
 
 ---
 

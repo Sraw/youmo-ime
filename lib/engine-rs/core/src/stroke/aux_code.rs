@@ -157,9 +157,12 @@ pub const IMPORTED: &str = "auxcode.txt";
 pub const MOST_LETTERS: usize = 4;
 /// A code's letters kept, 自然码's two: a longer code is its first two, so a third letter typed filters nothing away.
 pub const KEPT_LETTERS: usize = 2;
-/// What an import reads at most: a table of every character in Unicode is under both.
+/// What an import reads at most, and the codes it keeps, each a line of its own as written: a table of every character
+/// in Unicode is under both.
 pub const MOST_BYTES: usize = 8 << 20;
 pub const MOST_LINES: usize = 200_000;
+// so as many codes as are kept are never too large to read back
+const _: () = assert!(MOST_LINES * (char::MAX.len_utf8() + "=\n".len() + KEPT_LETTERS) <= MOST_BYTES);
 
 /// Why a table did not read.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -191,10 +194,10 @@ impl AuxTable {
             return Err(AuxError::TooLarge);
         }
         let text = std::str::from_utf8(bytes).map_err(|_| AuxError::NotText)?;
-        let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
         let (mut entries, mut skipped, mut lines) = (Vec::new(), 0, 0);
         for line in text.lines() {
-            let line = line.trim();
+            // a BOM within, of files put together, is no character
+            let line = line.trim_matches(|c: char| c.is_whitespace() || c == '\u{FEFF}');
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
@@ -211,6 +214,9 @@ impl AuxTable {
         }
         entries.sort_unstable();
         entries.dedup();
+        if entries.len() > MOST_LINES {
+            return Err(AuxError::TooLarge);
+        }
         let longest = entries.iter().map(|(_, code)| letters(code).len()).max().unwrap_or(0);
         Ok(AuxRead { table: AuxTable { entries, longest }, skipped })
     }
@@ -490,6 +496,27 @@ mod tests {
         assert_eq!(AuxTable::parse("阿\taa[ek\t40\n啊\tā\tka\n".as_bytes()), Err(AuxError::Empty));
         // the code first, as input methods' own tables are and no aux table tried is
         assert_eq!(AuxTable::parse("a 工\naajv 暥\n".as_bytes()), Err(AuxError::Empty));
+    }
+
+    #[test]
+    fn an_accepted_import_reads_back_whole_up_to_the_most_codes() {
+        let dir = std::env::temp_dir().join(format!("youmo-aux-most-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // each of [n] characters of four bytes, with all its [codes]
+        let rows = |n: usize, codes: &str| -> String {
+            (0..n).map(|i| format!("{}\t{codes}\n", char::from_u32(0x20000 + i as u32).unwrap())).collect()
+        };
+        let at = rows(MOST_LINES / 5, "ab cd ef gh ij");
+        assert_eq!(import_into(&dir, at.as_bytes()).map(|i| i.codes), Ok(MOST_LINES));
+        assert_eq!(imported(&dir).0, MOST_LINES / 5);
+        // one code more: refused, and the last one stays
+        let over = at + "镇=jv\n";
+        assert_eq!(import_into(&dir, over.as_bytes()).map_err(|e| e.key()), Err("too_large"));
+        assert_eq!(imported(&dir).0, MOST_LINES / 5);
+        // a BOM is no character to lose, alone or where files were put together
+        assert_eq!(import_into(&dir, "\u{FEFF}\tab\n".as_bytes()).map_err(|e| e.key()), Err("empty"));
+        assert_eq!(import_into(&dir, "行=xd\n\u{FEFF}镇=jv\n".as_bytes()).map(|i| i.chars), Ok(2));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

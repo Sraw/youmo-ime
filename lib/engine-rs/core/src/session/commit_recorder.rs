@@ -342,8 +342,10 @@ impl CommitRecorder {
             stood_over.map_or_else(|| over.map(|s| u16s(&s.text)).unwrap_or_default(), |words| words.concat());
         let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
             from,
-            texts: stood(s)
-                .unwrap_or_else(|| s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect()),
+            texts: match stood(s) {
+                Some(words) => words.into_iter().map(|t| Some(t).filter(|t| !t.is_empty())).collect(),
+                None => s.words.iter().map(|&w| Some(if w == NO_WORD { Text::new() } else { text(w) })).collect(),
+            },
             ends: s.ends.iter().map(|e| from + e).collect(),
         });
         Some(Pick {

@@ -1468,6 +1468,159 @@ fn a_syllable_edited_after_the_change_counts_as_it_stands_then() {
     assert_eq!(whole_row(&l), ("感".into(), true, "好".into()));
 }
 
+// a first syllable's keys, the reading and character standing for them, the word and the reading of its rest
+const TYPED_ON: [(&str, &str, &str, &str); 29] = [
+    ("shi", "是", "时间", "jian"),
+    ("shen", "身", "什么", "me"),
+    ("zhong", "中", "中国", "guo"),
+    ("xian", "先", "现在", "zai"),
+    ("mei", "每", "没有", "you"),
+    ("jin", "近", "今天", "tian"),
+    ("ke", "可", "可以", "yi"),
+    ("zhi", "之", "知道", "dao"),
+    ("dian", "点", "电话", "hua"),
+    ("xue", "学", "学校", "xiao"),
+    ("gong", "共", "公司", "si"),
+    ("shou", "手", "手机", "ji"),
+    ("da", "大", "大家", "jia"),
+    ("sheng", "生", "生日", "ri"),
+    ("jia", "家", "加油", "you"),
+    ("hao", "好", "好的", "de"),
+    ("bei", "被", "北京", "jing"),
+    ("ming", "名", "明天", "tian"),
+    ("wan", "万", "晚上", "shang"),
+    ("chi", "吃", "吃饭", "fan"),
+    ("kan", "看", "看到", "dao"),
+    ("shui", "水", "水果", "guo"),
+    ("peng", "碰", "朋友", "you"),
+    ("lao", "老", "老师", "shi"),
+    ("qi", "其", "汽车", "che"),
+    ("huo", "或", "火车", "che"),
+    ("fei", "非", "飞机", "ji"),
+    ("ji", "及", "机会", "hui"),
+    ("jie", "节", "结果", "guo"),
+];
+
+fn nine_digits(letters: &str) -> String {
+    let keys = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
+    letters.chars().map(|c| (keys.iter().position(|k| k.contains(c)).unwrap() + 2).to_string()).collect()
+}
+
+#[test]
+fn a_reading_taken_as_it_stood_then_typed_on_corrects_nothing() {
+    for (read, character, word, rest) in TYPED_ON {
+        let whole = format!("{read} {rest}");
+        let l = Learner::new(lexicon(&[(character, -2.0, read), (word, -2.5, &whole)], &[]));
+        for from_the_left in [true, false] {
+            let mut s = l.nine_keys(|_| ());
+            let page = s.keys(&nine_digits(read));
+            assert_eq!(first(&page), character);
+            if from_the_left {
+                s.bar(&page, read);
+            } else {
+                read_as(&mut s, 1, read);
+                s.end();
+            }
+            assert_eq!(first(&s.keys(&nine_digits(rest))), word, "{whole}");
+            s.act(Action::Pick(0));
+            assert_eq!(whole_row(&l), (word.into(), false, word.into()), "{whole}");
+        }
+    }
+}
+
+#[test]
+fn a_word_accepted_after_its_reading_is_taken_as_it_stood_stays_first() {
+    let words = [("是", -2.0, "shi"), ("时间", -2.5, "shi jian"), ("事件", -4.0, "shi jian")];
+    let l = Learner::new(lexicon(&words, &[]));
+    let open = || l.nine_keys(|p| p.prediction = false);
+    let correct = || {
+        let mut s = open();
+        s.keys("7445426");
+        s.take("事件");
+    };
+    // used more, so that only two corrections in a row put the other first
+    for _ in 0..3 {
+        let mut s = open();
+        s.keys("7445426");
+        s.take("时间");
+    }
+    correct();
+    let mut s = open();
+    let page = s.keys("744");
+    s.bar(&page, "shi");
+    s.keys("5426");
+    s.take("时间");
+    correct();
+    assert_eq!(first(&open().keys("7445426")), "时间");
+    correct();
+    assert_eq!(first(&open().keys("7445426")), "事件");
+}
+
+#[test]
+fn a_reading_that_did_not_stand_is_a_correction_beside_one_that_did() {
+    let more = [("你", -2.0, "ni"), ("米", -3.0, "mi"), ("是", -2.0, "shi"), ("时间", -2.5, "shi jian")];
+    let typed = |readings: &[&str]| {
+        let l = Learner::new(lexicon(&more, &[]));
+        let mut s = l.nine_keys(|_| ());
+        let page = s.keys("64");
+        let mut page = s.bar(&page, readings[0]);
+        for r in &readings[1..] {
+            read_as(&mut s, 1, r);
+            page = s.end();
+        }
+        assert_eq!(page.syllable_listed, -1);
+        let page = s.keys("744");
+        s.bar(&page, "shi");
+        s.keys("5426");
+        s.act(Action::Pick(0));
+        let commit = l.commits().pop().unwrap();
+        let time = commit.rows.iter().find(|r| !r.whole() && lossy(&r.words.text) == "时间").expect("a row of its own");
+        assert!(!time.corrected(), "{readings:?}: {}", lossy(&time.shown));
+        whole_row(&l)
+    };
+    assert_eq!(typed(&["mi"]), ("米时间".into(), true, "你时间".into()));
+    assert_eq!(typed(&["ni"]), ("你时间".into(), false, "你时间".into()));
+    assert_eq!(typed(&["mi", "ni"]), ("你时间".into(), false, "你时间".into()));
+}
+
+#[test]
+fn no_word_is_a_correction_of_nothing() {
+    let mut words_said = 0;
+    for (name, keys, letters, alphabet) in boards() {
+        let alphabet: Vec<char> = alphabet.chars().collect();
+        for seed in 0..200u64 {
+            let mut random = Random(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x55 | 1);
+            let l = Learner::new(words());
+            let mut s = learning_on(&l, name, keys());
+            let mut page = s.home();
+            for _ in 0..60 {
+                let action = match random.below(20) {
+                    0..9 => {
+                        let c = alphabet[random.below(alphabet.len())].to_string();
+                        Action::key(codes(letters, &c).encode_utf16().next().unwrap())
+                    }
+                    9..13 => Action::Tap(random.below(page.preedit.len() + 1) as i32),
+                    13..15 => Action::Backspace,
+                    15..18 if !page.syllables.is_empty() => {
+                        Action::Syllable { index: random.below(page.syllables.len()) as i32, of: page.syllables_id }
+                    }
+                    18.. if !page.candidates.is_empty() => {
+                        Action::Pick(random.below(page.candidates.len().min(4)) as i32)
+                    }
+                    _ => continue,
+                };
+                page = s.act(action);
+            }
+            for r in l.commits().iter().flat_map(|c| &c.rows).filter(|r| r.flags & Row::LEVELS == Row::WORD) {
+                words_said += 1;
+                let same = r.shown.is_empty() || r.shown == r.words.text;
+                assert!(!(r.corrected() && same), "{name} {seed}: {:?}", l.rows());
+            }
+        }
+    }
+    assert!(words_said > 1000, "{words_said}");
+}
+
 // each place is told once, whatever lies over it
 #[test]
 fn what_stood_first_is_put_together_once() {
@@ -1483,7 +1636,7 @@ fn what_stood_first_is_put_together_once() {
     // a reading taken, then a key put in within the syllable before it
     let over = shown("luan17", |s| {
         let page = s.keys("hhh");
-        s.act(Action::Syllable { index: 0, of: page.syllables_id });
+        s.act(Action::Syllable { index: 1, of: page.syllables_id });
         s.cursor(2);
         s.keys("h");
     });
@@ -1496,7 +1649,7 @@ fn what_stood_first_is_put_together_once() {
         let page = s.mark(2);
         s.act(Action::Syllable { index: 2, of: page.syllables_id });
     });
-    assert_eq!(over, ("哈哈".into(), true, "哈好".into()));
+    assert_eq!(over, ("hh哈".into(), true, "哈好".into()));
     assert_eq!(alone, ("ㄓㄐ".into(), true, "案高".into()));
 }
 
