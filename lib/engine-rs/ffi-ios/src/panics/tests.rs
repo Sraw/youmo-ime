@@ -445,6 +445,8 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ),
         ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
+        ("clip_kind_kept", Box::new(|| assert_eq!(crate::kept_door::clip_kind_kept(1, 1), 0))),
+        ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),
         ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
         ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
     ];

@@ -335,7 +335,8 @@ pub struct ClipFilterRow {
 
 #[uniffi::export]
 pub fn clip_filter_row(height: f32) -> ClipFilterRow {
-    ClipFilterRow { height: kinds::ROW_DP, reach: kinds::ROW_REACH_DP, stays: kinds::row_stays(height) }
+    let row = |stays| ClipFilterRow { height: kinds::ROW_DP, reach: kinds::ROW_REACH_DP, stays };
+    calm(|| row(true), || row(kinds::row_stays(height)))
 }
 
 /// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
