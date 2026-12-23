@@ -909,3 +909,25 @@ fn a_look_beside_an_emoji_leaves_the_cursor_where_it_was() {
         }
     }
 }
+
+/// Kept on the bar it would be tapped in vain each time.
+#[test]
+fn a_pick_no_look_answers_for_empties_the_bar() {
+    let english = youmo_engine::runtime::im::ENGLISH;
+    let (mut e, t) = field(&at("", "", ""));
+    let teh = at("teh", "", "");
+    for n in 0..3 {
+        e.start(&at("", "", ""));
+        e.unanswered = n;
+        t.set(t.get() + 1000);
+        e.reply("", "teh", 0, &["the".into()], &at("", "", ""));
+        let ready = if n < 2 { Ready::Look } else { Ready::Reset };
+        assert_eq!(e.ask(&teh, english, None, Some("the"), true, true), ready, "{n}");
+        // a table's emoji, in place of its word
+        e.start(&at("", "", ""));
+        e.unanswered = n;
+        t.set(t.get() + 1000);
+        e.write("开心", 0, &at("", "", ""));
+        assert_eq!(e.ask(&at("开心", "", ""), "engine-wbx", None, Some("\u{1f600}"), false, true), ready, "{n}");
+    }
+}

@@ -240,6 +240,12 @@ final class EditingHarnessTests: HarnessCase {
         h.settle()
         XCTAssertEqual(fieldText(), "teh teh teh  ")
         XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("move") }.count, moves)
+        type("teh")
+        XCTAssertTrue(candidate("the").waitForExistence(timeout: 5))
+        candidate("the").tap()
+        h.settle()
+        XCTAssertEqual(fieldText(), "teh teh teh  teh")
+        XCTAssertFalse(candidate("the").exists, "nothing to tap in vain")
     }
 
     /// The keyboard goes in the middle of a look: the cursor back where it was, but not while UIKit is at the proxy.
@@ -261,6 +267,44 @@ final class EditingHarnessTests: HarnessCase {
                 c.textDidChange(nil)
             }
             XCTAssertEqual(moves(), ["move -1", "move 1"], "\(telling)")
+        }
+    }
+
+    /// Control Centre or an alert comes over the keyboard in the middle of a look: the space goes in once, the cursor after
+    /// it. The app gone to the background: not at all, the cursor back.
+    // @Uat("LC-42")
+    func testCoveredDuringALook() throws {
+        for background in [false, true] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            let before = h.proxy.calls.count
+            h.controller.press(KeyPress(name: "space", plain: "space"))
+            XCTAssertEqual(Array(h.proxy.calls.dropFirst(before)), ["move -1"])
+            NotificationCenter.default.post(name: .NSExtensionHostWillResignActive, object: nil)
+            if background { NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil) }
+            h.settle()
+            h.uncovered()
+            h.advance(1)
+            XCTAssertEqual(fieldText(), background ? "teh" : "the ")
+            XCTAssertEqual(h.proxy.documentContextAfterInput ?? "", "")
+        }
+    }
+
+    /// The cursor goes to another field in the middle of a look, the keyboard not told yet as it leaves or as the wait is
+    /// over: nothing of the look is done there.
+    func testAnotherFieldDuringALook() throws {
+        for leaves in [true, false] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            h.proxy.holdsCursor = true
+            h.controller.press(KeyPress(name: "space", plain: "space"))
+            h.proxy.another(text: "别的")
+            let before = h.proxy.calls.count
+            if leaves { h.controller.viewWillDisappear(false) } else { h.advance(0.5) }
+            XCTAssertEqual(Array(h.proxy.calls.dropFirst(before)), [], "leaves \(leaves)")
+            XCTAssertEqual(fieldText(), "别的")
         }
     }
 

@@ -691,8 +691,8 @@ final class KeyboardViewController: UIInputViewController {
         return ready
     }
 
-    /// The moves of a look under way that are to be taken back.
-    private var looking: Int?
+    /// The moves of a look under way that are to be taken back, and the field it is in.
+    private var looking: (moved: Int, in: Field)?
     /// What the app told since it began, not looked at yet.
     private var lookNews: Around?
 
@@ -700,7 +700,7 @@ final class KeyboardViewController: UIInputViewController {
     /// the app refused. Asked before a deletion the user did not ask for ([FieldReady.look]); the keys wait meanwhile.
     func look(_ act: @escaping () -> Void) {
         let edits = fieldLook(seen: around)
-        looking = edits.reduce(0) { if case .move(let n) = $1 { $0 + Int(n) } else { $0 } }
+        looking = (edits.reduce(0) { if case .move(let n) = $1 { $0 + Int(n) } else { $0 } }, shownField)
         lookNews = nil
         make(edits)
         lookOn(board: boardTyping, act)
@@ -709,7 +709,13 @@ final class KeyboardViewController: UIInputViewController {
     private func lookOn(board: Bool, _ act: @escaping () -> Void) {
         // a key: another app over this one does not drop what it is for
         turn.next(within: Double(max(fieldLookMs(), 1)) / 1000, as: .key) { [weak self] in
-            guard let self, self.looking != nil else { return }
+            guard let self, let looking = self.looking else { return }
+            // the keyboard on another field, not told of it yet
+            guard looking.in == self.shownField else {
+                self.looking = nil
+                _ = self.anotherField()
+                return
+            }
             let told = self.lookNews
             self.lookNews = nil
             guard let edits = fieldLooked(told: told) else { return self.lookOn(board: board, act) }
@@ -725,12 +731,12 @@ final class KeyboardViewController: UIInputViewController {
     /// The keyboard went with a look under way, while the app told its text: [endLook] is still to come.
     private var lookLeft = false
 
-    /// The keyboard goes with a look under way: the cursor back where it was.
+    /// The keyboard goes with a look under way: the cursor back where it was, but another field's stays.
     private func endLook() {
         lookLeft = false
-        guard let moved = looking else { return }
+        guard let was = looking else { return }
         looking = nil
-        make([.move(units: Int32(-moved))])
+        if was.in == shownField { make([.move(units: Int32(-was.moved))]) }
     }
 
     /// [act], which takes out English's word being typed, after a look where the app has not told of it.
@@ -786,9 +792,7 @@ final class KeyboardViewController: UIInputViewController {
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
         fieldLeft = false
-        // another field's cursor cannot be put back
-        if field == shownField { endLook() }
-        (looking, lookLeft) = (nil, false)
+        endLook()
         if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
         keys.letGo()
