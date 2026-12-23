@@ -44,7 +44,7 @@ class ExampleLayoutsTest {
     @Test
     fun eachChecksCleanWhereItSaysItIsUsed() {
         val used = mapOf(
-            "k17" to (listOf("pinyin") to emptyList()),
+            "k17" to (listOf("pinyin", "shuangpin") to emptyList()),
             "azerty" to (listOf("pinyin", "shuangpin", "english", "table") to emptyList()),
             "big-number" to (emptyList<String>() to listOf("full")),
         )

@@ -1137,7 +1137,7 @@ const drawn = (l, input) => {
 
 test('the examples: 17 键, AZERTY, 大按键数字键盘, each its name its label, checked clean where it says it is used', () => {
   assert.deepEqual(EXAMPLES.map((x) => [x.id, x.label]), [['k17', '17 键'], ['azerty', 'AZERTY'], ['big-number', '大按键数字键盘']]);
-  const used = { k17: [['pinyin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
+  const used = { k17: [['pinyin', 'shuangpin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
   for (const x of EXAMPLES) {
     assert.ok(x.note, x.id);
     assert.equal(LM.info(x.xml).id, x.id, 'the file is its id');

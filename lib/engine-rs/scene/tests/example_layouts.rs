@@ -48,7 +48,7 @@ fn strs(s: &[&str]) -> Vec<String> {
 #[test]
 fn each_checks_clean_where_it_says_it_is_used() {
     let used = [
-        ("k17", strs(&["pinyin"]), strs(&[])),
+        ("k17", strs(&["pinyin", "shuangpin"]), strs(&[])),
         ("azerty", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
         ("big-number", strs(&[]), strs(&["full"])),
     ];

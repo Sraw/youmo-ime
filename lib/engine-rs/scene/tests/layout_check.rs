@@ -139,7 +139,7 @@ fn key_with(text: &str, letters: &str) -> String {
 }
 
 #[test]
-fn the_eighteen_keys_rearranged_are_shuangpins_and_a_group_twice_is_not() {
+fn a_grouped_board_of_every_letter_is_shuangpins_on_eight_keys_of_them_or_more() {
     let k18 = own("k18");
     let q = key_with(&k18, "q");
     let we = key_with(&k18, "we");
@@ -147,7 +147,18 @@ fn the_eighteen_keys_rearranged_are_shuangpins_and_a_group_twice_is_not() {
     assert!(check(&swapped).errors.is_empty());
     assert_eq!(vec!["pinyin", "shuangpin"], check(&swapped).ims);
     let twice = k18.replace(&q, &format!("{q}<key id=\"r1c0\" label=\"{{group:q}}\" letters=\"q\"/>"));
-    assert_eq!(vec!["pinyin"], check(&twice).ims);
+    assert_eq!(vec!["pinyin", "shuangpin"], check(&twice).ims);
+    assert_eq!(vec!["pinyin"], check(&k18.replace(&q, "")).ims, "no Q");
+    // its rows made one, of [groups]
+    let of = |groups: &[&str]| {
+        let start = k18.find("<row>").unwrap();
+        let end = k18.rfind("</row>").unwrap() + 6;
+        let keys: String = groups.iter().map(|g| format!("<key id=\"{g}\" label=\"{g}\" letters=\"{g}\"/>")).collect();
+        check(&format!("{}<row>{keys}</row>{}", &k18[..start], &k18[end..])).ims
+    };
+    let eight = ["abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xy", "z"];
+    assert_eq!(vec!["pinyin", "shuangpin"], of(&eight));
+    assert_eq!(vec!["pinyin"], of(&["abcd", "efgh", "ijkl", "mnop", "qrst", "uvw", "xyz", ";"]), "seven of letters");
 }
 
 #[test]
