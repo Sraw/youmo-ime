@@ -73,7 +73,7 @@
 ### 下载
 
 到 [Releases](https://github.com/Sraw/youmo-ime/releases/latest) 下载最新版：文字版（安装包 + 文字包）约 348 MB，语音版（再加语音包）约 524 MB；增强语音包单独一个文件，替换语音包用。
-需要 Android 10 以上的 arm64 手机。安装包约 33.4 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
+需要 Android 10 以上的 arm64 手机。安装包约 35.1 MB，模型和词库在资源包里，装好后在 **设置 → 资源包** 导入（见[安装与上手](docs/getting-started.md)）；资源包没有新版本时，升级只要下安装包。持续更新中，词库每月更新一次。
 
 **鸿蒙版**：已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机）。在应用市场搜「幽默输入法」，或打开[应用市场的页面](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo)安装；0.8.0 起文字包随应用一起装好，装完就能打字。**iPhone 版**：iOS 15 以上，还没上架 App Store。两者怎么装、和安卓版的不同见[鸿蒙版和 iPhone 版](docs/platforms.md)。
 
@@ -160,7 +160,7 @@ The new keyboards on the chat set (only sentences whose keys spell one reading, 
 ### Download
 
 The latest from [Releases](https://github.com/Sraw/youmo-ime/releases/latest): the text bundle (the APK and the text pack) about 348 MB, the voice bundle (and the voice pack) about 524 MB; the enhanced voice pack is a file of its own, taken instead of the voice pack.
-Needs an arm64 phone on Android 10 or later. The APK is about 33.4 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
+Needs an arm64 phone on Android 10 or later. The APK is about 35.1 MB; the models and dictionary are in the resource packs, imported under **Settings → Resource packs** after installing; when no pack has a new version, an upgrade is the APK alone. Actively updated; the dictionary gets new words every month.
 
 **HarmonyOS**: on Huawei's AppGallery in mainland China, for phones on HarmonyOS 6.0 and later. Search AppGallery for 「幽默输入法」, or open [its page](https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo). From 0.8.0 the text pack is installed with the app, so you can type right away. **iPhone**: iOS 15 and later, not yet on the App Store. How to install them and how they differ from Android: [鸿蒙版和 iPhone 版](docs/platforms.md).
 
