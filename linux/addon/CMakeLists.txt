@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.22)
+project(fcitx5-youmo LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+include(GNUInstallDirs)
+# the parts of the addon's ABI it was compiled with: older ones do not load it, newer ones do
+find_package(Fcitx5Core 5.0.21 REQUIRED)
+
+option(YOUMO_STAND_IN "The toy engine of the tests in place of youmo-engine" OFF)
+set(YOUMO_DOOR "" CACHE FILEPATH "The static library that has door.h's functions")
+if(YOUMO_STAND_IN)
+  add_library(door STATIC ../test/stand-in/door.cpp)
+  target_include_directories(door PRIVATE src)
+  add_executable(youmo-echo ../test/stand-in/echo.cpp)
+elseif(YOUMO_DOOR)
+  add_library(door STATIC IMPORTED)
+  set_target_properties(door PROPERTIES IMPORTED_LOCATION "${YOUMO_DOOR}")
+else()
+  message(FATAL_ERROR "YOUMO_DOOR=<libyoumo_door.a>, or YOUMO_STAND_IN=ON for the tests")
+endif()
+
+add_library(youmo MODULE src/youmo.cpp)
+target_compile_options(youmo PRIVATE -Wall -Wextra -Werror=return-type -fvisibility=hidden)
+target_link_libraries(youmo PRIVATE Fcitx5::Core door)
+target_link_options(youmo PRIVATE -Wl,--no-undefined -Wl,--exclude-libs,ALL)
+set_target_properties(youmo PROPERTIES PREFIX "")
+
+install(TARGETS youmo DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
+install(FILES data/addon.conf DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/addon" RENAME youmo.conf)
+install(FILES data/inputmethod.conf DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/inputmethod" RENAME youmo.conf)

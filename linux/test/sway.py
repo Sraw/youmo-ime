@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""fcitx5's window and real programs in a sway without a screen: the theme's pictures, what fields are said to be, what
+leaving one in the middle of a word leaves in it."""
+import json
+import os
+import shutil
+import sys
+
+import field as f
+import theme
+from screen import ACTIVE, OUT, fields, look, run, settle, start, told
+
+SCALE = sys.argv[1] if len(sys.argv) > 1 else "1"
+os.environ.update(WLR_BACKENDS="headless", WLR_RENDERER="pixman", WLR_LIBINPUT_NO_DEVICES="1", XDG_RUNTIME_DIR="/tmp/run",
+                  LANG="C.UTF-8")
+os.makedirs("/tmp/run", 0o700, exist_ok=True)
+with open("/tmp/sway.conf", "w") as conf:
+    conf.write(f"output HEADLESS-1 resolution 1200x700 scale {SCALE}\ndefault_border none\nxwayland disable\n"
+               "output HEADLESS-1 bg #8fa0b0 solid_color\n")
+# a copy has not the file's capability, which a container may not give
+shutil.copy("/usr/bin/sway", "/tmp/sway")
+start(["/tmp/sway", "-c", "/tmp/sway.conf"])
+f.wait(lambda: any(n.startswith("wayland-") and not n.endswith(".lock") for n in os.listdir("/tmp/run")))
+os.environ["WAYLAND_DISPLAY"] = "wayland-1"
+f.wait(lambda: any(n.startswith("sway-ipc") for n in os.listdir("/tmp/run")))
+os.environ["SWAYSOCK"] = "/tmp/run/" + next(n for n in os.listdir("/tmp/run") if n.startswith("sway-ipc"))
+fc = f.Fcitx(ACTIVE, files=theme.files(modern=True, dark=os.environ.get("THEME") != "light"))
+
+
+def windows(node=None):
+    node = node or json.loads(run("swaymsg", "-t", "get_tree"))
+    if node.get("pid") and node["type"] in ("con", "floating_con"):
+        yield node
+    for child in node["nodes"] + node["floating_nodes"]:
+        yield from windows(child)
+
+
+def opened(command, name, app):
+    process = start(command, name=name)
+    if not f.wait(lambda: any(app in (w.get("app_id") or "") for w in windows()), 30):
+        look(name, "did not open", [w.get("app_id") for w in windows()])
+    settle(2)
+    return process
+
+
+def go(app):
+    run("swaymsg", f'[app_id=".*{app}.*"] focus')
+    settle()
+
+
+def title(app):
+    return next((w["name"] for w in windows() if app in (w.get("app_id") or "")), None)
+
+
+def key(*args):
+    # each call is a keyboard of its own, and a program takes a moment to have its keymap
+    run("wtype", "-s", "400", "-d", "30", *args)
+    settle(0.6)
+
+
+def shoot(name):
+    run("grim", f"{OUT}/{name}-{SCALE}.png")
+
+
+# A field of GTK 4's
+fc.calls()
+zenity = opened(["zenity", "--entry", "--text=GTK 4"], "zenity", "zenity")
+look("gtk4 told", told(fc))
+look("gtk4 fields", fields(fc))
+key("nihao")
+shoot("gtk4")
+key(" ")
+key("zhongwen")
+opened(["foot", "sh", "-c", "cat > /tmp/foot"], "foot", "foot")
+look("foot told", told(fc))
+key("ni ")
+key("nihao")
+shoot("foot")
+go("zenity")
+shoot("gtk4-left")
+key("-k", "Return")
+settle()
+look("gtk4 left in the middle of zhongwen", repr(open(f"{OUT}/zenity.out").read()), "exit", zenity.poll())
+go("foot")
+key("-k", "Return")
+key("-M", "ctrl", "d", "-m", "ctrl")
+look("foot left in the middle of nihao", repr(open("/tmp/foot").read()))
+
+# Chromium: the page says in its title what is in the field
+PAGE = ("data:text/html,<title>-</title><input id=i {} autofocus style='font-size:30px'><script>i.oninput=i.onblur="
+        "()=>document.title='['+i.value+']'</script>")
+for name, kind, extra in [("plain", "", []), ("incognito", "", ["--incognito"]), ("password", "type=password", []),
+                          ("url", "type=url", [])]:
+    fc.calls()
+    browser = opened(["chromium", "--no-sandbox", "--ozone-platform=wayland", "--disable-gpu", "--no-first-run",
+                      f"--user-data-dir=/tmp/chromium-{name}", *extra, "--app=" + PAGE.format(kind)], f"chromium-{name}",
+                     "chrom")
+    look(f"chromium {name} told", sorted({c.split(" ", 2)[2] for c in told(fc)}))
+    key("ni ")
+    key("nihao")
+    shoot(f"chromium-{name}")
+    opened(["foot", "cat"], "foot2", "foot")
+    look(f"chromium {name} left in the middle of nihao", title("chrom"))
+    look(f"chromium {name} letters the engine had", sum(c.startswith("key") for c in fc.calls()))
+    run("swaymsg", '[app_id="foot"] kill')
+    browser.terminate()
+    browser.wait(20)
+    f.wait(lambda: not any("chrom" in (w.get("app_id") or "") for w in windows()))
+open(f"{OUT}/fcitx.log", "w").write(fc.log())
+fc.close()
