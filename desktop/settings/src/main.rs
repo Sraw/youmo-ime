@@ -33,8 +33,11 @@ fn main() {
     youmo_win_common::report_no_heap();
     let words: Vec<String> = std::env::args().skip(1).collect();
     // any program of the user's can name by them what the browser loads, and open it to others
-    let of_browser =
-        std::env::vars_os().filter(|(name, _)| name.to_string_lossy().to_ascii_uppercase().starts_with("WEBVIEW2_"));
+    let of_browser = std::env::vars_os().filter(|(name, _)| {
+        name.to_string_lossy()
+            .to_ascii_uppercase()
+            .starts_with("WEBVIEW2_")
+    });
     for (name, _) in of_browser.collect::<Vec<_>>() {
         // SAFETY: no other thread yet.
         unsafe { std::env::remove_var(name) };
@@ -53,18 +56,31 @@ fn main() {
     if words.first().is_some_and(|w| w == "leave") {
         // the folder by the system's word, not by a variable any of the user's programs may set
         let local = system::known(&windows::Win32::UI::Shell::FOLDERID_LocalAppData);
-        let Some(data) = local.map(|l| l.join("Youmo")) else { std::process::exit(2) };
+        let Some(data) = local.map(|l| l.join("Youmo")) else {
+            std::process::exit(2)
+        };
         let left = user::leave(&data, words.get(1).is_some_and(|w| w == "forget"));
-        std::process::exit(if left { youmo_win_common::task::LEFT } else { 1 });
+        std::process::exit(if left {
+            youmo_win_common::task::LEFT
+        } else {
+            1
+        });
     }
     let local = std::env::var_os("LOCALAPPDATA").filter(|l| !l.is_empty());
-    let Some(data) = local.map(|l| std::path::PathBuf::from(l).join("Youmo")) else { std::process::exit(2) };
+    let Some(data) = local.map(|l| std::path::PathBuf::from(l).join("Youmo")) else {
+        std::process::exit(2)
+    };
     // of a build that another was installed in place of, or that is uninstalled
     youmo_win_common::installed::when_replaced(|| std::process::exit(0));
     user::arrive();
     let asked = words.first().map(String::as_str);
-    let page = alone::PAGES.into_iter().find(|p| Some(*p) == asked).unwrap_or(alone::PAGES[0]);
+    let page = alone::PAGES
+        .into_iter()
+        .find(|p| Some(*p) == asked)
+        .unwrap_or(alone::PAGES[0]);
     // the first one shows the page
-    let Some(alone) = alone::begin(&data, page) else { return };
+    let Some(alone) = alone::begin(&data, page) else {
+        return;
+    };
     window::run(page, alone, &data);
 }

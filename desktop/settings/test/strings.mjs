@@ -1,5 +1,5 @@
 // Writes ui/android.js: the words the page takes from Android's settings, read from its strings.xml, so both say the
-// same. Run after a change of either: node win/settings/test/strings.mjs
+// same. Run after a change of either: node desktop/settings/test/strings.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { OWN } from '../ui/own.js';
 

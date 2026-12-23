@@ -4,13 +4,16 @@ use std::process::Command;
 use windows::Win32::Foundation::{E_FAIL, FreeLibrary, RPC_E_CHANGED_MODE};
 use windows::Win32::Globalization::{GetUserDefaultLocaleName, MAX_LOCALE_NAME};
 use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+    CoUninitialize,
 };
-use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
+use windows::Win32::System::LibraryLoader::{
+    GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
+};
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
-    CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_INPUTPROCESSORPROFILE, TF_IPP_FLAG_ENABLED,
-    TF_PROFILETYPE_INPUTPROCESSOR,
+    CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, TF_INPUTPROCESSORPROFILE,
+    TF_IPP_FLAG_ENABLED, TF_PROFILETYPE_INPUTPROCESSOR,
 };
 use windows::core::{BOOL, HSTRING, PCWSTR, Result, s, w};
 use youmo_win_common::tip::{self, CHINESE, PROFILE, SERVICE};
@@ -42,7 +45,14 @@ unsafe fn profile() -> Result<TF_INPUTPROCESSORPROFILE> {
     unsafe {
         let all: ITfInputProcessorProfileMgr =
             CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
-        all.GetProfile(TF_PROFILETYPE_INPUTPROCESSOR, CHINESE, &SERVICE, &PROFILE, HKL::default(), &mut out)?;
+        all.GetProfile(
+            TF_PROFILETYPE_INPUTPROCESSOR,
+            CHINESE,
+            &SERVICE,
+            &PROFILE,
+            HKL::default(),
+            &mut out,
+        )?;
     }
     Ok(out)
 }
@@ -63,16 +73,27 @@ fn install(how: u32) -> Result<()> {
     unsafe {
         let library = LoadLibraryExW(w!("input.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32)?;
         let installed = GetProcAddress(library, s!("InstallLayoutOrTip")).map(|f| {
-            std::mem::transmute::<unsafe extern "system" fn() -> isize, Install>(f)(PCWSTR(tip.as_ptr()), how).as_bool()
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, Install>(f)(
+                PCWSTR(tip.as_ptr()),
+                how,
+            )
+            .as_bool()
         });
         let _ = FreeLibrary(library);
-        if installed == Some(true) { Ok(()) } else { Err(E_FAIL.into()) }
+        if installed == Some(true) {
+            Ok(())
+        } else {
+            Err(E_FAIL.into())
+        }
     }
 }
 
 /// The system's page of languages and input methods.
 pub fn open_languages() -> bool {
-    Command::new("explorer.exe").arg("ms-settings:regionlanguage").spawn().is_ok()
+    Command::new("explorer.exe")
+        .arg("ms-settings:regionlanguage")
+        .spawn()
+        .is_ok()
 }
 
 /// The user's locale's name, as `zh-CN`.

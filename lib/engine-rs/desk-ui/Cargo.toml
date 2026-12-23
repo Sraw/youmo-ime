@@ -1,0 +1,17 @@
+[package]
+name = "youmo-desk-ui"
+description = "What a desktop shell does with the engine's answers on every system: the candidate window's content, keys as the engine has them, what a screen reader says"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+# never youmo-desk: on Windows this is loaded into every program that takes text, and the engine runs in its own
+[dependencies]
+youmo-board = { path = "../board" }
+youmo-scene = { path = "../scene" }
+youmo-wire = { path = "../wire" }
+
+[lints]
+workspace = true

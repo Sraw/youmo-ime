@@ -6,14 +6,11 @@ use crate::attribute;
 use crate::edit::{Edited, edit};
 use crate::engine::{self, Dialer};
 use crate::guard;
-use crate::keys::{self, Held};
 use crate::list::List;
 use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
 use crate::open::Open;
-use crate::page::{on_show, predicts};
-use crate::reply::fit;
 use crate::scope::{self, Read};
 use crate::text::Text;
 use crate::touch::{self, Pane};
@@ -44,6 +41,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetGUIThreadInfo, IsChild,
 };
 use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
+use youmo_desk_ui::keys::{self, Held};
+use youmo_desk_ui::page::{on_show, predicts};
+use youmo_desk_ui::reply::fit;
 use youmo_win_common::now_ms;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};

@@ -5,6 +5,8 @@
 use crate::PROTO;
 use crate::message::{Answer, Envelope, Reply, Request};
 
+/// Waits as long as it takes.
+pub const FOREVER: u64 = u64::MAX;
 /// How long a key may wait for its answer.
 pub const CALL_MS: u64 = 150;
 /// How long the greeting may take: in the background, over an engine maybe still opening.

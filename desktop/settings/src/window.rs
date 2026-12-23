@@ -12,7 +12,8 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, State, Theme, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT, MESSAGEBOX_STYLE, MessageBoxW,
+    IDOK, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_OKCANCEL, MESSAGEBOX_RESULT,
+    MESSAGEBOX_STYLE, MessageBoxW,
 };
 use windows::core::{HSTRING, w};
 use youmo_win_common::label;
@@ -39,7 +40,13 @@ fn ask(engine: State<'_, Engine>, request: Json) -> Json {
 
 /// The user picks a file in Windows' dialog, and the engine is asked about it.
 #[tauri::command(async)]
-fn file(engine: State<'_, Engine>, window: WebviewWindow, what: String, title: String, date: String) -> Json {
+fn file(
+    engine: State<'_, Engine>,
+    window: WebviewWindow,
+    what: String,
+    title: String,
+    date: String,
+) -> Json {
     // another version's handle type
     let owner = window.hwnd().map(|h| HWND(h.0)).unwrap_or_default();
     match files::pick(owner, &what, &title, &date) {
@@ -72,7 +79,9 @@ fn diagnosis(engine: State<'_, Engine>) -> Json {
     }
     match crate::diagnosis::export(&engine) {
         Ok(path) => {
-            let _ = Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+            let _ = Command::new("explorer.exe")
+                .arg(format!("/select,{}", path.display()))
+                .spawn();
             json!({"file": path.file_name().map(|n| n.to_string_lossy().into_owned())})
         }
         Err(e) => json!({"error": "diagnosis", "why": e}),
@@ -83,7 +92,9 @@ fn diagnosis(engine: State<'_, Engine>) -> Json {
 pub fn exported(made: Result<PathBuf, String>) {
     match made {
         Ok(path) => {
-            let _ = Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+            let _ = Command::new("explorer.exe")
+                .arg(format!("/select,{}", path.display()))
+                .spawn();
             let text = format!(
                 "诊断信息已保存到桌面：\n{}\n\n里面只有日志和这台电脑的设置情况，没有你打过的字和词库。",
                 path.display()
@@ -122,7 +133,9 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
     let built = tauri::Builder::default()
         .manage(Engine::default())
         .manage(Began(page))
-        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, diagnosis])
+        .invoke_handler(tauri::generate_handler![
+            ask, file, system, enable, languages, diagnosis
+        ])
         .setup(|app| {
             open(app.handle(), browser)?;
             let handle = app.handle().clone();
@@ -157,18 +170,28 @@ fn open(app: &AppHandle, data: PathBuf) -> tauri::Result<()> {
     let window = window.build()?;
     // what shows before the page has drawn
     let dark = matches!(window.theme(), Ok(Theme::Dark));
-    let _ =
-        window.set_background_color(Some(if dark { [0x15, 0x17, 0x1a, 255] } else { [0xf6, 0xf7, 0xf9, 255] }.into()));
+    let _ = window.set_background_color(Some(
+        if dark {
+            [0x15, 0x17, 0x1a, 255]
+        } else {
+            [0xf6, 0xf7, 0xf9, 255]
+        }
+        .into(),
+    ));
     Ok(())
 }
 
 // asked for by another start of this program, `page` one of [crate::alone::PAGES]
 fn show(app: &AppHandle, page: &'static str) {
-    let Some(window) = app.get_webview_window(MAIN) else { return };
+    let Some(window) = app.get_webview_window(MAIN) else {
+        return;
+    };
     let _ = window.unminimize();
     let _ = window.set_focus();
     // an open dialog of the page's keeps it where it is
-    let _ = window.eval(format!("window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"));
+    let _ = window.eval(format!(
+        "window.dispatchEvent(new CustomEvent('page', {{detail: '{page}'}}))"
+    ));
 }
 
 // Windows 10 may lack WebView2. This program connects to nothing, so the user's own browser fetches it.
@@ -180,7 +203,10 @@ fn no_browser() {
 }
 
 fn no_window(why: &str) {
-    say(&format!("设置窗口打不开 / The settings window does not open\n\n{why}"), MB_OK | MB_ICONERROR);
+    say(
+        &format!("设置窗口打不开 / The settings window does not open\n\n{why}"),
+        MB_OK | MB_ICONERROR,
+    );
 }
 
 fn say(text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {

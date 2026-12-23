@@ -1314,6 +1314,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-desk-ui"
+version = "0.1.0"
+dependencies = [
+ "youmo-board",
+ "youmo-scene",
+ "youmo-wire",
+]
+
+[[package]]
 name = "youmo-dict"
 version = "0.1.0"
 dependencies = [

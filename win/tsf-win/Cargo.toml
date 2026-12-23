@@ -10,6 +10,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 youmo-board = { path = "../../lib/engine-rs/board" }
+youmo-desk-ui = { path = "../../lib/engine-rs/desk-ui" }
 youmo-scene = { path = "../../lib/engine-rs/scene" }
 youmo-wire = { path = "../../lib/engine-rs/wire" }
 

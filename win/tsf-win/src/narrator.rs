@@ -5,7 +5,7 @@
 #![allow(non_upper_case_globals)]
 
 use crate::module::Alive;
-use crate::{guard, page, window};
+use crate::{guard, window};
 use std::cell::{Cell, OnceCell};
 use std::ffi::c_void;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
@@ -34,6 +34,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, BSTR, Error, HRESULT, IUnknown, IUnknownImpl, Interface, PCSTR, Result, implement, s, w};
 use youmo_board::candidate_window::{Page, Target, Window};
+use youmo_desk_ui::spoken::spoken;
 use youmo_wire::message::Shown;
 
 // Windows' own names for the two kinds of list
@@ -146,25 +147,19 @@ impl Narrator {
             width,
             height,
         };
-        let items = page.items.iter().enumerate().map(|(i, item)| {
+        let said = spoken(shown, page);
+        let items = said.items.into_iter().enumerate().map(|(i, item)| {
             let place = window.targets.iter().find(|t| t.1 == Target::Item(i)).map(|t| t.0);
-            let read = item.readings.iter().filter(|r| !r.is_empty()).cloned().collect::<Vec<_>>().join(" ");
-            Item {
-                name: item.text.clone(),
-                help: if item.comment.is_empty() { read } else { item.comment.clone() },
-                bounds: place.map(|r| bounds(r.left, r.top, r.width(), r.height())).unwrap_or_default(),
-                enabled: !item.faint,
-            }
+            let bounds = place.map(|r| bounds(r.left, r.top, r.width(), r.height())).unwrap_or_default();
+            Item { name: item.name, help: item.help, bounds, enabled: item.enabled }
         });
         let items: Vec<Item> = items.collect();
-        let title = (!page.title.is_empty()).then_some(&page.title);
-        let name = title.into_iter().chain(&page.lines).cloned().collect::<Vec<_>>().join(" ");
         let mut view = look(&self.view);
         let chose = |v: &View| v.chosen.and_then(|c| v.items.get(c)).map(|i| i.name.clone());
         let before = (chose(&view), view.chosen);
-        (view.page, view.items, view.chosen) = (shown.page, items, page.highlighted);
-        view.kind = if page::predicts(shown) { PREDICTIONS } else { CANDIDATES };
-        view.name = if name.is_empty() { "候选".to_owned() } else { name };
+        (view.page, view.items, view.chosen) = (shown.page, items, said.chosen);
+        view.kind = if said.predicts { PREDICTIONS } else { CANDIDATES };
+        view.name = said.name;
         view.bounds = bounds(0.0, 0.0, window.width, window.height);
         self.chose.set(self.chose.get() || before != (chose(&view), view.chosen));
     }

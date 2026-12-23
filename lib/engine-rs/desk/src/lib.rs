@@ -10,7 +10,10 @@ pub mod look;
 pub mod manage;
 pub mod pace;
 pub mod packs;
+pub mod run;
 pub mod settings;
+pub mod system;
+pub mod talk;
 
 use bindings::{Act, Bindings, Through};
 use blank::{Blank, Known};

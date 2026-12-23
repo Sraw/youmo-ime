@@ -3,12 +3,13 @@
 use serde_json::{Value as Json, json};
 use windows::Win32::Foundation::{ERROR_CANCELLED, HWND};
 use windows::Win32::System::Com::{
-    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoCreateInstance, CoInitializeEx,
-    CoTaskMemFree, CoUninitialize,
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoCreateInstance,
+    CoInitializeEx, CoTaskMemFree, CoUninitialize,
 };
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
 use windows::Win32::UI::Shell::{
-    FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FileOpenDialog, FileSaveDialog, IFileDialog, SIGDN_FILESYSPATH,
+    FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FileOpenDialog, FileSaveDialog, IFileDialog,
+    SIGDN_FILESYSPATH,
 };
 use windows::core::{HSTRING, PCWSTR, Result};
 
@@ -21,15 +22,60 @@ struct Kind {
 }
 
 const KINDS: [Kind; 9] = [
-    Kind { ask: "pack.file", saves: false, name: "", endings: "*.youmopack" },
-    Kind { ask: "words.file", saves: false, name: "", endings: "*.*" },
-    Kind { ask: "theme.file", saves: false, name: "", endings: "*.theme;*.zip" },
-    Kind { ask: "backup.file", saves: false, name: "", endings: "*.youmobackup;*.zip" },
-    Kind { ask: "backup.export", saves: true, name: "youmo-%.youmobackup", endings: "*.youmobackup" },
-    Kind { ask: "common.file", saves: false, name: "", endings: "*.*" },
-    Kind { ask: "aux.file", saves: false, name: "", endings: "*.*" },
-    Kind { ask: "common.export", saves: true, name: "youmo-common-words-%.txt", endings: "*.txt" },
-    Kind { ask: "words.export", saves: true, name: "youmo-words-%.zip", endings: "*.zip" },
+    Kind {
+        ask: "pack.file",
+        saves: false,
+        name: "",
+        endings: "*.youmopack",
+    },
+    Kind {
+        ask: "words.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "theme.file",
+        saves: false,
+        name: "",
+        endings: "*.theme;*.zip",
+    },
+    Kind {
+        ask: "backup.file",
+        saves: false,
+        name: "",
+        endings: "*.youmobackup;*.zip",
+    },
+    Kind {
+        ask: "backup.export",
+        saves: true,
+        name: "youmo-%.youmobackup",
+        endings: "*.youmobackup",
+    },
+    Kind {
+        ask: "common.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "aux.file",
+        saves: false,
+        name: "",
+        endings: "*.*",
+    },
+    Kind {
+        ask: "common.export",
+        saves: true,
+        name: "youmo-common-words-%.txt",
+        endings: "*.txt",
+    },
+    Kind {
+        ask: "words.export",
+        saves: true,
+        name: "youmo-words-%.zip",
+        endings: "*.zip",
+    },
 ];
 
 /// Whether `ask` names a file, which only [pick] may.
@@ -39,7 +85,12 @@ pub fn names_one(ask: &Json) -> bool {
 
 /// The request with the file picked for it; `{"cancelled": true}` where none was, None for an unknown one. `date`: for
 /// the name a new file is offered.
-pub fn pick(owner: HWND, ask: &str, title: &str, date: &str) -> Option<std::result::Result<Json, Json>> {
+pub fn pick(
+    owner: HWND,
+    ask: &str,
+    title: &str,
+    date: &str,
+) -> Option<std::result::Result<Json, Json>> {
     let kind = KINDS.iter().find(|k| k.ask == ask)?;
     Some(match show(owner, kind, title, date) {
         Ok(Some(path)) => Ok(json!({"do": kind.ask, "path": path})),
@@ -63,11 +114,18 @@ unsafe fn dialog(owner: HWND, kind: &Kind, title: &str, date: &str) -> Result<Op
     let (title, endings) = (HSTRING::from(title), HSTRING::from(kind.endings));
     // SAFETY: plain COM calls; the strings outlive those they are given to, the path's own is freed once read.
     unsafe {
-        let class = if kind.saves { &FileSaveDialog } else { &FileOpenDialog };
+        let class = if kind.saves {
+            &FileSaveDialog
+        } else {
+            &FileOpenDialog
+        };
         let dialog: IFileDialog = CoCreateInstance(class, None, CLSCTX_INPROC_SERVER)?;
         dialog.SetOptions(dialog.GetOptions()? | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST)?;
         dialog.SetTitle(&title)?;
-        let filter = COMDLG_FILTERSPEC { pszName: PCWSTR(endings.as_ptr()), pszSpec: PCWSTR(endings.as_ptr()) };
+        let filter = COMDLG_FILTERSPEC {
+            pszName: PCWSTR(endings.as_ptr()),
+            pszSpec: PCWSTR(endings.as_ptr()),
+        };
         dialog.SetFileTypes(&[filter])?;
         if kind.saves {
             dialog.SetFileName(&HSTRING::from(kind.name.replace('%', date)))?;
@@ -76,7 +134,11 @@ unsafe fn dialog(owner: HWND, kind: &Kind, title: &str, date: &str) -> Result<Op
             }
         }
         if let Err(e) = dialog.Show(Some(owner)) {
-            return if e.code() == ERROR_CANCELLED.to_hresult() { Ok(None) } else { Err(e) };
+            return if e.code() == ERROR_CANCELLED.to_hresult() {
+                Ok(None)
+            } else {
+                Err(e)
+            };
         }
         let path = dialog.GetResult()?.GetDisplayName(SIGDN_FILESYSPATH)?;
         let out = path.to_string();

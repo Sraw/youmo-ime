@@ -4,6 +4,8 @@ description = "The settings program on Windows: a window over the engine's manag
 version.workspace = true
 edition = "2024"
 publish = false
+# the desktops' programs are one workspace, whatever the system
+workspace = "../../win"
 
 [[bin]]
 name = "youmo-settings"
@@ -20,7 +22,7 @@ youmo-wire = { path = "../../lib/engine-rs/wire" }
 # no plugins: the page is given what `main.rs` has and nothing else
 tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry"] }
 youmo-engine-kernel = { path = "../../lib/engine-rs/kernel" }
-youmo-win-common = { path = "../common" }
+youmo-win-common = { path = "../../win/common" }
 youmo-zip = { path = "../../lib/engine-rs/zip" }
 windows = { version = "0.101", features = [
     "Win32_Globalization",

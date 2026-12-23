@@ -18,7 +18,8 @@ const MOST: u64 = 8 << 20;
 
 /// The zip written, or why not.
 pub fn export(engine: &Engine) -> Result<PathBuf, String> {
-    let desktop = system::known(&windows::Win32::UI::Shell::FOLDERID_Desktop).ok_or("no desktop folder")?;
+    let desktop =
+        system::known(&windows::Win32::UI::Shell::FOLDERID_Desktop).ok_or("no desktop folder")?;
     // SAFETY: no arguments.
     let t = unsafe { GetLocalTime() };
     let name = format!(
@@ -38,7 +39,12 @@ pub fn export(engine: &Engine) -> Result<PathBuf, String> {
         zip.finish()?.flush()
     })();
     // the file's name alone: the desktop's path has the user's name in it
-    diag::note(|| format!("diagnosis exported: {:?} {made:?}", path.file_name().unwrap_or_default()));
+    diag::note(|| {
+        format!(
+            "diagnosis exported: {:?} {made:?}",
+            path.file_name().unwrap_or_default()
+        )
+    });
     made.map(|()| path.clone()).map_err(|e| {
         let _ = fs::remove_file(&path);
         e.to_string()
@@ -47,8 +53,13 @@ pub fn export(engine: &Engine) -> Result<PathBuf, String> {
 
 fn logs_into(zip: &mut ZipWriter<File>, dir: &Path, into: &str) -> std::io::Result<()> {
     for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
-        let (path, name) = (entry.path(), entry.file_name().to_string_lossy().into_owned());
-        let small = entry.metadata().is_ok_and(|m| m.is_file() && m.len() <= MOST);
+        let (path, name) = (
+            entry.path(),
+            entry.file_name().to_string_lossy().into_owned(),
+        );
+        let small = entry
+            .metadata()
+            .is_ok_and(|m| m.is_file() && m.len() <= MOST);
         if small && name.ends_with(".log") {
             // a log another process is writing is read as far as it is
             if let Ok(bytes) = fs::read(&path) {
@@ -68,13 +79,29 @@ fn product(name: &str, build: &str) -> String {
 }
 
 fn about(engine: &Engine) -> String {
-    let windows = Key::open(HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", View::Bits64).ok();
-    let read = |name: &str| windows.as_ref().and_then(|k| k.text(name)).unwrap_or_default();
-    let ubr = windows.as_ref().and_then(|k| k.number("UBR")).unwrap_or_default();
+    let windows = Key::open(
+        HKEY_LOCAL_MACHINE,
+        r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+        View::Bits64,
+    )
+    .ok();
+    let read = |name: &str| {
+        windows
+            .as_ref()
+            .and_then(|k| k.text(name))
+            .unwrap_or_default()
+    };
+    let ubr = windows
+        .as_ref()
+        .and_then(|k| k.number("UBR"))
+        .unwrap_or_default();
     let state = engine.ask(&json!({"do": "state"}));
     let mut lines = vec![
         format!("settings program {}", env!("CARGO_PKG_VERSION")),
-        format!("engine {}", serde_json::to_string(&state).unwrap_or_default()),
+        format!(
+            "engine {}",
+            serde_json::to_string(&state).unwrap_or_default()
+        ),
         format!(
             "windows {} {} build {}.{ubr} ({})",
             product(&read("ProductName"), &read("CurrentBuild")),
@@ -85,15 +112,29 @@ fn about(engine: &Engine) -> String {
         format!("ui language {}", system::locale()),
         cpu(),
         format!("input method in the user's list: {:?}", system::enabled()),
-        format!("installed: {:?}, floor {:?}", installed::folder(), installed::floor()),
+        format!(
+            "installed: {:?}, floor {:?}",
+            installed::folder(),
+            installed::floor()
+        ),
     ];
-    for (view, which) in [(View::Bits64, "64-bit programs"), (View::Bits32, "32-bit programs")] {
-        lines.push(format!("text service for {which}: {:?}", tip::registered(view)));
+    for (view, which) in [
+        (View::Bits64, "64-bit programs"),
+        (View::Bits32, "32-bit programs"),
+    ] {
+        lines.push(format!(
+            "text service for {which}: {:?}",
+            tip::registered(view)
+        ));
     }
     let languages = r"Control Panel\International\User Profile";
     if let Ok(all) = Key::open(HKEY_CURRENT_USER, languages, View::Own) {
         for language in all.keys() {
-            let key = Key::open(HKEY_CURRENT_USER, &format!(r"{languages}\{language}"), View::Own);
+            let key = Key::open(
+                HKEY_CURRENT_USER,
+                &format!(r"{languages}\{language}"),
+                View::Own,
+            );
             let values = key.map(|k| k.values()).unwrap_or_default();
             lines.push(format!("language {language}: {}", values.join(", ")));
         }
@@ -109,7 +150,10 @@ fn cpu() -> String {
         ("avx2", std::arch::is_x86_feature_detected!("avx2")),
         ("fma", std::arch::is_x86_feature_detected!("fma")),
         ("avxvnni", std::arch::is_x86_feature_detected!("avxvnni")),
-        ("avx512vnni", std::arch::is_x86_feature_detected!("avx512vnni")),
+        (
+            "avx512vnni",
+            std::arch::is_x86_feature_detected!("avx512vnni"),
+        ),
     ]
     .into_iter()
     .filter_map(|(name, has)| has.then_some(name))
@@ -118,7 +162,10 @@ fn cpu() -> String {
     let has: Vec<&str> = Vec::new();
     let path = youmo_engine_kernel::Simd::best().kind().name();
     let cores = std::thread::available_parallelism().map_or(0, |n| n.get());
-    format!("cpu {cores} cores, has [{}], best loop the engine has here: {path}", has.join(" "))
+    format!(
+        "cpu {cores} cores, has [{}], best loop the engine has here: {path}",
+        has.join(" ")
+    )
 }
 
 #[cfg(test)]
@@ -127,7 +174,10 @@ mod tests {
 
     #[test]
     fn windows_11_is_called_so() {
-        assert_eq!(product("Windows 10 Enterprise", "26100"), "Windows 11 Enterprise");
+        assert_eq!(
+            product("Windows 10 Enterprise", "26100"),
+            "Windows 11 Enterprise"
+        );
         assert_eq!(product("Windows 10 Pro", "19045"), "Windows 10 Pro");
         assert_eq!(product("Windows 10 Pro", ""), "Windows 10 Pro");
     }

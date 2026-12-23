@@ -20,7 +20,7 @@
     "bundle": {
         "active": false,
         "icon": [
-            "../tsf-win/icon.ico"
+            "../../win/tsf-win/icon.ico"
         ]
     }
 }

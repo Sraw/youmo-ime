@@ -41,7 +41,11 @@ fn event_name(name: &str, page: &str) -> HSTRING {
 fn events(name: &str) -> Result<Vec<OwnedHandle>> {
     let event = |page| {
         // SAFETY: the name outlives the call; the handle is owned from here.
-        unsafe { Ok(OwnedHandle::from_raw_handle(CreateEventW(None, false, false, &event_name(name, page))?.0)) }
+        unsafe {
+            Ok(OwnedHandle::from_raw_handle(
+                CreateEventW(None, false, false, &event_name(name, page))?.0,
+            ))
+        }
     };
     PAGES.into_iter().map(event).collect()
 }
@@ -52,17 +56,28 @@ pub fn begin(data: &Path, page: &str) -> Option<Alone> {
     let _ = fs::create_dir_all(data);
     let path = data.join(format!("settings-{session}.lock"));
     let mut open = File::options();
-    open.read(true).write(true).create(true).truncate(false).share_mode(FILE_SHARE_READ.0);
+    open.read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .share_mode(FILE_SHARE_READ.0);
     for _ in 0..TRIES {
         match open.open(&path) {
             Ok(mut held) => {
                 let _ = label::one(&path);
-                let name = format!("{:016x}{:016x}", RandomState::new().hash_one(0), RandomState::new().hash_one(1));
+                let name = format!(
+                    "{:016x}{:016x}",
+                    RandomState::new().hash_one(0),
+                    RandomState::new().hash_one(1)
+                );
                 let pages = events(&name).unwrap_or_default();
                 let _ = held.set_len(0);
                 let _ = held.rewind();
                 let _ = writeln!(held, "{} {name}", std::process::id());
-                return Some(Alone { _held: Some(held), pages });
+                return Some(Alone {
+                    _held: Some(held),
+                    pages,
+                });
             }
             Err(e) if e.raw_os_error() == Some(ERROR_SHARING_VIOLATION.0.cast_signed()) => {
                 if told(&path, page).is_some() {
@@ -74,7 +89,10 @@ pub fn begin(data: &Path, page: &str) -> Option<Alone> {
         // it has not written yet, or ended just now
         std::thread::sleep(TRY);
     }
-    Some(Alone { _held: None, pages: Vec::new() })
+    Some(Alone {
+        _held: None,
+        pages: Vec::new(),
+    })
 }
 
 // the one that holds the file, told of `page`
@@ -82,14 +100,22 @@ fn told(path: &Path, page: &str) -> Option<()> {
     let mut text = String::new();
     // shared as the holder has it, and not to be in its way
     let mut open = File::options();
-    open.read(true).share_mode(windows::Win32::Storage::FileSystem::FILE_SHARE_WRITE.0 | FILE_SHARE_READ.0);
-    open.open(path).ok()?.take(256).read_to_string(&mut text).ok()?;
+    open.read(true)
+        .share_mode(windows::Win32::Storage::FileSystem::FILE_SHARE_WRITE.0 | FILE_SHARE_READ.0);
+    open.open(path)
+        .ok()?
+        .take(256)
+        .read_to_string(&mut text)
+        .ok()?;
     let (process, name) = text.strip_suffix('\n')?.split_once(' ')?;
     // SAFETY: the name outlives the call, the handle is owned from here and ours. This program was started by the user
     // and may come to the front, so it lets that one.
     unsafe {
-        let event =
-            OwnedHandle::from_raw_handle(OpenEventW(EVENT_MODIFY_STATE, false, &event_name(name, page)).ok()?.0);
+        let event = OwnedHandle::from_raw_handle(
+            OpenEventW(EVENT_MODIFY_STATE, false, &event_name(name, page))
+                .ok()?
+                .0,
+        );
         let _ = AllowSetForegroundWindow(process.parse().ok()?);
         SetEvent(HANDLE(event.as_raw_handle())).ok()
     }
@@ -137,7 +163,12 @@ mod tests {
         let other = data.join("other");
         fs::create_dir_all(&other).unwrap();
         let path = other.join(format!("settings-{}.lock", who::session().unwrap()));
-        let silent = File::options().write(true).create(true).share_mode(FILE_SHARE_READ.0).open(path).unwrap();
+        let silent = File::options()
+            .write(true)
+            .create(true)
+            .share_mode(FILE_SHARE_READ.0)
+            .open(path)
+            .unwrap();
         assert!(begin(&other, "home").is_some_and(|a| a._held.is_none()));
         drop(silent);
         assert!(begin(&other, "home").is_some_and(|a| a._held.is_some()));

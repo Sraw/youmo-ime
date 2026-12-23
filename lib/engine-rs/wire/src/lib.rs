@@ -1,9 +1,10 @@
 //! What a desktop text service and the engine's process say to each other. The text service (a Windows TSF DLL; on
 //! macOS and Linux a client of the same messages) lives in every program that takes text, so this crate has no
 //! dependencies and knows no engine: [message] is what is said and its bytes, [link] the caller's side of a call, its
-//! timeout and what happens to keys while no engine answers.
+//! timeout and what happens to keys while no engine answers, [long] what is longer than a frame.
 
 pub mod link;
+pub mod long;
 pub mod message;
 
 /// The messages' version; an engine also hears older ones ([speaks]).
