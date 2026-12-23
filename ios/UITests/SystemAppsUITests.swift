@@ -43,8 +43,8 @@ extension TypingUITests {
         let corner = board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.005))
         corner.press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)))
         step("lc-0-control-centre")
-        board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
-            .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+        // not a swipe up: on a phone it turns to Control Centre's next page
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.96)).tap()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 10), "the keyboard back without another tap")
         XCTAssertEqual(preedit, "ni", "still typed")
         XCTAssertEqual(fieldText(), field.placeholderValue ?? "", "nothing put in")

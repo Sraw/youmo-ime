@@ -5,9 +5,10 @@ import XCTest
 extension TypingUITests {
     private func frame(_ key: String) -> CGRect { app.buttons["key-\(key)"].frame }
 
+    /// Long: a phone takes some 4 s to look at twelve candidates once.
     private func waitFor(_ what: String, _ check: @escaping () -> Bool) {
         let e = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in check() }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [e], timeout: 5), .completed, "\(what): \(app.debugDescription)")
+        XCTAssertEqual(XCTWaiter.wait(for: [e], timeout: 20), .completed, "\(what): \(app.debugDescription)")
     }
 
     /// 键盘高度 taller and 紧凑, the side and bottom paddings: the keys where the settings put them.
