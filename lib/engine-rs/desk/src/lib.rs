@@ -29,7 +29,7 @@ use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, to_sink};
 use youmo_wire::message::{
-    Answer, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
+    Answer, BEFORE_MOST, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
 };
 use youmo_wire::{PROTO, speaks};
 
@@ -307,13 +307,14 @@ impl Desk {
         if sandboxed && !ends && !turns && !in_front(connection) {
             return match e.request {
                 Request::WouldTake { .. } => Some(Answer::Would(false)),
-                Request::Seen { .. } => None,
+                Request::Seen { .. } | Request::Before { .. } => None,
                 _ => Some(self.elsewhere()),
             };
         }
         if let Request::WouldTake { context, .. }
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
+        | Request::Before { context, .. }
         | Request::Focus { context: Some(context), .. }
         | Request::Mode { context: Some(context), .. }
         | Request::MenuPick { context: Some(context), .. } = e.request
@@ -322,7 +323,7 @@ impl Desk {
             if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, &in_front) {
                 return match e.request {
                     Request::WouldTake { .. } => Some(Answer::Would(false)),
-                    Request::Seen { .. } => None,
+                    Request::Seen { .. } | Request::Before { .. } => None,
                     _ => Some(self.elsewhere()),
                 };
             }
@@ -352,6 +353,13 @@ impl Desk {
             }
             Request::Seen { key, .. } => {
                 self.note(key);
+                return None;
+            }
+            Request::Before { text, .. } => {
+                // a program's text ranks nothing where it may not be kept either
+                if self.learns() && text.encode_utf16().count() <= BEFORE_MOST {
+                    let _ = self.typist.field(text, false, true);
+                }
                 return None;
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),

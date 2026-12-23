@@ -83,7 +83,7 @@ impl Blank {
                 }
                 Answer::Shown(nothing)
             }
-            Request::Seen { .. } | Request::Note(_) => return None,
+            Request::Seen { .. } | Request::Before { .. } | Request::Note(_) => return None,
             _ => Answer::Shown(nothing),
         })
     }
