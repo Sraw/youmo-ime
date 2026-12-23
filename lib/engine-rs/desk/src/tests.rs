@@ -1824,3 +1824,20 @@ fn one_connection_is_a_terminal_in_one_field_and_not_in_another() {
     r.shown(1, Request::Focus { context: Some(1), field: of(Program::Ordinary) });
     assert!(r.desk.learns());
 }
+
+// that it ranks what is typed needs a real pack: `mac/SelfTest` has it
+#[test]
+fn the_text_before_the_cursor_is_not_answered_and_leaves_the_next_word_whole() {
+    let mut room = Room::new("desk-before");
+    for (context, private) in [(7, false), (8, true)] {
+        room.shown(1, told(context, false, private));
+        let whole = room.typed(context, "ni");
+        room.shown(1, Request::Reset { context });
+        for text in ["好".to_owned(), String::new(), "好".repeat(65)] {
+            assert_eq!(room.say(1, Request::Before { context, text }), None);
+            let shown = room.typed(context, "ni");
+            assert_eq!((&shown.preedit, &shown.candidates), (&whole.preedit, &whole.candidates));
+            room.shown(1, Request::Reset { context });
+        }
+    }
+}

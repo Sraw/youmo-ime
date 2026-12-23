@@ -13,8 +13,10 @@ const AGAIN: Duration = Duration::from_millis(100);
 pub enum Lock {
     /// Let go with the process.
     Held(File),
-    /// The file cannot be made or written, or its disk has no locks.
+    /// The file cannot be made or written.
     None(String),
+    /// Its disk has no locks.
+    Lockless(String),
 }
 
 /// Another engine has it.
@@ -31,7 +33,7 @@ pub fn take(file: &Path, most: Duration) -> Result<Lock, Taken> {
     loop {
         match held.try_lock() {
             Ok(()) => return Ok(Lock::Held(held)),
-            Err(TryLockError::Error(e)) => return Ok(Lock::None(e.kind().to_string())),
+            Err(TryLockError::Error(e)) => return Ok(Lock::Lockless(e.kind().to_string())),
             Err(TryLockError::WouldBlock) if start.elapsed() >= most => return Err(Taken),
             Err(TryLockError::WouldBlock) => std::thread::sleep(AGAIN),
         }

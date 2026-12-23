@@ -132,11 +132,19 @@ pub enum Request {
     },
     /// A measurement for the engine's log, where it keeps one; not answered.
     Note(String),
+    /// The text before the cursor, at most its last [BEFORE_MOST] UTF-16 units, where nothing is composed: what is typed
+    /// next is ranked by it. Never of a field that is not to be read; not answered.
+    Before {
+        context: u32,
+        text: String,
+    },
 }
+
+pub const BEFORE_MOST: usize = 64;
 
 impl Request {
     pub fn answered(&self) -> bool {
-        !matches!(self, Request::Seen { .. } | Request::Note(_))
+        !matches!(self, Request::Seen { .. } | Request::Note(_) | Request::Before { .. })
     }
 }
 
@@ -508,6 +516,11 @@ impl Envelope {
                 w.u8(7);
                 w.text(text);
             }
+            Request::Before { context, text } => {
+                w.u8(14);
+                w.u32(*context);
+                w.text(text);
+            }
             Request::Mode { context, chinese } => {
                 w.u8(8);
                 w.option(*context);
@@ -566,6 +579,7 @@ impl Envelope {
             11 => Request::Menu,
             12 => Request::MenuPick { context: r.option()?, id: r.text()? },
             13 => Request::Turn { context: r.u32()?, page: r.u32()?, next: r.bool()? },
+            14 => Request::Before { context: r.u32()?, text: r.text()? },
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -715,6 +729,7 @@ mod tests {
             Request::Menu,
             Request::MenuPick { context: Some(1), id: "engine-pinyin".into() },
             Request::Turn { context: 1, page: 8, next: true },
+            Request::Before { context: 1, text: "今天".into() },
         ]
     }
 

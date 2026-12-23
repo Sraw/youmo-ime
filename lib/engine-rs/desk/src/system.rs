@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use youmo_backup::Platform;
 use youmo_pack::shelf::Checker;
 use youmo_settings::schema::{LINUX, MACOS, WINDOWS};
@@ -66,6 +67,25 @@ impl Front {
     }
 }
 
+/// Why no engine serves, as far as the user can do another thing about each.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ended {
+    /// The data folder is another user's.
+    NotOurs,
+    /// The data folder cannot be made, or not be shut to others.
+    Folder,
+    /// The lock's file cannot be made or opened, in the data folder or among the sockets.
+    NoLock,
+    /// The disk has no locks, as some over a network.
+    NoLocks,
+    /// Another engine has the folder or the sockets, and did not leave.
+    Taken,
+    /// The sockets cannot be had, and the shells come over one.
+    NoSockets,
+    /// The engine itself.
+    Failed,
+}
+
 pub trait System {
     /// Milliseconds on the clock callers' deadlines are told by, one for every process of the machine.
     fn now_ms(&self) -> u64;
@@ -94,8 +114,8 @@ pub trait System {
     }
 
     /// No engine will serve, told on its thread before the process ends or goes on without one; `code` is the exit
-    /// code. For the user to be told that nothing can be typed.
-    fn ended(&self, _code: i32) {}
+    /// code. For the user to be told that nothing can be typed, and what to do.
+    fn ended(&self, _code: i32, _why: Ended) {}
 
     /// Whether [System::note] keeps anything.
     fn notes(&self) -> bool {
@@ -114,4 +134,19 @@ pub struct Setup {
     /// Where what the app has and the pack lacks lies ([crate::home::LENT]).
     pub app: PathBuf,
     pub checker: Checker,
+}
+
+/// A [Setup] that more than one engine can start from, one after the other.
+#[derive(Clone)]
+pub struct Again {
+    pub(crate) computer: Computer,
+    pub(crate) data: PathBuf,
+    pub(crate) app: PathBuf,
+    pub(crate) checker: Arc<Checker>,
+}
+
+impl From<Setup> for Again {
+    fn from(Setup { computer, data, app, checker }: Setup) -> Again {
+        Again { computer, data, app, checker: Arc::new(checker) }
+    }
 }
