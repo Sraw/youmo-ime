@@ -48,7 +48,8 @@ pub enum Shortcuts {
 }
 
 const UNKEPT: &str = "学到的词暂时无法保存：只记在内存里，电脑重启后就会丢失（以前存下的不受影响）。清出一些磁盘空间后会照常保存；还不行就重启电脑。";
-// as long as the phones say it
+const ORDER_CHANGED: &str = "候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。";
+// as long as the phones say them
 const TELLS_MS: i64 = 8_000;
 
 // as long as a code gets: each letter past it costs every program more time
@@ -119,6 +120,8 @@ pub struct Desk {
     notice: Option<(&'static str, i64)>,
     // of this engine
     unkept_told: bool,
+    // whether the order's notice is due, for this field, input method and settings
+    order_asked: bool,
 }
 
 impl Desk {
@@ -149,6 +152,7 @@ impl Desk {
             opens_settings: None,
             notice: None,
             unkept_told: false,
+            order_asked: false,
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -178,6 +182,7 @@ impl Desk {
         let now = self.typist.method();
         self.switching.input_method_changed(now, now, &self.methods);
         self.settings = settings;
+        self.order_asked = false;
         Ok(wrong)
     }
 
@@ -438,6 +443,13 @@ impl Desk {
         if self.notice.is_some() || !begins || !self.front || self.kind().secret {
             return;
         }
+        if !self.order_asked && self.learns() {
+            self.order_asked = true;
+            if self.typist.take_order_notice(true).unwrap_or(false) {
+                self.notice = Some((ORDER_CHANGED, key.time_ms));
+                return;
+            }
+        }
         // one with nowhere to keep it never had a disk to refuse it
         if !self.unkept_told && self.typist.keeps() && self.typist.take_unkept() {
             self.unkept_told = true;
@@ -568,6 +580,7 @@ impl Desk {
         if self.focus != Some(field) {
             self.leave();
             self.focus = Some(field);
+            self.order_asked = false;
             self.told_field();
             let _ = self.typist.field("", true, self.learns());
         }
@@ -881,6 +894,7 @@ impl Desk {
         self.card = None;
         let reply = self.typist.set_method(&to, self.learns())?;
         self.switching.input_method_changed(&to, &to, &self.methods);
+        self.order_asked = false;
         self.typist.field("", false, self.learns())?;
         Ok(reply)
     }

@@ -928,3 +928,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在记事本里打几个词，选不是第一个的候选；接着打下一个词；过 8 秒再打；删掉大文件，再打。再把 `engine` 换成一个写不进去的文件夹，重启引擎，打几个词。
 - **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，约 8 秒后的下一个键起不再有，这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
 - **Rust**：youmo-desk 的 `tests::learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while`、`tests::an_engine_on_memory_alone_never_says_that_nothing_is_kept`。
+
+### HK-W107 [P1] Windows：从手机 0.7.3 的备份恢复，没开调频的码表提示一次候选怎么排
+- **前提**：B0-Windows；安卓 0.7.3 做的备份：五笔用过、没开 **调频**。另备一份五笔开着 **调频** 的。
+- **操作**：恢复第一份，输入法页打开五笔。在 Edge 的 InPrivate 窗口里用五笔打一个字，在记事本里用拼音打一个词，再换到五笔打字；过 8 秒再打，退出 Edge、重新登录后再打。换一个干净的用户恢复第二份，再用五笔打字。
+- **预期**：只在记事本里第一次用五笔打字时，候选窗上方出一行「候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。」，约 8 秒后的下一个键起不再有，以后也不再说；InPrivate 和拼音里没有。右键点候选，菜单里有「固定首位」。开着调频的那份不说。
+- **Rust**：youmo-desk 的 `tests::whom_the_order_changed_for_is_told_once_where_a_table_is_typed`。

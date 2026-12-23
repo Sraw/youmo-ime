@@ -1675,3 +1675,31 @@ fn an_engine_on_memory_alone_never_says_that_nothing_is_kept() {
     r.desk.typist().put_word("泥你", "ni ni", true).unwrap();
     assert_eq!(said_over_a_word(&mut r), "");
 }
+
+#[test]
+fn whom_the_order_changed_for_is_told_once_where_a_table_is_typed() {
+    let told_in = |name: &str, old: bool, stored: &str| {
+        let dir = scratch(name);
+        std::fs::create_dir_all(dir.join("user")).unwrap();
+        if old {
+            record_of_073(&dir.join("user"));
+        }
+        let mut r = Room::new(&format!("{name}-room"));
+        // as a start has it: the first settings it is told stand in for the user's
+        r.desk.settings = Settings::default();
+        r.desk.reopen(|| Ok(opened(&dir))).unwrap();
+        let methods = r#""input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"]"#;
+        r.desk.set(settings(&format!("{{{methods}{stored}}}"))).unwrap();
+        assert_eq!(said_over_a_word(&mut r), "", "pinyin always ordered so");
+        assert_eq!(r.press(1, '"' as i32, KeyStates::CTRL | KeyStates::SHIFT, false).tip, "五笔");
+        r.shown(1, told(1, false, true));
+        assert_eq!(r.typed(1, "a").tip, "", "in a private field");
+        let said = said_over_a_word(&mut r);
+        r.time += super::TELLS_MS;
+        assert_eq!(said_over_a_word(&mut r), "", "told again");
+        said
+    };
+    assert_eq!(told_in("desk-order", true, ""), super::ORDER_CHANGED);
+    assert_eq!(told_in("desk-order-on", true, r#", "Wubi/OrderPolicy": "Freq""#), "");
+    assert_eq!(told_in("desk-order-new", false, ""), "");
+}
