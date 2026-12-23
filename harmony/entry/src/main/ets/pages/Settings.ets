@@ -736,11 +736,11 @@ struct SettingsPage {
     })
   }
 
-  // 98's tables come with text pack v2
   private auxCodes(): string[][] {
     return AUX_CODES.map((c: string[]) => this.auxLacking.includes(c[0]) ? [c[0], `${c[1]}（需要文字包 v5）`] : c);
   }
 
+  // 98's tables come with text pack v2
   private wubiVersions(): string[][] {
     return [['86', '86 版'], ['98', this.wubi98 ? '98 版' : '98 版（需要文字包 v2）']];
   }
@@ -1067,7 +1067,7 @@ struct SettingsPage {
           title: '辅助码', summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了', option: AUX_CODE,
           choices: this.auxCodes(), value: optionIn(this.s.options, AUX_CODE)
         })
-      }, (n: number) => `${n} ${this.auxLacking.length}`)
+      }, (n: number) => `${n} ${this.auxLacking.length} ${optionIn(this.s.options, AUX_CODE)}`)
       if (optionIn(this.s.options, AUX_CODE) !== AUX_CODE.values[0]) {
         this.optionRow({
           title: '辅助码方式', summary: '打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」', option: AUX_MODE, choices: FILTER_WAYS,

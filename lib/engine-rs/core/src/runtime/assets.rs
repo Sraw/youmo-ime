@@ -526,16 +526,20 @@ impl<'d> EngineAssets<'d> {
     }
 
     /// A built-in 辅助码's table, read at first need, the last scheme's kept; None where it does not read, as a scheme
-    /// newer than the text pack.
+    /// newer than the text pack; any other failure is told.
     pub fn aux_code(&self, scheme: AuxScheme) -> Option<Rc<AuxTable>> {
         if let Some((_, table)) = self.aux_code.borrow().as_ref().filter(|(s, _)| *s == scheme) {
             return table.clone();
         }
-        let table = scheme.file().and_then(|name| match self.blobs.load(name) {
-            Ok(bytes) => AuxTable::parse(&bytes).ok().map(|r| Rc::new(r.table)),
+        let read = |name: &str| {
+            let read = AuxTable::parse(&self.blobs.load(name)?);
+            read.map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{e:?}")))
+        };
+        let table = scheme.file().and_then(|name| match read(name) {
+            Ok(r) => Some(Rc::new(r.table)),
             Err(e) if e.kind() == io::ErrorKind::NotFound && scheme != AuxScheme::Ziranma => None,
             Err(e) => {
-                (self.on_error)(io::Error::new(e.kind(), format!("cannot read {name}: no aux codes")));
+                (self.on_error)(io::Error::new(e.kind(), format!("cannot read {name}: no aux codes: {e}")));
                 None
             }
         });

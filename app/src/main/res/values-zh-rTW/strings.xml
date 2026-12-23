@@ -1086,8 +1086,8 @@
     <string name="engine_data_aux_code">自然碼輔助碼表：萬象拼音 amzxyz/rime_wanxiang 的 ZRM-wanxiang.txt，經 HowcanoeWang/rime-lua-aux-code（MIT）轉存，未改動</string>
     <string name="engine_data_aux_moran">魔然輔助碼表：rimeinn/rime-moran 的 moran_chai.txt（Copyright (C) 2024-2026 Project Moran，主要作者 ksqsf），轉成了 字=碼 的格式，轉後的表也按 CC BY-NC-SA 4.0 授權，只能非商業使用；轉換程式在本專案 lib/engine-rs/dict</string>
     <string name="engine_data_aux_moqi">墨奇碼輔助碼表：gaboolic/moqima-tables，轉成了 字=碼 的格式</string>
-    <string name="engine_data_aux_hexing">鶴形輔助碼表：萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv 裡「野鹤」一欄（qqj-jj/yehe 按小鶴音形拆的字；小鶴音形是何海峰的方案，https://flypy.cc），轉成了 字=碼 的格式</string>
-    <string name="engine_data_aux_huma">虎碼首末輔助碼表：萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv 裡「虎码首末」一欄（虎碼的方案：https://www.tiger-code.com），轉成了 字=碼 的格式</string>
+    <string name="engine_data_aux_hexing">鶴形輔助碼表：小鶴音形（何海峰的方案，https://flypy.cc）的雙形，qqj-jj/yehe 拆字。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「野鹤」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
+    <string name="engine_data_aux_huma">虎碼首末輔助碼表：虎碼（https://www.tiger-code.com）首、末兩個字根的碼。取自萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv「虎码首末」一欄，轉成了 字=碼 的格式；萬象拼音按 CC BY 4.0 散布這個檔案，碼的原作者沒有另外說明授權，作者要求就移除</string>
     <string name="engine_data_stroke_order">筆畫輸入、筆畫篩選和字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
     <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
     <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>

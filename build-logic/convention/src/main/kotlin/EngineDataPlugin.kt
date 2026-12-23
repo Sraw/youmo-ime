@@ -176,7 +176,7 @@ class EngineDataPlugin : Plugin<Project> {
             "66deab4aaba1285e3c85eb3a364c21bc08db1911b61df8e934f0d006ca7e7923",
             "engine-data/moqima-tables-${MOQI_COMMIT.take(8)}-moqima_gb18030.txt",
         )
-        // 万象拼音's table of several codes, a column each (CC BY 4.0)
+        // 万象拼音's table of several codes, a column each (the file CC BY 4.0; 鹤形's and 虎码's own authors state no licence)
         private const val WANXIANG_COMMIT = "146600ef7fe021e42fd8800ff0acffe86388d1ad"
         private val WANXIANG_AUX = Download(
             "https://raw.githubusercontent.com/amzxyz/rime-wanxiang/$WANXIANG_COMMIT/custom/aux_code.csv",
@@ -189,7 +189,9 @@ class EngineDataPlugin : Plugin<Project> {
             val task = "$AUX_CODE_TASK${id.replaceFirstChar(Char::uppercase)}"
         }
 
-        private const val WANXIANG_NOTE = "万象拼音 https://github.com/amzxyz/rime-wanxiang custom/aux_code.csv, CC BY 4.0, converted"
+        private const val WANXIANG_NOTE =
+            "from custom/aux_code.csv of 万象拼音 https://github.com/amzxyz/rime-wanxiang, which gives the file out under CC BY 4.0, " +
+                "converted; the codes' own authors state no licence; removed if they ask"
         private val AUX_TABLES = listOf(
             AuxTable(
                 "moran",
@@ -198,14 +200,15 @@ class EngineDataPlugin : Plugin<Project> {
                 "--form", "tabbed",
             ),
             AuxTable("moqi", "墨奇码 Copyright (c) 2024 gaboolic https://github.com/gaboolic/moqima-tables, MIT License, converted", "--form", "tabbed"),
-            AuxTable("hexing", "鹤形, 野鹤's: $WANXIANG_NOTE", "--form", "column", "--column", "野鹤"),
-            AuxTable("huma", "虎码首末: $WANXIANG_NOTE", "--form", "column", "--column", "虎码首末"),
+            AuxTable("hexing", "鹤形 (何海峰's 小鹤音形 https://flypy.cc, characters divided by qqj-jj/yehe) $WANXIANG_NOTE", "--form", "column", "--column", "野鹤"),
+            AuxTable("huma", "虎码首末 (虎码 https://www.tiger-code.com) $WANXIANG_NOTE", "--form", "column", "--column", "虎码首末"),
             AuxTable("wubi86", "五笔 86's full codes' first two letters", "--form", "wubi"),
             AuxTable("wubi98", "五笔 98's full codes' first two letters", "--form", "wubi"),
         )
 
         /** The tasks that make them, one each: a pack goes without a table by leaving its task out. */
         val AUX_TABLE_TASKS = AUX_TABLES.map { it.task }
+        const val AUX_MORAN_TASK = "${AUX_CODE_TASK}Moran"
 
         const val CHAR_INFO_TASK = "compileCharInfo"
         // each character's radical and strokes for its card: Unihan's kRSUnicode and kTotalStrokes

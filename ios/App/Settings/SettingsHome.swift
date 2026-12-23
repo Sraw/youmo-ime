@@ -78,15 +78,12 @@ struct SettingSection: Identifiable {
 }
 
 enum SettingTexts {
+    // without 魔然, whose table is not in the iPhone's pack
+    private static let auxCodes: [(value: String, name: String)] = [
+        ("Off", "关"), ("Ziranma", "自然码"), ("Moqi", "墨奇码"), ("Hexing", "鹤形"), ("Huma", "虎码首末"),
+        ("Wubi86", "五笔 86 前两码"), ("Wubi98", "五笔 98 前两码"), ("Imported", "导入的码表"),
+    ]
     // each filter's own: strokes, tones, aux letters
-    // a scheme whose table the text pack does not have is not listed
-    private static let auxCodes: [(value: String, name: String)] = {
-        let lacking = Shared.pack.map { packAuxCodesLacking(path: $0.path) } ?? []
-        return [
-            ("Off", "关"), ("Ziranma", "自然码"), ("Moran", "魔然"), ("Moqi", "墨奇码"), ("Hexing", "鹤形"), ("Huma", "虎码首末"),
-            ("Wubi86", "五笔 86 前两码"), ("Wubi98", "五笔 98 前两码"), ("Imported", "导入的码表"),
-        ].filter { !lacking.contains($0.0) }
-    }()
     private static let filterWays: [(value: String, name: String)] = [("Head", "首字"), ("PerChar", "逐字"), ("Any", "任意字")]
 
     static var shared: [SettingSection] {
@@ -175,6 +172,9 @@ struct SettingsPage: View {
     let sections: [SettingSection]
     @State private var rows = SettingsPage.read()
     @State private var picks = 0
+    // 辅助码's schemes the text pack has no table for: shown, not taken
+    @State private var auxLacking: [String] = []
+    @State private var needsPack = false
 
     private static func read() -> [String: SettingRow] {
         settingRows(stored: SettingValues.stored(), facts: [])
@@ -196,8 +196,14 @@ struct SettingsPage: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { rows = Self.read() }
+        .onAppear {
+            rows = Self.read()
+            if rows["AuxCode"] != nil { auxLacking = packAuxCodesLacking(path: Shared.pack?.path ?? "") }
+        }
+        .alert("这份码表需要文字包 v5", isPresented: $needsPack) { Button("好", role: .cancel) {} }
     }
+
+    private func lacks(_ item: SettingItem, _ value: String) -> Bool { item.id == "AuxCode" && auxLacking.contains(value) }
 
     // the import row is the app's, not the schema's: shown while the imported table is the one used, as on Android
     private func appShows(_ item: SettingItem) -> Bool {
@@ -300,8 +306,8 @@ struct SettingsPage: View {
                 // a choice this keyboard does not have yet (a backup's) shows as the first, which it types as
                 let now = text(item.id)
                 Picker(selection: Binding(get: { SettingItem.offered(now, names) },
-                                          set: { put(item.id, .text(text: $0)) })) {
-                    ForEach(names, id: \.value) { Text($0.name).tag($0.value) }
+                                          set: { if lacks(item, $0) { needsPack = true } else { put(item.id, .text(text: $0)) } })) {
+                    ForEach(names, id: \.value) { Text(lacks(item, $0.value) ? "\($0.name)（需要文字包 v5）" : $0.name).tag($0.value) }
                 } label: { label }
                 .pickedOnItsPage()
             case .other, nil: EmptyView()

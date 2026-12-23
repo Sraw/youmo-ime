@@ -222,3 +222,24 @@ fn every_filters_way_is_the_same_for_a_syllable_listed() {
     assert_eq!(keep(StrokeMode::PerChar), first);
     assert_eq!(keep(StrokeMode::Any), first);
 }
+
+// a table that is there and does not read is told, once; one the text pack is too old to have is not
+#[test]
+fn an_aux_code_table_that_does_not_read_is_told() {
+    let told = |file: Option<&str>| {
+        let mut w = world();
+        w.settings.aux_code = AuxScheme::Moqi;
+        if let Some(text) = file {
+            w.put(AuxScheme::Moqi.file().unwrap(), text.into());
+        }
+        w.run(|e| {
+            for _ in 0..2 {
+                assert!(!e.keys(SHUANGPIN, "hw").aux_code_offered);
+                e.reset(SHUANGPIN);
+            }
+        });
+        w.told()
+    };
+    assert_eq!(told(None), Vec::<String>::new());
+    assert_eq!(told(Some("no codes\n")), ["cannot read engine/table/auxcode-moqi.data: no aux codes: Empty"]);
+}
