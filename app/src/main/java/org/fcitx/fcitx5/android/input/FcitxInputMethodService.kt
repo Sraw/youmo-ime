@@ -130,6 +130,7 @@ import org.fcitx.fcitx5.android.input.shortcut.ClearedText
 import org.fcitx.fcitx5.android.input.voice.VoiceAsk
 import org.fcitx.fcitx5.android.input.voice.VoiceAsking
 import org.fcitx.fcitx5.android.input.voice.VoiceCommit
+import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
 import org.fcitx.fcitx5.android.input.voice.VoiceTaken
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -1715,10 +1716,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // Shift+Delete forgets the highlighted candidate: taken while one is highlighted, since the engine's
-        // answer comes too late for the key. Back closes a scroll column's menu, which takes no focus to hear it
+        // answer comes too late for the key. Back closes a menu over the keyboard, a candidate's over a hardware keyboard's too: they take no focus to hear it
         val forgets = keyTaken.down(keyCode, repeat = event.repeatCount > 0) {
             keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.isShiftPressed && candidatesView?.forgetHighlighted() == true ||
-                keyCode == KeyEvent.KEYCODE_BACK && inputView?.dismissMenu() == true
+                keyCode == KeyEvent.KEYCODE_BACK && (inputView?.dismissMenu() == true || candidatesView?.dismissCandidateMenu() == true)
         }
         // told even when taken: else letting go of Shift soon after would switch 中/英
         val taken = hardwareKeyboard.down(
@@ -1858,7 +1859,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         Timber.d("onStartInput: initialSel=${selection.current}, restarting=$restarting")
         settle { wake() }
         val isNullType = attribute.isTypeNull()
-        if (!isNullType) hardwareKeyboard.fieldStarted()
+        if (!isNullType) {
+            hardwareKeyboard.fieldStarted()
+            backFromMicrophone(attribute)
+        }
         // the same field's ink stays on the keys: the focus out below would put in what was read of it, and the strokes,
         // read again, would type it a second time
         val inkGoesOn = inputView?.inputStarting(attribute, restartedAnew, sameField)
@@ -1960,6 +1964,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private var orderTold = false
+
+    private fun backFromMicrophone(field: EditorInfo) {
+        if (VoicePermissionActivity.takeAnswered(field.fieldIdentity())) showSelf()
+    }
+
+    @VisibleForTesting
+    internal var showSelf: () -> Unit = { requestShowSelf(0) }
 
     private val boardOpened: (BoardLog.Sink) -> Unit = { sink ->
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }

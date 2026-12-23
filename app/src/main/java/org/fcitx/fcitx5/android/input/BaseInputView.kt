@@ -131,6 +131,13 @@ abstract class BaseInputView(
             }
         }
 
+    /** True where one was up. */
+    fun dismissCandidateMenu(): Boolean {
+        val open = candidateActionMenu ?: return false
+        open.dismiss()
+        return true
+    }
+
     // the events that close the menu are no longer collected: its index would age unchecked, the chip's undo with it
     protected fun dismissPopups() {
         candidateActionMenu?.dismiss()
@@ -352,8 +359,14 @@ abstract class BaseInputView(
                 // a header's type keeps the one live head out of the list's scrap: a measure put it there, and the
                 // list scrolling then detached it from the window while shown, its taps posted and never run
                 override fun getItemViewType(position: Int) = if (position == 0 && head != null) AdapterView.ITEM_VIEW_TYPE_HEADER_OR_FOOTER else 0
-                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
-                    if (position == 0 && head != null) head else super.getView(position, convertView, parent)
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    if (position == 0 && head != null) return head
+                    // the popup's list lets a row that is a TextView run on sideways, cut off, instead of wrapping
+                    val row = convertView as? FrameLayout ?: FrameLayout(themedContext)
+                    val line = super.getView(position, row.getChildAt(0), row)
+                    if (line.parent == null) row.addView(line)
+                    return row
+                }
             }
             adapter.add(if (head == null) title else text)
             adapter.addAll(shown.map { it.label })

@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.input.status
 
 import android.view.View
+import android.widget.ListPopupWindow
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.isVisible
@@ -232,7 +234,19 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
         }
     }
 
+    override fun dismissMenu(): Boolean = actions.dismiss()
+
+    override fun menuTakes(downTime: Long): Boolean = actions.menuTakes(downTime)
+
+    // the keyboard hidden keeps the panel, not a menu over it
+    override fun onFinishInput() {
+        actions.dismiss()
+    }
+
     override fun onDetached() {
         actions.dismiss()
     }
+
+    @VisibleForTesting
+    internal val shownMenu: ListPopupWindow? get() = actions.shownMenu
 }

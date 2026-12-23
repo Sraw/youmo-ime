@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.content.Context
 import android.view.View
-import android.widget.PopupMenu
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
@@ -17,6 +16,7 @@ import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.input.IconMenu
 
 /** The input view is made anew for a pick. [im] is asked as it opens: the input method as the keyboard last heard. */
 class KeyboardPicker(private val context: Context, private val im: () -> String) {
@@ -58,28 +58,18 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
 
     private fun own17(name: String, scheme: ShuangpinScheme) = name == InputMethodCatalog.SHUANGPIN && RustImKeyboards.ownKeyboard(scheme)
 
-    /** Null where the input method has no choice. The caller dismisses it. */
-    fun show(anchor: View): PopupMenu? {
+    /** Null where the input method has no choice. */
+    fun menu(anchor: View): IconMenu? {
         val (choices, current) = offered() ?: return null
         val name = im()
-        return PopupMenu(context, anchor).apply {
-            for ((i, offered) in choices.withIndex()) {
-                // as each page lists them; a layout of the user's, 「17 键（自定义）」
-                val label = offered.layout?.let { KeyboardLabels.custom(context, it) }
-                    ?: context.getString(R.string.shuangpin_luan17).takeIf { own17(name, EngineState.shuangpinScheme) }
-                    ?: KeyboardLabels.label(context, name, offered.keyboard, context.getString(labelOf(name, offered.keyboard)))
-                menu.add(GROUP, i, i, label).apply {
-                    isCheckable = true
-                    isChecked = offered.keyboard == current.keyboard && offered.layout?.id == current.layout?.id
-                }
-            }
-            menu.setGroupCheckable(GROUP, true, true)
-            setOnMenuItemClickListener { item ->
-                pick(choices[item.itemId], current)
-                true
-            }
-            show()
+        val rows = choices.map { offered ->
+            // as each page lists them; a layout of the user's, 「17 键（自定义）」
+            val label = offered.layout?.let { KeyboardLabels.custom(context, it) }
+                ?: context.getString(R.string.shuangpin_luan17).takeIf { own17(name, EngineState.shuangpinScheme) }
+                ?: KeyboardLabels.label(context, name, offered.keyboard, context.getString(labelOf(name, offered.keyboard)))
+            IconMenu.Row(label, checked = offered.keyboard == current.keyboard && offered.layout?.id == current.layout?.id)
         }
+        return IconMenu(anchor, rows) { pick(choices[it], current) }
     }
 
     /** [picked] from the list, [current] ticked. */
@@ -95,8 +85,6 @@ class KeyboardPicker(private val context: Context, private val im: () -> String)
     }
 
     private companion object {
-        const val GROUP = 1
-
         // each input method's preference names its own
         fun labelOf(im: String, keyboard: ImKeyboard): Int = when (im) {
             InputMethodCatalog.SHUANGPIN -> ShuangpinKeyboard.of(keyboard).stringRes

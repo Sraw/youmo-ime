@@ -6,8 +6,9 @@ package org.fcitx.fcitx5.android.input.clipboard
 
 import android.content.Intent
 import android.view.View
-import android.widget.PopupMenu
+import android.widget.ListPopupWindow
 import androidx.annotation.Keep
+import androidx.annotation.VisibleForTesting
 import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
@@ -38,6 +39,8 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardSearch
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.IconMenu
+import org.fcitx.fcitx5.android.input.OpenMenu
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
@@ -58,7 +61,6 @@ import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
-import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.mechdancer.dependency.manager.must
 import timber.log.Timber
@@ -326,7 +328,14 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         searchFor(query.text)
     }
 
-    private fun closeMenus() = lists.values.forEach { it.adapter.closeMenu() }
+    private fun closeMenus() = menus.count { it.close() } > 0
+
+    override fun dismissMenu(): Boolean = closeMenus()
+
+    override fun menuTakes(downTime: Long): Boolean = menus.count { it.takes(downTime) } > 0
+
+    @VisibleForTesting
+    internal val shownMenu: ListPopupWindow? get() = menus.firstNotNullOfOrNull { it.shown }
 
     private suspend fun readSearched(from: ClipboardPage, listening: Boolean): Searched {
         // no readings (the engine failed): Latin letters still match
@@ -427,30 +436,29 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
 
     override fun onCreateView(): View = ui.root
 
-    private var promptMenu: PopupMenu? = null
+    private val promptMenu = OpenMenu()
+
+    private val menus get() = lists.values.map { it.adapter.menu } + promptMenu
 
     private fun promptDeleteAll() {
-        promptMenu?.dismiss()
-        promptMenu = PopupMenu(context, ui.deleteAllButton).apply {
-            menu.add(buildSpannedString {
-                bold {
-                    color(context.styledColorOrDefault(android.R.attr.colorAccent, theme.genericActiveForegroundColor)) {
-                        append(context.getString(if (chosen == 0) R.string.delete_all_recent else R.string.delete_all_recent_filtered))
-                    }
-                }
-            }).isEnabled = false
-            menu.add(android.R.string.cancel)
-            menu.item(android.R.string.ok) {
-                service.lifecycleScope.launch {
-                    val ids = ClipboardManager.deleteAllRecent()
-                    sayDeleted(*ids)
+        val question = buildSpannedString {
+            bold {
+                color(context.styledColorOrDefault(android.R.attr.colorAccent, theme.genericActiveForegroundColor)) {
+                    append(context.getString(if (chosen == 0) R.string.delete_all_recent else R.string.delete_all_recent_filtered))
                 }
             }
-            setOnDismissListener {
-                if (it === promptMenu) promptMenu = null
-            }
-            show()
         }
+        val rows = listOf(
+            IconMenu.Row(question, enabled = false),
+            IconMenu.Row(context.getString(android.R.string.cancel)),
+            IconMenu.Row(context.getString(android.R.string.ok)),
+        )
+        promptMenu.show(IconMenu(ui.deleteAllButton, rows) { picked ->
+            if (picked == rows.lastIndex) service.lifecycleScope.launch {
+                val ids = ClipboardManager.deleteAllRecent()
+                sayDeleted(*ids)
+            }
+        })
     }
 
     // one per page: an undo on one never brings back what the other took
@@ -579,12 +587,11 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
         clipboardEnabledPref.unregisterOnChangeListener(clipboardEnabledListener)
         prefs.clipboardHistoryLimit.unregisterOnChangeListener(clipboardLimitListener)
         for (list in lists.values) {
-            list.adapter.closeMenu()
             list.adapter.removeLoadStateListener(list.loadStateListener)
             list.submitJob?.cancel()
         }
         kindsJob?.cancel()
-        promptMenu?.dismiss()
+        closeMenus()
     }
 
     override val title: String by lazy {

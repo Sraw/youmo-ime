@@ -30,6 +30,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone 上拼音用分组和 18 键、14 键不一样的导入布局时，按键没有反应，已修。
 - 点地球键换输入法后马上离开输入框（回桌面、切到别的 App），回来时编码行上不再一直挂着「拼」「双」「En」。
 - 九键等从左边一列挑读音时，学习记的「是不是改选」对了：先选了「你」再挑 `gao`，算改选，选两次「你高吗」才排第一；挑了以后第一个候选没变的（只打 744 就挑 `shi`、接着打完「时间」；注音打 ㄕ 就挑 ㄕ），不算改选。以前学到的不变。
+- 长按笔画查出的字（和别的带字卡的候选）点 **屏蔽**，确认的那句话在字卡下面右边被切掉；现在换行，整句看得到。只有安卓有这个问题。
+- Android 12 及以下，手机是别的语言、**界面语言** 选了中文时，快速输入的提示和备份等提示不再是手机的语言。恢复的备份里选了别的 **界面语言** 时，设置页也跟着变，不再只有键盘变。
+- 第一次点麦克风、答完录音权限后，键盘自己回到原来的输入框，不用再点一下（Android 11 及以下）。
+- 把 0.7.3 的备份恢复到新手机，第一次切到没开过 **调频** 的码表（或关过的笔画）时，也提示一次候选现在怎么排。安卓、鸿蒙、iPhone 都有。
+- 在网页的输入框里长按剪贴板面板的一条、点 **收藏** 或 **删除**，或点垃圾桶清空最近，面板有时会自己关掉，**撤销** 的提示也跟着没了；现在键盘上弹出的菜单（剪贴板、长按工具栏按钮、**键盘**、**清掉最近**）都不抢输入框的焦点，面板和提示都留着。只有安卓有这个问题。
+- 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
 
 ### Main changes
 
@@ -51,6 +57,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.
 - Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
 - On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking a reading that leaves the first candidate as it was (744, `shi`, then the rest of 「时间」; ㄕ taken for ㄕ in Zhuyin) is none. What was learned before stays.
+- Holding a character looked up by strokes (or any candidate with a character card) and tapping **Block**: the question under the card was cut off at the right; it now wraps and is all there. Android only.
+- On Android 12 and older, with the phone in another language and Chinese picked as the **App language**, quick input's hint, the backup's messages and the like are no longer in the phone's language. A language brought by a restored backup is the settings' too, not the keyboard's alone.
+- After the microphone permission is answered for the first time, the keyboard comes back to the field by itself, without another tap on it (Android 11 and older).
+- A backup of 0.7.3 restored on a new phone: the first switch to a table whose order did not follow use (**调频** off, for strokes too) also tells once how its candidates are ordered now. On Android, HarmonyOS and iPhone.
+- In a web page's field, holding an entry of the clipboard panel and tapping **Favorite** or **Delete**, or clearing the recent ones with the bin, sometimes closed the panel, and the notice with **Undo** went with it. The menus over the keyboard (the clipboard's, a held toolbar button's, **Keyboard**, **Clear recent**) no longer take the focus from the field, so both stay. Android only.
+- Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 
 ---
 

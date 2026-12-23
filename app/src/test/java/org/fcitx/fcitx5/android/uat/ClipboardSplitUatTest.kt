@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +30,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -87,8 +87,7 @@ class ClipboardSplitUatTest {
         h.waitFor("stored") { ClipboardManager.lastEntry?.text == "mima1234" }
         h.waitFor("dots listed") { startingWith("•") != null }
         held(startingWith("•")!!)
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val titles = (0 until menu.size()).map { menu.getItem(it).title.toString() }
+        val titles = h.menuTitles()
         assertTrue(titles.toString(), s(R.string.delete) in titles)
         assertFalse(titles.toString(), s(R.string.clipboard_split) in titles)
     }

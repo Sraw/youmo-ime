@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.content.Context
+import android.os.Build
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -30,10 +31,7 @@ object AppLanguage {
     val tags = listOf("", "zh-CN", "zh-TW", "en")
 
     /** Or a phone-picked language outside [tags], its own tag. */
-    fun current(): String {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        return if (locales.isEmpty) "" else tagOf(locales[0])
-    }
+    fun current(): String = tagOf(Locales.picked(appContext)[0])
 
     internal fun tagOf(locale: Locale?): String = when {
         locale == null || locale.language.isEmpty() -> ""
@@ -76,11 +74,16 @@ object AppLanguage {
             .show()
     }
 
+    /** Below Android 13, as the app starts: appcompat keeps its own copy, which a restored backup leaves as it was. With no page yet, none is recreated. */
+    fun handStored() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) AppCompatDelegate.setApplicationLocales(Locales.picked(appContext))
+    }
+
     fun set(tag: String) {
         AppPrefs.getInstance().internal.appLanguage.setValue(tag)
-        AppCompatDelegate.setApplicationLocales(
-            if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
-        )
+        // first: below Android 13 appcompat takes the application's resources for the phone's languages
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) FcitxApplication.getInstance().languagePicked()
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
         // fcitx names its input methods and config pages in the language it starts in;
         // one not running starts in this one anyway
         Locales.onLocalesPicked(appContext)

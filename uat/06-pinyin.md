@@ -322,9 +322,9 @@
 ### PY-29 [P0] 屏蔽一个词
 <!-- learning: U-82 -->
 - **前提**：B0。
-- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，确认；清空，再点 s h i。
-- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
-- **JVM**：`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
+- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，按返回；再长按「是」选 **屏蔽**，确认；清空，再点 s h i。
+- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；按返回只关菜单，键盘和打的字都在；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
+- **JVM**：`ClipboardFavoritesUatTest.backClosesACandidatesMenuNotTheKeyboard`、`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
 
 ### PY-114 [P0] 屏蔽一个整句候选，组成它的字照常出
 <!-- learning: U-82 -->
@@ -337,8 +337,8 @@
 <!-- learning: U-82 U-28 -->
 - **前提**：B0；表情候选、拆字开着；滑行那一步先在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 d i a n z a n，长按候选里的表情 👍；点 u n v z i，长按「好」；点 u h s 后长按查出的一个字；点 u c h i c h u，长按拆出的「行」（多音字），屏蔽后再分别打 u c h i c h u、x i n g、h a n g 看；打开滑行，划 n-i-h-a-o，长按第二个候选（另一种读法的词）。每个都选 **屏蔽**、确认，再打一次同样的键看；表情屏蔽后重启输入法（杀掉进程再弹出键盘），再点 d i a n z a n；最后在 **屏蔽的词**（笔画查字的在页顶"码表里按码屏蔽的"里，写着"笔画查字"，码显示成笔画，如 u h s 是「一丨」）里逐个恢复，再打一次。
-- **预期**：五个菜单里都有 **屏蔽**；笔画查字的确认写"打这串码不再出现"，多打一笔、打拼音还出这个字；其余写"以后打字……都不再出现"。屏蔽后同样的键不再出它，表情重启输入法后也不出（👍🏻 这种码位比音节多的表情也一样），恢复后又出。拆字出的多音字「行」菜单里也有 **屏蔽**，按上方标的读音（xíng）屏蔽：拆字和打 xing 不再出它，打 hang 还出。
-- **JVM**：`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）。设备上跑过（2026-11-08，emulator-5574）。
+- **预期**：五个菜单里都有 **屏蔽**；笔画查字的确认写"打这串码不再出现"，在字卡下面写不下时换行、整句看得到，多打一笔、打拼音还出这个字；其余写"以后打字……都不再出现"。屏蔽后同样的键不再出它，表情重启输入法后也不出（👍🏻 这种码位比音节多的表情也一样），恢复后又出。拆字出的多音字「行」菜单里也有 **屏蔽**，按上方标的读音（xíng）屏蔽：拆字和打 xing 不再出它，打 hang 还出。
+- **JVM**：`AsideBlockUatTest.anEmojiAndACharacterByStrokesAreBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据，经宿主的长按动作）；确认换行是 `CandidateMenuUatTest.theConfirmationOfABlockUnderACharactersCardIsReadWhole`。设备上跑过（2026-11-08，emulator-5574）。
 
 ### PY-116 [P1] [共用] 繁體下长按候选能屏蔽
 <!-- learning: U-82 -->

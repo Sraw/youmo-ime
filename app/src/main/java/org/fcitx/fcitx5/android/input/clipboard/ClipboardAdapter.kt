@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.input.clipboard
 
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
@@ -17,10 +16,9 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
+import org.fcitx.fcitx5.android.input.IconMenu
+import org.fcitx.fcitx5.android.input.OpenMenu
 import org.fcitx.fcitx5.android.scene.engine.PanelLooks
-import org.fcitx.fcitx5.android.utils.DeviceUtil
-import org.fcitx.fcitx5.android.utils.item
-import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.min
 
 abstract class ClipboardAdapter(
@@ -75,7 +73,7 @@ abstract class ClipboardAdapter(
         }
     }
 
-    private var popupMenu: PopupMenu? = null
+    internal val menu = OpenMenu()
 
     init {
         // 移到最前 is offered by place, and a card moved down by another's coming first keeps its contents: bound again
@@ -133,19 +131,8 @@ abstract class ClipboardAdapter(
         val ctx = view.context
         val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred != null)
         view.setOnLongClickListener {
-            val popup = PopupMenu(ctx, view)
-            val menu = popup.menu
-            val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
-            actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry, starred) } }
-            if (!DeviceUtil.isSamsungOneUI && !DeviceUtil.isFlyme) {
-                popup.setForceShowIcon(true)
-            }
-            popup.setOnDismissListener {
-                if (it === popupMenu) popupMenu = null
-            }
-            popupMenu?.dismiss()
-            popupMenu = popup
-            popup.show()
+            val rows = actions.map { IconMenu.Row(ctx.getString(label(it)), icon(it)) }
+            menu.show(IconMenu(view, rows) { act(actions[it], entry, starred) })
             true
         }
         return readOut.map { action ->
@@ -158,10 +145,6 @@ abstract class ClipboardAdapter(
 
     fun getEntryAt(position: Int) = getItem(position)
 
-    fun closeMenu() {
-        popupMenu?.dismiss()
-        popupMenu = null
-    }
 
     abstract fun onPaste(entry: ClipboardEntry)
 

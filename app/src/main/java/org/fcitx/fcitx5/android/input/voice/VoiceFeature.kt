@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.data.pack.DeviceEngineSupport
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.input.InputView
+import org.fcitx.fcitx5.android.input.fieldIdentity
 import org.fcitx.fcitx5.android.input.voice.funasr.FunCalibration
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -32,7 +33,7 @@ object VoiceFeature {
         if (inputView.hold != null) return refused("a talk going on")
         // a hold is no place to open a page: said on the keyboard only
         if (!packReady(inputView.context, open = false)) return
-        if (!permitted(inputView.context)) return
+        if (!permitted(inputView)) return
         VoiceHoldOverlay(inputView, pointer, commit).begin()
     }
 
@@ -46,7 +47,7 @@ object VoiceFeature {
             is VoiceTapOverlay -> going.micTapped()
             null -> if (inputView.service.inPasswordField) {
                 refused(PASSWORD)
-            } else if (packReady(inputView.context, open = true) && permitted(inputView.context)) {
+            } else if (packReady(inputView.context, open = true) && permitted(inputView)) {
                 VoiceTapOverlay(inputView, commit).begin()
             }
             else -> refused("a held talk going on")
@@ -80,9 +81,10 @@ object VoiceFeature {
         return false
     }
 
-    private fun permitted(context: Context): Boolean {
+    private fun permitted(inputView: InputView): Boolean {
+        val context = inputView.context
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true
-        VoicePermissionActivity.start(context)
+        VoicePermissionActivity.start(context, inputView.service.startedField?.fieldIdentity())
         return false
     }
 

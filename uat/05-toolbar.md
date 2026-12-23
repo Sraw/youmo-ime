@@ -496,6 +496,18 @@
 - **预期**：键盘上方提示「已收藏」，最近里「公园」还在；收藏页列出「公园」，标签「收藏」是选中的颜色；点它粘贴「公园」并回到键盘。
 - **JVM**：`ClipboardFavoritesUatTest.aFavouriteIsMadeFrom最近AndPastedFrom收藏`（提示、最近还在、收藏页有、点了粘贴；图）；设备上冒烟。
 
+### TB-422 [P1] 长按剪贴板的一条，菜单不抢输入框的焦点，面板留着
+- **前提**：B0，复制「北京」「公园」；网页里的输入框和普通输入框各一次。
+- **操作**：打开剪贴板面板，长按「公园」；菜单开着时点「北京」；再长按「公园」，按返回；开读屏双击按住「公园」。
+- **预期**：菜单出来时面板不关、光标还在输入框里；点「北京」和按返回都只关菜单，不粘贴，面板还在；读屏的焦点到菜单第一项，也能摸到别的项。
+- **JVM**：`ClipboardFavoritesUatTest.anEntrysMenuTakesNoFocusAndGoesByATouchOrBackWithThePanelKept`；网页里的看设备。
+
+### TB-442 [P1] 键盘上别的菜单也不抢输入框的焦点：清空最近、长按工具栏按钮、键盘、清掉最近
+- **前提**：B0，复制「北京」「公园」；网页里会重新开始输入的框（测试 App 的 WebView 页）和普通输入框各一次。中文、English 界面各看一次菜单。
+- **操作**：打开剪贴板面板，长按「公园」选 **删除**，点 **撤销**；点垃圾桶，按返回；再点垃圾桶选 **确定**，点 **撤销**。回到键盘，长按工具栏的 **剪贴板**；打开 **⋯** 面板，长按 **主题**，点 **键盘**，点 **清掉最近**；每个菜单按返回关一次、点键盘别处关一次，**键盘** 里换一种再换回来。
+- **预期**：菜单出来、关掉、选了以后，面板都不自己关，光标还在框里；「已删除 N 项」带 **撤销** 的提示留着，撤销后都回来。返回和点别处只关菜单，键盘不收、不打字。**键盘** 里用着的那个打勾；菜单里的字都看得全。
+- **JVM**：`ClipboardFavoritesUatTest.theMenusOfThePanelsAndTheBarGoByBackOrATouchAlone`、`ClipboardFavoritesUatTest.aQuestionWiderThanTheScreenWraps`、`ClipboardFavoritesUatTest.aToolbarButtonsMenuGoesAsAnotherPanelOpensWithNoTouch`、`ToolbarUatTest.clearingRecentAskedUndoneFavoritesStay`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`；网页里的看设备。
+
 ### TB-71 [P1] 最近和收藏互不干扰
 - **前提**：B0，复制「公园」「散步」，收藏「公园」。
 - **操作**：在最近里长按「公园」选 **删除**；点垃圾桶清空最近；点 **收藏** 标签；回到键盘再复制「公园」，打开面板看两页。

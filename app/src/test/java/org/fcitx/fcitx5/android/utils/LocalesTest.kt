@@ -130,7 +130,7 @@ class LocalesTest {
         assertNotEquals("zh_TW", Locales.languageWithCountry)
     }
 
-    // below 13 appcompat's pick, else the app's copy; from 13 the system's alone
+    // below 13 the app's copy, from 13 the system's alone
     @Test
     @Config(sdk = [29], application = FcitxApplication::class)
     fun nothingPickedBeforeAndroid13IsThePhonesLanguages() {
@@ -151,12 +151,14 @@ class LocalesTest {
 
     @Test
     @Config(sdk = [29], application = FcitxApplication::class)
-    fun appcompatsPickComesBeforeTheAppsCopyBeforeAndroid13() {
+    fun theAppsCopyComesFirstBeforeAndroid13AsAppcompatHasTheLastPickTillToldTheNew() {
         val copy = AppPrefs.getInstance().internal.appLanguage
         copy.setValue("zh-TW")
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
         try {
-            assertEquals("en", Locales.picked(appContext).toLanguageTags())
+            assertEquals("zh-TW", Locales.picked(appContext).toLanguageTags())
+            copy.setValue("")
+            assertEquals("the phone's picked again", "", Locales.picked(appContext).toLanguageTags())
         } finally {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
             copy.setValue("")
