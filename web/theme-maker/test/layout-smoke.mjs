@@ -131,11 +131,14 @@ async function main() {
     const mended = await columns();
     check(broken === 1 && staleShown === true && mended === 1 && !(await js(`document.getElementById('preview-stage').classList.contains('stale')`)), 'the last drawing kept, dimmed and said so, while the source does not read; whole once it does: ' + broken + ' ' + mended);
 
+    await js(`window.__types = []; const url = URL.createObjectURL; URL.createObjectURL = (b) => { window.__types.push(b.type); return url.call(URL, b); }`);
     await js(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }`);
     await js(`document.querySelector('#file-menu [data-act=save]').click()`);
     await wait(500);
     const saved = await js(`window.__saved`);
     check(saved.length === 1 && saved[0] === '我的数字键盘.layout', '保存: ' + JSON.stringify(saved));
+    // an XML type has Android's browser name it x.layout.xml, which opens elsewhere
+    check((await js(`window.__types`)).at(-1) === 'application/octet-stream', '保存: the type: ' + (await js(`window.__types`)));
     const told = await js(`[document.getElementById('saved-panel').open, [...document.querySelectorAll('#saved-panel details')].filter((d) => d.open).map((d) => d.id).join(), document.getElementById('saved-text').textContent]`);
     check(told[0] && told[1] === 'saved-computer' && /我的数字键盘\.layout/.test(told[2]), 'saved the first time: the way into the phone, from a computer: ' + told);
     await js(`document.querySelector('#saved-panel button[value=close]').click()`);
@@ -376,7 +379,7 @@ async function main() {
     // the keys it did not touch named as they need: none warned of (the first row not split in halves: no other warning)
     check(/^0 个错误，0 个提醒/.test(await count()) || (await count()) === '没有', 'merged: no errors, no warnings: ' + (await count()) + ' ' + await js(`document.getElementById('problems').textContent`));
     const note = await js(`[document.getElementById('grouped-note').hidden, document.getElementById('grouped-note').textContent, document.getElementById('tab-key').textContent]`);
-    check(!note[0] && /^分组键盘：只有拼音能用；双拼要分组和 14 键或 18 键的一样/.test(note[1]), 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
+    check(!note[0] && /^分组键盘：拼音和双拼能用，英文不能用$/.test(note[1]), 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
     check(/键 QW（分组）/.test(note[2]), 'the group key named as 「QW（分组）」: ' + note[2].slice(0, 40));
     // the page's own name of a group is never written as the key's words
     const kindTo = async (v) => {

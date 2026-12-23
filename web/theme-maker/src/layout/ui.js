@@ -1371,7 +1371,7 @@
     set(r.xml);
     const name = LM.fileName(r.xml);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/xml' }));
+    a.href = URL.createObjectURL(new Blob([r.xml], { type: 'application/octet-stream' }));
     a.download = name;
     document.body.append(a);
     a.click();
