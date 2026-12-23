@@ -40,6 +40,8 @@ internal object RestoreTexts {
                 "ios" -> R.string.portable_from_ios
                 "ohos" -> R.string.portable_from_ohos
                 "windows" -> R.string.portable_from_windows
+                "macos" -> R.string.portable_from_macos
+                "linux" -> R.string.portable_from_linux
                 else -> R.string.portable_from_other
             },
         )

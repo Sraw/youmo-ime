@@ -1,9 +1,15 @@
 // The words on the page. Those of Android's settings are its own, by its names (android.js, made by test/strings.mjs);
 // the others are in own.js.
 import { ANDROID } from './android.js';
-import { OWN } from './own.js';
+import { COMPUTER, OWN } from './own.js';
 
 let english = false;
+let computer = {};
+
+// `name`: windows, macos or linux
+export function setComputer(name) {
+  computer = COMPUTER[name] ?? {};
+}
 
 // `app`: the setting's language tag, empty to follow the system's locale
 export function setLanguage(app, system) {
@@ -14,7 +20,7 @@ export function setLanguage(app, system) {
 export const isEnglish = () => english;
 
 export function t(name, ...args) {
-  const pair = OWN[name] ?? ANDROID[name];
+  const pair = computer[name] ?? OWN[name] ?? ANDROID[name];
   if (!pair) throw new Error(`no text ${name}`);
   let text = pair[english ? 1 : 0];
   // of a count, the last number given

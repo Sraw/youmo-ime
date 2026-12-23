@@ -253,7 +253,7 @@ pub fn guide(computer: Computer, methods: &[String]) -> String {
     // OrderPolicy: read for 0.7.3's old order alone
     for d in here(computer).filter(|d| !d.key.ends_with("/OrderPolicy")) {
         if d.key == FONT_SIZE {
-            out += &format!("{FONT_SIZE}: {}, as large as Windows' own where not set\n", takes(&d.kind));
+            out += &format!("{FONT_SIZE}: {}, as large as the system's own where not set\n", takes(&d.kind));
         } else if let Some(default) = &d.default {
             out += &format!("{}: {}, default {}\n", d.key, takes(&d.kind), schema::backup_json(default));
         }

@@ -66,7 +66,8 @@ fn system(began: State<'_, Began>) -> Json {
     let on = system::enabled();
     json!({
         "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
-        "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON
+        "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON,
+        "platform": "windows"
     })
 }
 

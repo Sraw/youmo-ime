@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ANDROID } from '../ui/android.js';
-import { OWN } from '../ui/own.js';
+import { COMPUTER, OWN } from '../ui/own.js';
+import { setComputer, setLanguage, t } from '../ui/text.js';
 import { kindText } from '../ui/pages/backup.js';
 import { made, sources, written } from './strings.mjs';
 
@@ -29,7 +30,8 @@ test('every own text is used', () => {
 
 test('both languages take the same things', () => {
   const marks = (s) => (String(s).replaceAll('%%', '').match(/%(?:\d+\$)?[sd]/g) ?? []).map((m) => m.slice(-1)).sort().join('');
-  for (const [name, [zh, en]] of Object.entries({ ...ANDROID, ...OWN })) {
+  const all = [ANDROID, OWN, ...Object.values(COMPUTER)].flatMap(Object.entries);
+  for (const [name, [zh, en]] of all) {
     const forms = [zh, en].flatMap((x) => (typeof x === 'string' ? [x] : Object.values(x)));
     const most = marks(en.other ?? en);
     for (const form of forms) assert.ok(marks(form) === most || typeof en !== 'string', `${name}: ${form}`);
@@ -49,4 +51,22 @@ test('a computer has only its own keyboard: no phone-only words or choices', () 
   assert.equal(OWN.shortcuts[0], '快捷键');
   // 乱序17 is laid out for 17 keys on a screen
   assert.doesNotMatch(code, /shuangpin_luan17/);
+});
+
+test('macOS and Linux are told of nothing that only Windows has', () => {
+  globalThis.document ??= { documentElement: {} };
+  const windows = /Windows|WebView2|任务栏|注册表/;
+  // where a backup was saved is said on any
+  const own = Object.keys(OWN).filter((n) => names.has(n) || n in COMPUTER.macos);
+  for (const computer of ['macos', 'linux']) {
+    setComputer(computer);
+    assert.deepEqual(Object.keys(COMPUTER[computer]).filter((n) => !(n in OWN)), []);
+    for (const language of ['zh', 'en']) {
+      setLanguage(language, '');
+      assert.deepEqual(own.filter((n) => windows.test(t(n, 1, 2, 3))), [], `${computer} ${language}`);
+    }
+  }
+  setComputer('windows');
+  setLanguage('zh', '');
+  assert.match(t('version_line', 1, 2), /^Windows/);
 });

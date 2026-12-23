@@ -264,3 +264,18 @@ export const OWN = {
   'e_backup.unread': ['没读成，再试一次。什么都没有恢复', 'It could not be read: nothing was restored, try again'],
   'e_backup.busy': ['上次恢复还没做完。点「接着做上次恢复」再试一次', 'The last restore is not finished. Click “Finish the last restore” to try again'],
 };
+
+// what is said otherwise on another system than Windows
+const elsewhere = {
+  service_settings: ['系统设置', 'System settings'],
+  language_follow_system: ['跟随系统', 'Same as the system'],
+  theme_follow: ['跟随系统的深色和浅色', 'Follow the system’s light and dark'],
+  key_mode_system: ['切换输入法（系统的快捷键）', 'Switch input methods (the system’s own)'],
+  key_system: ['这是系统自己的快捷键，换一个', 'That one is the system’s own; pick another'],
+  backup_lead: ['一个文件装下设置、学到和添加的词、自定义短语、快速输入和主题，安卓、iPhone、鸿蒙和电脑之间通用。', 'One file with the settings, the words learned and added, custom phrases, quick input and themes, for Android, iPhone, HarmonyOS and computers alike.'],
+  skip_bad: ['%s：读不出来或不完整，没有恢复', '%s: unreadable or not whole; not restored'],
+};
+export const COMPUTER = {
+  macos: { ...elsewhere, version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'] },
+  linux: { ...elsewhere, version_line: ['Linux 测试版 %1$s（引擎 %2$s）', 'Linux test version %1$s (engine %2$s)'] },
+};

@@ -9,9 +9,9 @@ use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use youmo_backup::{
-    BackupError, BuiltIn, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo, LocalState, Own,
-    Pending, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason, StandIn, UNDO_DIR,
-    WINDOWS_BUILD, Why, sent_home,
+    BackupError, BuiltIn, COMPUTER_BUILD, Caps, INPUT_METHODS, ItemKind, LEARNING_REVERT, Lacks, LearningUndo,
+    LocalState, Own, Pending, Preview, RESTORE_DIR, Reason, Refusal, Role, Room, Root, Roots, SETTINGS, SkipReason,
+    StandIn, UNDO_DIR, Why, sent_home,
 };
 use youmo_settings::schema::{SETTINGS_V, SettingDef, schema};
 use youmo_themes::BUILT_IN;
@@ -265,7 +265,7 @@ impl Manager {
                 let _ = at.home.keep(desk.typist(), std::time::Instant::now());
             }
             let own = Own {
-                build: WINDOWS_BUILD,
+                build: COMPUTER_BUILD,
                 created: now_ms(),
                 settings_json: local.settings_json,
                 input_methods_json: local.input_methods_json,

@@ -239,6 +239,8 @@ export const ANDROID = {
   pack_text: ["文字包", "Text pack"],
   portable_from_android: ["安卓手机", "Android"],
   portable_from_ios: ["iPhone", "iPhone"],
+  portable_from_linux: ["Linux 电脑", "Linux"],
+  portable_from_macos: ["Mac", "Mac"],
   portable_from_ohos: ["鸿蒙手机", "HarmonyOS"],
   portable_from_other: ["别的设备", "another device"],
   portable_from_windows: ["Windows 电脑", "Windows"],

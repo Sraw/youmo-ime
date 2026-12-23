@@ -2,7 +2,7 @@
 import { button, h, toast } from './dom.js';
 import { ask, system, why } from './door.js';
 import { placeOf, placed } from './focus.js';
-import { setLanguage, t } from './text.js';
+import { setComputer, setLanguage, t } from './text.js';
 import { home } from './pages/home.js';
 import { methods } from './pages/methods.js';
 import { look } from './pages/window.js';
@@ -147,6 +147,7 @@ window.addEventListener('contextmenu', (e) => {
 
 main.replaceChildren(h('p', { class: 'muted' }, '…'));
 app.system = await system();
+setComputer(app.system.platform);
 setLanguage('', app.system.locale);
 if (app.system.page in PAGES) current = app.system.page;
 side();
