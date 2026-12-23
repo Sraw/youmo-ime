@@ -90,16 +90,18 @@ final class Restores {
         FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path)
     }
 
-    private var free: Int64 {
-        (try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage ?? 0
+    private var free: Int64 { Self.capacity(at: dir)?.volumeAvailableCapacityForImportantUsage ?? 0 }
+
+    private static func capacity(at dir: URL) -> URLResourceValues? {
+        var dir = dir
+        // a URL keeps what it read
+        dir.removeAllCachedResourceValues()
+        return try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
     }
 
     /// What the system's own writes find: [free] counts what it would purge for the app.
     private static func roomNow(at dir: URL) -> Int64 {
-        var dir = dir
-        // a URL keeps what it read
-        dir.removeAllCachedResourceValues()
-        let v = try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        let v = capacity(at: dir)
         return min(v?.volumeAvailableCapacityForImportantUsage ?? 0, Int64(v?.volumeAvailableCapacity ?? 0))
     }
 
@@ -358,7 +360,12 @@ final class Restores {
 
     /// [file] has [keys] as they are set now, which one changed since the step wrote it is too.
     private func filed(_ keys: [String], in file: URL) -> Bool {
-        guard let there = NSDictionary(contentsOf: file) else { return false }
+        // none till the first setting is written, and there may be only ones to take away
+        let there: NSDictionary
+        do { there = try NSDictionary(contentsOf: file, error: ()) } catch {
+            guard (error as? CocoaError)?.code == .fileReadNoSuchFile else { return false }
+            there = [:]
+        }
         return keys.allSatisfy { there[$0] as? NSObject == settings.object(forKey: $0) as? NSObject }
     }
 

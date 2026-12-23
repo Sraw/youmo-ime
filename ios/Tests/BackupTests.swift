@@ -421,6 +421,35 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(settings.object(forKey: InputMethod.listKey))
     }
 
+    /// A phone with no settings yet has no file, and may never have one: given up, there is nothing to wait for in it.
+    // @Uat("PR-143")
+    func testGivenUpWithNoSettingsFile() throws {
+        let file = try full()
+        let (p, settings) = try onPhone("no-file")
+        let kept = home.appendingPathComponent("settings.plist")
+        var left: Int64 = 0
+        func on() throws -> Restores {
+            try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil },
+                         settingsFile: kept, settingsFileWait: 0.3, room: { left })
+        }
+        _ = try on().restore(on().inspect(file).id)
+        left = 1 << 30
+        for _ in 1...2 {
+            let next = try on()
+            next.recover()
+            XCTAssertEqual(next.pending?.reason, "NoRoom", "settings to be in it")
+        }
+        // there and not to be read is not none
+        try Data("no plist".utf8).write(to: kept)
+        let last = try on()
+        _ = try last.abandon()
+        XCTAssertEqual(last.pending?.abandoning, true)
+        try FileManager.default.removeItem(at: kept)
+        last.recover()
+        XCTAssertNil(last.pending)
+        XCTAssertNil(settings.object(forKey: "Prediction"))
+    }
+
     /// One the user turns while the file is waited for is no want of room.
     func testASettingTurnedDuringTheWait() throws {
         let file = try full()
