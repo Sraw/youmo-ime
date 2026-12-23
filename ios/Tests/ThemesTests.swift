@@ -105,7 +105,7 @@ final class ThemesTests: XCTestCase {
         let keys = SwipeEditor(now: SwipeKeysView.read(), undo: nil).tabs().flatMap(\.keys)
         XCTAssertGreaterThan(keys.filter { $0.hasPrefix("fn/") }.count, 5, "\(keys)")
         for key in Set(keys) where longPressBoard(slotKey: key) != nil {
-            let shown = try drawing.keyboard(of: key, width: 390)?.scene.keys.compactMap(\.shortcut) ?? []
+            let shown = try drawing.keyboard(of: key, width: 390).scene.keys.compactMap(\.shortcut)
             XCTAssertTrue(shown.contains(key), "\(key) not among \(shown)")
         }
     }
