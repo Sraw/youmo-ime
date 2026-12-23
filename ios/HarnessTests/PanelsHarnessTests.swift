@@ -84,8 +84,16 @@ final class PanelsHarnessTests: HarnessCase {
         XCTAssertFalse(cell("clip-2").exists, "all still shown")
         app.buttons["clip-kind-2"].tap()
         XCTAssertEqual(cell("clip-0").label, "https://example.com/a")
-        cell("clip-0").press(forDuration: 0.8)
-        app.buttons["clip-act-Delete"].tap()
+        // the clear's sheet turned down: the row there still
+        app.buttons["clip-clear"].tap()
+        app.buttons["clip-clear-cancel"].tap()
+        XCTAssertTrue(app.buttons["clip-kind-2"].exists)
+        XCTAssertFalse(cell("clip-1").exists, "all shown again")
+        // the last link gone: all of them
+        let link = try XCTUnwrap(clips.list(favorites: false).first { $0.shown.hasPrefix("https") })
+        _ = try clips.deleteRecent(id: link.id)
+        app.buttons["clip-favorites"].tap()
+        app.buttons["clip-recent"].tap()
         XCTAssertTrue(cell("clip-2").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertFalse(app.buttons["clip-kind-2"].exists)
     }
