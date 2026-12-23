@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.utils
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -55,7 +56,8 @@ object Locales {
             val system = context.getSystemService(LocaleManager::class.java).systemLocales
             update(app + (0..<system.size()).map { system[it] })
         } else {
-            onLocaleChange(context.resources.configuration)
+            // the phone's: the app's own resources are in the picked language already
+            onLocaleChange(Resources.getSystem().configuration)
         }
     }
 

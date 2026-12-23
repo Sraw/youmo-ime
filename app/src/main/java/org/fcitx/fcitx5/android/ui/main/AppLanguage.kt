@@ -81,6 +81,7 @@ object AppLanguage {
         AppCompatDelegate.setApplicationLocales(
             if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
         )
+        FcitxApplication.getInstance().languagePicked()
         // fcitx names its input methods and config pages in the language it starts in;
         // one not running starts in this one anyway
         Locales.onLocalesPicked(appContext)
