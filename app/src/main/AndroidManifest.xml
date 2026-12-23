@@ -119,6 +119,10 @@
                 <data android:pathPattern=".*\\..*\\.layout" />
                 <data android:pathPattern=".*\\..*\\..*\\.layout" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.layout" />
+                <data android:pathPattern=".*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\..*\\.youmosp" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.youmosp" />
                 <!-- pathSuffix works on API 31+ -->
                 <data android:pathSuffix=".dict" />
                 <data android:pathSuffix=".scel" />
@@ -128,6 +132,7 @@
                 <data android:pathSuffix=".youmobackup" />
                 <data android:pathSuffix=".theme" />
                 <data android:pathSuffix=".layout" />
+                <data android:pathSuffix=".youmosp" />
             </intent-filter>
             <!--
               a file manager's URI without the name (content://media/…/123) and of no type it knows: what it is, MainActivity reads.

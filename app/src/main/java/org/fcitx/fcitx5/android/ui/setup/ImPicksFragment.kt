@@ -205,7 +205,8 @@ class ImPicksFragment : Fragment() {
         }
         val group = RadioGroup(ctx)
         group.addView(text(R.string.guide_ims_scheme, 14f))
-        for (scheme in ImPicks.SCHEMES) {
+        // the user's own already on the phone too; none is added here
+        for (scheme in ShuangpinNames.offered(ctx, model.picks.value?.scheme.orEmpty())) {
             group.addView(RadioButton(ctx).apply {
                 id = View.generateViewId()
                 schemeButtons[scheme] = this

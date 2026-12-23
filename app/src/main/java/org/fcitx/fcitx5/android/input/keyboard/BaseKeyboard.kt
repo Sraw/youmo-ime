@@ -838,8 +838,10 @@ abstract class BaseKeyboard(
     private var minuteDrawn = 0L
 
     fun catchUpMinute() {
-        if (minuteOfVariables() != minuteDrawn) canvas?.invalidateScene()
+        if (minuteOfVariables() != minuteDrawn || schemeTexts.moved(keysIm)) canvas?.invalidateScene()
     }
+
+    protected val schemeTexts = SchemeTexts()
 
     /**
      * From now on [layout] is the one the long presses and swipes read (each scene's env asks this, so the

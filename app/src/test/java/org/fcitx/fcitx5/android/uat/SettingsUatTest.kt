@@ -435,7 +435,8 @@ class SettingsUatTest {
             activity
             im(c.SHUANGPIN)
             val titles = st.titles()
-            assertEquals(titles.indexOf(s(R.string.im_shuangpin_scheme)) + 1, titles.indexOf(s(R.string.shuangpin_keyboard)))
+            val scheme = titles.indexOf(s(R.string.im_shuangpin_scheme))
+            assertEquals(listOf(R.string.im_shuangpin_scheme, R.string.shuangpin_schemes, R.string.shuangpin_keyboard).map(::s), titles.subList(scheme, scheme + 3))
             val keyboard = listed(R.string.shuangpin_keyboard)
             assertEquals(s(R.string.pinyin_keyboard_full), keyboard.entry.toString())
             assertEquals(

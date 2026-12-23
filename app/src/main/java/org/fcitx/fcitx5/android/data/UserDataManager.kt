@@ -341,8 +341,8 @@ object UserDataManager {
         path.startsWith("data/quickphrase.d") -> "${RestorePlan.DATA}/$path"
         path.startsWith("data/") || path == "config" || path.startsWith("config/") -> "${RestorePlan.EXTERNAL}/$path"
         path.startsWith("${CustomLayouts.DIR}/") -> path
-        // the 辅助码 table, an item of its own, where the old rules put the engine's files
-        path == "${RestorePlan.ENGINE}/auxcode.txt" -> path
+        // the 辅助码 table and the 双拼 schemes, items of their own, where the old rules put the engine's files
+        path == "${RestorePlan.ENGINE}/auxcode.txt" || path.startsWith("${RestorePlan.ENGINE}/shuangpin") -> path
         else -> null
     }
 

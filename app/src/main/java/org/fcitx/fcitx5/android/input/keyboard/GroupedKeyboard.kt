@@ -242,6 +242,7 @@ class GroupedKeyboard private constructor(
         )
         val texts = Texts(
             alts = keyReadings(layout),
+            other = schemeTexts.toDraw(keysIm),
             imeName = shownImeName.orEmpty(),
             letterCase = letterCase.case,
             comma = mapped(","),

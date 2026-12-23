@@ -52,7 +52,7 @@ fn a_file_is_looked_at_kept_and_chosen() {
     assert_eq!(l.map.rows[2][3], page::MapKey { key: "V".into(), initials: "zh".into(), finals: "ui".into() });
     assert!(l.map.zero.starts_with("a AA  ai AI"), "{}", l.map.zero);
     let id = page::keep(d.path(), file.as_bytes(), &l.name, "").unwrap();
-    assert_eq!(names(&d, &id), ["小鹤", "自然码", "微软", "首道", "乱序17", "群友的方案*"]);
+    assert_eq!(names(&d, &id), ["自然码", "微软", "小鹤", "首道", "乱序17", "群友的方案*"]);
     // its `;` is a key of the boards', once read
     let now = page::in_use(d.path(), &id);
     assert_eq!((now.stored.as_str(), now.scheme.as_str(), &now.notice), (id.as_str(), id.as_str(), &None));

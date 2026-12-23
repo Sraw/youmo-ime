@@ -839,8 +839,7 @@ class KotlinHost(
     }
 
     /**
-     * Pins installs from before 双拼's scheme migration with none stored to 自然码 and moves a dropped scheme to 小鹤,
-     * telling once. Settled only once what the file says reads so again, so a pin not written is retried at the next
+     * Pins installs from before 双拼's scheme migration with none stored to 自然码. Settled only once what the file says reads so again, so a pin not written is retried at the next
      * start. [directBoot] reads the defaults and settles nothing.
      */
     private fun loadOptions(read: String?, directBoot: Boolean) {
@@ -849,23 +848,10 @@ class KotlinHost(
         options.load(read.orEmpty(), upgrade = !directBoot && !firstRun && !internal.schemeSettled.getValue())
         if (directBoot) return
         val settle: () -> Unit = { internal.schemeSettled.setValue(true) }
-        val migrated = options.schemeMigrated
-        val retired = migrated?.retired
-        when {
-            migrated == null -> settle()
-            // read again it is dropped again: settled whether or not 小鹤 is written
-            retired != null -> {
-                if (!internal.schemeRetiredTold.getValue()) internal.schemeRetiredUnseen.setValue(retired)
-                settle()
-                val written = options.text()
-                writer?.write(EngineOptions.PATH, null) { written }
-            }
-            // the pin reads back only once on disk: settled then, not before
-            else -> {
-                val written = options.text()
-                writer?.write(EngineOptions.PATH, settle) { written }
-            }
-        }
+        if (options.schemeMigrated == null) return settle()
+        // the pin reads back only once on disk: settled then, not before
+        val written = options.text()
+        writer?.write(EngineOptions.PATH, settle) { written }
     }
 
     /** At each start, so a notice whose process ended before any keyboard showed is told at the next. */
@@ -883,14 +869,6 @@ class KotlinHost(
             EngineNotices.toldUntilSeen(R.string.key_handwriting_retired) { internal.keyHandwritingUnseen.setValue(false) }
         }
         ThemeLayoutsToList.tellUnseen()
-        val retired = internal.schemeRetiredUnseen.getValue()
-        if (retired.isNotEmpty()) {
-            val name = ShuangpinNames.of(context, retired) ?: retired
-            EngineNotices.toldUntilSeen(R.string.shuangpin_scheme_retired, name) {
-                internal.schemeRetiredTold.setValue(true)
-                internal.schemeRetiredUnseen.setValue("")
-            }
-        }
     }
 
     private fun publishTraditional() {

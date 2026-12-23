@@ -105,6 +105,7 @@ internal object RestoreTexts {
         BackupKind.RARE_CHARS -> R.string.backup_item_rare_chars
         BackupKind.VOICE_WRITING -> R.string.backup_item_voice_writing
         BackupKind.AUX_CODE -> R.string.backup_item_aux_code
+        BackupKind.SHUANGPIN -> R.string.backup_item_shuangpin
         BackupKind.QUICK_PHRASE -> R.string.backup_item_quick_phrase
         BackupKind.QUICK_PHRASE_STATE -> R.string.backup_item_quick_phrase_state
         BackupKind.DICTIONARY -> R.string.backup_item_dictionary

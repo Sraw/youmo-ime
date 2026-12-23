@@ -324,6 +324,28 @@ class GroupedKeyboardOwnGroupsTest {
         assertEquals(Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_KEYS_OWN), keyboard.chaiziU)
     }
 
+    @Test
+    @Uat("SP-121")
+    fun theSchemesFinalsAreOnTheKeysWhile双拼IsTyped() {
+        k14Text = k17.replace("label=\"BN\"", "label=\"{sp-keys:bn}\"")
+        val was = EngineState.shuangpinHints
+        try {
+            EngineState.shuangpinHints = mapOf("sp-hint:b" to "in", "sp-hint:n" to "iao")
+            val keyboard = shuangpin14()
+            val bn = { keyboard.shownKeys().map { it.label.orEmpty() }.single { it.startsWith("BN") } }
+            assertEquals("BN", bn())
+            keyboard.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
+            keyboard.catchUpMinute()
+            assertEquals("BN\nin iao", bn())
+            // another scheme chosen
+            EngineState.shuangpinHints = mapOf("sp-hint:b" to "ou", "sp-hint:n" to "in")
+            keyboard.catchUpMinute()
+            assertEquals("BN\nou in", bn())
+        } finally {
+            EngineState.shuangpinHints = was
+        }
+    }
+
     // 微软's ; is on none of the sample's keys: refused, logged, the app's drawn
     @Test
     fun aSchemesKeyTheSampleLacksRefusesItAndDrawsTheBuiltInOne() {

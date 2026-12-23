@@ -105,7 +105,7 @@ internal object PortableBackup {
             val oldLogsRead = File(dirs.engine, LearningFiles.TABLE_LOGS_READ).exists()
             tree(dirs.engine, RestorePlan.ENGINE) { f ->
                 val path = f.relativeTo(dirs.engine).path
-                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isAuxCode(path) || LearningFiles.isThisPhones(path) ||
+                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isItem(path) || LearningFiles.isThisPhones(path) ||
                     (copied && (path in LEARNED_FROM || RestorePlan.isKeptAside(path))) || ((copied || oldLogsRead) && RestorePlan.isOldLog(path))
             }
         }
@@ -127,11 +127,15 @@ internal object PortableBackup {
     // the Play build's PlayTextPack.PREFS
     private const val PLAY_PACK_PREFS = "play_text_pack.xml"
 
-    // an item of its own every platform restores; a part is an import half-written
-    private fun isAuxCode(path: String) = path == AUX_CODE || (path.startsWith("$AUX_CODE.") && path.endsWith(".part"))
+    // items of their own every platform restores; a part is an import half-written
+    private fun isItem(path: String) =
+        path == AUX_CODE || (path.startsWith("$AUX_CODE.") && path.endsWith(".part")) || path.substringBefore(File.separatorChar) == SCHEMES
 
     // the engine's aux_code::IMPORTED
     private const val AUX_CODE = "auxcode.txt"
+
+    // own_schemes::DIR
+    private const val SCHEMES = "shuangpin"
 
     private val LEARNED_FROM = setOf(LearningFiles.LOG, RestorePlan.OLD_MARKER, RestorePlan.OLD_PINS_MOVED, LearningFiles.TABLE_LOGS_READ)
 }

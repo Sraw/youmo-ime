@@ -21,6 +21,7 @@ VALUE	value:ShuangpinProfile=MS@engine-shuangpin	微软		输入法 › 双拼 �
 VALUE	value:ShuangpinProfile=Xiaohe@engine-shuangpin	小鹤		输入法 › 双拼 › 方案 › 双拼方案	
 VALUE	value:ShuangpinProfile=Shoudao@engine-shuangpin	首道		输入法 › 双拼 › 方案 › 双拼方案	
 VALUE	value:ShuangpinProfile=Luan17@engine-shuangpin	乱序17		输入法 › 双拼 › 方案 › 双拼方案	
+SETTING	pref:shuangpin_schemes@engine-shuangpin	我的双拼方案	导入、修改、分享方案，看每个方案的键位	输入法 › 双拼 › 方案	
 SETTING	pref:shuangpin_keyboard@engine-shuangpin	键盘	屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。	输入法 › 双拼 › 方案	
 VALUE	value:shuangpin_keyboard=Full@engine-shuangpin	全键盘		输入法 › 双拼 › 方案 › 键盘	
 VALUE	value:shuangpin_keyboard=Keys18@engine-shuangpin	18 键		输入法 › 双拼 › 方案 › 键盘	

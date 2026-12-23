@@ -119,9 +119,7 @@ pub fn rows(dir: &str, stored: &str) -> Vec<Row> {
     }
     let in_use = in_use(dir, stored).stored;
     let row = |id: &str, name: String, own, reads| Row { in_use: id == in_use, stored: id.into(), name, own, reads };
-    let order = [XIAOHE, "Ziranma", "MS", "Shoudao", "Luan17"];
-    let mut out: Vec<Row> =
-        order.map(|id| row(id, engine_name(id).map_or("", built_in_name).into(), false, true)).into();
+    let mut out: Vec<Row> = SCHEMES.map(|(id, name)| row(id, built_in_name(name).into(), false, true)).into();
     out.extend(own.list().into_iter().map(|s| row(&s.id, s.name, true, s.keys.is_some())));
     out
 }
