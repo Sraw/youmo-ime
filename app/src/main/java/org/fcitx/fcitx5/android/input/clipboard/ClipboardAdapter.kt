@@ -117,8 +117,11 @@ abstract class ClipboardAdapter(
         root.setOnClickListener {
             onPaste(entry)
         }
-        holder.a11yActions += offerMenu(root, entry, first = position == 0)
+        holder.a11yActions += offerMenu(root, entry, first = isFirst(entry, position))
     }
+
+    /** Of its page, whatever the filter shows. */
+    protected open fun isFirst(entry: ClipboardEntry, position: Int) = position == 0
 
     private fun masked(entry: ClipboardEntry) = entry.sensitive && maskSensitive
 

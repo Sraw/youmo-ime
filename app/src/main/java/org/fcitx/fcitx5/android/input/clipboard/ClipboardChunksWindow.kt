@@ -64,6 +64,7 @@ class ClipboardChunksWindow(
     private val id: Int,
     private val page: ClipboardPage?,
     private val sensitive: Boolean,
+    private val kind: Int = 0,
 ) : InputWindow.ExtendedInputWindow<ClipboardChunksWindow>() {
 
     private val service: FcitxInputMethodService by manager.inputMethodService()
@@ -109,7 +110,7 @@ class ClipboardChunksWindow(
 
     override val title: String by lazy { context.getString(R.string.clipboard_split) }
 
-    override val returnTo: (() -> InputWindow)? = page?.let { from -> { ClipboardWindow(backFrom = from) } }
+    override val returnTo: (() -> InputWindow)? = page?.let { from -> { ClipboardWindow(backFrom = from, chosen = kind) } }
     override val returnLabel = if (page == null) R.string.back_to_keyboard else R.string.back_to_clipboard
 
     private val extension by lazy {

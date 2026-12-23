@@ -16,6 +16,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
@@ -36,10 +37,18 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
+- **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
+- **A theme or layout file opens with a tap** (Android): `.theme` and `.layout` files in a file manager, a browser's downloads, QQ or WeChat can be opened with Youmo, which asks before it imports.
+- **A long press is edited as it pops up**: a key's long press is drawn as on the keyboard, the first under the finger; drag a character onto another and the two swap places. On Android, HarmonyOS and iPhone.
+- **「共用」 is written under the key** on an imported layout's page, no longer over it.
+- **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
 - **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
 
 ### Fixes
 
+- **Characters' readings cleaned up**: over 2,200 archaic, Taiwanese or unsourced readings of single characters are gone, and rare ones come after the common characters. Words are as they were. Needs the new text pack.
+- iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.
 - Leaving a field right after switching the input method with the globe key (to the home screen or another app) no longer leaves 「拼」, 「双」 or 「En」 on the code line when you come back.
 - On the nine keys and other keyboards with a column of readings on the left, learning is right about what was a correction: picking 「你」 first and then `gao` is one, so 「你高吗」 comes first after two picks; taking a reading that leaves the first candidate as it was (744, `shi`, then the rest of 「时间」; ㄕ taken for ㄕ in Zhuyin) is none. What was learned before stays.
 

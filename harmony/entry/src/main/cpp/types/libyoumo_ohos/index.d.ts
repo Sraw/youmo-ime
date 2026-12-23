@@ -2134,12 +2134,21 @@ export interface ClipCard {
   time: number;
 }
 
+/** `kinds`: a clip's by the filter's bits (1 号码, 2 链接, 4 地址), as `ids` go; `offered`: all there are. */
+export interface ClipKinds {
+  ids: number[];
+  kinds: number[];
+  offered: number;
+}
+
 /** The clipboard's history and favourites in the data group's clipboard directory, changed as QuickPhrases is. */
 export class Clips {
   constructor(dir: string);
   /** For a backup: 收藏 alone, nothing of 最近. */
   favorites(): BackupFavorite[];
   list(favorites: boolean): ClipCard[];
+  /** The kinds of a page's clips, told on libuv's thread. */
+  kindsLater(favorites: boolean): Promise<ClipKinds>;
   get(id: number): Clip | null;
   /** False for one not kept: blank, too long or no room for any. */
   add(text: string, now: number, limit: number): boolean;
@@ -2203,6 +2212,15 @@ export function plainClipSearch(): ClipSearch;
 export function clipActions(favorites: boolean, first: boolean): string[];
 /** 'List', 'Empty' or 'EnableListening'. */
 export function clipPageShows(favorites: boolean, listening: boolean, empty: boolean): string;
+/** The kind still chosen (0 全部) once a page's clips hold the kinds `offered`. */
+export function clipKindKept(chosen: number, offered: number): number;
+/** The filter's row in a panel `height` vp high; `reach`: how far below it a finger still means it. */
+export interface ClipFilterRow {
+  height: number;
+  reach: number;
+  stays: boolean;
+}
+export function clipFilterRow(height: number): ClipFilterRow;
 export function clipShowsEnter(locked: boolean, returns: boolean): boolean;
 export function quickListOpens(list: boolean, entered: boolean, typedEmpty: boolean): boolean;
 export function quickListCloses(quick: boolean, typedEmpty: boolean): boolean;

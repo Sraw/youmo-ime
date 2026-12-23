@@ -11,6 +11,7 @@ import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
@@ -18,11 +19,14 @@ import android.widget.ViewAnimator
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.Fade
 import androidx.transition.TransitionManager
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustClipboardPages
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -48,10 +52,10 @@ import splitties.views.setPaddingDp
 import timber.log.Timber
 import kotlin.math.ceil
 
-class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
+class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseKind: (Int) -> Unit = {}) : Ui {
 
     private fun list() = recyclerView {
-        addItemDecoration(SpacesItemDecoration(dp(4)))
+        addItemDecoration(SpacesItemDecoration(dp(CARD_GAP_DP)))
     }
 
     val recentList = list()
@@ -64,6 +68,8 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
 
     val favoritesEmptyUi = ClipboardInstructionUi.Empty(ctx, theme, favorites = true)
 
+    val filter = ClipboardFilterUi(ctx, theme, ScenePanels.clipboard(ctx, theme), onChooseKind)
+
     val viewAnimator = view(::ViewAnimator) {
         for (v in listOf(recentList, favoritesList, emptyUi.root, favoritesEmptyUi.root, enableUi.root)) {
             add(v, lParams(matchParent, matchParent))
@@ -73,6 +79,55 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     override val root = coordinatorLayout {
         ThemeColors.panel(ThemeManager.shownLook(theme).palette, ThemeManager.shownLook(theme).keys)?.let { backgroundColor = it }
         add(viewAnimator, defaultLParams(matchParent, matchParent))
+        add(filter, defaultLParams(wrapContent, wrapContent))
+        addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) post(::placeFilter)
+        }
+    }
+
+    init {
+        for (list in listOf(recentList, favoritesList)) {
+            list.clipToPadding = false
+            list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = moveFilter()
+            })
+        }
+    }
+
+    private var filterStays = true
+
+    /** The cards begin under the row; in a panel too low for it and a card it goes up with them. */
+    private fun placeFilter() {
+        val height = root.height / ctx.resources.displayMetrics.density
+        // what the font adds to the row the cards lack
+        val more = (filter.rowHeight / ctx.resources.displayMetrics.density) - RustClipboardPages.filterRow(height).height
+        filterStays = RustClipboardPages.filterRow(height - more).stays
+        val room = if (filter.isVisible) filter.rowHeight else 0
+        for (list in listOf(recentList, favoritesList)) {
+            val atTop = !list.canScrollVertically(-1)
+            (list.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (filterStays) room else 0
+            list.setPadding(0, if (filterStays) 0 else room, 0, 0)
+            list.requestLayout()
+            if (atTop) list.scrollToPosition(0)
+        }
+        moveFilter()
+    }
+
+    private fun moveFilter() {
+        val list = if (viewAnimator.displayedChild == 1) favoritesList else recentList
+        val first = list.findViewHolderForAdapterPosition(0)?.itemView
+        filter.translationY = when {
+            filterStays || !list.canScrollVertically(-1) -> 0f
+            first == null -> -filter.height.toFloat()
+            else -> (first.top - ctx.dp(CARD_GAP_DP) - list.paddingTop).toFloat().coerceIn(-filter.height.toFloat(), 0f)
+        }
+    }
+
+    /** [offered] 0: no row. */
+    fun showFilter(offered: Int, chosen: Int) {
+        val was = filter.isVisible
+        filter.show(offered, chosen)
+        if (was != filter.isVisible) placeFilter()
     }
 
     // the emoji panel's category tabs' colours
@@ -213,6 +268,7 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
     }
 
     private companion object {
+        const val CARD_GAP_DP = 4
         const val TAB_PADDING_DP = 10
         const val TIGHT_TAB_PADDING_DP = 4
     }

@@ -11,9 +11,10 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
 use youmo_board::candidate_menu::{self, Act, Line, Phrase};
+use youmo_board::clipboard_kinds as kinds;
 use youmo_board::clipboard_pages as pages;
 use youmo_host::quickphrase_book::files;
-use youmo_kept::clips::{self, Clip, ClipCard, ClipUndo, UnfavoredClip};
+use youmo_kept::clips::{self, Clip, ClipCard, ClipKinds, ClipUndo, UnfavoredClip};
 use youmo_kept::panel::{self, GivenPhrases, page};
 use youmo_kept::phrases::{self, ImportedPhrases, QuickPhrase, QuickPhraseList, RemovedPhrase};
 
@@ -322,6 +323,50 @@ pub fn clip_page_shows(favorites: bool, listening: bool, empty: bool) -> String 
     format!("{:?}", pages::shows(page(favorites), listening, empty))
 }
 
+/// The kind still chosen (a bit, 0 for 全部) once a page's clips hold the kinds `offered`.
+#[napi(catch_unwind)]
+pub fn clip_kind_kept(chosen: u32, offered: u32) -> u32 {
+    kinds::kept(chosen as u8, offered as u8).into()
+}
+
+/// The filter's row in a panel `height` vp high: its own height, how far below it a finger still means it, whether it
+/// stays as the cards scroll.
+#[napi(object)]
+pub struct ClipFilterRow {
+    pub height: f64,
+    pub reach: f64,
+    pub stays: bool,
+}
+
+#[napi(catch_unwind)]
+pub fn clip_filter_row(height: f64) -> ClipFilterRow {
+    ClipFilterRow {
+        height: kinds::ROW_DP.into(),
+        reach: kinds::ROW_REACH_DP.into(),
+        stays: kinds::row_stays(height as f32),
+    }
+}
+
+pub struct ClipTelling {
+    clips: clips::Clips,
+    favorites: bool,
+}
+
+impl Task for ClipTelling {
+    type Output = ClipKinds;
+    type JsValue = ClipKinds;
+
+    fn compute(&mut self) -> Result<ClipKinds> {
+        // a panic here would end the app: on libuv's thread nothing catches it
+        catch_unwind(AssertUnwindSafe(|| told(self.clips.kinds(self.favorites))))
+            .unwrap_or_else(|_| Err(failed("the clips' kinds panicked".into())))
+    }
+
+    fn resolve(&mut self, _env: Env, told: ClipKinds) -> Result<ClipKinds> {
+        Ok(told)
+    }
+}
+
 /// Whether the panel's ⏎ shows: a paste stays (`locked`, or `returns` off), in any field.
 #[napi(catch_unwind)]
 pub fn clip_shows_enter(locked: bool, returns: bool) -> bool {
@@ -362,6 +407,12 @@ impl Clips {
     pub fn favorites(&self) -> Result<Vec<BackupFavorite>> {
         let of = |c: Clip| BackupFavorite { text: c.text, time: c.time, sensitive: false };
         told(self.0.list(true)).map(|all| all.into_iter().map(of).collect())
+    }
+
+    /// The kinds of a page's clips, told on libuv's thread.
+    #[napi(catch_unwind)]
+    pub fn kinds_later(&self, favorites: bool) -> AsyncTask<ClipTelling> {
+        AsyncTask::new(ClipTelling { clips: self.0.clone(), favorites })
     }
 
     #[napi(catch_unwind)]

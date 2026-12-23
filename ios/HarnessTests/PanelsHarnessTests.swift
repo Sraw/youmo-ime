@@ -36,6 +36,36 @@ final class PanelsHarnessTests: HarnessCase {
         }
     }
 
+    /// The row over the cards: each kind its own, 全部 again with the last of one.
+    // @Uat("TB-430")
+    func testClipKinds() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "0"])
+        let clips = try XCTUnwrap(ClipStore.clips)
+        for (i, text) in ["SF0000000000012", "https://example.com/a", "张三 13800000002 小熊路18号", "明天见"].enumerated() {
+            _ = try clips.add(text: text, now: Int64(i + 1), limit: 50)
+        }
+        panel("clipboard")
+        XCTAssertTrue(app.buttons["clip-kind-1"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.buttons["clip-kind-1"].label, "筛选：号码")
+        app.buttons["clip-kind-1"].tap()
+        XCTAssertTrue(cell("clip-1").exists)
+        XCTAssertFalse(cell("clip-2").exists, "all still shown")
+        app.buttons["clip-kind-2"].tap()
+        XCTAssertEqual(cell("clip-0").label, "https://example.com/a")
+        // the clear's sheet turned down: the row there still
+        app.buttons["clip-clear"].tap()
+        app.buttons["clip-clear-cancel"].tap()
+        XCTAssertTrue(app.buttons["clip-kind-2"].exists)
+        XCTAssertFalse(cell("clip-1").exists, "all shown again")
+        // the last link gone: all of them
+        let link = try XCTUnwrap(clips.list(favorites: false).first { $0.shown.hasPrefix("https") })
+        _ = try clips.deleteRecent(id: link.id)
+        app.buttons["clip-favorites"].tap()
+        app.buttons["clip-recent"].tap()
+        XCTAssertTrue(cell("clip-2").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["clip-kind-2"].exists)
+    }
+
     /// 用我的输入习惯 off: neither the user's words, 固定首位 and phrases nor the symbol panel's 最近, all there again once it
     /// is on; what is blocked is blocked in both (the pages that add the word, turn it and clear: testHabits' XCUITest).
     // @From("testHabits")
