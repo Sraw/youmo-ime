@@ -11,7 +11,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.util.zip.ZipFile
 
 /** What a release uploads: a mistake here would show only on the day of a release. */
 class AssetPacksBundleTest {
@@ -26,35 +25,23 @@ class AssetPacksBundleTest {
 
     private fun apk() = folder.root.resolve("app-release.apk").apply { writeText("apk") }
 
-    private fun names(zip: File) = ZipFile(zip).use { z -> z.entries().toList().map { it.name } }
-
     @Test
-    fun theTextBundleHasTheTextPackAndTheVoiceBundleBoth() {
+    fun aReleaseIsTheApkAndEachPackAsAFileOfItsOwn() {
         val out = folder.root.resolve("out")
-        AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice"), "0.6.0", emptyMap(), out)
-        assertEquals(listOf("安装说明.txt", "youmo-0.6.0.apk", "youmo-text-v1.youmopack"), names(out.resolve("youmo-0.6.0-text.zip")))
+        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice")), "0.6.0", emptyMap(), out)
         assertEquals(
-            listOf("安装说明.txt", "youmo-0.6.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack"),
-            names(out.resolve("youmo-0.6.0-voice.zip")),
-        )
-        assertEquals(
-            setOf("youmo-0.6.0.apk", "youmo-0.6.0-text.zip", "youmo-0.6.0-voice.zip", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
+            setOf("youmo-0.6.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v1.youmopack", "release-packs.json"),
             out.list()!!.toSet(),
         )
     }
 
-    // the enhanced pack is its own upload: in no zip, compared with no other pack's listing
+    // the enhanced pack fills the voice slot too, but is compared with no other pack's listing
     @Test
-    fun theEnhancedVoicePackIsReleasedAloneAndNewTheFirstTime() {
+    fun theEnhancedVoicePackIsNewTheFirstTimeBesideAnUnchangedVoicePack() {
         val out = folder.root.resolve("out")
         val before = mapOf("text" to listing("text"), "voice" to listing("voice", version = 2, content = "c-voice"))
         val fun1 = listing("voice-fun", format = 2)
-        AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice", version = 2), "0.7.0", before, out, alone = listOf(fun1))
-        assertEquals(
-            listOf("安装说明.txt", "youmo-0.7.0.apk", "youmo-text-v1.youmopack", "youmo-voice-basic-v2.youmopack"),
-            names(out.resolve("youmo-0.7.0-voice.zip")),
-        )
-        assertEquals(listOf("安装说明.txt", "youmo-0.7.0.apk", "youmo-text-v1.youmopack"), names(out.resolve("youmo-0.7.0-text.zip")))
+        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice", version = 2), fun1), "0.7.0", before, out)
         assertTrue(out.resolve("youmo-voice-enhanced-v1.youmopack").isFile)
         val json = groovy.json.JsonSlurper().parseText(out.resolve("release-packs.json").readText()) as Map<*, *>
         val changed = (json["packs"] as List<*>).associate { (it as Map<*, *>)["pack"] to it["changed"] }
@@ -63,7 +50,7 @@ class AssetPacksBundleTest {
         assertEquals(listOf(1, 2), listOf(read.version, read.format))
         // and held to the release key like the rest
         val refused = runCatching {
-            AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice"), "0.7.0", emptyMap(), folder.root.resolve("out2"), alone = listOf(listing("voice-fun", releaseKey = false)))
+            AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice"), listing("voice-fun", releaseKey = false)), "0.7.0", emptyMap(), folder.root.resolve("out2"))
         }.exceptionOrNull()
         assertTrue("$refused", refused is IllegalStateException && "voice-fun" in refused.message.orEmpty())
     }
@@ -96,7 +83,7 @@ class AssetPacksBundleTest {
     fun theReleasesListingIsReadBackAsTheNextOnesPrevious() {
         val out = folder.root.resolve("out")
         val before = mapOf("text" to listing("text", content = "c-text"))
-        AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice", version = 2), "0.6.0", before, out)
+        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice", version = 2)), "0.6.0", before, out)
         val read = AssetPacksPlugin.Listing.readAll(out.resolve("release-packs.json"))
         assertEquals(setOf("text", "voice"), read.keys)
         assertEquals(2, read.getValue("voice").version)
@@ -111,7 +98,7 @@ class AssetPacksBundleTest {
     fun aRefusedReleaseWritesNothing() {
         fun write(apkFile: File = apk(), text: AssetPacksPlugin.Listing = listing("text"), voice: AssetPacksPlugin.Listing = listing("voice"), version: String = "0.6.0",
                   before: Map<String, AssetPacksPlugin.Listing> = emptyMap(), profileable: Boolean = false): (File) -> Unit =
-            { out -> AssetPacksPlugin.writeBundles(apkFile, text, voice, version, before, out, profileable) }
+            { out -> AssetPacksPlugin.writeBundles(apkFile, listOf(text, voice), version, before, out, profileable) }
         val unsigned = folder.root.resolve("app-arm64-v8a-release-unsigned.apk").apply { writeText("apk") }
         // each row's own refusal: one refused for another reason would pass a table that took any refusal
         val stateException = IllegalStateException::class.java
@@ -148,7 +135,7 @@ class AssetPacksBundleTest {
     @Test
     fun aPreReleaseAtItsTagIsShipped() {
         val out = folder.root.resolve("out")
-        AssetPacksPlugin.writeBundles(apk(), listing("text"), listing("voice"), "0.6.1-beta1", emptyMap(), out)
+        AssetPacksPlugin.writeBundles(apk(), listOf(listing("text"), listing("voice")), "0.6.1-beta1", emptyMap(), out)
         assertTrue(out.resolve("youmo-0.6.1-beta1.apk").isFile)
     }
 

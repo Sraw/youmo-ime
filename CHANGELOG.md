@@ -23,6 +23,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），带字母的键不少于 8 个。安卓、鸿蒙、iPhone 都有。
 - **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
+- **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip` 两个压缩包。第一次安装下安装包（`.apk`）和文字包（`.youmopack`）两个文件，先装安装包，再在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
 
 ### 修复
 
@@ -44,6 +45,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **「共用」 is written under the key** on an imported layout's page, no longer over it.
 - **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
 - **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
+- **Downloads are single files** (Android): the release page no longer has the `-text.zip` and `-voice.zip` bundles. For a first install, download the APK and the text pack (`.youmopack`), install the APK, then import the pack under **Settings → Resource packs**; a voice pack too if you want voice input ([help](docs/getting-started.md#下载什么)).
 
 ### Fixes
 

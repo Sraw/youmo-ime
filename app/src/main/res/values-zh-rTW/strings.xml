@@ -1923,7 +1923,7 @@
     <string name="pack_unreadable">%1$s 沒能讀完（%2$s）。原來的資源包沒有變化。</string>
     <string name="pack_import_done_hint">匯入完成。選的 .youmopack 檔案已經用不到了，可以刪掉。</string>
     <string name="pack_unchanged_hint">原來的資源包沒有變化。</string>
-    <string name="pack_about">資源包隨每個版本和應用程式一起發布：文字版裡有文字包，語音版裡兩個都有。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
+    <string name="pack_about">資源包和安裝包放在同一個下載頁，單獨下載：文字包必須有，語音包可選。升級應用程式時資源包會保留；資源包有新版本時，發行說明會寫明。</string>
     <string name="pack_text_needed">需要匯入文字包才能打字</string>
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是給更新版應用程式的：請更新幽默輸入法</string>
