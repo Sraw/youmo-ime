@@ -82,22 +82,30 @@ fn theirs(task: &IRegisteredTask, user: &str) -> bool {
 }
 
 // `user`'s, and no other's of that name
-fn own(service: &ITaskService, user: &str) -> Result<IRegisteredTask> {
-    let task = task(service, &who::engine_task(user))?;
+fn own(service: &ITaskService, name: &str, user: &str) -> Result<IRegisteredTask> {
+    let task = task(service, name)?;
     if theirs(&task, user) { Ok(task) } else { Err(E_ACCESSDENIED.into()) }
 }
 
 /// Starts the engine of `user`, a SID.
 pub fn start(user: &str) -> Result<()> {
+    start_of(&who::engine_task(user), user)
+}
+
+fn start_of(name: &str, user: &str) -> Result<()> {
     // SAFETY: plain COM calls.
-    with(|service| unsafe { own(service, user)?.Run(&VARIANT::default()).map(|_| ()) })
+    with(|service| unsafe { own(service, name, user)?.Run(&VARIANT::default()).map(|_| ()) })
 }
 
 /// The program `user`'s task starts, and whether it does so at the user's logon too; None where there is no task the
 /// user can read, or it is another user's.
 pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
+    engine_in(&who::engine_task(user), user)
+}
+
+fn engine_in(name: &str, user: &str) -> Option<(PathBuf, bool)> {
     // SAFETY: plain COM calls.
-    let xml = with(|service| unsafe { Ok(text(&own(service, user)?.Xml()?)) }).ok()?;
+    let xml = with(|service| unsafe { Ok(text(&own(service, name, user)?.Xml()?)) }).ok()?;
     let (_, from) = xml.split_once("<Command>")?;
     Some((unescaped(from.split_once("</Command>")?.0).into(), xml.contains("<LogonTrigger>")))
 }
@@ -105,16 +113,15 @@ pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
 /// The user's own: makes or changes `user`'s task to start `engine`, which an installer's task keeps its rights through.
 /// Another user's of the name goes first, or it is not made: its maker would keep the rights to it.
 pub fn make(user: &str, engine: &Path) -> Result<()> {
-    make_way(user)?;
+    make_way(&who::engine_task(user), user)?;
     put(&who::engine_task(user), &described(user, engine, None, true), None)
 }
 
 // Another user's task of the name of `user`'s goes; the user's own or the installer's stays.
-fn make_way(user: &str) -> Result<()> {
+fn make_way(name: &str, user: &str) -> Result<()> {
     // SAFETY: plain COM calls.
     with(|service| unsafe {
-        let name = who::engine_task(user);
-        match there(task(service, &name))? {
+        match there(task(service, name))? {
             Some(task) if !theirs(&task, user) => root(service)?.DeleteTask(&BSTR::from(name), 0),
             _ => Ok(()),
         }
@@ -423,62 +430,117 @@ fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) ->
 mod tests {
     use super::*;
     use std::sync::atomic::Ordering;
+    use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, GetLastError, HANDLE, LUID};
+    use windows::Win32::Security::{
+        AdjustTokenPrivileges, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW, SE_PRIVILEGE_ENABLED, SE_RESTORE_NAME,
+        TOKEN_ADJUST_PRIVILEGES, TOKEN_PRIVILEGES, TOKEN_QUERY,
+    };
+    use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
     // the tests in the real folder, which making it may empty
     static REAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    // Whether this may do what only the installer does: give a task an owner of its choice, for which even an
+    // administrator's process first has to put the privilege on. Said where it may not, and no answer at all in CI.
+    fn installs() -> bool {
+        // SAFETY: a token of this process, closed below, and a structure of one privilege.
+        let on = unsafe {
+            let mut token = HANDLE::default();
+            OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &mut token).unwrap();
+            let mut luid = LUID::default();
+            LookupPrivilegeValueW(None, SE_RESTORE_NAME, &mut luid).unwrap();
+            let one = LUID_AND_ATTRIBUTES { Luid: luid, Attributes: SE_PRIVILEGE_ENABLED };
+            let all = TOKEN_PRIVILEGES { PrivilegeCount: 1, Privileges: [one] };
+            // it succeeds too where the token has no such privilege, and tells so in the last error alone
+            let set = AdjustTokenPrivileges(token, false, Some(&all), 0, None, None).map(|()| GetLastError());
+            let _ = CloseHandle(token);
+            set.unwrap() == ERROR_SUCCESS
+        };
+        assert!(on || std::env::var_os("CI").is_none(), "CI's user is an administrator");
+        if !on {
+            println!("the installer's part not run: this is no administrator's process");
+        }
+        on
+    }
+
+    // A task of a name of its own, in the real folder: none is there from a run that failed, nor after this one.
+    struct Test(String);
+
+    impl Test {
+        fn named(name: &str, user: &str) -> Test {
+            let test = Test(format!("{}-{name}", who::engine_task(user)));
+            test.gone();
+            test
+        }
+
+        fn gone(&self) {
+            // SAFETY: plain COM calls.
+            let _ = with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(self.0.as_str()), 0) });
+        }
+    }
+
+    impl Drop for Test {
+        fn drop(&mut self) {
+            self.gone();
+        }
+    }
 
     #[test]
     fn a_users_task_is_made_read_made_anew_and_taken_away() {
         let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let user = who::Token::own().unwrap().user().unwrap();
         // not the user's own engine's
-        let name = format!("{user}-test");
-        assert_eq!(engine_of(&name), None);
-        let task = who::engine_task(&name);
+        let test = Test::named("test", &user);
+        let of = || engine_in(&test.0, &user);
+        assert_eq!(of(), None);
         for engine in [r"C:\Program Files\R&D <1>\youmo-engine.exe", r"C:\Program Files\Youmo\2\youmo-engine.exe"] {
-            put(&task, &described(&user, Path::new(engine), None, true), None).unwrap();
-            assert_eq!(engine_of(&name), Some((engine.into(), true)));
+            put(&test.0, &described(&user, Path::new(engine), None, true), None).unwrap();
+            assert_eq!(of(), Some((engine.into(), true)));
         }
+        let name = test.0.rsplit_once('\\').unwrap().1;
+        assert!(all().unwrap().iter().any(|n| n == name));
+        assert!(!users().unwrap().iter().any(|u| u.ends_with("-test")), "no user's SID");
         // the installer's, over one that was there: kept by the user's own change after it
-        let engine = Path::new(r"C:\Program Files\Youmo\3\youmo-engine.exe");
-        put(&task, &described(&user, engine, None, false), Some(&user)).unwrap();
-        assert_eq!(engine_of(&name), Some((engine.into(), false)));
-        put(&task, &described(&user, engine, None, true), None).unwrap();
-        assert_eq!(engine_of(&name), Some((engine.into(), true)));
-        assert!(all().unwrap().contains(&format!("Engine-{name}")));
-        assert!(!users().unwrap().contains(&name), "no user's SID");
-        // SAFETY: plain COM calls.
-        with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(task), 0) }).unwrap();
-        assert_eq!(engine_of(&name), None);
+        if installs() {
+            let engine = Path::new(r"C:\Program Files\Youmo\3\youmo-engine.exe");
+            put(&test.0, &described(&user, engine, None, false), Some(&user)).unwrap();
+            assert_eq!(of(), Some((engine.into(), false)));
+            put(&test.0, &described(&user, engine, None, true), None).unwrap();
+            assert_eq!(of(), Some((engine.into(), true)));
+        }
+        test.gone();
+        assert_eq!(of(), None);
     }
 
     #[test]
     fn a_task_another_user_put_there_is_neither_read_nor_run_and_makes_way() {
         let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !installs() {
+            return;
+        }
         let user = who::Token::own().unwrap().user().unwrap();
         let engine = Path::new(r"C:\Program Files\Youmo\3\youmo-engine.exe");
         // no task is there yet for one who first signs in after the installation
-        let name = format!("{user}-planted");
-        let task_name = who::engine_task(&name);
-        put(&task_name, &described(&user, engine, None, true), None).unwrap();
+        let test = Test::named("planted", &user);
+        put(&test.0, &described(&user, engine, None, true), None).unwrap();
         let owned = |by: &str| {
             let sddl = format!("O:{by}D:(A;;FA;;;{user})(A;;FA;;;BA)(A;;FA;;;SY)");
             // SAFETY: plain COM calls.
-            with(|s| unsafe { task(s, &task_name)?.SetSecurityDescriptor(&BSTR::from(sddl), 0) }).unwrap();
+            with(|s| unsafe { task(s, &test.0)?.SetSecurityDescriptor(&BSTR::from(sddl), 0) }).unwrap();
         };
-        for (by, whose) in [("BA", true), ("SY", true), ("BG", false), ("S-1-5-21-1-2-3-1002", false)] {
+        for (by, whose) in
+            [("BA", true), ("SY", true), (user.as_str(), true), ("BG", false), ("S-1-5-21-1-2-3-1002", false)]
+        {
             owned(by);
-            assert_eq!(engine_of(&name).is_some(), whose, "{by}");
+            assert_eq!(engine_in(&test.0, &user).is_some(), whose, "{by}");
         }
-        assert!(start(&name).is_err_and(|e| e.code() == E_ACCESSDENIED));
-        make_way(&name).unwrap();
-        let there = || all_in(FOLDER).unwrap().iter().any(|t| task_name.ends_with(t.as_str()));
+        assert!(start_of(&test.0, &user).is_err_and(|e| e.code() == E_ACCESSDENIED));
+        make_way(&test.0, &user).unwrap();
+        let there = || all_in(FOLDER).unwrap().iter().any(|t| test.0.ends_with(t.as_str()));
         assert!(!there());
-        put(&task_name, &described(&user, engine, None, true), None).unwrap();
-        make_way(&name).unwrap();
+        put(&test.0, &described(&user, engine, None, true), None).unwrap();
+        make_way(&test.0, &user).unwrap();
         assert!(there());
-        // SAFETY: plain COM calls.
-        with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(task_name.as_str()), 0) }).unwrap();
     }
 
     #[test]
@@ -516,6 +578,9 @@ mod tests {
         assert_eq!(owner_of("O:BAD:AI(A;;FA;;;BA)"), "BA");
         assert_eq!(owner_of("O:S-1-5-21-1-2-3-1002D:AI(A;;FA;;;BA)"), "S-1-5-21-1-2-3-1002");
         assert_eq!(owner_of("O:SYG:SYD:P"), "SY");
+        if !installs() {
+            return;
+        }
         let user = who::Token::own().unwrap().user().unwrap();
         let folder = format!("Youmo-test-owner-{}", std::process::id());
         make_folder_in(&folder, None).unwrap();
@@ -575,6 +640,9 @@ mod tests {
     #[test]
     fn a_program_that_is_not_there_or_does_not_end_in_time_is_no_success() {
         let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !installs() {
+            return;
+        }
         let user = who::Token::own().unwrap().user().unwrap();
         let none = Path::new(r"C:\Windows\System32\youmo-none.exe");
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
@@ -589,6 +657,9 @@ mod tests {
     #[test]
     fn a_program_that_may_not_be_opened_is_known_by_its_code_and_a_0_of_it_is_not() {
         let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !installs() {
+            return;
+        }
         let user = who::Token::own().unwrap().user().unwrap();
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
         let run = |words: &str, most: u64| {
