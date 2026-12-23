@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.rs.ffi.auxCodeImport
 import org.fcitx.fcitx5.android.engine.rs.ffi.auxCodeImported
+import org.fcitx.fcitx5.android.engine.rs.ffi.auxCodesLacking
 import java.io.File
 
 /** 辅助码's imported table, read and written by the engine's own rules into the directory it reads it from. */
@@ -15,6 +16,9 @@ object RustAuxCode {
 
     /** A table there: its characters, 0 for none, and whether 乱序17 types it (its letters stand for initials). */
     data class Kept(val chars: Int, val onLuan17: Boolean)
+
+    /** The schemes (`EngineSettings.AUX_CODES`' names) whose table is none of a text pack's [paths]: all but 自然码 before v5. */
+    fun lacking(paths: List<String>): List<String> = auxCodesLacking(paths)
 
     fun import(userDir: File, bytes: ByteArray): Imported = auxCodeImport(userDir.path, bytes).let {
         Imported(it.failure, it.chars.toInt(), it.codes.toInt(), it.skipped.toInt())

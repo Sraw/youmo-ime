@@ -73,13 +73,27 @@ const val AUX_CODE_IMPORT = "aux_code_import"
 private val AUX_CODES = mapOf(
     EngineSettings.AUX_OFF to R.string.aux_code_off,
     EngineSettings.AUX_ZIRANMA to R.string.aux_code_ziranma,
+    EngineSettings.AUX_MORAN to R.string.aux_code_moran,
+    EngineSettings.AUX_MOQI to R.string.aux_code_moqi,
+    EngineSettings.AUX_HEXING to R.string.aux_code_hexing,
+    EngineSettings.AUX_HUMA to R.string.aux_code_huma,
+    EngineSettings.AUX_WUBI86 to R.string.aux_code_wubi86,
+    EngineSettings.AUX_WUBI98 to R.string.aux_code_wubi98,
     EngineSettings.AUX_IMPORTED to R.string.aux_code_imported,
 )
 
+/** The schemes the text pack has no table for (all but 自然码 before v5). A test's says. */
+@VisibleForTesting
+internal var auxCodesLacking: () -> List<String> = PackStore::auxCodesLacking
+
 private val auxCode = InputMethodSettings.Choice(
     EngineSettings.AUX_CODE, R.string.aux_code, AUX_CODES.keys.toList(), R.string.aux_code_summary,
-    label = { ctx, v -> ctx.getString(AUX_CODES[v] ?: R.string.aux_code_off) },
+    label = { ctx, v ->
+        val name = ctx.getString(AUX_CODES[v] ?: R.string.aux_code_off)
+        if (v in auxCodesLacking()) ctx.getString(R.string.aux_code_needs_pack_label, name) else name
+    },
     nearest = { v -> if (v in AUX_CODES) v else EngineSettings.AUX_OFF },
+    refused = { v -> R.string.aux_code_needs_pack.takeIf { v in auxCodesLacking() } },
     notFor = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
 )
 

@@ -14,19 +14,45 @@ use std::rc::Rc;
 pub enum AuxScheme {
     #[default]
     Off,
-    /// 自然码辅助码, the app's own table.
+    /// 自然码辅助码, the one table in the app itself; the rest below are the text pack's (v5 on).
     Ziranma,
+    /// 魔然's own division of 自然码's codes.
+    Moran,
+    Moqi,
+    /// 鹤形, 小鹤音形's shape half.
+    Hexing,
+    /// 虎码's first and last roots.
+    Huma,
+    /// The first two letters of 五笔's full codes.
+    Wubi86,
+    Wubi98,
     /// The user's, imported into the user directory.
     Imported,
 }
 
 impl AuxScheme {
-    pub const ALL: [AuxScheme; 3] = [AuxScheme::Off, AuxScheme::Ziranma, AuxScheme::Imported];
+    pub const ALL: [AuxScheme; 9] = [
+        AuxScheme::Off,
+        AuxScheme::Ziranma,
+        AuxScheme::Moran,
+        AuxScheme::Moqi,
+        AuxScheme::Hexing,
+        AuxScheme::Huma,
+        AuxScheme::Wubi86,
+        AuxScheme::Wubi98,
+        AuxScheme::Imported,
+    ];
 
     pub fn key(self) -> &'static str {
         match self {
             AuxScheme::Off => "Off",
             AuxScheme::Ziranma => "Ziranma",
+            AuxScheme::Moran => "Moran",
+            AuxScheme::Moqi => "Moqi",
+            AuxScheme::Hexing => "Hexing",
+            AuxScheme::Huma => "Huma",
+            AuxScheme::Wubi86 => "Wubi86",
+            AuxScheme::Wubi98 => "Wubi98",
             AuxScheme::Imported => "Imported",
         }
     }
@@ -34,6 +60,27 @@ impl AuxScheme {
     /// Anything unknown is [Off](Self::Off).
     pub fn of(key: &str) -> Self {
         Self::ALL.into_iter().find(|s| s.key() == key).unwrap_or_default()
+    }
+
+    /// Its table among the engine's files; None for the user's own and for none. The pack's are under `engine/table/`,
+    /// which apps before 0.8.1 take as a text pack's too: they refuse a pack with a file anywhere new.
+    pub fn file(self) -> Option<&'static str> {
+        match self {
+            AuxScheme::Off | AuxScheme::Imported => None,
+            AuxScheme::Ziranma => Some(BUILT_IN),
+            AuxScheme::Moran => Some("engine/table/auxcode-moran.data"),
+            AuxScheme::Moqi => Some("engine/table/auxcode-moqi.data"),
+            AuxScheme::Hexing => Some("engine/table/auxcode-hexing.data"),
+            AuxScheme::Huma => Some("engine/table/auxcode-huma.data"),
+            AuxScheme::Wubi86 => Some("engine/table/auxcode-wubi86.data"),
+            AuxScheme::Wubi98 => Some("engine/table/auxcode-wubi98.data"),
+        }
+    }
+
+    /// The schemes whose table is the text pack's and which a pack does not have, [has] asked for each file.
+    pub fn lacking(has: impl Fn(&str) -> bool) -> Vec<AuxScheme> {
+        let packed = |s: &AuxScheme| *s != AuxScheme::Ziranma && s.file().is_some_and(|f| !has(f));
+        Self::ALL.into_iter().filter(packed).collect()
     }
 }
 
@@ -564,6 +611,21 @@ mod tests {
         // nine or fewer: too few to tell, let through
         assert!(table("林=ss\n钱=qg\n打=rs\n说=yu\n").table.by_initials());
         assert!(table("镇=jv\n真=uj\n").table.by_initials(), "none of them in it");
+    }
+
+    #[test]
+    fn a_pack_lacks_the_schemes_whose_table_it_has_not_never_the_apps_own() {
+        let keys = |s: Vec<AuxScheme>| s.into_iter().map(AuxScheme::key).collect::<Vec<_>>();
+        assert_eq!(
+            keys(AuxScheme::lacking(|_| false)),
+            ["Moran", "Moqi", "Hexing", "Huma", "Wubi86", "Wubi98"],
+            "before v5"
+        );
+        assert_eq!(keys(AuxScheme::lacking(|f| f != "engine/table/auxcode-moran.data")), ["Moran"]);
+        assert!(AuxScheme::lacking(|_| true).is_empty());
+        // 0.8.0 refuses a pack with a file outside a text pack's own places
+        let packed = AuxScheme::ALL.into_iter().filter(|s| *s != AuxScheme::Ziranma).filter_map(AuxScheme::file);
+        assert!(packed.into_iter().all(|f| f.starts_with("engine/table/")));
     }
 
     #[test]

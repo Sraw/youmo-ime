@@ -741,6 +741,8 @@ export class Engine {
   methods(): string[];
   /** Whether the text pack has 五笔 98's tables; without them WubiVersion 98 types 86's. */
   hasWubi98(): boolean;
+  /** AuxCode's values whose table the text pack does not have (all but 自然码 before v5). */
+  auxCodesLacking(): string[];
   /** Types with name (one of methods) from now on: what is typed goes in as Return commits it. Null where it was the
    *  input method already. */
   setMethod(name: string, learning: boolean): KeyReply | null;

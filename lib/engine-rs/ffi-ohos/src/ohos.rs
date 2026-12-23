@@ -453,6 +453,12 @@ impl Engine {
         self.typist.has_wubi98()
     }
 
+    /// `AuxCode`'s values whose table the text pack does not have (all but 自然码 before v5).
+    #[napi(catch_unwind)]
+    pub fn aux_codes_lacking(&self) -> Vec<String> {
+        self.typist.aux_codes_lacking()
+    }
+
     /// Types with [name] (one of [methods]) from now on: what is typed goes in as Return commits it. Null where it
     /// was the input method already.
     #[napi(catch_unwind)]

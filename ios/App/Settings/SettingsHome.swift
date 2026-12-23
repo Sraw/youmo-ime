@@ -78,6 +78,11 @@ struct SettingSection: Identifiable {
 }
 
 enum SettingTexts {
+    // without 魔然, whose table is not in the iPhone's pack
+    private static let auxCodes: [(value: String, name: String)] = [
+        ("Off", "关"), ("Ziranma", "自然码"), ("Moqi", "墨奇码"), ("Hexing", "鹤形"), ("Huma", "虎码首末"),
+        ("Wubi86", "五笔 86 前两码"), ("Wubi98", "五笔 98 前两码"), ("Imported", "导入的码表"),
+    ]
     // each filter's own: strokes, tones, aux letters
     private static let filterWays: [(value: String, name: String)] = [("Head", "首字"), ("PerChar", "逐字"), ("Any", "任意字")]
 
@@ -129,8 +134,8 @@ enum SettingTexts {
             SettingItem(id: "Abbreviations", title: "简拼",
                         summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
-                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）",
-                        look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
+                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了",
+                        look: .plain(names: auxCodes)),
             SettingItem(id: "AuxCodeMode", title: "辅助码方式", summary: "打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」",
                         look: .plain(names: filterWays)),
             SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",
@@ -167,6 +172,9 @@ struct SettingsPage: View {
     let sections: [SettingSection]
     @State private var rows = SettingsPage.read()
     @State private var picks = 0
+    // 辅助码's schemes the text pack has no table for: shown, not taken
+    @State private var auxLacking: [String] = []
+    @State private var needsPack = false
 
     private static func read() -> [String: SettingRow] {
         settingRows(stored: SettingValues.stored(), facts: [])
@@ -188,8 +196,14 @@ struct SettingsPage: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { rows = Self.read() }
+        .onAppear {
+            rows = Self.read()
+            if rows["AuxCode"] != nil { auxLacking = packAuxCodesLacking(path: Shared.pack?.path ?? "") }
+        }
+        .alert("这份码表需要文字包 v5", isPresented: $needsPack) { Button("好", role: .cancel) {} }
     }
+
+    private func lacks(_ item: SettingItem, _ value: String) -> Bool { item.id == "AuxCode" && auxLacking.contains(value) }
 
     // the import row is the app's, not the schema's: shown while the imported table is the one used, as on Android
     private func appShows(_ item: SettingItem) -> Bool {
@@ -292,8 +306,8 @@ struct SettingsPage: View {
                 // a choice this keyboard does not have yet (a backup's) shows as the first, which it types as
                 let now = text(item.id)
                 Picker(selection: Binding(get: { SettingItem.offered(now, names) },
-                                          set: { put(item.id, .text(text: $0)) })) {
-                    ForEach(names, id: \.value) { Text($0.name).tag($0.value) }
+                                          set: { if lacks(item, $0) { needsPack = true } else { put(item.id, .text(text: $0)) } })) {
+                    ForEach(names, id: \.value) { Text(lacks(item, $0.value) ? "\($0.name)（需要文字包 v5）" : $0.name).tag($0.value) }
                 } label: { label }
                 .pickedOnItsPage()
             case .other, nil: EmptyView()

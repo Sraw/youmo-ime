@@ -268,7 +268,7 @@ class InputMethodSettingsScreenTest {
         val aux = page.findPreference<ListPreference>(EngineSettings.AUX_CODE)!!
         val import = page.findPreference<Preference>(AUX_CODE_IMPORT)!!
         val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
-        assertEquals(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED), aux.entryValues.map { it.toString() })
+        assertEquals(EngineSettings.AUX_CODES, aux.entryValues.map { it.toString() })
         val mode = page.findPreference<ListPreference>(EngineSettings.AUX_MODE)!!
         assertEquals(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR, EngineSettings.STROKE_ANY), mode.entryValues.map { it.toString() })
         val tones = page.findPreference<ListPreference>(EngineSettings.TONE_MODE)!!

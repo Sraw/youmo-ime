@@ -170,7 +170,7 @@ export const STROKE_SINGLES: EngineOption = { key: 'StrokeSingles', values: ['2'
 export const SHUANGPIN_UNPAIRED_SLIPS: EngineOption = { key: 'ShuangpinUnpairedSlips', values: OFF_FIRST };
 export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', 'PerChar', 'Any'] };
 export const TONE_MODE: EngineOption = { key: 'ToneMode', values: ['PerChar', 'Head', 'Any'] };
-export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Imported'] };
+export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98', 'Imported'] };
 export const AUX_MODE: EngineOption = { key: 'AuxCodeMode', values: ['Head', 'PerChar', 'Any'] };
 export const AUX_IMPORTED = 'Imported';
 
@@ -180,7 +180,8 @@ export const READING_STYLES: string[][] = [['Off', '关闭'], ['Pinyin', '拼音
 export const STROKE_SINGLE_COUNTS: string[][] = [['0', '关'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']];
 // each filter's own: strokes, tones, aux letters
 export const FILTER_WAYS: string[][] = [['Head', '首字'], ['PerChar', '逐字'], ['Any', '任意字']];
-export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Imported', '导入的码表']];
+export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Moran', '魔然'], ['Moqi', '墨奇码'], ['Hexing', '鹤形'], ['Huma', '虎码首末'],
+  ['Wubi86', '五笔 86 前两码'], ['Wubi98', '五笔 98 前两码'], ['Imported', '导入的码表']];
 
 export function isTable(im: string): boolean {
   return TABLE_SETTINGS.some((t: TableSettings) => t.im === im);

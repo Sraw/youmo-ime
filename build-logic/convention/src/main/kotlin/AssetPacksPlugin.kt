@@ -113,7 +113,7 @@ class AssetPacksPlugin : Plugin<Project> {
             "text" to listOf(
                 EngineDataPlugin.COMPILE_TASK, EngineDataPlugin.ENGLISH_TASK, EngineDataPlugin.MODEL_TASK,
                 EngineDataPlugin.TABLES_TASK, HandwritingDataPlugin.EXTRACT_TASK,
-            ),
+            ) + EngineDataPlugin.AUX_TABLE_TASKS,
             "voice" to listOf(VoiceDataPlugin.COPY_TASK),
             "voice-fun" to listOf(VoiceFunDataPlugin.COPY_TASK),
         )
@@ -328,13 +328,14 @@ class AssetPacksPlugin : Plugin<Project> {
         // under the text pack's own version: an import of the full one is compared with it
         target.tasks.register<PackTask>(taskName(TEXT_IOS)) {
             signed()
-            description = "The text pack the iOS app carries: without handwriting, which iOS has none of"
+            description = "The text pack the iOS app carries: without handwriting, which iOS has none of, and 魔然's codes"
             packId.set(TEXT_IOS)
             slot.set("text")
             version.set(prop("text.version"))
             format.set(prop("text.format"))
             owned.set(OWNED.getValue("text") - HANDWRITING)
-            sources.from((SOURCES.getValue("text") - HandwritingDataPlugin.EXTRACT_TASK).map { target.tasks.named(it) })
+            // 魔然's CC BY-NC-SA forbids further restrictions, which the App Store's encryption is
+            sources.from((SOURCES.getValue("text") - HandwritingDataPlugin.EXTRACT_TASK - EngineDataPlugin.AUX_MORAN_TASK).map { target.tasks.named(it) })
         }
         target.tasks.register("packs") {
             group = "build"

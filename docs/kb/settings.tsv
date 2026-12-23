@@ -128,8 +128,14 @@ SETTING	pref:Fuzzy/NG_GN	纠正错拼和按偏的键	按在键的边上、靠着
 SETTING	pref:LatinWords	中英混输	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	通用输入 › 拼音（全拼、双拼、九键）	
 SETTING	pref:Chaizi	拆字	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	通用输入 › 拼音（全拼、双拼、九键）	拆字|部件|偏旁|生僻字|双拼拆字|U 键
 SETTING	pref:Abbreviations	简拼	只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样	通用输入 › 拼音（全拼、双拼、九键）	
-SETTING	pref:AuxCode	辅助码	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:AuxCode	辅助码	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了	通用输入 › 拼音（全拼、双拼、九键）	
 VALUE	value:AuxCode=Ziranma	自然码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Moran	魔然		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Moqi	墨奇码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Hexing	鹤形		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Huma	虎码首末		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Wubi86	五笔 86 前两码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Wubi98	五笔 98 前两码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
 VALUE	value:AuxCode=Imported	导入的码表		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
 SETTING	pref:AuxCodeMode	辅助码方式	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	通用输入 › 拼音（全拼、双拼、九键）	
 VALUE	value:AuxCodeMode=Head	首字		通用输入 › 拼音（全拼、双拼、九键） › 辅助码方式	

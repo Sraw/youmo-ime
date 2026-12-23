@@ -8,6 +8,8 @@ DATA = {
     "emoji": ["emoji-test.txt 和 CLDR"],
     "chaizi": ["kfcd/chaizi"],
     "auxcode": ["amzxyz/rime_wanxiang"],
+    # the text pack's (EngineDataPlugin.AUX_TABLES), in every app but 魔然's; 五笔's are from the 五笔 tables
+    "auxtables": ["gaboolic/moqima-tables", "鹤形辅助码表", "虎码首末辅助码表"],
     "charinfo": ["CJKRadicals", "theajack/cnchar", "kfcd/chaizi"],
     "charlevels": ["Unihan", "BYVoid/OpenCC:"],
     "opencc": ["BYVoid/OpenCC:"],
@@ -35,7 +37,7 @@ class LicensesTest(unittest.TestCase):
         # a KeyError is a data file the HAP has got since: name its sources in DATA and credit them
         for d in re.search(r"for d in ([a-z ]+); do", script)[1].split():
             self.assertNamed(rows, *DATA[d])
-        self.assertNamed(rows, "microsoft/onnxruntime:", "onnxruntime third-party notices:", "google/flatbuffers:",
+        self.assertNamed(rows, *DATA["auxtables"], "rimeinn/rime-moran", "microsoft/onnxruntime:", "onnxruntime third-party notices:", "google/flatbuffers:",
                          "Make Me a Hanzi", "llvm/llvm-project:", "fcitx/libime:", "napi-ohos:", "ed25519-dalek:", "Rust 标准库")
         self.assertIn("app/src/main/res/raw/clearurls_rules.json", script)
         self.assertNamed(rows, "ClearURLs/Rules:")
@@ -43,11 +45,12 @@ class LicensesTest(unittest.TestCase):
 
     def test_ios(self):
         rows = self.rows("ios")
-        self.assertNamed(rows, *DATA["emoji"], *DATA["chaizi"], *DATA["auxcode"], "fcitx/libime:", "Sraw/youmo-ime/sentence-models:", "uniffi:", "unicode-segmentation:")
+        self.assertNamed(rows, *DATA["emoji"], *DATA["chaizi"], *DATA["auxcode"], *DATA["auxtables"], "fcitx/libime:", "Sraw/youmo-ime/sentence-models:", "uniffi:", "unicode-segmentation:")
         # stroke input there reads the text pack's stroke orders, cnchar's at first
         self.assertTrue([n for n in rows if "cnchar" in n])
         self.assertFalse([n for n in rows if "onnxruntime" in n])
-        # its pack has no handwriting (AssetPacksPlugin's packTextIosPack)
+        # its pack has no handwriting and none of 魔然's codes (AssetPacksPlugin's packTextIosPack)
+        self.assertFalse([n for n in rows if "rime-moran" in n])
         self.assertFalse([n for n in rows if "手写识别模型" in n])
         self.assertNotIn("clearurls", licenses.read(licenses.REPO / "ios/project.yml"))
         self.assertNotIn("ClearURLs", "".join(rows))
