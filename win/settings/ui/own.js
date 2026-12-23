@@ -97,6 +97,7 @@ export const OWN = {
   key_unicode_name: ['按英文名找一个字符', 'A character by its English name'],
   key_aux: ['拼音打完后按，接着打辅助码（要先开辅助码）', 'After the pinyin, for the auxiliary code (where that is on)'],
   key_page: ['翻页', 'Turn the page'],
+  key_folder: ['快速输入：还没打关键词时换目录', 'Quick input, before a key is typed: the next folder'],
   key_forget: ['忘掉高亮的那个候选', 'Forget the highlighted candidate'],
   keys_set: ['可以改的快捷键', 'Shortcuts you can change'],
   keys_set_summary: ['点「改」再按下新的组合键，按 Esc 不改。要带 Ctrl 或 Alt，不能和别的快捷键一样', 'Click Change, then press the new keys; Esc leaves it. It needs Ctrl or Alt, and no other shortcut may have it'],

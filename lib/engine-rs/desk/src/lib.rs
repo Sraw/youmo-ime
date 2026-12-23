@@ -481,6 +481,7 @@ impl Desk {
     fn told(&mut self, shown: Shown) -> Shown {
         let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
         shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
+        shown.aux.extend(self.tabs());
         shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
         let shows = !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty());
         shown.look = (shows || shown.card.is_some()).then(|| Box::new(self.look.clone()));
@@ -701,6 +702,9 @@ impl Desk {
         if self.full(key) {
             return Ok(taken(self.now()));
         }
+        if let Some(next) = self.turns_folder(key) {
+            return self.typist.turn_quick_folder(next).map(|r| shown(r, true));
+        }
         if self.picks_unseen(key) {
             // a digit picks only from a list the user sees: the word goes in as typed, and the digit after it
             let r = self.typist.commit_first(self.learns())?;
@@ -722,6 +726,41 @@ impl Desk {
         };
         let text = key.states & COMMANDS == 0 && typed(key.sym).is_some_and(codes);
         !key.up && text && now.preedit.chars().count() >= CODE_MOST
+    }
+
+    // The folders of quick input's open list; none where a code is typed, whose cursor the arrows then move.
+    fn folders(&self) -> Vec<String> {
+        let now = self.typist.shown_now();
+        let open = now.quick_phrase && now.preedit.is_empty();
+        if open { self.typist.quick_list_folders().unwrap_or_default() } else { Vec::new() }
+    }
+
+    fn turns_folder(&self, key: &Key) -> Option<bool> {
+        let next = match key.sym {
+            KeySyms::RIGHT => true,
+            KeySyms::LEFT => false,
+            _ => return None,
+        };
+        (!key.up && key.states == 0 && !self.folders().is_empty()).then_some(next)
+    }
+
+    // the folders as the phones' tabs over the list, the one it is viewed by in brackets
+    fn tabs(&self) -> Option<String> {
+        let folders = self.folders();
+        if folders.is_empty() {
+            return None;
+        }
+        let on = self.typist.quick_list_folder().unwrap_or_default();
+        let tab = |of: Option<&str>| {
+            let name = match of {
+                None => "全部",
+                Some("") => "未分类",
+                Some(name) => name,
+            };
+            if of == on.as_deref() { format!("［{name}］") } else { name.to_owned() }
+        };
+        let all: Vec<String> = [None].into_iter().chain(folders.iter().map(|f| Some(f.as_str()))).map(tab).collect();
+        Some(format!("{}　← → 换目录", all.join("　")))
     }
 
     // Shift+Delete with a candidate highlighted, learned or not: let through, it would cut the program's text

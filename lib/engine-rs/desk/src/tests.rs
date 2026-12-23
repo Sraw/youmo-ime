@@ -1703,3 +1703,45 @@ fn whom_the_order_changed_for_is_told_once_where_a_table_is_typed() {
     assert_eq!(told_in("desk-order-on", true, r#", "Wubi/OrderPolicy": "Freq""#), "");
     assert_eq!(told_in("desk-order-new", false, ""), "");
 }
+
+#[test]
+fn quick_inputs_list_is_turned_through_its_folders_by_the_arrows() {
+    let mut r = Room::new("desk-quick-folders");
+    let line = |key: &str, content: &str, folder: &str| youmo_kept::phrases::QuickPhrase {
+        key: key.into(),
+        content: content.into(),
+        note: String::new(),
+        folder: folder.into(),
+    };
+    let tell = |r: &Room, all: &[youmo_kept::phrases::QuickPhrase]| {
+        let kept = youmo_kept::phrases::Phrases::new(&scratch("desk-quick-folders-kept").to_string_lossy());
+        all.iter().for_each(|e| assert!(kept.put(None, e.clone(), 0).unwrap()));
+        r.desk.typist().set_files(&kept.files().unwrap()).unwrap();
+    };
+    tell(&r, &[line("dz", "地址", "工作"), line("yx", "邮箱", ""), line("gs", "公司", "工作")]);
+    let open = |r: &mut Room| r.press(1, '|' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    r.shown(1, told(1, false, false));
+    assert_eq!(open(&mut r).aux, "快速输入: ［全部］　未分类　工作　← → 换目录");
+    let texts = |s: &Shown| s.candidates.iter().map(|c| c.text.clone()).collect::<Vec<_>>().join(" ");
+    let unfiled = r.tap(1, KeySyms::RIGHT);
+    assert_eq!(
+        (unfiled.aux.as_str(), texts(&unfiled).as_str()),
+        ("快速输入: 全部　［未分类］　工作　← → 换目录", "邮箱 ＋添加")
+    );
+    r.tap(1, KeySyms::LEFT);
+    let work = r.tap(1, KeySyms::LEFT);
+    assert!(work.taken && work.aux.contains("［工作］") && !texts(&work).contains("邮箱"), "{work:?}");
+    let second = work.candidates[1].text.clone();
+    let page = r.page;
+    assert_eq!(r.shown(1, Request::Pick { context: 1, page, index: 1 }).commit, second);
+    // with a key typed the arrows go through it, and no folder is told of
+    open(&mut r);
+    let typed = r.typed(1, "dz");
+    assert_eq!((typed.aux.as_str(), typed.preedit_cursor), ("快速输入: ", 2));
+    assert_eq!(r.tap(1, KeySyms::LEFT).preedit_cursor, 1);
+    r.tap(1, KeySyms::ESCAPE);
+    // one folder of all has no others to go to
+    tell(&r, &[line("dz", "地址", "工作")]);
+    assert_eq!(open(&mut r).aux, "快速输入: ");
+    assert!(r.tap(1, KeySyms::RIGHT).taken);
+}

@@ -695,6 +695,23 @@ impl<'e> HostCore<'e> {
         self.s.modules.as_ref().map(|m| m.quick_phrase.list_rows(ic, folder)).unwrap_or_default()
     }
 
+    /// [QuickPhrase::list_folder](crate::quickphrase::QuickPhrase::list_folder).
+    pub fn quick_list_folder(&self) -> Option<String> {
+        let ic = self.contexts.get(self.contexts.active()?)?;
+        self.s.modules.as_ref()?.quick_phrase.list_folder(ic)
+    }
+
+    /// [QuickPhrase::turn_folder](crate::quickphrase::QuickPhrase::turn_folder).
+    pub fn turn_quick_folder(&mut self, next: bool) {
+        self.event(|h| {
+            let Some(uid) = h.contexts.active() else { return };
+            let Some(m) = h.s.modules.as_mut() else { return };
+            let mut out = Vec::new();
+            m.quick_phrase.turn_folder(h.contexts.get_mut(uid).expect("active"), next, &mut out);
+            h.temp_told(uid, out);
+        })
+    }
+
     /// Quick input's list reloaded if open, so an entry its card deleted goes at once.
     pub fn refresh_quick_phrase(&mut self) {
         self.event(|h| {

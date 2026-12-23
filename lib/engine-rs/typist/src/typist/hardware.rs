@@ -32,6 +32,17 @@ impl Typist {
         self.host.would_take(&self.engine, sym, states, up).map_err(|e| describe(&e))
     }
 
+    /// The folder [Typist::turn_quick_folder] has 快速输入's open list viewed by ("" 未分类); None: all together.
+    pub fn quick_list_folder(&self) -> Result<Option<String>, String> {
+        self.host.quick_list_folder().map_err(|e| describe(&e))
+    }
+
+    /// 快速输入's open list of the next of [Typist::quick_list_folders] alone, or the one before.
+    pub fn turn_quick_folder(&mut self, next: bool) -> Result<Reply, String> {
+        let turned = self.host.turn_quick_folder(self.time(), next);
+        self.did([turned])
+    }
+
     /// Candidates a page at a time while a hardware keyboard types (its window's digits pick from the page), else
     /// the whole list as the bar shows it; the reply shows the list anew.
     pub fn hardware_paging(&mut self, paged: bool) -> Result<Reply, String> {

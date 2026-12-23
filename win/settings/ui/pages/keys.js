@@ -9,6 +9,7 @@ const KEYS = () => [
   [['Ctrl', t('space')], 'key_mode_system'],
   [['`'], 'key_aux'],
   [['-', '=', 'PgUp', 'PgDn'], 'key_page', ' '],
+  [['←', '→'], 'key_folder', ' '],
 ];
 
 const SETTING = 'desk_shortcuts';

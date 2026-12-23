@@ -1127,6 +1127,16 @@ impl RustHost {
         self.act(time, |c| c.set_desk_english(desk))
     }
 
+    /// The folder quick input's open list is viewed by; no platform binding has it.
+    pub fn quick_list_folder(&self) -> Result<Option<String>, EngineError> {
+        self.ask(|c| c.quick_list_folder())
+    }
+
+    /// The open list of the next folder, or the one before; no platform binding has it.
+    pub fn turn_quick_folder(&self, time: Time, next: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.turn_quick_folder(next))
+    }
+
     fn act(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>)) -> Result<RsHostOut, EngineError> {
         self.run(time, |c| {
             f(c);
