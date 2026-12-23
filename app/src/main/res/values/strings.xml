@@ -1180,12 +1180,13 @@
     <string name="aux_mode">Auxiliary code mode</string>
     <string name="aux_mode_summary">Which character the letters are of. One per character, jb: j the first\'s, b the second\'s, keeps 镇定</string>
     <string name="aux_code_import">Import an auxiliary code table</string>
-    <string name="aux_code_import_none">None imported yet: a text file, one 字=码 per line, replacing the last one</string>
+    <string name="aux_code_import_none">None imported yet: a text file, a character and its code per line (字=码, or a tab or space between), replacing the last one</string>
     <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>
     <string name="aux_code_import_not_luan17">Not on 乱序17: this table\'s letters do not stand for initials (those of 自然码, 鹤形 and 墨奇 do)</string>
     <string name="aux_code_import_done">Imported %1$d characters (%2$d codes); %3$d lines not understood were skipped</string>
     <string name="aux_code_import_too_large">Not imported: the file is too large</string>
-    <string name="aux_code_import_empty">Not imported: no line reads as 字=码</string>
+    <string name="aux_code_import_too_many">Not imported: too many codes</string>
+    <string name="aux_code_import_empty">Not imported: no line is a character and its code (字=码 or 字 码)</string>
     <string name="aux_code_import_not_text">Not imported: not a UTF-8 text file</string>
     <string name="import_not_text">Not imported: this is not a text file</string>
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>

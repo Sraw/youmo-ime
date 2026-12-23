@@ -3,8 +3,8 @@
 
 //! 辅助码: each character's shape codes, a letter or a few, which 笔画筛选's filter keeps the first character by
 //! once the user has asked for them (形, or `` ` ``). One text format for the table the app carries (自然码, 万象's
-//! `ZRM-wanxiang.txt`) and one the user imports: UTF-8, a line `字=码` each, a character with several codes on as many
-//! lines.
+//! `ZRM-wanxiang.txt`) and one the user imports: UTF-8, a character a line and its codes after a `=`, a tab or spaces,
+//! several codes on one line or on as many.
 
 use crate::pinyin::NineKeyLetters;
 use std::rc::Rc;
@@ -204,20 +204,25 @@ pub const IMPORTED: &str = "auxcode.txt";
 pub const MOST_LETTERS: usize = 4;
 /// A code's letters kept, 自然码's two: a longer code is its first two, so a third letter typed filters nothing away.
 pub const KEPT_LETTERS: usize = 2;
-/// What an import reads at most: a table of every character in Unicode is under both.
+/// What an import reads at most, and the codes it keeps, each a line of its own as written: a table of every character
+/// in Unicode is under both.
 pub const MOST_BYTES: usize = 8 << 20;
 pub const MOST_LINES: usize = 200_000;
+// so as many codes as are kept are never too large to read back
+const _: () = assert!(MOST_LINES * (char::MAX.len_utf8() + "=\n".len() + KEPT_LETTERS) <= MOST_BYTES);
 
 /// Why a table did not read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuxError {
     TooLarge,
+    /// More codes than are kept, in a file that may be small.
+    TooMany,
     NotText,
-    /// Not one line of `字=码`.
+    /// Not one line of a character and its code.
     Empty,
 }
 
-/// A table read: how many lines were not `字=码` and were left out.
+/// A table read: how many lines were no character and its code and were left out.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuxRead {
     pub table: AuxTable,
@@ -238,10 +243,10 @@ impl AuxTable {
             return Err(AuxError::TooLarge);
         }
         let text = std::str::from_utf8(bytes).map_err(|_| AuxError::NotText)?;
-        let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
         let (mut entries, mut skipped, mut lines) = (Vec::new(), 0, 0);
         for line in text.lines() {
-            let line = line.trim();
+            // a BOM within, of files put together, is no character
+            let line = line.trim_matches(|c: char| c.is_whitespace() || c == '\u{FEFF}');
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
@@ -249,16 +254,18 @@ impl AuxTable {
             if lines > MOST_LINES {
                 return Err(AuxError::TooLarge);
             }
-            match entry(line) {
-                Some(e) => entries.push(e),
-                None => skipped += 1,
-            }
+            let before = entries.len();
+            entries.extend(codes_of(line));
+            skipped += usize::from(entries.len() == before);
         }
         if entries.is_empty() {
             return Err(AuxError::Empty);
         }
         entries.sort_unstable();
         entries.dedup();
+        if entries.len() > MOST_LINES {
+            return Err(AuxError::TooMany);
+        }
         let longest = entries.iter().map(|(_, code)| letters(code).len()).max().unwrap_or(0);
         Ok(AuxRead { table: AuxTable { entries, longest }, skipped })
     }
@@ -354,23 +361,30 @@ fn letters(code: &[u8; KEPT_LETTERS]) -> &[u8] {
     &code[..n]
 }
 
-// `字=码`: one character, 1 to 4 letters
-fn entry(line: &str) -> Option<(u32, [u8; KEPT_LETTERS])> {
-    let (left, right) = line.split_once('=')?;
-    let mut chars = left.trim().chars();
-    let c = chars.next()?;
-    if chars.next().is_some() {
-        return None;
-    }
-    let right = right.trim();
-    if right.is_empty() || right.len() > MOST_LETTERS || !right.bytes().all(|b| b.is_ascii_alphabetic()) {
+// `字=码`, `字 码` or `字 码1 码2`: the codes up to the first field that is none, a weight or the parts' names in the
+// tables of other input methods
+fn codes_of(line: &str) -> impl Iterator<Item = (u32, [u8; KEPT_LETTERS])> {
+    let c = line.chars().next().unwrap_or_default();
+    let rest = &line[c.len_utf8().min(line.len())..];
+    let codes = match rest.trim_start().strip_prefix('=') {
+        Some(codes) => codes,
+        // a header's `- text` is no character's
+        None if !c.is_ascii() && rest.starts_with(char::is_whitespace) => rest,
+        None => "",
+    };
+    codes.split_whitespace().map_while(code).map(move |code| (c as u32, code))
+}
+
+// 1 to [MOST_LETTERS] letters
+fn code(field: &str) -> Option<[u8; KEPT_LETTERS]> {
+    if field.len() > MOST_LETTERS || !field.bytes().all(|b| b.is_ascii_alphabetic()) {
         return None;
     }
     let mut code = [0u8; KEPT_LETTERS];
-    for (slot, b) in code.iter_mut().zip(right.bytes()) {
+    for (slot, b) in code.iter_mut().zip(field.bytes()) {
         *slot = b.to_ascii_lowercase();
     }
-    Some((c as u32, code))
+    Some(code)
 }
 
 /// What an import did, for its notice: characters and codes kept, lines left out, and [AuxTable::by_initials].
@@ -402,10 +416,11 @@ pub enum ImportError {
 }
 
 impl ImportError {
-    /// The platforms' word for it: `too_large`, `not_text`, `empty` or `write`.
+    /// The platforms' word for it: `too_large`, `too_many`, `not_text`, `empty` or `write`.
     pub fn key(&self) -> &'static str {
         match self {
             ImportError::Table(AuxError::TooLarge) => "too_large",
+            ImportError::Table(AuxError::TooMany) => "too_many",
             ImportError::Table(AuxError::NotText) => "not_text",
             ImportError::Table(AuxError::Empty) => "empty",
             ImportError::Write(_) => "write",
@@ -508,9 +523,50 @@ mod tests {
 
     #[test]
     fn a_line_not_one_character_and_one_to_four_letters_is_left_out_and_counted() {
-        let r = table("镇=jv\n镇镇=jv\n=jv\n镇=\n镇=j1\n镇=abcde\n镇 jv\n 啊 = ka \n");
+        let r = table("镇=jv\n镇镇=jv\n=jv\n镇=\n镇=j1\n镇=abcde\n镇jv\n 啊 = ka \n");
         assert_eq!((r.table.chars(), r.skipped), (2, 6));
         assert!(r.table.fits('啊' as u32, &keys("k,a")));
+    }
+
+    #[test]
+    fn a_tab_or_spaces_separate_too_and_a_line_has_several_codes() {
+        let r = table("㑇\trp\r\n㕮  kp\r\n行\txd xi\n镇=jv jq\n啊\u{3000}ka\tkk\n");
+        assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (5, 8, 0));
+        assert_eq!(r.table.normalized(), "㑇=rp\n㕮=kp\n啊=ka\n啊=kk\n行=xd\n行=xi\n镇=jq\n镇=jv\n");
+    }
+
+    #[test]
+    fn other_input_methods_tables_read_as_far_as_they_are_a_character_and_its_codes() {
+        // Rime: a header, then the text, its code and a weight; 首尾码: the parts after the code
+        let rime =
+            "---\nname: wubi86\ncolumns:\n  - text\n  - code\n...\n图\tltu\t941000000\n随访\tbdyy\t19\n㐁\tar\t一人\n";
+        let r = table(rime);
+        assert_eq!((r.table.normalized().as_str(), r.skipped), ("㐁=ar\n图=lt\n", 7));
+        // the pinyin and the code in one field, a pinyin with its tone: no code to guess at
+        assert_eq!(AuxTable::parse("阿\taa[ek\t40\n啊\tā\tka\n".as_bytes()), Err(AuxError::Empty));
+        // the code first, as input methods' own tables are and no aux table tried is
+        assert_eq!(AuxTable::parse("a 工\naajv 暥\n".as_bytes()), Err(AuxError::Empty));
+    }
+
+    #[test]
+    fn an_accepted_import_reads_back_whole_up_to_the_most_codes() {
+        let dir = std::env::temp_dir().join(format!("youmo-aux-most-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // each of [n] characters of four bytes, with all its [codes]
+        let rows = |n: usize, codes: &str| -> String {
+            (0..n).map(|i| format!("{}\t{codes}\n", char::from_u32(0x20000 + i as u32).unwrap())).collect()
+        };
+        let at = rows(MOST_LINES / 5, "ab cd ef gh ij");
+        assert_eq!(import_into(&dir, at.as_bytes()).map(|i| i.codes), Ok(MOST_LINES));
+        assert_eq!(imported(&dir).0, MOST_LINES / 5);
+        // one code more: refused, and the last one stays
+        let over = at + "镇=jv\n";
+        assert_eq!(import_into(&dir, over.as_bytes()).map_err(|e| e.key()), Err("too_many"));
+        assert_eq!(imported(&dir).0, MOST_LINES / 5);
+        // a BOM is no character to lose, alone or where files were put together
+        assert_eq!(import_into(&dir, "\u{FEFF}\tab\n".as_bytes()).map_err(|e| e.key()), Err("empty"));
+        assert_eq!(import_into(&dir, "行=xd\n\u{FEFF}镇=jv\n".as_bytes()).map(|i| i.chars), Ok(2));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

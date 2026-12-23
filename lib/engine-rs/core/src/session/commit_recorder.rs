@@ -52,8 +52,6 @@ pub struct CommitRecorder {
     pub cleared: bool,
     /// The text before the cursor as far as kept: the app's, then commits after it.
     pub text: Text,
-    /// `firstAtTake`: the first candidate shown when a syllable was first taken.
-    pub first_at_take: Option<Text>,
 }
 
 impl CommitRecorder {
@@ -86,7 +84,6 @@ impl CommitRecorder {
             last_recorded: None,
             cleared: false,
             text: Text::new(),
-            first_at_take: None,
         }
     }
 
@@ -248,13 +245,6 @@ impl CommitRecorder {
         self.recorded = self.habits.record(all, &takes);
     }
 
-    /// `taking`: notes the first candidate shown before a syllable is taken.
-    pub fn taking(&mut self, nine_keys: &NineKeys, candidates: &[Cand], rest: usize, aside: &dyn Fn(&Cand) -> bool) {
-        if !nine_keys.any_taken() {
-            self.first_at_take = first_shown(candidates, rest, aside).map(|c| u16s(&c.text));
-        }
-    }
-
     /// `pin`: pins [text] first, or unpins, under the code [at] computes.
     pub fn pin(&self, text: &[u16], on: bool, at: impl FnOnce() -> (Code, Option<Vec<Entry>>)) {
         if !self.learns() {
@@ -313,7 +303,7 @@ impl CommitRecorder {
     }
 
     /// `pick`: [c] picked from [candidates] as learning takes it; [stood]: one's words as they stood before a syllable
-    /// was changed alone, None with none so.
+    /// was changed alone or its reading taken, None with none so.
     pub fn pick(
         &self,
         c: &Cand,
@@ -325,7 +315,6 @@ impl CommitRecorder {
         text: &dyn Fn(i32) -> Text,
         stood: &dyn Fn(&Cand) -> Option<Vec<Text>>,
         taken: bool,
-        first_piece: bool,
         own: bool,
         slips: BTreeMap<usize, u16>,
         in_parts: bool,
@@ -346,18 +335,17 @@ impl CommitRecorder {
             b'B'
         } as u16;
         let over = first_shown(candidates, c.end, aside);
-        let reference: Text = if let Some(words) = over.and_then(stood) {
-            words.concat()
-        } else if taken && first_piece {
-            let t = self.first_at_take.clone().unwrap_or_default();
-            t[..t.len().min(c.text.encode_utf16().count())].to_vec()
-        } else {
-            over.map(|s| u16s(&s.text)).unwrap_or_default()
-        };
+        let stood_over = over.and_then(stood);
+        // the first of what a change left is not the decoder's own first
+        let own = own && stood_over.is_none();
+        let reference: Text =
+            stood_over.map_or_else(|| over.map(|s| u16s(&s.text)).unwrap_or_default(), |words| words.concat());
         let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
             from,
-            texts: stood(s)
-                .unwrap_or_else(|| s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect()),
+            texts: match stood(s) {
+                Some(words) => words.into_iter().map(|t| Some(t).filter(|t| !t.is_empty())).collect(),
+                None => s.words.iter().map(|&w| Some(if w == NO_WORD { Text::new() } else { text(w) })).collect(),
+            },
             ends: s.ends.iter().map(|e| from + e).collect(),
         });
         Some(Pick {
@@ -375,7 +363,6 @@ impl CommitRecorder {
 
     pub fn clear(&mut self) {
         self.pressed.clear();
-        self.first_at_take = None;
     }
 }
 

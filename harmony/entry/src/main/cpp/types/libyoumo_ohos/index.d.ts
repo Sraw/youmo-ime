@@ -3658,7 +3658,7 @@ export interface AuxImport {
   onLuan17: boolean;
 }
 
-/** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
+/** bytes, a file of characters and their codes the user chose, as the table userDir's engine reads for 辅助码. */
 export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
 
 /** userDir's imported 辅助码 table: how many characters it has, 0 for none, and AuxImport's onLuan17. */
