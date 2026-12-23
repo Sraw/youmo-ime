@@ -2,6 +2,7 @@ import filesTest from './Files.test';
 import backupTest from './Backup.test';
 import packsTest from './Packs.test';
 import noticePlaceTest from './NoticePlace.test';
+import codeRowTest from './CodeRow.test';
 import readPlacesTest from './ReadPlaces.test';
 import packSessionTest from './PackSession.test';
 import touchesTest from './Touches.test';
@@ -86,6 +87,7 @@ export default function testsuite() {
   wordFilesTest();
   packsTest();
   noticePlaceTest();
+  codeRowTest();
   readPlacesTest();
   packSessionTest();
   touchesTest();
