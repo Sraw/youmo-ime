@@ -321,7 +321,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("field_look", Box::new(|| no_edit(field_look(seen())))),
         ("field_looked", Box::new(|| no_edit(field_looked(None).unwrap()))),
         ("field_look_ms", Box::new(|| assert_eq!(field_look_ms(), 0))),
-        ("field_unsure", Box::new(|| assert!(!field_unsure(Some(1), seen())))),
+        ("field_sure", Box::new(|| assert!(matches!(field_sure(Some(1), seen()), FieldReady::Reset)))),
         ("field_rewrites", Box::new(|| assert!(!field_rewrites("好".into(), seen())))),
         ("field_found", Box::new(|| assert!(!field_found()))),
         ("field_glided", Box::new(field_glided)),

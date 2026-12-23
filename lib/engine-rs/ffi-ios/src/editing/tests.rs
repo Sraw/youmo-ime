@@ -1,3 +1,4 @@
+use super::fake_field::{FakeField, Habits, look};
 use super::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -221,8 +222,8 @@ fn the_engine_deletes_only_what_it_wrote_and_the_field_shows() {
 fn the_engine_never_deletes_part_of_a_character() {
     let family = "👨\u{200d}👩\u{200d}👧";
     let (mut e, _) = field(&at("", "", ""));
-    e.write(&format!("好{family}"), 0, &at("", "", ""));
-    let seen = at(&format!("好{family}"), "", "");
+    e.write(&format!("{family}好"), 0, &at("", "", ""));
+    let seen = at(&format!("{family}好"), "", "");
     assert_eq!(sure(&mut e, "", 2, &seen), "no");
     assert_eq!(said(e.write("", 6, &seen)), "< <");
     // what it wrote joined the user's character: not its own to take
@@ -472,19 +473,35 @@ fn the_same_letters_in_the_users_text_are_not_the_engines() {
     assert_eq!(sure(&mut e, "the", 3, &at("my adnteh", "", "")), "< < < +the");
 }
 
+/// It puts the cursor back, or tells nothing in time: for every caller.
 #[test]
-fn an_app_that_puts_the_cursor_back_is_looked_at_no_more() {
-    let (mut e, t) = field(&at("", "", ""));
-    let mut seen = at("", "", "");
-    for n in 0..3 {
+fn an_app_that_answers_no_look_is_looked_at_no_more() {
+    for tells in [true, false] {
+        let (mut e, t) = field(&at("", "", ""));
+        let mut seen = at("", "", "");
+        for n in 0..3 {
+            t.set(t.get() + 1000);
+            e.write("the ", 0, &seen);
+            seen = at(&"the ".repeat(n + 1), "", "");
+            let ready = if n < 2 { Ready::Look } else { Ready::Reset };
+            assert_eq!(e.readiness(&seen, Deletes::Undo, false), ready, "{n}");
+            assert_eq!(e.sure(Some(4), &seen), ready, "{n}");
+            if n == 2 {
+                assert_eq!(said(e.replace("\u{3002}", " ", &seen)), "+\u{3002}");
+                break;
+            }
+            assert_eq!(e.replace("\u{3002}", " ", &seen), None);
+            e.look(&seen);
+            assert_eq!(e.looked(tells.then_some(&seen)), None);
+            t.set(t.get() + LOOK_MS);
+            assert_eq!(said(e.looked(None)), "@1");
+            assert_eq!(e.sure(Some(4), &seen), Ready::Reset, "asked again at once");
+        }
+        // another field may answer
+        e.start(&at("", "", ""));
         t.set(t.get() + 1000);
-        e.write("the ", 0, &seen);
-        seen = at(&"the ".repeat(n + 1), "", "");
-        assert_eq!(e.readiness(&seen, Deletes::Undo, false), if n < 2 { Ready::Look } else { Ready::Reset }, "{n}");
-        e.look(&seen);
-        assert_eq!(e.looked(Some(&seen)), None);
-        t.set(t.get() + LOOK_MS);
-        assert_eq!(said(e.looked(None)), "@1");
+        e.write("the ", 0, &at("", "", ""));
+        assert_eq!(e.sure(Some(4), &at("the ", "", "")), Ready::Look);
     }
 }
 
@@ -851,4 +868,44 @@ fn a_run_on_one_nine_key_takes_back_its_last_letter_only_where_it_is_still_there
     // the cursor moved away from it: nothing of the field is taken
     assert_eq!(replaced(&mut e, "c", "b", &at("xb ", "", "")), "+c");
     assert_eq!(replaced(&mut e, "，", "", &at("", "", "")), "+，");
+}
+
+/// A field of [habits] with [start] in it, [word] then put in by the engine.
+fn put(habits: Habits, start: &str, word: &str) -> (Editing, FakeField, Rc<Cell<i64>>) {
+    let mut f = FakeField::new(habits, start, "");
+    let (mut e, clock) = field(&f.proxy);
+    f.next(1000);
+    let writes = e.write(word, 0, &f.proxy).unwrap();
+    f.make(&writes, 0, None);
+    clock.set(2000);
+    while let Some(r) = f.next(2000) {
+        f.proxy = r.shown;
+        e.told(&f.proxy, News::Text);
+    }
+    (e, f, clock)
+}
+
+/// A page's cursor goes over an emoji in one step, another app's by its units.
+#[test]
+fn a_look_beside_an_emoji_leaves_the_cursor_where_it_was() {
+    for web in [true, false] {
+        for last in
+            ["\u{1f600}", "\u{1f468}\u{200d}\u{1f469}\u{200d}\u{1f467}", "\u{1f1e8}\u{1f1f3}", "e\u{301}", "\u{20bb7}"]
+        {
+            // full, the word refused in silence
+            let start = format!("older {last}");
+            let room = start.chars().count();
+            let (mut e, mut f, clock) =
+                put(Habits { room, web, quiet: true, mute: true, ..Habits::of(20) }, &start, "adn");
+            assert_eq!(e.readiness(&f.proxy, Deletes::Undo, false), Ready::Look);
+            look(&mut e, &mut f, &clock);
+            assert!(!e.found(), "{web} {last}");
+            assert_eq!(f.settled(), start, "{web} {last}");
+            // room, the emoji the keyboard's own
+            let word = format!("omw {last}");
+            let (mut e, f, _) = put(Habits { web, quiet: true, ..Habits::of(20) }, "older ", &word);
+            // a native field's cursor would stop inside it
+            assert_ne!(e.readiness(&f.proxy, Deletes::Undo, false), Ready::Look, "{web} {last}");
+        }
+    }
 }

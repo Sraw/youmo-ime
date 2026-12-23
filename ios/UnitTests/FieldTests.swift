@@ -127,7 +127,9 @@ final class FieldTests: XCTestCase {
         let turn = ProxyTurn(patience: 0.5)
         var did: [Int] = []
         turn.next(within: 0.02) { did.append(1) }
+        XCTAssertFalse(turn.telling, "the keyboard's own wait")
         turn.willChange()
+        XCTAssertTrue(turn.telling)
         let past = expectation(description: "past the short wait")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { past.fulfill() }
         wait(for: [past], timeout: 2)

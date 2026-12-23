@@ -62,11 +62,20 @@ extension KeyboardViewController {
     func takeAddress(_ o: AddressOffer) {
         // as Android's putAround: a tap queued behind a key would replace text a word being typed counts on
         guard !keys.composing else { return }
-        if o.deleteBefore > 0, fieldUnsure(units: UInt32(o.deleteBefore), seen: around) {
-            return look { [weak self] in
-                guard let self else { return }
-                // what is there now has its own offers
-                if fieldFound() { self.takeAddress(o) } else { self.addresses.seen(self.around) }
+        if o.deleteBefore > 0 {
+            switch fieldSure(units: UInt32(o.deleteBefore), seen: around) {
+            case .look:
+                return look { [weak self] in
+                    guard let self else { return }
+                    // what is there now has its own offers
+                    if fieldFound() { self.takeAddress(o) } else { self.addresses.seen(self.around) }
+                }
+            case .reset:
+                // no telling what is there: only what goes on it
+                let typed = String(decoding: Array(around.before.utf16.suffix(Int(o.deleteBefore))), as: UTF16.self)
+                if o.deleteAfter == 0, o.text.hasPrefix(typed) { typeText(String(o.text.dropFirst(typed.count)), paste: true) }
+                return
+            default: break
             }
         }
         let proxy = self.proxy

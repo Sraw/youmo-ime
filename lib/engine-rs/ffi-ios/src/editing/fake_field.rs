@@ -368,6 +368,15 @@ impl FakeField {
                 // the selection goes, the cursor at its end
                 self.after.splice(0..0, std::mem::take(&mut self.selected));
                 let mut left = by.unsigned_abs() as usize;
+                if self.habits.web {
+                    // whole characters, and all of the move or none of it
+                    let there = text(if *by > 0 { &self.after } else { &self.before });
+                    let mut on: Vec<&str> = there.graphemes(true).collect();
+                    if *by < 0 {
+                        on.reverse();
+                    }
+                    left = if left > on.len() { 0 } else { on[..left].iter().map(|g| g.encode_utf16().count()).sum() };
+                }
                 while left > 0 {
                     let letter = if *by > 0 { self.after.first().copied() } else { self.before.last().copied() };
                     let Some(letter) = letter else { break };

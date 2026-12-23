@@ -395,7 +395,7 @@ fn text_a_full_field_has_not_yet_refused_is_not_taken_back() {
 
 /// Words committed to a field that is silent as it fills up, till one is not all there; what is then lost of the text
 /// before it: to the engine, and with the user's own Backspace.
-fn fills(seed: u64, parts: bool, web: bool) -> (usize, usize) {
+fn fills(seed: u64, parts: bool, web: bool, start: &str) -> (usize, usize) {
     let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
     let mut pick = move |n: usize| {
         x ^= x << 13;
@@ -403,7 +403,7 @@ fn fills(seed: u64, parts: bool, web: bool) -> (usize, usize) {
         x ^= x << 17;
         (x >> 33) as usize % n
     };
-    let mut t = typist(Habits { room: 20 + pick(40), parts, web, mute: true, quiet: true, ..Habits::of(20) }, "hello ");
+    let mut t = typist(Habits { room: 20 + pick(40), parts, web, mute: true, quiet: true, ..Habits::of(20) }, start);
     loop {
         let older = t.f.text();
         let lost = |t: &Typist| older.len() - older.bytes().zip(t.f.text().bytes()).take_while(|(a, b)| a == b).count();
@@ -429,9 +429,12 @@ fn fills(seed: u64, parts: bool, web: bool) -> (usize, usize) {
 fn a_silent_field_that_fills_up_loses_nothing_to_the_engine() {
     for (web, parts) in [(true, true), (true, false), (false, true), (false, false)] {
         for seed in 1..=1000 {
-            let (engine, user) = fills(seed, parts, web);
-            // the one character the user's own Backspace asks for
-            assert!(engine == 0 && user <= 1, "{web} {parts} {seed}: {engine} {user}");
+            for start in ["hello ", "hello \u{1f600}"] {
+                let (engine, user) = fills(seed, parts, web, start);
+                // the one character the user's own Backspace asks for
+                let one = start[6..].len().max(1);
+                assert!(engine == 0 && user <= one, "{web} {parts} {seed} {start}: {engine} {user}");
+            }
         }
     }
 }

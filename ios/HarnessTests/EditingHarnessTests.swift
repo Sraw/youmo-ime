@@ -202,6 +202,89 @@ final class EditingHarnessTests: HarnessCase {
         wait("older words teh, ok. ")
     }
 
+    /// A page's cursor goes over an emoji in one step: back where it was after each look, and ⌫ takes the emoji.
+    // @Uat("EN-61")
+    func testPageEndingInAnEmoji() throws {
+        try launch(methods: "keyboard-us,engine-pinyin")
+        for last in ["😀", "👨‍👩‍👧", "🇨🇳"] {
+            let text = "older " + last
+            page(text, room: text.utf16.count)
+            type("teh")
+            app.buttons["key-space"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), text)
+            app.buttons["key-backspace"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), "older ", last)
+        }
+    }
+
+    /// An app that lets the cursor nowhere: nothing is deleted there, and after two looks in vain no key waits for a third.
+    // @Uat("EN-61")
+    func testAnAppThatHoldsTheCursor() throws {
+        try launch(methods: "keyboard-us,engine-pinyin", options: "double_space=FullStop,english_auto_caps=false")
+        h.otherField { $0.holdsCursor = true }
+        h.advance(1)
+        for word in ["teh ", "teh teh "] {
+            type("teh")
+            app.buttons["key-space"].tap()
+            h.settle()
+            XCTAssertEqual(fieldText(), String(word.dropLast()), "the space waits for the look")
+            h.advance(0.5)
+            XCTAssertEqual(fieldText(), word)
+        }
+        h.advance(1)
+        let moves = h.proxy.calls.filter { $0.hasPrefix("move") }.count
+        type("teh")
+        for _ in 0..<2 { app.buttons["key-space"].tap() }
+        h.settle()
+        XCTAssertEqual(fieldText(), "teh teh teh  ")
+        XCTAssertEqual(h.proxy.calls.filter { $0.hasPrefix("move") }.count, moves)
+    }
+
+    /// The keyboard goes in the middle of a look: the cursor back where it was, but not while UIKit is at the proxy.
+    func testGoneDuringALook() throws {
+        for telling in [false, true] {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("teh")
+            let c = try XCTUnwrap(h.controller), before = h.proxy.calls.count
+            let moves = { Array(self.h.proxy.calls.dropFirst(before)) }
+            // the look begun, nothing told yet
+            c.gesture(.method("engine-pinyin"))
+            XCTAssertEqual(moves(), ["move -1"])
+            if telling { c.textWillChange(nil) }
+            c.viewWillDisappear(false)
+            c.viewDidDisappear(false)
+            if telling {
+                XCTAssertEqual(moves(), ["move -1"], "between textWillChange and textDidChange")
+                c.textDidChange(nil)
+            }
+            XCTAssertEqual(moves(), ["move -1", "move 1"], "\(telling)")
+        }
+    }
+
+    /// A lone i goes in as I, whichever way the input method is switched.
+    func testALoneISwitchedAway() throws {
+        let ways: [(String, () -> Void)] = [
+            ("🌐", { self.app.buttons["key-lang"].tap() }),
+            ("a gesture", { self.h.controller.gesture(.method("engine-pinyin")) }),
+            ("the picker", {
+                self.h.controller.gesture(.command("choose_input_method"))
+                self.app.buttons["pick-engine-pinyin"].tap()
+            }),
+        ]
+        for (name, act) in ways {
+            try launch(methods: "keyboard-us,engine-pinyin", options: "english_auto_caps=false")
+            h.advance(1)
+            type("i")
+            act()
+            // what the app tells of the look, before the wait for it is over
+            h.settle()
+            XCTAssertEqual(fieldText(), "I", name)
+        }
+    }
+
     /// Another field, a web page's: it has [text] and holds [room].
     private func page(_ text: String, room: Int) {
         h.otherField(text: text) { $0.room = room }

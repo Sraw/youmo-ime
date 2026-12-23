@@ -1255,7 +1255,7 @@ final class TypingUITests: XCTestCase {
         for _ in 0..<3 where !field.waitForExistence(timeout: 2) { app.swipeDown() }
     }
 
-    private func encoded(_ html: String) -> String { html.addingPercentEncoding(withAllowedCharacters: .alphanumerics)! }
+    func encoded(_ html: String) -> String { html.addingPercentEncoding(withAllowedCharacters: .alphanumerics)! }
 
     /// What [slip], Space and ⌫ make of the web field [html], each step's text. A slip no other test takes back: that
     /// teaches the engine to leave it. [shown]: tapped twice, which makes the page tell the keyboard its older text; come
@@ -1292,6 +1292,8 @@ final class TypingUITests: XCTestCase {
             XCTAssertEqual(webTyped("adn", "<textarea rows=1 maxlength=12>older words </textarea>", shown: shown),
                            ["older words ", "older words ", "older words"], "\(shown)")
         }
+        // an emoji last: the page's cursor goes over it in one step
+        XCTAssertEqual(webTyped("adn", "<input maxlength=8 value='older 😀'>"), ["older 😀", "older 😀", "older "])
         // cut by the page's own script instead
         XCTAssertEqual(webTyped("adn", "<input value='older words ' oninput='this.value=this.value.slice(0,12)'>"),
                        ["older words ", "older words ", "older words"])

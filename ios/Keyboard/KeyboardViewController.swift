@@ -389,7 +389,8 @@ final class KeyboardViewController: UIInputViewController {
         life("viewWillDisappear")
         debugProxy.stop()
         #endif
-        endLook()
+        // UIKit at the proxy now ([ProxyTurn]): as it is done
+        if turn.telling { lookLeft = true } else { endLook() }
         if hostAway, leaving == nil { leaving = (SceneView.numberPad.hostLeft(), true) }
         hostAway = false
         keys.leaves()
@@ -404,7 +405,7 @@ final class KeyboardViewController: UIInputViewController {
         life("viewDidDisappear")
         // a start would take the field from the controller showing now
         turn.drop([.upkeep, .key, .backspace])
-        looking = nil
+        if !lookLeft { looking = nil }
         askingAt = nil
         fieldLeft = false
         if Typing.shared.owned(by: self) {
@@ -427,6 +428,7 @@ final class KeyboardViewController: UIInputViewController {
         life("textDidChange")
         newsProbe.count(.did)
         turn.didChange()
+        if lookLeft { endLook() }
         textChanged()
         turn.goOn()
     }
@@ -589,11 +591,15 @@ final class KeyboardViewController: UIInputViewController {
         return true
     }
 
-    func choose(_ im: String) {
-        guard im != Typing.shared.im else { return }
-        switchMethod {
-            Typing.shared.choose(im)
-            return true
+    func choose(_ im: String, then: @escaping () -> Void = {}) {
+        guard im != Typing.shared.im else { return then() }
+        // a lone i goes in as I
+        withWord { [weak self] in
+            self?.switchMethod {
+                Typing.shared.choose(im)
+                return true
+            }
+            then()
         }
     }
 
@@ -701,7 +707,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func lookOn(board: Bool, _ act: @escaping () -> Void) {
-        turn.next(within: Double(max(fieldLookMs(), 1)) / 1000) { [weak self] in
+        // a key: another app over this one does not drop what it is for
+        turn.next(within: Double(max(fieldLookMs(), 1)) / 1000, as: .key) { [weak self] in
             guard let self, self.looking != nil else { return }
             let told = self.lookNews
             self.lookNews = nil
@@ -715,8 +722,12 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    /// The keyboard went with a look under way, while the app told its text: [endLook] is still to come.
+    private var lookLeft = false
+
     /// The keyboard goes with a look under way: the cursor back where it was.
     private func endLook() {
+        lookLeft = false
         guard let moved = looking else { return }
         looking = nil
         make([.move(units: Int32(-moved))])
@@ -724,8 +735,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// [act], which takes out English's word being typed, after a look where the app has not told of it.
     func withWord(_ act: @escaping () -> Void) {
-        guard Typing.shared.english, keys.composing, fieldUnsure(units: nil, seen: around) else { return act() }
-        look(act)
+        if Typing.shared.english, keys.composing, case .look = fieldSure(units: nil, seen: around) { look(act) } else { act() }
     }
 
     private func make(_ edits: [FieldEdit]) {
@@ -776,7 +786,9 @@ final class KeyboardViewController: UIInputViewController {
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
         fieldLeft = false
-        looking = nil
+        // another field's cursor cannot be put back
+        if field == shownField { endLook() }
+        (looking, lookLeft) = (nil, false)
         if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
         keys.letGo()
@@ -984,11 +996,12 @@ final class KeyboardViewController: UIInputViewController {
         switch doubleSpaceSecond(composing: keys.composing, before: before) {
         case .space: return false
         case .replace:
-            look { [weak self] in
+            let act = { [weak self] in
                 guard let self else { return }
                 // not there, so far as the app tells: the second is a space too
                 if fieldFound() { self.replaceText(text, replacing: " ") } else { self.press(KeyPress(name: "space", plain: "space")) }
             }
+            if case .look = fieldSure(units: 1, seen: around) { look(act) } else { act() }
         case .type: typeText(text)
         }
         return true

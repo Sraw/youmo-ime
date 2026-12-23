@@ -20,7 +20,7 @@
 //!   certain, and the engine keeps the rest.
 //! - Space, a mark, Return or a candidate may put another word in its place. The letters both start with stay; the
 //!   others go only once a look has found them, else a key leaves the word as typed and a candidate is
-//!   not taken, the bar as it was. A candidate that only goes on, like a prediction, always goes in.
+//!   not taken, the bar emptied. A candidate that only goes on, like a prediction, always goes in.
 //! - ⌫ after a correction takes it back by the rule for any text of the engine's, the shared start again left alone.
 //! - The engine is asked only for what the field will take, as it learns before it answers. A word typed on to letters it
 //!   does not know (the end of a dropped one) is not a word to learn or to correct.
@@ -258,12 +258,8 @@ fn meet(a: &[u16], b: &[u16], end: bool) -> bool {
 struct Look {
     /// What the proxy showed before it.
     from: Context,
-    /// The code units the cursor was sent back over.
-    by: usize,
     /// [Editing::written]: how much of the text before the cursor may not be there.
     ours: usize,
-    /// The app told the text as it was before the move, or none.
-    stood: bool,
     /// It told the cursor elsewhere than the move puts it: perhaps its late answer to an edit before.
     other: Option<Context>,
     /// Till when to wait for more.
@@ -274,7 +270,7 @@ impl Look {
     /// The length of the character the cursor went back over, the app telling [seen] after: the one sent over, or
     /// whatever stands there before the same text; None where it shows the cursor anywhere else.
     fn over(&self, seen: &Context) -> Option<usize> {
-        let sent = &self.from.before[self.from.before.len() - self.by..];
+        let sent = &self.from.before[self.from.before.len() - 1..];
         let after = &seen.after;
         let first = String::from_utf16_lossy(after).graphemes(true).next().map_or(0, |g| g.encode_utf16().count());
         let on = |n: &usize| *n > 0 && after.get(*n..).is_some_and(|rest| meet(rest, &self.from.after, false));
@@ -485,14 +481,15 @@ impl Editing {
         (self.look, self.found, self.unanswered, self.written) = (None, None, 0, 0);
     }
 
-    /// The move that makes the app tell what it has around the cursor, [seen] being what the proxy shows: back over the
-    /// last character. What the app tells then goes to [Editing::looked].
+    /// The move that makes the app tell what it has around the cursor, [seen] being what the proxy shows: back by one, over
+    /// its last character. What the app tells then goes to [Editing::looked].
     pub fn look(&mut self, seen: &Context) -> Vec<Write> {
-        let before = String::from_utf16_lossy(&seen.before);
-        let Some(n) = before.graphemes(true).next_back().map(|g| g.encode_utf16().count()) else { return Vec::new() };
+        if seen.before.is_empty() {
+            return Vec::new();
+        }
         let until = (self.session.clock)() + LOOK_MS;
-        self.look = Some(Look { from: seen.clone(), by: n, ours: self.written, stood: false, other: None, until });
-        vec![Write::Move(-(n as i32))]
+        self.look = Some(Look { from: seen.clone(), ours: self.written, other: None, until });
+        vec![Write::Move(-1)]
     }
 
     /// How long the look still waits for news, in ms.
@@ -506,9 +503,8 @@ impl Editing {
     pub fn looked(&mut self, told: Option<&Context>) -> Option<Vec<Write>> {
         let Some(mut look) = self.look.take() else { return Some(Vec::new()) };
         let now = (self.session.clock)();
-        // as before the move: a web page tells that first, an app that puts the cursor back nothing else
-        look.stood |= told.is_some_and(|t| *t == look.from || *t == Context::default());
-        // nor is it an edit before told late: but at the start of a text the cursor cannot go back, and that is an answer
+        // as before the move is no answer: a web page tells that first, an app that puts the cursor back nothing else. Nor is
+        // an edit before told late: but at the start of a text the cursor cannot go back, and that is an answer
         let late = |t: &Context| !t.before.is_empty() && t.after == look.from.after && self.passed.contains(t);
         let told = told.filter(|t| **t != look.from && !late(t));
         if let Some(t) = told.filter(|t| look.over(t).is_none()) {
@@ -531,12 +527,12 @@ impl Editing {
         let Some(seen) = told else {
             // it may still come: the moves are made in turn
             let mut seen = look.from.clone();
-            let passed = seen.before.split_off(seen.before.len() - look.by);
+            let passed = seen.before.split_off(seen.before.len() - 1);
             seen.after.splice(0..0, passed);
             self.forget();
-            let writes = self.stepped(seen, look.by);
+            let writes = self.stepped(seen);
             self.found = Some(false);
-            self.unanswered = if look.stood { self.unanswered + 1 } else { 0 };
+            self.unanswered += 1;
             return Some(writes);
         };
         let over = look.over(seen);
@@ -554,7 +550,7 @@ impl Editing {
             self.forget();
         }
         self.showed = true;
-        let writes = over.map_or(Vec::new(), |n| self.stepped(seen.clone(), n));
+        let writes = over.map_or(Vec::new(), |_| self.stepped(seen.clone()));
         self.unsure_until = (self.session.clock)();
         self.found = Some(found);
         Some(writes)
@@ -565,22 +561,23 @@ impl Editing {
         self.found == Some(true)
     }
 
-    /// The look's move back to where the cursor was, from [seen].
-    fn stepped(&mut self, seen: Context, by: usize) -> Vec<Write> {
+    /// The look's move back to where the cursor was, from [seen]: by one again, which undoes the one before whatever it
+    /// went over. A web page counts characters, an emoji being one; other fields count its UTF-16 units.
+    fn stepped(&mut self, seen: Context) -> Vec<Write> {
         self.pass_from(seen, Last::Text);
-        vec![Write::Move(by as i32)]
+        vec![Write::Move(1)]
     }
 
-    /// Whether the [units] before the cursor, or English's word being typed (None), are to be looked for before they are
-    /// deleted for the user's asking: the app has not told of them.
-    pub fn unsure(&mut self, units_asked: Option<usize>, seen: &Context) -> bool {
-        units_asked != Some(0)
-            && (units_asked.is_some() || !self.word.is_empty())
-            && self.written > 0
-            && self.unanswered < 2
-            && self.found.is_none()
-            && seen.selected.is_empty()
-            && !seen.before.is_empty()
+    /// Whether the [units] before the cursor, or English's word being typed (None), are surely there to be deleted for the
+    /// user's asking: [Ready::Look] where the app has not told of them, [Ready::Reset] where it would not on a look either.
+    pub fn sure(&mut self, units: Option<usize>, seen: &Context) -> Ready {
+        match units {
+            Some(0) => Ready::Go,
+            None if self.word.is_empty() => Ready::Go,
+            _ if self.written == 0 || self.certain(seen) => Ready::Go,
+            _ if self.answers(seen) => Ready::Look,
+            _ => Ready::Reset,
+        }
     }
 
     /// Whether English's word becoming [typed] takes letters of it out of the field, other than ⌫ its last: the nine keys'
@@ -1070,7 +1067,7 @@ impl Editing {
     /// that stays where it is not what is just before the cursor. None: only after a look, then asked again.
     pub fn replace(&mut self, text: &str, replacing: &str, seen: &Context) -> Option<Vec<Write>> {
         let there = !replacing.is_empty() && seen.selected.is_empty() && seen.before.ends_with(&units(replacing));
-        if there && self.found.is_none() && self.unanswered < 2 {
+        if there && self.answers(seen) {
             return None;
         }
         let there = there && self.certain(seen);
@@ -1145,12 +1142,19 @@ impl Editing {
         self.found() && *seen == self.field()
     }
 
+    /// Whether a look at [seen] is worth its while. Not over an emoji or a joined letter, also one the
+    /// text after makes of it: a native field's cursor would stop inside, a page's go on past it.
+    fn answers(&self, seen: &Context) -> bool {
+        let alone = String::from_utf16_lossy(&seen.before).graphemes(true).next_back().is_some_and(|last| {
+            let on = last.to_owned() + &String::from_utf16_lossy(&seen.after);
+            on.graphemes(true).next().is_some_and(|g| g.encode_utf16().count() == 1)
+        });
+        self.found.is_none() && self.unanswered < 2 && seen.selected.is_empty() && alone
+    }
+
     /// Whether a look may find it: the field shows what was written, as far as the proxy knows.
     fn may_look(&mut self, seen: &Context) -> bool {
-        self.found.is_none()
-            && self.unanswered < 2
-            && seen.selected.is_empty()
-            && !seen.before.is_empty()
+        self.answers(seen)
             && ((self.heard && *seen == self.shown)
                 || *seen == self.field()
                 || self.claim.as_ref().is_some_and(|c| c.holds(seen)))

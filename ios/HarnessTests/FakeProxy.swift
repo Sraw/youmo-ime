@@ -22,6 +22,8 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
     var room: Int? {
         didSet { page = room.map { _ in (text, selection) } }
     }
+    /// An app that keeps the cursor where it is, telling nothing of a move asked for.
+    var holdsCursor = false
     /// What the page has, where it may be other than what the proxy shows.
     private var page: (text: String, selection: NSRange)?
 
@@ -149,8 +151,9 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
 
     func adjustTextPosition(byCharacterOffset offset: Int) {
         calls.append("move \(offset)")
+        if holdsCursor { return }
         let shown = (text, selection)
-        onPage { step(offset) }
+        onPage { stepOnPage(offset) }
         step(offset)
         guard page != nil else { return tell(.keyboardMove) }
         for old in [true, false] {
@@ -161,6 +164,15 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
                 self.controller?.textDidChange(nil)
             }
         }
+    }
+
+    /// A page's cursor goes by characters (an emoji is one), a native field's by UTF-16 units (testWebMoves).
+    private func stepOnPage(_ offset: Int) {
+        let all = text as NSString, end = selection.location + selection.length
+        let on = offset > 0 ? all.substring(from: end) : all.substring(to: selection.location)
+        guard abs(offset) <= on.count else { return }
+        let units = (offset > 0 ? on.prefix(offset) : on.suffix(-offset)).utf16.count
+        step(offset > 0 ? units : -units)
     }
 
     private func step(_ offset: Int) {
@@ -209,6 +221,7 @@ final class FakeProxy: NSObject, UITextDocumentProxy {
         self.text = text
         selection = NSRange(location: text.utf16.count, length: 0)
         documentIdentifier = UUID()
+        (room, holdsCursor) = (nil, false)
     }
 
     /// What UIKit tells after [act], later on the main queue, as the table says.

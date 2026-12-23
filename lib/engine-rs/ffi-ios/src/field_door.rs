@@ -135,12 +135,18 @@ pub fn field_ready(
     wanted: bool,
 ) -> FieldReady {
     let (seen, key, picked) = (seen.context(), key.as_deref(), picked.as_deref());
-    match calm(Ready::Reset, |f| f.ask(&seen, &im, key, picked, composing, wanted)) {
-        Ready::Go => FieldReady::Go,
-        Ready::Look => FieldReady::Look,
-        Ready::Reset => FieldReady::Reset,
-        Ready::Not => FieldReady::Not,
-        Ready::Unseen(before) => FieldReady::Unseen { before },
+    calm(Ready::Reset, |f| f.ask(&seen, &im, key, picked, composing, wanted)).into()
+}
+
+impl From<Ready> for FieldReady {
+    fn from(ready: Ready) -> Self {
+        match ready {
+            Ready::Go => FieldReady::Go,
+            Ready::Look => FieldReady::Look,
+            Ready::Reset => FieldReady::Reset,
+            Ready::Not => FieldReady::Not,
+            Ready::Unseen(before) => FieldReady::Unseen { before },
+        }
     }
 }
 
@@ -164,10 +170,10 @@ pub fn field_look_ms() -> i64 {
     calm(0, |f| f.look_ms())
 }
 
-/// [Editing::unsure]: [units] before the cursor, or English's word (nil).
+/// [Editing::sure]: [units] before the cursor, or English's word (nil).
 #[uniffi::export]
-pub fn field_unsure(units: Option<u32>, seen: Around) -> bool {
-    calm(false, |f| f.unsure(units.map(|n| n as usize), &seen.context()))
+pub fn field_sure(units: Option<u32>, seen: Around) -> FieldReady {
+    calm(Ready::Reset, |f| f.sure(units.map(|n| n as usize), &seen.context())).into()
 }
 
 /// [Editing::rewrites]

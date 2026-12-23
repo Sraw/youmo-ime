@@ -240,9 +240,9 @@
 
 ### EN-61 [P0] iOS：输入框满了，改错和退格不删框里原来的字
 - **前提**：B0-英文，iOS，**单词提示** 开着；Safari 里打开一个有字数上限的网页框（`<input maxlength=12>`，再换 `<textarea maxlength=12>`），里面已有「older words 」，光标在最后；另一个框一样，没有上限。
-- **操作**：满的框里点 a d n 空格，再点 ⌫；没有上限的框里点 r e c i e v e 空格，再点 ⌫；**连按两下空格打出** 选「。」，满的框里连按两下空格；再点 t e h，按 🌐 换到拼音。
-- **预期**：满的框：打字、空格、连按空格、按 🌐 以后都还是「older words 」，点 ⌫ 只删最后一个字符（用户自己删的）；没有上限的框：空格后「older words receive 」，⌫ 后「older words recieve」。改的时候光标不闪、不跳。
-- **iOS**：`ios/tools/sim-test.sh` 的 testEnglishFullWebField（真的网页框，input 和 textarea，满的、只剩两个字的、由脚本截断的、没有上限的）、testEnglishFieldsOfTheAppsOwn（App 自己不收多余字的框、总把光标放回末尾的框）；`unit` 的 harness 测试 testFullPage、testPageWithRoom；规则本身：`lib/engine-rs/ffi-ios` 的 `editing` 测试。
+- **操作**：满的框里点 a d n 空格，再点 ⌫；没有上限的框里点 r e c i e v e 空格，再点 ⌫；**连按两下空格打出** 选「。」，满的框里连按两下空格；满的框换成以 😀 结尾的（`maxlength=8`，「older 😀」），点 a d n 空格，再点 ⌫；再点 t e h，按 🌐 换到拼音。
+- **预期**：满的框：打字、空格、连按空格、按 🌐 以后都还是「older words 」，点 ⌫ 只删最后一个字符（用户自己删的），以 😀 结尾的删的是整个 😀；没有上限的框：空格后「older words receive 」，⌫ 后「older words recieve」。改的时候光标不闪、不跳。
+- **iOS**：`ios/tools/sim-test.sh` 的 testEnglishFullWebField（真的网页框，input 和 textarea，满的、只剩两个字的、由脚本截断的、没有上限的）、testEnglishFieldsOfTheAppsOwn（App 自己不收多余字的框、总把光标放回末尾的框）；`unit` 的 harness 测试 testFullPage、testPageWithRoom、testPageEndingInAnEmoji、testAnAppThatHoldsTheCursor；规则本身：`lib/engine-rs/ffi-ios` 的 `editing` 测试。
 
 ### EN-60 [P0] 鸿蒙：改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
 - **前提**：鸿蒙，B0-英文。

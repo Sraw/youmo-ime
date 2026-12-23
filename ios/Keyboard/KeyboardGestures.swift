@@ -50,8 +50,7 @@ extension KeyboardViewController: GestureField {
         case .command("clear"): withWord { [weak self] in self?.gestures.command("clear") }
         case let .command(name): gestures.command(name)
         case let .method(im):
-            choose(im)
-            lettersForSwitch()
+            choose(im) { [weak self] in self?.lettersForSwitch() }
         case let .stroke(s): stroke(s)
         case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):

@@ -590,7 +590,8 @@ per line.
   remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
   there, and English's word, typed into the field letter by letter. The proxy shows what was written also where the app
   refused it (a full `<input maxlength>`), and an app says nothing of either, so nothing is deleted for the engine but after
-  a look (`FieldReady.look`, the controller's `look`): the cursor goes back a character, the app's textDidChange tells what
+  a look (`FieldReady.look`, the controller's `look`): the cursor goes back by one (a page counts
+  characters, other fields UTF-16 units, so never over an emoji the proxy shows), the app's textDidChange tells what
   is really there, and it goes on again with the correction, in one turn. Its rules are at the top of the file, held by the
   random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
   A panic in a door without `throws` traps in Swift and ends the keyboard, so every one the keyboard's Swift calls runs

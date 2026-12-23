@@ -317,6 +317,36 @@ final class FlowsUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(offered, [])
     }
 
+    /// A remembered address takes the place of the typed letters only where the app has them: not on a page that was full,
+    /// and where no look is answered the rest goes after them, nothing deleted.
+    // @Uat("EN-61")
+    func testARememberedAddressOverLettersNotSurelyThere() throws {
+        try launch(["-fieldCaps", "never"], methods: "keyboard-us,engine-pinyin")
+        func email(_ s: String, _ set: (FakeProxy) -> Void = { _ in }) {
+            h.otherField { $0.keyboardType = .emailAddress; $0.autocapitalizationType = .none; set($0) }
+            h.advance(1)
+            for c in s { app.buttons[c == "@" ? "key-@" : c == "." ? "key-period" : "key-\(c)"].tap() }
+            h.advance(1)
+        }
+        let whole = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'address-' AND label == 'li@x.cn'")).firstMatch
+        func take() {
+            whole.tap()
+            h.advance(0.5)
+        }
+        email("li@x.cn")
+        email("li")
+        take()
+        XCTAssertEqual(fieldText(), "li@x.cn")
+        email("li") { $0.room = 1 }
+        take()
+        XCTAssertEqual(fieldText(), "l")
+        email("li") { $0.holdsCursor = true }
+        take()
+        XCTAssertEqual(fieldText(), "li")
+        take()
+        XCTAssertEqual(fieldText(), "li@x.cn")
+    }
+
     // MARK: the panels
 
     /// The number pad keeps the nine keys' digits, ⌫, Return and 符 where they are.
