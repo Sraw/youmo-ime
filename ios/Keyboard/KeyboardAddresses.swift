@@ -1,9 +1,9 @@
 import UIKit
 
 /// 网址/邮箱后缀 (Android's AddressStrip): in an email or URL field the folded toolbar offers suffixes and addresses
-/// typed before; a field the user changed is learned as the next starts or the keyboard goes, not a password's nor a
-/// private one, nor with the habits off. The book is kept's file in the App Group's `addresses`, which the app's page
-/// forgets out of.
+/// typed before; a field the user changed is learned as the next starts, or as the keyboard goes till the same field is
+/// back, not a password's nor a private one, nor with the habits off. The book is kept's file in the App Group's
+/// `addresses`, which the app's page forgets out of.
 final class KeyboardAddresses {
     // one for the process, as the learning of the field left goes on into the next
     private(set) static var strip = made()
@@ -19,14 +19,15 @@ final class KeyboardAddresses {
     weak var row: AddressRow?
     private var remembers: Bool { Shared.settings?.object(forKey: "address_remember") as? Bool ?? true }
 
-    /// A field starts, [name] telling it from others, [kind] the scene's (email, url or text).
-    func start(name: String, kind: String, around: Around, learns: Bool) {
+    /// A field starts, [name] telling it from others, [kind] the scene's (email, url or text). [again]: the one before, its
+    /// suggestions put away staying so.
+    func start(name: String, kind: String, around: Around, learns: Bool, again: Bool) {
         guard let strip = Self.strip else { return }
         let s = Shared.settings
         _ = strip.start(name: name, kind: kind, around: kind == "text" || !learns ? nil : around, learns: learns,
                         email: s?.string(forKey: "address_email_suffixes"), url: s?.string(forKey: "address_url_suffixes"),
                         remember: remembers)
-        offer(around, anew: true)
+        offer(around, anew: !again)
     }
 
     /// The field changed, or its cursor moved.
@@ -45,7 +46,8 @@ final class KeyboardAddresses {
         row?.offer(offers, anew: anew)
     }
 
-    /// The app may go without another word: the field learned as it is, till [resume].
+    /// The keyboard goes, or the app may without another word: the field learned as it is, till [resume] or the same field's
+    /// start.
     func pause() { _ = Self.strip?.pause(remember: remembers) }
 
     /// The same field goes on: learned as it is left.
@@ -53,12 +55,6 @@ final class KeyboardAddresses {
 
     /// The field turned secret.
     func unlearn() { _ = Self.strip?.unlearn() }
-
-    /// The keyboard goes: the field as left learned.
-    func end() {
-        row?.offer([])
-        _ = Self.strip?.end(remember: remembers)
-    }
 }
 
 extension KeyboardViewController {

@@ -194,23 +194,30 @@ fn plain(c: char, letters: &str) -> String {
 /// the nine keys' letters.
 #[uniffi::export]
 pub fn letter_keys(kind: String, scheme: String, multi_tap: String, nine_letters: String) -> Option<Arc<LetterKeys>> {
-    let keys = LetterKeys::of(layout_named(&kind)?, scheme_name(&scheme), &multi_tap, None)?;
-    lock(&keys.0).set_nine_letters(&NineKeyLetters::parse(&nine_letters));
-    Some(keys)
+    crate::panics::calm(
+        || None,
+        || {
+            let keys = LetterKeys::of(layout_named(&kind)?, scheme_name(&scheme), &multi_tap, None)?;
+            lock(&keys.0).set_nine_letters(&NineKeyLetters::parse(&nine_letters));
+            Some(keys)
+        },
+    )
 }
 
 /// The keyboards [im] may be typed on, by the settings' names, for 选键盘. [scheme]: the stored `ShuangpinProfile`.
 #[uniffi::export]
 pub fn board_choices(im: String, scheme: String) -> Vec<String> {
-    let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
-    im_keyboards::choices(&im, scheme_name(&scheme)).iter().filter_map(name).collect()
+    crate::panics::calm(Vec::new, || {
+        let name = |k: &ImKeyboard| KEYBOARDS.iter().find(|(_, of)| of == k).map(|(n, _)| n.to_string());
+        im_keyboards::choices(&im, scheme_name(&scheme)).iter().filter_map(name).collect()
+    })
 }
 
 /// Whether English's nine keys guess the word: [english_typing] `t9_english_typing`, [suggests] the engine's
 /// `EnglishSuggest`, and the field.
 #[uniffi::export]
 pub fn nine_spells(english_typing: String, suggests: bool, password: bool, address: bool) -> bool {
-    spells_words(english_typing != "MultiTap", suggests, password || address)
+    crate::panics::calm(|| false, || spells_words(english_typing != "MultiTap", suggests, password || address))
 }
 
 #[cfg(test)]

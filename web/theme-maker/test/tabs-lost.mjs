@@ -32,9 +32,9 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     await a.until(`!!${button}`, label);
     return button;
   };
-  /** [button] pressed, its file picked: `p.png`, read in [ms]. */
-  const give = (input, ms, button) => a.js(`(async () => {
-    const f = new File([${png(600, 400)}], 'p.png', { type: 'image/png' });
+  /** [button] pressed, its file picked: `p.png` or [file], read in [ms]. */
+  const give = (input, ms, button, file = `new File([${png(600, 400)}], 'p.png', { type: 'image/png' })`) => a.js(`(async () => {
+    const f = ${file};
     const read = File.prototype.arrayBuffer;
     File.prototype.arrayBuffer = async function () { await new Promise((r) => setTimeout(r, ${ms})); return read.call(this); };
     const i = document.getElementById('${input}');
@@ -245,6 +245,12 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     await a.tab(LAYOUT);
     check((await a.draft(THEME)).files.length === 1, 'a tab pressed while a picked file is read: waited for, in the draft');
     await a.tab(THEME);
+    // 0.1 s of silence, 8 kHz, 8 bits
+    const wav = `new File([new Uint8Array([82, 73, 70, 70, 68, 3, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 32, 3, 0, 0, ...Array(800).fill(128)])], 'q.wav')`;
+    await give('any-input', 800, await buttonOf('sounds', '^选多个文件…$'), wav);
+    await a.tab(LAYOUT);
+    check((await a.draft(THEME)).files.includes('sound-q.wav'), 'and while several picked at once are read: ' + (await a.draft(THEME)).files);
+    await a.tab(THEME);
     await give('image-input', 0, await buttonOf('background', '选图片…'));
     await a.until(`/<cut/.test(document.getElementById('source').value)`, 'the picture');
     // the whole picture, its sides changed by the turn
@@ -256,6 +262,22 @@ export async function lost({ b, a, check, second, front, first, STORE, URLS }) {
     await a.tab(THEME);
     const turned = await cuts();
     check(turned !== was, 'and while 转 90° turns the picture: ' + was + ' → ' + turned);
+    // the button stays over a picture of another format, whose file has another name
+    const kept = await buttonOf('background', '转 90°');
+    // the button that puts hard letters right comes and goes, and the tab is drawn whole with it
+    const read = `document.querySelector('#tab-background .legible.good')`;
+    await a.until(`${read} || document.querySelector('#tab-background .legible.bad')`, 'the letters measured');
+    await a.js(`document.querySelector('#tab-background .legible.bad button')?.click()`);
+    await a.until(`!!${read}`, 'the letters readable');
+    await a.js(`window.__turn = ${kept}`);
+    const jpg = `new File([await (async () => { const c = new OffscreenCanvas(600, 400); const g = c.getContext('2d'); g.fillStyle = '#2050a0'; g.fillRect(0, 0, 600, 400); return c.convertToBlob({ type: 'image/jpeg' }); })()], 'q.jpg', { type: 'image/jpeg' })`;
+    await give('image-input', 0, `[...document.querySelectorAll('#tab-background button')].find((x) => x.textContent === '换一张图片…')`, jpg);
+    await a.until(`/<picture [^>]*picture\\.jpg/.test(document.getElementById('source').value)`, 'the other picture');
+    const flat = await cuts();
+    const same = await a.js(`window.__turn.isConnected`);
+    await a.js(`window.__turn.click()`);
+    for (let i = 0; i < 60 && (await cuts()) === flat; i++) await wait(100);
+    check(same && await cuts() !== flat, 'the same 转 90° turns the picture of another format put in its place: ' + flat + ' → ' + await cuts());
   });
 
   await part('a file not picked', async () => {

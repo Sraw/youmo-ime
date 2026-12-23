@@ -10,6 +10,7 @@ import { nearestEdge } from './CodeEdges';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
+import { PAST_END, ReadPlace, readPlaces } from './ReadPlaces';
 import { IconData, css } from './scene/ScenePainter';
 import { TouchGuide } from './Speech';
 import { Shown, Typing } from './Typing';
@@ -21,7 +22,6 @@ const NOTICE_PAD = 6;
 const NOTICE_FONT = 14;
 const NOTICE_MARGIN = 16;
 const CODE_PADDING = 8;
-const PAST_END = 48;
 const MARK_OPACITY = 0.4;
 const MAGNIFIER_FONT = 26;
 const MAGNIFIER_PADDING = 12;
@@ -53,6 +53,8 @@ export struct OverApp {
   @Param inset: number = 0;
   // a syllable of the row tapped, sent in the keys' turn
   @Param picked: (key: string) => void = () => {};
+  // the toolbar stands over the embedded row too
+  @Param filled: boolean = false;
   @Local shown: Shown = Typing.shown;
   @Local room: PanelRoom = PANEL_ROOM;
   @Local bar: CandidateState = CANDIDATES;
@@ -296,13 +298,15 @@ export struct OverApp {
   syllableMark() {
     if (this.shown.syllableListed >= 0 && 2 * this.shown.syllableListed + 1 < this.shown.codeSyllables.length) {
       Stack() {
-        Text('')
-          .position({ x: this.readBox(this.shown.syllableListed)[0], y: 0 })
-          .width(this.readBox(this.shown.syllableListed)[1])
-          .height('100%')
-          .backgroundColor(css(this.colors['genericActiveBackground'] ?? 0))
-          .opacity(MARK_OPACITY)
-          .id('code-syllable-mark')
+        ForEach([this.readBox(this.shown.syllableListed, this.cutNow())], (box: number[]) => {
+          Text('')
+            .position({ x: box[0], y: 0 })
+            .width(box[1])
+            .height('100%')
+            .backgroundColor(css(this.colors['genericActiveBackground'] ?? 0))
+            .opacity(MARK_OPACITY)
+            .id('code-syllable-mark')
+        }, (box: number[]) => box.join())
       }.width('100%').height('100%').hitTestBehavior(HitTestMode.None).accessibilityLevel('no-hide-descendants')
     }
   }
@@ -312,35 +316,55 @@ export struct OverApp {
   syllablesRead() {
     if (TouchGuide.on() && this.editable()) {
       Stack() {
-        ForEach(this.shown.codeSyllables.filter((_v: number, k: number) => k % 2 === 0), (first: number, i: number) => {
+        ForEach(this.readPlaces(), (p: ReadPlace) => {
           Text('')
-            .position({ x: this.readBox(i)[0], y: 0 })
-            .width(this.readBox(i)[1])
+            .position({ x: p.left, y: 0 })
+            .width(p.wide)
             .height('100%')
-            .accessibilityText(`${this.shown.preedit.substring(first, this.shown.codeSyllables[2 * i + 1] + 1)}，第 ${i + 1} 个音节，共 ${this.shown.codeSyllables.length / 2} 个`)
-            .accessibilitySelected(i === this.shown.syllableListed)
-            .onClick(() => this.tapSyllable(i))
-            .id(`code-syllable-read-${i}`)
-        }, (_first: number, i: number) => `${this.shown.code}:${this.shown.syllableListed}:${this.grown}:${i}`)
-        Text('')
-          .position({ x: Math.max(0, this.codeWidth - PAST_END), y: 0 })
-          .width(this.grown ? PAST_END : 0)
-          .height('100%')
-          .accessibilityText('整句')
-          .onClick(() => {
-            this.touched = true;
-            Typing.codeCursorTo(this.codePoints());
-          })
-          .id('code-end-read')
+            .accessibilityText(p.said)
+            .accessibilitySelected(p.syllable >= 0 && p.syllable === this.shown.syllableListed)
+            .onClick(() => {
+              if (p.syllable < 0) {
+                this.toEnd();
+              } else {
+                this.tapSyllable(p.syllable);
+              }
+            })
+            .id(p.syllable < 0 ? 'code-end-read' : `code-syllable-read-${p.syllable}`)
+        }, (p: ReadPlace) => `${this.shown.code}:${this.shown.syllableListed}:${p.left}:${p.wide}:${p.said}`)
       }.width('100%').height('100%')
     }
   }
 
-  // vp: where a syllable is drawn in the row, and how wide
-  private readBox(i: number): number[] {
+  private readPlaces(): ReadPlace[] {
+    const text = this.code();
+    const all = this.codeWide(text);
+    const cut = this.cutOff(all);
+    const lastMiddle = this.syllables().length === 0 ? undefined :
+      CODE_PADDING + (this.codeWide(Array.from(text).slice(0, -1).join('')) + all) / 2 - cut;
+    const at = this.shown.codeSyllables;
+    const boxes: number[][] = [];
+    const said: string[] = [];
+    for (let i = 0; 2 * i + 1 < at.length; i++) {
+      boxes.push(this.readBox(i, cut));
+      said.push(this.shown.preedit.substring(at[2 * i], at[2 * i + 1] + 1));
+    }
+    return readPlaces(boxes, said, this.codeWidth, this.grown, lastMiddle);
+  }
+
+  private toEnd(): void {
+    this.touched = true;
+    Typing.codeCursorTo(this.codePoints());
+  }
+
+  private cutNow(): number {
+    return this.cutOff(this.codeWide(this.code()));
+  }
+
+  // vp: where a syllable is drawn in the row, and how wide; [cut]: what is cut off the code's start
+  private readBox(i: number, cut: number): number[] {
     const text = this.code();
     const at = this.drawnAt(i);
-    const cut = this.cutOff(this.codeWide(text));
     const left = Math.max(0, CODE_PADDING + this.codeWide(text.substring(0, at[0])) - cut);
     const right = CODE_PADDING + this.codeWide(text.substring(0, at[1] + 1)) - cut;
     return [left, Math.max(1, right - left)];
@@ -495,23 +519,23 @@ export struct OverApp {
     Text(this.shown.said).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontColor(css(this.colors['popupText'] ?? 0)).maxLines(this.noticeRoom().lines)
       .textOverflow({ overflow: TextOverflow.Ellipsis }).flexShrink(1)
       .padding({ left: 16, right: 12, top: NOTICE_PAD, bottom: NOTICE_PAD }).id('said')
+      .constraintSize({ minHeight: `${this.noticeRoom().least}px` })
+      // on the words, not the notice: there it took 撤销's tap too, and what that was to undo was gone
+      .onClick(() => Typing.noticeTapped())
   }
 
   @Builder
   choice() {
     // as high as the notice, its words in the middle: the region takes the notice's touches over and under them too
     Row() {
+      // the button's edge: a tap on it is the button's
+      Column().width(1).height(20).backgroundColor(css(this.colors['divider'] ?? 0)).margin({ right: 12 })
       Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
-    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48, minHeight: `${this.noticeRoom().least}px` })
-    .padding({ left: 12, right: 16 }).flexShrink(0)
+    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 49, minHeight: `${this.noticeRoom().least}px` })
+    .padding({ right: 16 }).flexShrink(0)
     .accessibilityGroup(true).accessibilityText(this.shown.act).onClick(() => Typing.undoAct()).id('undo-act')
-  }
-
-  @Builder
-  line() {
-    Column().width(1).height(20).backgroundColor(css(this.colors['divider'] ?? 0))
   }
 
   build() {
@@ -525,6 +549,7 @@ export struct OverApp {
         .height(this.rowHeight())
         .backgroundColor(css(this.colors['background'] ?? 0))
         .position({ x: 0, y: this.rowTop() })
+        .visibility(this.filled ? Visibility.Hidden : Visibility.Visible)
         .onAreaChange(() => this.regions())
       } else if (this.code().length > 0 || this.syllables().length > 0) {
         Row() {
@@ -553,7 +578,6 @@ export struct OverApp {
           Row() {
             this.words()
             if (this.shown.undoable) {
-              this.line()
               this.choice()
             }
           }

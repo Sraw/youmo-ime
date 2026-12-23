@@ -39,6 +39,8 @@ final class CandidateBar: UIView {
         notices.accessibilityElementsHidden = alone
         content.isUserInteractionEnabled = v == nil
         content.accessibilityElementsHidden = alone
+        rowFilled = alone
+        v?.setNeedsLayout()
         guard v !== covering else { return }
         covering?.removeFromSuperview()
         covering = v
@@ -87,7 +89,7 @@ final class CandidateBar: UIView {
     private let expandKey = UIButton(type: .system)
     var status: String? {
         didSet {
-            if isEmpty { preedit.text = status }
+            if isEmpty { showStatus() }
             if status != oldValue { changed?() }
         }
     }
@@ -127,6 +129,7 @@ final class CandidateBar: UIView {
     var codeTapped: ((UInt32) -> Void)?
     /// A tap within the code, its syllable listed too.
     var syllableTapped: ((UInt32) -> Void)?
+    var noticeTapped: (() -> Void)?
     /// The code row grown for editing, or back.
     var codeGrown: ((Bool) -> Void)?
     /// A step of the cursor under a finger held on the code.
@@ -142,13 +145,45 @@ final class CandidateBar: UIView {
     private lazy var preeditHeight = codeLine.heightAnchor.constraint(equalToConstant: 15)
     /// 候选字号, 候选词注音 and 首选词加底色.
     var style = SizeStyle() {
-        didSet { if style != oldValue { show(shown) } }
+        didSet {
+            guard style != oldValue else { return }
+            show(shown)
+            covering?.setNeedsLayout()
+        }
     }
     /// The candidates' line, without the code row.
     var lineHeight: CGFloat = 40
     /// The code row's height over the candidates.
     var codeHeight: CGFloat = 15 {
-        didSet { preeditHeight.constant = codeHeight }
+        didSet {
+            preeditHeight.constant = codeHeight
+            placeEnds()
+            covering?.setNeedsLayout()
+        }
+    }
+    /// What covers the bar stands over the code row too, in the middle of both.
+    var rowFilled = false {
+        didSet {
+            guard rowFilled != oldValue else { return }
+            placeEnds()
+            levelMoved?()
+        }
+    }
+    /// [level] is another.
+    var levelMoved: (() -> Void)?
+    /// [level]'s height as the keyboard is placed, known before the bar is laid out; 0 until then.
+    var rowHeight: CGFloat = 0 {
+        didSet { if rowHeight != oldValue { rowChanged?() } }
+    }
+    var rowChanged: (() -> Void)?
+    /// A line's height in the middle of what the bar shows: the candidates' line, or moved up with what fills the code row.
+    var level: CGRect {
+        CGRect(x: 0, y: rowFilled ? codeHeight / 2 : codeHeight, width: bounds.width, height: max(0, bounds.height - codeHeight))
+    }
+    // the end keys in the middle of the line beside them, their touch the bar's whole height
+    private func placeEnds() {
+        expandKey.contentEdgeInsets.top = codeHeight
+        switchKey.contentEdgeInsets.top = rowFilled ? 0 : codeHeight
     }
     /// The first candidate's block, the theme's or 首选词加底色's.
     var block: FirstBlock? {
@@ -275,6 +310,7 @@ final class CandidateBar: UIView {
         notices.spacing = 12
         notices.alignment = .center
         notices.isHidden = true
+        notices.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(noticeTap)))
         for (v, width) in [(petLead, petLeadWidth), (petTrail, petTrailWidth)] {
             width.isActive = true
             v.isHidden = true
@@ -323,6 +359,7 @@ final class CandidateBar: UIView {
             list.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
             list.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
         ])
+        placeEnds()
         show(.empty)
     }
 
@@ -410,6 +447,11 @@ final class CandidateBar: UIView {
 
     private func toEnd() { codeTapped?(UInt32(shown.preedit.unicodeScalars.count)) }
 
+    // plain, it would take the look of the first letter shown before it: a listed syllable's
+    private func showStatus() {
+        preedit.attributedText = status.map { NSAttributedString(string: $0) }
+    }
+
     // the row's text, the syllable listed marked
     private func marked(_ s: Typing.Shown) -> NSAttributedString {
         let text = NSMutableAttributedString(string: s.aux + s.code)
@@ -473,6 +515,13 @@ final class CandidateBar: UIView {
         let aux = shown.aux.utf16.count
         return codeTapAt(offset: UInt32(edge(at: x)), cursor: Int32(shown.cursor < 0 ? -1 : aux + shown.cursor),
                          aux: UInt32(aux), preedit: shown.preedit)
+    }
+
+    @objc private func noticeTap() { tapNotice() }
+
+    /// A tap on a notice that offers nothing puts it away, as Android's.
+    func tapNotice() {
+        if notice?.taps.isEmpty == true { noticeTapped?() }
     }
 
     @objc private func codeTap(_ g: UITapGestureRecognizer) { tapCode(atX: g.location(in: preedit).x) }
@@ -569,8 +618,9 @@ final class CandidateBar: UIView {
 
     func show(_ s: Typing.Shown) {
         shown = s
-        isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
-        if isEmpty { preedit.text = status } else { preedit.attributedText = marked(s) }
+        // Unicode input waiting for its code has the hint alone
+        isEmpty = s.preedit.isEmpty && s.candidates.isEmpty && s.aux.isEmpty
+        if isEmpty { showStatus() } else { preedit.attributedText = marked(s) }
         syllables.show(holdsSyllables && !s.preedit.isEmpty ? s.syllables : [], id: s.syllablesId, said: s.syllablesSaid)
         spaceEnd()
         grow(codeRowEnlarged(was: grown, touched: touched || holding, empty: s.preedit.isEmpty, cursor: Int32(s.cursor)))

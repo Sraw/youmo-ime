@@ -9,7 +9,8 @@ harmony,ios	ST-29 ST-119 ST-196 ST-199	没有开发者页、日志和本机处�
 harmony,ios	TB-03	系统不让输入法叫应用撤销、重做
 harmony,ios	KB-53 TB-90	没有接系统的自动填充
 harmony,ios	ST-203	加密的搜狗皮肤导入不了（不导入的提示见 ST-406）
-harmony,ios	PR-08 TB-83	剪贴板没有「敏感」标记
+harmony,ios	PR-07 PR-54	认不出无痕的框
+harmony,ios	PR-08 TB-83 TB-401	剪贴板没有「敏感」标记
 harmony,ios	LS-58 LS-59	横屏时键盘不铺到刘海下面：窗口由系统摆
 harmony,ios	VO-37 VO-90	麦克风只在 App 里问，键盘不打开请求页（iPhone 没有语音）
 harmony,ios	VO-41 VO-42 VO-43 VO-44 VO-45 VO-46 VO-47 VO-48 VO-49 VO-50 VO-51 VO-52 VO-53 VO-58 VO-59 VO-67 WD-58 WD-59	没有「改错后问要不要记住」
@@ -33,12 +34,18 @@ ios	KB-38 KB-113 ST-17 ST-20	没有「长按空格」和「显示语言切换键
 ios	PAN-17 PAN-32	电话框由系统换成它自己的键盘
 ios	TB-09 TB-09a TB-40 TB-52	剪贴板不自动记录，栏上也不提示刚复制的
 ios	TB-13	复制的链接照原样存（没放跟踪参数的规则）
-ios	SET-17 ST-60 ST-61	文字包在 App 里，不用先导入
+ios	SET-01	没有引导；设置首页的「开始使用」见 SET-32
+harmony,ios	SET-17 ST-61	文字包在 App 里，不用先导入
 ios	ST-209	主题的背景图不显示
 ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
+harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
 ios	EN-12	没有英文词库页
-harmony	PR-07 PR-54	认不出无痕的框
 harmony	WD-21 WD-30	「你的词」还不能排序、多选
+ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
+android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
+android,ios	SET-42 SET-43	鸿蒙自己的用例
+android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony	ST-372 WD-49	还不能从文件管理直接用幽默打开文件
-android	SET-23 SET-23b SET-28 SP-108	鸿蒙、iPhone 自己的用例（脚本里没写 platforms=）
-android,harmony,ios	ST-56 ST-76 ST-80 ST-81 ST-92 ST-93 ST-116 ST-131 ST-189 ST-190 ST-212 ST-215 ST-224 ST-247 ST-252 ST-262 ST-263 ST-343 ST-390 ST-410 ST-480 ST-481 ST-482 ST-483 ST-484 ST-485 ST-486 ST-487 ST-488 ST-532	网页（主题制作、键盘布局）的，不是键盘 App 的
+android	SET-23 SET-23b SET-28 SP-108 WD-84	鸿蒙、iPhone 自己的用例（脚本里没写 platforms=）
+android,harmony,ios	ST-56 ST-76 ST-80 ST-81 ST-92 ST-93 ST-116 ST-131 ST-189 ST-190 ST-212 ST-215 ST-224 ST-247 ST-252 ST-262 ST-263 ST-343 ST-390 ST-410 ST-480 ST-481 ST-482 ST-483 ST-484 ST-485 ST-486 ST-487 ST-488 ST-532 ST-560	网页（主题制作、键盘布局）的，不是键盘 App 的
+harmony,ios	KB-380	不涉及：键的滑动在共用的 Rust 里一次做好，没有安卓「用到才做键」的路子

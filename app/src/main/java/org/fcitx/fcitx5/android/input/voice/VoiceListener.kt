@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsFunResult
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHint
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsLoaded
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsMessage
+import org.fcitx.fcitx5.android.engine.rs.ffi.RsTaken
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsTier
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
@@ -53,8 +54,11 @@ class VoiceListener(
         fun interrupted()
     }
 
-    /** What to do as the field goes, and what of the talk it would have typed but may not. */
-    class Leave(val ops: List<RsVoiceOp>, val untyped: String? = null)
+    /**
+     * What to do as the field goes, and what of the talk it would have typed but may not. [late]: not known yet, the run
+     * busy; it comes as the Compose and Commit applied after the talk ended.
+     */
+    class Leave(val ops: List<RsVoiceOp>, val untyped: String? = null, val late: Boolean = false)
 
     // the run's pushes and what they answer for the main thread, taken together so [leave] sees all answered before it
     private val pushLock = ReentrantLock()
@@ -63,6 +67,17 @@ class VoiceListener(
 
     // under [uiLock] with [ui]: what leaving would type after the ops in it, for a leave that cannot wait for the run
     private var leaving: String? = null
+
+    // under [uiLock]: what the app did with the text, the run not told yet, and the Shows since dropped undone for it
+    private val takes = ArrayDeque<RsTaken>()
+    private var unseen = 0
+    private val unseenTyped = StringBuilder()
+
+    /** The talk's Commit was answered before the run heard that the app took what composed: it holds that too. Main thread. */
+    @Volatile
+    var overtaken = false
+        private set
+
     private val tasks = ConcurrentLinkedQueue<() -> Unit>()
     private val draining = AtomicBoolean()
 
@@ -86,32 +101,100 @@ class VoiceListener(
     fun push(event: RsVoiceEvent) = serial { pushNow(event) }
 
     /**
+     * The app did [how] with what composes. Left or gone, what was answered before the run hears of it is not done: it
+     * would put the old text back, or count as text the field was left with. Main thread.
+     */
+    fun taken(how: RsTaken) {
+        synchronized(uiLock) {
+            takes += how
+            val waiting = ui.toList()
+            ui.clear()
+            ui.addAll(seen(waiting))
+        }
+        serial { pushNow(::nextTaken) }
+    }
+
+    // under [uiLock]
+    private fun seen(ops: List<RsVoiceOp>): List<RsVoiceOp> {
+        if (takes.none { it != RsTaken.AWAY }) return ops
+        val seen = mutableListOf<RsVoiceOp>()
+        for (op in ops) {
+            when (op) {
+                is RsVoiceOp.Show -> unseen++
+                is RsVoiceOp.Compose -> unseenTyped.append(op.typed)
+                is RsVoiceOp.Commit -> seen += overtaken(op.text)
+                is RsVoiceOp.Stop -> {
+                    // with no Commit of its own where a cough was all that followed what is typed as said
+                    if (unseenTyped.isNotEmpty()) seen += overtaken("")
+                    seen += op
+                }
+                else -> seen += op
+            }
+        }
+        return seen
+    }
+
+    // under [uiLock]; the talk's end, the run giving nothing out again: what was dropped goes with [text], once
+    private fun overtaken(text: String): RsVoiceOp.Commit {
+        overtaken = true
+        return RsVoiceOp.Commit(unseenTyped.toString() + text).also { unseenTyped.setLength(0) }
+    }
+
+    // under [pushLock], so a [leave] finds it either waiting or told; null: a leave told it
+    private fun nextTaken(): RsVoiceEvent? = synchronized(uiLock) {
+        val how = takes.removeFirstOrNull() ?: return null
+        if (how != RsTaken.AWAY) unseenTyped.setLength(0)
+        RsVoiceEvent.Taken(how, if (how == RsTaken.AWAY) 0 else unseen.also { unseen = 0 })
+    }
+
+    /**
      * The field is being left, its connection about to go: the run told now, on this thread, and what it answers
      * (with what was answered before it and not yet shown) handed back to do at once. When a push under way holds the
      * run too long (asking the engine), what was answered so far is handed back with a Commit of what leaving would
      * have typed after it; the run is told later, and what it answers then comes after the talk ended. [field]: the one
-     * now, told first: another one already, or a password, gets none of it, and what would have been typed is [Leave.untyped].
+     * now, told first: another one already, or a password, gets none of it, and what would have been typed is [Leave.untyped],
+     * or comes [Leave.late].
      */
     fun leave(field: RsVoiceEvent.FieldInfo): Leave {
         val refused = !field.sameField || field.password
         if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
             Timber.w("voice leave: the run busy, told later")
-            val (before, kept) = synchronized(uiLock) { (ui.toList() to leaving).also { ui.clear() } }
+            val (before, kept) = synchronized(uiLock) {
+                val kept = when {
+                    takes.all { it == RsTaken.AWAY } -> leaving?.let { RsVoiceOp.Commit(it) }
+                    // settled and not shown: another field is handed them late, by the run
+                    !refused && unseenTyped.isNotEmpty() -> overtaken(leaving.orEmpty())
+                    // it may still hold what the app took
+                    else -> null
+                }
+                (ui.toList() to kept).also { ui.clear() }
+            }
+            // read before the run is told of the field, for which it has none
+            if (refused) serial(::untypedLate)
             push(field)
             push(RsVoiceEvent.Leaving)
-            return if (refused) Leave(before, kept) else Leave(before + listOfNotNull(kept?.let { RsVoiceOp.Commit(it) }))
+            return if (refused) Leave(before, late = true) else Leave(before + listOfNotNull(kept))
         }
         try {
             val before = synchronized(uiLock) { ui.toList().also { ui.clear() } }
             if (closed) return Leave(before)
+            val taken = buildList { while (true) addAll(pushed(nextTaken() ?: break)) }
             val untyped = if (refused) leavingNow() else null
-            val ops = pushed(field) + pushed(RsVoiceEvent.Leaving)
+            val ops = taken + pushed(field) + pushed(RsVoiceEvent.Leaving)
             // handed back to be done now: showUi, posted by pushed(), must not do them again
             synchronized(uiLock) { ui.clear() }
             serial { for (op in ops) runOp(op, ArrayDeque()) }
             return Leave(before + ops.filter(::forMain), untyped)
         } finally {
             pushLock.unlock()
+        }
+    }
+
+    private fun untypedLate() {
+        pushLock.withLock {
+            val untyped = (if (closed) null else leavingNow()) ?: return
+            synchronized(uiLock) { ui += RsVoiceOp.Commit(untyped) }
+            main.post(showUi)
         }
     }
 
@@ -177,11 +260,15 @@ class VoiceListener(
     }
 
     // as the reference executor (youmo-voice's tests/run.rs): every op of a push done, then the events they made, in order
-    private fun pushNow(first: RsVoiceEvent) {
-        val pending = ArrayDeque<RsVoiceEvent>().apply { add(first) }
-        while (pending.isNotEmpty()) {
-            val ops = pushLock.withLock { if (closed) null else pushed(pending.removeFirst()) } ?: return
+    private fun pushNow(first: RsVoiceEvent) = pushNow { first }
+
+    private fun pushNow(first: () -> RsVoiceEvent?) {
+        val pending = ArrayDeque<RsVoiceEvent>()
+        var next = first
+        while (true) {
+            val ops = pushLock.withLock { if (closed) null else next()?.let(::pushed) } ?: return
             for (op in ops) runOp(op, pending)
+            next = { pending.removeFirstOrNull() }
         }
     }
 
@@ -209,7 +296,7 @@ class VoiceListener(
         stats.pushed(event, System.nanoTime() - at)
         if (changed || shown.isNotEmpty()) {
             synchronized(uiLock) {
-                ui.addAll(shown)
+                ui.addAll(seen(shown))
                 if (changed) leaving = after
             }
             if (shown.isNotEmpty()) main.post(showUi)
@@ -224,9 +311,9 @@ class VoiceListener(
         null
     }
 
+    // one at a time: a [leave] or [taken] from within [Out.apply] finds the rest still here
     private val showUi = Runnable {
-        val ops = synchronized(uiLock) { ui.toList().also { ui.clear() } }
-        for (op in ops) out.apply(op)
+        while (true) out.apply(synchronized(uiLock) { ui.removeFirstOrNull() } ?: break)
     }
 
     private fun forMain(op: RsVoiceOp) = when (op) {

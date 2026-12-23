@@ -142,6 +142,16 @@ jobs:
         working-directory: ios/tools
         run: python3 -m unittest test_release
 
+      # the facts the group's bot answers from
+      - name: Run knowledge bundle tests
+        if: success() || failure()
+        run: python3 docs/kb/tools/test_kb.py
+
+      # what the HarmonyOS release's checks refuse
+      - name: Run HarmonyOS release tool tests
+        if: success() || failure()
+        run: python3 harmony/tools/test_release.py
+
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
         if: success() || failure()

@@ -264,6 +264,8 @@ minSdk is 29 and the tests ran at 35 alone till 0.5.1, which crashed on Android 
 (`ClassCastException`, no lint warning), and `Paint.getFontMetricsInt(CharSequence, ...)` is 33
 (`NoSuchMethodError`; lint's `NewApi`, now fatal). Never `.use {}` a framework type unless it is
 `Closeable` at 29; recycle a `TypedArray` by hand. The tests at SDK 29 (testing.md) catch both.
+When the keyboard's picture on the Android 10 emulator (`youmo29`) stands still, look for `dequeueBuffer failed` in
+logcat first: it is the system's hwui, and one key brings it back.
 
 ### A long commit does not fit the binder
 

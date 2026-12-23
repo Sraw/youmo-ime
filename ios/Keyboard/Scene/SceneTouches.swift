@@ -479,6 +479,16 @@ final class SceneTouches {
         view.shiftUsed()
     }
 
+    #if DEBUG
+    /// The list a held key shows, as drawn, and the one the finger is on; the tests' (it is a layer, no element).
+    var shownPopup: (labels: [String], picked: Int?)? {
+        popups.values.first.map { p in (p.labels, p.labels.indices.contains(Int(p.open.picked())) ? Int(p.open.picked()) : nil) }
+    }
+    /// The keys whose bubble is up.
+    var shownBubbles: Int { bubbles.count }
+    var trailShown: Bool { trail.superlayer != nil }
+    #endif
+
     // MARK: bubbles and popups, over the keys and the bar
 
     // PopupComponent.place: centred over the key, kept inside the keyboard, its foot on the key's

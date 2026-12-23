@@ -2,6 +2,7 @@
 //! offers): Swift's `KeyClock.now`, so a test's virtual clock moves them as it moves Swift's timers. Kept apart from
 //! the field, which `field_end` makes anew.
 
+use crate::panics::calm;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Instant;
 use youmo_board::forward_clock::ForwardClock;
@@ -32,7 +33,12 @@ static CLOCK: Mutex<Clock> =
 /// The clock Rust's windows read from now on, for the process.
 #[uniffi::export]
 pub fn key_clock(port: Arc<dyn KeyClockPort>) {
-    give(Some(port));
+    calm(
+        || {},
+        || {
+            give(Some(port));
+        },
+    )
 }
 
 fn give(port: Option<Arc<dyn KeyClockPort>>) {

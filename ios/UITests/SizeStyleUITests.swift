@@ -11,6 +11,7 @@ extension TypingUITests {
     }
 
     /// 键盘高度 taller and 紧凑, the side and bottom paddings: the keys where the settings put them.
+    // @Uat("ST-10", "ST-11", "ST-51")
     func testSizes() {
         launch()
         let plain = (q: frame("q"), space: frame("space"))
@@ -105,6 +106,7 @@ extension TypingUITests {
     }
 
     /// 单手模式 from ⋯: the keys at the right, moved left, the whole width again; typing goes on.
+    // @Uat("TB-20")
     func testOneHanded() {
         launch()
         let whole = frame("q")

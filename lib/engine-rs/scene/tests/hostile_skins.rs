@@ -4,7 +4,8 @@
 use std::rc::Rc;
 use youmo_scene::layout::check::Sources;
 use youmo_scene::parsed::Parsed;
-use youmo_scene::skin::files::{Entries, SkinPlatform};
+use youmo_scene::skin::files::{Entries, SkinFiles, SkinPlatform};
+use youmo_scene::skin::look::SkinFill;
 use youmo_scene::skin::pixels::{Pixels, PixelsImage, SkinImage};
 use youmo_scene::skin::rime_compose::{MAX_LEVELS, RimeCompose};
 use youmo_scene::skin::yaml::{self, Y};
@@ -53,6 +54,23 @@ fn pictures_past_what_a_look_may_hold_are_refused_as_too_big() {
     let e = c.map(|c| c.theme_xml).expect_err("refused");
     assert_eq!(e.reason, Reason::UnpackedTooBig, "{e:?}");
     assert!(converter::convert(&pictures(600), &Sized, "p.trime.yaml").is_ok(), "real ones are no larger");
+}
+
+#[test]
+fn a_nine_patch_many_keys_share_is_cut_and_counted_once() {
+    let w = (limits::MAX_IMAGE_PIXELS as f64).sqrt() as i32;
+    let entries: Entries =
+        ["a", "b", "c"].iter().map(|n| (format!("{n}.9.png"), format!("PIC {w}x{w}").into_bytes())).collect();
+    let files = SkinFiles::new(&entries, &Sized);
+    let pixels = |n: &str| match files.nine(Some(n)) {
+        Some(SkinFill::Image(i)) => Some(i.pixels.clone()),
+        _ => None,
+    };
+    let a = pixels("a.9.png").unwrap();
+    assert_eq!(a.width, w - 2);
+    assert!((0..20).all(|_| Rc::ptr_eq(&a, &pixels("a.9.png").unwrap())));
+    assert!(pixels("b.9.png").is_some() && !files.too_big());
+    assert!(pixels("c.9.png").is_none() && files.too_big(), "a third is past what a look may hold");
 }
 
 fn levels(v: &Y) -> usize {

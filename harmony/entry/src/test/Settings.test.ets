@@ -58,6 +58,8 @@ export class Process implements PrefsFiles, DataFiles {
   unreadableData: string[] = [];
   unwritableData: string[] = [];
   dataFound: boolean = true;
+  // what the data directory was looked for with
+  found: (boolean | undefined)[] = [];
   // before the first unlock: no file is there or can be made, and preferences read empty
   locked: boolean = false;
   // a flush at once, not when the test says
@@ -125,6 +127,7 @@ export class Process implements PrefsFiles, DataFiles {
   }
 
   find(grouped: boolean | undefined): Promise<void> {
+    this.found.push(grouped);
     return Promise.resolve();
   }
 
@@ -681,6 +684,47 @@ export default function settingsTest() {
       const spelt = new Process(disk);
       spelt.groupFails = '15501002';
       expect(new SettingsStore(spelt, Writer.APP, spelt, unseen()).shared).assertFalse();
+    });
+
+    it('no_group_told_where_there_is_one_hides_and_scatters_nothing', 0, async (done: Function) => {
+      const group = 'group.1516753898738609155';
+      // [why the group is known to be there, the build always has it, the keyboard's note of files read before]
+      const rows: [string, boolean, string][] = [
+        ['a release', true, ''],
+        ['a debug build that read its files once', false, `["${group}/settings"]`]
+      ];
+      const wrong: string[] = [];
+      for (const r of rows) {
+        const holds = (what: string, is: boolean) => {
+          if (!is) {
+            wrong.push(`${r[0]}: ${what}`);
+          }
+        };
+        const disk = new Disk();
+        disk.files.set(`${group}/settings`, new Map<string, preferences.ValueType>([['written', true], [FUZZY, '["L_N"]']]));
+        const side = new Process(disk);
+        side.groupFails = 15501002;
+        const own = new Process(new Disk());
+        if (r[2].length > 0) {
+          own.write('settings-seen.json', r[2]);
+        }
+        const ime = new SettingsStore(side, Writer.KEYBOARD, side, new SeenFiles(own), r[1]);
+        holds('told as not shared', !ime.shared && ime.astray);
+        holds('the defaults are not taken for the settings', !ime.read().appOk);
+        await ime.migrate();
+        holds('no other directory is taken', side.found.length === 0);
+        let refused = false;
+        await ime.put(HANDWRITING_OPEN, true).catch(() => {
+          refused = true;
+        });
+        holds('nothing is written elsewhere', refused);
+        side.groupFails = 0;
+        await ime.migrate();
+        holds('the group is found once it is back', side.found.join() === 'true' && ime.shared && !ime.astray);
+        holds('and its settings', ime.read().fuzzy.join() === 'L_N');
+      }
+      expect(wrong.join('\n')).assertEqual('');
+      done();
     });
 
     it('no_group_told_before_the_first_unlock_is_not_final', 0, () => {

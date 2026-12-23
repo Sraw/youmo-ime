@@ -515,6 +515,11 @@ impl SyllableGraph {
         self.chosen.iter().find(|c| c.from == from && c.to == to && c.word == NO_WORD).map(|c| &c.text[..])
     }
 
+    /// Whether a character is chosen anywhere in [from]..[to].
+    pub fn over_chosen(&self, from: usize, to: usize) -> bool {
+        self.chosen.iter().any(|c| from < c.to && to > c.from)
+    }
+
     /// Whether [text], a character a syllable, has over [from]..[to] each character chosen where its syllable is.
     pub fn agrees(&self, from: usize, to: usize, text: &[u16]) -> bool {
         self.chosen.iter().filter(|c| from < c.to && to > c.from).all(|c| {

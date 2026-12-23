@@ -1,13 +1,14 @@
 #!/bin/sh
-# What must hold of a release's HAP, or of an .app and the HAPs in it: app.json5's version, a release build and no test's (none
-# of uat.py's pages, no pack or recording), its libraries stripped, and no path of this machine anywhere in it. Every miss is
+# What must hold of a release's HAP, of its text pack's HSP, or of an .app, which is one HAP and that HSP: app.json5's version, a
+# release build and no test's (none of uat.py's pages, no pack or recording in the HAP), its libraries stripped, the pack whole,
+# signed with the release key and of this build's version (pack-check.py), and no path of this machine anywhere in it. Every miss is
 # said, then exit 1. build-hap.sh runs it on a release, release.sh on the .app.
-# release-check.sh [--signed] <file.hap|file.app>...   --signed: an .app signed too, with a release profile of this bundle
+# release-check.sh [--signed] <file.hap|file.hsp|file.app>...   --signed: an .app signed too, with a release profile of this bundle
 # DEVECO as for build-hap.sh.
 set -e
 signed=
 if [ "${1:-}" = --signed ]; then signed=1; shift; fi
-[ $# -gt 0 ] || { echo "release-check.sh [--signed] <file.hap|file.app>..." >&2; exit 2; }
+[ $# -gt 0 ] || { echo "release-check.sh [--signed] <file.hap|file.hsp|file.app>..." >&2; exit 2; }
 here="$(cd "$(dirname "$0")" && pwd)"
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 want="$("$here/version.sh")"
@@ -24,6 +25,40 @@ paths() {
     miss "$2: $f names $HOME/ $(LC_ALL=C grep -aoF "$HOME/" "$1/$f" | wc -l | tr -d ' ') times"
   done <"$dir/naming"
 }
+# <what it is>: the package unpacked in $dir/hap is of this version, and a release
+release() {
+  said="$(python3 -c '
+import json, sys
+a = json.load(open(sys.argv[1]))["app"]
+print(a["versionName"], a["versionCode"], a["buildMode"], "debug" if a["debug"] else "")' "$dir/hap/module.json")"
+  [ "$said" = "$want release " ] || miss "$1: it is $said, not $want release"
+}
+hsp() {
+  rm -rf "$dir/hap"
+  unzip -q "$1" -d "$dir/hap"
+  release "$2"
+  module="$(python3 -c '
+import json, sys
+m = json.load(open(sys.argv[1]))["module"]
+print(m["name"], m["type"], m["deliveryWithInstall"])' "$dir/hap/module.json")"
+  [ "$module" = "textpack shared True" ] || miss "$2: it is $module, not the text pack installed with the app"
+  if [ -f "$dir/hap/resources/rawfile/text.youmopack" ]; then
+    # the app maps it where it lies in the package
+    stored="$(python3 -I -c '
+import sys, zipfile
+print(zipfile.ZipFile(sys.argv[1]).getinfo("resources/rawfile/text.youmopack").compress_type)' "$1")"
+    [ "$stored" = 0 ] || miss "$2: the text pack is compressed (method $stored): the app cannot map it"
+    if ! "$here/pack-check.py" "$dir/hap/resources/rawfile/text.youmopack" 2>"$dir/said"; then
+      # killed, it says nothing
+      [ -s "$dir/said" ] || echo "pack-check.py did not end" >"$dir/said"
+      while IFS= read -r m; do miss "$2: $m"; done <"$dir/said"
+    fi
+  else
+    miss "$2: no text pack in it"
+  fi
+  paths "$dir/hap" "$2"
+  echo "$2: $said, $(($(wc -c < "$1"))) bytes"
+}
 hap() {
   rm -rf "$dir/hap"
   unzip -q "$1" -d "$dir/hap"
@@ -32,13 +67,9 @@ hap() {
   for f in $pages; do
     ! grep -q 'pages/Uat' "$f" || miss "$2: $(basename "$f") lists uat.py's pages"
   done
-  said="$(python3 -c '
-import json, sys
-a = json.load(open(sys.argv[1]))["app"]
-print(a["versionName"], a["versionCode"], a["buildMode"], "debug" if a["debug"] else "")' "$dir/hap/module.json")"
-  [ "$said" = "$want release " ] || miss "$2: it is $said, not $want release"
+  release "$2"
   for f in text.youmopack voice/pack.youmopack voice/clip.wav; do
-    [ ! -e "$dir/hap/resources/rawfile/$f" ] || miss "$2: $f, a test's, is in it"
+    [ ! -e "$dir/hap/resources/rawfile/$f" ] || miss "$2: $f is in it"
   done
   for f in libyoumo_ohos.so libyoumo_voice.so libyoumo_ink.so; do
     [ -f "$dir/hap/libs/arm64-v8a/$f" ] || miss "$2: $f is not in it"
@@ -65,6 +96,13 @@ for file; do
         [ -f "$h" ] || { miss "$file: no HAP in it"; continue; }
         hap "$h" "$(basename "$file"): $(basename "$h")"
       done
+      packs=0
+      for h in "$dir"/app/*.hsp; do
+        [ -f "$h" ] || continue
+        packs=$((packs + 1))
+        hsp "$h" "$(basename "$file"): $(basename "$h")"
+      done
+      [ $packs = 1 ] || miss "$file: $packs HSPs in it, not the text pack's one"
       if [ -n "$signed" ]; then
         tool() { "$deveco/jbr/Contents/Home/bin/java" -jar "$deveco/sdk/default/openharmony/toolchains/lib/hap-sign-tool.jar" "$@" >"$dir/said" 2>&1; }
         if tool verify-app -inFile "$file" -outCertChain "$dir/chain.cer" -outProfile "$dir/profile.p7b" &&
@@ -78,6 +116,7 @@ print(p["type"], p["bundle-info"]["bundle-name"])' "$dir/profile.json")"
           miss "$file: no signature that verifies: $(tail -1 "$dir/said")"
         fi
       fi ;;
+    *.hsp) hsp "$file" "$(basename "$file")" ;;
     *) hap "$file" "$(basename "$file")" ;;
   esac
 done

@@ -34,10 +34,10 @@
 
 ### QU-06 [P1] 长按 123 进入 Unicode 输入，按名字找字符
 - **前提**：B0。
-- **操作**：长按 **123**；点 d e g r e e。
-- **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。
+- **操作**：长按 **123**；点 d e g r e e。清空，切到英文再做一遍。
+- **预期**：栏上显示"Unicode："，打字前候选区是空的；打完候选里有「°」。点它，框里是「°」。英文下也一样：打的字母只在栏上，点候选以前框里什么都没有。
 - **JVM**：`HostCasesUatTest.unicodeByName`（栏上「Unicode」，degree 候选有「°」，点它上屏）；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUnicode（长按 123，打 smile，点第一个候选上屏）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testUnicode（长按 123，打 smile，点第一个候选上屏）、`TypingHarnessTests.testClearOverUnicodeFromEnglish`（从英文长按 123：字母只在栏上，框里什么都没有）。
 
 ### QU-07 [P1] 十六进制编码
 - **前提**：B0，长按 **123** 进入 Unicode 输入。
@@ -197,8 +197,9 @@
 ### QU-32 [P0] Unicode 打开时不列剪贴板
 - **前提**：B0；在「长文本」框里复制「公园」（剪贴板里最新的一条是它）。
 - **操作**：打开输入测试台 `types` 页，分别点普通框 `text`、密码框 `pw_text`、无痕框 `no_learning`，每个框里长按 **123** 打开 Unicode 输入，看栏上和候选区，再点 ⌫ 退出。
-- **预期**：三种框里栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
+- **预期**：三种框里（鸿蒙的密码框、无痕框见下）栏上都是「Unicode：(输入编码或者描述来搜索 Unicode 字符)」，候选区是空的，看不到「公」「园」（0.7.2 安卓上会把剪贴板里的字逐个列出来，密码框、无痕框也列）。
 - **JVM**：Rust host 的 `search_opens_with_nothing_listed`、ffi 的 `unicode_input_opens_with_nothing_listed_then_finds_what_is_typed`、typist 的 `unicode_input_finds_a_character_by_its_code_where_there_is_the_data`（iOS、鸿蒙）；剪贴板这条线（`RsModuleInputs.clipboard`、`set_clipboard`、`KotlinHost` 的剪贴板监听）已整条删掉，没有东西能把剪贴板交给 Unicode；设备上照跑。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `PanelsHarness.unicodeOpenListsNothingOfTheClipboard`（普通框）。密码框由系统的键盘管，不经过幽默；无痕的框鸿蒙不告诉输入法，和普通框一样。
 
 ### QU-33 [P1] 从数字键盘、符号面板进快速输入：换到字母键盘打关键词
 - **前提**：同 QU-10（有 `gh`）；26 键用 B0，九键用 B0-九键，注音九键用 B0-注音九键；工具栏上勾上「快速输入」按钮。
@@ -229,3 +230,8 @@
 - **操作**：1. 进快速输入打 `#wz`，点 ⌄ 展开。2. 换五笔 98，打 `g`，点 ⌄ 展开往下翻。3. 打开快速输入的 **列表**，进快速输入，翻到第 17 条以后；长按一条，点 **编辑**；再长按一条自己的，点 **删除**，再 **撤销**。
 - **预期**：1. 展开后两条旁边仍写着「百度」「新浪」。2. 每个候选后面有还要打的编码，长的一整格不叠到旁边。3. 每一条上面都有注释或关键词；长按出菜单（上屏、复制、编辑、删除），和长按候选一样；**编辑** 打开 App 的快速输入页，已经填好这一条；删掉的能撤销（键盘上方「已删除」旁边的 **撤销**，3 秒）。
 - **自动**：小字按位置给见 Rust `quick_inputs_notes_are_told_past_the_bars_candidates`；菜单的删除和撤销见 `Boards.test.ets` 的 `quickInputsMenuDeletesAnEntryAndUndoesIt`；画出来的和编辑页在设备上看。
+
+### QU-320 [P0] 鸿蒙：导入旧 `.mb`，关键词里的中文转成注释，转不出关键词的列出待补
+- **前提**：鸿蒙，B0；「下载」里有 `.mb`：`#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`。
+- **操作**：**快速输入 → 导入** 选它；键盘上打开快速输入，什么都不打看候选；回页上点「待补关键词 (1)」，点那一条补 `dz`；键盘上快速输入打 dz。
+- **预期**：三条都在，关键词 `#wz`、注释「百度」「新浪」，另一条写「（没有关键词）」、注释「地址」；什么都不打时键盘上也列出它；补上后「待补关键词」没了，打 dz 第一个是「北京市海淀区」。

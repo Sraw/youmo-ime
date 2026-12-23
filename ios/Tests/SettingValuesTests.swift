@@ -54,6 +54,15 @@ final class SettingValuesTests: XCTestCase {
         }
     }
 
+    /// 工具栏占满编码行: off, and never greyed: whichever its height, the row is in the keyboard.
+    func testTheToolbarFillsWhicheverTheCodeRow() {
+        for row in ["Floating", "Embedded", "InField"] {
+            let r = settingRows(stored: ["code_row_style": .text(text: row)], facts: [])["toolbar_fills_code_row"]
+            XCTAssertEqual(r?.value, .bool(on: false), row)
+            XCTAssertEqual(r?.enabled, true, row)
+        }
+    }
+
     /// 编码行: the two heights alone; 输入框里, from an Android phone's backup, shown as the one drawn for it, kept as it is.
     func testTheCodeRowsTwoHeights() throws {
         let item = try XCTUnwrap(SettingTexts.look.flatMap(\.items).first { $0.id == "code_row_style" })

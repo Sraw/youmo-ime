@@ -7,7 +7,7 @@ const PROGRESS_MS = 200;
 
 // libyoumo_ohos's PackImport
 export interface PackRun {
-  run(fd: number, dir: string, free: number): Promise<PackImported>;
+  run(fd: number, dir: string, free: number, own: number): Promise<PackImported>;
   progress(): number;
   cancel(): void;
 }
@@ -31,8 +31,9 @@ export class PackImports {
     }
   }
 
-  // [file] is closed as soon as the import has its own descriptor; false while another runs
-  async start(run: PackRun, file: number, close: () => void, dir: string, free: number): Promise<boolean> {
+  // [file] is closed as soon as the import has its own descriptor; [own]: the version of the app's own pack, 0 for none;
+  // false while another runs
+  async start(run: PackRun, file: number, close: () => void, dir: string, free: number, own: number): Promise<boolean> {
     if (this.running) {
       PackImports.closed(close);
       return false;
@@ -47,7 +48,7 @@ export class PackImports {
     try {
       let importing: Promise<PackImported>;
       try {
-        importing = run.run(file, dir, free);
+        importing = run.run(file, dir, free, own);
       } finally {
         PackImports.closed(close);
       }
@@ -78,15 +79,15 @@ export class PackImports {
     }
   }
 
-  // false while an import runs, which would put a pack there again
-  delete(remove: () => void): boolean {
+  // [own] as [start]'s; false while an import runs, which would put a pack there again
+  delete(remove: () => void, own: number): boolean {
     if (this.running) {
       return false;
     }
     remove();
     this.packs++;
     // the keyboard has the old file open until its next field
-    this.said = '已删除文字包，空间过一会儿才腾出来';
+    this.said = own > 0 ? `已删除导入的文字包，用回自带的 v${own}；空间过一会儿才腾出来` : '已删除文字包，空间过一会儿才腾出来';
     return true;
   }
 }

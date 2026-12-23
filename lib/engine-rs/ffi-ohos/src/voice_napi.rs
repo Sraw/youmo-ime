@@ -574,7 +574,7 @@ impl VoicePreviewWatch {
         self.inner.echo(begin, end);
     }
 
-    /// away, gone, or empty for nothing.
+    /// away, left (as text, counted as typed), gone, or empty for nothing.
     #[napi(catch_unwind)]
     pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> String {
         match self.inner.moved(begin, end, empty) {
@@ -810,7 +810,7 @@ impl Voice {
 
     /// What became of what the talk composed: away (the cursor moved), left (kept as typed) or gone (sent, cleared).
     #[napi(catch_unwind)]
-    pub fn taken(&self, how: String) {
+    pub fn taken(&mut self, how: String) {
         let t = match how.as_str() {
             "away" => Taken::Away,
             "left" => Taken::Left,

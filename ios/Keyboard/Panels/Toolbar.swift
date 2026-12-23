@@ -53,6 +53,9 @@ final class Toolbar: UIView {
         }
     }
     var backed: () -> Void = {}
+    /// Where what it shows starts: under the code row, or at the bar's top while it fills that. The buttons' touch is all
+    /// the bar's height.
+    private var top: CGFloat = 0
     // arrows held repeat where pinned; on the toolbar they have the menu
     private var repeating: Set<String> = []
 
@@ -131,12 +134,18 @@ final class Toolbar: UIView {
         let cell = CGFloat(s.cell)
         if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
-        let all = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * (s.pinned.isEmpty ? 1 : 2)), height: bounds.height)
-        addresses.frame = covered ? all : CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
+        // shown only while the code row is empty (KeyboardPanels.barIdle)
+        let bar = superview as? CandidateBar
+        let fills = toolbarFills(on: bar?.style.toolbarFills ?? false, rowInKeyboard: true, rowEmpty: true, toolbarShown: !covered)
+        bar?.rowFilled = fills
+        top = fills ? 0 : bar?.codeHeight ?? 0
+        let high = max(0, bounds.height - top)
+        let all = CGRect(x: cell, y: top, width: max(0, bounds.width - cell * (s.pinned.isEmpty ? 1 : 2)), height: high)
+        addresses.frame = covered ? all : CGRect(x: cell * lead, y: top, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: high)
         // of the empty bar, where its buttons leave room
         addresses.folded = over == nil && (covered || !open && !even && s.addresses)
         over?.frame = all
-        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even)"
+        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high)"
         if let shown, shown == (bounds.width, state, stored, works, lit) { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, state, stored, works, lit)
@@ -170,12 +179,12 @@ final class Toolbar: UIView {
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
             v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
             if spots.isEmpty {
-                v.contentEdgeInsets = .zero
+                v.contentEdgeInsets = UIEdgeInsets(top: top, left: 0, bottom: 0, right: 0)
                 v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
             } else {
                 // the icon in its slot, the touch up to the middle of the gaps
                 let p = spots[i]
-                v.contentEdgeInsets = UIEdgeInsets(top: 0, left: p.at - p.from, bottom: 0, right: p.to - p.at - cell)
+                v.contentEdgeInsets = UIEdgeInsets(top: top, left: p.at - p.from, bottom: 0, right: p.to - p.at - cell)
                 v.frame = CGRect(x: p.from, y: 0, width: p.to - p.from, height: bounds.height)
             }
             if b.key == Self.back { v.accessibilityLabel = moreOnly ? "返回工具栏" : "展开工具栏" }
@@ -191,9 +200,8 @@ final class Toolbar: UIView {
         accessibilityElements = read
     }
 
-    /// The menu key's tap, there or taken off: the 工具栏 command's, ⋯'s panel where the toolbar has nothing else.
+    /// The menu key's tap, there or taken off: the 工具栏 command's.
     func menuTapped() {
-        if moreOnly { return tapped(Self.more) }
         if over != nil { return goBack() }
         fold.menuTapped()
         setNeedsLayout()
@@ -209,6 +217,13 @@ final class Toolbar: UIView {
         if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped() }
         setNeedsLayout()
     }
+
+    // the empty code row over the suggestions is theirs to tap too, as over the buttons
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        super.hitTest(bounds.contains(point) ? under(point) : point, with: event)
+    }
+
+    private func under(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: max(p.y, top)) }
 
     private lazy var swipe: UIPanGestureRecognizer = {
         let g = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
@@ -289,7 +304,7 @@ extension Toolbar: UIGestureRecognizerDelegate {
         guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
         let t = swipe.translation(in: self)
         guard over == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
-        return addresses.isHidden || !addresses.frame.contains(g.location(in: self))
+        return addresses.isHidden || !addresses.frame.contains(under(g.location(in: self)))
     }
 }
 

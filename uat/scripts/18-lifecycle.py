@@ -255,16 +255,25 @@ def testbed_in_field(d, page, rid):
     d.testbed(page)
     def there(s):
         # a field with no id (no_id_a) by its contentDescription, "<name>：…"
-        return next((x for x in s.app() if x.pkg == TESTBED and (x.rid == rid or x.desc.startswith(rid + "："))), None)
+        n = next((x for x in s.app() if x.pkg == TESTBED and (x.rid == rid or x.desc.startswith(rid + "："))), None)
+        # a field further down the page is listed behind the button 事件记录 or below it, where a tap misses it
+        log = next((x for x in s.app() if x.pkg == TESTBED and x.text.startswith("事件记录")), None)
+        return n if n and not (log and n.c[1] >= log.b[1]) else None
     d.wait(lambda s: any(x.pkg == TESTBED for x in s.app()), 15, what="the testbed")
-    for _ in range(12):   # further down the page: scrolled to
-        s = d.screen()
-        n = there(s)
-        if n or not d.scroll(s):
+    # the page is still laid out as the last keyboard goes, and a tap can miss the field: only one that has not taken
+    # the focus is looked for again, never a keyboard that did not come
+    for _ in range(3):
+        for _ in range(12):   # further down the page: scrolled to
+            s = d.screen()
+            n = there(s)
+            if n or not d.scroll(s):
+                break
+        if not n:
+            raise Blocked(f"测试台 {page} 页上找不到 {rid} 框")
+        d.tap(n.c, 1.5)
+        # a field with no state of its own (the web page's) is taken as tapped
+        if tb(d, rid).get("focused", True):
             break
-    if not n:
-        raise Blocked(f"测试台 {page} 页上找不到 {rid} 框")
-    d.tap(n.c, 1.5)
     d.page = None
     d.host = None
     d._keys = None
@@ -1025,3 +1034,112 @@ case("LC-60", platforms="harmony",
      "aThrowThatWentInIsNotOfferedAfterMoreIsTyped、aBoxSentByItsOwnButtonOffersNothing、"
      "twoPiecesTakenLateGoOneAtATime、aFieldThatCannotBeReadIsGivenNoCopies、"
      "aFieldHeldUpThatTakesItLateHasItOnce、whatIsKeptGoesWithItsFieldAndIsNoneInAPassword")(lambda d: None)
+
+
+def _hm_every_key(d):
+    """the keys as logged, waited for: none is a log being written, not a keyboard without keys"""
+    for _ in range(10):
+        if keys := d.every_key():
+            return keys
+        time.sleep(0.5)
+    raise Blocked("读不到按键的日志")
+
+
+def _hm_halves(keys):
+    """a split keyboard's three rows of letters: each half's, the letters' widest less narrowest, and whether the space
+    spans the gap between"""
+    rows = {}
+    for id, (l, t, r, b) in keys:
+        rows.setdefault(t, []).append((l, r, id))
+    top = [sorted(rows[t]) for t in sorted(rows)]
+    left, right, gaps = [], [], []
+    for row in top[:3]:
+        i = max(range(1, len(row)), key=lambda i: row[i][0] - row[i - 1][1])
+        gaps.append((row[i - 1][1], row[i][0]))
+        left.append([k for _, _, k in row[:i]])
+        right.append([k for _, _, k in row[i:]])
+    wide = [r - l for row in top[:3] for l, r, k in row if len(k) == 1]
+    space = next(((l, r) for row in top[3:] for l, r, k in row if k == "space"), None)
+    check(space, f"横屏的底排没有空格：{top[3:]}")
+    a, b = max(g[0] for g in gaps), min(g[1] for g in gaps)
+    check(b - a > max(wide) // 2, f"横屏的两半之间没有空白：{gaps}")
+    return [left, right, max(wide) - min(wide), space[0] < a and space[1] > b]
+
+
+@case("LC-80", base="B0", mutates="learn", platforms="harmony", needs="harmony:鸿蒙转屏（UAT 包）",
+      covers="LC-01 LS-01")
+def lc80(d):
+    d.type("nihao")
+    before = d.preedit(), d.cands()[:3], d.field_text()
+    try:
+        d.turn(True)
+        after = d.preedit(), d.cands()[:3], d.field_text()
+        d.shot("full", "打到一半转成横屏")
+        halves = _hm_halves(_hm_every_key(d))
+        d.type(" ")
+        d.expect_field("你好")
+    finally:
+        d.turn(False)
+    d.type("women ")
+    d.expect_field("你好我们")
+    # typing, Shift is 分词 in its place
+    halves[0][2] = [k if k != "apostrophe" else "shift" for k in halves[0][2]]
+    check(halves[0] == [["q", "w", "e", "r", "t"], ["a", "s", "d", "f", "g"], ["shift", "z", "x", "c", "v"]] and
+          halves[1] == [["y", "u", "i", "o", "p"], ["g", "h", "j", "k", "l"], ["v", "b", "n", "m", "backspace"]],
+          f"横屏的两半：{halves[:2]}")
+    check(halves[2] <= 2, f"横屏的字母键宽窄差 {halves[2]} px")
+    check(halves[3], "横屏的空格没横跨中间的空白")
+    check(before[2] == "" and after[2] == "", f"框里：转前「{before[2]}」、转后「{after[2]}」")
+    check(after[0].replace(" ", "") == "nihao" and after[1][:1] == before[1][:1], f"转屏前 {before[:2]}，转屏后 {after[:2]}")
+    return f"转屏后拼音「{after[0]}」、候选 {after[1]}，空格上屏"
+
+
+@case("LC-81", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙停掉键盘的进程",
+      covers="LC-11 LC-13")
+def lc81(d):
+    b = uat.HARMONY_BUNDLE
+
+    def killed():
+        """the app's and the keyboard's processes, as the system reclaims them; the keyboard at the field again"""
+        d.hdc.sh(f"aa force-stop {b}; ime -s {b}; aa start -a EntryAbility -b {b}")
+        time.sleep(2)
+        d._keys = None
+        d._come_up()
+    d.type("shi")
+    c = d.cands()
+    d.clear()
+    word = c[2]
+    for _ in range(3):
+        d.type("shi")
+        d.pick(word)
+        d.press("enter")
+    d.clear()
+    time.sleep(2)
+    killed()
+    d.type("shi")
+    learned = d.cands()[:3]
+    d.clear()
+    d.type("nihao ")
+    d.expect_field("你好")
+    d.clear()
+    if not d._node("bar-more"):
+        d._tap_node("bar-menu")
+    d._tap_node("bar-more")
+    d._await("more-trad_simp", "⋯ 的面板", 5)
+    x = [uat._middle(d._node(k)["bounds"]) for k in ("more-trad_simp", "more-punctuation")]
+    # within a second of the taps
+    d.hdc.sh("; ".join(f"uitest uiInput click {a} {o}" for a, o in x) + f"; aa force-stop {b}")
+    killed()
+    d.type("guojia ")
+    d.expect_field("國家")
+    d.type(",")
+    d.expect_field("國家,")
+    if not d._node("bar-more"):
+        d._tap_node("bar-menu")
+    d._tap_node("bar-more")
+    d._await("more-trad_simp", "⋯ 的面板", 5)
+    said = [(d._node(f"more-{k}") or {}).get("text", "") for k in ("trad_simp", "punctuation")]
+    d.shot("kb", "杀掉后 ⋯ 里还是繁体、英文标点")
+    check(learned.index(word) < c.index(word) if word in learned else False, f"学到的「{word}」没了：{c[:3]} → {learned}")
+    check("繁" in said[0] and "英文" in said[1], f"⋯ 里是 {said}")
+    return f"「{word}」学到的还在 {learned}；改的 {said} 马上杀掉也还在"

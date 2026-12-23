@@ -122,7 +122,7 @@ its learning still its own), and handwriting and the tables keep the text before
   kept, told by `Engines.voiceStretches` at its end, only where voice's text is followed (询问 on, the field not sensitive, 输入习惯 on; `VoiceAsking.asks`; the talks kept in memory only, 4000 characters at most, the oldest dropped, none kept with 输入习惯 off or in a field that does not learn, all forgotten when the window ends or learning is cleared); the clause after what is before it where none is found,
   as the polish wrote it otherwise) (`Words.takes`; so a
   word blocked, inside a longer word or across a common one's edge is not; a common word is). Where only
-  「总是换」 would (the word model does not take it there; `Takes.IF_ALWAYS`), or a word added already is
+  「总是换」 would (the word model does not take it there; `Takes.IfAlways`), or a word added already is
   corrected again where voice left it (whatever the model would say now), it asks 「以后总是把『公式』写成『攻势』？」 (`Ask.always`):
   taken, the word is added if not yet and marked (`UserLexicon.setVoiceAlways`), its 撤销 unmarks it and
   takes it off only if the ask added it (`Ask.added`); a word marked already is not asked about. A sentence's mark
@@ -340,6 +340,9 @@ its learning still its own), and handwriting and the tables keep the text before
    With none fixed the graph is the one of before, so nothing typed without a tap reads otherwise. Backspace takes a
    change back whole while nothing was typed since (`fix_log`); a key or a Backspace within a fixed syllable lets it go.
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
+   What it commits is recorded as corrected against what stood first before the first correction of the input, by
+   syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user
+   made of it. A syllable typed after that counts as it stands now.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads
@@ -639,7 +642,7 @@ short pieces a line, not every piece of it.
   a character alone in `lexicon/tones.tsv` sets its usual one, 谁 shéi); a word whose tones are not
   its characters' usual ones (爱好 ài hào, ~4,800 of them) has its own, kept by word id and reading.
   Later sources win: phrase-pinyin-data, then `tones.tsv`, then `misreadings.tsv`'s readings. Words of
-  the dictionary and phrase-pinyin-data go through `ToneRules`: a word no source lists takes the tones of
+  the dictionary and phrase-pinyin-data go through a rule (`PinyinBuilder.ruled`, `lib/engine-rs/dict/src/pinyin.rs`): a word no source lists takes the tones of
   the longest listed word it ends with and of the longest it begins with; where the two share a character the likelier
   split's by the word model (多少|年, 更改|为, 好|奇怪); a final 为 is wéi (but 因为, 正因为). Held out, 92.4% of
   phrase-pinyin-data's 26,688 words of three characters or more come out as listed, 91.2% by the ending alone. `tones.tsv` is curated and taken as
@@ -1043,7 +1046,7 @@ setting either: it reads the codes.
   never to move; the record filed under its `tag()` (the keys' letters, commas between;
   `NineKeyLetters.filedAs` reads one back, G14, G18 or a layout's own, never NINE_SP; a tag of G14's or G18's
   groups in another order is still read as one of its own, as 0.6.0 filed such a layout, its learning no longer typed on). Making,
-  comparing (`SceneGroups.letters`, `mismatch`, `leaningOf`) and filing are pure; `ofCode` reads a
+  comparing (`SceneGroups.letters`, `mismatch`, `leaning`) and filing are pure; `ofCode` reads a
   custom code as the keyboard `NineKeyLetters.inUse` last named (the session typing on it, T9b), none
   past its keys. Rows are where a tap falls, not the keyboard: with or without them it is equal. Pinyin reads them (`readsCode`), never text (`isCode`).
   A tap is `Keyboard.tapKey(code, x, y)`: `Keyboard.PLACES` (U+F1000 on, 30 × 17 × 9), decoded into
@@ -1285,7 +1288,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 
 - **Pattern.** The keys make a pattern of `Strokes.KEYS` letters, `*` (any stroke) and `'` (between characters; a
   second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
-  with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
+  with `*` unless edited so with the cursor (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
   in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
 - The cursor (`StrokeSession.cursor`, a place in the pattern; a shape is a key) moves by a tap on the code row, a slide on
   space and the arrows, as a table's: keys go in there, ⌫ takes the one before it, the candidates stay those of all the
@@ -1646,7 +1649,7 @@ place. Rules that keep old files and old users working:
   one re-spells every word of every existing file. Files record the count and a checksum of the
   syllables they were built with; `matches` accepts a file built before later ones were appended.
 - **Bump the kind's `VERSION`** (`PinyinData.VERSION`, `EnglishData.VERSION`, …) when its layout
-  changes, and make the reader refuse what it cannot read (`ensureFormat`, `DataFormatException`)
+  changes, and make the reader refuse what it cannot read (`DataFile.open` checks it)
   rather than misread it. A data file the app cannot load shows `engine_unloadable` to the user.
 - **The user's logs outlive the data.** The learning record writes words as text and spelt syllables, never
   ids; a record whose syllables this build does not know is skipped. `RecordFormat` records are
@@ -1689,7 +1692,9 @@ place. Rules that keep old files and old users working:
   a long press's menu and acts, the undo chip, U-93's switch (`Engines.useHabits`: sessions made
   as installed but for the blocks and the turned-on base dictionaries, a setting, not a habit:
   pinyin's `freshUser` keeps them, and tables offer their blocks plus those dictionaries' words,
-  `TableRegistry.dictionariesOnly`, never own, added or learned words; review F3412), U-88 清掉最近 and U-86 清空学到的, the lexicon page's lists.
+  `TableRegistry.dictionariesOnly`, never own, added or learned words; review F3412; a flip over what is typed or predicted waits
+  (`habits_due`): what is typed goes on in the old session and is not learned, predictions give way to the next key;
+  the sessions remade are told the field's text again at their first event (`owed`, `pay`, `KeyboardPair.owe`)), U-88 清掉最近 and U-86 清空学到的, the lexicon page's lists.
   A candidate's act goes as its long press always did, as the host's event, so the addon shows the
   list it leaves; what changes the list otherwise has the app send `Keyboard.AGAIN`, a private-use
   key the session answers by reading its input anew (`Session.reread`). `LearningControl` keeps
@@ -1714,7 +1719,8 @@ place. Rules that keep old files and old users working:
   (`LearningOps.undo`) whose rewrite of the record failed answers `Failed` too, saving no backup: the act on disk, the
   rewrite that drops it threw (the record took no rewrite, or the disk filled in it). An act whose records were never
   written (refused while storage was full, or the record not saving) is taken back in memory and answers `Done`, nothing
-  on disk to drop (`LearnLog.dropUnwritten`: the state made the file's again); of an act written in part, the rewrite
+  on disk to drop (`LearnLog.dropUnwritten`: the state made the file's again); an act's records are appended at once, all or none
+  (`LearnLog.write_all`), so an act written in part is one of several calls: the rewrite
   drops the part written. Both make the state the file's, so an act the file refused records of is taken back only
   while those are all that is unwritten (`LearnLog.unwritten` counts them, R25 F8066): with anything else in memory
   alone (learned before the act, as a word learned after storage filled and then deleted, or after it) the undo answers
@@ -1788,7 +1794,7 @@ it: `Counts` and `WordIndex` are flat arrays because a map of small entries show
 
 生僻字屏蔽 costs a key one bitmap lookup per arc (`HeldWords.has(id)`); the bitmap is built by a walk
 of every dictionary word's characters at the first need after the data or the choice changed
-(`UserLexicon.held`, counted by `heldMade`): 13–22 ms on the Mac's JVM (2026-11-14), not again while
+(`UserLexicon.held`): 13–22 ms on the Mac's JVM (2026-11-14), not again while
 neither changed. The page's copy of the grid (`Engines.rareGrid`, one `runOnReady`) took 10–13 ms there,
 sorting off the fcitx thread another 10–13 ms. Which 扩展 B characters something types (DECISIONS N2)
 is the pack's part, walked once an `Engines` (every dictionary word, every table, the parts: the pack's

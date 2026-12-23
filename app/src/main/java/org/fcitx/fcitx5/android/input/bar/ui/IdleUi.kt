@@ -78,6 +78,11 @@ class IdleUi(
     var currentState = Display.Empty
         private set
 
+    /** No suggestion nor the numbers in its place. */
+    val bare: Boolean get() = currentState == Display.Empty || currentState == Display.Toolbar
+
+    var onStateChanged: (() -> Unit)? = null
+
     private val translateDirection by lazy {
         if (ctx.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_LTR) 1f else -1f
     }
@@ -121,6 +126,7 @@ class IdleUi(
         currentState == Display.Calculation || currentState == Display.Addresses
 
     val menuButton = ToolButton(ctx, BarIcons.menu(menuOpen), theme, toolbar).apply {
+        backgroundMaxPx = ctx.dp(KawaiiBarComponent.heightDp(ctx))
         iconRotation = menuRotation(menuOpen)
         fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
     }
@@ -160,6 +166,7 @@ class IdleUi(
     private fun makeButton(button: ToolbarButton): ToolButton {
         val looks = ToolbarButtonLooks.of(button)
         val view = ToolButton(ctx, looks.icon, theme, toolbar).apply {
+            backgroundMaxPx = ctx.dp(KawaiiBarComponent.heightDp(ctx))
             contentDescription = ctx.getString(looks.label)
             fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
         }
@@ -224,10 +231,9 @@ class IdleUi(
         }
         // made and put on it as it is first opened
         toolbarShown = null
-        val size = ctx.dp(KawaiiBarComponent.heightDp(ctx))
         val buttonWidth = ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx))
-        layout.pinned.forEach { pinnedBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, size)) }
-        layout.left.forEach { leftBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, size)) }
+        layout.pinned.forEach { pinnedBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, LinearLayout.LayoutParams.MATCH_PARENT)) }
+        layout.left.forEach { leftBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, LinearLayout.LayoutParams.MATCH_PARENT)) }
         sizeCells()
     }
 
@@ -314,7 +320,7 @@ class IdleUi(
         (digits.parent as? ViewGroup)?.removeView(digits)
         toolbarShown = null
         digits.visibility = View.VISIBLE
-        if (on) leftBar.addView(digits, LinearLayout.LayoutParams(ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)), ctx.dp(KawaiiBarComponent.heightDp(ctx))))
+        if (on) leftBar.addView(digits, LinearLayout.LayoutParams(ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)), LinearLayout.LayoutParams.MATCH_PARENT))
     }
 
     // the right's first stands off the left's last by the two layouts' own ends
@@ -567,18 +573,17 @@ class IdleUi(
 
     private val idleBody = Body().apply {
         // at a small 候选字号 still 40 dp wide, a finger's target
-        val size = dp(KawaiiBarComponent.heightDp(ctx))
         val buttonWidth = dp(KawaiiBarComponent.buttonWidthDp(ctx))
-        add(menuButton, lParams(buttonWidth, size) {
+        add(menuButton, lParams(buttonWidth, matchParent) {
             startOfParent()
             centerVertically()
         })
         // never over the menu key, however many there are
-        add(leftBar, lParams(wrapContent, size) {
+        add(leftBar, lParams(wrapContent, matchParent) {
             after(menuButton)
             centerVertically()
         })
-        add(pinnedBar, lParams(wrapContent, size) {
+        add(pinnedBar, lParams(wrapContent, matchParent) {
             after(leftBar)
             endOfParent()
             horizontalBias = 1f
@@ -751,6 +756,7 @@ class IdleUi(
         layOutWork()
         updateMenuButtonContentDescription()
         updateMenuButtonIcon(instant = !fromUser)
+        onStateChanged?.invoke()
     }
 
     companion object {

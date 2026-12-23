@@ -27,8 +27,9 @@ export class FakeField implements Field {
 
   // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
-    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '') {
-    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability,
+    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '',
+    previews: boolean = false) {
+    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: previews, abilityName: ability,
       bundleName: app };
   }
 
@@ -81,11 +82,15 @@ export class FakeField implements Field {
     this.held.splice(0, pieces).forEach((t: string) => this.replace(t));
   }
 
-  // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync)
+  // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync). It
+  // counts code points, an emoji with its skin tone or variation selector as one (Rust's `deletion`)
   deleteForwardSync(length: number): void {
     this.calls.push(`deleteForward ${length}`);
     if (this.start === this.end) {
-      this.start = Math.max(0, this.start - length);
+      for (let i = 0; i < length && this.start > 0; i++) {
+        const last = /(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^])(?:\uD83C[\uDFFB-\uDFFF]|\uFE0F)?$/.exec(this.text.substring(0, this.start));
+        this.start -= last === null ? 1 : last[0].length;
+      }
     }
     this.replace('');
   }

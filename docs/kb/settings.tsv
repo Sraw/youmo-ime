@@ -213,6 +213,7 @@ SETTING	pref:code_row_style	编码行		外观 › 大小	拼音显示在哪|拼�
 VALUE	value:code_row_style=Embedded	嵌在键盘里		外观 › 大小 › 编码行	
 VALUE	value:code_row_style=Floating	浮在键盘上方		外观 › 大小 › 编码行	
 VALUE	value:code_row_style=InField	输入框里（实验性）		外观 › 大小 › 编码行	
+SETTING	pref:toolbar_fills_code_row	工具栏占满编码行	不打字时，工具栏用上编码行空着的地方，图标上下居中	外观 › 大小	图标偏低|工具栏居中
 SETTING	pref:candidate_text_size	候选字号		外观 › 大小	字太小|字体大小
 SETTING	pref:candidate_bar_count	候选栏最多显示几个词		外观 › 大小	候选个数|候选太多|候选数量
 VALUE	value:candidate_bar_count=Auto	自动		外观 › 大小 › 候选栏最多显示几个词	

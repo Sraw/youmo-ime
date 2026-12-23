@@ -267,12 +267,13 @@ fn halves() -> Files {
 fn the_rest_of_a_word_finished_after_it_was_put_in_stays_as_typed() {
     for (first, rest) in [("inform", "ation"), ("tax", "i"), ("don'", "teh"), ("don’", "teh")] {
         for by_backspace in [true, false] {
-            if by_backspace && !first.is_ascii() {
+            // a space after a word alone is deleted to go on with it
+            if by_backspace && !first.chars().all(|c| c.is_ascii_alphabetic()) {
                 continue;
             }
             run(&halves(), With::default(), |w| {
                 w.afresh(ENGLISH);
-                if by_backspace && first != "don'" {
+                if by_backspace {
                     w.keys(ENGLISH, &format!("{first} "));
                     assert!(!w.event(ENGLISH, event::BACKSPACE, 0).handled, "the app's space to delete");
                 } else {

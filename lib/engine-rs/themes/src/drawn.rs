@@ -78,10 +78,16 @@ pub fn to_draw(dir: &Path) -> io::Result<Option<ToDraw>> {
 // a style for `@dark …` is the dark version's alone, and takes the place of the same one without it
 fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
     const DARK: &str = "dark";
+    fn image(v: &Value) -> Option<&String> {
+        if let Value::OfFill(Fill::Image { file, .. }) = v { Some(file) } else { None }
+    }
+    // only what some style gives an image: a selector is copied for each value looked at
+    let drawn: HashSet<&String> =
+        theme.styles.iter().flat_map(|s| &s.values).filter(|(_, v)| image(v).is_some()).map(|(p, _)| p).collect();
     let all = || {
         theme.styles.iter().flat_map(|s| {
-            s.values.iter().flat_map(move |(p, v)| {
-                let file = if let Value::OfFill(Fill::Image { file, .. }) = v { Some(file) } else { None };
+            s.values.iter().filter(|(p, _)| drawn.contains(p)).flat_map(move |(p, v)| {
+                let file = image(v);
                 s.selectors.iter().map(move |x| {
                     let mut day = x.clone();
                     let night = day.scenes.remove(DARK);

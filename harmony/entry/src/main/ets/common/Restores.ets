@@ -17,7 +17,8 @@ import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
 import { INPUT_METHODS } from './InputMethods';
 import { LearningEngine } from './LearningEngine';
-import { APP_ASSETS, lookForPack, OpenPack, SystemPacks } from './Packs';
+import { APP_ASSETS, OpenPack } from './Packs';
+import { SystemPacks } from './SystemPacks';
 import { BuiltinTheme, clearToDo, SettingsStore, THEMES, Writer } from './Settings';
 import { anyLeft, committed, ENGINE_DIR, KEPT_DIR, listed, RESTORE_DIR, rootsOf, UNDO_DIR, CLIPBOARD_DIR } from './RestoreFiles';
 import { recoverAtStart, RestoreTurn, TurnDoors } from './RestoreTurn';
@@ -158,7 +159,7 @@ export class Restores {
       throw new Error(KEYBOARD_BUSY);
     }
     const resources = this.context.resourceManager;
-    const pack: OpenPack | undefined = lookForPack(new SystemPacks(this.store, resources)).pack;
+    const pack: OpenPack | undefined = new SystemPacks(this.store, this.context).toUse().pack;
     const lent: LentFile[] = [];
     try {
       if (pack === undefined) {

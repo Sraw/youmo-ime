@@ -58,7 +58,7 @@ rm -rf lib/fcitx5 lib/fcitx5-chinese-addons
 | 细节 | [harmony/README.md](harmony/README.md) | 脚本开头的说明，[specs/testing.md](specs/testing.md)，[specs/data-and-build.md](specs/data-and-build.md) |
 
 改了共用的部分，提交前用 `tools/check-platforms.sh` 看三个平台是不是都还能编译；这台机器编不了的会写明跳过。
-三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。
+三个平台的正式版都把安装包和对应的符号（读崩溃记录用）放进 `releases/<平台>-<版本>-<构建号>/`，这个目录不入库，请自己存好。安卓留的是不带资源包的 APK，原生库和文字版、语音版的一样；里面的 SHA256SUMS 不是那两个下载文件的。
 
 ### 数据
 
@@ -181,7 +181,7 @@ They also take some data Android's build makes: run `./gradlew :app:assembleDebu
 | More | [harmony/README.md](harmony/README.md) | the scripts' own headers, [specs/testing.md](specs/testing.md), [specs/data-and-build.md](specs/data-and-build.md) |
 
 After a change to what they share, `tools/check-platforms.sh` says whether all three still compile, and names what this machine cannot build.
-A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe.
+A release of any of the three puts the package and its symbols (what reads a crash report) in `releases/<platform>-<version>-<build>/`, which git ignores: keep it somewhere safe. Android's is the APK without packs: its libraries are those of the text and voice downloads, its SHA256SUMS is not of them.
 
 ### Data
 

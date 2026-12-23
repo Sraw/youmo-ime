@@ -15,7 +15,7 @@ final class PetView: UIView {
     private var looks: PetLooks?
     // the long press is the pet's own as made, and the lift's timer's: one changed makes the pet anew
     private var made: (theme: ObjectIdentifier, above: Bool, actions: String, spots: String, scale: CGFloat,
-                       longPressMs: Int64)?
+                       longPressMs: Int64, row: CGFloat)?
     private var fx = FxSettings()
     private var longPressMs: Int64 = 300
     private(set) var sheets: [String: CGImage] = [:]
@@ -36,8 +36,6 @@ final class PetView: UIView {
     private lazy var tick = UISelectionFeedbackGenerator()
     // a load for a pet since replaced is dropped
     private var loads = 0
-    // the bar's least height, before it is laid out
-    private static let barPt: CGFloat = 44
     // the harness waits for it as it settles
     static let queue = DispatchQueue(label: "youmo.pet", qos: .userInitiated)
 
@@ -59,6 +57,7 @@ final class PetView: UIView {
         marker.accessibilityLabel = "宠物"
         marker.accessibilityTraits = .image
         marker.isHidden = true
+        bar.levelMoved = { [weak self] in self?.setNeedsLayout() }
         marker.activate = { [weak self] in self?.perform("tap", plays: true) ?? false }
         addSubview(marker)
     }
@@ -82,9 +81,11 @@ final class PetView: UIView {
         self.fx = fx
         self.longPressMs = longPressMs
         let s = scale
-        let want = theme.map { (ObjectIdentifier($0), fx.petAbove, fx.petActions, fx.petSpots, s, longPressMs) }
+        // the candidates' row, as Android's: sized by the whole bar it would hang over the keys
+        guard let row = bar?.rowHeight, row > 0 else { return }
+        let want = theme.map { (ObjectIdentifier($0), fx.petAbove, fx.petActions, fx.petSpots, s, longPressMs, row) }
         if let m = made, let w = want, m.theme == w.0, m.above == w.1, m.actions == w.2, m.spots == w.3, m.scale == w.4,
-           m.longPressMs == w.5 {
+           m.longPressMs == w.5, m.row == w.6 {
             pet?.field(password: password, writes: false)
             motion()
             return
@@ -92,7 +93,7 @@ final class PetView: UIView {
         made = want
         drop()
         guard let theme, let pet = keyboardPet(theme: theme, ask: PetAsk(
-            above: fx.petAbove, barHeightDp: Double(max(bar?.bounds.height ?? 0, Self.barPt)), density: Double(s), lowMemory: Self.lowMemory,
+            above: fx.petAbove, barHeightDp: Double(row), density: Double(s), lowMemory: Self.lowMemory,
             actions: fx.petActions, spots: fx.petSpots, longPressMs: longPressMs,
             doubleMs: 300, slop: Float(10 * s))) else { return }
         self.pet = pet
@@ -232,8 +233,9 @@ final class PetView: UIView {
             PetRect(left: Int32((r.minX * s).rounded()), top: Int32((r.minY * s).rounded()),
                     right: Int32((r.maxX * s).rounded()), bottom: Int32((r.maxY * s).rounded()))
         }
-        let barFrame = bar.convert(bar.bounds, to: self)
+        let barFrame = bar.convert(bar.level, to: self)
         var words = bar.convert(bar.wordsFrame, to: self)
+        (words.origin.y, words.size.height) = (barFrame.minY, barFrame.height)
         if looks.barRoom > 0 { words.size.width -= CGFloat(looks.barRoom) / s }
         let landscape = (window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false
         let p = pet.place(keys: px(keys.convert(keys.bounds, to: self)), words: px(words), bar: px(barFrame),
@@ -472,6 +474,7 @@ extension KeyboardViewController {
         ])
         p.command = { [weak self, weak p] c in self?.turn.run(.key) { p?.own { self?.gesture(.command(c)) } } }
         pet = p
+        bar.rowChanged = { [weak self] in self?.showPet() }
     }
 
     /// The system warned of memory: the pet anew on the low budget, the first time.

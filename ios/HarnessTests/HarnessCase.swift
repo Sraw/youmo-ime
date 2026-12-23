@@ -20,6 +20,21 @@ class HarnessCase: XCTestCase {
         super.tearDown()
     }
 
+    /// [check] of each of [rows], those after a wrong one too; then one failure that names the wrong ones.
+    func eachRow<Row>(_ rows: [Row], _ name: (Row) -> String = { "\($0)" }, file: StaticString = #filePath, line: UInt = #line,
+                      _ check: (Row) throws -> Void) throws {
+        var wrong: [String] = []
+        continueAfterFailure = true
+        defer { continueAfterFailure = false }
+        for row in rows {
+            let before = testRun?.failureCount ?? 0
+            do { try check(row) } catch where !(error is XCTSkip) { XCTFail("\(name(row)): \(error)", file: file, line: line) }
+            if (testRun?.failureCount ?? 0) > before { wrong.append(name(row)) }
+        }
+        continueAfterFailure = false
+        XCTAssertEqual(wrong, [], "the rows that are wrong", file: file, line: line)
+    }
+
     /// A harness on a field of [kind] with [text], the keyboard not shown yet.
     func harness(_ kind: FieldNewsTable.Kind = .swiftui, text: String = "", pack: Bool = true) throws {
         h?.tearDown()

@@ -1990,10 +1990,11 @@ def command_tab(d, command):
             continue
         if tab:
             d.tap_text(tab, where="all", scroll=False, after=0.6)
-        for _ in range(2):
+        for scrolls in range(3):
+            if scrolls:
+                dialog_scroll(d)
             if d.screen().find(text=command, where="all"):
                 return
-            dialog_scroll(d)
     raise Blocked(f"命令的标签页里没有「{command}」")
 
 
@@ -3706,7 +3707,8 @@ case("ST-249", needs="manual:要宠物站在键盘上面的主题（先跑 MN-34
 case("ST-247", needs="manual:主题制作网页；在电脑浏览器上手工看宠物面板「站在键盘上面」的三行（存盘规则由 pet.test.mjs 查）")(lambda d: None)
 
 
-@case("ST-267", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页")
+@case("ST-267", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页",
+      covers="ST-05")
 def st267(d):
     with tempfile.TemporaryDirectory() as tmp:
         def pack(name, bad=None):
@@ -3813,6 +3815,15 @@ def st275(d):
     return f"列表到底，共 {len(set(seen))} 行字；拆字数据的许可全文打得开"
 
 
+def _in_disabled(node, id, off=False):
+    """whether the layout's node of id, or one it is in, is disabled"""
+    a = node.get("attributes", {})
+    off = off or a.get("enabled") == "false"
+    if a.get("id") == id:
+        return off
+    return any(_in_disabled(n, id, off) for n in node.get("children", []))
+
+
 def _harmony_setting(d, key):
     """the app's 设置 page scrolled to settings-<key>: its attributes and the texts of its row"""
     d._back_home()
@@ -3824,6 +3835,9 @@ def _harmony_setting(d, key):
     node = _layout_nodes(layout, f"settings-{key}").get(f"settings-{key}")
     if not node:
         raise Blocked(f"鸿蒙的设置页上没有 settings-{key}")
+    # a row greyed out is so as a whole: the switch in it still says it is enabled itself
+    if _in_disabled(layout, f"settings-{key}"):
+        node = dict(node, enabled="false")
     return node, " ".join(t for t in _layout_texts(layout) if t)
 
 
@@ -4906,8 +4920,9 @@ def st380(d):
     d._home()
     d._back_home()
     titles = _layout_texts(d.hdc.layout())
-    ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "open-settings")}
-    d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    ids = {i: d._node(i) for i in ("home-step-on", "home-step-current", "try-lines", "open-settings")}
+    importing = d._node("home-step-pack") is not None
+    d.shot("full", "首页：开始使用的两步（不带文字包的包是三步；做完的打勾）、试一试、资源包、右上角设置")
     d.fill("try-lines", "a long text that would run out of the card " * 3)
     layout = d.hdc.layout()
     box = lambda i: tuple(map(int, re.findall(r"-?\d+", d._node(i, layout)["bounds"])))
@@ -4918,19 +4933,25 @@ def st380(d):
     d._scroll_to("pack-state")
     ids["pack-state"] = d._node("pack-state")
     pack = ids["pack-state"]["text"] if ids["pack-state"] else ""
+    delete = d._node("pack-delete") is not None
     d._scroll_to("home-settings")
     ids["voice-pack-state"] = d._node("voice-pack-state")
     d.shot("full", "首页往下：资源包（文字包、语音包）和设置一行")
     missing = [i for i, n in ids.items() if not n]
     check(not missing, f"首页上没有 {missing}")
-    check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
-    check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
+    check("已经可以用了" in titles, "几步都做完了，标题不是「已经可以用了」")
+    # a build without its own pack has the import as its first step, and the imported one to delete
+    own = pack.startswith("随应用自带，v")
+    check(own or pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
+    check(importing != own, f"「{pack}」，「开始使用」里{'有' if importing else '没有'}导入文字包")
+    check(delete != own, f"「{pack}」，旁边{'有' if delete else '没有'}「删除」")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
     check(told[2] <= field[2] and told[3] <= field[1], f"「App 收到」{told} 超出卡片，输入框 {field}")
-    return f"三步都在、打了勾；{pack}"
+    return f"{2 if own else 3} 步都在、打了勾；{pack}"
 
 
-@case("ST-381", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的设置首页")
+@case("ST-381", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的设置首页",
+      covers="ST-01")
 def st381(d):
     d._home()
     d.settings_page(None)
@@ -5173,7 +5194,7 @@ def st392(d):
     d.hdc.sh(f"ime -s {HARMONY_SYSTEM_IME}")
     time.sleep(1.5)
     before = (_layout_texts(d.hdc.layout()), d._node("home-pick-keyboard") is not None)
-    d.shot("full", "换成系统输入法以后：第 3 步没打勾，有「换输入法」")
+    d.shot("full", "换成系统输入法以后：「选作当前输入法」没打勾，有「换输入法」")
     try:
         d._tap_node("home-pick-keyboard")
         time.sleep(1.5)
@@ -5192,12 +5213,12 @@ def st392(d):
         d._click(*_middle(name["bounds"]))
         time.sleep(2)
         after = (_layout_texts(d.hdc.layout()), d._node("home-pick-keyboard") is not None)
-        d.shot("full", "选了幽默：第 3 步打勾，标题「已经可以用了」")
+        d.shot("full", "选了幽默：「选作当前输入法」打勾，标题「已经可以用了」")
     finally:
         d.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
     check("开始使用" in before[0] and before[1], f"换走以后：标题 {'开始使用' in before[0]}，换输入法 {before[1]}")
     check("已经可以用了" in after[0] and not after[1], f"选了幽默以后：标题 {'已经可以用了' in after[0]}，换输入法还在 {after[1]}")
-    return "换走后第 3 步没勾；列表里选了幽默，不离开首页就打勾"
+    return "换走后「选作当前输入法」没勾；列表里选了幽默，不离开首页就打勾"
 
 
 @case("ST-391", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
@@ -5211,7 +5232,7 @@ def st391(d):
         time.sleep(2)
         d._back_home()
         button = d._node("home-system-settings") is not None
-        d.shot("full", "输入法关着：第 2 步没打勾，下面有「去系统设置」")
+        d.shot("full", "输入法关着：「在系统设置里打开幽默输入法」没打勾，下面有「去系统设置」")
         d._tap_node("home-system-settings")
         time.sleep(2.5)
         layout = d.hdc.layout()
@@ -5351,4 +5372,180 @@ case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme �
 case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
 case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
 case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)
+case("ST-561", needs="release:要 0.7.3 正式包和 uat-key-sounds.theme；发版时手动跑")(lambda d: None)
+case("ST-562", platforms="ios", needs="manual:iOS 恢复安卓上只拖了横屏底部边距的备份，看键盘底边")(lambda d: None)
+
+
 case("ST-560", needs="manual:制作网页的两个标签；手机、电脑浏览器各看一遍，规则由 tabs-smoke.mjs 查")(lambda d: None)
+case("ST-576", platforms="android,harmony",
+     needs="manual:照片背景和栏底色的接缝、换的时候闪不闪、宠物和长按菜单的位置，要人眼看")(lambda d: None)
+case("ST-574", platforms="ios", needs="iosunit:LooksHarnessTests 的 testTheToolbarFillsTheEmptyCodeRowWhereAsked")(lambda d: None)
+
+
+@case("ST-575", mutates=True, platforms="harmony", needs="harmony:画的键盘")
+def st575(d):
+    s05 = sys.modules["uat_05_toolbar"]
+
+    def box(node):
+        got = s05._bounds(d, node)
+        check(got, f"没有 {node}")
+        return got
+
+    s05._docked(d)
+    d.settings(code_row_style="Embedded", toolbar_fills_code_row=False)
+    row, off = box("preedit"), box("bar-menu")
+    check(off[1] >= row[3] - 2, f"关着时工具栏也占了编码行：编码行 {row}，按钮 {off}")
+    d.shot("kb", "关着")
+    d.settings(toolbar_fills_code_row=True)
+    on = box("bar-menu")
+    d.shot("kb", "开着，没打字")
+    check(abs(on[1] - row[1]) <= 2 and on[3] == off[3], f"工具栏没占满：编码行 {row}，关着 {off}，开着 {on}")
+    d._click((on[0] + on[2]) // 2, on[1] + 6)
+    time.sleep(1)
+    check(d._node("bar-clipboard"), "点图标上方那一截没展开工具栏")
+    d.type("nihao")
+    check("你好" in d.cands(), "打不出「你好」")
+    typed, words = box("preedit"), box("cand-0")
+    d.shot("kb", "开着，打字时")
+    check(typed == row, f"打字时编码行挪了：{row} → {typed}")
+    d.clear()
+    again = box("bar-menu")
+    check(all(abs(a - b) <= 2 for a, b in zip(again, on)), f"删光后没再占满：{on} → {again}")
+    d.type("nihao ")
+    d.expect_field("你好")
+    check(d.cands(), "「你好」后没有联想")
+    offered = box("cand-0")
+    d.shot("kb", "开着，联想")
+    check((offered[1], offered[3]) == (words[1], words[3]), f"联想不在候选那一行：{words} → {offered}")
+    d.clear()
+    tall = {}
+    try:
+        for fills in (True, False):
+            if not fills:
+                d.settings(toolbar_fills_code_row=False)
+            s05._style(d, "floating")
+            b = box("bar-menu")
+            tall[fills] = b[3] - b[1]
+            d.shot("kb", f"悬浮，{'开着' if fills else '关着'}")
+            s05._docked(d)
+            if fills:
+                back = box("bar-menu")
+                # read a px off on every side once in ten; not filled, it is the code row's height off
+                check(all(abs(a - b) <= 2 for a, b in zip(back, on)), f"放回底部后没再占满：{on} → {back}")
+    finally:
+        s05._docked(d)
+    check(tall[True] == tall[False], f"悬浮时开关还起作用：按钮高 关着 {tall[False]}，开着 {tall[True]}")
+    return f"按钮高 {off[3] - off[1]} → {on[3] - on[1]} px；悬浮时都是 {tall[True]} px"
+
+
+@case("ST-580", base="B0", mutates="learn", platforms="harmony", needs="harmony:鸿蒙浮着的编码行",
+      covers="ST-48")
+def st580(d):
+    box = lambda n: list(map(int, re.findall(r"-?\d+", n["bounds"])))
+    d.testbed("chat", "chat_clear")
+    idle = d._node("preedit")
+    d.type("nihao")
+    layout = d.hdc.layout()
+    strip, cand, field = (box(d._node(k, layout)) for k in ("preedit", "cand-0", "chat_clear"))
+    wide = box({"bounds": layout.get("attributes", {}).get("bounds")})[2]
+    d.shot("full", "拼音浮在键盘上方，盖在应用上")
+    # tapped once, the line grows to be tapped in; then between ni and hao
+    grown = strip
+    for at in (0.3, 0.28):
+        d._click(int(grown[0] + (grown[2] - grown[0]) * at), (grown[1] + grown[3]) // 2)
+        time.sleep(1)
+        grown = box(d._node("preedit"))
+    plain = lambda: d.preedit().replace(" ", "").replace("'", "")
+    put = plain()
+    d.press("backspace")
+    code = plain().replace("|", "")
+    d.testbed("chat", "chat_clear")
+    d.type("nihao ")
+    d.expect_field("你好")
+    after = d._node("preedit")
+    still = box(d._node("chat_clear"))
+    # the app has the touches where the strip was, and beside it while it shows
+    events = lambda kind: len([e for e in d.testbed_log() if e.get("event") == kind])
+    d._click((strip[0] + strip[2]) // 2, (strip[1] + strip[3]) // 2)
+    time.sleep(0.8)
+    # the page's third box is under it
+    reached = (d._node("chat_area") or {}).get("focused") == "true"
+    d._click(*_middle(d._node("chat_clear")["bounds"]))
+    time.sleep(0.8)
+    d.type("nihao")
+    shown = d._node("preedit")
+    d._click(*_middle(d._node("chat_send")["bounds"]))
+    time.sleep(0.8)
+    sent = events("send")
+    check(not (idle or {}).get("text"), f"没打字时有编码行：{idle}")
+    check(strip[3] <= cand[1] + 4 and strip[0] < wide * 0.1 and strip[2] < wide * 0.7, f"编码行 {strip} 没贴在候选栏 {cand} 左上角外面，屏宽 {wide}")
+    check(field == still, f"打字时应用跳动了：{field} → {still}")
+    check(put == "ni|hao", f"点 ni 和 hao 之间，编码行是「{put}」")
+    check(code == "nhao", f"光标在 ni 后面退格，编码行是「{code}」")
+    check(reached, "上屏后点编码行原来的位置，应用没收到")
+    check((shown or {}).get("text") and sent == 1, f"编码行在时点「发送」，记到 {sent} 次")
+    check(not (after or {}).get("text"), f"上屏后编码行还在：{after}")
+    return f"编码行 {strip}，候选栏上沿 {cand[1]}；点中间退格后「{code}」"
+
+
+@case("ST-581", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入法页",
+      covers="ST-107 SET-12")
+def st581(d):
+    def methods():
+        got = _layout_nodes(d.hdc.layout(), "method-")
+        rows = [(int(re.findall(r"-?\d+", a["bounds"])[1]), k[7:]) for k, a in got.items()
+                if not k.startswith(("method-add", "method-up-", "method-remove-"))]
+        return [k for _, k in sorted(rows)]
+
+    def offered():
+        """the methods to add with their names, down the list"""
+        found = {}
+        for _ in range(3):
+            got = _layout_nodes(d.hdc.layout(), "method-add-")
+            for k, a in sorted(got.items(), key=lambda i: int(re.findall(r"-?\d+", i[1]["bounds"])[1])):
+                found[k[11:]] = found.get(k[11:]) or a.get("text", "")
+            last = d._node(f"method-add-{list(found)[-1]}")
+            if not last:
+                break
+            x, y = _middle(last["bounds"])
+            d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - 500} 1500")
+            time.sleep(1)
+        return found
+    d.app_page("methods")
+    before = methods()
+    d._scroll_to("method-add")
+    d._tap_node("method-add")
+    adds = offered()
+    names = list(adds.values())
+    d.shot("full", "可添加的输入法")
+    d.app_page("methods")
+    d._scroll_to("method-add")
+    d._tap_node("method-add")
+    d._tap_node(f"method-add-{list(adds)[0]}")
+    after = methods()
+    d.settings_page("methods")
+    d._scroll_to("settings-t9-letters")
+    # what the section shows, by its place on the screen: a node may be anywhere in the dump
+    found, stack = [], [d.hdc.layout()]
+    while stack:
+        n = stack.pop()
+        stack.extend(n.get("children", []))
+        a = n.get("attributes", {})
+        if a.get("text") and a.get("bounds"):
+            found.append((int(re.findall(r"-?\d+", a["bounds"])[1]), a["text"]))
+    texts = [t for _, t in sorted(found)]
+    d.shot("full", "输入法 → 九键")
+    _swipes_page(d)
+    _swipes_tap(d, "swipes-tab-t9")
+    held = _swipes_said(d, "t9/5")
+    check(before == ["engine-pinyin", "keyboard-us"], f"新装的列表是 {before}")
+    check(len(adds) == 7 and "五笔" in names[0] and "笔画" in names[-1], f"可添加的是 {names}")
+    check(not any("九键" in n for n in names), f"可添加的里有九键：{names}")
+    check(after == before + [list(adds)[0]], f"添加后列表 {after}")
+    # the method added has its section next
+    check("九键" in texts and "五笔" in texts, f"没看全九键一栏：{texts}")
+    section = texts[texts.index("九键") + 1:texts.index("五笔")]
+    titles = [t for t in section if len(t) <= 8 and t not in ("关", "预测", "连按")]
+    check(titles == ["连按选字母", "九键英文打法", "按键字母"], f"九键一栏里是 {section}")
+    check("长按" in held, f"按键字符和快捷键的九键页，5 的弹窗里没有长按：{held[:120]}")
+    return f"可添加 {names}；点了第一个后 {after}"

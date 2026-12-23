@@ -186,6 +186,10 @@
         <item>拼音显示在哪</item>
         <item>拼音在输入框</item>
     </string-array>
+    <string-array name="kw_toolbar_fills">
+        <item>图标偏低</item>
+        <item>工具栏居中</item>
+    </string-array>
     <string-array name="kw_motion">
         <item>动效</item>
         <item>过渡</item>

@@ -188,6 +188,10 @@
         <item>拼音顯示在哪</item>
         <item>拼音在輸入框</item>
     </string-array>
+    <string-array name="kw_toolbar_fills">
+        <item>圖示偏低</item>
+        <item>工具列置中</item>
+    </string-array>
     <string-array name="kw_motion">
         <item>動效</item>
         <item>過渡</item>

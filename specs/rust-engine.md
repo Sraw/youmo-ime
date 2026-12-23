@@ -590,6 +590,10 @@ per line.
   remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
   there, and English's word, typed into the field letter by letter; its rules are at the top of the file, held by the
   random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
+  A panic in a door without `throws` traps in Swift and ends the keyboard, so every one the keyboard's Swift calls runs
+  under `panics::calm`, which counts it, keeps its line for Swift's log and answers "nothing happened", but those
+  `UNCAUGHT` in `panics/tests.rs` names with their reasons. The test finds the doors by itself, from `src/*.rs` and the
+  Swift of `ios/Keyboard` and `ios/Shared`, and panics in each: a new one is called there or named in `UNCAUGHT`.
   Without 允许完全访问 (asked as each field starts, `Shared.tellAccess`) iOS lets a keyboard read the App Group and not write
   there: the engine opens on a copy of the user directory in the extension's own temporary one (`WordsCopy`: it writes where it
   reads; made at each open, its process's alone by a lock beside it, gone at the close, and one whose process ended first at

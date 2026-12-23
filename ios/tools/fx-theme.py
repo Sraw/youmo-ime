@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tests' themes with key sounds, key effects and a pet (uat MN-62–MN-66): uat/fixtures/theme-sounds-icons with a
 magenta ripple on Space and particles on the function keys, W pressed magenta, smaller and sunk, long enough for a screenshot to catch (600 ms, the most a theme gives), and a pet of one
-colour a state, in its corner (`fx-corner`) or standing above (`fx-above`); each a directory and a .theme.
+colour a state, in its corner (`fx-corner`), standing above (`fx-above`) or at the bar's end (`fx-bar`); each a directory and a .theme.
 
     fx-theme.py <fixture dir> <out dir>
 """
@@ -50,7 +50,7 @@ def sheet(frames, colour):
 def main(fixture, out):
     with open(os.path.join(fixture, "theme.xml"), encoding="utf-8") as f:
         base = f.read()
-    for name, place in (("fx-corner", "keyboard"), ("fx-above", "above")):
+    for name, place in (("fx-corner", "keyboard"), ("fx-above", "above"), ("fx-bar", "bar-end")):
         d = os.path.join(out, name)
         shutil.rmtree(d, ignore_errors=True)
         shutil.copytree(fixture, d, ignore=shutil.ignore_patterns("bad", "README.md"))

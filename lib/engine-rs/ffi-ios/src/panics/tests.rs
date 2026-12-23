@@ -1,11 +1,20 @@
 use super::*;
+use crate::addresses_door::*;
 use crate::boards_door::{BoardKey, BoardNow, letter_keys};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
+use crate::fx_door::*;
+use crate::menu_door::*;
+use crate::methods_door::*;
+use crate::offers_door::*;
+use crate::pet_door::*;
 use crate::touch_door::*;
 use std::cell::Cell;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
+use std::path::Path;
+
+mod shown;
 
 thread_local! {
     // the next door of this thread panics inside its [calm]
@@ -28,32 +37,63 @@ fn a_panic_is_answered_nothing_counted_and_kept() {
     assert_eq!(calm(|| -1, || 5), 5);
 }
 
-/// The sources whose every door a key or a touch goes through.
-const SOURCES: [&str; 5] = [
-    include_str!("../field_door.rs"),
-    include_str!("../touch_door.rs"),
-    include_str!("../clears.rs"),
-    include_str!("../boards_door.rs"),
-    include_str!("../double_space_door.rs"),
+/// The doors the keyboard calls and [calls] does not, by why a panic in them is not caught.
+const UNCAUGHT: [(&str, &[&str]); 6] = [
+    (
+        "makes the object it answers, for which Swift has no nil",
+        &[
+            "AddressStrip::new",
+            "BarFold::new",
+            "ChosenLayouts::new",
+            "Clips::new",
+            "EmojiBook::new",
+            "EmojiQuery::new",
+            "InputMethods::new",
+            "KeyTouches::new",
+            "Opener::new",
+            "PopupKeys::new",
+            "PopupKeys::open",
+            "PopupOpen::menu",
+            "SceneLayout::new",
+            "SceneMeasurer::new",
+            "SceneTheme::new",
+            "SentenceShift::new",
+            "StickyPad::new",
+            "ThemeGuard::keyboard",
+            "Themes::keyboard",
+        ],
+    ),
+    (
+        "caught within: youmo-scene's wire answers a panic as the scene's problem",
+        &["scene_build", "scene_popup", "scene_popup_keys", "scene_preview"],
+    ),
+    (
+        "constants, or a copy of a field: nothing in it can panic, though a key asks it",
+        &[
+            "InputMethods::current",
+            "InputMethods::enabled",
+            "Keyboard::keeps",
+            "Keyboard::method",
+            "code_row_enlarged_size",
+            "edit_menu",
+            "expanded_columns",
+            "expanded_zones",
+            "menu_icon",
+        ],
+    ),
+    (
+        "asked as the engine opens, the keyboard is laid out or its pet is set up, and no answer is harmless",
+        &["Keyboard::methods", "KeyboardPet::looks", "keyboard_room"],
+    ),
+    ("what catches and tells the others' panics", &["hook_panics", "panic_count", "take_panics"]),
+    (
+        "the app's pages alone call it; the keyboard's call of that name is another's",
+        &["LayoutPage::ask", "LayoutPage::ended", "LayoutPage::open", "Themes::ended", "Themes::refuse"],
+    ),
 ];
 
-/// Not caught: Swift has no nil for the object they make, or a page or a field's start asks them, no key.
-const UNCAUGHT: [&str; 11] = [
-    "KeyTouches::new",
-    "PopupKeys::new",
-    "PopupKeys::open",
-    "PopupOpen::menu",
-    "two_finger_shown",
-    "two_finger_with",
-    "two_finger_offered",
-    "edit_menu",
-    "letter_keys",
-    "board_choices",
-    "nine_spells",
-];
-
-/// The names of the doors [source], as rustfmt writes it, exports without `throws`.
-fn doors(source: &str) -> Vec<String> {
+/// The names and signatures of the doors [source], as rustfmt writes it, exports without `throws`.
+fn doors(source: &str) -> Vec<(String, String)> {
     let mut found = Vec::new();
     let mut lines = source.lines();
     while let Some(line) = lines.next() {
@@ -71,12 +111,74 @@ fn doors(source: &str) -> Vec<String> {
         for (i, l) in body.iter().enumerate() {
             let Some(rest) = l.strip_prefix(indent).and_then(|l| l.strip_prefix("pub fn ")) else { continue };
             let end = body[i..].iter().position(|l| l.ends_with('{')).unwrap();
-            if !body[i..=i + end].concat().contains("-> Result<") {
-                found.push(format!("{of}{}", rest.split('(').next().unwrap()));
+            let signature = body[i..=i + end].concat();
+            if !signature.contains("-> Result<") {
+                found.push((format!("{of}{}", rest.split('(').next().unwrap()), signature));
             }
         }
     }
     found
+}
+
+fn files(dir: &Path, kind: &str, deep: bool) -> String {
+    let mut text = String::new();
+    for f in std::fs::read_dir(dir).unwrap().map(|f| f.unwrap().path()) {
+        if f.is_dir() {
+            if deep {
+                text += &files(&f, kind, deep);
+            }
+        } else if f.extension().is_some_and(|e| e == kind) {
+            text += &std::fs::read_to_string(&f).unwrap();
+            text.push('\n');
+        }
+    }
+    text
+}
+
+fn words(text: &str) -> HashSet<&str> {
+    text.split(|c: char| !c.is_alphanumeric() && c != '_').collect()
+}
+
+/// The doors without `throws` the keyboard's Swift calls, each by its name there and an object's where the object is
+/// named in the Swift or answered by such a door: one of a new file or a new call is found by itself.
+fn asked_by_the_keyboard() -> BTreeSet<String> {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let ios = here.join("../../../ios");
+    let swift = files(&ios.join("Keyboard"), "swift", true) + &files(&ios.join("Shared"), "swift", true);
+    let code: String = swift.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
+    let named = words(&code);
+    let mut called = HashSet::new();
+    for (at, _) in code.match_indices('(') {
+        called.extend(code[..at].rsplit(|c: char| !c.is_alphanumeric() && c != '_').next());
+    }
+    let all = doors(&files(&here.join("src"), "rs", false));
+    let object = |name: &str| name.split_once("::").map(|(of, _)| of.to_string());
+    let mut objects: HashSet<String> = all.iter().filter_map(|(n, _)| object(n)).collect();
+    let mut known: HashSet<String> = objects.iter().filter(|o| named.contains(o.as_str())).cloned().collect();
+    loop {
+        let asked: Vec<_> = all
+            .iter()
+            .filter(|(name, _)| {
+                let (of, door) = name.split_once("::").unwrap_or(("", name));
+                (of.is_empty() || known.contains(of))
+                    && if door == "new" { called.contains(of) } else { called.contains(camel(door).as_str()) }
+            })
+            .collect();
+        objects.retain(|o| !known.contains(o));
+        let more: Vec<_> =
+            objects.iter().filter(|o| asked.iter().any(|(_, s)| words(s).contains(o.as_str()))).cloned().collect();
+        if more.is_empty() {
+            return asked.into_iter().map(|(name, _)| name.clone()).collect();
+        }
+        known.extend(more);
+    }
+}
+
+/// As UniFFI names it in Swift.
+fn camel(name: &str) -> String {
+    let mut parts = name.split('_');
+    let first = parts.next().unwrap().to_string();
+    parts.fold(first, |all, p| all + &p[..1].to_uppercase() + &p[1..])
 }
 
 fn seen() -> Around {
@@ -121,10 +223,35 @@ fn no_edit(edits: Vec<FieldEdit>) {
     assert!(edits.is_empty());
 }
 
+fn live_theme() -> std::sync::Arc<crate::scene::SceneTheme> {
+    let state =
+        r#"<pet place="keyboard" size="40dp"><state name="idle" sheet="i.png" frames="1" columns="1" fps="1"/></pet>"#;
+    let text = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &format!("{state}</theme>"));
+    crate::scene::SceneTheme::new(text, false, HashMap::new(), HashMap::new(), Some("/t".into()))
+}
+
+fn ask() -> PetAsk {
+    PetAsk {
+        above: false,
+        bar_height_dp: 44.0,
+        density: 3.0,
+        low_memory: false,
+        actions: String::new(),
+        spots: String::new(),
+        long_press_ms: 300,
+        double_ms: 300,
+        slop: 24.0,
+    }
+}
+
+fn pet() -> std::sync::Arc<KeyboardPet> {
+    keyboard_pet(live_theme(), ask()).unwrap()
+}
+
 type Door = (&'static str, Box<dyn Fn()>);
 
 /// Each door called, what it answers where it panicked checked where Swift acts on it.
-fn calls() -> Vec<Door> {
+fn calls(data: &str, user: &str) -> Vec<Door> {
     let touches = KeyTouches::new(2.0);
     let t = move |f: fn(&KeyTouches)| {
         let touches = touches.clone();
@@ -141,7 +268,31 @@ fn calls() -> Vec<Door> {
         Box::new(move || f(&letters)) as Box<dyn Fn()>
     };
     let keys = PopupKeys::new(3, 1, 0, 0, 9, 0, frame(), frame());
-    vec![
+    // no book is there: read as empty
+    let strip = AddressStrip::new("/nowhere/addresses".into());
+    let a = move |f: fn(&AddressStrip)| {
+        let strip = strip.clone();
+        Box::new(move || f(&strip)) as Box<dyn Fn()>
+    };
+    let pet = pet();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let shown = shown::calls(user, &keyboard, &pet);
+    let with_pet = move |f: fn(&KeyboardPet)| {
+        let pet = pet.clone();
+        Box::new(move || f(&pet)) as Box<dyn Fn()>
+    };
+    let methods = InputMethods::new();
+    let m = move |f: fn(&InputMethods)| {
+        let methods = methods.clone();
+        Box::new(move || f(&methods)) as Box<dyn Fn()>
+    };
+    let shift = SentenceShift::new();
+    let shifted = shift.clone();
+    let k = move |f: fn(&crate::Keyboard)| {
+        let keyboard = keyboard.clone();
+        Box::new(move || f(&keyboard)) as Box<dyn Fn()>
+    };
+    let mut all: Vec<Door> = vec![
         ("field_start", Box::new(|| field_start(seen()))),
         ("field_pairs", Box::new(|| field_pairs(true))),
         ("field_quote_open", Box::new(|| assert!(!field_quote_open()))),
@@ -224,17 +375,99 @@ fn calls() -> Vec<Door> {
         ("double_space_twice", Box::new(|| assert!(!double_space_twice(1, false, false)))),
         ("double_space_second", Box::new(|| assert_eq!(double_space_second(false, 32), SecondSpace::Space))),
         ("double_space_text", Box::new(|| assert!(double_space_text("Question".into(), false).is_none()))),
-    ]
+        (
+            "AddressStrip::start",
+            a(|a| assert!(!a.start("a".into(), "email".into(), Some(seen()), false, None, None, true))),
+        ),
+        ("AddressStrip::seen", a(|a| a.seen(Some(seen())))),
+        ("AddressStrip::suggest", a(|a| assert!(a.suggest("a@".into(), String::new(), false, false).is_empty()))),
+        ("AddressStrip::reads", a(|a| assert!(!a.reads()))),
+        ("AddressStrip::pause", a(|a| assert!(!a.pause(true)))),
+        ("AddressStrip::resume", a(|a| assert!(!a.resume()))),
+        ("AddressStrip::unlearn", a(|a| assert!(!a.unlearn()))),
+        ("worked_sum", Box::new(|| assert!(worked_sum("1+1=".into(), None, false).is_none()))),
+        ("KeyboardPet::shown", with_pet(|p| p.shown(0))),
+        ("KeyboardPet::hidden", with_pet(|p| p.hidden(0))),
+        ("KeyboardPet::frame", with_pet(|p| assert!(p.frame(0).is_none()))),
+        ("KeyboardPet::key", with_pet(|p| assert!(!p.key("a".into(), 0)))),
+        ("KeyboardPet::wants", with_pet(|p| assert!(!p.wants(0.0, 0.0, 0, false)))),
+        ("KeyboardPet::down", with_pet(|p| assert!(!p.down(0.0, 0.0, 0, false)))),
+        ("KeyboardPet::held", with_pet(|p| assert!(!p.held(0)))),
+        ("KeyboardPet::moved", with_pet(|p| assert!(p.moved(0.0, 0.0).is_none()))),
+        ("KeyboardPet::up", with_pet(|p| assert_eq!(p.up(0.0, 0.0, 0), PetUp::default()))),
+        ("KeyboardPet::timeout", with_pet(|p| assert_eq!(p.timeout(0), PetUp::default()))),
+        ("KeyboardPet::cancel", with_pet(|p| p.cancel(0))),
+        ("KeyboardPet::running", with_pet(|p| p.running(true))),
+        ("KeyboardPet::reader", with_pet(|p| assert!(!p.reader().shown))),
+        ("KeyboardPet::perform", with_pet(|p| assert!(p.perform("tap".into(), false, 0).is_none()))),
+        ("KeyboardPet::step", with_pet(|p| assert_eq!(p.step("left".into()), PetStep::default()))),
+        ("InputMethods::switch_next", m(|m| assert!(!m.switch_next()))),
+        ("InputMethods::choose", m(|m| m.choose("engine-pinyin".into()))),
+        ("InputMethods::switch_quick", m(|m| assert!(!m.switch_quick(0, true)))),
+        ("InputMethods::quick_target", m(|m| assert!(m.quick_target(0, true).is_none()))),
+        ("InputMethods::previous", m(|m| assert!(m.previous().is_none()))),
+        ("Keyboard::set_word_hints", k(|k| k.set_word_hints(true))),
+        ("Keyboard::punctuation_keys", k(|k| assert!(k.punctuation_keys().is_empty()))),
+        ("Keyboard::set_offset", k(|k| k.set_offset(0))),
+        ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
+        ("Keyboard::take_kept_aside", k(|k| assert!(!k.take_kept_aside()))),
+        ("Keyboard::take_unkept", k(|k| assert!(!k.take_unkept()))),
+        ("stroke_key", Box::new(|| assert!(stroke_key("h".into()).is_none()))),
+        ("is_table", Box::new(|| assert!(!is_table("wbx".into())))),
+        ("method_glides", Box::new(|| assert!(!method_glides("engine-pinyin".into())))),
+        ("method_filters", Box::new(|| assert!(!method_filters("engine-pinyin".into())))),
+        (
+            "letters",
+            Box::new(|| {
+                assert_eq!(
+                    crate::methods_door::letters("engine-t9".into(), String::new(), String::new(), false).board,
+                    "Text"
+                )
+            }),
+        ),
+        (
+            "types_as_is",
+            Box::new(|| {
+                assert!(!types_as_is("_".into(), "engine-pinyin".into(), String::new(), false, String::new()));
+            }),
+        ),
+        ("table_extra", Box::new(|| assert!(table_extra(";".into(), Vec::new(), true).is_none()))),
+        ("field_capitals", Box::new(|| assert!(field_capitals(false, Capitals::All) == Capitals::Never))),
+        ("caps_wanted", Box::new(|| assert!(!caps_wanted(Capitals::All, String::new())))),
+        ("SentenceShift::next", Box::new(move || assert_eq!(shift.next("lock".into(), false), "lock"))),
+        ("SentenceShift::changed", Box::new(move || shifted.changed())),
+        (
+            "key_sound",
+            Box::new(|| {
+                let choice = key_sound(Some(true), String::new(), String::new(), Vec::new(), Vec::new(), 50);
+                assert!(!choice.own && !choice.theme);
+            }),
+        ),
+        ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
+        ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
+        ("large_models", Box::new(|| assert_eq!(crate::large_models(), 0))),
+        ("syllable_key", Box::new(|| assert!(crate::syllable_key(0, 0).is_none()))),
+    ];
+    all.extend(shown);
+    all
 }
 
-/// Each door a key or a touch goes through panics in its turn and answers "nothing happened"; a new one is either
-/// called here or named in [UNCAUGHT].
+/// Each door the keyboard calls panics in its turn and answers "nothing happened"; a new one is either called here or
+/// named in [UNCAUGHT].
 #[test]
 fn every_door_of_a_key_or_a_touch_drops_a_panic() {
-    let calls = calls();
-    let exported: BTreeSet<String> = SOURCES.iter().flat_map(|s| doors(s)).collect();
-    let named: BTreeSet<String> = calls.iter().map(|(n, _)| *n).chain(UNCAUGHT).map(String::from).collect();
-    assert_eq!(exported, named);
+    let home = tempfile::tempdir().unwrap();
+    let data = home.path().join("data");
+    std::fs::create_dir_all(data.join("engine")).unwrap();
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data");
+    std::fs::copy(fixture, data.join("engine/pinyin.data")).unwrap();
+    let calls = calls(&data.to_string_lossy(), &home.path().join("user").to_string_lossy());
+    let uncaught = UNCAUGHT.iter().flat_map(|(_, doors)| doors.iter().copied());
+    let named: BTreeSet<String> = calls.iter().map(|(n, _)| *n).chain(uncaught).map(String::from).collect();
+    let asked = asked_by_the_keyboard();
+    let missed: Vec<_> = asked.difference(&named).collect();
+    let stale: Vec<_> = named.difference(&asked).collect();
+    assert!(missed.is_empty() && stale.is_empty(), "neither called here nor in UNCAUGHT: {missed:?}; gone: {stale:?}");
     let mut loose = Vec::new();
     for (name, call) in &calls {
         BREAKS.set(true);

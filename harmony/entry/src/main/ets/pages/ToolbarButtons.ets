@@ -39,6 +39,10 @@ const SCROLL_MS = 16;
 // turned: no headings beside the bars, and the switch scrolls with the panel
 const COMPACT = 480;
 const SHORT = 620;
+// Android's ToolbarCells: past WIDE as many of the panel's cells to a line as fit
+const CELL = 78;
+const WIDE = 560;
+const MOST = 12;
 
 // 显示展开按钮 and 按钮均匀排开
 class Switches {
@@ -266,19 +270,34 @@ struct ToolbarButtons {
     return this.s.toolbarEven && !this.menuKey;
   }
 
-  private put(stored: string, switches: Switches | undefined): void {
-    const failed = (e: Error) => {
+  private write(key: string, value: string | boolean): void {
+    this.store?.put(key, value).catch((e: Error) => {
       hilog.error(0x5970, 'youmo', 'toolbar: %{public}s', e.message);
       this.say(`没能保存：${e.message}`, true);
-    };
-    this.mine = stored;
-    this.store?.put(TOOLBAR_BUTTONS, stored).catch(failed);
-    if (switches !== undefined) {
-      this.store?.put(TOOLBAR_EXPAND, switches.expand).catch(failed);
-      this.store?.put(TOOLBAR_EVEN, switches.even).catch(failed);
-    }
+    });
+  }
+
+  private written(): void {
     this.s = this.store?.read() ?? this.s;
     this.lay();
+  }
+
+  private put(stored: string, switches: Switches | undefined): void {
+    this.mine = stored;
+    this.write(TOOLBAR_BUTTONS, stored);
+    if (switches !== undefined) {
+      this.write(TOOLBAR_EXPAND, switches.expand);
+      this.write(TOOLBAR_EVEN, switches.even);
+    }
+    this.written();
+  }
+
+  private turn(key: string, on: boolean): void {
+    this.fresh();
+    if (this.s.appOk) {
+      this.write(key, on);
+      this.written();
+    }
   }
 
   private save(stored: string, switches?: Switches): void {
@@ -294,7 +313,7 @@ struct ToolbarButtons {
   private undo(): void {
     this.fresh();
     const last = this.undos[this.undos.length - 1];
-    if (last === undefined) {
+    if (last === undefined || !this.s.appOk) {
       return;
     }
     this.undos = this.undos.slice(0, -1);
@@ -304,6 +323,9 @@ struct ToolbarButtons {
 
   private reset(): void {
     this.fresh();
+    if (!this.s.appOk) {
+      return;
+    }
     this.save('', new Switches(true, false));
     this.say('已恢复默认');
   }
@@ -544,6 +566,16 @@ struct ToolbarButtons {
     return Math.max(1, this.getUIContext().fp2px(1) / this.getUIContext().vp2px(1));
   }
 
+  private cellWide(): string {
+    const large = this.large();
+    if (this.wide >= WIDE) {
+      const fit = Math.max(2, Math.min(MOST, Math.floor(this.wide / (CELL * large))));
+      // never over the whole line, which would wrap its last
+      return `${Math.floor(1000 / fit) / 10}%`;
+    }
+    return large >= 1.75 ? '50%' : large >= 1.3 ? '33.3%' : '25%';
+  }
+
   // little height left for the panel: the switch scrolls with it
   private short(): boolean {
     return this.high > 0 && this.high / this.large() < SHORT;
@@ -646,7 +678,7 @@ struct ToolbarButtons {
       .accessibilityText(s.kind === 'fixed' ? '展开工具栏，固定在这里' : this.placeSaid(s.key))
       .accessibilityDescription(s.kind === 'fixed' ? '' : '选位置')
       .onTouch((e: TouchEvent) => {
-        if (e.type === TouchType.Down && e.touches.length === 1 && s.kind === 'button') {
+        if (e.type === TouchType.Down && e.touches.length === 1 && s.kind === 'button' && s.mine) {
           this.under = s.key;
           this.underOnBar = true;
         }
@@ -654,7 +686,7 @@ struct ToolbarButtons {
       .onClick(() => {
         if (s.kind === 'fixed') {
           this.say('固定在这里');
-        } else {
+        } else if (s.mine) {
           this.tapped(s.key);
         }
       })
@@ -736,7 +768,7 @@ struct ToolbarButtons {
             Text('横屏在栏上').fontSize(10).fontColor(BLUE)
           }
         }
-        .width(this.large() >= 1.75 ? '50%' : this.large() >= 1.3 ? '33.3%' : '25%')
+        .width(this.cellWide())
         .padding({ top: 10, bottom: 10, left: 4, right: 4 })
         .accessibilityGroup(true)
         .accessibilityText(this.placeSaid(c.key))
@@ -764,19 +796,13 @@ struct ToolbarButtons {
   expandRow() {
     Column() {
       SwitchLine({
-        title: '显示展开按钮', summary: '关掉后，在栏上横滑来展开', on: this.s.toolbarExpand, name: 'toolbar-expand-button',
-        put: (on: boolean) => {
-          this.fresh();
-          this.put(this.mine, new Switches(on, this.s.toolbarEven));
-        }
+        title: '显示展开按钮', summary: '关掉后，在栏上横滑来展开', on: this.s.toolbarExpand,
+        offered: this.s.appOk, name: 'toolbar-expand-button', put: (on: boolean) => this.turn(TOOLBAR_EXPAND, on)
       })
       SwitchLine({
         title: EVEN, summary: this.s.toolbarExpand ? EVEN_NEEDS : '平时栏上的按钮排满一行，间隔一样宽', on: this.s.toolbarEven,
-        offered: !this.s.toolbarExpand, name: 'toolbar-even-spacing',
-        put: (on: boolean) => {
-          this.fresh();
-          this.put(this.mine, new Switches(this.s.toolbarExpand, on));
-        }
+        offered: this.s.appOk && !this.s.toolbarExpand, name: 'toolbar-even-spacing',
+        put: (on: boolean) => this.turn(TOOLBAR_EVEN, on)
       })
     }
     .width('100%')

@@ -312,7 +312,8 @@ impl CommitRecorder {
         self.with_record(|j, r| j.own(r, &word.text, record));
     }
 
-    /// `pick`: [c] picked from [candidates] as learning takes it.
+    /// `pick`: [c] picked from [candidates] as learning takes it; [stood]: one's words as they stood before a syllable
+    /// was changed alone, None with none so.
     pub fn pick(
         &self,
         c: &Cand,
@@ -322,6 +323,7 @@ impl CommitRecorder {
         candidates: &[Cand],
         aside: &dyn Fn(&Cand) -> bool,
         text: &dyn Fn(i32) -> Text,
+        stood: &dyn Fn(&Cand) -> Option<Vec<Text>>,
         taken: bool,
         first_piece: bool,
         own: bool,
@@ -343,15 +345,19 @@ impl CommitRecorder {
         } else {
             b'B'
         } as u16;
-        let reference: Text = if taken && first_piece {
+        let over = first_shown(candidates, c.end, aside);
+        let reference: Text = if let Some(words) = over.and_then(stood) {
+            words.concat()
+        } else if taken && first_piece {
             let t = self.first_at_take.clone().unwrap_or_default();
             t[..t.len().min(c.text.encode_utf16().count())].to_vec()
         } else {
-            first_shown(candidates, c.end, aside).map(|s| u16s(&s.text)).unwrap_or_default()
+            over.map(|s| u16s(&s.text)).unwrap_or_default()
         };
         let shown = first.filter(|s| in_parts || !s.words.contains(&NO_WORD)).map(|s| Shown {
             from,
-            texts: s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect(),
+            texts: stood(s)
+                .unwrap_or_else(|| s.words.iter().map(|&w| if w == NO_WORD { Text::new() } else { text(w) }).collect()),
             ends: s.ends.iter().map(|e| from + e).collect(),
         });
         Some(Pick {

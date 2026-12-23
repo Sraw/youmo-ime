@@ -71,13 +71,15 @@ build() {
   local repo=$REPO
   . "$repo/tools/rust.sh"
   (cd "$REPO" && ${GRADLE:-./gradlew} :app:packTextIosPack :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode \
-    :app:compileCharInfo :app:compileCharLevels)
+    :app:compileCharInfo :app:compileCharLevels :app:compileOpenccData)
   TEXT_PACK=$(pack)
   export TEXT_PACK
   unset ENGINE_FILES ENGINE_DATA
   "$IOS/tools/build.sh" rust
   "$IOS/tools/build.sh" project
-  [ -f "$IOS/build/engine/charlevels.data" ] || { echo "no charlevels.data" >&2; exit 1; }
+  for name in charlevels opencc-s2tw; do
+    [ -f "$IOS/build/engine/$name.data" ] || { echo "no $name.data" >&2; exit 1; }
+  done
 }
 
 # [@]: how it is signed

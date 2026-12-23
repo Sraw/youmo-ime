@@ -9,6 +9,7 @@ extension TypingUITests {
     }
 
     /// A dictionary merged into the base is listed on with its words, turned off, and deleted.
+    // @Uat("WD-11")
     func testBaseDictionaries() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("专业词.txt")
         try "莫猴饼\tmo hou bing\t10\n莫猴糕\tmo hou gao\t10\n莫猴面\tmo hou mian\t10\n".write(to: file, atomically: true, encoding: .utf8)
@@ -37,6 +38,7 @@ extension TypingUITests {
     }
 
     /// 导入和导出词库 offers the base a file it takes, as Android; one of a name the base has, the user dictionary alone.
+    // @Uat("WD-14m")
     func testImportTargets() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("并入测试.txt")
         try "莫猴饼\tmo hou bing\t10\n莫猴糕\tmo hou gao\t10\n莫猴面\tmo hou mian\t10\n".write(to: file, atomically: true, encoding: .utf8)
@@ -117,6 +119,7 @@ extension TypingUITests {
 
     /// A key's down swipe set to a text, its long press given one more, kept and drawn; 撤销 after leaving the page
     /// takes it back; a preset, 多选 and a scroll list.
+    // @Uat("ST-97", "ST-98", "ST-99", "ST-218")
     func testSwipeKeysPage() {
         launch()
         open("settings-keys")

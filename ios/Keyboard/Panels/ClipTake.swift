@@ -109,11 +109,17 @@ final class ClipTake {
         if bytes.starts(with: [0xFF, 0xFE]) || bytes.starts(with: [0xFE, 0xFF]) { return true }
         // UTF-16 without its mark is UTF-8 with zeros
         guard !bytes.contains(0), let html = String(data: bytes, encoding: .utf8) else { return false }
-        guard let named = html.range(of: #"<meta\s[^>]*?charset\s*=\s*["']?\s*[^\s"'/>;]+"#, options: [.regularExpression, .caseInsensitive])
-        else { return true }
+        guard let named = charset(in: html) else { return true }
         let charset = html[named].split(whereSeparator: { "= \t\r\n\"'".contains($0) }).last?.lowercased()
         return charset == "utf-8" || charset == "utf8"
     }
+
+    private static func charset(in html: String) -> Range<String.Index>? {
+        html.range(of: #"<meta\s[^>]*?charset\s*=\s*["']?\s*[^\s"'/>;]+"#, options: [.regularExpression, .caseInsensitive])
+    }
+
+    /// Whether HTML that starts with [head] names its charset, for the system to read it by.
+    static func namesCharset(_ head: Data) -> Bool { charset(in: String(decoding: head, as: UTF8.self)) != nil }
 
     static func htmlText(_ html: String) -> String {
         let s = Array(html.unicodeScalars)

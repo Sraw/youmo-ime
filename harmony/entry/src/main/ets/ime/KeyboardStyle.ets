@@ -396,6 +396,12 @@ export class KeyboardStyle {
     return (this.floating || this.dockedHandle) && this.handleTop === top;
   }
 
+  /** The bar right under the code row in the keyboard: floating, that row is outside the frame; a docked strip on top is
+   *  between the two. */
+  barUnderRow(): boolean {
+    return !this.floating && !this.stripAt(true);
+  }
+
   /** Floating, lifted over the app by the theme's shadow (none where it says none), black where it gives no colour. */
   frameShadow(): ShadowOptions {
     const look = this.look;

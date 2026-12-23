@@ -101,7 +101,13 @@ struct BaseDictionariesView: View {
     // MARK: rows
 
     static func summary(_ r: BaseDictionaryRow) -> String {
-        (r.on ? "已开启" : "已关闭") + (r.on && r.words > 0 ? " · \(r.words) 个词" : "")
+        let on = r.on ? "已开启" : "已关闭"
+        switch r.missing {
+        case .unreadable? where r.words > 0: return on + " · 文件损坏，并入了 \(r.words) 个词，可能不全：删掉后重新导入"
+        case .unreadable?: return on + " · 读不了，没有并入：删掉后重新导入"
+        case .unconverted?: return on + " · 没转换成（手机空间不够？）：腾出空间后重新打开这一页"
+        case nil: return on + (r.on && r.words > 0 ? " · \(r.words) 个词" : "")
+        }
     }
 
     private func turn(_ r: BaseDictionaryRow) {

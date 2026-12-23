@@ -136,17 +136,34 @@ final class ManualCasesHarnessTests: HarnessCase {
             ("UTF-16 by its mark", "<p>联通的汉字</p>".data(using: .utf16)),
         ]
         for row in rows {
-            UIPasteboard.general.items = [["public.html": try XCTUnwrap(row.bytes, row.why)]]
-            let read = expectation(description: row.why)
-            var copy = ClipTake.Copy.none
-            DispatchQueue.global().async {
-                copy = SystemPasteboard().text(most: ClipTake.most)
-                read.fulfill()
-            }
-            wait(for: [read], timeout: 15)
+            let copy = pasted(try XCTUnwrap(row.bytes, row.why))
             guard case let .text(text) = copy else { XCTFail("\(row.why): \(copy)"); continue }
             XCTAssertEqual(text.trimmingCharacters(in: .whitespacesAndNewlines), "联通的汉字", row.why)
         }
+    }
+
+    /// HTML too long to be read here gives the system's text of it, unless that may be read in the wrong charset.
+    // @Uat("TB-345")
+    func testHtmlTooLongPastesItsPlainText() throws {
+        try launch()
+        let long = "<!--" + String(repeating: "a style ", count: 50_000) + "-->"
+        XCTAssertGreaterThan(long.utf8.count, ClipTake.mostBytes)
+        let copy = pasted(Data("<html><head><meta charset=\"utf-8\">\(long)</head><body><p>联通的汉字</p></body></html>".utf8))
+        guard case let .text(text) = copy else { return XCTFail("\(copy)") }
+        XCTAssertEqual(text.trimmingCharacters(in: .whitespacesAndNewlines), "联通的汉字")
+        XCTAssertEqual(pasted(Data("<html><head>\(long)</head><body><p>联通的汉字</p></body></html>".utf8)), .long)
+    }
+
+    private func pasted(_ html: Data) -> ClipTake.Copy {
+        UIPasteboard.general.items = [["public.html": html]]
+        let read = expectation(description: "read")
+        var copy = ClipTake.Copy.none
+        DispatchQueue.global().async {
+            copy = SystemPasteboard().text(most: ClipTake.pasteBytes)
+            read.fulfill()
+        }
+        wait(for: [read], timeout: 15)
+        return copy
     }
 
     /// HTML copied with its own plain text pastes that.

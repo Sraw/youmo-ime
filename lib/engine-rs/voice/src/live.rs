@@ -59,6 +59,8 @@ pub struct VoiceLive {
     closed_kept: Vec<bool>,
     // what of the segment being said went with the last utterance: left out as it goes on
     gone: Text,
+    // the last closed ended before what showed did: what went may reach past it
+    closed_in_part: bool,
     // what was cut between what went and what is heard after it, and whether that goes on in the same segment
     seam: Text,
     goes_on: bool,
@@ -90,6 +92,7 @@ impl VoiceLive {
             ends: Vec::new(),
             closed_kept: Vec::new(),
             gone: Text::new(),
+            closed_in_part: false,
             seam: Text::new(),
             goes_on: false,
             utterance: 0,
@@ -117,6 +120,7 @@ impl VoiceLive {
         let base = trim_end_by(&up_to.said, is_mark);
         let mut rest: Text = if starts_with(&self.said, base) { self.said[base.len()..].to_vec() } else { Text::new() };
         if self.closed_count > up_to.closed {
+            let closed = trim_start_by(&rest, is_mark_or_ws).to_vec();
             // the segment being said then has closed since: what follows it, if it went into said at all
             if self.closed_kept[up_to.closed] {
                 rest = if up_to.hearing.is_empty() {
@@ -124,6 +128,10 @@ impl VoiceLive {
                 } else {
                     after(&up_to.hearing, trim_start_by(&rest, is_mark_or_ws))
                 };
+            }
+            if self.closed_in_part && trim_start_by(&rest, is_mark_or_ws).is_empty() {
+                self.gone = past(&up_to.hearing, &closed);
+                self.hearing = self.fresh(&self.hearing_raw.clone());
             }
         } else {
             self.gone = up_to.hearing_raw.clone();
@@ -197,7 +205,8 @@ impl VoiceLive {
         self.hearing_raw.clear();
         let text = self.fresh(trim(raw));
         // all of it went with the last utterance, and what went reaches past it
-        self.gone = if more && text.is_empty() { cut(trim(raw), &self.gone) } else { Text::new() };
+        self.gone = if more && text.is_empty() { past(&self.gone, trim(raw)) } else { Text::new() };
+        self.closed_in_part = more;
         self.closed_count += 1;
         let kept = text::clean(&text).is_some();
         self.closed_kept.push(kept);
@@ -300,12 +309,22 @@ pub fn join(before: &[u16], after: &[u16]) -> Text {
     [before, after].concat()
 }
 
-/// [text] after the start closest to [prefix] by edit distance, then its marks; nothing like [prefix]: all kept.
-pub fn cut(prefix: &[u16], text: &[u16]) -> Text {
-    if prefix.is_empty() { text.to_vec() } else { trim_start_by(&after(prefix, text), is_mark_or_ws).to_vec() }
+// what of [gone] was said after [text], which went with it
+fn past(gone: &[u16], text: &[u16]) -> Text {
+    trim_start_by(&gone[start_like(gone, text).unwrap_or(0)..], is_mark_or_ws).to_vec()
 }
 
-// [cut], its marks kept
+// how long the start of [gone] is that [text] says another way, its end mark aside; none like it.
+fn start_like(gone: &[u16], text: &[u16]) -> Option<usize> {
+    let text = trim_end_by(text, is_mark_or_ws);
+    if text.is_empty() {
+        return Some(0);
+    }
+    let (end, off) = closest(text, gone, true);
+    (off * 2 <= text.len() as i32).then_some(end)
+}
+
+// [text] after the start closest to [prefix] by edit distance, its marks kept; nothing like [prefix]: all kept
 fn after(prefix: &[u16], text: &[u16]) -> Text {
     if prefix.is_empty() {
         return text.to_vec();
@@ -314,6 +333,18 @@ fn after(prefix: &[u16], text: &[u16]) -> Text {
     if starts_with(prefix, text) {
         return Text::new();
     }
+    let (end, off) = closest(prefix, text, false);
+    if off * 2 <= prefix.len() as i32 {
+        return text[end..].to_vec();
+    }
+    // shorter than what was sent, and like its start: some of it written another way
+    let went = text.len() < prefix.len() && start_like(prefix, text).is_some();
+    if went { Text::new() } else { text.to_vec() }
+}
+
+// where the start of [text] closest to [prefix] ends, and how far off it is; [through]: of two as close the longer even
+// if it ends on a changed character
+fn closest(prefix: &[u16], text: &[u16], through: bool) -> (usize, i32) {
     let n = text.len();
     // last: the row before prefix's last character, to tell an end on a changed character
     let mut last: Vec<i32> = (0..=n as i32).collect();
@@ -331,14 +362,10 @@ fn after(prefix: &[u16], text: &[u16]) -> Text {
     let p_last = prefix[prefix.len() - 1];
     let mut end = 0;
     for j in 1..=n {
-        // as close and longer: not if it ends on a changed character
-        let changed = p_last != text[j - 1] && row[j] == last[j - 1] + 1;
+        let changed = !through && p_last != text[j - 1] && row[j] == last[j - 1] + 1;
         if row[j] < row[end] || (row[j] == row[end] && !changed) {
             end = j;
         }
     }
-    if row[end] * 2 > prefix.len() as i32 {
-        return text.to_vec();
-    }
-    text[end..].to_vec()
+    (end, row[end])
 }

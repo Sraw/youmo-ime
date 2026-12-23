@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.voice
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCalibration
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsEndMark
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsFailure
@@ -25,6 +26,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceOp
 import org.fcitx.fcitx5.android.engine.rs.RustVoiceRun
 import org.fcitx.fcitx5.android.engine.rs.ffi.VoiceLanguage
+import org.fcitx.fcitx5.android.uat.FakeRecognizer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -109,6 +111,175 @@ class VoiceListenerTest {
         repeat(SPEECH_BLOCKS) { listener.pcm(FloatArray(BLOCK) { SPEECH * sin(it * WAVE) }, 0L, 0L, 0L) }
     }
 
+    private val composed get() = shown.filterIsInstance<RsVoiceOp.Compose>().map { it.composing }
+
+    @Test
+    fun whatWasAnsweredBeforeTheAppTookTheTextIsNotShownAfterIt() {
+        for (how in listOf(RsTaken.GONE, RsTaken.LEFT)) {
+            RustVoiceRun(config, Language, jni = false).use { run ->
+                val models = Models()
+                val listener = VoiceListener(run, models, out, timed = false, thread, Handler(Looper.getMainLooper())) { 0L }
+                listener.push(FIELD)
+                listener.push(RsVoiceEvent.Loaded(baseLoaded))
+                heard(models, listener, RsVoiceEvent.Partial("明天"))
+                shadowOf(Looper.getMainLooper()).idle()
+                heard(models, listener, RsVoiceEvent.Partial("明天下午"))
+                shown.clear()
+                listener.taken(how)
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals("$how: the new words alone", listOf("下午"), composed)
+            }
+        }
+    }
+
+    // the run's thread decoding: the leave comes ahead of what the app did
+    @Test
+    fun aLeaveTellsFirstWhatTheAppDidWithTheText() {
+        for ((how, field) in listOf(RsTaken.GONE to FIELD, RsTaken.LEFT to FIELD, RsTaken.GONE to ANOTHER, RsTaken.LEFT to ANOTHER)) {
+            RustVoiceRun(config, Language, jni = false).use { run ->
+                val queue = ArrayDeque<Runnable>()
+                var decoding = false
+                val thread = Executor { if (decoding) queue.addLast(it) else it.run() }
+                val models = Models()
+                val listener = VoiceListener(run, models, out, timed = false, thread, Handler(Looper.getMainLooper())) { 0L }
+                listener.push(FIELD)
+                listener.push(RsVoiceEvent.Loaded(baseLoaded))
+                heard(models, listener, RsVoiceEvent.Partial("明天"))
+                shadowOf(Looper.getMainLooper()).idle()
+                decoding = true
+                listener.taken(how)
+                val left = listener.leave(field)
+                val typed = left.ops.filterIsInstance<RsVoiceOp.Commit>().map { it.text } + listOfNotNull(left.untyped)
+                assertEquals("$how", emptyList<String>(), typed)
+                shown.clear()
+                while (queue.isNotEmpty()) queue.removeFirst().run()
+                shadowOf(Looper.getMainLooper()).idle()
+                assertEquals("$how: nor later", emptyList<RsVoiceOp>(), shown)
+            }
+        }
+    }
+
+    private fun endpoint(text: String, vararg also: String) =
+        RsVoiceEvent.Endpoint(RsSegment(text, null), RsHeard(listOf(text) + also, List(also.size + 1) { 0f }, text))
+
+    private val commits get() = shown.filterIsInstance<RsVoiceOp.Commit>().map { it.text }
+
+    // the enhanced voice's last block a cough: what was said before it typed as said, nothing left to commit
+    @Test
+    fun whatSettledAsTheAppTookTheTextIsGivenThoughTheTalkEndsWithNoCommit() {
+        RustVoiceRun(config.copy(asItGoes = true, enhanced = true), Language, jni = false).use { run ->
+            val fake = FakeRecognizer().apply { enhanced = true }
+            val listener = VoiceListener(run, fake, out, timed = false, thread, Handler(Looper.getMainLooper()))
+            listener.push(FIELD)
+            listener.start(0L)
+            shadowOf(Looper.getMainLooper()).idle()
+            fake.heard("今天天气。")
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("今天天气。", composed.last())
+            fake.hearing("今天天气。很好。")
+            fake.said += "嗯，"
+            val stop = RsVoiceEvent.UserStop(SystemClock.uptimeMillis())
+            listener.push(stop)
+            fake.told(stop)
+            shown.clear()
+            listener.taken(RsTaken.GONE)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals("${shown.filter { it !is RsVoiceOp.Level }}", listOf("今天天气。很好。"), commits)
+            assertTrue("cut by what the app took", listener.overtaken)
+            assertTrue("$shown", shown.last() is RsVoiceOp.Stop)
+        }
+    }
+
+    // the run busy past the leave's wait, not told of either: once, not again as it answers
+    @Test
+    fun aLeaveThatCannotWaitGivesWhatSettledAsTheAppTookTheText() {
+        val asking = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val busy = object : VoiceLanguage by Language {
+            override fun logProbs(texts: List<String>): List<Float>? {
+                asking.countDown()
+                answer.await(WAIT_S, TimeUnit.SECONDS)
+                return null
+            }
+        }
+        val run = RustVoiceRun(config.copy(asItGoes = true), busy, jni = false)
+        val pushes = Executors.newSingleThreadExecutor()
+        try {
+            val models = Models()
+            val listener = VoiceListener(run, models, out, timed = false, pushes, Handler(Looper.getMainLooper())) { 0L }
+            fun settled() = pushes.submit {}.get(WAIT_S, TimeUnit.SECONDS)
+            listener.push(FIELD)
+            listener.push(RsVoiceEvent.Loaded(baseLoaded))
+            heard(models, listener, RsVoiceEvent.Partial("今天"))
+            settled()
+            shadowOf(Looper.getMainLooper()).idle()
+            heard(models, listener, endpoint("今天天气，"))
+            settled()
+            heard(models, listener, endpoint("很好，"))
+            settled()
+            heard(models, listener, RsVoiceEvent.Partial("我们走"))
+            settled()
+            listener.push(endpoint("我们走吧", "我们走把"))
+            assertTrue("the run asks the engine", asking.await(WAIT_S, TimeUnit.SECONDS))
+            listener.taken(RsTaken.GONE)
+            val left = listener.leave(FIELD).ops.filterIsInstance<RsVoiceOp.Commit>().map { it.text }
+            assertEquals(listOf("今天天气，很好，我们走"), left)
+            assertTrue("cut by what the app took", listener.overtaken)
+            shown.clear()
+            answer.countDown()
+            repeat(3) { settled() }
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue("$shown", commits.none { "今天" in it })
+        } finally {
+            answer.countDown()
+            pushes.shutdown()
+            pushes.awaitTermination(WAIT_S, TimeUnit.SECONDS)
+            run.close()
+        }
+    }
+
+    // another field already: none of it known yet, it comes once the engine answers
+    @Test
+    fun aLeaveThatCannotWaitForAnotherFieldHandsTheTextBackLate() {
+        val asking = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        val busy = object : VoiceLanguage by Language {
+            override fun logProbs(texts: List<String>): List<Float>? {
+                asking.countDown()
+                answer.await(WAIT_S, TimeUnit.SECONDS)
+                return null
+            }
+        }
+        val run = RustVoiceRun(config, busy, jni = false)
+        val pushes = Executors.newSingleThreadExecutor()
+        try {
+            val models = Models()
+            val listener = VoiceListener(run, models, out, timed = false, pushes, Handler(Looper.getMainLooper())) { 0L }
+            listener.push(FIELD)
+            listener.push(RsVoiceEvent.Loaded(baseLoaded))
+            heard(models, listener, RsVoiceEvent.Partial(""))
+            val text = "明天下午三点开会"
+            listener.push(RsVoiceEvent.Endpoint(RsSegment(text, null), RsHeard(listOf(text, "明天下午三点开灰"), listOf(0f, 0f), text)))
+            assertTrue("the run asks the engine", asking.await(WAIT_S, TimeUnit.SECONDS))
+            val left = listener.leave(ANOTHER)
+            assertTrue("late", left.late)
+            assertEquals(null, left.untyped)
+            assertTrue(left.ops.none { it is RsVoiceOp.Commit })
+            answer.countDown()
+            repeat(3) { pushes.submit {}.get(WAIT_S, TimeUnit.SECONDS) }
+            shown.clear()
+            shadowOf(Looper.getMainLooper()).idle()
+            val late = shown.filterIsInstance<RsVoiceOp.Commit>().single().text
+            assertTrue(late, late.startsWith("明天下午三点开"))
+            assertTrue("$shown", shown.last() is RsVoiceOp.Stop)
+        } finally {
+            answer.countDown()
+            pushes.shutdown()
+            pushes.awaitTermination(WAIT_S, TimeUnit.SECONDS)
+            run.close()
+        }
+    }
+
     @Test
     fun aLeaveThatCannotWaitDoesNotTypeAgainWhatTheAppTook() {
         val asking = CountDownLatch(1)
@@ -134,7 +305,7 @@ class VoiceListenerTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue("composed: $shown", shown.any { it is RsVoiceOp.Compose })
             // the app sends what composed: nothing shown for it, yet leaving now types nothing
-            listener.push(RsVoiceEvent.Taken(RsTaken.GONE))
+            listener.taken(RsTaken.GONE)
             settled()
             val segment = RsSegment("明天下午三点开会", null)
             // in the tail: no sound's push (and its level) between the app taking it and the leave
@@ -220,3 +391,5 @@ class VoiceListenerTest {
 
 // the talk's own, still
 private val FIELD = RsVoiceEvent.FieldInfo(sameField = true, password = false, ownsComposing = true)
+
+private val ANOTHER = RsVoiceEvent.FieldInfo(sameField = false, password = false, ownsComposing = true)

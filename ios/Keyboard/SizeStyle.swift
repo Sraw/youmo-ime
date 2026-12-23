@@ -4,12 +4,14 @@ import UIKit
 /// (ffi-ios sizes_door.rs).
 struct SizeStyle: Equatable {
     var sizes = SizeSettings(heightFollow: true, height: [30, 49], sideFollow: true, side: [0, 0], bottomFollow: true,
-                             bottom: [0, 0], bottomFlush: false)
+                             bottom: [0, 0], bottomFlush: false, bottomOver: [-1, -1])
     var textSp: Int32 = 20
     /// The engine's CandidateReading: Off, Pinyin, Zhuyin.
     var reading = "Off"
     /// Embedded, Floating, InField.
     var codeRow = "Floating"
+    /// 工具栏占满编码行.
+    var toolbarFills = false
     var firstBlock = false
     /// 候选栏最多显示几个词 as stored: Auto, Three…Eight.
     var barCount = "Auto"
@@ -32,10 +34,12 @@ struct SizeStyle: Equatable {
                              sideFollow: on("keyboard_side_padding_follow_theme"), side: pair("keyboard_side_padding", 0, 0),
                              bottomFollow: on("keyboard_bottom_padding_follow_theme"),
                              bottom: pair("keyboard_bottom_padding", 0, 0),
-                             bottomFlush: number("keyboard_bottom_flush", 0) == 1)
+                             bottomFlush: number("keyboard_bottom_flush", 0) == 1,
+                             bottomOver: pair("keyboard_bottom_over", -1, -1))
         textSp = Int32(min(max(number("candidate_text_size", 20), 14), 28))
         reading = EngineOptions.set(["CandidateReading"], in: store)["CandidateReading"] ?? "Off"
         codeRow = store?.string(forKey: "code_row_style") ?? "Floating"
+        toolbarFills = store?.object(forKey: "toolbar_fills_code_row") as? Bool ?? false
         firstBlock = store?.object(forKey: "candidate_first_block") as? Bool ?? false
         barCount = store?.string(forKey: "candidate_bar_count") ?? "Auto"
         let choice = { (key: String) in store?.string(forKey: key) ?? "FollowTheme" }

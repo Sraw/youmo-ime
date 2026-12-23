@@ -146,6 +146,7 @@ async function open(path) {
           : n.kind === 'min-app' ? M.minAppNotice(n.version) : null)).filter(Boolean),
     };
   } catch (e) {
+    if (e.reason === 'BROWSER') stop(path + ' 是别的输入法的皮肤，这里不转：在网页制作页里打开它、保存成 .theme，再 unpack');
     return stop(path + ' 打不开：' + M.openError(e));
   }
 }
@@ -314,9 +315,12 @@ function readability(d) {
       if (p.ok) add(where, faint(p.scene.scene, under));
     }
     const looks = E.looks(read.theme, envj);
-    if (looks.ok && under) {
+    // the bar's own ground over the keyboard's (none known where it is a picture), then the icons'
+    let on = looks.ok && under && bar.ok ? ground(bar.scene.scene.base, under, 1, 1) : null;
+    if (on && looks.looks.toolbar.fill) on = on.map((u) => over(parseInt(looks.looks.toolbar.fill.slice(1), 16), u));
+    if (on) {
       const icon = parseInt(looks.looks.toolbar.icon.slice(1), 16);
-      const worst = under.map((u) => ({ u, r: ratio(over(icon, u), u) })).sort((a, b) => a.r - b.r)[0];
+      const worst = on.map((u) => ({ u, r: ratio(over(icon, u), u) })).sort((a, b) => a.r - b.r)[0];
       if (worst.r < LEAST) found.set('toolbar', { where: '工具栏', ink: hex(over(icon, worst.u)), on: hex(worst.u), ratio: worst.r, whats: new Set(['图标']) });
     }
     for (const f of found.values()) {
@@ -351,12 +355,12 @@ function envOf(shot, family) {
   e.input = Object.assign({ field: shot.field || 'text', ime }, e.input);
   if (TABLES[ime]) Object.assign(e.input, { ime: 'table', table: 'table' }, TABLES[ime]);
   // 微软's asks the most of a layout: a ; key
-  if (ime === 'shuangpin' && family !== 'luan17') Object.assign(e.input, { scheme: 'MS', schemeTypes: ['semicolon'] });
+  if (ime === 'shuangpin' && family !== 'luan17') e.input.schemeTypes = ['semicolon'];
   if (shot.composing) e.input.composing = true;
   if (shot.lookingUp) e.input.lookingUp = true;
   const marks = (e.texts || {}).punctuation || {};
   e.texts = Object.assign({}, e.texts, { imeName: IME_NAMES[ime] || ime, comma: marks[','] || ',', period: marks['.'] || '.' });
-  return e;
+  return M.tellBoard(e, family);
 }
 
 // the states in which the app's own keyboards show other keys

@@ -3,6 +3,7 @@
 //! (`bar_layout::height_dp`), the key style choices as the env's `keyStyle`, and the first candidate's block. In points:
 //! a density of 1.
 
+use crate::panics::calm;
 use std::sync::Arc;
 use youmo_board::bar_layout;
 use youmo_board::code_row;
@@ -36,6 +37,8 @@ pub struct SizeSettings {
     pub bottom: Vec<i32>,
     /// Android's and HarmonyOS's 自己调 and 贴底, from a backup: [bottom] is counted from the screen's edge.
     pub bottom_flush: bool,
+    /// With [bottom_flush], a way up whose slider was not moved there: what is kept over the system's row; -1 none.
+    pub bottom_over: Vec<i32>,
 }
 
 impl Default for SizeSettings {
@@ -48,6 +51,7 @@ impl Default for SizeSettings {
             bottom_follow: true,
             bottom: vec![0, 0],
             bottom_flush: false,
+            bottom_over: vec![-1, -1],
         }
     }
 }
@@ -96,7 +100,7 @@ pub fn keyboard_room(
         side_padding: setting(set.side_follow, &set.side, [0, 0]),
         bottom_padding: setting(set.bottom_follow, &set.bottom, [0, 0]),
         bottom_flush: set.bottom_flush,
-        bottom_over: [None; 2],
+        bottom_over: [0, 1].map(|i| set.bottom_over.get(i).copied().filter(|dp| *dp >= 0)),
         theme: themed,
     };
     let text_sp = text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1);
@@ -148,14 +152,14 @@ fn scenes(turned: bool) -> youmo_scene::theme::selector::Set {
 /// theme.
 #[uniffi::export]
 pub fn key_style(border: String, across: String, up_down: String, radius: String) -> Option<String> {
-    key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k))
+    calm(|| None, || key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k)))
 }
 
 /// 候选栏最多显示几个词 as stored (`candidate_bar_count`): how many, 0 for 自动 or one not offered. Each candidate is
 /// then at least the bar's width over it less the gap after it (`bar_layout::most_slot`).
 #[uniffi::export]
 pub fn bar_most(stored: String) -> u32 {
-    bar_layout::most_of(&stored) as u32
+    calm(|| 0, || bar_layout::most_of(&stored) as u32)
 }
 
 /// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
@@ -172,30 +176,46 @@ pub struct FirstBlock {
 /// unfilled.
 #[uniffi::export]
 pub fn first_block(theme: Arc<SceneTheme>, turned: bool, block: bool) -> Option<FirstBlock> {
-    let b = wire::theme_bar_blocked(&theme.0, &scenes(turned), block)?;
-    let first = b.first;
-    let radius = first.radius.unwrap_or(b.radius);
-    let inset = first.inset.unwrap_or(b.inset);
-    Some(FirstBlock {
-        fill: first.fill?.0 as u32,
-        radius: radius.corners.to_vec(),
-        half: radius.half,
-        inset: vec![inset.top, inset.right, inset.bottom, inset.left],
-    })
+    calm(
+        || None,
+        || {
+            let b = wire::theme_bar_blocked(&theme.0, &scenes(turned), block)?;
+            let first = b.first;
+            let radius = first.radius.unwrap_or(b.radius);
+            let inset = first.inset.unwrap_or(b.inset);
+            Some(FirstBlock {
+                fill: first.fill?.0 as u32,
+                radius: radius.corners.to_vec(),
+                half: radius.half,
+                inset: vec![inset.top, inset.right, inset.bottom, inset.left],
+            })
+        },
+    )
 }
 
 /// `code_row::tap_at`: a tap at UTF-16 [offset] of the row (aux, then the code with its cursor drawn); [cursor] -1 for
 /// none. The code point the cursor goes before, for [crate::Keyboard::move_cursor].
 #[uniffi::export]
 pub fn code_tap_at(offset: u32, cursor: i32, aux: u32, preedit: String) -> u32 {
-    let units: Vec<u16> = preedit.encode_utf16().collect();
-    code_row::tap_at(offset as usize, usize::try_from(cursor).ok(), aux as usize, &units) as u32
+    calm(
+        || offset.saturating_sub(aux),
+        || {
+            let units: Vec<u16> = preedit.encode_utf16().collect();
+            code_row::tap_at(offset as usize, usize::try_from(cursor).ok(), aux as usize, &units) as u32
+        },
+    )
+}
+
+/// `code_row::toolbar_fills`.
+#[uniffi::export]
+pub fn toolbar_fills(on: bool, row_in_keyboard: bool, row_empty: bool, toolbar_shown: bool) -> bool {
+    calm(|| false, || code_row::toolbar_fills(on, row_in_keyboard, row_empty, toolbar_shown))
 }
 
 /// `code_row::enlarged`: [cursor] -1 at the code's end.
 #[uniffi::export]
 pub fn code_row_enlarged(was: bool, touched: bool, empty: bool, cursor: i32) -> bool {
-    code_row::enlarged(was, touched, empty, cursor)
+    calm(|| was, || code_row::enlarged(was, touched, empty, cursor))
 }
 
 /// The row's height grown (pt) and its text's size times the normal one's.
@@ -207,18 +227,28 @@ pub fn code_row_enlarged_size() -> Vec<f64> {
 /// `code_row::magnified`: what is before the cursor at code point [cursor] and after it.
 #[uniffi::export]
 pub fn code_magnified(code: String, cursor: u32) -> Vec<String> {
-    let units: Vec<u16> = code.encode_utf16().collect();
-    let (before, after) = code_row::magnified(&units, cursor as usize);
-    vec![before, after]
+    calm(
+        || vec![code.clone(), String::new()],
+        || {
+            let units: Vec<u16> = code.encode_utf16().collect();
+            let (before, after) = code_row::magnified(&units, cursor as usize);
+            vec![before, after]
+        },
+    )
 }
 
 /// `code_row::magnifier_top` and `magnifier_left`, in points: the magnifier's left and top.
 #[uniffi::export]
 pub fn code_magnifier_at(x: f64, own: Vec<f64>, row: Vec<f64>, room_top: f64, width: f64, gap: f64) -> Vec<f64> {
-    let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0) as i32;
-    let left = code_row::magnifier_left(x as i32, at(&own, 0), width as i32);
-    let top = code_row::magnifier_top(at(&row, 0), at(&row, 1), at(&own, 1), gap as i32, room_top as i32);
-    vec![f64::from(left), f64::from(top)]
+    calm(
+        || vec![0.0, 0.0],
+        || {
+            let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0) as i32;
+            let left = code_row::magnifier_left(x as i32, at(&own, 0), width as i32);
+            let top = code_row::magnifier_top(at(&row, 0), at(&row, 1), at(&own, 1), gap as i32, room_top as i32);
+            vec![f64::from(left), f64::from(top)]
+        },
+    )
 }
 
 #[cfg(test)]
@@ -274,6 +304,13 @@ mod tests {
         );
         let own = |at| room(SizeSettings { bottom: vec![at, 0], bottom_flush: true, ..padded.clone() }, phone).bottom;
         assert_eq!((own(0), own(48), own(90)), (0.0, 0.0, 15.0), "a backup's 自己调, from the edge");
+        // Android's 20 over a bar of 48, turned dragged to 90
+        let set =
+            SizeSettings { bottom: vec![68, 90], bottom_flush: true, bottom_over: vec![20, -1], ..padded.clone() };
+        assert_eq!(room(set.clone(), phone).bottom, 20.0, "its slider not moved: over the system's row");
+        assert_eq!(room(set.clone(), (852.0, 393.0)).bottom, 56.0, "from the edge, the row 34 of it");
+        let level = SizeSettings { bottom: vec![8, 8], bottom_flush: false, ..set };
+        assert_eq!(room(level, phone).bottom, 8.0, "a level chosen here since");
     }
 
     #[test]

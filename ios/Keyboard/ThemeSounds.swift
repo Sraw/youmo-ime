@@ -103,17 +103,31 @@ final class ThemeSounds {
         }()
         p.volume = Float(min(1, max(0, volume)))
         p.currentTime = 0
+        let played = p.play()
         keepWarm(file)
-        return p.play()
+        return played
     }
 
     private func keepWarm(_ file: String) {
         recent.removeAll { $0 == file }
         recent.append(file)
-        guard recent.count > Self.warm, let old = players[recent[0]], !old.contains(where: \.isPlaying) else { return }
-        let gone = recent.removeFirst()
-        let made = old.first?.url.flatMap { try? AVAudioPlayer(contentsOf: $0) }
-        players[gone] = [made ?? old[0]]
+        while recent.count > Self.warm, let old = players[recent[0]], !old.contains(where: \.isPlaying) {
+            unprepare(recent.removeFirst(), old[0])
+        }
+    }
+
+    // [old], which stays where the file is gone, made anew off the main thread
+    private func unprepare(_ file: String, _ old: AVAudioPlayer) {
+        players[file] = [old]
+        let now = turn
+        Self.loader.async { [weak self] in
+            guard let made = old.url.flatMap({ try? AVAudioPlayer(contentsOf: $0) }) else { return }
+            DispatchQueue.main.async {
+                // played again meanwhile, it is warm
+                guard let self, self.turn == now, !self.recent.contains(file) else { return }
+                self.players[file] = [made]
+            }
+        }
     }
 
     /// The players and their files let go of: loaded again at the next press.

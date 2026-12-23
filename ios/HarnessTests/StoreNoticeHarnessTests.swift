@@ -37,6 +37,21 @@ final class StoreNoticeHarnessTests: HarnessCase {
         XCTAssertEqual(notice, "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复")
     }
 
+    /// The keyboard's process ended before the notice was said: the next one, its record sound, says it.
+    // @Uat("WD-47")
+    func testLearningSetAsideIsSaidByTheNextProcess() throws {
+        try launch()
+        try garble()
+        h.relaunched(text: "")
+        XCTAssertNil(Typing.shared.opened())
+        h.relaunched(text: "")
+        h.show()
+        XCTAssertEqual(notice, "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复")
+        h.relaunched(text: "")
+        h.show()
+        XCTAssertFalse(app.staticTexts["notice"].exists)
+    }
+
     private func garble() throws {
         type("shijie")
         XCTAssertTrue(candidate("世界").waitForExistence(timeout: 5), app.debugDescription)
@@ -66,5 +81,41 @@ final class StoreNoticeHarnessTests: HarnessCase {
         app.buttons["key-space"].tap()
         XCTAssertEqual(notice, "学到的词现在存不下，键盘收起后会丢：请腾出手机空间")
         assertNoticeWhole()
+    }
+
+    /// Refused with nothing typed after it: said at the next field.
+    // @Uat("WD-84")
+    func testWordsNotSavedAreSaidAtTheNextField() throws {
+        try launch()
+        type("shijie")
+        let first = try XCTUnwrap(Typing.shared.candidates(from: 0, count: 1).first?.text)
+        try FileManager.default.createDirectory(at: h.home.appendingPathComponent("engine/words.blocked.new/x"),
+                                                withIntermediateDirectories: true)
+        let line = try XCTUnwrap(Typing.shared.menu(0, first, paged: false, learning: true).first { $0.label == "屏蔽" })
+        _ = Typing.shared.menuAct(try XCTUnwrap(line.then.last).id)
+        h.hide()
+        h.show()
+        XCTAssertEqual(notice, "学到的词现在存不下，键盘收起后会丢：请腾出手机空间")
+    }
+
+    /// The app has the store: a word learned in memory alone meanwhile is not said to want room once the store is back.
+    // @Uat("WD-84")
+    func testWhatMemoryAloneLearnedIsNotSaidToWantRoom() throws {
+        try launch()
+        type("nihao")
+        app.buttons["key-space"].tap()
+        var wanted = false
+        Shared.onStoreWanted { wanted = true }
+        Shared.wantStore()
+        XCTAssertTrue(h.until { wanted })
+        type("shijie")
+        XCTAssertTrue(candidate("世界").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-space"].tap()
+        XCTAssertFalse(Typing.shared.keeps)
+        h.hide()
+        sleep(2)
+        h.show()
+        XCTAssertTrue(Typing.shared.keeps)
+        XCTAssertEqual(notice, "")
     }
 }

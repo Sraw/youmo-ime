@@ -1,11 +1,15 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { PackState } from 'libyoumo_ohos.so';
 import { OpenPack, PackGate } from '../main/ets/common/Packs';
 import { NO_FILE } from '../main/ets/common/Files';
 import { noEngineSaid, PackSession, SessionEngine, SessionHost } from '../main/ets/ime/PackSession';
 import { Doors } from './Packs.test';
 
 const NO_KEY = 13900012;
+const NO_GROUP = '读不到你的词和设置，先只能打字母；一直这样就重启手机';
+
+function soon(): Promise<void> {
+  return new Promise<void>((r: () => void) => setTimeout(r, 0));
+}
 
 class Opened implements SessionEngine {
   kept: boolean;
@@ -27,10 +31,11 @@ class Opened implements SessionEngine {
 // the keyboard around a session, as Typing.ets is
 class Keyboard implements SessionHost {
   readonly packs: Doors = new Doors();
+  // the packs an engine was opened on; those that open none
+  typedOn: string[] = [];
+  refuses: string = '';
   readonly session: PackSession = new PackSession(this);
   on: Opened | undefined = undefined;
-  // PackState's gate
-  gates: string = '';
   opens: boolean = true;
   // the learning directory: another engine on it, or not to be had though free
   busy: boolean = false;
@@ -82,19 +87,18 @@ class Keyboard implements SessionHost {
     }
   }
 
-  check(_pack: OpenPack): PackState {
-    this.may('check');
-    return { gate: this.gates, version: 2, size: 1, said: '' };
-  }
-
   readSettings(): void {
     this.may('read');
     this.settings = !this.locked;
     this.steps.push('read');
   }
 
-  open(_pack: OpenPack): boolean {
+  open(pack: OpenPack): boolean {
     this.may('open');
+    this.typedOn.push(pack.stamp);
+    if (this.refuses.includes(pack.stamp)) {
+      return false;
+    }
     this.steps.push(this.settings ? 'open' : 'open unread');
     if (this.opens) {
       this.on = new Opened(!this.busy && !this.bad);
@@ -238,18 +242,18 @@ export default function packSessionTest() {
     it('only_a_pack_that_fails_its_checks_has_a_gate', 0, () => {
       const k = new Keyboard();
       k.packs.there = 'a';
-      k.gates = 'later';
+      k.packs.gate = 'later';
       k.field();
       expect(k.gate).assertUndefined();
       expect(k.status).assertContain('还读不到');
-      k.gates = 'damaged';
+      k.packs.gate = 'damaged';
       k.field();
       expect(k.gate?.title).assertEqual('文字包已损坏，请重新导入');
       expect(k.status).assertEqual('');
       expect(k.told()).assertEqual('read,read');
       // another imported
       k.packs.there = 'b';
-      k.gates = '';
+      k.packs.gate = '';
       k.field();
       expect(k.gate).assertUndefined();
       expect(k.told()).assertEqual('read,open');
@@ -315,14 +319,16 @@ export default function packSessionTest() {
       for (const step of ['check', 'open']) {
         const k = new Keyboard();
         k.packs.there = 'a';
+        k.packs.checkFails = step === 'check';
         k.throws = step;
         k.field();
         expect(k.status).assertContain('没打开');
         expect(k.gate).assertUndefined();
-        k.throws = 'check';
+        k.packs.checkFails = true;
         k.key();
         expect(k.packs.open).assertEqual(0);
         k.throws = '';
+        k.packs.checkFails = false;
         k.field();
         expect(k.on !== undefined).assertTrue();
         expect(k.status).assertEqual('');
@@ -351,7 +357,7 @@ export default function packSessionTest() {
       k.field();
       k.key();
       expect(k.gate).assertUndefined();
-      expect(k.status).assertContain('从应用市场重新安装');
+      expect(k.status).assertEqual(NO_GROUP);
       expect(k.packs.asked).assertEqual(1);
       k.packs.regroups = true;
       k.field();
@@ -381,6 +387,236 @@ export default function packSessionTest() {
       k.lock(false);
       k.field();
       expect(k.status).assertEqual('');
+    });
+
+    it('told_wrongly_of_no_data_group_the_engine_is_closed_and_the_users_opened_once_it_is_there', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.packs.group = false;
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own');
+      expect(k.packs.asked).assertEqual(1);
+      k.told();
+      k.packs.regroups = true;
+      k.field();
+      // not a key more on the settings and the learning of no one's
+      expect(k.told()).assertEqual('read,close');
+      await soon();
+      expect(k.told()).assertEqual('read,open');
+      expect(k.status).assertEqual('');
+      done();
+    });
+
+    it('without_the_users_words_and_settings_no_engine_is_opened_and_it_is_said', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      // as SettingsStore answers where the group is known to be there
+      k.packs.group = false;
+      k.packs.found = false;
+      k.finds = false;
+      k.packs.regroupable = false;
+      for (let i = 0; i < 4; i++) {
+        k.field();
+        await soon();
+        expect(k.status).assertEqual(NO_GROUP);
+      }
+      expect(k.typedOn.length).assertEqual(0);
+      k.packs.group = true;
+      k.finds = true;
+      k.key();
+      await soon();
+      expect(k.typedOn.join()).assertEqual('own');
+      expect(k.status).assertEqual('');
+      done();
+    });
+
+    it('what_is_advised_beside_the_apps_own_pack_is_no_import', 0, () => {
+      const wrong: string[] = [];
+      // [why, the app's own version, what it says of one that does not open, of one that does not read]
+      const rows: [string, number, string, string][] = [
+        ['only an import can help', 0, '重新导入', '重新导入'],
+        ['an import would be refused', 4, '重启手机，或到应用市场更新', '重启手机']
+      ];
+      for (const r of rows) {
+        const k = new Keyboard();
+        const says = (when: string, wants: string) => {
+          if (k.status !== wants) {
+            wrong.push(`${r[0]}, ${when}: ${k.status}`);
+          }
+        };
+        k.packs.own = r[1];
+        k.packs.there = r[1] === 0 ? 'a' : '';
+        k.opens = false;
+        k.field();
+        says('does not open', `文字包没打开，先只能打字母；老这样就${r[2]}`);
+        k.throws = 'open';
+        k.field();
+        says('throws', `文字包没打开，先只能打字母；老这样就${r[2]}`);
+        k.lock(true);
+        for (let i = 0; i < 5; i++) {
+          k.field();
+        }
+        says('locked', `文字包还读不到，先只能打字母；解锁后老这样就${r[3]}`);
+        if (!k.session.unreadable()) {
+          wrong.push(`${r[0]}: not told as unreadable`);
+        }
+      }
+      expect(wrong.join('\n')).assertEqual('');
+    });
+
+    it('an_import_the_apps_own_pack_caught_up_with_goes_once_the_engine_reads_the_own', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.packs.there = 'v3';
+      k.packs.standing = 'spare';
+      k.packs.sweepFails = true;
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own');
+      expect(k.packs.sweeps).assertEqual(0);
+      // not under what is typed
+      k.composing = true;
+      k.tick();
+      expect(k.packs.sweeps).assertEqual(0);
+      k.composing = false;
+      k.tick();
+      expect(k.packs.sweeps).assertEqual(1);
+      await soon();
+      // it failed: again at the next field, on the same engine, one timer at a time
+      k.packs.sweepFails = false;
+      k.field();
+      k.field();
+      expect(k.timers.length).assertEqual(1);
+      k.tick();
+      await soon();
+      expect(k.packs.dropped.join()).assertEqual('4');
+      // the engine stays, and nothing is left to do
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own');
+      expect(k.timers.length).assertEqual(0);
+      expect(k.packs.open).assertEqual(0);
+      done();
+    });
+
+    it('what_an_import_killed_left_is_looked_for_once_though_nothing_is_imported', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.field();
+      k.tick();
+      await soon();
+      expect(k.packs.sweeps).assertEqual(1);
+      k.field();
+      expect(k.timers.length).assertEqual(0);
+      // one that did not read as the engine opened
+      k.packs.there = 'v3';
+      k.packs.standing = 'spare';
+      k.field();
+      k.tick();
+      await soon();
+      expect(k.packs.dropped.join()).assertEqual('4');
+      // a build without a pack of its own: the app's import page is all there is
+      const none = new Keyboard();
+      none.packs.there = 'a';
+      none.field();
+      expect(none.timers.length).assertEqual(0);
+      done();
+    });
+
+    it('nothing_is_deleted_without_an_engine_on_the_apps_own_pack', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.packs.there = 'v3';
+      k.packs.standing = 'spare';
+      k.refuses = 'own';
+      k.field();
+      expect(k.status).assertContain('没打开');
+      expect(k.timers.length).assertEqual(0);
+      // opened, and closed before the delete
+      k.refuses = '';
+      k.field();
+      k.close();
+      k.tick();
+      await soon();
+      expect(k.packs.sweeps).assertEqual(0);
+      k.field();
+      k.tick();
+      await soon();
+      expect(k.packs.sweeps).assertEqual(1);
+      done();
+    });
+
+    it('what_a_running_import_holds_is_looked_for_again_at_the_next_field', 0, async (done: Function) => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.packs.held = true;
+      k.field();
+      k.tick();
+      await soon();
+      k.packs.held = false;
+      k.field();
+      k.tick();
+      await soon();
+      expect(k.packs.sweeps).assertEqual(2);
+      k.field();
+      expect(k.timers.length).assertEqual(0);
+      done();
+    });
+
+    it('a_mark_not_cleared_as_the_import_opened_is_at_the_next_field', 0, () => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.packs.there = 'v5';
+      k.packs.noted = 'v5';
+      k.packs.noteFails = true;
+      k.field();
+      expect(k.packs.noted).assertEqual('v5');
+      k.packs.noteFails = false;
+      k.field();
+      expect(k.packs.noted).assertEqual('');
+      expect(k.typedOn.join()).assertEqual('v5');
+    });
+
+    it('a_newer_import_is_typed_with_and_the_apps_own_where_that_does_not_open', 0, () => {
+      const k = new Keyboard();
+      k.packs.own = 4;
+      k.field();
+      k.packs.there = 'v5';
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own,v5');
+      expect(k.packs.dropped.length).assertEqual(0);
+      // deleted by the user
+      k.packs.there = '';
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own,v5,own');
+      // one that does not open: passed over, not at each field again, and left there
+      k.packs.there = 'v6';
+      k.refuses = 'v6';
+      k.field();
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own,v5,own,v6,own');
+      expect(k.status).assertEqual('');
+      expect(k.packs.there).assertEqual('v6');
+      // the app's pages are told, until one opens
+      expect(k.packs.noted).assertEqual('v6');
+      k.packs.there = 'v7';
+      k.field();
+      expect(k.typedOn.join()).assertEqual('own,v5,own,v6,own,v7');
+      expect(k.packs.noted).assertEqual('');
+      // no engine opens at a next field: the mark is not looked for again
+      const notes = k.packs.notes;
+      k.field();
+      expect(k.packs.notes).assertEqual(notes);
+      // neither opens: the imported one is not to blame
+      const both = new Keyboard();
+      both.packs.own = 4;
+      both.packs.there = 'v5';
+      both.opens = false;
+      both.field();
+      expect(both.status).assertContain('没打开');
+      expect(both.packs.noted).assertEqual('');
+      both.opens = true;
+      both.field();
+      expect(both.typedOn.join()).assertEqual('v5,own,v5');
+      expect(both.packs.open).assertEqual(0);
     });
 
     it('a_free_learning_directory_that_does_not_open_is_not_tried_for_ever', 0, () => {

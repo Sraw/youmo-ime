@@ -14,6 +14,7 @@ extension TypingUITests {
     }
 
     /// 你好 held: its line opens the word card, a character's row its card and ‹ back to the word; 上屏 types the word.
+    // @Uat("PY-124")
     func testWordCard() {
         launch()
         type("nihao")

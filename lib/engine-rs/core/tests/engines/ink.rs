@@ -473,9 +473,8 @@ fn a_mark_typed_after_a_written_sentence_is_the_first_its_backspaces_take() {
                 }
                 w.afresh(PINYIN);
                 // three take the whole sentence: in doubt it may stay, never is one still there taken back
-                if learned {
-                    assert_eq!(w.words(UserWordKind::Learned), ["好拟"], "{mark:?}");
-                }
+                let words = w.words(UserWordKind::Learned);
+                assert!(words == ["好拟"] || !learned && words.is_empty(), "{mark:?} {backspaces}: {words:?}");
             });
         }
     }

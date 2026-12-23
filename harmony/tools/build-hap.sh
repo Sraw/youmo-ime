@@ -1,8 +1,11 @@
 #!/bin/sh
 # The whole HarmonyOS build from the command line: the Rust library, handwriting's, ohpm's packages, then hvigor's HAP
-# (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set).
+# (entry/build/default/outputs/default/entry-default-unsigned.hap; -signed.hap once a signing config is set) and, with
+# TEXT_PACK, the text pack's HSP beside it (textpack/build/default/outputs/default/textpack-default-*.hsp), installed with the HAP.
 # DEVECO: DevEco Studio's Contents (default /Applications/DevEco-Studio.app/Contents); BUILD_MODE: debug or release;
-# TEXT_PACK: a text pack put into a debug HAP, for an install without the data group (it cannot import one); unset, none.
+# TEXT_PACK: the text pack the app carries, signed with the release key (`./gradlew :app:packTextPack` in app/build/packs, or a
+# release's). A release has to have it, whole and of packs.properties' version (pack-check.py); a debug build without it asks for
+# an import.
 # VOICE_PACK: likewise a voice pack, which such a keyboard unpacks into its own files at the first tap of the microphone;
 # VOICE_CLIP (with UAT=1): a 16 kHz mono WAV the keyboard's microphone hears in its place, for an emulator's tests.
 # UAT=1: the debug HAP uat.py runs on, whose data hdc can clear (UatReset.ets): not one to give anyone.
@@ -31,9 +34,15 @@ if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${VOICE_PACK:-}${VOICE_CLIP:-}"
   echo "VOICE_PACK and VOICE_CLIP are a debug HAP's (unset them)" >&2
   exit 1
 fi
-if [ "${BUILD_MODE:-debug}" = release ] && [ -n "${TEXT_PACK:-}" ]; then
-  echo "TEXT_PACK is a debug HAP's: a release's pack is imported in the app (unset it)" >&2
+if [ -n "${TEXT_PACK:-}" ] && [ ! -f "$TEXT_PACK" ]; then
+  echo "no text pack at $TEXT_PACK" >&2
   exit 1
+fi
+# it is copied from another directory than the caller's
+case "${TEXT_PACK:-}" in ""|/*) ;; *) TEXT_PACK="$PWD/$TEXT_PACK" ;; esac
+if [ "${BUILD_MODE:-debug}" = release ]; then
+  [ -n "${TEXT_PACK:-}" ] || { echo "a release carries its text pack: set TEXT_PACK (./gradlew :app:packTextPack)" >&2; exit 1; }
+  "$here/pack-check.py" "$TEXT_PACK" || { echo "$TEXT_PACK is no release's text pack" >&2; exit 1; }
 fi
 deveco="${DEVECO:-/Applications/DevEco-Studio.app/Contents}"
 export DEVECO_SDK_HOME="$deveco/sdk"
@@ -72,12 +81,17 @@ esac
 "$here/build-voice.sh"
 "$here/build-so.sh"
 cd "$here/.."
+# the HAP's own place for it before 0.8.0
 rm -f entry/src/main/resources/rawfile/text.youmopack
 mkdir -p entry/src/main/resources/rawfile
+# the HSP too: an earlier build's is not this one's to install
+rm -rf textpack/src/main/resources/rawfile textpack/build
+modules=entry@default
 if [ -n "${TEXT_PACK:-}" ]; then
-  [ -f "$TEXT_PACK" ] || { echo "no text pack at $TEXT_PACK" >&2; exit 1; }
-  cp -c "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack 2>/dev/null ||
-    cp "$TEXT_PACK" entry/src/main/resources/rawfile/text.youmopack
+  mkdir -p textpack/src/main/resources/rawfile
+  cp -c "$TEXT_PACK" textpack/src/main/resources/rawfile/text.youmopack 2>/dev/null ||
+    cp "$TEXT_PACK" textpack/src/main/resources/rawfile/text.youmopack
+  modules=entry@default,textpack@default
 fi
 # silero, which either voice pack's engine reads (the voice packs' own is an older one), as Android's APK carries it
 rm -rf entry/src/main/resources/rawfile/voice
@@ -131,9 +145,10 @@ cp ../app/src/main/res/raw/builtin_theme_*.theme entry/src/main/resources/rawfil
 # the licences page's list, with the texts
 ../app/licenses/licenses.py ohos entry/src/main/resources/rawfile/licenses.json
 ohpm install
-"$deveco/tools/hvigor/bin/hvigorw" assembleHap --mode module -p module=entry@default -p product=default \
+"$deveco/tools/hvigor/bin/hvigorw" assembleHap ${TEXT_PACK:+assembleHsp} --mode module -p module="$modules" -p product=default \
   -p buildMode="${BUILD_MODE:-debug}" --no-daemon
 if [ "${BUILD_MODE:-debug}" = release ]; then
-  "$here/release-check.sh" entry/build/default/outputs/default/*.hap
+  "$here/release-check.sh" entry/build/default/outputs/default/*.hap textpack/build/default/outputs/default/*.hsp
 fi
 ls -l entry/build/default/outputs/default/*.hap
+[ -z "${TEXT_PACK:-}" ] || ls -l textpack/build/default/outputs/default/*.hsp

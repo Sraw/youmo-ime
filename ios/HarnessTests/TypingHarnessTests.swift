@@ -73,6 +73,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// Backspace takes an emoji whole, and one of a run of the same.
     // @From("testEditEmoji")
+    // @Uat("KB-10")
     func testEditEmoji() throws {
         try launch(["-text", "哈哈👨‍👩‍👧👍🏽🇨🇳😀"])
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -197,6 +198,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// The expanded page's bar: a tone keeps the candidates by it, ✕ brings them back, 单 lists lone characters; a tap picks.
     // @From("testFilterBar")
+    // @Uat("PY-145")
     func testFilterBar() throws {
         try launch()
         UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
@@ -251,7 +253,7 @@ final class TypingHarnessTests: HarnessCase {
     /// The bar's buttons where they were after typing, in VoiceOver's words; ⋯'s panel changes the keyboard; 联想's ×
     /// brings them back.
     // @From("testToolbar")
-    // @Uat("TB-110")
+    // @Uat("TB-110", "AX-14")
     func testToolbar() throws {
         try launch()
         openToolbar()
@@ -356,6 +358,7 @@ final class TypingHarnessTests: HarnessCase {
     /// The symbol panel locked: a symbol of the recently used tapped twice is typed twice, though the first tap makes
     /// it the most recent; 图形 scrolled down stays there as the lock is tapped.
     // @From("testPanelLocked")
+    // @Uat("PAN-05")
     func testPanelLocked() throws {
         try launch()
         app.buttons["key-symbols"].tap()
@@ -379,6 +382,7 @@ final class TypingHarnessTests: HarnessCase {
     /// The nine keys: 64 offers ni among the side's syllables, 64426 你好 first, Space commits it; idle, 1 types its
     /// first mark; 重输 drops what is typed.
     // @From("testNine")
+    // @Uat("T9-01", "T9-02", "T9-03", "T9-11")
     func testNine() throws {
         try launch(nine: true)
         XCTAssertEqual(app.buttons["nine-side-0"].label, "，", "the side column's marks as typed")
@@ -425,6 +429,7 @@ final class TypingHarnessTests: HarnessCase {
     /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing the candidate
     /// of that number. A letter held for commits the list's first whatever page is shown, the rest dropped.
     // @From("testNineHeld")
+    // @Uat("T9-10", "T9-22")
     func testNineHeld() throws {
         try launch(nine: true)
         func swipeUp(_ key: String) {
@@ -461,6 +466,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// Backspace held over something typed stops once that is deleted: the field's text stays.
     // @From("testBackspaceHeld")
+    // @Uat("KB-112")
     func testBackspaceHeld() throws {
         try launch(["-text", "xxxxxxxx"])
         type("ni")
@@ -668,6 +674,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// The space slid left moves the cursor by whole characters, then in the pinyin.
     // @From("testSpaceSlides")
+    // @Uat("KB-17")
     func testSpaceSlides() throws {
         try launch(["-text", "好👨‍👩‍👧👍a"])
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -688,6 +695,7 @@ final class TypingHarnessTests: HarnessCase {
     /// ⌫ swiped left deletes at the lift what the strip says, also held past the strip's 3 s, back again nothing; up
     /// clears, down puts back, also all the field had and pinyin typed.
     // @From("testBackspaceSwipes")
+    // @Uat("KB-13")
     func testBackspaceSwipes() throws {
         try launch(["-text", "今天天气很好"])
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -730,6 +738,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     // @From("testStrokeFilter")
+    // @Uat("KB-42")
     func testStrokeFilter() throws {
         try launch(options: "key_drawing=StrokeFilter")
         type("shi")
@@ -743,6 +752,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// 筛选方式 tones: lines drawn are ˉ ˊ ˋ, straight down nothing; strokes again once flipped back. @Uat KB-450
+    // @Uat("KB-450")
     func testToneFilterOnTheKeys() throws {
         try launch(options: "key_drawing=StrokeFilter")
         UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
@@ -779,6 +789,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens ⋯'s panel; up does
     /// nothing till set to 收起键盘; nothing typed by any.
+    // @Uat("KB-451", "KB-452")
     func testTwoFingerSwipes() throws {
         try launch(options: "key_drawing=StrokeFilter")
         UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
@@ -930,7 +941,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// And Unicode's code: its first character.
-    // @Uat("KB-474")
+    // @Uat("KB-474", "QU-06")
     func testClearOverUnicodeFromEnglish() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
         app.buttons["key-lang"].tap()
@@ -1010,6 +1021,7 @@ final class TypingHarnessTests: HarnessCase {
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's
     /// tests: XCTest takes one finger for the other there.
     // @From("testOverlappingTaps")
+    // @Uat("KB-453")
     func testOverlappingTaps() throws {
         try launch()
         for word in ["ni", "in"] {
@@ -1032,6 +1044,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// 连按两下空格打出: a second space within 0.3 s takes the first's place; a third is a space, the pair used up.
+    // @Uat("KB-371")
     func testDoubleSpace() throws {
         try launch(options: "double_space=FullStop")
         spaces(3)
@@ -1039,6 +1052,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// The pair after a candidate the first put in: the mark follows it.
+    // @Uat("KB-371")
     func testDoubleSpaceAfterACandidate() throws {
         try launch(options: "double_space=FullStop")
         type("nihao")
@@ -1048,6 +1062,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// Too far apart: two spaces.
+    // @Uat("KB-371")
     func testDoubleSpaceSlow() throws {
         try launch(options: "double_space=FullStop")
         app.buttons["key-space"].tap()
@@ -1073,6 +1088,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// A password's two quick spaces stay two, Chinese chosen there or not.
     // kept as a guard: iOS gives a secure field its own keyboard, but a host may not mark one secure
+    // @Uat("KB-371")
     func testDoubleSpaceInAPassword() throws {
         try launch(options: "double_space=FullStop")
         h.otherField { $0.isSecureTextEntry = true }
@@ -1085,6 +1101,7 @@ final class TypingHarnessTests: HarnessCase {
 
     /// 滑行输入: a line over the letters of nihao is read as it.
     // @From("testGlide")
+    // @Uat("PY-50")
     func testGlide() throws {
         try launch(options: "key_drawing=Glide")
         h.touches([glideLine("nihao")])

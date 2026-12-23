@@ -1,10 +1,12 @@
 """uat/15-privacy-backup.md. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
 import os
+import re
 import tempfile
 import time
 import zipfile
 
+import uat
 from uat import (PKG, Blocked, case, check, choose, ensure_ime, first, glide_on, home, open_url,
                  path_steps, reset, script, in_picker, to_downloads, HARMONY_DOWNLOAD, _layout_text, _layout_texts, _middle)
 
@@ -924,3 +926,188 @@ case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
 case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)
 case("PR-118", needs="manual:恢复、退回以后看学到的、导入的词还在；规则由 Rust 的测试断言")(lambda d: None)
+case("PR-119", platforms="ios", needs="iosunit:FullAccessHarnessTests 的 testASensitiveFieldIsNotReadWithFullAccess、testASensitiveFieldIsNotReadWithoutFullAccess")(lambda d: None)
+
+
+@case("PR-140", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页",
+      covers="PR-10 PR-77 QU-16")
+def pr140(d):
+    words, bar = script("13-words"), script("05-toolbar")
+    quick = lambda: words.hm_rows(d, "quick-")
+
+    def entries():
+        d.app_page("quick-phrases")
+        time.sleep(1)
+        d._scroll_to(table)
+        off = (d._node(table) or {}).get("checked")
+        d._scroll_to("quick-0", back=True)
+        return quick(), off
+
+    def per_page():
+        d.app_page("custom-phrases")
+        return words.hm_rows(d, "phrase-")
+    d.app_page("custom-phrases")
+    d._tap_node("phrases-add")
+    d.fill("phrase-key", "dz")
+    d.fill("phrase-value", "北京市海淀区")
+    d._tap_node("phrase-ok")
+    d.app_page("quick-phrases")
+    for key, content in (("addr", "addr-1"), ("gh", "work-9")):
+        d._tap_node("quick-add")
+        d.fill("quick-key", key)
+        d.fill("quick-content", content)
+        d._tap_node("quick-ok")
+    for _ in range(4):
+        tables = sorted(uat._layout_nodes(d.hdc.layout(), "quick-table-"))
+        if tables:
+            break
+        d.hdc.sh("uitest uiInput swipe 600 1800 600 900 1200")
+        time.sleep(1)
+    check(tables, "快速输入页上找不到自带的表")
+    table = tables[0]
+    d._scroll_to(table)
+    d._tap_node(table)
+    d.settings(keyboard_long_press_delay=450)
+    d.back_to_field()
+    # used last: first of the list
+    d.bar("quick_input")
+    c = d.cands(want="addr-1")
+    d.pick(next(i for i, t in enumerate(c, 1) if "addr-1" in t))
+    d.expect_field("addr-1")
+    was, slow = (entries(), per_page()), bar._settings_value(d, "long-press")
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "own.youmobackup")
+        d._back_home()
+        d.backup_page()
+        d.make_backup(p)
+        d._back_home()
+        d.app_page("custom-phrases")
+        d._tap_node("phrase-0")
+        d._tap_node("phrase-delete")
+        d.app_page("quick-phrases")
+        d._tap_node("quick-0")
+        d._tap_node("quick-delete")
+        d._scroll_to(table)
+        d._tap_node(table)
+        d.app_page("custom-phrases")
+        d._tap_node("phrases-add")
+        d.fill("phrase-key", "yx")
+        d.fill("phrase-value", "test@example.com")
+        d._tap_node("phrase-ok")
+        changed = entries(), per_page()
+        d.settings(keyboard_long_press_delay=200)
+        quick_press = bar._settings_value(d, "long-press")
+        # 最近 has it once pasted: the case is not let read the pasteboard
+        bar.harmony_clip(d, "公园")
+        d.bar("clipboard")
+        d._tap_node("clip-paste")
+        d.expect_field("公园")
+        d.clear()
+        d._back_home()
+        d.backup_page()
+        asked = d.read_backup(p)
+        d.restore_read()
+    now, again = (entries(), per_page()), bar._settings_value(d, "long-press")
+    d.back_to_field()
+    d.type("dz")
+    phrase, code = d.cands()[:1], d.preedit()
+    d.clear()
+    d.type("yx")
+    gone = d.cands()
+    d.clear()
+    d.bar("clipboard")
+    clip = (d._node("clip-0") or {}).get("text", "")
+    d._tap_node("clip-back")
+    check(was[0][0][0].startswith("addr") and len(was[0][0]) == 2 and was[0][1] == "false", f"备份前 {was}")
+    check(changed != was, f"改了之后还是 {changed}")
+    check("鸿蒙手机" in asked, f"确认框「{asked[:80]}」")
+    check(now == was, f"恢复后 {now}，备份时 {was}")
+    check(phrase == ["北京市海淀区"], f"恢复后打 dz，编码行是「{code}」，首选 {phrase}")
+    check("长" in slow and "短" in quick_press, f"长按延迟：备份前「{slow}」，改后「{quick_press}」")
+    check(again == slow, f"恢复后长按延迟是「{again}」，备份时「{slow}」")
+    check("test@example.com" not in gone, f"备份之后加的短语 yx 还在：{gone[:4]}")
+    check("公园" in clip, f"恢复后剪贴板最近第一条是「{clip}」，不是备份之后复制的「公园」")
+    return f"短语、快速输入的条目和先后、关掉的表都回来：{now}"
+
+
+@case("PR-141", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的输入习惯开关",
+      covers="PR-17")
+def pr141(d):
+    words = script("13-words")
+    s05 = script("05-toolbar")
+
+    def cell():
+        if not d._node("bar-more"):
+            d._tap_node("bar-menu")
+        d._tap_node("bar-more")
+        return d._await("more-habits", "⋯ 的面板", 5).get("text", "")
+
+    def recent():
+        """whether the emoji panel has 最近"""
+        d.bar("emoji")
+        d._await("emoji-list", "表情面板", 5)
+        texts = [t for t in uat._layout_texts(d.hdc.layout()) if t]
+        used = texts[texts.index("最近使用") + 1:][:1] == ["😀"] if "最近使用" in texts else False
+        d.shot("kb", "表情面板")
+        d.press("back")
+        d._keys = None
+        return used
+    d.app_page("custom-phrases")
+    d._tap_node("phrases-add")
+    d.fill("phrase-key", "dz")
+    d.fill("phrase-value", "北京市海淀区")
+    d._tap_node("phrase-ok")
+    d.back_to_field()
+    d.type("shi")
+    c = d.cands()
+    pinned = c[4]
+    d.hold(5)
+    d.menu_tap("固定首位")
+    time.sleep(3.5)
+    i = d.cands().index("是") + 1
+    d.hold(i)
+    d.menu_tap("屏蔽")
+    d.menu_tap("确定屏蔽")
+    time.sleep(3.5)
+    d.clear()
+    d.bar("emoji")
+    d._await("emoji-list", "表情面板", 5)
+    words.hm_text(d, "😀")
+    d.press("back")
+    d._keys = None
+    d.clear()
+    on = words.hm_first(d, "shi", 8), words.hm_first(d, "dz"), recent()
+    was = cell()
+    d._tap_node("more-habits")
+    said = s05._said(d, "已不用我的输入习惯")
+    d._tap_node("bar-more")
+    off = words.hm_first(d, "shi", 8), words.hm_first(d, "dz"), recent()
+    lit = cell()
+    d._tap_node("bar-more")
+    d.settings_page("words")
+    d._scroll_to("settings-use-habits")
+    switch = (d._node("settings-use-habits") or {}).get("checked")
+    d.shot("full", "词库与短语：用我的输入习惯 关着")
+    d._tap_node("settings-use-habits")
+    d.back_to_field()
+    back = cell()
+    d._tap_node("bar-more")
+    again = words.hm_first(d, "shi", 8), words.hm_first(d, "dz"), recent()
+    check(on[0][0] == pinned and "是" not in on[0] and on[1] == ["北京市海淀区"] and on[2], f"关之前 {on}")
+    check("在 ⋯ 里恢复" in said, f"提示「{said}」")
+    check(off[0][0] != pinned and "是" not in off[0], f"不用习惯时 shi 是 {off[0]}（固定的 {pinned}）")
+    check(off[1] != ["北京市海淀区"] and not off[2], f"不用习惯时 dz 是 {off[1]}，表情的最近 {off[2]}")
+    check("不用我的输入习惯" in was and "恢复我的输入习惯" in lit, f"⋯ 里那一格：{was} → {lit}")
+    check(switch == "false" and "不用我的输入习惯" in back, f"页上的开关是 {switch}，打开后 ⋯ 里是「{back}」")
+    check(again == on, f"恢复后 {again}，之前 {on}")
+    return f"shi {on[0][0]} → {off[0][0]} → {again[0][0]}，一直没有「是」；dz {on[1]} → {off[1]}"
+
+
+@case("PR-142", base="B0", platforms="harmony", needs="harmony:鸿蒙装好的包",
+      covers="PR-01")
+def pr142(d):
+    got = set(re.findall(r"ohos\.permission\.[A-Z_]+", d.hdc.sh(f"bm dump -n {uat.HARMONY_BUNDLE}")))
+    check("ohos.permission.VIBRATE" in got, f"没读到这个包的权限：{got}")
+    allowed = {"ohos.permission.VIBRATE", "ohos.permission.READ_PASTEBOARD", "ohos.permission.MICROPHONE"}
+    check(got <= allowed, f"多要了权限：{sorted(got - allowed)}")
+    return f"要的权限 {sorted(p.rsplit('.', 1)[-1] for p in got)}"

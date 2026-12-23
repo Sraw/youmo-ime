@@ -4,11 +4,12 @@ import { common } from '@kit.AbilityKit';
 import { text } from '@kit.ArkGraphics2D';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars } from 'libyoumo_ohos.so';
-import { OpenPack, withPack } from './Packs';
+import { OpenPack } from './Packs';
 import { SettingsStore, Writer } from './Settings';
+import { withPack } from './SystemPacks';
 
 function appPack<T>(context: common.Context, use: (pack: OpenPack) => T): T {
-  return withPack(SettingsStore.of(context, Writer.APP), context.resourceManager, use);
+  return withPack(SettingsStore.of(context, Writer.APP), context, use);
 }
 
 export function withEngine<T>(context: common.Context, use: (engine: Engine) => T): T {

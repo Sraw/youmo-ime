@@ -24,6 +24,7 @@ final class Notices {
     init(_ bar: CandidateBar, turn: ProxyTurn) {
         self.bar = bar
         self.turn = turn
+        bar.noticeTapped = { [weak self] in self?.clear() }
     }
 
     /// Another field, engine or input method: what is shown goes.

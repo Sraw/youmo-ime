@@ -28,8 +28,9 @@ Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.tx
 | `entry/src/main/ets/ime/Speech.ets` | the drawn keys for the screen reader: a transparent node a key over the canvas, there only while touches explore (`TouchGuide`), its words from youmo-board's `a11y_tree` (`keysSaid`); a double tap held reaches the canvas as a finger |
 | `entry/src/main/ets/ime/scene/` | the scene's bytes read (`SceneBytes`, as engine-binding's) and drawn (`ScenePainter`, as web/theme-maker's `CanvasPainter`) |
 | `entry/src/main/resources/rawfile/scene/` | the built-in themes (all but monet), layout (qwerty) and app icons, copied by `tools/build-hap.sh`, not committed |
-| `entry/src/main/ets/pages/Index.ets`, `common/PackImports.ets` | the app's home page: the text pack imported, replaced and deleted, and how to turn the input method on |
-| `entry/src/main/ets/common/Packs.ets` | where the text pack is: `text.youmopack` in the data group, beside the learning (`engine/`); the keyboard compares the file at each field (`PackWatch`) and shows its gate where there is none, or one that fails its checks; a good one that does not open leaves the letters typing and is tried at the next field (`ime/PackSession.ets`, which also reads the settings again before an engine opens, and opens it again once a busy learning directory is free). Before the first unlock the group's directory does not read: letters type as they are, and the pack is looked for again at each field and key |
+| `entry/src/main/ets/pages/Index.ets`, `common/PackImports.ets` | the app's home page: how to turn the input method on, the text pack in use (the app's own, or a newer one imported, which can be deleted), the voice pack's import |
+| `textpack/` | the module (HSP) that carries the text pack, installed with the app: `rawfile/text.youmopack`, stored, not committed, put there by `tools/build-hap.sh` (`TEXT_PACK`). Both processes map it where it lies in the .hsp: one copy on the phone. A release without it does not build |
+| `entry/src/main/ets/common/Packs.ets`, `SystemPacks.ets` | which text pack is used: `textpack`'s, or `text.youmopack` in the data group, beside the learning (`engine/`), where one imported is newer; one no newer is deleted by the keyboard once its engine has opened on the app's own; the keyboard compares the file at each field (`PackWatch`) and shows its gate where there is none, or one that fails its checks; a good one that does not open leaves the letters typing and is tried at the next field (`ime/PackSession.ets`, which also reads the settings again before an engine opens, and opens it again once a busy learning directory is free). Before the first unlock the group's directory does not read: letters type as they are, and the pack is looked for again at each field and key |
 | `entry/src/main/ets/pages/Settings.ets`, `About.ets`, `Licenses.ets` | the settings a test build has, 关于, and 开源软件许可 with each licence's text (`rawfile/licenses.json`, which `tools/build-hap.sh` has `app/licenses/licenses.py` write; not committed) |
 | `entry/src/main/ets/pages/CustomPhrases.ets`, `common/Phrases.ets` | 自定义短语: the user's phrase file (read and written by the engine's `customPhrases`/`formatPhrases`) in `host/pinyin/customphrase`, where a backup finds it; the keyboard hands it to its engine (`setAdditions`) at the next field |
 | `entry/src/main/ets/pages/QuickPhrases.ets`, `common/QuickPhrases.ets` | 快速输入: Android's `data/quickphrase.d/*.mb` and use order, kept by the engine's `QuickPhrases`; the keyboard and the app both write them, each under the directory's `.lock`, and the keyboard reads them anew when quick input opens |
@@ -54,7 +55,6 @@ Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.tx
 | `entry/src/main/ets/common/Settle.ets` | what a field's start gives the engine (用我的输入习惯 first, off while the settings do not read) and does of the app's requests: export, clear, words, import. The last clear and word request done are also noted in `requests-done.json` beside the learning, so preferences lost or put back do not have them done again |
 | `entry/src/main/ets/ime/Hardware.ets`, `ime/HardwarePage.ets` | a hardware keyboard (`KeyboardDelegate`'s `keyEvent`): each key to the engine as itself (`Engine.hardwareKey`, `ffi-ohos/src/hard_keys.rs` for the codes, Shift and Ctrl+Space for 中/英, Ctrl+Shift for the next input method); a key it leaves is answered false, so the app has it. While it types, the panel turns into a window at the cursor (`FLAG_CANDIDATE`, `HardwarePage`: the code, the page's candidates numbered, a keyboard icon that brings the touch keyboard back) |
 | `entry/src/main/ets/ime/KeyFeedback.ets` | a key's vibration and click by the settings |
-| `entry/src/main/resources/rawfile/text.youmopack` | a debug build's alone (`TEXT_PACK`), not committed: used only where the build has no data group, whose keyboard would not see an import |
 | `entry/src/main/cpp/types/libyoumo_ohos/` | the library's `.d.ts`, by hand (napi-ohos writes none without its CLI) |
 | `entry/libs/arm64-v8a/libyoumo_ohos.so` | built by `tools/build-so.sh`, not committed |
 | `ink/` | handwriting's runtime, `libyoumo_ink.so`: a C door (`ink.h`) to onnxruntime, which is linked in; a model is mapped from the text pack where it lies. `ink/licenses/` the licences page's entries for it, with their texts, `ink/check/` the program that holds it to Android's readings |
@@ -165,7 +165,7 @@ names this machine's key files and holds their passwords, so it never goes into 
 `baseVersionName` is raised, `write <n>` (1 to 9) before the same version is uploaded again. Then commit, tag
 `hm-v<version>-<code>` and `harmony/tools/release.sh sign <config>`; the config names the keystore, its password's file, the
 certificate and the profile, all outside the repo (the script's header). It builds, packs the `.app` in release mode, runs
-`release-check.sh` (version, release mode, nothing of the tests', stripped libraries, no path of this machine, a release
+`release-check.sh` (version, release mode, the text pack in its module, nothing of the tests', stripped libraries, no path of this machine, a release
 profile), signs, and keeps the `.app` with ArkTS's source maps and the unstripped libraries in `releases/`
 (`tools/keep-release.sh`). It sends nothing: push the tag first, since the app names its source on GitHub.
 
@@ -174,8 +174,9 @@ A crash's address in one of our libraries, by the kept copy: `$D/sdk/default/ope
 
 ## Install and try
 
-The app imports the text pack only with the data group `group.1516753898738609155` in the signing profile. Without it, a debug build
-takes one in the HAP: `TEXT_PACK=<a text pack> harmony/tools/build-hap.sh`; likewise `VOICE_PACK=<a voice
+`TEXT_PACK=<a text pack> harmony/tools/build-hap.sh` puts the pack in; the release's is `:app:packTextPack`'s, signed with the release
+key (or `RELEASE_TEXT_PACK`), which `pack-check.py` reads through first. A debug build without it asks for an import, for which it needs the data group
+`group.1516753898738609155` in the signing profile. A voice pack is imported likewise, or put in a debug HAP: `VOICE_PACK=<a voice
 pack>`, which the keyboard unpacks at the first tap of 🎤 (and, with `UAT=1`, `VOICE_CLIP=<16 kHz mono WAV>`, which it
 hears in place of the microphone).
 
@@ -190,6 +191,9 @@ hears in place of the microphone).
    hdc=$D/sdk/default/openharmony/toolchains/hdc
    $hdc list targets
    $hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
+   # the text pack (built with TEXT_PACK), after the app: hdc given both sends them one at a time, the module first, which
+   # fails over an app of another version. Without it the keyboard asks for an import
+   $hdc install -r textpack/build/default/outputs/default/textpack-default-signed.hsp
    $hdc shell ime -e io.github.sraw.youmo -f     # enable in full mode: in basic mode (the default) the panel is refused
    $hdc shell ime -s io.github.sraw.youmo        # switch to it
    $hdc shell hilog | grep youmo                 # the keyboard's and the engine's messages (the engine's text is private;

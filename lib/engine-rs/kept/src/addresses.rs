@@ -131,8 +131,15 @@ pub struct Strip {
     // the book without its addresses, offered while they are not remembered
     bare: AddressBook,
     learning: AddressLearning,
-    // the book before [Strip::pause] and after
-    paused: Option<(AddressBook, AddressBook)>,
+    paused: Option<Paused>,
+}
+
+/// What [Strip::pause] learned.
+#[derive(Debug)]
+struct Paused {
+    text: String,
+    before: AddressBook,
+    after: AddressBook,
 }
 
 impl Strip {
@@ -161,6 +168,9 @@ impl Strip {
         lists: AddressLists,
         remember: bool,
     ) -> io::Result<()> {
+        if !self.learning.same_field(name, field.filter(|_| learns), &held) {
+            self.left_as_paused();
+        }
         self.resume().ok();
         self.field = field;
         let stored = read(&self.kept);
@@ -186,8 +196,24 @@ impl Strip {
         (self.book, self.bare) = (book, bare);
     }
 
-    fn learn(&self, left: &Left, remember: bool) -> io::Result<Stored> {
-        update(&self.kept, |s| s.book.left(left.field, &left.text, &self.lists, remember, &left.started))
+    // a field left with the text [Strip::pause] learned stays learned: taken back and learned again, a write that fails
+    // between would lose it
+    fn left_as_paused(&mut self) {
+        let left = self.learning.left().filter(|_| self.learns);
+        if self.paused.as_ref().is_some_and(|p| left.is_some_and(|l| l.text == p.text)) {
+            self.paused = None;
+            self.learning = AddressLearning::default();
+        }
+    }
+
+    // what [Strip::pause] learned of the same field and could not take back goes in the same write
+    fn learn(&mut self, left: &Left, remember: bool) -> io::Result<Stored> {
+        let stored = update(&self.kept, |s| {
+            self.paused.iter().for_each(|p| take_back(&mut s.book, p));
+            s.book.left(left.field, &left.text, &self.lists, remember, &left.started)
+        })?;
+        self.paused = None;
+        Ok(stored)
     }
 
     pub fn field(&self) -> Option<AddressField> {
@@ -220,21 +246,18 @@ impl Strip {
             let before = s.book.clone();
             s.book.left(left.field, &left.text, &self.lists, remember, &left.started);
             // as the file will have it, its counts in another order
-            paused = Some((before, Stored::parse(&s.text()).book));
+            paused = Some(Paused { text: left.text, before, after: Stored::parse(&s.text()).book });
         })?;
         self.paused = paused;
         Ok(())
     }
 
-    /// The same field goes on: what [Self::pause] learned taken back, unless the book is another since.
+    /// The same field goes on: what [Self::pause] learned taken back; where it is not written, by the next to write.
     pub fn resume(&mut self) -> io::Result<()> {
-        let Some((before, after)) = self.paused.take() else { return Ok(()) };
-        update(&self.kept, |s| {
-            if s.book == after {
-                s.book = before;
-            }
-        })
-        .map(|_| ())
+        let Some(paused) = &self.paused else { return Ok(()) };
+        update(&self.kept, |s| take_back(&mut s.book, paused))?;
+        self.paused = None;
+        Ok(())
     }
 
     /// The field turned secret: nothing of it is learned, the suggestions stay.
@@ -245,6 +268,7 @@ impl Strip {
 
     /// The keyboard going away: the field as left learned.
     pub fn end(&mut self, remember: bool) -> io::Result<()> {
+        self.left_as_paused();
         self.resume().ok();
         self.field = None;
         // unread, nothing is learned: the forgettings may not be the field's
@@ -254,6 +278,25 @@ impl Strip {
             _ => Ok(()),
         }
     }
+}
+
+// [book] without what made [after] of [before]: as it was, or, another since (forgotten in the app, a backup put back),
+// less what was counted and the addresses that leaves with none
+fn take_back(book: &mut AddressBook, Paused { before, after, .. }: &Paused) {
+    if book == after {
+        *book = before.clone();
+        return;
+    }
+    for (key, n) in &after.counts {
+        let more = n - before.count(key);
+        book.counts.iter_mut().filter(|(k, _)| k == key && more > 0).for_each(|(_, c)| *c -= more);
+    }
+    book.counts.retain(|(_, c)| *c > 0);
+    let of = |book: &AddressBook, a: &str| book.addresses.iter().find(|b| b.address == a).map_or(0, |b| b.count);
+    for a in &mut book.addresses {
+        a.count -= (of(after, &a.address) - of(before, &a.address)).max(0);
+    }
+    book.addresses.retain(|a| a.count > 0);
 }
 
 #[cfg(test)]
@@ -293,6 +336,15 @@ mod tests {
         s.end(true).unwrap();
         assert_eq!(kept(&s), one("zhang@gmail.com"), "once");
 
+        // the same field started again, no resume told: not a field left, whose half address would stay
+        start(&mut s, "d");
+        s.seen(text("zhao@gmail.co"));
+        s.pause(true).unwrap();
+        s.start("d", Some(AddressField::Email), text("zhao@gmail.co"), true, AddressLists::default(), true).unwrap();
+        s.seen(text("zhao@gmail.com"));
+        s.end(true).unwrap();
+        assert_eq!(kept(&s).into_iter().filter(|a| a.0.starts_with("zhao")).collect::<Vec<_>>(), one("zhao@gmail.com"));
+
         // forgotten in the app meanwhile: not put back
         start(&mut s, "b");
         s.seen(text("li@qq.com"));
@@ -309,6 +361,79 @@ mod tests {
         s.pause(true).unwrap();
         s.end(true).unwrap();
         assert!(kept(&s).is_empty(), "turned secret");
+    }
+
+    #[test]
+    fn what_a_pause_learned_is_taken_back_once_it_can_be_written_and_from_a_book_changed_since() {
+        for (busy, changed) in [(true, false), (false, true), (true, true)] {
+            for secret in [false, true] {
+                let dir = tempfile::tempdir().unwrap();
+                let book = Kept::new(dir.path().into()).with_locked_reads(true);
+                put(&book, "2\t@gmail.com", "2\tli@gmail.com", false).unwrap();
+                let mut s = Strip::new(book.clone());
+                let email = Some(AddressField::Email);
+                s.start("a", email, text(""), true, AddressLists::default(), true).unwrap();
+                s.seen(text("li@gmail.com zhang@gmail.co"));
+                s.pause(true).unwrap();
+                if changed {
+                    put(&book, "", "1\twang@qq.com", true).unwrap();
+                }
+                if busy {
+                    let _held = book.hold().unwrap();
+                    assert!(s.resume().is_err());
+                }
+                s.seen(text("li@gmail.com zhang@gmail.com"));
+                if secret {
+                    s.unlearn().unwrap();
+                }
+                s.end(true).unwrap();
+                let mut now = remembered(&book).unwrap();
+                now.retain(|a| a.address != "wang@qq.com");
+                now.sort_by(|a, b| a.address.cmp(&b.address));
+                let told: Vec<_> = now.iter().map(|a| (a.address.as_str(), a.count)).collect();
+                let expected =
+                    if secret { &[("li@gmail.com", 2)][..] } else { &[("li@gmail.com", 3), ("zhang@gmail.com", 1)] };
+                let why = format!("busy {busy}, changed {changed}, secret {secret}");
+                assert_eq!(told, expected, "{why}");
+                let counts = if secret { "2\t@gmail.com" } else { "4\t@gmail.com" };
+                assert_eq!(data(&book).unwrap().0, counts, "{why}");
+            }
+        }
+    }
+
+    // the book held as the field ends or another starts: by the start after it what stands is what a pause learned
+    // whole, less one typed on since
+    #[test]
+    fn a_field_left_while_the_book_is_held_keeps_what_a_pause_learned_only_where_it_ended_on_that() {
+        let mut wrong = Vec::new();
+        for (whole, by_start, locked_reads) in (0..8).map(|row| (row & 1 == 0, row & 2 == 0, row & 4 == 0)) {
+            let dir = tempfile::tempdir().unwrap();
+            let book = Kept::new(dir.path().into()).with_locked_reads(locked_reads);
+            let mut s = Strip::new(book.clone());
+            let start = |s: &mut Strip, name: &str| {
+                s.start(name, Some(AddressField::Email), text(""), true, AddressLists::default(), true)
+            };
+            start(&mut s, "a").unwrap();
+            s.seen(text(if whole { "zhang@gmail.com" } else { "zhang@gmail.co" }));
+            s.pause(true).unwrap();
+            s.seen(text("zhang@gmail.com"));
+            {
+                let _held = book.hold().unwrap();
+                assert!(s.resume().is_err());
+                _ = if by_start { start(&mut s, "b") } else { s.end(true) };
+            }
+            start(&mut s, "c").unwrap();
+            let now = (kept(&s), data(&book).unwrap().0);
+            let expected = if whole {
+                (vec![("zhang@gmail.com".to_string(), 1)], "1\t@gmail.com".into())
+            } else {
+                Default::default()
+            };
+            if now != expected {
+                wrong.push(format!("whole {whole}, by_start {by_start}, locked_reads {locked_reads}: {now:?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     fn shown(s: &Strip, before: &str) -> Vec<String> {

@@ -7,15 +7,16 @@ import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  PackImport, PackImported, packState, voiceDelete, VoiceImport, VoiceImportDone, voicePackState, voiceReplacing, voiceSweep
+  PackImport, PackImported, voiceDelete, VoiceImport, VoiceImportDone, voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
 import { VOICE_IMPORTS, VoiceImports, VoiceRun } from '../common/VoiceImports';
 import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { openWeb } from '../common/WebLinks';
-import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
-import { SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
+import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { SystemPacks } from '../common/SystemPacks';
 import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
@@ -39,8 +40,8 @@ enum Ready {
 class LibraryRun implements PackRun {
   private readonly made: PackImport = new PackImport();
 
-  run(fd: number, dir: string, free: number): Promise<PackImported> {
-    return this.made.run(fd, dir, free);
+  run(fd: number, dir: string, free: number, own: number): Promise<PackImported> {
+    return this.made.run(fd, dir, free, own);
   }
 
   progress(): number {
@@ -74,8 +75,10 @@ struct Index {
   @Local told: string = '';
   @Local imports: PackImports = APP_IMPORTS;
   @Local state: string = '';
-  // a file is there, of use or not
+  // an imported file is there, of use or not
   @Local there: boolean = false;
+  // the version of the app's own pack, 0 for none that works (a debug build's), less before the first look
+  @Local own: number = -1;
   @Local shared: boolean = true;
   @Local voices: VoiceImports = VOICE_IMPORTS;
   @Local voiceLine: string = '';
@@ -89,6 +92,7 @@ struct Index {
   // the text pack is there and the keyboard can type with it
   @Local packOk: boolean = false;
   private store: SettingsStore | undefined = undefined;
+  private finding: boolean = false;
   // the system's picker and the keyboard's own switch change the input method without the page being shown again
   private readonly imeChanged = (): void => this.lookReady();
 
@@ -98,13 +102,24 @@ struct Index {
     } catch (e) {
       hilog.warn(0x5970, 'youmo', 'ime change: %{public}s', (e as Error).message);
     }
-    const store = SettingsStore.of(this.context(), Writer.APP);
-    this.store = store;
+    this.store = SettingsStore.of(this.context(), Writer.APP);
+    this.findData();
+  }
+
+  private findData(): void {
+    const store = this.store;
+    if (store === undefined || this.finding) {
+      return;
+    }
+    this.finding = true;
     store.migrate().catch((e: Error) => hilog.warn(0x5970, 'youmo', 'data: %{public}s', e.message))
       .finally(() => {
+        this.finding = false;
         this.look();
-        this.sweepVoice();
-        this.themeCrashed(store);
+        if (store.dataReady) {
+          this.sweepVoice();
+          this.themeCrashed(store);
+        }
       });
   }
 
@@ -125,6 +140,10 @@ struct Index {
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     this.look();
     this.lookReady();
+    // denied as the app started, there again since
+    if (this.store?.dataReady === false) {
+      this.findData();
+    }
   }
 
   // asked anew at each showing: the user comes back from the system's settings or its picker
@@ -303,8 +322,15 @@ struct Index {
 
   private look(): void {
     this.lookVoice();
-    if (this.store === undefined || !this.store.dataReady) {
-      this.state = '文字包现在读不了';
+    if (this.store === undefined) {
+      return;
+    }
+    const packs = new SystemPacks(this.store, this.context());
+    this.shared = packs.shared();
+    if (!this.store.dataReady) {
+      this.packOk = false;
+      this.own = lookForPack(packs).own;
+      this.state = this.shared ? '文字包现在读不了' : NO_SHARED_DATA;
       return;
     }
     const files = this.store.dataFiles;
@@ -314,20 +340,17 @@ struct Index {
     } catch (e) {
       hilog.warn(0x5970, 'youmo', 'import: %{public}s', (e as Error).message);
     }
-    const packs = new SystemPacks(this.store, this.context().resourceManager);
-    this.shared = packs.shared();
-    const look = lookForPack(packs);
+    const look = lookForPack(packs, packs.noted());
     look.pack?.close();
-    this.there = look.found === PackFound.THERE;
+    this.there = look.imported() || look.beside !== undefined;
+    this.own = look.own;
     if (!this.shared) {
-      this.state = this.there ? '文字包在安装包里（读不到和键盘共用的数据目录，不能导入）' : '读不到和键盘共用的数据目录，导入不了文字包：请从应用市场重新安装';
+      this.state = NO_SHARED_DATA;
     } else if (look.pack === undefined) {
       this.state = look.found === PackFound.NONE ? '还没有文字包，导入后才能打字' : '文字包现在读不了';
     } else {
-      const s = packState(look.pack.path);
-      this.packOk = s.gate.length === 0;
-      this.state = s.gate.length === 0 ? `文字包 v${s.version}（${Math.round(s.size / 1e6)} MB）` :
-        PackGate.refused(s.gate, s.version)?.title ?? '文字包现在读不了';
+      this.packOk = look.state?.gate.length === 0;
+      this.state = packLine(look);
     }
   }
 
@@ -345,11 +368,12 @@ struct Index {
       }
       if (!store.dataReady) {
         await store.migrate();
+        this.look();
       }
       const dir = store.dataFiles.path('.');
       const free = statfs.getFreeSizeSync(dir);
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
-      await this.imports.start(new LibraryRun(), file.fd, () => fileIo.closeSync(file), dir, free);
+      await this.imports.start(new LibraryRun(), file.fd, () => fileIo.closeSync(file), dir, free, Math.max(this.own, 0));
     } catch (e) {
       this.imports.said = `导入失败：${(e as Error).message}`;
     }
@@ -357,13 +381,14 @@ struct Index {
 
   private deletePack(): void {
     this.getUIContext().showAlertDialog({
-      title: '删除文字包？',
-      message: '删除后要重新导入才能打字。学到的词和设置都留着。',
+      title: this.own > 0 ? '删除导入的文字包？' : '删除文字包？',
+      message: this.own > 0 ? `删除后用应用自带的 v${this.own}。学到的词和设置都留着。` :
+        '删除后要重新导入才能打字。学到的词和设置都留着。',
       primaryButton: { value: '取消', action: () => {} },
       secondaryButton: {
         value: '删除', fontColor: RED, action: () => {
           try {
-            this.imports.delete(() => this.store?.dataFiles.remove(PACK_NAME));
+            this.imports.delete(() => this.store?.dataFiles.remove(PACK_NAME), this.own);
           } catch (e) {
             this.imports.said = `没能删除：${(e as Error).message}`;
           }
@@ -400,7 +425,7 @@ struct Index {
       }
       .width('100%')
     } else if (this.shared) {
-      Button(this.there ? '换一个文字包' : '导入文字包', {
+      Button(this.own > 0 ? '导入更新的文字包' : this.there ? '换一个文字包' : '导入文字包', {
         buttonStyle: this.packOk ? ButtonStyleMode.NORMAL : ButtonStyleMode.EMPHASIZED, controlSize: ControlSize.SMALL
       })
         .onClick(() => {
@@ -412,7 +437,7 @@ struct Index {
       Text(this.imports.said).fontSize(13).fontColor(GREY).id('pack-said')
     }
     Text() {
-      Span('文字包和语音包在 123 云盘下载（应用不联网，用浏览器打开）：').fontColor(GREY)
+      Span(`${this.own > 0 ? '语音包' : '文字包和语音包'}在 123 云盘下载（应用不联网，用浏览器打开）：`).fontColor(GREY)
       Span('去下载')
         .fontColor(BLUE)
         .onClick(() => openWeb(this.getUIContext(), PACKS_DOWNLOAD))
@@ -470,6 +495,11 @@ struct Index {
     return n === 1 ? this.packOk : n === 2 ? this.ready === Ready.ON || this.ready === Ready.CURRENT : this.current;
   }
 
+  // the pack's step is a build's without its own
+  private stepNumber(n: number): number {
+    return this.own === 0 ? n : n - 1;
+  }
+
   private stepTitle(n: number): string {
     return n === 1 ? '导入文字包' : n === 2 ? '在系统设置里打开幽默输入法' : '选作当前输入法';
   }
@@ -493,7 +523,7 @@ struct Index {
         if (this.stepDone(n)) {
           SymbolGlyph($r('sys.symbol.checkmark')).fontSize(14).fontColor([Color.White])
         } else {
-          Text(`${n}`).fontSize(13).fontColor(BLUE).fontWeight(FontWeight.Medium)
+          Text(`${this.stepNumber(n)}`).fontSize(13).fontColor(BLUE).fontWeight(FontWeight.Medium)
         }
       }
       .width(24)
@@ -501,7 +531,7 @@ struct Index {
       .borderRadius(12)
       .backgroundColor(this.stepDone(n) ? OK : Color.Transparent)
       .border(this.stepDone(n) ? { width: 0 } : { width: 1.5, color: BLUE })
-      .accessibilityText(this.stepDone(n) ? `第 ${n} 步，已完成` : `第 ${n} 步`)
+      .accessibilityText(this.stepDone(n) ? `第 ${this.stepNumber(n)} 步，已完成` : `第 ${this.stepNumber(n)} 步`)
       Column({ space: 2 }) {
         Text(this.stepTitle(n)).fontSize(15).fontColor(this.stepDone(n) ? GREY : TEXT)
         if (!this.stepDone(n)) {
@@ -520,7 +550,9 @@ struct Index {
   @Builder
   steps() {
     Column() {
-      this.step(1)
+      if (this.own === 0) {
+        this.step(1)
+      }
       this.step(2)
       if (this.ready !== Ready.ON && this.ready !== Ready.CURRENT) {
         Button('去系统设置', { controlSize: ControlSize.SMALL })

@@ -110,6 +110,7 @@ pub const FACTS: &[(&str, &str)] = &[
     ("split_dock_offered", "the screen is wide enough for a split keyboard"),
     ("pinyin_nine_drawn", "pinyin's keyboard draws as the nine keys"),
     ("english_nine_drawn", "English's keyboard draws as the nine keys"),
+    ("code_row_inside", "the code row is in the keyboard whatever code_row_style says"),
     ("user_letter_layouts", "the user has made a letter layout of their own"),
 ];
 

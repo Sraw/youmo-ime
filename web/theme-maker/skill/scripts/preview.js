@@ -72,8 +72,7 @@
       const fill = on ? looks.toolbar.onFill : looks.toolbar.fill;
       if (fill) {
         ctx.fillStyle = css(fill);
-        ctx.beginPath();
-        ctx.roundRect(cx - size / 2, (h - size) / 2, size, size, looks.toolbar.radiusDp == null ? size / 2 : Math.min(size / 2, looks.toolbar.radiusDp * dp));
+        M.roundBox(ctx, cx - size / 2, (h - size) / 2, size, size, looks.toolbar.radiusDp == null ? size / 2 : Math.min(size / 2, looks.toolbar.radiusDp * dp));
         ctx.fill();
       }
       const icon = 20 * dp;

@@ -132,6 +132,7 @@ private struct ClearLearned: View {
         LearnedWords.run(clearing: true, { try $0.clearLearned(all: all) }) { r in
             switch r {
             case .success(true):
+                KeptAside.shared.over()
                 RecentSymbols.clear(in: Shared.settings)
                 RecentStore.clear()
                 BackupModel.shared.dropUndo()

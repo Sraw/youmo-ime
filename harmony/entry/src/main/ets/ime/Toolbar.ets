@@ -5,7 +5,7 @@ import {
   AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
@@ -75,10 +75,25 @@ export class ToolbarState {
 
 export const TOOLBAR: ToolbarState = new ToolbarState();
 
+// 按钮均匀排开: only with no menu key
+function spreadsEvenly(): boolean {
+  return !barMenuShown(Typing.toolbarExpand(), TouchGuide.on()) && Typing.toolbarEven();
+}
+
+/** Nothing suggested in the toolbar's place: no sum, clipboard hint or addresses over it. */
+export function toolbarBare(): boolean {
+  // the fold is not traced: what it changes with is read here, so that whoever asks is drawn again
+  const told = TOOLBAR.turns + SUMS.turns + ADDRESSES.offers.length;
+  // the page asks before the bar is drawn, which decides it too
+  TOOLBAR.fold.evenly(spreadsEvenly());
+  TOOLBAR.fold.open(TOOLBAR.moreOnly);
+  return told >= 0 && TOOLBAR.fold.sumShown() === null && !TOOLBAR.fold.clipShown() && !TOOLBAR.fold.addressesShown();
+}
+
 /** The menu key's tap, there or taken off: the 工具栏 command's. */
 export function toggleToolbar(): void {
   if (TOOLBAR.moreOnly) {
-    TOOLBAR.more = !TOOLBAR.more;
+    togglePanel();
     return;
   }
   TOOLBAR.fold.menuTapped(barNow());
@@ -131,7 +146,7 @@ export function choose(key: string, place: string): void {
   const before = Typing.toolbar();
   const moved = barMoved(before, hereNow(), key, place, undefined, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
   if (moved === null) {
-    Typing.tell('栏太窄，放不下');
+    Typing.tell(barDropRefused(false));
     return;
   }
   const after = moved.stored;
@@ -214,7 +229,7 @@ function iconOf(b: BarButton, shown: Shown): string {
 // the buttons that do something here now
 function works(shown: Shown): string[] {
   return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
-    !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
+    !(k === 'one_handed' && STYLE.floating) && !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
 }
 
 /** A button's tap. */
@@ -412,7 +427,7 @@ export struct Toolbar {
     this.state.reserved = reserved;
     this.state.moreOnly = s.moreOnly;
     this.state.room = row;
-    this.even = hidden && Typing.toolbarEven();
+    this.even = spreadsEvenly();
     this.state.fold.evenly(this.even);
     // s.menu is off too while there is nothing to open, which a button moved there brings back
     this.state.menu = !hidden;
@@ -657,7 +672,7 @@ export struct MorePanel {
 
   private cells(_turns: number): BarButton[] {
     const s = slotsNow();
-    // floating, one-handed is of no use (PanelActions.oneHandedOffered)
+    // floating, one-handed is of no use (PanelActions.oneHandedOffered); [works] is from before where words are on the bar
     const here = s.panel.filter((b: BarButton) => !(b.key === 'one_handed' && STYLE.floating))
       .map((b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) }));
     // the app's settings before the engine's toggles, as Android's (not one the toolbar has no slot for, first here); no

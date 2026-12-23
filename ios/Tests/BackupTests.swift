@@ -60,6 +60,18 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(baseImport(dir: dictionaries(p).path, lines: lines.path, name: "专业", words: read.words))
     }
 
+    private func quickPhrases(_ p: Phone) -> QuickPhrases { QuickPhrases(host: p.dir.appendingPathComponent("host").path) }
+
+    private func clips(_ p: Phone) -> Clips { Clips(dir: p.dir.appendingPathComponent("clipboard").path) }
+
+    private func favorite(_ text: String, on p: Phone) throws {
+        XCTAssertTrue(try clips(p).add(text: text, now: 1, limit: 10))
+        _ = try clips(p).favorite(id: try XCTUnwrap(try clips(p).list(favorites: false).first).id, now: 2)
+    }
+
+    /// What [full] backed up of the quick phrases, in their order.
+    private var quickBefore: QuickPhraseList?
+
     /// One with something of each, and its backup.
     private func full(badTheme: Bool = false) throws -> URL {
         let p = try phone("full")
@@ -68,6 +80,14 @@ final class BackupTests: XCTestCase {
         p.settings.set("[\"engine-wubi\",\"keyboard-us\"]", forKey: InputMethod.listKey)
         p.settings.set("user:mint#light", forKey: ThemeStore.lightKey)
         try WordText.phrases.write("dz,1=北京\n", in: p.dir)
+        let quick = quickPhrases(p)
+        for key in ["gh", "addr"] {
+            XCTAssertTrue(try quick.put(old: nil, phrase: QuickPhrase(key: key, content: "\(key) 的内容", note: "", folder: ""), now: 1))
+        }
+        try quick.setBuiltIn(name: "latex.mb", on: false)
+        quickBefore = try quick.list()
+        XCTAssertEqual(quickBefore?.off, ["latex.mb"])
+        try favorite("公园", on: p)
         try theme("mint", on: p, font: badTheme ? Data("no font".utf8) : nil)
         try base(on: p)
         let out = home.appendingPathComponent("full.youmobackup")
@@ -95,14 +115,19 @@ final class BackupTests: XCTestCase {
         let back = try baseDictionaries(dir: dictionaries(p).path)
         XCTAssertEqual(back.map(\.name), ["专业"], line: line)
         XCTAssertEqual(back.first?.on, true, line: line)
+        XCTAssertEqual(try quickPhrases(p).list(), quickBefore, line: line)
     }
 
+    // @Uat("PR-77", "PR-83", "QU-16")
     func testRestoredThenUndone() throws {
         let file = try full()
         let p = try phone("other")
         p.settings.set(true, forKey: "Prediction")
         p.settings.set("Low", forKey: "ModelLevel")
         try WordText.phrases.write("mine,1=我的\n", in: p.dir)
+        XCTAssertTrue(try clips(p).add(text: "散步", now: 3, limit: 10))
+        let quick = try quickPhrases(p).list()
+        XCTAssertNotEqual(quick, quickBefore)
         let r = try p.restores()
         XCTAssertNil(r.undoInfo())
 
@@ -112,6 +137,11 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.pending)
         XCTAssertTrue(r.changed)
         try checkRestored(p)
+        // as ClipStore.clips takes them in
+        XCTAssertTrue(clips(p).restored())
+        try clips(p).takeIn()
+        XCTAssertEqual(try clips(p).favorites().map(\.text), ["公园"])
+        XCTAssertEqual(try clips(p).list(favorites: false).map(\.shown), ["散步"], "最近 as it was")
         XCTAssertEqual(p.settings.string(forKey: ThemeStore.lightKey), "user:mint#light")
         let mint = try XCTUnwrap(Themes(home: p.dir.path).list().first { $0.id == "mint" })
         XCTAssertTrue(mint.drawn, "ready for the keyboard as it is placed")
@@ -123,6 +153,7 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(p.settings.string(forKey: "ModelLevel"), "Low")
         for key in ["keyboard_long_press_delay", InputMethod.listKey, ThemeStore.lightKey] { XCTAssertNil(p.settings.object(forKey: key), key) }
         XCTAssertEqual(try WordText.phrases.read(in: p.dir), "mine,1=我的\n")
+        XCTAssertEqual(try quickPhrases(p).list(), quick)
         XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
         let left = (try? FileManager.default.contentsOfDirectory(atPath: dictionaries(p).path)) ?? []
         XCTAssertFalse(left.contains { $0.hasPrefix("专业") }, "\(left)")
@@ -182,7 +213,12 @@ final class BackupTests: XCTestCase {
             let to = try on(b)
             let read = try to.inspect(file)
             XCTAssertTrue(read.preview.restore.contains { $0.kind == .learning })
+            KeptAside.shared.found = true
             XCTAssertEqual(try to.restore(read.id), 0)
+            let told = expectation(description: "after what the restore tells the pages")
+            DispatchQueue.main.async { told.fulfill() }
+            wait(for: [told], timeout: 5)
+            XCTAssertFalse(KeptAside.shared.found, "restored: nothing more to restore")
             let waiting = b.dir.appendingPathComponent("engine/learn.restore").path
             XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: waiting)) ?? [], [], "merged in the app, not left to the keyboard")
             let there = try learned(b)

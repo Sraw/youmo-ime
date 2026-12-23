@@ -120,7 +120,7 @@ export default function keyboardActsTest() {
       expect(made).assertTrue();
     }));
     // a fold under a finger: it lets go as the system's cancel, so the key it was on types nothing
-    // @Uat("LS-74")
+    // @Uat("LS-74", "LS-62")
     it('foldLetsGoOfTheFinger', 0, async () => harnessCase('KeyboardActs/foldLetsGoOfTheFinger', () => {
       const h = KeyboardHarness.open(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
       const b = h.key('q').hit.bounds;

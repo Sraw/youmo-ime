@@ -54,6 +54,7 @@ import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.bar.ToolbarOverRow
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcaster
@@ -213,6 +214,7 @@ class InputView(
     private val windowManager = InputWindowManager()
     @VisibleForTesting
     internal val kawaiiBar = KawaiiBarComponent()
+    private val toolbarOverRow = if (codeFloats || !ThemeManager.prefs.toolbarFillsCodeRow.getValue()) null else ToolbarOverRow(kawaiiBar, preedit) { undoStripMoved() }
 
     /**
      * A child of [keyboardView] so that it goes and scales with it. [underBar]: below the bar (tap to talk
@@ -501,7 +503,7 @@ class InputView(
         floatingController.setUp(keyboardView, ::updateKeyboardSize)
         // over the app, under the code strip and the popups; unconstrained, at the top left, moved by its translation
         abovePet?.let { add(it.view, lParams(wrapContent, wrapContent)) }
-        if (codeFloats) preedit.onShown = ::showCodeStrip
+        if (codeFloats) preedit.onShown = ::showCodeStrip else toolbarOverRow?.attach()
         codeStrip = if (!codeFloats) null else FloatingCodeStrip(context, theme, preedit.ui.root).also {
             add(it, lParams(wrapContent, dp(KawaiiBarComponent.stripHeight(fcitx.runImmediately { inputMethodEntryCached }.uniqueName))) {
                 topOfParent()
@@ -518,7 +520,8 @@ class InputView(
         popup.menuRoom = { width, height ->
             val bar = kawaiiBar.view
             val at = IntArray(2).also { bar.getLocationInWindow(it) }
-            PopupComponent.MenuRoom(noticePlace(width, height), at[1] + bar.height / 2)
+            // the toolbar over the code row too is taller upwards
+            PopupComponent.MenuRoom(noticePlace(width, height), at[1] + bar.height - dp(KawaiiBarComponent.heightDp(context)) / 2)
         }
         popup.onMenuShown = ::noticeCovered
         popup.keyboardWidth = { keyboardView.width }
@@ -827,6 +830,7 @@ class InputView(
         if (rowDp == codeRowDp && (codeStrip != null || preedit.ui.root.layoutParams.height == dp(grownDp(preedit.ui.enlarged, rowDp)))) return
         codeRowDp = rowDp
         preedit.ui.root.updateLayoutParams { height = dp(grownDp(preedit.ui.enlarged, rowDp)) }
+        toolbarOverRow?.place()
         updateKeyboardSize()
         // a notice up stands on the keyboard's top, which the row moves once laid out
         doOnNextLayout { post { undoStripMoved() } }

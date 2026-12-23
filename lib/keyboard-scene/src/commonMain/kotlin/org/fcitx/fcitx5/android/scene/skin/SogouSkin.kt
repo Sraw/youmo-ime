@@ -40,7 +40,8 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         if (folders.isEmpty()) {
             roots[Variant.LIGHT] = "$res/"
         } else {
-            val listed = time[res]?.get("STATUS_LIST").orEmpty().split(',').map { it.trim() }.filter { it in folders }.distinct()
+            val unlisted = folders.toHashSet()
+            val listed = time[res]?.get("STATUS_LIST").orEmpty().split(',').map { it.trim() }.filter { unlisted.remove(it) }
             val order = listed.ifEmpty { folders }
             periods = order.size
             fun hours(key: String, period: String) =

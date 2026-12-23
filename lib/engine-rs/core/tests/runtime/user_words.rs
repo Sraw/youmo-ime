@@ -198,38 +198,63 @@ fn a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinne
     }
 }
 
-/// A Latin word of the user's, pinned, is gone when it is deleted, from English's words too, at once and after a restart.
+// @Uat("PY-365")
+#[test]
+fn a_latin_words_form_pinned_is_predicted_after_what_it_followed_when_opened_anew_too() {
+    let disk = Disk::new();
+    latin_pack(&["store", "Store"]).on(disk.files()).run(|e| pin(e, "store", "Store"));
+    let w = latin_pack(&["store"]).on(disk.files());
+    let predicted = |e: &mut Engines<'_>| {
+        e.afresh(PINYIN, "ni");
+        e.pick(PINYIN, "你");
+        let shown = e.listed(PINYIN);
+        e.reset(PINYIN);
+        shown
+    };
+    let running = w.run(|e| {
+        for _ in 0..3 {
+            e.afresh(PINYIN, "ni");
+            e.pick(PINYIN, "你");
+            e.keys(PINYIN, "store");
+            e.pick(PINYIN, "Store");
+            e.reset(PINYIN);
+        }
+        predicted(e)
+    });
+    assert_eq!(running.first().map(String::as_str), Some("Store"), "{running:?}");
+    assert_eq!(w.run(|e| predicted(e)), running);
+}
+
+/// A Latin word of the user's, pinned, is gone when it is deleted, from English's words or the settings' list, at once
+/// and after a restart.
 #[test]
 fn a_latin_word_pinned_does_not_come_back_once_deleted() {
-    for (word, keys) in [("Youmo", "youmo"), ("Store", "store")] {
+    type Act = fn(&mut Engines<'_>, &str);
+    let english: (Act, Act) = (|e, w| assert!(e.add_english_word(&u16s(w))), |e, w| e.forget_english_words(&[u16s(w)]));
+    let by_hand: (Act, Act) =
+        (|e, w| assert!(e.add_word(w, "S'T'O'R'E")), |e, w| e.remove_words(&[user_word(w, "S T O R E", Added)]));
+    for (word, keys, (add, delete)) in [
+        // a name no list has
+        ("Youmo", "youmo", english),
+        // another form of a word of English's own
+        ("Store", "store", english),
+        // added by hand
+        ("STORE", "store", by_hand),
+    ] {
         let disk = Disk::new();
         let w = latin_pack(&["store"]).on(disk.files());
         w.run(|e| {
-            assert!(e.add_english_word(&u16s(word)));
+            add(e, word);
             pin(e, keys, word);
             assert_eq!(e.afresh(PINYIN, keys)[0], word);
         });
         w.run(|e| {
             assert_eq!(e.afresh(PINYIN, keys)[0], word);
-            e.forget_english_words(&[u16s(word)]);
+            delete(e, word);
             assert!(!offers(e, PINYIN, keys, word), "{word}");
         });
         w.run(|e| assert!(!offers(e, PINYIN, keys, word), "{word} after a restart"));
     }
-}
-
-/// The same of one added by hand and taken off the list in the settings.
-#[test]
-fn a_latin_word_added_by_hand_and_pinned_does_not_come_back_once_removed() {
-    let disk = Disk::new();
-    let w = latin_pack(&["store"]).on(disk.files());
-    w.run(|e| {
-        assert!(e.add_word("STORE", "S'T'O'R'E"));
-        pin(e, "store", "STORE");
-        e.remove_words(&[user_word("STORE", "S T O R E", Added)]);
-        assert!(!offers(e, PINYIN, "store", "STORE"));
-    });
-    w.run(|e| assert!(!offers(e, PINYIN, "store", "STORE")));
 }
 
 /// Unpinned, a form English's words or the user's list has stays theirs.

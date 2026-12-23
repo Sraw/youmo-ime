@@ -43,7 +43,7 @@ final class StickyPadHarnessTests: HarnessCase {
     }
 
     /// 123 without its lock: kept while the keyboard stays up.
-    // @Uat("PAN-42")
+    // @Uat("PAN-42", "PAN-39")
     func testUnlockedTheyStayTillPutAway() throws {
         try launch()
         app.buttons["key-numbers"].tap()
@@ -181,12 +181,14 @@ final class StickyPadHarnessTests: HarnessCase {
 
     /// KeyboardWindow.lettersForSwitch: 切输入法, 选输入法 and 切键盘 over the numbers opened by hand show the letters they are
     /// for, which could not be seen under them; a number field keeps its own (the lock its: the two tests above).
-    // @Uat("KB-113")
+    // @Uat("KB-113", "KB-488")
     func testTheSwitchesShowTheLettersOverNumbersOpenedByHand() throws {
         try launch()
         // each with the 取消 of the list it opens over the keys, where it opens one
         let runs: [(String, () -> Void, String?)] = [
             ("切输入法", { self.h.controller.gesture(.command("switch_input_method")) }, nil),
+            ("🌐", { self.h.controller.keyTapped("lang", nil) }, nil),
+            ("🌐 held", { self.h.controller.keys.langHeld() }, "pick-cancel"),
             ("选输入法", { self.h.controller.gesture(.command("choose_input_method")) }, "pick-cancel"),
             ("a pick of 选输入法's menu", { self.h.controller.gesture(.method("engine-pinyin")) }, nil),
             ("切键盘", { self.h.controller.gesture(.command("choose_keyboard")) }, "keyboard-cancel"),

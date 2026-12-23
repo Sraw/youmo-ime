@@ -45,17 +45,15 @@ open class DynamicListTouchCallback<T>(
     // manually call start drag at the on long click listener
     override fun isLongPressDragEnabled(): Boolean = false
 
-    // disable swipe in multi-selecting and for non-removable items
+    // disable swipe in multi-selecting
     override fun getSwipeDirs(
         recyclerView: RecyclerView,
         viewHolder: RecyclerView.ViewHolder
     ): Int {
-        val position = viewHolder.bindingAdapterPosition
         // a row being laid out or removed has no entry
-        if (position == RecyclerView.NO_POSITION) return 0
-        val item = adapter.entries[position]
+        if (viewHolder.bindingAdapterPosition == RecyclerView.NO_POSITION) return 0
         // no direction at all: up and down here would make a vertical move a swipe, and so a delete
-        if (adapter.multiselect || !adapter.removable(item)) return 0
+        if (adapter.multiselect) return 0
         return super.getSwipeDirs(recyclerView, viewHolder)
     }
 

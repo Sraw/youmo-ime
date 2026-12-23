@@ -14,7 +14,7 @@ function typed(h: KeyboardHarness, words: string): void {
 
 export default function swipesHarnessTest() {
   describe('SwipesHarness', () => {
-    // @Uat("KB-146")
+    // @Uat("KB-146", "KB-17")
     // @From 31d8e44ac:uat/scripts/02-keyboard.py kb146
     it('spaceSlideMovesTheCursorAndSelects', 0, async () => harnessCase('SwipesHarness/spaceSlideMovesTheCursorAndSelects',
       async () => {

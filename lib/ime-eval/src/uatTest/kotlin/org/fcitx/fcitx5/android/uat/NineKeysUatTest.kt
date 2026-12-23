@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keyboard.MultiTap
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
@@ -293,27 +294,29 @@ class NineKeysUatTest {
         pause()
     }
 
-    // a T9-36 row: how the word is ended, and what the field has after it
-    private data class Ending(val name: String, val act: HostReplay.() -> Unit, val suffix: String)
+    // a T9-36 row: how the word is ended, what the field has after it, and which candidate goes in
+    private data class Ending(val name: String, val act: HostReplay.() -> Unit, val suffix: String, val picked: Int = 0)
 
     @Test
     @Uat("T9-36")
-    fun anEnglishWordGoesInBeforeEnterAMarkZeroOrAHeldDigit() {
+    fun anEnglishWordGoesInBeforeEnterAMarkOrZeroAndAHeldDigitPicks() {
         // each ending, and what it leaves behind the word (English's space after a word put behind the mark)
         val ends = listOf(
             Ending("enter", { enter() }, "\n"),
             Ending("the column's ,", { type(",") }, ", "),
             Ending("0", { type("0") }, "0"),
-            // the keyboard's CommitAction (a long press's digit): English keeps what is composing, the word shown
-            Ending("4 held, 4 picked", { assertEquals(PendingInputPolicy.Resolution.FinishComposing, commitOverEngine("4")) }, "4"),
+            Ending("符 pressed", { assertEquals(PendingInputPolicy.Resolution.FinishComposing, commitAndReset()) }, ""),
+            // a long press's digit is the number pad's: it picks the candidate of its number
+            Ending("4 held, 4 picked", { key(KeySyms.KP_0 + 4) }, " ", picked = 3),
         )
-        assertRows(ends, { it.name }) { (end, act, suffix) ->
+        assertRows(ends, { it.name }) { end ->
             with(HostReplay(im = InputMethodCatalog.ENGLISH)) {
                 nine("4663")
-                val first = candidates.first()
-                act()
-                assertEquals(end, first + suffix, text)
-                assertEquals(end, "", preedit)
+                val word = candidates[end.picked]
+                end.act(this)
+                pause()
+                assertEquals(end.name, word + end.suffix, text)
+                assertEquals(end.name, "", preedit)
             }
         }
     }

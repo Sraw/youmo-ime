@@ -81,6 +81,8 @@
   3. 拼音里「李明」也是你的词（菜单里有 **删除**）。
 - 删掉以后不再记回来见 TBL-101；无痕、密码框、终端里打的不记见 TBL-100。
 - **JVM**：`TablesUatTest.aCharacterAtATimeIsLearnedWithoutATap`（:lib:ime-eval:uatTest，真数据，「李明」）、Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_stretch_is_learned_seen_twice_with_two_characters_on_each_side`、`a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters`；设备上跑（看没有提示条、看候选）。
+- **iOS**：FlowsUatHarnessTests.testWordsTypedApartAreLearned。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `MethodsHarness.aTableWordTypedApartIsLearnedWithoutAWord`（五笔逐字打「王红」，没有提示条，再打码就在候选里）。「徐静」和拼音里的那两步没有测试。
 
 ### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
 <!-- learning: D8 -->
@@ -160,6 +162,7 @@
 - **操作**：点 w q i y，看候选；点 ⌫ 清掉；再点 h a o，看候选。看 Shift 的位置。
 - **预期**：wqiy 不自动上屏，候选第一个是「你」（五笔）；hao 的候选里既有「好」「号」（拼音），也有「虚」（五笔的 hao），不用切换。没有拼音反查：Shift 的位置是 ⇧，不是「拼」。
 - **JVM**：`OtherInputMethodsUatTest.wubiAndPinyinMixed`（:lib:ime-eval:uatTest，真数据）+ `TablesUatTest.theLookUpKeyLooksUpByPinyinTillPressedAgain`（五笔拼音按反查键不反查）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testWubiAndPinyinMixed。
 
 ### TBL-24 [P1] 点编码那一行，改中间打错的一码
 - **前提**：B0-五笔。
@@ -198,6 +201,7 @@
 - **操作**：看键盘（截图）；点 o n f，看编码栏和候选；点 ⌫ 删光。打开仓颉设置，关掉 **字根键盘**，回测试页再点 o n f。
 - **预期**：默认字母键上大字是字根（A 日、B 月、C 金……X 難、Z 重），字母小字在角上；L 右边有 * 键（仓颉的万能键）；没有 Shift，那里是「拼」键（TBL-47）。onf 编码栏是"人弓火"，候选里有「你」。关掉后键上回到字母，编码栏是"onf"。
 - **JVM**：`TablesUatTest.cangjiesCodeIsShownInItsRoots`（:lib:ime-eval:uatTest，真数据，整个宿主）（onf 编码栏"人弓火"、有「你」，⌫ 后"人弓"；关掉后"onf"）+ `TablesKeysUatTest.cangjieKeysShowItsRoots`（键上字根、角上字母、* 键，Roborazzi 金图）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testCangjiesRoots。
 
 ### TBL-47 [P0] 二笔、仓颉、自然码的「拼」键：拼音反查一直开着，再按关掉
 - **前提**：B0-二笔；再添加 **仓颉**、**自然码**、**五笔**。
@@ -210,12 +214,14 @@
 - **操作**：看 Shift 的位置；点 ⇧，看键（截图），点 a。点 i g，看 ⇧ 还在不在，点 ⇧，点 a。
 - **预期**：那里是 ⇧ 不是「拼」。⇧ 亮着时字母键显示大写字母；点 a 框里进「A」，⇧ 自己熄掉。打着 ig 时 ⇧ 仍在；点 ⇧ 再点 a，先上屏「汪」，再进「A」，框里是「A汪A」。
 - **JVM**：`TablesKeysUatTest.wubiHasShiftWhereTheLookUpKeyWas`（五笔有 ⇧ 没有「拼」，打编码时也在，亮着时键上是大写字母，Roborazzi 金图）+ keyboard-scene `KeyDataTest.anOlderPacksLookUpKeyShowsWhereTheAppsDoes`、`PackSeparatorTest.theFileOf060BecomesTheAppsOwnTwoPlacesChanged`（以前的主题包也是 ⇧，二笔、仓颉是「拼」）、`TextBoardSceneTest`；设备上跑。
+- **iOS**：BoardsUatHarnessTests.testWubisShift。
 
 ### TBL-48 [P1] 码表打字时回车键写「确定」
 - **前提**：B0-五笔。
 - **操作**：看回车键；点 g g g，看回车键（截图）；折叠或展开手机，再看回车键；点回车。切到拼音，点 n i，看回车键。
 - **预期**：没打字时是 ↵；打了 ggg 回车键写「确定」，折叠后还是「确定」，点它框里是"ggg"（照旧按原码上屏）。拼音里打字时还是 ↵。
 - **JVM**：`TablesKeysUatTest.returnSaysConfirmWhileATableHasACode`（五笔打字时「确定」、点它发回车，拼音不变，Roborazzi 金图）、`confirmStaysThroughAFoldWithTheCode`（折叠后还是「确定」）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testATablesEnterSaysSo。
 
 ### TBL-49 [P2] 五笔按键显示键名或全部字根，长按看大图
 - **前提**：B0-五笔；再添加 **仓颉**。
@@ -228,6 +234,7 @@
 - **操作**：看 L 右边（截图）；点 h l，点那个 `;` 键。
 - **预期**：L 右边有 `;` 键（二笔的编码里有 ;，原来只能按实体键盘）；点 `;` 后「号」直接上屏（hl; 是「号」唯一的编码）。五笔、拼音的键盘没有这个键。
 - **JVM**：`TablesKeysUatTest.erbisSemicolonHasAKey`（; 键出现、点它发出 ;；五笔没有，Roborazzi 金图）+ `TablesUatTest.erbisSemicolonTypesItsCode`（:lib:ime-eval:uatTest，真数据，hl; 上屏「号」）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testErbisSemicolon。
 
 ### TBL-51 [P2] 紧凑高度时五笔「全部字根」显示成键名
 - **前提**：B0-五笔，**按键显示** 选 **全部字根**。
@@ -354,7 +361,7 @@
 ### TBL-71 [P1] [共用] 分词打词：词典里没有的说法由句子模型拼出，中间的字打一笔也行；词后面跟着第一个字
 - **前提**：B0-笔画。空框。
 - **操作**：点 乛 丶 丨 乛，点 分词，点 一，点 分词，再点 乛 丶 丨 乛，看第一页；往后翻到单字，点「能」，看编码栏和候选，点「不能」。重输后再点 丨 乛 一，分词，一，分词，丨 乛 一。
-- **预期**：「能不能」排第三（在词典里的词「熊本熊」「观云台」后面）；这些词后面是单字「能」等，点了上屏「能」，编码栏剩下「一'乛丶丨乛」，候选第一页有「不能」，点了框里是「能不能」。丨乛一'一'丨乛一 第一个候选是「是不是」。
+- **预期**：「能不能」排第三（在词典里的词「熊本熊」「观云台」后面）；这些词后面是单字「能」等，点了「能」留在编码栏里（「能一'乛丶丨乛」），框里还是空的，候选第一页有「不能」，点了框里是「能不能」。丨乛一'一'丨乛一 第一个候选是「是不是」。
 - **JVM**：`StrokeInputUatTest.aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords`、`StrokeInputUatTest.aWordTheModelMostlySplitsStillLeadsItsStrokes`（:lib:ime-eval:uatTest，真数据）；设备上跑（打、看第一页、点单字接着打）。
 
 ### TBL-80 [P0] 五笔选 98 版：按 98 版编码出字，键名、字根换成 98 版
@@ -465,6 +472,7 @@
 - **操作**：打 g g x a 看候选（没有「王红」）。逐字打「王红」（g g g g ␣、x a ␣），点 `，`，清空，打 g g x a 看候选；再这样打一遍、看一遍；再来一遍。
 - **预期**：第一次之后「王红」就排第二（记住了；第一是码表的「环绕」），第二次之后照旧第二，第三次之后排第一；全程没有提示条。
 - **JVM**：`TableLearningUatTest.aWordTypedApartIsSecondAtOnceThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testAWordTypedApartComesFirstTheThirdTime。
 
 ### TBL-100 [P0] 无痕、密码框、终端里逐字打的不学；换框时也不带过去
 <!-- learning: C46 -->
@@ -472,6 +480,7 @@
 - **操作**：在无痕框里逐字打「李明」，点 `，`；回普通框点 s b j。再在无痕框里逐字打「李」「明」，不点标点，直接换到普通框点 s b j。最后在普通框逐字打「李明」，不点标点换到无痕框，再回普通框点 s b j。密码框、终端里各照第一步做一遍。
 - **预期**：前两次候选里都没有「李明」；第三次有（在能学的框里打的，换框时就学）。密码框、终端里打的也没有。
 - **JVM**：`TableLearningUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `tests/runtime/tables.rs` 的 `run_learned` 几条（暂存文件也是空的）；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
+- **iOS**：BoardsUatHarnessTests.testNothingOfAPasswordIsLearned。
 
 ### TBL-101 [P1] [共用] 删掉的词逐字再打也不回来
 - **前提**：B0-五笔，照 TBL-11 第 1 步学到「李明」。
@@ -489,7 +498,7 @@
 ### TBL-103 [P1] 从 0.7.3 升级：开过调频的码表第一不变，关着的从码表顺序开始；记住的词成了你的词
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
-- **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
+- **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上词和顺序一样，但不出那条提示；恢复结果里没有「没恢复的设置」。
 - **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion`（0.7.3 里在拼音里忘掉过的词：码表里记住的照旧成你的词，词库里的不算删掉、照旧能再学会，自己的词删掉的还是删掉的；读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
 
 ### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
@@ -602,9 +611,9 @@
 
 ### TBL-124 [P1] 笔画分词打一句话：打标点、0、符号，上屏的是读完所有字的那一个
 - **前提**：B0-笔画。空框，没学过东西。
-- **操作**：打「晚上回家吃饭」每个字的头两笔（第一个是「晚上」），看往后第一个六个字的候选，点 ，。清空，再打一遍，点 **0**；清空，再打一遍，从符号面板点 ★。清空，打 丨乛一 分词 丨一一 分词 乛乛乛乛乛乛（最后一段什么字都没有），点 ，；清空，再打一遍，从符号面板点 ★。
-- **预期**：前三遍上屏的都是看到的那个六个字的候选，后面跟着 ，、0、★；它不算你的词，再打两笔第一个还是「晚上」。后两遍一样：前两个字的词加标点，没有字的那一段丢掉，框里没有笔画。
-- **JVM**：`StrokeInputUatTest.aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence`（:lib:ime-eval:uatTest，真数据）、Rust `a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned`、`the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than`、`strokes_nothing_reads_are_dropped_by_a_comma_and_a_panels_symbol_alike`、`what_a_filter_kept_goes_in_before_a_symbol_not_what_reads_all_the_parts`（首字开着时放符号，上屏的是筛出来的单字）。
+- **操作**：打「晚上回家吃饭」每个字的头两笔（第一个是「晚上」），看往后第一个六个字的候选，点 ，。清空，再打一遍，点 **0**；清空，再打一遍，从符号面板点 ★。清空，打 丨乛一 分词 丨一一 分词 乛乛乛乛乛乛（最后一段什么字都没有），点 ，；清空，再打一遍，从符号面板点 ★。清空，打「生日快乐」每个字的头两笔，往后找 🎂 和第一个四个字的候选，记下哪个在前，点 ，；清空，再打一遍，点 **0**。
+- **预期**：前三遍上屏的都是看到的那个六个字的候选，后面跟着 ，、0、★；它不算你的词，再打两笔第一个还是「晚上」。后两遍一样：前两个字的词加标点，没有字的那一段丢掉，框里没有笔画。「生日快乐」那两遍，🎂 排在第一个四个字的候选前面，上屏的是那个四个字的候选，不是 🎂；🎂 没出来或排在后面的，这两遍测不到，记为阻塞，换一个有表情的四字词。
+- **JVM**：`StrokeInputUatTest.aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence`（:lib:ime-eval:uatTest，真数据）、Rust `a_key_after_the_first_parts_words_puts_in_what_reads_all_the_parts_unlearned`、`the_first_parts_words_go_before_a_word_of_all_the_parts_a_sentence_is_much_likelier_than`、`strokes_nothing_reads_are_dropped_by_a_comma_and_a_panels_symbol_alike`、`a_key_after_a_split_puts_in_the_sentence_not_an_emoji_before_it`、`what_a_filter_kept_goes_in_before_a_symbol_not_what_reads_all_the_parts`（首字开着时放符号，上屏的是筛出来的单字）。
 
 ### TBL-125 [P1] 笔画打错了，把光标移到中间改
 - **前提**：B0-笔画。空框。
@@ -631,3 +640,15 @@
 - **操作**：用分词打其中一个词，每个字打开头几笔，看候选；再把每个字的笔画打全。点它上屏，再打一次再点。长按另一个导入的词选 **屏蔽**，再打它。
 - **预期**：只打开头几笔时，它在词典的词（最多前 16 个）后面、拼出来的句子前面；打全时排第二。长按写着是导入的词，能 **删除**、**屏蔽**。上屏一次不进「自动学到的词」，第二次进，以后排在前面。屏蔽的不再出现。
 - **JVM**：Rust `an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice`、`an_imported_word_its_strokes_only_begin_waits_for_sixteen_of_the_dictionarys`；设备上不跑。
+
+### TBL-129 [P2] [共用] 笔画：按分词，原来排第一的不被自己的三字词挤开
+- **前提**：B0-笔画。词库里手动加「晚上喵」（读音 wan'shang'miao）。空框。
+- **操作**：打「晚上」每个字的头两笔（中间按 **分词**），记下第一个候选；再按一次 **分词**。
+- **预期**：第一个候选没变，「晚上喵」排在它后面。
+- **JVM**：Rust `what_was_first_stays_so_as_a_split_is_pressed_before_the_users_longer_words`。
+
+### TBL-130 [P2] [共用] 笔画：点回选好的词，在它上面屏蔽或删除，它不再排第一
+- **前提**：B0-笔画。空框。
+- **操作**：打「晚上回家」每个字的头两笔，点「晚上」；点编码行里的「晚上」，看候选；长按第一个候选选 **屏蔽**、确认；光标移到编码行末尾，再点回这个词。再照 TBL-66 让「日王」成为你的词，打「日王」和后面一个字的笔画，点「日王」，点编码行里的「日王」，长按它选 **删除**、确认；同样移到末尾、再点回来；候选里还有「日王」的，再选它一次，点编码行里的「日王」。最后到 **屏蔽的词** 里恢复「晚上」。
+- **预期**：点回去时第一个是「晚上」（「日王」同样）；屏蔽后「晚上」当场从候选里消失，第一个是别的词；删除后「日王」当场不再排第一。移开再点回来，「晚上」仍不出现，「日王」仍不排第一；又选过一次的，点回来它又是第一个。
+- **JVM**：Rust `a_piece_gone_back_to_and_blocked_or_deleted_leads_its_list_no_more`、`a_text_blocked_leads_the_list_of_no_piece_that_has_it`（同一个词选了两次）、`a_character_blocked_or_forgotten_leads_still_where_other_strokes_picked_it`（单字只管屏蔽、删除时的那几笔，用别的笔画选的照旧）。

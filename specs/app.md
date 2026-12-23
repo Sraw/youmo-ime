@@ -394,7 +394,7 @@ encrypted storage, where before the first unlock the cache migrates the old keys
 starts a key from the resolver (`SceneBoard.resolver` with the variant given: `semicolon = true`, the user's 按键字母,
 so 18 键's L shows its `:`), every item moved, deleted and made the first alike, and saves the whole list through
 `KeyLists.with`. The symbol picker's cells keep a built-in long press, outside the model.
-The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followScrollListsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
+The scroll lists (the nine keys' and the number pads' left column, five categories of keyboard-scene's `ScrollDefaults`: `nine`, `nine-english`, `number`, `url`, `email`; 0.7.0's `phone` and `datetime`, merged into `number` in 0.7.1 (071-plan M4), are dropped as read, a backup's too: `ScrollDefaults.MERGED`) are the user's in `scroll_lists`, read and written by ime-core's `ScrollListStore`: `@1`, then a line a category, `id\t<t|r|c>|item\t…` (`t` a text, `r` one 不转中文标点, `c` a `KeyCommand`'s key), at most 24 items, a text 16 code points, a command whole; a category equal to its default, empty or unreadable is no line (the default), an unknown command kept as it is and written back, a later head (`@2`) read as no lists and never written over (the editor read only). Kept out of `key_lists`: a layout may name a key `scroll/x`, an older version rewrites all of `key_lists` (16 items) on any long press edit, and a `UserList`'s items are bare texts, a command and a text of its name one item. Like `key_lists` a plain `string`, not `hidden`, so a backup brings it; 0.6.2 never reads it. Its editor is 按键字符和快捷键's 滑动列 card (`ScrollListsCard`, before 功能键; not a page of `KeyShortcutPages`, so presets, flip, multi-select and undo never reach it), the same `chars()` and `PopupEditor` with no first, items dragged (`View.startDragAndDrop`; a long press's are never), commands added and drawn as their icons (an editor item `\u0000`+key, `ScrollListStore.editorItem`), 不转中文标点 on `nine` and `nine-english` alone, no 使用变量; saved by itself, no undo step; 全部恢复默认 resets it too, and that step alone records it (`Snapshot.scroll`), so its undo brings the lists back (voided once they change after). In `syncToDeviceEncryptedStorage`'s list and followed there on every change (`AppPrefs.followKeyboardEditsInDeviceEncryptedStorage`, the keyboard's menu writing it with no settings page to stop): before the first unlock the column reads that copy and its menu is all disabled, a write there being lost to the next sync. `SettingsRoute.ScrollList(id)` opens a category's editor, a launch route for the five ids alone (`AppUtil.isLaunchRoute`, `launchMainToScrollList`). Every key has two slots, up and down, and a character key two more, left and right (`SwipeWay`; `SwipeSlots.typesAChar` and no function key, the comma and stop not; lines `key.left`, `key.right` under the same `@1` head, which 0.7.2 skips)
 (060-swipe-slots; `SwipeSlots` in ime-core, `KeyDef.shortcut` naming the key, `fn/<name>` a function
 key; stored in `key_swipes` as `@1\t<first-up|first-down>` then a line a slot over `SwipeSlotPreset`'s),
 each the long press's first, a command, a text or nothing (left and right empty in every preset); 滑动方向 (`SwipeWaysRow`, one multi-select over `swipe_up`, `swipe_down`, `swipe_left`, `swipe_right`, the last two off by default)
@@ -1681,7 +1681,16 @@ binds (landscape, 很高) the area stays put and the keys give up the 14 dp inst
 preview draws the full keyboard, with the thin row. The prefs are in `recreateInputViewPrefs`. The
 bar's buttons keep their own 40 dp floor (`MIN_TOUCH_DP`), a different thing.
 
-That is the embedded row (`ThemePrefs.codeRow` = `CodeRowStyle.Embedded`, 0.5.0's). The default,
+That is the embedded row (`ThemePrefs.codeRow` = `CodeRowStyle.Embedded`, 0.5.0's). With
+`ThemePrefs.toolbarFillsCodeRow` (工具栏占满编码行, off) the toolbar stands over it too while it is empty: the board
+crate's `code_row::toolbar_fills` says when (HarmonyOS asks the same), `ToolbarOverRow` moves the bar's top to the
+row's and its height by the row's in the same layout pass, asked as the row's text (`PreeditComponent.onShown`), the bar's
+face (`KawaiiBarComponent.onToolbarShown`) or the row's height changes. Only `IdleUi` empty or open fills; a suggestion or
+the numbers do not. Its buttons are as tall as the bar, their fills no taller than ever (`ToolButton.backgroundMaxPx`).
+The keys' cap and the keyboard's height do not know of it. On HarmonyOS `KeyboardPage.filled` does the same, not while
+floating, where the row lies outside the frame. The iPhone's `Toolbar` covers the whole bar and
+starts its row under the code's or, filling, at the top; a touch over the row is its buttons' either way. Its code row is
+always in the keyboard, which the schema's fact `code_row_inside` says. The default,
 `Floating`, puts the same `CodeRowUi` (wrapped: as wide as its text) in a `FloatingCodeStrip` over
 the app, while there is a code: `InputView` adds it to itself, not to `keyboardView`, which floating
 clips to its outline (`FloatingCorners`), and places it each frame from a pre-draw listener
@@ -2549,14 +2558,21 @@ resets it and ends the engine's window.
   one crashes). A model op that throws (an Error too) is pushed as `Failed(RECOGNITION)`; a push that throws (the run's
   panic, the door's or the bindings' error) answers `StopMic`, `AbortFun`, a `Commit` of what leaving would have typed,
   and `Stop(RecognitionFailed)`.
-- `leave()` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
-  way, then pushes `Leaving` there; the caller does its UI ops at once, with what was answered before and not yet
+- `leave(field)` (the field being left, its connection about to go; the main thread): waits up to 250 ms for a push under
+  way, then pushes the field now (`FieldInfo`) and `Leaving` there; the caller does its UI ops at once, with what was answered before and not yet
   shown, while its model ops (`StopMic` and the like) are queued to `voice-run` behind the tasks already there. When
   the run stays busy longer (a push asking the engine waits up to 1 s per question on the fcitx thread), it hands back
   what was answered so far and a `Commit` of the text the run's `leavingText` gave after the last push that could
   change it (any push but the microphone's `Pcm`/`Vad`, those only when they answered more than a level or a hint:
-  `Taken` and `FieldInfo` change it answering nothing), and still queues `Leaving` for the run, whose answers then
-  come after the talk ended.
+  `Taken` and `FieldInfo` change it answering nothing), and still queues `FieldInfo` and `Leaving` for the run, whose answers then
+  come after the talk ended. Another field by now, or a password, gets none of the talk: what would have been typed is
+  `Leave.untyped` (the run busy: `Leave.late`, it comes as the ops applied after the talk ended), which `VoiceSession.leftFor` hands to `leftUnwritten` to be offered above the keyboard (dropped from or to a
+  sensitive field); HarmonyOS keeps the same rule (`VoiceLost.untyped`). In the same field it goes in by `commitVoiceLeaving`,
+  which offers it in the next field of the app if the framework had closed the connection first.
+- `VoiceListener.taken` (left as text, or sent): the Shows and Composes answered and not yet done are dropped and counted, the
+  run takes them back (`TakenUnseen`) and starts a new utterance after what had shown. `leave` tells it before anything else. A
+  Commit answered before it, or posted behind fcitx, has what was taken cut off (`VoiceTaken`); one whose field went before
+  fcitx's turn is offered, and goes into the same field restarted. HarmonyOS drops and counts them in `Voice::turn`.
 - Debug builds log how long the microphone's pushes (its reads and silero's answers) take at a talk's close:
   `voice push: n= kept= medianUs= p99Us= maxUs=` (n all of them, the median and p99 of the last `kept`, up to 4096;
   each push timed with the `leavingText` asked after it).

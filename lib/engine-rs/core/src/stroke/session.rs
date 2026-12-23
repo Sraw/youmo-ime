@@ -195,6 +195,8 @@ struct Piece {
     aside: bool,
     /// Picked where the user is learned from.
     learning: bool,
+    /// Its text was blocked or deleted from its list: no more first for being picked.
+    gone: bool,
 }
 
 struct Held {
@@ -211,7 +213,7 @@ fn joined<'a>(parts: impl IntoIterator<Item = &'a Text>) -> Text {
 /// `StrokeSession`: a character typed by its strokes' kinds ([StrokeKeys]), `*` for one not known; with `'` (分词)
 /// a word of 2 to 12, a character's first strokes each. Candidates are the likeliest after the text before first; a
 /// pick is learned under the strokes as typed, as a table's code; a word typed split that no dictionary has is the
-/// user's at its first commit, picked whole or a part at a time.
+/// user's at its second commit, one of 5 characters and more picked a part at a time at its first.
 pub struct StrokeSession<'d> {
     p: StrokeParts<'d>,
     pub user: Option<UserSide<'d>>,
@@ -640,9 +642,11 @@ impl<'d> StrokeSession<'d> {
             // what was typed just before can be recalled by this very word
             self.end_run();
         }
+        // a list still of the pattern before it
+        let split = typed == StrokeKeys::SEPARATOR && self.cursor == self.pattern.len() && !self.found.is_empty();
         self.pattern.insert(self.cursor, typed);
         self.cursor += 1;
-        self.update()
+        self.update_after(split)
     }
 
     fn splits_here(&self) -> bool {
@@ -691,11 +695,12 @@ impl<'d> StrokeSession<'d> {
         Snapshot { handled: false, ..put }
     }
 
-    // the first listed that reads all the parts: a key after them puts it in, not a first word and what is likeliest
+    // the first listed that reads all the parts, no emoji nor symbol of one: a key after them puts it in, not a first word and what is likeliest
     // after that
     fn whole(&self) -> Option<usize> {
         let filled = self.pattern.split(|&c| c == StrokeKeys::SEPARATOR).filter(|p| !p.is_empty()).count();
-        self.found.iter().position(|f| f.partial.is_none_or(|n| n == filled))
+        let reads = |f: &Found| f.partial.is_none_or(|n| n == filled) && !self.asides.contains(&f.text);
+        self.found.iter().position(reads)
     }
 
     // the parts from the first after another that no character starts with, dropped before what is before them goes in:
@@ -715,11 +720,20 @@ impl<'d> StrokeSession<'d> {
     }
 
     fn update(&mut self) -> Snapshot {
+        self.update_after(false)
+    }
+
+    // [split]: 分词 alone was put after what [found] lists
+    fn update_after(&mut self, split: bool) -> Snapshot {
         self.pager.reset();
         self.ranks = Ranks::new();
-        self.found = if self.composing() { self.find() } else { Vec::new() };
+        let mut shown = split.then(|| std::mem::take(&mut self.found));
+        if let Some(shown) = &mut shown {
+            shown.retain(|f| !self.asides.contains(&f.text));
+        }
+        self.found = if self.composing() { self.find(shown.as_deref()) } else { Vec::new() };
         self.place_asides();
-        if let Some(h) = &self.held {
+        if let Some(h) = self.held.as_ref().filter(|h| !h.after[0].gone) {
             let picked = &h.after[0].text;
             match self.found.iter().position(|f| f.text == *picked) {
                 Some(at) => self.found[..=at].rotate_right(1),
@@ -730,7 +744,7 @@ impl<'d> StrokeSession<'d> {
     }
 
     // `charsFound` and `wordsFound`, as the finder ranks them with the user's habits
-    fn find(&mut self) -> Vec<Found> {
+    fn find(&mut self, shown: Option<&[Found]>) -> Vec<Found> {
         let Some((index, words)) = &self.p.strokes else { return Vec::new() };
         let mut before = self.predictions.context(self.learning);
         before.extend(self.pieces.iter().flat_map(|p| &p.text));
@@ -757,11 +771,11 @@ impl<'d> StrokeSession<'d> {
             Some(u) => {
                 let scored = self.p.words.with_scorer(UserScorer::new(&self.p.data.model, &u.model, DEFAULT_WEIGHT));
                 let finder = StrokeFinder::new(index, words, &scored, &learned, &self.spans);
-                finder.found(pattern, &before)
+                finder.found_after(pattern, &before, shown)
             }
             None => {
                 let finder = StrokeFinder::new(index, words, self.p.words, &learned, &self.spans);
-                finder.found(pattern, &before)
+                finder.found_after(pattern, &before, shown)
             }
         };
         if let Some(r) = learned.ranks.into_inner() {
@@ -882,7 +896,7 @@ impl<'d> StrokeSession<'d> {
             let keys = left.map_or(&typed[..], |at| &typed[..at]).to_vec();
             let left = left.map(|at| typed[at + 1..].to_vec());
             let chosen = seen && !self.ending && !aside && (item.partial.is_some() || !made);
-            let piece = Piece { text: item.text, keys, pick, chosen, aside, learning: self.learning };
+            let piece = Piece { text: item.text, keys, pick, chosen, aside, learning: self.learning, gone: false };
             return self.keep_piece(piece, left, held);
         }
         let before = self.predicting(|pr, p| pr.word_before(p));
@@ -930,10 +944,12 @@ impl<'d> StrokeSession<'d> {
                 self.pieces.push(piece);
                 left.unwrap_or_default()
             }
-            Some(Held { mut after, rest }) => match left {
+            Some(Held { mut after, rest, .. }) => match left {
                 None => {
                     if after[0].text != piece.text {
                         after[0] = piece;
+                    } else {
+                        after[0].gone = false;
                     }
                     self.pieces.append(&mut after);
                     rest
@@ -1072,11 +1088,14 @@ impl<'d> StrokeSession<'d> {
         let code = self.code();
         let h = self.p.habits.clone();
         let word = code_point_count(&item.text) > 1;
+        // gone under these strokes alone: a piece of the same text picked by others stays the pick there
+        let mut under = None;
         if offer == Offer::Forget && word {
             // one copy of the user's words: gone from every input, whatever its strokes
             (self.p.forgotten)(&item.text);
         } else if offer == Offer::Forget {
             h.forget_under(&code, &item.text);
+            under = Some(self.pattern.clone());
         } else if let Some(e) = self.blocked_everywhere(&item.text) {
             if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
                 b(&mut u.model, &e);
@@ -1087,12 +1106,16 @@ impl<'d> StrokeSession<'d> {
                 h.pin(&code, &item.text, &[], false);
             }
             h.block_under(&code, &item.text, true);
+            under = Some(self.pattern.clone());
         }
         self.sync();
         // or the next pick would learn it again, as the word before it
         if word && self.predictions.last_entry.as_ref().is_some_and(|e| e.text == item.text) {
             self.predictions.last_entry = None;
         }
+        let after = self.held.iter_mut().flat_map(|h| &mut h.after);
+        let gone = |p: &&mut Piece| p.text == item.text && under.as_ref().is_none_or(|keys| p.keys == *keys);
+        self.pieces.iter_mut().chain(after).filter(gone).for_each(|p| p.gone = true);
         self.kept_page()
     }
 

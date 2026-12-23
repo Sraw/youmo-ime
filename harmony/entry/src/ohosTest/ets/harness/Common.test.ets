@@ -1,0 +1,258 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { inputMethodEngine } from '@kit.IMEKit';
+import { preferences } from '@kit.ArkData';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
+import { harnessCase, present } from './Strict';
+import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { PHRASES } from '../../../main/ets/common/Phrases';
+import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
+
+const UP = -1.5;
+const LEFT = -1;
+
+function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
+  return new Map<string, preferences.ValueType>(pairs);
+}
+
+function taps(h: KeyboardHarness, keys: string[]): void {
+  for (const k of keys) {
+    h.tap(k);
+    h.settle();
+  }
+}
+
+// a finger over the keys of [word]'s letters
+function glide(h: KeyboardHarness, word: string): void {
+  const width = h.key('w').hit.bounds.left - h.key('q').hit.bounds.left;
+  const at = (c: string): number[] => {
+    const b = h.key(c).hit.bounds;
+    return [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+  };
+  const from = at(word[0]);
+  h.slide(word[0], word.substring(1).split('').map((c: string) => [(at(c)[0] - from[0]) / width, (at(c)[1] - from[1]) / width]));
+}
+
+function fieldWith(text: string, pattern: number = inputMethodEngine.PATTERN_TEXT): FakeField {
+  const f = new FakeField(pattern);
+  f.text = text;
+  f.start = text.length;
+  f.end = text.length;
+  return f;
+}
+
+// what people do every day, a case or two each
+export default function commonHarnessTest() {
+  describe('CommonHarness', () => {
+    // @Uat("KB-08", "KB-39")
+    it('shiftTwiceLocksAndTheLettersShowIt', 0, async () => harnessCase('CommonHarness/shiftTwiceLocksAndTheLettersShowIt', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      taps(h, ['lang']);
+      const low = h.key('a').label;
+      h.tap('shift');
+      h.tap('shift');
+      h.settle();
+      const high = ['q', 'a', 'm'].map((k: string) => h.key(k).label).join('');
+      taps(h, ['o', 'k', 'shift', 'a']);
+      const text = field.text;
+      h.close();
+      expect(low).assertEqual('a');
+      expect(high).assertEqual('QAM');
+      expect(text).assertEqual('OKa');
+    }));
+    // @Uat("KB-10")
+    it('backspaceTakesAnEmojiWhole', 0, async () => harnessCase('CommonHarness/backspaceTakesAnEmojiWhole', async () => {
+      const field = fieldWith('好👍🏽');
+      const h = await KeyboardHarness.typing(field);
+      taps(h, ['backspace']);
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('好');
+    }));
+    // @Uat("KB-12", "KB-13")
+    it('backspaceSwipedLeftDeletesTheSelectedOrTheCode', 0, async () => harnessCase('CommonHarness/backspaceSwipedLeftDeletesTheSelectedOrTheCode',
+      async () => {
+        const field = fieldWith('今天天气很好');
+        const h = await KeyboardHarness.typing(field);
+        h.swipe('backspace', LEFT * 1.5);
+        h.settle();
+        const left = field.text;
+        h.type('zhongguo');
+        h.swipe('backspace', LEFT * 1.5);
+        h.settle();
+        const cleared = `${h.preedit()}|${Typing.shown.candidates.length}|${field.text === left}`;
+        h.close();
+        expect('今天天气很好'.startsWith(left) && left.length < 6).assertTrue();
+        expect(cleared.startsWith('|0|')).assertTrue();
+        expect(cleared.endsWith('true')).assertTrue();
+      }));
+    // @Uat("KB-106", "KB-107")
+    it('shiftIsTheSeparatorWhilePinyinIsTyped', 0, async () => harnessCase('CommonHarness/shiftIsTheSeparatorWhilePinyinIsTyped', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.type('xi');
+      const separates = (): KeyNode | undefined => h.scene().keys.find((k: KeyNode) => k.role === 'apostrophe');
+      const key = present(separates(), 'separator');
+      const label = key.label;
+      taps(h, [key.id]);
+      h.type('an');
+      const code = h.preedit().replace(/[ |]/g, '');
+      const at = Typing.shown.candidates.indexOf('西安');
+      Typing.pick(at, '西安');
+      h.settle();
+      const after = `${field.text} ${separates() === undefined} ${h.key('shift').id} ${h.key('a').label}`;
+      taps(h, ['lang']);
+      h.type('he');
+      const english = separates() !== undefined;
+      h.close();
+      expect(label).assertEqual('分词');
+      expect(code).assertEqual("xi'an");
+      expect(after).assertEqual('西安 true shift a');
+      expect(english).assertFalse();
+    }));
+    // @Uat("KB-62", "KB-64")
+    it('backspaceUpClearsAndDownPutsBack', 0, async () => harnessCase('CommonHarness/backspaceUpClearsAndDownPutsBack', async () => {
+      const field = fieldWith('hello world');
+      const h = await KeyboardHarness.typing(field);
+      taps(h, ['backspace', 'backspace', 'backspace']);
+      const short = field.text;
+      h.swipe('backspace', 0, -UP);
+      h.settle();
+      const back = field.text;
+      h.swipe('backspace', 0, UP);
+      h.settle();
+      const cleared = field.text;
+      h.swipe('backspace', 0, -UP);
+      h.settle();
+      const again = field.text;
+      h.close();
+      expect(short).assertEqual('hello wo');
+      expect(back).assertEqual('hello world');
+      expect(cleared).assertEqual('');
+      expect(again).assertEqual('hello world');
+    }));
+    // @Uat("ST-18")
+    it('spaceSlideTurnedOffMovesNothing', 0, async () => harnessCase('CommonHarness/spaceSlideTurnedOffMovesNothing', async () => {
+      const field = fieldWith('abcdef');
+      const h = await KeyboardHarness.typing(field, settings([SPACE_MOVES, false]));
+      h.swipe('space', LEFT);
+      h.settle();
+      const at = field.start;
+      h.close();
+      expect(at >= 6).assertTrue();
+    }));
+    // @Uat("ST-19")
+    it('bracketsAloneWithPairsOff', 0, async () => harnessCase('CommonHarness/bracketsAloneWithPairsOff', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([AUTO_PAIRS, false]));
+      h.swipe('k', 0, UP);
+      h.settle();
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('（');
+    }));
+    // @Uat("T9-11", "T9-103")
+    it('nineKeysStartOver', 0, async () => harnessCase('CommonHarness/nineKeysStartOver', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys']));
+      taps(h, ['reset']);
+      const empty = field.text;
+      taps(h, ['6', '4', '4', '2', '6', 'reset']);
+      const cleared = `${field.text}|${h.preedit()}|${Typing.shown.syllables.length}`;
+      taps(h, ['6', '4', '4', '2', '6']);
+      const word = Typing.shown.candidates[0];
+      Typing.pick(0, word);
+      h.settle();
+      taps(h, ['reset', 'reset']);
+      const text = field.text;
+      h.close();
+      expect(empty).assertEqual('');
+      expect(cleared).assertEqual('||0');
+      expect(text).assertEqual(word);
+    }));
+    // @Uat("PAN-19", "PAN-32")
+    it('numberFieldsTheFullPadPhoneBracketsAlone', 0, async () => harnessCase('CommonHarness/numberFieldsTheFullPadPhoneBracketsAlone', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const boards: string[] = [];
+      for (const p of [inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE,
+        inputMethodEngine.PATTERN_DATETIME]) {
+        const field = new FakeField(p);
+        h.switchField(field);
+        taps(h, ['1', '.', '5']);
+        // the column's item
+        Typing.key('-');
+        h.settle();
+        boards.push(`${h.acts.board} ${field.text}`);
+      }
+      const phone = new FakeField(inputMethodEngine.PATTERN_PHONE);
+      h.switchField(phone);
+      Typing.key('(');
+      h.settle();
+      const text = phone.text;
+      h.close();
+      expect(boards.join()).assertEqual('Number 1.5-,Number 1.5-,Number 1.5-,Number 1.5-');
+      expect(text).assertEqual('(');
+    }));
+    // @Uat("EN-10", "EN-41", "EN-42")
+    it('capitalsAtASentenceStartButInAddresses', 0, async () => harnessCase('CommonHarness/capitalsAtASentenceStartButInAddresses', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([ENGLISH_AUTO_CAPS, true]));
+      taps(h, ['lang']);
+      const seen: string[] = [];
+      for (const p of [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_EMAIL]) {
+        const field = new FakeField(p);
+        h.switchField(field);
+        h.type('teh');
+        const offered = p === inputMethodEngine.PATTERN_TEXT && Typing.shown.candidates.includes('The');
+        taps(h, ['space']);
+        seen.push(`${field.text}${offered ? '+' : ''}`);
+      }
+      h.close();
+      expect(seen.join('|')).assertEqual('The +|teh |teh ');
+    }));
+    // @Uat("KB-36")
+    it('noGlideInAPasswordOrAnAddress', 0, async () => harnessCase('CommonHarness/noGlideInAPasswordOrAnAddress', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'Glide']));
+      taps(h, ['lang']);
+      const seen: string[] = [];
+      // the plain one glides: the path is a word's
+      for (const p of [inputMethodEngine.PATTERN_TEXT, inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_URI,
+        inputMethodEngine.PATTERN_EMAIL]) {
+        const field = new FakeField(p);
+        h.switchField(field);
+        glide(h, 'helo');
+        seen.push(`${Typing.glides()} ${field.text.length > 1 ? field.text : ''}`);
+      }
+      h.close();
+      expect(seen.join()).assertEqual('true hello ,false ,false ,false ');
+    }));
+    // @Uat("HW-47")
+    it('handwritingStaysOnOverPanelsAndMethods', 0, async () => harnessCase('CommonHarness/handwritingStaysOnOverPanelsAndMethods', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      Typing.flipHandwriting();
+      h.settle();
+      const seen: boolean[] = [Typing.shown.handwriting];
+      taps(h, ['numbers', 'back']);
+      seen.push(Typing.shown.handwriting);
+      taps(h, ['lang', 'lang']);
+      seen.push(Typing.shown.handwriting);
+      Typing.flipHandwriting();
+      h.close();
+      expect(seen.join()).assertEqual('true,true,true');
+    }));
+    it('theLastPhraseDeletedIsGone', 0, async () => harnessCase('CommonHarness/theLastPhraseDeletedIsGone', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const seen: boolean[] = [];
+      for (const phrases of ['dz,1=上海市\n', '']) {
+        await h.put(PHRASES, phrases);
+        h.switchField(new FakeField());
+        h.type('dz');
+        seen.push(Typing.shown.candidates.includes('上海市'));
+        taps(h, ['backspace', 'backspace']);
+      }
+      h.close();
+      expect(seen.join()).assertEqual('true,false');
+    }));
+  });
+}

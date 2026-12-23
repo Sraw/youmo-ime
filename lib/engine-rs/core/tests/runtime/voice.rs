@@ -28,6 +28,7 @@ fn world() -> World {
             .word("徐", -4.0, "xu")
             .word("婧", -4.0, "jing")
             .word("靖", -4.5, "jing")
+            .word("敬", -4.6, "jing")
             .word("单", -4.0, "dan")
             .read("单", "shan", 0.0)
             .listed('我', "wo", 3)
@@ -37,6 +38,7 @@ fn world() -> World {
             .listed('静', "jing", 4)
             .listed('婧', "jing", 4)
             .listed('靖', "jing", 4)
+            .listed('敬', "jing", 4)
             .listed('单', "dan", 1)
             .listed('单', "shan", 4),
     )
@@ -155,24 +157,25 @@ fn a_word_written_again_on_the_pad_is_asked_about_read_as_its_characters_are() {
     });
 }
 
+// @Uat("VO-44")
 #[test]
-fn asked_again_at_the_place_the_first_word_added_gives_way_to_one_that_adds() {
-    for before in [vec![], vec!["许静"]] {
-        world().run(|e| {
-            before.iter().for_each(|w| assert!(e.add_word(w, "xu jing")));
-            started(e);
-            let first = xu_jing(e).expect("asked");
-            assert!(e.voice_remember(&first));
-            let bad = Ask { word: u16s("徐靖"), pinyin: u16s("xu"), replaces: Some(u16s("徐婧")), ..first };
-            assert!(!e.voice_remember(&Ask { cells: HashSet::new(), ..bad }), "its pinyin does not read it");
-            assert_eq!(e.words(Added), [&before[..], &["徐婧"]].concat());
-            deleted(e, 2);
-            let second = typed_again(e, "我找", "xujing", "徐靖", true).expect("asked");
-            assert_eq!((text(&second.word).as_str(), second.replaces.clone()), ("徐靖", Some(u16s("徐婧"))));
-            assert!(e.voice_remember(&second));
-            assert_eq!(e.words(Added), [&before[..], &["徐靖"]].concat());
-        });
-    }
+fn asked_again_at_the_place_the_first_word_added_gives_way_to_one_that_adds_till_its_undo() {
+    world().run(|e| {
+        assert!(e.add_word("许静", "xu jing"));
+        started(e);
+        let first = xu_jing(e).expect("asked");
+        assert!(e.voice_remember(&first));
+        let bad = Ask { word: u16s("徐靖"), pinyin: u16s("xu"), replaces: Some(u16s("徐婧")), ..first };
+        assert!(!e.voice_remember(&Ask { cells: HashSet::new(), ..bad }), "its pinyin does not read it");
+        assert_eq!(e.words(Added), ["许静", "徐婧"]);
+        let was = marked(e);
+        deleted(e, 2);
+        let second = typed_again(e, "我找", "xujing", "徐靖", true).expect("asked");
+        assert!(e.voice_remember(&second));
+        assert_eq!(e.words(Added), ["许静", "徐靖"]);
+        e.voice_forget(&second);
+        assert_eq!(marked(e), was);
+    });
 }
 
 #[test]
@@ -534,38 +537,154 @@ fn what_voice_may_type_in_a_words_place_leaves_out_what_is_blocked() {
     });
 }
 
-#[test]
-fn after_its_undo_the_next_word_typed_there_replaces_nothing() {
+/// 徐静 said and corrected at one place by [steps]: a word typed over what is there (`徐婧`), the last ask answered 记住
+/// (`+`) and that taken back (`-`), a word's 总是换 turned on by hand (`!徐婧`), the field left for another where 徐静 is
+/// said again (`/`). Told: each word with what it would take the place of (`徐靖<徐婧`), or `·` where nothing is asked,
+/// and the added words after each other step, `!` on those always put in.
+fn life(before: &[&str], steps: &str) -> String {
     world().run(|e| {
+        for w in before {
+            assert!(e.add_word(w, "xu jing"));
+        }
         started(e);
-        let first = xu_jing(e).expect("asked");
-        assert!(e.voice_remember(&first));
-        e.voice_forget(&first);
-        deleted(e, 2);
-        let second = typed_again(e, "我找", "xujing", "徐靖", true).expect("asked");
-        assert_eq!((text(&second.word).as_str(), second.replaces), ("徐靖", None));
-    });
+        said(e, "我找徐静");
+        let mut asked: Option<Ask> = None;
+        let mut told = Vec::new();
+        for step in steps.split(' ') {
+            match step {
+                "+" => assert!(e.voice_remember(asked.as_ref().expect("asked"))),
+                "-" => e.voice_forget(asked.as_ref().expect("asked")),
+                "/" => {
+                    e.voice_edits_end();
+                    started(e);
+                    said(e, "我找徐静");
+                }
+                _ if step.starts_with('!') => always(e, &step[1..], true),
+                word => {
+                    deleted(e, 2);
+                    let ask = typed_again(e, "我找", "xujing", word, true);
+                    let over = |a: &Ask| a.replaces.as_ref().map_or(String::new(), |r| format!("<{}", text(r)));
+                    told.push(format!("{word}{}", ask.as_ref().map_or("·".into(), over)));
+                    asked = ask.or(asked);
+                    continue;
+                }
+            }
+            let words: Vec<_> = marked(e).into_iter().map(|(w, on)| if on { format!("{w}!") } else { w }).collect();
+            told.push(format!("{step}[{}]", words.join(" ")));
+        }
+        told.join(" ")
+    })
 }
 
-// one the user had added before is no word of the prompt's to take off, its 总是换 is
 // @Uat("VO-44")
 #[test]
-fn a_word_added_before_stays_when_another_takes_its_place() {
-    for undone in [false, true] {
-        world().run(|e| {
-            assert!(e.add_word("徐婧", "xu jing"));
-            started(e);
-            let first = xu_jing(e).expect("asked");
-            assert_eq!((first.always, first.added), (true, true));
-            assert!(e.voice_remember(&first));
-            if undone {
-                e.voice_forget(&first);
-            }
-            deleted(e, 2);
-            let second = typed_again(e, "我找", "xujing", "徐靖", true).expect("asked");
-            assert_eq!(second.replaces, (!undone).then(|| u16s("徐婧")));
-            assert!(e.voice_remember(&second));
-            assert_eq!(marked(e), [("徐婧".into(), false), ("徐靖".into(), second.always)], "undone: {undone}");
-        });
-    }
+fn a_word_a_correction_added_is_known_as_that_till_its_undo_or_the_field_is_left() {
+    let rows: [(&str, &[&str], &str, &str); 17] = [
+        (
+            "each takes the last one's place",
+            &[],
+            "徐婧 + 徐靖 + 徐敬 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] 徐敬<徐靖 +[徐敬]",
+        ),
+        (
+            "undone, the one before is the place's again",
+            &[],
+            "徐婧 + 徐靖 + - 徐敬 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] -[徐婧] 徐敬<徐婧 +[徐敬]",
+        ),
+        (
+            "undone and the next undone too",
+            &[],
+            "徐婧 + 徐靖 + - 徐敬 + -",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] -[徐婧] 徐敬<徐婧 +[徐敬] -[徐婧]",
+        ),
+        (
+            "always put in comes back and goes again",
+            &[],
+            "徐婧 + !徐婧 徐靖 + - 徐敬 + -",
+            "徐婧 +[徐婧] !徐婧[徐婧!] 徐靖<徐婧 +[徐靖] -[徐婧!] 徐敬<徐婧 +[徐敬] -[徐婧!]",
+        ),
+        ("the first undone", &[], "徐婧 + - 徐靖 + 徐敬 +", "徐婧 +[徐婧] -[] 徐靖 +[徐靖] 徐敬<徐靖 +[徐敬]"),
+        (
+            "the last of three undone",
+            &[],
+            "徐婧 + 徐靖 + 徐敬 + -",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] 徐敬<徐靖 +[徐敬] -[徐靖]",
+        ),
+        (
+            "not answered, it takes no place",
+            &[],
+            "徐婧 + 徐靖 徐敬 + -",
+            "徐婧 +[徐婧] 徐靖<徐婧 徐敬<徐婧 +[徐敬] -[徐婧]",
+        ),
+        (
+            "asked about once",
+            &[],
+            "徐婧 + 徐靖 + - 徐婧 徐靖 徐敬 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] -[徐婧] 徐婧· 徐靖· 徐敬<徐婧 +[徐敬]",
+        ),
+        (
+            "back to the first",
+            &[],
+            "徐婧 + 徐靖 + 徐婧 徐敬 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] 徐婧· 徐敬<徐靖 +[徐敬]",
+        ),
+        // one the user had added before is no word of the prompt's to take off, its 总是换 is
+        (
+            "one of the user's undone, the next takes no place",
+            &["徐婧"],
+            "徐婧 + - 徐靖 + -",
+            "徐婧 +[徐婧!] -[徐婧] 徐靖 +[徐婧 徐靖!] -[徐婧]",
+        ),
+        (
+            "one of the user's stays",
+            &["徐婧"],
+            "徐婧 + 徐靖 + - 徐敬 + -",
+            "徐婧 +[徐婧!] 徐靖<徐婧 +[徐婧 徐靖] -[徐婧!] 徐敬<徐婧 +[徐婧 徐敬] -[徐婧!]",
+        ),
+        (
+            "one of the user's put back is not the prompt's",
+            &["徐婧"],
+            "徐婧 + 徐靖 + 徐敬 + -",
+            "徐婧 +[徐婧!] 徐靖<徐婧 +[徐婧 徐靖] 徐敬<徐靖 +[徐婧 徐敬!] -[徐婧 徐靖]",
+        ),
+        (
+            "another field: the user's from before",
+            &[],
+            "徐婧 + / 徐靖 + -",
+            "徐婧 +[徐婧] /[徐婧] 徐靖 +[徐婧 徐靖!] -[徐婧]",
+        ),
+        (
+            "undone in another field",
+            &[],
+            "徐婧 + 徐靖 + / - 徐敬 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] /[徐靖] -[徐婧] 徐敬 +[徐婧 徐敬!]",
+        ),
+        (
+            "undone in another field once always put in",
+            &[],
+            "徐婧 + !徐婧 徐靖 + / - 徐敬",
+            "徐婧 +[徐婧] !徐婧[徐婧!] 徐靖<徐婧 +[徐靖] /[徐靖] -[徐婧!] 徐敬·",
+        ),
+        (
+            "kept in one field, the user's own in the next",
+            &[],
+            "徐婧 + / 徐婧 + 徐靖 +",
+            "徐婧 +[徐婧] /[徐婧] 徐婧 +[徐婧!] 徐靖<徐婧 +[徐婧 徐靖]",
+        ),
+        (
+            "put back in another field, the user's own there",
+            &[],
+            "徐婧 + 徐靖 + / - 徐婧 + 徐靖 +",
+            "徐婧 +[徐婧] 徐靖<徐婧 +[徐靖] /[徐靖] -[徐婧] 徐婧 +[徐婧!] 徐靖<徐婧 +[徐婧 徐靖]",
+        ),
+    ];
+    let wrong: Vec<String> = rows
+        .iter()
+        .filter_map(|(why, before, steps, expected)| {
+            let told = life(before, steps);
+            (told != *expected).then(|| format!("{why}: {steps}\n  told     {told}\n  expected {expected}"))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

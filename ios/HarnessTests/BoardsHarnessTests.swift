@@ -93,7 +93,7 @@ final class BoardsHarnessTests: HarnessCase {
 
     /// 简繁, 全角 and 中英文标点 on ⋯, each named as it is; 繁体 types 中國, and is kept off again.
     // @From("testToggles")
-    // @Uat("TB-129")
+    // @Uat("TB-15", "TB-16", "TB-129")
     func testToggles() throws {
         try launch()
         more()
@@ -109,8 +109,9 @@ final class BoardsHarnessTests: HarnessCase {
         until(app.buttons["more-trad_simp"], "label == '繁体'")
         app.buttons["more-close"].tap()
         type("zhongguo")
-        XCTAssertTrue(candidate("中國").waitForExistence(timeout: 5), app.debugDescription)
-        candidate("中國").tap()
+        // the first, not only among them: 简体 lists 中國 too
+        until(app.buttons["cand-0"], "label == '中國'")
+        app.buttons["cand-0"].tap()
         until(field, "value == '中國'")
         more()
         app.buttons["more-trad_simp"].tap()
@@ -195,6 +196,7 @@ final class BoardsHarnessTests: HarnessCase {
 
     /// 0.8.0's: 符号面板 and 数字键盘 put what is typed in first; 拆字 is u, back on the letters; 候选词注音 says what it is now;
     /// 手写, which iOS has not, does nothing.
+    // @Uat("KB-390", "KB-391")
     func testPanelAndToggleCommands() throws {
         try launch(options: "key_swipes=full/a.up\tsymbols\\nfull/s.up\tnumber_pad\\nfull/d.up\tchaizi\\nfull/f.up\tcandidate_reading"
             + "\\nfull/g.up\thandwriting\\nfull/h.up\tfull_width")
@@ -251,6 +253,7 @@ final class BoardsHarnessTests: HarnessCase {
 
     /// 打字时不触发编辑类滑动, on as installed: typing pinyin, G's down swipe does nothing and the code stays; straight
     /// after Space it runs.
+    // @Uat("KB-350", "KB-351")
     func testAnEditingSwipeWhileTypingDoesNothing() throws {
         try launch(["-text", "ok"], options: "key_swipes=full/g.down\tfield_start")
         type("hao")

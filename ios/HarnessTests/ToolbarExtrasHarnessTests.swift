@@ -37,6 +37,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
     /// The toolbar's ← and →, put there in 工具栏按钮 and pinned at the right: a tap moves the cursor a character, held it
     /// goes on (TB-355); on the toolbar a long press is its menu (testToolbarPin).
     // @From("testCursorArrows")
+    // @Uat("TB-355")
     func testCursorArrows() throws {
         try launch()
         shown(["cursor_left", "cursor_right"])
@@ -77,7 +78,8 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         XCTAssertEqual(said, "剪贴板在左边了")
         XCTAssertTrue((h.settings.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,+"))
         app.buttons["undo-act"].tap()
-        XCTAssertFalse((h.settings.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,+"), "undone")
+        let undone = h.settings.string(forKey: ToolbarWorks.key) ?? ""
+        XCTAssertFalse(undone.contains(",|,clipboard,+"), "undone")
         // again, the notice let go of the bar: folded, it stays after the menu key
         idleBar()
         app.buttons["bar-clipboard"].press(forDuration: 1)
@@ -87,6 +89,14 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 5), "pinned: there folded")
         XCTAssertGreaterThanOrEqual(app.buttons["bar-clipboard"].frame.minX, app.buttons["bar-menu"].frame.maxX - 1)
         step("49-toolbar-pinned")
+        // a move undone under another button's menu stays undone
+        idleBar()
+        app.buttons["bar-emoji"].press(forDuration: 1)
+        XCTAssertTrue(app.buttons["toolbar-left"].waitForExistence(timeout: 5), app.debugDescription)
+        h.settings.set(undone, forKey: ToolbarWorks.key)
+        app.buttons["toolbar-left"].tap()
+        let stored = h.settings.string(forKey: ToolbarWorks.key) ?? ""
+        XCTAssertTrue(stored.contains(",|,emoji,+"), stored)
     }
 
     /// 按钮均匀排开 with no menu key: three buttons over the whole bar, which opened has its row as ever.
@@ -112,6 +122,57 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["bar-cursor_move"].waitForExistence(timeout: 5))
         let cell = app.buttons["bar-hide"].frame.width
         XCTAssertEqual(app.buttons["bar-emoji"].frame.minX, row.maxX - 3 * cell, accuracy: 0.5, "the opened row as ever")
+    }
+
+    /// The suggestions cover the evenly spaced bar; put away by the arrow, they stay so as the app comes back to the field.
+    // @Uat("TB-396")
+    func testAddressesPutAwayStaySoInTheirField() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        h.hide()
+        h.settings.set("cursor_move,|,emoji,clipboard,hide", forKey: ToolbarWorks.key)
+        h.settings.set(false, forKey: ToolbarWorks.expandKey)
+        h.settings.set(true, forKey: ToolbarWorks.evenKey)
+        h.show()
+        XCTAssertTrue(app.buttons["address-0"].waitForExistence(timeout: 5), app.debugDescription)
+        // the arrow back opens the toolbar, folded again as by a swipe
+        app.buttons["bar-menu"].tap()
+        XCTAssertTrue(app.buttons["bar-cursor_move"].waitForExistence(timeout: 5), app.debugDescription)
+        h.controller.gesture(.command("toolbar"))
+        h.settle()
+        XCTAssertFalse(app.buttons["address-0"].exists)
+        h.covered()
+        NotificationCenter.default.post(name: .NSExtensionHostDidEnterBackground, object: nil)
+        h.settle()
+        h.uncovered()
+        XCTAssertFalse(app.buttons["address-0"].exists, "again over the bar")
+        XCTAssertTrue(app.buttons["bar-clipboard"].exists)
+        h.otherField { $0.keyboardType = .emailAddress }
+        XCTAssertTrue(app.buttons["address-0"].waitForExistence(timeout: 5), "another field's")
+    }
+
+    /// 展开/收起工具栏 where the toolbar has ⋯ alone, over the candidates: its panel stays through a switch of its own.
+    // @Uat("TB-375")
+    func testTheToolbarCommandsPanelStaysOverCandidates() throws {
+        try launch()
+        h.hide()
+        let works = ToolbarWorks.names.map { $0.key }
+        let page = barPage(stored: "", works: works, row: 390, preferred: 44, menu: true)
+        for b in page.toolbar where b.key != "more" { put(b.key, "panel") }
+        put("vibration", "panel")  // hidden until it is put somewhere
+        h.show()
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        h.controller.gesture(.command("toolbar"))
+        XCTAssertTrue(app.buttons["more-vibration"].waitForExistence(timeout: 5), app.debugDescription)
+        let was = app.buttons["more-vibration"].label
+        // said on a notice, at which the bar is laid anew
+        app.buttons["more-vibration"].tap()
+        XCTAssertTrue(app.buttons["more-vibration"].exists, "closed by its own switch")
+        XCTAssertNotEqual(app.buttons["more-vibration"].label, was)
+        h.controller.gesture(.command("toolbar"))
+        XCTAssertTrue(app.buttons["more-vibration"].exists, "no second row to fold to")
+        app.buttons["more-close"].tap()
+        XCTAssertTrue(app.buttons["cand-0"].exists, "what was typed as it was")
     }
 
     // by the arrow, shown for the while: a swipe's recognizer is a UI test's
@@ -186,7 +247,7 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
     /// ⋯'s 不用我的输入习惯 and back, said; 清掉最近 asked by span and once more; 单词提示 on the bar where English
     /// suggests, put there on 工具栏按钮, with the others.
     // @From("testHabitsButtons")
-    // @Uat("TB-131", "TB-132")
+    // @Uat("TB-131", "TB-132", "PR-17", "TB-87")
     func testHabitsButtons() throws {
         try launch()
         idleBar()

@@ -52,14 +52,9 @@ abstract class DynamicListAdapter<T>(
 
     protected var itemTouchHelper: ItemTouchHelper? = null
 
-    var removable: (T) -> Boolean = { true }
-
     private var onBackPressedCallback: OnBackPressedCallback? = null
 
     abstract fun showEntry(x: T): String
-
-    /** The row's text: [showEntry]'s, or more under it where a page says so. */
-    open fun describe(x: T): CharSequence = showEntry(x)
 
     private var mainViewModel: MainViewModel? = null
 
@@ -83,14 +78,14 @@ abstract class DynamicListAdapter<T>(
         val item = entries[position]
         with(holder) {
             handleImage.setOnLongClickListener {
-                if (!multiselect && removable(item))
+                if (!multiselect)
                     itemTouchHelper
                         ?.startDrag(this)
                         ?.run { true }
                         ?: false
                 else false
             }
-            nameText.text = describe(item)
+            nameText.text = showEntry(item)
 
             if (multiselect) {
                 handleImage.visibility = View.GONE
@@ -99,8 +94,7 @@ abstract class DynamicListAdapter<T>(
                 settingsButton.visibility = View.GONE
                 editButton.visibility = View.GONE
             } else {
-                // one that cannot be dragged shows no handle: a list's fixed headings
-                handleImage.visibility = if (!enableOrder) View.GONE else if (removable(item)) View.VISIBLE else View.INVISIBLE
+                handleImage.visibility = if (enableOrder) View.VISIBLE else View.GONE
                 multiselectCheckBox.visibility = View.GONE
                 checkBox.visibility = View.VISIBLE
                 settingsButton.visibility = View.VISIBLE
@@ -112,7 +106,7 @@ abstract class DynamicListAdapter<T>(
 
             multiselectCheckBox.isChecked = item in selected
 
-            if (enableAddAndDelete && removable(item)) {
+            if (enableAddAndDelete) {
                 multiselectCheckBox.setOnCheckedChangeListener { _, isChecked ->
                     select(item, isChecked)
                 }

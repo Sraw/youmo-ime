@@ -196,16 +196,26 @@ impl Checker {
     /// An installed pack's own manifest, its signature checked again by this build's keys: what a pack written
     /// by an earlier build (one trusting another key) says, before the engine maps it.
     pub fn installed(&self, path: &Path) -> Result<Manifest, Refusal> {
+        self.installed_in(&crate::DataSource::open(path).map_err(|e| Refusal::Unreadable(e.to_string()))?)
+    }
+
+    /// The same of a pack already open, as one lying in an app's package.
+    pub fn installed_in(&self, source: &crate::DataSource) -> Result<Manifest, Refusal> {
         use std::os::unix::fs::FileExt;
         let unreadable = |e: io::Error| Refusal::Unreadable(e.to_string());
-        let source = crate::DataSource::open(path).map_err(unreadable)?;
         let entry = |name: &str, max: usize| -> Result<Vec<u8>, Refusal> {
-            let r = source.find(name).map_err(|_| Refusal::NotAPack(format!("no {name}")))?;
+            let (file, r) = source.open_region(name).map_err(|e| match e.kind() {
+                io::ErrorKind::NotFound | io::ErrorKind::InvalidData | io::ErrorKind::InvalidInput => {
+                    Refusal::NotAPack(format!("no {name}"))
+                }
+                // no descriptor left, say: the pack may be good
+                _ => unreadable(e),
+            })?;
             if r.length > max as u64 {
                 return Err(Refusal::NotAPack(format!("{name} too large")));
             }
             let mut out = vec![0u8; r.length as usize];
-            File::open(&r.file).and_then(|f| f.read_exact_at(&mut out, r.offset)).map_err(unreadable)?;
+            file.read_exact_at(&mut out, r.offset).map_err(unreadable)?;
             Ok(out)
         };
         let bytes = entry(manifest::NAME, manifest::MAX_BYTES)?;

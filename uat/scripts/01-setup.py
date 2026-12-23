@@ -1,9 +1,10 @@
 """uat/01-setup.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
 import os
+import re
 import tempfile
 import time
 
-from uat import IME, PKG, Blocked, add_im, case, check, import_packs, in_picker, install, open_url
+from uat import HARMONY_BUNDLE, IME, PKG, Blocked, _layout_texts, add_im, case, check, import_packs, in_picker, install, open_url
 
 
 @case("SET-01", base="B0", mutates=True)
@@ -191,10 +192,23 @@ def harmony_first(d, word):
 
 HARMONY_PACK = "harmony:鸿蒙的首页导入文字包"
 NO_PACK = "需要导入文字包才能打字"
+OWN_PACK = "随应用自带，v"
 
 
-@case("SET-18", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def harmony_own(d, own):
+    """the build with its text pack or the one without, by the modules installed: the home page says the same of a pack that
+    is not there and of one that does not read"""
+    dump = d.hdc.sh(f"bm dump -n {HARMONY_BUNDLE}")
+    if '"entry"' not in dump:
+        raise Blocked(f"bm dump 没列出装着的鸿蒙包：{dump.strip()[:80]}")
+    if ('"textpack"' in dump) != own:
+        raise Blocked("这个鸿蒙包没带文字包：用 TEXT_PACK=… 编，HAP 之后再装 HSP" if own else "这个鸿蒙包自带文字包：不给 TEXT_PACK 编一个，卸掉原来的再装")
+
+
+@case("SET-18", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+      covers="ST-60")
 def set18(d):
+    harmony_own(d, False)
     d.delete_pack()
     check(d.gate() == NO_PACK, f"键盘上的提示「{d.gate()}」")
     d._tap_node("gate-title")
@@ -211,19 +225,24 @@ def set18(d):
     return f"「{NO_PACK}」，首页「{state}」，能切走"
 
 
-@case("SET-19", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+@case("SET-19", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+      covers="ST-62")
 def set19(d):
+    harmony_own(d, False)
     d.delete_pack()
     said = d.import_pack()
     check(said.startswith("已导入文字包 v"), f"说「{said}」")
     state = d.pack_state()
     check(state.startswith("文字包 v"), f"首页「{state}」")
+    voice = (d.home_node("voice-pack-state") or {}).get("text", "")
+    check(voice.startswith("还没有语音包"), f"首页语音包一行「{voice}」")
     c = harmony_typed(d, "nihao", "你好")
-    return f"「{said}」，候选 {c[:3]}"
+    return f"「{said}」，「{voice}」，候选 {c[:3]}"
 
 
 @case("SET-20", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
 def set20(d):
+    harmony_own(d, False)
     word = harmony_pinned(d)
     said = d.import_pack()
     check(said.startswith("已导入文字包 v"), f"说「{said}」")
@@ -231,22 +250,32 @@ def set20(d):
     return f"「{said}」，固定的「{word}」还在第 1 个"
 
 
-@case("SET-21", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+@case("SET-21", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK,
+      covers="ST-63")
 def set21(d):
+    harmony_own(d, False)
     with tempfile.TemporaryDirectory() as tmp:
         cut = os.path.join(tmp, "cut.youmopack")
         with open(d.pack_file(), "rb") as whole, open(cut, "wb") as f:
             f.write(whole.read(1 << 20))
         said = d.import_pack(cut)
+        other = os.path.join(tmp, "note.youmopack")
+        with open(other, "w") as f:
+            f.write("not a pack")
+        none = d.import_pack(other)
     check(said.startswith("导入失败：包里的文件坏了"), f"说「{said}」")
+    check(none == "导入失败：不是幽默输入法的资源包", f"选了不是资源包的文件，说「{none}」")
     state = d.pack_state()
     check(state.startswith("文字包 v"), f"首页「{state}」")
     c = harmony_typed(d, "nihao", "你好")
-    return f"「{said}」，候选 {c[:3]}"
+    again = d.import_pack()
+    check(again.startswith("已导入文字包 v"), f"同一个包再导入一次，说「{again}」")
+    return f"「{said}」「{none}」「{again}」，候选 {c[:3]}"
 
 
 @case("SET-22", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
 def set22(d):
+    harmony_own(d, False)
     word = harmony_pinned(d)
     d.delete_pack()
     check(d.gate() == NO_PACK, f"键盘上的提示「{d.gate()}」")
@@ -255,8 +284,79 @@ def set22(d):
     return f"固定的「{word}」还在第 1 个"
 
 
-case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前")(lambda d: None)
-case("SET-23b", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前开着繁体")(lambda d: None)
+@case("SET-41", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set41(d):
+    harmony_own(d, True)
+    check(not d.gate(), f"键盘上的提示「{d.gate()}」")
+    c = harmony_typed(d, "nihao", "你好")
+    state = d.pack_state()
+    check(state.startswith(OWN_PACK), f"首页「{state}」")
+    # what is not there is looked for beside what is, both on the screen
+    d._home()
+    d._scroll_to("pack-import")
+    button = (d._node("pack-import") or {}).get("text", "")
+    check(button == "导入更新的文字包", f"文字包的按钮是「{button}」")
+    check(d._node("pack-state") and not d._node("pack-delete"), "没导入过文字包，首页却有「删除」（或看不到文字包那一行）")
+    d._scroll_to("open-settings", back=True)
+    check(d._node("home-step-on") and not d._node("home-step-pack"), "「开始使用」里还有导入文字包（或看不到那几步）")
+    return f"首页「{state}」，候选 {c[:3]}"
+
+
+@case("SET-47", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的首页",
+      covers="SET-01")
+def set47(d):
+    b, system = HARMONY_BUNDLE, "com.huawei.hmos.inputmethod"
+
+    def looks():
+        d.hdc.sh(f"aa start -a EntryAbility -b {b}")
+        time.sleep(3)
+        d._home()
+        layout = d.hdc.layout()
+        return {"title": next((t for t in _layout_texts(layout) if t in ("开始使用", "已经可以用了")), ""),
+                **{i: d._node(i, layout) is not None for i in ("home-step-on", "home-system-settings", "home-pick-keyboard")}}
+    d.hdc.sh(f"ime -s {system}; ime -d {b}; aa force-stop {b}")
+    try:
+        new = looks()
+        d.shot("full", "没打开过：两步都没打勾，有「去系统设置」")
+        d._tap_node("home-system-settings")
+        time.sleep(3)
+        settings = d.hdc.layout()
+        d.shot("full", "系统设置里打开幽默输入法的地方")
+        left = d._node("home-step-on", settings) is None
+    finally:
+        d.hdc.sh(f"ime -e {b} -f; aa force-stop com.huawei.hmos.settings")
+    on = looks()
+    d.hdc.sh(f"ime -s {b}")
+    done = looks()
+    d._refocus()
+    d._keys = None
+    c = harmony_typed(d, "nihao", "你好")
+    check(new == {"title": "开始使用", "home-step-on": True, "home-system-settings": True, "home-pick-keyboard": False}, f"没打开过，首页是 {new}")
+    check(left, "点「去系统设置」没离开首页")
+    check(on == {"title": "开始使用", "home-step-on": True, "home-system-settings": False, "home-pick-keyboard": True}, f"打开以后，首页是 {on}")
+    check(done["title"] == "已经可以用了", f"选作当前输入法以后，首页是 {done}")
+    return f"没打开 → 打开 → 选作当前，首页跟着变；候选 {c[:3]}"
+
+
+case("SET-42", needs="release:鸿蒙，要装着 0.7.3、导入过它的文字包、学过词，再更新到这一版，两种先后各一遍；发版时手动跑")(lambda d: None)
+case("SET-43", needs="release:鸿蒙，要认测试密钥的测试包和测试密钥签的更新的文字包（做法见 uat/README.md）；发版时手动跑")(lambda d: None)
+case("SET-45", platforms="harmony", needs="manual:鸿蒙，要两个测试包，一个能读下一种格式的文字包（做法见 uat/README.md）")(lambda d: None)
+case("SET-46", platforms="harmony", needs="manual:鸿蒙，要自带文字包、没有数据组的测试包")(lambda d: None)
+
+
+@case("SET-44", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PACK)
+def set44(d):
+    harmony_own(d, True)
+    said = d.import_pack()
+    check(re.search(r"应用自带的文字包（v\d+）不比这个（v\d+）旧，不用导入", said), f"说「{said}」")
+    state = d.pack_state()
+    check(state.startswith(OWN_PACK), f"首页「{state}」")
+    c = harmony_typed(d, "nihao", "你好")
+    return f"「{said}」，候选 {c[:3]}"
+
+
+case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，自带文字包的包，开机第一次解锁前")(lambda d: None)
+case("SET-23b", needs="manual:鸿蒙真机，有锁屏密码，自带文字包的包，开机第一次解锁前开着繁体")(lambda d: None)
 case("SET-24", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testNoFullAccess 和 fresh；harness 的 FullAccessHarnessTests")(lambda d: None)
 case("SET-25", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 test1Import；harness 的 TypingHarnessTests.test2Nihao")(lambda d: None)
 case("SET-32", platforms="ios", needs="ios,iosunit:TypingUITests 的 testSetupSteps、testLicenses，fresh；harness 的 FullAccessHarnessTests.testTellsTheAppItCameUp；没开完全访问时打勾、系统设置那一页真机看")(lambda d: None)

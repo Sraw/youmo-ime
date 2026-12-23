@@ -10,7 +10,7 @@ import {
   builtInLayout, LayoutCard, LayoutCell, LayoutChange, LayoutPage, LayoutPut, LayoutSlot, readLayout, SceneLayout, SceneTheme
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { saveBytes } from '../common/Files';
+import { saveBytes, utf8 } from '../common/Files';
 import {
   ENGLISH_KEYBOARD, ENGLISH_LAYOUT, LAYOUTS_GEN, LAYOUTS_OFFERED, layoutFile, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT,
   SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, sweepLayouts, SYMBOLS_LAYOUT
@@ -454,7 +454,7 @@ struct LayoutsPage {
     if (uris.length === 0) {
       return;
     }
-    await saveBytes(uris[0], new util.TextEncoder().encodeInto(text));
+    await saveBytes(uris[0], utf8(text));
     this.toast('已导出');
   }
 

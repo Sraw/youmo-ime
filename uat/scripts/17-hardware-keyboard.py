@@ -584,7 +584,8 @@ def hm_window(d, what):
     return icon
 
 
-@case("HK-51", mutates="learn", platforms="harmony", needs=HM_HARD)
+@case("HK-51", mutates="learn", platforms="harmony", needs=HM_HARD,
+      covers="HK-01 HK-02 HK-03")
 def hk51(d):
     d.kb("type", "nihao")
     time.sleep(0.8)
@@ -617,7 +618,8 @@ def hk51(d):
     return f"「{t}」，图标叫回屏幕键盘，再按字母又收起"
 
 
-@case("HK-52", mutates="learn", platforms="harmony", needs=HM_HARD)
+@case("HK-52", mutates="learn", platforms="harmony", needs=HM_HARD,
+      covers="HK-09 HK-10 HK-11 HK-12")
 def hk52(d):
     d.kb("key", "SHIFT")
     d.kb("type", "hi ")

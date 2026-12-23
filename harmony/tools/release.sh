@@ -1,5 +1,5 @@
 #!/bin/sh
-# The AppGallery build: the engine's data and the libraries made, an .app packed in release mode, checked (release-check.sh) and
+# The AppGallery build: the engine's data, the text pack the app carries and the libraries made, an .app packed in release mode, checked (release-check.sh) and
 # kept with its symbols (tools/keep-release.sh). Nothing is signed unless asked, and nothing is sent.
 #   harmony/tools/release.sh                  the .app unsigned: harmony/build/release/youmo-harmony-<version>-<code>-unsigned.app
 #   harmony/tools/release.sh sign <config>    built anew and signed: harmony/build/release/youmo-harmony-<version>-<code>.app
@@ -11,6 +11,8 @@
 # but the certificate and the profile read by their owner alone (mode 600). The password is typed at hap-sign-tool's prompt:
 # never an argument, never printed. The paths of the four are hap-sign-tool's and python3's arguments, which `ps` shows to this
 # machine's other users while it signs: the tool takes them no other way.
+# The pack is `:app:packTextPack`'s, signed with the release key (specs/data-and-build.md#resource-packs), or the file RELEASE_TEXT_PACK
+# names, say the one a GitHub release has: another pack than this version's, or one signed otherwise, is refused.
 # DEVECO, YOUMO_ORT_DIR as for build-hap.sh; GRADLE: how Gradle is run (default ./gradlew); YOUMO_RELEASES as for keep-release.sh.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -40,13 +42,16 @@ committed() {
 
 build() {
   . "$repo/tools/rust.sh"
-  (cd "$repo" && ${GRADLE:-./gradlew} -Pcargo="$(command -v "$CARGO")" :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode \
+  # shellcheck disable=SC2046 # the pack's task, or none
+  (cd "$repo" && ${GRADLE:-./gradlew} -Pcargo="$(command -v "$CARGO")" $([ -n "${RELEASE_TEXT_PACK:-}" ] || echo :app:packTextPack) :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode \
     :app:compileCharInfo :app:compileCharLevels :app:compileOpenccData)
+  text="$(sed -n 's/^text\.version=//p' "$repo/app/packs.properties")"
+  export TEXT_PACK="${RELEASE_TEXT_PACK:-$repo/app/build/packs/youmo-text-v$text.youmopack}"
   # a debug build's, which build-hap.sh refuses by name; the signing is this script's, on the .app
-  unset TEXT_PACK VOICE_PACK VOICE_CLIP UAT PASTEBOARD YOUMO_OHOS_FEATURES YOUMO_OHOS_PROFILE
+  unset VOICE_PACK VOICE_CLIP UAT PASTEBOARD YOUMO_OHOS_FEATURES YOUMO_OHOS_PROFILE
   export BUILD_MODE=release YOUMO_OHOS_SIGNING="$out/none"
   # hvigor empties build/ as it likes: made once it is done
-  rm -rf "$out" "$here/../.symbols" "$here/../build/outputs" "$here/../entry/build"
+  rm -rf "$out" "$here/../.symbols" "$here/../build/outputs" "$here/../entry/build" "$here/../textpack/build"
   "$here/build-hap.sh"
   export DEVECO_SDK_HOME="$deveco/sdk"
   (cd "$here/.." && PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH" \

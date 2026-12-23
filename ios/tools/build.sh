@@ -7,8 +7,8 @@
 #                                the engine's sources are not the ones it was built from (OLD_ENGINE=1: taken, and said)
 #   ios/tools/build.sh project   the project alone, with the files put in the apps (release.sh archives from it)
 # CONFIGURATION: Debug (default) or Release, which is optimized and keeps the tests' hooks (#if DEBUG).
-# ENGINE_FILES: the engine's files put in the keyboard that are not in the text pack (default "emoji chaizi charinfo auxcode"; empty
-# for none).
+# ENGINE_FILES: the engine's files put in the keyboard that are not in the text pack (default "emoji chaizi charinfo auxcode opencc";
+# empty for none).
 # 生僻字屏蔽's charlevels (28 KB) is always put in where there is one; without it the app has no page for it.
 # ENGINE_DATA: the Android build's generated directory they are taken from (default app/build/generated; a worktree
 # without an Android build gives another's).
@@ -85,8 +85,8 @@ project() {
   local generated=${ENGINE_DATA:-$IOS/../app/build/generated} name
   rm -rf "$OUT/engine"
   mkdir -p "$OUT/engine"
-  for name in ${ENGINE_FILES-emoji chaizi charinfo auxcode}; do
-    cp "$generated/engine-$name/engine/$name.data" "$OUT/engine/" ||
+  for name in ${ENGINE_FILES-emoji chaizi charinfo auxcode opencc}; do
+    cp "$generated/engine-$name/engine/$name"*.data "$OUT/engine/" ||
       { echo "./gradlew :app:assembleDebug makes it, or set ENGINE_DATA" >&2; exit 1; }
   done
   # the built-in themes that are packs, by their ids

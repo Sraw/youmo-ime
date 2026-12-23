@@ -322,9 +322,9 @@ CASES = {}
 
 
 class Case:
-    def __init__(self, fn, id, base, page, mutates, clean, visual, needs, heavy=False, platforms=("android",)):
+    def __init__(self, fn, id, base, page, mutates, clean, visual, needs, heavy=False, platforms=("android",), covers=()):
         self.fn, self.id, self.base, self.page, self.heavy = fn, id, base, page, heavy
-        self.platforms = platforms
+        self.platforms, self.covers = platforms, covers
         self.mutates, self.clean, self.visual, self.needs = mutates, clean, visual, needs
         self.area = ""
         self.title = self.expect = ""
@@ -384,7 +384,8 @@ class Case:
         return 3
 
 
-def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, needs=None, heavy=False, platforms=None):
+def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, needs=None, heavy=False, platforms=None,
+         covers=""):
     """mutates: False (no commit, nothing changed), "learn" (commits text the engine may learn
     from), True (changes settings, words, the system). clean: the case needs no learning before it.
     visual: part of the 预期 is only seen on a screenshot -> 待看图 unless a machine check failed.
@@ -395,7 +396,9 @@ def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, nee
     script is registered so by load_scripts, its tests read off @Uat): those four are 在别处跑 where unmet, no reset. heavy: the case loads the host (a big
     lexicon compiled, an upgrade, the heap measured): run last, alone, with the other devices idle,
     so its load does not break the timing (long presses, quick taps) of a case beside it. platforms: "android,ios,harmony"
-    where the case runs on those too; it may then use DRIVER_STEPS alone (platform_problems)."""
+    where the case runs on those too; it may then use DRIVER_STEPS alone (platform_problems). covers: the ids of Android's cases a
+    platform's own script shows there too, for the platform's part in `uat.py counts` (a script under the same id is
+    Android's)."""
     platforms = platforms_of(platforms)
     if page is None:
         page = "设置" if base == "B0-设置" else "text"
@@ -404,7 +407,7 @@ def case(id, base="B0", page=None, mutates=False, clean=False, visual=False, nee
         # one id twice: the later would replace the earlier and its check would never run
         if id in CASES:
             raise ValueError(f"uat case {id} defined twice")
-        CASES[id] = Case(fn, id, base, page, mutates, clean, visual, needs, heavy, platforms)
+        CASES[id] = Case(fn, id, base, page, mutates, clean, visual, needs, heavy, platforms, tuple(covers.split()))
         return fn
     return deco
 
@@ -2082,6 +2085,7 @@ class IosDriver(Driver):
 
 HDC = os.environ.get("HDC", "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc")
 HARMONY_BUNDLE = "io.github.sraw.youmo"
+HARMONY_FAULTS = "/data/log/faultlog/faultlogger/"
 # the signing profile's data group, where the app and the keyboard share settings and packs
 HARMONY_GROUP = "group.1516753898738609155"
 
@@ -2135,7 +2139,10 @@ class HdcShell:
         self.serial = serial
 
     def _hdc(self, *args, **kw):
-        return subprocess.run([HDC, "-t", self.serial, *args], capture_output=True, timeout=120, **kw)
+        try:
+            return subprocess.run([HDC, "-t", self.serial, *args], capture_output=True, timeout=120, **kw)
+        except subprocess.TimeoutExpired:
+            raise Blocked("hdc 两分钟没有应答") from None
 
     def sh(self, cmd):
         return self._hdc("shell", cmd, text=True).stdout
@@ -2263,6 +2270,7 @@ class HarmonyDriver(Driver):
         self.web_field = None
         self._keys = None
         self._step = None
+        self._faults = None
         # whether the build has the data group the keyboard reads settings from; told by the first reset
         self.grouped = True
 
@@ -2270,26 +2278,54 @@ class HarmonyDriver(Driver):
         if not self.hdc:
             self._cannot(what)
 
+    def now(self):
+        """the device's clock, as the fault logs' names have it: 14 digits"""
+        said = self.hdc.sh("date +%Y%m%d%H%M%S").strip()
+        if not re.fullmatch(r"\d{14}", said):
+            raise Blocked(f"读不到鸿蒙的时间：{said[:80]}")
+        return said
+
+    def faults(self):
+        """the crashes and freezes of ours logged since the last call (the first notes what is there): (when, on the
+        device's clock, what), in turn. The system brings the keyboard back by itself, so a case may pass over one"""
+        listed = self.hdc.sh(f"ls {HARMONY_FAULTS} && echo listed").split()
+        if listed[-1:] != ["listed"]:
+            raise Blocked(f"读不到鸿蒙的闪退记录：{' '.join(listed)[:80]}")
+        ours = {f for f in listed if re.match(rf"(jscrash|cppcrash|appfreeze|sysfreeze|rustpanic)-{re.escape(HARMONY_BUNDLE)}[-:]", f)}
+        out = []
+        for f in ours - (ours if self._faults is None else self._faults):
+            when = re.search(r"-(\d{14})\d*(\.log)?$", f)
+            what = " / ".join(self.hdc.sh(f"head -30 {HARMONY_FAULTS}{f}").split("\n"))[:600]
+            out.append((when[1] if when else "", f"闪退或卡死 {f}：{what}"))
+        self._faults = ours
+        return sorted(out)
+
     def _click(self, x, y):
         self.hdc.sh(f"uitest uiInput click {x} {y}")
 
     def _node(self, id, layout=None):
         return _layout_nodes(layout or self.hdc.layout(), id).get(id)
 
-    def _key_places(self):
-        """the keys of the latest scene the keyboard logged, moved to the screen by the keyboard canvas's place"""
+    def every_key(self):
+        """the latest scene's keys as logged, [(id, (left, top, right, bottom))] in the canvas, those of a split keyboard's
+        halves twice; none while it is being logged"""
+        return [(m[1], tuple(int(v) for v in m.groups()[1:])) for m in self._logged_keys()]
+
+    def _logged_keys(self):
         lines = self.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: key'").splitlines()
         start = max((i for i, l in enumerate(lines) if "youmo: keys:" in l), default=None)
         if start is None:
             # the ring buffer dropped the head: the key lines left may mix several layouts, so none yet (reach waits)
-            return {}
+            return []
         logged = [m for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m]
         # still being logged: a key not there yet would be told as one the keyboard lacks; counted by lines, as a split
         # keyboard (an unfolded screen) has g and v on both halves
-        if len(logged) < int(lines[start].rsplit(":", 1)[1]):
-            return {}
+        return logged if len(logged) >= int(lines[start].rsplit(":", 1)[1]) else []
+
+    def _key_places(self):
+        """the keys of the latest scene the keyboard logged, moved to the screen by the keyboard canvas's place"""
         keys = {}
-        for m in logged:
+        for m in self._logged_keys():
             keys.setdefault(m[1], tuple(int(v) for v in m.groups()[1:]))
         canvas = self._node("keyboard")
         if not keys or not canvas:
@@ -2406,6 +2442,9 @@ class HarmonyDriver(Driver):
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat {'landscape' if landscape else 'portrait'}")
         self._keys = None
         time.sleep(3)
+        _, _, wide, high = map(int, re.findall(r"-?\d+", self.hdc.layout()["attributes"]["bounds"]))
+        if (wide > high) != landscape:
+            raise Blocked(f"屏幕没有转过去：{wide}×{high}")
 
     def open_field(self, name):
         self._need(f"打开测试页的「{name}」框")
@@ -2492,7 +2531,8 @@ class HarmonyDriver(Driver):
         self.hdc.sh(f"bm clean -n {HARMONY_BUNDLE} -d")
         self._reset_group()
         # not once the field is focused: it stops the keyboard just started, which comes again only at another tap
-        self.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
+        # in full mode: the system refuses the panel of a keyboard in the basic one, a new install's
+        self.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
         time.sleep(2)
         self._import_pack()
@@ -2755,12 +2795,16 @@ class HarmonyDriver(Driver):
                 self._tap_node(opener)
         self._tap_node(f"bar-{key}" if self._node(f"bar-{key}") else f"more-{key}")
 
-    def fill(self, id, text):
-        """text put into the app's field of id by the system, past the keyboard"""
+    def fill(self, id, text, over=False):
+        """text put into the app's field of id by the system, past the keyboard: after what it holds, or over it"""
         node = self._node(id)
         if not node:
             raise Blocked(f"鸿蒙的 App 页上找不到 {id}")
         x, y = _middle(node["bounds"])
+        if over:
+            self._click(x, y)
+            time.sleep(0.5)
+            self.hdc.sh("uitest uiInput keyEvent 2072 2017; uitest uiInput keyEvent 2055")
         self.hdc.sh(f"uitest uiInput inputText {x} {y} '{text}'")
         time.sleep(0.8)
 
@@ -2976,17 +3020,21 @@ class HarmonyDriver(Driver):
     def _import_pack(self):
         """a text pack imported where the app says there is none it can use; a case's start leaves the pack, so a run's
         first case alone waits for it, and one after a case that deleted it"""
-        # under the three steps, below a phone's screen while there are steps left to explain
+        # under the steps, below a phone's screen while there are steps left to explain
         self._scroll_to("pack-import")
         state = (self._node("pack-state") or {}).get("text", "")
-        # Index.ets's words for a build that has neither: the keyboard only gates, a case would fail on nothing of its own
-        if state.startswith("读不到和键盘共用的数据目录，导入不了文字包"):
+        # Index.ets's words for a build without the data group; with no pack of its own the keyboard only gates, a case would fail on nothing of its own
+        if state.startswith("读不到和键盘共用的数据"):
+            self._scroll_to("open-settings", back=True)
+            # the app's own pack types without the group, and is no step to do
+            if not self._node("home-step-pack"):
+                return
             raise Blocked("这个鸿蒙包里没有文字包，又没有应用数据组导入不了：用 TEXT_PACK=… 或 YOUMO_OHOS_PROFILE=agc-debug 编")
-        if not self._node("pack-import") or re.match(r"文字包 v\d+（", state):
-            self._scroll_to("home-step-pack", back=True)
+        if not self._node("pack-import") or re.match(r"(文字包|随应用自带，|正在用导入的|导入的 v\d+ 打不开，正在用自带的) ?v\d+（", state):
+            self._scroll_to("home-step-on", back=True)
             return
         said = self._import_file(self.pack_file())
-        self._scroll_to("home-step-pack", back=True)
+        self._scroll_to("home-step-on", back=True)
         if not said.startswith("已导入"):
             raise Blocked(f"鸿蒙的 App 没导入文字包：{said}")
 
@@ -3007,6 +3055,8 @@ class HarmonyDriver(Driver):
             if time.time() >= end:
                 raise Blocked("鸿蒙的 App 120 s 没导完文字包")
             time.sleep(1)
+        if "there" not in self.hdc.sh(f"ls {HARMONY_DOWNLOAD}/{name} && echo there"):
+            raise Fail("导入以后，下载里的原文件没有了")
         self.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
         return said["text"]
 
@@ -3182,7 +3232,7 @@ class HarmonyDriver(Driver):
         if not self._node("pack-import"):
             self._scroll_to("pack-import")
             there = self._node("pack-import")
-            self._scroll_to("home-step-pack", back=True)
+            self._scroll_to("home-step-on", back=True)
             if not there:
                 raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
         elif not self._node("open-settings"):
@@ -3993,6 +4043,18 @@ class Run:
             print(f"{tag} {c.id} {state} [{dev} {secs:.0f}s]" + (f" {seen[:80]}" if state in ("失败", "阻塞") else ""),
                   flush=True)
         self.save()   # as each case ends: a runner stopped half-way keeps what it ran
+
+    def amend(self, c, state, why):
+        """c, recorded already, is found out: failed, or blocked where it had not failed"""
+        with self.lock:
+            was, seen, dev, secs, att = self.results[c.id]
+            if state == "阻塞" and was == "失败":
+                return
+            seen = why + (f"；{seen}" if seen else "")
+            att = att[:-1] + [{**att[-1], "state": state, "seen": seen}]
+            self.results[c.id] = (state, seen, dev, secs, att)
+            print(f"{'F' if state == '失败' else 'B'} {c.id} {state} [{dev}] {why[:80]}", flush=True)
+        self.save()
 
 
 def stepped(d, e):
@@ -5065,16 +5127,82 @@ def run_on(a, cases, ports):
     print(f"results {os.path.relpath(p, REPO)}; {len(sheets)} sheets, {nshots} shots in {os.path.relpath(run.dir, REPO)}/")
 
 
+class Faults:
+    """the platform's crashes and freezes, each put down to the case it happened in by the device's clock: one is logged
+    seconds later, as the next case runs. A log that cannot be read is no 'none': the cases it leaves unknown are blocked"""
+
+    def __init__(self, d, run):
+        self.d, self.run, self.reads = d, run, hasattr(d, "faults")
+        self.began, self.unread = [], []   # (when on the device, case), the cases run since the log was last read
+        self.silent = 0   # cases in a row with neither the clock nor the log read
+        if self.reads:
+            d.faults()
+
+    def begin(self, c):
+        if self.reads:
+            try:
+                when = self.d.now()
+            except Exception:   # its own faults then go to the case before; its end says the device does not answer
+                when = None
+            self.began.append((when, c))
+            self.unread.append(c)
+
+    def gone(self):
+        """no answer over three cases in a row, nor to one more question"""
+        if self.silent == 3:
+            try:
+                self.d.now()
+                self.silent = 0
+            except Exception:
+                self.silent += 1
+        return self.silent > 3
+
+    def told(self):
+        """those logged since, each to its case; why not, where the log cannot be read"""
+        if not self.reads or not self.began:
+            return None
+        try:
+            new = self.d.faults()
+        except Exception as e:
+            self.silent = 0 if self.began[-1][0] else self.silent + 1
+            return str(e) or type(e).__name__
+        self.unread, self.silent = [], 0
+        for when, what in new:
+            of = [c for at, c in self.began if when and at and at <= when]
+            self.run.amend(of[-1] if of else self.began[-1][1], "失败", what)
+        return None
+
+    def end(self, wait=12):
+        """a freeze is logged some seconds after it"""
+        if not self.began:
+            return
+        time.sleep(wait)
+        if why := self.told():
+            # the last case's freeze may be what was logged since it was read
+            for c in self.unread or [self.began[-1][1]]:
+                self.run.amend(c, "阻塞", f"不知道有没有闪退：{why}")
+
+
 def run_cases_on(d, cases, run):
     """[cases] one after another on another platform's driver d, each from its baseline afresh (d.reach)"""
+    faults = Faults(d, run)
     for c in cases:
-        if not c.unmet(d):
-            try:
-                d.reach(c.base, c.page)
-            except Exception as e:   # any: the case is blocked, the run goes on
-                run.record(c, "阻塞", f"基线没到：{e}", d.port, 0)
-                continue
+        if c.unmet(d):   # not run here: nothing of it on the device
+            run_case(d, c, run)
+            continue
+        if faults.gone():   # each wait on a device that has gone takes minutes
+            run.record(c, "阻塞", "没跑到（设备连着三条用例没有应答）", d.port, 0)
+            continue
+        faults.begin(c)
+        try:
+            d.reach(c.base, c.page)
+        except Exception as e:   # any: the case is blocked, the run goes on
+            run.record(c, "阻塞", f"基线没到：{e}", d.port, 0)
+            faults.told()
+            continue
         run_case(d, c, run)
+        faults.told()
+    faults.end()
 
 
 IOS = os.path.join(REPO, "ios")
@@ -5189,6 +5317,10 @@ def run_harmony(a, cases):
     # left on by a run killed in AX-25, it makes every case's taps explore
     from harmony_reader import Reader
     Reader(d).off()
+    try:
+        d.faults()
+    except Blocked as e:
+        sys.exit(f"{e}：闪退了也不会知道")
     t0 = time.time()
     run_cases_on(d, cases, run)
     counts = {}
@@ -5414,9 +5546,10 @@ def junit_results(dirs):
                     bad = tc.find("error")
                 state = "跳过" if tc.find("skipped") is not None else ("失败" if bad is not None else "通过")
                 msg = ((bad.get("message") or "").splitlines() or [""])[0][:200] if bad is not None else ""
-                # a multiplatform module's jvmTest (keyboard-scene) names its methods "name[jvm]"
-                key = (tc.get("classname"), re.sub(r"\[jvm\]$", "", tc.get("name") or ""))
-                # the same test in two results (SDK 35's and 29's): the worse counts
+                # a multiplatform module's jvmTest (keyboard-scene) names its methods "name[jvm]", a parameterized
+                # class "name[enhanced false]"
+                key = (tc.get("classname"), re.sub(r"\[[^\]]*\]$", "", tc.get("name") or ""))
+                # the same test in two results (SDK 35's and 29's, each parameter's): the worse counts
                 if key not in out or WORSE.index(state) < WORSE.index(out[key][0]):
                     out[key] = (state, float(tc.get("time") or 0), msg)
     return out
@@ -5899,12 +6032,16 @@ def parity(cases, priority, marked, absent, side):
     """(what counts tells of the platforms, problems). A case [marked] 共用 is the shared code's whole and must have a test
     there; any other leaves each platform its own part to show: every platform where it says none (platforms= is android
     alone), else those it names, but for the ones in [absent], which lack the feature. Shown: a test of the platform's own
-    code carries its @Uat, or its script runs there; "door": not shown, but a test of the doors to the shared code carries it. "rule": the ones not marked whose rule the shared code's tests assert, the
+    code carries its @Uat, or its script runs there, or another that covers it; "door": not shown, but a test of the doors to the shared code carries it. "rule": the ones not marked whose rule the shared code's tests assert, the
     platforms' own parts still to show. {"shared": ids, "rule": ids, platform: {"own": ids, "shown": ids, "door": ids,
     "absent": ids}}"""
     out = {"shared": set(), "rule": set(), **{p: {k: set() for k in ("own", "shown", "door", "absent")} for p in PLATFORMS}}
     problems = []
+    cases = list(cases)
+    ids = {c.id for c in cases}
+    covered = {p: {i for c in cases if scripted_on(c, p) for i in getattr(c, "covers", ())} for p in PLATFORMS}
     for c in cases:
+        problems += [f"{c.id}: covers {i}, which is no case" for i in getattr(c, "covers", ()) if i not in ids]
         if c.id in marked:
             out["shared"].add(c.id)
             if c.id not in side["shared"]:
@@ -5924,7 +6061,7 @@ def parity(cases, priority, marked, absent, side):
                     problems.append(f"{c.id}: platforms= has {p}, which platforms.tsv says has no such feature")
                 continue
             out[p]["own"].add(c.id)
-            if c.id in side[p] or scripted_on(c, p):
+            if c.id in side[p] or c.id in covered[p] or scripted_on(c, p):
                 out[p]["shown"].add(c.id)
             elif c.id in side["door"][p]:
                 out[p]["door"].add(c.id)

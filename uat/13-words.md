@@ -132,6 +132,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**词库与短语 → 导入词库**，选它，看 **并入哪个词库？** 的标题；选"基础词库（推荐）"导入，等导入完；回测试页点输入框弹出键盘，按 [README](README.md#量-java-堆) 的做法量 Java 堆 5 次（导入前也这样弹出键盘、打几个字量 5 次作对照）；打 a b a z h o u（阿坝州）、g e n n i s h u o（跟你说）；看词库目录的文件大小（以 root `ls -l /data/data/<包名>/files/host-data/pinyin/dictionaries`，模拟器上 `adb root` 后直接 `adb shell`）。
 - **预期**：读文件和导入时对话框有进度条和百分比（正在分析格式、正在整理词条……），一路往前走，各一分钟以内；标题下面写着"词库文本 · 拼音用 ' 分开 · 第三列是概率 · 1914461 个词 · 176 行读不懂"（词数只算带拼音的词，只写了词的行另写"N 个词没有拼音"）；导入完词库页"基础词库"一节列出 frost_dict_for_fcitx5，写着约 191 万个词；键盘照常弹出、打字不卡、不崩，Java 堆和导入前差不多（后 4 次读数的中位数比导入前多不到 64 MB；不该是上百 MB）；候选里有「阿坝州」，gennishuo 前三个候选里有「跟你说」；词库目录里是 `frost_dict_for_fcitx5.txt.gz`（约 24 MB）和 `merged.ymd`（约 50 MB），没有 `.txt`、`.tmp` 文件。
 - **注**：发版时用发布包脚本跑（`UAT_BUILD=release`），平时不跑（用户 2026-10-30 定：要雾凇拼音，一条三四分钟）。
+- **iOS**：现做一份 1,000,000 词的词库导入，键盘照常打字，内存不过 60 MB：testAMillionWordsInTheBase（不用 adb，没有 Java 堆）。
 
 ### WD-14e [P1] Rime 词库（.dict.yaml）认出格式，并入基础词库
 - **前提**：B0-设置，`rime-words.dict.yaml`（Rime 的表头，三个词，拼音用空格分开，带词频）已放到"下载"目录。
@@ -449,7 +450,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回测试页点「普通文本」框弹出键盘，看提示；点 w x m；强行停止再弹出一次键盘；看 `files/engine/` 里的文件。再打开 **用户词库**，点 **清空学到的**（不勾 **全部清空**），确认；再看 `files/engine/`。
 - **预期**：第一次弹出键盘时提示「学习记录有读不出来的内容……」一次（停 2 秒，不因打字收起）；坏的那条前后读得出的照常（坏的是「你好」那条，后面「汪小明」的记录照读：wxm 里仍有「汪小明」）；`files/engine/` 里有 `learn.log.unreadable`（原文件整份另存）；第二次弹出不再提示，也没有多出 `learn.log.unreadable.1`。清空以后 `learn.log.unreadable` 不在了，`learn.log.unreadable.x` 还在。勾 **全部清空**、清掉最近也一样删副本（这一句由 Rust `a_clear_takes_the_copies_of_the_record_kept_aside` 查，步骤里不做）。
 - **JVM**：Rust `records_garbled_mid_log_are_dropped_and_the_rest_read_on`（中间坏的记录跳过、其余照读、原文件另存）、Rust `a_clear_takes_the_copies_of_the_record_kept_aside`（清空时删掉另存的副本）、Rust `a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so`（整份读不出时另存并报 KeptAside）、`EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside`（读不出的学习记录另存、在键盘上说一次）、`EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（KeptAside 说 `learning_kept_aside`，每个进程一次）；设备上不跑。
-- **iOS**：键盘上说的是「学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复」；坏了以后先打开的是 App 的词库页、学习备份或备份与恢复，就在那一页顶上说。`ios/tools/sim-test.sh unit` 的 harness 测试 testLearningSetAsideIsSaidOnce、testLearningSetAsideWaitsForABrokenPacksNotice（StoreNoticeHarnessTests；后一条是导入的文字包也打不开时，先说文字包，这一句下一个输入框说）、单测 PackImportTests `testLearningSetAsideIsToldOnThePages`。
+- **iOS**：键盘上说的是「学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复」；坏了以后先打开的是 App 的词库页、学习备份或备份与恢复，就在那一页顶上说；在那一页恢复学习备份（或 **清空学到的**）后这句马上不见，再进来也没有。键盘上还没说出来键盘就没了的，下次弹出键盘再说。`ios/tools/sim-test.sh unit` 的 harness 测试 testLearningSetAsideIsSaidOnce、testLearningSetAsideIsSaidByTheNextProcess（提示说出来之前键盘进程没了，下一个进程说）、testLearningSetAsideWaitsForABrokenPacksNotice（StoreNoticeHarnessTests；后一条是导入的文字包也打不开时，先说文字包，这一句下一个输入框说）、单测 PackImportTests `testLearningSetAsideIsToldOnThePages`。
+- **自动**：鸿蒙 `harness/Typing.test.ets` 的 `learningSetAsideIsSaidThoughItsEngineIsClosedFirst`。
 
 ### WD-48 [P1] 手动加的词、屏蔽的词、常用词、自定义短语存不下：各自提示一次，这次只在内存里
 - **前提**：B0-设置；先按 WD-39 导入常用词（「米字旁 → 米、糸」：导入要写常用词文件，放在下面改权限之前），回测试页打几个字（让学习记录 `files/engine/learn.log` 先建好）。学习记录要是 B0 刚重置后新建的、只有这几个字，整条在同一天里做完（不跨午夜）：目录写不进新文件时，学习记录要新建文件的事（重新打开时把前一天的记录压缩成 `learn.log.compacting`、读坏了另存 `.unreadable`）都会失败并提示学到的词没存下，用掉下面要看的那一次提示。强行停止应用，以 root 让放词表和常用词的两个目录写不进新文件（模拟器上 `adb root` 后 `adb shell stat -c %a <目录>` 记下原来的权限，再 `adb shell chmod 500 /data/data/<包名>/files/engine /data/data/<包名>/files/host-data/pinyin`）：手动加的词、屏蔽的词、常用词都是整份写成新文件再改名，写不进；学习记录只往已有的 `learn.log` 后面追加，照常写下。不要填满 `/data`（WD-46 那样）：那样学习记录也写不进，它没存下的提示和加词、屏蔽没存下的是同一句、每个进程只说一次，在加词对话框里打字时就用掉了，这一条就看不出加词、屏蔽有没有报。中途停下不做了也要先把两个目录的权限改回原来的（或卸载重装）：不改回，之后的用例都存不下词，B0 的重置也删不掉这两个目录里的文件。
@@ -634,11 +636,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-84 [P1] 鸿蒙、iPhone：存不下时，在键盘上屏蔽、固定的词，在 App 里加、删、屏蔽的词不说成做好了
 - **前提**：鸿蒙版或 iPhone 版，B0-设置；手机存储填到写不进（真机上用大文件填满）。
-- **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示和候选；打一个词上屏，看候选栏。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。
-- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的一样。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。
+- **操作**：打 n，长按第一个候选选 **屏蔽**、**确定屏蔽**，看提示和候选；打一个词上屏，看候选栏；iPhone 上再打一个词上屏，不再打字，马上收起键盘再点开；再打一个词上屏，接着打 ni，马上点地球键换到英文。鸿蒙再在 App 的 **设置 → 用户词库** 里加一个词，回去打几个字，再回那一页看。最后清出空间，再打几个字，看那个词还在不在。iPhone 再做一遍存得下的：清出空间后在 App 里往用户词库导入 `user-99k.txt`（99500 个词，见 WD-14o；超过 10 万的导不进），不等它导完就到别的应用里打一个词上屏，收起键盘；回到 App 等它说导入完成，再到那个应用点开键盘。回 App 时已经导完了，说明没赶上：在 **导入的词** 里撤掉这一批重做。
+- **预期**：屏蔽后提示「没存下：腾出空间，再试一次」，不是「已屏蔽…」，也没有 **撤销**：那个词还在候选里，清出空间后再屏蔽一次就成。固定、往后排、忘掉学到的一样。一次要记好几条（几个形近的词一起）、存到一半才满、又收不回来的，提示「没全存下：键盘重启后可能只做成一半，请腾出空间」（少见，不专门试）。打字学到的存不下时，键盘空闲的时候说「学到的词……存不下」（鸿蒙每个进程一次，iPhone 每个输入框最多一次；上屏后没再打字就收起的，再点开时说；点地球键换输入法时说的，换到英文后还留着，过几秒才收）。鸿蒙 App 里那一条写着「没全存下：腾出空间，再试一次」，列表里没有这个词，不是「已生效」。存得下的照常说做好了。iPhone 上导入时打的那个词，再点开键盘时不说「学到的词……存不下」：空间够，只是 App 正用着词库。
 - **JVM**：Rust `an_act_the_disk_refused_is_taken_back_and_can_be_tried_again`（撤销没存下时也说）、`what_a_menu_does_that_the_record_refuses_is_taken_back`、`unkept_learning_is_told_once`；填满存储那一步在设备上手工跑。
 - **鸿蒙**：单测 `a_word_the_disk_refused_is_said_so_and_an_engine_opened_anew_once`（说没存下，引擎重新打开一次，不反复）、`the_engine_is_opened_anew_only_once_nothing_is_being_typed`、`aRemovalTheDiskRefusedIsSaidAndTheNextOneIsNot`；键盘上那一句手工看。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testWordsNotSavedAreSaid（StoreNoticeHarnessTests：屏蔽没存下时的提示，和键盘空闲时那一句）、testWordsNotSavedAreSaidAtTheNextField（没再打字就收起的，下一个框说）、testWhatMemoryAloneLearnedIsNotSaidToWantRoom（App 用着词库时打的词，不说存不下）。
+- **iOS**：BarUatHarnessTests.testWhatIsSaidOfTheWordsStaysThroughTheKey。
 
 ### WD-88 [P1] [共用] 屏蔽只在导入的词库里的词，重启后还屏蔽着
 - **前提**：B0；把只有 `痴饭 chi'fan 5` 一行的 `.txt` 导入用户词库。
@@ -646,8 +649,29 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。
 - **JVM**：Rust `an_imported_word_blocked_stays_so_over_a_restart_till_unblocked`；设备上手工跑。
 
-### WD-95 [P1] 鸿蒙：基础词库里坏掉的、没转换成的词库写明，不显示词数
-- **前提**：鸿蒙；备份里带一个 `pinyin/dictionaries/` 下截断了的 `.txt.gz`，和一个完好的。
+### WD-95 [P1] 鸿蒙、iPhone：基础词库里坏掉的、没转换成的词库写明，不显示词数
+- **前提**：鸿蒙版或 iPhone 版；备份里带一个 `pinyin/dictionaries/` 下截断了的 `.txt.gz`，和一个完好的。
 - **操作**：恢复这份备份，打开 **基础词库**；关掉坏的那个再看；删掉重新导入。
-- **预期**：坏的那一行写「文件损坏，并入了 N 个词，可能不全：删掉后重新导入」，一个词都读不出的写「读不了，没有并入：删掉后重新导入」，关掉后也一样；完好的写词数；重新导入后写词数。
+- **预期**：坏的那一行写「文件损坏，并入了 N 个词，可能不全：删掉后重新导入」，一个词都读不出的写「读不了，没有并入：删掉后重新导入」，关掉后也一样；完好的写词数；重新导入后写词数。`.txt` 没转换成的写「没转换成（手机空间不够？）：腾出空间后重新打开这一页」（要在转换时正好没空间，手工不做，由下面的自动测试断言）。
 - **自动**：Rust `a_damaged_dictionary_is_listed_so_on_or_off_and_one_not_converted`、`a_text_that_was_not_converted_is_listed_so_once_it_failed`；文字见 `entry/src/test/BaseDictionaries.test.ets`。
+- **iOS**：Rust `a_damaged_dictionary_is_listed_so_on_or_off`（ffi-ios）、单测 `WordPagesTests.testADamagedDictionarySaysSoOnOrOff`；完好但关着的只写「已关闭」。
+
+### WD-120 [P0] 鸿蒙：手动添加的词立刻能打、整句照用，删掉就没了
+- **前提**：鸿蒙，B0。
+- **操作**：**设置 → 词库与短语 → 手动添加的词**，点 **＋** 加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu）；回试用框打 lanjinghuayuan、jingmiaoyu、wozhuzaijingmiaoyu，每次看首选；回那一页删掉「澜境花园」，再打 lanjinghuayuan。
+- **预期**：两个词和整句「我住在鲸喵屿」都是首选，页上列着两个词、写着数；删掉后列表和候选里都没有「澜境花园」。鸿蒙的这一页没有编辑（WD-03 的那一半），删掉重加。
+
+### WD-121 [P0] 鸿蒙：自定义短语添加、不被学习挪动、编辑、删除
+- **前提**：鸿蒙，B0。
+- **操作**：**自定义短语** 点 **＋** 加 `dz` → 北京市海淀区；打 dz，选两次第二个候选 W，再打 dz；点那一行改成「上海市」；再打；点那一行选 **删除**；再打。
+- **预期**：加后首选是「北京市海淀区」；选过两次 W 后它还是第一、W 第二；点行打开的框里填着 dz 和原来的短语；改后首选「上海市」；删后都没有。
+
+### WD-122 [P0] 鸿蒙：导入常用词，全拼、首字母、前 3 个字都排第一
+- **前提**：鸿蒙，B0；`uat/fixtures/common-words.txt` 在「下载」里。
+- **操作**：**常用词 → 导入** 选这个文件，确定；打 mizipang、mzp、zhonghuaren，看候选；打 mzp 空格。
+- **预期**：前两个都是「米」「糸」，mizipang 时后面还有「米字旁」；zhonghuaren 首选「中国」；框里是「米」。
+
+### WD-123 [P0] 鸿蒙：生僻字屏蔽打开后扩展区的字不再出现，关掉就回来
+- **前提**：鸿蒙，B0，**生僻字屏蔽** 关着。
+- **操作**：打 din 看候选；打开 **屏蔽生僻字**，返回看 **词库与短语** 上那一行；打 din、da；关掉，返回再看，打 din。
+- **预期**：关着时 din 里有 U+20000 以上的字；打开后一个都没有，da 里「大」「打」照常，那一行写「已屏蔽 N 个字」；关掉后那些字回来，那一行写「关」。

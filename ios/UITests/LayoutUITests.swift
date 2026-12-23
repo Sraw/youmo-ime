@@ -13,6 +13,7 @@ extension TypingUITests {
 
     private func key(_ name: String) -> CGRect { app.buttons["key-\(name)"].frame }
 
+    // @Uat("ST-161", "ST-162", "ST-163", "ST-178")
     func testLayouts() throws {
         let methods = "engine-pinyin,keyboard-us,engine-shuangpin"
         let choice = "keyboard-engine-shuangpin"
@@ -185,6 +186,7 @@ extension TypingUITests {
     }
 
     /// The keyboard's automatic backup restored, taken back and deleted; none made by a clear while it is off.
+    // @Uat("PR-27")
     func testLearningBackups() {
         launch()
         open("settings-words")

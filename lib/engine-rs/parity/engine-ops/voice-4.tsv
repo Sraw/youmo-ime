@@ -129,6 +129,7 @@ Q	徐静	xu jing	0	20428	0	0
 ?words	BLOCKED
 @voiceforget
 ?words	ADDED
+Q	许静	xu jing	0	20428	0	0
 ?words	LEARNED
 ?words	BLOCKED
 @addword	李铭	li'ming
@@ -347,7 +348,8 @@ c	佳气	家气	家起	佳琪	嘉气	嘉琪	家
 e	engine-pinyin	6	1	1
 =	家气		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	ADDED
-Q	李铭	li ming	0	20428	0	0
+Q	许静	xu jing	0	20428	0	0
+Q	李铭	li ming	0	20428	0	1
 ?words	LEARNED
 Q	佳气	jia qi	0	20428	0	1
 Q	家气	jia qi	0	20428	0	2
@@ -376,7 +378,8 @@ A				-	1	0	0
 ?voiceconfirm	^	气来了
 A				-	1	0	0
 ?words	ADDED
-Q	李铭	li ming	0	20428	0	0
+Q	许静	xu jing	0	20428	0	0
+Q	李铭	li ming	0	20428	0	1
 ?words	LEARNED
 Q	佳气	jia qi	0	20428	0	1
 Q	家气	jia qi	0	20428	0	2

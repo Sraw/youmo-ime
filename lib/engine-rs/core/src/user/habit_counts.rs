@@ -146,6 +146,8 @@ impl HabitCounts {
         self.stale = false;
         user.clear_counts();
         self.predicted_counts.clear();
+        // listed first, or the uses and pairs of one no list has would find no id
+        Self::list_pinned(user, state);
         let from = from(state);
         let mut counted: HashMap<i32, f32> = HashMap::new();
         let mut read: HashMap<i32, Entry> = HashMap::new();
@@ -182,16 +184,17 @@ impl HabitCounts {
         for (text, c) in &state.phrases {
             phrase(user, text, Some(c));
         }
-        self.pinned(user, state);
+        self.count_pinned(user, state);
+    }
+
+    fn pinned(&mut self, user: &mut UserModel, state: &LearnState) {
+        Self::list_pinned(user, state);
+        self.count_pinned(user, state);
     }
 
     // pinned words count as typed at their pinned readings for good
-    fn pinned(&mut self, user: &mut UserModel, state: &LearnState) {
+    fn count_pinned(&mut self, user: &mut UserModel, state: &LearnState) {
         let mut words: HashMap<i32, Vec<Vec<i32>>> = HashMap::new();
-        // the pack has one form of a Latin word (store): another, pinned while a pack had it (Store), is the user's
-        let latin: Vec<Entry> =
-            state.pins.values().filter_map(|p| entry(&p.text, &p.reading)).flat_map(|e| latin_runs(&e)).collect();
-        user.list_pinned(&latin);
         for pin in state.pins.values() {
             let Some(e) = entry(&pin.text, &pin.reading) else { continue };
             let id = self.id(user, state, &pin.text, &pin.reading);
@@ -200,6 +203,13 @@ impl HabitCounts {
             }
         }
         user.set_pinned(words);
+    }
+
+    // the pack has one form of a Latin word (store): another, pinned while a pack had it (Store), is the user's
+    fn list_pinned(user: &mut UserModel, state: &LearnState) {
+        let latin: Vec<Entry> =
+            state.pins.values().filter_map(|p| entry(&p.text, &p.reading)).flat_map(|e| latin_runs(&e)).collect();
+        user.list_pinned(&latin);
     }
 
     /// What [commit] used, as [rebuild](Self::rebuild) would count it; a pair held to its word's old count stays so

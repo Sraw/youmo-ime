@@ -18,6 +18,7 @@ export const BOTTOM_OVER_LANDSCAPE = 'keyboard_bottom_over_landscape';
 export const CODE_ROW = 'code_row_style';
 export const CANDIDATE_TEXT_SIZE = 'candidate_text_size';
 export const CANDIDATE_FIRST_BLOCK = 'candidate_first_block';
+export const TOOLBAR_FILLS = 'toolbar_fills_code_row';
 export const CANDIDATE_BAR_COUNT = 'candidate_bar_count';
 export const KEY_BORDER = 'key_border_choice';
 export const KEY_H_SPACING = 'key_h_spacing_choice';
@@ -161,6 +162,7 @@ export class SizeStyle {
   // what a way up whose slider was not moved keeps over the system's row, -1 none
   bottomOver: number[] = [-1, -1];
   codeRow: string = 'Floating';
+  toolbarFills: boolean = false;
   candidateTextSp: number = CANDIDATE_SP;
   candidateFirstBlock: boolean = false;
   candidateBarCount: string = 'Auto';
@@ -188,6 +190,7 @@ export class SizeStyle {
     s.bottomOver = [int(BOTTOM_OVER, -1), int(BOTTOM_OVER_LANDSCAPE, -1)];
     // InField read as it is stored, for the keyboard that can do it; the page shows it as the default
     s.codeRow = choice(CODE_ROW, CODE_ROWS, 'Floating');
+    s.toolbarFills = get(TOOLBAR_FILLS, false) === true;
     s.candidateTextSp = Math.min(MAX_CANDIDATE_SP, Math.max(MIN_CANDIDATE_SP, int(CANDIDATE_TEXT_SIZE, CANDIDATE_SP)));
     s.candidateFirstBlock = get(CANDIDATE_FIRST_BLOCK, false) === true;
     s.candidateBarCount = choice(CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, 'Auto');

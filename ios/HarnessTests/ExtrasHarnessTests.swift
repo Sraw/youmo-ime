@@ -75,6 +75,7 @@ final class ExtrasHarnessTests: HarnessCase {
     /// `12*3` and `=` from the symbols: 「36」 and 「12*3=36」 on the idle bar, the second's tap typing the result after the `=`;
     /// Backspace back to `12*3=` offers it again.
     // @From("testCalculation")
+    // @Uat("TB-25")
     func testCalculation() throws {
         try launch(["-text", "12*3"])
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -154,7 +155,7 @@ final class ExtrasHarnessTests: HarnessCase {
     }
 
     /// A field of digits and marks opens on the number board, the letters a key away; the next field on the letters.
-    // @Uat("KB-472")
+    // @Uat("KB-472", "LC-05")
     func testNumbersAndPunctuation() throws {
         try launch()
         h.otherField { $0.keyboardType = .numbersAndPunctuation }

@@ -216,7 +216,7 @@ impl Keyboard {
 
     /// Each punctuation key's first mark, as the keys, their bubbles and long presses show it.
     pub fn punctuation_keys(&self) -> HashMap<String, String> {
-        self.typist().punctuation_keys().into_iter().collect()
+        crate::panics::calm(HashMap::new, || self.typist().punctuation_keys().into_iter().collect())
     }
 
     /// [key]: a character as typed, or `space`, `backspace`, `enter`, `pageUp`, `pageDown`, `keypad:<digit>`.
@@ -241,7 +241,12 @@ impl Keyboard {
     }
 
     pub fn set_offset(&self, offset_ms: i32) {
-        self.typist().set_offset(offset_ms);
+        crate::panics::calm(
+            || {},
+            || {
+                self.typist().set_offset(offset_ms);
+            },
+        )
     }
 
     pub fn mapped(&self) -> Result<Vec<String>, TypingError> {
@@ -273,12 +278,12 @@ impl Keyboard {
     /// store anyway (a process suspended holding it is killed); true if they ended first. Any thread. Before the
     /// close the store is kept (false): let go of then, the close could write over another process's writes.
     pub fn let_go(&self, timeout_ms: u32) -> bool {
-        self.store.let_go(Duration::from_millis(u64::from(timeout_ms)))
+        crate::panics::calm(|| false, || self.store.let_go(Duration::from_millis(u64::from(timeout_ms))))
     }
 
     /// Whether this process holds the learning store (none for memory alone, or a store it may not write).
     pub fn holds_store(&self) -> bool {
-        self.store.held()
+        crate::panics::calm(|| true, || self.store.held())
     }
 }
 
@@ -416,7 +421,7 @@ pub fn installed_pack(path: String) -> Result<PackInfo, TypingError> {
 /// How many large sentence models this process's engines hold in memory now.
 #[uniffi::export]
 pub fn large_models() -> u32 {
-    youmo_engine_ffi::large_models()
+    crate::panics::calm(|| 0, youmo_engine_ffi::large_models)
 }
 
 /// The nine keys' [digit] as a key while typing pinyin by them; nil for no digit.
@@ -428,7 +433,7 @@ pub fn nine_key(digit: u32) -> Option<String> {
 /// The [index]th of the syllables a reply offered in list [id], as a key; nil for none.
 #[uniffi::export]
 pub fn syllable_key(index: i32, id: i32) -> Option<String> {
-    youmo_typist::typist::syllable(index, id).map(String::from)
+    crate::panics::calm(|| None, || youmo_typist::typist::syllable(index, id).map(String::from))
 }
 
 // the signed head, and a format and version this build reads (an older or newer pack is Incompatible, as at import)
@@ -472,7 +477,7 @@ pub fn pack_has_wubi98(path: String) -> bool {
 /// not open is damaged).
 #[uniffi::export]
 pub fn pack_gate(path: String) -> Option<PackGate> {
-    head(Path::new(&path)).err().map(gate_of)
+    crate::panics::calm(|| None, || head(Path::new(&path)).err().map(gate_of))
 }
 
 fn gate_of(r: youmo_pack::shelf::Refusal) -> PackGate {

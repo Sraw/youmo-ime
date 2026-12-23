@@ -387,6 +387,16 @@ impl Keyboard {
         self.own_words().contains(word)
     }
 
+    /// Imports [words] as a file of them.
+    pub fn import(&mut self, words: &[(Text, String)]) {
+        if !words.is_empty() {
+            let lines: Vec<String> =
+                words.iter().map(|(t, r)| format!("{}\t{}", lossy(t), r.replace(' ', "'"))).collect();
+            let got = self.engines.import_words(&lines, "words.txt");
+            assert_eq!(got.imported, words.len(), "{got:?}");
+        }
+    }
+
     /// Makes [words] the user's before anything is typed: each typed twice in pinyin, and once by keys with no
     /// reading, as a table's or 笔画's are kept.
     pub fn own(&mut self, words: &[(Text, String)]) {

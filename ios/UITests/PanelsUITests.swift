@@ -39,6 +39,7 @@ extension TypingUITests {
     }
 
     /// A copy of another app's kept as the panel opens, pasted by a tap; 收藏, 切词, the search, a deletion taken back.
+    // @Uat("TB-08", "TB-70", "TB-44", "TB-352")
     func testClipboard() {
         launch(["-testPanels", "YES", "-fillClips", "0", "-searchField", "YES"])
         panel("clipboard")
@@ -253,6 +254,7 @@ extension TypingUITests {
     }
 
     /// A phrase made in the app picked by its keyword, also by English's keys; the tables' own; ＋添加 tells where.
+    // @Uat("QU-31")
     func testQuickInput() {
         launch(["-testPanels", "YES", "-fillClips", "0"])
         // in 词库与短语, as Android's

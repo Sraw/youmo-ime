@@ -3,22 +3,23 @@ import XCTest
 /// The keyboard's process killed (SIGKILL, as jetsam does) while it is up: what was learned just before is kept, and
 /// what was only on the bar is gone without reaching the field. sim-test.sh kills at the `*-kill-keyboard` steps.
 extension TypingUITests {
-    private var killed: Bool { !(ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? "").isEmpty }
+    private func skipUnlessKilled() throws {
+        try XCTSkipIf((ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? "").isEmpty, "no SHOTS_DIR: nothing kills the keyboard at the steps")
+    }
 
     /// The keyboard back in the field after the kill at the step just taken, a process other than [before].
     private func shownAfterKill(_ before: Int?, _ note: String) {
         // the system may bring it back by itself or leave the field without one: the globe as for any showing
         show(app.buttons["key-n"])
-        if killed {
-            let other = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.opened("preedit").first != before }, object: nil)
-            XCTAssertEqual(XCTWaiter.wait(for: [other], timeout: 10), .completed, "\(note): still process \(before ?? -1)")
-        }
+        let other = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.opened("preedit").first != before }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [other], timeout: 10), .completed, "\(note): still process \(before ?? -1)")
         XCTAssertEqual(preedit, "", note)
     }
 
     /// 后莫, further back for houmo (no other test types it), picked twice, and the process killed at once: the keyboard
     /// shown again offers it first.
-    func testAWordLearnedJustBeforeAKillIsKept() {
+    func testAWordLearnedJustBeforeAKillIsKept() throws {
+        try skipUnlessKilled()
         launch()
         var before: Int?
         for time in 0..<2 {
@@ -37,7 +38,8 @@ extension TypingUITests {
     }
 
     /// Killed with the code on the bar: the field has only what was committed, and typing goes on.
-    func testAKillWithCodeOnTheBarLeavesTheFieldAsCommitted() {
+    func testAKillWithCodeOnTheBarLeavesTheFieldAsCommitted() throws {
+        try skipUnlessKilled()
         launch()
         type("nihao")
         app.buttons["key-space"].tap()

@@ -3,14 +3,17 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
+import { Piece } from '../../../main/ets/ime/VoiceLost';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
-import { choose, toggleToolbar, Toolbar, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { choose, toggleToolbar, Toolbar, toolbarBare, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import type { AddressOffer } from 'libyoumo_ohos.so';
+import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
+import { fileIo } from '@kit.CoreFileKit';
 import { Want } from '@kit.AbilityKit';
 import { ComponentContent, FrameNode, UIContext, window } from '@kit.ArkUI';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
@@ -36,18 +39,38 @@ function barAlone(_of: Object) {
   .height(44)
 }
 
+// what the page asks as it is drawn, whether the toolbar may fill the code row: the id says the answer it was last drawn with
+@ComponentV2
+struct BareToolbar {
+  build() {
+    Row()
+      .width(10)
+      .height(10)
+      .id(toolbarBare() ? 'toolbar-bare' : 'toolbar-covered')
+  }
+}
+
+@Builder
+function bareAlone(_of: Object) {
+  BareToolbar()
+}
+
 // the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
 async function drawBar(h: KeyboardHarness): Promise<UIContext> {
+  return drawOver(h, wrapBuilder<[Object]>(barAlone), 'bar-hide');
+}
+
+async function drawOver(h: KeyboardHarness, what: WrappedBuilder<[Object]>, shows: string): Promise<UIContext> {
   const delegator = abilityDelegatorRegistry.getAbilityDelegator();
   const top = await delegator.getCurrentTopAbility();
   const ui = (await window.getLastWindow(top.context)).getUIContext();
-  const content = new ComponentContent<Object>(ui, wrapBuilder<[Object]>(barAlone), new Object());
+  const content = new ComponentContent<Object>(ui, what, new Object());
   ui.getOverlayManager().addComponentContent(content);
   afterCase(() => {
     ui.getOverlayManager().removeComponentContent(content);
     content.dispose();
   });
-  await h.until(() => widthOf(ui, 'bar-hide') > 0, 5000);
+  await h.until(() => widthOf(ui, shows) > 0, 5000);
   return ui;
 }
 
@@ -58,6 +81,28 @@ function widthOf(ui: UIContext, id: string): number {
 
 export default function typingHarnessTest() {
   describe('TypingHarness', () => {
+    // through the real SystemPacks and its library: what stands in the group's directory goes, the app's own types on
+    // @Uat("SET-42")
+    it('anImportOfNoUseAndAHalfOneGoAndTypingGoesOn', 0, async () => harnessCase('TypingHarness/anImportOfNoUseAndAHalfOneGoAndTypingGoesOn',
+      async () => {
+        const left = ['text.youmopack', 'text.youmopack.part'];
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, new Map<string, preferences.ValueType>(),
+          new Map<string, string>(left.map((name: string): [string, string] => [name, 'cut short'])));
+        const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness`;
+        const there = (): number => left.filter((name: string) => fileIo.accessSync(`${dir}/${name}`)).length;
+        const before = there();
+        h.clock.advance(2900);
+        const early = there();
+        h.clock.advance(200);
+        await h.until(() => there() === 0, 5000);
+        'nihao'.split('').forEach((k: string) => h.tap(k));
+        h.settle();
+        const first = Typing.shown.candidates[0];
+        h.close();
+        expect(`${before} ${early} ${first}`).assertEqual('2 2 你好');
+      }));
+
     // the keys tapped through the scene, the real engine and text pack, the words into the field
     it('nihaoTypesNiHao', 0, async () => harnessCase('TypingHarness/nihaoTypesNiHao', async () => {
       const field = new FakeField();
@@ -141,6 +186,105 @@ export default function typingHarnessTest() {
         expect(took).assertFalse();
         expect(calls.length).assertEqual(0);
         expect(left).assertEqual('');
+      }));
+    // a chat box's Return sends once it has text, the talk's own preview's too, and not again once that is sent
+    // @Uat("VO-29")
+    it('aReturnKeyThatChangesUnderATalkLeavesItInItsField', 0, async () => harnessCase('TypingHarness/aReturnKeyThatChangesUnderATalkLeavesItInItsField',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const told: string[] = [];
+        const turns = (key: number, pattern: number = inputMethodEngine.PATTERN_TEXT): void => {
+          ImeEvents.attributeChanged(new FakeField(pattern, key).getEditorAttributeSync());
+          h.settle();
+        };
+        Typing.voiceBegan({
+          field: '', restarted: (same: boolean, owns: boolean) => {
+            told.push(`${same} ${owns}`);
+          }, taken: () => {}
+        });
+        Typing.voiceCompose('', '今天');
+        turns(inputMethodEngine.ENTER_KEY_TYPE_SEND);
+        const goesOn = Typing.voiceCompose('今天', '天气');
+        Typing.voiceCompose('天气', '');
+        turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED);
+        const took = Typing.voiceCommit('很好');
+        turns(inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, inputMethodEngine.PATTERN_EMAIL);
+        const elsewhere = Typing.voiceCommit('不去');
+        const text = field.text;
+        h.close();
+        expect(goesOn && took && !elsewhere).assertTrue();
+        expect(text).assertEqual('今天天气很好');
+        expect(told[0]).assertEqual('true true');
+        // no preview there: the talk may still compose
+        expect(told[1]).assertEqual('true true');
+        expect(told[2].startsWith('false')).assertTrue();
+      }));
+    // two boxes of a form may differ in it alone, told ahead of the second one's start; one changed a while ago is the talk's
+    // @Uat("VO-30")
+    it('aFieldStartedWithAnotherReturnKeyIsNoneOfATalks', 0, async () => harnessCase('TypingHarness/aFieldStartedWithAnotherReturnKeyIsNoneOfATalks',
+      async () => {
+        // [why, how long the Return key was told ahead of the start, whether the talk goes on into it]
+        const rows: [string, number, boolean][] = [
+          ['not told ahead', 0, false], ['told just ahead', 100, false], ['changed a while ago: the talk\'s own', 1000, true]
+        ];
+        const starts = async (waits: number): Promise<string> => {
+          const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_NEXT));
+          let kept = true;
+          Typing.voiceBegan({
+            field: '', restarted: (same: boolean) => {
+              kept = same;
+            }, taken: () => {}
+          });
+          const next = new FakeField(inputMethodEngine.PATTERN_TEXT, inputMethodEngine.ENTER_KEY_TYPE_DONE);
+          if (waits > 0) {
+            ImeEvents.attributeChanged(next.getEditorAttributeSync());
+            h.clock.advance(waits);
+          }
+          h.switchField(next);
+          const took = Typing.voiceCommit('今天');
+          h.close();
+          return `${kept} ${took} ${next.text}`;
+        };
+        const wrong: string[] = [];
+        for (const r of rows) {
+          const got = await starts(r[1]);
+          if (got !== (r[2] ? 'true true 今天' : 'false false ')) {
+            wrong.push(`${r[0]}: ${got}`);
+          }
+        }
+        expect(wrong.join('\n')).assertEqual('');
+      }));
+    // an engine closed before it could say that some of what was learned is not read: the next one says it, once
+    // @Uat("WD-47")
+    it('learningSetAsideIsSaidThoughItsEngineIsClosedFirst', 0, async () => harnessCase('TypingHarness/learningSetAsideIsSaidThoughItsEngineIsClosedFirst',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        h.type('shijie');
+        h.tap('space');
+        h.settle();
+        Typing.close();
+        // past its header, garbled and longer: no torn append, damage
+        const log = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/engine/learn.log`;
+        const file = fileIo.openSync(log, fileIo.OpenMode.READ_WRITE);
+        const bytes = new Uint8Array(fileIo.statSync(log).size + 1);
+        fileIo.readSync(file.fd, bytes.buffer, { offset: 0 });
+        bytes[bytes.length - 4] ^= 0xff;
+        bytes[bytes.length - 1] = 0x5a;
+        fileIo.writeSync(file.fd, bytes.buffer, { offset: 0 });
+        fileIo.closeSync(file);
+        // opened by a key, not by a field's start, which would say it
+        h.type('n');
+        const typing = Typing.shown.said;
+        Typing.close();
+        const said: string[] = [];
+        for (let i = 0; i < 2; i++) {
+          h.switchField(new FakeField());
+          said.push(Typing.shown.said.substring(0, 13));
+        }
+        h.close();
+        expect(typing).assertEqual('');
+        expect(said.join('|')).assertEqual('学习记录有读不出来的内容：|');
       }));
     // the preview stayed in the field talked into, and the next one has all of it selected (an address bar)
     // @Uat("VO-96")
@@ -231,7 +375,33 @@ export default function typingHarnessTest() {
         expect(said.join(' / ')).assertEqual([`hidden||${offer}`, `then hidden||${offer}`, 'has it||', `ends||${offer}`, 'held up||',
           `refuses|刚才没上屏的：${whole}|刚才没上屏的：${whole}`].join(' / '));
       }));
-    // @Uat("VO-91")
+    // @Uat("VO-121")
+    it('aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone', 0, async () => harnessCase('TypingHarness/aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const pieces: Piece[] = [];
+        Typing.voiceBegan({ field: '', restarted: () => {}, taken: () => {} });
+        field.inserts = 'throws';
+        for (const text of ['今天', '很好']) {
+          Typing.voiceCommit(text);
+          pieces.push({ text: text, aside: Typing.voiceAside() });
+          field.readable = false;
+        }
+        Typing.voiceEnded();
+        h.hide();
+        Typing.offerPieces(pieces);
+        field.readable = true;
+        field.text = '很好';
+        field.start = field.end = field.text.length;
+        Typing.shown.showing = true;
+        h.switchField(field);
+        const said = Typing.shown.said;
+        h.close();
+        expect(pieces.map((p: Piece) => p.aside !== undefined).join()).assertEqual('false,true');
+        expect(said).assertEqual('刚才没上屏的：今天');
+      }));
+    // @Uat("VO-121")
     it('aTextAFieldMayStillTakeIsOfferedOnlyAtAStart', 0, async () => harnessCase('TypingHarness/aTextAFieldMayStillTakeIsOfferedOnlyAtAStart',
       async () => {
         const text = '你好';
@@ -440,7 +610,7 @@ export default function typingHarnessTest() {
         expect(second.text + last.text + none).assertEqual('');
       }));
     // @Uat("HW-70")
-    it('anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField', 0, async () => harnessCase('TypingHarness/anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField',
+    it('anOfferGoesAfterEightSecondsAtAKeyATapAndInANumbersField', 0, async () => harnessCase('TypingHarness/anOfferGoesAfterEightSecondsAtAKeyATapAndInANumbersField',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField());
         const goes = (away: () => void): string => {
@@ -451,7 +621,7 @@ export default function typingHarnessTest() {
           h.switchField(new FakeField());
           return `${said}|${Typing.shown.said}`;
         };
-        const left = [goes(() => h.clock.advance(8100)), goes(() => Typing.key('a')),
+        const left = [goes(() => h.clock.advance(8100)), goes(() => Typing.key('a')), goes(() => Typing.noticeTapped()),
           goes(() => h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
         h.close();
         left.forEach((l: string) => expect(l).assertEqual('刚才没上屏的：写的|'));
@@ -675,7 +845,7 @@ export default function typingHarnessTest() {
         expect(told.join()).assertEqual('false,true');
       }));
     // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
-    // @Uat("LS-73")
+    // @Uat("LS-73", "LS-61")
     it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',
       async () => {
         const field = new FakeField();
@@ -746,6 +916,7 @@ export default function typingHarnessTest() {
         expect(preedit).assertEqual('');
       }));
     // the pair's second after a candidate committed: the mark after it
+    // @Uat("KB-371")
     it('twoSpacesAfterPinyinTypeTheMark', 0, async () => harnessCase('TypingHarness/twoSpacesAfterPinyinTypeTheMark',
       async () => {
         const field = new FakeField();
@@ -757,6 +928,7 @@ export default function typingHarnessTest() {
         expect(text).assertEqual('你好。');
       }));
     // the first typed a space: the mark in its place; a third is a space again, the pair used up
+    // @Uat("KB-371")
     it('twoSpacesReplaceTheFirstAndAThirdIsASpace', 0, async () => harnessCase('TypingHarness/twoSpacesReplaceTheFirstAndAThirdIsASpace',
       async () => {
         const field = new FakeField();
@@ -801,6 +973,7 @@ export default function typingHarnessTest() {
         expect(text.slice(-1)).assertEqual(' ');
       }));
     // too far apart: two spaces
+    // @Uat("KB-371")
     it('twoSlowSpacesAreSpaces', 0, async () => harnessCase('TypingHarness/twoSlowSpacesAreSpaces', async () => {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, FULL_STOP);
@@ -1002,7 +1175,7 @@ export default function typingHarnessTest() {
       await h.until(() => Typing.toolbar() !== was, 5000);
       h.close();
       expect(was !== start).assertTrue();
-      expect(said).assertEqual('栏太窄，放不下');
+      expect(said).assertEqual('两边满了，先拿一个下来');
       expect(refused).assertEqual(was);
     }));
     // three buttons over the whole bar, the gaps theirs; the addresses offered as the user types cover it
@@ -1028,6 +1201,32 @@ export default function typingHarnessTest() {
       expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
       expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
     }));
+    // put away by the arrow, the addresses stay so while their field only changes its Return key; another field's cover the bar
+    // @Uat("TB-396")
+    it('addressesPutAwayStaySoInTheirField', 0, async () => harnessCase('TypingHarness/addressesPutAwayStaySoInTheirField', async () => {
+      const email = (enter: number, app: string): FakeField => new FakeField(inputMethodEngine.PATTERN_EMAIL, enter, '', app);
+      const h = await KeyboardHarness.typing(email(inputMethodEngine.ENTER_KEY_TYPE_DONE, 'one.app'), new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', 'cursor_move,|,emoji,hide,|,clipboard,+'], ['toolbar_expand_button', false], ['toolbar_even_spacing', true],
+        ['pinyin_keyboard', 'QwertyKeys']]));
+      ADDRESSES.offer([]);
+      const ui = await drawBar(h);
+      h.switchField(email(inputMethodEngine.ENTER_KEY_TYPE_DONE, 'two.app'));
+      await h.until(() => widthOf(ui, 'address-0') > 0, 5000);
+      toggleToolbar();
+      await h.until(() => widthOf(ui, 'bar-cursor_move') > 0, 5000);
+      toggleToolbar();
+      await h.until(() => ui.getFrameNodeById('bar-cursor_move') === null, 5000);
+      ImeEvents.attributeChanged(email(inputMethodEngine.ENTER_KEY_TYPE_GO, 'two.app').getEditorAttributeSync());
+      // time for the bar to be drawn again
+      let looks = 0;
+      await h.until(() => ++looks > 6, 5000);
+      const same = widthOf(ui, 'address-0');
+      h.switchField(email(inputMethodEngine.ENTER_KEY_TYPE_DONE, 'three.app'));
+      await h.until(() => widthOf(ui, 'address-0') > 0, 5000);
+      ADDRESSES.offer([]);
+      h.close();
+      expect(same).assertEqual(0);
+    }));
     // the arrow over a sum, with a toolbar to open: opened, and the sum does not cover it again as the bar is drawn anew
     // @Uat("TB-395")
     it('theArrowOverASumOpensTheToolbar', 0, async () => harnessCase('TypingHarness/theArrowOverASumOpensTheToolbar', async () => {
@@ -1043,19 +1242,73 @@ export default function typingHarnessTest() {
         toggleToolbar();
       }
       fold.offerSum('3+3', '', 3);
-      fold.open(false);
+      // asked before the bar is drawn, as the page does
+      const bare = [toolbarBare()];
       const sum = fold.sumShown();
       // the menu key's tap, there or taken off
       toggleToolbar();
       const open = fold.open(false);
       const after = fold.sumShown();
+      bare.push(toolbarBare());
       toggleToolbar();
       const folded = !fold.open(false) && fold.sumShown() === null;
+      bare.push(toolbarBare());
       h.close();
       expect(sum).assertEqual('6');
       expect(open).assertTrue();
       expect(after).assertNull();
       expect(folded).assertTrue();
+      expect(`under the sum ${bare[0]}, opened ${bare[1]}, folded ${bare[2]}`).assertEqual('under the sum false, opened true, folded true');
+    }));
+    // they come and go as the user types, with nothing else told: a toolbar filling the code row makes way for them
+    // @Uat("ST-575")
+    it('aToolbarThatFillsTheRowFollowsTheAddresses', 0, async () => harnessCase('TypingHarness/aToolbarThatFillsTheRowFollowsTheAddresses', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_EMAIL), new Map<string, preferences.ValueType>([
+        ['toolbar_expand_button', false], ['toolbar_even_spacing', true], ['pinyin_keyboard', 'QwertyKeys']]));
+      ADDRESSES.offer([]);
+      const ui = await drawOver(h, wrapBuilder<[Object]>(bareAlone), 'toolbar-bare');
+      const offer: AddressOffer = { shown: '@qq.com', text: '@qq.com', deleteBefore: 0, deleteAfter: 0, cursor: 7 };
+      ADDRESSES.offer([offer]);
+      await h.until(() => widthOf(ui, 'toolbar-covered') > 0, 5000);
+      ADDRESSES.offer([]);
+      await h.until(() => widthOf(ui, 'toolbar-bare') > 0, 5000);
+      h.close();
+    }));
+    // nothing to open but ⋯'s panel: over what is typed too, not left to come up once that is in
+    // @Uat("TB-375")
+    it('withNothingToOpenTheToolbarCommandOpensThePanel', 0, async () => harnessCase('TypingHarness/withNothingToOpenTheToolbarCommandOpensThePanel', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const more = TOOLBAR.moreOnly;
+      afterCase(() => {
+        TOOLBAR.moreOnly = more;
+        TOOLBAR.more = false;
+        TOOLBAR.moreTitled = false;
+      });
+      h.type('ni');
+      TOOLBAR.moreOnly = true;
+      toggleToolbar();
+      const open = `${TOOLBAR.more} ${TOOLBAR.moreTitled}`;
+      toggleToolbar();
+      const shut = TOOLBAR.more;
+      h.close();
+      expect(open).assertEqual('true true');
+      expect(shut).assertFalse();
+    }));
+    // @Uat("TB-43")
+    it('oneHandedIsNotOnTheBarWhileTheKeyboardFloats', 0, async () => harnessCase('TypingHarness/oneHandedIsNotOnTheBarWhileTheKeyboardFloats', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', 'undo,|,one_handed,hide,|,clipboard,+']]));
+      afterCase(() => {
+        STYLE.floating = false;
+      });
+      const docked = await drawBar(h);
+      const there = widthOf(docked, 'bar-one_handed') > 0;
+      STYLE.floating = true;
+      await h.until(() => docked.getFrameNodeById('bar-one_handed') === null, 5000);
+      const floats = `${docked.getFrameNodeById('bar-one_handed') === null} ${widthOf(docked, 'bar-hide') > 0}`;
+      h.close();
+      expect(there).assertTrue();
+      expect(floats).assertEqual('true true');
     }));
     // from ⋯'s panel onto a full toolbar: in its last button's slot, that one named, the panel open still
     // @Uat("TB-381")

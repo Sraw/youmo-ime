@@ -573,6 +573,16 @@ async function main() {
     }
     await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
+    await js(`document.querySelector('[data-tab=text]').click()`);
+    await range('all');
+    const unlettered = await source();
+    const tiny = [...readFileSync(new URL('testdata/tiny.ttf', import.meta.url))];
+    await put('上传字体…', 'tiny.ttf', 'new Uint8Array(' + JSON.stringify(tiny) + ')');
+    const lettered = await source();
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
+    check(/<font [^>]*tiny/.test(lettered) && /<style [^>]*\bfont="tiny/.test(lettered) && await source() === unlettered, '上传字体…: added and chosen, one ↶ takes both back: ' + (/<style [^>]*\bfont="[^>]*>/.exec(lettered) || [''])[0]);
+
     await js(`document.querySelector('[data-tab=keys]').click()`);
     await range('all');
     const pixels = () => js(`(() => { const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let r = 0, u = 0;
@@ -618,9 +628,11 @@ async function main() {
     check(one[0] === true && one[1] === 'qwerty/q', '按键音: a tap on the preview picks a key and stays here: ' + one);
     await files(`[...document.querySelectorAll('#tab-sounds [data-key="qwerty/q"] button')].find((x) => x.textContent === '选文件…')`, [['ding.wav', 500]]);
     check(/<sound key="keys" src="sound-q\.wav">\s*<key select="qwerty\/q" src="sound-q\.wav"\/>/.test(await source()), '按键音: its own sound: ' + /<sounds>[\s\S]*<\/sounds>/.exec(await source()));
+    await js(`document.getElementById('any-input').accept = 'image/png'`); // as a picture picked before leaves it
     await files(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '选多个文件…')`, [['a.wav', 500], ['s.wav', 700], ['nosuch.wav', 700]]);
     const many = [/<sounds>[\s\S]*<\/sounds>/.exec(await source())[0], await js(`document.getElementById('toast').textContent`)];
     check(/select="qwerty\/q, qwerty\/a" src="sound-q\.wav"/.test(many[0]) && /select="qwerty\/s" src="sound-s\.wav"/.test(many[0]) && many[1] === '配好 2 个。这块键盘上没有对得上的键：nosuch.wav', '按键音: several by name, the same sound once: ' + many);
+    check(await js(`document.getElementById('any-input').accept`) === '', '按键音: any file can be picked, whatever was picked before');
     // a key with its sound from a wider selector alone says so, and has none of its own to take away
     await js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace('<key select="qwerty/s"', '<key select="*/shift" src="sound-s.wav"/><key select="qwerty/s"'); t.dispatchEvent(new Event('input')); })()`);
     await wait(1200);
@@ -628,6 +640,10 @@ async function main() {
     await wait(500);
     const wide = await js(`[...document.querySelectorAll('#tab-sounds [data-key="qwerty/shift"]')].slice(0, 1).map((r) => [r.textContent, r.querySelectorAll('button').length].join())[0]`);
     check(/sound-s\.wav（和别的键一起设的）/.test(wide) && !/去掉/.test(wide) && /试听/.test(wide), '按键音: a key a wider selector covers: ' + wide);
+    const before = await js(`document.getElementById('picked').textContent`);
+    await js(`document.querySelector('#boards [data-board="nine"]').click()`);
+    check(/选中的键/.test(before) && await js(`document.getElementById('picked').textContent`) === '', 'another keyboard: no key said to be picked: ' + before);
+    await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
 
     await js(`document.querySelector('[data-tab=pet]').click()`);
     await wait(300);

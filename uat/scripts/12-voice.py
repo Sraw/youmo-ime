@@ -1099,7 +1099,8 @@ def vo73(d):
     t = mask_gone(d, timeout=20)
     # a tap ends it with no last recognition, so no stopToSaidMs line: the talk's own line says which pack and its blocks
     talk = after_tap_talk(d)
-    vad_ran(capture_log(d))
+    # and how many windows the silero heard: a tap leaves no `voice capture:` line
+    vad_ran(talk and {"vadWindows": float(talk.get("vadWindows", 0))})
     check(plain(t) == "", f"点麦克风后播清嗓子的声音（-30 dBFS），框里「{t}」")
     check(talk and talk.get("engine") == "fun", f"logcat 里没有 engine=fun 的 voice talk: 一行（不是增强包在识别？）：{talk}")
     return f"清嗓子：不上屏；blocks={talk.get('blocks')}"
@@ -1333,3 +1334,19 @@ HARMONY_VOICE = "manual:鸿蒙的语音手工照做（模拟器的安装没有�
 for _id in ("VO-79", "VO-80", "VO-81", "VO-82", "VO-83", "VO-84", "VO-88", "VO-89", "VO-91", "VO-92", "VO-93",
             "VO-94", "VO-97", "VO-98"):
     case(_id, platforms="harmony", needs=HARMONY_VOICE)(lambda d: None)
+case("VO-121", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPieceOfATalkGoneInLateIsTakenOffItsOfferAlone")(lambda d: None)
+
+
+@case("VO-120", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙没有语音包时的麦克风",
+      covers="VO-34")
+def vo120(d):
+    d.bar("voice")
+    said, end = "", time.time() + 4
+    while not said and time.time() < end:
+        said = (d._node("said") or {}).get("text", "")
+    d.shot("kb", "没有语音包时点麦克风")
+    d.type("nihao ")
+    d.expect_field("你好")
+    check("语音包" in said and "导入" in said, f"点麦克风后说「{said}」")
+    return f"「{said}」，字照打"

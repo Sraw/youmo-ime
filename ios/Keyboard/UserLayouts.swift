@@ -13,9 +13,23 @@ final class UserLayouts {
     private let chosen = Shared.container.map { ChosenLayouts(home: $0.path, own: Shared.guardDir) }
     // the scene refused these as their files are now: the app's board in their place
     private var refused: Set<String> = []
+    // the input methods, 双拼 with its scheme, that have layouts to choose from, as last asked
+    private var offers: [String: Bool] = [:]
 
     /// A field starts: the settings and the files as they are now.
-    func choose() { chosen?.choose(stored: SettingValues.stored()) }
+    func choose() {
+        offers = [:]
+        chosen?.choose(stored: SettingValues.stored())
+    }
+
+    /// [ask]'s answer for [im], kept until the layouts are chosen again.
+    func offered(_ im: String, _ scheme: String, _ ask: () -> Bool) -> Bool {
+        let key = "\(im) \(scheme)"
+        if let kept = offers[key] { return kept }
+        let now = ask()
+        offers[key] = now
+        return now
+    }
 
     /// Whether pinyin is typed by the nine keys, the app's or the user's.
     var nine: Bool { chosen?.nine() ?? Shared.nineKeys }

@@ -122,7 +122,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   CI's instrumented tests run at API 29 and 35.
 - Under `KeyboardHarness` each frame an animation asks for moves the clock on 15 ms: at 29 a pressed button's ripple takes its
   whole 225 ms within one `after(16)`, so a 200 ms tap is held past the long press. What is timed over an animation goes in
-  `framesInTime { }`.
+  `framesInTime { }` (top level in `KeyboardHarness.kt`: any Robolectric test may use it).
 - A class reading `AppPrefs` in its initialiser needs `AppPrefs.init(sharedPreferences)` in the test
   (a relaxed mock is enough); the error message says so.
 - 键盘样式 in an app test: `PrefsRule.setStyle(style, landscape = null /* both */, side)` and
@@ -284,8 +284,8 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
 - `stroke-sentences <pinyin.data> <stroke.data> <set.tsv>...`: each sentence by 分词, `--strokes` of each character (`all`: written out): how often it is
   first and in five, how often its first word is on a page of `--page`, the time of a key at 6 and 12 parts and of a pick that leaves 11.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
-  character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
-  and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare
+  character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's,
+  笔画's first 分词 after a commit and its 分词 after two characters or more. `--imported <n>` adds n imported words (left out: none). The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare
   runs taken in turn.
 
 A change to `merged.ymd`'s layout or reader is gated per key: `youmo-eval pinyin <pinyin.data> <set.tsv>

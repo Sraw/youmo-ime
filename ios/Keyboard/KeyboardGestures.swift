@@ -13,7 +13,6 @@ extension KeyboardViewController: GestureField {
         case .reset: reset()
         case .command("switch_input_method"):
             keyTapped("lang", nil)
-            lettersForSwitch()
         case .command("choose_input_method"):
             lettersForSwitch()
             showPicker()
@@ -95,10 +94,10 @@ extension KeyboardViewController: GestureField {
 
     private func typedIn() { if typing { commitTyped() } }
 
-    /// KeyboardWindow.lettersForSwitch: 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar) run over the number board opened by
+    /// KeyboardWindow.lettersForSwitch: 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar or a layout's pad) run over the number board opened by
     /// hand show the letters they are for, which could not be seen under the numbers. A number field keeps its own, a locked
     /// board its lock.
-    private func lettersForSwitch() {
+    func lettersForSwitch() {
         if keys.board == "Number", !keys.ownPad, !SceneView.numberPad.locked() { keys.board = "Text" }
     }
 

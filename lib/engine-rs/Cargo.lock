@@ -1429,6 +1429,7 @@ dependencies = [
  "tempfile",
  "youmo-board",
  "youmo-host",
+ "youmo-pack",
  "youmo-typist",
 ]
 

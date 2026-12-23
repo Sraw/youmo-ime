@@ -626,6 +626,35 @@ fn a_themes_images_are_held_to_an_imports_sides() {
 }
 
 #[test]
+fn a_themes_sounds_are_held_to_an_imports_limits() {
+    // [ms] of silence at 8 kHz, 16 bits, one channel
+    let wav = |ms: u32| {
+        let data = vec![0u8; (ms * 16) as usize];
+        let mut b = [&b"RIFF"[..], &(36 + data.len() as u32).to_le_bytes(), b"WAVEfmt ", &16u32.to_le_bytes()].concat();
+        b.extend([1u16, 1].iter().flat_map(|n| n.to_le_bytes()));
+        b.extend([8000u32, 16_000].iter().flat_map(|n| n.to_le_bytes()));
+        b.extend([2u16, 16].iter().flat_map(|n| n.to_le_bytes()));
+        [&b[..], b"data", &(data.len() as u32).to_le_bytes(), &data].concat()
+    };
+    // a sound for all keys and one for each of 64 more, [file] of each
+    let skipped = |file: &dyn Fn(usize) -> String, sound: &[u8]| {
+        let keys: String = (1..65).map(|i| format!("<key select=\"qwerty/k{i}\" src=\"{}\"/>", file(i))).collect();
+        let sounds = format!("<sounds><sound key=\"keys\" src=\"{}\">{keys}</sound></sounds></theme>", file(0));
+        let xml = String::from_utf8(theme_xml().to_vec()).unwrap().replace("</theme>", &sounds);
+        assert!(youmo_scene::theme::reader::theme_plain(&xml).value().is_some());
+        let mut names: Vec<String> = (0..65).map(|i| format!("themes/mine/{}", file(i))).collect();
+        names.dedup();
+        let mut files = vec![("themes/mine/theme.xml", xml.as_bytes())];
+        files.extend(names.iter().map(|n| (n.as_str(), sound)));
+        with_phrases(&phone(), "theme", "themes/mine/", &files).len()
+    };
+    let (each, one) = (|i: usize| format!("s{i}.wav"), |_: usize| "s.wav".to_string());
+    assert_eq!(skipped(&one, &wav(20)), 0, "one file, however many keys play it");
+    assert_eq!(skipped(&each, &wav(20)), 1, "65 files");
+    assert_eq!(skipped(&one, b"no sound"), 1);
+}
+
+#[test]
 fn a_theme_that_hides_the_keys_one_types_with_is_skipped() {
     let xml = String::from_utf8(theme_xml().to_vec()).unwrap();
     let hides = xml.replace("</theme>", "<style select=\"*/enter\" hidden=\"true\"/></theme>");

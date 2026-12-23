@@ -5,15 +5,21 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.provider.Settings
+import android.view.View
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.InputFeedbacks.InputFeedbackMode
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.input.status.StatusAreaAdapter
+import org.fcitx.fcitx5.android.input.status.StatusAreaEntry
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -49,8 +55,8 @@ class FeedbackButtonsUatTest {
         Settings.System.putInt(resolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, if (buzzes) 1 else 0)
     }
 
-    private fun started(): KeyboardHarness {
-        AppPrefs.getInstance().internal.toolbarButtons.setValue("key_sound,vibration,|,emoji,hide")
+    private fun started(buttons: String = "key_sound,vibration,|,emoji,hide"): KeyboardHarness {
+        AppPrefs.getInstance().internal.toolbarButtons.setValue(buttons)
         val h = KeyboardHarness().also { harness = it }.start()
         h.tap(h.described(s(R.string.expand_toolbar)))
         h.after(500)
@@ -77,6 +83,31 @@ class FeedbackButtonsUatTest {
         assertEquals(InputFeedbackMode.Disabled, keyboard.hapticOnKeyPress.getValue())
         h.noticeTexts().let { assertTrue(it.toString(), s(R.string.vibration_off) in it) }
         h.described(s(R.string.vibration_off))
+    }
+
+    @Test
+    @Uat("TB-370")
+    fun inThePanelATapFlipsItAndThePanelStays() {
+        system(sounds = true, buzzes = true)
+        val h = started("undo,|,emoji,hide,+key_sound,+vibration,+")
+        ToolbarSpacingUatTest.openMore(h)
+        fun entry(button: ToolbarButton): Pair<Boolean, View> {
+            val grid = KeyboardHarness.all(h.inputView).filterIsInstance<RecyclerView>().first { h.shown(it) && it.adapter is StatusAreaAdapter }
+            val entries = (grid.adapter as StatusAreaAdapter).entries
+            val at = entries.indexOfFirst { it is StatusAreaEntry.Bar && it.button == button }
+            return (entries[at] as StatusAreaEntry.Bar).active to grid.findViewHolderForAdapterPosition(at)!!.itemView
+        }
+        for ((button, pref) in listOf(ToolbarButton.KeySound to keyboard.soundOnKeyPress, ToolbarButton.Vibration to keyboard.hapticOnKeyPress)) {
+            assertTrue("$button", entry(button).first)
+            h.tap(entry(button).second)
+            h.relayout()
+            assertEquals(InputFeedbackMode.Disabled, pref.getValue())
+            assertFalse("$button", entry(button).first)
+            h.tap(entry(button).second)
+            h.relayout()
+            assertEquals(InputFeedbackMode.Enabled, pref.getValue())
+            assertTrue("$button", entry(button).first)
+        }
     }
 
     @Test

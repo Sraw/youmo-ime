@@ -226,6 +226,7 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         72 => one(code_row::magnifier_top(f.int(), f.int(), f.int(), f.int(), f.int())),
         73 => one(code_row::magnifier_left(f.int(), f.int(), f.int())),
         74 => [code_row::ENLARGED_DP.into(), code_row::ENLARGED_TEXT.into(), 0.0, 0.0, 0.0, 0.0],
+        75 => one(code_row::toolbar_fills(f.flag(), f.flag(), f.flag(), f.flag()).into()),
         _ => one(chunks::scroll_direction(f.float(), (f.float(), f.float()), f.int(), f.int(), f.float())),
     }
 }

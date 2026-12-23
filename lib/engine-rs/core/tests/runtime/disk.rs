@@ -27,6 +27,8 @@ pub struct Refusing {
     pub killed_at_rename: AtomicBool,
     /// Killed at this many changes of its files from now; 0: not.
     pub kill_in: AtomicUsize,
+    /// [full] once this many bytes more are appended, the write they end cut there; 0: not.
+    pub room: AtomicUsize,
 }
 
 impl Refusing {
@@ -167,6 +169,13 @@ impl Write for Appended {
         if self.refusing.next.swap(false, SeqCst) {
             return refused();
         }
+        let room = self.refusing.room.load(SeqCst);
+        if room > 0 && b.len() >= room {
+            self.refusing.room.store(0, SeqCst);
+            self.refusing.full.store(true, SeqCst);
+            return self.real.write(&b[..room]);
+        }
+        self.refusing.room.store(room.saturating_sub(b.len()), SeqCst);
         self.real.write(b)
     }
     fn flush(&mut self) -> io::Result<()> {

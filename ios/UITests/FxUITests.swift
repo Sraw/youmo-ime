@@ -60,6 +60,7 @@ extension TypingUITests {
 
     /// MN-70: W pressed is smaller and sunk; let go, it fades out going back (10 times slower here); with 键盘动效 off
     /// neither.
+    // @Uat("ST-73")
     func testThemePressMotion() {
         fxLaunch("fx-corner", ["pet_actions=@1", "testEffectsSlower=10"])
         let w = app.buttons["key-w"]
@@ -103,6 +104,7 @@ extension TypingUITests {
     }
 
     /// MN-64, MN-65: the pet in its corner follows the keys, runs its tap's command, and stands still with 键盘动效 off.
+    // @Uat("MN-28", "MN-29", "MN-35")
     func testThemePet() {
         fxLaunch("fx-corner", ["pet_actions=@1\\ntap\temoji", "pet_spots=@1"])
         XCTAssertTrue(pet.waitForExistence(timeout: 10), app.debugDescription)
@@ -129,6 +131,7 @@ extension TypingUITests {
 
     /// MN-66: standing above, an iPhone's keyboard has no room over the app: at the bar's end, dragged to its other end
     /// and kept there.
+    // @Uat("MN-36")
     func testThemePetAbove() {
         fxLaunch("fx-above", ["pet_actions=@1", "pet_spots=@1"])
         XCTAssertTrue(pet.waitForExistence(timeout: 10), app.debugDescription)

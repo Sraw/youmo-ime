@@ -1,6 +1,7 @@
 //! 并入基础词库 for the keyboard: the base's dictionaries as the app compiled them (`typist`'s [Dictionaries]), told to
 //! the engine with the word texts, as Android's `MergedDictionary.current`.
 
+use crate::panics::calm;
 use crate::{Keyboard, TypingError, failed};
 use std::path::Path;
 use youmo_engine_ffi::RsMergedRef;
@@ -20,14 +21,19 @@ pub struct MergedSeen {
 /// read (the app compiling or renaming them), the last ones read then typed on, as Android's open file is.
 #[uniffi::export]
 pub fn merged_seen(dir: String, pack: String) -> Option<MergedSeen> {
-    let base = Base::of_pack(Path::new(&pack)).ok();
-    let m = Dictionaries::new(Path::new(&dir)).seen(base.as_ref()).ok()?;
-    Some(MergedSeen {
-        stamp: m.dictionary.as_ref().map(|d| d.stamp.clone()).unwrap_or_default(),
-        path: m.dictionary.map(|d| d.path),
-        token: m.token,
-        stale: m.stale,
-    })
+    calm(
+        || None,
+        || {
+            let base = Base::of_pack(Path::new(&pack)).ok();
+            let m = Dictionaries::new(Path::new(&dir)).seen(base.as_ref()).ok()?;
+            Some(MergedSeen {
+                stamp: m.dictionary.as_ref().map(|d| d.stamp.clone()).unwrap_or_default(),
+                path: m.dictionary.map(|d| d.path),
+                token: m.token,
+                stale: m.stale,
+            })
+        },
+    )
 }
 
 #[uniffi::export]

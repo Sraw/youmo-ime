@@ -43,29 +43,33 @@ pub struct SoundFile {
 /// none for a theme that does not read. For the thread that draws: a theme read is kept by thread.
 #[uniffi::export]
 pub fn theme_sounds(theme: Arc<SceneTheme>) -> Vec<SoundFile> {
-    let Some(t) = theme_of(&theme.0) else { return Vec::new() };
-    let own: BTreeSet<&String> = t.key_sounds.iter().map(|k| &k.file).collect();
-    let own = own.into_iter().map(|f| (SINGLE, f.clone()));
-    let all = t.sounds().into_iter().map(|(k, path)| (k.word(), path)).chain(own);
-    all.map(|(key, path)| SoundFile { key: key.into(), path }).collect()
+    crate::panics::calm(Vec::new, || {
+        let Some(t) = theme_of(&theme.0) else { return Vec::new() };
+        let own: BTreeSet<&String> = t.key_sounds.iter().map(|k| &k.file).collect();
+        let own = own.into_iter().map(|f| (SINGLE, f.clone()));
+        let all = t.sounds().into_iter().map(|(k, path)| (k.word(), path)).chain(own);
+        all.map(|(key, path)| SoundFile { key: key.into(), path }).collect()
+    })
 }
 
 /// [theme_sounds] with each file read and checked: not for the thread that draws.
 #[uniffi::export]
 pub fn checked_sounds(sounds: Vec<SoundFile>) -> Vec<ThemeSound> {
-    let (mut read, mut taken) = (HashMap::new(), Vec::new());
-    let mut ok = |path: &str| {
-        *read.entry(path.to_string()).or_insert_with(|| {
-            let Some(info) = sound_info(path) else { return false };
-            taken.push(info);
-            let fits = sound_file::over(&taken).is_none();
-            if !fits {
-                taken.pop();
-            }
-            fits
-        })
-    };
-    sounds.into_iter().map(|SoundFile { key, path }| ThemeSound { key, ok: ok(&path), path }).collect()
+    crate::panics::calm(Vec::new, || {
+        let (mut read, mut taken) = (HashMap::new(), Vec::new());
+        let mut ok = |path: &str| {
+            *read.entry(path.to_string()).or_insert_with(|| {
+                let Some(info) = sound_info(path) else { return false };
+                taken.push(info);
+                let fits = sound_file::over(&taken).is_none();
+                if !fits {
+                    taken.pop();
+                }
+                fits
+            })
+        };
+        sounds.into_iter().map(|SoundFile { key, path }| ThemeSound { key, ok: ok(&path), path }).collect()
+    })
 }
 
 // read only within the limit: a file grown since the import, or replaced as it is read, is not read whole
@@ -96,23 +100,30 @@ pub fn key_sound(
     loaded: Vec<String>,
     percent: i32,
 ) -> SoundChoice {
-    let key = SoundKey::of_key(&layout_sound, &kind);
-    let of = |words: &[String]| words.iter().filter_map(|w| SoundKey::of(w)).collect::<Vec<_>>();
-    match key_sound::choose(own, key, &of(&given), &of(&loaded), percent, key) {
-        Choice::Theme { key, volume } => {
-            SoundChoice { own: false, theme: true, key: key.word().into(), volume: f64::from(volume) }
-        }
-        Choice::Own { volume } => SoundChoice { own: true, theme: true, key: SINGLE.into(), volume: f64::from(volume) },
-        Choice::System { key, volume } => {
-            SoundChoice { own: false, theme: false, key: key.word().into(), volume: f64::from(volume) }
-        }
-    }
+    crate::panics::calm(
+        || SoundChoice { own: false, theme: false, key: SoundKey::Letter.word().into(), volume: -1.0 },
+        || {
+            let key = SoundKey::of_key(&layout_sound, &kind);
+            let of = |words: &[String]| words.iter().filter_map(|w| SoundKey::of(w)).collect::<Vec<_>>();
+            match key_sound::choose(own, key, &of(&given), &of(&loaded), percent, key) {
+                Choice::Theme { key, volume } => {
+                    SoundChoice { own: false, theme: true, key: key.word().into(), volume: f64::from(volume) }
+                }
+                Choice::Own { volume } => {
+                    SoundChoice { own: true, theme: true, key: SINGLE.into(), volume: f64::from(volume) }
+                }
+                Choice::System { key, volume } => {
+                    SoundChoice { own: false, theme: false, key: key.word().into(), volume: f64::from(volume) }
+                }
+            }
+        },
+    )
 }
 
 /// Each particle's flight from the press, x then y in px, the same for the same [seed] as Android draws it.
 #[uniffi::export]
 pub fn particle_ends(count: i32, spread: f64, seed: i32) -> Vec<f64> {
-    KeyEffect::Particles { file: String::new(), count, spread, ms: 0 }.ends(seed)
+    crate::panics::calm(Vec::new, || KeyEffect::Particles { file: String::new(), count, spread, ms: 0 }.ends(seed))
 }
 
 #[cfg(test)]

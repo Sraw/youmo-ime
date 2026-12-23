@@ -362,12 +362,20 @@ test('a table, and the keyboard while typing, are drawn with the keys the app sh
   has(one('--field', 'url'), ['slash', 'dot', 'domain'], ['comma', 'period']);
   assert.equal(shots(mint, '--dark')[0].env.texts.comma, '，');
   assert.equal(shots(mint, '--ime', 'english')[0].env.texts.comma, ',');
+  // English on the 26 keys is pinyin's to the board, as the app has it; the theme's @im=english still holds
+  const english = shots(mint, '--ime', 'english')[0].env;
+  assert.equal(english.input.ime, 'pinyin');
+  assert.ok(english.typed.includes('im=english'));
+  assert.equal(shots(mint, '--ime', 'english', '--board', 'nine')[0].env.input.ime, 'english');
   // a theme's own rules for the table still hold
   assert.ok(shots(mint, '--ime', 'erbi')[0].env.typed.includes('im=erbi'));
   assert.equal(shots(mint, '--ime', 'stroke')[0].board, 'stroke');
 
   assert.equal(run('new', 'layout', 'full.layout', '--from', 'qwerty', '--id', 'full-mine', '--name', 'f').code, 0);
   const xml = readFileSync(join(dir, 'full.layout'), 'utf8');
+  writeFileSync(join(dir, 'never.layout'), xml.replace('<key id="q"', '<key id="never" label="n" send="n" shortcut="full-mine/never" when="ime=english"/>\n    <key id="q"'));
+  const never = shots(mint, '--layout', 'never.layout', '--ime', 'english')[0];
+  assert.ok(!shown(never, readFileSync(join(dir, 'never.layout'), 'utf8')).includes('never'), 'a key no board shows is not drawn');
   for (const s of shots('full.layout')) assert.equal(s.composing, s.bar === 'typing', s.title);
   const sheet = shots('full.layout').map((s) => shown(s, xml));
   for (const k of ['shift', 'apostrophe', 'confirm', 'lookup', 'semicolon', 'slash']) assert.ok(sheet.some((ids) => ids.includes(k)), 'no picture of the sheet shows ' + k);
@@ -395,7 +403,7 @@ test('keys lists every key of a layout with its when=, and check says when keys 
   assert.equal(said(xml), '');
   assert.match(said(moved('shift', 'symbols')), /shift.*apostrophe/);
   assert.match(said(moved('enter', 'symbols')), /enter.*confirm/);
-  assert.match(said(moved('comma', 'space').replace(key('comma'), key('comma')).replace('</row>\n</keyboard>', '</row>\n</keyboard>')) + said(moved('comma', 'enter')), /comma.*slash/);
+  assert.match(said(moved('comma', 'enter')), /comma.*slash/);
   assert.match(said(moved('period', 'symbols')), /period.*dot/);
   // the whole group moved is one place still
   const all = ['shift', 'apostrophe', 'lookup', 'lookup-on'];
@@ -403,6 +411,26 @@ test('keys lists every key of a layout with its when=, and check says when keys 
   for (const id of all) whole = whole.replace(key(id), '');
   assert.equal(said(whole.replace(key('backspace'), all.map(key).join('') + key('backspace'))), '');
   assert.match(said(xml.replace(key('confirm'), '')), /confirm/);
+});
+
+test('check reads the toolbar on its own ground; a skin is sent to the page, not to another browser', () => {
+  const base = E.themeSource('material').replace(/ variants="light dark"/, ' variants="light"').replace(/\s*<colors variant="dark">[\s\S]*?<\/colors>/, '').replace(/ name="material"/, ' name="bars"');
+  const said = (icon, more = '') => {
+    const xml = base.replace(/(<color name="toolbarIcon" value=")[^"]*/, '$1' + icon).replace('</theme>', '<style select="bar" fill="#101010"/>' + more + '</theme>');
+    mkdirSync(join(dir, 'bars'), { recursive: true });
+    writeFileSync(join(dir, 'bars', 'theme.xml'), xml);
+    const r = run('check', 'bars');
+    assert.equal(r.code, 0, r.all);
+    return r.out.split('\n').filter((l) => l.includes('工具栏')).join();
+  };
+  assert.equal(said('#ffffff'), '');
+  assert.match(said('#202020'), /画在 #101010 上/);
+  assert.match(said('#ffffff', '<style select="toolbar" fill="#eeeeee"/>'), /画在 #eeeeee 上/);
+  writeFileSync(join(dir, 'other.bds'), 'x');
+  const r = run('check', 'other.bds');
+  assert.equal(r.code, 2);
+  assert.match(r.all, /别的输入法的皮肤.*网页制作页/);
+  assert.doesNotMatch(r.all, /浏览器/);
 });
 
 test('without a browser the page goes to a name nobody has', () => {
@@ -466,11 +494,13 @@ test('SKILL.md says which phones can have the app as docs/platforms.md does, and
   assert.doesNotMatch(s, /Windows/);
   const platforms = readFileSync(join(repo, 'docs', 'platforms.md'), 'utf8');
   const status = /^\| 状态 \|(.*)\|(.*)\|$/m.exec(platforms);
-  assert.match(status[2], /还没上架/);
-  assert.match(s, /iPhone 版还没上架/);
-  assert.match(status[1], /邀请测试/);
-  assert.match(s, /鸿蒙版.*邀请测试/);
-  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version not released/);
+  for (const said of [/TestFlight/, /还没上架 App Store/]) {
+    assert.match(status[2], said);
+    assert.match(/iPhone 版[^。]*。/.exec(s)[0], said);
+  }
+  assert.match(status[1], /已在华为应用市场上架/);
+  assert.match(s, /鸿蒙版已在华为应用市场上架/);
+  assert.match(/^description: (.*)$/m.exec(s)[1], /iPhone version on TestFlight/);
 });
 
 test('the lowest versions SKILL.md gives are those the engine writes', () => {

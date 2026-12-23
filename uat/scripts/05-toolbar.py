@@ -849,7 +849,8 @@ def harmony_clip_act(d, line):
     d._tap_node(f"clip-act-{line}")
 
 
-@case("TB-93", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+@case("TB-93", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD,
+      covers="TB-08 TB-70")
 def tb93(d):
     harmony_clip(d, "hello world")
     d.bar("clipboard")
@@ -860,6 +861,10 @@ def tb93(d):
     check(not d._node("clipboard"), "粘贴后没回到键盘")
     d.bar("clipboard")
     d.shot("kb", "最近有一条")
+    d._tap_node("clip-0")
+    d.expect_field("hello world" * 2)
+    check(not d._node("clip-0"), "点了一条，面板没收起")
+    d.bar("clipboard")
     harmony_clip_act(d, "Favorite")
     said = (d._node("said") or {}).get("text")
     check(said == "已收藏", f"收藏后说「{said}」")
@@ -874,7 +879,7 @@ def tb93(d):
     d._tap_node("clip-piece-1")
     d.shot("kb", "切词，选了第 2 块")
     d._tap_node("clip-split-commit")
-    d.expect_field("hello worldworld")
+    d.expect_field("hello world" * 2 + "world")
     d.bar("clipboard")
     # the line goes 3 s after 删除 and a reading of the screen takes 0.6 s or more under load: no pause after the
     # tap, 撤销 tapped from the first reading that has it
@@ -899,7 +904,9 @@ def tb93(d):
     check(d._node("clip-empty"), "清空后还有")
     d._tap_node("clip-favorites")
     check(d._node("clip-0"), "清空把收藏也删了")
-    return f"搜索「{hit}」，切词上屏 world，清空后收藏还在"
+    d._tap_node("clip-0")
+    d.expect_field("hello world" * 2 + "world" + "hello world")
+    return f"点一条就上屏，搜索「{hit}」，切词上屏 world，清空后收藏还在、点了上屏"
 
 
 @case("TB-94", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
@@ -923,7 +930,8 @@ def tb94(d):
     return "关着时粘贴照常上屏，没记下"
 
 
-@case("TB-96", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+@case("TB-96", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD,
+      covers="TB-80")
 def tb96(d):
     harmony_clip(d, "今天 hello")
     d.bar("clipboard")
@@ -931,12 +939,37 @@ def tb96(d):
     d.restart("url")
     d.bar("clipboard")
     d._tap_node("clip-search")
-    for k in "jt":
-        d._tap_node(f"clip-key-{k}")
-    hit = (d._node("clip-hit-0") or {}).get("text", "")
+    last = ""
+
+    def found(typed):
+        nonlocal last
+        for _ in last:
+            d._tap_node("clip-key-back")
+        last = typed
+        for k in typed:
+            d._tap_node(f"clip-key-{k}")
+        time.sleep(0.6)
+        return (d._node("clip-hit-0") or {}).get("text", "")
+    hit = found("jt")
     d.shot("kb", "网址框里搜索 jt")
     check("今天" in hit, f"搜索出的是「{hit}」")
+    more = {typed: found(typed) for typed in ("jintian", "hel", "xyz")}
+    check("今天" in more["jintian"] and "今天" in more["hel"], f"拼音、英文搜索：{more}")
+    check(not more["xyz"], f"没有的也搜出了「{more['xyz']}」")
+    found("jt")
+    d._tap_node("clip-hit-0")
+    d.expect_field("今天 hello")
+    check(not d._node("clip-hit-0"), "点了找到的，搜索没关")
+    d.bar("clipboard")
+    harmony_clip_act(d, "Favorite")
+    d._tap_node("clip-clear")
+    d._tap_node("clip-clear-ok")
     d._tap_node("clip-search")
+    last = ""
+    kept = found("jt")
+    check("今天" in kept and "★" in kept, f"只在收藏里的，搜索出的是「{kept}」")
+    d._tap_node("clip-search")
+    d._tap_node("clip-favorites")
     harmony_clip_act(d, "Split")
     pieces = [(d._node(f"clip-piece-{i}") or {}).get("text", "") for i in range(2)]
     d.shot("kb", "网址框里切词")
@@ -1018,7 +1051,8 @@ def harmony_grant_pasteboard(d):
     d.back_to_field()
 
 
-@case("TB-340", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD)
+@case("TB-340", base="B0", mutates=True, platforms="harmony", needs=HARMONY_PASTEBOARD,
+      covers="TB-09")
 def tb340(d):
     harmony_grant_pasteboard(d)
     harmony_clip(d, "copied by youmo")
@@ -1101,7 +1135,8 @@ def _all_words(layout):
     return words
 
 
-@case("TB-120", mutates="learn", platforms="harmony", needs="harmony:展开候选的键")
+@case("TB-120", mutates="learn", platforms="harmony", needs="harmony:展开候选的键",
+      covers="TB-05")
 def tb120(d):
     keyboard = d._node("keyboard")["bounds"]
     d.type("shi")
@@ -1220,7 +1255,8 @@ def _first(d, typed):
     return c[0] if c else ""
 
 
-@case("TB-124", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁")
+@case("TB-124", mutates=True, platforms="harmony", needs="harmony:鸿蒙的简繁",
+      covers="TB-15")
 def tb124(d):
     cell = _more_cell(d, "trad_simp")
     check("简体" in cell, f"⋯ 里那一格是「{cell}」")
@@ -1274,7 +1310,8 @@ def _settings_value(d, key):
     return value
 
 
-@case("TB-126", mutates=True, platforms="harmony", needs="harmony:鸿蒙的选键盘")
+@case("TB-126", mutates=True, platforms="harmony", needs="harmony:鸿蒙的选键盘",
+      covers="TB-47")
 def tb126(d):
     d.bar("keyboard")
     d._await("keyboard-picker", "选键盘的列表")
@@ -1701,7 +1738,8 @@ def tb323(d):
     return f"拖到 {up}，拖到底放回；再悬浮 {again}"
 
 
-@case("TB-325", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘")
+@case("TB-325", mutates=True, platforms="harmony", needs="harmony:鸿蒙的悬浮键盘",
+      covers="MN-11")
 def tb325(d):
     _docked(d)
     plain = _bounds(d, "keyboard")
@@ -1834,3 +1872,84 @@ case("TB-350", platforms="harmony", needs="manual:鸿蒙在系统设置里关掉
 
 case("TB-400", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatIsCopiedIsNotTypedOver")(lambda d: None)
+case("TB-375", needs="manual:没有可展开的按钮时，打着字滑出 ⋯ 面板；展开、收起由 ToolbarPinUatTest 断言")(lambda d: None)
+case("TB-401", needs="manual:往回拨系统时钟后复制，从剪贴板编辑页复制标为敏感的字；存法由 ClipboardFavoritesTest、ClipboardEditCopyTest 断言")(lambda d: None)
+
+
+@case("TB-420", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD,
+      covers="TB-379")
+def tb420(d):
+    d.app_page("clipboard")
+    for text in ("公司", "公园"):
+        d._tap_node("clipboard-add")
+        d.fill("clip-text", text)
+        d._tap_node("clip-ok")
+    d.back_to_field()
+    d.bar("clipboard")
+    d._tap_node("clip-search")
+    d._tap_node("clip-key-g")
+
+    def hits():
+        time.sleep(0.6)
+        got = _layout_nodes(d.hdc.layout(), "clip-hit-")
+        return [got[k].get("text", "") for k in sorted(got) if k[9:].isdigit()]
+
+    def held(word):
+        i = next((i for i, t in enumerate(hits()) if word in t), None)
+        check(i is not None, f"结果里没有「{word}」：{hits()}")
+        d.hold_node(f"clip-hit-{i}")
+        got = _layout_nodes(d.hdc.layout(), "clip-act-")
+        return {a.get("text", ""): k for k, a in got.items()}
+
+    def act(menu, line):
+        check(line in menu, f"菜单里没有「{line}」：{list(menu)}")
+        d._tap_node(menu[line])
+    first, menu = hits(), held("公园")
+    check(first == ["公园", "公司"], f"打 g 的结果 {first}")
+    d.shot("kb", "搜索结果长按的菜单")
+    lines = list(menu)
+    act(menu, "收藏")
+    said = _said(d, "已收藏")
+    starred = hits()
+    typed = (d._node("clip-search-typed") or {}).get("text")
+    menu = held("公园")
+    check("取消收藏" in menu and "收藏" not in menu, f"带星的菜单 {list(menu)}")
+    act(menu, "取消收藏")
+    d.undone()
+    undone = hits()
+    act(held("公司"), "删除")
+    d.undone()
+    both = hits()
+    act(held("公司"), "删除")
+    left = hits()
+    act(held("公园"), "删除")
+    kept = hits()
+    menu = held("公园")
+    check("删除" not in menu, f"最近里删掉、只剩收藏的那份还有删除：{list(menu)}")
+    act(menu, "切词")
+    d._await("clip-piece-0", "切词", 5)
+    d._tap_node("clip-split-back")
+    back = (d._node("clip-search-typed") or {}).get("text")
+    d._tap_node("clip-back")
+    check(d.field_text() == "", f"长按、菜单往框里打了「{d.field_text()}」")
+    check(set(lines) >= {"收藏", "切词", "编辑", "存为快速输入", "分享", "删除"}, f"菜单 {lines}")
+    check(said == "已收藏" and typed == "g", f"收藏后提示「{said}」，搜索的是「{typed}」")
+    check(starred == ["★ 公园", "公司"] and undone == starred, f"收藏后 {starred}，取消再撤销后 {undone}")
+    check(both == starred and left == ["★ 公园"] and kept == ["★ 公园"], f"删除再撤销后 {both}，删掉公司后 {left}，再删公园后 {kept}")
+    check(back == "g", f"切词返回后不是原来的搜索：{back}")
+    return f"菜单 {lines}；{first} → {starred} → {kept}"
+
+
+@case("TB-421", base="B0", platforms="harmony", needs="harmony:鸿蒙的工具栏",
+      covers="TB-04")
+def tb421(d):
+    d._come_up()
+    d._tap_node("bar-hide")
+    time.sleep(1)
+    gone = d._node("keyboard") is None
+    d.shot("full", "点 ⌄ 后")
+    d.open_field("text")
+    time.sleep(1.5)
+    check(gone, "点 ⌄ 后键盘还在")
+    check(d._node("keyboard"), "再点框，键盘没出来")
+    return "点 ⌄ 收起，再点框又出来"

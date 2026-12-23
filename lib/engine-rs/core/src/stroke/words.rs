@@ -23,6 +23,7 @@ pub struct StrokeWords<'s, 'a> {
     built: OnceCell<Built>,
     // what [of]'s are made by
     data: Option<(&'s PinyinData<'a>, &'s WordIndex<'s, 'a>)>,
+    any: OnceCell<Rc<CharSet>>,
 }
 
 #[derive(Default)]
@@ -61,7 +62,7 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         count: usize,
         score: impl FnMut(usize) -> f32,
     ) -> Self {
-        let w = StrokeWords { strokes, vocabulary, built: OnceCell::new(), data: None };
+        let w = StrokeWords { strokes, vocabulary, built: OnceCell::new(), data: None, any: OnceCell::new() };
         let _ = w.built.set(w.made(count, score));
         w
     }
@@ -136,7 +137,8 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
 
     /// `StrokeWords.of`: [data]'s words by [`split_score`], as 笔画 ranks them; made at their first need.
     pub fn of(strokes: &'s Strokes<'a>, data: &'s PinyinData<'a>, index: &'s WordIndex<'s, 'a>) -> Self {
-        StrokeWords { strokes, vocabulary: &data.vocabulary, built: OnceCell::new(), data: Some((data, index)) }
+        let vocabulary = &data.vocabulary;
+        StrokeWords { strokes, vocabulary, built: OnceCell::new(), data: Some((data, index)), any: OnceCell::new() }
     }
 
     fn built(&self) -> &Built {
@@ -303,6 +305,11 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
         }
         let start = &self.built().start;
         Some(bucket_ids.into_iter().map(|b| start[b] as usize..start[b + 1] as usize).collect())
+    }
+
+    // what an empty part starts
+    pub(super) fn any(&self) -> Rc<CharSet> {
+        self.any.get_or_init(|| Rc::new(CharSet::of(self.strokes, &[]))).clone()
     }
 
     pub fn strokes(&self) -> &'s Strokes<'a> {

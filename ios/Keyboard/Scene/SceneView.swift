@@ -654,6 +654,11 @@ final class SceneView: UIView {
             }
         }
         if send == "caps" || send == "caps:lock" {
+            // pressed as ⇧ and lifted once 分词 took its place: that, ⇧ as it was (TextKeyboard.pressed)
+            if look.composing, let shown = scene?.keys, shown.contains(where: { $0.id == "apostrophe" }), !shown.contains(where: { $0.id == k.id }) {
+                tapped("'", nil)
+                return
+            }
             sentence.changed()
             if send == "caps:lock" {
                 shift = shift == "lock" ? "none" : "lock"
@@ -705,8 +710,8 @@ final class SceneView: UIView {
             }
             return
         }
-        // 分词 idle (drawn before the typing ended) would type the engine's ‘
-        if k.role == "apostrophe", name == "'", !composing { return }
+        // 分词 in ⇧'s place, drawn before the typing ended, would type the engine's ‘; the 14 and 18 keys' own always does
+        if k.role == "apostrophe", name == "'", !composing, scene?.keys.contains(where: { $0.id == "q" }) == true { return }
         if name.count == 1, name >= "a", name <= "z", shift != "none" {
             // used up first, as what it types may start a sentence; drawn after, with what it changes
             if shift == "once" {
@@ -871,7 +876,8 @@ final class SceneView: UIView {
             let on = i == symbols.selected
             return SlotList.Item(
                 text: symbols.categories[i].name, id: "category-\(symbols.categories[i].id)", size: Self.sideSize, bold: on,
-                color: color("keyText", on ? nil : Self.sideFade), background: on ? color("keyboard") : .clear)
+                color: color("keyText", on ? nil : Self.sideFade), background: on ? color("keyboard") : .clear,
+                selected: on)
         }, keepOffset: true)
     }
 

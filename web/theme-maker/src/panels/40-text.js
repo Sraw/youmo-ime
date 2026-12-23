@@ -83,7 +83,7 @@
       for (let i = 2; taken(name); i++) name = name.replace(/-\d+$/, '') + '-' + i;
       const files = panels.filesOf(d);
       files[name + '.' + type] = bytes;
-      return { xml: F.insert(d.xml, 'font', '<font name="' + name + '" src="' + name + '.' + type + '"/>'), files, layouts: d.layouts };
+      return { xml: F.insert(d.xml, 'font', '<font name="' + name + '" src="' + name + '.' + type + '"/>'), files, layouts: d.layouts, name };
     },
 
     /**
@@ -179,19 +179,18 @@
 
   const chosen = { part: 'label', returns: '' };
 
-  /** A font's choice (the theme's own, the system's, not set) and 上传字体…, which also chooses the one put in. */
-  panels.fontControls = (api, value, set) => {
+  /** A font's choice (the theme's own, the system's, not set) and 上传字体…, which also chooses the one put in; [put] (doc, name or null): the doc with it chosen. */
+  panels.fontControls = (api, value, put) => {
     const { h, select } = panels.ui;
     const fonts = F.elements(api.doc().xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
-    return [select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), value || '', (v) => set(v || null)),
+    return [select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), value || '', (v) => api.apply((x) => put(x, v || null))),
       fonts.length < MAX_FONTS ? h('button', { type: 'button', textContent: '上传字体…', on: { click: async () => {
         // any file: Android has no font type a picker filters by, and addFont checks the bytes
+        const apply = api.applyLater();
         const f = await api.pickFile('', (name, size) => panels.tooBig(size, api.limits()));
         if (!f) return;
-        api.apply((x) => ops.addFont(x, f.name, new Uint8Array(f.bytes), api.lib));
-        const now = F.elements(api.doc().xml, 'font').map((e) => Object.fromEntries(e.attrs).name);
-        const added = now.find((n) => !fonts.includes(n));
-        if (added) set(added);
+        // the font and the choice of it, one step
+        apply((x) => { const made = ops.addFont(x, f.name, new Uint8Array(f.bytes), api.lib); return put(made, made.name); });
       } } }) : h('span', { className: 'muted', textContent: '（最多 ' + MAX_FONTS + ' 个）' })];
   };
 
@@ -231,7 +230,8 @@
     const d = api.doc();
     const val = (p) => F.valueOf(d.xml, sel, p);
     const now = (p) => F.valueOf(api.doc().xml, sel, p);
-    const set = (p) => (v) => api.apply((x) => ops.set(x, sel, p, v));
+    const put = (p) => (x, v) => ops.set(x, sel, p, v);
+    const set = (p) => (v) => api.apply((x) => put(p)(x, v));
     const groups = api.iconGroups();
     const appNames = [...new Set(Object.values(groups).flat())];
     const own = ops.icons(d.xml);
@@ -241,9 +241,9 @@
     const from = keys.follows(api, sel, chosen.part);
     el.append(keys.colorRow(api, '颜色', val('color'), from.color, set('color')));
     el.append(keys.colorRow(api, '图标颜色', val('icon-color'), from['icon-color'], set('icon-color')));
-    el.append(row('字体', ...panels.fontControls(api, val('font'), set('font'))));
+    el.append(row('字体', ...panels.fontControls(api, val('font'), put('font'))));
     const apart = panels.ui.fold('汉字、字母分开设字体');
-    for (const [p, label] of [['font-han', '汉字'], ['font-latin', '字母']]) apart.append(row(label, ...panels.fontControls(api, val(p), set(p))));
+    for (const [p, label] of [['font-han', '汉字'], ['font-latin', '字母']]) apart.append(row(label, ...panels.fontControls(api, val(p), put(p))));
     apart.open = !!(val('font-han') || val('font-latin'));
     el.append(row('字重', select([['', '不设'], ['300', '细'], ['400', '常规'], ['700', '粗']], val('weight') || '', (v) => set('weight')(v || null))));
     const scale = val('scale');

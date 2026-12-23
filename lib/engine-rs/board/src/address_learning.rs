@@ -66,8 +66,8 @@ impl AddressLearning {
         left
     }
 
-    // the field started last, its text as last seen (or nothing read, now or before): not another
-    fn same_field(&self, name: &str, field: Option<AddressField>, read: &Read) -> bool {
+    /// The field started last, its text as last seen (or nothing read, now or before): not another.
+    pub fn same_field(&self, name: &str, field: Option<AddressField>, read: &Read) -> bool {
         let same_text = match read {
             Read::Nothing => true,
             Read::TooLong => self.seen.is_none(),

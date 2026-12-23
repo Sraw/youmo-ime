@@ -300,6 +300,9 @@ final class ClipTakeTests: XCTestCase {
             ("a page's script in another charset", "<script charset=\"gbk\"></script><p>汉字</p>", .utf8, true),
         ]
         for row in rows { XCTAssertEqual(ClipTake.readsHtml(row.html.data(using: row.in)!), row.reads, row.why) }
+        // of a page too long to read here, cut in the middle of a character
+        XCTAssertTrue(ClipTake.namesCharset(Data((typed + "gb2312\"><p>汉").utf8).dropLast()))
+        XCTAssertFalse(ClipTake.namesCharset(Data("<p>charset=gbk 汉字</p>".utf8)))
     }
 
     func testCardsArePlacedOnlyAsFarAsShown() {

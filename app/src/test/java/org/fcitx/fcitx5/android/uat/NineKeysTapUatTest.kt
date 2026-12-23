@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.widget.TextView
@@ -276,6 +277,24 @@ class NineKeysTapUatTest {
         h.advance(10_000)
         h.presses("55", FASTER)
         assertEquals("jkjklk", h.text)
+    }
+
+    @Test
+    @Uat("TM-13")
+    fun aTerminalThatDidNotAnswerIsForgottenWithItsField() {
+        val h = harness(InputType.TYPE_NULL)
+        h.english()
+        h.answersAfterMs = 2_000
+        h.presses("55", FASTER)
+        assertEquals("jk", h.text)
+        val slow = SystemClock.uptimeMillis()
+        h.finish()
+        h.answersAfterMs = 0
+        h.start(packageName = "org.example.other", terminal = true)
+        h.english()
+        h.presses("55", FASTER)
+        assertTrue("within the ten seconds", SystemClock.uptimeMillis() - slow < 10_000)
+        assertEquals("k", h.text)
     }
 
     @Test

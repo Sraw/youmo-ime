@@ -448,7 +448,7 @@ pub struct RsSettings {
     pub english_sentence_caps: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
-    /// `Head` or `PerChar`.
+    /// `Head`, `PerChar` or `Any`, as `aux_mode` and `tone_mode`; one unknown is `Head`, `tone_mode`'s `PerChar`.
     pub stroke_mode: String,
     pub wubi98: bool,
     /// 符号候选.

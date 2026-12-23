@@ -3,7 +3,7 @@
 
 //! 联想: what is offered after a commit, in the order of the user's picks, and the word it is learned after.
 
-use crate::typist::{Learner, Lexicon, few_words, lexicon, shown};
+use crate::typist::{Learner, Lexicon, agree, few_words, lexicon, shown};
 use std::rc::Rc;
 use youmo_engine::data::NO_WORD;
 use youmo_engine::lattice::{
@@ -495,6 +495,7 @@ fn a_phrase_goes_on_after_a_word_the_model_has_not() {
 }
 
 /// 空格选联想: not at once, so the space after the word just put in is a space.
+// @Uat("PY-160")
 #[test]
 fn a_space_takes_the_first_prediction_shown_a_while_only_with_the_switch_on() {
     let typist = |on: bool| {
@@ -509,26 +510,36 @@ fn a_space_takes_the_first_prediction_shown_a_while_only_with_the_switch_on() {
         let page = s.act(Action::Select(0));
         (s, page, at)
     };
-    for (on, wait, takes) in [(false, 1000, false), (true, 1000, true), (true, 100, false)] {
+    let rows = [
+        ("off, the space is a space", false, 1000, false),
+        ("shown a while, it is taken", true, 1000, true),
+        ("a space right after the word is a space, not a code", true, 100, false),
+    ];
+    agree(rows.map(|(why, on, wait, takes)| {
         let (mut s, page, clock) = typist(on);
-        assert_eq!(shown(&page), ["再"]);
-        let expected = if on { (0, true, 300) } else { (-1, false, 0) };
-        assert_eq!((page.space_picks, page.space_marks, page.space_picks_in), expected);
-        assert_eq!(s.s.reads(' ' as u16), on);
+        let marked = (shown(&page), page.space_picks, page.space_marks, page.space_picks_in, s.s.reads(' ' as u16));
         clock.uptime.set(clock.uptime.get() + wait);
         let space = s.key(' ');
-        assert_eq!(lossy(&space.commit), if takes { "再" } else { "" }, "on {on} after {wait}");
-        if takes {
-            // once: the next space is a space, what follows still shown
-            assert_eq!((shown(&space), space.space_picks, space.space_marks), (vec!["见".to_string()], -1, true));
-            assert!(!s.s.reads(' ' as u16));
-            assert!(s.key(' ').commit.is_empty());
-        }
-    }
+        // one that takes nothing is the app's to put in, no code of a word
+        let told = (lossy(&space.commit), lossy(&space.preedit), space.handled);
+        // once: the next space is a space, what follows still shown
+        let once = takes.then(|| {
+            let read = s.s.reads(' ' as u16);
+            (shown(&space), space.space_picks, space.space_marks, read, lossy(&s.key(' ').commit))
+        });
+        let (picks, picks_in) = if on { (0, 300) } else { (-1, 0) };
+        let expected = (
+            (vec!["再".to_string()], picks, on, picks_in, on),
+            (if takes { "再" } else { "" }.to_string(), String::new(), takes),
+            takes.then(|| (vec!["见".to_string()], -1, true, false, String::new())),
+        );
+        (why, (marked, told, once), expected)
+    }));
     // one tapped: what follows it came just now
     let (mut s, _, clock) = typist(true);
     clock.uptime.set(1000);
     assert_eq!(shown(&s.act(Action::Select(0))), ["见"]);
     clock.uptime.set(1100);
-    assert!(s.key(' ').commit.is_empty());
+    let space = s.key(' ');
+    assert!(space.commit.is_empty() && space.preedit.is_empty() && !space.handled, "{space:?}");
 }

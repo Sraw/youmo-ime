@@ -1,6 +1,7 @@
 // What a file that does not open says, and an export written whole or said not to be.
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri, statfs } from '@kit.CoreFileKit';
+import { util } from '@kit.ArkTS';
 
 // @kit.CoreFileKit's "no such file or directory"
 export const NO_FILE = 13900002;
@@ -63,6 +64,11 @@ export const OLD_GONE = '；原来的文件已经被覆盖';
 // provider without it (a cloud drive) has the copy all the same; a full or failing disk does not
 export function noSync(code: number): boolean {
   return [13900020, 13900031, 13900042].includes(code);
+}
+
+// encodeInto answers undefined, not no bytes, to an empty text: the last phrase deleted could not be saved
+export function utf8(text: string): Uint8Array {
+  return text.length === 0 ? new Uint8Array(0) : new util.TextEncoder().encodeInto(text);
 }
 
 // all of [bytes], however little [write] takes at a time

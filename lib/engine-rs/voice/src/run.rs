@@ -33,6 +33,8 @@ pub const TAIL_PADDING: usize = (SAMPLE_RATE * 242 / 100) as usize;
 const FINISH_MS: i64 = 15_000;
 // what measures ends within seconds of a talk's begin; a load of its own stuck would hold the room for good
 const ROOM_MS: i64 = 120_000;
+// Shows a keyboard's thread can be behind by; the texts of a long talk are not all kept
+const UNSEEN_KEPT: usize = 64;
 const OVERDUE_ASK_MS: i64 = 1_000;
 /// Samples heard before the models come when they are at hand already: below it nothing waited for them.
 const BACKLOG: i64 = SAMPLE_RATE as i64 / 4;
@@ -187,6 +189,12 @@ pub enum VoiceEvent {
         owns_composing: bool,
     },
     Taken(Taken),
+    /// [VoiceEvent::Taken] where the last [unseen] of the talk's [VoiceOp::Show]s, and what composed with them, were still
+    /// to be done and never will be: only what showed before them went.
+    TakenUnseen {
+        how: Taken,
+        unseen: usize,
+    },
     Failed(Failure),
     /// The phone's heat, as the platform reads it.
     Heat(Tier),
@@ -278,6 +286,12 @@ enum Step {
 enum Fed {
     Window(Vec<f32>, f32, i64),
     Drained(i64),
+}
+
+// the talk before a Show, for one never done
+struct Before {
+    talk: VoiceTalk,
+    up_to: Option<Mark>,
 }
 
 // the tagger's answers this step needs; one missing is asked of the platform
@@ -377,6 +391,10 @@ pub struct VoiceRun {
     heard_any: bool,
     utterance: i32,
     shown_up_to: Option<Mark>,
+    // before each of the last [UNSEEN_KEPT] Shows since the app last took the text
+    before: VecDeque<Before>,
+    // heard before the app took the text and not seen: its Show is on its way
+    again: bool,
     composing: bool,
     same_field: bool,
     password: bool,
@@ -437,6 +455,8 @@ impl VoiceRun {
             heard_any: false,
             utterance: 0,
             shown_up_to: None,
+            before: VecDeque::new(),
+            again: false,
             composing: false,
             same_field: true,
             password: false,
@@ -468,7 +488,7 @@ impl VoiceRun {
     /// What leaving the field now would type, none once over; asks nothing of the language, so the platform can keep it
     /// to type itself when the run is too busy to be told.
     pub fn leaving_text(&self) -> Option<Text> {
-        if self.over { None } else { self.typed(self.talk.rest_now()) }
+        if self.over { None } else { self.typed(self.rest_now()) }
     }
 
     pub fn push(&mut self, event: VoiceEvent) -> Vec<VoiceOp> {
@@ -543,6 +563,13 @@ impl VoiceRun {
                 self.owns_composing = owns_composing;
             }
             VoiceEvent::Taken(how) => self.taken(how),
+            VoiceEvent::TakenUnseen { how, unseen } => {
+                let unseen = self.unsee(unseen);
+                self.taken(how);
+                if unseen {
+                    self.show_again();
+                }
+            }
             // lifted already, in the tail: what was said is typed
             VoiceEvent::Failed(Failure::MicrophoneLost) if self.stopped => {
                 if !self.over && self.capturing {
@@ -1003,6 +1030,11 @@ impl VoiceRun {
             heard = Heard::new(whole, settled, heard.fallback, heard.utterance, heard.up_to);
         }
         self.heard_any = true;
+        self.again = false;
+        if self.before.len() == UNSEEN_KEPT {
+            self.before.pop_front();
+        }
+        self.before.push_back(Before { talk: self.talk.clone(), up_to: self.shown_up_to.take() });
         self.shown_up_to = heard.up_to.clone();
         // the engine composes now (another finger typing): nothing typed meanwhile
         let in_field = self.config.composes && self.same_field && self.owns_composing;
@@ -1014,8 +1046,41 @@ impl VoiceRun {
         }
     }
 
+    // the last [shows] never seen: the talk as it was before them
+    fn unsee(&mut self, shows: usize) -> bool {
+        let at = self.before.len().saturating_sub(shows);
+        let Some(b) = self.before.drain(at..).next() else { return false };
+        self.talk = b.talk;
+        self.shown_up_to = b.up_to;
+        true
+    }
+
+    // what was heard and not seen is of the new utterance: shown now, not with the next word, which may never come
+    fn show_again(&mut self) {
+        let Some(m) = &self.models else { return };
+        let hearing = m.live.mark().hearing_raw;
+        let put_in = m.talk.put_in.clone();
+        self.steps.push_front(Step::Heard(hearing, put_in));
+        // not with that step, which an earlier question may hold as the field goes
+        self.restart_in();
+        self.again = true;
+    }
+
+    fn rest_now(&self) -> Option<Text> {
+        match &self.models {
+            // the polish still asked of the platform
+            Some(m) if self.again && self.live_utterance >= self.utterance => {
+                self.talk.rest(Some(&self.behind_left(&m.live.raw())), true)
+            }
+            _ => self.talk.rest_now(),
+        }
+    }
+
     fn taken(&mut self, how: Taken) {
         self.composing = false;
+        if how != Taken::Away {
+            self.before.clear();
+        }
         match how {
             Taken::Away => {}
             Taken::Left => {
@@ -1177,7 +1242,7 @@ impl VoiceRun {
 
     // given up or failed: what was heard is typed; "nothing heard" only if nothing went in
     fn end_typing_what_was_heard(&mut self, message: Message) {
-        let put = match self.typed(self.talk.rest_now()) {
+        let put = match self.typed(self.rest_now()) {
             Some(t) => {
                 self.put(t);
                 true

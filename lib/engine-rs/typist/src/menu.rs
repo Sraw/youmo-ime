@@ -51,8 +51,20 @@ pub(crate) struct Held {
 const UNDO_GONE: &str = "已经撤销不了了";
 const UNSAVED: &str = "没存下：腾出空间，再试一次";
 const IN_MEMORY: &str = "没存下：键盘重启后就没了，请腾出空间";
+const SAVED_IN_PART: &str = "没全存下：键盘重启后可能只做成一半，请腾出空间";
 const UNDO_UNSAVED: &str = "撤销没存下：键盘重启后可能变回去，请腾出空间";
 const UNDO_FAILED: &str = "没撤销成：学到的词现在存不下";
+
+// what is said of an act the disk refused, by what taking it back answered
+pub(crate) fn refused_words(taken_back: &RsLearningResult) -> &'static str {
+    match taken_back {
+        RsLearningResult::Done { .. } => UNSAVED,
+        // the file has a part of the act, and refused to have it taken off
+        RsLearningResult::Failed => SAVED_IN_PART,
+        // other changes wait unwritten too: they would go with it
+        _ => IN_MEMORY,
+    }
+}
 
 /// The app's wording (values-zh-rCN) by its resource's name; a plural's is its one Chinese form.
 pub(crate) const WORDS: [(&str, &str); 47] = [
@@ -281,9 +293,7 @@ impl Typist {
             return Ok(MenuDone { reply, said: say(done), undo, copy: None });
         }
         let (result, reply) = self.learn(RsLearningOp::Undo { token: undo })?;
-        // not where other changes wait unwritten too: they would go with it
-        let said = if matches!(result, RsLearningResult::Done { .. }) { UNSAVED } else { IN_MEMORY };
-        Ok(MenuDone { reply, said: said.to_string(), undo: NO_UNDO, copy: None })
+        Ok(MenuDone { reply, said: refused_words(&result).to_string(), undo: NO_UNDO, copy: None })
     }
 
     fn numbered(&mut self, line: Line) -> MenuLine {

@@ -18,6 +18,24 @@ final class QuickInputHarnessTests: HarnessCase {
         }
     }
 
+    /// One with no keyword is listed while none is typed and typed by a tap; no keyword finds it.
+    // @Uat("QU-27")
+    func testAPhraseWithNoKeyword() throws {
+        try launch()
+        let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
+        _ = try book.importFile(bytes: Data("#wz百度 www.baidu.com\n地址 北京市海淀区\n".utf8))
+        h.settings.set(true, forKey: KeyboardPanels.quickListKey)
+        quick()
+        XCTAssertTrue(try listed().contains("北京市海淀区"))
+        try pick("北京市海淀区")
+        XCTAssertEqual(h.proxy.text, "北京市海淀区")
+        h.otherField()
+        h.settings.set(false, forKey: KeyboardPanels.quickListKey)
+        quick()
+        type("dz")
+        XCTAssertFalse(candidate("北京市海淀区").exists)
+    }
+
     /// Entered from the number board, on the letters: a keyword is typed there, 123 and a digit go on with it, and left
     /// from the numbers it stays on them; left without 123, on the letters it brought.
     // @Uat("QU-33")

@@ -394,6 +394,19 @@ mod tests {
         assert!(!l(false).0[..l(false).1 as usize].contains(&";".to_string()), "{:?} {:?}", l(false), l(true));
     }
 
+    /// The bytes the ArkTS and Swift readers' tests read, by their constant's name.
+    fn copied(name: &str) -> String {
+        let ets = format!("{}/../../../harmony/entry/src/test/SceneBytes.test.ets", env!("CARGO_MANIFEST_DIR"));
+        let ets = std::fs::read_to_string(ets).unwrap();
+        let at = ets.find(&format!("const {name} =")).unwrap();
+        let end = at + ets[at..].find(';').unwrap();
+        ets[at..end].split('\'').skip(1).step_by(2).collect()
+    }
+
+    fn hex(b: &[u8]) -> String {
+        b.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
     #[test]
     fn a_preview_is_a_popup_scene_once_its_sizes_are_told() {
         let t = theme(built_in::theme("pixel").unwrap().into(), false, HashMap::new(), HashMap::new(), None);
@@ -409,16 +422,21 @@ mod tests {
         assert_eq!(out[..3], [wire::FORMAT, 0, 0]);
 
         // contract: SceneBytes.test.ets's LACKING_Q/PREVIEW_Q are these very bytes: a change here is to be copied there
-        let ets = format!("{}/../../../harmony/entry/src/test/SceneBytes.test.ets", env!("CARGO_MANIFEST_DIR"));
-        let ets = std::fs::read_to_string(ets).unwrap();
-        let copied = |name: &str| -> String {
-            let at = ets.find(&format!("const {name} =")).unwrap();
-            let end = at + ets[at..].find(';').unwrap();
-            ets[at..end].split('\'').skip(1).step_by(2).collect()
-        };
-        let hex = |b: &[u8]| b.iter().map(|b| format!("{b:02x}")).collect::<String>();
         assert_eq!(hex(&lacking), copied("LACKING_Q"));
         assert_eq!(hex(&out), copied("PREVIEW_Q"));
+    }
+
+    #[test]
+    fn a_keys_own_sound_is_in_the_bytes_the_hosts_read() {
+        let pixel: String = built_in::theme("pixel").unwrap().into();
+        let own =
+            r#"<sounds><sound key="keys" src="keys.wav"><key select="t/a" src="own.wav"/></sound></sounds></theme>"#;
+        let t = theme(pixel.replacen("</theme>", own, 1), false, HashMap::new(), HashMap::new(), None);
+        let keys = r#"<keyboard xmlns="https://youmo-ime/layout/1" id="t" name="t" family="letters" columns="100"><row><key id="a" width="50" send="a"/><key id="b" width="50" send="b"/></row></keyboard>"#;
+        let out = build(&t, &LayoutText::new(keys.into(), HashMap::new()), ENV, &Sizes::default());
+        assert_eq!(out[..2], [wire::FORMAT, 0], "{}", String::from_utf8_lossy(&out));
+        // contract: SceneBytes.test.ets's OWN_SOUND_A is these very bytes: a change here is to be copied there
+        assert_eq!(hex(&out), copied("OWN_SOUND_A"));
     }
 
     #[test]

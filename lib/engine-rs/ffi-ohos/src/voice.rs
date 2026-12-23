@@ -785,6 +785,11 @@ enum In {
     Pcm(Vec<f32>, i64),
     Press(Press, i64),
     Event(VoiceEvent),
+    /// The app took the text, the keyboard having been handed [seen] of the talk's Shows.
+    Taken {
+        how: Taken,
+        seen: usize,
+    },
     /// The models being loaded have their room.
     Placed,
     Loaded(Result<Models, Failure>),
@@ -793,6 +798,8 @@ enum In {
 
 enum Out {
     Turn(Turn),
+    /// The talk heard of a [In::Taken]: what it gives out from here on is what had not shown then.
+    Told,
     Ask(u64, Ask),
     End(Option<Message>, Option<Box<Talked>>),
 }
@@ -1000,6 +1007,8 @@ struct Talk {
     writing: Option<youmo_voice::writing::VoiceWriting>,
     calibration: CalibrationState,
     last_heard: i64,
+    // the Shows given out
+    shows: usize,
     // none once the talk is over
     watch: Option<Watch>,
 }
@@ -1111,6 +1120,12 @@ impl Talk {
                     }
                 }
                 Ok(In::Event(e)) => self.push(e),
+                Ok(In::Taken { how, seen }) => {
+                    if self.out.send(Out::Told).is_ok() {
+                        (self.notify)();
+                    }
+                    self.push(VoiceEvent::TakenUnseen { how, unseen: self.shows.saturating_sub(seen) });
+                }
                 Ok(In::Placed) => {
                     self.waiting = false;
                     self.push(VoiceEvent::Placed { now: now_ms() });
@@ -1292,6 +1307,7 @@ impl Talk {
             }
             VoiceOp::Show(text) => {
                 self.last_heard = now_ms();
+                self.shows += 1;
                 self.send(Turn::Show(String::from_utf16_lossy(&text)));
             }
             VoiceOp::Compose { typed, composing } => self.send(Turn::Compose {
@@ -1405,6 +1421,38 @@ struct TalkDoor {
     answers: Sender<(u64, Answer)>,
     pcm: Vec<f32>,
     over: bool,
+    // the Shows read, handed on or dropped
+    seen: usize,
+    // [In::Taken]s the talk has not heard of yet: what it shows till then went with no text, and is dropped
+    takes: usize,
+    // what those dropped would have typed as said: the talk's end, had it not heard by then, takes it for typed
+    dropped: String,
+    // what composes as last handed on, and what of it the app took that the talk has not heard of: its end holds that too
+    composed: String,
+    took: String,
+    // the last of it left in the field as text, not sent: no caller says so yet, [PreviewWatch] knows gone and away alone
+    left: bool,
+}
+
+impl TalkDoor {
+    fn new(to: Sender<In>, from: Receiver<Out>, answers: Sender<(u64, Answer)>) -> Self {
+        let (pcm, dropped, composed, took) = Default::default();
+        TalkDoor { to, from, answers, pcm, over: false, seen: 0, takes: 0, dropped, composed, took, left: false }
+    }
+
+    // [text] the talk ends on, without what the app took before the talk heard of it
+    fn last(&mut self, text: &str) -> String {
+        let text = std::mem::take(&mut self.dropped) + text;
+        if self.takes == 0 {
+            return text;
+        }
+        let rest = rest_of(&text, &self.took);
+        // left in the field with a mark, English said on behind another keeps the space that parts them
+        let spaced = self.left && !rest.is_empty() && !self.took.ends_with(char::is_whitespace);
+        let space =
+            text.strip_suffix(rest.as_str()).and_then(|t| t.chars().last()).filter(|c| spaced && c.is_whitespace());
+        space.into_iter().collect::<String>() + &rest
+    }
 }
 
 impl Voice {
@@ -1554,6 +1602,7 @@ impl Voice {
                 writing: Some(start.writing),
                 calibration,
                 last_heard: now_ms(),
+                shows: 0,
                 watch: None,
             };
             // as Android's door latches a panic: the talk ends as failed, the microphone closed, not left on
@@ -1572,7 +1621,7 @@ impl Voice {
             load_over(&self.shelf, id);
         }
         spawned?;
-        self.talk = Some(TalkDoor { to, from, answers, pcm: Vec::new(), over: false });
+        self.talk = Some(TalkDoor::new(to, from, answers));
         self.holding = hold.map(Holding::new);
         Ok(())
     }
@@ -1649,8 +1698,15 @@ impl Voice {
         self.send(In::Event(VoiceEvent::FieldInfo { same_field, password, owns_composing }));
     }
 
-    pub fn taken(&self, how: Taken) {
-        self.send(In::Event(VoiceEvent::Taken(how)));
+    /// What the app did with what the talk composed; sent or left as text, only what had shown went.
+    pub fn taken(&mut self, how: Taken) {
+        let Some(t) = self.talk.as_mut().filter(|_| how != Taken::Away) else {
+            return self.send(In::Event(VoiceEvent::Taken(how)));
+        };
+        t.takes += 1;
+        t.took += &std::mem::take(&mut t.composed);
+        t.left = how == Taken::Left;
+        let _ = t.to.send(In::Taken { how, seen: t.seen });
     }
 
     /// Slid away, the keyboard gone: nothing typed.
@@ -1667,12 +1723,36 @@ impl Voice {
         let mut turns = Vec::new();
         while let Ok(out) = t.from.try_recv() {
             match out {
-                Out::Turn(turn) => turns.push(turn),
+                Out::Told => {
+                    t.takes -= 1;
+                    t.dropped.clear();
+                    t.took.clear();
+                }
+                Out::Turn(turn) => {
+                    if matches!(turn, Turn::Show(_)) {
+                        t.seen += 1;
+                    }
+                    match turn {
+                        Turn::Show(_) if t.takes > 0 => {}
+                        Turn::Compose { typed, .. } if t.takes > 0 => t.dropped.push_str(&typed),
+                        Turn::Commit(text) => turns.push(Turn::Commit(t.last(&text))),
+                        turn => {
+                            if let Turn::Compose { composing, .. } = &turn {
+                                t.composed.clone_from(composing);
+                            }
+                            turns.push(turn);
+                        }
+                    }
+                }
                 // a second, the talk having panicked after its own
                 Out::End(..) if t.over => {}
                 Out::End(message, talked) => {
                     t.over = true;
                     self.talked = talked;
+                    // with no Commit of its own
+                    if !t.dropped.is_empty() {
+                        turns.push(Turn::Commit(t.last("")));
+                    }
                     if let Some(Message::PolishFailed(why)) = message {
                         self.shelf.lock().unwrap_or_else(|p| p.into_inner()).kept.polish_hinted.push(why);
                     }
@@ -2529,6 +2609,130 @@ mod tests {
         assert!(turns.contains(&Turn::StopMic));
         assert!(!v.talking());
         assert_eq!(vec![("你 好".to_string(), "坏 词".to_string())], *loader.lists.lock().unwrap());
+    }
+
+    // shown on the talk's side only as the app sent the text: it comes after it, once
+    // @Uat("VO-29")
+    #[test]
+    fn what_had_not_shown_as_the_app_took_the_text_is_shown_after_it() {
+        for how in [Taken::Gone, Taken::Left] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(Engine::Base)).unwrap();
+            v.field(true, false, true);
+            talk(&mut v, 20, true);
+            // shown by the talk, not read here yet
+            let door = v.talk.as_mut().unwrap();
+            let (on, from) = mpsc::channel();
+            let given = std::mem::replace(&mut door.from, from);
+            loop {
+                let out = given.recv_timeout(Duration::from_secs(10)).expect("never shown");
+                let composes = matches!(out, Out::Turn(Turn::Compose { .. }));
+                on.send(out).unwrap();
+                if composes {
+                    break;
+                }
+            }
+            std::thread::spawn(move || given.into_iter().all(|out| on.send(out).is_ok()));
+            v.taken(how);
+            let whole = Turn::Compose { typed: String::new(), composing: "你好世界".into() };
+            let turns = till_shown(&mut v, std::slice::from_ref(&whole));
+            assert_eq!(1, turns.iter().filter(|t| **t == whole).count(), "{how:?} {turns:?}");
+            assert_eq!(1, turns.iter().filter(|t| matches!(t, Turn::Show(_))).count(), "{how:?} {turns:?}");
+            // what shows now is sent: nothing of it again
+            v.taken(how);
+            assert!(!v.leave());
+            let turns = till_end(&mut v, &mut none);
+            assert_eq!("", committed(&turns).concat(), "{how:?} {turns:?}");
+        }
+    }
+
+    // what a talk types that ends on [after], the app having taken what composed by [shown] before the talk heard
+    fn typed(how: Taken, shown: &Turn, after: &[Turn]) -> String {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        let ((to, inbox), (out, from), (answers, _asked)) = (mpsc::channel(), mpsc::channel(), mpsc::channel());
+        v.talk = Some(TalkDoor::new(to, from, answers));
+        let turn = |t: &Turn| out.send(Out::Turn(t.clone())).unwrap();
+        turn(&Turn::Show("今天".into()));
+        turn(shown);
+        assert_eq!(2, v.turn(&mut none).len());
+        v.taken(how);
+        assert!(matches!(inbox.recv(), Ok(In::Taken { how: h, seen: 1 }) if h == how));
+        after.iter().for_each(turn);
+        out.send(Out::End(None, None)).unwrap();
+        let turns = v.turn(&mut none);
+        assert_eq!(Some(&Turn::End("")), turns.last());
+        committed(&turns).concat()
+    }
+
+    // the talk ended before it heard that the text was taken: what had not shown is typed all the same, what had is not
+    // @Uat("VO-29")
+    #[test]
+    fn a_talk_over_before_it_heard_the_text_was_taken_types_what_had_not_shown() {
+        let compose = |typed: &str, composing: &str| Turn::Compose { typed: typed.into(), composing: composing.into() };
+        let commit = |text: &str| Turn::Commit(text.into());
+        let english = || vec![commit("Hello, how are you.")];
+        let wrong: Vec<String> = [
+            (
+                "typed as said",
+                Taken::Gone,
+                compose("今天", ""),
+                vec![compose("天气。", "走"), commit("走吧")],
+                "天气。走吧",
+            ),
+            (
+                "typed at the end",
+                Taken::Gone,
+                compose("", "今天"),
+                vec![compose("", "今天天气"), commit("今天天气不错。")],
+                "天气不错。",
+            ),
+            ("all of it shown", Taken::Gone, compose("", "今天天气"), vec![commit("今天天气。")], ""),
+            ("written another way", Taken::Gone, compose("", "今天天汽"), vec![commit("今天天气很好")], "很好"),
+            (
+                "some of each",
+                Taken::Gone,
+                compose("今天", "天气"),
+                vec![compose("天气很好，", "走"), commit("走吧")],
+                "很好，走吧",
+            ),
+            ("nothing left to commit", Taken::Gone, compose("今天", "天气"), vec![compose("天气很好。", "")], "很好。"),
+            ("sent, English on behind another mark", Taken::Gone, compose("", "Hello."), english(), "how are you."),
+            (
+                "left in the field, the same: its space stays",
+                Taken::Left,
+                compose("", "Hello."),
+                english(),
+                " how are you.",
+            ),
+            ("left with its space: no second", Taken::Left, compose("", "Hello. "), english(), "how are you."),
+            ("left with the same mark", Taken::Left, compose("", "Hello,"), english(), " how are you."),
+            ("left, no space in Chinese", Taken::Left, compose("", "今天。"), vec![commit("今天，很好")], "很好"),
+        ]
+        .into_iter()
+        .filter_map(|(why, how, shown, after, given)| {
+            let got = typed(how, &shown, &after);
+            (got != given).then(|| format!("{why}: {got:?}, not {given:?}"))
+        })
+        .collect();
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    // heard: the run gives what had not shown out again itself
+    #[test]
+    fn once_the_talk_heard_the_text_was_taken_it_is_as_the_talk_says() {
+        let mut v = voice(Arc::new(FakeLoader::default()));
+        let ((to, _inbox), (out, from), (answers, _asked)) = (mpsc::channel(), mpsc::channel(), mpsc::channel());
+        v.talk = Some(TalkDoor::new(to, from, answers));
+        let turn = |t: Turn| out.send(Out::Turn(t)).unwrap();
+        turn(Turn::Compose { typed: String::new(), composing: "走".into() });
+        v.turn(&mut none);
+        v.taken(Taken::Gone);
+        turn(Turn::Show("走天气".into()));
+        turn(Turn::Compose { typed: "天气。".into(), composing: "走".into() });
+        out.send(Out::Told).unwrap();
+        turn(Turn::Commit("走吧".into()));
+        assert_eq!(vec![Turn::Commit("走吧".into())], v.turn(&mut none));
+        assert_eq!((1, 0), v.talk.as_ref().map(|t| (t.seen, t.takes)).unwrap());
     }
 
     // over a selection only the layer has it: what the next field is offered

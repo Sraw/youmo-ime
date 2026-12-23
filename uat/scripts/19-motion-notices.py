@@ -541,6 +541,9 @@ def _hm_use(d, p, name):
     d._tap_node(f"theme-{own}")
     time.sleep(1)
     d.leave_themes()
+    if not d._node("keyboard"):
+        # a field tapped while the page still slid away took no focus
+        d.open_field("text")
     d._await("keyboard", "键盘", 10)
     return said
 
@@ -969,3 +972,115 @@ case("MN-73", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePre
 case("MN-74", platforms="ios", needs="manual:iOS 开 VoiceOver 试宠物的动作；逻辑见 ffi-ios pet_door::tests")(lambda d: None)
 case("MN-75", platforms="ios", needs="ios:ffi-ios pet_door::tests 的 a_screen_reader_runs_the_gestures_and_its_own_command_is_no_typing")(lambda d: None)
 case("MN-76", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPetCard，board swipe_editor_tests")(lambda d: None)
+
+
+@case("MN-100", base="B0", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的提示条",
+      covers="MN-01")
+def mn100(d):
+    d.open_field("text")
+    # typed as letters: after Chinese the words it goes on with are over the bar
+    d.type("hello")
+    d.press("enter")
+    d.bar("cursor_move")
+    d._await("edit-panel", "文本编辑面板", 5)
+    top = _bounds(d._node("title"))[1]
+    d._tap_node("edit-select_all")
+    d._tap_node("edit-copy")
+    copied, end = None, time.time() + 4
+    while copied is None and time.time() < end:
+        copied = d._node("said")
+    d.shot("kb", "已复制，在键盘上方")
+    time.sleep(3)
+    gone = d._node("said") is None
+    d._tap_node("title-back")
+    d.clear()
+    d.type("shi")
+    word = d.cands()[1]
+    d.hold(2)
+    d.menu_tap("固定首位")
+    # the notice with 撤销 stays 3 s: long enough to see that the tap takes it away
+    t0 = time.time()
+    said = d._node("said")
+    check(said is not None, "固定后没有提示")
+    x1, y1, x2, y2 = _bounds(said)
+    d._click((x1 + x2) // 2, (y1 + y2) // 2)
+    time.sleep(0.4)
+    left = d._node("said")
+    took = time.time() - t0
+    if took > 2.8:
+        raise Blocked(f"点一下、再看用了 {took:.1f} s，分不清是点掉的还是自己走的")
+    d.type("")
+    pinned = d.cands()[:2]
+    check(copied is not None and "已复制" in copied["text"], f"复制后的提示 {copied}")
+    check(_bounds(copied)[3] <= top + 2, f"提示 {_bounds(copied)} 盖住了栏（上沿 {top}）")
+    check(gone, "不碰它，3 秒后提示还在")
+    check(left is None, f"点了一下提示还在：{left}")
+    check(pinned[0] == word, f"固定的「{word}」不在第一个：{pinned}")
+    # its line is the button's edge, no gap where a tap is only the notice's
+    d.hold(2)
+    d.menu_tap("固定首位")
+    undo = d._node("undo-act")
+    check(undo is not None, "再固定一个，提示上没有「撤销」")
+    x1, y1, _, y2 = _bounds(undo)
+    d._click(x1 + 1, (y1 + y2) // 2)
+    time.sleep(0.6)
+    d.type("")
+    back = d.cands()[:2]
+    check(back == pinned, f"点「撤销」左边那条线，候选是 {back}，没换回 {pinned}")
+    return f"「{copied['text']}」下沿 {_bounds(copied)[3]}，栏上沿 {top}；点一下就收（{took:.1f} s），固定的还在 {pinned}"
+
+
+def _hm_corner_sheet(state, frames, px=96):
+    """a pet drawn only in its bottom right quarter"""
+    from PIL import Image
+    im = Image.new("RGBA", (px * frames, px), (0, 0, 0, 0))
+    for i in range(frames):
+        im.paste((*PET_COLORS[state], 255), (i * px + px // 2, px // 2, (i + 1) * px, px))
+    out = io.BytesIO()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
+@case("MN-101", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动",
+      covers="MN-40")
+def mn101(d):
+    name = "uat-pet-corner"
+    with tempfile.TemporaryDirectory() as tmp:
+        _hm_use(d, _hm_pet_theme(tmp, name, '<pet place="above" size="64dp">', {"idle": (2, 2)}, _hm_corner_sheet), name)
+    d.testbed("chat", "chat_clear")
+    d.type("hao ")
+    box = _hm_pet_box(d, 10)
+    send = _bounds(d._node("chat_send"))
+    check(box is not None, "键盘上面没有宠物")
+    # held by what is drawn, and so moved that its see-through corner stands over the button
+    w, h = box[2] - box[0], box[3] - box[1]
+    sx, sy = (send[0] + send[2]) // 2, (send[1] + send[3]) // 2
+    d.hdc.sh(f"uitest uiInput drag {box[2] - w // 4} {box[3] - h // 4} {sx + w // 2} {sy + h // 2} 900")
+    time.sleep(1)
+    now = _hm_pet_box(d)
+    d.shot("full", "宠物的透明角盖在「发送」上")
+    corner = now[0] + w // 4, now[1] + h // 4
+    check(send[0] < corner[0] < send[2] and send[1] < corner[1] < send[3], f"宠物拖到 {now}，透明的角没盖住「发送」{send}")
+    sends = lambda: len([e for e in d.testbed_log("chat_clear") if e.get("event") == "send"])
+    d._click(*corner)
+    time.sleep(0.8)
+    through = sends()
+    # the drawn quarter over the button
+    d.hdc.sh(f"uitest uiInput drag {now[2] - w // 4} {now[3] - h // 4} {sx} {sy} 900")
+    time.sleep(1)
+    drawn = _hm_pet_box(d)
+    check((drawn[0] + drawn[2]) // 2 < sx < drawn[2] and (drawn[1] + drawn[3]) // 2 < sy < drawn[3],
+          f"宠物拖到 {drawn}，画出来的那块没盖住「发送」{send}")
+    d.type("hao ")
+    d.expect_field("好")
+    d._click(sx, sy)
+    time.sleep(0.8)
+    painted = sends()
+    kept = d._node("keyboard") is not None
+    # the testbed is still in front
+    d.restart("text")
+    _hm_drop(d, name)
+    check(through == 1, f"点宠物透明的角，「发送」记到 {through} 次")
+    check(painted == 1, f"点宠物画出来的地方漏到了「发送」：{painted} 次")
+    check(kept, "键盘收起来了")
+    return f"透明的角点到「发送」，画出来的地方点不到；宠物 {now}，「发送」{send}"

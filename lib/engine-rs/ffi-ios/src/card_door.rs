@@ -1,5 +1,6 @@
 //! A held candidate's card ([youmo_typist::card]) for Swift: the head of its menu, as HarmonyOS's `card_door` has it.
 
+use crate::panics::calm;
 use crate::{Keyboard, TypingError, failed};
 use youmo_typist::card;
 
@@ -115,7 +116,7 @@ impl Keyboard {
 
     /// A tap on the card's line.
     pub fn card_open(&self) -> Option<CardHead> {
-        self.typist().card_open().map(Into::into)
+        calm(|| None, || self.typist().card_open().map(Into::into))
     }
 
     /// A tap on the word card's [row].
@@ -124,6 +125,6 @@ impl Keyboard {
     }
 
     pub fn card_back(&self) -> Option<CardHead> {
-        self.typist().card_back().map(Into::into)
+        calm(|| None, || self.typist().card_back().map(Into::into))
     }
 }

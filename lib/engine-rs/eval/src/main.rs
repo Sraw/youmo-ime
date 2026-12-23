@@ -266,9 +266,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "key-times",
-        usage: "<data dir> <set.tsv> [--tables <preset>,...] [--tiers low,medium,high] [--own <words>,...] [--new-words <n>] [--limit <samples>] [--seed <n>]",
+        usage: "<data dir> <set.tsv> [--tables <preset>,...] [--tiers low,medium,high] [--own <words>,...] [--imported <words>] [--new-words <n>] [--limit <samples>] [--seed <n>]",
         operands: (2, 2),
-        options: "tables tiers own new-words limit seed",
+        options: "tables tiers own imported new-words limit seed",
         run: key_times::command,
     },
     Command {

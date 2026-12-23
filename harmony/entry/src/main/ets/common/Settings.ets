@@ -1,14 +1,14 @@
 // The settings the app's page writes and the keyboard reads, under Android's names and defaults. The keyboard's
 // sandbox sees only an app data group, and each process caches preferences, so the keyboard rereads at each field.
+import BuildProfile from 'BuildProfile';
 import { common } from '@kit.AbilityKit';
-import { util } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
 import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
-import { noFile, unlocked, writeWhole } from './Files';
+import { NO_FILE, noFile, unlocked, utf8, writeWhole } from './Files';
 import { HardSettings } from './HardwareSettings';
 import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
@@ -39,6 +39,9 @@ const APP_FILE = 'settings';
 export const IME_FILE = 'settings-ime';
 // preferences' error: the signing profile names no such group
 const NO_GROUP = 15501002;
+// what the app's pages say then: nothing imported or set here reaches the keyboard. Not at once to install again, which
+// loses the words that are only out of sight
+export const NO_SHARED_DATA = '读不到和键盘共用的数据（设置、学到的词）：请重启手机；还不行再从应用市场重新安装，没备份的词会丢';
 // in a preferences file once its process has put anything there (SeenFiles)
 export const WRITTEN = 'written';
 const SEEN_FILE = 'settings-seen.json';
@@ -995,8 +998,15 @@ export class SystemData implements DataFiles {
 
   remove(name: string): void {
     const path = this.path(name);
-    if (fs.accessSync(path)) {
-      fs.unlinkSync(path);
+    try {
+      if (fs.accessSync(path)) {
+        fs.unlinkSync(path);
+      }
+    } catch (e) {
+      // the other process deleted it in between
+      if (Number((e as BusinessError).code) !== NO_FILE) {
+        throw e as Error;
+      }
     }
   }
 
@@ -1044,7 +1054,7 @@ export class SystemData implements DataFiles {
     const f = fs.openSync(temp, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
     try {
       // short, it would take the place of the whole one
-      writeWhole((part: ArrayBuffer) => fs.writeSync(f.fd, part), new util.TextEncoder().encodeInto(text));
+      writeWhole((part: ArrayBuffer) => fs.writeSync(f.fd, part), utf8(text));
       fs.fsyncSync(f.fd);
     } finally {
       fs.closeSync(f);
@@ -1097,6 +1107,11 @@ export class SeenFiles {
     return unlocked(() => this.files.probe());
   }
 
+  // a file of the data group [group] was read here once
+  grouped(group: string): boolean {
+    return this.load()?.some((file: string) => file.startsWith(`${group}/`)) ?? false;
+  }
+
   // true also where that cannot be told
   has(file: string): boolean {
     return this.load()?.includes(file) ?? true;
@@ -1147,8 +1162,13 @@ export class SettingsStore {
   private readonly texts: Map<string, TextRead> = new Map();
   // whether the group's files open, undefined until known
   private grouped: boolean | undefined = undefined;
+  // every install of this build has the group
+  private readonly always: boolean;
+  // the last answer was "no data group" where there is one
+  private missing: boolean = false;
 
-  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles) {
+  constructor(files: PrefsFiles, writer: Writer, data: DataFiles, seen: SeenFiles, always: boolean = false) {
+    this.always = always;
     this.files = files;
     this.writer = writer;
     this.data = data;
@@ -1168,7 +1188,8 @@ export class SettingsStore {
       own.find(false);
       SettingsStore.systemSeen = new SeenFiles(own);
     }
-    return new SettingsStore(new SystemPrefs(context), writer, SettingsStore.systemData, SettingsStore.systemSeen);
+    return new SettingsStore(new SystemPrefs(context), writer, SettingsStore.systemData, SettingsStore.systemSeen,
+      !BuildProfile.DEBUG);
   }
 
   // for the files that are neither process's settings (WordFiles.ets); theirs to throw while [dataReady] is false
@@ -1191,9 +1212,14 @@ export class SettingsStore {
     return this.data.ready() ? this.data.path(name) : undefined;
   }
 
-  // false: the build has no data group, so the keyboard does not see what is written here
+  // false: the build has no data group, so the keyboard does not see what is written here; or the system says so where it has
   get shared(): boolean {
-    return this.probe() !== false;
+    return this.probe() !== false && !this.missing;
+  }
+
+  // the system says there is no data group where there is: nothing read here is the user's
+  get astray(): boolean {
+    return this.missing;
   }
 
   // a build said to have no data group, asked again: true where that is not so (any more), the directory and the settings
@@ -1212,17 +1238,21 @@ export class SettingsStore {
   }
 
   // a profile without the group is final but for [regroup], once told after the first unlock (before it the same error may
-  // mean another thing); any other failure (the group's directory not open yet) is tried again at the next read
+  // mean another thing); any other failure (the group's directory not open yet) is tried again at the next read. So is the
+  // same error where the group is known to be there: taken at its word, the user's words and settings would be out of
+  // sight, and what is learned meanwhile in a place of its own
   private probe(): boolean | undefined {
     if (this.grouped === undefined) {
       try {
         this.mine(GROUP);
         this.grouped = true;
+        this.missing = false;
       } catch (e) {
         const no = this.noGroup(e as Error);
         hilog.warn(DOMAIN, TAG, 'settings: %{public}s: %{public}s %{public}s', no ? 'no data group' : 'not yet',
           String((e as BusinessError).code), (e as Error).message);
-        if (no) {
+        this.missing = no && (this.always || this.seen.grouped(GROUP));
+        if (no && !this.missing) {
           this.grouped = false;
         }
       }

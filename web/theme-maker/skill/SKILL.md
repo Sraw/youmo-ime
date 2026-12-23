@@ -1,6 +1,6 @@
 ---
 name: youmo-theme-layout
-description: Makes, checks, previews and packs themes (.theme) and key layouts (.layout) for 幽默输入法 (youmo-ime), a Chinese keyboard for Android (HarmonyOS by invitation, the iPhone version not released). 制作、修改、检查幽默输入法的键盘主题（皮肤：配色、背景图、按键样子、图标、按键音、小宠物）和键盘布局（17 键、AZERTY、大数字键盘、挪键加键）。Use when the user mentions 幽默输入法, youmo, a .theme or .layout file, or asks for 输入法皮肤、键盘主题、键盘配色、键盘布局、按键排列, or a keyboard skin or key arrangement for this app, or asks why the app refuses such a file.
+description: Makes, checks, previews and packs themes (.theme) and key layouts (.layout) for 幽默输入法 (youmo-ime), a Chinese keyboard for Android and HarmonyOS (the iPhone version on TestFlight by invitation or a join link). 制作、修改、检查幽默输入法的键盘主题（皮肤：配色、背景图、按键样子、图标、按键音、小宠物）和键盘布局（17 键、AZERTY、大数字键盘、挪键加键）。Use when the user mentions 幽默输入法, youmo, a .theme or .layout file, or asks for 输入法皮肤、键盘主题、键盘配色、键盘布局、按键排列, or a keyboard skin or key arrangement for this app, or asks why the app refuses such a file.
 license: LGPL-2.1 (LICENSE.txt). Fonts, the engine's libraries and the examples have their own, listed in NOTICE.txt.
 compatibility: Checking and packing need Node.js, nothing to install (tried with version 24). Pictures of the result need Chrome, Edge or Chromium on the machine. Without a command line the text still tells how to write a file by hand.
 metadata:
@@ -169,7 +169,7 @@ metadata:
 
 ## 导入
 
-安卓版谁都能装；鸿蒙版现在是华为应用市场的邀请测试（到交流群留华为账号，加进名单才装得到）；iPhone 版还没上架，暂时拿不到。怎么拿到、有什么不一样：https://github.com/Sraw/youmo-ime/blob/main/docs/platforms.md 。
+安卓版谁都能装；鸿蒙版已在华为应用市场上架（中国大陆，HarmonyOS 6.0 以上的手机），搜「幽默输入法」安装；iPhone 版还没上架 App Store，正在 TestFlight 上测试，要有邀请或加入链接。怎么拿到、有什么不一样：https://github.com/Sraw/youmo-ime/blob/main/docs/platforms.md 。
 
 把文件发到手机上（浏览器下载或聊天软件都行），再打开幽默输入法：
 

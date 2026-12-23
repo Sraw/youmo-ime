@@ -1,6 +1,7 @@
 //! Unicode input for Swift, and what a function key's long press runs (123's opens Unicode input, 符's 快速输入), as
 //! every keyboard's on Android (`KeyDefaults.FUNCTION_ACTIONS`): the layouts do not write them.
 
+use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use youmo_scene::keys::KeyId;
 use youmo_scene::keys::key_defaults::FUNCTION_ACTIONS;
@@ -16,7 +17,7 @@ impl Keyboard {
 /// The action the long press of the key [id] runs (`unicode`, `quickphrase`, `ime-picker`…); empty for a key of none.
 #[uniffi::export]
 pub fn function_long_press(id: String) -> String {
-    function_action(&id).unwrap_or_default().to_string()
+    calm(String::new, || function_action(&id).unwrap_or_default().to_string())
 }
 
 fn function_action(id: &str) -> Option<&'static str> {

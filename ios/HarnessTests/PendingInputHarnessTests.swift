@@ -64,7 +64,7 @@ final class PendingInputHarnessTests: HarnessCase {
     }
 
     /// 123's keys: a mark after the first candidate, a digit picks as it does on Android; both sides' columns.
-    // @Uat("KB-481")
+    // @Uat("KB-481", "PAN-37")
     func testTheNumberPadWithAWordHalfTyped() throws {
         try launch()
         type("ni")
@@ -83,6 +83,14 @@ final class PendingInputHarnessTests: HarnessCase {
             }
             app.buttons["key-back"].tap()
         }
+        // English's word on its full keyboard: no candidate picked, the digit after it
+        app.buttons["key-lang"].tap()
+        h.otherField()
+        type("th")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-numbers"].tap()
+        app.buttons["key-2"].tap()
+        XCTAssertEqual(fieldText().lowercased(), "th2")
     }
 
     /// A long press's or a swipe's text of several characters, a theme's key that puts its own in.

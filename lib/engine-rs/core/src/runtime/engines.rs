@@ -19,7 +19,7 @@ use crate::learn::control::learning_op::{LearningOp, LearningResult};
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::session::{Action, Choice, Clock, Context, GlidePath, Offer, Offers, Snapshot};
-use crate::text::{Text, lossy, u16s};
+use crate::text::{Text, code_point_count, lossy, offset_back_by_code_points, u16s};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -336,7 +336,9 @@ impl<'d> Engines<'d> {
         if c.cleared {
             c.before.clear();
         }
-        c.before.truncate(c.before.len().saturating_sub(s.delete_before.max(0) as usize));
+        // in code points, as the app deletes
+        let deleted = (s.delete_before.max(0) as usize).min(code_point_count(&c.before));
+        c.before.truncate(offset_back_by_code_points(&c.before, c.before.len(), deleted));
         c.before.extend(&s.commit);
         c.before.drain(..c.before.len().saturating_sub(Context::HOST_CHARS));
         (c.cleared, c.started, c.selected) = (false, false, false);
@@ -854,4 +856,25 @@ pub fn is_own_keys_code(c: i32) -> bool {
 
 fn texts(strings: Vec<String>) -> Vec<Text> {
     strings.iter().map(|s| u16s(s)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::learning_ops::tests::fixture;
+    use super::*;
+
+    #[test]
+    fn what_a_commit_takes_back_past_the_bmp_is_whole_in_the_text_kept_for_a_flip() {
+        for (before, deleted, after) in
+            [("你𠮷", 1, "你好"), ("你𠮷𠀾", 2, "你好"), ("𠮷你", 1, "𠮷好"), ("𠮷", 9, "好")]
+        {
+            fixture(|e| {
+                e.told = Some((Context::of(u16s(before)), true));
+                let s = Snapshot::new(u16s("好"), Text::new(), Vec::new(), 0, false, false, true, false);
+                e.wrote(&Snapshot { delete_before: deleted, ..s });
+                let (c, _) = e.told.clone().expect("known still");
+                assert_eq!(lossy(&c.before), after, "{deleted} of {before}");
+            });
+        }
+    }
 }

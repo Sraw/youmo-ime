@@ -13,7 +13,10 @@ final class KeyboardPicker: UIView {
 
     /// The input method has keyboards to choose from here (Android's keyboardsOffered).
     static func offered(_ im: String, scheme: String) -> Bool {
-        !boardChoices(im: im, scheme: scheme).isEmpty || isTable(im: im)
+        // else the user's layouts alone, whose files are not to be read each time the toolbar is laid out
+        !boardChoices(im: im, scheme: scheme).isEmpty || UserLayouts.shared.offered(im, scheme) {
+            (choices(im)?.choices.choices.count ?? 0) > 1
+        }
     }
 
     private let picked: (String?) -> Void

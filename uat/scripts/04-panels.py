@@ -1,6 +1,8 @@
 """uat/04-panels.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
+import re
 import time
 
+import uat
 from uat import Blocked, case, check, script
 
 
@@ -819,6 +821,127 @@ def pan45(d):
 case("PAN-60", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、test5LevelsEmoji，harness 的 TypingHarnessTests.testEmojiNotKept，RecentStoreTests、EmojiInkTests")(lambda d: None)
 
 
+case("PAN-110", needs="manual:符号面板「拼音」一类的字形（ḿ ň ǹ ǖ 有没有方框）、滑到它、点按和 ⌫；内容由 PickerDataTest 断言")(lambda d: None)
 case("PAN-71", platforms="harmony", needs="manual:鸿蒙真机上手工照做：模拟器不振")(lambda d: None)
 case("PAN-70", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 BoardsHarness 的 theNumberPadStaysAcrossFieldsAndItsLockThroughHiding")(lambda d: None)
+
+
+def hm_text(d, text):
+    script("13-words").hm_text(d, text)
+
+
+@case("PAN-90", base="B0", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的符号面板",
+      covers="PAN-04 PAN-30")
+def pan90(d):
+    names = ["常用", "中文", "英文", "网址", "括号", "箭头", "数学", "序号", "图形", "全角", "拼音"]
+
+    def shown():
+        """the categories in sight, from the top"""
+        layout = d.hdc.layout()
+        at = {n: [uat._middle(b)[1] for b in uat._layout_all(layout, n)] for n in ["最近"] + names}
+        return sorted((n for n in at if at[n]), key=lambda n: min(at[n]))
+
+    def symbol(text):
+        """text of the panel's symbols tapped, slid to where it is"""
+        for _ in range(8):
+            layout = d.hdc.layout()
+            kb = list(map(int, re.findall(r"-?\d+", d._node("keyboard", layout)["bounds"])))
+            # above the panel's own last row
+            floor = kb[3] - (kb[3] - kb[1]) // 3
+            at = next(((x, y) for x, y in map(uat._middle, uat._layout_all(layout, text)) if kb[1] < y < floor), None)
+            if at:
+                d._click(*at)
+                time.sleep(0.8)
+                return
+            x = (kb[0] + kb[2]) * 3 // 5
+            d.hdc.sh(f"uitest uiInput swipe {x} {floor - 60} {x} {floor - 360} 1200")
+            time.sleep(1)
+        raise Blocked(f"符号面板里找不到「{text}」")
+    d.press("symbols", after=1)
+    seen = shown()
+    d.shot("kb", "符号面板")
+    side = uat._layout_text(d.hdc.layout(), seen[-1])
+    x, y = uat._middle(side["bounds"])
+    more = []
+    for _ in range(3):
+        d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - 400} 1500")
+        time.sleep(1)
+        more += [n for n in shown() if n not in more]
+    for _ in range(3):
+        d.hdc.sh(f"uitest uiInput swipe {x} {y - 400} {x} {y} 1500")
+        time.sleep(1)
+    hm_text(d, "中文")
+    symbol("《")
+    d.expect_field("《》")
+    closed = uat._layout_text(d.hdc.layout(), "箭头") is None
+    d._keys = None
+    d.press("backspace")
+    d.expect_field("", msg="《》后按一下 ⌫，框里是「{got}」")
+    d.press("symbols", after=1)
+    recent = shown()
+    check([n for n in seen + [n for n in more if n not in seen] if n != "最近"] == names, f"左边的分类 {seen}，往下 {more}")
+    check(closed, "点了符号，面板没关")
+    check(recent[:1] == ["最近"], f"用过后最上面不是「最近」：{recent}")
+    if "括号" not in recent:
+        d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - 300} 1500")
+        time.sleep(1)
+    hm_text(d, "括号")
+    for left, right in (("❨", "❩"), ("（", "）"), ("❲", "❳"), ("❴", "❵"), ("「", "」"), ("【", "】")):
+        symbol(left)
+        d.expect_field(left + right, msg=f"点 {left} 后框里是「{{got}}」")
+        d._keys = None
+        d.press("backspace")
+        d.expect_field("", msg=f"{left}{right} 后按一下 ⌫，框里是「{{got}}」")
+        d.press("symbols", after=1)
+    return f"分类 {names}；用过后最上面是「最近」；括号都成对、⌫ 一起删"
+
+
+@case("PAN-91", base="B0", platforms="harmony", needs="harmony:鸿蒙的数字键盘左列")
+def pan91(d):
+    def column():
+        """the side column's items in sight, from the top"""
+        got = uat._layout_nodes(d.hdc.layout(), "side-")
+        boxes = {k[5:]: list(map(int, re.findall(r"-?\d+", a["bounds"]))) for k, a in got.items()}
+        boxes = {k: b for k, b in boxes.items() if b[3] - b[1] > 60}
+        return sorted(boxes, key=lambda k: boxes[k][1]), boxes
+
+    def down():
+        _, boxes = column()
+        x = next((b[0] + b[2]) // 2 for b in boxes.values())
+        top, bottom = min(b[1] for b in boxes.values()), max(b[3] for b in boxes.values())
+        # by less than the column's height, and slowly: no item may go past unseen
+        d.hdc.sh(f"uitest uiInput swipe {x} {bottom - 30} {x} {top + (bottom - top) // 3} 600")
+        time.sleep(1.2)
+
+    def numbers():
+        d.press("numbers", after=1)
+        d._keys = None
+    d.testbed("enter", "ime_next")
+    numbers()
+    first, _ = column()
+    d.shot("kb", "数字键盘左列")
+    down()
+    second, _ = column()
+    d.shot("kb", "左列滑下去")
+    d._tap_node("side-%")
+    # a sliver of it at the column's foot is not where a finger goes, nor its middle its own
+    if "(" not in column()[0]:
+        down()
+    d._tap_node("side-(")
+    d.expect_field("%()")
+    d.press("backspace")
+    d.press("backspace")
+    d.expect_field("")
+    down()
+    moved, _ = column()
+    d.press("enter")
+    time.sleep(1)
+    d.field = "ime_previous"
+    d._keys = None
+    another, _ = column()
+    check(first[:4] == ["+", "-", "*", "/"], f"左列一开始是 {first}")
+    check({"%", ",", ":"} & set(second) and second[0] != "+", f"滑下去后是 {second}")
+    check(moved[0] != "+", f"换框之前左列没滑下去：{moved}")
+    check(another[:4] == ["+", "-", "*", "/"], f"换到下一个框，左列是 {another}")
+    return f"{first} → {second}；下一个框 {another}"

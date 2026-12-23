@@ -129,7 +129,8 @@ class FakeRecognizer : VoiceModels {
         }
     }
 
-    private fun told(event: RsVoiceEvent) {
+    /** What the user did, after the talk was told of it; [install] has the session tell it. */
+    fun told(event: RsVoiceEvent) {
         when (event) {
             is RsVoiceEvent.UserStop -> stoppedAt(event.now)
             // the talk goes on only for what its models' load held up

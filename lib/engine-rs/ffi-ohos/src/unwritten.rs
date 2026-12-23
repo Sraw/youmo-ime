@@ -22,6 +22,9 @@ pub(crate) struct Unwritten {
     late: Option<Late>,
     /// How much of the text judged by a deletion before the write left, where more stood before that.
     left: Option<usize>,
+    /// The read [Editing::check_asks] asked for is to come; when it gave nothing, the field having told nothing since.
+    asked: bool,
+    unread: Option<i64>,
 }
 
 /// A write that waits was thrown at: a field that then cannot be read is held up, rather than one not to judge.
@@ -70,10 +73,12 @@ impl Unwritten {
         self.threw = None;
         self.late = None;
         self.left = None;
+        self.unread = None;
     }
 
     pub(super) fn told(&mut self) {
         self.heard = true;
+        self.unread = None;
     }
 
     pub(super) fn moved(&mut self) {
@@ -105,13 +110,21 @@ impl Editing {
     }
 
     /// Whether the text before the cursor is to be read before the next write ([check_read](Self::check_read)).
-    pub fn check_asks(&self) -> bool {
-        self.session.commits.asks(self.session.selection.latest().start)
+    /// Not again for a while where that gave nothing and the field tells no cursor: each may block till a busy page's
+    /// timeout, but one that drops what it is given never tells.
+    pub fn check_asks(&mut self) -> bool {
+        let now = (self.session.clock)();
+        let unread = self.unwritten.unread.is_some_and(|at| now - at <= HELD_UP_MS);
+        self.unwritten.asked = !unread && self.session.commits.asks(self.session.selection.latest().start);
+        self.unwritten.asked
     }
 
     pub fn check_read(&mut self, before: Option<&str>) {
         if !self.session.commits.is_waiting() {
             self.unwritten.left = None;
+        }
+        if std::mem::take(&mut self.unwritten.asked) {
+            self.unwritten.unread = before.is_none().then(|| (self.session.clock)());
         }
         self.session.editor.read = before.map(units);
     }
@@ -387,6 +400,39 @@ mod tests {
             let text = self.text.clone();
             self.e.write_kept(Some(&text)).iter().map(|w| w.text.as_str()).collect()
         }
+    }
+
+    #[test]
+    fn a_field_that_gives_no_text_is_read_again_only_once_it_tells_its_cursor_or_after_a_while() {
+        let mut b = Box_::new("ab");
+        let mut reads = 0;
+        let mut writes = |b: &mut Box_| {
+            for _ in 0..4 {
+                if b.e.check_asks() {
+                    reads += 1;
+                }
+                b.e.check_read(None);
+                assert_eq!(b.e.write("你").len(), 1);
+            }
+            reads
+        };
+        assert_eq!(writes(&mut b), 1);
+        b.text.push('你');
+        b.tells();
+        assert_eq!(writes(&mut b), 2);
+        b.e.start();
+        b.e.place(3);
+        assert_eq!(writes(&mut b), 3);
+        assert_eq!((b.e.kept(), b.e.wait_left()), (None, -1));
+        // busy for a moment, then dropping what it is given without a word
+        b.t.set(HELD_UP_MS + 1);
+        b.deaf("好");
+        b.judge();
+        assert_eq!(b.e.kept().as_deref(), Some("好"));
+        // a write that is not asked about says nothing of the field
+        let mut b = Box_::new("ab");
+        b.e.check_read(None);
+        assert!(b.e.check_asks());
     }
 
     // @Uat("LC-36")

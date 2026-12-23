@@ -16,6 +16,7 @@ import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { VoiceLost } from './VoiceLost';
+import { VoiceWait } from './VoiceWait';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
@@ -82,8 +83,7 @@ class VoiceInput {
   private endedBy: TalkEnd = '停下';
   private typedAt: number = 0;
   private lost: VoiceLost = new VoiceLost();
-  // the talk's field is one whose text is offered to no other
-  private privately: boolean = false;
+  private wait: VoiceWait = new VoiceWait();
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -174,6 +174,7 @@ class VoiceInput {
     this.voice?.press(cancelled ? 'dropped' : 'lift');
     if (!(this.voice?.talking() ?? false)) {
       this.stopping('取消');
+      this.wait.over();
       this.ended('');
       return;
     }
@@ -201,11 +202,23 @@ class VoiceInput {
   fieldChanged(same: boolean, owns: boolean, started: boolean): void {
     if (this.voice?.talking()) {
       this.voice.field(same, Typing.inPassword(), owns);
-      // another field of the same window starts with no inputStop of the last
-      if (started && !same) {
-        this.inputEnded();
+      const now = this.wait.told(same, started, () => {
+        this.staysIn();
+        this.leave(true);
+      });
+      if (now === 'back') {
+        this.lost.untyped('', Typing.voiceRest);
+      } else if (now === 'left') {
+        // another field of the same window starts with no inputStop of the last
+        this.leave(false);
       }
     }
+  }
+
+  // no other field started: the preview comes off this very one, and all of it is to be offered
+  private staysIn(): void {
+    Typing.voiceCommit('');
+    this.lost.stays(Typing.privateField());
   }
 
   talking(): boolean {
@@ -233,16 +246,24 @@ class VoiceInput {
     }
   }
 
-  /** The field about to go: what shows typed into it before it is let go, as Android's `leave()`; the run's commit
-   *  waited for a while, else the preview as it stands. */
+  /** The field is told to have ended. */
   inputEnded(): void {
+    if (this.wait.over()) {
+      this.staysIn();
+    }
+    this.leave(false);
+  }
+
+  // the talk's field about to go: what shows typed into it before it is let go, as Android's `leave()`; the run's commit
+  // waited for a while, else the preview as it stands. [stays]: it is the talk alone that goes, the field on under it
+  private leave(stays: boolean): void {
     const voice = this.voice;
     if (voice === undefined || !voice.talking()) {
       return;
     }
     this.stopping('停下');
     let dropped = false;
-    this.lost.leave();
+    this.lost.leave(stays);
     for (const t of voice.leave(Typing.voiceEngine())) {
       if (t.kind === 'dropped') {
         dropped = true;
@@ -377,7 +398,6 @@ class VoiceInput {
     if (Typing.composing()) {
       Typing.commitFirst();
     }
-    this.privately = Typing.privateField();
     const hooks: VoiceHooks = {
       field: '',
       restarted: (same: boolean, owns: boolean, started: boolean) => this.fieldChanged(same, owns, started),
@@ -388,7 +408,7 @@ class VoiceInput {
     this.beganAt = Date.now();
     this.stoppedAt = 0;
     this.typedAt = 0;
-    this.lost.began();
+    this.lost.began(Typing.privateField());
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -560,6 +580,10 @@ class VoiceInput {
   // field left is kept for the next
   private ended(said: string): void {
     this.closeMicrophone();
+    if (this.wait.over()) {
+      this.staysIn();
+      this.lost.leave(true);
+    }
     VOICE_SHOWN.on = false;
     VOICE_SHOWN.hold = false;
     // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
@@ -575,15 +599,11 @@ class VoiceInput {
 
   // the field took none of it: what was said offered to the next, [said] where there is nothing to offer
   private lose(said: string): void {
-    const text = this.lost.text;
-    this.lost.text = '';
-    if (text.length === 0) {
+    const pieces = this.lost.offered();
+    if (pieces.length === 0) {
       Typing.tellAtNext(said);
-    } else if (!this.privately) {
-      Typing.offerAtNext(text);
     } else {
-      // a number, a date: which field it was is said, its text not
-      Typing.tellAtNext(said);
+      Typing.offerPieces(pieces);
     }
     if (!this.lost.leaving && Typing.shown.showing) {
       Typing.sayNext();
@@ -610,7 +630,7 @@ class VoiceInput {
 
   // [text] of the talk's to type, and whether the field took it
   private took(text: string, taken: boolean): void {
-    if (this.lost.took(text, taken, Typing.voiceRest)) {
+    if (this.lost.took(text, taken, Typing.voiceRest, Typing.voiceAside())) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
     }
   }

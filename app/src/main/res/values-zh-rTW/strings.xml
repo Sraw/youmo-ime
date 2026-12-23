@@ -588,8 +588,8 @@
     <string name="toolbar_zone_right">放右邊</string>
     <string name="toolbar_open_empty">拖一個進來</string>
     <string name="toolbar_fixed">固定在這裡</string>
-    <string name="toolbar_on_bar_landscape">橫屏在列上</string>
-    <string name="toolbar_on_bar_landscape_said">橫屏在列上</string>
+    <string name="toolbar_on_bar_landscape">橫向在列上</string>
+    <string name="toolbar_on_bar_landscape_said">橫向時在列上</string>
     <string name="toolbar_place_left">左邊</string>
     <string name="toolbar_place_right">右邊</string>
     <string name="toolbar_place_open">展開後顯示</string>
@@ -1175,6 +1175,7 @@
     <string name="picker_ordinals">序號</string>
     <string name="picker_shapes">圖形</string>
     <string name="picker_fullwidth">全形</string>
+    <string name="picker_pinyin">拼音</string>
     <string name="picker_smileys">笑臉</string>
     <string name="picker_people">人物</string>
     <string name="picker_nature">動物與自然</string>
@@ -1369,7 +1370,7 @@
     <string name="learning_not_saving">學到的詞現在沒在儲存：只記在記憶體裡，輸入法被系統停止或手機重新啟動後就會遺失。清出一些儲存空間後會照常儲存；還不行就重新啟動手機。</string>
     <string name="user_lists_unkept">自訂短語或常用詞的改動沒能儲存：只記在記憶體裡，輸入法被系統停止或手機重新啟動後就會遺失（以前存下的不受影響）。清出一些儲存空間後，下次在鍵盤上再改同一樣（短語或常用詞）時會連這次的一起儲存；還不行就重新啟動手機，重新啟動後仍然出現，請附上 開發人員 → 即時紀錄檔 匯出的紀錄檔回報問題。</string>
     <string name="keyboard_style_portrait">直向鍵盤樣式</string>
-    <string name="landscape_under_cutout">橫屏時鋪到瀏海下面</string>
+    <string name="landscape_under_cutout">橫向時鋪到瀏海下面</string>
     <string name="landscape_under_cutout_summary">帶瀏海或挖孔的手機橫過來時，按鍵鋪到瀏海那一邊的螢幕邊上；關著時按鍵讓開瀏海，那一條用鍵盤背景填上</string>
     <string name="keyboard_style_landscape">橫向鍵盤樣式</string>
     <string name="keyboard_style_normal">普通</string>
@@ -1400,6 +1401,8 @@
     <string name="code_row_embedded">嵌在鍵盤裡</string>
     <string name="code_row_in_field">輸入框裡（實驗性）</string>
     <string name="code_row_in_field_note">拼音帶著底線直接出現在輸入框裡，選了字才換成字。這時應用能看到你正在打的拼音：搜尋框會按拼音搜，按了應用的傳送鍵送出去的就是拼音。轉螢幕、點另一個輸入框、切到別的應用時，拼音可能留在原來的框裡變成普通文字（比如「ni hao」「你hao」），要自己刪掉，輸入法不會替你刪。密碼、數字、終端一類的框，和會改寫你打的字的應用，拼音仍顯示在鍵盤上方。</string>
+    <string name="toolbar_fills_code_row">工具列佔滿編碼行</string>
+    <string name="toolbar_fills_code_row_summary">不打字時，工具列用上編碼行空著的地方，圖示上下置中</string>
     <string name="commit_kept">沒寫進去：%1$s，點一下輸入框</string>
     <string name="left_unwritten">剛才沒上屏的：%1$s</string>
     <string name="left_unwritten_insert">放到這裡</string>

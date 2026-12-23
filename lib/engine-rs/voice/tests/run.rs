@@ -14,7 +14,7 @@ use youmo_voice::end::{Field, Mode};
 use youmo_voice::fun::config::FunConfig;
 use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
 use youmo_voice::fun::timing::{CalibrationState, Tier};
-use youmo_voice::jtext::Text;
+use youmo_voice::jtext::{Text, lossy};
 use youmo_voice::live::VoiceLive;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
 use youmo_voice::quiet::Sensitivity;
@@ -921,7 +921,7 @@ fn marks_as_spaces_on_the_enhanced_voice_too() {
     let now = x.now;
     x.push(VoiceEvent::UserStop { now });
     x.till_over();
-    let typed = youmo_voice::jtext::lossy(&x.committed().concat());
+    let typed = lossy(&x.committed().concat());
     assert!(typed.starts_with("你好 世界"), "{typed:?}");
     assert!(!typed.contains(['，', '。']) && !typed.ends_with(' '), "{typed:?}");
 }
@@ -1006,6 +1006,137 @@ fn what_went_reaches_past_the_block_that_closes_only_while_more_is_unclosed() {
     went(&mut one, "我到了吗");
     assert_eq!("", text(one.closed(&t("我到了"), false, none)));
     assert_eq!("吗", text(one.heard(&t("吗"), none)));
+}
+
+// the block's own recognition writes it another way than the live text did: it went all the same, and what went after it
+#[test]
+fn what_went_is_not_heard_again_however_the_closed_block_writes_it() {
+    let text = |h: Option<youmo_voice::live::Heard>| String::from_utf16_lossy(&h.unwrap().text);
+    let none = &mut NoTags;
+    for (sent, blocks, rest) in [
+        ("我到了。你在哪里", &["我到啦。"][..], "你在哪里"),
+        ("我到了。你在哪里", &["我到了，"], "你在哪里"),
+        ("我到了。你在哪里", &["我到"], "你在哪里"),
+        ("我到了\u{2063}你在哪里", &["我到啦。"], "你在哪里"),
+        ("今天天气很好，我们一起去公园玩吧然后吃饭", &["今天天气真好。"], "我们一起去公园玩吧然后吃饭"),
+        ("今天天气很好，我们去公园玩吧。然后吃饭", &["今天天气真好。", "我们去公园完吧，"], "然后吃饭"),
+    ] {
+        // live, before the block closes, and once it has
+        for closed in [false, true] {
+            let mut live = VoiceLive::new(None);
+            live.heard(&t(sent), none).unwrap();
+            let mark = live.mark();
+            live.restart(1, Some(&mark));
+            if !closed {
+                assert_eq!("", text(live.heard(&t(blocks[0]), none)), "{sent}: {blocks:?} live");
+                continue;
+            }
+            for block in blocks {
+                assert_eq!("", text(live.closed_in_part(&t(block), false, none)), "{sent}: {block}");
+            }
+            assert_eq!("", text(live.heard(&t(rest), none)), "{sent}: {blocks:?}");
+            assert_eq!("快来", text(live.closed(&t(&format!("{rest}快来")), false, none)), "{sent}: {blocks:?}");
+        }
+        // closed before the restart came: the same
+        let mut live = VoiceLive::new(None);
+        live.heard(&t(sent), none).unwrap();
+        let mark = live.mark();
+        for block in blocks {
+            live.closed_in_part(&t(block), false, none).unwrap();
+        }
+        live.heard(&t(rest), none).unwrap();
+        live.restart(1, Some(&mark));
+        assert_eq!("", text(live.heard(&t(rest), none)), "{sent}: {blocks:?} told late");
+        assert_eq!("快来", text(live.heard(&t(&format!("{rest}快来")), none)), "{sent}: {blocks:?} told late");
+    }
+    // another's words, though as short
+    let mut live = VoiceLive::new(None);
+    live.heard(&t("我到了你在哪里"), none).unwrap();
+    let mark = live.mark();
+    live.restart(1, Some(&mark));
+    assert_eq!("快来吧", text(live.closed_in_part(&t("快来吧"), false, none)));
+}
+
+// recognized as the app took the text, its Show still to be done: it neither went with that text nor counts as typed
+// @Uat("VO-29")
+#[test]
+fn what_had_not_shown_as_the_app_took_the_text_is_typed_after_it() {
+    let endpoint = |s: &str| VoiceEvent::Endpoint {
+        result: SegmentResult { text: t(s), first_time: Some(0.1) },
+        heard: Heard { nbest: vec![t(s)], scores: vec![0.0], text: t(s) },
+    };
+    for as_it_goes in [false, true] {
+        for how in [Taken::Left, Taken::Gone] {
+            // the unseen Shows: more of the segment, its close, or that and the next one's start
+            for (unseen, rest) in [
+                (vec![VoiceEvent::Partial(t("今天天气不错"))], "不错"),
+                (vec![VoiceEvent::Partial(t("今天天气不")), VoiceEvent::Partial(t("今天天气不错"))], "不错"),
+                (vec![endpoint("今天天气不错。")], "不错。"),
+                (vec![endpoint("今天天气不错。"), VoiceEvent::Partial(t("走吧"))], "不错。走吧"),
+            ] {
+                let mut x = executor(Field::Other);
+                x.run = run_as(Field::Other, false, true, as_it_goes);
+                x.push(loaded(Engine::Base));
+                x.talk(20);
+                x.push(VoiceEvent::Partial(t("今天天气")));
+                let count = unseen.len();
+                for e in unseen {
+                    x.push(e);
+                }
+                let taken = x.log.len();
+                x.push(VoiceEvent::TakenUnseen { how, unseen: count });
+                let shown: Vec<Text> = x.log[taken..]
+                    .iter()
+                    .filter_map(|o| match o {
+                        VoiceOp::Compose { typed, composing } => Some([&typed[..], composing].concat()),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(vec![t(rest)], shown, "{how:?} {as_it_goes}");
+                x.push(VoiceEvent::Leaving);
+                let typed: Vec<Text> = x.log[taken..]
+                    .iter()
+                    .filter_map(|o| match o {
+                        VoiceOp::Compose { typed, .. } | VoiceOp::Commit(typed) => Some(typed.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                assert_eq!(
+                    rest.trim_end_matches('。'),
+                    lossy(&typed.concat()).trim_end_matches('。'),
+                    "{how:?} {as_it_goes}"
+                );
+            }
+        }
+    }
+}
+
+// the polish not answered yet as the field goes: of what had not shown, or of what was heard after it before that
+// @Uat("VO-29")
+#[test]
+fn what_had_not_shown_is_what_leaving_types_before_the_polish_answers() {
+    for asked_before in [false, true] {
+        for (how, unseen, rest) in [(Taken::Left, 1, "不错"), (Taken::Gone, 1, "不错"), (Taken::Gone, 0, "")] {
+            let tags = common::tags(&common::golden());
+            let mut x = executor(Field::Other);
+            x.tagger = Some(Fake { ops: tags.ops.len(), afters: tags.afters.len() });
+            x.push(loaded_with(Engine::Base, true));
+            x.talk(20);
+            x.push(VoiceEvent::Partial(t("今天天气")));
+            x.push(VoiceEvent::Partial(t("今天天气不错")));
+            x.tagger_silent = true;
+            if asked_before {
+                x.push(VoiceEvent::Partial(t("今天天气不错我们")));
+            }
+            let asked = matches!(x.log.last(), Some(VoiceOp::RunTagger(_)));
+            assert_eq!(asked_before, asked, "{how:?}");
+            x.push(VoiceEvent::TakenUnseen { how, unseen });
+            let asks = matches!(x.log.last(), Some(VoiceOp::RunTagger(_)));
+            assert_eq!(asked_before || unseen > 0, asks, "{how:?}");
+            let left = lossy(&x.run.leaving_text().unwrap_or_default());
+            assert_eq!(rest, left.trim_end_matches('。'), "{how:?} asked before: {asked_before}");
+        }
+    }
 }
 
 // input restarted with no cursor told leaves the text in the field: what the polish makes of it later is not typed over it

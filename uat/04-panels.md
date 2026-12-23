@@ -13,17 +13,19 @@
 - **操作**：点「数字」框；再点「电话」框。
 - **预期**：两次弹出的都是数字键盘，不是字母键盘。
 - **JVM**：`PanelUatTest.numberAndPhoneFieldsOpenTheNumberPad`（数字框、电话框都直接是数字键盘）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testEveryKindOfNumberField。
 
 ### PAN-03 [P1] 数字键盘的 符 打开符号面板
 - **前提**：B0，点 **123**。
 - **操作**：点底排第一格的 **符**。
 - **预期**：打开符号面板。
 - **JVM**：`PanelUatTest.numberPadSymbolsKeyOpensThePanel`（数字键盘点 符 打开符号面板）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testTheSymbolsBottomRow。
 
 ### PAN-04 [P0] 符号面板：点符号打出并回到键盘
 - **前提**：B0。
 - **操作**：点 **符**；左边点"中文"分类；点「《」。
-- **预期**：符号面板左边是分类：常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
+- **预期**：符号面板左边是分类：常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角、拼音（用过符号以后，最上面多一个"最近"）；点「《」后框里是「《》」（成对，见 PAN-30），面板关掉回到字母键盘。
 - **JVM**：`PanelUatTest.symbolPanelTypesAndCloses`（分类顺序、「《」上屏并回到键盘、用过后多「最近」；图）；设备上不跑。
 
 ### PAN-29 [P1] 符号面板打开时的分类；英文一栏
@@ -31,10 +33,11 @@
 - **操作**：点 **符**，看左边哪个分类亮着；在「常用」里点「？」。再点 **符**；点「箭头」，点「→」；再点 **符**。最后点「英文」，看格子。
 - **预期**：第一次打开亮的是「常用」；用过「？」后再打开亮的是「最近」（第一个是「？」）；点过「箭头」以后再打开就是「箭头」（记住上次看的）。再强行停止输入法（或重启手机）后点 **符**，仍是「箭头」。「英文」里没有 1–0 十个数字，第二行开头是英文的 `,` `.`。
 - **JVM**：`PanelUatTest.thePanelOpensOnTheRecentlyUsedTillACategoryIsPicked`（三次打开亮的分类）、`PickerDataTest.theEnglishTabHasNoDigitsButTheEnglishCommaAndFullStop`（英文一栏没有数字、有 `,` `.`）、`PanelUatTest.theCategoryPickedIsKeptForTheNextStart`（点过的分类重新建键盘后还在；只是重新打开不算点过；记着的分类已没有时照没点过处理）、`PickerDataTest.everySymbolCategoryIsFoundAgainByItsId`（每个分类按自己的 id 记、按 id 找回原处）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testTheCategoryTheSymbolsOpenOn。
 
 ### PAN-30 [P0] 符号面板里点的括号成对，⌫ 一起删
-- **前提**：B0（**按键 → 括号成对** 开着，默认）。
-- **操作**：点 **符**，点"中文"分类，点「《」；看框和光标；再点 ⌫。换"括号"分类，逐个点 〖 〘 ❨ ❲ ❴ ⟨ « ‹ ❛ ❝ 「 （ 【，每点一个后点 ⌫。
+- **前提**：B0（**通用输入 → 括号和引号成对输入，光标停在中间** 开着，默认）。
+- **操作**：点 **符**，点"中文"分类，点「《」；看框和光标；再点 ⌫。换"括号"分类，逐个点 〖 〘 ❨ ❲ ❴ « ‹ ❛ ❝ 「 （ 【，每点一个后点 ⌫。
 - **预期**：点「《」后框里是「《》」，光标在两个中间；⌫ 把两个一起删掉，框空了。其余每个左括号、左引号也一样：成对出现、光标在中间、⌫ 一起删（和键盘上打的括号一样，KB-26）。
 - **JVM**：`PanelUatTest.aBracketFromThePanelGoesInPairedAndBackspaceTakesBoth`（「《|》」、⌫ 后空）；设备上点「中文」第一页的「（」，看「（）」、⌫ 后空（`uat.py run`）。
 
@@ -43,6 +46,7 @@
 - **操作**：点 **符** →"中文"→「「」；再点 **符** →"中文"→「」」。
 - **预期**：第一次后框里「「」」光标在中间；第二次不再多一个「」」，光标跳到「」」后面，框里仍是「「」」。
 - **JVM**：`PanelUatTest.theClosingOneFromThePanelStepsOverTheOnePutIn`；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testThePanelsBrackets。
 
 ### PAN-32 [P1] 电话号码框里括号不成对
 - **前提**：B0，测试页的「电话」框（数字键盘）。
@@ -51,10 +55,11 @@
 - **JVM**：`PanelUatTest.inAPhoneNumbersFieldThePadsBracketsAreAlone`；设备上不跑。
 
 ### PAN-33 [P1] 括号成对关掉、密码框里，面板的括号不成对
-- **前提**：B0-设置，**按键 → 括号成对** 关掉；另在测试页的「密码」框做一次（括号成对开着）。
+- **前提**：B0-设置，**通用输入 → 括号和引号成对输入，光标停在中间** 关掉；另在测试页的「密码」框做一次（这个开关开着）。
 - **操作**：点 **符** →"中文"→「《」。
 - **预期**：两种情况框里都只有「《」，没有补上「》」。
 - **JVM**：`PanelUatTest.offOrInAPasswordThePanelsBracketIsAlone`；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testThePanelsBrackets。
 
 ### PAN-34 [P1] 网址框里面板的 ( 和键上打的 ) 跨过
 - **前提**：B0，测试页的「网址」框；全键盘 p 的长按里加上 `)`（**按键 → 按键字符和快捷键**）。
@@ -80,6 +85,7 @@
 - **操作**：点 **12/34**；再打开符号面板，点 **返回**。
 - **预期**：12/34 打开数字键盘；返回回到字母键盘。
 - **JVM**：`PanelUatTest.panelsNumbersKeyAndBack`（12/34 打开数字键盘、返回回到字母）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testTheSymbolsBottomRow。
 
 ### PAN-09 [P0] 表情面板：分类和打出表情
 - **前提**：B0。
@@ -98,6 +104,7 @@
 - **操作**：点面板下面的 **返回**。
 - **预期**：回到字母键盘。
 - **JVM**：`PanelUatTest.emojiPanelBackToLetters`（表情面板 返回 回字母）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testBackFromTheEmoji。
 
 ### PAN-12 [P1] 表情面板按拼音搜表情
 - **前提**：B0，打开表情面板。
@@ -110,6 +117,7 @@
 - **操作**：点 123；按住空格往左滑一段再松开；点 1。
 - **预期**：光标往前移、不打出空格，1 打在光标挪到的地方，不在末尾。（关掉 **滑动空格移动光标** 后光标不动，由 ST-18 管。）
 - **JVM**：`PanelUatTest.numberPadSpaceSlidesTheCursor`（数字键盘空格左滑只发出 ←、不打空格，再点 1 发出 1；光标挪多远由引擎把 ← 交给框）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testSpaceSlidOnTheNumberPad。
 
 ### PAN-15 [P1] 本应用输入框里选的表情不进"最近使用"
 - **前提**：B0-设置。
@@ -122,6 +130,7 @@
 - **操作**：点这个框；滑左边一列。
 - **预期**：直接是数字键盘，和普通框点 123 的一样（0.7.1 起）：左边一列从上到下是 `+ - * / % , : ( ) #`（有 - / :），9 右边是 `=`、0 右边是 `.`，没有空着的格子。
 - **JVM**：`FieldPadUatTest.phoneDateAndTimeFieldsGetTheFullPad`（日期、时间、日期时间框的键和 123 的一样，左列是数字键盘那一类，每个键都能点，没有空着的格子）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testEveryKindOfNumberField。
 
 ### PAN-17 [P0] 电话框是完整的数字键盘，有 + * #
 - **前提**：B0。
@@ -140,18 +149,21 @@
 - **操作**：点「小数」框、「整数」框、「数字」框，各看一眼键盘。
 - **预期**：三个框都是完整的数字键盘，「.」和左列的「-」都在（框声明的类型常和它实际收的不一致，比如记账应用的金额框说是小数却收负号，所以不按类型去掉键；框不收的键由框自己滤掉）。
 - **JVM**：`FieldPadUatTest.everyNumberFieldGetsTheFullPadItsMinusSent`（只说是数字、小数、带负号、两样都要的框都是完整的数字键盘，点左列的 - 发出 -）；设备上不跑。
+- **iOS**：FlowsUatHarnessTests.testEveryKindOfNumberField。
 
 ### PAN-35 [P1] 说是小数却收负号的框能打 -，带负号的框也能
 - **前提**：B0；装了输入测试台（uat/TESTBED.md）。
 - **操作**：点测试页「小数（inputmode=decimal）」框（声明小数、什么都收，同记账应用的金额框），点 - 5；再到输入测试台 **普通 EditText 输入类型** 页点「带符号数字」框，点 - 3。
 - **预期**：两个框都是完整的数字键盘（左边一列 + - * / 往下还有别的，9 右边 =，0 右边 .）；小数框里是「-5」，带符号数字框里是「-3」。
 - **JVM**：`FieldPadUatTest.everyNumberFieldGetsTheFullPadItsMinusSent`（各种数字框都是完整的数字键盘，点 - 发出 -）；设备上照跑：真的应用框收没收到 -。
+- **iOS**：FlowsUatHarnessTests.testEveryKindOfNumberField。
 
 ### PAN-20 [P0] 离开数字框回到原来的键盘
 - **前提**：B0。
 - **操作**：点「普通文本」框；点「电话」框；点回「普通文本」框。再点「电话」框，点 返回 再点 123；点「普通文本」框点 123。
 - **预期**：回到普通文本框是原来的字母键盘；电话框里 返回 后再点 123 回到数字键盘（有 =）；普通文本框的 123 也是这块数字键盘（有 =）。
 - **JVM**：`FieldPadUatTest.leavingANumberFieldGoesBackToTheLetters`（离开数字框回到字母；框里的 123 回到数字键盘，普通框的 123 是同一块）；设备上不跑。
+- **iOS**：用数字标点框代替电话框（电话框由系统换成它自己的键盘）：KeysUatHarnessTests.testANumberFieldAndBack。
 
 ### PAN-21 [P1] 按住面板里的符号，有气泡
 - **前提**：B0。
@@ -177,6 +189,7 @@
 - **操作**：点「表情」，看底排句号键的键面，点它；点「:-)」进颜文字，看底排逗号键，点它。切到英文标点（工具栏 **⋯** 或 Ctrl+.）后再各点一次。
 - **预期**：中文标点时键面是「。」「，」，框里打出「。」「，」；英文标点时键面是「.」「,」，打出「.」「,」。按下时没有气泡，不进最近使用。
 - **JVM**：`SmallBoardsSceneGesturesTest.thePickersFullStopShowsWhatItTypes`、`thePickersFullStopTypesNothingBeforeTheMarksAreKnown`（`:app:testDebugUnitTest`）。（仅 JVM）首次启动、标点还不知道时点它不打字，第一次轻震一下；设备上抓不到这个时刻。
+- **iOS**：BoardsUatHarnessTests.testThePanelsMarkFollowsThePunctuation。
 
 ### PAN-25 [P1] 面板里的 ⌫ 空格 ⏎ 有槽、有标记
 - **前提**：B0，**上滑**、**下滑** 都开，默认的槽。
@@ -213,6 +226,7 @@
 - **操作**：打 `ni`，点 **123**；点左列的 `+`。再清空，两手交替快打 `12+34`（一手点数字，另一手点左列）。
 - **预期**：打字中左列仍是符号；点 `+` 先上屏第一个候选，再打出半角 `+`（和 0.6.2 数字键盘上的 `+` 键一样）。快打时一个字都不丢，框里是「12+34」。两根手指同时按在左列上，什么也不打；一根手指正拖着左列时另一根碰到它，拖动照常。
 - **JVM**：`NumberColumnTest.aPlusIsThePadsKey`、`.aFingerOnTheColumnAndOneOnAKeyEachType`、`.twoFingersOnTheColumnTypeNothing`、`.aSecondFingerOnTheColumnLeavesItsDragGoingOn`；设备上照跑（两手快打）。
+- **iOS**：FlowsUatHarnessTests.testDigitsAndTheColumnFromTwoHands。
 
 ### PAN-38 [P1] 横屏、单手、悬浮下左列对齐它的位置
 - **前提**：B0。
@@ -281,6 +295,7 @@
   - （只在 JVM 上查）自己的数字键盘布局里 返回 右上角已有角标（比如上滑的快捷图标）时，小锁画在左上角；两个上角都有角标时锁画在左上角，那个角标不画。
 - **JVM**：`StickyNumbersUatTest.theLockKeepsThroughHidingAndLetterFields`（长按返回锁上、不回字母）、`.held返回IsSaidAndShown`、`CustomPanelTest.aNumberLayoutsOwnLockKeyStillLocks`（自己布局里单独的锁键：点了锁上，图标换成锁上的，读「解锁」）；keyboard-scene `NumberPadsTest.locked返回WearsALockInItsCorner`（锁着时返回在 `:locked` 状态，右上角一把小锁，字不挪）、`.theAppsLookTintsTheLockTheAccent`（默认主题小锁是强调色）、`.theLockTakesTheTopCornerLeftFree`（右上角有角标时锁在左上角，两角都有时盖掉左上角那个；这三条不在 `uat.py jvm` 的结果里）；设备上跑。
 - **iOS**：`StickyPadHarnessTests`：第 1、2、3、5、6 步，经过密码框以后，从数字键盘打开符号面板点一个再回来、同一网页里换到邮箱框、切输入法、布局自带的锁键、收起键盘以后再换 App；第 7–10 步手工（iPhone 不告诉键盘是哪个 App：离开过 App 以后，用过的那个框还锁着，点到别的框解开）。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `BoardsHarness.theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（第 1–3、5–7 步：锁上、收起再点框、邮箱框、解锁、换应用）。转屏、回桌面、最近任务、通知栏和小锁的样子没有测试，手工看。
 
 ### PAN-43 [P1] 锁着时：符号面板返回仍锁着，表情面板返回解开，终端框是字母
 - **前提**：B0；testbed `form` 页、`behavior` 页（页下面的 `terminal` 框，TYPE_NULL）。
@@ -315,9 +330,16 @@
 - **前提**：B0，拼音，中文标点。
 - **操作**：「普通文本」框点 **符** →「网址」，看格子；点 `www.`；打 baidu，按回车上屏字母；再点 **符**，点 `.com`；⌫ 一下。再点 **符**，点锁，点「最近」，点 `www.`。工具栏 ⋯ 里 **半角** 点成 **全角**，再点一次 `www.`、`/`。
 - **预期**：「网址」在「英文」下面；第一屏是 `www. https:// http://`、`.com .cn .com.cn .net`、`.org .edu.cn .gov.cn .io`，`https://`、`@163.com`、`@gmail.com`、`@outlook.com` 占两格，每一项都整个看得见、没有缩小（360 dp 宽、悬浮、单手、横屏也看一遍）。点 `www.` 整段上屏、半角、后面没有空格，回到字母键盘；再点 **符** 还在「网址」；打完是 `www.baidu.com`，⌫ 只删掉 `m`。「最近」里是整段的 `.com`、`www.`，点了也是整段上屏。开着全角时打出来的仍是半角的 `www.`、`/`。
-- **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
+- **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十一个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
 - **鸿蒙**：`entry/src/test` 的 AddressPieces（内容、两格的几项、最近和分类的记住）；格子在设备上看。
+
+### PAN-110 [P1] 符号面板的拼音一栏
+- **前提**：B0，拼音，中文标点。
+- **操作**：「普通文本」框点 **符** →「拼音」（左边最下面，要往上滑），看格子；点 `ǎ`；再点 **符**，看打开在哪一类；点锁，点 `ǖ`、`ń`；⌫ 一下；点「最近」。
+- **预期**：一行四个，是同一个元音的四声：`ā á ǎ à`、`ō ó ǒ ò`、`ē é ě è`、`ī í ǐ ì`、`ū ú ǔ ù`、`ǖ ǘ ǚ ǜ`，最后是 `ü ê ḿ ń`、`ň ǹ`，都认得清、没有方框。点一个打一个，⌫ 整个删掉，框里剩 `ǎǖ`；再点 **符** 还打开在「拼音」；「最近」里有这几个。
+- **JVM**：`PickerDataTest.thePinyinTabHasAVowelsFourTonesToARow`、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（只查内容）；字形、滑到这一类和点按在设备上手工看。
+- **iOS**、**鸿蒙**：手工照做。
 
 ### PAN-71 [P1] 鸿蒙：候选、按钮、符号、表情、条目按下时也振动、出按键音
 - **前提**：B0，鸿蒙真机（模拟器不振）；**声音与振动** 里 **按键时振动**、**按键音** 都选 **启用**。
@@ -327,6 +349,16 @@
 
 ### PAN-70 [P1] 鸿蒙：点 123 打开的数字键盘跨框留着，长按返回锁住
 - **前提**：B0，鸿蒙；一个有几个普通框、一个数字框、一个邮箱框的页（备忘录、浏览器表单都行）。
-- **操作**：1. 普通框里点 123，换到另一个普通框、数字框、再回普通框；换到邮箱框，再回普通框。2. 点 123，长按 **返回**；收起键盘，点别的普通框、邮箱框、再点普通框；点 **符**，从符号面板返回；换到别的 App 的框。3. 锁着时再长按 **返回**；锁着时点一下 **返回**。
-- **预期**：1. 普通框、数字框里一直是数字键盘；邮箱框是字母，之后的普通框也是字母。2. 长按时震一下、不回字母，**返回** 角上出现小锁；收起再弹出、换普通框都是数字键盘带小锁，邮箱框是字母，之后的普通框又是数字键盘；从符号返回是数字键盘，还锁着；别的 App 里解开，是字母。3. 再长按小锁消失、键盘不变；点一下回到字母、锁解开。读屏把长按念成「锁定」「解锁」。
+- **操作**：1. 普通框里点 123，换到另一个普通框、数字框、再回普通框；换到邮箱框，再回普通框。2. 点 123，长按 **返回**；收起键盘，点别的普通框、邮箱框、再点普通框；点 **符**，从符号面板返回；换到别的 App 的框。3. 锁着时再长按 **返回**；锁着时点一下 **返回**。4. 在 **按键字符和快捷键** 里把 ⌫ 的上滑设成 **表情**、下滑设成 **符号面板**；点 123，点 **符**，在 ⌫ 上上滑打开表情面板，再在 ⌫ 上下滑打开符号面板，点 **返回**。
+- **预期**：1. 普通框、数字框里一直是数字键盘；邮箱框是字母，之后的普通框也是字母。2. 长按时震一下、不回字母，**返回** 角上出现小锁；收起再弹出、换普通框都是数字键盘带小锁，邮箱框是字母，之后的普通框又是数字键盘；从符号返回是数字键盘，还锁着；别的 App 里解开，是字母。3. 再长按小锁消失、键盘不变；点一下回到字母、锁解开。读屏把长按念成「锁定」「解锁」。4. 回到数字键盘，不是字母。
 - **自动**：`harness/Boards.test.ets` 的 `theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（`harmony/tools/harness.sh`）；规则见 Rust `sticky_door::tests`。
+
+### PAN-90 [P0] 鸿蒙：符号面板的分类、点符号打出并回到键盘，括号成对、⌫ 一起删
+- **前提**：鸿蒙，B0。
+- **操作**：点 **符**，看左边的分类，往下滑到底；点「中文」分类，点「《」；点 ⌫；再点 **符** 看左边；「括号」分类里逐个点 ❨ （ ❲ ❴ 「 【，每点一个后点 ⌫。
+- **预期**：分类依次是常用、中文、英文、网址、括号、箭头、数学、序号、图形、全角、拼音；点「《」后框里是「《》」，面板关掉回到字母；一下 ⌫ 两个都没了；用过以后最上面多一个「最近」；括号都这样。
+
+### PAN-91 [P0] 鸿蒙：数字键盘左列先露出 + - * /，按 →| 换框还是数字键盘，左列回到开头
+- **前提**：鸿蒙，B0；输入测试台「回车键」页。
+- **操作**：点 `ime_next`、**123**，看左列；往下滑，点 `%`、`(`；删光；左列滑下去，按 →| 到 `ime_previous` 看左列。
+- **预期**：一开始是 + - * /，往下有 % , : ( ) #；框里是 `%()`；换到下一个框还是数字键盘，左列回到 + - * /。

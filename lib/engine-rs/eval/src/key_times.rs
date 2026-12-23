@@ -65,13 +65,15 @@ struct Times {
     after_word: Vec<i64>,
     /// 笔画's first 分词 after a commit, which takes in what the commit changed of the user's words.
     split: Vec<i64>,
+    /// A 分词 after two characters' strokes or more, which leaves what was listed first.
+    later_split: Vec<i64>,
 }
 
 struct Timed<'w> {
     k: Keyboard,
     w: &'w World,
     after: After,
-    split_before: bool,
+    splits: usize,
     times: Times,
 }
 
@@ -91,8 +93,9 @@ impl Timed<'_> {
             After::Commit => self.times.after_commit.push(took),
             After::NewWord => self.times.after_word.push(took),
         }
-        if c == StrokeKeys::SPLIT && !std::mem::replace(&mut self.split_before, true) {
-            self.times.split.push(took);
+        if c == StrokeKeys::SPLIT {
+            if self.splits == 0 { &mut self.times.split } else { &mut self.times.later_split }.push(took);
+            self.splits += 1;
         }
         self.went(&s);
         s
@@ -101,7 +104,9 @@ impl Timed<'_> {
     // after a key or a pick: what it did, and what the app then reads
     fn went(&mut self, s: &Snapshot) {
         self.after = if s.commit.is_empty() { After::Key } else { After::Commit };
-        self.split_before &= s.commit.is_empty();
+        if !s.commit.is_empty() {
+            self.splits = 0;
+        }
         self.rest();
     }
 
@@ -115,6 +120,7 @@ impl Timed<'_> {
 
     fn drop_code(&mut self) {
         self.k.drop_code();
+        self.splits = 0;
         self.after = After::Key;
     }
 
@@ -192,7 +198,7 @@ impl Timed<'_> {
 
 /// [samples] typed on [method], a word new to the user made [new] times on the way.
 fn typed(w: &World, method: &Method, k: Keyboard, samples: &[Sample], fresh: &[(Text, String)], new: usize) -> Times {
-    let mut t = Timed { k, w, after: After::Key, split_before: false, times: Times::default() };
+    let mut t = Timed { k, w, after: After::Key, splits: 0, times: Times::default() };
     let mut dice = Dice::new(1);
     let mut fresh = fresh.iter();
     let every = (samples.len() / new.max(1)).max(1);
@@ -241,6 +247,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let (tables, levels) = (typist::tables(o, "wubi")?, typist::tiers(o, "low")?);
     let own = o.list("own", "0,5000,50000", |_: &usize| true)?;
     let new = o.count("new-words", 50)?;
+    let imported = o.count("imported", 0)?;
     let seed = o.count("seed", 1)? as i64;
     let samples = sets::parse(&read(&operands[1])?)?;
     let samples = &samples[..samples.len().min(o.count("limit", 500)?)];
@@ -248,8 +255,9 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let files = Files::read(&operands[0], &levels)?;
     let world = World::new(&files)?.with_strokes()?;
     let most = own.iter().copied().max().unwrap_or(0);
-    let words = world.made_up(most + new * 20, seed);
-    ensure!(words.len() > most, "only {} words to be made of this data", words.len());
+    let words = world.made_up(imported + most + new * 20, seed);
+    ensure!(words.len() > imported + most, "only {} words to be made of this data", words.len());
+    let (imports, words) = words.split_at(imported);
     let (words, fresh) = words.split_at(most);
     let mut methods = Vec::new();
     for t in tables {
@@ -263,6 +271,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         for method in &methods {
             for &n in &own {
                 let mut k = method.keyboard(&world, level);
+                k.import(imports);
                 k.own(&words[..n]);
                 let t = typed(&world, method, k, samples, fresh, new);
                 let of = [
@@ -270,6 +279,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
                     ("the first after a commit", t.after_commit),
                     ("the first after a new word", t.after_word),
                     ("the first 分词 after a commit", t.split),
+                    ("a 分词 after two characters or more", t.later_split),
                     ("a pick", t.picks),
                 ];
                 for (what, mut each) in of.into_iter().filter(|t| !t.1.is_empty()) {

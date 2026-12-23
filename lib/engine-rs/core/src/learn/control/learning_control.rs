@@ -191,13 +191,17 @@ impl LearningControl {
             return TakenBack::Gone;
         }
         if !act.records.is_empty() {
-            let opposites: Vec<Option<Opposite>> = act.records.iter().map(|(r, _)| opposite(r)).collect();
+            // latest first: a pin that took another's place is off before that one is back
+            let opposites: Option<Vec<LearnRecord>> = act.records.iter().rev().map(|(r, _)| opposite(r)).collect();
             // an act the disk took nothing of is dropped, no opposite left unwritten to keep the next one from being so
             let unwritten = act.records.iter().all(|(_, kept)| !kept) && log.unwritten() == act.records.len();
-            if !(log.on_disk() && unwritten) && opposites.iter().all(Option::is_some) {
-                for o in opposites.into_iter().rev().flatten() {
-                    o(&mut log);
-                }
+            // nor of one taken in part: refused too, they would leave that part in the file unsaid
+            let in_part = act.records.iter().any(|(_, kept)| *kept) && act.records.iter().any(|(_, kept)| !kept);
+            if let Some(mut opposites) = opposites.filter(|_| !(log.on_disk() && unwritten || in_part)) {
+                log.events(|minute, day| {
+                    opposites.iter_mut().for_each(|r| stamp(r, minute, day));
+                    opposites
+                });
             } else {
                 // what the file holds of the act; with no file open, all of it
                 let on_disk = log.on_disk();
@@ -372,24 +376,26 @@ impl LearningControl {
     }
 }
 
-type Opposite = Box<dyn FnOnce(&mut LearnLog)>;
+// [r]'s opposite, stamped as it; None if it has none
+fn opposite(r: &LearnRecord) -> Option<LearnRecord> {
+    let mut r = r.clone();
+    match &mut r {
+        LearnRecord::Pin { on, .. }
+        | LearnRecord::Demote { on, .. }
+        | LearnRecord::NoPredict { on, .. }
+        | LearnRecord::TableBlock { on, .. } => *on = !*on,
+        _ => return None,
+    }
+    Some(r)
+}
 
-// what writes [r]'s opposite; None if none
-fn opposite(r: &LearnRecord) -> Option<Opposite> {
-    match r.clone() {
-        LearnRecord::Pin { code, text, reading, on, .. } => {
-            Some(Box::new(move |log: &mut LearnLog| log.pin(&code, &text, &reading, !on)))
+fn stamp(r: &mut LearnRecord, now: i32, today: i32) {
+    match r {
+        LearnRecord::Pin { minute, day, .. } | LearnRecord::Demote { minute, day, .. } => {
+            (*minute, *day) = (now, today)
         }
-        LearnRecord::Demote { code, text, reading, on, .. } => {
-            Some(Box::new(move |log: &mut LearnLog| log.demote(&code, &text, &reading, !on)))
-        }
-        LearnRecord::NoPredict { prev, text, on, .. } => {
-            Some(Box::new(move |log: &mut LearnLog| log.no_predict(&prev, &text, !on)))
-        }
-        LearnRecord::TableBlock { im, code, text, on, .. } => Some(Box::new(move |log: &mut LearnLog| {
-            log.event(|minute, _| LearnRecord::TableBlock { minute, im, code, text, on: !on });
-        })),
-        _ => None,
+        LearnRecord::NoPredict { minute, .. } | LearnRecord::TableBlock { minute, .. } => *minute = now,
+        _ => unreachable!("no opposite"),
     }
 }
 

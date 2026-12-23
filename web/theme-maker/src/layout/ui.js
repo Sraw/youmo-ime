@@ -815,15 +815,15 @@
   // a key put into a full row: the row narrowed to fit, a step of its own, rather than an error to mend
   function fitAfter(row) {
     let xml = xmlNow();
-    for (let n = 0; n < 3; n++) {
-      const r = LM.check(E, xml, env, themeOf(env.theme), measurer ? measurer.m : null, FORMAT.version);
-      const wide = LE.located(xml, r.problems).find((x) => x.kind === 'wide' && x.row === row && x.over);
-      if (!wide) break;
+    const tooWide = () => LE.located(xml, LM.check(E, xml, env, themeOf(env.theme), measurer ? measurer.m : null, FORMAT.version).problems).find((x) => x.kind === 'wide' && x.row === row && x.over);
+    let wide = tooWide();
+    for (let n = 0; n < 3 && wide; n++) {
       xml = LE.fitRow(xml, row, wide.over);
+      wide = tooWide();
     }
     if (xml === xmlNow()) return;
     set(xml);
-    toast('这一行已压窄，可以撤销');
+    toast(wide ? '这一行压窄了还是放不下，可以撤销' : '这一行已压窄，可以撤销');
   }
 
   function palette(p) {
@@ -1117,7 +1117,7 @@
           h('label', { className: 'inline' }, '右边留空', field(ra['end-indent'], (v) => edit(LE.setRow(xmlNow(), r.index, { 'end-indent': v === '0' ? null : v })), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: '0', 'aria-label': '右边留空' })),
           h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: ra.split === 'halves', 'aria-label': '分体时分成左右两半', onchange: (e) => edit(LE.setRow(xmlNow(), r.index, { split: e.target.checked ? 'halves' : null })) }), '分体时分成左右两半（要 9 或 10 个键）'),
           ...moves,
-          button('复制这一行', () => { edit(LE.duplicateRow(xmlNow(), r.index, source), null); toast('复制了一行，在它下面'); }),
+          button('复制这一行', () => { edit(LE.duplicateRow(xmlNow(), r.index, source), null); toast('复制了一行，在它下面' + (r.cells.some(LE.spans) ? '（跨行的键没有复制）' : '')); }),
           button('删除', () => edit(LE.removePart(xmlNow(), i), null)),
           ra.when ? h('p', { className: 'when' }, '这一行只在这时出现：' + LM.whenWords(ra.when, (LM.info(xmlNow()) || {}).family)) : null,
           hiddenOf(r));
@@ -1386,12 +1386,10 @@
   let told = false; // the way into the phone, shown by itself after a visit's first save alone
   function showPhone(text) {
     $('saved-text').textContent = text;
-    const ua = navigator.userAgent;
-    const here = /OpenHarmony|HarmonyOS/.test(ua) ? 'harmony' : /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) ? 'iphone' : 'computer';
+    const here = M.deviceOf(navigator.userAgent, navigator.maxTouchPoints);
     for (const d of $('saved-panel').querySelectorAll('details')) d.open = d.id === 'saved-' + here;
     $('saved-panel').showModal();
   }
-
 
   function showNew() {
     $('new-panel').showModal();

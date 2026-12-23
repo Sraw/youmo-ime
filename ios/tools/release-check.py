@@ -104,8 +104,9 @@ def verifies(key, message, signature):
     return times(s, BASE) == add(r, times(h, a))
 
 
-def check_pack(pack, test_pack):
-    """Signed with the release key, of the version this build makes, whole, and without what iOS has none of."""
+def check_pack(pack, test_pack, handwriting=False):
+    """Signed with the release key, of the version this build makes, whole, and without what iOS has none of; [handwriting]:
+    the pack Android and HarmonyOS take (harmony/tools/pack-check.py)."""
     with zipfile.ZipFile(pack) as z:
         names = z.namelist()
         if names[:2] != ["manifest.json", "manifest.sig"]:
@@ -120,7 +121,8 @@ def check_pack(pack, test_pack):
         need(manifest["pack"] == "text", "the pack is no text pack")
         wanted = re.search(r"^text\.version=(\d+)$", (REPO / "app/packs.properties").read_text(), re.M)[1]
         need(str(manifest["version"]) == wanted, f"the pack is v{manifest['version']}, not packs.properties' v{wanted}")
-        need("engine/pinyin.data" in names and not any(n.startswith("handwriting/") for n in names), "the pack is not iOS's")
+        need("engine/pinyin.data" in names and any(n.startswith("handwriting/") for n in names) == handwriting,
+             "the pack is iOS's, without handwriting" if handwriting else "the pack is not iOS's")
         need(names[2:] == [f["path"] for f in manifest["files"]], "the pack's files are not those its manifest lists")
         for f in manifest["files"]:
             if f["path"] in names:

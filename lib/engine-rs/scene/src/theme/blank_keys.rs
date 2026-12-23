@@ -19,7 +19,7 @@ pub const RULE: i32 = 5;
 const FORMS: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 const MAX_SCENE_SETS: usize = 512;
 // scene sets a board is asked in × state sets × the selectors each is asked of: refused past it too
-const MAX_WORK: usize = 1_000_000;
+const MAX_WORK: u64 = 1_000_000;
 const DECIDING: usize = 3;
 const KEYBOARD: &str = "keyboard=";
 
@@ -148,7 +148,8 @@ pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
         }
     }
     let selectors = theme.styles.iter().flat_map(|s| &s.selectors).filter(|s| s.widget == "key").count();
-    if asked.len() * state_sets.len() * selectors > MAX_WORK * boards.len() {
+    // 64 bits: the theme maker's wasm has usize of 32, where the product wraps
+    if asked.len() as u64 * state_sets.len() as u64 * selectors as u64 > MAX_WORK * boards.len() as u64 {
         return vec![Blank::too_many()];
     }
     let cascades = Cascades::new(theme.clone());

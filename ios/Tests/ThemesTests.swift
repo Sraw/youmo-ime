@@ -304,6 +304,7 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(cards.filter { $0.id == ids[0] }.count, 1, "\(cards.map(\.id))")
     }
 
+    // @Uat("ST-101")
     func testASkinOfAnotherAppIsImported() throws {
         let skin = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "uat-skin", withExtension: "bds"))
         let themes = Themes(home: dir.path)

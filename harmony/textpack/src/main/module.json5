@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "textpack",
+    "type": "shared",
+    "deviceTypes": ["phone", "tablet"],
+    // in the same install as the entry, which reads the pack where this lies (common/SystemPacks.ets)
+    "deliveryWithInstall": true
+  }
+}

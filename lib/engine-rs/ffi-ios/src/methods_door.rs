@@ -41,39 +41,59 @@ impl InputMethods {
     }
 
     pub fn set_listed(&self, list: Vec<String>) {
-        lock(&self.inner).set_listed(list);
+        calm(
+            || {},
+            || {
+                lock(&self.inner).set_listed(list);
+            },
+        )
     }
 
     pub fn set_available(&self, available: Vec<String>) {
-        lock(&self.inner).set_available(available);
+        calm(
+            || {},
+            || {
+                lock(&self.inner).set_available(available);
+            },
+        )
     }
 
     /// False with no other to go to.
     pub fn switch_next(&self) -> bool {
-        lock(&self.inner).switch_next()
+        calm(|| false, || lock(&self.inner).switch_next())
     }
 
     pub fn choose(&self, name: String) {
-        lock(&self.inner).choose(&name);
+        calm(
+            || {},
+            || {
+                lock(&self.inner).choose(&name);
+            },
+        )
     }
 
     /// 🌐 at `now_ms`, `quick` the setting: after a pause back to the one used before. False with no other to go to.
     pub fn switch_quick(&self, now_ms: i64, quick: bool) -> bool {
-        lock(&self.inner).switch_quick(now_ms, quick)
+        calm(|| false, || lock(&self.inner).switch_quick(now_ms, quick))
     }
 
     /// Where 🌐 would go now, for 选输入法's finger.
     pub fn quick_target(&self, now_ms: i64, quick: bool) -> Option<String> {
-        lock(&self.inner).quick_target(now_ms, quick)
+        calm(|| None, || lock(&self.inner).quick_target(now_ms, quick))
     }
 
     /// The one in use before the current, to keep across restarts.
     pub fn previous(&self) -> Option<String> {
-        lock(&self.inner).previous()
+        calm(|| None, || lock(&self.inner).previous())
     }
 
     pub fn restore_previous(&self, previous: Option<String>) {
-        lock(&self.inner).restore_previous(previous);
+        calm(
+            || {},
+            || {
+                lock(&self.inner).restore_previous(previous);
+            },
+        )
     }
 }
 
@@ -164,7 +184,12 @@ impl Keyboard {
     }
 
     pub fn set_word_hints(&self, on: bool) {
-        self.typist().set_word_hints(on);
+        calm(
+            || {},
+            || {
+                self.typist().set_word_hints(on);
+            },
+        )
     }
 
     /// Nil for an input method that is no table.
@@ -205,24 +230,24 @@ impl Keyboard {
 /// 笔画's screen key by its layout's name, as a key; nil for none.
 #[uniffi::export]
 pub fn stroke_key(name: String) -> Option<String> {
-    typist::stroke_key(&name).map(String::from)
+    calm(|| None, || typist::stroke_key(&name).map(String::from))
 }
 
 #[uniffi::export]
 pub fn is_table(im: String) -> bool {
-    im::is_table(&im)
+    calm(|| false, || im::is_table(&im))
 }
 
 /// Whether the input method reads a glide, asked before the engine is open.
 #[uniffi::export]
 pub fn method_glides(im: String) -> bool {
-    im::glides(&im)
+    calm(|| false, || im::glides(&im))
 }
 
 /// Whether strokes drawn keep some of what it offers (笔画筛选).
 #[uniffi::export]
 pub fn method_filters(im: String) -> bool {
-    im::filters_by_strokes(&im)
+    calm(|| false, || im::filters_by_strokes(&im))
 }
 
 /// The letters' board of an input method, and what its scene asks.
@@ -244,34 +269,39 @@ pub struct Letters {
 /// (`ChosenLayouts::letters`), the full one where it names none; [composing]: something is typed.
 #[uniffi::export]
 pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Letters {
-    let scheme = scheme_name(&scheme);
-    let layout =
-        layout_named(&shown).unwrap_or_else(|| im_keyboards::shown(&im, &Chosen::default(), scheme, false).layout);
-    let board = match layout {
-        Layout::PinyinNine => "Nine".to_string(),
-        Layout::Shuangpin17 => "Luan17".to_string(),
-        Layout::Stroke => "Stroke".to_string(),
-        Layout::Text => "Text".to_string(),
-        other => format!("{other:?}"),
-    };
-    let semicolon = semicolon_key(&im, scheme);
-    let table = im::is_table(&im);
-    // TextBoardState.input: no other 双拼 is one to the keys
-    let ime = match im.as_str() {
-        _ if semicolon => "shuangpin",
-        _ if table => "table",
-        im::STROKE => "stroke",
-        im::ENGLISH => "english",
-        _ => "pinyin",
-    };
-    let told = table || matches!(layout, Layout::PinyinNine | Layout::Stroke | Layout::EnglishNine);
-    Letters {
-        board,
-        ime: ime.into(),
-        semicolon,
-        composing: if told { composing } else { shift_separates(&im, &im, composing) },
-        row_syllables: code_row::holds_syllables(layout),
-    }
+    calm(
+        || Letters { board: "Text".into(), ime: "pinyin".into(), semicolon: false, composing, row_syllables: false },
+        || {
+            let scheme = scheme_name(&scheme);
+            let layout = layout_named(&shown)
+                .unwrap_or_else(|| im_keyboards::shown(&im, &Chosen::default(), scheme, false).layout);
+            let board = match layout {
+                Layout::PinyinNine => "Nine".to_string(),
+                Layout::Shuangpin17 => "Luan17".to_string(),
+                Layout::Stroke => "Stroke".to_string(),
+                Layout::Text => "Text".to_string(),
+                other => format!("{other:?}"),
+            };
+            let semicolon = semicolon_key(&im, scheme);
+            let table = im::is_table(&im);
+            // TextBoardState.input: no other 双拼 is one to the keys
+            let ime = match im.as_str() {
+                _ if semicolon => "shuangpin",
+                _ if table => "table",
+                im::STROKE => "stroke",
+                im::ENGLISH => "english",
+                _ => "pinyin",
+            };
+            let told = table || matches!(layout, Layout::PinyinNine | Layout::Stroke | Layout::EnglishNine);
+            Letters {
+                board,
+                ime: ime.into(),
+                semicolon,
+                composing: if told { composing } else { shift_separates(&im, &im, composing) },
+                row_syllables: code_row::holds_syllables(layout),
+            }
+        },
+    )
 }
 
 /// Whether [key] goes into a URL's or an email's field as it is (`pending_input::types_as_is`: a digit would pick, `_`
@@ -295,8 +325,13 @@ const EXTRA_KEYS: [(&str, &str); 2] = [(";", "semicolon"), ("*", "star")];
 /// do not type, or whose corner its roots hide ([labelled]); nil for none.
 #[uniffi::export]
 pub fn table_extra(keys: String, corners: Vec<String>, labelled: bool) -> Option<String> {
-    let wanted = |k: &&(&str, &str)| keys.contains(k.0) && (labelled || !corners.iter().any(|c| c == k.0));
-    EXTRA_KEYS.iter().find(wanted).map(|k| k.1.to_string())
+    calm(
+        || None,
+        || {
+            let wanted = |k: &&(&str, &str)| keys.contains(k.0) && (labelled || !corners.iter().any(|c| c == k.0));
+            EXTRA_KEYS.iter().find(wanted).map(|k| k.1.to_string())
+        },
+    )
 }
 
 /// The field's `autocapitalizationType`.
@@ -312,44 +347,54 @@ pub enum Capitals {
 /// password, a URL, an email), else what the field [asked], sentences where it asked none.
 #[uniffi::export]
 pub fn field_capitals(code: bool, asked: Capitals) -> Capitals {
-    let asked = match asked {
-        Capitals::Never => None,
-        Capitals::Words => Some(CapsMode::Words),
-        Capitals::Sentences => Some(CapsMode::Sentences),
-        Capitals::All => Some(CapsMode::Characters),
-    };
-    match english_field::caps_mode(code, asked) {
-        None => Capitals::Never,
-        Some(CapsMode::Words) => Capitals::Words,
-        Some(CapsMode::Sentences) => Capitals::Sentences,
-        Some(CapsMode::Characters) => Capitals::All,
-    }
+    calm(
+        || Capitals::Never,
+        || {
+            let asked = match asked {
+                Capitals::Never => None,
+                Capitals::Words => Some(CapsMode::Words),
+                Capitals::Sentences => Some(CapsMode::Sentences),
+                Capitals::All => Some(CapsMode::Characters),
+            };
+            match english_field::caps_mode(code, asked) {
+                None => Capitals::Never,
+                Some(CapsMode::Words) => Capitals::Words,
+                Some(CapsMode::Sentences) => Capitals::Sentences,
+                Some(CapsMode::Characters) => Capitals::All,
+            }
+        },
+    )
 }
 
 /// Android's TextUtils.getCapsMode: whether the next letter after [before] is to be a capital.
 #[uniffi::export]
 pub fn caps_wanted(mode: Capitals, before: String) -> bool {
-    match mode {
-        Capitals::Never => return false,
-        Capitals::All => return true,
-        _ => {}
-    }
-    let opened = before.trim_end_matches(|c| "\"'([{“‘（【「『《".contains(c));
-    let text = opened.trim_end_matches([' ', '\t']);
-    if text.is_empty() || text.ends_with('\n') {
-        return true;
-    }
-    let spaced = text.len() < opened.len();
-    if mode == Capitals::Words || !spaced {
-        return spaced;
-    }
-    let text = text.trim_end_matches(|c| "\"')]}”’）】」』》".contains(c));
-    match text.chars().next_back() {
-        Some('?' | '!') => true,
-        // an abbreviation's word has another period in it
-        Some('.') => !text[..text.len() - 1].trim_end_matches(char::is_alphabetic).ends_with('.'),
-        _ => false,
-    }
+    calm(
+        || false,
+        || {
+            match mode {
+                Capitals::Never => return false,
+                Capitals::All => return true,
+                _ => {}
+            }
+            let opened = before.trim_end_matches(|c| "\"'([{“‘（【「『《".contains(c));
+            let text = opened.trim_end_matches([' ', '\t']);
+            if text.is_empty() || text.ends_with('\n') {
+                return true;
+            }
+            let spaced = text.len() < opened.len();
+            if mode == Capitals::Words || !spaced {
+                return spaced;
+            }
+            let text = text.trim_end_matches(|c| "\"')]}”’）】」』》".contains(c));
+            match text.chars().next_back() {
+                Some('?' | '!') => true,
+                // an abbreviation's word has another period in it
+                Some('.') => !text[..text.len() - 1].trim_end_matches(char::is_alphabetic).ends_with('.'),
+                _ => false,
+            }
+        },
+    )
 }
 
 /// Shift at a sentence's start ([AutoCaps]), by the scene's names for it.
@@ -366,22 +411,33 @@ impl SentenceShift {
     }
 
     pub fn next(&self, shift: String, wants: bool) -> String {
-        let now = match shift.as_str() {
-            "once" => Caps::Once,
-            "lock" => Caps::Lock,
-            _ => Caps::None,
-        };
-        match lock(&self.caps).next(now, wants) {
-            Caps::None => "none",
-            Caps::Once => "once",
-            Caps::Lock => "lock",
-        }
-        .into()
+        let was = shift.clone();
+        calm(
+            || was,
+            || {
+                let now = match shift.as_str() {
+                    "once" => Caps::Once,
+                    "lock" => Caps::Lock,
+                    _ => Caps::None,
+                };
+                match lock(&self.caps).next(now, wants) {
+                    Caps::None => "none",
+                    Caps::Once => "once",
+                    Caps::Lock => "lock",
+                }
+                .into()
+            },
+        )
     }
 
     /// A letter used it up, or the user pressed it.
     pub fn changed(&self) {
-        lock(&self.caps).changed();
+        calm(
+            || {},
+            || {
+                lock(&self.caps).changed();
+            },
+        )
     }
 }
 

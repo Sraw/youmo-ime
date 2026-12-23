@@ -364,6 +364,17 @@ fn unkept_learning_is_told_once() {
     on_a_full_disk("unkept_learning_is_told_once", &p, &user);
 }
 
+#[test]
+fn an_act_the_disk_refused_is_told_by_what_became_of_it() {
+    for (taken_back, words, why) in [
+        (RsLearningResult::Done { undo: 0 }, "没存下：腾出空间，再试一次", "as before the act"),
+        (RsLearningResult::Failed, "没全存下：键盘重启后可能只做成一半，请腾出空间", "a part of it on the disk"),
+        (RsLearningResult::Unavailable, "没存下：键盘重启后就没了，请腾出空间", "done here, on no disk"),
+    ] {
+        assert_eq!(crate::menu::refused_words(&taken_back), words, "{why}");
+    }
+}
+
 // @Uat("WD-84")
 #[test]
 fn what_a_menu_does_that_the_record_refuses_is_taken_back() {

@@ -19,6 +19,7 @@
 - **操作**：看 l 右边；点 x，点 l 右边的 `;` 键（打字状态下作韵母 ing），看候选；删光，点 `;`；删光，点 n i，再点 `;`。
 - **预期**：微软方案时 l 右边多一个 `;` 键；点它被当作韵母，候选里有「性」「星」等读 xing 的字，不打出分号。删光后在空框点 `;`，框里是全角「；」；点 n i 再点 `;`，第一候选（「你」这类）先上屏，后面跟「；」（`;` 不能作韵母的地方就是标点键，见 docs/pinyin.md「双拼」）。有 `;` 键时 A 和 L 与同排别的键一样宽，字在键中间（截图看）。（分体时的情形见 LS-29。）
 - **JVM**：`GroupedKeyboardUatTest.microsoftsSemicolonKeyBesideL`（微软方案 l 右边有 ; 键，A、L、; 和 S 一样宽，点它送 ;，金图 shuangpin_microsoft）、`HostCasesUatTest.microsoftsSemicolonIsAFinal`（uatTest：x; 出性、星，空框「；」，ni; 先上第一候选再「；」）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testMicrosoftsSemicolon。
 
 ### SP-04 [P1] [共用] 零声母音节
 - **前提**：B0-双拼（自然码）。
@@ -210,18 +211,21 @@
 - **操作**：看底排；一直点 🌐 直到英文，看键盘和底排；再一直点 🌐 直到回到双拼。
 - **预期**：18 键底排没有中/英；英文是全键盘，底排也没有中/英；回到双拼时又是 18 键。
 - **JVM**：`GroupedKeyboardUatTest.theGlobeGoesToTheEnglishKeyboardAndBack`（18 键没有中/英，🌐 到英文全键盘、回来又是 18 键）、`GroupedKeyboardTest.theBottomRowHasNoChineseEnglishKeyAndTheLanguageSwitchFollowsItsSetting`；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testEighteenKeysAndEnglish。
 
 ### SP-21 [P1] 网址、邮箱框里的 18 键和九键双拼
 - **前提**：B0-18键。
 - **操作**：打开测试页的「网址」框，换到双拼，点 BN IO，点 **.com**；打开「邮箱」框，点 BN IO，点 **@**。再把 **键盘** 改成「九键」，在「网址」框点 6 4，看左列；点空格上屏，再点左列的 **.com**。
 - **预期**：18 键框里是字母加 `.com` / `@`。九键双拼打字时左列是音节（有 ni），上屏后左列换成地址键，点 .com 后框里是上屏的字加 `.com`。都没有私用区字符。18 键底排没有中/英，空格至少占键盘宽的 15%（`button_space` 节点的宽度除以 `keyboard_view` 的宽度）。
 - **JVM**：`GroupedKeyboard18Test.theSpaceIsAtLeast15PercentOfTheRowInEveryField`、`GroupedKeyboardUatTest.theEighteenAndNineKeysInAnAddressField`、`KeyboardHalvesUatTest.inAnAddressFieldShuangpinsGroupedKeysGoInAsLettersOrTheWordTyped`（18 键网址/邮箱框无中/英、BN IO 发两个键、.com/@ 原样进框；九键双拼打字时左列有 ni 无 .com，上屏后有 .com、点了框里是字加 .com，无私用区字符（键盘半边）；引擎把 18 键读成字母、九键双拼 ni 上屏汉字（引擎半边））；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testShuangpinsBoardsInAnAddress。
 
 ### SP-22 [P1] 九键双拼的 1 键
 - **前提**：B0-九键双拼。
 - **操作**：点 6 4，点 1，点 4 3，看编码行；清空；什么都没打时点 1。
 - **预期**：打字时 1 分开两个音节，编码行里有 `'`；没打字时 1 打出标点（框里多了一个标点符号）。
 - **JVM**：`ShuangpinUatTest.onTheNineKeysOneSeparatesTheSyllablesWhileTyping`（打字时编码行有 '）、`ShuangpinKeysUatTest.theNineKeysOneIsPunctuationWithNothingTypedTheSeparatorWhileTyping`（没打字时 1 上屏「，」，打字时送分隔符）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testShuangpinsNineKeysOne。
 
 ### SP-23 [P1] [共用] 微软 18 键长按 L; 选 ;，点声母定下声母
 - **前提**：B0-18键，**方案** 改成"微软"。
@@ -252,6 +256,7 @@
 - **操作**：看键盘；点 BN 键，量编码行；打 ni hao（自然码 n i h k：点 BN UI GH JK）看候选。然后把 **方案** 改成"微软"，不收起键盘，看键盘和 **输入法 → 双拼 → 键盘**；再把方案改回自然码。
 - **预期**：三行键：`QW ER TY UI OP` / `AS DF GH JK L` / `分词 ZX CV BN M ⌫`（和拼音 14 键同一套分组），编码行 32dp，右边有音节条，候选第一页有「你好」。方案一改成微软，键盘马上换成 18 键（微软的 ; 是韵母，14 键上没有；离 14 键最近的是 18 键），**键盘** 的选项里没有「14 键」，选中的是「18 键」，设置也存成 18 键；换回自然码仍是 18 键。
 - **JVM**：`ImKeyboardsUatTest.shuangpinsFourteenKeysSendTheirOwnCodesAndAreNoneUnderMicrosoft`（键面是 G14 的分组，BN 发双拼 14 键自己的码，编码行 32dp；真的换方案（EngineBridge.configure）后是 18 键、设置存成 18 键；图）、`InputMethodSettingsScreenTest.theFourteenKeysUnderMicrosoftShowAsTheEighteen`（设置页的 **键盘** 选中的是「18 键」）、`ImKeyboardsTest`（ime-core：只有微软没有 14 键，退到 18 键）；准确率见 dev/m2/i1-report.md（ime-eval `shuangpin --keys 14`）；设备上不跑。
+- **iOS**：BoardsUatHarnessTests.testShuangpinOnFourteenKeys。
 
 ### SP-27 [P0] 新装的双拼方案是小鹤，没有退掉的方案
 - **前提**：B0（刚重置，没改过双拼的设置），在 **输入法** 里添加"双拼"。
@@ -262,7 +267,7 @@
 ### SP-28 [P1] 小鹤、自然码的 18 键和九键没有分号
 - **前提**：B0-18键，**方案** 是"小鹤"（再试一次"自然码"）；然后 **键盘** 改成「九键」再看一次。
 - **操作**：看 L 那个键（九键看 5 键），长按它。
-- **预期**：18 键的键面只写 L，九键的 5 键只写 JKL、1 键角标只写 `1`，都不写 `;`；长按一行里没有 `;` 和 `:`（九键 2–9 键自己设的符号照旧）。把方案改成"微软"，不收起键盘，18 键马上变成 L;；九键 1 键角标仍是 `1`（角标是长按首选），打字时 1 键的键面变成「分词;」（这时点它打 `;`），没打字时键面照旧（5 键仍是 JKL）。
+- **预期**：18 键的键面只写 L，九键的 5 键只写 JKL、1 键角标只写 `1`，都不写 `;`；长按一行里没有 `:`（`;` 照样在，见 KB-84）（九键 2–9 键自己设的符号照旧）。把方案改成"微软"，不收起键盘，18 键马上变成 L;；九键 1 键角标仍是 `1`（角标是长按首选），打字时 1 键的键面变成「分词;」（这时点它打 `;`），没打字时键面照旧（5 键仍是 JKL）。
 - **JVM**：`ShuangpinKeysUatTest.theEighteenKeysUnderASchemeWithoutTheSemicolonShowLAlone`（小鹤键面是 L，没有 `;`）、`ShuangpinKeysUatTest.theNineKeysUnderASchemeWithoutTheSemicolonShowJklAlone`（5 键是 JKL，长按没有 `;` `:`；小鹤、自然码 1 键角标是 `1`，新画法和旧 View 都查；换成微软角标仍是 `1`，打字时键面是「分词;」）、`KeyboardWindowTest`（小鹤、自然码的 18 键和九键是没有分号的那个，微软是带分号的）、`GroupedKeyboard18Test.pinyinsEighteenKeysShowLWithoutTheSemicolon`（不带分号时长按没有 `;` `:`，码不变）；设备上不跑。
 
 ### SP-29 [P1] 双拼打的词读音和全拼一样（按词，不按双拼的键）
@@ -434,6 +439,7 @@
 - **操作**：回测试页换到双拼，看键盘。
 - **预期**：键盘是 3 行、每行 6 个键：HP Sh Zh B X MS / L D Y WZ JK NR / Ch Q G CF T ⌫，每个键上只有声母一行字（HP、Q），下面没有韵母小字，字都在键里、不出键；Q、X 的下滑角标（和别的键的字符角标）不压在键面字上，放不下时缩成图标或让字让开；没有 ⇧ 和分词键；底行和 18 键一样（符 123 ， 空格 。 🌐 ↵）。
 - **JVM**：keyboard-scene `LabelLinesTest.luan17sKeysShowOnlyTheirInitials`（每个键只有声母一行）、`LabelLinesTest.aLabelsLinesGiveWayToTheKeysMarksAsOneLabel`（矮键上的长角标不压字，乱序17 的一行和主题包里两行的都是）、app `PopupOverridesLayoutTabTest.luan17HasATabOfItsOwnKeysWhileShuangpinIsOnWithIt`（双拼开着、方案是乱序17 才有它那页，双拼没开或别的方案都没有；D 的列表是 `+ D ð U`）、ime-core `KeyShortcutPagesTest.luan17sTabIsItsOwnKeysByTheirInitials`（那页的键按声母叫：HP、Sh…）；设备上跑。
+- **iOS**：BoardsUatHarnessTests.testLuan17。
 
 ### SP-77 [P1] [共用] 乱序17 打字：一个键两个声母，零声母用 Q
 - **前提**：同 SP-76。
@@ -495,6 +501,7 @@
 - **操作**：打开 **输入法 → 双拼**，**方案** 改成"乱序17"，看有没有 **键盘** 一行；回测试页换到双拼，点工具栏 **⋯**，看有没有「键盘」；回设置把 **方案** 改回"小鹤"，看 **键盘**，回测试页看键盘。
 - **预期**：乱序17 下设置里没有 **键盘** 一行（没有从乱序17 改的导入布局时；有时见 ST-360），⋯ 里没有「键盘」，键盘是 17 键；改回小鹤后 **键盘** 一行回来，是"全键盘"，键盘是 26 键。
 - **JVM**：app `InputMethodSettingsScreenTest.noKeyboardRowUnderLuan17AndTheChosenOneBackAfter`；设备上跑。
+- **iOS**：BoardsUatHarnessTests.testLuan17。
 
 ### SP-79 [P2] [共用] 一个字母分给了别的声母，就不再当它自己
 - **前提**：无（JVM）。

@@ -320,6 +320,22 @@ test('what is wrong is said in Chinese, with where it is and one mistake once', 
   const crowded = LE.setAttrs(q, { row: bottom, index: 0 }, { width: '12' });
   const c = errors(crowded).find((p) => p.kind === 'wide');
   assert.deepEqual(errors(LE.fitRow(crowded, c.row, c.over)), []);
+  // the row's indents take room too: kept while the keys can give it, narrowed with them where they alone are too much
+  for (const indent of ['1', '5']) {
+    const inset = LE.setRow(q, 0, { indent, 'end-indent': '1', split: null });
+    const over = errors(inset).find((p) => p.kind === 'wide');
+    const fit = LE.fitRow(inset, 0, over.over);
+    assert.deepEqual(errors(fit).filter((p) => p.kind === 'wide'), [], indent);
+    assert.equal(LE.parse(fit).rows[0].a.indent, indent);
+  }
+  const none = LE.setRow(q, 0, { indent: '9', 'end-indent': '4', split: null });
+  const squeezed = LE.fitRow(none, 0, errors(none).find((p) => p.kind === 'wide').over);
+  assert.deepEqual(errors(squeezed).filter((p) => p.kind === 'wide'), []);
+  assert.ok(parseFloat(LE.parse(squeezed).rows[0].a.indent) < 9);
+  // a save refused lists what the check does: a row too wide by an error above it is not told, on any number of columns
+  const nine = fresh('nine');
+  const tall = LE.setAttrs(nine, { row: 0, index: 1 }, { rows: '9' });
+  assert.deepEqual(LM.saveCheck(E, tall, FORMAT.version, material).errors.map((p) => p.message), errors(tall).map((p) => p.message));
   // where it fails only on some screens, those are named in words
   assert.equal(LM.whereWords('360dp'), '');
   assert.equal(LM.whereWords('800dp turned split'), '800 宽的屏幕、横着、分体');
@@ -361,8 +377,23 @@ test('a row copied: as wide, its keys their own, a slot a gap', () => {
   const n = fresh('number');
   const withSlot = LE.parse(n).rows.find((r) => r.cells.some((c) => c.name === 'slot'));
   const copy = LE.parse(LE.duplicateRow(n, withSlot.index, source)).rows[withSlot.index + 1];
-  assert.equal(copy.cells.length, withSlot.cells.length);
+  // the slot of three rows takes its room in the copy already
+  assert.equal(copy.cells.length, withSlot.cells.length - 1);
   assert.ok(copy.cells.every((c) => c.name !== 'slot'));
+  const symbols = LE.parse(LE.duplicateRow(fresh('symbols'), 0, source)).rows[1].cells;
+  assert.deepEqual(symbols.map((c) => [c.name, c.a.width]), [['gap', '18'], ['gap', '82']]);
+  // what goes on into the rows below has its room in the copy already
+  for (const base of ['number', 'nine']) {
+    const xml = fresh(base);
+    const spanning = LE.parse(xml).rows.filter((r) => r.cells.some(LE.spans));
+    assert.ok(spanning.length, base);
+    for (const r of spanning) {
+      const twice = LE.duplicateRow(xml, r.index, source);
+      assert.equal(LE.parse(twice).rows[r.index + 1].cells.length, r.cells.filter((c) => !LE.spans(c)).length, base);
+      const wide = LM.check(E, twice, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error');
+      assert.deepEqual(wide, [], base + ' ' + r.index);
+    }
+  }
 });
 
 test('a merged key taken apart: the letters as they were, the board a letters board again', () => {

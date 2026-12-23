@@ -11,6 +11,7 @@ import androidx.paging.PagingSource
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.Restores
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager.Favorited
@@ -325,6 +326,7 @@ class ClipboardFavoritesTest {
         val committed = File(appContext.filesDir, ".youmo-restore/t/COMMITTED.json").apply { parentFile!!.mkdirs(); writeText("{}") }
         val again = File(appContext.noBackupFilesDir, "clipboard-to-clear")
         try {
+            Restores.noteClipboard(appContext)
             ClipboardManager.nukeTable()
             copy("公园")
             ClipboardManager.favorite(recentId("公园"))
@@ -332,12 +334,51 @@ class ClipboardFavoritesTest {
             assertTrue(File(appContext.noBackupFilesDir, "clipboard-cleared").renameTo(again))
         } finally {
             committed.parentFile!!.parentFile!!.deleteRecursively()
+            File(appContext.noBackupFilesDir, "clipboard-was").delete()
         }
         Restores.afterStart(appContext)
         val until = System.currentTimeMillis() + 10_000
         while (again.exists() && System.currentTimeMillis() < until) Thread.sleep(10)
         assertFalse(again.exists())
         assertEquals(listOf("公园"), favorites())
+    }
+
+    // an old zip's restore puts another database in the phone's place, held aside till it is done
+    @Test
+    fun whatWasCopiedAheadOfTheClockAndCameBackIsClearedAgain() = runBlocking {
+        listOf("一", "二").forEach { copy(it) }
+        ClipboardManager.favorite(recentId("一"), now = System.currentTimeMillis() + 7_200_000)
+        clockSetBack()
+        copy("三")
+        val committed = File(appContext.filesDir, ".youmo-restore/t/COMMITTED.json").apply { parentFile!!.mkdirs(); writeText("{}") }
+        val again = File(appContext.noBackupFilesDir, "clipboard-to-clear")
+        val databases = appContext.getDatabasePath("clbdb").parentFile!!
+        val aside = File(databases.parentFile, "clipboard-aside").apply { mkdirs() }
+        fun clipboard(dir: File) = dir.listFiles().orEmpty().filter { it.name.startsWith("clbdb") }
+        try {
+            Restores.noteClipboard(appContext)
+            ClipboardManager.closeDatabase()
+            clipboard(databases).forEach { assertTrue(it.renameTo(File(aside, it.name))) }
+            ClipboardManager.reopenDatabase()
+            assertEquals(emptyList<String>(), recent())
+            ClipboardManager.nukeTable()
+            ClipboardManager.closeDatabase()
+            clipboard(databases).forEach { it.delete() }
+            clipboard(aside).forEach { assertTrue(it.renameTo(File(databases, it.name))) }
+            ClipboardManager.reopenDatabase()
+            assertEquals(listOf("三", "二", "一") to listOf("一"), recent() to favorites())
+            // Restores.abandon's
+            assertTrue(File(appContext.noBackupFilesDir, "clipboard-cleared").renameTo(again))
+        } finally {
+            committed.parentFile!!.parentFile!!.deleteRecursively()
+            aside.deleteRecursively()
+            File(appContext.noBackupFilesDir, "clipboard-was").delete()
+        }
+        Restores.afterStart(appContext)
+        val until = System.currentTimeMillis() + 10_000
+        while (again.exists() && System.currentTimeMillis() < until) Thread.sleep(10)
+        assertFalse(again.exists())
+        assertEquals(emptyList<String>() to emptyList<String>(), recent() to favorites())
     }
 
     @Test
@@ -361,6 +402,7 @@ class ClipboardFavoritesTest {
     }
 
     @Test
+    @Uat("TB-401")
     fun withTheClockSetBackWhatIsCopiedOrPastedIsStillTheFirst() = runBlocking {
         listOf("一", "二", "三").forEach { copy(it) }
         clockSetBack()
@@ -385,6 +427,7 @@ class ClipboardFavoritesTest {
     }
 
     @Test
+    @Uat("TB-401")
     fun withTheClockSetBackAndTheHistoryFullACopyIsKept() = runBlocking {
         val limit = AppPrefs.getInstance().clipboard.clipboardHistoryLimit
         limit.setValue(3)
@@ -407,6 +450,21 @@ class ClipboardFavoritesTest {
         copy("三")
         ClipboardManager.undoDelete(second)
         assertEquals(listOf("三", "二", "一"), recent())
+    }
+
+    @Test
+    fun aClipThatCannotBeReadIsNotKeptAndTheNextIs() = runBlocking {
+        settle()
+        val unreadable = object : CharSequence {
+            override val length = 1
+            override fun get(index: Int) = 'x'
+            override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = this
+            override fun toString(): String = error("unreadable")
+        }
+        ClipboardManager.resetDuplicateCheck()
+        appContext.clipboardManager.setPrimaryClip(ClipData(null, arrayOf("text/plain"), ClipData.Item(unreadable)))
+        copy("公园")
+        assertEquals(listOf("公园"), recent())
     }
 
     // a listing needs no MIME type of the clip, and one app's has none

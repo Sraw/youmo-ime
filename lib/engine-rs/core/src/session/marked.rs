@@ -8,9 +8,10 @@ use super::nine_keys::NineKeys;
 use super::pinyin_read::is_one_han;
 use super::pinyin_session::{Held, Piece, PinyinSession};
 use super::pressed_keys::PressedKeys;
+use super::stood::Stood;
 use super::{Action, Cand, Snapshot};
 use crate::data::NO_WORD;
-use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, SyllableGraph, is_letter, skip_separators, syllables};
+use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, SyllableGraph, is_letter, skip_separators, syllables, tone_of};
 use crate::text::{Text, u16s};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -28,6 +29,7 @@ pub(super) struct Fixed {
 pub(super) struct Mark {
     row: Vec<Fixed>,
     now: Vec<Text>,
+    stands: Vec<Stood>,
     index: usize,
     cursor: usize,
     // a piece of what stands before it was put in, for the list to follow
@@ -61,6 +63,7 @@ pub(super) struct Before {
     pressed: PressedKeys,
     nine_keys: Option<NineKeys>,
     fixes: Vec<Fixed>,
+    stood: Vec<Stood>,
 }
 
 impl PinyinSession<'_> {
@@ -86,6 +89,8 @@ impl PinyinSession<'_> {
             return self.moved(self.input.len());
         }
         self.cursor_moved = true;
+        // the whole's: the candidates listed from here on are the syllable's
+        let stands = self.stands();
         let read = &self.last_read;
         let (preedit, places, marks) = (read.preedit.clone(), read.places.clone(), read.marks.clone());
         let (from, start) = (self.read_from(), row[index].at);
@@ -99,7 +104,7 @@ impl PinyinSession<'_> {
         let input = self.input.split_off(to);
         let pressed = self.recorder.pressed.split_off(to);
         self.cursor = to;
-        let mark = Mark { row, now, index, cursor, lead };
+        let mark = Mark { row, now, stands, index, cursor, lead };
         self.held = Some(Held { pieces: Vec::new(), input, pressed, preedit, places, marks, mark: Some(mark) });
         self.read();
         self.snapshot(Text::new(), true)
@@ -197,6 +202,7 @@ impl PinyinSession<'_> {
             pressed: self.recorder.pressed.clone(),
             nine_keys: self.nine_keys.clone(),
             fixes: self.fixes.clone(),
+            stood: self.stood.clone(),
         }
     }
 
@@ -211,6 +217,7 @@ impl PinyinSession<'_> {
     fn unchanged(&mut self, before: Before) -> Snapshot {
         self.recorder.pressed = before.pressed;
         self.nine_keys = before.nine_keys;
+        self.stood = before.stood;
         self.cursor = self.input.len();
         self.read();
         self.snapshot(Text::new(), true)
@@ -218,7 +225,7 @@ impl PinyinSession<'_> {
 
     /// The character [c] picked for the syllable listed; of a lone syllable, the pick it would be anyway.
     pub(super) fn pick_marked(&mut self, c: &Cand) -> Snapshot {
-        let mark = self.taken_apart().expect("a syllable listed");
+        let mut mark = self.taken_apart().expect("a syllable listed");
         if mark.row.len() == 1 && !mark.lead && self.fixes.is_empty() {
             self.cursor = self.input.len();
             self.read();
@@ -238,10 +245,19 @@ impl PinyinSession<'_> {
         if mark.row[mark.index].chosen.as_ref().is_some_and(|(t, _)| *t == text) {
             return self.unchanged(before);
         }
-        self.fixes = mark.row;
         let word = if c.words[0] == NO_WORD { self.p.index.find(&text) } else { c.words[0] };
-        self.fixes[mark.index].chosen = Some((text, word));
+        self.note_stood(mark.stands);
+        mark.row[mark.index].chosen = Some((text, word));
+        self.fix_row(mark.row);
         self.changed(before)
+    }
+
+    // [row], of what is read, in place of what was held there: what the pieces picked cover stays for when they are
+    // taken back
+    fn fix_row(&mut self, row: Vec<Fixed>) {
+        let from = self.read_from();
+        self.fixes.retain(|f| f.end <= from);
+        self.fixes.extend(row);
     }
 
     /// The [index]th reading offered taken for the syllable listed, in place of the one it had.
@@ -252,8 +268,14 @@ impl PinyinSession<'_> {
         if stale {
             return self.snapshot(Text::new(), true);
         }
-        let mark = self.taken_apart().expect("a syllable listed");
+        let mut mark = self.taken_apart().expect("a syllable listed");
         let before = self.as_it_is();
+        let first_taken = !self.nine_keys.as_ref().is_some_and(|n| n.any_taken());
+        self.note_stood(std::mem::take(&mut mark.stands));
+        if first_taken {
+            // for when an edit lets go of all that is held, the reading still taken
+            self.recorder.first_at_take = Some(self.all_stood());
+        }
         let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
         let was = &mark.row[mark.index];
@@ -273,7 +295,8 @@ impl PinyinSession<'_> {
                 (f.at, f.end) = (moved(f.at), moved(f.end));
             }
         }
-        self.fixes = fixes;
+        self.stood_replaced(was.at, was.end - was.at, moved(was.end) - was.at);
+        self.fix_row(fixes);
         self.changed(before)
     }
 
@@ -348,6 +371,7 @@ impl PinyinSession<'_> {
         if let Some(n) = self.nine_keys.as_mut() {
             n.edited(at, removed, added);
         }
+        self.stood_edited(at, removed, added, separates);
         self.fixes_edited(at, removed, added, separates);
     }
 
@@ -378,6 +402,7 @@ impl PinyinSession<'_> {
             self.recorder.pressed = b.pressed;
             self.nine_keys = b.nine_keys;
             self.fixes = b.fixes;
+            self.stood = b.stood;
             self.cursor = self.input.len();
             return true;
         }
@@ -401,7 +426,11 @@ impl PinyinSession<'_> {
             .as_ref()
             .filter(|_| self.cursor > 0)
             .is_some_and(|n| n.added_at(&self.input, self.cursor - 1));
-        let end = if added { self.cursor - 1 } else { self.cursor };
+        let mut end = if added { self.cursor - 1 } else { self.cursor };
+        // a tone after a character chosen shows nowhere, and stays typed
+        while end > from && tone_of(self.input[end - 1]) > 0 {
+            end -= 1;
+        }
         match self.fixes.iter_mut().find(|f| f.end == end && f.at >= from && f.chosen.is_some()) {
             Some(f) => {
                 f.chosen = None;
@@ -414,16 +443,16 @@ impl PinyinSession<'_> {
 
     /// A reading taken from the left while others are held goes with them in one order.
     pub(super) fn take_held(&mut self, index: i32, take: impl FnOnce(&mut Self) -> Option<usize>) -> Option<usize> {
-        if self.fixes.is_empty() && self.fix_log.is_empty() {
-            return take(self);
-        }
-        let before = self.as_it_is();
+        let before = (!self.fixes.is_empty() || !self.fix_log.is_empty()).then(|| self.as_it_is());
         let (at, was) = self.nine_keys.as_ref()?.offered_span(index)?;
         let length = self.input.len();
         let cursor = take(self)?;
         let put = was + self.input.len() - length;
-        self.fixes_edited(at, was, put, false);
-        self.fix_log.push(Before { then: self.input.clone(), ..before });
+        self.stood_replaced(at, was, put);
+        if let Some(before) = before {
+            self.fixes_edited(at, was, put, false);
+            self.fix_log.push(Before { then: self.input.clone(), ..before });
+        }
         Some(cursor)
     }
 

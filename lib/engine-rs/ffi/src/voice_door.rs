@@ -297,8 +297,10 @@ pub enum RsVoiceEvent {
         password: bool,
         owns_composing: bool,
     },
+    /// [unseen]: the last Shows answered before this and never done, with what composed with them.
     Taken {
         how: RsTaken,
+        unseen: i32,
     },
     Failed {
         why: RsFailure,
@@ -621,11 +623,14 @@ fn voice_event(e: RsVoiceEvent) -> VoiceEvent {
         RsVoiceEvent::FieldInfo { same_field, password, owns_composing } => {
             VoiceEvent::FieldInfo { same_field, password, owns_composing }
         }
-        RsVoiceEvent::Taken { how } => VoiceEvent::Taken(match how {
-            RsTaken::Away => Taken::Away,
-            RsTaken::Left => Taken::Left,
-            RsTaken::Gone => Taken::Gone,
-        }),
+        RsVoiceEvent::Taken { how, unseen } => VoiceEvent::TakenUnseen {
+            how: match how {
+                RsTaken::Away => Taken::Away,
+                RsTaken::Left => Taken::Left,
+                RsTaken::Gone => Taken::Gone,
+            },
+            unseen: unseen.max(0) as usize,
+        },
         RsVoiceEvent::Failed { why } => VoiceEvent::Failed(match why {
             RsFailure::NoModel => Failure::NoModel,
             RsFailure::NoMicrophone => Failure::NoMicrophone,

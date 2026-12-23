@@ -691,7 +691,7 @@ run {
             configure()
         }
         if (variant.buildType == "release") {
-            val keep = keep("keep$name", "APK") {
+            val keep = keep("keep$name", "APK without packs") {
                 platform.set("android")
                 apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
                 loader.set(variant.artifacts.getBuiltArtifactsLoader())

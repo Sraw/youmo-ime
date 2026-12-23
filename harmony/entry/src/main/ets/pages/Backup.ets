@@ -6,7 +6,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BackupPending, BackupUndoInfo } from 'libyoumo_ohos.so';
 import { Exported } from '../common/BackupTasks';
 import {
-  abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notExportedText, skippedText, undoAsk, undoSummary
+  abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notBackedUpText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
 import { saveCopy } from '../common/Files';
 import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
@@ -18,7 +18,6 @@ const IMPORT = 'backup-import';
 const UNDO = 'backup-undo';
 const ABANDON = 'backup-abandon';
 const KEPT = 'backup-kept';
-const DAMAGED = '选的那个文件可能已经不完整，别当备份用';
 
 // a builder draws again only for one object literal, not for each value given
 interface RowText {
@@ -124,9 +123,8 @@ struct Backup {
     }
   }
 
-  private async export(restores: Restores): Promise<void> {
+  private async export(restores: Restores, now: number): Promise<void> {
     const made = this.temp(BACKUP_OUT);
-    const now = Date.now();
     try {
       const done: Exported = await restores.export(made, now);
       const name = await this.save(made, `youmo_${new Date(now).toISOString().replace(/\.\d+Z$/, 'Z').replace(/:/g, '-')}.youmobackup`);
@@ -219,7 +217,8 @@ struct Backup {
     const undo = this.undo;
     const pending = this.pending;
     if (id === EXPORT) {
-      this.run((r: Restores) => this.export(r), Backup.notSaved);
+      const now = Date.now();
+      this.run((r: Restores) => this.export(r, now), (why: string) => notBackedUpText(why, now));
     } else if (id === IMPORT) {
       this.run((r: Restores) => Restores.pending === undefined ? this.pick(r) : r.recover(), failedText);
     } else if (id === UNDO && undo !== undefined) {
@@ -234,14 +233,10 @@ struct Backup {
     } else if (id === KEPT) {
       this.getUIContext().showAlertDialog({
         title: '上次恢复留下的旧文件', message: '导出成 zip，或删除？',
-        primaryButton: { value: '导出', action: () => this.run((r: Restores) => this.exportKept(r), Backup.notSaved) },
+        primaryButton: { value: '导出', action: () => this.run((r: Restores) => this.exportKept(r), notExportedText) },
         secondaryButton: { value: '删除', action: () => this.ask('删除', '删除后找不回来。继续吗？', () => this.run((r: Restores) => r.dropKept(), failedText)) }
       });
     }
-  }
-
-  private static notSaved(message: string): string {
-    return message === 'Unsaved' ? `没有备份成，再试一次\n${DAMAGED}` : notExportedText(message);
   }
 
   @Builder

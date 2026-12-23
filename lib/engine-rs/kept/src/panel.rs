@@ -197,6 +197,7 @@ pub fn page(favorites: bool) -> ClipboardPage {
 mod tests {
     use super::*;
     use crate::clips::UNLIMITED;
+    use crate::phrases::QuickPhrase;
 
     #[test]
     fn with_no_engine_pieces_are_clusters_and_a_sweep_picks_in_text_order() {
@@ -208,6 +209,32 @@ mod tests {
         assert_eq!(p.join(&[1, 0, 99]), "在我");
         assert_eq!(p.swept(&[3], 2, 0), [3, 0, 1, 2]);
         assert_eq!(p.swept(&[3, 0, 1], 0, 1), [3]);
+    }
+
+    #[test]
+    fn an_entry_deleted_from_the_open_list_goes_from_it_and_restored_is_back_in_its_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = |name: &str| dir.path().join(name);
+        let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixture.data");
+        let data = std::fs::read(fixture).unwrap();
+        let zip = youmo_pack::testing::stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)]);
+        std::fs::write(at("text.youmopack"), zip).unwrap();
+        let open = Typist::open(&at("text.youmopack"), Some(&at("user")), 0, std::time::Duration::ZERO);
+        let mut typist = open.ok().unwrap();
+        let host = at("host").to_str().unwrap().to_string();
+        let (phrases, mut given) = (Phrases::new(&host), GivenPhrases::new(&host));
+        let phrase = |content: &str| QuickPhrase { key: "a".into(), content: content.into(), ..Default::default() };
+        for (i, content) in ["第一条", "第二条", "第三条"].into_iter().enumerate() {
+            assert!(phrases.put(None, phrase(content), i as i64).unwrap());
+        }
+        let mine = |r: Reply| -> Vec<String> { r.candidates.into_iter().filter(|c| c.ends_with('条')).collect() };
+        let all = mine(given.open(&mut typist, true).unwrap());
+        assert_eq!(all.len(), 3, "{all:?}");
+        let removed = phrases.remove(phrase("第二条")).unwrap().unwrap();
+        let left: Vec<String> = all.iter().filter(|c| *c != "第二条").cloned().collect();
+        assert_eq!(mine(given.changed(&typist).unwrap()), left);
+        assert!(phrases.restore(removed).unwrap());
+        assert_eq!(mine(given.changed(&typist).unwrap()), all);
     }
 
     #[test]

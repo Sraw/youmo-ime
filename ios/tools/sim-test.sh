@@ -14,7 +14,7 @@
 #     anew each time: a sentence typed without 完全访问 (the App Group read-only, as a device has it then), which writes
 #     nothing there, and with it, which learns; unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
 #     smoke: SMOKE's UI tests, the harness's fakes held to the real proxy and what only a real host shows; full (all, the
-#     default): every test; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
+#     default): every test but testStoreScreens, the App Store's pictures; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
 #     name, a unit or harness class as a class or Class/testName (TypingHarnessTests/testFilterBar, ToolbarExtrasHarnessTests/testCursorArrows;
 #     harness: all of them), units for the unit tests in the same boot. Under this script a harness test without the pack
 #     or an engine file fails rather than skips (YOUMO_HARNESS_STRICT).
@@ -225,7 +225,7 @@ run_tests() {
       xcrun simctl io "$UDID" screenshot "$SHOTS/$step.png" >/dev/null 2>&1
       fp=$(footprint_of)
       echo "$step: $fp" | tee -a "$SHOTS/footprint.txt"
-      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|level-long-paste-HIGH|29-showings|29-showings-heavy|29-showings-heavy-dark)
+      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|level-long-paste-HIGH|level-million-words-HIGH|29-showings|29-showings-heavy|29-showings-heavy-dark)
         used=$(echo "$fp" | sed -n 's/.*dirty+swapped: *\([0-9.]*\)M.*/\1/p')
         if [ -z "$used" ] || awk -v p="$used" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
           echo "$step: ${used:-unread} MB dirty + swapped, over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"
@@ -289,7 +289,7 @@ elif [ "$TEST" != testNoFullAccess ]; then
         else only+=("-only-testing:$T/$t"); fi ;;
     esac
   done
-  [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess)
+  [ "$TEST" = all ] && only=(-only-testing:$T -skip-testing:$T/testNoFullAccess -skip-testing:$T/testStoreScreens)
   if [ ${#only[@]} -gt 0 ]; then run_tests "${only[@]}" || status=$?; fi
 fi
 # in a list too: last, after a reboot without 完全访问

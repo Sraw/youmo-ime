@@ -1251,7 +1251,8 @@ def kb137(d):
 
 def blocks(d):
     """for each candidate on the bar, left to right: whether a block is drawn behind it (首选加底色), read off the
-    screen: its left edge's middle against the room above the block (the block is inset 5 dp top and bottom)"""
+    screen: the step at its top edge (the block is inset 5 dp top and bottom), just inside its left edge; a picture
+    behind the bar shades from top to bottom too, never in a step"""
     s = d.screen()
     bar = s.find(rid="candidate_view", where="ime")
     check(bar, "没有候选栏")
@@ -1259,8 +1260,8 @@ def blocks(d):
     out = []
     for item in sorted(bar.kids, key=lambda n: n.b[0]):
         x = int(item.b[0] + 3 * px)
-        mid, above = im.getpixel((x, (item.b[1] + item.b[3]) // 2)), im.getpixel((x, item.b[1] + 2))
-        out.append(sum(abs(a - b) for a, b in zip(mid, above)) >= 12)
+        column = [im.getpixel((x, y))[:3] for y in range(item.b[1] + 2, int(item.b[1] + 16 * px))]
+        out.append(max(sum(abs(a - b) for a, b in zip(p, q)) for p, q in zip(column, column[4:])) >= 12)
     return out
 
 
@@ -1908,7 +1909,8 @@ def kb344(d):
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
 case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)
 case("KB-472", platforms="ios", needs="ios,iosunit:ExtrasHarnessTests 的 testNumbersAndPunctuation；TypingUITests 的 testWebNumberField（网页）")(lambda d: None)
-case("KB-481", platforms="ios", needs="ios,iosunit:PendingInputHarnessTests")(lambda d: None)
+case("KB-481", platforms="ios,harmony", needs="iosunit,harmonyunit,manual:PendingInputHarnessTests；BoardsHarness 的 aDigitOnThePadPicksWithAWordHalfTyped；鸿蒙其余手工")(lambda d: None)
+case("KB-488", needs="manual:导入带地球键的数字布局后点、长按地球键；鸿蒙、iPhone 的规则由 harness 断言")(lambda d: None)
 case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
 
 

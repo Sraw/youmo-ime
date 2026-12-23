@@ -160,6 +160,7 @@ final class TypingUITests: XCTestCase {
 
     /// Without a pack the keyboard is the gate; the import through the picker (every run) brings the keys to the
     /// keyboard that is up.
+    // @Uat("ST-60", "ST-62", "ST-63")
     func test1Import() {
         start(["-focusField"])
         XCTAssertEqual(packStatus, "还没有文字包")
@@ -235,6 +236,8 @@ final class TypingUITests: XCTestCase {
     func reveal(_ e: XCUIElement, up: Bool = false) {
         // not swipeUp: it starts on the keyboard, where there is one, and scrolls nothing
         for _ in 0..<12 where !(e.waitForExistence(timeout: 1) && e.isHittable) {
+            // one scrolled past is there above the screen
+            let up = e.exists ? e.frame.midY < app.frame.height * 0.15 : up
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.3 : 0.5))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.6 : 0.2)))
         }
@@ -396,6 +399,7 @@ final class TypingUITests: XCTestCase {
 
     /// A theme with a picture imported (the app says the picture is not shown), drawn by the keyboard, another chosen,
     /// deleted: the built-in one again.
+    // @Uat("ST-09")
     func testThemes() throws {
         try importTheme("picture", saying: "iPhone 键盘不显示背景图")
         step("31-themes-page")
@@ -554,6 +558,7 @@ final class TypingUITests: XCTestCase {
     }
 
     /// A held candidate's menu: pinned first, and 撤销 puts it back; a tap beside the card closes it. In the whole list too.
+    // @Uat("PY-68")
     func testCandidateMenu() {
         // 撤销 kept up longer than its 3 s: the taps to it take more on a loaded Mac
         launch(["-testUndoSeconds", "30"])
@@ -581,6 +586,7 @@ final class TypingUITests: XCTestCase {
     }
 
     /// A word blocked in the whole list leaves it at once, 撤销 brings it back, and a tap types the word it is on.
+    // @Uat("PY-68", "PY-146")
     func testExpandedBlocked() {
         // 撤销 kept up longer than its 3 s: the taps to it take more on a loaded Mac
         launch(["-testUndoSeconds", "30"])
@@ -696,6 +702,7 @@ final class TypingUITests: XCTestCase {
 
     /// The page split while 笔画筛选 draws on the keys: the mask the first time, the right scrolls, a line on the left
     /// filters by stroke.
+    // @Uat("PY-356")
     func testExpandedZones() {
         launch(options: "key_drawing=StrokeFilter")
         type("hao")
@@ -820,6 +827,7 @@ final class TypingUITests: XCTestCase {
 
     /// q held: its list (1 Q) over it, 1 under the finger typed on lifting; held and slid a key right, Q; slid down
     /// off it, nothing; swiped up, its first (1). The comma's list in the engine's marks.
+    // @Uat("KB-05", "KB-16", "KB-30")
     func testPopups() {
         launch()
         let q = app.buttons["key-q"]
@@ -848,6 +856,7 @@ final class TypingUITests: XCTestCase {
 
     /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, darker
     /// and then as before, what is typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
+    // @Uat("LC-09")
     func testAppearance() {
         launch(["-testTheme", "picture"])
         type("nihao")
@@ -963,7 +972,9 @@ final class TypingUITests: XCTestCase {
 
     /// The field typed in whole above the keyboard, once the page has scrolled.
     func fieldInSight(_ note: String, _ typed: XCUIElement? = nil) {
-        let typed = typed ?? field, top = app.buttons["bar-menu"].exists ? app.buttons["bar-menu"] : app.buttons["cand-0"]
+        let typed = typed ?? field
+        // the whole bar where it is there: the buttons in it start under the code row
+        let top = [app.otherElements["toolbar"], app.buttons["bar-menu"]].first { $0.exists } ?? app.buttons["cand-0"]
         let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in typed.frame.maxY <= top.frame.minY }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed, "\(note): the field \(typed.frame), the keyboard from \(top.frame)")
         XCTAssertTrue(typed.isHittable, note)
@@ -1297,6 +1308,7 @@ final class TypingUITests: XCTestCase {
     }
 
     /// The app's page: one added, put first, its keyboard; then the picker of 🌐 held.
+    // @Uat("SET-09", "SET-12")
     func testMethodsPage() {
         launch()
         open("inputMethods")

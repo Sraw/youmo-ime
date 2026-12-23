@@ -578,7 +578,8 @@ export class Editing {
   checkField(on: boolean, same: boolean): void;
   /** Nothing kept of what the field did not take. */
   forgetUnwritten(): void;
-  /** The text before the cursor is to be read before the next text is written, for checkRead. */
+  /** The text before the cursor is to be read before the next text is written, for checkRead: not again after a read that
+   *  gave none, till the field tells its cursor. */
   checkAsks(): boolean;
   checkRead(before: string | null): void;
   /** IME Kit threw at a write, which the field may have made all the same: it waits as one not told does. */
@@ -1047,24 +1048,42 @@ export class PackImport {
   constructor();
   /** The pack in fd (the caller's to close once this returns) into the data group's dir, free bytes free there, off this
    *  thread: every byte checked as Android's import does, then put in the old one's place in one step. Until then the old
-   *  pack is as it was, whatever stops this; a kill leaves text.youmopack.part, the app's to delete at its start. */
-  run(fd: number, dir: string, free: number): Promise<PackImported>;
+   *  pack is as it was, whatever stops this; a kill leaves text.youmopack.part, the app's to delete at its start. One no
+   *  newer than own, the version of the app's own pack (0: none that works), is refused. */
+  run(fd: number, dir: string, free: number, own: number): Promise<PackImported>;
   /** From 0 to 1. */
   progress(): number;
   cancel(): void;
 }
 
-/** gate: empty for a pack this build opens, else unsigned, needsUpdate, needsNewerApp (version: the one the gate names)
- *  or damaged, and said why. */
+/** gate: empty for a pack this build opens, else unsigned, needsUpdate, needsNewerApp (version: the one the gate names),
+ *  damaged or later (it does not read now), and said why. standing: an imported one's beside the app's own, newer (used),
+ *  spare (of no use, to be deleted) or kept (not used, left); empty for the app's own. */
 export interface PackState {
   gate: string;
   version: number;
   size: number;
   said: string;
+  standing: string;
 }
 
-/** The pack at path, its signature checked again by this build's keys. */
-export function packState(path: string): PackState;
+/** The imported pack at path, its signature checked again by this build's keys, beside the version of the app's own (0: none
+ *  that works). */
+export function packState(path: string, own: number): PackState;
+
+/** The app's own pack in fd from offset for length bytes, as getRawFdSync gives it, checked the same. */
+export function packStateWithin(fd: number, offset: number, length: number): PackState;
+
+export interface PacksSwept {
+  pack: boolean;
+  part: boolean;
+  /** An import holds one of them: to be asked again. */
+  held: boolean;
+}
+
+/** The imported pack in the data group's dir deleted if it is of no use beside the app's own version, and what an import killed
+ *  left there: which of them were. Never one an import holds, which is not waited for. The keyboard's, once it has its engine. */
+export function sweepPacks(dir: string, own: number): Promise<PacksSwept>;
 
 /** Whether no engine is on the learning directory dir: one that opened while another still was (keeps() false) is then
  *  closed and opened again. */
@@ -1308,6 +1327,9 @@ export const syllableStripDp: (shown: string) => number;
 export const codeTapAt: (offset: number, cursor: number, aux: number, preedit: string) => number;
 /** The code row grown for editing: touched now, or was with the cursor amid the code (cursor -1: at its end). */
 export const codeRowEnlarged: (was: boolean, touched: boolean, empty: boolean, cursor: number) => boolean;
+/** The toolbar as tall as the code row over it and the bar: the setting on, the row empty and the bar showing the
+ *  toolbar. */
+export const toolbarFills: (on: boolean, rowInKeyboard: boolean, rowEmpty: boolean, toolbarShown: boolean) => boolean;
 /** The grown row's height (vp) and its text's size times the normal one's. */
 export const codeRowEnlargedSize: () => number[];
 /** What the magnifier shows before the cursor at code point cursor and after it. */
@@ -3457,7 +3479,7 @@ export class VoicePreviewWatch {
   bounced(begin: number, end: number, now: number): number[];
   /** In place of moved where the selection told is only the echo of what the keyboard wrote. */
   echo(begin: number, end: number): void;
-  /** away, gone, or empty for nothing. */
+  /** away, left (as text, counted as typed), gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
   /** [the talk's field, its preview still in it]; started: the field started again, not its attributes changed. */
   restarted(field: string, started: boolean): boolean[];

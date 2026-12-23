@@ -9,6 +9,7 @@ import tempfile
 import time
 import unicodedata
 
+import uat
 from uat import Blocked, PKG, case, check, ensure_ime, first, home, pinyin_keyboard, script, sym_char, in_picker, to_downloads
 
 FIXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fixtures")
@@ -272,7 +273,8 @@ def import_file(d, name, target=None):
     d.tap(btn.c, 0.3)
     msgs = []
     # a base import returns once the merged file is compiled: the loading dialog up till then
-    d.wait(lambda x: progress_seen(d, x) or not x.find(contains="正在导入"), timeout=240, step=1.0, what="导入完")
+    # read often: the last stage of a large file can pass between two looks a second apart
+    d.wait(lambda x: progress_seen(d, x) or not x.find(contains="正在导入"), timeout=240, step=0.2, what="导入完")
     for _ in range(12):
         s = d.screen()
         msgs += [n.text for n in s.nodes if n.cls == "android.widget.Toast$TN" or n.pkg == "com.android.systemui"
@@ -1077,4 +1079,184 @@ def wd79(d):
 case("WD-88", needs="manual:屏蔽只在导入词库里的词，重启后再打；规则由 Rust 的测试断言")(lambda d: None)
 
 
-case("WD-95", platforms="harmony", needs="manual:鸿蒙上恢复带坏词库的备份")(lambda d: None)
+case("WD-95", platforms="harmony,ios", needs="manual:鸿蒙、iPhone 上恢复带坏词库的备份")(lambda d: None)
+
+
+def hm_text(d, text, wait=5, but=None):
+    """the shown text tapped, once it is there"""
+    end = time.time() + wait
+    while not (node := uat._layout_text(d.hdc.layout(), text, but)):
+        if time.time() >= end:
+            raise Blocked(f"屏上找不到「{text}」")
+        time.sleep(0.4)
+    d._click(*uat._middle(node["bounds"]))
+    time.sleep(0.8)
+
+
+def hm_import(d, button, local):
+    """local put among the downloads and picked in the system's file picker that button opens"""
+    name = "uat-" + os.path.basename(local)
+    d.hdc.send(local, f"{uat.HARMONY_DOWNLOAD}/{name}")
+    d._tap_node(button)
+    d._choose(name)
+    time.sleep(2)
+
+
+def hm_first(d, typed, n=1):
+    """from the home page's field: the first n candidates of typed, cleared after"""
+    d.type(typed)
+    c = d.cands()
+    d.clear()
+    return c[:n]
+
+
+def hm_rows(d, prefix):
+    """the texts of a list's rows <prefix><n>, in order"""
+    got = uat._layout_nodes(d.hdc.layout(), prefix)
+    rows = sorted((int(k[len(prefix):]), a.get("text", "")) for k, a in got.items() if k[len(prefix):].isdigit())
+    return [t for _, t in rows]
+
+
+@case("WD-120", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的用户词库页",
+      covers="WD-03")
+def wd120(d):
+    def added(word, pinyin):
+        d._tap_node("words-add")
+        d.fill("word-text", word)
+        d.fill("word-pinyin", pinyin)
+        d._tap_node("word-ok")
+    d.app_page("words-added")
+    added("澜境花园", "lan jing hua yuan")
+    added("鲸喵屿", "jing miao yu")
+    d.back_to_field()
+    one, two, line = (hm_first(d, t) for t in ("lanjinghuayuan", "jingmiaoyu", "wozhuzaijingmiaoyu"))
+    d.app_page("words-added")
+    time.sleep(1)
+    rows = hm_rows(d, "word-")
+    status = (d._node("words-status") or {}).get("text", "")
+    d.shot("full", "用户词库：手动添加的两个词")
+    at = next((i for i, t in enumerate(rows) if "澜境花园" in t), None)
+    check(at is not None, f"列表里没有「澜境花园」：{rows}")
+    label = d._node(f"word-remove-{at}")["text"]
+    before = set(uat._layout_all(d.hdc.layout(), label))
+    d._tap_node(f"word-remove-{at}")
+    asked = [b for b in uat._layout_all(d.hdc.layout(), label) if b not in before]
+    check(asked, "点删除没问一声")
+    d._click(*uat._middle(asked[-1]))
+    d.back_to_field()
+    gone = hm_first(d, "lanjinghuayuan", 8)
+    d.app_page("words-added")
+    time.sleep(1)
+    left = hm_rows(d, "word-")
+    check(one == ["澜境花园"] and two == ["鲸喵屿"], f"加的词的首选 {one} {two}")
+    check(line == ["我住在鲸喵屿"], f"整句的首选 {line}")
+    check(len(rows) == 2 and "2" in status, f"列表 {rows}，「{status}」")
+    check(not any("澜境花园" in t for t in left), f"删后列表 {left}")
+    check("澜境花园" not in gone, f"删后候选 {gone}")
+    return f"加两个词，整句 {line[0]}；{status}；删掉后候选 {gone[:2]}"
+
+
+@case("WD-121", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的自定义短语页",
+      covers="WD-18")
+def wd121(d):
+    d.app_page("custom-phrases")
+    d._tap_node("phrases-add")
+    d.fill("phrase-key", "dz")
+    d.fill("phrase-value", "北京市海淀区")
+    d._tap_node("phrase-ok")
+    d.back_to_field()
+    seen = [hm_first(d, "dz", 4)]
+    second = seen[0][1] if len(seen[0]) > 1 else ""
+    for _ in range(2):
+        d.type("dz")
+        d.pick(second)
+        d.press("enter")
+    d.clear()
+    seen.append(hm_first(d, "dz", 4))
+    d.app_page("custom-phrases")
+    d._tap_node("phrase-0")
+    filled = (d._node("phrase-key") or {}).get("text"), (d._node("phrase-value") or {}).get("text")
+    d.shot("full", "自定义短语：点行打开填好的编辑框")
+    d.fill("phrase-value", "上海市", over=True)
+    d._tap_node("phrase-ok")
+    d.back_to_field()
+    seen.append(hm_first(d, "dz", 4))
+    d.app_page("custom-phrases")
+    d._tap_node("phrase-0")
+    d._tap_node("phrase-delete")
+    d.back_to_field()
+    seen.append(hm_first(d, "dz", 4))
+    check(filled == ("dz", "北京市海淀区"), f"编辑框填的是 {filled}")
+    check(seen[0][0] == "北京市海淀区", f"加后 {seen[0]}")
+    check(seen[1][:2] == ["北京市海淀区", second], f"选过两次「{second}」后 {seen[1]}")
+    check(seen[2][0] == "上海市", f"改后 {seen[2]}")
+    check(not {"北京市海淀区", "上海市"} & set(seen[3]), f"删后 {seen[3]}")
+    return " → ".join(s[0] for s in seen)
+
+
+@case("WD-122", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的常用词页",
+      covers="WD-39")
+def wd122(d):
+    d.app_page("common-words")
+    hm_import(d, "common-import", os.path.join(uat.REPO, "uat/fixtures/common-words.txt"))
+    if uat._layout_text(d.hdc.layout(), "确定"):
+        hm_text(d, "确定")
+    d._await("common-0", "导入的常用词", 10)
+    d.shot("full", "常用词：导入的两条")
+    d.back_to_field()
+    full, initials, three = hm_first(d, "mizipang", 8), hm_first(d, "mzp", 2), hm_first(d, "zhonghuaren", 1)
+    d.type("mzp ")
+    d.expect_field("米")
+    check(full[:2] == ["米", "糸"] and "米字旁" in full, f"mizipang 的候选 {full}")
+    check(initials == ["米", "糸"], f"mzp 的候选 {initials}")
+    check(three == ["中国"], f"zhonghuaren 的首选 {three}")
+    return f"mizipang {full[:3]}，mzp {initials}，zhonghuaren {three}"
+
+
+@case("WD-123", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的生僻字屏蔽页",
+      covers="WD-50")
+def wd123(d):
+    rare = lambda cs: [t for t in cs if any(ord(ch) >= 0x20000 for ch in t)]
+
+    def bar(typed):
+        d.type(typed)
+        c = d.cands()
+        d.clear()
+        return c
+
+    def turned(on):
+        """the switch turned, and what 词库与短语's row says of it"""
+        d.app_page("rare-chars")
+        time.sleep(1.5)
+        if (d._node("rare-switch") or {}).get("checked") != str(on).lower():
+            d._tap_node("rare-switch")
+            time.sleep(1)
+        d.shot("full", f"生僻字屏蔽：{'开' if on else '关'}")
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(1)
+        texts = [t for t in _all_texts(d, "settings-rare-chars") if t]
+        d.back_to_field()
+        return " ".join(texts)
+    before = bar("din")
+    said_on = turned(True)
+    on, da = bar("din"), bar("da")
+    said_off = turned(False)
+    off = bar("din")
+    check(rare(before), f"没打开时 din 就没有扩展区的字：{before}")
+    check(not rare(on) and on, f"打开后 din 还有 {rare(on)}")
+    check("大" in da and "打" in da, f"打开后 da 的候选 {da}")
+    check("已屏蔽" in said_on and re.search(r"\d", said_on), f"打开后那一行「{said_on}」")
+    check(rare(off), f"关掉后 din 没有扩展区的字：{off}")
+    check("已屏蔽" not in said_off and "关" in said_off, f"关掉后那一行「{said_off}」")
+    return f"din 的扩展区字 {len(rare(before))} → 0 → {len(rare(off))}；「{said_on}」→「{said_off}」"
+
+
+def _all_texts(d, id):
+    """the texts under the node of id"""
+    stack = [d.hdc.layout()]
+    while stack:
+        n = stack.pop()
+        if n.get("attributes", {}).get("id") == id:
+            return uat._layout_texts(n)
+        stack.extend(n.get("children", []))
+    return []

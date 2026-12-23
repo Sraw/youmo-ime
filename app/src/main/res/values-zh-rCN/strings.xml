@@ -1175,6 +1175,7 @@
     <string name="picker_ordinals">序号</string>
     <string name="picker_shapes">图形</string>
     <string name="picker_fullwidth">全角</string>
+    <string name="picker_pinyin">拼音</string>
     <string name="picker_smileys">笑脸</string>
     <string name="picker_people">人物</string>
     <string name="picker_nature">动物与自然</string>
@@ -1400,6 +1401,8 @@
     <string name="code_row_embedded">嵌在键盘里</string>
     <string name="code_row_in_field">输入框里（实验性）</string>
     <string name="code_row_in_field_note">拼音带着下划线直接出现在输入框里，选了字才换成字。这时应用能看到你正在打的拼音：搜索框会按拼音搜，按了应用的发送键发出去的就是拼音。转屏、点另一个输入框、切到别的应用时，拼音可能留在原来的框里变成普通文字（比如「ni hao」「你hao」），要自己删掉，输入法不会替你删。密码、数字、终端一类的框，和会改写你打的字的应用，拼音仍显示在键盘上方。</string>
+    <string name="toolbar_fills_code_row">工具栏占满编码行</string>
+    <string name="toolbar_fills_code_row_summary">不打字时，工具栏用上编码行空着的地方，图标上下居中</string>
     <string name="commit_kept">没写进去：%1$s，点一下输入框</string>
     <string name="left_unwritten">刚才没上屏的：%1$s</string>
     <string name="left_unwritten_insert">放到这里</string>

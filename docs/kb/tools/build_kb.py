@@ -338,7 +338,8 @@ def versions():
     out = []
     for m in re.finditer(r"^## (\d+\.\d+\.\d+)（([^）]*)）\n(.*?)(?=^## |\Z)", text, re.M | re.S):
         # the English half of each entry repeats the Chinese one
-        titles = [t for t in re.findall(r"^- \*\*([^*]{2,40})\*\*", m.group(3), re.M) if re.search(r"[\u4e00-\u9fff]", t)]
+        chinese = re.split(r"^### [A-Z]", m.group(3), maxsplit=1, flags=re.M)[0]
+        titles = [t for t in re.findall(r"^- \*\*([^*]{2,40})\*\*", chinese, re.M) if re.search(r"[\u4e00-\u9fff]", t)]
         if titles:
             out.append(f"{m.group(1)}（{m.group(2)}）起：" + "；".join(dict.fromkeys(titles)))
         if len(out) == VERSIONS:

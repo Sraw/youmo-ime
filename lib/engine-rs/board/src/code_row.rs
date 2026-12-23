@@ -64,6 +64,11 @@ pub fn enlarged(was: bool, touched: bool, code_empty: bool, cursor: i32) -> bool
     !code_empty && (touched || was && cursor >= 0)
 }
 
+/// The toolbar takes the height of the code row over it too: nothing in the row, and nothing but the toolbar in the bar.
+pub fn toolbar_fills(on: bool, row_in_keyboard: bool, row_empty: bool, toolbar_shown: bool) -> bool {
+    on && row_in_keyboard && row_empty && toolbar_shown
+}
+
 /// The row's height grown, and its text's size times the normal one's.
 pub const ENLARGED_DP: i32 = 44;
 pub const ENLARGED_TEXT: f32 = 1.6;
@@ -103,6 +108,17 @@ mod tests {
         assert!(!enlarged(true, false, false, -1));
         assert!(!enlarged(true, true, true, 2));
         assert!(!enlarged(false, false, false, 2));
+    }
+
+    // @Uat("ST-570")
+    #[test]
+    fn the_toolbar_fills_the_row_only_while_it_is_empty_in_the_keyboard_and_the_toolbar_is_shown() {
+        assert!(toolbar_fills(true, true, true, true));
+        for (on, inside, empty, toolbar) in
+            [(false, true, true, true), (true, false, true, true), (true, true, false, true), (true, true, true, false)]
+        {
+            assert!(!toolbar_fills(on, inside, empty, toolbar), "{on} {inside} {empty} {toolbar}");
+        }
     }
 
     // @Uat("PY-355")

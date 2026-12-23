@@ -153,8 +153,16 @@ final class Typing {
     /// The engine keeps what it learns: false when the learning store did not open (the app had it past the wait,
     /// or it may not be had): memory alone this showing; the next showing tries again.
     private(set) var keeps = false
-    /// Learning a closed engine set aside unread, not told yet: the next one opens on a sound record.
-    private var keptAside = false
+    private static let asideKey = "kept_aside_unsaid"
+    /// Learning an engine set aside unread, not told yet: the next one opens on a sound record, of the next process too.
+    private var keptAside: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.asideKey) }
+        set {
+            if newValue { UserDefaults.standard.set(true, forKey: Self.asideKey) } else { UserDefaults.standard.removeObject(forKey: Self.asideKey) }
+        }
+    }
+    /// What a closed engine could not keep, not told yet.
+    private var unkept = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
     /// What the engine is open on without 允许完全访问.
@@ -369,6 +377,7 @@ final class Typing {
             marks = nil
             lastToggles = []
             keeps = !Shared.readOnly && opened.keeps()
+            noteStore(opened, keeps)
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
             if let host = ClipStore.host, let config = Shared.container?.appendingPathComponent("config").path {
                 do { try opened.giveConfs(host: host, config: config) } catch {
@@ -422,7 +431,8 @@ final class Typing {
     /// The engine closed after its writes, the learning store let go; reopened at the next key if still shown.
     func close() {
         guard let old = engine else { return }
-        keptAside = old.takeKeptAside() || keptAside
+        let keeps = self.keeps
+        noteStore(old, keeps)
         engine = nil
         fieldDrop()
         typing = false
@@ -430,7 +440,10 @@ final class Typing {
         self.held = nil
         let copy = self.copy
         self.copy = nil
-        if (try? old.close(timeoutMs: 2000)) == true {
+        let closed = (try? old.close(timeoutMs: 2000)) == true
+        // its last writes' too
+        noteStore(old, keeps)
+        if closed {
             // first: suspended once let go, the process would leave the words' copy behind
             copy?.drop()
             held?.end()
@@ -444,9 +457,16 @@ final class Typing {
             copy?.drop()
             held?.end()
             DispatchQueue.main.async {
+                self.noteStore(old, keeps)
                 if self.lingering === old { self.lingering = nil }
             }
         }
+    }
+
+    /// [keeps]: [engine]'s; one that keeps nothing by design is not short of room, which the next would say.
+    private func noteStore(_ engine: Keyboard, _ keeps: Bool) {
+        if engine.takeKeptAside() { keptAside = true }
+        if engine.takeUnkept(), keeps { unkept = true }
     }
 
     /// 允许完全访问 was turned on or off: the engine open is on the other's store.
@@ -582,11 +602,14 @@ final class Typing {
     /// is told otherwise.
     func takeStoreNotice() -> String? {
         guard keeps, let engine else { return nil }
-        if engine.takeKeptAside() || keptAside {
+        noteStore(engine, keeps)
+        if keptAside {
             keptAside = false
             return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
         }
-        return engine.takeUnkept() ? "学到的词现在存不下，键盘收起后会丢：请腾出手机空间" : nil
+        guard unkept else { return nil }
+        unkept = false
+        return "学到的词现在存不下，键盘收起后会丢：请腾出手机空间"
     }
 
     /// 联想's words put away, what the engine knows of the text before the cursor kept.

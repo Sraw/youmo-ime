@@ -1,0 +1,401 @@
+import { describe, expect, it } from '@ohos/hypium';
+import { inputMethodEngine } from '@kit.IMEKit';
+import { preferences } from '@kit.ArkData';
+import { AddressOffer } from 'libyoumo_ohos.so';
+import { FakeField } from './FakeField';
+import { KeyboardHarness } from './KeyboardHarness';
+import { harnessCase, present } from './Strict';
+import { Typing } from '../../../main/ets/ime/Typing';
+import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
+import { OpenPopup } from '../../../main/ets/ime/KeyboardActs';
+import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+
+const UP = -1.5;
+// held past the long press's 按多久才算长按
+const HELD_MS = 600;
+
+function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
+  return new Map<string, preferences.ValueType>(pairs);
+}
+
+function taps(h: KeyboardHarness, keys: string[]): void {
+  for (const k of keys) {
+    h.tap(k);
+    h.settle();
+  }
+}
+
+function fieldWith(text: string, start: number = text.length, end: number = start): FakeField {
+  const f = new FakeField();
+  f.text = text;
+  f.start = start;
+  f.end = end;
+  return f;
+}
+
+// the key a named list belongs to, whatever its layout calls it
+function keyOf(h: KeyboardHarness, shortcut: string): string {
+  return present(h.scene().keys.find((k: KeyNode) => k.shortcut === shortcut), shortcut).id;
+}
+
+// a key held till its popup opens, the popup read, then let go: what it shows, its item under the finger in [ ]
+function heldList(h: KeyboardHarness, id: string): string {
+  const f = h.press(id);
+  h.clock.advance(HELD_MS);
+  const open = Array.from(h.acts.popups.values());
+  const popup: OpenPopup | undefined = open[0];
+  const shown = popup === undefined ? 'none' :
+    popup.labels.map((l: string, i: number) => i === popup.open.picked() ? `[${l}]` : l).join(' ');
+  h.lift(f, id);
+  return shown;
+}
+
+// swiped up by its own height: the nine keys have no q and w for h.swipe to measure by
+function swipeUp(h: KeyboardHarness, id: string): void {
+  const b = h.key(id).hit.bounds;
+  const fingers = present(h.acts.fingers, 'fingers');
+  const x = (b.left + b.right) / 2;
+  const y = (b.top + b.bottom) / 2;
+  h.acts.beforeDown(0);
+  fingers.down({ id: 701, x: x, y: y }, h.clock.now(), [701]);
+  for (let i = 1; i <= 10; i++) {
+    h.clock.advance(20);
+    fingers.moved([{ id: 701, x: x, y: y - (b.bottom - b.top) * i / 10 }], [], h.clock.now());
+    h.settle();
+  }
+  fingers.up({ id: 701, x: x, y: y - (b.bottom - b.top) }, h.clock.now());
+  h.settle();
+}
+
+// the offer reading [text] tapped: what is offered after it
+function offered(): string {
+  return ADDRESSES.offers.map((o: AddressOffer) => o.shown).join(' ');
+}
+
+function takeOffer(h: KeyboardHarness, text: string): void {
+  Typing.takeAddress(present(ADDRESSES.offers.find((o: AddressOffer) => o.shown === text), text));
+  h.settle();
+}
+
+export default function keysHarnessTest() {
+  describe('KeysHarness', () => {
+    // @Uat("KB-01", "KB-18", "TB-01")
+    it('lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', 0, async () =>
+      harnessCase('KeysHarness/lettersShowTheCodeAndCandidatesSpaceTakesTheFirst', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const idle = Typing.shown.candidates.length;
+        h.type('ni');
+        const typing = `${field.text}|${field.preview}|${h.preedit()}`;
+        const you = Typing.shown.candidates.includes('你');
+        taps(h, ['backspace', 'backspace']);
+        const deleted = `${h.preedit()}|${Typing.shown.candidates.length}`;
+        h.type('shijian');
+        const first = Typing.shown.candidates[0];
+        taps(h, ['space']);
+        const after = `${h.preedit()}|${Typing.shown.candidates.length === 0 || Typing.shown.predicting}`;
+        h.close();
+        expect(idle).assertEqual(0);
+        expect(typing).assertEqual('||ni');
+        expect(you).assertTrue();
+        expect(deleted).assertEqual('|0');
+        expect(field.text).assertEqual(first);
+        expect(first.length > 0).assertTrue();
+        expect(after).assertEqual('|true');
+      }));
+    // @Uat("KB-02", "KB-07")
+    it('englishLettersTypeAndShiftCapitalisesTheNext', 0, async () =>
+      harnessCase('KeysHarness/englishLettersTypeAndShiftCapitalisesTheNext', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        taps(h, ['lang', 'o', 'k', 'space']);
+        const ok = field.text;
+        taps(h, ['shift', 'h', 'i']);
+        const first = Typing.shown.candidates[0];
+        taps(h, ['space']);
+        h.close();
+        expect(ok).assertEqual('ok ');
+        expect(first).assertEqual('Hi');
+        expect(field.text).assertEqual('ok Hi ');
+      }));
+    // @Uat("KB-03")
+    it('aLetterSwipedUpTypesItsCorner', 0, async () => harnessCase('KeysHarness/aLetterSwipedUpTypesItsCorner', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      h.swipe('w', 0, UP);
+      const typed = `${field.text}|${h.preedit()}|${Typing.shown.candidates.length === 0 || Typing.shown.predicting}`;
+      h.close();
+      expect(typed).assertEqual('2||true');
+    }));
+    // @Uat("KB-09", "KB-11")
+    it('backspaceOnceAndHeldFasterTillLetGo', 0, async () => harnessCase('KeysHarness/backspaceOnceAndHeldFasterTillLetGo',
+      async () => {
+        const field = fieldWith('你好');
+        const h = await KeyboardHarness.typing(field);
+        taps(h, ['backspace']);
+        const one = field.text;
+        const long = '春夏秋冬'.repeat(100);
+        const many = fieldWith(long);
+        h.switchField(many);
+        const b = h.key('backspace').hit.bounds;
+        const x = (b.left + b.right) / 2;
+        const y = (b.top + b.bottom) / 2;
+        const fingers = present(h.acts.fingers, 'fingers');
+        // the finger wavering within the key all the while
+        const held = (id: number): number[] => {
+          fingers.down({ id: id, x: x, y: y }, h.clock.now(), [id]);
+          const left: number[] = [many.text.length];
+          for (let i = 1; i <= 40; i++) {
+            h.clock.advance(50);
+            fingers.moved([{ id: id, x: x + (i % 2 === 0 ? 12 : -12), y: y }], [], h.clock.now());
+            h.settle();
+            left.push(many.text.length);
+          }
+          fingers.up({ id: id, x: x, y: y }, h.clock.now());
+          h.settle();
+          return left;
+        };
+        const lefts = [held(901), held(902)];
+        const stopped = many.text.length;
+        h.clock.advance(1000);
+        h.settle();
+        const later = many.text.length;
+        const cursor = `${many.start} ${many.end}`;
+        h.close();
+        expect(one).assertEqual('你');
+        lefts.forEach((l: number[]) => {
+          // the second second takes more than the first
+          expect(l[0] - l[20] > 3).assertTrue();
+          expect(l[20] - l[40] > l[0] - l[20]).assertTrue();
+        });
+        expect(later).assertEqual(stopped);
+        expect(cursor).assertEqual(`${stopped} ${stopped}`);
+        expect(long.startsWith(many.text)).assertTrue();
+      }));
+    // @Uat("KB-14", "KB-19")
+    it('chineseMarksAfterChineseAndReturnPutsTheLettersIn', 0, async () =>
+      harnessCase('KeysHarness/chineseMarksAfterChineseAndReturnPutsTheLettersIn', async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('nihao');
+        taps(h, ['space', 'comma', 'period']);
+        const marks = field.text;
+        const next = new FakeField();
+        h.switchField(next);
+        h.type('abc');
+        taps(h, ['enter']);
+        const actions = next.calls.filter((c: string) => c.startsWith('keyFunction')).length;
+        h.close();
+        expect(marks).assertEqual('你好，。');
+        expect(next.text).assertEqual('abc');
+        expect(actions).assertEqual(0);
+      }));
+    // @Uat("KB-22", "KB-24")
+    it('anAddressFieldsKeysAndTheLettersBeforeThem', 0, async () =>
+      harnessCase('KeysHarness/anAddressFieldsKeysAndTheLettersBeforeThem', async () => {
+        const url = new FakeField(inputMethodEngine.PATTERN_URI);
+        const h = await KeyboardHarness.typing(url);
+        const row = h.scene().keys.filter((k: KeyNode) => k.bounds.top === h.key('space').bounds.top)
+          .map((k: KeyNode) => k.id).join(' ');
+        taps(h, ['domain']);
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        h.switchField(email);
+        h.type('xiaoming');
+        taps(h, ['at', 'q', 'q', 'domain']);
+        h.close();
+        expect(row).assertEqual('symbols numbers slash space dot domain lang enter');
+        expect(url.text).assertEqual('.com');
+        expect(email.text).assertEqual('xiaoming@qq.com');
+      }));
+    // @Uat("KB-26")
+    it('aBracketHeldComesInAPair', 0, async () => harnessCase('KeysHarness/aBracketHeldComesInAPair', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const f = h.press('k');
+      h.clock.advance(HELD_MS);
+      const popup = present(Array.from(h.acts.popups.values())[0], 'popup');
+      const at = popup.labels.indexOf('（');
+      h.lift(f, 'k');
+      const own = field.text;
+      field.clear();
+      h.settle();
+      h.acts.typeItem(popup.items[at], popup.commits[at]);
+      h.settle();
+      h.close();
+      expect(at >= 0).assertTrue();
+      expect(own.length > 0).assertTrue();
+      expect(`${field.text} ${field.start} ${field.end}`).assertEqual('（） 1 1');
+    }));
+    // @Uat("KB-44", "KB-45")
+    it('anEmailFieldOffersItsSuffixes', 0, async () => harnessCase('KeysHarness/anEmailFieldOffersItsSuffixes', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const plain = offered();
+      const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      h.switchField(email);
+      const empty = offered();
+      takeOffer(h, '@gmail.com');
+      const taken = `${email.text} ${email.start}`;
+      taps(h, ['lang', 'a', 'b']);
+      const before = email.text;
+      const named = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      h.switchField(named);
+      h.type('zhang');
+      takeOffer(h, '@163.com');
+      const whole = `${named.text} ${named.start === named.text.length} ${offered()}`;
+      h.close();
+      expect(plain).assertEqual('');
+      expect(empty).assertEqual('@qq.com @163.com @gmail.com @outlook.com @126.com @foxmail.com @icloud.com');
+      expect(taken).assertEqual('@gmail.com 0');
+      expect(before).assertEqual('ab@gmail.com');
+      expect(whole).assertEqual('zhang@163.com true ');
+    }));
+    // @Uat("KB-47")
+    it('aUrlFieldOffersItsStartsThenSuffixes', 0, async () => harnessCase('KeysHarness/aUrlFieldOffersItsStartsThenSuffixes',
+      async () => {
+        const url = new FakeField(inputMethodEngine.PATTERN_URI);
+        const h = await KeyboardHarness.typing(url, settings(['english_auto_caps', false]));
+        const empty = offered();
+        takeOffer(h, 'https://');
+        const started = offered();
+        taps(h, ['lang']);
+        h.type('www');
+        taps(h, ['dot']);
+        h.type('example');
+        const host = offered();
+        takeOffer(h, '.cn');
+        const whole = `${url.text} ${url.start === url.text.length} ${offered()}`;
+        const chinese = new FakeField(inputMethodEngine.PATTERN_URI);
+        h.switchField(chinese);
+        taps(h, ['lang']);
+        h.type('tianqi');
+        taps(h, ['space']);
+        const words = `${chinese.text}|${offered()}`;
+        h.close();
+        expect(empty).assertEqual('https:// www.');
+        expect(started).assertEqual('www.');
+        expect(host).assertEqual('.com .cn .com.cn .net .org');
+        expect(whole).assertEqual('https://www.example.cn true ');
+        expect(words).assertEqual('天气|');
+      }));
+    // @Uat("KB-73")
+    it('theCommasListOnEveryKeyboard', 0, async () => harnessCase('KeysHarness/theCommasListOnEveryKeyboard', async () => {
+      const seen: string[] = [];
+      for (const board of ['Full', 'Keys14', 'Keys18', 'ZhuyinFull', 'ZhuyinNine']) {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', board]));
+        const chinese = heldList(h, keyOf(h, 'fn/comma'));
+        Typing.flipToggle('punctuation');
+        h.settle();
+        seen.push(`${board}: ${chinese} | ${heldList(h, keyOf(h, 'fn/comma'))}`);
+        h.close();
+      }
+      const marks = '[。] ？ ！ ： ； “ ‘ （ ） ～ | [.] ? ! : ; " \' ( ) ~';
+      expect(seen.join('\n')).assertEqual(['Full', 'Keys14', 'Keys18', 'ZhuyinFull', 'ZhuyinNine']
+        .map((b: string) => `${b}: ${marks}`).join('\n'));
+    }));
+    // @Uat("KB-74")
+    it('theCommaEditedOnceIsSoOnEveryKeyboard', 0, async () => harnessCase('KeysHarness/theCommaEditedOnceIsSoOnEveryKeyboard',
+      async () => {
+        const seen: string[] = [];
+        for (const board of ['Full', 'Keys14', 'ZhuyinNine']) {
+          const h = await KeyboardHarness.typing(new FakeField(),
+            settings(['pinyin_keyboard', board], ['key_lists', '@2\nfn/comma\tset\t*\t.\t?\t!\t:\t;\t"\t\'\t(\t)\t…']));
+          const edited = heldList(h, keyOf(h, 'fn/comma'));
+          await h.put('key_lists', '@2');
+          h.switchField(new FakeField());
+          const back = heldList(h, keyOf(h, 'fn/comma'));
+          seen.push(`${edited.includes('～')} ${edited.split(' ').pop()} ${back.endsWith('～')}`);
+          h.close();
+        }
+        expect(seen.join()).assertEqual('false … true,false … true,false … true');
+      }));
+    // @Uat("KB-76")
+    it('theNinesOneByTheMarksInBothLanguages', 0, async () => harnessCase('KeysHarness/theNinesOneByTheMarksInBothLanguages',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'], ['english_keyboard', 'NineKeys']));
+        const chinese = heldList(h, '1').replace(/[\[\]]/g, '');
+        field.clear();
+        h.settle();
+        taps(h, ['6', '4']);
+        const first = Typing.shown.candidates[0];
+        swipeUp(h, '1');
+        const picked = field.text;
+        taps(h, ['lang']);
+        const english = heldList(h, '1').replace(/[\[\]]/g, '');
+        h.close();
+        expect(chinese).assertEqual('1 …… ： ； ～ 。 - @ 、 “');
+        expect(picked).assertEqual(first);
+        expect(english).assertEqual('1 ^ : ; ~ . - @ \\ "');
+      }));
+    // each key's popup, and the mark a swipe up of it types: the same in the popup, in the bubble and in the field
+    // @Uat("KB-75", "KB-83")
+    it('whatAHeldOrSwipedMarkShowsIsWhatItTypes', 0, async () => harnessCase('KeysHarness/whatAHeldOrSwipedMarkShowsIsWhatItTypes',
+      async () => {
+        const seen: string[] = [];
+        for (const board of ['Full', 'NineKeys', 'ZhuyinNine']) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', board],
+            ['key_swipes', '@1\tfirst-up\nfn/comma.up\tfirst']));
+          const id = board === 'NineKeys' ? '1' : keyOf(h, 'fn/comma');
+          for (const flipped of [false, true]) {
+            if (flipped) {
+              Typing.flipToggle('punctuation');
+              h.settle();
+            }
+            field.clear();
+            h.settle();
+            const list = heldList(h, id);
+            const focus = present(/\[(.+)\]/.exec(list), list)[1];
+            seen.push(`${board} ${field.text === focus}`);
+            if (board !== 'NineKeys') {
+              field.clear();
+              h.settle();
+              const key = h.key(id);
+              const face = h.acts.firstShown(key, present(h.acts.firstOf(key), 'first'));
+              swipeUp(h, id);
+              seen.push(`${field.text} ${field.text === face} ${field.text === focus}`);
+            }
+          }
+          h.close();
+        }
+        expect(seen.join(', ')).assertEqual('Full true, 。 true true, Full true, . true true, NineKeys true, NineKeys true, ' +
+          'ZhuyinNine true, 。 true true, ZhuyinNine true, . true true');
+      }));
+    // @Uat("KB-33")
+    it('aGlideGoesInWithItsSpaceAndIsErasedWhole', 0, async () => harnessCase('KeysHarness/aGlideGoesInWithItsSpaceAndIsErasedWhole',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_drawing', 'Glide']));
+        const over = (word: string): void => {
+          const w = h.key('w').hit.bounds.left - h.key('q').hit.bounds.left;
+          const at = (c: string): number[] => {
+            const b = h.key(c).hit.bounds;
+            return [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+          };
+          const from = at(word[0]);
+          h.slide(word[0], word.substring(1).split('').map((c: string) => [(at(c)[0] - from[0]) / w, (at(c)[1] - from[1]) / w]));
+        };
+        taps(h, ['lang', 'o', 'k']);
+        over('helo');
+        const hello = field.text;
+        over('world');
+        const world = field.text;
+        const other = Typing.shown.candidates.findIndex((c: string) => c !== 'world' && c.length > 0);
+        const word = Typing.shown.candidates[other];
+        Typing.pick(other, word);
+        h.settle();
+        const changed = field.text;
+        over('helo');
+        taps(h, ['backspace']);
+        const erased = field.text;
+        over('helo');
+        taps(h, ['comma']);
+        h.close();
+        expect(hello).assertEqual('ok hello ');
+        expect(world).assertEqual('ok hello world ');
+        expect(changed.trimEnd()).assertEqual(`ok hello ${word}`);
+        expect(erased.trimEnd()).assertEqual(`ok hello ${word}`);
+        expect(field.text.trimEnd()).assertEqual(`ok hello ${word} hello,`);
+      }));
+  });
+}

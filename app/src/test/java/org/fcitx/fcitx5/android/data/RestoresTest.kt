@@ -11,11 +11,13 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.core.startedAgain
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPending
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
+import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.data.layout.ThemeLayoutsToList
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.HeldStore
 import org.fcitx.fcitx5.android.input.layout.CustomLayoutFiles
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,21 +112,22 @@ class RestoresTest {
         CustomLayouts.recordConverted(listOf(CustomLayoutFiles.Made(id, "qwerty", CustomLayoutFiles.digest(text.encodeToByteArray()), pack).line), dir)
     }
 
+    private fun oldZip(vararg files: Pair<String, String>) = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { z ->
+            val metadata = """{"packageName":"${BuildConfig.APPLICATION_ID}","versionCode":${BuildConfig.VERSION_CODE},"versionName":"1","exportTime":0}"""
+            for ((name, text) in listOf("metadata.json" to metadata) + files) {
+                z.putNextEntry(ZipEntry(name))
+                z.write(text.encodeToByteArray())
+            }
+        }
+    }.toByteArray().inputStream()
+
     @Test
     fun anUndoTakesBackTheLayoutsMadeOfTheBackupsPacks() {
         val dirs = UserDataManager.appDirs
         listed(dirs.layouts, "a", "the phone's", "薄荷")
         val theme = File("../lib/keyboard-scene/src/commonMain/themes/deep-blue.xml").readText().replaceFirst("name=\"deep-blue\"", "name=\"薄荷\"")
-        val zip = ByteArrayOutputStream().also { out ->
-            ZipOutputStream(out).use { z ->
-                val metadata = """{"packageName":"${BuildConfig.APPLICATION_ID}","versionCode":${BuildConfig.VERSION_CODE},"versionName":"1","exportTime":0}"""
-                for ((name, text) in listOf("metadata.json" to metadata, "external/theme/v4/薄荷/theme.xml" to theme)) {
-                    z.putNextEntry(ZipEntry(name))
-                    z.write(text.encodeToByteArray())
-                }
-            }
-        }.toByteArray()
-        UserDataManager.import(zip.inputStream(), dirs).getOrThrow()
+        UserDataManager.import(oldZip("external/theme/v4/薄荷/theme.xml" to theme), dirs).getOrThrow()
         // the start after; then the user's own
         listed(dirs.layouts, "a", "the backup's", "薄荷")
         listed(dirs.layouts, "b", "the backup's", "薄荷")
@@ -155,6 +158,43 @@ class RestoresTest {
         Restores.dropWhatIsOver(app)
         assertTrue(CustomLayouts.list(dirs.layouts).any { it.id == "b" })
         assertFalse(File(app.noBackupFilesDir, "layouts-to-drop").exists())
+    }
+
+    // what comes back with a giving up is all older than the clearing, though its clips are dated ahead of the clock
+    private fun assertAllClearedAfter(replaced: () -> Unit) {
+        val database = app.getDatabasePath("clbdb")
+        // the phone's own there, and closed as for a restore
+        runBlocking {
+            ClipboardManager.reopenDatabase()
+            ClipboardManager.closeDatabase()
+        }
+        assertTrue(database.isFile)
+        val committed = File(app.filesDir, ".youmo-restore/t/COMMITTED.json")
+        try {
+            replaced()
+            committed.apply { parentFile!!.mkdirs() }.writeText("{}")
+            Restores.clipboardCleared(app, all = true)
+            assertEquals("${Long.MAX_VALUE} ${Long.MAX_VALUE}", File(app.noBackupFilesDir, "clipboard-cleared").readText())
+        } finally {
+            committed.parentFile!!.parentFile!!.deleteRecursively()
+            database.delete()
+            runBlocking { ClipboardManager.reopenDatabase() }
+        }
+    }
+
+    private fun restoreAClipboard() {
+        UserDataManager.import(oldZip("databases/clbdb" to "the backup's"), UserDataManager.appDirs).getOrThrow()
+        assertEquals("the backup's", app.getDatabasePath("clbdb").readText())
+    }
+
+    @Test
+    fun theClipboardClearedAfterARestoreReplacedItIsAllClearedAgain() = assertAllClearedAfter(::restoreAClipboard)
+
+    @Test
+    fun theClipboardClearedAfterAnUndoReplacedItIsAllClearedAgain() = assertAllClearedAfter {
+        restoreAClipboard()
+        Restores.undo(app)
+        assertFalse(app.getDatabasePath("clbdb").readText() == "the backup's")
     }
 
     // a giving up may wait weeks for room or a card: cleared then, it would take what was added since

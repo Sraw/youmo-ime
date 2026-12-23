@@ -1,14 +1,13 @@
 // 快速输入, as Android's page: the user's phrases by folder, searched, edited, imported and exported, and the built-in
 // tables' switches. Each change is made to the files as they are then (QuickPhrases), which the keyboard writes too.
 import { common } from '@kit.AbilityKit';
-import { util } from '@kit.ArkTS';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedPhrase, wrongFolder, wrongPhrase } from 'libyoumo_ohos.so';
 import {
   ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
-import { readWhole, saveBytes } from '../common/Files';
+import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
 
@@ -267,7 +266,7 @@ struct QuickPhrasesPage {
       if (uris.length === 0 || text === undefined) {
         return;
       }
-      await saveBytes(uris[0], new util.TextEncoder().encodeInto(text));
+      await saveBytes(uris[0], utf8(text));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'quick phrases export: %{public}s', (e as Error).message);
       this.toast(`没能导出：${(e as Error).message}`);

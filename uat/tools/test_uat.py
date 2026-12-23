@@ -631,6 +631,16 @@ class JvmTest(unittest.TestCase):
         self.assertEqual(("失败", "KeysTest.bar 1.0 s：no .com"), rec["TB-01"])
         self.assertEqual("阻塞", rec["PY-01"][0])
 
+    def test_a_parameterized_test_is_read_as_its_method_and_the_worst_parameter_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "TEST-LoadingTest.xml"), "w") as f:
+                f.write('<testsuite><testcase name="tapped[enhanced false]" classname="org.x.LoadingTest" time="0.1"/>'
+                        '<testcase name="tapped[enhanced true]" classname="org.x.LoadingTest" time="0.1">'
+                        '<failure message="late"/></testcase></testsuite>')
+            results = uat.junit_results([d])
+        self.assertEqual(["org.x.LoadingTest", "tapped"], list(*results))
+        self.assertEqual("失败", uat.jvm_record({"VO-95": [("org.x.LoadingTest", "tapped")]}, results)["VO-95"][0])
+
     def test_a_jvm_case_without_an_uat_test_is_blocked_not_dropped(self):
         rec = uat.jvm_record({"KB-22": [("org.x.KeysTest", "address")]}, {}, expected=["KB-22", "HW-09"])
         self.assertEqual(("阻塞", "没有 @Uat 测试"), rec["HW-09"])
@@ -2189,7 +2199,7 @@ class FakeImportApp(FakeHdc):
 
     def __init__(self, state, said):
         super().__init__()
-        self.state, self.said, self.at, self.sent = state, said, 0, []
+        self.state, self.said, self.at, self.sent, self.kept = state, said, 0, [], True
 
     def send(self, local, remote):
         self.sent.append(remote)
@@ -2197,7 +2207,7 @@ class FakeImportApp(FakeHdc):
     def sh(self, cmd):
         if cmd.startswith("uitest uiInput click"):
             self.at += 1
-        return super().sh(cmd)
+        return "there" if cmd.startswith("ls ") and self.kept else super().sh(cmd)
 
     def layout(self):
         def node(id, text):
@@ -2272,6 +2282,172 @@ class HarmonyReaderTest(unittest.TestCase):
             self.ends_off(hdc)
 
 
+class HarmonyFaultsTest(unittest.TestCase):
+    """a crash is put down to the case it happened in, and a fault log that cannot be read is no 'none'"""
+
+    class Hdc(FakeHdc):
+        """a device whose clock the cases move, its fault logs, and what breaks it"""
+
+        def __init__(self):
+            super().__init__()
+            self.now, self.logs, self.broken = 20261220120000, [], None
+
+        def sh(self, cmd):
+            if self.broken == "hung" or (self.broken == "log" and uat.HARMONY_FAULTS in cmd):
+                if self.broken == "hung":
+                    raise uat.Blocked("hdc 两分钟没有应答")
+                return "ls: /data/log/faultlog/faultlogger/: Permission denied"
+            if cmd.startswith("date"):
+                return f"{self.now}\n"
+            if cmd.startswith("ls"):
+                return "\n".join(self.logs + ["listed\n"])
+            return "the stack" if cmd.startswith("head") else ""
+
+        def crash(self, when, kind="jscrash"):
+            self.logs.append(f"{kind}-{uat.HARMONY_BUNDLE}-20020075-{when}792.log")
+
+    def run_cases(self, bodies, hdc=None, reach=None, ended=lambda: None, unmet=()):
+        """the bodies as cases a minute apart, PY-01 and on: the run's results"""
+        self.enterContext(mock.patch.object(uat, "OUT", self.enterContext(tempfile.TemporaryDirectory())))
+        hdc = hdc or self.Hdc()
+        d = uat.HarmonyDriver("x", hdc=hdc)
+
+        def at(body):
+            def fn(d):
+                body(hdc)
+                hdc.now += 100
+            return fn
+        cases = [uat.Case(at(b), f"PY-0{n}", "B0", None, False, False, False,
+                          "harmonyunit:elsewhere" if f"PY-0{n}" in unmet else None, platforms=uat.PLATFORMS)
+                 for n, b in enumerate(bodies, 1)]
+        run = uat.Run("t", [c.id for c in cases], "harmony")
+        with mock.patch.object(d, "reach", side_effect=reach), \
+                mock.patch.object(uat.time, "sleep", side_effect=lambda s: ended()):
+            uat.run_cases_on(d, cases, run)
+        return run.results
+
+    def states(self, results):
+        return [r[0] for r in results.values()]
+
+    def test_a_crash_logged_late_fails_the_case_it_happened_in(self):
+        got = self.run_cases([lambda h: None, lambda h: h.crash(h.now - 50), lambda h: None])
+        self.assertEqual(["失败", "通过", "通过"], self.states(got))
+        self.assertIn("the stack", got["PY-01"][1])
+        self.assertEqual("失败", got["PY-01"][4][-1]["state"])
+
+    def test_a_crash_after_the_last_case_is_waited_for(self):
+        hdc = self.Hdc()
+        got = self.run_cases([lambda h: None, lambda h: None], hdc,
+                             ended=lambda: hdc.logs or hdc.crash(20261220120130, "appfreeze"))
+        self.assertEqual(["通过", "失败"], self.states(got))
+
+    def test_a_last_look_that_fails_blocks_the_last_case(self):
+        hdc = self.Hdc()
+
+        def ended():
+            hdc.broken = "log"
+        got = self.run_cases([lambda h: None, lambda h: None], hdc, ended=ended)
+        self.assertEqual(["通过", "阻塞"], self.states(got))
+        self.assertIn("Permission denied", got["PY-02"][1])
+
+    def test_a_device_that_has_gone_is_not_waited_for_case_after_case(self):
+        ran = []
+
+        def goes(h):
+            h.broken = "hung"
+
+        def tried(h):
+            ran.append(1)
+        got = self.run_cases([goes] + [tried] * 5)
+        self.assertEqual(["阻塞"] * 6, self.states(got))
+        self.assertEqual(3, len(ran))
+        self.assertIn("没有应答", got["PY-06"][1])
+
+    def test_a_device_back_after_three_cases_goes_on(self):
+        hdc = self.Hdc()
+
+        def goes(h):
+            h.broken = "hung"
+        real, asked = uat.Faults.gone, []
+
+        def gone(faults):
+            if faults.silent == 3:
+                asked.append(1)
+                hdc.broken = None
+            return real(faults)
+        with mock.patch.object(uat.Faults, "gone", gone):
+            got = self.run_cases([goes] + [lambda h: None] * 4, hdc)
+        self.assertEqual([1], asked)
+        self.assertEqual("通过", got["PY-05"][0])
+
+    def test_cases_not_run_here_are_not_counted_silent(self):
+        hdc = self.Hdc()
+
+        def goes(h):
+            h.broken = "hung"
+
+        def back(base, page):
+            hdc.broken = None
+        got = self.run_cases([goes] + [lambda h: None] * 4, hdc, back, unmet=("PY-02", "PY-03", "PY-04"))
+        self.assertEqual("通过", got["PY-05"][0])
+        self.assertEqual("在别处跑", got["PY-03"][0])
+
+    def test_a_crash_on_the_way_to_the_baseline_fails_that_case(self):
+        hdc = self.Hdc()
+
+        def reach(base, page):
+            hdc.crash(hdc.now)
+            raise uat.Blocked("没有键盘")
+        got = self.run_cases([lambda h: None], hdc, reach)
+        self.assertEqual(["失败"], self.states(got))
+        self.assertIn("没有键盘", got["PY-01"][1])
+
+    def test_one_there_before_the_run_is_nobodys(self):
+        hdc = self.Hdc()
+        hdc.crash(20261219120000)
+        self.assertEqual(["通过"], self.states(self.run_cases([lambda h: None], hdc)))
+
+    def test_another_apps_is_nobodys(self):
+        self.assertEqual(["通过"], self.states(self.run_cases([lambda h: h.logs.append(f"jscrash-com.other-1-{h.now}001.log")])))
+
+    def test_a_log_that_cannot_be_read_blocks_the_cases_it_leaves_unknown(self):
+        def breaks(h):
+            h.broken = "log"
+        got = self.run_cases([lambda h: None, breaks, lambda h: None])
+        self.assertEqual(["通过", "阻塞", "阻塞"], self.states(got))
+        self.assertIn("Permission denied", got["PY-02"][1])
+
+    def test_read_again_it_tells_of_the_cases_between(self):
+        def breaks(h):
+            h.broken = "log"
+            h.crash(h.now)
+
+        def mends(h):
+            h.broken = None
+        self.assertEqual(["失败", "通过"], self.states(self.run_cases([breaks, mends])))
+
+    def test_an_hdc_that_hangs_blocks_cases_and_the_run_goes_on(self):
+        def hangs(h):
+            h.broken = "hung"
+            h.sh("ls")
+
+        def mends(h):
+            h.broken = None
+        got = self.run_cases([hangs, mends, lambda h: None])
+        self.assertEqual(["阻塞", "通过", "通过"], self.states(got))
+
+    def test_the_run_does_not_begin_where_the_log_cannot_be_read(self):
+        hdc = self.Hdc()
+        hdc.broken = "log"
+        with self.assertRaises(uat.Blocked):
+            self.run_cases([lambda h: None], hdc)
+
+    def test_a_hung_hdc_is_blocked(self):
+        with mock.patch.object(uat.subprocess, "run", side_effect=uat.subprocess.TimeoutExpired("hdc", 120)), \
+                self.assertRaises(uat.Blocked):
+            uat.HdcShell("x").sh("ls")
+
+
 class HarmonyDriverTest(unittest.TestCase):
     """the HarmonyOS driver: keys tapped at the places the keyboard logs, the bar and the field read by their ids"""
 
@@ -2310,9 +2486,18 @@ class HarmonyDriverTest(unittest.TestCase):
                 app = FakeImportApp("还没有文字包，导入后才能打字", "已导入文字包 v1")
                 uat.HarmonyDriver("x", hdc=app)._import_pack()
                 self.assertEqual((app.at, app.sent), (5, [f"{uat.HARMONY_DOWNLOAD}/uat-p.youmopack"]))
-                there = FakeImportApp("文字包 v1（311 MB）", "")
-                uat.HarmonyDriver("x", hdc=there)._import_pack()
-                self.assertEqual((there.at, there.sent), (0, []))
+                app = FakeImportApp("还没有文字包，导入后才能打字", "已导入文字包 v1")
+                app.kept = False
+                with self.assertRaises(uat.Fail):   # an import never takes the user's own file
+                    uat.HarmonyDriver("x", hdc=app)._import_pack()
+                # Packs.ets's packLine
+                for said in ("文字包 v1（311 MB）", "随应用自带，v4（328 MB）", "正在用导入的 v5（328 MB），应用自带 v4",
+                             "随应用自带，v4（328 MB）。以前导入的用不上了，键盘下次打开时自动删掉",
+                             "导入的 v5 打不开，正在用自带的 v4（328 MB），可以删掉导入的"):
+                    with self.subTest(said):
+                        there = FakeImportApp(said, "")
+                        uat.HarmonyDriver("x", hdc=there)._import_pack()
+                        self.assertEqual((there.at, there.sent), (0, []))
                 with self.assertRaises(uat.Blocked):
                     uat.HarmonyDriver("x", hdc=FakeImportApp("文字包已损坏，请重新导入", "导入失败：空间不够"))._import_pack()
 
@@ -2556,12 +2741,39 @@ class HarmonyDriverTest(unittest.TestCase):
         self.assertEqual(1, sum(c.startswith("bm dump") for c in hdc.ran))
 
     def test_a_build_with_neither_pack_nor_group_blocks_at_the_baseline(self):
-        page = _node("", "[0,0][9,9]", children=[
-            _node("pack-state", "[0,0][10,10]", "读不到和键盘共用的数据目录，导入不了文字包：请从应用市场重新安装")])
-        d, _ = self.driver([page])
-        with self.assertRaises(uat.Blocked) as e:
+        # Settings.ets's NO_SHARED_DATA
+        rows = [_node("pack-state", "[0,0][10,10]", "读不到和键盘共用的数据（设置、学到的词）：请重启手机；还不行再从应用市场重新安装，没备份的词会丢")]
+        with mock.patch.object(uat.time, "sleep"):
+            d, _ = self.driver([_node("", "[0,0][9,9]", children=rows + [_node("home-step-pack", "[0,0][10,10]")])])
+            with self.assertRaises(uat.Blocked) as e:
+                d._import_pack()
+            self.assertIn("TEXT_PACK", str(e.exception))
+            # its own pack types without the group
+            d, hdc = self.driver([_node("", "[0,0][9,9]", children=rows)])
             d._import_pack()
-        self.assertIn("TEXT_PACK", str(e.exception))
+            self.assertEqual([], hdc.clicks())
+
+    def test_which_harmony_build_it_is_is_told_by_its_modules(self):
+        class Modules(FakeHdc):
+            dump = ""
+
+            def sh(self, cmd):
+                return self.dump if cmd.startswith("bm dump") else super().sh(cmd)
+
+        with mock.patch.dict(uat.CASES, clear=True), mock.patch.dict(sys.modules):
+            uat.load_scripts(files=["01-setup.py"])
+            own = sys.modules["uat_01_setup"].harmony_own
+            d = uat.HarmonyDriver("x", hdc=Modules())
+            entry = _bm_dump("agc-debug")
+            for dump, has in ((entry, False), (entry + '"moduleName": "textpack",', True)):
+                d.hdc.dump = dump
+                own(d, has)
+                with self.assertRaises(uat.Blocked):
+                    own(d, not has)
+            d.hdc.dump = "error: failed to get information"
+            for has in (True, False):
+                with self.assertRaises(uat.Blocked):
+                    own(d, has)
 
     def test_only_the_groups_the_signing_profile_allows_count(self):
         # as the Mate X7 dumps the keyboard's extension: both builds declare the group, only AGC debug's profile grants it
@@ -2661,6 +2873,15 @@ class ParityTest(unittest.TestCase):
         par, _ = self.parity([self.case("ST-56", "manual:x"), self.case("ST-57", "block:x"), self.case("PR-13", "release:x"),
                               self.case("MN-79", "harmony,manual:x", ("harmony",))])
         self.assertEqual([par[p]["shown"] for p in self.ALL], [set()] * 3)
+
+    def test_a_platforms_own_script_shows_the_cases_it_covers_but_one_by_hand_does_not(self):
+        own = self.case("WD-120", "harmony:x", platforms=("harmony",))
+        hand = self.case("LS-76", "manual:x", platforms=("harmony",))
+        own.covers, hand.covers = ("WD-03",), ("LS-60", "XX-1")
+        par, problems = self.parity([self.case("WD-03"), self.case("LS-60"), own, hand])
+        self.assertEqual({"WD-03", "WD-120"}, par["harmony"]["shown"])
+        self.assertNotIn("WD-03", par["ios"]["shown"])
+        self.assertEqual(["LS-76: covers XX-1, which is no case"], problems)
 
     def test_a_feature_a_platform_lacks_is_absent_not_missing(self):
         par, problems = self.parity([self.case("HK-09")], absent={"ios": {"HK-09": "没有实体键盘"}})

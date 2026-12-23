@@ -50,6 +50,7 @@ object SearchKeywords {
         listOf("pref:Fuzzy/NG_GN") to R.array.kw_typos,
         listOf("pref:ModelLevel", "pref:device_processor") to R.array.kw_model_level,
         listOf("pref:code_row_style") to R.array.kw_code_row,
+        listOf("pref:toolbar_fills_code_row") to R.array.kw_toolbar_fills,
         listOf("pref:disable_animation", "pref:keyboard_motion") to R.array.kw_motion,
         listOf("pref:key_h_spacing_choice", "pref:key_v_spacing_choice") to R.array.kw_key_spacing,
         listOf("page:PinyinCustomPhrase") to R.array.kw_custom_phrases,

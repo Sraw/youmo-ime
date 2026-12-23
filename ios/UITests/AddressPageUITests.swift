@@ -3,6 +3,7 @@ import XCTest
 /// 通用输入 → 网址和邮箱: the app's page over the suffix lists and the book the keyboard learns into.
 extension TypingUITests {
     /// A remembered address listed and forgotten; a suffix added, one swiped away, the list reset; the switch kept.
+    // @Uat("ST-44")
     func testAddressPage() {
         launch(["-testAddresses", "2\tzhang@qq.com"])
         open("settings-shared")

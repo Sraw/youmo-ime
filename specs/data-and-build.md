@@ -231,8 +231,8 @@ they stay: a pack carries no code.
   format down to `text.minFormat`, so users need not fetch the pack anew (text format 2, 0.7.3: one order a character and
   characters past the BMP in `stroke.data`, which apps up to 0.7.2 would index by half a character).
   Data an older pack lacks and the app can do without is found by the pack's file list, not its version
-  (text v2 added 五笔 98's two tables, minVersion stayed 1: `PackStore.hasWubi98`, `InputMethodCatalog.hasWubi98`; v3 brought the new words of `words-202612`, the format
-  unchanged, so an older pack is read as before, without them).
+  (text v2 added 五笔 98's two tables, minVersion stayed 1: `PackStore.hasWubi98`, `InputMethodCatalog.hasWubi98`; v4, 0.8.0, brought the new words of
+  `words-202612`, the audited dictionary and one form an English word, in v3's format, so an older pack is read as before, without them).
 - **Signing.** Ed25519, `youmo-pack`'s own (`lib/engine-rs/pack`, RFC 8032 vectors); the build signs with the
   JDK's. The APK trusts the keys in `BuildConfig.PACK_KEYS`: `app/pack-keys/release.pub`'s, and the
   committed test key (`test-ed25519.pem`, `test.pub`) too only in the build types listed in
@@ -249,6 +249,18 @@ they stay: a pack carries no code.
   `PackImport.look`, and an engine that failed on the user's words is tried on the pack alone before the pack is blamed), and one
   the app's own caught up with, or this app no longer reads, is deleted as the app starts, the app's own opened first. `ios/tools/build.sh` puts in what
   `TEXT_PACK` names; with none (the tests' build) the keyboard asks for an import.
+- **The HarmonyOS app carries its text pack** (0.8.0; the very file Android's release has, `handwriting/` too): the HSP module
+  `harmony/textpack`, installed with the app (`deliveryWithInstall`), its `rawfile/text.youmopack` stored, so that both processes map it
+  in place at its offset in the .hsp and it is on the phone once (`SystemPacks.openOwn`; a `resfile` would be unpacked beside it).
+  The data group's `text.youmopack` is an imported one, used only where that is newer than the app's (`Packs.ets` `lookForPack`,
+  the versions compared by ffi-ohos's `standing`). An import not newer is refused. One no newer, damaged or too old for the app is deleted by the keyboard off its main
+  thread, once its engine is open on the app's own and idle, and an import killed half way (`.part`) with it (`PackSession`, ffi-ohos's `sweep`: judged again with
+  that file locked (`flock`; HarmonyOS lets an app lock no directory), which an import holds as it writes and renames; one it holds is left for the next field);
+  one the engine still maps keeps its bytes until closed. A newer one the keyboard's engine does not open on is passed over, and the app's pages are told (`.unopened`, the keyboard's alone to write, and cleared once its engine is on that pack); one the app's own engine does not open on is passed over in that process (`packToUse`). One for a newer app stays, unused, as does one that cannot be read for now. Nothing of the learning is in
+  either. Unlike iOS the app itself never deletes one as it starts: the user may type before opening it. The own pack
+  being there does not stand in for the data group: told there is none, the keyboard asks again at each field, and a release opens no engine without it. `TEXT_PACK` names the pack for
+  `harmony/tools/build-hap.sh`; a debug build may have none (its keyboard asks for an import), a release without one, or with one
+  `pack-check.py` refuses (packs.properties' version, whole, the release key), fails, and `release-check.sh` wants the module in the .app.
 - **The App Store's build** is `ios/tools/release.sh`: pack, data and engine made, an archive in Release without the tests'
   hooks, then `release-check.py` on it (arm64 for iOS alone, the iPhone alone as device (`TARGETED_DEVICE_FAMILY` 1 on the app and
   keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and
@@ -372,7 +384,8 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
   `tools/keep-release.sh` puts both, with the commit and SHA-256s, in `releases/<platform>-<version>-<build>/` (git-ignored;
   `YOUMO_RELEASES` elsewhere; an unsigned package's name ends in `-unsigned`, and another signed package of the same build
   leaves the first beside it as `.1`) at the end of `assembleRelease`, `releaseBundles`, `bundlePlay` and both `release.sh`, and
-  fails naming what is missing. The Rust release profile carries line tables for it (`debug = "line-tables-only"`); every
+  fails naming what is missing. Android's is the APK without packs, whose libraries are those of 文字版 and 语音版; its
+  SHA256SUMS is not of those downloads. The Rust release profile carries line tables for it (`debug = "line-tables-only"`); every
   package's libraries are stripped of them.
 - No package names a directory of the machine it was built on: rustc and clang are told other names (`no_paths` of
   `tools/rust.sh`, `builtPathNames` in build-logic) and each release's check looks in every file for the home directory, on

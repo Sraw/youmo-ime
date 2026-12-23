@@ -228,6 +228,9 @@ impl LatticeBuilder {
     }
 
     fn agrees(p: &DecoderParts, graph: &SyllableGraph, at: usize, arcs: &Lattice, a: usize) -> bool {
+        if !graph.over_chosen(at, arcs.to[a] as usize) {
+            return true;
+        }
         let word = arcs.word[a];
         let mut text = Vec::new();
         if word == NO_WORD {

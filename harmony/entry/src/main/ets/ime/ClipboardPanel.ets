@@ -415,18 +415,18 @@ function clipsRead(): boolean {
 
 /** 切词 of the bar's clip: the clipboard opens on it. */
 export function splitClip(text: string, id: number | undefined): void {
-  state.splitOnOpen(text, id);
+  CLIPBOARD.splitOnOpen(text, id);
   Typing.openClipboard();
 }
 
 /** 最近 changed by a copy: shown anew if open. */
 export function clipsChanged(): void {
-  if (Typing.shown.clipboard && !state.favorites) {
-    state.load();
+  if (Typing.shown.clipboard && !CLIPBOARD.favorites) {
+    CLIPBOARD.load();
   }
 }
 
-const state: ClipboardState = new ClipboardState();
+export const CLIPBOARD: ClipboardState = new ClipboardState();
 
 const SPLIT_PADDING = 4;
 // Android's touch slop
@@ -444,7 +444,7 @@ interface SweepFrom {
 export struct ClipboardBar {
   @Param colors: Record<string, number> = {};
   @Local shown: Shown = Typing.shown;
-  @Local s: ClipboardState = state;
+  @Local s: ClipboardState = CLIPBOARD;
 
   // another field: the lock found on there would surprise
   @Monitor('shown.fieldStops')
@@ -528,7 +528,7 @@ export struct ClipboardBar {
 @ComponentV2
 export struct ClipboardPanel {
   @Param colors: Record<string, number> = {};
-  @Local s: ClipboardState = state;
+  @Local s: ClipboardState = CLIPBOARD;
   @Local room: number = 0;
   @Local rows: number[][] = [];
   private widths: Map<string, number> = new Map();

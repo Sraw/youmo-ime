@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit.UIGestureRecognizerSubclass
 
 /// 工具栏按钮: Android's ToolbarButtonsFragment, the bar arranged on itself. Shut and open at this width, ⋯'s panel and the
 /// hidden buttons under it: a button is dragged to where it should be, or tapped for a menu that does all a drag does.
@@ -7,6 +8,8 @@ struct ToolbarButtonsView: View {
     @StateObject private var look = ToolbarLook()
     @State private var hiddenOpen = false
     @State private var menuOf: String?
+    // the button's own gesture goes on under a hold, and taps as the finger lifts
+    @State private var dragged = false
     @State private var frames: [String: CGRect] = [:]
     @State private var finger = CGPoint.zero
     @State private var size = CGSize.zero
@@ -58,7 +61,7 @@ struct ToolbarButtonsView: View {
             if let key = menuOf, let menu = edit.menu(key) { menuCard(key, menu) }
         }
         .coordinateSpace(name: Self.space)
-        .background(ButtonDrag(began: began, moved: moved, ended: ended))
+        .background(ButtonDrag(lifted: lifted, began: began, moved: moved, ended: ended))
         .background(GeometryReader { g in
             Color.clear.onAppear { laid(g.size) }.changed(g.size) { laid($0) }
         })
@@ -125,7 +128,7 @@ struct ToolbarButtonsView: View {
             if all.count == 1, !page.left.isEmpty { Spacer(minLength: 0) }
         }
         .frame(height: 46)
-        .background(look.ground)
+        .background(look.ground())
         // no free part to say it in
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(edit.refusedAtRest ? Color.red : .clear, style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
     }
@@ -169,7 +172,7 @@ struct ToolbarButtonsView: View {
             ForEach(end) { slot($0, cell) }
         }
         .frame(height: 46)
-        .background(look.ground)
+        .background(look.ground())
     }
 
     @ViewBuilder
@@ -185,6 +188,8 @@ struct ToolbarButtonsView: View {
             }
             .buttonStyle(.plain)
             .opacity(s.fixed || !s.mine ? 0.45 : 1)
+            // not disabled, which dims it again
+            .allowsHitTesting(s.mine)
             .placed(s.mine && !s.fixed ? "b:\(s.key)" : nil, Self.space)
             .accessibilityHidden(!s.mine)
             .accessibilityLabel(s.fixed ? "展开工具栏，固定在这里" : edit.said(s.key))
@@ -331,7 +336,7 @@ struct ToolbarButtonsView: View {
     // MARK: the menu
 
     private func tapped(_ key: String) {
-        guard edit.held == nil else { return }
+        guard edit.held == nil, !dragged else { return }
         edit.refresh()
         menuOf = key
     }
@@ -409,6 +414,7 @@ struct ToolbarButtonsView: View {
         // a move in the panel scrolls it; what is scrolled out of it lies over the bars still
         let inList = long && (frames["list"]?.contains(at) ?? false)
         guard menuOf == nil, let id = under("b:") ?? (inList ? under("p:") : nil) else { return false }
+        dragged = true
         edit.lift(String(id.dropFirst(2)))
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         moved(at)
@@ -424,6 +430,11 @@ struct ToolbarButtonsView: View {
         if dropped { edit.dropped() } else { edit.letGo() }
     }
 
+    // once the tap of the finger that lifted is past: the next, VoiceOver's too, is no hold's
+    private func lifted() {
+        DispatchQueue.main.async { if dragged { dragged = false } }
+    }
+
     // a bar takes its heading and the line under it too: the finger hides less of it from there
     private func over(_ at: CGPoint) -> ToolbarEdit.Over {
         guard let open = frames["open"], let line = frames["line"], let list = frames["list"], let hidden = frames["hidden"],
@@ -437,17 +448,28 @@ struct ToolbarButtonsView: View {
 
 /// The theme's bar and the engine's icons, as the keyboard has them.
 private final class ToolbarLook: ObservableObject {
-    let ground: Color, ink: Color
+    let ink: Color
+    // from the bottom
+    private let grounds: [Color]
     private let icons: [String: SceneIcon]
 
     init() {
         let dark = UITraitCollection.current.userInterfaceStyle == .dark
-        let colors = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs).map {
-            SceneTheme(text: $0.text, dark: $0.dark, systemLight: [:], systemDark: [:], filesIn: $0.filesIn).colors()
-        } ?? [:]
-        ground = colors["background"].map { Color(ScenePainter.color($0)) } ?? Color(.secondarySystemBackground)
+        let theme = ThemeSource.shown(systemDark: dark, packs: ThemeDrawing.packs).map {
+            SceneTheme(text: $0.text, dark: $0.dark, systemLight: [:], systemDark: [:], filesIn: $0.filesIn)
+        }
+        let colors = theme?.colors() ?? [:]
+        // as SceneView.barGround: the bar's own fill lies over the keyboard's
+        let base = theme?.barBase(scenes: [])
+        let own = base.flatMap { $0.picture ? $0.over : $0.color }
+        grounds = [colors["background"].map { Color(ScenePainter.color($0)) } ?? Color(.secondarySystemBackground)]
+            + (own.map { [Color(ScenePainter.color($0))] } ?? [])
         ink = colors["altKeyText"].map { Color(ScenePainter.color($0)) } ?? .secondary
         icons = ThemeDrawing.icons
+    }
+
+    func ground() -> some View {
+        ZStack { ForEach(grounds.indices, id: \.self) { self.grounds[$0] } }
     }
 
     func icon(_ name: String, _ color: Color) -> some View {
@@ -484,6 +506,8 @@ private extension View {
 /// The finger over the whole page, by UIKit's recognizers on the page's own view: a SwiftUI drag ends with the view it
 /// began on, and the held button's is laid anew as it moves.
 struct ButtonDrag: UIViewRepresentable {
+    /// The last finger on the page is gone: a second one's coming may end the hold before the first lifts.
+    var lifted: () -> Void = {}
     let began: (CGPoint, Bool) -> Bool
     let moved: (CGPoint) -> Void
     let ended: (Bool) -> Void
@@ -498,6 +522,7 @@ struct ButtonDrag: UIViewRepresentable {
         var drag: ButtonDrag?
         private lazy var hold = UILongPressGestureRecognizer(target: self, action: #selector(followed(_:)))
         private lazy var pan = UIPanGestureRecognizer(target: self, action: #selector(followed(_:)))
+        private lazy var fingers = Fingers { [weak self] in self?.drag?.lifted() }
         private weak var on: UIView?
         private var holding = false
         private var scrolling: CADisplayLink?
@@ -516,12 +541,13 @@ struct ButtonDrag: UIViewRepresentable {
                 g.delegate = self
                 page.addGestureRecognizer(g)
             }
+            page.addGestureRecognizer(fingers)
             on = page
         }
 
         func leave() {
             rest()
-            for g in [hold, pan] { on?.removeGestureRecognizer(g) }
+            for g in [hold, pan, fingers] { on?.removeGestureRecognizer(g) }
         }
 
         // one let begin that UIKit then prevents tells no end: a new touch does
@@ -531,6 +557,11 @@ struct ButtonDrag: UIViewRepresentable {
                 drag?.ended(false)
             }
             return true
+        }
+
+        // SwiftUI's own for the panel's button, begun as the finger comes down, would keep the hold from ever beginning
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            g === hold && !(other is UIPanGestureRecognizer)
         }
 
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
@@ -587,5 +618,36 @@ struct ButtonDrag: UIViewRepresentable {
                 drag?.ended(false)
             }
         }
+    }
+}
+
+/// Recognizes nothing: tells when the last finger is gone, whatever the others recognize.
+private final class Fingers: UIGestureRecognizer {
+    private let gone: () -> Void
+    private var down: Set<UITouch> = []
+
+    init(_ gone: @escaping () -> Void) {
+        self.gone = gone
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+    }
+
+    override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { down.formUnion(touches) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { left(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { left(touches) }
+
+    private func left(_ touches: Set<UITouch>) {
+        down.subtract(touches)
+        guard down.isEmpty else { return }
+        state = .failed
+        gone()
+    }
+
+    override func reset() {
+        super.reset()
+        down = []
     }
 }

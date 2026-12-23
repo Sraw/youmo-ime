@@ -20,16 +20,21 @@ pub struct WorkedSum {
 /// read, as on Android: a sum at the very start of a read that fills it may have lost its first digits.
 #[uniffi::export]
 pub fn worked_sum(before: String, after: Option<String>, password: bool) -> Option<WorkedSum> {
-    let units: Vec<u16> = before.encode_utf16().collect();
-    let worked = calculation::read(
-        password,
-        false,
-        CALCULATION_CHARS,
-        |n| Some(units[units.len().saturating_sub(n)..].to_vec()),
-        || after.and_then(|a| a.encode_utf16().next()),
-    )?;
-    let appended = worked.appended();
-    Some(WorkedSum { result: worked.result, sum: String::from_utf16_lossy(&worked.sum), appended })
+    crate::panics::calm(
+        || None,
+        || {
+            let units: Vec<u16> = before.encode_utf16().collect();
+            let worked = calculation::read(
+                password,
+                false,
+                CALCULATION_CHARS,
+                |n| Some(units[units.len().saturating_sub(n)..].to_vec()),
+                || after.and_then(|a| a.encode_utf16().next()),
+            )?;
+            let appended = worked.appended();
+            Some(WorkedSum { result: worked.result, sum: String::from_utf16_lossy(&worked.sum), appended })
+        },
+    )
 }
 
 #[cfg(test)]

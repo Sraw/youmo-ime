@@ -3,7 +3,9 @@
 //! touches a disk: a name in a skin never becomes a path.
 
 use super::SkinError;
-use super::pixels::{Pixels, SkinImage};
+use super::look::SkinFill;
+use super::patch;
+use super::pixels::{Pixels, PxBox, SkinImage};
 use super::text::{self, Ini};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -98,6 +100,9 @@ impl FromIterator<(String, Vec<u8>)> for Entries {
     }
 }
 
+/// A nine-patch picture as read: its pixels, and where its content goes when it says.
+type NineRead = (Rc<Pixels>, Option<PxBox>);
+
 pub struct SkinFiles<'a> {
     entries: &'a Entries,
     platform: &'a dyn SkinPlatform,
@@ -108,6 +113,8 @@ pub struct SkinFiles<'a> {
     whole: RefCell<HashMap<String, Option<Rc<Pixels>>>>,
     // the pictures handed to a look by [face], by name: they live as long as it, so they are not let go with the others
     held: RefCell<HashMap<String, Rc<Pixels>>>,
+    // the pictures inside the `.9.png` handed to a look by [nine], by name
+    nines: RefCell<HashMap<String, NineRead>>,
     held_pixels: Cell<i64>,
     image_failed: Cell<bool>,
 }
@@ -121,6 +128,7 @@ impl<'a> SkinFiles<'a> {
             kept_pixels: Cell::new(0),
             whole: RefCell::default(),
             held: RefCell::default(),
+            nines: RefCell::default(),
             held_pixels: Cell::new(0),
             image_failed: Cell::new(false),
         }
@@ -219,6 +227,21 @@ impl<'a> SkinFiles<'a> {
         let px = self.pixels(Some(name)).filter(|p| self.hold(p.width, p.height))?;
         self.held.borrow_mut().insert(name.to_string(), px.clone());
         Some(px)
+    }
+
+    /// [face] of an uncompiled `.9.png`: the picture inside its border, cut once however many keys share it. A fill of
+    /// its own each time: the theme's files are named by the fill.
+    pub fn nine(&self, name: Option<&str>) -> Option<SkinFill> {
+        let name = name?;
+        if let Some((px, insets)) = self.nines.borrow().get(name) {
+            return Some(SkinFill::image(px.clone(), *insets));
+        }
+        let px = self.pixels(Some(name)).filter(|p| self.hold(p.width, p.height))?;
+        let fill = patch::nine(&px);
+        if let SkinFill::Image(i) = &fill {
+            self.nines.borrow_mut().insert(name.to_string(), (i.pixels.clone(), i.insets));
+        }
+        Some(fill)
     }
 
     /// Whether a look may hold [width]×[height] more pixels: past [limits::MAX_HELD_PIXELS] none is given and the skin is

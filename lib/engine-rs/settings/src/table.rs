@@ -163,6 +163,10 @@ fn conditioned() -> Vec<SettingDef> {
             ),
             NOT_IOS,
         ),
+        when(
+            def("toolbar_fills_code_row", Store::Theme, Kind::Bool, Value::Bool(false), THEME, ""),
+            Cond::Any(vec![is("code_row_style", "Embedded"), Cond::Fact("code_row_inside")]),
+        ),
         def("follow_system_dark_mode", Store::Theme, Kind::Bool, Value::Bool(true), THEME, "section_day_night"),
         when(
             def(
