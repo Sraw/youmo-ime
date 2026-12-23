@@ -1679,10 +1679,10 @@ class PopupOverridesFragmentTest {
             val d = dialogOf(key.label)
             val texts = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
             val resolver = KeyCaps.resolver(st.activity, KeyCaps.defaultBoard(key.name))!!
-            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(it, resolver.defaultOf(KeyId.of(key.name))).under }
+            val opens = resolver.edit(KeyId.of(key.name)).let { RustListEditor.menu(it, resolver.defaultOf(KeyId.of(key.name))).under!! }
             assertTrue(opens in items)
-            assertTrue(texts.toString(), st.s(R.string.long_press_card_summary_no_first, opens, items.size) in texts)
-            assertTrue(texts.toString(), st.s(R.string.long_press_no_first, opens) in texts)
+            // no room for the count on this screen: the card says what its line says
+            assertEquals(texts.toString(), 2, texts.count { it == st.s(R.string.long_press_no_first, opens) })
             assertTrue(texts.toString(), items.none { st.s(R.string.long_press_card_summary, it, items.size) in texts })
             assertTrue(texts.toString(), texts.none { t -> items.any { t == st.s(R.string.swipe_way_said, st.s(R.string.slot_first), it) } })
             d.dismiss()

@@ -117,7 +117,7 @@ class TitleUi(override val ctx: Context, theme: Theme) : Ui {
             root.removeView(it)
             extension = null
             titleText.updateLayoutParams<ConstraintLayout.LayoutParams> {
-                width = wrapContent
+                width = ConstraintLayout.LayoutParams.WRAP_CONTENT
                 endToStart = ConstraintLayout.LayoutParams.UNSET
             }
         }

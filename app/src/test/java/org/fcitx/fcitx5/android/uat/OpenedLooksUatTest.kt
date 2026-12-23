@@ -200,11 +200,16 @@ class OpenedLooksUatTest : SettingsPageUat() {
     @Test
     @Uat("ST-537")
     fun theQuestionAfterAnImportGoesWithItsPage() {
+        // the import saves to the app's folder, not the test's
+        CustomKeyboards.dir = { CustomLayouts.dir() }
+        CustomKeyboards.forget()
         opened(layout("azerty.layout"))
         until("asked: ${title()}") { title() == s(R.string.layout_import_title, "AZERTY") }
-        val import = dialog()
         tap(DialogInterface.BUTTON_POSITIVE)
-        until("asked where to use it") { CustomLayouts.list().isNotEmpty() && dialog().let { it !== import && it.isShowing && title() != s(R.string.loading) } }
+        until("asked where to use it") {
+            CustomLayouts.list().isNotEmpty() && ShadowDialog.getLatestDialog().isShowing &&
+                title() !in listOf(s(R.string.loading), s(R.string.layout_import_title, "AZERTY"))
+        }
         val use = dialog()
         opened(theme("from-maker.theme"), Uri.parse("content://media/external/downloads/11"))
         until("the theme asked about: ${title()}") { page is ThemeFragment && tab() == 0 && title() != null && dialog() !== use && title() != s(R.string.loading) }

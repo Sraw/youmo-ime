@@ -79,23 +79,30 @@ class ThemeFragment : Fragment(), SearchAnchors {
 
     // opened from another app: asked about once, not again on the way back; the page made anew (a turn) before the answer asks again
     private var opened: SettingsRoute.OpenedLook? = null
-    private var unanswered = false
+    private var unanswered: SettingsRoute.OpenedLook? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState?.getBoolean(UNANSWERED) == false) return
-        opened = findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
-        unanswered = opened != null
+        opened = if (savedInstanceState == null) {
+            findNavController().currentBackStackEntry?.takeIf { it.destination.hasRoute<SettingsRoute.OpenedLook>() }?.toRoute()
+        } else {
+            // made anew before the activity gives the nav its graph: no route to ask it for yet
+            savedInstanceState.getString(UNANSWERED)?.let { SettingsRoute.OpenedLook(it, savedInstanceState.getBoolean(UNANSWERED_LAYOUT)) }
+        }
+        unanswered = opened
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(UNANSWERED, unanswered)
+        unanswered?.let {
+            outState.putString(UNANSWERED, it.uri)
+            outState.putBoolean(UNANSWERED_LAYOUT, it.layout)
+        }
     }
 
     /** Taken, declined, or said to be no import. */
     fun openedAnswered() {
-        unanswered = false
+        unanswered = null
     }
 
     /** The file a tab is to import on arrival, given once. */
@@ -265,7 +272,7 @@ class ThemeFragment : Fragment(), SearchAnchors {
 
     override fun onDestroyView() {
         // left with the question open: not asked again on the way back
-        if (activity?.isChangingConfigurations != true) unanswered = false
+        if (activity?.isChangingConfigurations != true) unanswered = null
         super.onDestroyView()
     }
 
@@ -279,6 +286,7 @@ class ThemeFragment : Fragment(), SearchAnchors {
     companion object : SearchablePage {
         private const val LAYOUTS_TAB = 2
         private const val UNANSWERED = "opened_unanswered"
+        private const val UNANSWERED_LAYOUT = "opened_unanswered_layout"
 
         private const val THEME = "view:theme/"
 
