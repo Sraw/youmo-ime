@@ -1103,7 +1103,7 @@ impl<'d> PinyinSession<'d> {
                 self.pieces.pop();
             }
             self.fixes_edited(given, had, keys, false);
-            self.stood_replaced(given, had, keys);
+            self.stood_replaced(given, had, keys, false);
             self.cursor = self.input.len();
         } else {
             if self.cursor == 0 {
@@ -1148,13 +1148,6 @@ impl<'d> PinyinSession<'d> {
         }
         if self.mark().is_some() {
             return self.take_marked(index, of);
-        }
-        let rest = self.input.len() - self.read_from();
-        {
-            let read = &self.last_read;
-            let aside = |c: &Cand| read.shown_aside(c);
-            let n = self.nine_keys.as_ref().expect("nine keys");
-            self.recorder.taking(n, read.offered.as_deref().unwrap_or(&read.candidates), rest, &aside);
         }
         self.note_stood(self.stands());
         // a piece gone back to is read anew with all after it; not read here: a stale syllable takes nothing
@@ -1690,7 +1683,6 @@ impl<'d> PinyinSession<'d> {
             &text,
             &|x| self.stood_first(x),
             taken,
-            self.pieces.is_empty(),
             own,
             slips,
             in_parts,

@@ -342,7 +342,8 @@ its learning still its own), and handwriting and the tables keep the text before
    It lives with the session, so a keyboard made anew (a turn) keeps it, as it keeps a pick.
    What it commits is recorded as corrected against what stood first before the first correction of the input, by
    syllable (`session/stood.rs`), taken at the tap: once one is listed or fixed, the first candidate is what the user
-   made of it. A syllable typed after that counts as it stands now.
+   made of it. The same for a reading taken off the left column, piece picked before it or not; one edited within stays
+   taken while letters of it are left. A syllable typed after that counts as it stands now.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads

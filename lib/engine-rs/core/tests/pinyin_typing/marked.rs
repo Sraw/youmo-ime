@@ -1001,7 +1001,7 @@ fn a_correction_on_the_nine_keys_is_recorded_against_what_stood_first() {
     fn open(l: &Learner) -> Typist {
         l.nine_keys(|_| ())
     }
-    let ways: [Way; 16] = [
+    let ways: [Way; 19] = [
         (
             "from the left",
             |s| {
@@ -1010,6 +1010,37 @@ fn a_correction_on_the_nine_keys_is_recorded_against_what_stood_first() {
                 s.bar(&page, "gao");
             },
             "你高吗",
+            "你好吗",
+        ),
+        (
+            "from the left after a piece picked",
+            |s| {
+                s.keys("6442662");
+                let page = s.take("你");
+                s.bar(&page, "gao");
+            },
+            "你高吗",
+            "",
+        ),
+        (
+            "from the left, more keys after it",
+            |s| {
+                let page = s.keys("64426");
+                let page = s.bar(&page, "ni");
+                s.bar(&page, "gao");
+                s.keys("62");
+            },
+            "你高吗",
+            "你好吗",
+        ),
+        (
+            "from the left, as it stood, before the rest is typed",
+            |s| {
+                let page = s.keys("64");
+                s.bar(&page, "ni");
+                s.keys("42662");
+            },
+            "你好吗",
             "你好吗",
         ),
         (
@@ -1390,7 +1421,22 @@ fn a_reading_edited_within_is_recorded_as_one_taken_as_it_comes() {
     s.end();
     s.keys("62");
     s.act(Action::Pick(0));
-    assert_eq!(whole_row(&l), ("案吗".into(), true, "好".into()));
+    assert_eq!(whole_row(&l), ("案吗".into(), true, "好吗".into()));
+}
+
+#[test]
+fn a_reading_edited_within_is_corrected_with_another_syllable_still_held() {
+    let l = Learner::new(words());
+    let mut s = l.nine_keys(|_| ());
+    let page = s.keys("6442662");
+    s.bar(&page, "mi");
+    chosen(&mut s, 7, "妈");
+    s.cursor(1);
+    s.key('4');
+    s.end();
+    s.act(Action::Pick(0));
+    let row = whole_row(&l);
+    assert!(row.1 && row.0 != row.2, "{row:?}");
 }
 
 #[test]

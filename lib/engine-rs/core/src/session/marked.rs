@@ -4,7 +4,7 @@
 //! A syllable of the input tapped and changed alone: its characters and other readings listed, those beside it held
 //! as shown.
 
-use super::nine_keys::NineKeys;
+use super::nine_keys::{self, NineKeys};
 use super::pinyin_read::is_one_han;
 use super::pinyin_session::{Held, Piece, PinyinSession};
 use super::pressed_keys::PressedKeys;
@@ -270,14 +270,10 @@ impl PinyinSession<'_> {
         }
         let mut mark = self.taken_apart().expect("a syllable listed");
         let before = self.as_it_is();
-        let first_taken = !self.nine_keys.as_ref().is_some_and(|n| n.any_taken());
         self.note_stood(std::mem::take(&mut mark.stands));
-        if first_taken {
-            // for when an edit lets go of all that is held, the reading still taken
-            self.recorder.first_at_take = Some(self.all_stood());
-        }
         let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
+        let letter = nine_keys::is_letter(&n.offered[index as usize]);
         let was = &mark.row[mark.index];
         let length = self.input.len();
         let end = n.take_again(&mut self.input, index, was.at, was.end, &mut self.recorder.pressed, k);
@@ -295,7 +291,7 @@ impl PinyinSession<'_> {
                 (f.at, f.end) = (moved(f.at), moved(f.end));
             }
         }
-        self.stood_replaced(was.at, was.end - was.at, moved(was.end) - was.at);
+        self.stood_replaced(was.at, was.end - was.at, moved(was.end) - was.at, !letter);
         self.fix_row(fixes);
         self.changed(before)
     }
@@ -444,11 +440,13 @@ impl PinyinSession<'_> {
     /// A reading taken from the left while others are held goes with them in one order.
     pub(super) fn take_held(&mut self, index: i32, take: impl FnOnce(&mut Self) -> Option<usize>) -> Option<usize> {
         let before = (!self.fixes.is_empty() || !self.fix_log.is_empty()).then(|| self.as_it_is());
-        let (at, was) = self.nine_keys.as_ref()?.offered_span(index)?;
+        let n = self.nine_keys.as_ref()?;
+        let (at, was) = n.offered_span(index)?;
+        let letter = nine_keys::is_letter(&n.offered[index as usize]);
         let length = self.input.len();
         let cursor = take(self)?;
         let put = was + self.input.len() - length;
-        self.stood_replaced(at, was, put);
+        self.stood_replaced(at, was, put, !letter);
         if let Some(before) = before {
             self.fixes_edited(at, was, put, false);
             self.fix_log.push(Before { then: self.input.clone(), ..before });
