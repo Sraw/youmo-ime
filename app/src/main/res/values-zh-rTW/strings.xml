@@ -1084,6 +1084,10 @@
     <string name="engine_data_phrase_pinyin">詞的聲調：mozillazg/phrase-pinyin-data，本專案校訂</string>
     <string name="engine_data_chaizi">拆字資料：開放詞典 kfcd/chaizi，部件讀音由本專案標注；筆畫表裡部分字的筆順按它的拆分由部件拼出（改作）</string>
     <string name="engine_data_aux_code">自然碼輔助碼表：萬象拼音 amzxyz/rime_wanxiang 的 ZRM-wanxiang.txt，經 HowcanoeWang/rime-lua-aux-code（MIT）轉存，未改動</string>
+    <string name="engine_data_aux_moran">魔然輔助碼表：rimeinn/rime-moran 的 moran_chai.txt（Copyright (C) 2024-2026 Project Moran，主要作者 ksqsf），轉成了 字=碼 的格式，轉後的表也按 CC BY-NC-SA 4.0 授權，只能非商業使用；轉換程式在本專案 lib/engine-rs/dict</string>
+    <string name="engine_data_aux_moqi">墨奇碼輔助碼表：gaboolic/moqima-tables，轉成了 字=碼 的格式</string>
+    <string name="engine_data_aux_hexing">鶴形輔助碼表：萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv 裡「野鹤」一欄（qqj-jj/yehe 按小鶴音形拆的字；小鶴音形是何海峰的方案，https://flypy.cc），轉成了 字=碼 的格式</string>
+    <string name="engine_data_aux_huma">虎碼首末輔助碼表：萬象拼音 amzxyz/rime-wanxiang 的 custom/aux_code.csv 裡「虎码首末」一欄（虎碼的方案：https://www.tiger-code.com），轉成了 字=碼 的格式</string>
     <string name="engine_data_stroke_order">筆畫輸入、筆畫篩選和字卡的筆順（大陸規範筆順）：最初取自 cnchar（theajack/cnchar），之後由本專案維護校正</string>
     <string name="im_auto_select">打滿碼只有一個字時直接上屏</string>
     <string name="im_auto_select_summary">關掉後不自動上屏，等打下一碼時再上屏</string>
@@ -1132,9 +1136,17 @@
     <string name="filter_way_per_char">逐字</string>
     <string name="filter_way_any">任意字</string>
     <string name="aux_code">輔助碼</string>
-    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵、九鍵，和亂序17（照候選上方寫的鍵按）</string>
+    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵、九鍵，和亂序17（照候選上方寫的鍵按）。虎碼首末和五筆在亂序17 上用不了</string>
     <string name="aux_code_off">關</string>
     <string name="aux_code_ziranma">自然碼</string>
+    <string name="aux_code_moran">魔然</string>
+    <string name="aux_code_moqi">墨奇碼</string>
+    <string name="aux_code_hexing">鶴形</string>
+    <string name="aux_code_huma">虎碼首末</string>
+    <string name="aux_code_wubi86">五筆 86 前兩碼</string>
+    <string name="aux_code_wubi98">五筆 98 前兩碼</string>
+    <string name="aux_code_needs_pack_label">%1$s（需要文字包 v5）</string>
+    <string name="aux_code_needs_pack">這份碼表需要文字包 v5</string>
     <string name="aux_code_imported">匯入的碼表</string>
     <string name="aux_mode">輔助碼方式</string>
     <string name="aux_mode_summary">打的字母給哪個字。例：逐字打「jb」，j 給第一個字、b 給第二個字，留下「鎮定」</string>

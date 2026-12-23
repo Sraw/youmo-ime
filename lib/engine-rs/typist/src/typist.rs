@@ -30,6 +30,7 @@ use youmo_engine::runtime::shelf::{self, TABLE_DIR};
 use youmo_engine::runtime::{im, keyboard};
 use youmo_engine::session::Action;
 use youmo_engine::stroke::FilterAct;
+use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
@@ -781,6 +782,12 @@ impl Typist {
     /// Whether the text pack has 五笔 98's tables (v2 on): without them `WubiVersion` `98` types 86's.
     pub fn has_wubi98(&self) -> bool {
         has_wubi98(&self.listener.source)
+    }
+
+    /// `AuxCode`'s values whose table the text pack does not have: 形 is not offered with them.
+    pub fn aux_codes_lacking(&self) -> Vec<String> {
+        let source = &self.listener.source;
+        AuxScheme::lacking(|f| source.find(f).is_ok()).into_iter().map(|s| s.key().to_string()).collect()
     }
 
     /// The input methods the text pack has the data for, in Android's order, by its names (`engine-pinyin`,

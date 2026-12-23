@@ -70,7 +70,7 @@ use crate::pinyin::{LatinWords, NineKeyLetters, ShuangpinScheme, syllables};
 use crate::platform::UserFiles;
 use crate::reading::CandidateReadings;
 use crate::stroke::Strokes;
-use crate::stroke::aux_code::{AuxFile, AuxTable};
+use crate::stroke::aux_code::{AuxFile, AuxScheme, AuxTable};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::io;
@@ -226,7 +226,7 @@ pub struct EngineAssets<'d> {
     shelf: Option<super::shelf::Shelf<'d>>,
     emoji: OnceCell<EmojiData>,
     chaizi: OnceCell<Chaizi>,
-    aux_code: OnceCell<Option<Rc<AuxTable>>>,
+    aux_code: RefCell<Option<(AuxScheme, Option<Rc<AuxTable>>)>>,
     aux_imported: RefCell<AuxFile>,
     char_readings: OnceCell<PartReadings>,
     readings: OnceCell<CandidateReadings<'d>>,
@@ -270,7 +270,7 @@ impl<'d> EngineAssets<'d> {
             text_shows: Box::new(|_| true),
             emoji: OnceCell::new(),
             chaizi: OnceCell::new(),
-            aux_code: OnceCell::new(),
+            aux_code: RefCell::new(None),
             aux_imported: RefCell::default(),
             char_readings: OnceCell::new(),
             readings: OnceCell::new(),
@@ -525,14 +525,22 @@ impl<'d> EngineAssets<'d> {
         crate::phrase::Symbols::drawn(word, |c| self.shows(c))
     }
 
-    /// 自然码辅助码's table, the app's own, read at first need; None where it does not read.
-    pub fn aux_code(&self) -> Option<Rc<AuxTable>> {
-        self.aux_code
-            .get_or_init(|| {
-                let read = |b: Bytes| AuxTable::parse(&b).ok().map(|r| Rc::new(r.table));
-                self.read_or(files::AUX_CODE_DATA, "no aux codes", None, read)
-            })
-            .clone()
+    /// A built-in 辅助码's table, read at first need, the last scheme's kept; None where it does not read, as a scheme
+    /// newer than the text pack.
+    pub fn aux_code(&self, scheme: AuxScheme) -> Option<Rc<AuxTable>> {
+        if let Some((_, table)) = self.aux_code.borrow().as_ref().filter(|(s, _)| *s == scheme) {
+            return table.clone();
+        }
+        let table = scheme.file().and_then(|name| match self.blobs.load(name) {
+            Ok(bytes) => AuxTable::parse(&bytes).ok().map(|r| Rc::new(r.table)),
+            Err(e) if e.kind() == io::ErrorKind::NotFound && scheme != AuxScheme::Ziranma => None,
+            Err(e) => {
+                (self.on_error)(io::Error::new(e.kind(), format!("cannot read {name}: no aux codes")));
+                None
+            }
+        });
+        *self.aux_code.borrow_mut() = Some((scheme, table.clone()));
+        table
     }
 
     /// The user's imported aux code table in [files], read again where it changed.

@@ -79,6 +79,14 @@ struct SettingSection: Identifiable {
 
 enum SettingTexts {
     // each filter's own: strokes, tones, aux letters
+    // a scheme whose table the text pack does not have is not listed
+    private static let auxCodes: [(value: String, name: String)] = {
+        let lacking = Shared.pack.map { packAuxCodesLacking(path: $0.path) } ?? []
+        return [
+            ("Off", "关"), ("Ziranma", "自然码"), ("Moran", "魔然"), ("Moqi", "墨奇码"), ("Hexing", "鹤形"), ("Huma", "虎码首末"),
+            ("Wubi86", "五笔 86 前两码"), ("Wubi98", "五笔 98 前两码"), ("Imported", "导入的码表"),
+        ].filter { !lacking.contains($0.0) }
+    }()
     private static let filterWays: [(value: String, name: String)] = [("Head", "首字"), ("PerChar", "逐字"), ("Any", "任意字")]
 
     static var shared: [SettingSection] {
@@ -129,8 +137,8 @@ enum SettingTexts {
             SettingItem(id: "Abbreviations", title: "简拼",
                         summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
-                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）",
-                        look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
+                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了",
+                        look: .plain(names: auxCodes)),
             SettingItem(id: "AuxCodeMode", title: "辅助码方式", summary: "打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」",
                         look: .plain(names: filterWays)),
             SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",

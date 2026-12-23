@@ -4,6 +4,7 @@
 //! Compiles the data files the engine maps, from their text sources (specs/data-and-build.md), on the build host.
 
 mod apart;
+mod aux_codes;
 mod char_readings;
 mod chars;
 mod container;
@@ -39,7 +40,7 @@ struct Command {
 
 const MANY: usize = usize::MAX;
 
-const COMMANDS: [Command; 15] = [
+const COMMANDS: [Command; 16] = [
     Command {
         synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
@@ -62,6 +63,13 @@ for a model they were not made for, is written there",
 (98 五笔拼音)",
         inputs: (1, 2),
         run: wubi98,
+    },
+    Command {
+        synopsis: "auxcode -o <out> --form <tabbed|column|wubi> [--column <name>] [--note <text>] <table>",
+        about: "a 辅助码 table (字=码) from 墨奇码's or 魔然's 字<tab>码 lines, a column of 万象's aux_code.csv, or the full
+codes of a 五笔 table `table` compiles; --note is a comment on its first line: whose it is and its terms",
+        inputs: (1, 1),
+        run: aux_code,
     },
     Command {
         synopsis: "opencc -o <out> <STPhrases.txt> <STCharacters.txt> <TWVariants.txt>",
@@ -483,6 +491,22 @@ fn wubi98(o: &Options) -> Result<()> {
     let (text, entries) = table::wubi98(&bytes(&o.inputs[0])?, &o.inputs[0], pinyin.as_deref())?;
     println!("wubi98: {entries} entries{}", if pinyin.is_some() { " and the pinyin ones" } else { "" });
     o.write(text)
+}
+
+fn aux_code(o: &Options) -> Result<()> {
+    let (path, form) = (&o.inputs[0], o.path("--form"));
+    let text = read(path)?;
+    let made = match (form, o.values.get("--column")) {
+        ("tabbed", None) => aux_codes::tabbed(&text, path)?,
+        ("column", Some(name)) => aux_codes::column(&text, path, name)?,
+        ("wubi", None) => aux_codes::full_codes(&table::Table::read(&text, path)?, path)?,
+        _ => return Err(format!("not a form, or not with its --column: {form}").into()),
+    };
+    let note = o.values.get("--note").map(|n| format!("# {n}\n")).unwrap_or_default();
+    ensure!(note.lines().count() <= 1, "--note is one line");
+    let table = &made.table;
+    println!("auxcode: {} characters, {} codes, {} left out", table.chars(), table.codes_count(), made.left_out);
+    o.write(note + &table.normalized())
 }
 
 fn opencc(o: &Options) -> Result<()> {

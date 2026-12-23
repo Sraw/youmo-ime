@@ -113,7 +113,7 @@ class AssetPacksPlugin : Plugin<Project> {
             "text" to listOf(
                 EngineDataPlugin.COMPILE_TASK, EngineDataPlugin.ENGLISH_TASK, EngineDataPlugin.MODEL_TASK,
                 EngineDataPlugin.TABLES_TASK, HandwritingDataPlugin.EXTRACT_TASK,
-            ),
+            ) + EngineDataPlugin.AUX_TABLE_TASKS,
             "voice" to listOf(VoiceDataPlugin.COPY_TASK),
             "voice-fun" to listOf(VoiceFunDataPlugin.COPY_TASK),
         )

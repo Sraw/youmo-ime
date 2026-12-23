@@ -2009,6 +2009,52 @@ fn aux_pack(name: &str) -> (PathBuf, Vec<String>) {
     aux_pack_of(name, ["zz", "ab", "ac", "bc"])
 }
 
+// the pack's tables beside 自然码's: each types by its own codes, one the pack lacks offers nothing and fails nothing, and
+// 乱序17 takes those coded by initials
+// @Uat("PY-431")
+#[test]
+fn an_aux_code_of_the_text_packs_is_offered_where_the_pack_has_its_table() {
+    let (plain, lone) = aux_pack("aux-of-the-pack");
+    // characters the engine tells a table of initials by, as 墨奇码 and as 五笔 86 code them
+    let initials = format!("{}=qx\n林=mm\n钱=jj\n打=fd\n说=yx\n河=dk\n花=cb\n地=ty\n妈=nm\n笑=vy\n轻=ig\n", lone[1]);
+    let shapes = format!("{}=qf\n林=ss\n钱=qg\n打=rs\n说=yu\n河=is\n花=aw\n地=fb\n妈=vc\n笑=tt\n轻=lc\n", lone[1]);
+    let data = std::fs::read(fixture()).unwrap();
+    let files: [(&str, &[u8]); 4] = [
+        ("manifest.json", b"{}"),
+        ("engine/pinyin.data", &data),
+        ("engine/table/auxcode-moqi.data", initials.as_bytes()),
+        ("engine/table/auxcode-wubi86.data", shapes.as_bytes()),
+    ];
+    let p = scratch("aux-of-the-pack-tables").join("tables.youmopack");
+    std::fs::write(&p, stored_zip(&files)).unwrap();
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    assert_eq!(t.aux_codes_lacking(), ["Moran", "Hexing", "Huma", "Wubi98"]);
+    let mut kept = |scheme: &str| {
+        t.reset().unwrap();
+        t.set_options("HIGH", &options(&[("AuxCode", scheme)])).unwrap();
+        if !typed(&mut t, "hao").aux_code_offered {
+            return None;
+        }
+        filter(&mut t, FilterAct::Aux);
+        t.key(Key::Char('q'), true).unwrap();
+        Some(t.key(Key::Char(if scheme == "Moqi" { 'x' } else { 'f' }), true).unwrap().candidates)
+    };
+    assert_eq!(kept("Moqi"), Some(vec![lone[1].clone()]));
+    assert_eq!(kept("Wubi86"), Some(vec![lone[1].clone()]));
+    assert_eq!(kept("Moran"), None, "no table of it in the pack");
+    assert_eq!(kept("NewerThanThis"), None, "a later version's scheme is Off");
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    let mut on_luan17 = |scheme: &str| {
+        t.reset().unwrap();
+        t.set_options("HIGH", &options(&[("ShuangpinProfile", "Luan17"), ("AuxCode", scheme)])).unwrap();
+        typed(&mut t, "hb").aux_code_offered
+    };
+    assert!(on_luan17("Moqi"));
+    assert!(!on_luan17("Wubi86"));
+    let old = Typist::open(&plain, None, ZONE, NOW).unwrap();
+    assert_eq!(old.aux_codes_lacking().len(), 6, "a pack before v5");
+}
+
 // the same with [codes] for its first four
 fn aux_pack_of(name: &str, codes: [&str; 4]) -> (PathBuf, Vec<String>) {
     let mut t = Typist::open(&pack(name), None, ZONE, NOW).unwrap();

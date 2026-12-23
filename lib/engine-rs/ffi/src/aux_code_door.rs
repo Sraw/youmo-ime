@@ -4,7 +4,7 @@
 //! 辅助码's imported table: read and written by the engine's rules, into the user directory the engine reads it from.
 
 use std::path::Path;
-use youmo_engine::stroke::aux_code;
+use youmo_engine::stroke::aux_code::{self, AuxScheme};
 
 /// An import's outcome: [failure] `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
 /// and whether 乱序17 types it: its letters stand for initials.
@@ -43,4 +43,11 @@ pub struct RsAuxKept {
 pub fn aux_code_imported(user_dir: String) -> RsAuxKept {
     let (chars, on_luan17) = aux_code::imported(Path::new(&user_dir));
     RsAuxKept { chars: chars as u32, on_luan17 }
+}
+
+/// `AuxCode`'s values whose table is none of a text pack's [paths]: all but 自然码 before v5.
+#[uniffi::export]
+pub fn aux_codes_lacking(paths: Vec<String>) -> Vec<String> {
+    let lacking = AuxScheme::lacking(|f| paths.iter().any(|p| p == f));
+    lacking.into_iter().map(|s| s.key().to_string()).collect()
 }

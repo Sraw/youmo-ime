@@ -13,6 +13,8 @@ import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Exec
@@ -159,6 +161,52 @@ class EngineDataPlugin : Plugin<Project> {
             "engine-data/rime-lua-aux-code-${AUX_CODE_COMMIT.take(8)}-ZRM-wanxiang.txt",
         )
 
+        // 魔然's codes: components/chars/source/moran_chai.txt, whose own header says CC BY-NC-SA 4.0 (the repository's GPL v3
+        // is for files that say nothing)
+        private const val MORAN_COMMIT = "f8fe2551f9d25399c7771fd145cd525d01985551"
+        private val MORAN = Download(
+            "https://raw.githubusercontent.com/rimeinn/rime-moran/$MORAN_COMMIT/components/chars/source/moran_chai.txt",
+            "76f41967d87d56a13f7ef13de95d688413ef87b756d01afd6c020a16cd58073a",
+            "engine-data/rime-moran-${MORAN_COMMIT.take(8)}-moran_chai.txt",
+        )
+        // 墨奇码 from its author (MIT): 万象's column of it is the same for 99.9% of its characters and has half as many
+        private const val MOQI_COMMIT = "405a7ca94886f265a00df45dcac2fed245b5bbe1"
+        private val MOQI = Download(
+            "https://raw.githubusercontent.com/gaboolic/moqima-tables/$MOQI_COMMIT/moqima_gb18030.txt",
+            "66deab4aaba1285e3c85eb3a364c21bc08db1911b61df8e934f0d006ca7e7923",
+            "engine-data/moqima-tables-${MOQI_COMMIT.take(8)}-moqima_gb18030.txt",
+        )
+        // 万象拼音's table of several codes, a column each (CC BY 4.0)
+        private const val WANXIANG_COMMIT = "146600ef7fe021e42fd8800ff0acffe86388d1ad"
+        private val WANXIANG_AUX = Download(
+            "https://raw.githubusercontent.com/amzxyz/rime-wanxiang/$WANXIANG_COMMIT/custom/aux_code.csv",
+            "7c53eb354fc1fc4fb7a7b87a9aea0c6204346234ed70bb36375957f80c8c7131",
+            "engine-data/rime-wanxiang-${WANXIANG_COMMIT.take(8)}-aux_code.csv",
+        )
+
+        /** A 辅助码 table of the text pack, `engine/table/auxcode-[id].data` (the engine's `AuxScheme.file`): how the tool reads its source, and its first line. */
+        private class AuxTable(val id: String, val note: String, vararg val form: String) {
+            val task = "$AUX_CODE_TASK${id.replaceFirstChar(Char::uppercase)}"
+        }
+
+        private const val WANXIANG_NOTE = "万象拼音 https://github.com/amzxyz/rime-wanxiang custom/aux_code.csv, CC BY 4.0, converted"
+        private val AUX_TABLES = listOf(
+            AuxTable(
+                "moran",
+                "魔然 (C) 2024-2026 Project Moran https://github.com/rimeinn/rime-moran moran_chai.txt, CC BY-NC-SA 4.0 " +
+                    "https://creativecommons.org/licenses/by-nc-sa/4.0/, converted, under the same terms",
+                "--form", "tabbed",
+            ),
+            AuxTable("moqi", "墨奇码 Copyright (c) 2024 gaboolic https://github.com/gaboolic/moqima-tables, MIT License, converted", "--form", "tabbed"),
+            AuxTable("hexing", "鹤形, 野鹤's: $WANXIANG_NOTE", "--form", "column", "--column", "野鹤"),
+            AuxTable("huma", "虎码首末: $WANXIANG_NOTE", "--form", "column", "--column", "虎码首末"),
+            AuxTable("wubi86", "五笔 86's full codes' first two letters", "--form", "wubi"),
+            AuxTable("wubi98", "五笔 98's full codes' first two letters", "--form", "wubi"),
+        )
+
+        /** The tasks that make them, one each: a pack goes without a table by leaving its task out. */
+        val AUX_TABLE_TASKS = AUX_TABLES.map { it.task }
+
         const val CHAR_INFO_TASK = "compileCharInfo"
         // each character's radical and strokes for its card: Unihan's kRSUnicode and kTotalStrokes
         private val UNIHAN_ZIP = Download(
@@ -215,6 +263,9 @@ class EngineDataPlugin : Plugin<Project> {
         val emojiWords = registerDownload(target, "downloadEmojiWords", EMOJI_WORDS, downloadsDir)
         val chaiziDownload = registerDownload(target, "downloadChaizi", CHAIZI, downloadsDir)
         val auxCodeDownload = registerDownload(target, "downloadAuxCode", AUX_CODE, downloadsDir)
+        val moranDownload = registerDownload(target, "downloadAuxCodeMoran", MORAN, downloadsDir)
+        val moqiDownload = registerDownload(target, "downloadAuxCodeMoqi", MOQI, downloadsDir)
+        val wanxiangDownload = registerDownload(target, "downloadAuxCodeWanxiang", WANXIANG_AUX, downloadsDir)
         val unihanZip = registerDownload(target, "downloadUnihanZip", UNIHAN_ZIP, downloadsDir)
         val radicals = registerDownload(target, "downloadCjkRadicals", RADICALS, downloadsDir)
 
@@ -330,6 +381,23 @@ class EngineDataPlugin : Plugin<Project> {
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-tables"))
         }
+        val auxTables = AUX_TABLES.map { aux ->
+            target.tasks.register<CompileAuxTable>(aux.task) {
+                this.tool.set(tool)
+                source.set(
+                    when (aux.id) {
+                        "moran" -> moranDownload.flatMap { it.outputFile }
+                        "moqi" -> moqiDownload.flatMap { it.outputFile }
+                        "wubi86" -> table.flatMap { it.outputDir.file("wbx.txt") }
+                        "wubi98" -> wubi98.flatMap { it.outputDir.file("wbx98.txt") }
+                        else -> wanxiangDownload.flatMap { it.outputFile }
+                    },
+                )
+                form.set(aux.form.toList() + listOf("--note", aux.note))
+                file.set("table/auxcode-${aux.id}.data")
+                outputDir.set(target.layout.buildDirectory.dir("generated/engine-auxcode-${aux.id}"))
+            }
+        }
         val models = MODELS.entries.mapIndexed { i, (name, sha) ->
             registerDownload(target, "downloadSentenceModel$i", Download(MODEL_URL + name, sha, "sentence-models/$name"), downloadsDir)
         }
@@ -362,7 +430,7 @@ class EngineDataPlugin : Plugin<Project> {
             chaizi.flatMap { it.outputDir }, charInfo.flatMap { it.outputDir }, compileTables.flatMap { it.outputDir },
             copyModels.flatMap { it.outputDir }, opencc.flatMap { it.outputDir }, charLevels.flatMap { it.outputDir },
             auxCode.flatMap { it.outputDir },
-        ).forEach { target.artifacts.add(DATA_CONFIGURATION, it) }
+        ).plus(auxTables.map { t -> t.flatMap { it.outputDir } }).forEach { target.artifacts.add(DATA_CONFIGURATION, it) }
     }
 
     private fun stem(source: Source) = source.name.substringBefore('-').substringBefore('.')
@@ -654,6 +722,23 @@ class EngineDataPlugin : Plugin<Project> {
             out.mkdirs()
             source.get().asFile.copyTo(out.resolve("auxcode.data"), overwrite = true)
         }
+    }
+
+    /** One of [AUX_TABLES], as [form] has the tool read [source]. */
+    @CacheableTask
+    abstract class CompileAuxTable : ToolDataTask() {
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NONE)
+        abstract val source: RegularFileProperty
+
+        @get:Input
+        abstract val form: ListProperty<String>
+
+        @get:Input
+        abstract val file: Property<String>
+
+        @TaskAction
+        fun compile() = runTool(file.get()) { listOf("auxcode", "-o", it) + form.get() + source.get().asFile.path }
     }
 
     @DisableCachingByDefault(because = "copying is quicker than the cache would be")

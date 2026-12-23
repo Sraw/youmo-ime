@@ -1112,6 +1112,10 @@
     <string name="engine_data_phrase_pinyin">Tones of words: mozillazg/phrase-pinyin-data, put right by this project</string>
     <string name="engine_data_chaizi">Character decompositions: the open dictionary kfcd/chaizi, its components given readings by this project; its splits also build some characters\' stroke orders in the stroke table (adapted)</string>
     <string name="engine_data_aux_code">自然码 auxiliary codes: 万象拼音\'s ZRM-wanxiang.txt (amzxyz/rime_wanxiang) as HowcanoeWang/rime-lua-aux-code (MIT) keeps it, unchanged</string>
+    <string name="engine_data_aux_moran">魔然 auxiliary codes: moran_chai.txt of rimeinn/rime-moran (Copyright (C) 2024-2026 Project Moran, primary author ksqsf), converted to 字=码 lines; the converted table is under CC BY-NC-SA 4.0 too, non-commercial use only; the converter is this project\'s lib/engine-rs/dict</string>
+    <string name="engine_data_aux_moqi">墨奇码 auxiliary codes: gaboolic/moqima-tables, converted to 字=码 lines</string>
+    <string name="engine_data_aux_hexing">鹤形 auxiliary codes: the 野鹤 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang (characters divided by qqj-jj/yehe after 小鹤音形, 何海峰\'s scheme, https://flypy.cc), converted to 字=码 lines</string>
+    <string name="engine_data_aux_huma">虎码首末 auxiliary codes: the 虎码首末 column of custom/aux_code.csv in 万象拼音, amzxyz/rime-wanxiang (虎码\'s scheme: https://www.tiger-code.com), converted to 字=码 lines</string>
     <string name="engine_data_stroke_order">Stroke orders for stroke input, the stroke filter and a character\'s card (the mainland\'s standard): first taken from cnchar (theajack/cnchar), kept and corrected by this project since</string>
     <string name="im_auto_select">Commit a lone full code at once</string>
     <string name="im_auto_select_summary">Off, it waits for the next code\'s first key</string>
@@ -1160,9 +1164,17 @@
     <string name="filter_way_per_char">One per character</string>
     <string name="filter_way_any">Any character</string>
     <string name="aux_code">Auxiliary code</string>
-    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate)</string>
+    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate). Huma and Wubi do not work on 乱序17</string>
     <string name="aux_code_off">Off</string>
     <string name="aux_code_ziranma">自然码</string>
+    <string name="aux_code_moran">Moran (魔然)</string>
+    <string name="aux_code_moqi">Moqi (墨奇码)</string>
+    <string name="aux_code_hexing">Hexing (鹤形)</string>
+    <string name="aux_code_huma">Huma (虎码首末)</string>
+    <string name="aux_code_wubi86">Wubi 86, first two letters</string>
+    <string name="aux_code_wubi98">Wubi 98, first two letters</string>
+    <string name="aux_code_needs_pack_label">%1$s (needs text pack v5)</string>
+    <string name="aux_code_needs_pack">This table needs text pack v5</string>
     <string name="aux_code_imported">Imported table</string>
     <string name="aux_mode">Auxiliary code mode</string>
     <string name="aux_mode_summary">Which character the letters are of. One per character, jb: j the first\'s, b the second\'s, keeps 镇定</string>
