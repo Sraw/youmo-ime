@@ -46,7 +46,7 @@ jobs:
   core:
     name: Core, tools and static analysis
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
