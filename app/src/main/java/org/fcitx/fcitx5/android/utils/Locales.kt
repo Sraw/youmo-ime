@@ -9,22 +9,20 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Build
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import java.util.Locale
 
 object Locales {
 
-    /** Empty for the phone's. Below 13 appcompat knows them only after an activity starts, so the keyboard reads the app's copy. */
+    /** Empty for the phone's. Below 13 the app's copy: appcompat knows them only after an activity starts, and a pick only after the app's resources must have it. */
     fun picked(context: Context): LocaleListCompat =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             LocaleListCompat.wrap(context.getSystemService(LocaleManager::class.java).applicationLocales)
         } else {
-            AppCompatDelegate.getApplicationLocales().takeUnless { it.isEmpty }
-                ?: AppPrefs.getInstance().internal.appLanguage.getValue().let {
-                    if (it.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(it)
-                }
+            AppPrefs.getInstance().internal.appLanguage.getValue().let {
+                if (it.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(it)
+            }
         }
 
     lateinit var fcitxLocale: String

@@ -5,37 +5,42 @@
 package org.fcitx.fcitx5.android.input
 
 import android.content.Context
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ArrayAdapter
+import android.widget.CheckedTextView
 import android.widget.FrameLayout
 import android.widget.ListPopupWindow
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnPreDraw
-import kotlin.math.max
 import org.fcitx.fcitx5.android.utils.styledColor
 import splitties.dimensions.dp
 
 /**
- * A menu of icons and names over the keyboard. Not a PopupMenu: one takes the window focus from the editor, and some
+ * A menu of names, with icons or ticks, over the keyboard. Not a PopupMenu: one takes the window focus from the editor, and some
  * then finish composing (an English word is composed in the field) or start their input again, which puts the panel
  * away. Not focusable, its back and outside touches come to the keyboard, whose [InputView] hands them to its owner.
  */
 class IconMenu(private val anchor: View, private val rows: List<Row>, private val onPick: (Int) -> Unit) {
 
-    class Row(val label: String, @field:DrawableRes val icon: Int, val enabled: Boolean = true)
+    /** [checked]: whether it is the one in use; null in a menu that ticks none. */
+    class Row(val label: CharSequence, @field:DrawableRes val icon: Int? = null, val enabled: Boolean = true, val checked: Boolean? = null)
 
     fun show(onDismiss: (ListPopupWindow) -> Unit): ListPopupWindow {
         val ctx = anchor.context
         val adapter = Adapter(ctx, rows)
+        val widest = adapter.widest(FrameLayout(ctx))
+        val room = ctx.resources.displayMetrics.widthPixels - ctx.dp(EDGE_DP)
+        adapter.wraps = widest > room
         return ListPopupWindow(ctx, null, android.R.attr.popupMenuStyle).apply {
             isModal = false
             anchorView = anchor
             setAdapter(adapter)
-            setContentWidth(max(adapter.widest(FrameLayout(ctx)), ctx.dp(MIN_WIDTH_DP)))
+            setContentWidth(widest.coerceAtLeast(ctx.dp(MIN_WIDTH_DP)).coerceAtMost(room))
             setOnItemClickListener { _, _, position, _ ->
                 dismiss()
                 onPick(position)
@@ -50,15 +55,31 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
     }
 
     private class Adapter(ctx: Context, private val rows: List<Row>) :
-        ArrayAdapter<String>(ctx, android.R.layout.simple_list_item_1, rows.map { it.label }) {
+        ArrayAdapter<CharSequence>(
+            ctx,
+            if (rows.any { it.checked != null }) android.R.layout.simple_list_item_single_choice else android.R.layout.simple_list_item_1,
+            rows.map { it.label },
+        ) {
         private val tint = ctx.styledColor(android.R.attr.colorControlNormal)
+
+        // the popup's list lets a row that is a TextView run on sideways, cut off, instead of wrapping: one in a frame wraps
+        var wraps = false
 
         override fun areAllItemsEnabled() = false
         override fun isEnabled(position: Int) = rows[position].enabled
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            if (!wraps) return row(position, convertView, parent)
+            val frame = convertView as? FrameLayout ?: FrameLayout(context)
+            val row = row(position, frame.getChildAt(0), frame)
+            if (row.parent == null) frame.addView(row)
+            return frame
+        }
+
+        private fun row(position: Int, convertView: View?, parent: ViewGroup): View =
             (super.getView(position, convertView, parent) as TextView).apply {
-                val icon = ContextCompat.getDrawable(context, rows[position].icon)?.mutate()?.also { it.setTint(tint) }
+                val icon = rows[position].icon?.let { ContextCompat.getDrawable(context, it) }?.mutate()?.also { it.setTint(tint) }
                 setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+                (this as? CheckedTextView)?.isChecked = rows[position].checked == true
                 compoundDrawablePadding = context.dp(ICON_GAP_DP)
                 isEnabled = rows[position].enabled
             }
@@ -78,6 +99,36 @@ class IconMenu(private val anchor: View, private val rows: List<Row>, private va
 
     private companion object {
         const val MIN_WIDTH_DP = 196
+        const val EDGE_DP = 32
         const val ICON_GAP_DP = 16
     }
+}
+
+/** The [IconMenu] a place has up, one at a time. */
+class OpenMenu {
+
+    var shown: ListPopupWindow? = null
+        private set
+    private var closedAt = 0L
+
+    fun show(menu: IconMenu) {
+        close()
+        shown = menu.show { if (it === shown) closed() }
+    }
+
+    /** True where one was up. */
+    fun close(): Boolean {
+        val open = shown ?: return false
+        closed()
+        open.dismiss()
+        return true
+    }
+
+    private fun closed() {
+        shown = null
+        closedAt = SystemClock.uptimeMillis()
+    }
+
+    /** A touch gone down at [downTime] closes the menu, or closed it before it came here, and does nothing else. */
+    fun takes(downTime: Long): Boolean = close() || downTime <= closedAt
 }

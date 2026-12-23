@@ -159,23 +159,31 @@ impl Learner {
     }
 
     /// The input methods [theirs], a record 0.7.3 backed up, was used with and 调频 off, but this phone never was: its
-    /// user knows the order otherwise.
+    /// user knows the order otherwise. With those still untold; none where it adds none.
     pub fn order_changed_by(&mut self, theirs: &LearnState) -> Vec<String> {
         let log = self.log();
+        let mut due = self.untold().to_vec();
         let here = locked(&log);
         let off = self.old_order.iter().flat_map(|o| &o.off);
-        off.filter(|im| used_in(theirs, im) && !used_in(here.state(), im)).map(|im| im.to_string()).collect()
+        let new = off.filter(|im| used_in(theirs, im) && !used_in(here.state(), im) && !due.iter().any(|d| d == *im));
+        let new: Vec<String> = new.map(|im| im.to_string()).collect();
+        if new.is_empty() {
+            return new;
+        }
+        due.extend(new);
+        due
     }
 
-    /// The users of [ims] are to be told as after an upgrade, beside those still untold.
-    pub fn order_changed(&mut self, ims: Vec<String>) {
+    /// The users of [ims] alone are to be told, as after an upgrade; whose it was before.
+    pub fn order_changed(&mut self, ims: Vec<String>) -> Vec<String> {
+        let before = self.untold().to_vec();
         if ims.is_empty() {
-            return;
+            self.order_notice_told();
+        } else {
+            self.write_notice(ims.clone());
+            self.order_notice = Some(ims);
         }
-        let mut due = self.untold().to_vec();
-        due.extend(ims);
-        self.write_notice(due.clone());
-        self.order_notice = Some(due);
+        before
     }
 
     fn untold(&mut self) -> &[String] {

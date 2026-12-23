@@ -17,7 +17,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
-import org.fcitx.fcitx5.android.input.clipboardMenu
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -85,7 +85,7 @@ class ClipboardSplitUatTest {
         h.waitFor("stored") { ClipboardManager.lastEntry?.text == "mima1234" }
         h.waitFor("dots listed") { startingWith("•") != null }
         held(startingWith("•")!!)
-        val titles = h.clipboardMenu()
+        val titles = h.menuTitles()
         assertTrue(titles.toString(), s(R.string.delete) in titles)
         assertFalse(titles.toString(), s(R.string.clipboard_split) in titles)
     }

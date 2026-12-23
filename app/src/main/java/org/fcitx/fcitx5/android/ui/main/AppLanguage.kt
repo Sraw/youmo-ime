@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.content.Context
+import android.os.Build
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -78,10 +79,11 @@ object AppLanguage {
 
     fun set(tag: String) {
         AppPrefs.getInstance().internal.appLanguage.setValue(tag)
+        // first: below Android 13 appcompat takes the application's resources for the phone's languages
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) FcitxApplication.getInstance().languagePicked()
         AppCompatDelegate.setApplicationLocales(
             if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag)
         )
-        FcitxApplication.getInstance().languagePicked()
         // fcitx names its input methods and config pages in the language it starts in;
         // one not running starts in this one anyway
         Locales.onLocalesPicked(appContext)

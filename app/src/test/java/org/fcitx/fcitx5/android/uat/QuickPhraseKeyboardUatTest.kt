@@ -24,7 +24,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
-import org.fcitx.fcitx5.android.input.clipboardMenu
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.ui.main.MainActivity
@@ -339,7 +339,7 @@ class QuickPhraseKeyboardUatTest {
         h.idle()
     }
 
-    private fun menuTitles(): List<String> = h.clipboardMenu()
+    private fun menuTitles(): List<String> = h.menuTitles()
 
     @Test
     @Uat("QU-18")

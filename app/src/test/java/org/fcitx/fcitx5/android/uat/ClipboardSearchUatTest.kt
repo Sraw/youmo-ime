@@ -26,8 +26,8 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardSearchUi
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
-import org.fcitx.fcitx5.android.input.clipboardMenu
-import org.fcitx.fcitx5.android.input.clipboardPopup
+import org.fcitx.fcitx5.android.input.menuTitles
+import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
@@ -274,7 +274,7 @@ class ClipboardSearchUatTest {
         entry.performLongClick()
         h.idle()
         h.menuUp()
-        return h.clipboardMenu().also { h.inputView.dismissMenu() }
+        return h.menuTitles().also { h.inputView.dismissMenu() }
     }
 
     private fun menu(entry: View, item: Int) {
@@ -445,7 +445,7 @@ class ClipboardSearchUatTest {
             result("公园").performLongClick()
             h.idle()
             h.menuUp()
-            val menu = h.clipboardPopup()!!
+            val menu = h.menuPopup()!!
             assertTrue("open", menu.isShowing)
             leave()
             h.idle()
@@ -480,7 +480,7 @@ class ClipboardSearchUatTest {
         type("s")
         found("narrowed under it", listOf("公园散步"))
         h.advance(ViewConfiguration.getLongPressTimeout() + 100L)
-        assertNull("held on, no menu of the one now there", h.clipboardPopup())
+        assertNull("held on, no menu of the one now there", h.menuPopup())
         finger.up(h.at(chip))
         assertEquals("", h.field.text.toString())
         assertTrue("still searching", searching())

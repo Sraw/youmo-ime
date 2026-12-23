@@ -346,8 +346,8 @@
 
 ### ST-25 [P1] 界面语言
 - **前提**：B0-设置。
-- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。在 youmo29（Android 10，系统语言中文）或 Android 10–12 的中文手机上再做一遍：选 English 后打开 **Voice input**（语音输入），看 **Voice pack**（语音包）那一行。
-- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。Android 10–12 的中文手机上选 English 后，**Voice pack** 那一行也是英文（如「Current: basic voice (X-ASR)」或「No voice pack: import one in Resource packs」），不是中文。
+- **操作**：点 **界面语言** 看列表；选 English；看设置页；回测试页看空格键和工具栏；再改回"跟随系统"。在 youmo29（Android 10，系统语言中文）或 Android 10–12 的中文手机上再做一遍：选 English 后打开 **Voice input**（语音输入），看 **Voice pack**（语音包）那一行；英文手机上选 简体中文，再选「跟随系统」，转一次屏。
+- **预期**：列表只有 跟随系统、简体中文、繁體中文、English 四项（没有 Deutsch、日本語 等别的语言）；设置页变成英文，键盘上的文字（空格键上的输入法名等）也是英文；打出来的字不受影响（打 nihao 还是「你好」）。Android 10–12 的中文手机上选 English 后，**Voice pack** 那一行也是英文（如「Current: basic voice (X-ASR)」或「No voice pack: import one in Resource packs」），不是中文。英文手机上选「跟随系统」后，设置页当场变回英文，不用退出再进；转屏后还是英文。
 - **JVM**：`SettingsMenuUatTest.theLanguagesOfferedAreFour`（列表只有四项，选 English 后应用语言是英文）、`AppLanguageUatTest.englishPickedTheKeyboardsOwnWordsAreEnglish`（中文手机上应用选了 English，键盘自己的字变成英文；Android 12 及以下的路径，13 起 Robolectric 没有应用语言的 LocaleManager）；打出来的字和界面语言无关（引擎不读它）；设备上不跑这条用例的脚本。Android 10–12 上应用语言只到 activity 的 resources、到不了 application 的，Robolectric 分不出来，所以 **语音输入** 页 **语音包** 那一行跟着应用语言走由 androidTest `VoiceSettingsLanguageDeviceTest.thePackRowIsInTheAppsLanguage` 在 youmo29（Android 10）上断言（中文手机上应用选 English，那一行是英文）；这一步也在 youmo29 上手工看一遍（`manual:`），其余设备上不跑。
 
 ### ST-26 [P1] 禁用动画

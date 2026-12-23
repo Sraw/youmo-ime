@@ -473,6 +473,9 @@ class HardwareKeyUatTest {
         check((head() as WordCardView).rows[1].performClick())
         h.idle()
         assertEquals(LinearLayout.VERTICAL, (head() as CharCardView).orientation)
+        assertTrue("back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
+        assertFalse("only the card gone by back", menu.isShowing)
+        assertTrue(h.candidatesView.isShown)
     }
 
     private fun learned(op: LearningOp): LearningResult {

@@ -26,10 +26,18 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
-import org.fcitx.fcitx5.android.input.clipboardMenu
-import org.fcitx.fcitx5.android.input.clipboardPopup
+import org.fcitx.fcitx5.android.input.menuTitles
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
+import org.fcitx.fcitx5.android.input.menuPopup
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.engine.learn.control.WordKind
+import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
+import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
+import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
 import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -69,7 +77,7 @@ class ClipboardFavoritesUatTest {
     private fun menuItems(entry: View): List<String> {
         entry.performLongClick()
         h.idle()
-        return h.clipboardMenu().also { h.inputView.dismissMenu() }
+        return h.menuTitles().also { h.inputView.dismissMenu() }
     }
 
     private fun menu(entry: String, item: Int) {
@@ -556,7 +564,7 @@ class ClipboardFavoritesUatTest {
             // a screen reader's double tap and hold
             assertTrue(h.entry("公园")!!.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null))
             h.idle()
-            return h.clipboardPopup()!!
+            return h.menuPopup()!!
         }
         val touched = open()
         assertFalse("the editor keeps the window focus", touched.isModal)
@@ -582,5 +590,80 @@ class ClipboardFavoritesUatTest {
         h.press(h.entry("北京")!!)
         h.release()
         assertEquals("the next touch is the panel's", "北京", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("PY-29")
+    fun backClosesACandidatesMenuNotTheKeyboard() {
+        h.api.learned = { LearningResult.Menu("是", WordKind.DICTIONARY, listOf(MenuItem.BLOCK), null, BlockScope.EVERYWHERE) }
+        h.start()
+        h.api.candidates = arrayOf(CandidateWord("", "是", ""))
+        h.emit(HostEvent.Candidates(1, h.api.candidates.toList()))
+        val word = KeyboardHarness.all(h.inputView).filterIsInstance<TextView>().first { h.shown(it) && it.text.toString() == "是" }
+        generateSequence(word as View) { it.parent as? View }.first { it.isLongClickable }.performLongClick()
+        h.idle()
+        val menu = h.inputView.candidateActionMenu!!
+        assertTrue("back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
+        assertFalse(menu.isShowing)
+        assertFalse("the next is the system's, which puts the keyboard away", h.inputView.dismissMenu())
+    }
+
+    @Test
+    @Uat("TB-442")
+    @Config(qualifiers = "en-rUS-w393dp-h851dp-port-440dpi")
+    fun aQuestionWiderThanTheScreenWraps() {
+        h.start()
+        h.copied("北京")
+        h.clipboard("北京")
+        h.tap(h.described(s(R.string.delete_all_recent_description)))
+        val menu = h.menuPopup()!!
+        val screen = h.service.resources.displayMetrics.widthPixels
+        assertTrue("${menu.width} on $screen", menu.width <= screen)
+        val list = menu.listView!!
+        list.measure(View.MeasureSpec.makeMeasureSpec(menu.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.AT_MOST))
+        list.layout(0, 0, list.measuredWidth, list.measuredHeight)
+        val question = KeyboardHarness.all(list).filterIsInstance<TextView>().first()
+        assertEquals(s(R.string.delete_all_recent), question.text.toString())
+        assertEquals("on two lines, all of it", 2, question.lineCount)
+    }
+
+    @Test
+    @Uat("TB-442")
+    fun theMenusOfThePanelsAndTheBarGoByBackOrATouchAlone() {
+        h.start()
+        h.copied("北京")
+        h.clipboard("北京")
+        fun closes(name: String, open: () -> Unit) {
+            open()
+            val byBack = h.menuPopup() ?: error("no menu of $name")
+            assertFalse("$name: the editor keeps the window focus", byBack.isModal)
+            assertTrue("$name: back taken", h.service.onKeyDown(KeyEvent.KEYCODE_BACK, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
+            assertFalse("$name: gone by back", byBack.isShowing)
+            h.after(1000)
+            open()
+            val byTouch = h.menuPopup() ?: error("no menu of $name")
+            h.press(h.inputView)
+            h.release()
+            assertFalse("$name: gone by a touch", byTouch.isShowing)
+            h.after(1000)
+            open()
+            val hidden = h.menuPopup() ?: error("no menu of $name")
+            h.inputView.finishInput(finishingInput = false)
+            assertFalse("$name: gone with the keyboard", hidden.isShowing)
+        }
+        closes("清空最近") { h.tap(h.described(s(R.string.delete_all_recent_description))) }
+        assertTrue("nothing cleared, the panel kept", h.entry("北京") != null)
+        h.inputView.windowManager.attachWindow(StatusAreaWindow())
+        h.waitFor("⋯'s panel") { h.relayout(); h.entry(s(R.string.theme)) != null }
+        closes("a panel's button") {
+            check(h.entry(s(R.string.theme))!!.performLongClick())
+            h.idle()
+        }
+        h.inputView.windowManager.attachWindow(KeyboardWindow)
+        h.relayout()
+        closes("键盘") {
+            h.inputView.kawaiiBar.chooseKeyboard()
+            h.idle()
+        }
     }
 }

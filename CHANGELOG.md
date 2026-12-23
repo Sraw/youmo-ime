@@ -16,7 +16,17 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android 12 及以下，手机是别的语言、**界面语言** 选了中文时，快速输入的提示和备份等提示不再是手机的语言。
 - 第一次点麦克风、答完录音权限后，键盘自己回到原来的输入框，不用再点一下（Android 11 及以下）。
 - 把 0.7.3 的备份恢复到新手机，第一次切到没开过 **调频** 的码表（或关过的笔画）时，也提示一次候选现在怎么排。安卓、鸿蒙、iPhone 都有。
-- 在网页的输入框里长按剪贴板面板的一条、点 **收藏**，面板有时会自己关掉；现在这个菜单不抢输入框的焦点，面板留着。
+- 在网页的输入框里长按剪贴板面板的一条、点 **收藏** 或 **删除**，或点垃圾桶清空最近，面板有时会自己关掉，**撤销** 的提示也跟着没了；现在键盘上弹出的菜单（剪贴板、长按工具栏按钮、**键盘**、**清掉最近**）都不抢输入框的焦点，面板和提示都留着。只有安卓有这个问题。
+- 长按候选的菜单开着时按返回，只关菜单，不再把整个键盘收起；接实体键盘时的候选窗也一样。只有安卓有这个问题。
+
+### Fixes
+
+- Holding a character looked up by strokes (or any candidate with a character card) and tapping **Block**: the question under the card was cut off at the right; it now wraps and is all there. Android only.
+- On Android 12 and older, with the phone in another language and Chinese picked as the **App language**, quick input's hint, the backup's messages and the like are no longer in the phone's language.
+- After the microphone permission is answered for the first time, the keyboard comes back to the field by itself, without another tap on it (Android 11 and older).
+- A backup of 0.7.3 restored on a new phone: the first switch to a table whose order did not follow use (**调频** off, for strokes too) also tells once how its candidates are ordered now. On Android, HarmonyOS and iPhone.
+- In a web page's field, holding an entry of the clipboard panel and tapping **Favorite** or **Delete**, or clearing the recent ones with the bin, sometimes closed the panel, and the notice with **Undo** went with it. The menus over the keyboard (the clipboard's, a held toolbar button's, **Keyboard**, **Clear recent**) no longer take the focus from the field, so both stay. Android only.
+- Back with a held candidate's menu open closes only the menu, not the whole keyboard, over a hardware keyboard's candidate window too. Android only.
 
 ---
 

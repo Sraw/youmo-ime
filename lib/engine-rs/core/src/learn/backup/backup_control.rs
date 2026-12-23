@@ -53,7 +53,7 @@ pub type PutFn<'a, T> = dyn Fn(&T, bool) + 'a;
 /// before the learning have it (a backup's old firsts move by it): None while the user's settings are not told.
 pub type OldOrderFn<'a> = dyn Fn() -> (Vec<Text>, Option<Vec<(Text, i32)>>) + 'a;
 
-/// The input methods whose order changes for the user of an old backup's record.
+/// The input methods whose order changes for the user of an old backup's record, those still untold with them; none where it adds none.
 pub type OrderChangedFn<'a> = dyn Fn(&LearnState) -> Vec<String> + 'a;
 
 /// Restores and makes learning backups (`BackupControl`); its callbacks run on the owner's thread, only the log's
@@ -79,8 +79,8 @@ pub struct BackupControl<'a> {
     put_voice_always: Box<PutFn<'a, [Text]>>,
     old_order: Box<OldOrderFn<'a>>,
     order_changed_by: Box<OrderChangedFn<'a>>,
-    /// Those are to be told so.
-    order_changed: Box<dyn Fn(Vec<String>) + 'a>,
+    /// Those are to be told so; whom it was before, put back where nothing is restored.
+    order_changed: Box<dyn Fn(Vec<String>) -> Vec<String> + 'a>,
     /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose
     /// them.
     read: Box<dyn Fn() -> bool + 'a>,
@@ -131,7 +131,7 @@ impl<'a> BackupControl<'a> {
             put_voice_always: Box::new(|_, _| {}),
             old_order: Box::new(|| (Vec::new(), Some(Vec::new()))),
             order_changed_by: Box::new(|_| Vec::new()),
-            order_changed: Box::new(|_| {}),
+            order_changed: Box::new(|_| Vec::new()),
             read: Box::new(|| true),
             saved: Box::new(|| true),
             left: Cell::new(false),
@@ -239,7 +239,7 @@ impl<'a> BackupControl<'a> {
     pub fn order_changed(
         mut self,
         by: impl Fn(&LearnState) -> Vec<String> + 'a,
-        tell: impl Fn(Vec<String>) + 'a,
+        tell: impl Fn(Vec<String>) -> Vec<String> + 'a,
     ) -> Self {
         self.order_changed_by = Box::new(by);
         self.order_changed = Box::new(tell);
@@ -440,6 +440,8 @@ impl<'a> BackupControl<'a> {
         // a backup's block of a word the phone added does not apply
         let blocks: HashSet<Text> = blocked.iter().chain(&block).map(|w| w.text.clone()).collect();
         let last_batch = self.with_state(|s| s.imports.last_id);
+        // first, as the record is what says it was done: a kill between the two would leave the user untold
+        let untold = (!order_changed.is_empty()).then(|| (self.order_changed)(order_changed));
         let mut failed = None;
         let rewritten = (self.rewrite)(&mut |log, out| {
             let (phone, kinds) = learn_backup::replay(log);
@@ -456,6 +458,9 @@ impl<'a> BackupControl<'a> {
         });
         let written = matches!(rewritten, Ok(true)) && failed.is_none();
         if !written {
+            if let Some(untold) = untold {
+                (self.order_changed)(untold);
+            }
             self.put_back(&before, copy)?;
         }
         rewritten?;
@@ -465,7 +470,6 @@ impl<'a> BackupControl<'a> {
         if !written {
             return Err(io::Error::other("the learning was not written"));
         }
-        (self.order_changed)(order_changed);
         if !add.is_empty() || !block.is_empty() {
             (self.add_lists)(&add, &block);
         }
@@ -741,4 +745,64 @@ fn backup_bytes(
 // Kotlin's `e.message`: an EOFException has none
 fn message(e: &io::Error) -> Option<String> {
     (e.kind() != io::ErrorKind::UnexpectedEof).then(|| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::platform::StdFiles;
+    use crate::text::u16s;
+    use crate::user::backup_lists::BackupLists;
+    use std::cell::RefCell;
+
+    struct Fixed;
+
+    impl LearnClock for Fixed {
+        fn now(&self) -> i64 {
+            1_765_000_000_000
+        }
+
+        fn offset(&self, _: i64) -> i32 {
+            0
+        }
+    }
+
+    // who is to be told as the record is written, where a kill may come, and after the restore
+    fn told(name: &str, writes: bool) -> (Vec<String>, Vec<String>) {
+        let dir = std::env::temp_dir().join(format!("youmo-order-{name}-{}", std::process::id()));
+        let backups = Backups::new(Some(Arc::new(StdFiles::new(&dir))), 7, Arc::new(|_| {}), None, Arc::new(Fixed));
+        let notice = RefCell::new(vec!["stroke".to_string()]);
+        let at_record = RefCell::new(Vec::new());
+        let mut here = LearnState::new();
+        here.firsts_moved = true;
+        let control = BackupControl::new(
+            backups,
+            Arc::new(Fixed),
+            u16s("t"),
+            |f| f(&here),
+            || (Vec::new(), Vec::new()),
+            |_| {
+                at_record.replace(notice.borrow().clone());
+                Ok(writes)
+            },
+            |_, _| {},
+            |_, _| {},
+            |_| Ok(()),
+            BackupLists,
+        )
+        .order_changed(|_| vec!["stroke".into(), "wbx".into()], |ims| notice.replace(ims));
+        let head = BackupHead { time: 1, day: 0, install_id: 8, kind: BackupHead::SAVED, version: u16s("0.7.3") };
+        let bytes = learn_backup::bytes(&head, &LearnState::new(), &[], &[], None, &[]).unwrap();
+        assert_eq!(control.restore_bytes(&bytes).is_ok(), writes);
+        drop(control);
+        _ = std::fs::remove_dir_all(&dir);
+        (at_record.into_inner(), notice.into_inner())
+    }
+
+    #[test]
+    fn whom_an_old_backup_changes_the_order_for_is_written_before_the_record_and_taken_back_where_that_is_not() {
+        let both = vec!["stroke".to_string(), "wbx".to_string()];
+        assert_eq!(told("written", true), (both.clone(), both.clone()));
+        assert_eq!(told("refused", false), (both, vec!["stroke".to_string()]));
+    }
 }

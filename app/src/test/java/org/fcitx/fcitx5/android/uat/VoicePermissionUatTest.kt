@@ -130,6 +130,20 @@ class VoicePermissionUatTest : VoiceTapUat() {
         h.finish()
         h.start(fieldId = 7)
         assertEquals("nothing asked", 1, shown)
+        answered(granted = true)
+        h.advance(VoicePermissionActivity.COMES_BACK_MS)
+        h.start(fieldId = 7)
+        assertEquals("the user long gone elsewhere", 1, shown)
+        // a web page's field, which no id tells from the page's others
+        h.start(fieldId = -1)
+        answered(granted = true)
+        h.start(fieldId = -1, packageName = "org.example.other")
+        assertEquals("another app's", 1, shown)
+        h.start(fieldId = -1)
+        assertEquals("not the first since", 1, shown)
+        answered(granted = true)
+        h.start(fieldId = -1)
+        assertEquals("the first to start, at once", 2, shown)
     }
 
     @Test
@@ -147,7 +161,7 @@ class VoicePermissionUatTest : VoiceTapUat() {
     fun aPageRefusedWithAnErrorIsSaidAtOnce() {
         VoicePermissionActivity.start(object : ContextWrapper(app) {
             override fun startActivity(intent: Intent?) = throw ActivityNotFoundException()
-        })
+        }, null)
         h.advance(0)
         assertEquals(listOf(blocked), said)
         pastTheWait()

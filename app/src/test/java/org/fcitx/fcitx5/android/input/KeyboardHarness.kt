@@ -45,6 +45,7 @@ import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
@@ -75,7 +76,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowPopupMenu
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 
@@ -730,16 +730,12 @@ class KeyboardHarness(
     fun waitFor(what: String, ok: () -> Boolean) =
         until(what, state = { "; shown ${texts(inputView)}" }, step = { idle(); relayout() }, done = ok)
 
-    /** Picked as a tap does, by title: the app adds every item with one id. */
+    /** Picked as a tap does, by title. */
     fun menuPick(title: String) {
-        val menu = if (clipboardPick(title)) return else ShadowPopupMenu.getLatestPopupMenu().menu
-        val item = (0 until menu.size()).map(menu::getItem).firstOrNull { it.title.toString() == title }
-            ?: error("no $title in ${(0 until menu.size()).map { menu.getItem(it).title }}")
-        // a tap puts the menu away first: the notice it leads to is the popup up next
+        val open = menuPopup() ?: error("no menu for $title")
         menuUp()
-        ShadowPopupMenu.getLatestPopupMenu().dismiss()
-        // MenuItemImpl's own, what its view's tap calls
-        item.javaClass.getMethod("invoke").invoke(item)
+        val titles = menuTitles()
+        check(open.performItemClick(titles.indexOf(title))) { "no $title in $titles" }
         idle()
         relayout()
     }
@@ -1051,19 +1047,13 @@ fun framesInTime(act: () -> Unit) {
     }
 }
 
-/** The clipboard entry's menu up. */
-fun KeyboardHarness.clipboardPopup(): ListPopupWindow? = (inputView.windowManager.currentWindow as? ClipboardWindow)?.shownMenu
+/** The menu up over the keyboard: the panel's, else the bar's. */
+fun KeyboardHarness.menuPopup(): ListPopupWindow? = when (val window = inputView.windowManager.currentWindow) {
+    is ClipboardWindow -> window.shownMenu
+    is StatusAreaWindow -> window.shownMenu
+    else -> null
+} ?: inputView.kawaiiBar.panelActions.shownMenu
 
 /** Its rows, none where it is not up. */
-fun KeyboardHarness.clipboardMenu(): List<String> =
-    clipboardPopup()?.listView?.adapter?.let { a -> (0 until a.count).map { a.getItem(it).toString() } }.orEmpty()
-
-private fun KeyboardHarness.clipboardPick(title: String): Boolean {
-    val open = clipboardPopup() ?: return false
-    menuUp()
-    val titles = clipboardMenu()
-    check(open.performItemClick(titles.indexOf(title))) { "no $title in $titles" }
-    idle()
-    relayout()
-    return true
-}
+fun KeyboardHarness.menuTitles(): List<String> =
+    menuPopup()?.listView?.adapter?.let { a -> (0 until a.count).map { a.getItem(it).toString() } }.orEmpty()

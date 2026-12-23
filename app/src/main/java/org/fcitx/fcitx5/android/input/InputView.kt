@@ -760,10 +760,12 @@ class InputView(
         ClipboardWindow.inputFinished()
     }
 
-    /** Back with a scroll column's menu or a clipboard entry's up: true where it closed one. */
-    fun dismissMenu(): Boolean = keyboardWindow.inputFinished() || windowManager.currentWindow?.dismissMenu() == true
+    /** Back with a menu over the keyboard up, a candidate's first: true where it closed one. */
+    fun dismissMenu(): Boolean = dismissCandidateMenu() || keyboardWindow.inputFinished() || kawaiiBar.panelActions.dismiss() ||
+        windowManager.currentWindow?.dismissMenu() == true
 
-    override fun keyboardMenuTakes(downTime: Long): Boolean = windowManager.currentWindow?.menuTakes(downTime) == true
+    override fun keyboardMenuTakes(downTime: Long): Boolean =
+        kawaiiBar.panelActions.menuTakes(downTime) || windowManager.currentWindow?.menuTakes(downTime) == true
 
     // the candidates too: a remade view mid-typing showed the code row over an empty bar till the next key
     override fun onStartHandleFcitxEvent() {

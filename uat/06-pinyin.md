@@ -322,9 +322,9 @@
 ### PY-29 [P0] 屏蔽一个词
 <!-- learning: U-82 -->
 - **前提**：B0。
-- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，确认；清空，再点 s h i。
-- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
-- **JVM**：`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
+- **操作**：点 s h i，长按候选里的「是」，选 **屏蔽**，看确认框，按返回；再长按「是」选 **屏蔽**，确认；清空，再点 s h i。
+- **预期**：确认框写明范围（以后打字、手写、语音、联想都不再出现「是」）；按返回只关菜单，键盘和打的字都在；之后候选里没有「是」。（测完在 **词库与短语 → 用户词库 → 屏蔽的词** 里恢复，或重置。）
+- **JVM**：`ClipboardFavoritesUatTest.backClosesACandidatesMenuNotTheKeyboard`、`CandidateMenuUatTest.blockingAWordSaysWhereAndAsksFirst`（菜单、确认框写明范围（R.string.learning_block_everywhere）、确认后发出屏蔽；之后候选里没有「是」是引擎的事（学习的测试））；设备上不跑。
 
 ### PY-114 [P0] 屏蔽一个整句候选，组成它的字照常出
 <!-- learning: U-82 -->

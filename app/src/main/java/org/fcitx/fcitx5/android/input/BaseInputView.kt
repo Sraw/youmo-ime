@@ -131,6 +131,13 @@ abstract class BaseInputView(
             }
         }
 
+    /** True where one was up. */
+    fun dismissCandidateMenu(): Boolean {
+        val open = candidateActionMenu ?: return false
+        open.dismiss()
+        return true
+    }
+
     // the events that close the menu are no longer collected: its index would age unchecked, the chip's undo with it
     protected fun dismissPopups() {
         candidateActionMenu?.dismiss()

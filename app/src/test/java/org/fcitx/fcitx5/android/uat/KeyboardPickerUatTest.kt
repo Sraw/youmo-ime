@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.view.View
+import android.widget.CheckedTextView
 import android.widget.TextView
 import org.robolectric.shadows.ShadowToast
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -20,6 +21,8 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuPopup
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,10 +31,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** ⋯'s 键盘: the input method's keyboards, the one in use ticked; one picked is its page's setting. */
 @RunWith(RobolectricTestRunner::class)
@@ -87,16 +88,14 @@ class KeyboardPickerUatTest {
     private fun picked(pick: Int? = null): Pair<List<String>, String> {
         statusArea()
         h.tap(button(s(R.string.status_keyboard)) ?: error("no 键盘 in ${h.texts(h.inputView)}"))
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val items = (0 until menu.size()).map { menu.getItem(it) }
-        val shown = items.map { it.title.toString() } to items.single { it.isChecked }.title.toString()
-        if (pick != null) {
-            val item = items.first { it.title.toString() == s(pick) }
-            shadowOf(ShadowPopupMenu.getLatestPopupMenu()).onMenuItemClickListener.onMenuItemClick(item)
-            h.idle()
-            h.relayout()
-        }
+        val shown = h.menuTitles() to ticked()
+        if (pick != null) h.menuPick(s(pick))
         return shown
+    }
+
+    private fun ticked(): String {
+        val list = h.menuPopup()!!.listView!!
+        return (0 until list.adapter.count).map { list.adapter.getView(it, null, list) as CheckedTextView }.single { it.isChecked }.text.toString()
     }
 
     @Test
@@ -162,13 +161,11 @@ class KeyboardPickerUatTest {
         prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,|,keyboard,hide")
         start()
         h.tap(h.described(s(R.string.status_keyboard)))
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val items = (0 until menu.size()).map { menu.getItem(it) }
         val pinyinKeyboards = listOf(R.string.pinyin_keyboard_full, R.string.keyboard_18, R.string.pinyin_keyboard_14, R.string.keyboard_nine, R.string.keyboard_zhuyin_nine, R.string.keyboard_zhuyin_full).map(::s)
-        assertEquals(pinyinKeyboards, items.map { it.title.toString() })
-        assertEquals(s(R.string.pinyin_keyboard_full), items.single { it.isChecked }.title.toString())
-        shadowOf(ShadowPopupMenu.getLatestPopupMenu()).onMenuItemClickListener.onMenuItemClick(items.first { it.title.toString() == s(R.string.keyboard_nine) })
-        h.idle()
+        assertEquals(pinyinKeyboards, h.menuTitles())
+        assertEquals(s(R.string.pinyin_keyboard_full), ticked())
+        assertFalse("the editor keeps the window focus", h.menuPopup()!!.isModal)
+        h.menuPick(s(R.string.keyboard_nine))
         assertEquals(PinyinKeyboard.NineKeys, keyboard.pinyinKeyboard.getValue())
         h.start()
         switchTo(entry(InputMethodCatalog.WUBI))

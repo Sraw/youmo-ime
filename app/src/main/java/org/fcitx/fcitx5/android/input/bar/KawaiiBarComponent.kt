@@ -128,7 +128,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val toolbarEvenSpacing = prefs.internal.toolbarEvenSpacing
 
-    private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
+    internal val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
     // 简繁 is one of them, where the input method has it
     private var statusEntries: List<StatusEntry> = emptyList()
@@ -469,7 +469,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             // the input view replaced: 清掉最近's spans go with it
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = Unit
-                override fun onViewDetachedFromWindow(v: View) = panelActions.dismiss()
+                override fun onViewDetachedFromWindow(v: View) {
+                    panelActions.dismiss()
+                }
             })
         }
     }
@@ -529,7 +531,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         evalIdleUiState()
     }
 
-    override fun onFinishInput() = addressStrip.finish()
+    override fun onFinishInput() {
+        addressStrip.finish()
+        panelActions.dismiss()
+    }
 
     // exhaustive, so a new button cannot go without one; the emoji's and the hide's are set as made (onButtonMade)
     @Suppress("CyclomaticComplexMethod")

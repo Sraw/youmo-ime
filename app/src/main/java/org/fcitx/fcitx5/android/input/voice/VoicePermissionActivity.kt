@@ -42,7 +42,7 @@ class VoicePermissionActivity : ComponentActivity() {
         val noDialog = SystemClock.uptimeMillis() - askedAt < NO_DIALOG_MS
         val mayAskAgain = shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
         val settings = !granted && !mayAskAgain && refusedForGood && noDialog
-        answered = !settings
+        answeredAt = if (settings) null else SystemClock.uptimeMillis()
         if (!granted && !mayAskAgain) {
             if (settings) {
                 startActivity(
@@ -108,19 +108,30 @@ class VoicePermissionActivity : ComponentActivity() {
             needed.run()
         }
 
-        private var answered = false
+        // the page closes and the field has the focus again well within it, on a slow phone too
+        @VisibleForTesting
+        internal const val COMES_BACK_MS = 3000L
+
+        private var askedIn: VoiceCommit.Field? = null
+        private var answeredAt: Long? = null
 
         /**
-         * Whether the dialog was answered since last asked: its window put the keyboard away, and the system does not
-         * bring it back below Android 12.
+         * Whether [field], whose input starts, is to have its keyboard back: the dialog's window put it away, and below
+         * Android 12 the system does not bring it back. Only the first field to start after the answer, soon after it,
+         * alike the one asked in. One without an id (a web page's, Compose's), which [VoiceCommit.sameField] never takes
+         * for the same, is taken so here: being first and soon says more than the id.
          */
-        fun takeAnswered(): Boolean = answered.also { answered = false }
+        fun takeAnswered(field: VoiceCommit.Field): Boolean {
+            val at = answeredAt ?: return false
+            answeredAt = null
+            return field == askedIn && SystemClock.uptimeMillis() - at < COMES_BACK_MS
+        }
 
         private fun granted() =
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-        /** Some systems (MIUI, ColorOS, OriginOS) drop an activity an input method starts, with no error: told by its not being created in time. */
-        fun start(context: Context) {
+        /** Some systems (MIUI, ColorOS, OriginOS) drop an activity an input method starts, with no error: told by its not being created in time. [field]: the one asked in. */
+        fun start(context: Context, field: VoiceCommit.Field?) {
             // before the first unlock the keyboard runs, this activity cannot; later, under a field over the lock screen,
             // it would come up behind the lock and put that field away
             if (!UserManagerCompat.isUserUnlocked(context) || context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
@@ -129,7 +140,8 @@ class VoicePermissionActivity : ComponentActivity() {
                 return
             }
             if (main.hasCallbacks(blocked)) return VoiceFeature.refused("no microphone permission, its page on its way")
-            answered = false
+            answeredAt = null
+            askedIn = field
             main.removeCallbacks(needed)
             main.postDelayed(blocked, COMES_UP_MS)
             try {

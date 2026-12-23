@@ -1716,10 +1716,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // Shift+Delete forgets the highlighted candidate: taken while one is highlighted, since the engine's
-        // answer comes too late for the key. Back closes a scroll column's menu or a clipboard entry's, which take no focus to hear it
+        // answer comes too late for the key. Back closes a menu over the keyboard, a candidate's over a hardware keyboard's too: they take no focus to hear it
         val forgets = keyTaken.down(keyCode, repeat = event.repeatCount > 0) {
             keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.isShiftPressed && candidatesView?.forgetHighlighted() == true ||
-                keyCode == KeyEvent.KEYCODE_BACK && inputView?.dismissMenu() == true
+                keyCode == KeyEvent.KEYCODE_BACK && (inputView?.dismissMenu() == true || candidatesView?.dismissCandidateMenu() == true)
         }
         // told even when taken: else letting go of Shift soon after would switch 中/英
         val taken = hardwareKeyboard.down(
@@ -1965,12 +1965,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private var orderTold = false
 
-    // the field the keyboard was last shown in
-    private var lastShownIn: VoiceCommit.Field? = null
-
-    // the keyboard comes back with the field the microphone was asked for in; no other field's
     private fun backFromMicrophone(field: EditorInfo) {
-        if (VoicePermissionActivity.takeAnswered() && field.fieldIdentity() == lastShownIn) showSelf()
+        if (VoicePermissionActivity.takeAnswered(field.fieldIdentity())) showSelf()
     }
 
     @VisibleForTesting
@@ -2238,7 +2234,6 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
-        startedWith?.let { lastShownIn = it.fieldIdentity() }
         editingSession.commits.forget()
         decorLocationUpdated = false
         inputViewStarted = false
