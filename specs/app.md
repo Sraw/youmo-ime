@@ -2481,6 +2481,8 @@ main, its models in the voice pack. The keyboard reaches voice through `VoiceFea
 `PackStore.status(VOICE)`: without a usable pack a notice says 语音输入需要导入语音包 (or which version)
 and a tap opens the 资源包 page; then the permission. An input method cannot ask for
 a permission itself, so `VoicePermissionActivity` asks and closes; it is asked on first use only.
+The dialog's window puts the keyboard away and below Android 12 the system leaves it so: answered, the service shows itself again
+as the same field's input starts (`takeAnswered`), in no other field.
 Refused by the system at once, with no dialog, when it had been asked before (refused for good), the page opens the app's
 settings page. Any other refusal after which the system would ask no more (the dialog dismissed, a second 拒绝, a refusal with no
 dialog slower than 0.5 s, or on the page's first ask after two in 试一试灵敏度: they cannot be told apart) is said on the strip above

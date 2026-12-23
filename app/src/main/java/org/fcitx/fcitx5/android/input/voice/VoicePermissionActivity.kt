@@ -41,8 +41,10 @@ class VoicePermissionActivity : ComponentActivity() {
         // tap on the microphone dismisses as it comes up
         val noDialog = SystemClock.uptimeMillis() - askedAt < NO_DIALOG_MS
         val mayAskAgain = shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        val settings = !granted && !mayAskAgain && refusedForGood && noDialog
+        answered = !settings
         if (!granted && !mayAskAgain) {
-            if (refusedForGood && noDialog) {
+            if (settings) {
                 startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -106,6 +108,14 @@ class VoicePermissionActivity : ComponentActivity() {
             needed.run()
         }
 
+        private var answered = false
+
+        /**
+         * Whether the dialog was answered since last asked: its window put the keyboard away, and the system does not
+         * bring it back below Android 12.
+         */
+        fun takeAnswered(): Boolean = answered.also { answered = false }
+
         private fun granted() =
             ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
@@ -119,6 +129,7 @@ class VoicePermissionActivity : ComponentActivity() {
                 return
             }
             if (main.hasCallbacks(blocked)) return VoiceFeature.refused("no microphone permission, its page on its way")
+            answered = false
             main.removeCallbacks(needed)
             main.postDelayed(blocked, COMES_UP_MS)
             try {

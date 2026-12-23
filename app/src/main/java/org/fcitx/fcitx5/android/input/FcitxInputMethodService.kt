@@ -130,6 +130,7 @@ import org.fcitx.fcitx5.android.input.shortcut.ClearedText
 import org.fcitx.fcitx5.android.input.voice.VoiceAsk
 import org.fcitx.fcitx5.android.input.voice.VoiceAsking
 import org.fcitx.fcitx5.android.input.voice.VoiceCommit
+import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
 import org.fcitx.fcitx5.android.input.voice.VoiceTaken
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
@@ -1858,7 +1859,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         Timber.d("onStartInput: initialSel=${selection.current}, restarting=$restarting")
         settle { wake() }
         val isNullType = attribute.isTypeNull()
-        if (!isNullType) hardwareKeyboard.fieldStarted()
+        if (!isNullType) {
+            hardwareKeyboard.fieldStarted()
+            backFromMicrophone(attribute)
+        }
         // the same field's ink stays on the keys: the focus out below would put in what was read of it, and the strokes,
         // read again, would type it a second time
         val inkGoesOn = inputView?.inputStarting(attribute, restartedAnew, sameField)
@@ -1960,6 +1964,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private var orderTold = false
+
+    // the field the keyboard was last shown in
+    private var lastShownIn: VoiceCommit.Field? = null
+
+    // the keyboard comes back with the field the microphone was asked for in; no other field's
+    private fun backFromMicrophone(field: EditorInfo) {
+        if (VoicePermissionActivity.takeAnswered() && field.fieldIdentity() == lastShownIn) showSelf()
+    }
+
+    @VisibleForTesting
+    internal var showSelf: () -> Unit = { requestShowSelf(0) }
 
     private val boardOpened: (BoardLog.Sink) -> Unit = { sink ->
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }
@@ -2223,6 +2238,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
+        startedWith?.let { lastShownIn = it.fieldIdentity() }
         editingSession.commits.forget()
         decorLocationUpdated = false
         inputViewStarted = false

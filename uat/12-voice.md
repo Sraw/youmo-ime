@@ -7,8 +7,8 @@
 ### VO-01 [P0] 第一次用时请求麦克风权限
 - **前提**：B0（导入了语音包），刚重置，没给过麦克风权限。
 - **操作**：长按空格。
-- **预期**：短暂打开一个页面请求麦克风权限；点"允许"后回到原来的输入框，再长按空格可以说话。（拒绝、关掉、转屏、不再询问是 VO-37，手工跑。）
-- **JVM**：`VoiceHoldUatTest.theFirstHoldAsksForTheMicrophone`（没权限时长按空格打开请求页、不开麦；请求页要 RECORD_AUDIO；给了以后再长按就能说（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；模拟器上（导入了语音包）也跑一遍：系统的权限对话框和点允许后回到输入框是框架的，JVM 上没有。
+- **预期**：短暂打开一个页面请求麦克风权限；点"允许"（或"拒绝"）后回到原来的输入框，键盘自己回来，不用再点一下框，再长按空格可以说话。（拒绝、关掉、转屏、不再询问是 VO-37，手工跑。）
+- **JVM**：`VoiceHoldUatTest.theFirstHoldAsksForTheMicrophone`（没权限时长按空格打开请求页、不开麦；键盘只回到问的那个框是 `VoicePermissionUatTest.theKeyboardComesBackToTheFieldTheMicrophoneWasAskedForInAndToNoOther`；请求页要 RECORD_AUDIO；给了以后再长按就能说（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；模拟器上（导入了语音包）也跑一遍：系统的权限对话框和点允许后回到输入框是框架的，JVM 上没有。
 
 ### VO-37 [P1] 麦克风权限：拒绝、关掉对话框、转屏、不再询问
 - **前提**：B0（导入了语音包），刚重置，没给过麦克风权限；真机或模拟器。
