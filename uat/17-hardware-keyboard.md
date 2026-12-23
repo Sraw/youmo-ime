@@ -940,3 +940,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：在记事本里按 `Ctrl+Shift+\`，看候选窗上方；按 `→` 三次，每次看列表，再按 `→`；按 `←` 两次到「工作」，按 `Tab` 点亮一条，按空格。再按 `Ctrl+Shift+\`，看停在哪个；按 `→` 后打 `h`，按 `←`，再按 `Esc`。把四条都挪进「工作」，再打开，按 `→`。
 - **预期**：上方是「快速输入: ［全部］　未分类　工作　聊天　← → 换目录」，方括号跟着 `→` 走，过了最后一个回到「全部」，列表只有这个目录的条目和「＋添加」；空格上屏点亮的那条。再打开又是「全部」。打了 `h` 后上方没有目录，列出所有目录里 `h` 开头的，`←` 只移动编码里的光标。都在一个目录里时上方没有目录，按 `→` 什么都不变，也不传给记事本。
 - **Rust**：youmo-desk 的 `tests::quick_inputs_list_is_turned_through_its_folders_by_the_arrows`，youmo-host 的 `the_open_list_is_turned_through_its_folders_and_round`。
+
+### HK-W109 [P1] Windows：按 Alt 收起联想词
+- **前提**：B0-Windows；「联想下一个词」打开。
+- **操作**：在 Edge 的网页输入框里打一个词上屏，联想词出来后按一下 `Alt`；再按 `Esc`，接着打字。打到一半（有编码）时按一下 `Alt`。在记事本里同样做一遍。
+- **预期**：按 `Alt` 后联想词收起；回到输入框照常打字。有编码时按 `Alt`：记事本里编码和候选都还在；Edge 自己结束编码，打的字母留在框里。
+- **Rust**：youmo-tip 的 `an_alt_alone_takes_the_words_that_may_follow_away_and_not_a_code`（只在 Windows 上跑）。

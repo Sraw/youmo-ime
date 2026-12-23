@@ -1086,6 +1086,26 @@ fn a_shift_alone_does_not_end_the_code() {
 }
 
 #[test]
+fn an_alt_alone_takes_the_words_that_may_follow_away_and_not_a_code() {
+    let p = Program::new();
+    p.types("ni");
+    assert!(!p.press(VK_MENU.0.into()));
+    assert!(p.service.window_visible());
+    p.engine.model().follows = true;
+    p.types("h ");
+    assert_eq!(p.field.text(), "NIH");
+    assert!(p.service.window_visible());
+    p.press(VK_SHIFT.0.into());
+    assert!(p.service.window_visible());
+    // all that Edge gives of it
+    let keys: ITfKeyEventSink = p.service.to_interface();
+    // SAFETY: on the service's thread.
+    let up = unsafe { keys.OnTestKeyUp(&p.context, WPARAM(VK_MENU.0.into()), LPARAM(0xc000_0001_u32 as isize)) };
+    assert!(!up.unwrap().as_bool());
+    assert!(!p.service.window_visible());
+}
+
+#[test]
 fn the_mode_is_the_engines_whenever_the_program_comes_back() {
     let p = Program::new();
     assert_eq!(p.mode(), "中");

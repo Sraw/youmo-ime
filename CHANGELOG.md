@@ -163,6 +163,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **快速输入按目录看**：自己的条目分在不止一个目录里时，按 `Ctrl+Shift+\` 打开后候选窗上方列出「全部」「未分类」和各个目录，按 `←`、`→` 换，只列这个目录里的；每次打开从「全部」开始。打关键词照旧在所有条目里找。
 - 候选窗上点箭头、滚滚轮，快速输入和符号的列表也能翻页了，不会再什么都不动，或把列表关掉。
 - 按 `Shift` 或点任务栏的「中」切换中英文，候选词旁边的说明卡片跟着收起，不再留在屏幕上。
+- 在 Edge 里上屏一个词后按 `Alt`，接着出的联想词跟着收起，不再留在网页上。
 - 正在用的主题重新导入一次，候选窗马上换成新的样子。
 - 手机的备份里有 Windows 用不了的文件名（带 `?`、`:` 这些）时，只跳过这一个、写出它的名字，其余照常恢复；快速输入里有一个这样的文件，别的文件不会一起丢。更新的版本做的备份也能恢复，认不出的会说。
 - 恢复卡住时点「放弃」，真的退回恢复前，不会反倒做完；已经做完或退回了的，照实说没有可放弃的。
@@ -327,6 +328,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Quick input by folder**: with your entries in more than one folder, the candidate window opened by `Ctrl+Shift+\` names them over the list (全部 for all, 未分类 for those in none, then each folder); `←` and `→` go through them, and only that one's entries are listed. Each opening starts from all of them, and a typed key still looks in all.
 - The candidate window's arrows and the wheel turn the pages of quick input and of the marks too; they no longer do nothing or close the list.
 - Switching between Chinese and English with `Shift` or the taskbar's button takes a candidate's card away with the list.
+- In Edge, pressing `Alt` after a word takes the words that may follow away; they no longer stay over the page.
 - Importing the theme in use again changes the candidate window at once.
 - A phone's backup with a file name Windows cannot have (with `?` or `:`) is restored without that one file, which is named; one such file of quick input no longer takes the others with it. A newer version's backup is restored too, and what is not known is said.
 - Giving up a stuck restore really goes back to before it and no longer finishes it instead; where it is already finished or taken back, the page says there is nothing to give up.

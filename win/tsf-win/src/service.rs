@@ -12,7 +12,7 @@ use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
 use crate::open::Open;
-use crate::page::on_show;
+use crate::page::{on_show, predicts};
 use crate::reply::fit;
 use crate::scope::{self, Read};
 use crate::text::Text;
@@ -837,6 +837,12 @@ impl TextService_Impl {
         }
     }
 
+    // Alt goes to the program's menu, which in Edge is told to nobody; of it Edge gives here only that it is let go.
+    fn leaves_what_is_offered(&self, key: &Key, up: bool) -> bool {
+        let follows = |shown: &Shown| !shown.candidates.is_empty() && shown.aux.is_empty() && predicts(shown);
+        (!up && keys::acts(key.sym)) || (keys::is_alt(key.sym) && follows(&self.shown.borrow()))
+    }
+
     // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates
     fn page_key(&self, w: WPARAM) -> WPARAM {
         let offers = !self.shown.borrow().candidates.is_empty();
@@ -865,7 +871,7 @@ impl TextService_Impl {
             };
             if !would {
                 self.tell(Request::Seen { context, key });
-                if !up && keys::acts(key.sym) {
+                if self.leaves_what_is_offered(&key, up) {
                     self.give_up();
                 }
             }
@@ -890,7 +896,7 @@ impl TextService_Impl {
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
                 let taken = self.apply(shown) && taken;
-                if !taken && !up && keys::acts(key.sym) {
+                if !taken && self.leaves_what_is_offered(&key, up) {
                     self.give_up();
                 }
                 return Ok(taken);

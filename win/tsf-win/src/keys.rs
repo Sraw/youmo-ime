@@ -49,6 +49,10 @@ pub fn acts(sym: i32) -> bool {
     !matches!(sym, 0xffe1..=0xffee | OTHER)
 }
 
+pub fn is_alt(sym: i32) -> bool {
+    matches!(sym, 0xffe9 | 0xffea)
+}
+
 /// Whether the key types a character that its layout says.
 pub fn is_typing(key: u16) -> bool {
     matches!(key, 0x30..=0x39 | 0x41..=0x5a | 0xba..=0xc2 | 0xdb..=0xdf | 0xe2)
