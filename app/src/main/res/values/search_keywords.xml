@@ -44,6 +44,9 @@
     <string-array name="kw_fuzzy">
         <item>fuzzy</item>
     </string-array>
+    <string-array name="kw_fuzzy_even">
+        <item>fuzzy order</item>
+    </string-array>
     <string-array name="kw_haptic">
         <item>haptic</item>
         <item>vibrate</item>

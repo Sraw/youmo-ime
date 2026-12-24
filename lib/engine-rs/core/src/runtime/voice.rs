@@ -644,7 +644,7 @@ impl<'d> Engines<'d> {
                 if self.voice.edits.added_here(r) {
                     old.places = lexicon.added_places(&[], std::slice::from_ref(r));
                     old.always = lexicon.voice_always().contains(&lossy(r));
-                    lexicon.un_add(r);
+                    lexicon.un_add(r, &[]);
                 } else {
                     old.always = lexicon.set_voice_always(&lossy(r), false);
                 }
@@ -672,7 +672,7 @@ impl<'d> Engines<'d> {
         if ask.added {
             return;
         }
-        lexicon.un_add(&ask.word);
+        lexicon.un_add(&ask.word, &[]);
     }
 }
 

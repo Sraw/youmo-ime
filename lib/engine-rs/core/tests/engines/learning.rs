@@ -7,6 +7,7 @@ use crate::fixture::{DAY, Dir, Files, With, World, done, menu, record, run, show
 use std::collections::HashSet;
 use std::fs;
 use youmo_engine::learn::control::backup_ops::BackupOp;
+use youmo_engine::learn::control::learning_control::TakenBack;
 use youmo_engine::learn::control::learning_menu::{Reason, reason};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
@@ -653,6 +654,81 @@ fn words_removed_together_come_back_together() {
         let back = [UserWordKind::Added, UserWordKind::Blocked].map(|k| w.engines.user_words(k)).concat();
         assert_eq!(back, both);
         assert!(w.offered(PINYIN, "nihao").contains(&"泥好".to_string()));
+    });
+}
+
+// the record no longer ends in the removal: it comes back beside what is there now, and not over a clear
+#[test]
+fn a_removal_is_undone_though_something_was_learned_since() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        w.engines.add_word("泥好", "ni hao");
+        w.picked(PINYIN, "nihao", "泥好");
+        let before = w.engines.user_words(UserWordKind::Added);
+        let token = done(w.engines.apply(None, &LearningOp::RemoveWords(before.clone())));
+        w.picked(PINYIN, "ni", "拟");
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token)), LearningResult::Done(0));
+        assert_eq!(w.engines.user_words(UserWordKind::Added), before);
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token)), LearningResult::Unavailable, "once");
+    });
+}
+
+// @Uat("WD-126")
+#[test]
+fn a_removal_is_not_held_once_its_undo_is_gone_or_the_callers() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        for text in ["泥好", "拟好"] {
+            w.engines.add_word(text, "ni hao");
+        }
+        let words = w.engines.user_words(UserWordKind::Added);
+        let token = done(w.engines.apply(None, &LearningOp::RemoveWords(words[..1].to_vec())));
+        done(w.engines.apply(None, &LearningOp::UndoGone(token - 1)));
+        w.undo(PINYIN, token);
+        let token = done(w.engines.apply(None, &LearningOp::RemoveWords(words[..1].to_vec())));
+        done(w.engines.apply(None, &LearningOp::UndoGone(token)));
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token)), LearningResult::Unavailable);
+        let removal = w.engines.remove_kept(&words[1..]).unwrap();
+        // its own token, the next, takes nothing back: the caller alone has it
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token + 1)), LearningResult::Unavailable);
+        assert!(w.words(UserWordKind::Added).is_empty());
+        assert_eq!(w.engines.put_back(&removal), TakenBack::Done);
+        assert_eq!(w.words(UserWordKind::Added), ["拟好"]);
+    });
+}
+
+// @Uat("WD-126")
+#[test]
+fn an_unblock_whose_undo_the_disk_refuses_leaves_a_pin_put_on_since() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        w.engines.block_word("拟", "ni");
+        let blocked = w.engines.user_words(UserWordKind::Blocked);
+        let removal = w.engines.remove_kept(&blocked).unwrap();
+        w.keys(PINYIN, "ni");
+        w.press(PINYIN, CandidateAct::Pin, "拟");
+        w.reset(PINYIN);
+        let full = dir.path().join("words.blocked.new");
+        fs::create_dir_all(full.join("x")).unwrap();
+        assert_eq!(w.engines.put_back(&removal), TakenBack::Failed);
+        assert_eq!((w.listed(Listed::Pins).len(), w.offered(PINYIN, "ni")[0].as_str()), (1, "拟"));
+        fs::remove_dir_all(&full).unwrap();
+        assert_eq!(w.engines.put_back(&removal), TakenBack::Done);
+        assert_eq!((w.listed(Listed::Pins).len(), w.engines.user_words(UserWordKind::Blocked)), (0, blocked));
+    });
+}
+
+// @Uat("WD-127")
+#[test]
+fn a_word_edited_to_itself_is_left_as_it_was() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        w.engines.add_word("泥好", "ni hao");
+        w.picked(PINYIN, "nihao", "泥好");
+        let was = w.engines.user_words(UserWordKind::Added);
+        let edit = LearningOp::EditWord { word: was[0].clone(), text: u16s("泥好"), pinyin: u16s("ni'hao") };
+        done(w.engines.apply(None, &edit));
+        assert_eq!(w.engines.user_words(UserWordKind::Added), was);
     });
 }
 

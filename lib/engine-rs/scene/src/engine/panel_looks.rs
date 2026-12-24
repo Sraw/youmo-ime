@@ -1,5 +1,7 @@
 //! Kotlin `PanelLooks`: what a theme says about the app's panels (clipboard, emoji picker, editing, voice,
 //! handwriting pad), for each platform's panel code.
+use super::bar_look::BarLook;
+use super::window_looks::WindowLooks;
 use crate::kt::{OMap, oget};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascades, KeyLook};
@@ -35,6 +37,8 @@ pub struct Picker {
     pub fill: Option<Argb>,
     pub categories: Categories,
     pub selected: Categories,
+    /// The theme has a fill or a colour for its categories, the one shown among them.
+    pub written: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -57,6 +61,47 @@ pub struct Voice {
     pub blur_dp: Option<f64>,
     pub mic_fill: Argb,
     pub mic_color: Argb,
+}
+
+/// What a shell with a bar and panels of its own takes from a theme besides the colours it has by name. None: the theme
+/// writes nothing there, and the shell's own stands.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Shell {
+    pub preedit: Option<Argb>,
+    pub cursor: Option<Argb>,
+    pub tool_fill: Option<Argb>,
+    pub tool_on_fill: Option<Argb>,
+    pub tool_radius: Option<Radius>,
+    pub tool_pressed: Option<Argb>,
+    pub candidate_pressed: Option<Argb>,
+    pub divider: Option<Argb>,
+    /// It fills the candidates or spaces them.
+    pub spaced: bool,
+    pub clipboard_fill: Argb,
+    pub clipboard_color: Argb,
+    pub clipboard_radius: Option<Radius>,
+    pub editing_fill: Option<Argb>,
+    pub editing_radius: Option<Radius>,
+    pub voice_fill: Option<Argb>,
+    pub voice_blur_dp: Option<f64>,
+    /// The wave of a talk, and the pill it is in.
+    pub wave: Option<Argb>,
+    pub wave_fill: Option<Argb>,
+    pub side_fill: Option<Argb>,
+    pub side_icon: Option<Argb>,
+    /// None: a circle.
+    pub side_radius: Option<Radius>,
+    pub side_pressed: Option<Argb>,
+    /// Its pictures drawn in the part's colour, not their own.
+    pub tinted_icons: Vec<String>,
+}
+
+/// Half the height, whatever that is: more than any part's.
+pub const HALF_DP: f64 = 1000.0;
+
+/// [r]'s corners in dp, [HALF_DP] each where it is half the height.
+pub fn corners(r: &Radius) -> Vec<f64> {
+    if r.half { vec![HALF_DP; 4] } else { r.corners.to_vec() }
 }
 
 fn with_alpha(c: Argb, alpha: i32) -> Argb {
@@ -151,6 +196,7 @@ impl PanelLooks {
         let shown = self.of(scenes, &target("picker", &["selected"], Some("categories")));
         let text = self.variable("keyText");
         Picker {
+            written: [&v, &shown].iter().any(|v| ["fill", "color"].iter().any(|&n| oget(v, n).is_some())),
             fill: self.fill(&self.of(scenes, &Target::widget("picker"))),
             categories: Categories {
                 fill: self.fill(&v).or_else(|| side.then(|| self.variable("bar"))),
@@ -189,6 +235,55 @@ impl PanelLooks {
             blur_dp: number(oget(&v, "blur")),
             mic_fill: self.fill(&mic).unwrap_or_else(|| with_alpha(accent, MIC_ALPHA)),
             mic_color: self.color(oget(&mic, "icon-color")).unwrap_or(accent),
+        }
+    }
+
+    pub fn shell(&self, scenes: &Set) -> Shell {
+        let c = self.cascades.of(scenes);
+        let of = |widget: &str| c.of(&Target::widget(widget));
+        let radius = |v: &OMap<String, Value>| match oget(v, "radius") {
+            Some(Value::OfRadius(r)) => Some(r.clone()),
+            _ => None,
+        };
+        let pressed =
+            |widget: &str| self.color(oget(&c.stated(&target(widget, &["pressed"], None), "pressed"), "overlay"));
+        let (preedit, candidate, clipboard, editing) = (of("preedit"), of("candidate"), of("clipboard"), of("editing"));
+        // over a ground of the theme's own the press shows as over a key
+        let over = |widget: &str, grounded: bool| {
+            pressed(widget).or_else(|| grounded.then(|| self.variable("keyPressHighlight")))
+        };
+        // rounded alike all round, by the largest
+        let even = |v: &OMap<String, Value>| radius(v).map(|r| Radius { corners: [max_of(&r.corners); 4], ..r });
+        let (voice, mic) = (of("voice"), c.of(&target("voice", &[], Some("mic"))));
+        let blur = number(oget(&voice, "blur"));
+        let bar = BarLook::of(&self.cascades, scenes, false);
+        let written = self.color(oget(&preedit, "color"));
+        let panel = self.clipboard(scenes);
+        let side = WindowLooks::new(Cascades::new(self.cascades.theme.clone())).side_button(scenes);
+        Shell {
+            preedit: written,
+            cursor: self.color(oget(&preedit, "cursor-color")).or(written),
+            tool_fill: bar.toolbar.fill,
+            tool_on_fill: bar.toolbar.on_fill,
+            tool_radius: bar.toolbar.radius,
+            tool_pressed: over("toolbar", bar.toolbar.fill.or(bar.toolbar.on_fill).is_some()),
+            candidate_pressed: pressed("candidate"),
+            divider: bar.divider.filter(|_| oget(&of("candidates-divider"), "fill").is_some()),
+            spaced: bar.plain.fill.is_some() || ["padding", "gap"].iter().any(|&n| oget(&candidate, n).is_some()),
+            clipboard_fill: panel.fill,
+            clipboard_color: panel.color,
+            clipboard_radius: even(&clipboard),
+            editing_fill: self.fill(&editing),
+            editing_radius: even(&editing),
+            voice_fill: self.fill(&voice).or_else(|| blur.map(|_| mask(self.variable("keyboard")))),
+            voice_blur_dp: blur,
+            wave: self.color(oget(&mic, "icon-color")),
+            wave_fill: self.fill(&mic),
+            side_radius: (!side.circle).then_some(Radius { corners: [side.radius_dp; 4], half: side.round }),
+            side_fill: side.fill,
+            side_icon: self.color(oget(&of("side-button"), "icon-color")),
+            side_pressed: over("side-button", side.fill.is_some()),
+            tinted_icons: self.cascades.theme.tinted_icons.clone(),
         }
     }
 

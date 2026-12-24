@@ -84,7 +84,7 @@ struct LearnedItemsPage {
     Column() {
       PageBar({ title: this.title() ?? '' })
       Column() {
-        Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone))
+        Text(listStatus(this.read.of(this.s.words).at, opsOf(this.s.wordOps), this.s.wordsDone))
           .fontSize(13)
           .fontColor(GREY)
           .margin({ top: 4, bottom: 8 })

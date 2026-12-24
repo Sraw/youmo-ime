@@ -3948,6 +3948,37 @@ def st311(d):
     return f"通用输入四节都在，性能档位写着本机：{tier}；按偏到键中间也纠跟着简拼开关"
 
 
+@case("ST-582", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def st582(d):
+    def even():
+        return d._node("settings-engine/FuzzyEven")
+
+    def tick():
+        d._scroll_to("settings-fuzzy-IN_ING")
+        d._tap_node("settings-fuzzy-IN_ING")
+        time.sleep(0.8)
+        # the row after the pairs
+        d._scroll_to("settings-fuzzy-Z_ZH")
+    d._back_home()
+    d._open_settings("fuzzy")
+    d._scroll_to("settings-fuzzy")
+    d._tap_node("settings-fuzzy")
+    d._scroll_to("settings-fuzzy-Z_ZH")
+    check(even() is None, "一项都没勾就有「模糊音和精确的一起排」")
+    tick()
+    d._scroll_to("settings-engine/FuzzyEven")
+    check(even().get("checked") == "false", "「模糊音和精确的一起排」默认不是关的")
+    d._tap_node("settings-engine/FuzzyEven")
+    time.sleep(0.8)
+    tick()
+    check(even() is None, "取消勾选后「模糊音和精确的一起排」还在")
+    tick()
+    d._scroll_to("settings-engine/FuzzyEven")
+    check(even().get("checked") == "true", "再勾上时「模糊音和精确的一起排」没有记住")
+    d.back_to_field()
+    return "勾了模糊音才有，默认关，取消再勾上还记得"
+
+
 @case("ST-312", mutates=True, platforms="harmony", needs="harmony:鸿蒙的大小与样式页")
 def st312(d):
     def choose(id, name):

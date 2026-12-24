@@ -397,6 +397,16 @@ per line.
   (engine-binding's `RustSettingsSearch`), decides the device's level with it (`RustDeviceProfiles`) and what opening the
   app shows (`RustGuide`, `RustGuideOpening`; the 导入文字包 page's lines through `youmo-pack`'s `guide_page`). The guide's
   door takes values only (who a page is for comes in as the features available), so Robolectric runs it too.
+  For HarmonyOS and iPhone the crate also holds what Android's app holds itself. Search: `search::rows`, each row's title,
+  line and choices by the names of Android's strings; `search::pages`, each platform's pages and the rows on them, in the
+  order searched, with what the platform says otherwise or lacks; `search::index`, the entries made of them with Android's
+  ids, and what is said under a result. The texts are `search/words.tsv`, copied from `strings.xml` (`PARITY_RECORD=1
+  cargo test -p youmo-settings the_words_are_androids` after a string changed) and `own_words.tsv` for what Android has
+  none for. **A setting added to the schema** needs a line in `rows.rs` and a place in `pages.rs` for each platform it is
+  marked for, or a reason in the test's `NO_ROW` or, with no page there yet, `NO_PAGE_YET`; `youmo-platforms` holds every title to the platform's own code. The guide:
+  `guide::intros`, held to Android's `IntroPages.kt`. The doors are `search_door.rs` and `guide_door.rs` in `ffi-ios` and
+  `ffi-ohos`; no screen calls them yet. A result names its row by the schema's key or `rows.rs`' own id, which the
+  screens' ids mostly are not (`settings-haptic`, `clipboardPage`): matching them is the screens' to do.
 - 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
   `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
   drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for

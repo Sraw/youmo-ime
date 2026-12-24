@@ -67,7 +67,7 @@ final class KeyboardPanels {
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
     private var under = "Text"
-    private var look: PanelLook { PanelLook(colors: keys.colors) }
+    private var look: PanelLook { PanelLook(colors: keys.colors, theme: bar.theme) }
 
     init(_ bar: CandidateBar, _ keys: SceneView, turn: ProxyTurn, host: Host) {
         (self.bar, self.keys, self.turn, self.host) = (bar, keys, turn, host)
@@ -327,7 +327,7 @@ final class KeyboardPanels {
 
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
-        let look = PanelLook(colors: colors)
+        let look = PanelLook(colors: colors, theme: bar.theme)
         expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
@@ -640,7 +640,7 @@ final class KeyboardPanels {
     // MARK: ⋯
 
     private func showMore() {
-        let panel = MorePanel(toolbar.panel.map(cell), look: look, held: { [weak self] in self?.showBarMenu($0) },
+        let panel = MorePanel(toolbar.panel.map(cell), look: look, saved: Typing.shared.learningSaved, held: { [weak self] in self?.showBarMenu($0) },
                               closed: { [weak self] in self?.closeMore() })
         let over = moreOver
         closeMore()

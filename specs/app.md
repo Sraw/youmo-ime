@@ -1859,7 +1859,9 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
 
 What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided is `youmo-settings`' guide and
 `youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening`; who a feature is for (`GuideFeature.availableTo`)
-and the input method page's picks (`ImPicks`) are still ime-core's. The app reads prefs and the engine, passes values in, and
+and the input method page's picks (`ImPicks`) are still ime-core's on Android; the board crate's `guide_picks` is the same
+rule for HarmonyOS and iPhone, whose pages come from `youmo-settings`' `guide::intros` (a page added to `IntroPages.kt` is
+added there: its test compares the two). The app reads prefs and the engine, passes values in, and
 shows what comes back. Without the engine's library there is no guide: nothing is judged (judged at a start that has it) and
 the launcher opens the settings' home, which says the engine failed.
 
@@ -2494,6 +2496,17 @@ built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops th
 name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
 `android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
 (`<name>.disable`), which 0.7.3 skips and says so.
+
+The word pages of iPhone and HarmonyOS (`WordListView`, `pages/WordList.ets`) list through `typist::word_rows::WordRows`: search,
+sort, the long-unused filter and what each row says are its, Android's own `LexiconView` the measure. A removal
+(`Typist::remove_words`) gives a text that undoes it (`runtime/removal.rs`): the log records it wrote, the words' rows as they
+were, and the places of what it took off the word lists. `undo_removal` rewrites the log without those records wherever they
+lie, so what was learned since stays; once the hourly fold has taken them in, the rows are put back beside the deletion; after
+a clear it says it cannot. A 撤销 the disk refuses stays offered, with why. An edit puts the new word in first and takes the old
+off once that is kept (`Engines::edit_word`). The iPhone app does all this on the shared store. On
+HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `undo` (`common/Words.ets`), shows them as if done,
+and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
+both still queued cancel out.
 
 ## Permissions and privacy
 

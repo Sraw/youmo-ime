@@ -158,6 +158,7 @@ VALUE	value:Fuzzy=L_N	l ↔ n		通用输入 › 拼音（全拼、双拼、九�
 VALUE	value:Fuzzy=L_R	l ↔ r		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
 VALUE	value:Fuzzy=S_SH	s ↔ sh		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
 VALUE	value:Fuzzy=Z_ZH	z ↔ zh		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+SETTING	pref:FuzzyEven	模糊音和精确的一起排	模糊读出的字词不再排在后面	通用输入 › 拼音（全拼、双拼、九键）	模糊音排序|模糊音靠前
 SETTING	pref:address_email_suffixes_row	邮箱后缀		通用输入 › 网址和邮箱	
 SETTING	pref:address_url_suffixes_row	网址后缀		通用输入 › 网址和邮箱	
 SETTING	pref:address_remember_row	记住打过的邮箱地址	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	通用输入 › 网址和邮箱	

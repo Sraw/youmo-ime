@@ -130,6 +130,27 @@ pub fn contrast_ratio(a: i32, b: i32) -> f64 {
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
+/// WCAG AA: 14 sp bold is not large text.
+const TEXT: f64 = 4.5;
+
+/// Kotlin `Contrast.legible`: as it is where it reads on [background] (alpha too), else a tenth at a time toward
+/// [toward], or black or white where that does not read either.
+pub fn legible(colour: i32, background: i32, toward: i32) -> i32 {
+    const BLACK: i32 = 0xff00_0000_u32 as i32;
+    const WHITE: i32 = -1;
+    let reads = |c: i32| contrast_ratio(c, background) >= TEXT;
+    if reads(colour) {
+        return colour;
+    }
+    let drawn = over(colour, background);
+    let extreme = if contrast_ratio(BLACK, background) >= contrast_ratio(WHITE, background) { BLACK } else { WHITE };
+    [toward, extreme]
+        .into_iter()
+        .flat_map(|target| (1..=10).map(move |step| blend(drawn, target, f64::from(step) / 10.0)))
+        .find(|&c| reads(c))
+        .unwrap_or(extreme)
+}
+
 fn over(fg: i32, bg: i32) -> i32 {
     blend(bg, fg, f64::from((fg as u32 >> 24) & 0xff) / 255.0)
 }

@@ -18,6 +18,8 @@ data class EngineSettings(
     /** 双拼: two keys typed as no syllable read a slip tapped mid-key too; only while [abbreviations] is off. */
     val shuangpinUnpairedSlips: Boolean = false,
     val fuzzy: Set<Fuzzy> = emptySet(),
+    /** 模糊音和精确的一起排: what a [fuzzy] pair reads ranks with the exact. */
+    val fuzzyEven: Boolean = false,
     /** Whether neighbour slips and common misspellings are read as meant. */
     val typos: Boolean = true,
     val prediction: Boolean = true,
@@ -77,6 +79,7 @@ data class EngineSettings(
         const val CHAIZI = "Chaizi"
         const val BUILT_IN_PHRASES = "BuiltInPhrases"
         const val FUZZY = "Fuzzy"
+        const val FUZZY_EVEN = "FuzzyEven"
         const val MODEL_LEVEL = "ModelLevel"
         const val LATIN_WORDS = "LatinWords"
         const val ABBREVIATIONS = "Abbreviations"
