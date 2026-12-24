@@ -791,8 +791,21 @@ export class Typing {
     if (Typing.shown.said.length === 0) {
       Typing.sayNext();
     }
+    Typing.tellScheme();
     Typing.tellOrder();
     Typing.tellUnkept();
+  }
+
+  // once for each that does not read, and again after one that did; what is said now goes first, and it waits
+  private static tellScheme(): void {
+    const unread = Typing.schemeUnread;
+    if (unread !== undefined && unread !== Typing.schemeSaid) {
+      if (Typing.client === undefined || Typing.shown.said.length > 0 || !Typing.idle()) {
+        return;
+      }
+      Typing.tell(unread);
+    }
+    Typing.schemeSaid = unread;
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
@@ -3608,16 +3621,6 @@ export class Typing {
       Typing.finish();
     }
     Typing.shown.clipboard = true;
-    Typing.tellScheme();
-  }
-
-  // once for each that does not read, and again after one that did
-  private static tellScheme(): void {
-    const unread = Typing.schemeUnread;
-    if (unread !== undefined && unread !== Typing.schemeSaid) {
-      Typing.tell(unread);
-    }
-    Typing.schemeSaid = unread;
   }
 
   static settingsNow(): Settings {
