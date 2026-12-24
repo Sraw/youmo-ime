@@ -33,6 +33,7 @@ mod reads;
 mod retype;
 mod session;
 mod shuangpin;
+mod shuangpin_cursor;
 mod slips;
 mod touch;
 mod typist;

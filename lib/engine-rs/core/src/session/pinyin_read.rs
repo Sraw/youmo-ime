@@ -759,6 +759,7 @@ impl<'d> PinyinSession<'d> {
         let mut ends: Vec<usize> = Vec::new();
         let mut marked: Vec<bool> = Vec::new();
         let mut syllable: Vec<bool> = Vec::new();
+        let mut cuts: HashMap<usize, (usize, usize)> = HashMap::new();
         let mut from = graph.start;
         let mut raw = false;
         let seg = &self.p.segmenter;
@@ -775,6 +776,11 @@ impl<'d> PinyinSession<'d> {
                 }
                 Some(r) => {
                     let chosen = |k: usize| self.chosen_at(base + graph.from(r.edges[k]));
+                    for (k, &e) in r.edges.iter().enumerate() {
+                        if let Some(cut) = self.cut(graph, e, r.syllables[k], &r.shown[k]) {
+                            cuts.insert(parts.len() + k, cut);
+                        }
+                    }
                     parts.extend((0..r.shown.len()).map(|k| chosen(k).unwrap_or(&r.shown[k]).clone()));
                     syllable.extend(r.syllables.iter().map(|&s| !crate::pinyin::is_letter(s)));
                     ends.extend_from_slice(&r.ends);
@@ -809,13 +815,28 @@ impl<'d> PinyinSession<'d> {
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
         let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(&self.input, at));
         let chosen = |at: usize| self.chosen_at(at).is_some();
-        joined(graph, &parts, &ends, base, &marked, &syllable, &chosen, &added, &|start, end, shown| {
+        joined(graph, &parts, &ends, base, &marked, &syllable, &cuts, &chosen, &added, &|start, end, shown| {
             chosen(base + start)
                 || keys_shown
                     && (b'a' as u16..=b'z' as u16).contains(&graph.input[start])
                     && shown.len() < end - start
                     && !(start as i64 + 1..end as i64).contains(&at)
         })
+    }
+
+    // where 双拼's two keys part [shown]: the letters of the first, and the place of the second in [graph]'s input
+    fn cut(&self, graph: &SyllableGraph, edge: usize, syllable: i32, shown: &[u16]) -> Option<(usize, usize)> {
+        let text = graph.edge_text(edge);
+        let last = text.len().checked_sub(1).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
+        // a syllable taken whole stands in the input as its letters
+        if self.keyed().is_some_and(|k| !k.is_key(text[last])) {
+            return None;
+        }
+        let keys = self.keys_of(graph, edge, syllable);
+        if keys == shown {
+            return None;
+        }
+        Some((self.p.segmenter.first_key_letters(&keys, shown)?, graph.from(edge) + last))
     }
 
     pub(super) fn shown(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
@@ -985,6 +1006,7 @@ fn joined(
     base: usize,
     marked: &[bool],
     syllable: &[bool],
+    cuts: &HashMap<usize, (usize, usize)>,
     chosen: &dyn Fn(usize) -> bool,
     added: &dyn Fn(usize) -> bool,
     whole: &dyn Fn(usize, usize, &[u16]) -> bool,
@@ -1010,7 +1032,10 @@ fn joined(
         if syllable[k] && !shown.is_empty() {
             out.syllables.push((out.text.len(), out.text.len() + shown.len() - 1, base + start));
         }
-        out.add_marked(&shown, base + start, base + end, w, marked[k]);
+        match cuts.get(&k).filter(|_| !w) {
+            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, cut, marked[k]),
+            None => out.add_marked(&shown, base + start, base + end, w, marked[k]),
+        };
         // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does
         // not
         if k + 1 == parts.len() && end < ends[k] && !added(base + end) {

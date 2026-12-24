@@ -320,7 +320,10 @@ its learning still its own), and handwriting and the tables keep the text before
    and backspace deletes there, and the input is read again whole, as if typed so (the decoder
    searches again from the first syllable that changed). A piece picked whose keys that changes is
    dropped; `PreeditPlaces` says where each place of the preedit is in the input, syllables
-   spaced or spelt out (双拼); a step passes the input places no preedit place is (a trailing `'`). On the nine keys a syllable taken puts the cursor past it if it was in
+   spaced or spelt out (双拼: the first key's letters are the initial, the second's the final, `Segmenter::first_key_letters`;
+   a zero-initial key that is not the vowel shows none, so the place after it is right before the syllable; a tap within
+   an initial or a final goes to its nearer end, one right before a syllable before its keys); a step passes the input
+   places no preedit place is (a trailing `'`, the second `a` of `aa`) or that the start is drawn at too. On the nine keys a syllable taken puts the cursor past it if it was in
    or after its digits, and backspace gives the last one back at the end alone. A tap on a piece picked, or a step
    left past the input's start (`PinyinSession::hold`), goes back to it: the pieces from it on and their keys are
    set aside in `Held` (the preedit drawn as it was), the piece's own keys read alone with what it is now first, as
