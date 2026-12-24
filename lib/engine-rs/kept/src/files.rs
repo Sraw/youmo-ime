@@ -98,7 +98,7 @@ impl Kept {
         file.write_all(bytes)?;
         written(&file)?;
         // between two keys: a scanner is not waited for longer than a program waits for the next
-        youmo_os_file::rename_within(new, to, Duration::from_millis(100))
+        youmo_os_file::rename_within(&new, to, Duration::from_millis(100)).inspect_err(|_| drop(fs::remove_file(&new)))
     }
 }
 
@@ -130,6 +130,14 @@ mod tests {
         };
         assert_eq!(read(false), Ok(None), "iOS");
         assert_eq!(read(true), Err(ErrorKind::WouldBlock), "HarmonyOS");
+    }
+
+    #[test]
+    fn a_file_that_cannot_take_its_place_leaves_nothing_beside_it() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("a")).unwrap();
+        assert!(Kept::new(dir.path().into()).replace("a", b"x").is_err());
+        assert!(!dir.path().join("a.new").exists());
     }
 
     #[test]
