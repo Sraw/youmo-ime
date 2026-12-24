@@ -152,6 +152,12 @@ pub(crate) fn settings(
     read_settings(bytes, defs, platform, false, theme)
 }
 
+/// A settings.json's text setting as it is there; None for one not there or a file that does not read.
+pub(crate) fn text_of(bytes: &[u8], key: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    Some(v.get("values")?.get(key)?.as_str()?.to_owned())
+}
+
 /// The phone's own settings as a backup has them, each it gives none of at its default. `theme`: a theme setting's
 /// value, as this phone writes it, as a backup does.
 pub(crate) fn own_settings(
