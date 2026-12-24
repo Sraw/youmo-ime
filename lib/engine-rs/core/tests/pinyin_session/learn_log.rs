@@ -84,6 +84,20 @@ fn a_message_sent_is_no_word_before_though_the_field_still_ends_with_it() {
     assert_eq!(l.whole().1, "");
 }
 
+/// The end of the text of a field told as cleared is no start of a word either, that a commit then completes.
+#[test]
+fn a_message_sent_begins_no_word_that_the_next_commit_ends() {
+    for (cleared, prev) in [(false, "你好"), (true, "好")] {
+        let (l, mut s) = letters();
+        s.context(Context { cleared, ..Context::of(u16s("你")) });
+        s.keys("hao");
+        s.first();
+        s.keys("zai");
+        s.first();
+        assert_eq!(l.whole().1, prev, "cleared {cleared}");
+    }
+}
+
 #[test]
 fn a_key_not_read_takes_the_first_and_ends_the_word_before() {
     let (l, mut s) = letters();

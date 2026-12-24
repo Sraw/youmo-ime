@@ -1825,19 +1825,123 @@ fn one_connection_is_a_terminal_in_one_field_and_not_in_another() {
     assert!(r.desk.learns());
 }
 
-// that it ranks what is typed needs a real pack: `mac/SelfTest` has it
+fn before(context: u32, text: &str) -> Request {
+    Request::Before { context, text: text.into() }
+}
+
+// The first word for `a`: in the fixture's model 丄 after 专, and else 丑.
+fn first(r: &mut Room, context: u32) -> String {
+    let first = r.typed(context, "a").candidates[0].text.clone();
+    r.tap(context, KeySyms::ESCAPE);
+    first
+}
+
 #[test]
-fn the_text_before_the_cursor_is_not_answered_and_leaves_the_next_word_whole() {
-    let mut room = Room::new("desk-before");
-    for (context, private) in [(7, false), (8, true)] {
-        room.shown(1, told(context, false, private));
-        let whole = room.typed(context, "ni");
-        room.shown(1, Request::Reset { context });
-        for text in ["好".to_owned(), String::new(), "好".repeat(65)] {
-            assert_eq!(room.say(1, Request::Before { context, text }), None);
-            let shown = room.typed(context, "ni");
-            assert_eq!((&shown.preedit, &shown.candidates), (&whole.preedit, &whole.candidates));
-            room.shown(1, Request::Reset { context });
+fn the_text_before_the_cursor_ranks_the_next_word_and_goes_with_the_field() {
+    let mut r = Room::new("before-ranks");
+    r.shown(1, told(7, false, false));
+    assert_eq!(first(&mut r, 7), "丑");
+    let long = format!("{}专", "😀".repeat(400));
+    for (text, word) in [("专", "丄"), ("", "丑"), (&long, "丄"), ("专。", "丑"), ("专", "丄"), ("专", "丄")]
+    {
+        assert_eq!(r.say(1, before(7, text)), None);
+        assert_eq!(first(&mut r, 7), word, "{text}");
+    }
+    // told, and the field left before anything is typed
+    for left in [told(8, false, false), Request::Focus { context: None, field: Kind::default() }] {
+        r.say(1, before(7, "专"));
+        r.shown(1, left);
+        r.shown(1, told(7, false, false));
+        assert_eq!(first(&mut r, 7), "丑");
+    }
+}
+
+#[test]
+fn a_text_told_of_a_field_where_nothing_is_learned_is_not_read_whatever_the_shell_sends() {
+    let of = |program| Kind { program, ..Kind::default() };
+    let fields = [
+        Kind { secret: true, ..of(Program::Ordinary) },
+        Kind { private: true, ..of(Program::Ordinary) },
+        of(Program::Terminal),
+        of(Program::Unknown),
+    ];
+    let mut r = Room::new("before-private");
+    for field in fields {
+        r.shown(1, Request::Focus { context: Some(7), field });
+        r.say(1, before(7, "专"));
+        assert!(r.desk.stands.told(&"专".into()), "{field:?}");
+        r.desk.stands = Stands::default();
+        if !field.secret {
+            assert_eq!(first(&mut r, 7), "丑", "{field:?}");
         }
     }
+    r.say(1, before(9, "专"));
+    assert_eq!(first(&mut r, 9), "丑", "a field never told of");
+    r.front = Some(2);
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, "专"));
+    assert_eq!(first(&mut r, 7), "丑", "a program behind");
+}
+
+#[test]
+fn a_text_told_late_is_nobodys_and_takes_no_field() {
+    let mut r = Room::new("before-late");
+    r.hello(2, 22);
+    r.shown(2, told(7, false, false));
+    r.shown(1, told(8, false, false));
+    r.shown(1, told(7, false, false));
+    r.typed(7, "n");
+    // of a field left, of another program's field, and of this one read before the letter
+    for (connection, context) in [(1, 8), (2, 7), (1, 7)] {
+        assert_eq!(r.say(connection, before(context, "专")), None);
+        assert_eq!(r.desk.typist.shown_now().preedit, "n");
+    }
+    assert_eq!(r.typed(7, "i").preedit, "ni");
+    r.tap(7, KeySyms::ESCAPE);
+    assert_eq!(first(&mut r, 7), "丑");
+}
+
+#[test]
+fn a_text_told_over_the_words_that_may_follow_ends_them() {
+    let mut r = Room::new("before-follows");
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, ""));
+    r.typed(7, "a");
+    let after = r.tap(7, KeySyms::SPACE);
+    assert!(!after.candidates.is_empty() && after.preedit.is_empty(), "{after:?}");
+    r.say(1, before(7, &after.commit));
+    assert!(!r.desk.rests(), "what the engine put in itself");
+    r.say(1, before(7, "专"));
+    assert!(r.desk.rests());
+    assert_eq!(first(&mut r, 7), "丄");
+}
+
+// what the engine keeps after 专 is told, 丄 is typed after it and one more word after that; `again`: with the text told
+// before the second too
+fn kept_after(name: &str, again: bool) -> Vec<u8> {
+    let dir = scratch(name);
+    let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
+    let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+    r.hello(1, 11);
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, "专"));
+    r.typed(7, "a");
+    assert_eq!(r.tap(7, KeySyms::SPACE).commit, "丄");
+    if again {
+        r.say(1, before(7, "专丄"));
+    }
+    r.typed(7, "xin");
+    r.tap(7, KeySyms::SPACE);
+    r.desk.close();
+    kept(&dir.join("user")).into_values().flatten().collect()
+}
+
+#[test]
+fn what_was_read_before_the_cursor_is_in_nothing_the_engine_keeps() {
+    let count = |bytes: &[u8], text: &str| bytes.windows(text.len()).filter(|w| *w == text.as_bytes()).count();
+    let (once, again) = (kept_after("before-kept", false), kept_after("before-kept-again", true));
+    assert_eq!((count(&once, "专"), count(&again, "专")), (0, 0));
+    // told again of its own word, the engine still has it as the word the next one is after
+    assert!(count(&once, "丄") > 0);
+    assert_eq!(count(&once, "丄"), count(&again, "丄"));
 }

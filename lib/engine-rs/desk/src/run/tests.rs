@@ -190,6 +190,34 @@ fn a_settings_program_hears_the_version_and_sends_an_engine_away_what_was_learne
     assert_eq!(serving.join().unwrap(), Ok(()));
 }
 
+#[test]
+fn no_note_has_the_text_before_the_cursor() {
+    let data = scratch("engine-before");
+    std::fs::create_dir_all(data.join("packs")).unwrap();
+    std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack(TEXT_MIN_VERSION, b"")).unwrap();
+    let (to, heard) = channel();
+    let (reply, answers) = channel();
+    let key = Key { sym: 'a' as i32, time_ms: 20, ..Key::default() };
+    let requests = [
+        Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() },
+        Request::Focus { context: Some(1), field: Field::default() },
+        Request::Before { context: 1, text: "专".into() },
+        Request::Key { context: 1, key },
+    ];
+    for (seq, request) in (1..).zip(requests) {
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply: reply.clone() }).unwrap();
+    }
+    drop(to);
+    serve(&Machine, setup(&data), &heard).unwrap();
+    drop(reply);
+    let answers: Vec<_> = answers.iter().collect();
+    assert_eq!(answers.iter().map(|a| a.seq).collect::<Vec<_>>(), [1, 2, 4]);
+    assert!(matches!(&answers[2].answer, Answer::Shown(s) if s.candidates[0].text == "丄"), "{answers:?}");
+    let notes = NOTES.take();
+    assert!(!notes.is_empty() && !notes.iter().any(|n| n.contains('专')), "{notes:?}");
+}
+
 // on Windows a folder in the lock's place is no failure
 #[cfg(unix)]
 #[test]

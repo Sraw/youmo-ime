@@ -617,7 +617,7 @@ impl<'d> PinyinSession<'d> {
         self.recording(|r, _| r.followed(text, learning));
         let mut before = self.recent.clone();
         before.extend_from_slice(text);
-        let mut learn_text = self.recorder.text.clone();
+        let mut learn_text = self.recorder.learnable_text();
         learn_text.extend_from_slice(text);
         self.take_text(&before, false, &learn_text)
     }

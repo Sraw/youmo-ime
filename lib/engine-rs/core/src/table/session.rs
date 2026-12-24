@@ -95,6 +95,7 @@ pub struct TableSession<'d> {
 struct WordBefore {
     before: Text,
     cleared: bool,
+    cleared_to: usize,
     last: Option<Text>,
     word: Text,
 }
@@ -249,13 +250,13 @@ impl<'d> TableSession<'d> {
         let p = &self.predictions;
         let last = p.last_entry.as_ref().map(|e| &e.text);
         if let Some(w) = &self.word_before
-            && (&w.before, w.cleared, w.last.as_ref()) == (&p.before, p.cleared, last)
+            && (&w.before, w.cleared, w.cleared_to, w.last.as_ref()) == (&p.before, p.cleared, p.cleared_to, last)
         {
             return w.word.clone();
         }
-        let (before, cleared, last) = (p.before.clone(), p.cleared, last.cloned());
+        let (before, cleared, cleared_to, last) = (p.before.clone(), p.cleared, p.cleared_to, last.cloned());
         let word = self.predicting(|p, parts, _| p.word_before(parts));
-        self.word_before = Some(WordBefore { before, cleared, last, word: word.clone() });
+        self.word_before = Some(WordBefore { before, cleared, cleared_to, last, word: word.clone() });
         word
     }
 
@@ -679,7 +680,7 @@ impl<'d> TableSession<'d> {
 
     fn start_look_up(&mut self, c: u16, commit: &[u16]) -> Snapshot {
         let mut context = Context::of(self.predictions.before.clone());
-        context.cleared = self.predictions.cleared;
+        context.cleared = self.predictions.cleared || self.predictions.cleared_to > 0;
         context.host = true;
         let code_of = self.code_of_fn();
         let (key, first) = if self.mode_looks_up(c) { (None, Some(c)) } else { (Some(c), None) };
