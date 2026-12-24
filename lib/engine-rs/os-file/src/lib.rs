@@ -124,7 +124,8 @@ fn beside<T>(to: &Path, make: impl Fn(&Path) -> io::Result<T>) -> io::Result<(st
         new.push(if n == 0 { ".new".to_owned() } else { format!(".new{n}") });
         let new = std::path::PathBuf::from(new);
         match make(&new) {
-            Err(e) if e.kind() == io::ErrorKind::AlreadyExists && n < TRIES => n += 1,
+            // Windows denies a file the name of a folder
+            Err(e) if n < TRIES && (e.kind() == io::ErrorKind::AlreadyExists || new.is_dir()) => n += 1,
             made => return made.map(|made| (new, made)),
         }
     }

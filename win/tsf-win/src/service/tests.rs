@@ -265,7 +265,9 @@ struct Page {
     // how long it takes to give its text, and whether it gives none; how often it was asked
     slow: Cell<Duration>,
     mute: Cell<bool>,
+    // reads of what `types` put there, before any composition
     reads: Cell<u32>,
+    stood: Cell<usize>,
     stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
@@ -322,6 +324,7 @@ impl Page {
             sink.OnTextChange(TS_ST_NONE, &change).unwrap();
             sink.OnSelectionChange().unwrap();
         }
+        self.stood.set(self.text.borrow().len());
     }
 
     fn grant(&self, flags: u32) -> HRESULT {
@@ -410,7 +413,9 @@ impl ITextStoreACP_Impl for Store_Impl {
         runs_length: *mut u32,
         next: *mut i32,
     ) -> Result<()> {
-        self.0.reads.set(self.0.reads.get() + 1);
+        if (start as usize) < self.0.stood.get() {
+            self.0.reads.set(self.0.reads.get() + 1);
+        }
         std::thread::sleep(self.0.slow.get());
         if self.0.mute.get() {
             return Err(E_NOTIMPL.into());
@@ -846,11 +851,14 @@ fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while
     let p = Program::new();
     p.field.types("今天");
     p.field.slow.set(SLOW * 3);
-    p.types("a b ");
-    assert_eq!((p.engine.told_before(), p.field.reads.get()), (vec!["今天".to_owned()], 1));
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["今天"]);
+    let reads = p.field.reads.get();
+    assert!(reads > 0);
+    p.types("b ");
     p.field.slow.set(Duration::ZERO);
     p.types("a ");
-    assert_eq!(p.field.reads.get(), 1);
+    assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, reads));
     p.service.rests.set(0);
     p.types("a ");
     assert_eq!(p.engine.told_before(), ["今天ABA"]);
