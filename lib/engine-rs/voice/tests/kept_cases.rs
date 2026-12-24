@@ -11,7 +11,9 @@ use youmo_voice::jtext::Text;
 use youmo_voice::live::{self, VoiceLive};
 use youmo_voice::numbers::{self, Kind};
 use youmo_voice::polish::{self, Labels, NoTagger, Tagger, VoicePolishStream, VoicePolishTags};
+use youmo_voice::said;
 use youmo_voice::text;
+use youmo_voice::writing::{Rule, VoiceWriting};
 
 const KEEP: i32 = 0;
 const DEL: i32 = 1;
@@ -68,19 +70,19 @@ fn a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number() {
     let slowly = cps("一点一点黑");
     let mut op = vec![DEL, DEL, 0, 0, DEL];
     let mut after = vec![0; slowly.len()];
-    num_tags.guarded(&slowly, &mut op, &mut after, None, &[], &[], None);
+    num_tags.guarded(&slowly, &mut op, &mut after, None, &[], &[], None, None);
     assert_eq!(applied(&num_tags, &slowly, &op, &after, None), "一点一点");
     let perfect = cps("十全十美三个");
     let mut num = classes("1.1.1.");
     let (mut op, mut after) = (vec![0; perfect.len()], vec![0; perfect.len()]);
-    num_tags.guarded(&perfect, &mut op, &mut after, Some(&mut num), &[], &[], None);
+    num_tags.guarded(&perfect, &mut op, &mut after, Some(&mut num), &[], &[], None, None);
     assert_eq!(applied(&num_tags, &perfect, &op, &after, Some(&num)), "十全十美3个");
     // a number's character replaced still is: only deleting one is undone (二个 written 两个)
     let tags = tags(&golden());
     let two = cps("二个");
     let mut op = vec![tags.ops.iter().position(|o| *o == t("两")).unwrap() as i32, 0];
     let mut after = vec![0; 2];
-    tags.guarded(&two, &mut op, &mut after, None, &[], &[], None);
+    tags.guarded(&two, &mut op, &mut after, None, &[], &[], None, None);
     assert_eq!(applied(&tags, &two, &op, &after, None), "两个");
     let mut tens = By(|w: &[u32]| Labels {
         op: vec![0; w.len()],
@@ -91,6 +93,275 @@ fn a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number() {
         finished(&mut VoicePolishStream::new(num_tags, true, true), "十全十美，十个", &mut tens),
         "十全十美，10个"
     );
+}
+
+// what is typed where the tagger takes every number for one, a time where it holds 点, and the recognizer wrote [raw]
+fn typed(raw: &str) -> String {
+    let mut live = VoiceLive::new(Some(VoicePolishStream::new(num_tags(), true, true)));
+    live.closed(&t(raw), false, &mut By(numbers_and_times));
+    live.finish(&mut By(numbers_and_times)).flatten().map(|t| s(&t)).unwrap()
+}
+
+fn numbers_and_times(w: &[u32]) -> Labels {
+    let number = |c: u32| polish::NUMBER_CHARS.chars().any(|n| n as u32 == c);
+    let mut num: Vec<i32> = w.iter().map(|&c| i32::from(number(c))).collect();
+    for i in (0..w.len()).filter(|&i| w[i] == '点' as u32) {
+        let from = (0..i).rev().take_while(|&k| num[k] != 0).last().unwrap_or(i);
+        let to = (i + 1..w.len()).take_while(|&k| num[k] != 0).last().unwrap_or(i);
+        num[i] = 0;
+        if from < i && to > i {
+            num[from..=to].fill(4);
+        }
+    }
+    Labels { op: vec![0; w.len()], after: vec![0; w.len()], num }
+}
+
+// @Uat("VO-07")
+#[test]
+fn hours_short_lengths_and_fixed_phrases_are_in_chinese_whoever_wrote_the_number() {
+    for (chinese, digits) in [
+        ("十点半见", "10点半见"),
+        ("十二点整", "12点整"),
+        ("两点钟出发", "2点钟出发"),
+        ("十点一刻", "10点1刻"),
+        ("零点关门", "0点关门"),
+        ("明天三点一起去", "明天3点一起去"),
+        ("等我十分钟", "等我10分钟"),
+        ("要三个小时", "要3个小时"),
+        ("去两天", "去2天"),
+        ("一个半小时", "1个半小时"),
+        ("住了三个月", "住了3个月"),
+        ("两年半了", "2年半了"),
+        ("一小时十分钟", "1小时10分钟"),
+        ("五到十分钟", "5到10分钟"),
+        ("三点到五点", "3点到5点"),
+        ("早上九点到晚上十点", "早上9点到晚上10点"),
+        ("一会儿见", "1会儿见"),
+        ("八成是忘了", "8成是忘了"),
+        ("二手的", "2手的"),
+        ("两边都有", "2边都有"),
+        ("等一会，十分钟就好", "等1会，10分钟就好"),
+    ] {
+        assert_eq!(typed(chinese), chinese);
+        assert_eq!(typed(digits), chinese);
+        assert_eq!(typed(&digits.replace("10", "１０")), chinese, "full width");
+    }
+    assert_eq!(typed("5-10分钟"), "五到十分钟");
+}
+
+// @Uat("VO-07")
+#[test]
+fn the_words_around_a_number_say_it_is_in_chinese() {
+    for (heard, written) in [
+        // a lone 一, but before what is counted in digits
+        ("一栋房子一闭眼睛就没了", "一栋房子一闭眼睛就没了"),
+        ("一号楼一米八", "1号楼1米8"),
+        // two in a row: about so many
+        ("还有三四公里", "还有三四公里"),
+        ("来了七八个人", "来了七八个人"),
+        ("五六斤重", "五六斤重"),
+        ("花了两三百块", "花了两三百块"),
+        ("三四十个", "三四十个"),
+        ("五六十岁", "五六十岁"),
+        ("一两百", "一两百"),
+        ("五六千块", "五六千块"),
+        ("二三线城市", "二三线城市"),
+        ("十五六分钟", "十五六分钟"),
+        ("二十七八岁", "二十七八岁"),
+        ("一二年级的孩子", "一二年级的孩子"),
+        // read digit by digit, a third digit, a year
+        ("编号二三四五", "编号2345"),
+        ("尾号七八", "尾号78"),
+        ("一二年毕业", "12年毕业"),
+        ("两百三十四块", "234块"),
+        // ordinals, tenths, families
+        ("第一章第二章第三章", "第一章第二章第三章"),
+        ("第十二名", "第12名"),
+        ("近五成人同意", "近五成人同意"),
+        ("一季度和三季度", "一季度和三季度"),
+        ("三分之一的人", "三分之一的人"),
+        ("三室两厅", "三室两厅"),
+        ("一对一辅导", "一对一辅导"),
+        ("买三送一", "买三送一"),
+        ("五局三胜", "五局三胜"),
+        ("六年三班", "六年三班"),
+        ("四环以内", "四环以内"),
+        ("腊月二十八回家", "腊月二十八回家"),
+        // a phrase never takes part of a number
+        ("二十一周岁生日", "21周岁生日"),
+        ("二十一条船上", "21条船上"),
+        ("三百三十六行代码", "336行代码"),
+        ("二比一落败", "2比1落败"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_day_and_its_hour_are_two_numbers_and_an_hour_goes_with_its_date() {
+    for (heard, written) in [
+        ("周五九点开会", "周五九点开会"),
+        ("周三十点半开会", "周三十点半开会"),
+        ("周三10点半开会", "周三十点半开会"),
+        ("初一八点见", "初一八点见"),
+        ("周五九点二十开会", "周五9:20开会"),
+        ("十月一日三点", "10月1日3点"),
+        ("十月一日下午三点", "10月1日下午3点"),
+        ("10月1日下午3点", "10月1日下午3点"),
+        ("一天二十四小时", "一天24小时"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn the_recognizers_digits_are_turned_all_or_none() {
+    for (digits, chinese) in [
+        ("做2手准备", "做两手准备"),
+        ("10年8个月", "十年八个月"),
+        ("8成是忘了", "八成是忘了"),
+        ("1对1辅导", "一对一辅导"),
+        ("买1送1", "买一送一"),
+        ("6合1", "六合一"),
+        ("2战2胜", "两战两胜"),
+        ("3年2班", "三年二班"),
+        ("我们2人去", "我们两人去"),
+        ("3分之1", "三分之一"),
+    ] {
+        assert_eq!(s(&said::in_chinese(&t(digits), false)), chinese);
+    }
+    for kept in [
+        "第2-3天",
+        "1.5到2个小时",
+        "0.5-1小时",
+        "1-1平",
+        "3-1落败",
+        "10点20多到",
+        "1点5倍",
+        "步骤1打开",
+        "3点到下午5点20",
+        "3万天",
+        "第2天",
+        "第1、2名",
+        "1、2、3年级",
+        "3、4天",
+        "每周2更",
+        "每个星期2次",
+        "次数10次",
+        "行李4件",
+        "前头7个人",
+        "再3个就够",
+        "2块4夜里",
+        "计划1和计划2",
+        "其中20来自北京",
+    ] {
+        assert_eq!(s(&said::in_chinese(&t(kept), false)), kept);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn every_other_number_is_still_the_taggers_or_the_recognizers() {
+    for (heard, written) in [
+        ("十点二十五见", "10:25见"),
+        ("十点零五", "10:05"),
+        ("十五分钟", "15分钟"),
+        ("二十天", "20天"),
+        // one way throughout: the end past ten, or with minutes, takes the other with it
+        ("十到二十分钟", "10到20分钟"),
+        ("三点到五点二十", "3点到5:20"),
+        ("一小时二十分钟", "1小时20分钟"),
+        ("二十一会", "21会"),
+        ("得了五十分", "得了50分"),
+        ("五年级二十个人", "五年级20个人"),
+        ("三百块", "300块"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+    for kept in [
+        "110分钟",
+        "1.5小时",
+        "10:30",
+        "3:10分钟",
+        "10-20分钟",
+        "V1会儿",
+        "A4",
+        "2024年",
+        "2.10",
+        "10.1分钟",
+        "1,500天",
+        "https://a.cn/3天",
+        "iPhone 5天",
+        "15分钟",
+        "1小时20分钟",
+        "3点到5点20",
+        "13800138000",
+        "25点",
+    ] {
+        assert_eq!(s(&said::in_chinese(&t(kept), false)), kept);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_number_changes_once_at_most_as_more_is_said() {
+    let changes = |whole: &str| {
+        let mut live = VoiceLive::new(Some(VoicePolishStream::new(num_tags(), true, true)));
+        let mut shown: Vec<String> = Vec::new();
+        let said: Vec<char> = whole.chars().collect();
+        for n in 1..=said.len() {
+            let raw: String = said[..n].iter().collect();
+            shown.push(s(&live.heard(&t(&raw), &mut By(numbers_and_times)).unwrap().whole));
+        }
+        live.closed(&t(whole), false, &mut By(numbers_and_times));
+        shown.push(s(&live.finish(&mut By(numbers_and_times)).flatten().unwrap()));
+        shown.windows(2).filter(|w| !w[1].starts_with(&w[0])).map(<[String]>::to_vec).collect::<Vec<_>>()
+    };
+    for (whole, most) in [
+        ("十点半我们在公司楼下的咖啡店见面好不好", 0),
+        ("十点二十五我们在公司楼下的咖啡店见面好不好", 1),
+        ("10点25我们在公司楼下见", 0),
+        ("10点半我们在公司楼下见", 1),
+        ("10点", 1),
+        ("8点过10分我们在公司楼下见", 1),
+        ("1个工作日内给你答复好不好", 1),
+        ("查了1个星期了还是没有结果", 1),
+        ("1小时20分钟以后我们在公司楼下见", 0),
+        ("5-10分钟以后我们在公司楼下见", 1),
+        ("3点到下午5点20我们都在楼下等着你", 0),
+        ("1级消防工程师的考试是在明天上午", 1),
+        ("坐1路公交车到我们公司楼下见面吧", 1),
+    ] {
+        let shown = changes(whole);
+        assert!(shown.len() <= most, "{whole}: {shown:?}");
+    }
+}
+
+// @Uat("VO-72")
+#[test]
+fn how_the_user_writes_comes_after_and_units_go_by_digits_only() {
+    let writing = VoiceWriting::new(true, &[Rule::new("十点半", "10:30", false)]);
+    assert_eq!(s(&writing.write(&t(&typed("十点半走，等十分钟")), &[])), "10:30走，等十分钟");
+    assert_eq!(s(&writing.write(&t(&typed("一毫米和两毫米，三公里")), &[])), "1mm和2mm，3km");
+}
+
+// @Uat("VO-72")
+#[test]
+fn a_unit_of_the_users_after_a_short_length_takes_its_number_in_digits() {
+    let writing = VoiceWriting::new(false, &[Rule::new("分钟", "min", true), Rule::new("天", "d", true)]);
+    let written = |text: &str| s(&writing.write(&t(text), &[]));
+    assert_eq!(written("十分钟和15分钟"), "10min和15min");
+    assert_eq!(written("五到十分钟"), "5到10min");
+    assert_eq!(written("去两天，今天走"), "去2d，今天走");
+    assert_eq!(written("去一天，休两天"), "去1d，休2d");
+    for said in ["一天到晚都在说", "几十分钟", "数十天", "一天天", "有一天我", "两天一夜", "两天两夜"]
+    {
+        assert_eq!(written(said), said);
+    }
+    // the number is in the field already
+    assert_eq!(s(&writing.write(&t("分钟"), &t("十"))), "分钟");
 }
 
 // a raw text kept whole, as the stream polishes it: spaces and marks' widths from the raw text
@@ -135,7 +406,7 @@ fn nothing_is_written_after_a_full_stop() {
     let tags = tags(&golden());
     let stop = polish::norm(&t("好。"));
     let mut after = vec![0, tags.afters.iter().position(|a| *a == t("。")).unwrap() as i32];
-    tags.guarded(&stop, &mut vec![0; stop.len()], &mut after, None, &[], &[], None);
+    tags.guarded(&stop, &mut vec![0; stop.len()], &mut after, None, &[], &[], None, None);
     assert_eq!(after[1], 0);
 }
 
@@ -149,7 +420,7 @@ fn a_word_said_again_apart_is_kept_a_stutter_still_goes() {
         let marks: Vec<char> = deleted.chars().collect();
         let mut op: Vec<i32> = (0..text.len()).map(|i| if marks.get(i) == Some(&'^') { DEL } else { 0 }).collect();
         let mut after = vec![0; text.len()];
-        tags.guarded(&text, &mut op, &mut after, None, &[], &[], None);
+        tags.guarded(&text, &mut op, &mut after, None, &[], &[], None, None);
         applied(&tags, &text, &op, &after, None)
     };
     let more = format!("可能{}可能吧", "好".repeat(21));
@@ -374,6 +645,279 @@ fn segments_joined_with_nothing_where_they_have_no_mark() {
     assert_eq!(live.finish(&mut NoTagger).flatten().map(|t| s(&t)).as_deref(), Some("今天天气不错我们出去走走。"));
 }
 
+// what segments said one after another write; [marked]: the recognizer's own marks are kept, as the enhanced pack's
+fn in_segments(said: &str, marked: bool) -> String {
+    let mut live = VoiceLive::new(Some(VoicePolishStream::new(num_tags(), true, !marked)));
+    let all: Vec<&str> = said.split('‖').collect();
+    for (i, one) in all.iter().enumerate() {
+        live.closed(&t(one), i + 1 < all.len(), &mut By(numbers_and_times));
+    }
+    live.finish(&mut By(numbers_and_times)).flatten().map(|t| s(&t)).unwrap()
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_number_paused_inside_is_one_and_one_whole_by_itself_is_not_joined() {
+    for (said, written) in [
+        ("我排第10‖3天后到", "我排第10，三天后到"),
+        ("我排第十‖三天后到", "我排第十，三天后到"),
+        ("第10‖2个月以后", "第10，两个月以后"),
+        ("我排第三‖五分钟后到我", "我排第三，五分钟后到我"),
+        ("就在周五‖十点开会", "就在周五，十点开会"),
+        ("电话是幺三八‖零零幺三", "电话是1380013"),
+        ("花了两千‖三百六十块", "花了2360块"),
+        ("大概要三千‖五百块", "大概要3500块"),
+        ("还要二十‖五分钟", "还要25分钟"),
+        ("今天是二零‖二六年", "今天是2026年"),
+        ("密码是五二‖三四", "密码是5234"),
+        ("还要20‖5分钟", "还要20 5分钟"),
+        ("翻到第十‖七页", "翻到第17页"),
+        ("第十‖二集", "第12集"),
+        ("下午3点‖45", "下午3点45"),
+        ("家长会定在这周五18点‖30", "家长会定在这周五18点30"),
+        ("大概10点‖40", "大概10点40"),
+        ("年终奖发1.‖5个月", "年终奖发1. 5个月"),
+        ("决赛是3‖:3点球大战", "决赛是3:3点球大战"),
+        ("1小时‖20分", "1小时20分"),
+        ("等到第‖2天", "等到第2天"),
+    ] {
+        for marked in [true, false] {
+            assert_eq!(in_segments(said, marked).replace('：', ":"), written, "{marked}");
+        }
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_number_after_the_recognizers_comma_is_read_by_the_rules() {
+    for (said, written) in [
+        ("今天是周五，10点半开会", "今天是周五，十点半开会"),
+        ("今天是周五，十点半开会", "今天是周五，十点半开会"),
+        ("一共要200，3天以后付", "一共要200，三天以后付"),
+        ("一共要两百，三天以后付", "一共要200，三天以后付"),
+        ("我排第3，10分钟后到", "我排第3，十分钟后到"),
+        ("我排第十，三天后到", "我排第十，三天后到"),
+        ("花了1,500天", "花了1,500天"),
+    ] {
+        assert_eq!(in_segments(said, true), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn what_stands_between_two_numbers_is_not_deleted_but_a_sound() {
+    let tags = num_tags();
+    for (text, gone, written) in [
+        ("一共是343块3毛左右", "块", "一共是343块3毛左右"),
+        ("11至13岁", "至", "11至13岁"),
+        ("三个三个来", "个", "三个三来"),
+        ("今年是2嗯6年", "嗯", "今年是26年"),
+        ("今年是20那个26年", "那个", "今年是2026年"),
+    ] {
+        let text = cps(text);
+        let mut op: Vec<i32> = text.iter().map(|&c| if cps(gone).contains(&c) { DEL } else { KEEP }).collect();
+        let (mut after, mut num) = (vec![0; text.len()], vec![0; text.len()]);
+        tags.guarded(&text, &mut op, &mut after, Some(&mut num), &[], &[], None, None);
+        assert_eq!(applied(&tags, &text, &op, &after, Some(&num)), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_number_is_frozen_whole() {
+    // labelled as a number while it is all there, only in part later
+    let mut tagger = By(|w: &[u32]| {
+        let whole = w.contains(&('好' as u32));
+        let num = |&c: &u32| i32::from(!whole && polish::NUMBER_CHARS.chars().any(|n| n as u32 == c));
+        Labels { op: vec![0; w.len()], after: vec![0; w.len()], num: w.iter().map(num).collect() }
+    });
+    let text = "翻到第三十一章我们从这里开始一起慢慢往下读吧好";
+    for (at, _) in text.char_indices().skip(8) {
+        let mut stream = VoicePolishStream::new(num_tags(), true, true);
+        stream.update(&t(&text[..at]), &[], &mut tagger);
+        let written = s(&stream.finish(&t(text), &[], &mut tagger).unwrap());
+        assert!(written.contains("第三十一章") || written.contains("第31章"), "{at}: {written}");
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_value_the_labels_would_change_and_half_a_price_are_not_written() {
+    let tags = num_tags();
+    for (text, labels, written) in [
+        ("千分之三的手续费", "...6....", "千分之三的手续费"),
+        ("高铁一零二七九点五十八开", "..111111111.", "高铁一零二七九点五十八开"),
+        ("来了七八百人", "..11...", "来了七八百人"),
+        ("四十七块三", "111..", "47块3"),
+        ("五块五的", "..1.", "5块5的"),
+        ("四十七块三斤", "111...", "47块三斤"),
+        ("两万三", "11.", "两万三"),
+        ("十二万六左右", "11.1..", "12万6左右"),
+        ("现在是十点零五分", "...1111.", "现在是10:05"),
+        ("现在是十点零五", "...1111", "现在是10:05"),
+        ("高铁是九点零八的", "...1111.", "高铁是9.08的"),
+        ("跑了三点零五公里", "..1111..", "跑了3.05公里"),
+        ("赚了三点五个亿", "..111..", "赚了3.5个亿"),
+        ("还剩一点三个G", "..111..", "还剩1.3个G"),
+        ("美元七点零四", "..1111", "美元7.04"),
+        ("版本三点零五", "..1111", "版本3.05"),
+        ("考了九点零五分", "..1111.", "考了9.05分"),
+        ("同比增长三点零五", "....1111", "同比增长3.05"),
+        ("视力五点零二", "..1111", "视力5.02"),
+        ("版本更新到二点零一", ".....1111", "版本更新到2.01"),
+        ("六点零八级地震", "1111...", "6.08级地震"),
+        ("股价现在是九点零七", ".....1111", "股价现在是9.07"),
+        ("误差三点零五分贝", "..1111..", "误差3.05分贝"),
+        ("早上八点零五到九点零五", "..1111.1111", "早上8:05到9:05"),
+        ("发车是八点零五", "...4444", "发车是8:05"),
+        ("凌晨零点零三分", "..1111.", "凌晨0:03"),
+        ("十点零五分十秒", "11111..", "十点零五分十秒"),
+        ("我们六点五个人去", "..111...", "我们六点五个人去"),
+        ("今晚七点三桌客人", "..111...", "今晚七点三桌客人"),
+        ("明天六点四辆车", "..111..", "明天六点四辆车"),
+        ("买两张七点零五的票", "...1111..", "买两张7:05的票"),
+        ("从五点零八涨到六点零二", ".1441..1111", "从5.08涨到6.02"),
+        ("一次吃零点五个", "...111.", "一次吃0.5个"),
+        ("平均每组三点五个人", "....111..", "平均每组3.5个人"),
+        ("涨了一点五个点", "..111..", "涨了1.5个点"),
+        ("百分之三点五", "666666", "3.5%"),
+        ("十二万三千", "11111", "12.3万"),
+    ] {
+        let text = cps(text);
+        let (mut op, mut after) = (vec![0; text.len()], vec![0; text.len()]);
+        let mut num: Vec<i32> = labels.chars().map(|c| c.to_digit(10).unwrap_or(0) as i32).collect();
+        num.resize(text.len(), 0);
+        tags.guarded(&text, &mut op, &mut after, Some(&mut num), &[], &[], None, None);
+        assert_eq!(applied(&tags, &text, &op, &after, Some(&num)), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn both_ends_of_a_range_are_written_one_way() {
+    for (heard, written) in [
+        ("一到三号楼停水了", "1到3号楼停水了"),
+        ("从一到一百", "从1到100"),
+        ("一到二十号报名", "1到20号报名"),
+        ("一到两百个", "1到200个"),
+        ("三到五年级的学生", "3到5年级的学生"),
+        ("一至六年级", "1至6年级"),
+        ("两到三成", "2到3成"),
+        ("七到八成新", "7到8成新"),
+        ("三到五环", "3到5环"),
+        ("一和二年级", "1和2年级"),
+        ("1到3季度", "1到3季度"),
+        ("1和2年级", "1和2年级"),
+        ("1到3个", "1到3个"),
+        ("1、2、3年级", "1、2、3年级"),
+        ("五到十分钟", "五到十分钟"),
+        ("五到十五分钟", "5到15分钟"),
+        ("周三到五", "周三到五"),
+        ("周三到5都有课", "周三到五都有课"),
+        ("正月初一到15", "正月初一到十五"),
+        ("周五和12号都行", "周五和12号都行"),
+        ("周五和十二号都行", "周五和12号都行"),
+        ("周六和十月一号去", "周六和10月1号去"),
+        ("周五和三百个人", "周五和300个人"),
+        ("初二和2024年", "初二和2024年"),
+        ("七八到十个", "七八到十个"),
+        ("三五到十个人", "三五到十个人"),
+        ("科目三和一些", "科目3和一些"),
+        ("从1:30到两三点", "从1:30到两三点"),
+        ("大概9:30到十一二点", "大概9:30到十一二点"),
+        ("3.5到四五公里", "3.5到四五公里"),
+        ("跑了1.5和两三公里", "跑了1.5和两三公里"),
+        ("1米75到八九十", "1米75到八九十"),
+        ("9:37和三四个人", "9:37和三四个人"),
+        ("我们6点五个人一起去", "我们六点五个人一起去"),
+        ("我们六点五个人一起去", "我们六点五个人一起去"),
+        ("订七点四个人的位子", "订七点四个人的位子"),
+    ] {
+        assert_eq!(typed(heard).replace('：', ":"), written);
+    }
+    let mut num = vec![1, 0, 0, 0, 0, 0];
+    said::keep(&cps("六到八个人玩"), &mut num, &[], None);
+    assert_eq!(num, [0; 6], "one end the tagger left");
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_decimal_is_no_hour_and_about_so_many_and_the_days_are_said() {
+    for left in
+        ["两点五个月的押金", "三点五个小时就能到", "睡六点五个小时", "还剩三点五天", "零点五天", "三点五个百分点"]
+    {
+        let mut num: Vec<i32> = left.chars().map(|c| i32::from(polish::NUMBER_CHARS.contains(c))).collect();
+        let labelled = num.clone();
+        said::keep(&cps(left), &mut num, &[], None);
+        assert_eq!(num, labelled, "{left}");
+    }
+    for said in [
+        "三点两个人来",
+        "六点五个人到",
+        "二十几岁",
+        "四十多分钟",
+        "一百来米",
+        "一千多个",
+        "一万多",
+        "十多个人",
+        "十一我们打算去云南",
+        "十一你去哪儿",
+        "十一打算出去玩",
+        "煎一分半",
+        "煎两分半",
+        "说一千道一万",
+        "房租押一付三",
+        "五粮液",
+        "一层楼高",
+        "点了一单外卖",
+        "百分之五六",
+        "他在二院住院",
+        "两院都有",
+    ] {
+        assert_eq!(typed(said), said);
+    }
+    for (heard, written) in [
+        ("零下八度", "零下8度"),
+        ("零下十五度", "零下15度"),
+        ("九年九月入学", "9年9月入学"),
+        ("十一月十一那天", "11月11那天"),
+        ("十月十一去北京", "10月11去北京"),
+        ("二十多云", "20多云"),
+        ("周2晚上8点", "周二晚上八点"),
+        ("每周2晚上", "每周二晚上"),
+        ("2院住院", "二院住院"),
+        ("2会议室在3楼", "2会议室在3楼"),
+        ("12月2下午", "12月2下午"),
+        ("12月2晚上", "12月2晚上"),
+        ("高2下学期", "高2下学期"),
+        ("一周2晚", "一周两晚"),
+        ("2边都有", "两边都有"),
+        ("给我1个5号电池", "给我一个5号电池"),
+        ("他1句话都没说", "他一句话都没说"),
+        ("1开始我也不懂", "一开始我也不懂"),
+        ("1边走1边说", "一边走一边说"),
+        ("1件事", "一件事"),
+        ("3个人", "3个人"),
+        ("第1名", "第1名"),
+        ("步骤1开始", "步骤1开始"),
+        ("1双11块", "一双11块"),
+        ("其中10来自北京", "其中10来自北京"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_phrase_waits_for_what_its_condition_reads() {
+    // 三包 but not of 面; the condition reads what is not said yet
+    assert_eq!(s(&said::in_chinese(&t("手机3包政策"), true)), "手机3包政策");
+    assert_eq!(s(&said::in_chinese(&t("手机3包政策好"), true)), "手机三包政策好");
+    assert_eq!(s(&said::in_chinese(&t("东西2手"), true)), "东西2手");
+    assert_eq!(s(&said::in_chinese(&t("东西2手准"), true)), "东西2手准");
+    assert_eq!(s(&said::in_chinese(&t("东西2手准备好"), true)), "东西两手准备好");
+}
+
 // @Uat("VO-29")
 #[test]
 fn digits_across_a_pause_stay_one_number_when_the_tagger_says_so() {
@@ -459,7 +1003,7 @@ fn a_hotwords_digits_are_never_deleted() {
     let two = polish::norm(&t("2个"));
     let mut op = vec![tags.ops.iter().position(|o| *o == t("两")).unwrap() as i32, 0];
     let mut after = vec![0; 2];
-    tags.guarded(&two, &mut op, &mut after, None, &[], &[], None);
+    tags.guarded(&two, &mut op, &mut after, None, &[], &[], None, None);
     assert_eq!(applied(&tags, &two, &op, &after, None), "两个");
 }
 
@@ -471,7 +1015,7 @@ fn characters_next_to_the_recognizers_digits_stay_as_said() {
         let text = polish::norm(&t(raw));
         let (mut op, mut after) = (vec![0; text.len()], vec![0; text.len()]);
         let mut num: Vec<i32> = raw.chars().map(|c| i32::from(marked.contains(c))).collect();
-        num_tags.guarded(&text, &mut op, &mut after, Some(&mut num), &[], &[], None);
+        num_tags.guarded(&text, &mut op, &mut after, Some(&mut num), &[], &[], None, None);
         applied(&num_tags, &text, &op, &after, Some(&num))
     };
     assert_eq!(guarded_num("3十个人", "3十"), "3十个人");
@@ -481,7 +1025,7 @@ fn characters_next_to_the_recognizers_digits_stay_as_said() {
     // digits ending the frozen part before it count too
     let text = polish::norm(&t("十个"));
     let mut num = vec![1, 0];
-    num_tags.guarded(&text, &mut [0, 0], &mut [0, 0], Some(&mut num), &polish::norm(&t("3")), &[], None);
+    num_tags.guarded(&text, &mut [0, 0], &mut [0, 0], Some(&mut num), &polish::norm(&t("3")), &[], None, None);
     assert_eq!(num, vec![0, 0]);
 }
 
@@ -674,14 +1218,14 @@ fn english_letters_are_kept_and_a_full_stop_gets_no_mark_after() {
     op[0] = op_of("的");
     let mut after = vec![0; text.len()];
     after[text.len() - 1] = stop;
-    tags.guarded(&text, &mut op, &mut after, None, &[], &[], None);
+    tags.guarded(&text, &mut op, &mut after, None, &[], &[], None, None);
     // no spaces passed: the letters and marks only
     assert_eq!(applied(&tags, &text, &op, &after, None), "I'msorry.");
     // a Chinese character's labels still apply, a digit's too (「2个」 to 「两个」)
     let zh = polish::norm(&t("嗯2个"));
     let mut zop = vec![DEL, op_of("两"), 0];
     let mut zafter = vec![0, 0, stop];
-    tags.guarded(&zh, &mut zop, &mut zafter, None, &[], &[], None);
+    tags.guarded(&zh, &mut zop, &mut zafter, None, &[], &[], None, None);
     assert_eq!(applied(&tags, &zh, &zop, &zafter, None), "两个。");
     let r_and_stop = |w: &[u32]| {
         labels(
@@ -905,4 +1449,187 @@ fn stretches_are_cleaned_and_joined_as_a_hold_types_them() {
         youmo_voice::post::text(&raw, None, &mut NoTagger).map(|t| s(&t)).as_deref(),
         Some("订了CEP的票，hello world二零二六年")
     );
+}
+
+// @Uat("VO-07")
+#[test]
+fn an_expression_is_written_one_way_throughout() {
+    for (heard, written) in [
+        ("一小时二十分", "1小时20分"),
+        ("三小时二十五分到", "3小时25分到"),
+        ("两小时五分", "两小时五分"),
+        ("差十五分十点", "差15分10点"),
+        ("差五分十点", "差五分十点"),
+        ("八点过二十分", "8点过20分"),
+        ("三年级二班的", "三年级二班的"),
+        ("一年级十二班", "1年级12班"),
+        ("方案一便宜方案二贵", "方案1便宜方案2贵"),
+        ("一栋二单元", "1栋2单元"),
+        ("二栋一单元", "2栋1单元"),
+        ("坐在一排三座", "坐在1排3座"),
+        ("一食堂和二食堂", "1食堂和2食堂"),
+        ("一期和二期", "1期和2期"),
+        ("一面过了二面挂了", "1面过了2面挂了"),
+        ("十二月二十五号周五下午三点", "12月25号周五下午3点"),
+        ("五月一号早晨八点", "5月1号早晨8点"),
+        ("五月一号晚八点", "5月1号晚8点"),
+        ("五天四晚", "五天四晚"),
+        ("合同一式三份", "合同一式三份"),
+        ("早九晚五", "早九晚五"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+    for (digits, chinese) in [
+        ("3小时20分", "3小时20分"),
+        ("3年级2班", "三年级二班"),
+        ("1模1样", "一模一样"),
+        ("3心2意", "三心二意"),
+        ("3天2晚", "三天两晚"),
+        ("借了2本书", "借了2本书"),
+        ("10/1下午3点", "10/1下午3点"),
+    ] {
+        assert_eq!(s(&said::in_chinese(&t(digits), false)), chinese);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn what_may_be_a_code_a_label_or_a_price_is_left_to_the_tagger() {
+    for (heard, written) in [
+        ("尾号五六的手机号", "尾号56的手机号"),
+        ("坐五六路公交车", "坐56路公交车"),
+        ("图一这些数据", "图1这些数据"),
+        ("一做妇科检查", "1做妇科检查"),
+        ("一米七八的姑娘", "1米78的姑娘"),
+        ("一年三十块钱", "一年30块钱"),
+        ("当初三十块钱买的", "当初30块钱买的"),
+        ("月初二十个人报名", "月初20个人报名"),
+        ("五角钱", "5角钱"),
+        ("十五大箱", "15大箱"),
+        ("米酒二大匙", "米酒2大匙"),
+        ("九秒八", "9秒8"),
+        ("二加三是五", "2加3是5"),
+        ("编号三四的", "编号34的"),
+        ("计划一和计划二", "计划1和计划2"),
+        ("一双十一块", "一双11块"),
+    ] {
+        assert_eq!(typed(heard), written);
+    }
+    for said in [
+        "等了六七年了",
+        "三四米高",
+        "打六七折",
+        "差三四票",
+        "五六平米",
+        "两三平米的厕所",
+        "分成三四组",
+        "下个月五六号回来",
+        "一月五六号",
+        "五六号左右",
+        "一期工程",
+        "学了五六年钢琴",
+        "七八年没见面",
+        "一份合同和一页说明",
+        "变化十分之快",
+        "十月一放假",
+        "逛一逛",
+    ] {
+        assert_eq!(typed(said), said);
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn a_number_beside_anothers_numeral_keeps_its_labels_but_one_of_several_does_not() {
+    // N: labelled, .: not
+    for (text, labels, kept) in [
+        ("一个人二十两个人三十五", "...NN...NNN", "...NN...NNN"),
+        ("二十四两班", "NNN..", "NNN.."),
+        ("国六六万辆", "..N..", "..N.."),
+        ("一一一四六七乐彩", "NNNNN...", "........"),
+        ("血糖六点一有点高", "..NNN...", "..NNN..."),
+        ("版本二点一要更新", "..NNN...", "..NNN..."),
+        ("明天三点一起去", "..NN...", "......."),
+        ("三十五一共", "NNN..", "NNN.."),
+        ("三千五", "N..", "..."),
+        ("三千五", "NN.", "..."),
+        ("二十一个人头", "NN....", "......"),
+        ("一百一一点", "NN...", "....."),
+        ("科目二九十分", "...NN.", "...NN."),
+        ("票六十五一个人", ".NNN...", ".NNN..."),
+        ("五千块", "N..", "N.."),
+        ("一米七八才到", "N.N...", "N....."),
+        ("住在五零一", "..NN.", "....."),
+        ("七平米十四个小时", "N..N....", "N......."),
+        ("评分三点五是及格", "..NNN...", "..NNN..."),
+        ("五点一版本下周上线", "NNN......", "NNN......"),
+        ("八零后都来了", "N.....", "......"),
+        ("卡号五六", "..N.", "...."),
+    ] {
+        let mut num: Vec<i32> = labels.chars().map(|c| i32::from(c == 'N')).collect();
+        said::keep(&text.chars().map(u32::from).collect::<Vec<_>>(), &mut num, &[], None);
+        assert_eq!(num.iter().map(|&n| if n == 1 { 'N' } else { '.' }).collect::<String>(), kept, "{text}");
+    }
+}
+
+// @Uat("VO-07")
+#[test]
+fn no_number_nor_name_is_written_in_part() {
+    let whole = [
+        "3.2",
+        "1.2",
+        "0.5",
+        "1,000",
+        "12,500",
+        "2/3",
+        "1/2",
+        "10:30",
+        "3:10",
+        "GPT-4",
+        "V1.23",
+        "iPhone 5",
+        "A4",
+        "3D",
+        "13800138000",
+        "2024",
+        "110",
+        "1.5",
+        "10.1",
+        "95%",
+        "3-1",
+    ];
+    let words: Vec<&str> = said::PHRASES
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+        .filter_map(|l| l.split('\t').next())
+        .chain(["是新的", "公里", "次", "个人", "是", "天", "点", "张", "每", "买", "第", "初", "大", "三", "一"])
+        .collect();
+    // a fixed walk: the same texts at every run
+    let mut seed = 7usize;
+    let mut next = |n: usize| {
+        seed = (seed * 1_103_515_245 + 12_345) % (1 << 31);
+        seed / 7 % n
+    };
+    let mut wrong = Vec::new();
+    for _ in 0..20_000 {
+        let number = whole[next(whole.len())];
+        // the first or the last numeral of a word beside it would make it another number
+        let numeral = |w: &str, last: bool| {
+            let c = if last { w.chars().last() } else { w.chars().next() };
+            c.is_some_and(|c| "零一二两三四五六七八九十百千万亿".contains(c))
+        };
+        let (a, b) = (words[next(words.len())], words[next(words.len())]);
+        if numeral(a, true) || numeral(b, false) {
+            continue;
+        }
+        for text in [format!("{a}{number}{b}"), format!("{number}{b}{a}"), format!("{b}{a}{number}")] {
+            for more in [false, true] {
+                let written = s(&said::in_chinese(&t(&text), more));
+                if !written.contains(number) {
+                    wrong.push(format!("{text} -> {written}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}: {}", wrong.len(), wrong.join("\n"));
 }
