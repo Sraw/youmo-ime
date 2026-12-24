@@ -9,6 +9,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.RadioButton
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.pack.PackImports
 import org.fcitx.fcitx5.android.data.pack.TestShelves
@@ -179,6 +181,15 @@ class SetupPagesTest {
         assertEquals(ImPicks.LISTED.toSet(), ImPicksFragment.DESCRIPTIONS.keys)
         val lines = ImPicksFragment.DESCRIPTIONS.values.map(context::getString)
         assertEquals(lines.toString(), lines.size, lines.toSet().size)
+    }
+
+    @Test
+    fun xiaoheIsTheFirstOfTheSchemes() {
+        val a = open(GuidePolicy.IMS)
+        val schemes = ShuangpinNames.offered(context, "").mapNotNull { ShuangpinNames.of(context, it) }
+        val shown = KeyboardHarness.all(a.window.decorView).filterIsInstance<RadioButton>().map { it.text.toString() }.filter(schemes::contains).toList()
+        assertEquals(schemes.toSet(), shown.toSet())
+        assertEquals(context.getString(R.string.shuangpin_xiaohe), shown.first())
     }
 
     private companion object {
