@@ -26,6 +26,8 @@ pub struct BoardNow {
     pub time: f64,
     pub composing: bool,
     pub marks: HashMap<String, String>,
+    /// The env's marks' `nineOne`.
+    pub nine_one: Vec<String>,
     pub upper: bool,
     pub spells: bool,
 }
@@ -52,7 +54,15 @@ impl LetterBoard {
     #[napi(catch_unwind)]
     pub fn press(&mut self, key: BoardKey, x: f64, y: f64, now: BoardNow) -> Option<BoardSent> {
         let marks: Vec<_> = now.marks.into_iter().collect();
-        boards::press(&mut self.0, key.face(), (x, y), told(&marks, now.time, now.composing, now.upper, now.spells))
+        let told = Now {
+            time: now.time as i64,
+            composing: now.composing,
+            marks: &marks,
+            nine_one: &now.nine_one,
+            upper: now.upper,
+            spells: now.spells,
+        };
+        boards::press(&mut self.0, key.face(), (x, y), told)
     }
 
     /// A long press's or a swipe's character; null: as any keyboard's.
@@ -76,10 +86,6 @@ impl LetterBoard {
     pub fn reset(&mut self) {
         self.0.reset();
     }
-}
-
-fn told(marks: &[(String, String)], time: f64, composing: bool, upper: bool, spells: bool) -> Now<'_> {
-    Now { time: time as i64, composing, marks, upper, spells }
 }
 
 /// The code row's dp in the keyboard over the keyboard [shown] (boardShown's).

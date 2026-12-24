@@ -1686,6 +1686,9 @@ struct KeyboardPage {
   }
 
   private held(index: number, text: string, paged: boolean): void {
+    if (Typing.marking()) {
+      return;
+    }
     this.menu = Typing.menu(index, text, paged);
     this.menuOf = text;
     this.card = Typing.card((e: Engine) => e.card(index, text, paged));

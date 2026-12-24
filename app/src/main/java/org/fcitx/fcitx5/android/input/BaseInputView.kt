@@ -333,6 +333,8 @@ abstract class BaseInputView(
     }
 
     fun showCandidateActionMenu(idx: Int, text: String, view: View) {
+        // nothing of the engine's to forget or pin
+        if (service.markOffers.words.isNotEmpty()) return
         candidateActionMenu?.dismiss()
         service.lifecycleScope.launch {
             val (lines, card) = candidateMenu(idx, text)

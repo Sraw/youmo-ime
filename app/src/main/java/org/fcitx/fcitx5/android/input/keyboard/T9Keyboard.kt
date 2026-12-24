@@ -35,6 +35,7 @@ import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayout
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneLayouts
+import org.fcitx.fcitx5.android.input.keys.BesideOne
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import org.fcitx.fcitx5.android.input.scene.KeyRef
 import org.fcitx.fcitx5.android.input.scene.TextBoardState
@@ -78,11 +79,19 @@ class T9Keyboard(
 
         const val LAYOUT = "nine"
 
-        internal const val ONE = ",.?!"
+        internal val ONES = listOf(",", ".", "?", "!")
 
-        internal fun oneLabel(marks: Map<String, String>) = ONE.map { marked(it, marks) }.joinToString("")
+        /**
+         * What 1 types, as it is drawn ([label]): [nineOne], or ，。？！ as [marks] map them (no column of them beside it, a
+         * theme's picture or a layout's own label).
+         */
+        internal fun ones(label: String?, nineOne: List<String>, marks: Map<String, String>): List<String> =
+            nineOne.takeIf { it.isNotEmpty() && (label == it.joinToString("") || label?.startsWith(SEPARATOR) == true) } ?: ONES.map { marks[it] ?: it }
 
-        private fun marked(c: Char, marks: Map<String, String>) = c.toString().let { marks[it] ?: it }
+        private const val PLACES = "0123"
+
+        // typed before the frame that takes it off the key
+        private const val SEPARATOR = "分词"
 
         private const val APOSTROPHE = "'"
 
@@ -134,14 +143,14 @@ class T9Keyboard(
             time: Long,
             composing: Boolean,
             semicolon: Boolean,
-            marks: Map<String, String> = emptyMap(),
+            ones: List<String> = ONES,
         ): KeyAction {
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
             if (source == KeyActionListener.Source.Popup || key == null || key !in '1'..'9') {
                 return resolve(action, source, tap, time, composing, chaiziU = Keyboard.chaiziU(InputMethodCatalog.SHUANGPIN_NINE))
             }
             if (key == '1') {
-                if (!composing) return resolve(action, source, tap, time, composing = false, marks = marks)
+                if (!composing) return resolve(action, source, tap, time, composing = false, ones = ones)
                 tap.reset()
                 if (semicolon) return KeyAction.SymAction(KeySym(UNICODE + NineKeyLetters.NINE_SP_SEMICOLON.code), KeyStates.Virtual)
                 // the engine's 双拼 separates with ', a digit being no key of it
@@ -181,11 +190,11 @@ class T9Keyboard(
             time: Long,
             composing: Boolean = false,
             letters: NineKeyLetters = NineKeyLetters.STANDARD,
-            marks: Map<String, String> = emptyMap(),
+            ones: List<String> = ONES,
             chaiziU: Int = Keyboard.chaiziU(InputMethodCatalog.T9),
         ): KeyAction {
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
-            if (key == '1' && source != KeyActionListener.Source.Popup && !composing) return one(tap, time, marks)
+            if (key == '1' && source != KeyActionListener.Source.Popup && !composing) return one(tap, time, ones)
             asIs(key, source)?.let {
                 tap.reset()
                 // the key list's U: 拆字, or the letter where the engine has it off; its u the letter
@@ -222,11 +231,11 @@ class T9Keyboard(
             upper: Boolean,
             runUpper: Boolean = upper,
             letters: NineKeyLetters = NineKeyLetters.STANDARD,
-            marks: Map<String, String> = emptyMap(),
+            ones: List<String> = ONES,
         ): KeyAction {
             val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
             if (key == '1' && source != KeyActionListener.Source.Popup) {
-                if (!composing) return one(tap, time, marks)
+                if (!composing) return one(tap, time, ones)
                 tap.reset()
                 return KeyAction.HostKeyAction(APOSTROPHE)
             }
@@ -253,11 +262,14 @@ class T9Keyboard(
             return cycled(tap, next, keyLetters) { cased(it, if (next == null) upper else runUpper) }
         }
 
-        private fun one(tap: RustMultiTap, time: Long, marks: Map<String, String>): KeyAction.CommitAction {
-            val next = tap.press('1', ONE, time)
-            if (next == null) tap.marks = marks
+        // the run's letters are its marks' places, a mark being more than a character where it is ……
+        private fun one(tap: RustMultiTap, time: Long, ones: List<String>): KeyAction.CommitAction {
+            // nothing to go round to: each press types its own
+            if (tap.marks.size < 2) tap.reset()
+            val next = tap.press('1', PLACES.take(tap.marks.size), time)
+            if (next == null) tap.marks = ones
             val run = tap.marks
-            return cycled(tap, next, ONE, punctuation = true) { marked(it, run) }
+            return cycled(tap, next, PLACES, punctuation = true) { run[it - PLACES[0]] }
         }
 
         // [next] replaces what the run's last press committed ([MultiTap.typed]), not the letter before mapped anew
@@ -399,26 +411,43 @@ class T9Keyboard(
         if (state.composing != was) canvas?.invalidateScene()
     }
 
+    // the marks of the last scene's env, so as the finger saw the key
+    private var nineOne: List<String> = emptyList()
+
+    private fun shownOnes() = ones(canvas?.shownKeys?.firstOrNull { it.actions["send"] == "1" }?.label, nineOne, keysPunctuation)
+
+    override fun keyState() = super.keyState().copy(
+        besideOne = BesideOne(AppPrefs.getInstance().internal.scrollLists.getValue(), english, ScrollColumn.fieldOf(address)),
+    )
+
+    // 1 shows what the column lacks
+    override fun onAddressChanged() {
+        canvas?.invalidateScene()
+    }
+
+    private fun offering(key: Char?, out: KeyAction, source: KeyActionListener.Source) =
+        if (key == '1' && source != KeyActionListener.Source.Popup && out is KeyAction.CommitAction) out.copy(marks = keysPunctuation) else out
+
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) {
         val key = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull()
         val time = pressed?.takeIf { it.digit == key }?.time ?: SystemClock.uptimeMillis()
         pressed = null
-        if (english) return onEnglish(action, source, time)
-        val marks = keysPunctuation
+        if (english) return onEnglish(action, key, source, time)
+        val ones = shownOnes()
         val out = if (shuangpin) {
-            resolveShuangpin(action, source, multiTap, time, typing, semicolon, marks)
+            resolveShuangpin(action, source, multiTap, time, typing, semicolon, ones)
         } else {
-            resolve(action, source, multiTap, time, typing, letters, marks)
+            resolve(action, source, multiTap, time, typing, letters, ones)
         }
         // 1 right after it is the separator, though the engine has not told of the typing yet
         if (isTypingKey(out)) typing = true
-        super.onAction(if (shuangpin) out else coded(out, typing, letters), source)
+        super.onAction(offering(key, if (shuangpin) out else coded(out, typing, letters), source), source)
     }
 
     /** As the host is told: `CapabilityFlags`. */
     var fieldCapabilities = 0L
 
-    private fun onEnglish(action: KeyAction, source: KeyActionListener.Source, time: Long) {
+    private fun onEnglish(action: KeyAction, key: Char?, source: KeyActionListener.Source, time: Long) {
         if (action is KeyAction.CapsAction) {
             multiTap.reset()
             shift.pressed(action.lock)
@@ -431,14 +460,14 @@ class T9Keyboard(
             suggests = EngineState.englishSuggests.value,
             capabilities = fieldCapabilities,
         )
-        val out = resolveEnglish(action, source, multiTap, time, typing, spells, shift.upper, runUpper, letters, keysPunctuation)
+        val out = resolveEnglish(action, source, multiTap, time, typing, spells, shift.upper, runUpper, letters, shownOnes())
         if (startsLetter(out)) {
             runUpper = shift.typed()
             canvas?.invalidateScene()
             // 1 right after it is an apostrophe, though the engine has not told of the word yet
             if (out !is KeyAction.CommitAction) typing = true
         }
-        super.onAction(out, source)
+        super.onAction(offering(key, out, source), source)
     }
 
     override val capsLocked: Boolean get() = shift.caps == AutoCaps.Caps.LOCK
@@ -526,7 +555,7 @@ class T9Keyboard(
                 AutoCaps.Caps.LOCK -> Shift.Lock
             }
         }
-        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, shift = caps, texts = texts, marks = keyMarks(layout))
+        return SceneEnvs.of(this, look, theme.isDark, width, height, input = input, shift = caps, texts = texts, marks = keyMarks(layout).also { nineOne = it.nineOne })
     }
 
     // last: the scene reads the state above

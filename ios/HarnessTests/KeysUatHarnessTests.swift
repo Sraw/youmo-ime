@@ -291,13 +291,13 @@ final class KeysUatHarnessTests: UatHarnessCase {
     func testTheNineKeysOne() throws {
         try launch(nine: true)
         func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
-        XCTAssertEqual(face(), "，。？！")
-        XCTAssertEqual(list("1").labels, ["1", "……", "：", "；", "～", "。", "-", "@", "、", "“"])
+        XCTAssertEqual(face(), "：；～")
+        XCTAssertEqual(list("1").labels, ["1", "：", "；", "～", "……", "、", "“", "@", "-", "。"])
         flipPunctuation()
-        XCTAssertEqual(face(), ",.?!")
-        XCTAssertEqual(list("1").labels, ["1", "^", ":", ";", "~", ".", "-", "@", "\\", "\""])
+        XCTAssertEqual(face(), ":;~^")
+        XCTAssertEqual(list("1").labels, ["1", ":", ";", "~", "^", "\\", "\"", "@", "-", "."])
         flipPunctuation()
-        XCTAssertEqual(face(), "，。？！")
+        XCTAssertEqual(face(), "：；～")
         taps(["6", "4"])
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         let word = app.buttons["cand-0"].label
@@ -307,8 +307,52 @@ final class KeysUatHarnessTests: UatHarnessCase {
         try launch(nine: true, options: "english_keyboard=NineKeys,key_lists=@2\\nt9/1\tset\t*\t1\t.\t@")
         XCTAssertEqual(list("1").labels, ["1", "。", "@"])
         app.buttons["key-lang"].tap()
-        XCTAssertEqual(face(), ",.?!")
+        XCTAssertEqual(face(), ".@")
         XCTAssertEqual(list("1").labels, ["1", ".", "@"])
+    }
+
+    /// What it shows is what a tap types: the first of the user's list, 分词 while typing, the old four by putting them first.
+    // @Uat("KB-497")
+    func testTheNineKeysOneShowsTheUsersList() throws {
+        func face() -> String { h.controller.keys.scene?.keys.first { $0.id == "1" }?.label ?? "" }
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t~\t@\t1")
+        XCTAssertEqual(face(), "～@")
+        app.buttons["key-1"].tap()
+        wait("～")
+        app.buttons["key-6"].tap()
+        XCTAssertTrue(h.until { face() == "分词" })
+        try launch(nine: true, options: "key_lists=@2\\nt9/1\tset\t*\t.\t?\t!\t~")
+        XCTAssertEqual(face(), "。？！～")
+        // the column without one of the four: they stay on the key
+        try launch(nine: true, options: "scroll_lists=@1\\nnine\tt|~")
+        XCTAssertEqual(face(), "，。？！")
+    }
+
+    /// The rest of 1's list on the bar, one picked in the mark's place; gone with the next key, ⌫ or a move.
+    // @Uat("KB-498")
+    func testTheNineKeysOneOffersTheRestOfItsList() throws {
+        func offered() -> [String] { Array(KeyboardViewController.barMarks.words.prefix(2)) }
+        try launch(nine: true)
+        app.buttons["key-1"].tap()
+        wait("：")
+        XCTAssertEqual(offered(), ["；", "～"])
+        candidate("～").tap()
+        wait("～")
+        XCTAssertEqual(offered(), ["：", "；"])
+        candidate("；").tap()
+        wait("；")
+        app.buttons["key-backspace"].tap()
+        wait("在这里打字")
+        XCTAssertEqual(offered(), [])
+        XCTAssertFalse(app.buttons["drop-predictions"].exists)
+        app.buttons["key-1"].tap()
+        wait("：")
+        app.buttons["drop-predictions"].tap()
+        XCTAssertEqual(offered(), [])
+        app.buttons["key-1"].tap()
+        app.buttons["key-6"].tap()
+        XCTAssertEqual(offered(), [])
+        XCTAssertFalse(app.buttons["drop-predictions"].exists)
     }
 
     // MARK: 🌐

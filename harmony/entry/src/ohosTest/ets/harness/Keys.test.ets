@@ -323,9 +323,79 @@ export default function keysHarnessTest() {
         taps(h, ['lang']);
         const english = heldList(h, '1').replace(/[\[\]]/g, '');
         h.close();
-        expect(chinese).assertEqual('1 …… ： ； ～ 。 - @ 、 “');
+        expect(chinese).assertEqual('1 ： ； ～ …… 、 “ @ - 。');
         expect(picked).assertEqual(`${first}1`);
-        expect(english).assertEqual('1 ^ : ; ~ . - @ \\ "');
+        expect(english).assertEqual('1 : ; ~ ^ \\ " @ - .');
+      }));
+    // @Uat("KB-76", "KB-497")
+    it('theNinesOneShowsAndTypesTheFirstOfItsLongPress', 0, async () => harnessCase('KeysHarness/theNinesOneShowsAndTypesTheFirstOfItsLongPress',
+      async () => {
+        const seen: string[] = [];
+        for (const list of ['', '@2\nt9/1\tset\t*\t~\t@\t\\\\\t1', '@2\nt9/1\tset\t*\t,\t.\t?\t!\t1']) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'],
+            ['english_keyboard', 'NineKeys'], ['key_lists', list]));
+          const chinese = h.key('1').label;
+          taps(h, ['1']);
+          const typed = field.text;
+          taps(h, ['6']);
+          const typing = h.key('1').label;
+          taps(h, ['backspace', 'lang']);
+          seen.push(`${chinese} ${typed} ${typing} ${h.key('1').label}`);
+          h.close();
+        }
+        expect(seen.join(' | ')).assertEqual('：；～ ： 分词 :;~^ | ～@、 ～ 分词 ~@\\ | ，。？！ ， 分词 ,.?!');
+      }));
+    // the bar's marks in the place of 1's, till anything else is done
+    // @Uat("KB-498")
+    it('theNinesOneOffersTheRestOfItsList', 0, async () => harnessCase('KeysHarness/theNinesOneOffersTheRestOfItsList',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys']));
+        const seen: string[] = [];
+        const see = (): void => {
+          seen.push(`${field.text} ${Typing.shown.candidates.slice(0, 2).join('')}`);
+        };
+        taps(h, ['1']);
+        see();
+        Typing.pick(1, '～');
+        h.settle();
+        see();
+        Typing.pick(1, '；');
+        h.settle();
+        see();
+        taps(h, ['1']);
+        see();
+        taps(h, ['backspace']);
+        see();
+        taps(h, ['1']);
+        Typing.dropPredictions();
+        see();
+        taps(h, ['1']);
+        Typing.text('好');
+        see();
+        h.close();
+        expect(seen.join('|')).assertEqual('： ；～|～ ：；|； ：～|；： ；～|； |；： |；：：好 ');
+      }));
+    // @Uat("KB-498")
+    it('aPairOnOneIsReplacedWhole', 0, async () => harnessCase('KeysHarness/aPairOnOneIsReplacedWhole', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['pinyin_keyboard', 'NineKeys'], ['key_lists', '@2\nt9/1\tset\t*\t（）\t~']));
+      taps(h, ['1']);
+      const typed = field.text;
+      Typing.pick(0, '～');
+      h.settle();
+      const picked = field.text;
+      h.close();
+      expect(`${typed} ${picked}`).assertEqual('（） ～');
+    }));
+    // @Uat("KB-497")
+    it('theNinesOneKeepsTheFourInAnAddress', 0, async () => harnessCase('KeysHarness/theNinesOneKeepsTheFourInAnAddress',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(inputMethodEngine.PATTERN_URI), settings(['english_keyboard', 'NineKeys'], ['pinyin_keyboard', 'NineKeys']));
+        const face = h.key('1').label ?? '';
+        h.close();
+        expect(['，。？！', ',.?!'].includes(face)).assertTrue();
       }));
     // each key's popup, and the mark a swipe up of it types: the same in the popup, in the bubble and in the field
     // @Uat("KB-75", "KB-83")

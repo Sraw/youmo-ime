@@ -1,6 +1,6 @@
 use super::*;
 use crate::addresses_door::*;
-use crate::boards_door::{BoardKey, BoardNow, letter_keys};
+use crate::boards_door::{BoardKey, BoardNow, letter_keys, nine_one};
 use crate::clears::*;
 use crate::double_space_door::*;
 use crate::field_door::*;
@@ -60,6 +60,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "SceneTheme::new",
             "SentenceShift::new",
             "LastCommit::new",
+            "MarkOffers::new",
             "StickyPad::new",
             "ThemeGuard::keyboard",
             "Themes::keyboard",
@@ -214,7 +215,7 @@ fn live() -> TouchLive {
 }
 
 fn board_now() -> BoardNow {
-    BoardNow { time: 0, composing: false, marks: HashMap::new(), upper: false, spells: false }
+    BoardNow { time: 0, composing: false, marks: HashMap::new(), nine_one: Vec::new(), upper: false, spells: false }
 }
 
 fn board_key() -> BoardKey {
@@ -450,6 +451,12 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
             }),
         ),
         ("particle_ends", Box::new(|| assert!(particle_ends(3, 1.0, 1).is_empty()))),
+        (
+            "nine_one",
+            Box::new(|| {
+                assert!(nine_one(HashMap::new(), String::new(), String::new(), false, String::new()).is_empty())
+            }),
+        ),
         ("filter_bar", Box::new(|| assert_eq!(filter_bar("engine-pinyin".into()), 0))),
         ("clip_kind_kept", Box::new(|| assert_eq!(crate::kept_door::clip_kind_kept(1, 1), 0))),
         ("clip_filter_row", Box::new(|| assert!(crate::kept_door::clip_filter_row(0.0).stays))),

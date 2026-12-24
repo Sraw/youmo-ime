@@ -781,10 +781,10 @@ class InputView(
         }.forEach { handleFcitxEvent(it) }
     }
 
-    override fun handleFcitxEvent(it: HostEvent) {
+    public override fun handleFcitxEvent(it: HostEvent) {
         when (it) {
             is HostEvent.Candidates -> {
-                broadcaster.onCandidateUpdate(it)
+                broadcaster.onCandidateUpdate(service.markOffers.over(it))
             }
             is HostEvent.ClientPreedit -> {
                 preeditEmptyState.updatePreeditEmptyState(clientPreedit = it.text)

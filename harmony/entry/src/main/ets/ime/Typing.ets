@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, MarkOffers, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -348,6 +348,8 @@ export class Typing {
   static numbers: NumbersKept = new NumbersKept();
   // 重复上屏's (board's last_commit)
   private static last: LastCommit = new LastCommit();
+  private static marks: MarkOffers = new MarkOffers();
+  private static marksWith: Record<string, string> = {};
   // which voice talk, its stretches repeated as one
   private static talk: number = 0;
   // the field's, safe until it says otherwise
@@ -1246,6 +1248,9 @@ export class Typing {
     if (Typing.offering && !keeps) {
       Typing.dropOffered(Typing.offered);
     }
+    if (!keeps) {
+      Typing.endMarks();
+    }
     Clock.stop(Typing.saying);
     Typing.undoes = undefined;
     Typing.offering = false;
@@ -1323,6 +1328,7 @@ export class Typing {
       Typing.shown.numberField, same);
     Typing.shown.action = actionOf(Typing.enterKeyType);
     Typing.shown.fieldStarts++;
+    Typing.endMarks();
     hilog.debug(DOMAIN, TAG, 'field: pattern %{public}d, enter %{public}d', attribute?.inputPattern ?? -1,
       Typing.enterKeyType);
   }
@@ -1373,6 +1379,9 @@ export class Typing {
     Typing.quoteFell(Typing.editing.quoteLeftOpen());
     if (moved || slid) {
       Typing.changes++;
+    }
+    if (moved) {
+      Typing.endMarks();
     }
     if (moved || (slid && !Typing.composing())) {
       Typing.endInput(moved && newBegin === newEnd && Typing.writtenFor.moved());
@@ -1978,11 +1987,63 @@ export class Typing {
 
   /** The index-th candidate, if it still is text. */
   static pick(index: number, text: string): void {
+    const mark = Typing.marks.pick(index);
+    if (mark !== null) {
+      const marks = Typing.marksWith;
+      if (Typing.text(mark.text, mark.replacing) !== 'none') {
+        Typing.offerMarks(mark.text, marks);
+      }
+      return;
+    }
     Typing.hush();
     const engine = Typing.shownBy();
     if (engine !== undefined && Typing.client !== undefined) {
       Typing.run('', () => engine.pick(index, text, Typing.learns()));
     }
+  }
+
+  /**
+   * 1 typed [mark], [punctuation] as its keyboard had it: the rest of its list on the bar, drawn as 联想 are. The engine
+   * knows nothing of them, so no key picks one.
+   */
+  static offerMarks(mark: string, punctuation: Record<string, string>): void {
+    if (Typing.client === undefined || Typing.passwordField) {
+      return;
+    }
+    Typing.marksWith = punctuation;
+    Typing.marks.typed(mark, Typing.settings.keyLists ?? '', punctuation);
+    Typing.showMarks();
+  }
+
+  /** Anything else pressed or written, or the cursor moved. False: none were offered. */
+  static endMarks(): boolean {
+    if (!Typing.marks.end()) {
+      return false;
+    }
+    Typing.shown.candidates = [];
+    Typing.shown.predicting = false;
+    Typing.shown.total = 0;
+    return true;
+  }
+
+  /** Whether the bar's are 1's marks, not the engine's: nothing to forget, pin or read the card of. */
+  static marking(): boolean {
+    return Typing.marks.shown().length > 0;
+  }
+
+  private static showMarks(): void {
+    const marks = Typing.marks.shown();
+    if (marks.length === 0) {
+      return;
+    }
+    Typing.shown.candidates = marks;
+    Typing.shown.hints = [];
+    Typing.shown.readings = [];
+    Typing.shown.predicting = true;
+    Typing.shown.total = marks.length;
+    Typing.shown.pageCursor = -1;
+    Clock.stop(Typing.leading);
+    Typing.shown.lead = -1;
   }
 
   /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
@@ -2010,6 +2071,9 @@ export class Typing {
 
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
+    if (Typing.marking()) {
+      return { words: Typing.marks.shown().slice(from, from + count), readings: [], hints: [] };
+    }
     const engine = Typing.shownBy();
     if (engine === undefined) {
       return { words: [], readings: [], hints: [] };
@@ -2147,6 +2211,10 @@ export class Typing {
     if (leadIn > 0) {
       Typing.leading = Clock.later(() => Typing.shown.lead = lead, leadIn);
     }
+    if (Typing.shown.candidates.length > 0) {
+      Typing.marks.end();
+    }
+    Typing.showMarks();
     Typing.shown.syllables = reply === undefined ? [] : reply.syllables;
     Typing.shown.syllablesId = reply === undefined ? 0 : reply.syllablesId;
     Typing.shown.syllablesSaid = reply === undefined ? [] : reply.syllablesSaid;
@@ -2346,6 +2414,9 @@ export class Typing {
 
   /** 联想's ×. */
   static dropPredictions(): void {
+    if (Typing.endMarks()) {
+      return;
+    }
     const engine = Typing.plainField ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined && Typing.shown.predicting) {
       Typing.run('', () => engine.dropPredictions());
@@ -3499,7 +3570,7 @@ export class Typing {
     const client = Typing.client;
     if (client !== undefined && Typing.editing.steps()) {
       const read = Typing.read(client);
-      Typing.write(client, () => Typing.editing.step(read.before, read.cursor, typing));
+      Typing.write(client, () => Typing.editing.step(read.before, read.cursor, typing), false, true);
     }
     Typing.askAgain();
   }
@@ -3536,8 +3607,10 @@ export class Typing {
     }
     let written: Wrote;
     if (replacing.length > 0) {
-      const read = Typing.read(client);
-      written = Typing.write(client, () => Typing.editing.replace(text, replacing, read.before, read.cursor), true);
+      written = Typing.write(client, () => {
+        const field = Typing.asked(client, Typing.editing.eraseAsks(Typing.pairing()));
+        return Typing.editing.replace(text, replacing, Typing.pairing(), field.before, field.cursor, field.after);
+      }, true);
     } else {
       written = Typing.typeText(client, text, paired);
     }
@@ -3739,9 +3812,13 @@ export class Typing {
   private static wrote: Wrote = 'none';
   private static judging: number = -1;
 
-  // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field after
-  private static write(client: Field, made: () => FieldEdit[], types: boolean = false): Wrote {
+  // the writes [made] gives, made in order, until one breaks off; [types]: a text among them, looked for in the field
+  // after; [step]: the cursor put into the pair just typed, 1's too
+  private static write(client: Field, made: () => FieldEdit[], types: boolean = false, step: boolean = false): Wrote {
     Typing.changes++;
+    if (!step) {
+      Typing.endMarks();
+    }
     Typing.edit(() => {
       if (!Typing.editing.placed()) {
         Typing.editing.place(Typing.editing.placeWithoutCode(client.getTextIndexAtCursorSync()));

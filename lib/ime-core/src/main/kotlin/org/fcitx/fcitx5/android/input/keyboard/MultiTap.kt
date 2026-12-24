@@ -17,15 +17,15 @@ class MultiTap(private val timeout: Long) {
     /** Set by whoever commits it: the next press takes back this, not the letter mapped anew (1's marks remap after a commit). */
     var typed: String = ""
 
-    /** The map the run's first press typed with, kept for the run (半角 after a digit would make 1's run , then 。). */
-    var marks: Map<String, String> = emptyMap()
+    /** 1's marks as the run's first press had them, kept for the run (半角 after a digit would make it , then 。). */
+    var marks: List<String> = emptyList()
 
     /** Null: the key, any of its letters; else the letter replacing the last press. */
     fun press(key: Char, letters: String, time: Long): Char? {
         count = countAt(key, time)
         if (count <= 1) {
             typed = ""
-            marks = emptyMap()
+            marks = emptyList()
         }
         this.key = key
         at = time
@@ -37,7 +37,7 @@ class MultiTap(private val timeout: Long) {
         key = NONE
         count = 0
         typed = ""
-        marks = emptyMap()
+        marks = emptyList()
     }
 
     private fun countAt(key: Char, time: Long): Int =

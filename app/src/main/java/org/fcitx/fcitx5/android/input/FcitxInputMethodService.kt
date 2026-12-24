@@ -400,7 +400,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private var backspacedAt = NEVER
     private var sumLater: Job? = null
 
+    /** The bar's marks after the nine keys' 1; anything written ends them, so each is offered after its commit. */
+    val markOffers = MarkOffers(
+        show = { inputView?.handleFcitxEvent(fcitx.runImmediately { candidatesCached }) },
+        put = { text, replacing, marks ->
+            inputView?.cursorMoved()
+            commitOverEngine(text, replacing, typed = true, marks = marks)
+        },
+    )
+
     private fun forgetSum() {
+        markOffers.end()
         sumAfterBackspace = false
         backspacedAt = NEVER
         sumLater?.cancel()
@@ -562,6 +572,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     fun dropPredictions() {
+        if (markOffers.end()) return
         postFcitxJob { dropPredictions() }
     }
 
@@ -780,7 +791,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is HostEvent.Commit -> handleCommit(event)
             is HostEvent.Key -> event.let event@{
                 if (it.keyStates.virtual) {
-                    if (it.sym != FcitxKeyMapping.FcitxKey_BackSpace) forgetSum()
+                    if (it.sym != FcitxKeyMapping.FcitxKey_BackSpace) forgetSum() else markOffers.end()
                     when (it.sym) {
                         FcitxKeyMapping.FcitxKey_BackSpace -> handleBackspaceKey()
                         FcitxKeyMapping.FcitxKey_Return -> handleReturnKey()
@@ -1341,18 +1352,20 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      */
     fun commitOverEngine(
         text: String, replacing: String = "", voice: Boolean = false, typed: Boolean = false, hidden: Boolean = false,
+        marks: Map<String, String>? = null,
     ): Job {
-        val commit = overEngine(text, voice, typed, hidden)
+        val commit = overEngine(text, voice, typed, hidden, marks)
         return postFcitxJob { commit { replacing } }
     }
 
     /**
      * [commitOverEngine] for a job of its caller's on fcitx's thread, so no later key's job comes between; the field and
      * the address read now, on the main thread. [replacing] is asked on the main thread once what the engine committed
-     * before it has landed in the field. [hidden]: a clip shown as dots, never repeated by 重复上屏.
+     * before it has landed in the field. [hidden]: a clip shown as dots, never repeated by 重复上屏. [marks]: [MarkOffers.typed]'s,
+     * null for a text nothing is offered for.
      */
     fun overEngine(
-        text: String, voice: Boolean = false, typed: Boolean = false, hidden: Boolean = false,
+        text: String, voice: Boolean = false, typed: Boolean = false, hidden: Boolean = false, marks: Map<String, String>? = null,
     ): suspend HostApi.(replacing: () -> String) -> Unit {
         val address = inAddressField
         val asked = startedWith
@@ -1383,6 +1396,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     }
                     // the reset above dropped what was before the cursor, and the app's report is the one expected
                     if (!postedField.terminal) tellContextLater()
+                    if (marks != null && !inPasswordField) markOffers.typed(text, marks)
                     return@launch
                 }
                 if (postedVoice === posted) postedVoice = null
@@ -2066,7 +2080,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (quoteReset) postFcitxJob { reset() }
         handleCursorUpdate(update)
         syncCodePlace()
-        if (update != RustEditing.CursorUpdate.None) inputView?.cursorMoved()
+        if (update != RustEditing.CursorUpdate.None) {
+            markOffers.end()
+            inputView?.cursorMoved()
+        }
         if (update != RustEditing.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
         if (quoteReset && update == RustEditing.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)

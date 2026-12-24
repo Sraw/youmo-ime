@@ -106,6 +106,7 @@ class RustKeyResolver(
             number(now.spots.symbol.ordinal).number(now.spots.shortcut.ordinal).number(now.leftAt.ordinal).number(now.rightAt.ordinal)
             number(now.minute)
             pairs(now.commandTexts.mapKeys { it.key.key })
+            text(now.besideOne.lists).flag(now.besideOne.english).text(now.besideOne.field)
         }
     }
 
@@ -176,6 +177,7 @@ class RustKeyResolver(
                 rightOn = state.ways.right,
                 firstUp = r?.flag() != false,
                 user = r?.run { List(number()) { text()!! } }.orEmpty().toSet(),
+                nineOne = r?.run { List(number()) { text()!! } }.orEmpty(),
                 shortcuts = r?.all { text()!! to mark() }.orEmpty().toMap(),
             )
         }.also { marks = it }

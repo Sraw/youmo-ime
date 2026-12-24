@@ -38,6 +38,8 @@ final class ThemeDrawing {
         let env: [String: Any] = [
             "width": width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
             "dark": source.dark, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
+            // as nothing set: a preview's keys are the app's
+            "marks": ["nineOne": nineOne(punctuation: [:], lists: "", scroll: "", english: false, field: "")],
             "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter", "comma": "，", "period": "。"],
         ]
         return String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self)

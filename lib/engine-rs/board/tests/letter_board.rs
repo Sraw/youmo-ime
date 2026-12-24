@@ -5,7 +5,7 @@
 //! to the same file, so the same taps are the same codes (whose candidates the engine's golden files hold).
 
 use youmo_board::im_keyboards::Layout;
-use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick, marked};
+use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick, marked, ones_marks};
 use youmo_engine::runtime::im;
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 use youmo_scene::layout::reader;
@@ -80,6 +80,8 @@ const RUNS: [&str; 10] = [
 ];
 
 fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
+    // drawn with the first of its long press
+    let ones = if name.contains('~') { ["～", "@", "……"].map(String::from).to_vec() } else { Vec::new() };
     let marks = [(",".to_string(), "，".to_string()), ("?".to_string(), "？".to_string())];
     for run in RUNS {
         let mut b = make();
@@ -91,6 +93,7 @@ fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
                 let now = Now {
                     time: rest[..rest.len() - flags.len()].parse().unwrap(),
                     composing: flags.contains('c'),
+                    nine_one: &ones,
                     marks: if name.starts_with("EnglishNine") { &[] } else { &marks },
                     upper: flags.contains('u'),
                     spells: flags.contains('s'),
@@ -101,7 +104,7 @@ fn runs(out: &mut String, name: &str, make: impl Fn() -> LetterBoard) {
                         b.reset();
                         "R".into()
                     }
-                    None => said(b.press(Face { send, ..Face::default() }, None, now)),
+                    None => said(b.press(Face { send, label: &ones.concat(), ..Face::default() }, None, now)),
                 };
                 let started = if send != "R" && b.started() { "*" } else { "" };
                 // what the key pressed again would type, for its bubble
@@ -177,12 +180,12 @@ fn every_press_sends_what_androids_does() {
     let written = own.own().expect("groups of its own").join(",");
     out += &format!("own\t{written}\n");
     groups(&mut out, "Own", &mut own, &written.replace(' ', ""));
-    for (name, tap_ms) in [("PinyinNine", 0), ("PinyinNine+400", 400)] {
+    for (name, tap_ms) in [("PinyinNine", 0), ("PinyinNine+400", 400), ("PinyinNine~+400", 400)] {
         runs(&mut out, name, || board(Layout::PinyinNine, false, tap_ms));
     }
     runs(&mut out, "ShuangpinNine", || board(Layout::ShuangpinNine, false, 0));
     runs(&mut out, "ShuangpinNine;", || board(Layout::ShuangpinNine, true, 0));
-    for (name, tap_ms) in [("EnglishNine", 0), ("EnglishNine+400", 400)] {
+    for (name, tap_ms) in [("EnglishNine", 0), ("EnglishNine+400", 400), ("EnglishNine~+400", 400)] {
         runs(&mut out, name, || board(Layout::EnglishNine, false, tap_ms));
     }
     for (name, kind) in [
@@ -390,5 +393,29 @@ fn the_chaizi_command_types_what_opens_it_on_each_keyboard() {
         (im::STROKE, Layout::Stroke),
     ] {
         assert_eq!(key(name, kind), None, "{name} {kind:?}");
+    }
+}
+
+#[test]
+fn one_types_what_it_is_drawn_with() {
+    let nine_one = ["～", "@"].map(String::from);
+    let marks = [(",".to_string(), "，".to_string())];
+    assert_eq!(ones_marks("～@", &nine_one, &marks), nine_one);
+    assert_eq!(ones_marks("标点", &nine_one, &marks), ["，", ".", "?", "!"], "a layout's own label");
+    assert_eq!(ones_marks("", &[], &marks), ["，", ".", "?", "!"]);
+    assert_eq!(ones_marks("分词", &nine_one, &marks), nine_one, "tapped before 分词 is off the key");
+}
+
+#[test]
+fn one_with_a_mark_alone_types_it_at_each_press() {
+    let nine_one = ["～".to_string()];
+    let mut b = board(Layout::PinyinNine, false, 600);
+    for time in [0, 100, 200] {
+        let sent = b.press(
+            Face { send: "1", label: "～", ..Face::default() },
+            None,
+            Now { time, nine_one: &nine_one, ..Now::default() },
+        );
+        assert_eq!(sent, Some(Sent::Commit { text: "～".into(), replacing: String::new() }), "{time}");
     }
 }

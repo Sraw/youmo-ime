@@ -1562,7 +1562,12 @@ letters, 1's the rest of 搜狗's column. `KeyDef.Popup.Keyboard.Explicit.symbol
 as Chinese punctuation maps them and typed as keys to the engine (`Commit.AsKey`), as the full keyboard's long
 press is (the first candidate, then the mark: quotes in turn, brackets paired; `'` while typing is the syllable
 separator, as there); 1's too (owner decision: the nine keys' 1 and left column follow the punctuation mode, what
-shows is what is typed). A digit or a lone letter is never a symbol: the
+shows is what is typed). With nothing typed 1 shows and types the first of that list (`MarkSettings.nineOne`, `keys/nine_one.rs`'
+`face`: at most four marks in four full-width marks' room, `……` two, no `1`, command, variable or text over two characters; of the
+defaults not `.`), its `KeyResolver` leaving it empty where the column's list (`BesideOne`) lacks any of ，。？！ (an address's, the
+user's own), and the scene drawing it only over `{punct:,.?!}` on a `t9/1` beside a nine keys' column whose label no theme
+hides; else ，。？！. What the key is drawn with is what it types: `T9Keyboard.ones` and `letter_board.rs` `ones_marks` go by the drawn
+label. A digit or a lone letter is never a symbol: the
 long press has those already. In an address field the column offers what addresses are made of
 (the `url` or `email` scroll list: `/` or `@`, `.`, `.com` …) in place of punctuation, pinyin's syllables still
 while typing, from the same `address` both boards take from `KeyboardWindow`; the bottom row is as

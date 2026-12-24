@@ -80,9 +80,15 @@ class NineKeyLettersFragment : KeyCapsPageFragment() {
     private val upper: Boolean
         get() = LetterCaseRule.upper(AppPrefs.getInstance().keyboard.letterCase.getValue().case, Shift.None, shiftless = true)
 
+    private fun one(ctx: Context): String {
+        val marks = PunctuationStartKeys.known.orEmpty()
+        val nineOne = KeyCaps.nineOne(ctx, marks)
+        return T9Keyboard.ones(nineOne.joinToString(""), nineOne, marks).joinToString("")
+    }
+
     private fun key(ctx: Context, digit: Char, current: NineKeyLetters): View {
         // 1 types punctuation: drawn as on the keyboard, not set here
-        if (digit == '1') return KeyCaps.key(ctx, T9Keyboard.oneLabel(PunctuationStartKeys.known.orEmpty()), "1", marked = false, dimmed = true).apply { isClickable = false }
+        if (digit == '1') return KeyCaps.key(ctx, one(ctx), "1", marked = false, dimmed = true).apply { isClickable = false }
         val shown = current.letters(digit)
         val edited = shown != NineKeyLetters.STANDARD.letters(digit)
         val state = getString(R.string.edited_x, digit.toString()).takeIf { edited }

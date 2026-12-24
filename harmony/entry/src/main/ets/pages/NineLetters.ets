@@ -1,7 +1,7 @@
 // 按键字母 (Android's NineKeyLettersFragment): 九键's digit keys 3 by 3, each key's letters set in a dialog; kept in
 // t9_letters as Android serializes it, through the engine's NineKeyLetters.
 import { common } from '@kit.AbilityKit';
-import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard } from 'libyoumo_ohos.so';
+import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard, nineOne } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
@@ -46,6 +46,11 @@ struct NineLettersPage {
     return digit.charCodeAt(0) - 50;
   }
 
+  // drawn as on the keyboard, not set here
+  private one(): string {
+    return nineOne(this.s.keyLists ?? '', this.s.scrollLists).join('') || ',.?!';
+  }
+
   // as 九键 shows them (中文键盘字母大小写)
   private cased(t: string): string {
     return this.s.letterCase === 'Lower' ? t.toLowerCase() : t.toUpperCase();
@@ -81,7 +86,7 @@ struct NineLettersPage {
   digitKey(digit: string) {
     Column({ space: 2 }) {
       Text(digit).fontSize(11).fontColor(GREY)
-      Text(digit === '1' ? ',.?!' : this.cased(this.letters()[this.index(digit)])).fontSize(17).maxLines(1)
+      Text(digit === '1' ? this.one() : this.cased(this.letters()[this.index(digit)])).fontSize(17).maxLines(1)
         .minFontSize(10).maxFontSize(17)
     }
     .layoutWeight(1)
