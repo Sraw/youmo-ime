@@ -823,7 +823,8 @@ per line.
   speaks to it through `wire`'s `Link` over `inside`, so a key waits 150 ms at most; its answer (`MacShown`) is only what
   goes into the program's text and whether there is a window. A key the program gets ends what is composed first; an
   engine that answers no more leaves the letters without their spaces, and the rest of that word is the program's. The
-  window is `board`'s, measured by the shell (`MacMeasure`). A click begins another word, and is told as a key of no name,
+  window is `board`'s, measured by the shell (`MacMeasure`). `MacWindow` has with its scene where each item and arrow is and
+  what a screen reader is told; what the mouse did comes back as `MacDid`, by the page it was on. A click begins another word, and is told as a key of no name,
   as is a letter the engine does not get, so that a Shift held with it is no tap. `border`: no panic reaches Swift, where
   its message, which may quote what is typed, would go into the crash report; the letters go in as for an engine lost. At the first letter of a word the text before the cursor is
   asked for and told (`Request::Before`), in no password field, terminal or unknown program; a

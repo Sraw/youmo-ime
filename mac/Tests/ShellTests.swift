@@ -409,6 +409,15 @@ final class ShellTests: XCTestCase {
         XCTAssertFalse(shell.window.shown)
     }
 
+    func testAClickOnACandidatePutsItInTheFieldTypedIn() {
+        _ = type("ni")
+        shell.window.did(.turned(next: true))
+        XCTAssertEqual([field.marked, field.text], ["ni", ""], "nothing came of it")
+        shell.window.did(.clicked(page: 1, item: 1))
+        XCTAssertEqual([field.marked, field.text], ["", "拟好"])
+        XCTAssertFalse(shell.window.shown)
+    }
+
     // a password asked for in the same field, as in a browser
     func testAFieldTurnedIntoAPasswordWhileItIsWaitedForGetsItsKeyItself() {
         field.during = { [around] _ in around.held = .program(bundle: "com.apple.TextEdit", regular: true, front: true) }

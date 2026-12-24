@@ -20,11 +20,7 @@ final class WindowTests: XCTestCase {
         view.scale = 2
         let (w, h) = (Int(scene.width + 2 * Self.margin), Int(scene.height + 2 * Self.margin))
         view.frame = NSRect(x: 0, y: 0, width: Double(w) / 2, height: Double(h) / 2)
-        let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
-                                     isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-            .retagging(with: .sRGB)!
-        image.size = view.frame.size
-        view.cacheDisplay(in: view.bounds, to: image)
+        let image = view.image()
         if let to = ProcessInfo.processInfo.environment["YOUMO_SHOTS"] {
             try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: to).appendingPathComponent("window.png"))
         }
@@ -101,5 +97,114 @@ final class WindowTests: XCTestCase {
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         XCTAssertTrue(panel.collectionBehavior.isSuperset(of: [.canJoinAllSpaces, .fullScreenAuxiliary]))
         XCTAssertFalse(panel.isReleasedWhenClosed || panel.hidesOnDeactivate)
+    }
+
+    private var said: [String] = []
+
+    // 你好 and 拟好, the arrows after them
+    private func up(page: UInt32 = 7, card: Bool = false, said: String = "1，你好", _ window: CandidateWindow? = nil) throws -> CandidateView {
+        let window = window ?? CandidateWindow()
+        window.order = { _, _ in }
+        window.say = { self.said.append($0) }
+        let part = { (left: Double, what: MacTarget) in MacPart(left: left, top: 0, right: left + 40, bottom: 60, what: what) }
+        let laid = MacWindow(scene: Data(), left: 601, top: 973, margin: 16, over: false, page: page, card: card,
+                             parts: [part(0, .item(at: 0)), part(60, .item(at: 1)), part(120, .previous), part(160, .next)],
+                             name: "候选", items: [MacItem(name: "你好", help: "nǐ hǎo", enabled: true), MacItem(name: "拟好", help: "", enabled: !card)],
+                             chosen: 0, said: said)
+        window.show(scene, laid, on: Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2), over: 0)
+        let view = try XCTUnwrap(window.panel?.contentView as? CandidateView)
+        self.keep.append(window)
+        return view
+    }
+    private var keep: [CandidateWindow] = []
+
+    func testAClickIsForWhatItWentDownAndCameUpOn() throws {
+        let view = try up()
+        var did: [MacDid] = []
+        view.did = { did.append($0) }
+        view.click(.item(at: 1))
+        view.click(.item(at: 0), right: true)
+        view.click(.item(at: 0), flags: .control)
+        XCTAssertEqual(did, [.clicked(page: 7, item: 1), .held(page: 7, item: 0), .held(page: 7, item: 0)])
+        did = []
+        view.mouse(.leftMouseDown, .item(at: 0))
+        view.mouse(.leftMouseUp, .item(at: 1))
+        view.mouse(.leftMouseUp, .item(at: 1))
+        view.click(nil)
+        view.click(nil, right: true)
+        view.click(.next, right: true)
+        XCTAssertEqual(did, [], "dragged, in the shadow, and an arrow with the other button")
+        // the page it went down on is gone
+        view.mouse(.leftMouseDown, .item(at: 0))
+        view.laid?.page = 8
+        view.mouse(.leftMouseUp, .item(at: 0))
+        XCTAssertEqual(did, [])
+    }
+
+    func testTheSecondClickOfTwoIsForOneMorePageAlone() throws {
+        let view = try up()
+        var did: [MacDid] = []
+        view.did = { did.append($0) }
+        view.click(.item(at: 0))
+        view.click(.item(at: 0), count: 2)
+        XCTAssertEqual(did.count, 1)
+        did = []
+        for count in 1 ... 3 { view.click(.next, count: count) }
+        view.click(.item(at: 0), count: 4)
+        XCTAssertEqual(did, Array(repeating: .turned(next: true), count: 3))
+    }
+
+    func testTheOtherButtonAnywhereOnACardShutsIt() throws {
+        let view = try up(card: true)
+        var did: [MacDid] = []
+        view.did = { did.append($0) }
+        view.click(nil, right: true)
+        view.click(.item(at: 1), right: true)
+        view.click(.item(at: 0))
+        XCTAssertEqual(did, [.shut(page: 7), .shut(page: 7), .clicked(page: 7, item: 0)])
+    }
+
+    func testANotchOfTheWheelIsAPageAndOnATrackpadAWay() throws {
+        let view = try up()
+        var did: [Bool] = []
+        view.did = { if case let .turned(next) = $0 { did.append(next) } }
+        view.roll(-1)
+        view.roll(3)
+        XCTAssertEqual(did, [true, false])
+        did = []
+        view.roll(-39, precise: true)
+        XCTAssertEqual(did, [])
+        view.roll(-1, precise: true)
+        view.roll(-39, precise: true)
+        XCTAssertEqual(did, [true])
+        view.roll(-90, precise: true, momentum: true)
+        XCTAssertEqual(did, [true], "what goes on by itself")
+        view.roll(-39, precise: true, begins: true)
+        XCTAssertEqual(did, [true], "another movement")
+    }
+
+    func testAScreenReaderHasTheListAndHearsWhatIsChosen() throws {
+        let window = CandidateWindow()
+        let view = try up(window)
+        XCTAssertEqual([view.accessibilityRole(), view.accessibilityLabel().map { NSAccessibility.Role(rawValue: $0) }], [.list, NSAccessibility.Role(rawValue: "候选")])
+        let items = try XCTUnwrap(view.accessibilityChildren() as? [CandidateItem])
+        XCTAssertEqual(items.map { $0.accessibilityLabel() }, ["你好", "拟好"])
+        XCTAssertEqual([items[0].accessibilityHelp(), items[1].accessibilityHelp()], ["nǐ hǎo", nil])
+        XCTAssertEqual((view.accessibilitySelectedChildren() as? [CandidateItem])?.map { $0.accessibilityLabel() }, ["你好"])
+        XCTAssertEqual(items[1].accessibilityFrame(), NSRect(x: 330.5, y: 465.5, width: 20, height: 30))
+        var did: [MacDid] = []
+        view.did = { did.append($0) }
+        XCTAssertTrue(items[1].accessibilityPerformPress())
+        XCTAssertEqual(did, [.clicked(page: 7, item: 1)])
+        _ = try up(window)
+        XCTAssertEqual(said, ["1，你好"], "once")
+        _ = try up(said: "2，拟好", window)
+        _ = try up(said: "", window)
+        window.hide()
+        _ = try up(said: "2，拟好", window)
+        XCTAssertEqual(said, ["1，你好", "2，拟好", "2，拟好"])
+        let line = try XCTUnwrap(up(card: true).accessibilityChildren() as? [CandidateItem])[1]
+        XCTAssertFalse(line.isAccessibilityEnabled() || line.accessibilityPerformPress())
+        XCTAssertEqual(line.accessibilityRole(), .staticText)
     }
 }

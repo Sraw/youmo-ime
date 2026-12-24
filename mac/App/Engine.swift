@@ -13,6 +13,7 @@ protocol Engine: AnyObject {
     func window(line: Spot, width: Double, height: Double, scale: Double, over: Bool, measure: MacMeasure) -> MacWindow?
     func menu() -> [MacMenuLine]
     func menuPick(id: String) -> MacShown
+    func mouse(did: MacDid) -> MacShown?
 }
 
 extension MacEngine: Engine {}

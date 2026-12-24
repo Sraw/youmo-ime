@@ -5,9 +5,10 @@ import CryptoKit
 final class Machine: Around {
     var held = Holder.nobody
     var quits = 0
+    var screens = [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)]
 
     override func quit() { quits += 1 }
-    override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }
+    override func displays() -> [Display] { screens }
     override func holder() -> Holder { held }
     override func frontWindow() -> Area? { Area(x: 100, y: 90, width: 800, height: 600) }
 }
@@ -18,6 +19,10 @@ final class Child {
     let around = Machine()
     let window = CandidateWindow()
     let hands: Hands
+    /// What was said to a screen reader.
+    var said: [String] = []
+    var view: CandidateView { window.panel!.contentView as! CandidateView }
+    var laid: MacWindow { view.laid! }
     var field: FakeField { hands.field }
 
     init(data: String, app: String) {
@@ -25,6 +30,7 @@ final class Child {
         window.order = { _, _ in }
         hands = Hands(FakeField(), Layout("US"))
         YoumoController.shell = Shell(around: around, window: window)
+        window.say = { [unowned self] in said.append($0) }
         Host.start(YoumoController.shell, data: data, app: app)
     }
 

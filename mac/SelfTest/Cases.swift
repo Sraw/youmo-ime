@@ -427,6 +427,142 @@ let cases: [Case] = [
         c.field.program = "com.apple.Terminal"
         say("marks \(c.put(","))\(notes)")
     },
+
+    // M3
+    Case(name: "looks") { c in
+        // the paper's and the first candidate's colours, off the drawing
+        func colours(_ dark: Bool) -> [String] {
+            (YoumoController.shell.engine as! MacEngine).dark(dark: dark)
+            // a word composed keeps its own
+            c.hands.type("a")
+            c.hands.tap(escape)
+            c.hands.type("nihao")
+            defer { c.hands.tap(escape) }
+            let image = c.view.image(), (first, second) = (c.laid.parts[0], c.laid.parts[1])
+            // the second is not chosen, and no word is in its corner
+            return [(second.left + 3, second.top + 3), (first.left + 4, (first.top + first.bottom) / 2)].map { x, y in
+                var rgb = [Int](repeating: 0, count: 4)
+                image.getPixel(&rgb, atX: Int(x + c.view.start.x), y: Int(y + c.view.start.y))
+                return String(format: "%02x%02x%02x", rgb[0], rgb[1], rgb[2])
+            }
+        }
+        c.up()
+        equal(colours(false), ["eeeeee", "5e97f6"], "light")
+        equal(colours(true), ["2d2d2d", "5e97f6"], "dark")
+        // as the theme's own file has them
+        for (theme, paper, chosen) in [("dopamine#light", "3b2a7a", "e8336d"), ("neon-cyber", "0b0f1a", "ff2bd6"), ("paper#light", "efe5cc", "a8885a")] {
+            c.settings(#"{"follow_system_dark_mode": false, "normal_mode_theme": "\#(theme)"}"#)
+            equal(colours(true), [paper, chosen], theme)
+        }
+    },
+    Case(name: "lines") { c in
+        c.up()
+        func laid(_ json: String, _ code: String = "nihao") -> MacWindow {
+            c.settings("{\(json)}")
+            c.hands.tap(escape)
+            c.hands.type(code)
+            defer { c.hands.tap(escape) }
+            return c.laid
+        }
+        func items(_ w: MacWindow) -> [MacPart] { w.parts.filter { if case .item = $0.what { true } else { false } } }
+        func high(_ w: MacWindow) -> Double { items(w)[0].bottom - items(w)[0].top }
+        let plain = laid("")
+        check(Set(items(plain).map(\.top)).count == 1 && items(plain).count > 3, "side by side")
+        let down = items(laid(#""candidates_window_orientation": "Vertical""#))
+        check(zip(down, down.dropFirst()).allSatisfy { $0.bottom <= $1.top && $0.left == $1.left }, "one under another")
+        check(high(laid(#""candidates_window_font_size": 20"#)) > high(plain) * 1.2, "larger")
+        check(high(laid(#""CandidateReading": "Pinyin""#)) > high(plain) * 1.2, "with readings")
+        let long = laid("", String(repeating: "nihaozhongguowoai", count: 6))
+        check(Set(items(long).map(\.top)).count > 3, "long ones in rows")
+        let texts = c.view.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
+        check(long.items.allSatisfy { texts.contains($0.name) }, "whole")
+        check((long.parts.map(\.right).max() ?? 0) <= 52 * 14 * 2, "no wider than a line is read")
+    },
+    Case(name: "mouse") { c in
+        c.up()
+        c.hands.type("nihao")
+        let page = c.laid.items.map(\.name)
+        c.view.click(.next)
+        let second = c.laid.items.map(\.name)
+        check(second != page && !second.isEmpty, "the next page: \(second)")
+        c.view.click(.previous)
+        equal(c.laid.items.map(\.name), page, "back")
+        c.view.roll(-1)
+        equal(c.laid.items.map(\.name), second, "the wheel")
+        c.view.roll(1)
+        c.view.roll(1)
+        equal(c.laid.items.map(\.name), page, "none before the first")
+        equal(c.put { c.view.click(.item(at: 1)) }, page[1], "the second")
+        equal(c.put { c.hands.type("nihao"); c.view.click(.item(at: 0)); if c.window.shown { c.view.click(.item(at: 0), count: 2) } }, "你好", "once")
+        // a word begun after it is learned from as after a key's
+        equal([c.field.marked, c.put("nihao ")], ["", "你好"], "typed on")
+    },
+    Case(name: "card") { c in
+        c.up()
+        c.hands.type("nihao")
+        c.view.click(.item(at: 0), right: true)
+        check(c.laid.card && c.laid.name.contains("你好"), "a card of \(c.laid.name): \(c.laid.items.map(\.name))")
+        c.hands.tap(escape)
+        equal([c.window.shown, c.laid.card], [true, false], "Escape shuts it alone")
+        equal(c.field.marked, "ni hao", "still composed")
+        c.view.click(.item(at: 0), right: true)
+        let rows = c.laid.items.map(\.name)
+        guard let why = rows.firstIndex(where: { $0.contains("为什么") }) else { return check(false, "no why in \(rows)") }
+        c.view.click(.item(at: UInt32(why)))
+        check(c.laid.card && c.laid.items.map(\.name) != rows, "why: \(c.laid.name)")
+        c.view.click(nil, right: true)
+        equal([c.window.shown, c.laid.card], [true, false], "the other button shuts it")
+        equal(c.put(" "), "你好", "and it goes in")
+    },
+    // the screen's corners, a second screen, and programs that tell of no place
+    Case(name: "corners") { c in
+        c.around.screens.append(Display(area: Area(x: -1920, y: 200, width: 1920, height: 1080), scale: 1))
+        c.up()
+        for (n, screen) in c.around.screens.enumerated() {
+            let a = screen.area
+            for (x, y) in [(a.x, a.y), (a.x + a.width - 1, a.y), (a.x, a.y + a.height - 18), (a.x + a.width - 1, a.y + a.height - 18), (a.x + 400, a.y + 400)] {
+                c.field.caret = NSRect(x: x, y: y, width: 1, height: 18)
+                c.hands.type("nihao")
+                // the shadow may be cut off
+                let m = c.laid.margin / screen.scale, own = c.window.panel!.frame.insetBy(dx: m, dy: m)
+                let of = NSRect(x: a.x, y: a.y, width: a.width, height: a.height)
+                check(of.insetBy(dx: -1, dy: -1).contains(own), "screen \(n), \(x) \(y): \(own)")
+                check(own.maxY <= c.field.caret.minY + 1 || own.minY >= c.field.caret.maxY - 1, "the line is seen: \(own)")
+                c.hands.tap(escape)
+            }
+        }
+        c.field.caret = NSRect(x: 700, y: 500, width: 1, height: 18)
+        c.hands.type("n")
+        let there = c.window.panel!.frame
+        c.field.caret = .zero
+        c.hands.type("i")
+        equal(c.window.panel!.frame.minX, there.minX, "where it was last")
+        c.hands.tap(escape)
+        c.field.name += "+"
+        c.hands.type("ni")
+        let own = c.window.panel!.frame
+        check(own.minX > 60 && own.minX < 140, "at the window's corner: \(own)")
+    },
+    Case(name: "spoken") { c in
+        c.up()
+        c.said = []
+        c.hands.type("nihao")
+        equal(c.said.last, "1，你好", "the first")
+        c.said = []
+        c.hands.tap(121)
+        let names = c.laid.items.map(\.name)
+        equal(c.said, ["1，\(names[0])"], "the next page's")
+        equal((c.view.accessibilitySelectedChildren() as? [CandidateItem])?.first?.accessibilityLabel(), names[0], "the list's")
+        let item = (c.view.accessibilityChildren() as! [CandidateItem])[1]
+        check(c.window.panel!.frame.contains(item.accessibilityFrame()), "in the window: \(item.accessibilityFrame())")
+        _ = item.accessibilityPerformPress()
+        check(c.field.marked.hasPrefix(names[1]), "pressed: \(c.field.marked)")
+        c.hands.tap(escape)
+        c.hands.tap(escape)
+        c.said = []
+        c.hands.shift()
+        equal(c.said, ["英"], "the mode")
+    },
     Case(name: "latency") { c in
         c.up()
         let text = "jintiantianqizhenbucuo womenyiqiqugongyuanzoulu ranhouhuijiachifan mingtianhaiyaoshangban nihao xiexie zaijian "

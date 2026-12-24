@@ -1075,3 +1075,39 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打 nihao；点菜单栏的输入法菜单。
 - **预期**：字母一个不少；第一次打字时光标旁说原因和怎么办，最多 8 秒，只说一次；菜单里是原因和「重试」，点了输入法自己重开。
 - **自测**：`crash-early`；外壳的 `testAnEngineThatEndedIsToldOfOnceAndTheMenuHasWhatStartsItAgain`；youmo-desk-socket 的 `a_shells_process_whose_engine_cannot_start_is_told_why_and_lives_on_until_it_is_replaced`。
+
+### HK-M17 [P0] macOS：候选窗跟主题的颜色，跟系统换深浅
+- **前提**：备忘录，设置文件里没写主题。
+- **操作**：打 nihao 看候选窗，Esc；系统换成深色，按 a、Esc，再打 nihao；再依次用 `dopamine#light`、`neon-cyber`、`paper#light`。
+- **预期**：浅色、深色、紫、近黑、米色，和手机上同一个主题的候选栏一样；第一个候选有底色，字都看得清；正在组的词不变色。
+- **自测**：`looks`；外壳的 `testTheHighlightThePaperAndTheShadowAreInTheirPlaces`、`testAnEmojiHasItsColours`。
+
+### HK-M18 [P1] macOS：竖排、字号、注音，长候选排成几行
+- **前提**：备忘录。
+- **操作**：设置文件里依次写竖排、字号 20、注音「拼音」，各打 nihao；都去掉，打六遍 nihaozhongguowoai。
+- **预期**：竖排一个一行；字大了窗也大；读音在字上面；长句的候选排成几行，没有被截掉的。
+- **自测**：`lines`。
+
+### HK-M19 [P1] macOS：点候选上屏，点箭头、滚轮、触控板翻页
+- **前提**：备忘录；鼠标和触控板。
+- **操作**：打 nihao，点右箭头、左箭头；滚轮下一格、上两格；触控板两指滑一下；点第 2 个候选；再打 nihao，双击第 1 个；再打，在第 1 个上按下，拖到第 2 个上松开。
+- **预期**：翻过去、翻回来；第一页再往前没反应；触控板松手后不接着翻；点的那个上屏，备忘录不丢焦点；双击只上屏一次；拖开了什么也不选。
+- **自测**：`mouse`；外壳的 `testAClickIsForWhatItWentDownAndCameUpOn`、`testTheSecondClickOfTwoIsForOneMorePageAlone`、`testANotchOfTheWheelIsAPageAndOnATrackpadAWay`、`testAClickOnACandidatePutsItInTheFieldTypedIn`；ffi-mac 的 `the_mouse_asks_for_what_is_there`。
+
+### HK-M20 [P1] macOS：右键点候选出它的卡片，Esc 或再右键收起
+- **前提**：备忘录。
+- **操作**：打 nihao，右键（或 Ctrl 加左键）点「你好」；Esc；再右键点，点「为什么排在这」；再右键点一下；空格。
+- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码还在；最后上屏「你好」。
+- **自测**：`card`；外壳的 `testTheOtherButtonAnywhereOnACardShutsIt`。
+
+### HK-M21 [P0] macOS：候选窗在屏幕四角、第二块屏幕上都整个看得见，不挡正在打的那一行
+- **前提**：两块屏幕；一个报不出光标位置的程序。
+- **操作**：在每块屏幕的四角和中间各打 nihao；在报不出位置的程序里打 ni。
+- **预期**：窗整个在光标那块屏幕里，在那一行的下面或上面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
+- **自测**：`corners`。
+
+### HK-M22 [P1] macOS：旁白读候选和选中的那个
+- **前提**：旁白开着，备忘录。
+- **操作**：打 nihao，按 Page Down，单按 Shift。
+- **预期**：念「1，你好」，翻页后念新一页的第一个，切英文念「英」；同一个不念两遍。候选窗是一个列表，每个候选有字、读音或注释，能按。
+- **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。

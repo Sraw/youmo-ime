@@ -120,6 +120,46 @@ class FakeField: NSObject, IMKTextInput {
     }
 }
 
+extension CandidateView {
+    /// Its own drawing, as its window would have it.
+    func image() -> NSBitmapImageRep {
+        let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(bounds.width * scale), pixelsHigh: Int(bounds.height * scale), bitsPerSample: 8,
+                                     samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            .retagging(with: .sRGB)!
+        image.size = bounds.size
+        cacheDisplay(in: bounds, to: image)
+        return image
+    }
+
+    /// The middle of `what`; else the shadow.
+    func mouse(_ type: NSEvent.EventType, _ what: MacTarget?, flags: NSEvent.ModifierFlags = [], count: Int = 1) {
+        var at = NSPoint(x: 1, y: 1)
+        if let part = laid?.parts.first(where: { $0.what == what }) {
+            at = NSPoint(x: (start.x + (part.left + part.right) / 2) / scale, y: (start.y + (part.top + part.bottom) / 2) / scale)
+        } else { precondition(what == nil, "no \(what!)") }
+        let event = NSEvent.mouseEvent(with: type, location: convert(at, to: nil), modifierFlags: flags, timestamp: 1, windowNumber: 0,
+                                       context: nil, eventNumber: 0, clickCount: count, pressure: 1)!
+        switch type {
+        case .leftMouseDown: mouseDown(with: event)
+        case .leftMouseUp: mouseUp(with: event)
+        case .rightMouseDown: rightMouseDown(with: event)
+        default: rightMouseUp(with: event)
+        }
+    }
+
+    func click(_ what: MacTarget?, right: Bool = false, flags: NSEvent.ModifierFlags = [], count: Int = 1) {
+        mouse(right ? .rightMouseDown : .leftMouseDown, what, flags: flags, count: count)
+        mouse(right ? .rightMouseUp : .leftMouseUp, what, count: count)
+    }
+
+    func roll(_ by: Int32, precise: Bool = false, begins: Bool = false, momentum: Bool = false) {
+        let event = CGEvent(scrollWheelEvent2Source: nil, units: precise ? .pixel : .line, wheelCount: 1, wheel1: by, wheel2: 0, wheel3: 0)!
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: momentum ? 0 : begins ? 1 : 2)
+        event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: momentum ? 2 : 0)
+        scrollWheel(with: NSEvent(cgEvent: event)!)
+    }
+}
+
 /// Composes letters as they come and puts in 你好 at a space; takes nothing else. Its own bookkeeping is what it was told.
 final class FakeEngine: Engine {
     var composed = ""
@@ -192,6 +232,13 @@ final class FakeEngine: Engine {
     }
 
     func menu() -> [MacMenuLine] { lines }
+
+    func mouse(did: MacDid) -> MacShown? {
+        said.append("\(did)")
+        guard case .clicked = did, !composed.isEmpty else { return nil }
+        composed = ""
+        return shown(put: "拟好")
+    }
 
     func menuPick(id: String) -> MacShown {
         said.append("menu \(id)")

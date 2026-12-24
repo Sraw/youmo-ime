@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use youmo_board::candidate_window::window;
+use youmo_board::candidate_window::{Target, window};
 use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk_socket::dial::Dialler;
 use youmo_desk_socket::doors::Numbers;
@@ -16,7 +16,7 @@ use youmo_desk_socket::inside::{self, End};
 use youmo_desk_socket::serve::{self, Sockets};
 use youmo_desk_socket::system::{free, now_ms, offset_ms, waited_for};
 use youmo_desk_socket::watch::Own;
-use youmo_desk_ui::{keys, page, reply::fit, spaces::letters};
+use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_scene::engine::measure::{TextMeasurer, TextMetrics};
@@ -78,6 +78,69 @@ pub struct MacWindow {
     pub top: f64,
     pub margin: f64,
     pub over: bool,
+    /// What a click says it was on.
+    #[uniffi(default = 0)]
+    pub page: u32,
+    /// It is a word's card.
+    #[uniffi(default = false)]
+    pub card: bool,
+    #[uniffi(default = [])]
+    pub parts: Vec<MacPart>,
+    /// What a screen reader is told: the list's name, its items, and what to say as it comes up.
+    #[uniffi(default = "")]
+    pub name: String,
+    #[uniffi(default = [])]
+    pub items: Vec<MacItem>,
+    #[uniffi(default = None)]
+    pub chosen: Option<u32>,
+    #[uniffi(default = "")]
+    pub said: String,
+}
+
+/// A place in the window a click is for, in px from its upper left corner.
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct MacPart {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    pub what: MacTarget,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum MacTarget {
+    Item { at: u32 },
+    Previous,
+    Next,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MacItem {
+    pub name: String,
+    pub help: String,
+    pub enabled: bool,
+}
+
+/// What the user did with the window, on what was there: its page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum MacDid {
+    /// On a candidate, or on a row of the card.
+    Clicked {
+        page: u32,
+        item: u32,
+    },
+    /// With the other button, for its card.
+    Held {
+        page: u32,
+        item: u32,
+    },
+    /// The other button on a card.
+    Shut {
+        page: u32,
+    },
+    Turned {
+        next: bool,
+    },
 }
 
 /// A line of the input method's menu; none of its own parts the groups.
@@ -344,9 +407,34 @@ impl<P: Ports> Typing<P> {
     }
 
     fn menu_pick(&mut self, id: String) -> MacShown {
+        self.asked(Request::MenuPick { context: self.context, id })
+    }
+
+    // None: nothing there does anything.
+    fn mouse(&mut self, did: MacDid) -> Option<MacShown> {
+        let context = self.context.filter(|_| !self.field.secret)?;
+        Some(self.asked(match did {
+            MacDid::Clicked { page, item } => match page::rows(&self.shown) {
+                Some(rows) => Request::Choose { context, page, row: rows.get(item as usize).copied().flatten()? },
+                None => Request::Pick { context, page, index: item },
+            },
+            MacDid::Held { page, item } => Request::Hold { context, page, index: item },
+            MacDid::Shut { page } => Request::Choose { context, page, row: u32::MAX },
+            MacDid::Turned { next } => {
+                let there = if next { self.shown.has_next } else { self.shown.has_previous };
+                if self.shown.card.is_some() || !there {
+                    return None;
+                }
+                Request::Turn { context, page: self.shown.page, next }
+            }
+        }))
+    }
+
+    fn asked(&mut self, request: Request) -> MacShown {
         self.settle();
+        self.passed = None;
         let left = self.orphan();
-        let done = match self.link.call(Request::MenuPick { context: self.context, id }).map(|r| r.answer) {
+        let done = match self.link.call(request).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown),
             _ => {
                 let left = self.lost();
@@ -439,6 +527,11 @@ impl MacEngine {
         caught(|| self.typing().menu_pick(id)).unwrap_or_else(|| self.broke(None))
     }
 
+    /// nil: nothing came of it.
+    pub fn mouse(&self, did: MacDid) -> Option<MacShown> {
+        caught(|| self.typing().mouse(did)).unwrap_or_else(|| Some(self.broke(None)))
+    }
+
     /// The window for what is on show, by the line at `line` of a screen of `width` × `height` px. `over`: the last one
     /// for the same composition was above its line.
     pub fn window(
@@ -451,11 +544,8 @@ impl MacEngine {
         measure: Arc<dyn MacMeasure>,
     ) -> Option<MacWindow> {
         caught(|| {
-            let (page, look) = {
-                let typing = self.typing();
-                (page::on_show(&typing.shown)).then(|| (page::page(&typing.shown), page::look(&typing.shown)))?
-            };
-            Some(laid(&page, &look, line, (width, height), scale, over, &*measure))
+            let shown = Some(self.typing().shown.clone()).filter(page::on_show)?;
+            Some(laid(&shown, line, (width, height), scale, over, &*measure))
         })
         .flatten()
     }
@@ -472,8 +562,7 @@ pub fn mac_notice(
     measure: Arc<dyn MacMeasure>,
 ) -> MacWindow {
     let shown = Shown { tip: text, ..Shown::default() };
-    caught(|| laid(&page::page(&shown), &page::look(&shown), line, (width, height), scale, false, &*measure))
-        .unwrap_or_default()
+    caught(|| laid(&shown, line, (width, height), scale, false, &*measure)).unwrap_or_default()
 }
 
 impl MacEngine {
@@ -494,8 +583,7 @@ impl MacEngine {
 }
 
 fn laid(
-    page: &youmo_board::candidate_window::Page,
-    look: &youmo_board::candidate_window::Look,
+    shown: &Shown,
     line: Spot,
     (width, height): (f64, f64),
     scale: f64,
@@ -504,8 +592,29 @@ fn laid(
 ) -> MacWindow {
     let line = Rect::new(line.left, line.top, line.right, line.bottom);
     let screen = Rect::new(0.0, 0.0, width, height);
-    let (w, (left, top, over)) = window(page, look, &Measurer(measure), scale, &line, &screen, None, over);
+    let page = page::page(shown);
+    let (w, (left, top, over)) =
+        window(&page, &page::look(shown), &Measurer(measure), scale, &line, &screen, None, over);
     let margin = w.margin;
+    let part = |(r, target): &(Rect, Target)| MacPart {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+        what: match target {
+            Target::Item(at) => MacTarget::Item { at: *at as u32 },
+            Target::Previous => MacTarget::Previous,
+            Target::Next => MacTarget::Next,
+        },
+    };
+    let parts = w.targets.iter().map(part).collect();
+    let spoken = spoken(shown, &page);
+    let said = match spoken.chosen.and_then(|c| Some((c, spoken.items.get(c)?))) {
+        Some((at, item)) => format!("{}，{}", at + 1, item.name),
+        // a mode turned, or why nothing can be typed; a card by its word
+        None if spoken.items.is_empty() || shown.card.is_some() => spoken.name.clone(),
+        None => String::new(),
+    };
     let scene = scene_bytes(&Scene::new(w.width, w.height, w.ops, Vec::new(), Vec::new()));
     MacWindow {
         // as an answer of `youmo-scene` that has a scene begins
@@ -514,6 +623,13 @@ fn laid(
         top,
         margin,
         over,
+        page: shown.page,
+        card: shown.card.is_some(),
+        parts,
+        name: spoken.name,
+        items: spoken.items.into_iter().map(|i| MacItem { name: i.name, help: i.help, enabled: i.enabled }).collect(),
+        chosen: spoken.chosen.map(|c| c as u32),
+        said,
     }
 }
 
@@ -593,7 +709,7 @@ mod tests {
     use std::rc::Rc;
     use youmo_wire::PROTO;
     use youmo_wire::link::{Pipe, Welcome, hello};
-    use youmo_wire::message::{Envelope, Reply};
+    use youmo_wire::message::{self, Envelope, Reply};
 
     /// An engine that composes letters with a space before each `h`, puts in 你好 at a space, and turns at a Shift.
     #[derive(Default)]
@@ -790,6 +906,88 @@ mod tests {
         assert_eq!(asks(&mut t, "ni"), "n", "Chinese begins right after it");
         press(&mut t, 0x20);
         assert_eq!(asks(&mut t, "NBAni"), "Nn", "and after capitals");
+    }
+
+    #[test]
+    fn the_mouse_asks_for_what_is_there() {
+        let (desk, mut t) = typing();
+        typed(&mut t, "ni");
+        let shown = Shown { page: 5, has_next: true, ..t.shown.clone() };
+        let card = message::Card {
+            rows: vec![
+                message::Row { id: Some(9), ..Default::default() },
+                message::Row { id: None, ..Default::default() },
+            ],
+            ..Default::default()
+        };
+        let carded = Shown { card: Some(Box::new(card)), ..shown.clone() };
+        let mut asks = |shown: &Shown, did| {
+            t.shown = shown.clone();
+            let there = t.mouse(did);
+            assert!(there.is_none_or(|s| !s.window && s.preedit.is_empty()));
+            desk.0.borrow_mut().said.drain(..).find(|r| r.answered())
+        };
+        let context = 1;
+        for (on, did, want) in [
+            (&shown, MacDid::Clicked { page: 5, item: 2 }, Some(Request::Pick { context, page: 5, index: 2 })),
+            (&shown, MacDid::Held { page: 5, item: 2 }, Some(Request::Hold { context, page: 5, index: 2 })),
+            (&shown, MacDid::Turned { next: true }, Some(Request::Turn { context, page: 5, next: true })),
+            (&shown, MacDid::Turned { next: false }, None),
+            (&carded, MacDid::Turned { next: true }, None),
+            (&carded, MacDid::Clicked { page: 5, item: 0 }, Some(Request::Choose { context, page: 5, row: 9 })),
+            (&carded, MacDid::Clicked { page: 5, item: 1 }, None),
+            (&carded, MacDid::Shut { page: 5 }, Some(Request::Choose { context, page: 5, row: u32::MAX })),
+        ] {
+            desk.0.borrow_mut().said.clear();
+            assert_eq!(asks(on, did), want, "{did:?}");
+        }
+    }
+
+    #[test]
+    fn a_window_says_what_is_chosen_or_else_its_line() {
+        struct Square;
+        impl MacMeasure for Square {
+            fn size(&self, text: String, _: String, _: i32, size: f64) -> MacSize {
+                let advance = size * text.chars().count() as f64;
+                MacSize {
+                    advance,
+                    ink_left: 0.0,
+                    ink_top: -size,
+                    ink_right: advance,
+                    ink_bottom: 0.0,
+                    top: -size,
+                    bottom: 0.0,
+                }
+            }
+        }
+        let of = |shown: &Shown| {
+            let line = Spot { display: 0, left: 100.0, top: 100.0, right: 102.0, bottom: 130.0 };
+            laid(shown, line, (1000.0, 800.0), 1.0, false, &Square)
+        };
+        let one = |text: &str| message::Candidate { label: "1".into(), text: text.into(), ..Default::default() };
+        let mut shown = Shown {
+            page: 3,
+            candidates: vec![one("银行"), one("因")],
+            highlighted: Some(1),
+            has_next: true,
+            ..Shown::default()
+        };
+        let w = of(&shown);
+        assert_eq!((w.said.as_str(), w.chosen, w.page, w.card, w.items.len()), ("2，因", Some(1), 3, false, 2));
+        let whats: Vec<_> = w.parts.iter().map(|p| p.what).collect();
+        assert!(
+            whats.starts_with(&[MacTarget::Item { at: 0 }, MacTarget::Item { at: 1 }])
+                && whats.contains(&MacTarget::Next)
+        );
+        shown.highlighted = None;
+        assert_eq!(of(&shown).said, "");
+        assert_eq!(of(&Shown { tip: "英".into(), ..Shown::default() }).said, "英");
+        shown.card = Some(Box::new(message::Card {
+            title: "银行".into(),
+            rows: vec![Default::default()],
+            ..Default::default()
+        }));
+        assert_eq!((of(&shown).said.as_str(), of(&shown).card), ("银行", true));
     }
 
     #[test]

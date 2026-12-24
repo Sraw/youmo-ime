@@ -35,6 +35,7 @@ final class Shell {
         self.engine = engine
         self.around = around
         self.window = window
+        window.did = { [weak self] in self?.did($0) }
     }
 
     func key(_ event: NSEvent, _ client: Client) -> Bool { key(Press(event), client) }
@@ -119,6 +120,11 @@ final class Shell {
         guard let engine, let here = typing?.client else { return }
         let shown = engine.clicked()
         if changes(shown) { show(shown, here) }
+    }
+
+    private func did(_ did: MacDid) {
+        guard let client = typing?.client, let shown = engine?.mouse(did: did) else { return }
+        show(shown, client)
     }
 
     private func act(_ acts: [Act], _ client: Client?) {
