@@ -824,19 +824,25 @@ impl<'d> PinyinSession<'d> {
         })
     }
 
-    // where 双拼's two keys part [shown]: the letters of the first, and the place of the second in [graph]'s input
+    // where 双拼's two keys part [shown]: the letters of the first, and the place of the second in [graph]'s input, the
+    // first press of one pressed twice
     fn cut(&self, graph: &SyllableGraph, edge: usize, syllable: i32, shown: &[u16]) -> Option<(usize, usize)> {
         let text = graph.edge_text(edge);
-        let last = text.len().checked_sub(1).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
+        let twice = graph.twice(edge, syllable);
+        let after = if twice == Some(2) { 2 } else { 1 };
+        let last = text.len().checked_sub(after).filter(|&l| l > 0 && graph.kind(edge) == Kind::Syllable)?;
         // a syllable taken whole stands in the input as its letters
         if self.keyed().is_some_and(|k| !k.is_key(text[last])) {
             return None;
         }
         let keys = self.keys_of(graph, edge, syllable);
-        if keys == shown {
-            return None;
-        }
-        Some((self.p.segmenter.first_key_letters(&keys, shown)?, graph.from(edge) + last))
+        let letters = if keys == shown {
+            // a letter a key, but for one pressed twice
+            twice.map(|_| 1)
+        } else {
+            self.p.segmenter.first_key_letters(&keys, shown)
+        };
+        Some((letters?, graph.from(edge) + last))
     }
 
     pub(super) fn shown(&self, graph: &SyllableGraph, edge: usize, syllable: i32) -> Text {
@@ -1036,7 +1042,7 @@ fn joined(
             out.syllables.push((out.text.len(), out.text.len() + shown.len() - 1, base + start));
         }
         match cuts.get(&k).filter(|_| !w) {
-            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, cut, marked[k]),
+            Some(&(cut, last)) => out.add_cut(&shown, base + start, base + last, base + end, cut, marked[k]),
             None => out.add_marked(&shown, base + start, base + end, w, marked[k]),
         };
         // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does

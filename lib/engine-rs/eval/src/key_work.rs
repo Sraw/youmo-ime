@@ -140,8 +140,8 @@ impl Bench<'_> {
         }
     }
 
-    /// Tapped on [board], the slips of neighbouring keys read by [on] take at most a tenth more than [off] without: 1.5 ms
-    /// of a 双拼 key's 14.1 on the 6T.
+    /// Tapped on [board], the slips read by [on] take little more than [off] without: a tenth is 1.5 ms of a 双拼 key's
+    /// 14.1 on the 6T.
     fn slips(
         &mut self,
         what: &str,

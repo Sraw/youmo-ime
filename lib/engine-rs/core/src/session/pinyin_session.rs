@@ -26,7 +26,7 @@ use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
 use crate::pinyin::{
-    CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys, is_separator,
+    CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, Slips, SyllableGraph, Touch, ZhuyinKeys, is_separator,
 };
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
@@ -1225,13 +1225,8 @@ impl<'d> PinyinSession<'d> {
         }
         let entries = if self.user.is_none() { None } else { self.entries(&c, None) };
         let learned = self.pick_of(&c);
-        self.pieces.push(Piece {
-            text: u16s(&c.text),
-            words: c.words.clone(),
-            end: self.read_from() + c.end,
-            entries,
-            learned,
-        });
+        let end = self.read_from() + self.end_of(&c);
+        self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned });
         if self.pieces.last().is_some_and(|p| p.end < self.input.len()) {
             self.read();
             return self.snapshot(Text::new(), true);
@@ -1248,9 +1243,29 @@ impl<'d> PinyinSession<'d> {
         self.commit(&text, &words)
     }
 
+    // where [c] ends, over the second press of its last key where the sentence shown reads one: of two readings of a
+    // text the one ending before it is listed, and would leave it to type a letter
+    fn end_of(&self, c: &Cand) -> usize {
+        let read = &self.last_read;
+        let (Some(best), Some(decoded)) = (&read.best, &read.decoded) else { return c.end };
+        let graph = &decoded.graph;
+        let mut from = graph.start;
+        for (&word, &to) in best.words.iter().zip(&best.ends) {
+            if to > c.end && word != NO_WORD {
+                let read = self.reading(graph, from, to, word);
+                let over = |(&s, &e): (&i32, &usize)| {
+                    (graph.twice(e, s) == Some(2) && graph.from(e) + 2 == c.end).then(|| graph.to(e))
+                };
+                return read.and_then(|r| r.syllables.iter().zip(&r.edges).find_map(over)).unwrap_or(c.end);
+            }
+            from = to;
+        }
+        c.end
+    }
+
     // a piece gone back to picked again: one as long keeps the pieces after it, a shorter one leaves their keys to read
     fn picked_again(&mut self, c: &Cand, h: Held) -> Snapshot {
-        let end = self.read_from() + c.end;
+        let end = self.read_from() + self.end_of(c);
         let mut after = h.pieces.into_iter();
         let was = after.next().expect("the piece gone back to");
         if was.end == end && lossy(&was.text) == c.text {
@@ -1678,10 +1693,14 @@ impl<'d> PinyinSession<'d> {
             (read, slips) = self.words_in_parts(c, g);
             words = Some(read);
         }
+        let from = self.read_from();
+        // the second press picked with it is no key of all of it either
+        if self.end_of(c) > c.end {
+            slips.insert(from + c.end, Slips::TWICE);
+        }
         let read = &self.last_read;
         let aside = |x: &Cand| read.shown_aside(x);
         let text = |w: i32| self.text(w);
-        let from = self.read_from();
         let rest = self.input.len() - from;
         let taken = self.nine_keys.as_ref().is_some_and(|n| n.any_taken());
         let own = read.ranks.get(&ById(c.clone())).is_some_and(|r| r.original);

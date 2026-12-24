@@ -295,6 +295,12 @@ impl SyllableGraph {
         self.slips(e).is_some()
     }
 
+    /// Where in [edge] the second press of a key pressed twice is, if [syllable] is read so.
+    pub fn twice(&self, edge: usize, syllable: i32) -> Option<usize> {
+        let i = self.matches(edge).syllables.iter().position(|&s| s == syllable)?;
+        self.slips(edge).filter(|s| s.meant(i) == Slips::TWICE).map(|s| s.at(i))
+    }
+
     /// Log10; 0 for none.
     #[inline]
     pub fn slip_cost(&self, e: usize, i: usize) -> f32 {

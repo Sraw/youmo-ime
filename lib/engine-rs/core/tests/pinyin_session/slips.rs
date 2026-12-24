@@ -5,13 +5,13 @@
 //! where each was tapped.
 
 use crate::touch::Board;
-use crate::typist::{Learner, Lexicon, Typist, lexicon, shown};
+use crate::typist::{Learner, Lexicon, Typist, bar, lexicon, shown};
 use youmo_engine::learn::{Code, LearnRecord};
 use youmo_engine::pinyin::{
     Fuzzy, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, ShuangpinScheme, ShuangpinSegmenter, SlipCost,
-    T9Segmenter, ZhuyinKeys,
+    T9Segmenter, Touch, ZhuyinKeys,
 };
-use youmo_engine::session::{Action, Keys, Offer, Session};
+use youmo_engine::session::{Action, Keys, Offer, Session, Snapshot};
 use youmo_engine::text::{Text, lossy, u16s};
 
 fn words() -> Lexicon {
@@ -360,4 +360,111 @@ fn a_word_is_filed_under_its_keys_wherever_they_were_tapped() {
     assert_eq!(code([1.0, 1.0, 0.9, 0.0, 1.0]), right);
     assert_eq!(code([f32::NAN; 5]), right);
     assert_eq!(code(BU_HAO.map(|(_, at)| at)), right);
+}
+
+/// 小鹤 on the letter keys, the 18, 14 and nine keys and a layout's own 17, and 乱序17: each key as sent, and its reading.
+type Sent = Box<dyn Fn(char) -> u16>;
+type OnBoard = (&'static str, Sent, fn() -> Keys<'static>);
+
+fn shuangpin_boards() -> Vec<OnBoard> {
+    fn own() -> &'static NineKeyLetters {
+        const GROUPS: [&str; 17] =
+            ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "hjk", "l", "z", "xc", "v", "bn", "m"];
+        static OWN: std::sync::OnceLock<NineKeyLetters> = std::sync::OnceLock::new();
+        OWN.get_or_init(|| NineKeyLetters::custom(&GROUPS))
+    }
+    fn on(letters: &'static NineKeyLetters) -> Keys<'static> {
+        Keys::Keyed(Box::new(GroupedShuangpinSegmenter::new(xiaohe(), letters, &[], true).with_neighbours(true)))
+    }
+    fn luan17() -> Keys<'static> {
+        let scheme = ShuangpinScheme::named("LUAN17").unwrap();
+        Keys::Pinned(Box::new(ShuangpinSegmenter::new(scheme, &[], true, true).with_neighbours(true)))
+    }
+    let sent = |letters: &'static NineKeyLetters| -> Sent { Box::new(|c| letters.key(c as u16)) };
+    vec![
+        ("26", Box::new(|c| c as u16), slipping_xiaohe),
+        ("18", sent(NineKeyLetters::g18()), || on(NineKeyLetters::g18())),
+        ("14", sent(NineKeyLetters::g14()), || on(NineKeyLetters::g14())),
+        ("nine", sent(NineKeyLetters::nine_sp()), || on(NineKeyLetters::nine_sp())),
+        ("own", sent(own()), || on(own())),
+        // its keys for ni, hao, ma
+        ("luan17", Box::new(luan17_key), luan17),
+    ]
+}
+
+// 小鹤's key for each of nihcma as 乱序17's
+fn luan17_key(c: char) -> u16 {
+    let scheme = ShuangpinScheme::named("LUAN17").unwrap();
+    let of = |s: &str| scheme.encode(youmo_engine::pinyin::syllables().id(s)).unwrap();
+    let keys = of("ni") + &of("hao") + &of("ma");
+    keys.as_bytes()["nihcma".find(c).unwrap()] as u16
+}
+
+// [keys] each tapped in its middle, no key beside it
+fn mid_key(s: &mut Typist, sent: &Sent, keys: &str) -> Snapshot {
+    let touch = Touch { dx: 0.0, dy: 0.0, width_dp: 54.0, height_dp: 56.0, stacked: false, near: Vec::new() };
+    let key =
+        |c| Action::Key { char: sent(c), glided: false, at: f32::NAN, touch: Some(touch.clone()), caps_lock: false };
+    keys.chars().map(|c| s.act(key(c))).last().expect("a key")
+}
+
+fn greetings() -> Lexicon {
+    let words = [("你", -2.5, "ni"), ("你好", -2.0, "ni hao"), ("好", -2.5, "hao"), ("吗", -2.0, "ma")];
+    lexicon(&words, &[("你好", "吗", -0.3), ("你", "好", -0.5)])
+}
+
+// @Uat("SP-127")
+#[test]
+fn a_word_picked_first_takes_the_second_press_of_its_last_key() {
+    for (name, sent, keys) in shuangpin_boards() {
+        for (typed, once, word, left) in [
+            ("nihccma", "nihcma", "你好", "你好ma"),
+            ("niihcma", "nihcma", "你", "你hao ma"),
+            ("nnihcma", "nihcma", "你", "你hao ma"),
+            ("nihcc", "nihc", "你好", ""),
+        ] {
+            let picked = |typed: &str| {
+                let l = Learner::new(greetings());
+                let mut s = l.letters(|p| {
+                    p.segmenter = keys();
+                    p.spell = true;
+                });
+                mid_key(&mut s, &sent, typed);
+                let rest = s.take(word);
+                if !rest.preedit.is_empty() {
+                    let first = shown(&rest)[0].clone();
+                    s.take(&first);
+                }
+                (lossy(&rest.preedit), filed(&l))
+            };
+            let (rest, learned) = picked(typed);
+            assert_eq!(rest, left, "{name} {typed}");
+            assert_eq!(learned, picked(once).1, "{name} {typed}");
+        }
+    }
+}
+
+// @Uat("SP-127")
+#[test]
+fn the_syllable_bar_offers_the_syllable_shown_with_both_presses() {
+    for (name, sent, keys) in shuangpin_boards().into_iter().skip(1) {
+        for typed in ["nnihc", "niihc", "nihhc", "nihcc"] {
+            let l = Learner::new(greetings());
+            let mut s = l.letters(|p| {
+                p.segmenter = keys();
+                p.spell = true;
+            });
+            let page = mid_key(&mut s, &sent, typed);
+            assert_eq!((lossy(&page.preedit), bar(&page)[0].as_str()), ("ni hao".into(), "ni"), "{name} {typed}");
+            let first = || Action::Syllable { index: 0, of: Action::ANY };
+            let page = s.act(first());
+            assert_eq!(bar(&page)[0], "hao", "{name} {typed}");
+            let page = s.act(first());
+            assert_eq!((shown(&page)[0].as_str(), bar(&page).len()), ("你好", 0), "{name} {typed}");
+            // given back with its keys
+            s.act(Action::Backspace);
+            let page = s.act(Action::Backspace);
+            assert_eq!((lossy(&page.preedit), bar(&page)[0].as_str()), ("ni hao".into(), "ni"), "{name} {typed}");
+        }
+    }
 }

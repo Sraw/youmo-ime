@@ -122,9 +122,8 @@ impl PressedKeys {
         self.runs[i..j].iter().any(|r| r.column)
     }
 
-    /// [spelling] taken for places [from]..[to].
-    pub fn pin(&mut self, from: usize, to: usize, spelling: Text) {
-        let keys = self.keys(from, to, &BTreeMap::new());
+    /// [spelling] taken for places [from]..[to], for which [keys] were pressed.
+    pub fn pin(&mut self, from: usize, to: usize, spelling: Text, keys: Text) {
         self.replace(from, to, to - from, keys, 0);
         if let Some((i, _)) = self.run_at(from) {
             self.runs[i].pin = Some(spelling);

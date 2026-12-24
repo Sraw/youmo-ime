@@ -236,7 +236,8 @@ its learning still its own), and handwriting and the tables keep the text before
    slip only where the keys spell nothing (the 0.6.0 rule, `SlipCost.fixed`) and never consonants
    alone; the others none. 双拼 on every keyboard also reads three tapped keys whose first two or last two are the same, an even number of keys into the run, as a
    pair with one key pressed twice (`pressed_twice`), at −4 for all: a slip whose key meant is none
-   (`Slips::TWICE`), so it is learned and shown as slips are. At −3 it turned one
+   (`Slips::TWICE`), so it is learned and shown as slips are. A word picked before the rest ends after the second press
+   where the sentence shown reads one there (`end_of`), and the syllable bar offers that syllable with both presses. At −3 it turned one
    sentence of 1,946 wrong on the 14 keys; at −3.5 one with the sentence model, and 31 of 9,700 beginnings that end
    between a pair's keys (at −4, 2 of 4,387). At −4 it reads, of 小鹤 sentences with one key pressed twice (none
    before), 56% right on the full keyboard, 46% on 18 keys, 35% on 14, 17% on nine and 48% on a layout's 17; of the

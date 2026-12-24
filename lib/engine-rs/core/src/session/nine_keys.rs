@@ -6,7 +6,7 @@ use super::pressed_keys::{PressedKeys, Run};
 use crate::data::{PinyinData, PinyinDictionary};
 use crate::learn::Take;
 use crate::phrase::java_compare;
-use crate::pinyin::{Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, split, syllables};
+use crate::pinyin::{Keyed, Kind, NineKeyLetters, SEPARATOR, Slips, SyllableGraph, split, syllables};
 use crate::text::{Text, u16s};
 use crate::util::LinkedMap;
 use std::cmp::Ordering;
@@ -28,6 +28,9 @@ struct Taken {
     separator: Option<usize>,
     then: Text,
     runs: Vec<Run>,
+    // the keys pressed for it, one pressed twice [once]
+    keys: Text,
+    once: bool,
     // a key's letter rather than a syllable
     letter: bool,
 }
@@ -54,9 +57,12 @@ pub struct NineKeys {
     pub offered: Vec<Text>,
     offered_at: i64,
     offered_presses: Vec<usize>,
+    // the second press of a key pressed twice, among the keys of a syllable offered of three
+    twice: Option<usize>,
     /// See [super::Snapshot::syllables_id].
     pub id: i32,
-    best: HashMap<usize, i32>,
+    // by where it starts, and where it ends
+    best: HashMap<usize, (i32, usize)>,
     weights: Option<std::rc::Rc<[f32]>>,
 }
 
@@ -69,6 +75,7 @@ impl NineKeys {
             offered: Vec::new(),
             offered_at: -1,
             offered_presses: Vec::new(),
+            twice: None,
             id: 0,
             best: HashMap::new(),
             weights: None,
@@ -99,7 +106,7 @@ impl NineKeys {
     /// `note`: the best reading's [syllables] from [from], the [k]th ending at [ends][k].
     pub fn note(&mut self, from: usize, ends: &[usize], syllables: &[i32]) {
         for (k, &s) in syllables.iter().enumerate() {
-            self.best.insert(if k == 0 { from } else { ends[k - 1] }, s);
+            self.best.insert(if k == 0 { from } else { ends[k - 1] }, (s, ends[k]));
         }
     }
 
@@ -130,13 +137,21 @@ impl NineKeys {
             key.checked_sub(1).filter(|&at| at >= from).filter(initial)
         };
         let at = if keyed.pins() { pinned() } else { bound_from(input, from, key, graph) }.unwrap_or(key);
-        let first = self.best.get(&at).copied().unwrap_or(-1);
-        let found = syllables_at(graph, from, at);
+        let (first, end) = self.best.get(&at).copied().unwrap_or((-1, at));
+        let mut found = syllables_at(graph, from, at);
+        // the one shown goes with its second press, which a shorter reading would leave
+        self.twice = None;
+        for e in graph.edges(at - from).filter(|&e| graph.to(e) == end - from) {
+            if let Some(twice) = graph.twice(e, first) {
+                found.insert(first, graph.edge_text(e).len());
+                self.twice = Some(at + twice);
+            }
+        }
+        let pressed_once = self.twice.map(|at| (at, Slips::TWICE)).into_iter().collect();
         let mut bars: HashMap<usize, HashMap<Text, i32>> = HashMap::new();
-        let none = BTreeMap::new();
         let mut taken: HashMap<i32, i32> = HashMap::new();
         for (&s, &len) in found.iter() {
-            let b = bars.entry(len).or_insert_with(|| bar(&pressed.keys(at, at + len, &none)));
+            let b = bars.entry(len).or_insert_with(|| bar(&keys_once(pressed, at, len, &pressed_once)));
             taken.insert(s, b.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0));
         }
         let taps = if keyed.pins() { None } else { pressed.taps(at, input.len()) };
@@ -200,12 +215,14 @@ impl NineKeys {
         at: usize,
         length: usize,
         keys: &[u16],
+        twice: Option<usize>,
         graph: &SyllableGraph,
         taken: &HashMap<Text, i32>,
         keyed: &dyn Keyed,
         data: &PinyinData,
     ) {
-        let first = self.best.get(&at).copied().unwrap_or(-1);
+        let first = self.best.get(&at).map_or(-1, |b| b.0);
+        self.twice = twice;
         let weights = self.weights(data);
         let count = |s: i32| taken.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0);
         let mut order: Vec<i32> =
@@ -256,8 +273,14 @@ impl NineKeys {
             if let Some(i) = self.taken.iter().rposition(was) {
                 let t = self.taken.remove(i);
                 let to = end + usize::from(t.separator == Some(end));
-                input.splice(at..to, t.was);
-                pressed.put_back(at, to, t.runs);
+                if t.once {
+                    // read again on its own keys, a second press goes
+                    input.splice(at..to, t.keys.iter().copied());
+                    pressed.replace(at, to, t.keys.len(), t.keys, 0);
+                } else {
+                    input.splice(at..to, t.was);
+                    pressed.put_back(at, to, t.runs);
+                }
             } else {
                 input.splice(at..end, keys.iter().copied());
                 pressed.replace(at, end, keys.len(), keys.clone(), 0);
@@ -328,6 +351,9 @@ impl NineKeys {
         let was: Text = input[at..at + self.offered_presses[index as usize]].to_vec();
         let length_before = input.len();
         let runs = pressed.runs(at, at + was.len());
+        let twice = self.twice.map(|at| (at, Slips::TWICE)).into_iter().collect();
+        let keys = keys_once(pressed, at, was.len(), &twice);
+        let once = was.len() > 2 && self.twice.is_some();
         if is_letter(&spelling) {
             input[at] = keyed.letter_taken(spelling[0]);
             pressed.set_column(at, vec![spelling[0] + 32]);
@@ -340,15 +366,18 @@ impl NineKeys {
                 separator: None,
                 then,
                 runs,
+                keys,
+                once,
                 letter: true,
             });
             return Some(cursor);
         }
         if keyed.pins() {
             let end = at + was.len();
-            pressed.pin(at, end, spelling.clone());
+            pressed.pin(at, end, spelling.clone(), keys.clone());
             let then = input.clone();
-            self.taken.push(Taken { at, put: was.clone(), was, spelling, separator: None, then, runs, letter: false });
+            let put = was.clone();
+            self.taken.push(Taken { at, put, was, spelling, separator: None, then, runs, keys, once, letter: false });
             return Some(if cursor < at { cursor } else { cursor.max(end) });
         }
         // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
@@ -363,8 +392,7 @@ impl NineKeys {
         if added {
             input.insert(end, SEPARATOR);
         }
-        let keys: Text = runs.iter().flat_map(|r| r.keys.iter().copied()).collect();
-        pressed.replace(at, at + was.len(), put.len(), keys, usize::from(added));
+        pressed.replace(at, at + was.len(), put.len(), keys.clone(), usize::from(added));
         self.shift(at + was.len(), input.len() as i64 - length_before as i64);
         self.taken.push(Taken {
             at,
@@ -374,6 +402,8 @@ impl NineKeys {
             separator: added.then_some(end),
             then: input.clone(),
             runs,
+            keys,
+            once,
             letter: false,
         });
         Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
@@ -459,11 +489,7 @@ impl NineKeys {
         }
         kept.into_iter()
             .rev()
-            .map(|t| Take {
-                layout: layout.to_vec(),
-                digits: t.runs.iter().flat_map(|r| r.keys.iter().copied()).collect(),
-                syllable: t.spelling.clone(),
-            })
+            .map(|t| Take { layout: layout.to_vec(), digits: t.keys.clone(), syllable: t.spelling.clone() })
             .collect()
     }
 
@@ -533,6 +559,12 @@ fn bound_from(input: &[u16], from: usize, key: usize, graph: &SyllableGraph) -> 
 // whether [graph] reads a syllable from [start] over [key]
 fn binds(graph: &SyllableGraph, from: usize, start: usize, key: usize) -> bool {
     graph.edges(start - from).any(|e| graph.kind(e) == Kind::Syllable && graph.to(e) > key - from)
+}
+
+// the keys pressed for the [length] places at [at], a second press ([twice]) only where the reading is of all three
+fn keys_once(pressed: &PressedKeys, at: usize, length: usize, twice: &BTreeMap<usize, u16>) -> Text {
+    let none = BTreeMap::new();
+    pressed.keys(at, at + length, if length > 2 { twice } else { &none })
 }
 
 // syllables [graph] reads at [at], each to its most presses, in read order

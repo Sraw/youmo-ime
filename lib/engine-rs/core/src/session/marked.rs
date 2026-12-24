@@ -11,7 +11,7 @@ use super::pressed_keys::PressedKeys;
 use super::stood::Stood;
 use super::{Action, Cand, Snapshot};
 use crate::data::NO_WORD;
-use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, SyllableGraph, is_letter, skip_separators, syllables, tone_of};
+use crate::pinyin::{Hold, Kind, Pin, SEPARATOR, Slips, SyllableGraph, is_letter, skip_separators, syllables, tone_of};
 use crate::text::{Text, u16s};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -296,13 +296,23 @@ impl PinyinSession<'_> {
         self.changed(before)
     }
 
+    // where the second press is, of a syllable from [at] to [end] read through a key pressed twice
+    fn pressed_twice(&self, at: usize, end: usize) -> Option<usize> {
+        let graph = &self.last_read.decoded.as_ref()?.graph;
+        let from = self.read_from();
+        let twice = |e| graph.matches(e).syllables.iter().find_map(|&s| graph.twice(e, s));
+        let mut over = graph.edges(at.checked_sub(from)?).filter(|&e| graph.edge_text(e).len() == end - at);
+        over.find_map(twice).map(|t| at + t)
+    }
+
     /// The readings the syllable listed may have instead, on its own keys.
     pub(super) fn offer_marked(&mut self) {
         let Some(m) = self.mark() else { return };
         let (at, end) = (m.row[m.index].at, m.row[m.index].end);
         let Some(k) = self.p.segmenter.bar() else { return };
-        let none = std::collections::BTreeMap::new();
-        let keys = self.recorder.pressed.keys(at, end, &none);
+        let twice = self.pressed_twice(at, end);
+        let once = twice.map(|at| (at, Slips::TWICE)).into_iter().collect();
+        let keys = self.recorder.pressed.keys(at, end, &once);
         let graph = if k.pins() { k.segment_pinned(&keys, None, &[]) } else { k.segment_touched(&keys, None, None) };
         let learns = self.learning() && self.recorder.learns();
         let taken = if learns {
@@ -312,7 +322,7 @@ impl PinyinSession<'_> {
         };
         let data = self.p.data;
         if let Some(n) = self.nine_keys.as_mut() {
-            n.offer_for(at, end - at, &keys, &graph, &taken, k, data);
+            n.offer_for(at, end - at, &keys, twice, &graph, &taken, k, data);
         }
     }
 

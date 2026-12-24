@@ -11,7 +11,7 @@ import { harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import {
-  ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, TABLE_SETTINGS, TableSettings, TYPOS, WUBI_VERSION
+  ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, TABLE_SETTINGS, TableSettings, WUBI_VERSION
 } from '../../../main/ets/common/InputMethods';
 import { PINYIN_KEYBOARD, SHUANGPIN_KEYBOARD } from '../../../main/ets/common/Layouts';
 import { schemeRemoved } from '../../../main/ets/common/Schemes';
@@ -193,14 +193,14 @@ export default function methodsHarnessTest() {
       expect(text).assertEqual('我们今天去吃饭');
       expect(ownCodes(text)).assertFalse();
     }));
-    // 自然码's BN and IO by their left edges and by their right ones
+    // 自然码's RT by its left edge and by its right one, then U
     // @Uat("PY-152")
     it('shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', 0, async () => harnessCase('MethodsHarness/shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped', async () => {
       const read: string[] = [];
       for (const across of [0.02, 0.98]) {
         const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])],
-          [SHUANGPIN_KEYBOARD, 'Keys18'], [storedAs(SHUANGPIN_SCHEME), 'Ziranma'], [storedAs(TYPOS), 'False']));
-        // RT, U: ru and tu are about as common, and no slip is read: where the tap fell alone tells them apart
+          [SHUANGPIN_KEYBOARD, 'Keys18'], [storedAs(SHUANGPIN_SCHEME), 'Ziranma']));
+        // ru and tu are about as common: where the tap fell tells them apart
         ['r1c3', 'r1c5'].forEach((id: string) => h.tap(id, 40, across));
         h.settle();
         read.push(h.preedit().replace('|', ''));
