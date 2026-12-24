@@ -8,7 +8,7 @@ use youmo_pack::guide_page;
 use youmo_settings::guide::{self, Decision, GuideState, intros};
 use youmo_settings::schema::OHOS;
 
-/// [intro_seen]: the newest version whose intro was shown, "" for none, null not judged yet ([guide_classify]).
+/// [intro_seen]: the newest version whose intro was shown, "" for none; null, the key not there, not judged yet ([guide_classify]).
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GuideKept {
@@ -118,13 +118,13 @@ fn said(ids: impl IntoIterator<Item = String>, english: bool) -> Vec<GuideSaid> 
         .collect()
 }
 
-/// The state to keep where none is kept yet. [first_run]: as the app kept it, null where it kept none; [words]: a learning
-/// directory is there; [packs]: a pack is.
+/// The state to keep where none is kept: where the key `intro_seen` is not there. An empty text is a state, "seen none".
+/// [used]: typed with before this version. HarmonyOS: the keyboard's word lists have answered (`at` over 0; what is learnt is in
+/// the keyboard's own sandbox), or the keyboard is enabled.
+/// [imported_pack]: a pack the user imported is there; never the app's own, which a new install has.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
-pub fn guide_classify(first_run: Option<bool>, words: bool, packs: bool) -> GuideKept {
-    let all = intros::intros(OHOS);
-    let newest = all.last().map_or("", |i| i.version.as_str());
-    let s = GuideState::classify(GuideState::had_data(first_run, words, packs), newest);
+pub fn guide_classify(used: bool, imported_pack: bool) -> GuideKept {
+    let s = intros::classify(OHOS, used, imported_pack);
     GuideKept {
         intro_seen: s.intro_seen,
         intro_never: s.intro_never,
@@ -261,14 +261,16 @@ mod tests {
 
     #[test]
     fn a_new_install_is_led_and_one_updated_is_told_what_is_new() {
-        let new = guide_classify(None, false, false);
+        let new = guide_classify(false, false);
         let shows = guide_decide(new.clone(), false, false, false, "launcher".into(), Vec::new());
         assert_eq!((shows.kind.as_str(), shows.start_at.as_str()), ("full", "welcome"));
         let later = GuideKept { guide_step: "ims".into(), ..new.clone() };
         assert_eq!(guide_decide(later, true, false, false, "launcher".into(), Vec::new()).start_at, "select");
         assert_eq!(guide_decide(new, true, true, false, "packGate".into(), Vec::new()).start_at, "pack");
 
-        let old = guide_classify(None, true, true);
+        // a pack the user imported says as much
+        assert_eq!(guide_classify(false, true), guide_classify(true, false));
+        let old = guide_classify(true, false);
         assert!(guide_may_show_intro(old.clone(), "launcher".into()));
         assert!(!guide_may_show_intro(old.clone(), "keyboardRoute".into()));
         let now = user(&["engine-pinyin", "keyboard-us"]);
@@ -276,9 +278,9 @@ mod tests {
         assert_eq!(has, ["STROKE_FILTER", "PINYIN_CHAIZI_KEYS"]);
         let shows = guide_decide(old, true, false, false, "launcher".into(), has);
         let ids: Vec<_> = shows.pages.iter().map(|p| p.id.as_str()).collect();
-        assert_eq!(ids, ["expanded_zones", "long_phrase", "voice_fun", "keys_chaizi"]);
+        assert_eq!(ids, ["expanded_zones"], "0.7.0's are under 关于 alone");
         assert_eq!((shows.kind.as_str(), shows.system, shows.seen.as_deref()), ("intro", true, Some("0.8.0")));
-        let seen = GuideKept { intro_seen: shows.seen, guide_pending: false, ..guide_classify(None, true, true) };
+        let seen = GuideKept { intro_seen: shows.seen, guide_pending: false, ..guide_classify(true, false) };
         let shows = guide_decide(seen.clone(), true, true, false, "launcher".into(), Vec::new());
         assert_eq!(shows, GuideShows { kind: "none".into(), ..GuideShows::default() });
         let shows = guide_decide(seen, false, false, false, "launcher".into(), Vec::new());

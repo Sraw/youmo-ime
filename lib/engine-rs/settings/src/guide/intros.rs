@@ -1,7 +1,7 @@
 //! What the guide and each version's intro show: Android's `IntroPages`, held to it by a test, for the platforms whose
 //! screens draw from here. The words are Android's strings ([crate::search::words]).
 
-use super::{GuidePage, Intro};
+use super::{GuidePage, GuideState, Intro};
 use crate::schema::{IOS, OHOS};
 use crate::search::words::{Language, word};
 
@@ -101,7 +101,15 @@ const INTROS: &[(&str, &[&str])] =
 /// Pages of what a platform does not have: an iPhone's keyboard gets no microphone.
 const NOT_ON: &[(&str, &str)] = &[(IOS, "voice_fun")];
 /// Where a page's words name a place this platform has elsewhere.
-const OWN_BODIES: &[(&str, &str, &str)] = &[(OHOS, "voice_fun", "own_intro_voice_fun_body")];
+const OWN_BODIES: &[(&str, &str, &str)] = &[
+    (OHOS, "voice_fun", "own_intro_voice_fun_body"),
+    // no 全选 there
+    (IOS, "swipe_keys", "own_intro_swipe_keys_body"),
+];
+
+/// What a user from before there were intros here is taken to have seen: told of 0.8.0 on, 0.7.0's under 关于 alone (the
+/// user's choice). Android's saw each as it came.
+const SEEN_BEFORE_INTROS: &str = "0.7.0";
 
 /// What a page shows; [alt]: its picture for a screen reader.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -139,6 +147,15 @@ pub fn guide(platform: &str) -> Vec<GuidePage> {
 pub fn intros(platform: &str) -> Vec<Intro> {
     let all = INTROS.iter().map(|(version, ids)| Intro { version: version.to_string(), pages: made(platform, ids) });
     all.filter(|i| !i.pages.is_empty()).collect()
+}
+
+/// The state to keep where none is: [GuideState::classify], for a platform that had no intros before 0.8.1.
+/// [imported_pack]: a pack the user imported, never the app's own, which a new install has too.
+pub fn classify(platform: &str, used: bool, imported_pack: bool) -> GuideState {
+    let had_data = GuideState::had_data(None, used, imported_pack);
+    let all = intros(platform);
+    let state = GuideState::classify(had_data, all.last().map_or("", |i| i.version.as_str()));
+    if had_data { GuideState { intro_seen: Some(SEEN_BEFORE_INTROS.into()), ..state } } else { state }
 }
 
 /// A version's intro opened from 关于: each page and what stands in for it, as every user may have seen theirs.
@@ -231,6 +248,21 @@ mod tests {
         assert_eq!(whole(OHOS, "0.7.1"), [""; 0]);
         let body = |platform| said(platform, "voice_fun", Language::Chinese).unwrap().body;
         assert!(body(OHOS).contains("首页") && body(ANDROID).contains("资源包"));
+    }
+
+    #[test]
+    fn one_who_typed_before_is_told_of_the_newest_and_a_new_one_led() {
+        for platform in [IOS, OHOS] {
+            assert!(INTROS.iter().any(|i| i.0 == SEEN_BEFORE_INTROS));
+            let new = classify(platform, false, false);
+            assert!(new.guide_pending && new.intro_seen.as_deref() == Some("0.8.0"));
+            for (used, imported) in [(true, false), (false, true), (true, true)] {
+                let old = classify(platform, used, imported);
+                assert!(!old.guide_pending && old.intro_seen.as_deref() == Some("0.7.0"));
+            }
+        }
+        let body = said(IOS, "swipe_keys", Language::Chinese).unwrap().body;
+        assert!(!body.contains("全选") && said(OHOS, "swipe_keys", Language::Chinese).unwrap().body.contains("全选"));
     }
 
     #[test]

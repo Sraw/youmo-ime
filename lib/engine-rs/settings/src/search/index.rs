@@ -15,8 +15,8 @@ pub struct Place {
     pub page: &'static str,
     /// The row to point at, "" for the page itself.
     pub row: &'static str,
-    /// The row to point at instead while [Place::row] is hidden, "" for none.
-    pub via: &'static str,
+    /// The rows to point at instead while [Place::row] is hidden: the first of them shown; the page where none is.
+    pub via: Vec<&'static str>,
     /// The input method it is of, "" for all.
     pub im: &'static str,
     /// A command's name in the hint said once its page is open ([Search::hint]), "" for no hint.
@@ -37,24 +37,24 @@ pub struct Now<'a> {
 
 /// The names of strings said here and not in the tables.
 #[cfg(test)]
-pub(super) const NAMES: [&str; 9] =
-    [IS_CHOICE, IS_COMMAND, NOT_ADDED, ALSO_CALLED, COMMAND_HINT, STROKES_ONE, LEVELS[0], LEVELS[1], LEVELS[2]];
+pub(super) const NAMES: [&str; 8] =
+    [IS_CHOICE, IS_COMMAND, NOT_ADDED, ALSO_CALLED, STROKES_ONE, LEVELS[0], LEVELS[1], LEVELS[2]];
 const IS_CHOICE: &str = "search_is_choice";
 const IS_COMMAND: &str = "search_is_command";
 const NOT_ADDED: &str = "search_not_added";
 const ALSO_CALLED: &str = "search_also_called";
-const COMMAND_HINT: &str = "search_command_hint";
 const STROKES_ONE: &str = "search_strokes_one";
 const LEVELS: [&str; 3] = ["device_level_low", "device_level_medium", "device_level_high"];
 
 pub struct Search {
     language: Language,
+    hint: &'static str,
     search: SettingsSearch<Place>,
 }
 
 impl Search {
     pub fn new(platform: &'static Platform, now: &Now) -> Search {
-        Search { language: now.language, search: SettingsSearch::new(entries(platform, now)) }
+        Search { language: now.language, hint: platform.hint, search: SettingsSearch::new(entries(platform, now)) }
     }
 
     pub fn find(&self, query: &str) -> Vec<Found<'_, Place>> {
@@ -82,7 +82,7 @@ impl Search {
     pub fn hint(&self, place: &Place) -> String {
         match place.command {
             "" => String::new(),
-            name => word(COMMAND_HINT, self.language).replace("%1$s", word(name, self.language)),
+            name => word(self.hint, self.language).replace("%1$s", word(name, self.language)),
         }
     }
 }
@@ -106,7 +106,13 @@ pub fn entries(platform: &'static Platform, now: &Now) -> Vec<Entry<Place>> {
 fn vias() -> Vec<(&'static str, &'static str)> {
     // 辅助码's own, which the schema has as conditions alone, or as no setting
     let aux = [("AuxCodeMode", "AuxCode"), ("aux_code_import", "AuxCode")];
-    schema().iter().filter(|d| !d.via.is_empty()).map(|d| (d.key, d.via)).chain(aux).collect()
+    // 乱序17 has a keyboard of its own alone; a theme for each only while the system's dark mode is followed
+    let choices = [
+        ("shuangpin_keyboard", "ShuangpinProfile"),
+        ("light_mode_theme", "follow_system_dark_mode"),
+        ("dark_mode_theme", "follow_system_dark_mode"),
+    ];
+    schema().iter().filter(|d| !d.via.is_empty()).map(|d| (d.key, d.via)).chain(aux).chain(choices).collect()
 }
 
 struct Index<'a> {
@@ -121,14 +127,16 @@ impl Index<'_> {
         let place = Place { page: page.id, im: page.sections.first().map_or("", |s| s.im), ..Place::default() };
         // a page of many input methods' rows is none's
         let place = if page.sections.iter().all(|s| s.im == place.im) { place } else { Place { im: "", ..place } };
-        let (title, above) = (self.word(page.title), self.above(page));
+        let (title, summary) = self.said(&format!("page:{}", page.id), page.title, page.summary);
+        let above = self.above(page);
         if page.listed {
             let id = format!("page:{}", page.id);
-            self.add(id, Kind::Page, title.clone(), self.word(page.summary), above.clone(), place.clone());
+            self.add(id, Kind::Page, title.clone(), summary, above.clone(), place.clone());
         }
         let path: Vec<String> = above.into_iter().chain([title]).collect();
         for section in page.sections {
-            let title = Some(self.word(section.title)).filter(|t| !t.is_empty());
+            let title =
+                Some(self.said(&format!("section:{}", section.title), section.title, "").0).filter(|t| !t.is_empty());
             let path: Vec<String> = path.iter().cloned().chain(title).collect();
             section.rows.iter().for_each(|id| self.row(page, section, id, &path));
         }
@@ -150,7 +158,7 @@ impl Index<'_> {
         }
         // the same row on many pages: each its own id (@name)
         let at = if section.im.is_empty() { String::new() } else { format!("@{}", section.im) };
-        let via = self.vias.iter().find(|v| v.0 == id).map_or(section.via, |v| v.1);
+        let via = self.via(section, id);
         let place = Place { page: page.id, row: id, via, im: section.im, command: "" };
         let (title, summary) = self.said(id, row.title, row.summary);
         self.add(format!("pref:{id}{at}"), Kind::Setting, title.clone(), summary, path.to_vec(), place.clone());
@@ -161,6 +169,21 @@ impl Index<'_> {
                 self.add(format!("value:{id}={value}{at}"), Kind::Value, label, String::new(), path, place.clone());
             }
         }
+    }
+
+    /// The rows that show [id], each hidden at most by the next, then the one that shows its input method's rows.
+    fn via(&self, section: &Section, id: &'static str) -> Vec<&'static str> {
+        let by = |id: &str| self.vias.iter().find(|v| v.0 == id).map_or("", |v| v.1);
+        let mut out = Vec::new();
+        let mut next = Some(by(id)).filter(|v| !v.is_empty()).unwrap_or(section.via);
+        while !next.is_empty() && !out.contains(&next) {
+            out.push(next);
+            next = by(next);
+        }
+        if !section.im.is_empty() && !self.platform.hidden_by.is_empty() {
+            out.push(self.platform.hidden_by);
+        }
+        out
     }
 
     fn commands(&mut self, path: &[String], place: &Place) {
@@ -201,11 +224,12 @@ impl Index<'_> {
 mod tests {
     use std::collections::HashSet;
 
-    use super::super::pages::{IOS, OHOS, PLATFORMS};
+    use super::super::pages::{IOS, NO_PAGE_YET, OHOS, PLATFORMS};
     use super::*;
     use crate::schema::Store;
 
-    const ALL_COMMANDS: [&str; 5] = ["paste", "undo", "stroke_h", "stroke_s", "filter_kind"];
+    const ALL_COMMANDS: [&str; 7] =
+        ["paste", "undo", "trad_simp", "switch_input_method", "stroke_h", "stroke_s", "filter_kind"];
 
     fn now(language: Language) -> Now<'static> {
         Now { language, level: Level::High, table_layouts: true, commands: &ALL_COMMANDS }
@@ -263,11 +287,7 @@ mod tests {
                 "keyboard_bottom_padding_follow_theme",
             ],
         ),
-        (
-            "*",
-            "a page's whole contents: the page is found",
-            &["key_swipes", "key_lists", "scroll_lists", "pet_actions"],
-        ),
+        ("*", "a page's whole contents: the page is found", &["key_swipes", "key_lists", "scroll_lists"]),
         ("*", "a page's whole contents: the page is found", &["toolbar_buttons", "keyboard_layouts_offered"]),
         (
             "*",
@@ -294,11 +314,6 @@ mod tests {
                 "swipe_right_position",
             ],
         ),
-        (
-            "*",
-            "no page yet, or carried for a backup alone (platforms.tsv)",
-            &["app_language", "intro_never", "show_lang_switch_key"],
-        ),
         ("*", "the theme picked on its page while the system's dark mode is not followed", &["normal_mode_theme"]),
         (
             "*",
@@ -312,26 +327,6 @@ mod tests {
                 "Stroke/OrderPolicy",
             ],
         ),
-        ("ios", "怎么说话 is one of it, and an iPhone has none", &["space_long_press_behavior"]),
-        (
-            "ios",
-            "no page yet, or carried for a backup alone (platforms.tsv)",
-            &[
-                "split_dock",
-                "show_candidates_window",
-                "hardware_switch_shortcuts",
-                "candidates_window_orientation",
-                "candidates_window_font_size",
-                "floating_handle",
-                "always_show_floating_handle",
-                "PageSize",
-            ],
-        ),
-        (
-            "ohos",
-            "no page yet, or carried for a backup alone (platforms.tsv)",
-            &["learning.voice_ask_remember", "clipboard_mask_sensitive"],
-        ),
         ("ohos", "kept by the keyboard itself as it is used", &["handwriting_open"]),
         ("ohos", "its row is 怎么开始说话", &["space_long_press_behavior"]),
         ("ohos", "chosen on the page 主题 itself", &["light_mode_theme", "dark_mode_theme"]),
@@ -339,6 +334,7 @@ mod tests {
 
     fn no_row(platform: &str, key: &str) -> bool {
         NO_ROW.iter().any(|n| (n.0 == "*" || n.0 == platform) && n.2.contains(&key))
+            || NO_PAGE_YET.iter().any(|n| n.0 == platform && n.1.contains(&key))
     }
 
     // a setting added is to be found: a title in rows.rs and a place in pages.rs, or why it has none
@@ -356,7 +352,9 @@ mod tests {
             let mut wrong = Vec::new();
             for d in schema().iter().filter(|d| !d.local && d.store != Store::Row) {
                 match (d.platforms.contains(&p.id) && !no_row(p.id, d.key), found(d.key)) {
-                    (true, false) => wrong.push(format!("{} is not found: rows.rs, pages.rs, or NO_ROW here", d.key)),
+                    (true, false) => wrong.push(format!("{} is not found: give it a title in search/rows.rs (row(key, title, summary, choices), by the names of \
+                         Android's strings), then PARITY_RECORD=1 cargo test -p youmo-settings the_words_are_androids, and \
+                         its key in its section in search/pages.rs; or, without a row there, a reason in NO_ROW here", d.key)),
                     (false, true) => wrong.push(format!("{} is found and not on the platform, or in NO_ROW", d.key)),
                     _ => {}
                 }
@@ -382,12 +380,18 @@ mod tests {
             let rows: HashSet<_> = entries.iter().map(|e| e.target.row).collect();
             for e in &entries {
                 assert!(!e.title.is_empty() && !e.path.contains(&String::new()), "{e:?}");
-                assert!(e.target.via.is_empty() || rows.contains(e.target.via), "{} by a row not there", e.id);
+                assert!(e.target.via.iter().all(|v| rows.contains(v)), "{} by a row not there", e.id);
                 assert!(seen.insert((p.id, e.id.clone())), "{} twice on {}", e.id, p.id);
             }
             let choice = |id: &str, value: &str| row(id).is_some_and(|r| r.choices.iter().any(|c| c.0 == value));
             assert!(p.without.iter().all(|w| choice(w.0, w.1)), "{}: without what is not there", p.id);
             let known = |id: &str| id.split_once('=').map_or(row(id).is_some(), |(id, value)| choice(id, value));
+            let titled = |title: &str| p.pages.iter().flat_map(|p| p.sections).any(|s| s.title == title);
+            let known = |id: &str| match id.split_once(':') {
+                Some(("page", id)) => pages.contains(id),
+                Some((_, title)) => titled(title),
+                None => known(id),
+            };
             assert!(p.said.iter().all(|s| known(s.0)), "{}: said of what is not there", p.id);
         }
         let unused: Vec<_> = ROWS.iter().map(|r| r.id).filter(|id| !used.contains(id)).collect();
@@ -462,19 +466,69 @@ mod tests {
     }
 
     #[test]
-    fn a_row_that_may_be_hidden_is_reached_by_the_one_that_shows_it() {
+    fn a_row_that_may_be_hidden_is_reached_by_those_that_show_it() {
         let via = |p, id: &str| {
-            entries(p, &now(Language::Chinese)).iter().find(|e| e.id == id).map(|e| e.target.via).unwrap()
+            entries(p, &now(Language::Chinese)).into_iter().find(|e| e.id == id).map(|e| e.target.via).unwrap()
         };
-        assert_eq!(via(&IOS, "pref:t9_multi_tap@engine-pinyin"), "pinyin_keyboard");
-        assert_eq!(via(&IOS, "pref:t9_english_typing@keyboard-us"), "english_keyboard");
-        // HarmonyOS always shows 九键
-        assert_eq!(via(&OHOS, "pref:t9_multi_tap"), "");
+        assert_eq!(via(&IOS, "pref:t9_multi_tap@engine-pinyin"), ["pinyin_keyboard"]);
+        assert_eq!(via(&IOS, "pref:t9_english_typing@keyboard-us"), ["english_keyboard"]);
+        // under 乱序17 the keyboard's own row is hidden too
+        assert_eq!(via(&IOS, "pref:t9_letters@engine-shuangpin"), ["shuangpin_keyboard", "ShuangpinProfile"]);
+        assert_eq!(via(&IOS, "pref:light_mode_theme"), ["follow_system_dark_mode"]);
+        // HarmonyOS always shows 九键, and an input method's rows once it is added
+        assert_eq!(via(&OHOS, "pref:t9_multi_tap"), [""; 0]);
+        assert_eq!(via(&OHOS, "pref:shuangpin_keyboard@engine-shuangpin"), ["ShuangpinProfile", "methods"]);
+        assert_eq!(via(&OHOS, "pref:WubiVersion@engine-wubi"), ["methods"]);
+        assert_eq!(via(&OHOS, "pref:table_keyboard_layout"), ["methods"]);
         for p in PLATFORMS {
-            assert_eq!(via(p, "pref:stroke_lift"), "key_drawing");
-            assert_eq!(via(p, "pref:AuxCodeMode"), "AuxCode");
-            assert_eq!(via(p, "value:AuxCodeMode=Any"), "AuxCode");
+            assert_eq!(via(p, "pref:stroke_lift"), ["key_drawing"]);
+            assert_eq!(via(p, "value:AuxCodeMode=Any"), ["AuxCode"]);
         }
+        let of_a_method = |e: &Entry<Place>| !e.target.im.is_empty() && !e.target.row.is_empty();
+        let ohos = entries(&OHOS, &now(Language::Chinese));
+        assert!(ohos.iter().filter(|e| of_a_method(e)).all(|e| e.target.via.last() == Some(&"methods")));
+    }
+
+    #[test]
+    fn a_page_on_the_apps_first_screen_and_a_list_are_found() {
+        for p in PLATFORMS {
+            for (query, id) in [
+                ("资源包", "page:Packs"),
+                ("文字包", "page:Packs"),
+                ("滑动列", "pref:keys/board/scroll"),
+                ("符号列", "pref:keys/board/scroll"),
+                ("两指上滑", "pref:gesture/up"),
+                ("宠物位置", "pref:pet_spots_reset"),
+            ] {
+                assert_eq!(ids(p, query, Language::Chinese)[0], id, "{query} on {}", p.id);
+            }
+        }
+    }
+
+    #[test]
+    fn other_names_lead_somewhere() {
+        // Android's own, of rows neither platform has
+        let androids = [
+            "kw_app_language",
+            "kw_one_handed",
+            "kw_split",
+            "kw_version_intros",
+            "kw_old_space_long_press",
+            "kw_old_voice_ask",
+        ];
+        let ids: HashSet<String> = PLATFORMS
+            .iter()
+            .flat_map(|p| entries(p, &now(Language::Chinese)))
+            .flat_map(|e| [e.id.split('@').next().unwrap().to_string(), e.id])
+            .collect();
+        let used: HashSet<_> = KEYWORDS
+            .iter()
+            .chain(MORE_KEYWORDS)
+            .filter(|k| k.0.iter().any(|id| ids.contains(*id)))
+            .map(|k| k.1)
+            .collect();
+        let unused: Vec<_> = KEYWORDS.iter().chain(MORE_KEYWORDS).map(|k| k.1).filter(|k| !used.contains(k)).collect();
+        assert_eq!(unused, androids);
     }
 
     #[test]
@@ -484,5 +538,8 @@ mod tests {
         assert_eq!(of("粘贴"), "点一个键，展开「上滑」或「下滑」，点「换」，选 粘贴");
         assert!(of("笔画：横").contains("五个笔画命令"));
         assert_eq!(of("模糊音"), "");
+        // iPhone's editor has 做什么 → 命令
+        let search = Search::new(&IOS, &now(Language::Chinese));
+        assert!(search.hint(&search.find("粘贴")[0].entry.target).contains("「命令」"));
     }
 }

@@ -31,9 +31,46 @@ pub struct Platform {
     pub pages: &'static [Page],
     /// Choices a row does not offer here: the row's id and the value.
     pub without: &'static [(&'static str, &'static str)],
-    /// Where a row says otherwise here: `<row>` or `<row>=<value>`, the title and the summary, "" for the row's own.
+    /// Where a row or a page says otherwise here: `<row>`, `<row>=<value>`, `page:<id>` or
+    /// `section:<its title>`, the title and the summary, "" for the row's own.
     pub said: &'static [(&'static str, &'static str, &'static str)],
+    /// How a command is given to a key, said once its result opened the page.
+    pub hint: &'static str,
+    /// The row to point at where an input method's rows are hidden until it is added; "" where each has its own page.
+    pub hidden_by: &'static str,
 }
+
+/// Settings marked for a platform that have no row there yet, or are carried for a backup alone (platforms.tsv): a page
+/// that offers one owes it a place above, and youmo-platforms' test says so.
+pub const NO_PAGE_YET: &[(&str, &[&str])] = &[
+    (
+        "ios",
+        &[
+            "app_language",
+            "intro_never",
+            "show_lang_switch_key",
+            "space_long_press_behavior",
+            "split_dock",
+            "show_candidates_window",
+            "hardware_switch_shortcuts",
+            "candidates_window_orientation",
+            "candidates_window_font_size",
+            "floating_handle",
+            "always_show_floating_handle",
+            "PageSize",
+        ],
+    ),
+    (
+        "ohos",
+        &[
+            "app_language",
+            "intro_never",
+            "show_lang_switch_key",
+            "learning.voice_ask_remember",
+            "clipboard_mask_sensitive",
+        ],
+    ),
+];
 
 const fn page(id: &'static str, title: &'static str, summary: &'static str, sections: &'static [Section]) -> Page {
     Page { id, title, summary, under: "", listed: true, sections }
@@ -154,7 +191,7 @@ const QUICK_PHRASES: Page = under(
     "PinyinDict",
     "QuickPhrase",
     "quick_phrases",
-    "own_quick_phrases_summary",
+    "quick_phrases_summary",
     &[section("", &["quick/new_folder", "quick_phrase_list"])],
 );
 
@@ -169,7 +206,6 @@ const SIZE: Section = section(
         "candidate_text_size",
         "candidate_bar_count",
         "candidate_first_block",
-        "pet_above",
     ],
 );
 const KEY_STYLE: Section = section(
@@ -177,7 +213,7 @@ const KEY_STYLE: Section = section(
     &["key_border_choice", "key_h_spacing_choice", "key_v_spacing_choice", "key_radius_choice"],
 );
 const ANIMATION: Section = section("section_animation", &["disable_animation", "keyboard_motion"]);
-const SIZE_STYLE: Page = under("Theme", "SizeStyle", "configure_look", "", &[SIZE, KEY_STYLE, ANIMATION]);
+
 const LAYOUTS: &str = "layout_tab";
 
 const KEYS: Page = page(
@@ -200,7 +236,18 @@ const POPUP_OVERRIDES: Page = under(
     COMMANDS_PAGE,
     "long_press_characters",
     "long_press_characters_summary",
-    &[section("", &["keys/presets", "keys/flip", "keys/multi", "keys/reset_all"])],
+    &[section(
+        "",
+        &[
+            "keys/presets",
+            "keys/flip",
+            "keys/multi",
+            "keys/reset_all",
+            "keys/board/scroll",
+            "pet_actions",
+            "pet_spots_reset",
+        ],
+    )],
 );
 const TOOLBAR_BUTTONS: Page = under(
     "Keys",
@@ -214,7 +261,17 @@ const GESTURES: Page = under(
     "Gestures",
     "gestures",
     "gestures_summary",
-    &[section("", &["two_finger_gestures", "expanded_zones_hint_again"])],
+    &[section(
+        "",
+        &[
+            "two_finger_gestures",
+            "gesture/up",
+            "gesture/down",
+            "gesture/left",
+            "gesture/right",
+            "expanded_zones_hint_again",
+        ],
+    )],
 );
 const SOUND: Page = page(
     "SoundAndVibration",
@@ -240,7 +297,7 @@ const CLIPBOARD: Page = page(
 const BACKUP: Page = page(
     "Backup",
     "user_data",
-    "own_backup_summary",
+    "home_backup_summary",
     &[section("", &["export_user_data", "import_user_data", "restore_undo"])],
 );
 
@@ -269,8 +326,9 @@ pub const IOS: Platform = Platform {
             "im_shuangpin",
             "",
             &[
-                of(SHUANGPIN, "im_section_scheme", &["ShuangpinProfile", "shuangpin_schemes", "shuangpin_keyboard"]),
-                of(SHUANGPIN, "im_section_typing", &["ShuangpinKeysShown", "ShuangpinUnpairedSlips"]),
+                of(SHUANGPIN, "", &["ShuangpinProfile", "shuangpin_schemes", "shuangpin_keyboard"]),
+                nine_keys(SHUANGPIN, "shuangpin_keyboard", &["t9_multi_tap", "t9_letters"]),
+                of(SHUANGPIN, "", &["ShuangpinKeysShown", "ShuangpinUnpairedSlips"]),
             ],
         ),
         under(
@@ -278,35 +336,35 @@ pub const IOS: Platform = Platform {
             "InputMethodConfig/engine-wubi",
             "im_wubi",
             "",
-            &[of(WUBI, "", &["table_keyboard_layout"]), of(WUBI, "im_section_typing", WUBI_ROWS)],
+            &[of(WUBI, "", &["table_keyboard_layout"]), of(WUBI, "", WUBI_ROWS)],
         ),
         under(
             "InputMethodList",
             "InputMethodConfig/engine-cangjie",
             "im_cangjie",
             "",
-            &[of(CANGJIE, "", &["table_keyboard_layout"]), of(CANGJIE, "im_section_typing", CANGJIE_ROWS)],
+            &[of(CANGJIE, "", &["table_keyboard_layout"]), of(CANGJIE, "", CANGJIE_ROWS)],
         ),
         under(
             "InputMethodList",
             "InputMethodConfig/engine-ziranma",
             "im_ziranma",
             "",
-            &[of(ZIRANMA, "", &["table_keyboard_layout"]), of(ZIRANMA, "im_section_typing", ZIRANMA_ROWS)],
+            &[of(ZIRANMA, "", &["table_keyboard_layout"]), of(ZIRANMA, "", ZIRANMA_ROWS)],
         ),
         under(
             "InputMethodList",
             "InputMethodConfig/engine-erbi",
             "im_erbi",
             "",
-            &[of(ERBI, "", &["table_keyboard_layout"]), of(ERBI, "im_section_typing", ERBI_ROWS)],
+            &[of(ERBI, "", &["table_keyboard_layout"]), of(ERBI, "", ERBI_ROWS)],
         ),
         under(
             "InputMethodList",
             "InputMethodConfig/engine-wubipinyin",
             "im_wubipinyin",
             "",
-            &[of(WUBI_PINYIN, "", &["table_keyboard_layout"]), of(WUBI_PINYIN, "im_section_typing", WUBI_PINYIN_ROWS)],
+            &[of(WUBI_PINYIN, "", &["table_keyboard_layout"]), of(WUBI_PINYIN, "", WUBI_PINYIN_ROWS)],
         ),
         under("InputMethodList", "InputMethodConfig/engine-stroke", "im_stroke", "", &[of(STROKE, "", &[])]),
         under(
@@ -317,7 +375,7 @@ pub const IOS: Platform = Platform {
             &[
                 of(ENGLISH, "", &["english_keyboard"]),
                 nine_keys(ENGLISH, "english_keyboard", &["t9_english_typing", "t9_multi_tap", "t9_letters"]),
-                of(ENGLISH, "im_section_typing", &["EnglishSuggest", "EnglishAutoSpace", "english_auto_caps"]),
+                of(ENGLISH, "", &["EnglishSuggest", "EnglishAutoSpace", "english_auto_caps"]),
             ],
         ),
         T9_LETTERS,
@@ -345,10 +403,16 @@ pub const IOS: Platform = Platform {
         page(
             "Theme",
             "theme_and_size",
-            "own_look_summary",
+            "home_look_summary",
             &[section("theme", &["follow_system_dark_mode", "light_mode_theme", "dark_mode_theme"])],
         ),
-        SIZE_STYLE,
+        under(
+            "Theme",
+            "SizeStyle",
+            "configure_look",
+            "",
+            &[SIZE, KEY_STYLE, section("own_section_motion", &["keyboard_motion", "disable_animation", "pet_above"])],
+        ),
         page("Layouts", LAYOUTS, "", &[]),
         KEYS,
         POPUP_OVERRIDES,
@@ -368,6 +432,7 @@ pub const IOS: Platform = Platform {
             )],
         ),
         BACKUP,
+        page("Packs", "pack_text", "", &[]),
         page(
             "About",
             "about",
@@ -376,6 +441,10 @@ pub const IOS: Platform = Platform {
         ),
     ],
     without: &[
+        // a layout of the user's is offered by its own name
+        ("pinyin_keyboard", "Custom"),
+        ("shuangpin_keyboard", "Custom"),
+        ("english_keyboard", "Custom"),
         // its table is not in the iPhone's pack
         ("AuxCode", "Moran"),
         // no navigation bar's room under an iPhone's keyboard to give back
@@ -383,6 +452,12 @@ pub const IOS: Platform = Platform {
         ("code_row_style", "InField"),
     ],
     said: &[
+        ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
+        ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
+        ("section:shared_section_pinyin", "own_section_pinyin", ""),
+        ("page:Theme", "", "own_look_summary"),
+        ("page:Backup", "", "own_backup_summary"),
+        ("page:QuickPhrase", "", "own_quick_phrases_summary"),
         ("quick_switch_input_methods", "", "own_quick_switch_summary"),
         ("Cangjie/KeyLabels", "im_wubi_key_labels", ""),
         // every iPhone the app runs on is one
@@ -391,6 +466,8 @@ pub const IOS: Platform = Platform {
         ("code_row_style=Floating", "own_code_row_thinner", ""),
         ("pet_above", "own_pet_side", "own_pet_side_summary"),
     ],
+    hint: "own_command_hint",
+    hidden_by: "",
 };
 
 pub const OHOS: Platform = Platform {
@@ -402,7 +479,8 @@ pub const OHOS: Platform = Platform {
             "input_methods",
             "home_input_methods_summary",
             &[
-                of(PINYIN, "im_pinyin", &["pinyin_keyboard"]),
+                section("", &["methods"]),
+                section("im_pinyin", &["pinyin_keyboard"]),
                 section("keyboard_nine", &["t9_multi_tap", "t9_english_typing", "t9_letters"]),
                 of(
                     SHUANGPIN,
@@ -415,7 +493,7 @@ pub const OHOS: Platform = Platform {
                         "ShuangpinUnpairedSlips",
                     ],
                 ),
-                section("", &["table_keyboard_layout"]),
+                Section { title: "own_section_tables", im: "", via: "methods", rows: &["table_keyboard_layout"] },
                 of(WUBI, "im_wubi", WUBI_ROWS),
                 of(CANGJIE, "im_cangjie", CANGJIE_ROWS),
                 of(ZIRANMA, "im_ziranma", ZIRANMA_ROWS),
@@ -468,14 +546,20 @@ pub const OHOS: Platform = Platform {
         page(
             "Theme",
             "theme_and_size",
-            "own_look_summary",
+            "home_look_summary",
             &[
                 section("", &["follow_system_dark_mode"]),
                 section("", &["split_dock", "wide_side", "floating_handle", "always_show_floating_handle"]),
             ],
         ),
         under("Theme", "Themes", "theme", "", &[]),
-        SIZE_STYLE,
+        under(
+            "Theme",
+            "SizeStyle",
+            "configure_look",
+            "",
+            &[SIZE, section("section_size", &["pet_above"]), KEY_STYLE, ANIMATION],
+        ),
         under("Theme", "Layouts", LAYOUTS, "", &[]),
         KEYS,
         POPUP_OVERRIDES,
@@ -537,6 +621,7 @@ pub const OHOS: Platform = Platform {
             )],
         ),
         BACKUP,
+        page("Packs", "pack_text", "", &[]),
         page(
             "About",
             "about",
@@ -544,13 +629,33 @@ pub const OHOS: Platform = Platform {
             &[section("", &["help", "privacy_policy", "open_source_licenses", "source_code", "own_diagnostics"])],
         ),
     ],
-    without: &[],
+    without: &[
+        // a layout of the user's is offered by its own name
+        ("pinyin_keyboard", "Custom"),
+        ("shuangpin_keyboard", "Custom"),
+        ("english_keyboard", "Custom"),
+        // the system draws its own row there, over the keys
+        ("keyboard_bottom_padding_level", "flush"),
+    ],
     said: &[
+        ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
+        ("WubiPinyin/KeyLabels=Roots", "own_key_labels_roots", ""),
+        ("section:section_space", "a11y_key_space", ""),
+        ("default_emoji_skin_tone=Type_1_2", "own_tone_1_2", ""),
+        ("default_emoji_skin_tone=Type_3", "own_tone_3", ""),
+        ("default_emoji_skin_tone=Type_4", "own_tone_4", ""),
+        ("default_emoji_skin_tone=Type_5", "own_tone_5", ""),
+        ("default_emoji_skin_tone=Type_6", "own_tone_6", ""),
+        ("page:Theme", "", "own_look_summary_ohos"),
+        ("page:Backup", "", "own_backup_summary_ohos"),
+        ("page:QuickPhrase", "", "own_quick_phrases_summary_ohos"),
         ("pinyin_keyboard", "own_pinyin_keyboard", ""),
         ("shuangpin_keyboard", "own_shuangpin_keyboard", ""),
         ("english_keyboard", "own_english_keyboard", ""),
         ("table_keyboard_layout", "own_table_keyboard", ""),
     ],
+    hint: "search_command_hint",
+    hidden_by: "methods",
 };
 
 pub const PLATFORMS: [&Platform; 2] = [&IOS, &OHOS];

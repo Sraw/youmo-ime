@@ -16,7 +16,7 @@ pub enum GuideEntry {
     KeyboardRoute,
 }
 
-/// [intro_seen]: the newest version whose intro was shown, "" for none, nil not judged yet ([guide_classify]).
+/// [intro_seen]: the newest version whose intro was shown, "" for none; nil, the key not there, not judged yet ([guide_classify]).
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct GuideKept {
     pub intro_seen: Option<String>,
@@ -114,13 +114,13 @@ fn said(ids: impl IntoIterator<Item = String>, english: bool) -> Vec<GuideSaid> 
         .collect()
 }
 
-/// The state to keep where none is kept yet. [first_run]: as the app kept it, nil where it kept none; [words]: a learning
-/// directory is there; [packs]: a pack is.
+/// The state to keep where none is kept: where the key `intro_seen` is not there. An empty text is a state, "seen none".
+/// [used]: typed with before this version. iPhone: `setup_tried`, or learn files in the learning folder (the folder itself is
+/// made when asked for, and an old user without full access has nothing in it).
+/// [imported_pack]: a pack the user imported is there; never the app's own, which a new install has.
 #[uniffi::export]
-pub fn guide_classify(first_run: Option<bool>, words: bool, packs: bool) -> GuideKept {
-    let all = intros::intros(IOS);
-    let newest = all.last().map_or("", |i| i.version.as_str());
-    let s = GuideState::classify(GuideState::had_data(first_run, words, packs), newest);
+pub fn guide_classify(used: bool, imported_pack: bool) -> GuideKept {
+    let s = intros::classify(IOS, used, imported_pack);
     GuideKept {
         intro_seen: s.intro_seen,
         intro_never: s.intro_never,
@@ -129,7 +129,8 @@ pub fn guide_classify(first_run: Option<bool>, words: bool, packs: bool) -> Guid
     }
 }
 
-/// [enabled]: the keyboard is on in 设置. iOS says of no keyboard that it is the default: there is no such step.
+/// [enabled]: `setup_tried`, for iOS tells the app of no keyboard whether it is on; nor whether it is the default: there
+/// is no such step.
 #[uniffi::export]
 pub fn guide_decide(
     kept: GuideKept,
@@ -253,13 +254,15 @@ mod tests {
 
     #[test]
     fn a_new_install_is_led_and_one_updated_is_told_what_is_new() {
-        let new = guide_classify(None, false, false);
+        let new = guide_classify(false, false);
         assert!(new.guide_pending);
         let shows = guide_decide(new.clone(), false, false, GuideEntry::Launcher, Vec::new());
         assert_eq!(shows, GuideShows::Full { start_at: "welcome".into() });
         assert!(!guide_may_show_intro(new, GuideEntry::Launcher));
 
-        let old = guide_classify(None, true, true);
+        // a pack the user imported says as much
+        assert_eq!(guide_classify(false, true), guide_classify(true, false));
+        let old = guide_classify(true, false);
         assert!(guide_may_show_intro(old.clone(), GuideEntry::Launcher));
         let now = user(&["engine-pinyin", "keyboard-us"]);
         let has = guide_features(now.clone(), now, "Text".into());
@@ -269,7 +272,7 @@ mod tests {
             panic!("no intro");
         };
         let ids: Vec<_> = pages.iter().map(|p| (p.id.as_str(), p.version.as_deref())).collect();
-        assert_eq!(ids, [("expanded_zones", Some("0.8.0")), ("long_phrase", Some("0.7.0"))]);
+        assert_eq!(ids, [("expanded_zones", None)], "0.7.0's are under 关于 alone");
         assert_eq!((system, newest.as_str()), (false, "0.8.0"));
         // kept as seen: nothing more
         let seen =

@@ -3846,15 +3846,15 @@ export function schemeFileName(userDir: string, id: string): string;
 /** A layout's {sp-hint:q} by its name (`sp-hint:q`), for the scheme typed with: the boards' texts take them. */
 export function schemeKeyHints(scheme: string): Record<string, string>;
 
-/** A result of settings search: said goes under title; opening it opens page and points at row, or at via while that is
- *  hidden (both empty for the page itself), then says hint if any. im: the input method it is of. */
+/** A result of settings search: said goes under title; opening it opens page and points at row (empty: the page
+ *  itself), or while that is hidden at the first of via that is shown, then says hint if any. im: the input method it is of. */
 export interface FoundSetting {
   id: string;
   title: string;
   said: string;
   page: string;
   row: string;
-  via: string;
+  via: string[];
   im: string;
   hint: string;
 }
@@ -3922,9 +3922,10 @@ export interface GuidePackSays {
   restates: boolean;
 }
 
-/** The state to keep where none is kept yet. firstRun: as the app kept it, null where it kept none; words: a learning
- *  directory is there; packs: a pack is. */
-export function guideClassify(firstRun: boolean | null, words: boolean, packs: boolean): GuideKept;
+/** The state to keep where the key introSeen is kept under is not there; an empty text is a state, seen none. used: the
+ *  keyboard's word lists have answered (at over 0), or the keyboard is enabled. importedPack: a pack the user imported is
+ *  there; never the app's own, which a new install has. */
+export function guideClassify(used: boolean, importedPack: boolean): GuideKept;
 
 /** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
 export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,

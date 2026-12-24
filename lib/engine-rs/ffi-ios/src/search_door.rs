@@ -11,8 +11,8 @@ pub(crate) fn language(english: bool) -> Language {
     if english { Language::English } else { Language::Chinese }
 }
 
-/// A result: [said] goes under [title]; opening it opens [page] (`search::pages`' id) and points at [row], or at [via]
-/// while that is hidden (both empty for the page itself), then says [hint] if any. [im]: the input method it is of.
+/// A result: [said] goes under [title]; opening it opens [page] (`search::pages`' id) and points at [row] (empty: the
+/// page itself), or while that is hidden at the first of [via] that is shown, then says [hint] if any. [im]: the input method it is of.
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct FoundSetting {
     pub id: String,
@@ -20,7 +20,7 @@ pub struct FoundSetting {
     pub said: String,
     pub page: String,
     pub row: String,
-    pub via: String,
+    pub via: Vec<String>,
     pub im: String,
     pub hint: String,
 }
@@ -54,7 +54,7 @@ impl SettingsFinder {
                     said: self.0.said(f, added.as_deref()),
                     page: at.page.into(),
                     row: at.row.into(),
-                    via: at.via.into(),
+                    via: at.via.iter().map(|v| v.to_string()).collect(),
                     im: at.im.into(),
                     hint: self.0.hint(at),
                 }

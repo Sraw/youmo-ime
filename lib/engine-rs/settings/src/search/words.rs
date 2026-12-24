@@ -105,7 +105,7 @@ mod tests {
             names.extend(r.choices.iter().map(|c| c.1));
         }
         for p in PLATFORMS {
-            names.extend(p.said.iter().flat_map(|s| [s.1, s.2]));
+            names.extend(p.said.iter().flat_map(|s| [s.1, s.2]).chain([p.hint]));
             for page in p.pages {
                 names.extend([page.title, page.summary]);
                 names.extend(page.sections.iter().map(|s| s.title));

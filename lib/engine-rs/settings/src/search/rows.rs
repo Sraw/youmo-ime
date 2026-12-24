@@ -22,6 +22,7 @@ const fn row(
 
 pub const ROWS: &[Row] = &[
     // 输入法
+    row("methods", "input_methods", "", &[]),
     row("quick_switch_input_methods", "quick_switch_input_methods", "quick_switch_input_methods_summary", &[]),
     row(
         "pinyin_keyboard",
@@ -430,7 +431,14 @@ pub const ROWS: &[Row] = &[
     row("toolbar/reset", "toolbar_reset", "", &[]),
     row("toolbar_expand_button", "toolbar_expand_button", "", &[]),
     row("toolbar_even_spacing", "toolbar_even_spacing", "toolbar_even_spacing_summary", &[]),
+    row("keys/board/scroll", "scroll_lists", "", &[]),
+    row("pet_actions", "pet_actions", "pet_actions_summary", &[]),
+    row("pet_spots_reset", "pet_spots_reset", "pet_spots_reset_summary", &[]),
     row("two_finger_gestures", "two_finger_gestures", "", &[]),
+    row("gesture/up", "two_finger_up", "", &[]),
+    row("gesture/down", "two_finger_down", "", &[]),
+    row("gesture/left", "two_finger_left", "", &[]),
+    row("gesture/right", "two_finger_right", "", &[]),
     row("expanded_zones_hint_again", "expanded_zones_hint_again", "", &[]),
     // 语音输入
     row("voice_engine", "voice_engine", "", &[]),
@@ -656,4 +664,6 @@ pub const MORE_KEYWORDS: &[(&[&str], &str)] = &[
     (&["page:Themes"], "kw_theme"),
     (&["page:ClipboardHistory"], "kw_clipboard"),
     (&["pref:voice_how_to_talk"], "kw_voice"),
+    (&["pref:keys/board/scroll"], "kw_scroll_lists"),
+    (&["page:Packs"], "own_kw_packs"),
 ];

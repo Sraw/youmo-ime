@@ -1,5 +1,6 @@
 # Android's strings that settings search and the guide say: name, Chinese, English. Written by PARITY_RECORD=1 cargo test -p youmo-settings the_words_are_androids
 a11y_key_number_pad	数字键盘	Number pad
+a11y_key_space	空格	Space
 about	关于	About
 address_suggestions	网址和邮箱	Web and email addresses
 address_suggestions_summary	网址框、邮箱框里候选栏给的建议	What the bar offers in address and email fields
@@ -114,10 +115,12 @@ hardware_keyboard	实体键盘	Physical keyboard
 hardware_switch_shortcuts	实体键盘快捷键	Hardware keyboard shortcuts
 hardware_switch_shortcuts_summary	单按 Shift 或 Ctrl+空格切换中英，Ctrl+Shift 轮流切换输入法	Shift alone or Ctrl+Space switches between Chinese and English, Ctrl+Shift goes to the next input method
 help	使用说明	Help
+home_backup_summary	设置、词、主题和剪贴板存成一个文件	Settings, words, themes and clipboard history in one file
 home_clipboard_summary	剪贴板历史、表情肤色	Clipboard history, emoji skin tone
 home_hardware_summary	候选窗、快捷键、每页候选数	Candidate window, shortcuts, candidates per page
 home_input_methods_summary	添加、排序，每种输入法自己的选项	Add and order them, and each one's own options
 home_keys_summary	长按、划动、空格键、键上的字符	Long press, swipes, the space key, the characters on the keys
+home_look_summary	主题、布局、键盘大小，单手 / 分体 / 悬浮	Themes, layouts, keyboard size, one-handed / split / floating
 home_shared_input_summary	各输入法共用：联想、表情、滑行、模糊音	Shared by every input method: prediction, emoji, glide typing, fuzzy pinyin
 home_sound_summary	按键音、振动	Key sound, vibration
 home_voice_summary	句末句号、语音写法、暂停播放、语音包	End mark, voice writing, pause playback, voice pack
@@ -163,8 +166,6 @@ im_page_size_summary	只用于实体键盘的候选窗，所有输入法都用�
 im_pinyin	拼音	Pinyin
 im_prediction	联想下一个词	Suggest the next word
 im_prediction_summary	打完一个词，接着给出可能要打的下一个词	After a word is typed, offer the words likely to follow it
-im_section_scheme	方案	Scheme
-im_section_typing	输入	Typing
 im_shuangpin	双拼	Shuangpin
 im_shuangpin_keys_shown	编码行显示双拼按键	Show the keys in the code row
 im_shuangpin_keys_shown_summary	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as
@@ -357,8 +358,13 @@ my_words_no_predict	不再联想的搭配	Suggestions turned off
 my_words_pinned	固定的词	Pinned words
 my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
 open_source_licenses	开源软件许可	Open source licenses
+pack_text	文字包	Text pack
 pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
 pet_above_summary	主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边	A theme's pet that stands on the keyboard's top edge leans out over the app; off, it sits at the bar's end
+pet_actions	宠物	Pet
+pet_actions_summary	轻点、双击、划一下宠物做什么，宠物在哪儿都管用；站在键盘上面的宠物长按可以拖着换位置	What tapping, double-tapping and swiping the pet do, wherever it is; one standing on the keyboard is dragged by a long press
+pet_spots_reset	宠物位置恢复默认	Put the pet back
+pet_spots_reset_summary	忘掉拖过的位置（竖屏、横屏、贴底、悬浮各记一个）	Where you dragged it, in each position (portrait or landscape, docked or floating), forgotten
 pinyin_keyboard	键盘	Keyboard
 pinyin_keyboard_14	14 键	14 keys
 pinyin_keyboard_full	全键盘	Full keyboard
@@ -368,6 +374,7 @@ privacy_policy	隐私政策	Privacy policy
 quick_phrase_folder_new_title	新建目录	New folder
 quick_phrase_list	列表：在键盘的位置一条条列出	A list in place of the keys, one per row
 quick_phrases	快速输入	Quick input
+quick_phrases_summary	长按「符」，打关键词的开头挑一段存好的文字；什么都不打时列出全部	Long press 符, type the start of a key and pick saved text; with nothing typed, all of it
 quick_switch_input_methods	在常用的两个之间切换	Switch between the two in use
 quick_switch_input_methods_summary	隔一会儿再按地球键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样	🌐 pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list. Ctrl+Shift too
 rare_chars	生僻字屏蔽	Rare characters
@@ -377,6 +384,7 @@ remember_addresses	记住打过的邮箱地址	Remember email addresses typed
 remember_addresses_summary	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	Offered again in email fields by what is typed, before the endings. Turned off, none is offered or remembered; those kept stay, and come back when it is on again. Forget all deletes them. Nothing is remembered in incognito fields
 reset_all	全部恢复默认	Reset all
 restore_undo	撤销上次恢复	Undo the last restore
+scroll_lists	滑动列	Scroll lists
 search_also_called	也叫 %1$s	also called %1$s
 search_command_hint	点一个键，展开「上滑」或「下滑」，点「换」，选 %1$s	Tap a key, open Swipe up or Swipe down, tap Change, and pick %1$s
 search_is_choice	选项	choice
@@ -489,7 +497,11 @@ toolbar_fills_code_row	工具栏占满编码行	Toolbar fills the code row
 toolbar_fills_code_row_summary	不打字时，工具栏用上编码行空着的地方，图标上下居中	While you are not typing, the toolbar uses the code row's empty space too, its icons centred
 toolbar_punctuation	中英文标点	Chinese / English punctuation
 toolbar_reset	恢复默认	Reset to default
+two_finger_down	两指下滑	Two fingers down
 two_finger_gestures	两指手势	Two-finger gestures
+two_finger_left	两指左滑	Two fingers left
+two_finger_right	两指右滑	Two fingers right
+two_finger_up	两指上滑	Two fingers up
 url_suffixes	网址后缀	Web address endings
 user_data	备份与恢复	Backup and restore
 vertical	纵向	Vertical
