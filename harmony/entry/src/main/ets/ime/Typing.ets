@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, LastCommit, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs, pickedAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -346,6 +346,10 @@ export class Typing {
   // a fold's finish and start again of the same field keep its code (board::resized::Kept, shared with Android); made at the first resize
   private static kept: ResizeKept | undefined = undefined;
   static numbers: NumbersKept = new NumbersKept();
+  // 重复上屏's (board's last_commit)
+  private static last: LastCommit = new LastCommit();
+  // which voice talk, its stretches repeated as one
+  private static talk: number = 0;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
   // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
@@ -1213,6 +1217,7 @@ export class Typing {
     if (Typing.hidAt !== undefined) {
       Typing.hidAt = undefined;
       Typing.numbers.hidden();
+      Typing.last.forget();
     }
   }
 
@@ -1497,6 +1502,7 @@ export class Typing {
       }
       return edits;
     }, true);
+    Typing.wentIn(o.text);
   }
 
   // KeyboardWindow.updateAutoCaps
@@ -1806,7 +1812,8 @@ export class Typing {
   }
 
   /** name as the engine takes it; plain what it types without one; tap where the finger touched it. */
-  static key(name: string, plain: string = name, tap?: KeyTap): void {
+  /** [picked]: a swipe's or a long press's, which Chinese types as it is, no key of its code. */
+  static key(name: string, plain: string = name, tap?: KeyTap, picked: boolean = false): void {
     // between fields: the engine would learn what no field takes
     if (Typing.client === undefined) {
       return;
@@ -1825,7 +1832,7 @@ export class Typing {
       return;
     }
     // PendingInputPolicy.typesAsIs: in an address's field a digit would pick, `_` be ——
-    if (Typing.addressField && !Typing.english() && Typing.typedAsIs(name, plain)) {
+    if (Typing.addressField && !Typing.english() && (picked ? pickedAsIs(plain) : Typing.typedAsIs(name, plain))) {
       Typing.text(plain);
       return;
     }
@@ -1838,7 +1845,7 @@ export class Typing {
       return;
     }
     // a plain field never reaches the engine
-    if (!Typing.run(name, () => engine.key(name, Typing.learns(), tap), plain, read)) {
+    if (!Typing.run(name, () => engine.key(picked ? `picked:${name}` : name, Typing.learns(), tap), plain, read)) {
       Typing.plain(plain);
     }
     if (name === LOOK_UP) {
@@ -2057,6 +2064,9 @@ export class Typing {
       Typing.askAgain();
       if (!held) {
         return true;
+      }
+      if (reply.commit.length > 0) {
+        Typing.wentIn(reply.commit);
       }
       if (reply.handedBack) {
         Typing.plain(plain, deletes === 0 && reply.commit.length === 0 ? read : undefined);
@@ -2442,6 +2452,7 @@ export class Typing {
   static voiceBegan(hooks: VoiceHooks): void {
     hooks.field = Typing.fieldIdentity();
     Typing.voiceTalk = hooks;
+    Typing.talk++;
     Typing.voiceSelected = false;
     Typing.voiceReturn = Typing.enterKeyType;
     Typing.voiceApart = false;
@@ -2459,7 +2470,7 @@ export class Typing {
       const owns = Typing.voiceOwns();
       Typing.voicePreview(client, '');
       if (types && owns) {
-        Typing.text(text, '', false);
+        Typing.text(text, '', false, false, Typing.talk);
       }
     }
     Typing.voiceTalk = undefined;
@@ -2612,7 +2623,7 @@ export class Typing {
   // what the field takes nothing of, the talk itself offers
   private static saidText(text: string): Wrote {
     Typing.aside = undefined;
-    const wrote = Typing.text(text, '', false);
+    const wrote = Typing.text(text, '', false, false, Typing.talk);
     return wrote === 'none' && !Typing.turnedAway(text) ? 'all' : wrote;
   }
 
@@ -2999,6 +3010,11 @@ export class Typing {
     client.sendExtendAction(action).then(() => done?.()).catch((e: Object) => hilog.warn(DOMAIN, TAG, 'edit: %{public}s', messageOf(e)));
     if (name === 'paste') {
       Typing.askPasted(client);
+      Typing.pastedText().then((text: string | undefined) => {
+        if (text !== undefined && Typing.client === client) {
+          Typing.wentIn(text);
+        }
+      }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'pasted: %{public}s', e.message));
     }
   }
 
@@ -3418,9 +3434,29 @@ export class Typing {
       });
       Typing.quoteFell(open && !Typing.editing.quoteOpen());
     } else {
-      Typing.typeText(client, name === 'space' ? ' ' : name);
+      const text = name === 'space' ? ' ' : name;
+      if (Typing.typeText(client, text) !== 'none') {
+        Typing.wentIn(text);
+      }
     }
   }
+
+  // told to 重复上屏; [hidden]: a clip shown as dots
+  private static wentIn(text: string, hidden: boolean = false, talk?: number): void {
+    Typing.last.told(text, talk, hidden || Typing.passwordField || Typing.ownField());
+  }
+
+  /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. English's word is the field's: it ends there. */
+  static repeatCommit(): void {
+    const text = Typing.last.repeat(Typing.passwordField, Typing.composing() && !Typing.wordInField());
+    if (text === null) {
+      return;
+    }
+    text === '' ? Typing.tell('还没有可以重复的内容') : Typing.text(text);
+  }
+
+  /** What the paste just made puts in, once read: the system's own tells nothing. */
+  static pastedText: () => Promise<string | undefined> = async () => undefined;
 
   // the number board's key: as it is, but in 快速输入 the keyword's, and with a word half typed the engine says
   // whether a digit picks, as on Android
@@ -3486,8 +3522,8 @@ export class Typing {
 
   // typed as it is: a symbol picked on the panel, a clip, the number board's marks;
   // [replacing]: the last press's of a run on one nine key, taken back; [paired] false for a paste, no bracket closed
-  // nor stepped over (照原样上屏)
-  static text(text: string, replacing: string = '', paired: boolean = true): Wrote {
+  // nor stepped over (照原样上屏); [hidden]: a clip shown as dots; [talk]: the voice talk that said it
+  static text(text: string, replacing: string = '', paired: boolean = true, hidden: boolean = false, talk?: number): Wrote {
     const client = Typing.client;
     if (client === undefined) {
       return 'none';
@@ -3504,6 +3540,9 @@ export class Typing {
       written = Typing.write(client, () => Typing.editing.replace(text, replacing, read.before, read.cursor), true);
     } else {
       written = Typing.typeText(client, text, paired);
+    }
+    if (written !== 'none') {
+      Typing.wentIn(text, hidden, talk);
     }
     // what the engine last put in is no longer before the cursor: English's next mark would take this for its space
     if (engine !== undefined) {

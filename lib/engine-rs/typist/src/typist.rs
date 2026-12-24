@@ -189,6 +189,12 @@ pub enum Key {
     Char(char),
     /// A digit as a keypad's: while typing it picks that candidate, else it is the digit; never a nine keys' letter key.
     Keypad(char),
+    /// One of the two chosen by a swipe or a long press: Chinese types it as it is, what is typed going in first
+    /// ([`KeyStates::PICKED`]).
+    Picked {
+        c: char,
+        keypad: bool,
+    },
     Space,
     Backspace,
     Enter,
@@ -206,12 +212,20 @@ pub enum Key {
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
     /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it);
+    /// `picked:` before a character or a keypad's digit a swipe or a long press chose;
     /// 展开候选's bar's `filter:stroke:<h s p n z>`, `filter:tone:<1-4>`, `filter:singles:<on off>`, `filter:clear`; the
     /// candidate bar's 形 `filter:aux`.
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
             return Some(Key::Char(c));
+        }
+        if let Some(picked) = name.strip_prefix("picked:") {
+            return match Key::named(picked) {
+                Some(Key::Char(c)) => Some(Key::Picked { c, keypad: false }),
+                Some(Key::Keypad(c)) => Some(Key::Picked { c, keypad: true }),
+                _ => None,
+            };
         }
         if let Some(digit) = name.strip_prefix("keypad:") {
             let mut chars = digit.chars();
@@ -240,8 +254,8 @@ impl Key {
 impl Key {
     fn sym(self) -> i32 {
         match self {
-            Key::Char(c) => KeySyms::from_unicode(c as i32),
-            Key::Keypad(c) => KeySyms::KP_0 + c.to_digit(10).map_or(0, |d| d as i32),
+            Key::Char(c) | Key::Picked { c, keypad: false } => KeySyms::from_unicode(c as i32),
+            Key::Keypad(c) | Key::Picked { c, .. } => KeySyms::KP_0 + c.to_digit(10).map_or(0, |d| d as i32),
             Key::Space => KeySyms::SPACE,
             Key::Backspace => KeySyms::BACKSPACE,
             Key::Enter => KeySyms::RETURN,
@@ -961,6 +975,11 @@ impl Typist {
     /// [key] through the host; [learning] false in fields that must not be learned from (passwords).
     pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
+        if matches!(key, Key::Picked { .. }) {
+            let states = KeyStates::VIRTUAL | KeyStates::PICKED;
+            let sent = self.host.send_key(self.time(), key.sym(), states, false, true, 0, None);
+            return self.did([sent]);
+        }
         self.press(key.sym(), None)
     }
 

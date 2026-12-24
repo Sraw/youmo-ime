@@ -26,6 +26,7 @@ mod text;
 mod asides;
 mod english_words;
 mod fixture;
+mod fuzzy_even;
 mod glides;
 mod imports;
 mod ink;

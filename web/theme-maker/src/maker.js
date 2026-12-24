@@ -1191,7 +1191,7 @@
     'toolbar-expand': '展开工具栏', 'toolbar-collapse': '收起工具栏', more: '更多', 'full-width': '全角', 'full-width-off': '半角', punctuation: '中文标点', 'punctuation-off': '英文标点',
     floating: '悬浮键盘', 'floating-dock': '放回底部', 'floating-resize': '悬浮改大小', 'one-handed': '单手键盘', 'one-handed-exit': '退出单手', 'habits-off': '暂停学习', 'clear-recent': '忘掉刚打的',
     theme: '主题', 'input-method-settings': '输入法设置', 'keyboard-settings': '键盘设置', 'app-settings': 'App 设置', handwriting: '手写', 'word-hint': '单词提示', 'word-hint-off': '单词提示关',
-    'number-row': '数字行', 'cursor-left': '光标左移', 'cursor-right': '光标右移', 'key-sound': '按键音', 'key-sound-off': '按键音关', vibration: '振动', 'vibration-off': '振动关',
+    'number-row': '数字行', 'cursor-left': '光标左移', 'cursor-right': '光标右移', 'cursor-up': '光标上移', 'cursor-down': '光标下移', 'repeat-commit': '重复上屏', 'key-sound': '按键音', 'key-sound-off': '按键音关', vibration: '振动', 'vibration-off': '振动关',
     'candidates-expand': '展开候选', 'candidates-collapse': '收起候选', 'candidates-prev': '上一页候选', 'candidates-next': '下一页候选', 'predictions-close': '关掉联想',
     'touch-keyboard': '屏幕键盘', prediction: '联想', 'prediction-off': '联想关', 'clipboard-search': '搜剪贴板',
     symbols: '符号', chaizi: '拆字', 'candidate-reading': '候选词注音', toolbar: '工具栏', 'filter-kind': '笔画/声调筛选', singles: '只列单字', 'tone-1': '一声', 'tone-2': '二声', 'tone-3': '三声', 'tone-4': '四声',

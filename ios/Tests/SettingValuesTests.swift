@@ -26,6 +26,16 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(engineOptions(stored: SettingValues.stored(engine: true, in: settings)), ["Prediction": "False"])
     }
 
+    // @Uat("ST-582")
+    func testFuzzyEvenIsShownWhileAPairIsOn() {
+        func row(_ stored: [String: SettingValue]) -> SettingRow? { settingRows(stored: stored, facts: [])["FuzzyEven"] }
+        XCTAssertEqual(row([:])?.value, .bool(on: false))
+        XCTAssertEqual(row(["FuzzyEven": .bool(on: true)])?.shown, false)
+        let ticked = row(["FuzzyEven": .bool(on: true), "Fuzzy/IN_ING": .bool(on: true)])
+        XCTAssertEqual(ticked?.shown, true)
+        XCTAssertEqual(ticked?.value, .bool(on: true))
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look
@@ -49,9 +59,23 @@ final class SettingValuesTests: XCTestCase {
                 XCTAssertLessThan(Int(now?.index ?? 99), names.count, item.id)
                 XCTAssertEqual(levelPicked(row: item.id, index: UInt32(names.count)), [], "\(item.id): a name past its levels")
                 XCTAssertFalse(levelPicked(row: item.id, index: UInt32(names.count - 1)).isEmpty, "\(item.id): fewer levels than names")
-            case .link: break
+            // rows of several settings, by rules of their own (sizes_door, style_door)
+            case .link, .bottom, .style: break
             }
         }
+    }
+
+    /// 自己调's slider dragged: what it would store is drawn, nothing stored yet.
+    // @Uat("ST-402")
+    func testABottomMarginTriedIsWhatItsWritesSay() {
+        let style = SizeStyle(settings), below = [34.0, 21.0]
+        let writes = bottomOwned(theme: nil, set: style.sizes, below: below, turned: false, to: 90)
+        let tried = style.trying(writes)
+        XCTAssertEqual(bottomShown(theme: nil, set: tried.sizes, below: below).from, [90, 21])
+        XCTAssertNil(settings.object(forKey: "keyboard_bottom_padding"))
+        for w in writes { if let v = w.value { SettingValues.put(w.key, v, in: settings) } }
+        XCTAssertEqual(SizeStyle(settings), tried)
+        XCTAssertEqual(style.trying(nil), style)
     }
 
     /// 工具栏占满编码行: off, and never greyed: whichever its height, the row is in the keyboard.

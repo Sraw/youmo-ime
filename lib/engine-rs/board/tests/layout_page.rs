@@ -53,8 +53,11 @@ fn an_import_is_asked_about_then_used_where_ticked() {
     assert_eq!(p.card(&p.entries[0]).used, "");
     let Ask::Many { title, slots } = p.ask("azerty", true) else { panic!("not asked") };
     assert_eq!(title, "现在就用在");
-    let asked: Vec<&str> = slots.iter().map(|s| s.0).collect();
-    assert!(asked.starts_with(&[im::PINYIN, im::SHUANGPIN, im::ENGLISH]) && slots.iter().all(|s| !s.2));
+    let asked: Vec<&str> = slots.iter().map(|s| s.id).collect();
+    assert!(
+        asked.starts_with(&[im::PINYIN, im::SHUANGPIN, im::ENGLISH])
+            && slots.iter().all(|s| !s.on && s.refused.is_empty())
+    );
     put(&mut set, p.ticked("azerty", &asked, &[im::PINYIN, im::ENGLISH], true));
     assert_eq!((set["pinyin_keyboard"].as_str(), set["pinyin_keyboard_layout"].as_str()), ("Custom", "azerty"));
     assert!(!set.contains_key("shuangpin_keyboard"));
@@ -238,6 +241,30 @@ fn a_zhuyin_layout_is_pinyins_and_typed_in_zhuyin() {
     }
 }
 
+// @Uat("KB-495")
+#[test]
+fn a_layout_without_semicolon_and_star_lists_the_tables_greyed_with_why() {
+    const WITH_TABLES: Here = Here { has: |_, k| k == ImKeyboard::Full, ..HERE };
+    let whole = example("azerty");
+    let cut = |t: &str, id: &str| {
+        let from = t.find(&format!("<key id=\"{id}\"")).unwrap();
+        let open = from + t[from..].find('>').unwrap() + 1;
+        let to = if t[..open].ends_with("/>") { open } else { from + t[from..].find("</key>").unwrap() + 6 };
+        format!("{}{}", &t[..from], &t[to..])
+    };
+    let table = |text: &str| {
+        let set = Settings::new();
+        let p = Page::new(vec![entry("azerty", text)], set, "XIAOHE", "0.7.2", &WITH_TABLES);
+        let Ask::Many { slots, .. } = p.ask("azerty", false) else { panic!("not asked") };
+        let rows: Vec<_> = slots.iter().filter(|s| s.name.contains("码表")).map(|s| (s.on, s.refused)).collect();
+        assert_eq!(1, rows.len(), "{:?}", slots.iter().map(|s| s.name).collect::<Vec<_>>());
+        rows[0]
+    };
+    assert_eq!((false, ""), table(&whole));
+    let (on, why) = table(&cut(&cut(&whole, "semicolon"), "star"));
+    assert!(!on && why.contains("码表不能用"), "{why}");
+}
+
 // @Uat("SP-110")
 #[test]
 fn a_layout_of_its_own_groups_is_shuangpins_where_every_key_of_the_scheme_is_on_it() {
@@ -418,7 +445,7 @@ fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
         let page = |set: &Settings| Page::new(vec![entry(id, &text)], set.clone(), "XIAOHE", "0.8.1", &ALL);
         let choice = entry(id, &text).choice.unwrap();
         let Ask::Many { slots, .. } = page(&Settings::new()).ask(id, true) else { panic!("{id} not asked") };
-        let slots: Vec<&str> = slots.iter().map(|s| s.0).collect();
+        let slots: Vec<&str> = slots.iter().map(|s| s.id).collect();
         assert_eq!(slots, im_keyboards::usable_by(&choice, "XIAOHE"), "{id}");
         for slot in slots {
             let mut set = Settings::new();

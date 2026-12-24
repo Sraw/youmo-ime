@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
@@ -134,7 +135,7 @@ class GroupedKeyboardUatTest {
 
     @Test
     @Uat("PY-88")
-    fun aSwipeUpTypesTheCornerAndWhileTypingPicksThatCandidate() {
+    fun aSwipeUpIsSentAsPicked() {
         keys14().start()
         h.swipe(group("QW"), 0f, -group("QW").height * 1.3f)
         h.swipe(group("BN"), 0f, -group("BN").height * 1.3f)
@@ -144,8 +145,10 @@ class GroupedKeyboardUatTest {
         assertTrue(idle[1], "key=@," in idle[1])
         typing(InputMethodCatalog.PINYIN, "ni", "bu")
         h.swipe(group("ER"), 0f, -group("ER").height * 1.3f)
-        // the keypad's 2: the engine takes it as the second candidate
+        // the engine puts the first candidate in, then the 2
         assertTrue(sent().toString(), keypad(2) in sent().last() && sent().size == 3)
+        val picked = sent().map { call -> Regex("states=(\\d+)").find(call)!!.groupValues[1].toInt() and KeyState.Picked.state.toInt() != 0 }
+        assertEquals(sent().toString(), listOf(true, true, true), picked)
     }
 
     @Test

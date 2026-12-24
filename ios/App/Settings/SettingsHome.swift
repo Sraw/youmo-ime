@@ -55,6 +55,10 @@ struct SettingItem: Identifiable {
         case level([String])
         /// A page of its own.
         case link(() -> AnyView)
+        /// 键盘底部边距, with 自己调's sliders.
+        case bottom
+        /// 键盘样式 of the screen's way up stored under this key.
+        case style(key: String)
     }
 
     let id: String
@@ -146,6 +150,7 @@ enum SettingTexts {
                 ("Fuzzy/UAN_UANG", "uan ↔ uang"), ("Fuzzy/C_CH", "c ↔ ch"), ("Fuzzy/F_H", "f ↔ h"), ("Fuzzy/L_N", "l ↔ n"),
                 ("Fuzzy/L_R", "l ↔ r"), ("Fuzzy/S_SH", "s ↔ sh"), ("Fuzzy/Z_ZH", "z ↔ zh"),
             ])),
+            SettingItem(id: "FuzzyEven", title: "模糊音和精确的一起排", summary: "模糊读出的字词不再排在后面"),
         ]
         if EngineFiles.has("chaizi") {
             pinyin.insert(SettingItem(id: "Chaizi", title: "拆字",
@@ -170,6 +175,12 @@ enum EngineFiles {
 struct SettingsPage: View {
     let title: String
     let sections: [SettingSection]
+    /// The keyboard drawn over the page as its settings leave it.
+    var preview = false
+    @Environment(\.colorScheme) private var scheme
+    @State private var source: ThemeSource?
+    // 自己调's sliders while they are dragged
+    @State private var tried: [LevelWrite]?
     @State private var rows = SettingsPage.read()
     @State private var picks = 0
     // 辅助码's schemes the text pack has no table for: shown, not taken
@@ -180,7 +191,30 @@ struct SettingsPage: View {
         settingRows(stored: SettingValues.stored(), facts: [])
     }
 
+    private var sizeStyle: SizeStyle { SizeStyle(Shared.settings) }
+
+    private var theme: SceneTheme? { source.map(SizePreview.theme) }
+
+    private func readSource() {
+        if preview { source = ThemeSource.shown(systemDark: scheme == .dark, packs: ThemeDrawing.packs) }
+    }
+
     var body: some View {
+        VStack(spacing: 0) {
+            if preview {
+                let _ = picks
+                SizePreview(source: source, style: sizeStyle.trying(tried))
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemGroupedBackground))
+            }
+            form
+        }
+        .onAppear(perform: readSource)
+        .changed(scheme) { _ in readSource() }
+    }
+
+    private var form: some View {
         Form {
             ForEach(sections) { s in
                 Section {
@@ -210,8 +244,10 @@ struct SettingsPage: View {
         item.id != "aux_code_import" || rows["AuxCode"]?.value == .text(text: "Imported")
     }
 
-    private func pick(_ row: String, _ index: Int) {
-        for w in levelPicked(row: row, index: UInt32(index)) {
+    private func pick(_ row: String, _ index: Int) { put(levelPicked(row: row, index: UInt32(index))) }
+
+    private func put(_ writes: [LevelWrite]) {
+        for w in writes {
             if let v = w.value { SettingValues.put(w.key, v) } else { Shared.settings?.removeObject(forKey: w.key) }
         }
         rows = Self.read()
@@ -242,6 +278,9 @@ struct SettingsPage: View {
     private func row(_ item: SettingItem) -> some View {
         if case .flags(let none, let flags) = item.look {
             flagRows(item, none, flags)
+        } else if case .bottom = item.look {
+            // its sliders have ids of their own
+            valueRow(item)
         } else {
             // a row's id would be each flag's too
             valueRow(item).accessibilityIdentifier("setting-\(item.id)")
@@ -271,6 +310,12 @@ struct SettingsPage: View {
         case .flags: EmptyView()
         case .link(let page):
             NavigationLink { page() } label: { label }
+        case .bottom:
+            let _ = picks
+            BottomPaddingRows(title: item.title, theme: theme, style: sizeStyle, put: put) { tried = $0 }
+        case .style(let key):
+            let _ = picks
+            KeyboardStyleRow(title: item.title, key: key, put: put)
         case .level(let names):
             // shown as the level nearest what is stored, which stays till one is picked; read anew at each pick
             let _ = picks

@@ -27,11 +27,9 @@ final class SchemeModel: ObservableObject {
     @Published var exported: URL?
     /// What to do once the sheet now closing is gone: a sheet or an alert asked for before that may not come up.
     var later: (() -> Void)?
+    private(set) var reading = false
     /// 我的双拼方案 there now, over the app's first page.
     @Published fileprivate var pages = 0
-
-    /// Whether [url] is a scheme, by its name; others are the text pack's import's.
-    static func takes(_ url: URL) -> Bool { url.pathExtension.lowercased() == "youmosp" }
 
     func refresh() {
         let dir = Schemes.dir
@@ -40,11 +38,13 @@ final class SchemeModel: ObservableObject {
 
     /// [given]: from onOpenURL; the system's copy is then removed once read.
     func open(_ url: URL, given: Bool = false) {
+        reading = true
         // a provider's file may have to come down first
         DispatchQueue.global(qos: .userInitiated).async {
             let read = Result { try LayoutModel.read(url) }
-            if given, PackImport.isSystemCopy(url, home: URL(fileURLWithPath: NSHomeDirectory())) { try? FileManager.default.removeItem(at: url) }
+            if given { OpenedFiles.removeCopy(url) }
             DispatchQueue.main.async {
+                self.reading = false
                 switch read {
                 case .success(let bytes): self.look(bytes, file: url.lastPathComponent, outside: given)
                 case .failure(let e): self.message = e.localizedDescription

@@ -3948,6 +3948,37 @@ def st311(d):
     return f"通用输入四节都在，性能档位写着本机：{tier}；按偏到键中间也纠跟着简拼开关"
 
 
+@case("ST-582", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的设置页")
+def st582(d):
+    def even():
+        return d._node("settings-engine/FuzzyEven")
+
+    def tick():
+        d._scroll_to("settings-fuzzy-IN_ING")
+        d._tap_node("settings-fuzzy-IN_ING")
+        time.sleep(0.8)
+        # the row after the pairs
+        d._scroll_to("settings-fuzzy-Z_ZH")
+    d._back_home()
+    d._open_settings("fuzzy")
+    d._scroll_to("settings-fuzzy")
+    d._tap_node("settings-fuzzy")
+    d._scroll_to("settings-fuzzy-Z_ZH")
+    check(even() is None, "一项都没勾就有「模糊音和精确的一起排」")
+    tick()
+    d._scroll_to("settings-engine/FuzzyEven")
+    check(even().get("checked") == "false", "「模糊音和精确的一起排」默认不是关的")
+    d._tap_node("settings-engine/FuzzyEven")
+    time.sleep(0.8)
+    tick()
+    check(even() is None, "取消勾选后「模糊音和精确的一起排」还在")
+    tick()
+    d._scroll_to("settings-engine/FuzzyEven")
+    check(even().get("checked") == "true", "再勾上时「模糊音和精确的一起排」没有记住")
+    d.back_to_field()
+    return "勾了模糊音才有，默认关，取消再勾上还记得"
+
+
 @case("ST-312", mutates=True, platforms="harmony", needs="harmony:鸿蒙的大小与样式页")
 def st312(d):
     def choose(id, name):
@@ -5541,6 +5572,9 @@ def st581(d):
     d._tap_node(f"method-add-{list(adds)[0]}")
     after = methods()
     d.settings_page("methods")
+    unused = _layout_nodes(d.hdc.layout(), "settings-t9-letters")
+    d.settings(pinyin_keyboard="NineKeys", english_keyboard="NineKeys")
+    d.settings_page("methods")
     d._scroll_to("settings-t9-letters")
     # what the section shows, by its place on the screen: a node may be anywhere in the dump
     found, stack = [], [d.hdc.layout()]
@@ -5559,6 +5593,7 @@ def st581(d):
     check(len(adds) == 7 and "五笔" in names[0] and "笔画" in names[-1], f"可添加的是 {names}")
     check(not any("九键" in n for n in names), f"可添加的里有九键：{names}")
     check(after == before + [list(adds)[0]], f"添加后列表 {after}")
+    check(not unused, "没用九键也有九键一栏")
     # the method added has its section next
     check("九键" in texts and "五笔" in texts, f"没看全九键一栏：{texts}")
     section = texts[texts.index("九键") + 1:texts.index("五笔")]

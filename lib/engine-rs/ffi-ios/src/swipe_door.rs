@@ -1,17 +1,18 @@
 //! 按键字符和快捷键 for the app: board's [SwipePage] (Android's `PopupOverridesFragment` without its views), its keys'
 //! long-press lists edited through [PopupEditor], each key's built-in list from the built-in board it is on.
 
+use crate::panics::calm;
 use crate::touch_door::{DONE, TouchBox};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard};
-use youmo_board::key_lists::{ItemMark, KeyLists};
+use youmo_board::key_lists::{ItemMark, KeyLists, can_press};
 use youmo_board::key_resolver::{KeyEdit, KeyResolver};
 use youmo_board::menu_editor::{ListEditing, MenuEditor, MenuKey, Toward};
 use youmo_board::pet_stores::Gesture;
 use youmo_board::popup_editor::PopupEditor;
 use youmo_board::popup_layout::PopupKeysSize;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
-use youmo_board::shortcut::{self, KeyCommand};
+use youmo_board::shortcut::{self, KeyCommand, offers_press, press_keys};
 use youmo_board::shortcut_pages::{self, APP};
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
 use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
@@ -36,13 +37,15 @@ pub struct SwipeSettings {
     pub pet: String,
 }
 
-/// One way of a key: `kind` first (长按首选), text, command (`command` its stored key), or empty.
+/// One way of a key: `kind` first (长按首选), text, command (`command` its stored key), press (`key` the character of the
+/// key tapped), or empty.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SwipeWay {
     pub kind: String,
     pub text: String,
     pub variables: bool,
     pub command: String,
+    pub key: String,
     pub as_text: bool,
     pub label: Option<String>,
 }
@@ -84,7 +87,7 @@ pub struct ScrollRow {
     pub keeps_as_is: bool,
 }
 
-/// An item of an editor: `mark` "v" (使用变量) or "r" (不转中文标点), `command` the stored key of a scroll list's
+/// An item of an editor: `mark` "v" (使用变量), "r" (不转中文标点) or "k" (按键), `command` the stored key of a scroll list's
 /// command.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct ListItem {
@@ -138,6 +141,7 @@ fn way(slot: &SwipeSlot) -> SwipeWay {
         text: String::new(),
         variables: false,
         command: String::new(),
+        key: "a".into(),
         as_text: false,
         label: None,
     };
@@ -147,6 +151,7 @@ fn way(slot: &SwipeSlot) -> SwipeWay {
         SwipeSlot::Text { text, variables, label } => {
             SwipeWay { text: text.clone(), variables: *variables, label: label.clone(), ..blank("text") }
         }
+        SwipeSlot::Press(c) => SwipeWay { key: c.to_string(), ..blank("press") },
         SwipeSlot::Command { command, as_text, label } => {
             SwipeWay { command: command.key().into(), as_text: *as_text, label: label.clone(), ..blank("command") }
         }
@@ -159,6 +164,7 @@ fn slot(w: &SwipeWay) -> SwipeSlot {
     match w.kind.as_str() {
         "first" => SwipeSlot::First,
         "text" if !w.text.trim().is_empty() => SwipeSlot::text(w.text.clone(), w.variables, label),
+        "press" if can_press(&w.key) => w.key.chars().next().map_or(SwipeSlot::Empty, SwipeSlot::Press),
         "command" => match KeyCommand::of_key(&w.command) {
             Some(command) => SwipeSlot::Command { command, as_text: w.as_text, label },
             None => SwipeSlot::Empty,
@@ -341,11 +347,26 @@ pub struct MenuPlaced {
 }
 
 fn mark_of(name: &str) -> Option<ItemMark> {
-    match name {
-        "v" => Some(ItemMark::Variables),
-        "r" => Some(ItemMark::AsIs),
-        _ => None,
-    }
+    ItemMark::ALL.into_iter().find(|m| m.letter().to_string() == name)
+}
+
+/// The characters 按键 may be, in the order offered; none on a key of a keyboard with no letter keys to tap.
+#[uniffi::export]
+pub fn press_offered(slot_key: String) -> Vec<String> {
+    // no tab here is of a layout of the user's
+    if offers_press(&slot_key, false) { press_keys().map(String::from).collect() } else { Vec::new() }
+}
+
+/// 按键's character by its command's name (`press_z`), nil for any other.
+#[uniffi::export]
+pub fn press_of(name: String) -> Option<String> {
+    calm(|| None, || shortcut::press_of(&name).map(Into::into))
+}
+
+/// Whether 按键 taps a key on the keyboard of `form`; else its character is typed as a swipe's is.
+#[uniffi::export]
+pub fn press_taps(form: String) -> bool {
+    calm(|| false, || shortcut::taps(&form))
 }
 
 #[uniffi::export]
@@ -358,7 +379,7 @@ impl ListEditor {
             .map(|t| ListItem {
                 text: t.clone(),
                 first: self.key.is_some() && e.first() == Some(t.as_str()),
-                mark: e.mark(t).map(|m| if m == ItemMark::Variables { "v" } else { "r" }.into()),
+                mark: e.mark(t).map(|m| m.letter().to_string()),
                 command: scroll_list_store::command_in(t).map(String::from),
             })
             .collect()
@@ -920,6 +941,30 @@ mod tests {
         assert!(e.save_key("full/q".into(), text("上"), q.down.clone(), None, None, None));
         let q = &e.tabs()[0].rows[0][0];
         assert_eq!((q.up.clone(), q.left.clone(), q.right.clone()), (text("上"), text("左"), text("右")));
+    }
+
+    #[test]
+    fn a_way_and_an_item_set_to_press_a_key_are_kept() {
+        let e = SwipeEditor::new(fresh(), None);
+        let press = |c: &str| SwipeWay { kind: "press".into(), key: c.into(), ..way(&SwipeSlot::Empty) };
+        let ed = e.key_editor("full/x".into()).expect("x has a long press");
+        assert!(ed.add("z".into(), Some("k".into())));
+        assert!(ed.items().iter().any(|i| i.text == "z" && i.mark.as_deref() == Some("k")));
+        assert!(e.save_key("full/x".into(), press("z"), way(&SwipeSlot::First), None, None, Some(ed)));
+        let x = |e: &SwipeEditor| e.tabs()[0].rows.iter().flatten().find(|k| k.slot_key == "full/x").unwrap().clone();
+        assert_eq!(x(&e).up, press("z"));
+        assert!(e.settings().swipes.contains("full/x.up\tpress_z"), "{:?}", e.settings());
+        assert_eq!(x(&SwipeEditor::new(e.settings(), None)).up, press("z"));
+        assert_eq!(slot(&press("Z")), SwipeSlot::Empty);
+    }
+
+    #[test]
+    fn a_key_is_pressed_where_the_keyboard_has_it() {
+        assert_eq!(press_offered("full/x".into()).len(), 30);
+        assert_eq!(press_offered("fn/space".into()).last().map(String::as_str), Some("/"));
+        assert!(press_offered("t9/2".into()).is_empty() && press_offered("g14/qw".into()).is_empty());
+        assert_eq!((press_taps("luan17".into()), press_taps("zyfull".into())), (true, false));
+        assert_eq!((press_of("press_u002a".into()).as_deref(), press_of("copy".into())), (Some("*"), None));
     }
 
     #[test]

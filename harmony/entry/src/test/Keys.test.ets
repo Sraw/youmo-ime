@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { KeyTap } from 'libyoumo_ohos.so';
-import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
+import { acts, cellSaid, clockOf, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
 
@@ -103,15 +103,6 @@ export default function keysTest() {
       expect(acts('send', 'layout:Symbol') && acts('swipe-up', '1') && acts('double-tap', 'caps:lock')).assertTrue();
       expect(acts('send', 'shortcut:paste') || acts('long-press', 'a') || acts('swipe-up', 'lang')).assertFalse();
       expect(listShown(new Array<string>(4000).fill('a')).length).assertEqual(64);
-    });
-
-    it('a_tables_extra_key_is_one_the_face_has_nowhere_else', 0, () => {
-      expect(extraKey('*', ['*', '@'], false)).assertUndefined();
-      expect(extraKey('*', ['*', '@'], true)).assertEqual('star');
-      expect(extraKey('/;,.', ['*'], false)).assertEqual('semicolon');
-      expect(extraKey('', [], true)).assertUndefined();
-      expect(typedBy('code:U+F0104')?.key?.codePointAt(0)).assertEqual(0xF0104);
-      expect(typedBy('code:U+F0104')?.plain).assertEqual('');
     });
 
     it('a_clock_is_the_local_time_in_digits', 0, () => {

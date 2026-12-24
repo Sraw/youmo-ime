@@ -9,6 +9,7 @@ use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::offers_door::*;
 use crate::pet_door::*;
+use crate::swipe_door::{press_of, press_taps};
 use crate::touch_door::*;
 use std::cell::Cell;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -58,6 +59,7 @@ const UNCAUGHT: [(&str, &[&str]); 6] = [
             "SceneMeasurer::new",
             "SceneTheme::new",
             "SentenceShift::new",
+            "LastCommit::new",
             "StickyPad::new",
             "ThemeGuard::keyboard",
             "Themes::keyboard",
@@ -432,7 +434,10 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
                 assert!(!types_as_is("_".into(), "engine-pinyin".into(), String::new(), false, String::new()));
             }),
         ),
-        ("table_extra", Box::new(|| assert!(table_extra(";".into(), Vec::new(), true).is_none()))),
+        ("press_of", Box::new(|| assert!(press_of("press_z".into()).is_none()))),
+        ("press_taps", Box::new(|| assert!(!press_taps("full".into())))),
+        ("picked_as_is", Box::new(|| assert!(!picked_as_is("3".into())))),
+        ("table_extra", Box::new(|| assert!(table_extra(";".into(), String::new()).is_none()))),
         ("field_capitals", Box::new(|| assert!(field_capitals(false, Capitals::All) == Capitals::Never))),
         ("caps_wanted", Box::new(|| assert!(!caps_wanted(Capitals::All, String::new())))),
         ("SentenceShift::next", Box::new(move || assert_eq!(shift.next("lock".into(), false), "lock"))),

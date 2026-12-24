@@ -81,6 +81,13 @@
 
 ## 外观
 
+### ST-582 [P1] 模糊音和精确的一起排：在哪、什么时候有
+- **前提**：B0-设置，**模糊音** 一项都没勾。
+- **操作**：打开 **通用输入**，看 **模糊音** 下面；勾上 in ↔ ing 再看；打开 **模糊音和精确的一起排**；取消勾选 in ↔ ing 再看，再勾上。
+- **预期**：没勾时没有 **模糊音和精确的一起排**；勾了就出现在 **模糊音** 下面，默认关。取消勾选又没有了；再勾上时还是开着的。
+- **JVM**：`SettingsUatTest.fuzzyRankedWithTheExactIsThereWhileAPairIsOn`；默认值和哪些平台有见 Rust `settings` 的 schema；设备上不跑。
+- **iOS**：`SettingValuesTests.testFuzzyEvenIsShownWhileAPairIsOn`。**鸿蒙**：脚本在模拟器上跑。
+
 ### ST-353 [P1] 只从没有下滑命令的键起笔、打字时不触发编辑类滑动：在哪、默认、备份
 - **前提**：B0-设置。
 - **操作**：打开 **通用输入**，看 **在键上划** 下面；改成 **笔画/声调筛选** 再看；改成 **滑行输入** 再看。打开 **按键**，看 **长按和滑动** 那一组。把 **只从没有下滑命令的键起笔** 打开、**打字时不触发编辑类滑动** 关掉，**筛选灵敏度** 设成「低」，备份；恢复默认后再从备份恢复，回去看三项。
@@ -207,7 +214,7 @@
 ### ST-402 [P1] 底部边距：自己调
 - **前提**：B0-设置，**大小与样式**；系统导航栏在。
 - **操作**：**键盘底部边距** 选"自己调"：先不动滑块看两个数；竖屏拖到 80，看预览，点取消；再进来拖到 80，点确定；回测试页看，横过来看，再转回来；键盘开着时在系统设置里换导航方式（三键、手势），回来看；单手、分体、悬浮各看一次；再进"自己调"点 **默认**。
-- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；一条都没拖就点确定，横竖键盘都不动；确定后竖屏的键离屏幕底边 80 dp，没拖过的横屏还在原处；横着打开这个对话框能上下滚、两条滑块都够得着；平板和展开的折叠屏上写着竖着、横着都用「横屏」那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。
+- **预期**：列表是 跟随主题 / 贴底 / 自己调，下面一行写着最下一排不好按时选它。滑块从现在的位置开始（三键时竖屏约 48）；拖动时预览跟着动；取消后什么都没变；一条都没拖就点确定，横竖键盘都不动；确定后竖屏的键离屏幕底边 80 dp，没拖过的横屏还在原处；横着打开这个对话框能上下滚、两条滑块都够得着；平板和展开的折叠屏上写着竖着、横着都用「横屏」那条；换导航方式后距离不变；键下面是键盘自己的背景或主题图，没有按钮；悬浮时不受影响。默认回到跟随主题。鸿蒙、iPhone：没有 贴底，没有确认框，两条滑块在这一行下面，拖的时候上方的预览跟着动，松手才存；键不会低过系统自己那一行。
 - **JVM**：`BottomPaddingPreferenceTest.theSlidersStartAtTodaysPlaceAndWriteOnlyOnOk`、`nothingMovedNothingMoves`、`theWayUpWhoseSliderWasNotMovedStaysWhereItIs`、`turnedTheLandscapeSliderStartsWhereTheKeysAre`、`onAWideScreenTheDialogSaysWhichSliderActs`、`theDialogScrollsAndEachSliderSaysWhichItIsAndWhere`；`KeyboardAreaTest.theSlidersStartWhereTheKeysAre`、`onAWideScreenEachSliderStartsAtItsOwnNumber`、`theSliderOfTheOtherWayUpStartsOverTheBarSeenThere`、`aDraggedSliderShowsInThePreviewAndIsNotKept`；`ImeRoomViewTest.fromTheEdgeTheKeysStayWhereTheyAreWhateverTheBar`（全键盘、单手，导航栏 48、24、0 dp）；`ThemePrefsTest.theBottomPaddingIsFlushOrTheUsersOwnDistance`；board `keyboard_sizes`。
 
 ### ST-403 [P1] 底部边距：以前选的无、少、多
@@ -275,7 +282,7 @@
 ### ST-140 [P1] 大小与样式：竖屏键盘样式、横屏键盘样式
 - **前提**：B0-设置，手机竖拿。
 - **操作**：打开 **外观 → 大小与样式**，看样式那几项；两项都选"普通"看 **分体时其他面板**；**横屏键盘样式** 先选"分体"再选"悬浮"，再看；看上面的主题预览。
-- **预期**：有 **竖屏键盘样式**、**横屏键盘样式** 两项（各是普通、分体、悬浮、单手四选一），没有原来的分体键盘、单手模式、悬浮键盘三项。没设过时横屏那项显示这台手机横过来实际用的（屏宽 ≥ 600 dp 是分体），只打开页面不会把它存成固定的样式。两项都普通时"分体时其他面板"是灰的；横屏悬浮、拖回底部是分体时可用。主题预览按这块屏的样式画：分体时分体，悬浮时整块、不缩。
+- **预期**：有 **竖屏键盘样式**、**横屏键盘样式** 两项（各是普通、分体、悬浮、单手四选一），没有原来的分体键盘、单手模式、悬浮键盘三项。没设过时横屏那项显示这台手机横过来实际用的（屏宽 ≥ 600 dp 是分体），只打开页面不会把它存成固定的样式。两项都普通时"分体时其他面板"是灰的；横屏悬浮、拖回底部是分体时可用。主题预览按这块屏的样式画：分体时分体，悬浮时整块、不缩。鸿蒙的两项在 **外观** 页 **分体和悬浮** 一段；iPhone 的在 **大小与样式** 的 **单手** 一段，只有普通、单手，从安卓带来的分体、悬浮算普通、不改掉。
 - **JVM**：`KeyboardStyleSettingsUatTest.theTwoStylesInPlaceOfTheThree`（两项在、三项不在；都普通时分体时其他面板不可用，横屏分体上的悬浮可用，只写横屏两项）、`KeyboardStyleSettingsUatTest.notSetShowsTheTurnedScreensOwn`（没设过时横屏显示分体、竖屏普通，打开页面不存任何样式，选了照存）、`KeyboardStyleSettingsUatTest.aStyleChangedFromTheKeyboardShowsAtOnce`（页面开着时键盘上切悬浮，横屏那项马上显示悬浮）；预览分体见 LS-10；设备上不跑。
 
 ## 按键
@@ -1972,7 +1979,8 @@
 - **前提**：B0-设置（debug 包）。往「下载」推：这一版的文字包（`.youmopack`）、它的一份不带扩展名的副本 `youmo-text-noext`、`uat/fixtures/userwords.txt`、一个写了几行字的 `notes.md`；在 **备份与恢复** 点 **备份全部**，存到「下载」。推完的每个文件让 MediaStore 收进去：`adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/<文件名>`（B、E 查不到 id 时重启模拟器再查）。
 - **操作**：A：在文件管理器（模拟器上是「文件」，三星是「我的文件」）里点 `.youmopack`，选 **幽默输入法** 打开，点 **确定**。B：同一个文件用不带名字的 MediaStore 地址、`application/octet-stream` 类型打开：`adb shell content query --uri content://media/external/file --projection _id --where "_display_name=\'youmo-text-noext\'"` 查出 id，`adb shell am start -a android.intent.action.VIEW -d content://media/external/file/<id> -t application/octet-stream --grant-read-uri-permission -p <包名>`，点 **确定**。C：在文件管理器里点刚才备份的 `.youmobackup`，选幽默输入法打开，看确认框后点 **取消**。D：在文件管理器里点 `userwords.txt`，选幽默输入法打开，看完点取消。E：照 B 的命令查出 `notes.md` 的 id，用同样的 `am start`（`application/octet-stream`）打开。
 - **预期**：A、B：都弹「您想导入这个资源包吗？」，确定后打开 **资源包** 页，那一行显示正在导入和进度，结束后结果框说「…vN 已经导入过，没有变化」（或「已导入 vN」）。C：打开 **备份与恢复** 页，弹出和「从备份恢复」选了它一样的确认框。D：照旧问「您想导入这个词库吗？」。E：提示「不是能导入的文件」，什么都不问。设备上不做、只在 JVM 上断言的：地址里没有名字、内容也不是资源包或备份的同样提示「不是能导入的文件」；第一个条目不对的 `.youmopack`、`.youmobackup` 按名字交给资源包、备份的导入，由它说哪里不对；上次恢复还没做完时打开备份，只打开 **备份与恢复** 页，不重启。
-- **JVM**：`OpenedFileTest.aFileIsToldByItsFirstEntryThenItsName`（:lib:ime-core，先看第一个条目、再看名字）、`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`。
+- **Rust**：`a_file_is_told_by_its_first_entry_then_its_name`、`a_dictionary_is_told_by_its_name_alone`（`youmo-backup` 的 `opened_file`，三个平台共用：先看第一个条目、再看名字）。
+- **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`。
 - **设备**：模拟器上手工跑（A、C、D 要点文件管理器，B、E 照上面的命令）。
 
 ### ST-390 [P2] 主题制作网页：空格上显示输入法名、自己写的字、图标或不显示
@@ -2301,14 +2309,15 @@
 - **前提**：B0-设置（debug 包）。网页主题制作器存的一个 `.theme`（4.0）、它的一份不带扩展名的副本、0.5 导出的一个旧 `.theme`，都在「下载」里，照 ST-372 让 MediaStore 收进去。
 - **操作**：A：在文件管理器里点 4.0 的 `.theme`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。B：照 ST-372 的 B 用不带名字的 MediaStore 地址、`application/octet-stream` 打开没有扩展名的副本。C：点旧的 `.theme`，点 **取消**；再来一次，点 **导入**。D：强行停止应用后做一遍 A；再在 **剪贴板与表情** 页开着时回文件管理器做一遍 A。E：导入后进别的设置页再返回，转一下屏。
 - **预期**：A、B：打开 **外观** 的 **主题** 页，弹出和「导入主题文件」一样的确认框（预览、名字、作者、版本、许可）；取消什么都不留，导入后列表里有它，正在用的主题不变。C：先问「您想导入这个主题吗？」，取消不留，导入后在列表里。D：应用没开着、停在别的页都一样。E：不再问。
-- **JVM**：`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`（哪些地址和类型会列出应用，哪些不列）、`OpenedLooksUatTest.aThemePackIsShownAndComesInOnlyByTheUsersTap`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`、`OpenedLooksUatTest.aLayoutStartsTheAppAndOneOpensOverAnotherPage`。
+- **Rust**：`a_theme_by_its_first_entry_a_layout_by_its_root_then_by_their_names`（`youmo-backup` 的 `opened_file`）。
+- **JVM**：`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`（哪些地址和类型会列出应用，哪些不列）、`OpenedLooksUatTest.aThemePackIsShownAndComesInOnlyByTheUsersTap`、`OpenedLooksUatTest.anOlderThemeIsAskedAboutTooWhereAnotherAppOpensIt`、`OpenedLooksUatTest.aLayoutStartsTheAppAndOneOpensOverAnotherPage`。
 - **设备**：手工，安卓 10 和 17 各一遍；再从 Chrome 的下载、QQ、微信里点一遍，看列不列出幽默输入法。
 
 ### ST-536 [P1] 在别的应用里点布局文件，用幽默输入法打开：到布局页先问
 - **前提**：同 ST-535；`web/theme-maker/examples/layouts/azerty.layout` 和它不带扩展名的副本。
 - **操作**：点 `.layout`，选 **幽默输入法**，看确认框点 **取消**；再点一次，点 **导入**。没有扩展名的照 ST-535 的 B 打开。
 - **预期**：打开 **外观** 的 **布局** 页，弹出「导入布局文件」一样的确认框（预览、能用在哪、要注意的地方）；取消什么都不留，导入后在列表里，照旧问要不要现在就用。
-- **JVM**：`OpenedLooksUatTest.aLayoutIsAskedAboutOnItsTab`、`OpenedFileTest.aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames`、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`。
+- **JVM**：`OpenedLooksUatTest.aLayoutIsAskedAboutOnItsTab`（内容怎么认见 ST-535 的 Rust 用例）、`DictionaryIntentFilterTest.aThemeOrLayoutIsOfferedTheAppHoweverItIsSent`。
 - **设备**：手工，同 ST-535；Chrome 从网页布局编辑器下载的，看存下来的名字还是不是 `.layout`。
 
 ### ST-537 [P1] 打开的文件不对、打不开、连着打开两个
@@ -2329,8 +2338,8 @@
 
 ### ST-581 [P0] 鸿蒙：输入法页新装时两个，可添加的七个、五笔在最前，没有九键；九键一栏没有长按入口
 - **前提**：鸿蒙，B0。
-- **操作**：**设置 → 输入法 → 输入法**，看列表；点添加，看可添加的；点第一个；回 **输入法**，看「九键」一栏；打开 **按键 → 按键字符和快捷键** 的九键页，点 5。
-- **预期**：列表里是拼音、英文；可添加的有七个，五笔在最前、笔画在最后，没有九键拼音；点了以后列表最下面多了五笔；「九键」一栏里只有连按选字母、九键英文打法、按键字母，没有改长按的入口；**按键字符和快捷键** 的九键页里点 5，弹窗里能改长按。
+- **操作**：**设置 → 输入法 → 输入法**，看列表；点添加，看可添加的；点第一个；拼音和英文的键盘都换成九键，回 **输入法**，看「九键」一栏；打开 **按键 → 按键字符和快捷键** 的九键页，点 5。
+- **预期**：列表里是拼音、英文；可添加的有七个，五笔在最前、笔画在最后，没有九键拼音；点了以后列表最下面多了五笔；都没用九键时没有「九键」一栏，用了以后那一栏里只有连按选字母、九键英文打法、按键字母，没有改长按的入口；**按键字符和快捷键** 的九键页里点 5，弹窗里能改长按。
 
 ### ST-560 [P1] 主题制作、布局制作网页：最上面「做主题」「做键盘」两个标签，换过去再回来接着做
 - **前提**：手机浏览器（竖着、横着）和电脑浏览器各做一次；两边都没有旧草稿（有就在询问里点 **丢弃草稿**）。

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
@@ -37,11 +38,11 @@ class NineKeysHostUatTest {
 
     @Test
     @Uat("T9-22", "T9-23")
-    fun aSwipedDigitPicksItsCandidate() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
+    fun aSwipedDigitGoesInAfterTheFirst() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
         pinyinNine("64")
-        val second = candidates[1]
-        keypad("2")
-        expectText(second)
+        val first = candidates.first()
+        key(KeySyms.KP_0 + 2, HostKeyStates.VIRTUAL or HostKeyStates.PICKED)
+        expectText(first + "2")
         expectPreedit("")
     }
 

@@ -33,7 +33,7 @@ struct LayoutsView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             if case let .success(url) = result { model.open(url) }
         }
-        .modifier(LayoutQuestions())
+        .modifier(LayoutQuestions(outside: false))
     }
 
     private func section(_ title: String, _ panel: String) -> some View {
@@ -132,40 +132,47 @@ private struct LayoutPreview: UIViewRepresentable {
     }
 }
 
-/// An import's questions, 用在…, the deletion's, and what was done.
-private struct LayoutQuestions: ViewModifier {
+/// What is asked and said of a layout (an import's questions, 用在…, the deletion's, what was done): on 布局, or [outside] on the first page, where another app's file comes to.
+struct LayoutQuestions: ViewModifier {
+    let outside: Bool
     @ObservedObject private var model = LayoutModel.shared
 
     func body(content: Content) -> some View {
         content
-            .alert(model.opened?.said.title ?? "", isPresented: Binding(get: { model.opened != nil }, set: { _ in })) {
-                Button("导入") { model.save() }
+            .alert(model.opened?.said.title ?? "", isPresented: Binding(get: { model.opened != nil && here }, set: { _ in }),
+                   presenting: model.opened) { o in
+                Button("导入") { model.save(o) }
                 Button("取消", role: .cancel) { model.opened = nil }
-            } message: { Text(model.opened?.said.said ?? "") }
-            .alert("布局", isPresented: Binding(get: { yesOrNo != nil }, set: { _ in }), presenting: yesOrNo) { a in
+            } message: { Text($0.said.said) }
+            .alert("布局", isPresented: Binding(get: { yesOrNo != nil && here }, set: { _ in }), presenting: yesOrNo) { a in
                 Button("用") {
                     model.asking = nil
                     if a.ask.one { model.ticked(a, Set(a.ask.slots.map(\.id))) } else { model.usePanel(a.ask.panel, a.id) }
                 }
                 Button("先不用", role: .cancel) { model.asking = nil }
             } message: { Text($0.ask.title) }
-            .sheet(isPresented: Binding(get: { model.asking != nil && yesOrNo == nil }, set: { if !$0 { model.asking = nil } })) {
+            .sheet(isPresented: Binding(get: { model.asking != nil && yesOrNo == nil && here }, set: { if !$0 { model.asking = nil } })) {
                 if let a = model.asking { LayoutUses(asking: a) }
             }
-            .alert("删除布局", isPresented: Binding(get: { model.deleting != nil }, set: { _ in })) {
+            .alert("删除布局", isPresented: Binding(get: { model.deleting != nil && here }, set: { _ in })) {
                 Button("删除", role: .destructive) {
                     if let d = model.deleting { model.delete(d.id) }
                     model.deleting = nil
                 }
                 Button("取消", role: .cancel) { model.deleting = nil }
             } message: { Text(model.deleting?.said ?? "") }
-            .alert(model.message?.title ?? "", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            .alert(model.message?.title ?? "", isPresented: Binding(get: { model.message != nil && here }, set: { if !$0 { model.message = nil } })) {
                 Button("好") {}
             } message: { Text(model.message?.said ?? "") }
-            .sheet(isPresented: Binding(get: { model.exported != nil }, set: { if !$0 { model.exported = nil } })) {
+            .sheet(isPresented: Binding(get: { model.exported != nil && here }, set: { if !$0 { model.exported = nil } })) {
                 if let url = model.exported { ShareSheet(url: url) }
             }
+            .onAppear { model.pages += outside ? 0 : 1 }
+            .onDisappear { model.pages -= outside ? 0 : 1 }
     }
+
+    // both are there while the page is over the first one: the page alone asks then
+    private var here: Bool { outside == (model.pages == 0) }
 
     private var yesOrNo: LayoutModel.Asking? { model.asking.flatMap { $0.ask.one || !$0.ask.panel.isEmpty ? $0 : nil } }
 }
@@ -183,7 +190,11 @@ private struct LayoutUses: View {
     var body: some View {
         Pages {
             List(asking.ask.slots, id: \.id) { s in
-                Toggle(s.name, isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } }))
+                Toggle(isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } })) {
+                    Text(s.name)
+                    if !s.refused.isEmpty { Text(s.refused).font(.footnote).foregroundStyle(.secondary) }
+                }
+                    .disabled(!s.refused.isEmpty)
                     .accessibilityIdentifier("layout-slot-\(s.id)")
             }
             .navigationTitle(asking.ask.title)

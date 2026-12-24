@@ -23,6 +23,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.widget.EditText
 import android.widget.ListPopupWindow
@@ -227,7 +229,7 @@ class KeyboardHarness(
                 val read = when {
                     nothingBeforeGiven || !open -> null
                     // Termux sends what it is given on and holds none of it
-                    terminal -> ""
+                    terminal || textNeverTold -> ""
                     else -> super.getTextBeforeCursor(n, flags).also { beforeReads += n }
                 }
                 ShadowSystemClock.advanceBy(Duration.ofMillis(answersAfterMs))
@@ -240,7 +242,10 @@ class KeyboardHarness(
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.getSurroundingText(beforeLength, afterLength, flags)
 
             override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
-                if (nothingAfterGiven || !open) null else super.getTextAfterCursor(n, flags)
+                if (nothingAfterGiven || !open) null else if (textNeverTold) "" else super.getTextAfterCursor(n, flags)
+
+            override fun getExtractedText(request: ExtractedTextRequest?, flags: Int): ExtractedText? =
+                if (textNeverTold) null else super.getExtractedText(request, flags)
 
             override fun takeSnapshot(): android.view.inputmethod.TextSnapshot? =
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.takeSnapshot()
@@ -453,6 +458,9 @@ class KeyboardHarness(
 
     /** getTextBeforeCursor, getSurroundingText and takeSnapshot give null: the testbed's `null_before` field. */
     var nothingBeforeGiven = false
+
+    /** The editor answers "" whatever it holds and gives no text whole, as a plain BaseInputConnection does. */
+    var textNeverTold = false
 
     val beforeReads = mutableListOf<Int>()
 

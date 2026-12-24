@@ -605,6 +605,7 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
             all.dedup();
             s.fuzzy = all;
         }
+        "fuzzyeven" => s.fuzzy_even = on(arg),
         "typos" => s.typos = on(arg),
         "prediction" => s.prediction = on(arg),
         "spacepicks" => s.space_picks_prediction = on(arg),

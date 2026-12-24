@@ -71,6 +71,9 @@ mod float_door;
 pub mod fx;
 #[cfg(target_env = "ohos")]
 mod fx_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod guide_door;
 pub mod hard_keys;
 #[cfg(target_env = "ohos")]
 mod hardware_door;
@@ -83,6 +86,8 @@ mod kept_door;
 mod key_resolving;
 #[cfg(target_env = "ohos")]
 mod key_resolving_door;
+#[cfg(target_env = "ohos")]
+mod last_commit_door;
 #[cfg(any(target_env = "ohos", test))]
 mod layout_page;
 #[cfg(target_env = "ohos")]
@@ -92,6 +97,8 @@ pub mod layouts;
 mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
+#[cfg(target_env = "ohos")]
+mod opened_file_door;
 pub mod packs;
 #[cfg(test)]
 mod pairs_tests;
@@ -107,6 +114,9 @@ pub mod replay_doors;
 pub mod scene;
 #[cfg(target_env = "ohos")]
 mod scheme_door;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod search_door;
 pub use youmo_kept::{clips, files as kept, phrases};
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod double_space_door;

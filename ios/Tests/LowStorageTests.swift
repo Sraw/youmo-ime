@@ -153,7 +153,7 @@ final class LowStorageTests: XCTestCase {
         m.open(file)
         let asked = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in m.opened != nil || m.message != nil }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [asked], timeout: 20), .completed)
-        if m.opened != nil { m.place() }
+        if let o = m.opened { m.place(o) }
         let done = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in !m.reading && m.message != nil }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [done], timeout: 20), .completed, "\(m.message ?? "no message")")
         XCTAssertTrue(m.message?.contains("空间不够") == true, m.message ?? "")

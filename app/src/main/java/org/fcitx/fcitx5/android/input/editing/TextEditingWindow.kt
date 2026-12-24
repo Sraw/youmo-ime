@@ -50,7 +50,14 @@ class TextEditingWindow : InputWindow.ExtendedInputWindow<TextEditingWindow>(),
     private var userSelection = false
 
     private fun sendDirectionKey(keyEventCode: Int) {
-        service.sendCombinationKeyEvents(keyEventCode, shift = hasSelection || userSelection)
+        val selecting = hasSelection || userSelection
+        when (keyEventCode.takeUnless { selecting }) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> service.moveCharacter(right = false)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> service.moveCharacter(right = true)
+            KeyEvent.KEYCODE_DPAD_UP -> service.moveLine(up = true)
+            KeyEvent.KEYCODE_DPAD_DOWN -> service.moveLine(up = false)
+            else -> service.sendCombinationKeyEvents(keyEventCode, shift = selecting)
+        }
     }
 
     private fun sendFieldEdgeKey(keyEventCode: Int) = service.sendCombinationKeyEvents(

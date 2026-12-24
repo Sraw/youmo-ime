@@ -11,7 +11,7 @@ refused 0 newer +0	my-qwerty	26 键	letters	qwerty		false	true	1-2		0 newer
 refused 28 scene +0	my-qwerty	26 键	letters	qwerty		true	false	1-2		
 ok my-qwerty 26 键 null for null:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
 ok my-qwerty 26 键 null for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
-refused 28 scene +0	my-qwerty	26 键	letters	qwerty		true	false	1-2		
+ok my-qwerty 26 键 null for null:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	false	1-2		
 too many 100	my-qwerty	26 键	letters	qwerty		true	true	1-2		
 ok my-qwerty 26 键 null for null:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		
 ok my-qwerty 26 键 null for my-qwerty old 1:  +0 0.6.3	my-qwerty	26 键	letters	qwerty		true	true	1-2		

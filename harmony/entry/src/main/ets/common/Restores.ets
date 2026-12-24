@@ -44,7 +44,9 @@ const FAVORITES_TO_MERGE = 'favorites-to-merge.json';
 export const BACKUP_OUT = 'backup.out';
 export const BACKUP_IN = 'backup.in';
 export const KEPT_ZIP = 'kept.zip';
-const BACKUP_TEMPS: string[] = [BACKUP_OUT, `${BACKUP_OUT}.part`, `${BACKUP_OUT}.words`, BACKUP_IN, KEPT_ZIP];
+export const THEME_IN = 'theme-import.in';
+// how what a page puts beside itself begins: an import's has its own end, as another may begin while it is copied
+const TEMPS: string[] = [BACKUP_OUT, BACKUP_IN, KEPT_ZIP, THEME_IN];
 export const MAX_FILE = 2 * 1024 * 1024 * 1024;
 const RESTORES: BackupKind[] = [BackupKind.Settings, BackupKind.InputMethods, BackupKind.Learning, BackupKind.EnglishBlocked, BackupKind.CustomPhrase,
   BackupKind.CommonWords, BackupKind.RareChars, BackupKind.QuickPhrase, BackupKind.QuickPhraseState, BackupKind.Dictionary, BackupKind.FcitxConfig,
@@ -58,6 +60,20 @@ export interface ReadBackup {
 
 function random(): string {
   return util.generateRandomUUID(true).toLowerCase();
+}
+
+/** Where an import copies the file picked, [name] one of TEMPS. */
+export function importTemp(dir: string, name: string): string {
+  return `${dir}/${name}-${util.generateRandomUUID()}`;
+}
+
+/** What the last process left in [dir]. */
+export function sweepTemps(dir: string): void {
+  try {
+    fs.listFileSync(dir).filter((n: string) => TEMPS.some((t: string) => n.startsWith(t))).forEach((n: string) => fs.unlinkSync(`${dir}/${n}`));
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'temps left: %{public}s', (e as Error).message);
+  }
 }
 
 export class Restores {
@@ -83,15 +99,7 @@ export class Restores {
     if (restores.shared) {
       restores.recover().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'restore: %{public}s', e.message));
     }
-    BACKUP_TEMPS.map((n: string) => `${context.cacheDir}/${n}`).forEach((p: string) => {
-      try {
-        if (fs.accessSync(p)) {
-          fs.unlinkSync(p);
-        }
-      } catch (e) {
-        hilog.warn(DOMAIN, TAG, 'backup left: %{public}s', (e as Error).message);
-      }
-    });
+    sweepTemps(context.cacheDir);
   }
 
   // one at a time, the start's recovery among them, and with the themes' page's changes

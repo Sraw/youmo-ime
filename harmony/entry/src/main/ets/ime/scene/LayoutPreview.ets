@@ -33,7 +33,18 @@ class PreviewItem {
   }
 }
 
+/** What 大小与样式 and 键盘样式 change of the keys; [zoom]: how large they are drawn. */
+export class PreviewLook {
+  compact: boolean = false;
+  split: boolean = false;
+  keyStyle: string | null = null;
+  zoom: number = 1;
+}
+
 class PreviewEnv {
+  compact: boolean;
+  split: boolean;
+  keyStyle: Object | undefined;
   width: number;
   height: number;
   density: number;
@@ -45,7 +56,11 @@ class PreviewEnv {
     'nine': NINE_SIDE.map((t: string) => new PreviewItem(t)), 'number': NUMBER_SIDE.map((t: string) => new PreviewItem(t))
   };
 
-  constructor(width: number, height: number, density: number, dark: boolean, pad: string | undefined, marks: Object | undefined) {
+  constructor(width: number, height: number, density: number, dark: boolean, pad: string | undefined, marks: Object | undefined,
+    look: PreviewLook) {
+    this.compact = look.compact;
+    this.split = look.split;
+    this.keyStyle = look.keyStyle === null ? undefined : JSON.parse(look.keyStyle) as Object;
     this.width = width;
     this.height = height;
     this.density = density;
@@ -64,13 +79,14 @@ export struct LayoutPreview {
   @Param @Require icons: Map<string, IconData>;
   // an imported theme's fonts, icons and pictures
   @Param assets: PaintAssets = new NoAssets();
+  @Param look: PreviewLook = new PreviewLook();
   private readonly ctx: CanvasRenderingContext2D =
     new CanvasRenderingContext2D(new RenderingContextSettings(true), LengthMetricsUnit.PX);
   private ready: boolean = false;
   private w: number = 0;
   private h: number = 0;
 
-  @Monitor('layout', 'theme')
+  @Monitor('layout', 'theme', 'look')
   draw(): void {
     if (!this.ready || this.w <= 0 || this.h <= 0) {
       return;
@@ -80,9 +96,9 @@ export struct LayoutPreview {
     this.ctx.fillRect(0, 0, this.w, this.h);
     try {
       const marks = this.layout.marks({});
-      const density = this.getUIContext().vp2px(1);
+      const density = this.getUIContext().vp2px(1) * this.look.zoom;
       const env = new PreviewEnv(this.w, this.h, density, this.dark, this.family === 'number' ? 'full' : undefined,
-        marks === null ? undefined : JSON.parse(marks) as Object);
+        marks === null ? undefined : JSON.parse(marks) as Object, this.look);
       const scene = buildScene(this.theme, this.layout, JSON.stringify(env), new SceneMeasurer(),
         (t: Lacking) => measured(this.ctx, t, this.assets.family(t.font))).scene;
       if (scene === undefined) {

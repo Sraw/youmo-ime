@@ -193,6 +193,19 @@ fn the_cross_puts_predictions_away_and_keeps_what_came_before() {
     assert!(!pair(Typist::reset), "what a reset forgets");
 }
 
+/// The first of what may come next is not what is typed: a character swiped after a word goes in alone.
+// @Uat("KB-489")
+#[test]
+fn a_picked_character_takes_no_prediction_with_it() {
+    let mut t = Typist::open(&pack("picked-next"), None, ZONE, NOW).unwrap();
+    for name in ["picked:3", "picked:i", "picked:keypad:3"] {
+        typed(&mut t, "hao");
+        assert!(t.pick_nth(0, true).unwrap().predicting);
+        let r = t.key(Key::named(name).unwrap(), true).unwrap();
+        assert_eq!((r.commit, r.predicting), (name[name.len() - 1..].to_string(), false));
+    }
+}
+
 #[test]
 fn where_space_takes_a_prediction_it_is_told_which_and_when() {
     let mut t = Typist::open(&pack("space"), None, ZONE, NOW).unwrap();
@@ -2661,4 +2674,37 @@ fn a_syllable_listed_is_filtered_and_the_pick_is_its_own() {
         assert_eq!(back.preedit, "ni hao ma", "{act:?}");
     }
     assert!(kept_by >= 2, "{kept_by}");
+}
+
+/// The board's own code keys still type; what a swipe or a long press picks never does, but U.
+// @Uat("KB-489", "KB-490")
+#[test]
+fn what_a_swipe_or_a_long_press_picks_is_no_code_of_any_methods() {
+    let mut t = Typist::open(&full_pack("picks", true), None, ZONE, NOW).unwrap();
+    let past = [
+        (im::PINYIN, "ni", "3i'Z*"),
+        (im::SHUANGPIN, "ni", "3i'Z;"),
+        (im::WUBI, "a", "3zAZ"),
+        (im::WUBI_PINYIN, "a", "3z'"),
+        (im::CANGJIE, "c", "3a*"),
+        (im::ERBI, "n", "3a;,."),
+        (im::ZIRANMA, "d", "3a'"),
+        (im::STROKE, "h", "3hs'*"),
+    ];
+    for (method, keys, picks) in past {
+        t.set_method(method, true).unwrap();
+        for c in picks.chars() {
+            typed(&mut t, keys);
+            let first = t.commit_first(true).unwrap().commit;
+            typed(&mut t, keys);
+            let r = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(r.commit.starts_with(&first) && r.commit.len() > first.len(), "{method} {c}: {first} {}", r.commit);
+            assert!(r.preedit.is_empty(), "{method} {c}: {}", r.preedit);
+            let alone = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(!alone.commit.is_empty() && alone.preedit.is_empty(), "{method} {c}, nothing typed");
+            t.reset().unwrap();
+        }
+    }
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    assert!(!t.key(Key::Picked { c: 'U', keypad: false }, true).unwrap().preedit.is_empty(), "拆字");
 }

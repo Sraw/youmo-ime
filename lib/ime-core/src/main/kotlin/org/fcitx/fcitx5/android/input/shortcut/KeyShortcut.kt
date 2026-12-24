@@ -22,6 +22,24 @@ sealed interface KeyShortcut {
         fun typed(now: Calendar, fill: TextVariables.Fill): String = if (variables) clip(fill.at(text, now), MAX_TEXT) else text
     }
 
+    /** 按键: the key of [c] tapped, so it goes on with what is typed; stored as [key], a command to a version without it. */
+    data class Press(val c: Char) : KeyShortcut {
+        init {
+            require(c in KEYS)
+        }
+
+        val key: String get() = PRESS + if (c in 'a'..'z') "$c" else "u%04x".format(c.code)
+
+        companion object {
+            /** In the order offered; shortcut.rs's `press_keys`. */
+            val KEYS: List<Char> = ('a'..'z') + listOf(';', '\'', '*', '/')
+
+            private const val PRESS = "press_"
+
+            fun of(key: String): Press? = if (key.startsWith(PRESS)) KEYS.map(::Press).firstOrNull { it.key == key } else null
+        }
+    }
+
     /** A character key's swipe taken as a tap, a function key's as before. */
     data object None : KeyShortcut
 
@@ -45,6 +63,15 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     Redo("redo", Group.Edit),
     Clear("clear", Group.Edit),
     Restore("restore", Group.Edit),
+
+    /** 重复上屏: what last went into a field, again ([org.fcitx.fcitx5.android.engine.rs.RustLastCommit]). */
+    RepeatCommit("repeat_commit", Group.Edit),
+
+    /** One character or line, as the toolbar's 左移 and 右移: a terminal gets the arrow key. */
+    CursorLeft("cursor_left", Group.Cursor),
+    CursorRight("cursor_right", Group.Cursor),
+    CursorUp("cursor_up", Group.Cursor),
+    CursorDown("cursor_down", Group.Cursor),
     FieldStart("field_start", Group.Cursor),
     FieldEnd("field_end", Group.Cursor),
 

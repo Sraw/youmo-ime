@@ -8,7 +8,6 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Size
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
@@ -322,7 +321,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             clipboardUi.suggestionView.apply {
                 setOnClickListener {
                     shownEntry?.let {
-                        if (!service.pasteText(it.text)) return@setOnClickListener
+                        if (!service.pasteText(it.text, it.sensitive)) return@setOnClickListener
                         if (clipboardMoveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(it.id)) }
                     }
                     dropClip()
@@ -566,8 +565,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
         ToolbarButton.WordHint -> { _ -> panelActions.toggleWordHint() }
         ToolbarButton.NumberRow -> { _ -> askNumberRow(true) }
-        ToolbarButton.CursorLeft -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) }
-        ToolbarButton.CursorRight -> { _ -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        ToolbarButton.CursorLeft -> { _ -> service.moveCharacter(right = false) }
+        ToolbarButton.CursorRight -> { _ -> service.moveCharacter(right = true) }
         ToolbarButton.KeySound, ToolbarButton.Vibration -> { _ ->
             panelActions.toggleFeedback(sound = button == ToolbarButton.KeySound)
             showToggles()

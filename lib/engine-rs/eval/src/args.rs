@@ -98,6 +98,12 @@ impl Options {
         if self.get("fuzzy").is_some_and(|f| fuzzy_pairs(f).is_none()) {
             return usage(format!("no fuzzy pair: {}", self.get("fuzzy").unwrap_or_default()));
         }
+        if self.has("fuzzy-cost") {
+            self.of("fuzzy-cost", |v: &f32| v.is_finite() && *v <= 0.0)?;
+            if !self.has("fuzzy") {
+                return usage("--fuzzy-cost with --fuzzy".into());
+            }
+        }
         self.on("neighbours", false)?;
         self.on("typos", true)?;
         needs("typos", matches!(family, Family::Pinyin | Family::NoLatin | Family::Shuangpin))?;

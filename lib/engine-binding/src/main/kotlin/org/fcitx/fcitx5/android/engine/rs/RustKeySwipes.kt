@@ -112,6 +112,7 @@ class RustKeySwipes<F : SwipeFirst>(
         is KeyShortcut.Command -> port.commandLabel(shortcut.command)
         // the clock read only for variables: this runs each Move
         is KeyShortcut.Text -> if (shortcut.variables) filled(shortcut) else shortcut.text
+        is KeyShortcut.Press -> "${shortcut.c}"
         KeyShortcut.None -> ""
     }
 
@@ -139,6 +140,7 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun read(slot: String?): KeyShortcut = when (slot?.firstOrNull()) {
         null -> KeyShortcut.None
         'c' -> KeyCommand.ofKey(slot.substring(1))?.let(KeyShortcut::Command) ?: KeyShortcut.None
+        'p' -> KeyShortcut.Press(slot[1])
         else -> KeyShortcut.Text(slot.substring(1), variables = slot[0] == 'v')
     }
 

@@ -76,7 +76,7 @@ extension SettingTexts {
                             look: .level([followTheme, "紧凑", "矮", "标准", "高", "很高"])),
                 SettingItem(id: "keyboard_side_padding_level", title: "键盘两侧边距", look: .level([followTheme, "无", "窄", "宽"])),
                 // no 贴底: no navigation bar's room under an iOS keyboard to give back
-                SettingItem(id: "keyboard_bottom_padding_level", title: "键盘底部边距", look: .level([followTheme, "无", "少", "多"])),
+                SettingItem(id: "keyboard_bottom_padding_level", title: "键盘底部边距", look: .bottom),
                 // nothing is drawn above an iOS keyboard, nor typed into the field meanwhile: the row is thin or a little less so
                 SettingItem(id: "code_row_style", title: "编码行", summary: "候选栏上沿那一行拼音有多高",
                             look: .plain(names: [("Floating", "矮一点"), ("Embedded", "高一点")])),
@@ -87,6 +87,11 @@ extension SettingTexts {
                     ("Eight", "8 个"),
                 ])),
                 SettingItem(id: "candidate_first_block", title: "首选加底色", summary: "打字时，按空格会上屏的那个候选垫一块浅底色"),
+            ]),
+            // an iOS keyboard does not float, and its letters do not split yet
+            SettingSection(title: "单手", items: [
+                SettingItem(id: "keyboard_style_portrait_list", title: "竖屏键盘样式", look: .style(key: "keyboard_style_portrait")),
+                SettingItem(id: "keyboard_style_landscape_list", title: "横屏键盘样式", look: .style(key: "keyboard_style_landscape")),
             ]),
             SettingSection(title: "按键样式", items: [
                 SettingItem(id: "key_border_choice", title: "按键边框",

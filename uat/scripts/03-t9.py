@@ -674,6 +674,7 @@ def t985(d):
 @case("T9-96", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的按键字母页")
 def t9_96(d):
     from uat import _layout_text, _layout_texts, _middle
+    d.settings(pinyin_keyboard="NineKeys")
     d.app_page("t9-letters")
     time.sleep(1)
     d._tap_node("nine-key-7")
