@@ -1946,6 +1946,57 @@ fn a_field_that_shows_no_text_learns_no_pair_with_what_was_written() {
     assert_eq!((unseen, reset), (paired - 1, paired - 1), "the second pick's record has no word before it");
 }
 
+// how often vex is in what English learned of vex, [between], the
+fn vex_learned(name: &str, between: &dyn Fn(&mut Typist)) -> usize {
+    let dir = scratch(name);
+    let mut t = Typist::open(&full_pack(name, false), Some(&dir), ZONE, NOW).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    for word in ["vex", "the"] {
+        typed(&mut t, word);
+        assert_eq!(t.key(Key::Space, true).unwrap().commit, format!("{word} "));
+        if word == "vex" {
+            between(&mut t);
+        }
+    }
+    t.close(5000).unwrap();
+    let log = std::fs::read(dir.join("learn.log")).unwrap();
+    log.windows(3).filter(|w| w == b"vex").count()
+}
+
+#[test]
+fn english_words_typed_one_after_another_are_learned_so_where_the_app_shows_no_text() {
+    type Between<'a> = &'a dyn Fn(&mut Typist);
+    let unseen = |t: &mut Typist| t.unseen_field("vex ", true).unwrap();
+    let left = |t: &mut Typist, key: Key| assert!(t.key(key, true).unwrap().handed_back);
+    let rows: [(&str, bool, Between); 9] = [
+        ("shown", true, &|_| {}),
+        ("unseen", true, &unseen),
+        ("unseen-letter-taken-back", true, &|t| {
+            unseen(t);
+            typed(t, "a");
+            assert!(!t.key(Key::Backspace, true).unwrap().handed_back);
+        }),
+        ("read", false, &|t| t.read_before("vex ").unwrap()),
+        ("unseen-empty", false, &|t| {
+            unseen(t);
+            t.field("", false, true).unwrap();
+        }),
+        ("unseen-return", false, &|t| {
+            unseen(t);
+            left(t, Key::Enter);
+        }),
+        ("unseen-backspace", false, &|t| {
+            unseen(t);
+            left(t, Key::Backspace);
+        }),
+        ("empty", false, &|t| t.field("", false, true).unwrap()),
+        ("reset", false, &|t| drop(t.reset().unwrap())),
+    ];
+    let alone = vex_learned("english-alone", &|t| drop(t.reset().unwrap()));
+    let got: Vec<_> = rows.iter().map(|(name, _, between)| (*name, vex_learned(name, between) - alone)).collect();
+    assert_eq!(got, rows.map(|(name, pairs, _)| (name, usize::from(pairs))));
+}
+
 #[test]
 fn candidate_readings_come_one_per_character_while_asked_for() {
     let mut t = Typist::open(&pack("readings-asked"), None, ZONE, NOW).unwrap();

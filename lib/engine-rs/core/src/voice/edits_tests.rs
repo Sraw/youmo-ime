@@ -127,6 +127,7 @@ impl Follow {
             before: u(before),
             cleared,
             cleared_to: 0,
+            typed: false,
             host: true,
             started: false,
             after: Some(u(after)),

@@ -400,6 +400,9 @@ pub struct Context {
     pub cleared: bool,
     /// The start of [before] that stood there when the field cleared: scored with, nothing learned after it.
     pub cleared_to: usize,
+    /// Of a field told as [cleared] only because it shows no text: [before] is what the user typed there, which may stand
+    /// yet, so English learns the next word after it.
+    pub typed: bool,
     pub host: bool,
     pub started: bool,
     pub after: Option<Text>,
@@ -419,6 +422,7 @@ impl Context {
             before,
             cleared: false,
             cleared_to: 0,
+            typed: false,
             host: false,
             started: false,
             after: None,
