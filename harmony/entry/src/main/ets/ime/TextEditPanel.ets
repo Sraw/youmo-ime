@@ -1,7 +1,8 @@
 // 文本编辑 over the keys, as Android's TextEditingWindow: arrows that select while 选择 is on or text is selected, the field's
 // start and end, 全选, 剪切, 复制, 粘贴 and ⌫.
 import { inputMethodEngine } from '@kit.IMEKit';
-import { css } from './scene/ScenePainter';
+import { BAR_ICON, BarIcon, CANDIDATES, CandidateState, cornersOf } from './CandidateBar';
+import { css, IconData } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback } from './KeyFeedback';
 
@@ -87,6 +88,9 @@ function act(key: string): void {
 @ComponentV2
 export struct TextEditPanel {
   @Param colors: Record<string, number> = {};
+  // the theme's own ⌫, the others being signs of direction and words
+  @Param icon: IconData | undefined = undefined;
+  @Local bar: CandidateState = CANDIDATES;
   @Local s: EditingState = EDITING;
   @Local shown: Shown = Typing.shown;
   private held: number = -1;
@@ -118,15 +122,24 @@ export struct TextEditPanel {
   }
 
   @Builder
+  own(key: string, alt: boolean) {
+    if (key === 'backspace' && this.icon !== undefined) {
+      BarIcon({ icon: this.icon, color: this.color(alt ? 'altKeyText' : 'keyText'), side: BAR_ICON }).hitTestBehavior(HitTestMode.None)
+    }
+  }
+
+  @Builder
   button(key: string, alt: boolean) {
-    Text(LABELS.get(key))
+    Text(key === 'backspace' && this.icon !== undefined ? '' : LABELS.get(key))
       .fontSize(key.length > 5 || ['cut', 'copy', 'paste', 'select'].includes(key) ? 16 : 22)
       .fontColor(this.lit(key, this.s.turns) ? this.color('accentKeyText') : this.color(alt ? 'altKeyText' : 'keyText'))
       .textAlign(TextAlign.Center)
       .width('100%')
       .height('100%')
-      .borderRadius(6)
-      .backgroundColor(this.lit(key, this.s.turns) ? this.color('accentKey') : this.color(alt ? 'altKey' : 'key'))
+      .borderRadius(cornersOf(this.bar.shell?.editingRadius, 6))
+      .backgroundColor(this.lit(key, this.s.turns) ? this.color('accentKey') :
+        this.bar.shell?.editingFill !== undefined ? css(this.bar.shell.editingFill) : this.color(alt ? 'altKey' : 'key'))
+      .overlay(this.own(key, alt), { align: Alignment.Center })
       .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
       .id(`edit-${key}`)
       .onTouch((e: TouchEvent) => {

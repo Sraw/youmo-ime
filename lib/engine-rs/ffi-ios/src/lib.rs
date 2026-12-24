@@ -32,6 +32,7 @@ mod kept_door;
 mod key_lists_door;
 mod last_commit_door;
 mod layouts_door;
+mod looks_door;
 mod menu_door;
 mod methods_door;
 mod nine_letters_door;
@@ -83,6 +84,8 @@ pub struct KeyReply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, as [code_syllables].
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -118,6 +121,7 @@ impl From<Reply> for KeyReply {
             preedit_cursor: r.preedit_cursor,
             code_syllables: r.code_syllables,
             syllable_listed: r.syllable_listed,
+            corrected: r.corrected,
             candidates: r.candidates,
             predicting: r.predicting,
             has_previous_page: r.has_previous_page,

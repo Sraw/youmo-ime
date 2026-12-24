@@ -202,6 +202,8 @@ export class Shown {
   // the syllables of preedit a tap lists (each one's first and last place), and which is listed, -1 for none
   @Trace codeSyllables: number[] = [];
   @Trace syllableListed: number = -1;
+  // the pieces of preedit read other than as typed, each one's first and last place
+  @Trace corrected: number[] = [];
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
@@ -845,6 +847,17 @@ export class Typing {
       Typing.asideTold = true;
       Typing.say(KEPT_ASIDE, 0, RESTORE_UNREAD_MS);
     }
+  }
+
+  /** Whether what is learned reaches the disk: for ⋯'s line. Before the first unlock nothing is kept, and nothing is wrong. */
+  static learningSaved(): boolean {
+    let saved = true;
+    if (Typing.engine !== undefined && Typing.keeps()) {
+      Typing.edit(() => {
+        saved = Typing.engine?.learningSaved() ?? true;
+      });
+    }
+    return saved;
   }
 
   // what is said now goes first, and it waits. Before the first unlock nothing is kept, and nothing is wrong
@@ -2127,6 +2140,7 @@ export class Typing {
     Typing.shown.codeCursor = reply === undefined || reply.preeditCursor >= reply.preedit.length ? -1 : reply.preeditCursor;
     Typing.shown.codeSyllables = reply === undefined ? [] : reply.codeSyllables;
     Typing.shown.syllableListed = reply === undefined ? -1 : reply.syllableListed;
+    Typing.shown.corrected = reply === undefined ? [] : reply.corrected;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;

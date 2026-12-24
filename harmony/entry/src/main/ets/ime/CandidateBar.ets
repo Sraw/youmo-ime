@@ -1,7 +1,8 @@
 // The bar's candidates, ⌄ and 联想's ×, as Android's CandidateUi: which show, where and how is the board crate's and the
 // theme's (ffi-ohos/src/bar.rs), drawn here.
-import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
-import { PANEL_ROOM } from './PanelRoom';
+import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, keyStyle, SceneBarLook,
+  ScenePickerLook, SceneShellLook, SceneTheme, windowScenes } from 'libyoumo_ohos.so';
+import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
@@ -59,6 +60,11 @@ class Slot {
 @ObservedV2
 export class CandidateState {
   @Trace look: SceneBarLook | undefined = undefined;
+  // what else the theme writes, for the code row, the toolbar and the panels
+  @Trace shell: SceneShellLook | undefined = undefined;
+  // a picker's categories
+  @Trace tabs: ScenePickerLook | undefined = undefined;
+  private scenes: string | undefined = undefined;
   // 候选字号 and 候选词注音
   @Trace text: BarText = { textSp: CANDIDATE_TEXT, reading: 'Off' };
   @Trace readings: ReadingRoom = new ReadingRoom(CANDIDATE_TEXT, 'Off', 0, 1);
@@ -79,6 +85,27 @@ export class CandidateState {
   private told(): void {
     this.face = this.faces.face();
     this.expand = this.faces.expand();
+  }
+
+  /** The theme's looks in the window as it is, whose scenes are returned. */
+  scened(theme: SceneTheme, landscape: boolean): string[] {
+    const scenes = this.scenesNow(landscape);
+    this.scenes = scenes.join();
+    this.shell = theme.shellLook(scenes) ?? undefined;
+    this.tabs = theme.pickerLook(false, scenes) ?? undefined;
+    this.themed((block: boolean) => theme.barLook(scenes, block) ?? undefined);
+    return scenes;
+  }
+
+  /** Turned, made 紧凑 or its 按键边框 set since: the theme's @landscape, @compact and @flat come or go. */
+  scenesMoved(landscape: boolean): boolean {
+    return this.scenesNow(landscape).join() !== this.scenes;
+  }
+
+  private scenesNow(landscape: boolean): string[] {
+    const s = Typing.keySettings().size;
+    return windowScenes(landscape, PANEL_ROOM.compact,
+      keyStyle(s.keyBorder, s.keyHSpacing, s.keyVSpacing, s.keyRadius) ?? undefined);
   }
 
   /** The theme's look, with the first candidate blocked or not. */
@@ -203,6 +230,56 @@ export struct BarIcon {
   }
 }
 
+/** [vp] as a theme writes a part's corners; none written: [own]. */
+export function cornersOf(vp: number[] | undefined, own: number): BorderRadiuses {
+  const at = vp ?? [own, own, own, own];
+  return { topLeft: at[0], topRight: at[1], bottomRight: at[2], bottomLeft: at[3] };
+}
+
+/** Behind a button, where the theme gives it a ground or a press: over its cell with corners, else a circle in it. */
+@ComponentV2
+export struct ToolGround {
+  @Param on: boolean = false;
+  @Param down: boolean = false;
+  @Param wide: number = 0;
+  @Local bar: CandidateState = CANDIDATES;
+  @Local room: PanelRoom = PANEL_ROOM;
+
+  private fill(): number {
+    const fill = (this.on ? this.bar.shell?.toolOnFill : this.bar.shell?.toolFill) ?? 0;
+    return this.down ? pressedOver(this.bar.shell?.toolPressed, fill) : fill;
+  }
+
+  // the toolbar over the empty code row too is taller than its buttons are drawn
+  private high(): number {
+    return this.room.bar / this.room.density;
+  }
+
+  build() {
+    if (this.fill() !== 0) {
+      Row()
+        .width(this.bar.shell?.toolRadius === undefined ? Math.min(this.wide, this.high()) : this.wide)
+        .height(this.bar.shell?.toolRadius === undefined ? Math.min(this.wide, this.high()) : this.high())
+        .borderRadius(cornersOf(this.bar.shell?.toolRadius, this.wide))
+        .backgroundColor(css(this.fill()))
+        .hitTestBehavior(HitTestMode.None)
+    }
+  }
+}
+
+/** A pressed part's colour: [overlay], where the theme writes one, over its [fill]. */
+export function pressedOver(overlay: number | undefined, fill: number): number {
+  const top = overlay ?? 0;
+  const a = ((top >>> 24) & 0xFF) / 255;
+  const under = ((fill >>> 24) & 0xFF) / 255 * (1 - a);
+  const all = a + under;
+  if (all === 0) {
+    return 0;
+  }
+  const mixed = [16, 8, 0].map((s: number) => Math.round((((top >>> s) & 0xFF) * a + ((fill >>> s) & 0xFF) * under) / all) * 2 ** s);
+  return Math.round(all * 255) * 2 ** 24 + mixed[0] + mixed[1] + mixed[2];
+}
+
 /** A candidate as the theme draws it, in the bar or the expanded page. */
 @ComponentV2
 export struct CandidateCell {
@@ -231,9 +308,7 @@ export struct CandidateCell {
         .width('100%')
         .height('100%')
         .backgroundColor(css(this.down ? this.look.pressed : this.look.fill ?? 0))
-        .borderRadius({
-          topLeft: this.look.radius[0], topRight: this.look.radius[1], bottomRight: this.look.radius[2], bottomLeft: this.look.radius[3]
-        })
+        .borderRadius(cornersOf(this.look.radius, 0))
         .margin({ top: this.look.inset[0], right: this.look.inset[1], bottom: this.look.inset[2], left: this.look.inset[3] })
       Row() {
         if (this.word.label.length > 0) {
@@ -317,6 +392,15 @@ export struct CandidateBar {
   @Param held: (index: number, text: string) => void = () => {};
   @Local s: CandidateState = CANDIDATES;
   @Local shown: Shown = Typing.shown;
+  // the button under a finger
+  @Local down: string = '';
+
+  private touched(id: string, e: TouchEvent): void {
+    pressFeel(e);
+    if (e.type !== TouchType.Move) {
+      this.down = e.type === TouchType.Down ? id : '';
+    }
+  }
 
   // Android's swipe on it: the bar's height down, and not taken back
   private swipe(): number {
@@ -356,6 +440,7 @@ export struct CandidateBar {
         }, (slot: Slot) => `${slot.index}`)
         if (this.shown.predicting && this.shown.candidates.length > 0) {
           Stack() {
+            ToolGround({ on: false, down: this.down === 'drop-predictions', wide: this.s.row.button / PANEL_ROOM.density })
             BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0), side: this.side('predictions-close') })
           }
           .width(`${this.s.row.button}px`)
@@ -363,7 +448,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('清除联想')
-          .onTouch(pressFeel)
+          .onTouch((e: TouchEvent) => this.touched('drop-predictions', e))
           .onClick(() => Typing.dropPredictions())
           .id('drop-predictions')
         }
@@ -390,19 +475,21 @@ export struct CandidateBar {
         }
         if (writes(this.shown)) {
           Stack() {
-            BarIcon({ icon: this.icons.get('handwriting'), color: this.accent, side: this.side('handwriting') })
+            ToolGround({ on: true, down: this.down === 'handwriting-on', wide: this.s.row.button / PANEL_ROOM.density })
+            BarIcon({ icon: this.icons.get('handwriting'), color: this.s.shell === undefined ? this.accent : css(this.s.shell.toolOnIcon), side: this.side('handwriting') })
           }
           .width(`${this.s.row.button}px`)
           .height('100%')
           .position({ x: `${this.s.wide - 2 * this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('手写，已开')
-          .onTouch(pressFeel)
+          .onTouch((e: TouchEvent) => this.touched('handwriting-on', e))
           .onClick(() => Typing.flipHandwriting())
           .id('handwriting-on')
         }
         if (this.s.expand !== 'hidden') {
           Stack() {
+            ToolGround({ on: false, down: this.down === 'expand', wide: this.s.row.button / PANEL_ROOM.density })
             BarIcon({
               icon: this.icons.get(this.s.expand === 'closes' ? 'candidates-collapse' : 'candidates-expand'),
               color: css(this.s.look?.icon ?? 0),
@@ -414,7 +501,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.s.expand === 'closes' ? '隐藏候选词列表' : '展开候选词列表')
-          .onTouch(pressFeel)
+          .onTouch((e: TouchEvent) => this.touched('expand', e))
           .onClick(() => this.toggle())
           .gesture(GestureGroup(GestureMode.Exclusive,
             PanGesture({ direction: PanDirection.Down, distance: this.swipe() }).onActionEnd((e: GestureEvent) => {

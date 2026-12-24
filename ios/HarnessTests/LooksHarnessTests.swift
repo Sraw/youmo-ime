@@ -70,15 +70,112 @@ final class LooksHarnessTests: HarnessCase {
     func testTheFirstBlockIsUnderTheFirstCandidate() throws {
         try launch()
         typed("nihao")
-        XCTAssertNil(bar?.block, "pixel fills no first candidate of its own")
+        XCTAssertNil(bar?.theme.bar?.first.fill, "pixel fills no first candidate of its own")
         try launch(options: "candidate_first_block=true")
         typed("nihao")
-        XCTAssertNotNil(bar?.block)
+        XCTAssertNotNil(bar?.theme.bar?.first.fill)
         func filled(_ id: String) -> Bool {
             (view(id)?.layer.sublayers ?? []).contains { ($0 as? CAShapeLayer)?.fillColor != nil }
         }
         XCTAssertTrue(filled("cand-0"), "no block drawn under cand-0")
         XCTAssertFalse(filled("cand-1"), "a block under cand-1")
+    }
+
+    private static let styles = """
+    <style select="candidate" fill="#112233" radius="4dp" padding="0 9dp" gap="6dp" label-style="number"/>
+    <style select="candidate:first" color="#ff0000"/><style select="candidate comment" color="#0000ff"/>
+    <style select="preedit" color="#00ff00" cursor-color="#ff0000"/>
+    <style select="toolbar" fill="#445566"/><style select="editing" fill="#778899" radius="3dp"/>
+    <style select="picker:selected categories" fill="#0a0b0c" color="#fafbfc"/>
+    <style select="side-button" fill="#abcdef"/><style select="@landscape preedit" color="#010203"/>
+    <icon name="backspace" src="own.svg"/><icon name="toolbar-expand" src="own.svg"/><icon name="toolbar-collapse" src="own.svg"/>
+    """
+    private static let svg = """
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#ff0000" d="M2,2h20v20h-20z"/></svg>
+    """
+
+    // the bar on pixel, or on it with [styles]
+    private func dressed(_ styled: Bool) throws -> CandidateBar {
+        if h == nil { try harness() }
+        let dir = h.home.appendingPathComponent("test-themes/dressed", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let pixel = try XCTUnwrap(builtInThemeText(id: "pixel"))
+        try pixel.replacingOccurrences(of: "</theme>", with: Self.styles + "</theme>")
+            .write(to: dir.appendingPathComponent("theme.xml"), atomically: true, encoding: .utf8)
+        try Self.svg.write(to: dir.appendingPathComponent("own.svg"), atomically: true, encoding: .utf8)
+        try launch(options: styled ? "testTheme=dressed" : "")
+        h.controller?.panels.act("one_handed")
+        h.settle()
+        return try XCTUnwrap(bar)
+    }
+
+    private func codeColors(_ bar: CandidateBar, _ s: Typing.Shown) throws -> [UIColor] {
+        bar.show(s)
+        let text = try XCTUnwrap((view("preedit") as? UILabel)?.attributedText)
+        return (0..<text.length).map { text.attribute(.foregroundColor, at: $0, effectiveRange: nil) as? UIColor ?? (view("preedit") as? UILabel)?.textColor ?? .clear }
+    }
+
+    /// What a theme writes for the candidates, the code, the buttons and the panels is drawn; one that writes nothing has
+    /// the first word as the others, and a corrected piece of the code paler all the same.
+    // @Uat("TB-447", "PY-183")
+    func testTheThemesStylesReachTheBarAndThePanels() throws {
+        var typed = Typing.Shown.empty
+        (typed.preedit, typed.code, typed.cursor, typed.corrected) = ("nihoa", "ni|hoa", 2, [2...4])
+        typed.candidates = ["你好", "你"]
+        func face(_ i: Int) throws -> CandidateFace.Look { try XCTUnwrap(view("cand-\(i)") as? CandidateFace).look }
+
+        var bar = try dressed(false)
+        var code = try codeColors(bar, typed)
+        XCTAssertEqual(code[3], code[5])
+        XCTAssertNotEqual(code[0], code[3], "the corrected piece paler")
+        XCTAssertEqual(code[0], code[2], "the cursor in the code's colour")
+        XCTAssertEqual(try codeColors(bar, typed), code)
+        // its first letters: the label's own colour is read off them once shown
+        var first = typed
+        (first.preedit, first.code, first.cursor, first.corrected) = ("zhonguo", "zhonguo", -1, [0...3])
+        let once = try codeColors(bar, first)
+        XCTAssertNotEqual(once[0], once[4])
+        XCTAssertEqual(once[4], code[0])
+        XCTAssertEqual(try codeColors(bar, first), once, "the next key's")
+        let code0 = try XCTUnwrap(view("preedit")), keys = try XCTUnwrap(h.controller?.keys), free = bar.beside.left + bar.beside.right
+        bar.layoutIfNeeded()
+        XCTAssertGreaterThan(free, 0)
+        XCTAssertGreaterThanOrEqual(code0.convert(code0.bounds, to: keys).minX, bar.beside.left, "over the keys, one-handed")
+        XCTAssertLessThanOrEqual(code0.convert(code0.bounds, to: keys).maxX, keys.bounds.width - bar.beside.right)
+        XCTAssertEqual(try face(0), try face(1), "no accent of its own")
+        XCTAssertNil(try face(0).fill)
+        XCTAssertNil(try XCTUnwrap(view("one-handed-exit") as? ToolButton).ground.fill)
+
+        bar = try dressed(true)
+        XCTAssertEqual((view("bar-menu") as? ToolButton)?.ground.fill, 0xff445566)
+        XCTAssertEqual((view("bar-menu") as? UIButton)?.image(for: .normal)?.renderingMode, .alwaysOriginal, "the theme's icon")
+        XCTAssertEqual((view("bar-hide") as? UIButton)?.image(for: .normal)?.renderingMode, .alwaysTemplate, "the app's")
+        XCTAssertEqual((view("one-handed-exit") as? ToolButton)?.ground.fill, 0xffabcdef)
+        code = try codeColors(bar, typed)
+        XCTAssertEqual([0, 2, 3].map { code[$0] }, [0xff00ff00, 0xffff0000, 0xff0000ff].map { UIColor(argb: $0) })
+        XCTAssertEqual(try face(0).color, UIColor(argb: 0xffff0000))
+        XCTAssertNotEqual(try face(1).color, UIColor(argb: 0xffff0000))
+        XCTAssertEqual(try face(1).fill, UIColor(argb: 0xff112233))
+        XCTAssertEqual(try [face(0).label, face(1).label], ["1", "2"])
+        XCTAssertEqual(try face(1).padding, [9, 9])
+
+        h.controller?.panels.act("clipboard")
+        h.settle()
+        let recent = try XCTUnwrap(view("clip-recent") as? UIButton), kept = try XCTUnwrap(view("clip-favorites") as? UIButton)
+        XCTAssertEqual(recent.backgroundColor, UIColor(argb: 0xff0a0b0c))
+        XCTAssertEqual(recent.titleColor(for: .normal), UIColor(argb: 0xfffafbfc))
+        XCTAssertNil(kept.backgroundColor)
+
+        let edit = TextEditPanel(look: PanelLook(colors: [:], theme: bar.theme)) {}
+        edit.frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        edit.layoutIfNeeded()
+        func button(_ v: UIView, _ id: String) -> UIButton? {
+            v.accessibilityIdentifier == id ? v as? UIButton : v.subviews.lazy.compactMap { button($0, id) }.first
+        }
+        let back = try XCTUnwrap(button(edit, "edit-backspace")), copy = try XCTUnwrap(button(edit, "edit-copy"))
+        XCTAssertNotNil(back.image(for: .normal))
+        XCTAssertEqual(copy.backgroundColor, UIColor(argb: 0xff778899))
+        XCTAssertEqual(copy.layer.cornerRadius, 3)
     }
 
     /// Each button's icon as large as the theme has it, in its own middle; ⌄ and the slots stay where they are.

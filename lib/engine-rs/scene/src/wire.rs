@@ -259,6 +259,16 @@ pub fn theme_picker(
     Some(looks.picker(&themed(&read.theme, scenes), side))
 }
 
+/// The bar's and the panels' looks a platform drawing its own takes ([PanelLooks::shell]).
+///
+/// [PanelLooks::shell]: crate::engine::panel_looks::PanelLooks::shell
+pub fn theme_shell(t: &ThemeText, scenes: &crate::theme::selector::Set) -> Option<crate::engine::panel_looks::Shell> {
+    let read = theme_read(t);
+    let read = read.as_ref().as_ref().ok()?;
+    let looks = crate::engine::panel_looks::PanelLooks::new(Cascades::new(read.theme.clone()));
+    Some(looks.shell(&themed(&read.theme, scenes)))
+}
+
 // dark as Kotlin's `theme.isDark`, the variant drawn: a theme with only a light one draws no `@dark` even when asked
 fn themed(theme: &Theme, scenes: &crate::theme::selector::Set) -> crate::theme::selector::Set {
     let mut scenes = scenes.clone();

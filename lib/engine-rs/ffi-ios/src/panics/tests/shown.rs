@@ -8,6 +8,7 @@ use crate::fx_door::*;
 use crate::kept_door::*;
 use crate::last_commit_door::*;
 use crate::layouts_door::*;
+use crate::looks_door::*;
 use crate::menu_door::*;
 use crate::methods_door::*;
 use crate::nine_letters_door::*;
@@ -135,7 +136,12 @@ fn of_the_scene() -> Vec<Door> {
         ("window_scenes", on(&theme, |_| assert!(window_scenes(true, false, None).is_empty()))),
         ("bar_icon_sizes", on(&theme, |t| assert_eq!(bar_icon_sizes(t.clone(), vec![]).all, 100.0))),
         ("bar_icon_side", Box::new(|| assert_eq!(bar_icon_side(24.0, 140.0, 44.0, 44.0), 24))),
-        ("first_block", on(&theme, |t| assert!(first_block(t.clone(), false, true).is_none()))),
+        ("scene_bar_look", on(&theme, |t| assert!(scene_bar_look(t.clone(), vec![], true).is_none()))),
+        (
+            "scene_shell_look",
+            on(&theme, |t| assert_eq!(scene_shell_look(t.clone(), vec![]), SceneShellLook::default())),
+        ),
+        ("scene_picker_look", on(&theme, |t| assert!(scene_picker_look(t.clone(), vec![], false).is_none()))),
         ("theme_sounds", on(&theme, |t| assert!(theme_sounds(t.clone()).is_empty()))),
         ("keyboard_pet", on(&theme, |t| assert!(keyboard_pet(t.clone(), ask()).is_none()))),
         ("checked_sounds", Box::new(|| assert!(checked_sounds(vec![]).is_empty()))),
