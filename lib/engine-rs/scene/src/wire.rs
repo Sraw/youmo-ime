@@ -216,6 +216,14 @@ pub fn theme_colors(t: &ThemeText) -> OMap<String, Argb> {
     }
 }
 
+/// The window's scenes as Android's `SceneWindow.scenes`, for a bar that is one over every window form (no floating,
+/// split or one-handed); [key_style] is `key_style_choice::json`'s. `dark` comes with the theme.
+pub fn window_scenes(landscape: bool, compact: bool, key_style: Option<&str>) -> Vec<String> {
+    let flat = key_style.is_some_and(|k| k.contains(r#""flat":true"#));
+    let on = [(compact, "compact"), (landscape, "landscape"), (flat, "flat")];
+    on.into_iter().filter(|(on, _)| *on).map(|(_, s)| s.to_string()).collect()
+}
+
 /// The bar's own ground (`BarLook.base`): none where the keyboard's shows through, as Android's bar over the board.
 /// [scenes] are the window's as Android's `SceneWindow.scenes` (compact, landscape, floating, one-handed, split,
 /// flat), not what is typed; `dark` is added when the theme is read dark, so `@dark bar` styles apply as on the board.

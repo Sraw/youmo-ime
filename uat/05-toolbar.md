@@ -1075,3 +1075,21 @@
 - **操作**：打开剪贴板，长按第一条点 **切词**；点第一块，点 **复制**；点 **返回剪贴板**、**返回**，再打开剪贴板。
 - **预期**：什么都没选时 **复制**、**上屏** 是灰的，点了没反应；选了以后三个按钮不挪位置；点 **复制** 后说「已复制」，所选清空，还在切词里；再打开剪贴板，「最近」第一条是复制的那块（系统不该问「允许粘贴」：是键盘自己复制的，真机上看）。没开完全访问时剪贴板面板只写着为什么用不了，没有条目，也就没有切词和复制（SET-24）。
 - **iOS**：`ios/tools/sim-test.sh` 的 `testPiecesCopied`；系统问不问在真机上手工看。
+
+### TB-443 [P1] 主题给每个工具栏按钮单独设图标大小
+- **前提**：B0；一个主题里写 `<style select="toolbar/emoji" height="140%"/>`、`<style select="toolbar/voice" height="80%"/>`、`<style select="toolbar/key-sound-off" height="140%"/>`，导入并选用。工具栏左右两侧有表情、语音，工具栏里有按键音。
+- **操作**：竖屏看收着和展开的工具栏（截图），点按键音关开各一次，打 `ni` 看 **⌄**，横过来再看一遍（截图）；再把主题换成 `toolbar` 上写 `height="80%"`、`height="140%"` 的各看一遍（截图）。
+- **预期**：表情大一圈、语音小一圈、别的照旧，中心都在一条线上；按键音开着关着一样大；每个按钮的位置、点按范围、栏高和键都和原来一样；写在 `toolbar` 上时一排全变，⌄ 也跟着；横屏栏矮时图标不顶到栏边。⋯ 面板和键上的同名图标不变。`@landscape`、`@compact`、`@flat`、`@dark` 下另写的大小和 `icon-color`，横过来、改成紧凑、关掉按键边框、换深色时跟着变。
+- **JVM**：`BarToolbarThemeTest.eachButtonsIconIsItsOwnSizeAndNothingElseMoves`、`BarToolbarThemeTest.aStatesIconKeepsTheButtonsSizeUnlessWrittenApart`（大小、位置、两个样子在同一场景里取、栏矮和格子窄时缩小）；设备上手工看图。
+
+### TB-444 [P1] 鸿蒙：主题给每个工具栏按钮单独设图标大小
+- **前提**：鸿蒙，同 TB-443 的主题。
+- **操作**：同 TB-443。
+- **预期**：同 TB-443。
+- **鸿蒙**：装置测试 `CommonHarness/eachToolbarIconHasItsOwnSizeWithinItsSlot`（大小、缩小、问外观时带的场景）；漏传 `side` 编译不过；一排的样子手工看。
+
+### TB-445 [P1] iOS：主题给每个工具栏按钮单独设图标大小
+- **前提**：iPhone 或模拟器，同 TB-443 的主题。
+- **操作**：同 TB-443；再打开 **工具栏占满编码行** 看一遍。
+- **预期**：同 TB-443，但没打开那一项时 140% 和原来一样大（24 pt），打开后才变大；⌄ 一直最大 24 pt。
+- **iOS**：装置测试 `LooksHarnessTests.testEachToolbarIconHasItsOwnSize`（大小、位置、⌄、栏矮和格子窄时缩小）；一排的样子手工看。

@@ -8,7 +8,7 @@ import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
   scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
-  zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
+  zonesHintDue, zonesHintShown, toolbarFills, keyStyle, windowScenes } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -82,9 +82,6 @@ const NO_SPLIT: SplitPlace = { boardX: 0, boardWidth: 0, areaKind: '', areaX: 0,
 const TRAIL_DP = 6;
 const INK_DOT = 0.1;
 const TRAIL_ALPHA = 0xB0 / 0xFF;
-// SceneWindow.scenes as the board's env has them (none: no landscape, floating or one-handed window here yet), so the
-// bar's styles match the board's; dark comes with the theme
-const WINDOW_SCENES: string[] = [];
 
 @Entry
 @ComponentV2
@@ -118,6 +115,7 @@ struct KeyboardPage {
 
   // and the grid, which goes on from it
   private layOutBar(): void {
+    this.scenesMoved();
     CANDIDATES.layOut(this.shown, this.acts.english() && !this.shown.quick, this.barPxWidth(), this.textWidth,
       this.pet.reachStart, this.pet.reachEnd);
     if (this.expanded) {
@@ -704,6 +702,7 @@ struct KeyboardPage {
   @Local emoji: EmojiState = EMOJI_PANEL;
   private barPxHeight: number = 0;
   @Local barBase: SceneBarBase | null = null;
+  private scenesShown: string = '';
   @Local pickerLook: ScenePickerLook | undefined = undefined;
   @Local tabsLook: ScenePickerLook | undefined = undefined;
   @Local room: PanelRoom = PANEL_ROOM;
@@ -940,6 +939,33 @@ struct KeyboardPage {
     return false;
   }
 
+  // what the bar and the panels take from the theme in the window as it is
+  private sceneLooks(theme: SceneTheme): void {
+    const scenes = this.windowScenes();
+    this.scenesShown = scenes.join();
+    this.barBase = theme.barBase(scenes);
+    this.written = theme.written(scenes);
+    this.pickerLook = theme.pickerLook(true, scenes) ?? undefined;
+    this.tabsLook = theme.pickerLook(false, scenes) ?? undefined;
+    CANDIDATES.themed((block: boolean) => theme.barLook(scenes, block) ?? undefined);
+  }
+
+  private windowScenes(): string[] {
+    const s = Typing.keySettings().size;
+    return windowScenes(this.landscape(), PANEL_ROOM.compact,
+      keyStyle(s.keyBorder, s.keyHSpacing, s.keyVSpacing, s.keyRadius) ?? undefined);
+  }
+
+  // turned, made 紧凑 or its 按键边框 set: the theme's @landscape, @compact and @flat come or go
+  private scenesMoved(): void {
+    if (this.acts.theme === undefined || this.windowScenes().join() === this.scenesShown) {
+      return;
+    }
+    this.sceneLooks(this.acts.theme);
+    this.widths.clear();
+    PANEL_ROOM.themed(CANDIDATES.look);
+  }
+
   private useTheme(drawn: DrawnTheme): void {
     const own = drawn.dir.length > 0;
     if (drawn.key !== this.themeKey) {
@@ -983,11 +1009,7 @@ struct KeyboardPage {
     PET.run = (command: string) => this.acts.command(command);
     PET.use(theme, drawn.key, this.landscape());
     this.colors = colors;
-    this.barBase = theme.barBase(WINDOW_SCENES);
-    this.written = theme.written(WINDOW_SCENES);
-    this.pickerLook = theme.pickerLook(true, WINDOW_SCENES) ?? undefined;
-    this.tabsLook = theme.pickerLook(false, WINDOW_SCENES) ?? undefined;
-    CANDIDATES.themed((block: boolean) => theme.barLook(WINDOW_SCENES, block) ?? undefined);
+    this.sceneLooks(theme);
     STYLE.themed(theme, drawn.dark);
     this.widths.clear();
     PANEL_ROOM.themed(CANDIDATES.look);

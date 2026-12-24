@@ -38,6 +38,7 @@ impl Target {
 }
 
 const WEIGHT: i32 = 100;
+pub const TOOLBAR: &str = "toolbar";
 pub const SCENES: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 pub const BAR_WIDGETS: [&str; 6] = ["bar", "candidate", "candidates-divider", "candidates-panel", "preedit", "toolbar"];
 pub const WINDOW_WIDGETS: [&str; 5] = ["frame", "handle", "side-button", "split-gap", "navbar"];
@@ -161,6 +162,11 @@ impl Selector {
     /// Kotlin `reserved`: none reserved in this version.
     pub fn reserved(&self) -> Option<String> {
         None
+    }
+
+    /// The bar's button `toolbar/<icon name>` selects: spelled as a key, so apps before 0.8.1 take it for a board they lack.
+    pub fn tool(&self) -> Option<&str> {
+        if self.widget == "key" && self.board.as_deref() == Some(TOOLBAR) { self.key.as_deref() } else { None }
     }
 
     pub fn matches(&self, target: &Target, scene: &Set) -> bool {

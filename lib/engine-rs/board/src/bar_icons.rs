@@ -252,3 +252,18 @@ fn distinct(all: impl Iterator<Item = Icon>) -> Vec<Icon> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_theme_can_size_every_button_of_the_bar() {
+        let sized = |i: Icon| youmo_scene::icons::BAR.contains(&i.name);
+        let left: Vec<_> = bar().into_iter().filter(|i| !sized(*i)).map(|i| i.name).collect();
+        // over the app, beside the keyboard, and the hardware keyboard's window
+        let not_on_it =
+            [FLOATING_DOCK, FLOATING_RESIZE, ONE_HANDED_EXIT, TOUCH_KEYBOARD, CANDIDATES_PREV, CANDIDATES_NEXT];
+        assert_eq!(not_on_it.map(|i| i.name).to_vec(), left);
+    }
+}

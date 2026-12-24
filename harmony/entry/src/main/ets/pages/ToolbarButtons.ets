@@ -15,7 +15,7 @@ import {
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EVEN, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, SwitchLine, TEXT } from '../common/Look';
-import { BarIcon } from '../ime/CandidateBar';
+import { BAR_ICON, BarIcon } from '../ime/CandidateBar';
 import { css, IconData } from '../ime/scene/ScenePainter';
 import { TouchGuide } from '../ime/Speech';
 
@@ -668,7 +668,7 @@ struct ToolbarButtons {
         .border({ width: 2, color: BLUE, style: BorderStyle.Dashed, radius: 10 }).backgroundColor(SOFT)
     } else {
       Stack() {
-        BarIcon({ icon: this.icons.get(s.key === 'menu' ? menuIcon(false) : '') ?? this.icon(s.key), color: this.barInk })
+        BarIcon({ icon: this.icons.get(s.key === 'menu' ? menuIcon(false) : '') ?? this.icon(s.key), color: this.barInk, side: BAR_ICON })
       }
       .width(this.page.cell)
       .height('100%')
@@ -752,7 +752,7 @@ struct ToolbarButtons {
       ForEach(panel ? this.cells(this.page.panel, this.before.panel, 'panel') : this.cells(this.page.hidden, this.before.hidden, 'hidden'), (c: Cell) => {
         Column({ space: 6 }) {
           Stack() {
-            BarIcon({ icon: this.icon(c.key), color: this.s.appOk ? this.ink() : '' })
+            BarIcon({ icon: this.icon(c.key), color: this.s.appOk ? this.ink() : '', side: BAR_ICON })
           }
           .width(BAR_BUTTON)
           .height(BAR_BUTTON)
@@ -815,7 +815,7 @@ struct ToolbarButtons {
     Scroll() {
       Column() {
         Row({ space: 16 }) {
-          BarIcon({ icon: this.icon(this.menuOf), color: this.ink() })
+          BarIcon({ icon: this.icon(this.menuOf), color: this.ink(), side: BAR_ICON })
           Column() {
             Text(barName(this.menuOf)).fontSize(15).fontWeight(FontWeight.Bold).fontColor(TEXT).id('toolbar-menu-title')
             if (BAR_NOTES.has(this.menuOf)) {
@@ -945,7 +945,7 @@ struct ToolbarButtons {
 
       if (this.held.length > 0) {
         Stack() {
-          BarIcon({ icon: this.icon(this.held), color: '#FFFFFFFF' })
+          BarIcon({ icon: this.icon(this.held), color: '#FFFFFFFF', side: BAR_ICON })
         }
         .width(TILE)
         .height(TILE)

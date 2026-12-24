@@ -278,6 +278,12 @@ object Values {
 
     fun barHeight(raw: String): Double? = percent(raw)?.takeIf { it in MIN_BAR_HEIGHT..MAX_BAR_HEIGHT }
 
+    const val MIN_TOOL_ICON = 80.0
+    const val MAX_TOOL_ICON = 140.0
+
+    /** A toolbar button's icon, of the size the app draws it at. */
+    fun toolIcon(raw: String): Double? = percent(raw)?.takeIf { it in MIN_TOOL_ICON..MAX_TOOL_ICON }
+
     val LABEL_STYLES = listOf("none", "number", "dot")
 
     private fun size(raw: String): Value? =

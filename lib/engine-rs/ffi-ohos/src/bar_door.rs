@@ -151,6 +151,13 @@ pub fn grid_width(page: i32) -> i32 {
     expanded::list_width(page)
 }
 
+/// The px of a bar button's icon drawn [dp] vp at 100%: [percent] of it, no more than a slot [cell] px wide in a row [row]
+/// px high holds.
+#[napi(catch_unwind)]
+pub fn bar_icon_side(dp: f64, percent: f64, cell: i32, row: i32, density: f64) -> i32 {
+    youmo_scene::engine::bar_look::icon_side(dp, percent, cell, row, density)
+}
+
 /// The expanded page's bar under the list and keys, the list's rows [row] px high.
 #[napi(catch_unwind)]
 pub fn filter_bar_height(row: i32) -> i32 {
@@ -270,6 +277,12 @@ pub fn keyboard_room(
 pub fn key_style(border: String, across: String, up_down: String, radius: String) -> Option<String> {
     youmo_scene::engine::key_style_choice::over(&border, &across, &up_down, &radius)
         .map(|k| youmo_scene::engine::key_style_choice::json(&k))
+}
+
+/// `wire::window_scenes`, [key_style] as keyStyle gives it: what the bar's look is asked with.
+#[napi(catch_unwind)]
+pub fn window_scenes(landscape: bool, compact: bool, key_style: Option<String>) -> Vec<String> {
+    youmo_scene::wire::window_scenes(landscape, compact, key_style.as_deref())
 }
 
 /// Px of the window: where a notice ends, how many lines its words may take, and its least height.

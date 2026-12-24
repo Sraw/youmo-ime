@@ -36,6 +36,13 @@ pub struct BarWordLook {
     pub inset: Vec<f64>,
 }
 
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct BarIconPercent {
+    pub name: String,
+    pub percent: f64,
+}
+
 pub const HALF: f64 = 1000.0;
 
 /// `labels`: a number or a dot before each, "" for none. `panel`: the expanded page's ground, none where the keyboard's
@@ -53,6 +60,9 @@ pub struct SceneBarLook {
     pub panel: Option<u32>,
     pub preedit: u32,
     pub icon: u32,
+    /// The buttons' icons, % of the app's size, and those of the ones set apart, by icon name.
+    pub icon_percent: f64,
+    pub icon_percents: Vec<BarIconPercent>,
     pub keys_percent: Option<Vec<f64>>,
     /// The theme's side and bottom paddings, dp upright and turned.
     pub side_dp: Option<Vec<f64>>,
@@ -74,6 +84,14 @@ pub fn look(theme: &ThemeText, scenes: Vec<String>, block: bool) -> Option<Scene
         panel: b.panel.map(|c| c.0 as u32),
         preedit: b.preedit.color.0 as u32,
         icon: b.toolbar.icon.0 as u32,
+        icon_percent: b.toolbar.sizes.all,
+        icon_percents: b
+            .toolbar
+            .sizes
+            .own
+            .into_iter()
+            .map(|(name, percent)| BarIconPercent { name, percent })
+            .collect(),
         keys_percent: sizes.height.map(|t| vec![t.portrait, t.landscape]),
         side_dp: sizes.side_padding.map(|t| vec![t.portrait, t.landscape]),
         bottom_dp: sizes.bottom_padding.map(|t| vec![t.portrait, t.landscape]),
@@ -444,6 +462,21 @@ mod tests {
         }
         let p = picker_look(&pixel(false), true, vec![]).unwrap();
         assert_eq!((p.side, p.shown_side, p.shown_text), (Some(0xffeeeeee), Some(0xff4285f4), 0xffffffff));
+    }
+
+    #[test]
+    fn the_buttons_icon_sizes_are_the_themes() {
+        let text = built_in::THEMES.iter().find(|t| t.0 == "pixel").unwrap().1.replace(
+            "</theme>",
+            "<style select=\"toolbar\" height=\"90%\"/><style select=\"toolbar/voice\" height=\"140%\"/></theme>",
+        );
+        let l = look(&crate::scene::theme(text, false, HashMap::new(), HashMap::new(), None), vec![], false).unwrap();
+        assert_eq!(
+            (l.icon_percent, l.icon_percents),
+            (90.0, vec![BarIconPercent { name: "voice".into(), percent: 140.0 }])
+        );
+        let plain = look(&pixel(false), vec![], false).unwrap();
+        assert_eq!((plain.icon_percent, plain.icon_percents), (100.0, vec![]));
     }
 
     #[test]

@@ -753,16 +753,29 @@ fn sizes_and_reserved(
             oput(values, "height".into(), Value::Percent(h));
         }
     }
+    let mut ignored = 0;
+    let tools = !sels.is_empty() && sels.iter().all(|s| s.widget == "toolbar" || s.tool().is_some());
+    if tools && el.get("height").is_some() {
+        // up to 0.8.0 any height= here was taken with a warning: a theme written then still imports
+        match a.string("height").as_deref().and_then(values::tool_icon) {
+            Some(h) => oput(values, "height".into(), Value::Percent(h)),
+            None => {
+                let (least, most) = (values::MIN_TOOL_ICON as i32, values::MAX_TOOL_ICON as i32);
+                a.warn(format!("height= on the toolbar is {least}%–{most}%, ignored"));
+                ignored = 1;
+            }
+        }
+    }
     let skip: &[&str] = if keyboards {
         &values::KEYBOARD_SIZES
     } else if handles {
         &values::HANDLE_SIZES
-    } else if bars {
+    } else if bars || tools {
         &["height"]
     } else {
         &[]
     };
-    sized + reserved_props(el, a, colors, skip)
+    sized + ignored + reserved_props(el, a, colors, skip)
 }
 
 fn grip(el: &XmlElement, a: &mut Attributes<'_>, values: &mut OMap<String, Value>) {
@@ -931,6 +944,7 @@ fn unread(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: &mut Pr
     unread_by_window(sels, &props, line, p);
     unread_by_panel(sels, &props, line, p);
     unread_by_bar(sels, values, line, p);
+    unread_by_tools(sels, &props, line, p);
     // a panel's native view takes a colour; a picture or image fill is the scene's alone (PanelLooks.fill)
     if let Some(Value::OfFill(f)) = oget(values, "fill")
         && !matches!(f, Fill::Solid(_))
@@ -1114,7 +1128,7 @@ fn bar_reads_of(widget: &str) -> Vec<&'static str> {
         "candidate" => vec!["fill", "radius", "inset", "padding", "gap", "color", "font", "weight", "label-style"],
         "candidates-divider" | "candidates-panel" => vec!["fill"],
         "preedit" => vec!["color", "underline", "cursor-color"],
-        "toolbar" => vec!["fill", "radius", "icon-color"],
+        "toolbar" => vec!["fill", "radius", "icon-color", "height"],
         _ => panic!("no bar reads for {widget}"),
     }
 }
@@ -1134,14 +1148,20 @@ fn unread_by_bar(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: 
         }
     }
     // the bar is one over every window form (never floating, split or one-handed): such a selector never matches
-    let unplaced = distinct(sels.iter().filter(|s| selector::BAR_WIDGETS.contains(&s.widget.as_str())).flat_map(|s| {
-        s.scenes
-            .iter()
-            .filter(|x| ["floating", "split", "one-handed"].contains(&x.as_str()))
-            .map(move |x| format!("@{x} {}", s.widget))
-    }));
-    for it in unplaced {
+    let on_bar = |s: &&Selector| selector::BAR_WIDGETS.contains(&s.widget.as_str()) || s.tool().is_some();
+    let bars_in = |never: &dyn Fn(&str) -> bool| {
+        distinct(sels.iter().filter(on_bar).flat_map(|s| {
+            let on = s.tool().map_or_else(|| s.widget.clone(), |b| format!("toolbar/{b}"));
+            let mut scenes: Vec<&String> = s.scenes.iter().filter(|x| never(x)).collect();
+            scenes.sort();
+            scenes.into_iter().map(|x| format!("@{x} {on}")).collect::<Vec<_>>()
+        }))
+    };
+    for it in bars_in(&|x| ["floating", "split", "one-handed"].contains(&x)) {
         p.warn(line, format!("{it} never matches: the bar is the same over a floating, split or one-handed keyboard"));
+    }
+    for it in bars_in(&|x| x.contains('=')) {
+        p.warn(line, format!("{it} never matches: the bar is the same for every input method, field and layout"));
     }
     let mut seen: Vec<(String, Set, Option<String>)> = Vec::new();
     for s in sels.iter().filter(|s| selector::BAR_WIDGETS.contains(&s.widget.as_str())) {
@@ -1182,6 +1202,22 @@ fn unread_by_bar(sels: &[Selector], values: &OMap<String, Value>, line: i32, p: 
                 line,
                 "fill= on bar is a colour or picture(…): a gradient or an image is not drawn there, none drawn",
             );
+        }
+    }
+}
+
+// one button of the bar: its icon's size alone, the same lit, pressed and at rest
+fn unread_by_tools(sels: &[Selector], props: &[&str], line: i32, p: &mut Problems) {
+    let tools = sels.iter().filter_map(|s| Some((s.tool()?, s)));
+    let (known, unknown): (Vec<_>, Vec<_>) = tools.partition(|(name, _)| icons::BAR.contains(name));
+    for (name, _) in unknown {
+        p.warn(line, format!("toolbar/{name} is no button of the toolbar: it does nothing"));
+    }
+    for (name, s) in known {
+        let bare = s.states.is_empty() && s.part.is_none() && s.classes.is_empty() && s.roles.is_empty();
+        let said = if bare { "it reads height" } else { "it reads nothing but as toolbar/<button>, in no state" };
+        for prop in props.iter().filter(|x| !bare || **x != "height") {
+            p.warn(line, format!("{prop}= on toolbar/{name}{} does nothing: {said}", states_text(&s.states)));
         }
     }
 }

@@ -14,7 +14,7 @@ final class KeyboardSizing {
     // the code row grown for editing: the keyboard as much taller
     private var codeGrown = false
     // the first candidate's block as last read: of this theme, turned or not, 首选词加底色 or not
-    private var blocked: (theme: ObjectIdentifier, turned: Bool, block: Bool)?
+    private var blocked: (theme: ObjectIdentifier, scenes: [String], block: Bool)?
 
     /// [rows]: the bar over the keys, held to [view]'s edges here.
     init(view: UIView, rows: UIView, bar: CandidateBar, keys: SceneView) {
@@ -63,6 +63,7 @@ final class KeyboardSizing {
         trailing.constant = -side
         bottom.constant = -CGFloat(r.bottom)
         keys.compact = r.compact
+        showBlock()
         bar?.syllablesInWords = r.syllablesInWords
         heights()
     }
@@ -89,10 +90,13 @@ final class KeyboardSizing {
     }
 
     private func showBlock() {
-        guard let theme = keys?.sceneTheme?.theme, let screen = view?.window?.screen.bounds.size else { return }
-        let now = (ObjectIdentifier(theme), screen.width > screen.height, style.firstBlock)
+        guard let keys, let theme = keys.sceneTheme?.theme, let screen = view?.window?.screen.bounds.size else { return }
+        let turned = screen.width > screen.height
+        let scenes = windowScenes(landscape: turned, compact: keys.compact, keyStyle: keys.keyStyleJson)
+        let now = (ObjectIdentifier(theme), scenes, style.firstBlock)
         if let blocked, blocked == now { return }
         blocked = now
-        bar?.block = firstBlock(theme: theme, turned: now.1, block: now.2)
+        bar?.block = firstBlock(theme: theme, turned: turned, block: now.2)
+        bar?.iconSizes = barIconSizes(theme: theme, scenes: scenes)
     }
 }

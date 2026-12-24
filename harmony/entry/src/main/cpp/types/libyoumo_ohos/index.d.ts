@@ -1187,6 +1187,11 @@ export interface BarWordLook {
 
 /** labels: a number or a dot before each of the first 16, '' for none. panel: the expanded page's ground, absent where the
  *  keyboard's shows. keysPercent: the keys' height of the screen's, upright and turned, where the theme says. */
+export interface BarIconPercent {
+  name: string;
+  percent: number;
+}
+
 export interface SceneBarLook {
   first: BarWordLook;
   plain: BarWordLook;
@@ -1198,6 +1203,9 @@ export interface SceneBarLook {
   panel?: number;
   preedit: number;
   icon: number;
+  /** The buttons' icons, % of the app's size, and those of the ones set apart, by icon name. */
+  iconPercent: number;
+  iconPercents: BarIconPercent[];
   keysPercent?: number[];
   /** The theme's side and bottom paddings, dp upright and turned. */
   sideDp?: number[];
@@ -1263,6 +1271,9 @@ export class CandidateGrid {
 
 /** The expanded page's list in a page that wide, its keys after it. */
 export const gridWidth: (page: number) => number;
+/** The px of a bar button's icon drawn dp vp at 100%: percent of it, no more than a slot cell px wide in a row row px high
+ *  holds. */
+export const barIconSide: (dp: number, percent: number, cell: number, row: number, density: number) => number;
 /** The expanded page's bar under the list and keys, the list's rows row px high. */
 export const filterBarHeight: (row: number) => number;
 /** What that bar filters im's candidates by: 0 none (no bar), 1 strokes, 2 tones and strokes, 3 lone characters alone. */
@@ -1340,6 +1351,8 @@ export const codeMagnified: (code: string, cursor: number) => string[];
 export const codeMagnifierAt: (x: number, own: number[], row: number[], roomTop: number, width: number, gap: number) => number[];
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
+/** The window's scenes the bar's look is asked with; keyStyle as keyStyle() gives it. */
+export function windowScenes(landscape: boolean, compact: boolean, keyStyle?: string): string[];
 /** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
  *  code: typed on the floating strip. */
 export interface NoticeRoom {

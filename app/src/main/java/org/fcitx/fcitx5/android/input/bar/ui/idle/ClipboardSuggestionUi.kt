@@ -12,8 +12,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.bar.BarIconDrawables
 import org.fcitx.fcitx5.android.input.bar.BarIcons
+import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
+import org.fcitx.fcitx5.android.input.candidates.SceneBar
 import org.fcitx.fcitx5.android.input.keyboard.CustomGestureView
 import org.fcitx.fcitx5.android.input.keyboard.canvas.PackIcons
 import org.fcitx.fcitx5.android.utils.rippleDrawable
@@ -41,8 +44,14 @@ class ClipboardSuggestionUi(override val ctx: Context, private val theme: Theme)
 
     private val icon = imageView()
 
+    // the bar's others' size, in the same row
+    private val iconPx = ctx.dp(KawaiiBarComponent.heightDp(ctx)).let { row ->
+        val percent = SceneBar.iconPercent(SceneBar.of(ctx, theme).toolbar.sizes, BarIcons.CLIPBOARD.name)
+        RustBar.iconSide(KawaiiBarComponent.ICON_DP, percent, row, row, ctx.resources.displayMetrics.density)
+    }
+
     private fun drawIcon() {
-        icon.imageDrawable = BarIconDrawables.of(ctx, PackIcons.of(theme), BarIcons.CLIPBOARD, theme.altKeyTextColor, ctx.dp(ICON_DP)) { drawIcon() }
+        icon.imageDrawable = BarIconDrawables.of(ctx, PackIcons.of(theme), BarIcons.CLIPBOARD, theme.altKeyTextColor, iconPx) { drawIcon() }
     }
 
     init {
@@ -61,7 +70,7 @@ class ClipboardSuggestionUi(override val ctx: Context, private val theme: Theme)
 
     private val layout = constraintLayout {
         val spacing = dp(4)
-        add(icon, lParams(dp(ICON_DP), dp(ICON_DP)) {
+        add(icon, lParams(iconPx, iconPx) {
             startOfParent(spacing)
             before(text)
             centerVertically()
@@ -94,9 +103,5 @@ class ClipboardSuggestionUi(override val ctx: Context, private val theme: Theme)
             centerInParent()
             verticalMargin = dp(4)
         })
-    }
-
-    private companion object {
-        const val ICON_DP = 20
     }
 }

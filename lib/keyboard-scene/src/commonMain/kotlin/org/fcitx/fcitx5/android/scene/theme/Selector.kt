@@ -35,6 +35,9 @@ data class Selector(
         else -> null
     }
 
+    /** The bar's button `toolbar/<icon name>` selects: spelled as a key, so apps before 0.8.1 take it for a board they lack. */
+    val tool: String? get() = key.takeIf { widget == "key" && board == TOOLBAR }
+
     fun matches(target: Target, scene: Set<String>): Boolean = scene.containsAll(scenes) && selects(target)
 
     fun selects(target: Target): Boolean =
@@ -62,6 +65,7 @@ data class Selector(
         val SCENES = setOf("compact", "landscape", "floating", "split", "one-handed", "dark", "flat")
         val RESERVED_WIDGETS = emptySet<String>()
 
+        const val TOOLBAR = "toolbar"
         val BAR_WIDGETS = setOf("bar", "candidate", "candidates-divider", "candidates-panel", "preedit", "toolbar")
 
         val WINDOW_WIDGETS = setOf("frame", "handle", "side-button", "split-gap", "navbar")

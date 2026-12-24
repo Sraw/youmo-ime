@@ -395,6 +395,8 @@ const YoumoEngine = {
 
   /** `{lengthDp, offsetDp, borderDp, blurDp, depthDp, scale, spacingEm, stops}`: what a form offers. */
   limits: () => value('limits'),
+  /** The other state of the button whose icon is [name]: one size written is both's. */
+  iconTwin: (name) => value('iconTwin', (w) => w.text(name)),
 
   /** [state]: `pressed`, `fonts`, `images`, `picture`, `icons` (from youmo-engine-icons); nothing drawn where it is not that. */
   paint: (scene, ctx, state) => checked(() => {

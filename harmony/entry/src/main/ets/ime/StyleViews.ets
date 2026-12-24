@@ -3,7 +3,7 @@
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import { GripPressDoor, HandPlace } from 'libyoumo_ohos.so';
-import { BarIcon } from './CandidateBar';
+import { BAR_ICON, BarIcon } from './CandidateBar';
 import { IconData } from './scene/ScenePainter';
 import { DOCK_MARK_DP, FLOATING, ONE_HANDED, STRIP_BUTTON_DP, STRIP_DP, STYLE, SYSTEM_LONG_PRESS_MS } from './KeyboardStyle';
 import { Typing } from './Typing';
@@ -67,7 +67,7 @@ export struct FloatingStrip {
       if (STYLE.floating) {
       Row() {
         Stack() {
-          BarIcon({ icon: this.icons.get('floating-resize'), color: this.icon() })
+          BarIcon({ icon: this.icons.get('floating-resize'), color: this.icon(), side: BAR_ICON })
         }
         // as the image is drawn, not the touches: it points the way the keyboard grows
         .scale({ x: STYLE.growsDown ? 1 : -1 })
@@ -83,7 +83,7 @@ export struct FloatingStrip {
           .onActionCancel(() => STYLE.resizeEnd()))
         Blank()
         Stack() {
-          BarIcon({ icon: this.icons.get('floating-dock'), color: this.icon() })
+          BarIcon({ icon: this.icons.get('floating-dock'), color: this.icon(), side: BAR_ICON })
         }
         .width(STRIP_BUTTON_DP)
         .height('100%')
@@ -234,7 +234,7 @@ export struct OneHandedSide {
             .id('one-handed-move')
             .onClick(() => STYLE.moveOver())
           Stack() {
-            BarIcon({ icon: this.icons.get('one-handed-exit'), color: colorOf(this.colors, 'altKeyText') })
+            BarIcon({ icon: this.icons.get('one-handed-exit'), color: colorOf(this.colors, 'altKeyText'), side: BAR_ICON })
           }
           .width(SIDE_BUTTON)
           .height(SIDE_BUTTON)

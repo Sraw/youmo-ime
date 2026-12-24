@@ -3,7 +3,7 @@ use crate::kt::{oget, round_int};
 use crate::theme::Theme;
 use crate::theme::cascade::{Cascade, Cascades};
 use crate::theme::colors::Argb;
-use crate::theme::selector::{Set, Target};
+use crate::theme::selector::{Set, TOOLBAR, Target};
 use crate::theme::values::{Border, Fill, Inset, Radius, Value};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -64,6 +64,88 @@ pub struct ToolbarLook {
     pub pressed: Argb,
     pub on_fill: Option<Argb>,
     pub on_icon: Argb,
+    pub sizes: ToolIconSizes,
+}
+
+/// `height=` on `toolbar/<name>` in the scenes on, written under [scenes].
+#[derive(Clone, Debug, PartialEq)]
+pub struct ToolIconRule {
+    pub name: String,
+    pub scenes: String,
+    pub percent: f64,
+}
+
+/// How large the bar's icons are, % of the size the app draws each at: [all], and those of the buttons set apart, by icon name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ToolIconSizes {
+    pub all: f64,
+    pub own: Vec<(String, f64)>,
+}
+
+impl ToolIconSizes {
+    /// [name] none for a button no theme's icon replaces.
+    pub fn percent(&self, name: Option<&str>) -> f64 {
+        name.and_then(|n| self.own.iter().find(|(own, _)| own == n)).map_or(self.all, |(_, p)| *p)
+    }
+}
+
+const ICON_MARGIN_DP: f64 = 6.0;
+
+/// An icon's side in px where the app draws it [dp] at 100%, in a slot [cell] px wide and a row [row] px high: as many
+/// [percent] of it as fit there, so nothing but the icon changes.
+pub fn icon_side(dp: f64, percent: f64, cell: i32, row: i32, density: f64) -> i32 {
+    let room = cell.min(row) - (ICON_MARGIN_DP * density) as i32;
+    ((dp * percent / 100.0 * density) as i32).min(room).max(1)
+}
+
+/// A button's icon in its other state: one size written is both's.
+pub fn twin(name: &str) -> String {
+    match name {
+        "toolbar-expand" => "toolbar-collapse".into(),
+        "toolbar-collapse" => "toolbar-expand".into(),
+        "candidates-expand" => "candidates-collapse".into(),
+        "candidates-collapse" => "candidates-expand".into(),
+        "lock" => "lock-open".into(),
+        "lock-open" => "lock".into(),
+        _ => name.strip_suffix("-off").map_or_else(|| format!("{name}-off"), str::to_string),
+    }
+}
+
+/// [name]'s size under [rules] (the winning one last), none where they set none. Both states take it from the scene that
+/// wins for either: a button turned on or off does not jump.
+pub fn icon_percent(name: &str, rules: &[ToolIconRule]) -> Option<f64> {
+    let other = twin(name);
+    let won = rules.iter().rev().find(|r| r.name == name || r.name == other)?;
+    let own = rules.iter().rev().find(|r| r.name == name && r.scenes == won.scenes);
+    Some(own.unwrap_or(won).percent)
+}
+
+fn icon_rules(theme: &Theme, scene: &Set) -> Vec<ToolIconRule> {
+    let mut found: Vec<((i32, i32), ToolIconRule)> = Vec::new();
+    for style in theme.styles.iter() {
+        let Some(Value::Percent(percent)) = oget(&style.values, "height") else { continue };
+        for s in &style.selectors {
+            let Some(name) = s.tool().filter(|n| crate::icons::BAR.contains(n)) else { continue };
+            if s.matches(&Target { board: s.board.clone(), key: s.key.clone(), ..Target::widget("key") }, scene) {
+                let mut scenes: Vec<&str> = s.scenes.iter().map(String::as_str).collect();
+                scenes.sort_unstable();
+                let rule = ToolIconRule { name: name.into(), scenes: scenes.join(" "), percent: *percent };
+                found.push(((s.specificity(), style.order), rule));
+            }
+        }
+    }
+    found.sort_by_key(|(at, _)| *at);
+    found.into_iter().map(|(_, r)| r).collect()
+}
+
+fn icon_sizes(c: &Cascade, theme: &Theme, scene: &Set) -> ToolIconSizes {
+    let all = match oget(&c.of(&Target::widget(TOOLBAR)), "height") {
+        Some(Value::Percent(p)) => *p,
+        _ => FULL,
+    };
+    let rules = icon_rules(theme, scene);
+    let own = crate::icons::BAR.iter().filter_map(|n| Some((n.to_string(), icon_percent(n, &rules)?))).collect();
+    ToolIconSizes { all, own }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -206,7 +288,7 @@ fn preedit(c: &Cascade, theme: &Theme) -> PreeditLook {
     PreeditLook { color: col, cursor: color(oget(&v, "cursor-color"), theme).unwrap_or(col), underline }
 }
 
-fn toolbar(c: &Cascade, theme: &Theme) -> ToolbarLook {
+fn toolbar(c: &Cascade, theme: &Theme, scenes: &Set) -> ToolbarLook {
     let v = c.of(&Target::widget("toolbar"));
     let on = c.stated(&t("toolbar", &[SELECTED], None), SELECTED);
     let fill = solid(oget(&v, "fill"), theme, None);
@@ -221,6 +303,7 @@ fn toolbar(c: &Cascade, theme: &Theme) -> ToolbarLook {
             .unwrap_or_else(|| variable(theme, "keyPressHighlight")),
         on_fill: if oget(&on, "fill").is_some() { solid(oget(&on, "fill"), theme, None) } else { fill },
         on_icon: color(oget(&on, "icon-color"), theme).unwrap_or_else(|| variable(theme, "accentKey")),
+        sizes: icon_sizes(c, theme, scenes),
     }
 }
 
@@ -347,7 +430,7 @@ impl BarLook {
                 _ => FULL,
             },
             preedit: preedit(&c, theme),
-            toolbar: toolbar(&c, theme),
+            toolbar: toolbar(&c, theme, scenes),
             radius,
             inset,
         }

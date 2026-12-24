@@ -160,21 +160,21 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme, onChooseK
 
     val deleteAllButton = ToolButton(ctx, R.drawable.ic_baseline_delete_sweep_24, theme).apply {
         contentDescription = ctx.getString(R.string.delete_all_recent_description)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     val searchButton = ToolButton(ctx, BarIcons.CLIPBOARD_SEARCH, theme).apply {
         contentDescription = ctx.getString(R.string.clipboard_search)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     val lockButton = ToolButton(ctx, BarIcons.LOCK_OPEN, theme).apply {
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     val enterButton = ToolButton(ctx, R.drawable.ic_baseline_keyboard_return_24, theme).apply {
         contentDescription = ctx.getString(R.string.clipboard_new_line)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
         visibility = View.GONE
     }
 

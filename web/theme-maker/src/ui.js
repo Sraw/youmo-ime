@@ -550,6 +550,7 @@
   }
 
   PANELS.colorOf = (expr) => colorOf(expr);
+  PANELS.iconTwin = (name) => E.iconTwin(name);
   let resolved = { xml: null, dark: null, of: new Map() };
   /** The engine reads the expression as a colour of the theme's own. */
   function colorOf(expr) {
@@ -580,6 +581,9 @@
     const a = parseInt(v.slice(0, 2), 16) / 255;
     return 'rgba(' + parseInt(v.slice(2, 4), 16) + ',' + parseInt(v.slice(4, 6), 16) + ',' + parseInt(v.slice(6, 8), 16) + ',' + a.toFixed(3) + ')';
   };
+
+  // the drawn toolbar's buttons, in the canvas's px
+  let toolBoxes = [];
 
   function drawBar(ctx, bar, state, fonts) {
     const dp = env.density;
@@ -619,7 +623,8 @@
       const size = Math.min(h - 8 * dp, 36 * dp);
       const step = bar.scene.width / 6;
       const icons = barIconsNow();
-      const names = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
+      const sample = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
+      const names = tab === 'bar' ? PANELS.find((p) => p.id === 'bar').drawn(sample) : sample;
       for (let i = 0; i < 5; i++) {
         const cx = step * (i + 0.5) + step / 2;
         const on = i === 2;
@@ -631,7 +636,10 @@
           ctx.fill();
         }
         const name = names[i];
-        const icon = 20 * dp;
+        // as the app's icon_side: a slot and a row it does not fill
+        const icon = Math.max(1, Math.min(20 * dp * (lk.toolbar.iconPercents[name] ?? lk.toolbar.iconPercent) / 100, Math.min(step, h) - 6 * dp));
+        const at = ctx.getTransform();
+        toolBoxes.push({ name, left: at.e + cx - step / 2, top: at.f, width: step, height: h });
         const turned = icons[name] === BAR_BASE[name] ? BAR_ICONS.turned[name] || 0 : 0;
         E.paintIcon(ctx, { icons }, name, cx - icon / 2, (h - icon) / 2, icon, on ? lk.toolbar.onIcon : lk.toolbar.icon, turned, theme);
       }
@@ -819,6 +827,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
     const whole = pictureOf(above);
+    toolBoxes = [];
     const picture = pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     if (bar) {
@@ -852,6 +861,20 @@
           const [l, t, r, b] = k.shape.rect || k.bounds;
           const out = env.density;
           M.roundBox(ctx, l - out, t - out, r - l + 2 * out, b - t + 2 * out, ((k.shape.radii || [0])[0] || 0) + out);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    const barPanel = PANELS.find((p) => p.id === 'bar');
+    if (tab === 'bar' && bar && barPanel) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const [color, width] of [['#ffffff', 3.5], ['#3b6fd8', 2]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width * env.density;
+        for (const b of toolBoxes.filter((x) => barPanel.tools().includes(x.name))) {
+          M.roundBox(ctx, b.left + width * env.density, b.top + width * env.density, b.width - 2 * width * env.density, b.height - 2 * width * env.density, 6 * env.density);
           ctx.stroke();
         }
       }
@@ -1952,8 +1975,22 @@
       const k = scene.keyAt((e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height - barH);
       return k >= 0 ? scene.json().keys[k].id : null;
     };
+    const toolAt = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const [x, y] = [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+      return toolBoxes.find((b) => x >= b.left && x < b.left + b.width && y >= b.top && y < b.top + b.height);
+    };
     canvas.addEventListener('pointerdown', (e) => {
       if (!history) return;
+      const tool = toolAt(e);
+      if (tool) {
+        if (typedIn(document.activeElement)) document.activeElement.blur();
+        PANELS.find((p) => p.id === 'bar').takeTool(tool.name, adding || e.shiftKey);
+        tab = 'bar';
+        showTab();
+        preview();
+        return;
+      }
       pressed = keyAt(e);
       const before = picked;
       // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick

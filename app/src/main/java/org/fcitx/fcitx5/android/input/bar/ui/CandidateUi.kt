@@ -28,7 +28,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
     val expandButton = ToolButton(ctx, BarIcons.CANDIDATES_EXPAND, theme).apply {
         id = R.id.expand_candidate_btn
         visibility = View.INVISIBLE
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     // shown with 联想's words alone
@@ -36,7 +36,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         id = R.id.drop_predictions_btn
         visibility = View.GONE
         contentDescription = ctx.getString(R.string.drop_predictions)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     // while pinyin is typed on a keyboard with aux codes; lit while one is typed
@@ -48,7 +48,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         // a function key's colours, as 分词 and ⌫: a bare glyph at the words' end was read as one more word
         setChip(theme.altKeyBackgroundColor, theme.altKeyTextColor, theme.accentKeyBackgroundColor, theme.accentKeyTextColor)
         setOn(false)
-        fixIconSize(ctx.dp(AUX_GLYPH_DP))
+        fitIcon(dp = AUX_GLYPH_DP)
     }
 
     // 筛选方式 is tones while lines are drawn on the keys: seen by the trail's colour, said here by a screen reader alone
@@ -62,7 +62,7 @@ class CandidateUi(override val ctx: Context, theme: Theme, private val horizonta
         id = R.id.candidate_handwriting_btn
         visibility = View.GONE
         contentDescription = ctx.getString(R.string.handwriting)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     // a pet sunk into the bar's end stands here, inside ⌄

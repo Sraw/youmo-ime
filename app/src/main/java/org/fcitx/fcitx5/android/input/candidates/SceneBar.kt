@@ -15,6 +15,7 @@ import android.graphics.drawable.StateListDrawable
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeAssets
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.input.ThemePictureDrawable
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
@@ -26,6 +27,7 @@ import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.engine.CandidateLook
 import org.fcitx.fcitx5.android.scene.engine.PreeditLook
+import org.fcitx.fcitx5.android.scene.engine.ToolIconSizes
 import org.fcitx.fcitx5.android.scene.engine.ToolbarLook
 import org.fcitx.fcitx5.android.scene.look.BarBase
 import org.fcitx.fcitx5.android.scene.look.LookTheme
@@ -97,6 +99,12 @@ object SceneBar {
                 onIcon = Argb(theme.accentKeyBackgroundColor),
             ),
         )
+    }
+
+    /** The icon [name]'s size (null: one no theme's icon replaces), % of the app's. */
+    fun iconPercent(sizes: ToolIconSizes, name: String?): Double {
+        if (name == null || sizes.rules.isEmpty()) return sizes.all
+        return RustBar.iconPercent(name, sizes.rules.joinToString("\n") { "${it.name}\t${it.scenes}\t${it.percent}" }) ?: sizes.all
     }
 
     // asked for by every view on the bar as it is made

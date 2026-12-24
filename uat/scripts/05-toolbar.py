@@ -1611,6 +1611,8 @@ def tb314(d):
 
 
 case("TB-403", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testPiecesCopied；系统问不问「允许粘贴」真机看")(lambda d: None)
+case("TB-444", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 CommonHarness 的 eachToolbarIconHasItsOwnSizeWithinItsSlot；一排的样子手工看")(lambda d: None)
+case("TB-445", platforms="ios", needs="iosunit:LooksHarnessTests 的 testEachToolbarIconHasItsOwnSize；一排的样子手工看")(lambda d: None)
 
 case("TB-128", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testChooseKeyboard")(lambda d: None)
 case("TB-380", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPanelsFitLowKeys；样子看截图")(lambda d: None)

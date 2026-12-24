@@ -3,7 +3,8 @@ mod common;
 use common::*;
 use std::rc::Rc;
 use youmo_scene::engine::bar_look::{
-    self, BLOCK_INSET, BLOCK_RADIUS, BarLook, Base, CandidateLook, LabelStyle, PreeditLook, ToolbarLook, Underline,
+    self, BLOCK_INSET, BLOCK_RADIUS, BarLook, Base, CandidateLook, LabelStyle, PreeditLook, ToolIconSizes, ToolbarLook,
+    Underline,
 };
 use youmo_scene::engine::bar_sample::{self, Metrics, Sample};
 use youmo_scene::engine::measure::FixedMeasurer;
@@ -558,7 +559,8 @@ fn none_set_is_the_code_and_toolbar_as_before() {
             icon: argb(0xFF7A858A),
             pressed: argb(PRESS),
             on_fill: None,
-            on_icon: argb(0xFF5CB5AB)
+            on_icon: argb(0xFF5CB5AB),
+            sizes: ToolIconSizes { all: 100.0, own: vec![] }
         },
         l.toolbar,
         "toolbarIcon, lit in accentKey"
@@ -592,7 +594,8 @@ fn the_code_and_toolbar_are_the_themes() {
             icon: argb(0xFF445566),
             pressed: argb(0x33000000),
             on_fill: Some(argb(0xFF5CB5AB)),
-            on_icon: argb(0xFFFFFFFF)
+            on_icon: argb(0xFFFFFFFF),
+            sizes: ToolIconSizes { all: 100.0, own: vec![] }
         },
         l.toolbar
     );
@@ -655,4 +658,88 @@ fn the_bars_height_and_the_codes_underline_are_written_and_read_back() {
     ]);
     let text = writer::write(&t).expect("written");
     assert_eq!(look(&t), look(&Rc::new(ok(theme_plain(&text)))), "{text}");
+}
+
+#[test]
+fn each_buttons_icon_has_its_own_size_over_the_bars() {
+    let sizes = |styles: &[&str], scenes: &[&str]| look_of(&theme(styles), scenes, false).toolbar.sizes;
+    let s = sizes(
+        &[
+            "<style select=\"toolbar\" height=\"120%\"/>",
+            "<style select=\"toolbar/emoji, toolbar/toolbar-expand\" height=\"140%\"/>",
+            "<style select=\"toolbar/key-sound-off\" height=\"80%\"/>",
+            "<style select=\"toolbar/lock\" height=\"90%\"/>",
+            "<style select=\"toolbar/lock-open\" height=\"100%\"/>",
+            "<style select=\"@landscape toolbar/emoji\" height=\"85%\"/>",
+        ],
+        &[],
+    );
+    let of = |n: &str| s.percent(Some(n));
+    assert_eq!([120.0, 120.0, 140.0], [s.percent(None), of("voice"), of("emoji")]);
+    assert_eq!([140.0, 140.0], [of("toolbar-expand"), of("toolbar-collapse")], "one written is both states'");
+    assert_eq!([80.0, 80.0], [of("key-sound"), of("key-sound-off")]);
+    assert_eq!([90.0, 100.0], [of("lock"), of("lock-open")], "written apart");
+    let turned = sizes(&["<style select=\"@landscape toolbar/emoji\" height=\"85%\"/>"], &["landscape"]);
+    assert_eq!([85.0, 100.0], [turned.percent(Some("emoji")), turned.percent(None)]);
+}
+
+#[test]
+fn an_icon_is_never_larger_than_its_slot_and_row_hold() {
+    let side = bar_look::icon_side;
+    assert_eq!([16, 20, 28], [80.0, 100.0, 140.0].map(|p| side(20.0, p, 40, 40, 1.0)));
+    assert_eq!([55, 77], [100.0, 140.0].map(|p| side(20.0, p, 110, 110, 2.75)));
+    assert_eq!(24, side(20.0, 140.0, 30, 40, 1.0), "a narrow slot, 6 dp round it");
+    assert_eq!(22, side(20.0, 140.0, 40, 28, 1.0), "a low bar");
+    assert_eq!(20, side(20.0, 100.0, 40, 28, 1.0), "the lowest bar holds the app's own");
+    assert_eq!(1, side(20.0, 140.0, 3, 40, 1.0));
+}
+
+fn sizes(styles: &[&str], scenes: &[&str]) -> Vec<(String, f64)> {
+    look_of(&theme(styles), scenes, true).toolbar.sizes.own
+}
+
+#[test]
+fn a_buttons_two_states_are_one_size_in_whatever_scene_wins() {
+    let both = |p: f64| vec![("key-sound".to_string(), p), ("key-sound-off".to_string(), p)];
+    let t = [
+        "<style select=\"toolbar/key-sound-off\" height=\"140%\"/>",
+        "<style select=\"@landscape toolbar/key-sound\" height=\"80%\"/>",
+    ];
+    assert_eq!(both(140.0), sizes(&t, &[]));
+    assert_eq!(both(80.0), sizes(&t, &["landscape"]), "turned on or off it does not jump");
+    // two scenes as strong: the later is both's
+    let t = [
+        "<style select=\"@compact toolbar/key-sound\" height=\"120%\"/>",
+        "<style select=\"@landscape toolbar/key-sound-off\" height=\"90%\"/>",
+    ];
+    assert_eq!(both(90.0), sizes(&t, &["compact", "landscape"]));
+    // each written in the scene that wins: each its own
+    let t =
+        ["<style select=\"toolbar/lock\" height=\"120%\"/>", "<style select=\"toolbar/lock-open\" height=\"90%\"/>"];
+    assert_eq!(vec![("lock".to_string(), 120.0), ("lock-open".to_string(), 90.0)], sizes(&t, &[]));
+}
+
+#[test]
+fn a_size_that_no_bar_button_takes_is_warned_of() {
+    let said = |s: &str| styled_warnings(&[&format!("<style select=\"{s}\" height=\"120%\"/>")]);
+    for key in ["shift", "enter", "candidates-prev"] {
+        let w = said(&format!("toolbar/{key}"));
+        assert!(w.iter().any(|x| x.contains(&format!("toolbar/{key} is no button"))), "{w:?}");
+    }
+    assert!(sizes(&["<style select=\"toolbar/shift\" height=\"120%\"/>"], &[]).is_empty());
+    for s in
+        ["@im=pinyin toolbar", "@im=pinyin toolbar/emoji", "@field=password toolbar/emoji", "@keyboard=nine toolbar"]
+    {
+        let w = said(s);
+        assert!(w.iter().any(|x| x.contains(&format!("{s} never matches"))), "{w:?}");
+    }
+    assert!(said("@compact toolbar/lock-open").is_empty());
+}
+
+#[test]
+fn the_kotlin_reader_knows_the_same_buttons() {
+    let file = "../../keyboard-scene/src/commonMain/kotlin/org/fcitx/fcitx5/android/scene/Icons.kt";
+    let text = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file)).expect("Icons.kt");
+    let list = text.split("val BAR: Set<String> = setOf(").nth(1).and_then(|s| s.split(')').next()).expect("BAR");
+    assert_eq!(youmo_scene::icons::BAR.to_vec(), list.split('"').skip(1).step_by(2).collect::<Vec<_>>());
 }

@@ -172,6 +172,48 @@ pub struct FirstBlock {
     pub inset: Vec<f64>,
 }
 
+/// The bar's icons, % of the app's size: all's, and those of the buttons set apart, by icon name.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct BarIconSizes {
+    pub all: f64,
+    pub own: std::collections::HashMap<String, f64>,
+    /// Their colour, and one's lit; none for a theme that does not read.
+    pub icon: Option<u32>,
+    pub on_icon: Option<u32>,
+}
+
+/// `wire::window_scenes`, [key_style] as [key_style] gives it.
+#[uniffi::export]
+pub fn window_scenes(landscape: bool, compact: bool, key_style: Option<String>) -> Vec<String> {
+    calm(Vec::new, || wire::window_scenes(landscape, compact, key_style.as_deref()))
+}
+
+#[uniffi::export]
+pub fn bar_icon_sizes(theme: Arc<SceneTheme>, scenes: Vec<String>) -> BarIconSizes {
+    let plain = || BarIconSizes { all: 100.0, own: Default::default(), icon: None, on_icon: None };
+    calm(plain, || {
+        wire::theme_bar(&theme.0, &scenes.into_iter().collect()).map_or_else(plain, |b| BarIconSizes {
+            all: b.toolbar.sizes.all,
+            own: b.toolbar.sizes.own.into_iter().collect(),
+            icon: Some(b.toolbar.icon.0 as u32),
+            on_icon: Some(b.toolbar.on_icon.0 as u32),
+        })
+    })
+}
+
+/// The side in points of a bar button's icon drawn [side] at 100%: [percent] of it, made larger no more than a slot [cell]
+/// wide in a row [row] high holds. Up to 100% it is not cut, as the app never cut its own.
+#[uniffi::export]
+pub fn bar_icon_side(side: f64, percent: f64, cell: f64, row: f64) -> i32 {
+    calm(
+        || side as i32,
+        || {
+            let fits = youmo_scene::engine::bar_look::icon_side(side, percent, cell as i32, row as i32, 1.0);
+            fits.max((side * percent.min(100.0) / 100.0) as i32)
+        },
+    )
+}
+
 /// The theme's first candidate as filled, or with 首选词加底色 ([block]) one tinted where it leaves it unfilled; none
 /// unfilled.
 #[uniffi::export]
@@ -264,6 +306,26 @@ mod tests {
 
     fn room(set: SizeSettings, screen: (f64, f64)) -> KeyboardRoom {
         keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into(), false)
+    }
+
+    #[test]
+    fn the_bars_icons_follow_every_scene_of_the_window() {
+        let style = |scene: &str, size: i32, ink: &str| {
+            format!(r##"<style select="@{scene} toolbar" height="{size}%" icon-color="#ff{ink}"/>"##)
+        };
+        let own =
+            [style("compact", 80, "000080"), style("landscape", 120, "000120"), style("flat", 140, "000140")].concat();
+        let text = built_in::theme("pixel").unwrap().replace("</theme>", &format!("{own}</theme>"));
+        let theme = SceneTheme::new(text, false, HashMap::new(), HashMap::new(), None);
+        let look = |turned: bool, compact: bool, border: &str| {
+            let s = window_scenes(turned, compact, key_style(border.into(), "".into(), "".into(), "".into()));
+            let b = bar_icon_sizes(theme.clone(), s);
+            (b.all, b.icon.map(|c| c & 0xffffff))
+        };
+        assert_eq!(look(false, true, "On"), (80.0, Some(0x80)));
+        assert_eq!(look(true, false, "On"), (120.0, Some(0x120)));
+        assert_eq!(look(false, false, "Off"), (140.0, Some(0x140)));
+        assert_eq!(look(false, false, "On").0, 100.0);
     }
 
     #[test]
