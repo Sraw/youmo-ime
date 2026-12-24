@@ -1425,6 +1425,35 @@ mod tests {
         })
     }
 
+    // the record of 0.8.0, which took a word deleted back; this version writes no such commit
+    #[test]
+    fn a_word_deleted_and_put_in_twice_by_an_older_version_is_still_the_users() {
+        let mut s = LearnState::new();
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false, buries: true });
+        for seq in 1..=2 {
+            let row = Row {
+                flags: Row::PICK | Row::WHOLE,
+                code: Code::new(u16s("qp"), u16s("tianwang")),
+                prev: Text::new(),
+                words: words("甜王", "tian wang"),
+                how: Row::HOW_PICKED,
+                origin: Row::NONE,
+                shown: Text::new(),
+            };
+            s.apply(&LearnRecord::Commit(Commit {
+                seq,
+                minute: 2,
+                day: 1,
+                local_day: 20000,
+                flags: 0,
+                rows: vec![row],
+                takes: vec![],
+                continued: Text::new(),
+            }));
+        }
+        assert!(s.mine.contains_key(&u16s("甜王")));
+    }
+
     #[test]
     fn a_word_typed_split_is_the_users_at_once_up_to_twelve_characters_and_only_split() {
         let made = |text: &str, flags: i32| {

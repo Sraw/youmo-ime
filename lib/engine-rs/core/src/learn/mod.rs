@@ -23,7 +23,6 @@ pub mod record;
 pub mod records;
 pub mod simplifier;
 pub mod spelled_form;
-pub mod staged;
 pub mod state;
 pub mod testing;
 

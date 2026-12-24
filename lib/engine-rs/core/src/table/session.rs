@@ -21,7 +21,7 @@ use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
 use crate::session::table_run::{TableRun, Typed};
-use crate::session::table_run_words::{self, Found};
+use crate::session::table_run_words;
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
@@ -314,15 +314,27 @@ impl<'d> TableSession<'d> {
             self.followed.push((by, prev));
         }
         self.words.followed(action, &s, verified, composing, self.written_by);
-        if let Some(run) = self.words.ended.take() {
-            self.learn_run(&run);
-        }
+        self.learn_runs();
         s
     }
 
-    // the run's words learned as if each were picked by its code: the first time the user's (or, the table's, used),
-    // then up a place a time
-    fn learn_run(&mut self, run: &[Typed]) {
+    fn learn_runs(&mut self) {
+        // one whole has its parts in it, ended with it or by a reset before
+        let (ended, alone) = (self.words.ended.take(), self.words.alone.take());
+        if let Some(run) = &ended {
+            self.learn_run(run, false);
+        }
+        if let Some(run) = &alone {
+            self.learn_run(run, true);
+        }
+        if ended.is_some() {
+            self.followed.clear();
+        }
+    }
+
+    // the run's words, or where typed [alone] it whole, learned as if each were picked by its code: the first time the
+    // user's (or, the table's, used), then up a place a time
+    fn learn_run(&mut self, run: &[Typed], alone: bool) {
         let h = self.habits();
         if !self.learning || !h.learns() || self.table.rules.is_empty() {
             return;
@@ -331,34 +343,29 @@ impl<'d> TableSession<'d> {
         // learned simplified, as a pick is; the table's codes and blocks know it as typed
         // the run at once: 乾 is 干 only beside a character simplified text never has (there 乾隆 too, read 干隆, and
         // then not counted as used: few words keep 乾)
-        let whole: Text = run.iter().flat_map(|c| c.0.iter().copied()).collect();
-        let simplified = (l.simplify)(&whole);
+        let typed: Text = run.iter().flat_map(|c| c.0.iter().copied()).collect();
+        let simplified = (l.simplify)(&typed);
         let chars: Vec<Text> = rules::code_points(&simplified).into_iter().map(<[u16]>::to_vec).collect();
         let ends = l.words.boundaries(&simplified);
-        for (found, before, after, at) in table_run_words::found(&chars, &ends) {
-            let (Found::Word(word) | Found::Stretch(word)) = &found;
+        let found = if alone {
+            table_run_words::whole(&chars, &ends).into_iter().collect()
+        } else {
+            table_run_words::found(&chars, &ends)
+        };
+        for at in found {
+            let word = chars[at.clone()].concat();
             let typed: Text = run[at.clone()].iter().flat_map(|c| c.0.iter().copied()).collect();
-            let mine = h.mine_order(word) >= 0;
+            let mine = h.mine_order(&word) >= 0;
             // a word deleted stays in the record as such, the user's again or not
-            let deleted = h.buried(word) && !mine && self.shared.added_at(word).is_none();
-            if deleted || self.shared.blocked(word) || self.shared.blocked(&typed) {
+            let deleted = h.buried(&word) && !mine && self.shared.added_at(&word).is_none();
+            if deleted || self.shared.blocked(&word) || self.shared.blocked(&typed) {
                 continue;
-            }
-            if matches!(found, Found::Stretch(_)) && !mine {
-                let Some(l) = self.language.as_ref() else { return };
-                let log_prob = |t: &[u16]| l.words.log_prob_after(t, &[]);
-                let held = !table_run_words::function_edged(word)
-                    && table_run_words::cohesive(word, &before, &after, log_prob);
-                if !held || !self.saved.staged_seen(word, &before, &after) {
-                    continue;
-                }
             }
             let start = run[at.start].1;
             let prev = self.followed.iter().rev().find(|(by, _)| Some(*by) == start).map(|f| f.1.clone());
             let by = run[at].iter().rev().find_map(|c| c.1);
-            self.learn_word(word, &typed, mine, &prev.unwrap_or_default(), by);
+            self.learn_word(&word, &typed, mine, &prev.unwrap_or_default(), by);
         }
-        self.followed.clear();
     }
 
     // [word] as it is learned, [typed] as the table has it; [prev] the word before it, as a pick's; [by]: the commit
@@ -1364,10 +1371,8 @@ impl Session for TableSession<'_> {
     fn set_learning(&mut self, on: bool) {
         // a run is learned from by the field it was typed in, never by the one focused as it ends
         if on != self.learning {
-            self.words.end();
-            if let Some(run) = self.words.ended.take() {
-                self.learn_run(&run);
-            }
+            self.words.leave();
+            self.learn_runs();
         }
         self.learning = on;
         if let Some(l) = self.look_up.as_mut() {
@@ -1489,7 +1494,8 @@ impl Session for TableSession<'_> {
 
     // Enter between: the space is on a new line, typed
     fn passed_on(&mut self) {
-        self.words.end();
+        self.words.reset();
+        self.learn_runs();
         self.journaled(|j, r| j.passed_on(r));
         self.committed_itself_at = None;
         self.self_emoji.clear();

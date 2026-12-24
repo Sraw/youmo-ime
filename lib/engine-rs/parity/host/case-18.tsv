@@ -138,7 +138,7 @@ c		乣	xm
 c		龝	yo	
 c		乖丝	cyc	
 e	panel	jv:0@2	@-1	@-1	0	1
-e	candidates	15	0	0	0
+e	candidates	-1	0	0	0
 c		丸		
 c		龥		
 c		両乏	nd	
@@ -154,26 +154,33 @@ c		丳	xh
 c		龅	xh	
 c		三	yw	
 c		丙	yw	
+c		丳丨	nc	
 e	panel	jvn:0@3	@-1	@-1	0	1
-e	candidates	4	0	0	0
+e	candidates	5	0	0	0
 c		両乏	d	
 c		亃	j	
 c		乬乸丠	n	
 c		亱乸不	q	
-e	commit	両乏	-1
-e	key	99	0	99	0	-1
+c		丳丨	c	
+e	commit	丳丨	-1
 e	panel	@-1	@-1	@-1	0	0
-e	candidates	0	0	0	0
-= 0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
 ? candidates 0 3
-= 0
+= 1
+c		一专乼井		
 > key 32 0
-e	key	32	0	32	0	-1
-= 0
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	1	1	-1	0
+c		一专乼井		
+= 1
 > context -
 = 0
 > type ig ih
 e	key	105	0	105	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
 e	panel	g:0@1	@-1	@-1	0	1
 e	candidates	0	0	0	0
 e	panel	@-1	@-1	@-1	0	0

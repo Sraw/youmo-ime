@@ -151,18 +151,24 @@ class LexiconUatTest {
 
     @Test
     @Uat("WD-08b")
-    fun aLearnedWordDeletedRoundAfterRoundRanksAsBefore() = with(EngineReplay()) {
+    fun aLearnedWordDeletedIsNotLearnedAgainTypedRoundAfterRound() = with(EngineReplay()) {
         val before = typed("mohou").first()
-        for (round in 1..5) {
+        fun apart() {
             typed("mohou")
             pick("莫")
             pick("猴")
-            typed("mohou")
-            pick("莫猴")
-            val learned = engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "莫猴" }
-            assertEquals("round $round", 1, learned.size)
-            engines.removeWords(learned)
+        }
+        apart()
+        typed("mohou")
+        pick("莫猴")
+        val learned = engines.userWords(UserWord.Kind.LEARNED).filter { it.text == "莫猴" }
+        assertEquals(1, learned.size)
+        engines.removeWords(learned)
+        for (round in 1..5) {
             assertEquals("round $round", before, typed("mohou").first())
+            assertFalse("round $round", "莫猴" in candidates)
+            assertFalse("round $round", "莫猴" in listed(UserWord.Kind.LEARNED))
+            apart()
         }
     }
 

@@ -150,17 +150,6 @@ impl Scene {
         s
     }
 
-    // 指导 in a file damaged under it, as a rewrite refused found
-    fn damaged() -> Scene {
-        let s = Scene::guided();
-        let mut log = s.dir.log();
-        log[FORMAT.header().len() + 4] ^= 1;
-        std::fs::write(s.dir.0.join(log::FILE), log).unwrap();
-        assert!(s.log().rewrite(&mut |_, _| true).is_err());
-        assert!(s.log().on_disk() && !s.log().takes_rewrites());
-        s
-    }
-
     /// The next start, [disk] refusing.
     fn reopened(self, disk: Refusing) -> Scene {
         self.log().close();
@@ -810,72 +799,14 @@ fn only_the_logs_last_records_are_dropped_an_emptied_mark_not_among_them() {
     assert_eq!(dropped(&[log, encode(&forget("你"))].concat(), &[act]), None, "not the last");
 }
 
+// 0.8.0's words waiting to be learned
 #[test]
-fn every_clear_takes_the_staged_stretches_with_it() {
-    let staged =
-        |s: &Scene, before: &str| s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s(before), &u16s(""));
-    let rows = [
-        ("the recent", false, 0),
-        ("what is learned", false, 1),
-        ("everything", false, 2),
-        ("what is learned, the record damaged", true, 1),
-        ("everything, the record damaged", true, 2),
-    ];
-    let left = rows.map(|(why, damaged, clear)| {
-        let mut s = if damaged { Scene::damaged() } else { Scene::guided() };
-        assert!(!staged(&s, "叫"));
-        let on_disk = s.dir.file(&format!("{}.staged", log::FILE));
-        assert!(on_disk.exists());
-        match clear {
-            0 => assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
-            _ => assert!(s.control.clear_learned(clear == 2, &mut |_| {}).unwrap()),
-        }
-        // a stretch still staged is learned as it is seen again
-        (why, on_disk.exists(), staged(&s, "去"))
-    });
-    assert_eq!(left, rows.map(|(why, ..)| (why, false, false)));
-}
-
-// 甜王 and as many more as it takes, each seen once; those the file beside the record has
-fn stages(s: &Scene, from: u32, n: u32) {
-    for i in from..from + n {
-        let text = format!("{}王", char::from_u32(0x4e00 + i).unwrap());
-        assert!(!s.log().staged().seen(&u16s("wubi"), &u16s(&text), &u16s("叫"), &u16s("")));
-    }
-}
-
-fn staged_on_disk(s: &Scene) -> Vec<String> {
-    let file = std::fs::read_to_string(s.dir.0.join(format!("{}.staged", log::FILE))).unwrap();
-    file.lines().skip(1).map(|l| l.split('\t').nth(1).unwrap().chars().next().unwrap().to_string()).collect()
-}
-
-#[test]
-fn a_stretch_the_disk_did_not_take_is_in_the_file_at_the_next_one_seen() {
-    let s = Scene::guided();
-    stages(&s, 0, 1);
-    set(&s.disk.next, true);
-    stages(&s, 1, 1);
-    assert_eq!(staged_on_disk(&s), ["一"]);
-    stages(&s, 2, 1);
-    assert_eq!(staged_on_disk(&s), ["一", "丁", "丂"]);
-}
-
-#[test]
-fn a_full_disk_is_not_asked_to_write_the_staged_stretches_anew_at_each_one_seen() {
-    // (seen before the disk was full, seen after it until those meanwhile are in the file)
-    let rows = [("with a file", 1, 2), ("with none yet", 0, 200)];
-    let told = rows.map(|(why, before, after)| {
-        let s = Scene::guided();
-        stages(&s, 0, before);
-        s.full(true);
-        s.disk.kill_in.store(1000, Ordering::SeqCst);
-        stages(&s, 1, 100);
-        let few = 1000 - s.disk.kill_in.load(Ordering::SeqCst) < 10;
-        s.full(false);
-        stages(&s, 101, after);
-        (why, few, staged_on_disk(&s).contains(&"乢".to_string()))
-    });
-    assert_eq!(told, rows.map(|r| (r.0, true, true)));
+fn a_start_deletes_the_staged_file_an_older_version_left() {
+    let s = with_files_beside();
+    let mut log = LearnLog::new(Some(s.dir.file(log::FILE)), s.clock.clone(), LogOptions::default());
+    log.open();
+    assert_eq!(holding(&s.dir, "甜王"), [""; 0]);
+    assert!(log.state().buried.contains(&u16s("指导")));
 }
 
 // @Uat("PR-112")
@@ -964,13 +895,14 @@ fn holding(dir: &Dir, text: &str) -> Vec<String> {
     names
 }
 
-/// 指导 deleted, and 甜王 staged; what a writing of each file killed halfway left beside it.
+/// 指导 deleted, and 甜王 staged by 0.8.0; what a writing of each file killed halfway left beside it.
 fn with_files_beside() -> Scene {
     let mut s = Scene::guided();
     s.forget("指导");
-    assert!(!s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s("叫"), &u16s("")));
     std::fs::write(s.dir.0.join("learn.log.kept.new"), "youmo-kept 1\nburied\t指导\n").unwrap();
-    std::fs::write(s.dir.0.join("learn.log.staged.new"), "youmo-staged 1\nwubi\t甜王\t叫\t\n").unwrap();
+    for name in ["learn.log.staged", "learn.log.staged.new"] {
+        std::fs::write(s.dir.0.join(name), "youmo-staged 1\nwubi\t甜王\t叫\t\n").unwrap();
+    }
     assert_eq!(holding(&s.dir, "指导"), ["", ".kept", ".kept.new"]);
     assert_eq!(holding(&s.dir, "甜王"), [".staged", ".staged.new"]);
     s

@@ -150,6 +150,8 @@ pub struct Engines<'d> {
     learns: bool,
     told: Option<(Context, bool)>,
     owed: bool,
+    // the last commit, and whose
+    wrote_last: (String, Text),
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -203,6 +205,7 @@ impl<'d> Engines<'d> {
             learns: false,
             told: None,
             owed: false,
+            wrote_last: Default::default(),
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -412,6 +415,9 @@ impl<'d> Engines<'d> {
         self.voice_answered(im, event, &s, learning, voice);
         self.left = Left::by(&s);
         self.wrote(&s);
+        if !s.commit.is_empty() {
+            self.wrote_last = (im.to_string(), s.commit.clone());
+        }
         if self.habits_due && self.left == Left::Nothing {
             self.habits_done();
         }
@@ -740,12 +746,17 @@ impl<'d> Engines<'d> {
         for name in alone {
             let mut kc = c.clone();
             kc.offers = name == im;
+            if im::is_table(&name) && self.wrote_last.0 != name {
+                kc.wrote = self.wrote_last.1.clone();
+            }
             let (_, mut board) = self.split(&name);
             let shows = board.context(&name, &kc, learning);
             if name == im && shows && self.desk.sessions.get(&name).is_some_and(|s| s.is_english()) {
                 offers = true;
             }
         }
+        // a table's or 笔画's, made at its first key, has what is typed first beside this too
+        self.owed |= (im::is_table(im) || im == im::STROKE) && !self.desk.keyboards.contains_key(im);
         for pair in [im::PINYIN, im::SHUANGPIN] {
             let mut pc = c.clone();
             pc.offers = im == pair;

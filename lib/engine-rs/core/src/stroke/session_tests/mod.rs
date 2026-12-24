@@ -383,7 +383,7 @@ fn recalled_words_never_picked_come_after_the_dictionarys_the_last_typed_first()
 }
 
 #[test]
-fn a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked() {
+fn a_recalled_word_deleted_is_not_recalled_again_typed_again_nor_the_users_picked_by_its_characters() {
     let typist = Typist::new();
     let mut d = Drawing::new(&typist);
     let typed = |d: &mut Drawing| {
@@ -398,19 +398,16 @@ fn a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_on
     d.keys("p's");
     let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
     d.act(Action::Forget(at));
-    assert!(!recalled() && !typist.habits.buried(&u16s("人交")));
-    typed(&mut d);
-    assert!(recalled());
-    d.pick("p's", "人交");
-    d.pick("p's", "人交");
-    assert!(mine(&typist, "人交"));
-    // now the user's, deleted: no longer learned from being typed
-    d.act(Action::Reset);
-    d.keys("p's");
-    let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
-    d.act(Action::Forget(at));
-    typed(&mut d);
     assert!(!recalled() && typist.habits.buried(&u16s("人交")));
+    typed(&mut d);
+    assert!(!recalled());
+    for _ in 0..2 {
+        d.keys("p's");
+        d.pick("", "人");
+        d.pick("", "交");
+    }
+    d.act(Action::Reset);
+    assert!(!mine(&typist, "人交") && !typist.habits.typed_whole(2).contains(&u16s("人交")));
 }
 
 #[test]
@@ -539,7 +536,7 @@ fn a_word_typed_split_follows_the_word_before_its_first_part() {
 
 #[test]
 fn a_split_word_is_the_users_as_it_is_learned_simplified() {
-    // 人交 learned as 人亁, which the user may have deleted: put in again it counts again, as in pinyin
+    // 人交 learned as 人亁, which the user may have deleted: put in again it does not count
     agree([("new", false), ("deleted", true)].map(|(why, deleted)| {
         let typist = Typist::new();
         if deleted {
@@ -551,7 +548,7 @@ fn a_split_word_is_the_users_as_it_is_learned_simplified() {
         for (keys, text) in [("ps'szh", "人"), ("", "交")] {
             d.pick(keys, text);
         }
-        (why, (counts(&typist, "人亁"), counts(&typist, "人交")), (true, false))
+        (why, (counts(&typist, "人亁"), counts(&typist, "人交")), (!deleted, false))
     }));
 }
 

@@ -205,23 +205,25 @@ final class TypingUITests: XCTestCase {
         (env["ENGINE_FILES"] ?? "").contains("\(file).data")
     }
 
-    /// 莫 then 猴 picked apart, then 莫猴 again: a word in no dictionary committed twice is learned (the user's own).
-    /// Learning, the second time 莫猴 is offered whole ([learning]); not learning, it is picked apart again.
-    private func makeMohou(learning: Bool) {
+    /// 莫 then [last] picked apart, then both again: a word in no dictionary committed twice is learned (the user's own).
+    /// One deleted once is not learned again: a test after another's deletion takes another [last].
+    /// Learning, the second time the word is offered whole ([learning]); not learning, it is picked apart again.
+    private func makeMohou(learning: Bool, last: String = "猴") {
+        let word = "莫" + last
         for time in 0..<2 {
             type("mohou")
             if time == 1 && learning {
-                XCTAssertTrue(candidate("莫猴").waitForExistence(timeout: 5), "the first commit learned")
-                candidate("莫猴").tap()
+                XCTAssertTrue(candidate(word).waitForExistence(timeout: 5), "the first commit learned")
+                candidate(word).tap()
                 continue
             }
             XCTAssertTrue(candidate("莫").waitForExistence(timeout: 5))
-            if time == 1 { XCTAssertFalse(candidate("莫猴").exists, "nothing learned") }
+            if time == 1 { XCTAssertFalse(candidate(word).exists, "nothing learned") }
             candidate("莫").tap()
-            XCTAssertTrue(candidate("猴").waitForExistence(timeout: 5))
-            candidate("猴").tap()
+            XCTAssertTrue(candidate(last).waitForExistence(timeout: 5))
+            candidate(last).tap()
         }
-        XCTAssertTrue(fieldText().contains("莫猴莫猴"), fieldText())
+        XCTAssertTrue(fieldText().contains(word + word), fieldText())
     }
 
     /// The row or link [id] tapped, scrolled to first (the keyboard may be over it).
@@ -243,8 +245,8 @@ final class TypingUITests: XCTestCase {
         }
     }
 
-    /// The word page, once its listing is read (读取中… until then); 莫猴's row on it.
-    private func openWords() -> XCUIElement {
+    /// The word page, once its listing is read (读取中… until then); [word]'s row on it.
+    private func openWords(_ word: String = "莫猴") -> XCUIElement {
         if !app.buttons["learnedWords"].exists { open("settings-words") }
         open("learnedWords")
         XCTAssertTrue(app.navigationBars["自动学到的词"].waitForExistence(timeout: 10))
@@ -253,11 +255,11 @@ final class TypingUITests: XCTestCase {
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: reading)
         // the page asks for 20 s: a keyboard in the background may get no CPU to let go of the store
         waitForExpectations(timeout: 40)
-        return app.descendants(matching: .any)["word-莫猴"]
+        return app.descendants(matching: .any)["word-\(word)"]
     }
 
     /// Learned in the keyboard, kept across its restart, listed on the app's word page, deleted there, and the
-    /// keyboard's next showing has it no more.
+    /// keyboard's next showing has it no more. On a device it needs a store it was not deleted in before: 全部清空 first.
     func test4Learning() {
         launch()
         makeMohou(learning: true)
@@ -328,8 +330,8 @@ final class TypingUITests: XCTestCase {
         Thread.sleep(forTimeInterval: max(0, 7 - Date().timeIntervalSince(held)))
         // the cursor moved (a reset): the store had again, the app done with it
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
-        makeMohou(learning: true)
-        let word = openWords()
+        makeMohou(learning: true, last: "候")
+        let word = openWords("莫候")
         XCTAssertTrue(word.waitForExistence(timeout: 10), "learned into the store:\n\(app.debugDescription)")
         word.swipeLeft()
         let delete = app.buttons["删除"].firstMatch

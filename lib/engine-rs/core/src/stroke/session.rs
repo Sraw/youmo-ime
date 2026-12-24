@@ -17,7 +17,7 @@ use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
 use crate::session::predictions::{ModelWords, Parts, Predictions};
 use crate::session::table_habit_order::{self, Ranks};
-use crate::session::table_run::TableRun;
+use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words;
 use crate::session::{
     Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
@@ -640,7 +640,8 @@ impl<'d> StrokeSession<'d> {
         }
         if typed == StrokeKeys::SEPARATOR {
             // what was typed just before can be recalled by this very word
-            self.end_run();
+            self.run.end();
+            self.learn_runs();
         }
         // a list still of the pattern before it
         let split = typed == StrokeKeys::SEPARATOR && self.cursor == self.pattern.len() && !self.found.is_empty();
@@ -1006,25 +1007,35 @@ impl<'d> StrokeSession<'d> {
         } else {
             self.run.followed(action, s, verified, self.composing(), self.written_by);
         }
-        self.learn_run();
+        self.learn_runs();
     }
 
-    fn end_run(&mut self) {
-        self.run.end();
-        self.learn_run();
+    // the words of the runs just ended that 分词 could not type yet, for it alone
+    fn learn_runs(&mut self) {
+        let (ended, alone) = (self.run.ended.take(), self.run.alone.take());
+        if let Some(run) = &ended {
+            self.learn_run(run, false);
+        }
+        if let Some(run) = &alone {
+            self.learn_run(run, true);
+        }
     }
 
-    // the words of a run just ended that 分词 could not type yet, for it alone
-    fn learn_run(&mut self) {
-        let Some(run) = self.run.ended.take() else { return };
+    fn learn_run(&mut self, run: &[Typed], alone: bool) {
         let h = self.habits();
         if !self.learning || !h.learns() {
             return;
         }
         let user = self.model();
         let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
-        for (word, at) in table_run_words::recalled(&chars, &self.p.words.boundaries(&chars.concat())) {
-            let word = (self.p.simplify)(&word);
+        let ends = self.p.words.boundaries(&chars.concat());
+        let found = if alone {
+            table_run_words::whole(&chars, &ends).into_iter().collect()
+        } else {
+            table_run_words::recalled(&chars, &ends)
+        };
+        for at in found {
+            let word = (self.p.simplify)(&chars[at.clone()].concat());
             // the lexicon's 分词 has already, but for one with a character past the BMP, which it lists under no strokes
             let listed = self.p.words.id(&word) != NO_WORD && !word.iter().any(|c| (0xD800..0xE000).contains(c));
             if !listed && !h.buried(&word) && !user.is_some_and(|u| u.has_own_text(&word) || u.blocks_text(&word)) {
@@ -1093,6 +1104,10 @@ impl<'d> StrokeSession<'d> {
         if offer == Offer::Forget && word {
             // one copy of the user's words: gone from every input, whatever its strokes
             (self.p.forgotten)(&item.text);
+            // one only typed before is no word of the user's in the record: deleted all the same
+            if self.p.words.id(&item.text) == NO_WORD && !h.buried(&item.text) {
+                h.delete(&item.text);
+            }
         } else if offer == Offer::Forget {
             h.forget_under(&code, &item.text);
             under = Some(self.pattern.clone());
@@ -1204,11 +1219,7 @@ impl<'d> StrokeSession<'d> {
     // user has, the user deleted or blocked
     fn made_reading(&self, text: &[u16]) -> Option<Text> {
         let user = self.model();
-        // pinyin learns a short one deleted again, put in twice more
-        if self.p.words.id(text) != NO_WORD
-            || code_point_count(text) > MAX_FORMED && self.habits().buried(text)
-            || user.is_some_and(|u| u.has_text(text) || u.blocks_text(text))
-        {
+        if self.p.words.id(text) != NO_WORD || user.is_some_and(|u| u.has_text(text) || u.blocks_text(text)) {
             return None;
         }
         (self.p.reading_of)(text)
@@ -1363,7 +1374,8 @@ impl Session for StrokeSession<'_> {
     fn set_learning(&mut self, on: bool) {
         // a run is learned from by the field it was typed in, never by the one focused as it ends
         if on != self.learning {
-            self.end_run();
+            self.run.leave();
+            self.learn_runs();
         }
         self.learning = on;
     }
@@ -1477,7 +1489,8 @@ impl Session for StrokeSession<'_> {
     }
 
     fn passed_on(&mut self) {
-        self.end_run();
+        self.run.reset();
+        self.learn_runs();
         let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
         self.journal.passed_on(&r);
         self.sync();
