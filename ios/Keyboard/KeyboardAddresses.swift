@@ -68,6 +68,7 @@ extension KeyboardViewController {
         // what is replaced is an address's, one unit to a character
         for _ in 0..<(o.deleteBefore + o.deleteAfter) { proxy.deleteBackward() }
         proxy.insertText(o.text)
+        wentIn(o.text)
         let back = o.text.utf16.count - Int(o.cursor)
         if back > 0 { proxy.adjustTextPosition(byCharacterOffset: -back) }
         writing = false

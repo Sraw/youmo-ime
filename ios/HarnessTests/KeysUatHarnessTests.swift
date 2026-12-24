@@ -302,7 +302,7 @@ final class KeysUatHarnessTests: UatHarnessCase {
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         let word = app.buttons["cand-0"].label
         swipeUp("1")
-        XCTAssertTrue(h.until { fieldText() == word }, "\(fieldText()), not the first: \(word)")
+        XCTAssertTrue(h.until { fieldText() == word + "1" }, "\(fieldText()), not the first and a 1: \(word)")
         // English's nine keys: the same, half width; changed for one it is changed for both
         try launch(nine: true, options: "english_keyboard=NineKeys,key_lists=@2\\nt9/1\tset\t*\t1\t.\t@")
         XCTAssertEqual(list("1").labels, ["1", "。", "@"])

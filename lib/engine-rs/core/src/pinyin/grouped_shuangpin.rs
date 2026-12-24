@@ -8,7 +8,7 @@ use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::Keyed;
 use super::keys::{SlipCost, Slips, Touch, pressed_twice};
 use super::latin::{LatinSource, letter_syllable, marked_on_keys};
-use super::nine_keys::{self, NineKeyLetters};
+use super::nine_keys::{KEY_DP, NineKeyLetters};
 use super::spelling_index::{SyllableMatches, finals_after, keep_best, split, variants};
 use super::t9::{added_chaizi, place_on};
 use super::{Fuzzy, Segmenter, ShuangpinScheme, syllables};
@@ -31,19 +31,10 @@ fn know(known: &mut Vec<(String, i32)>, code: &str, flags: i32) {
     }
 }
 
-// how a tap on a layout's own groups weighs a key's letters: nothing until this much farther (dp) from a letter's part of
-// the key than the key's middle is, so one who aims at the middle is not misread; then so much (log10) a dp, up to
-// [LEAN]
-const DEAD_DP: f32 = 21.0;
-const LEAN_PER_DP: f32 = 0.3;
-const LEAN: f32 = 3.0;
 /// Of that on a key slipped to: slight, as a slip lands by its near edge whichever letter was meant.
 const SLIPPED: f32 = 0.1;
 /// A slip onto a pair that reads as typed: on few keys nearly every slip does, and the usual -2 hides most of them.
 const LEGAL: f32 = -1.0;
-// a key of a tap told without its size
-const KEY_DP: (f32, f32) = (60.0, 56.0);
-
 fn single(syllable: i32) -> SyllableMatches {
     SyllableMatches { syllables: vec![syllable], flags: vec![0] }
 }
@@ -358,18 +349,6 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         }
     }
 
-    // how far a tap at [place] on [key], (width, height) dp in size, goes against each of its letters
-    fn weighed(&self, key: u16, place: f32, (w, h): (f32, f32), stacked: bool) -> Weighed {
-        if place.is_nan() || !self.letters.weighs(key) {
-            return Vec::new();
-        }
-        // a place of one number runs along the letters: down a key a layout stacks
-        let size = if stacked && nine_keys::place_y(place).is_nan() { (h, w) } else { (w, h) };
-        let middle = self.letters.away(key, nine_keys::place(0.5, 0.5), size);
-        let tapped = self.letters.away(key, place, size);
-        tapped.iter().zip(&middle).map(|(t, m)| (LEAN_PER_DP * (t - m - DEAD_DP)).clamp(0.0, LEAN)).collect()
-    }
-
     /// How far the taps go against match [i] of [set]: the way they go least against, of those with its fewest flags.
     fn against(&self, set: u32, i: usize, first: &Weighed, second: &Weighed) -> f32 {
         let ways = &self.typed[&set][i];
@@ -409,7 +388,7 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         };
         let weighed = |key: u16, at: usize| {
             let (size, stacked) = size(at);
-            self.weighed(key, tap(at), size, stacked)
+            self.letters.weighed(key, tap(at), size, stacked)
         };
         let first = weighed(key, at);
         let second = next.map_or_else(Vec::new, |n| weighed(n, at + 1));
@@ -481,7 +460,8 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                 // a key that says lean="off" has no place, so none on the neighbour
                 let place = if taps[j].is_nan() { f32::NAN } else { place_on(touch, near, taps[j]) };
                 let size = (near.nw * touch.width_dp, near.nh * touch.height_dp);
-                let onto: Weighed = self.weighed(d, place, size, near.stacked).iter().map(|w| SLIPPED * w).collect();
+                let onto: Weighed =
+                    self.letters.weighed(d, place, size, near.stacked).iter().map(|w| SLIPPED * w).collect();
                 let (first, second) = if j == 0 { (&onto, weighed[1]) } else { (weighed[0], &onto) };
                 for i in 0..m.len() {
                     let s = m.syllables[i];

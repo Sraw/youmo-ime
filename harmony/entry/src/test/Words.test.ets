@@ -3,8 +3,8 @@ import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
   ADDED, anyUnsaved, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
-  TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, wordDetail, WordLists, WordOp, WordRow,
-  WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
+  TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, undoRefused, WordLists, WordOp, WordRow,
+  WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordsGone, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut
 } from '../main/ets/common/Words';
 
 const NAMED = (scheme: string): string => scheme === 'Xiaohe' ? '小鹤' : '';
@@ -29,10 +29,19 @@ class Doors implements WordDoors {
     }
     return { outcome: 'put', pinyin: pinyin.length > 0 ? pinyin : 'guessed' };
   }
-  removeWords(kind: string, rows: WordRow[]): number {
+  undoes: string = 'done';
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
     this.calls.push(`remove:${rows.map((r: WordRow) => r.text).join()}`);
     this.refusals += this.fullDisk ? 1 : 0;
-    return rows.length;
+    return { count: rows.length, undo: rows.map((r: WordRow) => r.text).join() };
+  }
+  undoRemoval(undo: string): string {
+    this.calls.push(`undo:${undo}`);
+    return this.undoes;
+  }
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    this.calls.push(`edit:${word.text}>${text} ${pinyin}`);
+    return { outcome: 'put', pinyin: pinyin };
   }
   userWords(kind: string): WordRow[] {
     return [];
@@ -78,11 +87,15 @@ function item(text: string, form: string, scheme: string): ItemRow {
 }
 
 function mail(ops: WordOp[], done: number, asked: string, answered: string): WordMail {
-  return { wordOps: JSON.stringify(ops), wordsDone: done, wordsAsked: asked, wordsAnswered: answered };
+  return { wordOps: JSON.stringify(ops), wordsDone: done, wordsAsked: asked, wordsAnswered: answered, words: '', wordsUndo: '', clearedAt: 0 };
 }
 
 function opOf(id: number, kind: string, text: string, how: string): WordOp {
   return { id: id, op: how, kind: kind, text: text, pinyin: '', rows: how === 'remove' ? [row(text, '', 0)] : [] };
+}
+
+function undoOf(id: number, of: number): WordOp {
+  return { id: id, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [], of: of };
 }
 
 function valueOf(writes: [string, string | number][], key: string): string | number | undefined {
@@ -127,24 +140,76 @@ export default function wordsTest() {
       expect(back.of(ADDED).length).assertEqual(0);
     });
 
-    it('searchMatchesTextOrPinyinWithoutSpaces', 0, () => {
-      const rows = [row('幽默', 'you mo', 0), row('我们', 'wo men', 3)];
-      expect(wordsFound(rows, 'youm').map((w: WordRow) => w.text).join()).assertEqual('幽默');
-      expect(wordsFound(rows, '我').map((w: WordRow) => w.text).join()).assertEqual('我们');
-      expect(wordsFound(rows, ' ').length).assertEqual(2);
-      // the word in any case, ' ignored, prefix matches first
-      const more = [row('我们的', "wo'men de", 1), row('iPhone', 'iphone', 1), row('他们', 'ta men', 1)];
-      expect(wordsFound(more, 'IPHONE').map((w: WordRow) => w.text).join()).assertEqual('iPhone');
-      expect(wordsFound(more, "men").map((w: WordRow) => w.text).join()).assertEqual('我们的,他们');
-      expect(wordsFound(more, 'tamen').map((w: WordRow) => w.text).join()).assertEqual('他们');
-      expect(wordsFound([row('他们', 'ta men', 1), row('们', 'men', 1)], 'men').map((w: WordRow) => w.text).join()).assertEqual('们,他们');
-      expect(wordDetail(rows[1], LEARNED)).assertEqual('wo men · 打过 3 次');
-      // learned with its count rounded to 0: once at least, as Android's coerceAtLeast(1)
-      expect(wordDetail(row('你好', 'ni hao', 0.2), LEARNED)).assertEqual('ni hao · 打过 1 次');
-      // an added one shows no count, whatever the engine has counted
-      expect(wordDetail(rows[1], ADDED)).assertEqual('wo men');
+    it('aRemovalAsksHowMany', 0, () => {
       expect(removalAsked(LEARNED, 1)).assertEqual('删除这 1 个词？');
       expect(removalAsked(BLOCKED, 2)).assertEqual('恢复显示这 2 个词？');
+    });
+
+    // @Uat("WD-126")
+    it('aRemovalNotYetDoneIsTakenBackWithNothingAskedOfTheEngine', 0, () => {
+      const d = new Doors();
+      const ops = [opOf(1, ADDED, '甲', 'remove'), opOf(2, ADDED, '乙', 'remove'), undoOf(3, 1)];
+      expect(listStatus(0, ops, 0).endsWith('1 项改动下次打开键盘时生效')).assertTrue();
+      const m = mail(ops, 0, 'a', '');
+      const results = valueOf(wordsAnswer(d, m, 1), WORD_RESULTS) as string;
+      expect(d.calls.join()).assertEqual('remove:乙');
+      expect(results).assertEqual('{"1":"done","2":"removed:1","3":"done"}');
+      expect(m.wordsDone).assertEqual(3);
+    });
+
+    // @Uat("WD-126")
+    it('aRemovalDoneIsUndoneByWhatWasKeptOfItOnceAndForAnHour', 0, () => {
+      const d = new Doors();
+      const start = 1_700_000_000_000;
+      const m = mail([opOf(start, ADDED, '甲', 'remove')], 0, 'a', '');
+      wordsAnswer(d, m, start + 1);
+      // listed again before the undo, by another request
+      m.wordsAsked = 'b';
+      wordsAnswer(d, m, start + 2);
+      const undone = (id: number, now: number, undo: string, cleared: number): string => {
+        const next = mail([undoOf(id, start)], id - 1, 'b', 'b');
+        next.wordsUndo = undo;
+        next.clearedAt = cleared;
+        d.calls = [];
+        const said = valueOf(wordsAnswer(d, next, now), WORD_RESULTS) as string;
+        m.wordsUndo = next.wordsUndo;
+        return `${JSON.parse(said)[String(id)]} ${d.calls.join()}`;
+      };
+      const kept = m.wordsUndo;
+      expect(undone(start + 9, start + 10, kept, 0)).assertEqual('done undo:甲');
+      expect(undone(start + 19, start + 20, m.wordsUndo, 0)).assertEqual('gone ');
+      // the hour is to the tap, not to when the keyboard next opens
+      expect(undone(start + 9, start + 86_400_000, kept, 0)).assertEqual('done undo:甲');
+      expect(undone(start + 3_600_000, start + 3_600_001, kept, 0)).assertEqual('gone ');
+      expect(undone(start + 9, start + 10, kept, start + 5)).assertEqual('gone ');
+      d.undoes = 'failed';
+      expect(undone(start + 9, start + 10, kept, 0)).assertEqual('undo_failed undo:甲');
+      expect(resultSaid('undo_failed')).assertEqual('没撤销成：学到的词现在存不下');
+      // refused: kept however long, to be asked again
+      d.undoes = 'done';
+      expect(undone(start + 7_200_000, start + 7_200_001, m.wordsUndo, 0)).assertEqual('done undo:甲');
+      expect(opsMissed([undoOf(start + 9, start)], start + 9, `{"${start + 9}":"gone"}`).join()).assertEqual('「撤销」已经撤销不了了');
+    });
+
+    // @Uat("WD-126")
+    it('anUndoTheDiskRefusedIsOfferedAgainTillSomethingElseIsAsked', 0, () => {
+      const ops = [undoOf(5, 1)];
+      expect(undoRefused(ops, 5, '{"5":"undo_failed"}')?.of).assertEqual(1);
+      expect(undoRefused(ops, 5, '{"5":"done"}')).assertUndefined();
+      expect(undoRefused(ops, 4, '{"5":"undo_failed"}')).assertUndefined();
+      expect(undoRefused([undoOf(5, 1), opOf(6, ADDED, '乙', 'remove')], 5, '{"5":"undo_failed"}')).assertUndefined();
+      expect(undoRefused(ops, 5, 'null')).assertUndefined();
+    });
+
+    // @Uat("WD-127")
+    it('aWordIsEditedByOneRequest', 0, () => {
+      const d = new Doors();
+      const edit = opOf(1, ADDED, '乙', 'edit');
+      edit.rows = [row('甲', 'jia', 0)];
+      edit.pinyin = 'yi';
+      const results = valueOf(wordsAnswer(d, mail([edit], 0, 'a', ''), 1), WORD_RESULTS) as string;
+      expect(d.calls.join()).assertEqual('edit:甲>乙 yi');
+      expect(results).assertEqual('{"1":"put:yi"}');
     });
 
     it('resultsSayWhatAndroidSays', 0, () => {
@@ -210,6 +275,20 @@ export default function wordsTest() {
       done();
     });
 
+    // @Uat("WD-126")
+    it('whatUndoesARemovalIsNotedBeforeItIsMarkedDone', 0, async (done: Function) => {
+      const m = mail([opOf(1, ADDED, '甲', 'remove')], 0, 'a', '');
+      const steps: string[] = [];
+      await wordsAnswerPut(new Doors(), m, 5, true, (key: string, value: string | number) => {
+        steps.push(key);
+        return Promise.resolve();
+      }, () => {
+        steps.push(`${m.wordsDone} ${m.wordsUndo}`);
+      });
+      expect(steps.slice(0, 2).join()).assertEqual(`1 {"id":1,"undo":"甲"},${WORDS_DONE}`);
+      done();
+    });
+
     it('nothingIsAnsweredWhileTheDataDirectoryIsNotFound', 0, async (done: Function) => {
       const doors = new Doors();
       const m = mail([opOf(1, '', '你好', 'add')], 0, 'a1', '');
@@ -251,7 +330,12 @@ export default function wordsTest() {
       // lists an older build wrote have none
       expect(listsOf('{"at":3}').items(PINS).length).assertEqual(0);
       expect(opsMissed(ops, 2, '{"1":"failed:boom"}').join('|')).assertEqual('「你」没做成：boom');
-      expect(listStatus(new WordLists(), ops, 1)).assertEqual('还没用键盘打过字：打几个字再回来；1 项改动下次打开键盘时生效');
+      expect(listStatus(0, ops, 1)).assertEqual('还没用键盘打过字：打几个字再回来；1 项改动下次打开键盘时生效');
+    });
+
+    // @Uat("PY-94")
+    it('aTablesKeyboardIsNamedAfterTheTable', 0, () => {
+      expect(itemDetail(item('你', 'table_keys14', '五笔98'), PINS, NAMED)).assertEqual('在 ni 下第一 · 五笔98 · 14 键');
     });
 
     it('itemsSayWhatAndroidSays', 0, () => {

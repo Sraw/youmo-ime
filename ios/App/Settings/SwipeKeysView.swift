@@ -280,6 +280,7 @@ struct SwipeKeysView: View {
         switch w.kind {
         case "first": return "长按首选"
         case "text": return w.label ?? w.text
+        case "press": return "按键 \(w.key)"
         case "command": return w.label ?? commandNames[w.command] ?? w.command
         default: return nil
         }
@@ -356,6 +357,11 @@ private struct ItemsEditor: View {
 
     private var long: Bool { slotKey != nil }
 
+    // one read from elsewhere can still be taken off
+    private var presses: Bool {
+        slotKey.map { !pressOffered(slotKey: $0).isEmpty } == true || editor.items().contains { $0.mark == "k" }
+    }
+
     private func can(_ toward: Way4) -> Bool { editor.selected().map { editor.canStep(item: $0, toward: toward) } ?? false }
 
     // any change after a refused drag ends its line
@@ -396,7 +402,7 @@ private struct ItemsEditor: View {
                                     in: RoundedRectangle(cornerRadius: 5))
                         .overlay(RoundedRectangle(cornerRadius: 5).stroke(Color.primary, lineWidth: item.first ? 1.5 : 0))
                         .overlay(alignment: .topTrailing) {
-                            if let m = item.mark { Text(m == "v" ? "变量" : "原样").font(.system(size: 8)).foregroundStyle(.secondary) }
+                            if let m = item.mark { Text(["v": "变量", "k": "按键"][m] ?? "原样").font(.system(size: 8)).foregroundStyle(.secondary) }
                         }
                 }
                 .buttonStyle(.plain)
@@ -413,6 +419,10 @@ private struct ItemsEditor: View {
                 Button("删除") { act { editor.delete() } }.disabled(at == nil).accessibilityIdentifier("itemDelete")
                 if long {
                     Toggle("使用变量", isOn: mark("v")).toggleStyle(.button).disabled(!editor.canMark(mark: "v"))
+                    if presses {
+                        Toggle("按键", isOn: mark("k")).toggleStyle(.button).disabled(!editor.canMark(mark: "k"))
+                            .accessibilityHint("等于点这个键，接着打字")
+                    }
                 }
                 if asIs {
                     Toggle("不转中文标点", isOn: mark("r")).toggleStyle(.button).disabled(!editor.canMark(mark: "r"))
@@ -546,6 +556,7 @@ private struct KeyDialog: View {
                 Text("长按首选").tag("first")
                 Text("文字").tag("text")
                 Text("命令").tag("command")
+                if w.wrappedValue.kind == "press" || !pressOffered(slotKey: cap.slotKey).isEmpty { Text("按键").tag("press") }
                 Text("空").tag("empty")
             }
             .pickerStyle(.segmented)
@@ -563,6 +574,11 @@ private struct KeyDialog: View {
                 .accessibilityIdentifier("wayCommand-\(id)")
                 Toggle("显示成文字", isOn: w.asText)
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
+            case "press":
+                Picker("哪个键", selection: w.key) {
+                    ForEach(pressOffered(slotKey: "full/"), id: \.self) { Text($0).tag($0) }
+                }
+                .accessibilityIdentifier("wayPress-\(id)")
             default: EmptyView()
             }
         } header: {
@@ -572,7 +588,7 @@ private struct KeyDialog: View {
                 Text(ways.glide && ["left", "right"].contains(id) ? "在键上划选了滑行输入时不能左右滑" : "这个方向现在关着，在键盘设置里打开。")
             }
             // 只从没有下滑命令的键起笔: left and right count too, shown only while on
-            else if id != "up", ["text", "command"].contains(w.wrappedValue.kind), Self.plainKeys() {
+            else if id != "up", ["text", "command", "press"].contains(w.wrappedValue.kind), Self.plainKeys() {
                 Text("这个键以后不能起笔")
             }
         }

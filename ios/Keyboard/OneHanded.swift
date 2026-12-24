@@ -4,7 +4,10 @@ import UIKit
 /// (board's keyboard_style, ffi-ios style_door.rs); beside them ← or → moves them over, ⤢ gives back the whole width.
 final class OneHanded {
     private weak var keys: SceneView?
-    private let move = UIButton(type: .system), whole = UIButton(type: .system)
+    private let move = ToolButton(type: .system), whole = ToolButton(type: .system)
+    var theme = ThemeLooks() {
+        didSet { if theme != oldValue { layout() } }
+    }
     // InputView's SIDE_BUTTON_DP: the least room beside the keys
     private static let button: CGFloat = 56
     private static let sideKey = "one_handed_side"
@@ -15,7 +18,6 @@ final class OneHanded {
 
     init(_ keys: SceneView) {
         self.keys = keys
-        whole.setImage(PanelIcon.named("one-handed-exit"), for: .normal)
         whole.accessibilityLabel = "退出单手模式"
         whole.accessibilityIdentifier = "one-handed-exit"
         whole.addAction(UIAction { [weak self] _ in self?.toggle() }, for: .touchUpInside)
@@ -26,6 +28,11 @@ final class OneHanded {
             keys.addSubview(b)
         }
     }
+
+    /// The room beside the keys, left and right.
+    var moved: ((CGFloat, CGFloat) -> Void)?
+    // laid out at every layout of the keys: a theme's icon is not drawn again each time
+    private var drawn: (theme: ThemeLooks, icon: UIColor)?
 
     private var store: UserDefaults? { Shared.settings }
     private var landscape: Bool { (keys?.window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false }
@@ -42,6 +49,8 @@ final class OneHanded {
         move.setImage(UIImage(systemName: left ? "arrow.right" : "arrow.left"), for: .normal)
         move.accessibilityLabel = left ? "键盘移到右边" : "键盘移到左边"
         for b in [move, whole] { b.isHidden = place == nil }
+        let free = place.map { keys.bounds.width - CGFloat($0.width) } ?? 0
+        moved?(left ? 0 : free, left ? free : 0)
         layout()
         // after the buttons: the scene's build tells VoiceOver of them
         dock = place.map { $0.left ? "left" : "right" } ?? "full"
@@ -73,7 +82,15 @@ final class OneHanded {
         guard let place else { return }
         let colors = keys.colors
         let tint = (colors["altKeyText"] ?? colors["keyText"]).map { UIColor(argb: $0) } ?? .secondaryLabel
-        for b in [move, whole] { b.tintColor = tint }
+        let icon = theme.shell?.sideIcon.map { UIColor(argb: $0) } ?? tint
+        if drawn?.theme != theme || drawn?.icon != icon {
+            drawn = (theme, icon)
+            whole.setImage(theme.icon("one-handed-exit", tint: icon), for: .normal)
+        }
+        for b in [move, whole] {
+            b.tintColor = icon
+            b.ground = .init(fill: theme.shell?.sideFill, pressed: theme.shell?.sidePressed, radius: theme.shell?.sideRadius)
+        }
         let free = keys.bounds.width - CGFloat(place.width)
         let x = place.left ? CGFloat(place.width) + (free - Self.button) / 2 : (free - Self.button) / 2
         let apart = Self.button / 2 + 4

@@ -18,7 +18,7 @@ import { APP_IMPORTS } from '../common/PackImports';
 import { hasKeyboards, keyboardOf, keyboardsOf, onNineKeys } from '../common/KeyboardChoices';
 import { CUSTOM, keyboardPicked, LayoutEntry, layoutsIn, LayoutWrite, TABLE } from '../common/Layouts';
 import {
-  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
+  ABBREVIATIONS, AUX_CODE, AUX_CODES, AUX_IMPORTED, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, FILTER_WAYS, FUZZY_EVEN, SYMBOLS, LATIN_WORDS, MODEL_LEVEL, MODEL_LEVELS, PREDICTION,
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TONE_MODE, TYPOS,
   CLIPBOARD_PAGE, EngineOption, LearnedItemsParams, SETTINGS_PAGE, WordListParams,
   ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, isTable, METHODS_PAGE, nameOf, optionIn, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
@@ -1165,6 +1165,12 @@ struct SettingsPage {
           .width('100%')
           .padding({ left: 8 })
         }, (p: string[]) => p[0])
+      }
+      if (this.s.fuzzy.length > 0) {
+        this.optionSwitch({
+          title: '模糊音和精确的一起排', summary: '模糊读出的字词不再排在后面', option: FUZZY_EVEN,
+          value: optionIn(this.s.options, FUZZY_EVEN)
+        })
       }
     }
     .attributeModifier(CARD)

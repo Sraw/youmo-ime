@@ -150,6 +150,7 @@ mod tests {
     use super::super::shelf::table_method;
     use super::*;
     use crate::data::PinyinData;
+    use crate::table::SharedWords;
     use std::cell::Cell;
     use std::path::PathBuf;
 
@@ -219,6 +220,51 @@ mod tests {
             e.on_event(im::STROKE, event::CHAR, 'h' as i32, true, None);
             assert_eq!(field(e, im::PINYIN), (false, false));
             assert_eq!(field(e, im::STROKE), (false, true), "made again on the way back");
+        });
+    }
+
+    // what a key of several letters asks at once is what each of its codes is asked alone
+    #[test]
+    fn the_users_words_under_many_codes_are_those_under_each() {
+        with_tables(|e, _| {
+            // any characters of the table's: a word's code is made of theirs, whatever it reads as
+            let chars: Vec<String> = e
+                .with_table(im::WUBI, |t| {
+                    let one = |i: usize| Some(t.text(i)).filter(|w| w.len() == 1 && t.encode(&[w[0], w[0]]).is_some());
+                    (0..t.size()).filter_map(one).map(|w| crate::text::lossy(&w)).collect()
+                })
+                .expect("its table");
+            let added: Vec<String> = chars.windows(3).step_by(3).take(8).map(|w| w[..2].concat()).collect();
+            for text in &added {
+                assert!(e.add_word(text, "ni'hao"), "{text}");
+            }
+            e.make(im::WUBI).expect("its session");
+            let t = e.parts.tables.loaded(im::WUBI).expect("its table");
+            let shared = Shared::new(t.clone(), e.parts.clone(), false);
+            let codes: Vec<Text> = added.iter().filter_map(|w| t.dictionary.encode(&u16s(w))).collect();
+            assert!(!codes.is_empty());
+            let mut starts: Vec<Text> =
+                codes.iter().flat_map(|c| (1..=c.len()).map(|n| c[..n].to_vec())).chain([u16s("zz")]).collect();
+            starts.sort();
+            starts.dedup();
+            let leads: Vec<bool> = starts.iter().map(|p| shared.leads_anywhere(p)).collect();
+            assert_eq!(shared.each_leads(&starts), leads);
+            assert!(leads.contains(&true) && leads.contains(&false));
+            let exact = |p: &Text| shared.words(p).into_iter().filter(|w| w.0 == *p).collect::<Vec<_>>();
+            let under: Vec<_> = starts.iter().flat_map(exact).collect();
+            assert!(!under.is_empty());
+            assert_eq!(shared.under(&starts), under);
+            let mine: Vec<_> = starts.iter().flat_map(|p| shared.mine(p)).collect();
+            assert_eq!(shared.mine_under(&starts), mine);
+            let sorted = |mut l: Vec<crate::table::Coded>| {
+                l.sort();
+                l
+            };
+            let longer = |p: &Text| shared.words(p).into_iter().filter(|w| w.0.len() > p.len()).collect::<Vec<_>>();
+            assert_eq!(
+                sorted(shared.going_on(&starts).into_iter().flatten().collect()),
+                sorted(starts.iter().flat_map(longer).collect())
+            );
         });
     }
 

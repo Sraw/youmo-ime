@@ -11,6 +11,9 @@ export const WORDS_DONE = 'words_done';
 export const WORD_RESULTS = 'words_results';
 // an op the disk refused: in the engine's memory alone, or not done
 const UNSAVED = 'unsaved';
+const UNDO_FAILED = 'undo_failed';
+// how long after a removal 撤销 may be tapped, however much later the keyboard comes to it
+const UNDO_KEPT = 3600 * 1000;
 export const WORDS_ANSWERED = 'words_answered';
 export const WORDS = 'words';
 
@@ -68,7 +71,8 @@ export interface ImportBatch {
   left: number;
 }
 
-// one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'remove' rows of kind,
+// one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'edit' the row of kind to
+// text and pinyin, 'remove' rows of kind, 'undo' the removal with the id [of],
 // 'unlist' items of the list kind, 'drop_import' a batch; 英文词库's 'add_english' or 'restore_english' the text,
 // 'forget_english' the english rows
 export interface WordOp {
@@ -81,6 +85,15 @@ export interface WordOp {
   items?: ItemRow[];
   batch?: ImportBatch;
   english?: EnglishRow[];
+  of?: number;
+}
+
+// a removal done and what undoes it (libyoumo_ohos.so's Engine.undoRemoval)
+export interface WordsTaken {
+  id: number;
+  undo: string;
+  // its 撤销 was refused by the disk: kept to be asked again
+  failed?: boolean;
 }
 
 export class WordLists {
@@ -184,6 +197,12 @@ export function resultSaid(result: string | undefined): string {
   if (result === 'not_english') {
     return '只能是字母，中间可以有撇号或连字符';
   }
+  if (result === 'gone') {
+    return '已经撤销不了了';
+  }
+  if (result === UNDO_FAILED) {
+    return '没撤销成：学到的词现在存不下';
+  }
   if (result === UNSAVED) {
     return '没全存下：腾出空间，再试一次';
   }
@@ -201,7 +220,7 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
     const result: string | undefined = said !== null && typeof said === 'object' ? said[String(o.id)] : undefined;
     const why = o.id <= done && result !== undefined ? resultSaid(result) : '';
     if (why.length > 0) {
-      const words = o.op === 'remove' && Array.isArray(o.rows) ? o.rows.map((r: WordRow) => r.text).join('、') :
+      const words = o.op === 'undo' ? '撤销' : o.op === 'remove' && Array.isArray(o.rows) ? o.rows.map((r: WordRow) => r.text).join('、') :
         o.op === 'unlist' && Array.isArray(o.items) ? o.items.map((r: ItemRow) => r.text).join('、') :
         o.op === 'forget_english' && Array.isArray(o.english) ? o.english.map((r: EnglishRow) => r.text).join('、') : o.text;
       out.push(`「${words}」${why}`);
@@ -210,10 +229,19 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
   return out;
 }
 
-// when the keyboard made the lists, and how many of the requests it has not done yet
-export function listStatus(lists: WordLists, ops: WordOp[], done: number): string {
-  const pending = opsToDo(ops, done).length;
-  const at = lists.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${dateText(lists.at)} 更新`;
+// the 撤销 the disk refused, if nothing was asked since: offered again
+export function undoRefused(ops: WordOp[], done: number, results: string): WordOp | undefined {
+  const last = opsToDo(ops, 0).pop();
+  const said = parsed<Record<string, string>>(results, {});
+  return last?.op === 'undo' && last.id <= done && said !== null && said[String(last.id)] === UNDO_FAILED ? last : undefined;
+}
+
+// when the keyboard made the lists (0: never), and how many of the requests it has not done yet
+export function listStatus(listedAt: number, ops: WordOp[], done: number): string {
+  const todo = opsToDo(ops, done);
+  const off = cancelled(todo);
+  const pending = todo.filter((o: WordOp) => !off.has(o.id)).length;
+  const at = listedAt === 0 ? '还没用键盘打过字：打几个字再回来' : `${dateText(listedAt)} 更新`;
   return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
 }
 
@@ -221,7 +249,8 @@ export function listStatus(lists: WordLists, ops: WordOp[], done: number): strin
 const FORMS: Record<string, string> = {
   'full': '全拼', 'handwriting': '手写', 'zhuyin_nine': '注音九键', 'zhuyin_full': '注音全键盘', 'strokes': '笔画查字',
   'shuangpin': '双拼', 'shuangpin_nine': '双拼九键', 'shuangpin_keys14': '双拼 14 键', 'shuangpin_keys18': '双拼 18 键',
-  'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'shuangpin_keys_own': '双拼 自己的分组', 'table': '码表'
+  'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'shuangpin_keys_own': '双拼 自己的分组', 'table': '码表',
+  'table_keys18': '18 键', 'table_keys14': '14 键', 'table_nine': '九键', 'table_keys_own': '自己的分组'
 };
 
 // an item's second line, as LearnedItemsFragment.detail; [schemeOf]: a 双拼 scheme's name, '' for none
@@ -229,8 +258,11 @@ export function itemDetail(i: ItemRow, list: string, schemeOf: (scheme: string) 
   if (list === NO_PREDICT) {
     return i.prev.length === 0 ? '整段：哪里都不再联想' : `不再跟在「${i.prev}」后面联想`;
   }
-  const scheme = i.scheme.length === 0 ? '' : schemeOf(i.scheme);
-  const form = (FORMS[i.form] ?? FORMS['table']) + (scheme.length === 0 ? '' : ` · ${scheme}`);
+  const named = FORMS[i.form] ?? FORMS['table'];
+  // a table's keyboard comes with the table's name
+  const table = i.form.startsWith('table_');
+  const scheme = i.scheme.length === 0 || table ? '' : schemeOf(i.scheme);
+  const form = table ? `${i.scheme} · ${named}` : named + (scheme.length === 0 ? '' : ` · ${scheme}`);
   if (list === TABLE_BLOCKS) {
     return `在 ${i.shown} 下不显示 · ${form}`;
   }
@@ -243,11 +275,6 @@ export function itemDetail(i: ItemRow, list: string, schemeOf: (scheme: string) 
 // Android's learning_suggest_again, learning_unpin, learning_undemote, unblock_word
 export function itemRemoval(list: string): string {
   return list === NO_PREDICT ? '恢复联想' : list === PINS ? '取消固定' : list === DEMOTED ? '取消往后排' : '恢复显示';
-}
-
-// a row's second line, as Android's: its pinyin, and for learned ones how many times typed (word_typed_times, 1 at least)
-export function wordDetail(w: WordRow, kind: string): string {
-  return kind === LEARNED ? `${w.pinyin} · 打过 ${Math.max(1, Math.round(w.count))} 次` : w.pinyin;
 }
 
 // Android's removeLabel of each list: learning_delete, but 恢复显示 for the blocked
@@ -281,29 +308,22 @@ export function englishFound(rows: EnglishRow[], query: string): EnglishRow[] {
   return starting.concat(within);
 }
 
-// Android's searchWords: the text or the pinyin read as a key is, those starting with it first
-export function wordsFound(rows: WordRow[], query: string): WordRow[] {
-  const q = searchKey(query);
-  if (q.length === 0) {
-    return rows;
-  }
-  const starting: WordRow[] = [];
-  const within: WordRow[] = [];
-  for (const w of rows) {
-    const text = searchKey(w.text);
-    const pinyin = searchKey(w.pinyin);
-    if (text.startsWith(q) || pinyin.startsWith(q)) {
-      starting.push(w);
-    } else if (text.includes(q) || pinyin.includes(q)) {
-      within.push(w);
-    }
-  }
-  return starting.concat(within);
-}
-
 // the keyboard's side: the ops not done yet, in the order asked
 export function opsToDo(ops: WordOp[], done: number): WordOp[] {
   return ops.filter((o: WordOp) => o.id > done).sort((a: WordOp, b: WordOp) => a.id - b.id);
+}
+
+// the removals of [todo] taken back before they were done, with what takes them back: none is done
+export function cancelled(todo: WordOp[]): Set<number> {
+  const out = new Set<number>();
+  for (const undo of todo) {
+    const of = undo.op === 'undo' ? undo.of : undefined;
+    if (of !== undefined && todo.some((o: WordOp) => o.op === 'remove' && o.id === of)) {
+      out.add(of);
+      out.add(undo.id);
+    }
+  }
+  return out;
 }
 
 // the keyboard's engine as the mailbox uses it (libyoumo_ohos.so's Engine)
@@ -313,7 +333,10 @@ export interface WordDoors {
   refused(): number;
   // its outcome: 'put' (with the pinyin put), 'unknown' or 'invalid'
   putWord(text: string, pinyin: string, block: boolean): WordPut;
-  removeWords(kind: string, rows: WordRow[]): number;
+  removeWords(kind: string, rows: WordRow[]): WordsGone;
+  // 'done', 'gone' or 'failed'
+  undoRemoval(undo: string): string;
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut;
   userWords(kind: string): WordRow[];
   listItems(list: string): ItemRow[];
   removeItems(list: string, items: ItemRow[]): number;
@@ -323,6 +346,11 @@ export interface WordDoors {
   addEnglishWord(text: string): boolean;
   forgetEnglishWords(texts: string[]): void;
   restoreEnglishCorrection(texts: string[]): void;
+}
+
+export interface WordsGone {
+  count: number;
+  undo?: string | null;
 }
 
 export interface WordPut {
@@ -336,12 +364,40 @@ export interface WordMail {
   wordsDone: number;
   wordsAsked: string;
   wordsAnswered: string;
+  // the lists it wrote last
+  words: string;
+  // what undoes the last removal it did (WordsTaken), for itself alone; empty for none
+  wordsUndo: string;
+  clearedAt: number;
 }
 
-function opDone(doors: WordDoors, op: WordOp): string {
+// what undoes the last removal; none once it is old, or 清空学到的 went over it
+function takenOf(mail: WordMail, todo: WordOp[], now: number): WordsTaken | undefined {
+  const taken = parsed<WordsTaken | undefined>(mail.wordsUndo, undefined);
+  if (taken === undefined || taken.id <= mail.clearedAt) {
+    return undefined;
+  }
+  const asked = todo.find((o: WordOp) => o.op === 'undo' && o.of === taken.id)?.id ?? now;
+  return taken.failed === true || asked - taken.id < UNDO_KEPT ? taken : undefined;
+}
+
+// [mail]'s wordsUndo while it may still be asked for
+export function undoKept(mail: WordMail, now: number): string {
+  return takenOf(mail, opsToDo(opsOf(mail.wordOps), mail.wordsDone), now) === undefined ? '' : mail.wordsUndo;
+}
+
+class Taken {
+  last: WordsTaken | undefined;
+
+  constructor(last: WordsTaken | undefined) {
+    this.last = last;
+  }
+}
+
+function opDone(doors: WordDoors, op: WordOp, taken: Taken): string {
   const refused = doors.refused();
-  const result = opTried(doors, op);
-  return doors.refused() > refused && !result.startsWith('failed:') ? UNSAVED : result;
+  const result = opTried(doors, op, taken);
+  return doors.refused() > refused && !result.startsWith('failed:') && result !== UNDO_FAILED ? UNSAVED : result;
 }
 
 /** Whether any of [results] (WORD_RESULTS) was refused by the disk. */
@@ -349,10 +405,22 @@ export function anyUnsaved(results: string): boolean {
   return Object.values(JSON.parse(results) as Record<string, string>).includes(UNSAVED);
 }
 
-function opTried(doors: WordDoors, op: WordOp): string {
+function opTried(doors: WordDoors, op: WordOp, taken: Taken): string {
   try {
     if (op.op === 'remove') {
-      return `removed:${doors.removeWords(op.kind, op.rows)}`;
+      const gone = doors.removeWords(op.kind, op.rows);
+      const undo = gone.undo ?? '';
+      taken.last = undo.length === 0 ? undefined : { id: op.id, undo: undo };
+      return `removed:${gone.count}`;
+    }
+    if (op.op === 'undo') {
+      const undone = taken.last !== undefined && taken.last.id === op.of ? doors.undoRemoval(taken.last.undo) : 'gone';
+      if (undone === 'failed' && taken.last !== undefined) {
+        taken.last.failed = true;
+        return UNDO_FAILED;
+      }
+      taken.last = undone === 'done' ? undefined : taken.last;
+      return undone;
     }
     if (op.op === 'unlist') {
       return `removed:${doors.removeItems(op.kind, op.items ?? [])}`;
@@ -376,10 +444,11 @@ function opTried(doors: WordDoors, op: WordOp): string {
     if (op.op === 'reset_table') {
       return 'done';
     }
-    if (op.op !== 'add' && op.op !== 'block') {
+    if (op.op !== 'add' && op.op !== 'block' && op.op !== 'edit') {
       return `failed:unknown op ${op.op}`;
     }
-    const put = doors.putWord(op.text, op.pinyin, op.op === 'block');
+    const put = op.op === 'edit' ? doors.editWord(op.kind, op.rows[0], op.text, op.pinyin) :
+      doors.putWord(op.text, op.pinyin, op.op === 'block');
     return put.outcome === 'put' ? `put:${put.pinyin ?? ''}` : put.outcome;
   } catch (e) {
     return `failed:${e instanceof Error ? e.message : String(e)}`;
@@ -398,11 +467,14 @@ export function wordsAnswer(doors: WordDoors, mail: WordMail, now: number): [str
   }
   const out: [string, string | number][] = [];
   if (todo.length > 0) {
+    const taken = new Taken(takenOf(mail, todo, now));
     const results: Record<string, string> = {};
+    const off = cancelled(todo);
     for (const op of todo) {
-      results[String(op.id)] = opDone(doors, op);
+      results[String(op.id)] = off.has(op.id) ? 'done' : opDone(doors, op, taken);
     }
     mail.wordsDone = todo[todo.length - 1].id;
+    mail.wordsUndo = taken.last === undefined ? '' : JSON.stringify(taken.last);
     out.push([WORDS_DONE, mail.wordsDone]);
     out.push([WORD_RESULTS, JSON.stringify(results)]);
   }
@@ -418,7 +490,8 @@ export function wordsAnswer(doors: WordDoors, mail: WordMail, now: number): [str
     out.push([WORDS_ANSWERED, '']);
     return out;
   }
-  out.push([WORDS, JSON.stringify(lists)]);
+  mail.words = JSON.stringify(lists);
+  out.push([WORDS, mail.words]);
   mail.wordsAnswered = mail.wordsAsked;
   out.push([WORDS_ANSWERED, mail.wordsAsked]);
   return out;
@@ -440,16 +513,19 @@ function listed(doors: WordDoors, now: number): WordLists {
 }
 
 // wordsAnswer's writes put through [put] in order, nothing while the data directory is not [ready] (the lists would
-// not be written); the request marked answered only once the lists are, and [mail] asked again where they were not
+// not be written); the request marked answered only once the lists are, and [mail] asked again where they were not.
+// [noted] first: a done mark written with no undo beside it would leave a deletion no 撤销
 export function wordsAnswerPut(doors: WordDoors, mail: WordMail, now: number, ready: boolean,
-  put: (key: string, value: string | number) => Promise<void>): Promise<void> {
+  put: (key: string, value: string | number) => Promise<void>, noted: () => void = () => {}): Promise<void> {
   if (!ready) {
     return Promise.resolve();
   }
   const before = mail.wordsAnswered;
   let lists: Promise<void> = Promise.resolve();
   const puts: Promise<void>[] = [];
-  for (const w of wordsAnswer(doors, mail, now)) {
+  const writes = wordsAnswer(doors, mail, now);
+  noted();
+  for (const w of writes) {
     if (w[0] === WORDS) {
       lists = put(w[0], w[1]);
       puts.push(lists);

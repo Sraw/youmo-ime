@@ -41,3 +41,11 @@ pub fn types_as_is(key: &str, address: bool, reads: impl FnOnce(char) -> bool) -
         || c.general_category() == GeneralCategory::PrivateUse;
     !goes_through && !reads(c)
 }
+
+/// Whether an address's field takes a swipe's or a long press's `key` as it is, after the code as typed: a letter, a digit
+/// and what [types_as_is] says, but the U that begins 拆字.
+pub fn picked_as_is(key: &str) -> bool {
+    let mut chars = key.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else { return false };
+    c != 'U' && (c.is_ascii_alphanumeric() || types_as_is(key, true, |_| false))
+}

@@ -174,6 +174,8 @@ export const CHAIZI: EngineOption = { key: 'Chaizi', values: ON_FIRST };
 export const ABBREVIATIONS: EngineOption = { key: 'Abbreviations', values: ON_FIRST };
 export const STROKE_SINGLES: EngineOption = { key: 'StrokeSingles', values: ['2', '0', '1', '3', '4', '5'] };
 export const SHUANGPIN_UNPAIRED_SLIPS: EngineOption = { key: 'ShuangpinUnpairedSlips', values: OFF_FIRST };
+// shown while a 模糊音 pair is on
+export const FUZZY_EVEN: EngineOption = { key: 'FuzzyEven', values: OFF_FIRST };
 export const STROKE_MODE: EngineOption = { key: 'StrokeMode', values: ['Head', 'PerChar', 'Any'] };
 export const TONE_MODE: EngineOption = { key: 'ToneMode', values: ['PerChar', 'Head', 'Any'] };
 export const AUX_CODE: EngineOption = { key: 'AuxCode', values: ['Off', 'Ziranma', 'Moran', 'Moqi', 'Hexing', 'Huma', 'Wubi86', 'Wubi98', 'Imported'] };
@@ -201,7 +203,7 @@ export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: [
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
   PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
-  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, PAGE_SIZE]
+  CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, TONE_MODE, AUX_CODE, AUX_MODE, FUZZY_EVEN, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 
 // where the app keeps an engine option

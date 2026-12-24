@@ -35,6 +35,10 @@ extension KeyboardViewController: GestureField {
         case .command("toolbar"): panels.toggleToolbar()
         case .command("panel"): panels.togglePanel()
         case .command("hide_keyboard"): hideKeyboard()
+        case .command("repeat_commit"): repeatCommit()
+        case let .command(name) where ["cursor_left", "cursor_right"].contains(name):
+            typedIn()
+            gestures.moveCursor(name == "cursor_left" ? -1 : 1)
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
         case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
@@ -117,12 +121,18 @@ extension KeyboardViewController: GestureField {
             return
         }
         show("Text")
-        keys.touches.type(letter, commit: "key")
+        keys.touches.type(letter, commit: "key", picked: false)
     }
 
     // 笔画筛选's, for what is on the bar alone
     private func stroke(_ s: String) {
         if typing, Typing.shared.filters { press(KeyPress(name: "stroke:" + s)) }
+    }
+
+    /// 重复上屏: as a key's text goes in, so a pair has the cursor inside. English's word is the field's: it ends there.
+    private func repeatCommit() {
+        guard let text = Self.lastCommit.repeat(password: keys.touches.password || seenSecret, typing: typing && (inTempMode || !english)) else { return }
+        if text.isEmpty { notices.say("还没有可以重复的内容") } else { typeText(text) }
     }
 
     /// The keys' settings and what the field started lets them do.
@@ -186,7 +196,7 @@ extension KeyboardViewController: GestureField {
         drop()
     }
 
-    func insert(_ text: String) { typeText(text, paste: true) }
+    func insert(_ text: String) { typeText(text, paste: true, hidden: ClipTake.isSecret(SystemPasteboard().types)) }
 
     func backspace(_ times: Int, clearing: Bool) {
         for _ in 0..<times { backspaceField(kept: !clearing) }

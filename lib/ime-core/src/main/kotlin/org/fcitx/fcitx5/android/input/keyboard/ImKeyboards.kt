@@ -101,6 +101,9 @@ object ImKeyboards {
     /** 乱序17's keys are its own 17, no grouping of the 26: nothing else is offered under it, nor a user's layout. */
     fun ownKeyboard(scheme: ShuangpinScheme): Boolean = scheme === ShuangpinScheme.LUAN17
 
+    /** A layout for letters that lacks a table's `;` or `*`: 用在… says why no table is ticked; in the board crate `table_refused`. */
+    fun tableRefused(layout: CustomChoice): Boolean = layout.drawn && layout.family == LETTERS && !layout.tableExtras
+
     /**
      * Whether [im] may be typed on a user's [layout]: `letters` by every input method that chooses (a table if it
      * has the table's extra keys); `nine` by pinyin, 双拼, English; `grouped` by pinyin, and 双拼 if its groups are the 14 or 18 keys';

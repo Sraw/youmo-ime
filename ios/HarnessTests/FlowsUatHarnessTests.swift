@@ -545,20 +545,20 @@ final class FlowsUatHarnessTests: UatHarnessCase {
 
     // MARK: the nine keys
 
-    /// While typing, a digit held is the candidate of that number; 0 is typed after the first, and again is another 0; a mark of the list goes in after the first.
+    /// While typing, a digit held or swiped goes in after the first candidate; 0 is typed after the first, and again is another 0; a mark of the list goes in after the first.
     // @Uat("T9-23", "T9-27", "T9-59")
     func testADigitWhileTypingOnTheNineKeys() throws {
         try launch(nine: true)
         taps(["6", "4"])
-        let word = app.buttons["cand-0"].label, second = app.buttons["cand-1"].label
+        let word = app.buttons["cand-0"].label
         pick("2", on: "2")
-        wait(second, "2 is the second candidate's number")
+        wait(word + "2")
         XCTAssertTrue(idle || preedit.isEmpty)
         h.otherField()
         taps(["9", "4"])
         let xi = app.buttons["cand-0"].label
         swipe("1", 0, -50)
-        wait(xi, "1 is the first's")
+        wait(xi + "1")
         h.otherField()
         taps(["6", "4"])
         app.buttons["key-0"].tap()

@@ -494,10 +494,10 @@ def tbl68(d):
     d.expect_field("2")
     stroke_keys(d, "丨乛一丨")
     cs = words(d.cands())
-    if len(cs) < 2:
-        raise Blocked(f"丨乛一丨 的候选不到两个：{cs}")
+    if not cs:
+        raise Blocked("丨乛一丨 没有候选")
     d.swipe(two, (two[0], two[1] - 120), 150, after=0.8)
-    d.expect_field("2" + cs[1])
+    d.expect_field("2" + cs[0] + "2")
     # the 0 as the nine keys' 0: no corner mark, nothing held
     check(not keys["0"].alt, f"0 的角标 {keys['0'].alt}")
     before = set(d.screen().texts(where="all"))
@@ -520,7 +520,7 @@ def tbl68(d):
     s = d.screen()
     off, typed = d.preedit(s), d.field_text(s)
     check(not off and typed == "", f"按住 0 往左滑到 。 上松手，编码栏「{off}」，框里「{typed}」")
-    return f"角标 {''.join(marks)}，打字时上滑 丨 选第二个「{cs[1]}」，长按 0 不弹，滑出 一 打出 一、滑出 0 不打字"
+    return f"角标 {''.join(marks)}，打字时上滑 丨 是「{cs[0]}2」，长按 0 不弹，滑出 一 打出 一、滑出 0 不打字"
 
 
 @case("TBL-69", base="B0-笔画", mutates=True, visual=True)
@@ -739,3 +739,6 @@ def tbl92(d):
     check("大小天下人文方" in added[:5], f"加的词：一'丨'一'一'丿'丶'丶 第一页 {added[:5]}")
     check(p.count("'") == 11, f"十三次 一 分词 后笔画「{p}」")
     return f"长词 {long[:3]}；加的词 {added[:3]}；笔画 {p.count(chr(39)) + 1} 段"
+
+
+case("TBL-131", needs="jvm:TablesKeysUatTest.aTablesOwnMarkKeepsItsKeyWhateverASwipeTypes")(lambda d: None)

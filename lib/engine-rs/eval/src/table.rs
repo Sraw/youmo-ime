@@ -18,8 +18,8 @@ use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::Touch;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::table::{
-    NoShared, SHORT, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts,
-    TableSession,
+    NoShared, SHORT, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
+    TableParts, TableSession,
 };
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
@@ -59,12 +59,13 @@ pub fn session<'s>(
     options: &TableOptions,
     language: Option<TableLanguage<'s>>,
     slips: Option<SlipCosts>,
+    shared: Rc<dyn SharedWords + 's>,
 ) -> TableSession<'s> {
     let parts = TableParts {
         options: options.clone(),
         pinyin: None,
         saved: Rc::new(SavedPhrases::new(dictionary.clone(), Text::new(), None)),
-        shared: Rc::new(NoShared),
+        shared,
         language,
         clock: Clock::shared(),
         phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
@@ -76,10 +77,10 @@ pub fn session<'s>(
 
 /// How one code went: keys pressed, whether the word came first, whether it committed itself.
 #[derive(Clone, Copy)]
-struct Typed {
-    keys: usize,
-    first: bool,
-    auto: bool,
+pub struct Typed {
+    pub keys: usize,
+    pub first: bool,
+    pub auto: bool,
 }
 
 // a word as typed: its code and how it went
@@ -115,7 +116,7 @@ impl Times {
     }
 }
 
-struct TableRun<'r> {
+pub struct TableRun<'r> {
     dictionary: Rc<TableDictionary<'static>>,
     options: TableOptions,
     /// The word model the app's tables weigh by; None: the table's order.
@@ -139,16 +140,16 @@ struct Piece {
 /// A word as `type_` types it: by [code], committed by the next word's first key [next] (顶字) or not; [follow] that key
 /// whatever commits it.
 #[derive(Clone)]
-struct Planned {
-    word: Text,
-    code: Text,
-    typed: Typed,
-    next: Option<u16>,
+pub struct Planned {
+    pub word: Text,
+    pub code: Text,
+    pub typed: Typed,
+    pub next: Option<u16>,
     follow: Option<u16>,
 }
 
 impl<'r> TableRun<'r> {
-    fn new(dictionary: Rc<TableDictionary<'static>>, options: TableOptions, language: Option<&'r Words>) -> Self {
+    pub fn new(dictionary: Rc<TableDictionary<'static>>, options: TableOptions, language: Option<&'r Words>) -> Self {
         let mut codes: HashMap<Text, Vec<Text>> = HashMap::new();
         for i in 0..dictionary.size() {
             let code = dictionary.code(i);
@@ -163,7 +164,7 @@ impl<'r> TableRun<'r> {
     }
 
     fn session<'s>(&self, language: Option<TableLanguage<'s>>, slips: Option<SlipCosts>) -> TableSession<'s> {
-        session(&self.dictionary, &self.options, language, slips)
+        session(&self.dictionary, &self.options, language, slips, Rc::new(NoShared))
     }
 
     fn weighed(&self) -> Option<TableLanguage<'r>> {
@@ -258,7 +259,7 @@ impl<'r> TableRun<'r> {
     }
 
     /// The words of [text] the table has, as typed; with them its characters and how many the table has not.
-    fn plan(&mut self, text: &[u16]) -> (Vec<Planned>, usize) {
+    pub fn plan(&mut self, text: &[u16]) -> (Vec<Planned>, usize) {
         let pieces = self.cut(text);
         let mut out = Vec::new();
         for (k, piece) in pieces.iter().enumerate() {

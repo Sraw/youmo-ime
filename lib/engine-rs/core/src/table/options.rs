@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::grouped::Grouping;
 use super::roots::{KeyLabels, TableRoots};
 use crate::text::Text;
+use std::sync::Arc;
 
 /// Codes this long or shorter (一、二码, by keys typed) keep the table's order but for habits: no word model places them.
 pub const SHORT: usize = 2;
@@ -33,6 +35,8 @@ pub struct TableOptions {
     pub look_up_key: bool,
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
+    /// The keys of several letters it is typed on; None: a key a letter. No code commits itself on them.
+    pub grouping: Option<Arc<Grouping>>,
 }
 
 impl Default for TableOptions {
@@ -54,6 +58,7 @@ impl Default for TableOptions {
             key_labels: KeyLabels::None,
             look_up_key: true,
             space_picks_prediction: false,
+            grouping: None,
         }
     }
 }

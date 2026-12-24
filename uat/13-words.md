@@ -335,6 +335,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打开 **词库与短语 → 用户词库**，看页顶和各页；在"自动学到的词"里点右上角菜单，勾 **最近学到的在前**。
 - **预期**：页顶有 **用我的输入习惯** 和 **自动备份** 两个开关；有手动添加的词、自动学到的词、屏蔽的词、不再联想的搭配、固定的词这几页（导入的词在 **词库与短语 → 导入的词**）；「汪小明」显示次数 2 和今天的日子（只到天，没有几点几分）；固定的字在"固定的词"里，「是」在"屏蔽的词"里；勾上 **最近学到的在前** 后，最近成为你的词的排在上面：「鲸喵屿」在最上，「汪小明」紧跟其下。
 - **JVM**：`WordsPagesUatTest.theUsersWordsListsCountsAndDays`（页顶两个开关、各页入口；次数 2 和只到天的日子；最近学到的在前；屏蔽的词）；设备上不跑。
+- **iOS、鸿蒙**：列表、排序和每行写的都由共用的 `word_rows.rs` 定（Rust `the_latest_learned_first_where_asked_a_word_of_unknown_order_last`、`a_row_says_its_uses_the_day_and_a_tables_code`）；菜单在右上角；鸿蒙页上看 WD-128，iPhone 照操作手工看。
 
 ### WD-22 [P1] [共用] 固定的词一步取消
 <!-- learning: U-80 U-83 -->
@@ -364,6 +365,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打开 **用户词库 → 手动添加的词**，记下词数；搜 `lan`；再搜「幽」；清空搜索框，长按「澜境花园」再点「幽默」选中两个，点删除，读确认框，确认；马上点底部提示里的 **撤销**；回测试页点 l a n j i n g h u a y u a n。
 - **预期**：搜 lan 只剩「澜境花园」；搜「幽」只剩「幽默」；确认框写着要删 2 个；删后列表空了（词数 0），底部提示"已删掉 2 个 · 撤销"；撤销后两个词都回来，词数和删之前一样；lanjinghuayuan 第一个是「澜境花园」。
 - **JVM**：`WordsPagesUatTest.searchDeleteSeveralAndTakeThemBack`（搜 lan、搜幽、长按多选、确认框写 2 个、删后列表空、提示带撤销、撤销后回来。lanjinghuayuan 打出它是引擎的事）；设备上不跑。
+- **iOS**：右上角 **选择** 再点几个，**删除** 在底部：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited。
+- **鸿蒙**：长按多选，删除和 **全选** 在右上角，底下一条「已删掉 2 个 · 撤销」；页上看 WD-128。删除和撤销在键盘下次打开时才写进学习记录，两样都还没做就互相抵消（Words.test.ets `aRemovalNotYetDoneIsTakenBackWithNothingAskedOfTheEngine`）。
 
 ### WD-33 [P2] [共用] 前面的词组文字已在前面时，后面的词组位置不前移
 - **前提**：B0-设置，在 **自定义短语** 里加 `nihao` → 你好（位置 2）和 `nihao` → 您好呀（位置 3）。
@@ -442,8 +445,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；学习记录写不进存储（模拟器上 `adb root` 后用大文件把 `/data` 填满，见 PR-50 的做法：之后的写都失败，截回和重新打开文件仍成功），打几个字让它写一次。
 - **操作**：打开 **词库与短语 → 用户词库** 看页顶；回测试页点工具栏 **⋯** 看面板最上面。删掉大文件，打几个字（让它再写一次），再看这两处，不重启键盘。
 - **预期**：存不下时，用户词库页顶第一行和 ⋯ 面板最上面一行都是「学到的词现在没在保存：只记在内存里……」；面板下面的按钮照旧。删掉大文件后下一次写成功，两处都没有这一行，不用重启；存得下以后在用户词库里 **清空学到的** 成功（把学习记录整个重写），这一行同样消失；清掉最近一段时间只在学习记录文件里有这段时间的记录、文件因此重写时才让它消失，这段时间在文件里没有记录时（存不下那会儿打的字只在内存里，常常就是这样）这一行留到下一次写成功，但这段时间学到的照样忘掉：没写下、只在内存里的，不管什么时候打的、做的（存不下那会儿做的固定、不再联想也算），清掉最近时一起忘掉（它们本来也撑不过键盘重启）。写失败后学习记录文件截不回、也重开不了时（学习记录从此不再接受写，到键盘重启为止），**清掉最近** 和 **清空学到的** 都提示「没清掉：学习记录现在改不了，重启键盘后再清」，什么都没清（自动备份和「退回恢复前」那份也都还在）；出路是重启键盘（在系统设置的应用信息里强行停止，或重启手机）后再清。这时（或这次学习记录根本没打开）从备份恢复、退回恢复前没做成，同样提示「没做成：学习记录现在改不了，重启键盘后再试」。长按 **删除** 删的词（连同一起删掉的、显示一样的词）没写进学习记录、只在内存里时（存储满，或记录停写），存不下以来没写进去的只有这一次删除，点候选栏上方小条里的 **撤销** 照常撤回，和平常撤销一样；它之前或之后还有别的只在内存里（存不下以后才学到、又删掉的词，或删词以后又打的字），小条说「已经撤销不了了」，什么都不动，别的也不丢。长按 **删除** 时按的那个没删成，提示「候选已经变了，没做」（不带撤销）；一起删掉的显示一样的词平时当场放回，存不下且另有只在内存里的学习时仍删着，别的不丢。固定首位、不再联想、屏蔽的撤销不重写学习记录（固定、不再联想和形码的屏蔽写一条相反的记录，拼音、英文的屏蔽记在各自的文件里），存不下时也照常撤回；这次学习记录根本没打开（只在内存里学）时，撤销删词也说「已经撤销不了了」，词仍删着；删除已经写进学习记录、撤销时重写学习记录没成（记录停写，或重写时存储满）时，小条换成「没撤销成：学到的词现在存不下」，不再带 **撤销** 按钮，不提再试或重启；用户词库页里删词后点底部提示的 **撤销** 没写成时，也提示这一句，撤销不了时同样提示「已经撤销不了了」。只是存储满（像这里填满 `/data`：学习记录还开着，只是写不下）时没清掉、没做成，提示的是「没清掉，再试一次」「没做成，再试一次」（清除、恢复、退回），不说重启：重启没用，清出空间后不重启再试就行；学到的词照常在保存、别的原因没清掉、没做成时也是这两句。存一份备份不重写学习记录，但要读得出学习记录和词表：没做成时，这次学习记录没打开或词表没读出来（只有重启后才重读）提示先重启，其余是「没做成，再试一次」；词表没读出来时恢复、退回没做成也提示先重启。（这几句提示和撤销只由下面 JVM 行的 `LearningClearedTest`、`CandidateMenuUatTest`、`WordsPagesUatTest` 和 Rust 的 `an_act_with_an_opposite_is_taken_back_whatever_is_unwritten`、`a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back`、`a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing` 查，步骤里不做：满盘时撤销的重写成不成要看还剩多少空间，设备上定不准。学习记录连打开都打不开时，这一行留到键盘重启：之后的重试在以后的版本里做。）
-- 在词库页里删词、撤掉导入的一批、取消固定，这一次没写进存储时不做，词（那一批）仍在列表里，提示「没改成：现在存不下，清出一些存储空间后再试」，每次一条；这样重启后也不会又冒出来。导入词表、放回删掉的词没全写下时，只在内存里，说一遍「学到的词暂时无法保存……」：导入时写在「导入完成」下面，其余的弹出来。从备份恢复、退回恢复前没全写下时提示「没全存下：清出一些存储空间后再试一次」，再试还是退回到第一次恢复之前；要不要说这句只看引擎答的 `pending`（引擎下一次再试也按它）。之后打了字并且都写下了，那次恢复就算做完：再恢复同一份时另存一份现在的，退回只退这一次；打过字但还没写下时也另存（同一分钟内打的字分不出来）。前一次恢复没全写下、也没打字时恢复另一份备份：另存一份现在的，**退回恢复前** 只退这一次恢复（不退到前一次之前）。**退回恢复前** 的确认框写出那份是什么时候存的。这一次都写下了就不提示，以前有没写下的也一样。词库页 **编辑** 一个词，旧的没删掉（存不下）时不改：把刚加的新词也拿掉，提示「没改成：现在存不下……」；新的也拿不掉时两个都留着，提示「没改成：现在存不下，新旧两个词都还在；清出一些存储空间后删掉不要的那个」。旧词在内存里删掉了、却没写进存储时（新词照常在），提示「学到的词暂时无法保存……」（只在内存里）。这次学习记录没打开、或停写了（清空间没用，只有重启才好）时，删词、撤掉一批、取消固定没做成提示「没改成：学习记录现在改不了，重启键盘后再试」。
-- **JVM**：`KeptWordsTest.aPagesRefusedChangeIsToldOnceEachTimeAndNoOtherIs`（这次没写下的每次说一条，引擎自己的那条不另说；这次都写下了不说；记录既不收写也不能重写时说先重启，只在内存里的照旧）、`KeptWordsTest.anEditTheDiskRefusesIsNotLeftAsOneMoreWord`（编辑时旧词删不掉：新词拿掉并提示；新词也拿不掉：两个都在并照实说；旧词只在内存里删掉：编辑成了，提示只在内存里）、`LearningBackupsFragmentTest.goingBackSaysWhenTheCopyIsFrom`（退回的确认框写那份的时间，读不出时用原来那句）、Rust `learn_backup_parity.rs` 的 `a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved`（打过字或之后写下了，再试另存一份；`pending` 和退回那份的时间）、typist `a_restore_finished_by_a_later_write_is_not_the_next_ones_first_try`（之后写下了，再恢复同一份后退回，手加的词和学到的都在）、`learn_backup_parity.rs` 的 `another_restore_after_one_not_all_saved_copies_anew`（前一次没全写下、没打字时恢复另一份：另存一份，退回只退这一次）、Rust `what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files`（没写下的还剩几条）、`an_act_with_an_opposite_is_taken_back_whatever_is_unwritten`（固定、不再联想照常撤回）、`a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back`（记录停写时清不掉、撤不回）、Rust `learning_ops.rs` 的 `kept::a_removal_the_record_refuses_is_taken_back_whole`（列表收下、学习记录拒收的删除整个撤回，答没改成）、`kept::a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be`（列表拒收时词仍按一次计，存得下以后写一次）、`StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedOnlyWhileItIsNot`（saving 为 false 时面板有这一行，为 true 时没有）、`StatusAreaNotSavingTest.thePanelAsksOnlyWhetherLearningSavesNotTheOverview`（面板只问 `LearningOp.Saving`，不等整份 `Overview`）、`UserWordsNotSavingTest.thePageSaysLearningIsNotSavedOnlyWhileItIsNot`（用户词库页顶第一行同样）、Rust `a_store_whose_writes_keep_failing_is_not_writing_until_one_is_written`（同上，存储这一层）、Rust `a_store_a_write_was_refused_is_writing_again_once_the_log_is_written_whole`（拒过写以后整个文件重写或压缩成功一次就回到在保存）、Rust `a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_since`（拒过写以后压缩换上，只有之后真写下过才回到在保存）、app `LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite`（清除失败时记录停写，提示「没清掉：学习记录现在改不了，重启键盘后再清」；存储满、在保存或问不到时提示「没清掉，再试一次」）、`LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord`（恢复、退回没做成时只在记录停写时提示先重启，存储满、在保存、问不到时「没做成，再试一次」；存一份备份等不重写记录的没做成一律「没做成，再试一次」）、`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`（撤销小条：引擎答没撤销成时说「没撤销成：学到的词现在存不下」、不带 **撤销**、不去问记录在不在保存，撤销不了时说「已经撤销不了了」）、`WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy`（用户词库页删词后撤销，引擎答没撤销成时提示「没撤销成：学到的词现在存不下」，答撤销不了时提示「已经撤销不了了」）、Rust `a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing`（换上压缩后记录没能重开时，清除报失败，什么都不写）；设备上不跑。
+- 在词库页里删词、撤掉导入的一批、取消固定，这一次没写进存储时不做，词（那一批）仍在列表里，提示「没改成：现在存不下，清出一些存储空间后再试」，每次一条；这样重启后也不会又冒出来。导入词表、放回删掉的词没全写下时，只在内存里，说一遍「学到的词暂时无法保存……」：导入时写在「导入完成」下面，其余的弹出来。从备份恢复、退回恢复前没全写下时提示「没全存下：清出一些存储空间后再试一次」，再试还是退回到第一次恢复之前；要不要说这句只看引擎答的 `pending`（引擎下一次再试也按它）。之后打了字并且都写下了，那次恢复就算做完：再恢复同一份时另存一份现在的，退回只退这一次；打过字但还没写下时也另存（同一分钟内打的字分不出来）。前一次恢复没全写下、也没打字时恢复另一份备份：另存一份现在的，**退回恢复前** 只退这一次恢复（不退到前一次之前）。**退回恢复前** 的确认框写出那份是什么时候存的。这一次都写下了就不提示，以前有没写下的也一样。词库页 **编辑** 一个词没写下时不改：列表里还是原来那个词，提示「没改成：现在存不下……」。删词后点 **撤销** 没写下时说「没撤销成」，词仍不在，底下再给一次 **撤销**，腾出空间再点就回来。这次学习记录没打开、或停写了（清空间没用，只有重启才好）时，删词、撤掉一批、取消固定没做成提示「没改成：学习记录现在改不了，重启键盘后再试」。
+- **JVM**：`KeptWordsTest.aPagesRefusedChangeIsToldOnceEachTimeAndNoOtherIs`（这次没写下的每次说一条，引擎自己的那条不另说；这次都写下了不说；记录既不收写也不能重写时说先重启，只在内存里的照旧）、`KeptWordsTest.anEditSaysWhatTheEngineAnswers`（编辑没写下：说没改成，旧词还在，Rust `an_edit_the_disk_refuses_leaves_the_word_as_it_was`）、`LearningBackupsFragmentTest.goingBackSaysWhenTheCopyIsFrom`（退回的确认框写那份的时间，读不出时用原来那句）、Rust `learn_backup_parity.rs` 的 `a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved`（打过字或之后写下了，再试另存一份；`pending` 和退回那份的时间）、typist `a_restore_finished_by_a_later_write_is_not_the_next_ones_first_try`（之后写下了，再恢复同一份后退回，手加的词和学到的都在）、`learn_backup_parity.rs` 的 `another_restore_after_one_not_all_saved_copies_anew`（前一次没全写下、没打字时恢复另一份：另存一份，退回只退这一次）、Rust `what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files`（没写下的还剩几条）、`an_act_with_an_opposite_is_taken_back_whatever_is_unwritten`（固定、不再联想照常撤回）、`a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back`（记录停写时清不掉、撤不回）、Rust `learning_ops.rs` 的 `kept::a_removal_the_record_refuses_is_taken_back_whole`（列表收下、学习记录拒收的删除整个撤回，答没改成）、`kept::a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be`（列表拒收时词仍按一次计，存得下以后写一次）、`StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedOnlyWhileItIsNot`（saving 为 false 时面板有这一行，为 true 时没有）、`StatusAreaNotSavingTest.thePanelAsksOnlyWhetherLearningSavesNotTheOverview`（面板只问 `LearningOp.Saving`，不等整份 `Overview`）、`UserWordsNotSavingTest.thePageSaysLearningIsNotSavedOnlyWhileItIsNot`（用户词库页顶第一行同样）、Rust `a_store_whose_writes_keep_failing_is_not_writing_until_one_is_written`（同上，存储这一层）、Rust `a_store_a_write_was_refused_is_writing_again_once_the_log_is_written_whole`（拒过写以后整个文件重写或压缩成功一次就回到在保存）、Rust `a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_since`（拒过写以后压缩换上，只有之后真写下过才回到在保存）、app `LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite`（清除失败时记录停写，提示「没清掉：学习记录现在改不了，重启键盘后再清」；存储满、在保存或问不到时提示「没清掉，再试一次」）、`LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord`（恢复、退回没做成时只在记录停写时提示先重启，存储满、在保存、问不到时「没做成，再试一次」；存一份备份等不重写记录的没做成一律「没做成，再试一次」）、`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`（撤销小条：引擎答没撤销成时说「没撤销成：学到的词现在存不下」、不带 **撤销**、不去问记录在不在保存，撤销不了时说「已经撤销不了了」）、`WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy`（用户词库页删词后撤销，引擎答没撤销成时提示「没撤销成：学到的词现在存不下」，答撤销不了时提示「已经撤销不了了」）、Rust `a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing`（换上压缩后记录没能重开时，清除报失败，什么都不写）；设备上不跑。
 
 ### WD-47 [P1] 学习记录有一部分读不出来：提示一次，读得出的照常；另存的副本清空时删掉
 - **前提**：B0-设置；在「普通文本」框打 n i h a o 空格（「你好」），再按 PY-34 让「汪小明」成为你的词。强行停止应用，弄坏 `files/engine/learn.log` 里「你好」那条记录的正文（`adb root` 后先 `adb shell grep -abo 你好 /data/data/<包名>/files/engine/learn.log` 找到第一处的偏移 N，再 `adb shell "printf '\\377' | dd of=/data/data/<包名>/files/engine/learn.log bs=1 seek=N conv=notrunc"` 改掉那一个字节）：改的是记录里的字，不是记录的长度，不要随便挑偏移，落在长度上时读到那里就停、后面不再照常；再在同一目录放一个 `learn.log.unreadable.x`（名字像但不是副本）。
@@ -659,7 +662,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-120 [P0] 鸿蒙：手动添加的词立刻能打、整句照用，删掉就没了
 - **前提**：鸿蒙，B0。
 - **操作**：**设置 → 词库与短语 → 手动添加的词**，点 **＋** 加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu）；回试用框打 lanjinghuayuan、jingmiaoyu、wozhuzaijingmiaoyu，每次看首选；回那一页删掉「澜境花园」，再打 lanjinghuayuan。
-- **预期**：两个词和整句「我住在鲸喵屿」都是首选，页上列着两个词、写着数；删掉后列表和候选里都没有「澜境花园」。鸿蒙的这一页没有编辑（WD-03 的那一半），删掉重加。
+- **预期**：两个词和整句「我住在鲸喵屿」都是首选，页上列着两个词、写着数；删掉后列表和候选里都没有「澜境花园」。
 
 ### WD-121 [P0] 鸿蒙：自定义短语添加、不被学习挪动、编辑、删除
 - **前提**：鸿蒙，B0。
@@ -675,3 +678,40 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：鸿蒙，B0，**生僻字屏蔽** 关着。
 - **操作**：打 din 看候选；打开 **屏蔽生僻字**，返回看 **词库与短语** 上那一行；打 din、da；关掉，返回再看，打 din。
 - **预期**：关着时 din 里有 U+20000 以上的字；打开后一个都没有，da 里「大」「打」照常，那一行写「已屏蔽 N 个字」；关掉后那些字回来，那一行写「关」。
+
+### WD-124 [P2] 用户词库：只看很久没用的
+- **前提**：「汪小明」是你的词，61 个打字的日子没用过；「鲸喵屿」今天用过；另有一个恢复来的、不知道哪天用过的词。
+- **操作**：**自动学到的词** 右上角菜单里勾 **只看很久没用的**；多选里点 **全选**；去掉「汪小明」后再看。
+- **预期**：只剩「汪小明」，全选也只选中它，不知道哪天用过的不列；一个也没有时写「没有很久没用的 · 共 N 个」。
+- **JVM**：Rust `long_unused_is_sixty_typing_days_and_never_a_word_of_unknown_use`（鸿蒙、iPhone 的列表由它定）；安卓 `WordsPagesUatTest.theLongUnusedAloneAreListedAndPicked`。
+- **鸿蒙**：脚本 WD-124，三个词由脚本写进键盘列的词。
+- **iOS**：`ios/tools/sim-test.sh` 的 testTheLongUnusedAloneAreShown。
+
+### WD-125 [P1] 用户词库：打不出的词写着为什么，被屏蔽的字能就地放行
+- **前提**：开着五笔；**生僻字屏蔽** 屏蔽着「龘」；手动添加的词里有「龘龘」，和一个编码前几码就自动上屏了别的字的词。
+- **操作**：打开 **手动添加的词** 看这两行；点「龘龘」，点 **放行 龘**；再看这一行。
+- **预期**：「龘龘」写着「含屏蔽的字：龘」，放行后没了，打 dada 有它；另一个写着「哪个编码：打不出，前面几码就上屏了 哪个字」。
+- **JVM**：Rust `a_row_says_why_its_word_cannot_be_typed`；安卓 `RareCharsPageUatTest.aUserWordWithACharacterHeldIsMarkedAndLetThrough`、`TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`。
+- **鸿蒙**：脚本 WD-125（二笔）。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAWordHeldBackIsLetThroughOnItsRow。
+
+### WD-126 [P0] 删掉的词撤销后和删之前一样，中间键盘学的也留着
+- **前提**：「汪小明」是你的词，打过几次；手动加过「澜境花园」。
+- **操作**：在 **用户词库** 里删掉「汪小明」；到别的 App 里打几个别的词，让其中一个成为你的词；马上回来点 **撤销**。另一次：删掉后不撤销，把「汪小明」再打两遍。
+- **预期**：撤销后「汪小明」的次数、日子、排在第几个都和删之前一样，中间学到的词还在；不撤销的，再打也学不回来。**清空学到的** 之后才撤销的，说「已经撤销不了了」。存不下（空间满）时说「没撤销成」，**撤销** 还在，腾出空间再点就回来。
+- **JVM**：Rust `a_removal_is_undone_whole_by_a_later_engine_and_what_was_learned_since_stays`、`a_word_typed_again_since_its_removal_comes_back_as_it_was`、`words_removed_go_back_to_their_places_and_blocks`、`a_removal_the_record_has_folded_in_is_undone_all_the_same`、`what_was_learned_since_a_fold_stays_as_a_removal_is_undone`、`an_undo_the_disk_refuses_the_lists_of_is_done_when_asked_again`、`a_word_with_a_tab_or_a_lines_end_in_it_is_put_back_with_the_rest`、`a_removal_cleared_since_or_unread_is_not_undone`（iPhone 和鸿蒙的撤销）；安卓 `EngineBackedHostApiTest`、Rust `a_removal_is_undone_though_something_was_learned_since`（安卓的撤销）、`a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back`（空间满过一阵，之后删的词照样撤得回，满的时候打的也写进文件）、`an_unblock_whose_undo_the_disk_refuses_leaves_a_pin_put_on_since`、`a_removal_is_not_held_once_its_undo_is_gone_or_the_callers`、`WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy`（没撤销成时再给一次）。
+- **鸿蒙**：信箱那一段，Words.test.ets `aRemovalDoneIsUndoneByWhatWasKeptOfItOnceAndForAnHour`（一小时算到点撤销那一刻，键盘晚几个小时才打开也撤得回）、`anUndoTheDiskRefusedIsOfferedAgainTillSomethingElseIsAsked`；键盘刚删完就被停掉：`whatUndoesARemovalIsNotedBeforeItIsMarkedDone`、Settle.test.ets `a_removal_is_undone_though_the_keyboard_was_killed_before_its_lists_were_written`；清空以后、过了一小时，删掉的词不留在键盘的文件里：`the_words_removed_leave_the_notes_with_a_clear_or_once_too_old_to_undo`。
+- **鸿蒙脚本**：WD-126，点搜索框让键盘先做完删除再撤销。
+- **iOS**：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited（存不下时的撤销）。
+
+### WD-127 [P1] 用户词库：改一个词
+- **前提**：手动加过「幽默」（you mo）；「汪晓明」是自动学到的词（wang xiao ming），又手动加过一个读 `wang xiao meng` 的「汪晓明」。
+- **操作**：点「幽默」，选 **编辑**，词改成「幽默的」、拼音改成 `you mo de`，确定；再编辑，拼音只留 `you`，确定。在 **自动学到的词** 里编辑「汪晓明」，只把拼音改成 `huang xiao ming`，确定。
+- **预期**：第一次改后列表里只有「幽默的」，youmode 打得出；第二次说「拼音和词对不上：每个字一个音节」，原来的词还在。改了读音的「汪晓明」到了 **手动添加的词** 里，原来手动加的那个也还在。
+- **JVM**：`WordsPagesUatTest.aWordAddedByHandListedCountedEditedDeleted`、`EngineBackedHostApiTest`（安卓）、Rust `a_word_is_edited_to_another_reading_or_text_and_left_where_it_does_not_read`、`an_edit_into_a_word_there_already_leaves_one_and_into_a_blocked_one_lets_it_through`；存不下、改到一半被停掉，词都不丢：`an_edit_the_disk_refuses_leaves_the_word_as_it_was`、`a_word_edited_is_never_off_both_lists_whenever_it_is_killed`；什么都没改就点确定，词原样：`a_word_edited_to_itself_is_left_as_it_was`。
+- **iOS**：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited。
+
+### WD-128 [P1] 鸿蒙：用户词库排序、多选删除、撤销、编辑
+- **前提**：鸿蒙，B0。
+- **操作**：在 **手动添加的词** 里先后加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu），回试用框打开一次键盘再回来；右上角菜单勾 **最近学到的在前**；长按一个词，点 **全选**、**删除**，确认；点底下的 **撤销**；回试用框打 lanjinghuayuan；点「鲸喵屿」选 **编辑**，改成「鲸喵湾」（jing miao wan），打 jingmiaowan、jingmiaoyu。
+- **预期**：勾上后「鲸喵屿」在前；多选时标题写「已选 2 个」，确认框问「删除这 2 个词？」；删后列表空了，底下写「已删掉 2 个」；撤销后两个都回来，「澜境花园」照样是首选；改后 jingmiaowan 首选「鲸喵湾」，jingmiaoyu 没有「鲸喵屿」。

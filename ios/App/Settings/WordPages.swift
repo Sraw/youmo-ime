@@ -63,36 +63,6 @@ enum PickedFile {
     }
 }
 
-/// The words listed, with what a search compares made once: for other threads than the main one.
-struct WordIndex {
-    let words: [UserWord]
-    private let keys: [(text: String, pinyin: String)]
-    private let recent: [Int]
-
-    init(_ words: [UserWord] = []) {
-        self.words = words
-        keys = words.map { (Self.key($0.text), Self.key($0.pinyin)) }
-        recent = words.indices.sorted { words[$0].order > words[$1].order }
-    }
-
-    private static func key(_ s: String) -> String { s.lowercased().filter { !$0.isWhitespace && $0 != "'" } }
-
-    /// Android's searchWords: the text or the pinyin without its spaces, those starting with it first.
-    func found(_ query: String, recentFirst: Bool) -> [UserWord] {
-        let q = Self.key(query), order = recentFirst ? recent : Array(words.indices)
-        if q.isEmpty { return order.map { words[$0] } }
-        var starts: [UserWord] = [], holds: [UserWord] = []
-        for i in order {
-            if keys[i].text.hasPrefix(q) || keys[i].pinyin.hasPrefix(q) {
-                starts.append(words[i])
-            } else if keys[i].text.contains(q) || keys[i].pinyin.contains(q) {
-                holds.append(words[i])
-            }
-        }
-        return starts + holds
-    }
-}
-
 /// Which of the pages over one model are on the screen. One over another comes before that one goes, and a jump of the
 /// back button's menu takes several away telling the top one alone.
 struct PageVisits {
@@ -108,6 +78,11 @@ struct PageVisits {
 struct Undo: Equatable {
     let said: String
     let text: String
+    /// Shown till it is tapped, not for a while.
+    var stays = false
+
+    /// Offered once more, as [why] kept it from being done.
+    func again(_ why: String) -> Undo { Undo(said: why, text: text, stays: true) }
 }
 
 extension View {
@@ -129,7 +104,7 @@ extension View {
             }
         }
         .task(id: undo.wrappedValue) {
-            guard undo.wrappedValue != nil, (try? await Task.sleep(nanoseconds: 8_000_000_000)) != nil else { return }
+            guard let u = undo.wrappedValue, !u.stays, (try? await Task.sleep(nanoseconds: 8_000_000_000)) != nil else { return }
             undo.wrappedValue = nil
         }
     }

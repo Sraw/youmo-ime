@@ -34,7 +34,9 @@ final class Toolbar: UIView {
     /// ⋯'s panel: the toolbar's with no room on it, then its own.
     private(set) var panel: [BarButton] = []
     private let fold: BarFold
-    private var buttons: [String: UIButton] = [:]
+    private var buttons: [String: ToolButton] = [:]
+    // what the theme writes, as the buttons were made for it
+    private var dressed: ThemeLooks?
     /// The address suggestions, in the room the folded toolbar leaves.
     let addresses = AddressRow()
 
@@ -152,9 +154,11 @@ final class Toolbar: UIView {
         addresses.folded = over == nil && (covered || !open && !even && s.addresses)
         over?.frame = all
         let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high),\(bar?.iconSizes.all ?? 100),\(bar?.iconSizes.icon ?? 0),\(bar?.iconSizes.onIcon ?? 0),\((bar?.iconSizes.own ?? [:]).sorted { $0.key < $1.key })"
-        if let shown, shown == (bounds.width, state, stored, works, lit) { return }
+        let theme = bar?.theme ?? ThemeLooks()
+        if let shown, shown == (bounds.width, state, stored, works, lit), dressed == theme { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, state, stored, works, lit)
+        dressed = theme
         panel = s.panel
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
@@ -177,13 +181,15 @@ final class Toolbar: UIView {
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
-            v.setImage(PanelIcon.named(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side), for: .normal)
+            // habits off is lit, as Android's: the keyboard is not as the user left it
+            let lit = b.key == "habits" && !habits
+            v.setImage(theme.icon(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side, tint: tint(lit: lit)), for: .normal)
+            v.ground = .init(theme.shell, lit: lit, most: bar?.lineHeight ?? high)
             if let toggle { v.accessibilityLabel = Self.said(toggle) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
-            // habits off is lit, as Android's: the keyboard is not as the user left it
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
-            v.tintColor = tint(lit: b.key == "habits" && !habits)
+            v.tintColor = tint(lit: lit)
             if spots.isEmpty {
                 v.contentEdgeInsets = UIEdgeInsets(top: top, left: 0, bottom: 0, right: 0)
                 v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
@@ -246,17 +252,17 @@ final class Toolbar: UIView {
 
     private let hold = ButtonHold()
 
-    private func made(_ key: String, repeats: Bool) -> UIButton {
+    private func made(_ key: String, repeats: Bool) -> ToolButton {
         if gestureRecognizers?.contains(swipe) != true { addGestureRecognizer(swipe) }
-        let b: UIButton
+        let b: ToolButton
         if Self.arrows.contains(key) && repeats {
-            b = UIButton(type: .system)
+            b = ToolButton(type: .system)
             b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
             b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             repeating.insert(key)
         } else {
             repeating.remove(key)
-            b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
+            b = ToolButton(type: .system, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
                 if self.hold.ended() { return }
                 if key == Self.back {
@@ -362,8 +368,20 @@ final class MorePanel: UIView {
     private let closed: () -> Void
     private let hold = ButtonHold()
 
-    /// [held]: a cell's long press, by its key.
-    init(_ cells: [Cell], look: PanelLook, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
+    // a button on, on a ground as Android's
+    private static func lit(_ icon: String, _ look: PanelLook) -> UIImage? {
+        let ink = look.color("genericActiveForeground", .white), side: CGFloat = 36
+        guard let image = look.theme.icon(icon, tint: ink) else { return nil }
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { r in
+            look.color("genericActiveBackground", .tintColor).setFill()
+            r.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: side, height: side))
+            (image.renderingMode == .alwaysOriginal ? image : image.withTintColor(ink))
+                .draw(at: CGPoint(x: (side - image.size.width) / 2, y: (side - image.size.height) / 2))
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// [held]: a cell's long press, by its key. [saved]: what is learned reaches the disk.
+    init(_ cells: [Cell], look: PanelLook, saved: Bool, held: @escaping (String) -> Void, closed: @escaping () -> Void) {
         self.closed = closed
         super.init(frame: .zero)
         backgroundColor = look.color("keyboard", .secondarySystemBackground)
@@ -381,14 +399,16 @@ final class MorePanel: UIView {
                 }
                 let cell = cells[i]
                 var c = UIButton.Configuration.plain()
-                c.image = PanelIcon.named(cell.icon)
+                c.image = cell.on ? Self.lit(cell.icon, look) : look.theme.icon(cell.icon, tint: look.quiet)
                 c.imagePlacement = .top
-                c.imagePadding = 6
+                // the ground's edge takes the gap's room
+                c.imagePadding = cell.on ? 0 : 6
+                if cell.on { c.contentInsets.bottom += 6 }
                 var name = AttributedString(cell.name)
                 name.font = .systemFont(ofSize: 12)
                 name.foregroundColor = look.text
                 c.attributedTitle = name
-                c.baseForegroundColor = cell.on ? look.accent : look.quiet
+                c.baseForegroundColor = look.quiet
                 let b = UIButton(configuration: c, primaryAction: UIAction { [weak self] _ in
                     if self?.hold.ended() != true { cell.act() }
                 })
@@ -417,6 +437,16 @@ final class MorePanel: UIView {
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
         let all = UIStackView(arrangedSubviews: [rows, told])
+        if !saved {
+            // Android's learning_not_saving
+            let line = UILabel()
+            line.text = "学到的词现在没在保存：只记在内存里，输入法被系统停止或手机重启后就会丢失。清出一些存储空间后会照常保存；还不行就重启手机。"
+            line.font = .systemFont(ofSize: 12)
+            line.textColor = look.text
+            line.numberOfLines = 0
+            line.accessibilityIdentifier = "more-not-saved"
+            all.insertArrangedSubview(line, at: 0)
+        }
         all.axis = .vertical
         all.spacing = 12
         lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)

@@ -86,6 +86,8 @@ class EngineOptions {
         listOf(Option(EngineSettings.TYPOS, Flag, TRUE)) + FUZZY_KEYS.map { Option(it, Flag, FALSE) },
     )
 
+    private val fuzzyEven = Option(EngineSettings.FUZZY_EVEN, Flag, FALSE)
+
     // libime table's keys; the engine orders by use alike for Freq and Fast
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
@@ -107,7 +109,7 @@ class EngineOptions {
     internal val entries: List<Any> = listOf(
         shuangpin, pageSize, prediction, spacePicks, emoji, chaizi, builtInPhrases, modelLevel, latinWords, fuzzy, englishSuggest, englishAutoSpace,
         candidateReading,
-        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode, auxMode, toneMode,
+        strokeSingles, shuangpinKeysShown, abbreviations, wubiVersion, unpairedSlips, strokeMode, symbols, auxCode, auxMode, toneMode, fuzzyEven,
     ) + tables.values
 
     private val values = HashMap<String, String>()
@@ -216,6 +218,7 @@ class EngineOptions {
             shuangpinKeysShown = flag(shuangpinKeysShown.key),
             shuangpinUnpairedSlips = flag(unpairedSlips.key),
             fuzzy = Fuzzy.entries.filterTo(HashSet()) { values["${fuzzy.key}/${it.name}"] == TRUE },
+            fuzzyEven = flag(fuzzyEven.key),
             typos = flag("${fuzzy.key}/${EngineSettings.TYPOS}"),
             prediction = flag(prediction.key),
             spacePicksPrediction = flag(spacePicks.key),
@@ -303,7 +306,7 @@ class EngineOptions {
 
     // EnginePinyinPage and the others
     private fun pageOf(im: String): List<Any>? = when (im) {
-        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, auxMode, toneMode, fuzzy)
+        InputMethodCatalog.PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, chaizi, builtInPhrases, modelLevel, latinWords, abbreviations, candidateReading, strokeSingles, strokeMode, auxCode, auxMode, toneMode, fuzzyEven, fuzzy)
         // 简拼 read, not shown: it greys out unpaired slips
         InputMethodCatalog.SHUANGPIN -> listOf(shuangpin, pageSize, prediction, spacePicks, emoji, symbols, modelLevel, shuangpinKeysShown, abbreviations, unpairedSlips, fuzzy)
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.search
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarPlaces
+import org.fcitx.fcitx5.android.ui.main.settings.im.auxCodesLacking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,15 @@ class BotKbSettingsExportTest {
     @Test
     fun theSettingsMapIsTheIndexAsBuilt() {
         val file = File(System.getProperty("botKb.dir") ?: "../docs/kb", "settings.tsv")
-        val made = SettingsIndex.build(RuntimeEnvironment.getApplication()).joinToString("") { e ->
+        // named as with a text pack that has every 辅助码 table, which no test's has
+        val was = auxCodesLacking
+        auxCodesLacking = { emptyList() }
+        val index = try {
+            SettingsIndex.build(RuntimeEnvironment.getApplication())
+        } finally {
+            auxCodesLacking = was
+        }
+        val made = index.joinToString("") { e ->
             listOf(e.kind.name, e.id, e.title, e.summary, e.path.joinToString(" › "), e.keywords.joinToString("|"))
                 .joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') } + "\n"
         }

@@ -4,10 +4,10 @@
 
 use crate::address_backups;
 use crate::host::{self, BULK, PAGED, UserFiles};
-use crate::menu::Held;
+use crate::menu::{Held, table_name};
 use crate::opener::Stamp;
 use crate::touch::Tap;
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
@@ -19,6 +19,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use youmo_board::clipboard_search::ClipboardSearch;
 use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::Code;
+pub use youmo_engine::learn::control::TakenBack;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
@@ -33,12 +34,13 @@ use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
+use youmo_engine::user::word_lists;
 use youmo_engine_ffi::HIDE_WAIT;
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
     RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
-    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
-    Time, Utf16,
+    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSameCode, RsSpan, RsStart, RsUserWord, RsUserWordKind,
+    RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -187,6 +189,12 @@ pub enum Key {
     Char(char),
     /// A digit as a keypad's: while typing it picks that candidate, else it is the digit; never a nine keys' letter key.
     Keypad(char),
+    /// One of the two chosen by a swipe or a long press: Chinese types it as it is, what is typed going in first
+    /// ([`KeyStates::PICKED`]).
+    Picked {
+        c: char,
+        keypad: bool,
+    },
     Space,
     Backspace,
     Enter,
@@ -204,12 +212,20 @@ pub enum Key {
 impl Key {
     /// A key by the name the keyboard sends: a single character as itself, else `space`, `backspace`, `enter`,
     /// `pageUp`, `pageDown`, `left`, `right`, `stroke:<h s p n z>`, or `keypad:<digit>` (as a key's list names it);
+    /// `picked:` before a character or a keypad's digit a swipe or a long press chose;
     /// 展开候选's bar's `filter:stroke:<h s p n z>`, `filter:tone:<1-4>`, `filter:singles:<on off>`, `filter:clear`; the
     /// candidate bar's 形 `filter:aux`.
     pub fn named(name: &str) -> Option<Key> {
         let mut chars = name.chars();
         if let (Some(c), None) = (chars.next(), chars.next()) {
             return Some(Key::Char(c));
+        }
+        if let Some(picked) = name.strip_prefix("picked:") {
+            return match Key::named(picked) {
+                Some(Key::Char(c)) => Some(Key::Picked { c, keypad: false }),
+                Some(Key::Keypad(c)) => Some(Key::Picked { c, keypad: true }),
+                _ => None,
+            };
         }
         if let Some(digit) = name.strip_prefix("keypad:") {
             let mut chars = digit.chars();
@@ -238,8 +254,8 @@ impl Key {
 impl Key {
     fn sym(self) -> i32 {
         match self {
-            Key::Char(c) => KeySyms::from_unicode(c as i32),
-            Key::Keypad(c) => KeySyms::KP_0 + c.to_digit(10).map_or(0, |d| d as i32),
+            Key::Char(c) | Key::Picked { c, keypad: false } => KeySyms::from_unicode(c as i32),
+            Key::Keypad(c) | Key::Picked { c, .. } => KeySyms::KP_0 + c.to_digit(10).map_or(0, |d| d as i32),
             Key::Space => KeySyms::SPACE,
             Key::Backspace => KeySyms::BACKSPACE,
             Key::Enter => KeySyms::RETURN,
@@ -338,6 +354,8 @@ pub struct Reply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, each its first and last one after another.
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -959,6 +977,11 @@ impl Typist {
     /// [key] through the host; [learning] false in fields that must not be learned from (passwords).
     pub fn key(&mut self, key: Key, learning: bool) -> Result<Reply, String> {
         self.capabilities(learning)?;
+        if matches!(key, Key::Picked { .. }) {
+            let states = KeyStates::VIRTUAL | KeyStates::PICKED;
+            let sent = self.host.send_key(self.time(), key.sym(), states, false, true, 0, None);
+            return self.did([sent]);
+        }
         self.press(key.sym(), None)
     }
 
@@ -1350,17 +1373,49 @@ impl Typist {
     }
 
     /// Android's 删除 on the word page: of [kind], each [words] row as listed (text, pinyin and table alike) added
-    /// words untypeable, learned ones forgotten, blocked ones shown again (`removeWords`). How many were there.
-    pub fn remove_words(&self, kind: WordKind, words: &[WordRow]) -> Result<usize, String> {
-        let listed: Vec<RsUserWord> = (self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?)
-            .into_iter()
-            .filter(|w| words.iter().any(|r| r.same(w)))
-            .collect();
-        let n = listed.len();
-        if n > 0 {
-            self.engine.remove_words(self.time(), listed).map_err(|e| describe(&e))?;
-        }
-        Ok(n)
+    /// words untypeable, learned ones forgotten, blocked ones shown again (`LearningOp.RemoveWords`). Where the disk
+    /// refuses it nothing is removed, and there is no undo.
+    pub fn remove_words(&self, kind: WordKind, words: &[WordRow]) -> Result<Removed, String> {
+        let asked: HashSet<_> = words.iter().map(WordRow::id).collect();
+        let mut listed = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
+        listed.retain(|w| asked.contains(&WordRow::of(w).id()));
+        let count = listed.len();
+        let undo = match count {
+            0 => None,
+            _ => self.engine.remove_kept(&self.time(), listed).map_err(|e| describe(&e))?,
+        };
+        Ok(Removed { count, undo })
+    }
+
+    /// 撤销 of the removal that gave [undo], by this engine or one before it, whatever was learned since: the words with
+    /// their uses, days and places as they were. [TakenBack::Gone] once cleared, or where they are there again.
+    pub fn undo_removal(&self, undo: &str) -> Result<TakenBack, String> {
+        self.engine.put_back(&self.time(), undo).map_err(|e| describe(&e))
+    }
+
+    /// 编辑: [old], listed under [kind], made the added word [text] [pinyin] (blank: the word's own). One that does not
+    /// read, or that the disk refuses, leaves the old as it was.
+    pub fn edit_word(&self, kind: WordKind, old: &WordRow, text: &str, pinyin: &str) -> Result<WordPut, String> {
+        let text = text.trim();
+        let pinyin = match pinyin.trim() {
+            "" => match self.pinyin_of(text)? {
+                Some(p) => p,
+                None => return Ok(WordPut::Unknown),
+            },
+            p => p.to_string(),
+        };
+        let mut listed = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
+        listed.retain(|w| WordRow::of(w).id() == old.id());
+        let put = self.engine.edit_word(&self.time(), listed, text, &pinyin).map_err(|e| describe(&e))?;
+        Ok(if put { WordPut::Put(pinyin) } else { WordPut::Invalid })
+    }
+
+    /// The words of [texts] that tables among [ims] cannot type, each with those tables and the word each commits first.
+    pub fn same_codes(&self, texts: &[&str], ims: &[String]) -> Result<Vec<CutShort>, String> {
+        let texts = texts.iter().map(|t| Utf16::from(*t)).collect();
+        let found = self.engine.same_codes(texts, ims.to_vec()).map_err(|e| describe(&e))?;
+        let of = |c: Vec<RsSameCode>| c.into_iter().map(|c| (c.im, c.code.lossy())).collect();
+        Ok(found.into_iter().map(|s| (s.text.lossy(), of(s.codes))).collect())
     }
 
     /// What the learning keeps of one of Android's lists of [what] (`ListItems`), in its order.
@@ -1568,10 +1623,13 @@ impl WordKind {
     }
 }
 
+/// A word a code table cannot type: by which input method, what its first codes put in instead.
+pub type CutShort = (String, Vec<(String, String)>);
+
 /// A word as the word page lists it: [count] its uses, [last_used] local days since the epoch and [idle] typing days
 /// since (each [i32::MIN] when unknown), [order] larger for later learned, [table] the input method of a table's word
 /// (empty for pinyin's).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct WordRow {
     pub text: String,
     pub pinyin: String,
@@ -1595,9 +1653,17 @@ impl WordRow {
         }
     }
 
-    fn same(&self, w: &RsUserWord) -> bool {
-        self.text == w.text.lossy() && self.pinyin == w.pinyin.lossy() && self.table == w.table.lossy()
+    /// What tells it apart: a text may be learned under two readings, and in a table.
+    pub fn id(&self) -> (String, String, String) {
+        (self.text.clone(), self.pinyin.clone(), self.table.clone())
     }
+}
+
+/// How many words [Typist::remove_words] found and what [Typist::undo_removal] takes; no [undo] where none went.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Removed {
+    pub count: usize,
+    pub undo: Option<String>,
 }
 
 /// Which of the lists of what the user set on a word (`LearningOp.Listed`).
@@ -1633,7 +1699,7 @@ impl ItemList {
 
 /// A row of an [ItemList]. A pin, a demoted or a table's blocked word is under [keys] typed as [kind] (both empty for
 /// a prediction off), which the page shows as [shown] and by [form] (the keyboard, by the end of Android's
-/// `learning_kind_` names) and [scheme] (双拼's, else empty); [old] one no longer read. A prediction is off after
+/// `learning_kind_` names) and [scheme] (双拼's, a table's name where its keys have several letters, else empty); [old] one no longer read. A prediction is off after
 /// [prev], empty for a whole phrase.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct ItemRow {
@@ -1659,7 +1725,11 @@ impl ItemRow {
             keys: lossy(&code.keys),
             shown: item_keys(&code),
             form: item_form(&code).to_string(),
-            scheme: kinds::shuangpin_scheme(&code.kind).map(|s| lossy(&s)).unwrap_or_default(),
+            scheme: match kinds::shuangpin_scheme(&code.kind) {
+                Some(s) => lossy(&s),
+                None if item_form(&code).starts_with("table_") => table_name(&lossy(&kinds::table_im(&code.kind))),
+                None => String::new(),
+            },
             old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
             ..row
         }
@@ -1722,7 +1792,13 @@ fn item_form(code: &Code) -> &'static str {
             "keys_own"
         }
     } else {
-        "table"
+        match tag {
+            None => "table",
+            Some(_) if on(NineKeyLetters::g18()) => "table_keys18",
+            Some(_) if on(NineKeyLetters::g14()) => "table_keys14",
+            Some(_) if on(NineKeyLetters::standard()) => "table_nine",
+            Some(_) => "table_keys_own",
+        }
     }
 }
 
@@ -1739,7 +1815,7 @@ pub enum WordPut {
 
 /// Whether [pinyin] reads [text], a syllable a character (`WordLists.entry`), for a page to say so before asking.
 pub fn word_reads(text: &str, pinyin: &str) -> bool {
-    youmo_engine::user::word_lists::entry(text, pinyin).is_some()
+    word_lists::entry(text, pinyin).is_some()
 }
 
 // a table's AutoSelect without its TopOnNext is from before there was one (HarmonyOS, iOS, a backup): 顶字 as

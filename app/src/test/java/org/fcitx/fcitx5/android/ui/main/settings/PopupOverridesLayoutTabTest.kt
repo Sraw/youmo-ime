@@ -129,6 +129,28 @@ class PopupOverridesLayoutTabTest : PopupOverridesFragmentTest.EditorDialog() {
         assertEquals("哈哈", list.first)
     }
 
+    @Test
+    @Uat("KB-491")
+    fun aLettersLayoutsOwnKeysMayBeAnothersTap() {
+        File(dir, "uat-wubi3.xml").writeText(File("../uat/fixtures/layouts/uat-wubi3.layout").readText())
+        CustomKeyboards.forget("uat-wubi3")
+        val name = CustomKeyboards.choice("uat-wubi3")!!.name
+        k17()
+        keyboard.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, "uat-wubi3")
+        keyboard.setImKeyboard(InputMethodCatalog.SHUANGPIN, ImKeyboard.CUSTOM, "my-k17")
+        openPage()
+        fun offered(tab: String, key: String): Boolean {
+            clickName(tab)
+            val dialog = dialogOf(key)
+            return KeyboardHarness.all(dialog.window!!.decorView).any { it.id == R.id.swipe_slot_press }.also {
+                dialog.dismiss()
+                st.idle()
+            }
+        }
+        assertTrue(offered(name, "X"))
+        assertFalse("three letters' key", offered("我的 17 键", "HJK"))
+    }
+
     // the keyboard drawn over has no such key as it is typed on there: the items in their own order, not an empty card
     @Test
     @Uat("ST-544")

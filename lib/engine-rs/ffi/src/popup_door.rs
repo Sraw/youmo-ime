@@ -97,6 +97,7 @@ impl In<'_> {
         match self.number() {
             0 => Some(ItemMark::Variables),
             1 => Some(ItemMark::AsIs),
+            2 => Some(ItemMark::Press),
             _ => None,
         }
     }
@@ -207,7 +208,7 @@ fn edited(list: &mut ListEditing, op: jint, i: &mut In) -> Out {
     let e = list.editor();
     let index = |at: Option<usize>| at.map_or(-1, |at| at as i32);
     let o = o.number(e.items().len() as i32).all(e.items(), |o, item| {
-        let mark = e.mark(item).map_or(-1, |m| if m == ItemMark::Variables { 0 } else { 1 });
+        let mark = e.mark(item).map_or(-1, |m| m as i32);
         o.text(item).number(mark)
     });
     o.number(index(e.selected()))

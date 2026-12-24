@@ -32,7 +32,7 @@ pub use grouped_shuangpin::GroupedShuangpinSegmenter;
 pub use keyed::{Keyed, Pin};
 pub use keys::{Near, SlipCost, Slips, Touch, key_neighbours};
 pub use latin::{LatinSource, LatinWords, UserLatinWords, is_letter, letter_syllable, marked_on_keys};
-pub use nine_keys::{CHAIZI, NineKeyLetters, place};
+pub use nine_keys::{CHAIZI, KEY_DP, NineKeyLetters, place};
 pub use segmenter::{PinyinSegmenter, SLIP};
 pub use shuangpin::{CAPITAL_U, SHUANGPIN_SLIP, ShuangpinScheme, ShuangpinSegmenter, taken_letter};
 pub(crate) use spelling_index::split;

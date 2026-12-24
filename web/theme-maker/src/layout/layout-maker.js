@@ -232,6 +232,7 @@
     'gap-look': () => '空位（gap）的 look=、class= 不起作用',
     'backspace-top': () => 'backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立',
     'expanded-bottom': () => 'filter-… 开关和 action:filter-… 只在展开候选底栏起作用，这块键盘上没用',
+    'table-extras': () => '缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用',
     // the one pad, every number field's
     'pad-lacks': ([, keys]) => '数字键盘缺 ' + keys + '：数字框里打不出来（比如金额的负号、小数点）',
     'pad-letters': ([key]) => '键' + q(key) + '打出的是字母：数字输入框多半不收字母',

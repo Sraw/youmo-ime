@@ -9,7 +9,7 @@ function editor(selected: number): SwipeEditorState {
   return {
     items: [{ text: 'K', command: '', mark: '' }, { text: '5', command: '', mark: '' }, { text: 'l', command: '', mark: '' },
       { text: '.', command: '', mark: 'r' }],
-    first: 1, under: 1, selected: selected, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false, canVariables: false, canAsIs: false, max: 16
+    first: 1, under: 1, selected: selected, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false, canVariables: false, canAsIs: false, canPress: false, max: 16
   };
 }
 

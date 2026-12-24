@@ -11,8 +11,10 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
@@ -81,6 +83,13 @@ class ShiftSeparatorCanvasTest {
         }
     }
 
+    private fun KeyboardHarness.typing(im: String, code: String = "ni") {
+        val typed = if (code.isEmpty()) FormattedText.Empty else FormattedText(arrayOf(code), intArrayOf(0), code.length)
+        api.inputPanelCached = HostEvent.InputPanel(typed, FormattedText.Empty, FormattedText.Empty)
+        EngineState.syllablesState.value = EngineState.SyllableState(im, composing = code.isNotEmpty())
+        idle()
+    }
+
     private fun KeyboardHarness.separatorsSent(from: Int) =
         api.calls.drop(from).filter { it.startsWith("sendKey") && ("char=',") in it || it.startsWith("sendKey") && "key='," in it }
 
@@ -93,8 +102,7 @@ class ShiftSeparatorCanvasTest {
             h.tap(h.describedKey("Shift"))
             h.idle()
             assertEquals("Q", h.keyNamed("q").label)
-            EngineState.syllablesState.value = EngineState.SyllableState(im, composing = true)
-            h.idle()
+            h.typing(im)
             val from = h.api.calls.size
             h.tap(h.keyNamed("apostrophe"))
             h.idle()
@@ -233,8 +241,7 @@ class ShiftSeparatorCanvasTest {
             val shift = h.describedKey("Shift")
             val upAt = h.at(shift)
             val finger = h.fingerKept(shift)
-            EngineState.syllablesState.value = EngineState.SyllableState(im, composing = true)
-            h.idle()
+            h.typing(im)
             assertNotNull(h.canvas()!!.scene!!.keys.firstOrNull { it.id == "apostrophe" })
             val from = h.api.calls.size
             finger.up(upAt)
@@ -248,28 +255,24 @@ class ShiftSeparatorCanvasTest {
         }
     }
 
-    // 分词 pressed while typing, lifted once typing ended: its `'` as ever, Shift once kept
+    // 分词 pressed while typing, lifted once typing ended: nothing typed, Shift once kept
     @Test
     @Uat("KB-107")
-    fun theSeparatorLiftedAfterTypingEndedKeepsShiftOnce() = harness().use { h ->
+    fun theSeparatorLiftedAfterTypingEndedTypesNothingAndKeepsShiftOnce() = harness().use { h ->
         val im = KeyboardHarness.PINYIN.uniqueName
         try {
             h.tap(h.describedKey("Shift"))
             h.idle()
-            EngineState.syllablesState.value = EngineState.SyllableState(im, composing = true)
-            h.idle()
+            h.typing(im)
             val separator = h.keyNamed("apostrophe")
             val upAt = h.at(separator)
             val finger = h.fingerKept(separator)
-            EngineState.syllablesState.value = EngineState.SyllableState(im)
-            h.idle()
+            h.typing(im, "")
             assertNotNull(h.canvas()!!.scene!!.keys.firstOrNull { it.id == "shift" })
             val from = h.api.calls.size
             finger.up(upAt)
             h.idle()
-            val sent = h.separatorsSent(from)
-            assertTrue(h.api.calls.drop(from).toString(), sent.isNotEmpty())
-            assertTrue(sent.toString(), sent.all { "states=${KeyStates.Virtual.states}," in it })
+            assertEquals(h.api.calls.drop(from).toString(), emptyList<String>(), h.separatorsSent(from))
             assertEquals("Q", h.keyNamed("q").label)
         } finally {
             EngineState.syllablesState.value = EngineState.SyllableState()

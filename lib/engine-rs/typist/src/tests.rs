@@ -36,6 +36,7 @@ mod addresses;
 mod flipped_habits;
 mod old_order;
 mod saving;
+mod word_pages;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
 // not zero: a child process another test starts holds a copy of every lock until it execs
@@ -190,6 +191,19 @@ fn the_cross_puts_predictions_away_and_keeps_what_came_before() {
     };
     assert!(pair(Typist::drop_predictions), "the two words typed one after the other");
     assert!(!pair(Typist::reset), "what a reset forgets");
+}
+
+/// The first of what may come next is not what is typed: a character swiped after a word goes in alone.
+// @Uat("KB-489")
+#[test]
+fn a_picked_character_takes_no_prediction_with_it() {
+    let mut t = Typist::open(&pack("picked-next"), None, ZONE, NOW).unwrap();
+    for name in ["picked:3", "picked:i", "picked:keypad:3"] {
+        typed(&mut t, "hao");
+        assert!(t.pick_nth(0, true).unwrap().predicting);
+        let r = t.key(Key::named(name).unwrap(), true).unwrap();
+        assert_eq!((r.commit, r.predicting), (name[name.len() - 1..].to_string(), false));
+    }
 }
 
 #[test]
@@ -1166,8 +1180,8 @@ fn a_word_added_by_hand_reads_its_own_pinyin_is_typed_and_deleted() {
     assert!(typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 0, "only of the kind named");
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 0, "only of the kind named");
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(texts_of(&t, WordKind::Added).is_empty());
     assert!(!typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
 }
@@ -1197,7 +1211,7 @@ fn words_put_and_removed_are_kept_across_opens_of_the_user_directory() {
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(texts_of(&t, WordKind::Added), vec![("亭乩".to_string(), "wo men".to_string())]);
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(t.close(5000).unwrap());
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert!(texts_of(&t, WordKind::Added).is_empty());
@@ -1215,7 +1229,7 @@ fn a_blocked_word_is_not_offered_until_shown_again() {
     assert!(!typed(&mut t, "ni").candidates.contains(&first));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Blocked).unwrap();
-    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap().count, 1);
     assert_eq!(typed(&mut t, "ni").candidates[0], first);
 }
 
@@ -1230,7 +1244,7 @@ fn a_learned_word_is_listed_with_its_uses_and_removed() {
     assert!(rows[0].count > 0.0);
     assert_eq!(WordKind::named("learned"), Some(WordKind::Learned));
     assert_eq!(WordKind::named("Learned"), None);
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 1);
     assert!(t.user_words(WordKind::Learned).unwrap().is_empty());
 }
 
@@ -1277,6 +1291,7 @@ fn pins_and_words_put_back_are_listed_under_their_keys_and_taken_off() {
     assert_eq!(typed(&mut t, "n").candidates, was);
 }
 
+// @Uat("PY-94")
 #[test]
 fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
     let row = |kind: &str, keys: &str| {
@@ -1304,6 +1319,10 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         (&format!("qk:{g18}"), "keys18", ""),
         (&format!("qk:{g14}"), "keys14", ""),
         ("qk:abcdef,ghijkl", "keys_own", ""),
+        (&format!("tb:engine-wubi98:{g18}"), "table_keys18", "五笔98"),
+        (&format!("tb:engine-wubi98:{g14}"), "table_keys14", "五笔98"),
+        ("tb:engine-cangjie:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz", "table_nine", "仓颉"),
+        ("tb:engine-erbi:abcdef,ghijkl", "table_keys_own", "二笔"),
     ] {
         let r = row(kind, "ni");
         assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");
@@ -2660,4 +2679,37 @@ fn a_syllable_listed_is_filtered_and_the_pick_is_its_own() {
         assert_eq!(back.preedit, "ni hao ma", "{act:?}");
     }
     assert!(kept_by >= 2, "{kept_by}");
+}
+
+/// The board's own code keys still type; what a swipe or a long press picks never does, but U.
+// @Uat("KB-489", "KB-490")
+#[test]
+fn what_a_swipe_or_a_long_press_picks_is_no_code_of_any_methods() {
+    let mut t = Typist::open(&full_pack("picks", true), None, ZONE, NOW).unwrap();
+    let past = [
+        (im::PINYIN, "ni", "3i'Z*"),
+        (im::SHUANGPIN, "ni", "3i'Z;"),
+        (im::WUBI, "a", "3zAZ"),
+        (im::WUBI_PINYIN, "a", "3z'"),
+        (im::CANGJIE, "c", "3a*"),
+        (im::ERBI, "n", "3a;,."),
+        (im::ZIRANMA, "d", "3a'"),
+        (im::STROKE, "h", "3hs'*"),
+    ];
+    for (method, keys, picks) in past {
+        t.set_method(method, true).unwrap();
+        for c in picks.chars() {
+            typed(&mut t, keys);
+            let first = t.commit_first(true).unwrap().commit;
+            typed(&mut t, keys);
+            let r = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(r.commit.starts_with(&first) && r.commit.len() > first.len(), "{method} {c}: {first} {}", r.commit);
+            assert!(r.preedit.is_empty(), "{method} {c}: {}", r.preedit);
+            let alone = t.key(Key::Picked { c, keypad: false }, true).unwrap();
+            assert!(!alone.commit.is_empty() && alone.preedit.is_empty(), "{method} {c}, nothing typed");
+            t.reset().unwrap();
+        }
+    }
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    assert!(!t.key(Key::Picked { c: 'U', keypad: false }, true).unwrap().preedit.is_empty(), "拆字");
 }

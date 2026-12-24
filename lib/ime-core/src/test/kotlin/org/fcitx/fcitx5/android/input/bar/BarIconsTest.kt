@@ -63,7 +63,7 @@ class BarIconsTest {
         val shared = all.map { it.name }.filter { it in Icons.COMMANDS }.toSet()
         assertEquals(
             setOf("undo", "redo", "cursor-move", "clipboard", "quick-input", "emoji", "voice", "hide-keyboard", "choose-keyboard", "trad-simp",
-                "full-width", "punctuation", "handwriting", "floating", "language", "more"),
+                "full-width", "punctuation", "handwriting", "floating", "language", "more", "cursor-left", "cursor-right"),
             shared,
         )
         for ((name, icons) in all.groupBy { it.name }) assertEquals(name, 1, icons.map { it.fallback }.distinct().size)

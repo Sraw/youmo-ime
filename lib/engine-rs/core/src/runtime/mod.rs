@@ -23,6 +23,7 @@ pub mod load_error;
 #[cfg(test)]
 mod phrases_typed;
 pub mod queries;
+pub mod removal;
 pub mod settings;
 pub mod shelf;
 pub mod table_doors;

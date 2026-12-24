@@ -233,12 +233,16 @@ final class PetView: UIView {
             PetRect(left: Int32((r.minX * s).rounded()), top: Int32((r.minY * s).rounded()),
                     right: Int32((r.maxX * s).rounded()), bottom: Int32((r.maxY * s).rounded()))
         }
-        let barFrame = bar.convert(bar.level, to: self)
+        // the words where they are now, the keys just moved over
+        bar.layoutIfNeeded()
+        // one-handed, what is over the keys: none stands over the empty side
+        let hands = UIEdgeInsets(top: 0, left: bar.beside.left, bottom: 0, right: bar.beside.right)
+        let barFrame = bar.convert(bar.level, to: self).inset(by: hands)
         var words = bar.convert(bar.wordsFrame, to: self)
         (words.origin.y, words.size.height) = (barFrame.minY, barFrame.height)
         if looks.barRoom > 0 { words.size.width -= CGFloat(looks.barRoom) / s }
         let landscape = (window?.screen).map { $0.bounds.width > $0.bounds.height } ?? false
-        let p = pet.place(keys: px(keys.convert(keys.bounds, to: self)), words: px(words), bar: px(barFrame),
+        let p = pet.place(keys: px(keys.convert(keys.bounds, to: self).inset(by: hands)), words: px(words), bar: px(barFrame),
                           slot: Int32((bar.endSlot * s).rounded()), landscape: landscape)
         placed = p
         if looks.drags {

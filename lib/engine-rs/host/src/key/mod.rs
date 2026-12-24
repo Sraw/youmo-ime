@@ -32,6 +32,8 @@ impl KeyStates {
     pub const SUPER2: i32 = 1 << 26;
     pub const META: i32 = 1 << 28;
     pub const VIRTUAL: i32 = 1 << 29;
+    /// A screen key's swipe or long press chose the character ([`KeyEvent::picked`]); fcitx has no such bit.
+    pub const PICKED: i32 = 1 << 30;
     pub const CTRL_ALT_SHIFT: i32 = Self::CTRL | Self::ALT | Self::SHIFT;
     /// What [`Key::has_modifier`] looks at.
     pub const SIMPLE_MASK: i32 = Self::CTRL_ALT_SHIFT | Self::SUPER | Self::SUPER2 | Self::MOD3 | Self::META;
@@ -300,6 +302,8 @@ pub struct KeyEvent {
     pub timestamp: i32,
     /// The handwriting pad's reading or a glide, carried in the key so it cannot come apart from it.
     pub payload: Option<Action>,
+    /// Chosen by a swipe or a long press: a Chinese input method types it as it is, no key of its code.
+    pub picked: bool,
     filtered: bool,
     accepted: bool,
 }
@@ -313,6 +317,7 @@ impl KeyEvent {
             is_virtual,
             timestamp,
             payload,
+            picked: false,
             filtered: false,
             accepted: false,
         }

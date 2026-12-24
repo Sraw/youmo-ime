@@ -10,7 +10,7 @@ use youmo_board::key_swipe::Preview;
 use youmo_board::key_swipe_touch::{
     self, Bubble, FirstKind, HeldKey, KeyRef, KeySwipeTouch, Port, SwipeKey, Target, Thresholds,
 };
-use youmo_board::shortcut::{KeyShortcut, typed};
+use youmo_board::shortcut::{KeyShortcut, press_key, typed};
 use youmo_board::space_cursor::{Line, vertical};
 use youmo_board::swipe_slots::{SwipeSlots, Way};
 use youmo_engine::phrase::Now;
@@ -29,6 +29,7 @@ fn shortcut(s: &KeyShortcut) -> String {
     match s {
         KeyShortcut::Command(command) => command.key().into(),
         KeyShortcut::Text { text, variables } => format!("text {variables} {text}"),
+        KeyShortcut::Press(c) => press_key(*c),
         KeyShortcut::None => "none".into(),
     }
 }
@@ -120,6 +121,7 @@ impl Key {
             Preview::Symbol => (format!("first{} alt", self.first.0), false, self.first.1 == FirstKind::Output),
             Preview::Shortcut(KeyShortcut::Command(command)) => (format!("<{}>", command.key()), true, false),
             Preview::Shortcut(KeyShortcut::Text { text, variables }) => (typed(text, *variables, &now(5)), true, false),
+            Preview::Shortcut(KeyShortcut::Press(c)) => (c.to_string(), true, false),
             Preview::Shortcut(KeyShortcut::None) => (String::new(), true, false),
         };
         self.tell(format!("preview k{} {} {text} {words} {shown}", self.key_ref.0, self.key_ref.0 == 1));

@@ -12,6 +12,10 @@ package org.fcitx.fcitx5.android.engine.rs
 class RustVoiceAsk {
     private val kept = KeyPolicyDoor.Kept(71)
 
+    /** The talk whose text goes in now ([voice]). */
+    var putting: Int? = null
+        private set
+
     /** `voice_ask::Put`, in its order. */
     enum class Put {
         NONE,
@@ -55,6 +59,7 @@ class RustVoiceAsk {
 
     @PublishedApi
     internal fun voicing(on: Boolean, talk: Int) {
+        putting = talk.takeIf { on }
         kept.tell(3, talk.toLong(), if (on) 1 else 0)
     }
 

@@ -100,7 +100,8 @@ pub fn run<T>(port: &mut dyn Port<T>, shortcut: &KeyShortcut) {
             }
         }
         KeyShortcut::Command(command) => run_command(port, *command),
-        KeyShortcut::None => {}
+        // the keyboard's own to tap
+        KeyShortcut::Press(_) | KeyShortcut::None => {}
     }
 }
 
@@ -151,6 +152,11 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         KeyCommand::Paste
         | KeyCommand::Undo
         | KeyCommand::Redo
+        | KeyCommand::RepeatCommit
+        | KeyCommand::CursorLeft
+        | KeyCommand::CursorRight
+        | KeyCommand::CursorUp
+        | KeyCommand::CursorDown
         | KeyCommand::EditMenu
         | KeyCommand::Panel
         | KeyCommand::Clipboard

@@ -6,6 +6,7 @@
 use super::merged::Coded;
 mod codes;
 mod following;
+mod grouped;
 mod learning;
 mod slips;
 

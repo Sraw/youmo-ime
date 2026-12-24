@@ -26,6 +26,7 @@ mod host;
 mod ink_door;
 mod jni_door;
 mod keys_door;
+mod last_commit_door;
 mod listener;
 mod mapped;
 mod notice_door;
@@ -76,13 +77,14 @@ use youmo_engine::data::Bytes;
 use youmo_engine::learn::Simplifier;
 use youmo_engine::learn::backup::learn_backup;
 use youmo_engine::learn::clock::wall_time;
-use youmo_engine::learn::control::{BackupResult, LearningResult};
+use youmo_engine::learn::control::{BackupResult, LearningResult, TakenBack};
 use youmo_engine::phrase::{CommonWords, CustomPhrases};
 use youmo_engine::platform::{LogFile, StdFile, StdFiles, UserFiles};
 use youmo_engine::rerank::kernel::MatrixKernel;
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::runtime::lexicon::{Additions, MergedRef};
+use youmo_engine::runtime::removal::Removal;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel};
 use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::{Action, Clock};
@@ -1108,6 +1110,25 @@ impl Drop for RustEngine {
         for b in [&self.bg, &self.learn, &self.warm].into_iter().flatten() {
             let _ = b.queued.close(Duration::ZERO);
         }
+    }
+}
+
+/// For the shells in Rust alone: Kotlin's word page undoes with [RsLearningOp::Undo].
+impl RustEngine {
+    /// `LearningOp.RemoveWords`; the text [put_back](Self::put_back) undoes it by, None where the disk refused it.
+    pub fn remove_kept(&self, time: &Time, words: Vec<RsUserWord>) -> Result<Option<String>, EngineError> {
+        self.call(Some(time), |e, _| e.remove_kept(&convert::user_words(words)).map(|r| r.text()))
+    }
+
+    /// The core's `edit_word`.
+    pub fn edit_word(&self, time: &Time, old: Vec<RsUserWord>, text: &str, pinyin: &str) -> Result<bool, EngineError> {
+        self.call(Some(time), |e, _| e.edit_word(&convert::user_words(old), text, pinyin))
+    }
+
+    /// The words removed, back; [TakenBack::Gone] for an [undo] that does not read.
+    pub fn put_back(&self, time: &Time, undo: &str) -> Result<TakenBack, EngineError> {
+        let Some(removal) = Removal::of(undo) else { return Ok(TakenBack::Gone) };
+        self.call(Some(time), |e, _| e.put_back(&removal))
     }
 }
 

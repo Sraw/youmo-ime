@@ -21,6 +21,12 @@ const TYPED_98: &[u8] = include_bytes!("record-073-wbx98-typed.bin");
 // remembered, the dictionary's 山山 forgotten, the user's own 水水 deleted
 const FORGETS: &[u8] = include_bytes!("record-073-forgets.bin");
 
+// contract: 0.8.0's own bytes, which knows no table on keys of several letters: a record of 0.8.1 it opened, added 事 by the
+// 26 keys' `qyuh` to and folded. On the 18 keys 是 was picked three times by the same keys, 你 put behind, 坏 blocked, and
+// 工 pinned under `aaaa`
+#[cfg(test)]
+pub(crate) const GROUPED_BY_080: &[u8] = include_bytes!("record-080-grouped.bin");
+
 fn fcu() -> Code {
     Code::new(kinds::table(&u16s(im::WUBI)), u16s("fcu"))
 }

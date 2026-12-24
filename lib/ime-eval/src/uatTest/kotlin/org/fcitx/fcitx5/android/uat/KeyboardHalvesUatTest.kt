@@ -35,16 +35,15 @@ class KeyboardHalvesUatTest {
     // a swipe sends the corner: a digit as a keypad's (GroupedKeyboard), a mark as its key
     @Test
     @Uat("PY-88")
-    fun aCornersDigitTypesItselfOrPicksThatCandidateWhileTyping() = with(EngineReplay()) {
+    fun aCornersDigitTypesItselfAfterTheFirstWhileTyping() = with(EngineReplay()) {
         key(KeySyms.KP_0 + 1)
         key(EngineReplay.symOf('@'.code))
         expectText("1@")
         focus("")
         type(g14("bn ui"))
-        val shown = page
-        assertTrue("$shown", shown.size > 1)
-        key(KeySyms.KP_0 + 2)
-        expectText(shown[1])
+        val first = candidates.first()
+        key(KeySyms.KP_0 + 2, picked = true)
+        expectText(first + "2")
     }
 
     // a letter picked from the long press while typing: what is typed resolved first (commitOverEngine), then the letter

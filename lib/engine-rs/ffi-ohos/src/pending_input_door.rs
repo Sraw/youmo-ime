@@ -2,12 +2,45 @@
 #[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use youmo_board::pending_input;
+use youmo_board::shortcut::{offers_press, press_keys};
 
 /// Whether [key] types itself in a URL's or a mail's field (a digit would pick, `_` be ——); the input method's own
 /// keys are the caller's to keep.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn types_as_is(key: String) -> bool {
     pending_input::types_as_is(&key, true, |_| false)
+}
+
+/// Whether an address's field takes a swipe's or a long press's [key] as it is, after the code as typed.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn picked_as_is(key: String) -> bool {
+    pending_input::picked_as_is(&key)
+}
+
+/// The characters 按键 may be, in the order offered; none on a key of a keyboard with no letter keys to tap. `letters`:
+/// [SwipeTab::letters] of its tab.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn press_offered(slot_key: String, letters: bool) -> Vec<String> {
+    if offers_press(&slot_key, letters) { press_keys().map(String::from).collect() } else { Vec::new() }
+}
+
+/// 按键's character by its command's name (`press_z`), null for any other.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn press_of(name: String) -> Option<String> {
+    youmo_board::shortcut::press_of(&name).map(Into::into)
+}
+
+/// Whether 按键 taps a key on the keyboard of `form`; else its character is typed as a swipe's is.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn press_taps(form: String) -> bool {
+    youmo_board::shortcut::taps(&form)
+}
+
+/// The key beside the letters for one of a table's [keys] none of the keyboard is set to press ([pressed]), by the
+/// layouts' name; null for none.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn table_extra(keys: String, pressed: String) -> Option<String> {
+    youmo_board::letter_keys::table_extra(&keys, &pressed).map(Into::into)
 }
 
 #[cfg(test)]

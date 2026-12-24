@@ -169,6 +169,7 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         shuangpin_keys_shown: s.shuangpin_keys_shown,
         shuangpin_unpaired_slips: s.shuangpin_unpaired_slips,
         fuzzy: s.fuzzy.iter().map(|f| f.name().to_string()).collect(),
+        fuzzy_even: s.fuzzy_even,
         typos: s.typos,
         prediction: s.prediction,
         space_picks_prediction: s.space_picks_prediction,

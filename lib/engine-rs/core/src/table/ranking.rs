@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::dictionary::TableDictionary;
+use super::grouped::{Grouping, Rest, against};
 use super::language::TableLanguage;
 use super::merged::{Found, Item, MergedOrder};
 use super::shared::SharedWords;
@@ -14,11 +15,25 @@ pub(crate) struct Env<'r, 'd> {
     pub table: &'r TableDictionary<'d>,
     pub shared: &'r dyn SharedWords,
     pub language: Option<&'r TableLanguage<'d>>,
+    pub grouping: Option<&'r Grouping>,
 }
 
 impl Env<'_, '_> {
     fn held(&self, text: &[u16]) -> bool {
         self.language.is_some_and(|l| (l.held)(text))
+    }
+
+    fn next_of(&self, rest: &mut Rest) -> Option<Item> {
+        let (keys, taps, before) = (rest.keys.clone(), rest.taps.clone(), rest.before);
+        let weigh = |items: &[Item]| -> Vec<f32> {
+            let texts: Vec<Text> = items.iter().map(|i| i.text.clone()).collect();
+            let weights =
+                self.language.map_or_else(|| vec![0.0; texts.len()], |l| l.log_probs(&texts, before.0, before.1));
+            let letters = self.grouping.map(|g| &g.letters);
+            let of = |(w, i): (f32, &Item)| w - letters.map_or(0.0, |l| against(l, &keys, &taps, &i.code));
+            weights.into_iter().zip(items).map(of).collect()
+        };
+        rest.next(self.table, &weigh)
     }
 }
 
@@ -31,21 +46,25 @@ pub(crate) struct Source<'d> {
     pub shown: Vec<usize>,
     pub shown_at: usize,
     pub next: usize,
+    /// On keys of several letters, the longer codes' words.
+    pub rest: Option<Rest<'d>>,
 }
 
 impl Source<'_> {
-    fn next_item(&mut self, table: &TableDictionary) -> Option<Item> {
+    fn next_item(&mut self, env: &Env) -> Option<Item> {
         let at = if let Some(f) = self.front.take() {
             f
         } else if self.shown_at < self.shown.len() {
             self.shown_at += 1;
             self.shown[self.shown_at - 1]
         } else {
-            let at = self.order.get(self.next, &mut self.found)?;
+            let Some(at) = self.order.get(self.next, &mut self.found) else {
+                return self.rest.as_mut().and_then(|r| env.next_of(r));
+            };
             self.next += 1;
             at
         };
-        Some(self.found.candidate(at, table))
+        Some(self.found.candidate(at, env.table))
     }
 }
 
@@ -156,7 +175,7 @@ impl<'d> Ranking<'d> {
         }
         let next = match self.ahead.pop_front() {
             Some(item) => Some(item),
-            None => self.source.as_mut().and_then(|s| s.next_item(env.table)),
+            None => self.source.as_mut().and_then(|s| s.next_item(env)),
         };
         match next {
             None => {
@@ -217,7 +236,7 @@ impl<'d> Ranking<'d> {
         while !self.done && names.len() < EmojiCandidates::NAMES {
             let item = match self.ahead.get(i) {
                 Some(item) => item.clone(),
-                None => match self.source.as_mut().and_then(|s| s.next_item(env.table)) {
+                None => match self.source.as_mut().and_then(|s| s.next_item(env)) {
                     Some(item) => {
                         self.ahead.push_back(item.clone());
                         item
