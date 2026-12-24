@@ -31,7 +31,7 @@ use youmo_engine::session::predictions::ModelWords;
 use youmo_engine::session::table_run::is_han_script;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::stroke::Strokes;
-use youmo_engine::table::{TableDictionary, TableOptions};
+use youmo_engine::table::{NoShared, TableDictionary, TableOptions};
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
 /// A table by its preset's name, the input method its version learns as, and the one listed.
@@ -475,7 +475,7 @@ impl Order {
     /// [text] under [code]; None where it does not show, or another goes in first.
     pub fn under(&self, code: &[u16], text: &[u16]) -> Option<Known> {
         const LOOKED: i32 = 50;
-        let mut session = table::session(&self.dictionary, &self.options, None, None);
+        let mut session = table::session(&self.dictionary, &self.options, None, None, Rc::new(NoShared));
         for (i, &c) in code.iter().enumerate() {
             let done = session.apply(&Action::key(c)).commit;
             if !done.is_empty() {
@@ -489,7 +489,7 @@ impl Order {
 
     /// Whether [code] puts its one entry in by itself, and no shorter one of it does.
     pub fn commits_itself(&self, code: &[u16]) -> bool {
-        let mut session = table::session(&self.dictionary, &self.options, None, None);
+        let mut session = table::session(&self.dictionary, &self.options, None, None, Rc::new(NoShared));
         let went: Vec<bool> = code.iter().map(|&c| !session.apply(&Action::key(c)).commit.is_empty()).collect();
         went.iter().position(|&w| w) == code.len().checked_sub(1)
     }

@@ -292,13 +292,15 @@ fn slips<S: WordScorer>(
                 };
                 let is_code = |k: u16| lookup.is_code(k);
                 let leads = |p: &[u16]| lookup.leads_anywhere(p, user);
+                let first_of = |p: &[u16]| table.first_of(p).map(|i| table.text(i));
                 let hooks = SlipHooks {
                     is_code: &is_code,
                     leads_anywhere: &leads,
+                    first_of: &first_of,
                     topped: &topped,
                     score: words.map(|_| &score as &dyn Fn(&[u16]) -> f32),
                 };
-                reader.read(table, key, t, &input, &hooks)
+                reader.read(key, t, &input, &hooks)
             }
             _ => key,
         };

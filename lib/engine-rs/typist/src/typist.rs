@@ -4,7 +4,7 @@
 
 use crate::address_backups;
 use crate::host::{self, BULK, PAGED, UserFiles};
-use crate::menu::Held;
+use crate::menu::{Held, table_name};
 use crate::opener::Stamp;
 use crate::touch::Tap;
 use std::collections::{HashSet, VecDeque};
@@ -1699,7 +1699,7 @@ impl ItemList {
 
 /// A row of an [ItemList]. A pin, a demoted or a table's blocked word is under [keys] typed as [kind] (both empty for
 /// a prediction off), which the page shows as [shown] and by [form] (the keyboard, by the end of Android's
-/// `learning_kind_` names) and [scheme] (双拼's, else empty); [old] one no longer read. A prediction is off after
+/// `learning_kind_` names) and [scheme] (双拼's, a table's name where its keys have several letters, else empty); [old] one no longer read. A prediction is off after
 /// [prev], empty for a whole phrase.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct ItemRow {
@@ -1725,7 +1725,11 @@ impl ItemRow {
             keys: lossy(&code.keys),
             shown: item_keys(&code),
             form: item_form(&code).to_string(),
-            scheme: kinds::shuangpin_scheme(&code.kind).map(|s| lossy(&s)).unwrap_or_default(),
+            scheme: match kinds::shuangpin_scheme(&code.kind) {
+                Some(s) => lossy(&s),
+                None if item_form(&code).starts_with("table_") => table_name(&lossy(&kinds::table_im(&code.kind))),
+                None => String::new(),
+            },
             old: kinds::is_zhuyin(&code.kind) && code.keys.iter().any(|&c| ZhuyinKeys::tone_of(c) > 0),
             ..row
         }
@@ -1788,7 +1792,13 @@ fn item_form(code: &Code) -> &'static str {
             "keys_own"
         }
     } else {
-        "table"
+        match tag {
+            None => "table",
+            Some(_) if on(NineKeyLetters::g18()) => "table_keys18",
+            Some(_) if on(NineKeyLetters::g14()) => "table_keys14",
+            Some(_) if on(NineKeyLetters::standard()) => "table_nine",
+            Some(_) => "table_keys_own",
+        }
     }
 }
 

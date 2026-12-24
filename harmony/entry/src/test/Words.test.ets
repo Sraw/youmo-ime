@@ -333,6 +333,11 @@ export default function wordsTest() {
       expect(listStatus(0, ops, 1)).assertEqual('还没用键盘打过字：打几个字再回来；1 项改动下次打开键盘时生效');
     });
 
+    // @Uat("PY-94")
+    it('aTablesKeyboardIsNamedAfterTheTable', 0, () => {
+      expect(itemDetail(item('你', 'table_keys14', '五笔98'), PINS, NAMED)).assertEqual('在 ni 下第一 · 五笔98 · 14 键');
+    });
+
     it('itemsSayWhatAndroidSays', 0, () => {
       expect(itemDetail(item('你', 'full', ''), PINS, NAMED)).assertEqual('在 ni 下第一 · 全拼');
       expect(itemDetail(item('你', 'shuangpin_keys18', 'Xiaohe'), DEMOTED, NAMED)).assertEqual('在 ni 下排到第一页后面 · 双拼 18 键 · 小鹤');

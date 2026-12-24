@@ -1009,6 +1009,7 @@
     <string name="im_pinyin_keys18">Pinyin (18 keys)</string>
     <string name="im_shuangpin_keys14">Shuangpin (14 keys)</string>
     <string name="learning_kind_keys18">Pinyin, 18 keys</string>
+    <string name="learning_kind_own_groups">Own grouped keys</string>
     <string name="learning_kind_keys_own">Pinyin, own grouped keys</string>
     <string name="learning_kind_shuangpin_keys14">Shuangpin, 14 keys</string>
     <string name="learning_kind_shuangpin_keys_own">Shuangpin, own grouped keys</string>
