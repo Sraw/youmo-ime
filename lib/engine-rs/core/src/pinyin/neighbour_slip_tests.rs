@@ -344,6 +344,64 @@ fn shuangpins_nine_keys_read_a_digit_as_the_one_it_was_tapped_towards() {
     assert!(!any_slip(&s.segment_touched(&typed, None, None)));
 }
 
+// @Uat("SP-127")
+#[test]
+fn a_shuangpin_key_pressed_twice_is_read_as_once_where_all_three_are_tapped() {
+    let xiaohe = scheme("XIAOHE");
+    let own = seventeen();
+    type Reading<'a> = Box<dyn Fn(bool) -> Box<dyn Segmenter + 'a> + 'a>;
+    type Typed<'a> = Box<dyn Fn(&str) -> Vec<u16> + 'a>;
+    let mut boards: Vec<(Reading, Rows, Typed)> = vec![(
+        Box::new(move |on| Box::new(ShuangpinSegmenter::new(xiaohe, &[], true, true).with_neighbours(on))),
+        qwerty(),
+        Box::new(u),
+    )];
+    let grouped = [
+        (NineKeyLetters::g18(), g18()),
+        (NineKeyLetters::g14(), g14()),
+        (NineKeyLetters::nine_sp(), nine_sp()),
+        (&own.letters, own.board.clone()),
+    ];
+    for (l, rows) in grouped {
+        boards.push((
+            Box::new(move |s| Box::new(GroupedShuangpinSegmenter::new(xiaohe, l, &[], true).with_neighbours(s))),
+            rows,
+            Box::new(move |t| on(l, t)),
+        ));
+    }
+    for (segmenter, rows, keys) in &boards {
+        let middles = |typed: &[u16]| typed.iter().map(|&c| Some(tap(rows, c, 0.0, 0.0))).collect::<Vec<_>>();
+        // ni hao, its h or its c twice
+        for (typed, extra) in [("nihhc", 1), ("nihcc", 2)] {
+            let (typed, s) = (keys(typed), segmenter(true));
+            let g = s.segment_touched(&typed, None, Some(&middles(&typed)));
+            assert_eq!(slips_of(&g, 2, 5).get("hao"), Some(&-4.0), "{typed:x?}");
+            let e = g.edges(2).find(|&e| g.to(e) == 5).unwrap();
+            let slips = g.slips(e).unwrap();
+            assert!((0..slips.len()).all(|i| (slips.at(i), slips.meant(i)) == (extra, Slips::TWICE)));
+            assert!(!any_slip(&segmenter(false).segment_touched(&typed, None, Some(&middles(&typed)))));
+            assert!(!any_slip(&s.segment_touched(&typed, None, None)));
+            // one of them clicked or on a hardware keyboard
+            for i in 2..5 {
+                let mut touches = middles(&typed);
+                touches[i] = None;
+                let g = s.segment_touched(&typed, None, Some(&touches));
+                assert!(slips_of(&g, 2, 5).is_empty(), "{typed:x?} {i}");
+            }
+        }
+        // only after whole pairs: from an odd place on, its keys are read as typed
+        let typed = keys("nhihcc");
+        assert!(slips_of(&segmenter(true).segment_touched(&typed, None, Some(&middles(&typed))), 3, 6).is_empty());
+        // a syllable of one key twice, and two alike, are read as typed too
+        for typed in ["aa", "dada", "uuuu"] {
+            let typed = keys(typed);
+            let g = segmenter(true).segment_touched(&typed, None, Some(&middles(&typed)));
+            let whole = |at: usize| g.edges(at).any(|e| g.to(e) == at + 2 && !g.is_slip(e));
+            assert!((0..typed.len()).step_by(2).all(whole), "{typed:x?}");
+        }
+    }
+}
+
 // @Uat("PY-150")
 #[test]
 fn dachen_reads_a_symbol_as_the_one_next_to_it() {

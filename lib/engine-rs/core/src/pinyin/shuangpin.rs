@@ -7,7 +7,7 @@
 use super::flags::{ABBREV, COMPLETION, NEIGHBOUR, TYPO};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::{Keyed, Pin};
-use super::keys::{SlipCost, Slips, Touch};
+use super::keys::{SlipCost, Slips, Touch, pressed_twice};
 use super::latin::{LatinSource, letter_matches, marked};
 use super::nine_keys::NineKeyLetters;
 use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants, z_reads_zh};
@@ -514,6 +514,18 @@ impl<'l> ShuangpinSegmenter<'l> {
             && self.upper[next] == 0
         {
             self.slipped(input, at, pair, t, edges);
+        }
+        if let Some(twice) = pressed_twice(input, at, touches, |c| (c as usize) < KEYS)
+            && next < KEYS
+            && (input[at + 2] as usize) < KEYS
+            && !pins.iter().any(|p| p.at == at + 2)
+        {
+            let p = self.pairs[key * KEYS + input[at + 2] as usize];
+            if p != 0 {
+                let m = self.arena[p as usize].with(NEIGHBOUR);
+                let slips = Slips::twice(m.len(), twice - at);
+                edges.add_with(at, 3, Kind::Syllable, Matches::Own(m), None, Some(slips));
+            }
         }
         if pair != 0 {
             edges.add(at, 2, Kind::Syllable, Matches::Shared(pair));

@@ -249,6 +249,20 @@ fn a_slipped_key_shows_as_the_key_meant() {
     assert_eq!((first(&men), code(&men)), ("们".into(), "mf".into()));
 }
 
+// @Uat("SP-127")
+#[test]
+fn a_key_pressed_twice_shows_once() {
+    let letters = ShuangpinSegmenter::new(scheme("XIAOHE"), &[], true, true).with_neighbours(true);
+    let (mut s, on) = (session(words(), plain(letters), true), touches::letters());
+    let all = s.touched("nihhc", &on.middles("nihhc"));
+    assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
+    let g18 = NineKeyLetters::g18();
+    let keys = codes(Some(g18), "niihc");
+    let eighteen = GroupedShuangpinSegmenter::new(scheme("XIAOHE"), g18, &[], true).with_neighbours(true);
+    let all = session(words(), keyed(eighteen), true).touched(&keys, &touches::eighteen().middles(&keys));
+    assert_eq!((first(&all), code(&all)), ("你好".into(), "ni hc".into()));
+}
+
 // on the grouped keyboards the letters read
 // @Uat("SP-60")
 #[test]

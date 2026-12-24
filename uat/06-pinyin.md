@@ -176,8 +176,8 @@
 
 ### PY-152 [P1] 拼音 18 键：两个字母的键点在哪一半有用
 - **前提**：B0；**输入法 → 拼音** 的「键盘」选「18 键」。
-- **操作**：在「普通文本」框点 BN IO，BN 点在右半边、IO 点在左半边（各在键宽的四分之三、四分之一处），看候选，删光；BN 点在左半边、IO 点在左半边再打一遍，看候选；两个键都点在正中再打一遍。再点 A（打 `a`）点在最靠 SD 的右边上、然后 A 点在正中，看候选，删光。换到 **输入法 → 双拼**，键盘选「18 键」（自然码），BN、IO 都点在最右边，看候选，删光；都点在最左边再看。最后回到拼音 18 键，在快速输入里点 BN 的右半边。
-- **预期**：第一次首选是 ni 的字（「你」一类），第二次是 bi 的字（「比」「必」一类）；正中时和以前一样按整句判断。A 点在最靠 SD 的右边上时也读成 SD 左半边的 s：「洒」「撒」一类（sa）出现在候选里，da 的字不比 sa 的靠前。L 键点在哪都只是 l。双拼 18 键也分（0.8.1 起，见 SP-126）：都点最右边时 nuo 的字（「诺」一类）在前，都点最左边时 bi 的字在前；双拼的 14 键、九键和自己分组的键盘也带着落点发出去。快速输入里点 BN 右半边打出的是 n。
+- **操作**：在「普通文本」框点 BN IO，BN 点在右半边、IO 点在左半边（各在键宽的四分之三、四分之一处），看候选，删光；BN 点在左半边、IO 点在左半边再打一遍，看候选；两个键都点在正中再打一遍。再点 A（打 `a`）点在最靠 SD 的右边上、然后 A 点在正中，看候选，删光。换到 **输入法 → 双拼**，键盘选「18 键」（自然码），关掉 **纠正错拼和按偏的键**，RT 点在最右边、再点 U，看候选，删光；RT 点在最左边再打一遍。最后回到拼音 18 键，在快速输入里点 BN 的右半边。
+- **预期**：第一次首选是 ni 的字（「你」一类），第二次是 bi 的字（「比」「必」一类）；正中时和以前一样按整句判断。A 点在最靠 SD 的右边上时也读成 SD 左半边的 s：「洒」「撒」一类（sa）出现在候选里，da 的字不比 sa 的靠前。L 键点在哪都只是 l。双拼 18 键也分（0.8.1 起，见 SP-126）：RT 点最右边时 tu 的字（「图」一类）在前，点最左边时 ru 的字（「如」一类）在前；双拼的 14 键、九键和自己分组的键盘也带着落点发出去。快速输入里点 BN 右半边打出的是 n。
 - **JVM**：`GroupedKeyboard18Test.aTapGoesWithWhereItFellInItsInputMethodsCode`（拼音 18 键每个键都发带落点的码，双拼发自己的码）、`KeyedKeyboardsTest.shuangpinsTapsAreReadByItAloneAsItsKeyboardsCodes`、`T9ShuangpinKeyboardTest.aDigitKeysTapGoesWithWhereItFellAndTheKeysAroundItByTheirCodes`、Rust `the_eighteen_keys_weigh_the_letters_of_the_key_slipped_to_by_where_the_tap_fell`（按偏到两字母键上也按落点分字母）、Rust `a_key_of_one_letter_has_its_place_for_a_slip_from_it_alone`（从单字母键按偏过去也看落点；L; 只是 l）、Rust `a_slip_reads_the_half_of_the_key_slipped_to_nearest_the_tap` 和 `a_slip_up_or_down_goes_by_where_across_the_key_the_tap_fell`（14 键和 18 键：左右、上下按偏到两字母键上，读靠落点那一半的字母，另一半靠后；正下方点在正中两半一样）；设备上不跑。准确率见 dev/design/061-neighbour-18key-impl-report.md。
 - **鸿蒙**：harness `shuangpinOnEighteenKeysGoesByWhereAKeyIsTapped`（双拼 18 键的 BN、IO 都点最左边、都点最右边）。
 

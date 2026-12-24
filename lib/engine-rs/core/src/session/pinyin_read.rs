@@ -19,7 +19,7 @@ use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
 use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase, with_taken};
 use crate::pinyin::{
-    CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables, taken_letter,
+    CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, Slips, SyllableGraph, ZhuyinKeys, syllables, taken_letter,
 };
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
@@ -881,7 +881,10 @@ impl<'d> PinyinSession<'d> {
         let meant: Text = match (slip, i) {
             (Some(s), Some(i)) => {
                 let mut m = text.to_vec();
-                m[s.at(i)] = s.meant(i);
+                match s.meant(i) {
+                    Slips::TWICE => drop(m.remove(s.at(i))),
+                    key => m[s.at(i)] = key,
+                }
                 m
             }
             _ => text.to_vec(),

@@ -234,7 +234,14 @@ its learning still its own), and handwriting and the tables keep the text before
    nothing; the loosest that turns no sentence typed in the keys' middle (σ 0.15) wrong, with tones or without,
    where -2.5 turned one with no tones; 061-neighbour-18key-impl-report). A key with no place (a hardware keyboard, TalkBack's double tap): 全拼 reads a
    slip only where the keys spell nothing (the 0.6.0 rule, `SlipCost.fixed`) and never consonants
-   alone; the others none. The decoder adds the slip's cost in the arc's score where it scores the syllable (`step`,
+   alone; the others none. 双拼 on every keyboard also reads three tapped keys whose first two or last two are the same, an even number of keys into the run, as a
+   pair with one key pressed twice (`pressed_twice`), at −4 for all: a slip whose key meant is none
+   (`Slips::TWICE`), so it is learned and shown as slips are. At −3 it turned one
+   sentence of 1,946 wrong on the 14 keys; at −3.5 one with the sentence model, and 31 of 9,700 beginnings that end
+   between a pair's keys (at −4, 2 of 4,387). At −4 it reads, of 小鹤 sentences with one key pressed twice (none
+   before), 56% right on the full keyboard, 46% on 18 keys, 35% on 14, 17% on nine and 48% on a layout's 17; of the
+   same typed clean 70, 59, 47, 29 and 61%. The decoder adds the slip's cost in the arc's score where it scores the
+   syllable (`step`,
    `startWords`), so `Lattice.same` sees it and a kept lattice is dropped where it changed; an arc over
    a slip is marked `SLIPPED`, apart from one over a key alone (`ALONE`; `Lattice.mark`: `Path.abbreviated` past
    `Path.alone`), and what reads a code read whole leaves out only the slips (`takes()` where `holdsSlips`, as
@@ -268,7 +275,8 @@ its learning still its own), and handwriting and the tables keep the text before
    machine: `youmo-eval key-work` (run by `:lib:ime-eval:uatTest`) holds a 小鹤 key on the app's data
    under ceilings by it, and each key's reading to a decoder's made afresh, and
    holds the keys read by where they were tapped (full pinyin, 小鹤, 九键, 14 keys, 双拼's 18, 14 and nine keys,
-   大千, clean taps) to a tenth over the same input with no place (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
+   大千, clean taps) to a tenth over the same input with no place, the 18 keys to 12% (11% with a
+   双拼 key pressed twice read too) (061-neighbour-correction §7.2; it was 3.5% at most; 小鹤
    with the 3000 likeliest words typed, 8% of the arcs: with none typed a key takes so little that
    the slips' two hundred arcs are 12% of it). `youmo-eval sp-abbreviations`, run beside it, holds 双拼's
    abbreviations to a reading without them: every chat sentence on every keyboard, every syllable alone, and a session

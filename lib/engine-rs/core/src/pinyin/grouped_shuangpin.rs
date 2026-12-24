@@ -6,7 +6,7 @@
 use super::flags::{ABBREV, COMPLETION, FUZZY, NEIGHBOUR};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
 use super::keyed::Keyed;
-use super::keys::{SlipCost, Slips, Touch};
+use super::keys::{SlipCost, Slips, Touch, pressed_twice};
 use super::latin::{LatinSource, letter_syllable, marked_on_keys};
 use super::nine_keys::{self, NineKeyLetters};
 use super::spelling_index::{SyllableMatches, finals_after, keep_best, split, variants};
@@ -415,6 +415,14 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let second = next.map_or_else(Vec::new, |n| weighed(n, at + 1));
         if let (Some(t), Some(_)) = (touches.filter(|_| self.neighbours), next) {
             self.slipped(input, at, pair, [tap(at), tap(at + 1)], [&first, &second], t, edges);
+        }
+        if let Some(twice) = pressed_twice(input, at, touches.filter(|_| self.neighbours), |c| self.letters.is_code(c))
+            && let Some(&p) = self.pairs.get(&[key, input[at + 2]])
+        {
+            let m = self.arena[p as usize].with(NEIGHBOUR);
+            let against = self.all_against(p, &first, &weighed(input[at + 2], at + 2));
+            let slips = Slips::twice(m.len(), twice - at);
+            edges.add_with(at, 3, Kind::Syllable, Matches::Own(m), against, Some(slips));
         }
         if let Some(p) = pair {
             let against = self.all_against(p, &first, &second);

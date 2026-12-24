@@ -150,15 +150,16 @@ impl Bench<'_> {
         [on, off]: [Keys; 2],
         user: Option<&UserModel>,
     ) -> Result<()> {
-        const AT_MOST: f64 = 1.10;
+        // 双拼's 18 keys take 1.11, a key pressed twice read too
+        let at_most = if board == "k18" { 1.12 } else { 1.10 };
         let read = self.type_(lines, &on, user, Tapped::Read(board))?;
         let plain = self.type_(lines, &off, user, Tapped::Unread(board))?;
         println!(
             "{what}: {:.0} arcs, {:.0} scored with the slips read; {:.0}, {:.0} without",
             read.arcs, read.scored, plain.arcs, plain.scored
         );
-        if read.arcs > plain.arcs * AT_MOST || read.scored > plain.scored * AT_MOST {
-            self.over.push(format!("{what}: over a tenth more"));
+        if read.arcs > plain.arcs * at_most || read.scored > plain.scored * at_most {
+            self.over.push(format!("{what}: over {at_most} times"));
         }
         Ok(())
     }

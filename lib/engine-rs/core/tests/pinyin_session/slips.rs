@@ -77,6 +77,27 @@ fn a_word_read_through_a_slip_is_learned_under_the_key_meant() {
     assert_eq!(filed(&l), ["nihao", "nihao"]);
 }
 
+// @Uat("SP-127")
+#[test]
+fn a_word_read_through_a_key_pressed_twice_is_learned_without_it() {
+    let nowhere = (usize::MAX, 0.0, 0.0);
+    for typed in ["nnihc", "niihc", "nihhc", "nihcc"] {
+        let l = Learner::new(words());
+        let mut s = l.letters(|p| {
+            p.segmenter = slipping_xiaohe();
+            p.spell = true;
+        });
+        let page = Board::letters().type_slipped(&mut s, &u16s(typed), nowhere);
+        assert_eq!((shown(&page)[0].as_str(), lossy(&page.preedit)), ("你好", "ni hao".into()), "{typed}");
+        assert_eq!(page.preedit_marks.len(), 1, "{typed}");
+        s.take("你好");
+        assert_eq!(filed(&l), ["nihc"], "{typed}");
+        // with no touch there is no telling
+        s.act(Action::Reset);
+        assert_ne!(s.keys(typed).preedit, u16s("ni hao"), "{typed}");
+    }
+}
+
 /// 他吗 is what the keys typed spell too: 呀吗 is filed under yama, and under tama 他 stays ahead of 呀.
 #[test]
 fn a_slip_over_keys_that_spell_raises_nothing_under_them() {

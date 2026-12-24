@@ -4,7 +4,7 @@
 use crate::english::chars::lower;
 use crate::pinyin::Touch;
 use crate::pinyin::is_separator;
-use crate::pinyin::{NineKeyLetters, Pin};
+use crate::pinyin::{NineKeyLetters, Pin, Slips};
 use crate::text::Text;
 use std::collections::BTreeMap;
 
@@ -178,6 +178,7 @@ impl PressedKeys {
         for run in &self.runs[i..j] {
             let meant = if run.length == 1 { slips.get(&place).copied() } else { None };
             match meant {
+                Some(Slips::TWICE) => {}
                 Some(m) => out.extend(key_of(m)),
                 None => out.extend_from_slice(&run.keys),
             }

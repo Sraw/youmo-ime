@@ -131,7 +131,7 @@ impl SlipCost {
 }
 
 /// An edge's matches read with one key slipped (`Slips`): each one's cost (log10) and which key it reads as
-/// which letter.
+/// which letter, or as [no key](Slips::TWICE).
 #[derive(Clone, Debug, Default)]
 pub struct Slips {
     cost: Vec<f32>,
@@ -152,7 +152,40 @@ pub(crate) fn same_bits(a: f32, b: f32) -> bool {
     canon(a) == canon(b)
 }
 
+// what a second press costs (log10): at -3 it turns a sentence tapped at σ 0.15 wrong on the 14 keys, at -3.5 one with
+// the sentence model, and now and then what shows between a pair's two keys (小鹤 hhd: 还, not 行 and a d)
+const TWICE: f32 = -4.0;
+
+/// The place in [input] of the second press where the three keys from [at], all tapped, may be two with one pressed
+/// twice; only after whole pairs of keys ([key]), as a key alone before them would leave few keys read as typed.
+pub(super) fn pressed_twice(
+    input: &[u16],
+    at: usize,
+    touches: Option<&[Option<Touch>]>,
+    key: impl Fn(u16) -> bool,
+) -> Option<usize> {
+    let &[a, b, c] = input.get(at..at + 3)? else { return None };
+    if input[..at].iter().rev().take_while(|&&c| key(c)).count() % 2 != 0 {
+        return None;
+    }
+    let tapped = |t: &[Option<Touch>]| t.get(at..at + 3).is_some_and(|t| t.iter().all(Option::is_some));
+    if !touches.is_some_and(tapped) {
+        return None;
+    }
+    [(a, b), (b, c)].iter().position(|(first, second)| first == second).map(|i| at + 1 + i)
+}
+
 impl Slips {
+    /// [meant](Slips::meant) of a second press by mistake: no key.
+    pub const TWICE: u16 = 0;
+
+    /// [n] matches of an edge whose key at [at] is a second press.
+    pub(super) fn twice(n: usize, at: usize) -> Slips {
+        let mut slips = Slips::default();
+        (0..n).for_each(|_| slips.add(TWICE, at, Slips::TWICE));
+        slips
+    }
+
     pub fn len(&self) -> usize {
         self.cost.len()
     }
