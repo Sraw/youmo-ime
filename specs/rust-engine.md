@@ -611,6 +611,12 @@ per line.
   A field tells with it which `Program` it is in: ordinary, a terminal, not known, or nothing, and then the engine goes by
   the process the connection is from. Windows tells nothing, its text service being in the program itself; macOS and
   Linux have one connection for every program. Only an ordinary program's fields teach.
+  `Request::Before` is the text before the cursor, its last 64 characters (the type `Before` cuts it at both ends and prints
+  none of it), said straight before a word's first key and not answered. `desk` hears it of the field typed in alone, where
+  something may be learned and nothing is composed, and lets it go with the field. It ranks as a phone's does
+  (`Typist::unseen_field`), but none of it is learned: no word is filed after one read there, nor after one that only a
+  commit completes (`Predictions::cleared_to`, `CommitRecorder::learnable_text`). What the engine put there itself is not told
+  to it again (`desk`'s `before`), as the words typed here one after another are learned so.
 - `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and

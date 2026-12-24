@@ -764,3 +764,21 @@ fn a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint() {
         assert_eq!(lossy(&s.hints[2]), "bai", "{:?}", texts(&s.candidates));
     });
 }
+
+#[test]
+fn the_end_of_a_cleared_fields_text_begins_no_word_before_the_next() {
+    // 万亾 is a word of the model's
+    let table = dictionary(&["g 亾", "abcd 丨", "abcd 亇"]);
+    agree([(false, ("万亾", "亾")), (true, ("亾", "万亾"))].map(|(cleared, (prev, not))| {
+        let typist = Typist::new();
+        let mut t = typist.with(&table, typist.parts(&table, kept()));
+        t.act(Action::Context(Context { cleared, ..Context::of(u16s("万")) }));
+        t.keys("g ");
+        pick(&mut t, "abcd", "亇");
+        (
+            if cleared { "cleared" } else { "there still" },
+            (typist.pair(prev, "亇"), typist.pair(not, "亇")),
+            (true, false),
+        )
+    }));
+}
