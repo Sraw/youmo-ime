@@ -700,7 +700,7 @@
 - **前提**：B0-双拼（小鹤）；「下载」里有 `web/theme-maker/examples/layouts/xiaohe17.layout`。
 - **操作**：导入它，用在双拼和拼音上；看键；打小鹤 ni hc；方案换成自然码再看键；换到拼音看键。
 - **预期**：键上两行，VB 键是 `VB` 和 `zh ui in`（下一行小一号，不出键的边）；换成自然码后第二行跟着变；拼音下只有字母。`ni hc` 出「你好」。在 0.8.0 上导入时说读不进来（它认不得 `{sp-keys:…}`，还没看到要的版本），不导入；0.8.1 起遇到更新的 App 才有的写法，说的是要更新 App。
-- **JVM**：`GroupedKeyboardOwnGroupsTest.theSchemesFinalsAreOnTheKeysWhile双拼IsTyped`、`CustomKeyboardTest.theNineKeysShowTheSchemesFinalsWhile双拼IsTyped`、keyboard-scene `LayoutCheckTest.aLaterAppsBindingAsksForAnUpdate`；Rust `a_key_of_several_letters_shows_what_double_pinyin_has_on_them`、`a_later_builds_binding_asks_for_an_update`；设备上留作冒烟。
+- **JVM**：`GroupedKeyboardOwnGroupsTest.theSchemesFinalsAreOnTheKeysWhile双拼IsTyped`、`CustomKeyboardTest.theNineKeysShowTheSchemesFinalsWhile双拼IsTyped`、keyboard-scene `LaterLayoutCheckTest.aLaterAppsBindingAsksForAnUpdate`；Rust `a_key_of_several_letters_shows_what_double_pinyin_has_on_them`、`a_later_builds_binding_asks_for_an_update`；设备上留作冒烟。
 
 ### SP-122 [P1] [共用] 备份里的方案恢复到另一个平台
 - **前提**：一台手机上有两个自己的方案、正用着其中一个，学过顺序。
