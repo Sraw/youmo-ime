@@ -6,7 +6,8 @@ export CARGO_HOME=/cache/cargo CARGO_TARGET_DIR=/cache/target/cargo CARGO_INCREM
 cd /work/linux
 if [ -n "${CHECK:-}" ]; then
   cargo clippy -q --locked --all-targets --all-features -- -D warnings
-  cargo test -q --locked --all-features 2>&1 | grep -E '^test result|FAILED|panicked|error' || true
+  cargo test -q --locked --all-features >/tmp/tests.log 2>&1 || { tail -40 /tmp/tests.log; exit 1; }
+  grep -E '^test result' /tmp/tests.log
 fi
 # with the log the tests read the times from
 cargo build -q --locked --release -p youmo-door -p youmo-engine-linux --features youmo-engine-linux/log

@@ -11,7 +11,7 @@ import time
 
 from gi.repository import Gio, GLib
 
-PREEDIT, PASSWORD, EMAIL, URL = 1 << 1, 1 << 3, 1 << 7, 1 << 12
+PREEDIT, PASSWORD, SURROUNDING, EMAIL, URL = 1 << 1, 1 << 3, 1 << 6, 1 << 7, 1 << 12
 CLIENT_UNFOCUS_COMMIT, TERMINAL, SENSITIVE, CLIENT_SIDE = 1 << 5, 1 << 32, 1 << 36, 1 << 39
 SHIFT, CONTROL, ALT = 1, 4, 8
 SHIFT_L, SHIFT_R, CONTROL_L, BACKSPACE, LEFT, ESCAPE, DELETE = 0xFFE1, 0xFFE2, 0xFFE3, 0xFF08, 0xFF51, 0xFF1B, 0xFFFF
@@ -90,9 +90,10 @@ class Fcitx:
     """`config`: the text of fcitx5's own config file; none: its defaults. `files`: others, by their path from its home.
     `others`: input methods beside ours. `through`: what starts it in its own time, {} being the script that does.
     `settings`: the engine's. `tap`: what the addon says to it is written down, and the engine is not the bus's to start.
-    `pack`: whether it has the text pack."""
+    `pack`: whether it has the text pack. `alone`: ours is the only input method there."""
 
-    def __init__(self, config="", env=None, files=None, through=("{}",), others=(), settings=None, tap=False, pack=True):
+    def __init__(self, config="", env=None, files=None, through=("{}",), others=(), settings=None, tap=False, pack=True,
+                 alone=False):
         self.home = tempfile.mkdtemp(prefix="youmo-")
         os.makedirs(f"{self.home}/config/fcitx5")
         for path, content in (files or {}).items():
@@ -102,9 +103,9 @@ class Fcitx:
         with open(f"{self.home}/config/fcitx5/config", "w") as f:
             f.write(config)
         with open(f"{self.home}/config/fcitx5/profile", "w") as f:
+            names = ([] if alone else ["keyboard-us"]) + [IM, *others]
             f.write(f"[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM={IM}\n"
-                    f"[Groups/0/Items/0]\nName=keyboard-us\nLayout=\n[Groups/0/Items/1]\nName={IM}\nLayout=\n"
-                    + "".join(f"[Groups/0/Items/{i}]\nName={name}\nLayout=\n" for i, name in enumerate(others, 2)) +
+                    + "".join(f"[Groups/0/Items/{i}]\nName={name}\nLayout=\n" for i, name in enumerate(names)) +
                     "[GroupOrder]\n0=Default\n")
         # a session with a compositor has one
         run = os.environ.get("XDG_RUNTIME_DIR") or f"{self.home}/run"
@@ -242,6 +243,11 @@ class Field:
     def kind(self, capability):
         self.call("SetSupportedCapability", GLib.Variant("(t)", ((1 << 42) - 1,)))
         self.call("SetCapability", GLib.Variant("(t)", (capability,)))
+
+    def holds(self, text, cursor=None):
+        """What the program says it has; the cursor at its end where not told."""
+        at = len(text) if cursor is None else cursor
+        self.call("SetSurroundingText", GLib.Variant("(suu)", (text, at, at)))
 
     def _insert(self, text):
         self.text = self.text[:self.at] + text + self.text[self.at:]

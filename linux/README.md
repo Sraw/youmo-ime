@@ -3,9 +3,9 @@
 | Where | What |
 |---|---|
 | `addon/src` | fcitx5's side: a thin C++ shell that turns fcitx5's keys, fields and candidate list into the calls of `door.h` and back. Compiled by GCC with libstdc++ against fcitx5 5.0.21, the oldest one supported: it loads in every newer one |
-| `addon/door` | Those calls, a Rust static library: the shared `Link` to the engine (150 ms a key, the breaker, the redial), X11's keys as the engine has them, which programs are terminals, whose a word is that was begun with no engine, and when to stop starting one |
-| `engine` | `youmo-engine`, the one process a user has: the shared `serve` on Linux's answers. The session's D-Bus starts it (`engine/data`) as the first shell asks, and has its name once its socket is there; one that cannot run ends with 1 or 2, and after three such the addon starts no more and says so over the word being typed |
-| `common` | Where the user's folder is and the engine's name, for all of them |
+| `addon/door` | Those calls, a Rust static library: the shared `Link` to the engine (150 ms a key, the breaker, the redial), X11's keys as the engine has them, which programs are terminals, whose a word is that was begun with no engine, what the engine may be told of the text before the cursor, and when to stop starting one |
+| `engine` | `youmo-engine`, the one process a user has: the shared `serve` on Linux's answers. The session's D-Bus starts it (`engine/data`) as the first shell asks, and has its name once its socket is there; one that cannot run ends with 1 or 2, says why on standard error and in `$XDG_RUNTIME_DIR/youmo/ended`, and after three that ended before they served a minute the addon starts no more and says so over the word being typed |
+| `common` | Where the user's folder is, the engine's name and why one ended, for all of them |
 
 What the engine keeps is in `$XDG_DATA_HOME/youmo`, its sockets in `$XDG_RUNTIME_DIR/youmo`. A build with the feature
 `log` keeps `$XDG_STATE_HOME/youmo/logs/engine.log`: times, sizes and errors, never what is typed.
@@ -30,4 +30,4 @@ container at a time, by `test/box.sh`, which has the limits.
 
 `headless.py` fails by itself; the sessions print what they saw, to be read. `direct.rs` gives the engine a script of
 keys with no fcitx5 between, to hold what comes through it to; `tap.py` stands between the two and writes down what the
-addon says. `IM=pinyin` types with fcitx5's own pinyin instead: what goes wrong there too is not the addon's.
+addon says; `refuses.py` is an engine of another protocol. `IM=pinyin` types with fcitx5's own pinyin instead: what goes wrong there too is not the addon's.

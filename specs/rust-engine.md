@@ -673,9 +673,12 @@ per line.
   session's D-Bus under a name it takes once its socket is there, so whoever had it started hears of one that ended first.
   `addon` is fcitx5's side, a C++ shell that decides nothing over `addon/door`, a static library around `Link`. fcitx5
   asks once about a key, so there is no `WouldTake`; it says of each field what the program is (`Focus`'s `program`), from
-  the field's own word or the program's name. fcitx5 types for every program: a panic stops at the door, whose threads
-  may outlive the addon (it is never unloaded). A word begun while no engine answers is the program's to its end, and
-  after three engines in a row that did not stay the door starts no more until one answers.
+  the field's own word or the program's name. fcitx5 types for every program: a panic stops at the door and another is
+  opened, twice; its threads may outlive the addon (it is never unloaded). A word begun while no engine answers is the
+  program's to its end. After three engines in a row that did not serve for a minute the door starts no more, and says
+  why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
+  code on. The text before the cursor comes from fcitx5's surrounding text and is told, unanswered, as a word is begun,
+  of an ordinary program's field alone; what is there from before the engine's own last commit is not.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at

@@ -9,14 +9,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::channel;
 use std::time::Duration;
-use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::folder::{self, TYPING};
 use youmo_desk_socket::serve::{self, FAILED, Sockets};
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::{free, now_ms, offset_ms};
 use youmo_desk_socket::watch::Own;
-use youmo_linux_common::{NAME, data};
+use youmo_linux_common::{NAME, data, ended};
 use youmo_pack::built;
 use youmo_wire::message::Program;
 
@@ -35,7 +35,7 @@ fn main() {
     let there = run.clone();
     std::thread::spawn(move || told(&there));
     let setup = Setup { computer: Computer::Linux, data, app: app(), checker: built::checker() };
-    let system = Linux(RefCell::new(Log::open()));
+    let system = Linux { log: RefCell::new(Log::open()), last: RefCell::default(), run: run.clone() };
     serve::serve(&system, setup, &Sockets { run, typing: true }, own, &Numbers::default(), &to, &heard)
 }
 
@@ -59,7 +59,12 @@ fn app() -> PathBuf {
     exe.ancestors().nth(3).map(|top| top.join("share/youmo")).unwrap_or_default()
 }
 
-struct Linux(RefCell<Log>);
+struct Linux {
+    log: RefCell<Log>,
+    // of the notes: the one before the end has what it was
+    last: RefCell<String>,
+    run: PathBuf,
+}
 
 impl System for Linux {
     fn now_ms(&self) -> u64 {
@@ -90,7 +95,8 @@ impl System for Linux {
     }
 
     fn open_settings(&self, page: &str) -> Result<(), String> {
-        let mut child = Command::new("youmo-settings").arg(page).spawn().map_err(|e| e.kind().to_string())?;
+        let beside = std::env::current_exe().map_err(|e| e.kind().to_string())?.with_file_name("youmo-settings");
+        let mut child = Command::new(beside).arg(page).spawn().map_err(|e| e.kind().to_string())?;
         std::thread::spawn(move || child.wait());
         Ok(())
     }
@@ -100,6 +106,37 @@ impl System for Linux {
     }
 
     fn note(&self, line: String) {
-        self.0.borrow_mut().line(&line);
+        self.log.borrow_mut().line(&line);
+        *self.last.borrow_mut() = line;
+    }
+
+    fn ended(&self, code: i32, why: Ended) {
+        eprintln!("youmo-engine: ends with {code}, {why:?}: {}", self.last.borrow());
+        // it may have ended before there was a folder
+        if folder::make(&self.run).is_ok() {
+            let _ = ended::tell(&self.run, &format!("{why:?}"));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_user_is_told_of_each_end_what_to_do() {
+        // one more is one more here
+        let next = |why| match why {
+            Ended::NotOurs => Some(Ended::Folder),
+            Ended::Folder => Some(Ended::NoLock),
+            Ended::NoLock => Some(Ended::NoLocks),
+            Ended::NoLocks => Some(Ended::Taken),
+            Ended::Taken => Some(Ended::NoSockets),
+            Ended::NoSockets => Some(Ended::Failed),
+            Ended::Failed => None,
+        };
+        for why in std::iter::successors(Some(Ended::NotOurs), |why| next(*why)) {
+            assert!(ended::said(&format!("{why:?}")).is_some(), "{why:?}");
+        }
     }
 }

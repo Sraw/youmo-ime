@@ -1,44 +1,64 @@
-//! Starting the engine, and when to stop trying: one that ends at once would else be started again for ever.
+//! Starting the engine, and when to stop trying: one that ends early would else be started again for ever.
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-// tries in a row that started none
+// in a row, of engines that did not serve for long
 const TRIES: u32 = 3;
 
 const NO_FOLDER: &str = "打不了中文：没有 XDG_RUNTIME_DIR，请从正常的桌面登录";
 const NO_ENGINE: &str = "打不了中文：幽默输入法的引擎起不来，请注销再登录";
+const ENDS: &str = "打不了中文：幽默输入法的引擎一再退出，请注销再登录";
 
-/// What came of the tries, told by the one thread that dials and read by the one that types.
+#[derive(Default)]
+struct State {
+    // since one served for long
+    tried: u32,
+    trouble: Option<&'static str>,
+}
+
+/// What came of the tries, told by the one thread that dials and by the one that types.
 #[derive(Clone, Default)]
-pub struct Starts(Arc<AtomicU32>);
+pub struct Starts(Arc<Mutex<State>>);
 
 impl Starts {
-    /// Starts one by `start`, which says whether it is there; no more after some that were not, until [Starts::met].
-    pub fn try_one(&self, start: impl FnOnce() -> bool) {
-        let failed = self.0.load(Ordering::Relaxed);
-        if failed < TRIES {
-            self.0.store(if start() { 0 } else { failed + 1 }, Ordering::Relaxed);
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// There is none: starts one by `start`, which says whether it is there; no more after some that ended early, until
+    /// [Starts::served]. `why`: what the last one said as it ended.
+    pub fn try_one(&self, start: impl FnOnce() -> bool, why: impl FnOnce() -> Option<&'static str>) {
+        let left = {
+            let mut state = self.state();
+            let left = state.tried < TRIES;
+            state.tried += u32::from(left);
+            left
+        };
+        let there = left && start();
+        let mut state = self.state();
+        if !there && state.tried == TRIES && state.trouble.is_none() {
+            state.trouble = Some(why().unwrap_or(if left { NO_ENGINE } else { ENDS }));
         }
     }
 
     /// An engine answered, whoever started it.
     pub fn met(&self) {
-        self.0.store(0, Ordering::Relaxed);
+        self.state().trouble = None;
+    }
+
+    /// The one that answered went on for long.
+    pub fn served(&self) {
+        self.state().tried = 0;
     }
 
     /// There is no folder to have sockets in, and so no use in trying.
     pub fn nowhere(&self) {
-        self.0.store(u32::MAX, Ordering::Relaxed);
+        self.state().trouble = Some(NO_FOLDER);
     }
 
     /// What the user is to know of it.
     pub fn trouble(&self) -> Option<&'static str> {
-        match self.0.load(Ordering::Relaxed) {
-            u32::MAX => Some(NO_FOLDER),
-            TRIES.. => Some(NO_ENGINE),
-            _ => None,
-        }
+        self.state().trouble
     }
 }
 
@@ -47,22 +67,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_engine_that_never_stays_is_started_three_times_and_no_more_until_one_answers() {
+    fn an_engine_that_never_stays_is_started_three_times_and_no_more_until_one_serves() {
         let (starts, mut tried) = (Starts::default(), 0);
-        let mut go = |starts: &Starts, there: bool| {
-            starts.try_one(|| {
-                tried += 1;
-                there
-            });
-            (tried, starts.trouble().is_some())
+        let mut go = |there: bool, why| {
+            starts.try_one(
+                || {
+                    tried += 1;
+                    there
+                },
+                || why,
+            );
+            (tried, starts.trouble())
         };
-        assert_eq!(go(&starts, false), (1, false));
-        assert_eq!(go(&starts, true), (2, false));
-        assert_eq!([(); 3].map(|()| go(&starts, false)), [(3, false), (4, false), (5, true)]);
-        assert_eq!([(); 9].map(|()| go(&starts, true)), [(5, true); 9]);
+        assert_eq!([(); 3].map(|()| go(false, None)), [(1, None), (2, None), (3, Some(NO_ENGINE))]);
+        assert_eq!(go(true, None), (3, Some(NO_ENGINE)));
+        // one that answers and ends is no better
         starts.met();
-        assert_eq!(go(&starts, false), (6, false));
+        assert_eq!(starts.trouble(), None);
+        assert_eq!(go(true, None), (3, Some(ENDS)));
+        starts.met();
+        starts.served();
+        assert_eq!([(); 4].map(|()| go(true, None)), [(4, None), (5, None), (6, None), (6, Some(ENDS))]);
+        starts.met();
+        assert_eq!(go(true, Some("why")), (6, Some("why")), "what it said itself");
         starts.nowhere();
-        assert_eq!((go(&starts, true), starts.trouble()), ((6, true), Some(NO_FOLDER)));
+        assert_eq!(starts.trouble(), Some(NO_FOLDER));
     }
 }

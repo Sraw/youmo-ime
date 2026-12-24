@@ -989,9 +989,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **容器**：`keys_nobody_takes_are_the_programs`。
 
 ### HK-L04 [P1] Linux：成对标点，光标回到中间
-- **前提**：设置里打开成对标点。
-- **操作**：按 (，再打 n i 空格。
-- **预期**：「你」在两个括号中间。
+- **前提**：用户文件夹的 `host-config/conf/punctuation.conf` 里写着 `TypePairedPunctuationsTogether=True`（从备份带来的；电脑的设置页没有这一项）。
+- **操作**：按 "，再打 n i 空格。
+- **预期**：先是「“”」、光标在中间，再是「“你”」。
 - **容器**：`the_cursor_goes_between_a_pair`。
 
 ### HK-L05 [P1] Linux：= - 翻页，数字选字
@@ -1062,8 +1062,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-L16 [P2] Linux：Shift 按住一秒再放，不切
 - **前提**：同 HK-L15。
-- **操作**：按住左 Shift 一秒放开，按 n i 空格。
-- **预期**：「你」。
+- **操作**：按住左 Shift 一秒放开，按 n i 空格；再按一下左 Shift，按 n i 空格。
+- **预期**：「你ni 」：只有按一下的那次切了。
 - **容器**：`a_shift_held_long_turns_nothing`。
 
 ### HK-L17 [P1] Linux：各种修饰键的先后，和没有 fcitx5 时一样
@@ -1080,8 +1080,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-L19 [P1] Linux：Shift+Delete 忘掉高亮的候选
 - **前提**：普通框。
-- **操作**：按 n i 3，再按 n i，按 Shift+Delete。
-- **预期**：写「已忘掉「…」学到的」，编码还在，框里的字没动。
+- **操作**：打 ni 选第三个字，三次，它排到第一；再打 ni，按 Shift+Delete，按 Esc，再打 ni。
+- **预期**：写「已忘掉「…」学到的」，说的是它；编码还在，框里的字没动；再打时候选和最初一样。
 - **容器**：`what_was_learned_of_a_candidate_is_forgotten_by_shift_and_delete`。
 
 ### HK-L20 [P0] Linux：每个输入法都能打，改了设置下一个字就是新的
@@ -1146,9 +1146,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-L30 [P0] Linux：引擎起不来，试三次就停，告诉用户
 - **前提**：数据目录的位置放一个文件。
-- **操作**：打几个词。
-- **预期**：引擎最多被起三次；光标旁写「打不了中文：幽默输入法的引擎起不来，请注销再登录」，每次点进一个框说一次、只在一个词上；字母照常进框。
-- **容器**：`an_engine_that_cannot_run_is_tried_three_times_and_the_user_is_told`。
+- **操作**：打几个词；再自己在终端里起一次 `youmo-engine`。
+- **预期**：引擎最多被起三次；光标旁写「打不了中文：幽默输入法的数据文件夹建不了或打不开，请查查磁盘和权限，再注销登录」，每次点进一个框说一次、只在一个词上；字母照常进框。终端里写着原因，没有用户的路径。
+- **容器**：`an_engine_that_cannot_run_is_tried_three_times_and_the_user_is_told_why`。
 
 ### HK-L31 [P1] Linux：一个键很快
 - **前提**：普通框。
@@ -1161,3 +1161,33 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：各打 n i 空格、n i h a o，打到一半点别的窗口；看截图。
 - **预期**：编码在框里，候选窗在光标下面；普通窗口和网址框打的学，foot、无痕窗口和密码框的不学；密码框一个键也不给引擎。
 - **容器**：`sway.py`，看它写的和截图。
+
+### HK-L33 [P1] Linux：只有幽默一个输入法时，左 Shift 由幽默切中英文
+- **前提**：fcitx5 默认设置，它的输入法列表里只有幽默。
+- **操作**：按 n i 空格，按一下左 Shift，按 a b 空格，再按一下左 Shift，按 h a o 空格。
+- **预期**：「你ab 好」。
+- **容器**：`the_only_input_method_there_has_the_left_shift_itself`。
+
+### HK-L34 [P0] Linux：引擎能起来却一再退出，起三次就停，告诉用户
+- **前提**：普通框。
+- **操作**：每打出一个字，下一个词打到一半就结束 `youmo-engine`，一直这样打。
+- **预期**：引擎一共起三次（好好用过一分钟的不算）；光标旁写「打不了中文：幽默输入法的引擎一再退出，请注销再登录」。
+- **容器**：`an_engine_that_ends_again_and_again_is_not_started_for_ever`；一分钟那一半是 youmo-door 的 `an_engine_is_one_that_stays_once_it_answered_for_a_minute`。
+
+### HK-L35 [P1] Linux：引擎和插件的版本对不上
+- **前提**：开着的引擎说的是另一版协议，而且不退出。
+- **操作**：打几个词。
+- **预期**：五秒后光标旁写「打不了中文：幽默输入法更新过，请注销再登录」；字母照常进框。
+- **容器**：`an_engine_of_another_protocol_is_said`。
+
+### HK-L36 [P1] Linux：接着光标前面的字排候选
+- **前提**：能告诉输入法光标前文字的普通框。
+- **操作**：空框里打 qian、lei、qiu 各一次；光标前依次是「他在银行取」「她眼睛里都是」「他很会打」时再各打一次。
+- **预期**：先是「前」「类」「求」，后是「钱」「泪」「球」。
+- **容器**：`the_text_before_the_cursor_ranks_the_next_word`。
+
+### HK-L37 [P0] Linux：光标前的字只在该看的框里看，最多 64 个
+- **前提**：光标前有 65 个字的普通框；密码、无痕、终端、认不出的程序的框。
+- **操作**：各打 n i 空格。
+- **预期**：普通框里一个词开头时告诉引擎一次，只有最后 64 个；其余的框一次也不告诉。
+- **容器**：`the_text_before_the_cursor_is_told_as_a_word_is_begun_and_of_no_field_not_to_be_read`。

@@ -19,6 +19,9 @@ def said(frame):
         some, context, secret, private, address, program = struct.unpack_from("<?I???B", body)
         return (f"focus {context}" + PROGRAMS[program] + " secret" * secret + " private" * private +
                 " address" * address) if some else "focus none"
+    if what == 14:
+        context, size = struct.unpack_from("<II", body)
+        return f"before {context} {body[8:8 + size].decode()}"
     return {0: "hello", 4: "pick", 6: "reset", 7: "note", 13: "turn"}.get(what, f"other {what}")
 
 

@@ -1,5 +1,5 @@
-//! The functions of `../../src/door.h`. fcitx5 types for every program, so a panic stops here: the door then answers
-//! nothing more, and every key is the program's.
+//! The functions of `../../src/door.h`. fcitx5 types for every program, so a panic stops here: another door is opened in
+//! the place of the one that broke, and after a few of them every key is the program's.
 
 mod door;
 mod keys;
@@ -16,6 +16,7 @@ use youmo_desk_socket::dial::{Dialler, to_engine};
 use youmo_desk_socket::folder;
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::system::now_ms;
+use youmo_linux_common::ended;
 use youmo_wire::message::{Field, Shown};
 
 #[repr(C)]
@@ -63,9 +64,20 @@ pub struct CShown {
 
 type Start = extern "C" fn() -> bool;
 
+// doors opened in all
+const DOORS: u32 = 3;
+const BROKEN: &str = "打不了中文：幽默输入法的插件出错了，请注销再登录";
+
 pub struct YoumoDoor {
-    // None: it panicked
+    start: Start,
+    starts: Starts,
+    // None: too many panicked
     door: Option<Door<Dialler<Socket>>>,
+    opened: u32,
+    // the one typed in now, for the next door
+    field: Option<(u32, Field)>,
+    // the user was told in it that there is no door
+    told: bool,
     // what the last answer points into
     texts: Vec<CString>,
     candidates: Vec<CCandidate>,
@@ -80,8 +92,22 @@ impl YoumoDoor {
                 self.door = Some(door);
                 done
             }
-            Err(_) => none,
+            Err(_) => {
+                if self.opened < DOORS {
+                    self.opened += 1;
+                    let (start, starts, field) = (self.start, self.starts.clone(), self.field);
+                    self.door = catch_unwind(|| Door::after(ports(start, &starts), starts, field)).ok();
+                }
+                none
+            }
         }
+    }
+
+    fn trouble(&mut self) -> Option<&'static str> {
+        if self.door.is_none() {
+            return (!std::mem::replace(&mut self.told, true)).then_some(BROKEN);
+        }
+        self.with(None, |d| d.trouble())
     }
 
     fn text(&mut self, text: &str) -> *const c_char {
@@ -121,12 +147,16 @@ impl YoumoDoor {
     }
 }
 
-fn open(start: Start) -> Door<Dialler<Socket>> {
-    let starts = Starts::default();
+fn ports(start: Start, starts: &Starts) -> Dialler<Socket> {
     let connect: Box<dyn Fn() -> Option<Socket> + Send + Sync> = match (folder::runtime(), youmo_linux_common::data()) {
         (Ok(run), Some(data)) => {
-            let starts = starts.clone();
-            Box::new(to_engine(run, data, move || starts.try_one(|| start())))
+            let (starts, there) = (starts.clone(), run.clone());
+            let start = move || {
+                ended::forget(&there);
+                start()
+            };
+            let there = run.clone();
+            Box::new(to_engine(run, data, move || starts.try_one(&start, || ended::told(&there))))
         }
         _ => {
             starts.nowhere();
@@ -135,14 +165,25 @@ fn open(start: Start) -> Door<Dialler<Socket>> {
     };
     // no other shell has the same
     let client = RandomState::new().hash_one(std::process::id());
-    Door::new(Dialler::new(client, env!("CARGO_PKG_VERSION"), connect), starts)
+    Dialler::new(client, env!("CARGO_PKG_VERSION"), connect)
 }
 
 /// `start` is called on another thread, for as long as the process lives.
 #[unsafe(no_mangle)]
 pub extern "C" fn youmo_open(start: Start) -> *mut YoumoDoor {
-    let door = catch_unwind(|| open(start)).ok();
-    Box::into_raw(Box::new(YoumoDoor { door, texts: Vec::new(), candidates: Vec::new(), shown: None }))
+    let starts = Starts::default();
+    let door = catch_unwind(AssertUnwindSafe(|| Door::new(ports(start, &starts), starts.clone()))).ok();
+    Box::into_raw(Box::new(YoumoDoor {
+        start,
+        starts,
+        door,
+        opened: 1,
+        field: None,
+        told: false,
+        texts: Vec::new(),
+        candidates: Vec::new(),
+        shown: None,
+    }))
 }
 
 /// # Safety
@@ -192,6 +233,7 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
     let (door, f, name) = unsafe { (&mut *door, &*field, CStr::from_ptr((*field).program)) };
     let program = programs::kind(&name.to_string_lossy(), f.terminal);
     let field = Field { secret: f.secret, private: f.private, address: f.address, program };
+    door.told &= door.field.replace((context, field)).is_some_and(|f| f.0 == context);
     door.with(false, |d| d.focus(context, field))
 }
 
@@ -200,7 +242,22 @@ pub unsafe extern "C" fn youmo_focus(door: *mut YoumoDoor, context: u32, field: 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn youmo_left(door: *mut YoumoDoor, context: u32) {
     // SAFETY: as said.
-    unsafe { &mut *door }.with((), |d| d.left(context));
+    let door = unsafe { &mut *door };
+    if door.field.take_if(|f| f.0 == context).is_some() {
+        door.told = false;
+    }
+    door.with((), |d| d.left(context));
+}
+
+/// # Safety
+/// [youmo_close]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn youmo_before(door: *mut YoumoDoor, context: u32, text: *const c_char, cursor: u32) {
+    // SAFETY: as said, `text` ending in a 0.
+    let (door, text) = unsafe { (&mut *door, CStr::from_ptr(text)) };
+    if let Ok(text) = text.to_str() {
+        door.with((), |d| d.before(context, door::last(text, cursor as usize)));
+    }
 }
 
 /// # Safety
@@ -218,7 +275,7 @@ pub unsafe extern "C" fn youmo_trouble(door: *mut YoumoDoor) -> *const c_char {
     // SAFETY: as said.
     let door = unsafe { &mut *door };
     door.texts.clear();
-    let why = door.with(None, |d| d.trouble());
+    let why = door.trouble();
     why.map_or(null(), |why| door.text(why))
 }
 
@@ -227,9 +284,14 @@ mod tests {
     use super::*;
     use youmo_wire::message::Candidate;
 
+    extern "C" fn start() -> bool {
+        false
+    }
+
     #[test]
     fn an_answer_is_told_whole_with_the_readings_beside_the_candidate() {
-        let mut door = YoumoDoor { door: None, texts: vec![], candidates: vec![], shown: None };
+        // SAFETY: just opened.
+        let mut door = unsafe { Box::from_raw(youmo_open(start)) };
         assert!(door.show(None).is_null());
         let candidate = |text: &str, comment: &str, readings: &[&str]| Candidate {
             label: "1".into(),
@@ -254,16 +316,26 @@ mod tests {
     }
 
     #[test]
-    fn a_door_that_panicked_answers_nothing_more() {
-        extern "C" fn start() -> bool {
-            false
-        }
-        let door = youmo_open(start);
+    fn a_door_that_panicked_is_followed_by_another_and_then_the_user_is_told() {
         // SAFETY: just opened.
-        let inner = unsafe { &mut *door };
-        assert_eq!(inner.with(7, |_| 8), 8);
-        assert_eq!(inner.with(7, |_| panic!("on purpose")), 7);
-        assert_eq!(inner.with(7, |_| 8), 7);
+        let door = unsafe { &mut *youmo_open(start) };
+        let name = CString::new("gedit").unwrap();
+        let field = |door: &mut YoumoDoor, context| {
+            let field =
+                CField { secret: false, private: false, address: false, terminal: false, program: name.as_ptr() };
+            unsafe { youmo_focus(door, context, &field) };
+        };
+        field(door, 1);
+        for _ in 1..DOORS {
+            assert_eq!(door.with(7, |_| panic!("on purpose")), 7);
+            assert_eq!(door.with(7, |_| 8), 8, "another");
+            assert_ne!(door.trouble(), Some(BROKEN));
+        }
+        assert_eq!(door.with(7, |_| panic!("on purpose")), 7);
+        assert_eq!(door.with(7, |_| 8), 7);
+        assert_eq!((door.trouble(), door.trouble()), (Some(BROKEN), None));
+        field(door, 2);
+        assert_eq!(door.trouble(), Some(BROKEN), "in each field");
         unsafe { youmo_close(door) };
     }
 }

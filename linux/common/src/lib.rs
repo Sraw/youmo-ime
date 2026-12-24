@@ -1,5 +1,7 @@
 //! Where the engine has its things on Linux, the same for the engine and for all who look for it.
 
+pub mod ended;
+
 use std::ffi::OsString;
 use std::path::PathBuf;
 

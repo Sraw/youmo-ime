@@ -11,9 +11,12 @@
 #include <fcitx/inputcontextmanager.h>
 #include <fcitx/inputmethodengine.h>
 #include <fcitx/inputpanel.h>
+#include <fcitx/inputmethodmanager.h>
 #include <fcitx/instance.h>
+#include <fcitx/surroundingtext.h>
 #include <fcitx/userinterface.h>
 
+#include <algorithm>
 #include <exception>
 #include <memory>
 #include <string>
@@ -120,6 +123,13 @@ public:
                     focus(ic);
                 }
             });
+        moves_ = instance_->watchEvent(
+            EventType::InputContextSurroundingTextUpdated, EventWatcherPhase::PostInputMethod, [this](Event &event) {
+                auto *ic = static_cast<InputContextEvent &>(event).inputContext();
+                if (focused_ == idOf(ic)) {
+                    before(ic);
+                }
+            });
     }
 
     ~Youmo() override { youmo_close(door_); }
@@ -190,6 +200,10 @@ private:
     uint32_t idOf(InputContext *ic) { return ic->propertyFor(&contexts_)->id; }
 
     bool fcitxSwitchesByShift() const {
+        // with nothing to switch to it leaves the key alone
+        if (instance_->inputMethodManager().currentGroup().inputMethodList().size() < 2) {
+            return false;
+        }
         for (const auto &key : instance_->globalConfig().altTriggerKeys()) {
             if (key.sym() == FcitxKey_Shift_L || key.sym() == FcitxKey_Shift_R) {
                 return true;
@@ -208,6 +222,17 @@ private:
         focused_ = idOf(ic);
         if (youmo_focus(door_, focused_, &field)) {
             leave(ic, !field.secret);
+        }
+        before(ic);
+    }
+
+    void before(InputContext *ic) {
+        const auto is = ic->capabilityFlags();
+        const CapabilityFlags unread{CapabilityFlag::Password, CapabilityFlag::Sensitive, CapabilityFlag::Terminal};
+        const auto &text = ic->surroundingText();
+        if (is.test(CapabilityFlag::SurroundingText) && !is.testAny(unread) && text.isValid()) {
+            // what is selected goes as the word is put in
+            youmo_before(door_, idOf(ic), text.text().c_str(), std::min(text.cursor(), text.anchor()));
         }
     }
 
@@ -262,7 +287,7 @@ private:
     // 0: none
     uint32_t focused_ = 0;
     FactoryFor<Context> contexts_;
-    std::unique_ptr<HandlerTableEntry<EventHandler>> changes_;
+    std::unique_ptr<HandlerTableEntry<EventHandler>> changes_, moves_;
 };
 
 // The comment is part of the text: 5.0.21 has no other place for it.

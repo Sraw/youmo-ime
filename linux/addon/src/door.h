@@ -67,6 +67,8 @@ const YoumoShown *youmo_turn(YoumoDoor *, uint32_t context, uint32_t page, bool 
 // The field typed in now, said again where it may have turned into another kind. True: it has, and the engine has
 // nothing any more of what was composed there.
 bool youmo_focus(YoumoDoor *, uint32_t context, const YoumoField *field);
+// The text of the field typed in now, `cursor` in characters. Of a password's, private or terminal field: never called.
+void youmo_before(YoumoDoor *, uint32_t context, const char *text, uint32_t cursor);
 void youmo_left(YoumoDoor *, uint32_t context);
 void youmo_reset(YoumoDoor *, uint32_t context);
 // After a key no engine answered: what the user is to be told; null: nothing.
