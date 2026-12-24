@@ -29,7 +29,7 @@ pub use predictor::{
     CharReadings, DEFAULT_LIMIT as PREDICTOR_LIMIT, Predictor, USER_WEIGHT as PREDICTOR_USER_WEIGHT, char_readings_of,
 };
 pub use prior::{LayerPrior, PackLayers, PriorScorer};
-pub use text_words::{MAX_WORD, ModelScores, TextWords, TextWordsScratch, previous};
+pub use text_words::{MAX_WORD, ModelScores, TextWords, TextWordsScratch, previous, spaces_as_commas};
 pub use user::{StartWords, UserWords};
 
 use crate::data::Trigrams;

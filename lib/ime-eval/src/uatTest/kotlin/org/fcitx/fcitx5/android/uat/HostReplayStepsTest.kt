@@ -56,13 +56,12 @@ class HostReplayStepsTest {
     }
 
     @Test
-    fun aChatBoxsSendEmptiesItAndTellsTheFieldWhatWasSent() = with(HostReplay()) {
+    fun aChatBoxsSendEmptiesItAndTellsTheFieldIsCleared() = with(HostReplay()) {
         focus("", name = "chat")
         type("nihao")
         space()
         send()
         expectText("")
-        // a box that cleared itself: told what was written there, as ContextMemory remembers it
-        assertEquals("你好", contextTold)
+        assertEquals("" to true, contextTold to contextCleared)
     }
 }

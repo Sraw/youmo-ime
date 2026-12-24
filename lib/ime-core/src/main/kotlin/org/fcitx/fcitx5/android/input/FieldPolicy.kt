@@ -5,10 +5,10 @@
 package org.fcitx.fcitx5.android.input
 
 import org.fcitx.fcitx5.android.engine.session.Action
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FieldWritten
 
-/** What the keyboard may do with the field's text: [sensitive] reads nothing for the engine or [memory]; a [password] gets nothing paired or spoken. */
-class FieldPolicy(private val memory: ContextMemory) {
+/** What the keyboard may do with the field's text: [sensitive] reads nothing for the engine or [written]; a [password] gets nothing paired or spoken. */
+class FieldPolicy(private val written: FieldWritten) {
 
     var password = false
         private set
@@ -26,7 +26,7 @@ class FieldPolicy(private val memory: ContextMemory) {
         this.password = password
         this.sensitive = sensitive || password
         focused = true
-        memory.focus(name.takeUnless { this.sensitive })
+        written.focus(name.takeUnless { this.sensitive })
         return (name != field).also { field = name }
     }
 
@@ -36,32 +36,24 @@ class FieldPolicy(private val memory: ContextMemory) {
     fun inputMethodChanged(im: String): Boolean = (focused && im != inputMethod).also { inputMethod = im }
 
     /**
-     * Null with no field focused; empty where [sensitive] or unreadable, so the engine knows it does not know.
-     * [after] is asked only of a field with nothing before and something fresh remembered (a chat once sent).
+     * Null with no field focused; empty where [sensitive] or unreadable, so the engine knows it does not know. [before]
+     * and [after] are read on every report of a non-[sensitive] field, so what was written can be checked. Of a message
+     * sent only that it was is told ([Action.Context.cleared]), never its text.
      */
-    fun context(now: Long, before: () -> CharSequence?, after: () -> CharSequence?): String? {
+    fun told(before: () -> CharSequence?, after: () -> CharSequence?, started: Boolean = false, selected: Boolean = false): Action.Context? {
         if (!focused) return null
-        if (sensitive) return ""
-        val text = before()?.toString() ?: return ""
-        return memory.context(text, now, after)
-    }
-
-    /** [context] as told: [after] is read on every report of a non-[sensitive] field, so what was written can be checked. */
-    fun told(now: Long, before: () -> CharSequence?, after: () -> CharSequence?, started: Boolean = false, selected: Boolean = false): Action.Context? {
-        var read: CharSequence? = null
-        // before it is read: what is no longer fresh is no context, but a field emptied of it was sent all the same
-        val held = !sensitive && memory.holds()
-        val afterOnce by lazy(LazyThreadSafetyMode.NONE) { after() }
-        val context = context(now, { before().also { read = it } }, { afterOnce }) ?: return null
-        val following = if (sensitive) null else afterOnce?.toString()
+        val read = if (sensitive) null else before()?.toString()
+        val following = if (sensitive) null else after()?.toString()
+        val cleared = read?.isEmpty() == true && following?.isEmpty() == true && written.holds()
+        if (!read.isNullOrEmpty()) written.shown(read) else if (read != null && !following.isNullOrEmpty()) written.cut()
         return Action.Context(
-            before = context,
-            cleared = held && read?.isEmpty() == true && following?.isEmpty() == true,
+            before = read.orEmpty(),
+            cleared = cleared,
             host = true,
             started = started,
             after = following,
             selected = selected,
-            said = !sensitive && read != null,
+            said = read != null,
         )
     }
 }

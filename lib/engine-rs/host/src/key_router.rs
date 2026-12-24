@@ -16,7 +16,7 @@ use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{self, CUSTOM_BLOCK, STROKES, event};
 use youmo_engine::runtime::keyboard_pair;
 use youmo_engine::session::{Action, Choice, Offer, Offers, Snapshot};
-use youmo_engine::text::{Text, code_point_count, u16s};
+use youmo_engine::text::{Text, code_point_count, code_points, u16s};
 
 use crate::formatted_text::{FormattedText, TextFormatFlag};
 use crate::input_context::{Capability, InputContext};
@@ -499,6 +499,8 @@ pub struct KeyRouter {
     glided_as_is: bool,
     // what was typed since nothing was, for 清除's undo; None once part was committed or a candidate acted on
     typed: Option<Vec<Typed>>,
+    // a Chinese input method left the key to the app: told what it typed once that is known
+    passed: bool,
 }
 
 impl Default for HostStrings {
@@ -521,6 +523,7 @@ impl KeyRouter {
             engine: Engine::default(),
             glided_as_is: false,
             typed: Some(Vec::new()),
+            passed: false,
         }
     }
 
@@ -557,7 +560,7 @@ impl KeyRouter {
 
     /// What `im_name` shows committed as Return commits it, marks on offer taken first.
     pub fn enter(&mut self, ic: &mut InputContext, im_name: &str, sv: &mut dyn RouterHost) {
-        self.end_punctuation(ic, true, sv);
+        self.end_punctuation(ic, im_name, true, sv);
         self.send(ic, im_name, event::ENTER, 0, None, sv);
     }
 
@@ -566,13 +569,14 @@ impl KeyRouter {
         if e.release {
             return;
         }
+        self.passed = false;
         let key = e.key();
         if key.is_modifier() {
             return;
         }
         // shortcuts are the app's: a mark on offer goes in first, so the app's action (a paste) comes after it
         if key.states & SHORTCUT != 0 {
-            self.end_punctuation(ic, true, sv);
+            self.end_punctuation(ic, im_name, true, sv);
             // it may start quick phrase's or Unicode's code, shown above the candidates; not with English's word
             // in the app, which would stay there as composing text
             if ic.panel.client_preedit.is_empty() {
@@ -581,16 +585,16 @@ impl KeyRouter {
             return;
         }
         // Backspace takes back a punctuation key's marks on offer; any other key takes the first
-        if key.sym == KeySyms::BACKSPACE && self.end_punctuation(ic, false, sv) {
+        if key.sym == KeySyms::BACKSPACE && self.end_punctuation(ic, im_name, false, sv) {
             e.filter_and_accept();
             return;
         }
         let picks = key.sym == KeySyms::SPACE || key.sym == KeySyms::RETURN || key.sym == KeySyms::KP_ENTER;
-        if picks && self.end_punctuation(ic, true, sv) {
+        if picks && self.end_punctuation(ic, im_name, true, sv) {
             e.filter_and_accept();
             return;
         }
-        self.end_punctuation(ic, true, sv);
+        self.end_punctuation(ic, im_name, true, sv);
         // grouped keyboards' codes, taps with places and strokes are never let through (the app would type them):
         // read by the input method whose keyboard it is, swallowed by any other (a switch not yet caught up)
         let cp = KeySyms::to_unicode(key.sym);
@@ -650,10 +654,18 @@ impl KeyRouter {
         if self.send(ic, im_name, sent, arg, payload, sv)
             || code
             || retype
-            || (what == event::CHAR && chinese && self.push_punctuation(ic, key, sv))
+            || (what == event::CHAR && chinese && self.push_punctuation(ic, im_name, key, sv))
         {
             e.filter_and_accept();
+            return;
         }
+        // a hardware key's text the app reports as any it wrote itself
+        self.passed = chinese
+            && e.is_virtual
+            && matches!(what, event::CHAR | event::KEYPAD)
+            && cp >= SPACE
+            && cp != DEL
+            && self.engine.answered.contains(im_name);
     }
 
     /// English without suggestions: the keys type themselves, what was typed going in first.
@@ -836,8 +848,31 @@ impl KeyRouter {
         sv.update_panel(ic);
     }
 
+    /// Whether the last key was left for the app to type, asked once.
+    pub fn take_passed(&mut self) -> bool {
+        std::mem::take(&mut self.passed)
+    }
+
+    /// `text` went into the field after a key the Chinese session passed on.
+    pub fn app_typed(&mut self, ic: &mut InputContext, im_name: &str, text: &[u16], sv: &mut dyn RouterHost) {
+        if !is_chinese(im_name) || ic.has(Capability::PASSWORD_OR_SENSITIVE) {
+            return;
+        }
+        for c in code_points(text) {
+            self.engine.call(sv.engine(), im_name, event::TYPED, c as i32, true, None);
+        }
+    }
+
     /// `commitPunctuation`: `text`, then `after` (a pair's other half), the cursor between.
-    fn commit_punctuation(ic: &mut InputContext, text: &[u16], after: &[u16], sv: &mut dyn RouterHost) {
+    fn commit_punctuation(
+        &mut self,
+        ic: &mut InputContext,
+        im_name: &str,
+        text: &[u16],
+        after: &[u16],
+        sv: &mut dyn RouterHost,
+    ) {
+        self.app_typed(ic, im_name, text, sv);
         let length = code_point_count(text);
         let both = [text, after].concat();
         if !after.is_empty() && ic.has(Capability::COMMIT_STRING_WITH_CURSOR) && length != 0 {
@@ -851,7 +886,7 @@ impl KeyRouter {
     }
 
     /// `AndroidEngine::pushPunctuation`: a key with several marks offers them all, the first going in unless another is picked.
-    fn push_punctuation(&mut self, ic: &mut InputContext, key: Key, sv: &mut dyn RouterHost) -> bool {
+    fn push_punctuation(&mut self, ic: &mut InputContext, im_name: &str, key: Key, sv: &mut dyn RouterHost) -> bool {
         let unicode = KeySyms::to_unicode(key.sym);
         let Some(marks) = sv.punctuation_candidates(unicode) else { return false };
         if key.is_key_pad() {
@@ -862,7 +897,7 @@ impl KeyRouter {
             return false;
         }
         if marks.len() < 2 {
-            Self::commit_punctuation(ic, &text, &after, sv);
+            self.commit_punctuation(ic, im_name, &text, &after, sv);
             return true;
         }
         let mut typed = Text::new();
@@ -901,7 +936,7 @@ impl KeyRouter {
     }
 
     /// A punctuation mark on offer picked, by its index among all.
-    pub fn select_punctuation(&mut self, ic: &mut InputContext, index: usize, sv: &mut dyn RouterHost) {
+    pub fn select_punctuation(&mut self, ic: &mut InputContext, im_name: &str, index: usize, sv: &mut dyn RouterHost) {
         let Some((mark, after, key)) =
             ic.property_if_made::<PunctuationMarks>().and_then(|m| m.words.get(index).cloned())
         else {
@@ -910,18 +945,18 @@ impl KeyRouter {
         if key != 0 {
             sv.punctuation_push(ic, key);
         }
-        Self::commit_punctuation(ic, &mark, &after, sv);
+        self.commit_punctuation(ic, im_name, &mark, &after, sv);
         // last: the list that holds this word goes with the panel
         Self::clear_panel(ic, sv);
     }
 
     /// `endPunctuation`: `take` commits the first mark on offer, else none goes in; whether there were.
-    fn end_punctuation(&mut self, ic: &mut InputContext, take: bool, sv: &mut dyn RouterHost) -> bool {
+    fn end_punctuation(&mut self, ic: &mut InputContext, im_name: &str, take: bool, sv: &mut dyn RouterHost) -> bool {
         if ic.panel.candidate_list != Some(PanelList::Temp(TempOwner::Punctuation)) {
             return false;
         }
         if take {
-            self.select_punctuation(ic, 0, sv);
+            self.select_punctuation(ic, im_name, 0, sv);
         } else {
             Self::clear_panel(ic, sv);
         }

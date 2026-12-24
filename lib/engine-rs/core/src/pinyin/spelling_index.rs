@@ -82,6 +82,16 @@ pub fn split(spelling: &str) -> Option<(&str, &str)> {
     Some((init, &spelling[init.len()..]))
 }
 
+/// [initials], each initial's syllables as one taken off the column reads them: z, c and s read zh, ch and sh too, as a
+/// typed one does; s even on a key that types a, which one taken does not.
+pub(crate) fn z_reads_zh(initials: &mut HashMap<String, BTreeMap<i32, i32>>) {
+    for (z, zh) in [("z", "zh"), ("c", "ch"), ("s", "sh")] {
+        let more = initials.get(zh).cloned().unwrap_or_default();
+        let own = initials.entry(z.to_string()).or_default();
+        more.into_iter().for_each(|(id, flags)| keep_best(own, id, flags));
+    }
+}
+
 /// Fewer flags win: an exact spelling beats a fuzzy one beats a typo.
 pub(crate) fn keep_best(into: &mut BTreeMap<i32, i32>, syllable: i32, flags: i32) {
     match into.get(&syllable) {

@@ -415,6 +415,30 @@ class NineKeysUatTest {
         }
     }
 
+    @Test
+    @Uat("T9-120")
+    fun aZTakenReadsZhToo() {
+        fun k14(s: String) = NineKeyLetters.G14.typings(s).first()
+        fun k18(s: String) = NineKeyLetters.G18.typings(s).first().map { String(Character.toChars(Keyboard.pinyin18Key(it))) }.joinToString("")
+        val rows = listOf(
+            Triple(EngineReplay.nineKeys("9"), "z", EngineReplay.nineKeys("4")) to "中国",
+            Triple(k14("z"), "z", k14("g")) to "中国",
+            Triple(k18("z"), "z", k18("g")) to "中国",
+            Triple(k14("s"), "s", k14("j")) to "时间",
+        )
+        for ((keys, word) in rows) with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
+            val (first, taken, next) = keys
+            type(first)
+            syllable(taken)
+            type(next)
+            expectFirst(word)
+        }
+        with(EngineReplay(im = InputMethodCatalog.PINYIN)) {
+            type(EngineReplay.nineKeys("94"))
+            assertTrue("94 is a syllable: ${candidates.take(FIRST)}", "中国" !in candidates.take(FIRST))
+        }
+    }
+
     private companion object {
         // the case's 0.3 s and 1 s and more between presses
         const val QUICK = 300L

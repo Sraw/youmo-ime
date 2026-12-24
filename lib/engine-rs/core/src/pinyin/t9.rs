@@ -11,7 +11,7 @@ use super::keys::{Near, SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, letter_syllable, marked_on_keys};
 use super::nine_keys::{CHAIZI, NineKeyLetters, place, place_y, unit};
 use super::settings_memo::{SettingsMemo, fuzzy_set};
-use super::spelling_index::{SpellingIndex, SyllableMatches, finals_after, keep_best, split, variants};
+use super::spelling_index::{SpellingIndex, SyllableMatches, finals_after, keep_best, split, variants, z_reads_zh};
 use super::zhuyin::{Zhuyin, ZhuyinKeys};
 use super::{Fuzzy, Segmenter, syllables};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -320,9 +320,13 @@ impl Tables {
         let whole = entries(whole, &mut add);
         let starts = entries(starts, &mut add);
         let initials = entries(initials, &mut add);
+        // zhuyin's ㄗ is no part of ㄓ
+        if spelling == KeySpelling::Pinyin {
+            z_reads_zh(&mut letter_ids);
+        }
         let by_initial = letter_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect();
         let picked = ways.then(|| picked_ids.iter().map(|(k, m)| (utf16(k), add(SyllableMatches::of(m)))).collect());
-        // a taken initial reads its fuzzy partners' syllables too, not z's zh as typing does
+        // a taken initial reads its fuzzy partners' syllables too
         let picked_initial = ways.then(|| {
             letter_ids
                 .iter()
@@ -1101,6 +1105,30 @@ mod tests {
         let second = g.edges(2).find(|&e| g.to(e) == 5 && g.kind(e) == Kind::Syllable).expect("426 read");
         assert!(g.matches(second).index_of(nihao[1]) >= 0);
         assert_eq!(s.as_typed(&u("64'N")), u("64'n"));
+    }
+
+    // @Uat("T9-120")
+    #[test]
+    fn a_chosen_z_c_or_s_reads_its_h_too_as_plainly_as_a_typed_one() {
+        let read = |s: &T9Segmenter, typed: &str| -> Vec<(String, i32)> {
+            let g = s.segment(typed);
+            let e = g.edges(0).find(|&e| g.kind(e) == Kind::Initial).expect("an initial");
+            let m = g.matches(e);
+            m.syllables.iter().zip(m.flags.iter()).map(|(&x, &f)| (syllables().spelling(x).to_string(), f)).collect()
+        };
+        for l in [NineKeyLetters::standard(), NineKeyLetters::g14(), NineKeyLetters::g18()] {
+            for fuzzy in [&[][..], &[Fuzzy::InIng][..]] {
+                let s = T9Segmenter::new(fuzzy, false, l, false);
+                for z in ["z", "c", "s"] {
+                    let both = read(&s, &format!("{z}'"));
+                    assert!(both.iter().all(|(x, f)| x.starts_with(z) && *f == COMPLETION), "{z} {both:?}");
+                    for i in ["a", "ha"] {
+                        assert!(both.iter().any(|(x, _)| *x == format!("{z}{i}")), "{} {z} {both:?}", l.tag());
+                    }
+                }
+                assert!(read(&s, "l'").iter().all(|(x, _)| x.starts_with('l')));
+            }
+        }
     }
 
     // @Uat("PY-179")

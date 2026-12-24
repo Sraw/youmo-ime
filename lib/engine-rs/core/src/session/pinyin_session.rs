@@ -20,7 +20,7 @@ use super::{
 use crate::data::{ModelScorer, NO_WORD, NgramModel, PinyinData, WordIndex};
 use crate::lattice::{
     CharReadings, CoarseWords, Decoder, DecoderParts, DecoderState, Extensions, ExtensionsSource, LayerPrior,
-    ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous,
+    ModelScores, PackLayers, Penalties, Predictor, TextWords, WordScorer, char_readings_of, previous, spaces_as_commas,
 };
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
@@ -482,6 +482,8 @@ pub struct PinyinSession<'d> {
     last_entry: Option<Entry>,
     recent: Text,
     context_learnable: bool,
+    // [recent] ends in what the app typed itself: a context told is read anew, though the text is the same
+    ranked_only: bool,
     pub(super) last_read: Read,
     pub(super) recorder: CommitRecorder,
     pub(super) nine_keys: Option<NineKeys>,
@@ -526,6 +528,7 @@ impl<'d> PinyinSession<'d> {
             last_entry: None,
             recent: Text::new(),
             context_learnable: true,
+            ranked_only: false,
             last_read: Read::default(),
             recorder,
             nine_keys: p.segmenter.bar().map(|k| NineKeys::new(k.letters())),
@@ -929,7 +932,10 @@ impl<'d> PinyinSession<'d> {
     fn take_context(&mut self, before: &[u16], cleared: bool) -> Snapshot {
         // the text still ends with what was committed here: the words the user picked say more than the model's reading
         let r = &self.recent;
-        let same = !r.is_empty() && (before.ends_with(r) || before.len() >= OVERLAP && r.ends_with(before));
+        let same = !self.ranked_only
+            && !self.context.is_empty()
+            && !r.is_empty()
+            && (before.ends_with(r) || before.len() >= OVERLAP && r.ends_with(before));
         // a cleared field (a chat's message sent) leaves no word before what comes next
         if !cleared && self.learning && same {
             self.clear();
@@ -945,12 +951,10 @@ impl<'d> PinyinSession<'d> {
         let learning = self.learning;
         self.recording(|r, _| r.follow_text(learn_text, cleared, learning));
         self.clear();
-        // kept no longer than the input and not at all without learning; text ending in no word is no reranker context
+        // kept no longer than the input and not at all without learning
         if self.learning {
-            self.context = self.words.last_two(before);
-            if !self.context.is_empty() {
-                self.recent = read_tail(before);
-            }
+            self.context = self.words.last_two(&spaces_as_commas(before));
+            self.recent = read_tail(before);
         }
         self.prewarm();
         self.snapshot(Text::new(), true)
@@ -1078,8 +1082,9 @@ impl<'d> PinyinSession<'d> {
                 self.recorder.text = learn_text;
             } else {
                 let before = commit_recorder::without_last(&self.recent);
-                let cleared = self.recorder.cleared;
+                let (cleared, ranked_only) = (self.recorder.cleared, self.ranked_only);
                 self.take_text(&before, cleared, &learn_text);
+                self.ranked_only = ranked_only;
             }
             return self.snapshot(Text::new(), false);
         }
@@ -1804,9 +1809,13 @@ impl<'d> PinyinSession<'d> {
 
     fn commit(&mut self, text: &[u16], words: &[i32]) -> Snapshot {
         let mut context = self.context.clone();
+        if context.is_empty() {
+            self.recent.clear();
+        }
         context.extend_from_slice(words);
         self.context = context[context.len().saturating_sub(2)..].to_vec();
         self.context_learnable = false;
+        self.ranked_only = false;
         self.recent = if self.learning {
             let mut all = self.recent.clone();
             all.extend_from_slice(text);
@@ -1890,6 +1899,7 @@ impl<'d> PinyinSession<'d> {
     }
 
     fn drop_context(&mut self) {
+        self.ranked_only = false;
         self.context.clear();
         self.last_entry = None;
         self.recent.clear();
@@ -1916,10 +1926,13 @@ impl<'d> PinyinSession<'d> {
         self.predicting = false;
     }
 
+    // what the sentence models read on from; [recent] stays as the app has it, to be known by
     pub(super) fn text_before(&self) -> Text {
-        let mut t = if self.learning { self.recent.clone() } else { Text::new() };
+        // text ending in no word is no reranker context
+        let known = self.learning && !self.context.is_empty();
+        let mut t = if known { self.recent.clone() } else { Text::new() };
         t.extend(self.picked_text());
-        t
+        spaces_as_commas(&t).into_owned()
     }
 
     // the model's pick put first of its part: the first [with] of [sentences], those with the user's words (enforce),
@@ -2203,6 +2216,15 @@ impl Session for PinyinSession<'_> {
     fn passed_on(&mut self) {
         self.recorder.passed_on();
         self.drop_context();
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.recent.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.take_text(before, true, &[]);
+        self.ranked_only = true;
     }
 
     // a key the app took (an arrow, Enter) moved the cursor or changed the text with no Context following

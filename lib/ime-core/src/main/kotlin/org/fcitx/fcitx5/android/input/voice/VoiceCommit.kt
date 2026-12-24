@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.voice
 
 /** Into the field it was said for only, never a password. */
 object VoiceCommit {
-    /** As ContextMemory.field names it, so the inputs one view holds (a WebView's) are told apart. */
+    /** As FieldWritten.field names it, so the inputs one view holds (a WebView's) are told apart. */
     data class Field(
         val packageName: String?,
         val fieldId: Int,

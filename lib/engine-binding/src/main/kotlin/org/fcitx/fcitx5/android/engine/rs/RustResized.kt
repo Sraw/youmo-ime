@@ -15,7 +15,7 @@ class RustResizeKept(withinMs: Long) {
 
     enum class Start { NONE, KEEP, DROP }
 
-    /** The window resized in [field] (`ContextMemory.field`'s key); [composing]: there is code the engine holds for it. */
+    /** The window resized in [field] (`FieldWritten.field`'s key); [composing]: there is code the engine holds for it. */
     fun resized(field: String?, composing: Boolean, now: Long) {
         kept.call(0) { text(field).flag(composing).number(now) }
     }

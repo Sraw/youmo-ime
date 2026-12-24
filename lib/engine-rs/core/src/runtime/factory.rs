@@ -629,6 +629,16 @@ impl Session for MadeOnUse<'_> {
         }
     }
 
+    fn before_cursor(&self) -> Text {
+        self.made.borrow().as_ref().map(|m| m.before_cursor()).unwrap_or_default()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        if let Some(m) = self.made() {
+            m.rank_after(before);
+        }
+    }
+
     fn last_commit(&self) -> Option<Commit> {
         self.made.borrow().as_ref().and_then(|m| m.last_commit())
     }
@@ -1379,6 +1389,14 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn typed(&mut self, text: &[u16]) {
         self.lent(|s| s.typed(text));
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.session.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.lent(|s| s.rank_after(before));
     }
 
     fn picks_held(&self) -> usize {

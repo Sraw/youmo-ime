@@ -5,7 +5,7 @@
 package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.rs.RustResizeKept.Start
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FieldWritten
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,9 +59,9 @@ class RustResizedTest {
     // the service's key: a page's fields share the browser view's id and type, told apart by name and hint
     @Test
     fun aFieldOfTheSamePageIsAnotherField() {
-        val search = ContextMemory.field("com.android.chrome", 7, 1, null, "搜索")
-        val name = ContextMemory.field("com.android.chrome", 7, 1, null, "姓名")
-        val named = ContextMemory.field("com.android.chrome", 7, 1, "q", "搜索")
+        val search = FieldWritten.field("com.android.chrome", 7, 1, null, "搜索")
+        val name = FieldWritten.field("com.android.chrome", 7, 1, null, "姓名")
+        val named = FieldWritten.field("com.android.chrome", 7, 1, "q", "搜索")
         val kept = RustResizeKept(withinMs = 2000)
         for (other in listOf(name, named)) {
             kept.resized(search, composing = true, now = 0)
@@ -69,7 +69,7 @@ class RustResizedTest {
             assertEquals("not carried over to $other", Start.DROP, kept.started(other, 320))
         }
         kept.resized(search, composing = true, now = 0)
-        assertEquals(Start.KEEP, kept.started(ContextMemory.field("com.android.chrome", 7, 1, null, "搜索"), 320))
+        assertEquals(Start.KEEP, kept.started(FieldWritten.field("com.android.chrome", 7, 1, null, "搜索"), 320))
     }
 
     @Test

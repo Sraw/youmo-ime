@@ -177,6 +177,15 @@ pub trait Session {
 
     fn typed(&mut self, _text: &[u16]) {}
 
+    /// The text before the cursor as the session has it: nothing without learning.
+    fn before_cursor(&self) -> Text {
+        Text::new()
+    }
+
+    /// The app typed the key passed on: [before], ending in it, is what the next words are ranked after. Nothing is
+    /// learned with it.
+    fn rank_after(&mut self, _before: &[u16]) {}
+
     /// How many picks of the start of what is typed stand before its rest; a Backspace that takes one back leaves
     /// fewer.
     fn picks_held(&self) -> usize {

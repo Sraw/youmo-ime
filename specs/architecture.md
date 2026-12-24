@@ -167,10 +167,11 @@ first client and stops it after the last.
 The engine also reads the editor: on a field focused or the cursor moved, the service reads the
 text before the cursor (`ContextReads`, gated by `FieldPolicy`: nothing from a password or a field
 that asks not to be learned from) and sends it as `Action.Context`, so the language model and the
-sentence models score what follows it. `ContextMemory` keeps the end of what was written in a chat
-box that clears itself, for the reply typed next; told as `Action.Context.cleared` (`FieldPolicy.told`),
-as the field is empty: English scores after it but puts no glide's space after it, nor has a
-Backspace take any of it.
+sentence models score what follows it. What stands in the field is all the context there is: a message
+sent is none for the next. `FieldWritten` counts what was written in each field, never its text, so one read
+empty that held some is told as `Action.Context.cleared` (`FieldPolicy.told`; the typist's `field` for the other
+two platforms): nothing is learned as following what was sent. Only an iPhone app that shows none of its text has
+the engine go on after what it wrote there (`unseen_field`, cleared too), as whether that was sent cannot be known.
 
 Where the preedit shows is the input method's (`KeyRouter.composesText`, set as the
 input context's `preeditEnabled` on activation and again at each event the engine sends; turned off as

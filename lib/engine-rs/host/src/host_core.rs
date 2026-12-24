@@ -1367,7 +1367,7 @@ impl<'e> HostCore<'e> {
         match word {
             Word::Engine(w) => self.with_router(uid, |r, ic, _, sv| r.pick(ic, w, sv)),
             Word::Temp { owner: TempOwner::Punctuation, index, .. } => {
-                self.with_router(uid, |r, ic, _, sv| r.select_punctuation(ic, *index, sv))
+                self.with_router(uid, |r, ic, im, sv| r.select_punctuation(ic, im, *index, sv))
             }
             Word::Temp { owner, index, .. } => {
                 let Some(m) = self.s.modules.as_mut() else { return };
@@ -1563,6 +1563,13 @@ impl KeyStages for HostCore<'_> {
     }
 
     fn key_result(&mut self, uid: i32, e: &KeyEvent) {
+        if self.router.take_passed() {
+            let wide = self.s.modules.as_ref().and_then(|m| m.full_width.key_hook(&m.status_area, uid, e.key(), false));
+            let half = char::from_u32(KeySyms::to_unicode(e.key().sym) as u32).filter(|_| !e.accepted());
+            if let Some(text) = wide.or(half.map(|c| c.encode_utf16(&mut [0; 2]).to_vec())) {
+                self.with_router(uid, |r, ic, im, sv| r.app_typed(ic, im, &text, sv));
+            }
+        }
         let Some(m) = self.s.modules.as_mut() else { return };
         let mut told = Vec::new();
         m.punctuation.key_result(uid, e.key(), e.release, e.accepted(), &mut told);

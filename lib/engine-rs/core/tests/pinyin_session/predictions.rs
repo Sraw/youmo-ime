@@ -384,6 +384,30 @@ fn the_text_before_never_starts_in_the_middle_of_a_pair() {
     assert!(f.after("高").is_empty());
 }
 
+// @Uat("PY-433")
+#[test]
+fn what_the_app_typed_is_learned_after_only_where_the_session_kept_its_text() {
+    for (kept, cleared) in [(true, false), (false, true)] {
+        let mut f = high();
+        f.p.wrote(&u16s("高"), None, true);
+        if kept {
+            f.p.wrote(&u16s(","), None, true);
+        } else {
+            f.p.forget_before();
+        }
+        f.p.rank_after(&u16s("高，"), true);
+        f.p.deleted();
+        assert_eq!((f.p.before.clone(), f.p.cleared), (u16s("高"), cleared), "kept: {kept}");
+    }
+}
+
+#[test]
+fn a_space_after_chinese_ranks_as_a_comma_and_is_kept_as_typed() {
+    let mut f = high();
+    f.p.go_on_from(&u16s("高 "), true);
+    assert_eq!((f.p.context(true), f.p.ranked_after(), f.p.before.clone()), (u16s("高，"), u16s("高，"), u16s("高 ")));
+}
+
 #[test]
 fn without_a_model_nothing_is_offered() {
     let mut f = high();

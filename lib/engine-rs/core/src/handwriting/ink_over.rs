@@ -82,7 +82,7 @@ impl<'d, S: Session> InkOver<'d, S> {
         if self.made.is_none() {
             let mut h = (self.make)();
             h.set_learning(self.session.learning());
-            let c = Action::Context(Context::of(self.written.clone()));
+            let c = self.context();
             lent(&mut self.lend, &mut h, |h| h.apply(&c));
             self.made = Some(h);
         }
@@ -472,6 +472,18 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn typed(&mut self, text: &[u16]) {
         self.session.typed(text);
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.written.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.written = take_last(before, Context::HOST_CHARS);
+        self.session.rank_after(before);
+        if let Some(h) = self.made.as_mut() {
+            lent(&mut self.lend, h, |h| h.rank_after(before));
+        }
     }
 
     fn hand_back(&mut self) -> HandedBack {

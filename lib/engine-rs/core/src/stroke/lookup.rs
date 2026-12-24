@@ -419,6 +419,14 @@ impl<S: Session> Session for StrokeLookup<'_, S> {
         self.pinyin.typed(text);
     }
 
+    fn before_cursor(&self) -> Text {
+        self.pinyin.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.pinyin.rank_after(before);
+    }
+
     // a lookup's keys as typed; else pinyin's, after which the key starts a lookup again
     fn hand_back(&mut self) -> HandedBack {
         if self.looking {

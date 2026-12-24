@@ -106,7 +106,7 @@ import org.fcitx.fcitx5.android.input.address.AddressStore
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
 import org.fcitx.fcitx5.android.input.editing.CodePoints
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FieldWritten
 import org.fcitx.fcitx5.android.input.editing.EditorKeyPolicy
 import org.fcitx.fcitx5.android.input.editing.ForwardedKeys
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
@@ -452,7 +452,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val enterSends by prefs.keyboard.enterSends
     private val switchShortcuts by prefs.candidates.switchShortcuts
 
-    private val contextMemory get() = editingSession.memory
+    private val fieldWritten get() = editingSession.written
 
     private val fieldPolicy get() = editingSession.policy
 
@@ -1002,7 +1002,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun handleDeleteSurrounding(before: Int, after: Int) {
         editingSession.deleteSurrounding(before, after, inCodePoints = true)
-        contextMemory.deleted(before)
+        fieldWritten.deleted(before)
     }
 
     private fun handleBackspaceKey() {
@@ -1013,7 +1013,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         backspacedAt = now
         sumAfterBackspace = deleting.isNotEmpty() || deleting.start > 0
         keepDeleted(deleting.isNotEmpty())
-        contextMemory.backspace(deleting.start, deleting.end)
+        fieldWritten.backspace(deleting.start, deleting.end)
         // the cursor report is predicted and tells the session nothing, so read now, as with no selection:
         // what it reads is the field once the selection is gone
         if (deleting.isNotEmpty()) tellContext(selected = false)
@@ -1057,14 +1057,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun sendBackspaceKey() {
         val deleting = selection.latest
         keepDeleted(deleting.isNotEmpty())
-        contextMemory.backspace(deleting.start, deleting.end)
+        fieldWritten.backspace(deleting.start, deleting.end)
         sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
     }
 
     fun changedPastSession() = editingSession.commits.moved()
 
     /** Text went from the field past the session. */
-    fun textCutPastSession() = contextMemory.cut()
+    fun textCutPastSession() = fieldWritten.cut()
 
     /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
     fun paste() {
@@ -1093,7 +1093,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         fieldEditor.changing()
         editingSession.commits.moved()
         // a cut's selection may be 全选's, not reported yet
-        if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) contextMemory.cut()
+        if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) fieldWritten.cut()
         currentInputConnection?.performContextMenuAction(id)
     }
 
@@ -1111,7 +1111,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             if (pairing && start != null) editingSession.pairs.committed(text, cursor, start)
             return
         }
-        contextMemory.committed(text, if (RustKeyRules.isPair(text)) 1 else -1, SystemClock.elapsedRealtime())
+        fieldWritten.committed(text, if (RustKeyRules.isPair(text)) 1 else -1)
         voiceAsking.put(text)
     }
 
@@ -1262,7 +1262,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // no keptFirst: the units to replace were counted without the kept text, written once its wait ends
         val at = if (cursor == text.length) -1 else cursor
         editingSession.replaceAround(before, after, text, at)
-        contextMemory.committed(text, at, SystemClock.elapsedRealtime())
+        fieldWritten.committed(text, at)
         voiceAsking.put(text)
     }
 
@@ -1270,7 +1270,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.kept.writeBeforeCommit(started = startedWith != null)
         forgetSum()
         val landed = editingSession.commitText(text, cursor)
-        contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
+        fieldWritten.committed(landed, if (landed.length == text.length) cursor else -1)
         voiceAsking.put(landed)
         if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation(reported = false)
     }
@@ -1326,7 +1326,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 if (postedField.terminal && SystemClock.uptimeMillis() < terminalSlowTill) editingSession.forgetPosted()
                 if (posted == null) {
                     val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
-                    return@launch editingSession.putIn(replaced, text, field)
+                    editingSession.putIn(replaced, text, field)
+                    // the reset above dropped what was before the cursor, and the app's report is the one expected
+                    if (!postedField.terminal) tellContextLater()
+                    return@launch
                 }
                 if (postedVoice === posted) postedVoice = null
                 val rest = posted.rest(text, inField = true) ?: return@launch voiceNotIn(posted, talk, text)
@@ -1459,7 +1462,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun deleteSelection() {
         if (selection.latest.isNotEmpty()) {
             keepDeleted(selection = true)
-            contextMemory.cut()
+            fieldWritten.cut()
         }
         fieldEditor.quietly { editingSession.deleteSelection() }
         tellContext(selected = false)
@@ -1541,7 +1544,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     // a browser's fields share its view's id and often the type: the name and hint tell them apart
     private fun resizedField(info: EditorInfo) =
-        ContextMemory.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
+        FieldWritten.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
 
     // null while the service is constructed, should the framework read its resources that early
     private val localeResources: ServiceLocaleResources? = ServiceLocaleResources(this)
@@ -1853,7 +1856,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.arrows.forget()
         contextReads.forget()
         val started = fieldPolicy.focusAnother(
-            ContextMemory.field(
+            FieldWritten.field(
                 attribute.packageName, attribute.fieldId, attribute.inputType, attribute.fieldName, attribute.hintText
             ),
             password = CapabilityFlags.isPassword(attribute),
@@ -2132,7 +2135,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         selected: Boolean = selection.latest.isNotEmpty(),
     ) {
         contextReads.ask()
-        val context = fieldPolicy.told(SystemClock.elapsedRealtime(), before, after, started, selected) ?: return
+        val context = fieldPolicy.told(before, after, started, selected) ?: return
         val learning = !fieldPolicy.sensitive
         postFcitxJob { tell(context, learning) }
     }
@@ -2148,7 +2151,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 if (!contextReads.isLatest(read)) null
                 else {
                     val selected = selection.latest.isNotEmpty()
-                    fieldPolicy.told(SystemClock.elapsedRealtime(), textBeforeCursor, textAfterCursor, selected = selected)
+                    fieldPolicy.told(textBeforeCursor, textAfterCursor, selected = selected)
                         ?.let { it to !fieldPolicy.sensitive }
                 }
             }

@@ -98,6 +98,14 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).typed(text);
     }
 
+    fn before_cursor(&self) -> Text {
+        (**self).before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        (**self).rank_after(before);
+    }
+
     fn picks_held(&self) -> usize {
         (**self).picks_held()
     }

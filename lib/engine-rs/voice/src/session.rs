@@ -11,7 +11,7 @@ pub fn typed(text: &[u16], same_field: bool, password_field: bool) -> Option<Tex
     (!text.is_empty() && same_field && !password_field).then(|| text.to_vec())
 }
 
-/// As ContextMemory.field names it, so the inputs one view holds (a WebView's) are told apart.
+/// As FieldWritten.field names it, so the inputs one view holds (a WebView's) are told apart.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Field {
     pub package_name: Option<String>,

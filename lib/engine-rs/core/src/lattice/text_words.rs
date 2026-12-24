@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use std::borrow::Cow;
+
 use super::WordScorer;
 use crate::data::{NO_WORD, NgramModel, Trigrams, WordIndex, java_max};
+use crate::text::is_han;
 
 /// The longest word looked for (`TextWords.MAX_WORD`): the model's are shorter, but for a few names.
 pub const MAX_WORD: usize = 8;
@@ -222,6 +225,39 @@ impl<'d, 'a, S: WordScorer> TextWords<'d, 'a, S> {
     }
 }
 
+const COMMA: u16 = 0xFF0C;
+
+/// [text] as candidates are ranked after it: many put a space where a comma goes, so spaces after a Chinese character,
+/// before another or at the end, are one `，`. Not a line's end, which parts more than a comma does, nor a space beside
+/// anything else (English, digits, a mark). For ranking alone: what is learned reads the text as typed.
+pub fn spaces_as_commas(text: &[u16]) -> Cow<'_, [u16]> {
+    let space = |c: u16| matches!(c, 0x20 | 0xA0 | 0x3000);
+    if !text.iter().any(|&c| space(c)) {
+        return Cow::Borrowed(text);
+    }
+    let han = |c: Option<Result<char, _>>| matches!(c, Some(Ok(c)) if is_han(c as u32));
+    let mut out = Vec::with_capacity(text.len());
+    let mut at = 0;
+    while at < text.len() {
+        let run = text[at..].iter().take_while(|&&c| space(c)).count();
+        if run == 0 {
+            out.push(text[at]);
+            at += 1;
+            continue;
+        }
+        let (before, after) = (&text[at.saturating_sub(2)..at], &text[at + run..]);
+        let before = char::decode_utf16(before.iter().copied()).last();
+        let after = char::decode_utf16(after.iter().copied().take(2)).next();
+        if han(before) && (after.is_none() || han(after)) {
+            out.push(COMMA);
+        } else {
+            out.extend_from_slice(&text[at..at + run]);
+        }
+        at += run;
+    }
+    Cow::Owned(out)
+}
+
 /// `TextWords.previous`: the last two of [words] as the decoder takes them, second-last first: [`NO_WORD`] for
 /// each missing, and before a non-word last.
 pub fn previous(words: &[i32]) -> (i32, i32) {
@@ -229,4 +265,35 @@ pub fn previous(words: &[i32]) -> (i32, i32) {
     let prev = if n >= 1 { words[n - 1] } else { NO_WORD };
     let prev2 = if n >= 2 && prev != NO_WORD { words[n - 2] } else { NO_WORD };
     (prev2, prev)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::{lossy, u16s};
+
+    // @Uat("PY-432")
+    #[test]
+    fn spaces_between_chinese_characters_are_one_comma() {
+        for (text, read) in [
+            ("在吗 我到了", "在吗，我到了"),
+            ("在吗 ", "在吗，"),
+            ("在吗   我到了\u{3000}", "在吗，我到了，"),
+            ("在吗\u{a0}我", "在吗，我"),
+            ("𠮷 𠮷 ", "𠮷，𠮷，"),
+            // beside anything else they stay
+            ("用 iPhone 拍", "用 iPhone 拍"),
+            ("买 3 个", "买 3 个"),
+            ("好， 我", "好， 我"),
+            (" 我", " 我"),
+            ("ok ", "ok "),
+            // a line's end is no comma
+            ("在吗\n我", "在吗\n我"),
+            ("在吗 \n", "在吗 \n"),
+            ("在吗", "在吗"),
+            ("", ""),
+        ] {
+            assert_eq!(lossy(&spaces_as_commas(&u16s(text))), read, "{text:?}");
+        }
+    }
 }

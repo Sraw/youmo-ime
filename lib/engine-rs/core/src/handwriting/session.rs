@@ -425,7 +425,7 @@ impl<'d> HandwritingSession<'d> {
             let top = endings.iter().take(1).cloned().collect();
             Decoding { endings, top }
         } else {
-            let (prev2, prev) = previous(&self.words.last_two(&self.predictions.before));
+            let (prev2, prev) = previous(&self.words.last_two(&self.predictions.ranked_after()));
             let positions: Vec<Rc<InkReading>> = self.written.iter().map(|w| w.reading.clone()).collect();
             self.with_decoder(|d| d.decode(&positions, prev2, prev)).expect("a decoder")
         };
@@ -793,5 +793,14 @@ impl Session for HandwritingSession<'_> {
     fn passed_on(&mut self) {
         self.journaled(|j, r| j.passed_on(r));
         self.predictions.forget_before();
+    }
+
+    fn before_cursor(&self) -> Text {
+        self.predictions.before.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        let learning = self.learning;
+        self.predictions.rank_after(before, learning);
     }
 }

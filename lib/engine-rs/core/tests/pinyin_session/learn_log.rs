@@ -59,7 +59,9 @@ fn a_commit_follows_the_word_before_it() {
     s.first();
     assert_eq!(l.whole().1, "你");
     // (the field's text, sent as a message, the word the next commit follows)
-    for (text, cleared, prev) in [("我點", false, "点"), ("你好", true, ""), ("你好，", false, "")] {
+    for (text, cleared, prev) in
+        [("我點", false, "点"), ("你好", true, ""), ("你好，", false, ""), ("你好 ", false, "你好")]
+    {
         s.context(Context { cleared, ..Context::of(u16s(text)) });
         s.keys("zai");
         s.first();

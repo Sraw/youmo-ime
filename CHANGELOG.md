@@ -31,6 +31,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip` 两个压缩包。第一次安装下安装包（`.apk`）和文字包（`.youmopack`）两个文件，先装安装包，再在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
 - **恢复备份后说清哪些命令这台手机用不了**（iPhone、鸿蒙）：把安卓的备份恢复到 iPhone 或鸿蒙手机，恢复完会列出你设过、这里用不了的命令，比如 iPhone 上的全选、滑选、悬浮键盘。它们没有丢，都留着，换回安卓照常（[备份和换机](docs/platforms.md#备份和换机)）。
 - **终端里的中英文标点记得住了**（安卓）：终端（Termux、远程桌面这类）和别的输入框各记各的，切成什么，重新启动后还是什么；以前终端里每次重新启动都变回半角。没在终端里切过的照旧是半角。备份里也带着（[在终端里](docs/faq.md#在终端里)）。
+- **发出消息以后，只看输入框里的字**：以前框清空了还拿刚发出去的那条当前文，刚开始打的几个字首选有时比较奇怪；现在和在新的空框里打一样。学习照旧：发出以后接着打的，算没有前文。
+- **用空格代替逗号的，空格当逗号看**：前面写「昨天晚上下了一场 」再打 `daxue`，和前面是逗号时排得一样（大学），不再当成一句没断开的话（大雪）。在键盘上按的空格、逗号和别的标点也算在内：以前按了以后，前面的字就不看了；从符号、表情面板点的，常用语和粘贴放进去的，也接着看。只影响候选怎么排，打出去的空格不变；挨着英文、数字的空格和换行不算。
+- **左边一列点定的 z、c、s 也当 zh、ch、sh**：九键打 9、点 `z`、再打 4，出「中国」，和全键盘打 `zg` 一样；全拼的 14 键、18 键和乱序17 的音节条也是；别的双拼里 z、zh 本来就是两个键，不变。编码行上显示的还是点的那个字母。
 
 - **键上能写双拼的声母和韵母**：导入的布局可以在键的字母下面显示现在的双拼方案在这个键上的声母、韵母，换了方案跟着换。网页的布局编辑器里在「显示的字」选它，示例里多了一块 **小鹤 17 键**。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
@@ -71,6 +74,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Downloads are single files** (Android): the release page no longer has the `-text.zip` and `-voice.zip` bundles. For a first install, download the APK and the text pack (`.youmopack`), install the APK, then import the pack under **Settings → Resource packs**; a voice pack too if you want voice input ([help](docs/getting-started.md#下载什么)).
 - **A restore says which commands this phone cannot do** (iPhone, HarmonyOS): after an Android backup is restored on an iPhone or a HarmonyOS phone, the commands you had set that its keyboard cannot do are listed, such as select all, swipe selection and the floating keyboard on an iPhone. Nothing is lost: they are kept, and work again back on Android ([help](docs/platforms.md#备份和换机)).
 - **A terminal keeps its punctuation setting** (Android): terminals (Termux, remote desktops) and every other field each remember whether marks are Chinese or half width, after a restart too; a terminal went back to half width at each one before. Half width still, where it was never switched there. Backups carry it ([help](docs/faq.md#在终端里)).
+- **Once a message is sent, only what is in the field counts**: the sent message was still read as the text before, so the first words of the next one could be led by an odd candidate; they come as in any empty field now. Learning is unchanged: what is typed after sending follows nothing.
+- **A space used for a comma ranks as one**: after 「昨天晚上下了一场 」, `daxue` gives what it gives after a comma (大学), no longer what an unbroken sentence would (大雪). So after a space, a comma or another mark typed on the keyboard, which used to leave the words before it out, and after what the symbol and emoji panels, phrases and pastes put in. Only the order of candidates changes, not the space typed; spaces beside English or digits and line breaks do not count.
+- **z, c and s taken off the left column stand for zh, ch and sh too**: on nine keys 9, `z`, then 4 gives 中国, as `zg` does on the full keyboard; so on the syllable bar of full pinyin on 14 and 18 keys and of 乱序17. In other 双拼 schemes z and zh are keys of their own, and nothing changes. The code line still shows the letter you took.
 
 ### Fixes
 
