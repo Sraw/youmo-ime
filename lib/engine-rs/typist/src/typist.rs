@@ -948,12 +948,21 @@ impl Typist {
     }
 
     /// The app shows no text, so what the engine wrote may be gone: [before], what it wrote there, still ranks the words
-    /// to come but no pair is learned with it, as after a field that cleared itself. In place of [Typist::reset], which
-    /// would lose the predictions too.
+    /// to come. English learns the next word after it, as nothing says that it went; Chinese learns no pair with it, as
+    /// after a field that cleared itself. In place of [Typist::reset], which would lose the predictions too.
     pub fn unseen_field(&mut self, before: &str, learning: bool) -> Result<(), String> {
+        self.ranks_after(before, learning, true)
+    }
+
+    /// [before] was read in the field, not typed here: it ranks the words to come and nothing is learned with it.
+    pub fn read_before(&mut self, before: &str) -> Result<(), String> {
+        self.ranks_after(before, true, false)
+    }
+
+    fn ranks_after(&mut self, before: &str, learning: bool, typed: bool) -> Result<(), String> {
         let im = if self.english() { String::new() } else { in_host(&self.im).to_string() };
         self.engine
-            .context(self.time(), im, Utf16::from(before), learning, true, false, None, false, false)
+            .context_unseen(self.time(), im, Utf16::from(before), learning, typed)
             .map(|_| ())
             .map_err(|e| describe(&e))
     }

@@ -473,7 +473,7 @@ impl Desk {
             self.card = None;
             let _ = self.typist.reset();
         }
-        let _ = self.typist.unseen_field(text, true);
+        let _ = self.typist.read_before(text);
     }
 
     // Begins what the user is to be told, as a word begins: it stands over the word, as the next letter is there before

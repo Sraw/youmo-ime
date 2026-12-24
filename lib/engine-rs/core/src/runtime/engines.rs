@@ -352,7 +352,7 @@ impl<'d> Engines<'d> {
         c.before.truncate(offset_back_by_code_points(&c.before, c.before.len(), deleted));
         c.before.extend(&s.commit);
         c.before.drain(..c.before.len().saturating_sub(Context::HOST_CHARS));
-        (c.cleared, c.started, c.selected) = (false, false, false);
+        (c.cleared, c.typed, c.started, c.selected) = (false, false, false, false);
     }
 
     /// `onEvent`: nothing picked is learned unless [learning]; [payload] what the host's key carries.
