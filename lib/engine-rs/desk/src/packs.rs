@@ -5,7 +5,7 @@
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
-use youmo_os_file::rename;
+use youmo_os_file::{create_anew, rename};
 use youmo_pack::manifest::{Manifest, PackKind};
 use youmo_pack::shelf::{Checker, Checking, Refusal, Status};
 
@@ -60,6 +60,8 @@ pub fn take(checking: Checking, dir: &Path) -> Result<PathBuf, Refusal> {
         return Err(Refusal::NotAPack("a voice pack, not the text pack".into()));
     }
     let part = dir.join(PART);
+    // left by a run cut short, or a link, which would be written through
+    let _ = fs::remove_file(&part);
     let written = checking.write_to(&part)?;
     let to = dir.join(file_name(&written));
     // the same pack again may be the one an engine has open: the rename is over it
@@ -85,7 +87,7 @@ pub fn settle(dir: &Path, pack: &Path, waits: Option<&Path>, done: bool) -> Resu
         if named(dir).is_ok_and(|now| now.as_deref() == Some(pack)) {
             return Ok(());
         }
-        let mut file = fs::File::create(&new)?;
+        let mut file = create_anew(&new)?;
         std::io::Write::write_all(&mut file, name.as_bytes())?;
         file.sync_all()?;
         drop(file);

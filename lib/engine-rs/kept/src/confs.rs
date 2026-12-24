@@ -1,9 +1,9 @@
 //! The host's settings files past the quick phrases, by Android's paths under its config directory
 //! (`conf/chttrans.conf`, `conf/punctuation.conf`): where a backup takes them from and puts them back, and what the
 //! keyboard's 简繁 and 中英文标点 write. Only the
-//! keyboard and a restore write them, so no lock: a restore holds the learning, so the keyboard's engine is closed, and
+//! keyboard and a restore write them. A restore needs no lock: it holds the learning, so the keyboard's engine is closed, and
 //! reads them anew as it opens. Another process's keyboard may have turned the marks since this one's host read them:
-//! only what this one turned is written over that.
+//! only what this one turned is written over that, one process at a time.
 
 use crate::files::Kept;
 use crate::phrases::Files;
@@ -58,13 +58,18 @@ impl Confs {
                 continue;
             }
             let was = self.marks();
-            let there = self.kept.read(path)?.map(|b| text_of(&b));
-            if there == was {
-                self.kept.replace(path, text.as_bytes())?;
-            } else {
-                let over = punctuation_over(there.as_deref(), was.as_deref(), text);
-                self.kept.replace(path, over.as_bytes())?;
-            }
+            let write = |kept: &Kept| {
+                let there = kept.read(path)?.map(|b| text_of(&b));
+                if there == was {
+                    kept.replace(path, text.as_bytes())
+                } else {
+                    kept.replace(path, punctuation_over(there.as_deref(), was.as_deref(), text).as_bytes())
+                }
+            };
+            // what the user turned is not lost to a process stopped at it, nor to a disk with no locks
+            let lock = self.kept.hold();
+            write(&self.kept)?;
+            drop(lock);
             self.has_marks(Some(text.clone()));
         }
         Ok(())
@@ -134,6 +139,26 @@ mod tests {
         assert_eq!(turned(&a, of_a), (true, true));
         of_b.enabled = false;
         assert_eq!(turned(&b, of_b), (false, true), "the last wins");
+    }
+
+    #[test]
+    fn two_processes_turning_at_once_lose_neither() {
+        use youmo_host::module_configs::{punctuation, punctuation_text};
+        use youmo_host::punctuation::PunctuationConfig;
+        let dir = tempfile::TempDir::new().unwrap();
+        let here = Confs::new(dir.path().to_str().unwrap());
+        here.files();
+        let mine = punctuation_text(None, PunctuationConfig { enabled: false, ..PunctuationConfig::default() });
+        let theirs = PunctuationConfig { enabled_in_terminal: true, ..PunctuationConfig::default() };
+        let other = Kept::new(dir.path().to_owned());
+        let lock = other.hold().unwrap();
+        let writes = std::thread::spawn(move || here.keep(&[(PUNCTUATION.into(), mine)]));
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        other.replace(PUNCTUATION, punctuation_text(None, theirs).as_bytes()).unwrap();
+        drop(lock);
+        writes.join().unwrap().unwrap();
+        let there = punctuation(text(&Confs::new(dir.path().to_str().unwrap())).first().map(|f| f.1.as_str()));
+        assert_eq!((there.enabled, there.enabled_in_terminal), (false, true));
     }
 
     #[test]

@@ -94,7 +94,7 @@ impl Kept {
     pub fn replace(&self, name: &str, bytes: &[u8]) -> io::Result<()> {
         let (to, new) = (self.path(name), self.path(&format!("{name}.new")));
         fs::create_dir_all(to.parent().unwrap_or(Path::new(".")))?;
-        let mut file = File::create(&new)?;
+        let mut file = youmo_os_file::create_anew(&new)?;
         file.write_all(bytes)?;
         written(&file)?;
         // between two keys: a scanner is not waited for longer than a program waits for the next
