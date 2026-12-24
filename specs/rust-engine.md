@@ -696,7 +696,8 @@ per line.
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
   leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of
-  a word, the text before the cursor or the selection (`Request::Before`): nothing is asked for later or waited for, not in
+  a word, the text before the cursor or the selection (`Request::Before`): in 英 too once a word, and again after another key, a
+  click or a change of mode; nothing is asked for later or waited for, not in
   a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
   it is not asked for a minute. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is

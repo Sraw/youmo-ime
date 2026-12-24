@@ -868,6 +868,18 @@ fn english_that_goes_to_the_program_has_the_text_read_at_a_words_first_letter() 
     p.engine.model().english = true;
     p.types("abc de");
     assert_eq!(p.engine.told_before(), ["", "abc "]);
+    // the cursor may be elsewhere after a click
+    let mut state = [0; 256];
+    state[usize::from(VK_LBUTTON.0)] = 1;
+    // SAFETY: this thread's own state of the keys.
+    unsafe { SetKeyboardState(&state).unwrap() };
+    p.types("fg");
+    assert_eq!(p.engine.told_before(), ["abc de"]);
+    p.service.turn(true);
+    p.types("a");
+    assert_eq!(p.engine.told_before(), ["abc defg"]);
+    // SAFETY: as above.
+    unsafe { SetKeyboardState(&[0; 256]).unwrap() };
 }
 
 #[test]

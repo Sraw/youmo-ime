@@ -24,8 +24,8 @@ use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
-    VK_RMENU, VK_RWIN, VK_SHIFT,
+    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LBUTTON, VK_LWIN, VK_MENU,
+    VK_PACKET, VK_RMENU, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::TextServices::{
     GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
@@ -54,6 +54,12 @@ use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown};
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+
+// Turns over at each press of the mouse's left button, which may move the cursor.
+fn clicks() -> i16 {
+    // SAFETY: a plain call.
+    unsafe { GetKeyState(VK_LBUTTON.0.into()) & 1 }
+}
 
 // a program that took longer to tell the text before the cursor is not asked again for so long
 // (a test's machine may be slow itself)
@@ -99,8 +105,9 @@ pub struct State {
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
     was_read: Cell<bool>,
     rests: Cell<i64>,
-    // in a word whose letters go to the program, as in 英
+    // in a word whose letters go to the program, as in 英, and the clicks at its last letter
     passing: Cell<bool>,
+    clicks: Cell<i16>,
     // a terminal: what is before the cursor there is not read
     terminal: Cell<bool>,
     shown: RefCell<Shown>,
@@ -176,6 +183,7 @@ impl TextService {
             was_read: Cell::new(false),
             rests: Cell::new(0),
             passing: Cell::new(false),
+            clicks: Cell::new(0),
             terminal: Cell::new(std::env::current_exe().is_ok_and(|e| is_terminal(&e))),
             shown: RefCell::default(),
             window: RefCell::default(),
@@ -198,6 +206,7 @@ impl State {
 
     // the mode by the clock, and the system's word for it
     fn mode(&self, chinese: bool) {
+        self.passing.set(false);
         let on = self.on.borrow().as_ref().map(|on| (on.mode.clone(), on.open.clone()));
         if let Some((mode, open)) = on {
             mode.set(chinese);
@@ -310,7 +319,7 @@ impl State {
         let reads = keys::is_letter(key)
             && !self.terminal.get()
             && !self.unheard.get()
-            && !self.passing.get()
+            && !(self.passing.get() && self.clicks.get() == clicks())
             && now >= self.rests.get()
             && !self.was_read.get()
             && self.link.borrow().as_ref().is_some_and(Link::is_up);
@@ -318,6 +327,11 @@ impl State {
             self.was_read.set(true);
         }
         reads
+    }
+
+    fn passes(&self, letter: bool) {
+        self.passing.set(letter);
+        self.clicks.set(clicks());
     }
 
     fn finish(&self) {
@@ -929,7 +943,7 @@ impl TextService_Impl {
                 }
             };
             if !up && keys::acts(key.sym) {
-                self.passing.set(!would && keys::is_letter(&key));
+                self.passes(!would && keys::is_letter(&key));
             }
             if !would {
                 self.tell(Request::Seen { context, key });
@@ -959,7 +973,7 @@ impl TextService_Impl {
                 let taken = shown.taken;
                 let taken = self.apply(shown) && taken;
                 if !up && keys::acts(key.sym) {
-                    self.passing.set(!taken && keys::is_letter(&key));
+                    self.passes(!taken && keys::is_letter(&key));
                 }
                 if !taken && self.leaves_what_is_offered(&key, up) {
                     self.give_up();
