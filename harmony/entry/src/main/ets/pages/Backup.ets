@@ -16,6 +16,7 @@ const HEARTBEAT_MS = 60000;
 const EXPORT = 'backup-export';
 const IMPORT = 'backup-import';
 const UNDO = 'backup-undo';
+const RESTORED = '已恢复，键盘下次打开时生效';
 const ABANDON = 'backup-abandon';
 const KEPT = 'backup-kept';
 
@@ -42,7 +43,7 @@ struct Backup {
 
   aboutToAppear(): void {
     this.restores = new Restores(this.context());
-    this.work(() => this.restores?.recover() ?? Promise.resolve(), failedText);
+    this.work(() => this.restores === undefined ? Promise.resolve() : this.recover(this.restores), failedText);
   }
 
   aboutToDisappear(): void {
@@ -179,14 +180,32 @@ struct Backup {
     this.details = false;
   }
 
-  private async restore(restores: Restores, owner: string): Promise<void> {
+  private async restore(restores: Restores, owner: string, from: string): Promise<void> {
     try {
-      await restores.restore(owner);
+      await restores.restore(owner, from);
     } catch (e) {
       await restores.discard(owner);
       throw e as Error;
     }
-    this.toast(Restores.pending === undefined ? '已恢复，键盘下次打开时生效' : busyText(Restores.pending));
+    if (Restores.pending !== undefined) {
+      this.toast(busyText(Restores.pending));
+    } else if (!this.tellUndone(restores)) {
+      this.toast(RESTORED);
+    }
+  }
+
+  private async recover(restores: Restores): Promise<void> {
+    await restores.recover();
+    this.tellUndone(restores);
+  }
+
+  // in a dialog: a toast is gone before the names are read
+  private tellUndone(restores: Restores): boolean {
+    const undone = restores.undone();
+    if (undone.length > 0) {
+      this.tell(RESTORED, undone);
+    }
+    return undone.length > 0;
   }
 
   private async exportKept(restores: Restores): Promise<void> {
@@ -220,7 +239,7 @@ struct Backup {
       const now = Date.now();
       this.run((r: Restores) => this.export(r, now), (why: string) => notBackedUpText(why, now));
     } else if (id === IMPORT) {
-      this.run((r: Restores) => Restores.pending === undefined ? this.pick(r) : r.recover(), failedText);
+      this.run((r: Restores) => Restores.pending === undefined ? this.pick(r) : this.recover(r), failedText);
     } else if (id === UNDO && undo !== undefined) {
       this.ask('撤销上次恢复', undoAsk(undo), () => this.run(async (r: Restores) => {
         await r.undo();
@@ -274,7 +293,7 @@ struct Backup {
         Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.drop()).id('backup-cancel')
         Button('恢复').onClick(() => {
           this.close();
-          this.run((r: Restores) => this.restore(r, read.owner), failedText);
+          this.run((r: Restores) => this.restore(r, read.owner, read.preview.platform), failedText);
         }).id('backup-restore')
       }
       .width('100%')

@@ -3,7 +3,7 @@ import { preferences } from '@kit.ArkData';
 import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { UNSURE } from '../main/ets/common/Files';
-import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
+import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notBackedUpText, notExportedText, skippedText, undoneText } from '../main/ets/common/BackupTexts';
 
 function carried(key: string, kind: string, engine: boolean): CarriedSetting {
   return { key: key, kind: kind, engine: engine };
@@ -91,6 +91,16 @@ export default function backupTest() {
       expect(lacksText(lacks, true, true)).assertEqual('设置 (长按字符)：取值太长或认不出，没有带上');
       const scroll = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"scroll_lists"}]') as BackupLacks[];
       expect(lacksText(scroll, true, true)).assertEqual('设置 (滑动列)：取值太长或认不出，没有带上');
+    });
+
+    // @Uat("PR-143")
+    it('names what a restore brought that this keyboard does not do', 0, () => {
+      const said = (commands: string[], from: string) => undoneText({ commands: commands, worksOn: 'android' }, from);
+      expect(said([], 'android')).assertEqual('');
+      expect(said(['undo', 'redo'], 'android')).assertEqual('有 2 个命令这台手机用不了：撤销、重做。都留着，换回安卓照常。');
+      expect(said(['undo', 'key_settings', 'space:Enumerate', 'space:ToggleActivate', 'space:ShowPicker'], 'ios'))
+        .assertEqual('有 5 个命令这台手机用不了：撤销、按键设置按钮、长按空格轮换输入法、长按空格在两个输入法之间切换、长按空格选输入法。都留着，换到安卓照常。');
+      expect(undoneText({ commands: ['voice'], worksOn: 'ohos' }, 'ohos')).assertContain('都留着，换回鸿蒙照常。');
     });
 
     it('says why by the failure\'s name and item', 0, () => {

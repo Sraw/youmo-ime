@@ -1,7 +1,8 @@
 // What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 // everything anew as it next opens.
-import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo } from 'libyoumo_ohos.so';
+import type { BackupLacks, BackupPending, BackupPreview, BackupRestore, BackupSkip, BackupUndoInfo, RestoredUndone } from 'libyoumo_ohos.so';
 import { UNSURE } from './Files';
+import { commandName } from './KeySwipes';
 
 const NAMES: Record<string, string> = {
   'Settings': '设置', 'InputMethods': '输入法列表', 'Learning': '学到的词', 'EnglishBlocked': '屏蔽的英文词', 'CustomPhrase': '自定义短语',
@@ -150,6 +151,22 @@ export function busyText(p: BackupPending): string {
       '正在退回恢复前，还没做完。点「接着做上次恢复」再试一次。';
   }
   return p.reason === 'NoRoom' ? '上次恢复还没做完：存储空间不够。腾出一些空间后，点「接着做上次恢复」。' : '上次恢复还没做完。点「接着做上次恢复」再试一次。';
+}
+
+// the bar's button and the space's long presses Android alone has, by the names of its settings
+const ANDROIDS: Record<string, string> = {
+  'key_settings': '按键设置按钮', 'space:Enumerate': '长按空格轮换输入法', 'space:ToggleActivate': '长按空格在两个输入法之间切换',
+  'space:ShowPicker': '长按空格选输入法'
+};
+
+// from: the backup's platform; '' for nothing undone
+export function undoneText(u: RestoredUndone, from: string): string {
+  if (u.commands.length === 0) {
+    return '';
+  }
+  const names = u.commands.map((k: string) => ANDROIDS[k] ?? commandName(k)).join('、');
+  const back = `${u.worksOn === from ? '换回' : '换到'}${u.worksOn === 'ohos' ? '鸿蒙' : '安卓'}`;
+  return `有 ${u.commands.length} 个命令这台手机用不了：${names}。都留着，${back}照常。`;
 }
 
 export function abandonedText(p: BackupPending): string {

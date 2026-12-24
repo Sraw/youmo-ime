@@ -15,6 +15,7 @@ name = "youmo-backup"
 path = "src/main.rs"
 
 [dependencies]
+youmo-board = { path = "../board" }
 youmo-engine = { path = "../core" }
 youmo-host = { path = "../host" }
 youmo-scene = { path = "../scene" }

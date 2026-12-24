@@ -21,7 +21,7 @@ final class BackupModel: ObservableObject {
     /// Another home page, with none over it, each time a file is opened from elsewhere.
     @Published private(set) var homes = 0
     // the question answered 恢复: done once its sheet is gone, which an alert would not show over
-    private var confirmed: String?
+    private var confirmed: Restores.Read?
 
     let restores: Restores?
     // a file of the app's own, not the group's: what an app ended before left there goes as this one starts
@@ -42,7 +42,10 @@ final class BackupModel: ObservableObject {
         work({ r in
             r.recover()
             r.merge()
-        }, failed: BackupTexts.failed)
+            return r.undone()
+        }, failed: BackupTexts.failed) { undone in
+            if let undone { self.message = BackupTexts.restored(tooMany: 0, undone: undone) }
+        }
     }
 
     /// [f] in turn with the word pages' work, kept running in the background: one suspended with the learning or a
@@ -129,16 +132,16 @@ final class BackupModel: ObservableObject {
 
     func restore() {
         guard let read else { return }
-        confirmed = read.id
+        confirmed = read
         self.read = nil
     }
 
     /// The question's sheet is gone.
     func answered() {
-        guard let owner = confirmed else { return }
+        guard let read = confirmed else { return }
         confirmed = nil
-        work({ try $0.restore(owner) }, failed: BackupTexts.failed) { words in
-            self.message = self.pending.map(BackupTexts.waiting) ?? BackupTexts.restored(tooMany: words)
+        work({ (try $0.restore(read.id, from: read.preview.platform), $0.undone()) }, failed: BackupTexts.failed) { (words, undone) in
+            self.message = self.pending.map(BackupTexts.waiting) ?? BackupTexts.restored(tooMany: words, undone: undone)
         }
     }
 

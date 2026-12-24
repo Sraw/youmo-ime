@@ -153,6 +153,22 @@ pub fn backup_theme_id(name: String) -> String {
     theme_id(&name)
 }
 
+/// `youmo_backup::Undone`: a command's or a button's key each, or `space:` and the long press's value; `works_on` whose
+/// keyboard does them, a preview's platform.
+#[napi(object)]
+pub struct RestoredUndone {
+    pub commands: Vec<String>,
+    pub works_on: String,
+}
+
+/// What a restore brought that this keyboard does not do, `settings_json` its `settings` step's, `from` the preview's
+/// platform, `layouts` where the user's are, `buttons` the bar's here.
+#[napi(catch_unwind)]
+pub fn restored_undone(settings_json: String, from: String, layouts: String, buttons: Vec<String>) -> RestoredUndone {
+    let u = crate::scene::undone_here(&settings_json, &from, layouts.as_ref(), &buttons);
+    RestoredUndone { commands: u.commands, works_on: u.works_on.into() }
+}
+
 /// The locks held of what a restore's files take the place of: the learning's, so that no engine is on it, 快速输入's
 /// and the clipboard's, the data group's `.lock`s.
 #[napi]

@@ -90,6 +90,24 @@ pub fn restored_settings(json: String) -> Result<SettingsChange, TypingError> {
     Ok(out)
 }
 
+/// `youmo_backup::Undone`.
+#[derive(uniffi::Record, Debug, Default, PartialEq)]
+pub struct RestoredUndone {
+    /// A command's or a button's key each, or `space:` and the long press's value.
+    pub commands: Vec<String>,
+    /// Whose keyboard does them: a preview's platform.
+    pub works_on: String,
+}
+
+/// What a restore brought that this keyboard does not do, [json] its `settings` step's, [from] the preview's platform,
+/// [layouts] where the user's are, [buttons] the bar's here.
+#[uniffi::export]
+pub fn restored_undone(json: String, from: String, layouts: String, buttons: Vec<String>) -> RestoredUndone {
+    let does = youmo_backup::Does { commands: &crate::touch_door::DONE, buttons: &buttons, space: &[] };
+    let u = youmo_backup::undone(&json, &from, layouts.as_ref(), &does);
+    RestoredUndone { commands: u.commands, works_on: u.works_on.into() }
+}
+
 /// The input methods as a backup's `input-methods.json`: [enabled] in order of all this app has ([offered]), [stored]
 /// the setting they are kept in.
 #[uniffi::export]

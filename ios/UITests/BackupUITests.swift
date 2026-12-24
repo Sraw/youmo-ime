@@ -29,6 +29,29 @@ extension TypingUITests {
         back()
     }
 
+    /// An Android phone's backup with every kind of command this keyboard has not, at the text sizes on either end.
+    // @Uat("PR-143")
+    func testRestoredFromAndroid() {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("uat/fixtures/backups/android-commands.youmobackup")
+        launch(["-testBackup", file.path])
+        for size in ["", "-text-huge"] {
+            open("settings-backup")
+            app.buttons["backup-import"].tap()
+            XCTAssertTrue(app.staticTexts["backup-question"].waitForExistence(timeout: 30), app.debugDescription)
+            app.buttons["backup-restore"].tap()
+            let said = app.alerts.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '已恢复'")).firstMatch
+            XCTAssertTrue(said.waitForExistence(timeout: 60), app.debugDescription)
+            XCTAssertTrue(said.label.contains("个命令这台手机用不了：全选、撤销、选中至文首、"), said.label)
+            XCTAssertTrue(said.label.hasSuffix("都留着，换回安卓照常。"), said.label)
+            step("47-restored-commands\(size)")
+            XCTAssertTrue(app.alerts.buttons["好"].isHittable, "no room for its button")
+            app.alerts.buttons["好"].tap()
+            back()
+        }
+        step("48-text-normal")
+    }
+
     /// A backup made, the phone wiped, the backup restored, the restore undone.
     // @Uat("PR-10", "PR-77", "PR-83")
     func testBackup() {
