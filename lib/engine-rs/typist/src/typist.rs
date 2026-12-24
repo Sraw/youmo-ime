@@ -7,7 +7,7 @@ use crate::host::{self, BULK, PAGED, UserFiles};
 use crate::menu::Held;
 use crate::opener::Stamp;
 use crate::touch::Tap;
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::ErrorKind as IoKind;
@@ -19,6 +19,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use youmo_board::clipboard_search::ClipboardSearch;
 use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::Code;
+pub use youmo_engine::learn::control::TakenBack;
 use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
@@ -33,12 +34,13 @@ use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
+use youmo_engine::user::word_lists;
 use youmo_engine_ffi::HIDE_WAIT;
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
     RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
-    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
-    Time, Utf16,
+    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSameCode, RsSpan, RsStart, RsUserWord, RsUserWordKind,
+    RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -1350,17 +1352,53 @@ impl Typist {
     }
 
     /// Android's 删除 on the word page: of [kind], each [words] row as listed (text, pinyin and table alike) added
-    /// words untypeable, learned ones forgotten, blocked ones shown again (`removeWords`). How many were there.
-    pub fn remove_words(&self, kind: WordKind, words: &[WordRow]) -> Result<usize, String> {
-        let listed: Vec<RsUserWord> = (self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?)
-            .into_iter()
-            .filter(|w| words.iter().any(|r| r.same(w)))
-            .collect();
-        let n = listed.len();
-        if n > 0 {
-            self.engine.remove_words(self.time(), listed).map_err(|e| describe(&e))?;
+    /// words untypeable, learned ones forgotten, blocked ones shown again (`LearningOp.RemoveWords`). Where the disk
+    /// refuses it nothing is removed, and there is no undo.
+    pub fn remove_words(&self, kind: WordKind, words: &[WordRow]) -> Result<Removed, String> {
+        let asked: HashSet<_> = words.iter().map(WordRow::id).collect();
+        let mut listed = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
+        listed.retain(|w| asked.contains(&WordRow::of(w).id()));
+        let count = listed.len();
+        let undo = match count {
+            0 => None,
+            _ => self.engine.remove_kept(&self.time(), listed).map_err(|e| describe(&e))?,
+        };
+        Ok(Removed { count, undo })
+    }
+
+    /// 撤销 of the removal that gave [undo], by this engine or one before it, whatever was learned since: the words with
+    /// their uses, days and places as they were. [TakenBack::Gone] once cleared, or where they are there again.
+    pub fn undo_removal(&self, undo: &str) -> Result<TakenBack, String> {
+        self.engine.put_back(&self.time(), undo).map_err(|e| describe(&e))
+    }
+
+    /// 编辑: [old], listed under [kind], made the added word [text] [pinyin] (blank: the word's own). One that does not
+    /// read, or that the disk refuses, leaves the old as it was.
+    pub fn edit_word(&self, kind: WordKind, old: &WordRow, text: &str, pinyin: &str) -> Result<WordPut, String> {
+        let text = text.trim();
+        let pinyin = match pinyin.trim() {
+            "" => match self.pinyin_of(text)? {
+                Some(p) => p,
+                None => return Ok(WordPut::Unknown),
+            },
+            p => p.to_string(),
+        };
+        let Some(new) = word_lists::entry(text, &pinyin) else { return Ok(WordPut::Invalid) };
+        if word_lists::entry(&old.text, &old.pinyin).as_ref() == Some(&new) {
+            return Ok(WordPut::Put(pinyin));
         }
-        Ok(n)
+        let mut listed = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
+        listed.retain(|w| WordRow::of(w).id() == old.id());
+        let put = self.engine.edit_word(&self.time(), listed, text, &pinyin).map_err(|e| describe(&e))?;
+        Ok(if put { WordPut::Put(pinyin) } else { WordPut::Invalid })
+    }
+
+    /// The words of [texts] that tables among [ims] cannot type, each with those tables and the word each commits first.
+    pub fn same_codes(&self, texts: &[&str], ims: &[String]) -> Result<Vec<CutShort>, String> {
+        let texts = texts.iter().map(|t| Utf16::from(*t)).collect();
+        let found = self.engine.same_codes(texts, ims.to_vec()).map_err(|e| describe(&e))?;
+        let of = |c: Vec<RsSameCode>| c.into_iter().map(|c| (c.im, c.code.lossy())).collect();
+        Ok(found.into_iter().map(|s| (s.text.lossy(), of(s.codes))).collect())
     }
 
     /// What the learning keeps of one of Android's lists of [what] (`ListItems`), in its order.
@@ -1568,10 +1606,13 @@ impl WordKind {
     }
 }
 
+/// A word a code table cannot type: by which input method, what its first codes put in instead.
+pub type CutShort = (String, Vec<(String, String)>);
+
 /// A word as the word page lists it: [count] its uses, [last_used] local days since the epoch and [idle] typing days
 /// since (each [i32::MIN] when unknown), [order] larger for later learned, [table] the input method of a table's word
 /// (empty for pinyin's).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct WordRow {
     pub text: String,
     pub pinyin: String,
@@ -1595,9 +1636,17 @@ impl WordRow {
         }
     }
 
-    fn same(&self, w: &RsUserWord) -> bool {
-        self.text == w.text.lossy() && self.pinyin == w.pinyin.lossy() && self.table == w.table.lossy()
+    /// What tells it apart: a text may be learned under two readings, and in a table.
+    pub fn id(&self) -> (String, String, String) {
+        (self.text.clone(), self.pinyin.clone(), self.table.clone())
     }
+}
+
+/// How many words [Typist::remove_words] found and what [Typist::undo_removal] takes; no [undo] where none went.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Removed {
+    pub count: usize,
+    pub undo: Option<String>,
 }
 
 /// Which of the lists of what the user set on a word (`LearningOp.Listed`).
@@ -1739,7 +1788,7 @@ pub enum WordPut {
 
 /// Whether [pinyin] reads [text], a syllable a character (`WordLists.entry`), for a page to say so before asking.
 pub fn word_reads(text: &str, pinyin: &str) -> bool {
-    youmo_engine::user::word_lists::entry(text, pinyin).is_some()
+    word_lists::entry(text, pinyin).is_some()
 }
 
 // a table's AutoSelect without its TopOnNext is from before there was one (HarmonyOS, iOS, a backup): 顶字 as

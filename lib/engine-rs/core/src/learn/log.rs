@@ -845,7 +845,7 @@ impl LearnLog {
         self.writer.as_ref().is_none_or(|w| w.settle(timeout))
     }
 
-    fn settled(&self) -> io::Result<()> {
+    pub(crate) fn settled(&self) -> io::Result<()> {
         if self.settle(SETTLE) { Ok(()) } else { Err(unanswered()) }
     }
 

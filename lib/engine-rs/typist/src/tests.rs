@@ -36,6 +36,7 @@ mod addresses;
 mod flipped_habits;
 mod old_order;
 mod saving;
+mod word_pages;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
 // not zero: a child process another test starts holds a copy of every lock until it execs
@@ -1166,8 +1167,8 @@ fn a_word_added_by_hand_reads_its_own_pinyin_is_typed_and_deleted() {
     assert!(typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 0, "only of the kind named");
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 0, "only of the kind named");
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(texts_of(&t, WordKind::Added).is_empty());
     assert!(!typed(&mut t, "women").candidates.iter().any(|c| c == "亭乩"));
 }
@@ -1197,7 +1198,7 @@ fn words_put_and_removed_are_kept_across_opens_of_the_user_directory() {
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert_eq!(texts_of(&t, WordKind::Added), vec![("亭乩".to_string(), "wo men".to_string())]);
     let rows = t.user_words(WordKind::Added).unwrap();
-    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Added, &rows).unwrap().count, 1);
     assert!(t.close(5000).unwrap());
     let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
     assert!(texts_of(&t, WordKind::Added).is_empty());
@@ -1215,7 +1216,7 @@ fn a_blocked_word_is_not_offered_until_shown_again() {
     assert!(!typed(&mut t, "ni").candidates.contains(&first));
     t.reset().unwrap();
     let rows = t.user_words(WordKind::Blocked).unwrap();
-    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Blocked, &rows).unwrap().count, 1);
     assert_eq!(typed(&mut t, "ni").candidates[0], first);
 }
 
@@ -1230,7 +1231,7 @@ fn a_learned_word_is_listed_with_its_uses_and_removed() {
     assert!(rows[0].count > 0.0);
     assert_eq!(WordKind::named("learned"), Some(WordKind::Learned));
     assert_eq!(WordKind::named("Learned"), None);
-    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap(), 1);
+    assert_eq!(t.remove_words(WordKind::Learned, &rows).unwrap().count, 1);
     assert!(t.user_words(WordKind::Learned).unwrap().is_empty());
 }
 

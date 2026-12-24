@@ -189,6 +189,26 @@ impl Keyboard {
         Arc::new(Keyboard { typist: Mutex::new(typist), store, keeps, phrases: Mutex::default() })
     }
 
+    // [assets]: Opener::open's
+    fn over(
+        data: &str,
+        assets: Option<&str>,
+        user_dir: Option<&str>,
+        offset_ms: i32,
+        lock_wait_ms: u32,
+    ) -> Result<Arc<Keyboard>, TypingError> {
+        let wait = Duration::from_millis(u64::from(lock_wait_ms));
+        let lent = assets.map(|d| lent(Path::new(d))).unwrap_or_default();
+        let source = youmo_pack::DataSource::open(Path::new(data))
+            .and_then(|pack| lent.into_iter().try_fold(pack, |s, (n, f, o, l)| s.lend(&n, f, o, l)))
+            .map_err(|e| failed(format!("{data}: {e}")))?;
+        let typist = Typist::over(source, user_dir.map(Path::new), offset_ms, wait).map_err(|e| match e {
+            OpenError::Busy => TypingError::Busy,
+            OpenError::Failed(m) => failed(m),
+        })?;
+        Ok(Keyboard::of(typist))
+    }
+
     fn typist(&self) -> MutexGuard<'_, Typist> {
         self.typist.lock().unwrap_or_else(|p| p.into_inner())
     }
@@ -206,14 +226,7 @@ impl Keyboard {
         offset_ms: i32,
         lock_wait_ms: u32,
     ) -> Result<Arc<Self>, TypingError> {
-        let wait = Duration::from_millis(u64::from(lock_wait_ms));
-        let typist = Typist::open(Path::new(&data), user_dir.as_deref().map(Path::new), offset_ms, wait).map_err(
-            |e| match e {
-                OpenError::Busy => TypingError::Busy,
-                OpenError::Failed(m) => failed(m),
-            },
-        )?;
-        Ok(Keyboard::of(typist))
+        Keyboard::over(&data, None, user_dir.as_deref(), offset_ms, lock_wait_ms)
     }
 
     /// Whether what it learns is kept: false when it learns in memory alone (the store busy, not to be had).

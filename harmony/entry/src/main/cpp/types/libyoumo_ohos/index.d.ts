@@ -842,8 +842,12 @@ export class Engine {
   pinyinOf(text: string): string | null;
   /** 添加词, or with block 屏蔽一个词; pinyin blank reads the word's own. */
   putWord(text: string, pinyin: string, block: boolean): WordPutting;
-  /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. How many were there. */
-  removeWords(kind: string, words: UserWord[]): number;
+  /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. */
+  removeWords(kind: string, words: UserWord[]): WordsRemoved;
+  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared) or 'failed'. */
+  undoRemoval(undo: string): string;
+  /** 编辑: word, listed of kind, made the added word text pinyin; the old one as it was unless 'put'. */
+  editWord(kind: string, word: UserWord, text: string, pinyin: string): WordPutting;
   /** What the user set on words, of list ('pins', 'no_predict', 'demoted', 'table_blocks'), as Android lists it. */
   listItems(list: string): LearnedItem[];
   /** Takes items as listed off list. How many were there. */
@@ -1026,6 +1030,40 @@ export interface WordPutting {
   outcome: string;
   pinyin?: string;
 }
+
+/** How many words Engine.removeWords found; no undo where the disk refused it, nothing deleted. */
+export interface WordsRemoved {
+  count: number;
+  undo?: string;
+}
+
+export interface WordListing {
+  places: number[];
+  said: string;
+}
+
+/** A word page's words of one kind, each told apart by its place. */
+export class WordRows {
+  /** When the keyboard listed them, 0 for never. */
+  at(): number;
+  listed(query: string, recentFirst: boolean, unusedOnly: boolean): WordListing;
+  row(place: number): UserWord | null;
+  /** Its lines; held: RareChars.heldIn of its text. */
+  detail(place: number, held: string[]): string;
+  editable(place: number): boolean;
+  picked(places: number[]): UserWord[];
+  /** Where the words at places of before are here. */
+  followed(before: WordRows, places: number[]): number[];
+  /** Finds the words the tables among ims cannot type, for detail, off the calling thread; the pack as Opener.within
+   *  takes it, options as Engine.setOptions. Every fd is the caller's to close once this returns. */
+  findCutShort(fd: number, offset: number, length: number, lent: LentFile[], ims: string[], options: string[][], rareChars: string): Promise<void>;
+}
+
+/** The words of kind in the lists the keyboard wrote, the app's ops past done as if done; off the calling thread. */
+export function openWordRows(lists: string, ops: string, done: number, kind: string): Promise<WordRows>;
+
+/** What the word form says of the characters held; '' for none. */
+export function heldSaid(held: string[]): string;
 
 /** Whether pinyin reads text, a syllable a character. */
 export function wordReads(text: string, pinyin: string): boolean;
@@ -1633,6 +1671,8 @@ export class RareChars {
   held(i: number): boolean;
   /** The characters of text held, each once. */
   heldIn(text: string): string[];
+  /** 放行 on a word page: chars let through. */
+  allow(chars: string[]): void;
   /** Not a step undo takes back. */
   setOn(on: boolean): void;
   set(cells: number[], held: boolean): void;

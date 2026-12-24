@@ -3,7 +3,7 @@ import XCTest
 /// What the word pages must not lose or say wrongly: changes left by a jump, a store that does not open, the habits off.
 extension TypingUITests {
     /// The App Group's directory, the one with the pack in: a simulator's test runner reads the same disk.
-    private func group() throws -> URL {
+    func group() throws -> URL {
         let all = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("../../../Shared/AppGroup").standardizedFileURL
         let dirs = try FileManager.default.contentsOfDirectory(at: all, includingPropertiesForKeys: nil)
         return try XCTUnwrap(dirs.first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("text.youmopack").path) })
@@ -92,6 +92,7 @@ extension TypingUITests {
         open("addedWords")
         app.buttons["addWord"].tap()
         fill("wordText", "莫猴键")
+        pinyinFilled()
         done()
         back()
         back()

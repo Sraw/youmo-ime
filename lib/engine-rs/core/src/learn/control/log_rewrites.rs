@@ -5,12 +5,13 @@
 //! [LearnLog::rewrite](crate::learn::LearnLog::rewrite).
 
 use crate::learn::DayCounts;
-use crate::learn::log::replay;
+use crate::learn::log::{replay, write_snapshot};
 use crate::learn::record::{EnCommit, LearnRecord, en_word};
-use crate::learn::records::{FORMAT, Reader, encode};
-use crate::learn::state::LearnState;
+use crate::learn::records::{FORMAT, Reader, SnapshotWriter, encode};
+use crate::learn::state::{Gone, LearnState};
 use crate::store::{EMPTIED, RecordFormat};
-use std::collections::HashSet;
+use crate::text::Text;
+use std::collections::{HashMap, HashSet};
 
 /// A restore's day offsets, a record type this build keeps unread (`BackupMerge.ORIGIN`).
 pub const ORIGIN: i8 = 73;
@@ -132,6 +133,69 @@ pub fn drop_last(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> bool 
         to.extend_from_slice(&log[start..end]);
     }
     true
+}
+
+/// [log] without the last run of [records] after its snapshot, whatever was written since: replayed, what they changed
+/// is as if they never were. False, nothing written, where they are not there (folded into the snapshot, or cleared).
+pub fn without_run(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> bool {
+    let spans = spans(log);
+    let mut reader = Reader::new();
+    let read: Vec<Option<LearnRecord>> = spans.iter().map(|&s| decode(log, s, &mut reader)).collect();
+    let tail = read.iter().position(|r| matches!(r, Some(LearnRecord::Cut))).map_or(0, |i| i + 1);
+    let there = |w: &[Option<LearnRecord>]| w.iter().map(Option::as_ref).eq(records.iter().map(Some));
+    let Some(from) = (!records.is_empty()).then(|| read[tail..].windows(records.len()).rposition(there)).flatten()
+    else {
+        return false;
+    };
+    let gone = tail + from..tail + from + records.len();
+    to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
+    for (_, &(start, end)) in spans.iter().enumerate().filter(|(i, _)| !gone.contains(i)) {
+        to.extend_from_slice(&log[start..end]);
+    }
+    true
+}
+
+/// [log] with those of [words] its snapshot has deleted there again as [rows] have them ([LearnState::remember]), what
+/// was written since as it is. False, nothing written, where it has none of them deleted.
+pub fn with_rows(log: &[u8], words: &HashSet<Text>, rows: &[LearnRecord], to: &mut Vec<u8>) -> bool {
+    let spans = spans(log);
+    let (mut reader, mut state) = (Reader::new(), LearnState::new());
+    let tail = spans.iter().find_map(|&span| {
+        let r = decode(log, span, &mut reader)?;
+        state.replay(&r);
+        matches!(r, LearnRecord::Cut).then_some(span.1)
+    });
+    let Some(tail) = tail else { return false };
+    let deleted: HashSet<Text> = words.iter().filter(|t| state.buried.contains(*t)).cloned().collect();
+    if deleted.is_empty() {
+        return false;
+    }
+    state.remember(&Gone::new(deleted), rows);
+    to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
+    write_snapshot(&state, state.cut, &mut |b| to.extend(b), reader.kinds(), &|_| true);
+    to.extend_from_slice(&log[tail..spans.last().map_or(tail, |s| s.1)]);
+    true
+}
+
+/// [records] as a log of their own, and back; None for one that does not read to its end.
+pub fn packed(records: &[LearnRecord]) -> Vec<u8> {
+    let mut out = FORMAT.header();
+    let (mut write, kinds) = (|b: Vec<u8>| out.extend(b), HashMap::new());
+    let mut writer = SnapshotWriter::new(&mut write, &kinds);
+    records.iter().for_each(|r| writer.write(r));
+    out
+}
+
+pub fn unpacked(bytes: &[u8]) -> Option<Vec<LearnRecord>> {
+    if !bytes.starts_with(&FORMAT.header()) {
+        return None;
+    }
+    let spans = spans(bytes);
+    if spans.last().map_or(RecordFormat::HEADER_SIZE, |s| s.1) != bytes.len() {
+        return None;
+    }
+    let mut reader = Reader::new();
+    Some(spans.into_iter().filter_map(|s| decode(bytes, s, &mut reader)).collect())
 }
 
 /// 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins, predictions

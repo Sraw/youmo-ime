@@ -43,6 +43,8 @@ export class DoneNotes {
   clear: string = '';
   clearedAt: number = 0;
   words: number = 0;
+  // Settings.wordsUndo: in the one write with the mark of its removal
+  undo: string = '';
 
   constructor(files: DataFiles) {
     this.files = files;
@@ -66,6 +68,7 @@ export class DoneNotes {
       this.clear = typeof read['clear'] === 'string' ? read['clear'] as string : '';
       this.clearedAt = typeof read['clearedAt'] === 'number' ? read['clearedAt'] as number : 0;
       this.words = typeof read['words'] === 'number' ? read['words'] as number : 0;
+      this.undo = typeof read['undo'] === 'string' ? read['undo'] as string : '';
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'requests done: %{public}s', (e as Error).message);
     }
@@ -79,9 +82,13 @@ export class DoneNotes {
     if (!this.loaded || (clear === this.clear && words === this.words)) {
       return;
     }
+    // kept for this run where it is not written
+    this.undo = s.wordsUndo;
     try {
       const clearedAt = Math.max(s.clearedAt, this.clearedAt);
-      const done: Record<string, string | number> = { 'clear': clear, 'clearedAt': clearedAt, 'words': words };
+      const done: Record<string, string | number> = {
+        'clear': clear, 'clearedAt': clearedAt, 'words': words, 'undo': this.undo
+      };
       this.files.write(DONE_FILE, JSON.stringify(done));
       this.clear = clear;
       this.clearedAt = clearedAt;
@@ -198,6 +205,7 @@ export class Settler {
       return;
     }
     mail.notes.load();
+    s.wordsUndo = mail.notes.undo;
     if (mail.notes.clear.length > 0 && clearToDo(s) === mail.notes.clear) {
       s.clearDone = mail.notes.clear;
       mail.store.put(CLEAR_DONE, s.clearDone).catch(failed('cleared'));
@@ -303,12 +311,12 @@ export class Settler {
       return put(key, value);
     };
     tried('words', () => {
-      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting).catch(failed('words')).then(() => {
+      const noted = () => mail.notes.save(s);
+      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting, noted).catch(failed('words')).then(() => {
         if (unsaved && this.host.live()) {
           this.hasOnDiskAlone(mail);
         }
       });
     });
-    mail.notes.save(s);
   }
 }

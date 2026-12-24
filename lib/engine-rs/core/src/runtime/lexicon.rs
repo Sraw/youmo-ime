@@ -456,15 +456,27 @@ impl<'d> Lexicon<'d> {
         }
     }
 
-    /// `unAdd`: off the added words as a long press deletes it, out of the model at once.
-    pub fn un_add(&mut self, text: &[u16]) {
-        let entries: Vec<Entry> = self.lists.added_words().into_iter().filter(|e| e.text == text).collect();
+    /// `unAdd`: off the added words as a long press deletes it, out of the model at once; but [spared], which the
+    /// record's forget of its text took out of the model.
+    pub fn un_add(&mut self, text: &[u16], spared: &[Entry]) {
+        let (stays, entries): (Vec<Entry>, Vec<Entry>) =
+            self.added_of(text).into_iter().partition(|e| spared.contains(e));
+        self.un_add_all(&entries);
+        if let Some(side) = self.main.borrow_mut().as_mut() {
+            for e in &stays {
+                side.model.list_by_hand(e);
+            }
+        }
+    }
+
+    /// Off the added words and out of the model, nothing forgotten.
+    pub fn un_add_all(&mut self, entries: &[Entry]) {
         if entries.is_empty() {
             return;
         }
-        self.lists.remove_all(&entries);
+        self.lists.remove_all(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
-            for e in &entries {
+            for e in entries {
                 side.model.unlist(e);
             }
         }
@@ -487,14 +499,15 @@ impl<'d> Lexicon<'d> {
         all.filter(|(_, e)| entries.contains(e) || texts.contains(&e.text)).collect()
     }
 
-    /// `reAdd`: back where they were, sessions kept.
-    pub fn re_add(&mut self, entries: &[(usize, Entry)]) {
+    /// `reAdd`: back where they were, sessions kept; those that were not there.
+    pub fn re_add(&mut self, entries: &[(usize, Entry)]) -> Vec<Entry> {
         let back = self.lists.put_back(entries);
         if let Some(side) = self.main.borrow_mut().as_mut() {
             for e in &back {
                 side.model.list_by_hand(e);
             }
         }
+        back
     }
 
     /// `userWords`: added, then learned (the model's own words, most used first), then blocked.

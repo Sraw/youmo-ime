@@ -275,7 +275,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         Box::new(move || f(&strip)) as Box<dyn Fn()>
     };
     let pet = pet();
-    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false, None).unwrap();
     let shown = shown::calls(user, &keyboard, &pet);
     let with_pet = move |f: fn(&KeyboardPet)| {
         let pet = pet.clone();

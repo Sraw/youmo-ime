@@ -13,7 +13,8 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use youmo_engine::data::Bytes;
 use youmo_engine::learn::clock::LearnClock;
-use youmo_engine::learn::control::log_rewrites;
+use youmo_engine::learn::control::learning_control::TakenBack;
+use youmo_engine::learn::control::{LearningControl, log_rewrites};
 use youmo_engine::learn::log::replay;
 use youmo_engine::learn::{Code, LearnLog, LogOptions, Row, Words};
 use youmo_engine::platform::{LogFile, LogOutput, StdFile};
@@ -442,6 +443,58 @@ fn an_act_the_disk_does_not_answer_for_is_not_done() {
     log.only_kept = true;
     log.delete(&u16s("词3"));
     assert!(!replay(&b.bytes()).mine.contains_key(&u16s("词3")), "written as it is answered");
+}
+
+// @Uat("WD-126")
+#[test]
+fn a_removal_the_disk_is_slow_to_answer_for_is_taken_out_or_said_not_to_be() {
+    for refused in [false, true] {
+        let b = Bench::new(if refused { "take-out-refused" } else { "take-out" });
+        let mut log = b.open();
+        type_on(&mut log, 0..5);
+        b.settled();
+        b.disk.hang();
+        // typed right before the removal, and waiting with it
+        type_on(&mut log, 5..9);
+        let gone = u16s("词3");
+        let log = Arc::new(Mutex::new(log));
+        let l = log.clone();
+        let mut control = LearningControl::new(move || l.clone(), Arc::new(Noon(b.day.clone())));
+        control.attach(&mut log.lock().unwrap());
+        let rows = control.rows_of([gone.clone()].into());
+        let answering = |refused| {
+            let disk = b.disk.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(100));
+                disk.refuses.store(refused, SeqCst);
+                disk.answer();
+            })
+        };
+        let answers = answering(false);
+        let token = control.undoable(|| {}, || log.lock().unwrap().delete(&gone));
+        let records = control.written(token).unwrap();
+        assert!(!records.is_empty() && !log.lock().unwrap().state().mine.contains_key(&gone));
+        answers.join().unwrap();
+        // and what is typed before the undo waits too
+        b.disk.hang();
+        type_on(&mut log.lock().unwrap(), 9..11);
+        let answers = answering(refused);
+        let taken = control.take_out(&records, &rows);
+        answers.join().unwrap();
+        b.settled();
+        if refused {
+            // what was typed since is not on the disk: a rewrite would lose it
+            assert_eq!(taken, TakenBack::Failed);
+            assert!(log.lock().unwrap().state().word_uses.contains_key(&u16s("词10")));
+        } else {
+            assert_eq!(taken, TakenBack::Done);
+            for s in [&replay(&b.bytes()), log.lock().unwrap().state()] {
+                assert!(s.mine.contains_key(&gone) && !s.buried.contains(&gone));
+                assert!(s.word_uses.contains_key(&u16s("词5")) && s.mine.contains_key(&u16s("词8")));
+                assert!(s.word_uses.contains_key(&u16s("词10")));
+            }
+        }
+    }
 }
 
 #[test]

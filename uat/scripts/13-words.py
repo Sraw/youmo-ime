@@ -2,6 +2,7 @@
 前提/操作/预期. Files for the import cases are pushed from uat/fixtures to 下载 and picked in the
 system file picker."""
 import hashlib
+import json
 import os
 import re
 import statistics
@@ -1137,12 +1138,9 @@ def wd120(d):
     d.shot("full", "用户词库：手动添加的两个词")
     at = next((i for i, t in enumerate(rows) if "澜境花园" in t), None)
     check(at is not None, f"列表里没有「澜境花园」：{rows}")
-    label = d._node(f"word-remove-{at}")["text"]
-    before = set(uat._layout_all(d.hdc.layout(), label))
-    d._tap_node(f"word-remove-{at}")
-    asked = [b for b in uat._layout_all(d.hdc.layout(), label) if b not in before]
-    check(asked, "点删除没问一声")
-    d._click(*uat._middle(asked[-1]))
+    d._tap_node(f"word-{at}")
+    time.sleep(1)
+    hm_text(d, "删除")
     d.back_to_field()
     gone = hm_first(d, "lanjinghuayuan", 8)
     d.app_page("words-added")
@@ -1154,6 +1152,187 @@ def wd120(d):
     check(not any("澜境花园" in t for t in left), f"删后列表 {left}")
     check("澜境花园" not in gone, f"删后候选 {gone}")
     return f"加两个词，整句 {line[0]}；{status}；删掉后候选 {gone[:2]}"
+
+
+@case("WD-128", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的用户词库页",
+      covers="WD-21 WD-30 WD-127")
+def wd128(d):
+    def added(word, pinyin):
+        d._tap_node("words-add")
+        d.fill("word-text", word)
+        d.fill("word-pinyin", pinyin)
+        d._tap_node("word-ok")
+        time.sleep(1)
+
+    def listed():
+        time.sleep(1)
+        return hm_rows(d, "word-")
+    d.app_page("words-added")
+    added("澜境花园", "lan jing hua yuan")
+    added("鲸喵屿", "jing miao yu")
+    d.back_to_field()
+    d.app_page("words-added")
+    before = listed()
+    d.shot("full", "手动添加的两个词")
+    d._tap_node("words-arrange")
+    time.sleep(1)
+    d.shot("full", "右上角的排序和筛选")
+    hm_text(d, "最近学到的在前")
+    recent = listed()
+    d.hold_node("word-0")
+    time.sleep(1)
+    d._tap_node("words-all")
+    time.sleep(1)
+    d.shot("full", "多选：标题写着已选 2 个")
+    chosen = uat._layout_text(d.hdc.layout(), "已选 2 个")
+    d._tap_node("words-remove")
+    time.sleep(1)
+    asked = uat._layout_text(d.hdc.layout(), "删除这 2 个词？")
+    before_ask = d.hdc.layout()
+    d._click(*uat._middle(uat._layout_all(before_ask, "删除")[-1]))
+    time.sleep(1)
+    d.shot("full", "删掉后底下的撤销")
+    gone = hm_rows(d, "word-")
+    said = (d._node("words-gone") or {}).get("text", "")
+    d._tap_node("words-undo")
+    back = listed()
+    d.back_to_field()
+    first = hm_first(d, "lanjinghuayuan")
+    d.app_page("words-added")
+    at = listed().index("鲸喵屿")
+    d._tap_node(f"word-{at}")
+    time.sleep(1)
+    hm_text(d, "编辑")
+    d.fill("word-text", "鲸喵湾", over=True)
+    d.fill("word-pinyin", "jing miao wan", over=True)
+    d._tap_node("word-ok")
+    d.back_to_field()
+    edited, old = hm_first(d, "jingmiaowan"), hm_first(d, "jingmiaoyu", 8)
+    check(sorted(before) == sorted(["澜境花园", "鲸喵屿"]), f"加后列表 {before}")
+    check(recent == ["鲸喵屿", "澜境花园"], f"最近学到的在前 {recent}")
+    check(chosen and asked, f"标题 {chosen}，确认框 {asked}")
+    check(not gone and said == "已删掉 2 个", f"删后列表 {gone}，「{said}」")
+    check(sorted(back) == sorted(before), f"撤销后列表 {back}")
+    check(first == ["澜境花园"], f"撤销后的首选 {first}")
+    check(edited == ["鲸喵湾"] and "鲸喵屿" not in old, f"改后 {edited}，旧的 {old}")
+    return f"多选两个，{said}，撤销后 {back}；改成 {edited[0]}"
+
+
+@case("WD-124", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的用户词库页")
+def wd124(d):
+    def word(text, pinyin, idle, order):
+        day = int(time.time() // 86400) - max(idle, 0)
+        return {"text": text, "pinyin": pinyin, "count": 2, "lastUsed": -2 ** 31 if idle < 0 else day,
+                "idle": -2 ** 31 if idle < 0 else idle, "order": order, "table": ""}
+    d.settings(words=json.dumps({"at": int(time.time() * 1000), "added": [], "blocked": [], "learned": [
+        word("汪小明", "wang xiao ming", 61, 1), word("鲸喵屿", "jing miao yu", 0, 2), word("澜境花园", "lan jing hua yuan", -1, 0)]}))
+    d.app_page("words-learned")
+    time.sleep(1)
+    every = hm_rows(d, "word-")
+    d._tap_node("words-arrange")
+    time.sleep(1)
+    hm_text(d, "只看很久没用的")
+    time.sleep(1)
+    unused = hm_rows(d, "word-")
+    d.hold_node("word-0")
+    time.sleep(1)
+    d._tap_node("words-all")
+    time.sleep(1)
+    d.shot("full", "只看很久没用的，全选后标题写已选 1 个")
+    chosen = uat._layout_text(d.hdc.layout(), "已选 1 个")
+    check(sorted(every) == sorted(["汪小明", "鲸喵屿", "澜境花园"]), f"全部 {every}")
+    check(unused == ["汪小明"] and chosen, f"很久没用的 {unused}，标题 {chosen}")
+    return f"{len(every)} 个里很久没用的 {unused}"
+
+
+@case("WD-125", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的用户词库页")
+def wd125(d):
+    d._set_methods(["engine-pinyin", "keyboard-us", "engine-erbi"])
+    d.settings(rare_chars="# youmo-rare-chars 1\non\t1\ngroups\t\nallow\t\nblock\t龘\n")
+    d.app_page("words-added")
+    for word, pinyin in (("龘龘", "da da"), ("八国联军", "ba guo lian jun")):
+        d._tap_node("words-add")
+        d.fill("word-text", word)
+        d.fill("word-pinyin", pinyin)
+        d._tap_node("word-ok")
+        time.sleep(1)
+    d.back_to_field()
+    held = hm_first(d, "dada", 20)
+    d.app_page("words-added")
+    # the tables are read for what stands in the way
+    time.sleep(4)
+    d.shot("full", "两个词打不出的原因")
+
+    def said():
+        return " ".join(t for t in _all_texts(d, "words-list") if t)
+    before = said()
+    d._tap_node(f"word-{hm_rows(d, 'word-').index('龘龘')}")
+    time.sleep(1)
+    d.shot("full", "点「龘龘」：放行 龘")
+    hm_text(d, "放行 龘")
+    time.sleep(2)
+    d.shot("full", "放行之后")
+    after = said()
+    d.back_to_field()
+    let = hm_first(d, "dada", 20)
+    check("含屏蔽的字：龘" in before and "龘龘" not in held, f"放行前「{before}」，dada {held}")
+    check(re.search("打不出，前面几码就上屏了 *工", before), f"二笔打不出的「{before}」")
+    check("含屏蔽的字" not in after and "龘龘" in let, f"放行后「{after}」，dada {let}")
+    return f"放行后 dada 有「龘龘」"
+
+
+@case("WD-126", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的用户词库页")
+def wd126(d):
+    d.app_page("words-added")
+    for word, pinyin in (("澜境花园", "lan jing hua yuan"), ("鲸喵屿", "jing miao yu")):
+        d._tap_node("words-add")
+        d.fill("word-text", word)
+        d.fill("word-pinyin", pinyin)
+        d._tap_node("word-ok")
+        time.sleep(1)
+    d.back_to_field()
+    for _ in range(2):
+        d.type("lanjinghuayuan")
+        d.pick("澜境花园")
+    d.clear()
+    d.app_page("words-added")
+    time.sleep(1)
+
+    def listed():
+        rows = uat._layout_nodes(d.hdc.layout(), "word-")
+        return [a.get("text", "") for k, a in sorted(rows.items())]
+    before = listed()
+    at = hm_rows(d, "word-").index("澜境花园")
+    search = uat._middle(d._node("words-search")["bounds"])
+
+    def delete():
+        d._tap_node(f"word-{at}")
+        time.sleep(1)
+        hm_text(d, "删除")
+        time.sleep(0.5)
+    # 撤销 goes in seconds, a layout's read is as long: where it is comes from a removal taken back at once
+    delete()
+    undo = uat._middle(d._node("words-undo")["bounds"])
+    d._click(*undo)
+    time.sleep(1)
+    delete()
+    # the search field brings the keyboard up, which does the removal: from then on only what it kept undoes it
+    d._click(*search)
+    time.sleep(1.5)
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(0.5)
+    d._click(*undo)
+    time.sleep(1)
+    queued = (d._node("words-status") or {}).get("text", "")
+    d.back_to_field()
+    back = hm_first(d, "lanjinghuayuan")
+    d.app_page("words-added")
+    time.sleep(1)
+    after = listed()
+    check("1 项改动" in queued, f"撤销还没排上，或删除没先做完：「{queued}」")
+    check(back == ["澜境花园"], f"撤销后的首选 {back}")
+    check(after == before, f"撤销后 {after}，删之前 {before}")
+    return f"键盘删完又放回来：{after}"
 
 
 @case("WD-121", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的自定义短语页",

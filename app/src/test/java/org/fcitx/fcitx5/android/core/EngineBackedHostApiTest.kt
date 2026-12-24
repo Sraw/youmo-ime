@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.core
 
 import kotlinx.coroutines.test.runTest
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.EngineTestData
@@ -16,7 +17,10 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 
@@ -24,8 +28,12 @@ class EngineBackedHostApiTest {
 
     private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
-    private fun engines() = TestRustDoors.engines(
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private fun engines(user: File? = null) = TestRustDoors.engines(
         Blobs { path -> if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path) },
+        user,
     )
 
     @Test
@@ -56,5 +64,23 @@ class EngineBackedHostApiTest {
         val api = EngineBackedHostApi(engines())
         assertEquals(LearningResult.Done(), api.learning(LearningOp.UseHabits(false)))
         assertFalse(api.engines.useHabits)
+    }
+
+    @Test
+    @Uat("WD-126")
+    fun `words deleted come back as they were`() = runTest {
+        val api = EngineBackedHostApi(engines(folder.newFolder()))
+        fun type(letters: String) {
+            letters.forEach { api.engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, it.code) }
+            api.engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.PICK, 0)
+        }
+        listOf("你好" to "ni hao", "尼好" to "ni hao").forEach { (text, pinyin) -> assertTrue(api.addUserWord(text, pinyin)) }
+        type("nihao")
+        val before = api.userWords(UserWord.Kind.ADDED)
+        assertTrue("$before", before.any { it.lastUsed != UserWord.NEVER })
+        val done = api.learning(LearningOp.RemoveWords(before)) as LearningResult.Done
+        assertTrue(api.userWords(UserWord.Kind.ADDED).isEmpty())
+        assertEquals(LearningResult.Done(), api.learning(LearningOp.Undo(done.undo)))
+        assertEquals(before, api.userWords(UserWord.Kind.ADDED))
     }
 }

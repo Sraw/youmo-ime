@@ -335,6 +335,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打开 **词库与短语 → 用户词库**，看页顶和各页；在"自动学到的词"里点右上角菜单，勾 **最近学到的在前**。
 - **预期**：页顶有 **用我的输入习惯** 和 **自动备份** 两个开关；有手动添加的词、自动学到的词、屏蔽的词、不再联想的搭配、固定的词这几页（导入的词在 **词库与短语 → 导入的词**）；「汪小明」显示次数 2 和今天的日子（只到天，没有几点几分）；固定的字在"固定的词"里，「是」在"屏蔽的词"里；勾上 **最近学到的在前** 后，最近成为你的词的排在上面：「鲸喵屿」在最上，「汪小明」紧跟其下。
 - **JVM**：`WordsPagesUatTest.theUsersWordsListsCountsAndDays`（页顶两个开关、各页入口；次数 2 和只到天的日子；最近学到的在前；屏蔽的词）；设备上不跑。
+- **iOS、鸿蒙**：列表、排序和每行写的都由共用的 `word_rows.rs` 定（Rust `the_latest_learned_first_where_asked_a_word_of_unknown_order_last`、`a_row_says_its_uses_the_day_and_a_tables_code`）；菜单在右上角；鸿蒙页上看 WD-128，iPhone 照操作手工看。
 
 ### WD-22 [P1] [共用] 固定的词一步取消
 <!-- learning: U-80 U-83 -->
@@ -364,6 +365,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：打开 **用户词库 → 手动添加的词**，记下词数；搜 `lan`；再搜「幽」；清空搜索框，长按「澜境花园」再点「幽默」选中两个，点删除，读确认框，确认；马上点底部提示里的 **撤销**；回测试页点 l a n j i n g h u a y u a n。
 - **预期**：搜 lan 只剩「澜境花园」；搜「幽」只剩「幽默」；确认框写着要删 2 个；删后列表空了（词数 0），底部提示"已删掉 2 个 · 撤销"；撤销后两个词都回来，词数和删之前一样；lanjinghuayuan 第一个是「澜境花园」。
 - **JVM**：`WordsPagesUatTest.searchDeleteSeveralAndTakeThemBack`（搜 lan、搜幽、长按多选、确认框写 2 个、删后列表空、提示带撤销、撤销后回来。lanjinghuayuan 打出它是引擎的事）；设备上不跑。
+- **iOS**：右上角 **选择** 再点几个，**删除** 在底部：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited。
+- **鸿蒙**：长按多选，删除和 **全选** 在右上角，底下一条「已删掉 2 个 · 撤销」；页上看 WD-128。删除和撤销在键盘下次打开时才写进学习记录，两样都还没做就互相抵消（Words.test.ets `aRemovalNotYetDoneIsTakenBackWithNothingAskedOfTheEngine`）。
 
 ### WD-33 [P2] [共用] 前面的词组文字已在前面时，后面的词组位置不前移
 - **前提**：B0-设置，在 **自定义短语** 里加 `nihao` → 你好（位置 2）和 `nihao` → 您好呀（位置 3）。
@@ -659,7 +662,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-120 [P0] 鸿蒙：手动添加的词立刻能打、整句照用，删掉就没了
 - **前提**：鸿蒙，B0。
 - **操作**：**设置 → 词库与短语 → 手动添加的词**，点 **＋** 加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu）；回试用框打 lanjinghuayuan、jingmiaoyu、wozhuzaijingmiaoyu，每次看首选；回那一页删掉「澜境花园」，再打 lanjinghuayuan。
-- **预期**：两个词和整句「我住在鲸喵屿」都是首选，页上列着两个词、写着数；删掉后列表和候选里都没有「澜境花园」。鸿蒙的这一页没有编辑（WD-03 的那一半），删掉重加。
+- **预期**：两个词和整句「我住在鲸喵屿」都是首选，页上列着两个词、写着数；删掉后列表和候选里都没有「澜境花园」。
 
 ### WD-121 [P0] 鸿蒙：自定义短语添加、不被学习挪动、编辑、删除
 - **前提**：鸿蒙，B0。
@@ -675,3 +678,40 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：鸿蒙，B0，**生僻字屏蔽** 关着。
 - **操作**：打 din 看候选；打开 **屏蔽生僻字**，返回看 **词库与短语** 上那一行；打 din、da；关掉，返回再看，打 din。
 - **预期**：关着时 din 里有 U+20000 以上的字；打开后一个都没有，da 里「大」「打」照常，那一行写「已屏蔽 N 个字」；关掉后那些字回来，那一行写「关」。
+
+### WD-124 [P2] 用户词库：只看很久没用的
+- **前提**：「汪小明」是你的词，61 个打字的日子没用过；「鲸喵屿」今天用过；另有一个恢复来的、不知道哪天用过的词。
+- **操作**：**自动学到的词** 右上角菜单里勾 **只看很久没用的**；多选里点 **全选**；去掉「汪小明」后再看。
+- **预期**：只剩「汪小明」，全选也只选中它，不知道哪天用过的不列；一个也没有时写「没有很久没用的 · 共 N 个」。
+- **JVM**：Rust `long_unused_is_sixty_typing_days_and_never_a_word_of_unknown_use`（鸿蒙、iPhone 的列表由它定）；安卓 `WordsPagesUatTest.theLongUnusedAloneAreListedAndPicked`。
+- **鸿蒙**：脚本 WD-124，三个词由脚本写进键盘列的词。
+- **iOS**：`ios/tools/sim-test.sh` 的 testTheLongUnusedAloneAreShown。
+
+### WD-125 [P1] 用户词库：打不出的词写着为什么，被屏蔽的字能就地放行
+- **前提**：开着五笔；**生僻字屏蔽** 屏蔽着「龘」；手动添加的词里有「龘龘」，和一个编码前几码就自动上屏了别的字的词。
+- **操作**：打开 **手动添加的词** 看这两行；点「龘龘」，点 **放行 龘**；再看这一行。
+- **预期**：「龘龘」写着「含屏蔽的字：龘」，放行后没了，打 dada 有它；另一个写着「哪个编码：打不出，前面几码就上屏了 哪个字」。
+- **JVM**：Rust `a_row_says_why_its_word_cannot_be_typed`；安卓 `RareCharsPageUatTest.aUserWordWithACharacterHeldIsMarkedAndLetThrough`、`TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`。
+- **鸿蒙**：脚本 WD-125（二笔）。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAWordHeldBackIsLetThroughOnItsRow。
+
+### WD-126 [P0] 删掉的词撤销后和删之前一样，中间键盘学的也留着
+- **前提**：「汪小明」是你的词，打过几次；手动加过「澜境花园」。
+- **操作**：在 **用户词库** 里删掉「汪小明」；到别的 App 里打几个别的词，让其中一个成为你的词；马上回来点 **撤销**。另一次：删掉后不撤销，把「汪小明」再打两遍。
+- **预期**：撤销后「汪小明」的次数、日子、排在第几个都和删之前一样，中间学到的词还在；不撤销的，再打也学不回来。**清空学到的** 之后才撤销的，说「已经撤销不了了」。存不下（空间满）时说「没撤销成」，**撤销** 还在，腾出空间再点就回来。
+- **JVM**：Rust `a_removal_is_undone_whole_by_a_later_engine_and_what_was_learned_since_stays`、`a_word_typed_again_since_its_removal_comes_back_as_it_was`、`words_removed_go_back_to_their_places_and_blocks`、`a_removal_the_record_has_folded_in_is_undone_all_the_same`、`a_word_with_a_tab_or_a_lines_end_in_it_is_put_back_with_the_rest`、`a_removal_cleared_since_or_unread_is_not_undone`（iPhone 和鸿蒙的撤销）；安卓 `EngineBackedHostApiTest`（安卓删掉后又学了别的，就说「已经撤销不了了」，和 0.8.0 一样）。
+- **鸿蒙**：信箱那一段，Words.test.ets `aRemovalDoneIsUndoneByWhatTheListsKeptOfItOnceAndForAnHour`（一小时算到点撤销那一刻，键盘晚几个小时才打开也撤得回）、`anUndoTheDiskRefusedIsOfferedAgainTillSomethingElseIsAsked`。
+- **鸿蒙脚本**：WD-126，点搜索框让键盘先做完删除再撤销。
+- **iOS**：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited（存不下时的撤销）。
+
+### WD-127 [P1] 用户词库：改一个词
+- **前提**：手动加过「幽默」（you mo）。
+- **操作**：点它，选 **编辑**，词改成「幽默的」、拼音改成 `you mo de`，确定；再编辑，拼音只留 `you`，确定。
+- **预期**：第一次改后列表里只有「幽默的」，youmode 打得出；第二次说「拼音和词对不上：每个字一个音节」，原来的词还在。
+- **JVM**：`WordsPagesUatTest.aWordAddedByHandListedCountedEditedDeleted`（安卓）、Rust `a_word_is_edited_to_another_reading_or_text_and_left_where_it_does_not_read`；存不下、改到一半被停掉，词都不丢：`an_edit_the_disk_refuses_leaves_the_word_as_it_was`、`a_word_edited_is_never_off_both_lists_whenever_it_is_killed`。
+- **iOS**：`ios/tools/sim-test.sh` 的 testWordsPickedDeletedTakenBackAndEdited。
+
+### WD-128 [P1] 鸿蒙：用户词库排序、多选删除、撤销、编辑
+- **前提**：鸿蒙，B0。
+- **操作**：在 **手动添加的词** 里先后加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu），回试用框打开一次键盘再回来；右上角菜单勾 **最近学到的在前**；长按一个词，点 **全选**、**删除**，确认；点底下的 **撤销**；回试用框打 lanjinghuayuan；点「鲸喵屿」选 **编辑**，改成「鲸喵湾」（jing miao wan），打 jingmiaowan、jingmiaoyu。
+- **预期**：勾上后「鲸喵屿」在前；多选时标题写「已选 2 个」，确认框问「删除这 2 个词？」；删后列表空了，底下写「已删掉 2 个」；撤销后两个都回来，「澜境花园」照样是首选；改后 jingmiaowan 首选「鲸喵湾」，jingmiaoyu 没有「鲸喵屿」。

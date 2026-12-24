@@ -164,6 +164,10 @@ mod voice_napi;
 pub mod voice_room;
 pub mod voice_watch;
 #[cfg(any(target_env = "ohos", test))]
+mod word_rows;
+#[cfg(target_env = "ohos")]
+mod word_rows_door;
+#[cfg(any(target_env = "ohos", test))]
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod zones_door;
 

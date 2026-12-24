@@ -12,7 +12,7 @@ import {
   EXPORT_ASKED, EXPORT_KEPT, Exported, exportFailed, exportRemakes, exportUnsaved, IMPORT_ASKED, ImportAsk, ImportCounts, Imports, importStatus
 } from '../main/ets/common/WordFiles';
 import {
-  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsMissed, opsOf, queued, WORD_OPS, WordPut, WordRow, WORDS_ASKED
+  ADDED, EnglishRow, ImportBatch, ItemRow, listsOf, opsMissed, opsOf, queued, WORD_OPS, WordOp, WordPut, WordsGone, WordRow, WORDS_ASKED
 } from '../main/ets/common/Words';
 import { Disk, Process } from './Settings.test';
 import { answerOf, askedAgain, askOf, AUTO_BACKUP, BACKUP_ASK, KeptList, KeptRestored, RESTORE } from '../main/ets/common/KeptBackups';
@@ -81,8 +81,15 @@ class Doors implements SettleDoors {
     return { outcome: 'put' };
   }
 
-  removeWords(kind: string, rows: WordRow[]): number {
-    return 0;
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
+    return { count: rows.length, undo: rows.map((r: WordRow) => r.text).join() };
+  }
+  undoRemoval(undo: string): string {
+    this.did.push(`undone ${undo}`);
+    return 'done';
+  }
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    return { outcome: 'invalid' };
   }
 
   // one learned word for each thing done, so a list tells when it was made
@@ -249,9 +256,15 @@ class Phone {
   }
 
   add(text: string): void {
+    this.ask({ id: 0, op: 'add', kind: ADDED, text: text, pinyin: '', rows: [] });
+  }
+
+  // its id
+  ask(op: WordOp): number {
     const s = this.app.read();
-    this.app.put(WORD_OPS, JSON.stringify(queued(opsOf(s.wordOps), s.wordsDone,
-      { id: 0, op: 'add', kind: ADDED, text: text, pinyin: '', rows: [] }, Date.now())));
+    const ops = queued(opsOf(s.wordOps), s.wordsDone, op, Date.now());
+    this.app.put(WORD_OPS, JSON.stringify(ops));
+    return ops[ops.length - 1].id;
   }
 
   // what the keyboard last listed, as done by then
@@ -290,6 +303,47 @@ export default function settleTest() {
       await written();
       expect(p.did.filter((d: string) => d === 'restore b1').length).assertEqual(1);
     });
+    // @Uat("WD-126")
+    it('a_removal_the_keyboard_has_done_is_undone_by_a_later_keyboard', 0, async () => {
+      const p = new Phone();
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const removal = p.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      p.keyboard().field();
+      await written();
+      // listed again meanwhile, for a page opened anew
+      p.app.put(WORDS_ASKED, '2');
+      p.keyboard().field();
+      await written();
+      p.ask({ id: 0, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal });
+      p.keyboard().field();
+      await written();
+      expect(p.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+      const s = p.app.read();
+      expect(opsMissed(opsOf(s.wordOps), s.wordsDone, s.wordResults).join()).assertEqual('');
+    });
+
+    // @Uat("WD-126")
+    it('a_removal_is_undone_though_the_keyboard_was_killed_before_its_lists_were_written', 0, async () => {
+      const p = new Phone();
+      p.keyboard().field();
+      await written();
+      const before = new Map(p.group.folder);
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const removal = p.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      p.keyboard().field();
+      await written();
+      // of all it wrote only the mark it makes at once is left
+      p.group.files.delete(IME);
+      p.group.folder.clear();
+      before.forEach((text: string, name: string) => p.group.folder.set(name, text));
+      p.ask({ id: 0, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal });
+      const later = p.keyboard();
+      later.field();
+      later.field();
+      later.field();
+      expect(p.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+    });
+
     it('the_habits_are_off_though_the_phrases_file_does_not_read', 0, () => {
       const p = new Phone();
       p.app.put(PHRASES, 'dz,1=北京');

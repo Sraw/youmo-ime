@@ -304,7 +304,7 @@ struct WordFilesPage {
   @Builder
   batches() {
     Text('导入的词').fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
-    Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
+    Text(listStatus(this.read.of(this.s.words).at, opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
     ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (m: string) => {
       Text(m).fontSize(13).fontColor(RED)
     }, (m: string) => m)

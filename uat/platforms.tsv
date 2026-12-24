@@ -48,7 +48,6 @@ ios	TB-07 TB-28	编辑菜单只有剪切、复制、粘贴
 harmony,ios	KB-378	键的滑动在 Rust 里一次接好，没有安卓「用到才做键」这一步（用例里自己写的）
 harmony,ios	PY-183	还没做（P20）：纠过的音节在编码行里变淡
 ios	EN-12	还没做（P45）：英文词库页
-harmony	WD-21 WD-30	还没做（P11）：「你的词」的排序、多选
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
 android,ios	SET-42 SET-43	鸿蒙自己的用例

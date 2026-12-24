@@ -204,6 +204,7 @@ extension TypingUITests {
         open("addedWords")
         app.buttons["addWord"].tap()
         fill("wordText", "莫猴键")
+        pinyinFilled()
         done()
         back()
         back()

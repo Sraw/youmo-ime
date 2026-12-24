@@ -179,6 +179,32 @@ class WordsPagesUatTest : SettingsPageUat() {
         until("blocked") { "是" in shown() }
     }
 
+    @Test
+    @Uat("WD-124")
+    fun theLongUnusedAloneAreListedAndPicked() {
+        val today = (System.currentTimeMillis() / 86_400_000L).toInt()
+        fun learned(text: String, pinyin: String, lastUsed: Int, idle: Int) =
+            UserWord(text, pinyin, UserWord.Kind.LEARNED, count = 2f, lastUsed = lastUsed, idle = idle)
+        val old = learned("汪小明", "wang xiao ming", today - 90, 61)
+        words(old, learned("鲸喵屿", "jing miao yu", today, 0), learned("澜境花园", "lan jing hua yuan", UserWord.NEVER, UserWord.NEVER))
+        var removed = emptyList<UserWord>()
+        api.learned = { op ->
+            if (op is LearningOp.RemoveWords) { removed = op.words; api.userWords.removeAll(op.words.toSet()) }
+            LearningResult.Done()
+        }
+        open(SettingsRoute.UserWordList(UserWord.Kind.LEARNED.name))
+        until("listed") { "澜境花园" in shown() }
+        val menu = shadowOf(activity).optionsMenu
+        val unused = (0 until menu.size()).map { menu.getItem(it) }.first { it.title.toString() == s(R.string.learning_filter_unused) }
+        unused.javaClass.getMethod("invoke").invoke(unused)
+        until("one of three") { "汪小明" in shown() && "鲸喵屿" !in shown() && "澜境花园" !in shown() }
+        clickable(view("汪小明")).performLongClick()
+        idle()
+        deleteSelected().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        until("none left, of two") { s(R.string.learning_filter_unused_none, 2) in shown() }
+        assertEquals(listOf(old), removed)
+    }
+
     private fun listedPage(what: LearningOp.Listed, items: List<ListedItem>) {
         api.learned = { op -> if (op is LearningOp.ListItems && op.what == what) LearningResult.Listed(items) else LearningResult.Done() }
         open(SettingsRoute.LearnedItems(what.name))
@@ -323,7 +349,7 @@ class WordsPagesUatTest : SettingsPageUat() {
     }
 
     @Test
-    @Uat("WD-03")
+    @Uat("WD-03", "WD-127")
     fun aWordAddedByHandListedCountedEditedDeleted() {
         api.learned = { op ->
             if (op is LearningOp.RemoveWords) api.userWords.removeAll(op.words.toSet())
@@ -345,6 +371,13 @@ class WordsPagesUatTest : SettingsPageUat() {
         wordDialog("澜境公园", "lan jing gong yuan")
         until("edited") { "澜境公园" in shown() && "澜境花园" !in shown() }
         assertTrue(api.calls.toString(), "addUserWord(澜境公园, lan jing gong yuan)" in api.calls)
+        act("澜境公园", R.string.edit)
+        wordDialog("澜境公园", "lan")
+        val pinyin = KeyboardHarness.all(dialog().window!!.decorView).filterIsInstance<EditText>().toList()[1]
+        assertEquals(s(R.string.word_pinyin_invalid), pinyin.error?.toString())
+        dialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        idle()
+        assertEquals(listOf("lan jing gong yuan"), api.userWords.map { it.pinyin })
         act("澜境公园", R.string.delete)
         until("deleted") { "澜境公园" !in shown() }
         assertTrue(api.userWords.toString(), api.userWords.isEmpty())

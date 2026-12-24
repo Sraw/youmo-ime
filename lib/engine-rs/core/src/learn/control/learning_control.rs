@@ -12,7 +12,9 @@ use crate::learn::LearnLog;
 use crate::learn::clock::{self, LearnClock, MINUTE};
 use crate::learn::record::LearnRecord;
 use crate::learn::records::{FORMAT, SnapshotWriter};
+use crate::learn::state::{Gone, LearnState};
 use crate::platform::{LogFile, UserFiles};
+use crate::text::Text;
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -102,6 +104,18 @@ impl Drop for Recording<'_> {
     fn drop(&mut self) {
         locked(self.0).recording = None;
     }
+}
+
+// the words [records] deleted that are deleted still
+fn deleted(s: &LearnState, records: &[LearnRecord]) -> HashSet<Text> {
+    let there = |t: &Text| {
+        s.mine.contains_key(t) || !s.imports.places_of(t).is_empty() || s.table_words.keys().any(|k| &k.2 == t)
+    };
+    let gone = records.iter().filter_map(|r| match r {
+        LearnRecord::Forget { text, buries: true, .. } => Some(text),
+        _ => None,
+    });
+    gone.filter(|t| s.buried.contains(*t) && !there(t)).cloned().collect()
 }
 
 impl LearningControl {
@@ -230,6 +244,63 @@ impl LearningControl {
         drop(log);
         (act.inverse)();
         TakenBack::Done
+    }
+
+    /// What the act [token] names, still the last, wrote: for [take_out](Self::take_out) by another control.
+    pub fn written(&self, token: i64) -> Option<Vec<LearnRecord>> {
+        let acts = locked(&self.acts);
+        let act = acts.last.as_ref().filter(|a| a.token == token)?;
+        Some(act.records.iter().map(|(r, _)| r.clone()).collect())
+    }
+
+    /// Takes the act that wrote [records] back, made by this control or one of another process, what was learned since
+    /// kept. Where a fold took them in, the words still deleted get what [rows_of](Self::rows_of) gave before the act.
+    /// [TakenBack::Gone] once cleared, and where each word is there again. [TakenBack::Failed] too while the disk
+    /// refuses records, which a rewrite would lose.
+    pub fn take_out(&mut self, records: &[LearnRecord], rows: &[LearnRecord]) -> TakenBack {
+        if records.is_empty() {
+            return TakenBack::Done;
+        }
+        let shared = (self.log)();
+        let mut log = locked(&shared);
+        // else the act may still be on its way to the file, or a refusal of it untold
+        if let Err(e) = log.settled() {
+            (self.on_error)(e);
+            return TakenBack::Failed;
+        }
+        if log.unwritten() > 0 {
+            return TakenBack::Failed;
+        }
+        let words = deleted(log.state(), records);
+        let rewritten = log.rewrite(&mut |bytes, out| {
+            log_rewrites::without_run(bytes, records, out) || log_rewrites::with_rows(bytes, &words, rows, out)
+        });
+        drop(log);
+        match rewritten {
+            Err(e) => {
+                (self.on_error)(e);
+                TakenBack::Failed
+            }
+            Ok(false) => TakenBack::Gone,
+            Ok(true) => {
+                locked(&self.acts).last = None;
+                TakenBack::Done
+            }
+        }
+    }
+
+    /// The snapshot rows that go with [texts] deleted.
+    pub fn rows_of(&self, texts: HashSet<Text>) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        if !texts.is_empty() {
+            let gone = Gone::new(texts);
+            locked(&(self.log)()).state().each_row(0, &mut |r| {
+                if gone.takes(&r) {
+                    out.push(r)
+                }
+            });
+        }
+        out
     }
 
     /// 清掉最近: forgets what was typed in [span], never before the last restore nor inside the snapshot, and
