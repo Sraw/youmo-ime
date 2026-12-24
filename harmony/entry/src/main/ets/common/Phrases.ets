@@ -76,10 +76,6 @@ export function phrasesEdited(list: PhraseItem[], index: number, item: PhraseIte
   return out;
 }
 
-export function phrasesWithout(list: PhraseItem[], index: number): PhraseItem[] {
-  return list.filter((_: PhraseItem, i: number) => i !== index);
-}
-
 export class Imported {
   list: PhraseItem[] = [];
   added: number = 0;

@@ -68,7 +68,12 @@ export function commonImportSaid(m: CommonMade): string {
     `第 ${s.line} 行「${s.text.substring(0, LINE_SHOWN)}」：${PROBLEMS[s.problem] ?? s.problem}`)
     .concat(m.full.map((t: string) => `「${t}」：常用词已满 2000 个`));
   const shown = reasons.slice(0, REASONS_SHOWN).map((r: string) => `\n${r}`).join('');
-  return `新增 ${m.added} 个，更新 ${m.updated} 个，跳过 ${m.passed} 行${shown}${m.passed > REASONS_SHOWN ? '\n…' : ''}`;
+  return `${commonImported(m)}，跳过 ${m.passed} 行${shown}${m.passed > REASONS_SHOWN ? '\n…' : ''}`;
+}
+
+/** What it changed, beside 撤销 once it is in. */
+export function commonImported(m: CommonMade): string {
+  return `新增 ${m.added} 个，更新 ${m.updated} 个`;
 }
 
 export function commonExportName(at: Date): string {

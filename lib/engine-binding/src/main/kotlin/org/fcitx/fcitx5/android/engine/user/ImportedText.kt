@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.importedText
 import org.fcitx.fcitx5.android.engine.rs.ffi.isOwnExport
 import org.fcitx.fcitx5.android.engine.rs.ffi.isUserExport
 import org.fcitx.fcitx5.android.engine.rs.ffi.scelLines
+import org.fcitx.fcitx5.android.engine.rs.ffi.pickedText
 import org.fcitx.fcitx5.android.engine.rs.ffi.typedWordPinyin
 import org.fcitx.fcitx5.android.engine.rs.wellFormed
 import java.io.File
@@ -19,8 +20,8 @@ import java.io.File
 /** Other programs' word files, and this one's exports, as the engine reads them. */
 object ImportedText {
 
-    /** A text file's characters, whichever encoding it is in; null for one with a NUL: a picture or a pack picked by mistake. */
-    fun decodeText(bytes: ByteArray): String? = decode(bytes).takeIf { '\u0000' !in it }
+    /** A text file's characters, whichever encoding it is in; null for one that is no text: a picture or a pack picked by mistake. */
+    fun decodeText(bytes: ByteArray): String? = pickedText(bytes)
 
     fun decode(bytes: ByteArray): String = importedText(bytes)
 

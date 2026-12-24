@@ -345,6 +345,23 @@ impl<'d> Engines<'d> {
         }
     }
 
+    /// [forget_english_words](Self::forget_english_words) with what [put_back](Self::put_back) takes to undo it, as
+    /// [remove_kept](Self::remove_kept). English leaves no mark of a word forgotten, so once the record is folded the undo is
+    /// [TakenBack::Gone].
+    pub fn forget_english_kept(&mut self, texts: &[Text]) -> Option<Removal> {
+        let refused = self.refused();
+        let token = self.with_control(|e, c| c.undoable(|| {}, || e.forget_english_words(texts)));
+        let records = self.with_control(|_, c| c.written(token)).unwrap_or_default();
+        self.undo = None;
+        if self.refused() != refused {
+            // some of the words may have gone before the disk refused another
+            self.with_control(|_, c| c.undo(token));
+            return None;
+        }
+        self.with_control(|_, c| c.forget(token));
+        Some(Removal { records, ..Removal::default() })
+    }
+
     /// The words of [r] as they were: listed where they were, with their uses, last days and marks, and what was
     /// learned since kept. The lists first, as the record's rewrite is what a later try looks for; not done, neither
     /// has them. Unpinned last, as a pin put on since cannot be put back with the lists.

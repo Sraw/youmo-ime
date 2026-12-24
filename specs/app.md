@@ -1877,7 +1877,7 @@ the launcher opens the settings' home, which says the engine failed.
   and asks, a 3.0 theme too: `Opened.Unasked`), anything else to the dictionary's question when its name is a dictionary's
   (`namedAsDictionary`: the base's extensions, Rime's, `.fxlb`), else 「不是能导入的文件」 (octet-stream offers the app for every
   file of no known type). The import pickers ask for `*/*`
-  and read the content (a text one refuses a NUL, `WordLists.decodeText`). The entry is decided at an opening and at
+  and read the content (a text one refuses a NUL, Rust's `picked_text`). The entry is decided at an opening and at
   a return after the user left the app (`onUserLeaveHint` not from a page `MainActivity` opened, followed by a stop; a rotation
   keeps what was due), never back from a picker, a permission's dialog or the system's settings opened from a page (`RustGuideOpening`,
   `youmo-settings`' `RsGuideOpening`, holds when, told the activity's lifecycle). The intros wait for the engine's read of the input methods in use without a
@@ -2501,7 +2501,15 @@ a clear it says it cannot. A 撤销 the disk refuses stays offered, with why. An
 off once that is kept (`Engines::edit_word`). The iPhone app does all this on the shared store. On
 HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `undo` (`common/Words.ets`), shows them as if done,
 and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
-both still queued cancel out.
+both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but its undo is the log's
+records alone: after a fold it is `Gone`.
+
+The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
+deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.
+The pages share their rows, 全选 and 撤销 in `common/ListParts.ets`; tests: `ListUndo.test.ets`.
+
+A text file the user picks (phrases, common words, spoken forms) is read by `word_lists::picked_text`: UTF-8, GB18030 or UTF-16, refused
+where a NUL shows it is no text.
 
 ## Permissions and privacy
 

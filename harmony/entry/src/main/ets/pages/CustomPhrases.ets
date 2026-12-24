@@ -3,12 +3,13 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { util } from '@kit.ArkTS';
-import { customPhrases, formatPhrases } from 'libyoumo_ohos.so';
+import { customPhrases, formatPhrases, pickedText } from 'libyoumo_ohos.so';
 import {
   Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
-  phrasesImported, phraseSwitched, phrasesWithout
+  phrasesImported, phraseSwitched
 } from '../common/Phrases';
+import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
+import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -35,14 +36,37 @@ struct CustomPhrasesPage {
   // the file is not there at all (removed from outside): nothing to read again, so it may be started anew
   @Local gone: boolean = false;
   private saves: ListSaves<PhraseItem[]> = new ListSaves<PhraseItem[]>();
+  // places in the list
+  @Local picked: Set<number> = new Set();
+  // what is said of the last deletion or import while it is offered back
+  @Local undoSaid: string = '';
+  private offer: UndoOffer = new UndoOffer((said: string) => {
+    this.undoSaid = said;
+  });
+  private undo: ListUndo<PhraseItem> = new ListUndo<PhraseItem>({
+    list: () => this.list.slice(),
+    reread: () => {
+      if (this.store !== undefined) {
+        this.load(this.store);
+      }
+      return this.readable;
+    },
+    save: (list: PhraseItem[]) => this.save(list)
+  }, this.offer, (p: PhraseItem) => JSON.stringify(p));
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
     this.load(this.store);
   }
 
+  aboutToDisappear(): void {
+    this.offer.drop();
+  }
+
   private load(store: SettingsStore): void {
     const s = store.read();
+    // picked in the list before
+    this.picked = new Set();
     this.readable = s.phrasesOk;
     this.gone = s.phrasesGone;
     this.list = customPhrases(s.phrases);
@@ -79,16 +103,19 @@ struct CustomPhrasesPage {
     }
   }
 
-  private save(list: PhraseItem[]): void {
+  // whether it was kept
+  private save(list: PhraseItem[]): Promise<boolean> {
     const store = this.store;
     if (store === undefined || !this.readable) {
-      return;
+      return Promise.resolve(false);
     }
-    this.saves.save(this.list, list, (shown: PhraseItem[]) => {
+    return this.saves.save(this.list, list, (shown: PhraseItem[]) => {
+      this.picked = new Set();
       this.list = shown;
-    }, () => store.put(PHRASES, formatPhrases(list))).catch((e: Error) => {
+    }, () => store.put(PHRASES, formatPhrases(list))).then(() => true).catch((e: Error) => {
       hilog.error(DOMAIN, TAG, 'phrases: %{public}s', e.message);
       this.toast(`没能保存：${e.message}`);
+      return false;
     });
   }
 
@@ -117,10 +144,18 @@ struct CustomPhrasesPage {
   }
 
   private remove(): void {
-    if (this.at >= 0) {
-      this.save(phrasesWithout(this.list, this.at));
-    }
+    this.removeAt(new Set([this.at]));
     this.editing = false;
+  }
+
+  private removeAt(places: Set<number>): void {
+    const left = this.list.filter((_: PhraseItem, i: number) => !places.has(i));
+    this.picked = new Set();
+    this.undo.change(left, goneSaid(this.list.length - left.length));
+  }
+
+  private toggle(place: number): void {
+    this.picked = toggled(this.picked, place);
   }
 
   private async importFile(): Promise<void> {
@@ -140,12 +175,12 @@ struct CustomPhrasesPage {
         this.toast('文件太大');
         return;
       }
-      const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(bytes);
-      const done: Imported = phrasesImported(this.list, customPhrases(text));
+      const done: Imported = phrasesImported(this.list, customPhrases(pickedText(bytes)));
       if (done.added > 0) {
-        this.save(done.list);
+        this.undo.change(done.list, importSaid(done));
+      } else {
+        this.toast(importSaid(done));
       }
-      this.toast(importSaid(done));
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'phrases import: %{public}s', (e as Error).message);
       this.toast(`没能导入：${(e as Error).message}`);
@@ -210,6 +245,10 @@ struct CustomPhrasesPage {
 
   // back leaves the form, not the page, as a dialog's would
   onBackPress(): boolean {
+    if (this.picked.size > 0) {
+      this.picked = new Set();
+      return true;
+    }
     if (this.editing) {
       this.editing = false;
       return true;
@@ -217,9 +256,22 @@ struct CustomPhrasesPage {
     return false;
   }
 
+  @Builder
+  barEnd() {
+    if (!this.editing && this.picked.size > 0) {
+      PickButtons({
+        name: 'phrases',
+        all: () => {
+          this.picked = new Set(this.list.map((_: PhraseItem, i: number) => i));
+        },
+        remove: () => this.removeAt(this.picked)
+      })
+    }
+  }
+
   build() {
     Column() {
-      PageBar({ title: '自定义短语', onBack: () => this.onBackPress() })
+      PageBar({ title: this.picked.size > 0 ? pickedSaid(this.picked.size) : '自定义短语', onBack: () => this.onBackPress(), end: () => { this.barEnd() } })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing) {
@@ -251,7 +303,7 @@ struct CustomPhrasesPage {
       Column() {
         Row() {
           Blank()
-          if (this.readable) {
+          if (this.readable && this.picked.size === 0) {
             Text('导入').fontSize(15).fontColor(BLUE).margin({ right: 16 }).onClick(() => this.importFile())
               .id('phrases-import')
             Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('phrases-export')
@@ -290,11 +342,7 @@ struct CustomPhrasesPage {
         List() {
           ForEach(this.list, (p: PhraseItem, i: number) => {
             ListItem() {
-              Row() {
-                Text(phraseEntry(p))
-                  .fontSize(16)
-                  .fontColor(p.order < 0 ? GREY : undefined)
-                  .layoutWeight(1)
+              PickLine({ text: phraseEntry(p), faint: p.order < 0, parts: true, selecting: this.picked.size > 0, picked: this.picked.has(i) }) {
                 // Android's per-row check box: on or off by the order's sign
                 Toggle({ type: ToggleType.Checkbox, isOn: p.order > 0 })
                   .accessibilityText(phraseEntry(p))
@@ -305,23 +353,31 @@ struct CustomPhrasesPage {
                   })
                   .id(`phrase-on-${i}`)
               }
-              .width('100%')
-              .padding({ top: 12, bottom: 12 })
             }
-            .onClick(() => this.edit(i))
+            .onClick(() => {
+              if (this.picked.size > 0) {
+                this.toggle(i);
+              } else {
+                this.edit(i);
+              }
+            })
+            .gesture(LongPressGesture({ repeat: false }).onAction(() => this.toggle(i)))
             .id(`phrase-${i}`)
           }, (p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('phrases-list')
+        if (this.undoSaid.length > 0) {
+          UndoLine({ name: 'phrases', said: this.undoSaid, undo: () => this.offer.take() })
+        }
       }
       .alignItems(HorizontalAlign.Start)
       .padding({ left: 24, right: 24, top: 24 })
       .width('100%')
       .height('100%')
 
-      if (this.readable) {
+      if (this.readable && this.picked.size === 0 && this.undoSaid.length === 0) {
         Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(-1)).id('phrases-add')
       }
     }

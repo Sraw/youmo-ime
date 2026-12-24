@@ -609,6 +609,14 @@ pub fn decode(bytes: &[u8]) -> String {
     }
 }
 
+/// What a picked file that is no text is refused with.
+pub const NOT_TEXT: &str = "这不是文本文件";
+
+/// [decode], for a file the user picked: an error for one with a NUL, a picture or a pack picked by mistake.
+pub fn picked_text(bytes: &[u8]) -> Result<String, String> {
+    Some(decode(bytes)).filter(|t| !t.contains('\0')).ok_or_else(|| NOT_TEXT.into())
+}
+
 /// `bomCharset`: UTF-16 by its byte order mark in the first [size] bytes of [head].
 pub fn bom_charset(head: &[u8], size: usize) -> Option<Charset> {
     let bom = |a: u8, b: u8| size >= 2 && head[0] == a && head[1] == b;
@@ -738,6 +746,17 @@ mod tests {
     use std::os::unix::fs::symlink;
     use std::path::PathBuf;
     use std::sync::Mutex;
+
+    #[test]
+    fn a_picked_file_reads_in_each_charset_and_a_picture_is_refused() {
+        let utf16 = |to: fn(u16) -> [u8; 2]| "\u{feff}你好".encode_utf16().flat_map(to).collect::<Vec<u8>>();
+        for text in ["你好".as_bytes(), b"\xc4\xe3\xba\xc3", &utf16(u16::to_le_bytes), &utf16(u16::to_be_bytes)] {
+            assert_eq!(picked_text(text).as_deref(), Ok("你好"), "{text:x?}");
+        }
+        let jpeg = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01";
+        assert_eq!(picked_text(jpeg), Err(NOT_TEXT.into()));
+        assert_eq!(picked_text(b""), Ok(String::new()));
+    }
 
     struct Disk(PathBuf);
 

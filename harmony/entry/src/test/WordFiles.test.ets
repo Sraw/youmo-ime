@@ -81,8 +81,9 @@ class Doors implements FileDoors, MailFiles, WordDoors {
     this.calls.push(`add_english:${text}`);
     return text !== '你';
   }
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
     this.calls.push(`forget_english:${texts.join()}`);
+    return { count: texts.length, undo: `english ${texts.join()}` };
   }
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);

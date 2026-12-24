@@ -4040,8 +4040,8 @@ class EngineDoors implements SettleDoors {
     return this.engine.addEnglishWord(text);
   }
 
-  forgetEnglishWords(texts: string[]): void {
-    this.engine.forgetEnglishWords(texts);
+  forgetEnglishWords(texts: string[]): WordsGone {
+    return this.engine.forgetEnglishWords(texts);
   }
 
   restoreEnglishCorrection(texts: string[]): void {

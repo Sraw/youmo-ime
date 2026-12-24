@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Clips, phraseNote, QuickPhrase, QuickPhraseList, QuickPhrases, RemovedPhrase, wrongFolder, wrongPhrase } from 'libyoumo_ohos.so';
 import {
-  ALL, FOLDER, KEYLESS, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
+  ALL, FOLDER, KEYLESS, keylessSaid, MAX_FOLDER, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, shelfOf, TABLES, TopPage, UNFILED
 } from '../common/QuickPhrases';
 import { readWhole, saveBytes, utf8 } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
@@ -479,6 +479,9 @@ struct QuickPhrasesPage {
             .id('quick-no-group')
         }
         if (this.readable) {
+          if (this.keyless() > 0) {
+            Text(keylessSaid(this.keyless())).fontSize(13).fontColor(RED).margin({ bottom: 8 }).id('quick-keyless-why')
+          }
           this.shelves()
           TextInput({ text: this.query, placeholder: '搜索关键词、注释或内容' }).onChange((s: string) => {
             this.query = s;

@@ -6,9 +6,11 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { checkCommonWord, commonWords, Engine, formatCommonWords } from 'libyoumo_ohos.so';
 import { commonWordsImported, withEngine } from '../common/AppEngine';
 import {
-  COMMON_WORDS, commonEdited, commonEntry, commonExportName, commonImportSaid, CommonItem, commonKeys, CommonMade, commonProblem
+  COMMON_WORDS, commonEdited, commonEntry, commonExportName, commonImported, commonImportSaid, CommonItem, commonKeys, CommonMade, commonProblem
 } from '../common/CommonWords';
 import { saveBytes, utf8 } from '../common/Files';
+import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
+import { goneSaid, ListUndo, UndoOffer } from '../common/ListUndo';
 import { ListSaves } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
 import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -37,14 +39,37 @@ struct CommonWordsPage {
   // the file as read, for its lines that are not words
   private file: string = '';
   private saves: ListSaves<CommonItem[]> = new ListSaves<CommonItem[]>();
+  // the texts of the words picked
+  @Local picked: Set<string> = new Set();
+  // what is said of the last deletion or import while it is offered back
+  @Local undoSaid: string = '';
+  private offer: UndoOffer = new UndoOffer((said: string) => {
+    this.undoSaid = said;
+  });
+  private undo: ListUndo<CommonItem> = new ListUndo<CommonItem>({
+    list: () => this.list.slice(),
+    reread: () => {
+      if (this.store !== undefined) {
+        this.load(this.store);
+      }
+      return this.unread.length === 0;
+    },
+    save: (list: CommonItem[]) => this.save(list)
+  }, this.offer, (w: CommonItem) => w.text);
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
     this.load(this.store);
   }
 
+  aboutToDisappear(): void {
+    this.offer.drop();
+  }
+
   private load(store: SettingsStore): void {
     const s = store.read();
+    // picked in the list before
+    this.picked = new Set();
     this.file = s.commonWords;
     this.gone = s.commonWordsGone;
     const read = commonWords(s.commonWords);
@@ -81,18 +106,23 @@ struct CommonWordsPage {
     store?.restartText(COMMON_WORDS).then(() => this.load(store)).catch((e: Error) => this.failed('没能新建', e));
   }
 
-  private save(list: CommonItem[]): void {
+  // whether it was kept
+  private save(list: CommonItem[]): Promise<boolean> {
     const store = this.store;
     if (store === undefined || this.unread.length > 0) {
-      return;
+      return Promise.resolve(false);
     }
     try {
       const text = formatCommonWords(list, this.file);
-      this.saves.save(this.list, list, (shown: CommonItem[]) => {
+      return this.saves.save(this.list, list, (shown: CommonItem[]) => {
         this.list = shown;
-      }, () => store.put(COMMON_WORDS, text)).catch((e: Error) => this.failed('没能保存', e));
+      }, () => store.put(COMMON_WORDS, text)).then(() => true).catch((e: Error) => {
+        this.failed('没能保存', e);
+        return false;
+      });
     } catch (e) {
       this.failed('没能保存', e as Error);
+      return Promise.resolve(false);
     }
   }
 
@@ -137,8 +167,22 @@ struct CommonWordsPage {
   }
 
   private remove(): void {
-    this.save(this.list.filter((w: CommonItem) => w.text !== this.was));
+    this.removeAll(new Set([this.was ?? '']));
     this.editing = false;
+  }
+
+  private removeAll(texts: Set<string>): void {
+    const left = this.list.filter((w: CommonItem) => !texts.has(w.text));
+    this.picked = new Set();
+    this.undo.change(left, goneSaid(this.list.length - left.length));
+  }
+
+  private texts(): string[] {
+    return this.list.map((w: CommonItem) => w.text);
+  }
+
+  private toggle(w: CommonItem): void {
+    this.picked = toggled(this.picked, w.text);
   }
 
   private async importFile(): Promise<void> {
@@ -162,7 +206,7 @@ struct CommonWordsPage {
         if (this.store?.read().commonWords !== before) {
           this.failed('没能导入', new Error('常用词刚改过，再导入一次'));
         } else if (made.added + made.updated > 0) {
-          this.save(made.list);
+          this.undo.change(made.list, commonImported(made));
         }
       });
     } catch (e) {
@@ -188,6 +232,10 @@ struct CommonWordsPage {
 
   // back leaves the form, not the page, as a dialog's would
   onBackPress(): boolean {
+    if (this.picked.size > 0) {
+      this.picked = new Set();
+      return true;
+    }
     if (this.editing) {
       this.editing = false;
       return true;
@@ -231,9 +279,22 @@ struct CommonWordsPage {
     .width('100%')
   }
 
+  @Builder
+  barEnd() {
+    if (!this.editing && this.picked.size > 0) {
+      PickButtons({
+        name: 'common',
+        all: () => {
+          this.picked = new Set(this.texts());
+        },
+        remove: () => this.removeAll(this.picked)
+      })
+    }
+  }
+
   build() {
     Column() {
-      PageBar({ title: '常用词', onBack: () => this.onBackPress() })
+      PageBar({ title: this.picked.size > 0 ? pickedSaid(this.picked.size) : '常用词', onBack: () => this.onBackPress(), end: () => { this.barEnd() } })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.editing) {
@@ -267,14 +328,14 @@ struct CommonWordsPage {
           Blank()
           if (this.importing) {
             Text('正在读文件…').fontSize(15).fontColor(GREY).id('common-importing')
-          } else if (this.unread.length === 0) {
+          } else if (this.unread.length === 0 && this.picked.size === 0) {
             Text('导入').fontSize(15).fontColor(BLUE).onClick(() => this.importFile()).id('common-import')
             Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('common-export')
             if (this.list.length > 0) {
               Text('全部删除')
                 .fontSize(15)
                 .fontColor(RED)
-                .onClick(() => this.ask('全部删除', `删除全部 ${this.list.length} 个常用词？`, '全部删除', () => this.save([])))
+                .onClick(() => this.ask('全部删除', `删除全部 ${this.list.length} 个常用词？`, '全部删除', () => this.removeAll(new Set(this.texts()))))
                 .id('common-delete-all')
             }
           }
@@ -311,32 +372,36 @@ struct CommonWordsPage {
         List() {
           ForEach(this.list, (w: CommonItem, i: number) => {
             ListItem() {
-              Column({ space: 2 }) {
-                Text(commonEntry(w)).fontSize(16)
-                Text(commonKeys(w)).fontSize(13).fontColor(GREY)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-              .padding({ top: 12, bottom: 12 })
+              PickLine({ text: commonEntry(w), detail: commonKeys(w), selecting: this.picked.size > 0, picked: this.picked.has(w.text) })
             }
             .onClick(() => {
-              if (!this.importing) {
+              if (this.picked.size > 0) {
+                this.toggle(w);
+              } else if (!this.importing) {
                 this.edit(w);
               }
             })
+            .gesture(LongPressGesture({ repeat: false }).onAction(() => {
+              if (!this.importing) {
+                this.toggle(w);
+              }
+            }))
             .id(`common-${i}`)
           }, (w: CommonItem) => `${w.pinyin} ${commonEntry(w)}`)
         }
         .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('common-list')
+        if (this.undoSaid.length > 0) {
+          UndoLine({ name: 'common', said: this.undoSaid, undo: () => this.offer.take() })
+        }
       }
       .alignItems(HorizontalAlign.Start)
       .padding({ left: 24, right: 24, top: 24 })
       .width('100%')
       .height('100%')
 
-      if (this.unread.length === 0 && !this.importing) {
+      if (this.unread.length === 0 && !this.importing && this.picked.size === 0 && this.undoSaid.length === 0) {
         Button('＋').fontSize(28).width(56).height(56).margin(24).onClick(() => this.edit(undefined)).id('common-add')
       }
     }
