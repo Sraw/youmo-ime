@@ -14,10 +14,11 @@ use crate::open::Open;
 use crate::scope::{self, Read, Told};
 use crate::text::Text;
 use crate::touch::{self, Pane};
-use crate::window::{Did, Window};
+use crate::window::{Did, Window, tells_alone};
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
@@ -65,6 +66,9 @@ fn clicks() -> i16 {
 // (a test's machine may be slow itself)
 const SLOW: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 10 });
 const SLOW_RESTS_MS: i64 = 60_000;
+// nor ever again once it took this long, as nothing ends a read before the program does
+const HOLDS: Duration = Duration::from_millis(if cfg!(test) { 2_000 } else { 100 });
+static HELD: AtomicBool = AtomicBool::new(false);
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
@@ -318,6 +322,9 @@ impl State {
         let now = now_ms() as i64;
         let reads = keys::is_letter(key)
             && !self.terminal.get()
+            // what an administrator's program holds is not for the engine, an ordinary one
+            && !self.raised.get()
+            && !HELD.load(Ordering::Relaxed)
             && !self.unheard.get()
             && !(self.passing.get() && self.clicks.get() == clicks())
             && now >= self.rests.get()
@@ -651,7 +658,9 @@ impl TextService_Impl {
 
     // not waited for
     fn stands_before(&self, field: &Field, text: Option<Before>, took: Duration) {
-        if took > SLOW {
+        if took > HOLDS {
+            HELD.store(true, Ordering::Relaxed);
+        } else if took > SLOW {
             self.rests.set(now_ms() as i64 + SLOW_RESTS_MS);
         }
         self.note(|| format!("text before {} us", took.as_micros()));
@@ -815,6 +824,10 @@ impl TextService_Impl {
 
     fn did(&self, did: Did) {
         if matches!(did, Did::Told) {
+            // on its way as words came up
+            if !tells_alone(&self.shown.borrow()) {
+                return;
+            }
             self.shown.take();
             return self.hide();
         }

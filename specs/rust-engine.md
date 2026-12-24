@@ -699,7 +699,7 @@ per line.
   a word, the text before the cursor or the selection (`Request::Before`): in 英 too once a word, and again after another key, a
   click or a change of mode; nothing is asked for later or waited for, not in
   a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
-  it is not asked for a minute. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
+  it is not asked for a minute, one that took over 100 ms never again, one run as administrator not at all. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
   no window stays over one whose keys are the program's. The system's open and close switch, which
@@ -793,7 +793,7 @@ per line.
   `Typist::time_models`): on the engine's own thread after the warming, on a fixed text with the context read, five
   readings of six characters on the 4M model and two on the 25M, which is what a key the gate sends on costs. A first
   pass brings the models in and is not counted. The limit is **25 ms**: a space after which words that may follow are
-  worked out costs up to six passes, and a program waits 150 ms for an answer. The first pass within it ends the timing
+  worked out costs up to six passes, and a program waits 400 ms for an answer (150 ms after a miss, until eight came in time: `wire`'s `link.rs`). The first pass within it ends the timing
   and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at most (a
   process just started may sit on a small core), and `MEDIUM` if none is within the limit. Keys that wait are answered
   between two passes, and the level changes with no code typed, as the engine drops one then (`Desk::settle`). The

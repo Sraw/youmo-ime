@@ -94,7 +94,7 @@ pub enum Did {
 const TELLS_MS: u32 = 8_000;
 const TELLS: usize = 1;
 
-fn tells_alone(shown: &Shown) -> bool {
+pub fn tells_alone(shown: &Shown) -> bool {
     shown.preedit.is_empty()
         && shown.aux.is_empty()
         && shown.candidates.is_empty()

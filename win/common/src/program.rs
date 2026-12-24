@@ -3,7 +3,7 @@
 use std::path::Path;
 
 // a console program's window is its console host's
-const TERMINALS: [&str; 14] = [
+const TERMINALS: [&str; 19] = [
     "windowsterminal.exe",
     "openconsole.exe",
     "conhost.exe",
@@ -18,6 +18,11 @@ const TERMINALS: [&str; 14] = [
     "conemu64.exe",
     "hyper.exe",
     "warp.exe",
+    "xshell.exe",
+    "securecrt.exe",
+    "windterm.exe",
+    "ghostty.exe",
+    "rio.exe",
 ];
 
 pub fn is_terminal(file: &Path) -> bool {

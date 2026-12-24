@@ -5,7 +5,7 @@ use super::*;
 use crate::list::CANDIDATES_OPEN;
 use crate::window::posted;
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::AtomicU32;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, POINT, S_OK};
@@ -599,6 +599,7 @@ fn reads() -> u32 {
 impl Program {
     fn new() -> Program {
         scope::READS.set(0);
+        HELD.store(false, Ordering::Relaxed);
         let one = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
         let engine = Engine::start();
         let field = Rc::new(Page::default());
@@ -848,7 +849,7 @@ fn a_field_tsf_stands_in_for_is_not_an_empty_one() {
 fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while() {
     let p = Program::new();
     p.field.types("今天");
-    p.field.slow.set(SLOW * 3);
+    p.field.slow.set(SLOW);
     p.types("a ");
     assert_eq!(p.engine.told_before(), ["今天"]);
     let were = reads();
@@ -860,6 +861,27 @@ fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while
     p.service.rests.set(0);
     p.types("a ");
     assert_eq!(p.engine.told_before(), ["今天ABA"]);
+}
+
+#[test]
+fn a_program_that_held_the_user_up_to_tell_its_text_is_never_asked_again() {
+    let p = Program::new();
+    p.field.types("今天");
+    p.field.slow.set(HOLDS);
+    p.types("a ");
+    p.field.slow.set(Duration::ZERO);
+    assert_eq!((p.engine.told_before(), p.service.rests.get()), (vec!["今天".to_owned()], 0));
+    p.types("b ");
+    assert_eq!((p.engine.told_before().len(), reads()), (0, 1));
+}
+
+#[test]
+fn a_program_run_as_administrator_is_typed_in_and_its_text_not_read() {
+    let p = Program::new();
+    p.service.raised.set(true);
+    p.field.types("今天");
+    p.types("a ");
+    assert_eq!((p.engine.told_before().len(), reads(), p.field.text().as_str()), (0, 0, "今天A"));
 }
 
 #[test]
@@ -901,6 +923,8 @@ fn a_notice_alone_goes_by_itself_and_words_stay() {
     assert!(p.window().is_some());
     // SAFETY: its own window's timer, of which there is none.
     assert!(unsafe { KillTimer(Some(p.window().unwrap().hwnd()), 1) }.is_err());
+    time(&p);
+    assert!(p.window().is_some(), "a message on its way as they came");
 }
 
 #[test]
