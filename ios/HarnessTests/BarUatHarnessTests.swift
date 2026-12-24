@@ -110,7 +110,7 @@ final class BarUatHarnessTests: UatHarnessCase {
 
     /// 键盘 is in ⋯ for an input method with no keyboard of the app's to choose once the user has a layout its letters can be
     /// typed on, and only then; the layouts are read once a field.
-    // @Uat("TB-47")
+    // @Uat("TB-47", "TBL-135")
     func testATablesKeyboardsAreTheUsersLayouts() throws {
         func offered() -> Bool {
             more()

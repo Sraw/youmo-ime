@@ -99,7 +99,7 @@ class KeyboardPickerUatTest {
     }
 
     @Test
-    @Uat("TB-47")
+    @Uat("TB-47", "TBL-135")
     fun eachInputMethodsKeyboardsPickedFromTheStatusArea() {
         val keyboard = AppPrefs.getInstance().keyboard
         prefs.set(keyboard.pinyinKeyboard, PinyinKeyboard.Full)
