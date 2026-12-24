@@ -93,14 +93,14 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
     private fun detail(item: ListedItem): String {
         // a whole phrase is off everywhere, after no word
         val code = item.code ?: return if (item.prev.isEmpty()) getString(R.string.learning_no_predict_phrase_detail) else getString(R.string.learning_no_predict_detail, item.prev)
-        val table = code.kind.takeIf { it.startsWith(TABLE) }?.let { names[it.removePrefix(TABLE)] }
+        val table = Kinds.tableOf(code.kind)?.let { im -> names[im] ?: InputMethodNames.of(requireContext(), im, "").ifEmpty { null } }
         val detail = when {
             item.blocked -> R.string.learning_table_blocked_detail
             item.demoted -> R.string.learning_demoted_detail
             Kinds.readNoMore(code) -> R.string.learning_pinned_old_detail
             else -> R.string.learning_pinned_detail
         }
-        return getString(detail, keys(code), table ?: label(requireContext(), code))
+        return getString(detail, keys(code), table?.let { onKeys(requireContext(), it, code) } ?: label(requireContext(), code))
     }
 
     private fun confirmRemove(item: ListedItem) {
@@ -127,7 +127,6 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
     }
 
     companion object {
-        private val TABLE = Kinds.table("")
         private val KEYS = Kinds.keys("")
 
         /**
@@ -155,6 +154,16 @@ class LearnedItemsFragment : PaddingPreferenceFragment() {
             val kind = context.getString(kind(code))
             val scheme = Kinds.shuangpinScheme(code.kind)?.let { ShuangpinNames.of(context, it) }
             return if (scheme == null) kind else context.getString(R.string.learning_kind_with_scheme, kind, scheme)
+        }
+
+        /** [table]'s name, and its keyboard where keys have several letters (`五笔 98 · 14 键`). */
+        fun onKeys(context: Context, table: String, code: Code): String {
+            val keys = when (Kinds.keysOf(code) ?: return table) {
+                NineKeyLetters.G18 -> R.string.keyboard_18
+                NineKeyLetters.G14 -> R.string.pinyin_keyboard_14
+                else -> if (Kinds.keysTag(code.kind) == NineKeyLetters.STANDARD.tag()) R.string.keyboard_nine else R.string.learning_kind_own_groups
+            }
+            return context.getString(R.string.learning_kind_with_scheme, table, context.getString(keys))
         }
 
         fun kind(code: Code) = when {

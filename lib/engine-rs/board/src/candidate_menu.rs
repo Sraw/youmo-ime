@@ -174,6 +174,6 @@ fn reason(why: Option<&Why>) -> Said {
         Reason::Unknown => "learning_why_unknown",
     };
     let counted = matches!(reason, Reason::Used | Reason::Phrase | Reason::Remembered);
-    let im = || kinds::table_of(why.and_then(|w| w.code.as_ref()).map_or(&[], |c| &c.kind));
+    let im = || kinds::table_im(why.and_then(|w| w.code.as_ref()).map_or(&[], |c| &c.kind));
     Said { im: (reason == Reason::Remembered).then(im), count: counted.then(|| why.map_or(0, |w| w.uses)), ..said(key) }
 }

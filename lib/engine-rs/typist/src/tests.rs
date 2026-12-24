@@ -1291,6 +1291,7 @@ fn pins_and_words_put_back_are_listed_under_their_keys_and_taken_off() {
     assert_eq!(typed(&mut t, "n").candidates, was);
 }
 
+// @Uat("PY-94")
 #[test]
 fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
     let row = |kind: &str, keys: &str| {
@@ -1318,6 +1319,10 @@ fn an_items_keys_are_shown_by_the_keyboard_they_are_typed_on() {
         (&format!("qk:{g18}"), "keys18", ""),
         (&format!("qk:{g14}"), "keys14", ""),
         ("qk:abcdef,ghijkl", "keys_own", ""),
+        (&format!("tb:engine-wubi98:{g18}"), "table_keys18", "五笔98"),
+        (&format!("tb:engine-wubi98:{g14}"), "table_keys14", "五笔98"),
+        ("tb:engine-cangjie:abc,def,ghi,jkl,mno,pqrs,tuv,wxyz", "table_nine", "仓颉"),
+        ("tb:engine-erbi:abcdef,ghijkl", "table_keys_own", "二笔"),
     ] {
         let r = row(kind, "ni");
         assert_eq!((r.form.as_str(), r.scheme.as_str()), (form, scheme), "{kind}");

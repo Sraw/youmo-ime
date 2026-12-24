@@ -129,6 +129,11 @@ pub(crate) const TABLES: [(&str, &str); 8] = [
     (im::STROKE, "笔画"),
 ];
 
+/// The table [im]'s name, [im] itself for one not known here.
+pub(crate) fn table_name(im: &str) -> String {
+    of(&TABLES, im).unwrap_or(im).to_string()
+}
+
 fn of<'a>(words: &[(&str, &'a str)], key: &str) -> Option<&'a str> {
     words.iter().find(|w| w.0 == key).map(|w| w.1)
 }

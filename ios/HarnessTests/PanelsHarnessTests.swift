@@ -191,7 +191,14 @@ final class PanelsHarnessTests: HarnessCase {
         func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
         var closed = false
         let cells = (0..<12).map { MorePanel.Cell(key: "\($0)", name: "第 \($0)", icon: "edit", act: {}) }
-        let more = lay(MorePanel(cells, look: look, held: { _ in }, closed: { closed = true }))
+        for saved in [true, false] {
+            let p = MorePanel(cells, look: look, saved: saved, held: { _ in }, closed: {})
+            func line(_ v: UIView) -> UILabel? {
+                v.accessibilityIdentifier == "more-not-saved" ? v as? UILabel : v.subviews.lazy.compactMap(line).first
+            }
+            XCTAssertEqual(line(p)?.text?.hasPrefix("学到的词现在没在保存") ?? false, !saved)
+        }
+        let more = lay(MorePanel(cells, look: look, saved: true, held: { _ in }, closed: { closed = true }))
         let close = all(more).first { $0.accessibilityIdentifier == "more-close" } as? UIButton
         let f = close.map { $0.convert($0.bounds, to: more) } ?? .null
         XCTAssertTrue(room.contains(f), "关闭 at \(f)")

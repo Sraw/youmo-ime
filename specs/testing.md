@@ -275,6 +275,12 @@ an unpacked text pack or `app/build/generated` (after `:app:compileEngineData :a
 :app:copySentenceModels`); a text is a file with a message a line, or a set (`.tsv`, its texts). Chat corpora and the
 labels stay out of the repo, their paths given; `eval/tests/learning` types made-up words.
 
+- `table-grouped <table.data> <pinyin.data> <set> --table <preset> --keys 18|17|14|9|6|<rows by /, keys by ,>`: a table on keys of several letters, whole
+  sentences through its session after the text before: words first and among five, sentences all first, keys a character, a key's time, first once one letter is told, whole codes whose next key would put in another word
+  (`another first`) and whether that key tops (`next key tops`), and (`--learned`) first and among five over four times through the set, one learning record for all of it. Words are cut as the word model cuts them, each in the table's fewest, by the longest code (`--typing full`) or the shortest it is first at on
+  the 26 keys (`simple`). `--typing table` with no `--keys` is `table`'s own typist, and gives its numbers (a test holds it to them). `--tier low|medium`, `--picked-char <log10>|off` (the sentence model's
+  weight a character, or not asked), `--hand` with `--by-place`, `--half` to tune on one half and report the other, `--scan <n>`: what random keys list against a scan of the whole table,
+  and the time of keys after wildcards. `--own <n>`: with n words of the user's own, with `--learned` the record's; `--merged <n>`: with a dictionary of n words merged in; `--top off`: 顶字 off.
 - `table-blind <data> <text>...`: one who knows a table's fixed order by heart (the table alone: no habits, no model)
   types 20,000 characters a text at each tier, and what goes in wrong is counted per 1,000 characters, 简码 (one or
   two keys) and longer codes apart, with the words not first in the table that are first now and the codes that no longer put themselves in. The typists: one learning nothing, one

@@ -789,8 +789,8 @@
 ### PY-94 [P1] 已学条目里的 14 键
 - **前提**：B0-14键。点 AS GH UI，长按第五个候选选 **固定首位**。
 - **操作**：打开 **用户词库** 的"固定的词"。
-- **预期**：那一条写着「14 键」，按键显示成 `as gh ui`，不是键盘内部的码（私用区字符）。
-- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；设备上不跑。
+- **预期**：那一条写着「14 键」，按键显示成 `as gh ui`，不是键盘内部的码（私用区字符）。码表在一键多字母的键盘上固定的写码表的名字和键盘（「五笔98 · 14 键」），按键一样写成字母；26 键上固定的照旧。
+- **JVM**：`WordsUatTest.aPinOnTheFourteenKeysIsListedUnderItsKeys`（:lib:ime-eval:uatTest，真数据：AS GH UI 上固定首位，记成 14 键的码）、`WordsPagesUatTest.aPinOnTheFourteenKeysSaysSoAndShowsItsLetters`（"固定的词"那一条写「14 键」、按键 `as gh ui`）；码表的那几行 `LearnedItemsFragmentTest.aTablesKeyboardIsNamedAndItsKeysAreLetters`、鸿蒙和 iPhone 共用的 Rust `an_items_keys_are_shown_by_the_keyboard_they_are_typed_on`；设备上不跑。
 
 ### PY-95 [P1] [共用] 14 键上的自带短语和自定义短语
 - **前提**：B0-14键。

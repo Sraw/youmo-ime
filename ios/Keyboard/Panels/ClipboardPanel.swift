@@ -24,6 +24,8 @@ final class ClipboardPanel: UIView {
     let header = UIStackView()
     private let host: Host
     private let colors: [String: UInt32]
+    private let look: SceneShellLook?
+    private let tabs: ScenePickerLook?
     private let clips = Shared.readOnly ? nil : ClipStore.clips
     private var settings = ClipSettings()
     private lazy var taking = ClipTake(SystemPasteboard(), taken, back: { [turn = host.turn] f in
@@ -89,9 +91,11 @@ final class ClipboardPanel: UIView {
     deinit { Self.alive -= 1 }
     #endif
 
-    init(colors: [String: UInt32], host: Host) {
+    init(colors: [String: UInt32], look: SceneShellLook?, tabs: ScenePickerLook? = nil, host: Host) {
         self.host = host
         self.colors = colors
+        self.look = look
+        self.tabs = tabs
         super.init(frame: .zero)
         #if DEBUG
         Self.alive += 1
@@ -134,7 +138,9 @@ final class ClipboardPanel: UIView {
     private func color(_ name: String, _ system: UIColor) -> UIColor { colors[name].map { UIColor(argb: $0) } ?? system }
     private var ink: UIColor { color("keyText", .label) }
     private var accent: UIColor { color("accentKey", .tintColor) }
-    private var entry: UIColor { color("clipboardEntry", .systemBackground) }
+    // a clip's card, a kind and a piece, as the theme's `clipboard`
+    private var entry: UIColor { look?.clipboardFill.map { UIColor(argb: $0) } ?? color("clipboardEntry", .systemBackground) }
+    private var words: UIColor { look?.clipboardColor.map { UIColor(argb: $0) } ?? ink }
 
     // MARK: the clips
 
@@ -328,6 +334,16 @@ final class ClipboardPanel: UIView {
         return b
     }
 
+    // as the theme has its categories, Android's too
+    private func tab(_ title: String, _ id: String, on: Bool, _ act: @escaping () -> Void) -> UIButton {
+        let b = button(title, id, on: on, act)
+        if let tabs {
+            b.setTitleColor(UIColor(argb: on ? tabs.shownText : tabs.text), for: .normal)
+            b.backgroundColor = on ? tabs.shownSide.map { UIColor(argb: $0) } : nil
+        }
+        return b
+    }
+
     private func showHeader() {
         header.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let room = UIView()
@@ -341,8 +357,8 @@ final class ClipboardPanel: UIView {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() }, room]
         } else {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() },
-                   button("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
-                   button("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
+                   tab("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
+                   tab("收藏", "clip-favorites", on: settings.favorites) { [weak self] in self?.choose(favorites: true) }, room]
             // in the room's place, the buttons after it kept
             if clipShowsEnter(locked: Self.locked, returns: settings.returns) {
                 // long-press Return's 换行, whatever the field makes of it (iOS has one Return)
@@ -506,7 +522,7 @@ final class ClipboardPanel: UIView {
             let b = UIButton(type: .custom, primaryAction: UIAction { [weak self] _ in self?.choose(kind: bit) })
             b.setTitle(name, for: .normal)
             b.titleLabel?.font = Self.cardFont
-            b.setTitleColor(on ? color("genericActiveForeground", .white) : ink, for: .normal)
+            b.setTitleColor(on ? color("genericActiveForeground", .white) : words, for: .normal)
             b.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: CGFloat(size.reach), right: 16)
             b.accessibilityIdentifier = "clip-kind-\(bit)"
             b.accessibilityLabel = "筛选：\(name)"
@@ -849,8 +865,9 @@ final class ClipboardPanel: UIView {
         cell.label.numberOfLines = 1
         cell.label.textAlignment = .center
         cell.label.text = split.texts[i]
-        cell.label.textColor = order != nil ? color("genericActiveForeground", .white) : isPiece(i) ? ink : ink.withAlphaComponent(0.6)
+        cell.label.textColor = order != nil ? color("genericActiveForeground", .white) : isPiece(i) ? words : ink.withAlphaComponent(0.6)
         cell.contentView.backgroundColor = order != nil ? color("genericActiveBackground", .tintColor) : isPiece(i) ? entry : .clear
+        cell.radius = look?.clipboardRadius
         cell.badge.text = order.map { " \($0 + 1) " }
         cell.badge.isHidden = order == nil
         cell.badge.backgroundColor = accent
@@ -871,8 +888,9 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
             return cell
         }
         cell.label.font = Self.cardFont
-        cell.label.textColor = ink
+        cell.label.textColor = words
         cell.contentView.backgroundColor = entry
+        cell.radius = look?.clipboardRadius
         if search != nil {
             let h = hits[at.item]
             let star = h.favorite != nil ? "★ " : ""
@@ -923,10 +941,13 @@ final class ClipCell: UICollectionViewCell {
     static let pad: CGFloat = 10
     let label = UILabel()
     let badge = UILabel()
+    /// The theme's corners, else the app's.
+    var radius: [Double]? {
+        didSet { if radius != oldValue { setNeedsLayout() } }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        contentView.layer.cornerRadius = 8
         label.lineBreakMode = .byTruncatingTail
         badge.font = .systemFont(ofSize: 10)
         badge.textAlignment = .center
@@ -950,6 +971,7 @@ final class ClipCell: UICollectionViewCell {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        Corners.set(contentView, radius, own: 8)
         label.frame = contentView.bounds.insetBy(dx: Self.pad, dy: min(Self.pad, 6))
         let w = max(14, badge.intrinsicContentSize.width)
         badge.frame = CGRect(x: contentView.bounds.width - w, y: 0, width: w, height: 14)

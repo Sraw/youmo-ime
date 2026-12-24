@@ -36,6 +36,8 @@ final class Typing {
         /// The syllables of the preedit a tap lists (UTF-16), and which of them is listed, -1 for none.
         var codeSyllables: [ClosedRange<Int>] = []
         var syllableListed = -1
+        /// The pieces of the preedit read other than as typed (UTF-16).
+        var corrected: [ClosedRange<Int>] = []
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -86,6 +88,7 @@ final class Typing {
                 Int(r.codeSyllables[$0])...Int(r.codeSyllables[$0 + 1])
             }
             syllableListed = Int(r.syllableListed)
+            corrected = stride(from: 0, to: r.corrected.count - 1, by: 2).map { Int(r.corrected[$0])...Int(r.corrected[$0 + 1]) }
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -498,6 +501,9 @@ final class Typing {
         if engine.takeKeptAside() { keptAside = true }
         if engine.takeUnkept(), keeps { unkept = true }
     }
+
+    /// What is learned reaches the disk, for ⋯'s line; an engine that keeps nothing by design has nothing to say.
+    var learningSaved: Bool { !keeps || engine?.learningSaved() != false }
 
     /// 允许完全访问 was turned on or off: the engine open is on the other's store.
     func accessChanged() {

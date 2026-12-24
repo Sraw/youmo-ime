@@ -25,7 +25,8 @@ final class KeyboardViewController: UIInputViewController {
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
         quickInput: { [weak self] in self?.quickInput() },
-        clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
+        clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], look: self?.bar.theme.shell,
+                                                       tabs: self?.bar.theme.ownTabs, host: Self.clipboardHost(self)) }))
     private var rows: UIView?
     private var mayLearn = true
     // the field was secret as it started or since, or another of its document before it

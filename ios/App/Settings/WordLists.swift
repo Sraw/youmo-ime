@@ -384,12 +384,16 @@ struct LearnedItemsView: View {
         "keys_own": "拼音 自己的分组", "shuangpin_keys_own": "双拼 自己的分组", "shuangpin_keys14": "双拼 14 键", "shuangpin_keys18": "双拼 18 键",
         "shuangpin_nine": "双拼九键", "handwriting": "手写", "strokes": "笔画查字", "zhuyin_nine": "注音九键",
         "zhuyin_full": "注音", "table": "码表",
+        "table_keys18": "18 键", "table_keys14": "14 键", "table_nine": "九键", "table_keys_own": "自己的分组",
     ]
 
     private func detail(_ i: LearnedItem) -> String {
         if list == .noPredict { return i.prev.isEmpty ? "整段：哪里都不再联想" : "不再跟在「\(i.prev)」后面联想" }
-        let scheme = i.scheme.isEmpty ? "" : schemeName(userDir: Schemes.dir, stored: i.scheme)
-        let form = (Self.forms[i.form] ?? "码表") + (scheme.isEmpty ? "" : " · \(scheme)")
+        let named = Self.forms[i.form] ?? "码表"
+        // a table's keyboard comes with the table's name
+        let table = i.form.hasPrefix("table_")
+        let scheme = i.scheme.isEmpty || table ? "" : schemeName(userDir: Schemes.dir, stored: i.scheme)
+        let form = table ? "\(i.scheme) · \(named)" : named + (scheme.isEmpty ? "" : " · \(scheme)")
         switch list {
         case .demoted: return "在 \(i.shown) 下排到第一页后面 · \(form)"
         case .tableBlocks: return "在 \(i.shown) 下不显示 · \(form)"
