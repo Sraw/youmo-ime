@@ -377,6 +377,11 @@ function takenOf(mail: WordMail, todo: WordOp[], now: number): WordsTaken | unde
   return taken.failed === true || asked - taken.id < UNDO_KEPT ? taken : undefined;
 }
 
+// [mail]'s wordsUndo while it may still be asked for
+export function undoKept(mail: WordMail, now: number): string {
+  return takenOf(mail, opsToDo(opsOf(mail.wordOps), mail.wordsDone), now) === undefined ? '' : mail.wordsUndo;
+}
+
 class Taken {
   last: WordsTaken | undefined;
 

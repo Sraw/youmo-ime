@@ -323,6 +323,42 @@ export default function settleTest() {
     });
 
     // @Uat("WD-126")
+    it('the_words_removed_leave_the_notes_with_a_clear_or_once_too_old_to_undo', 0, async () => {
+      const row: WordRow = { text: '甲', pinyin: '', count: 0, lastUsed: 0, idle: 0, order: 0, table: '' };
+      const field = async (p: Phone): Promise<string> => {
+        p.keyboard().field();
+        await written();
+        return p.sandbox.folder.get('requests-done.json') ?? '';
+      };
+      const cleared = new Phone();
+      cleared.ask({ id: 0, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] });
+      expect((await field(cleared)).includes('甲')).assertTrue();
+      cleared.clear(true);
+      const notes = await field(cleared);
+      expect(notes.length > 0 && !notes.includes('甲')).assertTrue();
+
+      // two seconds left of the hour
+      const removal = Date.now() - 3598 * 1000;
+      const left = new Phone();
+      const asked = new Phone();
+      for (const p of [left, asked]) {
+        p.app.put(WORD_OPS, JSON.stringify([{ id: removal, op: 'remove', kind: ADDED, text: '', pinyin: '', rows: [row] }]));
+        expect((await field(p)).includes('甲')).assertTrue();
+      }
+      asked.app.put(WORD_OPS, JSON.stringify([
+        { id: removal + 3599 * 1000, op: 'undo', kind: ADDED, text: '', pinyin: '', rows: [row], of: removal }
+      ]));
+      await new Promise<void>((resolve: () => void) => {
+        setTimeout(resolve, 2100);
+      });
+      const old = await field(left);
+      expect(old.length > 0 && !old.includes('甲')).assertTrue();
+      // asked for in time, done later
+      expect((await field(asked)).includes('甲')).assertFalse();
+      expect(asked.did.filter((d: string) => d.startsWith('undone')).join()).assertEqual('undone 甲');
+    });
+
+    // @Uat("WD-126")
     it('a_removal_is_undone_though_the_keyboard_was_killed_before_its_lists_were_written', 0, async () => {
       const p = new Phone();
       p.keyboard().field();

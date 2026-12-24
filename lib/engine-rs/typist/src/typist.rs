@@ -1383,10 +1383,6 @@ impl Typist {
             },
             p => p.to_string(),
         };
-        let Some(new) = word_lists::entry(text, &pinyin) else { return Ok(WordPut::Invalid) };
-        if word_lists::entry(&old.text, &old.pinyin).as_ref() == Some(&new) {
-            return Ok(WordPut::Put(pinyin));
-        }
         let mut listed = self.engine.user_words(Some(kind.rs())).map_err(|e| describe(&e))?;
         listed.retain(|w| WordRow::of(w).id() == old.id());
         let put = self.engine.edit_word(&self.time(), listed, text, &pinyin).map_err(|e| describe(&e))?;

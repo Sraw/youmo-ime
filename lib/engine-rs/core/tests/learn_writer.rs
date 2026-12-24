@@ -482,17 +482,56 @@ fn a_removal_the_disk_is_slow_to_answer_for_is_taken_out_or_said_not_to_be() {
         let taken = control.take_out(&records, &rows);
         answers.join().unwrap();
         b.settled();
-        if refused {
-            // what was typed since is not on the disk: a rewrite would lose it
-            assert_eq!(taken, TakenBack::Failed);
-            assert!(log.lock().unwrap().state().word_uses.contains_key(&u16s("词10")));
-        } else {
-            assert_eq!(taken, TakenBack::Done);
-            for s in [&replay(&b.bytes()), log.lock().unwrap().state()] {
-                assert!(s.mine.contains_key(&gone) && !s.buried.contains(&gone));
-                assert!(s.word_uses.contains_key(&u16s("词5")) && s.mine.contains_key(&u16s("词8")));
-                assert!(s.word_uses.contains_key(&u16s("词10")));
-            }
+        // what was typed since, refused or not, is on the disk with it
+        assert_eq!(taken, TakenBack::Done);
+        for s in [&replay(&b.bytes()), log.lock().unwrap().state()] {
+            assert!(s.mine.contains_key(&gone) && !s.buried.contains(&gone));
+            assert!(s.word_uses.contains_key(&u16s("词5")) && s.mine.contains_key(&u16s("词8")));
+            assert!(s.word_uses.contains_key(&u16s("词10")));
+        }
+    }
+}
+
+// @Uat("WD-126")
+#[test]
+fn a_record_refused_once_does_not_keep_a_later_removal_from_being_taken_back() {
+    for (name, refused, taken_back) in [("a-few", 20..22, true), ("too-many", 20..1000, false)] {
+        let b = Bench::new(&format!("take-out-after-{name}"));
+        let mut log = b.open();
+        type_on(&mut log, 0..5);
+        b.settled();
+        b.disk.refuses.store(true, SeqCst);
+        for i in refused {
+            log.record(word(i), &[], &[]);
+            b.settled();
+        }
+        b.disk.refuses.store(false, SeqCst);
+        type_on(&mut log, 5..9);
+        // deleted since: the refused record of it goes before that, not after it
+        log.delete(&u16s("词21"));
+        assert!(log.unwritten() > 0);
+        let gone = u16s("词3");
+        let log = Arc::new(Mutex::new(log));
+        let l = log.clone();
+        let mut control = LearningControl::new(move || l.clone(), Arc::new(Noon(b.day.clone())));
+        control.attach(&mut log.lock().unwrap());
+        let rows = control.rows_of([gone.clone()].into());
+        let token = control.undoable(|| {}, || log.lock().unwrap().delete(&gone));
+        let records = control.written(token).unwrap();
+        type_on(&mut log.lock().unwrap(), 9..11);
+        let was = log.lock().unwrap().state().snapshot(0);
+        let taken = control.take_out(&records, &rows);
+        let log = log.lock().unwrap();
+        if !taken_back {
+            // more than is kept to be written: nothing is lost of it
+            assert_eq!((taken, log.state().snapshot(0)), (TakenBack::Failed, was), "{name}");
+            continue;
+        }
+        assert_eq!((taken, log.unwritten()), (TakenBack::Done, 0), "{name}");
+        for s in [&replay(&b.bytes()), log.state()] {
+            assert!(s.mine.contains_key(&gone) && !s.buried.contains(&gone));
+            assert!(s.word_uses.contains_key(&u16s("词20")) && s.word_uses.contains_key(&u16s("词10")));
+            assert!(!s.word_uses.contains_key(&u16s("词21")) && s.buried.contains(&u16s("词21")));
         }
     }
 }

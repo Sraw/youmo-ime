@@ -253,10 +253,15 @@ impl LearningControl {
         Some(act.records.iter().map(|(r, _)| r.clone()).collect())
     }
 
+    /// The act [token] names, still the last, no longer to be taken back.
+    pub fn forget(&mut self, token: i64) {
+        locked(&self.acts).last.take_if(|a| a.token == token);
+    }
+
     /// Takes the act that wrote [records] back, made by this control or one of another process, what was learned since
     /// kept. Where a fold took them in, the words still deleted get what [rows_of](Self::rows_of) gave before the act.
-    /// [TakenBack::Gone] once cleared, and where each word is there again. [TakenBack::Failed] too while the disk
-    /// refuses records, which a rewrite would lose.
+    /// [TakenBack::Gone] once cleared, and where each word is there again. What the disk refused before goes into the
+    /// file with it; [TakenBack::Failed] too where that is no longer all kept, for the rewrite would lose it.
     pub fn take_out(&mut self, records: &[LearnRecord], rows: &[LearnRecord]) -> TakenBack {
         if records.is_empty() {
             return TakenBack::Done;
@@ -268,12 +273,11 @@ impl LearningControl {
             (self.on_error)(e);
             return TakenBack::Failed;
         }
-        if log.unwritten() > 0 {
-            return TakenBack::Failed;
-        }
+        let Some(refused) = log.refused_records() else { return TakenBack::Failed };
         let words = deleted(log.state(), records);
         let rewritten = log.rewrite(&mut |bytes, out| {
-            log_rewrites::without_run(bytes, records, out) || log_rewrites::with_rows(bytes, &words, rows, out)
+            let whole = log_rewrites::with_refused(bytes, &refused);
+            log_rewrites::without_run(&whole, records, out) || log_rewrites::with_rows(&whole, &words, rows, out)
         });
         drop(log);
         match rewritten {

@@ -86,6 +86,8 @@ pub enum LearningOp {
     OnPage(OnCandidate),
     /// The chip's 撤销 of [LearningResult::Done]'s undo.
     Undo(i64),
+    /// That undo is no longer offered: what it would take back need not be held.
+    UndoGone(i64),
     /// 「用我的输入习惯」 on or off: sessions are rebuilt.
     UseHabits(bool),
     /// 清掉最近.

@@ -64,6 +64,9 @@ sealed class LearningOp {
     /** The chip's 撤销 of [LearningResult.Done.undo]. */
     data class Undo(val token: Long) : LearningOp()
 
+    /** That undo is no longer offered: what it would take back need not be held. */
+    data class UndoGone(val token: Long) : LearningOp()
+
     /** 「用我的输入习惯」 on or off: sessions are rebuilt. */
     data class UseHabits(val on: Boolean) : LearningOp()
 

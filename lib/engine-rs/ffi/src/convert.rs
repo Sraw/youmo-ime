@@ -780,6 +780,7 @@ pub enum RsLearningOp {
     OnCandidate { on: RsOnCandidate },
     OnPage { on: RsOnCandidate },
     Undo { token: i64 },
+    UndoGone { token: i64 },
     UseHabits { on: bool },
     ClearRecent { span: RsSpan },
     ClearLearned { all: bool },
@@ -804,6 +805,7 @@ impl From<RsLearningOp> for LearningOp {
             RsLearningOp::OnCandidate { on } => LearningOp::OnCandidate(on_candidate(on)),
             RsLearningOp::OnPage { on } => LearningOp::OnPage(on_candidate(on)),
             RsLearningOp::Undo { token } => LearningOp::Undo(token),
+            RsLearningOp::UndoGone { token } => LearningOp::UndoGone(token),
             RsLearningOp::UseHabits { on } => LearningOp::UseHabits(on),
             RsLearningOp::ClearRecent { span } => LearningOp::ClearRecent(match span {
                 RsSpan::TenMinutes => Span::TenMinutes,

@@ -435,13 +435,24 @@ impl<'d> Lexicon<'d> {
 
     /// `blockAll`: the lists, both models, and the texts unpinned everywhere.
     pub fn block_all(&mut self, entries: &[Entry], learner: &mut Learner) -> usize {
+        let new = self.block_listed(entries, learner);
+        Self::unpin(entries, learner);
+        new
+    }
+
+    /// The lists and both models' part of [block_all](Self::block_all).
+    pub fn block_listed(&mut self, entries: &[Entry], learner: &mut Learner) -> usize {
         let new = self.list_blocked(entries);
         self.user(learner);
         self.block_homes(entries);
+        new
+    }
+
+    /// The texts of [entries] unpinned everywhere.
+    pub fn unpin(entries: &[Entry], learner: &mut Learner) {
         let mut seen: HashSet<&Text> = HashSet::new();
         let texts: Vec<Text> = entries.iter().filter(|e| seen.insert(&e.text)).map(|e| e.text.clone()).collect();
         learner.unpin_everywhere(&texts);
-        new
     }
 
     /// `unblock`: sessions kept.

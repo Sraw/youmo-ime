@@ -254,6 +254,7 @@ class RustEngineConversionsTest {
             LearningOp.Report(1, "a") to RsLearningOp.OnCandidate(RsOnCandidate(RsCandidateAct.REPORT, 1, "a")),
             LearningOp.OnPage(LearningOp.Pin(2, "b")) to RsLearningOp.OnPage(RsOnCandidate(RsCandidateAct.PIN, 2, "b")),
             LearningOp.Undo(9) to RsLearningOp.Undo(9),
+            LearningOp.UndoGone(9) to RsLearningOp.UndoGone(9),
             LearningOp.UseHabits(false) to RsLearningOp.UseHabits(false),
             LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES) to RsLearningOp.ClearRecent(RsSpan.TEN_MINUTES),
             LearningOp.ClearRecent(LearningOp.Span.HOUR) to RsLearningOp.ClearRecent(RsSpan.HOUR),

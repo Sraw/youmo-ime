@@ -8,6 +8,7 @@
 use super::engines::Engines;
 use super::im;
 use super::keyboard::event;
+use super::lexicon::Lexicon;
 use super::removal::Removal;
 use crate::learn::backup::restore_stash;
 use crate::learn::control::LearningControl;
@@ -107,6 +108,10 @@ impl<'d> Engines<'d> {
                 self.on_candidate(im, &o.at(first + o.index, None), host)
             }),
             LearningOp::Undo(token) => self.undo_op(im, *token),
+            LearningOp::UndoGone(token) => {
+                self.undo_gone(*token);
+                LearningResult::Done(NO_UNDO)
+            }
             LearningOp::UseHabits(on) => {
                 self.set_use_habits(*on);
                 LearningResult::Done(NO_UNDO)
@@ -278,6 +283,12 @@ impl<'d> Engines<'d> {
         LearningResult::Done(NO_UNDO)
     }
 
+    // the removal, by far the most of an undo, is a copy of the words' whole history
+    fn undo_gone(&mut self, token: i64) -> Option<Inverse> {
+        self.with_control(|_, c| c.forget(token));
+        self.undo.take_if(|(t, _)| *t == token).map(|(_, i)| i)
+    }
+
     // the undo kept for [token], run once the record took the act back
     fn inverse(&mut self, token: i64) {
         let Some((t, inverse)) = self.undo.take() else { return };
@@ -305,7 +316,7 @@ impl<'d> Engines<'d> {
         }
     }
 
-    // what [r] took off the lists, on them again; what was not there, as [r] has it
+    // what [r] took off the lists, on them again, any pins of the blocked still on; what was not there, as [r] has it
     fn relist(&mut self, r: &Removal) -> Removal {
         let mut lexicon = self.parts.lexicon.borrow_mut();
         let blocked = r.blocked.iter().filter(|e| !lexicon.blocked_of(&e.text).contains(e)).cloned().collect();
@@ -313,7 +324,9 @@ impl<'d> Engines<'d> {
         let english = r.english.iter().filter(|t| !now.contains(*t)).cloned().collect();
         let added = lexicon.re_add(&r.added).into_iter().map(|e| (0, e)).collect();
         lexicon.put_voice_always(&r.always, true);
-        lexicon.re_block(&r.blocked, &mut self.parts.learner.borrow_mut());
+        if !r.blocked.is_empty() {
+            lexicon.block_listed(&r.blocked, &mut self.parts.learner.borrow_mut());
+        }
         lexicon.english_blocks().borrow_mut().block(&r.english);
         drop(lexicon);
         self.drop_sessions();
@@ -321,20 +334,20 @@ impl<'d> Engines<'d> {
     }
 
     /// [LearningOp::RemoveWords] with what [put_back](Self::put_back) takes to undo it, later and in another process;
-    /// None where the disk refused it, nothing removed.
+    /// None where the disk refused it, nothing removed. That is the caller's to keep: no [LearningOp::Undo] is left.
     pub fn remove_kept(&mut self, words: &[super::UserWord]) -> Option<Removal> {
         let LearningResult::Done(token) = self.apply(None, &LearningOp::RemoveWords(words.to_vec())) else {
             return None;
         };
-        match &self.undo {
-            Some((t, Inverse::Removed(removal))) if *t == token => Some(removal.clone()),
+        match self.undo_gone(token) {
+            Some(Inverse::Removed(removal)) => Some(removal),
             _ => None,
         }
     }
 
     /// The words of [r] as they were: listed where they were, with their uses, last days and marks, and what was
     /// learned since kept. The lists first, as the record's rewrite is what a later try looks for; not done, neither
-    /// has them.
+    /// has them. Unpinned last, as a pin put on since cannot be put back with the lists.
     pub fn put_back(&mut self, r: &Removal) -> TakenBack {
         let always = self.parts.lexicon.borrow().voice_always();
         let back = self.relist(r);
@@ -347,6 +360,8 @@ impl<'d> Engines<'d> {
             lexicon.put_voice_always(&always, false);
             lexicon.unblock(&back.blocked);
             lexicon.english_blocks().borrow_mut().unblock(&back.english);
+        } else if !r.blocked.is_empty() {
+            Lexicon::unpin(&r.blocked, &mut self.parts.learner.borrow_mut());
         }
         self.drop_sessions();
         self.forgotten();
@@ -354,9 +369,13 @@ impl<'d> Engines<'d> {
     }
 
     /// [old] made the added word [text] [pinyin]: false if it does not read so. The new one first, and the old off
-    /// only once that is kept, so that a kill between leaves both. Where the disk refuses either, the old alone stays.
+    /// only once that is kept, so that a kill between leaves both. Where the disk refuses either, the old alone stays;
+    /// nothing is changed where an old one reads so already.
     pub fn edit_word(&mut self, old: &[super::UserWord], text: &str, pinyin: &str) -> bool {
         let Some(new) = word_lists::entry(text, pinyin) else { return false };
+        if old.iter().any(|w| word_lists::entry(&lossy(&w.text), &lossy(&w.pinyin)).as_ref() == Some(&new)) {
+            return true;
+        }
         let refused = self.refused();
         let (there, blocked) = {
             let lexicon = self.parts.lexicon.borrow();

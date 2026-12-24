@@ -155,6 +155,26 @@ pub fn without_run(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> boo
     true
 }
 
+/// [log] with the records the disk refused, each with how many were written after it, in their places: after the
+/// snapshot where a fold has taken those in since.
+pub fn with_refused(log: &[u8], refused: &[(usize, Vec<u8>)]) -> Vec<u8> {
+    let spans = spans(log);
+    let mut reader = Reader::new();
+    let cut = spans.iter().position(|&s| matches!(decode(log, s, &mut reader), Some(LearnRecord::Cut)));
+    let tail = cut.map_or(0, |i| i + 1);
+    let mut out = log[..RecordFormat::HEADER_SIZE].to_vec();
+    let mut left = refused.iter().peekable();
+    for i in 0..=spans.len() {
+        while let Some((_, r)) = left.next_if(|(after, _)| spans.len().saturating_sub(*after).max(tail) <= i) {
+            out.extend_from_slice(r);
+        }
+        if let Some(&(start, end)) = spans.get(i) {
+            out.extend_from_slice(&log[start..end]);
+        }
+    }
+    out
+}
+
 /// [log] with those of [words] its snapshot has deleted there again as [rows] have them ([LearnState::remember]), what
 /// was written since as it is. False, nothing written, where it has none of them deleted.
 pub fn with_rows(log: &[u8], words: &HashSet<Text>, rows: &[LearnRecord], to: &mut Vec<u8>) -> bool {
@@ -281,12 +301,24 @@ fn decode(log: &[u8], (start, end): (usize, usize), reader: &mut Reader) -> Opti
 
 #[cfg(test)]
 mod tests {
-    use super::{clear_since, without_import};
+    use super::{clear_since, with_refused, without_import};
     use crate::learn::log::replay;
     use crate::learn::record::{Code, words};
     use crate::learn::records::{FORMAT, encode};
     use crate::learn::{Commit, LearnRecord, Row};
     use crate::text::{Text, lossy, u16s};
+
+    #[test]
+    fn a_refused_record_goes_where_it_was_learned_and_never_into_the_snapshot() {
+        let day =
+            |minute| encode(&LearnRecord::Forget { minute, day: 0, text: u16s("词"), older: false, buries: false });
+        let log = [FORMAT.header(), day(1), encode(&LearnRecord::Cut), day(2), day(3)].concat();
+        let with = |refused: &[(usize, Vec<u8>)]| with_refused(&log, refused);
+        assert_eq!(with(&[]), log);
+        let all = with(&[(9, day(4)), (1, day(5)), (1, day(6)), (0, day(7))]);
+        let there = [day(1), encode(&LearnRecord::Cut), day(4), day(2), day(5), day(6), day(3), day(7)].concat();
+        assert_eq!(all, [FORMAT.header(), there].concat());
+    }
 
     // contract: no build writes the words it takes in so any more, older ones' records have them
     // @Uat("PR-72")

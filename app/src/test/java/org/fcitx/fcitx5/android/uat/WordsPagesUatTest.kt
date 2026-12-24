@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.net.Uri
+import android.os.Looper
 import android.text.SpannableString
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
@@ -37,6 +38,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.PinyinCustomPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.UserWordsFragment
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,6 +50,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.time.Duration
 import java.util.concurrent.CountDownLatch
 
 @RunWith(RobolectricTestRunner::class)
@@ -149,6 +152,14 @@ class WordsPagesUatTest : SettingsPageUat() {
                 api.calls.clear()
                 view(s(R.string.learning_undo)).performClick()
                 until("asked again") { "learning(Undo(token=9))" in api.calls }
+            },
+            "let go of once no longer offered" to {
+                until("offered") { s(R.string.learning_undo) in shown() }
+                assertFalse(api.calls.toString(), "learning(UndoGone(token=9))" in api.calls)
+                until("gone") {
+                    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+                    "learning(UndoGone(token=9))" in api.calls
+                }
             },
             "no longer to be taken back: said so" to { undoSays(LearningResult.Unavailable, R.string.learning_undo_gone) },
         )

@@ -50,6 +50,7 @@ import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.core.withEngineLibrary
+import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -367,12 +368,13 @@ class UserWordListFragment : Fragment() {
 
     private suspend fun words() = viewModel.fcitx.runOnReady { source.words(this) }
 
-    // back together, what was learned since kept; offered again where the disk refused it
+    // back together, what was learned since kept; offered again where the disk refused it. The engine holds what was
+    // removed till the offer is gone
     private fun offerUndo(n: Int, token: Long) {
         val root = view ?: return
+        val fcitx = viewModel.fcitx
         Snackbar.make(root, resources.getQuantityString(R.plurals.learning_removed, n, n), Snackbar.LENGTH_LONG)
             .setAction(R.string.learning_undo) {
-                val fcitx = viewModel.fcitx
                 val app = root.context.applicationContext
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
@@ -395,7 +397,24 @@ class UserWordListFragment : Fragment() {
                     if (undone == LearningResult.Failed) offerUndo(n, token)
                 }
             }
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                    if (event != DISMISS_EVENT_ACTION) undoGone(fcitx, token)
+                }
+            })
             .show()
+    }
+
+    private fun undoGone(fcitx: HostConnection, token: Long) {
+        fcitx.lifecycleScope.launch {
+            try {
+                fcitx.runOnReady { learning(LearningOp.UndoGone(token)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "Letting a removal go failed")
+            }
+        }
     }
 
     private fun restoreCorrection(word: UserWord) {

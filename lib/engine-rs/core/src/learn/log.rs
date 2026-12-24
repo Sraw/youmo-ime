@@ -106,17 +106,51 @@ impl Disk {
     }
 }
 
+/// The records in the state alone, in order, each with how many were written before it since the first: a rewrite puts
+/// them where they belong, for one after a deletion of its word would bring that back.
+#[derive(Default)]
+struct Refused {
+    records: Vec<(usize, Vec<u8>)>,
+    size: usize,
+    written: usize,
+    /// More than is kept of them, or of a place not known.
+    lost: bool,
+}
+
 /// What did not reach the disk.
 struct Missed {
     unwritten: AtomicUsize,
+    refused: Mutex<Refused>,
     told: AtomicBool,
     unkept: Mutex<Box<dyn FnMut() + Send>>,
 }
 
 impl Missed {
-    fn records(&self, n: usize) {
-        self.unwritten.fetch_add(n, Ordering::SeqCst);
+    fn records(&self, records: Vec<Vec<u8>>) {
+        let mut refused = locked(&self.refused);
+        self.unwritten.fetch_add(records.len(), Ordering::SeqCst);
+        for record in records {
+            refused.size += Behind::size(&record);
+            let written = refused.written;
+            refused.records.push((written, record));
+        }
+        if refused.size > MAX_BEHIND {
+            refused.lost = true;
+            refused.records = Vec::new();
+        }
+        drop(refused);
         self.tell();
+    }
+
+    fn wrote(&self, n: usize) {
+        if self.unwritten.load(Ordering::SeqCst) > 0 {
+            locked(&self.refused).written += n;
+        }
+    }
+
+    fn none(&self) {
+        *locked(&self.refused) = Refused::default();
+        self.unwritten.store(0, Ordering::SeqCst);
     }
 
     fn tell(&self) {
@@ -141,6 +175,9 @@ impl Behind {
 
     fn write(mut self) {
         self.written = self.disk.with(|s| s.append(&self.record));
+        if self.written {
+            self.missed.wrote(1);
+        }
     }
 }
 
@@ -148,7 +185,7 @@ impl Drop for Behind {
     fn drop(&mut self) {
         self.disk.behind.fetch_sub(Self::size(&self.record), Ordering::SeqCst);
         if !self.written {
-            self.missed.records(1);
+            self.missed.records(vec![std::mem::take(&mut self.record)]);
         }
     }
 }
@@ -220,6 +257,7 @@ impl LearnLog {
             fold_daily: options.fold_daily,
             missed: Arc::new(Missed {
                 unwritten: AtomicUsize::new(0),
+                refused: Mutex::default(),
                 told: AtomicBool::new(false),
                 unkept: Mutex::new(options.unkept),
             }),
@@ -412,8 +450,8 @@ impl LearnLog {
         let LearnRecord::Commit(commit) = &record else { unreachable!("made a commit above") };
         let (seq, new_day) = (commit.seq, self.new_day(commit.local_day));
         let commit = commit.clone();
-        let kept = self.append(bytes, By::Typing);
-        self.tell_if_unkept(kept, 1);
+        let kept = self.append(&bytes, By::Typing);
+        self.tell_if_unkept(kept, vec![bytes]);
         self.changing();
         let befores = self.state.apply(&record);
         if let Some(a) = self.appended.as_mut() {
@@ -858,16 +896,23 @@ impl LearnLog {
     }
 
     // whether [record] was written, or goes to the writer in its turn
-    fn append(&self, record: Vec<u8>, by: By) -> bool {
+    fn append(&self, record: &[u8], by: By) -> bool {
         match &self.writer {
-            Some(_) if by == By::Typing && !self.only_kept => self.append_behind(record),
-            _ => self.append_now(|s| s.append(&record)),
+            Some(_) if by == By::Typing && !self.only_kept => self.append_behind(record.to_vec()),
+            _ => self.append_now(1, |s| s.append(record)),
         }
     }
 
-    fn append_now(&self, write: impl FnOnce(&mut RecordStore) -> bool) -> bool {
+    // [write] of [n] records
+    fn append_now(&self, n: usize, write: impl FnOnce(&mut RecordStore) -> bool) -> bool {
         match self.at_rest() {
-            Ok(disk) => disk.is_some_and(|d| d.with(write)),
+            Ok(disk) => {
+                let written = disk.is_some_and(|d| d.with(write));
+                if written {
+                    self.missed.wrote(n);
+                }
+                written
+            }
             Err(e) => {
                 (self.on_error)(e);
                 false
@@ -882,6 +927,8 @@ impl LearnLog {
         // a record is taken whatever its size where nothing waits
         if waits > 0 && waits + size > MAX_BEHIND {
             (self.on_error)(io::Error::other("the disk is too far behind what is learned: in memory alone"));
+            // those waiting are still to be written before it
+            locked(&self.missed.refused).lost = true;
             return false;
         }
         disk.behind.fetch_add(size, Ordering::SeqCst);
@@ -908,11 +955,11 @@ impl LearnLog {
             bytes.push(b);
         }
         // one write for all: a write per word took over a second for 100 000 words
-        let written = bytes.is_empty() || self.append_now(|s| s.append_all(&bytes));
+        let written = bytes.is_empty() || self.append_now(bytes.len(), |s| s.append_all(&bytes));
         if self.refuses(written) {
             return;
         }
-        self.tell_if_unkept(written, kept.len());
+        self.tell_if_unkept(written, bytes);
         self.changing();
         for record in &kept {
             self.state.apply(record);
@@ -938,11 +985,11 @@ impl LearnLog {
             (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
             return Put::TooLong;
         };
-        let kept = self.append(bytes, by);
+        let kept = self.append(&bytes, by);
         if self.refuses(kept) {
             return Put::Refused;
         }
-        self.tell_if_unkept(kept, 1);
+        self.tell_if_unkept(kept, vec![bytes]);
         if tell {
             self.changing();
         }
@@ -961,6 +1008,13 @@ impl LearnLog {
         self.missed.unwritten.load(Ordering::SeqCst)
     }
 
+    /// Those records, each with how many were written after it; None where not all of them are kept.
+    pub fn refused_records(&self) -> Option<Vec<(usize, Vec<u8>)>> {
+        let refused = locked(&self.missed.refused);
+        let after = |(before, record): &(usize, Vec<u8>)| (refused.written - before, record.clone());
+        (!refused.lost).then(|| refused.records.iter().map(after).collect())
+    }
+
     /// Changes the disk did not take, so far.
     pub fn refused(&self) -> usize {
         self.refused
@@ -977,7 +1031,7 @@ impl LearnLog {
     }
 
     // [records] about to be applied, [written] or not: the first not written is reported
-    fn tell_if_unkept(&mut self, written: bool, records: usize) {
+    fn tell_if_unkept(&mut self, written: bool, records: Vec<Vec<u8>>) {
         if written {
             return;
         }
@@ -1083,7 +1137,7 @@ impl LearnLog {
         let mut was = std::mem::replace(&mut self.state, now);
         // imported words keep their places, so a model over them and a typing session go on
         self.state.keep_imports_of(&mut was, end_undo);
-        self.missed.unwritten.store(0, Ordering::SeqCst);
+        self.missed.none();
         if let Some(l) = self.listener.as_mut() {
             l(&Changes::between(&was, &self.state));
         }
