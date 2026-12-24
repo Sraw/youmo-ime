@@ -132,8 +132,6 @@ interface EngineDoors : Closeable {
 
     fun addEnglishWord(text: String): Boolean
 
-    fun forgetEnglishWords(texts: Collection<String>)
-
     /** 恢复纠正 of English words the user kept from correction: corrected again, counts kept. */
     fun restoreEnglishCorrection(texts: Collection<String>)
 

@@ -102,7 +102,6 @@ class NoDataDoorsTest {
         "removeWords/1" to userData { removeWords(listOf(word)) },
         "englishWords/0" to userData { englishWords() },
         "addEnglishWord/1" to userData { addEnglishWord("youmo") },
-        "forgetEnglishWords/1" to userData { forgetEnglishWords(listOf("youmo")) },
         "restoreEnglishCorrection/1" to userData { restoreEnglishCorrection(listOf("youmo")) },
         "importWords/2" to userData { importWords(sequenceOf("测试 ce shi"), "a.txt") },
         "importBatches/0" to userData { importBatches() },

@@ -95,6 +95,9 @@ sealed class LearningOp {
     /** 一起删掉 on the lexicon page: added words deleted, learned ones forgotten, blocked ones shown again; undoable. */
     data class RemoveWords(val words: List<UserWord>) : LearningOp()
 
+    /** English words forgotten: uses, pairs, whether added or never corrected; undoable. */
+    data class ForgetEnglish(val texts: List<String>) : LearningOp()
+
     /**
      * 编辑 of a listed [word]: [LearningResult.Unavailable] where [text] [pinyin] does not read, [LearningResult.Failed] where
      * the disk refused it; either way the word is as it was.

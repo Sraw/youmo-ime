@@ -321,9 +321,7 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
                 requireContext().showingFileErrors("common words import") {
                     val now = CommonWords.of(ui.entries.toList()).importing(parsed.words)
                     if (now.added + now.updated == 0) return@setPositiveButton
-                    // shown whole: an add offered an undo that deleted the pre-import words too
-                    ui.showAll(now.words.words)
-                    dirty = true
+                    ui.changeAll(now.words.words, getString(R.string.common_words_import_done, now.added, now.updated)) { dirty = true }
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)

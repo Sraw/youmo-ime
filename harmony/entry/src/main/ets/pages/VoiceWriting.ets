@@ -18,7 +18,7 @@ import {
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const MAX_FILE = 1024 * 1024;
+const MAX_FILE = 8 * 1024 * 1024;
 
 @Entry
 @ComponentV2

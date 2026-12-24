@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.inputMethodManager
@@ -236,7 +237,7 @@ class SoftKeyboardTest {
     @Test
     fun englishOffersAWordOnceTyped() {
         // not left learned by an earlier run, nor kept after this one
-        fun forget() = withFcitx { forgetEnglishWords(listOf("qwzx")) }
+        fun forget() = withFcitx { learning(LearningOp.ForgetEnglish(listOf("qwzx"))) }
         forget()
         try {
             launch(inputMethod = ENGLISH)

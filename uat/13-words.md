@@ -389,8 +389,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-65 [P0] 打开自定义短语、常用词页不提示「已添加」，已有的不会被撤销删掉
 - **前提**：B0-设置；已有自定义短语 `bj` →「北京」，常用词「米字旁 → 米、糸」「木字旁 → 木」。
 - **操作**：进 **词库与短语 → 自定义短语**，等列表出来；点 **+** 加 `sh` →「上海」；返回。进 **常用词**，等列表出来；⋮ → **导入** 一个只有「你好 → 您好」的文件，确认框点确定；返回再进这两页。
-- **预期**：打开两页时底部都不弹「已添加 N 个项目 / 撤销」（0.6.0 和 0.6.1 测试版会弹，点撤销就把已有的短语、常用词全删了，离开页面时存成空的）；手动加短语照常提示「已添加 sh,1=上海」；导入常用词后列表是三条，底部不弹「已添加 3 个项目 / 撤销」（那个撤销连导入前就有的两条也删）；回来两页的条目都在。
-- **JVM**：`ListPagesReadUatTest.openingTheCustomPhrasesOffersNoUndoOfThePhrasesRead`（打开不弹，手动加照常提示，存下两条）、`ListPagesReadUatTest.openingOrImportingTheCommonWordsOffersNoUndoThatDeletesThem`（打开、导入都不弹撤销，存下三条）；设备上不跑。
+- **预期**：打开两页时底部都不弹「已添加 N 个项目 / 撤销」（0.6.0 和 0.6.1 测试版会弹，点撤销就把已有的短语、常用词全删了，离开页面时存成空的）；手动加短语照常提示「已添加 sh,1=上海」；导入常用词后列表是三条，底部写「新增 1 个，更新 0 个」，那里的 **撤销** 只退掉这次导入（0.6.x 的「已添加 3 个项目」连导入前就有的两条也删）；回来两页的条目都在。
+- **JVM**：`ListPagesReadUatTest.openingTheCustomPhrasesOffersNoUndoOfThePhrasesRead`（打开不弹，手动加照常提示，存下两条）、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`（打开不弹，导入的撤销只退掉导入，存下三条）；设备上不跑。
 
 ### WD-38 [P1] 带拼音的 GBK 词库里夹着几行只写词的，照样能导入
 - **前提**：无（JVM）。
@@ -739,3 +739,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：**英文词库** 里加 Youmoo、Jingmiao，回试用框打开一次键盘再回来；长按一个，点 **全选**、**忘掉**，确认，马上点 **撤销**；再全部忘掉一次，点搜索框让键盘先做完，再点 **撤销**，回试用框打开一次键盘，回来看。
 - **预期**：确认框问「忘掉这 2 个词？」；忘掉后底下写「已删掉 2 个」；两次撤销后两个词都在，次数和「不再自动改」跟原来一样，中间学到的词也在。
 - **自动**：Words.test.ets `englishForgottenIsOffTheListAtOnceAndUndoneByWhatWasKeptOfIt`、Rust `english_words_forgotten_are_put_back_by_an_engine_opened_since_with_what_was_added_meanwhile`、`english_words_forgotten_are_put_back_whole_once_the_record_is_folded`（中间过了一夜，学习记录整理过）。
+
+### WD-133 [P1] 安卓：英文词库忘掉的词、导入的常用词和语音写法，都能撤销
+- **前提**：英文词库里有 teh（「不再自动改」，打过几次）；常用词有「米字旁 → 米、糸」「木字旁 → 木」；语音写法有「微信 → WeChat」。
+- **操作**：**英文词库** 里点 teh 选 **忘掉**，点底部提示里的 **撤销**；**常用词** 导入只有「你好 → 您好」的文件，点 **撤销**，再导入一次后离开；**语音写法** 导入「微信 → Weixin」「克 → g」，点 **撤销**。
+- **预期**：忘掉后提示「已删掉 1 个」，撤销后 teh 回来，次数和「不再自动改」跟原来一样；常用词导入后提示「新增 1 个，更新 0 个」，撤销后只少这次导入的，原来两条都在；语音写法提示「新增 1 条，更新 1 条」，撤销后「微信」又写成 WeChat。
+- **JVM**：`WordsPagesUatTest.englishWordsForgottenAreTakenBack`、`EngineBackedHostApiTest`、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`、`VoiceWritingPageUatTest.aRuleAddedImportedExportedSavedAndAllDeleted`；设备上不跑。

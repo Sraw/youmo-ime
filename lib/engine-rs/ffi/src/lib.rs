@@ -968,10 +968,6 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.add_english_word(&text.0))
     }
 
-    pub fn forget_english_words(&self, time: Time, texts: Vec<Utf16>) -> Result<(), EngineError> {
-        self.call(Some(&time), |e, _| e.forget_english_words(&text::units(texts)))
-    }
-
     pub fn import_words(&self, time: Time, lines: Vec<String>, file: String) -> Result<RsImported, EngineError> {
         self.call(Some(&time), |e, _| e.import_words(&lines, &file).into())
     }

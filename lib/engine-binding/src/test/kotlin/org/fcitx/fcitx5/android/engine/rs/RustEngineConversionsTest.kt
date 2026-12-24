@@ -267,6 +267,7 @@ class RustEngineConversionsTest {
             LearningOp.ListItems(LearningOp.Listed.TABLE_BLOCKS) to RsLearningOp.ListItems(RsListed.TABLE_BLOCKS),
             LearningOp.ListItems(LearningOp.Listed.DEMOTED) to RsLearningOp.ListItems(RsListed.DEMOTED),
             LearningOp.RemoveWords(listOf(word)) to RsLearningOp.RemoveWords(listOf(rsWord)),
+            LearningOp.ForgetEnglish(listOf("teh")) to RsLearningOp.ForgetEnglish(listOf("teh")),
             LearningOp.EditWord(word, "你号", "ni hao") to RsLearningOp.EditWord(rsWord, "你号", "ni hao"),
             LearningOp.RestoreCorrection(listOf("x")) to RsLearningOp.RestoreCorrection(listOf("x")),
             LearningOp.VoiceAlways("x", true) to RsLearningOp.VoiceAlways("x", true),

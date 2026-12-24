@@ -92,6 +92,20 @@ class EngineBackedHostApiTest {
     }
 
     @Test
+    @Uat("WD-133")
+    fun `English words forgotten come back as they were`() = runTest {
+        val api = EngineBackedHostApi(engines(folder.newFolder()))
+        listOf("zork", "youmo").forEach { assertTrue(api.addEnglishWord(it)) }
+        val before = api.englishWords()
+        val done = api.learning(LearningOp.ForgetEnglish(before.map { it.text })) as LearningResult.Done
+        assertEquals(emptyList<UserWord>(), api.englishWords())
+        assertTrue(api.addEnglishWord("later"))
+        assertEquals(LearningResult.Done(), api.learning(LearningOp.Undo(done.undo)))
+        assertEquals(before.toSet(), api.englishWords().filter { it.text != "later" }.toSet())
+        assertEquals(before.size + 1, api.englishWords().size)
+    }
+
+    @Test
     @Uat("WD-127")
     fun `a learned word edited to another reading stays, with those added by hand`() = runTest {
         val api = EngineBackedHostApi(engines(folder.newFolder()))

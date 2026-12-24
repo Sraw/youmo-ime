@@ -1501,6 +1501,7 @@
     <string name="common_word_listed">这个词已经在列表里，点它编辑</string>
     <string name="common_words_delete_all">删除全部 %1$d 个常用词？</string>
     <string name="common_words_import_counts">新增 %1$d 个，更新 %2$d 个，跳过 %3$d 行</string>
+    <string name="common_words_import_done">新增 %1$d 个，更新 %2$d 个</string>
     <string name="common_words_import_line">第 %1$d 行「%2$s」：%3$s</string>
     <string name="common_words_import_full">「%1$s」：常用词已满 2000 个</string>
     <string name="common_word_keys_full_pinyin_only">%1$s（只在全拼 26 键）</string>
@@ -1528,6 +1529,7 @@
     <string name="voice_writing_delete_all">删除全部 %1$d 条语音写法？</string>
     <string name="voice_writing_delete_all_unread">删除全部 %1$d 条语音写法，连同读不懂的 %2$d 行？</string>
     <string name="voice_writing_import_counts">新增 %1$d 条，更新 %2$d 条，跳过 %3$d 行</string>
+    <string name="voice_writing_import_done">新增 %1$d 条，更新 %2$d 条</string>
     <string name="voice_writing_import_full">「%1$s」：语音写法已满 500 条</string>
     <string name="voice_writing_newer">语音写法是新版本的输入法存的，这个版本读不了，也不会改动它</string>
     <string name="voice_writing_unread">语音写法里有 %1$d 行读不懂，没有用上，其余照常：到 设置 → 语音输入 → 语音写法 看看</string>
