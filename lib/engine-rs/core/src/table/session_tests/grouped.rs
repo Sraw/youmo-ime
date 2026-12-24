@@ -415,16 +415,17 @@ fn a_pinyin_entry_is_read_by_the_same_keys_after_the_codes() {
 }
 
 #[test]
-fn a_full_code_is_topped_where_pinyin_goes_on_and_pinyin_alone_is_not() {
+fn a_fifth_key_pinyin_reads_on_goes_on_as_pinyin() {
     let typist = Typist::new();
     let meta = "header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n";
     let table = made(meta, &["@shuang 双", "@zhong 中", "naaa 工", "shua 刷"]);
     let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::wubi_pinyin()));
-    let s = press(&mut t, &FOURTEEN, "shuan");
-    assert_eq!((lossy(&s.commit), lossy(&s.preedit)), ("刷".into(), t_roots("n")), "shuan goes on to shuang");
+    let s = press(&mut t, &FOURTEEN, "shuang");
+    assert_eq!((lossy(&s.commit), listed(&mut t)), (String::new(), vec!["双".to_string()]));
     t.act(Action::Reset);
-    let s = press(&mut t, &FOURTEEN, "zhong");
-    assert_eq!((lossy(&s.commit), listed(&mut t)), (String::new(), vec!["中".to_string()]));
+    // no pinyin goes on from shua by a
+    let s = press(&mut t, &FOURTEEN, "shuaa");
+    assert_eq!(lossy(&s.commit), "刷");
 }
 
 #[test]
@@ -501,6 +502,42 @@ fn two_of_the_users_own_words_go_before_the_tables_second() {
     let second = of("你").max(of("事"));
     let mine = ["你你", "事事", "是是", "你是"].iter().filter(|w| of(w) < second).count();
     assert_eq!((mine, l.len()), (2, 6), "{l:?}");
+}
+
+#[test]
+fn of_words_the_record_has_two_go_before_the_tables_second_too() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事"]);
+    let words = ["你你", "事事", "是是", "你是"];
+    words.iter().for_each(|w| typist.log.lock().unwrap().make_mine(&u16s(w), &u16s("ni ni")));
+    let coded = vec![("qwiy", "你你"), ("wwiy", "事事"), ("wqiy", "是是"), ("qqiy", "你是")];
+    let shared = Rc::new(Given { words: coded, own: true, ..Given::default() });
+    let parts = TableParts { shared, ..typist.parts(&table, on(&FOURTEEN, kept())) };
+    let mut t = typist.with(&table, parts);
+    press(&mut t, &FOURTEEN, "wqiy");
+    let l = listed(&mut t);
+    let second = l.iter().rposition(|w| ["你", "事"].contains(&w.as_str())).expect("listed");
+    assert_eq!((l[..second].iter().filter(|w| words.contains(&w.as_str())).count(), l.len()), (2, 6), "{l:?}");
+}
+
+#[test]
+fn the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record() {
+    let typist = Typist::new();
+    let table = dictionary(&["qyuh 你", "qyuh 事", "qyuh 是"]);
+    let nine = ["abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"];
+    let digits = Grouping { letters: NineKeyLetters::standard().clone(), ..grouping(&nine) };
+    let digits = TableOptions { grouping: Some(Arc::new(digits)), ..kept() };
+    let mut t = typist.session(&table, digits.clone());
+    let digit = |t: &mut Typing| u16s("7984").into_iter().for_each(|k| drop(t.act(Action::key(k))));
+    for _ in 0..2 {
+        digit(&mut t);
+        let at = listed(&mut t).iter().position(|w| w == "是").expect("listed");
+        t.act(Action::Pick(at as i32));
+    }
+    assert_eq!(uses_on(&typist, &nine, "qyuh", "是"), 2);
+    let mut own = typist.session(&table, on(&nine, kept()));
+    press(&mut own, &nine, "qyuh");
+    assert_eq!(listed(&mut own)[0], "是");
 }
 
 #[test]

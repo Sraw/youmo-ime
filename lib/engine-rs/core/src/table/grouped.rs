@@ -3,7 +3,7 @@
 
 //! A table on keys of several letters: the codes the keys typed may be, those alone that go on to some entry.
 
-use super::dictionary::TableDictionary;
+use super::dictionary::{MAX_MATCHES, TableDictionary};
 use super::merged::{Coded, Item, entry_item};
 use super::saved::{ByCode, is_saved};
 use super::shared::SharedWords;
@@ -15,9 +15,6 @@ use std::rc::Rc;
 
 /// Unfinished words of one length are sorted by frequency this many at a time: a first key leads to thousands.
 const SORTED_AT_ONCE: usize = 64;
-
-/// Of the words a wildcard finds, the most listed.
-pub const MOST_WILD: usize = 2048;
 
 /// The keys of several letters a table is typed on, each a code of [letters], and how what they may be is placed.
 #[derive(Clone, Debug, PartialEq)]
@@ -39,9 +36,10 @@ impl Grouping {
         }
     }
 
-    /// [code] by the keys it is typed on, a letter fixed or not alike.
+    /// [code] by the keys it is typed on, a letter fixed or not alike; one set of codes for the same keys on any keyboard.
     pub(super) fn filed(&self, code: &[u16], wildcard: Option<u16>) -> Text {
-        let key = |&c: &u16| if Some(c) == wildcard { c } else { self.plain(self.letters.key(c)) };
+        let key =
+            |&c: &u16| if Some(c) == wildcard { c } else { self.letters.filed_code(self.plain(self.letters.key(c))) };
         code.iter().map(key).collect()
     }
 
@@ -131,7 +129,7 @@ impl Layer {
         self.wild.as_ref().map_or(!self.coded.is_empty(), |w| w.leads) || !self.spelt.is_empty()
     }
 
-    /// The table's entries under each code of [length] keys these may be; with a wildcard no more than [MOST_WILD].
+    /// The table's entries under each code of [length] keys these may be; with a wildcard no more than [MAX_MATCHES].
     pub fn whole(&self, table: &TableDictionary, length: usize) -> Vec<Range<usize>> {
         let Some(wild) = &self.wild else {
             return self.coded.iter().map(|l| exact(table, l, length)).collect();
@@ -145,7 +143,7 @@ impl Layer {
                 _ => out.push(i..i + 1),
             }
         }
-        let (each, every) = shared_out(&out.iter().map(Range::len).collect::<Vec<_>>(), MOST_WILD);
+        let (each, every) = shared_out(&out.iter().map(Range::len).collect::<Vec<_>>(), MAX_MATCHES);
         out.into_iter().step_by(every).map(|r| r.start..r.end.min(r.start + each)).collect()
     }
 

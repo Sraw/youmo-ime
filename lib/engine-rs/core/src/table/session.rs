@@ -933,15 +933,9 @@ impl<'d> TableSession<'d> {
         let mut next = self.input.clone();
         next.push(c);
         let full = self.input.len() >= self.table.max_length;
-        // keys of several letters nearly always go on to some pinyin entry too
-        (full && (self.table.pinyin_marker.is_none() || (self.options.grouping.is_some() && self.offers_whole())))
+        (full && self.table.pinyin_marker.is_none())
             || self.options.end_keys.contains(self.input.last().expect("a key"))
             || (self.tops_on_no_match(self.marks()) && !self.leads_anywhere(&next))
-    }
-
-    fn offers_whole(&self) -> bool {
-        let mut page = (0..self.options.page_size as i32).map_while(|i| self.at(i));
-        page.any(|i| !i.pinyin && i.phrase.is_none() && i.code.len() == self.input.len())
     }
 
     fn commits_itself(&self, item: &Item) -> bool {

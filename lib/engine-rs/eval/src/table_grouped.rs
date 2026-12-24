@@ -19,6 +19,7 @@ use std::sync::atomic::AtomicI64;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use youmo_engine::data::PinyinData;
+use youmo_engine::learn::Habits;
 use youmo_engine::learn::habits::LogHabits;
 use youmo_engine::learn::log::{LearnLog, LogOptions};
 use youmo_engine::pinyin::{NineKeyLetters, Touch};
@@ -26,7 +27,7 @@ use youmo_engine::rerank::Reranker;
 use youmo_engine::rerank::reranker::{LIMIT, WEIGHT};
 use youmo_engine::session::{Action, Context, Session, Snapshot};
 use youmo_engine::table::{
-    Grouping, MOST_WILD, NoShared, SHORT, SLIPS, SharedWords, TableDictionary, TableLanguage, TableOptions,
+    Grouping, MAX_MATCHES, NoShared, SHORT, SLIPS, SharedWords, TableDictionary, TableLanguage, TableOptions,
     TableSession,
 };
 use youmo_engine::text::{Text, code_point_count, is_han, lossy, u16s};
@@ -74,6 +75,8 @@ struct Went {
     fixed: usize,
     /// Words of a full code left waiting, and those with another word first, which the next key puts in.
     full: (usize, usize),
+    /// Of those, the ones a next word's key follows at once, and those it puts in.
+    followed: (usize, usize),
     micros: Vec<i64>,
     misses: Vec<String>,
 }
@@ -436,6 +439,10 @@ impl<'s> Typist<'s> {
             // a gap is another key's
             let next = units.get(i + 1).filter(|u| u.after_gap.is_empty()).map(|u| u.code[0]);
             let next = next.map(|c| self.setup.options.grouping.as_ref().map_or(c, |g| g.letters.key(c)));
+            if let Some(c) = next.filter(|_| unit.code.len() == self.dictionary.max_length) {
+                went.followed.0 += 1;
+                went.followed.1 += usize::from(session.tops(c));
+            }
             match at {
                 Some(0) if next.is_some_and(|c| session.tops(c)) => topped.clone_from(&unit.word),
                 Some(0) => {
@@ -483,6 +490,10 @@ impl<'s> Typist<'s> {
         let clock = Arc::new(StepClock(AtomicI64::new(1_790_856_000_000)));
         let log = LearnLog::new(None, clock, LogOptions::default());
         let record = Arc::new(LogHabits::new(Arc::new(Mutex::new(log)), silent()));
+        for word in self.own.own.values().flatten() {
+            record.make_mine(word, &u16s(&vec!["a"; word.len()].join(" ")));
+            ensure!(record.mine_order(word) >= 0, "{} not the user's", lossy(word));
+        }
         let mut run = TableRun::new(self.dictionary.clone(), self.setup.preset.clone(), None);
         let mut known = HashMap::new();
         let mut all = Vec::with_capacity(TIMES);
@@ -522,7 +533,7 @@ impl<'s> Typist<'s> {
         let typed = keys.iter().all(|&k| session.apply(&Action::key(k)).handled);
         let listed = if typed { session.candidates(0, t.size() as i32 + 1) } else { Vec::new() };
         let listed: HashSet<Text> = listed.into_iter().map(|c| c.text).collect();
-        if wild && scanned.len() > MOST_WILD {
+        if wild && scanned.len() > MAX_MATCHES {
             return listed.difference(&scanned).cloned().collect();
         }
         scanned.symmetric_difference(&listed).cloned().collect()
@@ -609,14 +620,14 @@ fn report(what: &str, tier: &str, o: &Options, all: &[Went], learned: &[(usize, 
     micros.sort_unstable();
     let time = |p| percentile(&micros, p).unwrap_or(0).to_string();
     let homographs = sum(|w| w.homographs.0);
-    let full = sum(|w| w.full.0);
+    let (full, followed) = (sum(|w| w.full.0), sum(|w| w.followed.0));
     let or_none = |has: bool, of: String| if has { of } else { "-".into() };
     let options = ["picked-char", "by-place", "hand", "own", "merged", "top"]
         .iter()
         .filter_map(|n| Some(format!("{n}={}", o.get(n)?)))
         .collect::<Vec<_>>();
     println!(
-        "table\tkeys\ttyping\ttier\toptions\thalf\twords\tmissing\tfirst\tfive\tsentence\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tfixed\tlearning: first by time\tfive by time\tfull codes\tanother first\thomographs\thomographs first"
+        "table\tkeys\ttyping\ttier\toptions\thalf\twords\tmissing\tfirst\tfive\tsentence\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tfixed\tlearning: first by time\tfive by time\tfull codes\tanother first\tnext key tops\thomographs\thomographs first"
     );
     let row = [
         what.to_string(),
@@ -638,6 +649,7 @@ fn report(what: &str, tier: &str, o: &Options, all: &[Went], learned: &[(usize, 
         or_none(!learned.is_empty(), learned.iter().map(|l| of(l.1)).collect::<Vec<_>>().join(" ")),
         sum(|w| w.full.0).to_string(),
         or_none(full > 0, percent(sum(|w| w.full.1), full, 1)),
+        or_none(followed > 0, percent(sum(|w| w.followed.1), followed, 1)),
         homographs.to_string(),
         or_none(homographs > 0, percent(sum(|w| w.homographs.1), homographs, 1)),
     ];

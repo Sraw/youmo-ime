@@ -291,13 +291,25 @@ impl<'d> TableSession<'d> {
             mine.extend(added.into_iter().map(|(_, t)| t));
             // the user's of 0.7.3 that could not be converted
             mine.extend(codes.iter().flat_map(|c| self.saved.saved(c)).map(|(_, t)| t));
-            if self.options.grouping.is_some() {
+            let grouped = self.options.grouping.is_some();
+            if grouped {
                 // under one code they are a few, under hundreds a page
                 let theirs: HashSet<Text> = mine.into_iter().collect();
                 mine = original[..reach].iter().map(|&at| text(at)).filter(|t| theirs.contains(t)).take(MINE).collect();
             }
             let aside = |at: usize| aside(self, &text(at));
-            habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &aside, &text)
+            habit_order::order(
+                &*h,
+                &self.keyed(code),
+                &prev,
+                Some(&mine),
+                grouped,
+                &original,
+                reach,
+                &own,
+                &aside,
+                &text,
+            )
         };
         match ordered {
             Some((placed, ranked)) => {

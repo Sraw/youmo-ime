@@ -391,6 +391,12 @@ impl NineKeyLetters {
         self.keys.iter().position(|k| k.contains(&c)).map_or(c, |k| self.codes[k])
     }
 
+    /// [code] in a record by [tag](Self::tag): the nine keys' digits as the same groups' of a layout's own.
+    pub fn filed_code(&self, code: u16) -> u16 {
+        let at = self.codes.iter().position(|&c| c == code).filter(|_| !self.is_grouped);
+        at.map_or(code, |k| FIRST_CUSTOM_CODE + k as u16)
+    }
+
     /// Codes as their key's first letter, 拆字 as U, the rest lower case. Nine-key digits stay digits.
     pub fn as_typed(&self, text: &[u16]) -> Vec<u16> {
         let mut out = Vec::with_capacity(text.len());
