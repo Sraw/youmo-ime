@@ -291,10 +291,11 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_fcitx5_between(fc):
     again(fc)
     t.call("FocusIn")
     t.get_ready()
-    through = []
+    through, waits = [], []
     for sym, states, up, repeat, at in steps:
         t.events.clear()
         taken = t.key(sym, states, up, repeat, at)
+        waits.append(t.took_ms)
         f.pump(0.004)
         commit = "".join(e[1] for e in t.events if e[0] == "commit")
         through.append((str(int(taken)), commit, t.preedit, " ".join(a.strip() + b for a, b in t.candidates)))
@@ -316,6 +317,11 @@ def the_keys_of_the_shared_script_do_what_they_do_with_no_fcitx5_between(fc):
     differ = [i for i, (a, b) in enumerate(zip(direct, through)) if a != b]
     print(f"    {len(steps)} steps, {sum(d[2] != '' for d in direct)} with a composition, "
           f"{sum(d[1] != '' for d in direct)} that put text in; {len(differ)} differ")
+    if differ:
+        slow = max(range(len(waits)), key=waits.__getitem__)
+        print(f"    the longest a key took: {waits[slow]:.0f} ms, at step {slow}")
+        for i in range(max(0, differ[0] - 30), differ[0] + 2):
+            print("   ", i, steps[i], direct[i], through[i], f"{waits[i]:.0f} ms")
     holds(not differ, [(i, steps[i], direct[i], through[i]) for i in differ[:3]])
 
 

@@ -6,7 +6,7 @@ use std::time::Instant;
 use youmo_desk_ui::keys::{acts, is_letter};
 use youmo_desk_ui::reply::fit;
 use youmo_wire::link::{Link, Ports};
-use youmo_wire::message::{Answer, BEFORE_MOST, Field, Key, Program, Request, Shown};
+use youmo_wire::message::{Answer, BEFORE_MOST, Before, Field, Key, Program, Request, Shown};
 
 // an engine that went on answering for this long is worth starting again
 const SERVED_MS: u64 = 60_000;
@@ -32,8 +32,8 @@ pub struct Door<P: Ports> {
     met: Option<u64>,
     // since when every engine there was of another protocol
     refused: Option<u64>,
-    // the text before the cursor, as the program had it since the last word went in; whether the engine was told
-    before: Option<(String, bool)>,
+    // the text before the cursor, as the program had it since the last word went in
+    before: Option<Before>,
 }
 
 impl<P: Ports> Door<P> {
@@ -68,6 +68,10 @@ impl<P: Ports> Door<P> {
         }
         let began = Instant::now();
         let shown = self.ask(Request::Key { context, key });
+        if !key.up && acts(key.sym) && shown.as_ref().is_none_or(|s| !s.taken) {
+            // the program changes its text by it, and tells anew
+            self.before = None;
+        }
         match &shown {
             Some(_) if self.notes => {
                 self.link.tell(Request::Note(format!(
@@ -116,8 +120,8 @@ impl<P: Ports> Door<P> {
         let read = self
             .field
             .is_some_and(|(id, f)| id == context && !f.secret && !f.private && f.program == Program::Ordinary);
-        if read && self.before.as_ref().is_none_or(|b| b.0 != text) {
-            self.before = Some((text.to_owned(), false));
+        if read {
+            self.before = Some(text.into());
         }
     }
 
@@ -145,9 +149,6 @@ impl<P: Ports> Door<P> {
         if let Some(welcome) = welcome {
             self.starts.met();
             self.met = Some(now);
-            if let Some(before) = &mut self.before {
-                before.1 = false;
-            }
             self.notes = welcome.notes;
             // it knows nothing of the field yet
             if let (Some((context, field)), false) = (self.field, matches!(request, Request::Focus { .. })) {
@@ -158,9 +159,8 @@ impl<P: Ports> Door<P> {
             && !key.up
             && !self.composing
             && is_letter(key)
-            && let Some((text, told @ false)) = &mut self.before
+            && let Some(text) = &self.before
         {
-            *told = true;
             // not waited for
             self.link.tell(Request::Before { context: *context, text: text.clone() });
         }
@@ -199,14 +199,8 @@ pub fn key(sym: i32, states: i32, code: u32, time_ms: u32, now_ms: u64, up: bool
 
 /// The end of `text` before its character `cursor` that the engine may be told.
 pub fn last(text: &str, cursor: usize) -> &str {
-    let end = text.char_indices().nth(cursor).map_or(text.len(), |(at, _)| at);
-    let mut units = 0;
-    let fits = |c: &char| {
-        units += c.len_utf16();
-        units <= BEFORE_MOST
-    };
-    let bytes: usize = text[..end].chars().rev().take_while(fits).map(char::len_utf8).sum();
-    &text[end - bytes..end]
+    let text = text.char_indices().nth(cursor).map_or(text, |(end, _)| &text[..end]);
+    text.char_indices().rev().nth(BEFORE_MOST - 1).map_or(text, |(from, _)| &text[from..])
 }
 
 #[cfg(test)]
@@ -244,11 +238,14 @@ mod tests {
             if !e.request.answered() {
                 return Some(());
             }
-            match e.request {
-                Request::Key { key, .. } if is_letter(&key) => w.typed.push(char::from(key.sym as u8)),
-                _ => w.typed.clear(),
-            }
-            let answer = Answer::Shown(Shown { preedit: w.typed.clone(), taken: true, ..Shown::default() });
+            let commit = match e.request {
+                Request::Key { key, .. } if is_letter(&key) => {
+                    w.typed.push(char::from(key.sym as u8));
+                    String::new()
+                }
+                _ => std::mem::take(&mut w.typed),
+            };
+            let answer = Answer::Shown(Shown { preedit: w.typed.clone(), commit, taken: true, ..Shown::default() });
             self.1.push_back(Reply { seq: e.seq, engine_us: 1, answer }.frame()[4..].to_vec());
             Some(())
         }
@@ -398,10 +395,10 @@ mod tests {
     }
 
     #[test]
-    fn the_text_before_the_cursor_is_told_once_as_a_word_is_begun_and_of_no_field_not_to_be_read() {
+    fn the_text_before_the_cursor_is_told_as_a_word_is_begun_and_of_no_field_not_to_be_read() {
         let (world, mut door, _) = door(true);
         let told = |world: &Shared| -> Vec<String> {
-            let told = |r: Request| if let Request::Before { text, .. } = r { Some(text) } else { None };
+            let told = |r: Request| if let Request::Before { text, .. } = r { Some(text.to_string()) } else { None };
             world.borrow_mut().heard.drain(..).filter_map(told).collect()
         };
         door.focus(1, PLAIN);
@@ -419,7 +416,7 @@ mod tests {
         assert_eq!(told(&world), ["今天天"]);
         letter(&mut door, ' ');
         letter(&mut door, 'n');
-        assert_eq!(told(&world), [""; 0], "told once");
+        assert_eq!(told(&world), [""; 0], "the engine knows what it put in");
         for field in [
             Field { secret: true, ..PLAIN },
             Field { private: true, ..PLAIN },
@@ -435,11 +432,10 @@ mod tests {
     }
 
     #[test]
-    fn no_more_than_sixty_four_units_before_the_cursor() {
+    fn no_more_than_sixty_four_characters_before_the_cursor() {
         assert_eq!(last("今天天气", 2), "今天");
         assert_eq!((last("", 0), last("ab", 9)), ("", "ab"));
-        assert_eq!(last(&"好".repeat(99), 80).chars().count(), 64);
-        // two units each, and none is halved
-        assert_eq!(last(&format!("{}a", "😀".repeat(40)), 41), format!("{}a", "😀".repeat(31)));
+        assert_eq!(last(&format!("好{}天", "😀".repeat(64)), 65), "😀".repeat(64));
+        assert_eq!(last(&format!("好{}", "😀".repeat(63)), 64).chars().count(), 64);
     }
 }

@@ -95,6 +95,8 @@ go("foot")
 key("-k", "Return")
 key("-M", "ctrl", "d", "-m", "ctrl")
 look("foot left in the middle of nihao", repr(open("/tmp/foot").read()))
+said = open(fc.calls_path).read().splitlines()
+look("the text before the cursor told, GTK 4 and foot", [c for c in said if c.startswith("before")])
 
 # Chromium: the page says in its title what is in the field
 PAGE = ("data:text/html,<title>-</title><input id=i {} autofocus style='font-size:30px'><script>i.oninput=i.onblur="
@@ -105,6 +107,7 @@ for name, kind, extra in [("plain", "", []), ("incognito", "", ["--incognito"]),
     browser = opened(["chromium", "--no-sandbox", "--ozone-platform=wayland", "--disable-gpu", "--no-first-run",
                       f"--user-data-dir=/tmp/chromium-{name}", *extra, "--app=" + PAGE.format(kind)], f"chromium-{name}",
                      "chrom")
+    look(f"chromium {name} fields", [line for line in fields(fc) if "focus:1" in line])
     look(f"chromium {name} told", sorted({c.split(" ", 2)[-1] for c in told(fc)}))
     settle(2)
     before = fc.learned()
@@ -114,7 +117,9 @@ for name, kind, extra in [("plain", "", []), ("incognito", "", ["--incognito"]),
     shoot(f"chromium-{name}")
     opened(["foot", "cat"], "foot2", "foot")
     look(f"chromium {name} left in the middle of nihao", title("chrom"))
-    look(f"chromium {name} letters the engine had", sum(c.startswith("key") for c in fc.calls()))
+    calls = fc.calls()
+    look(f"chromium {name} text before the cursor told", [c for c in calls if c.startswith("before")])
+    look(f"chromium {name} letters the engine had", sum(c.startswith("key") for c in calls))
     run("swaymsg", '[app_id="foot"] kill')
     browser.terminate()
     browser.wait(20)

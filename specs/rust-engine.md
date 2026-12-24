@@ -684,7 +684,7 @@ per line.
   program's to its end. After three engines in a row that did not serve for a minute the door starts no more, and says
   why over a word: an engine that ends puts `Ended`'s name into `ended` beside the sockets, as the bus passes no exit
   code on. The text before the cursor comes from fcitx5's surrounding text and is told, unanswered, as a word is begun,
-  of an ordinary program's field alone; what is there from before the engine's own last commit is not.
+  of an ordinary program's field alone; one from before the engine's last commit, or a key the program had, is not.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
   behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
