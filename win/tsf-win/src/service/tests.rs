@@ -152,7 +152,7 @@ impl Model {
                 }
                 Answer::Shown(Shown { commit, ..self.shown() })
             }
-            Request::Seen { .. } | Request::Note(_) => return None,
+            Request::Seen { .. } | Request::Before { .. } | Request::Note(_) => return None,
             Request::Hold { .. } | Request::Choose { .. } => {
                 self.card = matches!(request, Request::Hold { .. });
                 Answer::Shown(self.shown())

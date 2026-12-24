@@ -5,7 +5,7 @@ use crate::home::Home;
 use crate::manage::{About, Answered, Here, Manager};
 use crate::pace::{Pace, Timing};
 use crate::settings::Settings;
-use crate::system::{Computer, Setup, System};
+use crate::system::{Again, Computer, System};
 use crate::{Desk, Shortcuts};
 use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
@@ -93,8 +93,8 @@ struct Work<'a> {
 }
 
 impl<'a> Work<'a> {
-    fn new(system: &'a dyn System, setup: Setup, note: &mut Note) -> Result<Work<'a>, String> {
-        let Setup { computer, data, app, checker } = setup;
+    fn new(system: &'a dyn System, setup: Again, note: &mut Note) -> Result<Work<'a>, String> {
+        let Again { computer, data, app, checker } = setup;
         if let Err(e) = std::fs::create_dir_all(&data).map_err(|e| e.to_string()).and_then(|()| system.shut(&data)) {
             note(format!("not all of the folder is kept from programs of low integrity: {e}"));
         }
@@ -343,7 +343,8 @@ impl<'a> Work<'a> {
 
 /// The engine on the thread that calls, until there is nobody left to hear or another build is installed. Err: it failed,
 /// and a process that goes on without it would hold its callers for nothing.
-pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Result<(), String> {
+pub fn serve(system: &dyn System, setup: impl Into<Again>, heard: &Receiver<Heard>) -> Result<(), String> {
+    let setup = setup.into();
     // the engine's own messages have whole paths, and the folder's names the user
     let data = setup.data.to_string_lossy().into_owned();
     let bare = |line: String| line.replace(&data, "…");
@@ -352,7 +353,7 @@ pub fn serve(system: &dyn System, setup: Setup, heard: &Receiver<Heard>) -> Resu
 
 fn served(
     system: &dyn System,
-    setup: Setup,
+    setup: Again,
     heard: &Receiver<Heard>,
     mut note: impl FnMut(String),
 ) -> Result<(), String> {
@@ -414,7 +415,8 @@ fn served(
                 continue;
             }
             Heard::Manager(here) => {
-                managers = if here { managers + 1 } else { managers - 1 };
+                // one open since before this engine started was never counted
+                managers = if here { managers + 1 } else { managers.saturating_sub(1) };
                 if managers == 0 {
                     work.manager.left();
                 }

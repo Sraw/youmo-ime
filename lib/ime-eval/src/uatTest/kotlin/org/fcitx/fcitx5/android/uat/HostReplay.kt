@@ -534,7 +534,7 @@ class HostReplay(
                     .associate { it.relativeTo(home).invariantSeparatorsPath to it.readBytes() }
             }
             val files = RsModuleFiles(
-                punctuation = PUNCTUATION, punctuationEnabled = true, halfWidthAfterLatinOrNumber = false, typePairedTogether = false,
+                punctuation = PUNCTUATION, punctuationEnabled = true, punctuationEnabledInTerminal = false, halfWidthAfterLatinOrNumber = false, typePairedTogether = false,
                 chttransEnabled = emptyList(), quickPhraseDirs = listOfNotNull(quickPhrases), mine = emptyList(), used = emptyList(),
             )
             val data = object : RsModuleData {

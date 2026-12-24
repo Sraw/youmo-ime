@@ -26,7 +26,7 @@ class SandboxProbe {
         engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
         val pkg = File(repo, "app/src/main/host-assets/pkgdata")
         val read = RsModuleFiles(
-            punctuation = File(pkg, "punctuation/punc.mb.zh_CN").readText(), punctuationEnabled = true,
+            punctuation = File(pkg, "punctuation/punc.mb.zh_CN").readText(), punctuationEnabled = true, punctuationEnabledInTerminal = false,
             halfWidthAfterLatinOrNumber = false, typePairedTogether = false, chttransEnabled = listOf("engine-pinyin"),
             quickPhraseDirs = emptyList(), mine = emptyList(), used = emptyList(),
         )

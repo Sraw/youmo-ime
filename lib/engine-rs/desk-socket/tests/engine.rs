@@ -9,11 +9,11 @@ use std::os::unix::net::UnixListener;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use youmo_desk::system::{Computer, Front, Setup, System};
+use youmo_desk::system::{Computer, Ended, Front, Setup, System};
 use youmo_desk_socket::admin;
 use youmo_desk_socket::dial::{Dialler, to_engine};
 use youmo_desk_socket::doors::Numbers;
@@ -37,6 +37,14 @@ const UID: &str = "YOUMO_TEST_UID";
 // where [child] has its sockets, if not in the folder; that it types over none, as on macOS
 const RUN: &str = "YOUMO_TEST_RUN";
 const SILENT: &str = "YOUMO_TEST_SILENT";
+// how many of its first starts panic
+const STARTING: &str = "YOUMO_TEST_STARTING";
+// where else it does: `key`, once at a key; `told`, as it is told of its end
+const PANICS: &str = "YOUMO_TEST_PANICS";
+
+fn panics(at: &str) -> bool {
+    std::env::var(PANICS).is_ok_and(|all| all.split(',').any(|one| one == at))
+}
 
 // one that fits a frame, as `long` sends it
 fn long_frame(message: &[u8]) -> Vec<u8> {
@@ -45,17 +53,24 @@ fn long_frame(message: &[u8]) -> Vec<u8> {
 
 struct Machine;
 
+static AT_A_KEY: AtomicBool = AtomicBool::new(false);
+
 impl System for Machine {
     fn now_ms(&self) -> u64 {
         now_ms()
     }
     fn front(&self) -> Front {
+        static ONCE: AtomicBool = AtomicBool::new(false);
+        assert!(!AT_A_KEY.load(Ordering::Acquire) || ONCE.swap(true, Ordering::AcqRel), "a key");
         Front::Whoever
     }
     fn program(&self, _: u32) -> Result<Program, String> {
         Ok(Program::Unknown)
     }
     fn dark(&self) -> bool {
+        static STARTS: AtomicU32 = AtomicU32::new(0);
+        let most = std::env::var(STARTING).map_or(0, |n| n.parse().unwrap());
+        assert!(STARTS.fetch_add(1, Ordering::AcqRel) >= most, "a start");
         false
     }
     fn offset_ms(&self) -> i32 {
@@ -67,8 +82,9 @@ impl System for Machine {
     fn open_settings(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
-    fn ended(&self, code: i32) {
-        eprintln!("ended {code}");
+    fn ended(&self, code: i32, why: Ended) {
+        eprintln!("ended {code} {why:?}");
+        assert!(!panics("told"), "told");
     }
     fn note(&self, line: String) {
         eprintln!("{line}");
@@ -96,6 +112,12 @@ fn child() {
         std::thread::spawn(move || {
             let up = shell.up(lock::WAIT + Duration::from_secs(3));
             eprintln!("typed {}", up && shell.press('n').is_some());
+            if panics("key") {
+                AT_A_KEY.store(true, Ordering::Release);
+                let lost = shell.press('i').is_none();
+                let up = shell.up(Duration::from_secs(10));
+                eprintln!("lost {lost}, again {}", up && shell.typed("ha").preedit.replace([' ', '\''], "") == "ha");
+            }
         });
     }
     serve::serve(&Machine, setup(root.join("data")), &sockets, own, &numbers, &to, &heard)
@@ -468,36 +490,81 @@ fn a_lock_that_cannot_be_had_in_a_folder_that_can_be_written_ends_the_engine() {
     }
 }
 
-#[test]
-fn a_shells_process_whose_engine_cannot_start_is_told_and_lives_on_until_it_is_replaced() {
-    let lives_on = |lock: &str, code: i32| {
-        let place = Place::new();
-        let _held = if lock.is_empty() {
-            Some(lock::take(&place.data_dir().join(DATA_LOCK), Duration::ZERO).unwrap())
-        } else {
-            std::fs::create_dir_all(place.root().join(lock)).unwrap();
-            None
-        };
-        let log = place.root().join("log");
-        let mut c = place.command();
-        c.env(SILENT, "1").stderr(std::fs::File::create(&log).unwrap());
-        let mut engine = Engine(c.spawn().unwrap());
-        for what in [&format!("ended {code}"), "typed false"] {
-            let start = Instant::now();
-            while !std::fs::read_to_string(&log).unwrap().contains(what) {
-                assert!(start.elapsed() < lock::WAIT + UP, "{lock}: not {what}");
-                std::thread::sleep(Duration::from_millis(50));
+// the shell's process, and what it has said once `what` is among it
+fn with_a_shell(place: &Place, env: &[(&str, &str)]) -> (Engine, impl Fn(&str) -> String) {
+    let log = place.root().join("log");
+    let mut c = place.command();
+    c.env(SILENT, "1").envs(env.iter().copied()).stderr(std::fs::File::create(&log).unwrap());
+    let said = move |what: &str| {
+        let start = Instant::now();
+        loop {
+            let said = std::fs::read_to_string(&log).unwrap();
+            if said.contains(what) {
+                return said;
             }
+            assert!(start.elapsed() < lock::WAIT + UP, "not {what}: {said}");
+            std::thread::sleep(Duration::from_millis(50));
         }
-        assert!(engine.ended(Duration::ZERO).is_none(), "{lock}");
-        place.install();
-        assert_eq!(engine.ended(Duration::from_secs(10)).expect("left").code(), Some(LEFT), "{lock}");
     };
+    (Engine(c.spawn().unwrap()), said)
+}
+
+#[test]
+fn a_shells_process_whose_engine_cannot_start_is_told_why_and_lives_on_until_it_is_replaced() {
+    let lives_on = |bad: &str, code: i32, why: Ended| {
+        let place = Place::new();
+        let mut held = None;
+        match bad {
+            "" => held = Some(lock::take(&place.data_dir().join(DATA_LOCK), Duration::ZERO).unwrap()),
+            "data" => {
+                std::fs::remove_dir_all(place.data_dir()).unwrap();
+                std::os::unix::fs::symlink("/", place.data_dir()).unwrap();
+            }
+            "panics" => {}
+            lock => std::fs::create_dir_all(place.root().join(lock)).unwrap(),
+        }
+        // told of it, it panics as well
+        let env: &[_] = if bad == "panics" { &[(STARTING, "2"), (PANICS, "told")] } else { &[] };
+        let (mut engine, said) = with_a_shell(&place, env);
+        said(&format!("ended {code} {why:?}"));
+        said("typed false");
+        assert!(engine.ended(Duration::ZERO).is_none(), "{bad}");
+        place.install();
+        assert_eq!(engine.ended(Duration::from_secs(10)).expect("left").code(), Some(LEFT), "{bad}");
+        drop(held);
+    };
+    // SAFETY: no arguments.
+    let root = unsafe { libc::geteuid() } == 0;
     std::thread::scope(|all| {
-        for (lock, code) in [("data/data.lock", FAILED), ("run/run.lock", FAILED), ("", TAKEN)] {
-            all.spawn(move || lives_on(lock, code));
+        for (bad, code, why) in [
+            ("data/data.lock", FAILED, Ended::NoLock),
+            ("run/run.lock", FAILED, Ended::NoLock),
+            ("", TAKEN, Ended::Taken),
+            ("panics", FAILED, Ended::Failed),
+            ("data", FAILED, Ended::NotOurs),
+        ] {
+            if bad == "data" && root {
+                eprintln!("not run: root has every folder");
+                continue;
+            }
+            all.spawn(move || lives_on(bad, code, why));
         }
     });
+}
+
+#[test]
+fn an_engine_in_the_shells_process_that_panics_early_is_started_once_again() {
+    let place = Place::new();
+    let (_engine, said) = with_a_shell(&place, &[(STARTING, "1")]);
+    assert!(!said("typed true").contains("ended"));
+    // and one that did at a key: the shell connects to the next, which has the same sockets
+    let place = Place::new();
+    let (mut engine, said) = with_a_shell(&place, &[(PANICS, "key")]);
+    assert!(!said("lost true, again true").contains("ended"));
+    let own = Own::new().unwrap();
+    assert!(admin::connect(&place.run(), &place.data_dir(), APP_VERSION, &own, || panic!("it is there")).is_ok());
+    place.install();
+    assert_eq!(engine.ended(Duration::from_secs(10)).expect("left").code(), Some(LEFT));
 }
 
 /// Where [UID] is `thread`: a process that has room for no thread more, as [Dialler] finds it.

@@ -1104,6 +1104,23 @@ impl RustEngine {
 }
 
 impl RustEngine {
+    /// [RustEngine::context] of a field that shows nothing of [before] now: it ranks, and is learned after by English
+    /// alone, where the user [typed] it there.
+    pub fn context_unseen(
+        &self,
+        time: Time,
+        im: String,
+        before: Utf16,
+        learning: bool,
+        typed: bool,
+    ) -> Result<bool, EngineError> {
+        self.call(Some(&time), |e, _| {
+            let mut c = youmo_engine::session::Context::of(before.0);
+            (c.cleared, c.typed) = (true, typed);
+            e.context(&im, &c, learning)
+        })
+    }
+
     /// One timing of the sentence models on this machine ([owner::Mapped::time_models]); None without them, or before the
     /// engine's data was read.
     pub fn time_models(&self) -> Result<Option<Duration>, EngineError> {

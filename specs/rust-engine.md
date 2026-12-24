@@ -611,6 +611,17 @@ per line.
   A field tells with it which `Program` it is in: ordinary, a terminal, not known, or nothing, and then the engine goes by
   the process the connection is from. Windows tells nothing, its text service being in the program itself; macOS and
   Linux have one connection for every program. Only an ordinary program's fields teach.
+  `Request::Before` is the text before the cursor, its last 64 characters (the type `Before` cuts it at both ends and prints
+  none of it), said straight before a word's first key and not answered. `desk` hears it of the field typed in alone, where
+  something may be learned and nothing is composed, and lets it go with the field. It ranks as a phone's does
+  (`Typist::read_before`), but none of it is learned: no word is filed after one read there, nor after one that only a
+  commit completes (`Predictions::cleared_to`, `CommitRecorder::learnable_text`, English's `cleared_at`; a table's pinyin
+  lookup is told where the text typed since begins, `Context::cleared_to`). `desk`'s tests drive every input method beside a
+  marker word and look for it in all that is written. An iPhone's field that shows no text (`Typist::unseen_field`) is told
+  alike, but of what the user typed there (`Context::typed`): English learns the next word after it, till a Backspace takes
+  some of it or the field is told anew; Chinese learns no pair, so of words typed one after another in such an app it keeps
+  each word and no two together. What the engine put there itself is not told to it again (`desk`'s
+  `before`), as the words typed here one after another are learned so.
 - `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
   (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
   (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
@@ -621,7 +632,8 @@ per line.
   in front cannot take the field from the one that is, and whoever does not hold it is told the mode and nothing else,
   when it greets too (not that the field in front is secret), and a code stops at 256 characters. A field is told of with its kind (`wire`'s `Field`): in a secret one every key is
   the program's, in a private one, in one never told of, and in a program the user is not in, nothing is learned. `Mode`
-  sets 中 or 英 from outside the keys, but not while a secret field is typed in. The keys a desktop has of its own are
+  sets 中 or 英 from outside the keys, but not while a secret field is typed in. A menu asked for, or picked from, by a
+  program with no field held has the marks of that program, a terminal's or not, and not of the field held last. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
   the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,

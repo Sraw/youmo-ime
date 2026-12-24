@@ -13,6 +13,9 @@ pub const TYPING: &str = "typing.sock";
 /// For the settings program.
 pub const ADMIN: &str = "admin.sock";
 
+/// What [ours] says of a folder that is another user's.
+pub const ANOTHERS: &str = "another user's";
+
 // a socket's path with the 0 after it
 #[cfg(target_os = "macos")]
 const PATH_MOST: usize = 104;
@@ -75,7 +78,7 @@ pub fn ours(dir: &Path) -> Result<(), String> {
     let is = fs::symlink_metadata(dir).map_err(|e| e.kind().to_string())?;
     match () {
         () if !is.is_dir() => Err("no folder".to_owned()),
-        () if is.uid() != user() => Err("another user's".to_owned()),
+        () if is.uid() != user() => Err(ANOTHERS.to_owned()),
         () => Ok(()),
     }
 }

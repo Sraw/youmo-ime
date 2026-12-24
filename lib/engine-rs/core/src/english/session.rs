@@ -444,6 +444,8 @@ pub struct EnglishSession<'d> {
     // where the field's own text starts in [recent], -1 if absent: before it, text from before the field cleared
     // itself, for scoring only
     cleared_at: i32,
+    // that text is the user's own typing, and no key has since shown it to be gone ([Context::typed])
+    typed_on: bool,
     // the end of the text before the cursor, learning or not, for Backspaces, glide spacing and capitals; never learned
     edge: Text,
     learning: bool,
@@ -514,6 +516,7 @@ impl<'d> EnglishSession<'d> {
             known: false,
             cut: false,
             cleared_at: -1,
+            typed_on: false,
             edge: Text::new(),
             learning: true,
             glided: None,
@@ -780,6 +783,7 @@ impl<'d> EnglishSession<'d> {
                     self.recent.push(SPACE);
                 }
                 self.cleared_at = self.recent.len() as i32;
+                self.typed_on = action.typed;
             } else if action.offers {
                 self.recalled =
                     self.corrections.at(&action.before).map(|f| Recalled { made: f.made.clone(), spaced: f.spaced });
@@ -1228,6 +1232,7 @@ impl<'d> EnglishSession<'d> {
         self.known = false;
         self.cut = false;
         self.cleared_at = -1;
+        self.typed_on = false;
         self.corrected = None;
         self.ended_raw = false;
     }
@@ -1239,7 +1244,7 @@ impl<'d> EnglishSession<'d> {
             return Vec::new();
         }
         let before = self.before();
-        let mut prev = self.previous(&before);
+        let mut prev = if self.wrote_last() { self.previous(&before) } else { None };
         let mut first = before.last().is_some_and(|w| w == START);
         let mut seqs = Vec::with_capacity(1);
         for part in text.split(|&c| c == SPACE) {
@@ -1286,6 +1291,7 @@ impl<'d> EnglishSession<'d> {
     // otherwise, nothing is known rather than guessed
     fn erased(&mut self) {
         if self.known && self.recent.len() as i32 <= self.cleared_at {
+            self.typed_on = false;
             return;
         }
         let end = if self.known { self.recent.clone() } else { self.edge.clone() };
@@ -1531,6 +1537,16 @@ impl<'d> EnglishSession<'d> {
 
     fn before(&self) -> Vec<String> {
         english_text::context(&self.recent, self.known && !self.cut)
+    }
+
+    // the last word of [before] is not of a text that stood there when the field cleared, unless typed on from
+    fn wrote_last(&self) -> bool {
+        if self.typed_on {
+            return true;
+        }
+        let Ok(at) = usize::try_from(self.cleared_at) else { return true };
+        let own = self.recent.get(at..).unwrap_or_default();
+        english_text::context(own, false).last().is_some_and(|w| w != START)
     }
 
     // the user's pairs are counted under a sentence's first word in mid-sentence form (Hello as hello)

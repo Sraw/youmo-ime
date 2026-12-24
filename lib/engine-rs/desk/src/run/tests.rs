@@ -1,6 +1,6 @@
 use super::*;
 use crate::home::tests::{checker, pack};
-use crate::system::Front;
+use crate::system::{Front, Setup};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::{scratch, stored_zip};
 use youmo_wire::message::{Field, Key};
@@ -56,7 +56,7 @@ fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
     let data = scratch("engine-timed");
     let file = data.join("a.youmopack");
     std::fs::write(&file, pack(TEXT_MIN_VERSION, b"")).unwrap();
-    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
     // as the loop does, with no engine to time
     work.time(&mut |_| {}).unwrap();
     assert!(work.desk.is_none() && work.timing.is_none());
@@ -74,7 +74,7 @@ fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
 fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
     let data = scratch("engine-theme");
     let file = data.join("夜.theme");
-    let mut work = Work::new(&Machine, setup(&data), &mut |_| {}).unwrap();
+    let mut work = Work::new(&Machine, setup(&data).into(), &mut |_| {}).unwrap();
     let ask = |work: &mut Work<'_>, ask: Json| {
         let (reply, answer) = channel();
         assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
@@ -188,6 +188,74 @@ fn a_settings_program_hears_the_version_and_sends_an_engine_away_what_was_learne
     ask(json!({"do": "leave"}));
     // `to` still stands: it ends for having been asked
     assert_eq!(serving.join().unwrap(), Ok(()));
+}
+
+// an engine started again over a settings program that is still open hears only of it closing
+#[test]
+fn a_settings_program_open_since_before_the_engine_may_close() {
+    let data = scratch("engine-left");
+    let (to, heard) = channel();
+    for here in [false, true, false] {
+        to.send(Heard::Manager(here)).unwrap();
+    }
+    drop(to);
+    assert_eq!(serve(&Machine, setup(&data), &heard), Ok(()));
+}
+
+// the files under `dir` that have `text`
+fn having(dir: &Path, text: &str) -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+        if path.is_dir() {
+            found.extend(having(&path, text));
+        } else if std::fs::read(&path).unwrap().windows(text.len()).any(|w| w == text.as_bytes()) {
+            found.push(path);
+        }
+    }
+    found
+}
+
+#[test]
+fn no_note_and_no_file_has_the_text_before_the_cursor() {
+    let data = scratch("engine-before");
+    let english = Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/engine/files/engine/english.data");
+    std::fs::create_dir_all(data.join("packs")).unwrap();
+    let pack = pack(TEXT_MIN_VERSION, &std::fs::read(english).unwrap());
+    std::fs::write(data.join("packs").join(crate::packs::DROPPED), pack).unwrap();
+    std::fs::write(data.join("settings.json"), r#"{"EnglishSuggest": true}"#).unwrap();
+    let (to, heard) = channel();
+    let (reply, answers) = channel();
+    let key = |c: char, time_ms| Request::Key { context: 1, key: Key { sym: c as i32, time_ms, ..Key::default() } };
+    let mut requests = vec![
+        Request::Hello { proto: youmo_wire::PROTO, client: 1, version: String::new() },
+        Request::Focus { context: Some(1), field: Field::default() },
+        Request::Before { context: 1, text: "Wilhelmina 专".into() },
+        key('a', 20),
+        key(' ', 40),
+        Request::Mode { context: Some(1), chinese: false },
+        Request::Before { context: 1, text: "专, Wilhelmina ".into() },
+    ];
+    requests.extend("vex ".chars().zip((60..).step_by(20)).map(|(c, at)| key(c, at)));
+    for (seq, request) in (1..).zip(requests) {
+        let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+        to.send(Heard::Said { connection: 1, process: 1, sandboxed: false, envelope, reply: reply.clone() }).unwrap();
+    }
+    drop(to);
+    serve(&Machine, setup(&data), &heard).unwrap();
+    drop(reply);
+    let answers: Vec<_> = answers.iter().collect();
+    assert_eq!(answers.iter().map(|a| a.seq).collect::<Vec<_>>(), [1, 2, 4, 5, 6, 8, 9, 10, 11]);
+    assert!(matches!(&answers[2].answer, Answer::Shown(s) if s.candidates[0].text == "丄"), "{answers:?}");
+    let notes = NOTES.take();
+    assert!(!notes.is_empty() && !notes.iter().any(|n| n.contains('专') || n.contains("Wilhelmina")), "{notes:?}");
+    // the pack itself has 专
+    assert_eq!(having(&data, "Wilhelmina"), Vec::<PathBuf>::new());
+    let packs = |f: &PathBuf| f.starts_with(data.join("packs"));
+    assert_eq!(having(&data, "专").into_iter().filter(|f| !packs(f)).collect::<Vec<_>>(), Vec::<PathBuf>::new());
+    assert!(
+        !having(&data, "丄").iter().all(packs) && !having(&data, "vex").iter().all(packs),
+        "what was typed is kept"
+    );
 }
 
 // on Windows a folder in the lock's place is no failure

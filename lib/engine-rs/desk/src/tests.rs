@@ -1140,6 +1140,58 @@ fn the_look_goes_with_whatever_has_a_window() {
     assert!(!vertical(&mut r, r#"{"candidates_window_orientation": "Horizontal"}"#));
 }
 
+// The toggles in the menu of a program, none of its fields told: Chinese marks, full width, traditional.
+fn menu_of(r: &mut Room, connection: u32) -> [bool; 3] {
+    let Some(Answer::Menu(lines)) = r.say(connection, Request::Menu) else { panic!("a menu") };
+    ["punctuation", FullWidth::ACTION, "chttrans"].map(|id| lines.iter().find(|l| l.id == id).unwrap().checked)
+}
+
+#[test]
+fn a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in() {
+    let pick = |id: &str| Request::MenuPick { context: None, id: id.into() };
+    // (the one typed in last, the one that asks, the program of each, the asker's own marks before)
+    for (name, last, asks, marks) in [("terminal-last", 2, 1, true), ("terminal-asks", 1, 2, false)] {
+        for left in [false, true] {
+            let mut r = Room::new(&format!("menu-{name}-{left}"));
+            r.hello(2, 22);
+            r.desk.told_program(2, Program::Terminal);
+            r.shown(last, told(7, false, false));
+            if left {
+                r.shown(last, Request::Focus { context: None, field: Kind::default() });
+            }
+            assert_eq!(menu_of(&mut r, asks), [marks, false, false], "{name}, left {left}");
+            r.shown(last, told(7, false, false));
+            r.shown(asks, pick("punctuation"));
+            assert_eq!(menu_of(&mut r, asks), [!marks, false, false], "{name}, left {left}");
+            assert_eq!(menu_of(&mut r, last), [!marks, false, false], "the other's as it was");
+            // one for all programs
+            r.shown(asks, pick(FullWidth::ACTION));
+            r.shown(last, told(7, false, false));
+            r.shown(asks, pick("chttrans"));
+            r.shown(asks, pick(im::ENGLISH));
+            r.shown(last, told(7, false, false));
+            assert!(!r.desk.mode());
+            r.shown(last, pick(im::PINYIN));
+            assert_eq!(menu_of(&mut r, last), [!marks, true, true]);
+            assert_eq!(menu_of(&mut r, asks), [!marks, true, true]);
+        }
+    }
+}
+
+#[test]
+fn a_menu_asked_for_behind_leaves_what_is_typed_in_front() {
+    let mut r = Room::new("menu-behind");
+    r.hello(2, 22);
+    r.desk.told_program(2, Program::Terminal);
+    r.front = Some(1);
+    r.shown(1, told(7, false, false));
+    r.typed(7, "ni");
+    menu_of(&mut r, 2);
+    assert_eq!(r.typed(7, "h").preedit, "ni h");
+    r.tap(7, KeySyms::ESCAPE);
+    assert_eq!(r.press(7, ',' as i32, 0, false).commit, "，");
+}
+
 // what a connection that holds no field is told: the mode, and nothing of who does
 #[test]
 fn a_program_behind_is_told_nothing_of_the_one_in_front() {
@@ -1823,4 +1875,213 @@ fn one_connection_is_a_terminal_in_one_field_and_not_in_another() {
     assert!(!r.desk.learns());
     r.shown(1, Request::Focus { context: Some(1), field: of(Program::Ordinary) });
     assert!(r.desk.learns());
+}
+
+fn before(context: u32, text: &str) -> Request {
+    Request::Before { context, text: text.into() }
+}
+
+// The first word for `a`: in the fixture's model 丄 after 专, and else 丑.
+fn first(r: &mut Room, context: u32) -> String {
+    let first = r.typed(context, "a").candidates[0].text.clone();
+    r.tap(context, KeySyms::ESCAPE);
+    first
+}
+
+#[test]
+fn the_text_before_the_cursor_ranks_the_next_word_and_goes_with_the_field() {
+    let mut r = Room::new("before-ranks");
+    r.shown(1, told(7, false, false));
+    assert_eq!(first(&mut r, 7), "丑");
+    let long = format!("{}专", "😀".repeat(400));
+    for (text, word) in [("专", "丄"), ("", "丑"), (&long, "丄"), ("专。", "丑"), ("专", "丄"), ("专", "丄")]
+    {
+        assert_eq!(r.say(1, before(7, text)), None);
+        assert_eq!(first(&mut r, 7), word, "{text}");
+    }
+    // told, and the field left before anything is typed
+    for left in [told(8, false, false), Request::Focus { context: None, field: Kind::default() }] {
+        r.say(1, before(7, "专"));
+        r.shown(1, left);
+        r.shown(1, told(7, false, false));
+        assert_eq!(first(&mut r, 7), "丑");
+    }
+}
+
+#[test]
+fn a_text_told_of_a_field_where_nothing_is_learned_is_not_read_whatever_the_shell_sends() {
+    let of = |program| Kind { program, ..Kind::default() };
+    let fields = [
+        Kind { secret: true, ..of(Program::Ordinary) },
+        Kind { private: true, ..of(Program::Ordinary) },
+        of(Program::Terminal),
+        of(Program::Unknown),
+    ];
+    let mut r = Room::new("before-private");
+    for field in fields {
+        r.shown(1, Request::Focus { context: Some(7), field });
+        r.say(1, before(7, "专"));
+        assert!(r.desk.stands.told(&"专".into()), "{field:?}");
+        r.desk.stands = Stands::default();
+        if !field.secret {
+            assert_eq!(first(&mut r, 7), "丑", "{field:?}");
+        }
+    }
+    r.say(1, before(9, "专"));
+    assert_eq!(first(&mut r, 9), "丑", "a field never told of");
+    r.front = Some(2);
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, "专"));
+    assert_eq!(first(&mut r, 7), "丑", "a program behind");
+}
+
+#[test]
+fn a_text_told_late_is_nobodys_and_takes_no_field() {
+    let mut r = Room::new("before-late");
+    r.hello(2, 22);
+    r.shown(2, told(7, false, false));
+    r.shown(1, told(8, false, false));
+    r.shown(1, told(7, false, false));
+    for (connection, context) in [(1, 8), (2, 7), (2, 8)] {
+        assert_eq!(r.say(connection, before(context, "专")), None);
+        assert_eq!(first(&mut r, 7), "丑", "nothing composed, told by {connection} of {context}");
+    }
+    r.typed(7, "n");
+    // of a field left, of another program's field, and of this one read before the letter
+    for (connection, context) in [(1, 8), (2, 7), (1, 7)] {
+        assert_eq!(r.say(connection, before(context, "专")), None);
+        assert_eq!(r.desk.typist.shown_now().preedit, "n");
+    }
+    assert_eq!(r.typed(7, "i").preedit, "ni");
+    r.tap(7, KeySyms::ESCAPE);
+    assert_eq!(first(&mut r, 7), "丑");
+}
+
+#[test]
+fn a_text_told_over_the_words_that_may_follow_ends_them() {
+    let mut r = Room::new("before-follows");
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, ""));
+    r.typed(7, "a");
+    let after = r.tap(7, KeySyms::SPACE);
+    assert!(!after.candidates.is_empty() && after.preedit.is_empty(), "{after:?}");
+    r.say(1, before(7, &after.commit));
+    assert!(!r.desk.rests(), "what the engine put in itself");
+    r.say(1, before(7, "专"));
+    assert!(r.desk.rests());
+    assert_eq!(first(&mut r, 7), "丄");
+}
+
+// what the engine keeps after 专 is told, 丄 is typed after it and one more word after that; `again`: with the text told
+// before the second too
+fn kept_after(name: &str, again: bool) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let dir = scratch(name);
+    let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
+    let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+    r.hello(1, 11);
+    r.shown(1, told(7, false, false));
+    r.say(1, before(7, "专"));
+    r.typed(7, "a");
+    assert_eq!(r.tap(7, KeySyms::SPACE).commit, "丄");
+    if again {
+        r.say(1, before(7, "专丄"));
+    }
+    r.typed(7, "xin");
+    r.tap(7, KeySyms::SPACE);
+    r.desk.close();
+    kept(&dir.join("user"))
+}
+
+// what the engine keeps after words typed by `method`, picked and followed by what may follow, each with `marker` standing
+// before the cursor: told by the program, or (`written`) as text the engine may learn after
+fn kept_beside(n: usize, method: &str, marker: &str, written: bool) -> (Vec<u8>, String) {
+    let dir = scratch(&format!("before-beside-{n}"));
+    let desk = Desk::new(opened(&dir), "0.8.0", false, Shortcuts::Shift).unwrap();
+    let mut r = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
+    let on = r#"{"PageSize": 5, "Prediction": true, "EnglishSuggest": true, "desk_english_autocorrect": true}"#;
+    assert!(r.desk.set(settings(on)).unwrap().is_empty());
+    r.hello(1, 11);
+    r.shown(1, told(7, false, false));
+    r.desk.switch_to(method.to_owned()).unwrap();
+    assert_eq!(r.desk.typist.method(), method);
+    let (mut out, mut logs) = (String::new(), Vec::new());
+    let keys = ('a'..='z').map(String::from).chain(["the", "teh", "nihao", "uhs", "za", "zni", ";a"].map(String::from));
+    for keys in keys {
+        for row in [0, 1] {
+            if written {
+                r.desk.typist.field(marker, false, true).unwrap();
+            } else {
+                assert_eq!(r.say(1, before(7, marker)), None);
+            }
+            r.typed(7, &keys);
+            let mut now = r.choose(row);
+            out += &now.commit;
+            // what may follow, then a word after it
+            if now.preedit.is_empty() && !now.candidates.is_empty() {
+                now = r.choose(0);
+                out += &now.commit;
+            }
+            out += &r.typed(7, &keys[..1]).commit;
+            out += &r.tap(7, KeySyms::SPACE).commit;
+            r.tap(7, KeySyms::ESCAPE);
+            logs.extend(r.desk.typist.take_logs());
+        }
+    }
+    r.desk.close();
+    assert!(written || !logs.concat().contains(marker), "{method}: {logs:?}");
+    (kept(&dir.join("user")).into_values().flatten().collect(), out)
+}
+
+#[test]
+fn no_input_method_keeps_a_word_that_was_read_before_the_cursor() {
+    let methods = [
+        im::PINYIN,
+        im::SHUANGPIN,
+        im::T9,
+        im::WUBI,
+        im::WUBI_PINYIN,
+        im::CANGJIE,
+        im::ZIRANMA,
+        im::ERBI,
+        im::STROKE,
+        im::ENGLISH,
+    ];
+    let has = |kept: &[u8], word: &str| kept.windows(word.len()).any(|w| w == word.as_bytes());
+    let mut wrong = Vec::new();
+    for (n, method) in methods.into_iter().enumerate() {
+        let word = match method {
+            im::ENGLISH => "Wilhelmina",
+            // it types 专 itself
+            im::ZIRANMA => "京",
+            _ => "专",
+        };
+        for (i, text) in [word.to_owned(), format!("my name is {word} "), format!("Done. {word}, ")].iter().enumerate()
+        {
+            let (kept, out) = kept_beside(n * 10 + i, method, text, false);
+            assert!(!out.is_empty() && !out.contains(word) && !kept.is_empty(), "{method}: {out}");
+            if has(&kept, word) {
+                wrong.push(format!("{method} after {text:?}"));
+            }
+        }
+        // or the words above would show nothing
+        let there = if method == im::ENGLISH { "my name is Wilhelmina " } else { word };
+        assert!(has(&kept_beside(n * 10 + 9, method, there, true).0, word), "{method} learns after what it may");
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn what_was_read_before_the_cursor_is_in_nothing_the_engine_keeps() {
+    let count = |bytes: &[u8], text: &str| bytes.windows(text.len()).filter(|w| *w == text.as_bytes()).count();
+    let (once, again) = (kept_after("before-kept", false), kept_after("before-kept-again", true));
+    for (path, bytes) in once.iter().chain(&again) {
+        assert_eq!(count(bytes, "专"), 0, "{path:?}");
+    }
+    // told again of its own word, the engine still has it as the word the next one is after; in the learning record
+    // alone, as the first day's backup, made beside the typing, has the second word or not
+    let learned = |kept: &std::collections::BTreeMap<PathBuf, Vec<u8>>| {
+        let log = kept.iter().find(|(path, _)| path.ends_with("learn.log")).expect("a learning record").1;
+        count(log, "丄")
+    };
+    assert_eq!((learned(&once), learned(&again)), (3, 3));
 }

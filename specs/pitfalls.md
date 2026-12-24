@@ -388,7 +388,7 @@ is sent and keeps no cursor of the keyboard's, so: a pair's closing half would s
 `performContextMenuAction` does nothing (Termux's is a plain `BaseInputConnection`), so 粘贴 commits the clip;
 Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
 `Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
-a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`); the start keys a fresh host draws stay by the saved toggle. `TERMINAL` is one of
+a terminal's toggle apart, off until first turned there, saved beside the other (`Punctuation::set_terminal`, `EnabledInTerminal`); the start keys a fresh host draws stay by the other fields' toggle. `TERMINAL` is one of
 `NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). Multi-tap takes its last letter
 back by the ⌫ key, the one deletion Termux passes on (`postedField`). The app queues a key once more after its
 connection has it (`ViewRootImpl.dispatchKeyFromIme`), so the next letter waits for a read to be answered, else the ⌫
