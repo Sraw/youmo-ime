@@ -78,6 +78,8 @@ pub trait LogFile: Send + Sync {
     fn mkdirs(&self);
     /// The sibling file named as this plus [suffix].
     fn beside(&self, suffix: &str) -> Arc<dyn LogFile>;
+    /// Deletes each sibling named as this, then anything, then [ending].
+    fn delete_beside(&self, ending: &str);
     /// Its path, for errors and renames.
     fn path(&self) -> String;
 }

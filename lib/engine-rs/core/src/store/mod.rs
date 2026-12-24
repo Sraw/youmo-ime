@@ -4,13 +4,14 @@
 //! The append-only logs the engine keeps (`engine/store`): `learn.log`'s framing, the same bytes
 //! as earlier versions wrote, so a phone's log carries over.
 
+mod claim;
 mod java_io;
 mod record_store;
 
 pub use java_io::{DataIn, DataOut, IoError, IoResult};
 pub use record_store::{
     Background, Counts, DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, KeptAside, OnError, OpenAppend, RecordStore,
-    Replay, Unsaved, check_whole, delete_replaced, is_aside, replace_file,
+    Replay, Unsaved, Writer, check_whole, delete_replaced, is_aside, replace_file,
 };
 
 /// A log's record framing (`RecordFormat`): a four-letter magic and a version, then records of length, type,

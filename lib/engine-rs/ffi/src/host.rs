@@ -7,7 +7,7 @@
 
 use crate::bound::ThreadBound;
 use crate::convert::{nine_keys, rs_settings};
-use crate::{EngineError, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
+use crate::{EngineError, HIDE_WAIT, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -463,6 +463,7 @@ pub struct RsHostOut {
 }
 
 struct HostState {
+    engine: Arc<RustEngine>,
     core: HostCore<'static>,
     time: Rc<Cell<Time>>,
     answered: Rc<RefCell<Option<RsAnswered>>>,
@@ -759,10 +760,11 @@ pub fn open_host(
     host.strings = strings;
     let answered = Rc::new(RefCell::new(None));
     let overlay = Rc::new(RefCell::new(Overlay::new()));
-    let door = EngineDoor { engine, time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };
+    let door =
+        EngineDoor { engine: engine.clone(), time: cell.clone(), answered: answered.clone(), overlay: overlay.clone() };
     let mut core = HostCore::new(Box::new(door), host, modules);
     let events = core.take_events().into_iter().map(Into::into).collect();
-    let state = HostState { core, time: cell, answered, overlay, now, background };
+    let state = HostState { engine, core, time: cell, answered, overlay, now, background };
     let host = RustHost { inner: ThreadBound::new(RefCell::new(Some(state))) };
     Ok(RsHostMade { host: Arc::new(host), events })
 }
@@ -788,7 +790,12 @@ impl RustHost {
     }
 
     pub fn focus(&self, time: Time, focus: bool) -> Result<RsHostOut, EngineError> {
-        self.act(time, |c| c.focus(focus))
+        let out = self.act(time, |c| c.focus(focus));
+        // hidden, or another field come to
+        if !focus && let Ok(s) = self.state() {
+            s.engine.settle_learned(HIDE_WAIT);
+        }
+        out
     }
 
     pub fn focus_out_in(&self, time: Time) -> Result<RsHostOut, EngineError> {

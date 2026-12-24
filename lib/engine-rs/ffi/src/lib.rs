@@ -50,6 +50,8 @@ mod words_door;
 #[cfg(test)]
 mod tests;
 
+#[cfg(feature = "debug-seams")]
+pub use background::slow_engine_writes;
 pub use bound::{Door, ThreadBound};
 pub use convert::*;
 pub use error::EngineError;
@@ -83,7 +85,7 @@ use youmo_engine::runtime::lexicon::{Additions, MergedRef};
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel};
 use youmo_engine::runtime::upkeep::Start;
 use youmo_engine::session::{Action, Clock};
-use youmo_engine::store::Executor;
+use youmo_engine::store::{Executor, Writer};
 use youmo_engine::text::Text;
 use youmo_engine_kernel::{Kind, Neon};
 
@@ -200,6 +202,10 @@ enum Held {
     AutoBackup(Time, bool),
 }
 
+/// The most the keyboard's going away waits for a disk that does not answer: on the host's thread, whose next key may
+/// come at once in another field.
+pub const HIDE_WAIT: Duration = Duration::from_millis(300);
+
 #[derive(uniffi::Object)]
 pub struct RustEngine {
     inner: ThreadBound<Inner>,
@@ -207,6 +213,8 @@ pub struct RustEngine {
     learn_clock: Arc<DoorClock>,
     tells: Arc<Tells>,
     bg: Option<Arc<Background>>,
+    // writes what typing learned; not bg, whose folds would keep it from the disk for seconds
+    learn: Option<Arc<Background>>,
     warm: Option<Arc<Background>>,
     panics: AtomicU32,
     // a panic opening it, which every door answers after: read on any thread, as [Inner::failed] is not
@@ -370,6 +378,23 @@ impl RustEngine {
         self.call(None, |e, _| e.set_settings(settings))
     }
 
+    /// The keyboard goes away: waits up to [timeout] for what typing learned to be written. Any thread.
+    pub fn settle_learned(&self, timeout: Duration) -> bool {
+        self.learn.as_ref().is_none_or(|b| b.settle(timeout))
+    }
+
+    /// For after [close_engine](Self::close_engine), any thread: what was learned and no write has begun for is given
+    /// up, told as unkept; true if none is under way either, so the record is written to no more.
+    pub fn abandons_learned(&self) -> impl Fn() -> bool + Send + Sync + 'static {
+        let (learn, tells) = (self.learn.clone(), self.tells.clone());
+        move || {
+            let ended = learn.as_ref().is_none_or(|b| b.queued.abandon());
+            // no door of a closed engine delivers what was told on its own thread
+            tells.deliver();
+            ended
+        }
+    }
+
     /// While the engine is not yet made: [held] kept for it, a crossing counted, true.
     fn held(&self, held: impl FnOnce() -> Held) -> Result<bool, EngineError> {
         let inner = self.inner.get()?;
@@ -478,13 +503,14 @@ impl RustEngine {
             listener: listener.clone(),
         });
         let clock = Clock::shared();
-        let (bg, warm) = if start.background {
+        let (bg, learn, warm) = if start.background {
             (
                 Some(Background::writes("engine-bg", listener.clone())),
+                Some(Background::writes("engine-learn", listener.clone())),
                 Some(Background::start("engine-warm", listener.clone())),
             )
         } else {
-            (None, None)
+            (None, None, None)
         };
         let kernel = kernel_of(start.kernel.as_deref(), start.kernel_tested);
         let made = catch_unwind(AssertUnwindSafe(|| -> Result<Unbuilt, EngineError> {
@@ -529,6 +555,7 @@ impl RustEngine {
                     .map(|f| Arc::new(StdFile::new(f)) as Arc<dyn LogFile>)
                     .collect(),
                 background: bg.clone().map(|b| b as Arc<dyn Executor>),
+                writer: learn.clone().map(|b| b as Arc<dyn Writer>),
                 warm_ups: warm.clone().map(|b| b as Arc<dyn Executor>),
             };
             let files = start.user_dir.clone().map(|d| {
@@ -573,6 +600,7 @@ impl RustEngine {
             learn_clock,
             tells,
             bg,
+            learn,
             warm,
             panics: AtomicU32::new(panics),
             broken: AtomicBool::new(panics > 0),
@@ -1009,7 +1037,7 @@ impl RustEngine {
         if let Some(w) = &self.warm {
             let _ = w.close(Duration::ZERO);
         }
-        if let Some(b) = &self.bg {
+        for b in [&self.learn, &self.bg].into_iter().flatten() {
             let _ = b.queued.close(Duration::ZERO);
         }
         inner.door.cell.borrow_mut().take();
@@ -1020,10 +1048,11 @@ impl RustEngine {
         }
     }
 
-    /// After [close]: waits up to [timeout_ms] for this engine's writes still running (compactions, backups); false
-    /// if they outlast it.
+    /// After [close]: waits up to [timeout_ms] for this engine's writes still running (what was learned,
+    /// compactions, backups); false if they outlast it.
     pub fn await_writes(&self, timeout_ms: u64) -> bool {
-        self.bg.as_ref().is_none_or(|b| b.close(Duration::from_millis(timeout_ms)))
+        let until = Instant::now() + Duration::from_millis(timeout_ms);
+        [&self.learn, &self.bg].into_iter().flatten().all(|b| b.close(until.saturating_duration_since(Instant::now())))
     }
 
     /// The doors called so far, those called back from inside an act included, and the time spent inside the
@@ -1037,13 +1066,17 @@ impl RustEngine {
 
     /// Work queued or running on the engine's own threads, zero when idle (UAT's idle signal).
     pub fn busy(&self) -> u64 {
-        [&self.bg, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.busy() as u64).sum()
+        [&self.bg, &self.learn, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.busy() as u64).sum()
     }
 
     /// Panics caught at the doors and on the engine's threads.
     pub fn panics(&self) -> u32 {
         self.panics.load(Ordering::SeqCst)
-            + [&self.bg, &self.warm].iter().filter_map(|b| b.as_ref()).map(|b| b.panics() as u32).sum::<u32>()
+            + [&self.bg, &self.learn, &self.warm]
+                .iter()
+                .filter_map(|b| b.as_ref())
+                .map(|b| b.panics() as u32)
+                .sum::<u32>()
     }
 
     /// Whether it panicked opening: every door fails after, so the host makes another. Read on any thread.
@@ -1071,7 +1104,7 @@ impl RustEngine {
 // dropped without closeEngine (the handle collected): the engine's threads told to end once their work is done
 impl Drop for RustEngine {
     fn drop(&mut self) {
-        for b in [&self.bg, &self.warm].into_iter().flatten() {
+        for b in [&self.bg, &self.learn, &self.warm].into_iter().flatten() {
             let _ = b.queued.close(Duration::ZERO);
         }
     }

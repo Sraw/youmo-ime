@@ -10,14 +10,16 @@ use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
 use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
 use crate::store::{
-    DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore, delete_replaced,
+    DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore, Writer,
+    delete_replaced,
 };
 use crate::text::{Text, code_point_count};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet};
 use std::io::{self, BufWriter, Write};
-use std::sync::Arc;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
 
 /// In the engine's user directory.
 pub const FILE: &str = "learn.log";
@@ -26,6 +28,13 @@ const MAX_TAKES: usize = 255;
 pub const UNDOABLE: usize = 16;
 /// How long a commit may be taken back (or else the same calendar day): the tail.
 pub const TAIL_MINUTES: i32 = 60;
+
+/// How long an act that needs the file waits for what typing left to write: past it, it fails as on a disk that refuses.
+pub const SETTLE: Duration = Duration::from_secs(5);
+/// The most that waits for a disk that does not answer, in bytes; what is learned past it is in memory alone.
+const MAX_BEHIND: usize = 128 << 10;
+// a waiting record's own keeping, on top of its bytes
+const BEHIND_EACH: usize = 128;
 
 // [rewrites] source: one per log and rewrite in this process
 static GENERATIONS: AtomicI64 = AtomicI64::new(0);
@@ -37,8 +46,10 @@ pub struct LogOptions {
     pub compact_at: u64,
     /// A seam for tests: folded only as it grows, not each calendar day and start.
     pub fold_daily: bool,
-    /// Told once, at the first applied record that did not reach disk.
+    /// Told once, at the first applied record that did not reach disk; from [writer](Self::writer)'s thread too.
     pub unkept: Box<dyn FnMut() + Send>,
+    /// Writes what typing learns, so no key waits for the disk; this log's alone. None: written in place.
+    pub writer: Option<Arc<dyn Writer>>,
     /// A seam for tests: a disk that refuses a write.
     pub open_append: Option<OpenAppend>,
 }
@@ -51,6 +62,7 @@ impl Default for LogOptions {
             compact_at: DEFAULT_COMPACT_AT,
             fold_daily: true,
             unkept: Box::new(|| {}),
+            writer: None,
             open_append: None,
         }
     }
@@ -62,6 +74,94 @@ struct Undoable {
     befores: Vec<Before>,
     /// What a run ending learned of the words it wrote, taken back with it.
     of_run: Vec<Undoable>,
+}
+
+/// The open file, and what the log is told of it while its writer has it.
+struct Disk {
+    store: Mutex<RecordStore>,
+    // [RecordStore::writing] and [RecordStore::takes_rewrites] as last left
+    writing: AtomicBool,
+    takes_rewrites: AtomicBool,
+    behind: AtomicUsize,
+}
+
+impl Disk {
+    fn new(store: RecordStore) -> Arc<Self> {
+        let disk = Disk {
+            store: Mutex::new(store),
+            writing: AtomicBool::new(false),
+            takes_rewrites: AtomicBool::new(false),
+            behind: AtomicUsize::new(0),
+        };
+        disk.with(|_| ());
+        Arc::new(disk)
+    }
+
+    fn with<T>(&self, f: impl FnOnce(&mut RecordStore) -> T) -> T {
+        let mut store = locked(&self.store);
+        let r = f(&mut store);
+        self.writing.store(store.writing(), Ordering::SeqCst);
+        self.takes_rewrites.store(store.takes_rewrites(), Ordering::SeqCst);
+        r
+    }
+}
+
+/// What did not reach the disk.
+struct Missed {
+    unwritten: AtomicUsize,
+    told: AtomicBool,
+    unkept: Mutex<Box<dyn FnMut() + Send>>,
+}
+
+impl Missed {
+    fn records(&self, n: usize) {
+        self.unwritten.fetch_add(n, Ordering::SeqCst);
+        self.tell();
+    }
+
+    fn tell(&self) {
+        if !self.told.swap(true, Ordering::SeqCst) {
+            locked(&self.unkept)();
+        }
+    }
+}
+
+/// A record waiting for the writer: one it never wrote, dropped or panicked at, is missed too.
+struct Behind {
+    disk: Arc<Disk>,
+    missed: Arc<Missed>,
+    record: Vec<u8>,
+    written: bool,
+}
+
+impl Behind {
+    fn size(record: &[u8]) -> usize {
+        record.len() + BEHIND_EACH
+    }
+
+    fn write(mut self) {
+        self.written = self.disk.with(|s| s.append(&self.record));
+    }
+}
+
+impl Drop for Behind {
+    fn drop(&mut self) {
+        self.disk.behind.fetch_sub(Self::size(&self.record), Ordering::SeqCst);
+        if !self.written {
+            self.missed.records(1);
+        }
+    }
+}
+
+fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Who learned a record: typing, which no disk may hold up, or an act, which is told whether it was written.
+#[derive(Clone, Copy, PartialEq)]
+enum By {
+    Typing,
+    Act,
 }
 
 #[derive(PartialEq)]
@@ -90,17 +190,16 @@ pub struct LearnLog {
     background: Option<Arc<dyn Executor>>,
     compact_at: u64,
     fold_daily: bool,
-    unkept: Box<dyn FnMut() + Send>,
+    missed: Arc<Missed>,
+    writer: Option<Arc<dyn Writer>>,
     open_append: Option<OpenAppend>,
     state: LearnState,
     pub listener: Option<Listener>,
     pub changing: Option<Changing>,
     pub appended: Option<Appended>,
-    store: Option<RecordStore>,
+    store: Option<Arc<Disk>>,
     undoable: LinkedMap<i64, Undoable>,
     rewrites: i64,
-    told_unkept: bool,
-    unwritten: usize,
     refused: usize,
     /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
     pub only_kept: bool,
@@ -119,7 +218,12 @@ impl LearnLog {
             background: options.background,
             compact_at: options.compact_at,
             fold_daily: options.fold_daily,
-            unkept: options.unkept,
+            missed: Arc::new(Missed {
+                unwritten: AtomicUsize::new(0),
+                told: AtomicBool::new(false),
+                unkept: Mutex::new(options.unkept),
+            }),
+            writer: options.writer,
             open_append: options.open_append,
             state: LearnState::new(),
             listener: None,
@@ -128,8 +232,6 @@ impl LearnLog {
             store: None,
             undoable: LinkedMap::new(),
             rewrites: GENERATIONS.fetch_add(1, Ordering::SeqCst) + 1,
-            told_unkept: false,
-            unwritten: 0,
             refused: 0,
             only_kept: false,
             added: HashSet::new(),
@@ -166,14 +268,18 @@ impl LearnLog {
     /// Replays the log, then appends; once only. If it does not open, learns in memory this time.
     pub fn open(&mut self) {
         let Some(file) = self.file.clone() else { return };
+        // one closed just now may still have this file's last records to write
+        if let Err(e) = self.settled() {
+            return (self.on_error)(e);
+        }
         // one that stays is tried again at the next start
         let _ = self.clear_staged();
         let Some(oldest_tail) = self.open_store(file) else { return };
         if self.fold_daily
             && oldest_tail < clock::cut(&*self.clock)
-            && let Some(s) = self.store.as_mut()
+            && let Some(s) = self.store.as_ref()
         {
-            s.compact_soon();
+            s.with(RecordStore::compact_soon);
         }
         for row in self.kept.lost(&self.state) {
             // not written, kept for this run and written at the next
@@ -188,7 +294,7 @@ impl LearnLog {
     // the file beside the record as the state has it, not while the record lacks any of it: it would say the old firsts
     // were moved where none were
     fn keep_beside(&mut self) {
-        if self.on_disk() && self.unwritten == 0 {
+        if self.on_disk() && self.unwritten() == 0 {
             self.kept.keep(&self.state);
         }
     }
@@ -247,7 +353,7 @@ impl LearnLog {
         }
         // with nothing to fold, as after a fold that found nothing: a day's import is not decoded again at each open
         store.compact_if_due(split.folds().then_some(split.snapshot));
-        self.store = Some(store);
+        self.store = Some(Disk::new(store));
         Some(oldest_tail)
     }
 
@@ -306,7 +412,7 @@ impl LearnLog {
         let LearnRecord::Commit(commit) = &record else { unreachable!("made a commit above") };
         let (seq, new_day) = (commit.seq, self.new_day(commit.local_day));
         let commit = commit.clone();
-        let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
+        let kept = self.append(bytes, By::Typing);
         self.tell_if_unkept(kept, 1);
         self.changing();
         let befores = self.state.apply(&record);
@@ -335,9 +441,21 @@ impl LearnLog {
         }
         if new_day
             && self.fold_daily
-            && let Some(s) = self.store.as_mut()
+            && let Some(s) = self.store.clone()
         {
-            s.compact_soon();
+            self.in_turn(move || s.with(RecordStore::compact_soon));
+        }
+    }
+
+    // [work] after what waits to be written, on the writer's thread; here without one
+    fn in_turn(&self, work: impl FnOnce() + Send + 'static) {
+        match &self.writer {
+            Some(w) => {
+                if let Err(refused) = w.execute(Box::new(work)) {
+                    refused();
+                }
+            }
+            None => work(),
         }
     }
 
@@ -367,7 +485,7 @@ impl LearnLog {
             _ => unreachable!("a commit"),
         };
         let stamp = self.stamp(false);
-        self.write(LearnRecord::Undo {
+        self.typed(LearnRecord::Undo {
             undone_seq: seq,
             minute: stamp.minute,
             day: stamp.day,
@@ -507,7 +625,7 @@ impl LearnLog {
             last_used_local_day: stamp.local_day,
             last_by: seq,
         };
-        self.write(LearnRecord::Absorbed {
+        self.typed(LearnRecord::Absorbed {
             minute: stamp.minute,
             added: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
             removed: Vec::new(),
@@ -530,7 +648,8 @@ impl LearnLog {
     /// [word] typed a character at a time in 笔画, gone with the commit [by] that wrote its last one.
     pub fn run_typed(&mut self, word: Text, by: Option<i64>) {
         let seq = by.filter(|by| self.undoable.contains_key(by)).unwrap_or(0);
-        self.event(|minute, day| LearnRecord::RunTyped { seq, minute, day, words: vec![word] });
+        let stamp = self.stamp(false);
+        self.typed(LearnRecord::RunTyped { seq, minute: stamp.minute, day: stamp.day, words: vec![word] });
     }
 
     /// A word [im]'s table remembers under [code], from today.
@@ -538,7 +657,7 @@ impl LearnLog {
         let stamp = self.stamp(false);
         let row =
             LearnRecord::TableWordRow { im: im.to_vec(), code: code.to_vec(), text: text.to_vec(), since: stamp.day };
-        self.write(LearnRecord::Absorbed {
+        self.typed(LearnRecord::Absorbed {
             minute: stamp.minute,
             added: vec![row],
             removed: Vec::new(),
@@ -628,7 +747,7 @@ impl LearnLog {
             how,
         };
         let new_day = self.new_day(commit.local_day);
-        if !self.write(LearnRecord::EnCommit(commit.clone())) {
+        if !self.typed(LearnRecord::EnCommit(commit.clone())) {
             return None;
         }
         self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day, None);
@@ -698,7 +817,7 @@ impl LearnLog {
         }
         self.changing();
         for r in records {
-            self.put_told(r, false);
+            self.put_told(r, By::Act, false);
         }
         self.changed();
     }
@@ -715,6 +834,60 @@ impl LearnLog {
     pub fn events(&mut self, make: impl FnOnce(i32, i32) -> Vec<LearnRecord>) {
         let stamp = self.stamp(false);
         self.write_all(make(stamp.minute, stamp.day));
+    }
+
+    fn typed(&mut self, record: LearnRecord) -> bool {
+        !matches!(self.put_told(record, By::Typing, true), Put::TooLong | Put::Refused)
+    }
+
+    /// Waits for what typing left to write, up to [timeout]: whether the disk answered for all of it.
+    pub fn settle(&self, timeout: Duration) -> bool {
+        self.writer.as_ref().is_none_or(|w| w.settle(timeout))
+    }
+
+    fn settled(&self) -> io::Result<()> {
+        if self.settle(SETTLE) { Ok(()) } else { Err(unanswered()) }
+    }
+
+    // the open file once nothing waits to be written to it
+    fn at_rest(&self) -> io::Result<Option<&Disk>> {
+        if self.store.is_some() {
+            self.settled()?;
+        }
+        Ok(self.store.as_deref())
+    }
+
+    // whether [record] was written, or goes to the writer in its turn
+    fn append(&self, record: Vec<u8>, by: By) -> bool {
+        match &self.writer {
+            Some(_) if by == By::Typing && !self.only_kept => self.append_behind(record),
+            _ => self.append_now(|s| s.append(&record)),
+        }
+    }
+
+    fn append_now(&self, write: impl FnOnce(&mut RecordStore) -> bool) -> bool {
+        match self.at_rest() {
+            Ok(disk) => disk.is_some_and(|d| d.with(write)),
+            Err(e) => {
+                (self.on_error)(e);
+                false
+            }
+        }
+    }
+
+    fn append_behind(&self, record: Vec<u8>) -> bool {
+        let Some(disk) = self.store.clone() else { return false };
+        let size = Behind::size(&record);
+        let waits = disk.behind.load(Ordering::SeqCst);
+        // a record is taken whatever its size where nothing waits
+        if waits > 0 && waits + size > MAX_BEHIND {
+            (self.on_error)(io::Error::other("the disk is too far behind what is learned: in memory alone"));
+            return false;
+        }
+        disk.behind.fetch_add(size, Ordering::SeqCst);
+        let behind = Behind { disk, missed: self.missed.clone(), record, written: false };
+        self.in_turn(move || behind.write());
+        true
     }
 
     fn write(&mut self, record: LearnRecord) -> bool {
@@ -735,7 +908,7 @@ impl LearnLog {
             bytes.push(b);
         }
         // one write for all: a write per word took over a second for 100 000 words
-        let written = bytes.is_empty() || self.store.as_mut().is_some_and(|s| s.append_all(&bytes));
+        let written = bytes.is_empty() || self.append_now(|s| s.append_all(&bytes));
         if self.refuses(written) {
             return;
         }
@@ -752,20 +925,20 @@ impl LearnLog {
 
     // [record] applied unless too long to keep; on disk or in the state alone
     fn put(&mut self, record: LearnRecord) -> Put {
-        self.put_told(record, true)
+        self.put_told(record, By::Act, true)
     }
 
     // [put] inside a changing()/changed() the caller makes around several records
     fn put_quietly(&mut self, record: LearnRecord) -> Put {
-        self.put_told(record, false)
+        self.put_told(record, By::Act, false)
     }
 
-    fn put_told(&mut self, record: LearnRecord, tell: bool) -> Put {
+    fn put_told(&mut self, record: LearnRecord, by: By, tell: bool) -> Put {
         let Some(bytes) = encoded(&record) else {
             (self.on_error)(io::Error::other(format!("a record too long to keep: {record:?}")));
             return Put::TooLong;
         };
-        let kept = self.store.as_mut().is_some_and(|s| s.append(&bytes));
+        let kept = self.append(bytes, by);
         if self.refuses(kept) {
             return Put::Refused;
         }
@@ -785,7 +958,7 @@ impl LearnLog {
 
     /// Records the open store did not take, in the state alone, since it last matched the file.
     pub fn unwritten(&self) -> usize {
-        self.unwritten
+        self.missed.unwritten.load(Ordering::SeqCst)
     }
 
     /// Changes the disk did not take, so far.
@@ -805,14 +978,10 @@ impl LearnLog {
 
     // [records] about to be applied, [written] or not: the first not written is reported
     fn tell_if_unkept(&mut self, written: bool, records: usize) {
-        if !written && self.store.is_some() {
-            self.unwritten += records;
-        }
-        if written || self.told_unkept {
+        if written {
             return;
         }
-        self.told_unkept = true;
-        (self.unkept)();
+        if self.store.is_some() { self.missed.records(records) } else { self.missed.tell() }
     }
 
     /// Rewrites the whole log (clears, an act taken back) with [transform]; the state becomes what the written
@@ -825,18 +994,12 @@ impl LearnLog {
     /// Fails as [rewrite](Self::rewrite) would for a file that stopped taking writes, before anything is read or
     /// written. Nothing for an in-memory or unopened log.
     pub fn check_rewrites(&mut self) -> io::Result<()> {
-        match self.store.as_mut() {
-            Some(s) => s.check_rewrites(),
-            None => Ok(()),
-        }
+        self.at_rest()?.map_or(Ok(()), |d| d.with(RecordStore::check_rewrites))
     }
 
     /// Fails for a file that stopped taking writes, as [replace](Self::replace) would.
     pub fn check_open(&mut self) -> io::Result<()> {
-        match self.store.as_mut() {
-            Some(s) => s.check_open(),
-            None => Ok(()),
-        }
+        self.at_rest()?.map_or(Ok(()), |d| d.with(RecordStore::check_open))
     }
 
     /// As [rewrite](Self::rewrite) with [written], header first, made of the state alone: a damaged file is no matter.
@@ -844,9 +1007,10 @@ impl LearnLog {
         if self.store.is_none() && self.file.is_some() {
             return Ok(false);
         }
-        let bytes = match self.store.as_mut() {
-            Some(s) => s.replace(written),
-            None => Ok(Some(written)),
+        let bytes = match self.at_rest() {
+            Ok(Some(d)) => d.with(|s| s.replace(written)),
+            Ok(None) => Ok(Some(written)),
+            Err(e) => Err(e),
         };
         let Ok(Some(bytes)) = bytes else {
             // still the record before, with what [clear_beside](Self::clear_beside) took
@@ -869,8 +1033,8 @@ impl LearnLog {
         if self.store.is_none() && self.file.is_some() {
             return Ok(false);
         }
-        let bytes = match self.store.as_mut() {
-            Some(s) => s.rewrite(transform)?,
+        let bytes = match self.at_rest()? {
+            Some(d) => d.with(|s| s.rewrite(transform))?,
             None => self.in_memory(transform),
         };
         let Some(bytes) = bytes else { return Ok(false) };
@@ -885,7 +1049,11 @@ impl LearnLog {
     /// Its undo ends. False if it was left as it is, which loses nothing.
     pub fn purge_import(&mut self, batch: i32) -> bool {
         // what the disk refused is in the state alone, and would go with the reread
-        if !self.saving() || self.unwritten > 0 {
+        if let Err(e) = self.settled() {
+            (self.on_error)(e);
+            return false;
+        }
+        if !self.saving() || self.unwritten() > 0 {
             return false;
         }
         self.rewrite(&mut |log, to| log_rewrites::without_import(log, batch, to)).unwrap_or_else(|e| {
@@ -897,8 +1065,9 @@ impl LearnLog {
     /// Makes the state what the file says where the disk refused records. Whether there was any; then no earlier
     /// commit may be taken back. An error if the file did not read whole: the state as it was.
     pub fn drop_unwritten(&mut self) -> io::Result<bool> {
-        let Some(store) = self.store.as_mut().filter(|_| self.unwritten > 0) else { return Ok(false) };
-        let bytes = store.read_whole()?;
+        let disk = self.at_rest()?;
+        let Some(disk) = disk.filter(|_| self.unwritten() > 0) else { return Ok(false) };
+        let bytes = disk.with(RecordStore::read_whole)?;
         self.rewritten();
         self.read(&bytes, true);
         self.keep_beside();
@@ -914,7 +1083,7 @@ impl LearnLog {
         let mut was = std::mem::replace(&mut self.state, now);
         // imported words keep their places, so a model over them and a typing session go on
         self.state.keep_imports_of(&mut was, end_undo);
-        self.unwritten = 0;
+        self.missed.unwritten.store(0, Ordering::SeqCst);
         if let Some(l) = self.listener.as_mut() {
             l(&Changes::between(&was, &self.state));
         }
@@ -930,16 +1099,17 @@ impl LearnLog {
         self.store.is_some()
     }
 
-    /// Whether learning reaches disk now: [on_disk](Self::on_disk), with writes not stopped by a failure.
+    /// Whether learning reaches disk now: [on_disk](Self::on_disk), with writes not stopped by a failure, as last
+    /// known while one is under way.
     pub fn saving(&self) -> bool {
-        self.store.as_ref().is_some_and(RecordStore::writing)
+        self.store.as_ref().is_some_and(|d| d.writing.load(Ordering::SeqCst))
     }
 
     /// False once the file stopped taking writes or was found damaged this run, and for one that did not open; true
     /// for an in-memory log.
     pub fn takes_rewrites(&self) -> bool {
         match &self.store {
-            Some(s) => s.takes_rewrites(),
+            Some(d) => d.takes_rewrites.load(Ordering::SeqCst),
             None => self.file.is_none(),
         }
     }
@@ -969,16 +1139,25 @@ impl LearnLog {
 
     /// Folds now, as the background would: for tests.
     pub fn fold(&mut self) {
-        if let Some(s) = self.store.as_mut() {
-            s.compact();
+        if let Ok(Some(d)) = self.at_rest() {
+            d.with(RecordStore::compact);
         }
     }
 
+    /// Closed here, or, while something waits to be written, on the writer's thread after it: its owner waits for that.
     pub fn close(&mut self) {
-        if let Some(mut s) = self.store.take() {
-            s.close();
+        let Some(d) = self.store.take() else { return };
+        if self.settle(Duration::ZERO) {
+            d.with(RecordStore::close);
+        } else {
+            self.in_turn(move || d.with(RecordStore::close));
         }
     }
+}
+
+/// Of an act that needs the file while the disk has not answered for what came before it.
+pub fn unanswered() -> io::Error {
+    io::Error::other("the disk has not taken what was learned before")
 }
 
 // None for a record too long to keep or unwritable (a field past 64 KB as UTF-8): reported by the caller once

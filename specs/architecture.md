@@ -108,9 +108,10 @@ One process. Inside it:
 - **`engine-bg`** (`Background::writes`, `lib/engine-rs/ffi`): one thread for the compactions of the user logs (`RecordStore`,
   at most every few thousand records) and the backups' writes. The host thread, which learns, reads the
   counts; this thread writes and syncs them to a new file, which the next append on the host
-  thread puts in place. Closing the engine (`EngineBridge.close`, through `EngineSlot`) waits on the host thread up
+  thread (what typing learns: on `engine-learn`) puts in place. Closing the engine (`EngineBridge.close`, through `EngineSlot`) waits on the host thread up
   to 5 s for this engine's own compactions and backups, counted apart from the process's `BackgroundWork`; if they
-  outlast that, the next engine is made only after they end (up to 30 s more).
+  outlast that, the next engine is made only after they end (up to 30 s more); past that the one given up on
+  changes the record no more (rust-engine.md, `Claim`).
   A stop called on the main thread (the last client's `HostDaemon.disconnect`, from `onDestroy`/`onCleared`) waits
   for the host thread, so there the close does not wait: the next engine's make waits those 5 s instead, on the host
   thread. `HostDaemon.stopFcitx`, before files are replaced, waits for an engine closed so (`EngineSlot.awaitClosed`).

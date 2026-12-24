@@ -46,6 +46,12 @@ impl Tmp {
         self.0.join(format!("words.log{suffix}"))
     }
 
+    /// What a compaction wrote and none has put in place.
+    fn compacting(&self) -> Option<PathBuf> {
+        let mut there = fs::read_dir(&self.0).unwrap().map(|e| e.unwrap().path());
+        there.find(|p| p.to_string_lossy().ends_with(".compacting"))
+    }
+
     fn bytes(&self) -> Vec<u8> {
         fs::read(self.file()).unwrap()
     }
@@ -461,7 +467,7 @@ fn a_compaction_an_append_made_due_is_written_by_the_executor_and_put_in_place_b
     assert_eq!(8 + 4 * added("a").len(), tmp.bytes().len());
     learn(&mut s, &k, "a");
     assert_eq!(cat(&[&header(), &count("a", 3), &added("a"), &added("a")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     s.close();
     assert_eq!(map(&[("a", 5)]), read(&tmp, &errors()));
 }
@@ -489,14 +495,22 @@ fn a_compaction_that_fails_in_the_background_is_said_so_and_the_log_kept() {
     let tmp = Tmp::new("bg-fail");
     let later = Arc::new(Later::default());
     let (k, e) = (kept(), errors());
-    fs::create_dir_all(tmp.beside(".compacting")).unwrap();
-    let mut s =
-        store(&tmp, &k, &e, Opts { compact_at: Some(40), background: Some(later.clone()), ..Default::default() });
+    let fold: Arc<Fold> = Arc::new(|_: &[u8], to: &mut dyn Write| {
+        to.write_all(&header())?;
+        Err(io::Error::other("disk full"))
+    });
+    let mut s = store(
+        &tmp,
+        &k,
+        &e,
+        Opts { compact_at: Some(40), background: Some(later.clone()), fold: Some(fold), ..Default::default() },
+    );
     for _ in 0..3 {
         learn(&mut s, &k, "a");
     }
     later.run();
     assert_eq!(0, e.lock().unwrap().len(), "heard of by the store, at its next append");
+    assert!(tmp.compacting().is_none(), "cut short, not left behind");
     learn(&mut s, &k, "a");
     assert_eq!(1, e.lock().unwrap().len());
     learn(&mut s, &k, "a");
@@ -550,7 +564,7 @@ fn a_fold_with_nothing_to_fold_leaves_the_log_as_it_was_and_is_not_due_again_at_
     later.run();
     learn(&mut s, &k, "a");
     assert_eq!(cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("a")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     learn(&mut s, &k, "a");
     assert_eq!(1, later.len());
     s.close();
@@ -632,9 +646,9 @@ fn an_explicit_compaction_first_puts_one_in_the_background_in_place_and_is_not_u
     k.lock().unwrap().remove("a");
     s.compact();
     assert_eq!(cat(&[&header(), &count("b", 1)]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     later.run();
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     learn(&mut s, &k, "b");
     assert_eq!(cat(&[&header(), &count("b", 1), &added("b")]), tmp.bytes());
     s.close();
@@ -653,7 +667,7 @@ fn a_compaction_killed_before_it_was_put_in_place_is_done_again_in_the_backgroun
     }
     learn(&mut killed, &k, "b");
     first.run();
-    assert_eq!(cat(&[&header(), &count("a", 3)]), fs::read(tmp.beside(".compacting")).unwrap());
+    assert_eq!(cat(&[&header(), &count("a", 3)]), fs::read(tmp.compacting().unwrap()).unwrap());
     // no append nor close puts it in place: the process dies
     std::mem::forget(killed);
     let log = cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("b")]);
@@ -672,7 +686,7 @@ fn a_compaction_killed_before_it_was_put_in_place_is_done_again_in_the_backgroun
     later.run();
     learn(&mut s, &reopened, "b");
     assert_eq!(cat(&[&header(), &count("a", 3), &count("b", 1), &added("b")]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     s.close();
     assert_eq!(map(&[("a", 3), ("b", 2)]), read(&tmp, &errors()));
 }
@@ -688,34 +702,12 @@ fn counts_written_in_the_background_but_gone_when_put_in_place_are_said_so_and_t
         learn(&mut s, &k, "a");
     }
     later.run();
-    fs::remove_file(tmp.beside(".compacting")).unwrap();
+    fs::remove_file(tmp.compacting().unwrap()).unwrap();
     learn(&mut s, &k, "a");
     assert_eq!(1, e.lock().unwrap().len());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(cat(&[&header(), &added("a"), &added("a"), &added("a"), &added("a")]), tmp.bytes());
     s.close();
-    assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
-}
-
-#[test]
-fn a_file_whose_write_fails_is_not_left_behind() {
-    let tmp = Tmp::new("dev-full");
-    let next = tmp.beside(".compacting");
-    if !Path::new("/dev/full").exists() || std::os::unix::fs::symlink("/dev/full", &next).is_err() {
-        return;
-    }
-    let later = Arc::new(Later::default());
-    let (k, e) = (kept(), errors());
-    let mut s =
-        store(&tmp, &k, &e, Opts { compact_at: Some(40), background: Some(later.clone()), ..Default::default() });
-    for _ in 0..3 {
-        learn(&mut s, &k, "a");
-    }
-    later.run();
-    learn(&mut s, &k, "a");
-    s.close();
-    assert_eq!(1, e.lock().unwrap().len());
-    assert!(fs::symlink_metadata(&next).is_err());
     assert_eq!(map(&[("a", 4)]), read(&tmp, &errors()));
 }
 
@@ -909,6 +901,9 @@ impl LogFile for HeldAtSync {
     fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
         Arc::new(HeldAtSync { file: self.file.beside(suffix), held: self.held.clone() })
     }
+    fn delete_beside(&self, ending: &str) {
+        self.file.delete_beside(ending);
+    }
     fn path(&self) -> String {
         self.file.path()
     }
@@ -992,7 +987,7 @@ fn a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_si
         assert!(!s.writing(), "{why}");
         // puts the compaction in place, itself declined
         assert!(s.rewrite(&mut |_, _| false).unwrap().is_none(), "{why}");
-        assert!(!exists(&tmp.beside(".compacting")), "{why}");
+        assert!(tmp.compacting().is_none(), "{why}");
         let mut log = if folds { [header(), added("a").repeat(3)].concat() } else { cat(&[&header(), &count("a", 3)]) };
         if when == Refused::AfterItAndOneBefore {
             log.extend(added("a"));
@@ -1047,7 +1042,7 @@ fn a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_n
     };
     assert!(rewrite(&mut s).is_err());
     assert!(!s.writing());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(cat(&[&header(), &count("a", 3)]), tmp.bytes());
     assert!(rewrite(&mut s).is_err());
     assert!(s.check_rewrites().is_err());
@@ -1136,7 +1131,7 @@ fn records_appended_while_a_fold_runs_follow_its_counts() {
         "the fold read the log as it was when due"
     );
     assert_eq!(cat(&[&header(), &count("a", 3), &since]), tmp.bytes());
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert!(e.lock().unwrap().is_empty());
     let read = words(&tmp.bytes());
     assert_eq!(Some(&3), read.get("a"));
@@ -1159,7 +1154,7 @@ fn records_appended_while_counts_are_written_follow_them() {
     threads.join();
     learn(&mut s, &k, "last");
     s.close();
-    assert!(!exists(&tmp.beside(".compacting")));
+    assert!(tmp.compacting().is_none());
     assert_eq!(*k.lock().unwrap(), words(&tmp.bytes()));
     assert!(e.lock().unwrap().is_empty());
 }

@@ -41,6 +41,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
+- **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
 - **单字的读音清理了一遍**：词库里 2,200 多条古音、台湾读音和查不到出处的单字读音去掉了，打 `pi` 不再出「被」，打 `xuan` 不再出「县」；少见的读音排到常用字后面，`zhuo` 先出「桌」再出「着」，`chong` 先出「冲、虫」再出「种」。词不受影响。「唔、帧、骰、豉、鳜、嘞」按常见的错音（`en`、`zheng`、`shai`、`shi`、`jue`、`le`）照样能打，字的上方标出正确读音。要用新的文字包。
 - 鸿蒙：导入的字母键盘布局给五笔等码表用，选了没有变化。现在五笔、五笔拼音、仓颉、自然码、二笔都用选的那块打字，**⋯ → 键盘** 和 **输入法 → 码表键盘** 里也能换；在安卓上选好的跟着备份过来。
 - iPhone 上拼音用分组和 18 键、14 键不一样的导入布局时，按键没有反应，已修。
@@ -82,6 +84,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
+- **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
 - **Characters' readings cleaned up**: over 2,200 archaic, Taiwanese or unsourced readings of single characters are gone, and rare ones come after the common characters. Words are as they were. Needs the new text pack.
 - HarmonyOS: an imported letters layout chosen for the code tables (五笔 and the others) changed nothing. All five now type on it; **⋯ → 键盘** and **输入法 → 码表键盘** switch it too, and a choice made on Android comes over in a backup.
 - iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.

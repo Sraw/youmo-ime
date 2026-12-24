@@ -633,6 +633,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
         self.session.learning()
     }
 
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
+    }
+
     fn set_learning(&mut self, on: bool) {
         self.session.set_learning(on);
     }

@@ -1202,6 +1202,7 @@ export class Typing {
     }
     Typing.edit(() => Typing.editing.forgetUnwritten());
     Typing.showKept();
+    Typing.edit(() => Typing.engine?.hidden());
     Typing.hidAt = Clock.now();
   }
 

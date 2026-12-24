@@ -120,7 +120,7 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   - *The user's data*: the user directory (`files/engine`) given at start, written with `std::fs`; what the app
     owns is saved through callbacks (`savePhrases`, `saveCommonWords`, `putAddresses`), its errors told by kind
     (`onError`, `unkept`, `mergedUnreadable`).
-  - *Threads*: its own (`engine-bg` for compactions and backups, `engine-warm` for tables' warm-ups, `engine-open`
+  - *Threads*: its own (`engine-bg` for compactions and backups, `engine-learn` for what typing learns, `engine-warm` for tables' warm-ups, `engine-open`
     for pinyin's data at the start, `engine-model` for the small sentence model where the start's settings run it); a commit's reading ahead is left to the platform, which calls
     `readAhead(budget)` between keys.
   - On **iOS** the same: `shows` asks CTFont for the glyph, `open` hands a file handle's descriptor from the app's
@@ -133,6 +133,26 @@ Coarse calls, data passed by value, the engine on one thread (the host's thread)
   timing, and the golden scripts see each step's files as they are. Kotlin's `WarmUp` (making
   ahead what the first keys would) changes no answer; the binding's `warmUp` door does it a piece at a time on the
   host thread between keys (`RustEngines.warmUp`; *The crate*, `ffi`).
+- **`learn.log` is written off the keys** (`LogOptions::writer`, a `store::Writer`; none: in place, as the dumps and golden
+  files do). What typing learns (commits, runs, words made the user's, Backspace's undo) goes in its order to `engine-learn`,
+  which does all of `RecordStore::append`, a finished fold's putting in place and its fsync too. The key takes it as written;
+  one refused later is counted unwritten and told (`unkept`) from that thread. At most 128 KB waits: past it a record is in
+  memory alone and told so. Nothing is held back to be written later. An act of the user's, a rewrite (clear, restore, an act
+  taken back), a backup's read of the file and a log opened again wait for that thread first (`LearnLog::settle`, 5 s), then
+  go on in place; past it they fail as on a disk that refuses. The keyboard's going away waits 300 ms (`HIDE_WAIT`), a close
+  goes behind what waits, if anything does, and `awaitWrites` waits for it. A killed process loses what was typed since a write the disk has
+  not answered; before, the key waited for that write. On iOS `StoreLock::let_go` first gives up what no write
+  has begun, so nothing goes to the file once the lock is gone; a write under way keeps the lock, as an engine not closed does.
+  HarmonyOS does not let go: its close waits 2 s, then the lock is kept until the writes end (`keep_until`).
+- **An engine given up on cannot change the next one's log.** A compaction in the background is written to a file of its
+  store's own (`learn.log.<process>-<store>.compacting`), so one still writing, after its lock was let go of too, reaches no
+  other's; opening a log deletes any left. It is put in place on `engine-learn`, or on the host thread before a close returns, and
+  `let_go` keeps the lock till both are done: a process suspended between the last check and the rename still has it. In one process
+  (Android's `EngineSlot` makes the next engine after 35 s whatever the last one still writes) opening a log takes its
+  `Claim` from the store before, which holds it from that check over the rename and over a cut: the opening waits for
+  a rename begun, and after it the earlier store appends, cuts and renames no more. The one record it was then writing is told as
+  not kept; if it did reach the log, the next store finds it there (longer than it left it), and drops a compaction begun
+  without it.
 - **Errors**: a data file that does not fit is a `Result`, shown as
   today. A panic is a bug: caught at the boundary (`catch_unwind`), logged, the sessions dropped, and thrown as
   the key's exception (`EngineBridge.answer` gives the key back to the app): that key alone is lost. A panic on

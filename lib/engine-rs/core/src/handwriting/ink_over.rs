@@ -397,6 +397,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.session.learning()
     }
 
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
+    }
+
     fn set_learning(&mut self, on: bool) {
         self.session.set_learning(on);
         if let Some(h) = self.made.as_mut() {

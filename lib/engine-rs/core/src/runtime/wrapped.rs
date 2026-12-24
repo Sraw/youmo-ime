@@ -42,6 +42,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).learning()
     }
 
+    fn written_after(&mut self, wrote: &[u16]) {
+        (**self).written_after(wrote);
+    }
+
     fn set_learning(&mut self, on: bool) {
         (**self).set_learning(on);
     }

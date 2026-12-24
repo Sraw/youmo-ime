@@ -224,6 +224,15 @@ impl LogFile for StdFile {
         Arc::new(StdFile::new(path))
     }
 
+    fn delete_beside(&self, ending: &str) {
+        let (Some(dir), own) = (self.file.parent(), self.name()) else { return };
+        for name in StdFiles::new(dir).names(|t| t.is_file()) {
+            if name.strip_prefix(&own).is_some_and(|rest| rest.ends_with(ending)) {
+                let _ = fs::remove_file(dir.join(name));
+            }
+        }
+    }
+
     fn path(&self) -> String {
         self.file.to_string_lossy().into_owned()
     }

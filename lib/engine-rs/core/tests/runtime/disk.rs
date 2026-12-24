@@ -151,6 +151,9 @@ impl LogFile for OnDisk<dyn LogFile> {
     fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
         Arc::new(OnDisk { real: self.real.beside(suffix), refusing: self.refusing.clone() })
     }
+    fn delete_beside(&self, ending: &str) {
+        self.real.delete_beside(ending);
+    }
     fn path(&self) -> String {
         self.real.path()
     }

@@ -9,13 +9,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use youmo_engine::learn::backup::AddressData;
 use youmo_engine::learn::control::BackupOp;
-use youmo_engine::learn::control::learning_op::CandidateAct;
+use youmo_engine::learn::control::learning_op::{CandidateAct, LearningOp};
 use youmo_engine::runtime::UserWordKind::{Added, Blocked, Learned};
 use youmo_engine::runtime::im::PINYIN;
 use youmo_engine::runtime::upkeep::Start;
-use youmo_engine::store::{Background, Executor};
+use youmo_engine::store::{Background, Executor, Writer};
 use youmo_engine::text::{lossy, u16s};
 
 const STASHES: &str = "learn.restore";
@@ -223,6 +224,55 @@ fn a_backup_is_made_on_the_first_typing_day_in_the_background() {
     let again = Dir::new();
     run(&twenty(), With { start: start(&again, None), ..With::dir(&dir) }, |w| {
         assert!(!w.backup(BackupOp::Kept).backups[0].own);
+    });
+}
+
+/// A disk that answers only who waits for it.
+#[derive(Default)]
+struct Asked(Mutex<Vec<Background>>);
+
+impl Executor for Asked {
+    fn execute(&self, task: Background) -> Result<(), Background> {
+        self.0.lock().unwrap().push(task);
+        Ok(())
+    }
+}
+
+impl Writer for Asked {
+    fn settle(&self, _timeout: Duration) -> bool {
+        let tasks = std::mem::take(&mut *self.0.lock().unwrap());
+        tasks.into_iter().for_each(|t| t());
+        true
+    }
+}
+
+#[test]
+fn a_backup_a_restore_and_a_clear_wait_for_what_typing_left_to_write() {
+    use youmo_engine::learn::log::replay;
+    let (dir, install) = (Dir::new(), Dir::new());
+    let uses = || replay(&fs::read(dir.path().join("learn.log")).unwrap()).word_uses.len();
+    let start = Start {
+        install_file: Some(install.files().file("learn.install")),
+        writer: Some(Arc::new(Asked::default())),
+        ..Start::default()
+    };
+    run(&twenty(), With { start, ..With::dir(&dir) }, |w| {
+        // the day's first is backed up at once, from the file
+        w.picked(PINYIN, "ba", &char_at(0, 2));
+        let kept = w.backup(BackupOp::Kept).backups;
+        assert_eq!((kept.len(), uses()), (1, 1));
+        w.picked(PINYIN, "ne", &char_at(19, 1));
+        assert_eq!(uses(), 1, "waits");
+        let now = firsts(w);
+        // a restore merges into the file: what waited is in it
+        let bytes = elsewhere(corrected);
+        assert!(w.backup(BackupOp::Restore(bytes)).ok);
+        assert!(w.backup(BackupOp::Revert).ok);
+        assert_eq!((uses(), firsts(w)), (2, now));
+        w.picked(PINYIN, "ne", &char_at(19, 2));
+        w.engines.apply(None, &LearningOp::ClearLearned(true));
+        w.engines.close();
+        assert_eq!(uses(), 0);
     });
 }
 

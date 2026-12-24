@@ -131,6 +131,9 @@ pub trait Session {
 
     fn set_learning(&mut self, on: bool);
 
+    /// Another field is come to, [wrote] what another input method wrote after this one's last commit.
+    fn written_after(&mut self, _wrote: &[u16]) {}
+
     fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice>;
 
     fn offers(&mut self, index: i32) -> Offers;
