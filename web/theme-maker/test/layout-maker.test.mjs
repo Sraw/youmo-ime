@@ -763,7 +763,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // (form.js, maker.js, style.css) count here too, for what only the theme maker uses of them
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 3_110_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 3_130_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -882,10 +882,11 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   assert.equal(LE.labelText('case', 'Q'), '{case:q}');
   assert.equal(LE.labelProblem('other', '{ime-name}'), null);
   assert.equal(LE.labelProblem('text', '你好'), null);
-  for (const raw of [null, 'q', 'commit:你好', 'sym:BackSpace', 'layout:Number', 'shortcut:stroke_h', 'keypad:3', 'lang']) {
+  for (const raw of [null, 'q', 'commit:你好', 'sym:BackSpace', 'layout:Number', 'shortcut:stroke_h', 'shortcut:press_z', 'shortcut:press_u003b', 'keypad:3', 'lang']) {
     const p = LE.actionParts(raw);
     assert.equal(LE.actionText(p.type, p.arg), raw, String(raw));
   }
+  assert.deepEqual(LE.actionParts('shortcut:press_u002a'), { type: 'press', arg: '*' });
   assert.deepEqual(LE.actionParts('lang'), { type: 'other', arg: 'lang' });
   assert.equal(LE.actionText('commit', ''), null, 'a kind without its parameter: nothing written');
   const P = FORMAT.prefixes;

@@ -23,8 +23,10 @@ object KeyShortcutPages {
 
     data class Key(val label: String, val name: String)
 
-    /** [form]: a [KeyShortcutPreset] constant, [KeyShortcuts.FUNCTION], or `layout:<id>`; a short row [leftAligned] or centred. */
-    data class Page(val form: String, val rows: List<List<Key>>, val leftAligned: Boolean = false, val title: String? = null) {
+    /** [form]: a [KeyShortcutPreset] constant, [KeyShortcuts.FUNCTION], or `layout:<id>`; a short row [leftAligned] or centred; [letters]: a letters layout of the user's. */
+    data class Page(
+        val form: String, val rows: List<List<Key>>, val leftAligned: Boolean = false, val title: String? = null, val letters: Boolean = false,
+    ) {
         val names: List<String> get() = rows.flatten().filterNot(::elsewhere).map { it.name }
 
         /** Null for the app's. */
@@ -120,7 +122,7 @@ object KeyShortcutPages {
                 (listOf(a) + k.variants.filter { it.attrs.shortcut != null }.map { it.attrs.over(a) }).map { it to (k.letters != null) }
             }.mapNotNull { (a, group) -> a.shortcut?.takeIf { !KeyId.of(it).isFunction && seen.add(it) }?.let { Key(shown(it, a, group, chinese), it) } }
         }
-        return Page(LAYOUT + id, keys.filter { it.isNotEmpty() }, title = name)
+        return Page(LAYOUT + id, keys.filter { it.isNotEmpty() }, title = name, letters = layout.family == "letters")
     }
 
     private fun shown(name: String, a: KeyAttrs, group: Boolean, chinese: Boolean): String {

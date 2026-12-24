@@ -184,6 +184,8 @@ pub enum Act {
     },
     First,
     Command(&'static str),
+    /// 按键: the key of this character tapped.
+    Press(char),
     Text(String),
     /// Characters right (left negative), the arrow keys'.
     Cursor(i32),
@@ -890,6 +892,7 @@ impl Port for Out<'_> {
         match shortcut {
             KeyShortcut::Command(command) => self.act(Act::Command(command.key())),
             KeyShortcut::Text { text, variables } => self.act(Act::Text(typed(text, *variables, &self.now()))),
+            KeyShortcut::Press(c) => self.act(Act::Press(*c)),
             KeyShortcut::None => {}
         }
     }
@@ -1009,6 +1012,7 @@ impl Held<'_> {
                         Preview::Own | Preview::Shortcut(KeyShortcut::None) => Act::Bubble,
                         Preview::Symbol => Act::BubbleFirst,
                         Preview::Shortcut(KeyShortcut::Command(command)) => Act::BubbleCommand(command.key()),
+                        Preview::Shortcut(KeyShortcut::Press(c)) => Act::BubbleText(c.into()),
                         Preview::Shortcut(KeyShortcut::Text { text, variables }) => {
                             Act::BubbleText(typed(&text, variables, &self.out.now()))
                         }

@@ -290,6 +290,7 @@ final class SceneTouches {
             lifted(t.key, cancelled)
         case .first: if let f = first(of: k) { type(f.text, commit: f.commit) }
         case let .command(command): view.gesture(.command(command))
+        case let .press(c): view.press(c)
         case let .text(text): type(text, commit: "as-is")
         case let .cursor(steps): view.gesture(.cursor(Int(steps)))
         case .deleteBegin: view.gesture(.deleteBegin)
@@ -458,8 +459,11 @@ final class SceneTouches {
         text.count != 1 || Self.addressRoles.contains(k.role ?? "") ? text : view.punctuation[text] ?? text
     }
 
-    /// What PopupKeyboardUi.onTrigger gives, through the engine or past it.
-    func type(_ text: String, commit: String) {
+    private static let shortcut = "action:shortcut:"
+
+    /// What PopupKeyboardUi.onTrigger gives, through the engine or past it. [picked]: by a swipe or a long press.
+    func type(_ text: String, commit: String, picked: Bool = true) {
+        if commit.hasPrefix(Self.shortcut) { return view.shortcut(String(commit.dropFirst(Self.shortcut.count))) }
         if view.board == "Text", commit == "key", let sent = view.letterKeys?.picked(text: text, spells: view.spells) {
             view.boardSent(sent, nil)
             view.shiftUsed()
@@ -473,7 +477,7 @@ final class SceneTouches {
         }
         switch KeyPopups.typed(text, commit: commit) {
         case .nothing: NSLog("youmo scene: the popup's %@ does nothing yet", commit)
-        case let .key(k): view.tapped(k, nil)
+        case let .key(k): view.tapped((picked ? KeyPopups.picked : "") + k, nil)
         case let .text(t): view.typed(t)
         }
         view.shiftUsed()

@@ -20,12 +20,16 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 
 sealed class KeyAction {
 
-    /** [touch]: where a typing key's tap fell and the keys around it, the engine's to read. */
+    /**
+     * [touch]: where a typing key's tap fell and the keys around it, the engine's to read. [whileTyping]: nothing once what
+     * is typed is gone (分词 lifted after another finger's space).
+     */
     data class HostKeyAction(
         val act: String,
         val code: Int = ScancodeMapping.charToScancode(act[0]),
         val states: KeyStates = KeyStates.Virtual,
         val touch: Touch? = null,
+        val whileTyping: Boolean = false,
     ) : KeyAction() {
         // as before touches: a key's wiring (TextSceneWiringTest's snapshots) declares none
         override fun toString() = "HostKeyAction(act=$act, code=$code, states=$states${touch?.let { ", touch=$it" }.orEmpty()})"

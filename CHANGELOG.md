@@ -14,6 +14,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **能导入自己的双拼方案了**：双拼设置里多了 **我的双拼方案**，可以选文件（fcitx5、百度、搜狗的双拼文件都认）、粘贴「拼音=键」的文字，或者一点就加上智能ABC、拼音加加、紫光、国标、中文之星、搜狗。加好的方案画出每个键的声母和韵母，能改名、修改、分享给别人；全键盘、18 键、14 键、九键和自己分组的键盘都能用，候选顺序单独学，跟着备份走。0.4 时用紫光这些的，升级后自动回来。安卓、鸿蒙、iPhone 都有。
 - **内置的辅助码多了六种**：**魔然**、**墨奇码**、**鹤形**、**虎码首末**、**五笔 86 前两码** 和 **五笔 98 前两码**，在 **通用输入 → 拼音 → 辅助码** 里选，不用自己找码表导入。乱序17 上除了虎码首末和五笔都能用。码表在新的文字包（v5）里，文字包还是旧的时这几种写着「需要文字包 v5」。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#内置的码表)），只有魔然 iPhone 不带，可以[自己导入](docs/pinyin.md#iphone-上用魔然)。鹤形、虎码首末的码取自万象拼音，原作者要求移除就移除。
+- **滑动、长按打出什么就是什么，只有点按才是打编码**：打中文时，长按选的、滑出的字母、数字、`'`、`*`、`;` 都直接上屏，正在打字先上屏第一个候选（`woyou` 滑 3 是「我有3」）。以前全键盘和乱序17 上有的会进编码行，滑数字会选候选，上滑 z 会分词。现在分词用分词键，选候选用点候选、空格或数字键盘。长按 U 照旧进拆字；注音九键长按选的注音符号、轻声 ˙ 照旧是编码。英文、实体键盘、点按都不变。安卓、鸿蒙、iPhone 一样。
+- **滑动、长按能当成点别的键**：**按键字符和快捷键** 里多了 **按键**，挑一个字母或 `;` `'` `*` `/`：X 上滑设成「按键 z」，五笔里就能用它打拼音反查。安卓、鸿蒙、iPhone 都有。
+- **重复上屏**：给一个键的滑动（或滚动列、两指手势、宠物）设上它，就把上一次打的词、句子、符号、表情或粘贴的内容再打一遍。密码框、无痕框里打的不记，键盘收起就忘。安卓、鸿蒙、iPhone 都有。
+- **光标左移、右移、上移、下移** 也能设成滑动，滑一次移一格。iPhone 只有左移、右移。
 
 ### 小改动
 
@@ -21,8 +25,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
+- **鸿蒙、iPhone 也能从别的应用直接打开文件**：在文件管理、聊天应用里点主题、布局、词库、双拼方案、资源包或备份，可以选幽默输入法打开，和在 App 里导入一样检查、一样先问。iPhone 以前就能打开主题、方案、资源包和备份，这次加上布局和词库。
+- **改键盘大小时看得到样子**（鸿蒙、iPhone）：**大小与样式** 上方多了键盘预览，改高度、边距、边框、间距、圆角马上跟着变，拖底部边距的滑块时也跟着动。
+- **「外观」里能选竖屏、横屏的键盘样式**（鸿蒙、iPhone）：鸿蒙有普通、分体、悬浮、单手，iPhone 有普通和单手（在 **大小与样式** 里）。以前只能在键盘的 ⋯ 里换。
+- **iPhone 的底部边距能「自己调」**：横屏、竖屏各一条滑块。以前选的无、少、多位置不变，列表里写着「以前选的」。
+- 鸿蒙：没有用九键的键盘时，**输入法** 页不再列 **九键** 那一栏；折叠屏和平板上，底部边距写明了用哪条滑块。
 - **长按菜单照弹出的样子改**：**按键字符和快捷键** 里点开一个键，长按菜单画成键盘上弹出的样子，几行、谁在谁旁边都一样，手指下的是首选。按住一个字拖到别的字上，两个字换位置，别的不动；左移、右移也是和旁边的字换。以前是一长串，看不出弹出来在哪儿。安卓、鸿蒙、iPhone 都有。
 - **主题能调工具栏图标的大小**：每个按钮的图标单独设，也能一起设，原来大小的 80%–140%；按钮的位置、点按范围和栏高不变，放不下时自动缩小。主题制作页在 **更多 → 候选栏 → 工具栏按钮** 里拖（[写法](docs/theme-format.md#属性)）。旧版 App 照常导入这样的主题，图标是原来的大小。安卓、鸿蒙、iPhone 都有；iPhone 上要打开 **工具栏占满编码行** 才放得大，调小不用。大小和颜色都能按横屏、紧凑、无边框、深色另写；iPhone 工具栏图标（连同 ⌄ 和 ×）的颜色从此也按主题的 `toolbar` `icon-color`，鸿蒙的候选栏也认横屏、紧凑、无边框的样式。
+- **布局缺 `;` 或 `*` 键时说清楚**：这种布局码表不能用，导入时和做布局的网页都会说；**用在…** 里码表那一行是灰的，写着原因。滑动、长按打出的不算有。
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），键多键少自己定，一个键上的字母越多，重码越多。两个字母以上的键也看点在哪一边，靠近的字母往前排；点偏到旁边的键上也能纠回来。安卓、鸿蒙、iPhone 都有。
 - **双拼的 18 键、14 键、九键也看点在键的哪一边**：和拼音的 14/18 键一样，靠近的字母往前排，点在键中间不变，九键瞄着字母点时差得最明显；点偏到旁边的键上比以前更常纠回来。安卓、鸿蒙、iPhone 都有。
@@ -44,6 +54,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
 - **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
+- 安卓上按住 **分词** 时，另一个手指点空格把词上屏了，松手不再多打一个「‘’」。
+- 工具栏、编辑面板的方向键在输入框最前、最后再点，不会跳到别的输入框去了。只有安卓有这个问题。
+- 二笔的 `;` 键、仓颉的 `*` 键一直在，不再因为某个键的滑动能打出它就不显示。
 - **单字的读音清理了一遍**：词库里 2,200 多条古音、台湾读音和查不到出处的单字读音去掉了，打 `pi` 不再出「被」，打 `xuan` 不再出「县」；少见的读音排到常用字后面，`zhuo` 先出「桌」再出「着」，`chong` 先出「冲、虫」再出「种」。词不受影响。「唔、帧、骰、豉、鳜、嘞」按常见的错音（`en`、`zheng`、`shai`、`shi`、`jue`、`le`）照样能打，字的上方标出正确读音。要用新的文字包。
 - 鸿蒙：导入的字母键盘布局给五笔等码表用，选了没有变化。现在五笔、五笔拼音、仓颉、自然码、二笔都用选的那块打字，**⋯ → 键盘** 和 **输入法 → 码表键盘** 里也能换；在安卓上选好的跟着备份过来。
 - iPhone 上拼音用分组和 18 键、14 键不一样的导入布局时，按键没有反应，已修。
@@ -62,9 +75,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Main changes
 
 - **Six more built-in aux codes**: **魔然**, **墨奇码**, **鹤形**, **虎码首末** and the first two letters of **五笔 86** and **五笔 98**, chosen in **Shared input → Pinyin → 辅助码** with no table to find and import. All but 虎码首末 and 五笔 work on 乱序17 too. The tables are in the new text pack (v5); with an older one the six say they need it. On Android, HarmonyOS and iPhone ([help](docs/pinyin.md#内置的码表)), but for 魔然, which the iPhone does not carry and can [import](docs/pinyin.md#iphone-上用魔然). The codes of 鹤形 and 虎码首末 come from 万象拼音's file and are removed if their authors ask.
+- **What a swipe or a long press shows is what it types; only a tap is code**: while Chinese is typed, a letter, digit, `'`, `*` or `;` swiped or picked from a long press goes in as itself, after the first candidate (`woyou`, then 3 swiped, is 我有3). Before, some went into the code, digits picked a candidate and z swiped up split the syllable. U held still opens 拆字, and 注音's nine keys still take the symbols and ˙ held as code. English, hardware keyboards and taps are unchanged.
+- **A swipe or a long press can be another key's tap**: **Key** in **Key characters and shortcuts** takes a letter or `;` `'` `*` `/`. X swiped up as **Key** z looks a word up by pinyin in 五笔.
+- **Repeat the last text** types what last went in again: a word, a sentence, a symbol, an emoji or a paste. Nothing from a password or private field is kept, and it is forgotten as the keyboard is put away.
+- **The cursor one step left, right, up or down** can be a swipe too (left and right alone on iPhone).
 
 ### Smaller changes
 
+- A layout without `;` or `*` says why the code tables cannot use it, at the import, in the web layout maker and in **Use for…**.
 - **Wubi, Cangjie and the other code tables filter by stroke and tone too**: drawing on the keys did so in pinyin and 双拼 alone, and a table had only the strokes of the expanded page's bar. Now 五笔 86/98, 五笔拼音, 仓颉, 自然码 and 二笔 do as pinyin does: draw a line on the keys after a code, or use a swipe's command, the expanded page's bar or its left part. With no pinyin typed, a tone goes by the character's common readings; nothing is typed by a line, and ⌫ takes it back first. 笔画 filters by tone too (the bar, the page's left part and swipe commands, not its keys). The setting **笔画筛选** is now **笔画/声调筛选** (Stroke/tone filter) and **笔画筛选灵敏度** **筛选灵敏度** (Filter sensitivity); what you chose stays, off is still the default, and where it is on, a swipe over a letter key while a code is typed now draws. On Android, HarmonyOS and iPhone.
 - **The clipboard filters by numbers, links and addresses**: a row above the clips, **全部**, **号码**, **链接**, **地址**, shows one kind alone, in the recent and the kept ones; a kind you have none of has no button. It only filters: everything is still under 全部, a delivery note is under both 号码 and 地址, and a tap pastes the whole clip. A number is one of five digits or more (phones, codes, parcels, orders), not a date, a time or a price; a bare `example.com` is a link; what is in doubt is let in. Told by rules on the device, nothing sent; sensitive clips shown as dots are not sorted, and English addresses are not recognised. On Android, HarmonyOS and iPhone.
 - **切词 can copy**: **复制** beside **上屏** puts the pieces picked on the clipboard, in the order tapped, without typing them. On Android, HarmonyOS and iPhone.
@@ -88,6 +106,9 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
 - **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
+- The arrows of the toolbar and the editing panel no longer jump to another field from the start or the end of the one typed in (Android only).
+- Android: 分词 held while another finger's space puts the word in no longer types 「‘’」 when lifted.
+- 二笔's `;` key and 仓颉's `*` key are always there, whatever a swipe types.
 - **Characters' readings cleaned up**: over 2,200 archaic, Taiwanese or unsourced readings of single characters are gone, and rare ones come after the common characters. Words are as they were. Needs the new text pack.
 - HarmonyOS: an imported letters layout chosen for the code tables (五笔 and the others) changed nothing. All five now type on it; **⋯ → 键盘** and **输入法 → 码表键盘** switch it too, and a choice made on Android comes over in a backup.
 - iPhone: keys of an imported layout grouped otherwise than the 18 or 14 keys did nothing in pinyin; fixed.

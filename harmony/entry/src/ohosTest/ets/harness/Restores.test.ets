@@ -2,6 +2,7 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { committed, RESTORE_DIR } from '../../../main/ets/common/RestoreFiles';
+import { BACKUP_IN, BACKUP_OUT, importTemp, sweepTemps, THEME_IN } from '../../../main/ets/common/Restores';
 import { afterCase, harnessCase } from './Strict';
 
 const RESTORE = '3f0c1a52-7d1e-4b7c-9a53-0c8f6f1d2e4b';
@@ -27,6 +28,20 @@ function groupOf(dirs: Record<string, string[]>): string {
 
 export default function restoresHarnessTest() {
   describe('RestoresHarness', () => {
+    // two at once each delete their own, and the next start what a process killed left
+    it('importsCopiesAreTheirOwnAndSwept', 0, async () => harnessCase('RestoresHarness/importsCopiesAreTheirOwnAndSwept', () => {
+      const dir = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().getApplicationContext().filesDir}/temps`;
+      fileIo.mkdirSync(dir);
+      afterCase(() => fileIo.rmdirSync(dir));
+      const copies = [THEME_IN, THEME_IN, BACKUP_IN, BACKUP_IN].map((n: string) => importTemp(dir, n));
+      expect(new Set<string>(copies).size).assertEqual(4);
+      copies.concat([`${dir}/${THEME_IN}`, `${dir}/${BACKUP_OUT}.words`, `${dir}/mine`]).forEach((p: string) => {
+        fileIo.closeSync(fileIo.openSync(p, fileIo.OpenMode.CREATE));
+      });
+      sweepTemps(dir);
+      expect(fileIo.listFileSync(dir).join()).assertEqual('mine');
+    }));
+
     // @Uat("PR-105")
     it('aRestoreLetGoOfIsOver', 0, async () => harnessCase('RestoresHarness/aRestoreLetGoOfIsOver', () => {
       // as youmo-backup's disk.rs leaves one in the data group, its thread still at deleting it

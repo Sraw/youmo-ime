@@ -1921,6 +1921,11 @@ pub mod pack {
         std::fs::read_to_string(root.join(PackKind::Voice.id()).join(CURRENT)).unwrap_or_default()
     }
 
+    /// Whether the pack in [file] is a voice one, for a file opened from another app; one that does not check is not.
+    pub fn is_voice(checker: Checker, file: File, root: &Path) -> bool {
+        shelf(checker, root, 0).manifest_of(file).is_some_and(|m| m.kind == PackKind::Voice)
+    }
+
     /// What importing the pack in [file] from [offset] would replace, as the question asked first (Android's
     /// `pack_replace_engine`, `pack_replace_newer`); none: nothing to ask.
     pub fn replacing(checker: Checker, mut file: File, offset: u64, root: &Path) -> Option<String> {

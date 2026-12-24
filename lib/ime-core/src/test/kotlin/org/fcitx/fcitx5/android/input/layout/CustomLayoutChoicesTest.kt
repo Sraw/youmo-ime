@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.layout
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -44,9 +45,16 @@ class CustomLayoutChoicesTest {
     }
 
     @Test
+    @Uat("KB-495")
     fun oneWithoutATablesKeysIsNoTables() {
         val bare = own("qwerty").replace(Regex("<key id=\"star\"[^>]*/>"), "")
         assertFalse(read(bare).choice.tableExtras)
+        assertTrue(ImKeyboards.tableRefused(read(bare).choice))
+        assertFalse(ImKeyboards.tableRefused(read(own("qwerty")).choice))
+        // a key whose tap is 按键 * types it, what the file writes for a swipe does not
+        fun with(key: String) = bare.replaceFirst("<key id=\"semicolon\"", "$key<key id=\"semicolon\"")
+        assertTrue(read(with("<key id=\"s1\" label=\"*\" send=\"shortcut:press_u002a\"/>")).choice.tableExtras)
+        assertFalse(read(with("<key id=\"s1\" label=\"1\" send=\"1\" shortcut=\"mine/s1\" swipe-down=\"shortcut:press_u002a\"/>")).choice.tableExtras)
     }
 
     @Test

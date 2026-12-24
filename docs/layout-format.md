@@ -107,7 +107,8 @@
 | `code:U+00E9` | 原样打出这个字符，不随 Shift 变 |
 | `sym:名字` | 按一个功能键，只有这些：`BackSpace`、`Return`、`space`、`Escape`、`Clear`（九键的 重输）；小键盘的 `KP_0`…`KP_9`、`KP_Decimal`、`KP_Separator`、`KP_Add`、`KP_Subtract`、`KP_Multiply`、`KP_Divide`、`KP_Equal`。别的名字读得进，键点了没反应 |
 | `layout:Text`、`layout:Number`、`layout:Symbol` | 回字母键盘、到数字键盘、到符号面板 |
-| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`cut`、`paste`、`undo`、`redo`、`clear`（清空）、`restore`（恢复清空的）、`field_start`、`field_end`（到最前、最后）、`select_to_start`、`select_to_end`（选到最前、最后）、`swipe_select`、`edit_menu`、`clipboard`、`quick_input`（快速输入）、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏）、`panel`（打开 ⋯ 面板）、`filter_kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone_1`、`tone_2`、`tone_3`、`tone_4`（从 `symbols` 到这里都是 0.8.0 起认）、`trad_simp`（简繁）、`choose_keyboard`、`choose_input_method`、`hide_keyboard`、`switch_input_method`、`stroke_h`、`stroke_s`、`stroke_p`、`stroke_n`、`stroke_z`（笔画筛选的横竖撇点折）。（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
+| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`cut`、`paste`、`undo`、`redo`、`clear`（清空）、`restore`（恢复清空的）、`field_start`、`field_end`（到最前、最后）、`select_to_start`、`select_to_end`（选到最前、最后）、`repeat_commit`（重复上屏）、`cursor_left`、`cursor_right`、`cursor_up`、`cursor_down`（光标移一格；这五个 0.8.1 起认，iPhone 没有上下）、`swipe_select`、`edit_menu`、`clipboard`、`quick_input`（快速输入）、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏）、`panel`（打开 ⋯ 面板）、`filter_kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone_1`、`tone_2`、`tone_3`、`tone_4`（从 `symbols` 到这里都是 0.8.0 起认）、`trad_simp`（简繁）、`choose_keyboard`、`choose_input_method`、`hide_keyboard`、`switch_input_method`、`stroke_h`、`stroke_s`、`stroke_p`、`stroke_n`、`stroke_z`（笔画筛选的横竖撇点折）。（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
+| `shortcut:press_z` | 按键：等于点一下那个键，接着正在打的往下打。能写的有 26 个字母 `press_a`…`press_z`，和 `press_u003b`（`;`）、`press_u0027`（`'`）、`press_u002a`（`*`）、`press_u002f`（`/`）；0.8.1 起认 |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
 | `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字（`ime-picker`、`quickphrase`、`unicode` 在鸿蒙版和 iPhone 版上还没有反应） |
@@ -166,7 +167,7 @@
 
 **别的警告**：有键在某种情况下什么都不显示；数字键盘上有键打出字母（数字输入框多半不收字母）；没有去数字键盘或符号面板的键；用了 App 自带键的名字又写了长按、角标、滑动（不起作用）；用了 App 自带键的名字、字母分组却和那个键不同（长按按 App 那个键的字母）；底稿是 App 键盘时写的 `popups="off"`（不起作用，照底稿弹出）；键宽不到整行的 1/20（10 列时是半个单位）；有 `commit:`；按当前主题会画成空白的键；没有名字的键；`<gap>` 上写了 `look=`、`class=`；数字键盘、符号面板底排左边两格不是符号键 / 数字键和返回键（和字母键盘的 **符**、**123** 同位）；数字键盘缺 `-` 或 `.`（各种数字框都用它，数字框里打不出来；有滑动列的，列显示的那一类的默认项也算打得出，比如 `list="nine"` 的列没有 `-`）；滑动列太挤（在某种排法下一项沿滑动方向不到 20 dp：减少 `show=` 或加宽）；`on-split="split"` 的键盘里 `split="halves"` 的行在某种情况下（比如某个输入法多出的键）不是 9 或 10 个键，分体时只能整行缩小。
 
-哪些输入法能用：`letters` 给拼音、双拼、英文、码表；`nine` 给拼音、双拼、英文（九键）；`grouped` 给拼音，也给双拼（0.8.1 起按自己的分组打；要求双拼方案用的键都在布局上：a–z 每个字母，微软还要 `;`；键多键少不限，同一个键上字母越多重码越多；0.8.0 及以前只有分组和 App 的 14 键或 18 键一样时双拼能用；乱序17 有自己的键盘，用不了）；`number`、`symbols` 不属于哪个输入法，当数字键盘和符号面板用。
+哪些输入法能用：`letters` 给拼音、双拼、英文、码表（码表要有 `;` 和 `*`：键点按打它们、`when=` 里写 `table-extra=`，或点按是「按键 `;`」「按键 `*`」；滑动、长按打出的不算，在 **按键字符和快捷键** 里自己设的也不算；缺了检查会说，「用在…」里码表那一行是灰的）；`nine` 给拼音、双拼、英文（九键）；`grouped` 给拼音，也给双拼（0.8.1 起按自己的分组打；要求双拼方案用的键都在布局上：a–z 每个字母，微软还要 `;`；键多键少不限，同一个键上字母越多重码越多；0.8.0 及以前只有分组和 App 的 14 键或 18 键一样时双拼能用；乱序17 有自己的键盘，用不了）；`number`、`symbols` 不属于哪个输入法，当数字键盘和符号面板用。
 
 主题包里带的键盘布局导入主题时转成自定义布局，规矩和上面一样：缺键只提醒、照样转（0.6.3 起；0.6.1、0.6.2 不转缺键的那块，这样的布局写 `min-app="0.6.3"`）。主题包里替换 App 键盘的注音、注音九键、手写和分组底排片段不是自定义布局，缺了 App 那块必需的键照旧不用，画 App 自带的。
 

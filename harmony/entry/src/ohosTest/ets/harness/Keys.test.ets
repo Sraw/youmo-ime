@@ -219,7 +219,7 @@ export default function keysHarnessTest() {
       const own = field.text;
       field.clear();
       h.settle();
-      h.acts.typeItem(popup.items[at], popup.commits[at]);
+      h.acts.typeItem(popup.items[at], popup.commits[at], true);
       h.settle();
       h.close();
       expect(at >= 0).assertTrue();
@@ -324,7 +324,7 @@ export default function keysHarnessTest() {
         const english = heldList(h, '1').replace(/[\[\]]/g, '');
         h.close();
         expect(chinese).assertEqual('1 …… ： ； ～ 。 - @ 、 “');
-        expect(picked).assertEqual(first);
+        expect(picked).assertEqual(`${first}1`);
         expect(english).assertEqual('1 ^ : ; ~ . - @ \\ "');
       }));
     // each key's popup, and the mark a swipe up of it types: the same in the popup, in the bubble and in the field

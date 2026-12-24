@@ -17,6 +17,7 @@ object Icons {
     /** A shortcut's command's (TextBoardScene.icon of each KeyCommand). */
     val COMMANDS = listOf(
         "select-all", "content-copy", "content-cut", "content-paste", "undo", "redo", "delete-sweep", "restore",
+        "repeat-commit", "cursor-left", "cursor-right", "cursor-up", "cursor-down",
         "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "more", "clipboard", "quick-input", "emoji", "voice",
         "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
@@ -38,7 +39,7 @@ object Icons {
         "toolbar-expand", "toolbar-collapse", "trad-simp-off", "one-handed", "habits-off", "clear-recent",
         "theme", "input-method-settings", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
-        "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",
+        "clipboard-search", "word-hint", "word-hint-off", "number-row", "key-sound", "key-sound-off", "vibration",
         "vibration-off",
     )
 
@@ -74,9 +75,11 @@ object Icons {
         "content-copy" to Ink(2.0, 1.0, 21.0, 23.0),
         "content-cut" to Ink(2.0, 2.0, 22.0, 22.0),
         "content-paste" to Ink(3.0, 0.0, 21.0, 22.0),
+        "cursor-down" to Ink(5.0, 5.0, 19.0, 21.0),
         "cursor-left" to Ink(3.0, 5.0, 19.0, 19.0),
         "cursor-move" to Ink(3.0, 3.0, 21.0, 21.0),
         "cursor-right" to Ink(5.0, 5.0, 21.0, 19.0),
+        "cursor-up" to Ink(5.0, 3.0, 19.0, 19.0),
         "delete-sweep" to Ink(2.0, 4.0, 22.0, 20.0),
         "done" to Ink(3.4, 5.6, 21.0, 19.0),
         "emoji" to Ink(2.0, 2.0, 22.0, 22.0),
@@ -117,6 +120,7 @@ object Icons {
         "punctuation-off" to Ink(6.44, 9.77, 17.56, 15.78),
         "quick-input" to Ink(3.0, 6.0, 21.0, 18.0),
         "redo" to Ink(1.54, 7.0, 22.0, 16.0),
+        "repeat-commit" to Ink(3.0, 2.0, 21.0, 22.0),
         "restore" to Ink(1.0, 3.0, 22.0, 21.0),
         "search" to Ink(3.0, 3.0, 20.49, 20.49),
         "select-all" to Ink(3.0, 3.0, 21.0, 21.0),

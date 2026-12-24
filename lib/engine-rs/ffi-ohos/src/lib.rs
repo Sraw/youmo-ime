@@ -86,6 +86,8 @@ mod kept_door;
 mod key_resolving;
 #[cfg(target_env = "ohos")]
 mod key_resolving_door;
+#[cfg(target_env = "ohos")]
+mod last_commit_door;
 #[cfg(any(target_env = "ohos", test))]
 mod layout_page;
 #[cfg(target_env = "ohos")]
@@ -95,6 +97,8 @@ pub mod layouts;
 mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
+#[cfg(target_env = "ohos")]
+mod opened_file_door;
 pub mod packs;
 #[cfg(test)]
 mod pairs_tests;

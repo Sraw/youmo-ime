@@ -114,11 +114,13 @@ pub trait RouterHost {
 pub struct RouterOptions {
     pub page_size: i32,
     pub english_suggest: bool,
+    /// 拆字 is on: a picked U begins it.
+    pub chaizi: bool,
 }
 
 impl Default for RouterOptions {
     fn default() -> Self {
-        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true }
+        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true, chaizi: true }
     }
 }
 
@@ -545,12 +547,17 @@ impl KeyRouter {
 
     /// 联想's ×: drops the predictions shown, not the setting nor the context; false if none show.
     pub fn drop_predictions(&mut self, ic: &mut InputContext, im_name: &str, sv: &mut dyn RouterHost) -> bool {
-        let predicting = ic.panel.candidate_list == Some(PanelList::Engine)
-            && ic.property_if_made::<EngineCandidateList>().is_some_and(|l| l.predicting);
+        let predicting = Self::predicting(ic);
         if predicting {
             self.send(ic, im_name, event::DROP_PREDICTIONS, 0, None, sv);
         }
         predicting
+    }
+
+    /// Whether the list shown is of what may come next, nothing typed.
+    pub fn predicting(ic: &mut InputContext) -> bool {
+        ic.panel.candidate_list == Some(PanelList::Engine)
+            && ic.property_if_made::<EngineCandidateList>().is_some_and(|l| l.predicting)
     }
 
     /// `AndroidEngine::deactivate`: `switching` keeps what was typed, as libime's pinyin does; losing focus drops it.
@@ -565,6 +572,15 @@ impl KeyRouter {
     pub fn enter(&mut self, ic: &mut InputContext, im_name: &str, sv: &mut dyn RouterHost) {
         self.end_punctuation(ic, im_name, true, sv);
         self.send(ic, im_name, event::ENTER, 0, None, sv);
+    }
+
+    /// Whether a swipe's or a long press's `key` goes in as it is after what is typed ([`KeyStates::PICKED`]): only a tap
+    /// types a code. Not U, which begins 拆字, nor 二笔's `/`, a code no key of its keyboard has.
+    pub fn types_picked(&self, im_name: &str, key: Key) -> bool {
+        let cp = KeySyms::to_unicode(key.sym);
+        let ascii = (SPACE + 1..DEL).contains(&cp);
+        let begins = cp == CAPITAL_U && self.options.chaizi && [im::PINYIN, im::SHUANGPIN].contains(&im_name);
+        is_chinese(im_name) && ascii && !begins && !(im_name == im::ERBI && cp == '/' as i32)
     }
 
     /// `KeyEngine.keyEvent`, `im_name` the context's input method: androidengine's branches one for one, in its order.
@@ -617,6 +633,18 @@ impl KeyRouter {
                 e.filter_and_accept();
             } else {
                 self.as_is(ic, im_name, e, sv);
+            }
+            return;
+        }
+        if e.picked {
+            // the predictions it goes past end, what came before them stays
+            if Self::predicting(ic) {
+                self.send(ic, im_name, event::DROP_PREDICTIONS, 0, None, sv);
+            }
+            if self.push_punctuation(ic, im_name, key, sv) {
+                e.filter_and_accept();
+            } else {
+                self.passed = self.engine.answered.contains(im_name);
             }
             return;
         }
