@@ -793,7 +793,7 @@ per line.
   `Typist::time_models`): on the engine's own thread after the warming, on a fixed text with the context read, five
   readings of six characters on the 4M model and two on the 25M, which is what a key the gate sends on costs. A first
   pass brings the models in and is not counted. The limit is **25 ms**: a space after which words that may follow are
-  worked out costs up to six passes, and a program waits 400 ms for an answer (150 ms after a miss, until eight came in time: `wire`'s `link.rs`). The first pass within it ends the timing
+  worked out costs up to six passes, and a program waits 400 ms for an answer (150 ms after a miss, until one came in time, and past 150 ms no more than 1 s in any 3: `wire`'s `link.rs`). The first pass within it ends the timing
   and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at most (a
   process just started may sit on a small core), and `MEDIUM` if none is within the limit. Keys that wait are answered
   between two passes, and the level changes with no code typed, as the engine drops one then (`Desk::settle`). The
