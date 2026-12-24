@@ -113,6 +113,39 @@ fn a_name_taken_gets_a_number_and_the_apps_own_names_are_taken() {
     assert!(kept.ends_with("长 2") && kept.chars().count() == scheme_file::MOST_NAME, "{kept}");
 }
 
+// vn= apart from un= is written out syllable by syllable
+#[test]
+fn one_that_would_not_read_once_written_is_refused_and_nothing_kept() {
+    let d = Dir::new("grows");
+    let mut text = xiaohe().replace("un=Y\n", "un=Y\nvn=1\n").replace("vn=1\n", "vn=P\nvn=Q\nvn=S\nvn=D\n");
+    let room = scheme_file::MOST_LINES - text.lines().count();
+    let s = crate::pinyin::syllables();
+    let rows = (0..s.count()).filter(|i| {
+        let spelling = s.spelling(*i as i32);
+        !["jun", "qun", "xun", "yun"].contains(&spelling) && spelling.contains(['a', 'e', 'i', 'o', 'u'])
+    });
+    let codes = rows.flat_map(|i| {
+        let code = move |k: usize| (b'a' + ((i * 7 + k * 101) % 26) as u8) as char;
+        (0..6).map(move |k| {
+            format!("{}={}{}\n", s.spelling(i as i32), code(k), (b'a' + ((i / 26 + k * 5) % 26) as u8) as char)
+        })
+    });
+    text.extend(codes.take(room));
+    assert_eq!(text.lines().count(), scheme_file::MOST_LINES);
+    let read = read(&text);
+    let e = d.own().keep(&read, "", Place::New).unwrap_err();
+    assert!(matches!(e, KeepError::Scheme(SchemeError::TooLarge)), "{e}");
+    assert!(d.own().list().is_empty());
+}
+
+#[test]
+fn a_scheme_listed_is_kept_whatever_becomes_of_its_row() {
+    let d = Dir::new("row");
+    std::fs::create_dir_all(d.0.join(DIR).join(KNOWN).join("x")).unwrap();
+    let id = d.own().keep(&read(&xiaohe()), "", Place::New).unwrap();
+    assert_eq!(names(&d.own()), [pair(&id, "我的小鹤")]);
+}
+
 #[test]
 fn no_more_than_twenty() {
     let d = Dir::new("full");

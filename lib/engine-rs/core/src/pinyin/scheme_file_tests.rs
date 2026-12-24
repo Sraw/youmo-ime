@@ -123,6 +123,15 @@ fn what_a_file_says_of_u_umlaut_and_whole_syllables() {
 }
 
 #[test]
+fn full_width_signs_are_read_as_the_plain_ones() {
+    let xiaohe = SchemeKeys::built_in("XIAOHE").unwrap().body();
+    let plain = read_text(&xiaohe.replace("ing=K", "ing=;")).keys;
+    for wide in ["ing＝；", "ing ＝ ;", "ing=；"] {
+        assert_eq!(read_text(&xiaohe.replace("ing=K", wide)).keys, plain, "{wide}");
+    }
+}
+
+#[test]
 fn two_ways_to_type_a_final_both_read_the_first_the_main_one() {
     let r = read_text(&SchemeKeys::built_in("XIAOHE").unwrap().body().replace("an=J\n", "an=T\nan=J\n"));
     assert_eq!(codes(&r.keys.scheme(), "ban"), ["bt", "bj"]);
@@ -137,6 +146,17 @@ fn what_cannot_be_typed_or_read_is_said() {
     assert!(e.starts_with("ing 没有写在哪个键，bing、ding、jing 等 ") && e.ends_with("个音打不出"), "{e}");
     assert!(said(&xiaohe.replace("zh=V\n", "")).starts_with("zh 没有写在哪个键，zha、zhai、zhan 等 "));
     assert_eq!(said(&xiaohe.replace("ing=K", "ing=,")), "第 21 行：ing=, 的键只能是字母或 ;");
+    // the line of it that went unused is told with it
+    for (key, part) in [("K ; x", "ing"), ("K,L", "ing"), ("", "ue")] {
+        let at = xiaohe.lines().position(|l| l.starts_with(&format!("{part}="))).unwrap();
+        let line = xiaohe.lines().nth(at).unwrap();
+        let without_ve = xiaohe.replace("ve=T\n", "");
+        let e = said(&without_ve.replace(line, &format!("{part}={key}")));
+        assert!(
+            e.starts_with(&format!("第 {} 行没用上：{part} 的键不对", at + 1)) && e.contains(" 没有写在哪个键"),
+            "{e}"
+        );
+    }
     assert_eq!(said("你好"), "里面没有双拼的键位，要一行一个「声母=键」或「韵母=键」");
     assert_eq!(said(""), said("[声母]\n# 没有\n"));
     assert!(said("schema:\n  schema_id: double\nspeller:\n  - xform/ian$/M/").starts_with("这是 Rime 的方案文件"));

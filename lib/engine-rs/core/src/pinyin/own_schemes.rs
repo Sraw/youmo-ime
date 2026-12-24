@@ -9,7 +9,7 @@ use super::ShuangpinScheme;
 use super::scheme_file::{self, SchemeError, SchemeKeys, SchemeRead, clean_name, is_id};
 use crate::platform::{LogFile, UserFiles, write};
 use crate::store::replace_file;
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use std::io;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock};
@@ -20,6 +20,9 @@ pub const KNOWN: &str = "known.tsv";
 pub const SUFFIX: &str = ".youmosp";
 pub const MOST_SCHEMES: usize = 20;
 const MOST_KNOWN: usize = 1000;
+/// What [KNOWN] may take: its rows with the longest ids and names of four-byte characters.
+pub const KNOWN_BYTES: usize = MOST_KNOWN * (16 + "\tZhongwenzhixing\t\n".len() + 4 * scheme_file::MOST_NAME);
+const APPS_OWN: [&str; 5] = ["ZIRANMA", "MICROSOFT", "XIAOHE", "SHOUDAO", "LUAN17"];
 const UNNAMED: &str = "我的双拼";
 
 /// The file scheme [id] is kept in, under [DIR].
@@ -139,7 +142,7 @@ impl Known {
         self.cut();
     }
 
-    fn named(&mut self, id: &str, name: &str) {
+    pub fn named(&mut self, id: &str, name: &str) {
         self.0.iter_mut().filter(|r| r.id == id).for_each(|r| r.name = name.into());
     }
 
@@ -155,6 +158,18 @@ impl Known {
     fn first(&self, id: &str) -> usize {
         self.0.iter().position(|r| r.id == id).unwrap_or(usize::MAX)
     }
+}
+
+/// [name], or it with a number where [others] or the app's own schemes have it.
+pub fn numbered(name: Option<&str>, others: &BTreeSet<String>) -> String {
+    let base = name.and_then(clean_name).unwrap_or_else(|| UNNAMED.into());
+    let taken = |n: &str| others.contains(n) || APPS_OWN.iter().any(|b| scheme_file::built_in_name(b) == n);
+    let with = |i: usize| {
+        let end = format!(" {i}");
+        let kept: String = base.chars().take(scheme_file::MOST_NAME - end.len()).collect();
+        format!("{}{end}", kept.trim_end())
+    };
+    if taken(&base) { (2..).map(with).find(|n| !taken(n)).expect("no end of numbers") } else { base }
 }
 
 /// The user's schemes under one user directory.
@@ -229,20 +244,8 @@ impl OwnSchemes {
 
     /// [name], or it with a number where another scheme but [but] has it.
     pub fn free_name(&self, name: Option<&str>, but: Option<&str>) -> String {
-        let base = name.and_then(clean_name).unwrap_or_else(|| UNNAMED.into());
-        let list = self.list();
-        let taken = |n: &str| {
-            list.iter().any(|s| s.name == n && Some(s.id.as_str()) != but)
-                || ["ZIRANMA", "MICROSOFT", "XIAOHE", "SHOUDAO", "LUAN17"]
-                    .iter()
-                    .any(|b| scheme_file::built_in_name(b) == n)
-        };
-        let numbered = |i: usize| {
-            let end = format!(" {i}");
-            let kept: String = base.chars().take(scheme_file::MOST_NAME - end.len()).collect();
-            format!("{}{end}", kept.trim_end())
-        };
-        if taken(&base) { (2..).map(numbered).find(|n| !taken(n)).expect("no end of numbers") } else { base }
+        let others = self.list().into_iter().filter(|s| Some(s.id.as_str()) != but).map(|s| s.name).collect();
+        numbered(name, &others)
     }
 
     /// Keeps [read] under [name] (its own where empty): its id.
@@ -318,10 +321,15 @@ impl OwnSchemes {
         if !self.dir.exists() && !self.dir.mkdirs() {
             return Err(KeepError::Write(io::Error::other("cannot make the schemes' directory")));
         }
-        self.put(&file_name(id), &keys.write(name, id))?;
+        let text = keys.write(name, id);
+        // written out, a file near the most may pass it, and would never read again
+        scheme_file::read(text.as_bytes())?;
+        self.put(&file_name(id), &text)?;
         let mut known = self.known();
         known.put(keys.hash(), id, name);
-        Ok(self.put(KNOWN, &known.text())?)
+        // the scheme is kept: without its row only its place in the list and, once deleted, its name are lost
+        let _ = self.put(KNOWN, &known.text());
+        Ok(())
     }
 
     fn put(&self, name: &str, text: &str) -> io::Result<()> {

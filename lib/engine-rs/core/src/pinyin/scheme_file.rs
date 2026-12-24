@@ -208,8 +208,8 @@ pub enum SchemeError {
     Empty,
     /// The line and what it said.
     BadKey(usize, String),
-    /// An initial or final on no key, and the syllables it leaves untyped.
-    Missing(String, Vec<String>),
+    /// An initial or final on no key, the syllables it leaves untyped, and its line where one went unused.
+    Missing(String, Vec<String>, Option<Skipped>),
     /// A code and its syllables.
     Crowded(String, Vec<String>),
 }
@@ -230,7 +230,10 @@ impl fmt::Display for SchemeError {
             }
             SchemeError::Empty => write!(f, "里面没有双拼的键位，要一行一个「声母=键」或「韵母=键」"),
             SchemeError::BadKey(line, said) => write!(f, "第 {line} 行：{said} 的键只能是字母或 ;"),
-            SchemeError::Missing(part, untyped) => {
+            SchemeError::Missing(part, untyped, line) => {
+                if let Some(s) = line {
+                    write!(f, "第 {} 行没用上：{}。", s.line, s.why)?;
+                }
                 let n = untyped.len();
                 let some: Vec<&str> = untyped.iter().take(3).map(String::as_str).collect();
                 let all = if n > some.len() { format!("等 {n} 个音") } else { String::new() };
@@ -254,6 +257,8 @@ impl fmt::Display for SchemeError {
 pub struct Skipped {
     pub line: usize,
     pub why: String,
+    /// The initial or final it was of.
+    part: String,
 }
 
 /// A scheme read from text.
@@ -356,8 +361,8 @@ impl File {
         if line.is_empty() || line.starts_with(['#', ';', '[']) {
             return Ok(());
         }
-        let Some((left, right)) = line.split_once('=') else {
-            self.skip(number, format!("「{}」不是「拼音=键」", shown(line)));
+        let Some((left, right)) = line.split_once(['=', '＝']) else {
+            self.skip(number, "", format!("「{}」不是「拼音=键」", shown(line)));
             return Ok(());
         };
         let (left, right) = (left.trim(), right.trim());
@@ -374,7 +379,7 @@ impl File {
             _ => {}
         }
         let part = left.to_lowercase().replace("u:", "v").replace('ü', "v");
-        let keys: Vec<char> = right.to_lowercase().chars().collect();
+        let keys: Vec<char> = right.to_lowercase().replace('；', ";").chars().collect();
         let bad = || SchemeError::BadKey(number, shown(line));
         if matches!(part.as_str(), "" | "零声母" | "empty") {
             if !keys.iter().all(|&c| is_key(c) || c == '*') {
@@ -392,7 +397,7 @@ impl File {
             || finals_in_order().contains(&part.as_str())
             || matches!(part.as_str(), "vn" | "van");
         if !is_syllable && !is_part {
-            self.skip(number, format!("没有 {} 这个音", shown(left)));
+            self.skip(number, "", format!("没有 {} 这个音", shown(left)));
             return Ok(());
         }
         let (full, n) = match keys.len() {
@@ -427,18 +432,18 @@ impl File {
             }
             _ => {
                 let one = if is_part && !is_syllable { "一个键" } else { "一个键，整个音节是两个键" };
-                self.skip(number, format!("{} 的键不对，声母、韵母是{one}", shown(left)));
+                self.skip(number, &part, format!("{} 的键不对，声母、韵母是{one}", shown(left)));
                 return Ok(());
             }
         };
         if full {
-            self.skip(number, format!("{} 已经有 {n} 种打法", shown(left)));
+            self.skip(number, &part, format!("{} 已经有 {n} 种打法", shown(left)));
         }
         Ok(())
     }
 
-    fn skip(&mut self, line: usize, why: String) {
-        self.skipped.push(Skipped { line, why });
+    fn skip(&mut self, line: usize, part: &str, why: String) {
+        self.skipped.push(Skipped { line, why, part: part.into() });
     }
 
     fn keys_of(&self, part: &str) -> Option<&String> {
@@ -454,7 +459,7 @@ impl File {
         self.zero_initials(&mut led_by_o);
         let keys = SchemeKeys::of(&self.parts, self.zero.as_deref().unwrap_or(""), &self.alone);
         let scheme = keys.scheme();
-        missing(&scheme)?;
+        missing(&scheme, &self.skipped)?;
         let shared = shared(&scheme)?;
         Ok(SchemeRead { name: self.name, id: self.id, keys, skipped: self.skipped, led_by_o, shared })
     }
@@ -536,7 +541,7 @@ fn typed(scheme: &ShuangpinScheme) -> Vec<(&'static str, Vec<String>)> {
     (0..s.count() as i32).filter_map(of).collect()
 }
 
-fn missing(scheme: &ShuangpinScheme) -> Result<(), SchemeError> {
+fn missing(scheme: &ShuangpinScheme, skipped: &[Skipped]) -> Result<(), SchemeError> {
     let typed = typed(scheme);
     let mut untyped = typed.iter().filter(|(_, c)| c.is_empty()).map(|(s, _)| *s);
     let Some(first) = untyped.next() else { return Ok(()) };
@@ -545,7 +550,9 @@ fn missing(scheme: &ShuangpinScheme) -> Result<(), SchemeError> {
     let part = if by_initial { init } else { fin };
     let of = |s: &&str| split(s).is_some_and(|(i, f)| if by_initial { i == part } else { f == part });
     let all = std::iter::once(first).chain(untyped).filter(of).map(str::to_string).collect();
-    Err(SchemeError::Missing(part.to_string(), all))
+    // a file may say ue of ve
+    let line = skipped.iter().find(|s| s.part == part || s.part.replace("ue", "ve") == part);
+    Err(SchemeError::Missing(part.to_string(), all, line.cloned()))
 }
 
 fn shared(scheme: &ShuangpinScheme) -> Result<usize, SchemeError> {
