@@ -26,7 +26,7 @@ use crate::handwriting::session::NO_PIECE;
 use crate::handwriting::{HandwritingParts, HandwritingSession, InkOver};
 use crate::lattice::CoarseWords;
 use crate::lattice::UserWords;
-use crate::lattice::{Penalties, WordScorer};
+use crate::lattice::{FUZZY_EVEN, Penalties, WordScorer};
 use crate::learn::Commit;
 use crate::learn::LogHabits;
 use crate::learn::record::{Code, kinds};
@@ -1106,6 +1106,9 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
         let data = assets.pinyin;
         p.tone_allows =
             Some(Box::new(move |cp: u32, syllable: i32, tone: i32| data.tones.allows(cp as i32, syllable, tone)));
+    }
+    if s.fuzzy_even {
+        p.penalties.fuzzy = FUZZY_EVEN;
     }
     p.spell = spec.spell;
     p.keys_shown = spec.keys_shown;

@@ -1238,6 +1238,8 @@
     <string name="custom_phrase_phrase">Phrase</string>
     <string name="im_fuzzy">Fuzzy pinyin</string>
     <string name="im_fuzzy_none">Off</string>
+    <string name="im_fuzzy_even">Rank fuzzy readings with exact ones</string>
+    <string name="im_fuzzy_even_summary">Words read through a fuzzy pair no longer come after the exact ones; typed exactly, the first candidate is wrong more often</string>
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>

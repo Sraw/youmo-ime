@@ -146,6 +146,7 @@ enum SettingTexts {
                 ("Fuzzy/UAN_UANG", "uan ↔ uang"), ("Fuzzy/C_CH", "c ↔ ch"), ("Fuzzy/F_H", "f ↔ h"), ("Fuzzy/L_N", "l ↔ n"),
                 ("Fuzzy/L_R", "l ↔ r"), ("Fuzzy/S_SH", "s ↔ sh"), ("Fuzzy/Z_ZH", "z ↔ zh"),
             ])),
+            SettingItem(id: "FuzzyEven", title: "模糊音和精确的一起排", summary: "模糊读出的字词不再排在后面；打得准的时候，第一个候选会错得多一些"),
         ]
         if EngineFiles.has("chaizi") {
             pinyin.insert(SettingItem(id: "Chaizi", title: "拆字",

@@ -38,6 +38,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **语音里「一会儿见」不再写成「1会儿见」，十点半、十分钟、三四公里写汉字**：量词前的「一」（一会儿、一点都不好、一栋房子）、大约的数（三四公里、七八个人、两三百块，以前会写成「34公里」）、第一到第十、不带几分的钟点（十点半、七点整）、十以内的时长（十分钟、两天、三个小时）、三成、三分之一、一季度、三室两厅，还有近千个固定搭配（二手、两边、三国、朝九晚五）都写汉字。十点二十五、十五分钟还是数字，日期、钱、百分比、电话不变。识别自己写成数字的（10点半、1会儿）一样换过来，两种语音包都管用，不用换语音包。想写成别的，在 **语音写法** 里加一条。安卓、鸿蒙都有（[帮助](docs/other-input-methods.md)）。
 
 - **键上能写双拼的声母和韵母**：导入的布局可以在键的字母下面显示现在的双拼方案在这个键上的声母、韵母，换了方案跟着换。网页的布局编辑器里在「显示的字」选它，示例里多了一块 **小鹤 17 键**。
+- **模糊音能和精确的一起排**：**通用输入 → 模糊音** 勾了音以后，下面多一个开关 **模糊音和精确的一起排**，默认关。打开后按另一个音读出的字词不再排在后面：开着 in ↔ ing 打 `jing`，「金」从第 15 个左右到第 4 个。代价是音打得准时首选错得多一些（[数字](docs/pinyin.md#模糊音)）。安卓、鸿蒙、iPhone 都有。
 - 导入给以后的 App 做的布局时，说的是要更新 App，不再说读不进来。
 
 ### 修复
@@ -83,6 +84,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **A space used for a comma ranks as one**: after 「昨天晚上下了一场 」, `daxue` gives what it gives after a comma (大学), no longer what an unbroken sentence would (大雪). So after a space, a comma or another mark typed on the keyboard, which used to leave the words before it out, and after what the symbol and emoji panels, phrases and pastes put in. Only the order of candidates changes, not the space typed; spaces beside English or digits and line breaks do not count.
 - **z, c and s taken off the left column stand for zh, ch and sh too**: on nine keys 9, `z`, then 4 gives 中国, as `zg` does on the full keyboard; so on the syllable bar of full pinyin on 14 and 18 keys and of 乱序17. In other 双拼 schemes z and zh are keys of their own, and nothing changes. The code line still shows the letter you took.
 - **Voice no longer writes 「一会儿见」 as 「1会儿见」, and 十点半, 十分钟 and 三四公里 stay in Chinese**: a 一 before its counter (一会儿, 一点都不好, 一栋房子), an approximate number (三四公里, 七八个人, 两三百块; 「34公里」 before), first to tenth, an hour without minutes (十点半, 七点整), a length of ten or less (十分钟, 两天, 三个小时), 三成, 三分之一, 一季度, 三室两厅, and nearly a thousand fixed phrases (二手, 两边, 三国, 朝九晚五). 10:25 and 15分钟 stay in digits, and dates, money, percentages and phone numbers are as before. Digits the recognizer writes itself (10点半, 1会儿) are put in Chinese the same way, with either voice pack; no new pack needed. To have one written otherwise, add it under **语音写法**. On Android and HarmonyOS ([help](docs/other-input-methods.md)).
+- **Fuzzy readings can rank with the exact ones**: with a pair ticked in **Shared input → 模糊音**, a switch below it, **模糊音和精确的一起排** (off), stops putting the words read the other way last: with in ↔ ing, `jing` has 金 4th rather than about 15th. Typed exactly, the first candidate is then wrong more often ([numbers](docs/pinyin.md#模糊音), in Chinese). On Android, HarmonyOS and iPhone.
 
 ### Fixes
 

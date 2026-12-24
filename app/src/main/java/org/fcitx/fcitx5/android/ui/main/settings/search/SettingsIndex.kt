@@ -207,7 +207,7 @@ object SettingsIndex {
             is InputMethodSettings.TableKeyboard -> if (InputMethodSettings.tableKeyboardShown(context)) {
                 visit(setting(text(item.title), text(item.summary), item.key, item.via ?: via))
             }
-            is InputMethodSettings.Toggle -> visit(setting(item.title(context), text(item.summary), item.key, via))
+            is InputMethodSettings.Toggle -> visit(setting(item.title(context), text(item.summary), item.key, item.via ?: via))
             is InputMethodSettings.Flags -> {
                 visit(setting(text(item.title), "", item.path, via))
                 for ((flag, label) in item.flags) value(label, item.path, flag, path + text(item.title), via)?.let(visit)

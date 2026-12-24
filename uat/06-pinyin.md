@@ -212,6 +212,12 @@
 - **预期**：候选第一页没有「中国」。
 - **JVM**：`PinyinUatTest.fuzzyOffByDefault`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-435 [P1] [共用] 模糊音和精确的一起排
+- **前提**：B0，学习记录是空的，**通用输入** 的 **模糊音** 里勾 in ↔ ing 和 ian ↔ iang。
+- **操作**：打 `jing`、`xian`，看「金」「香」在哪；打开 **模糊音和精确的一起排** 再打一遍；取消勾选两项再打一遍。小鹤双拼打 `jk`、`xm` 再各看一遍。
+- **预期**：关着时「金」在第 15 个左右，「香」要翻到 20 多个；开着时「金」在第一页（第 4 个左右），「香」在前 14 个里，没有哪个字词出现两次。全拼和双拼一样。取消勾选后和没开过一样，都没有「金」「香」。
+- **JVM**：`FuzzyUatTest.fuzzyReadingsRankWithTheExactWhenAsked`（:lib:ime-eval:uatTest，真数据，全拼和双拼）；核心 `fuzzy_even::a_fuzzy_reading_ranks_among_the_exact_and_an_equal_one_after_it`（同分时精确的在前）、`fuzzy_even::what_was_picked_comes_first_either_way`、`fuzzy_even::a_reading_taken_and_a_stroke_filter_keep_the_order`；设备上不跑。
+
 ### PY-22 [P0] [共用] 中英混输
 - **前提**：B0。
 - **操作**：点 w o d e i p h o n e，点空格。

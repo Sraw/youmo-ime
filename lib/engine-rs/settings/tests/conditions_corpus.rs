@@ -1,4 +1,5 @@
-//! Every condition of the schema over every mix of the values it reads (export/settings/conditions.tsv): the platforms'
+//! Every condition of the schema over every mix of the values it reads, or one key at a time where the mixes are too many
+//! (export/settings/conditions.tsv): the platforms'
 //! own evaluators (Android's `SettingCond`) are held to these answers. `SETTINGS_RECORD=1 cargo test` writes it anew.
 // contract: export/settings/conditions.tsv, which every platform's own condition evaluator is held to
 
@@ -42,6 +43,20 @@ fn candidates(kind: Option<Kind>, named: &[&Value]) -> Vec<Option<Value>> {
     seen.into_iter().map(Some).chain([None]).collect()
 }
 
+const MIXES: usize = 1000;
+
+/// The mixes with one key's value said and no other's.
+fn one_at_a_time(choices: &[Vec<Option<Value>>]) -> Vec<usize> {
+    let none = choices.iter().rev().fold(0, |n, options| n * options.len() + options.len() - 1);
+    let mut step = 1;
+    let mut out = vec![none];
+    for options in choices {
+        out.extend((1..options.len()).map(|back| none - back * step));
+        step *= options.len();
+    }
+    out
+}
+
 fn corpus() -> String {
     let defs = schema();
     let kind = |key: &str| defs.iter().find(|d| d.key == key).map(|d| d.kind.clone());
@@ -64,7 +79,8 @@ fn corpus() -> String {
                 })
                 .collect();
             let mixes = choices.iter().map(Vec::len).product::<usize>() << facts.len();
-            for mix in 0..mixes {
+            let picks: Vec<usize> = if mixes <= MIXES { (0..mixes).collect() } else { one_at_a_time(&choices) };
+            for mix in picks {
                 let mut rest = mix;
                 let mut said = Vec::new();
                 let mut values = Vec::new();

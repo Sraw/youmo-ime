@@ -211,7 +211,7 @@ class RustEngineConversionsTest {
     @Test
     fun settingsTheRustHostSentComeBackAsTheAppSetsThem() {
         val base = EngineSettings(
-            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), modelLevel = ModelLevel.LOW, pageSize = 7,
+            shuangpin = EngineSettings.XIAOHE, fuzzy = setOf(Fuzzy.Z_ZH, Fuzzy.IN_ING), fuzzyEven = true, modelLevel = ModelLevel.LOW, pageSize = 7,
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS), "zhengma" to TableSettings(hint = false)),
             ownKeys = listOf("qw", "er"), candidateReading = ReadingStyle.PINYIN, strokeSingles = 2, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true, typos = false,
             auxCode = EngineSettings.AUX_IMPORTED,
