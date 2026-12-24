@@ -1,0 +1,287 @@
+import AppKit
+import InputMethodKit
+import WebKit
+
+typealias Json = [String: Any]
+
+/// The settings program's way to this process: its `ask` (desktop/settings/examples), a request a line.
+final class Asks {
+    private let process = Process(), to = Pipe(), from = Pipe()
+    private let queue = DispatchQueue(label: "asks")
+    private var rest = Data()
+
+    init(data: String) {
+        process.executableURL = URL(fileURLWithPath: arguments[3]).deletingLastPathComponent().appendingPathComponent("ask")
+        process.arguments = [data]
+        process.standardInput = to
+        process.standardOutput = from
+        try! process.run()
+    }
+
+    func close() {
+        try? to.fileHandleForWriting.close()
+        process.waitUntilExit()
+    }
+
+    /// `file`: the one the user picked for it.
+    func ask(_ what: Json, then: @escaping (Json) -> Void) {
+        queue.async { [self] in
+            let line = try! JSONSerialization.data(withJSONObject: what) + Data("\n".utf8)
+            to.fileHandleForWriting.write(line)
+            while !rest.contains(10) {
+                let some = from.fileHandleForReading.availableData
+                if some.isEmpty { return then(["error": "ask ended"]) }
+                rest += some
+            }
+            let end = rest.firstIndex(of: 10)!, answer = rest[..<end]
+            rest = Data(rest[(end + 1)...])
+            then(try! JSONSerialization.jsonObject(with: answer) as! Json)
+        }
+    }
+
+    /// The answer, `during` done over and over until it is there.
+    func ask(_ what: Json, during: () -> Void = { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }) -> Json {
+        let lock = NSLock()
+        var answer: Json?
+        ask(what) { a in lock.withLock { answer = a } }
+        while lock.withLock({ answer == nil }) { during() }
+        return answer!
+    }
+
+    func ask(_ what: String, _ more: Json = [:]) -> Json { ask(more.merging(["do": what]) { $1 }) }
+}
+
+private func fault(_ answer: Json) -> String { answer["error"] as? String ?? "none" }
+
+/// `file` with its last byte but some changed, and with its end cut off.
+private func spoilt(_ file: URL, in dir: URL) -> [URL] {
+    let files = FileManager.default, size = try! files.attributesOfItem(atPath: file.path)[.size] as! UInt64
+    return ["changed", "cut"].map { how in
+        let to = dir.appendingPathComponent("\(how).\(file.pathExtension)")
+        try! files.copyItem(at: file, to: to)
+        let handle = try! FileHandle(forUpdating: to)
+        if how == "cut" { try! handle.truncate(atOffset: size / 2) } else {
+            try! handle.seek(toOffset: size / 2)
+            let was = try! handle.read(upToCount: 64)!
+            try! handle.seek(toOffset: size / 2)
+            handle.write(Data(was.map { ~$0 }))
+        }
+        try! handle.close()
+        return to
+    }
+}
+
+/// The pages as the window has them, in a web view on no screen, with the policy the program gives them.
+final class Pages: NSObject, WKURLSchemeHandler, WKScriptMessageHandlerWithReply {
+    /// What the program answers a command.
+    typealias Answers = (String, Json, @escaping (Any) -> Void) -> Void
+    private(set) var view: WKWebView!
+    private let settings = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../desktop/settings").standardized
+    private let answers: Answers
+    private let policy: String
+
+    init(_ answers: @escaping Answers) {
+        self.answers = answers
+        let conf = try! JSONSerialization.jsonObject(with: Data(contentsOf: settings.appendingPathComponent("tauri.conf.json"))) as! Json
+        policy = ((conf["app"] as! Json)["security"] as! Json)["csp"] as! String
+        super.init()
+        let with = WKWebViewConfiguration()
+        with.websiteDataStore = .nonPersistent()
+        with.setURLSchemeHandler(self, forURLScheme: "youmo")
+        with.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "program")
+        // a page on no screen says it is hidden, and one that is asks for nothing by itself
+        let first = """
+        window.wrong = [];
+        addEventListener('error', (e) => wrong.push(e.message));
+        addEventListener('unhandledrejection', (e) => wrong.push(String(e.reason)));
+        addEventListener('securitypolicyviolation', (e) => wrong.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`));
+        Object.defineProperty(document, 'hidden', { get: () => false });
+        window.__TAURI_INTERNALS__ = { invoke: (name, args) => webkit.messageHandlers.program.postMessage({ name, args: args ?? {} }).then((said) => JSON.parse(said)[0]) };
+        """
+        with.userContentController.addUserScript(WKUserScript(source: first, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        view = WKWebView(frame: CGRect(x: 0, y: 0, width: 980, height: 700), configuration: with)
+        view.load(URLRequest(url: URL(string: "youmo://ui/index.html")!))
+    }
+
+    func webView(_: WKWebView, start task: WKURLSchemeTask) {
+        let url = task.request.url!, file = settings.appendingPathComponent("ui" + url.path)
+        let kinds = ["html": "text/html", "js": "text/javascript", "css": "text/css"]
+        let headers = ["Content-Type": kinds[file.pathExtension] ?? "application/octet-stream", "Content-Security-Policy": policy]
+        task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: headers)!)
+        task.didReceive((try? Data(contentsOf: file)) ?? Data())
+        task.didFinish()
+    }
+
+    func webView(_: WKWebView, stop _: WKURLSchemeTask) {}
+
+    func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+        let said = message.body as! Json
+        answers(said["name"] as! String, said["args"] as? Json ?? [:]) { answer in
+            // in one order, as the page looks for a change by the text
+            let text = String(decoding: try! JSONSerialization.data(withJSONObject: [answer], options: .sortedKeys), as: UTF8.self)
+            DispatchQueue.main.async { replyHandler(text, nil) }
+        }
+    }
+
+    func says(_ script: String) -> Any? {
+        var over = false, said: Any?
+        view.evaluateJavaScript(script) { value, _ in (said, over) = (value, true) }
+        while !over { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01)) }
+        return said
+    }
+
+    var text: String { says("document.getElementById('main')?.innerText") as? String ?? "" }
+
+    func shows(_ text: String, _ most: Double = 10) -> Bool {
+        let until = Date(timeIntervalSinceNow: most)
+        while !self.text.contains(text) {
+            if Date() > until { return false }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return true
+    }
+
+    /// Into the folder of YOUMO_SHOTS, where there is one.
+    func shot(_ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["YOUMO_SHOTS"] else { return }
+        var over = false
+        view.takeSnapshot(with: nil) { image, _ in
+            let bits = image?.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))
+            try? bits?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+            over = true
+        }
+        while !over { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01)) }
+    }
+}
+
+let settingsCases: [Case] = [
+    // M4 1 and 2: what everybody does first
+    Case(name: "importing", bare: true) { c in
+        let asks = Asks(data: c.data.path), pack = URL(fileURLWithPath: arguments[4])
+        defer { asks.close() }
+        while fault(asks.ask("state")) != "none" { c.wait(0.1) }
+        let packs = { (try? FileManager.default.contentsOfDirectory(atPath: c.data.appendingPathComponent("packs").path)) ?? [] }
+        let before = packs()
+        for bad in spoilt(pack, in: c.data) {
+            equal(fault(asks.ask("pack.file", ["file": bad.path])), "pack.damaged", bad.lastPathComponent)
+            equal(packs(), before, "nothing is left of it")
+            try! FileManager.default.removeItem(at: bad)
+        }
+        // letters go in meanwhile, by whichever way
+        var typed = "", waits: [Double] = []
+        let types = {
+            let letter = ["q", "w", "x"][typed.count % 3], start = Date()
+            c.hands.type(letter)
+            waits.append(Date().timeIntervalSince(start) * 1000)
+            typed += letter
+            c.wait(0.03)
+        }
+        let read = asks.ask(["do": "pack.file", "file": pack.path], during: types)
+        equal(fault(read), "none", "the good one")
+        let reading = waits.count, held = waits.filter { $0 > 100 }.count
+        check(reading > 5 && held <= reading / 50, "\(reading) keys as it is read, \(held) held, at most \(Int(waits.max()!)) ms")
+        waits = []
+        let used = asks.ask(["do": "pack.use", "token": read["token"]!], during: types)
+        equal(fault(used), "none", "in use")
+        check(waits.count > 0 && waits.max()! < 400 && waits.filter { $0 > 100 }.count < 5, "\(waits.count) keys as the engine opens, at most \(Int(waits.max()!)) ms")
+        let went = c.field.text + c.field.marked.filter(\.isLetter)
+        check(went == typed, "typed \(typed.count), in the field \(went.count)")
+        c.hands.tap(53)
+        c.up()
+        equal(c.put("nihao "), "你好", "and then Chinese")
+        equal((try? FileManager.default.contentsOfDirectory(atPath: c.data.appendingPathComponent("run/in").path)) ?? [], [], "nothing is left on the way")
+        let mark = "com.apple.metadata:com_apple_backup_excludeItem"
+        check(getxattr(c.data.appendingPathComponent("packs").path, mark, nil, 0, 0, 0) > 0, "Time Machine leaves the packs out")
+    },
+    // M4 2 and 3
+    Case(name: "backup") { c in
+        c.field.program = "com.apple.Notes"
+        c.up()
+        let asks = Asks(data: c.data.path), dir = c.data.appendingPathComponent("picked")
+        defer { asks.close() }
+        try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let words = { (asks.ask("words", ["list": "added"])["rows"] as? [Json] ?? []).compactMap { $0["text"] as? String }.sorted() }
+        let size = { (asks.ask("settings")["settings"] as? Json).flatMap { ($0["PageSize"] as? Json)?["is"] as? Int } }
+        let word = teach(c), first = { let put = c.put("yishi "); c.wait(4); return put }
+        // so that it is first after any word, not after itself alone
+        for _ in 0 ..< 4 { equal(first(), word, "taught") }
+        equal(fault(asks.ask("words.put", ["text": "幽默鱼", "pinyin": "you mo yu"])), "none", "a word")
+        equal(fault(asks.ask("settings.set", ["values": ["PageSize": 7]])), "none", "a setting")
+        let taught = words()
+        equal(taught, ["幽默鱼"], "added")
+        let file = dir.appendingPathComponent("mac.youmobackup")
+        equal(fault(asks.ask("backup.export", ["file": file.path])), "none", "written")
+        if let keep = ProcessInfo.processInfo.environment["YOUMO_BACKUP"] {
+            try? FileManager.default.removeItem(atPath: keep)
+            try! FileManager.default.copyItem(atPath: file.path, toPath: keep)
+        }
+        equal(fault(asks.ask("words.clear", ["all": true])), "none", "cleared")
+        equal(fault(asks.ask("settings.set", ["values": ["PageSize": 5]])), "none", "another setting")
+        equal(words(), [], "none left")
+        check(first() != word, "none taught")
+        for bad in spoilt(file, in: dir) {
+            let said = fault(asks.ask("backup.file", ["file": bad.path]))
+            check(said.hasPrefix("backup."), "\(bad.lastPathComponent): \(said)")
+            check(words().isEmpty && size() == 5, "nothing of it went in")
+        }
+        let read = asks.ask("backup.file", ["file": file.path])
+        equal(read["platform"] as? String, "macos", "read")
+        equal(fault(asks.ask("backup.restore", ["token": read["token"] ?? 0])), "none", "restored")
+        equal(words(), taught, "the words")
+        equal(first(), word, "what was taught")
+        equal(size(), 7, "the setting")
+    },
+    // what the menu asks for is where the settings program looks
+    Case(name: "settings-page") { c in
+        c.up()
+        let at = c.data.appendingPathComponent("run/page")
+        let menu = YoumoController().menu()!
+        let item = menu.items.first { $0.title.contains("设置") }
+        check(item != nil, "in the menu: \(menu.items.map(\.title))")
+        YoumoController().chosen([kIMKCommandMenuItemName: item as Any])
+        c.wait(1)
+        equal(try? String(contentsOf: at, encoding: .utf8), "home", "the page")
+    },
+    Case(name: "pages") { c in
+        c.up()
+        let asks = Asks(data: c.data.path)
+        defer { asks.close() }
+        var enabled = false, engine = true
+        let picked = c.data.appendingPathComponent("picked.youmobackup")
+        let program: Pages.Answers = { name, args, then in
+            switch name {
+            case "system":
+                then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": "home", "build": "0", "diag": false, "platform": "macos"] as Json)
+            case "ask" where !engine: then(["error": "not_installed"])
+            case "ask": asks.ask(args["request"] as! Json, then: then)
+            case "file": asks.ask(["do": args["what"]!, "file": picked.path], then: then)
+            default: then(false)
+            }
+        }
+        let pages = Pages(program)
+        check(pages.shows("怎么启用"), "how it is turned on: \(pages.text.prefix(200))")
+        pages.shot("home")
+        enabled = true
+        check(pages.shows("已启用"), "it finds out by itself")
+        check(!pages.text.contains("怎么启用"), "and says no more how")
+        for page in ["methods", "window", "keys", "words", "phrases", "common", "quick", "rare", "backup"] {
+            _ = pages.says("document.querySelector('[data-id=\"nav \(page)\"]').click()")
+            c.wait(0.7)
+            let bad = pages.says("document.querySelector('#main .err')?.innerText ?? ''") as? String ?? "?"
+            let wide = pages.says("document.documentElement.scrollWidth - innerWidth") as? Int ?? 1
+            check(pages.text.count > 20 && bad.isEmpty && wide <= 0, "\(page): \(pages.text.count) letters, \(bad), \(wide) too wide")
+            pages.shot(page)
+        }
+        _ = pages.says("document.querySelector('[data-id=export]').click()")
+        let until = Date(timeIntervalSinceNow: 10)
+        while !FileManager.default.fileExists(atPath: picked.path), Date() < until { c.wait(0.1) }
+        check(FileManager.default.fileExists(atPath: picked.path), "a backup by the page")
+        // WebKit styles the inside of every <select> it makes, and then holds that against the page
+        let wrong = (pages.says("wrong") as? [String] ?? ["?"]).filter { !$0.hasPrefix("style-src-attr inline youmo://ui/dom.js") }
+        equal(wrong, [], "nothing went wrong in a script")
+        engine = false
+        let none = Pages(program)
+        check(none.shows("没有装好"), "no engine: \(none.text.prefix(200))")
+        none.shot("none")
+    },
+]

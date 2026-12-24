@@ -841,5 +841,5 @@ for _n in (*range(1, 13), *range(31, 101), *range(102, 114)):
 # the test VM runs no Source 2 game
 case("HK-W101", needs="manual:用户的 Windows 电脑")(lambda d: None)
 
-for _n in range(1, 17):
+for _n in range(1, 29):
     case(f"HK-M{_n:02}", needs="manual:macOS 虚拟机")(lambda d: None)

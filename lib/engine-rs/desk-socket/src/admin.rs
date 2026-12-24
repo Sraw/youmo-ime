@@ -20,13 +20,15 @@ const START_MS: u64 = 5_000;
 pub enum Fault {
     /// This program is the old one: the user is to open it again, and the engine is left alone.
     Replaced,
+    /// There is none, and it cannot be started.
+    Unstarted,
     /// No engine of this version came.
     None,
 }
 
-/// Connects to the engine of `version` whose sockets are in `run`, or that has the folder `data`: one of another version is asked to leave, and where
-/// there is none it is `start`ed.
-pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn()) -> Result<Socket, Fault> {
+/// Connects to the engine of `version` whose sockets are in `run`, or that has the folder `data`: one of another version
+/// is asked to leave, and where there is none it is `start`ed, which says whether it could be.
+pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn() -> bool) -> Result<Socket, Fault> {
     let until = now_ms() + MOST_MS;
     let mut start_at = 0;
     while now_ms() < until {
@@ -42,7 +44,9 @@ pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn
                 None => {}
             },
             Err(_) if now_ms() >= start_at => {
-                start();
+                if !start() {
+                    return Err(Fault::Unstarted);
+                }
                 start_at = now_ms() + START_MS;
             }
             Err(_) => {}

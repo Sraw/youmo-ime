@@ -62,6 +62,7 @@ export function why(e) {
     case 'rare.unavailable': return t('rare_chars_unavailable');
     case 'aux.refused': return t(said.what === 'write' ? 'aux_code_import_failed' : `aux_code_import_${said.what}`);
     case 'theme.refused': return said.said;
+    case 'not_started': return t('e_not_started', said.why);
     case 'backup.unwritable': return t('e_backup.unwritable', said.item);
     case 'io':
     case 'failed': return t('e_failed', said.why ?? '');

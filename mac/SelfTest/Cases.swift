@@ -3,6 +3,8 @@ import AppKit
 /// `ends`: how it must have ended where the engine is to end it: its exit code, its lines with their times, and when.
 struct Case {
     let name: String
+    /// With no pack yet, as somebody has it who just installed.
+    var bare = false
     var ends: ((Int32, [(Double, String)], Double) -> Bool)?
     let run: (Child) -> Void
 }
@@ -13,7 +15,7 @@ private let backslash: UInt16 = 42, forward: UInt16 = 117, space: UInt16 = 49
 private func pinyin(_ more: String = "") -> String { #"{"input_methods": ["engine-pinyin", "keyboard-us"]\#(more)}"# }
 
 // a candidate of yishi picked as somebody would who wants it, wherever it is by then
-private func teach(_ c: Child) -> String {
+func teach(_ c: Child) -> String {
     c.hands.type("yishi")
     let word = c.candidates().dropFirst(2).first ?? "?"
     for _ in 0 ..< 6 {
@@ -46,7 +48,9 @@ private func teachesNothing(_ name: String, _ into: @escaping (Child) -> Void, t
     }
 }
 
-let cases: [Case] = [
+let cases: [Case] = typingCases + settingsCases
+
+private let typingCases: [Case] = [
     Case(name: "import") { c in
         c.up(120)
         equal(c.put("nihao "), "你好", "nihao")

@@ -68,6 +68,9 @@ const ASKING: [&str; 4] = [
     "com.apple.coreautha",
 ];
 
+// nothing typed in it is learned; its web view does not tell that its fields are private
+const SETTINGS: &str = "io.github.sraw.youmo.settings";
+
 const TERMINALS: [&str; 10] = [
     "com.apple.terminal",
     "com.googlecode.iterm2",
@@ -97,7 +100,7 @@ fn field(bundle: Option<String>, holder: &Holder) -> MacField {
     let secure = secure(&name, holder);
     // a terminal keeps it on for hours, for every key typed there
     let secret = ASKING.contains(&name.as_str()) || program != Program::Terminal && secure == Secure::Here;
-    MacField { secret, private: secure != Secure::Off, program }
+    MacField { secret, private: secure != Secure::Off || name == SETTINGS, program }
 }
 
 #[cfg(test)]
@@ -118,6 +121,7 @@ mod tests {
             ("com.apple.TextEdit", front("com.apple.TextEdit"), true, true, Program::Ordinary),
             ("com.apple.TextEdit", behind("com.apple.Safari"), false, true, Program::Ordinary),
             ("com.apple.TextEdit", Unnamed, true, true, Program::Ordinary),
+            (SETTINGS, Nobody, false, true, Program::Ordinary),
             ("com.apple.Terminal", Nobody, false, false, Program::Terminal),
             ("com.apple.Terminal", front("com.apple.Terminal"), false, true, Program::Terminal),
             ("com.googlecode.iterm2", Unnamed, false, true, Program::Terminal),

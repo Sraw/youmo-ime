@@ -450,6 +450,7 @@ fn a_session_with_sockets_of_its_own_types_with_the_engine_the_user_has() {
     let mut here = Shell::new(to_engine(place.run(), place.data_dir(), start));
     assert!(here.up(UP) && !here.typed("ni").candidates.is_empty());
     let own = Own::new().unwrap();
+    let start = || panic!("there is one");
     assert!(admin::connect(&place.run(), &place.data_dir(), APP_VERSION, &own, start).is_ok());
     // what is told is where to look, and no reason to trust what is there
     let told = place.data_dir().join("run.path");
@@ -623,6 +624,7 @@ fn a_settings_program_of_another_version_has_the_engine_leave() {
                 std::thread::sleep(Duration::from_secs(1));
             });
         }
+        true
     };
     assert!(admin::connect(&place.run(), &place.data_dir(), "99.0.0", &own, start).is_ok());
     assert_eq!(engine.ended(Duration::ZERO).and_then(|s| s.code()), Some(LEFT));

@@ -79,7 +79,7 @@ final class Child {
         defer { try? FileManager.default.removeItem(at: data) }
         let other = Process(), out = Pipe()
         other.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
-        other.arguments = ["--child", name, data.path, arguments[3]]
+        other.arguments = ["--child", name, data.path, arguments[3], arguments[4]]
         other.standardOutput = out
         try! other.run()
         let said = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
@@ -139,7 +139,7 @@ final class Parent {
     private func child(_ name: String, _ data: URL) -> (Int32, [(Double, String)], Double) {
         let p = Process(), out = Pipe(), lock = NSLock(), start = Date()
         p.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
-        p.arguments = ["--child", name, data.path, app]
+        p.arguments = ["--child", name, data.path, app, pack]
         p.standardOutput = out
         var lines: [(Double, String)] = [], rest = ""
         let over = DispatchSemaphore(value: 0)
@@ -191,7 +191,7 @@ final class Parent {
         var failed: [String] = []
         for one in cases where one.name != "import" && (names.isEmpty || names.contains(one.name)) {
             let data = root.appendingPathComponent(one.name)
-            copy(first, data)
+            if one.bare { try! files.createDirectory(at: data, withIntermediateDirectories: true) } else { copy(first, data) }
             let (code, lines, ended) = child(one.name, data)
             let good = one.ends.map { $0(code, lines, ended) } ?? (code == 0 && lines.last?.1 == "passed")
             if !good { failed.append(one.name) }

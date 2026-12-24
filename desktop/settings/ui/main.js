@@ -124,7 +124,9 @@ async function poll() {
   if (document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
   try {
     const now = await ask('state');
-    if (JSON.stringify(now) !== JSON.stringify(app.state)) await show();
+    // turned on in the system's own settings
+    const on = current === 'home' && !app.system.enabled && (await system()).enabled;
+    if (on || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
   } catch {
     // said once the user does something
   }

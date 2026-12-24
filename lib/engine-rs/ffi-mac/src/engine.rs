@@ -14,7 +14,7 @@ use youmo_desk_socket::dial::Dialler;
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::inside::{self, End};
 use youmo_desk_socket::serve::{self, Sockets};
-use youmo_desk_socket::system::{free, now_ms, offset_ms, waited_for};
+use youmo_desk_socket::system::{free, left_out_of_backups, now_ms, offset_ms, waited_for};
 use youmo_desk_socket::watch::Own;
 use youmo_desk_ui::{keys, page, reply::fit, spaces::letters, spoken::spoken};
 use youmo_pack::built;
@@ -29,8 +29,8 @@ use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown}
 /// What the engine asks of the app, on the engine's thread.
 #[uniffi::export(with_foreign)]
 pub trait MacApp: Send + Sync {
-    /// False: it cannot be started.
-    fn open_settings(&self, page: String) -> bool;
+    /// Starts the settings program, or brings it to the front. False: it is not there.
+    fn open_settings(&self) -> bool;
     /// No engine serves in this process any more; `text` says so to the user. Not to be waited in.
     fn ended(&self, text: String);
     fn note(&self, line: String);
@@ -466,9 +466,9 @@ fn open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<
     let (to, heard) = channel();
     let numbers = Numbers::default();
     let connect = inside::to_engine(to.clone(), numbers.clone());
-    let dark = Arc::new(AtomicBool::new(dark));
-    let machine = Machine { host, dark: dark.clone() };
     let data = PathBuf::from(data);
+    let dark = Arc::new(AtomicBool::new(dark));
+    let machine = Machine { host, run: data.join("run"), dark: dark.clone() };
     let sockets = Sockets { run: data.join("run"), typing: false };
     let setup = Setup { computer: Computer::Mac, data, app: PathBuf::from(app), checker: built::checker() };
     let engine = std::thread::Builder::new().name("engine".to_owned());
@@ -655,6 +655,7 @@ fn client() -> u64 {
 
 struct Machine {
     host: Arc<dyn MacApp>,
+    run: PathBuf,
     dark: Arc<AtomicBool>,
 }
 
@@ -681,7 +682,15 @@ impl System for Machine {
         free
     }
     fn open_settings(&self, page: &str) -> Result<(), String> {
-        if self.host.open_settings(page.to_owned()) { Ok(()) } else { Err("not started".to_owned()) }
+        // one that runs is brought to the front by the system, which tells it nothing: it looks here
+        std::fs::write(self.run.join("page"), page).map_err(|e| e.kind().to_string())?;
+        if self.host.open_settings() { Ok(()) } else { Err("not there".to_owned()) }
+    }
+    fn shut(&self, data: &std::path::Path) -> Result<(), String> {
+        // hundreds of megabytes the user can put in again
+        let packs = data.join("packs");
+        let done = std::fs::create_dir_all(&packs).and_then(|()| left_out_of_backups(&packs));
+        done.map_err(|e| e.kind().to_string())
     }
     fn ended(&self, _: i32, why: Ended) {
         self.host.ended(said(why).to_owned());

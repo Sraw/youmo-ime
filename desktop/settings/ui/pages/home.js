@@ -45,6 +45,11 @@ function service(app) {
       : button(t('enable_ime'), () => app.does(turnOn), app.state.open ? 'first' : ''));
 }
 
+// where it is the user who has to
+export const steps = ({ system: { platform, installed, enabled } }) => platform === 'macos' && installed && !enabled
+  && section(t('enable_steps'), h('ol', { class: 'steps' },
+    [t('enable_step_edit'), t('enable_step_add'), t('enable_step_pick'), t('enable_step_absent')].map((text) => h('li', {}, text))));
+
 const troubles = (app) => [
   app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),
   app.state.kept_aside && row({ title: t('words_kept'), summary: t('words_set_aside'), mark: 'warn' }),
@@ -65,6 +70,7 @@ export async function home(app) {
     h('h1', {}, t('app')),
     h('p', { class: 'lead' }, t('home_lead')),
     section(t('home_state'), pack(app), service(app), troubles(app)),
+    steps(app),
     section(t('try_it'), h('div', { class: 'row' }, h('textarea', { rows: 3, placeholder: t('try_here'), 'aria-label': t('try_it'), 'data-id': 'try', spellcheck: 'false' }))),
     section(t('about'),
       row({ title: t('app_language') },

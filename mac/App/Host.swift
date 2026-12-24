@@ -6,8 +6,12 @@ final class Host: MacApp, @unchecked Sendable {
 
     init(_ shell: Shell) { self.shell = shell }
 
-    // the settings program comes with M4
-    func openSettings(page _: String) -> Bool { false }
+    func openSettings() -> Bool {
+        let name = "io.github.sraw.youmo.settings"
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: name) else { return false }
+        DispatchQueue.main.async { NSWorkspace.shared.openApplication(at: app, configuration: .init()) }
+        return true
+    }
 
     func ended(text: String) { shell.ended(text) }
 

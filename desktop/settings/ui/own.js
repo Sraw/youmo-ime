@@ -26,6 +26,12 @@ export const OWN = {
   service_missing: ['输入法没有安装好：重新运行安装程序', 'The input method is not installed right: run the installer again'],
   service_enabled: ['已启用。按 Win+空格 切换到幽默输入法', 'It is on now: Win+Space switches to it'],
   service_by_hand: ['没能直接启用，已打开系统的「语言和区域」：在「中文（简体，中国）」的「语言选项」里添加「幽默输入法」', 'It could not be turned on here. In Language & region, which is now open, add Youmo IME under Chinese (Simplified, China), Language options'],
+  // macOS alone, where no program can turn one on
+  enable_steps: ['怎么启用', 'How to turn it on'],
+  enable_step_edit: ['在「系统设置 › 键盘」里，点「文字输入」旁边的「编辑…」', 'In System Settings › Keyboard, click Edit… next to Text Input'],
+  enable_step_add: ['点左下角的「+」', 'Click + at the lower left'],
+  enable_step_pick: ['左边选「简体中文」，右边选「幽默输入法」，点「添加」', 'Pick Chinese, Simplified on the left and 幽默输入法 on the right, then click Add'],
+  enable_step_absent: ['右边没有「幽默输入法」：注销后重新登录，再来一次', 'If 幽默输入法 is not on the right, log out, log in and do this again'],
   service_settings: ['系统设置', 'Windows settings'],
   words_kept: ['学到的词', 'Learned words'],
   words_set_aside: ['学习记录有读不出来的内容（更新的版本写的，或文件坏了）：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上。想找回以前学到的词，可以在「备份与恢复」里恢复以前的备份', 'Part of the learning record cannot be read (a newer version wrote it, or the file is damaged): the file was kept aside as a copy, what could be read is used, and the rest of the words learned are not used this time. To get earlier learned words back, restore an earlier backup in Backup and restore'],
@@ -215,6 +221,9 @@ export const OWN = {
   skip_too_many: ['%s：这台电脑上已有 100 个，没有恢复', '%s: there are 100 already, not restored'],
   skip_learning: ['学到的词：词库现在写不进去，没有恢复', 'Learned words: they cannot be written now, not restored'],
 
+  e_not_installed: ['输入法没有装好，设置要靠它才能用：重新运行安装程序', 'The input method is not installed, and the settings need it: run the installer again'],
+  e_not_started: ['输入法没能启动：%s。先切换到幽默输入法，再回来试一次', 'The input method did not start: %s. Switch to Youmo IME, then come back and try again'],
+  e_replaced: ['幽默输入法刚更新过：关掉这个窗口，再打开一次设置', 'Youmo IME was just updated: close this window and open the settings again'],
   e_no_process: ['连不上输入法的引擎。再试一次；还不行就注销后重新登录', 'The engine of the input method cannot be reached. Try again; if that does not help, sign out and in again'],
   e_lost: ['输入法的引擎重新启动了，没等到回答。看一下改动在不在，再试一次', 'The engine of the input method started again before it answered. See whether the change is there, and try again'],
   e_too_large: ['文件太大，没有导入', 'The file is too large: nothing was imported'],
@@ -276,6 +285,14 @@ const elsewhere = {
   skip_bad: ['%s：读不出来或不完整，没有恢复', '%s: unreadable or not whole; not restored'],
 };
 export const COMPUTER = {
-  macos: { ...elsewhere, version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'] },
+  macos: {
+    ...elsewhere,
+    service_on: ['已启用。点菜单栏上的输入法图标，切换到幽默输入法', 'On. Switch to Youmo IME from the input menu in the menu bar'],
+    service_off: ['还没启用：照下面的几步加上，之后在菜单栏上切换过来', 'Not on yet: add it as below, then switch to it in the menu bar'],
+    service_enabled: ['已启用。点菜单栏上的输入法图标，切换到幽默输入法', 'It is on now: switch to it from the input menu in the menu bar'],
+    service_by_hand: ['已打开「系统设置 › 键盘」：照页面上的几步加上，加好后这里会变成「已启用」', 'System Settings › Keyboard is open: add it as the page says, and this page will say it is on'],
+    e_no_process: ['连不上输入法。先切换到幽默输入法，再回来试一次', 'The input method cannot be reached. Switch to Youmo IME, then come back and try again'],
+    version_line: ['Mac 测试版 %1$s（引擎 %2$s）', 'Mac test version %1$s (engine %2$s)'],
+  },
   linux: { ...elsewhere, version_line: ['Linux 测试版 %1$s（引擎 %2$s）', 'Linux test version %1$s (engine %2$s)'] },
 };

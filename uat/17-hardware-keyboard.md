@@ -1111,3 +1111,38 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打 nihao，按 Page Down，Esc；Ctrl+Shift+\ 打 s，按 Tab；都退掉，单按 Shift。
 - **预期**：念「1，你好」，翻页后念新一页的第一个，快速输入里 Tab 念新选中的，切英文念「英」；同一个不念两遍。候选窗是一个列表，每个候选有字、读音或注释，能按。
 - **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`、`testAScreenReaderKeepsWhatItAskedForWhileTheListIsTheSame`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。
+
+### HK-M23 [P0] macOS：第一次导入文字包，一边导入一边打字
+- **前提**：刚装好，还没有文字包；文字包在「下载」里，另备一个改坏的、一个只有一半的。
+- **操作**：在设置首页点「导入文字包」，先选改坏的，再选只有一半的，最后选好的；导入时在备忘录里不停打字母。
+- **预期**：前两个说包不完整，什么也没留下；好的能进。导入时字母一个不少直接进备忘录，程序不卡；导入完接着打 nihao 空格出「你好」，不用重开。`run/in` 是空的，`tmutil isexcluded` 说 `packs` 不备份。
+- **自测**：`importing`。
+
+### HK-M24 [P0] macOS：备份和恢复，坏的备份不动原来的
+- **前提**：选过几个词，改过每页几个候选。
+- **操作**：在「备份」页导出到桌面，同名的再导一次；清空学到的词，把候选数改掉；先选改坏的、只有一半的备份，再选好的恢复。
+- **预期**：桌面上只有一个文件，是后一次的；坏的说备份不完整，词和设置都没变；好的恢复后词和候选数都回来，恢复前说是 Mac 上的备份。
+- **自测**：`backup`；设置程序的 `a_file_is_passed_on_and_nothing_of_it_stays_on_the_way`、`what_was_there_is_replaced_whole_or_stays`。
+
+### HK-M25 [P1] macOS：Mac 的备份在手机的正式版上能恢复
+- **前提**：装着 0.8.0 正式版的安卓、鸿蒙手机，iPhone。
+- **操作**：把 Mac 导出的备份放到手机上恢复。
+- **预期**：设置和学到的词都在；Mac 才有的设置跳过，不报错。
+
+### HK-M26 [P0] macOS：输入法没在跑，设置程序会启动它；启动不了就说原因
+- **前提**：输入法装了，没有启用，也没在跑；再把它从 `/Library/Input Methods` 挪走试一次。
+- **操作**：打开设置，看首页；点「导入文字包」。
+- **预期**：在跑起来以后首页照常，能导入。挪走以后马上说输入法没有装好、重新运行安装程序；数据文件夹里一个字节没变，没有多出文件。
+- **自测**：设置程序的 `with_no_engine_it_says_why_and_the_folder_stays_as_it_is`、`an_engine_that_is_not_there_is_started_and_one_that_ended_is_started_again`；`pages` 的最后一页。
+
+### HK-M27 [P0] macOS：照首页的几步启用输入法，页面自己变成「已启用」
+- **前提**：装好、注销再登录过，还没启用。
+- **操作**：打开设置，点「启用输入法」，照页面上的四步在系统设置里加上，看回设置。
+- **预期**：打开的是「系统设置 › 键盘」；加上以后几秒内首页自己变成「已启用」，那四步收起来。在设置的输入框里能打中文，打的不学。
+- **自测**：`pages`；页面的 `macOS tells how to turn it on for as long as it is off`。
+
+### HK-M28 [P1] macOS：输入法菜单和快速输入里的「设置…」打开对的那一页
+- **前提**：备忘录。
+- **操作**：从输入法菜单点「设置…」；设置开着、停在别的页，再从快速输入里打开一次；在设置的输入框里按 ⌘C、⌘V、⌘A。
+- **预期**：第一次在首页；第二次窗口回到最前，转到快速输入那一页，不多开一个窗口。⌘C、⌘V、⌘A 照常。
+- **自测**：`settings-page`（只到写下是哪一页）。

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { wrongWord } from '../ui/door.js';
 import { skipLine } from '../ui/pages/backup.js';
+import { steps } from '../ui/pages/home.js';
 import { told } from '../ui/pages/common.js';
 import { keys, leave } from '../ui/pages/keys.js';
 import { about, box } from '../ui/pages/rare.js';
@@ -13,6 +14,20 @@ test('what a backup of a later version has besides is told of with no name', () 
   const said = skipLine({ kind: null, reason: 'newer', count: 2, examples: ['a'] });
   assert.ok(said.includes(t('backup_item_other')) && said.endsWith('(a…)'), said);
   assert.ok(skipLine({ kind: 'quick-phrase', reason: 'bad', count: 1, examples: [] }).includes(t('backup_item_quick_phrase')));
+});
+
+test('macOS tells how to turn it on for as long as it is off, and no other does', () => {
+  const texts = [];
+  globalThis.document = { createElement: () => ({ setAttribute() {}, addEventListener() {}, append(...kids) { texts.push(...kids.filter((k) => typeof k === 'string')); } }) };
+  const told = (system) => {
+    texts.length = 0;
+    steps({ system });
+    return texts.length;
+  };
+  assert.equal(told({ platform: 'macos', installed: true, enabled: false }), 5);
+  assert.equal(told({ platform: 'macos', installed: true, enabled: true }), 0);
+  assert.equal(told({ platform: 'macos', installed: false, enabled: false }), 0);
+  assert.equal(told({ platform: 'windows', installed: true, enabled: false }), 0);
 });
 
 test('a page left hears no more keys for a shortcut', async () => {
