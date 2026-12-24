@@ -87,13 +87,13 @@ SETTING	view:ShuangpinSchemes/add	添加方案		输入法 › 我的双拼方案
 PAGE	page:SharedInput	通用输入	各输入法共用：联想、表情、滑行、模糊音		
 SETTING	pref:key_drawing	在键上划		通用输入 › 所有输入法	
 VALUE	value:key_drawing=Glide	滑行输入		通用输入 › 所有输入法 › 在键上划	滑动输入|划词|手势输入
-VALUE	value:key_drawing=StrokeFilter	笔画筛选		通用输入 › 所有输入法 › 在键上划	笔画|笔顺|五笔画|横竖撇点折|按笔画
-SETTING	pref:stroke_lift	笔画筛选灵敏度	手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项	通用输入 › 所有输入法	
-VALUE	value:stroke_lift=High	高（0.32 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
-VALUE	value:stroke_lift=Medium	中（0.48 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
-VALUE	value:stroke_lift=Low	低（0.8 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
-SETTING	pref:stroke_plain_keys	只从没有下滑命令的键起笔	开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔	通用输入 › 所有输入法	
-SETTING	pref:StrokeSingles	首页至少几个单字	画笔画或打辅助码后，紧跟在第一个候选后面放几个单字	通用输入 › 所有输入法	笔画筛选
+VALUE	value:key_drawing=StrokeFilter	笔画/声调筛选		通用输入 › 所有输入法 › 在键上划	笔画|笔顺|五笔画|横竖撇点折|按笔画|笔画筛选|声调筛选|声调
+SETTING	pref:stroke_lift	筛选灵敏度	手指划多远才算一笔（笔画或声调）、不算点按这个键，按按下的那个键的高度算。高：短的一笔也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项	通用输入 › 所有输入法	笔画筛选灵敏度
+VALUE	value:stroke_lift=High	高（0.32 个键高）		通用输入 › 所有输入法 › 筛选灵敏度	
+VALUE	value:stroke_lift=Medium	中（0.48 个键高）		通用输入 › 所有输入法 › 筛选灵敏度	
+VALUE	value:stroke_lift=Low	低（0.8 个键高）		通用输入 › 所有输入法 › 筛选灵敏度	
+SETTING	pref:stroke_plain_keys	只从没有下滑命令的键起笔	开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画、声调，只用它的命令；从其他键起笔	通用输入 › 所有输入法	
+SETTING	pref:StrokeSingles	首页至少几个单字	画笔画、声调或打辅助码后，紧跟在第一个候选后面放几个单字	通用输入 › 所有输入法	笔画筛选
 SETTING	pref:StrokeMode	笔画筛选方式	画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔	通用输入 › 所有输入法	
 VALUE	value:StrokeMode=Head	首字		通用输入 › 所有输入法 › 笔画筛选方式	
 VALUE	value:StrokeMode=PerChar	逐字		通用输入 › 所有输入法 › 笔画筛选方式	
@@ -294,7 +294,7 @@ VALUE	value:letter_case=Upper	总是大写		按键 › 键面 › 中文键盘�
 SETTING	pref:keyboard_long_press_delay_level	长按延迟		按键 › 长按和滑动	
 SETTING	pref:swipe_ways	滑动方向		按键 › 长按和滑动	上滑|下滑|左滑|右滑
 SETTING	pref:swipe_mark_places	滑动图标位置	每个方向的小图标画在键的哪里	按键 › 长按和滑动	上滑图标位置|下滑图标位置
-SETTING	pref:swipe_guard_typing	打字时不触发编辑类滑动	有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常	按键 › 长按和滑动	
+SETTING	pref:swipe_guard_typing	打字时不触发编辑类滑动	打着字时（编码还没上屏），字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常	按键 › 长按和滑动	
 SETTING	pref:space_long_press_behavior	长按空格		按键 › 空格和语言键	空格键长按行为
 VALUE	value:space_long_press_behavior=Enumerate	轮换输入法		按键 › 空格和语言键 › 长按空格	
 VALUE	value:space_long_press_behavior=ToggleActivate	在当前输入法和第一个输入法之间切换		按键 › 空格和语言键 › 长按空格	

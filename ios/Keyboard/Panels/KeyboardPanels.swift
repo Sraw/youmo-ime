@@ -79,7 +79,7 @@ final class KeyboardPanels {
         bar.auxCode = { [weak self] in self?.filter("aux") }
         bar.tonesDrawn = { [weak self, weak keys] in
             guard let self, let keys else { return false }
-            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.tones
+            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.filters
         }
         toolbar.celled = { [weak bar] in bar?.endSlot = $0 }
         bar.endSlotIn = { [weak toolbar] in toolbar?.cell(in: $0) ?? Toolbar.button }
@@ -299,8 +299,8 @@ final class KeyboardPanels {
         let s = bar.shown
         let kinds = bars == 2
         return [
-            "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": bars != 3,
-            "filterTones": kinds && tonesShown, "filterSingles": s.singlesOnly,
+            "composing": !s.preedit.isEmpty && !s.predicting, "filterKinds": kinds, "filterStrokes": true,
+            "filterTones": !kinds || tonesShown, "filterSingles": s.singlesOnly,
         ]
     }
 
@@ -757,7 +757,7 @@ final class KeyboardPanels {
         let typing = !s.preedit.isEmpty && !s.predicting
         guard let lift, expandedSplit(bars: bars, typing: typing, strokesDrawn: true, screenReader: UIAccessibility.isVoiceOverRunning)
         else { return nil }
-        return .init(lift: lift, tones: { [weak self] in self.map { $0.bars == 2 && $0.tonesShown } ?? false }) { [weak self] key in
+        return .init(lift: lift, tones: { [weak self] in self.map { $0.bars == 3 || $0.tonesShown } ?? false }) { [weak self] key in
             _ = self?.key("action:" + key)
         }
     }

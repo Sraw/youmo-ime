@@ -234,7 +234,7 @@
 
 ### HW-50 [P1] 手写开着时滑行输入、笔画筛选、上下滑都不起
 - **前提**：B0-设置，**通用输入 → 在键上划** 选滑行输入；回测试页打开手写。
-- **操作**：从 t 划到 p；关掉手写，再从 t 划到 p。再把在键上划改成笔画筛选、打开手写，在键上划一横（手写开着时点字母是写字的一笔，打不出拼音，笔画筛选也就没有要筛的）；在 w 上往上划一下。
+- **操作**：从 t 划到 p；关掉手写，再从 t 划到 p。再把在键上划改成笔画/声调筛选、打开手写，在键上划一横（手写开着时点字母是写字的一笔，打不出拼音，笔画筛选也就没有要筛的）；在 w 上往上划一下。
 - **预期**：手写开着时划过去是写字（出笔迹），不出滑行的词；关掉后照旧是滑行输入。笔画筛选时划的一横、上滑也一样：手写开着时都是写字的笔画（出笔迹、候选是写出的字），不发笔画、不打角标。
 - **JVM**：`KeyHandwritingUatTest.glideTypingWaitsWhileHandwritingIsOn`（开着划是写字、不送滑行；关了送滑行）、`KeyHandwritingUatTest.aShortSwipeIsAStrokeNotTheKeysCorner`（短划不打角标）、`KeyHandwritingUatTest.strokeFilteringWaitsWhileHandwritingIsOn`（笔画筛选开着也是写字、点一下是一笔）；设备上不跑。
 

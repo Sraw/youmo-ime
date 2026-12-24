@@ -977,22 +977,22 @@ struct SettingsPage {
       })
       if (this.s.drawing === DRAWS_STROKES) {
         pickRow({
-          title: '笔画筛选灵敏度',
-          summary: '手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项。不适用：笔画。',
+          title: '筛选灵敏度',
+          summary: '手指划多远才算一笔（笔画或声调）、不算点按这个键，按按下的那个键的高度算。高：短的一笔也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项。不适用：笔画。',
           choices: STROKE_LIFTS, value: this.s.strokeLift, said: '', id: 'settings-stroke-lift', offered: true, wide: this.long(STROKE_LIFTS),
           pick: (i: number) => this.put(STROKE_LIFT, STROKE_LIFTS[i][0])
         })
         this.switchRow({
-          title: '只从没有下滑命令的键起笔', summary: '开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔。不适用：笔画。', key: STROKE_PLAIN_KEYS,
+          title: '只从没有下滑命令的键起笔', summary: '开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画、声调，只用它的命令；从其他键起笔。不适用：笔画。', key: STROKE_PLAIN_KEYS,
           on: this.s.strokePlainKeys, yes: true, no: false
         })
       }
       // always shown: 展开候选's bar's stroke filter orders by it too, as the schema has it
       this.optionRow({
-        title: '首页至少几个单字', summary: '画笔画或打辅助码后，紧跟在第一个候选后面放几个单字', option: STROKE_SINGLES, choices: STROKE_SINGLE_COUNTS,
+        title: '首页至少几个单字', summary: '画笔画、声调或打辅助码后，紧跟在第一个候选后面放几个单字', option: STROKE_SINGLES, choices: STROKE_SINGLE_COUNTS,
         value: optionIn(this.s.options, STROKE_SINGLES)
       })
-      // always shown: 展开候选's bar filters by strokes with no 笔画筛选 chosen
+      // always shown: 展开候选's bar filters by strokes with no 笔画/声调筛选 chosen
       this.optionRow({
         title: '笔画筛选方式', summary: '画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔', option: STROKE_MODE, choices: FILTER_WAYS,
         value: optionIn(this.s.options, STROKE_MODE)
@@ -1272,7 +1272,7 @@ struct SettingsPage {
       this.waysRow()
       this.link({ title: '滑动图标位置', summary: '每个方向的小图标画在键的哪里', id: 'settings-swipe-places', go: () => this.open('pages/SwipeMarkPlaces') })
       this.switchRow({
-        title: '打字时不触发编辑类滑动', summary: '有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常',
+        title: '打字时不触发编辑类滑动', summary: '打着字时（编码还没上屏），字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常',
         key: SWIPE_GUARD_TYPING, on: this.s.swipeGuardTyping, yes: true, no: false
       })
     }

@@ -99,13 +99,13 @@ def kb106(d):
 @case("KB-104", mutates=True)
 def kb104(d):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     dp = d.dpx()
     d.type("hao", after=0.6)
     q = d.keys(refresh=True)["q"]
-    # 15dp sideways in 150ms: short of 笔画筛选灵敏度 (中, 0.48 of a key's height, never under 16dp), the q key's tap
+    # 15dp sideways in 150ms: short of 筛选灵敏度 (中, 0.48 of a key's height, never under 16dp), the q key's tap
     d.swipe(q, (q[0] + int(15 * dp), q[1]), 150, after=0.8)
     short = d.preedit()
     d.clear()

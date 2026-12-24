@@ -1013,7 +1013,7 @@ case("PY-187", needs="manual:键上划的笔画和底栏点的叠在一起、逐
 def py347(d):
     """逐字: 中国 picked of 丨 丨 丿 leaves 丿 on what is left, ⌫ gives the pick and its two strokes back"""
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     choose(d, "笔画筛选方式", "逐字")
     d.open_page("text")
     d.clear()

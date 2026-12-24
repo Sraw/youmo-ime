@@ -37,7 +37,7 @@ pub fn expanded_draws(x: f64, width: f64) -> bool {
     zones::zone(x as f32, width as f32) == Zone::Draw
 }
 
-/// How far a finger goes on the left before it draws, in px: 笔画筛选灵敏度 [lift] (its name) of a row [row] px high,
+/// How far a finger goes on the left before it draws, in px: 筛选灵敏度 [lift] (its name) of a row [row] px high,
 /// [density] px a vp.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn expanded_line(lift: String, row: f64, density: f64) -> f64 {

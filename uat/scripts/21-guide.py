@@ -148,7 +148,7 @@ def gd01(d):
     on(d, "选中文输入法")
     d.step("功能介绍")
     button(d, "下一步", after=1.2)
-    for title in ("笔画筛选", "拆字", "上滑和下滑"):
+    for title in ("笔画/声调筛选", "拆字", "上滑和下滑"):
         s = on(d, title, "跳过介绍")
         if title != "上滑和下滑":
             button(d, "下一步")
@@ -416,19 +416,19 @@ def gd15(d):
 def gd17(d):
     as_new(d, guide_step="f:stroke_filter")
     open_app(d)
-    on(d, "笔画筛选")
+    on(d, "笔画/声调筛选")
     d.shot("full", "竖屏：图在上、字在下")
     try:
         d.rotate(1)
-        s = on(d, "笔画筛选")
-        title = s.find(text="笔画筛选")
+        s = on(d, "笔画/声调筛选")
+        title = s.find(text="笔画/声调筛选")
         image = next((n for n in s.app() if n.rid == "page_image"), None)
         check(image and title and image.b[2] <= title.b[0], f"横屏图不在字的左边：图 {image and image.b}、字 {title and title.b}")
         check(image.b[2] - image.b[0] <= 0.45 * 2340 + 2, f"横屏图宽 {image.b[2] - image.b[0]}")
         d.shot("full", "横屏：图在左、字在右")
         d.sh("cmd uimode night yes")
         time.sleep(2.0)
-        on(d, "笔画筛选")
+        on(d, "笔画/声调筛选")
         d.shot("full", "横屏深色：深色的图")
     finally:
         d.sh("cmd uimode night no")

@@ -42,8 +42,8 @@ pub enum FilterAct {
 pub struct StrokeFilterSession<'s, 'a, S: Session> {
     pub session: S,
     filter: Option<StrokeFilter<'s, 'a>>,
-    // [Action::Stroke] is the filter's; else the session's own (笔画 types by it), and only the bar's filter
-    key_strokes: bool,
+    // strokes filter, those drawn on the keys and the bar's; else [Action::Stroke] is the session's own (笔画 types by it)
+    strokes: bool,
     // the source's candidates as asked, by their place: the kept ones' hints
     choices: Vec<Choice>,
     // what [session] showed last: what is filtered, and shown again as the last stroke goes
@@ -68,7 +68,7 @@ impl<S: Session> CandidateSource for Source<'_, S> {
     }
 
     fn reading_of(&mut self, index: usize) -> Option<Vec<WordReading>> {
-        self.session.reading_of(index as i32)
+        self.session.typed_reading(index as i32)
     }
 }
 
@@ -91,7 +91,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         StrokeFilterSession {
             session,
             filter,
-            key_strokes: true,
+            strokes: true,
             choices: Vec::new(),
             under: None,
             pager: Pager::new(page_size as i32),
@@ -109,9 +109,9 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self
     }
 
-    /// [Action::Stroke] left to the session: only [FilterAct::Stroke] filters by strokes.
-    pub fn without_key_strokes(mut self) -> Self {
-        self.key_strokes = false;
+    /// No stroke filters: [Action::Stroke] is left to the session.
+    pub fn without_strokes(mut self) -> Self {
+        self.strokes = false;
         self
     }
 
@@ -122,7 +122,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     }
 
     fn filtered_by(&mut self, act: FilterAct) -> Snapshot {
-        let typed = self.under.as_ref().is_some_and(typing);
+        let typed = self.under.as_ref().is_some_and(typing) && (self.strokes || !matches!(act, FilterAct::Stroke(_)));
         let Some(f) = self.filter.as_mut().filter(|_| typed) else { return self.unchanged() };
         match act {
             FilterAct::Stroke(c) if Strokes::KEYS.contains(&c) => f.stroke(c),
@@ -272,8 +272,10 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
     // leaves the rest typed and the key unsent
     fn left(&mut self, key: &Action) -> Snapshot {
         if !self.has(0) {
-            // an aux code that kept nothing: the session's own first is the one the code turned away
-            if self.filter.as_ref().is_some_and(StrokeFilter::aux_typed) {
+            // the session's own first is the one turned away: an aux code lets no key commit it, a stroke or tone not
+            // the next code
+            let topped = matches!(key, Action::Key { char, .. } if self.session.tops(*char));
+            if topped || self.filter.as_ref().is_some_and(StrokeFilter::aux_typed) {
                 return Snapshot { handled: true, ..self.snapshot() };
             }
             return self.passed(key);
@@ -383,7 +385,7 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
     fn applied(&mut self, action: &Action) -> Snapshot {
         if let Action::Stroke(c) = action
-            && self.key_strokes
+            && self.strokes
         {
             return self.stroke(*c);
         }

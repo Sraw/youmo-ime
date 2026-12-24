@@ -240,7 +240,7 @@
 - **JVM**：`GroupedKeyboardUatTest.nineKeyShuangpinsLongPressesCodeRowAndTheNumbersStrip`、`GroupedKeyboardUatTest.aNineKeyAtTheRightReachesItsLastLetterOnScreen`（右边的键长按，往右滑到屏幕边能选到最后一个字母）、`KeyboardHalvesUatTest.aSyllableTakenOnTheNumbersPageGoesIntoTheCode`（长按 5 有 J K L，没有 `;` `:`；2 键改成 ~ 后长按有「～」、点了发 ~（拼音的九键同）；编码行 32dp，字母页音节在左列不在编码行，123 页有音节条、点了发音节键；拼音全键盘 18dp（键盘半边）；123 页选的音节进编码行（引擎半边）；~ 变成全角「～」是 fcitx 中文标点的，JVM 只断言发出 ~）；设备上不跑。
 
 ### SP-25 [P1] [共用] 双拼划一竖筛候选，接着打字笔画就没了
-- **前提**：B0-双拼，另外在 **通用输入** 的 **在键上划** 里选 **笔画筛选**。
+- **前提**：B0-双拼，另外在 **通用输入** 的 **在键上划** 里选 **笔画/声调筛选**。
 - **操作**：打 xi，看首选；在键盘上划一竖，看编码行和候选；再点 u。
 - **预期**：首选「系」。划一竖后编码行是 `xi 丨`，首选「吸」，「曦」在第一页，「系」「西」不见了。点 u 后编码行是 `xi u`，笔画没了，u 照常是下一个字的声母 sh（候选里有「系数」）。18 键、九键双拼上一样（这里只在全键盘上测；18 键、九键双拼打 xi 的键码再划一竖由 JVM 测，候选顺序不比；分组键盘上发笔画见 KB-42）。
 - **JVM**：`StrokeFilterUatTest.shuangpinXiThenADownStroke`（uatTest，真数据，自然码）、`StrokeFilterUatTest.shuangpinXiOnTheGroupedKeysThenADownStroke`（18 键、九键双拼：吸、曦在，系、西不在）；设备上不跑。
@@ -375,13 +375,13 @@
 ## 模糊音
 
 ### SP-62 [P1] [共用] 模糊音在双拼里和全拼一样起作用
-- **前提**：B0-双拼（自然码），**通用输入** 的 **模糊音** 里只勾 in ↔ ing，**通用输入** 的 **在键上划** 里选 **笔画筛选**。
+- **前提**：B0-双拼（自然码），**通用输入** 的 **模糊音** 里只勾 in ↔ ing，**通用输入** 的 **在键上划** 里选 **笔画/声调筛选**。
 - **操作**：点 j y（jing），展开候选往下翻；删光，点 j n（jin），展开候选往下翻；删光，点 j n j i；把 **方案** 换成小鹤（jing = j k，jin = j b）、微软（jing = j ;，jin = j n）各做一遍；再到 **拼音** 里打 jing、jin 对照；再点 j y y u（jing yu）后在键盘上划一撇（笔画筛选）；最后取消勾选 in ↔ ing，双拼里再点 j y，再点 j y y u 划一撇。
 - **预期**：j y 的候选里有「金」，j n 的候选里有「京」，单字的先后和全拼打 jing、jin 时一样（读成另一个音的字排在本音的常用字后面，「金」在第 15 个左右，不在第一页）；j n j i 第一页有「经济」；j y y u 划一撇后第一页有「金鱼」，往下有「金」。取消勾选后 j y 没有「金」，j y y u 划一撇后没有「金鱼」「金」。三个方案都这样。
 - **JVM**：`FuzzyUatTest.fuzzyPinyinReadsEverySchemeAsFullPinyinDoes`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### SP-63 [P1] [共用] 双拼音节条点定的音节照样按模糊音读
-- **前提**：B0-双拼（自然码），**输入法 → 双拼** 的键盘选 18 键并打开 **编码行显示双拼按键**，**通用输入** 的 **模糊音** 里只勾 in ↔ ing，**在键上划** 里选 **笔画筛选**。
+- **前提**：B0-双拼（自然码），**输入法 → 双拼** 的键盘选 18 键并打开 **编码行显示双拼按键**，**通用输入** 的 **模糊音** 里只勾 in ↔ ing，**在键上划** 里选 **笔画/声调筛选**。
 - **操作**：点 jy 两键，在音节条上点 jing（开着编码行显示双拼按键，音节条上写的是 `jy`，小鹤是 `jk`，见 SP-65），看候选和编码行；再点 y u 两键后划一撇（笔画筛选）；选「金鱼」上屏，再这样打一遍（也划一撇）、选一次；清空后不点音节条直接打 jy yu；取消勾选 in ↔ ing，点 jy、点 jing，看候选；键盘换成 14 键、九键（音节在左边一列），方案换成小鹤各做一遍。
 - **预期**：点了 jing 后单字的先后和全键盘双拼打 jing 时一样，往下有「金」；编码行仍是点的那两键（不是 jin 的）；划一撇后前 30 个候选里有「金鱼」和「金」；学过以后不点音节条打 jy yu，第一页有「金鱼」。取消勾选后点了 jing 没有「金」。
 - **JVM**：`FuzzyUatTest.aSyllableTakenOnTheGroupedKeysStillReadsTheFuzzyPairsOn`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
@@ -472,7 +472,7 @@
 - **JVM**：Rust `luan17s_keys_learn_as_before_and_count_what_was_taken`；设备上不跑。
 
 ### SP-105 [P1] [共用] 乱序17 定下音节后接着用辅助码、笔画筛选
-- **前提**：同 SP-76；**辅助码** 选「自然码」，打开 **笔画筛选**。
+- **前提**：同 SP-76；**辅助码** 选「自然码」，打开 **笔画/声调筛选**。
 - **操作**：点 H H，点音节条上的 **pa**，点 **形**，再点 Zh（爬 vb）；清空，点 H H、**pa**，在键上划一撇。
 - **预期**：两次候选都只剩 pa 音里合适的字，有「爬」，没有「怕」，也没有 hua、ha 的字。
 - **JVM**：Rust `an_aux_code_and_strokes_filter_what_the_syllable_taken_leaves`；设备上不跑。

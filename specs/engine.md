@@ -753,15 +753,20 @@ short pieces a line, not every piece of it.
   characters of `NAMED_PARTS` it has start with their part's initial: 91% and up for 自然码, 鹤形 and 墨奇, 11% and
   less for 五笔 86 and 仓颉; a table with fewer than ten of them, `FEWEST_TOLD`, is let through rather than refused for
   a wrong reason); the doors' `on_luan17` tells the settings pages, which say why not to one whose 双拼 is 乱序17.
+- **Tones without a reading typed.** A session that knows its candidate's reading gives it (`Session::typed_reading`: pinyin's,
+  a table's lookup, 五笔拼音's entry spelt in pinyin); a table's or 笔画's candidate without one goes by each character's readings
+  as the bar lists them (`CandidateReadings::tones_of`, `with_char_tones`): any of them fits, one with a neutral
+  tone fits every tone, a character without a reading fits none.
 - **The three ways.** `StrokeMode` (`Head`, `PerChar`, `Any`) is given for strokes, aux letters and tones apart
   (`StrokeMode`, `AuxCodeMode`, `ToneMode`; defaults Head, Head, PerChar; an unknown value is the default). `Any`: strokes
   and letters all of one character, tones of characters in a row from any, one of a word's met by a
   reading that is not neutral; each filter fits on its own, so with `Any` two
   need not mean the same character.
-- **笔画筛选.** `StrokeFilter` wraps every pinyin and 双拼 session outermost (`SessionFactory.make`,
-  `InputMethodCatalog.filtersByStrokes`), over its glide too (`Engines.glide` reads through it). A
+- **笔画/声调筛选.** `StrokeFilter` wraps every Chinese session outermost (the runtime's `factory::make`; strokes go
+  through it but for 笔画, whose own they are: `im::filters_by_strokes`, which Kotlin's
+  `InputMethodCatalog.filtersByStrokes` is held to), over its glide too (`Engines.glide` reads through it). A
   stroke drawn on the keyboard comes as `Keyboard.strokeKey` (0xF0110 up, `Keyboard.STROKES`, one
-  per `h s p n z`; `KeyRouter` swallows it in any other input method and a temporary mode, so it
+  per `h s p n z`; `KeyRouter` swallows it in English, 笔画 and a temporary mode, so it
   is never typed), `Action.Stroke` to the session. While something is typed it keeps, in the
   inner session's order, the candidates whose first character starts so, by its one order in the stroke table, the
   one 笔画 types and the card draws (`Strokes.startsWith`, a sorted code point → entries index made on first use; a
@@ -782,7 +787,9 @@ short pieces a line, not every piece of it.
   first picks the kept first candidate, then goes to the inner session; if that pick read only part
   of the pinyin, the rest stays typed and the key is swallowed (`Keyboard` keeps a key not read
   handled while something is still composing, so the app never types it before the rest). Nothing kept leaves the bar
-  empty and Backspace takes the stroke back. What goes in for the user before something else (`event::COMMIT_FIRST`, the
+  empty and Backspace takes the stroke back; space then commits nothing, a table's key past a full code (`Session::tops`)
+  is swallowed with the code as it was, as every key ending the input is after an aux code, and any other such key
+  commits the inner session's own first. What goes in for the user before something else (`event::COMMIT_FIRST`, the
   app's `commitAndReset` and `Typist::commit_first`; handwriting's first stroke alike, `InkOver::put_typed`) is the first
   candidate, then the first of what it leaves to the end; after a pick of the start, strokes and tones that keep none of
   the rest are dropped alone and the picked text never is. The preedit is the inner one, a space, the strokes

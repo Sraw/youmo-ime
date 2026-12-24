@@ -751,6 +751,23 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(preedit.hasPrefix(typed), preedit)
     }
 
+    /// 五笔: a line on its keys is a stroke or a tone of what is composed, and types nothing.
+    // @Uat("TBL-141")
+    func testATableFiltersByStrokeAndTone() throws {
+        try launch(methods: "engine-wubi", options: "key_drawing=StrokeFilter", key: "key-q")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("w")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        drag("f", 110, 0)
+        waitPreedit("一")
+        app.buttons["key-backspace"].tap()
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        drag("x", 80, -60)
+        waitPreedit("ˊ")
+        XCTAssertEqual(fieldText(), "在这里打字", "nothing typed by a line")
+    }
+
     /// 筛选方式 tones: lines drawn are ˉ ˊ ˋ, straight down nothing; strokes again once flipped back. @Uat KB-450
     // @Uat("KB-450")
     func testToneFilterOnTheKeys() throws {

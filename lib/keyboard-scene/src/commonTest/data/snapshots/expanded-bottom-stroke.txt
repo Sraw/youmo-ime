@@ -14,6 +14,58 @@ key singles kind=enter a11y="a11y_filter_singles_on"
     text "单" 49.13,364.78 system 400 36.75 #ffffffff
   pressed
     +2 fill rect(7.88,18.38,127.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key tone-1 kind=function a11y="a11y_filter_tone_1"
+  bounds 270,0,439,702
+  shape rect(277.88,18.38,431.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(270,0,439,702)
+  anchor 354.5,351 up 0,-1
+  actions send="action:tone-1"
+  text label="ˉ"
+  normal
+    shadow rect(277.88,18.38,431.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(277.88,18.38,431.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "ˉ" 336.39,372.13 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(277.88,18.38,431.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key tone-2 kind=function a11y="a11y_filter_tone_2"
+  bounds 439,0,608,702
+  shape rect(446.88,18.38,600.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(439,0,608,702)
+  anchor 523.5,351 up 0,-1
+  actions send="action:tone-2"
+  text label="ˊ"
+  normal
+    shadow rect(446.88,18.38,600.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(446.88,18.38,600.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "ˊ" 505.39,372.13 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(446.88,18.38,600.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key tone-3 kind=function a11y="a11y_filter_tone_3"
+  bounds 608,0,776,702
+  shape rect(615.88,18.38,768.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(608,0,776,702)
+  anchor 692,351 up 0,-1
+  actions send="action:tone-3"
+  text label="ˇ"
+  normal
+    shadow rect(615.88,18.38,768.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(615.88,18.38,768.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "ˇ" 673.89,372.13 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(615.88,18.38,768.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
+key tone-4 kind=function a11y="a11y_filter_tone_4"
+  bounds 776,0,945,702
+  shape rect(783.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5)
+  hit rect(776,0,945,702)
+  anchor 860.5,351 up 0,-1
+  actions send="action:tone-4"
+  text label="ˋ"
+  normal
+    shadow rect(783.88,18.38,937.13,686.25 r=10.5,10.5,10.5,10.5) blur=0 #ffc0c3c4
+    fill rect(783.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #ffdfe2e4
+    text "ˋ" 842.39,372.13 system 400 60.38 #ff7a858a
+  pressed
+    +2 fill rect(783.88,18.38,937.13,683.63 r=10.5,10.5,10.5,10.5) #1f000000
 key clear kind=function a11y="a11y_filter_clear"
   bounds 945,0,1080,702
   shape rect(952.88,18.38,1072.13,683.63 r=10.5,10.5,10.5,10.5)

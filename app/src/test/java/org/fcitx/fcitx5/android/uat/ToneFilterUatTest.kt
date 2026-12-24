@@ -14,9 +14,11 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.TestThemes
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
@@ -51,10 +53,10 @@ class ToneFilterUatTest {
         EngineState.reset()
     }
 
-    private fun start() {
+    private fun start(im: InputMethodEntry = KeyboardHarness.PINYIN, typed: String = "zhong") {
         prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.StrokeFilter)
-        open = KeyboardHarness(TestThemes.PixelLight, KeyboardHarness.PINYIN).start()
-        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("zhong"), intArrayOf(0), 5), FormattedText.Empty, FormattedText.Empty)
+        open = KeyboardHarness(TestThemes.PixelLight, im).start()
+        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf(typed), intArrayOf(0), typed.length), FormattedText.Empty, FormattedText.Empty)
         h.emit(h.api.inputPanelCached)
         h.api.calls.clear()
     }
@@ -94,6 +96,32 @@ class ToneFilterUatTest {
         h.advance(200)
         val shu = sym(Keyboard.strokeKey('s'))
         assertEquals(listOf(shu), sent(listOf(shu)))
+    }
+
+    @Test
+    @Uat("TBL-141")
+    fun aTableDrawsStrokesAndTones() {
+        val heng = sym(Keyboard.strokeKey('h'))
+        val rising = sym(Keyboard.FILTER_TONES.first + 1)
+        for (im in listOf(InputMethodCatalog.WUBI, InputMethodCatalog.CANGJIE)) {
+            prefs.set(kind, AppPrefs.FILTER_STROKE)
+            start(InputMethodEntry(im, im, "", im, "zh_CN"), "wq")
+            draw(h.key("w"), across = 3f, down = 0f)
+            h.advance(200)
+            assertEquals(im, listOf(heng), sent(listOf(heng)))
+            prefs.set(kind, AppPrefs.FILTER_TONE)
+            h.api.calls.clear()
+            draw(h.key("x"), across = 2f, down = -1.5f)
+            h.advance(200)
+            assertEquals(im, listOf(rising), sent(listOf(rising)))
+            close()
+        }
+        // 笔画's own keys are strokes: a line over them is no filter
+        start(InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔画", "zh_CN"), "丿")
+        draw(h.keys().first { it.description == h.service.getString(R.string.a11y_key_stroke_h) }, across = 1.5f, down = 1f)
+        h.advance(200)
+        val filters = listOf(heng, rising) + listOf(0, 2, 3).map { sym(Keyboard.FILTER_TONES.first + it) } + "spnz".map { sym(Keyboard.strokeKey(it)) }
+        assertTrue(h.api.calls.toString(), sent(filters).none { it != null })
     }
 
     // the trail's colour shows the mode; a screen reader hears it from the bar, whose words stand where strokes have them

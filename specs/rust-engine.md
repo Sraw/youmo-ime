@@ -613,7 +613,7 @@ per line.
   touches' clock): `typing(now)` (something typed or a letter's report to come, at most `LETTER_WAIT`, 500ms, where none
   comes) gates 笔画筛选, with `page_stroke::Draws::keys` (Android's through the same door), and `key_swipe::guard`, which
   makes a text slot's or a `KeyCommand::edits` command's swipe `Outcome::Swallowed` on a key a stroke starts on; it is
-  read at the key's down and kept to its lift (`KeySwipeTouch`). The code emptied (a pick, ⌫ to nothing) ends it at once. `stroke_lift::StrokeLift` turns 笔画筛选灵敏度's stored name into pixels of the pressed key's height
+  read at the key's down and kept to its lift (`KeySwipeTouch`). The code emptied (a pick, ⌫ to nothing) ends it at once. `stroke_lift::StrokeLift` turns 筛选灵敏度's stored name into pixels of the pressed key's height
   (0.32 / 0.48 / 0.8, clamped 16–64dp); `key_swipe::has_stroke_command` (a swipe down, or left or right while on, set to a text or command) is 只从没有下滑命令的键起笔's test, asked at a
   stroke's down (`board_touch::Port::key_only`). These (the guard, the key-height lift, the plain keys, a held quick stroke's flush and its tap only where its key
   still is) are not in ime-core's Kotlin: `GlideInputTouch` and `KeySwipe` keep the 0.7.2 rules, so replay and parity do not see

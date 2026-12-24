@@ -430,6 +430,36 @@ export default function keySwipesHarnessTest() {
       expect(back.includes('是')).assertTrue();
       expect(p).assertEqual('shif');
     }));
+    // @Uat("TBL-141")
+    it('aTableFiltersByStrokeAndTone', 0, async () => harnessCase('KeySwipesHarness/aTableFiltersByStrokeAndTone', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_drawing', 'StrokeFilter'],
+        ['input_methods', '["engine-wubi"]']));
+      const context = Typing.contextOf()!;
+      chooseTones(context, false);
+      try {
+        h.type('w');
+        const was = Typing.shown.candidates.slice();
+        h.swipe('f', 2);
+        const stroked = h.preedit();
+        const kept = Typing.shown.candidates.slice();
+        h.tap('backspace');
+        h.settle();
+        const back = Typing.shown.candidates.slice();
+        chooseTones(context, true);
+        h.swipe('x', 2, -1.5);
+        const toned = h.preedit();
+        const text = field.text;
+        h.close();
+        expect(stroked.slice(-1)).assertEqual('一');
+        expect(kept[0] !== was[0]).assertTrue();
+        expect(back[0]).assertEqual(was[0]);
+        expect(toned.slice(-1)).assertEqual('ˊ');
+        expect(text).assertEqual('');
+      } finally {
+        chooseTones(context, false);
+      }
+    }));
     // @Uat("KB-450")
     it('withTonesChosenALineDrawnIsATone', 0, async () => harnessCase('KeySwipesHarness/withTonesChosenALineDrawnIsATone',
       async () => {

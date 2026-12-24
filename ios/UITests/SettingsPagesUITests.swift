@@ -132,7 +132,7 @@ extension TypingUITests {
         choose("ToneMode", "任意字")
         choose("ToneMode", "逐字")
         XCTAssertTrue(row("StrokeSingles").exists, "always: 展开候选's bar orders by it too")
-        choose("key_drawing", "笔画筛选")
+        choose("key_drawing", "笔画/声调筛选")
         XCTAssertTrue(row("stroke_lift").waitForExistence(timeout: 5))
         XCTAssertTrue(row("StrokeSingles").exists)
         XCTAssertTrue(row("StrokeMode").exists)

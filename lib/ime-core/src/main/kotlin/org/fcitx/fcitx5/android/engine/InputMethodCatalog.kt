@@ -110,8 +110,8 @@ object InputMethodCatalog {
     /** Whether [name] reads a glide (滑行输入). */
     fun glides(name: String): Boolean = name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || name in TABLES
 
-    /** Whether [name] filters candidates by a drawn stroke (笔画筛选). */
-    fun filtersByStrokes(name: String): Boolean = name == PINYIN || name == SHUANGPIN || name in KeyedKeyboards.KEYED
+    /** Whether a line drawn on [name]'s keys filters its candidates (笔画/声调筛选), as Rust's `im::filters_by_strokes`. */
+    fun filtersByStrokes(name: String): Boolean = writesOnKeys(name) && name != STROKE
 
     /** Whether [name] may be written on over its keys (手写): every Chinese one. */
     fun writesOnKeys(name: String): Boolean = name.isNotEmpty() && name != ENGLISH

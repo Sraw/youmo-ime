@@ -695,7 +695,7 @@ without its lines or caches, the most of a key's layout while typing; 060-perf-c
 character's edge (an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone (the board crate's `bar_layout::cut_at`, through `RustBar.cut`); its whole text
 (and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the
 user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait), split while strokes or tones filter what is typed and
-笔画筛选 draws on the keys (the board crate's `expanded_zones`: its left 70% of the page draws a filter read as 筛选方式 says, past 笔画筛选灵敏度,
+笔画筛选 draws on the keys (the board crate's `expanded_zones`: its left 70% of the page draws a filter read as 筛选方式 says, past 筛选灵敏度,
 its right drags; Android `ExpandedCandidateLayout` intercepts the line and the grid's layout manager stops scrolling, iOS a
 `LineRecognizer` and a list whose pan gives way, HarmonyOS the grid's `onTouch` and a rejected built-in pan; the mask naming the
 parts the first times, `ZonesHint` in `expanded_zones_hint_seen`, takes no touch); a
@@ -850,7 +850,7 @@ is no word (a domain, a user name, a password); a wrong guess in a password is n
 password is neither read nor learned; the space a glide puts before its word would break an address.
 Keys there are typed as they are, and a finger sliding across them never starts a glide.
 
-The same touch is a stroke (笔画筛选) where that is chosen instead: one setting,
+The same touch is a stroke or a tone (笔画/声调筛选, any Chinese input method's but 笔画's: `im::filters_by_strokes`) where that is chosen instead: one setting,
 `AppPrefs.keyboard.keyDrawing` (`KeyDrawing`: Off, Glide, StrokeFilter; 0.6.0's Handwriting is read as Off,
 the toolbar's 手写 pinned and the user told once, `AppPrefs.migrateKeyHandwriting`), so the two are never both on and English glides none while strokes are
 chosen. 0.5's two switches (`glide_typing`, 0.4's key too, and `stroke_filter`) move over at the
@@ -870,7 +870,7 @@ text, nor, while on, whose swipe left or right is, `key_swipe::has_stroke_comman
 (`KeySwipe.ownWays` of `SwipeSlotsCache.current` and the ways on, asked at the down through `GlideInput.ownWays`; not 长按首选,
 empty or a preset; while guarded, below, not a slot that edits), where a start nearer up or down than across (`KeySwipe.Ways.along`) leaves the touch to the key
 (`GlideTouch.move` returns `KEYS`, never `CANCEL_KEYS`) and its swipe runs at 36dp. At the lift `GlideTouch` (`liftDistance`) looks at the farthest the finger went from its down:
-short of 笔画筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, the board crate's `StrokeLift` 高 0.32 / 中 0.48 / 低 0.8 of the pressed key's
+short of 筛选灵敏度 (`AppPrefs.keyboard.strokeLift`, the board crate's `StrokeLift` 高 0.32 / 中 0.48 / 低 0.8 of the pressed key's
 height clamped to 16–64dp, read at each down; design 073-stroke-swipe §5) it is `Route.TAP_KEY` and `GlideInput.tapKey` taps the key under the down point
 (the `tapKey` lambda `BaseKeyboard` hands `GlideInput`: `SceneTouch.find`, then `SceneKey.tap`), off its edge or not; the trail is drawn only past it (`GlideTouch.shown`).
 A stroke past it but quick and short (`GlideTouch.quick`: under 200ms from its
@@ -916,15 +916,15 @@ offer `two_finger::offered` (all but 划动选择, of what the platform does) an
 `with` writes those ways, chosen since, with `;chosen` after them.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
-the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed
+the input method: tones or strokes for pinyin's and a table's, tones alone for 笔画's, whose typed
 strokes already filter, none for English, no bar then).
 Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as keys of the host's own (`Keyboard.FILTER_*`, U+F0120–
 U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
-keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
+keys while 笔画/声调筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
 right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
-or ˋ dipping over a tenth: a ˇ with one arm short) where the input method has tones (`FilterKind::in_im`), sent as the bar's
+or ˋ dipping over a tenth: a ˇ with one arm short) (`FilterKind::in_im`), sent as the bar's
 tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
 reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
 `CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
@@ -1388,7 +1388,7 @@ default) says whether the canvas draws the board's base under the keys (`Keyboar
 three small boards say no and sit on what their panel draws. A picker's bottom row is a layout of
 its own (`PickerLayout`: symbols.xml in a panel, emoji.xml with 搜索, emoticon.xml without), its keys the scene's.
 `ExpandedCandidateLayout.Keyboard.showPages(up, down)` marks a page key `:disabled` where the list cannot turn
-(`GridExpandedCandidateWindow`). While 笔画筛选 draws on the list (above) these keys are its only paging by touch. `NumberRow`'s collapse swipe (`checkGesture`) is still its own, seen before
+(`GridExpandedCandidateWindow`). While 笔画/声调筛选 draws on the list (above) these keys are its only paging by touch. `NumberRow`'s collapse swipe (`checkGesture`) is still its own, seen before
 the scene's touch; a swipe told as one cancels the keys' press.
 
 `SceneKeyCell` (`input/keyboard/canvas`) is one key drawn by the engine on its own: a scene of a one-key layout
@@ -2020,7 +2020,7 @@ Rules for settings, all decided:
   by hand around it (外观's tabs: a built-in theme's card is on the first), and lets any other go. Where the
   engine's library does not load the page finds nothing and says so in one line (`search_settings_engine_failed`).
   `SettingsIndexTest` holds each id unique, every `SearchKeywords` id indexed in the three languages and
-  the arrays in all three files, and 笔画筛选's four results in order in each language. `SettingsPagesTest`
+  the arrays in all three files, and 笔画筛选's results in order in each language. `SettingsPagesTest`
   keeps the rest in step: every route registered; every titled preference of a `Managed` page and each of
   its list's choices worth one indexed; each `Hand` page opened with no data of the user's, every button and
   switch with words on it, tagged control, item of its menu and row a tap does something on said by the page

@@ -162,7 +162,7 @@ def pr110(d):
     check("明天" not in c and box == before, f"滑行出了 {c[:3]}，框里「{before}」→「{box}」")
 
     d.step("在键上划选笔画筛选")
-    glide_on(d, page="password", option="笔画筛选")
+    glide_on(d, page="password", option="笔画/声调筛选")
     d._keys = None
     check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
     d.type("ni")

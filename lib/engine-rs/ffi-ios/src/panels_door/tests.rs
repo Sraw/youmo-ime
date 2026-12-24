@@ -168,13 +168,15 @@ fn the_expanded_page_has_the_bar_under_the_list_and_its_keys() {
         let at = |id: &str| s.keys.iter().find(|k| k.id == id).unwrap().bounds;
         (at("singles").left < 1.0, at("clear").right > 1169.0)
     };
-    let table = scene(r#"{"composing":true,"filterStrokes":true,"filterSingles":true}"#);
+    let table = scene(r#"{"composing":true,"filterKinds":true,"filterStrokes":true,"filterSingles":true}"#);
     assert_eq!(
         ids(&table)[4..],
-        ["singles", "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "clear"].map(String::from)
+        ["singles", "kind", "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "clear"].map(String::from)
     );
-    let stroke = scene(r#"{"composing":true}"#);
-    assert_eq!(ids(&stroke)[4..], ["singles", "clear"].map(String::from));
+    let stroke = scene(r#"{"composing":true,"filterStrokes":true,"filterTones":true}"#);
+    assert_eq!(ids(&stroke)[4..], ["singles", "tone-1", "tone-2", "tone-3", "tone-4", "clear"].map(String::from));
+    let place = |s: &youmo_scene::scene::Scene| s.keys.iter().find(|k| k.id == "tone-1").unwrap().bounds.left;
+    assert_eq!(place(&stroke), place(&tones), "where they are beside 调/笔");
     assert_eq!((ends(&table), ends(&stroke)), ((true, true), (true, true)));
     assert_eq!(ids(&scene("{}")).len(), 4, "predicting: no key to filter by");
     assert_eq!(

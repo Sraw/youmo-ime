@@ -157,7 +157,7 @@ class GridExpandedCandidateWindow :
         val drawn = prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter
         if (!RustExpandedZones.split(filters, EngineState.filter.value.typing, drawn, reader)) return null
         val line = RustExpandedZones.linePx(prefs.keyboard.strokeLift.getValue().name, row.toFloat(), context.resources.displayMetrics.density)
-        return ExpandedCandidateLayout.Zones(line, { filters == RustBar.FILTER_TONES && tonesShown }, ::filterTapped)
+        return ExpandedCandidateLayout.Zones(line, { filters == RustBar.FILTER_TONES || tonesShown }, ::filterTapped)
     }
 
     // the first time the page opens split: its two parts named, once more where touched away at once

@@ -10,6 +10,7 @@ import kotlin.random.Random
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.runtime.KeyedKeyboards
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
 import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
@@ -40,10 +41,13 @@ class RustBarTest {
     @Test
     fun theFilterBarByInputMethodAndItsHeight() {
         assertEquals(
-            listOf(RustBar.FILTER_TONES, RustBar.FILTER_STROKES, RustBar.FILTER_SINGLES, RustBar.FILTER_NONE),
+            listOf(RustBar.FILTER_KINDS, RustBar.FILTER_KINDS, RustBar.FILTER_TONES, RustBar.FILTER_NONE),
             listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH).map(RustBar::filterBar),
         )
         assertEquals(80, RustBar.filterBarHeight(100))
+        // Kotlin's own list, the guide's
+        val ims = InputMethodCatalog.TABLES.keys + KeyedKeyboards.KEYED + listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH, "")
+        assertEquals(ims.filter { RustBar.filterBar(it) == RustBar.FILTER_KINDS }, ims.filter(InputMethodCatalog::filtersByStrokes))
     }
 
     // toolbar.rs' reading_flipped and letter_board.rs' chaizi_key through the door

@@ -259,15 +259,14 @@ fn made<'d>(
         _ => pinyin_family(im, s, parts).map(|p| over_pinyin(im, p, s, parts)),
     };
     let made = made.unwrap_or_else(|| Box::new(Unported { im: im.to_string(), learning: true }));
-    let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
-        let filter = stroke_filter(made, s, parts, true);
+    let made: Box<dyn EngineSession + 'd> = if im::filters_candidates(im) {
+        let filter = stroke_filter(made, s, parts, im == im::STROKE || im::is_table(im));
+        // 笔画's strokes are what it types
+        let filter = if im::filters_by_strokes(im) { filter } else { filter.without_strokes() };
         Box::new(match aux_source(im, s, parts) {
             Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
-    } else if im::filters_candidates(im) {
-        // the bar's filter alone: their keys draw no strokes, and 笔画's strokes are what it types
-        Box::new(stroke_filter(made, s, parts, false).without_key_strokes())
     } else {
         made
     };
@@ -745,14 +744,21 @@ fn stroke_filter<'d>(
     made: Box<dyn EngineSession + 'd>,
     s: &EngineSettings,
     parts: &Parts<'d>,
-    reads_pinyin: bool,
+    // typed by no reading: a candidate's tones are its characters' own
+    by_character: bool,
 ) -> StrokeFilterSession<'d, 'd, Box<dyn EngineSession + 'd>> {
     let assets = &parts.assets;
     let singles = s.stroke_singles.max(0) as usize;
-    let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
+    let tones: Option<&'d dyn ReadingTable> = Some(&assets.pinyin.tones);
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
     let filter =
         StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
+    let filter = if by_character {
+        let a = assets.clone();
+        filter.with_char_tones(Box::new(move |c| a.candidate_readings().tones_of(c)))
+    } else {
+        filter
+    };
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 
@@ -1337,6 +1343,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn why(&mut self, index: i32) -> Option<Why> {
         self.lent(|s| s.why(index))
+    }
+
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.lent(|s| s.typed_reading(index))
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {

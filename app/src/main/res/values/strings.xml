@@ -1176,17 +1176,17 @@
     <string name="im_auto_caps_summary">Shift at the start of a sentence, except in password, URL and email fields</string>
     <string name="key_drawing">Drawing on keys</string>
     <string name="glide_typing">Glide typing</string>
-    <string name="stroke_filter">Stroke filter</string>
-    <string name="stroke_lift">Stroke filter sensitivity</string>
-    <string name="stroke_lift_summary">How far a finger goes before it is a stroke, not a tap of the key, in heights of the key pressed. High: short strokes are read; low: a tap that slides is still a tap. Glide typing does not use it</string>
+    <string name="stroke_filter">Stroke/tone filter</string>
+    <string name="stroke_lift">Filter sensitivity</string>
+    <string name="stroke_lift_summary">How far a finger goes before it is a line drawn (a stroke or a tone), not a tap of the key, in heights of the key pressed. High: short lines are read; low: a tap that slides is still a tap. Glide typing does not use it</string>
     <string name="stroke_lift_high">High (0.32 key height)</string>
     <string name="stroke_lift_medium">Medium (0.48 key height)</string>
     <string name="stroke_lift_low">Low (0.8 key height)</string>
-    <string name="stroke_plain_keys">Strokes only from keys without a swipe-down command</string>
-    <string name="stroke_plain_keys_summary">On: keys with a swipe-down, swipe-left or swipe-right command (a, c, x, v, z, y and the like) draw no strokes and keep their command; strokes start on the other keys</string>
-    <string name="stroke_plain_keys_note">This key can no longer start a stroke</string>
+    <string name="stroke_plain_keys">Draw only from keys without a swipe-down command</string>
+    <string name="stroke_plain_keys_summary">On: keys with a swipe-down, swipe-left or swipe-right command (a, c, x, v, z, y and the like) draw no strokes or tones and keep their command; lines start on the other keys</string>
+    <string name="stroke_plain_keys_note">A line can no longer start on this key</string>
     <string name="stroke_singles">Single characters on the first page</string>
-    <string name="stroke_singles_summary">After a stroke or an auxiliary code, this many single characters come right after the first candidate</string>
+    <string name="stroke_singles_summary">After a stroke, a tone or an auxiliary code, this many single characters come right after the first candidate</string>
     <string name="stroke_mode">Stroke filter mode</string>
     <string name="stroke_mode_summary">Which character the strokes are of. One per character, 丿丶: the first starts with 丿, the second with 丶</string>
     <string name="tone_mode">Tone filter mode</string>
@@ -1697,7 +1697,7 @@
     <string name="swipe_up">Swipe up</string>
     <string name="swipe_down">Swipe down</string>
     <string name="swipe_guard_typing">No editing swipes while typing</string>
-    <string name="swipe_guard_typing_summary">While pinyin is typed, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
+    <string name="swipe_guard_typing_summary">While something is composed, the letter keys\' and the nine keys\' digits\' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke/tone filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press\'s first work as before</string>
     <string name="swipe_up_position">Swipe up mark position</string>
     <string name="swipe_down_position">Swipe down mark position</string>
     <string name="swipe_left">Swipe left</string>
@@ -2306,8 +2306,8 @@
     <string name="intro_version_new">New in %1$s</string>
     <string name="version_intros">Version intros</string>
     <string name="version_intros_summary">What each version brought</string>
-    <string name="intro_stroke_filter_title">Stroke filter</string>
-    <string name="intro_stroke_filter_body">Draw a stroke on the keys while typing pinyin: only the characters it starts are left. Off by default: turn it on in Settings → Shared typing → Drawing on keys, or set a key\'s swipe to a stroke.</string>
+    <string name="intro_stroke_filter_title">Stroke/tone filter</string>
+    <string name="intro_stroke_filter_body">Draw a stroke on the keys while typing: only the characters it starts are left. Switched to tones, the line filters by tone. Works in pinyin, Wubi and the rest. Off by default: turn it on in Settings → Shared typing → Drawing on keys, or set a key\'s swipe to a stroke or a tone.</string>
     <string name="intro_stroke_filter_alt">shi typed and a horizontal stroke drawn on the keys: only characters starting with it are left</string>
     <string name="intro_chaizi_title">Characters by their parts</string>
     <string name="intro_chaizi_body">A character you cannot read is typed by its parts: u, then each part\'s pinyin. uniuniuniu gives 犇.</string>
@@ -2360,6 +2360,6 @@
     <string name="expanded_zones_hint_again_summary">The two parts of the expanded candidates, named the next time it opens split</string>
     <string name="expanded_zones_hint_again_done">Shown the next time the candidate page opens split</string>
     <string name="intro_expanded_zones_title">Draw on the expanded candidates</string>
-    <string name="intro_expanded_zones_body">Expanded while typing, with 笔画筛选 drawn on the keys: a line on the left part of the page filters by stroke or tone, the right part scrolls. Taps still pick.</string>
+    <string name="intro_expanded_zones_body">Expanded while typing, with the stroke/tone filter drawn on the keys: a line on the left part of the page filters by stroke or tone, the right part scrolls. Taps still pick.</string>
     <string name="intro_expanded_zones_alt">The expanded candidates of hao: a 丿 drawn on the left, a dashed line at seven tenths of the width, the right part saying swipe to scroll</string>
 </resources>

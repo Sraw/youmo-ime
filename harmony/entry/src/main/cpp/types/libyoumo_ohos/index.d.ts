@@ -269,7 +269,7 @@ export interface TouchLive {
   right?: boolean;
   /** 按键绘制 is 滑行输入, whatever this keyboard reads: no left nor right swipe. */
   glideSetting?: boolean;
-  /** 笔画筛选灵敏度 as stored (High, Medium, Low) where strokes may be drawn in this field and input method; typed() tells when. */
+  /** 筛选灵敏度 as stored (High, Medium, Low) where strokes may be drawn in this field and input method; typed() tells when. */
   strokeLift?: string;
   /** 筛选方式 is tones and the input method has them; none: strokes. */
   tones?: boolean;
@@ -3157,7 +3157,7 @@ export function expandedSplit(bars: number, typing: boolean, strokesDrawn: boole
 /** Whether x of a page width wide (px) is in the part a line is drawn on. */
 export function expandedDraws(x: number, width: number): boolean;
 
-/** px a finger goes on the left before it draws: 笔画筛选灵敏度 lift (its name), a row row px high, density px a vp. */
+/** px a finger goes on the left before it draws: 筛选灵敏度 lift (its name), a row row px high, density px a vp. */
 export function expandedLine(lift: string, row: number, density: number): number;
 
 /** A line (x and y in turn, px) as the bar's key of its filter names it ('stroke-p', 'tone-4'); null where neither. */

@@ -2914,18 +2914,18 @@ export class Typing {
       Typing.engine.glides();
   }
 
-  /** What 展开候选's bar filters by (filterBar's 0 none, 1 strokes, 2 tones and strokes, 3 lone characters alone). */
+  /** What 展开候选's bar filters by (filterBar's 0 none, 2 strokes or tones, 3 tones alone). */
   static filterBar(): number {
     return filterBar(Typing.engineIm);
   }
 
-  /** A word typed that strokes narrow (pinyin's, not English's): else a stroke command is nothing. */
+  /** A word typed that strokes narrow (not English's): else a stroke command is nothing. */
   static filtersByStrokes(): boolean {
     return Typing.composing() && (Typing.engine?.filtersByStrokes() ?? false);
   }
 
   /**
-   * 笔画筛选灵敏度 as stored where strokes may be drawn in this field and input method (StrokeDraws.keys);
+   * 筛选灵敏度 as stored where strokes may be drawn in this field and input method (StrokeDraws.keys);
    * whether something is typed is the touches' TypingClock's. Undefined where none is drawn.
    */
   static strokeLift(): string | undefined {
@@ -2933,6 +2933,11 @@ export class Typing {
     const on = s.drawing === DRAWS_STROKES && !Typing.passwordField &&
       (Typing.engine?.filtersByStrokes() ?? false);
     return on ? s.strokeLift : undefined;
+  }
+
+  /** The same for a line on 展开候选's page, drawn in 笔画 too, whose keys take none. */
+  static zoneLift(): string | undefined {
+    return Typing.settings.drawing === DRAWS_STROKES ? Typing.settings.strokeLift : undefined;
   }
 
   static glide(path: number[], centres: number[], shift: string): void {

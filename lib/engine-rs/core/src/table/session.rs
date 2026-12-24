@@ -14,7 +14,7 @@ use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
 use crate::learn::{Code, Commit, Habits, Off, Row, Word};
 use crate::phrase::{EmojiCandidates, Now, PhraseBook};
-use crate::pinyin::Touch;
+use crate::pinyin::{Touch, syllables};
 use crate::reading::WordReading;
 use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
@@ -1325,6 +1325,24 @@ impl<'d> TableSession<'d> {
     }
 }
 
+// [code]'s ways to be [count] syllables, into [ways]
+fn parted(code: &str, count: usize, so_far: &mut Vec<i32>, ways: &mut Vec<Vec<i32>>) {
+    if count == 0 || code.is_empty() {
+        if count == 0 && code.is_empty() {
+            ways.push(so_far.clone());
+        }
+        return;
+    }
+    for end in (1..=code.len().min(6)).filter(|&e| code.is_char_boundary(e)) {
+        let syllable = syllables().id(&code[..end]);
+        if syllable >= 0 {
+            so_far.push(syllable);
+            parted(&code[end..], count - 1, so_far, ways);
+            so_far.pop();
+        }
+    }
+}
+
 impl Session for TableSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         let verified = self.journal.journal.verified();
@@ -1439,6 +1457,19 @@ impl Session for TableSession<'_> {
         let remembered = self.saved.is_saved(&self.input, &item.text);
         let demoted = self.is_demoted(&item);
         habit_order::why(&*self.habits(), &here, &item.text, self.ranked.get(&item.text), remembered, demoted)
+    }
+
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        if self.looking_up() {
+            return self.look().typed_reading(index);
+        }
+        let item = self.at(index).filter(|i| i.pinyin)?;
+        let text = crate::text::lossy(&item.text);
+        let mut ways = Vec::new();
+        parted(&crate::text::lossy(&item.code), text.chars().count(), &mut Vec::new(), &mut ways);
+        // a code that parts in two ways does not say how it reads
+        let one = ways.len() == 1;
+        ways.pop().filter(|_| one).map(|syllables| vec![WordReading { text, word: -1, syllables }])
     }
 
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {

@@ -101,7 +101,7 @@ def text_field(d):
 
 def stroke_filter(d, dark):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     text_field(d)
     d.type("shi", after=0.6)
     k = d.keys(refresh=True)

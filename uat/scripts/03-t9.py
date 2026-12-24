@@ -228,7 +228,7 @@ def t968(d):
 @case("T9-69", base="B0-九键", mutates=True)
 def t969(d):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     dp = d.dpx()
@@ -299,7 +299,7 @@ def fast_touch(d, steps):
 @case("T9-101", base="B0-九键", mutates=True)
 def t9101(d):
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     t9(d, "426")

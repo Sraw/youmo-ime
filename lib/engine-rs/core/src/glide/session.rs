@@ -425,6 +425,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         if self.other(index).is_some() { None } else { self.session.why(self.inner(index)) }
     }
 
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        if self.other(index).is_some() { None } else { self.session.typed_reading(self.inner(index)) }
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         if self.other(index).is_some() { None } else { self.session.reading_of(self.inner(index)) }
     }

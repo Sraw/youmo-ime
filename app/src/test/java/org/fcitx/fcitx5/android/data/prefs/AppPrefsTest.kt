@@ -247,7 +247,7 @@ class AppPrefsTest {
                     { it.keyboard.keyDrawing.getValue() }, KeyDrawing.Off,
                 ),
                 Row(
-                    "笔画筛选灵敏度", listOf("High", "Medium", "Low"), StrokeLift.entries, "stroke_lift", AppPrefs.STROKE_LIFT,
+                    "筛选灵敏度", listOf("High", "Medium", "Low"), StrokeLift.entries, "stroke_lift", AppPrefs.STROKE_LIFT,
                     { it.keyboard.strokeLift.setValue(StrokeLift.High) }, "High", "Extreme",
                     { it.keyboard.strokeLift.getValue() }, StrokeLift.Medium,
                 ),

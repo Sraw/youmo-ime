@@ -7,6 +7,12 @@
         <item>五笔画</item>
         <item>横竖撇点折</item>
         <item>按笔画</item>
+        <item>笔画筛选</item>
+        <item>声调筛选</item>
+        <item>声调</item>
+    </string-array>
+    <string-array name="kw_stroke_lift">
+        <item>笔画筛选灵敏度</item>
     </string-array>
     <string-array name="kw_stroke_commands">
         <item>笔画筛选</item>

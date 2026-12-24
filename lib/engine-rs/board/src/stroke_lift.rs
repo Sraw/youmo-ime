@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 笔画筛选灵敏度: how far a stroke goes before it is no tap, in heights of the key it came down on, so a tall nine-key
+//! 筛选灵敏度: how far a stroke goes before it is no tap, in heights of the key it came down on, so a tall nine-key
 //! row's drift toward the next key (25–30dp) stays a tap.
 
 /// The setting's values; their names are stored (`stroke_lift`).

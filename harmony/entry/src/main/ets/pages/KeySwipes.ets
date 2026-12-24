@@ -756,13 +756,13 @@ struct KeySwipesPage {
     // 只从没有下滑命令的键起笔
     if (this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys && this.s.swipeDown &&
       (down.kind === 'text' || down.kind === 'command')) {
-      this.downNote = this.downNote.length > 0 ? `${this.downNote}\n这个键以后不能起笔画` : '这个键以后不能起笔画';
+      this.downNote = this.downNote.length > 0 ? `${this.downNote}\n这个键以后不能起笔` : '这个键以后不能起笔';
     }
     // left and right on count too: a sideways stroke is theirs
     const plain = this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys;
     const commands = (w: WayEdit): boolean => plain && (w.kind === 'text' || w.kind === 'command');
-    this.leftNote = this.sides().includes('left') && commands(this.left) ? '这个键以后不能起笔画' : '';
-    this.rightNote = this.sides().includes('right') && commands(this.right) ? '这个键以后不能起笔画' : '';
+    this.leftNote = this.sides().includes('left') && commands(this.left) ? '这个键以后不能起笔' : '';
+    this.rightNote = this.sides().includes('right') && commands(this.right) ? '这个键以后不能起笔' : '';
   }
 
   private saveKey(): void {

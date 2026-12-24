@@ -875,7 +875,7 @@ fn a_stroke_drawn_slower_or_longer_is_read_at_its_lift() {
         b.lift(0, 150.0, 425.0);
         assert_eq!(b.typed_now(), "8");
     }
-    // short of 笔画筛选灵敏度 a tap whatever its pace, past it one
+    // short of 筛选灵敏度 a tap whatever its pace, past it one
     let mut b = column();
     b.drift(0, 150.0, 85.0, 30.0 * DP, 400);
     b.lift(0, 150.0, 160.0);

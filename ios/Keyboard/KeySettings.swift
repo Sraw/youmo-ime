@@ -17,7 +17,7 @@ struct KeySettings: Equatable {
     var places = ["TopRight", "TopLeft", "Left", "Right"]
     var spaceMoves = true
     var glide = false
-    /// 笔画筛选灵敏度 as stored (High, Medium, Low) while 笔画筛选 is chosen; nil: not on.
+    /// 筛选灵敏度 as stored (High, Medium, Low) while 笔画筛选 is chosen; nil: not on.
     var strokeLift: String?
     /// 只从没有下滑命令的键起笔.
     var plainKeys = false
