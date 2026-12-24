@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { FxSettings, PET_SPOTS } from '../main/ets/common/FxSettings';
 import { appPuts, chosen, KEYBOARDS_GEN, KEYBOARDS_SEEN, pickPuts, pickRemoves, withPicks } from '../main/ets/common/KeyboardPicks';
-import { ENGLISH_KEYBOARD, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../main/ets/common/Layouts';
+import { ENGLISH_KEYBOARD, PINYIN_KEYBOARD, PINYIN_LAYOUT, TABLE_LAYOUT } from '../main/ets/common/Layouts';
 import { spotKeys, styleKey } from '../main/ets/common/StyleSettings';
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
@@ -28,6 +28,17 @@ function appWrites(app: File, ime: File, puts: Put[]): void {
 
 export default function keyboardPicksTest() {
   describe('KeyboardPicks', () => {
+    it('the码表sLayoutPickedOnTheKeyboardGoesIntoABackupAndARestoresIsTheKeyboards', 0, () => {
+      const app = new File();
+      const ime = new File();
+      keyboardPicks(app, ime, [[TABLE_LAYOUT, 'mine']]);
+      const all = new Map<string, preferences.ValueType>(app.values);
+      withPicks(all, ime.get);
+      expect(all.get(TABLE_LAYOUT)).assertEqual('mine');
+      appWrites(app, ime, [[TABLE_LAYOUT, 'androids']]);
+      expect(chosen(app.get, ime.get)(TABLE_LAYOUT, '')).assertEqual('androids');
+    });
+
     it('the_spot_the_pet_was_dragged_to_goes_into_a_backup_and_the_settings_read_it', 0, () => {
       const app = new File();
       const ime = new File();

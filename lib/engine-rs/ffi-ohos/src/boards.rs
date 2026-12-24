@@ -26,14 +26,9 @@ pub fn name(keyboard: ImKeyboard) -> String {
     KEYBOARDS.iter().find(|(_, k)| *k == keyboard).map_or("Full", |(n, _)| n).into()
 }
 
-/// The input method of a layout's slot.
-pub fn im_of(slot: &str) -> &'static str {
-    match slot {
-        "shuangpin" => im::SHUANGPIN,
-        "english" => im::ENGLISH,
-        _ => im::PINYIN,
-    }
-}
+/// Each slot a layout is chosen for as Layouts.ets names it, and as im_keyboards does.
+pub const SLOTS: [(&str, &str); 4] =
+    [("pinyin", im::PINYIN), ("shuangpin", im::SHUANGPIN), ("english", im::ENGLISH), ("table", im_keyboards::TABLE)];
 
 /// The boards' name of a 双拼 scheme as the app's settings call it.
 pub fn scheme_in_app(scheme: &str) -> &str {

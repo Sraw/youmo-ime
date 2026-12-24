@@ -655,6 +655,14 @@
 - **预期**：点回去时第一个是「晚上」（「日王」同样）；屏蔽后「晚上」当场从候选里消失，第一个是别的词；删除后「日王」当场不再排第一。移开再点回来，「晚上」仍不出现，「日王」仍不排第一；又选过一次的，点回来它又是第一个。
 - **JVM**：Rust `a_piece_gone_back_to_and_blocked_or_deleted_leads_its_list_no_more`、`a_text_blocked_leads_the_list_of_no_piece_that_has_it`（同一个词选了两次）、`a_character_blocked_or_forgotten_leads_still_where_other_strokes_picked_it`（单字只管屏蔽、删除时的那几笔，用别的笔画选的照旧）。
 
+### TBL-135 [P1] 五笔等码表用导入的字母布局打字
+- **前提**：B0-五笔，再添加「仓颉」。空框。
+- **操作**：看五笔的 **⋯** 里有没有 **键盘**。**外观 → 布局** 导入 `uat/fixtures/layouts/uat-qwerty-1.0.layout`，「现在就用在」只勾 **五笔等码表**、确定。回到输入框用五笔打 `wqvb`，点「你好」；切到仓颉、英文各看一眼；切回五笔，打开 **⋯ → 键盘**，点「全键盘」，再打开、点回「UAT 26 键」。在五笔的设置里看 **键盘**（鸿蒙是 **输入法** 页的 **码表键盘**）。最后删掉这个布局。
+- **预期**：没有给码表打开的布局时 **⋯** 里没有 **键盘**，设置里也没有那一行。勾了以后卡片写「用在：五笔等码表」，五笔的键盘换成导入的（a 打出「哈哈」），`wqvb` 出「你好」；仓颉用同一块，键上是仓颉的字根；英文、拼音还是原来的。选「全键盘」当场换回，选回来又是导入的；设置里写的是同一个。删掉后换回全键盘，照常打字。
+- **JVM**：`KeyboardPickerUatTest`、Rust `a_layout_is_drawn_in_every_slot_it_is_offered_for`（每个能选的地方，选了就画）；设备上手工。
+- **iOS**：BarUatHarnessTests.testATablesKeyboardsAreTheUsersLayouts、Rust `a_layout_is_drawn_in_every_slot_the_page_offers`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness/theCodeTablesTypeOnALayoutImportedAndChosenForThem。
+
 ### TBL-141 [P1] 码表里在键上画笔画、声调筛候选，不会自己上屏
 - **前提**：B0-五笔；**通用输入** 的 **在键上划** 选 **笔画/声调筛选**，筛选方式是笔画（默认）。
 - **操作**：打 w q，从 y 往左下划一个多键高（撇）；按 ⌫；两指在字母键上左滑换成声调，再从 g 往右上划（ˊ）；按空格。打 k，马上在 h 上往下划（换回笔画后再做一次）。仓颉、自然码、二笔、五笔拼音各打一个字母，划一撇。五笔把 **打满码只有一个字时直接上屏** 开着、关着各做一次：打 a a a a（有重码），点声调或画笔画到一个都不剩，按空格，再打 n，再按 ⌫。

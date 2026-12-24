@@ -2,13 +2,25 @@
 // written as the settings page writes it (KeyboardPicks) and the keys are drawn anew.
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { readLayout } from 'libyoumo_ohos.so';
-import { keyboardOf, keyboardsOf, slotOf } from '../common/KeyboardChoices';
+import { keyboardOf, KeyboardsOffered, keyboardsOf, slotOf } from '../common/KeyboardChoices';
 import { keyboardPicked, LayoutEntry, layoutsIn } from '../common/Layouts';
 import { Settings } from '../common/Settings';
 import { Typing } from './Typing';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+
+function listed(): LayoutEntry[] {
+  const files = Typing.dataFiles();
+  if (files === undefined) {
+    throw new Error('no data directory');
+  }
+  return layoutsIn(files, readLayout);
+}
+
+function unlisted(e: Error): void {
+  hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', e.message);
+}
 
 @ObservedV2
 export class KeyboardPickerState {
@@ -29,9 +41,9 @@ export class KeyboardPickerState {
     const s = Typing.settingsNow();
     let layouts: LayoutEntry[] = [];
     try {
-      layouts = layoutsIn(files, readLayout);
+      layouts = listed();
     } catch (e) {
-      hilog.warn(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);
+      unlisted(e as Error);
     }
     this.slot = slot;
     this.s = s;
@@ -54,9 +66,20 @@ export class KeyboardPickerState {
 
 export const KEYBOARD_PICKER: KeyboardPickerState = new KeyboardPickerState();
 
+const OFFERED = new KeyboardsOffered();
+
 // the input method has keyboards to choose from here
 export function keyboardsOffered(im: string, plain: boolean): boolean {
-  return slotOf(im) !== undefined && !plain;
+  const slot = slotOf(im);
+  if (slot === undefined || plain) {
+    return false;
+  }
+  try {
+    return OFFERED.of(Typing.settingsNow(), slot, listed);
+  } catch (e) {
+    unlisted(e as Error);
+    return false;
+  }
 }
 
 @ComponentV2

@@ -1,8 +1,8 @@
 //! 布局's page as a platform without the 14 and 18 keys, nor nine keys but pinyin's, has it.
 
 use std::time::{Duration, Instant};
-use youmo_board::im_keyboards::ImKeyboard;
-use youmo_board::layout_page::{Ask, Entry, Here, Opened, Page, Puts, Settings, export_name};
+use youmo_board::im_keyboards::{self, ImKeyboard};
+use youmo_board::layout_page::{self, Ask, Entry, Here, Opened, Page, Puts, Settings, export_name};
 use youmo_board::panel_layouts::Panel;
 use youmo_engine::runtime::im;
 
@@ -407,4 +407,29 @@ fn the_full_keyboard_picked_over_a_layout_whose_file_is_gone_is_stored() {
     assert_eq!(choices[1].1, "azerty（读不出，暂用 全键盘）");
     let puts = p.choose(im::ENGLISH, "Full");
     assert!(puts.iter().any(|(k, v)| *k == "english_keyboard" && v == "Full"), "{puts:?}");
+}
+
+// every platform's 用在… is usable_by's slots, and its keyboard draws what shown says
+// @Uat("TBL-135")
+#[test]
+fn a_layout_is_drawn_in_every_slot_it_is_offered_for() {
+    const ALL: Here = Here { keyboard: "这个键盘", has: |_, _| true, acts: |_, _| true, lacks: &[] };
+    for (id, text) in [("azerty", example("azerty")), ("k17", example("k17"))] {
+        let page = |set: &Settings| Page::new(vec![entry(id, &text)], set.clone(), "XIAOHE", "0.8.1", &ALL);
+        let choice = entry(id, &text).choice.unwrap();
+        let Ask::Many { slots, .. } = page(&Settings::new()).ask(id, true) else { panic!("{id} not asked") };
+        let slots: Vec<&str> = slots.iter().map(|s| s.0).collect();
+        assert_eq!(slots, im_keyboards::usable_by(&choice, "XIAOHE"), "{id}");
+        for slot in slots {
+            let mut set = Settings::new();
+            let puts = page(&set).ticked(id, &[slot], &[slot], true);
+            put(&mut set, puts);
+            let chosen = layout_page::chosen(&set, |_| Some(choice.clone()));
+            let ims = if slot == im_keyboards::TABLE { im::TABLES.to_vec() } else { vec![slot] };
+            for im in ims {
+                let shown = im_keyboards::shown(im, &chosen, "XIAOHE", false);
+                assert_eq!(shown.custom.map(|c| c.id.as_str()), Some(id), "{id} for {im}");
+            }
+        }
+    }
 }

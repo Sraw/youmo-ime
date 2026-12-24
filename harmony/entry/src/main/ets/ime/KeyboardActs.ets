@@ -15,7 +15,7 @@ import { KEY_MOTION } from './KeyPressMotion';
 import { bubbles, keyMenu } from './KeyPopups';
 import { Picture } from './scene/ScenePainter';
 import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene } from './scene/SceneBytes';
-import { ENGLISH, isTable, nameOf, PINYIN, SHUANGPIN } from '../common/InputMethods';
+import { ENGLISH, isTable, nameOf, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, extraKey, keypadBy, Marks, listShown, returnFace, semicolonKey,
   separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
@@ -24,6 +24,7 @@ import {
 import { TouchGuide } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { commandName } from '../common/KeySwipes';
+import { slotOf } from '../common/KeyboardChoices';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER } from './KeyboardPicker';
 import { isPanel, panelBoard, withPanel } from './EmojiData';
@@ -399,8 +400,7 @@ export class KeyboardActs {
   // the user's layout drawn for the board shown
   userLayout(): LayoutEntry | undefined {
     const board = this.shownBoard();
-    const slot = this.english() || this.shown.plain ? 'english' : this.shown.im === SHUANGPIN ? 'shuangpin' :
-      this.shown.im === PINYIN ? 'pinyin' : '';
+    const slot = this.shown.plain ? 'english' : slotOf(this.shown.im) ?? '';
     const own = Typing.layouts.drawn(board, slot);
     if (own === undefined || this.refused.has(own)) {
       return undefined;
