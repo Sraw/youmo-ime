@@ -166,7 +166,8 @@ fn what_cannot_be_typed_or_read_is_said() {
     assert_eq!(read(&vec![b'#'; MOST_BYTES + 1]), Err(SchemeError::TooLarge));
     assert_eq!(read(&vec![b'\n'; MOST_LINES + 1]), Err(SchemeError::TooLarge));
     let all_on_one: String = finals_in_order().iter().filter(|f| **f != "er").map(|f| format!("{f}=k\n")).collect();
-    assert!(said(&format!("{xiaohe}{all_on_one}")).ends_with("多半是写错了"));
+    let e = said(&format!("{xiaohe}{all_on_one}"));
+    assert!(e.ends_with(" 等），多半是写错了") && e.matches('、').count() == 2, "{e}");
 }
 
 #[test]

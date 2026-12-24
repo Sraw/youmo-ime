@@ -240,12 +240,14 @@ impl fmt::Display for SchemeError {
                 write!(f, "{part} 没有写在哪个键，{} {all}打不出", some.join("、"))
             }
             SchemeError::Crowded(code, of) => {
+                let some: Vec<&str> = of.iter().take(3).map(String::as_str).collect();
+                let more = if of.len() > some.len() { " 等" } else { "" };
                 write!(
                     f,
-                    "{} 这两个键对应 {} 个音（{}），多半是写错了",
+                    "{} 这两个键对应 {} 个音（{}{more}），多半是写错了",
                     code.to_ascii_uppercase(),
                     of.len(),
-                    of.join("、")
+                    some.join("、")
                 )
             }
         }

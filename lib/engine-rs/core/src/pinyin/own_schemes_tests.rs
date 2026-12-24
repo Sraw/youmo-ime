@@ -68,6 +68,20 @@ fn renamed_or_edited_it_keeps_its_id() {
     assert!(matches!(own.keep(&read(&text), "", Place::Over("own-00000000")), Err(KeepError::Gone)));
 }
 
+#[test]
+fn a_scheme_edited_is_a_new_file_put_in_the_old_ones_place() {
+    let d = Dir::new("whole");
+    let own = d.own();
+    let id = own.keep(&read(&xiaohe()), "", Place::New).unwrap();
+    let before = own.text(&id).unwrap();
+    let mut old = std::fs::File::open(own.file(&id).path()).unwrap();
+    own.keep(&read(&edited(&before)), "", Place::Over(&id)).unwrap();
+    let mut still = String::new();
+    std::io::Read::read_to_string(&mut old, &mut still).unwrap();
+    assert_eq!(still, before, "written over in place: cut short there, it is lost");
+    assert_ne!(own.text(&id).unwrap(), before);
+}
+
 // @Uat("SP-120")
 #[test]
 fn deleted_and_imported_again_it_is_the_same_scheme_edited_or_not() {
