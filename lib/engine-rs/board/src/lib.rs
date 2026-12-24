@@ -140,5 +140,6 @@ pub mod toolbar;
 pub mod two_finger;
 pub mod typing;
 pub mod view_rebuild;
+pub mod voice_ask;
 pub mod watched;
 pub mod written;

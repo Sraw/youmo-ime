@@ -93,6 +93,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustLineRush
 import org.fcitx.fcitx5.android.engine.rs.RustResizeKept
 import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
 import org.fcitx.fcitx5.android.engine.rs.RustTakenKey
+import org.fcitx.fcitx5.android.engine.rs.RustVoiceAsk
 import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
 import org.fcitx.fcitx5.android.host.InputMethodEntries
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
@@ -127,7 +128,6 @@ import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.keyboard.keyboardCompact
 import org.fcitx.fcitx5.android.input.learning.UndoChip
 import org.fcitx.fcitx5.android.input.shortcut.ClearedText
-import org.fcitx.fcitx5.android.input.voice.VoiceAsk
 import org.fcitx.fcitx5.android.input.voice.VoiceAsking
 import org.fcitx.fcitx5.android.input.voice.VoiceCommit
 import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
@@ -1349,7 +1349,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         leftUnwritten(posted.rest(text, inField = false) ?: return, posted.sensitive)
     }
 
-    private val voiceAsk = VoiceAsk()
+    private val voiceAsk = RustVoiceAsk()
 
     private val voiceAsking = VoiceAsking(this, voiceAsk, editingSession, sensitive = { fieldPolicy.sensitive }, started = { startedWith != null })
 

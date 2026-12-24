@@ -2550,7 +2550,7 @@ the tap's presses, what is typed as it is said) are in `youmo-voice` (`lib/engin
 
 ### Voice: asked, then remembered
 
-`input/voice/VoiceAsk` (main thread) gathers a talk's text as `commitVoice` and the CommitAction voice
+`RustVoiceAsk` (main thread; the rule is the board crate's `voice_ask`, shared with HarmonyOS) gathers a talk's text as `commitVoice` and the CommitAction voice
 posts (`voice = true`, `commitOverEngine`) put it in, and hands it over once the talk is over
 (`VoiceSession` → `voiceTalkBegan`/`voiceTalkEnded`) and the last of it in: `HostApi.voiceSaid` with the
 text before the cursor read then (review R6) and `hinted` (`voiceAskHintShown`: the engine stops looking
@@ -2558,7 +2558,7 @@ for the hint, review S7), where it asks: the switch on (`AppPrefs.internal.voice
 and the field not sensitive (`fieldPolicy.sensitive`: a password, no personalized learning); elsewhere
 `voiceEditsEnd` alone, voice's text never handed over (review S6). A talk beginning leaves the window of
 the last as it is, so one that puts nothing in (not heard, no permission, a failure) stops nothing; what
-is typed while one lasts is not reported and ends the window (`VoiceAsk.Put.END` → `voiceEditsEnd`), the
+is typed while one lasts is not reported and ends the window (`Put.END` → `voiceEditsEnd`), the
 talk's own text handed over once it is over (VO-47). The service's side of it is `input/voice/VoiceAsking`. What else goes in (`commitText`,
 `commitTyped`, `putAround`) is reported (`voicePutIn`) while a window is open, the main thread asked only
 where the window shut or an ask came (review N15); an ask is confirmed against the field read again (`voiceConfirm`, review M6) and said as a notice
