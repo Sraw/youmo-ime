@@ -5,7 +5,7 @@ import { fileIo, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { customPhrases, formatPhrases, pickedText } from 'libyoumo_ohos.so';
 import {
-  Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
+  Imported, importSaid, keyTyped, ListSaves, PHRASES, phraseAt, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited,
   phrasesImported, phraseSwitched
 } from '../common/Phrases';
 import { PickButtons, pickedSaid, PickLine, toggled, UndoLine } from '../common/ListParts';
@@ -59,6 +59,13 @@ struct CustomPhrasesPage {
     this.load(this.store);
   }
 
+  // a backup restored over the page wrote other lists
+  onPageShow(): void {
+    if (this.store !== undefined) {
+      this.load(this.store);
+    }
+  }
+
   aboutToDisappear(): void {
     this.offer.drop();
   }
@@ -69,7 +76,9 @@ struct CustomPhrasesPage {
     this.picked = new Set();
     this.readable = s.phrasesOk;
     this.gone = s.phrasesGone;
+    const open: PhraseItem | undefined = this.list[this.at];
     this.list = customPhrases(s.phrases);
+    this.at = phraseAt(this.list, open);
   }
 
   private askRestart(): void {
@@ -151,6 +160,9 @@ struct CustomPhrasesPage {
   private removeAt(places: Set<number>): void {
     const left = this.list.filter((_: PhraseItem, i: number) => !places.has(i));
     this.picked = new Set();
+    if (left.length === this.list.length) {
+      return;
+    }
     this.undo.change(left, goneSaid(this.list.length - left.length));
   }
 

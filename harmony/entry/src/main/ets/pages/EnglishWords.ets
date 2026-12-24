@@ -26,6 +26,8 @@ struct EnglishWordsPage {
   @Local word: string = '';
   // the texts of the words picked
   @Local picked: Set<string> = new Set();
+  // the 撤销 last offered again
+  private offered: number = 0;
   // what is said of the last removal while it is offered back
   @Local gone: string = '';
   private offer: UndoOffer = new UndoOffer((said: string) => {
@@ -52,15 +54,14 @@ struct EnglishWordsPage {
     if (this.store === undefined) {
       return;
     }
-    const ops = this.s.wordOps;
-    const done = this.s.wordsDone;
     this.s = this.store.read();
     const there = new Set(this.words().map((w: EnglishRow) => w.text));
     this.picked = new Set(Array.from(this.picked).filter((t: string) => there.has(t)));
     // a 撤销 the disk refused stays offered, with why
     const undo = undoRefused(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults);
     const of = undo?.of;
-    if ((ops !== this.s.wordOps || done !== this.s.wordsDone) && undo !== undefined && of !== undefined && undo.kind === ENGLISH) {
+    if (undo !== undefined && of !== undefined && undo.kind === ENGLISH && undo.id !== this.offered) {
+      this.offered = undo.id;
       this.offer.show(resultSaid('undo_failed'), () => this.takeBack(of, undo.english ?? []), true);
     }
   }

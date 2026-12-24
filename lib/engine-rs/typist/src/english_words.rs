@@ -80,6 +80,8 @@ mod tests {
         t.forget_english_words(&["zork".to_string(), "youmo".to_string()]).unwrap();
         assert!(texts(&t).is_empty(), "{:?}", texts(&t));
     }
+
+    // @Uat("WD-132")
     #[test]
     fn english_words_forgotten_are_put_back_by_an_engine_opened_since_with_what_was_added_meanwhile() {
         let p = pack("english-undo");

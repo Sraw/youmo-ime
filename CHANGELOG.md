@@ -63,6 +63,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
 - **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
+- 导入「带 BOM 的 UTF-8」文本（旧版 Windows 记事本存的）时，自定义短语的第一条会丢，也不提示；现在读得到。安卓、鸿蒙、iPhone 都有这个问题。
+- 鸿蒙：开着自定义短语、常用词或语音写法时，从文件管理器打开备份并恢复，回来再改一条，会把恢复出来的列表盖掉；现在回到这一页会重新读。
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
 - **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
 - 安卓上按住 **分词** 时，另一个手指点空格把词上屏了，松手不再多打一个「‘’」。
@@ -120,6 +122,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
 - **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
+- Importing custom phrases from a UTF-8 file with a byte order mark (an older Windows Notepad's) lost the first phrase without a word. On Android, HarmonyOS and iPhone.
+- HarmonyOS: with custom phrases, common words or spoken forms open, restoring a backup opened from the file manager and then changing an entry wrote the old list over the restored one. The page reads its list again when you are back on it.
 - **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
 - **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
 - The arrows of the toolbar and the editing panel no longer jump to another field from the start or the end of the one typed in (Android only).

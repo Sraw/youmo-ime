@@ -2501,8 +2501,9 @@ a clear it says it cannot. A 撤销 the disk refuses stays offered, with why. An
 off once that is kept (`Engines::edit_word`). The iPhone app does all this on the shared store. On
 HarmonyOS the store is the keyboard's: the page queues `remove`, `edit` and `undo` (`common/Words.ets`), shows them as if done,
 and the keyboard does them at its next field, keeping the last removal's text in the lists it writes, for a 撤销 tapped within the hour whenever it comes to it; a removal and its undo
-both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but its undo is the log's
-records alone: after a fold it is `Gone`.
+both still queued cancel out. 英文词库 goes the same way (`forget_english`, `Engines::forget_english_kept`), but English leaves
+no mark of a word forgotten: after a fold the rows go back for the words the snapshot has not (`remember_english`), and a clear since is
+known by `clearedAt` alone.
 
 The other lists on HarmonyOS (自定义短语, 常用词, 语音写法) are files the app alone writes, each saved whole. `common/ListUndo.ets` offers a
 deletion or an import back: `turnedBack` reads the file anew and turns back only what that change did, so an edit made since stays.

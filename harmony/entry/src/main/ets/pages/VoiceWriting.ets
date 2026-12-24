@@ -66,6 +66,13 @@ struct VoiceWritingPage {
     store.migrate().then(() => this.load(store)).catch((e: Error) => this.failed('没能读出', e));
   }
 
+  // a backup restored over the page wrote other lists
+  onPageShow(): void {
+    if (this.store !== undefined) {
+      this.load(this.store);
+    }
+  }
+
   aboutToDisappear(): void {
     this.offer.drop();
   }
@@ -167,6 +174,9 @@ struct VoiceWritingPage {
   private removeAll(said: Set<string>): void {
     const left = this.list.filter((r: VoiceRule) => !said.has(r.said));
     this.picked = new Set();
+    if (left.length === this.list.length) {
+      return;
+    }
     this.undo.change(writingRows(left, this.kept), goneSaid(this.list.length - left.length));
   }
 

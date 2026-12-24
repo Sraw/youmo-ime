@@ -11,8 +11,8 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.exportAsDictionary
 import org.fcitx.fcitx5.android.engine.rs.ffi.importedText
 import org.fcitx.fcitx5.android.engine.rs.ffi.isOwnExport
 import org.fcitx.fcitx5.android.engine.rs.ffi.isUserExport
-import org.fcitx.fcitx5.android.engine.rs.ffi.scelLines
 import org.fcitx.fcitx5.android.engine.rs.ffi.pickedText
+import org.fcitx.fcitx5.android.engine.rs.ffi.scelLines
 import org.fcitx.fcitx5.android.engine.rs.ffi.typedWordPinyin
 import org.fcitx.fcitx5.android.engine.rs.wellFormed
 import java.io.File

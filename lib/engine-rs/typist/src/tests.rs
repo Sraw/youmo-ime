@@ -1693,6 +1693,10 @@ fn common_words_are_listed_checked_imported_and_typed() {
     assert_eq!((made.added, made.updated, made.full.len()), (1, 1, 0));
     assert_eq!(made.skipped, [(3, "x 尼".to_string(), "NO_PINYIN")]);
     assert_eq!(made.list.iter().map(|w| w.pinyin.as_str()).collect::<Vec<_>>(), ["ni'ni", "wo'men"]);
+    assert_eq!(
+        t.import_common_words(&[], b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").err().unwrap(),
+        youmo_engine::user::word_lists::NOT_TEXT
+    );
     // a word list picked by mistake: the first reasons alone, a line's start, and no more than so many lines
     let wrong = |lines: usize, end: &str| {
         t.import_common_words(&[], format!("x{}{end}", "y".repeat(99)).repeat(lines).as_bytes())

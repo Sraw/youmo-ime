@@ -62,6 +62,13 @@ struct CommonWordsPage {
     this.load(this.store);
   }
 
+  // a backup restored over the page wrote other lists
+  onPageShow(): void {
+    if (this.store !== undefined) {
+      this.load(this.store);
+    }
+  }
+
   aboutToDisappear(): void {
     this.offer.drop();
   }
@@ -174,6 +181,9 @@ struct CommonWordsPage {
   private removeAll(texts: Set<string>): void {
     const left = this.list.filter((w: CommonItem) => !texts.has(w.text));
     this.picked = new Set();
+    if (left.length === this.list.length) {
+      return;
+    }
     this.undo.change(left, goneSaid(this.list.length - left.length));
   }
 

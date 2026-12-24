@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  escapeValue, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported
+  escapeValue, importSaid, keyTyped, ListSaves, phraseSwitched, MAX_PHRASES, phraseAt, PHRASES, phraseEntry, phraseError, phraseOrder, PhraseItem, phrasesEdited, phrasesImported
 } from '../main/ets/common/Phrases';
 import { Getter, Settings } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
@@ -51,6 +51,10 @@ export default function phrasesTest() {
 
     it('editsReplaceAddAndRemoveInPlace', 0, () => {
       const list = [p('a', 1, 'A'), p('b', 1, 'B')];
+      // the list read anew under the form, its phrase moved or gone
+      expect(phraseAt([p('z', 1, 'Z')].concat(list), list[1])).assertEqual(2);
+      expect(phraseAt([list[0]], list[1])).assertEqual(-1);
+      expect(phraseAt(list, undefined)).assertEqual(-1);
       expect(texts(phrasesEdited(list, 0, p('c', 2, 'C')))).assertEqual('c,2=C|b,1=B');
       expect(texts(phrasesEdited(list, -1, p('c', 2, 'C')))).assertEqual('a,1=A|b,1=B|c,2=C');
       expect(texts(list)).assertEqual('a,1=A|b,1=B');
