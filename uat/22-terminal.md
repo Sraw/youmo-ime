@@ -36,9 +36,9 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 
 ### TM-05 [P1] 中文标点默认半角，切换只管终端
 - **前提**：Termux。
-- **操作**：用拼音点 n i h a o 空格，点「，」「。」；点工具栏 ⋯ 的 **中英文标点**，再点「，」；回测试页「普通文本」框点「，」；回 Termux 点「，」。
-- **预期**：先收到「你好,.」（半角）；切过以后终端里是「，」；测试页里一直是「，」（设置没被改）；回终端还是「，」。输入法重启以后终端里又是半角。
-- **JVM**：`cargo test` 的 `a_terminal_types_half_width_marks_its_toggle_its_own_and_not_saved`、`CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上手工照做。
+- **操作**：用拼音点 n i h a o 空格，点「，」「。」；点工具栏 ⋯ 的 **中英文标点**，再点「，」；回测试页「普通文本」框点「，」；回 Termux 点「，」。重新启动输入法（或手机），在两边各点「，」。
+- **预期**：先收到「你好,.」（半角）；切过以后终端里是「，」；测试页里一直是「，」（设置没被改）；回终端还是「，」。重新启动后两边都还是「，」（0.8.1 起）。
+- **JVM**：`cargo test` 的 `a_terminal_types_half_width_marks_until_turned_its_toggle_its_own_and_kept`、`a_terminals_marks_are_read_from_the_marks_file`、`the_last_to_turn_a_toggle_wins_and_the_other_toggle_stays`、app `KotlinHostTest.aTerminalsMarksAndEveryOtherFieldsAreEachAsLastTurnedAfterARestart`、`CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上手工照做。
 
 ### TM-06 [P1] 各输入法在终端里打出的字节
 - **前提**：Termux，另外加了双拼、五笔、笔画。

@@ -630,6 +630,7 @@ class KotlinHost(
         return RsModuleFiles(
             punctuation = PunctuationTable.write(table).decodeToString(),
             punctuationEnabled = punctuation.enabled,
+            punctuationEnabledInTerminal = punctuation.enabledInTerminal,
             halfWidthAfterLatinOrNumber = punctuation.halfWidthAfterLatinOrNumber,
             typePairedTogether = punctuation.typePairedTogether,
             chttransEnabled = ModuleConfigs.chttrans(confTexts[ModuleConfigs.CHTTRANS]).toList(),

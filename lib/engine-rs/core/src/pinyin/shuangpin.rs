@@ -171,6 +171,19 @@ impl ShuangpinScheme {
         self.codes(init, fin).into_iter().next().or(spelt)
     }
 
+    /// [`Segmenter::first_key_letters`]: with no initial the vowel where the key types it, else none: a [zero] key
+    /// shows no letter of its own.
+    pub(crate) fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        let shown = String::from_utf16(shown).ok().filter(|s| !s.is_empty() && s.is_ascii())?;
+        let (init, fin) = split(&shown)?;
+        if !init.is_empty() {
+            return Some(init.len());
+        }
+        let (key, vowel) = (char::from_u32(u32::from(*keys.first()?))?, &fin[..1]);
+        let leads = self.lead_vowel && !self.zero_keys.contains(key) && self.final_keys(vowel).contains(key);
+        Some(usize::from(leads || vowel.starts_with(key)))
+    }
+
     /// Alone it starts a syllable, never is one whole.
     pub fn types_initial(&self, key: char) -> bool {
         self.initials.values().any(|k| k.contains(key))
@@ -683,6 +696,10 @@ impl Segmenter for ShuangpinSegmenter<'_> {
 
     fn typed_as(&self, syllable: i32) -> Option<String> {
         self.scheme.encode(syllable)
+    }
+
+    fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        self.scheme.first_key_letters(keys, shown)
     }
 
     fn as_typed(&self, text: &[u16]) -> Vec<u16> {

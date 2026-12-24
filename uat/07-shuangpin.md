@@ -728,3 +728,9 @@
 - **预期**：直接到 **我的双拼方案** 的确认框，画着键位；取消后什么都没加；导入后在列表里。点开 `.ini` 时不会列出幽默输入法；`.txt` 会列出（那是词库的类型），里面是双拼方案（第一行 `[方案]`）时在安卓上也到这里。安卓上确认框开着时转屏，框和改过的名字都还在。
 - **JVM**：`OpenedFileTest`（ime-core，按名字和类型认）、`ShuangpinSchemesFragmentTest.aFileOpenedFromAnotherAppIsAskedAboutAgainWithThePageMadeAgain`；设备上留作冒烟。
 - **iOS**：SchemesTests.testOnlyItsOwnFilesAreOpenedFromOutside；设备上手工看一次。
+
+### SP-130 [P1] [共用] 双拼编码行里的光标停在声母和韵母之间
+- **前提**：B0-双拼。
+- **操作**：小鹤打 `uhuh`（shang shang），在空格上一格一格往左滑（或按 ←）到开头，看每一格光标在哪；退到第二个音节中间，按退格，再按 `v`；点编码行里 `sh`、`ang` 的各个字母之间。换自然码、微软、首道、乱序17，18 键、14 键、九键和自己分组的键盘各打几个；零声母的 an、ang、e、er、ou 也打；开着「编码行显示双拼按键」再看一次。
+- **预期**：每一格停在一个键后面：`shang sh|ang`、`shang| shang`、`sh|ang shang`、开头。退格删的是第二个 `u`，按 `v` 后是 `shang zh|ang`。点在声母或韵母的字母中间，光标到近的那一头。第一个键就是元音的（小鹤 `ah`）停在 `a|ng`；第一个键只占位的（微软 `oh`、首道 `ue`）不显示字母，停在音节前面（`ni |ang`），这个音节在最前面时少停一格。`aa` 这类只显示一个字母的中间不停。显示双拼按键时停在两个键之间（`u|h`）。
+- **JVM**：Rust `after_the_first_key_the_cursor_is_after_the_initial_whatever_two_keys_type`、`a_step_stops_after_each_key_where_the_pinyin_has_a_place_of_its_own_for_it`、`a_tap_goes_between_the_keys_or_to_the_nearer_end_of_what_one_key_shows`、`keys_and_backspaces_at_the_cursor_change_the_key_it_is_after`、`every_syllable_of_every_scheme_on_every_keyboard_has_its_first_key_after_its_initial`；设备上不跑。

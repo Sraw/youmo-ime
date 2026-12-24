@@ -135,6 +135,7 @@ impl UserFiles {
         RsModuleFiles {
             punctuation: PUNCTUATION_TABLE.to_string(),
             punctuation_enabled: punctuation.enabled,
+            punctuation_enabled_in_terminal: punctuation.enabled_in_terminal,
             half_width_after_latin_or_number: punctuation.half_width_after_latin_or_number,
             type_paired_together: punctuation.type_paired_together,
             chttrans_enabled: module_configs::chttrans(text(CHTTRANS)),

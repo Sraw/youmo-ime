@@ -160,6 +160,13 @@ impl<'d> Keys<'d> {
         }
     }
 
+    pub(super) fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        match self {
+            Keys::Plain(s) => s.first_key_letters(keys, shown),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.first_key_letters(keys, shown),
+        }
+    }
+
     /// `phraseWays`.
     pub(super) fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
         match self {

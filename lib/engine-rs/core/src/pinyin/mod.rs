@@ -81,6 +81,12 @@ pub trait Segmenter {
         text.to_vec()
     }
 
+    /// How many letters of [shown], a syllable's pinyin typed by the letters [keys], are its first key's; None where keys
+    /// do not stand for an initial and a final (all but 双拼).
+    fn first_key_letters(&self, _keys: &[u16], _shown: &[u16]) -> Option<usize> {
+        None
+    }
+
     /// 简拼 (the settings' switch): false, a key read as an initial alone only at the end, as a syllable still being
     /// typed.
     fn initials_alone(&self) -> bool {
