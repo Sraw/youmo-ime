@@ -14,7 +14,7 @@ import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
 import {
   CUSTOM, ENGLISH_KEYBOARD, ENGLISH_LAYOUT, FULL, LayoutChoice, LayoutFiles, LAYOUTS_DIR, LAYOUTS_GEN, LAYOUTS_OFFERED, NINE_KEYS, NUMBER_LAYOUT,
-  PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, SYMBOLS_LAYOUT
+  PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, SYMBOLS_LAYOUT, TABLE_LAYOUT
 } from './Layouts';
 import { PHRASES } from './Phrases';
 import { RARE_CHARS } from './RareChars';
@@ -377,6 +377,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // 连按两下空格打出 (Android's double_space): Off or the punctuation's name
   doubleSpace: string = 'Off';
   englishLayout: string = '';
+  tableLayout: string = '';
   numberLayout: string = '';
   symbolsLayout: string = '';
   layoutsOffered: string = '';
@@ -577,6 +578,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.autoPairs = app(AUTO_PAIRS, true) !== false;
     s.doubleSpace = text(app, DOUBLE_SPACE) || 'Off';
     s.englishLayout = text(keys, ENGLISH_LAYOUT);
+    s.tableLayout = text(keys, TABLE_LAYOUT);
     s.numberLayout = text(app, NUMBER_LAYOUT);
     s.symbolsLayout = text(app, SYMBOLS_LAYOUT);
     s.layoutsOffered = text(app, LAYOUTS_OFFERED);

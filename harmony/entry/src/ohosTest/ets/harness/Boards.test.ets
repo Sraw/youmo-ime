@@ -11,12 +11,14 @@ import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { AUX_CODE, AUX_MODE, ENABLED_METHODS, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
-import { CUSTOM, LAYOUTS_GEN, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
+import { AUX_CODE, AUX_MODE, CANGJIE, ENABLED_METHODS, ENGLISH, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs, WUBI } from '../../../main/ets/common/InputMethods';
+import { CUSTOM, LAYOUTS_GEN, layoutSettings, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
-import { MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { KEYBOARD_PICKER, keyboardsOffered } from '../../../main/ets/ime/KeyboardPicker';
+import { buffer } from '@kit.ArkTS';
+import { LayoutPage, LayoutPut, LayoutSlot, MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -313,6 +315,53 @@ export default function boardsHarnessTest() {
       const letters = side(h);
       h.close();
       expect(`${lower} ${nine}; ${upper} ${letters}`).assertEqual(`true ${BELOW}; true ${ON_TOP}`);
+    }));
+    // @Uat("TBL-135")
+    it('theCodeTablesTypeOnALayoutImportedAndChosenForThem', 0, async () => harnessCase('BoardsHarness/theCodeTablesTypeOnALayoutImportedAndChosenForThem', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([WUBI, CANGJIE, ENGLISH])]));
+      const home = `${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness`;
+      const q = present(/<key id="q"[\s\S]*?<\/key>/.exec(rawText('qwerty')), 'q')[0];
+      const p = present(/<key id="p"[\s\S]*?<\/key>/.exec(rawText('qwerty')), 'p')[0];
+      // q and p in each other's place, as the 布局 page takes a file
+      const text = rawText('qwerty').split(q).join('@Q@').split(p).join(q).split('@Q@').join(p)
+        .replace(/id="qwerty" name="[^"]*"/, 'id="my-table" name="我的" based-on="qwerty"');
+      const page = (): LayoutPage => new LayoutPage(home, layoutSettings(Typing.settingsNow()), 'Xiaohe');
+      const store = async (puts: LayoutPut[], gen: number): Promise<void> => {
+        for (const w of puts) {
+          await h.put(w.key, w.value);
+        }
+        await h.put(LAYOUTS_GEN, gen);
+        h.switchField(field);
+      };
+      const none = keyboardsOffered(WUBI, false);
+      await store((await page().save(new Uint8Array(buffer.from(text, 'utf-8').buffer))).puts, 1);
+      const asked = page().ask('my-table', true).slots.map((s: LayoutSlot) => s.id);
+      await store(page().ticked('my-table', asked, ['table'], true), 2);
+      const swapped = (): boolean => h.key('q').bounds.left > h.key('p').bounds.left;
+      const wubi = swapped();
+      taps(h, ['w', 'q', 'v', 'b']);
+      const said = pick(h, field, '你好', 1);
+      // 五笔 and 仓颉 share it, English keeps the app's
+      Typing.chooseMethod(CANGJIE);
+      h.settle();
+      const cangjie = `${swapped()} ${h.key('q').label}`;
+      Typing.chooseMethod(ENGLISH);
+      h.settle();
+      const english = swapped();
+      Typing.chooseMethod(WUBI);
+      h.settle();
+      const offered = keyboardsOffered(WUBI, false);
+      KEYBOARD_PICKER.open();
+      const rows = `${KEYBOARD_PICKER.rows.map((r: string[]) => r[1]).join()} ${KEYBOARD_PICKER.current}`;
+      KEYBOARD_PICKER.close();
+      // deleted: the full keyboard, typing on
+      await store(page().delete('my-table'), 3);
+      const back = swapped();
+      const after = `${keyboardsOffered(WUBI, false)} ${Typing.settingsNow().tableLayout}`;
+      h.close();
+      expect(`${none} ${asked.includes('table')} ${wubi} ${said}; ${cangjie}; ${english}; ${offered} ${rows}; ${back} ${after}`)
+        .assertEqual(`false true true 你好; true 手; false; true 全键盘,我的 ${CUSTOM} my-table; false false `);
     }));
     // @Uat("KB-170")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb170

@@ -4,6 +4,7 @@ use crate::boards;
 use youmo_board::im_keyboards::{self, CustomChoice};
 use youmo_board::{custom_layouts, scene_groups};
 use youmo_engine::pinyin::NineKeyLetters;
+use youmo_engine::runtime::im;
 use youmo_scene::layout::{check, user};
 use youmo_scene::wire::{self, ThemeText};
 
@@ -31,7 +32,7 @@ pub struct LayoutCell {
     pub kind: String,
 }
 
-/// Whether [slot]'s input method (pinyin, shuangpin, english) may be typed on a layout, and the keyboard it goes back to
+/// Whether [slot]'s input method (boards::SLOTS) may be typed on a layout, and the keyboard it goes back to
 /// without it. [scheme] 双拼's that judge otherwise, '' for the others.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Debug, PartialEq)]
@@ -85,18 +86,18 @@ pub struct LayoutAction {
 const SCHEMES: [&str; 3] = ["", "MS", "Luan17"];
 
 fn uses(choice: &CustomChoice) -> Vec<LayoutUse> {
-    let of = |scheme: &str, slot: &str| {
-        let (im, in_app) = (boards::im_of(slot), boards::scheme_in_app(scheme));
+    let of = |scheme: &str, (name, slot): (&str, &str)| {
+        let (im, in_app) = (im_keyboards::im_of(slot), boards::scheme_in_app(scheme));
         let base = im_keyboards::base_of(Some(choice));
-        let waits = slot == "shuangpin" && im_keyboards::own_keyboard(in_app);
+        let waits = im == im::SHUANGPIN && im_keyboards::own_keyboard(in_app);
         LayoutUse {
             scheme: scheme.into(),
-            slot: slot.into(),
+            slot: name.into(),
             usable: im_keyboards::usable(im, choice, in_app),
             back: boards::name(if waits { base } else { im_keyboards::effective(im, base, in_app, None) }),
         }
     };
-    SCHEMES.iter().flat_map(|scheme| ["pinyin", "shuangpin", "english"].map(|slot| of(scheme, slot))).collect()
+    SCHEMES.iter().flat_map(|scheme| boards::SLOTS.map(|slot| of(scheme, slot))).collect()
 }
 
 // a grouped layout's own groups as written, None where they are a built-in keyboard's

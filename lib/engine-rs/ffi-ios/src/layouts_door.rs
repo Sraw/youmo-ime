@@ -874,6 +874,28 @@ mod tests {
         assert!(page(&stored).delete("../azerty".into()).is_err());
     }
 
+    // contract: a slot the page offers and the keyboard does not draw is a choice that changes nothing
+    // @Uat("TBL-135")
+    #[test]
+    fn a_layout_is_drawn_in_every_slot_the_page_offers() {
+        let d = tempfile::tempdir().unwrap();
+        let home = || d.path().to_string_lossy().into_owned();
+        LayoutPage::new(home(), Stored::new()).unwrap().save(example("azerty")).unwrap();
+        let page = LayoutPage::new(home(), Stored::new()).unwrap();
+        let asked: Vec<String> = page.ask("azerty".into(), true).slots.into_iter().map(|s| s.id).collect();
+        assert_eq!(asked, im_keyboards::SLOTS);
+        for slot in &asked {
+            let mut stored = Stored::new();
+            put(&mut stored, page.ticked("azerty".into(), asked.clone(), vec![slot.clone()], true));
+            let k = ChosenLayouts::new(home(), format!("{}/own", home()));
+            k.choose(stored.clone());
+            for im in [im::PINYIN, im::SHUANGPIN, im::ENGLISH].iter().chain(im::TABLES.iter()) {
+                let drawn = k.drawn("Text".into(), im.to_string()).is_some();
+                assert_eq!(drawn, im_keyboards::slot(im) == slot, "{im} with {slot}'s chosen");
+            }
+        }
+    }
+
     #[test]
     fn a_columns_items_are_the_lists_or_the_fields() {
         let items = |list: Option<&str>, field: &str, lists: &str| -> Vec<String> {

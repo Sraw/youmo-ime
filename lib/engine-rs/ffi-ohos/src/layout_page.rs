@@ -1,6 +1,7 @@
 //! 布局's page (`youmo_board::layout_page`) over the data directory's `layouts/<id>.xml`, as iOS's binding has it;
 //! [crate::layout_page_door] gives it to ArkTS. The files are from anyone.
 
+use crate::boards;
 use crate::layouts::LayoutCell;
 use std::collections::HashMap;
 use std::fs;
@@ -18,7 +19,7 @@ use youmo_themes::APP_VERSION;
 const HERE: Here = Here {
     keyboard: "鸿蒙版",
     // every keyboard the app has
-    has: |_, _| true,
+    has: |slot, _| boards::SLOTS.iter().any(|(_, s)| *s == slot),
     acts,
     lacks: &[
         ("backspace", "没有 ⌫：删不了字，打拼音时打错的字母去不掉"),
@@ -462,6 +463,33 @@ mod tests {
         ];
         let wrong: Vec<_> = rows.iter().filter(|(g, a, yes, _)| acts(g, a) != *yes).collect();
         assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    // contract: a slot the page offers and the keyboard does not draw is a choice that changes nothing
+    #[test]
+    fn the_slots_offered_are_those_the_keyboard_draws() {
+        let ets = format!("{}/../../../harmony/entry/src/main/ets/common/Layouts.ets", env!("CARGO_MANIFEST_DIR"));
+        let ets = fs::read_to_string(ets).unwrap();
+        let named = |name: &str| -> String {
+            let at = ets.find(&format!("export const {name}")).unwrap();
+            ets[at..at + ets[at..].find(';').unwrap()].rsplit_once("= ").unwrap().1.replace('\'', "")
+        };
+        let slots = named("SLOTS:").replace("TABLE", &named("TABLE ="));
+        assert_eq!(slots.trim_matches(['[', ']']).split(", ").collect::<Vec<_>>(), boards::SLOTS.map(|(n, _)| n));
+        for key in page::KEYS {
+            assert!(ets.contains(&format!("= '{key}'")), "{key} is stored by the page and not read by Layouts.ets");
+        }
+
+        let home = tempfile::tempdir().unwrap();
+        page(home.path(), &[]).save(example("azerty").as_bytes()).unwrap();
+        let slots: Vec<String> = page(home.path(), &[]).ask("azerty", true).slots.into_iter().map(|s| s.id).collect();
+        assert_eq!(slots, boards::SLOTS.map(|(_, s)| s), "a layout every input method types on");
+        // each once chosen is judged usable by what the keyboard asks
+        let uses = crate::layouts::read(&example("azerty")).unwrap().uses;
+        assert!(
+            boards::SLOTS.iter().all(|(n, _)| uses.iter().any(|u| u.slot == *n && u.scheme.is_empty() && u.usable)),
+            "{uses:?}"
+        );
     }
 
     // contract: KeyRules.ets's SYMS, KEYPAD, COMMANDS and typedBy's patterns are what the keyboard does; `acts` copies

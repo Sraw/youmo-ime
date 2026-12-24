@@ -2017,7 +2017,7 @@ export interface KeyboardChoices {
 /** 布局's page over the data directory's layouts/<id>.xml and the settings as they were when it was made: one for each
  *  listing, question or change. Writes go through <id>.xml.tmp, as DataFiles' do. */
 export class LayoutPage {
-  /** home the data directory; settings the stored text of each of the page's keys (the three keyboards, the layouts,
+  /** home the data directory; settings the stored text of each of the page's keys (the keyboards, the layouts,
    *  keyboard_layouts_offered), those not set left out; scheme 双拼's by the engine's name. Throws where the files cannot
    *  be listed. */
   constructor(home: string, settings: Record<string, string>, scheme: string);
@@ -2039,7 +2039,7 @@ export class LayoutPage {
   deleteAsked(id: string): string;
   /** Its file deleted; what to store. */
   delete(id: string): LayoutPut[];
-  /** im pinyin, shuangpin or english: its 键盘's choices; null where there is nothing to choose. */
+  /** im an input method: its 键盘's choices; null where there is nothing to choose. */
   keyboards(im: string): KeyboardChoices | null;
   choose(im: string, value: string): LayoutPut[];
 }

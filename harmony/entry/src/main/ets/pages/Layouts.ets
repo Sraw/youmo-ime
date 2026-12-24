@@ -11,10 +11,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { readHead, saveBytes, utf8 } from '../common/Files';
-import {
-  ENGLISH_KEYBOARD, ENGLISH_LAYOUT, LAYOUTS_GEN, LAYOUTS_OFFERED, layoutFile, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT,
-  SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, sweepLayouts, SYMBOLS_LAYOUT
-} from '../common/Layouts';
+import { LAYOUTS_GEN, layoutFile, layoutSettings, sweepLayouts } from '../common/Layouts';
 import { schemeRead } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
@@ -162,19 +159,6 @@ struct LayoutsPage {
     this.toast(`${what}：${e.message}`);
   }
 
-  // the page's keys as stored, those not set left out
-  private stored(): Record<string, string> {
-    const s = this.s;
-    const all: Record<string, string> = {};
-    const set: string[][] = [
-      [PINYIN_KEYBOARD, s.pinyinKeyboard], [SHUANGPIN_KEYBOARD, s.shuangpinKeyboard], [ENGLISH_KEYBOARD, s.englishKeyboard],
-      [PINYIN_LAYOUT, s.pinyinLayout], [SHUANGPIN_LAYOUT, s.shuangpinLayout], [ENGLISH_LAYOUT, s.englishLayout],
-      [LAYOUTS_OFFERED, s.layoutsOffered], [NUMBER_LAYOUT, s.numberLayout], [SYMBOLS_LAYOUT, s.symbolsLayout]
-    ];
-    set.filter((kv: string[]) => kv[1].length > 0).forEach((kv: string[]) => all[kv[0]] = kv[1]);
-    return all;
-  }
-
   // the settings and files as they are now; false where either does not read, and nothing is then written
   private load(): boolean {
     const store = this.store;
@@ -188,7 +172,7 @@ struct LayoutsPage {
         sweepLayouts(store.dataFiles);
       }
       schemeRead(store, this.s.scheme);
-      this.page = new LayoutPage(store.dataFiles.home(), this.stored(), this.s.scheme);
+      this.page = new LayoutPage(store.dataFiles.home(), layoutSettings(this.s), this.s.scheme);
       this.unread = this.s.appOk ? '' : '没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。';
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'layouts: %{public}s', (e as Error).message);

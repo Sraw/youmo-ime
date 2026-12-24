@@ -17,8 +17,9 @@ import { css, IconData } from '../ime/scene/ScenePainter';
 import { CapBoard, capBoard, KeyCap } from './SwipeCaps';
 import { MenuStage } from './MenuStage';
 import { menuLine } from '../common/MenuStageRules';
+import { slotOf } from '../common/KeyboardChoices';
 import { ChosenLayouts } from '../common/Layouts';
-import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, PINYIN, SHUANGPIN, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
+import { CANDIDATE_READING, nameOf, optionIn, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
 import { schemeRead } from '../common/Schemes';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
@@ -241,7 +242,7 @@ struct KeySwipesPage {
       schemeRead(this.store, this.s.scheme);
       const chosen = new ChosenLayouts(readLayout);
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
-      const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english], text);
+      const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english, chosen.table], text);
       this.door = new SwipePageDoor(storedOf(this.s), layouts, fragments, tabs);
       this.boardTexts = layouts;
       this.fragments = fragments;
@@ -448,8 +449,7 @@ struct KeySwipesPage {
     this.s.methods.forEach((im: string) => {
       const letters = boardShown(im, chosen.pinyinKeyboard, chosen.shuangpinKeyboard, chosen.englishKeyboard, this.s.scheme,
         false);
-      const slot = im === ENGLISH ? 'english' : im === SHUANGPIN ? 'shuangpin' : im === PINYIN ? 'pinyin' : '';
-      const own = chosen.drawn(shownBoard('Text', letters), slot);
+      const own = chosen.drawn(shownBoard('Text', letters), slotOf(im) ?? '');
       const board = own !== undefined ? `layout:${own.id}` : SHOWN_BOARDS[letters] ?? 'qwerty';
       const tab = this.layoutTabs.find((l: SwipeLayoutTab) => `layout:${l.id}` === board);
       // roots fill only the full keyboard's letters

@@ -1581,7 +1581,8 @@ letters the scheme's and no multi-tap; every nine key's symbols are on 按键字
 (`Section.shown`, re-run by the page's refreshers; owner 2026-11-01: no row to a page of their own, none
 on 按键). A hardware keyboard types full pinyin / the full layout whatever is chosen.
 
-Layouts of the user's as keyboards (061-custom-layout §5, L3). `ImKeyboard.CUSTOM` with a string pref per slot
+Layouts of the user's as keyboards (061-custom-layout §5, L3; what a platform's page offers its keyboard draws, a test a platform: board's `a_layout_is_drawn_in_every_slot_it_is_offered_for`,
+ffi-ohos's `the_slots_offered_are_those_the_keyboard_draws`, ffi-ios's `a_layout_is_drawn_in_every_slot_the_page_offers`). `ImKeyboard.CUSTOM` with a string pref per slot
 (`pinyin_keyboard_layout`, `shuangpin_…`, `english_…`, and the tables' one `table_keyboard_layout`, "" the full
 keyboard: the tables' only choice); `PinyinKeyboard`/`ShuangpinKeyboard`/`EnglishKeyboard` gained `Custom`. The app's
 `data/layout/CustomKeyboards.choice(id)` reads a file once a stamp (`"$mtime-$size"`) into a `CustomChoice` through

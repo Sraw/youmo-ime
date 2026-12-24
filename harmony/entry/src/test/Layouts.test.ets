@@ -2,9 +2,10 @@ import { describe, expect, it } from '@ohos/hypium';
 import type { LayoutUse, UserLayout } from 'libyoumo_ohos.so';
 import {
   afterScheme, ChosenLayouts, CUSTOM, drawnSaid, FULL, keyboardPicked, keyboardPuts, LAYOUTS_GEN, LayoutEntry, layoutFile, LayoutFiles, layoutsIn,
-  LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, sweepLayouts
+  layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, sweepLayouts, TABLE
 } from '../main/ets/common/Layouts';
-import { SEMICOLON_SCHEMES } from '../main/ets/common/InputMethods';
+import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
+import { hasKeyboards, keyboardOf, KeyboardsOffered, keyboardsOf, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -18,12 +19,12 @@ function read(id: string, text: string): UserLayout | null {
   // as ffi-ohos's layouts.rs judges them: `grouped` the 14 keys, `own` groups of its own
   const back = family === 'nine' ? NINE_KEYS : family === 'grouped' ? 'Keys14' : FULL;
   const uses: LayoutUse[] = [];
-  ['', 'MS', 'Luan17'].forEach((scheme: string) => ['pinyin', 'shuangpin', 'english'].forEach((slot: string) => {
+  ['', 'MS', 'Luan17'].forEach((scheme: string) => SLOTS.forEach((slot: string) => {
     const grouped = slot === 'pinyin' || (slot === 'shuangpin' && scheme === '');
     uses.push({
       // 乱序17's alone is 双拼's under 乱序17
       scheme: scheme, slot: slot, usable: family === 'luan17' ? drawn && slot === 'shuangpin' && scheme === 'Luan17' :
-        drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped),
+        drawn && !(slot === 'shuangpin' && scheme === 'Luan17') && (family !== 'grouped' || grouped) && (slot !== TABLE || family === 'letters'),
       back: family !== 'grouped' || grouped ? back : slot === 'shuangpin' && scheme === 'MS' ? 'Keys18' : FULL
     });
   }));
@@ -79,7 +80,7 @@ function put(s: Settings, writes: LayoutWrite[]): void {
   writes.forEach((w: LayoutWrite) => {
     const keys: Record<string, string> = {
       'pinyin_keyboard': 'pinyinKeyboard', 'pinyin_keyboard_layout': 'pinyinLayout', 'english_keyboard': 'englishKeyboard',
-      'shuangpin_keyboard': 'shuangpinKeyboard', 'shuangpin_keyboard_layout': 'shuangpinLayout', 'english_keyboard_layout': 'englishLayout', 'number_keyboard_layout': 'numberLayout', 'symbols_panel_layout': 'symbolsLayout',
+      'shuangpin_keyboard': 'shuangpinKeyboard', 'shuangpin_keyboard_layout': 'shuangpinLayout', 'english_keyboard_layout': 'englishLayout', 'table_keyboard_layout': 'tableLayout', 'number_keyboard_layout': 'numberLayout', 'symbols_panel_layout': 'symbolsLayout',
       'keyboard_layouts_offered': 'layoutsOffered'
     };
     Reflect.set(s, keys[w[0]], w[1]);
@@ -224,11 +225,11 @@ export default function layoutsTest() {
       const s = new Settings();
       const a = entry('a', 'letters');
       const n = entry('n', 'nine');
-      s.layoutsOffered = '@1\npinyin a\ntable t';
+      s.layoutsOffered = '@1\npinyin a\ncantonese t';
       expect(listedFor(s, 'pinyin', [a, n]).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
       expect(listedFor(s, 'english', [a, n]).length).assertEqual(0);
-      // an input method this keyboard does not have is written back as it was
-      expect(Offered.of(s).without('a')).assertEqual('@1\ntable t');
+      // a later version's slot is written back as it was
+      expect(Offered.of(s).without('a')).assertEqual('@1\ncantonese t');
     });
 
     it('under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt', 0, () => {
@@ -259,6 +260,87 @@ export default function layoutsTest() {
       expect(`${s.pinyinKeyboard}`).assertEqual(FULL);
       // the one stored picked again stores nothing
       expect(keyboardPicked(s, 'pinyin', FULL, FULL).length).assertEqual(0);
+    });
+
+    // a slot offered and not drawn is a choice that changes nothing: from what the page stores to what the keyboard draws
+    it('aLayoutIsDrawnForEverySlotItMayBeChosenFor', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('a'), 'a:letters');
+      const drawn = SLOTS.map((slot: string): string => {
+        const app: Map<string, string> = new Map(keyboardPuts(slot, CUSTOM, 'a') as [string, string][]);
+        const s = Settings.from((key, fallback) => app.get(key) ?? fallback, (key, fallback) => fallback);
+        // the page made next is told of it
+        const told = Array.from(app.keys()).every((k: string) => layoutSettings(s)[k] === app.get(k));
+        const k = new ChosenLayouts(reader);
+        k.choose(s, 1, f);
+        return `${told} ${SLOTS.filter((other: string) => k.drawn('Text', other)?.id === 'a').join()}`;
+      });
+      expect(drawn.join(' ')).assertEqual(SLOTS.map((slot: string) => `true ${slot}`).join(' '));
+    });
+
+    it('the码表ShareOneLayoutAndGoBackToTheFullKeyboard', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('a'), 'a:letters');
+      f.write(layoutFile('n'), 'n:nine');
+      const a = entry('a', 'letters');
+      const s = new Settings();
+      s.layoutsOffered = '@1\ntable a';
+      expect(listedFor(s, TABLE, [a, entry('n', 'nine')]).map((e: LayoutEntry) => e.id).join()).assertEqual('a');
+      put(s, keyboardPicked(s, TABLE, FULL, `${CUSTOM} a`));
+      const k = new ChosenLayouts(reader);
+      expect(k.choose(s, 1, f)).assertTrue();
+      // the letters alone, no other input method's
+      expect([k.drawn('Text', TABLE)?.id, k.drawn('Symbol', TABLE)?.id, k.drawn('Text', 'pinyin')?.id].join()).assertEqual('a,,');
+      // replaced by one of another family, then deleted: the app's
+      f.write(layoutFile('a'), 'a:nine');
+      expect(k.choose(s, 2, f)).assertTrue();
+      expect(k.drawn('Text', TABLE)).assertUndefined();
+      expect(drawnSaid(s, [TABLE], entry('a', 'letters!'))).assertEqual('（这个版本读不了，暂用内置的）');
+      expect(drawnSaid(s, [TABLE], entry('a', 'nine'))).assertEqual('（这里用不了，暂用内置的）');
+      put(s, keyboardPicked(s, TABLE, `${CUSTOM} a`, FULL));
+      expect(s.tableLayout).assertEqual('');
+      expect(keyboardPicked(s, TABLE, FULL, FULL).length).assertEqual(0);
+    });
+
+    it('every码表ChoosesUnderTheOneSlotAnd笔画UnderNone', 0, () => {
+      expect([PINYIN, SHUANGPIN, ENGLISH].map((im: string) => slotOf(im)).join()).assertEqual('pinyin,shuangpin,english');
+      expect(TABLE_SETTINGS.map((t: TableSettings) => slotOf(t.im)).join()).assertEqual(TABLE_SETTINGS.map(() => TABLE).join());
+      expect(slotOf(STROKE)).assertUndefined();
+    });
+
+    it('theToolbarReadsTheLayoutsOnceAChangeHoweverOftenTheInputMethodIsSwitched', 0, () => {
+      const f = new Files();
+      f.write(layoutFile('a'), 'a:letters');
+      const s = new Settings();
+      s.layoutsOffered = '@1\ntable a';
+      const offered = new KeyboardsOffered();
+      const asked = (slot: string): string => `${offered.of(s, slot, () => layoutsIn(f, reader))} ${f.reads}`;
+      expect([TABLE, 'english', TABLE, 'pinyin', TABLE].map(asked).join()).assertEqual('true 1,true 1,true 1,true 1,true 1');
+      s.layoutsGen = 2;
+      expect(asked(TABLE)).assertEqual('true 2');
+      // not listed for now: asked again
+      s.layoutsGen = 3;
+      let threw = false;
+      try {
+        offered.of(s, TABLE, () => {
+          throw new Error('busy');
+        });
+      } catch (e) {
+        threw = true;
+      }
+      expect(`${threw} ${asked(TABLE)}`).assertEqual('true true 3');
+    });
+
+    it('the码表sChoiceWhoseFileIsGoneIsStillListedAndTheFullKeyboardPickedOverIt', 0, () => {
+      const s = new Settings();
+      expect(hasKeyboards(s, TABLE, () => [])).assertFalse();
+      put(s, keyboardPuts(TABLE, CUSTOM, 'gone'));
+      expect(hasKeyboards(s, TABLE, () => [])).assertTrue();
+      const shown = keyboardOf(s, TABLE, []);
+      expect(shown.join()).assertEqual(`${CUSTOM} gone,gone（读不出，暂用内置的）`);
+      expect(keyboardsOf(s, TABLE, []).map((k: string[]) => k[0]).join()).assertEqual(`${FULL},${CUSTOM} gone`);
+      put(s, keyboardPicked(s, TABLE, shown[0], FULL));
+      expect(`${s.tableLayout} ${hasKeyboards(s, TABLE, () => [])}`).assertEqual(' false');
     });
 
     it('drawnSaidTellsWhereTheAppsKeyboardIsDrawnInPlaceOfTheChosenLayout', 0, () => {
