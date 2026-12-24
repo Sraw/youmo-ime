@@ -11,14 +11,14 @@ use crate::menu;
 use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
 use crate::open::Open;
-use crate::scope::{self, Read};
+use crate::scope::{self, Read, Told};
 use crate::text::Text;
 use crate::touch::{self, Pane};
 use crate::window::{Did, Window};
 use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::ClientToScreen;
 use windows::Win32::System::Threading::GetCurrentThreadId;
@@ -45,14 +45,19 @@ use youmo_desk_ui::keys::{self, Held};
 use youmo_desk_ui::page::{on_show, predicts};
 use youmo_desk_ui::reply::fit;
 use youmo_win_common::now_ms;
+use youmo_win_common::program::is_terminal;
 use youmo_win_common::who;
 use youmo_wire::link::{Link, Welcome};
-use youmo_wire::message::{self, Answer, Key, Reply, Request, Shown};
+use youmo_wire::message::{self, Answer, Before, Key, Reply, Request, Shown};
 
 // a key message, and whether of its release
 type Pressed = (WPARAM, LPARAM, bool);
 
 const SAME_KEY_MS: i64 = 100;
+
+// a program that took longer to tell the text before the cursor is not asked again for so long
+const SLOW: Duration = Duration::from_millis(10);
+const SLOW_RESTS_MS: i64 = 60_000;
 
 // of a field that does not say what it is yet
 const UNTOLD: message::Field =
@@ -90,6 +95,13 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, and when
     asked: Cell<Option<(Pressed, i64)>>,
+    // the key the text before the cursor was read for, and until when it is not read
+    read_for: Cell<Option<(Pressed, i64)>>,
+    rests: Cell<i64>,
+    // in a word whose letters go to the program, as in 英
+    passing: Cell<bool>,
+    // a terminal: what is before the cursor there is not read
+    terminal: Cell<bool>,
     shown: RefCell<Shown>,
     window: RefCell<Option<Rc<Window>>>,
     // the candidates as told to the program, while there are any
@@ -160,6 +172,10 @@ impl TextService {
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
+            read_for: Cell::new(None),
+            rests: Cell::new(0),
+            passing: Cell::new(false),
+            terminal: Cell::new(std::env::current_exe().is_ok_and(|e| is_terminal(&e))),
             shown: RefCell::default(),
             window: RefCell::default(),
             list: RefCell::default(),
@@ -281,6 +297,22 @@ impl State {
         let time = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS).map_or(now, |(_, at)| at);
         self.asked.set(Some((key, time)));
         time
+    }
+
+    // Whether the text before the cursor is to be read for `key`: once, as it may begin a word.
+    fn reads_before(&self, key: &Key) -> bool {
+        let now = now_ms() as i64;
+        let reads = keys::is_letter(key)
+            && !self.terminal.get()
+            && !self.unheard.get()
+            && !self.passing.get()
+            && now >= self.rests.get()
+            && self.read_for.get() != self.asked.get()
+            && self.link.borrow().as_ref().is_some_and(Link::is_up);
+        if reads {
+            self.read_for.set(self.asked.get());
+        }
+        reads
     }
 
     fn finish(&self) {
@@ -489,6 +521,7 @@ impl TextService_Impl {
             }
         }
         self.unheard.set(false);
+        self.passing.set(false);
         let number = self.entered.get().wrapping_add(1);
         self.entered.set(number);
         let field = context.map(|context| {
@@ -516,7 +549,7 @@ impl TextService_Impl {
             return;
         }
         if let Some(field) = &field {
-            self.read_kind(field);
+            self.read_kind(field, None);
         }
         self.told_of(
             field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told()),
@@ -532,12 +565,12 @@ impl TextService_Impl {
     }
 
     // Reads what the field is, now or as soon as the program lets it be; whether that is another kind than before.
-    fn read_kind(&self, field: &Field) -> bool {
-        let before = field.kind.get();
-        match scope::read(&field.text.context, self.client()) {
+    fn read_kind(&self, field: &Field, before: Option<Told>) -> bool {
+        let was = field.kind.get();
+        match scope::read(&field.text.context, self.client(), before) {
             Read::Is(kind) => field.kind.set(Some(kind)),
             // what it was still holds; with nothing known it is typed in, and teaches nothing
-            Read::Failed => field.kind.set(before.or(Some(UNTOLD))),
+            Read::Failed => field.kind.set(was.or(Some(UNTOLD))),
             Read::Refused => {
                 if !field.reading.replace(true) {
                     let (service, of) = (self.to_object(), field.clone());
@@ -557,7 +590,7 @@ impl TextService_Impl {
                 return false;
             }
         }
-        field.kind.get() != before
+        field.kind.get() != was
     }
 
     // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
@@ -576,10 +609,14 @@ impl TextService_Impl {
         if takes {
             self.focus(Some(context), false);
             // before each key that may start a code: a browser has one context for many fields, private windows' among them
-            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing())
-                && self.read_kind(&field)
-            {
-                self.turned_into(&field);
+            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing()) {
+                let before = self.reads_before(key).then(Told::default);
+                if self.read_kind(&field, before.clone()) {
+                    self.turned_into(&field);
+                }
+                if let Some((text, took)) = before.and_then(|b| b.take()) {
+                    self.stands_before(&field, text, took);
+                }
             }
         }
         let field = self.field().filter(|_| takes);
@@ -591,6 +628,17 @@ impl TextService_Impl {
             self.give_up();
         }
         ours
+    }
+
+    // not waited for
+    fn stands_before(&self, field: &Field, text: Option<Before>, took: Duration) {
+        if took > SLOW {
+            self.rests.set(now_ms() as i64 + SLOW_RESTS_MS);
+        }
+        self.note(|| format!("text before {} us", took.as_micros()));
+        if let Some(text) = text {
+            self.tell(Request::Before { context: field.number, text });
+        }
     }
 
     // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
@@ -747,6 +795,10 @@ impl TextService_Impl {
     }
 
     fn did(&self, did: Did) {
+        if matches!(did, Did::Told) {
+            self.shown.take();
+            return self.hide();
+        }
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -764,6 +816,7 @@ impl TextService_Impl {
             }
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
             Did::Moved => return self.place_again(),
+            Did::Told => return,
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);
@@ -870,6 +923,9 @@ impl TextService_Impl {
                     return Ok(false);
                 }
             };
+            if !up && keys::acts(key.sym) {
+                self.passing.set(!would && keys::is_letter(&key));
+            }
             if !would {
                 self.tell(Request::Seen { context, key });
                 if self.leaves_what_is_offered(&key, up) {
@@ -897,6 +953,9 @@ impl TextService_Impl {
             if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
                 let taken = shown.taken;
                 let taken = self.apply(shown) && taken;
+                if !up && keys::acts(key.sym) {
+                    self.passing.set(!taken && keys::is_letter(&key));
+                }
                 if !taken && self.leaves_what_is_offered(&key, up) {
                     self.give_up();
                 }

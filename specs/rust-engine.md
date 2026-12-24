@@ -695,7 +695,10 @@ per line.
   killed process).
 - What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
   before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
-  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). Where a program refuses to be read at once it is
+  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). In the same session, for the first letter of
+  a word, the text before the cursor or the selection (`Request::Before`): nothing is asked for later or waited for, not in
+  a password's or private field nor in a terminal (`win/common`'s `program.rs`), and a program that took over 10 ms to tell
+  it is not asked for a minute. A field TSF stands in for looks empty and is taken as one that does not say. Where a program refuses to be read at once it is
   read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
   what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
   no window stays over one whose keys are the program's. The system's open and close switch, which
@@ -781,7 +784,9 @@ per line.
   `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
   files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
   open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
-  waits out a scanner. **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
+  waits out a scanner. A file is written beside its place and renamed: under a fixed name in youmo's own folder, where what
+  lies at that name is removed first and no link is written through (`create_anew`), under one nothing has where the
+  user's files are (`create_beside`). **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
   `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS: `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so
   Windows must not ask it. Windows starts at `HIGH` and times the models as it has opened (`desk`'s `pace`,
   `Typist::time_models`): on the engine's own thread after the warming, on a fixed text with the context read, five

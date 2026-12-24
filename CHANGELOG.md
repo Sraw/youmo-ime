@@ -15,9 +15,16 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
 - **终端里的中英文标点记得住了**（安卓）：终端（Termux、远程桌面这类）和别的输入框各记各的，切成什么，重新启动后还是什么；以前终端里每次重新启动都变回半角。没在终端里切过的照旧是半角。备份里也带着（[在终端里](docs/faq.md#在终端里)）。
 
+- **Windows 测试版打词时看光标前面的字**：最多 64 个，只用来排候选，不保存、不学；密码框、无痕窗口和终端里不看。接着旧文章写时候选更准。
+- **Windows 测试版在终端里记得住中文标点**：Windows Terminal、命令提示符这些终端共用一份，和别的程序分开；换窗口、注销、重启后都不变。只有提示、没有候选词的小窗过 8 秒自己收起。
+- 导出词库、常用词、备份时，不再碰同一个文件夹里你自己的 `.new`、`.tmp` 文件。
+
 ### Smaller changes
 
 - **A terminal keeps its punctuation setting** (Android): terminals (Termux, remote desktops) and every other field each remember whether marks are Chinese or half width, after a restart too; a terminal went back to half width at each one before. Half width still, where it was never switched there. Backups carry it ([help](docs/faq.md#在终端里)).
+- **The Windows test version reads the text before the cursor** as a word is begun: 64 characters at most, only to order the candidates, never kept or learned; not in password fields, private windows or terminals.
+- **The Windows test version keeps a terminal's punctuation setting**: one for all terminals, apart from the other programs, through new windows, signing out and restarts. A notice with no candidates under it goes by itself after 8 seconds.
+- Exporting words, common words or a backup no longer touches `.new` and `.tmp` files of your own in the same folder.
 
 ---
 

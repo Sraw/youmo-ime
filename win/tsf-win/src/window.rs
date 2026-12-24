@@ -19,11 +19,11 @@ use windows::Win32::UI::HiDpi::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CREATESTRUCTW, CS_DBLCLKS, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA,
-    GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, PostMessageW,
+    GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, KillTimer, LoadCursorW, MA_NOACTIVATE, PostMessageW,
     RegisterClassExW, RegisterWindowMessageW, SW_HIDE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WM_DESTROY, WM_DPICHANGED,
+    SWP_SHOWWINDOW, SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WM_DESTROY, WM_DPICHANGED,
     WM_GETOBJECT, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL,
-    WM_NCCREATE, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WM_NCCREATE, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_TIMER, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{PCWSTR, Result, w};
@@ -86,6 +86,20 @@ pub enum Did {
     },
     /// Its place is to be looked for anew: another scale, or a keyboard on the screen.
     Moved,
+    /// What it said beside the cursor, with nothing else in it, has been there long enough.
+    Told,
+}
+
+// as long as the engine has a notice over the words
+const TELLS_MS: u32 = 8_000;
+const TELLS: usize = 1;
+
+fn tells_alone(shown: &Shown) -> bool {
+    shown.preedit.is_empty()
+        && shown.aux.is_empty()
+        && shown.candidates.is_empty()
+        && shown.card.is_none()
+        && !shown.tip.is_empty()
 }
 
 /// What drawing for the first time in this program took, in microseconds.
@@ -310,6 +324,14 @@ impl Window {
         self.state.narrator.shows(shown, &of.page, &window, (left, top));
         let (page, rows) = (shown.page, page::rows(shown));
         self.state.laid.replace(Rc::new(Laid { of: Some(of), window, page, rows, left, top, over }));
+        // SAFETY: our own window, whose timer ends with it.
+        unsafe {
+            if tells_alone(shown) {
+                SetTimer(Some(self.hwnd), TELLS, TELLS_MS, None);
+            } else {
+                let _ = KillTimer(Some(self.hwnd), TELLS);
+            }
+        }
         let took = start.elapsed().as_micros();
         self.state.measured.set(took);
         if let Some(first) = self.state.first.get().filter(|f| f.measured == 0) {
@@ -327,7 +349,10 @@ impl Window {
     pub fn hide(&self) {
         if self.state.up.replace(false) {
             // SAFETY: our own window.
-            let _ = unsafe { ShowWindow(self.hwnd, SW_HIDE) };
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd), TELLS);
+                let _ = ShowWindow(self.hwnd, SW_HIDE);
+            }
             self.state.narrator.hides();
         }
     }
@@ -543,6 +568,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 let _ = PostMessageW(Some(hwnd), posted().moved, WPARAM(0), LPARAM(0));
                 return LRESULT(0);
             }
+            WM_TIMER if w.0 == TELLS && state.up.get() => &|| (state.did)(Did::Told),
             m if m != 0 && m == posted().moved => &|| (state.did)(Did::Moved),
             _ => return DefWindowProcW(hwnd, message, w, l),
         };

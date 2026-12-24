@@ -23,16 +23,16 @@ use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
-    IsWindow, IsWindowVisible, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED,
-    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN,
-    WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_USER, WS_POPUP,
+    IsWindow, IsWindowVisible, KillTimer, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE,
+    WM_DPICHANGED, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST,
+    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_TIMER, WM_USER, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_board::candidate_window::Target;
 use youmo_win_common::descriptor;
 use youmo_win_common::pipe::{self, End, FOREVER};
 use youmo_wire::link::Pipe;
-use youmo_wire::message::{Candidate, Card, Envelope, Look, Row};
+use youmo_wire::message::{BEFORE_MOST, Candidate, Card, Envelope, Look, Row};
 
 // the pipe of the engine made here
 static ENGINE: Mutex<Option<String>> = Mutex::new(None);
@@ -215,6 +215,19 @@ impl Engine {
         self.model().heard.iter().filter_map(told).collect()
     }
 
+    // what was told since the last look of the text before the cursor, and whether each just before a letter's question
+    fn told_before(&self) -> Vec<String> {
+        let heard = std::mem::take(&mut self.model().heard);
+        let told = |(i, r): (usize, &Request)| match r {
+            Request::Before { text, .. } => {
+                assert!(matches!(heard[i + 1], Request::WouldTake { .. }), "{:?}", heard[i + 1]);
+                Some(text.to_string())
+            }
+            _ => None,
+        };
+        heard.iter().enumerate().filter_map(told).collect()
+    }
+
     fn resets(&self) -> usize {
         self.model().heard.iter().filter(|r| matches!(r, Request::Reset { .. })).count()
     }
@@ -249,6 +262,11 @@ struct Page {
     down: Cell<i32>,
     scopes: RefCell<Vec<InputScope>>,
     scopes_fail: Cell<bool>,
+    // how long it takes to give its text, and whether it gives none; how often it was asked
+    slow: Cell<Duration>,
+    mute: Cell<bool>,
+    reads: Cell<u32>,
+    stands_in: Cell<bool>,
     // run at the next text put in, as a program does what it likes then
     on_text: RefCell<Option<Box<dyn FnOnce()>>>,
 }
@@ -356,7 +374,8 @@ impl ITextStoreACP_Impl for Store_Impl {
     }
     fn GetStatus(&self) -> Result<TS_STATUS> {
         let dynamic = if self.0.says_read_only.get() { TS_SD_READONLY } else { 0 };
-        Ok(TS_STATUS { dwDynamicFlags: dynamic, dwStaticFlags: 0 })
+        let fixed = if self.0.stands_in.get() { TS_SS_TRANSITORY } else { 0 };
+        Ok(TS_STATUS { dwDynamicFlags: dynamic, dwStaticFlags: fixed })
     }
     fn QueryInsert(&self, start: i32, end: i32, _: u32, to_start: *mut i32, to_end: *mut i32) -> Result<()> {
         // SAFETY: TSF's out parameters.
@@ -391,6 +410,11 @@ impl ITextStoreACP_Impl for Store_Impl {
         runs_length: *mut u32,
         next: *mut i32,
     ) -> Result<()> {
+        self.0.reads.set(self.0.reads.get() + 1);
+        std::thread::sleep(self.0.slow.get());
+        if self.0.mute.get() {
+            return Err(E_NOTIMPL.into());
+        }
         let text = self.0.text.borrow();
         let end = if end < 0 { text.len() } else { end as usize };
         let mut part = &text[start as usize..end];
@@ -741,6 +765,124 @@ fn a_read_only_field_gets_no_key_taken() {
     p.field.read_only.set(false);
     p.types("a ");
     assert!(p.field.text().ends_with('A') && !p.field.text().contains('N'), "{}", p.field.text());
+}
+
+#[test]
+fn the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter() {
+    let p = Program::new();
+    assert_eq!(p.engine.told_before(), [""; 0]);
+    p.types("ni ");
+    assert_eq!(p.engine.told_before(), [""], "nothing there is told too");
+    p.field.types("😀，你好");
+    p.types("hao ");
+    assert_eq!(p.engine.told_before(), ["NI😀，你好"]);
+    // no other key asks, nor a letter let go
+    let reads = p.field.reads.get();
+    p.press(LEFT);
+    p.types(" 1");
+    assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, reads));
+}
+
+#[test]
+fn no_more_than_the_end_of_a_long_text_is_read_and_no_half_of_a_character() {
+    let p = Program::new();
+    p.field.types(&"字".repeat(100));
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["字".repeat(BEFORE_MOST)]);
+    p.field.types(&("😀".repeat(100) + "a"));
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["😀".repeat(BEFORE_MOST / 2 - 1) + "a"]);
+}
+
+#[test]
+fn what_is_selected_is_not_before_the_cursor() {
+    let p = Program::new();
+    p.field.types("今天天气");
+    p.field.selection.set((2, 4));
+    p.types("a");
+    assert_eq!(p.engine.told_before(), ["今天"]);
+}
+
+#[test]
+fn no_text_is_read_in_a_password_private_field_or_terminal() {
+    for scope in [IS_PASSWORD, IS_PRIVATE, IS_DEFAULT] {
+        let p = Program::new();
+        *p.field.scopes.borrow_mut() = vec![scope];
+        p.service.terminal.set(scope == IS_DEFAULT);
+        p.field.types("hunter");
+        p.types("ab ");
+        assert_eq!((p.engine.told_before().len(), p.field.reads.get()), (0, 0), "{scope:?}");
+    }
+}
+
+#[test]
+fn a_program_that_tells_no_text_has_none_told_and_types_all_the_same() {
+    let p = Program::new();
+    p.field.types("x");
+    p.field.mute.set(true);
+    p.types("a ");
+    assert_eq!((p.engine.told_before().len(), p.field.text().as_str()), (0, "xA"));
+    p.field.mute.set(false);
+    // it lets nothing be read at once: later is too late
+    p.field.puts_off.set(true);
+    p.types("a");
+    p.field.lets_in();
+    p.types(" ");
+    assert_eq!((p.engine.told_before().len(), p.field.text().as_str()), (0, "xAA"));
+}
+
+#[test]
+fn a_field_tsf_stands_in_for_is_not_an_empty_one() {
+    let p = Program::new();
+    p.field.stands_in.set(true);
+    p.service.focus(None, false);
+    p.service.focus(Some(&p.context), false);
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), [""; 0]);
+}
+
+#[test]
+fn a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while() {
+    let p = Program::new();
+    p.field.types("今天");
+    p.field.slow.set(SLOW * 3);
+    p.types("a b ");
+    assert_eq!((p.engine.told_before(), p.field.reads.get()), (vec!["今天".to_owned()], 1));
+    p.field.slow.set(Duration::ZERO);
+    p.types("a ");
+    assert_eq!(p.field.reads.get(), 1);
+    p.service.rests.set(0);
+    p.types("a ");
+    assert_eq!(p.engine.told_before(), ["今天ABA"]);
+}
+
+#[test]
+fn english_that_goes_to_the_program_has_the_text_read_at_a_words_first_letter() {
+    let p = Program::new();
+    p.engine.model().english = true;
+    p.types("abc de");
+    assert_eq!(p.engine.told_before(), ["", "abc "]);
+}
+
+#[test]
+fn a_notice_alone_goes_by_itself_and_words_stay() {
+    let p = Program::new();
+    // SAFETY: the window's own.
+    let time = |p: &Program| unsafe {
+        SendMessageW(p.window().unwrap().hwnd(), WM_TIMER, Some(WPARAM(1)), None);
+    };
+    p.engine.model().tip = "全角".into();
+    p.types("ni ");
+    // SAFETY: its own window's timer, set again as it was.
+    assert!(unsafe { KillTimer(Some(p.window().unwrap().hwnd()), 1) }.is_ok());
+    time(&p);
+    assert!(p.window().is_none() && p.service.shown.borrow().tip.is_empty());
+    p.engine.model().follows = true;
+    p.types("ni ");
+    pump();
+    assert!(p.window().is_some());
+    // SAFETY: its own window's timer, of which there is none.
+    assert!(unsafe { KillTimer(Some(p.window().unwrap().hwnd()), 1) }.is_err());
 }
 
 #[test]

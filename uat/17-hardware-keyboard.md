@@ -926,13 +926,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W106 [P1] Windows：学到的词存不下时，打字时说一次
 - **前提**：B0-Windows；开发版。用管理员的 PowerShell 建一个几十 MB 的虚拟磁盘，把 `%LOCALAPPDATA%\Youmo\engine` 换成指到它上面的目录联接（先退出引擎），再用一个大文件把它填满。
 - **操作**：在记事本里打几个词，选不是第一个的候选；接着打下一个词；过 8 秒再打；删掉大文件，再打。再把 `engine` 换成一个写不进去的文件夹，重启引擎，打几个词。
-- **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，约 8 秒后的下一个键起不再有，这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
+- **预期**：候选窗上方有一行「学到的词暂时无法保存……」，打着字也还在，停手约 8 秒后自己收起（打着字时从 8 秒后的下一个键起不再有），这次引擎运行里不再说；密码框里不出现。删掉大文件后学到的照常存下。文件夹一开始就写不进去、引擎只在内存里学的，不说。
 - **Rust**：youmo-desk 的 `tests::learning_the_disk_refused_is_said_once_over_the_next_word_and_for_a_while`、`tests::an_engine_on_memory_alone_never_says_that_nothing_is_kept`。
 
 ### HK-W107 [P1] Windows：从手机 0.7.3 的备份恢复，没开调频的码表提示一次候选怎么排
 - **前提**：B0-Windows；安卓 0.7.3 做的备份：五笔用过、没开 **调频**。另备一份五笔开着 **调频** 的。
 - **操作**：恢复第一份，输入法页打开五笔。在 Edge 的 InPrivate 窗口里用五笔打一个字，在记事本里用拼音打一个词，再换到五笔打字；过 8 秒再打，退出 Edge、重新登录后再打。换一个干净的用户恢复第二份，再用五笔打字。
-- **预期**：只在记事本里第一次用五笔打字时，候选窗上方出一行「候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。」，约 8 秒后的下一个键起不再有，以后也不再说；InPrivate 和拼音里没有。右键点候选，菜单里有「固定首位」。开着调频的那份不说。
+- **预期**：只在记事本里第一次用五笔打字时，候选窗上方出一行「候选现在会按前文和你的选择排。要某个字一直第一，右键点它选固定首位。」，停手约 8 秒后自己收起（打着字时从 8 秒后的下一个键起不再有），以后也不再说；InPrivate 和拼音里没有。右键点候选，菜单里有「固定首位」。开着调频的那份不说。
 - **Rust**：youmo-desk 的 `tests::whom_the_order_changed_for_is_told_once_where_a_table_is_typed`。
 
 ### HK-W108 [P1] Windows：快速输入按目录看
@@ -975,3 +975,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
   5. 在记事本里按 `Ctrl+.`，再到三处各打 `,`；**全角**、**繁體** 和中/英在哪边切都一样。
 - **预期**：1 终端里是 `,`，记事本是「，」；2 三处都是「，」；3 菜单里有勾（是这个程序自己的，不是终端的），点了以后只有记事本变成 `,`，终端照旧；4 和重启前一样；5 记事本变回「，」，终端不变。全角、繁體和中/英是所有程序共用的。
 - **Rust**：youmo-desk 的 `home::tests::a_terminals_marks_and_the_others_are_as_last_turned_in_every_program_and_after_the_engine_starts_again`、`tests::a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in`。
+
+### HK-W114 [P1] Windows：打词时看光标前面的字
+- **前提**：B0-Windows；开发版；有文字包，没学过下面的词。
+- **操作**：
+  1. 在记事本里粘贴「他在这里」，光标放在最后，打 `shi`，记下候选；换行（或挪到一段空的地方）再打 `shi`，比一比次序。选中一段字，直接打字。
+  2. 在 Edge 的网页输入框、地址栏、InPrivate 窗口、密码框里各打几个词。
+  3. 在 Windows Terminal 和命令提示符的窗口里各打几个词。
+- **预期**：1 前面有字和没有字时按各自的前文排；选中的字被换掉，看的是选区前面的字。哪里打字都不变慢、不丢字。开发版的日志里，普通框每个词有一行 `text before … us`（只有用的时间，没有字），InPrivate、密码框和终端里没有。
+- **Rust**：youmo-tip 的 `service::tests::the_text_before_the_cursor_is_told_once_a_word_with_its_first_letter`、`…::what_is_selected_is_not_before_the_cursor`、`…::no_text_is_read_in_a_password_private_field_or_terminal`、`…::a_program_that_tells_no_text_has_none_told_and_types_all_the_same`、`…::a_program_slow_to_tell_its_text_is_asked_once_and_then_left_alone_for_a_while`。

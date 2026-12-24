@@ -17,7 +17,7 @@ use youmo_pack::built;
 use youmo_scene::APP_VERSION;
 use youmo_win_common::diag::{self, Log};
 use youmo_win_common::place::{Door, Place};
-use youmo_win_common::{engine, installed, label, now_ms, who};
+use youmo_win_common::{engine, installed, label, now_ms, program, who};
 use youmo_wire::message::Program;
 
 // between looks at whether this is still the engine told of
@@ -85,7 +85,7 @@ impl System for Windows {
 
     fn program(&self, process: u32) -> Result<Program, String> {
         let file = who::process(process).and_then(|p| engine::file(&p)).map_err(|e| e.to_string())?;
-        Ok(kind(&file.to_string_lossy()))
+        Ok(if program::is_terminal(&file) { Program::Terminal } else { Program::Ordinary })
     }
 
     fn dark(&self) -> bool {
@@ -152,30 +152,6 @@ fn offset_ms() -> i32 {
     -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
 }
 
-// Terminals by their program's file name: a console program's window is its console host's.
-const TERMINALS: [&str; 14] = [
-    "windowsterminal.exe",
-    "openconsole.exe",
-    "conhost.exe",
-    "mintty.exe",
-    "alacritty.exe",
-    "wezterm-gui.exe",
-    "tabby.exe",
-    "putty.exe",
-    "kitty.exe",
-    "mobaxterm.exe",
-    "conemu.exe",
-    "conemu64.exe",
-    "hyper.exe",
-    "warp.exe",
-];
-
-// the kind of the program of `file`
-fn kind(file: &str) -> Program {
-    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
-    if TERMINALS.contains(&name.as_str()) { Program::Terminal } else { Program::Ordinary }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,18 +186,6 @@ mod tests {
             json!({"pack": "text", "version": version, "format": format, "key": "test", "files": list}).to_string();
         let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
         stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
-    }
-
-    #[test]
-    fn a_terminal_is_told_by_its_file_whatever_its_folder_and_case() {
-        for (file, is) in [
-            ("conhost.exe", Program::Terminal),
-            (r"C:\x\OpenConsole.EXE", Program::Terminal),
-            (r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe", Program::Terminal),
-            (r"C:\x\notepad.exe", Program::Ordinary),
-        ] {
-            assert_eq!(kind(file), is, "{file}");
-        }
     }
 
     #[test]
