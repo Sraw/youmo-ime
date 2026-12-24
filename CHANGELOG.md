@@ -22,6 +22,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - **五笔、仓颉等码表也能按笔画、声调筛候选**：以前在键上划只有拼音、双拼能筛，码表只能在展开候选的底栏点笔画。现在五笔 86/98、五笔拼音、仓颉、自然码、二笔和拼音一样：打了编码后在键上画一笔，或用滑动命令、展开候选的底栏和左边，按起笔或声调留候选。没打拼音的按字的常用读音算声调；画了不会自己上屏，⌫ 先撤这一笔。笔画输入法也能按声调筛（底栏、展开候选左边和滑动命令，键上不画）。设置里的 **笔画筛选** 改叫 **笔画/声调筛选**，**笔画筛选灵敏度** 改叫 **筛选灵敏度**，原来选的不变，默认还是关；已经开着的，打编码时在字母键上划现在算画一笔。安卓、鸿蒙、iPhone 都有（[帮助](docs/pinyin.md#码表里的笔画和声调筛选)）。
+- **鸿蒙、iPhone 的用户词库能排序、多选、撤销和改词了**：和安卓版一样，**手动添加的词**、**自动学到的词** 能勾 **最近学到的在前**、**只看很久没用的**，每个词写着最近一次用的日子；能选几个或全选一起删，删完点 **撤销** 就回来，次数和日子跟原来一样；点一个词能 **编辑**。码表里的词写着编码，打不出的写着为什么，含屏蔽的生僻字的能就地 **放行**。
 - **剪贴板能按号码、链接、地址筛**：剪贴板面板的卡片上面多了一行 **全部**、**号码**、**链接**、**地址**，点一个只看那一类，最近和收藏都行；没有哪类内容就没有哪个按钮。只是筛，「全部」里都在，一条收货信息在「号码」和「地址」里都有，点了粘贴的还是整条。号码是 5 位以上的数字，电话、验证码、快递单号、订单号、QQ 号都算，日期、时间、金额不算；光写 `example.com` 的也算链接；拿不准的也放进来，免得要在「全部」里找。只在本机按规则认，不联网；显示成圆点的敏感内容不归类。英文地址认不出。安卓、鸿蒙、iPhone 都有。
 - **切词里能复制了**：剪贴板的 **切词** 里，**上屏** 左边多了 **复制**：选中的几块按点的顺序拼好放到剪贴板，不输入，所选清空，留在切词里接着选。安卓、鸿蒙、iPhone 都有。
 - **主题和布局文件点一下就能导入**（安卓）：在文件管理器、浏览器的下载、QQ 或微信里点 `.theme`、`.layout` 文件，可以选幽默输入法打开，直接到外观页的确认框，点了 **导入** 才装上。
@@ -53,6 +54,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 修复
 
+- **自动学到的词改读音，词不再丢**：在 **自动学到的词** 里 **编辑** 一个词、只改拼音不改字，以前改完两个都没了；另外手动加过同样的字（读音不同）的，编辑或改字时也会一起没了。现在都在。以前丢的，在 **手动添加的词** 里加回来就好。只有安卓有这个问题。
+- **删词后又打了字，也能撤销**：在用户词库里删掉词，中间又学到了别的，以前点 **撤销** 说「已经撤销不了了」；现在照样回来，中间学到的留着。手机存储满时撤销没成会说出来，**撤销** 留着再点；以前词只回到内存里，重启又没了。只有安卓有这个问题。
 - **存储卡顿时打字不再跟着卡**：记住你打过的词要写文件，以前按键要等它写完，手机的存储偶尔慢一两秒，那一下按键就跟着慢。现在在后台写，写不进去照样会提示。
 - **码表里没打完的词不会因为接着进密码框被记住**：五笔打了「家家甜王」，换拼音接着打「王」，再点进密码框，以前「家家甜王」会当成一个词记下来。
 - 安卓上按住 **分词** 时，另一个手指点空格把词上屏了，松手不再多打一个「‘’」。
@@ -106,6 +109,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Fixes
 
+- **A learned word given another reading is no longer lost**: editing one in **自动学到的词** with the text left as it was deleted both; a word added by hand of the same text under another reading went too, whatever was edited. All stay now; one lost before can be added again by hand. Android alone.
+- **A deleted word can be brought back after more typing**: 撤销 said it was too late once anything had been learned since. The word comes back now, and what was learned since stays. With the storage full, an undo that fails says so and can be tapped again; the word used to come back in memory alone, till a restart. Android alone.
 - **A slow disk no longer slows a key**: what you type is remembered in a file, and a key used to wait for it; when the storage took a second or two, so did the key. It is now written in the background, and a write that fails is still told.
 - **A code table no longer learns an unfinished word because a password field came next**: 家家甜王 typed in 五笔 and 王 after it in pinyin was learned as a word once a password field was tapped.
 - The arrows of the toolbar and the editing panel no longer jump to another field from the start or the end of the one typed in (Android only).

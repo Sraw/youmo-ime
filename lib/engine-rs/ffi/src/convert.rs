@@ -783,6 +783,7 @@ pub enum RsLearningOp {
     OnCandidate { on: RsOnCandidate },
     OnPage { on: RsOnCandidate },
     Undo { token: i64 },
+    UndoGone { token: i64 },
     UseHabits { on: bool },
     ClearRecent { span: RsSpan },
     ClearLearned { all: bool },
@@ -790,6 +791,7 @@ pub enum RsLearningOp {
     Saving,
     ListItems { list: RsListed },
     RemoveWords { words: Vec<RsUserWord> },
+    EditWord { word: RsUserWord, text: Utf16, pinyin: Utf16 },
     RestoreCorrection { texts: Vec<Utf16> },
     VoiceAlways { text: Utf16, on: bool },
     RemoveItems { items: Vec<RsListedItem> },
@@ -806,6 +808,7 @@ impl From<RsLearningOp> for LearningOp {
             RsLearningOp::OnCandidate { on } => LearningOp::OnCandidate(on_candidate(on)),
             RsLearningOp::OnPage { on } => LearningOp::OnPage(on_candidate(on)),
             RsLearningOp::Undo { token } => LearningOp::Undo(token),
+            RsLearningOp::UndoGone { token } => LearningOp::UndoGone(token),
             RsLearningOp::UseHabits { on } => LearningOp::UseHabits(on),
             RsLearningOp::ClearRecent { span } => LearningOp::ClearRecent(match span {
                 RsSpan::TenMinutes => Span::TenMinutes,
@@ -822,6 +825,9 @@ impl From<RsLearningOp> for LearningOp {
                 RsListed::Demoted => Listed::Demoted,
             }),
             RsLearningOp::RemoveWords { words } => LearningOp::RemoveWords(user_words(words)),
+            RsLearningOp::EditWord { word, text, pinyin } => {
+                LearningOp::EditWord { word: word.into(), text: text.0, pinyin: pinyin.0 }
+            }
             RsLearningOp::RestoreCorrection { texts } => LearningOp::RestoreCorrection(units(texts)),
             RsLearningOp::VoiceAlways { text, on } => LearningOp::VoiceAlways { text: text.0, on },
             RsLearningOp::RemoveItems { items } => LearningOp::RemoveItems(items.into_iter().map(Into::into).collect()),

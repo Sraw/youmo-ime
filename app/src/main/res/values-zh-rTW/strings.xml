@@ -831,7 +831,6 @@
     <string name="learning_try_again_not_saving">沒做成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
     <string name="learning_change_refused">沒改成：現在存不下，清出一些儲存空間後再試</string>
     <string name="learning_change_refused_not_saving">沒改成：學習記錄現在改不了，重新啟動鍵盤後再試</string>
-    <string name="learning_edit_refused">沒改成：現在存不下，新舊兩個詞都還在；清出一些儲存空間後刪掉不要的那個</string>
     <string name="learning_not_all_saved">沒全存下：清出一些儲存空間後再試一次</string>
     <string name="learning_reverted">已退回還原前</string>
     <string name="learning_backup_this_install">這次安裝存的</string>

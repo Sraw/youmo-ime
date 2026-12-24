@@ -445,7 +445,7 @@ fn a_small_change_written_after_a_large_one_refused_is_not_told_as_saved() {
 fn a_deletion_the_disk_refuses_is_not_done() {
     let remove = |t: &Typist, kind| {
         let rows = t.user_words(kind).unwrap();
-        t.kept(|t| t.remove_words(kind, &rows)).unwrap()
+        t.kept(|t| t.remove_words(kind, &rows)).unwrap().map(|r| r.count)
     };
     let drop = |t: &Typist| {
         let batch = t.import_batches().unwrap().remove(0);

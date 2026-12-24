@@ -116,7 +116,7 @@ struct EnglishWordsPage {
   page() {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
-        Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone))
+        Text(listStatus(this.read.of(this.s.words).at, opsOf(this.s.wordOps), this.s.wordsDone))
           .fontSize(13).fontColor(GREY).margin({ top: 4, bottom: 8 }).id('english-status')
         ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (line: string) => {
           Text(line).fontSize(13).fontColor(RED).margin({ bottom: 4 })

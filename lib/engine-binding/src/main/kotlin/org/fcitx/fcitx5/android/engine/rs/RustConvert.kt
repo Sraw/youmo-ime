@@ -285,6 +285,7 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
     is LearningOp.OnCandidate -> RsLearningOp.OnCandidate(rsOn(op))
     is LearningOp.OnPage -> RsLearningOp.OnPage(rsOn(op.op))
     is LearningOp.Undo -> RsLearningOp.Undo(op.token)
+    is LearningOp.UndoGone -> RsLearningOp.UndoGone(op.token)
     is LearningOp.UseHabits -> RsLearningOp.UseHabits(op.on)
     is LearningOp.ClearRecent -> RsLearningOp.ClearRecent(
         when (op.span) {
@@ -305,6 +306,7 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
         },
     )
     is LearningOp.RemoveWords -> RsLearningOp.RemoveWords(op.words.map(::rsUserWord))
+    is LearningOp.EditWord -> RsLearningOp.EditWord(rsUserWord(op.word), op.text, op.pinyin)
     is LearningOp.RestoreCorrection -> RsLearningOp.RestoreCorrection(op.texts)
     is LearningOp.VoiceAlways -> RsLearningOp.VoiceAlways(op.text, op.on)
     is LearningOp.RemoveItems -> RsLearningOp.RemoveItems(op.items.map(::rsListedItem))

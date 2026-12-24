@@ -33,7 +33,7 @@ import { onStoreWanted } from '../common/StoreCalls';
 import { DoneNotes, Mailbox, SettleDoors, SettleHost, Settler } from '../common/Settle';
 import { KeptList, KeptRestored } from '../common/KeptBackups';
 import { Exported, ImportCounts, Imports } from '../common/WordFiles';
-import { EnglishRow, ImportBatch, ItemRow, WordPut, WordRow } from '../common/Words';
+import { EnglishRow, ImportBatch, ItemRow, WordPut, WordsGone, WordRow } from '../common/Words';
 import { Field } from './Field';
 import { KeyFeedback } from './KeyFeedback';
 import { PANEL_ROOM } from './PanelRoom';
@@ -3971,8 +3971,17 @@ class EngineDoors implements SettleDoors {
     return out;
   }
 
-  removeWords(kind: string, rows: WordRow[]): number {
+  removeWords(kind: string, rows: WordRow[]): WordsGone {
     return this.engine.removeWords(kind, rows as UserWord[]);
+  }
+
+  undoRemoval(undo: string): string {
+    return this.engine.undoRemoval(undo);
+  }
+
+  editWord(kind: string, word: WordRow, text: string, pinyin: string): WordPut {
+    const put = this.engine.editWord(kind, word as UserWord, text, pinyin);
+    return { outcome: put.outcome, pinyin: put.pinyin };
   }
 
   userWords(kind: string): WordRow[] {
