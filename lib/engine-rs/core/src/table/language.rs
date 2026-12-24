@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-use crate::data::{NgramModel, PinyinDictionary, Vocabulary};
+use crate::data::{NO_WORD, NgramModel, PinyinDictionary, Vocabulary};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, TextWordsScratch};
 use crate::learn::{Code, Habits, Off};
 use crate::rerank::SentencePicker;
@@ -165,6 +165,17 @@ impl<'d> TableLanguage<'d> {
             }
             None => texts.iter().map(|t| self.words.log_prob_in(t, prev2, prev, &mut scratch)).collect(),
         })
+    }
+
+    /// What the model holds each of [texts] to be worth whatever goes before: near [log_probs](Self::log_probs), and
+    /// a fraction of its work.
+    pub fn log_probs_alone(&self, texts: &[Text]) -> Vec<f32> {
+        let mut scratch = TextWordsScratch::default();
+        let alone = |t: &Text| match self.words.id(t) {
+            NO_WORD => self.words.log_prob_in(t, NO_WORD, NO_WORD, &mut scratch),
+            id => self.words.model().score1(id),
+        };
+        texts.iter().map(alone).collect()
     }
 
     /// `words.logProb(text, before)`.

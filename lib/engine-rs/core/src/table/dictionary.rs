@@ -172,6 +172,11 @@ impl<'a> TableDictionary<'a> {
         self.table.prefix_range(prefix)
     }
 
+    /// The keys, sorted.
+    pub fn sorted_keys(&self) -> &[u16] {
+        &self.sorted_keys
+    }
+
     /// `firstOf`: the first entry under [prefix].
     pub fn first_of(&self, prefix: &[u16]) -> Option<usize> {
         let r = self.table.prefix_range(prefix);

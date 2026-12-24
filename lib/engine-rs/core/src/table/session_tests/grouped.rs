@@ -1,0 +1,377 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! A table on keys of several letters: what is found, its order, and what commits when.
+
+use super::*;
+use crate::pinyin::{Near, NineKeyLetters, Touch, place};
+use std::collections::{BTreeMap, HashSet};
+
+const FOURTEEN: [&str; 14] = ["qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m"];
+const EIGHTEEN: [&str; 18] =
+    ["q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l", "z", "xc", "v", "bn", "m"];
+
+fn grouping(groups: &[&str]) -> Grouping {
+    Grouping { letters: NineKeyLetters::custom(groups), by_place: false, picked_char: None }
+}
+
+fn on(groups: &[&str], options: TableOptions) -> TableOptions {
+    TableOptions { grouping: Some(Arc::new(grouping(groups))), ..options }
+}
+
+fn pressed(groups: &[&str], letters: &str) -> Text {
+    let keys = NineKeyLetters::custom(groups);
+    u16s(letters).into_iter().map(|c| keys.key(c)).collect()
+}
+
+/// [letters]' keys pressed.
+fn press(t: &mut Typing, groups: &[&str], letters: &str) -> Snapshot {
+    let shown = pressed(groups, letters).into_iter().map(|c| t.act(Action::key(c))).last();
+    shown.expect("keys")
+}
+
+fn listed(t: &mut Typing) -> Vec<String> {
+    t.session.candidates(0, 10_000).into_iter().map(|c| lossy(&c.text)).collect()
+}
+
+struct Dice(u64);
+
+impl Dice {
+    fn roll(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 % n as u64) as usize
+    }
+}
+
+/// The table's words with those from outside it.
+struct Everything {
+    table: Vec<(Text, Text)>,
+    outside: Vec<(Text, Text)>,
+}
+
+/// The texts [keys] may be, each by its shortest code, as a plain scan of [all] finds them.
+fn scanned(all: &Everything, letters: &NineKeyLetters, keys: &[u16]) -> BTreeMap<String, usize> {
+    let wild = u16::from(b'z');
+    let reads = |key: u16, c: u16| match letters.letters(key) {
+        [] => key == wild || key == c,
+        [one] => *one == wild || *one == c,
+        several => several.contains(&c),
+    };
+    let guessed = keys.iter().any(|&k| k == wild || letters.letters(k) == [wild]);
+    let mut found = BTreeMap::new();
+    let outside = all.outside.iter().filter(|_| !guessed);
+    for (code, text) in all.table.iter().chain(outside) {
+        let long = if guessed { code.len() == keys.len() } else { code.len() >= keys.len() };
+        if long && keys.iter().zip(code).all(|(&k, &c)| reads(k, c)) {
+            let n = found.entry(lossy(text)).or_insert(code.len());
+            *n = code.len().min(*n);
+        }
+    }
+    found
+}
+
+#[test]
+fn what_is_found_is_what_a_scan_of_the_whole_table_finds() {
+    let typist = Typist::new();
+    let mut dice = Dice(20_261_224);
+    for round in 0..60 {
+        let code = |d: &mut Dice| -> String { (0..1 + d.roll(4)).map(|_| char::from(b"abcdefg"[d.roll(7)])).collect() };
+        let text =
+            |d: &mut Dice, from: u32| char::from_u32(from + d.roll(150) as u32).expect("a character").to_string();
+        let mut entries: Vec<(String, String)> =
+            (0..20 + dice.roll(300)).map(|_| (code(&mut dice), text(&mut dice, 0x4e00))).collect();
+        entries.sort();
+        entries.dedup();
+        let lines: Vec<String> = entries.iter().map(|(c, t)| format!("{c} {t}")).collect();
+        let table = made("header.键码=abcdefg\nheader.码长=4\n", &lines.iter().map(String::as_str).collect::<Vec<_>>());
+        let words = |d: &mut Dice, from: u32| -> Vec<(&'static str, &'static str)> {
+            let word = |d: &mut Dice| {
+                let (c, t): (&str, &str) = (code(d).leak(), text(d, from).leak());
+                (c, t)
+            };
+            (0..d.roll(30)).map(|_| word(d)).collect()
+        };
+        let shared = Given { words: words(&mut dice, 0x5000), longer: Vec::new(), ..Given::default() };
+        let outside = shared.words.iter().map(|(c, t)| (u16s(c), u16s(t))).collect();
+        let shared = Rc::new(shared);
+        let all = Everything { table: entries.iter().map(|(c, t)| (u16s(c), u16s(t))).collect(), outside };
+
+        let mut left: Vec<char> = "abcdefgz".chars().collect();
+        let mut groups: Vec<String> = Vec::new();
+        while !left.is_empty() {
+            let n = (1 + dice.roll(3)).min(left.len());
+            groups.push((0..n).map(|_| left.remove(dice.roll(left.len()))).collect());
+        }
+        let groups: Vec<&str> = groups.iter().map(String::as_str).collect();
+        let letters = NineKeyLetters::custom(&groups);
+        let options = || TableOptions { pinyin_key: None, roots: None, ..on(&groups, TableOptions::wubi()) };
+        let session = || typist.with(&table, TableParts { shared: shared.clone(), ..typist.parts(&table, options()) });
+        for _ in 0..25 {
+            let mut t = session();
+            let mut keys = Text::new();
+            for _ in 0..1 + dice.roll(8) {
+                // the engine takes a Backspace or a key anywhere in the code; one a code leads nowhere from commits
+                if !keys.is_empty() && dice.roll(4) == 0 {
+                    let at = dice.roll(keys.len());
+                    t.act(Action::Cursor(at as i32 + 1));
+                    t.act(Action::Backspace);
+                    keys.remove(at);
+                } else {
+                    let c = u16::from(b"abcdefgz"[dice.roll(8)]);
+                    // a letter itself now and then, as one fixed
+                    let key = if c != u16::from(b'z') && dice.roll(8) == 0 { c } else { letters.key(c) };
+                    let mut next = keys.clone();
+                    next.push(key);
+                    if keys.len() == 4 || scanned_start(&all, &letters, &next) == 0 {
+                        continue;
+                    }
+                    t.act(Action::Cursor(keys.len() as i32));
+                    t.act(Action::key(key));
+                    keys = next;
+                }
+                if keys.is_empty() {
+                    continue;
+                }
+                let expected = scanned(&all, &letters, &keys);
+                let got = listed(&mut t);
+                let why = format!("round {round}: {groups:?} {:?}", letters.as_typed(&keys));
+                assert_eq!(got.iter().cloned().collect::<std::collections::BTreeSet<_>>().len(), got.len(), "{why}");
+                let mut sorted: Vec<&String> = got.iter().collect();
+                sorted.sort();
+                assert_eq!(sorted, expected.keys().collect::<Vec<_>>(), "{why}");
+                let lengths: Vec<usize> = got.iter().map(|t| expected[t]).collect();
+                assert!(lengths.is_sorted(), "{why}: {lengths:?}");
+            }
+        }
+    }
+}
+
+/// How many codes start as [keys] may.
+fn scanned_start(all: &Everything, letters: &NineKeyLetters, keys: &[u16]) -> usize {
+    let wild = u16::from(b'z');
+    let is_wild = |k: u16| k == wild || letters.letters(k) == [wild];
+    let guessed = keys.iter().any(|&k| is_wild(k));
+    let on = |k: u16, c: u16| is_wild(k) || k == c || letters.letters(k).contains(&c);
+    let words = all.table.iter().chain(all.outside.iter().filter(|_| !guessed));
+    words.filter(|(code, _)| code.len() >= keys.len() && keys.iter().zip(code).all(|(&k, &c)| on(k, c))).count()
+}
+
+#[test]
+fn short_codes_keep_their_tables_order_and_whole_ones_go_by_frequency_the_shorter_first() {
+    let typist = Typist::new();
+    // 事 is the model's most frequent of these, 亇 one of its rare ones
+    let table = dictionary(&["q 亇", "q 事", "w 是", "qqqq 亇", "wqqq 事", "qwqqa 好"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    let shown = texts(&press(&mut t, &FOURTEEN, "q").candidates);
+    let place = |t: &str| shown.iter().position(|s| s == t).expect("listed");
+    assert!(place("亇") < place("事"), "the code's own order: {shown:?}");
+    press(&mut t, &FOURTEEN, "qqq");
+    assert_eq!(listed(&mut t), ["事", "亇", "好"]);
+}
+
+#[test]
+fn of_more_words_than_are_weighed_after_the_text_the_frequent_ones_lead_and_all_are_listed() {
+    let typist = Typist::new();
+    let rare: Vec<String> = (0..300).filter_map(|i| char::from_u32(0x6000 + i)).map(String::from).collect();
+    let mut entries: Vec<String> = rare.iter().map(|w| format!("qqqq {w}")).collect();
+    // last in the table
+    entries.extend(["wqqq 亇".into(), "wwqq 事".into()]);
+    let table = dictionary(&entries.iter().map(String::as_str).collect::<Vec<_>>());
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    press(&mut t, &FOURTEEN, "qqqq");
+    let shown = listed(&mut t);
+    let place = |t: &str| shown.iter().position(|s| s == t).expect("listed");
+    assert_eq!(shown[0], "事");
+    assert!(place("亇") < 128);
+    let (once, all): (HashSet<&String>, _) = (shown.iter().collect(), rare.len() + 2);
+    assert_eq!((once.len(), shown.len()), (all, all));
+}
+
+#[test]
+fn nothing_commits_itself_and_a_key_past_a_full_code_or_leading_nowhere_tops_the_first() {
+    let typist = Typist::new();
+    let table = dictionary(&["qqqq 你", "aaaa 工", "ggd 天"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::wubi()));
+    let s = press(&mut t, &FOURTEEN, "wwww");
+    assert_eq!(
+        (lossy(&s.commit), lossy(&s.preedit), texts(&s.candidates)),
+        ("".into(), t_roots("qqqq"), vec!["你".into()])
+    );
+    assert!(t.session.tops(pressed(&FOURTEEN, "a")[0]));
+    let s = press(&mut t, &FOURTEEN, "a");
+    assert_eq!((lossy(&s.commit), lossy(&s.preedit)), ("你".into(), t_roots("a")));
+    press(&mut t, &FOURTEEN, "aaa");
+    let s = t.act(Action::Select(0));
+    assert_eq!(lossy(&s.commit), "工");
+    // nothing starts gga or gha
+    let s = press(&mut t, &FOURTEEN, "gga");
+    assert_eq!((lossy(&s.commit), lossy(&s.preedit)), ("天".into(), t_roots("a")));
+}
+
+fn t_roots(code: &str) -> String {
+    lossy(&TableOptions::wubi().shown(&u16s(code)))
+}
+
+#[test]
+fn a_code_leading_nowhere_stays_where_the_table_tops_nothing_by_it() {
+    let typist = Typist::new();
+    let table = made("header.键码=abcdefghijklmnopqrstuvwxyz\nheader.码长=5\n", &["ab 甲", "abcde 乙", "k 丙"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::cangjie()));
+    let s = press(&mut t, &FOURTEEN, "abk");
+    assert_eq!(
+        (lossy(&s.commit), s.candidates.len(), s.preedit),
+        ("".into(), 0, shown_of(&TableOptions::cangjie(), "abj"))
+    );
+    t.act(Action::Backspace);
+    let s = press(&mut t, &FOURTEEN, "cde");
+    assert_eq!(texts(&s.candidates), ["乙"], "五码");
+    assert_eq!(lossy(&press(&mut t, &FOURTEEN, "k").commit), "乙");
+}
+
+fn shown_of(options: &TableOptions, code: &str) -> Text {
+    options.shown(&u16s(code))
+}
+
+#[test]
+fn the_code_row_reads_as_the_first_candidate_and_a_hint_is_its_whole_code() {
+    let typist = Typist::new();
+    let table = dictionary(&["wsaa 事", "qsab 好"]);
+    let options = TableOptions { roots: None, ..on(&FOURTEEN, kept()) };
+    let mut t = typist.session(&table, options.clone());
+    let s = press(&mut t, &FOURTEEN, "qa");
+    let first = lossy(&s.candidates[0]);
+    let code = if first == "事" { "wsaa" } else { "qsab" };
+    assert_eq!((lossy(&s.preedit), lossy(&s.hints[0])), (code[..2].to_string(), code.to_string()));
+    assert_eq!(lossy(&t.act(Action::CommitRaw).commit), code[..2]);
+
+    // 好's letter fixed, and an empty code
+    let mut t = typist.session(&table, TableOptions { no_match_auto_select_length: 0, ..options });
+    press(&mut t, &FOURTEEN, "qa");
+    assert!(t.session.fix_letter(u16::from(b'q')) && !t.session.fix_letter(u16::from(b'q')));
+    assert_eq!(listed(&mut t), ["好"]);
+    let s = press(&mut t, &FOURTEEN, "m");
+    assert_eq!((lossy(&s.preedit), s.candidates.len()), ("qam".into(), 0));
+}
+
+#[test]
+fn a_wildcard_is_one_only_on_a_key_of_its_own() {
+    let typist = Typist::new();
+    let table = dictionary(&["qa 事", "qx 好", "qxa 是"]);
+    let of = |groups: &[&str], keys: &[u16]| {
+        let mut t = typist.session(&table, TableOptions { pinyin_key: None, ..on(groups, kept()) });
+        keys.iter().for_each(|&k| drop(t.act(Action::key(k))));
+        let mut l = listed(&mut t);
+        l.sort();
+        l
+    };
+    assert_eq!(of(&EIGHTEEN, &pressed(&EIGHTEEN, "qz")), ["事", "好"]);
+    assert_eq!(of(&FOURTEEN, &pressed(&FOURTEEN, "qz")), ["好", "是"], "zx is x");
+    let mut held = pressed(&FOURTEEN, "q");
+    held.push(u16::from(b'z'));
+    assert_eq!(of(&FOURTEEN, &held), ["事", "好"], "z itself held");
+}
+
+#[test]
+fn a_symbols_key_stands_for_itself() {
+    let typist = Typist::new();
+    let table = made("header.键码=abcdefghijklmnopqrstuvwxyz;'\nheader.码长=4\n", &["a; 甲", "s' 乙", "ab 丙"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::erbi()));
+    press(&mut t, &FOURTEEN, "a;");
+    assert_eq!(listed(&mut t), ["甲"]);
+}
+
+#[test]
+fn what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事", "wwiy 是"]);
+    let grouped = || typist.session(&table, on(&FOURTEEN, kept()));
+    let mut t = grouped();
+    press(&mut t, &FOURTEEN, "wqiy");
+    let last = listed(&mut t)[2].clone();
+    t.act(Action::Pick(2));
+    press(&mut t, &FOURTEEN, "wqiy");
+    let at = listed(&mut t).iter().position(|t| *t == last).expect("listed");
+    t.act(Action::Pick(at as i32));
+    let mut t = grouped();
+    press(&mut t, &FOURTEEN, "wqiy");
+    assert_eq!(listed(&mut t)[0], last);
+    assert!(t.session.offers(0).has(Offer::Forget));
+    // a letter fixed is the same keys, and what was learned under them
+    t.act(Action::Reset);
+    press(&mut t, &FOURTEEN, "wqi");
+    t.act(Action::Pin(0));
+    let pinned = listed(&mut t)[0].clone();
+    let mut t = grouped();
+    press(&mut t, &FOURTEEN, "wqi");
+    assert_eq!(listed(&mut t)[0], pinned);
+    // on the 26 keys nothing is
+    let code = lossy(&table.code_of(&u16s(&last)).expect("a code"));
+    assert_eq!(typist.uses(&code, &last), 0);
+    assert_eq!(typist.uses(&lossy(&pressed(&FOURTEEN, "wqiy")), &last), 2);
+}
+
+#[test]
+fn the_users_words_go_before_what_the_table_has_second_and_a_custom_phrase_never_first() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事"]);
+    let shared = Rc::new(Given { words: vec![("wwiy", "你你")], own: true, ..Given::default() });
+    let own = CustomPhrases::parse("qw,1=谢谢\nqe,1=不是\n");
+    let phrases = PhraseBook::new(own, CustomPhrases::empty(), Box::new(|_| Ok(())));
+    let parts = TableParts { shared, phrases, ..typist.parts(&table, on(&FOURTEEN, kept())) };
+    let mut t = typist.with(&table, parts);
+    press(&mut t, &FOURTEEN, "qq");
+    let l = listed(&mut t);
+    assert_eq!((l.iter().position(|t| t == "谢谢"), l.contains(&"不是".to_string())), (Some(1), false), "{l:?}");
+    press(&mut t, &FOURTEEN, "iy");
+    assert_eq!(listed(&mut t), ["事", "你你", "你"], "a learned word's place, as on the 26 keys");
+}
+
+#[test]
+fn a_taps_side_weighs_the_letters_where_it_is_asked_to() {
+    let typist = Typist::new();
+    let table = dictionary(&["qaaa 囗", "waaa 囝"]);
+    let first = |by_place: bool, at: f32| {
+        let g = Grouping { by_place, ..grouping(&FOURTEEN) };
+        let options = TableOptions { grouping: Some(Arc::new(g)), ..kept() };
+        let mut t = typist.session(&table, options);
+        let touch = Touch { dx: at - 0.5, dy: 0.0, width_dp: 80.0, height_dp: 56.0, stacked: false, near: Vec::new() };
+        let char = pressed(&FOURTEEN, "q")[0];
+        t.act(Action::Key { char, glided: false, at: place(at, 0.5), touch: Some(touch), caps_lock: false });
+        press(&mut t, &FOURTEEN, "aaa");
+        listed(&mut t)[0].clone()
+    };
+    let plain = first(false, 0.0);
+    assert_eq!(first(false, 1.0), plain);
+    assert_eq!([first(true, 0.0), first(true, 1.0)], ["囗", "囝"]);
+}
+
+#[test]
+fn a_tap_by_a_groups_edge_reads_as_the_group_beside_it_where_its_own_leads_nowhere() {
+    let typist = Typist::new();
+    let table = dictionary(&["qa 是", "qaaa 事"]);
+    let options = on(&FOURTEEN, kept());
+    let mut t = typist.with(&table, TableParts { slips: Some(SLIPS), ..typist.parts(&table, options) });
+    press(&mut t, &FOURTEEN, "qa");
+    let near = Near { char: pressed(&FOURTEEN, "a")[0], nx: -1.0, ny: 0.0, nw: 1.0, nh: 1.0, stacked: false };
+    let touch = Touch { dx: -0.49, dy: 0.0, width_dp: 80.0, height_dp: 56.0, stacked: false, near: vec![near] };
+    let char = pressed(&FOURTEEN, "d")[0];
+    t.act(Action::Key { char, glided: false, at: f32::NAN, touch: Some(touch), caps_lock: false });
+    assert_eq!(listed(&mut t), ["事"]);
+}
+
+#[test]
+fn a_pinyin_entry_is_read_by_the_same_keys_after_the_codes() {
+    let typist = Typist::new();
+    // z is on no code's key, and is pinyin's
+    let meta = "header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n";
+    let table = made(meta, &["@zai 在", "@xai 再", "@ma 吗", "xs 甲", "cs 乙"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::wubi_pinyin()));
+    press(&mut t, &FOURTEEN, "xa");
+    assert_eq!(listed(&mut t), ["甲", "再", "在"]);
+    press(&mut t, &FOURTEEN, "i");
+    let mut both = listed(&mut t);
+    both.sort();
+    assert_eq!(both, ["再", "在"]);
+}

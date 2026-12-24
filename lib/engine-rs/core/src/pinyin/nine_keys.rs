@@ -42,6 +42,15 @@ const TYPINGS: usize = 64;
 const PLACE_ROWS: i32 = 9;
 const PLACE_SPAN: f32 = 2.0;
 
+// how a tap on a layout's own groups weighs a key's letters: nothing until this much farther (dp) from a letter's part of
+// the key than the key's middle is, so one who aims at the middle is not misread; then so much (log10) a dp, up to
+// [LEAN]
+const DEAD_DP: f32 = 21.0;
+const LEAN_PER_DP: f32 = 0.3;
+const LEAN: f32 = 3.0;
+/// A key of a tap told without its size
+pub const KEY_DP: (f32, f32) = (60.0, 56.0);
+
 const FIRST_PRIVATE_CODE: u16 = 0xF8C0;
 const FIRST_G14_CODE: u16 = 0xF8DA;
 const FIRST_NINE_SP_CODE: u16 = 0xF8F4;
@@ -335,6 +344,19 @@ impl NineKeyLetters {
             (0..row.len()).map(|i| (from(x, i, row.len()) * w).hypot(dy)).collect::<Vec<_>>()
         };
         rows.iter().enumerate().flat_map(each).collect()
+    }
+
+    /// How far a tap at [place] on [key], (width, height) dp in size, goes against each of its letters (log10); empty where
+    /// no place weighs them. [stacked]: a layout puts the letters one over another.
+    pub fn weighed(&self, key: u16, place: f32, (w, h): (f32, f32), stacked: bool) -> Vec<f32> {
+        if place.is_nan() || !self.weighs(key) {
+            return Vec::new();
+        }
+        // a place of one number runs along the letters: down a key a layout stacks
+        let size = if stacked && place_y(place).is_nan() { (h, w) } else { (w, h) };
+        let middle = self.away(key, self::place(HALF, HALF), size);
+        let tapped = self.away(key, place, size);
+        tapped.iter().zip(&middle).map(|(t, m)| (LEAN_PER_DP * (t - m - DEAD_DP)).clamp(0.0, LEAN)).collect()
     }
 
     /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as

@@ -439,6 +439,58 @@ impl SharedWords for Shared<'_> {
             || self.merged_now().is_some_and(|(i, _)| i.leads_anywhere(prefix))
     }
 
+    fn each_leads(&self, prefixes: &[Text]) -> Vec<bool> {
+        if prefixes.is_empty() {
+            return Vec::new();
+        }
+        let coded = (!self.dictionaries_only).then(|| self.coded());
+        let merged = self.merged_now();
+        let leads = |p: &Text| {
+            coded.iter().flatten().any(|c| c.leads_anywhere(p))
+                || merged.as_ref().is_some_and(|(i, _)| i.leads_anywhere(p))
+        };
+        prefixes.iter().map(leads).collect()
+    }
+
+    fn under(&self, codes: &[Text]) -> Vec<Coded> {
+        let coded = (!self.dictionaries_only).then(|| self.coded());
+        let merged = self.merged_now();
+        let mut seen = std::collections::HashSet::new();
+        let of = |code: &Text| -> Vec<Coded> {
+            let own = coded.iter().flatten().flat_map(|c| c.under(code)).map(|t| (code.clone(), t.clone()));
+            own.chain(merged.iter().flat_map(|(i, file)| i.exact(code, file))).collect()
+        };
+        codes.iter().flat_map(of).filter(|w| seen.insert(w.clone())).collect()
+    }
+
+    fn mine_under(&self, codes: &[Text]) -> Vec<Coded> {
+        if self.dictionaries_only {
+            return Vec::new();
+        }
+        let (own, added) = (self.own(), self.added());
+        let of = |code: &Text| -> Vec<Coded> {
+            let own = own.under(code);
+            let added = added.under(code).iter().filter(|t| !own.contains(t));
+            own.iter().chain(added).map(|t| (code.clone(), t.clone())).collect()
+        };
+        codes.iter().flat_map(of).collect()
+    }
+
+    fn going_on<'a>(&self, prefixes: &[Text]) -> Vec<Box<dyn Iterator<Item = Coded> + 'a>>
+    where
+        Self: 'a,
+    {
+        let coded = (!self.dictionaries_only).then(|| self.coded());
+        let merged = self.merged_now();
+        let mut out = Vec::new();
+        for p in prefixes {
+            let words = coded.iter().flatten().flat_map(|c| c.words(p)).collect();
+            out.push(crate::table::longer_first(words, p.len()));
+            out.extend(merged.iter().map(|(i, file)| i.longer(p, true, file.clone())));
+        }
+        out
+    }
+
     // the gate besides isBlockedWord (two characters at least): a lone held character is held too
     fn blocked(&self, text: &[u16]) -> bool {
         let mut lexicon = self.parts.lexicon.borrow_mut();

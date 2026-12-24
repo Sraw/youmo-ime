@@ -29,6 +29,9 @@ impl<'d> TableSession<'d> {
     /// `rank`: [code]'s candidates ranked lazily: outside words after the table's own of equal length (only the
     /// user's own where a lone entry would commit itself), blocked ones out, the pin first.
     pub(super) fn rank(&mut self, code: &[u16]) -> Ranking<'d> {
+        if self.options.grouping.is_some() {
+            return self.rank_grouped(code);
+        }
         let here = self.keyed(code);
         let blocked_here: HashSet<Text> = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
@@ -56,7 +59,7 @@ impl<'d> TableSession<'d> {
                 || (pinned.as_ref() != Some(t) && !demoted.is_empty() && demoted.contains(&s.simplify(t)))
         };
         let own_at = |at: usize| found.own(at);
-        let by_habit = self.by_habit(code, placed, ranks, own_at, aside, text);
+        let by_habit = self.by_habit(code, &[code.to_vec()], placed, ranks, own_at, aside, text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
         let front = pinned.filter(|p| !shown.iter().any(|&at| found.text(at, table) == *p)).and_then(|p| {
@@ -64,12 +67,12 @@ impl<'d> TableSession<'d> {
             order.first(&mut found, |f, at| f.text(at, table) == p, word)
         });
         let next = head.len();
-        let source = Source { found, order, front, shown, shown_at: 0, next };
+        let source = Source { found, order, front, shown, shown_at: 0, next, rest: None };
         Ranking::new(Some(source), blocked_here, own, custom).with_demoted(demoted, pinned_text, self.options.page_size)
     }
 
     // `hidden`: blocked under the code, or 生僻字屏蔽
-    fn hidden(&self, blocked_here: &HashSet<Text>, t: &[u16]) -> bool {
+    pub(super) fn hidden(&self, blocked_here: &HashSet<Text>, t: &[u16]) -> bool {
         blocked_here.contains(t) || self.language.as_ref().is_some_and(|l| (l.held)(t))
     }
 
@@ -256,9 +259,12 @@ impl<'d> TableSession<'d> {
         self.shared.words(&c).into_iter().find(|(wc, wt)| *wc == c && wt == text).map(Item::outside)
     }
 
-    fn by_habit(
+    // [codes]: those [code], what was typed, is
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn by_habit(
         &mut self,
         code: &[u16],
+        codes: &[Text],
         original: Vec<usize>,
         reach: usize,
         own: impl Fn(usize) -> bool,
@@ -270,7 +276,7 @@ impl<'d> TableSession<'d> {
             None
         } else {
             let prev = self.word_before();
-            let mut mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
+            let mut mine: Vec<Text> = self.shared.mine_under(codes).into_iter().map(|(_, t)| t).collect();
             // what the table has itself too, as a learned one is found
             let mut added: Vec<(usize, Text)> = original[..reach]
                 .iter()
@@ -281,7 +287,7 @@ impl<'d> TableSession<'d> {
             added.sort_unstable();
             mine.extend(added.into_iter().map(|(_, t)| t));
             // the user's of 0.7.3 that could not be converted
-            mine.extend(self.saved.saved(code).into_iter().filter(|(c, _)| c == code).map(|(_, t)| t));
+            mine.extend(codes.iter().flat_map(|c| self.saved.saved(c)).map(|(_, t)| t));
             let aside = |at: usize| aside(self, &text(at));
             habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &aside, &text)
         };

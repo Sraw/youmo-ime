@@ -217,6 +217,25 @@ impl<'a> CodeTable<'a> {
         from..lo
     }
 
+    /// Of [range], entries alike in their first [at] units, those whose next is [c].
+    pub fn going_on(&self, range: &Range<usize>, at: usize, c: u16) -> Range<usize> {
+        let codes = self.codes();
+        let next = |i: usize| {
+            let code = codes.units(i);
+            (code.len() > at).then(|| code.at(at))
+        };
+        let first = |from: usize, before: &dyn Fn(Option<u16>) -> bool| {
+            let (mut lo, mut hi) = (from, range.end);
+            while lo < hi {
+                let mid = (lo + hi) >> 1;
+                if before(next(mid)) { lo = mid + 1 } else { hi = mid }
+            }
+            lo
+        };
+        let from = first(range.start, &|u| u < Some(c));
+        from..first(from, &|u| u <= Some(c))
+    }
+
     /// `exactRange`.
     pub fn exact_range(&self, code: &[u16]) -> Range<usize> {
         let range = self.prefix_range(code);

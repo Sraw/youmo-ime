@@ -1330,6 +1330,17 @@ On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 7
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
 
+**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no keyboard sets it yet): the input is the keys' codes
+(`NineKeyLetters`), a letter told (`TableSession::fix_letter`) or a key of one letter as itself, so a lone `z` or `*` is the wildcard and `zx` is not.
+`table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
+Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the
+codes as long as the keys (what was learned first; under one or two keys each code in its own order and the most frequent head first, past that all by the word model
+after the text before, of a longer list the 128 most frequent alone, and `picked_char` having the sentence model choose among the first five), then the longer codes' words (`Rest`), read as the bar comes to them, the shortest
+first, 64 at a time by frequency. A wildcard finds whole codes of the table alone. `by_place` weighs a key's letters by where it was tapped (`NineKeyLetters::weighed`, 双拼's own groups' too).
+Nothing commits itself; a key past the longest code, or leading nowhere where the table's options say so, tops the first (顶字). Order, pins, 往后排 and blocks under a code are filed by the
+keys (`TableSession::filed`), apart from the 26 keys'. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
+`youmo-eval table-grouped` measures it (specs/testing.md).
+
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
 `engine-wubi98` / `engine-wubipinyin98` (`InputMethodCatalog.VERSIONS`). Sessions are made under the resolved
