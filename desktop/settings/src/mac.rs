@@ -10,7 +10,7 @@ use serde_json::json;
 use std::path::PathBuf;
 use youmo_desk_socket::watch::Own;
 use youmo_scene::APP_VERSION;
-use youmo_settings::door::Door;
+use youmo_settings::{door::Door, passed};
 
 pub fn main() {
     let Some(data) = system::support().map(|s| s.join("Youmo")) else {
@@ -22,9 +22,15 @@ pub fn main() {
     };
     let start = || {
         let app = system::input_method().ok_or_else(|| json!({"error": "not_installed"}))?;
-        system::open(&[app.as_os_str()]).map_err(|why| json!({"error": "not_started", "why": why}))
+        if system::runs(&app) {
+            return Ok(false);
+        }
+        let done = system::open(&[app.as_os_str()]);
+        done.map(|()| true)
+            .map_err(|why| json!({"error": "not_started", "why": why}))
     };
     let run: PathBuf = data.join("run");
+    passed::clear(&run);
     let door = Door::new(data, run.clone(), APP_VERSION, own, Box::new(start));
     window::run(door, run);
 }

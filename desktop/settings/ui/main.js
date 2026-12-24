@@ -70,7 +70,8 @@ export const app = {
   },
 };
 
-let current = 'home';
+// none until the program has said where to begin, or was asked for another meanwhile
+let current;
 let shown = 0;
 
 function side() {
@@ -119,9 +120,11 @@ function failed(e) {
 }
 
 // what the engine's process says changes by itself too: a pack put in, an engine started again
+let polls = false;
 async function poll() {
-  // a page made anew would take what is typed with it
-  if (document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
+  // one that waits for an engine holds up the next, and what the user asks; a page made anew would take what is typed with it
+  if (polls || document.hidden || document.querySelector('dialog') || document.activeElement?.matches('textarea, input')) return;
+  polls = true;
   try {
     const now = await ask('state');
     // turned on in the system's own settings
@@ -129,6 +132,8 @@ async function poll() {
     if (on || JSON.stringify(now) !== JSON.stringify(app.state)) await show();
   } catch {
     // said once the user does something
+  } finally {
+    polls = false;
   }
 }
 
@@ -151,7 +156,7 @@ main.replaceChildren(h('p', { class: 'muted' }, '…'));
 app.system = await system();
 setComputer(app.system.platform);
 setLanguage('', app.system.locale);
-if (app.system.page in PAGES) current = app.system.page;
+current ??= app.system.page in PAGES ? app.system.page : 'home';
 side();
 await show();
 setInterval(poll, POLL_MS);

@@ -15,6 +15,17 @@ const LOOKS: Duration = Duration::from_millis(100);
 const MOST_MS: u64 = 25_000;
 // a start that came to nothing is tried again
 const START_MS: u64 = 5_000;
+// a process that runs may be opening its sockets, or leaving; past this it is there without an engine
+const MUTE_MS: u64 = 3_000;
+
+/// What came of starting the engine's process.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    Done,
+    /// It runs already.
+    Runs,
+    Cannot,
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Fault {
@@ -22,15 +33,18 @@ pub enum Fault {
     Replaced,
     /// There is none, and it cannot be started.
     Unstarted,
+    /// Its process runs, and has none.
+    Mute,
     /// No engine of this version came.
     None,
 }
 
 /// Connects to the engine of `version` whose sockets are in `run`, or that has the folder `data`: one of another version
-/// is asked to leave, and where there is none it is `start`ed, which says whether it could be.
-pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn() -> bool) -> Result<Socket, Fault> {
+/// is asked to leave, and where there is none it is `start`ed.
+pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn() -> Start) -> Result<Socket, Fault> {
     let until = now_ms() + MOST_MS;
     let mut start_at = 0;
+    let mut mute = None;
     while now_ms() < until {
         if own.replaced() {
             return Err(Fault::Replaced);
@@ -44,10 +58,13 @@ pub fn connect(run: &Path, data: &Path, version: &str, own: &Own, start: impl Fn
                 None => {}
             },
             Err(_) if now_ms() >= start_at => {
-                if !start() {
-                    return Err(Fault::Unstarted);
+                let now = now_ms();
+                match start() {
+                    Start::Cannot => return Err(Fault::Unstarted),
+                    Start::Runs if now >= *mute.get_or_insert(now) + MUTE_MS => return Err(Fault::Mute),
+                    Start::Runs => {}
+                    Start::Done => (mute, start_at) = (None, now + START_MS),
                 }
-                start_at = now_ms() + START_MS;
             }
             Err(_) => {}
         }

@@ -204,6 +204,15 @@ final class Shell {
         let silence = failed == nil ? engine?.silence() : nil
         guard let text = failed ?? (silence?.long == true ? silence?.text : nil), text != told else { return }
         told = text
+        say(text, client)
+    }
+
+    /// Beside what is typed, where something is.
+    func say(_ text: String) {
+        if let client = typing?.client { say(text, client) }
+    }
+
+    private func say(_ text: String, _ client: Client) {
         place(client) { [measure] line, screen, scale in
             macNotice(text: text, line: line, width: screen.width, height: screen.height, scale: scale, measure: measure)
         }

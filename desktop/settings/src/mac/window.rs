@@ -4,6 +4,7 @@ use super::{files, system};
 use objc2::MainThreadMarker;
 use serde_json::{Value as Json, json};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::sync_channel;
 use tauri::menu::{Menu, PredefinedMenuItem as Item, Submenu};
 use tauri::webview::PageLoadEvent;
@@ -20,7 +21,32 @@ const HOST: &str = "localhost";
 /// Those that can be asked for from outside, the first where none is.
 const PAGES: [&str; 2] = ["home", "quick"];
 
-struct Run(PathBuf);
+struct Run {
+    dir: PathBuf,
+    // the page has asked where it is to be, and hears of another by an event from then on
+    began: AtomicBool,
+}
+
+impl Run {
+    fn new(dir: PathBuf) -> Run {
+        Run {
+            dir,
+            began: AtomicBool::new(false),
+        }
+    }
+
+    /// The page to begin with, asked for as the page begins.
+    fn first(&self) -> &'static str {
+        let began = self.began.swap(true, Ordering::Relaxed);
+        let page = if began { None } else { asked(&self.dir) };
+        page.unwrap_or(PAGES[0])
+    }
+
+    fn next(&self) -> Option<&'static str> {
+        let began = self.began.load(Ordering::Relaxed);
+        if began { asked(&self.dir) } else { None }
+    }
+}
 
 /// One request to the engine, and its answer. A file is picked by [file] alone.
 #[tauri::command(async)]
@@ -50,7 +76,7 @@ fn file(
         Some(Some(at)) => {
             // the page says what goes on only from here: the panel was over it till now
             let _ = window.eval("window.dispatchEvent(new Event('picked'))");
-            passed::ask(&door, &run.0, kind, &at)
+            passed::ask(&door, &run.dir, kind, &at)
         }
         Some(None) => json!({"cancelled": true}),
         None => json!({"error": "io", "why": "no main thread"}),
@@ -73,10 +99,10 @@ fn on_main<T: Send + 'static>(
 
 /// What macOS says: whether the input method is installed and on, and this program's own state.
 #[tauri::command(async)]
-fn system(app: AppHandle) -> Json {
+fn system(app: AppHandle, run: State<'_, Run>) -> Json {
     json!({
         "installed": system::input_method().is_some(), "enabled": on_main(&app, system::enabled) == Some(true),
-        "locale": system::locale(), "page": PAGES[0], "build": env!("CARGO_PKG_VERSION"), "diag": false, "platform": "macos",
+        "locale": system::locale(), "page": run.first(), "build": env!("CARGO_PKG_VERSION"), "diag": false, "platform": "macos",
     })
 }
 
@@ -94,7 +120,7 @@ fn languages() -> bool {
 pub fn run(door: Door, run: PathBuf) {
     let built = tauri::Builder::default()
         .manage(door)
-        .manage(Run(run))
+        .manage(Run::new(run))
         .menu(menu)
         .invoke_handler(tauri::generate_handler![
             ask, file, system, enable, languages
@@ -104,18 +130,17 @@ pub fn run(door: Door, run: PathBuf) {
     let Ok(app) = built else {
         std::process::exit(1)
     };
-    app.run(|app, event| {
-        let front = match &event {
-            RunEvent::Reopen { .. } => true,
-            RunEvent::WindowEvent {
-                event: WindowEvent::Focused(on),
-                ..
-            } => *on,
-            _ => false,
-        };
-        if front {
+    app.run(|app, event| match event {
+        RunEvent::Reopen { .. } => {
+            // one minimized gets no focus by itself, and so would not look for the page
+            front(app);
             show(app);
         }
+        RunEvent::WindowEvent {
+            event: WindowEvent::Focused(true),
+            ..
+        } => show(app),
+        _ => {}
     });
 }
 
@@ -148,9 +173,18 @@ fn open(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+fn front(app: &AppHandle) {
+    let Some(window) = app.get_webview_window(MAIN) else {
+        return;
+    };
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
 // the page the input method's menu asked for, once
 fn show(app: &AppHandle) {
-    let (Some(window), Some(page)) = (app.get_webview_window(MAIN), asked(&app.state::<Run>().0))
+    let (Some(window), Some(page)) = (app.get_webview_window(MAIN), app.state::<Run>().next())
     else {
         return;
     };
@@ -212,4 +246,26 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             )?,
         ],
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_page_asked_for_is_the_first_or_told_later_but_not_lost() {
+        let dir = std::env::temp_dir().join(format!("youmo-page-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let wants = |page: &str| std::fs::write(dir.join("page"), page).unwrap();
+        let run = Run::new(dir.clone());
+        wants("quick");
+        assert_eq!(run.next(), None, "nobody would hear of it yet");
+        assert_eq!(run.first(), "quick");
+        assert_eq!(run.next(), None, "once");
+        wants("quick");
+        assert_eq!(run.first(), "home", "asked again for what else it says");
+        assert_eq!(run.next(), Some("quick"));
+        assert_eq!(Run::new(dir.clone()).first(), "home");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

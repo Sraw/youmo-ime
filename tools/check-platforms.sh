@@ -6,7 +6,7 @@
 #     android   the debug app, its unit tests' and its device tests' sources
 #     harmony   the app's HAP and its test HAP (entry/src/ohosTest)
 #     ios       the app, the keyboard and every test bundle, for the simulator
-#     mac       the input method and its tests, which take a second and are run
+#     mac       the input method and the settings program, and their tests, which take seconds and are run
 # One line a part with its time and OK, FAILED with the end of its log, or SKIPPED with what this machine lacks. Exit 1 where one
 # failed, 3 where none did but one was skipped: that platform is not known to compile.
 # YOUMO_ORT_DIR as for harmony/tools/build-hap.sh; GRADLE: how Gradle is run (default ./gradlew). LOGS: where the logs go
@@ -62,7 +62,7 @@ ios_lacks() {
 }
 ios() { data && ios/tools/build.sh; }
 mac_lacks() { xcodebuild -version >/dev/null 2>&1 || echo "no Xcode"; }
-mac() { mac/tools/build.sh rust && mac/tools/build.sh test; }
+mac() { mac/tools/build.sh rust && mac/tools/build.sh test && mac/tools/build.sh settings-test; }
 
 [ $# -gt 0 ] || set -- rust android harmony ios mac
 for part; do

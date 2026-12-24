@@ -4216,6 +4216,7 @@ name = "youmo-settings-win"
 version = "0.8.0-test.6"
 dependencies = [
  "ed25519-dalek",
+ "libc",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",

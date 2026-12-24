@@ -109,6 +109,7 @@ class FakeField: NSObject, IMKTextInput {
     }
     func uniqueClientIdentifierString() -> String! {
         Self.onMain()
+        during("name")
         return name
     }
     func string(from _: NSRange, actualRange _: NSRangePointer!) -> String! {

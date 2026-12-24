@@ -225,6 +225,7 @@ export const OWN = {
   e_not_started: ['输入法没能启动：%s。先切换到幽默输入法，再回来试一次', 'The input method did not start: %s. Switch to Youmo IME, then come back and try again'],
   e_replaced: ['幽默输入法刚更新过：关掉这个窗口，再打开一次设置', 'Youmo IME was just updated: close this window and open the settings again'],
   e_no_process: ['连不上输入法的引擎。再试一次；还不行就注销后重新登录', 'The engine of the input method cannot be reached. Try again; if that does not help, sign out and in again'],
+  e_mute: ['输入法开着，但它的引擎没有启动。点菜单栏上的输入法图标，看那里写的原因，点「重试」，再回来', 'The input method runs, but its engine did not start. Click the input menu in the menu bar, see the reason there, click 重试 (try again), then come back'],
   e_lost: ['输入法的引擎重新启动了，没等到回答。看一下改动在不在，再试一次', 'The engine of the input method started again before it answered. See whether the change is there, and try again'],
   e_too_large: ['文件太大，没有导入', 'The file is too large: nothing was imported'],
   e_busy: ['正在检查另一个文件，稍等再试', 'Another file is being checked: try again in a moment'],

@@ -624,7 +624,7 @@ fn a_settings_program_of_another_version_has_the_engine_leave() {
                 std::thread::sleep(Duration::from_secs(1));
             });
         }
-        true
+        admin::Start::Done
     };
     assert!(admin::connect(&place.run(), &place.data_dir(), "99.0.0", &own, start).is_ok());
     assert_eq!(engine.ended(Duration::ZERO).and_then(|s| s.code()), Some(LEFT));

@@ -116,7 +116,7 @@ impl Place {
             c.args(["--exact", "child", "--nocapture"])
                 .env(ENGINE, &data);
             all.lock().unwrap().push(c.spawn().unwrap());
-            Ok(())
+            Ok(true)
         })
     }
 }
@@ -194,6 +194,25 @@ fn with_no_engine_it_says_why_and_the_folder_stays_as_it_is() {
 }
 
 #[test]
+fn a_process_that_runs_without_an_engine_is_not_waited_for() {
+    let place = Place::new();
+    let door = place.door(Box::new(|| Ok(false)));
+    let start = Instant::now();
+    assert_eq!(door.ask(&json!({"do": "state"})), json!({"error": "mute"}));
+    assert!(start.elapsed() < Duration::from_secs(5));
+    // one that was leaving is started once it is gone
+    let (tried, engine) = (AtomicU32::new(0), place.engine());
+    let door = place.door(Box::new(move || {
+        if tried.fetch_add(1, Ordering::Relaxed) < 10 {
+            Ok(false)
+        } else {
+            engine()
+        }
+    }));
+    assert_eq!(door.ask(&json!({"do": "hello"}))["version"], APP_VERSION);
+}
+
+#[test]
 fn an_engine_that_is_not_there_is_started_and_one_that_ended_is_started_again() {
     let place = Place::new();
     let door = place.door(place.engine());
@@ -217,7 +236,14 @@ fn a_file_is_passed_on_and_nothing_of_it_stays_on_the_way() {
     fs::write(&to, "before").unwrap();
     assert_eq!(ask("backup.export", &to)["error"], Json::Null);
     assert!(fs::read(&to).unwrap().starts_with(b"PK"));
+    // locked in the Finder
+    let locked = |flag: &str| {
+        let done = Command::new("/usr/bin/chflags").arg(flag).arg(&to).status();
+        assert!(done.unwrap().success());
+    };
+    locked("uchg");
     let read = ask("backup.file", &to);
+    locked("nouchg");
     assert_eq!(read["platform"], "macos", "{read}");
     // its file on the way is gone by now
     assert_eq!(

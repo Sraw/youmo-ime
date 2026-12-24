@@ -529,6 +529,13 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(menu.items[0].state, .on)
         YoumoController().chosen([kIMKCommandMenuItemName: menu.items[2]])
         XCTAssertEqual(engine.said.last, "menu settings")
+        shell.say("nobody types")
+        XCTAssertFalse(shell.window.shown)
+        _ = type("ni")
+        shell.say("没有装好")
+        XCTAssertTrue(shell.window.shown)
+        around.pass(8000)
+        XCTAssertFalse(shell.window.shown)
         engine.answers = false
         shell.ended("打不了中文")
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))

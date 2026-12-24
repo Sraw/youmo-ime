@@ -7,6 +7,7 @@
 #   mac/tools/build.sh app     mac/build/幽默输入法.app, on the library already built
 #   mac/tools/build.sh settings   mac/build/幽默输入法设置.app, the settings program (desktop/settings)
 #   mac/tools/build.sh test    the tests, on the library already built
+#   mac/tools/build.sh settings-test   all of the settings program compiled, and its tests
 #   mac/tools/build.sh self <text pack> [case]...   the self-test, with a library of its own that can be broken on purpose
 # ENGINE_DATA: the app/build/generated of another checkout, where this one's has not been made (:app:assembleDebug).
 # PROFILE: cargo's (android-dev is built in a minute, and the numbers of the self-test are then not the app's).
@@ -81,20 +82,20 @@ app() {
   echo "$to"
 }
 
-# the settings program is of the desktops' workspace, win/
+# <cargo command> <flag>...: the settings program is of the desktops' workspace, win/
 desktop() {
   . "$repo/tools/rust.sh"
   rust_targets aarch64-apple-darwin
   (
     no_paths
     cd "$repo/win"
-    "$CARGO" build --locked -p youmo-settings-win "$@"
+    "$CARGO" "$1" --locked -p youmo-settings-win "${@:2}"
   )
 }
 
 settings() {
   local to=$OUT/幽默输入法设置.app icons=$OUT/icon.iconset size
-  desktop --release --bin youmo-settings
+  desktop build --release --bin youmo-settings
   rm -rf "$to" "$icons"
   mkdir -p "$to/Contents/MacOS" "$to/Contents/Resources" "$icons"
   cp "$repo/win/target/release/youmo-settings" "$to/Contents/MacOS/"
@@ -139,7 +140,7 @@ self() {
   shift
   library faults --features faults
   GENERATED=$OUT/faults compile "$OUT/SelfTest" -O -module-name SelfTest "$MAC/Tests/Fakes.swift" "$MAC"/SelfTest/*.swift
-  desktop --example ask
+  desktop build --example ask
   cp "$repo/win/target/debug/examples/ask" "$OUT/"
   rm -rf "$OUT/lent"
   mkdir -p "$OUT/lent"
@@ -153,6 +154,7 @@ case $what in
   app) app ;;
   settings) settings ;;
   test) tests ;;
+  settings-test) desktop test --all-targets ;;
   self) shift; self "$@" ;;
-  *) echo "usage: $0 [rust|app|settings|test|self]" >&2; exit 2 ;;
+  *) echo "usage: $0 [rust|app|settings|test|settings-test|self]" >&2; exit 2 ;;
 esac

@@ -683,8 +683,9 @@ impl System for Machine {
     }
     fn open_settings(&self, page: &str) -> Result<(), String> {
         // one that runs is brought to the front by the system, which tells it nothing: it looks here
-        std::fs::write(self.run.join("page"), page).map_err(|e| e.kind().to_string())?;
-        if self.host.open_settings() { Ok(()) } else { Err("not there".to_owned()) }
+        let told = std::fs::write(self.run.join("page"), page).map_err(|e| e.kind().to_string());
+        // on whichever page, where that cannot be written
+        if self.host.open_settings() { told } else { Err("not there".to_owned()) }
     }
     fn shut(&self, data: &std::path::Path) -> Result<(), String> {
         // hundreds of megabytes the user can put in again

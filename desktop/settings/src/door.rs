@@ -3,7 +3,7 @@
 use serde_json::{Value as Json, json};
 use std::path::PathBuf;
 use std::sync::{Mutex, PoisonError};
-use youmo_desk_socket::admin::{self, Fault};
+use youmo_desk_socket::admin::{self, Fault, Start as Came};
 use youmo_desk_socket::stream::Socket;
 use youmo_desk_socket::watch::Own;
 use youmo_wire::link::FOREVER;
@@ -11,8 +11,9 @@ use youmo_wire::long;
 
 const SEND_MS: u64 = 5_000;
 
-/// What starts the engine's process. Err: why it cannot be, in the engine's way of saying what is wrong.
-pub type Start = Box<dyn Fn() -> Result<(), Json> + Send + Sync>;
+/// What starts the engine's process; false: it runs already. Err: why it cannot be, in the engine's way of saying what is
+/// wrong.
+pub type Start = Box<dyn Fn() -> Result<bool, Json> + Send + Sync>;
 
 pub struct Door {
     data: PathBuf,
@@ -36,8 +37,8 @@ impl Door {
         }
     }
 
-    /// The answer to `ask`; `{"error": "no_process"}`, or what [Start] said, where there is no engine to ask, `lost`
-    /// where it ended before it answered.
+    /// The answer to `ask`; `{"error": "no_process"}`, or what [Start] said, where there is no engine to ask, `mute`
+    /// where its process runs without one, `lost` where it ended before it answered.
     pub fn ask(&self, ask: &Json) -> Json {
         let message = ask.to_string();
         let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
@@ -65,10 +66,11 @@ impl Door {
     fn connect(&self) -> Result<Socket, Json> {
         let why = Mutex::new(None);
         let start = || match (self.start)() {
-            Ok(()) => true,
+            Ok(true) => Came::Done,
+            Ok(false) => Came::Runs,
             Err(e) => {
                 *why.lock().unwrap_or_else(PoisonError::into_inner) = Some(e);
-                false
+                Came::Cannot
             }
         };
         let came = admin::connect(&self.run, &self.data, self.version, &self.own, start);
@@ -76,6 +78,7 @@ impl Door {
             let why = why.into_inner().unwrap_or_else(PoisonError::into_inner);
             match fault {
                 Fault::Replaced => json!({"error": "replaced"}),
+                Fault::Mute => json!({"error": "mute"}),
                 Fault::Unstarted | Fault::None => {
                     why.unwrap_or_else(|| json!({"error": "no_process"}))
                 }

@@ -1113,7 +1113,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`、`testAScreenReaderKeepsWhatItAskedForWhileTheListIsTheSame`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。
 
 ### HK-M23 [P0] macOS：第一次导入文字包，一边导入一边打字
-- **前提**：刚装好，还没有文字包；文字包在「下载」里，另备一个改坏的、一个只有一半的。
+- **前提**：刚装好，还没有文字包；文字包在「下载」里，另备一个改坏的、一个只有一半的；好的那个在访达里锁上。
 - **操作**：在设置首页点「导入文字包」，先选改坏的，再选只有一半的，最后选好的；导入时在备忘录里不停打字母。
 - **预期**：前两个说包不完整，什么也没留下；好的能进。导入时字母一个不少直接进备忘录，程序不卡；导入完接着打 nihao 空格出「你好」，不用重开。`run/in` 是空的，`tmutil isexcluded` 说 `packs` 不备份。
 - **自测**：`importing`。
@@ -1130,10 +1130,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：设置和学到的词都在；Mac 才有的设置跳过，不报错。
 
 ### HK-M26 [P0] macOS：输入法没在跑，设置程序会启动它；启动不了就说原因
-- **前提**：输入法装了，没有启用，也没在跑；再把它从 `/Library/Input Methods` 挪走试一次。
-- **操作**：打开设置，看首页；点「导入文字包」。
-- **预期**：在跑起来以后首页照常，能导入。挪走以后马上说输入法没有装好、重新运行安装程序；数据文件夹里一个字节没变，没有多出文件。
-- **自测**：设置程序的 `with_no_engine_it_says_why_and_the_folder_stays_as_it_is`、`an_engine_that_is_not_there_is_started_and_one_that_ended_is_started_again`；`pages` 的最后一页。
+- **前提**：输入法装了，没有启用，也没在跑；再把它从 `/Library/Input Methods` 挪走试一次；放回去，让它的引擎开不起来（同 HK-M16）再试一次。
+- **操作**：打开设置，看首页；点「导入文字包」。最后一次照页面说的，在输入法菜单里点「重试」，回到设置。
+- **预期**：在跑起来以后首页照常，能导入。挪走以后马上说输入法没有装好、重新运行安装程序；数据文件夹里一个字节没变，没有多出文件。引擎开不起来时三四秒内说点「重试」，不是等 25 秒；引擎起来以后页面自己恢复。
+- **自测**：设置程序的 `with_no_engine_it_says_why_and_the_folder_stays_as_it_is`、`a_process_that_runs_without_an_engine_is_not_waited_for`、`an_engine_that_is_not_there_is_started_and_one_that_ended_is_started_again`；`pages`。
 
 ### HK-M27 [P0] macOS：照首页的几步启用输入法，页面自己变成「已启用」
 - **前提**：装好、注销再登录过，还没启用。
@@ -1143,6 +1143,6 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M28 [P1] macOS：输入法菜单和快速输入里的「设置…」打开对的那一页
 - **前提**：备忘录。
-- **操作**：从输入法菜单点「设置…」；设置开着、停在别的页，再从快速输入里打开一次；在设置的输入框里按 ⌘C、⌘V、⌘A。
-- **预期**：第一次在首页；第二次窗口回到最前，转到快速输入那一页，不多开一个窗口。⌘C、⌘V、⌘A 照常。
-- **自测**：`settings-page`（只到写下是哪一页）。
+- **操作**：从输入法菜单点「设置…」；设置开着、停在别的页，再从快速输入里打开一次；把设置窗口收进程序坞，从菜单点一次，再收一次，点程序坞上的图标；关掉设置，从快速输入里打开；在设置的输入框里按 ⌘C、⌘V、⌘A。
+- **预期**：第一次在首页；第二次窗口回到最前，转到快速输入那一页，不多开一个窗口。收起来的两次都弹回最前面；关掉再打开的也在快速输入那一页。⌘C、⌘V、⌘A 照常。
+- **自测**：`settings-page`（只到写下是哪一页）；`pages`；设置程序的 `the_page_asked_for_is_the_first_or_told_later_but_not_lost`。

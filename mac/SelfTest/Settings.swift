@@ -96,6 +96,8 @@ final class Pages: NSObject, WKURLSchemeHandler, WKScriptMessageHandlerWithReply
         addEventListener('unhandledrejection', (e) => wrong.push(String(e.reason)));
         addEventListener('securitypolicyviolation', (e) => wrong.push(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile}:${e.lineNumber}`));
         Object.defineProperty(document, 'hidden', { get: () => false });
+        const every = setInterval;
+        window.setInterval = (does, ms) => every(window.polled = does, ms);
         window.__TAURI_INTERNALS__ = { invoke: (name, args) => webkit.messageHandlers.program.postMessage({ name, args: args ?? {} }).then((said) => JSON.parse(said)[0]) };
         """
         with.userContentController.addUserScript(WKUserScript(source: first, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -246,13 +248,17 @@ let settingsCases: [Case] = [
         c.up()
         let asks = Asks(data: c.data.path)
         defer { asks.close() }
-        var enabled = false, engine = true
+        var enabled = false, engine = true, missing = "not_installed"
+        var page = "home", held: (() -> Void)?, holds = false, asked = 0
         let picked = c.data.appendingPathComponent("picked.youmobackup")
         let program: Pages.Answers = { name, args, then in
             switch name {
             case "system":
-                then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": "home", "build": "0", "diag": false, "platform": "macos"] as Json)
-            case "ask" where !engine: then(["error": "not_installed"])
+                let say = { then(["installed": engine, "enabled": enabled, "locale": "zh-Hans-CN", "page": page, "build": "0", "diag": false, "platform": "macos"] as Json) }
+                if holds { held = say } else { say() }
+            case "ask" where !engine:
+                asked += 1
+                if missing != "slow" { then(["error": missing]) }
             case "ask": asks.ask(args["request"] as! Json, then: then)
             case "file": asks.ask(["do": args["what"]!, "file": picked.path], then: then)
             default: then(false)
@@ -283,5 +289,28 @@ let settingsCases: [Case] = [
         let none = Pages(program)
         check(none.shows("没有装好"), "no engine: \(none.text.prefix(200))")
         none.shot("none")
+        missing = "mute"
+        let mute = Pages(program)
+        check(mute.shows("重试"), "one that runs without an engine: \(mute.text.prefix(200))")
+        (missing, asked) = ("slow", 0)
+        // the timer's own time is WebKit's to stretch where nobody sees the page
+        _ = mute.says("for (let i = 0; i < 8; i++) polled(); 0")
+        c.wait(0.5)
+        // one of each page at most, and none behind it
+        check((1 ... 3).contains(asked), "\(asked) asked meanwhile")
+        // the page asked for as the program starts, by either way
+        (engine, page) = (true, "quick")
+        let current = "document.querySelector('nav [aria-current=page]')?.dataset.id"
+        let first = Pages(program)
+        _ = first.shows("快速输入")
+        equal(first.says(current) as? String, "nav quick", "at the start")
+        (page, holds) = ("home", true)
+        let late = Pages(program)
+        while held == nil { c.wait(0.05) }
+        _ = late.says("dispatchEvent(new CustomEvent('page', { detail: 'quick' })), 0")
+        c.wait(0.5)
+        held!()
+        c.wait(1)
+        equal(late.says(current) as? String, "nav quick", "before the program has answered")
     },
 ]

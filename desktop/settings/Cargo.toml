@@ -29,6 +29,7 @@ youmo-wire = { path = "../../lib/engine-rs/wire" }
 youmo-desk-socket = { path = "../../lib/engine-rs/desk-socket", features = ["settings"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
     "std",

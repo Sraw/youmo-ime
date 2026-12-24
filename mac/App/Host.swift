@@ -8,7 +8,10 @@ final class Host: MacApp, @unchecked Sendable {
 
     func openSettings() -> Bool {
         let name = "io.github.sraw.youmo.settings"
-        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: name) else { return false }
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: name) else {
+            DispatchQueue.main.async { self.shell.say("设置程序没有装好：重新运行安装程序") }
+            return false
+        }
         DispatchQueue.main.async { NSWorkspace.shared.openApplication(at: app, configuration: .init()) }
         return true
     }

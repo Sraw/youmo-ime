@@ -742,8 +742,8 @@ per line.
   start of the engine over what is there too, links not followed (what they lead to stays as it is, and the log says so); WebView2's own folder is let be, as its sandboxed
   processes read it. A file is named only by the program's own side: the page can ask for none.
 - `desktop/settings` on macOS (`mac.rs`, `mac/`): the same pages in a WKWebView. `door` asks the input method over
-  `admin.sock`, and starts it with `open -g` where it does not run, or says at once why it cannot be; there is no engine
-  in the program. `passed`: a picked file goes through `run/in` and a written one through `run/out`, as macOS lets only the
+  `admin.sock`, and starts it with `open -g` where it does not run, or says at once why it cannot be, or that it
+  runs without one; there is no engine in the program. `passed`: a picked file goes through `run/in` and a written one through `run/out`, as macOS lets only the
   program its user picked it in at it. `kinds`, which files a page can ask for, is Windows' too. The input method's menu
   leaves the page to show in `run/page`, which the program reads as it comes to the front. `mac/tools/build.sh settings`
   makes the app; `examples/ask` is what the self-test asks by.

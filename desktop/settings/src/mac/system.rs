@@ -5,7 +5,8 @@ use objc2::MainThreadMarker;
 use objc2_core_foundation::{CFArray, CFBoolean, CFDictionary, CFRetained, CFString, CFType};
 use objc2_foundation::{NSFileManager, NSLocale, NSSearchPathDirectory, NSSearchPathDomainMask};
 use std::ffi::{OsStr, c_void};
-use std::path::PathBuf;
+use std::os::unix::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::ptr::NonNull;
 
@@ -44,6 +45,29 @@ pub fn input_method() -> Option<PathBuf> {
     .filter_map(|domain| folder(domain, NSSearchPathDirectory::LibraryDirectory))
     .map(|library| library.join(APP))
     .find(|app| app.is_dir())
+}
+
+/// Whether a program in `app` runs, as this user.
+pub fn runs(app: &Path) -> bool {
+    // libc has no name for it
+    const PROC_UID_ONLY: u32 = 4;
+    let Ok(app) = app.canonicalize() else {
+        return false;
+    };
+    let mut all = [0 as libc::pid_t; 8192];
+    let mut at = [0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
+    // SAFETY: each call is told the size of what it writes to.
+    unsafe {
+        let me = libc::getuid();
+        let size = size_of_val(&all) as i32;
+        let got = libc::proc_listpids(PROC_UID_ONLY, me, all.as_mut_ptr().cast(), size);
+        let some = &all[..usize::try_from(got).unwrap_or(0) / size_of::<libc::pid_t>()];
+        some.iter().filter(|pid| **pid > 0).any(|pid| {
+            let long = libc::proc_pidpath(*pid, at.as_mut_ptr().cast(), at.len() as u32);
+            let path = &at[..usize::try_from(long).unwrap_or(0)];
+            Path::new(OsStr::from_bytes(path)).starts_with(&app)
+        })
+    }
 }
 
 /// Whether the user has the input method among the input sources. macOS tells it on the main thread alone.
@@ -91,4 +115,17 @@ pub fn locale() -> String {
         .firstObject()
         .map(|l| l.to_string())
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_program_that_runs_is_found_by_its_folder() {
+        let own = std::env::current_exe().unwrap();
+        let dir = own.parent().unwrap();
+        assert!(runs(dir));
+        assert!(!runs(&dir.join("none")) && !runs(Path::new("/System/Library/Fonts")));
+    }
 }
