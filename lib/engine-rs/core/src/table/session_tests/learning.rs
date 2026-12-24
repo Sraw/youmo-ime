@@ -624,6 +624,48 @@ fn a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_an
     }));
 }
 
+fn field(t: &mut Typing) {
+    t.act(Action::Context(Context { started: true, after: Some(Text::new()), ..Context::of(Text::new()) }));
+}
+
+// 乵交 and 人 to the model
+// @Uat("TBL-11")
+#[test]
+fn a_run_typed_alone_is_learned_whole_at_once() {
+    type Done = fn(&Typist, &mut Typing);
+    // (why, before, typed, after, whether 乵交人 and 乵交 are the user's)
+    let nothing: Done = |_, _| {};
+    let rows: [(&str, Done, &str, Done, [bool; 2]); 6] = [
+        ("alone", nothing, "wa vb ps ", nothing, [true, true]),
+        ("after a word picked", |_, t| _ = pick(t, "kkkk", "乵亵"), "wa vb ps ", nothing, [false, true]),
+        ("deleted before", |l, _| l.habits.delete(&u16s("乵交人")), "wa vb ps ", nothing, [false, true]),
+        ("where nothing is learned", |_, t| t.session.set_learning(false), "wa vb ps ", nothing, [false, false]),
+        (
+            "left for a field that learns nothing",
+            nothing,
+            "wa vb ps ",
+            |_, t| t.session.set_learning(false),
+            [true, true],
+        ),
+        ("more than four", nothing, "wa vb ps ps ps ", nothing, [false, true]),
+    ];
+    agree(rows.map(|(why, before, codes, after, expected)| {
+        let typist = Typist::new();
+        let table = apart(false);
+        let mut parts = typist.parts(&table, kept());
+        reading_any(&mut parts);
+        let mut t = typist.with(&table, parts);
+        field(&mut t);
+        before(&typist, &mut t);
+        t.keys(codes);
+        after(&typist, &mut t);
+        // as a field left: the reset, then the next one's context
+        t.act(Action::Reset);
+        field(&mut t);
+        (why, ["乵交人", "乵交"].map(|w| typist.habits.mine_order(&u16s(w)) >= 0), expected)
+    }));
+}
+
 // @Uat("TBL-113")
 #[test]
 fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {

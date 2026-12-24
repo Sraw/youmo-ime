@@ -8365,9 +8365,9 @@ c	丮	丛	乍乕	亁
 h		ji	ny	oh
 @uptime	515929
 e	engine-wubi	0	106	1
-=		naj	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	丛
-h	i
+=		naj	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	丛	亁产
+h	i	d
 e	engine-wubi	0	105	1
 =	丛		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	两乔乖
@@ -8547,7 +8547,7 @@ c	与	乜	买	乾
 h				
 @uptime	525869
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 e	engine-wubi	0	107	1
@@ -8645,7 +8645,7 @@ e	engine-wubi	0	120	1
 !demote	engine-wubi	3	*
 L	Unavailable
 ?counts
-Q	0	14	2
+Q	0	16	2
 @uptime	530541
 e	engine-wubi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8895,6 +8895,9 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	-2147483648	17
 @uptime	545921
 e	engine-wubi	6	0	1
 =	习		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -9057,9 +9060,9 @@ e	engine-wubi	0	97	1
 c	丮	丛	乍乕	亁
 h		ji	ny	oh
 e	engine-wubi	0	106	1
-=		naj	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	丛
-h	i
+=		naj	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	丛	亁产
+h	i	d
 @uptime	554980
 e	engine-wubi	0	105	1
 =	丛		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -9453,7 +9456,7 @@ e	engine-wubi	0	121	1
 c	与	乜	买	乾
 h				
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 e	engine-wubi	0	116	1
@@ -9636,7 +9639,7 @@ c	与	乜	买	乾
 h				
 @uptime	591867
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 @uptime	592329
@@ -9668,7 +9671,7 @@ L	Unavailable
 e	engine-wubi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	14	2
+Q	0	19	2
 e	engine-wubi	0	110	1
 =		n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	乡	亮	丮	丨
@@ -9698,7 +9701,7 @@ e	engine-wubi	0	121	1
 c	与	乜	买	乾
 h				
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 e	engine-wubi	0	112	1
@@ -9821,7 +9824,7 @@ e	engine-wubi	0	121	1
 c	与	乜	买	乾
 h				
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 @uptime	604531
@@ -9874,7 +9877,7 @@ e	engine-wubi	0	121	1
 c	与	乜	买	乾
 h				
 e	engine-wubi	0	104	1
-=		yh	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+=		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丘仆	丘乛	丘	丬
 h	jn	kg	pg	te
 e	engine-wubi	0	116	1
@@ -10084,9 +10087,9 @@ e	engine-cangjie	19	4	1
 =			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖丝	亘
 ?counts
-Q	0	14	3
+Q	0	21	3
 !overview
-L	Overview	14	0	8	3	0	1	0	35
+L	Overview	21	0	8	3	0	1	0	35
 @uptime	619051
 e	engine-cangjie	6	0	1
 =	乖丝		0	0	1	1	1	5	0	1		0	0	-1	0	0	-1	0	0
@@ -10265,6 +10268,13 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	0	17
+Q	亸习	xiang lve	0	20430	-2147483648	18
+Q	乓亂	jian shang	0	20430	-2147483648	19
+Q	丼丧	er de	0	20430	-2147483648	20
+Q	丬乯	de n	0	20430	-2147483648	21
 @uptime	629652
 e	engine-cangjie	6	0	1
 =		卜口卜水	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10493,7 +10503,7 @@ e	engine-cangjie	19	3	1
 =			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	丌	乡仆仈
 ?counts
-Q	0	14	3
+Q	0	21	3
 e	engine-cangjie	6	0	1
 =	丌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丒业东両
@@ -10545,6 +10555,13 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	0	17
+Q	亸习	xiang lve	0	20430	-2147483648	18
+Q	乓亂	jian shang	0	20430	-2147483648	19
+Q	丼丧	er de	0	20430	-2147483648	20
+Q	丬乯	de n	0	20430	-2147483648	21
 e	engine-cangjie	6	0	1
 =	久仁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	104	1
@@ -10653,7 +10670,7 @@ e	engine-cangjie	19	3	1
 =		金口	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	七乂亶丂	乵丌	乌	乹乲丯亏亗
 ?counts
-Q	0	14	3
+Q	0	21	3
 @uptime	657094
 e	engine-cangjie	6	5	1
 =	乭		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -10788,6 +10805,13 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	0	17
+Q	亸习	xiang lve	0	20430	-2147483648	18
+Q	乓亂	jian shang	0	20430	-2147483648	19
+Q	丼丧	er de	0	20430	-2147483648	20
+Q	丬乯	de n	0	20430	-2147483648	21
 @uptime	669656
 e	engine-cangjie	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10989,7 +11013,7 @@ e	engine-cangjie	0	105	1
 ?offers	engine-cangjie	4
 Q	
 ?counts
-Q	0	14	3
+Q	0	21	3
 @uptime	687308
 e	engine-cangjie	6	0	1
 =		金竹人重難	0	0	0	1	0	0	0	0		0	0	4	0	0	-1	0	0
@@ -11207,6 +11231,13 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	0	17
+Q	亸习	xiang lve	0	20430	-2147483648	18
+Q	乓亂	jian shang	0	20430	-2147483648	19
+Q	丼丧	er de	0	20430	-2147483648	20
+Q	丬乯	de n	0	20430	-2147483648	21
 @uptime	704247
 e	engine-cangjie	6	0	1
 =	丌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -11474,6 +11505,13 @@ Q	丐亰	ang xi	0	20430	0	13
 Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
+Q	亁产	ren ta	0	20430	-2147483648	15
+Q	丬乽	de ren	0	20430	-2147483648	16
+Q	享丼仈	wo er zhong	0	20430	0	17
+Q	亸习	xiang lve	0	20430	-2147483648	18
+Q	乓亂	jian shang	0	20430	-2147483648	19
+Q	丼丧	er de	0	20430	-2147483648	20
+Q	丬乯	de n	0	20430	-2147483648	21
 e	engine-wubi	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 !nopredict	engine-wubi	1	*
@@ -11823,7 +11861,7 @@ e	engine-wubi	0	121	1
 !demote	engine-wubi	0	*
 L	Unavailable
 ?counts
-Q	0	14	3
+Q	0	21	3
 @uptime	732826
 e	engine-wubi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12138,9 +12176,9 @@ e	engine-wubi	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -12830,9 +12868,9 @@ e	engine-wubi	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -12967,9 +13005,9 @@ c	乂	乙	龗	乢
 h				b
 @uptime	805106
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -13024,7 +13062,7 @@ e	engine-wubi	20	2	1
 c	乪乣亸	丗乭丗丘
 h	m	y
 ?counts
-Q	0	14	3
+Q	0	22	3
 e	engine-wubi	6	0	1
 =	乪乣亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	118	1
@@ -13602,9 +13640,9 @@ e	engine-wubipinyin	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubipinyin	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	839557
 e	engine-wubipinyin	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -13690,9 +13728,9 @@ e	engine-wubipinyin	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubipinyin	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	845493
 e	engine-wubipinyin	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -13977,9 +14015,9 @@ c	乂	乙	龗	之乘
 h				n
 @uptime	857337
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	857916
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -14124,9 +14162,9 @@ c	乂	乙	龗	之乘
 h				n
 @uptime	865047
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	865187
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -14376,9 +14414,9 @@ e	engine-wubi	0	118	0
 c	乂	乙	龗	之乘
 h				n
 e	engine-wubi	0	116	0
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	0
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -14422,7 +14460,7 @@ e	engine-wubi	20	1	1	showntext	丗乭丗丘
 c	乪乣亸	丗乭丗丘
 h	m	y
 ?counts
-Q	0	14	3
+Q	0	22	3
 e	engine-wubi	6	0	1
 =	乪乣亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	106	0
@@ -15144,7 +15182,7 @@ e	engine-stroke	0	63584	1
 e	engine-stroke	20	0	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	14	3
+Q	0	22	3
 e	engine-stroke	0	32	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	1	-1	0	0
 @context	engine-stroke	off	亏亊亣七	-	-
@@ -15266,7 +15304,7 @@ e	engine-stroke	0	63584	1
 e	engine-stroke	20	0	1	showntext	不
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	14	3
+Q	0	22	3
 @uptime	947265
 e	engine-stroke	6	0	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
@@ -15325,7 +15363,7 @@ e	engine-stroke	0	63585	1
 e	engine-stroke	11	0	1	showntext	不
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一丨丿丶一丨丨丿丶丿丶丶一一丨	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	14	3
+Q	0	22	3
 @uptime	949772
 e	engine-stroke	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -15516,7 +15554,7 @@ I	tb:strokes	hhsp		丏		0	demoted
 !removeitems	DEMOTED
 L	Done	0
 !overview
-L	Overview	14	0	9	3	1	1	0
+L	Overview	22	0	9	3	1	1	0
 @uptime	958974
 e	engine-stroke	0	63584	1
 =		一乛一丨丿丶乛一乛一丨丿丶乛丨丿丶一丨一一一乛一丨丿丶乛丿一丨丨丿丨一一一一一乛一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0

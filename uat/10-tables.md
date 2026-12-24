@@ -73,16 +73,18 @@
 - **前提**：B0-五笔。空框。
 - **操作**：
   1. 点 s b 空格、j e 空格（李、明），手离开键等 2 秒，看键盘上方（截图）；点 `，`，清空，点 s b j 看候选。
-  2. 清空，逐字打「今天徐静」（w y n b、g d 空格、t w t 空格、g e q 空格），点 `，`，清空，点 t w g e 看候选；再逐字打「徐静明天」（t w t 空格、g e q 空格、j e 空格、g d 空格），点 `，`，清空，再点 t w g e 看候选。
-  3. 切到拼音打 liming，长按「李明」看菜单。
+  2. 清空，逐字打「今天徐静」（w y n b、g d 空格、t w t 空格、g e q 空格），点 `，`，清空，点 t w g e 看候选。
+  3. 清空，逐字打「赣江公」（每个字打全码，没自动上屏的点它），点 `，`，清空，点 u i w，展开候选翻到最后；长按「赣江公」点 **删除**，确认；再照样逐字打一遍、点 `，`，清空，再点 u i w。
+  4. 切到拼音打 liming，长按「李明」看菜单。
 - **预期**：
   1. 停下后键盘上方没有提示条（不问记不记住），候选栏照旧是联想；设置里码表页没有「逐字打出后给出组词」。断开后五笔 s b j 的候选里有「李明」（词库里有、码表里没有的词，一次就学）。
-  2. 「徐静」是词库按单字切开的，第一次之后 t w g e 的候选里没有，第二次（前后接的字不同）之后有。
-  3. 拼音里「李明」也是你的词（菜单里有 **删除**）。
+  2. 「徐静」是词库按单字切开的，也是一次就学：t w g e 的候选里有它。
+  3. 「赣江公」词库切成「赣江」和「公」，单独打一次就整个学：u i w 的候选里有它（排在码表自己的词后面；接着点 c 直接上屏，码表里这个码没有别的）；删掉后再打一遍，候选里没有它。
+  4. 拼音里「李明」也是你的词（菜单里有 **删除**）。
 - 删掉以后不再记回来见 TBL-101；无痕、密码框、终端里打的不记见 TBL-100。
-- **JVM**：`TablesUatTest.aCharacterAtATimeIsLearnedWithoutATap`（:lib:ime-eval:uatTest，真数据，「李明」）、Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_stretch_is_learned_seen_twice_with_two_characters_on_each_side`、`a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters`；设备上跑（看没有提示条、看候选）。
+- **JVM**：`TablesUatTest.aCharacterAtATimeIsLearnedWithoutATap`（:lib:ime-eval:uatTest，真数据，「李明」）、Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_short_run_with_no_words_against_it_is_alone`、`a_run_typed_alone_is_learned_whole_at_once`、`a_learned_word_the_user_deleted_is_not_learned_back_however_it_is_typed_after_but_added_by_hand_is_theirs`；设备上跑（看没有提示条、看候选）。
 - **iOS**：FlowsUatHarnessTests.testWordsTypedApartAreLearned。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 `MethodsHarness.aTableWordTypedApartIsLearnedWithoutAWord`（五笔逐字打「王红」，没有提示条，再打码就在候选里）。「徐静」和拼音里的那两步没有测试。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `MethodsHarness.aTableWordTypedApartIsLearnedWithoutAWord`（五笔逐字打「王红」，没有提示条，再打码就在候选里）。「徐静」「赣江公」和拼音里的那几步没有测试。
 
 ### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
 <!-- learning: D8 -->
@@ -332,7 +334,7 @@
 - **前提**：B0-笔画。空框。
 - **操作**：打「日」的笔画（丨 乛 一 一），按分词，再打「王」的（一 一 丨 一），点候选「日王」；停一下，切到拼音打 r i w a n g，长按「日王」看菜单。清空，回笔画照样再打一遍、点「日王」，再到拼音打 r i w a n g，长按「日王」。
 - **预期**：第一次打时候选里「日王」是第二个（词典的「呈现」第一）。框里「日王」；停下后键盘上方没有提示条（不问记不记住）；上屏一次还不是你的词（菜单里没有 **删除**），再打时「日王」是第一个；上屏两次以后，拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
-- **JVM**：`StrokeInputUatTest.aWordTypedSplitTwiceIsTheUsersAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）、Rust `a_short_word_the_dictionary_lacks_is_learned_as_pinyin_learns_it_put_in_twice`（整个选、一段段选、符号带上屏，中间重启，拼音笔画各一次，删字撤销）、`a_short_word_deleted_from_the_users_is_theirs_again_put_in_twice_as_in_pinyin`、`what_enter_puts_in_after_picks_is_no_word_as_in_pinyin`、`a_word_put_in_once_in_pinyin_then_in_strokes_is_the_users_as_pinyin_read_it`；设备上照跑。
+- **JVM**：`StrokeInputUatTest.aWordTypedSplitTwiceIsTheUsersAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）、Rust `a_short_word_the_dictionary_lacks_is_learned_as_pinyin_learns_it_put_in_twice`（整个选、一段段选、符号带上屏，中间重启，拼音笔画各一次，删字撤销）、`a_short_word_deleted_from_the_users_is_not_theirs_again_put_in_twice_as_in_pinyin`、`what_enter_puts_in_after_picks_is_no_word_as_in_pinyin`、`a_word_put_in_once_in_pinyin_then_in_strokes_is_the_users_as_pinyin_read_it`；设备上照跑。
 
 ### TBL-67 [P1] 笔画：选一次排到没用过的前面，连选两次排第一；没有「调频」开关
 - **前提**：B0-笔画。空框。
@@ -479,7 +481,7 @@
 - **前提**：B0-五笔。测试页的普通框和无痕框（不让输入法学习的框）。
 - **操作**：在无痕框里逐字打「李明」，点 `，`；回普通框点 s b j。再在无痕框里逐字打「李」「明」，不点标点，直接换到普通框点 s b j。最后在普通框逐字打「李明」，不点标点换到无痕框，再回普通框点 s b j。密码框、终端里各照第一步做一遍。
 - **预期**：前两次候选里都没有「李明」；第三次有（在能学的框里打的，换框时就学）。密码框、终端里打的也没有。
-- **JVM**：`TableLearningUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `tests/runtime/tables.rs` 的 `run_learned` 几条（暂存文件也是空的）；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
+- **JVM**：`TableLearningUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after`；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
 - **iOS**：BoardsUatHarnessTests.testNothingOfAPasswordIsLearned。
 
 ### TBL-101 [P1] [共用] 删掉的词逐字再打也不回来
@@ -511,7 +513,7 @@
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
 - **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样；**屏蔽的词** 里「大夫」每个读音一行，恢复任一行，拼音、五笔、笔画里都回来。
-- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`、`a_split_word_is_the_users_as_it_is_learned_simplified`（繁体输出时分词打出的词按简体记，删除、屏蔽对得上）；设备上不跑。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_deleted_is_not_recalled_again_typed_again_nor_the_users_picked_by_its_characters`、`a_split_word_is_the_users_as_it_is_learned_simplified`（繁体输出时分词打出的词按简体记，删除、屏蔽对得上）；设备上不跑。
 
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
 - **前提**：B0-笔画。空框。

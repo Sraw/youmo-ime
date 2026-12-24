@@ -404,7 +404,8 @@ pub struct Context {
     pub selected: bool,
     pub offers: bool,
     pub said: bool,
-    /// The end of [before] a session dropped had just written, whose space the next mark may take back.
+    /// The end of [before] a session dropped had just written, whose space the next mark may take back; to a table, what
+    /// another input method wrote after it.
     pub wrote: Text,
 }
 

@@ -25,6 +25,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **「共用」写在键的下面**：导入布局那一页里，和别的键盘共用的键，「共用」两个字不再压在键上。
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），带字母的键不少于 8 个。安卓、鸿蒙、iPhone 都有。
 - **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
+- **码表逐字打的词，打一次就学会**：五笔等码表里单独打的 2～4 个字（前后是标点、空格、换行或什么也没有）整个算一个词，打过一次「赣江公」，`uiwc` 就打得出它；以前要在两个不同的地方见过，词库切开的还学不到。打长句时词库里没有的连着几个字也是一次就学，只有「的」「我」这类字开头、「的」「不」这类字结尾的不算。笔画里也一样记住整个词，用 **分词** 打得出。偶尔会多学几个不成词的，长按 **删除** 就好。安卓、鸿蒙、iPhone 都有。
+- **删掉的词不再学回来**：长按 **删除** 过的词，以后不管在拼音、码表还是笔画里怎么打，都不会再自动记成你的词（以前拼音和笔画里再打两次又回来了，笔画里 **忘掉** 的再打一次也回来）。想要回来，在 **用户词库** 里手动加。安卓、鸿蒙、iPhone 都有。
 - **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip` 两个压缩包。第一次安装下安装包（`.apk`）和文字包（`.youmopack`）两个文件，先装安装包，再在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
 - **终端里的中英文标点记得住了**（安卓）：终端（Termux、远程桌面这类）和别的输入框各记各的，切成什么，重新启动后还是什么；以前终端里每次重新启动都变回半角。没在终端里切过的照旧是半角。备份里也带着（[在终端里](docs/faq.md#在终端里)）。
 
@@ -59,6 +61,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **「共用」 is written under the key** on an imported layout's page, no longer over it.
 - **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
 - **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
+- **A word typed a character at a time in a table is learned the first time**: 2 to 4 characters typed by themselves (marks, spaces, line ends or nothing beside them) are one word whole, so after 「赣江公」 once, `uiwc` types it. It took two different places before, and what the dictionary splits was never learned. In a longer run, characters no dictionary has together are learned at once too, but for those starting or ending with 「的」, 「了」 and the like. Strokes remember the whole word as well, for **分词**. Now and then one is no word: hold it and tap **删除**. On Android, HarmonyOS and iPhone.
+- **A deleted word is not learned back**: once deleted from a long press, a word is never made yours again by typing it, in pinyin, tables or strokes (pinyin and strokes took it back after two more commits, strokes after one where it was only remembered). Add it by hand in the user dictionary to have it again. On Android, HarmonyOS and iPhone.
 - **Downloads are single files** (Android): the release page no longer has the `-text.zip` and `-voice.zip` bundles. For a first install, download the APK and the text pack (`.youmopack`), install the APK, then import the pack under **Settings → Resource packs**; a voice pack too if you want voice input ([help](docs/getting-started.md#下载什么)).
 - **A terminal keeps its punctuation setting** (Android): terminals (Termux, remote desktops) and every other field each remember whether marks are Chinese or half width, after a restart too; a terminal went back to half width at each one before. Half width still, where it was never switched there. Backups carry it ([help](docs/faq.md#在终端里)).
 

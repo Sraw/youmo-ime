@@ -3,7 +3,8 @@
 
 //! `TableRun`: the characters a table types one at a time, a run, handed on as it ends to learn its words from.
 
-use super::{Action, Snapshot};
+use super::table_run_words::{LONGEST, SHORTEST};
+use super::{Action, Context, Snapshot};
 use crate::text::{Text, code_point_count, code_points};
 
 const FUNCTION_WORDS: &str =
@@ -24,8 +25,14 @@ pub struct TableRun {
     glided: bool,
     // the run's first characters, to learn its words from as it ends
     run: Vec<Typed>,
+    // no letter, digit or character is right before the run
+    open: bool,
+    // one a reset ended, which says nothing of what is in the field after it: the context told next does
+    unsure: Option<Vec<Typed>>,
     /// A run just ended, two characters or more, till taken.
     pub ended: Option<Vec<Typed>>,
+    /// One of [SHORTEST] to [LONGEST] characters with nothing written right before or after it, till taken.
+    pub alone: Option<Vec<Typed>>,
 }
 
 /// A run's characters learned from at most: its end, past a run this long, is mostly a sentence.
@@ -76,14 +83,49 @@ fn is_han(text: &[u16]) -> bool {
     code_point_count(text) == 1 && code_points(text).next().is_some_and(is_han_script)
 }
 
+// what ends a phrase: a mark, a space, a line's end; no letter or digit, nor a key of the host's own
+fn is_mark(c: char) -> bool {
+    !c.is_alphanumeric() && !('\u{E000}'..='\u{F8FF}').contains(&c)
+}
+
+fn ends_open(text: &[u16]) -> bool {
+    char::decode_utf16(text.iter().copied()).last().is_none_or(|c| c.is_ok_and(is_mark))
+}
+
+fn starts_open(text: &[u16]) -> bool {
+    char::decode_utf16(text.iter().copied()).next().is_none_or(|c| c.is_ok_and(is_mark))
+}
+
+// whether [c] is told since [run] was sent, left, or had a line ended or a mark put after it
+fn left_whole(c: &Context, run: &[Typed]) -> bool {
+    if c.started || c.cleared && c.before.is_empty() {
+        return starts_open(&c.wrote);
+    }
+    let before = String::from_utf16_lossy(&c.before);
+    let text = before.trim_end_matches(is_mark);
+    let run: String = run.iter().map(|c| String::from_utf16_lossy(&c.0)).collect();
+    text.len() < before.len() && text.ends_with(&run)
+}
+
 impl TableRun {
     /// `followed`: what [action] did ([s], learned as commit [by]) to the run.
     pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool, by: Option<i64>) {
         let glide = matches!(action, Action::Key { glided: true, .. });
         // a glided key starting the next code (顶字) commits a code it is no part of
         let glided_commit = self.glided || glide && !composing;
+        let unsure = self.unsure.take();
         match action {
-            Action::Context(_) | Action::Reset | Action::CommitRaw => self.end(),
+            Action::Context(c) => {
+                let whole = self.whole().or(unsure);
+                self.end();
+                self.alone = whole.filter(|run| left_whole(c, run));
+                self.open = ends_open(&c.before) && c.after.as_deref().is_none_or(starts_open);
+            }
+            Action::Reset => {
+                self.unsure = unsure;
+                self.reset()
+            }
+            Action::CommitRaw => self.end(),
             _ if s.delete_before > 0 => self.end(),
             // the app's Backspace: the run's last character, while the field is as written
             Action::Backspace if !s.handled => {
@@ -104,8 +146,10 @@ impl TableRun {
             _ => {}
         }
         // the key itself went into the field after
-        if matches!(action, Action::Key { .. }) && !s.handled {
-            self.end();
+        if let Action::Key { char, .. } = action
+            && !s.handled
+        {
+            self.end_with(&[*char]);
         }
         self.glided = composing && (glide || self.glided && s.commit.is_empty());
     }
@@ -113,7 +157,7 @@ impl TableRun {
     /// `committed`: one Han character goes on the run, anything else ends it.
     pub fn committed(&mut self, text: &[u16], by: Option<i64>) {
         if !is_han(text) {
-            return self.end();
+            return self.end_with(text);
         }
         if self.run.len() < RUN {
             self.run.push((text.to_vec(), by));
@@ -132,17 +176,48 @@ impl TableRun {
         self.count -= 1;
     }
 
+    /// The run ends, what is written after it not a mark or not known.
     pub fn end(&mut self) {
         let run = std::mem::take(&mut self.run);
         if run.len() >= 2 {
             self.ended = Some(run);
         }
         self.count = 0;
+        self.open = false;
+    }
+
+    /// The run ends, the context told next saying what is written after it.
+    pub fn reset(&mut self) {
+        self.unsure = self.whole().or(self.unsure.take());
+        if self.count > 0 {
+            self.end();
+        }
+    }
+
+    /// The field is left: nothing more is written after the run.
+    pub fn leave(&mut self) {
+        self.alone = self.whole().or(self.unsure.take());
+        self.end();
+    }
+
+    // [text] written after the run
+    fn end_with(&mut self, text: &[u16]) {
+        if starts_open(text) {
+            self.alone = self.whole();
+        }
+        self.end();
+        self.open = ends_open(text);
+    }
+
+    // the run where it may be a word by itself
+    fn whole(&self) -> Option<Vec<Typed>> {
+        (self.open && (SHORTEST..=LONGEST).contains(&self.count)).then(|| self.run.clone())
     }
 
     fn drop_run(&mut self) {
         self.run.clear();
         self.count = 0;
+        self.open = false;
     }
 }
 
@@ -170,11 +245,16 @@ mod tests {
         assert!(!is_han(&u16s("〆")) && !is_han(&u16s("中文")) && !is_han(&u16s("a")));
     }
 
-    /// What a table does as someone types, told to the run as a session tells it; the runs ended.
+    /// What a table does as someone types, told to the run as a session tells it; the runs ended, those alone.
     #[derive(Default)]
     struct Typing {
         run: TableRun,
         ended: Vec<String>,
+        alone: Vec<String>,
+    }
+
+    fn text_of(run: Vec<Typed>) -> String {
+        run.iter().map(|c| String::from_utf16_lossy(&c.0)).collect()
     }
 
     impl Typing {
@@ -185,8 +265,22 @@ mod tests {
         fn tell_in(&mut self, action: Action, commit: &str, handled: bool, composing: bool, verified: bool) {
             let s = Snapshot::new(u16s(commit), Text::new(), Vec::new(), 0, false, false, handled, false);
             self.run.followed(&action, &s, verified, composing, None);
-            let ended = self.run.ended.take();
-            self.ended.extend(ended.map(|e| e.iter().map(|c| String::from_utf16_lossy(&c.0)).collect::<String>()));
+            self.ended.extend(self.run.ended.take().map(text_of));
+            self.alone.extend(self.run.alone.take().map(text_of));
+        }
+
+        fn context(&mut self, before: &str, after: Option<&str>) {
+            let c = Context { after: after.map(u16s), ..Context::of(u16s(before)) };
+            self.tell(Action::Context(c), "", true, false);
+        }
+
+        fn cleared(&mut self, started: bool) {
+            let c = Context { started, cleared: !started, after: Some(Text::new()), ..Context::of(Text::new()) };
+            self.tell(Action::Context(c), "", true, false);
+        }
+
+        fn mark(&mut self) {
+            self.tell(Action::key(b',' as u16), "，", true, false);
         }
 
         // each by a key of its code and a pick
@@ -315,6 +409,125 @@ mod tests {
             })
             .collect();
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_short_run_with_no_words_against_it_is_alone() {
+        type Row = (&'static str, &'static str, Option<&'static str>, fn(&mut Typing), &'static [&'static str]);
+        let rows: [Row; 25] = [
+            ("sent, the field emptied", "", Some(""), |t| t.cleared(false), &["赣江公"]),
+            ("another field", "", Some(""), |t| t.cleared(true), &["赣江公"]),
+            ("a mark", "", Some(""), Typing::mark, &["赣江公"]),
+            ("after a mark, before one", "去，", Some("。"), Typing::mark, &["赣江公"]),
+            ("after a line's end", "你好\n", Some(""), Typing::mark, &["赣江公"]),
+            ("text not known after", "", None, Typing::mark, &["赣江公"]),
+            ("a word before", "去", Some(""), Typing::mark, &[]),
+            ("a word after", "", Some("好"), Typing::mark, &[]),
+            ("a letter before", "a", Some(""), Typing::mark, &[]),
+            (
+                "a space the app types",
+                "",
+                Some(""),
+                |t| t.tell(Action::key(b' ' as u16), "", false, false),
+                &["赣江公"],
+            ),
+            ("Enter", "", Some(""), |t| t.tell(Action::key(b'\n' as u16), "", false, false), &["赣江公"]),
+            ("a letter", "", Some(""), |t| t.tell(Action::key(b'A' as u16), "", false, false), &[]),
+            ("a key of the app's own", "", Some(""), |t| t.tell(Action::key(0xE001), "", false, false), &[]),
+            ("a word picked", "", Some(""), |t| t.tell(Action::Select(0), "公园", true, false), &[]),
+            (
+                "a mark that commits one more",
+                "",
+                Some(""),
+                |t| t.tell(Action::key(b',' as u16), "园，", true, false),
+                &[],
+            ),
+            ("Enter on a code", "", Some(""), |t| t.tell(Action::CommitRaw, "a", true, false), &[]),
+            ("the cursor moved back into it", "", Some(""), |t| t.context("赣江", Some("公")), &[]),
+            ("text the app put in", "", Some(""), |t| t.context("赣江公园", Some("")), &[]),
+            ("a line's end the app put in", "", Some(""), |t| t.context("赣江公\n", Some("")), &["赣江公"]),
+            ("more typed", "", Some(""), |t| t.pick("园好"), &[]),
+            (
+                "one deleted, another typed",
+                "",
+                Some(""),
+                |t| {
+                    t.backspace(true);
+                    t.pick("水");
+                    t.mark();
+                },
+                &["赣江水"],
+            ),
+            (
+                "one that may have deleted anything",
+                "",
+                Some(""),
+                |t| {
+                    t.backspace(false);
+                    t.mark();
+                },
+                &[],
+            ),
+            (
+                "a reset, then the field left",
+                "",
+                Some(""),
+                |t| {
+                    t.tell(Action::Reset, "", true, false);
+                    t.cleared(true);
+                },
+                &["赣江公"],
+            ),
+            (
+                "a reset, then a word of the app's after it",
+                "",
+                Some(""),
+                |t| {
+                    t.tell(Action::Reset, "", true, false);
+                    t.context("赣江公园", Some(""));
+                },
+                &[],
+            ),
+            (
+                "a reset, then a word picked",
+                "",
+                Some(""),
+                |t| {
+                    t.tell(Action::Reset, "", true, false);
+                    t.tell(Action::Select(0), "公园", true, false);
+                    t.cleared(true);
+                },
+                &[],
+            ),
+        ];
+        let wrong: Vec<String> = rows
+            .into_iter()
+            .filter_map(|(why, before, after, then, expected)| {
+                let mut t = Typing::default();
+                t.context(before, after);
+                t.pick("赣江公");
+                then(&mut t);
+                (t.alone != expected).then(|| format!("{why}: {:?}, not {expected:?}", t.alone))
+            })
+            .collect();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_run_alone_is_two_to_four_characters() {
+        let alone = |typed: &str| {
+            let mut t = Typing::default();
+            t.context("", Some(""));
+            t.pick(typed);
+            t.mark();
+            t.pick("人家");
+            t.mark();
+            t.alone
+        };
+        assert_eq!(alone("赣"), ["人家"]);
+        assert_eq!(alone("赣江"), ["赣江", "人家"]);
+        assert_eq!(alone("赣江公园"), ["赣江公园", "人家"]);
+        assert_eq!(alone("赣江公园里"), ["人家"]);
     }
 
     #[test]

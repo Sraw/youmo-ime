@@ -770,7 +770,7 @@ fn a_short_word_the_dictionary_lacks_is_learned_as_pinyin_learns_it_put_in_twice
 
 // @Uat("TBL-66")
 #[test]
-fn a_short_word_deleted_from_the_users_is_theirs_again_put_in_twice_as_in_pinyin() {
+fn a_short_word_deleted_from_the_users_is_not_theirs_again_put_in_twice_as_in_pinyin() {
     for by in [(PINYIN, "haoni", ""), (STROKE, "zphz'hshn", "")] {
         hao_ni(&Disk::new()).run(|e| {
             let mut then = Vec::new();
@@ -787,7 +787,7 @@ fn a_short_word_deleted_from_the_users_is_theirs_again_put_in_twice_as_in_pinyin
                 put_in(e, by, Put::Whole);
                 then.push(learned(e).len());
             }
-            assert_eq!(then, [1, 0, 0, 1], "{by:?}");
+            assert_eq!(then, [1, 0, 0, 0], "{by:?}");
         });
     }
 }

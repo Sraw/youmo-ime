@@ -68,7 +68,7 @@ pub trait Habits: Send + Sync {
     fn pin(&self, code: &Code, text: &[u16], reading: &[u16], on: bool);
     /// What is learned of [text]; the user's own word is deleted ([delete](Self::delete)).
     fn forget(&self, text: &[u16]);
-    /// [text] no word of the user's again till they pick or add it.
+    /// [text] no word of the user's again till they add it or import it.
     fn delete(&self, text: &[u16]) {
         self.forget(text);
     }

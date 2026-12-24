@@ -198,6 +198,36 @@ class TablesUatTest {
             type("sbj")
             assertTrue(page.toString(), "李明" !in page)
         } },
+        "characters the model leaves single: learned at once" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
+            type("wynb gd twt geq ,")
+            expectText("今天徐静，")
+            focus("")
+            type("twge")
+            assertTrue(page.toString(), "徐静" in page)
+        } },
+        "a run typed alone: learned whole, not again once deleted" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
+            // the model's words are 赣江 and 公
+            fun typed() {
+                focus("")
+                type("ujtm")
+                // 单身 has the code too
+                pick("赣")
+                type("ia wc ,")
+                expectText("赣江公，")
+                focus("")
+            }
+            typed()
+            type("uiwc")
+            expectText("赣江公")
+            focus("")
+            type("uiw")
+            // after the table's own longer codes
+            assertEquals("赣江公", candidates.last())
+            assertTrue(engines.learning(im, LearningOp.Delete(candidates.indexOf("赣江公"), "赣江公")) is LearningResult.Done)
+            typed()
+            type("uiw")
+            assertTrue(candidates.toString(), "赣江公" !in candidates)
+        } },
     )
 
     @Test

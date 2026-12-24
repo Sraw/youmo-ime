@@ -7,11 +7,12 @@ use super::habit_ranker;
 use super::kept::{self, KeptStore};
 use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Mine, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
-use super::staged::{self, StagedStore};
 use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
-use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
-use crate::text::Text;
+use crate::store::{
+    DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore, delete_replaced,
+};
+use crate::text::{Text, code_point_count};
 use crate::util::LinkedMap;
 use std::collections::{HashMap, HashSet};
 use std::io::{self, BufWriter, Write};
@@ -105,14 +106,12 @@ pub struct LearnLog {
     pub only_kept: bool,
     /// The words the user added by hand, which the record does not have: a [forget](Self::forget) deletes one.
     pub added: HashSet<Text>,
-    staged: StagedStore,
     kept: KeptStore,
 }
 
 impl LearnLog {
     pub fn new(file: Option<Arc<dyn LogFile>>, clock: Arc<dyn LearnClock>, options: LogOptions) -> Self {
         LearnLog {
-            staged: StagedStore::new(file.as_ref().map(|f| f.beside(staged::SUFFIX))),
             kept: KeptStore::new(file.as_ref().map(|f| f.beside(kept::SUFFIX))),
             file,
             clock,
@@ -141,16 +140,16 @@ impl LearnLog {
         &self.state
     }
 
-    /// The stretches each table's runs staged, kept beside the record.
-    pub fn staged(&mut self) -> &mut StagedStore {
-        &mut self.staged
+    /// Deletes the files beside the record that a clear takes, before it rewrites the record: 0.8.0's stretches waiting
+    /// to be learned, and for [all] the words deleted, so a kill between leaves no word to come back. An error if one stays.
+    pub fn clear_beside(&mut self, all: bool) -> io::Result<()> {
+        self.clear_staged()?;
+        if all { self.kept.clear() } else { Ok(()) }
     }
 
-    /// Deletes the files beside the record that a clear takes, before it rewrites the record: the staged stretches, and
-    /// for [all] the words deleted, so a kill between leaves no word to come back. An error if one stays.
-    pub fn clear_beside(&mut self, all: bool) -> io::Result<()> {
-        self.staged.clear()?;
-        if all { self.kept.clear() } else { Ok(()) }
+    // nothing reads them now, and they are words typed
+    fn clear_staged(&self) -> io::Result<()> {
+        self.file.as_ref().map_or(Ok(()), |f| delete_replaced(&*f.beside(".staged")))
     }
 
     /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
@@ -167,6 +166,8 @@ impl LearnLog {
     /// Replays the log, then appends; once only. If it does not open, learns in memory this time.
     pub fn open(&mut self) {
         let Some(file) = self.file.clone() else { return };
+        // one that stays is tried again at the next start
+        let _ = self.clear_staged();
         let Some(oldest_tail) = self.open_store(file) else { return };
         if self.fold_daily
             && oldest_tail < clock::cut(&*self.clock)
@@ -265,7 +266,17 @@ impl LearnLog {
         self.recorded(rows, &[], &[], by);
     }
 
-    fn recorded(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16], by: Option<i64>) -> Option<Commit> {
+    fn deleted(&self, row: &Row) -> bool {
+        let text = &row.words.text;
+        row.origin == Row::NONE
+            && code_point_count(text) > 1
+            && self.state.buried.contains(text)
+            && !self.state.mine.contains_key(text)
+    }
+
+    fn recorded(&mut self, mut rows: Vec<Row>, takes: &[Take], continued: &[u16], by: Option<i64>) -> Option<Commit> {
+        // a word the user deleted, made of its parts by hand, is not learned back
+        rows.retain(|r| !self.deleted(r));
         if rows.is_empty() {
             return None;
         }

@@ -32,11 +32,6 @@ impl<'d> SavedPhrases<'d> {
         SavedPhrases { table, im, log, read: RefCell::new((u64::MAX, -1, Rc::default())) }
     }
 
-    /// `Staged::seen` for this table, kept with the record: whether [text] is to be learned now. Never without one.
-    pub fn staged_seen(&self, text: &[u16], before: &[u16], after: &[u16]) -> bool {
-        self.log.as_ref().is_some_and(|log| lock(log).staged().seen(&self.im, text, before, after))
-    }
-
     /// `saved()`: the map as the record now has it.
     pub fn by_code(&self) -> Rc<ByCode> {
         let Some(log) = &self.log else { return Rc::default() };
