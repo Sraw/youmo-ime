@@ -397,6 +397,10 @@ per line.
   (engine-binding's `RustSettingsSearch`), decides the device's level with it (`RustDeviceProfiles`) and what opening the
   app shows (`RustGuide`, `RustGuideOpening`; the 导入文字包 page's lines through `youmo-pack`'s `guide_page`). The guide's
   door takes values only (who a page is for comes in as the features available), so Robolectric runs it too.
+- 改错后问要不要记住: when voice's text is handed to the engine, what is reported after it and what is said of its answer are
+  `board::voice_ask::VoiceAsk` (it is in `board`, which Android's `ffi` can depend on; `typist` depends on `ffi`). Android
+  drives it through `RustVoiceAsk`, its strings and notice in the app; `typist`'s `voice_ask` drives it over the engine for
+  HarmonyOS, worded as Android's, through `ffi-ohos/voice_ask_door.rs` (no ArkTS calls it yet). iOS has no voice, so no door.
 - `platforms` (`youmo-platforms`): no code, `platforms.tsv` and the test of it: every setting marked for HarmonyOS or
   iPhone is read, with each value of a choice, in that platform's own code (its app and its ffi crate: shared Rust is no
   proof that it asks); every command, bar button and keyboard of an input method, the user's layouts too, is there; else

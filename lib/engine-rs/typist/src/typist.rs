@@ -588,6 +588,7 @@ pub struct Typist {
     nine: Mutex<Vec<String>>,
     // the open clipboard searches' ([Typist::clip_matcher])
     pub(crate) clip_matcher: Mutex<Weak<ClipboardSearch>>,
+    pub(crate) voice_ask: crate::voice_ask::Asking,
 }
 
 // whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
@@ -690,6 +691,7 @@ impl Typist {
             cleared: None,
             nine: Mutex::default(),
             clip_matcher: Mutex::default(),
+            voice_ask: Default::default(),
         };
         typist.configure("HIGH", &[], true).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
