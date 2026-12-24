@@ -96,26 +96,37 @@ class PopupItemMarks(
         setText(R.string.text_as_is)
         isVisible = ItemMark.AsIs in offered
     }
+    private val addPress = CheckBox(ctx).apply {
+        setText(R.string.text_press)
+        isVisible = ItemMark.Press in offered
+    }
+    private val boxes = listOf(addVariables to ItemMark.Variables, addAsIs to ItemMark.AsIs, addPress to ItemMark.Press)
+    private val pressHint = small().apply {
+        setText(R.string.text_press_hint)
+        isVisible = false
+    }
 
     init {
         addVariables.setOnCheckedChangeListener { _, on ->
-            if (on) addAsIs.isChecked = false
+            if (on) only(addVariables)
             help.on = on
             field.hint = ctx.getString(if (on) R.string.text_variables_item_hint else addHint(ctx))
         }
         addAsIs.setOnCheckedChangeListener { _, on ->
-            if (on) addVariables.isChecked = false
+            if (on) only(addAsIs)
             asIsHint.isVisible = on
+        }
+        addPress.setOnCheckedChangeListener { _, on ->
+            if (on) only(addPress)
+            pressHint.isVisible = on
         }
     }
 
     /** As the check boxes by the field are. */
     val adding: ItemMark?
-        get() = when {
-            addVariables.isChecked -> ItemMark.Variables
-            addAsIs.isChecked -> ItemMark.AsIs
-            else -> null
-        }
+        get() = boxes.firstOrNull { it.first.isChecked }?.second
+
+    private fun only(box: CheckBox) = boxes.forEach { (other, _) -> if (other !== box) other.isChecked = false }
 
     fun addTo(actions: FlexboxLayout) = toggles.forEach { (button, _, _) ->
         with(actions) { add(button, FlexboxLayout.LayoutParams(wrapContent, wrapContent)) }
@@ -156,9 +167,10 @@ class PopupItemMarks(
         val row = FlexboxLayout(ctx).apply {
             flexWrap = FlexWrap.WRAP
             add(addVariables, FlexboxLayout.LayoutParams(wrapContent, wrapContent).apply { marginEnd = ctx.dp(16) })
-            add(addAsIs, FlexboxLayout.LayoutParams(wrapContent, wrapContent))
+            add(addAsIs, FlexboxLayout.LayoutParams(wrapContent, wrapContent).apply { marginEnd = ctx.dp(16) })
+            add(addPress, FlexboxLayout.LayoutParams(wrapContent, wrapContent))
         }
-        return listOf(row to 0, asIsHint to 0, help.view to 0)
+        return listOf(row to 0, asIsHint to 0, pressHint to 0, help.view to 0)
     }
 
     private fun shortened(item: String) = if (item.codePointCount(0, item.length) <= SHOWN) item else item.substring(0, item.offsetByCodePoints(0, SHOWN)) + "…"
@@ -195,12 +207,13 @@ class PopupItemMarks(
         private const val TEXT_BUTTON_DP = 40
         private const val TEXT_BUTTON_PAD_DP = 12
 
-        private val MARKS = listOf(ItemMark.Variables to R.string.text_variables_use, ItemMark.AsIs to R.string.text_as_is)
+        private val MARKS = listOf(ItemMark.Variables to R.string.text_variables_use, ItemMark.AsIs to R.string.text_as_is, ItemMark.Press to R.string.text_press)
 
         @StringRes
         private fun tagOf(mark: ItemMark): Int = when (mark) {
             ItemMark.Variables -> R.string.text_mark_variables
             ItemMark.AsIs -> R.string.text_mark_as_is
+            ItemMark.Press -> R.string.text_press
         }
 
         /** The built-in table's and the user's: the items 不转中文标点 is for. */

@@ -171,6 +171,11 @@ impl Keys {
         marks_json(&self.keys.marks(&self.state))
     }
 
+    /// The characters its keys are set to press, for `tableExtra` and 微软's `;`.
+    pub fn pressed(&mut self) -> String {
+        self.keys.pressed(&self.state)
+    }
+
     /// The env's `alts`: what a swipe or a long press types first, by key name.
     pub fn readings(&mut self) -> HashMap<String, String> {
         self.keys.readings(&self.state).iter().cloned().collect()
@@ -307,6 +312,16 @@ mod tests {
         assert_eq!(list(&lists, "full/w").items[list(&lists, "full/w").first as usize], "2");
         assert!(keys.marks().contains(r#""full/q:up": {"symbol": "8"}"#), "{}", keys.marks());
         assert_eq!(keys.readings().get("full/q").map(String::as_str), Some("8"));
+    }
+
+    #[test]
+    fn a_key_set_to_press_another_draws_it_and_is_told() {
+        let mut keys =
+            Keys::new(&layout("qwerty"), None, "@1\tfirst-up\nfull/m.up\tpress_u003b", false, &crate::scene::DONE)
+                .unwrap();
+        keys.set_state(state());
+        assert_eq!(keys.pressed(), ";");
+        assert!(keys.marks().contains(r#""full/m:up": {"symbol": ";"}"#), "{}", keys.marks());
     }
 
     #[test]

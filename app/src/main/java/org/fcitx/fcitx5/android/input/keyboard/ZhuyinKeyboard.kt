@@ -105,7 +105,8 @@ class ZhuyinKeyboard(
         internal fun resolve(action: KeyAction, source: KeyActionListener.Source, nine: Boolean): KeyAction {
             if (source != KeyActionListener.Source.Popup) return action
             val c = (action as? KeyAction.HostKeyAction)?.act?.singleOrNull() ?: return action
-            return codeOf(c, nine)?.let(::sym) ?: action
+            // a letter or digit past the engine, as the other keyboards'
+            return codeOf(c, nine)?.let(::sym) ?: GroupedKeyboard.resolve(action, source)
         }
     }
 

@@ -21,7 +21,9 @@ class VoiceAsk {
     // the field changed: the talk's text not all there
     private var dropped = false
 
-    private var voicePutting = false
+    /** The talk whose text goes in now ([voice]). */
+    var putting: Int? = null
+        private set
     private var gathering = false
 
     private var window = 0
@@ -67,7 +69,7 @@ class VoiceAsk {
 
     @PublishedApi
     internal fun voicing(on: Boolean, talk: Int) {
-        voicePutting = on
+        putting = talk.takeIf { on }
         gathering = on && talk == this.talk
     }
 
@@ -81,7 +83,7 @@ class VoiceAsk {
     }
 
     fun putIn(text: String): Put {
-        if (voicePutting) {
+        if (putting != null) {
             if (gathering) said.append(text)
             return Put.NONE
         }

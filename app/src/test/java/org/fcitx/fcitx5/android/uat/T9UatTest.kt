@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -169,7 +170,7 @@ class T9UatTest {
         // a 30 dp touch with no move between was once taken for a tap, and a tap of 8 then sent the digit too
         h.swipe(eight, 0f, -eight.height.toFloat())
         // the number pad's 8 (the engine types it when nothing is composed), not the key's code
-        assertEquals(listOf("sendKey(sym=${FcitxKeyMapping.FcitxKey_KP_0 + 8}, states=536870912, code=0, up=false)"), h.sentKeys())
+        assertEquals(listOf("sendKey(sym=${FcitxKeyMapping.FcitxKey_KP_0 + 8}, states=${KeyStates(KeyState.Virtual, KeyState.Picked).states}, code=0, up=false)"), h.sentKeys())
         assertFalse(h.api.calls.toString(), h.api.calls.any { it.startsWith("select") || it == "offerGlide" })
     }
 
@@ -231,8 +232,9 @@ class T9UatTest {
         typing(true, "ni")
         h.api.calls.clear()
         h.longPressTo(h.nineKey("2"), "2")
-        // with the keypad's 2 the engine picks the second candidate, nothing ended first
+        // the engine puts the first candidate in, then the 2
         assertEquals(listOf(FcitxKeyMapping.FcitxKey_KP_2), h.keypad())
+        assertTrue(h.api.calls.toString(), h.api.calls.any(::picked))
         assertEquals("", h.field.text.toString())
         typing(true, "xi")
         h.api.calls.clear()
@@ -241,16 +243,19 @@ class T9UatTest {
         assertEquals("", h.field.text.toString())
     }
 
+    private fun picked(call: String) = Regex("states=(\\d+)").find(call)?.let { it.groupValues[1].toInt() and KeyState.Picked.state.toInt() != 0 } == true
+
     private fun KeyboardHarness.swipedUp(key: ShownKey) = touch(key, at(key), at(key, dy = -25f, ms = 30), at(key, dy = -50f, ms = 30))
 
     @Test
     @Uat("T9-22")
-    fun aDigitSwipedUpWhileTypingPicksItsCandidate() {
+    fun aDigitSwipedUpIsSentAsPicked() {
         val h = harness().start()
         typing(true, "ni")
         h.api.calls.clear()
         h.swipedUp(h.nineKey("2"))
         assertEquals(listOf(FcitxKeyMapping.FcitxKey_KP_2), h.keypad())
+        assertTrue(h.api.calls.toString(), h.api.calls.any(::picked))
         assertEquals("", h.field.text.toString())
         // not typing: still the keypad's 2 (the engine types it), so nothing put in the field here
         typing(false)

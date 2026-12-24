@@ -57,10 +57,10 @@ class TextBoardSceneTest {
 
     @Test
     fun aTablesKeys() {
-        val looking = keys(TextBoardState(table = true, tableLookUp = true, lookingUp = true, tableExtra = '*'))
+        val looking = keys(TextBoardState(table = true, tableLookUp = true, lookingUp = true, tableExtra = "star"))
         assertTrue("lookup-on" in looking && "star" in looking)
         assertFalse("shift" in looking || "lookup" in looking)
-        val typing = keys(TextBoardState(table = true, tableLookUp = true, composing = true, tableExtra = ';'))
+        val typing = keys(TextBoardState(table = true, tableLookUp = true, composing = true, tableExtra = "semicolon"))
         assertTrue("lookup" in typing && "confirm" in typing && "semicolon" in typing)
         assertFalse("enter" in typing)
         // 五笔, 五笔拼音: no 拼 key, ⇧ kept while a code is typed too
@@ -73,7 +73,6 @@ class TextBoardSceneTest {
         assertTrue("enter" in keys(TextBoardState(composing = true)))
         // and is no other environment (English's word): the keyboard keeps the scene it had (TextKeyboard.scene)
         assertEquals(TextBoardState(semicolonScheme = true).input(), TextBoardState(semicolonScheme = true, composing = true).input())
-        assertNull(TextBoardState(tableExtra = 'x').input().tableExtra)
     }
 
     // pinyin or 双拼 typed: 分词 in Shift's place, Return kept, a table's keys not shown; never on a table

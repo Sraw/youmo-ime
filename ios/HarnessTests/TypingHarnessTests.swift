@@ -426,8 +426,8 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "你好，，你好0")
     }
 
-    /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing the candidate
-    /// of that number. A letter held for commits the list's first whatever page is shown, the rest dropped.
+    /// A nine key's digit, swiped to or under the finger when held, is the digit: idle typed, while typing after
+    /// the first candidate. A letter held for commits the list's first whatever page is shown, the rest dropped.
     // @From("testNineHeld")
     // @Uat("T9-10", "T9-22")
     func testNineHeld() throws {
@@ -443,10 +443,10 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "88")
         XCTAssertEqual(preedit, "")
         type("64426")
-        XCTAssertTrue(app.buttons["cand-1"].waitForExistence(timeout: 5))
-        let second = app.buttons["cand-1"].label
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let first = app.buttons["cand-0"].label
         swipeUp("key-2")
-        XCTAssertTrue(fieldText().hasPrefix("88" + second), fieldText())
+        XCTAssertEqual(fieldText(), "88" + first + "2")
         app.buttons["key-reset"].tap()
         let before = fieldText()
         type("64426")

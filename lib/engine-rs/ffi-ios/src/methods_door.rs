@@ -10,7 +10,7 @@ use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_board::marked;
-use youmo_board::letter_keys::{semicolon_key, shift_separates};
+use youmo_board::letter_keys::{self, semicolon_key, shift_separates};
 use youmo_board::pending_input;
 use youmo_engine::runtime::im;
 use youmo_typist::touch::{KeyBox, Tap};
@@ -323,20 +323,17 @@ pub fn types_as_is(key: String, im: String, scheme: String, composing: bool, tab
     calm(|| false, || pending_input::types_as_is(&key, true, reads))
 }
 
-// TextKeyboard.EXTRA_SLOTS, the first wanted first, by the layout's names
-const EXTRA_KEYS: [(&str, &str); 2] = [(";", "semicolon"), ("*", "star")];
-
-/// TableKeyboard.extraKey: the key beside the letters for one of a table's [keys] that the letters' swipes ([corners])
-/// do not type, or whose corner its roots hide ([labelled]); nil for none.
+/// Whether an address's field takes a swipe's or a long press's [key] as it is, after the code as typed.
 #[uniffi::export]
-pub fn table_extra(keys: String, corners: Vec<String>, labelled: bool) -> Option<String> {
-    calm(
-        || None,
-        || {
-            let wanted = |k: &&(&str, &str)| keys.contains(k.0) && (labelled || !corners.iter().any(|c| c == k.0));
-            EXTRA_KEYS.iter().find(wanted).map(|k| k.1.to_string())
-        },
-    )
+pub fn picked_as_is(key: String) -> bool {
+    calm(|| false, || pending_input::picked_as_is(&key))
+}
+
+/// The key beside the letters for one of a table's [keys] none of the keyboard is set to press ([pressed]), by the
+/// layouts' name; nil for none.
+#[uniffi::export]
+pub fn table_extra(keys: String, pressed: String) -> Option<String> {
+    calm(|| None, || letter_keys::table_extra(&keys, &pressed).map(Into::into))
 }
 
 /// The field's `autocapitalizationType`.
@@ -493,11 +490,9 @@ mod tests {
 
     #[test]
     fn a_tables_keys_not_on_the_letters_have_a_key() {
-        let corners = || vec![";".to_string()];
-        assert_eq!(table_extra(";*".into(), vec![], false).as_deref(), Some("semicolon"));
-        assert_eq!(table_extra(";*".into(), corners(), false).as_deref(), Some("star"));
-        assert_eq!(table_extra(";*".into(), corners(), true).as_deref(), Some("semicolon"));
-        assert_eq!(table_extra(String::new(), vec![], false), None);
+        assert_eq!(table_extra(";*".into(), String::new()).as_deref(), Some("semicolon"));
+        assert_eq!(table_extra(";*".into(), ";".into()).as_deref(), Some("star"));
+        assert_eq!(table_extra(String::new(), String::new()), None);
     }
 
     #[test]

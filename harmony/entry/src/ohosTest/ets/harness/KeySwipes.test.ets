@@ -378,6 +378,80 @@ export default function keySwipesHarnessTest() {
       expect(backAtOnce).assertEqual('（你好）我们');
       expect(typedAtOnce).assertEqual('（你好）我们（你好）');
     }));
+    // @Uat("KB-489", "KB-491")
+    it('aSwipeAsAnothersTapAndOneOfADigit', 0, async () => harnessCase('KeySwipesHarness/aSwipeAsAnothersTapAndOneOfADigit',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+          '@1\tfirst-up\nfull/x.down\tpress_n\nfull/w.down\tpress_u0027']));
+        h.swipe('x', 0, DOWN);
+        h.type('ihao');
+        const code = h.preedit().replace(/ /g, '');
+        h.swipe('e', 0, UP);
+        const digit = field.text;
+        h.type('ni');
+        h.swipe('w', 0, DOWN);
+        const divided = h.preedit();
+        const after = field.text;
+        h.close();
+        expect(code).assertEqual('nihao');
+        expect(digit).assertEqual('你好3');
+        expect(divided).assertContain("'");
+        expect(after).assertEqual('你好3');
+      }));
+    // the word, not the space after it; nothing while typing; forgotten once put away
+    // @Uat("KB-492")
+    it('theLastWordAgain', 0, async () => harnessCase('KeySwipesHarness/theLastWordAgain', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', '@1\tfirst-up\nfull/w.down\trepeat_commit'],
+        ['swipe_guard_typing', false]));
+      typed(h, 'nihao');
+      h.tap('space');
+      h.settle();
+      h.swipe('w', 0, DOWN);
+      const again = field.text;
+      h.type('ni');
+      h.swipe('w', 0, DOWN);
+      const typing = `${field.text}|${h.preedit()}`;
+      const next = new FakeField();
+      h.switchField(next);
+      h.swipe('w', 0, DOWN);
+      const there = next.text;
+      // an app may hide the panel between two of its fields: one started at once is no putting away (REFOCUS_MS)
+      h.hide();
+      const moved = new FakeField();
+      h.switchField(moved);
+      h.swipe('w', 0, DOWN);
+      h.hide();
+      h.clock.advance(2000);
+      const last = new FakeField();
+      h.switchField(last);
+      h.swipe('w', 0, DOWN);
+      const said = Typing.shown.said;
+      h.close();
+      expect(again).assertEqual('你好 你好');
+      expect(typing).assertEqual('你好 你好|ni');
+      expect(there).assertEqual('你好');
+      expect(moved.text).assertEqual('你好');
+      expect(last.text).assertEqual('');
+      expect(said).assertEqual('还没有可以重复的内容');
+    }));
+    // @Uat("KB-493")
+    it('theCursorAStepASwipe', 0, async () => harnessCase('KeySwipesHarness/theCursorAStepASwipe', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+        '@1\tfirst-up\nfull/q.down\tcursor_left\nfull/w.down\tcursor_right\nfull/e.down\ttext:x']));
+      typed(h, 'nihao');
+      h.swipe('q', 0, DOWN);
+      h.swipe('e', 0, DOWN);
+      const inside = field.text;
+      h.swipe('w', 0, DOWN);
+      h.swipe('e', 0, DOWN);
+      const end = field.text;
+      h.close();
+      expect(inside).assertEqual('你x好');
+      expect(end).assertEqual('你x好x');
+    }));
     // @Uat("KB-301")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb301
     it('swipeCommandsToTheEnds', 0, async () => harnessCase('KeySwipesHarness/swipeCommandsToTheEnds', async () => {

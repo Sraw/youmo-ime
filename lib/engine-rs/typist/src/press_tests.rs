@@ -305,3 +305,24 @@ fn shift_delete_forgets_what_the_highlighted_candidate_learned() {
     t.reset().unwrap();
     assert!(t.forget_highlighted(true).unwrap().is_none(), "nothing shown");
 }
+
+/// A character a swipe or a long press picks: the first candidate, then it by the app, never a code nor a pick.
+// @Uat("KB-489")
+#[test]
+fn a_picked_character_ends_what_is_typed() {
+    let mut t = open("picked", None);
+    let picked = |t: &mut Typist, keys: &str, name: &str| {
+        keys.chars().for_each(|c| drop(t.key(Key::Char(c), true).unwrap()));
+        let r = t.key(Key::named(name).unwrap(), true).unwrap();
+        (r.commit, r.preedit)
+    };
+    let first = typed(&mut t, "nihao").candidates[0].clone();
+    for (name, c) in [("picked:3", '3'), ("picked:keypad:3", '3'), ("picked:i", 'i'), ("picked:Z", 'Z')] {
+        assert_eq!((format!("{first}{c}"), String::new()), picked(&mut t, "", name), "{name}");
+        assert_eq!((c.to_string(), String::new()), picked(&mut t, "", name), "{name}, nothing typed");
+        typed(&mut t, "nihao");
+    }
+    let (commit, preedit) = picked(&mut t, "", "picked:'");
+    assert!(commit.starts_with(&first) && commit != first && preedit.is_empty(), "{commit} {preedit}");
+    assert!(Key::named("picked:space").is_none());
+}

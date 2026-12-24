@@ -5,6 +5,8 @@ import Foundation
 struct KeyPress: Equatable {
     var name: String
     var plain: String?
+    /// A swipe's or a long press's: Chinese types it as it is, no key of its code.
+    var picked = false
 }
 
 enum KeyPopups {
@@ -26,6 +28,9 @@ enum KeyPopups {
         case text(String)
         case nothing
     }
+
+    /// Before the name of a key a swipe or a long press picked (`Key::named`).
+    static let picked = "picked:"
 
     static func typed(_ text: String, commit: String) -> Typed {
         if commit.hasPrefix("action:") { return .nothing }

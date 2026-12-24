@@ -110,6 +110,7 @@ import kotlin.math.roundToInt
 import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
 import org.fcitx.fcitx5.android.engine.rs.RustListEditor
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import splitties.dimensions.dp
 import splitties.views.dsl.core.add
@@ -286,6 +287,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
     )
 
     private val choices get() = placed(pages)
+
+    private fun presses(slotKey: String) = RustKeyRules.offersPress(slotKey, letters = pages.any { it.letters && slotKey in it.names })
 
     // the tabs, and whether fcitx has told what is on (else 乱序17's tab is a guess, 笔画's none)
     private fun layoutPages(): Pair<List<KeyShortcutPages.Page>, Boolean> {
@@ -777,7 +780,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         start == null || editor == null -> emptyList()
         else -> listOfNotNull(
             if (start.user?.off == true) text(ctx, getString(R.string.long_press_off), body = true) to 0 else null,
-        ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, menu = { tag, refused, changed ->
+        ) + chars(ctx, editor, field, R.string.long_press_none, punctuationKeys, onChange, adder, presses = presses(placed.name), menu = { tag, refused, changed ->
             MenuStage(ctx, editor, placed.name, placed.board, slots, tag, refused, changed)
         })
     }
@@ -797,7 +800,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             isSingleLine = true
         }
         val ways = shownWays(slotKey)
-        val sections = ways.map { section(ctx, slots, slotKey, it) }
+        val sections = ways.map { section(ctx, slots, slotKey, it, presses(slotKey)) }
         var open = true
         var addTyped: () -> Boolean = { true }
         val cards = EditorCards(
@@ -977,17 +980,17 @@ private fun shownWays(slotKey: String): List<SwipeWay> = with(AppPrefs.getInstan
 private fun wayTitle(ctx: Context, way: SwipeWay): String =
     wayName(ctx, way).let { if (swipeWays().on(way)) it else ctx.getString(R.string.slot_card_off, it) }
 
-private fun section(ctx: Context, slots: SwipeSlots, slotKey: String, way: SwipeWay): SwipeSlotSection {
+private fun section(ctx: Context, slots: SwipeSlots, slotKey: String, way: SwipeWay, presses: Boolean): SwipeSlotSection {
     // a side switched on yet off: 滑行输入 takes it
     val offNote = if (way.vertical) R.string.slot_card_off_note else R.string.swipe_sides_glide
-    return SwipeSlotSection(ctx, !swipeWays().on(way), slots.resolve(slotKey, way), offNote)
+    return SwipeSlotSection(ctx, !swipeWays().on(way), slots.resolve(slotKey, way), offNote, presses)
 }
 
 // 只从没有下滑命令的键起笔: a command or text on a key's swipe down, left or right keeps strokes off it (Rust has_stroke_command)
 private fun startsNoStroke(way: SwipeWay, slot: SwipeSlot): Boolean {
     val keyboard = AppPrefs.getInstance().keyboard
     return way != SwipeWay.Up && keyboard.strokePlainKeys.getValue() && keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
-        swipeWays().on(way) && (slot is SwipeSlot.Command || slot is SwipeSlot.Text)
+        swipeWays().on(way) && slot != SwipeSlot.First && slot != SwipeSlot.Empty
 }
 
 // a key typing a character, no function key (nor the comma or stop): Rust swipe_editor::sideways
@@ -1263,15 +1266,18 @@ private fun chars(
     onChange: () -> Unit,
     adder: (() -> Boolean) -> Unit,
     scroll: ScrollEditing? = null,
+    presses: Boolean = false,
     menu: ((tag: (String) -> String?, refused: () -> Unit, changed: () -> Unit) -> MenuStage)? = null,
 ): List<Pair<View, Int>> {
     val keys = FlexboxLayout(ctx).apply { flexWrap = FlexWrap.WRAP }
     val empty = text(ctx, ctx.getString(emptyText), body = true)
     val actions = FlexboxLayout(ctx).apply { flexWrap = FlexWrap.WRAP }
     lateinit var render: () -> Unit
+    // one read from elsewhere can still be taken off
+    val offered = scroll?.offered ?: ItemMark.entries.filter { it != ItemMark.Press || presses || ItemMark.Press in editor.marks.values }
     lateinit var marks: PopupItemMarks
     val stage = menu?.invoke({ marks.tag(it) }, { marks.refused() }) { render() }?.takeIf { it.drawn }
-    marks = PopupItemMarks(ctx, editor, field, punctuationKeys, scroll?.offered ?: ItemMark.entries, menu = stage != null) { render() }
+    marks = PopupItemMarks(ctx, editor, field, punctuationKeys, offered, menu = stage != null) { render() }
     val full = scroll?.full ?: R.string.long_press_full
     val buttons = listOfNotNull(
         Action(R.string.long_press_make_first, { editor.canMakeFirst }, editor::makeFirst).takeIf { scroll == null },

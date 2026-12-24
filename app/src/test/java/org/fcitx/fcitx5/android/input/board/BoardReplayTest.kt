@@ -84,7 +84,7 @@ class BoardReplayTest(private val name: String) {
         val other = OTHER_WORDS[name].orEmpty()
         val written = dump.lines.filterIsInstance<BoardDump.Said>().filter { it.kind == Kind.EDIT || it.kind == Kind.END }.map { "${it.kind.word} ${it.text}" }
         other.forEach { (there, _) -> assertTrue("$name: the device wrote no [$there]: take it off OTHER_WORDS", there in written) }
-        val deviceWrote = runs(pressed(written.map { w -> other.firstOrNull { it.first == w }?.second ?: w }))
+        val deviceWrote = runs(pressed(written.flatMap { w -> (other.firstOrNull { it.first == w }?.second ?: w).lines() }))
         val wrote = runs(pressed(first.lines().map { it.substringAfter(' ') }.filter { it.startsWith("edit ") || it.startsWith("end ") }))
         // as many delete keys as that hold's repeats were off, no more
         val heldOff = device.zip(here).count { (d, r) -> d.second != r.second }
@@ -276,7 +276,7 @@ class BoardReplayTest(private val name: String) {
         private const val DELETE_KEY = "edit key 67 meta=0"
 
         /**
-         * The device's edits (and ends) that differ here, each with what is written here instead: the engine here
+         * The device's edits (and ends) that differ here, each with what is written here instead (a line an edit): the engine here
          * lacks the text pack's sentence models, not the keys decided otherwise (their actions match). Every other edit of these
          * recordings is held to the device's like any other's.
          */
@@ -284,8 +284,8 @@ class BoardReplayTest(private val name: String) {
             // the sentence model ranks 世界 first for shijie; the tables alone, 时节
             "taps" to listOf("""edit commit "世界" 1""" to """edit commit "时节" 1""", """end text="你好世界wo" sel=6,6""" to """end text="你好时节wo" sel=6,6"""),
             "cursor-moves" to listOf("""edit commit "世界" 1""" to """edit commit "时节" 1""", """end text="你好世界" sel=4,4""" to """end text="你好时节" sel=4,4"""),
-            // the sentence model again
-            "swipes" to listOf("""edit commit "为" 1""" to """edit commit "位" 1""", """end text="1为" sel=2,2""" to """end text="1位" sel=2,2"""),
+            // the first candidate, then the 3 swiped: 0.8.0 and before picked the third of them with it
+            "swipes" to listOf("""edit commit "为" 1""" to "edit commit \"我\" 1\nedit commit \"3\" 1", """end text="1为" sel=2,2""" to """end text="1我3" sel=3,3"""),
         )
 
         // what the test tasks build (compileEngineData, compileEngineTables), without the text pack's data: `packs`

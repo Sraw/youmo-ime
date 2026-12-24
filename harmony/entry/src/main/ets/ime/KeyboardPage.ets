@@ -652,6 +652,9 @@ struct KeyboardPage {
       case 'command':
         this.acts.inTurn('other', () => this.acts.command(act.text));
         break;
+      case 'press':
+        this.acts.inTurn('engine', () => this.acts.press(act.text));
+        break;
       case 'text':
         this.acts.itemInTurn(act.text, 'as-is');
         break;

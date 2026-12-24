@@ -151,6 +151,7 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::PopupUp { cancelled } => n("popup-up", cancelled.into()),
         Act::First => n("first", 0),
         Act::Command(command) => text("command", command.into()),
+        Act::Press(c) => text("press", c.into()),
         Act::Text(t) => text("text", t),
         Act::Cursor(steps) => n("cursor", steps),
         Act::Lines(lines) => n("lines", lines),

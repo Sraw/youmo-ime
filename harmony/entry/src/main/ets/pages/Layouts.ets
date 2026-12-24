@@ -474,10 +474,18 @@ struct LayoutsPage {
         }
         ForEach(sheet.slots, (slot: LayoutSlot) => {
           Row({ space: 8 }) {
-            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).onChange((on: boolean) => {
+            Checkbox({ name: slot.id }).select(this.ticked.includes(slot.id)).enabled(slot.refused.length === 0).onChange((on: boolean) => {
               this.ticked = this.ticked.filter((s: string) => s !== slot.id).concat(on ? [slot.id] : []);
             }).id(`layout-slot-${slot.id}`)
-            Text(slot.name).fontSize(16)
+            Column() {
+              Text(slot.name).fontSize(16)
+              if (slot.refused.length > 0) {
+                Text(slot.refused).fontSize(13).id(`layout-slot-${slot.id}-refused`)
+              }
+            }
+            .alignItems(HorizontalAlign.Start)
+            .opacity(slot.refused.length > 0 ? 0.5 : 1)
+            .layoutWeight(1)
           }
         }, (slot: LayoutSlot) => slot.id)
         Row({ space: 12 }) {

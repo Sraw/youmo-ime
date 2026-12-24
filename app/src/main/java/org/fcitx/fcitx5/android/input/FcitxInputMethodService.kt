@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.content.ClipData
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -73,6 +74,7 @@ import org.fcitx.fcitx5.android.core.toSpannedString
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -85,6 +87,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustAddressLearning
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
+import org.fcitx.fcitx5.android.engine.rs.RustLastCommit
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustEditing
 import org.fcitx.fcitx5.android.engine.rs.RustClearedText
@@ -1069,19 +1072,19 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
     fun paste() {
         if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
-        val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
-        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { pasteText(it) }
+        val clip = clipNow()
+        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { pasteText(it, clip.isDotted()) }
     }
 
     /** A terminal runs each line it is sent, and its own paste's bracketing is out of the keyboard's reach: lines stay out. */
-    fun pasteText(text: String): Boolean {
-        if (currentInputEditorInfo?.isClassNull() == true && text.any { it == '\n' || it == '\r' }) {
-            say(R.string.paste_lines_in_terminal)
-            return false
-        }
-        commitOverEngine(text)
+    fun pasteText(text: String, hidden: Boolean = false): Boolean {
+        if (runsLines(text)) return false
+        commitOverEngine(text, hidden = hidden)
         return true
     }
+
+    private fun runsLines(text: String): Boolean =
+        (currentInputEditorInfo?.isClassNull() == true && text.any { it == '\n' || it == '\r' }).also { if (it) say(R.string.paste_lines_in_terminal) }
 
     /** A terminal takes Ctrl+Z as stopping the program that runs: there 撤销 and 重做 only say so. */
     fun undo(redo: Boolean) {
@@ -1095,7 +1098,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // a cut's selection may be 全选's, not reported yet
         if (id == android.R.id.cut || id == android.R.id.paste && selection.latest.isNotEmpty()) fieldWritten.cut()
         currentInputConnection?.performContextMenuAction(id)
+        // the editor's own paste: told by the clipboard alone
+        if (id == android.R.id.paste) clipNow()?.let { clip -> clip.getItemAt(0).text?.let { wentIn(it.toString(), clip.isDotted()) } }
     }
+
+    private fun clipNow(): ClipData? =
+        getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
+
+    private fun ClipData.isDotted() = description.extras?.getBoolean(ClipboardEntry.IS_SENSITIVE) == true
 
     // a terminal draws what it is sent: a cursor put between a pair's halves stays after them
     private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isClassNull(), phone = phoneField)
@@ -1113,6 +1123,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         fieldWritten.committed(text, if (RustKeyRules.isPair(text)) 1 else -1)
         voiceAsking.put(text)
+        wentIn(text)
     }
 
     fun newlineCommits(): Boolean = RustEditing.newlineCommits(currentInputEditorInfo.toEditorTraits(packageName))
@@ -1153,7 +1164,23 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return sendLine(line, CursorRange(anchor, head))
     }
 
+    /** One character by an arrow key; none at the field's very start or end, where the key would move the focus away. */
+    fun moveCharacter(right: Boolean) {
+        val ic = currentInputConnection ?: return
+        fun bare(after: Boolean) = (if (after) ic.getTextAfterCursor(1, 0) else ic.getTextBeforeCursor(1, 0))?.isEmpty() == true
+        // an arrow drops a selection whatever is past it; a terminal has no text to tell, nor has an editor that answers
+        // "" on both sides and gives no text whole
+        val stays = !currentInputEditorInfo.isClassNull() && selection.latest.isEmpty() && bare(right) &&
+            (!bare(!right) || ic.getExtractedText(ExtractedTextRequest(), 0) != null)
+        if (!stays) sendCombinationKeyEvents(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+    }
+
     var unpredictedSelection: ((CursorRange) -> Unit)? = null
+
+    /** One line, a terminal's its arrow key; none past the field's first or last. */
+    fun moveLine(up: Boolean) {
+        sendLine(if (up) SpaceCursor.Line.Up else SpaceCursor.Line.Down, null)
+    }
 
     // none at the field's very start or end, where the key would move the focus away (RustLineRush.sendable)
     private fun sendLine(line: SpaceCursor.Line, ends: CursorRange?): Boolean {
@@ -1264,6 +1291,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.replaceAround(before, after, text, at)
         fieldWritten.committed(text, at)
         voiceAsking.put(text)
+        wentIn(text)
     }
 
     fun commitText(text: String, cursor: Int = -1) {
@@ -1272,7 +1300,24 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val landed = editingSession.commitText(text, cursor)
         fieldWritten.committed(landed, if (landed.length == text.length) cursor else -1)
         voiceAsking.put(landed)
+        wentIn(text)
         if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation(reported = false)
+    }
+
+    private val lastCommit = RustLastCommit()
+
+    // a clip shown as dots goes in now
+    private var dotted = false
+
+    private fun wentIn(text: String, hidden: Boolean = dotted) {
+        lastCommit.told(text, voiceAsk.putting, hidden || fieldPolicy.sensitive || currentInputEditorInfo?.isClassNull() == true)
+    }
+
+    /** 重复上屏: as a key's text goes in, so a pair has the cursor inside. */
+    fun repeatCommit(typing: Boolean) {
+        val text = lastCommit.repeat(inPasswordField, typing) ?: return
+        if (text.isEmpty()) return say(R.string.nothing_to_repeat)
+        if (!runsLines(text)) commitOverEngine(text, typed = true)
     }
 
     /**
@@ -1294,17 +1339,21 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      * behind punctuation in [text]). In a password [replacing] is known only from the editor's reports, so pressed
      * again before the first report both stay. Posted behind fcitx: by then another field may have the focus.
      */
-    fun commitOverEngine(text: String, replacing: String = "", voice: Boolean = false, typed: Boolean = false): Job {
-        val commit = overEngine(text, voice, typed)
+    fun commitOverEngine(
+        text: String, replacing: String = "", voice: Boolean = false, typed: Boolean = false, hidden: Boolean = false,
+    ): Job {
+        val commit = overEngine(text, voice, typed, hidden)
         return postFcitxJob { commit { replacing } }
     }
 
     /**
      * [commitOverEngine] for a job of its caller's on fcitx's thread, so no later key's job comes between; the field and
      * the address read now, on the main thread. [replacing] is asked on the main thread once what the engine committed
-     * before it has landed in the field.
+     * before it has landed in the field. [hidden]: a clip shown as dots, never repeated by 重复上屏.
      */
-    fun overEngine(text: String, voice: Boolean = false, typed: Boolean = false): suspend HostApi.(replacing: () -> String) -> Unit {
+    fun overEngine(
+        text: String, voice: Boolean = false, typed: Boolean = false, hidden: Boolean = false,
+    ): suspend HostApi.(replacing: () -> String) -> Unit {
         val address = inAddressField
         val asked = startedWith
         val talk = if (voice) voiceAsk.posting() else 0
@@ -1326,7 +1375,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 if (postedField.terminal && SystemClock.uptimeMillis() < terminalSlowTill) editingSession.forgetPosted()
                 if (posted == null) {
                     val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
-                    editingSession.putIn(replaced, text, field)
+                    dotted = hidden
+                    try {
+                        editingSession.putIn(replaced, text, field)
+                    } finally {
+                        dotted = false
+                    }
                     // the reset above dropped what was before the cursor, and the app's report is the one expected
                     if (!postedField.terminal) tellContextLater()
                     return@launch
@@ -1595,6 +1649,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onWindowHidden() {
         super.onWindowHidden()
         windowHidden = true
+        lastCommit.forget()
         inputViewShown.hidden()
         KeyboardPages.over()
     }
