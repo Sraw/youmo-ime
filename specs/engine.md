@@ -1341,7 +1341,9 @@ as on the 26 keys, shared among the codes; a `z` that starts pinyin lists pinyin
 The user's own words, learned ones too: the two of most weight before the table's second, the others after its.
 Nothing commits itself; a key past the longest code, or leading nowhere, tops the first (顶字) as `top_on_next` says, the one setting for every keyboard; where pinyin goes on past the
 longest code (五笔拼音), as on the 26 keys, a key tops only once no pinyin goes on by it: on few keys often not. Order, pins, 往后排 and blocks under a code are filed by the
-keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (`kinds::table_keys`), its keys the same codes whichever keyboard has the groups (`NineKeyLetters::filed_code`), so neither the 26 keys' records nor another grouping's are read or changed; 0.8.0 keeps such a record as it is. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
+keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (`kinds::table_keys`), its keys the same codes whichever keyboard has the groups (`NineKeyLetters::filed_code`), so neither the 26 keys' records nor another grouping's are read or changed; 0.8.0 keeps such a record as it is.
+A word typed a character at a time is learned as on the 26 keys: the user's by its characters, so every keyboard types it, or, the table's, a use under the keys against what they list first with nothing learned.
+The page of pins and 往后排 names the table and its keyboard (五笔98 · 14 键: `LearnedItemsFragment.onKeys`, `ItemRow.form` `table_*`) and writes the keys as letters. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
 `youmo-eval table-grouped` measures it (specs/testing.md).
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for

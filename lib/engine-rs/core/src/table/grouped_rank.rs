@@ -89,6 +89,14 @@ impl<'d> TableSession<'d> {
         self.read(keys, first).map(|i| self.table.text(i))
     }
 
+    /// What [keys] not typed now list first where nothing was learned.
+    pub(super) fn grouped_own_first(&mut self, keys: &[u16]) -> Option<Text> {
+        let (taps, ranked) = (std::mem::take(&mut self.taps), std::mem::take(&mut self.ranked));
+        let own = self.rank_grouped(keys).own;
+        (self.taps, self.ranked) = (taps, ranked);
+        Some(own).filter(|t| !t.is_empty())
+    }
+
     /// [rank](Self::rank) of the keys typed: all that are as long as they are, then the longer lazily.
     pub(super) fn rank_grouped(&mut self, keys: &[u16]) -> Ranking<'d> {
         let filed = self.filed(keys);

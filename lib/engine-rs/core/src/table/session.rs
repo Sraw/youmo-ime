@@ -400,7 +400,7 @@ impl<'d> TableSession<'d> {
     // [word] as it is learned, [typed] as the table has it; [prev] the word before it, as a pick's; [by]: the commit
     // that wrote the word's end, deleted with which it is taken back
     fn learn_word(&mut self, word: &[u16], typed: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
-        let table = &*self.table;
+        let table = &*self.table.clone();
         let Some(full) = table.encode(typed).filter(|c| c.len() == table.max_length) else { return };
         let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, typed));
         let code = listed.unwrap_or(&full).to_vec();
@@ -420,7 +420,13 @@ impl<'d> TableSession<'d> {
             }
             return;
         }
-        let shown = table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i));
+        let shown = match &self.options.grouping {
+            Some(g) => {
+                let keys = g.keys_of(&code);
+                self.grouped_own_first(&keys)
+            }
+            None => table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i)),
+        };
         let pick = Pick {
             keys: self.filed(&code),
             text: typed.to_vec(),

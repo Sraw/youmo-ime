@@ -249,7 +249,8 @@ export function listStatus(listedAt: number, ops: WordOp[], done: number): strin
 const FORMS: Record<string, string> = {
   'full': '全拼', 'handwriting': '手写', 'zhuyin_nine': '注音九键', 'zhuyin_full': '注音全键盘', 'strokes': '笔画查字',
   'shuangpin': '双拼', 'shuangpin_nine': '双拼九键', 'shuangpin_keys14': '双拼 14 键', 'shuangpin_keys18': '双拼 18 键',
-  'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'shuangpin_keys_own': '双拼 自己的分组', 'table': '码表'
+  'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'shuangpin_keys_own': '双拼 自己的分组', 'table': '码表',
+  'table_keys18': '18 键', 'table_keys14': '14 键', 'table_nine': '九键', 'table_keys_own': '自己的分组'
 };
 
 // an item's second line, as LearnedItemsFragment.detail; [schemeOf]: a 双拼 scheme's name, '' for none
@@ -257,8 +258,11 @@ export function itemDetail(i: ItemRow, list: string, schemeOf: (scheme: string) 
   if (list === NO_PREDICT) {
     return i.prev.length === 0 ? '整段：哪里都不再联想' : `不再跟在「${i.prev}」后面联想`;
   }
-  const scheme = i.scheme.length === 0 ? '' : schemeOf(i.scheme);
-  const form = (FORMS[i.form] ?? FORMS['table']) + (scheme.length === 0 ? '' : ` · ${scheme}`);
+  const named = FORMS[i.form] ?? FORMS['table'];
+  // a table's keyboard comes with the table's name
+  const table = i.form.startsWith('table_');
+  const scheme = i.scheme.length === 0 || table ? '' : schemeOf(i.scheme);
+  const form = table ? `${i.scheme} · ${named}` : named + (scheme.length === 0 ? '' : ` · ${scheme}`);
   if (list === TABLE_BLOCKS) {
     return `在 ${i.shown} 下不显示 · ${form}`;
   }

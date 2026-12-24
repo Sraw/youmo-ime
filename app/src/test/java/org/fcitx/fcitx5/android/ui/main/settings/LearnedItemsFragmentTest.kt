@@ -121,6 +121,21 @@ class LearnedItemsFragmentTest {
             assertEquals(ctx.getString(R.string.learning_kind_keys14), label(Kinds.keys(NineKeyLetters.G14.tag())))
             assertEquals("Pinyin, own grouped keys", label(Kinds.keys(OWN.tag())))
         }
+
+        @Test
+        @Uat("PY-94")
+        fun aTablesKeyboardIsNamedAndItsKeysAreLetters() {
+            val ctx = RuntimeEnvironment.getApplication()
+            fun onKeys(keys: NineKeyLetters) = LearnedItemsFragment.onKeys(ctx, "Wubi 98", Code(Kinds.table("engine-wubi98") + ":" + keys.tag(), ""))
+            val nine = NineKeyLetters.custom(NineKeyLetters.STANDARD.tag().split(','))
+            assertEquals(
+                listOf("18 keys", "14 keys", "9 keys", "Own grouped keys").map { "Wubi 98 · $it" },
+                listOf(NineKeyLetters.G18, NineKeyLetters.G14, nine, OWN).map(::onKeys),
+            )
+            assertEquals("Wubi 98", LearnedItemsFragment.onKeys(ctx, "Wubi 98", Code(Kinds.table("engine-wubi98"), "wqiy")))
+            assertEquals("qw qw ui ty", LearnedItemsFragment.keys(Code(Kinds.table("engine-wubi98") + ":" + NineKeyLetters.G14.tag(), g14("qw qw ui ty"))))
+            assertEquals("engine-wubi98", Kinds.tableOf(Kinds.table("engine-wubi98") + ":" + NineKeyLetters.G14.tag()))
+        }
     }
 
     // no text pack: the page says import it first, not a blank page

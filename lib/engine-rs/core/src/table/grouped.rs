@@ -36,6 +36,11 @@ impl Grouping {
         }
     }
 
+    /// The keys [code] is typed on.
+    pub(super) fn keys_of(&self, code: &[u16]) -> Text {
+        code.iter().map(|&c| self.plain(self.letters.key(c))).collect()
+    }
+
     /// [code] by the keys it is typed on, a letter fixed or not alike; one set of codes for the same keys on any keyboard.
     pub(super) fn filed(&self, code: &[u16], wildcard: Option<u16>) -> Text {
         let key =

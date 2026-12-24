@@ -284,6 +284,7 @@ fn a_symbols_key_stands_for_itself() {
     assert_eq!(listed(&mut t), ["甲"]);
 }
 
+// @Uat("TBL-460")
 #[test]
 fn what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone() {
     let typist = Typist::new();
@@ -321,6 +322,7 @@ fn uses_on(typist: &Typist, groups: &[&str], letters: &str, text: &str) -> i32 {
     typist.habits.uses(&Code::new(kind, keys), &Words::of(u16s(text), Text::new()))
 }
 
+// @Uat("TBL-460")
 #[test]
 fn what_is_learned_on_one_keyboard_is_of_its_groups_alone() {
     let typist = Typist::new();
@@ -520,6 +522,7 @@ fn of_words_the_record_has_two_go_before_the_tables_second_too() {
     assert_eq!((l[..second].iter().filter(|w| words.contains(&w.as_str())).count(), l.len()), (2, 6), "{l:?}");
 }
 
+// @Uat("TBL-460")
 #[test]
 fn the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record() {
     let typist = Typist::new();
@@ -538,6 +541,85 @@ fn the_nine_keys_and_the_same_groups_of_a_layouts_own_read_one_record() {
     let mut own = typist.session(&table, on(&nine, kept()));
     press(&mut own, &nine, "qyuh");
     assert_eq!(listed(&mut own)[0], "是");
+}
+
+// 乵交 and 乵亵 are the model's words, on the same keys and 乵交 the likelier; [listed]: the table has 乵交 too
+fn characters(listed: bool) -> Dictionary {
+    let mut entries = vec!["wa 乵", "vb 交", "ps 人", "qavb 天", "qavb 事", "wacb 是", "cb 亵", "wacb 乵亵"];
+    entries.extend(listed.then_some("wavb 乵交"));
+    dictionary(&entries)
+}
+
+// each character's keys and a pick of it, then the run ended
+fn typed_apart(t: &mut Typing, groups: &[&str], characters: &[(&str, &str)]) {
+    for (letters, text) in characters {
+        press(t, groups, letters);
+        let at = listed(t).iter().position(|w| w == text).expect("listed");
+        t.act(Action::Pick(at as i32));
+    }
+    t.act(Action::Reset);
+}
+
+// @Uat("TBL-460")
+#[test]
+fn a_word_typed_a_character_at_a_time_on_the_keys_is_typed_on_every_keyboard() {
+    let typist = Typist::new();
+    let table = characters(false);
+    let mut parts = typist.parts(&table, on(&FOURTEEN, kept()));
+    parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("ren ren")));
+    typed_apart(&mut typist.with(&table, parts), &FOURTEEN, &[("wa", "乵"), ("vb", "交")]);
+    assert!(typist.habits.mine_order(&u16s("乵交")) >= 0);
+    let code = table.encode(&u16s("乵交")).expect("a code");
+    assert_eq!(lossy(&code), "wavb", "the rules', whatever keys it was learned on");
+}
+
+// @Uat("TBL-460")
+#[test]
+fn a_word_the_table_has_typed_so_is_used_under_the_keys_against_what_they_list_first() {
+    let typist = Typist::new();
+    let table = characters(true);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    press(&mut t, &FOURTEEN, "wavb");
+    let first = listed(&mut t)[0].clone();
+    assert_eq!(first, "乵交");
+    t.act(Action::Reset);
+    typed_apart(&mut t, &FOURTEEN, &[("wa", "乵"), ("cb", "亵")]);
+    assert_eq!((uses_on(&typist, &FOURTEEN, "wacb", "乵亵"), typist.uses("wacb", "乵亵")), (1, 0));
+    assert_eq!(t.session.grouped_own_first(&pressed(&FOURTEEN, "wavb")), Some(u16s(&first)));
+}
+
+// @Uat("TBL-460")
+#[test]
+fn a_wrong_word_a_next_key_topped_in_deleted_at_once_is_not_learned() {
+    let typist = Typist::new();
+    let table = characters(true);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    let topped = |t: &mut Typing| {
+        press(t, &FOURTEEN, "wavb");
+        let first = listed(t)[0].clone();
+        assert_eq!(lossy(&press(t, &FOURTEEN, "p").commit), first);
+        first
+    };
+    let first = topped(&mut t);
+    assert_eq!(uses_on(&typist, &FOURTEEN, "wavb", &first), 1);
+    t.act(Action::Backspace);
+    t.delete(first.chars().count());
+    t.act(Action::Ink { piece: -1, reading: None });
+    assert_eq!(uses_on(&typist, &FOURTEEN, "wavb", &first), 0);
+}
+
+#[test]
+fn a_letter_told_that_leaves_one_is_no_choice_made_against_the_first() {
+    let typist = Typist::new();
+    let table = characters(true);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    press(&mut t, &FOURTEEN, "wavb");
+    assert!(t.session.fix_letter(u16::from(b'w')));
+    assert!(t.session.fix_letter(u16::from(b'a')));
+    assert!(t.session.fix_letter(u16::from(b'v')));
+    assert_eq!(listed(&mut t), ["乵交"]);
+    t.act(Action::Select(0));
+    assert_eq!(uses_on(&typist, &FOURTEEN, "wavb", "乵交"), 1);
 }
 
 #[test]
