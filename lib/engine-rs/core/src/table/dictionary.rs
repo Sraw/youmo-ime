@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::grouped::Packed;
 use super::rules::{PhraseRules, code_point_count};
 use crate::data::{CodeTable, DataError};
 use std::cell::OnceCell;
@@ -56,6 +57,8 @@ pub struct TableDictionary<'a> {
     ignored: CharSet,
     // built on first use, as libime does
     reverse: OnceCell<Reverse>,
+    /// For a wildcard on keys of several letters, made at the first.
+    pub(super) packed: OnceCell<Packed>,
 }
 
 /// `singleOrNull` of a string: its one UTF-16 unit.
@@ -90,6 +93,7 @@ impl<'a> TableDictionary<'a> {
             ignored,
             table,
             reverse: OnceCell::new(),
+            packed: OnceCell::new(),
         })
     }
 

@@ -3,7 +3,7 @@
 
 //! How a [TableSession] ranks what keys of several letters may be, and what it shows of them.
 
-use super::grouped::{Layer, Lexicon, Rest, against, exact};
+use super::grouped::{Layer, Lexicon, Rest, against, exact, shared_out};
 use super::merged::{Found, Item, MergedOrder, entry_item};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
@@ -12,7 +12,7 @@ use super::session::TableSession;
 use crate::lattice::previous;
 use crate::phrase::PhraseKeys;
 use crate::session::table_habit_order as habit_order;
-use crate::text::{Text, u16s};
+use crate::text::{Text, code_point_count, u16s};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
 
@@ -22,6 +22,9 @@ const READ_BY_MODEL: usize = 5;
 /// Of more words than these under some keys, those the most frequent whatever goes before are alone weighed after it: six
 /// keys' codes have a thousand.
 const WEIGHED_AFTER: usize = 128;
+
+/// At most this many are weighed at all: a wildcard's keys, or merged dictionaries' words, may be ten thousand.
+const WEIGHED: usize = 1024;
 
 /// A weight in `f32::total_cmp`'s order.
 #[derive(Clone, Copy, PartialEq)]
@@ -39,6 +42,17 @@ impl Ord for Weight {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.0.total_cmp(&other.0)
     }
+}
+
+/// The first of each of [queues], [WEIGHED] in all, and the others in their order.
+fn most_likely(queues: Vec<Vec<usize>>) -> (Vec<Vec<usize>>, Vec<usize>) {
+    let (each, every) = shared_out(&queues.iter().map(Vec::len).collect::<Vec<_>>(), WEIGHED);
+    let mut left = Vec::new();
+    let mut kept = queues;
+    for (k, q) in kept.iter_mut().enumerate() {
+        left.extend(q.split_off(if k % every == 0 { each.min(q.len()) } else { 0 }));
+    }
+    (kept, left)
 }
 
 impl<'d> TableSession<'d> {
@@ -68,7 +82,11 @@ impl<'d> TableSession<'d> {
 
     /// The first text of a code [keys] may be.
     pub(super) fn grouped_first(&self, keys: &[u16]) -> Option<Text> {
-        self.read(keys, |l| l.coded.iter().find(|l| !l.range.is_empty()).map(|l| self.table.text(l.range.start)))
+        let first = |l: &Layer| match l.wild {
+            Some(_) => l.whole(&self.table, keys.len()).first().map(|r| r.start),
+            None => l.coded.iter().find(|l| !l.range.is_empty()).map(|l| l.range.start),
+        };
+        self.read(keys, first).map(|i| self.table.text(i))
     }
 
     /// [rank](Self::rank) of the keys typed: all that are as long as they are, then the longer lazily.
@@ -77,8 +95,8 @@ impl<'d> TableSession<'d> {
         let here = self.keyed(&filed);
         let blocked_here = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
-        let layer = self.read(keys, Layer::clone);
-        let codes = if layer.wild { Vec::new() } else { layer.codes() };
+        let mut layer = self.read(keys, Layer::clone);
+        let codes = if layer.wild.is_some() { Vec::new() } else { layer.codes() };
         let (mut found, queues) = self.found_exactly(&layer, keys.len(), &saved, &codes);
         let table = &*self.table.clone();
         let shown = |s: &Self, at: usize| {
@@ -126,16 +144,16 @@ impl<'d> TableSession<'d> {
             .filter(|p| !shown.iter().any(|&at| found.text(at, table) == **p))
             .and_then(|p| self.longer_word(&layer, keys.len(), p, &saved))
             .map(|item| found.add_tail(item));
-        // a wildcard's are whole codes alone
-        let rest = (!layer.wild).then(|| {
-            let mut rest = Rest::new(layer, self.pinyin_prefix(keys), self.shared.clone(), saved);
-            rest.before = self.words_before();
-            rest.keys = keys.to_vec();
-            rest.taps = self.taps.clone();
-            rest
-        });
+        if layer.wild.is_some() {
+            // its codes are whole ones alone, a pinyin entry spelt with that letter still goes on
+            layer.coded.clear();
+        }
+        let mut rest = Rest::new(layer, self.pinyin_prefix(keys), self.shared.clone(), saved);
+        rest.before = self.words_before();
+        rest.keys = keys.to_vec();
+        rest.taps = self.taps.clone();
         let order = MergedOrder::new(Vec::new(), Box::new(std::iter::empty()), true);
-        let source = Source { found, order, front, shown, shown_at: 0, next: 0, rest };
+        let source = Source { found, order, front, shown, shown_at: 0, next: 0, rest: Some(rest) };
         Ranking::new(Some(source), blocked_here, own, custom).with_demoted(demoted, pinned, self.options.page_size)
     }
 
@@ -150,8 +168,8 @@ impl<'d> TableSession<'d> {
             self.shared.under(codes).into_iter().filter(|(c, t)| !is_saved(saved, c, t)).map(Item::outside).collect();
         let mut entries = Vec::new();
         let mut ends = Vec::with_capacity(layer.coded.len());
-        for live in &layer.coded {
-            entries.extend(exact(table, live, length));
+        for whole in layer.whole(table, length) {
+            entries.extend(whole);
             ends.push(entries.len());
         }
         let coded = entries.len();
@@ -159,7 +177,7 @@ impl<'d> TableSession<'d> {
             entries.extend(exact(table, live, length + 1));
         }
         let mut found = Found::new(kept, entries, coded, others);
-        found.guessed = layer.wild && found.entries.len() > coded;
+        found.guessed = layer.wild.is_some() && found.entries.len() > coded;
         let (tables, outside) = (found.saved.len(), found.saved.len() + found.entries.len());
         let mut start = 0;
         let mut queues: Vec<Vec<usize>> = Vec::with_capacity(ends.len());
@@ -186,6 +204,7 @@ impl<'d> TableSession<'d> {
     fn by_weight(&mut self, keys: &[u16], queues: Vec<Vec<usize>>, found: &Found) -> Vec<usize> {
         let grouping = self.options.grouping.clone().expect("a grouping");
         let table = &*self.table.clone();
+        let (queues, unweighed) = most_likely(queues);
         let all: Vec<usize> = queues.iter().flatten().copied().collect();
         let texts: Vec<Text> = all.iter().map(|&at| found.text(at, table)).collect();
         let before = self.words_before();
@@ -242,12 +261,18 @@ impl<'d> TableSession<'d> {
             let context = self.predictions.context(self.learning);
             let read = &order[..order.len().min(READ_BY_MODEL)];
             let of: Vec<Text> = read.iter().map(|&i| texts[i].clone()).collect();
-            let told: Vec<f32> = read.iter().map(|&i| weights[i] + bonus * texts[i].len() as f32).collect();
+            let told: Vec<f32> =
+                read.iter().map(|&i| weights[i] + bonus * code_point_count(&texts[i]) as f32).collect();
             let picker = self.language.as_mut().and_then(|l| l.reranker.as_mut());
             let first = picker.map_or(0, |r| r.pick(&context, &of, &told));
             order[..=first].rotate_right(1);
         }
-        order.into_iter().map(|i| all[i]).collect()
+        let mut placed: Vec<usize> = order.into_iter().map(|i| all[i]).collect();
+        if !unweighed.is_empty() {
+            let mut seen: HashSet<Text> = texts.into_iter().collect();
+            placed.extend(unweighed.into_iter().filter(|&at| seen.insert(found.text(at, table))));
+        }
+        placed
     }
 
     fn words_before(&self) -> (i32, i32) {
@@ -256,7 +281,7 @@ impl<'d> TableSession<'d> {
 
     // [text] under a code the keys go on to: its own code, else the first found among them
     fn longer_word(&self, layer: &Layer, length: usize, text: &[u16], saved: &ByCode) -> Option<Item> {
-        if layer.wild {
+        if layer.wild.is_some() {
             return None;
         }
         let table = &*self.table;
@@ -305,7 +330,8 @@ impl<'d> TableSession<'d> {
     pub fn fix_letter(&mut self, letter: u16) -> bool {
         let Some(g) = self.options.grouping.clone() else { return false };
         let Some(at) = self.input.iter().position(|&k| g.letters.is_code(k)) else { return false };
-        if !g.letters.letters(self.input[at]).contains(&letter) {
+        // told as a letter it would be the wildcard
+        if !g.letters.letters(self.input[at]).contains(&letter) || Some(letter) == self.options.matching_key {
             return false;
         }
         self.input[at] = letter;

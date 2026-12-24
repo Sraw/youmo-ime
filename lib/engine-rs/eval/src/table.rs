@@ -18,8 +18,8 @@ use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::Touch;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::table::{
-    NoShared, SHORT, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts,
-    TableSession,
+    NoShared, SHORT, SLIPS, SavedPhrases, SharedWords, SlipCosts, TableDictionary, TableLanguage, TableOptions,
+    TableParts, TableSession,
 };
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
@@ -59,12 +59,13 @@ pub fn session<'s>(
     options: &TableOptions,
     language: Option<TableLanguage<'s>>,
     slips: Option<SlipCosts>,
+    shared: Rc<dyn SharedWords + 's>,
 ) -> TableSession<'s> {
     let parts = TableParts {
         options: options.clone(),
         pinyin: None,
         saved: Rc::new(SavedPhrases::new(dictionary.clone(), Text::new(), None)),
-        shared: Rc::new(NoShared),
+        shared,
         language,
         clock: Clock::shared(),
         phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
@@ -163,7 +164,7 @@ impl<'r> TableRun<'r> {
     }
 
     fn session<'s>(&self, language: Option<TableLanguage<'s>>, slips: Option<SlipCosts>) -> TableSession<'s> {
-        session(&self.dictionary, &self.options, language, slips)
+        session(&self.dictionary, &self.options, language, slips, Rc::new(NoShared))
     }
 
     fn weighed(&self) -> Option<TableLanguage<'r>> {

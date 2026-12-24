@@ -13,6 +13,7 @@ use super::saved::SavedPhrases;
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
+use crate::learn::record::kinds;
 use crate::learn::{Code, Commit, Habits, Off, Row, Word};
 use crate::phrase::{EmojiCandidates, Now, PhraseBook};
 use crate::pinyin::{KEY_DP, Touch, syllables};
@@ -118,6 +119,9 @@ impl<'d> TableSession<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, mut p: TableParts<'d>) -> Self {
         // what such keys give is a guess: a lone one waits, whole or not
         p.options.auto_select &= p.options.grouping.is_none();
+        if let (Some(g), Some(l)) = (&p.options.grouping, &mut p.language) {
+            l.kind = kinds::table_keys(&l.kind, &u16s(&g.letters.tag()));
+        }
         let labels = p.options.selection_keys.clone();
         let journal = FieldJournal::default();
         TableSession {
@@ -928,9 +932,16 @@ impl<'d> TableSession<'d> {
     fn ends_code(&self, c: u16) -> bool {
         let mut next = self.input.clone();
         next.push(c);
-        (self.table.pinyin_marker.is_none() && self.input.len() >= self.table.max_length)
+        let full = self.input.len() >= self.table.max_length;
+        // keys of several letters nearly always go on to some pinyin entry too
+        (full && (self.table.pinyin_marker.is_none() || (self.options.grouping.is_some() && self.offers_whole())))
             || self.options.end_keys.contains(self.input.last().expect("a key"))
             || (self.tops_on_no_match(self.marks()) && !self.leads_anywhere(&next))
+    }
+
+    fn offers_whole(&self) -> bool {
+        let mut page = (0..self.options.page_size as i32).map_while(|i| self.at(i));
+        page.any(|i| !i.pinyin && i.phrase.is_none() && i.code.len() == self.input.len())
     }
 
     fn commits_itself(&self, item: &Item) -> bool {

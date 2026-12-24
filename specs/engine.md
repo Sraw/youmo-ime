@@ -1335,10 +1335,13 @@ On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 7
 `table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
 Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the
 codes as long as the keys (what was learned first; under one or two keys each code in its own order and the most frequent head first, past that all by the word model
-after the text before, of a longer list the 128 most frequent alone, and `picked_char` having the sentence model choose among the first five), then the longer codes' words (`Rest`), read as the bar comes to them, the shortest
-first, 64 at a time by frequency. A wildcard finds whole codes of the table alone. `by_place` weighs a key's letters by where it was tapped (`NineKeyLetters::weighed`, 双拼's own groups' too).
-Nothing commits itself; a key past the longest code, or leading nowhere where the table's options say so, tops the first (顶字). Order, pins, 往后排 and blocks under a code are filed by the
-keys (`TableSession::filed`), apart from the 26 keys'. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
+after the text before, of a longer list its 1,024 first by frequency, shared among the codes, are looked at and the 128 most frequent weighed, and `picked_char` having the sentence model choose among the first five), then the longer codes' words (`Rest`), read as the bar comes to them, the shortest
+first, 64 at a time by frequency. A wildcard finds whole codes of the table alone, read off a copy of its codes made at the first one, at most 2,048 entries
+shared among the codes; a `z` that starts pinyin lists pinyin from its first key. `by_place` weighs a key's letters by where it was tapped (`NineKeyLetters::weighed`, 双拼's own groups' too).
+The user's own words: the two of most weight before the table's second, the others after its.
+Nothing commits itself; a key past the longest code, or leading nowhere, tops the first (顶字) as `top_on_next` says, the one setting for every keyboard; where pinyin goes on past the
+longest code (五笔拼音), a key tops once the keys are a whole code of the table. Order, pins, 往后排 and blocks under a code are filed by the
+keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (`kinds::table_keys`), so neither the 26 keys' records nor another grouping's are read or changed; 0.8.0 keeps such a record as it is. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
 `youmo-eval table-grouped` measures it (specs/testing.md).
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for

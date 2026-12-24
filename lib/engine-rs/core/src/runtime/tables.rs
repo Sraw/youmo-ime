@@ -439,6 +439,10 @@ impl SharedWords for Shared<'_> {
             || self.merged_now().is_some_and(|(i, _)| i.leads_anywhere(prefix))
     }
 
+    fn held(&self) -> usize {
+        self.merged_now().map_or(0, |(index, _)| Arc::as_ptr(&index) as usize)
+    }
+
     fn each_leads(&self, prefixes: &[Text]) -> Vec<bool> {
         if prefixes.is_empty() {
             return Vec::new();

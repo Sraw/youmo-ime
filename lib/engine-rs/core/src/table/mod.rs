@@ -33,7 +33,7 @@ mod slips;
 
 pub use coded_words::CodedWords;
 pub use dictionary::{CharSet, MAX_MATCHES, TableDictionary};
-pub use grouped::Grouping;
+pub use grouped::{Grouping, MOST_WILD};
 pub use language::{OfWord, TableLanguage, TablePredictor, TableUser};
 pub use look_up::{Looked, PinyinLookUp};
 pub use lookup::{NoUser, Pick, Ranking, TableLookup, UserState, Weighing};

@@ -3,7 +3,7 @@
 
 //! A table on keys of several letters: the codes the keys typed may be, those alone that go on to some entry.
 
-use super::dictionary::{MAX_MATCHES, TableDictionary};
+use super::dictionary::TableDictionary;
 use super::merged::{Coded, Item, entry_item};
 use super::saved::{ByCode, is_saved};
 use super::shared::SharedWords;
@@ -15,6 +15,9 @@ use std::rc::Rc;
 
 /// Unfinished words of one length are sorted by frequency this many at a time: a first key leads to thousands.
 const SORTED_AT_ONCE: usize = 64;
+
+/// Of the words a wildcard finds, the most listed.
+pub const MOST_WILD: usize = 2048;
 
 /// The keys of several letters a table is typed on, each a code of [letters], and how what they may be is placed.
 #[derive(Clone, Debug, PartialEq)]
@@ -66,12 +69,84 @@ pub(super) struct Live {
 pub(super) struct Layer {
     pub coded: Vec<Live>,
     pub spelt: Vec<Live>,
-    pub wild: bool,
+    /// The keys from the first wildcard on: [coded] stays what it was before them.
+    pub wild: Option<Wild>,
+}
+
+/// Keys after a wildcard, read against each entry as those of one letter are: the codes they may be are tens of
+/// thousands.
+#[derive(Clone, Debug)]
+pub(super) struct Wild {
+    from: usize,
+    // by key, whether a byte of [Packed] may be under it
+    keys: Vec<[bool; 256]>,
+    leads: bool,
+}
+
+impl Wild {
+    fn starts(&self, codes: &Packed, i: usize) -> bool {
+        let code = codes.0[i].to_le_bytes();
+        self.keys.iter().zip(&code[self.from..]).all(|(may, &c)| may[usize::from(c)])
+    }
+}
+
+/// Each entry's code, a byte a key: its place among the table's keys from 1, 0 past the end, [NO_KEY] for another.
+/// Read out of the table one by one they take 40 ns each, and a wildcard typed first reads them all.
+#[derive(Debug)]
+pub(super) struct Packed(Vec<u64>);
+
+const NO_KEY: u8 = u8::MAX;
+const PACKED: usize = size_of::<u64>();
+
+impl Packed {
+    fn of(table: &TableDictionary) -> Self {
+        let codes = table.table().codes();
+        let byte = |c: u16| table.sorted_keys().binary_search(&c).map_or(NO_KEY, |k| k as u8 + 1);
+        let pack = |i: usize| {
+            let code = codes.units(i);
+            (0..code.len().min(PACKED)).fold(0, |p, at| p | u64::from(byte(code.at(at))) << (8 * at))
+        };
+        Packed((0..table.size()).map(pack).collect())
+    }
+
+    fn length(&self, i: usize) -> usize {
+        PACKED - self.0[i].leading_zeros() as usize / 8
+    }
+}
+
+/// How many of each of [sizes] queues are taken for [most] in all, the first of each before the second of any; and of
+/// more queues than that, every how manieth: those first in code order are no likelier.
+pub(super) fn shared_out(sizes: &[usize], most: usize) -> (usize, usize) {
+    let of_each = |n: usize| sizes.iter().map(|&s| s.min(n)).sum::<usize>();
+    let longest = sizes.iter().copied().max().unwrap_or(0);
+    if of_each(longest) <= most {
+        return (longest, 1);
+    }
+    let each = (1..longest).take_while(|&n| of_each(n) <= most).last().unwrap_or(1);
+    (each, sizes.len().div_ceil(most))
 }
 
 impl Layer {
     pub fn leads(&self) -> bool {
-        !self.coded.is_empty() || !self.spelt.is_empty()
+        self.wild.as_ref().map_or(!self.coded.is_empty(), |w| w.leads) || !self.spelt.is_empty()
+    }
+
+    /// The table's entries under each code of [length] keys these may be; with a wildcard no more than [MOST_WILD].
+    pub fn whole(&self, table: &TableDictionary, length: usize) -> Vec<Range<usize>> {
+        let Some(wild) = &self.wild else {
+            return self.coded.iter().map(|l| exact(table, l, length)).collect();
+        };
+        let codes = table.packed.get_or_init(|| Packed::of(table));
+        let mut out: Vec<Range<usize>> = Vec::new();
+        let all = self.coded.iter().flat_map(|l| l.range.clone());
+        for i in all.filter(|&i| wild.starts(codes, i) && codes.length(i) == length) {
+            match out.last_mut() {
+                Some(r) if r.end == i && codes.0[r.start] == codes.0[i] => r.end += 1,
+                _ => out.push(i..i + 1),
+            }
+        }
+        let (each, every) = shared_out(&out.iter().map(Range::len).collect::<Vec<_>>(), MOST_WILD);
+        out.into_iter().step_by(every).map(|r| r.start..r.end.min(r.start + each)).collect()
     }
 
     pub fn codes(&self) -> Vec<Text> {
@@ -95,6 +170,8 @@ pub(super) struct Search {
     keys: Text,
     // the first of no key
     layers: Vec<Layer>,
+    // the words outside the table they were made with
+    shared: usize,
 }
 
 impl Search {
@@ -105,6 +182,11 @@ impl Search {
 
     /// The layer of [keys], those of the keys before kept.
     pub fn of(&mut self, keys: &[u16], from: &Lexicon) -> &Layer {
+        let shared = from.shared.held();
+        if shared != self.shared {
+            self.clear();
+            self.shared = shared;
+        }
         if self.layers.is_empty() {
             self.layers.push(first(from.table));
         }
@@ -125,7 +207,7 @@ fn first(table: &TableDictionary) -> Layer {
     Layer {
         coded: vec![Live { code: Text::new(), range: 0..table.size() }],
         spelt: spelt.into_iter().collect(),
-        wild: false,
+        wild: None,
     }
 }
 
@@ -141,20 +223,31 @@ fn after(layer: &Layer, at: usize, key: u16, from: &Lexicon) -> Layer {
         };
         live.iter().flat_map(|l| letters.iter().map(move |&c| next(l, c))).collect()
     };
-    let wild = layer.wild || Some(key) == wildcard;
-    let mut coded = on(&layer.coded, &from.grouping.read(key, table, wildcard, false), at);
-    if wild {
-        // the table's own alone answer a wildcard, as on keys of a letter
-        coded.retain(|l| !l.range.is_empty() && at < table.max_length);
-        coded.truncate(MAX_MATCHES);
-    } else {
-        let missing: Vec<Text> = coded.iter().filter(|l| l.range.is_empty()).map(|l| l.code.clone()).collect();
-        let mut leads = from.shared.each_leads(&missing).into_iter();
-        coded.retain(|l| !l.range.is_empty() || leads.next() == Some(true) || leads_in(from.saved, &l.code));
-    }
     // a pinyin entry's marker is before its spelling
     let mut spelt = on(&layer.spelt, &from.grouping.read(key, table, wildcard, true), at + 1);
     spelt.retain(|l| !l.range.is_empty());
+    // no table has codes longer than are packed: of one that had, every code is tried
+    let packs = table.max_length <= PACKED;
+    if packs && (layer.wild.is_some() || Some(key) == wildcard) {
+        let codes = table.packed.get_or_init(|| Packed::of(table));
+        let mut wild = layer.wild.clone().unwrap_or(Wild { from: at, keys: Vec::new(), leads: false });
+        let mut may = [false; 256];
+        for c in from.grouping.read(key, table, wildcard, false) {
+            table.sorted_keys().binary_search(&c).into_iter().for_each(|k| may[k + 1] = true);
+        }
+        if at < PACKED {
+            wild.keys.push(may);
+        }
+        // the table's own alone answer a wildcard, as on keys of a letter
+        let coded: Vec<Live> = layer.coded.iter().filter(|l| !l.range.is_empty()).cloned().collect();
+        wild.leads = at < table.max_length && coded.iter().any(|l| l.range.clone().any(|i| wild.starts(codes, i)));
+        return Layer { coded, spelt, wild: Some(wild) };
+    }
+    let wild = None;
+    let mut coded = on(&layer.coded, &from.grouping.read(key, table, wildcard, false), at);
+    let missing: Vec<Text> = coded.iter().filter(|l| l.range.is_empty()).map(|l| l.code.clone()).collect();
+    let mut leads = from.shared.each_leads(&missing).into_iter();
+    coded.retain(|l| !l.range.is_empty() || leads.next() == Some(true) || leads_in(from.saved, &l.code));
     Layer { coded, spelt, wild }
 }
 

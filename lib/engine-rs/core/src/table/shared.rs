@@ -29,6 +29,11 @@ pub trait SharedWords {
         Box::new(std::iter::empty())
     }
 
+    /// Differs once the merged dictionaries are others: loaded, or let go.
+    fn held(&self) -> usize {
+        0
+    }
+
     fn leads_anywhere(&self, prefix: &[u16]) -> bool;
 
     /// [leads_anywhere](Self::leads_anywhere) of each of [prefixes], the user's words asked for once for them all: a key of

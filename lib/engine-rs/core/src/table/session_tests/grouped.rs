@@ -4,6 +4,8 @@
 //! A table on keys of several letters: what is found, its order, and what commits when.
 
 use super::*;
+use crate::learn::log::replay;
+use crate::learn::testing::GROUPED_BY_080;
 use crate::pinyin::{Near, NineKeyLetters, Touch, place};
 use std::collections::{BTreeMap, HashSet};
 
@@ -309,7 +311,43 @@ fn what_is_picked_is_learned_under_the_keys_and_goes_first_there_alone() {
     // on the 26 keys nothing is
     let code = lossy(&table.code_of(&u16s(&last)).expect("a code"));
     assert_eq!(typist.uses(&code, &last), 0);
-    assert_eq!(typist.uses(&lossy(&pressed(&FOURTEEN, "wqiy")), &last), 2);
+    assert_eq!(typist.uses(&lossy(&pressed(&FOURTEEN, "wqiy")), &last), 0);
+    assert_eq!(uses_on(&typist, &FOURTEEN, "wqiy", &last), 2);
+}
+
+fn uses_on(typist: &Typist, groups: &[&str], letters: &str, text: &str) -> i32 {
+    let kind = kinds::table_keys(&kinds::table(&u16s("wubi")), &u16s(&grouping(groups).letters.tag()));
+    let keys = grouping(groups).filed(&u16s(letters), None);
+    typist.habits.uses(&Code::new(kind, keys), &Words::of(u16s(text), Text::new()))
+}
+
+#[test]
+fn what_is_learned_on_one_keyboard_is_of_its_groups_alone() {
+    let typist = Typist::new();
+    // each on a key of its own on the 18 keys, so its keys are the 26 keys' code
+    let table = dictionary(&["qyuh 你", "qyuh 事", "qyuh 是"]);
+    let own = ["qy", "uh", "we"];
+    let shifted = ["we", "qy", "uh"];
+    let top_third = |options: TableOptions, keys: &dyn Fn(&str) -> Text| {
+        let mut t = typist.session(&table, options);
+        for _ in 0..2 {
+            keys("qyuh").into_iter().for_each(|k| drop(t.act(Action::key(k))));
+            let at = listed(&mut t).iter().position(|w| w == "是").expect("listed");
+            t.act(Action::Pick(at as i32));
+        }
+    };
+    top_third(on(&EIGHTEEN, kept()), &|l| pressed(&EIGHTEEN, l));
+    assert_eq!((typist.uses("qyuh", "是"), uses_on(&typist, &EIGHTEEN, "qyuh", "是")), (0, 2));
+    top_third(on(&own, kept()), &|l| pressed(&own, l));
+    assert_eq!((uses_on(&typist, &own, "qyuh", "是"), uses_on(&typist, &shifted, "qyuh", "是")), (2, 0));
+    let first = |options: TableOptions, keys: Text| {
+        let mut t = typist.session(&table, options);
+        keys.into_iter().for_each(|k| drop(t.act(Action::key(k))));
+        listed(&mut t)[0].clone()
+    };
+    assert_ne!(first(kept(), u16s("qyuh")), "是");
+    assert_ne!(first(on(&shifted, kept()), pressed(&shifted, "qyuh")), "是");
+    assert_eq!(first(on(&EIGHTEEN, kept()), pressed(&EIGHTEEN, "qyuh")), "是");
 }
 
 #[test]
@@ -374,4 +412,107 @@ fn a_pinyin_entry_is_read_by_the_same_keys_after_the_codes() {
     let mut both = listed(&mut t);
     both.sort();
     assert_eq!(both, ["再", "在"]);
+}
+
+#[test]
+fn a_full_code_is_topped_where_pinyin_goes_on_and_pinyin_alone_is_not() {
+    let typist = Typist::new();
+    let meta = "header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n";
+    let table = made(meta, &["@shuang 双", "@zhong 中", "naaa 工", "shua 刷"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, TableOptions::wubi_pinyin()));
+    let s = press(&mut t, &FOURTEEN, "shuan");
+    assert_eq!((lossy(&s.commit), lossy(&s.preedit)), ("刷".into(), t_roots("n")), "shuan goes on to shuang");
+    t.act(Action::Reset);
+    let s = press(&mut t, &FOURTEEN, "zhong");
+    assert_eq!((lossy(&s.commit), listed(&mut t)), (String::new(), vec!["中".to_string()]));
+}
+
+#[test]
+fn a_z_alone_on_its_key_starts_pinyin_too() {
+    let typist = Typist::new();
+    let meta = "header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n";
+    let table = made(meta, &["@zhong 中", "@zhou 州", "ahog 甲"]);
+    let mut t = typist.session(&table, on(&EIGHTEEN, TableOptions::wubi_pinyin()));
+    for keys in ["zh", "o"] {
+        press(&mut t, &EIGHTEEN, keys);
+        let mut both = listed(&mut t);
+        both.sort();
+        assert_eq!(both, ["中", "州"]);
+    }
+}
+
+#[test]
+fn a_z_is_told_to_no_key_where_it_would_be_the_wildcard() {
+    let typist = Typist::new();
+    let table = dictionary(&["xqqq 你", "aqqq 事"]);
+    let mut t = typist.session(&table, on(&FOURTEEN, kept()));
+    press(&mut t, &FOURTEEN, "xq");
+    assert!(!t.session.fix_letter(u16::from(b'z')));
+    assert!(t.session.fix_letter(u16::from(b'x')));
+    assert_eq!(listed(&mut t), ["你"]);
+}
+
+#[test]
+fn a_dictionary_loaded_mid_code_is_read_from_the_next_key() {
+    #[derive(Default)]
+    struct Late(Cell<bool>);
+    impl SharedWords for Late {
+        fn words(&self, prefix: &[u16]) -> Vec<(Text, Text)> {
+            let word = (u16s("eaag"), u16s("你你"));
+            Some(word).filter(|w| self.0.get() && w.0.starts_with(prefix)).into_iter().collect()
+        }
+        fn held(&self) -> usize {
+            usize::from(self.0.get())
+        }
+        fn leads_anywhere(&self, prefix: &[u16]) -> bool {
+            !self.words(prefix).is_empty()
+        }
+        fn blocked(&self, _: &[u16]) -> bool {
+            false
+        }
+        fn blockable(&self, _: &[u16]) -> bool {
+            false
+        }
+    }
+    let typist = Typist::new();
+    let table = dictionary(&["raag 你"]);
+    let shared = Rc::new(Late::default());
+    let parts = TableParts { shared: shared.clone(), ..typist.parts(&table, on(&FOURTEEN, kept())) };
+    let mut t = typist.with(&table, parts);
+    press(&mut t, &FOURTEEN, "ea");
+    shared.0.set(true);
+    press(&mut t, &FOURTEEN, "ag");
+    let mut both = listed(&mut t);
+    both.sort();
+    assert_eq!(both, ["你", "你你"]);
+}
+
+#[test]
+fn two_of_the_users_own_words_go_before_the_tables_second() {
+    let typist = Typist::new();
+    let table = dictionary(&["wqiy 你", "qqiy 事"]);
+    let words = vec![("qwiy", "你你"), ("wwiy", "事事"), ("wqiy", "是是"), ("qqiy", "你是")];
+    let shared = Rc::new(Given { words, own: true, ..Given::default() });
+    let parts = TableParts { shared, ..typist.parts(&table, on(&FOURTEEN, kept())) };
+    let mut t = typist.with(&table, parts);
+    press(&mut t, &FOURTEEN, "wqiy");
+    let l = listed(&mut t);
+    let of = |w: &str| l.iter().position(|t| t == w).expect("listed");
+    let second = of("你").max(of("事"));
+    let mine = ["你你", "事事", "是是", "你是"].iter().filter(|w| of(w) < second).count();
+    assert_eq!((mine, l.len()), (2, 6), "{l:?}");
+}
+
+#[test]
+fn a_version_that_knows_no_grouped_table_keeps_what_was_learned_on_one() {
+    let state = replay(GROUPED_BY_080);
+    let table = kinds::table(&u16s("wubi"));
+    let grouped = kinds::table_keys(&table, &u16s(&NineKeyLetters::g18().tag()));
+    let first = |kind: &Text, t: &str| {
+        let code = Code::new(kind.clone(), u16s("qyuh"));
+        state.firsts.iter().find(|(k, _)| k.code == code).and_then(|(_, f)| f.first.clone()).map(|w| w.text == u16s(t))
+    };
+    assert_eq!((first(&table, "事"), first(&grouped, "是")), (Some(true), Some(true)));
+    assert!(state.table_blocks[&(kinds::table_of(&grouped), u16s("qyuh"))].contains(&u16s("坏")));
+    assert_eq!((kinds::table_im(&grouped), kinds::by_text(&grouped)), (u16s("wubi"), true));
 }

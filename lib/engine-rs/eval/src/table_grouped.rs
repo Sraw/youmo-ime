@@ -13,19 +13,23 @@ use crate::sets::{self, HALVES, Sample, of_half};
 use crate::table::{PRESETS, TableRun, dictionary, session, texts};
 use crate::touch::{TouchSim, with_places};
 use crate::{Result, ensure, fail, read, write_lines};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::atomic::AtomicI64;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
+use youmo_engine::data::PinyinData;
 use youmo_engine::learn::habits::LogHabits;
 use youmo_engine::learn::log::{LearnLog, LogOptions};
 use youmo_engine::pinyin::{NineKeyLetters, Touch};
 use youmo_engine::rerank::Reranker;
 use youmo_engine::rerank::reranker::{LIMIT, WEIGHT};
 use youmo_engine::session::{Action, Context, Session, Snapshot};
-use youmo_engine::table::{Grouping, SHORT, SLIPS, TableDictionary, TableLanguage, TableOptions, TableSession};
-use youmo_engine::text::{Text, code_point_count, lossy, u16s};
+use youmo_engine::table::{
+    Grouping, MOST_WILD, NoShared, SHORT, SLIPS, SharedWords, TableDictionary, TableLanguage, TableOptions,
+    TableSession,
+};
+use youmo_engine::text::{Text, code_point_count, is_han, lossy, u16s};
 
 /// Keyboards as `--touch`'s boards are written: rows by `/`, keys by `,`, a key's width after `*`.
 const KEYS: [(&str, &str); 5] = [
@@ -36,6 +40,8 @@ const KEYS: [(&str, &str); 5] = [
     ("6", "qwert,yuiop/asdfg,hjkl/zxcv,bnm"),
 ];
 
+/// `--learned` types all of it this many times.
+const TIMES: usize = 4;
 /// A word is looked for among this many.
 const LISTED: i32 = 50;
 const PAGE: usize = 5;
@@ -66,8 +72,8 @@ struct Went {
     homographs: (usize, usize),
     /// First once the first key's letter is told.
     fixed: usize,
-    /// First as the sentence is typed a second and a third time.
-    again: [usize; 2],
+    /// Words of a full code left waiting, and those with another word first, which the next key puts in.
+    full: (usize, usize),
     micros: Vec<i64>,
     misses: Vec<String>,
 }
@@ -88,7 +94,10 @@ struct Setup<'o> {
     models: &'o Models,
     pinyin: &'o str,
     touch: Option<TouchSim>,
-    learned: bool,
+    /// The user's own words, others than the text's.
+    own: usize,
+    /// Made-up words of a merged dictionary.
+    merged: usize,
 }
 
 /// A typist's own: the table, the word model, and what each word is typed by.
@@ -98,6 +107,119 @@ struct Typist<'s> {
     words: Words,
     codes: HashMap<Text, Vec<Text>>,
     longest: usize,
+    own: Rc<Own>,
+}
+
+/// Words from outside the table under their codes, the user's own first.
+struct Own {
+    own: BTreeMap<Text, Vec<Text>>,
+    merged: Rc<Merged>,
+}
+
+/// Words under their codes, the shorter codes before the longer: read lazily, as the app's index of a merged dictionary is.
+struct Merged(Vec<(Text, Text)>);
+
+impl Merged {
+    fn at(&self, length: usize, prefix: &[u16]) -> usize {
+        self.0.partition_point(|(c, _)| (c.len(), c.as_slice()) < (length, prefix))
+    }
+
+    // the word at [i], if of a code of [length] going on from [prefix]
+    fn on(&self, i: usize, length: usize, prefix: &[u16]) -> Option<&(Text, Text)> {
+        self.0.get(i).filter(|(c, _)| c.len() == length && c.starts_with(prefix))
+    }
+
+    fn under(&self, code: &[u16]) -> impl Iterator<Item = &(Text, Text)> {
+        (self.at(code.len(), code)..).map_while(move |i| self.on(i, code.len(), code))
+    }
+
+    fn lengths(&self, from: usize) -> std::ops::RangeInclusive<usize> {
+        from..=self.0.last().map_or(0, |(c, _)| c.len())
+    }
+}
+
+impl SharedWords for Own {
+    fn words(&self, prefix: &[u16]) -> Vec<(Text, Text)> {
+        let own = self.own.range(prefix.to_vec()..).take_while(|(c, _)| c.starts_with(prefix));
+        let own = own.flat_map(|(c, words)| words.iter().map(|w| (c.clone(), w.clone())));
+        own.chain(self.merged.under(prefix).cloned()).collect()
+    }
+
+    fn longer<'a>(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = (Text, Text)> + 'a>
+    where
+        Self: 'a,
+    {
+        let (merged, prefix) = (self.merged.clone(), prefix.to_vec());
+        let mut runs: Vec<(usize, usize)> =
+            merged.lengths(prefix.len() + 1).map(|n| (n, merged.at(n, &prefix))).collect();
+        Box::new(std::iter::from_fn(move || {
+            let left = runs.iter_mut().filter_map(|run| merged.on(run.1, run.0, &prefix).map(|w| (run, w)));
+            let (run, word) =
+                if by_length { left.min_by_key(|(run, _)| run.0) } else { left.min_by_key(|(_, w)| &w.0) }?;
+            run.1 += 1;
+            Some(word.clone())
+        }))
+    }
+
+    fn mine(&self, code: &[u16]) -> Vec<(Text, Text)> {
+        self.own.get(code).into_iter().flatten().map(|w| (code.to_vec(), w.clone())).collect()
+    }
+
+    // as an index has them: none read but those asked for
+    fn under(&self, codes: &[Text]) -> Vec<(Text, Text)> {
+        codes.iter().flat_map(|c| self.mine(c).into_iter().chain(self.merged.under(c).cloned())).collect()
+    }
+
+    fn leads_anywhere(&self, prefix: &[u16]) -> bool {
+        let own = self.own.range(prefix.to_vec()..).next().is_some_and(|(c, _)| c.starts_with(prefix));
+        let merged = &self.merged;
+        own || merged.lengths(prefix.len()).any(|n| merged.on(merged.at(n, prefix), n, prefix).is_some())
+    }
+
+    fn blocked(&self, _: &[u16]) -> bool {
+        false
+    }
+
+    fn blockable(&self, _: &[u16]) -> bool {
+        false
+    }
+}
+
+/// [n] words of the pinyin dictionary the table lacks, from all over it, by the table's rules.
+fn own_words(
+    n: usize,
+    data: &PinyinData,
+    table: &TableDictionary,
+    known: &HashMap<Text, Vec<Text>>,
+) -> BTreeMap<Text, Vec<Text>> {
+    let lacked = |id: usize| {
+        let word = data.vocabulary.utf16(id);
+        let code = (2..=4).contains(&word.len()).then(|| table.encode(&word)).flatten()?;
+        (word.iter().all(|&c| is_han(u32::from(c))) && !known.contains_key(&word)).then_some((code, word))
+    };
+    let all: Vec<(Text, Text)> = (0..data.vocabulary.size()).filter_map(lacked).collect();
+    let mut own: BTreeMap<Text, Vec<Text>> = BTreeMap::new();
+    for i in 0..n.min(all.len()) {
+        let (code, word) = all[i * all.len() / n].clone();
+        own.entry(code).or_default().push(word);
+    }
+    own
+}
+
+/// [n] words of two to four of the table's characters, by its rules.
+fn made_words(n: usize, table: &TableDictionary, known: &HashMap<Text, Vec<Text>>) -> Merged {
+    let mut chars: Vec<u16> = known.keys().filter(|t| t.len() == 1).map(|t| t[0]).collect();
+    chars.sort_unstable();
+    let mut random = Random::new(2);
+    let mut made = Vec::new();
+    for _ in 0..n {
+        let word: Text = (0..2 + random.int(3)).map(|_| chars[random.int(chars.len())]).collect();
+        if let Some(code) = table.encode(&word) {
+            made.push((code, word));
+        }
+    }
+    made.sort_by(|(a, _), (b, _)| (a.len(), a).cmp(&(b.len(), b)));
+    Merged(made)
 }
 
 impl<'s> Typist<'s> {
@@ -114,7 +236,9 @@ impl<'s> Typist<'s> {
         let longest = codes.keys().map(Vec::len).max().unwrap_or(0);
         let data = engine::data(setup.pinyin)?;
         let words = text_words(data, engine::index(data));
-        Ok(Typist { setup, dictionary, words, codes, longest })
+        let own = own_words(setup.own, data, &dictionary, &codes);
+        let own = Own { own, merged: Rc::new(made_words(setup.merged, &dictionary, &codes)) };
+        Ok(Typist { setup, dictionary, words, codes, longest, own: Rc::new(own) })
     }
 
     fn language(&self) -> Option<TableLanguage<'_>> {
@@ -125,16 +249,14 @@ impl<'s> Typist<'s> {
         })
     }
 
-    fn session(&self, learning: bool) -> TableSession<'_> {
+    fn session(&self, record: Option<&Arc<LogHabits>>) -> TableSession<'_> {
         let mut language = self.language();
-        if let Some(l) = language.as_mut().filter(|_| learning) {
-            // 2026-10-01 12:00 UTC
-            let clock = Arc::new(StepClock(AtomicI64::new(1_790_856_000_000)));
-            let log = LearnLog::new(None, clock, LogOptions::default());
-            l.habits = Arc::new(LogHabits::new(Arc::new(Mutex::new(log)), silent()));
+        if let (Some(l), Some(record)) = (&mut language, record) {
+            l.habits = record.clone();
             l.kind = u16s("table");
         }
-        session(&self.dictionary, &self.setup.options, language, self.setup.touch.as_ref().map(|_| SLIPS))
+        let slips = self.setup.touch.as_ref().map(|_| SLIPS);
+        session(&self.dictionary, &self.setup.options, language, slips, self.own.clone())
     }
 
     /// [text] as cut by the word model, each word in the fewest the table has.
@@ -172,7 +294,13 @@ impl<'s> Typist<'s> {
         let codes = &self.codes[word];
         let longest = codes.iter().find(|c| c.len() == codes[codes.len() - 1].len()).expect("a code");
         let first = |code: &&Text| {
-            let mut s = session(&self.dictionary, &self.setup.preset, Some(TableLanguage::of(&self.words)), None);
+            let mut s = session(
+                &self.dictionary,
+                &self.setup.preset,
+                Some(TableLanguage::of(&self.words)),
+                None,
+                Rc::new(NoShared),
+            );
             let shown: Vec<Snapshot> = code.iter().map(|&c| s.apply(&Action::key(c))).collect();
             let committed: Text = shown.iter().flat_map(|s| s.commit.iter().copied()).collect();
             committed == word
@@ -279,6 +407,10 @@ impl<'s> Typist<'s> {
             };
             let at = listed.iter().position(|t| *t == unit.word);
             let first = at == Some(0);
+            if !auto && unit.code.len() == self.dictionary.max_length {
+                went.full.0 += 1;
+                went.full.1 += usize::from(!first);
+            }
             firsts.push(first);
             went.words += 1;
             went.first += usize::from(first);
@@ -327,7 +459,7 @@ impl<'s> Typist<'s> {
     fn first_once_fixed(&self, unit: &Unit, keys: &[Action], before: &[u16]) -> bool {
         let Some(g) = &self.setup.options.grouping else { return false };
         let Some(&letter) = unit.code.iter().find(|&&c| g.letters.weighs(g.letters.key(c))) else { return false };
-        let mut session = self.session(false);
+        let mut session = self.session(None);
         session.apply(&Action::Context(Context::of(before.to_vec())));
         keys.iter().for_each(|k| drop(session.apply(k)));
         session.fix_letter(letter) && session.candidates(0, 1).first().is_some_and(|c| c.text == unit.word)
@@ -340,17 +472,30 @@ impl<'s> Typist<'s> {
         let keys = self.tapped(&units, &s.expected);
         // `table` types with nothing before the text
         let before = if self.setup.typing == Typing::Table { "" } else { s.context.as_str() };
-        self.type_(&mut self.session(false), &units, &keys, before, &mut went, true)?;
-        if self.setup.learned {
-            let mut session = self.session(true);
-            self.type_(&mut session, &units, &keys, before, &mut Went::default(), false)?;
-            for first in &mut went.again {
-                let mut again = Went::default();
-                self.type_(&mut session, &units, &keys, before, &mut again, false)?;
-                *first = again.first;
-            }
-        }
+        self.type_(&mut self.session(None), &units, &keys, before, &mut went, true)?;
         Ok(went)
+    }
+
+    /// The words first, and among five, in each of [TIMES] times all of [samples] are typed, one record learning
+    /// throughout.
+    fn learning(&self, samples: &[Sample]) -> Result<Vec<(usize, usize)>> {
+        // 2026-10-01 12:00 UTC
+        let clock = Arc::new(StepClock(AtomicI64::new(1_790_856_000_000)));
+        let log = LearnLog::new(None, clock, LogOptions::default());
+        let record = Arc::new(LogHabits::new(Arc::new(Mutex::new(log)), silent()));
+        let mut run = TableRun::new(self.dictionary.clone(), self.setup.preset.clone(), None);
+        let mut known = HashMap::new();
+        let mut all = Vec::with_capacity(TIMES);
+        for _ in 0..TIMES {
+            let mut went = Went::default();
+            for s in samples {
+                let (units, _) = self.plan(&u16s(&s.expected), &mut run, &mut known);
+                let keys = self.tapped(&units, &s.expected);
+                self.type_(&mut self.session(Some(&record)), &units, &keys, &s.context, &mut went, false)?;
+            }
+            all.push((went.first, went.five));
+        }
+        Ok(all)
     }
 
     /// The texts [keys] list and a scan of the whole table does not find, or the other way.
@@ -372,11 +517,14 @@ impl<'s> Typist<'s> {
         let scanned: HashSet<Text> = (0..t.size()).filter(|&i| meant(&t.code(i))).map(|i| t.text(i)).collect();
         // keys leading nowhere list nothing, where topping would commit those before
         let options = TableOptions { top_on_next: false, ..options.clone() };
-        let mut session = session(&self.dictionary, &options, None, None);
+        let mut session = session(&self.dictionary, &options, None, None, Rc::new(NoShared));
         // a key no code starts is the app's
         let typed = keys.iter().all(|&k| session.apply(&Action::key(k)).handled);
         let listed = if typed { session.candidates(0, t.size() as i32 + 1) } else { Vec::new() };
-        let listed = listed.into_iter().map(|c| c.text).collect();
+        let listed: HashSet<Text> = listed.into_iter().map(|c| c.text).collect();
+        if wild && scanned.len() > MOST_WILD {
+            return listed.difference(&scanned).cloned().collect();
+        }
         scanned.symmetric_difference(&listed).cloned().collect()
     }
 }
@@ -397,6 +545,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         _ => Some(o.float("picked-char", 0.0)?),
     };
     let mut options = preset.clone();
+    options.top_on_next &= o.on("top", true)?;
     if keys != "26" {
         let groups = groups(spec);
         ensure!(NineKeyLetters::fits(&groups), "no groups: {keys}");
@@ -430,7 +579,8 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         models: &models,
         pinyin: &operands[1],
         touch,
-        learned: o.has("learned"),
+        own: o.of("own", |_: &usize| true)?.unwrap_or(0),
+        merged: o.of("merged", |_: &usize| true)?.unwrap_or(0),
     };
     if let Some(n) = o.of("scan", |n: &usize| *n > 0)? {
         return scan(&setup, n);
@@ -441,14 +591,15 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         let mut known = HashMap::new();
         mine.into_iter().map(|s| typist.sentence(s, &mut run, &mut known)).collect()
     })?;
-    report(&format!("{name}\t{keys}\t{}", o.get("typing").unwrap_or("full")), tier, o, &all);
+    let learned = if o.has("learned") { Typist::new(&setup)?.learning(&samples)? } else { Vec::new() };
+    report(&format!("{name}\t{keys}\t{}", o.get("typing").unwrap_or("full")), tier, o, &all, &learned);
     if let Some(path) = o.get("misses") {
         write_lines(path, all.iter().flat_map(|w| w.misses.iter().cloned()))?;
     }
     Ok(0)
 }
 
-fn report(what: &str, tier: &str, o: &Options, all: &[Went]) {
+fn report(what: &str, tier: &str, o: &Options, all: &[Went], learned: &[(usize, usize)]) {
     let sum = |f: fn(&Went) -> usize| all.iter().map(f).sum::<usize>();
     let words = sum(|w| w.words);
     let of = |n: usize| percent(n, words, 1);
@@ -458,13 +609,14 @@ fn report(what: &str, tier: &str, o: &Options, all: &[Went]) {
     micros.sort_unstable();
     let time = |p| percentile(&micros, p).unwrap_or(0).to_string();
     let homographs = sum(|w| w.homographs.0);
+    let full = sum(|w| w.full.0);
     let or_none = |has: bool, of: String| if has { of } else { "-".into() };
-    let options = ["picked-char", "by-place", "hand"]
+    let options = ["picked-char", "by-place", "hand", "own", "merged", "top"]
         .iter()
         .filter_map(|n| Some(format!("{n}={}", o.get(n)?)))
         .collect::<Vec<_>>();
     println!(
-        "table\tkeys\ttyping\ttier\toptions\thalf\twords\tmissing\tfirst\tfive\tsentence\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tfixed\tagain\tthird\thomographs\thomographs first"
+        "table\tkeys\ttyping\ttier\toptions\thalf\twords\tmissing\tfirst\tfive\tsentence\tkeys/char\tp50 us\tp95 us\tp99 us\tslowest us\tfixed\tlearning: first by time\tfive by time\tfull codes\tanother first\thomographs\thomographs first"
     );
     let row = [
         what.to_string(),
@@ -482,8 +634,10 @@ fn report(what: &str, tier: &str, o: &Options, all: &[Went]) {
         time(99),
         time(100),
         or_none(o.get("keys").is_some_and(|k| k != "26"), of(sum(|w| w.fixed))),
-        or_none(o.has("learned"), of(sum(|w| w.again[0]))),
-        or_none(o.has("learned"), of(sum(|w| w.again[1]))),
+        or_none(!learned.is_empty(), learned.iter().map(|l| of(l.0)).collect::<Vec<_>>().join(" ")),
+        or_none(!learned.is_empty(), learned.iter().map(|l| of(l.1)).collect::<Vec<_>>().join(" ")),
+        sum(|w| w.full.0).to_string(),
+        or_none(full > 0, percent(sum(|w| w.full.1), full, 1)),
         homographs.to_string(),
         or_none(homographs > 0, percent(sum(|w| w.homographs.1), homographs, 1)),
     ];
@@ -531,6 +685,24 @@ fn scan(setup: &Setup, n: usize) -> Result<i32> {
             );
         }
     }
+    if let Some(any) = setup.options.matching_key {
+        // [n] strings beginning with two wildcards, as the app types them: what a key costs at its worst
+        let mut wild = Vec::new();
+        let mut session = typist.session(None);
+        for _ in 0..n {
+            session.apply(&Action::Reset);
+            for at in 0..t.max_length {
+                let c = t.sorted_keys()[random.int(t.sorted_keys().len())];
+                let key = if at < 2 || random.int(3) == 0 { any } else { letters.key(c) };
+                let started = Instant::now();
+                session.apply(&Action::key(key));
+                wild.push(started.elapsed().as_micros() as i64);
+            }
+        }
+        wild.sort_unstable();
+        let at = |p| percentile(&wild, p).unwrap_or(0);
+        println!("wildcards first: a key p50 {} p95 {} slowest {} us", at(50), at(95), at(100));
+    }
     println!("{n} strings of keys, {wrong} not as scanned");
     Ok(i32::from(wrong > 0))
 }
@@ -552,7 +724,7 @@ mod tests {
             let letters = NineKeyLetters::custom(&groups(spec.1));
             options.grouping = Some(Arc::new(Grouping { letters, by_place: false, picked_char: None }));
         }
-        Setup { table, preset, options, typing, weighed: false, models, pinyin: DATA, touch: None, learned: true }
+        Setup { table, preset, options, typing, weighed: false, models, pinyin: DATA, touch: None, own: 0, merged: 0 }
     }
 
     /// Words of the table, a few a sentence.
@@ -607,7 +779,9 @@ mod tests {
         let (words, first, five) = (sum(|w| w.words), sum(|w| w.first), sum(|w| w.five));
         assert!(words > 20 && first <= five && five <= words);
         assert!(sum(|w| w.fixed) >= first);
-        assert!(sum(|w| w.again[1]) >= first);
+        let typist = Typist::new(&nine).unwrap();
+        let times = typist.learning(&sentences(&typist)).unwrap();
+        assert!(times[2].0 > times[0].0, "{times:?}");
         assert_eq!(went.iter().map(|w| w.misses.len()).sum::<usize>(), words - first);
         // the fixture's 五笔 has pinyin entries, which the scan does not read
         let path = table("cj");
