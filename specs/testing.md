@@ -38,6 +38,11 @@ Minimum before a commit: `./gradlew :lib:keyboard-scene:check :lib:ime-core:chec
 and `cd uat/tools && python3 -m unittest test_uat` when `uat/` changed, plus
 the tool or build-logic tests (`./gradlew -p build-logic test`) if those changed. Unit tests need no NDK or CMake.
 
+CI's `unit_test.yml` runs `./gradlew verify` in parts, a job each: `verifyCore` (`core`), `verifyScene` (`web`), `verifyApp` with
+`verifyPlay`, `verifyApp29` (`app`). A Gradle check goes into one of them, so that `verify` stays the one list. Beside `verify`, CI alone
+puts together what is not Gradle's: `cargo test` (`rust`, `rust-arm64`), clippy, the native host tests and the Python tools (`core`), the
+web makers' node and browser tests (`web`).
+
 Gesture records (`app/src/test/resources/gestures/*.txt`, `GestureSnapshot`): what each key of a board does, line by line; recorded anew by `GESTURES_RECORD=1 ./gradlew :app:testDebugUnitTest --tests '<class>'` (review the diff before committing). `WindowThemeTest`'s T7a pictures are drawn only with `WINDOW_SHOTS=1`.
 
 Touch recordings (`app/src/test/resources/board/*.board`, ime-core's `BoardDump`): a debug build records what a stretch of
@@ -491,7 +496,7 @@ before 3.0). Each test compares its file with the repo's and fails on a differen
 `./gradlew :app:testDebugUnitTest --tests '*ThemeMakerRulesTest' -PupdateThemeMaker` writes them again,
 and the page's own test then shows what it must follow.
 
-The page's side: `node --test web/theme-maker/test/format.test.mjs` (Node 24; CI's unit test job and
+The page's side: `node --test web/theme-maker/test/format.test.mjs` (Node 24; CI's `web` job and
 the Pages workflow run it) loads `src/lib.js` as the page runs it and holds it to `migration.json`
 (2.1 → 3.0 as the app does it), reads `theme.json` and writes it again as the app writes it, opens both
 `from-app` theme files and refuses what the app's import refuses (the zip's limits, names, image sizes).
@@ -557,7 +562,7 @@ when a tab is pressed is in the draft or asked about, and what opens on coming b
   A big file put in within the last half second before closing can still be lost.
 - A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
 
-`node web/theme-maker/test/tabs-smoke.mjs` (CI's unit test job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
+`node web/theme-maker/test/tabs-smoke.mjs` (CI's `web` job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
 the top parts to one place on both pages at five sizes. Headless Chromium loads a page again on 后退, so a page given back as it was is told by the event alone.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
@@ -595,7 +600,7 @@ runtime, cut to what a keyboard shows, 160 KB) are in git, in a `youmo-fonts` st
 depend on no engine code, as `youmo-engine-icons` depends on the app's drawables only. The page's test
 holds the page assembled without it to `NO_ENGINE`, and the page assembled with the build's engine (in
 memory) to the build, to its budget (`format.test.mjs`), to its scripts and their hashes, and to the other but for that script; CI builds
-the engine and assembles the page before the node tests, in the unit test job and the Pages workflow.
+the engine and assembles the page before the node tests, in the `web` job and the Pages workflow.
 A page that uses the engine needs it put in: opened straight from the repository, `index.html` has none.
 
 What holds the library to the app:
@@ -603,7 +608,7 @@ What holds the library to the app:
   board, the environment as EnvJson, the theme as a recipe of a test file, its styles and fonts; a
   popup's request), and `data/facade/look-3.0.xml`/`look-3.0-files.txt`: the test theme 3.0 made 4.0
   by `LookTheme`. Recorded with the snapshots (`-Psnapshots.record=true`), compared otherwise.
-- `web/theme-maker/test/engine.test.mjs` (node, needs the built engine; CI's unit test job runs it
+- `web/theme-maker/test/engine.test.mjs` (node, needs the built engine; CI's `web` job runs it
   with format.test.mjs) builds every snapshot through the facade from shots.json and compares
   `scene.text()` with it, converts look-3.0.json, writes a theme, reads layouts with and without
   their fragments, and paints each scene of `testdata/paint.txt` on a recording 2D context. Raster icons and
@@ -637,7 +642,7 @@ What holds the library to the app:
   `CHROMIUM=`) draws six groups of shots in Chromium through `dev/engine.html` and compares them
   with `app/build/w1-pixel/`: under 2% of pixels off by more than 48, under 0.2% in 5x5 areas off by
   more than 16 (the plain board against the app's with q pressed must fail it, and does).
-- `node web/theme-maker/test/panels-smoke.mjs` (CI's unit test job on every push and PR, with the runner's
+- `node web/theme-maker/test/panels-smoke.mjs` (CI's `web` job on every push and PR, with the runner's
   Chrome, DECISIONS.md B13; locally the same Chromium as pixel-smoke) drives the maker's 字和图标 tab by mouse and by touch: a field edited, then the next field typed into or a box tapped, both kept (a value edit updates the controls in place, never draws the tab anew); after undo with a field focused every field shows the document; a colour row after undoing a rename edits the colour it names, and the crop shows a picture replaced by one of its size (a row of another name, a box of another data-key is put in whole). The colour codes are hidden until 显示颜色代码; the crop, zoomed and dragged, is cut when let go (no button), each an undoable step, the focus kept in the tab; the tabs 栏, 弹出, 面板和窗口, 尺寸, 动效 and 信息 each draw, an 信息 edit keeps the next field focused, 试一下 plays, and the environment's typing bar grows the preview; the keyboards are a row over the preview (注音 and 乱序17 among them, 打开 .layout… last), a Shift-click adds a key to the one picked (a selector each on 按键) and 加选 on makes a tap drop it again. `test/usability.mjs` (run after `newcomer.mjs`): 只改 q's 单独改 and yellow picked over 45% see-through letters write opaque colours, its opacity said and each control named by its colour; a key face 1600×1200 and a sticker 900×700 taken and saved at 1024 and 512; a theme that cannot be drawn leaves the preview faded and said, three missing colours one line whose 用默认颜色补上 leaves no error; a photo and a cut-short .theme opened say where a picture goes and to download again; 换手机看 shows its numbers under 自定义 only. `test/late.mjs` (last): with every decode slowed, a crop let go is in the file saved at once, undone by ↶ at once, in the draft of a page closed before it is ready, and never put on another picture or theme; 保存 pressed twice meanwhile saves one file; one that fails stops that 保存 with a message and puts its box back; one that never ends is given up (its 15 s made short), ↶ and the next crop working after it; a draft whose crop fails opens all the same and keeps the crop while it is tried; the five uploads that are drawn smaller are left out, and said, where another theme was made meanwhile; 横屏放大 keeps the focus and a key held on it is one step; another theme that cannot be drawn leaves no keyboard of the last one.
 - `web/theme-maker/test/skin-import.test.mjs` (node, needs the built engine; with the others): the skins of
   `tools/make-skin-fixtures.mjs`, made afresh each run (none in the repository: a Baidu `.bds`, a Sogou skin sealed

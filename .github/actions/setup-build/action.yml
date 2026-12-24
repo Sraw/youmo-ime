@@ -33,7 +33,7 @@ inputs:
       APK's .so. Empty: none
     default: ""
   wasm:
-    description: "With `rust`, the target of the theme maker's engine too (:lib:keyboard-scene:youmoEngine, which verifyCore runs)"
+    description: "With `rust`, the target of the theme maker's engine too (:lib:keyboard-scene:youmoEngine, which verifyScene runs)"
     default: "false"
 
 outputs:
