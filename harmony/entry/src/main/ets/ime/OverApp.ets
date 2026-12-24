@@ -5,7 +5,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
-import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { BarIcon, barIconVp, CANDIDATES, CandidateState } from './CandidateBar';
 import { nearestEdge } from './CodeEdges';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
@@ -624,7 +624,7 @@ export struct TitleRow {
   build() {
     Row() {
       Stack() {
-        BarIcon({ icon: BACK, color: css(this.bar.look?.icon ?? 0) })
+        BarIcon({ icon: BACK, color: css(this.bar.look?.icon ?? 0), side: barIconVp(this.bar.look, '', Math.max(this.room.bar, 40 * this.room.density)) })
       }
       .width(`${Math.max(this.room.bar, 40 * this.room.density)}px`)
       .height('100%')

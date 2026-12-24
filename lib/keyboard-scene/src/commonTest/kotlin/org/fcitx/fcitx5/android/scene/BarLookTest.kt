@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.scene.engine.BarLook
 import org.fcitx.fcitx5.android.scene.engine.BarSample
 import org.fcitx.fcitx5.android.scene.engine.CandidateLook
 import org.fcitx.fcitx5.android.scene.engine.PreeditLook
+import org.fcitx.fcitx5.android.scene.engine.ToolIconRule
 import org.fcitx.fcitx5.android.scene.engine.ToolbarLook
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.Cascades
@@ -387,6 +388,26 @@ class BarLookTest {
         assertEquals(PreeditLook.Underline(0.0, null), look(theme("<style select=\"preedit\" underline=\"0 @keyText\"/>")).preedit.underline)
         // on, a fill unset: the button's own
         assertEquals(argb(0xFFEEEEEE), look(theme("<style select=\"toolbar\" fill=\"#ffeeeeee\"/>")).toolbar.onFill)
+    }
+
+    @Test
+    fun eachButtonsIconHasItsOwnSizeOverTheBars() {
+        val t = theme(
+            "<style select=\"toolbar\" height=\"120%\"/>",
+            "<style select=\"toolbar/emoji, toolbar/toolbar-expand\" height=\"140%\"/>",
+            "<style select=\"toolbar/key-sound-off\" height=\"80%\"/>",
+            "<style select=\"toolbar/lock\" height=\"90%\"/>",
+            "<style select=\"toolbar/lock-open\" height=\"100%\"/>",
+            "<style select=\"@landscape toolbar/emoji\" height=\"85%\"/>",
+        )
+        val s = look(t).toolbar.sizes
+        assertEquals(120.0, s.all)
+        val plain = listOf("emoji" to 140.0, "toolbar-expand" to 140.0, "key-sound-off" to 80.0, "lock" to 90.0, "lock-open" to 100.0)
+            .map { (n, p) -> ToolIconRule(n, "", p) }
+        assertEquals(plain, s.rules)
+        // the winning one last; what a button takes of them is the engine's to say (RustBarTest)
+        assertEquals(plain + ToolIconRule("emoji", "landscape", 85.0), look(t, setOf("landscape")).toolbar.sizes.rules)
+        assertEquals(emptyList(), look(theme("<style select=\"toolbar/shift\" height=\"120%\"/>")).toolbar.sizes.rules)
     }
 
     @Test

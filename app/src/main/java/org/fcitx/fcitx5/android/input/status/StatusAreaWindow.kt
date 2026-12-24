@@ -186,7 +186,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     private val editorInfoButton by lazy {
         ToolButton(context, R.drawable.ic_baseline_info_24, theme).apply {
             contentDescription = context.getString(R.string.editor_info_inspector)
-            fixIconSize(context.dp(KawaiiBarComponent.ICON_DP))
+            fitIcon()
             setOnClickListener { windowManager.attachWindow(EditorInfoWindow()) }
         }
     }
@@ -194,7 +194,7 @@ class StatusAreaWindow : InputWindow.ExtendedInputWindow<StatusAreaWindow>(),
     private val settingsButton by lazy {
         ToolButton(context, BarIcons.APP_SETTINGS, theme).apply {
             contentDescription = context.getString(R.string.open_input_method_settings)
-            fixIconSize(context.dp(KawaiiBarComponent.ICON_DP))
+            fitIcon()
             setOnClickListener { AppUtil.launchMain(context) }
             setOnLongClickListener {
                 AppUtil.launchMainToToolbar(context)

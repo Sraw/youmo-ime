@@ -21,14 +21,15 @@ enum PanelIcon {
     // each drawn once: the toolbar asks again at each layout, ⋯'s panel at each opening (template images, a few KB each)
     private static var made: [String: UIImage] = [:]
 
-    static func named(_ name: String) -> UIImage? {
-        if let kept = made[name] { return kept }
-        let out = SceneSources.shared.icons[name].map { image($0.paths.map(\.d), width: $0.vw, height: $0.vh) }
-        made[name] = out
+    static func named(_ name: String, side: CGFloat = side) -> UIImage? {
+        let key = "\(name) \(side)"
+        if let kept = made[key] { return kept }
+        let out = SceneSources.shared.icons[name].map { image($0.paths.map(\.d), width: $0.vw, height: $0.vh, side: side) }
+        made[key] = out
         return out
     }
 
-    static func image(_ paths: [String], width: CGFloat = side, height: CGFloat = side) -> UIImage {
+    static func image(_ paths: [String], width: CGFloat = side, height: CGFloat = side, side: CGFloat = side) -> UIImage {
         let scale = side / max(width, height)
         return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { c in
             c.cgContext.translateBy(x: (side - width * scale) / 2, y: (side - height * scale) / 2)

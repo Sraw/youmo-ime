@@ -20,6 +20,7 @@ const F = globalThis.YoumoForm;
 const P = Object.fromEntries(globalThis.YoumoPanels.map((p) => [p.id, p]));
 globalThis.Path2D = class { constructor(d) { this.d = d; } };
 const E = createRequire(import.meta.url)(ENGINE).YoumoEngine;
+globalThis.YoumoPanels.iconTwin = (n) => E.iconTwin(n);
 const nord = E.themeSource('nord');
 const read = (xml) => { const r = E.readTheme(xml, null, null); assert.ok(r.ok, JSON.stringify(r.problems)); return r; };
 const ENV = { width: 1080, height: 700, density: 2.625 };
@@ -1187,4 +1188,60 @@ test('按键音 files matched to keys by name: the key\'s name, its letter, its 
   const keys = [{ id: 'a', label: 'A' }, { id: 'l1', label: '、' }, { id: 'shift', role: 'shift' }, { id: 'return', role: 'return', label: '换行' }];
   const to = (n) => (P.sounds.ops.keyFor(n, keys) || {}).id;
   assert.deepEqual(['A.WAV', 'shift.ogg', '换行.mp3', 'c4.wav', '、.wav'].map(to), ['a', 'shift', 'return', undefined, 'l1']);
+});
+
+test('工具栏按钮 each has an icon size of its own: set on several at once, shown back, taken off, and the app reads it', () => {
+  const bar = P.bar;
+  const d0 = { xml: nord, files: {}, layouts: {} };
+  const F = globalThis.YoumoForm;
+  const of = (d) => { const l = E.looks(read(d.xml).theme, ENV); assert.ok(l.ok); return l.looks.toolbar; };
+  assert.deepEqual([of(d0).iconPercent, of(d0).iconPercents], [100, {}]);
+  const all = bar.ops.setToolSize(d0, F, [''], '', 120);
+  const two = bar.ops.setToolSize(all, F, ['emoji', 'toolbar-expand'], '', 140);
+  assert.equal(F.valueOf(two.xml, 'toolbar/emoji', 'height'), '140%');
+  assert.deepEqual([of(two).iconPercent, of(two).iconPercents], [120, { emoji: 140, 'toolbar-expand': 140, 'toolbar-collapse': 140 }]);
+  assert.deepEqual(read(two.xml).warnings.filter((w) => /toolbar|min-app/.test(w.message)), [], 'nothing to warn of, no newer app asked for');
+  const back = bar.ops.setToolSize(two, F, ['emoji', 'toolbar-expand', ''], '', null);
+  assert.deepEqual([of(back).iconPercent, of(back).iconPercents], [100, {}]);
+  assert.equal(E.looks(read(bar.ops.setToolSize(d0, F, ['emoji'], 'landscape', 80).xml).theme, Object.assign({}, ENV, { landscape: true })).looks.toolbar.iconPercents.emoji, 80);
+  const off = { ...d0, xml: d0.xml.replace('</theme>', '<style select="toolbar/key-sound-off" height="140%"/></theme>') };
+  assert.deepEqual(of(bar.ops.setToolSize(off, F, ['key-sound'], '', 90)).iconPercents, { 'key-sound': 90, 'key-sound-off': 90 }, 'one slider, both states');
+  // tapped in the preview: alone, with more, dropped; the last one stays
+  bar.takeTool('emoji', false);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.tools(), ['emoji', 'voice']);
+  bar.takeTool('emoji', true);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.tools(), ['voice']);
+  // 源码's and a problem's way there
+  assert.equal(bar.place('toolbar/clipboard', 'height'), 'bar');
+  assert.deepEqual(bar.tools(), ['clipboard']);
+  assert.equal(bar.place('@landscape toolbar', 'height'), 'bar');
+  assert.deepEqual(bar.tools(), ['']);
+});
+
+test('a preview button tapped keeps the scene chosen, and one the preview has not among its five is drawn', () => {
+  const bar = P.bar;
+  bar.place('@landscape toolbar', 'height');
+  bar.takeTool('emoji', false);
+  assert.equal(bar.scene(), 'landscape', 'the next size is that scene\'s');
+  const five = ['toolbar-expand', 'undo', 'clipboard', 'emoji', 'voice'];
+  assert.deepEqual(bar.drawn(five), five);
+  bar.takeTool('lock', false);
+  bar.takeTool('voice', true);
+  assert.deepEqual(bar.drawn(five), ['toolbar-expand', 'undo', 'clipboard', 'lock', 'voice']);
+  bar.place('toolbar', 'height');
+});
+
+test('a size written for a group of buttons shows for each, and one of them is set and reset without the others', () => {
+  const { setToolSize, sizeOf } = P.bar.ops;
+  const F = globalThis.YoumoForm;
+  const d = { xml: nord.replace('</theme>', '  <style select="toolbar/emoji, toolbar/voice" height="140%"/>\n  <style select="toolbar, toolbar/undo" icon-color="#ff112233" height="90%"/>\n</theme>'), files: {}, layouts: {} };
+  const of = (x) => { const l = E.looks(read(x.xml).theme, ENV).looks.toolbar; return [l.iconPercent, l.iconPercents]; };
+  assert.deepEqual(['emoji', 'voice', 'undo', '', 'redo'].map((n) => sizeOf(F, d.xml, n, '')), ['140%', '140%', '90%', '90%', null]);
+  assert.deepEqual(of(setToolSize(d, F, ['voice'], '', null)), [90, { emoji: 140, undo: 90 }]);
+  assert.deepEqual(of(setToolSize(d, F, ['voice'], '', 80)), [90, { emoji: 140, undo: 90, voice: 80 }]);
+  const all = setToolSize(d, F, [''], '', null);
+  assert.deepEqual(of(all), [100, { emoji: 140, undo: 90, voice: 140 }]);
+  assert.match(all.xml, /<style select="toolbar, toolbar\/undo" icon-color="#ff112233"\/>/, 'the colour stays the group\'s');
 });

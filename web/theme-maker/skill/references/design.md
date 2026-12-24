@@ -22,6 +22,7 @@
 - 三个文件：原图 `src`（长边 2560 以内就够），竖屏裁剪 `portrait`、横屏裁剪 `landscape`。App 实际显示的是裁剪图。键盘（含候选栏）竖屏约 1080×810，横屏约 2340×590；裁成这个比例，竖屏图至少 1080 宽、横屏图至少 1600 宽。存 JPEG（质量 85 上下）：同一张图存 PNG 要大十倍。
 - 裁剪时让图的主体避开正中间：中间全是字母。天空、远景、大色块、虚化的图最合适；细碎的花纹、有字的图不行。
 - 让字看得清，三种办法按顺序试：键面用半透明的底色（浅色版 `#b3ffffff`，深色版 `#80000000`）；`<picture brightness="70%">`；`<picture blur="8dp">`。
+- 工具栏图标的大小：`<style select="toolbar" height="120%"/>` 改全部，`<style select="toolbar/emoji, toolbar/voice" height="140%"/>` 改这几个，80%–140%，按图标名选（`toolbar/toolbar-expand` 是菜单键，`toolbar/candidates-expand` 是候选栏的 ⌄）。0.8.1 起的 App 才画，旧版照常导入、图标是原来的大小，不用写 `min-app`。不要写在 `:selected`、`:pressed` 上；场景只有 `@compact`、`@landscape`、`@dark`、`@flat` 管用，`@im=`、`@field=` 等在栏上不起作用。
 - 候选栏直接画在图上，没有键面托着：看图时先看候选词。不清楚就给栏一层底：`<style select="bar" fill="picture(8dp, 60%)"/>`，或盖一层半透明的颜色。两版要不同的底时，自己加一个颜色名：浅色 `<colors>` 里 `<color name="barVeil" value="#d9dfe3f0"/>`，深色里 `#b30b0f24`，样式写 `fill="@barVeil"`。
 - 浅色版和深色版可以共用一张图：深色版把键面和栏换成半透明的黑。深色版另用一张图要写 `<picture variant="dark">`。
 - 有背景图时要写 `<style select="keyboard" fill="picture"/>`，不写图不出来。

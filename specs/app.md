@@ -746,6 +746,20 @@ every level). `none`, or 0 wide, none. The floating code strip's colour and the 
 page's preview bar (its base and height, of the theme shown) are the theme's `bar` too. A candidate's
 `size` stays unread: 候选字号 is the user's setting, and the bar's height the theme's.
 
+`toolbar height=` and `toolbar/<icon name> height=` (80%–140%) are the sizes of the bar's icons, all's and one button's
+own (`ToolIconSizes` in both `BarLook`s). A button's two icons take their size from the scene that wins for either
+(`bar_look::icon_percent` and `twin`, Rust alone: Kotlin's look carries the matching rules and asks `RustBar.iconPercent`,
+the maker `iconTwin`). Any other height there is a warning, as up to 0.8.0. The bar's scenes are the window's, `compact`,
+`landscape`, `flat` and the theme's `dark` (`SceneWindow.scenes`; HarmonyOS and iPhone `wire::window_scenes`), so
+`@im=`, `@field=`, `@keyboard=` and the window forms warn on it. The spelling is a key's of a board no
+app has and a reserved property, so 0.6.0–0.8.0 import such a theme with a warning; an attribute of a new name on a style
+is an error there and the whole theme refused, hence no `icon-size` and no `min-app`. The px come from one Rust rule,
+`bar_look::icon_side`: the app's size times the percentage, at most the slot and the row less 6 dp. `ToolButton.fitIcon`
+(IdleUi's slots, the candidates', title's and panels' bar buttons), `barIconVp` on HarmonyOS and `CandidateBar.iconSide`
+on iPhone ask it (up to 100% not cut there; the 29 pt under the code row hold no more than the app's own 24 pt, all 44
+with 工具栏占满编码行 on hold 33); the slot, the touch and the fill are not changed. 形's glyph follows `toolbar`, its
+block does not.
+
 Floating (the style 悬浮, the status area's 悬浮键盘; the input view is made anew for
 it): `keyboardView` is `KeyboardArea.floatingSize(s).widthDp` wide (by default `FloatingKeyboard.widthDp`, 70% of the
 screen, 300–420 dp, its boards as much shorter, 85% at least), with `FloatingHandle` at the bottom (24 dp: the resize

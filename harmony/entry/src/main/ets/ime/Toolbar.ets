@@ -8,7 +8,7 @@ import {
 import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barDropRefused, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
-import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { BAR_ICON, BarIcon, barIconVp, CANDIDATES, CandidateState } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
 import { IconData, css } from './scene/ScenePainter';
@@ -500,6 +500,11 @@ export struct Toolbar {
     return menu.concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
   }
 
+  // vp, of a slot [cell] vp wide
+  private side(name: string, cell: number): number {
+    return barIconVp(this.bar.look, name, cell * PANEL_ROOM.density);
+  }
+
   private tap(b: BarButton): void {
     if (this.arrowTouched && ARROWS.has(b.key)) {
       this.arrowTouched = false;
@@ -518,7 +523,7 @@ export struct Toolbar {
   @Builder
   clipHint(shown: string) {
     Row({ space: 4 }) {
-      BarIcon({ icon: this.icons.get('clipboard'), color: lit(CLIP, this.shown, this.colors, this.bar.look) })
+      BarIcon({ icon: this.icons.get('clipboard'), color: lit(CLIP, this.shown, this.colors, this.bar.look), side: this.side('clipboard', BAR_BUTTON) })
       Text(shown)
         .fontSize(16)
         .fontColor(lit(CLIP, this.shown, this.colors, this.bar.look))
@@ -628,7 +633,7 @@ export struct Toolbar {
           this.addressRow()
         } else {
           Stack() {
-            BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look) })
+            BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look), side: this.side(b.icon, this.cell) })
           }
           .opacity(faint(b.key, this.shown))
           .width(this.spotOf(b.key).to - this.spotOf(b.key).from)
@@ -779,7 +784,7 @@ export struct MorePanel {
     Flex({ wrap: FlexWrap.Wrap }) {
       ForEach(this.cells(this.state.turns), (b: BarButton) => {
         Column({ space: 6 }) {
-          BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors) })
+          BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors), side: BAR_ICON })
           Text((TOGGLES.includes(b.key) || b.key === 'habits' ? said(b.key, this.shown) : BAR_NAMES.get(b.key)) ?? '设置')
             .fontSize(12)
             .fontColor(colorOf(this.colors, 'keyText'))

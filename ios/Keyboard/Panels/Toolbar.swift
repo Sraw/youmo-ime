@@ -88,9 +88,15 @@ final class Toolbar: UIView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
+    // as the theme's toolbar has them in the scenes on
+    private func tint(lit: Bool) -> UIColor {
+        let sizes = (superview as? CandidateBar)?.iconSizes
+        return (lit ? sizes?.onIcon : sizes?.icon).map { UIColor(argb: $0) } ?? (lit ? look.accent : look.quiet)
+    }
+
     var look = PanelLook() {
         didSet {
-            for (key, b) in buttons { b.tintColor = key == "habits" && !Shared.useHabits ? look.accent : look.quiet }
+            for (key, b) in buttons { b.tintColor = tint(lit: key == "habits" && !Shared.useHabits) }
             addresses.look = look
         }
     }
@@ -145,7 +151,7 @@ final class Toolbar: UIView {
         // of the empty bar, where its buttons leave room
         addresses.folded = over == nil && (covered || !open && !even && s.addresses)
         over?.frame = all
-        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high)"
+        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even),\(top),\(high),\(bar?.iconSizes.all ?? 100),\(bar?.iconSizes.icon ?? 0),\(bar?.iconSizes.onIcon ?? 0),\((bar?.iconSizes.own ?? [:]).sorted { $0.key < $1.key })"
         if let shown, shown == (bounds.width, state, stored, works, lit) { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, state, stored, works, lit)
@@ -171,13 +177,13 @@ final class Toolbar: UIView {
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
-            v.setImage(PanelIcon.named(icon), for: .normal)
+            v.setImage(PanelIcon.named(icon, side: bar?.iconSide(icon, cell: cell, row: high) ?? PanelIcon.side), for: .normal)
             if let toggle { v.accessibilityLabel = Self.said(toggle) }
             if b.key == "word_hint" { v.accessibilityLabel = wordHint ? "单词提示：开" : "单词提示：关" }
             if let on, b.key != "word_hint" { v.accessibilityLabel = Self.feedbackSaid(b.key, on: on) }
             // habits off is lit, as Android's: the keyboard is not as the user left it
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
-            v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
+            v.tintColor = tint(lit: b.key == "habits" && !habits)
             if spots.isEmpty {
                 v.contentEdgeInsets = UIEdgeInsets(top: top, left: 0, bottom: 0, right: 0)
                 v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
@@ -266,7 +272,7 @@ final class Toolbar: UIView {
         if key != Self.menu && key != Self.back && !(Self.arrows.contains(key) && repeats) {
             hold.on(b) { [weak self] in self?.pressed(key) }
         }
-        b.tintColor = look.quiet
+        b.tintColor = tint(lit: false)
         b.accessibilityIdentifier = "bar-\(key == Self.back ? Self.menu : key)"
         b.accessibilityLabel = key == Self.more ? "更多" : Self.names[key]
         buttons[key] = b

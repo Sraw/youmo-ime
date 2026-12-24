@@ -5,6 +5,9 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
+import { barIconVp } from '../../../main/ets/ime/CandidateBar';
+import { PANEL_ROOM } from '../../../main/ets/ime/PanelRoom';
+import { SceneBarLook, keyStyle, windowScenes } from 'libyoumo_ohos.so';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { PHRASES } from '../../../main/ets/common/Phrases';
 import { AUTO_PAIRS, ENGLISH_AUTO_CAPS, SPACE_MOVES } from '../../../main/ets/common/Settings';
@@ -253,6 +256,22 @@ export default function commonHarnessTest() {
       }
       h.close();
       expect(seen.join()).assertEqual('true,false');
+    }));
+
+    // @Uat("TB-444")
+    it('eachToolbarIconHasItsOwnSizeWithinItsSlot', 0, async () => harnessCase('CommonHarness/eachToolbarIconHasItsOwnSizeWithinItsSlot', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const look = JSON.parse('{"iconPercent":80,"iconPercents":[{"name":"voice","percent":140}]}') as SceneBarLook;
+      const slot = 44 * PANEL_ROOM.density;
+      const near = (a: number, b: number): boolean => Math.abs(a - b) < 1;
+      expect(near(barIconVp(undefined, 'voice', slot), 20)).assertTrue();
+      expect(near(barIconVp(look, 'voice', slot), 28)).assertTrue();
+      expect(near(barIconVp(look, 'emoji', slot), 16)).assertTrue();
+      expect(near(barIconVp(look, 'voice', 30 * PANEL_ROOM.density), 24)).assertTrue();
+      // the scenes the page asks the look with: turned, 紧凑, 按键边框 off
+      expect(windowScenes(true, true, keyStyle('Off', '', '', '') ?? undefined).join()).assertEqual('compact,landscape,flat');
+      expect(windowScenes(false, false).length).assertEqual(0);
+      h.close();
     }));
   });
 }

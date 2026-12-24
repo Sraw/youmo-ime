@@ -387,6 +387,14 @@ pub fn bar_height(raw: &str) -> Option<f64> {
     percent(raw).filter(|v| (MIN_BAR_HEIGHT..=MAX_BAR_HEIGHT).contains(v))
 }
 
+pub const MIN_TOOL_ICON: f64 = 80.0;
+pub const MAX_TOOL_ICON: f64 = 140.0;
+
+/// A toolbar button's icon, of the size the app draws it at.
+pub fn tool_icon(raw: &str) -> Option<f64> {
+    percent(raw).filter(|v| (MIN_TOOL_ICON..=MAX_TOOL_ICON).contains(v))
+}
+
 fn size(raw: &str) -> Option<Value> {
     if let Some(d) = raw.strip_suffix("sp")
         && pat::decimal(d, false)

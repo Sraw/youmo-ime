@@ -81,6 +81,39 @@ final class LooksHarnessTests: HarnessCase {
         XCTAssertFalse(filled("cand-1"), "a block under cand-1")
     }
 
+    /// Each button's icon as large as the theme has it, in its own middle; ⌄ and the slots stay where they are.
+    // @Uat("TB-445")
+    func testEachToolbarIconHasItsOwnSize() throws {
+        // the code row over the toolbar leaves it 29 pt, where the app's own 24 is the largest; filled, all 44
+        for (fills, large) in [(false, 24.0), (true, 33.0)] {
+            try launch(options: "toolbar_fills_code_row=\(fills)")
+            let bar = try XCTUnwrap(self.bar)
+            XCTAssertTrue(h.until(5) { bar.rowHeight > 0 }, "the keyboard is not placed")
+            func shown(_ id: String) throws -> (icon: CGFloat, frame: CGRect) {
+                let b = try XCTUnwrap(view(id) as? UIButton, id)
+                return (try XCTUnwrap(b.image(for: .normal)).size.width, b.frame)
+            }
+            let ids = try XCTUnwrap(view("toolbar")).subviews.compactMap { ($0 as? UIButton)?.accessibilityIdentifier }
+            XCTAssertGreaterThan(ids.count, 1)
+            let before = try ids.map { try shown($0) }
+            XCTAssertEqual(Set(before.map(\.icon)), [24])
+            bar.iconSizes = BarIconSizes(all: 80, own: ["toolbar-expand": 140, "toolbar-collapse": 140, "candidates-expand": 90],
+                                         icon: 0xff112233, onIcon: 0xff445566)
+            view("toolbar")?.layoutIfNeeded()
+            XCTAssertEqual((view("bar-menu") as? UIButton)?.tintColor, UIColor(argb: 0xff112233), "the theme's icon-color")
+            for (id, was) in zip(ids, before) {
+                let now = try shown(id)
+                XCTAssertEqual(now.icon, id == "bar-menu" ? large : 19, "\(id) \(fills)")
+                XCTAssertEqual(now.frame, was.frame, id)
+            }
+            typed("nihao")
+            XCTAssertEqual(try shown("expand").icon, 21)
+        }
+        XCTAssertEqual(barIconSide(side: 24, percent: 140, cell: 32, row: 44), 26, "a narrow slot")
+        XCTAssertEqual(barIconSide(side: 24, percent: 100, cell: 28, row: 44), 24, "the app's own size is not cut")
+        XCTAssertEqual(barIconSide(side: 24, percent: 140, cell: 44, row: 32), 26, "a low bar")
+    }
+
     /// No border, loose spacing and round corners reach the scene: key q narrower and shaped otherwise.
     // @Uat("KB-341")
     func testTheKeyStyleReachesTheScene() throws {

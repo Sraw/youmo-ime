@@ -343,13 +343,24 @@ object ThemeReader {
             val what = "${Values.MIN_BAR_HEIGHT.toInt()}%–${Values.MAX_BAR_HEIGHT.toInt()}%"
             a.value("height", what) { Values.barHeight(it) }?.let { values["height"] = Value.Percent(it) }
         }
+        var ignored = 0
+        val tools = selectors.isNotEmpty() && selectors.all { it.widget == Selector.TOOLBAR || it.tool != null }
+        if (tools && el["height"] != null) {
+            // up to 0.8.0 any height= here was taken with a warning: a theme written then still imports
+            val h = a.string("height")?.let(Values::toolIcon)
+            if (h != null) values["height"] = Value.Percent(h)
+            else {
+                a.warn("height= on the toolbar is ${Values.MIN_TOOL_ICON.toInt()}%–${Values.MAX_TOOL_ICON.toInt()}%, ignored")
+                ignored = 1
+            }
+        }
         val skip = when {
             keyboards -> Values.KEYBOARD_SIZES
             handles -> Values.HANDLE_SIZES
-            bars -> listOf("height")
+            bars || tools -> listOf("height")
             else -> emptyList()
         }
-        return sized + reserved(el, a, p, colors, skip)
+        return sized + ignored + reserved(el, a, p, colors, skip)
     }
 
     private fun grip(el: XmlElement, a: Attributes, values: MutableMap<String, Value>) {
@@ -431,6 +442,7 @@ object ThemeReader {
         unreadByWindow(selectors, values.keys, line, p)
         unreadByPanel(selectors, values.keys, line, p)
         unreadByBar(selectors, values, line, p)
+        unreadByTools(selectors, values.keys, line, p)
         val fill = (values["fill"] as? Value.OfFill)?.fill
         // a panel's native view takes a colour; a picture or image fill is the scene's alone (PanelLooks.fill)
         if (fill != null && fill !is Fill.Solid) {
@@ -573,7 +585,7 @@ object ThemeReader {
         "candidates-divider" to listOf("fill"),
         "candidates-panel" to listOf("fill"),
         "preedit" to listOf("color", "underline", "cursor-color"),
-        "toolbar" to listOf("fill", "radius", "icon-color"),
+        "toolbar" to listOf("fill", "radius", "icon-color", "height"),
     )
 
     private val CANDIDATE_STATE_READS = listOf("fill", "color", "font", "weight")
@@ -585,9 +597,26 @@ object ThemeReader {
     private val UNPLACED = setOf("floating", "split", "one-handed")
 
     // the bar is one over every window form (never floating, split or one-handed): such a selector never matches
-    private fun unplacedBar(selectors: List<Selector>, line: Int, p: Problems) =
-        selectors.filter { it.widget in Selector.BAR_WIDGETS }.flatMap { s -> s.scenes.filter { it in UNPLACED }.map { "@$it ${s.widget}" } }.distinct()
-            .forEach { p.warn(line, "$it never matches: the bar is the same over a floating, split or one-handed keyboard") }
+    private fun unplacedBar(selectors: List<Selector>, line: Int, p: Problems) {
+        val bars = selectors.filter { it.widget in Selector.BAR_WIDGETS || it.tool != null }
+        fun of(never: (String) -> Boolean) = bars
+            .flatMap { s -> s.scenes.filter(never).sorted().map { "@$it ${s.tool?.let { b -> "toolbar/$b" } ?: s.widget}" } }.distinct()
+        of { it in UNPLACED }.forEach { p.warn(line, "$it never matches: the bar is the same over a floating, split or one-handed keyboard") }
+        of { '=' in it }.forEach { p.warn(line, "$it never matches: the bar is the same for every input method, field and layout") }
+    }
+
+    // one button of the bar: its icon's size alone, the same lit, pressed and at rest
+    private fun unreadByTools(selectors: List<Selector>, props: Set<String>, line: Int, p: Problems) {
+        val (known, unknown) = selectors.filter { it.tool != null }.partition { it.tool in Icons.BAR }
+        unknown.forEach { p.warn(line, "toolbar/${it.tool} is no button of the toolbar: it does nothing") }
+        for (s in known) {
+            val bare = s.states.isEmpty() && s.part == null && s.classes.isEmpty() && s.roles.isEmpty()
+            val said = if (bare) "it reads height" else "it reads nothing but as toolbar/<button>, in no state"
+            for (it in props.filter { !bare || it != "height" }) {
+                p.warn(line, "$it= on toolbar/${s.tool}${s.states.sorted().joinToString("") { x -> ":$x" }} does nothing: $said")
+            }
+        }
+    }
 
     // a % size kept off the bubble would stand in for the sp size the widget would inherit
     private fun shapes(selectors: List<Selector>, values: MutableMap<String, Value>, line: Int, p: Problems): Int {

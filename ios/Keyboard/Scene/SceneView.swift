@@ -528,7 +528,7 @@ final class SceneView: UIView {
             break
         }
         // a picture of the bar's own is the keyboard's carried up: the same background
-        if let b = t.barBase(scenes: landscape ? ["landscape"] : []) {
+        if let b = t.barBase(scenes: windowScenes(landscape: landscape, compact: compact, keyStyle: keyStyleJson)) {
             if !b.picture { ground.addSublayer(Self.filled(ground.bounds, b.color)) }
             if b.picture, let over = b.over { ground.addSublayer(Self.filled(ground.bounds, over)) }
         }

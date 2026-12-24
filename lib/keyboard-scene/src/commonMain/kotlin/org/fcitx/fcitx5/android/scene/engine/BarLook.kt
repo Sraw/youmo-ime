@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.scene.engine
 
+import org.fcitx.fcitx5.android.scene.Icons
 import org.fcitx.fcitx5.android.scene.theme.Argb
 import org.fcitx.fcitx5.android.scene.theme.Border
 import org.fcitx.fcitx5.android.scene.theme.Cascade
@@ -99,7 +100,7 @@ data class BarLook(
                 panel = solid(c.of(PANEL)["fill"] ?: c.of(KEYBOARD_PANEL)["fill"], theme, null),
                 heightPercent = (c.of(BAR)["height"] as? Value.Percent)?.percent ?: FULL,
                 preedit = preedit(c, theme),
-                toolbar = toolbar(c, theme),
+                toolbar = toolbar(c, theme, scenes),
             )
         }
 
@@ -149,7 +150,7 @@ data class BarLook(
             })
         }
 
-        private fun toolbar(c: Cascade, theme: Theme): ToolbarLook {
+        private fun toolbar(c: Cascade, theme: Theme, scenes: Set<String>): ToolbarLook {
             val v = c.of(TOOLBAR)
             val on = c.stated(TOOLBAR.copy(states = setOf(SELECTED)), SELECTED)
             val fill = solid(v["fill"], theme, null)
@@ -160,6 +161,7 @@ data class BarLook(
                 pressed = color(c.stated(TOOLBAR.copy(states = setOf(PRESSED)), PRESSED)["overlay"], theme) ?: variable(theme, PRESS),
                 onFill = if ("fill" in on) solid(on["fill"], theme, null) else fill,
                 onIcon = color(on["icon-color"], theme) ?: variable(theme, ACCENT),
+                sizes = ToolIconSizes.of(c, theme, scenes),
             )
         }
 
@@ -291,4 +293,27 @@ data class ToolbarLook(
     val pressed: Argb,
     val onFill: Argb?,
     val onIcon: Argb,
+    val sizes: ToolIconSizes = ToolIconSizes(),
 )
+
+/** `height=` on `toolbar/[name]` in the scenes on, written under [scenes]. */
+data class ToolIconRule(val name: String, val scenes: String, val percent: Double)
+
+/**
+ * How large the bar's icons are, % of the size the app draws each at: [all], and [rules] for the buttons set apart, the
+ * winning one last. A button's own size is the engine's to say from them (RustBar.iconPercent), its two states alike.
+ */
+data class ToolIconSizes(val all: Double = FULL, val rules: List<ToolIconRule> = emptyList()) {
+    companion object {
+        private const val FULL = 100.0
+
+        internal fun of(c: Cascade, theme: Theme, scenes: Set<String>): ToolIconSizes {
+            val rules = theme.styles.flatMap { style ->
+                val percent = (style.values["height"] as? Value.Percent)?.percent ?: return@flatMap emptyList()
+                style.selectors.filter { it.tool in Icons.BAR && it.matches(Selector.Target("key", board = it.board, key = it.key), scenes) }
+                    .map { Triple(it.specificity, style.order, ToolIconRule(it.tool!!, it.scenes.sorted().joinToString(" "), percent)) }
+            }.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
+            return ToolIconSizes((c.of(Selector.Target(Selector.TOOLBAR))["height"] as? Value.Percent)?.percent ?: FULL, rules)
+        }
+    }
+}

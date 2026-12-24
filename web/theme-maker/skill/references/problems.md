@@ -23,6 +23,9 @@
 | 太大：…，最多 … | 图片超过边长或字节数，缩小重存 |
 | `<circle> is not allowed in an icon` 一类 | 图标 SVG 里用了 `<path>`、`<g>` 以外的东西，或描边、渐变：换成填充的路径，或用 PNG |
 | 用到了 0.6.3 的写法，已把最低版本设为 0.6.3 | 只是提示：`pack` 会写进 `<meta min-app>`，更旧的 App 会说要更新 |
+| `toolbar/xxx is no button of the toolbar: it does nothing` | 栏上没有这个名字的按钮：`toolbar/` 后面写栏上按钮的图标名，如 `emoji`、`toolbar-expand`；键的图标（`shift`、`enter`）不算 |
+| `height= on the toolbar is 80%–140%, ignored` | 工具栏图标的大小只认 80%–140% 的百分数，写别的（`40dp`、`200%`）没有用 |
+| `@im=… toolbar never matches: the bar is the same for every input method, field and layout` | 候选栏和工具栏不分输入法、输入框和布局：去掉这个场景，或只用 `@compact`、`@landscape`、`@dark`、`@flat` |
 | `radius= on bar does nothing: it reads fill height` | 这个部件不认这个属性，后面列着它认哪些 |
 | 自带的键盘布局 … 要在布局列表里选 | 主题带了 26 键等布局：App 会把它放进 外观 → 布局。更清楚的做法是单独给一个 `.layout` |
 | `<pet> left out` | 宠物写错了，整只不要：看后面的原因，多半是没有 `idle`、帧数和列数对不上 |

@@ -35,7 +35,7 @@ class TitleUi(override val ctx: Context, theme: Theme) : Ui {
 
     private val backButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_back_24, theme).apply {
         contentDescription = ctx.getString(R.string.back_to_keyboard)
-        fixIconSize(ctx.dp(KawaiiBarComponent.ICON_DP))
+        fitIcon()
     }
 
     private val titleText = textView {

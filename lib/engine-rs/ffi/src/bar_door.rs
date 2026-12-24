@@ -22,6 +22,7 @@ use youmo_board::letter_board::chaizi_key;
 use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::toolbar::{self, Button, Moved, Place, Room, Situation, ToolbarConfig};
 use youmo_engine::reading::ReadingStyle;
+use youmo_scene::engine::bar_look::{ToolIconRule, icon_percent as percent_of};
 
 use crate::board_door::units;
 use crate::jni_door::method;
@@ -479,12 +480,41 @@ extern "system" fn filter_bar_height(_: *mut JNIEnv, _: jclass, row: jint) -> ji
     expanded::filter_bar_height(row)
 }
 
+extern "system" fn icon_side(
+    _: *mut JNIEnv,
+    _: jclass,
+    dp: jint,
+    percent: jdouble,
+    cell: jint,
+    row: jint,
+    density: jfloat,
+) -> jint {
+    youmo_scene::engine::bar_look::icon_side(dp.into(), percent, cell, row, density.into())
+}
+
 /// # Safety
 /// [env] the calling thread's, [im] a live String.
 unsafe extern "system" fn filter_bar(env: *mut JNIEnv, _: jclass, im: jstring) -> jint {
     // SAFETY: as above
     let im = unsafe { units(env, im) };
     expanded::FilterBar::of(&String::from_utf16_lossy(&im)).code()
+}
+
+/// The icon [name]'s % by [rules], a `name\tscenes\tpercent` line each, the winning one last; 0 where they set none.
+/// # Safety
+/// [env] the calling thread's, [name] and [rules] live Strings.
+unsafe extern "system" fn icon_percent(env: *mut JNIEnv, _: jclass, name: jstring, rules: jstring) -> f64 {
+    // SAFETY: as above
+    let (name, rules) = unsafe { (units(env, name), units(env, rules)) };
+    let rules: Vec<ToolIconRule> = String::from_utf16_lossy(&rules)
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            let (name, scenes) = (f.next()?.into(), f.next()?.into());
+            Some(ToolIconRule { name, scenes, percent: f.next()?.parse().ok()? })
+        })
+        .collect();
+    percent_of(&String::from_utf16_lossy(&name), &rules).unwrap_or(0.0)
 }
 
 /// # Safety
@@ -503,6 +533,8 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"slot\0", b"(II)I\0", english_slot as *mut c_void),
         method(b"columnsAcross\0", b"(Z)I\0", columns as *mut c_void),
         method(b"filterBarHeightOf\0", b"(I)I\0", filter_bar_height as *mut c_void),
+        method(b"iconSideOf\0", b"(IDIIF)I\0", icon_side as *mut c_void),
+        method(b"iconPercentOf\0", b"(Ljava/lang/String;Ljava/lang/String;)D\0", icon_percent as *mut c_void),
         method(b"filterBarOf\0", b"(Ljava/lang/String;)I\0", filter_bar as *mut c_void),
     ];
     // SAFETY: as above

@@ -1,6 +1,6 @@
 // The bar's candidates, ⌄ and 联想's ×, as Android's CandidateUi: which show, where and how is the board crate's and the
 // theme's (ffi-ohos/src/bar.rs), drawn here.
-import { BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
+import { barIconSide, BarIconPercent, BarCell, BarFaces, BarLayout, BarRow, BarText, BarWordLook, SceneBarLook } from 'libyoumo_ohos.so';
 import { PANEL_ROOM } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
@@ -9,13 +9,20 @@ import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 // 候选字号's default, in vp: the bar does not grow with the system's font
 export const CANDIDATE_TEXT = 20;
-export const ICON = 20;
+export const BAR_ICON = 20;
 // 形's block, vp: width, height, corners; its glyph a little under the icons
 const AUX_CHIP: number[] = [30, 28, 6];
 const AUX_GLYPH = 15;
 export const DIVIDER_INSET = 8;
 // px either side of a candidate's text: a Text a fraction short of room drops its last character
 const SLACK = 8;
+
+/** A bar button's icon in vp, [dp] at 100%, as large as the theme has it and its slot, [cell] px wide, and the row hold. */
+export function barIconVp(look: SceneBarLook | undefined, name: string, cell: number, dp: number = BAR_ICON): number {
+  const percent = look?.iconPercents.find((p: BarIconPercent) => p.name === name)?.percent ?? look?.iconPercent ?? 100;
+  const row = PANEL_ROOM.bar > 0 ? PANEL_ROOM.bar : cell;
+  return barIconSide(dp, percent, Math.round(cell), row, PANEL_ROOM.density) / PANEL_ROOM.density;
+}
 
 const TONES_SAID_VP = 16;
 
@@ -179,6 +186,8 @@ export const CANDIDATES: CandidateState = new CandidateState();
 export struct BarIcon {
   @Param @Require icon: IconData | undefined;
   @Param color: string = '';
+  // asked of every place: one left out would silently take no theme's size
+  @Param @Require side: number;
 
   build() {
     if (this.icon !== undefined) {
@@ -188,8 +197,8 @@ export struct BarIcon {
       }
       // a path's numbers are px
       .viewPort({ x: 0, y: 0, width: `${this.icon.vw}px`, height: `${this.icon.vh}px` })
-      .width(ICON)
-      .height(ICON)
+      .width(this.side)
+      .height(this.side)
     }
   }
 }
@@ -347,7 +356,7 @@ export struct CandidateBar {
         }, (slot: Slot) => `${slot.index}`)
         if (this.shown.predicting && this.shown.candidates.length > 0) {
           Stack() {
-            BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0) })
+            BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0), side: this.side('predictions-close') })
           }
           .width(`${this.s.row.button}px`)
           .height('100%')
@@ -362,7 +371,7 @@ export struct CandidateBar {
           // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
           Stack() {
             Text('形')
-              .fontSize(AUX_GLYPH)
+              .fontSize(this.side('', AUX_GLYPH))
               .fontColor(this.shown.auxCodeOn ? this.accentText : this.alt[1])
               .textAlign(TextAlign.Center)
               .width(AUX_CHIP[0])
@@ -381,7 +390,7 @@ export struct CandidateBar {
         }
         if (writes(this.shown)) {
           Stack() {
-            BarIcon({ icon: this.icons.get('handwriting'), color: this.accent })
+            BarIcon({ icon: this.icons.get('handwriting'), color: this.accent, side: this.side('handwriting') })
           }
           .width(`${this.s.row.button}px`)
           .height('100%')
@@ -396,7 +405,8 @@ export struct CandidateBar {
           Stack() {
             BarIcon({
               icon: this.icons.get(this.s.expand === 'closes' ? 'candidates-collapse' : 'candidates-expand'),
-              color: css(this.s.look?.icon ?? 0)
+              color: css(this.s.look?.icon ?? 0),
+              side: this.side(this.s.expand === 'closes' ? 'candidates-collapse' : 'candidates-expand')
             })
           }
           .width(`${this.s.row.button}px`)
@@ -422,6 +432,10 @@ export struct CandidateBar {
       .width('100%')
       .height('100%')
     }
+  }
+
+  private side(name: string, dp: number = BAR_ICON): number {
+    return barIconVp(this.s.look, name, this.s.row?.button ?? 0, dp);
   }
 
   private look(i: number): BarWordLook {

@@ -155,6 +155,25 @@ class ThemeScenesTest {
         assertEquals(Value.Percent(85.0), bar.styles.last().values["height"])
         for (wrong in listOf("40dp", "79%", "141%", "100% 90%")) assertTrue(problems(withStyle("<style select=\"bar\" height=\"$wrong\"/>")).isNotEmpty(), wrong)
         assertTrue(warnings(withStyle("<style select=\"candidate\" height=\"40dp\"/>")).single().contains("height= is not supported"))
+        // the toolbar's icons', all or a button's own, 80%–140% too; the same lit and pressed
+        fun told(select: String, props: String) = warnings(withStyle("<style select=\"$select\" $props/>"))
+        for (on in listOf("toolbar", "toolbar/emoji", "@landscape toolbar/key-sound-off", "toolbar, toolbar/voice")) {
+            assertEquals(emptyList(), told(on, "height=\"140%\""), on)
+            for (wrong in listOf("28dp", "79%", "141%", "100% 90%")) {
+                // as 0.8.0 took it: imported, said to do nothing
+                assertTrue("80%–140%, ignored" in told(on, "height=\"$wrong\"").single(), "$on $wrong")
+            }
+        }
+        for (state in listOf("selected", "pressed")) for (on in listOf("toolbar", "toolbar/emoji")) {
+            assertTrue("height= on $on:$state does nothing" in told("$on:$state", "height=\"120%\"").single())
+        }
+        assertTrue("fill= on toolbar/emoji does nothing: it reads height" in told("toolbar/emoji", "fill=\"#123456\"").single())
+        assertTrue("toolbar/emojis is no button of the toolbar" in told("toolbar/emojis", "height=\"120%\"").single())
+        assertTrue("toolbar/shift is no button of the toolbar" in told("toolbar/shift", "height=\"120%\"").single())
+        for (on in listOf("@im=pinyin toolbar", "@im=pinyin toolbar/emoji", "@field=password toolbar/emoji")) {
+            assertTrue("$on never matches" in told(on, "height=\"120%\"").single(), on)
+        }
+        assertTrue("@floating toolbar/emoji never matches" in told("@floating toolbar/emoji", "height=\"120%\"").single())
         // with today's properties, the keyboard's fill still works
         val both = ThemeReader.theme(withStyle("<style select=\"keyboard\" fill=\"#123456\" height=\"40%\"/>")).getOr { error("$it") }
         assertEquals(setOf("fill", "height"), both.styles.last().values.keys)

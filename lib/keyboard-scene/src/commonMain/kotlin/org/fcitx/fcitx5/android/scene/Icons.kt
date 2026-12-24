@@ -165,5 +165,15 @@ object Icons {
 
     private const val UNITS = 24.0
 
+    /** The names `toolbar/<name>` sizes: the buttons on the bar and on the title row in its place. */
+    val BAR: Set<String> = setOf(
+        "toolbar-expand", "toolbar-collapse", "undo", "redo", "cursor-move", "clipboard", "emoji", "voice", "hide-keyboard", "trad-simp",
+        "trad-simp-off", "full-width", "full-width-off", "punctuation", "punctuation-off", "prediction", "prediction-off", "floating",
+        "one-handed", "habits-off", "clear-recent", "theme", "input-method-settings", "choose-keyboard", "quick-input", "handwriting",
+        "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",
+        "vibration-off", "language", "keyboard-settings", "more", "candidates-expand", "candidates-collapse", "predictions-close",
+        "app-settings", "clipboard-search", "lock", "lock-open",
+    )
+
     val ALL: Set<String> = (RETURN + KEYS + SHORT_TEXT + COMMANDS + TOOLBAR + PANEL).toSet()
 }

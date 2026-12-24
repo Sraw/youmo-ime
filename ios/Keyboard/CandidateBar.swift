@@ -173,7 +173,12 @@ final class CandidateBar: UIView {
     var levelMoved: (() -> Void)?
     /// [level]'s height as the keyboard is placed, known before the bar is laid out; 0 until then.
     var rowHeight: CGFloat = 0 {
-        didSet { if rowHeight != oldValue { rowChanged?() } }
+        didSet {
+            guard rowHeight != oldValue else { return }
+            rowChanged?()
+            fitIcons()
+            iconsChanged()
+        }
     }
     var rowChanged: (() -> Void)?
     /// A line's height in the middle of what the bar shows: the candidates' line, or moved up with what fills the code row.
@@ -208,8 +213,39 @@ final class CandidateBar: UIView {
     var wordsFrame: CGRect { line.convert(line.bounds, to: self) }
     /// The width of the bar's end button (⌄): the toolbar's last button's, whose place it takes while there are words.
     var endSlot: CGFloat = 44 {
-        didSet { if endSlot != oldValue { endWidth.constant = endSlot } }
+        didSet {
+            guard endSlot != oldValue else { return }
+            endWidth.constant = endSlot
+            fitIcons()
+        }
     }
+    /// How large the theme has the bar's icons, the toolbar's too.
+    var iconSizes = BarIconSizes(all: 100, own: [:], icon: nil, onIcon: nil) {
+        didSet {
+            guard iconSizes != oldValue else { return }
+            fitIcons()
+            tintIcons()
+            iconsChanged()
+        }
+    }
+    /// The toolbar's to lay out anew.
+    var iconsChanged: () -> Void = {}
+    /// The side of [name]'s icon ("" for one of no name) in a slot [cell] wide, [side] at 100%, [row] its height where not the
+    /// candidates' line.
+    func iconSide(_ name: String, cell: CGFloat, side: CGFloat = PanelIcon.side, row: CGFloat? = nil) -> CGFloat {
+        CGFloat(barIconSide(side: Double(side), percent: iconSizes.own[name] ?? iconSizes.all, cell: Double(cell),
+                            row: Double(row ?? rowHeight)))
+    }
+    private func tintIcons() {
+        for b in [dropKey, expandKey] { b.tintColor = iconSizes.icon.map { UIColor(argb: $0) } ?? color("candidateText") ?? tintColor }
+    }
+
+    private func fitIcons() {
+        dropKey.setImage(PanelIcon.named("predictions-close", side: iconSide("predictions-close", cell: Self.sideKey)), for: .normal)
+        auxChip.font = .systemFont(ofSize: iconSide("", cell: Self.sideKey, side: 15))
+        showExpandKey()
+    }
+    private static let sideKey: CGFloat = 36
     private lazy var endWidth = expandKey.widthAnchor.constraint(equalToConstant: endSlot)
     /// The room changed while there are words, when the toolbar is not laid out: [endSlot] for the buttons' new room.
     var endSlotIn: ((CGFloat) -> CGFloat)?
@@ -271,7 +307,7 @@ final class CandidateBar: UIView {
         dropKey.accessibilityIdentifier = "drop-predictions"
         dropKey.accessibilityLabel = "收起联想"
         dropKey.setImage(PanelIcon.named("predictions-close"), for: .normal)
-        dropKey.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        dropKey.widthAnchor.constraint(equalToConstant: Self.sideKey).isActive = true
         dropKey.addAction(UIAction { [weak self] _ in self?.dropPredictions?() }, for: .touchUpInside)
         auxKey.accessibilityIdentifier = "aux-code"
         // a function key's block, as 分词 and ⌫ (Android's ToolButton chip): a bare 形 at the words' end read as a word
@@ -284,7 +320,7 @@ final class CandidateBar: UIView {
         auxChip.translatesAutoresizingMaskIntoConstraints = false
         auxKey.addSubview(auxChip)
         NSLayoutConstraint.activate([
-            auxKey.widthAnchor.constraint(equalToConstant: 36),
+            auxKey.widthAnchor.constraint(equalToConstant: Self.sideKey),
             auxChip.centerXAnchor.constraint(equalTo: auxKey.centerXAnchor),
             auxChip.centerYAnchor.constraint(equalTo: auxKey.centerYAnchor),
             auxChip.widthAnchor.constraint(equalToConstant: 30),
@@ -377,7 +413,7 @@ final class CandidateBar: UIView {
         syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
-        for b in [dropKey, expandKey] { b.tintColor = color("candidateText") ?? tintColor }
+        tintIcons()
         // an offer stays up while day turns to night
         if notice != nil { showNotice() }
         show(shown)
@@ -717,7 +753,9 @@ final class CandidateBar: UIView {
     }
 
     private func showExpandKey() {
-        expandKey.setImage(PanelIcon.named(expanded ? "candidates-collapse" : "candidates-expand"), for: .normal)
+        let icon = expanded ? "candidates-collapse" : "candidates-expand"
+        let side = iconSide(icon, cell: endSlot)
+        expandKey.setImage(PanelIcon.named(icon, side: side), for: .normal)
         expandKey.accessibilityLabel = expanded ? "隐藏候选词列表" : "展开候选词列表"
     }
 
