@@ -1452,7 +1452,8 @@ of the window (`internal.keyboardButtonX/Y`), with a cursor only as an offset fo
 touch window follows the lone button once the cursor rests (150 ms), not at every report. The touch
 keyboard brought back mid-field is started for that field (`InputView.startInput` from the
 `InputDeviceManager` callback). With the touch keyboard up the window is GONE and takes no events
-(`handleEvents` false); the service's news of the code moving into the field or out of it, or of a commit
+(`handleEvents` false). The host sends the bar's list or the window's page, never both (`setCandidatePagingMode`), and outlives
+the service while a page of the app is open (`HostDaemon`), so a new service and a restarted host are told which; the service's news of the code moving into the field or out of it, or of a commit
 kept (`codePlaceChanged`), redraws it only while it takes them: redrawn, it was shown, its lone button and
 touch window over the app (at the top left where it had never been placed, a chat's back button under it;
 LC-37). The

@@ -176,9 +176,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
     private val inputDeviceMgr: InputDeviceManager = InputDeviceManager { isVirtualKeyboard ->
-        postFcitxJob {
-            setCandidatePagingMode(if (isVirtualKeyboard) 0 else 1)
-        }
+        tellWhichCandidates(isVirtualKeyboard)
         // the same field keeps its floating cursor and drag
         if (!isVirtualKeyboard && cursorField !== startedWith) forgetCursor()
         val pet = isVirtualKeyboard && inputView?.abovePet?.followsCursor == true
@@ -199,6 +197,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             // to the user the keys went as if hidden, without onFinishInputView
             inputView?.keyboardHidden()
         }
+    }
+
+    /** The bar's list or the floating window's page: the host sends one, and a service or host made anew does not know the other's. */
+    private fun tellWhichCandidates(isVirtualKeyboard: Boolean) {
+        postFcitxJob { setCandidatePagingMode(if (isVirtualKeyboard) 0 else 1) }
     }
 
     /** Where 🌐 and the other ways to the next input method go; a password field has its own. */
@@ -564,6 +567,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      * without the focus the space reads （不可用） till another app. Queued until the new fcitx is ready.
      */
     private fun refocus() {
+        tellWhichCandidates(inputDeviceMgr.isVirtualKeyboard)
         val binding = currentInputBinding ?: return
         val uid = binding.uid
         val pkgName = pkgNameCache.forUid(uid)
@@ -689,6 +693,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         lifecycleScope.launch {
             jobs.consumeEach { it.join() }
         }
+        tellWhichCandidates(inputDeviceMgr.isVirtualKeyboard)
         lifecycleScope.launch {
             fcitx.runImmediately { eventFlow }.collect {
                 handleFcitxEvent(it)
