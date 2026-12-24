@@ -286,6 +286,50 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(whole.marked, "n")
     }
 
+    func testAnEmptyFieldIsToldAsOneAndOfASelectionWhatIsBeforeIt() {
+        _ = type("ni ")
+        XCTAssertEqual(engine.before, [""])
+        XCTAssertEqual(field.read, [], "nothing to ask for")
+        field.text = "今天天气"
+        field.selected = NSRange(location: 2, length: 2)
+        _ = type("n")
+        XCTAssertEqual(engine.before.last, "今天")
+        let nowhere = FakeField()
+        nowhere.name = "nowhere"
+        nowhere.selected = NSRange(location: NSNotFound, length: 0)
+        _ = type("n", in: nowhere)
+        XCTAssertEqual(engine.before.last, .some(nil))
+        XCTAssertEqual(nowhere.read, [])
+    }
+
+    func testAnEmojiCutInTwoIsLeftOut() {
+        // 65 units, so the range begins inside the emoji
+        field.text = "😀" + String(repeating: "好", count: 63)
+        _ = type("n")
+        XCTAssertEqual(engine.before, [String(repeating: "好", count: 63)])
+    }
+
+    func testAProgramThatTellsItsTextSlowlyHoldsNoKeyAndIsNotAskedAgainForAWhile() {
+        field.text = "今天"
+        field.late = 1
+        let start = Date()
+        XCTAssertEqual(type("ni "), [true, true, true])
+        XCTAssertLessThan(Date().timeIntervalSince(start), 0.5)
+        XCTAssertEqual(engine.before, [nil])
+        XCTAssertEqual(type("ni "), [true, true, true])
+        XCTAssertEqual(field.read.count, 1)
+        let other = FakeField()
+        other.program = "com.apple.Notes"
+        other.text = "明天"
+        _ = type("n ", in: other)
+        XCTAssertEqual(engine.before.last, "明天", "another program is")
+        field.late = 0
+        around.pass(60_000)
+        _ = type("n")
+        XCTAssertEqual(engine.before.last, "今天你好你好")
+        XCTAssertFalse(engine.before.dropLast().contains("今天"), "what came late")
+    }
+
     func testAWordSaidForAMomentGoesByItself() {
         engine.tips = true
         press(56, "", .shift, type: .flagsChanged)

@@ -1018,9 +1018,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M07 [P0] macOS：终端里照常打，不学，标点半角
 - **前提**：终端、iTerm2；再开着终端的「安全键盘输入」来一遍。
-- **操作**：打 yishi 选几遍，打 ni 逗号。
-- **预期**：能打中文，标点是「,」；学习文件一个字节没变。
-- **自测**：`terminal`；标点是 youmo-desk 的 `tests::a_terminals_marks_are_half_width_and_another_programs_are_not`。
+- **操作**：打 yishi 选几遍，打 ni 逗号；按 Ctrl+. 再打逗号，到备忘录打逗号，按 Ctrl+. 再打，回终端打；结束输入法，两边再各打一个逗号。
+- **预期**：能打中文，标点先是「,」；学习文件一个字节没变。终端按过以后，两个终端都是「，」，备忘录照旧；备忘录按过以后是「,」，终端不变；重开以后还是这样。
+- **自测**：`terminal`、`marks`。
 
 ### HK-M08 [P0] macOS：选过的字往前挪，重开输入法也在
 - **前提**：备忘录。
@@ -1065,10 +1065,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`brackets`。
 
 ### HK-M15 [P1] macOS：光标前的字帮着排候选
-- **前提**：备忘录。
-- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；在密码框、终端里再打。
-- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次，密码框和终端里一次也不读。
-- **自测**：`before`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`。
+- **前提**：备忘录；一个取前文很慢的程序（长文档的 iTerm2、Word）。
+- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；选中几个字再打；在密码框、终端里再打；在慢的程序里打一句。
+- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次，密码框和终端里一次也不读；选中时按选区前面的字排。慢的程序里键不卡，只是不按前文排。前文里的字不进学习文件。
+- **自测**：`before`、`slow`、`unread`、`password`、`terminal`；外壳的 `testAnEmptyFieldIsToldAsOneAndOfASelectionWhatIsBeforeIt`、`testAProgramThatTellsItsTextSlowlyHoldsNoKeyAndIsNotAskedAgainForAWhile`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`。
 
 ### HK-M16 [P0] macOS：引擎开不起来：说为什么，字母照常打，菜单里能重试
 - **前提**：数据文件夹换成别的用户的；data.lock 换成一个文件夹；另一个引擎占着；各来一次。

@@ -26,13 +26,18 @@ class FakeField: NSObject, IMKTextInput {
         said.append("mark \(string(s))|\(selectionRange.location)")
         marked = string(s)
     }
-    func selectedRange() -> NSRange { NSRange(location: text.utf16.count, length: 0) }
+    /// Where the cursor or a selection is; its end otherwise.
+    var selected: NSRange?
+    func selectedRange() -> NSRange { selected ?? NSRange(location: text.utf16.count, length: 0) }
     func markedRange() -> NSRange { NSRange(location: text.utf16.count, length: marked.utf16.count) }
     /// The program tells its text, all of it whatever is asked for where `tells` is more than the range.
     var tells = true, tellsAll = false
     var read: [NSRange] = []
+    /// How long it takes to tell it, in seconds.
+    var late = 0.0
     func attributedSubstring(from range: NSRange) -> NSAttributedString! {
         read.append(range)
+        Thread.sleep(forTimeInterval: late)
         guard tells else { return nil }
         return NSAttributedString(string: tellsAll ? text : (text as NSString).substring(with: range))
     }

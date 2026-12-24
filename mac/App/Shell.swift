@@ -272,15 +272,46 @@ class Around {
 
     func quit() { exit(0) }
 
-    /// At most 64 UTF-16 units before the cursor, asked for at the first letter of a word alone. nil: the program tells none.
+    // since when, and by whom, a key was kept waiting for the text
+    private var slow: [String: Int64] = [:]
+    private static let waitMs = 30, againMs: Int64 = 60_000
+
+    private final class Told: @unchecked Sendable {
+        var text: String?
+    }
+
+    /// The text before the cursor, asked for at the first letter of a word alone. nil: the program tells none, or not while
+    /// the key may wait; one like that is not asked again for a minute. What comes late is dropped, as it is of another word.
     func before(_ client: Client) -> String? {
+        let program = client.bundleIdentifier() ?? ""
+        if let since = slow[program], now() - since < Self.againMs { return nil }
+        let told = Told(), done = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInteractive).async {
+            let text = Self.read(client)
+            told.text = text
+            done.signal()
+        }
+        guard done.wait(timeout: .now() + .milliseconds(Self.waitMs)) == .success else {
+            slow[program] = now()
+            return nil
+        }
+        slow[program] = nil
+        return told.text
+    }
+
+    // no more than 64 UTF-16 units before the cursor or the selection
+    private static func read(_ client: Client) -> String? {
         let at = client.selectedRange()
         guard at.location != NSNotFound, at.location >= 0 else { return nil }
         let range = NSRange(location: max(0, at.location - 64), length: min(64, at.location))
         guard range.length > 0 else { return "" }
-        let text = client.attributedSubstring(from: range)?.string
-        // some give their whole text whatever is asked for
-        return text.flatMap { $0.utf16.count <= range.length ? $0 : nil }
+        guard let text = client.attributedSubstring(from: range)?.string as NSString? else { return nil }
+        // begun inside an emoji, it may have half of it, or all and be one longer
+        let half = text.length > 0 && UTF16.isTrailSurrogate(text.character(at: 0))
+        let whole = text.length == range.length + 1 && UTF16.isLeadSurrogate(text.character(at: 0))
+        // some give all they have whatever is asked for
+        guard text.length <= range.length || whole else { return nil }
+        return half ? text.substring(from: 1) : text as String
     }
 
     func kind(_ client: Client) -> MacField { macField(bundle: client.bundleIdentifier(), holder: holder()) }

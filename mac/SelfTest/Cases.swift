@@ -35,11 +35,13 @@ private func teachesNothing(_ name: String, _ into: @escaping (Child) -> Void, t
         let before = c.learned()
         check(!before.isEmpty, "something is kept")
         into(c)
+        c.field.read = []
         let put = c.put("yishi3")
         check(types == (put != "yishi3"), "typed \(put)")
         // with no candidates the same keys
         if types { _ = teach(c) } else { for _ in 0 ..< 6 { c.hands.type("yishi1") }; c.wait(4) }
         let after = c.learned()
+        check(c.field.read.isEmpty, "the text before the cursor not read")
         check(after == before, "nothing learned: \(before.filter { after[$0.key] != $0.value }.keys.sorted())")
     }
 }
@@ -245,16 +247,8 @@ let cases: [Case] = [
         check(c.learned() != was, "kept")
         equal(c.put("yishi "), word, "it is first")
         c.wait(4)
-        // a copy, as this engine has the folder
-        let again = c.copied()
-        defer { try? FileManager.default.removeItem(at: again) }
-        let other = Process(), out = Pipe()
-        other.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
-        other.arguments = ["--child", "first", again.path, arguments[3]]
-        other.standardOutput = out
-        try! other.run()
-        let lines = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        check(lines.contains("first \(word)\n"), "after a new start: \(lines.split(separator: "\n"))")
+        let lines = c.again("first")
+        check(lines.contains("first \(word)"), "after a new start: \(lines)")
     },
     Case(name: "first", ends: { _, _, _ in true }) { c in
         c.up()
@@ -350,6 +344,70 @@ let cases: [Case] = [
         let far = String(repeating: "钱", count: 100)
         equal(after(far, "qiu"), after(String(far.suffix(64)), "qiu"), "a long text as its end")
         equal(c.field.read.map(\.length).max(), 64, "no more than 64")
+    },
+    // a program slow to tell its text
+    Case(name: "slow") { c in
+        c.up()
+        c.field.text = "他在银行取"
+        c.field.late = 1
+        c.hands.took = []
+        equal(c.put("qian qian "), "前前", "as with no text before it")
+        check(c.hands.took.allSatisfy { $0 < 100 }, "no key held: \(c.hands.took.map { Int($0) }) ms")
+        equal(c.field.read.count, 1, "asked once")
+    },
+    // words the model knows, as others are never a word before, read before the cursor and never typed
+    Case(name: "unread") { c in
+        c.field.program = "com.apple.Notes"
+        let words = ["engine-pinyin": ["琥珀", "专"], "engine-wubi": ["琥珀", "专"], "keyboard-us": ["Wilhelmina"]]
+        for (method, codes) in [("engine-pinyin", ["nihao ", "yishi1", "de "]), ("engine-wubi", ["ggll", "wqvb "]), ("keyboard-us", ["hello ", "world "])] {
+            let english = method == "keyboard-us"
+            c.settings(#"{"input_methods": ["\#(method)", "\#(english ? "engine-pinyin" : "keyboard-us")"], "EnglishSuggest": true}"#)
+            // English composes nothing by which to see that it is there
+            if english { equal(c.put("a "), "a ", "English") } else { c.up() }
+            for word in words[method]! {
+                for text in [word, english ? "my name is \(word) " : "他说" + word] {
+                    for code in codes {
+                        c.field.name += "+"
+                        c.field.text = text
+                        // and one after another
+                        _ = c.put(code)
+                        _ = c.put(code)
+                    }
+                }
+            }
+        }
+        check(c.field.read.count > 20, "read \(c.field.read.count) times")
+        c.wait(4)
+        let kept = c.kept()
+        for (word, there) in [("你好", true), ("hello", true), ("琥珀", false), ("专", false), ("Wilhelmina", false)] {
+            let found = kept.filter { $0.1.range(of: Data(word.utf8)) != nil }.map(\.0)
+            check(found.isEmpty != there, "\(word), \(there ? "typed" : "read"), is in \(found)")
+        }
+    },
+    Case(name: "marks") { c in
+        c.up()
+        func at(_ program: String, _ does: () -> Void = {}) -> String {
+            c.field.program = program
+            does()
+            return c.put(",")
+        }
+        let (terminal, iterm, notes) = ("com.apple.Terminal", "com.googlecode.iterm2", "com.apple.Notes")
+        func turn() { c.hands.tap(47, .control) }
+        equal([at(terminal), at(iterm), at(notes)], [",", ",", "，"], "as they come")
+        _ = at(terminal, turn)
+        equal([at(terminal), at(iterm), at(notes)], ["，", "，", "，"], "Ctrl+. in a terminal")
+        _ = at(notes, turn)
+        equal([at(terminal), at(iterm), at(notes)], ["，", "，", ","], "and in another program")
+        c.wait(4)
+        let lines = c.again("marks-again")
+        check(lines.contains("marks ，,"), "after a new start: \(lines)")
+    },
+    Case(name: "marks-again", ends: { _, _, _ in true }) { c in
+        c.field.program = "com.apple.Notes"
+        c.up()
+        let notes = c.put(",")
+        c.field.program = "com.apple.Terminal"
+        say("marks \(c.put(","))\(notes)")
     },
     Case(name: "latency") { c in
         c.up()

@@ -823,7 +823,8 @@ per line.
   window is `board`'s, measured by the shell (`MacMeasure`). A click begins another word, and is told as a key of no name,
   as is a letter the engine does not get, so that a Shift held with it is no tap. `border`: no panic reaches Swift, where
   its message, which may quote what is typed, would go into the crash report; the letters go in as for an engine lost. At the first letter of a word the text before the cursor is
-  asked for and told (`Request::Before`, 64 UTF-16 units), in no password field, terminal or unknown program. `faults`,
+  asked for and told (`Request::Before`), in no password field, terminal or unknown program; the key waits 30 ms for it at
+  most, and a program that takes longer is not asked again for a minute. `faults`,
   behind a feature, is what the self-test breaks. The rest is values in and values out. `keys`: an event as fcitx's keysym and states, with
   Windows' virtual key beside it, by which every computer keeps its shortcuts: a letter or mark by what the layout has on
   the key, a digit by the key's place; a Shift is down or up by its own device bit. `field`: a password by the program and

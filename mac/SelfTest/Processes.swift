@@ -66,6 +66,28 @@ final class Child {
         return to
     }
 
+    /// What the case says in a process started anew on what this one has kept.
+    func again(_ name: String) -> [String] {
+        // a copy, as this engine has the folder
+        let data = copied()
+        defer { try? FileManager.default.removeItem(at: data) }
+        let other = Process(), out = Pipe()
+        other.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+        other.arguments = ["--child", name, data.path, arguments[3]]
+        other.standardOutput = out
+        try! other.run()
+        let said = String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        return said.split(separator: "\n").map(String.init)
+    }
+
+    /// Every file but the packs, by its place.
+    func kept() -> [(String, Data)] {
+        let all = FileManager.default.enumerator(atPath: data.path)!.allObjects as! [String]
+        return all.filter { !$0.hasPrefix("packs") }.compactMap { name in
+            (try? Data(contentsOf: data.appendingPathComponent(name))).map { (name, $0) }
+        }
+    }
+
     func put(_ text: String) -> String { put { hands.type(text) } }
 
     /// The candidates on show, the first one's text first.
