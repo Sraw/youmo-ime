@@ -2904,6 +2904,13 @@ class ParityTest(unittest.TestCase):
         self.assertIn("| 安卓 | 2（P0 1） | 1（P0 1） | 1（P0 0） | 0（P0 0） | 0（P0 0） |", lines)
         self.assertIn("| 鸿蒙 | 2（P0 1） | 0（P0 0） | 2（P0 1） | 0（P0 0） | 0（P0 0） |", lines)
 
+    def test_the_cases_nothing_asserts_only_get_fewer(self):
+        par, _ = self.parity([self.case("KB-44", "jvm:X"), self.case("KB-45", "jvm:X")], android=["KB-44", "KB-45"], ios=["KB-44"])
+        self.assertEqual(uat.unshown_problems(par, {"android": 0, "harmony": 2, "ios": 1}), [])
+        fewer, more = uat.unshown_problems(par, {"android": 0, "harmony": 1, "ios": 3})
+        self.assertIn("harmony: 2 cases have the feature and no test", more)
+        self.assertIn("ios: 1 cases go unasserted now", fewer)
+
     def absent(self, text):
         with tempfile.NamedTemporaryFile("w", suffix=".tsv", encoding="utf-8") as f:
             f.write(text)

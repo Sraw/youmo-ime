@@ -175,6 +175,16 @@ class HarnessCase: XCTestCase {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cand-' AND label == %@", text)).firstMatch
     }
 
+    /// What a page offers, the keyboard draws: each of [offered] picked, and the board then drawn (`Keys18 Pinyin18`). For
+    /// every setting that picks a keyboard or a layout, beside youmo-platforms' test, which sees no screen.
+    func drawn(_ offered: [String], pick: (String) -> Void) -> [String] {
+        offered.map { value in
+            pick(value)
+            h.settle()
+            return "\(value) \(h.controller.keys.shownBoard)"
+        }
+    }
+
     var field: HElement { app.field }
 
     func fieldText() -> String { h.proxy.value }

@@ -7,8 +7,10 @@ import { preferences } from '@kit.ArkData';
 import { UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
+import { drawnOf } from './Offered';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
 import { afterCase, harnessCase, present } from './Strict';
+import { keyboardsOf } from '../../../main/ets/common/KeyboardChoices';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
 import { AUX_CODE, AUX_MODE, ENABLED_METHODS, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
@@ -241,6 +243,14 @@ export default function boardsHarnessTest() {
       expect(taken).assertEqual('pa::false');
       expect(back).assertEqual('hua');
       expect(column).assertEqual('true:0');
+    }));
+    // contract: a keyboard the page offers and the keys do not draw is a choice that changes nothing
+    it('everyKeyboardOfferedForPinyinIsDrawn', 0, async () => harnessCase('BoardsHarness/everyKeyboardOfferedForPinyinIsDrawn', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const offered = keyboardsOf(Typing.settingsNow(), 'pinyin', []).map((k: string[]) => k[0]);
+      const drawn = await drawnOf(h, PINYIN_KEYBOARD, offered);
+      h.close();
+      expect(drawn.join('; ')).assertEqual('Full Text; Keys18 Pinyin18; Keys14 Pinyin14; NineKeys PinyinNine; ZhuyinNine ZhuyinNine; ZhuyinFull ZhuyinFull');
     }));
     // @Uat("KB-132", "KB-133", "KB-137")
     it('sideFollowsTheKeyboardsBackspace', 0, async () => harnessCase('BoardsHarness/sideFollowsTheKeyboardsBackspace', async () => {
