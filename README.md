@@ -10,6 +10,7 @@
 <a href="https://github.com/Sraw/youmo-ime/actions/workflows/unit_test.yml"><img src="https://github.com/Sraw/youmo-ime/actions/workflows/unit_test.yml/badge.svg?branch=main" alt="Unit Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-LGPL--2.1--or--later-blue" alt="LGPL-2.1-or-later"></a>
 <img src="https://img.shields.io/badge/Android-10%2B%20arm64-3DDC84?logo=android&logoColor=white" alt="Android 10+ arm64">
+<a href="https://appgallery.huawei.com/app/detail?id=io.github.sraw.youmo"><img src="https://img.shields.io/badge/HarmonyOS-%E5%8D%8E%E4%B8%BA%E5%BA%94%E7%94%A8%E5%B8%82%E5%9C%BA-CF0A2C?logo=huawei&logoColor=white" alt="鸿蒙版：华为应用市场 / HarmonyOS version on AppGallery"></a>
 <a href="https://t.me/+ntPcjrpS1441NWEx"><img src="https://img.shields.io/badge/Telegram-%E4%BA%A4%E6%B5%81%E7%BE%A4-26A5E4?logo=telegram&logoColor=white" alt="Telegram 交流群"></a>
 <a href="https://qm.qq.com/q/4ZGwvCI8OA"><img src="https://img.shields.io/badge/QQ%E4%BA%A4%E6%B5%81%E7%BE%A4-1072603549-12B7F5?logo=qq&logoColor=white" alt="QQ 交流群 1072603549"></a></p>
 
@@ -81,7 +82,6 @@
 
 - **电脑版**：Windows、macOS、Linux 的桌面输入法，和手机用同一个输入引擎，先做 Windows。
 - **上架**：iPhone 版上 App Store。
-- **改进语音识别**：用真实的口音录音继续改进带口音的普通话，再支持粤语等方言。
 
 ### 许可与数据
 
@@ -168,7 +168,6 @@ Needs an arm64 phone on Android 10 or later. The APK is about 35.1 MB; the model
 
 - **Desktop**: an input method for Windows, macOS and Linux on the phones' engine, Windows first.
 - **Store**: the iPhone version on the App Store.
-- **Better voice recognition**: Mandarin with a regional accent further, from real accented speech, then dialects such as Cantonese.
 
 ### Licences and data
 
