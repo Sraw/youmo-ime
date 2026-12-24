@@ -250,6 +250,10 @@ impl<'d> PinyinLookUp<'d> {
         self.pinyin.why(index)
     }
 
+    pub fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.pinyin.typed_reading(index)
+    }
+
     pub fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         self.pinyin.reading_of(index)
     }

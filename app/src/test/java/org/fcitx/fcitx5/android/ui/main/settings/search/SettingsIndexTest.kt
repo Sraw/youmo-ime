@@ -431,26 +431,29 @@ class SettingsIndexTest {
         assertTrue(found.map { it.entry.target }.toString(), found.any { it.entry.target.key == EngineSettings.MODEL_LEVEL })
     }
 
-    private fun strokeFilterFindsSix(ctx: Context, query: String) {
+    private fun strokeFilterFindsAll(ctx: Context, query: String, choiceFirst: Boolean = false) {
         val found = RustSettingsSearch(SettingsIndex.build(ctx)).find(query)
         assertEquals(
             found.map { it.entry.id }.toString(),
-            listOf(
-                "value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_MODE}", "pref:${AppPrefs.STROKE_LIFT}",
-                "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES, "pref:${AppPrefs.SWIPE_GUARD_TYPING}",
-            ),
+            listOf("pref:${EngineSettings.STROKE_MODE}", "value:${AppPrefs.KEY_DRAWING}=StrokeFilter")
+                .let { if (choiceFirst) it.reversed() else it } +
+                listOf("pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES, "pref:${AppPrefs.STROKE_LIFT}") +
+                listOfNotNull("pref:${AppPrefs.SWIPE_GUARD_TYPING}".takeIf { choiceFirst }),
             found.map { it.entry.id },
         )
-        assertEquals(listOf(null, null, null, query, query, null), found.map { it.alias?.lowercase() })
+        assertEquals(
+            listOf("value:${AppPrefs.KEY_DRAWING}=StrokeFilter", "pref:${EngineSettings.STROKE_SINGLES}", SettingsIndex.STROKES),
+            found.filter { it.alias?.lowercase() == query }.map { it.entry.id },
+        )
     }
 
     @Test
     @Uat("ST-156", "ST-159")
-    fun strokeFilterFindsSixInEachLanguage() {
+    fun strokeFilterIsFoundByItsFormerNameInEachLanguage() {
         assertRows(
-            "zh-CN: 笔画筛选" to { strokeFilterFindsSix(inLanguage("zh-CN"), "笔画筛选") },
-            "zh-TW: 筆畫篩選" to { strokeFilterFindsSix(inLanguage("zh-TW"), "筆畫篩選") },
-            "en: stroke filter" to { strokeFilterFindsSix(inLanguage("en"), "stroke filter") },
+            "zh-CN: 笔画筛选" to { strokeFilterFindsAll(inLanguage("zh-CN"), "笔画筛选") },
+            "zh-TW: 筆畫篩選" to { strokeFilterFindsAll(inLanguage("zh-TW"), "筆畫篩選") },
+            "en: stroke filter" to { strokeFilterFindsAll(inLanguage("en"), "stroke filter", choiceFirst = true) },
         )
     }
 

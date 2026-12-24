@@ -193,9 +193,10 @@ fn a_tap_is_pinyins_to_read() {
 }
 
 #[test]
-fn a_stroke_is_read_by_the_pinyins_alone_and_never_typed() {
+fn a_stroke_is_read_by_every_chinese_input_method_but_strokes_and_never_typed() {
     let stroke = stroke_key(b'n' as u16);
-    for (im_name, told) in [(im::PINYIN, true), (im::SHUANGPIN, true), (im::WUBI, false), (im::ENGLISH, false)] {
+    let ims = [(im::PINYIN, true), (im::SHUANGPIN, true), (im::WUBI, true), (im::STROKE, false), (im::ENGLISH, false)];
+    for (im_name, told) in ims {
         for fails in [false, true] {
             let (mut r, mut ic, mut h) = (KeyRouter::default(), context(PREEDIT_COMMIT), Host::default());
             h.engine.fails = fails;

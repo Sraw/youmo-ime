@@ -13,6 +13,7 @@ object SearchKeywords {
 
     internal val TABLE: List<Pair<List<String>, Int>> = listOf(
         listOf("value:key_drawing=StrokeFilter") to R.array.kw_stroke_filter,
+        listOf("pref:stroke_lift") to R.array.kw_stroke_lift,
         listOf("cmd:stroke") to R.array.kw_stroke_commands,
         listOf("pref:StrokeSingles") to R.array.kw_stroke_singles,
         listOf("pref:ShuangpinKeysShown") to R.array.kw_shuangpin_keys_shown,

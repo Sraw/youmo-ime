@@ -56,7 +56,7 @@
 
 ### PR-110 [P0] 密码框里换成中文后，语音、手写、滑行照样不能用
 - **前提**：B0-语音；**在键上划** 选滑行输入。
-- **操作**：点「密码」框，点地球键换成拼音；看工具栏（截图）；按住空格几秒，按着时看屏幕，再松手；从 m 不抬手依次划过 i、n、g、t、i、a，到 n 抬手（mingtian）；看候选栏和框里。再把 **在键上划** 选成笔画筛选，同样换成拼音，点 n i，从 v 键往左下划一撇。
+- **操作**：点「密码」框，点地球键换成拼音；看工具栏（截图）；按住空格几秒，按着时看屏幕，再松手；从 m 不抬手依次划过 i、n、g、t、i、a，到 n 抬手（mingtian）；看候选栏和框里。再把 **在键上划** 选成笔画/声调筛选，同样换成拼音，点 n i，从 v 键往左下划一撇。
 - **预期**：工具栏上没有能用的麦克风，手写按钮灰着；按着空格时不出现「准备中…」「加载中…」「正在听…」，也不要录音权限；划的时候没有轨迹，不出「明天」，框里不多字（首尾两个键在同一行：从一个键划到上面一行抬手，是这个键的上滑，会打出它的角标）；划一撇也没有轨迹、不筛选，候选还是 ni 的。
 - **JVM**：`VoiceKeyboardUatTest.aPasswordFieldHasNoVoice`（拼音状态下没有语音）；`HandwritingUatTest.aPasswordIsTypedOnAndHandwritingComesBackAfter`（HW-16，拼音和英文下手写都灰着）；`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（拼音下密码框里划不出笔画）；滑行的 `KeyboardFieldsUatTest.noGlideInAPasswordInChinese`（换成拼音后滑行不问引擎，普通框里问）。
 

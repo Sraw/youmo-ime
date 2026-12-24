@@ -143,6 +143,11 @@ pub trait Session {
         None
     }
 
+    /// [reading_of](Self::reading_of) as typed: also of a table's entry spelt in pinyin.
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        self.reading_of(index)
+    }
+
     fn looked_up(&mut self, _index: i32) -> Option<Text> {
         None
     }

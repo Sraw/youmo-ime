@@ -3,6 +3,11 @@
 <resources>
     <string-array name="kw_stroke_filter">
         <item>strokes</item>
+        <item>stroke filter</item>
+        <item>tone filter</item>
+    </string-array>
+    <string-array name="kw_stroke_lift">
+        <item>stroke filter sensitivity</item>
     </string-array>
     <string-array name="kw_stroke_commands">
         <item>stroke filter</item>

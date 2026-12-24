@@ -61,7 +61,7 @@ pub trait Port {
     fn strokes(&self) -> bool;
     fn stroked(&mut self, path: &[f32]);
 
-    /// In pixels, for a key `key_height` px tall (笔画筛选灵敏度, [crate::stroke_lift::StrokeLift::px]).
+    /// In pixels, for a key `key_height` px tall (筛选灵敏度, [crate::stroke_lift::StrokeLift::px]).
     fn stroke_lift(&self, key_height: f32) -> f32;
 
     /// With 只从没有下滑命令的键起笔 on, the key at a down has a swipe down of its own: no stroke starts on it.

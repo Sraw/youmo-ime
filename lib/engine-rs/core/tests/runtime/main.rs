@@ -35,6 +35,7 @@ mod pinyin;
 mod text;
 
 mod faults;
+mod filters;
 mod indexing;
 mod keyboards;
 mod keys;

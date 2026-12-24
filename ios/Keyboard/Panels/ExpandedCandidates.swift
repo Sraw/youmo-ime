@@ -11,7 +11,7 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var fetch: (_ from: Int, _ count: Int) -> [CandidateRead] = { _, _ in [] }
     private(set) var open = false
 
-    /// The page split (`expandedSplit`): a line drawn on its left part past 笔画筛选灵敏度's [lift] (its name) filters,
+    /// The page split (`expandedSplit`): a line drawn on its left part past 筛选灵敏度's [lift] (its name) filters,
     /// given to [drawn] as the bar's key of its filter (`stroke-p`, `tone-4`); [tones] the page's 筛选方式 as shown.
     struct Zones {
         let lift: String

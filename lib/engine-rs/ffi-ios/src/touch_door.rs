@@ -174,7 +174,7 @@ pub struct TouchLive {
     pub down: bool,
     pub space_moves: bool,
     pub glide: bool,
-    /// 笔画筛选灵敏度 as stored (High, Medium, Low); nil: no strokes in this field and input method, typed or not
+    /// 筛选灵敏度 as stored (High, Medium, Low); nil: no strokes in this field and input method, typed or not
     /// ([KeyTouches::typed] tells when).
     pub stroke_lift: Option<String>,
     /// 只从没有下滑命令的键起笔.

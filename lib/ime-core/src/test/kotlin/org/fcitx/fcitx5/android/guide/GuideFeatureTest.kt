@@ -41,14 +41,14 @@ class GuideFeatureTest {
     }
 
     @Test
-    fun strokeFilterIsPinyinsAndShuangpins() = assertRows(
+    fun strokeFilterIsEveryChineseInputMethodsButStrokes() = assertRows(
         "pinyin on any keyboard" to {
             assertTrue(STROKE_FILTER.availableTo(PINYIN, ImKeyboard.FULL, xiaohe))
             assertTrue(STROKE_FILTER.availableTo(PINYIN, ImKeyboard.NINE_KEYS, xiaohe))
         },
         "双拼" to { assertTrue(STROKE_FILTER.availableTo(SHUANGPIN, ImKeyboard.FULL, xiaohe)) },
-        "not a table, 笔画 nor English" to {
-            assertFalse(STROKE_FILTER.availableTo(WUBI, ImKeyboard.FULL, xiaohe))
+        "a table" to { assertTrue(STROKE_FILTER.availableTo(WUBI, ImKeyboard.FULL, xiaohe)) },
+        "neither 笔画 nor English" to {
             assertFalse(STROKE_FILTER.availableTo(STROKE, ImKeyboard.FULL, xiaohe))
             assertFalse(STROKE_FILTER.availableTo(ENGLISH, ImKeyboard.FULL, xiaohe))
         },

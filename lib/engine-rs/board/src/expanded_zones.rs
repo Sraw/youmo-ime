@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 展开候选's page split in two while pinyin or a table is typed and 笔画筛选 draws: its left a line drawn on the
+//! 展开候选's page split in two while Chinese is typed and 笔画筛选 draws: its left a line drawn on the
 //! candidates filters by 筛选方式 (strokes or tones; a line once it goes StrokeLift's distance, as on the keys) and a tap
 //! picks one, its right scrolls the list as the whole page did. A mask names the two the first time the page opens split.
 
@@ -25,10 +25,10 @@ pub fn zone(x: f32, width: f32) -> Zone {
     if x < width * DRAW_SHARE { Zone::Draw } else { Zone::Scroll }
 }
 
-/// Whether the page is split: something typed whose bar filters by strokes or tones, 笔画筛选 drawing on the keys (a
+/// Whether the page is split: something typed that a bar filters, 笔画筛选 drawing on the keys (a
 /// glide's user drags the page as before), and no screen reader, whose fingers explore.
 pub fn split(bar: FilterBar, typing: bool, strokes_drawn: bool, screen_reader: bool) -> bool {
-    matches!(bar, FilterBar::Strokes | FilterBar::Tones) && typing && strokes_drawn && !screen_reader
+    bar != FilterBar::None && typing && strokes_drawn && !screen_reader
 }
 
 /// A line drawn on the left as the bar's key of the same filter names it (`stroke-p`, `tone-4`): [kind] the page's

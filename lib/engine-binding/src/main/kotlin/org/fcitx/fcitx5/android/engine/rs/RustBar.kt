@@ -55,15 +55,14 @@ object RustBar {
     fun filterBarHeight(row: Int): Int = if (TouchLibrary.loaded) filterBarHeightOf(row) else row
 
     /**
-     * What that bar filters [im]'s candidates by: [FILTER_NONE] (no bar), [FILTER_STROKES], [FILTER_TONES] (and strokes),
-     * [FILTER_SINGLES] (lone characters alone); 全/单 and × in each.
+     * What that bar filters [im]'s candidates by: [FILTER_NONE] (no bar), [FILTER_KINDS] (strokes or tones, the
+     * key between them) or [FILTER_TONES] (tones alone); 全/单 and × in each.
      */
     fun filterBar(im: String): Int = if (TouchLibrary.loaded) filterBarOf(im) else FILTER_NONE
 
     const val FILTER_NONE = 0
-    const val FILTER_STROKES = 1
-    const val FILTER_TONES = 2
-    const val FILTER_SINGLES = 3
+    const val FILTER_KINDS = 2
+    const val FILTER_TONES = 3
 
     /**
      * The columns of [columns] each word takes into [spans], the first from column [at]; [ems] the [n] words' widths, the

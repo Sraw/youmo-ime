@@ -90,6 +90,9 @@ enum Tier {
     Short,
 }
 
+/// The tones a character is read with, a bit each by [`ToneMark`]'s number; 0 for none known.
+pub type CharTones<'s> = Box<dyn Fn(i32) -> u8 + 's>;
+
 /// 笔画筛选, `StrokeFilter` of `engine/stroke/StrokeFilter.kt`: each stroke drawn keeps the candidates whose
 /// first character starts so (its order in [strokes], the one `stroke.data` has, as 笔画 types it), in
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
@@ -109,6 +112,8 @@ pub struct StrokeFilter<'s, 'a> {
     listed: bool,
     tone_table: Option<&'s dyn ReadingTable>,
     tone_mode: StrokeMode,
+    // where no reading was typed: a character's tones, a bit each, 0 for one without a reading
+    char_tones: Option<CharTones<'s>>,
     drawn: Vec<u16>,
     tones: Vec<i32>,
     singles_only: bool,
@@ -151,6 +156,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             listed: false,
             tone_table: None,
             tone_mode: StrokeMode::PerChar,
+            char_tones: None,
             drawn: Vec::new(),
             tones: Vec::new(),
             singles_only: false,
@@ -191,6 +197,12 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     pub fn with_tones(mut self, table: Option<&'s dyn ReadingTable>, mode: StrokeMode) -> Self {
         self.tone_table = table;
         self.tone_mode = mode;
+        self
+    }
+
+    /// A candidate the source has no reading of goes by its characters' [tones].
+    pub fn with_char_tones(mut self, tones: CharTones<'s>) -> Self {
+        self.char_tones = Some(tones);
         self
     }
 
@@ -686,7 +698,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         if !self.aux_typed.is_empty() && !self.aux_fits(&chars) {
             return None;
         }
-        if !self.tones.is_empty() && !self.tones_fit(&chars, source.reading_of(at)?) {
+        if !self.tones.is_empty() && !self.toned(&chars, at, source) {
             return None;
         }
         Some(if chars.len() < self.per_char() { Tier::Short } else { Tier::Whole })
@@ -713,6 +725,34 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     fn starts_with(&self, c: i32, strokes: &[u16]) -> bool {
         self.strokes.is_some_and(|s| s.starts_with(c, strokes))
+    }
+
+    fn toned(&self, chars: &[i32], at: usize, source: &mut dyn CandidateSource) -> bool {
+        match (source.reading_of(at), &self.char_tones) {
+            (Some(words), _) => self.tones_fit(chars, words),
+            (None, Some(tones_of)) => self.char_tones_fit(chars, tones_of),
+            (None, None) => false,
+        }
+    }
+
+    // [tones_fit] by the tones each character may have; one without a reading fits none, as one without strokes
+    fn char_tones_fit(&self, chars: &[i32], tones_of: &CharTones<'s>) -> bool {
+        if !chars.iter().any(|&c| is_ideographic(c)) {
+            return false;
+        }
+        const ANY: u8 = 1 << ToneMark::NEUTRAL;
+        let has = |c: i32, tone: i32| tones_of(c) & (1 << tone) != 0;
+        let fits = |k: usize, tone: i32| {
+            chars.get(k).is_none_or(|&c| !is_ideographic(c) || tones_of(c) & (ANY | 1 << tone) != 0)
+        };
+        let from = |at: usize| self.tones.iter().enumerate().all(|(k, &tone)| fits(at + k, tone));
+        let met = |at: usize| {
+            chars.len() == 1 || self.tones.iter().zip(&chars[at..]).any(|(&tone, &c)| is_ideographic(c) && has(c, tone))
+        };
+        match self.way(self.tone_mode) {
+            StrokeMode::Any => (0..(chars.len() + 1).saturating_sub(self.tones.len())).any(|at| from(at) && met(at)),
+            _ => from(0),
+        }
     }
 
     // each tone a character's as read now; a lone character's any of its syllable's, a neutral or unknown one any, but

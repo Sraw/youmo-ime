@@ -49,7 +49,7 @@ pub struct TouchLive {
     pub right: Option<bool>,
     /// 按键绘制 is 滑行输入, whatever this keyboard reads: no left nor right swipe; none: not.
     pub glide_setting: Option<bool>,
-    /// 笔画筛选灵敏度 as stored (High, Medium, Low); none: no strokes in this field and input method, typed or not
+    /// 筛选灵敏度 as stored (High, Medium, Low); none: no strokes in this field and input method, typed or not
     /// ([KeyTouches::typed] tells when).
     pub stroke_lift: Option<String>,
     /// 筛选方式 is tones and the input method has them; none: strokes.

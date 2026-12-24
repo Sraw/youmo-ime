@@ -1148,17 +1148,17 @@
     <string name="im_auto_caps_summary">在句子开头自动打开 Shift（密码、网址、邮箱框除外）</string>
     <string name="key_drawing">在键上划</string>
     <string name="glide_typing">滑行输入</string>
-    <string name="stroke_filter">笔画筛选</string>
-    <string name="stroke_lift">笔画筛选灵敏度</string>
-    <string name="stroke_lift_summary">手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项</string>
+    <string name="stroke_filter">笔画/声调筛选</string>
+    <string name="stroke_lift">筛选灵敏度</string>
+    <string name="stroke_lift_summary">手指划多远才算一笔（笔画或声调）、不算点按这个键，按按下的那个键的高度算。高：短的一笔也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项</string>
     <string name="stroke_lift_high">高（0.32 个键高）</string>
     <string name="stroke_lift_medium">中（0.48 个键高）</string>
     <string name="stroke_lift_low">低（0.8 个键高）</string>
     <string name="stroke_plain_keys">只从没有下滑命令的键起笔</string>
-    <string name="stroke_plain_keys_summary">开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔</string>
-    <string name="stroke_plain_keys_note">这个键以后不能起笔画</string>
+    <string name="stroke_plain_keys_summary">开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画、声调，只用它的命令；从其他键起笔</string>
+    <string name="stroke_plain_keys_note">这个键以后不能起笔</string>
     <string name="stroke_singles">首页至少几个单字</string>
-    <string name="stroke_singles_summary">画笔画或打辅助码后，紧跟在第一个候选后面放几个单字</string>
+    <string name="stroke_singles_summary">画笔画、声调或打辅助码后，紧跟在第一个候选后面放几个单字</string>
     <string name="stroke_mode">笔画筛选方式</string>
     <string name="stroke_mode_summary">画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔</string>
     <string name="tone_mode">声调筛选方式</string>
@@ -1661,7 +1661,7 @@
     <string name="swipe_up">上滑</string>
     <string name="swipe_down">下滑</string>
     <string name="swipe_guard_typing">打字时不触发编辑类滑动</string>
-    <string name="swipe_guard_typing_summary">有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常</string>
+    <string name="swipe_guard_typing_summary">打着字时（编码还没上屏），字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常</string>
     <string name="swipe_up_position">上滑图标位置</string>
     <string name="swipe_down_position">下滑图标位置</string>
     <string name="swipe_left">左滑</string>
@@ -2268,8 +2268,8 @@
     <string name="intro_version_new">%1$s 新功能</string>
     <string name="version_intros">版本介绍</string>
     <string name="version_intros_summary">每个版本的新功能</string>
-    <string name="intro_stroke_filter_title">笔画筛选</string>
-    <string name="intro_stroke_filter_body">打着拼音时在键上划一笔，候选只剩这一笔起头的字。默认关：在 设置 → 通用输入 → 在键上划 里打开；也可以把键的上滑、下滑设成笔画。</string>
+    <string name="intro_stroke_filter_title">笔画/声调筛选</string>
+    <string name="intro_stroke_filter_body">打着字时在键上划一笔，候选只剩这一笔起头的字；换成声调，就按声调筛。拼音、五笔等都能用。默认关：在 设置 → 通用输入 → 在键上划 里打开；也可以把键的上滑、下滑设成笔画、声调。</string>
     <string name="intro_stroke_filter_alt">打了 shi 以后在键上划一横，候选只剩横起笔的字</string>
     <string name="intro_chaizi_title">拆字</string>
     <string name="intro_chaizi_body">不会读的字按它的几个部分打：先按 u，再打每部分的拼音，uniuniuniu 出「犇」。</string>
@@ -2322,6 +2322,6 @@
     <string name="expanded_zones_hint_again_summary">展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次</string>
     <string name="expanded_zones_hint_again_done">下次打开候选页时显示</string>
     <string name="intro_expanded_zones_title">展开候选分左右</string>
-    <string name="intro_expanded_zones_body">打字时展开候选（在键上划选了笔画筛选）：左边划一笔就按笔画或声调筛，右边拖着翻页，点选照旧。</string>
+    <string name="intro_expanded_zones_body">打字时展开候选（在键上划选了笔画/声调筛选）：左边划一笔就按笔画或声调筛，右边拖着翻页，点选照旧。</string>
     <string name="intro_expanded_zones_alt">打 hao 展开候选：左边划了一撇，七成宽处一条虚线，右边写着滑动翻页</string>
 </resources>

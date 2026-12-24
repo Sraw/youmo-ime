@@ -108,9 +108,10 @@ pub mod im {
         name == ENGLISH || name == PINYIN || name == SHUANGPIN || name == T9 || is_table(name)
     }
 
-    /// `filtersByStrokes`: must match the factory.
+    /// Whether a line drawn on [name]'s keys, a stroke or a tone, filters its candidates (笔画筛选), and a stroke does at
+    /// all: every Chinese one but 笔画, where a line drawn is taken for the stroke typed.
     pub fn filters_by_strokes(name: &str) -> bool {
-        name == PINYIN || name == SHUANGPIN || keyed(name)
+        filters_candidates(name) && name != STROKE
     }
 
     /// Whether [name]'s keys type 辅助码: pinyin's and 双拼's 26 keys, 14, 18 and nine keys, a key's letters each, and
@@ -122,8 +123,7 @@ pub mod im {
         grouped || [SHUANGPIN, PINYIN, PINYIN_KEYS, PINYIN_KEYS18, T9].contains(&name)
     }
 
-    /// Whether 展开候选's bar filters [name]'s candidates: every Chinese one, its tones only where
-    /// [filters_by_strokes] (it reads the pinyin typed).
+    /// Whether [name]'s candidates are filtered, by lone characters and tones at least: every Chinese one.
     pub fn filters_candidates(name: &str) -> bool {
         writes_on_keys(name)
     }

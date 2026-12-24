@@ -113,7 +113,7 @@ export const GRID: GridState = new GridState();
 
 /** The page split (the board crate's expanded_zones): a line drawn on its left part filters, its right part scrolls. */
 export interface GridZones {
-  // px: how far a finger goes on the left before it draws (笔画筛选灵敏度), and the whole page's width
+  // px: how far a finger goes on the left before it draws (筛选灵敏度), and the whole page's width
   line: number;
   wide: number;
   // the trail's colour, ARGB, as 筛选方式 is now

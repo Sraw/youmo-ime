@@ -434,8 +434,8 @@
 ### TBL-94 [P1] 码表和笔画输入法的展开候选底栏
 - **前提**：B0-五笔；再 B0-笔画。
 - **操作**：五笔打 w q v，点 ⌄ 看底栏；收起删光。切到笔画，点 丨 乛 一 丨，点 ⌄ 看底栏。
-- **预期**：五笔的底栏是 **全**、一 丨 丿 丶 乛、×，没有 **调/笔** 和声调；**全** 的字比候选的字小，五个笔画（乛 丶 也是）在键的上下正中。笔画的只有 **全** 和 ×（打的就是笔画，不再放笔画键），**全** 在最左、× 在最右，和五笔的在同一处；点 **全** 只列单字。
-- **JVM**：`FilterBarUatTest.aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`（键和左右两头的位置）；场景快照 `expanded-bottom-table`、`expanded-bottom-stroke`。
+- **预期**：五笔的底栏和拼音的一样：**全**、**笔**、一 丨 丿 丶 乛、×（0.8.1 起），点 **笔** 换成 **调** 和 ˉ ˊ ˇ ˋ；**全** 的字比候选的字小，五个笔画（乛 丶 也是）在键的上下正中。笔画的是 **全**、一个空位、ˉ ˊ ˇ ˋ、×（打的就是笔画，不放 **调/笔** 和笔画键），各键和五笔换成声调时在同一处；点 **全** 只列单字，点 ˊ 只留有二声读音的字。
+- **JVM**：`FilterBarUatTest.aTableHasStrokesAndTonesStrokeTonesAloneAndEnglishNoBar`（键和左右两头的位置）；场景快照 `expanded-bottom-tones`、`expanded-bottom-stroke`。
 - **设备**：`uat/tools/uat.py` 跑五笔那半；笔画的那半看 JVM。
 
 ### TBL-90 [P0] 笔画：丨乛一 分词 丨乛一 出「中国」，三个平台都跑
@@ -652,3 +652,23 @@
 - **操作**：打「晚上回家」每个字的头两笔，点「晚上」；点编码行里的「晚上」，看候选；长按第一个候选选 **屏蔽**、确认；光标移到编码行末尾，再点回这个词。再照 TBL-66 让「日王」成为你的词，打「日王」和后面一个字的笔画，点「日王」，点编码行里的「日王」，长按它选 **删除**、确认；同样移到末尾、再点回来；候选里还有「日王」的，再选它一次，点编码行里的「日王」。最后到 **屏蔽的词** 里恢复「晚上」。
 - **预期**：点回去时第一个是「晚上」（「日王」同样）；屏蔽后「晚上」当场从候选里消失，第一个是别的词；删除后「日王」当场不再排第一。移开再点回来，「晚上」仍不出现，「日王」仍不排第一；又选过一次的，点回来它又是第一个。
 - **JVM**：Rust `a_piece_gone_back_to_and_blocked_or_deleted_leads_its_list_no_more`、`a_text_blocked_leads_the_list_of_no_piece_that_has_it`（同一个词选了两次）、`a_character_blocked_or_forgotten_leads_still_where_other_strokes_picked_it`（单字只管屏蔽、删除时的那几笔，用别的笔画选的照旧）。
+
+### TBL-141 [P1] 码表里在键上画笔画、声调筛候选，不会自己上屏
+- **前提**：B0-五笔；**通用输入** 的 **在键上划** 选 **笔画/声调筛选**，筛选方式是笔画（默认）。
+- **操作**：打 w q，从 y 往左下划一个多键高（撇）；按 ⌫；两指在字母键上左滑换成声调，再从 g 往右上划（ˊ）；按空格。打 k，马上在 h 上往下划（换回笔画后再做一次）。仓颉、自然码、二笔、五笔拼音各打一个字母，划一撇。五笔把 **打满码只有一个字时直接上屏** 开着、关着各做一次：打 a a a a（有重码），点声调或画笔画到一个都不剩，按空格，再打 n，再按 ⌫。
+- **预期**：编码行多一个 `丿`，候选只剩第一个字撇起笔的，什么都没上屏；⌫ 撤回这一笔，候选回到原样，编码还在。声调的一划编码行多一个 `ˊ`，候选只剩有二声读音的字；空格上屏的是筛完的第一个。刚打一个字母马上划也是一笔，不打字母、不触发键的下滑。其他码表一样。一个都不剩时，空格和 n 都不上屏、也不打进编码，`aaaa` 和笔画、声调留着；⌫ 撤回最后一笔，候选回来，这时再打 n 才顶上第一个。
+- **JVM**：Rust `strokes_and_tones_filter_every_tables_candidates_and_backspace_takes_the_last_first`、`space_and_the_key_past_a_full_code_put_in_the_first_left`、`nothing_left_stays_typed_until_the_filter_is_taken_back`、`the_next_code_commits_nothing_the_strokes_turned_away`、`the_next_code_commits_nothing_the_tone_turned_away`、typist `a_stroke_and_a_tone_filter_what_every_method_composes_and_write_nothing`；`ToneFilterUatTest.aTableDrawsStrokesAndTones`。
+- **设备**：`uat/tools/uat.py` 跑五笔打 t 后画撇、换成声调画 ˊ、空格；其他码表看 JVM。
+- **iOS、鸿蒙**：`testATableFiltersByStrokeAndTone`、`aTableFiltersByStrokeAndTone`。
+
+### TBL-142 [P1] [共用] 码表按声调筛：字的常用读音哪个对上都留，打了拼音的照打的音
+- **前提**：B0-五笔。
+- **操作**：打 t a（「长」在里面），⌄ 展开，底栏换成 **调**，点 ˊ；⌫，点 ˇ；⌫，点 ˋ。换到五笔拼音，打 zhang，点 ˊ；⌫，点 ˇ。
+- **预期**：「长」点 ˊ（cháng）、ˇ（zhǎng）都留，点 ˋ 不留。五笔拼音里打 zhang 出的「长」点 ˊ 不留，点 ˇ 留。
+- **JVM**：Rust `a_character_goes_by_any_of_its_readings_a_neutral_one_by_every_tone_one_without_by_none`、`a_reading_typed_is_the_one_a_tone_is_of`、`each_way_reads_a_tables_words_by_character`。
+
+### TBL-143 [P2] [共用] 笔画：声调能筛，画的线和笔画命令不筛
+- **前提**：B0-笔画；**在键上划** 选 **笔画/声调筛选**。
+- **操作**：点 丿，⌄ 展开，底栏点 ˊ；⌫；把一个键的上滑设成 **三声**，滑它。
+- **预期**：底栏的声调筛候选，⌫ 先撤声调再删笔画；滑出的 ˇ 一样筛。键上照旧是笔画键自己的点按和滑动，不出轨迹。
+- **JVM**：Rust `strokes_typed_are_filtered_by_tones_alone`、`strokes_are_drawn_in_every_chinese_input_method_but_the_one_that_types_them`。

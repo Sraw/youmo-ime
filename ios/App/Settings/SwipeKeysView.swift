@@ -573,7 +573,7 @@ private struct KeyDialog: View {
             }
             // 只从没有下滑命令的键起笔: left and right count too, shown only while on
             else if id != "up", ["text", "command"].contains(w.wrappedValue.kind), Self.plainKeys() {
-                Text("这个键以后不能起笔画")
+                Text("这个键以后不能起笔")
             }
         }
         .changed(w.wrappedValue.kind) { kind in

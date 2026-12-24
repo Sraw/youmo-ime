@@ -403,7 +403,7 @@
 
 ### PY-183 [P1] 编码行上纠过的音节颜色淡一些
 - **前提**：B0；**纠正错拼和按偏的键** 开着（默认）。
-- **操作**：全拼点 n、i、h、s（点在 s 的左边上，靠着 a）、o，看编码行；选「你」，看剩下的；清空，打 `zhonguo`；清空，打开模糊音 l↔n，打 `la`；清空，关掉模糊音，在 **通用输入** 的 **在键上划** 里选 **笔画筛选**，再点 n、i、h、s（同样点偏）、o，在键上划一道横（一）。
+- **操作**：全拼点 n、i、h、s（点在 s 的左边上，靠着 a）、o，看编码行；选「你」，看剩下的；清空，打 `zhonguo`；清空，打开模糊音 l↔n，打 `la`；清空，关掉模糊音，在 **通用输入** 的 **在键上划** 里选 **笔画/声调筛选**，再点 n、i、h、s（同样点偏）、o，在键上划一道横（一）。
 - **预期**：`ni hao` 里的 hao 颜色比 ni 淡（主题里候选注释的颜色）；选了「你」后编码行 `你hao` 的 hao 仍是淡的；`zhonguo` 的 zhon 是淡的；模糊音读出的 `la`（那）不变淡；笔画筛选时划了「一」以后，编码行的 hao 仍是淡的。编码行放在输入框里时不变色。
 - **JVM**：App `PreeditCorrectedTest.aCorrectedPieceIsInTheHintColour`、`CodeCorrectedUatTest.aCorrectedPieceIsGreyOnTheStripAndNotInTheField`（编码在输入框里时框里的编码不标色，栏上纠过的 hao 仍是提示色）（Robolectric）；设备上看一眼颜色。
 
@@ -473,7 +473,7 @@
 - **JVM**：core `pinyin_typing::cursor` 的 `steps_go_back_a_piece_at_a_time_and_forth_again`、`a_key_that_types_nothing_on_a_piece_gone_back_to_leaves_all_as_it_was`、`home_on_a_piece_gone_back_to_is_the_start_of_the_pinyin`、`the_nine_keys_go_back_to_a_piece_too`、`shuangpin_goes_back_to_a_piece_by_its_keys`、`a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped`、`a_letter_held_down_on_a_piece_gone_back_to_goes_in_after_it`；设备上不跑。
 
 ### PY-353 [P2] [共用] 笔画筛选选出的词，回去撤销时用掉的笔画也回来
-- **前提**：B0；**在键上划** 选 **笔画筛选**，**笔画筛选方式**「逐字」，**辅助码** 选「自然码」。
+- **前提**：B0；**在键上划** 选 **笔画/声调筛选**，**笔画筛选方式**「逐字」，**辅助码** 选「自然码」。
 - **操作**：打 duanzhangshi，画 丿 丿，点「段长」；点拼音行里的「段长」；按 ⌫。清空，再打一遍、选「段长」，点拼音行里的「段长」，点候选栏的 **形**（不打辅助码），再点拼音行里的「段长」，按 ⌫。
 - **预期**：两次拼音行都回到 `duan zhang shi 丿丿`，两笔都在，候选照它们筛（第一个「段长是」，没有「断掌是」）；第二次 **形** 在再点「段长」时就灭了。
 - **JVM**：core `runtime::partial_picks` 的 `a_pick_gone_back_to_and_taken_back_returns_what_it_used`、打开 **形** 的 `an_aux_code_begun_changes_nothing_of_what_picks_used_up`；设备上不跑。
@@ -844,7 +844,7 @@
 
 ## 笔画筛选
 
-前提里的 **笔画筛选**：在 **通用输入** 的 **在键上划** 里选 **笔画筛选**。一笔是在键盘上从按下到抬起划的一道：横向右（或向左），竖向下，撇向左下，点（捺）向右下，折是中途拐弯的一道；向上划不算。
+前提里的 **笔画筛选**：在 **通用输入** 的 **在键上划** 里选 **笔画/声调筛选**。一笔是在键盘上从按下到抬起划的一道：横向右（或向左），竖向下，撇向左下，点（捺）向右下，折是中途拐弯的一道；向上划不算。
 
 ### PY-103 [P1] [共用] 多笔按同一个字的笔顺筛：xi 画四笔出「曦」
 - **前提**：B0，另外笔画筛选。
@@ -881,22 +881,22 @@
 - **操作**：打 shi，点 ⌄ 展开候选，看表格下面那一排；点 ˋ；点 **调** 换成 **笔**，点 丿；点 **全**；点 ×；收起再展开；按 ⌫ 到拼音删完，再打 shi 展开。
 - **预期**：底栏从左到右 全、调、ˉ ˊ ˇ ˋ、×，比候选的一行矮一点，横跨整页（右边一列上面）。全、调（和 单、笔）的字比候选的字小（14dp），不撑满键；ˉ ˊ ˇ ˋ 和换 **笔** 后的 一丨丿丶乛 按画出来的样子在键的上下正中，不偏在键的上半截（鸿蒙版、iPhone 版同一套画法）。点 ˋ 编码行成 `shi ˋ`，只留四声的（是、事、市…），这一页留着；换 **笔** 后同一处是 一丨丿丶乛，下次展开还是笔；点 丿 再筛（`shi ˋ丿`）。点 **全** 变 **单**（画成回车键的颜色），只列单字；× 清掉声调和笔画、**单** 还在；收起再展开 **单** 还在；拼音删完再打，又是 **全**。候选区上下拖翻页，点候选上屏，长按弹菜单。
 - **再试**：打 changcheng 点 **单**：只列 chang 的字（长、常、场…）。打 chang 点 ˇ：「长」留着；点 × 再点 ˊ：「长」也留着（单字照所有声调）。打 yinhang 点 ˊ ˊ：「银行」在。打 de 点 ˉ：「的」留着（轻声哪个调都留）。设置 **笔画筛选方式** 选「逐字」，打 zhongguo 点 **笔**、丨 丨：「中国」在。
-- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAloneStrokeNoneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）；底栏的字号和居中：场景快照 `expanded-bottom-tones`、`expanded-bottom-table` 和 `LoneMarkInkTest.aLoneToneMarkOrStrokeIsCentredByItsInk`（单个声调符号、笔画按墨迹居中，三个平台共用）。
+- **JVM**：`FilterBarUatTest.theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying`、`loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt`、`aTableHasStrokesAndTonesStrokeTonesAloneAndEnglishNoBar`；筛的结果 typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的测试（真数据的读音和笔顺）；底栏的字号和居中：场景快照 `expanded-bottom-tones` 和 `LoneMarkInkTest.aLoneToneMarkOrStrokeIsCentredByItsInk`（单个声调符号、笔画按墨迹居中，三个平台共用）。
 - **设备**：`uat/tools/uat.py` 跑 shi ˋ、单、× 那几步，展开后截底栏的图看字号和声调居中（笔画那一排手工看）。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testFilterBar（四声筛、× 后单只列单字、点照旧选）；`ffi-ios` 的 `the_expanded_page_has_the_bar_under_the_list_and_its_keys`。
 
 ### PY-146 [P1] 展开候选上：拖着翻页、点照旧选、长按照旧弹菜单
-- **前提**：B0，**在键上划** 选笔画筛选。
+- **前提**：B0，**在键上划** 选笔画/声调筛选。
 - **操作**：打 shi 展开候选，手指在右边（分区线右侧）从下往上拖过半页；点一个候选；再打 shi 展开，长按一个候选。
 - **预期**：右边拖动翻页（左边划的是筛选，见 PY-356）；点的候选上屏；长按弹出这个候选的菜单。
-- **JVM**：`FilterBarUatTest.aDragTurnsTheListATapPicksAndALongPressOpensTheMenu`（开着笔画筛选：右边拖动照样翻页、不当成一笔，点按选词，长按出菜单）；设备上不跑。
+- **JVM**：`FilterBarUatTest.aDragTurnsTheListATapPicksAndALongPressOpensTheMenu`（开着笔画/声调筛选：右边拖动照样翻页、不当成一笔，点按选词，长按出菜单）；设备上不跑。
 
 ### PY-356 [P1] 展开候选分左右：左边划一笔按筛选方式筛，点照旧选
-- **前提**：B0，**在键上划** 选笔画筛选，第一次的分区提示已看过。
+- **前提**：B0，**在键上划** 选笔画/声调筛选，第一次的分区提示已看过。
 - **操作**：打 hao 展开候选，在页面左边（约左 70%）从右上往左下划一撇；再点左边的一个候选。再长按左边一个候选，菜单出来后手指不松、往左下移一段再松手。收起再打 hao 展开，在右边往上甩一下让列表滑起来，没停就在左边划一撇。再打 hao 展开，在左边划一撇不松手，另一只手指按一下页面，两只手指都松开。
 - **预期**：页面中间偏右有一条淡虚线；划的时候有一道轨迹，松手后编码行多一个 丿，只留首笔撇的字，列表不动；点的候选上屏，不会当成一笔。长按后移动不画线、不筛选，菜单还在（鸿蒙一样）。列表还在滑时划，列表当即停住，有轨迹，编码行照样多一个 丿。第二只手指按下时这一笔作废：两只手指松开都不上屏候选，编码行不多笔画，接着再划一撇照常筛（鸿蒙一样）。
 - **JVM**：`ExpandedZonesUatTest.aLineOnTheLeftFiltersByStrokeTheListStayingAndATapThereStillPicks`；长按后移动不画线 `ExpandedLineTouchTest.aDriftAfterTheLongPressFiltersNothing`、列表还在滑时划 `ExpandedLineTouchTest.aLineBegunWhileTheListSettlesFilters`；第二只手指 `ExpandedLineTouchTest.aSecondFingerDuringTheLineEndsIt`、`ExpandedLineTouchTest.aSecondFingerBeforeTheLineEndsIt`（鸿蒙在设备上手工看）。
-- **Rust**：`expanded_zones` 的测试（左右按 0.70 分、划的笔按筛选方式读、过了笔画筛选灵敏度才算一笔）。
+- **Rust**：`expanded_zones` 的测试（左右按 0.70 分、划的笔按筛选方式读、过了筛选灵敏度才算一笔）。
 - **设备**：模拟器和 Pura 90 上手工看，截图在 dev/shots/gestures/。
 
 ### PY-357 [P1] 展开候选右边：拖动翻页，不筛
@@ -911,14 +911,14 @@
 - **预期**：读成四声 ˋ，只剩四声的字（好 hào、号…）；轨迹是键上文字的颜色（笔画时是强调色）。
 - **JVM**：`ExpandedZonesUatTest.tonesChosenTheLeftReadsTones`。
 
-### PY-359 [P1] 不分左右的时候：没开笔画筛选、英文、联想、读屏
+### PY-359 [P1] 不分左右的时候：没开笔画/声调筛选、英文、联想、读屏
 - **前提**：B0。
 - **操作**：**在键上划** 选关，打 hao 展开；改回笔画筛选，切英文打字展开；切回拼音，上屏一个词后在联想上展开；开读屏（TalkBack、VoiceOver、鸿蒙的屏幕朗读）打 hao 展开。
 - **预期**：这几种都不分左右：没有虚线、没有提示，整页拖动翻页。
 - **JVM**：`ExpandedZonesUatTest.notSplitWhereStrokesAreNotDrawnNorForEnglishNorWhileOffering`（读屏由 `expanded_zones` 的 Rust 测试管）。
 
 ### PY-360 [P1] 分区提示：第一次打开时闪一下，点哪都照常；太快点掉下次再来一次，最多两次；手势页能再显示一次
-- **前提**：B0，**在键上划** 选笔画筛选，没看过分区提示（新装，或 设置 → 按键 → 手势 →「再显示一次候选页分区提示」）。
+- **前提**：B0，**在键上划** 选笔画/声调筛选，没看过分区提示（新装，或 设置 → 按键 → 手势 →「再显示一次候选页分区提示」）。
 - **操作**：打 hao 展开候选，看；马上（半秒内）点一个候选。再打 hao 展开，等它自己消失。再打一次展开。到 设置 → 按键 → 手势 点「再显示一次候选页分区提示」，回来打 hao 展开。
 - **预期**：第一次展开时左右两块蒙版写着「✎ 划笔画筛选（丿 → 只剩首笔撇的字）」「↕ 滑动 翻页」（选了 调 时写声调），淡入、停约 2 秒、淡出；蒙版不挡手指，点的候选照常上屏，蒙版跟着消失。半秒内点掉的，下次展开再显示一次；第二次后不再显示；点了「再显示一次」后又显示。关了动画时不淡入淡出，读屏开着时不显示。
 - **JVM**：`ExpandedZonesUatTest.theMaskShowsTheFirstTimeATouchStillPicksAndOnceMoreWhereTouchedAtOnce`。
@@ -942,13 +942,13 @@
 - **iOS、鸿蒙**：同一份底栏（`composing` 为假时不画键），iOS 的 harness 测试 testFilterBar 只测打字时。
 
 ### PY-187 [P1] 键上画的笔画和底栏点的叠在一起；逐字时打词
-- **前提**：B0，**在键上划** 选笔画筛选。
+- **前提**：B0，**在键上划** 选笔画/声调筛选。
 - **操作**：打 zhongguoren，在键上划一竖；点 ⌄ 展开，点 **调** 换成 **笔**，点 丨；收起。设置 **笔画筛选方式** 选「逐字」，回来打 zhongguoren，在键上划 丨，展开点 丨 丿。
 - **预期**：「首字」时键上的一竖和底栏的 丨 接着筛同一个字（编码行 `zhong guo ren 丨丨`，留下的第一个字都是 丨丨 起笔的）；收起再展开还是这样，⌫ 先撤底栏点的。「逐字」时三笔依次对三个字的第一笔，「中国人」留着。
 - **JVM**：typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的逐字测试（`StrokeMode::PerChar`）；键上画和底栏进的是同一个筛选，设备上手工看。
 
 ### PY-347 [P1] 逐字时只选前面几个字：后面的字的笔画留着接着筛
-- **前提**：B0，**在键上划** 选笔画筛选；**笔画筛选方式** 选「逐字」。
+- **前提**：B0，**在键上划** 选笔画/声调筛选；**笔画筛选方式** 选「逐字」。
 - **操作**：打 zhongguoren，在键上划 丨 丨 丿；点候选「中国」；看编码行和候选；按 ⌫ 四下；再按 ⌫ 两下。删光重打，划同样三笔，点「中」，再点「国」，再点「人」。删光再打 zhongguoren，展开，点 ˉ ˊ ˊ，点「中国」。双拼（乱序17）再打 段长室（D X Zh Zh Sh JK）、划 丿 丿 丶，点「段长」。
 - **预期**：划完「中国人」「中国」都在。点「中国」后编码行是 `中国ren 丿`，只列撇起笔的字（人、任、仁，没有「认」「忍」），不用重画；⌫ 第一下撤掉 丿，接着三下删 ren，删完「中国」退回拼音、它用掉的两笔也回来（`zhong guo 丨丨`）；再 ⌫ 两下撤掉这两笔。一个一个选时每选一个字少一笔（`中guo ren 丨丿`、`中国ren 丿`），三个字上屏后再打字没有笔画。声调一样：点「中国」后剩 `中国ren ˊ`（「首字」时声调也这样）。双拼点「段长」后剩 `段长shi 丶`，列「市」「试」「室」…；这时（或再画到一个候选都没有时）长按逗号键选一个符号，「段长」和后一个字先上屏，再是符号。
 - **Rust**：`runtime::partial_picks` 的测试（`a_pick_uses_a_stroke_a_character_and_the_rest_filter_what_is_left_to_the_end`、`backspace_takes_the_kept_strokes_then_the_keys_and_the_used_return_with_the_pick`、`tones_go_a_character_each_in_either_mode_and_the_last_chosen_first`、`every_keyboard_keeps_the_rest_strokes` 等：九键、14 键、18 键、双拼、乱序17、码表的反查都一样）；typist `a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it`、`committing_the_first_puts_in_what_was_picked_and_all_that_is_left`。
@@ -1042,7 +1042,7 @@
 
 ### PY-113 [P1] 多音字按所打的读音注音
 - **前提**：B0，**候选词注音** 选「拼音」。
-- **操作**：打 h a n g，看「行」上方；清空，在 **通用输入** 的 **在键上划** 里选 **笔画筛选**，打 h a n g 再在键盘上画一撇（「行」的第一笔），「行」留在候选里，看「行」上方；清空，把 **候选词注音** 换成「注音」，再打 h a n g。
+- **操作**：打 h a n g，看「行」上方；清空，在 **通用输入** 的 **在键上划** 里选 **笔画/声调筛选**，打 h a n g 再在键盘上画一撇（「行」的第一笔），「行」留在候选里，看「行」上方；清空，把 **候选词注音** 换成「注音」，再打 h a n g。
 - **预期**：三次「行」上方都是 háng（注音是 ㄏㄤˊ），从不是 xíng（ㄒㄧㄥˊ）。
 - **JVM**：`EngineCasesUatTest.aCharacterOfTwoReadingsIsReadAsTypedFilteredByStrokesToo`；设备上不跑。
 
@@ -1179,7 +1179,7 @@
 
 ### PY-303 [P2] 灵敏度三档在竖屏、横屏、悬浮各画一次短撇
 - **前提**：笔画开。
-- **操作**：**笔画筛选灵敏度** 分别设「高」「中」「低」；竖屏、横屏、悬浮键盘下各打 hao，在 o 上往左下画约半个键高（0.48 个键高）的撇。
+- **操作**：**筛选灵敏度** 分别设「高」「中」「低」；竖屏、横屏、悬浮键盘下各打 hao，在 o 上往左下画约半个键高（0.48 个键高）的撇。
 - **预期**：「高」三种都认出撇；「中」刚好过 0.48 个键高时认出；「低」都当点按 o。横屏、悬浮时键矮，同样按那时的键高算（不短于 16dp）。
 - **JVM**：`StrokeUatTest.theSensitivityIsReadAtEachTouch`（竖屏全键盘、九键按键高）；三档 × 三种键高见 Rust `stroke_lift.rs`、`key_touches/tests.rs`；横屏、悬浮设备上跑。
 - **iOS、鸿蒙**：手工照做（同 PY-302；iOS 没有悬浮键盘）。

@@ -58,6 +58,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).why(index)
     }
 
+    fn typed_reading(&mut self, index: i32) -> Option<Vec<WordReading>> {
+        (**self).typed_reading(index)
+    }
+
     fn reading_of(&mut self, index: i32) -> Option<Vec<WordReading>> {
         (**self).reading_of(index)
     }

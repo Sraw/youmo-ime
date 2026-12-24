@@ -67,7 +67,7 @@ export const EMOJI_TONE = 'default_emoji_skin_tone';
 export const EMOJI_TONES: string[][] = [['Default', '无'], ['Type_1_2', '🏻 浅肤色'], ['Type_3', '🏼 中等浅肤色'], ['Type_4', '🏽 中等肤色'],
   ['Type_5', '🏾 中等深肤色'], ['Type_6', '🏿 深肤色']];
 export const SOUND = 'sound_on_keypress';
-// Android's 在键上划, of which 笔画筛选 is not here yet
+// Android's 在键上划
 export const KEY_DRAWING = 'key_drawing';
 export const LONG_PRESS_DELAY = 'keyboard_long_press_delay';
 // AppPrefs' levels, in ms
@@ -103,7 +103,7 @@ export const SWIPE_WAYS: [string, string, string, string][] = [
 export const DRAWS_GLIDE = 'Glide';
 export const DRAWS_STROKES = 'StrokeFilter';
 export const DRAWS_NOTHING = 'Off';
-export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], [DRAWS_STROKES, '笔画筛选'], [DRAWS_NOTHING, '关']];
+export const KEY_DRAWINGS: [string, string][] = [[DRAWS_GLIDE, '滑行输入'], [DRAWS_STROKES, '笔画/声调筛选'], [DRAWS_NOTHING, '关']];
 export const STROKE_LIFT = 'stroke_lift';
 // StrokeLift: how far in dp a stroke goes before it is no tap
 // youmo-board's StrokeLift has the numbers, in the pressed key's heights

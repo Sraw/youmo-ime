@@ -34,29 +34,25 @@ pub fn filter_bar_height(row: i32) -> i32 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FilterBar {
     /// No bar: English's words have neither strokes nor tones to filter by.
-    None,
-    /// Lone characters and strokes: a table, where no reading is typed to know a character's tone by.
-    Strokes,
-    /// Tones too, the key between them choosing: the pinyin kinds.
-    Tones,
-    /// Lone characters alone: 笔画, whose typed strokes already filter as the bar's would.
-    Singles,
+    None = 0,
+    /// Lone characters, and strokes or tones, the key between them choosing.
+    Kinds = 2,
+    /// Lone characters and tones: 笔画, whose typed strokes already filter as the bar's would.
+    Tones = 3,
 }
 
 impl FilterBar {
     pub fn of(im: &str) -> FilterBar {
         if im::filters_by_strokes(im) {
-            FilterBar::Tones
-        } else if im == im::STROKE {
-            FilterBar::Singles
+            FilterBar::Kinds
         } else if im::filters_candidates(im) {
-            FilterBar::Strokes
+            FilterBar::Tones
         } else {
             FilterBar::None
         }
     }
 
-    /// As the platforms pass it: 0 none, 1 strokes, 2 tones, 3 lone characters alone.
+    /// As the platforms pass it: 0 none, 2 strokes or tones, 3 tones alone (1 was strokes alone).
     pub fn code(self) -> i32 {
         self as i32
     }
@@ -64,9 +60,8 @@ impl FilterBar {
     /// [code] as the platforms pass it back.
     pub fn of_code(code: i32) -> FilterBar {
         match code {
-            1 => FilterBar::Strokes,
-            2 => FilterBar::Tones,
-            3 => FilterBar::Singles,
+            2 => FilterBar::Kinds,
+            3 => FilterBar::Tones,
             _ => FilterBar::None,
         }
     }
@@ -216,17 +211,17 @@ mod tests {
         assert_eq!(
             [im::PINYIN, im::T9, im::SHUANGPIN, im::WUBI, im::STROKE, im::ENGLISH, ""].map(FilterBar::of),
             [
+                FilterBar::Kinds,
+                FilterBar::Kinds,
+                FilterBar::Kinds,
+                FilterBar::Kinds,
                 FilterBar::Tones,
-                FilterBar::Tones,
-                FilterBar::Tones,
-                FilterBar::Strokes,
-                FilterBar::Singles,
                 FilterBar::None,
                 FilterBar::None
             ]
         );
-        let all = [FilterBar::None, FilterBar::Strokes, FilterBar::Tones, FilterBar::Singles];
-        assert_eq!(all.map(FilterBar::code), [0, 1, 2, 3]);
+        let all = [FilterBar::None, FilterBar::Kinds, FilterBar::Tones];
+        assert_eq!(all.map(FilterBar::code), [0, 2, 3]);
         assert_eq!(filter_bar_height(45), 36);
     }
 }

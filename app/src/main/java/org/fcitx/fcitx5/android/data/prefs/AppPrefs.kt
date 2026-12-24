@@ -517,8 +517,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /**
          * Shown on the page of what every input method shares (InputMethodSettings.SHARED), one list
          * for what a finger drawn across the keys does ([KeyDrawing], GlideInput): a word glided across
-         * its keys in every input method that glides (InputMethodCatalog.glides), a stroke drawn while
-         * pinyin is typed that filters its candidates (笔画筛选, InputMethodCatalog.filtersByStrokes),
+         * its keys in every input method that glides (InputMethodCatalog.glides), a stroke or tone drawn
+         * while Chinese is typed that filters its candidates (笔画/声调筛选, InputMethodCatalog.filtersByStrokes),
          * or nothing. Off till chosen: a fast tap may glide. 0.5's two switches move over ([dropRetired]);
          * 0.6.0's 键盘手写 is the toolbar's 手写 now ([migrateKeyHandwriting]).
          */

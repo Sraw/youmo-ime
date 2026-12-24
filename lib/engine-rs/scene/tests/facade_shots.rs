@@ -287,7 +287,7 @@ fn the_shots_are_written_for_the_library() {
     assert_eq!(["]", "}"], lines[lines.len() - 2..]);
     let drawn = shots::drawn();
     let shot_lines = &lines[2..split - 1];
-    assert_eq!(84, shot_lines.len());
+    assert_eq!(83, shot_lines.len());
     // Shots.all is the forms' few and every states', looks' and shapes' shot, in Shots.drawn's order
     let mut at = 0;
     for (i, line) in shot_lines.iter().enumerate() {

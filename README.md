@@ -34,7 +34,7 @@
 ### 特色
 
 - **整句拼音**：全拼和双拼（小鹤、微软、自然码、首道、乱序17，乱序17 用自己的 17 键键盘），键盘可选全键盘、18 键、两个字母一个键的 14 键或九键（按 `64426` 就是"你好"），也能用注音九键、大千注音全键盘打；简拼、半截输入；中英混输（全拼和双拼都有，九键、14 键、18 键按英文字母所在的键也打得出）；点偏到相邻键时看点在键上的哪儿，自动纠正；打完拼音还能加辅助码（自然码、魔然、墨奇码、鹤形、虎码首末、五笔前两码，或自己导入的码表）挑第一个字；前面选错的词点一下就能回去重选。
-- **笔画筛选**：打了拼音后在键盘上画一笔（横、竖、撇、点、折），只留第一个字这样起笔的候选，再画就按笔顺接着筛，不用翻页找字；也能换成画声调（ˉ ˊ ˇ ˋ），两根手指在键上左右一滑就切换（默认关，和滑行输入二选一）。展开候选后下面一排还能按声调、笔画、只看单字筛，不用开笔画筛选。
+- **笔画/声调筛选**：打了拼音或五笔、仓颉等的编码后在键盘上画一笔（横、竖、撇、点、折），只留第一个字这样起笔的候选，再画就按笔顺接着筛，不用翻页找字；也能换成画声调（ˉ ˊ ˇ ˋ），两根手指在键上左右一滑就切换（默认关，和滑行输入二选一）。展开候选后下面一排还能按声调、笔画、只看单字筛，不用开它。
 - **自己训练的模型**：拼音和英文的 n-gram 模型从网页统计而来；两个小型句子模型参考前文，给整句重新排序，按手机处理器自动选用多少计算，候选在按键当时排好、不会停顿后跳动。
 - **新词**：近几年的新词（显眼包、破防、红温……）逐个校对后收进词库，每次发版更新。
 - **手写**：点工具栏的「手写」，直接在拼音、码表、注音键盘的字母上写字，再点一下关掉；一次写一个字，按整句理解，后写的字能改正前面认错的；《通用规范汉字表》的 8,105 个字都能写。
@@ -131,7 +131,7 @@ English, and offline voice input once the voice pack is imported (or the enhance
 ### Features
 
 - **Whole-sentence pinyin**: full pinyin and shuangpin (小鹤, 微软, 自然码, 首道, and 乱序17 on its own 17-key keyboard) on the full keyboard, 18 keys, 14 keys of two letters each or nine keys (`64426` is 你好), or with zhuyin on nine keys or the full Dachen keyboard; abbreviations, half-typed syllables; Chinese and English mixed (on the nine, 14 and 18 keys too, by the keys of the English letters); a key tapped off-centre is corrected by where the tap fell; aux codes (自然码's or a table you import) pick the first character after the pinyin; tap a word picked wrongly to pick it again.
-- **Stroke filter**: after the pinyin, draw a stroke on the keyboard (horizontal, vertical, left-falling, dot, turning) to keep only the candidates whose first character starts with it; more strokes narrow it down further, so no paging for a character; the stroke can be a tone instead (ˉ ˊ ˇ ˋ), two fingers swiped sideways on the keys switching between the two (off by default; one or the other with glide typing). Under the expanded candidates a bar filters by tone, by stroke or to single characters, with no stroke filter needed.
+- **Stroke/tone filter**: after the pinyin or a code (Wubi, Cangjie and the rest), draw a stroke on the keyboard (horizontal, vertical, left-falling, dot, turning) to keep only the candidates whose first character starts with it; more strokes narrow it down further, so no paging for a character; the stroke can be a tone instead (ˉ ˊ ˇ ˋ), two fingers swiped sideways on the keys switching between the two (off by default; one or the other with glide typing). Under the expanded candidates a bar filters by tone, by stroke or to single characters, with this turned off too.
 - **Models of its own**: pinyin and English n-gram models counted from web pages; two small sentence models reorder sentences by the text before, as much computing as the phone's processor suits picked on its own, the candidates ranked as a key is pressed and never jumping after a pause.
 - **New words**: the last few years' words, curated one by one, updated with every release.
 - **Handwriting**: tap the toolbar's handwriting button and write straight on the letters of the pinyin, table or zhuyin keyboard, tap it again to stop; one character at a time, read as a sentence, so a later character puts an earlier misread right; all 8,105 characters of the Table of General Standard Chinese Characters can be written.

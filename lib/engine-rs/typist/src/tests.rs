@@ -1769,6 +1769,32 @@ fn a_stroke_by_name() {
 }
 
 #[test]
+fn a_stroke_and_a_tone_filter_what_every_method_composes_and_write_nothing() {
+    let mut t = Typist::open(&full_pack("filters", true), None, ZONE, NOW).unwrap();
+    let methods = [(im::WUBI, "a"), (im::WUBI_PINYIN, "a"), (im::CANGJIE, "c"), (im::ERBI, "n"), (im::ZIRANMA, "d")];
+    for (method, keys) in methods {
+        t.set_method(method, true).unwrap();
+        assert!(t.filters_by_strokes(), "{method}");
+        let all = typed(&mut t, keys);
+        let drawn = t.key(Key::Stroke('h'), true).unwrap();
+        assert!(drawn.commit.is_empty() && !drawn.handed_back, "{method}: {drawn:?}");
+        assert_eq!(drawn.preedit, format!("{} 一", all.preedit), "{method}");
+        assert_ne!(drawn.candidates, all.candidates, "{method}");
+        let toned = t.key(Key::Filter(FilterAct::Tone(2)), true).unwrap();
+        assert_eq!((toned.commit.as_str(), toned.preedit), ("", format!("{}ˊ", drawn.preedit)), "{method}");
+        t.key(Key::named("backspace").unwrap(), true).unwrap();
+        let back = t.key(Key::named("backspace").unwrap(), true).unwrap();
+        assert_eq!((back.preedit, back.candidates), (all.preedit, all.candidates), "{method}");
+        t.reset().unwrap();
+    }
+    t.set_method(im::STROKE, true).unwrap();
+    assert!(!t.filters_by_strokes());
+    let all = typed(&mut t, "h");
+    let toned = t.key(Key::Filter(FilterAct::Tone(2)), true).unwrap();
+    assert_eq!((toned.commit.as_str(), toned.preedit), ("", format!("{} ˊ", all.preedit)));
+}
+
+#[test]
 fn the_bars_filter_by_name() {
     assert_eq!(Key::named("filter:stroke:h"), Some(Key::Filter(FilterAct::Stroke(b'h' as u16))));
     assert_eq!(Key::named("filter:tone:4"), Some(Key::Filter(FilterAct::Tone(4))));

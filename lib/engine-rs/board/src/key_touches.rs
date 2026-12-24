@@ -95,7 +95,7 @@ pub struct Live {
     pub glide_setting: bool,
     /// 笔画筛选 in a field and an input method that filter, typed or not: [Touches::typed] tells when it is drawn.
     pub strokes: bool,
-    /// 笔画筛选灵敏度.
+    /// 筛选灵敏度.
     pub stroke_lift: StrokeLift,
     /// 筛选方式 is tones and the input method has them: a line drawn is read as a tone.
     pub tones: bool,

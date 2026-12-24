@@ -11,10 +11,9 @@ fn the_left_seven_tenths_draw_the_rest_scrolls() {
 #[test]
 fn split_only_while_strokes_or_tones_filter_what_is_typed() {
     assert!(split(FilterBar::Tones, true, true, false));
-    assert!(split(FilterBar::Strokes, true, true, false));
+    assert!(split(FilterBar::Kinds, true, true, false));
     // English, 联想, a glide's user, a screen reader
     assert!(!split(FilterBar::None, true, true, false));
-    assert!(!split(FilterBar::Singles, true, true, false));
     assert!(!split(FilterBar::Tones, false, true, false));
     assert!(!split(FilterBar::Tones, true, false, false));
     assert!(!split(FilterBar::Tones, true, true, true));

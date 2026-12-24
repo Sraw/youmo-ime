@@ -142,11 +142,11 @@ data class Input(
     val underBackspaceOnTop: Boolean = false,
     /** 展开候选's bar: its tones shown, not its strokes. */
     val filterTones: Boolean = false,
-    /** 展开候选's bar: tones and strokes both, so the key between them. */
+    /** 展开候选's bar: tones and strokes both, so the key between them; 笔画 types strokes, so has tones alone. */
     val filterKinds: Boolean = false,
     /** 展开候选's bar: lone characters only. */
     val filterSingles: Boolean = false,
-    /** 展开候选's bar has strokes: not 笔画's, whose strokes are what is typed. */
+    /** 展开候选's bar has strokes or tones: every one that is shown. */
     val filterStrokes: Boolean = false,
 )
 

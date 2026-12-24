@@ -26,16 +26,15 @@ internal object BoardOnly {
 
     /**
      * The forms past the plain one the app draws [family] in, by their names' suffixes: the side column with ⌫ on top
-     * where it [backspaceTop] says so; the bar while typing as each kind of input method has it (pinyin's with tones
-     * beside 调/笔 and with strokes and 单 on, a table's, 笔画's).
+     * where it [backspaceTop] says so; the bar while typing as each kind of input method has it (tones beside 调/笔, strokes
+     * with 单 on, 笔画's tones alone).
      */
     fun forms(family: String?, backspaceTop: Boolean, first: Input): List<Pair<String, Input>> = when {
         family == EXPANDED_SIDE && backspaceTop -> listOf(BACKSPACE_TOP to first.copy(underBackspaceOnTop = true))
         family == EXPANDED_BOTTOM -> listOf(
             "tones" to first.copy(composing = true, filterKinds = true, filterStrokes = true, filterTones = true),
             "strokes" to first.copy(composing = true, filterKinds = true, filterStrokes = true, filterSingles = true),
-            "table" to first.copy(composing = true, filterStrokes = true),
-            "stroke" to first.copy(composing = true, filterSingles = true),
+            "stroke" to first.copy(composing = true, filterStrokes = true, filterTones = true, filterSingles = true),
         )
         else -> emptyList()
     }

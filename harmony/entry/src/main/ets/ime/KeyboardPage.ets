@@ -192,7 +192,7 @@ struct KeyboardPage {
 
   // split while strokes or tones filter what is typed and 笔画筛选 draws on the keys; a screen reader's finger explores
   private gridZones(): GridZones | undefined {
-    const lift = this.acts.strokeLift;
+    const lift = Typing.zoneLift();
     if (lift === undefined || !expandedSplit(this.filters, this.typing && !this.shown.predicting, true, TouchGuide.on())) {
       return undefined;
     }
@@ -306,7 +306,7 @@ struct KeyboardPage {
 
   private tonesShown(): boolean {
     const context = Typing.contextOf();
-    return this.filters === 2 && (context === undefined || tonesChosen(context));
+    return this.filters === 3 || context === undefined || tonesChosen(context);
   }
 
   private buildFilters(): void {
@@ -320,7 +320,7 @@ struct KeyboardPage {
       '', false, undefined);
     env.input.composing = this.typing && !this.shown.predicting;
     env.input.filterKinds = this.filters === 2;
-    env.input.filterStrokes = this.filters !== 3;
+    env.input.filterStrokes = true;
     env.input.filterTones = this.tonesShown();
     env.input.filterSingles = this.shown.singlesOnly;
     try {

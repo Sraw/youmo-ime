@@ -256,6 +256,12 @@ impl<'d> CandidateReadings<'d> {
         }
     }
 
+    /// The tones of [code_point]'s common readings, a bit each ([`ToneMark`]'s number); 0 where it has none.
+    pub fn tones_of(&self, code_point: i32) -> u8 {
+        let readings = self.data.char_readings.of(self.read_from(code_point), false);
+        readings.iter().fold(0, |bits, r| bits | 1 << r.tone)
+    }
+
     /// `ordered`: [code_point]'s readings, first the one it has in the longest dictionary word ending with
     /// [before] plus it (银 then 行: háng).
     pub fn ordered(&self, code_point: i32, before: &str, card: bool) -> Vec<Reading> {

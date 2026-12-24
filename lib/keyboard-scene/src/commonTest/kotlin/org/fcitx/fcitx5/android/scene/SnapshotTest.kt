@@ -115,8 +115,10 @@ object Shots {
                 "expanded-bottom-strokes-singles", "expanded-bottom",
                 on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterKinds = true, filterStrokes = true, filterSingles = true)) },
             ),
-            Shot("expanded-bottom-table", "expanded-bottom", on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterStrokes = true)) }),
-            Shot("expanded-bottom-stroke", "expanded-bottom", on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterSingles = true)) }),
+            Shot(
+                "expanded-bottom-stroke", "expanded-bottom",
+                on("expanded-bottom") { it.copy(input = it.input.copy(composing = true, filterStrokes = true, filterTones = true, filterSingles = true)) },
+            ),
             Shot("expanded-bottom-predicting", "expanded-bottom", on("expanded-bottom") { it }),
         ) +
             // the columns' items as the app passes them: drawn

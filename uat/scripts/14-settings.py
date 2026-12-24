@@ -2042,7 +2042,7 @@ def st120(d):
     check(empty == "", f"什么都没打时上滑 3，打出了「{empty}」")
     d.step("在键上划选笔画筛选")
     home(d, "通用输入")
-    choose(d, "在键上划", "笔画筛选")
+    choose(d, "在键上划", "笔画/声调筛选")
     d.open_page("text")
     d.clear()
     three = d.keys(refresh=True)["3"]
@@ -2062,7 +2062,7 @@ def st120(d):
     slots_tab(d, "九键")
     key_dialog(d, "3")
     dialog_card(d, "上滑")
-    note = [t for t in d.screen().texts() if "笔画筛选" in t]
+    note = [t for t in d.screen().texts() if "笔画/声调筛选" in t]
     d.back(0.8)
     check(not note, f"笔画筛选时 3 的对话框里还写着笔画筛选：{note}")
     return f"命令里有 {len(strokes)} 种笔画；wang 上滑 3：「{before}」→「{typed}」；没打字上滑：「{empty}」；笔画筛选没打字上滑：「{filtered}」；笔画筛选 wang 上滑 3：「{drawn_before}」→「{drawn}」"
@@ -5055,7 +5055,7 @@ def st382(d):
 
 @case("ST-383", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的大字号")
 def st383(d):
-    d.choose_option("key-drawing", "笔画筛选")
+    d.choose_option("key-drawing", "笔画/声调筛选")
     d._home()
     d.settings_page("typing")
     normal = d._node("page-title")
@@ -5075,7 +5075,7 @@ def st383(d):
         d.shot("full", "大字号：外观，「宽屏时窄键盘旁边」的选项在标题下面，标题不挤")
         d.settings_page("typing")
         d._scroll_to("settings-stroke-lift")
-        d.shot("full", "大字号：「笔画筛选灵敏度」的选项在标题下面")
+        d.shot("full", "大字号：「筛选灵敏度」的选项在标题下面")
         for row, page in (("size-style", "大小与样式"), ("hardware", "实体键盘"), ("voice", "语音输入")):
             d.app_page(row)
             d.shot("full", f"大字号：{page}，长选项在标题下面")

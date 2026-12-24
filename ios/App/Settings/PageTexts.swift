@@ -33,7 +33,7 @@ extension SettingTexts {
                 SettingItem(id: "swipe_places", title: "滑动图标位置", summary: "每个方向的小图标画在键的哪里",
                             look: .link { AnyView(SwipePlacesView()) }),
                 SettingItem(id: "swipe_guard_typing", title: "打字时不触发编辑类滑动",
-                            summary: "有拼音时，字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常"),
+                            summary: "打着字时（编码还没上屏），字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),
             SettingSection(title: "空格和语言键", items: [
                 SettingItem(id: "space_swipe_move_cursor", title: "滑动空格移动光标"),

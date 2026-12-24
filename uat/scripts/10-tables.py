@@ -3,7 +3,7 @@ follows its case's 前提/操作/预期."""
 import statistics
 import time
 
-from uat import (Blocked, add_im, block_candidate, case, check, gear, home, reset, script)
+from uat import (Blocked, add_im, block_candidate, case, check, gear, glide_on, home, reset, script, swipe_key)
 
 
 def word(c):
@@ -66,16 +66,49 @@ def tbl93(d):
 
 @case("TBL-94", base="B0-五笔", mutates="learn", visual=True)
 def tbl94(d):
-    """a table's bar: 全, the five strokes, ×; no 调/笔"""
+    """a table's bar is pinyin's: 全, 笔, the five strokes, ×; 笔 turns it to the tones"""
     d.type("wqv")
     d.cands()
     expand(d)
     d.shot("kb", "五笔展开候选底栏：全 的字比候选小，五个笔画在键的上下正中")
     s = d.screen()
-    has = [desc for desc in ("只列单字：关", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
-    tones = [desc for desc in ("按声调筛选，点按改按笔画", "按笔画筛选，点按改按声调", "一声") if s.find(desc=desc, where="ime")]
-    check(len(has) == 4 and not tones, f"底栏有 {has}，调/声调 {tones}")
-    return f"底栏 {has}"
+    has = [desc for desc in ("只列单字：关", "按笔画筛选，点按改按声调", "横", "折", "清空声调和笔画") if s.find(desc=desc, where="ime")]
+    check(len(has) == 5, f"底栏有 {has}")
+    bar_key(d, "按笔画筛选，点按改按声调")
+    s = d.screen()
+    tones = [desc for desc in ("按声调筛选，点按改按笔画", "一声", "四声") if s.find(desc=desc, where="ime")]
+    bar_key(d, "按声调筛选，点按改按笔画")
+    check(len(tones) == 3, f"点 笔 后底栏有 {tones}")
+    return f"底栏 {has}，声调 {tones}"
+
+
+@case("TBL-141", base="B0-五笔", mutates=True, visual=True)
+def tbl141(d):
+    """a line on 五笔's keys is a stroke of what is composed, a tone once so chosen; nothing is typed by either"""
+    glide_on(d, im="五笔", option="笔画/声调筛选")
+    d.type("t")
+    all_ = words(d.cands())
+    swipe_key(d, "u", -1.2, 1.2)
+    time.sleep(0.8)
+    d.shot("kb", "五笔打 t 后画一撇：编码行多一个 丿")
+    stroked, code = words(d.cands()), d.preedit()
+    check(code.endswith("丿") and d.field_text() == "", f"编码行「{code}」，框里「{d.field_text()}」")
+    d.bksp(1)
+    time.sleep(0.6)
+    check(words(d.cands()) == all_, "退格后候选没有回到原样")
+    expand(d)
+    bar_key(d, "按笔画筛选，点按改按声调")
+    d.shot("kb", "五笔的展开候选底栏换成声调")
+    d.tap(d.screen().find(desc="隐藏候选词列表", where="ime").c)
+    time.sleep(0.6)
+    swipe_key(d, "g", 1.5, -1.2)
+    time.sleep(0.8)
+    d.shot("kb", "五笔打 t 后画 ˊ：候选都有二声的读音")
+    toned, code = words(d.cands()), d.preedit()
+    check(code.endswith("ˊ") and d.field_text() == "", f"编码行「{code}」，框里「{d.field_text()}」")
+    d.space()
+    check(d.field_text() == toned[0], f"空格上屏「{d.field_text()}」，筛完第一个是「{toned[0]}」")
+    return f"t {all_[:4]}，丿 {stroked[:4]}，ˊ {toned[:4]}"
 
 
 @case("TBL-11", base="B0-五笔", mutates="learn", clean=True)
