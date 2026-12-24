@@ -95,10 +95,12 @@ impl Kept {
         let (to, new) = (self.path(name), self.path(&format!("{name}.new")));
         fs::create_dir_all(to.parent().unwrap_or(Path::new(".")))?;
         let mut file = youmo_os_file::create_anew(&new)?;
-        file.write_all(bytes)?;
-        written(&file)?;
+        let whole = file.write_all(bytes).and_then(|()| written(&file));
+        drop(file);
         // between two keys: a scanner is not waited for longer than a program waits for the next
-        youmo_os_file::rename_within(&new, to, Duration::from_millis(100)).inspect_err(|_| drop(fs::remove_file(&new)))
+        whole
+            .and_then(|()| youmo_os_file::rename_within(&new, to, Duration::from_millis(100)))
+            .inspect_err(|_| drop(fs::remove_file(&new)))
     }
 }
 
