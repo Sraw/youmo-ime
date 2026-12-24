@@ -407,6 +407,18 @@ pub struct Calibrations {
 }
 
 impl Calibrations {
+    /// What an earlier version kept in [old], the keyboard's own files, moved to where the app reads it too.
+    pub fn take_over(&self, old: &std::path::Path) {
+        if self.path.exists() || !old.exists() {
+            return;
+        }
+        // another file system: a rename of it would not do. Copied beside first: cut short, half a file is never read
+        let new = self.path.with_extension("new");
+        if std::fs::copy(old, &new).and_then(|_| std::fs::rename(&new, &self.path)).is_ok() {
+            let _ = std::fs::remove_file(old);
+        }
+    }
+
     fn key(&self, engine: Engine, version: i32) -> String {
         let device = self.device.replace(['\t', '\n'], " ");
         format!("{device}|{}|v{version}|{} threads", pack::name(engine), self.threads)
@@ -1782,13 +1794,19 @@ pub mod pack {
     use std::io::{Read, Seek, SeekFrom};
     use std::path::{Path, PathBuf};
     use youmo_pack::manifest::{Manifest, PackKind};
-    use youmo_pack::shelf::{CURRENT, Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status};
+    use youmo_pack::shelf::{CURRENT, Checker, ImportResult, Ports, Reason, Refusal, Shelf, Status, VerifyDue};
     use youmo_voice::run::Engine;
 
     // room past the files for the file system
     const MARGIN: u64 = 16 << 20;
 
-    struct Given(u64);
+    /// Why this phone cannot run a pack's engine ([youmo_pack::built::engine_refusal]); asked of an import alone.
+    pub type Phone = fn(&str) -> Option<Reason>;
+
+    struct Given {
+        free: u64,
+        phone: Phone,
+    }
 
     impl Ports for Given {
         fn now_ms(&self) -> i64 {
@@ -1796,11 +1814,11 @@ pub mod pack {
         }
 
         fn free_space(&self, _dir: &Path) -> u64 {
-            self.0
+            self.free
         }
 
-        fn refusal(&self, _engine: &str) -> Option<Reason> {
-            None
+        fn refusal(&self, engine: &str) -> Option<Reason> {
+            (self.phone)(engine)
         }
 
         fn log(&self, line: &str) {
@@ -1808,8 +1826,12 @@ pub mod pack {
         }
     }
 
-    fn shelf(checker: Checker, root: &Path, free: u64) -> Shelf {
-        let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given(free)));
+    fn shelf(checker: Checker, root: &Path) -> Shelf {
+        importing(checker, root, 0, |_| None)
+    }
+
+    fn importing(checker: Checker, root: &Path, free: u64, phone: Phone) -> Shelf {
+        let s = Shelf::new(root.to_path_buf(), checker, MARGIN, Box::new(Given { free, phone }));
         s.load(false);
         s
     }
@@ -1826,18 +1848,28 @@ pub mod pack {
         }
     }
 
-    /// Bytes as the user reads them: GB past one, else MB.
+    /// Bytes as the user reads them: GB past one, else MB, rounded up.
     pub fn shown_size(bytes: u64) -> String {
+        shown(bytes, u64::div_ceil)
+    }
+
+    /// The room left, rounded down: too little never reads as the size needed.
+    pub fn shown_free(bytes: u64) -> String {
+        shown(bytes, |n, by| n / by)
+    }
+
+    fn shown(bytes: u64, rounded: fn(u64, u64) -> u64) -> String {
         if bytes >= 1_000_000_000 {
-            format!("{:.1} GB", bytes as f64 / 1e9)
+            let tenths = rounded(bytes, 100_000_000);
+            format!("{}.{} GB", tenths / 10, tenths % 10)
         } else {
-            format!("{} MB", bytes.div_ceil(1_000_000))
+            format!("{} MB", rounded(bytes, 1_000_000))
         }
     }
 
     /// The installed voice pack; none without one this build takes.
     pub fn installed(checker: Checker, root: &Path) -> Option<PackAt> {
-        let s = shelf(checker, root, 0);
+        let s = shelf(checker, root);
         let m = s.installed(PackKind::Voice).filter(|_| matches!(s.status(PackKind::Voice), Status::Ready(_)))?;
         let dir: PathBuf = s.dir(PackKind::Voice)?.join("voice");
         Some(PackAt { dir: dir.to_string_lossy().into_owned(), engine: engine_of(&m), version: m.version })
@@ -1869,7 +1901,7 @@ pub mod pack {
     }
 
     pub fn state(checker: Checker, root: &Path) -> State {
-        let s = shelf(checker, root, 0);
+        let s = shelf(checker, root);
         match s.status(PackKind::Voice) {
             Status::Missing => State::Missing,
             Status::Ready(m) => State::Ready { engine: engine_of(&m), version: m.version, size: m.size() },
@@ -1921,16 +1953,36 @@ pub mod pack {
         std::fs::read_to_string(root.join(PackKind::Voice.id()).join(CURRENT)).unwrap_or_default()
     }
 
-    /// Whether the pack in [file] is a voice one, for a file opened from another app; one that does not check is not.
-    pub fn is_voice(checker: Checker, file: File, root: &Path) -> bool {
-        shelf(checker, root, 0).manifest_of(file).is_some_and(|m| m.kind == PackKind::Voice)
+    /// Which slot the picked file is for by its signed manifest; none for one that is not a pack of ours.
+    pub fn kind(checker: Checker, file: File, root: &Path) -> Option<PackKind> {
+        shelf(checker, root).manifest_of(file).map(|m| m.kind)
+    }
+
+    /// The pack read through where it is due ([Shelf::due]), as Android does: once after its import, then every 30 days
+    /// while [charging]. Whether it turned out damaged, which the shelf keeps.
+    pub fn verify(checker: Checker, root: &Path, charging: bool) -> bool {
+        let s = shelf(checker, root);
+        let due = s.due(PackKind::Voice);
+        (due == VerifyDue::Unverified || due == VerifyDue::Stale && charging) && s.verify(PackKind::Voice)
+    }
+
+    /// The settings row's estimate of how the enhanced pack keeps up here (`voice_estimate_*`); empty for another pack, or
+    /// before a talk taught it.
+    pub fn estimate(state: &State, kept: &super::Calibrations) -> &'static str {
+        let State::Ready { engine: engine @ Engine::Fun, version, .. } = state else { return "" };
+        match kept.load(*engine, *version).and_then(|c| c.streams()) {
+            Some(true) => "估计：这台手机说话时就出字",
+            Some(false) => "估计：这台手机说完一段出一段",
+            None => "",
+        }
     }
 
     /// What importing the pack in [file] from [offset] would replace, as the question asked first (Android's
     /// `pack_replace_engine`, `pack_replace_newer`); none: nothing to ask.
-    pub fn replacing(checker: Checker, mut file: File, offset: u64, root: &Path) -> Option<String> {
+    /// Nor where the import would refuse it, which then says why.
+    pub fn replacing(checker: Checker, phone: Phone, mut file: File, offset: u64, root: &Path) -> Option<String> {
         file.seek(SeekFrom::Start(offset)).ok()?;
-        let s = shelf(checker, root, 0);
+        let s = importing(checker, root, 0, phone);
         let m = s.manifest_of(file)?;
         let r = s.replacing(&m)?;
         let (old, new) = (&r.installed, &m);
@@ -1979,8 +2031,10 @@ pub mod pack {
     /// The pack in [file] from [offset] for [length] bytes (a HAP's rawfile lies inside the HAP) put on the shelf at
     /// [root], [free] bytes free there, [watch] told how far it is and asked whether to stop. The pack in use is as
     /// it was unless all of the new one checks; the one it replaces is kept till [sweep].
+    #[allow(clippy::too_many_arguments)]
     pub fn import_watched(
         checker: fn() -> Checker,
+        phone: Phone,
         mut file: File,
         offset: u64,
         length: u64,
@@ -1999,7 +2053,7 @@ pub mod pack {
             Err(r) => return Err(refused(r)),
         }
         file.seek(SeekFrom::Start(offset)).map_err(io)?;
-        let s = shelf(checker(), root, free);
+        let s = importing(checker(), root, free, phone);
         let before = s.installed(PackKind::Voice);
         let input = Watched { inner: file.take(length), watch };
         let made = s.import(input, &mut |copied, total| watch.told(copied, total));
@@ -2022,9 +2076,9 @@ pub mod pack {
                 Some(_) => format!(
                     "空间不够：替换需要约 {} 空闲空间（旧包在新包装好后才删），现在只有 {}",
                     shown_size(need),
-                    shown_size(free)
+                    shown_free(free)
                 ),
-                None => format!("空间不够：导入需要约 {} 空闲空间，现在只有 {}", shown_size(need), shown_size(free)),
+                None => format!("空间不够：导入需要约 {} 空闲空间，现在只有 {}", shown_size(need), shown_free(free)),
             })),
             ImportResult::Refused(r) => Err(refused(r)),
         }
@@ -2033,13 +2087,14 @@ pub mod pack {
     /// [import_watched] with no one watching: its version, or what is told why not.
     pub fn import(
         checker: fn() -> Checker,
+        phone: Phone,
         file: File,
         offset: u64,
         length: u64,
         root: &Path,
         free: u64,
     ) -> Result<i32, String> {
-        match import_watched(checker, file, offset, length, root, free, &Watch::default()) {
+        match import_watched(checker, phone, file, offset, length, root, free, &Watch::default()) {
             Ok(i) => Ok(i.version),
             Err(Stopped::Refused(said)) => Err(said),
             Err(Stopped::Cancelled) => Err("cancelled".into()),
@@ -2049,7 +2104,7 @@ pub mod pack {
     /// The generations an import replaced, the one in use kept. A keyboard still reading an old one keeps its open
     /// files and maps.
     pub fn sweep(checker: Checker, root: &Path) {
-        shelf(checker, root, 0).sweep();
+        shelf(checker, root).sweep();
     }
 
     /// The voice pack gone: nothing names a generation in use, so all of them go.
@@ -2059,7 +2114,7 @@ pub mod pack {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
             _ => {}
         }
-        shelf(checker, root, 0).tidy();
+        shelf(checker, root).tidy();
         Ok(())
     }
 }
@@ -3366,6 +3421,89 @@ mod tests {
         youmo_pack::testing::stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), (name, data)])
     }
 
+    fn runs(_: &str) -> Option<youmo_pack::shelf::Reason> {
+        None
+    }
+
+    // @Uat("SET-48")
+    #[test]
+    fn the_enhanced_pack_is_refused_on_a_phone_that_cannot_run_it_with_nothing_asked_or_copied() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-phone");
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let open = || std::fs::File::open(&at).unwrap();
+        let small: pack::Phone = |e| engine_refusal(e, Some(0), FUN_MEMORY - 1);
+        let old: pack::Phone = |e| engine_refusal(e, Some(1), FUN_MEMORY);
+        assert_eq!(Ok(VOICE_MIN_VERSION), pack::import(test_checker, small, open(), 0, u64::MAX, &root, 1 << 30));
+        std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
+        for (phone, why) in [
+            (small, "增强语音包要 6 GB 或更大内存的手机才能用。没有改动任何包"),
+            (old, "增强语音包用不了：这台手机的处理器缺少它要的指令（ARMv8.2 点积和半精度）。没有改动任何包"),
+        ] {
+            assert_eq!(None, pack::replacing(test_checker(), phone, open(), 0, &root));
+            assert_eq!(Err(why.to_string()), pack::import(test_checker, phone, open(), 0, u64::MAX, &root, 1 << 30));
+            assert_eq!(Engine::Base, pack::installed(test_checker(), &root).unwrap().engine);
+        }
+        assert!(pack::replacing(test_checker(), runs, open(), 0, &root).is_some());
+    }
+
+    #[test]
+    fn too_little_room_never_reads_as_the_size_needed() {
+        for (need, free) in [(17_800_000, 17_200_000), (1_040_000_000, 1_020_000_000), (1_000_000_000, 999_900_000)] {
+            assert_ne!(pack::shown_size(need), pack::shown_free(free));
+        }
+        assert_eq!((pack::shown_size(17_800_000), pack::shown_free(17_800_000)), ("18 MB".into(), "17 MB".into()));
+        assert_eq!(pack::shown_size(1_040_000_000), "1.1 GB");
+    }
+
+    // @Uat("VO-60")
+    #[test]
+    fn the_settings_row_says_whether_the_enhanced_pack_writes_while_one_speaks() {
+        let dir = youmo_pack::testing::scratch("ohos-voice-estimate");
+        let kept = Calibrations { path: dir.join("calibration"), device: "phone".into(), threads: 1 };
+        let ready = |engine| pack::State::Ready { engine, version: 2, size: 8 };
+        let taught =
+            |per_s: f64| CalibrationState { tick_ms0: 200.0, tick_ms_per_s: per_s, whole_ms_per_s: 0.0, samples: 1 };
+        assert_eq!("", pack::estimate(&ready(Engine::Fun), &kept));
+        kept.save(Engine::Fun, 2, &taught(100.0));
+        assert_eq!("估计：这台手机说话时就出字", pack::estimate(&ready(Engine::Fun), &kept));
+        kept.save(Engine::Fun, 2, &taught(101.0));
+        assert_eq!("估计：这台手机说完一段出一段", pack::estimate(&ready(Engine::Fun), &kept));
+        assert_eq!("", pack::estimate(&ready(Engine::Base), &kept));
+        assert_eq!("", pack::estimate(&pack::State::Missing, &kept));
+        // one the keyboard kept in its own files: taken once, and never over a newer
+        let moved = Calibrations { path: dir.join("shared"), device: "phone".into(), threads: 1 };
+        moved.take_over(&kept.path);
+        assert_eq!(Some(taught(101.0)), moved.load(Engine::Fun, 2));
+        assert!(!kept.path.exists());
+        assert!(!dir.join("shared.new").exists());
+        kept.save(Engine::Fun, 2, &taught(1.0));
+        moved.take_over(&kept.path);
+        assert_eq!(Some(taught(101.0)), moved.load(Engine::Fun, 2));
+    }
+
+    #[test]
+    fn an_imported_voice_pack_is_read_through_once_and_a_changed_file_is_said() {
+        use youmo_pack::built::*;
+        let root = youmo_pack::testing::scratch("ohos-voice-verify");
+        let at = root.join("picked");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
+        let open = || std::fs::File::open(&at).unwrap();
+        assert!(!pack::verify(test_checker(), &root, true));
+        pack::import(test_checker, runs, open(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let file = Path::new(&pack::installed(test_checker(), &root).unwrap().dir).join("tokens.txt");
+        assert!(!pack::verify(test_checker(), &root, false));
+        std::fs::write(&file, b"<blk> 1\n").unwrap();
+        assert!(!pack::verify(test_checker(), &root, true), "read through already, not due for 30 days");
+        std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT)).unwrap();
+        pack::import(test_checker, runs, open(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let file = Path::new(&pack::installed(test_checker(), &root).unwrap().dir).join("tokens.txt");
+        std::fs::write(&file, b"<blk> 1\n").unwrap();
+        assert!(pack::verify(test_checker(), &root, false));
+        assert!(matches!(pack::state(test_checker(), &root), pack::State::Damaged { .. }));
+    }
+
     #[test]
     fn a_voice_pack_is_unpacked_onto_the_shelf_and_found_there() {
         use youmo_pack::built::*;
@@ -3375,7 +3513,7 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         assert_eq!(
             Ok(VOICE_MIN_VERSION),
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
         );
         let found = pack::installed(test_checker(), &root).unwrap();
         assert_eq!((Engine::Base, VOICE_MIN_VERSION), (found.engine, found.version));
@@ -3385,18 +3523,22 @@ mod tests {
         let inside: Vec<u8> = b"hap".iter().copied().chain(packed.iter().copied()).chain(*b"more").collect();
         std::fs::write(&at, &inside).unwrap();
         let file = std::fs::File::open(&at).unwrap();
-        assert_eq!(Ok(VOICE_MIN_VERSION + 1), pack::import(test_checker, file, 3, packed.len() as u64, &root, 1 << 30));
+        assert_eq!(
+            Ok(VOICE_MIN_VERSION + 1),
+            pack::import(test_checker, runs, file, 3, packed.len() as u64, &root, 1 << 30)
+        );
         // the enhanced one in its place
         std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         assert_eq!(Engine::Fun, pack::installed(test_checker(), &root).unwrap().engine);
         std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
         assert_eq!(
             Err("这是文字包，不是语音包：请点「导入文字包」".into()),
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30)
         );
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
-        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10).unwrap_err();
+        let said =
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10).unwrap_err();
         // the enhanced one stays till the new one is in
         assert!(said.starts_with("空间不够：替换需要约 17 MB 空闲空间（旧包在新包装好后才删）"), "{said}");
     }
@@ -3408,7 +3550,7 @@ mod tests {
         let at = root.join("picked");
         for version in [VOICE_MIN_VERSION, VOICE_MIN_VERSION + 1] {
             std::fs::write(&at, signed("voice", "xasr", version, VOICE_FORMAT)).unwrap();
-            pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+            pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         }
         let dir = root.join("voice");
         let generations = || {
@@ -3441,9 +3583,9 @@ mod tests {
         assert_eq!(Some("请在幽默输入法 App 里导入语音包".to_string()), pack::tip(&missing));
         let at = root.join("picked");
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
-        let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);
-        assert!(said.unwrap_err().starts_with("空间不够：导入需要约 17 MB 空闲空间，现在只有 1 MB"));
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        let said = pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);
+        assert!(said.unwrap_err().starts_with("空间不够：导入需要约 17 MB 空闲空间，现在只有 0 MB"));
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         let ready = pack::state(test_checker(), &root);
         assert_eq!(pack::State::Ready { engine: Engine::Base, version: VOICE_MIN_VERSION, size: 8 }, ready);
         assert_eq!(None, pack::tip(&ready));
@@ -3452,7 +3594,7 @@ mod tests {
         assert!(!first.is_empty());
         // the enhanced one in its place is asked about first, and is another generation
         std::fs::write(&at, signed("voice", FUN, VOICE_FUN_MIN_VERSION, VOICE_FUN_FORMAT)).unwrap();
-        let asked = pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root).unwrap();
+        let asked = pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root).unwrap();
         assert_eq!(
             format!(
                 "导入增强语音包（v{VOICE_FUN_MIN_VERSION}，1 MB）会替换现在的基础语音包（v{VOICE_MIN_VERSION}，1 MB），要替换吗？"
@@ -3460,8 +3602,16 @@ mod tests {
             asked
         );
         let watch = crate::packs::Watch::default();
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert_eq!(
             Ok(pack::Imported {
                 engine: Engine::Fun,
@@ -3479,17 +3629,25 @@ mod tests {
         pack::sweep(test_checker(), &root);
         assert_eq!(2, generations());
         // the same again: nothing copied, nothing asked
-        assert_eq!(None, pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root));
-        let again =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        assert_eq!(None, pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root));
+        let again = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert!(again.unwrap().already);
         // an older one of the same engine is asked about
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION + 1, VOICE_FORMAT)).unwrap();
-        pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
+        pack::import(test_checker, runs, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30).unwrap();
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         assert_eq!(
             Some(format!("手机上是更新的 v{}，要换成 v{VOICE_MIN_VERSION} 吗？", VOICE_MIN_VERSION + 1)),
-            pack::replacing(test_checker(), std::fs::File::open(&at).unwrap(), 0, &root)
+            pack::replacing(test_checker(), runs, std::fs::File::open(&at).unwrap(), 0, &root)
         );
         pack::delete(test_checker(), &root).unwrap();
         assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
@@ -3506,8 +3664,16 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         let watch = crate::packs::Watch::default();
         watch.cancel();
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &watch);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &watch,
+        );
         assert_eq!(Err(crate::packs::Stopped::Cancelled), made);
         assert_eq!(pack::State::Missing, pack::state(test_checker(), &root));
         assert!(
@@ -3516,6 +3682,7 @@ mod tests {
         std::fs::write(&at, signed("text", "text", TEXT_MIN_VERSION, TEXT_FORMAT)).unwrap();
         let text = pack::import_watched(
             test_checker,
+            runs,
             std::fs::File::open(&at).unwrap(),
             0,
             u64::MAX,
@@ -3528,8 +3695,16 @@ mod tests {
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         let mut late = Watch::default();
         late.cancel_when_read = true;
-        let made =
-            pack::import_watched(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 1 << 30, &late);
+        let made = pack::import_watched(
+            test_checker,
+            runs,
+            std::fs::File::open(&at).unwrap(),
+            0,
+            u64::MAX,
+            &root,
+            1 << 30,
+            &late,
+        );
         assert!(late.cancelled());
         assert!(matches!(made, Ok(pack::Imported { already: false, .. })), "{made:?}");
         assert!(matches!(pack::state(test_checker(), &root), pack::State::Ready { .. }));

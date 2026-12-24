@@ -2,10 +2,11 @@
 // samples to the Rust talk (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over
 // the keys and the notice bar.
 import { audio } from '@kit.AudioKit';
-import { deviceInfo, power, thermal } from '@kit.BasicServicesKit';
+import { power, thermal } from '@kit.BasicServicesKit';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
+import { CALIBRATION, calibrationDevice } from '../common/VoiceCalibration';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import {
@@ -32,8 +33,6 @@ const OWN_PACK = 'voice/pack.youmopack';
 const OWN_CLIP = 'voice/clip.wav';
 const IMPORTING = '正在导入资源包…';
 const NO_PACK = '导入语音包后才能使用语音输入';
-// in the keyboard's own files: another phone's (a restored backup) would be wrong here
-const CALIBRATION = 'voice-calibration.txt';
 const UNREADABLE = '语音写法读取失败：这次说话没用上你定的写法，文件原样留着';
 const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
@@ -328,8 +327,10 @@ class VoiceInput {
     try {
       const silero = resources.getRawFileContentSync(SILERO);
       const bytes = silero.buffer.slice(silero.byteOffset, silero.byteOffset + silero.byteLength) as ArrayBuffer;
-      const device = `${deviceInfo.productModel} ${deviceInfo.displayVersion}`;
-      this.voice = new Voice(bytes, () => this.turns(), `${Typing.filesOf()}/${CALIBRATION}`, device);
+      // 0.8.0 kept it in the keyboard's own files, which the app does not see
+      const before = `${Typing.filesOf()}/${CALIBRATION}`;
+      const root = Typing.voiceRoot();
+      this.voice = new Voice(bytes, () => this.turns(), root === undefined ? before : `${root}/${CALIBRATION}`, calibrationDevice(), before);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'voice: %{public}s', (e as Error).message);
     }

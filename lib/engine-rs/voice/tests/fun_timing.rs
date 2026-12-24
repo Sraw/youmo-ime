@@ -32,6 +32,13 @@ fn nothing_known_the_guess_then_the_guess_line_scaled_to_one_tick() {
 }
 
 #[test]
+fn an_eight_second_parts_tick_within_a_second_streams() {
+    assert_eq!(None, CalibrationState::NONE.streams());
+    assert_eq!(Some(true), state(200.0, 100.0, 0.0, 1).streams());
+    assert_eq!(Some(false), state(200.0, 101.0, 0.0, 1).streams());
+}
+
+#[test]
 fn ticks_spread_over_parts_fit_a_line_whole_blocks_a_cost_a_second() {
     let mut c = cal(CalibrationState::NONE);
     for (s, ms) in [(1.0, 55), (2.0, 90), (4.0, 157), (6.0, 218), (8.0, 289)] {

@@ -4,10 +4,12 @@ import { common, Want } from '@kit.AbilityKit';
 import { KeyboardAvoidMode, promptAction } from '@kit.ArkUI';
 import { inputMethod } from '@kit.IMEKit';
 import BuildProfile from 'BuildProfile';
+import { batteryInfo } from '@kit.BasicServicesKit';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  PackImport, PackImported, voiceDelete, VoiceImport, VoiceImportDone, voiceIsPack, voicePackState, voiceReplacing, voiceSweep
+  dataStale, journalNote, PackImport, PackImported, packKind, packReplacing, verifyPacks, voiceDelete, VoiceImport, VoiceImportDone,
+  voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
@@ -19,7 +21,7 @@ import { OpenedFiles } from '../common/OpenedFiles';
 import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { SystemPacks } from '../common/SystemPacks';
-import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
+import { BLUE, CARD, Chevron, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
@@ -93,8 +95,13 @@ struct Index {
   @Local current: boolean = false;
   // the text pack is there and the keyboard can type with it
   @Local packOk: boolean = false;
+  // the words and models this build brought are over half a year old
+  @Local stale: boolean = false;
   private store: SettingsStore | undefined = undefined;
   private finding: boolean = false;
+  private verifying: boolean = false;
+  // asked while it ran: the second of two packs picked may have come in behind it
+  private verifyAgain: boolean = false;
   // the system's picker and the keyboard's own switch change the input method without the page being shown again
   private readonly imeChanged = (): void => this.lookReady();
 
@@ -111,6 +118,14 @@ struct Index {
     };
   }
 
+  private lookAge(): void {
+    try {
+      this.stale = dataStale(BuildProfile.WORDS_RELEASES.split(', '), BuildProfile.COMMIT_TIME, Date.now());
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'data: %{public}s', (e as Error).message);
+    }
+  }
+
   private findData(): void {
     const store = this.store;
     if (store === undefined || this.finding) {
@@ -124,6 +139,7 @@ struct Index {
         if (store.dataReady) {
           this.sweepVoice();
           this.themeCrashed(store);
+          this.verify();
         }
       });
   }
@@ -145,6 +161,8 @@ struct Index {
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     this.look();
     this.lookReady();
+    this.lookAge();
+    this.verify();
     // denied as the app started, there again since
     if (this.store?.dataReady === false) {
       this.findData();
@@ -237,39 +255,107 @@ struct Index {
     }
   }
 
-  private confirmed(title: string, message: string, yes: string): Promise<boolean> {
+  // the packs read through where due, as Android's PackStore: a copy the storage changed says so before it types nonsense
+  private verify(): void {
+    const root = this.voiceRoot();
+    if (root === undefined) {
+      return;
+    }
+    if (this.verifying) {
+      this.verifyAgain = true;
+      return;
+    }
+    this.verifying = true;
+    const charge = batteryInfo.chargingStatus;
+    verifyPacks(root, charge === batteryInfo.BatteryChargeState.ENABLE || charge === batteryInfo.BatteryChargeState.FULL)
+      .then((damaged: boolean) => {
+        if (damaged) {
+          journalNote('a pack is damaged', '');
+          this.look();
+        }
+      })
+      .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'verify: %{public}s', e.message))
+      .finally(() => {
+        this.verifying = false;
+        if (this.verifyAgain) {
+          this.verifyAgain = false;
+          this.verify();
+        }
+      });
+  }
+
+  private confirmed(title: string, message: string, yes: string, no: string = '取消'): Promise<boolean> {
     return new Promise<boolean>((done: (yes: boolean) => void) => {
       this.getUIContext().showAlertDialog({
         title: title,
         message: message,
         autoCancel: false,
-        primaryButton: { value: '取消', action: () => done(false) },
+        primaryButton: { value: no, action: () => done(false) },
         secondaryButton: { value: yes, action: () => done(true) }
       });
     });
   }
 
-  private async importVoice(from?: string): Promise<void> {
+  // one or both packs picked at once, each to where its manifest says; one that is neither is refused at [asked]'s row
+  private async pickPacks(asked: string): Promise<void> {
+    const said = asked === 'voice' ? this.voices : this.imports;
+    // the keyboard up on a field here would keep its gate until another field
+    this.getUIContext().getFocusController().clearFocus();
+    try {
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 2, defaultFilePathUri: DOWNLOADS });
+      for (const uri of uris) {
+        await this.importOne(uri, asked);
+      }
+    } catch (e) {
+      said.said = `导入失败：${(e as Error).message}`;
+    }
+  }
+
+  private async importOne(uri: string, asked: string): Promise<void> {
     const store = this.store;
-    if (store === undefined || this.voices.running) {
+    if (store === undefined) {
+      return;
+    }
+    let kind = '';
+    try {
+      if (!store.dataReady) {
+        await store.migrate();
+        this.look();
+      }
+      const root = this.voiceRoot();
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      try {
+        kind = root !== undefined ? packKind(file.fd, root) : '';
+      } finally {
+        fileIo.closeSync(file);
+      }
+    } catch (e) {
+      // the import below says why
+      hilog.warn(0x5970, 'youmo', 'pack: %{public}s', (e as Error).message);
+    }
+    const voice = (kind.length > 0 ? kind : asked) === 'voice';
+    if (voice ? this.voices.running : this.imports.running) {
+      this.getUIContext().getPromptAction().showToast({ message: '正在导入，请稍候' });
+    } else if (voice) {
+      await this.importVoice(uri);
+    } else {
+      await this.importPack(uri);
+    }
+    this.verify();
+  }
+
+  private async importVoice(uri: string): Promise<void> {
+    if (this.voices.running) {
       return;
     }
     try {
-      const uris = from !== undefined ? [from] :
-        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
-      if (uris.length === 0) {
-        return;
-      }
-      if (!store.dataReady) {
-        await store.migrate();
-      }
       const root = this.voiceRoot();
       if (root === undefined) {
         return;
       }
       // read before the file is open: a throw past the confirmation would leave it open
       const free = statfs.getFreeSizeSync(root);
-      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
       let go = false;
       try {
         const asked = voiceReplacing(file.fd, 0, root);
@@ -295,29 +381,7 @@ struct Index {
     if (opened === undefined || store === undefined || !await this.confirmed('资源包', '您想导入这个资源包吗？', '确定')) {
       return;
     }
-    let voice = false;
-    try {
-      if (!store.dataReady) {
-        await store.migrate();
-      }
-      const root = this.voiceRoot();
-      const file = fileIo.openSync(opened, fileIo.OpenMode.READ_ONLY);
-      try {
-        voice = root !== undefined && voiceIsPack(file.fd, root);
-      } finally {
-        fileIo.closeSync(file);
-      }
-    } catch (e) {
-      // the import below says why
-      hilog.warn(0x5970, 'youmo', 'opened pack: %{public}s', (e as Error).message);
-    }
-    if (voice ? this.voices.running : this.imports.running) {
-      this.getUIContext().getPromptAction().showToast({ message: '正在导入，请稍候' });
-    } else if (voice) {
-      await this.importVoice(opened);
-    } else {
-      await this.importPack(opened);
-    }
+    await this.importOne(opened, 'text');
   }
 
   private deleteVoice(): void {
@@ -392,27 +456,32 @@ struct Index {
     }
   }
 
-  private async importPack(from?: string): Promise<void> {
+  private async importPack(uri: string): Promise<void> {
     const store = this.store;
     if (store === undefined || this.imports.running) {
       return;
     }
-    // the keyboard up on a field here would keep its gate until another field
-    this.getUIContext().getFocusController().clearFocus();
     try {
-      const uris = from !== undefined ? [from] :
-        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
-      if (uris.length === 0) {
-        return;
-      }
-      if (!store.dataReady) {
-        await store.migrate();
-        this.look();
-      }
       const dir = store.dataFiles.path('.');
       const free = statfs.getFreeSizeSync(dir);
-      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
-      await this.imports.start(new LibraryRun(), file.fd, () => fileIo.closeSync(file), dir, free, Math.max(this.own, 0));
+      const own = Math.max(this.own, 0);
+      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      let go = false;
+      try {
+        const older = packReplacing(file.fd, dir, own);
+        go = older.length === 0 ||
+          await this.confirmed('替换文字包？', `手机上是更新的 v${older[0]}，要换成 v${older[1]} 吗？`, '替换', '保留');
+        if (!go) {
+          this.imports.kept(older[0], older[1]);
+        }
+      } finally {
+        if (!go) {
+          fileIo.closeSync(file);
+        }
+      }
+      if (go) {
+        await this.imports.start(new LibraryRun(), file.fd, () => fileIo.closeSync(file), dir, free, own);
+      }
     } catch (e) {
       this.imports.said = `导入失败：${(e as Error).message}`;
     }
@@ -468,7 +537,7 @@ struct Index {
         buttonStyle: this.packOk ? ButtonStyleMode.NORMAL : ButtonStyleMode.EMPHASIZED, controlSize: ControlSize.SMALL
       })
         .onClick(() => {
-          this.importPack();
+          this.pickPacks('text');
         })
         .id('pack-import')
     }
@@ -516,7 +585,7 @@ struct Index {
       Row({ space: 12 }) {
         Button(this.voiceThere ? '换一个语音包' : '导入语音包', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
           .onClick(() => {
-            this.importVoice();
+            this.pickPacks('voice');
           })
           .id('voice-pack-import')
         // asked for here, once there is a pack to talk with: the keyboard cannot ask
@@ -640,6 +709,20 @@ struct Index {
           .width('100%')
           .padding({ left: 4, top: 16, bottom: 4 })
 
+          if (this.stale) {
+            Column({ space: 2 }) {
+              Text('这一版已超过半年').fontSize(15).fontColor(HINT_TEXT)
+              Text('新词随新版本发布，到应用市场看看有没有更新').fontSize(13).fontColor(HINT_TEXT)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .width('100%')
+            .padding(12)
+            .margin({ top: 12 })
+            .borderRadius(12)
+            .backgroundColor(HINT_FILL)
+            .accessibilityGroup(true)
+            .id('home-stale')
+          }
           Text(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
             .fontSize(14).fontColor(GREY).fontWeight(FontWeight.Medium).margin({ left: 16, top: 20, bottom: 8 })
           this.steps()

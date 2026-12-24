@@ -5570,3 +5570,81 @@ def st581(d):
     check(titles == ["连按选字母", "九键英文打法", "按键字母"], f"九键一栏里是 {section}")
     check("长按" in held, f"按键字符和快捷键的九键页，5 的弹窗里没有长按：{held[:120]}")
     return f"可添加 {names}；点了第一个后 {after}"
+
+
+@case("ST-590", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的输入法列表",
+      covers="SET-05 SET-06")
+def st590(d):
+    def methods():
+        names = [i for i in _layout_nodes(d.hdc.layout(), "method-")]
+        rows = {i: d._node(i) for i in names if not i.startswith(("method-up-", "method-remove-", "method-add", "method-undo", "method-snack"))}
+        return sorted((i for i in rows if rows[i]), key=lambda i: _middle(rows[i]["bounds"])[1])
+    d._home()
+    d._back_home()
+    d._tap_node("open-settings")
+    d._scroll_to("settings-cat-methods")
+    d._tap_node("settings-cat-methods")
+    d._scroll_to("settings-methods")
+    d._tap_node("settings-methods")
+    time.sleep(1)
+    before = methods()
+    check(len(before) >= 2, f"列表里只有 {before}")
+    last = before[-1]
+    d._tap_node(last.replace("method-", "method-remove-", 1))
+    time.sleep(0.8)
+    d.shot("full", "底下深色的一条「已移除 …」和「撤销」")
+    check(d._node("method-undo"), "删了没有「撤销」")
+    check(last not in methods(), f"{last} 还在")
+    d._tap_node("method-undo")
+    time.sleep(1)
+    check(methods() == before, f"撤销后是 {methods()}，原来是 {before}")
+    x, y = _middle(d._node(last)["bounds"])
+    top = _middle(d._node(before[0])["bounds"])[1]
+    # held first: a drag at once scrolls the page
+    d.hdc.sh(f"uitest uiInput drag {x} {y} {x} {top - 60} 600")
+    time.sleep(1.5)
+    after = methods()
+    d.shot("full", f"{last} 拖到了最上面")
+    check(after[0] == last, f"拖完是 {after}")
+    return f"{before} 拖成 {after}"
+
+
+@case("ST-591", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的关于和开发者页",
+      covers="ST-31 ST-199")
+def st591(d):
+    def said(id):
+        return (d._node(id) or {}).get("text", "")
+    def developer():
+        d._home()
+        d._back_home()
+        d._tap_node("open-settings")
+        d._scroll_to("settings-about")
+        d._tap_node("settings-about")
+        time.sleep(1)
+        facts = {i: said(i) for i in ("about-data", "about-processor", "about-commit-time")}
+        d._scroll_to("about-developer")
+        d._tap_node("about-developer")
+        time.sleep(1)
+        return facts
+    facts = developer()
+    check(all(facts.values()) and re.search("档 · .*内核", facts["about-processor"]), f"关于里是 {facts}")
+    check(said("dev-panics") == "引擎出错（panic）0 次", f"开发者页写 {said('dev-panics')!r}")
+    d._tap_node("editor_info_inspector")
+    d._back_home()
+    d.open_field("url")
+    time.sleep(2)
+    developer()
+    d.shot("full", "开发者页：检查器开着，列出刚才那个框的信息")
+    check(said("dev-field-inputPattern") == "URI (6)", f"inputPattern 是 {said('dev-field-inputPattern')!r}")
+    d._tap_node("dev-logs")
+    time.sleep(1.5)
+    d.shot("full", "实时日志：一行一条，有 field: pattern=6")
+    lines = _layout_texts(d.hdc.layout())
+    check(any("field: pattern=6" in t for t in lines), f"日志里是 {lines[-6:]}")
+    d._tap_node("log-clear")
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(1)
+    d._tap_node("editor_info_inspector")
+    time.sleep(0.8)
+    check(d._node("dev-field-inputPattern") is None, "检查器关了那几行还在")
+    return str(facts)

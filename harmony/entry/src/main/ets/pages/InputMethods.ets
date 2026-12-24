@@ -1,12 +1,14 @@
 // 输入法: the input methods 🌐 goes round, in order; adding, moving and removing them, as Android's page of that name.
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { aboutOf, addable, ENABLED_METHODS, movedUp, nameOf, removed } from '../common/InputMethods';
+import { aboutOf, addable, ENABLED_METHODS, movedTo, movedUp, nameOf, putBack, removed } from '../common/InputMethods';
 import { QUICK_SWITCH, Settings, SettingsStore, Writer } from '../common/Settings';
+import { TouchGuide } from '../ime/Speech';
 import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
+const SNACK_MS = 5000;
 
 @Entry
 @ComponentV2
@@ -14,10 +16,37 @@ struct InputMethodsPage {
   private store: SettingsStore | undefined = undefined;
   @Local s: Settings = new Settings();
   @Local adding: boolean = false;
+  // the one just removed and where it was, while 撤销 is offered; empty: none
+  @Local gone: string = '';
+  private goneAt: number = 0;
+  private snackTimer: number = -1;
 
   onPageShow(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
     this.s = this.store.read();
+    TouchGuide.look();
+  }
+
+  aboutToDisappear(): void {
+    clearTimeout(this.snackTimer);
+  }
+
+  private remove(im: string): void {
+    this.goneAt = this.s.methods.indexOf(im);
+    this.save((e: string[]) => removed(e, im));
+    if (this.s.methods.includes(im)) {
+      return;
+    }
+    this.gone = im;
+    clearTimeout(this.snackTimer);
+    this.snackTimer = setTimeout(() => this.gone = '', TouchGuide.stays(SNACK_MS));
+    TouchGuide.announce(`已移除 ${nameOf(im)}，可以撤销`);
+  }
+
+  private undo(): void {
+    const im = this.gone;
+    this.gone = '';
+    this.save((e: string[]) => putBack(e, im, this.goneAt));
   }
 
   // [change] of the list as it is now: of one that did not read, the installed list would be written over the user's
@@ -33,6 +62,9 @@ struct InputMethodsPage {
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
     });
     this.s = store.read();
+    if (this.s.methods.includes(this.gone)) {
+      this.gone = '';
+    }
   }
 
   private putQuick(on: boolean): void {
@@ -55,19 +87,36 @@ struct InputMethodsPage {
           SwitchLine({ title: '在常用的两个之间切换', on: this.s.quickSwitch, name: QUICK_SWITCH, put: (on: boolean) => this.putQuick(on) })
           Text('隔一会儿再按 🌐，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样')
             .fontSize(13).fontColor(GREY)
-          Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选').fontSize(13).fontColor(GREY).margin({ top: 8 })
-          ForEach(this.s.methods, (im: string, i: number) => {
-            Row({ space: 8 }) {
-              Text(nameOf(im)).fontSize(18).layoutWeight(1).id(`method-${im}`)
-              Button('上移').fontSize(14).enabled(i > 0)
-                .onClick(() => this.save((e: string[]) => movedUp(e, im)))
-                .id(`method-up-${im}`)
-              Button('删除').fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.s.methods.length > 1)
-                .onClick(() => this.save((e: string[]) => removed(e, im)))
-                .id(`method-remove-${im}`)
-            }
-            .width('100%')
-          }, (im: string, i: number) => `${i} ${im} ${this.s.methods.length}`)
+          Text('键盘上的 🌐 键按这里的顺序切换，长按它可以直接选。按住一行拖动可以改顺序').fontSize(13).fontColor(GREY).margin({ top: 8 })
+          // the page's own scroll moves it: a list that scrolled too would take the drag
+          List() {
+            ForEach(this.s.methods, (im: string) => {
+              ListItem() {
+                Row({ space: 8 }) {
+                  Text(nameOf(im)).fontSize(18).layoutWeight(1).id(`method-${im}`)
+                  // the drag's way for a screen reader, too
+                  Button('上移').fontSize(14).enabled(this.s.methods.indexOf(im) > 0)
+                    .onClick(() => this.save((e: string[]) => movedUp(e, im)))
+                    .id(`method-up-${im}`)
+                  Button('删除').fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.s.methods.length > 1)
+                    .onClick(() => this.remove(im))
+                    .id(`method-remove-${im}`)
+                }
+                .width('100%')
+                .padding({ top: 4, bottom: 4 })
+                .backgroundColor($r('sys.color.background_primary'))
+              }
+            }, (im: string) => im)
+              .onMove((from: number, to: number) => {
+                // by name: the list read again as it is saved may be another
+                const im = this.s.methods[from];
+                this.save((e: string[]) => movedTo(e, im, to));
+              })
+          }
+          .width('100%')
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.None)
+          .id('methods')
           if (addable(this.s.methods).length > 0) {
             Button(this.adding ? '收起' : '添加').onClick(() => this.adding = !this.adding).id('method-add')
           }
@@ -96,6 +145,19 @@ struct InputMethodsPage {
       .align(Alignment.Top)
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       .backgroundColor($r('sys.color.background_primary'))
+      if (this.gone.length > 0) {
+        Row() {
+          Text(`已移除 ${nameOf(this.gone)}`).fontSize(15).fontColor(Color.White).layoutWeight(1)
+          Text('撤销').fontSize(15).fontColor('#80CCFF').padding(8).accessibilityRole(AccessibilityRoleType.BUTTON)
+            .onClick(() => this.undo()).id('method-undo')
+        }
+        .width('92%')
+        .padding({ left: 16, right: 8, top: 6, bottom: 6 })
+        .margin({ bottom: 8 })
+        .borderRadius(8)
+        .backgroundColor('#24292F')
+        .id('method-snack')
+      }
     }
     .width('100%')
     .height('100%')

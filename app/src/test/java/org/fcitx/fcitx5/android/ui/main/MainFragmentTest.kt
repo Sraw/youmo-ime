@@ -4,16 +4,16 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
-import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustDataAge
+import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The data's age is its release day: an old tree built today is warned of too. */
 class MainFragmentTest {
 
     @Test
@@ -38,38 +38,16 @@ class MainFragmentTest {
     }
 
     @Test
-    fun theDayIsReadFromTheReleasesTag() {
-        // 2026-10-05T00:00Z
-        assertEquals(1_791_158_400_000L, dataDay("engine-data-20261005-3"))
-        assertEquals(1_791_158_400_000L, dataDay("engine-data-20261005"))
-    }
-
-    @Test
-    fun aTagWithNoDayHasNone() {
-        assertNull(dataDay("engine-data-latest"))
-        assertNull(dataDay("engine-data-20261399-1"))
-    }
-
-    @Test
-    fun theReleaseBuiltInHasADay() {
+    fun theReleasesBuiltInHaveADay() {
         // a tag renamed out of the pattern would silently fall back to the build time
-        assertNotNull(BuildConfig.ENGINE_DATA, dataDay(BuildConfig.ENGINE_DATA))
+        MainFragment.DATA_RELEASES.forEach { assertNotNull(it, RustDataAge.madeAt(listOf(it))) }
     }
 
     @Test
-    fun aMonthsTagIsReadFromItsFirstDay() {
-        // 2026-10-01T00:00Z
-        assertEquals(1_790_812_800_000L, dataDay("words-202610"))
-        assertNull(dataDay("words-202613"))
-        assertNotNull(BuildConfig.ENGINE_WORDS, dataDay(BuildConfig.ENGINE_WORDS))
-    }
-
-    @Test
-    fun theDataIsAsNewAsTheNewestOfItsParts() {
-        // a word pack of this month over a model of January
-        assertEquals(1_790_812_800_000L, dataDay("engine-data-20260101-1", "words-202610"))
-        assertEquals(1_791_158_400_000L, dataDay("engine-data-20261005-3", "words-202610"))
-        assertEquals(1_790_812_800_000L, dataDay("engine-data-latest", "words-202610"))
-        assertNull(dataDay("engine-data-latest", "words-latest"))
+    fun theHomePageHasNoOldDataCardWhereTheEngineLibraryFails() {
+        assertTrue(MainFragment.dataOutdated { true })
+        assertFalse(MainFragment.dataOutdated { throw UnsatisfiedLinkError() })
+        assertFalse(MainFragment.dataOutdated { throw NoClassDefFoundError() })
+        assertFalse(MainFragment.dataOutdated { throw InternalException("panic") })
     }
 }

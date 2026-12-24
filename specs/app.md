@@ -2102,6 +2102,14 @@ Rules for settings, all decided:
    search it by that are not in its title go in `SearchKeywords` (and the three `search_keywords.xml`).
 6. Describe it in `docs/settings.md`.
 
+**开发者 on HarmonyOS** (`pages/Developer`, `pages/Logs`, from 关于; ffi-ohos `journal.rs`). An app cannot read hilog back, so
+the app and the keyboard each keep a log of their own in the data group, two halves of 128 KiB, and 实时日志 shows both by
+time. It is made to be sent to us, so a line is a fixed event name or an error's class and numbers: never a message that
+could quote text, a word, a clip, or which app a field is in. The hilog lines go through the same door, stripped alike. What
+an app says of a field is written, for 编辑器信息检查器, only while that is on, and deleted when it is turned off
+(`FieldInfo.ets`). Panics are counted by a hook in either process into one file. A new log line: `journalNote` with numbers.
+Tested by `journal.rs` and `FieldInfo.test.ets`.
+
 ## Theme files (`data/theme/`)
 
 A custom theme is `files/host-theme/<name>.json` and the files it names beside it, by file name
@@ -2852,7 +2860,8 @@ block again without it is deleted (youmo-voice's `blocking::deleted`).
   `FunHeat.tier`, then `FunTalk.heat`, which only lowers it for the talk.
 - Speed: `FunTalk.calibrationAfter` is kept per device fingerprint and pack version (`VoiceFunCalibration`,
   device-protected prefs) and passed to the next talk. 语音输入's 语音包 row estimates from it: an 8 s part's tick
-  within 1 s is 说话时就出字.
+  within 1 s is 说话时就出字 (`CalibrationState::streams`, both platforms'). HarmonyOS keeps the calibration in the data
+  group, where the app's page can read it, and takes over the keyboard's own file of 0.8.0 once.
 - Notices (`VoiceRun`'s `Hint::Notice`, each once a talk): HOT and BEHIND are status lines; STOPPED (60 s behind) also stops the
   microphone as an audio-focus loss does (the run's `stop_now`), what was said still recognized and typed.
 - Give-up: once stopped, `VoiceRun`'s `Tick` asks `FunTalk.overdue` (15 s from the last final text) every

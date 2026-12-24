@@ -1,6 +1,6 @@
 import {
   ABBREVIATIONS, addable, AUX_CODE, AUX_MODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, removed, storedAs, STROKE_ORDER,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_SINGLES, TONE_MODE, TYPOS, ENGLISH_SUGGEST, methodsOf, movedTo, movedUp, putBack, optionIn, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -233,12 +233,17 @@ export default function settingsTest() {
       expect(settingsOf(new Map([[DOUBLE_SPACE, 'Question']])).doubleSpace).assertEqual('Question');
     });
 
+    // @Uat("ST-590")
     it('input_methods_are_the_users_in_order_and_as_installed_where_none_are_kept', 0, () => {
       expect(settingsOf(new Map()).methods.join()).assertEqual('engine-pinyin,keyboard-us');
       expect(settingsOf(new Map([[ENABLED_METHODS, '["keyboard-us","gone","engine-pinyin","keyboard-us"]']])).methods.join())
         .assertEqual('keyboard-us,engine-pinyin');
       expect(methodsOf('[]').length + methodsOf('{').length + methodsOf('null').length).assertEqual(6);
       expect(movedUp(['a', 'b', 'c'], 'c').join() + movedUp(['a', 'b'], 'a').join()).assertEqual('a,c,ba,b');
+      expect(movedTo(['a', 'b', 'c'], 'a', 2).join() + movedTo(['a', 'b', 'c'], 'c', 0).join() + movedTo(['a'], 'b', 0).join())
+        .assertEqual('b,c,ac,a,ba');
+      expect(putBack(['a', 'c'], 'b', 1).join() + putBack(['a'], 'c', 5).join() + putBack(['b', 'a'], 'a', 0).join())
+        .assertEqual('a,b,ca,cb,a');
       expect(removed(['a', 'b'], 'a').join() + removed(['b'], 'b').join()).assertEqual('bb');
     });
 

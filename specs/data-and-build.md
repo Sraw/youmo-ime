@@ -306,6 +306,18 @@ they stay: a pack carries no code.
   readable through logs why it copies anew (`pack import: … not used: …`).
   What fails after the copy (the restart, the state told) is logged: the import stands, counted.
   The user's file is never deleted; the results say they may delete it.
+  HarmonyOS asks the same question, in its own dialog (`packReplacing`, ffi-ohos `packs::replacing`), and refuses only
+  what is no newer than the pack the app carries. It maps the one file in place, so there is no generation to copy anew:
+  `verifyPacks` reads both packs through when `shelf::verify_due` says (Android's rule: once after an import, then every 30
+  days while charging) and marks one gone wrong beside it, by its stamp, which `packState` and `SystemPacks.check` read in both
+  processes. The picker takes two; `packKind` sends each to its own import by its signed manifest, not by the button.
+- **Which phone may have the enhanced pack** is `youmo-pack`'s `engine_refusal` (the CPU's missing instructions, then 5 GiB
+  of memory), asked before a byte is copied: Android's `DeviceEngineSupport`, HarmonyOS's `this_phone`. Unreadable memory
+  refuses nobody. Tested in the pack crate and ffi-ohos's `voice`.
+- **How old the data is** (`settings/src/data_age.rs`): over half a year by the day in the release tags, by the commit's
+  time where no tag has one; the home page then says so. Android has the tags from BuildConfig; HarmonyOS's
+  `entry/hvigorfile.ts` reads them, with the commit, out of `EngineDataPlugin.kt` into BuildProfile, so a pin renamed
+  there fails its build.
 - **Storage.** Device-protected (`createDeviceProtectedStorageContext().filesDir/packs`), so Direct Boot
   reads it before the first unlock, and an upgrade keeps it. Excluded from cloud and key/value backup
   (over 25 MB); a device transfer carries it. Loading checks the signature and each file's size, not

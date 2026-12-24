@@ -6,7 +6,8 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
+import { CALIBRATION, calibrationDevice } from '../common/VoiceCalibration';
+import { voiceEstimate, VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
 import { DiagAsk, HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
@@ -282,8 +283,10 @@ struct VoiceSettingsPage {
     }
     this.lastTalk = lastTalk(store.dataFiles.path('.'));
     try {
-      const p = voicePackState(store.dataFiles.path('.'));
-      this.packLine = p.line;
+      const root = store.dataFiles.path('.');
+      const p = voicePackState(root);
+      const estimate = voiceEstimate(root, `${root}/${CALIBRATION}`, calibrationDevice());
+      this.packLine = estimate.length > 0 ? `${p.line} · ${estimate}` : p.line;
       this.card = this.imports.running ? '正在导入资源包…' : p.tip;
     } catch (e) {
       this.packLine = `语音包现在读不了：${(e as Error).message}`;

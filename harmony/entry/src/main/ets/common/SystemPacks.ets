@@ -4,7 +4,7 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { Opener, PacksSwept, PackState, packState, packStateWithin, sweepPacks } from 'libyoumo_ohos.so';
+import { Opener, packDamaged, PacksSwept, PackState, packState, packStateWithin, sweepPacks } from 'libyoumo_ohos.so';
 import { OpenPack, PACK_NAME, PackDoors, PackFound, PackLook, packToUse, PackTries } from './Packs';
 import { SettingsStore } from './Settings';
 
@@ -76,7 +76,8 @@ export class SystemPacks implements PackDoors {
   }
 
   check(pack: OpenPack, own: number): PackState {
-    const key = `${own}/${pack.stamp}`;
+    // found damaged since (verifyPacks), by the app perhaps, and this the keyboard
+    const key = `${own}/${pack.stamp}/${packDamaged(pack.path)}`;
     if (SystemPacks.state === undefined || SystemPacks.checked !== key || SystemPacks.state.gate === 'later') {
       SystemPacks.state = packState(pack.path, own);
       SystemPacks.checked = key;

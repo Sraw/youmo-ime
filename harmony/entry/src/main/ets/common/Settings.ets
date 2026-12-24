@@ -77,6 +77,9 @@ export const SWIPE_DOWN = 'swipe_down';
 export const SWIPE_LEFT = 'swipe_left';
 export const SWIPE_RIGHT = 'swipe_right';
 export const SPACE_MOVES = 'space_swipe_move_cursor';
+// 开发者's, not in a backup
+export const VERBOSE_LOG = 'verbose_log';
+export const FIELD_INSPECTOR = 'editor_info_inspector';
 export const QUICK_SWITCH = 'quick_switch_input_methods';
 // the keyboard's: the input method in use before the current one, for 🌐 to go back to after a restart
 export const LAST_OTHER_METHOD = 'last_other_input_method';
@@ -396,6 +399,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   methods: string[] = methodsOf('');
   /** 🌐 after a pause back to the one used before. */
   quickSwitch: boolean = true;
+  verboseLog: boolean = false;
+  fieldInspector: boolean = false;
   lastOtherMethod: string = '';
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
@@ -591,6 +596,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.options = optionsOf(keys);
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.quickSwitch = app(QUICK_SWITCH, true) !== false;
+    s.verboseLog = app(VERBOSE_LOG, false) === true;
+    s.fieldInspector = app(FIELD_INSPECTOR, false) === true;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
     s.systemRows = SYSTEM_ROWS.map((key: string) => {

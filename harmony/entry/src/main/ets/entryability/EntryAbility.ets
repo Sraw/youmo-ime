@@ -5,6 +5,7 @@ import { router as routing, uiObserver, window } from '@kit.ArkUI';
 import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
 import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { openJournal } from '../common/Journal';
 import { kindOf } from '../common/OpenedKind';
 import { inGroup, linked, NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf } from '../common/OpenedFiles';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
@@ -37,7 +38,8 @@ export default class EntryAbility extends UIAbility {
     this.first = uatPage(want, this.first);
     uatLook(want, this.context);
     this.asked(want);
-    SettingsStore.of(this.context, Writer.APP).migrate()
+    const store = SettingsStore.of(this.context, Writer.APP);
+    store.migrate().then(() => openJournal(store, false))
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
     Restores.start(this.context);
   }

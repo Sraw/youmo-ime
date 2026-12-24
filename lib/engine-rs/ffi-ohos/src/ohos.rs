@@ -48,12 +48,14 @@ const LOG_APP: c_int = 0;
 
 // the class is public; the message private, since an engine's message can quote what was typed
 pub(crate) fn hilog(level: Level, class: &str, message: &str) {
+    crate::logged(level, class, message);
     print(level, class, message, c"%{public}s: %{private}s");
 }
 
 /// A line of numbers alone (a talk's timings, the cores it ran on): public, so a phone's log shows it, as Android's
 /// `voice talk:` is in every build's.
 pub(crate) fn hilog_numbers(class: &str, message: &str) {
+    crate::journal::note(Level::Info, class, message);
     print(Level::Info, class, message, c"%{public}s: %{public}s");
 }
 
@@ -2133,11 +2135,13 @@ pub fn replay_check(root: String) -> String {
     }
 }
 
-/// The text pack imported, as [PackImport::run] answers; `outcome`: imported, cancelled or refused ([said]: why).
+/// The text pack imported, as [PackImport::run] answers; `outcome`: imported, cancelled or refused ([said]: why);
+/// [newer]: the version of the newer pack it took the place of, 0 for none.
 #[napi(object)]
 pub struct PackImported {
     pub outcome: String,
     pub version: i32,
+    pub newer: i32,
     pub said: String,
 }
 
@@ -2170,12 +2174,12 @@ impl Task for PackImporting {
             packs::import(&checker, file, Path::new(&self.dir), self.free, self.own, &self.watch, probe)
         }))
         .map_err(|_| failed("the engine panicked".into()))?;
-        let (outcome, version, said) = match made {
-            Ok(m) => ("imported", m.version, String::new()),
-            Err(packs::Stopped::Cancelled) => ("cancelled", 0, String::new()),
-            Err(packs::Stopped::Refused(said)) => ("refused", 0, said),
+        let (outcome, version, newer, said) = match made {
+            Ok(m) => ("imported", m.version, m.newer.unwrap_or(0), String::new()),
+            Err(packs::Stopped::Cancelled) => ("cancelled", 0, 0, String::new()),
+            Err(packs::Stopped::Refused(said)) => ("refused", 0, 0, said),
         };
-        Ok(PackImported { outcome: outcome.into(), version, said })
+        Ok(PackImported { outcome: outcome.into(), version, newer, said })
     }
 
     fn resolve(&mut self, _env: Env, made: PackImported) -> Result<PackImported> {
@@ -2209,6 +2213,50 @@ impl PackImport {
     pub fn cancel(&self) {
         self.watch.cancel();
     }
+}
+
+/// The newer text pack in the data group's [dir] the one in [fd] would replace, to be asked about before its import: the
+/// version there, then [fd]'s; empty for nothing to ask. [own]: the version of the app's own pack, 0 for none.
+#[napi(catch_unwind)]
+pub fn pack_replacing(fd: i32, dir: String, own: i32) -> Result<Vec<i32>> {
+    let asked = packs::replacing(&youmo_pack::built::checker(), borrowed(fd)?, Path::new(&dir), own);
+    Ok(asked.map(|(there, new)| vec![there, new]).unwrap_or_default())
+}
+
+pub struct Verifying {
+    dir: String,
+    charging: bool,
+}
+
+#[napi]
+impl Task for Verifying {
+    type Output = bool;
+    type JsValue = bool;
+
+    fn compute(&mut self) -> Result<bool> {
+        let dir = Path::new(&self.dir);
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
+        let text = packs::verify(&youmo_pack::built::checker(), dir, now as i64, self.charging);
+        let voice = crate::voice::pack::verify(youmo_pack::built::checker(), dir, self.charging);
+        Ok(text || voice)
+    }
+
+    fn resolve(&mut self, _env: Env, damaged: bool) -> Result<bool> {
+        Ok(damaged)
+    }
+}
+
+/// The packs in the data group's [dir] read through off the caller's thread where they are due ([packs::verify]): whether
+/// either turned out damaged, which its state says from then on.
+#[napi(catch_unwind)]
+pub fn verify_packs(dir: String, charging: bool) -> AsyncTask<Verifying> {
+    AsyncTask::new(Verifying { dir, charging })
+}
+
+/// Whether [verify_packs] found the pack at [path] damaged: [pack_state] is asked again then.
+#[napi(catch_unwind)]
+pub fn pack_damaged(path: String) -> bool {
+    packs::damaged(Path::new(&path))
 }
 
 /// A pack as this build takes it; `gate`: empty for one it opens, else unsigned, needsUpdate, needsNewerApp (with the

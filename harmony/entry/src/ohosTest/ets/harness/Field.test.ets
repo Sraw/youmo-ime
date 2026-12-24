@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { sumRead, TouchAct } from 'libyoumo_ohos.so';
+import { journalClear, journalRead, sumRead, TouchAct } from 'libyoumo_ohos.so';
 import { preferences } from '@kit.ArkData';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
@@ -43,6 +43,25 @@ export default function fieldHarnessTest() {
       expect(deleted).assertEqual('deleteForward 1');
       expect(toldDelete).assertEqual('1 1');
       expect(text).assertEqual('你');
+    }));
+    // the log can be sent to us: a field is there by its numbers, never what is typed in it or what it says of itself
+    // @Uat("ST-29")
+    it('theLogHasTheFieldAndNothingTyped', 0, async () => harnessCase('FieldHarness/theLogHasTheFieldAndNothingTyped', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const root = Typing.voiceRoot() ?? '';
+      journalClear(root);
+      const next = new FakeField();
+      h.switchField(next);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      const log = journalRead(root);
+      const text = next.text;
+      h.close();
+      expect(text).assertEqual('你好');
+      expect(log).assertContain('field: pattern=');
+      expect(/你好|nihao|bundle/.test(log)).assertFalse();
     }));
     // ⌫ back to a sum offers it again, as a digit typed would; with the cursor mid-number (10*2|5) the sum before it is
     // not the one written: nothing

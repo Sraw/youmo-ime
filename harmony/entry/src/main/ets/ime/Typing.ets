@@ -16,6 +16,7 @@ import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METH
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { slotOf } from '../common/KeyboardChoices';
+import { noteField, openJournal } from '../common/Journal';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
 import { SystemPacks } from '../common/SystemPacks';
@@ -454,6 +455,7 @@ export class Typing {
     onStoreWanted(() => Typing.letGo());
     // the layouts and themes are files of the data directory, which is found only now
     Typing.storeWork = Typing.store.migrate().then(() => {
+      openJournal(store, true);
       Typing.chooseLayouts();
       Typing.setSystemDark(Typing.systemDark);
       const dir = Typing.store?.foundPath('');
@@ -765,6 +767,8 @@ export class Typing {
     Typing.attributes(attribute);
     Typing.checkField(same);
     Typing.trySettings();
+    // after them: the inspector just turned off writes no more
+    noteField(Typing.store, Typing.settings, attribute);
     Typing.session?.start();
     if (Typing.engine !== undefined) {
       const engine = Typing.engine;
@@ -1276,6 +1280,7 @@ export class Typing {
     Typing.ink?.restart();
     Typing.endInput(false);
     Typing.attributes(attribute);
+    noteField(Typing.store, Typing.settings, attribute);
     Typing.checkField(false);
     Typing.tellWriting();
     Typing.tellCaps();

@@ -6,7 +6,7 @@ ios	TM-*	认不出终端：系统不告诉键盘是哪个应用，和普通的�
 harmony,ios	HK-24 HW-16 PAN-18 PAN-27 PR-03 PR-04 PR-05 PR-106 PR-107 PR-109 PR-110 PR-111 T9-45 VO-11	密码框由系统换成它自己的键盘
 harmony,ios	ST-02 ST-47 ST-156 ST-157 ST-158 ST-159 ST-165 ST-166 ST-167 ST-168 ST-169 ST-194 ST-223	还没做（P82）：设置里的搜索
 harmony,ios	LC-20 ST-25	界面只有简体中文
-harmony	ST-29 ST-119 ST-196 ST-199	还没做（P52、P53）：开发者页、日志和本机处理器那一栏
+harmony	ST-119	还没做（P81）：改错后问要不要记住，没有次数可看
 ios	ST-29 ST-119 ST-196 ST-199	还没做（P99）：开发者页、日志；没有本机处理器那一栏
 harmony,ios	TB-03	系统不让输入法叫应用撤销、重做
 harmony,ios	KB-53 TB-90	没有接系统的自动填充
@@ -51,7 +51,7 @@ ios	EN-12	还没做（P45）：英文词库页
 harmony	WD-21 WD-30	还没做（P11）：「你的词」的排序、多选
 ios	ST-570 ST-571 ST-572 ST-573	安卓的编码行样式；iPhone 自己的用例见 ST-574
 android,ios	ST-575	鸿蒙自己的用例；安卓见 ST-570，iPhone 见 ST-574
-android,ios	SET-42 SET-43	鸿蒙自己的用例
+android,ios	SET-42 SET-43 SET-48 ST-590 ST-591	鸿蒙自己的用例
 android,harmony	ST-574	iPhone 自己的用例；安卓、鸿蒙的开关见 ST-570
 harmony,ios	TB-443	安卓自己的用例；鸿蒙见 TB-444，iPhone 见 TB-445
 android,ios	TB-444	鸿蒙自己的用例；安卓见 TB-443，iPhone 见 TB-445
