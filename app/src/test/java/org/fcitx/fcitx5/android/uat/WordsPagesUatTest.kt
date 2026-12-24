@@ -338,6 +338,27 @@ class WordsPagesUatTest : SettingsPageUat() {
         assertTrue(api.calls.toString(), "learning(RestoreCorrection(texts=[teh]))" in api.calls)
     }
 
+    @Test
+    @Uat("WD-133")
+    fun englishWordsForgottenAreTakenBack() {
+        val teh = UserWord("teh", "", UserWord.Kind.LEARNED, count = 3f, neverCorrected = true)
+        api.englishWords += teh
+        api.learned = { op ->
+            when (op) {
+                is LearningOp.ForgetEnglish -> { api.englishWords.removeAll { it.text in op.texts }; LearningResult.Done(9) }
+                is LearningOp.Undo -> { api.englishWords += teh; LearningResult.Done() }
+                else -> LearningResult.Done()
+            }
+        }
+        open(SettingsRoute.UserWordList(UserWord.Kind.LEARNED.name, english = true))
+        until("listed") { "teh" in shown() }
+        act("teh", R.string.forget_word)
+        until("forgotten") { "teh" !in shown() && activity.resources.getQuantityString(R.plurals.learning_removed, 1, 1) in shown() }
+        view(s(R.string.learning_undo)).performClick()
+        until("back") { "teh" in shown() }
+        assertTrue(api.calls.toString(), "learning(Undo(token=9))" in api.calls)
+    }
+
     private fun wordDialog(text: String, pinyin: String) {
         val d = dialog()
         val (t, p) = KeyboardHarness.all(d.window!!.decorView).filterIsInstance<EditText>().toList()

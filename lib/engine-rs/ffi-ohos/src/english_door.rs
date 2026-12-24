@@ -1,7 +1,7 @@
 //! 英文词库 for ArkTS, on the keyboard's engine, which alone holds the learning; the app asks through
 //! the settings (common/Words.ets).
 
-use crate::ohos::{Engine, failed};
+use crate::ohos::{Engine, WordsRemoved, failed};
 use napi_derive_ohos::napi;
 use napi_ohos::Result;
 
@@ -36,9 +36,10 @@ impl Engine {
         self.typist.add_english_word(&text).map_err(failed)
     }
 
+    /// Undone by `undo_removal`; the disk refusing it, nothing is forgotten.
     #[napi(catch_unwind)]
-    pub fn forget_english_words(&self, texts: Vec<String>) -> Result<()> {
-        self.typist.forget_english_words(&texts).map_err(failed)
+    pub fn forget_english_words(&self, texts: Vec<String>) -> Result<WordsRemoved> {
+        self.typist.forget_english_words(&texts).map(Into::into).map_err(failed)
     }
 
     #[napi(catch_unwind)]

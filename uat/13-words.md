@@ -354,10 +354,10 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 <!-- learning: U-86 D17 F3108 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，按 PY-34 让「汪小明」成为你的词，点 s h i，长按第五个候选 C 选 **固定首位**，按 PY-29 屏蔽「是」；另外按 TBL-36 在五笔的 fghy 下屏蔽「寸」。
 - **操作**：打开 **用户词库**，点 **清空学到的**，读确认框，不勾 **全部清空**，确认；回测试页打「他」，点 d l；点 ⌫ 删掉，点 **。**，点 w x m；点 ⌫，点 s h i。再打开 **用户词库**，点 **清空学到的**，勾 **全部清空**，读确认框，确认；回测试页点 w a n g x i a o m i n g；点 ⌫，点 s h i；切到五笔，点 f g h y。
-- **预期**：不勾时确认框逐项写着清什么、留什么，写明自定义短语不在这里清、清空以后不能"退回恢复前"；清空后「他 dl」第一个是没学过时的那个；wxm 里仍有「汪小明」（还是你的词，次数 0）；shi 的第一个仍是 C；候选里仍没有「是」。勾上后确认框写明"屏蔽的 2 个词会重新出现"（「是」和码表里的「寸」），并改为"回到刚装好，清掉：…"，固定、屏蔽、你的词都列在清掉里，"留下"只有自定义短语；清空后「王小明」第一、候选里没有「汪小明」；shi 里有「是」，C 不再固定；fghy 下「寸」又出现了。
+- **预期**：不勾时确认框逐项写着清什么、留什么，写明表情和符号的「最近」一起清，自定义短语、常用词、快速输入不在这里清，这次安装存的自动备份一起删、清空以后不能"退回恢复前"；清空后「他 dl」第一个是没学过时的那个；wxm 里仍有「汪小明」（还是你的词，次数 0）；shi 的第一个仍是 C；候选里仍没有「是」。勾上后确认框写明"屏蔽的 2 个词会重新出现"（「是」和码表里的「寸」），并改为"回到刚装好，清掉：…"，固定、屏蔽、你的词都列在清掉里，"留下"只有自定义短语、常用词和快速输入；清空后「王小明」第一、候选里没有「汪小明」；shi 里有「是」，C 不再固定；fghy 下「寸」又出现了。
 - **JVM**：`LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll`（:lib:ime-eval:uatTest，真数据）（不勾：他 dl 第一和没学过时一样、wxm 有汪小明、shi 第一仍 C、没有是；勾上：王小明第一、没有汪小明、是回来、fghy 有寸（确认框文字是界面））；勾上时词表里这一版读不懂的行（以后的版本写的）也删掉、不在下一版里回来见 Rust `a_clear_of_everything_empties_the_lists_of_the_lines_this_build_does_not_read`（只有后来的版本写的文件才看得到，设备上造不出），这次没读出来的词表文件也删掉、下次启动不回来见 Rust `a_clear_deletes_a_list_that_did_not_read_or_says_it_could_not`；设备上不跑。
 - **Rust**：`a_clear_deletes_the_voice_list_that_did_not_read_or_says_it_could_not`（语音总是这样写的词表读不出来时，**全部清空** 也删掉它；删不掉就说）。
-- **鸿蒙**：设备上手工照做「不勾全部清空」那一半（设置 → 用户词库 → **清空学到的**）：清空后学到的（他 dl 的「点了」）没了，汪小明还在；之前恢复过备份的，**学习备份** 里「退回恢复前」变灰。
+- **鸿蒙**：设备上手工照做「不勾全部清空」那一半（设置 → 用户词库 → **清空学到的**），确认框写的见 Settings.test.ets：清空后学到的（他 dl 的「点了」）没了，汪小明还在；之前恢复过备份的，**学习备份** 里「退回恢复前」变灰。
 
 ### WD-30 [P1] 搜索、多选删除、点"撤销"就回来
 <!-- learning: U-80 -->
@@ -389,8 +389,8 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 ### WD-65 [P0] 打开自定义短语、常用词页不提示「已添加」，已有的不会被撤销删掉
 - **前提**：B0-设置；已有自定义短语 `bj` →「北京」，常用词「米字旁 → 米、糸」「木字旁 → 木」。
 - **操作**：进 **词库与短语 → 自定义短语**，等列表出来；点 **+** 加 `sh` →「上海」；返回。进 **常用词**，等列表出来；⋮ → **导入** 一个只有「你好 → 您好」的文件，确认框点确定；返回再进这两页。
-- **预期**：打开两页时底部都不弹「已添加 N 个项目 / 撤销」（0.6.0 和 0.6.1 测试版会弹，点撤销就把已有的短语、常用词全删了，离开页面时存成空的）；手动加短语照常提示「已添加 sh,1=上海」；导入常用词后列表是三条，底部不弹「已添加 3 个项目 / 撤销」（那个撤销连导入前就有的两条也删）；回来两页的条目都在。
-- **JVM**：`ListPagesReadUatTest.openingTheCustomPhrasesOffersNoUndoOfThePhrasesRead`（打开不弹，手动加照常提示，存下两条）、`ListPagesReadUatTest.openingOrImportingTheCommonWordsOffersNoUndoThatDeletesThem`（打开、导入都不弹撤销，存下三条）；设备上不跑。
+- **预期**：打开两页时底部都不弹「已添加 N 个项目 / 撤销」（0.6.0 和 0.6.1 测试版会弹，点撤销就把已有的短语、常用词全删了，离开页面时存成空的）；手动加短语照常提示「已添加 sh,1=上海」；导入常用词后列表是三条，底部写「新增 1 个，更新 0 个」，那里的 **撤销** 只退掉这次导入（0.6.x 的「已添加 3 个项目」连导入前就有的两条也删）；回来两页的条目都在。
+- **JVM**：`ListPagesReadUatTest.openingTheCustomPhrasesOffersNoUndoOfThePhrasesRead`（打开不弹，手动加照常提示，存下两条）、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`（打开不弹，导入的撤销只退掉导入，存下三条）；设备上不跑。
 
 ### WD-38 [P1] 带拼音的 GBK 词库里夹着几行只写词的，照样能导入
 - **前提**：无（JVM）。
@@ -618,6 +618,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：选择器里 `phrases-wd80` 和 `shot.png` 都能选（不灰）；`phrases-wd80` 照常导入，页底提示条「导入了 N 条短语」，列表里有 sh →「上海」；`shot.png` 提示「没有导入：这不是文本文件」，列表不变。**常用词**、**语音输入 → 语音写法** 的 ⋮ → **导入** 和 **通用输入 → 导入辅助码码表** 的选择器也一样什么文件都能选（三星的「我的文件」以前把不是 `.txt` 的文件灰掉）。
 - **JVM**：`OpenedFilesUatTest.theTextImportsPickAnyFile`（三页的选择器要的是 `*/*`）、`OpenedFilesUatTest.aPhraseFileOfAnyNameImportsAndOneThatIsNoTextIsRefused`。
 - **设备**：脚本（只跑 `phrases-wd80` 的导入）。
+- **鸿蒙**：WD-129、WD-130、WD-131（提示是「没能导入：这不是文本文件」）。
 
 ### WD-81 [P2] [共用] 屏蔽过的多音词又手动加回，五笔、笔画里也有
 - **前提**：B0-五笔，启用笔画；**用户词库 → 屏蔽的词** 里有「大夫」（在拼音里打 dafu，长按「大夫」屏蔽）。
@@ -715,3 +716,32 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：鸿蒙，B0。
 - **操作**：在 **手动添加的词** 里先后加「澜境花园」（lan jing hua yuan）、「鲸喵屿」（jing miao yu），回试用框打开一次键盘再回来；右上角菜单勾 **最近学到的在前**；长按一个词，点 **全选**、**删除**，确认；点底下的 **撤销**；回试用框打 lanjinghuayuan；点「鲸喵屿」选 **编辑**，改成「鲸喵湾」（jing miao wan），打 jingmiaowan、jingmiaoyu。
 - **预期**：勾上后「鲸喵屿」在前；多选时标题写「已选 2 个」，确认框问「删除这 2 个词？」；删后列表空了，底下写「已删掉 2 个」；撤销后两个都回来，「澜境花园」照样是首选；改后 jingmiaowan 首选「鲸喵湾」，jingmiaoyu 没有「鲸喵屿」。
+
+### WD-129 [P1] 鸿蒙：自定义短语多选删除、导入 GBK 文件，都能撤销
+- **前提**：鸿蒙，B0；「下载」里有 GBK 编码的 `gbk-phrases.txt`（`dz,1=北京市海淀区`、`sh,1=上海`）和一张照片 `photo.jpg`。
+- **操作**：**自定义短语 → 导入** 选 `gbk-phrases.txt`，点底下的 **撤销**；再导入一次；导入选那张照片；长按一条，点 **全选**、**删除**，点 **撤销**；回试用框打 dz。
+- **预期**：导入后底下写「导入了 2 条短语」，中文没有乱码；撤销后一条都没有；选照片时说「没能导入：这不是文本文件」，列表不变；多选时标题写「已选 2 个」，删后写「已删掉 2 个」；撤销后两条照原来的次序回来，dz 出「北京市海淀区」。撤销只退掉这一次删的、导入的，中间改过的不动。
+- **自动**：撤销退掉哪些见 ListUndo.test.ets `onlyTheChangeItselfIsTurnedBack`、`aDeletionIsTakenBackOnTheFileAsItIsNow`、`whatWasNotKeptIsNotOfferedAndAnUndoNotKeptIsOfferedAgain`；读哪些编码见 Rust `a_picked_file_reads_in_each_charset_and_a_picture_is_refused`。
+
+### WD-130 [P1] 鸿蒙：常用词多选删除、导入，都能撤销
+- **前提**：鸿蒙，B0；「下载」里有 `common-words.txt`（两个词）和一张照片。
+- **操作**：**常用词 → 导入** 选它，看完结果点 **确定**，点底下的 **撤销**；导入选那张照片；再导入 `common-words.txt`；长按一个，点 **全选**、**删除**，点 **撤销**。
+- **预期**：导入后底下写「新增 2 个，更新 0 个」；撤销后一个都没有；选照片时说「这不是文本文件」；删后写「已删掉 2 个」，撤销后两个都回来。**全部删除** 之后也能撤销。
+
+### WD-131 [P1] 鸿蒙：语音写法多选删除、导入 UTF-16 文件，都能撤销
+- **前提**：鸿蒙，B0，有语音包（编包时给 `VOICE_PACK`；没有时语音写法点不开，脚本记「阻塞」）；「下载」里有 UTF-16 编码的 `utf16-writing.txt`（微信 → WeChat；公里 → km，只在数字后面）和一张照片。
+- **操作**：**语音输入 → 语音写法 → 导入** 选它，点 **确定**，点底下的 **撤销**；导入选那张照片；再导入 `utf16-writing.txt`；长按一条，点 **全选**、**删除**，点 **撤销**。
+- **预期**：导入后两条都在，没有乱码；撤销后一条都没有；选照片时说「这不是文本文件」；删后写「已删掉 2 个」，撤销后两条都回来。**全部删除** 撤销后，文件里读不懂的行也回来。
+- **自动**：Voice.test.ets `rulesAllDeletedComeBackWithTheLinesNotRead`。
+
+### WD-132 [P1] 鸿蒙：英文词库多选忘掉，能撤销
+- **前提**：鸿蒙，B0。
+- **操作**：**英文词库** 里加 Youmoo、Jingmiao，回试用框打开一次键盘再回来；长按一个，点 **全选**、**忘掉**，确认，马上点 **撤销**；再全部忘掉一次，点搜索框让键盘先做完，再点 **撤销**，回试用框打开一次键盘，回来看。
+- **预期**：确认框问「忘掉这 2 个词？」；忘掉后底下写「已删掉 2 个」；两次撤销后两个词都在，次数和「不再自动改」跟原来一样，中间学到的词也在。
+- **自动**：Words.test.ets `englishForgottenIsOffTheListAtOnceAndUndoneByWhatWasKeptOfIt`、Rust `english_words_forgotten_are_put_back_by_an_engine_opened_since_with_what_was_added_meanwhile`、`english_words_forgotten_are_put_back_whole_once_the_record_is_folded`（中间过了一夜，学习记录整理过）。
+
+### WD-133 [P1] 安卓：英文词库忘掉的词、导入的常用词和语音写法，都能撤销
+- **前提**：英文词库里有 teh（「不再自动改」，打过几次）；常用词有「米字旁 → 米、糸」「木字旁 → 木」；语音写法有「微信 → WeChat」。
+- **操作**：**英文词库** 里点 teh 选 **忘掉**，点底部提示里的 **撤销**；**常用词** 导入只有「你好 → 您好」的文件，点 **撤销**，再导入一次后离开；**语音写法** 导入「微信 → Weixin」「克 → g」，点 **撤销**。
+- **预期**：忘掉后提示「已删掉 1 个」，撤销后 teh 回来，次数和「不再自动改」跟原来一样；常用词导入后提示「新增 1 个，更新 0 个」，撤销后只少这次导入的，原来两条都在；语音写法提示「新增 1 条，更新 1 条」，撤销后「微信」又写成 WeChat。
+- **JVM**：`WordsPagesUatTest.englishWordsForgottenAreTakenBack`、`EngineBackedHostApiTest`、`ListPagesReadUatTest.anImportOfCommonWordsIsUndoneAloneAndOpeningOffersNoUndo`、`VoiceWritingPageUatTest.aRuleAddedImportedExportedSavedAndAllDeleted`；设备上不跑。

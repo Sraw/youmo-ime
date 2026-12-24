@@ -751,10 +751,8 @@ internal object EnglishWords : WordSource(
 ) {
     override suspend fun words(fcitx: HostApi) = fcitx.englishWords()
 
-    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long {
-        fcitx.forgetEnglishWords(words.map { it.text })
-        return LearningResult.NO_UNDO
-    }
+    override suspend fun remove(fcitx: HostApi, words: List<UserWord>): Long =
+        (fcitx.learning(LearningOp.ForgetEnglish(words.map { it.text })) as? LearningResult.Done)?.undo ?: LearningResult.NO_UNDO
 
     // whether it is still corrected first: an added word may never have been typed
     override fun detail(res: Resources, word: UserWord): String {
