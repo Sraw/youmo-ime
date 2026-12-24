@@ -106,7 +106,6 @@ pub struct State {
     raised: Cell<bool>,
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: Cell<bool>,
-    // the last key, and when
     // the last key, when it was pressed, and when it was last asked about
     asked: Cell<Option<(Pressed, i64, i64)>>,
     // whether the text before the cursor was read for the key being asked about, and until when it is not read
