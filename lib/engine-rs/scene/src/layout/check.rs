@@ -245,7 +245,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     let mut errors: Vec<Finding> = Vec::new();
     let mut warnings: Vec<Finding> = Vec::new();
     let source = text.strip_prefix(BOM).unwrap_or(text);
-    let Some(layout) = read(text, &mut errors) else {
+    let Some(layout) = read(text, app_version, &mut errors) else {
         return Report {
             errors,
             warnings,
@@ -901,13 +901,21 @@ pub(crate) fn name_problem(name: &str, sources: &Sources) -> Option<&'static str
 }
 
 // as the app reads a file: byte limit, then the BOM dropped (PackLayouts.read)
-fn read(text: &str, errors: &mut Vec<Finding>) -> Option<Layout> {
+fn read(text: &str, app_version: &str, errors: &mut Vec<Finding>) -> Option<Layout> {
     let bytes = text.len();
     if bytes > pack_layouts::MAX_BYTES {
         errors.push(found(0, "too-big", &[&bytes.to_string(), &pack_layouts::MAX_BYTES.to_string()]));
         return None;
     }
-    let parsed = reader::layout(text.strip_prefix(BOM).unwrap_or(text));
+    let source = text.strip_prefix(BOM).unwrap_or(text);
+    let parsed = reader::layout(source);
+    // a later app's binding reads as a mistake: which app it wants says more
+    if parsed.value().is_none()
+        && let Some(m) = reader::later_build(source, app_version)
+    {
+        errors.push(found(0, "newer", &[&m]));
+        return None;
+    }
     if parsed.value().is_none() {
         errors.extend(parsed.problems().iter().map(|p| found(p.line, "read", &[&p.message])));
     }

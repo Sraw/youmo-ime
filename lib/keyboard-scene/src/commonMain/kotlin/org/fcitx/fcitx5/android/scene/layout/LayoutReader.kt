@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.scene.SceneText
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.rules.KeyNames
+import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.xml.Attributes
 import org.fcitx.fcitx5.android.scene.xml.Xml
 import org.fcitx.fcitx5.android.scene.xml.XmlElement
@@ -21,6 +22,12 @@ object LayoutReader {
     fun layout(source: String): Parsed<Layout> = when (val xml = Xml.parse(source)) {
         is Parsed.Failed -> xml
         is Parsed.Ok -> layout(xml.value)
+    }
+
+    /** The `<meta min-app>` of a layout, read or not, where it is newer than [app]. */
+    fun laterBuild(source: String, app: String): String? {
+        val root = (Xml.parse(source) as? Parsed.Ok)?.value?.takeIf { it.name == "keyboard" } ?: return null
+        return root.all("meta").firstNotNullOfOrNull { meta -> meta["min-app"]?.takeIf { ThemeReader.newer(it, app) } }
     }
 
     fun fragment(source: String): Parsed<Fragment> = when (val xml = Xml.parse(source)) {

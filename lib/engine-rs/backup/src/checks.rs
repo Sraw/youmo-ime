@@ -149,7 +149,10 @@ impl<'a> Checks<'a> {
     /// The layout `id` in `file`.
     pub fn layout(&self, id: &str, file: &Path) -> Result<(), Fault> {
         let text = text(file)?;
-        let layout = layouts::layout(&text).or_null().ok_or(BAD)?;
+        let Some(layout) = layouts::layout(&text).or_null() else {
+            let later = layouts::later_build(&text, self.app_version).is_some();
+            return Err(if later { Fault::Skip(SkipReason::NewerItem) } else { BAD });
+        };
         holds(layout.id == id && id.len() <= check::MAX_ID && check::FAMILIES.contains(&layout.family.as_str()))?;
         let report = safely("the layout could not be checked", 0, || {
             Parsed::ok(check::check(&text, self.sources(), self.app_version, None, false))

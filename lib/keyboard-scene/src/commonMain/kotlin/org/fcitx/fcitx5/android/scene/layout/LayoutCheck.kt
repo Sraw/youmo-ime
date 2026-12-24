@@ -134,7 +134,7 @@ object LayoutCheck {
         val warnings = ArrayList<Finding>()
         val newRule: (Finding) -> Unit = { if (strict) errors += it else warnings += it }
         val source = text.removePrefix(BOM)
-        val layout = read(text, errors) ?: return Report(errors, warnings, null, emptyList(), emptyList(), emptyList(), BASE_VERSION)
+        val layout = read(text, appVersion, errors) ?: return Report(errors, warnings, null, emptyList(), emptyList(), emptyList(), BASE_VERSION)
         val minApp = minApp(layout)
         val pads = if (layout.family == "number") layout.pads ?: listOf("full") else emptyList()
         layout.meta?.minApp?.let { if (ThemeReader.newer(it, appVersion)) errors += Finding(0, "newer", listOf(it)) }
@@ -405,13 +405,19 @@ object LayoutCheck {
     }
 
     // as the app reads a file: byte limit, then the BOM dropped (PackLayouts.read)
-    private fun read(text: String, errors: MutableList<Finding>): Layout? {
+    private fun read(text: String, appVersion: String, errors: MutableList<Finding>): Layout? {
         val bytes = text.encodeToByteArray().size
         if (bytes > PackLayouts.MAX_BYTES) {
             errors += Finding(0, "too-big", listOf(bytes.toString(), PackLayouts.MAX_BYTES.toString()))
             return null
         }
-        val parsed = LayoutReader.layout(text.removePrefix(BOM))
+        val source = text.removePrefix(BOM)
+        val parsed = LayoutReader.layout(source)
+        // a later app's binding reads as a mistake: which app it wants says more
+        if (parsed !is Parsed.Ok) LayoutReader.laterBuild(source, appVersion)?.let {
+            errors += Finding(0, "newer", listOf(it))
+            return null
+        }
         parsed.problems().takeIf { parsed !is Parsed.Ok }?.forEach { errors += Finding(it.line, "read", listOf(it.message)) }
         return (parsed as? Parsed.Ok)?.value
     }
