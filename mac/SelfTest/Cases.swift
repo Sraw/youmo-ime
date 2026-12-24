@@ -345,15 +345,18 @@ let cases: [Case] = [
         equal(after(far, "qiu"), after(String(far.suffix(64)), "qiu"), "a long text as its end")
         equal(c.field.read.map(\.length).max(), 64, "no more than 64")
     },
-    // a program slow to tell its text
+    // a program slow to say where the cursor is, and one slow to tell its text
     Case(name: "slow") { c in
         c.up()
-        c.field.text = "他在银行取"
-        c.field.late = 1
-        c.hands.took = []
-        equal(c.put("qian qian "), "前前", "as with no text before it")
-        check(c.hands.took.allSatisfy { $0 < 100 }, "no key held: \(c.hands.took.map { Int($0) }) ms")
-        equal(c.field.read.count, 1, "asked once")
+        for (program, at, late, first) in [("com.microsoft.Word", 0.2, 0.0, "前"), ("com.apple.Pages", 0.0, 0.2, "钱")] {
+            c.field.program = program
+            c.field.text = "他在银行取"
+            (c.field.lateAt, c.field.late, c.field.read, c.hands.took) = (at, late, [], [])
+            let put = c.put("qian qian ")
+            check(put.hasPrefix(first) && put.count == 2, "\(program): \(put)")
+            check(c.hands.took.filter { $0 > 100 }.count == 1, "one key held: \(c.hands.took.map { Int($0) }) ms")
+            equal(c.field.read.count, at > 0 ? 0 : 1, "its text asked for")
+        }
     },
     // words the model knows, as others are never a word before, read before the cursor and never typed
     Case(name: "unread") { c in

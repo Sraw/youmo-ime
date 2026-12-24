@@ -273,12 +273,12 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.before, [String(repeating: "好", count: 64), String(repeating: "好", count: 62) + "你好"])
         // one that says no more than its length, and one that gives all it has
         let silent = FakeField()
-        silent.name = "silent"
+        (silent.name, silent.program) = ("silent", "org.example.silent")
         silent.text = "一"
         silent.tells = false
         _ = type("n", in: silent)
         let whole = FakeField()
-        whole.name = "whole"
+        (whole.name, whole.program) = ("whole", "org.example.whole")
         whole.text = String(repeating: "一", count: 65)
         whole.tellsAll = true
         _ = type("n", in: whole)
@@ -309,25 +309,70 @@ final class ShellTests: XCTestCase {
         XCTAssertEqual(engine.before, [String(repeating: "好", count: 63)])
     }
 
-    func testAProgramThatTellsItsTextSlowlyHoldsNoKeyAndIsNotAskedAgainForAWhile() {
+    func testAFullTextFromItsStartIsNotWhatIsBeforeTheCursor() {
+        field.tellsAll = true
+        // one unit longer than what was asked for, the emoji first: all that is before the cursor, then what is after it too
+        for (n, text, at, told) in [(0, "😀" + String(repeating: "好", count: 63), 65, String(repeating: "好", count: 63)), (1, "😀好", 2, nil)] {
+            let one = FakeField()
+            one.program = "org.example.\(n)"
+            (one.tellsAll, one.text, one.selected) = (true, text, NSRange(location: at, length: 0))
+            _ = type("n", in: one)
+            XCTAssertEqual(engine.before.last, .some(told))
+        }
+    }
+
+    func testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText() {
         field.text = "今天"
-        field.late = 1
-        let start = Date()
-        XCTAssertEqual(type("ni "), [true, true, true])
-        XCTAssertLessThan(Date().timeIntervalSince(start), 0.5)
-        XCTAssertEqual(engine.before, [nil])
-        XCTAssertEqual(type("ni "), [true, true, true])
-        XCTAssertEqual(field.read.count, 1)
+        field.lateAt = 0.1
+        XCTAssertEqual(type("ni ni "), Array(repeating: true, count: 6))
+        XCTAssertEqual(engine.before, [nil, nil])
+        XCTAssertEqual([field.asked, field.read.count], [1, 0], "and not asked again")
+        field.lateAt = 0
+        around.pass(59_999)
+        _ = type("ni ")
+        XCTAssertEqual(field.asked, 1)
+        around.pass(1)
+        _ = type("ni ")
+        XCTAssertEqual([field.asked, field.read.count], [2, 1])
+        XCTAssertEqual(engine.before.last, "今天你好你好你好")
+    }
+
+    func testAProgramSlowWithItsTextOrWithNoneIsAskedOnceAMinute() {
+        let none = FakeField()
+        (none.program, none.tells, none.text) = ("org.example.none", false, "今天")
+        (field.late, field.text) = (0.1, "今天")
+        for one in [field, none] {
+            _ = type("ni ni ", in: one)
+            XCTAssertEqual(one.read.count, 1)
+            one.name += "+"
+            _ = type("ni ", in: one)
+            XCTAssertEqual(one.read.count, 1, "nor another field of it")
+        }
+        XCTAssertEqual(engine.before, ["今天", nil, nil, nil, nil, nil], "there by then, it is told")
         let other = FakeField()
-        other.program = "com.apple.Notes"
-        other.text = "明天"
-        _ = type("n ", in: other)
-        XCTAssertEqual(engine.before.last, "明天", "another program is")
-        field.late = 0
+        (other.program, other.text) = ("com.apple.Notes", "明天")
+        _ = type("ni ni ", in: other)
+        XCTAssertEqual(engine.before.suffix(2), ["明天", "明天你好"], "another program is asked")
         around.pass(60_000)
         _ = type("n")
-        XCTAssertEqual(engine.before.last, "今天你好你好")
-        XCTAssertFalse(engine.before.dropLast().contains("今天"), "what came late")
+        XCTAssertEqual(field.read.count, 2)
+    }
+
+    func testTheTextOfAPasswordATerminalOrAnUnknownProgramIsNotEvenAskedFor() {
+        let front = Holder.program(bundle: "com.apple.TextEdit", regular: true, front: true)
+        let behind = Holder.program(bundle: "com.apple.Safari", regular: true, front: false)
+        for (n, (program, held)) in [("com.apple.TextEdit", front), ("com.apple.TextEdit", behind), ("com.apple.Terminal", .nobody),
+                                     (nil, .nobody), ("com.apple.SecurityAgent", .nobody)].enumerated() {
+            let one = FakeField()
+            (one.name, one.program, one.text) = ("\(n)", program, "今天")
+            around.held = held
+            _ = type("n", in: one)
+            XCTAssertEqual([one.asked, one.read.count], [0, 0], "\(program ?? "none") \(held)")
+        }
+        XCTAssertTrue(engine.before.allSatisfy { $0 == nil })
+        around.held = .nobody
+        _ = type("n")
+        XCTAssertEqual(field.asked, 1)
     }
 
     func testAWordSaidForAMomentGoesByItself() {

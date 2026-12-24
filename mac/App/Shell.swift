@@ -44,7 +44,8 @@ final class Shell {
         guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
-        let shown = engine.key(key: key, before: engine.reads(key: key) ? around.before(client) : nil)
+        let read = typing?.kind == Self.readable && engine.reads(key: key)
+        let shown = engine.key(key: key, before: read ? around.before(client) : nil)
         // a modifier let go may say a word; another key does nothing then, and a window is not laid out twice for each
         if !key.up || press.modifier || changes(shown) { show(shown, client) }
         if shown.taken { told = nil } else if !key.up { tell(client) }
@@ -139,6 +140,8 @@ final class Shell {
         engine?.focus(field: field, kind: kind)
     }
 
+    // a password's, a terminal's or an unknown program's text is not even asked for
+    private static let readable = MacField(secret: false, private: false, program: .ordinary)
     private static let anywhere = NSRange(location: NSNotFound, length: NSNotFound)
 
     // what is composed ends as its letters, and nothing stays over it
@@ -272,46 +275,36 @@ class Around {
 
     func quit() { exit(0) }
 
-    // since when, and by whom, a key was kept waiting for the text
-    private var slow: [String: Int64] = [:]
-    private static let waitMs = 30, againMs: Int64 = 60_000
+    // since when a program is not asked: it was slow, or told nothing
+    private var silent: [String: Int64] = [:]
+    private static let waitMs = 30.0, againMs: Int64 = 60_000
 
-    private final class Told: @unchecked Sendable {
-        var text: String?
-    }
-
-    /// The text before the cursor, asked for at the first letter of a word alone. nil: the program tells none, or not while
-    /// the key may wait; one like that is not asked again for a minute. What comes late is dropped, as it is of another word.
+    /// The text before the cursor, asked for at the first letter of a word alone. nil: the program tells none. The key waits
+    /// for it, as a client is only to be called on the main thread; so a program that was slow, or told none, is not asked
+    /// again for a minute.
     func before(_ client: Client) -> String? {
         let program = client.bundleIdentifier() ?? ""
-        if let since = slow[program], now() - since < Self.againMs { return nil }
-        let told = Told(), done = DispatchSemaphore(value: 0)
-        DispatchQueue.global(qos: .userInteractive).async {
-            let text = Self.read(client)
-            told.text = text
-            done.signal()
-        }
-        guard done.wait(timeout: .now() + .milliseconds(Self.waitMs)) == .success else {
-            slow[program] = now()
-            return nil
-        }
-        slow[program] = nil
-        return told.text
+        if let since = silent[program], now() - since < Self.againMs { return nil }
+        let start = ProcessInfo.processInfo.systemUptime
+        let late = { (ProcessInfo.processInfo.systemUptime - start) * 1000 > Self.waitMs }
+        let at = client.selectedRange()
+        let text = late() ? nil : Self.text(client, before: at.location)
+        silent[program] = text == nil || late() ? now() : nil
+        return text
     }
 
     // no more than 64 UTF-16 units before the cursor or the selection
-    private static func read(_ client: Client) -> String? {
-        let at = client.selectedRange()
-        guard at.location != NSNotFound, at.location >= 0 else { return nil }
-        let range = NSRange(location: max(0, at.location - 64), length: min(64, at.location))
+    private static func text(_ client: Client, before at: Int) -> String? {
+        guard at != NSNotFound, at >= 0 else { return nil }
+        let range = NSRange(location: max(0, at - 64), length: min(64, at))
         guard range.length > 0 else { return "" }
         guard let text = client.attributedSubstring(from: range)?.string as NSString? else { return nil }
-        // begun inside an emoji, it may have half of it, or all and be one longer
+        // begun inside an emoji, it may have the half of it, or all and be one longer: either is left out
         let half = text.length > 0 && UTF16.isTrailSurrogate(text.character(at: 0))
-        let whole = text.length == range.length + 1 && UTF16.isLeadSurrogate(text.character(at: 0))
+        let whole = range.location > 0 && text.length == range.length + 1 && UTF16.isLeadSurrogate(text.character(at: 0))
         // some give all they have whatever is asked for
         guard text.length <= range.length || whole else { return nil }
-        return half ? text.substring(from: 1) : text as String
+        return text.substring(from: half ? 1 : whole ? 2 : 0)
     }
 
     func kind(_ client: Client) -> MacField { macField(bundle: client.bundleIdentifier(), holder: holder()) }

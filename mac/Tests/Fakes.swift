@@ -3,6 +3,9 @@ import InputMethodKit
 
 /// A program's field, with what was done to it in order.
 class FakeField: NSObject, IMKTextInput {
+    /// As InputMethodKit's own, which raises on any other thread and so ends the process.
+    private static func onMain() { precondition(Thread.isMainThread, "a client called off the main thread") }
+
     var program: String? = "com.apple.TextEdit"
     var name = "field"
     var text = "", marked = ""
@@ -13,6 +16,7 @@ class FakeField: NSObject, IMKTextInput {
     private func string(_ s: Any!) -> String { (s as? NSAttributedString)?.string ?? s as? String ?? "" }
     var onInsert: (String) -> Void = { _ in }
     func insertText(_ s: Any!, replacementRange _: NSRange) {
+        Self.onMain()
         onInsert(string(s))
         said.append("insert \(string(s))")
         text += string(s)
@@ -23,43 +27,89 @@ class FakeField: NSObject, IMKTextInput {
         if code == 51 { text = String(text.dropLast()) } else if (s.unicodeScalars.first?.value ?? 0) >= 0x20 { text += s }
     }
     func setMarkedText(_ s: Any!, selectionRange: NSRange, replacementRange _: NSRange) {
+        Self.onMain()
         said.append("mark \(string(s))|\(selectionRange.location)")
         marked = string(s)
     }
     /// Where the cursor or a selection is; its end otherwise.
     var selected: NSRange?
-    func selectedRange() -> NSRange { selected ?? NSRange(location: text.utf16.count, length: 0) }
-    func markedRange() -> NSRange { NSRange(location: text.utf16.count, length: marked.utf16.count) }
+    func selectedRange() -> NSRange {
+        Self.onMain()
+        asked += 1
+        Thread.sleep(forTimeInterval: lateAt)
+        return selected ?? NSRange(location: text.utf16.count, length: 0)
+    }
+    func markedRange() -> NSRange {
+        Self.onMain()
+        return NSRange(location: text.utf16.count, length: marked.utf16.count)
+    }
     /// The program tells its text, all of it whatever is asked for where `tells` is more than the range.
     var tells = true, tellsAll = false
     var read: [NSRange] = []
-    /// How long it takes to tell it, in seconds.
-    var late = 0.0
+    /// How long it takes to tell it, and where the cursor is, in seconds; how often it was asked for that.
+    var late = 0.0, lateAt = 0.0
+    var asked = 0
     func attributedSubstring(from range: NSRange) -> NSAttributedString! {
+        Self.onMain()
         read.append(range)
         Thread.sleep(forTimeInterval: late)
         guard tells else { return nil }
         return NSAttributedString(string: tellsAll ? text : (text as NSString).substring(with: range))
     }
-    func length() -> Int { XCTFailRead(); return 0 }
+    func length() -> Int {
+        Self.onMain()
+        XCTFailRead()
+        return 0
+    }
     func characterIndex(for _: NSPoint, tracking _: IMKLocationToOffsetMappingMode, inMarkedRange: UnsafeMutablePointer<ObjCBool>!) -> Int {
+        Self.onMain()
         inMarkedRange?.pointee = ObjCBool(insideMarked)
         return 0
     }
     func attributes(forCharacterIndex _: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
+        Self.onMain()
         lineHeightRectangle?.pointee = caret
         return [:]
     }
-    func validAttributesForMarkedText() -> [Any]! { [] }
-    func overrideKeyboard(withKeyboardNamed _: String!) {}
-    func selectMode(_: String!) {}
-    func supportsUnicode() -> Bool { true }
-    func bundleIdentifier() -> String! { program }
-    func windowLevel() -> CGWindowLevel { 25 }
-    func supportsProperty(_: TSMDocumentPropertyTag) -> Bool { false }
-    func uniqueClientIdentifierString() -> String! { name }
-    func string(from _: NSRange, actualRange _: NSRangePointer!) -> String! { XCTFailRead(); return nil }
-    func firstRect(forCharacterRange _: NSRange, actualRange _: NSRangePointer!) -> NSRect { caret }
+    func validAttributesForMarkedText() -> [Any]! {
+        Self.onMain()
+        return []
+    }
+    func overrideKeyboard(withKeyboardNamed _: String!) {
+        Self.onMain()
+    }
+    func selectMode(_: String!) {
+        Self.onMain()
+    }
+    func supportsUnicode() -> Bool {
+        Self.onMain()
+        return true
+    }
+    func bundleIdentifier() -> String! {
+        Self.onMain()
+        return program
+    }
+    func windowLevel() -> CGWindowLevel {
+        Self.onMain()
+        return 25
+    }
+    func supportsProperty(_: TSMDocumentPropertyTag) -> Bool {
+        Self.onMain()
+        return false
+    }
+    func uniqueClientIdentifierString() -> String! {
+        Self.onMain()
+        return name
+    }
+    func string(from _: NSRange, actualRange _: NSRangePointer!) -> String! {
+        Self.onMain()
+        XCTFailRead()
+        return nil
+    }
+    func firstRect(forCharacterRange _: NSRange, actualRange _: NSRangePointer!) -> NSRect {
+        Self.onMain()
+        return caret
+    }
 }
 
 /// Composes letters as they come and puts in 你好 at a space; takes nothing else. Its own bookkeeping is what it was told.
