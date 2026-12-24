@@ -35,7 +35,7 @@ fn main() {
     let there = run.clone();
     std::thread::spawn(move || told(&there));
     let setup = Setup { computer: Computer::Linux, data, app: app(), checker: built::checker() };
-    let system = Linux { log: RefCell::new(Log::open()), last: RefCell::default(), run: run.clone() };
+    let system = Linux { log: Log::open(), last: RefCell::default(), run: run.clone() };
     serve::serve(&system, setup, &Sockets { run, typing: true }, own, &Numbers::default(), &to, &heard)
 }
 
@@ -60,7 +60,7 @@ fn app() -> PathBuf {
 }
 
 struct Linux {
-    log: RefCell<Log>,
+    log: Log,
     // of the notes: the one before the end has what it was
     last: RefCell<String>,
     run: PathBuf,
@@ -106,11 +106,12 @@ impl System for Linux {
     }
 
     fn note(&self, line: String) {
-        self.log.borrow_mut().line(&line);
+        self.log.line(&line);
         *self.last.borrow_mut() = line;
     }
 
     fn ended(&self, code: i32, why: Ended) {
+        self.log.flush();
         eprintln!("youmo-engine: ends with {code}, {why:?}: {}", self.last.borrow());
         // it may have ended before there was a folder
         if folder::make(&self.run).is_ok() {
