@@ -96,8 +96,8 @@ pub struct State {
     unheard: Cell<bool>,
     // the last key, and when
     asked: Cell<Option<(Pressed, i64)>>,
-    // the key the text before the cursor was read for, and until when it is not read
-    read_for: Cell<Option<(Pressed, i64)>>,
+    // whether the text before the cursor was read for the key being asked about, and until when it is not read
+    was_read: Cell<bool>,
     rests: Cell<i64>,
     // in a word whose letters go to the program, as in 英
     passing: Cell<bool>,
@@ -173,7 +173,7 @@ impl TextService {
             raised: Cell::new(true),
             unheard: Cell::new(false),
             asked: Cell::new(None),
-            read_for: Cell::new(None),
+            was_read: Cell::new(false),
             rests: Cell::new(0),
             passing: Cell::new(false),
             terminal: Cell::new(std::env::current_exe().is_ok_and(|e| is_terminal(&e))),
@@ -295,7 +295,11 @@ impl State {
     // earlier message's; asked about and then given, it is one key.
     fn time_of(&self, key: Pressed) -> i64 {
         let now = now_ms() as i64;
-        let time = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS).map_or(now, |(_, at)| at);
+        let same = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS);
+        if same.is_none() {
+            self.was_read.set(false);
+        }
+        let time = same.map_or(now, |(_, at)| at);
         self.asked.set(Some((key, time)));
         time
     }
@@ -308,10 +312,10 @@ impl State {
             && !self.unheard.get()
             && !self.passing.get()
             && now >= self.rests.get()
-            && self.read_for.get() != self.asked.get()
+            && !self.was_read.get()
             && self.link.borrow().as_ref().is_some_and(Link::is_up);
         if reads {
-            self.read_for.set(self.asked.get());
+            self.was_read.set(true);
         }
         reads
     }
