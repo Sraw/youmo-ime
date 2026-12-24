@@ -413,7 +413,11 @@ mod tests {
         assert_eq!(told(&world), ["今天"]);
         letter(&mut door, ' ');
         letter(&mut door, 'n');
-        assert_eq!(told(&world), ["今天天"]);
+        assert_eq!(told(&world), [""; 0], "from before what went in");
+        letter(&mut door, ' ');
+        door.before(1, "今天天气");
+        letter(&mut door, 'n');
+        assert_eq!(told(&world), ["今天天气"]);
         letter(&mut door, ' ');
         letter(&mut door, 'n');
         assert_eq!(told(&world), [""; 0], "the engine knows what it put in");
