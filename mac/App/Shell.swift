@@ -44,8 +44,13 @@ final class Shell {
         guard let engine, let key = macKey(press: press) else { return false }
         look(again: client)
         if typing?.kind.secret == true { return false }
-        let read = typing?.kind == Self.readable && engine.reads(key: key)
-        let shown = engine.key(key: key, before: read ? around.before(client) : nil)
+        var before: String?
+        if typing?.kind == Self.readable, engine.reads(key: key) {
+            before = around.before(client)
+            // the letter is its program's, as nothing is composed there
+            guard isCurrent(client), around.kind(client) == typing?.kind else { return false }
+        }
+        let shown = engine.key(key: key, before: before)
         // a modifier let go may say a word; another key does nothing then, and a window is not laid out twice for each
         if !key.up || press.modifier || changes(shown) { show(shown, client) }
         if shown.taken { told = nil } else if !key.up { tell(client) }
@@ -73,6 +78,7 @@ final class Shell {
         if !inserting, isCurrent(client) { close(client) }
     }
 
+    // macOS runs an activation, which may be another field's, inside the wait for any answer of a client's
     private func isCurrent(_ client: Client) -> Bool {
         fields.isCurrent(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "")
     }
@@ -147,7 +153,9 @@ final class Shell {
     // what is composed ends as its letters, and nothing stays over it
     private func putIn(_ client: Client) {
         let letters = engine?.finish() ?? ""
-        if let marked = typing?.marked, !marked.isEmpty { insert(letters.isEmpty ? marked : letters, client) }
+        // letters not underlined yet are there where the field is left from inside an insertion
+        let left = letters.isEmpty ? typing?.marked ?? "" : letters
+        if !left.isEmpty { insert(left, client) }
         hide()
     }
 
@@ -166,12 +174,13 @@ final class Shell {
     private func show(_ shown: MacShown, _ client: Client) {
         if !shown.put.isEmpty {
             insert(shown.put, client)
+            guard isCurrent(client) else { return }
         }
         // an empty one told where there was none is an edit all the same to some programs
         if !shown.preedit.isEmpty || typing?.marked.isEmpty == false {
             let text = NSAttributedString(string: shown.preedit, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
-            client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
             typing?.marked = shown.preedit
+            client.setMarkedText(text, selectionRange: NSRange(location: Int(shown.cursor), length: 0), replacementRange: Self.anywhere)
         }
         guard shown.window else { return telling ? () : hide() }
         place(client) { [typing, measure, engine] line, screen, scale in
@@ -209,6 +218,7 @@ final class Shell {
     private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
         var line = NSRect.zero
         _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
+        guard isCurrent(client) else { return }
         let displays = around.displays()
         let caret = Area(line)
         // believed: on some screen by itself
@@ -275,21 +285,20 @@ class Around {
 
     func quit() { exit(0) }
 
-    // since when a program is not asked: it was slow, or told nothing
-    private var silent: [String: Int64] = [:]
-    private static let waitMs = 30.0, againMs: Int64 = 60_000
+    // when a program was slow
+    private var slow: [String: Int64] = [:]
+    private static let waitMs: Int64 = 30, againMs: Int64 = 60_000
 
     /// The text before the cursor, asked for at the first letter of a word alone. nil: the program tells none. The key waits
-    /// for it, as a client is only to be called on the main thread; so a program that was slow, or told none, is not asked
-    /// again for a minute.
+    /// for it, as a client is only to be called on the main thread; so a program that was slow is not asked again for a minute.
     func before(_ client: Client) -> String? {
         let program = client.bundleIdentifier() ?? ""
-        if let since = silent[program], now() - since < Self.againMs { return nil }
-        let start = ProcessInfo.processInfo.systemUptime
-        let late = { (ProcessInfo.processInfo.systemUptime - start) * 1000 > Self.waitMs }
+        let start = now()
+        if let since = slow[program], start - since < Self.againMs { return nil }
+        let late = { self.now() - start > Self.waitMs }
         let at = client.selectedRange()
         let text = late() ? nil : Self.text(client, before: at.location)
-        silent[program] = text == nil || late() ? now() : nil
+        slow[program] = late() ? now() : nil
         return text
     }
 

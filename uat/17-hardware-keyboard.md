@@ -1066,9 +1066,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-M15 [P1] macOS：光标前的字帮着排候选
 - **前提**：备忘录；一个取前文很慢的程序（很长的 Word 文档、网页编辑器）。
-- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；选中几个字再打；在密码框、终端里再打；在慢的程序里打一句。
-- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次，密码框和终端里一次也不读；选中时按选区前面的字排。慢的程序里最多卡第一个键一下，之后一分钟内不再问，只是不按前文排。前文里的字不进学习文件。
-- **自测**：`before`、`slow`、`unread`、`password`、`terminal`；外壳的 `testAnEmptyFieldIsToldAsOneAndOfASelectionWhatIsBeforeIt`、`testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText`、`testAProgramSlowWithItsTextOrWithNoneIsAskedOnceAMinute`、`testTheTextOfAPasswordATerminalOrAnUnknownProgramIsNotEvenAskedFor`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`。
+- **操作**：光标前是「他在银行取」和什么都没有时，各打 qian 空格；选中几个字再打；切到英文打 hello world 空格；在密码框、终端里再打；在慢的程序里打一句。
+- **预期**：有前文时是「钱」，没有时是「前」；只读光标前 64 个字以内，一个词读一次（英文也是），密码框和终端里一次也不读；选中时按选区前面的字排。慢的程序里最多卡第一个键一下，之后一分钟内不再问，只是不按前文排。前文里的字不进学习文件。
+- **自测**：`before`、`word-once`、`slow`、`unread`、`password`、`terminal`；外壳的 `testAnEmptyFieldIsToldAsOneAndOfASelectionWhatIsBeforeIt`、`testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText`、`testAProgramSlowWithItsTextIsAskedOnceAMinute`、`testAFieldThatTellsNoneSilencesNoOther`、`testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey`、`testAFieldTurnedIntoAPasswordWhileItIsWaitedForGetsItsKeyItself`、`testTheTextOfAPasswordATerminalOrAnUnknownProgramIsNotEvenAskedFor`；ffi-mac 的 `a_password_is_told_to_nobody_and_its_text_not_read`、`letters_the_program_gets_are_one_word_that_asks_for_the_text_once`。
 
 ### HK-M16 [P0] macOS：引擎开不起来：说为什么，字母照常打，菜单里能重试
 - **前提**：数据文件夹换成别的用户的；data.lock 换成一个文件夹；另一个引擎占着；各来一次。

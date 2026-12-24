@@ -345,6 +345,21 @@ let cases: [Case] = [
         equal(after(far, "qiu"), after(String(far.suffix(64)), "qiu"), "a long text as its end")
         equal(c.field.read.map(\.length).max(), 64, "no more than 64")
     },
+    // in English every letter is the program's
+    Case(name: "word-once") { c in
+        c.up()
+        c.field.text = "abc "
+        func asked(_ keys: String, _ times: Int, _ does: () -> Void = {}) {
+            does()
+            c.field.asked = 0
+            _ = c.put(keys)
+            equal(c.field.asked, times, "asked at \(keys)")
+        }
+        asked("ni hao ", 2)
+        asked("hello world ", 2) { c.hands.shift() }
+        asked("he", 1)
+        asked("ni", 1) { c.hands.shift() }
+    },
     // a program slow to say where the cursor is, and one slow to tell its text
     Case(name: "slow") { c in
         c.up()

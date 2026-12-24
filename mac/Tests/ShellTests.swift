@@ -321,41 +321,99 @@ final class ShellTests: XCTestCase {
         }
     }
 
-    func testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText() {
-        field.text = "今天"
-        field.lateAt = 0.1
-        XCTAssertEqual(type("ni ni "), Array(repeating: true, count: 6))
-        XCTAssertEqual(engine.before, [nil, nil])
-        XCTAssertEqual([field.asked, field.read.count], [1, 0], "and not asked again")
-        field.lateAt = 0
-        around.pass(59_999)
-        _ = type("ni ")
-        XCTAssertEqual(field.asked, 1)
-        around.pass(1)
-        _ = type("ni ")
-        XCTAssertEqual([field.asked, field.read.count], [2, 1])
-        XCTAssertEqual(engine.before.last, "今天你好你好你好")
+    private func timed(_ program: String) -> FakeField {
+        let one = FakeField()
+        (one.program, one.text) = (program, "今天")
+        one.sleeps = { [around] in around.time += Int64(($0 * 1000).rounded()) }
+        return one
     }
 
-    func testAProgramSlowWithItsTextOrWithNoneIsAskedOnceAMinute() {
-        let none = FakeField()
-        (none.program, none.tells, none.text) = ("org.example.none", false, "今天")
-        (field.late, field.text) = (0.1, "今天")
-        for one in [field, none] {
-            _ = type("ni ni ", in: one)
-            XCTAssertEqual(one.read.count, 1)
-            one.name += "+"
-            _ = type("ni ", in: one)
-            XCTAssertEqual(one.read.count, 1, "nor another field of it")
-        }
-        XCTAssertEqual(engine.before, ["今天", nil, nil, nil, nil, nil], "there by then, it is told")
-        let other = FakeField()
-        (other.program, other.text) = ("com.apple.Notes", "明天")
+    func testAProgramSlowToSayWhereTheCursorIsIsNotAskedForTheText() {
+        let slow = timed("com.microsoft.Word")
+        slow.lateAt = 0.031
+        XCTAssertEqual(type("ni ni ", in: slow), Array(repeating: true, count: 6))
+        XCTAssertEqual(engine.before, [nil, nil])
+        XCTAssertEqual([slow.asked, slow.read.count], [1, 0], "and not asked again")
+        slow.lateAt = 0.030
+        around.pass(59_999)
+        _ = type("ni ", in: slow)
+        XCTAssertEqual(slow.asked, 1)
+        around.pass(1)
+        _ = type("ni ni ", in: slow)
+        XCTAssertEqual([slow.asked, slow.read.count], [3, 2], "30 ms is not slow")
+        XCTAssertEqual(engine.before.last, "今天你好你好你好你好")
+    }
+
+    func testAProgramSlowWithItsTextIsAskedOnceAMinute() {
+        let slow = timed("com.microsoft.Word")
+        (slow.lateAt, slow.late) = (0.015, 0.016)
+        _ = type("ni ni ", in: slow)
+        slow.name += "+"
+        _ = type("ni ", in: slow)
+        XCTAssertEqual(slow.read.count, 1, "nor another field of it")
+        XCTAssertEqual(engine.before, ["今天", nil, nil], "there by then, it is told")
+        let other = timed("com.apple.Notes")
         _ = type("ni ni ", in: other)
-        XCTAssertEqual(engine.before.suffix(2), ["明天", "明天你好"], "another program is asked")
+        XCTAssertEqual(engine.before.suffix(2), ["今天", "今天你好"], "another program is asked")
         around.pass(60_000)
-        _ = type("n")
-        XCTAssertEqual(field.read.count, 2)
+        _ = type("n", in: slow)
+        XCTAssertEqual(slow.read.count, 2)
+    }
+
+    func testAFieldThatTellsNoneSilencesNoOther() {
+        let one = timed("com.apple.Safari")
+        one.selected = NSRange(location: NSNotFound, length: 0)
+        _ = type("ni ", in: one)
+        (one.name, one.selected, one.tells) = ("second", nil, false)
+        _ = type("ni ", in: one)
+        (one.name, one.tells) = ("third", true)
+        _ = type("n", in: one)
+        XCTAssertEqual(engine.before, [nil, nil, "今天你好你好"])
+    }
+
+    // macOS runs an activation inside the wait for a program's answer
+    func testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey() {
+        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", true, "n")] {
+            let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
+            (one.name, other.name) = ("one \(call)", "other \(call)")
+            one.during = {
+                guard $0 == call else { return }
+                one.during = { _ in }
+                YoumoController().deactivateServer(one)
+                YoumoController().activateServer(other)
+            }
+            engine.said = []
+            XCTAssertEqual(type("n", in: one), [taken], call)
+            XCTAssertEqual([one.marked, one.text], ["", "今天" + put], call)
+            XCTAssertEqual(engine.said.last?.hasPrefix("focus"), true, "\(call): \(engine.said)")
+            XCTAssertFalse(shell.window.shown, call)
+            _ = type("n", in: other)
+            XCTAssertEqual([other.marked, other.text], ["n", "今天"], call)
+            _ = type(" ", in: other)
+            XCTAssertEqual(other.text, "今天你好", call)
+        }
+    }
+
+    func testTheRestOfAWordGoesInWhereItsBeginningDid() {
+        let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
+        (one.name, other.name) = ("one", "other")
+        _ = type("ni", in: one)
+        engine.part = true
+        one.during = {
+            guard $0 == "insert" else { return }
+            one.during = { _ in }
+            YoumoController().activateServer(other)
+        }
+        XCTAssertEqual(type(" ", in: one), [true])
+        XCTAssertEqual([one.text, one.marked, other.text, other.marked], ["今天你hao", "", "今天", ""])
+        XCTAssertFalse(shell.window.shown)
+    }
+
+    // a password asked for in the same field, as in a browser
+    func testAFieldTurnedIntoAPasswordWhileItIsWaitedForGetsItsKeyItself() {
+        field.during = { [around] _ in around.held = .program(bundle: "com.apple.TextEdit", regular: true, front: true) }
+        XCTAssertEqual(type("n"), [false])
+        XCTAssertFalse(engine.said.contains { $0.hasPrefix("key") })
     }
 
     func testTheTextOfAPasswordATerminalOrAnUnknownProgramIsNotEvenAskedFor() {

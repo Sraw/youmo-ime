@@ -12,6 +12,9 @@ class FakeField: NSObject, IMKTextInput {
     var said: [String] = []
     var caret = NSRect(x: 300, y: 500, width: 1, height: 18)
     var insideMarked = false
+    /// What macOS does inside the wait for the program's answer, by the name of the call; an activation comes there too.
+    var during: (String) -> Void = { _ in }
+    var sleeps: (Double) -> Void = { Thread.sleep(forTimeInterval: $0) }
 
     private func string(_ s: Any!) -> String { (s as? NSAttributedString)?.string ?? s as? String ?? "" }
     var onInsert: (String) -> Void = { _ in }
@@ -21,6 +24,7 @@ class FakeField: NSObject, IMKTextInput {
         said.append("insert \(string(s))")
         text += string(s)
         marked = ""
+        during("insert")
     }
     /// A key the input method left to the program.
     func typed(_ s: String, _ code: UInt16) {
@@ -30,13 +34,15 @@ class FakeField: NSObject, IMKTextInput {
         Self.onMain()
         said.append("mark \(string(s))|\(selectionRange.location)")
         marked = string(s)
+        during("mark")
     }
     /// Where the cursor or a selection is; its end otherwise.
     var selected: NSRange?
     func selectedRange() -> NSRange {
         Self.onMain()
         asked += 1
-        Thread.sleep(forTimeInterval: lateAt)
+        sleeps(lateAt)
+        during("cursor")
         return selected ?? NSRange(location: text.utf16.count, length: 0)
     }
     func markedRange() -> NSRange {
@@ -52,7 +58,8 @@ class FakeField: NSObject, IMKTextInput {
     func attributedSubstring(from range: NSRange) -> NSAttributedString! {
         Self.onMain()
         read.append(range)
-        Thread.sleep(forTimeInterval: late)
+        sleeps(late)
+        during("text")
         guard tells else { return nil }
         return NSAttributedString(string: tellsAll ? text : (text as NSString).substring(with: range))
     }
@@ -69,6 +76,7 @@ class FakeField: NSObject, IMKTextInput {
     func attributes(forCharacterIndex _: Int, lineHeightRectangle: UnsafeMutablePointer<NSRect>!) -> [AnyHashable: Any]! {
         Self.onMain()
         lineHeightRectangle?.pointee = caret
+        during("line")
         return [:]
     }
     func validAttributesForMarkedText() -> [Any]! {

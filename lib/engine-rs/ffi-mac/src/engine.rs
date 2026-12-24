@@ -111,6 +111,8 @@ struct Typing<P: Ports> {
     silent: Option<u64>,
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: bool,
+    // the letter before went to the program too, and how it was typed: the next one like it is of the same word
+    passed: Option<(bool, bool)>,
     // as last told; the system's menu bar does not show it
     chinese: Option<bool>,
 }
@@ -139,6 +141,7 @@ impl<P: Ports> Typing<P> {
             reached: false,
             silent: None,
             unheard: false,
+            passed: None,
             chinese: None,
         }
     }
@@ -194,6 +197,7 @@ impl<P: Ports> Typing<P> {
         if self.context != context || field.secret {
             self.unheard = false;
         }
+        self.passed = None;
         self.shown = Shown::default();
         self.orphaned = false;
         self.context = context;
@@ -202,7 +206,13 @@ impl<P: Ports> Typing<P> {
         self.tell_field();
     }
 
-    // The text before the cursor may be asked for: nothing is composed, and the key may begin a code.
+    // Chinese or English, and in Chinese capital or not, as capitals are the program's there
+    fn typed_as(&self, key: &Key) -> (bool, bool) {
+        let chinese = self.chinese != Some(false);
+        (chinese, chinese && u8::try_from(key.sym).is_ok_and(|c| c.is_ascii_uppercase()))
+    }
+
+    // The text before the cursor may be asked for: nothing is composed, and the key may begin a word.
     fn reads(&self, key: &MacKey) -> bool {
         let readable = !self.field.secret && !self.field.private && program(&self.field) == Program::Ordinary;
         readable
@@ -212,6 +222,7 @@ impl<P: Ports> Typing<P> {
             && !key.up
             && self.shown.preedit.is_empty()
             && keys::is_letter(&wire(key))
+            && self.passed != Some(self.typed_as(&wire(key)))
     }
 
     fn key(&mut self, key: &MacKey, before: Option<&str>) -> MacShown {
@@ -226,6 +237,7 @@ impl<P: Ports> Typing<P> {
     fn press(&mut self, context: u32, key: Key, before: Option<&str>) -> MacShown {
         if !key.up && !keys::is_letter(&key) && keys::acts(key.sym) {
             self.unheard = false;
+            self.passed = None;
         }
         if self.unheard && keys::is_letter(&key) {
             if !key.up {
@@ -238,12 +250,16 @@ impl<P: Ports> Typing<P> {
         if let Some(before) = before {
             self.link.tell(Request::Before { context, text: before.into() });
         }
+        let letter = (!key.up && keys::is_letter(&key)).then(|| self.typed_as(&key));
         let Some(Answer::Shown(shown)) = self.link.call(Request::Key { context, key }).map(|r| r.answer) else {
             let left = self.lost();
             self.cut(Some(&key), &left.put);
             return left;
         };
         let taken = shown.taken;
+        if letter.is_some() {
+            self.passed = letter.filter(|_| !taken);
+        }
         let done = self.apply(shown);
         // one the program gets may change its text, where the next letter would overwrite the composition and all in it;
         // Option goes to a menu of the program's
@@ -305,6 +321,7 @@ impl<P: Ports> Typing<P> {
     /// The mouse went down in the field: what is typed next is another word, and a Shift held with it is no tap.
     fn clicked(&mut self) -> MacShown {
         self.unheard = false;
+        self.passed = None;
         self.key(&MacKey { sym: OTHER, ..MacKey::default() }, None)
     }
 
@@ -605,7 +622,7 @@ mod tests {
                     Answer::Welcome { proto: PROTO, version: "1".into(), chinese: true, notes: false }
                 }
                 Request::Key { key, .. } => {
-                    let letter = keys::types(key.sym, key.states).filter(char::is_ascii_lowercase);
+                    let letter = keys::types(key.sym, key.states).filter(|c| c.is_ascii_lowercase() && !m.english);
                     let mut shown = Shown::default();
                     if key.up {
                     } else if let Some(c) = letter {
@@ -747,6 +764,32 @@ mod tests {
             assert_eq!(press(&mut t, 'n' as i32).taken, !secret);
             assert_eq!(desk.0.borrow().said.len(), usize::from(!secret));
         }
+    }
+
+    #[test]
+    fn letters_the_program_gets_are_one_word_that_asks_for_the_text_once() {
+        let (_, mut t) = typing();
+        let asks = |t: &mut Typing<Desk>, text: &str| -> String {
+            let key = |c| MacKey { sym: c as i32, ..MacKey::default() };
+            text.chars().filter(|c| (t.reads(&key(*c)), t.key(&key(*c), None)).0).collect()
+        };
+        let shift = |t: &mut Typing<Desk>| {
+            for up in [false, true] {
+                t.key(&MacKey { sym: 0xffe1, up, ..MacKey::default() }, None);
+            }
+        };
+        shift(&mut t);
+        assert_eq!(asks(&mut t, "Hello World don't"), "HWdt");
+        t.clicked();
+        assert_eq!(asks(&mut t, "ab"), "a", "the cursor may be elsewhere");
+        press(&mut t, 0xff51);
+        assert_eq!(asks(&mut t, "cd"), "c");
+        t.focus(Some(2), ORDINARY);
+        assert_eq!(asks(&mut t, "ef"), "e");
+        shift(&mut t);
+        assert_eq!(asks(&mut t, "ni"), "n", "Chinese begins right after it");
+        press(&mut t, 0x20);
+        assert_eq!(asks(&mut t, "NBAni"), "Nn", "and after capitals");
     }
 
     #[test]
