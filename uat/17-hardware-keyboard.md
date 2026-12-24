@@ -395,3 +395,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打 z s（zhen）按 `` ` ``，看候选上方；按 j、z；退回，按 k；再打 s h（sheng）按 `` ` ``，按 o、u。
 - **预期**：「镇」上方写 `JKZh`；按 j、z（JK、Zh 的第一个字母）后「镇」第一，编码行 `zhen ·JKZh`。按 k 只留码头是 k 的字（实体 k 不当 JK 键用）。sheng 按 o（码里的 o 本身）、u（Sh）后「胜」在前面，编码行末尾 `·QSh`。
 - **JVM**：`cargo test` 的 `on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter`（还有 `luan17s_keys_type_the_letters_of_the_initials_they_are_labelled_with`）；设备上不跑。
+
+### HK-72 [P1] 设置页开着、用过实体键盘，换到别的输入法再换回来：候选栏还有候选
+- **前提**：B0-实体；装着另一个输入法。
+- **操作**：打开幽默输入法的设置页（不要关），用实体键盘打 ni；在系统里换到另一个输入法，再换回幽默输入法；到测试页点「普通文本」框，点屏幕键盘的 n i。
+- **预期**：候选栏有「你」，点了上屏。以前编码行有 `ni`，候选栏一直是工具栏，英文也没有候选，要重启应用。
+- **JVM**：`CandidatesAfterServiceRemadeTest.afterHardwareKeysANewServiceOnTheSameHostShowsCandidatesInTheBar`；另一头 `HostRestartRefocusTest.aHostRestartedUnderHardwareKeysIsToldToSendTheWindowsCandidates`（实体键盘打着字时引擎重启，光标旁的小窗还有候选）。设备上不跑。
