@@ -36,6 +36,7 @@ mod text;
 
 mod faults;
 mod filters;
+mod grouped_tables;
 mod indexing;
 mod keyboards;
 mod keys;

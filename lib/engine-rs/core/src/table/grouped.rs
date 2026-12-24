@@ -9,7 +9,7 @@ use super::saved::{ByCode, is_saved};
 use super::shared::SharedWords;
 use crate::pinyin::NineKeyLetters;
 use crate::text::Text;
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -150,6 +150,28 @@ impl Layer {
         }
         let (each, every) = shared_out(&out.iter().map(Range::len).collect::<Vec<_>>(), MAX_MATCHES);
         out.into_iter().step_by(every).map(|r| r.start..r.end.min(r.start + each)).collect()
+    }
+
+    /// The letters each of the first [length] keys may be in some code or pinyin spelling these go on to.
+    pub fn letters(&self, table: &TableDictionary, length: usize) -> Vec<BTreeSet<u16>> {
+        let mut out = vec![BTreeSet::new(); length];
+        let mut take = |code: &[u16]| out.iter_mut().zip(code).for_each(|(on, &c)| on.extend([c]));
+        self.spelt.iter().for_each(|l| take(&l.code));
+        let Some(wild) = &self.wild else {
+            self.coded.iter().for_each(|l| take(&l.code));
+            return out;
+        };
+        let codes = table.packed.get_or_init(|| Packed::of(table));
+        let mut seen = [[false; 256]; PACKED];
+        for i in self.coded.iter().flat_map(|l| l.range.clone()).filter(|&i| wild.starts(codes, i)) {
+            let code = codes.0[i].to_le_bytes();
+            seen.iter_mut().zip(code).for_each(|(at, byte)| at[usize::from(byte)] = true);
+        }
+        for (on, bytes) in out.iter_mut().zip(&seen) {
+            let letters = table.sorted_keys().iter().enumerate().filter(|(k, _)| bytes[k + 1]);
+            on.extend(letters.map(|(_, &c)| c));
+        }
+        out
     }
 
     pub fn codes(&self) -> Vec<Text> {

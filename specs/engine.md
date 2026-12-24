@@ -1330,7 +1330,7 @@ On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 7
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
 
-**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no keyboard sets it yet): the input is the keys' codes
+**On keys of several letters** (N44, Rust alone; `TableOptions.grouping`, a `Grouping`; no platform offers it yet): the input is the keys' codes
 (`NineKeyLetters`), a letter told (`TableSession::fix_letter`) or a key of one letter as itself, so a lone `z` or `*` is the wildcard and `zx` is not.
 `table/grouped.rs`'s `Search` keeps, a layer a key, the codes the keys may be that go on to an entry or a word from outside, each with its range of the table; a
 Backspace drops layers, a key adds one. With no grouping none of it runs. `table/grouped_rank.rs` orders them: pinned, then the
@@ -1345,6 +1345,21 @@ keys (`TableSession::filed`) in a kind of their own, `tb:<table>:<the groups>` (
 A word typed a character at a time is learned as on the 26 keys: the user's by its characters, so every keyboard types it, or, the table's, a use under the keys against what they list first with nothing learned.
 The page of pins and 往后排 names the table and its keyboard (五笔98 · 14 键: `LearnedItemsFragment.onKeys`, `ItemRow.form` `table_*`) and writes the keys as letters. The code row reads as the first candidate's code, a hint is its whole code, Enter puts in the row.
 `youmo-eval table-grouped` measures it (specs/testing.md).
+
+*Its keyboards.* Each table has one session a board (`im::TableBoard`: 18, 14, nine keys, a layout's own groups), `<table>#keys18`, `#keys14`, `#keys9`, `#keysOwn` (`im::table_on`), in the
+table's `KeyboardPair`, made at the first key of several letters; the table's own name stays its 26-key session. A key is a tap: `table_tap(board, code, x, y)`
+(`TABLE_TAPS_18` U+F0700, `TABLE_TAPS_14` U+F0900, `TABLE_TAPS_NINE` U+F0B00 of the digits 2–9, a layout's `TABLE_PLACES` U+F4000; 0.5, 0.5 where no place is known), a held key's letter `table_as_itself(board, c)`
+(U+F5200), 拼 `table_look_up(board)` (U+F5400). They are codes of their own as pinyin's go to pinyin, and every table reads them (`KeyRouter`). A board turned to in the middle of a code puts the code in as typed.
+The 18 keys file `l;` and `l` alone as one (`NineKeyLetters::for_table`), and a layout with the same groups with them. Groups edited drop the `#keysOwn` sessions.
+A held letter goes into the code as itself while one is typed (`z`: the wildcard, as `1` is on the nine keys) and into the field otherwise.
+
+*Telling a letter.* While typing, `Snapshot.syllables` is the strip: the letters the leftmost key still open may be, those that lead to something, in the alphabet's order; a key of one is
+skipped, `z` as the wildcard is never there. A tap is `syllable_key(index, syllables_id)`, as pinyin's strip; one on a list no longer shown does nothing. At the end of the code Backspace gives back the last letter told before it
+deletes a key; amid the code it deletes the key, its letter with it. In a 拼 lookup the strip is pinyin's syllables.
+
+拼 is on every such keyboard but 五笔拼音's (`table_keyboard(<session>).look_up_key`); the 18 keys' `z` starts one for 五笔 too. It reads pinyin off the same keys (`T9Segmenter`), and turned on or off amid a code
+takes the keys over. No glide is read over keys of several letters, and 你的词 warns of no word there (`same_codes`): nothing commits itself.
+A run typed a character at a time is ranked, to see what its keys list first, after the word before the run and without the sentence model, which would cost the key that ends it.
 
 五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
 五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables

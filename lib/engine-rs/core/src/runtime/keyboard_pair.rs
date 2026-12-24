@@ -26,11 +26,18 @@ pub trait Boards {
     fn context(&mut self, name: &str, c: &Context, learning: bool) -> bool;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Of {
+    Pinyin,
+    Shuangpin,
+    Table,
+}
+
 /// `KeyboardPair`: routing state; the keyboards themselves are the engine's.
 #[derive(Clone, Debug)]
 pub struct KeyboardPair {
     name: &'static str,
-    shuangpin: bool,
+    of: Of,
     glide_keyed: Option<&'static str>,
     full_made: bool,
     // in the order made, as the LinkedHashMap
@@ -50,18 +57,24 @@ pub fn nothing() -> Snapshot {
 impl KeyboardPair {
     /// `pinyin`: 14 keys, 18 keys, a layout's own groups, the nine keys, 注音九键 and 大千, each to its keyed session.
     pub fn pinyin() -> Self {
-        Self::new(im::PINYIN, false, Some(im::T9))
+        Self::new(im::PINYIN, Of::Pinyin, Some(im::T9))
     }
 
     /// `shuangpin`: the 18, 14 and nine keys and a layout's own groups, each to its session.
     pub fn shuangpin() -> Self {
-        Self::new(im::SHUANGPIN, true, None)
+        Self::new(im::SHUANGPIN, Of::Shuangpin, None)
     }
 
-    fn new(name: &'static str, shuangpin: bool, glide_keyed: Option<&'static str>) -> Self {
+    /// Table [name]'s 26 keys and those of several letters. [full_made]: the 26 keys have typed already, as a table has
+    /// no pair until the first key of the others; [told] the field, for the session made next.
+    pub fn table(name: &'static str, full_made: bool, told: Option<(Context, bool)>) -> Self {
+        KeyboardPair { full_made, last_context: told, ..Self::new(name, Of::Table, None) }
+    }
+
+    fn new(name: &'static str, of: Of, glide_keyed: Option<&'static str>) -> Self {
         KeyboardPair {
             name,
-            shuangpin,
+            of,
             glide_keyed,
             full_made: false,
             made: Vec::new(),
@@ -76,7 +89,11 @@ impl KeyboardPair {
     }
 
     fn keyed_of(&self, c: i32, own: Option<&NineKeyLetters>) -> Option<&'static str> {
-        if self.shuangpin { shuangpin_keyed(c, own) } else { pinyin_keyed(c, own) }
+        match self.of {
+            Of::Pinyin => pinyin_keyed(c, own),
+            Of::Shuangpin => shuangpin_keyed(c, own),
+            Of::Table => table_keyed(self.name, c),
+        }
     }
 
     /// `keyedActive`.
@@ -144,6 +161,10 @@ impl KeyboardPair {
         }
         // with nothing shown Escape is the app's; with 联想 shown the first closes them
         if event == event::ESCAPE && !self.shows(b, self.keyed_active()) {
+            // a table's 26 keys are not made for this alone; to its others Escape is 重输, never the app's
+            if let Some(k) = self.active.clone().filter(|_| self.of == Of::Table) {
+                return b.event(&k, event::OTHER, arg, learning, None);
+            }
             self.full_made = true;
             return b.event(self.name, event, arg, learning, None);
         }
@@ -201,8 +222,12 @@ impl KeyboardPair {
         // the field told of may be left
         self.owed = false;
         self.last_context = None;
-        self.full_made = true;
-        let from_full = b.event(self.name, event::RESET, arg, learning, None);
+        let from_full = if self.of == Of::Table && !self.full_made {
+            keyboard::idle()
+        } else {
+            self.full_made = true;
+            b.event(self.name, event::RESET, arg, learning, None)
+        };
         let mut from_active = None;
         for n in self.made.clone() {
             let s = b.event(&n, event::RESET, arg, learning, None);
@@ -390,6 +415,11 @@ pub fn shuangpin_keyed(c: i32, own: Option<&NineKeyLetters>) -> Option<&'static 
     } else {
         None
     }
+}
+
+/// Table [im]'s session for its code [c]; None for any other.
+pub fn table_keyed(im: &str, c: i32) -> Option<&'static str> {
+    keyboard::table_board_of(c).and_then(|board| im::table_on(im, board))
 }
 
 /// `lettersOf`: a keyed 双拼 session's groups, but for a layout's own.

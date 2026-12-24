@@ -8,11 +8,12 @@ use super::merged::{Found, Item, MergedOrder, entry_item};
 use super::options::SHORT;
 use super::ranking::{Ranking, Source};
 use super::saved::{ByCode, is_saved};
-use super::session::TableSession;
+use super::session::{Fixed, TableSession};
 use crate::lattice::previous;
 use crate::phrase::PhraseKeys;
 use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, code_point_count, u16s};
+use std::cell::RefCell;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashSet};
 
@@ -89,31 +90,51 @@ impl<'d> TableSession<'d> {
         self.read(keys, first).map(|i| self.table.text(i))
     }
 
-    /// What [keys] not typed now list first where nothing was learned.
-    pub(super) fn grouped_own_first(&mut self, keys: &[u16]) -> Option<Text> {
-        let (taps, ranked) = (std::mem::take(&mut self.taps), std::mem::take(&mut self.ranked));
-        let own = self.rank_grouped(keys).own;
-        (self.taps, self.ranked) = (taps, ranked);
-        Some(own).filter(|t| !t.is_empty())
+    /// What [keys] not typed now list first after [prev] where nothing was learned.
+    pub(super) fn grouped_own_first(&mut self, keys: &[u16], prev: &[u16]) -> Option<Text> {
+        let blocked =
+            self.language.as_ref().map(|l| (l.blocked_under)(&self.keyed(&self.filed(keys)))).unwrap_or_default();
+        let saved = self.saved.by_code();
+        let layer = self.read(keys, Layer::clone);
+        let (found, queues) = self.shown_exactly(&layer, keys.len(), &saved, &layer.codes(), &blocked);
+        let before = self.language.as_ref().map_or((-1, -1), |l| previous(&l.words.last_two(prev)));
+        let taps = std::mem::take(&mut self.taps);
+        let first = self.by_weight(keys, queues, &found, before, None).first().copied();
+        self.taps = taps;
+        first.map(|at| found.text(at, &self.table)).filter(|t| !t.is_empty())
+    }
+
+    // [found_exactly](Self::found_exactly) but for what is not to be shown
+    fn shown_exactly(
+        &mut self,
+        layer: &Layer,
+        length: usize,
+        saved: &ByCode,
+        codes: &[Text],
+        blocked: &HashSet<Text>,
+    ) -> (Found, Vec<Vec<usize>>) {
+        let (found, queues) = self.found_exactly(layer, length, saved, codes);
+        let table = &*self.table;
+        let shown = |at: &usize| {
+            let t = found.text(*at, table);
+            !self.hidden(blocked, &t) && !self.shared.blocked(&t)
+        };
+        let queues = queues.into_iter().map(|q| q.into_iter().filter(shown).collect()).collect();
+        (found, queues)
     }
 
     /// [rank](Self::rank) of the keys typed: all that are as long as they are, then the longer lazily.
     pub(super) fn rank_grouped(&mut self, keys: &[u16]) -> Ranking<'d> {
-        let filed = self.filed(keys);
+        let filed = if keys == self.input { self.filed(&self.keys_pressed()) } else { self.filed(keys) };
         let here = self.keyed(&filed);
         let blocked_here = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
         let mut layer = self.read(keys, Layer::clone);
         let codes = if layer.wild.is_some() { Vec::new() } else { layer.codes() };
-        let (mut found, queues) = self.found_exactly(&layer, keys.len(), &saved, &codes);
+        let (mut found, queues) = self.shown_exactly(&layer, keys.len(), &saved, &codes, &blocked_here);
         let table = &*self.table.clone();
-        let shown = |s: &Self, at: usize| {
-            let t = found.text(at, table);
-            !s.hidden(&blocked_here, &t) && !s.shared.blocked(&t)
-        };
-        let queues: Vec<Vec<usize>> =
-            queues.into_iter().map(|q| q.into_iter().filter(|&at| shown(self, at)).collect()).collect();
-        let mut placed = self.by_weight(keys, queues, &found);
+        let context = self.predictions.context(self.learning);
+        let mut placed = self.by_weight(keys, queues, &found, self.words_before(), Some(&context));
         let spelt = (0..found.size()).filter(|&at| found.spelt(at));
         if found.guessed {
             placed = spelt.chain(placed).collect();
@@ -208,14 +229,21 @@ impl<'d> TableSession<'d> {
     }
 
     // one or two keys' [queues] each in its own order, the most frequent first going first; more keys' all by frequency,
-    // the sentence model choosing among the first. A text of several codes once.
-    fn by_weight(&mut self, keys: &[u16], queues: Vec<Vec<usize>>, found: &Found) -> Vec<usize> {
+    // the sentence model choosing among the first after [context], unless None. A text of several codes once. [before]:
+    // the two words before
+    fn by_weight(
+        &mut self,
+        keys: &[u16],
+        queues: Vec<Vec<usize>>,
+        found: &Found,
+        before: (i32, i32),
+        context: Option<&[u16]>,
+    ) -> Vec<usize> {
         let grouping = self.options.grouping.clone().expect("a grouping");
         let table = &*self.table.clone();
         let (queues, unweighed) = most_likely(queues);
         let all: Vec<usize> = queues.iter().flatten().copied().collect();
         let texts: Vec<Text> = all.iter().map(|&at| found.text(at, table)).collect();
-        let before = self.words_before();
         let tapped = self.taps.iter().any(|t| !t.is_empty());
         let by_place = |i: usize| match found.item(all[i]) {
             _ if !tapped => 0.0,
@@ -265,14 +293,14 @@ impl<'d> TableSession<'d> {
         };
         let mut seen = HashSet::new();
         let mut order: Vec<usize> = order.into_iter().filter(|&i| seen.insert(&texts[i])).collect();
-        if let Some(bonus) = grouping.picked_char.filter(|_| keys.len() > SHORT && order.len() > 1) {
-            let context = self.predictions.context(self.learning);
+        let picks = grouping.picked_char.zip(context).filter(|_| keys.len() > SHORT && order.len() > 1);
+        if let Some((bonus, context)) = picks {
             let read = &order[..order.len().min(READ_BY_MODEL)];
             let of: Vec<Text> = read.iter().map(|&i| texts[i].clone()).collect();
             let told: Vec<f32> =
                 read.iter().map(|&i| weights[i] + bonus * code_point_count(&texts[i]) as f32).collect();
             let picker = self.language.as_mut().and_then(|l| l.reranker.as_mut());
-            let first = picker.map_or(0, |r| r.pick(&context, &of, &told));
+            let first = picker.map_or(0, |r| r.pick(context, &of, &told));
             order[..=first].rotate_right(1);
         }
         let mut placed: Vec<usize> = order.into_iter().map(|i| all[i]).collect();
@@ -334,16 +362,33 @@ impl<'d> TableSession<'d> {
         self.input.iter().enumerate().map(typed).collect()
     }
 
-    /// Fixes the first key not yet a letter to [letter], one of its own.
+    /// The first key that may still be several letters, by the codes, words and custom phrases the keys go on to, and
+    /// those letters; [matching_key](super::TableOptions::matching_key) never, which told as a letter is the wildcard.
+    pub fn open_key(&self) -> Option<(usize, Text)> {
+        let letters = &self.options.grouping.as_ref()?.letters;
+        let first = self.input.iter().position(|&k| letters.is_code(k))?;
+        let may = RefCell::new(self.read(&self.input, |l| l.letters(&self.table, self.input.len())));
+        let on = |key: u16, c: u16| key == c || letters.letters(key).contains(&c);
+        self.phrases.offered(false).leads_so(|k| {
+            let k = u16s(k);
+            if k.len() >= self.input.len() && self.input.iter().zip(&k).all(|(&key, &c)| on(key, c)) {
+                may.borrow_mut().iter_mut().zip(&k).for_each(|(m, &c)| m.extend([c]));
+            }
+            false
+        });
+        let may = may.into_inner();
+        let open = |at: usize| -> Text {
+            let of = letters.letters(self.input[at]).iter().copied();
+            of.filter(|c| may[at].contains(c) && Some(*c) != self.options.matching_key).collect()
+        };
+        (first..self.input.len()).map(|at| (at, open(at))).find(|(_, of)| of.len() > 1)
+    }
+
+    /// Tells the [open key](Self::open_key) as [letter], one of those it may be.
     pub fn fix_letter(&mut self, letter: u16) -> bool {
-        let Some(g) = self.options.grouping.clone() else { return false };
-        let Some(at) = self.input.iter().position(|&k| g.letters.is_code(k)) else { return false };
-        // told as a letter it would be the wildcard
-        if !g.letters.letters(self.input[at]).contains(&letter) || Some(letter) == self.options.matching_key {
-            return false;
-        }
-        self.input[at] = letter;
-        self.taps[at].clear();
+        let Some(at) = self.open_key().filter(|(_, of)| of.contains(&letter)).map(|(at, _)| at) else { return false };
+        let tap = std::mem::take(&mut self.taps[at]);
+        self.fixed.push(Fixed { at, key: std::mem::replace(&mut self.input[at], letter), tap });
         self.update();
         true
     }

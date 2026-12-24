@@ -5,7 +5,8 @@
 //! `LexiconFacade.sameCodes`).
 
 use super::engines::Engines;
-use super::factory::table_options;
+use super::factory::{board_letters, on_keys, table_options};
+use super::im;
 use super::load_error::LoadError;
 use super::tables::{Shared, same_code};
 use crate::learn::Habits;
@@ -50,7 +51,8 @@ impl<'d> Engines<'d> {
     pub fn table_keys(&mut self, im: &str) -> BTreeSet<u16> {
         let Some((table, method)) = self.settings().table_method_of(im) else { return BTreeSet::new() };
         let options = (method.options)();
-        if !self.desk.sessions.contains_key(im) {
+        let shown = self.shown_session(im);
+        if !self.desk.sessions.contains_key(&shown) {
             return BTreeSet::new();
         }
         let Some(mut keys) = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()) else {
@@ -60,12 +62,13 @@ impl<'d> Engines<'d> {
         keys.extend(options.pinyin_key);
         keys.push(crate::pinyin::SEPARATOR);
         keys.extend(options.selection_keys.iter().copied());
-        let Some(session) = self.desk.sessions.get(im) else { return BTreeSet::new() };
+        let Some(session) = self.desk.sessions.get(&shown) else { return BTreeSet::new() };
         keys.into_iter().filter(|&c| !is_letter(c) && session.reads(c)).collect()
     }
 
-    /// `tableKeyboard`: what table [im]'s keyboard shows; None for other input methods. Code keys only once its
-    /// session is made. Cached while nothing changes: asked on every key.
+    /// `tableKeyboard`: what table [im]'s keyboard shows, [im] naming its session on keys of several letters for one of
+    /// those; None for other input methods. Code keys only once its session is made. Cached while nothing changes: asked
+    /// on every key.
     pub fn table_keyboard(&mut self, im: &str) -> Option<TableKeyboard> {
         let (table, method) = self.settings().table_method_of(im)?;
         let on = self.parts.tables.look_up_mode(table).get();
@@ -77,7 +80,10 @@ impl<'d> Engines<'d> {
         {
             return Some(k.clone());
         }
-        let options = table_options(method, self.settings());
+        let mut options = table_options(method, self.settings());
+        if let Some((_, board)) = im::table_board(im) {
+            options = on_keys(options, &board_letters(board, self.settings()));
+        }
         let mut keys = BTreeSet::new();
         if session.is_some() {
             let read = self.with_table(table, |t| t.keys.chars().collect::<Vec<u16>>()).unwrap_or_default();
@@ -105,8 +111,9 @@ impl<'d> Engines<'d> {
     }
 
     /// `sameCodes`: words of [texts] that tables among [ims] cannot type, with the table words committed first; in
-    /// [texts]' order as first found, each with (im, word) in [ims]' order. A table that auto-selects and does not
-    /// read fails it all, as Kotlin's throws.
+    /// [texts]' order as first found, each with (im, word) in [ims]' order; a table named by its session on keys of
+    /// several letters types them all, as no code commits itself there. A table that auto-selects and does not read
+    /// fails it all, as Kotlin's throws.
     pub fn same_codes(&mut self, texts: &[Text], ims: &[&str]) -> Result<Vec<SameCodes>, LoadError> {
         let mut out: Vec<SameCodes> = Vec::new();
         let Some(shelf) = self.parts.assets.shelf() else { return Ok(out) };
@@ -114,6 +121,9 @@ impl<'d> Engines<'d> {
         let gate = self.parts.lexicon.borrow_mut().gate();
         // the version typed now: the other's codes are not what the user types
         for &listed in ims {
+            if im::table_board(listed).is_some() {
+                continue;
+            }
             let Some((im, method)) = self.settings().table_method_of(listed) else { continue };
             let options = table_options(method, self.settings());
             let kind = kinds::table(&u16s(im));
