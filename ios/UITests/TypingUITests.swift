@@ -1392,6 +1392,28 @@ final class TypingUITests: XCTestCase {
         step("level-all-methods-HIGH-restart-keyboard")
     }
 
+    /// A second list opened with the first's page still there: the page says so, and closing it asks about that one.
+    // @Uat("WD-49")
+    func testWordFilesWaiting() {
+        launch()
+        let yes = app.alerts["拼音词库"].buttons["确定"], waiting = app.staticTexts["wordsWaiting"]
+        step("40-open-words")
+        XCTAssertTrue(yes.waitForExistence(timeout: 15), app.debugDescription)
+        yes.tap()
+        let into = app.alerts.buttons["并入用户词库"]
+        XCTAssertTrue(into.waitForExistence(timeout: 15), app.debugDescription)
+        into.tap()
+        XCTAssertTrue(app.buttons["drop-40-open-words.txt"].waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(waiting.exists)
+        step("41-open-words")
+        XCTAssertTrue(waiting.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertFalse(yes.exists)
+        step("42-waiting")
+        app.buttons["关闭"].tap()
+        XCTAssertTrue(yes.waitForExistence(timeout: 10), app.debugDescription)
+        app.alerts["拼音词库"].buttons["取消"].tap()
+    }
+
     /// The pack deleted with the keyboard up: the gate at once; imported again with the keyboard still up (sim-test.sh
     /// opens the file with the app, as 用其他应用打开 does), the keys in the same process, its engine opened once.
     func testDelete() {

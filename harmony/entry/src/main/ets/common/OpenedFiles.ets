@@ -1,6 +1,5 @@
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { HOME_PAGE, THEMES_PAGE } from './InputMethods';
-import { GROUP } from './Settings';
 
 export const VIEW_DATA = 'ohos.want.action.viewData';
 // said, and no page opened
@@ -48,10 +47,15 @@ export function fromOutside(path: string, bundle: string): boolean {
   }
   const parts = path.split('/').filter((p: string) => p.length > 0 && p !== '.');
   const plain = `/${parts.join('/')}`;
-  // the App Group's by its id, the rest by the bundle's name
-  const own = plain.startsWith(APP_DATA) && (parts.includes(bundle) || parts.includes(GROUP));
-  return (plain.startsWith('/storage/') && !own) ||
+  return (plain.startsWith('/storage/') && !(plain.startsWith(APP_DATA) && parts.includes(bundle))) ||
     /^\/data\/storage\/el\d\/share\//.test(plain);
+}
+
+/** Whether [path] is in the App Group, whose directory is [group] ('' without one): the system names that by a uuid of
+ *  its own, not by the group's id. */
+export function inGroup(path: string, group: string): boolean {
+  const id = group.split('/').filter((p: string) => p.length > 0).pop();
+  return id !== undefined && path.split('/').includes(id);
 }
 
 /** The file a start asks to open: none for any other start, or for a file of this app's own. */

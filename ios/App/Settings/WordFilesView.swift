@@ -25,6 +25,7 @@ struct WordFilesView: View {
 
     /// A file another app opened with this one, its import asked for already.
     var opened: URL?
+    @ObservedObject private var queue = OpenedModel.shared
     @State private var started = false
     @State private var batches: [WordBatch] = []
     @State private var note: String? = "读取中…"
@@ -41,6 +42,9 @@ struct WordFilesView: View {
 
     var body: some View {
         List {
+            if opened != nil, queue.waiting {
+                Text("还有文件等着导入，关闭这页后继续").foregroundStyle(.secondary).accessibilityIdentifier("wordsWaiting")
+            }
             Section {
                 Button { picking = true } label: { SettingLabel(title: busy ? "请稍等…" : "导入词库", summary: status) }
                     .accessibilityIdentifier("importWords")
@@ -108,7 +112,6 @@ struct WordFilesView: View {
             dropOpened()
         }
         .onAppear {
-            Self.sweep
             load()
             if let opened, !started {
                 started = true
@@ -167,18 +170,6 @@ struct WordFilesView: View {
         }
     }
 
-    private static func temporary() -> URL {
-        sweep
-        return FileManager.default.temporaryDirectory.appendingPathComponent("words-\(UUID().uuidString)")
-    }
-
-    /// Once a process, before its first: what an earlier one was killed over holds the user's words.
-    private static let sweep: Void = {
-        let fm = FileManager.default
-        let all = (try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
-        for f in all where f.lastPathComponent.hasPrefix("words-") { try? fm.removeItem(at: f) }
-    }()
-
     /// A file the base takes is offered both, as Android's; one of a name the base has, the user dictionary alone.
     private func read(_ url: URL) {
         let name = url.lastPathComponent
@@ -190,7 +181,7 @@ struct WordFilesView: View {
                 busy = false
                 return clash = Clash(url: url, name: kept)
             }
-            let out = Self.temporary()
+            let out = OpenedFiles.readThrough()
             let pack = Shared.pack?.path
             PickedFile.run({ try PickedFile.with(url) { basePrepare(path: $0.path, name: name, out: out.path, pack: pack) } }) { r in
                 switch r {
@@ -209,7 +200,7 @@ struct WordFilesView: View {
 
     private func readWords(_ url: URL, asking: Bool = true) {
         busy = true
-        let out = Self.temporary()
+        let out = OpenedFiles.readThrough()
         let name = url.lastPathComponent
         PickedFile.run({ try PickedFile.with(url) { try prepareWords(path: $0.path, name: name, out: out.path) } }) { r in
             busy = false
@@ -265,7 +256,7 @@ struct WordFilesView: View {
 
     private func export() {
         busy = true
-        let out = Self.temporary()
+        let out = OpenedFiles.readThrough()
         LearnedWords.run({ engine -> Data? in
             defer { try? FileManager.default.removeItem(at: out) }
             return try engine.exportWords(to: out.path) ? Data(contentsOf: out) : nil

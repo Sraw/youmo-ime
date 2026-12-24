@@ -10,7 +10,7 @@ import {
 } from '../common/BackupTexts';
 import { saveCopy } from '../common/Files';
 import { OpenedFiles } from '../common/OpenedFiles';
-import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
+import { BACKUP_IN, BACKUP_OUT, importTemp, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
 import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
 const HEARTBEAT_MS = 60000;
@@ -156,7 +156,7 @@ struct Backup {
     if (uris.length === 0) {
       return;
     }
-    const copy = this.temp(BACKUP_IN);
+    const copy = importTemp(this.context().cacheDir, BACKUP_IN);
     try {
       const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {

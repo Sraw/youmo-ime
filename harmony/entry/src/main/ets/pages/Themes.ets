@@ -13,6 +13,7 @@ import { THEMES_PAGE } from '../common/InputMethods';
 import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { OpenedFiles } from '../common/OpenedFiles';
+import { importTemp, THEME_IN } from '../common/Restores';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
 import { ThemeTasks } from '../common/ThemeImports';
 import { themeDraws } from '../common/ThemeTrial';
@@ -304,8 +305,7 @@ struct ThemesPage {
     if (this.busy || this.unread.length > 0) {
       return;
     }
-    const cache = this.context().cacheDir;
-    const copy = `${cache}/theme-import.in`;
+    const copy = importTemp(this.context().cacheDir, THEME_IN);
     let opened: ThemeOpened | undefined = undefined;
     this.busy = true;
     try {

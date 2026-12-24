@@ -217,6 +217,17 @@ final class OpenedFilesTests: XCTestCase {
         XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: kept.path)) ?? [], [], "the user's words left behind")
     }
 
+    /// A page closed while its file was read leaves what that wrote: the next start takes it, and no other file.
+    func testTheStartTakesWhatWasLeftOfTheWords() throws {
+        let tmp = FileManager.default.temporaryDirectory
+        let left = tmp.appendingPathComponent("words-\(UUID().uuidString)"), other = dir.appendingPathComponent("words-mine")
+        for f in [left, other] { try Data("你好".utf8).write(to: f) }
+        XCTAssertEqual(OpenedFiles.readThrough().lastPathComponent.prefix(6), "words-")
+        OpenedFiles.dropKept()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: left.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: other.path))
+    }
+
     func testAFileThatDoesNotOpenGoesByItsName() {
         XCTAssertEqual(OpenedFiles.kind(of: dir.appendingPathComponent("gone.theme")), .theme)
         XCTAssertEqual(OpenedFiles.kind(of: dir.appendingPathComponent("gone")), .other)

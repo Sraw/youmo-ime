@@ -3,7 +3,6 @@ import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { describe, expect, it } from '@ohos/hypium';
 import { THEMES_PAGE } from '../../../main/ets/common/InputMethods';
 import { NOT_ONE, openedUri, pageFor, pathOf, linked, VIEW_DATA } from '../../../main/ets/common/OpenedFiles';
-import { GROUP } from '../../../main/ets/common/Settings';
 import { kindOf } from '../../../main/ets/common/OpenedKind';
 import { afterCase, harnessCase } from './Strict';
 
@@ -38,7 +37,7 @@ export default function openedHarnessTest() {
         `file://docs/storage/..${own}`, `file://docs/storage/%2E%2E${own}`, `file://docs/storage%2F..${own.split('/').join('%2F')}`,
         `file://docs/%64ata/storage/el2/base/files/a.theme`,
         `file://docs/storage/Users/currentUser/appdata/el2/base/io.github.sraw.youmo/files/a.theme`,
-        `file://docs/storage/Users/currentUser/appdata/el2/group/${GROUP}/a.theme`, `file://com.other.app/../../../..${own}`,
+        `file://com.other.app/../../../..${own}`,
         `file://com.other.app/..%2F..%2F..%2F..${own}`];
       expect(refused.map(taken).filter((t: string) => t.startsWith('true')).join('; ')).assertEqual('');
       const outside = ['file://docs/storage/Users/currentUser/Download/a%20b.theme', `file://com.other.app${own}`];

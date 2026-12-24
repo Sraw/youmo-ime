@@ -6,10 +6,10 @@ import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
 import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { kindOf } from '../common/OpenedKind';
-import { NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf, linked } from '../common/OpenedFiles';
+import { inGroup, linked, NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf } from '../common/OpenedFiles';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
-import { SettingsStore, Writer } from '../common/Settings';
+import { GROUP, SettingsStore, Writer } from '../common/Settings';
 import { asksUat, uatDo, uatLook, uatPage, uatTurn } from './UatReset';
 import { INSETS } from '../common/Look';
 
@@ -51,9 +51,14 @@ export default class EntryAbility extends UIAbility {
   private asked(want: Want): void {
     const uri = openedUri(want.action, want.uri, this.context.abilityInfo.bundleName, pathOf, linked);
     if (uri !== undefined) {
-      const page = pageFor(kindOf(uri));
-      OpenedFiles.give(page, uri);
-      this.page.want(page, new PanelAsk(undefined, undefined));
+      this.context.getGroupDir(GROUP).catch(() => '').then((group: string) => {
+        if (inGroup(pathOf(uri), group ?? '')) {
+          return;
+        }
+        const page = pageFor(kindOf(uri));
+        OpenedFiles.give(page, uri);
+        this.page.want(page, new PanelAsk(undefined, undefined));
+      });
       return;
     }
     // the keyboard's asks alone: another app could put the user's clips up to share or on their pages. The system

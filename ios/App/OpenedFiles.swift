@@ -14,8 +14,21 @@ enum OpenedFiles {
 
     private static let keptDir = FileManager.default.temporaryDirectory.appendingPathComponent("opened-words")
 
-    /// They hold the user's words: what an app killed before left there goes at the next start.
-    static func dropKept() { try? FileManager.default.removeItem(at: keptDir) }
+    /// What the last process left of the user's words, as this one starts: [kept]'s, and what 导入词库 wrote of a file read
+    /// as its page closed ([readThrough]).
+    static func dropKept() {
+        let fm = FileManager.default
+        try? fm.removeItem(at: keptDir)
+        let all = (try? fm.contentsOfDirectory(at: fm.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+        for f in all where f.lastPathComponent.hasPrefix(readPrefix) { try? fm.removeItem(at: f) }
+    }
+
+    private static let readPrefix = "words-"
+
+    /// Where 导入词库 writes a file read through, or one to export.
+    static func readThrough() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent(readPrefix + UUID().uuidString)
+    }
 
     /// [at], the page's own ([kept]): once imported, refused or closed.
     static func drop(_ at: URL) {
@@ -62,11 +75,14 @@ final class OpenedModel: ObservableObject {
     @Published var page: File?
     /// Imports of packs and word lists going on, their page there or not.
     var importing = 0
-    private var next: [() -> Void] = []
+    @Published private var next: [() -> Void] = []
     private var looking = false
 
     /// Whether a file still in the system's inbox waits to be read.
     var asking: Bool { pack != nil || words != nil || !next.isEmpty || LayoutModel.shared.busy || SchemeModel.shared.reading }
+
+    /// Whether a file waits for what is there now to close.
+    var waiting: Bool { !next.isEmpty }
 
     func open(_ url: URL, _ kind: OpenedFile) {
         next.append { self.ask(url, kind) }

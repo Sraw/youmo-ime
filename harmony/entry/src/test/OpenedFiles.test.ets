@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { HOME_PAGE, THEMES_PAGE } from '../main/ets/common/InputMethods';
-import { GROUP } from '../main/ets/common/Settings';
-import { fromOutside, NOT_ONE, OpenedFiles, openedUri, pageFor, VIEW_DATA } from '../main/ets/common/OpenedFiles';
+import { fromOutside, inGroup, NOT_ONE, OpenedFiles, openedUri, pageFor, VIEW_DATA } from '../main/ets/common/OpenedFiles';
 
 const APP = 'io.github.sraw.youmo';
 const FILE = 'file://docs/storage/Users/currentUser/Download/a.theme';
@@ -33,8 +32,17 @@ export default function openedFilesTest() {
       expect(['/data/storage/el2/base/files/a.theme', '/data/storage/el2/group/123/a.theme', '//data/storage/el2/base/a.theme',
         '/storage/../data/storage/el2/base/a.theme', '/data/storage/el2/share/../base/a.theme',
         `/storage/Users/currentUser/appdata/el2/base/${APP}/files/a.theme`, `/storage/Users/currentUser/./appdata//el2/base/${APP}/a`,
-        `/storage/Users/currentUser/appdata/el2/group/${GROUP}/settings`,
         '/storage', '', 'a.theme'].filter((p: string) => fromOutside(p, APP)).join()).assertEqual('');
+    });
+
+    // as the system names it on a phone, and none where the app has no group
+    it('aFileOfTheAppGroupsIsKnownByItsDirectory', 0, () => {
+      const uuid = '49c016e6-065a-abd1-5867-b1f91114f840';
+      const path = `/storage/Users/currentUser/appdata/el2/group/${uuid}/settings`;
+      expect(inGroup(path, `/data/storage/el2/group/${uuid}`)).assertTrue();
+      expect(inGroup(path, `/data/storage/el2/group/${uuid}/`)).assertTrue();
+      expect(inGroup(path, '/data/storage/el2/group/another')).assertFalse();
+      expect(inGroup(path, '')).assertFalse();
     });
 
     it('eachKindHasThePageThatAsksAboutIt', 0, () => {
