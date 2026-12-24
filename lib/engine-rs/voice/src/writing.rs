@@ -5,6 +5,7 @@
 //! mark. At each place the longest said that applies goes, left to right once: what was written is not looked at again.
 
 use crate::jtext::{Text, among, ascii_digit, code_point_count, code_points, lines, lossy, starts_with_at, trim, u16s};
+use crate::said;
 use std::collections::{HashMap, HashSet};
 use youmo_engine::text::is_letter_or_digit;
 
@@ -122,7 +123,9 @@ impl VoiceWriting {
                         return None;
                     }
                     let w = self.ways.get(&all[at..at + len])?;
-                    if self.applies(w, &all, at, at + len) { Some((w, len)) } else { None }
+                    let lengths = if w.after_number { said::length_before(&all, at) } else { Vec::new() };
+                    let kept = lengths.is_empty() || lengths.iter().any(|l| l.0 < before.len());
+                    if self.applies(w, &all, at, at + len, !kept) { Some((w, len, lengths)) } else { None }
                 })
             };
             match way {
@@ -130,7 +133,19 @@ impl VoiceWriting {
                     out.push(all[i]);
                     i += 1;
                 }
-                Some((w, len)) => {
+                Some((w, len, lengths)) => {
+                    // 十分钟 beside 15min: 10min
+                    if !number_before(&all, at)
+                        && let Some(first) = lengths.last()
+                        && out.ends_with(&all[first.0..at])
+                    {
+                        out.truncate(out.len() - (at - first.0));
+                        for (k, l) in lengths.iter().enumerate().rev() {
+                            out.extend(l.2.to_string().encode_utf16());
+                            out.extend_from_slice(&all[l.1..if k > 0 { lengths[k - 1].0 } else { at }]);
+                        }
+                        n += 1;
+                    }
                     out.extend_from_slice(&w.written);
                     if w.written.len() != len || !starts_with_at(&all, &w.written, at) {
                         n += 1;
@@ -142,8 +157,9 @@ impl VoiceWriting {
         (out, n)
     }
 
-    fn applies(&self, way: &Way, text: &[u16], from: usize, to: usize) -> bool {
-        if way.after_number && !number_before(text, from) {
+    /// [length]: a short length's number said is before it, which goes in digits with it.
+    fn applies(&self, way: &Way, text: &[u16], from: usize, to: usize, length: bool) -> bool {
+        if way.after_number && !length && !number_before(text, from) {
             return false;
         }
         if !way.unit {

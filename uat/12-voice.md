@@ -50,9 +50,9 @@
 
 ### VO-07 [P1] 不是数字的不乱改
 - **前提**：B0-语音。
-- **操作**：按住空格说"这个电影十分有趣"，松开。再分别说"十全十美是不可能的""天慢慢一点一点黑下来了"。
-- **预期**：框里是「这个电影十分有趣」，"十分"没被写成 10 分。后两句照说的写：「十全十美」不写成「10全十美」，「一点一点」两个「一」都在。
-- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；Rust `a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/engine-rs/voice`）。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
+- **操作**：按住空格说"这个电影十分有趣"，松开。再分别说"十全十美是不可能的""天慢慢一点一点黑下来了""一会儿见""一点都不好""十点半开会，十分钟就到""十点二十五开会，十五分钟就到""还有三四公里，来了七八个人"。
+- **预期**：框里是「这个电影十分有趣」，"十分"没被写成 10 分。后两句照说的写：「十全十美」不写成「10全十美」，「一点一点」两个「一」都在；「一会儿见」「一点都不好」开头不是 1；「十点半开会，十分钟就到」是汉字，「10:25开会，15分钟就到」是数字；「还有三四公里，来了七八个人」是汉字，不写成 34、78。两种语音包一样。
+- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；Rust `a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/engine-rs/voice`）；固定搭配逐条的例子 `every_line_holds_in_its_first_example_and_not_in_its_second`，钟点、时长和识别自己写的数字 `hours_short_lengths_and_fixed_phrases_are_in_chinese_whoever_wrote_the_number`、`every_other_number_is_still_the_taggers_or_the_recognizers`、`the_words_around_a_number_say_it_is_in_chinese`、`a_day_and_its_hour_are_two_numbers_and_an_hour_goes_with_its_date`、`the_recognizers_digits_are_turned_all_or_none`，写出来的数和说的数相等（按语法随机生成一万两千句） `whatever_writes_a_number_its_value_is_the_one_said`，边说边显示只变一次 `a_number_changes_once_at_most_as_more_is_said`。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
 
 ### VO-08 [P1] 中英夹杂
 - **前提**：B0-语音。
