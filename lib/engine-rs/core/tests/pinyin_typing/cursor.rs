@@ -312,8 +312,8 @@ fn a_shuangpin_syllable_of_more_letters_than_keys_has_no_place_at_its_end() {
     assert_eq!(code(&s.keys("xmjm")), "xian jian");
     // before the space, not before xian's n
     assert_eq!(s.step(-2).cursor, 4);
-    // a tap between its a and n: after the first of its keys
-    assert_eq!(s.cursor(3).cursor, 2);
+    // a tap between its a and n: the nearer end of the final, not after its i
+    assert_eq!([3, 2].map(|at| s.cursor(at).cursor), [4, 1]);
 }
 
 #[test]

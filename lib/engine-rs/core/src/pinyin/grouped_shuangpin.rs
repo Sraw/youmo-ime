@@ -435,6 +435,10 @@ impl Segmenter for GroupedShuangpinSegmenter<'_> {
         self.scheme.encode(syllable)
     }
 
+    fn first_key_letters(&self, keys: &[u16], shown: &[u16]) -> Option<usize> {
+        self.scheme.first_key_letters(keys, shown)
+    }
+
     fn as_typed(&self, text: &[u16]) -> Vec<u16> {
         self.letters.as_typed(text)
     }
