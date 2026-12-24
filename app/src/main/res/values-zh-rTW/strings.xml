@@ -923,6 +923,11 @@
     <string name="scheme_import">匯入</string>
     <string name="scheme_import_title">匯入這個方案？</string>
     <string name="scheme_import_failed">沒有匯入</string>
+    <string name="scheme_save_failed">沒能儲存</string>
+    <string name="scheme_saved">已儲存</string>
+    <string name="scheme_same_as">和內建的%1$s一樣</string>
+    <string name="scheme_twin_same">已經有鍵位一樣的「%1$s」。取代後它學到的順序都在</string>
+    <string name="scheme_twin_other">已經有這個方案，鍵位不同：「%1$s」。取代後它學到的順序都在</string>
     <string name="scheme_name">名字</string>
     <string name="scheme_use_own">直接用%1$s</string>
     <string name="scheme_import_anyway">仍然匯入</string>

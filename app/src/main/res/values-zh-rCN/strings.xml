@@ -923,6 +923,11 @@
     <string name="scheme_import">导入</string>
     <string name="scheme_import_title">导入这个方案？</string>
     <string name="scheme_import_failed">没有导入</string>
+    <string name="scheme_save_failed">没能保存</string>
+    <string name="scheme_saved">已保存</string>
+    <string name="scheme_same_as">和自带的%1$s一样</string>
+    <string name="scheme_twin_same">已经有键位一样的「%1$s」。替换后它学到的顺序都在</string>
+    <string name="scheme_twin_other">已经有这个方案，键位不同：「%1$s」。替换后它学到的顺序都在</string>
     <string name="scheme_name">名字</string>
     <string name="scheme_use_own">直接用%1$s</string>
     <string name="scheme_import_anyway">仍然导入</string>

@@ -949,6 +949,11 @@
     <string name="scheme_import">Import</string>
     <string name="scheme_import_title">Import this scheme?</string>
     <string name="scheme_import_failed">Not imported</string>
+    <string name="scheme_save_failed">Not saved</string>
+    <string name="scheme_saved">Saved</string>
+    <string name="scheme_same_as">The same as the built-in %1$s</string>
+    <string name="scheme_twin_same">“%1$s” already has the same keys. Replaced, it keeps the order it learned</string>
+    <string name="scheme_twin_other">You already have this scheme, “%1$s”, with other keys. Replaced, it keeps the order it learned</string>
     <string name="scheme_name">Name</string>
     <string name="scheme_use_own">Use %1$s</string>
     <string name="scheme_import_anyway">Import anyway</string>

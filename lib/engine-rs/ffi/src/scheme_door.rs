@@ -48,7 +48,7 @@ pub struct RsSchemeNamed {
     pub said: String,
 }
 
-/// A file before it is imported; [error]: why it cannot be, the rest empty.
+/// A file before it is imported; [error]: why it cannot be, the rest empty. [twin_same_keys]: [twin] has its keys too.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsSchemeLook {
     pub error: Option<String>,
@@ -57,13 +57,15 @@ pub struct RsSchemeLook {
     pub notes: Vec<String>,
     pub same_as: Option<RsSchemeNamed>,
     pub twin: Option<RsSchemeNamed>,
+    pub twin_same_keys: bool,
 }
 
-/// A change's outcome: [error] what to say, else the scheme's [id].
+/// A change's outcome: [error] what to say, else the scheme's [id], and [notes], what of its text went unused.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct RsSchemeKept {
     pub error: Option<String>,
     pub id: String,
+    pub notes: Vec<String>,
 }
 
 fn map_of(m: page::KeyMap) -> RsSchemeMap {
@@ -77,8 +79,8 @@ fn named((stored, said): (String, String)) -> RsSchemeNamed {
 
 fn kept(k: page::Kept) -> RsSchemeKept {
     match k {
-        Ok(id) => RsSchemeKept { error: None, id },
-        Err(e) => RsSchemeKept { error: Some(e), id: String::new() },
+        Ok(d) => RsSchemeKept { error: None, id: d.id, notes: d.notes },
+        Err(e) => RsSchemeKept { error: Some(e), id: String::new(), notes: Vec::new() },
     }
 }
 
@@ -129,6 +131,7 @@ pub fn scheme_look(user_dir: String, bytes: Vec<u8>, file: String) -> RsSchemeLo
         notes: l.notes,
         same_as: l.same_as.map(named),
         twin: l.twin.map(named),
+        twin_same_keys: l.twin_same_keys,
     }
 }
 

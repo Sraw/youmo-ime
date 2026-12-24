@@ -8,13 +8,13 @@ import { promptAction } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { systemShare } from '@kit.ShareKit';
 import {
-  readLayout, schemeAddReady, schemeDelete, schemeFileName, SchemeKept, schemeKeep, SchemeKey, schemeLook, SchemeLook, SchemeMap,
+  readLayout, schemeAddReady, schemeFileName, SchemeKept, schemeKeep, SchemeKey, schemeLook, SchemeLook, SchemeMap,
   schemeMap, SchemeNamed, schemeReadyMade, schemeRename, SchemeRow, schemeText
 } from 'libyoumo_ohos.so';
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { SHUANGPIN_SCHEME, storedAs } from '../common/InputMethods';
 import { layoutsIn, LayoutWrite } from '../common/Layouts';
-import { schemeCalled, schemeChosen, schemesOf } from '../common/Schemes';
+import { schemeCalled, schemeChosen, schemeRemoved, schemesOf } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, CARD, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
@@ -22,7 +22,6 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // scheme_file::MOST_BYTES: one byte more read tells the library a bigger one
 const MOST_BYTES = 64 * 1024;
-const XIAOHE = SHUANGPIN_SCHEME.values[0];
 
 class Shown {
   readonly row: SchemeRow;
@@ -180,8 +179,8 @@ struct SchemesPage {
     this.load();
   }
 
-  // true once done: [then] with the scheme's id
-  private change(make: (dir: string) => SchemeKept, then: (id: string) => void): boolean {
+  // true once done: [then] with the scheme's id and what of its text went unused
+  private change(make: (dir: string) => SchemeKept, then: (id: string, notes: string[]) => void): boolean {
     const dir = this.dir();
     if (dir === undefined) {
       return false;
@@ -191,13 +190,13 @@ struct SchemesPage {
       if (kept.error !== undefined && kept.error !== null) {
         this.wrong = kept.error;
         if (this.sheet === undefined) {
-          this.tell(kept.error);
+          this.tell('没能保存', kept.error);
         }
         return false;
       }
       this.sheet = undefined;
       this.load();
-      then(kept.id);
+      then(kept.id, kept.notes);
       return true;
     } catch (e) {
       this.failed('没能保存', e as Error);
@@ -206,9 +205,12 @@ struct SchemesPage {
   }
 
   // one in use changed under it: its keyboard may not have its keys any more
-  private changed(id: string): void {
+  private changed(id: string, notes: string[]): void {
     if (this.s.scheme === id) {
       this.use(id);
+    }
+    if (notes.length > 0) {
+      this.tell('已保存', notes.join('\n'));
     }
   }
 
@@ -224,8 +226,8 @@ struct SchemesPage {
     });
   }
 
-  private tell(message: string): void {
-    this.getUIContext().showAlertDialog({ title: '没有导入', message: message, confirm: { value: '确定', action: () => {} } });
+  private tell(title: string, message: string): void {
+    this.getUIContext().showAlertDialog({ title: title, message: message, confirm: { value: '确定', action: () => {} } });
   }
 
   private show(sheet: Sheet, typed: string): void {
@@ -322,12 +324,12 @@ struct SchemesPage {
     if (l.error !== undefined && l.error !== null) {
       this.wrong = l.error;
       if (this.sheet === undefined) {
-        this.tell(l.error);
+        this.tell('没有导入', l.error);
       }
       return false;
     }
     const keep = (over: string): boolean => this.change((d: string) => schemeKeep(d, bytes, this.box, over),
-      (id: string) => over.length === 0 ? this.added(id) : this.changed(id));
+      (id: string) => over.length === 0 ? this.added(id) : this.changed(id, []));
     const same = l.sameAs ?? undefined;
     const twin = l.twin ?? undefined;
     let answers: Answer[] = [{ text: '导入', then: () => keep('') }];
@@ -368,7 +370,7 @@ struct SchemesPage {
     } else if (what === '删除') {
       this.ask(r.inUse ? `删除「${r.name}」？正在用它，删掉后双拼换回小鹤。它学到的顺序留着，以后重新导入还在。` :
         `删除「${r.name}」？它学到的顺序留着，以后重新导入还在。`, '删除', '取消',
-        () => { this.change((d: string) => schemeDelete(d, r.stored), () => { if (r.inUse) { this.use(XIAOHE); } }); });
+        () => { this.change((d: string) => schemeRemoved(d, r, (stored: string) => this.use(stored)), () => {}); });
     } else {
       const text = schemeText(dir, r.stored);
       if (text === null) {
@@ -376,7 +378,7 @@ struct SchemesPage {
       } else if (what === '修改') {
         this.show({
           title: r.name, typed: '', lines: true, map: undefined, notes: [],
-          answers: [{ text: '保存', then: () => this.change((d: string) => schemeKeep(d, utf8(this.box), '', r.stored), (id: string) => this.changed(id)) }]
+          answers: [{ text: '保存', then: () => this.change((d: string) => schemeKeep(d, utf8(this.box), '', r.stored), (id: string, notes: string[]) => this.changed(id, notes)) }]
         }, text);
       } else if (what === '分享') {
         this.share(r.name, text);

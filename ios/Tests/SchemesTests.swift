@@ -16,7 +16,7 @@ final class SchemesTests: XCTestCase {
     }
 
     override func tearDown() {
-        (model.opened, model.added, model.message) = (nil, nil, nil)
+        (model.opened, model.added, model.message, model.later) = (nil, nil, nil, nil)
         Shared.testContainer = nil
         Shared.testSettings = nil
         UserDefaults.standard.removePersistentDomain(forName: suite)
@@ -27,7 +27,7 @@ final class SchemesTests: XCTestCase {
 
     // @Uat("SP-113", "SP-123")
     func testAddedUsedAndDeleted() throws {
-        model.message = model.change({ schemeAddReady(userDir: $0, id: "Sogou") }, model.ask)
+        model.add(ready: "Sogou")
         XCTAssertNil(model.message)
         let ready = try XCTUnwrap(model.added)
         XCTAssertEqual(ready.stored, "Sogou")
@@ -44,6 +44,39 @@ final class SchemesTests: XCTestCase {
         model.delete(try XCTUnwrap(model.shown.first { $0.id == id }).row)
         XCTAssertEqual(names(), ["自然码", "微软", "小鹤*", "首道", "乱序17", "搜狗"])
         XCTAssertEqual(Schemes.stored, Schemes.xiaohe)
+    }
+
+    // chosen while it is deleted, a ready-made one would be there again, its edits gone
+    // @Uat("SP-123")
+    func testAReadyMadeOneInUseIsDeletedForGood() throws {
+        model.add(ready: "Sogou")
+        model.use("Sogou")
+        let text = try XCTUnwrap(schemeText(userDir: Schemes.dir, id: "Sogou"))
+        XCTAssertNil(model.edit("Sogou", text.replacingOccurrences(of: "ing=;", with: "ing=Y")))
+        model.delete(try XCTUnwrap(model.shown.first { $0.id == "Sogou" }).row)
+        XCTAssertNil(model.message)
+        XCTAssertEqual(names(), ["自然码", "微软", "小鹤*", "首道", "乱序17"])
+        XCTAssertEqual(Schemes.stored, Schemes.xiaohe)
+        XCTAssertTrue(schemeReadyMade(userDir: Schemes.dir).contains { $0.stored == "Sogou" })
+    }
+
+    // @Uat("SP-117", "SP-119")
+    func testWhatIsWrongWithTypedTextIsSaidOverItAndUnusedLinesAfterIt() throws {
+        XCTAssertFalse((model.paste("你好") ?? "").isEmpty)
+        XCTAssertNil(model.message)
+        XCTAssertNil(model.later)
+        model.add(ready: "Sogou")
+        let text = try XCTUnwrap(schemeText(userDir: Schemes.dir, id: "Sogou"))
+        XCTAssertNil(model.paste(text))
+        // the sheet it was typed in is still there
+        XCTAssertNil(model.opened)
+        model.closed()
+        XCTAssertNotNil(model.opened)
+        model.opened = nil
+        XCTAssertNil(model.edit("Sogou", text + "shi=i\n"))
+        XCTAssertNil(model.message)
+        model.closed()
+        XCTAssertTrue((model.message ?? "").contains("shi 的键不对"), model.message ?? "")
     }
 
     // @Uat("SP-117")

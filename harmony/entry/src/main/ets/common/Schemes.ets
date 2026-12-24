@@ -1,7 +1,7 @@
 // The user's 双拼 schemes as this side reads them: the files are the keyboard's own (`shuangpin` beside its learning), and
 // what they say is the engine's library's (scheme_page).
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { boardFallback, SchemeInUse, schemeInUse, schemeName, SchemeRow, schemeRows } from 'libyoumo_ohos.so';
+import { boardFallback, schemeDelete, SchemeInUse, schemeInUse, SchemeKept, schemeName, SchemeRow, schemeRows } from 'libyoumo_ohos.so';
 import { optionIn, SEMICOLON_SCHEMES, SHUANGPIN_SCHEME } from './InputMethods';
 import { afterScheme, CUSTOM, keyboardPuts, LayoutEntry, LayoutWrite } from './Layouts';
 import { Settings, SettingsStore } from './Settings';
@@ -46,6 +46,14 @@ export function schemeCalled(store: SettingsStore | undefined, stored: string): 
     hilog.error(DOMAIN, TAG, 'scheme: %{public}s', (e as Error).message);
     return '';
   }
+}
+
+/** [r] deleted, 小鹤 put in the setting by [use] first where it is in use: a ready-made one still chosen, the rows add again. */
+export function schemeRemoved(dir: string, r: SchemeRow, use: (stored: string) => void): SchemeKept {
+  if (r.inUse) {
+    use(SHUANGPIN_SCHEME.values[0]);
+  }
+  return schemeDelete(dir, r.stored);
 }
 
 /** Once a scheme is chosen or its keys changed: what it does not offer is stored as the keyboard drawn for it, as Android does. */

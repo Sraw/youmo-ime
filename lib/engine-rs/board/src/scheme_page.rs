@@ -65,10 +65,19 @@ pub struct Look {
     pub same_as: Option<(String, String)>,
     /// The user's scheme it would replace: its id and the question.
     pub twin: Option<(String, String)>,
+    /// [twin] has its keys too; for an app with the question in other languages.
+    pub twin_same_keys: bool,
 }
 
-/// What a change came to: the scheme's id, or why not.
-pub type Kept = Result<String, String>;
+/// A scheme kept: its id, and what of its text went unused that its old text had not.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Done {
+    pub id: String,
+    pub notes: Vec<String>,
+}
+
+/// What a change came to, or why not.
+pub type Kept = Result<Done, String>;
 
 fn own(dir: &str) -> OwnSchemes {
     OwnSchemes::at(Path::new(dir))
@@ -76,6 +85,10 @@ fn own(dir: &str) -> OwnSchemes {
 
 fn told(e: KeepError) -> String {
     e.to_string()
+}
+
+fn done(id: &str) -> Done {
+    Done { id: id.into(), notes: Vec::new() }
 }
 
 fn engine_name(stored: &str) -> Option<&'static str> {
@@ -144,7 +157,7 @@ pub fn ready(dir: &str) -> Vec<(String, String)> {
 }
 
 pub fn add_ready(dir: &str, id: &str) -> Kept {
-    own(dir).add_ready(id).map(|()| id.to_string()).map_err(told)
+    own(dir).add_ready(id).map(|()| done(id)).map_err(told)
 }
 
 fn key_map(scheme: &ShuangpinScheme) -> KeyMap {
@@ -190,6 +203,7 @@ pub fn look(dir: &str, bytes: &[u8], file: &str) -> Look {
         map: key_map(&read.keys.scheme()),
         notes: read.notes(),
         same_as,
+        twin_same_keys: twin.as_ref().is_some_and(|t| t.same_keys),
         twin: twin.map(|t| {
             let said = if t.same_keys { "已经有键位一样的" } else { "已经有这个方案，键位不同：" };
             (t.id, format!("{said}「{}」。替换后它学到的顺序都在", t.name))
@@ -200,17 +214,21 @@ pub fn look(dir: &str, bytes: &[u8], file: &str) -> Look {
 /// [bytes] as [look] read them, kept as [name]: over [over], a user's scheme, or as a new one where empty.
 pub fn keep(dir: &str, bytes: &[u8], name: &str, over: &str) -> Kept {
     let read = scheme_file::read(bytes).map_err(|e| e.to_string())?;
+    let own = own(dir);
     let place = if over.is_empty() { Place::New } else { Place::Over(over) };
-    own(dir).keep(&read, name, place).map_err(told)
+    let before = own.text(over).and_then(|t| scheme_file::read(t.as_bytes()).ok()).map_or_else(Vec::new, |r| r.notes());
+    let id = own.keep(&read, name, place).map_err(told)?;
+    Ok(Done { id, notes: read.notes().into_iter().filter(|n| !before.contains(n)).collect() })
 }
 
 pub fn rename(dir: &str, id: &str, name: &str) -> Kept {
-    own(dir).rename(id, name).map(|()| id.to_string()).map_err(told)
+    own(dir).rename(id, name).map(|()| done(id)).map_err(told)
 }
 
-/// Whether it is gone. Typed with, the setting goes to 小鹤 first, by the page.
+/// Whether it is gone. Typed with, the setting goes to 小鹤 first, by the page: [rows] adds a ready-made one again while
+/// it is the setting's.
 pub fn delete(dir: &str, id: &str) -> Kept {
-    own(dir).delete(id).map(|()| id.to_string()).map_err(told)
+    own(dir).delete(id).map(|()| done(id)).map_err(told)
 }
 
 /// The text shared, saved and edited.

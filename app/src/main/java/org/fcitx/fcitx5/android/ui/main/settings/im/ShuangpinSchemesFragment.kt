@@ -21,6 +21,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
+import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -47,7 +48,6 @@ import org.fcitx.fcitx5.android.ui.main.settings.showingFileErrors
 import org.fcitx.fcitx5.android.utils.lazyRoute
 import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.styledColor
-import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
 
 /** 我的双拼方案: every scheme with its keys; the user's own are added, renamed, edited, shared and deleted here. */
@@ -62,10 +62,17 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
     // kept with the page, which may be recreated meanwhile
     private var beingSaved: String? = null
     private var opened = false
+    private var asked: Asked? = null
+    private var askAgain: Bundle? = null
     private var listing: Job? = null
 
     @get:VisibleForTesting
     internal var asking: AlertDialog? = null
+        private set
+
+    /** What went wrong or was left out, over [asking]. */
+    @get:VisibleForTesting
+    internal var telling: AlertDialog? = null
         private set
 
     @get:VisibleForTesting
@@ -78,8 +85,11 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onCreate(savedInstanceState)
         beingSaved = savedInstanceState?.getString(BEING_SAVED)
         opened = savedInstanceState?.getBoolean(OPENED) == true
+        askAgain = savedInstanceState?.getBundle(ASKED)
         // .youmosp has no MIME type, so the picker shows every file: the content decides
-        importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { it?.let(::readFile) }
+        importLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri != null) lifecycleScope.launch { readFile(uri) }
+        }
         saveLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             val id = beingSaved
             beingSaved = null
@@ -91,17 +101,25 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         super.onSaveInstanceState(outState)
         outState.putString(BEING_SAVED, beingSaved)
         outState.putBoolean(OPENED, opened)
+        outState.putBundle(ASKED, asked?.kept() ?: askAgain)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        askAgain?.let(::ask)
+        askAgain = null
         val uri = route.uri.takeUnless { opened } ?: return
-        opened = true
-        readFile(Uri.parse(uri))
+        lifecycleScope.launch {
+            readFile(Uri.parse(uri))
+            opened = true
+        }
     }
 
     override fun onDestroyView() {
-        asking?.dismiss()
+        askAgain = asked?.kept()
+        asked = null
+        listOfNotNull(telling, asking).forEach { it.dismiss() }
+        telling = null
         asking = null
         super.onDestroyView()
     }
@@ -169,8 +187,8 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         val acts = buildList {
             if (!row.inUse && row.reads) add(Act(R.string.scheme_use) { use(row.stored) })
             if (row.own && row.reads) {
-                add(Act(R.string.scheme_rename) { rename(row) })
-                add(Act(R.string.scheme_edit) { edit(row) })
+                add(Act(R.string.scheme_rename) { rename(row.stored, row.name) })
+                add(Act(R.string.scheme_edit) { edit(row.stored) })
                 add(Act(R.string.scheme_share) { share(row) })
                 add(Act(R.string.scheme_save_file) { save(row) })
             }
@@ -184,35 +202,65 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         ask(AlertDialog.Builder(ctx).setTitle(title).setItems(acts.map { ctx.getString(it.title) }.toTypedArray()) { _, i -> acts[i].run() })
     }
 
-    private fun ask(dialog: AlertDialog.Builder) {
+    private enum class What { PASTE, RENAME, EDIT, IMPORT }
+
+    /** A dialog the user types in, made again with the page; [of]: a scheme's id, or the name of the file of [bytes]. */
+    private class Asked(val what: What, val typed: EditText, val of: String = "", val bytes: ByteArray = ByteArray(0)) {
+        fun kept(): Bundle? {
+            val text = typed.text.toString()
+            // longer than any scheme, and than a saved state has room for
+            if (text.length > MOST_BYTES) return null
+            return bundleOf(WHAT to what.name, OF to of, BYTES to bytes, TYPED to text)
+        }
+    }
+
+    private fun ask(again: Bundle) {
+        val typed = again.getString(TYPED)
+        val of = again.getString(OF).orEmpty()
+        when (again.getString(WHAT)?.let(What::valueOf)) {
+            What.PASTE -> paste(typed.orEmpty())
+            What.RENAME -> rename(of, typed.orEmpty())
+            What.EDIT -> edit(of, typed.orEmpty())
+            What.IMPORT -> look(again.getByteArray(BYTES) ?: ByteArray(0), of, typed)
+            null -> Unit
+        }
+    }
+
+    private fun ask(dialog: AlertDialog.Builder, typing: Asked? = null) {
         asking?.dismiss()
-        asking = dialog.show()
+        asked = typing
+        asking = dialog.setOnDismissListener { if (it === asking) asked = null }.show()
+    }
+
+    private fun tell(@StringRes title: Int, said: String) {
+        telling?.dismiss()
+        telling = AlertDialog.Builder(requireContext()).setTitle(title).setMessage(said).setPositiveButton(android.R.string.ok, null).show()
     }
 
     /** The setting written, again where it is as it was: the engine and the keyboards read its file anew. */
     private suspend fun apply(stored: String) {
-        viewModel.fcitx.runOnReady { setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to stored)) }
+        choose(stored)
         if (view != null) rebuild()
+    }
+
+    private suspend fun choose(stored: String) {
+        viewModel.fcitx.runOnReady { setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to stored)) }
     }
 
     private fun use(stored: String) {
         lifecycleScope.launch { apply(stored) }
     }
 
-    // [change] on IO; what went wrong said, else [then] with the scheme's id
-    private fun changing(change: () -> RustSchemes.Kept, then: suspend (String) -> Unit) {
-        lifecycleScope.launch {
-            val kept = withContext(Dispatchers.IO) { change() }
-            val error = kept.error
-            if (error != null) refused(error) else then(kept.id)
-        }
+    // [change] on IO; null with what went wrong said, under [failed]
+    private suspend fun changed(@StringRes failed: Int, change: () -> RustSchemes.Kept): RustSchemes.Kept? {
+        val kept = withContext(Dispatchers.IO) { change() }
+        val error = kept.error ?: return kept
+        tell(failed, error)
+        return null
     }
 
-    private fun refused(why: String) =
-        ask(AlertDialog.Builder(requireContext()).setTitle(R.string.scheme_import_failed).setMessage(why).setPositiveButton(android.R.string.ok, null))
-
     // one in use changed under it is read anew
-    private suspend fun changed(id: String) = if (rows.any { it.stored == id && it.inUse }) apply(id) else rebuild()
+    private suspend fun readAnew(id: String) = if (rows.any { it.stored == id && it.inUse }) apply(id) else rebuild()
 
     @VisibleForTesting
     internal fun add() = choose(
@@ -231,7 +279,7 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
             val dialog = AlertDialog.Builder(requireContext()).setTitle(R.string.scheme_add_ready)
             if (ready.isEmpty()) return@launch ask(dialog.setMessage(R.string.scheme_ready_none).setPositiveButton(android.R.string.ok, null))
             ask(dialog.setItems(ready.map { it.said }.toTypedArray()) { _, i ->
-                changing({ RustSchemes.addReady(dir, ready[i].stored) }) { added(it) }
+                lifecycleScope.launch { changed(R.string.scheme_save_failed) { RustSchemes.addReady(dir, ready[i].stored) }?.let { added(it.id) } }
             })
         }
     }
@@ -253,62 +301,80 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         addView(view, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
     }
 
-    private fun paste() {
-        val ctx = requireContext()
-        val text = box(ctx, "", lines = true).apply { setHint(R.string.scheme_paste_hint) }
+    // [save] true closes it: a mistake is said over the box, which keeps what was typed
+    private fun askTyped(title: String, @StringRes ok: Int, asked: Asked, save: suspend (String) -> Boolean) {
         ask(
-            AlertDialog.Builder(ctx).setTitle(R.string.scheme_add_paste).setView(padded(text))
-                .setPositiveButton(android.R.string.ok) { _, _ -> look(text.text.toString().toByteArray(), "") }
+            AlertDialog.Builder(requireContext()).setTitle(title).setView(padded(asked.typed))
+                .setPositiveButton(ok, null)
                 .setNegativeButton(android.R.string.cancel, null),
+            asked,
         )
+        val dialog = asking ?: return
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            lifecycleScope.launch { if (save(asked.typed.text.toString())) dialog.dismiss() }
+        }
     }
 
-    private fun readFile(uri: Uri) {
+    private fun paste(start: String = "") {
+        val text = box(requireContext(), start, lines = true).apply { setHint(R.string.scheme_paste_hint) }
+        askTyped(getString(R.string.scheme_add_paste), android.R.string.ok, Asked(What.PASTE, text)) { lookAt(it.toByteArray(), "") }
+    }
+
+    private suspend fun readFile(uri: Uri) {
         val ctx = requireContext()
-        lifecycleScope.launch {
-            ctx.showingFileErrors("cannot read a scheme") {
-                val (bytes, name) = withContext(Dispatchers.IO) {
-                    // a byte past the most, so the engine says it is too big
-                    val bytes = ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readAtMost(MOST_BYTES + 1) }
-                    bytes to runCatching { ctx.contentResolver.queryFileName(uri) }.getOrNull().orEmpty()
-                }
-                look(bytes, name)
+        ctx.showingFileErrors("cannot read a scheme") {
+            val (bytes, name) = withContext(Dispatchers.IO) {
+                // a byte past the most, so the engine says it is too big
+                val bytes = ctx.contentResolver.openInputStreamOrThrow(uri).use { it.readAtMost(MOST_BYTES + 1) }
+                bytes to runCatching { ctx.contentResolver.queryFileName(uri) }.getOrNull().orEmpty()
             }
+            lookAt(bytes, name)
         }
     }
 
     @VisibleForTesting
-    internal fun look(bytes: ByteArray, file: String) {
-        val dir = dir
-        lifecycleScope.launch {
-            val look = withContext(Dispatchers.IO) { RustSchemes.look(dir, bytes, file) }
-            val error = look.error
-            if (error != null) refused(error) else preview(look, bytes)
-        }
+    internal fun look(bytes: ByteArray, file: String, called: String? = null) {
+        lifecycleScope.launch { lookAt(bytes, file, called) }
     }
 
-    private fun preview(look: RustSchemes.Look, bytes: ByteArray) {
+    // true where it is one, asked about in the place of what was
+    private suspend fun lookAt(bytes: ByteArray, file: String, called: String? = null): Boolean {
+        val dir = dir
+        val look = withContext(Dispatchers.IO) { RustSchemes.look(dir, bytes, file) }
+        val error = look.error
+        if (error != null) tell(R.string.scheme_import_failed, error) else preview(look, bytes, file, called ?: look.name)
+        return error == null
+    }
+
+    private fun preview(look: RustSchemes.Look, bytes: ByteArray, file: String, called: String) {
         val ctx = requireContext()
         val dir = dir
-        val name = box(ctx, look.name, lines = false).apply { setHint(R.string.scheme_name) }
+        val (same, twin) = look.sameAs to look.twin
+        val sameName = same?.let { ShuangpinNames.of(ctx, it.stored) }.orEmpty()
+        val twinName = twin?.let { ShuangpinNames.of(ctx, it.stored) }.orEmpty()
+        val name = box(ctx, called, lines = false).apply { setHint(R.string.scheme_name) }
         val page = padded(name).apply {
             addMap(ctx, look.map)
-            (listOfNotNull(look.sameAs?.said, look.twin?.said) + look.notes).forEach { addView(note(ctx, it)) }
+            if (same != null) addView(note(ctx, getString(R.string.scheme_same_as, sameName)))
+            if (twin != null) addView(note(ctx, getString(if (look.twinSameKeys) R.string.scheme_twin_same else R.string.scheme_twin_other, twinName)))
+            look.notes.forEach { addView(note(ctx, it)) }
         }
         fun keep(over: String) {
-            val called = name.text.toString()
-            changing({ RustSchemes.keep(dir, bytes, called, over) }) { if (over.isEmpty()) added(it) else changed(it) }
+            val typed = name.text.toString()
+            lifecycleScope.launch {
+                val kept = changed(R.string.scheme_import_failed) { RustSchemes.keep(dir, bytes, typed, over) } ?: return@launch
+                if (over.isEmpty()) added(kept.id) else readAnew(kept.id)
+            }
         }
         val dialog = AlertDialog.Builder(ctx).setTitle(R.string.scheme_import_title).setView(ScrollView(ctx).apply { addView(page) })
-        val (same, twin) = look.sameAs to look.twin
         when {
             twin != null -> dialog.setPositiveButton(R.string.scheme_replace) { _, _ -> keep(twin.stored) }
                 .setNeutralButton(R.string.scheme_keep_both) { _, _ -> keep("") }
-            same != null -> dialog.setPositiveButton(getString(R.string.scheme_use_own, ShuangpinNames.of(ctx, same.stored))) { _, _ -> use(same.stored) }
+            same != null -> dialog.setPositiveButton(getString(R.string.scheme_use_own, sameName)) { _, _ -> use(same.stored) }
                 .setNeutralButton(R.string.scheme_import_anyway) { _, _ -> keep("") }
             else -> dialog.setPositiveButton(R.string.scheme_import) { _, _ -> keep("") }
         }
-        ask(dialog.setNegativeButton(android.R.string.cancel, null))
+        ask(dialog.setNegativeButton(android.R.string.cancel, null), Asked(What.IMPORT, name, file, bytes))
     }
 
     private fun added(id: String) {
@@ -321,43 +387,31 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
         )
     }
 
-    private fun rename(row: RustSchemes.Row) {
-        val ctx = requireContext()
+    private fun rename(id: String, name: String) {
         val dir = dir
-        val name = box(ctx, row.name, lines = false)
-        ask(
-            AlertDialog.Builder(ctx).setTitle(R.string.scheme_rename).setView(padded(name))
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    val called = name.text.toString()
-                    changing({ RustSchemes.rename(dir, row.stored, called) }) { rebuild() }
-                }
-                .setNegativeButton(android.R.string.cancel, null),
-        )
+        askTyped(getString(R.string.scheme_rename), android.R.string.ok, Asked(What.RENAME, box(requireContext(), name, lines = false), id)) { typed ->
+            (changed(R.string.scheme_save_failed) { RustSchemes.rename(dir, id, typed) } != null).also { if (it) rebuild() }
+        }
     }
 
-    // a mistake is said over the box, which keeps what was typed
-    private fun edit(row: RustSchemes.Row) {
-        val ctx = requireContext()
+    private fun edit(id: String) {
         val dir = dir
         lifecycleScope.launch {
-            val now = withContext(Dispatchers.IO) { RustSchemes.text(dir, row.stored) } ?: return@launch rebuild()
-            val text = box(ctx, now, lines = true)
-            ask(
-                AlertDialog.Builder(ctx).setTitle(row.name).setView(padded(text))
-                    .setPositiveButton(R.string.scheme_save, null)
-                    .setNegativeButton(android.R.string.cancel, null),
-            )
-            val dialog = asking ?: return@launch
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val typed = text.text.toString().toByteArray()
-                lifecycleScope.launch {
-                    val kept = withContext(Dispatchers.IO) { RustSchemes.keep(dir, typed, "", row.stored) }
-                    val error = kept.error
-                    if (error != null) return@launch ctx.toast(error)
-                    dialog.dismiss()
-                    changed(kept.id)
-                }
+            val now = withContext(Dispatchers.IO) { RustSchemes.text(dir, id) } ?: return@launch rebuild()
+            edit(id, now)
+        }
+    }
+
+    private fun edit(id: String, start: String) {
+        val ctx = requireContext()
+        val dir = dir
+        askTyped(ShuangpinNames.of(ctx, id).orEmpty(), R.string.scheme_save, Asked(What.EDIT, box(ctx, start, lines = true), id)) { typed ->
+            val kept = changed(R.string.scheme_save_failed) { RustSchemes.keep(dir, typed.toByteArray(), "", id) }
+            if (kept != null) {
+                readAnew(kept.id)
+                if (kept.notes.isNotEmpty()) tell(R.string.scheme_saved, kept.notes.joinToString("\n"))
             }
+            kept != null
         }
     }
 
@@ -396,7 +450,12 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
             AlertDialog.Builder(requireContext())
                 .setMessage(getString(if (row.inUse) R.string.scheme_delete_in_use else R.string.scheme_delete_ask, row.name))
                 .setPositiveButton(R.string.delete) { _, _ ->
-                    changing({ RustSchemes.delete(dir, row.stored) }) { if (row.inUse) apply(EngineSettings.XIAOHE) else rebuild() }
+                    lifecycleScope.launch {
+                        // first: the rows add a ready-made one again while it is the setting's
+                        if (row.inUse) choose(EngineSettings.XIAOHE)
+                        changed(R.string.scheme_save_failed) { RustSchemes.delete(dir, row.stored) }
+                        rebuild()
+                    }
                 }
                 .setNegativeButton(android.R.string.cancel, null),
         )
@@ -405,6 +464,11 @@ class ShuangpinSchemesFragment : KeyCapsPageFragment(), SearchAnchors {
     companion object : SearchablePage {
         private const val BEING_SAVED = "being_saved"
         private const val OPENED = "opened"
+        private const val ASKED = "asked"
+        private const val WHAT = "what"
+        private const val OF = "of"
+        private const val BYTES = "bytes"
+        private const val TYPED = "typed"
         private const val PASTE_LINES = 12
         private const val TOUCH_DP = 48
 

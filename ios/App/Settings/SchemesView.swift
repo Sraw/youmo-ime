@@ -25,6 +25,8 @@ final class SchemeModel: ObservableObject {
     @Published var message: String?
     /// One's text written to be shared or saved.
     @Published var exported: URL?
+    /// What to do once the sheet now closing is gone: a sheet or an alert asked for before that may not come up.
+    var later: (() -> Void)?
     /// 我的双拼方案 there now, over the app's first page.
     @Published fileprivate var pages = 0
 
@@ -52,8 +54,34 @@ final class SchemeModel: ObservableObject {
     }
 
     func look(_ bytes: Data, file: String, outside: Bool = false) {
+        if let e = look(bytes, file: file, outside: outside, { self.opened = $0 }) { message = e }
+    }
+
+    /// Nil where it is one, told to [then]; else what is wrong with it.
+    private func look(_ bytes: Data, file: String, outside: Bool, _ then: (Opened) -> Void) -> String? {
         let l = schemeLook(userDir: Schemes.dir, bytes: bytes, file: file)
-        if let e = l.error { message = e } else { opened = Opened(bytes: bytes, look: l, outside: outside) }
+        if l.error == nil { then(Opened(bytes: bytes, look: l, outside: outside)) }
+        return l.error
+    }
+
+    /// Text typed in a sheet: asked about once that is gone, or what is wrong with it.
+    func paste(_ text: String) -> String? {
+        look(Data(text.utf8), file: "", outside: false) { o in later = { self.opened = o } }
+    }
+
+    /// [id]'s text typed in a sheet; the lines of it with no use are told once that is gone.
+    func edit(_ id: String, _ text: String) -> String? {
+        change({ schemeKeep(userDir: $0, bytes: Data(text.utf8), name: "", over: id) }) { kept in
+            guard !kept.notes.isEmpty else { return }
+            later = { self.message = (["已保存。"] + kept.notes).joined(separator: "\n") }
+        }
+    }
+
+    /// A sheet is gone: [later].
+    func closed() {
+        let act = later
+        later = nil
+        act?()
     }
 
     func use(_ stored: String) {
@@ -63,12 +91,12 @@ final class SchemeModel: ObservableObject {
 
     /// Nil where it was done: [change]'s scheme is told to [then].
     @discardableResult
-    func change(_ change: (String) -> SchemeKept, _ then: (String) -> Void = { _ in }) -> String? {
+    func change(_ change: (String) -> SchemeKept, _ then: (SchemeKept) -> Void = { _ in }) -> String? {
         guard Shared.learningDir() != nil else { return "App Group 不可用" }
         let kept = change(Schemes.dir)
         guard kept.error == nil else { return kept.error }
         refresh()
-        then(kept.id)
+        then(kept)
         return nil
     }
 
@@ -76,10 +104,16 @@ final class SchemeModel: ObservableObject {
         message = change({ schemeKeep(userDir: $0, bytes: o.bytes, name: name, over: over) }) { if over.isEmpty { self.ask($0) } }
     }
 
-    func ask(_ id: String) { added = SchemeNamed(stored: id, said: schemeName(userDir: Schemes.dir, stored: id)) }
+    func ask(_ kept: SchemeKept) { added = SchemeNamed(stored: kept.id, said: schemeName(userDir: Schemes.dir, stored: kept.id)) }
+
+    func add(ready id: String) { message = change({ schemeAddReady(userDir: $0, id: id) }, ask) }
 
     func delete(_ row: SchemeRow) {
-        message = change({ schemeDelete(userDir: $0, id: row.stored) }) { _ in if row.inUse { self.use(Schemes.xiaohe) } }
+        message = change {
+            // first: a ready-made one still chosen is made again, as it was, by the next look at the list
+            if row.inUse { use(Schemes.xiaohe) }
+            return schemeDelete(userDir: $0, id: row.stored)
+        }
     }
 
     func export(_ row: SchemeRow) {
@@ -143,22 +177,17 @@ struct SchemesView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r { model.open(url) }
         }
-        .sheet(isPresented: $adding) { ReadySchemes() }
-        .sheet(item: $writing) { w in
+        .sheet(isPresented: $adding, onDismiss: model.closed) { ReadySchemes() }
+        .sheet(item: $writing, onDismiss: model.closed) { w in
             switch w.what {
             case .paste:
-                SchemeText(title: "粘贴文字", hint: "一行一个，例如 ch=I、iu=Q", start: "", done: "确定") { typed in
-                    model.look(Data(typed.utf8), file: "")
-                    return nil
-                }
+                SchemeText(title: "粘贴文字", hint: "一行一个，例如 ch=I、iu=Q", start: "", done: "确定") { model.paste($0) }
             case .name:
                 SchemeText(title: "改名", hint: "方案名称", start: w.start, done: "确定", lines: false) { typed in
                     model.change { schemeRename(userDir: $0, id: w.row?.stored ?? "", name: typed) }
                 }
             case .text:
-                SchemeText(title: w.row?.name ?? "", hint: "", start: w.start, done: "保存") { typed in
-                    model.change { schemeKeep(userDir: $0, bytes: Data(typed.utf8), name: "", over: w.row?.stored ?? "") }
-                }
+                SchemeText(title: w.row?.name ?? "", hint: "", start: w.start, done: "保存") { model.edit(w.row?.stored ?? "", $0) }
             }
         }
         .alert("", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { row in
@@ -186,7 +215,6 @@ struct SchemesView: View {
         } label: {
             Image(systemName: "ellipsis.circle").accessibilityLabel("更多")
         }
-        .accessibilityIdentifier("scheme-more-\(row.stored)")
     }
 }
 
@@ -197,7 +225,8 @@ struct SchemeQuestions: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: Binding(get: { model.opened.flatMap { $0.outside == outside ? $0 : nil } }, set: { if $0 == nil { model.opened = nil } })) { SchemePreview(opened: $0) }
+            .sheet(item: Binding(get: { model.opened.flatMap { $0.outside == outside ? $0 : nil } }, set: { if $0 == nil { model.opened = nil } }),
+                   onDismiss: model.closed) { SchemePreview(opened: $0) }
             .alert("双拼方案", isPresented: Binding(get: { model.message != nil && model.opened == nil && here }, set: { if !$0 { model.message = nil } })) {
                 Button("好") {}
             } message: { Text(model.message ?? "") }
@@ -285,8 +314,8 @@ private struct SchemePreview: View {
 
     private func answer(_ title: String, _ act: @escaping () -> Void) -> some View {
         Button(title) {
+            SchemeModel.shared.later = act
             dismiss()
-            act()
         }
         .accessibilityIdentifier("scheme-\(title)")
     }
@@ -303,9 +332,8 @@ private struct ReadySchemes: View {
                 if ready.isEmpty { Text("都加过了").foregroundStyle(.secondary) }
                 ForEach(ready, id: \.stored) { r in
                     Button(r.said) {
+                        SchemeModel.shared.later = { SchemeModel.shared.add(ready: r.stored) }
                         dismiss()
-                        let model = SchemeModel.shared
-                        model.message = model.change({ schemeAddReady(userDir: $0, id: r.stored) }) { model.ask($0) }
                     }
                     .accessibilityIdentifier("scheme-ready-\(r.stored)")
                 }

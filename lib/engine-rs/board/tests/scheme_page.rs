@@ -51,7 +51,7 @@ fn a_file_is_looked_at_kept_and_chosen() {
     assert_eq!(row.last().unwrap(), ";/ing");
     assert_eq!(l.map.rows[2][3], page::MapKey { key: "V".into(), initials: "zh".into(), finals: "ui".into() });
     assert!(l.map.zero.starts_with("a AA  ai AI"), "{}", l.map.zero);
-    let id = page::keep(d.path(), file.as_bytes(), &l.name, "").unwrap();
+    let id = page::keep(d.path(), file.as_bytes(), &l.name, "").unwrap().id;
     assert_eq!(names(&d, &id), ["自然码", "微软", "小鹤", "首道", "乱序17", "群友的方案*"]);
     // its `;` is a key of the boards', once read
     let now = page::in_use(d.path(), &id);
@@ -71,7 +71,7 @@ fn a_file_is_looked_at_kept_and_chosen() {
 #[test]
 fn no_nine_keys_where_a_semicolon_starts_a_syllable() {
     let d = Dir::new("initial");
-    let id = page::keep(d.path(), xiaohe().replace("zh=V", "zh=;").as_bytes(), "", "").unwrap();
+    let id = page::keep(d.path(), xiaohe().replace("zh=V", "zh=;").as_bytes(), "", "").unwrap().id;
     let scheme = page::in_use(d.path(), &id).scheme;
     assert_eq!(choices(SHUANGPIN, &scheme), [ImKeyboard::Full, ImKeyboard::Keys18]);
     let nine = CustomChoice {
@@ -94,13 +94,13 @@ fn what_it_would_replace_or_repeats_is_asked() {
     let d = Dir::new("ask");
     let l = page::look(d.path(), xiaohe().as_bytes(), "");
     assert_eq!(l.same_as, Some(("Xiaohe".into(), "这和自带的小鹤一样".into())));
-    let id = page::keep(d.path(), xiaohe().as_bytes(), &l.name, "").unwrap();
+    let id = page::keep(d.path(), xiaohe().as_bytes(), &l.name, "").unwrap().id;
     let edited = page::text(d.path(), &id).unwrap().replace("ing=K", "ing=;");
     let l = page::look(d.path(), edited.as_bytes(), "x.youmosp");
     let (twin, said) = l.twin.unwrap();
     assert_eq!((twin.as_str(), l.name.as_str()), (id.as_str(), "我的小鹤"));
     assert_eq!(said, "已经有这个方案，键位不同：「我的小鹤」。替换后它学到的顺序都在");
-    assert_eq!(page::keep(d.path(), edited.as_bytes(), "", &id).unwrap(), id);
+    assert_eq!(page::keep(d.path(), edited.as_bytes(), "", &id).unwrap(), page::Done { id: id.clone(), notes: vec![] });
     assert_eq!(page::file_name(d.path(), &id), "我的小鹤.youmosp");
     page::rename(d.path(), &id, "a/b").unwrap();
     assert_eq!(page::file_name(d.path(), &id), "a_b.youmosp");
@@ -121,7 +121,7 @@ fn a_bad_file_changes_nothing() {
 fn a_ready_made_one_is_added_with_a_tap_or_by_0_4s_setting() {
     let d = Dir::new("ready");
     assert_eq!(page::ready(d.path()).len(), 6);
-    assert_eq!(page::add_ready(d.path(), "ABC"), Ok("ABC".into()));
+    assert_eq!(page::add_ready(d.path(), "ABC").unwrap().id, "ABC");
     assert_eq!(names(&d, "Ziguang")[5..], ["智能ABC", "紫光*"]);
     assert_eq!(page::ready(d.path()).iter().map(|r| r.0.as_str()).collect::<Vec<_>>().len(), 4);
     assert!(page::add_ready(d.path(), "Xiaohe").is_err());
@@ -129,9 +129,32 @@ fn a_ready_made_one_is_added_with_a_tap_or_by_0_4s_setting() {
 
 // @Uat("SP-123")
 #[test]
+fn a_ready_made_one_in_use_is_deleted_for_good_once_xiaohe_is_chosen() {
+    let d = Dir::new("ready-gone");
+    let _ = page::rows(d.path(), "Sogou");
+    let edited = page::text(d.path(), "Sogou").unwrap().replace("方案名称=搜狗", "方案名称=我的搜狗");
+    page::keep(d.path(), edited.as_bytes(), "", "Sogou").unwrap();
+    page::delete(d.path(), "Sogou").unwrap();
+    assert_eq!(names(&d, "Xiaohe"), ["自然码", "微软", "小鹤*", "首道", "乱序17"]);
+    assert_eq!(page::ready(d.path()).len(), 6);
+}
+
+// @Uat("SP-119")
+#[test]
+fn an_edit_says_which_lines_it_could_not_use() {
+    let d = Dir::new("notes");
+    let file = xiaohe() + "pia=pa\n";
+    let id = page::keep(d.path(), file.as_bytes(), "", "").unwrap().id;
+    let edited = page::text(d.path(), &id).unwrap() + "shi=i\n";
+    let done = page::keep(d.path(), edited.as_bytes(), "", &id).unwrap();
+    assert!(done.notes.len() == 1 && done.notes[0].contains("shi 的键不对"), "{:?}", done.notes);
+}
+
+// @Uat("SP-123")
+#[test]
 fn deleted_or_broken_xiaohe_stands_in_and_says_so() {
     let d = Dir::new("gone");
-    let id = page::keep(d.path(), xiaohe().as_bytes(), "", "").unwrap();
+    let id = page::keep(d.path(), xiaohe().as_bytes(), "", "").unwrap().id;
     page::delete(d.path(), &id).unwrap();
     let now = page::in_use(d.path(), &id);
     assert_eq!((now.stored.as_str(), now.scheme.as_str()), ("Xiaohe", "XIAOHE"));

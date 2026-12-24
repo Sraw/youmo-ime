@@ -59,11 +59,12 @@ pub struct SchemeLook {
     pub twin: Option<SchemeNamed>,
 }
 
-/// A change's outcome: [error] what to say, else the scheme's [id].
+/// A change's outcome: [error] what to say, else the scheme's [id], and [notes], what of its text went unused.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct SchemeKept {
     pub error: Option<String>,
     pub id: String,
+    pub notes: Vec<String>,
 }
 
 fn map_of(m: page::KeyMap) -> SchemeMap {
@@ -77,8 +78,8 @@ fn named((stored, said): (String, String)) -> SchemeNamed {
 
 fn kept(k: page::Kept) -> SchemeKept {
     match k {
-        Ok(id) => SchemeKept { error: None, id },
-        Err(e) => SchemeKept { error: Some(e), id: String::new() },
+        Ok(d) => SchemeKept { error: None, id: d.id, notes: d.notes },
+        Err(e) => SchemeKept { error: Some(e), id: String::new(), notes: Vec::new() },
     }
 }
 

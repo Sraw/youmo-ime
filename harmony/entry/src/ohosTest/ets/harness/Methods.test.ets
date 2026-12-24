@@ -2,7 +2,9 @@ import { describe, expect, it } from '@ohos/hypium';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { util } from '@kit.ArkTS';
-import { MenuLine, schemeAddReady, schemeDelete, schemeKeep, schemeText, syllableKey } from 'libyoumo_ohos.so';
+import {
+  MenuLine, schemeAddReady, schemeDelete, schemeKeep, SchemeRow, schemeRows, schemeText, syllableKey
+} from 'libyoumo_ohos.so';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase, present } from './Strict';
@@ -12,6 +14,7 @@ import {
   ENABLED_METHODS, ENGLISH, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME, storedAs, STROKE, TABLE_SETTINGS, TableSettings, WUBI_VERSION
 } from '../../../main/ets/common/InputMethods';
 import { PINYIN_KEYBOARD, SHUANGPIN_KEYBOARD } from '../../../main/ets/common/Layouts';
+import { schemeRemoved } from '../../../main/ets/common/Schemes';
 import { KeyNode } from '../../../main/ets/ime/scene/SceneBytes';
 
 const ERBI = 'engine-erbi';
@@ -258,6 +261,27 @@ export default function methodsHarnessTest() {
       expect(standing).assertEqual('你好');
       expect(scheme).assertEqual('Xiaohe');
     }));
+    // the page reads the rows as it writes the setting, which adds a ready-made one still chosen
+    // @Uat("SP-123")
+    it('aReadyMadeSchemeInUseIsDeletedForGood', 0, async () => harnessCase('MethodsHarness/aReadyMadeSchemeInUseIsDeletedForGood',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN, ENGLISH])]));
+        const dir = h.engineDir();
+        let stored = 'Sogou';
+        const own = () => schemeRows(dir, stored).filter((r: SchemeRow) => r.own);
+        const row = own()[0];
+        const kept = schemeRemoved(dir, row, (to: string) => {
+          stored = to;
+          own();
+        });
+        const left = own().length;
+        h.close();
+        expect(row.stored).assertEqual('Sogou');
+        expect(row.inUse).assertTrue();
+        expect(kept.error ?? '').assertEqual('');
+        expect(stored).assertEqual('Xiaohe');
+        expect(left).assertEqual(0);
+      }));
     // 「拼」 in Shift's place, its other face while pinyin is looked up
     // @Uat("TBL-47")
     it('theLookUpKeyStaysOnTillPressedAgain', 0, async () => harnessCase('MethodsHarness/theLookUpKeyStaysOnTillPressedAgain',

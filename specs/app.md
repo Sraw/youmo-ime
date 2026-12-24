@@ -507,11 +507,13 @@ label), on the keyboard and on 按键字符和快捷键's keys (`KeyCaps`) alike
 
 我的双拼方案 (`ShuangpinSchemesFragment`, HarmonyOS `pages/Schemes.ets`, iOS `SchemesView`) draws what `board`'s `scheme_page`
 says, through each platform's scheme door: rows, key maps, what a file says before it is taken, what an import would replace.
-The words of errors and notes are Rust's. `.youmosp` opens there from another app on Android (`OpenedFile`) and iOS (its own
+The words of errors and notes are Rust's (Android says in its own language only what an import would replace or repeats). One in use
+is deleted after 小鹤 is chosen: the rows add a ready-made one again while the setting names it. `.youmosp` opens there from another app on Android (`OpenedFile`) and iOS (its own
 UTI), asked about before anything is kept.
 A layout's `{sp-keys:qw}` and `{sp-hint:q}` read `Texts.other["sp-hint:q"]`, which each keyboard fills from
 `scheme_page::key_hints` while 双拼 is typed; both scene engines compose the second line (`Expand.spKeys`, `expand::sp_keys`).
-The web preview has no typing engine: its table (`SP_KEYS` of layout-maker.js) is held to it by a test of `board`.
+A layout that does not read is told by its `min-app` first where that is newer (`laterBuild`, `later_build`): 0.8.0 calls
+`{sp-keys}` a mistake. The web preview has no typing engine: its table (`SP_KEYS` of layout-maker.js) is held to it by a test of `board`.
 中文键盘字母大小写 (`AppPrefs.keyboard.letterCase`, key `letter_case`, `LetterCaseChoice`: 总是小写 / 跟随 Shift / 总是大写, default 跟随 Shift) cases a Chinese input method's letter faces and press bubbles only; what is typed and Shift are untouched. The decision is keyboard-scene's pure `LetterCaseRule` (`forIme`: English always follows Shift, its case being what it types; `upper`: the setting, Shift's state, `shiftless` for 九键 and 14/18 键, which show capitals following Shift; `keepUppercase`, which the app always passes false). The keyboards pass it as `Texts.letterCase`; `Expand` reads it in `{case:x}`, `{nine-letters:N}` and `{group:qw}` (k14/k18's group faces); a key's screen reader text is the label as 跟随 Shift shows it, so it reads the same whichever is chosen. `TextKeyboard`/`GroupedKeyboard`/`T9Keyboard` case their bubbles by the same rule; `KeyCaps.board` (`SceneKeyCell.Board.letterCase`) and the 九键 letters page show it too. A table's letter with no root (`{root:x}` empty in `Texts.other`) falls back to `{case:x}`. In `remakeKeyboardsPrefs`. Held by `LetterCaseRuleTest`, `ExpandTest`, `LetterCaseScreenshotTest`.
 五笔's 全部字根 leaves the letters' shortcuts unmarked (`TextKeyboard.charShortcutMarks`: its roots start in the top left corner), shown as 键名 at 紧凑 though (`TableKeyboard.atHeight`, the setting kept); at 键盘高度 紧凑 (`is_compact`, `keyboard_sizes.rs`, read as the keys
 are made by `keyboardCompact()`) the symbol never under the letter, the shortcuts drawn as anywhere, smaller, and the keys' text 0.9 (`KeyTextScale`, the smaller of it and floating's, times a resized floating keyboard's `resize`; 大千's symbols 0.9 again, its layout's `compact-text-scale`, cut off on a 360 dp phone otherwise). The service
@@ -2462,7 +2464,9 @@ the phone's, one without it leaves the phone's (unlike the files above, no write
 what was there or takes the restored one away.
 双拼's schemes are items too (`shuangpin`, `engine/shuangpin/<id>.youmosp` and `engine/shuangpin/known.tsv`), left out of
 `android/engine/` alike. A restore merges: a scheme with the phone's id takes its place, the others stay, `known.tsv`'s rows
-join, more than 20 or one that does not read is skipped and said. 0.8.0 does not know the kind: it skips the files, drops
+join, a name another has here is numbered, more than 20 or one that does not read is skipped and said. The one the backup
+types with is taken first; skipped all the same, its `ShuangpinProfile` is not restored (Android's own restore, which takes
+`androidengine.conf` whole, keeps the phone's in it). 0.8.0 does not know the kind: it skips the files, drops
 the `ShuangpinProfile` it does not offer, and takes the learning.
 Quick input's switches and order are an item of their own (`quickphrase-state`, `quickphrase/state.json`: `off`, the
 built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops the whole phrases item for a file of another

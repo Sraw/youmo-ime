@@ -3703,10 +3703,11 @@ export interface SchemeNamed {
 /** 现成的方案 not added yet. */
 export function schemeReadyMade(userDir: string): SchemeNamed[];
 
-/** A change's outcome: error what to say, else the scheme's id. */
+/** A change's outcome: error what to say, else the scheme's id, and notes, what of its text went unused. */
 export interface SchemeKept {
   error?: string;
   id: string;
+  notes: string[];
 }
 
 export function schemeAddReady(userDir: string, id: string): SchemeKept;

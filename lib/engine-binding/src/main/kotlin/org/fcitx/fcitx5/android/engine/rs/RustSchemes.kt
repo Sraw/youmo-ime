@@ -38,11 +38,19 @@ object RustSchemes {
 
     data class Named(val stored: String, val said: String)
 
-    /** A file before it is imported; [error]: why it cannot be. [sameAs]: the app's own with the same keys; [twin]: the user's it would replace. */
-    data class Look(val error: String?, val name: String, val map: KeyMap, val notes: List<String>, val sameAs: Named?, val twin: Named?)
+    /** A file before it is imported; [error]: why it cannot be. [sameAs]: the app's own with the same keys; [twin]: the user's it would replace, with its keys too where [twinSameKeys]. */
+    data class Look(
+        val error: String?,
+        val name: String,
+        val map: KeyMap,
+        val notes: List<String>,
+        val sameAs: Named?,
+        val twin: Named?,
+        val twinSameKeys: Boolean,
+    )
 
-    /** The scheme's [id], or what to say. */
-    data class Kept(val error: String?, val id: String)
+    /** The scheme's [id] and what of its text went unused, or what to say. */
+    data class Kept(val error: String?, val id: String, val notes: List<String>)
 
     /** On any thread; a user's scheme's file is read, so the boards know it after. */
     fun inUse(userDir: File, stored: String): InUse {
@@ -71,7 +79,7 @@ object RustSchemes {
 
     /** [bytes]: a file's of the name [file], or a pasted text's. */
     fun look(userDir: File, bytes: ByteArray, file: String): Look = schemeLook(userDir.path, bytes, file).let { l ->
-        Look(l.error, l.name, l.map.map(), l.notes, l.sameAs?.let { Named(it.stored, it.said) }, l.twin?.let { Named(it.stored, it.said) })
+        Look(l.error, l.name, l.map.map(), l.notes, l.sameAs?.let { Named(it.stored, it.said) }, l.twin?.let { Named(it.stored, it.said) }, l.twinSameKeys)
     }
 
     /** [over]: the user's scheme it replaces, empty for a new one. */
@@ -89,7 +97,7 @@ object RustSchemes {
     /** A layout's `{sp-hint:q}` by its name, for its texts. */
     fun keyHints(scheme: ShuangpinScheme): Map<String, String> = if (TouchLibrary.loaded) schemeKeyHints(scheme.name) else emptyMap()
 
-    private fun RsSchemeKept.kept() = Kept(error, id)
+    private fun RsSchemeKept.kept() = Kept(error, id, notes)
 
     private fun RsSchemeMap.map() = KeyMap(rows.map { row -> row.map { Key(it.key, it.initials, it.finals) } }, zero)
 }
