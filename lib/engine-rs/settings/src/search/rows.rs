@@ -20,6 +20,14 @@ const fn row(
     Row { id, title, summary, choices }
 }
 
+/// By their place in Android's `KeyboardStyle`, as its list has them.
+const KEYBOARD_STYLES: &[(&str, &str)] = &[
+    ("0", "keyboard_style_normal"),
+    ("1", "keyboard_style_split"),
+    ("2", "keyboard_style_floating"),
+    ("3", "keyboard_style_one_handed"),
+];
+
 pub const ROWS: &[Row] = &[
     // 输入法
     row("methods", "input_methods", "", &[]),
@@ -309,14 +317,8 @@ pub const ROWS: &[Row] = &[
     row(
         "keyboard_bottom_padding_level",
         "keyboard_bottom_padding",
-        "",
-        &[
-            ("follow", "follow_theme"),
-            ("flush", "level_flush"),
-            ("none", "level_none"),
-            ("little", "level_little"),
-            ("more", "level_more"),
-        ],
+        "bottom_padding_hint",
+        &[("follow", "follow_theme"), ("flush", "level_flush"), ("own", "level_own")],
     ),
     row(
         "code_row_style",
@@ -341,6 +343,8 @@ pub const ROWS: &[Row] = &[
         ],
     ),
     row("candidate_first_block", "candidate_first_block", "candidate_first_block_summary", &[]),
+    row("keyboard_style_portrait_list", "keyboard_style_portrait", "", KEYBOARD_STYLES),
+    row("keyboard_style_landscape_list", "keyboard_style_landscape", "", KEYBOARD_STYLES),
     row(
         "split_dock",
         "split_dock",
@@ -552,6 +556,11 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("redo", "shortcut_redo"),
     ("clear", "shortcut_clear"),
     ("restore", "shortcut_restore"),
+    ("repeat_commit", "shortcut_repeat_commit"),
+    ("cursor_left", "shortcut_cursor_left"),
+    ("cursor_right", "shortcut_cursor_right"),
+    ("cursor_up", "shortcut_cursor_up"),
+    ("cursor_down", "shortcut_cursor_down"),
     ("field_start", "shortcut_field_start"),
     ("field_end", "shortcut_field_end"),
     ("select_to_start", "shortcut_select_to_start"),

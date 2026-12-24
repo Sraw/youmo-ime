@@ -22,6 +22,7 @@ aux_code_wubi98	五笔 98 前两码	Wubi 98, first two letters
 aux_code_ziranma	自然码	自然码
 aux_mode	辅助码方式	Auxiliary code mode
 aux_mode_summary	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	Which character the letters are of. One per character, jb: j the first's, b the second's, keeps 镇定
+bottom_padding_hint	最下一排不好按时，选「自己调」把键盘抬高	Bottom keys hard to reach? Choose “Set it yourself” to raise the keyboard
 button_haptic_feedback	按键时振动	Haptic feedback on keypress
 button_sound	按键音	Sound on keypress
 button_sound_volume	按键音音量	Keypress sound volume
@@ -245,6 +246,12 @@ keyboard_motion	键盘动效	Keyboard motion
 keyboard_motion_summary	按主题的设定让按键渐变、缩放。系统省电模式、“移除动画”或“禁用动画”时自动关闭	Keys fade and move as the theme says. Off in battery saver, when system animations are removed and with Disable animation
 keyboard_nine	九键	9 keys
 keyboard_side_padding	键盘两侧边距	Keyboard side padding
+keyboard_style_floating	悬浮	Floating
+keyboard_style_landscape	横屏键盘样式	Landscape keyboard style
+keyboard_style_normal	普通	Normal
+keyboard_style_one_handed	单手	One-handed
+keyboard_style_portrait	竖屏键盘样式	Portrait keyboard style
+keyboard_style_split	分体	Split
 keyboard_zhuyin_full	注音全键盘	Zhuyin (Dachen)
 keyboard_zhuyin_nine	注音九键	Zhuyin 9 keys
 kw_app_language	语言|English|繁體	language|Chinese|中文
@@ -328,14 +335,13 @@ letter_case_upper	总是大写	Always uppercase
 level_compact	紧凑	Compact
 level_flush	贴底	Flush
 level_light	轻	Light
-level_little	少	A little
 level_long	长	Long
 level_loose	宽松	Roomy
 level_low	矮	Low
 level_medium	中	Medium
-level_more	多	More
 level_narrow	窄	Narrow
 level_none	无	None
+level_own	自己调	Set it yourself
 level_round	大圆角	Round
 level_rounded	圆角	Rounded
 level_short	短	Short
@@ -411,6 +417,10 @@ shortcut_choose_keyboard	切键盘	Choose keyboard
 shortcut_clear	清除	Clear
 shortcut_clipboard	剪贴板	Clipboard
 shortcut_copy	复制	Copy
+shortcut_cursor_down	光标下移	Cursor down
+shortcut_cursor_left	光标左移	Cursor left
+shortcut_cursor_right	光标右移	Cursor right
+shortcut_cursor_up	光标上移	Cursor up
 shortcut_cut	剪切	Cut
 shortcut_edit_menu	编辑菜单	Edit menu
 shortcut_emoji	表情	Emoji
@@ -420,6 +430,7 @@ shortcut_hide_keyboard	收起键盘	Hide keyboard
 shortcut_panel	打开 ⋯ 面板	Open the ⋯ panel
 shortcut_paste	粘贴	Paste
 shortcut_redo	重做	Redo
+shortcut_repeat_commit	重复上屏	Repeat the last text
 shortcut_restore	恢复刚删除的	Restore what was deleted
 shortcut_select_all	全选	Select all
 shortcut_select_to_end	选中至文尾	Select to end

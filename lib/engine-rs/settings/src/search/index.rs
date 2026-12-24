@@ -13,7 +13,8 @@ use crate::schema;
 pub struct Place {
     /// [Page::id].
     pub page: &'static str,
-    /// The row to point at, "" for the page itself.
+    /// The row to point at, "" for the page itself. On [COMMANDS_PAGE] `pet_actions` and `keys/board/scroll` are tabs: to
+    /// be selected, as [Place::via] too.
     pub row: &'static str,
     /// The rows to point at instead while [Place::row] is hidden: the first of them shown; the page where none is.
     pub via: Vec<&'static str>,
@@ -106,11 +107,13 @@ pub fn entries(platform: &'static Platform, now: &Now) -> Vec<Entry<Place>> {
 fn vias() -> Vec<(&'static str, &'static str)> {
     // 辅助码's own, which the schema has as conditions alone, or as no setting
     let aux = [("AuxCodeMode", "AuxCode"), ("aux_code_import", "AuxCode")];
-    // 乱序17 has a keyboard of its own alone; a theme for each only while the system's dark mode is followed
+    // the panels' side only while a way up of this screen splits. 乱序17 has a keyboard of its own alone; a theme for each only while the system's dark mode is followed
     let choices = [
         ("shuangpin_keyboard", "ShuangpinProfile"),
         ("light_mode_theme", "follow_system_dark_mode"),
         ("dark_mode_theme", "follow_system_dark_mode"),
+        ("pet_spots_reset", "pet_actions"),
+        ("split_dock", "keyboard_style_portrait_list"),
     ];
     schema().iter().filter(|d| !d.via.is_empty()).map(|d| (d.key, d.via)).chain(aux).chain(choices).collect()
 }
@@ -256,10 +259,6 @@ mod tests {
                 "floating_landscape_y",
                 "floating_portrait_width_dp",
                 "floating_landscape_width_dp",
-                "keyboard_style_portrait",
-                "keyboard_style_landscape",
-                "keyboard_style_portrait_under",
-                "keyboard_style_landscape_under",
                 "one_handed_side",
                 "pet_spots",
             ],
@@ -285,6 +284,16 @@ mod tests {
                 "keyboard_height_follow_theme",
                 "keyboard_side_padding_follow_theme",
                 "keyboard_bottom_padding_follow_theme",
+            ],
+        ),
+        (
+            "*",
+            "written by 竖屏键盘样式's and 横屏键盘样式's rows",
+            &[
+                "keyboard_style_portrait",
+                "keyboard_style_landscape",
+                "keyboard_style_portrait_under",
+                "keyboard_style_landscape_under",
             ],
         ),
         ("*", "a page's whole contents: the page is found", &["key_swipes", "key_lists", "scroll_lists"]),
@@ -475,13 +484,19 @@ mod tests {
         // under 乱序17 the keyboard's own row is hidden too
         assert_eq!(via(&IOS, "pref:t9_letters@engine-shuangpin"), ["shuangpin_keyboard", "ShuangpinProfile"]);
         assert_eq!(via(&IOS, "pref:light_mode_theme"), ["follow_system_dark_mode"]);
-        // HarmonyOS always shows 九键, and an input method's rows once it is added
-        assert_eq!(via(&OHOS, "pref:t9_multi_tap"), [""; 0]);
+        // HarmonyOS lists the tables' only once there are some
+        assert_eq!(via(&OHOS, "pref:table_blocks"), ["user_words_blocked"]);
+        assert_eq!(via(&IOS, "pref:table_blocks"), [""; 0]);
+        assert_eq!(via(&OHOS, "pref:split_dock"), ["keyboard_style_portrait_list"]);
+        assert_eq!(via(&OHOS, "pref:t9_multi_tap"), ["pinyin_keyboard"]);
+        assert_eq!(via(&OHOS, "pref:t9_english_typing"), ["english_keyboard"]);
+        // HarmonyOS shows an input method's rows once it is added
         assert_eq!(via(&OHOS, "pref:shuangpin_keyboard@engine-shuangpin"), ["ShuangpinProfile", "methods"]);
         assert_eq!(via(&OHOS, "pref:WubiVersion@engine-wubi"), ["methods"]);
         assert_eq!(via(&OHOS, "pref:table_keyboard_layout"), ["methods"]);
         for p in PLATFORMS {
             assert_eq!(via(p, "pref:stroke_lift"), ["key_drawing"]);
+            assert_eq!(via(p, "pref:pet_spots_reset"), ["pet_actions"]);
             assert_eq!(via(p, "value:AuxCodeMode=Any"), ["AuxCode"]);
         }
         let of_a_method = |e: &Entry<Place>| !e.target.im.is_empty() && !e.target.row.is_empty();
@@ -499,6 +514,7 @@ mod tests {
                 ("符号列", "pref:keys/board/scroll"),
                 ("两指上滑", "pref:gesture/up"),
                 ("宠物位置", "pref:pet_spots_reset"),
+                ("竖屏键盘样式", "pref:keyboard_style_portrait_list"),
             ] {
                 assert_eq!(ids(p, query, Language::Chinese)[0], id, "{query} on {}", p.id);
             }
@@ -508,14 +524,7 @@ mod tests {
     #[test]
     fn other_names_lead_somewhere() {
         // Android's own, of rows neither platform has
-        let androids = [
-            "kw_app_language",
-            "kw_one_handed",
-            "kw_split",
-            "kw_version_intros",
-            "kw_old_space_long_press",
-            "kw_old_voice_ask",
-        ];
+        let androids = ["kw_app_language", "kw_version_intros", "kw_old_space_long_press", "kw_old_voice_ask"];
         let ids: HashSet<String> = PLATFORMS
             .iter()
             .flat_map(|p| entries(p, &now(Language::Chinese)))

@@ -20,7 +20,7 @@ pub struct Section {
     pub title: &'static str,
     /// The input method its rows are of, "" for all: said 未添加 while the user has not added it.
     pub im: &'static str,
-    /// The row that shows the section, where another's choice hides it: its rows' [Place::via](super::index::Place::via).
+    /// The row that shows the section, or stands nearest, where it is hidden: its rows' [Place::via](super::index::Place::via).
     pub via: &'static str,
     pub rows: &'static [&'static str],
 }
@@ -172,7 +172,6 @@ const WORD_LISTS: Section = section(
         "learned_no_predict",
         "learned_pins",
         "learned_demoted",
-        "table_blocks",
     ],
 );
 const WORD_FILES: Page = under(
@@ -208,6 +207,9 @@ const SIZE: Section = section(
         "candidate_first_block",
     ],
 );
+/// iPhone's, whose keyboard neither splits nor floats.
+const ONE_HANDED: Section =
+    section("keyboard_style_one_handed", &["keyboard_style_portrait_list", "keyboard_style_landscape_list"]);
 const KEY_STYLE: Section = section(
     "section_key_style",
     &["key_border_choice", "key_h_spacing_choice", "key_v_spacing_choice", "key_radius_choice"],
@@ -389,6 +391,7 @@ pub const IOS: Platform = Platform {
             &[
                 section("", &["learning.use_habits", "learning.auto_backup"]),
                 WORD_LISTS,
+                section("my_words", &["table_blocks"]),
                 section("my_words", &["learning_clear_learned"]),
                 section("", &["learning_backups"]),
             ],
@@ -411,7 +414,12 @@ pub const IOS: Platform = Platform {
             "SizeStyle",
             "configure_look",
             "",
-            &[SIZE, KEY_STYLE, section("own_section_motion", &["keyboard_motion", "disable_animation", "pet_above"])],
+            &[
+                SIZE,
+                ONE_HANDED,
+                KEY_STYLE,
+                section("own_section_motion", &["keyboard_motion", "disable_animation", "pet_above"]),
+            ],
         ),
         page("Layouts", LAYOUTS, "", &[]),
         KEYS,
@@ -450,6 +458,10 @@ pub const IOS: Platform = Platform {
         // no navigation bar's room under an iPhone's keyboard to give back
         ("keyboard_bottom_padding_level", "flush"),
         ("code_row_style", "InField"),
+        ("keyboard_style_portrait_list", "1"),
+        ("keyboard_style_portrait_list", "2"),
+        ("keyboard_style_landscape_list", "1"),
+        ("keyboard_style_landscape_list", "2"),
     ],
     said: &[
         ("Wubi/KeyLabels=Roots", "own_key_labels_roots", ""),
@@ -481,7 +493,9 @@ pub const OHOS: Platform = Platform {
             &[
                 section("", &["methods"]),
                 section("im_pinyin", &["pinyin_keyboard"]),
-                section("keyboard_nine", &["t9_multi_tap", "t9_english_typing", "t9_letters"]),
+                // shown while pinyin's or English's keyboard is the nine keys
+                nine_keys("", "pinyin_keyboard", &["t9_multi_tap", "t9_letters"]),
+                nine_keys("", "english_keyboard", &["t9_english_typing"]),
                 of(
                     SHUANGPIN,
                     "im_shuangpin",
@@ -528,6 +542,8 @@ pub const OHOS: Platform = Platform {
             "home_words_summary",
             &[
                 WORD_LISTS,
+                // drawn once there are some
+                Section { title: "my_words", im: "", via: "user_words_blocked", rows: &["table_blocks"] },
                 section("my_words", &["english_words"]),
                 section(
                     "",
@@ -549,7 +565,17 @@ pub const OHOS: Platform = Platform {
             "home_look_summary",
             &[
                 section("", &["follow_system_dark_mode"]),
-                section("", &["split_dock", "wide_side", "floating_handle", "always_show_floating_handle"]),
+                section(
+                    "",
+                    &[
+                        "keyboard_style_portrait_list",
+                        "keyboard_style_landscape_list",
+                        "split_dock",
+                        "wide_side",
+                        "floating_handle",
+                        "always_show_floating_handle",
+                    ],
+                ),
             ],
         ),
         under("Theme", "Themes", "theme", "", &[]),

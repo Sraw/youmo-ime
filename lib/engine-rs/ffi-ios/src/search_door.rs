@@ -12,7 +12,8 @@ pub(crate) fn language(english: bool) -> Language {
 }
 
 /// A result: [said] goes under [title]; opening it opens [page] (`search::pages`' id) and points at [row] (empty: the
-/// page itself), or while that is hidden at the first of [via] that is shown, then says [hint] if any. [im]: the input method it is of.
+/// page itself), or while that is hidden at the first of [via] that is shown, then says [hint] if any. `pet_actions`
+/// and `keys/board/scroll` are tabs of 按键字符和快捷键, to be selected. [im]: the input method it is of.
 #[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
 pub struct FoundSetting {
     pub id: String,

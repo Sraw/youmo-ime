@@ -3884,7 +3884,8 @@ export function schemeFileName(userDir: string, id: string): string;
 export function schemeKeyHints(scheme: string): Record<string, string>;
 
 /** A result of settings search: said goes under title; opening it opens page and points at row (empty: the page
- *  itself), or while that is hidden at the first of via that is shown, then says hint if any. im: the input method it is of. */
+ *  itself), or while that is hidden at the first of via that is shown, then says hint if any. pet_actions and
+ *  keys/board/scroll are tabs of 按键字符和快捷键, to be selected. im: the input method it is of. */
 export interface FoundSetting {
   id: string;
   title: string;

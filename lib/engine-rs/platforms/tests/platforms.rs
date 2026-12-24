@@ -656,3 +656,15 @@ fn a_setting_search_leaves_out_is_on_no_page() {
             .collect(),
     );
 }
+
+/// A command a platform does is found there: its title is in `search/rows.rs`, the strokes' and tones' in one.
+#[test]
+fn every_command_done_is_found() {
+    use youmo_settings::search::rows::COMMANDS;
+    let titled = |c: &KeyCommand| {
+        let strokes = c.group() == youmo_board::shortcut::Group::Stroke;
+        strokes || COMMANDS.iter().any(|(key, _)| *key == c.key())
+    };
+    let done = PLATFORMS.iter().flat_map(|p| p.done.iter().map(move |c| (p, c)));
+    none(done.filter(|(_, c)| !titled(c)).map(|(p, c)| format!("{}: {} has no title", p.name, c.key())).collect());
+}
