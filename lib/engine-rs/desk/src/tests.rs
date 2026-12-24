@@ -1140,6 +1140,58 @@ fn the_look_goes_with_whatever_has_a_window() {
     assert!(!vertical(&mut r, r#"{"candidates_window_orientation": "Horizontal"}"#));
 }
 
+// The toggles in the menu of a program, none of its fields told: Chinese marks, full width, traditional.
+fn menu_of(r: &mut Room, connection: u32) -> [bool; 3] {
+    let Some(Answer::Menu(lines)) = r.say(connection, Request::Menu) else { panic!("a menu") };
+    ["punctuation", FullWidth::ACTION, "chttrans"].map(|id| lines.iter().find(|l| l.id == id).unwrap().checked)
+}
+
+#[test]
+fn a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in() {
+    let pick = |id: &str| Request::MenuPick { context: None, id: id.into() };
+    // (the one typed in last, the one that asks, the program of each, the asker's own marks before)
+    for (name, last, asks, marks) in [("terminal-last", 2, 1, true), ("terminal-asks", 1, 2, false)] {
+        for left in [false, true] {
+            let mut r = Room::new(&format!("menu-{name}-{left}"));
+            r.hello(2, 22);
+            r.desk.told_program(2, Program::Terminal);
+            r.shown(last, told(7, false, false));
+            if left {
+                r.shown(last, Request::Focus { context: None, field: Kind::default() });
+            }
+            assert_eq!(menu_of(&mut r, asks), [marks, false, false], "{name}, left {left}");
+            r.shown(last, told(7, false, false));
+            r.shown(asks, pick("punctuation"));
+            assert_eq!(menu_of(&mut r, asks), [!marks, false, false], "{name}, left {left}");
+            assert_eq!(menu_of(&mut r, last), [!marks, false, false], "the other's as it was");
+            // one for all programs
+            r.shown(asks, pick(FullWidth::ACTION));
+            r.shown(last, told(7, false, false));
+            r.shown(asks, pick("chttrans"));
+            r.shown(asks, pick(im::ENGLISH));
+            r.shown(last, told(7, false, false));
+            assert!(!r.desk.mode());
+            r.shown(last, pick(im::PINYIN));
+            assert_eq!(menu_of(&mut r, last), [!marks, true, true]);
+            assert_eq!(menu_of(&mut r, asks), [!marks, true, true]);
+        }
+    }
+}
+
+#[test]
+fn a_menu_asked_for_behind_leaves_what_is_typed_in_front() {
+    let mut r = Room::new("menu-behind");
+    r.hello(2, 22);
+    r.desk.told_program(2, Program::Terminal);
+    r.front = Some(1);
+    r.shown(1, told(7, false, false));
+    r.typed(7, "ni");
+    menu_of(&mut r, 2);
+    assert_eq!(r.typed(7, "h").preedit, "ni h");
+    r.tap(7, KeySyms::ESCAPE);
+    assert_eq!(r.press(7, ',' as i32, 0, false).commit, "，");
+}
+
 // what a connection that holds no field is told: the mode, and nothing of who does
 #[test]
 fn a_program_behind_is_told_nothing_of_the_one_in_front() {

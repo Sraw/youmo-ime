@@ -627,7 +627,8 @@ per line.
   in front cannot take the field from the one that is, and whoever does not hold it is told the mode and nothing else,
   when it greets too (not that the field in front is secret), and a code stops at 256 characters. A field is told of with its kind (`wire`'s `Field`): in a secret one every key is
   the program's, in a private one, in one never told of, and in a program the user is not in, nothing is learned. `Mode`
-  sets 中 or 英 from outside the keys, but not while a secret field is typed in. The keys a desktop has of its own are
+  sets 中 or 英 from outside the keys, but not while a secret field is typed in. A menu asked for, or picked from, by a
+  program with no field held has the marks of that program, a terminal's or not, and not of the field held last. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
   it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
   the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,

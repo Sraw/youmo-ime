@@ -351,12 +351,13 @@ impl Desk {
                 return Some(self.elsewhere());
             }
             if !self.holds(id) {
-                // what is typed in another program is not this one's to have
-                self.leave();
+                self.outside(connection);
             }
             self.front = in_front(connection);
         } else if self.holds(id) {
             self.front = in_front(connection);
+        } else if matches!(e.request, Request::Menu) && (self.focus.is_none() || in_front(connection)) {
+            self.outside(connection);
         }
         let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
         let shown = match &e.request {
@@ -656,6 +657,16 @@ impl Desk {
                 self.told_field();
             }
         }
+    }
+
+    // The program has the word with no field of its own held: what is typed in another is not its to have, and the marks
+    // are its own, not those of the field held last. A connection for every program does not say which it is, so not a
+    // terminal: one of those has its field while the user is in it.
+    fn outside(&mut self, connection: u32) {
+        self.leave();
+        let terminal = self.clients.get(&connection).is_some_and(|c| c.program == Program::Terminal);
+        self.typist.set_terminal(terminal);
+        let _ = self.typist.tell_field_kind(false);
     }
 
     fn leave(&mut self) {
