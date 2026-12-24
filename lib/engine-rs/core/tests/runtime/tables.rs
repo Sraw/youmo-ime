@@ -1284,6 +1284,25 @@ fn what_was_typed_one_at_a_time_is_learned_however_the_run_ends() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+// @Uat("TBL-11")
+#[test]
+fn a_run_typed_on_in_another_input_method_is_no_word_of_the_password_field_come_to_next() {
+    for (more, whole) in [(true, false), (false, true)] {
+        sweet_king().run(|e| {
+            typed_from_a_start(e, WUBI, &[HOME, HOME, SWEET, KING]);
+            e.reset(WUBI);
+            if more {
+                e.keys(PINYIN, "wang");
+                assert_eq!(e.pick(PINYIN, "王"), "王");
+                e.reset(PINYIN);
+            }
+            e.context(PINYIN, &Context { started: true, ..Context::of(Vec::new()) }, false);
+            let words = e.words(UserWordKind::Learned);
+            assert_eq!(words.contains(&"家家甜王".to_string()), whole, "typed on: {more}, {words:?}");
+        });
+    }
+}
+
 // @Uat("TBL-11", "TBL-66", "TBL-103")
 #[test]
 fn a_learned_word_the_user_deleted_is_not_learned_back_however_it_is_typed_after_but_added_by_hand_is_theirs() {

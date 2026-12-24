@@ -194,6 +194,11 @@ impl TableRun {
         }
     }
 
+    /// [text] was written after the run by another input method: what is not open with it is no word by itself.
+    pub fn written_after(&mut self, text: &[u16]) {
+        self.unsure = self.unsure.take().filter(|_| starts_open(text));
+    }
+
     /// The field is left: nothing more is written after the run.
     pub fn leave(&mut self) {
         self.alone = self.whole().or(self.unsure.take());

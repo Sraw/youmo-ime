@@ -1386,6 +1386,10 @@ impl Session for TableSession<'_> {
         self.learning
     }
 
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.words.written_after(wrote);
+    }
+
     fn set_learning(&mut self, on: bool) {
         // a run is learned from by the field it was typed in, never by the one focused as it ends
         if on != self.learning {

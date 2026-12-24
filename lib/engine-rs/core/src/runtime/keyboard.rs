@@ -410,6 +410,9 @@ impl Keyboard {
         if !self.shown.preedit.is_empty() || !self.shown.candidates.is_empty() {
             return false;
         }
+        if !learning {
+            s.written_after(&c.wrote);
+        }
         s.set_learning(learning);
         let mut c = c.clone();
         c.host = true;

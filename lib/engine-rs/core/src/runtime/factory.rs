@@ -1329,6 +1329,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.session.learning()
     }
 
+    fn written_after(&mut self, wrote: &[u16]) {
+        self.session.written_after(wrote);
+    }
+
     fn set_learning(&mut self, on: bool) {
         self.session.set_learning(on);
     }
