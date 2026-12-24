@@ -312,6 +312,17 @@ fn the_bars_toggles_are_offered_and_flipped_by_button() {
     assert!(!s.trad_simp && !s.full_width && !s.punctuation);
 }
 
+// @Uat("TM-05")
+#[test]
+fn a_terminals_marks_are_read_from_the_marks_file() {
+    let read = |conf: &[u8]| {
+        let files = crate::host::UserFiles::of(&[("conf/punctuation.conf".into(), conf.to_vec())]).read();
+        (files.punctuation_enabled, files.punctuation_enabled_in_terminal)
+    };
+    assert_eq!(read(b"Enabled=False\nEnabledInTerminal=True\n"), (false, true));
+    assert_eq!(read(b"Enabled=True\n"), (true, false), "an older version's");
+}
+
 // @Uat("QU-310")
 #[test]
 fn quick_inputs_notes_are_told_past_the_bars_candidates() {

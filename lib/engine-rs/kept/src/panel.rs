@@ -52,13 +52,16 @@ impl GivenPhrases {
     }
 
     fn give(&mut self, typist: &Typist) -> Result<(), String> {
+        let had = self.confs.as_ref().and_then(Confs::marks);
         let now = self.files.files().map(|mut now| {
             now.extend(self.confs.iter().flat_map(Confs::files));
             now
         });
         self.unread = now.is_err() && self.given.is_none();
+        // the host turned them since they were given, and another process since that
+        let marks = self.confs.as_ref().and_then(Confs::marks) != had;
         if let Ok(now) = now
-            && self.given.as_ref() != Some(&now)
+            && (marks || self.given.as_ref() != Some(&now))
         {
             typist.set_files(&now)?;
             self.given = Some(now);
@@ -198,6 +201,17 @@ mod tests {
     use super::*;
     use crate::clips::UNLIMITED;
     use crate::phrases::QuickPhrase;
+    use std::path::Path;
+    use youmo_board::toolbar::Button;
+
+    fn typist(dir: &Path) -> Typist {
+        let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixture.data");
+        let data = std::fs::read(fixture).unwrap();
+        let zip = youmo_pack::testing::stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)]);
+        std::fs::write(dir.join("text.youmopack"), zip).unwrap();
+        let open = Typist::open(&dir.join("text.youmopack"), Some(&dir.join("user")), 0, std::time::Duration::ZERO);
+        open.ok().unwrap()
+    }
 
     #[test]
     fn with_no_engine_pieces_are_clusters_and_a_sweep_picks_in_text_order() {
@@ -215,12 +229,7 @@ mod tests {
     fn an_entry_deleted_from_the_open_list_goes_from_it_and_restored_is_back_in_its_place() {
         let dir = tempfile::tempdir().unwrap();
         let at = |name: &str| dir.path().join(name);
-        let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/fixture.data");
-        let data = std::fs::read(fixture).unwrap();
-        let zip = youmo_pack::testing::stored_zip(&[("manifest.json", b"{}"), ("engine/pinyin.data", &data)]);
-        std::fs::write(at("text.youmopack"), zip).unwrap();
-        let open = Typist::open(&at("text.youmopack"), Some(&at("user")), 0, std::time::Duration::ZERO);
-        let mut typist = open.ok().unwrap();
+        let mut typist = typist(dir.path());
         let host = at("host").to_str().unwrap().to_string();
         let (phrases, mut given) = (Phrases::new(&host), GivenPhrases::new(&host));
         let phrase = |content: &str| QuickPhrase { key: "a".into(), content: content.into(), ..Default::default() };
@@ -235,6 +244,31 @@ mod tests {
         assert_eq!(mine(given.changed(&typist).unwrap()), left);
         assert!(phrases.restore(removed).unwrap());
         assert_eq!(mine(given.changed(&typist).unwrap()), all);
+    }
+
+    #[test]
+    fn marks_turned_back_by_another_process_are_so_here_once_quick_input_opens() {
+        let (dir, other) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let config = dir.path().join("config").to_str().unwrap().to_string();
+        let keyboard = |of: &Path| {
+            let typist = typist(of);
+            let mut given = GivenPhrases::new(of.join("host").to_str().unwrap()).with_confs(&config);
+            given.start(&typist).unwrap();
+            (typist, given)
+        };
+        let marks = |t: &Typist| t.bar_toggles().unwrap().into_iter().find(|b| b.0 == Button::Punctuation).unwrap().1;
+        let (mut here, mut given) = keyboard(dir.path());
+        given.open(&mut here, true).unwrap();
+        here.reset().unwrap();
+        here.flip(Button::Punctuation).unwrap();
+        given.keep(&here).unwrap();
+        let (mut there, theirs) = keyboard(other.path());
+        assert!(!marks(&there));
+        there.flip(Button::Punctuation).unwrap();
+        theirs.keep(&there).unwrap();
+        assert!(!marks(&here));
+        given.open(&mut here, true).unwrap();
+        assert!(marks(&here), "the file reads as when it was last given, the host does not have it so");
     }
 
     #[test]

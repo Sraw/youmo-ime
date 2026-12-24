@@ -207,7 +207,7 @@ class RustHostDoorTest {
         for (fails in listOf(false, true)) {
             val engines = RustEngines(RustEngines.Parts(open = files::open, clock = clock, background = false))
             val data = Data(pkg, fails)
-            val read = RsModuleFiles(File(pkg, "punctuation/punc.mb.zh_CN").readText(), true, false, false, emptyList(), emptyList(), emptyList(), emptyList())
+            val read = RsModuleFiles(File(pkg, "punctuation/punc.mb.zh_CN").readText(), true, false, false, false, emptyList(), emptyList(), emptyList(), emptyList())
             val (door, _) = RustHostDoor.open(engines, RsHostSetup(null, true, false, "HIGH", null), RsModuleInputs(read, data, background = false))
             door.enter { activate(it, 1) }
             door.enter { setCapabilities(it, 34) }

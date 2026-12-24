@@ -302,6 +302,7 @@ pub struct RsModuleFiles {
     /// `punc.mb.zh_CN`'s text.
     pub punctuation: String,
     pub punctuation_enabled: bool,
+    pub punctuation_enabled_in_terminal: bool,
     pub half_width_after_latin_or_number: bool,
     pub type_paired_together: bool,
     pub chttrans_enabled: Vec<String>,
@@ -700,6 +701,7 @@ fn files(f: RsModuleFiles, background: bool) -> ModuleFiles {
         punctuation_profile: PunctuationProfile::parse(&f.punctuation),
         punctuation_config: PunctuationConfig {
             enabled: f.punctuation_enabled,
+            enabled_in_terminal: f.punctuation_enabled_in_terminal,
             half_width_after_latin_or_number: f.half_width_after_latin_or_number,
             type_paired_together: f.type_paired_together,
         },

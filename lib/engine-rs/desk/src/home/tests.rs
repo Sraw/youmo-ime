@@ -246,6 +246,69 @@ fn a_toggle_that_could_not_be_written_is_written_later() {
     assert_ne!(t.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on, marks.on);
 }
 
+// two terminals and two other programs, the user going from one to the next
+#[test]
+fn a_terminals_marks_and_the_others_are_as_last_turned_in_every_program_and_after_the_engine_starts_again() {
+    use crate::{Desk, Shortcuts};
+    use youmo_wire::PROTO;
+    use youmo_wire::message::{Envelope, Field, Program, Request};
+    const TERMINALS: [u32; 2] = [1, 2];
+    const OTHERS: [u32; 2] = [3, 4];
+    struct Computer {
+        home: Home,
+        desk: Desk,
+        seq: u64,
+    }
+    impl Computer {
+        fn starts(mut home: Home) -> Computer {
+            let desk = Desk::new(home.start(0, WAIT).unwrap(), "0.8.1", false, Shortcuts::Shift).unwrap();
+            let mut all = Computer { home, desk, seq: 0 };
+            for c in TERMINALS.into_iter().chain(OTHERS) {
+                all.say(c, Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() });
+                let program = if TERMINALS.contains(&c) { Program::Terminal } else { Program::Ordinary };
+                all.desk.told_program(c, program);
+            }
+            all
+        }
+        fn say(&mut self, connection: u32, request: Request) {
+            self.seq += 1;
+            let e = Envelope { seq: self.seq, expires_ms: 1_000, request };
+            self.desk.hear(connection, false, &e, 0, |c| c == connection);
+            self.home.keep(self.desk.typist(), Instant::now()).unwrap();
+        }
+        fn enter(&mut self, connection: u32) -> bool {
+            self.say(connection, Request::Focus { context: Some(1), field: Field::default() });
+            self.desk.typist().toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on
+        }
+        fn turn(&mut self, connection: u32) {
+            self.enter(connection);
+            self.say(connection, Request::MenuPick { context: Some(1), id: "punctuation".into() });
+        }
+        fn all(&mut self) -> ([bool; 2], [bool; 2]) {
+            (TERMINALS.map(|c| self.enter(c)), OTHERS.map(|c| self.enter(c)))
+        }
+        fn starts_again(self) -> Computer {
+            self.desk.close();
+            Computer::starts(self.home)
+        }
+    }
+    let root = scratch("home-terminal-marks");
+    put_in(&root, &pack(TEXT_MIN_VERSION, b""));
+    let mut c = Computer::starts(home(&root));
+    assert_eq!(c.all(), ([false; 2], [true; 2]), "half width in a terminal until turned");
+    c.turn(1);
+    assert_eq!(c.all(), ([true; 2], [true; 2]));
+    c = c.starts_again();
+    assert_eq!(c.all(), ([true; 2], [true; 2]));
+    c.turn(4);
+    assert_eq!(c.all(), ([true; 2], [false; 2]));
+    c = c.starts_again();
+    assert_eq!(c.all(), ([true; 2], [false; 2]));
+    c.turn(2);
+    c = c.starts_again();
+    assert_eq!(c.all(), ([false; 2], [false; 2]), "and back");
+}
+
 #[test]
 fn settings_are_read_as_they_change_and_a_first_file_is_made() {
     let root = scratch("home-settings");
