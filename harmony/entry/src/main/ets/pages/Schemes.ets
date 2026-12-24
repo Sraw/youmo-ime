@@ -14,6 +14,7 @@ import {
 import { readHead, saveBytes, utf8 } from '../common/Files';
 import { SHUANGPIN_SCHEME, storedAs } from '../common/InputMethods';
 import { layoutsIn, LayoutWrite } from '../common/Layouts';
+import { OpenedFiles } from '../common/OpenedFiles';
 import { schemeCalled, schemeChosen, schemeRemoved, schemesOf } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { BLUE, CARD, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
@@ -101,6 +102,11 @@ struct SchemesPage {
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.context(), Writer.APP);
+    const opened = OpenedFiles.take('pages/Schemes');
+    if (opened !== undefined) {
+      // the data moved first; one that did not move, the import says
+      this.store.migrate().catch(() => {}).then(() => this.importFile(opened));
+    }
   }
 
   onPageShow(): void {
@@ -283,14 +289,16 @@ struct SchemesPage {
     }, '');
   }
 
-  private async importFile(): Promise<void> {
+  // [from]: opened from another app
+  private async importFile(from?: string): Promise<void> {
     if (this.busy) {
       return;
     }
     this.busy = true;
     try {
       // .youmosp has no type of its own: every file is shown, the content decides
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }

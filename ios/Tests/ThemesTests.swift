@@ -184,9 +184,9 @@ final class ThemesTests: XCTestCase {
         m.open(try file("one"))
         m.open(try file("two"))
         wait("the first") { m.opened?.name == "one" }
-        m.giveUp()
+        m.giveUp(try XCTUnwrap(m.opened))
         wait("the second") { m.opened?.name == "two" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading }
         XCTAssertEqual(try themes.list().map(\.name), ["two"])
         XCTAssertEqual(settings.string(forKey: ThemeStore.darkKey), "suya#dark", "the user's choice stays")
@@ -199,16 +199,16 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("the first") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading && m.cards.contains { $0.id == "one" } }
         m.open(try file("two"))
         m.delete(try XCTUnwrap(m.cards.first { $0.id == "one" }))
         m.open(try file("three"))
         XCTAssertTrue(m.busy)
         wait("the second") { m.opened?.name == "two" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("the third") { m.opened?.name == "three" }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { !m.reading }
         XCTAssertNil(m.message)
         XCTAssertEqual(Set(try themes.list().map(\.name)), ["two", "three"])
@@ -219,7 +219,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one", named: "夜 one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "夜 one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "夜 one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -249,7 +249,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -276,7 +276,7 @@ final class ThemesTests: XCTestCase {
         let (m, themes) = model()
         m.open(try file("one"))
         wait("read") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
@@ -288,7 +288,7 @@ final class ThemesTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.01)
         m.open(try file("again", named: "one"))
         wait("read again") { m.opened != nil }
-        m.place()
+        m.place(try XCTUnwrap(m.opened))
         wait("placed again") { !m.reading }
         XCTAssertNotEqual(try themes.list().map(\.key), [key])
         let next = ThemeModel(themes: themes, settings: settings)

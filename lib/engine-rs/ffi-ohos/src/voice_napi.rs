@@ -209,6 +209,12 @@ pub fn voice_replacing(fd: i32, offset: i64, root: String) -> Result<String> {
     Ok(pack::replacing(youmo_pack::built::checker(), file, offset.max(0) as u64, Path::new(&root)).unwrap_or_default())
 }
 
+/// Whether the pack in [fd] is a voice pack; [fd] the caller's to close.
+#[napi(catch_unwind)]
+pub fn voice_is_pack(fd: i32, root: String) -> Result<bool> {
+    Ok(pack::is_voice(youmo_pack::built::checker(), borrowed(fd)?, Path::new(&root)))
+}
+
 /// The generations an import replaced, once no keyboard is to open them again.
 #[napi(catch_unwind)]
 pub fn voice_sweep(root: String) {

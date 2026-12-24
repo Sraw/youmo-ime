@@ -177,6 +177,30 @@ export interface WordCard {
   spoken: string;
 }
 
+/** 改错后问要不要记住: the switch, and the field as it is now: sensitive a password's or one that must not be learned from,
+ *  started where input goes on in one. */
+export interface VoiceAskNow {
+  on: boolean;
+  sensitive: boolean;
+  started: boolean;
+}
+
+/** A notice above the keyboard: action its button (voiceRemember by id); a hint has none, and that it was said is the
+ *  caller's to keep. */
+export interface VoiceAsked {
+  id: number;
+  hint: boolean;
+  said: string;
+  action: string;
+}
+
+/** What the button did: reply shown, said as a notice, with 撤销 (voiceForget) where undo. */
+export interface VoiceRemembered {
+  reply: KeyReply;
+  said: string;
+  undo: boolean;
+}
+
 /** character or word, else line beside text (wraps: under it); opens: what a tap on the line does, read aloud. */
 export interface CardHead {
   text: string;
@@ -722,6 +746,27 @@ export class Engine {
   cardOpen(): CardHead | null;
   cardPick(row: number): CardHead | null;
   cardBack(): CardHead | null;
+  /** A talk begins; ended, its text where all of it is in the field, for voiceTold. */
+  voiceTalkBegan(): void;
+  voiceTalkEnded(): string | null;
+  /** Text of the talk's is on its way to the field: the talk, for voiceLanded with the text as it went in (null: dropped),
+   *  which answers as voiceTalkEnded. */
+  voicePosting(): number;
+  voiceLanded(talk: number, text: string | null): string | null;
+  /** Text of the talk's put in at once. */
+  voiceWrote(text: string): void;
+  /** The talk's text for the engine to follow, before the field's text before the cursor read then (null: not read), without
+   *  the code; hinted: the hint was said before. */
+  voiceTold(text: string, before: string | null, hinted: boolean, now: VoiceAskNow): void;
+  /** Any other text put in, the engine's commits too: not null, the field is to be read for voiceAsks. */
+  voiceAskPut(text: string, now: VoiceAskNow): number | null;
+  /** What to ask, before and after the text around the cursor without the code (null: not read); null for nothing. */
+  voiceAsks(window: number, before: string | null, after: string | null, hinted: boolean, now: VoiceAskNow): VoiceAsked | null;
+  /** The button of the ask id, and its 撤销; null where another ask took its place. */
+  voiceRemember(id: number): VoiceRemembered | null;
+  voiceForget(id: number): void;
+  /** Input finished in the field. */
+  voiceAskReset(): void;
   /** A tap on the line id of the menu last asked for. */
   menuAct(id: number): MenuDone;
   /** 撤销 of the act whose undo was token. */
@@ -3316,6 +3361,9 @@ export interface SplitPlace {
  */
 export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean, widthDp: number,
   screenWDp: number, screenHDp: number) => SplitPlace | null;
+/** 竖屏键盘样式, 横屏键盘样式 on a screen shortDp by longDp: NORMAL, SPLIT, FLOATING or ONE_HANDED; and what picking one stores. */
+export const keyboardStyleRow: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number) => string;
+export const keyboardStylePicked: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number, to: string) => StoredStyle;
 /** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
 export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
 
@@ -3497,6 +3545,9 @@ export function voiceRestOf(text: string, shown: string): string;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
+
+/** Whether the pack in fd is a voice pack; fd the caller's to close. */
+export function voiceIsPack(fd: number, root: string): boolean;
 
 /** The generations an import replaced, once no keyboard is to open them again. */
 export function voiceSweep(root: string): void;
@@ -3782,6 +3833,13 @@ export interface SchemeLook {
   sameAs?: SchemeNamed;
   twin?: SchemeNamed;
 }
+
+/** How much of a file openedFile looks at. */
+export function openedFileHead(): number;
+
+/** What a file another app opens with this one is, head its first openedFileHead bytes: pack, backup, theme, layout, scheme,
+ *  dictionary; "" for nothing the app imports. */
+export function openedFile(head: Uint8Array, name: string): string;
 
 /** bytes, a file's of the name file, or a pasted text's. */
 export function schemeLook(userDir: string, bytes: Uint8Array, file: string): SchemeLook;

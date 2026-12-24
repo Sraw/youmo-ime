@@ -92,6 +92,8 @@ pub mod layouts;
 mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
+#[cfg(target_env = "ohos")]
+mod opened_file_door;
 pub mod packs;
 #[cfg(test)]
 mod pairs_tests;
@@ -155,6 +157,8 @@ mod two_finger_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod unicode_door;
 pub mod voice;
+#[cfg(target_env = "ohos")]
+mod voice_ask_door;
 #[cfg(target_env = "ohos")]
 mod voice_models;
 #[cfg(target_env = "ohos")]

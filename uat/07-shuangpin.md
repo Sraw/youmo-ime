@@ -726,7 +726,8 @@
 - **前提**：安卓或 iPhone；另一个 App 里有一个 `.youmosp` 文件（用 **存为文件** 做的）。
 - **操作**：点开它，选幽默输入法；看确认框，取消；再点开一次，导入。
 - **预期**：直接到 **我的双拼方案** 的确认框，画着键位；取消后什么都没加；导入后在列表里。点开 `.ini` 时不会列出幽默输入法；`.txt` 会列出（那是词库的类型），里面是双拼方案（第一行 `[方案]`）时在安卓上也到这里。安卓上确认框开着时转屏，框和改过的名字都还在。
-- **JVM**：`OpenedFileTest`（ime-core，按名字和类型认）、`ShuangpinSchemesFragmentTest.aFileOpenedFromAnotherAppIsAskedAboutAgainWithThePageMadeAgain`；设备上留作冒烟。
+- **Rust**：`a_theme_by_its_first_entry_a_layout_by_its_root_then_by_their_names`（`youmo-backup` 的 `opened_file`，按内容和名字认）。
+- **JVM**：`ShuangpinSchemesFragmentTest.aFileOpenedFromAnotherAppIsAskedAboutAgainWithThePageMadeAgain`；设备上留作冒烟。
 - **iOS**：SchemesTests.testOnlyItsOwnFilesAreOpenedFromOutside；设备上手工看一次。
 
 ### SP-126 [P1] [共用] 18 键、14 键、九键和自己分组的键盘上打双拼：看点在键的哪一边，点偏到旁边的键也纠

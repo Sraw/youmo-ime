@@ -508,8 +508,7 @@ label), on the keyboard and on 按键字符和快捷键's keys (`KeyCaps`) alike
 我的双拼方案 (`ShuangpinSchemesFragment`, HarmonyOS `pages/Schemes.ets`, iOS `SchemesView`) draws what `board`'s `scheme_page`
 says, through each platform's scheme door: rows, key maps, what a file says before it is taken, what an import would replace.
 The words of errors and notes are Rust's (Android says in its own language only what an import would replace or repeats). One in use
-is deleted after 小鹤 is chosen: the rows add a ready-made one again while the setting names it. `.youmosp` opens there from another app on Android (`OpenedFile`) and iOS (its own
-UTI), asked about before anything is kept.
+is deleted after 小鹤 is chosen: the rows add a ready-made one again while the setting names it. `.youmosp` opens there from another app on every platform (`opened_file`), asked about before anything is kept.
 A layout's `{sp-keys:qw}` and `{sp-hint:q}` read `Texts.other["sp-hint:q"]`, which each keyboard fills from
 `scheme_page::key_hints` while 双拼 is typed; both scene engines compose the second line (`Expand.spKeys`, `expand::sp_keys`).
 A layout that does not read is told by its `min-app` first where that is newer (`laterBuild`, `later_build`): 0.8.0 calls
@@ -1871,7 +1870,7 @@ the launcher opens the settings' home, which says the engine failed.
   「需要导入文字包」: the guide's pack page even after a back this process), `KEYBOARD_ROUTE` (a page opened from the keyboard,
   or a file opened to import: nothing pops; a file not opened is the launcher's). A file opened (`ACTION_VIEW`: the dictionary
   extensions, `.youmopack`, `.youmobackup`, `.theme`, `.layout`, or any `content:` URI of `application/octet-stream`, as file managers send one without
-  its name) is told by its first zip entry (a layout by its root element), then its name's extension (ime-core `OpenedFile`): a pack is asked
+  its name) is told by its first zip entry (a layout by its root element), then its name's extension (`youmo-backup`'s `opened_file`, every platform's; `RustOpenedFile` here): a pack is asked
   about and goes to `PackImports` on the packs page, a backup to `SettingsRoute.Backup(uri)` (with a restore pending, the page
   alone: no restart from another app's intent), a theme or a layout to `SettingsRoute.OpenedLook` (外观, whose own import checks
   and asks, a 3.0 theme too: `Opened.Unasked`), anything else to the dictionary's question when its name is a dictionary's
@@ -2548,7 +2547,7 @@ the tap's presses, what is typed as it is said) are in `youmo-voice` (`lib/engin
 
 ### Voice: asked, then remembered
 
-`input/voice/VoiceAsk` (main thread) gathers a talk's text as `commitVoice` and the CommitAction voice
+`RustVoiceAsk` (main thread; the rule is the board crate's `voice_ask`, shared with HarmonyOS) gathers a talk's text as `commitVoice` and the CommitAction voice
 posts (`voice = true`, `commitOverEngine`) put it in, and hands it over once the talk is over
 (`VoiceSession` → `voiceTalkBegan`/`voiceTalkEnded`) and the last of it in: `HostApi.voiceSaid` with the
 text before the cursor read then (review R6) and `hinted` (`voiceAskHintShown`: the engine stops looking
@@ -2556,7 +2555,7 @@ for the hint, review S7), where it asks: the switch on (`AppPrefs.internal.voice
 and the field not sensitive (`fieldPolicy.sensitive`: a password, no personalized learning); elsewhere
 `voiceEditsEnd` alone, voice's text never handed over (review S6). A talk beginning leaves the window of
 the last as it is, so one that puts nothing in (not heard, no permission, a failure) stops nothing; what
-is typed while one lasts is not reported and ends the window (`VoiceAsk.Put.END` → `voiceEditsEnd`), the
+is typed while one lasts is not reported and ends the window (`Put.END` → `voiceEditsEnd`), the
 talk's own text handed over once it is over (VO-47). The service's side of it is `input/voice/VoiceAsking`. What else goes in (`commitText`,
 `commitTyped`, `putAround`) is reported (`voicePutIn`) while a window is open, the main thread asked only
 where the window shut or an ask came (review N15); an ask is confirmed against the field read again (`voiceConfirm`, review M6) and said as a notice

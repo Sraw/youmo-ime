@@ -1,6 +1,6 @@
 //! Which keyboard shows and what its keys mean in a field (the board crate's `im_keyboards`, `layout_switch`, `number_pad`,
-//! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) for Android, through plain JNI
-//! on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
+//! `sticky_numbers`, `multi_tap`, `auto_caps`, `field_track`, `pending_input`, `letter_keys`) and what is asked after a talk
+//! (`voice_ask`) for Android, through plain JNI on Kotlin's `KeyPolicyDoor`. Values cross packed in one String each way ([In], [Out]); nothing calls back.
 
 use jni_sys::{JNIEnv, jclass, jdoubleArray, jint, jlong, jobject, jstring};
 use std::cell::RefCell;
@@ -22,6 +22,7 @@ use youmo_board::resized::{self, Start};
 use youmo_board::space_cursor::LineRush;
 use youmo_board::sticky_numbers::StickyNumbers;
 use youmo_board::typing::TypingClock;
+use youmo_board::voice_ask::{Now, Put, Said, VoiceAsk};
 
 use crate::bar_door;
 use crate::board_door::{string, units};
@@ -246,6 +247,8 @@ fn answer(op: jint, i: &mut In) -> Out {
         120..140 => scene_door::answer(op, i),
         520..530 => crate::board_touch_door::gestures_answer(op, i),
         530..540 => bar_door::zones_answer(op, i),
+        // RustVoiceAsk's, off the main thread too: nothing kept is read
+        540 => o.flag(Now { on: i.flag(), sensitive: i.flag(), started: false }.asks()),
         _ => panel_door::answer(op, i),
     }
 }
@@ -268,6 +271,7 @@ enum Kept {
     Floating(floating_door::Kept),
     Panel(panel_door::Kept),
     Resize(resized::Kept),
+    Ask(VoiceAsk),
 }
 
 impl Kept {
@@ -292,6 +296,7 @@ impl Kept {
             40..50 => Self::Popup(popup_door::Kept::new(kind, i)),
             50..60 => Self::Floating(floating_door::Kept::new(kind, i)),
             70 => Self::Resize(resized::Kept::new(i.number())),
+            71 => Self::Ask(VoiceAsk::default()),
             _ => Self::Panel(panel_door::Kept::new(kind, i)),
         }
     }
@@ -392,6 +397,16 @@ impl Kept {
             Self::Popup(p) => p.call(op, i),
             Self::Floating(f) => f.call(),
             Self::Panel(p) => p.call(op, i),
+            // RustVoiceAsk's
+            Self::Ask(a) => match op {
+                0 => o.units(a.ended().as_deref()),
+                1 => o.units(a.landed(i.number() as i32, i.flag()).as_deref()),
+                _ => o.number(match a.put_in(&i.units().unwrap_or_default()) {
+                    Put::Nothing => 0,
+                    Put::Report => 1,
+                    Put::End => 2,
+                }),
+            },
             // RustResizeKept's
             Self::Resize(k) => match op {
                 0 => {
@@ -410,6 +425,26 @@ impl Kept {
             },
         }
     }
+}
+
+// RustVoiceAsk's calls in numbers alone
+fn asked(ask: &mut VoiceAsk, op: jint, a: i64, b: i64) -> i64 {
+    let bit = |n: u32| b >> n & 1 == 1;
+    let now = Now { on: bit(0), sensitive: bit(1), started: bit(2) };
+    let said = |s: Option<Said>| s.map_or(-1, |s| s as i64);
+    match op {
+        0 => ask.began(),
+        1 => return ask.posting().into(),
+        2 => return ask.talk().into(),
+        3 => ask.voicing(b != 0, a as i32),
+        4 => return ask.told(now).into(),
+        5 => return ask.window().into(),
+        6 => return ask.replied(a as i32, bit(3), bit(4), now).into(),
+        7 => return said(ask.says(a as i32, bit(3), bit(4), bit(5), now)),
+        8 => return said(Some(Said::after(a != 0, b != 0))),
+        _ => ask.reset(),
+    }
+    0
 }
 
 /// # Safety
@@ -464,6 +499,7 @@ unsafe extern "system" fn tell(
             Kept::Notice(notice) => notice.tell(op, a, b),
             Kept::Popup(popup) => popup.tell(op, a),
             Kept::Floating(floating) => floating.tell(op, a, b, c),
+            Kept::Ask(ask) => asked(ask, op, a, b),
             _ => 0,
         })
     }

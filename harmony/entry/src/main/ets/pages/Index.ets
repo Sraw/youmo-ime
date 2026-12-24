@@ -7,13 +7,15 @@ import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  PackImport, PackImported, voiceDelete, VoiceImport, VoiceImportDone, voicePackState, voiceReplacing, voiceSweep
+  PackImport, PackImported, voiceDelete, VoiceImport, VoiceImportDone, voiceIsPack, voicePackState, voiceReplacing, voiceSweep
 } from 'libyoumo_ohos.so';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import { APP_IMPORTS, PackImports, PackRun } from '../common/PackImports';
 import { VOICE_IMPORTS, VoiceImports, VoiceRun } from '../common/VoiceImports';
 import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { openWeb } from '../common/WebLinks';
+import { HOME_PAGE } from '../common/InputMethods';
+import { OpenedFiles } from '../common/OpenedFiles';
 import { lookForPack, PACK_NAME, PackFound, packLine } from '../common/Packs';
 import { NO_SHARED_DATA, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { SystemPacks } from '../common/SystemPacks';
@@ -104,6 +106,9 @@ struct Index {
     }
     this.store = SettingsStore.of(this.context(), Writer.APP);
     this.findData();
+    OpenedFiles.home = () => {
+      this.openedPack();
+    };
   }
 
   private findData(): void {
@@ -232,25 +237,26 @@ struct Index {
     }
   }
 
-  private confirmed(message: string): Promise<boolean> {
+  private confirmed(title: string, message: string, yes: string): Promise<boolean> {
     return new Promise<boolean>((done: (yes: boolean) => void) => {
       this.getUIContext().showAlertDialog({
-        title: '替换语音包？',
+        title: title,
         message: message,
         autoCancel: false,
         primaryButton: { value: '取消', action: () => done(false) },
-        secondaryButton: { value: '替换', action: () => done(true) }
+        secondaryButton: { value: yes, action: () => done(true) }
       });
     });
   }
 
-  private async importVoice(): Promise<void> {
+  private async importVoice(from?: string): Promise<void> {
     const store = this.store;
     if (store === undefined || this.voices.running) {
       return;
     }
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
       if (uris.length === 0) {
         return;
       }
@@ -267,7 +273,7 @@ struct Index {
       let go = false;
       try {
         const asked = voiceReplacing(file.fd, 0, root);
-        go = asked.length === 0 || await this.confirmed(asked);
+        go = asked.length === 0 || await this.confirmed('替换语音包？', asked, '替换');
       } finally {
         if (!go) {
           fileIo.closeSync(file);
@@ -279,6 +285,38 @@ struct Index {
       await this.voices.start(new VoiceLibraryRun(), file.fd, () => fileIo.closeSync(file), root, free);
     } catch (e) {
       this.voices.said = `导入失败：${(e as Error).message}`;
+    }
+  }
+
+  // a pack opened from another app: which of the two it is, its manifest says
+  private async openedPack(): Promise<void> {
+    const opened = OpenedFiles.take(HOME_PAGE);
+    const store = this.store;
+    if (opened === undefined || store === undefined || !await this.confirmed('资源包', '您想导入这个资源包吗？', '确定')) {
+      return;
+    }
+    let voice = false;
+    try {
+      if (!store.dataReady) {
+        await store.migrate();
+      }
+      const root = this.voiceRoot();
+      const file = fileIo.openSync(opened, fileIo.OpenMode.READ_ONLY);
+      try {
+        voice = root !== undefined && voiceIsPack(file.fd, root);
+      } finally {
+        fileIo.closeSync(file);
+      }
+    } catch (e) {
+      // the import below says why
+      hilog.warn(0x5970, 'youmo', 'opened pack: %{public}s', (e as Error).message);
+    }
+    if (voice ? this.voices.running : this.imports.running) {
+      this.getUIContext().getPromptAction().showToast({ message: '正在导入，请稍候' });
+    } else if (voice) {
+      await this.importVoice(opened);
+    } else {
+      await this.importPack(opened);
     }
   }
 
@@ -354,7 +392,7 @@ struct Index {
     }
   }
 
-  private async importPack(): Promise<void> {
+  private async importPack(from?: string): Promise<void> {
     const store = this.store;
     if (store === undefined || this.imports.running) {
       return;
@@ -362,7 +400,8 @@ struct Index {
     // the keyboard up on a field here would keep its gate until another field
     this.getUIContext().getFocusController().clearFocus();
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
       if (uris.length === 0) {
         return;
       }

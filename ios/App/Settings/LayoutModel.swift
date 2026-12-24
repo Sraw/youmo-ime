@@ -24,6 +24,10 @@ final class LayoutModel: ObservableObject {
     /// Another each time a setting is stored here.
     @Published private(set) var version = 0
 
+    /// A file read or a setting stored now.
+    var busy: Bool { works > 0 }
+    private var works = 0
+
     private let line = DispatchQueue(label: "layouts", qos: .userInitiated)
 
     /// What an input method's page shows its choices by.
@@ -40,8 +44,13 @@ final class LayoutModel: ObservableObject {
 
     func refresh() { work { _ in } done: { _ in } }
 
-    func open(_ url: URL) {
+    /// 布局 there now, over the app's first page.
+    @Published var pages = 0
+
+    /// [given]: from onOpenURL, the system's copy then removed once read.
+    func open(_ url: URL, given: Bool = false) {
         work { page in
+            defer { if given { OpenedFiles.removeCopy(url) } }
             let bytes = try Self.read(url)
             let packs = ThemeDrawing.packs
             let theme = ThemeSource.shown(systemDark: false, packs: packs).map {
@@ -54,7 +63,7 @@ final class LayoutModel: ObservableObject {
     }
 
     // a byte past what a layout may have tells it is none
-    static func read(_ url: URL) throws -> Data {
+    static func read(_ url: URL, most: Int = 64 * 1024 + 1) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         var coordination: NSError?, read: Result<Data, Error>?
@@ -62,15 +71,16 @@ final class LayoutModel: ObservableObject {
             read = Result {
                 let f = try FileHandle(forReadingFrom: at)
                 defer { try? f.close() }
-                return try f.read(upToCount: 64 * 1024 + 1) ?? Data()
+                return try f.read(upToCount: most) ?? Data()
             }
         }
         if let coordination { throw coordination }
         return try read?.get() ?? Data()
     }
 
-    func save() {
-        guard let (bytes, o) = opened else { return }
+    /// [asked]: the one the question was about.
+    func save(_ asked: (bytes: Data, said: LayoutOpened)) {
+        let (bytes, o) = asked
         opened = nil
         work { page in
             let change = try page.save(bytes: bytes)
@@ -165,10 +175,12 @@ final class LayoutModel: ObservableObject {
     }
 
     private func work<T>(_ f: @escaping (LayoutPage) throws -> T, done: @escaping (T) -> Void) {
+        works += 1
         line.async {
             let result = Result { try f(Self.page()) }
             let cards = try? Self.page().cards()
             DispatchQueue.main.async {
+                self.works -= 1
                 if let cards { self.cards = cards }
                 self.version += 1
                 switch result {

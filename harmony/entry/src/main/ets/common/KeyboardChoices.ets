@@ -2,7 +2,7 @@
 // layouts turned on for it; each its value (a layout's id after CUSTOM) and name.
 import { boardChoices } from 'libyoumo_ohos.so';
 import { ENGLISH, isTable, optionIn, PINYIN, SHUANGPIN, SHUANGPIN_SCHEME } from './InputMethods';
-import { CUSTOM, drawnSaid, FULL, keyboardOf as storedOf, LayoutEntry, layoutOf, listedFor, Offered, OWN_KEYBOARD, TABLE } from './Layouts';
+import { CUSTOM, drawnSaid, FULL, keyboardOf as storedOf, LayoutEntry, layoutOf, listedFor, NINE_KEYS, Offered, OWN_KEYBOARD, TABLE } from './Layouts';
 import { KEYBOARDS, Settings } from './Settings';
 
 const LUAN17_NAME = '乱序17';
@@ -36,6 +36,12 @@ export function keyboardOf(s: Settings, slot: string, layouts: LayoutEntry[]): s
   const value = id.length > 0 ? `${CUSTOM} ${id}` : storedOf(s, slot);
   // a layout whose file is gone
   return keyboardsOf(s, slot, layouts).find((k: string[]) => k[0] === value) ?? [FULL, own17(s, slot) ? LUAN17_NAME : '全键盘'];
+}
+
+/** Whether [slot]'s keyboard is the nine keys, the app's or a user's layout of their family: 九键's rows are for it. */
+export function onNineKeys(s: Settings, slot: string, layouts: LayoutEntry[]): boolean {
+  const id = layoutOf(s, slot);
+  return id.length > 0 ? layouts.find((e: LayoutEntry) => e.id === id)?.layout?.family === 'nine' : storedOf(s, slot) === NINE_KEYS;
 }
 
 /** Whether [slot] has keyboards to choose from: a 码表 through a layout turned on for it alone. */

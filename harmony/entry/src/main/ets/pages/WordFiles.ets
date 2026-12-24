@@ -8,6 +8,7 @@ import { prepareImport } from 'libyoumo_ohos.so';
 import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed, PickedForBase } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
 import { saveCopy } from '../common/Files';
+import { OpenedFiles } from '../common/OpenedFiles';
 import { clearToDo, NO_SHARED_DATA, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
@@ -38,6 +39,11 @@ struct WordFilesPage {
     this.s = this.store.read();
     if (this.store.shared && this.s.appOk) {
       this.put(WORDS_ASKED, `${Date.now()}`);
+    }
+    const opened = OpenedFiles.take('pages/WordFiles');
+    if (opened !== undefined) {
+      // the data moved first; one that did not move, the import says
+      this.store.migrate().catch(() => {}).then(() => this.importPicked(opened));
     }
   }
 
@@ -144,7 +150,8 @@ struct WordFilesPage {
     return store;
   }
 
-  private async importPicked(): Promise<void> {
+  // [from]: opened from another app
+  private async importPicked(from?: string): Promise<void> {
     const store = this.usable();
     if (store === undefined || this.busy) {
       return;
@@ -155,7 +162,8 @@ struct WordFilesPage {
     working.push(id);
     let asked = false;
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = from !== undefined ? [from] :
+        await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }

@@ -57,6 +57,18 @@ final class ThemeDrawing {
         try draw(layout, env: try env(shift: shift), pressed: pressed, to: layer)
     }
 
+    /// The letters [size] points large as 大小与样式 leaves them.
+    func draw(size: CGSize, compact: Bool, keyStyle: String?, to layer: CALayer) throws {
+        guard var env = try JSONSerialization.jsonObject(with: Data(try env(shift: "none", width: size.width).utf8)) as? [String: Any]
+        else { return }
+        env["height"] = size.height * Self.density
+        env["compact"] = compact
+        env["keyStyle"] = try keyStyle.map { try JSONSerialization.jsonObject(with: Data($0.utf8)) }
+        try draw("qwerty", env: String(decoding: try JSONSerialization.data(withJSONObject: env), as: UTF8.self), pressed: false, to: layer)
+    }
+
+    var background: CGColor { ScenePainter.color(painter.background) }
+
     private func draw(_ layout: SceneLayout, env: String, pressed: Bool, to layer: CALayer) throws {
         let scene = try SceneRounds.scene {
             try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: env, measurer: measurer))
