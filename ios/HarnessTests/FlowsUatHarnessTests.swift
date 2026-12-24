@@ -114,8 +114,8 @@ final class FlowsUatHarnessTests: UatHarnessCase {
         XCTAssertEqual(app.buttons["code-syllable-0"].label, "ni")
     }
 
-    /// 五笔's words typed a character at a time, learned with nothing asked: one of the dictionary's at once, two single
-    /// characters once seen twice with others around them; the words are the user's in pinyin too.
+    /// 五笔's words typed a character at a time are learned the first time, with nothing asked, others around them or not; the
+    /// words are the user's in pinyin too.
     // @Uat("TBL-11")
     func testWordsTypedApartAreLearned() throws {
         try launch(methods: "engine-wubi,engine-pinyin")
@@ -143,9 +143,7 @@ final class FlowsUatHarnessTests: UatHarnessCase {
         apart(["sb", "je"], "李明")
         XCTAssertTrue(offered("sbj", "李明"))
         apart(["wynb", "gd", "twt", "geq"], "今天徐静")
-        XCTAssertFalse(offered("twge", "徐静"), "seen once")
-        apart(["twt", "geq", "je", "gd"], "徐静明天")
-        XCTAssertTrue(offered("twge", "徐静"), "seen twice")
+        XCTAssertTrue(offered("twge", "徐静"))
         app.buttons["key-lang"].tap()
         XCTAssertEqual(method, "拼音")
         type("liming")
