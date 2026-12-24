@@ -79,7 +79,7 @@ export class DoneNotes {
   }
 
   // what [s] holds as done; one not written is tried again at the next field. The words of an undo that can no longer be
-  // asked for are not kept on the disk
+  // asked for are not kept on the disk; one the disk refused may be asked for till the next removal or a clear
   save(s: Settings): void {
     const clear = s.clearDone.length > 0 ? s.clearDone : this.clear;
     const words = Math.max(s.wordsDone, this.words);

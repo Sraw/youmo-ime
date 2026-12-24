@@ -373,8 +373,11 @@ class UserWordListFragment : Fragment() {
     private fun offerUndo(n: Int, token: Long) {
         val root = view ?: return
         val fcitx = viewModel.fcitx
+        // a tap as the bar times out is still dismissed as timed out
+        var asked = false
         Snackbar.make(root, resources.getQuantityString(R.plurals.learning_removed, n, n), Snackbar.LENGTH_LONG)
             .setAction(R.string.learning_undo) {
+                asked = true
                 val app = root.context.applicationContext
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
@@ -399,7 +402,7 @@ class UserWordListFragment : Fragment() {
             }
             .addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                    if (event != DISMISS_EVENT_ACTION) undoGone(fcitx, token)
+                    if (!asked) undoGone(fcitx, token)
                 }
             })
             .show()

@@ -915,6 +915,8 @@ impl LearnLog {
             }
             Err(e) => {
                 (self.on_error)(e);
+                // those waiting are still to be written before it
+                locked(&self.missed.refused).lost = true;
                 false
             }
         }
