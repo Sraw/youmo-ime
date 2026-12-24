@@ -377,3 +377,150 @@ fn the_voice_writing_goes_into_a_harmony_backup_and_comes_back() {
     restore(&out, BackupPlatform::Ohos, &other, "owner");
     assert_eq!(writing, fs::read_to_string(other.join("host-data/voice/writing.txt")).unwrap());
 }
+
+/// `from`'s phone at `settings` backed up, and the backup restored on `to`: its settings then, and what is told undone.
+fn handed(
+    dir: &Path,
+    (from, settings): (BackupPlatform, &str),
+    to: BackupPlatform,
+    does: &youmo_backup::Does,
+) -> (serde_json::Value, youmo_backup::Undone) {
+    let [theirs, phone, file] = ["theirs", "phone", "it.zip"].map(|n| dir.join(format!("{from:?}-{to:?}-{n}")));
+    let own = BackupOwn {
+        build: 1,
+        package: None,
+        created: 7,
+        settings_json: settings.into(),
+        input_methods_json: IMS.into(),
+        favorites: vec![],
+        custom_themes: vec![],
+        android: vec![],
+    };
+    let door = Door::new(roots(&theirs), Some("theirs".into())).unwrap();
+    door.export(caps(from, &theirs), own, None, &text(&file)).unwrap();
+    let door = Door::new(roots(&phone), Some("phone".into())).unwrap();
+    let preview = door.inspect(&text(&file), caps(to, &phone), "owner").unwrap();
+    let before = BackupLocal { settings_json: EMPTY.into(), input_methods_json: IMS.into() };
+    door.prepare("owner", before.clone(), vec![]).unwrap();
+    let json = finish(&door, door.commit("owner").unwrap(), before).settings_json;
+    let undone = youmo_backup::undone(&json, &preview.platform, &phone.join("layouts"), does);
+    (serde_json::from_str(&json).unwrap(), undone)
+}
+
+const LISTS: [&str; 6] = [
+    "key_swipes",
+    "scroll_lists",
+    "two_finger_gestures",
+    "pet_actions",
+    "toolbar_buttons",
+    "space_long_press_behavior",
+];
+
+// @Uat("PR-143")
+#[test]
+fn androids_commands_come_back_from_the_phones_that_do_not_do_them() {
+    use youmo_board::pet_stores::{Gesture, PetActions};
+    use youmo_board::scroll_list_store::ScrollListStore;
+    use youmo_board::shortcut::KeyCommand;
+    use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots};
+    use youmo_board::toolbar::{Button, Place, Room, ToolbarConfig};
+    let android: serde_json::Value = serde_json::json!({"v": 1, "values": {
+        "swipe_left": true,
+        "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_end\nfull/w.left\tundo\nfull/w.left.look\ttext\nfull/w.left.label\t退",
+        "scroll_lists": "@1\nnine\tt|，\tc|undo\tc|floating\tt|。",
+        "two_finger_gestures": "on;up=undo;down=panel;left=select_all;right=voice",
+        "pet_actions": "@1\ntap\tredo\nswipe\thandwriting",
+        "toolbar_buttons": "undo,redo,cursor_move,globe,|,emoji,handwriting,hide,|,voice,+,++,+key_settings",
+        "space_long_press_behavior": "Enumerate",
+    }});
+    let buttons = |all: &[Button]| all.iter().map(|b| b.key().to_string()).collect::<Vec<_>>();
+    let here = buttons(&[Button::Emoji, Button::Hide, Button::Globe, Button::CursorMove, Button::Clipboard]);
+    let no_undo: Vec<KeyCommand> =
+        KeyCommand::ALL.iter().map(|c| c.0).filter(|c| !matches!(c, KeyCommand::Undo | KeyCommand::Redo)).collect();
+    let everything: Vec<KeyCommand> = KeyCommand::ALL.iter().map(|c| c.0).collect();
+    let all_buttons = buttons(&Button::ALL);
+    let spaces = ["Voice", "Enumerate", "ToggleActivate", "ShowPicker"];
+    let on_android = youmo_backup::Does { commands: &everything, buttons: &all_buttons, space: &spaces };
+    let on_iphone = youmo_backup::Does {
+        commands: &[
+            KeyCommand::Copy,
+            KeyCommand::Cut,
+            KeyCommand::Paste,
+            KeyCommand::Clear,
+            KeyCommand::Restore,
+            KeyCommand::EditMenu,
+            KeyCommand::Panel,
+        ],
+        buttons: &here,
+        space: &[],
+    };
+    let on_ohos = youmo_backup::Does { commands: &no_undo, buttons: &all_buttons, space: &spaces[..1] };
+    for (to, does) in [(BackupPlatform::Ios, on_iphone), (BackupPlatform::Ohos, on_ohos)] {
+        let dir = tempfile::TempDir::new().unwrap();
+        let (there, undone) = handed(dir.path(), (BackupPlatform::Android, &android.to_string()), to, &does);
+        let named: &[&str] = match to {
+            BackupPlatform::Ios => {
+                &["select_all", "undo", "redo", "select_to_end", "voice", "handwriting", "floating", "space:Enumerate"]
+            }
+            _ => &["undo", "redo", "space:Enumerate"],
+        };
+        assert_eq!(undone.commands, named, "{to:?}");
+        if to == BackupPlatform::Ohos {
+            let real = youmo_ohos::scene::undone_here(&there.to_string(), "android", dir.path(), &all_buttons);
+            assert_eq!(real.commands, named, "by the keyboard's own list");
+        }
+
+        // something else changed in each list there, as its pages and its bar change it
+        let mut now = there.clone();
+        let stored = |list: &str| there["values"][list].as_str().unwrap().to_string();
+        let mut slots = SwipeSlots::parse(&stored("key_swipes"));
+        slots.set("full/e", true, SwipeSlot::Empty);
+        let mut scroll = ScrollListStore::parse(&stored("scroll_lists"));
+        scroll.to_front("nine", 3);
+        let mut pet = PetActions::parse(&stored("pet_actions"));
+        pet.set(Gesture::Double, Some(KeyCommand::Copy));
+        let room = Room { row_px: 393, preferred_px: 44, menu: true, reserved: 0, digits: false };
+        let has = |b: Button| b == Button::More || does.buttons.iter().any(|k| k == b.key());
+        let bar = ToolbarConfig::parse(&stored("toolbar_buttons"));
+        let bar = bar.moved(Button::Clipboard, Place::Toolbar, None, room, has).unwrap();
+        let values = now["values"].as_object_mut().unwrap();
+        values.insert("key_swipes".into(), slots.serialize().into());
+        values.insert("scroll_lists".into(), scroll.serialize().into());
+        values.insert("pet_actions".into(), pet.serialize().into());
+        values.insert("toolbar_buttons".into(), bar.stored(&stored("toolbar_buttons")).into());
+        let fingers = youmo_board::two_finger::with(&stored("two_finger_gestures"), "down", "copy");
+        values.insert("two_finger_gestures".into(), fingers.into());
+
+        let (back, undone) = handed(dir.path(), (to, &there.to_string()), BackupPlatform::Android, &on_android);
+        assert!(undone.commands.is_empty(), "Android does them all: {undone:?}");
+        for list in LISTS {
+            assert_eq!(back["values"][list], android["values"][list], "{to:?} {list}");
+        }
+        let (back, _) =
+            handed(&dir.path().join("changed"), (to, &now.to_string()), BackupPlatform::Android, &on_android);
+        let back = |list: &str| back["values"][list].as_str().unwrap().to_string();
+        assert_eq!(
+            back("key_swipes"),
+            format!("{}\nfull/e.up\tnone", android["values"]["key_swipes"].as_str().unwrap())
+        );
+        assert_eq!(back("scroll_lists"), "@1\nnine\tt|。\tt|，\tc|undo\tc|floating");
+        assert_eq!(back("two_finger_gestures"), "on;up=undo;down=copy;left=select_all;right=voice");
+        assert_eq!(back("pet_actions"), "@1\ntap\tredo\nswipe\thandwriting\ndouble\tcopy");
+        let bar = ToolbarConfig::parse(&back("toolbar_buttons"));
+        let places = [Button::Undo, Button::Redo, Button::Handwriting, Button::Voice, Button::KeySettings];
+        assert_eq!(
+            places.map(|b| bar.place(b)),
+            [Place::Toolbar, Place::Toolbar, Place::Right, Place::Left, Place::Panel]
+        );
+        assert_eq!(back("space_long_press_behavior"), "Enumerate");
+    }
+}
+
+// @Uat("PR-143")
+#[test]
+fn what_android_alone_does_is_what_this_keyboard_lacks() {
+    use youmo_board::shortcut::KeyCommand;
+    for (command, key) in KeyCommand::ALL.iter().map(|c| (c.0, c.1)) {
+        assert_eq!(youmo_backup::android_alone(key), !youmo_ohos::scene::DONE.contains(&command), "{key}");
+    }
+}

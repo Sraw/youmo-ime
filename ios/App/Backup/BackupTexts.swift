@@ -148,9 +148,24 @@ enum BackupTexts {
         return room ? "上次恢复还没做完：存储空间不够。腾出一些空间后，点「接着做上次恢复」。" : busy
     }
 
-    static func restored(tooMany words: UInt64) -> String {
+    /// [undone]: Restores.undone's.
+    static func restored(tooMany words: UInt64, undone: (RestoredUndone, from: String)? = nil) -> String {
         "已恢复，键盘下次打开时生效" + (words > 0 ? "\n导入的词超过键盘放得下的，有 \(words) 个没有恢复" : "")
+            + (undone.map { "\n" + kept($0.0, $0.from) } ?? "")
     }
+
+    private static func kept(_ u: RestoredUndone, _ from: String) -> String {
+        let (names, back) = (u.commands.map(command).joined(separator: "、"), u.worksOn == from ? "换回" : "换到")
+        return "有 \(u.commands.count) 个命令这台手机用不了：\(names)。都留着，\(back)\(u.worksOn == "ohos" ? "鸿蒙" : "安卓")照常。"
+    }
+
+    /// The bar's buttons and the space's long presses Android alone has, by the names of its settings.
+    private static let androids = [
+        "theme": "主题按钮", "input_method_settings": "输入法设置按钮", "key_settings": "按键设置按钮", "space:Enumerate": "长按空格轮换输入法",
+        "space:ToggleActivate": "长按空格在两个输入法之间切换", "space:ShowPicker": "长按空格选输入法",
+    ]
+
+    private static func command(_ key: String) -> String { CommandNames.all[key] ?? androids[key] ?? ToolbarWorks.name(key) }
 
     static func abandonAsk(_ p: BackupPending) -> String {
         p.unreadable ? "上次恢复的记录读不出来。放弃后 iPhone 保持现在的样子。继续吗？" : "已经换上的会换回恢复前的样子，还没换的不再换。\(nextOpen)继续吗？"

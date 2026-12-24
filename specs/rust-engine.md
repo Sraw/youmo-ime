@@ -566,6 +566,10 @@ per line.
   and from the phone's own names by `Caps.themes`. A favorite marked sensitive, any other of its text, the clipboard's
   database and what a theme has no use for are in no backup. What a restore would lack (a name no backup may have, a
   file past its limit, a setting's bad value) is in the `Summary`; with a volume out or a restore half done it refuses.
+  `undone` names the commands the user set that a restore brings and the platform's keyboard does not do (the shell gives
+  its own `DONE`, bar buttons and layouts' directory), and whose keyboard does; a default is nobody's choice. The app
+  says them once the restore is over, later in the same run too; one gone on with after the app started anew says
+  nothing, the journal holding neither the backup's platform nor, its step done, the settings. They are kept either way.
   The binary `youmo-backup` compares platforms: `dump` prints a backup's settings, learned words with their counts and
   each file's sha256, sorted; `again` restores one on an empty phone of a platform and exports it anew.
   `prepare` lists a restore's steps in a journal, `commit` renames it `COMMITTED.json`, and from there any start's

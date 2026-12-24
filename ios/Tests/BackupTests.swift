@@ -160,6 +160,48 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    // @Uat("PR-143")
+    func testWhatThisKeyboardDoesNotDoIsSaidAndKept() throws {
+        let kept = [
+            "key_swipes": "@1\tfirst-up\nfull/q.up\tselect_to_start\nfull/w.up\tselect_to_end\nfull/e.up\tswipe_select",
+            "scroll_lists": "@1\nnine\tt|，\tc|undo", "two_finger_gestures": "on;up=floating;down=panel;left=none;right=none",
+            "pet_actions": "@1\ntap\tselect_all", "toolbar_buttons": "undo,redo,globe,theme,|,emoji,handwriting,voice,hide",
+            "space_long_press_behavior": "Enumerate",
+        ]
+        let android = home.appendingPathComponent("android", isDirectory: true), file = home.appendingPathComponent("android.youmobackup")
+        try FileManager.default.createDirectory(at: android, withIntermediateDirectories: true)
+        let p = try phone("commands"), r = try p.restores()
+        var caps = r.caps()
+        (caps.platform, caps.free) = (.android, [BackupRoom(volume: android.path, free: 1 << 40, disk: 0)])
+        let settings = String(decoding: try JSONSerialization.data(withJSONObject: ["v": 1, "values": kept]), as: UTF8.self)
+        let own = BackupOwn(build: 1, package: nil, created: 7, settingsJson: settings, inputMethodsJson: r.local().inputMethodsJson,
+                            favorites: [], customThemes: [], android: [])
+        _ = try Backups(roots: .inGroup(android), launch: "android").export(caps: caps, own: own, learning: nil, out: file.path)
+
+        let read = try r.inspect(file)
+        XCTAssertNil(r.undone(), "asked about, not done")
+        _ = try r.restore(read.id, from: read.preview.platform)
+        let undone = r.undone()
+        XCTAssertNil(r.undone(), "said once")
+        XCTAssertEqual(BackupTexts.restored(tooMany: 0, undone: undone), """
+            已恢复，键盘下次打开时生效
+            有 8 个命令这台手机用不了：全选、撤销、选中至文首、选中至文尾、滑选、悬浮键盘、主题按钮、长按空格轮换输入法。都留着，换回安卓照常。
+            """)
+        for (key, value) in kept { XCTAssertEqual(p.settings.string(forKey: key), value, key) }
+
+        // nothing set by the user: nothing is said, whatever stands at its default
+        let own2 = home.appendingPathComponent("iphone.youmobackup")
+        _ = try phone("plain").restores().export(to: own2)
+        let mine = try r.inspect(own2)
+        _ = try r.restore(mine.id, from: "android")
+        XCTAssertNil(r.undone())
+
+        let ohos = RestoredUndone(commands: ["select_all", "voice"], worksOn: "ohos")
+        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (ohos, from: "ohos")).hasSuffix("全选、语音输入。都留着，换回鸿蒙照常。"))
+        let android2 = RestoredUndone(commands: ["undo"], worksOn: "android")
+        XCTAssertTrue(BackupTexts.restored(tooMany: 0, undone: (android2, from: "ohos")).hasSuffix("撤销。都留着，换到安卓照常。"))
+    }
+
     private func learned(_ p: Phone) throws -> Set<String> {
         let e = try Keyboard.onStore(data: home.appendingPathComponent("own.youmopack").path, userDir: p.dir.appendingPathComponent("engine").path,
                                      offsetMs: 0, lockWaitMs: 2000, clearing: false)
@@ -229,6 +271,33 @@ final class BackupTests: XCTestCase {
             XCTAssertNil(to.pending)
             XCTAssertTrue(try learned(b).isDisjoint(with: ["莫猴键", "莫猴"]))
         }
+    }
+
+    /// Settings that cannot be written for now.
+    private final class StuckSettings: UserDefaults {
+        var stuck = true
+        override func synchronize() -> Bool { !stuck && super.synchronize() }
+    }
+
+    // @Uat("PR-143")
+    func testWhatThisKeyboardDoesNotDoIsSaidOfARestoreGoneOnWithInTheSameRun() throws {
+        let from = try phone("theirs")
+        from.settings.set("@1\ntap\tselect_all", forKey: "pet_actions")
+        let file = home.appendingPathComponent("theirs.youmobackup")
+        _ = try from.restores().export(to: file)
+        let p = try phone("stuck")
+        let settings = try XCTUnwrap(StuckSettings(suiteName: "backup-test-stuck"))
+        let r = try Restores(dir: p.dir, settings: settings, wait: 0, wantStore: {}, pack: { nil })
+        let read = try r.inspect(file)
+        _ = try r.restore(read.id, from: "android")
+        XCTAssertNotNil(r.pending)
+        XCTAssertNil(r.undone(), "not over")
+        settings.stuck = false
+        r.recover()
+        XCTAssertNil(r.pending)
+        XCTAssertEqual(r.undone()?.0.commands, ["select_all"])
+        try r.undo()
+        XCTAssertNil(r.undone(), "an undo brings nothing")
     }
 
     /// The app ended right after the commit: its next start writes what was left, and it can still be undone.

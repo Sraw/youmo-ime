@@ -13,6 +13,7 @@ mod manifest;
 mod paths;
 mod slot;
 mod snapshot;
+mod undone;
 mod zip;
 
 #[cfg(test)]
@@ -45,6 +46,7 @@ pub use manifest::{AppInfo, FORMAT, Item, Line, MANIFEST, Manifest, digest, sha2
 pub use paths::{Names, check_name, to_id, to_nfc, valid_id, valid_name};
 pub use slot::{KEPT_DIR, Place, UNDO, begin, discard, drop_kept, heartbeat, kept_aside};
 pub use snapshot::{LearningUndo, UNDO_DIR, UNDO_MILLIS, UndoInfo, drop_undo, undo, undo_info};
+pub use undone::{Does, Undone, android_alone, undone};
 pub use zip::{Discard, Entry, Sink, Source, read, write};
 
 use std::io;

@@ -1,5 +1,6 @@
 """uat/15-privacy-backup.md. The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
+import json
 import os
 import re
 import tempfile
@@ -726,6 +727,36 @@ def pr90(d):
     d.undo_restore()
     got = _harmony_has(d)
     check(got == (False, fresh), f"撤销后：{got}，要「{fresh}」")
+
+
+ANDROID_COMMANDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fixtures/backups/android-commands.youmobackup")
+
+
+@case("PR-143", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")
+def pr143(d):
+    def commands(path):
+        with zipfile.ZipFile(path) as z:
+            values = json.loads(z.read("settings.json"))["values"]
+        return {k: values.get(k) for k in ("key_swipes", "scroll_lists", "two_finger_gestures", "pet_actions",
+                                           "toolbar_buttons", "space_long_press_behavior")}
+    d.backup_page()
+    d.read_backup(ANDROID_COMMANDS)
+    said = " ".join(d.restore_read())
+    want = "有 2 个命令这台手机用不了：撤销、长按空格轮换输入法。都留着，换回安卓照常。"
+    d.shot("full", "恢复完的提示")
+    check("已恢复，键盘下次打开时生效" in said and want in said, f"恢复完的提示「{said[:200]}」")
+    _hm_tap_last(d, "确定")
+    with tempfile.TemporaryDirectory() as tmp:
+        own = os.path.join(tmp, "own.youmobackup")
+        d.make_backup(own)
+        kept, was = commands(own), commands(ANDROID_COMMANDS)
+        check(kept == was, f"鸿蒙再备份出来的 {kept}，安卓的 {was}")
+        d._back_home()
+        d.backup_page()
+        d.read_backup(own)
+        said = " ".join(d.restore_read())
+    check("用不了" in said, f"在这台上设过的照样说：「{said[:200]}」")
+    _hm_tap_last(d, "确定")
 
 
 @case("PR-91", mutates=True, platforms="harmony", needs="harmony:鸿蒙的备份页")

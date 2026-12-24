@@ -2575,6 +2575,17 @@ export interface CarriedSetting {
 
 export function carriedSettings(): CarriedSetting[];
 
+/** A command's or a button's key each, or `space:` and the long press's value; worksOn whose keyboard does them, a
+ *  preview's platform. */
+export interface RestoredUndone {
+  commands: string[];
+  worksOn: string;
+}
+
+/** What a restore brought that this keyboard does not do, settingsJson its `settings` step's, from the preview's
+ *  platform, layouts where the user's are, buttons the bar's here. */
+export function restoredUndone(settingsJson: string, from: string, layouts: string, buttons: string[]): RestoredUndone;
+
 /** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;

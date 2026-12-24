@@ -7,11 +7,14 @@ import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   BackupBuiltIn, BackupCaps, BackupFavorite, BackupKind, BackupLocal, BackupPending, BackupPlatform, BackupPreview, BackupSkipReason, BackupStep, BackupUndoInfo,
-  carriedSettings, Clips, LearningHold, LentFile, ThemePack
+  carriedSettings, Clips, LearningHold, LentFile, restoredUndone, ThemePack
 } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
 import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
+import { BAR_WORKS } from './BarButtons';
+import { undoneText } from './BackupTexts';
+import { LAYOUTS_DIR } from './Layouts';
 import { BaseShelf } from './BaseShelf';
 import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
@@ -64,6 +67,10 @@ export class Restores {
   static pending: BackupPending | undefined = undefined;
   private readonly context: common.Context;
   private readonly store: SettingsStore;
+  // the last restore's settings, as its step gave them, and its backup's platform: kept till told, a restore gone on
+  // with later in this run told too. A start after it knows neither.
+  private static brought: string | undefined = undefined;
+  private static from: string | undefined = undefined;
 
   constructor(context: common.Context) {
     this.context = context;
@@ -286,7 +293,7 @@ export class Restores {
   }
 
   // thrown, nothing was changed; else done, or [pending] says what is left
-  restore(owner: string): Promise<void> {
+  restore(owner: string, from: string): Promise<void> {
     const extra: BackupStep[] = fs.accessSync(`${this.group}/${RESTORE_DIR}/${owner}/${FAVORITES}`) ?
       [{ src: FAVORITES, root: CLIPBOARD_DIR, rel: FAVORITES_TO_MERGE }] : [];
     return this.change((tasks: BackupTasks) => {
@@ -302,16 +309,40 @@ export class Restores {
           throw new Error(CLIPBOARD_UNREAD);
         }
       }
+      Restores.brought = undefined;
+      Restores.from = from;
       return tasks.commit(owner, this.local(), extra);
     });
   }
 
+  // what a restore now over brought that this keyboard does not do, once: '' for nothing
+  undone(): string {
+    const brought = Restores.brought;
+    const from = Restores.from;
+    if (Restores.pending !== undefined || brought === undefined || from === undefined) {
+      return '';
+    }
+    Restores.forget();
+    return undoneText(restoredUndone(brought, from, `${this.group}/${LAYOUTS_DIR}`, BAR_WORKS), from);
+  }
+
+  private static forget(): void {
+    Restores.brought = undefined;
+    Restores.from = undefined;
+  }
+
   undo(): Promise<void> {
-    return this.change((tasks: BackupTasks) => tasks.undo(random(), this.local()));
+    return this.change((tasks: BackupTasks) => {
+      Restores.forget();
+      return tasks.undo(random(), this.local());
+    });
   }
 
   abandon(): Promise<BackupPending> {
-    return Restores.inTurn(() => this.committing((tasks: BackupTasks) => tasks.abandon()));
+    return Restores.inTurn(() => this.committing((tasks: BackupTasks) => {
+      Restores.forget();
+      return tasks.abandon();
+    }));
   }
 
   private change(commit: (tasks: BackupTasks) => Promise<BackupPending>): Promise<void> {
@@ -326,6 +357,9 @@ export class Restores {
     const tasks = this.tasks();
     const p = await new RestoreTurn(this.doors(tasks), Restores.pending).run(() => commit(tasks));
     Restores.pending = p.stillPending ? p : undefined;
+    if (p.abandoning) {
+      Restores.forget();
+    }
     if (p.reason !== undefined || p.fails > 0) {
       hilog.warn(DOMAIN, TAG, 'restore: %{public}s, failed %{public}d times', p.reason ?? '', p.fails);
     }
@@ -340,6 +374,9 @@ export class Restores {
       over: () => this.over(),
       begins: (turn: string, step: string) => tasks.begins(turn, step),
       write: (step: string, p: BackupPending) => {
+        if (step === 'settings' && Restores.from !== undefined) {
+          Restores.brought = p.settingsJson;
+        }
         const change: PrefsChange = step === 'settings' ? settingsChange(p.settingsJson ?? '', this.values(), carriedSettings()) :
           methodsChange(p.inputMethodsJson ?? '');
         return this.store.change(change.puts, change.removes);
@@ -391,6 +428,7 @@ export class Restores {
       await this.committing((tasks: BackupTasks) => tasks.recover());
     } catch (e) {
       Restores.pending = undefined;
+      Restores.forget();
       hilog.error(DOMAIN, TAG, 'restore: %{public}s', (e as Error).message);
     }
   }

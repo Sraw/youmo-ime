@@ -41,6 +41,10 @@ final class Restores {
     private(set) var pending: BackupPending?
     /// Files or settings were put in place since last looked.
     var changed = false
+    /// The last restore's settings, as its step gave them, and its backup's platform: kept till told, a restore gone on
+    /// with later in this run told too. A start after it knows neither.
+    private var brought: String?
+    private var from: String?
 
     // settings not written with less left were for want of it
     private static let noRoom = 1 << 20
@@ -224,7 +228,7 @@ final class Restores {
 
     /// Thrown, nothing was changed; else it is done, or [pending] says what is left. How many imported words there was no
     /// room for.
-    func restore(_ owner: String) throws -> UInt64 {
+    func restore(_ owner: String, from: String? = nil) throws -> UInt64 {
         do {
             try refuseWhilePending()
             let staged = (try backups.tokenDirs(owner: owner).first ?? nil).map {
@@ -237,15 +241,26 @@ final class Restores {
             if clips.restored() {
                 do { try ClipStore.change { try clips.takeIn() } } catch { throw RestoreFailure.clipboardUnread }
             }
+            (brought, self.from) = (nil, from)
             try committing {
                 try backups.prepare(owner: owner, local: local(), extra: extra)
                 return try backups.commit(owner: owner)
             }
         } catch {
+            (brought, self.from) = (nil, nil)
             discard(owner)
             throw error
         }
         return merge()
+    }
+
+    /// The commands a restore now over brought that this keyboard does not do, once; nil for none.
+    func undone() -> (RestoredUndone, from: String)? {
+        guard pending == nil, let brought, let from else { return nil }
+        (self.brought, self.from) = (nil, nil)
+        let layouts = dir.appendingPathComponent("layouts", isDirectory: true).path
+        let u = restoredUndone(json: brought, from: from, layouts: layouts, buttons: ToolbarWorks.names.map(\.key))
+        return u.commands.isEmpty ? nil : (u, from: from)
     }
 
     func undoInfo() -> BackupUndoInfo? {
@@ -256,12 +271,14 @@ final class Restores {
         try refuseWhilePending()
         // asked for now, not left half done till there is a pack
         if backups.undoInfo()?.learning == .latest, usable == nil { throw RestoreFailure.noPack }
+        (brought, from) = (nil, nil)
         try committing { try backups.undo(owner: Self.random(), local: local()) }
     }
 
     /// What was given up, with what could not be put back.
     func abandon() throws -> BackupPending {
-        try committing { try backups.abandon() }
+        (brought, from) = (nil, nil)
+        return try committing { try backups.abandon() }
     }
 
     /// Thrown, nothing was changed; else [pending] is what is left.
@@ -274,6 +291,7 @@ final class Restores {
             failed: { self.backups.platformStepFailed(turn: $0, noRoom: self.free < Self.noRoom) }, recover: { self.backups.recover() }, warn: log)
         let p = try turn.run(before: pending, commit)
         pending = p.stillPending ? p : nil
+        if p.abandoning { (brought, from) = (nil, nil) }
         changed = true
         // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
         let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
@@ -285,6 +303,7 @@ final class Restores {
 
     private func write(_ step: String, _ p: BackupPending) throws {
         if step == "settings" {
+            if from != nil { brought = p.settingsJson }
             let change = try restoredSettings(json: p.settingsJson ?? "")
             change.removes.forEach(settings.removeObject)
             change.puts.forEach { SettingValues.put($0.key, $0.value, in: settings) }
@@ -311,6 +330,7 @@ final class Restores {
             // thrown, nothing is committed any more
             do { try committing { backups.recover() } } catch {
                 pending = nil
+                (brought, from) = (nil, nil)
                 log("recover", error)
             }
         } else {
