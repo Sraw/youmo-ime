@@ -1210,7 +1210,7 @@
     <string name="im_fuzzy">模糊音</string>
     <string name="im_fuzzy_none">未開啟</string>
     <string name="im_fuzzy_even">模糊音和精確的一起排</string>
-    <string name="im_fuzzy_even_summary">模糊讀出的字詞不再排在後面；打得準的時候，第一個候選會錯得多一些</string>
+    <string name="im_fuzzy_even_summary">模糊讀出的字詞不再排在後面</string>
     <string name="picker_recent">最近使用</string>
     <string name="picker_common">常用</string>
     <string name="picker_ascii">英文符號</string>

@@ -1168,7 +1168,7 @@ struct SettingsPage {
       }
       if (this.s.fuzzy.length > 0) {
         this.optionSwitch({
-          title: '模糊音和精确的一起排', summary: '模糊读出的字词不再排在后面；打得准的时候，第一个候选会错得多一些', option: FUZZY_EVEN,
+          title: '模糊音和精确的一起排', summary: '模糊读出的字词不再排在后面', option: FUZZY_EVEN,
           value: optionIn(this.s.options, FUZZY_EVEN)
         })
       }

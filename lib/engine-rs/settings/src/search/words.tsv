@@ -153,7 +153,7 @@ im_english	英文	English
 im_erbi	二笔	Erbi
 im_fuzzy	模糊音	Fuzzy pinyin
 im_fuzzy_even	模糊音和精确的一起排	Rank fuzzy readings with exact ones
-im_fuzzy_even_summary	模糊读出的字词不再排在后面；打得准的时候，第一个候选会错得多一些	Words read through a fuzzy pair no longer come after the exact ones; typed exactly, the first candidate is wrong more often
+im_fuzzy_even_summary	模糊读出的字词不再排在后面	Words read through a fuzzy pair no longer come after the exact ones
 im_hint	显示编码提示	Show the keys left
 im_hint_summary	在每个候选旁显示还要按的键	Next to each candidate, the rest of its code
 im_latin_words	中英混输	Type English words

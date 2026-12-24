@@ -4,6 +4,7 @@
 //! 模糊音和精确的一起排 (`EngineSettings::fuzzy_even`).
 
 use crate::fixture::{Files, With, World, ids, run, shown, strings, strokes, words};
+use crate::keyboards::{eighteen, shuangpin14};
 use youmo_engine::pinyin::Fuzzy;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::{PINYIN, SHUANGPIN, T9};
@@ -62,6 +63,17 @@ fn a_reading_taken_and_a_stroke_filter_keep_the_order() {
             w.keys(PINYIN, "jing");
             w.event(PINYIN, event::CHAR, filter_key(FilterAct::Stroke('p' as u16)));
             assert_eq!(w.all(PINYIN), order.into_iter().filter(|c| "金斤".contains(c)).collect::<Vec<_>>(), "{even}");
+        });
+    }
+}
+
+// @Uat("PY-435")
+#[test]
+fn the_keys_that_hold_two_letters_keep_the_order() {
+    for (even, order) in [(false, APART), (true, EVEN)] {
+        run(&chars(), with(even, "Xiaohe"), |w| {
+            assert_eq!(w.coded(PINYIN, &eighteen("jing")), order, "{even}");
+            assert_eq!(w.coded(SHUANGPIN, &shuangpin14("jk")), order, "{even}");
         });
     }
 }

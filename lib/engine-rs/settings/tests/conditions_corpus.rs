@@ -57,6 +57,10 @@ fn one_at_a_time(choices: &[Vec<Option<Value>>]) -> Vec<usize> {
     out
 }
 
+fn flat_any(cond: &Cond) -> bool {
+    matches!(cond, Cond::Any(parts) if parts.iter().all(|c| matches!(c, Cond::Is(..))))
+}
+
 fn corpus() -> String {
     let defs = schema();
     let kind = |key: &str| defs.iter().find(|d| d.key == key).map(|d| d.kind.clone());
@@ -79,6 +83,8 @@ fn corpus() -> String {
                 })
                 .collect();
             let mixes = choices.iter().map(Vec::len).product::<usize>() << facts.len();
+            // one key alone makes a flat "any" true, not an "all" or a nested one
+            assert!(mixes <= MIXES || flat_any(cond), "{} {name}: too many mixes to try", def.key);
             let picks: Vec<usize> = if mixes <= MIXES { (0..mixes).collect() } else { one_at_a_time(&choices) };
             for mix in picks {
                 let mut rest = mix;
