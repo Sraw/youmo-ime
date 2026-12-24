@@ -28,21 +28,23 @@ allprojects {
 // What a change must pass, for CI and the local full run.
 tasks.register("verifyCore") {
     group = "verification"
-    description = "Plain JVM modules, the drawing engine (JVM, JS, the theme maker's build), the build plugins, detekt"
-    dependsOn(
-        ":lib:ime-core:check", ":lib:keyboard-scene:check", ":lib:keyboard-scene:youmoEngine",
-        ":lib:ime-dict-tool:test", ":lib:ime-eval:compileUatTestKotlin",
-    )
+    description = "Plain JVM modules, the Rust engine's bindings, the build plugins, detekt"
+    dependsOn(":lib:ime-core:check", ":lib:ime-dict-tool:test", ":lib:ime-eval:compileUatTestKotlin")
     // `./gradlew detekt` runs every module's by name; a dependency needs the tasks (DetektConventionPlugin adds them)
     dependsOn(provider { subprojects.mapNotNull { it.tasks.findByName("detekt") } })
     dependsOn(gradle.includedBuild("build-logic").task(":convention:test"))
     // the Rust engine's bindings and their tests
     dependsOn(":lib:engine-binding:check")
 }
+tasks.register("verifyScene") {
+    group = "verification"
+    description = "The drawing engine (JVM, JS) and the theme maker's build of it"
+    dependsOn(":lib:keyboard-scene:check", ":lib:keyboard-scene:youmoEngine")
+}
 tasks.register("verifyApp") {
     group = "verification"
-    description = "The app's JVM tests at SDK 35, lint, and the instrumented tests' sources compiled"
-    dependsOn(":app:testDebugUnitTest", ":app:lintDebug", ":app:compileDebugAndroidTestKotlin")
+    description = "The app's JVM tests at SDK 35, CI's shards of them checked, lint, and the instrumented tests' sources compiled"
+    dependsOn(":app:testDebugUnitTest", ":app:checkTestShards", ":app:lintDebug", ":app:compileDebugAndroidTestKotlin")
 }
 tasks.register("verifyApp29") {
     group = "verification"
@@ -56,6 +58,6 @@ tasks.register("verifyPlay") {
 }
 tasks.register("verify") {
     group = "verification"
-    description = "verifyCore, verifyApp, verifyApp29 and verifyPlay"
-    dependsOn("verifyCore", "verifyApp", "verifyApp29", "verifyPlay")
+    description = "verifyCore, verifyScene, verifyApp, verifyApp29 and verifyPlay"
+    dependsOn("verifyCore", "verifyScene", "verifyApp", "verifyApp29", "verifyPlay")
 }
