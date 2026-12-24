@@ -29,6 +29,7 @@ mod keys_door;
 mod listener;
 mod mapped;
 mod notice_door;
+mod opened_file_door;
 mod owner;
 mod pack_door;
 mod panel_door;

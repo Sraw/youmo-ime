@@ -25,7 +25,7 @@ final class ThemeModel: ObservableObject {
     var busy: Bool { works > 0 }
     @Published var message: String?
     /// A theme read, to be asked about: [place] or [giveUp].
-    @Published private(set) var opened: ThemeOpened?
+    @Published var opened: ThemeOpened?
     /// The themes the keyboard ended drawing, the user not told yet.
     @Published private(set) var ended: [(key: String, name: String)] = []
     /// Why a theme not imported here cannot be used, by id.
@@ -165,9 +165,6 @@ final class ThemeModel: ObservableObject {
         } done: { if $0 == nil { self.exported = out } }
     }
 
-    /// Whether [url] is a theme, by its name; others are the text pack's import's.
-    static func takes(_ url: URL) -> Bool { url.pathExtension.lowercased() == "theme" }
-
     /// [given]: from onOpenURL, which may come before the page; the system's copy is then removed once read.
     func open(_ url: URL, given: Bool = false) {
         start()
@@ -194,9 +191,7 @@ final class ThemeModel: ObservableObject {
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
             if scoped { url.stopAccessingSecurityScopedResource() }
-            if given, PackImport.isSystemCopy(url, home: URL(fileURLWithPath: NSHomeDirectory())) {
-                try? FileManager.default.removeItem(at: url)
-            }
+            if given { OpenedFiles.removeCopy(url) }
         }
         var coordination: NSError?, failed: Error?
         // a provider's file (iCloud and others) is downloaded whole before it is read
@@ -207,14 +202,12 @@ final class ThemeModel: ObservableObject {
     }
 
     /// What was asked about is imported; not chosen, as on Android: the user's light and dark themes stay.
-    func place() {
-        guard let o = opened else { return }
+    func place(_ o: ThemeOpened) {
         opened = nil
         work { _ = try self.themes?.place(dir: o.dir, layouts: o.layouts) } done: { _ in Shared.themeChanged() }
     }
 
-    func giveUp() {
-        guard let o = opened else { return }
+    func giveUp(_ o: ThemeOpened) {
         opened = nil
         line.async { self.themes?.giveUp(dir: o.dir) }
         next()
@@ -284,7 +277,7 @@ struct ThemesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 group {
-                    NavigationLink { SettingsPage(title: "大小与样式", sections: SettingTexts.look) } label: {
+                    NavigationLink { SettingsPage(title: "大小与样式", sections: SettingTexts.look, preview: true) } label: {
                         HStack {
                             SettingLabel(title: "大小与样式", summary: "键盘高度、边距、编码行、候选字号、按键边框、间距和圆角")
                                 .multilineTextAlignment(.leading)
@@ -458,9 +451,9 @@ struct ThemeNotices: ViewModifier {
             .changed(phase) { p in if p == .active { model.lookForEnded() } }
             .alert(model.opened.map { "导入主题 \($0.name)？" } ?? "",
                    // the buttons alone answer it: a dismissal told late would take away the next file's
-                   isPresented: Binding(get: { model.opened != nil }, set: { _ in }), presenting: model.opened) { _ in
-                Button("导入") { model.place() }
-                Button("取消", role: .cancel) { model.giveUp() }
+                   isPresented: Binding(get: { model.opened != nil }, set: { _ in }), presenting: model.opened) { o in
+                Button("导入") { model.place(o) }
+                Button("取消", role: .cancel) { model.giveUp(o) }
             } message: { Text($0.said) }
             .alert("主题", isPresented: Binding(get: { model.message != nil && model.opened == nil },
                                                set: { if !$0 { model.message = nil } })) {

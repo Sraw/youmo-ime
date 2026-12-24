@@ -34,6 +34,7 @@ mod menu_door;
 mod methods_door;
 mod nine_letters_door;
 mod offers_door;
+mod opened_file_door;
 mod pages_door;
 mod panels_door;
 mod panics;

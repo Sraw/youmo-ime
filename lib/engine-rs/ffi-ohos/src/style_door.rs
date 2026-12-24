@@ -161,6 +161,45 @@ pub fn split_dock_offered(portrait: (&str, &str), turned: (&str, &str), short_dp
     youmo_board::keyboard_style::split_dock_offered(portrait, turned, screens)
 }
 
+/// The width the settings page's row for the keyboard upright or in [landscape] goes by, on a screen [short_dp] by
+/// [long_dp] (Android's KeyboardStyles.screenOf): a tablet is 横屏 both ways, 竖屏's then by the upright one.
+fn row_width(landscape: bool, short_dp: i32, long_dp: i32) -> i32 {
+    use youmo_scene::rules::screen_shape;
+    let is = |turned: bool, w: i32| screen_shape::landscape(turned, w) == landscape;
+    if !is(false, short_dp) && is(true, long_dp) { long_dp } else { short_dp }
+}
+
+/// 竖屏键盘样式, 横屏键盘样式 as the settings page shows them, by [STYLES]' names.
+pub fn style_row(style: &str, under: &str, landscape: bool, short_dp: i32, long_dp: i32) -> String {
+    name(&STYLES, shown(style, under, landscape, row_width(landscape, short_dp, long_dp)))
+}
+
+/// [to], one of [STYLES]' names, picked in that row: stored style and under; as they were for another name.
+pub fn style_picked(
+    (style, under): (&str, &str),
+    landscape: bool,
+    short_dp: i32,
+    long_dp: i32,
+    to: &str,
+) -> (String, String) {
+    let Some((_, to)) = STYLES.iter().find(|(n, _)| *n == to) else { return (style.into(), under.into()) };
+    let s = state(style, under, landscape, row_width(landscape, short_dp, long_dp)).set(*to);
+    (name(&STYLES, s.style()), name(&UNDERS, s.under()))
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "keyboardStyleRow", catch_unwind)]
+pub fn style_row_napi(stored: StoredStyle, landscape: bool, short_dp: i32, long_dp: i32) -> String {
+    style_row(&stored.style, &stored.under, landscape, short_dp, long_dp)
+}
+
+#[cfg(target_env = "ohos")]
+#[napi(js_name = "keyboardStylePicked", catch_unwind)]
+pub fn style_picked_napi(stored: StoredStyle, landscape: bool, short_dp: i32, long_dp: i32, to: String) -> StoredStyle {
+    let (style, under) = style_picked((&stored.style, &stored.under), landscape, short_dp, long_dp, &to);
+    StoredStyle { style, under }
+}
+
 /// `screen_shape::landscape`: turned, or wide enough to be laid out as turned (an unfolded foldable upright).
 #[cfg(target_env = "ohos")]
 #[napi(catch_unwind)]
@@ -372,6 +411,18 @@ impl FloatingResize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_settings_rows_are_each_shapes_own() {
+        let row = |landscape, short, long| style_row("", "", landscape, short, long);
+        assert_eq!((row(false, 360, 780), row(true, 360, 780)), ("NORMAL".into(), "SPLIT".into()), "a phone");
+        assert_eq!(row(true, 673, 841), "SPLIT", "unfolded: 横屏 both ways");
+        let pick = |was: (&str, &str), to| style_picked(was, false, 360, 780, to);
+        assert_eq!(pick(("", ""), "ONE_HANDED"), ("ONE_HANDED".into(), "NORMAL".into()));
+        assert_eq!(pick(("ONE_HANDED", "SPLIT"), "FLOATING").0, "FLOATING");
+        assert_eq!(pick(("ONE_HANDED", "SPLIT"), "NORMAL"), ("NORMAL".into(), "NORMAL".into()));
+        assert_eq!(pick(("SPLIT", "SPLIT"), "NEXT"), ("SPLIT".into(), "SPLIT".into()));
+    }
 
     // an unfolded Mate X7 (673 by 841 dp), the nine keys docked right: the pad at the far left, the swap button between
     #[test]

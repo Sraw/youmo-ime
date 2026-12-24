@@ -165,7 +165,7 @@ extension TypingUITests {
     }
 
     /// 大小与样式: the levels kept as picked and back to 跟随主题; 编码行's two.
-    // @Uat("ST-10", "ST-11")
+    // @Uat("ST-10", "ST-11", "ST-140", "ST-402")
     func testLookPage() {
         launch()
         open("themes")
@@ -173,11 +173,21 @@ extension TypingUITests {
         rowSays("keyboard_height_level", "跟随主题")
         choose("keyboard_height_level", "很高")
         choose("keyboard_side_padding_level", "窄")
-        choose("keyboard_bottom_padding_level", "多")
-        choose("key_radius_choice", "大圆角")
+        choose("keyboard_bottom_padding_level", "自己调")
+        let preview = app.descendants(matching: .any)["sizePreview"]
+        XCTAssertTrue(preview.exists, app.debugDescription)
+        app.sliders["bottom-portrait"].adjust(toNormalizedSliderPosition: 0.95)
+        step("97-look-bottom")
+        step("97-look-bottom-dark")
+        step("97-look-bottom-light")
         rowSays("code_row_style", "矮一点")
         choose("code_row_style", "高一点")
         choose("code_row_style", "矮一点")
+        choose("keyboard_style_portrait_list", "单手")
+        choose("keyboard_style_landscape_list", "普通")
+        step("97-look-style")
+        choose("keyboard_style_portrait_list", "普通")
+        choose("key_radius_choice", "大圆角")
         step("97-look")
         back()
         open("settings-look")

@@ -32,17 +32,6 @@ fn levels(row: &str) -> Option<Levels> {
             levels: rows(&[&[0, 0], &[8, 48], &[24, 120]]),
             follow: Some("keyboard_side_padding_follow_theme"),
         },
-        // no 贴底: below an iOS keyboard is the system's, no navigation bar's room to give back; picking one clears a
-        // backup's
-        "keyboard_bottom_padding_level" => Levels {
-            keys: &[
-                ("keyboard_bottom_padding", 0),
-                ("keyboard_bottom_padding_landscape", 0),
-                ("keyboard_bottom_flush", 0),
-            ],
-            levels: rows(&[&[0, 0, 0], &[8, 4, 0], &[20, 12, 0]]),
-            follow: Some("keyboard_bottom_padding_follow_theme"),
-        },
         "vibration_strength_level" => Levels {
             keys: &[
                 ("button_vibration_press_milliseconds", 0),
@@ -184,8 +173,8 @@ mod tests {
         let f = level_picked("keyboard_side_padding_level".into(), 0);
         assert_eq!(f.len(), 3);
         assert!(f[1..].iter().all(|w| w.value.is_none()));
-        let bottom = level_picked("keyboard_bottom_padding_level".into(), 1);
-        assert_eq!(bottom.last(), Some(&LevelWrite { key: "keyboard_bottom_flush".into(), value: Some(int(0)) }));
+        // not a level's: 自己调 (sizes_door)
+        assert!(level_picked("keyboard_bottom_padding_level".into(), 1).is_empty());
         assert!(level_picked("vibration_strength_level".into(), 9).is_empty());
         assert_eq!(level_picked("vibration_strength_level".into(), 3).len(), 4);
     }
