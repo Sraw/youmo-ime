@@ -873,7 +873,8 @@ export class Engine {
   englishWords(): EnglishWord[];
   /** False for what English cannot type. */
   addEnglishWord(text: string): boolean;
-  forgetEnglishWords(texts: string[]): void;
+  /** undoRemoval takes its undo. */
+  forgetEnglishWords(texts: string[]): WordsRemoved;
   /** 恢复自动改. */
   restoreEnglishCorrection(texts: string[]): void;
   /** 退回恢复前: 'restored' or 'unsaved'. */
@@ -988,6 +989,9 @@ export function checkCommonWord(text: string, pinyin: string, replacements: stri
 /** list as the common words file, the lines file has that are not words kept. Throws for a later version's. */
 export function formatCommonWords(list: CommonWord[], file: string): string;
 
+/** The text of a file the user picked: UTF-8, GB18030 (GBK) or UTF-16. Throws for one that is no text, a picture say. */
+export function pickedText(bytes: Uint8Array): string;
+
 /** phrases as the phrase file, for customPhrases and Engine.setAdditions. */
 export function formatPhrases(phrases: CustomPhrase[]): string;
 
@@ -1035,7 +1039,7 @@ export interface WordPutting {
   pinyin?: string;
 }
 
-/** How many words Engine.removeWords found; no undo where the disk refused it, nothing deleted. */
+/** How many words Engine.removeWords or forgetEnglishWords found; no undo where the disk refused it, nothing deleted. */
 export interface WordsRemoved {
   count: number;
   undo?: string;

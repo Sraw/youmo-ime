@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  ALL, FOLDER, KEYLESS, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, recentKeeps, shelfOf, takesPlace, UNFILED
+  ALL, FOLDER, KEYLESS, keylessSaid, PanelAsk, phrasesImportSaid, phrasesOn, phraseSaid, recentKeeps, shelfOf, takesPlace, UNFILED
 } from '../main/ets/common/QuickPhrases';
 import { notWhole } from '../main/ets/common/ClipTake';
 import { linesOf } from '../main/ets/common/Lines';
@@ -41,6 +41,12 @@ export default function quickPhrasesTest() {
       expect(keys(`${FOLDER}家`, '')).assertEqual('北京');
       expect(keys(ALL, ' mail ')).assertEqual('me@x.com');
       expect(keys(ALL, '址')).assertEqual('北京|百度');
+    });
+
+    // @Uat("QU-320")
+    it('phrasesWithoutAKeywordSayWhy', 0, () => {
+      expect(keylessSaid(0)).assertEqual('');
+      expect(keylessSaid(2).startsWith('有 2 条原来的关键词是中文，转不出英文关键词：')).assertTrue();
     });
 
     it('aShelfGoneIsAll', 0, () => {

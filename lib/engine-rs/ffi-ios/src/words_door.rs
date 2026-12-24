@@ -565,7 +565,7 @@ pub struct PhrasesImport {
 #[uniffi::export]
 pub fn import_phrases(list: Vec<CustomPhrase>, bytes: Vec<u8>) -> Result<PhrasesImport, TypingError> {
     let mut list: Vec<PhraseLine> = list.into_iter().map(Into::into).collect();
-    let made = phrases::import_phrases(&list, &bytes);
+    let made = phrases::import_phrases(&list, &bytes).map_err(failed)?;
     let added = made.added.len() as u64;
     list.extend(made.added);
     Ok(PhrasesImport { list: list.into_iter().map(Into::into).collect(), added, over: made.over as u64 })

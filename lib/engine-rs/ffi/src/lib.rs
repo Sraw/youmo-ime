@@ -968,10 +968,6 @@ impl RustEngine {
         self.call(Some(&time), |e, _| e.add_english_word(&text.0))
     }
 
-    pub fn forget_english_words(&self, time: Time, texts: Vec<Utf16>) -> Result<(), EngineError> {
-        self.call(Some(&time), |e, _| e.forget_english_words(&text::units(texts)))
-    }
-
     pub fn import_words(&self, time: Time, lines: Vec<String>, file: String) -> Result<RsImported, EngineError> {
         self.call(Some(&time), |e, _| e.import_words(&lines, &file).into())
     }
@@ -1118,6 +1114,11 @@ impl RustEngine {
     /// `LearningOp.RemoveWords`; the text [put_back](Self::put_back) undoes it by, None where the disk refused it.
     pub fn remove_kept(&self, time: &Time, words: Vec<RsUserWord>) -> Result<Option<String>, EngineError> {
         self.call(Some(time), |e, _| e.remove_kept(&convert::user_words(words)).map(|r| r.text()))
+    }
+
+    /// The core's `forget_english_kept`, its undo as [remove_kept](Self::remove_kept)'s.
+    pub fn forget_english_kept(&self, time: &Time, texts: Vec<Utf16>) -> Result<Option<String>, EngineError> {
+        self.call(Some(time), |e, _| e.forget_english_kept(&text::units(texts)).map(|r| r.text()))
     }
 
     /// The core's `edit_word`.

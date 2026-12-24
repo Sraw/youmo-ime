@@ -326,9 +326,7 @@ class VoiceWritingFragment : Fragment(), OnItemChangedListener<VoiceWriting.Rule
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val now = VoiceWriting.importing(ui.entries.toList(), parsed.rules)
                 if (now.added + now.updated == 0) return@setPositiveButton
-                // shown whole: an add offered an undo that deleted the rules there before
-                ui.showAll(now.rules)
-                dirty = true
+                ui.changeAll(now.rules, getString(R.string.voice_writing_import_done, now.added, now.updated)) { dirty = true }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()

@@ -53,7 +53,6 @@ class EngineBackedHostApi(
     override suspend fun removeUserWords(words: List<UserWord>) = engines.removeWords(words)
     override suspend fun englishWords() = engines.englishWords()
     override suspend fun addEnglishWord(text: String) = engines.addEnglishWord(text)
-    override suspend fun forgetEnglishWords(texts: List<String>) = engines.forgetEnglishWords(texts)
     override suspend fun importUserWords(lines: Sequence<String>, fileName: String) = engines.importWords(lines, fileName)
     override suspend fun importBatches() = engines.importBatches()
     override suspend fun dropImport(batch: Int) = engines.dropImport(batch)

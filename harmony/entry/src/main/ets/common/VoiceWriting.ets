@@ -1,5 +1,35 @@
 // What 语音写法's page says, as Android's VoiceWritingFragment; reading, checking and writing the file are the engine's.
 
+// libyoumo_ohos.so's VoiceRule, apart so this file loads where the library does not (unit tests)
+export interface WritingRule {
+  said: string;
+  written: string;
+  afterNumber: boolean;
+}
+
+/** What a save writes, in order: the rules, then the lines kept as they are. */
+export interface WritingRow {
+  rule?: WritingRule;
+  line?: string;
+}
+
+export function writingRows(rules: WritingRule[], lines: string[]): WritingRow[] {
+  const out: WritingRow[] = rules.map((r: WritingRule): WritingRow => ({ rule: r }));
+  return out.concat(lines.map((l: string): WritingRow => ({ line: l })));
+}
+
+export function rulesOf(rows: WritingRow[]): WritingRule[] {
+  return rows.map((r: WritingRow) => r.rule).filter((r: WritingRule | undefined) => r !== undefined) as WritingRule[];
+}
+
+export function linesOf(rows: WritingRow[]): string[] {
+  return rows.map((r: WritingRow) => r.line).filter((l: string | undefined) => l !== undefined) as string[];
+}
+
+export function writingRowKey(r: WritingRow): string {
+  return r.rule === undefined ? `line ${r.line}` : `rule ${r.rule.said}`;
+}
+
 export function writingEntry(said: string, written: string): string {
   return `${said} → ${written}`;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
 import { Settings } from '../main/ets/common/Settings';
 import {
-  ADDED, anyUnsaved, BLOCKED, DEMOTED, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
+  ADDED, anyUnsaved, BLOCKED, DEMOTED, ENGLISH, englishWaiting, ImportBatch, ITEM_LISTS, itemDetail, itemRemoval, ItemRow, LEARNED, listsOf, ListsRead, listStatus, NO_PREDICT, PINS,
   TABLE_BLOCKS, opsMissed, opsOf, opsToDo, queued, removalAsked, resultSaid, undoRefused, WordLists, WordOp, WordRow,
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, WordsGone, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut
 } from '../main/ets/common/Words';
@@ -70,8 +70,9 @@ class Doors implements WordDoors {
     this.calls.push(`add_english:${text}`);
     return text !== '你';
   }
-  forgetEnglishWords(texts: string[]): void {
+  forgetEnglishWords(texts: string[]): WordsGone {
     this.calls.push(`forget_english:${texts.join()}`);
+    return { count: texts.length, undo: `english ${texts.join()}` };
   }
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
@@ -143,6 +144,34 @@ export default function wordsTest() {
     it('aRemovalAsksHowMany', 0, () => {
       expect(removalAsked(LEARNED, 1)).assertEqual('删除这 1 个词？');
       expect(removalAsked(BLOCKED, 2)).assertEqual('恢复显示这 2 个词？');
+    });
+
+    // @Uat("WD-132")
+    it('englishForgottenIsOffTheListAtOnceAndUndoneByWhatWasKeptOfIt', 0, () => {
+      const start = 1_700_000_000_000;
+      const forget: WordOp = {
+        id: start, op: 'forget_english', kind: '', text: '', pinyin: '', rows: [], english: [w('hello', 3, false), w('world', 1, false)]
+      };
+      const back: WordOp = { id: start + 9, op: 'undo', kind: ENGLISH, text: '', pinyin: '', rows: [], english: forget.english, of: start };
+      const listed = [w('hello', 3, false), w('youmo', 2, false), w('world', 1, false)];
+      const texts = (ops: WordOp[], done: number): string => englishWaiting(listed, ops, done).map((r: EnglishRow) => r.text).join();
+      expect(texts([forget], 0)).assertEqual('youmo');
+      // both asked before the keyboard next opens: as if neither was
+      expect(texts([forget, back], 0)).assertEqual('hello,youmo,world');
+      expect(englishWaiting([w('youmo', 2, false)], [back], start).map((r: EnglishRow) => r.text).join()).assertEqual('hello,world,youmo');
+
+      const d = new Doors();
+      const m = mail([forget], 0, 'a', '');
+      wordsAnswer(d, m, start + 1);
+      expect(d.calls.join(';')).assertEqual('forget_english:hello,world');
+      const next = mail([back], start, 'b', 'a');
+      next.wordsUndo = m.wordsUndo;
+      wordsAnswer(d, next, start + 10);
+      expect(d.calls[1]).assertEqual('undo:english hello,world');
+      // neither was done
+      d.calls = [];
+      wordsAnswer(d, mail([forget, back], 0, 'c', ''), start + 10);
+      expect(d.calls.length).assertEqual(0);
     });
 
     // @Uat("WD-126")

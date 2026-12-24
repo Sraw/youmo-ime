@@ -1439,3 +1439,165 @@ def _all_texts(d, id):
             return uat._layout_texts(n)
         stack.extend(n.get("children", []))
     return []
+
+
+def hm_field(d, id):
+    return (d._node(id) or {}).get("text", "")
+
+
+def hm_said(d, text, wait=4):
+    """whether a toast or the page says text within wait: a toast is gone in two seconds"""
+    end = time.time() + wait
+    while time.time() < end:
+        if any(text in t for t in uat._layout_texts(d.hdc.layout())):
+            return True
+    return False
+
+
+def hm_picked_gone_and_back(d, row, name, shown):
+    """the list <row><n> all picked, deleted and taken back: (what it held, after, what is said, after 撤销, where that was)"""
+    before = hm_rows(d, row)
+    d.hold_node(f"{row}0")
+    time.sleep(1)
+    d._tap_node(f"{name}-all")
+    time.sleep(0.6)
+    d.shot("full", f"{shown}：选了全部")
+    check(uat._layout_text(d.hdc.layout(), f"已选 {len(before)} 个"), f"{shown}的标题没写「已选 {len(before)} 个」")
+    d._tap_node(f"{name}-remove")
+    if name == "english":
+        time.sleep(1)
+        check(uat._layout_text(d.hdc.layout(), f"忘掉这 {len(before)} 个词？"), "没有问「忘掉这几个词？」")
+        d._click(*uat._middle(uat._layout_all(d.hdc.layout(), "忘掉")[-1]))
+    time.sleep(1)
+    gone, said = hm_rows(d, row), hm_field(d, f"{name}-gone")
+    d.shot("full", f"{shown}：删掉后底下的撤销")
+    undo = uat._middle(d._node(f"{name}-undo")["bounds"])
+    d._click(*undo)
+    time.sleep(1.2)
+    return before, gone, said, hm_rows(d, row), undo
+
+
+def hm_import_asked(d, name, file):
+    """a fixture imported by <name>-import, its question answered: what is offered back"""
+    hm_import(d, f"{name}-import", os.path.join(FIXTURES, file))
+    hm_text(d, "确定", 15)
+    time.sleep(1)
+    return hm_field(d, f"{name}-gone")
+
+
+def hm_photo_refused(d, name, row):
+    """a photo picked by <name>-import: said to be no text, the list as it was"""
+    was = hm_rows(d, row)
+    d.hdc.send(os.path.join(FIXTURES, "photo.jpg"), f"{uat.HARMONY_DOWNLOAD}/uat-photo.jpg")
+    d._tap_node(f"{name}-import")
+    d._choose("uat-photo.jpg")
+    said = hm_said(d, "这不是文本文件")
+    check(said, "选了照片没说「这不是文本文件」")
+    check(hm_rows(d, row) == was, f"选了照片后列表变了：{was} → {hm_rows(d, row)}")
+
+
+@case("WD-129", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的自定义短语页",
+      covers="WD-80")
+def wd129(d):
+    d.app_page("custom-phrases")
+    hm_import(d, "phrases-import", os.path.join(FIXTURES, "gbk-phrases.txt"))
+    said = hm_field(d, "phrases-gone")
+    imported = hm_rows(d, "phrase-")
+    d.shot("full", "自定义短语：导入 GBK 文件，底下能撤销")
+    d._tap_node("phrases-undo")
+    time.sleep(1)
+    taken = hm_rows(d, "phrase-")
+    hm_import(d, "phrases-import", os.path.join(FIXTURES, "gbk-phrases.txt"))
+    hm_photo_refused(d, "phrases", "phrase-")
+    # the offer to undo the import is over the ＋ and the bottom of the list
+    before, gone, deleted, back, _ = hm_picked_gone_and_back(d, "phrase-", "phrases", "自定义短语")
+    d.back_to_field()
+    d.type("dz")
+    c = d.cands(want="北京市海淀区")
+    check("导入了 2 条短语" in said, f"导入后底下写「{said}」")
+    check(len(imported) == 2 and any("北京市海淀区" in t for t in imported), f"导入后列着 {imported}")
+    check(not taken, f"撤销导入后还列着 {taken}")
+    check(not gone and deleted == "已删掉 2 个" and back == before, f"删后 {gone}「{deleted}」，撤销后 {back}")
+    check("北京市海淀区" in c, f"打 dz 的候选 {c[:4]}")
+    return f"GBK 文件：{said}；撤销后空；多选删除「{deleted}」，撤销后 {back}"
+
+
+@case("WD-130", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的常用词页",
+      covers="WD-80")
+def wd130(d):
+    d.app_page("common-words")
+    said = hm_import_asked(d, "common", "common-words.txt")
+    imported = hm_rows(d, "common-")
+    d.shot("full", "常用词：导入后底下能撤销")
+    d._tap_node("common-undo")
+    time.sleep(1)
+    taken = hm_rows(d, "common-")
+    hm_photo_refused(d, "common", "common-")
+    hm_import_asked(d, "common", "common-words.txt")
+    before, gone, deleted, back, _ = hm_picked_gone_and_back(d, "common-", "common", "常用词")
+    check(said == "新增 2 个，更新 0 个" and len(imported) == 2, f"导入后「{said}」，列着 {imported}")
+    check(not taken, f"撤销导入后还列着 {taken}")
+    check(not gone and deleted == "已删掉 2 个" and back == before, f"删后 {gone}「{deleted}」，撤销后 {back}")
+    return f"「{said}」撤得掉；多选删除「{deleted}」，撤销后 {back}"
+
+
+@case("WD-131", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音写法页（要语音包）",
+      covers="WD-80")
+def wd131(d):
+    d.settings_page("voice")
+    d._scroll_to("voice-writing")
+    d._tap_node("voice-writing")
+    time.sleep(1)
+    if not d._node("writing-import"):
+        raise Blocked("没有语音包，语音写法点不开：用带 VOICE_PACK 编的包跑")
+    said = hm_import_asked(d, "writing", "utf16-writing.txt")
+    imported = hm_rows(d, "writing-")
+    d.shot("full", "语音写法：导入 UTF-16 文件，底下能撤销")
+    d._tap_node("writing-undo")
+    time.sleep(1)
+    taken = hm_rows(d, "writing-")
+    hm_photo_refused(d, "writing", "writing-")
+    hm_import_asked(d, "writing", "utf16-writing.txt")
+    before, gone, deleted, back, _ = hm_picked_gone_and_back(d, "writing-", "writing", "语音写法")
+    check(said and len(imported) == 2 and any("微信 → WeChat" in t for t in imported), f"导入后「{said}」，列着 {imported}")
+    check(not taken, f"撤销导入后还列着 {taken}")
+    check(not gone and deleted == "已删掉 2 个" and back == before, f"删后 {gone}「{deleted}」，撤销后 {back}")
+    return f"UTF-16 文件：「{said}」撤得掉；多选删除「{deleted}」，撤销后 {back}"
+
+
+@case("WD-132", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的英文词库页")
+def wd132(d):
+    d.app_page("english-words")
+    for word in ("Youmoo", "Jingmiao"):
+        d._tap_node("english-add")
+        d.fill("english-text", word)
+        d._tap_node("english-ok")
+        time.sleep(1)
+    d.back_to_field()
+    d.app_page("english-words")
+    time.sleep(1)
+    search = uat._middle(d._node("english-search")["bounds"])
+    before, gone, deleted, back, undo = hm_picked_gone_and_back(d, "english-", "english", "英文词库")
+    # deleted again, and done by the keyboard as the search box opens it, before 撤销 (its place known: it goes in seconds)
+    d.hold_node("english-0")
+    time.sleep(1)
+    d._tap_node("english-all")
+    d._tap_node("english-remove")
+    time.sleep(1)
+    d._click(*uat._middle(uat._layout_all(d.hdc.layout(), "忘掉")[-1]))
+    time.sleep(0.5)
+    d._click(*search)
+    time.sleep(1.5)
+    d.hdc.sh("uitest uiInput keyEvent Back")
+    time.sleep(0.5)
+    d._click(*undo)
+    time.sleep(1)
+    d.back_to_field()
+    d.app_page("english-words")
+    time.sleep(1)
+    after = hm_rows(d, "english-")
+    d.shot("full", "英文词库：键盘删掉以后撤销回来")
+    check(len(before) == 2, f"加了两个词，列着 {before}")
+    check(not gone and deleted == "已删掉 2 个" and back == before, f"删后 {gone}「{deleted}」，撤销后 {back}")
+    check(sorted(after) == sorted(before), f"键盘删掉后撤销，列着 {after}")
+    return f"多选忘掉「{deleted}」，两次撤销后都是 {after}"

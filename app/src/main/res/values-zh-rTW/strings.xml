@@ -1501,6 +1501,7 @@
     <string name="common_word_listed">這個詞已經在清單裡，點它編輯</string>
     <string name="common_words_delete_all">刪除全部 %1$d 個常用詞？</string>
     <string name="common_words_import_counts">新增 %1$d 個，更新 %2$d 個，略過 %3$d 行</string>
+    <string name="common_words_import_done">新增 %1$d 個，更新 %2$d 個</string>
     <string name="common_words_import_line">第 %1$d 行「%2$s」：%3$s</string>
     <string name="common_words_import_full">「%1$s」：常用詞已滿 2000 個</string>
     <string name="common_word_keys_full_pinyin_only">%1$s（只在全拼 26 鍵）</string>
@@ -1528,6 +1529,7 @@
     <string name="voice_writing_delete_all">刪除全部 %1$d 條語音寫法？</string>
     <string name="voice_writing_delete_all_unread">刪除全部 %1$d 條語音寫法，連同讀不懂的 %2$d 行？</string>
     <string name="voice_writing_import_counts">新增 %1$d 條，更新 %2$d 條，略過 %3$d 行</string>
+    <string name="voice_writing_import_done">新增 %1$d 條，更新 %2$d 條</string>
     <string name="voice_writing_import_full">「%1$s」：語音寫法已滿 500 條</string>
     <string name="voice_writing_newer">語音寫法是新版本的輸入法存的，這個版本讀不了，也不會改動它</string>
     <string name="voice_writing_unread">語音寫法裡有 %1$d 行讀不懂，沒有用上，其餘照常：到 設定 → 語音輸入 → 語音寫法 看看</string>

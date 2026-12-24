@@ -307,6 +307,22 @@ impl LearningControl {
         out
     }
 
+    /// The snapshot rows that go with the English [words] forgotten.
+    pub fn english_rows_of(&self, words: &HashSet<Text>) -> Vec<LearnRecord> {
+        let mut out = Vec::new();
+        locked(&(self.log)()).state().each_row(0, &mut |r| {
+            let goes = match &r {
+                LearnRecord::EnWordRow { word, .. } | LearnRecord::PinRow { text: word, .. } => words.contains(word),
+                LearnRecord::EnPairRow { prev, word, .. } => words.contains(prev) || words.contains(word),
+                _ => false,
+            };
+            if goes {
+                out.push(r)
+            }
+        });
+        out
+    }
+
     /// 清掉最近: forgets what was typed in [span], never before the last restore nor inside the snapshot, and
     /// deletes the kept-aside copies; today's, the older builds' files too. [invalidate] runs first so backups since
     /// go before the rewrite (a crash between must not let them bring it back). The epoch minute cleared from, or

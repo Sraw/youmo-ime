@@ -34,11 +34,11 @@ class UserWordSourceTest {
         assertEquals(LearningResult.NO_UNDO, PinyinWords(UserWord.Kind.ADDED).remove(fcitx, words))
     }
 
-    // English's forget has no undo
     @Test
-    fun englishOffersNoUndo() = runTest {
+    fun englishForgottenIsUndoneByTheTokenOfTheLearning() = runTest {
         val fcitx = FakeHostApi()
-        assertEquals(LearningResult.NO_UNDO, EnglishWords.remove(fcitx, words))
-        assertEquals(listOf("forgetEnglishWords(你好)"), fcitx.calls)
+        fcitx.learned = { LearningResult.Done(undo = 7) }
+        assertEquals(7L, EnglishWords.remove(fcitx, words))
+        assertEquals(listOf("learning(${LearningOp.ForgetEnglish(listOf("你好"))})"), fcitx.calls)
     }
 }
