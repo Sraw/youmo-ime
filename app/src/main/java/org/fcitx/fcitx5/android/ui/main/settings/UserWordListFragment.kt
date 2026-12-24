@@ -47,6 +47,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
@@ -366,7 +367,7 @@ class UserWordListFragment : Fragment() {
 
     private suspend fun words() = viewModel.fcitx.runOnReady { source.words(this) }
 
-    // back together while nothing else was learned since
+    // back together, what was learned since kept; offered again where the disk refused it
     private fun offerUndo(n: Int, token: Long) {
         val root = view ?: return
         Snackbar.make(root, resources.getQuantityString(R.plurals.learning_removed, n, n), Snackbar.LENGTH_LONG)
@@ -376,7 +377,7 @@ class UserWordListFragment : Fragment() {
                 // on the connection's scope: the page may be left as it is tapped
                 fcitx.lifecycleScope.launch {
                     val undone = try {
-                        fcitx.runOnReady { sayIfNotKept { learning(LearningOp.Undo(token)) } }
+                        fcitx.runOnReady { EngineNotices.saidByPage(R.string.learning_unkept) { learning(LearningOp.Undo(token)) } }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
@@ -389,7 +390,9 @@ class UserWordListFragment : Fragment() {
                         LearningResult.Failed -> app.toast(R.string.learning_undo_failed)
                         else -> {}
                     }
-                    if (isAdded) load()
+                    if (!isAdded) return@launch
+                    load()
+                    if (undone == LearningResult.Failed) offerUndo(n, token)
                 }
             }
             .show()

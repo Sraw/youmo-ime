@@ -92,6 +92,12 @@ sealed class LearningOp {
     /** 一起删掉 on the lexicon page: added words deleted, learned ones forgotten, blocked ones shown again; undoable. */
     data class RemoveWords(val words: List<UserWord>) : LearningOp()
 
+    /**
+     * 编辑 of a listed [word]: [LearningResult.Unavailable] where [text] [pinyin] does not read, [LearningResult.Failed] where
+     * the disk refused it; either way the word is as it was.
+     */
+    data class EditWord(val word: UserWord, val text: String, val pinyin: String) : LearningOp()
+
     /** 恢复 English correction of [texts], uses kept. */
     data class RestoreCorrection(val texts: List<String>) : LearningOp()
 

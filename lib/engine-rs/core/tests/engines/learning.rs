@@ -656,6 +656,22 @@ fn words_removed_together_come_back_together() {
     });
 }
 
+// the record no longer ends in the removal: it comes back beside what is there now, and not over a clear
+#[test]
+fn a_removal_is_undone_though_something_was_learned_since() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        w.engines.add_word("泥好", "ni hao");
+        w.picked(PINYIN, "nihao", "泥好");
+        let before = w.engines.user_words(UserWordKind::Added);
+        let token = done(w.engines.apply(None, &LearningOp::RemoveWords(before.clone())));
+        w.picked(PINYIN, "ni", "拟");
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token)), LearningResult::Done(0));
+        assert_eq!(w.engines.user_words(UserWordKind::Added), before);
+        assert_eq!(w.engines.apply(None, &LearningOp::Undo(token)), LearningResult::Unavailable, "once");
+    });
+}
+
 #[test]
 fn a_word_added_says_when_it_was_last_used() {
     let dir = Dir::new();

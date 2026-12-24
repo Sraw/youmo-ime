@@ -138,6 +138,14 @@ impl<'d> Engines<'d> {
                 LearningResult::Done(NO_UNDO)
             }
             LearningOp::RemoveWords(words) => self.remove_words_op(words),
+            LearningOp::EditWord { word, text, pinyin } => {
+                let refused = self.refused();
+                match self.edit_word(std::slice::from_ref(word), &lossy(text), &lossy(pinyin)) {
+                    false => LearningResult::Unavailable,
+                    true if self.refused() == refused => LearningResult::Done(NO_UNDO),
+                    true => LearningResult::Failed,
+                }
+            }
             LearningOp::RestoreCorrection(texts) => {
                 self.restore_english_correction(texts);
                 LearningResult::Done(NO_UNDO)
@@ -189,6 +197,8 @@ impl<'d> Engines<'d> {
             }
         });
         let Some(result) = result else { return LearningResult::Unavailable };
+        // a deletion's undo would bring back what was cleared
+        self.undo = None;
         self.drop_sessions();
         self.backups_save_if_on();
         result
@@ -243,6 +253,19 @@ impl<'d> Engines<'d> {
 
     // `undo`: a session that cannot reread the record is remade
     fn undo_op(&mut self, im: Option<&str>, token: i64) -> LearningResult {
+        if let Some((_, Inverse::Removed(removal))) =
+            self.undo.take_if(|(t, i)| *t == token && matches!(i, Inverse::Removed(_)))
+        {
+            return match self.put_back(&removal) {
+                TakenBack::Done => LearningResult::Done(NO_UNDO),
+                TakenBack::Gone => LearningResult::Unavailable,
+                TakenBack::Failed => {
+                    // to be asked again
+                    self.undo = Some((token, Inverse::Removed(removal)));
+                    LearningResult::Failed
+                }
+            };
+        }
         match self.with_control(|_, c| c.take_back(token)) {
             TakenBack::Done => self.inverse(token),
             TakenBack::Gone => return LearningResult::Unavailable,

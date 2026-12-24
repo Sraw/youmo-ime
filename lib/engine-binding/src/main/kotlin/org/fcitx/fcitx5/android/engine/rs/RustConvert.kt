@@ -305,6 +305,7 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
         },
     )
     is LearningOp.RemoveWords -> RsLearningOp.RemoveWords(op.words.map(::rsUserWord))
+    is LearningOp.EditWord -> RsLearningOp.EditWord(rsUserWord(op.word), op.text, op.pinyin)
     is LearningOp.RestoreCorrection -> RsLearningOp.RestoreCorrection(op.texts)
     is LearningOp.VoiceAlways -> RsLearningOp.VoiceAlways(op.text, op.on)
     is LearningOp.RemoveItems -> RsLearningOp.RemoveItems(op.items.map(::rsListedItem))

@@ -144,6 +144,12 @@ class WordsPagesUatTest : SettingsPageUat() {
         }
         assertRows(
             "failed: not undone, said so" to { undoSays(LearningResult.Failed, R.string.learning_undo_failed) },
+            "and offered again" to {
+                until("offered") { s(R.string.learning_undo) in shown() }
+                api.calls.clear()
+                view(s(R.string.learning_undo)).performClick()
+                until("asked again") { "learning(Undo(token=9))" in api.calls }
+            },
             "no longer to be taken back: said so" to { undoSays(LearningResult.Unavailable, R.string.learning_undo_gone) },
         )
     }
@@ -352,8 +358,14 @@ class WordsPagesUatTest : SettingsPageUat() {
     @Uat("WD-03", "WD-127")
     fun aWordAddedByHandListedCountedEditedDeleted() {
         api.learned = { op ->
-            if (op is LearningOp.RemoveWords) api.userWords.removeAll(op.words.toSet())
-            LearningResult.Done()
+            when {
+                op is LearningOp.RemoveWords -> api.userWords.removeAll(op.words.toSet())
+                op is LearningOp.EditWord && op.pinyin.contains(' ') -> {
+                    api.userWords.remove(op.word)
+                    api.userWords += UserWord(op.text, op.pinyin, UserWord.Kind.ADDED)
+                }
+            }
+            if (op is LearningOp.EditWord && !op.pinyin.contains(' ')) LearningResult.Unavailable else LearningResult.Done()
         }
         assertEquals(activity.resources.getQuantityString(R.plurals.word_count, 0, 0), addedCount())
         open(SettingsRoute.UserWordList(UserWord.Kind.ADDED.name))
@@ -370,7 +382,7 @@ class WordsPagesUatTest : SettingsPageUat() {
         assertEquals(listOf("澜境花园", "lan jing hua yuan"), fields)
         wordDialog("澜境公园", "lan jing gong yuan")
         until("edited") { "澜境公园" in shown() && "澜境花园" !in shown() }
-        assertTrue(api.calls.toString(), "addUserWord(澜境公园, lan jing gong yuan)" in api.calls)
+        assertTrue(api.calls.toString(), api.calls.any { it.startsWith("learning(EditWord(") && "text=澜境公园, pinyin=lan jing gong yuan" in it })
         act("澜境公园", R.string.edit)
         wordDialog("澜境公园", "lan")
         val pinyin = KeyboardHarness.all(dialog().window!!.decorView).filterIsInstance<EditText>().toList()[1]

@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.debug.Blobs
 import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
+import org.fcitx.fcitx5.android.ui.main.settings.editUserWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,7 +69,7 @@ class EngineBackedHostApiTest {
 
     @Test
     @Uat("WD-126")
-    fun `words deleted come back as they were`() = runTest {
+    fun `words deleted come back as they were, what was learned since kept`() = runTest {
         val api = EngineBackedHostApi(engines(folder.newFolder()))
         fun type(letters: String) {
             letters.forEach { api.engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, it.code) }
@@ -80,7 +81,37 @@ class EngineBackedHostApiTest {
         assertTrue("$before", before.any { it.lastUsed != UserWord.NEVER })
         val done = api.learning(LearningOp.RemoveWords(before)) as LearningResult.Done
         assertTrue(api.userWords(UserWord.Kind.ADDED).isEmpty())
+        api.learn("尼号")
         assertEquals(LearningResult.Done(), api.learning(LearningOp.Undo(done.undo)))
         assertEquals(before, api.userWords(UserWord.Kind.ADDED))
+        assertEquals(listOf("尼号"), api.userWords(UserWord.Kind.LEARNED).map { it.text })
+        // once cleared there is nothing to go back to
+        val again = api.learning(LearningOp.RemoveWords(before)) as LearningResult.Done
+        api.learning(LearningOp.ClearLearned(true))
+        assertEquals(LearningResult.Unavailable, api.learning(LearningOp.Undo(again.undo)))
+    }
+
+    @Test
+    @Uat("WD-127")
+    fun `a learned word edited to another reading stays, with those added by hand`() = runTest {
+        val api = EngineBackedHostApi(engines(folder.newFolder()))
+        suspend fun readings() = api.userWords(UserWord.Kind.ADDED).map { "${it.text} ${it.pinyin}" }
+        api.learn("尼号")
+        assertTrue(api.addUserWord("尼号", "ni ni"))
+        assertTrue(api.editUserWord(api.userWords(UserWord.Kind.LEARNED).single(), "尼号", "hao hao"))
+        assertEquals(emptyList<UserWord>(), api.userWords(UserWord.Kind.LEARNED))
+        assertEquals(listOf("尼号 ni ni", "尼号 hao hao"), readings())
+        assertFalse(api.editUserWord(api.userWords(UserWord.Kind.ADDED).first(), "尼号", "ni"))
+        assertEquals(listOf("尼号 ni ni", "尼号 hao hao"), readings())
+    }
+
+    // its characters picked apart, twice: the user's own word from then on
+    private fun EngineBackedHostApi.learn(text: String) = repeat(2) {
+        "nihao".forEach { engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.CHAR, it.code) }
+        text.forEach { c ->
+            val at = engines.candidates(InputMethodCatalog.PINYIN, 0, 500).indexOfFirst { it.text == "$c" }
+            assertTrue("$c", at >= 0)
+            engines.onEvent(InputMethodCatalog.PINYIN, EngineEvent.PICK, at)
+        }
     }
 }

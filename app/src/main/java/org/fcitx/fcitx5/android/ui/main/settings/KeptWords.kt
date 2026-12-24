@@ -41,27 +41,17 @@ private suspend fun HostApi.refusedMessage(@StringRes refused: Int): Int {
     return if (!saving.saving && !saving.rewrites) R.string.learning_change_refused_not_saving else refused
 }
 
-/**
- * 编辑 [old] to [text] [pinyin]: added before the old is removed, so a word that does not read leaves both be. Where
- * the disk does not let the old go, the new one is taken back and that said: an edit is never left as one more word.
- * Whether [text] read.
- */
+/** 编辑 [old] to [text] [pinyin], as it was where the disk refuses it, which is then said. Whether [text] read. */
 internal suspend fun HostApi.editUserWord(old: UserWord, text: String, pinyin: String): Boolean =
     EngineNotices.saidByPage(R.string.learning_unkept) {
-        fun UserWord.among(words: Collection<UserWord>) = words.any { it.text == this.text && it.pinyin == this.pinyin }
-        val before = userWords(UserWord.Kind.ADDED)
-        var removalKept = true
-        val (added, kept) = keeping { addUserWord(text, pinyin).also { if (it) removalKept = keeping { removeUserWords(listOf(old)) }.second } }
-        val now = userWords(UserWord.Kind.ADDED)
-        if (added && !kept && old.among(now)) {
-            val new = now.filterNot { it.among(before) }
-            val (_, takenBack) = keeping { if (new.isNotEmpty()) removeUserWords(new) }
-            EngineNotices.failed(if (takenBack) refusedMessage(R.string.learning_change_refused) else R.string.learning_edit_refused)
-        } else if (added && !removalKept) {
-            // gone in memory alone: the list was not written whole after, which would have taken the new one too
-            EngineNotices.failed(R.string.learning_unkept)
+        when (learning(LearningOp.EditWord(old, text, pinyin))) {
+            LearningResult.Unavailable -> false
+            LearningResult.Failed -> {
+                EngineNotices.failed(refusedMessage(R.string.learning_change_refused))
+                true
+            }
+            else -> true
         }
-        added
     }
 
 // asked around a change, which must not fail for it
