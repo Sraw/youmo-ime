@@ -25,6 +25,7 @@ use crate::user::Entry;
 use std::collections::HashSet;
 use std::io;
 use std::sync::Arc;
+use std::time::Duration;
 
 /// What a taken-back act undoes outside the record (`inverse`): data, since the lexicon is not `Send`.
 pub enum Inverse {
@@ -47,6 +48,9 @@ pub enum Inverse {
         english: Vec<Text>,
     },
 }
+
+/// How long a page that says whether learning is saved waits for the write under way; past it, as last known.
+const SAID_WITHIN: Duration = Duration::from_millis(200);
 
 /// There while a 「全部清空」 runs, so that one killed is done again at the next start.
 const CLEARING: &str = "learn.clearing";
@@ -117,6 +121,7 @@ impl<'d> Engines<'d> {
             LearningOp::ClearLearned(all) => self.clear_learned(*all),
             LearningOp::Overview => self.overview(),
             LearningOp::Saving => {
+                self.with_log(|l| l.settle(SAID_WITHIN));
                 let refused = self.refused() as i32;
                 let read = self.parts.lexicon.borrow_mut().lists_read();
                 self.with_log(|l| LearningResult::Saving {
@@ -606,6 +611,7 @@ impl<'d> Engines<'d> {
         let count = |k| counts.get(&k).copied().unwrap_or(0) as i32;
         let (added, blocked) = (count(super::UserWordKind::Added), count(super::UserWordKind::Blocked));
         self.with_log(|l| {
+            l.settle(SAID_WITHIN);
             let state = l.state();
             LearningResult::Overview(Overview {
                 mine: state.mine.len() as i32,

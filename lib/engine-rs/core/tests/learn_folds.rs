@@ -63,8 +63,14 @@ impl Dir {
     fn log(&self) -> PathBuf {
         self.0.join("learn.log")
     }
+    // as a store of a process gone names it
     fn next(&self) -> PathBuf {
-        self.0.join("learn.log.compacting")
+        self.0.join("learn.log.0-0.compacting")
+    }
+    /// What a compaction wrote and none has put in place.
+    fn compacting(&self) -> Option<PathBuf> {
+        let mut there = fs::read_dir(&self.0).unwrap().map(|e| e.unwrap().path());
+        there.find(|p| p.to_string_lossy().ends_with(".compacting"))
     }
 }
 
@@ -179,7 +185,7 @@ fn a_kill_at_any_step_of_a_fold_loses_nothing() {
         assert_eq!(1, later2.len());
         later2.run();
         std::mem::forget(log);
-        fs::read(dir.next()).unwrap()
+        fs::read(dir.compacting().unwrap()).unwrap()
     };
     let want = rows(&dir.log());
     let was = fs::read(dir.log()).unwrap();
@@ -197,7 +203,7 @@ fn a_kill_at_any_step_of_a_fold_loses_nothing() {
     log.add_english(&u16s("three"), true);
     let live = log.state().snapshot(0);
     std::mem::forget(log);
-    assert!(!dir.next().exists());
+    assert!(dir.compacting().is_none());
     let (mut log, later) = open(&dir.log(), &clock);
     assert_eq!((0, live), (later.len(), log.state().snapshot(0)));
     log.close();
@@ -344,7 +350,7 @@ fn a_kill_at_any_step_of_a_purge_loses_nothing_and_brings_nothing_back() {
     std::mem::forget(log);
     let (log, _) = open(&dir.log(), &clock);
     assert_eq!((live, (100, 100)), (log.state().snapshot(0), held(&log)));
-    assert!(!dir.next().exists());
+    assert!(dir.compacting().is_none());
 }
 
 /// A disk with [left] bytes of room.

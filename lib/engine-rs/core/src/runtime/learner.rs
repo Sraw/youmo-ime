@@ -17,7 +17,7 @@ use crate::learn::record::{LearnRecord, Mine, kinds};
 use crate::learn::state::{LearnState, OldOrder};
 use crate::learn::{Changes, Habits, LogHabits, Off};
 use crate::platform::{self, LogFile, UserFiles};
-use crate::store::{Executor, delete_replaced, is_aside, replace_file};
+use crate::store::{Executor, Writer, delete_replaced, is_aside, replace_file};
 use crate::stroke::lookup::BLOCK_TABLE;
 use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
@@ -53,6 +53,8 @@ pub struct Learner {
     english: Option<Rc<EnglishUser>>,
     /// Where compactions run (`compactions`); in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Where the record writes what typing learns ([LogOptions::writer]).
+    pub writer: Option<Arc<dyn Writer>>,
     /// libime's own learning files, an older build's: deleted with what the clears clear (`legacyFiles`).
     pub legacy_files: Files,
     /// Told the record as it opens.
@@ -114,6 +116,7 @@ impl Learner {
             committed: Arc::default(),
             english: None,
             background: None,
+            writer: None,
             legacy_files: Vec::new(),
             on_open: None,
             unkept: None,
@@ -252,6 +255,7 @@ impl Learner {
         let options = LogOptions {
             on_error: self.on_error.clone(),
             background: self.background.clone(),
+            writer: self.writer.clone(),
             unkept: match self.unkept.clone() {
                 Some(u) => Box::new(move || u()),
                 None => Box::new(|| {}),

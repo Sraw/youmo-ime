@@ -22,7 +22,7 @@ use crate::learn::control::learning_control::Files;
 use crate::learn::log;
 use crate::learn::records::FORMAT;
 use crate::platform::{LogFile, UserFiles};
-use crate::store::{Executor, check_whole};
+use crate::store::{Executor, Writer, check_whole};
 use crate::text::lossy;
 use crate::user::backup_lists::BackupLists;
 use std::cell::{Cell, RefCell};
@@ -53,6 +53,8 @@ pub struct Start {
     pub legacy_files: Files,
     /// Where compactions and due backups run; in place without.
     pub background: Option<Arc<dyn Executor>>,
+    /// Where what typing learns is written, so no key waits for the disk; in place without.
+    pub writer: Option<Arc<dyn Writer>>,
     /// Where a table's index of the merged dictionaries is built (`warmUps`); in place without. Not waited for at
     /// close: a build then stops, writing nothing more.
     pub warm_ups: Option<Arc<dyn Executor>>,
@@ -75,6 +77,7 @@ impl<'d> Engines<'d> {
             let mut l = learner.borrow_mut();
             l.legacy_files = start.legacy_files;
             l.background = start.background.clone();
+            l.writer = start.writer.clone();
             l.unkept = start.unkept;
             (l.files().cloned(), l.on_error().clone(), l.clock().clone())
         };
@@ -83,6 +86,9 @@ impl<'d> Engines<'d> {
         let made = Backups::new(dir, id, on_error.clone(), start.background, clock.clone());
         let drop = self.upkeep.drop_asked.clone();
         let mut control = control(made, clock, &start.app_version, learner.clone(), lexicon, files.clone(), drop);
+        if let Some(dir) = files.clone() {
+            control = control.log_bytes(log_bytes(dir, start.writer));
+        }
         if let (Some(get), Some(put)) = (start.addresses, start.put_addresses) {
             control = control.addresses(get, put);
         }
@@ -241,7 +247,7 @@ fn control<'d>(
     let (x7, x8) = (lexicon.clone(), lexicon);
     let (d1, d2, d3, d4) = (drop.clone(), drop.clone(), drop.clone(), drop);
     let record = files.clone();
-    let mut control = BackupControl::new(
+    BackupControl::new(
         made,
         clock,
         crate::text::u16s(version),
@@ -308,18 +314,25 @@ fn control<'d>(
             let log = locked(&log);
             lists && log.saving() && log.unwritten() == 0
         },
-    );
-    if let Some(dir) = files {
-        control = control.log_bytes(move || {
-            let file = dir.file(log::FILE);
-            if !file.exists() {
-                return Ok(None);
-            }
-            let log = file.read()?;
-            check_whole(&*file, FORMAT, &log).map(|_| Some(log))
-        });
+    )
+}
+
+// the record's file for a backup, once [writer] wrote what was learned before it
+fn log_bytes(
+    dir: Arc<dyn UserFiles>,
+    writer: Option<Arc<dyn Writer>>,
+) -> impl Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync + 'static {
+    move || {
+        if writer.as_ref().is_some_and(|w| !w.settle(log::SETTLE)) {
+            return Err(log::unanswered());
+        }
+        let file = dir.file(log::FILE);
+        if !file.exists() {
+            return Ok(None);
+        }
+        let log = file.read()?;
+        check_whole(&*file, FORMAT, &log).map(|_| Some(log))
     }
-    control
 }
 
 // `listed`: a list as backups keep it, syllables apostrophed

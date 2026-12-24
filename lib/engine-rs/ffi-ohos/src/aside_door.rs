@@ -17,6 +17,12 @@ impl Engine {
         self.typist.take_unkept()
     }
 
+    /// The keyboard was put away: what was learned is given a moment to be written.
+    #[napi(catch_unwind)]
+    pub fn hidden(&self) {
+        self.typist.hidden();
+    }
+
     /// The changes the disk did not take so far: more after one than before it, and that one was not saved.
     #[napi(catch_unwind)]
     pub fn refused(&self) -> i32 {

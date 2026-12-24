@@ -141,6 +141,10 @@ impl LogFile for MappedFile {
         Arc::new(MappedFile(self.0.beside(suffix)))
     }
 
+    fn delete_beside(&self, ending: &str) {
+        self.0.delete_beside(ending);
+    }
+
     fn path(&self) -> String {
         self.0.path()
     }

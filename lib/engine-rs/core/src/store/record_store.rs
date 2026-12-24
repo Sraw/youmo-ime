@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::claim::Claim;
 use super::{IoError, RecordFormat};
 use crate::platform::{LogFile, LogOutput};
 use std::fmt;
 use std::io::{self, BufWriter, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
 
 /// RecordStore's mark of an emptied log: no fields, and a type no format uses (they count from 1).
 pub const EMPTIED: i8 = 0;
 pub const DEFAULT_COMPACT_AT: u64 = 1 << 20;
 pub const UNREADABLE: &str = ".unreadable";
 const COMPACTING: &str = ".compacting";
+
+// the stores made in this process, for a name of each one's own
+static STORES: AtomicU64 = AtomicU64::new(0);
 
 /// Told to an `on_error` when the log or part of it was kept aside unread: the user is to be told (`KeptAside`).
 #[derive(Debug)]
@@ -40,6 +45,12 @@ impl std::error::Error for Unsaved {}
 /// Runs a compaction off the learning thread; gives the task back if it takes no more.
 pub trait Executor: Send + Sync {
     fn execute(&self, task: Background) -> Result<(), Background>;
+}
+
+/// One thread's queue, which can be waited for.
+pub trait Writer: Executor {
+    /// Waits up to [timeout] for all it was given to be done: whether it was.
+    fn settle(&self, timeout: Duration) -> bool;
 }
 
 /// A compaction's file to write, for an [Executor].
@@ -155,6 +166,8 @@ struct Pending {
     since: Vec<Vec<u8>>,
     // an append failed after the counts were written (not before: those counts did reach the disk after it)
     refused_since: bool,
+    // the log has records of another store's since, which it lacks
+    behind: bool,
 }
 
 impl Pending {
@@ -169,9 +182,14 @@ impl Pending {
 /// one write. Past `compact_at` bytes (or twice the last compaction) it is rewritten into a new file renamed over
 /// the old, on the background executor if given. A last record cut short is cut off; a file of another format is
 /// kept aside as `<name>.unreadable` and learning starts afresh; garbled records with whole ones after are
-/// dropped. Writing never fails the learning that asked for it.
+/// dropped. Writing never fails the learning that asked for it. A log opened again by another store of this process
+/// is that one's: this one changes it no more, whatever it had begun ([Claim]).
 pub struct RecordStore {
     file: Arc<dyn LogFile>,
+    // what the background compacts into, no other store's: one given up on, or in a process suspended, may still be
+    // writing its own
+    next: Arc<dyn LogFile>,
+    claim: Arc<Claim>,
     format: RecordFormat,
     compact_at: u64,
     on_error: OnError,
@@ -218,7 +236,10 @@ impl RecordStore {
         background: Option<Arc<dyn Executor>>,
         fold: Option<Arc<Fold>>,
     ) -> Self {
+        let store = STORES.fetch_add(1, Ordering::Relaxed);
         RecordStore {
+            next: file.beside(&format!(".{:x}-{store:x}{COMPACTING}", std::process::id())),
+            claim: Arc::default(),
             file,
             format,
             compact_at,
@@ -260,6 +281,9 @@ impl RecordStore {
     ) -> io::Result<()> {
         assert!(self.out.is_none() && !self.closed, "opened already");
         self.counts = counts;
+        self.claim = Claim::take(self.file.path());
+        // a compaction's file no store put in place, as at a kill: it may have words cleared since
+        self.file.delete_beside(COMPACTING);
         if self.file.taken() {
             let bytes = self.file.read()?;
             if self.format.has_header(&bytes) {
@@ -407,11 +431,14 @@ impl RecordStore {
     /// Appends [record], unless not open or too long for a reader; whether it was written.
     pub fn append(&mut self, record: &[u8]) -> bool {
         // the reader would take it for garbage and drop the rest of the log with it
-        if self.out.is_none() || !self.fits(record) {
+        if !self.ready() || !self.fits(record) {
             return false;
         }
         if let Err(e) = self.out.as_mut().unwrap().write_all(record) {
             self.refused(e);
+            return false;
+        }
+        if self.gave_way() {
             return false;
         }
         self.end += record.len() as u64;
@@ -422,7 +449,7 @@ impl RecordStore {
 
     /// Appends [records] in one write; one that does not fit is left out and reported.
     pub fn append_all(&mut self, records: &[Vec<u8>]) -> bool {
-        if self.out.is_none() {
+        if !self.ready() {
             return records.is_empty();
         }
         let kept: Vec<&[u8]> = records.iter().map(Vec::as_slice).filter(|r| self.fits(r)).collect();
@@ -434,11 +461,49 @@ impl RecordStore {
             self.refused(e);
             return false;
         }
+        if self.gave_way() {
+            return false;
+        }
         self.end += all.len() as u64;
         self.refused = false;
         let n = kept.len();
         self.after_append(&kept);
         n == records.len()
+    }
+
+    /// Whether another store has the log now: then nothing more is written, and what was being written is not known to
+    /// be in the log, as that one may have renamed over it.
+    fn gave_way(&mut self) -> bool {
+        let lost = self.claim.lost();
+        if lost && self.out.take().is_some() {
+            (self.on_error)(err(format!("{} was opened again: no more written from here", self.file.path())));
+        }
+        lost
+    }
+
+    // for a write: open and still its own
+    fn ready(&mut self) -> bool {
+        if self.gave_way() || self.out.is_none() {
+            return false;
+        }
+        self.count_others();
+        true
+    }
+
+    /// A store given up on in the midst of a write leaves its record in the log once the disk answers: counted in, so
+    /// that a cut or a compaction keeps it, and a compaction begun without it is not put in place.
+    fn count_others(&mut self) {
+        // one that does not take writes may have a torn end of its own
+        if self.out.is_none() {
+            return;
+        }
+        let length = self.file.length();
+        if length > self.end {
+            self.end = length;
+            if let Some(p) = self.pending.as_mut() {
+                p.behind = true;
+            }
+        }
     }
 
     fn refused(&mut self, e: io::Error) {
@@ -473,6 +538,7 @@ impl RecordStore {
     }
 
     fn compact_due(&mut self) {
+        self.count_others();
         match self.background.clone() {
             Some(b) => self.compact_in_background(&*b),
             None => self.compact(),
@@ -502,6 +568,9 @@ impl RecordStore {
 
     fn recover(&mut self) {
         self.out = None;
+        let claim = self.claim.clone();
+        // another's log is not cut
+        let Some(_held) = claim.held() else { return };
         let r = self.file.truncate(self.end).and_then(|_| (self.open_append)(&*self.file));
         match r {
             Ok(out) => self.out = Some(out),
@@ -512,7 +581,7 @@ impl RecordStore {
     /// Compacts now, here.
     pub fn compact(&mut self) {
         assert!(self.opened && !self.closed, "not open");
-        if self.out.is_none() {
+        if !self.ready() {
             return;
         }
         // one being written in the background goes first: both would write the same file
@@ -523,7 +592,13 @@ impl RecordStore {
             let written = Arc::new(AtomicBool::new(false));
             let task = self.fold_task(fold, written.clone());
             task.run();
-            self.finish(Pending { task, counts_written: written, since: Vec::new(), refused_since: false });
+            self.finish(Pending {
+                task,
+                counts_written: written,
+                since: Vec::new(),
+                refused_since: false,
+                behind: false,
+            });
             return;
         }
         if let Err(e) = self.write_counts(false) {
@@ -559,6 +634,8 @@ impl RecordStore {
             written.extend(self.format.record(EMPTIED, &[]));
         }
         let next = self.file.beside(COMPACTING);
+        let claim = self.claim.clone();
+        let Some(_held) = claim.held() else { return Err(self.stopped()) };
         replace_file(&*self.file, &*next, |f| crate::platform::write(f, &written))?;
         self.damaged = false;
         let length = self.file.length();
@@ -583,7 +660,7 @@ impl RecordStore {
     /// Fails for a log that takes no writes.
     pub fn check_open(&mut self) -> io::Result<()> {
         assert!(self.opened && !self.closed, "not open");
-        if self.out.is_none() {
+        if !self.ready() {
             return Err(self.stopped());
         }
         if let Some(p) = self.pending.take() {
@@ -602,11 +679,10 @@ impl RecordStore {
     /// Folds the log's first [end] bytes into the next file, synced: its length, or -1 for nothing.
     fn fold_task(&self, fold: Arc<Fold>, written: Arc<AtomicBool>) -> Arc<Task> {
         let length = self.end as usize;
-        let (file, format) = (self.file.clone(), self.format);
+        let (file, next, claim, format) = (self.file.clone(), self.next.clone(), self.claim.clone(), self.format);
         Task::new(Box::new(move || {
             let log = file.read_prefix(length)?;
             check_whole(&*file, format, &log)?;
-            let next = file.beside(COMPACTING);
             let mut folded = false;
             write_synced(&*next, &mut |w| {
                 folded = fold(&log, w)?;
@@ -615,7 +691,8 @@ impl RecordStore {
                 }
                 Ok(())
             })?;
-            if folded {
+            // of a store given up on, nobody puts it in place
+            if folded && !claim.lost() {
                 Ok(next.length() as i64)
             } else {
                 next.delete();
@@ -633,7 +710,7 @@ impl RecordStore {
             None => {
                 let mut bytes = Vec::new();
                 self.counts_to(&mut bytes, false);
-                let next = self.file.beside(COMPACTING);
+                let next = self.next.clone();
                 let w = written.clone();
                 Task::new(Box::new(move || {
                     write_synced(&*next, &mut |out| {
@@ -645,8 +722,13 @@ impl RecordStore {
                 }))
             }
         };
-        self.pending =
-            Some(Pending { task: task.clone(), counts_written: written, since: Vec::new(), refused_since: false });
+        self.pending = Some(Pending {
+            task: task.clone(),
+            counts_written: written,
+            since: Vec::new(),
+            refused_since: false,
+            behind: false,
+        });
         let run = task.clone();
         // an executor shut down must not fail the learning: written here after all
         if let Err(back) = executor.execute(Box::new(move || run.run())) {
@@ -656,13 +738,25 @@ impl RecordStore {
 
     fn finish(&mut self, compacting: Pending) {
         self.pending = None;
-        let next = self.file.beside(COMPACTING);
+        let (next, claim) = (self.next.clone(), self.claim.clone());
+        let end = self.end;
         let r = (|| -> io::Result<Option<u64>> {
             let size = compacting.task.written()?;
             if size < 0 {
                 return Ok(None);
             }
             append_since(&*next, size as u64, &compacting)?;
+            // held over the rename, so none opens the log between. In a process suspended here the thread is still at
+            // this work, and the user directory's lock is kept while it is
+            let Some(_held) = claim.held() else {
+                next.delete();
+                return Ok(None);
+            };
+            self.count_others();
+            if compacting.behind || self.end > end {
+                next.delete();
+                return Ok(None);
+            }
             if !next.rename_to(&*self.file) {
                 return Err(err(format!("cannot replace {}", self.file.path())));
             }
@@ -704,6 +798,8 @@ impl RecordStore {
         let mut bytes = Vec::new();
         self.counts_to(&mut bytes, seeding);
         let next = self.file.beside(COMPACTING);
+        let claim = self.claim.clone();
+        let Some(_held) = claim.held() else { return Err(self.stopped()) };
         replace_file(&*self.file, &*next, |next| {
             let mut out = BufWriter::new(next.create()?);
             out.write_all(&bytes)?;
@@ -735,6 +831,15 @@ impl RecordStore {
         }
         if let Some(mut out) = self.out.take() {
             let _ = out.flush();
+        }
+    }
+}
+
+// never closed, its close given up as the process is suspended: nobody puts in place what it was compacting
+impl Drop for RecordStore {
+    fn drop(&mut self) {
+        if self.pending.is_some() {
+            self.claim.lose();
         }
     }
 }

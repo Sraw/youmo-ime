@@ -739,14 +739,14 @@ fn dropped_unclosed_on_another_thread_the_engines_threads_end() {
     s.background = true;
     let e = RustEngine::open(Arc::new(Files::default()), s);
     key(&e, 'n');
-    let threads: Vec<Arc<background::Background>> = [&e.bg, &e.warm].into_iter().flatten().cloned().collect();
-    assert_eq!(threads.len(), 2);
+    let threads: Vec<Arc<background::Background>> = [&e.bg, &e.learn, &e.warm].into_iter().flatten().cloned().collect();
+    assert_eq!(threads.len(), 3);
     std::thread::spawn(move || drop(e)).join().unwrap();
     let until = std::time::Instant::now() + Duration::from_secs(10);
     while !threads.iter().all(|b| b.ended()) && std::time::Instant::now() < until {
         std::thread::sleep(Duration::from_millis(5));
     }
-    assert!(threads.iter().all(|b| b.ended()), "both threads ended");
+    assert!(threads.iter().all(|b| b.ended()), "its threads ended");
 }
 
 #[test]

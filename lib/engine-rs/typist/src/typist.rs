@@ -33,6 +33,7 @@ use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
+use youmo_engine_ffi::HIDE_WAIT;
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
     RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
@@ -469,11 +470,13 @@ pub struct StoreLock {
     file: Arc<Mutex<Option<File>>>,
     // the engine's own close returned: what may still write is its threads' work on files beside the log
     closed: Arc<AtomicBool>,
+    // gives up what a closed engine has not begun to write ([RustEngine::abandons_learned])
+    pub(crate) abandon: Arc<OnceLock<Box<dyn Fn() -> bool + Send + Sync>>>,
 }
 
 impl StoreLock {
     pub(crate) fn new(file: Option<File>) -> StoreLock {
-        StoreLock { file: Arc::new(Mutex::new(file)), closed: Arc::new(AtomicBool::new(false)) }
+        StoreLock { file: Arc::new(Mutex::new(file)), closed: Arc::default(), abandon: Arc::default() }
     }
 
     fn file(&self) -> std::sync::MutexGuard<'_, Option<File>> {
@@ -495,16 +498,18 @@ impl StoreLock {
         self.file().is_some()
     }
 
-    /// Waits up to [wait] for the writes a close left running to end, then lets go anyway; true if they ended
-    /// first. For a process about to be suspended: iOS kills one holding a lock in a shared container (0xdead10cc).
-    /// An engine not yet closed keeps it (false): its close may still fold and rename over what another process
-    /// wrote meanwhile, and a process killed holding the lock writes nothing more.
+    /// Waits up to [wait] for the writes a close left running to end, then gives up what was learned and not begun to
+    /// be written and lets go; true if they ended first. For a process about to be suspended: iOS kills one holding a lock in a shared container (0xdead10cc).
+    /// An engine not yet closed keeps it (false), and one the disk has not answered: its close or its write may still
+    /// fold and rename over what another process wrote meanwhile, and a process killed holding the lock writes
+    /// nothing more.
     pub fn let_go(&self, wait: Duration) -> bool {
         let until = Instant::now() + wait;
         while self.held() && Instant::now() < until {
             std::thread::sleep(Duration::from_millis(10));
         }
-        if !self.closed.load(Ordering::SeqCst) {
+        if !self.closed.load(Ordering::SeqCst) || self.held() && self.abandon.get().is_some_and(|given_up| !given_up())
+        {
             return !self.held();
         }
         self.file().take().is_none()
@@ -650,6 +655,7 @@ impl Typist {
             time: start_time,
         };
         let engine = RustEngine::open(listener.clone(), start);
+        let _ = lock.abandon.set(Box::new(engine.abandons_learned()));
         // failing before there is a Typist to drop: closed as its Drop would, the lock kept till the writes end
         let given_up = |e: &EngineError| {
             let _ = lock.closing(|| engine.close_engine());
@@ -1446,6 +1452,11 @@ impl Typist {
     /// The user directory's lock, for letting go of it after a close that returned false ([StoreLock::let_go]).
     pub fn store(&self) -> StoreLock {
         self.lock.clone()
+    }
+
+    /// The keyboard was put away: what was learned is given a moment to be written.
+    pub fn hidden(&self) {
+        self.engine.settle_learned(HIDE_WAIT);
     }
 
     /// Closes the engine, waiting up to [timeout_ms] for its writes; false if they outlast it, and then the user

@@ -852,6 +852,8 @@ export class Engine {
   takeKeptAside(): boolean;
   /** Whether the disk refused something learned or a list since the last ask. */
   takeUnkept(): boolean;
+  /** The keyboard was put away: what was learned is given a moment to be written. */
+  hidden(): void;
   /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
   refused(): number;
   /** Unicode input opened: characters by code or name. */

@@ -463,6 +463,70 @@ fn a_close_whose_writes_outlast_it_keeps_the_lock_until_they_end() {
 }
 
 #[test]
+fn a_slow_disk_holds_up_no_key_and_another_process_sees_all_or_what_was_written_before_the_lock_went() {
+    // process-wide: back to none however the test ends
+    struct Slowed;
+    impl Drop for Slowed {
+        fn drop(&mut self) {
+            youmo_engine_ffi::slow_engine_writes(0);
+        }
+    }
+    let p = pack("slow-disk");
+    let dir = scratch("slow-disk-user").join("user");
+    let log = || std::fs::read(dir.join("learn.log")).unwrap();
+    let open = |wait| Typist::open(&p, Some(&dir), ZONE, wait);
+    // the last candidate each time, till all is in the field; what went in
+    let pick = |t: &mut Typist| {
+        let mut shown = typed(t, "ni");
+        let mut put_in = String::new();
+        while !shown.preedit.is_empty() {
+            let at = shown.candidates.len() - 1;
+            let word = shown.candidates[at].clone();
+            let t0 = Instant::now();
+            shown = t.pick(at as i32, &word, true).unwrap();
+            assert!(t0.elapsed() < Duration::from_millis(500), "{:?}", t0.elapsed());
+            put_in += &shown.commit;
+        }
+        assert!(!put_in.is_empty());
+    };
+    open(NOW).unwrap().close(5000).unwrap();
+    let _slowed = Slowed;
+    youmo_engine_ffi::slow_engine_writes(1000);
+    let mut first = open(NOW).unwrap();
+    first.set_model_level("LOW").unwrap();
+    let was = log();
+    pick(&mut first);
+    assert_eq!(log(), was, "not written yet");
+    assert_eq!(first.close(0), Ok(false));
+    assert_eq!(open(Duration::from_millis(50)).err(), Some(OpenError::Busy), "kept until it is");
+    let mut second = open(Duration::from_secs(20)).unwrap();
+    second.set_model_level("LOW").unwrap();
+    assert!(log().len() > was.len() && log().starts_with(&was));
+    // to be suspended: what is not written yet is given up, said, and nothing goes over the next one's writes
+    let was = log();
+    pick(&mut second);
+    let store = second.store();
+    assert_eq!(second.close(0), Ok(false));
+    assert!(!store.let_go(Duration::ZERO) && !store.held());
+    assert!(second.take_unkept());
+    assert_eq!(open(NOW).unwrap().close(0), Ok(true));
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(log(), was);
+}
+
+#[test]
+fn a_write_under_way_keeps_the_store_through_a_let_go() {
+    let dir = scratch("under-way-user");
+    let store = held(&dir);
+    let ended = Arc::new(AtomicBool::new(false));
+    let e = ended.clone();
+    assert!(store.abandon.set(Box::new(move || e.load(Ordering::SeqCst))).is_ok());
+    assert!(!store.let_go(Duration::ZERO) && store.held());
+    ended.store(true, Ordering::SeqCst);
+    assert!(!store.let_go(Duration::ZERO) && !store.held());
+}
+
+#[test]
 fn let_go_lets_go_after_the_wait_either_way() {
     let p = pack("letgo");
     let dir = scratch("letgo-user");
