@@ -1,0 +1,273 @@
+# What HarmonyOS (ohos) and iPhone (ios) lack of Android: only the exceptions, all else is on every platform.
+# tests/platforms.rs (cargo test -p youmo-platforms) holds each line to the code; specs/conventions.md says who writes one.
+# Each: platform<Tab>kind<Tab>name<Tab>answer. The kinds: 设置 (its key), 命令, 按钮, 组合 (an input method/its keyboard, or a slot/a user's layout's family), 缺口.
+# 缺口 P<n>: a gap still to be filled and what the user meets. Filled: delete its line, and every line naming it, here and in uat/platforms.tsv.
+# The answers: 缺 P<n> (left for that gap); 做不到 <why>; 只带着 (does nothing there, kept for a backup's way back to Android);
+# 只在应用 <why> (the app alone obeys it, the keyboard has nothing to; none now);
+# 部分 <values> P<n>, or 部分 <values> 做不到 <why> (read, but these values do nothing); 经由 <file> <text> (read by a name put together or a shared rule: where, and the text that does it).
+
+ohos	缺口	P5	没选中时复制、剪切什么也不做；安卓对整个框做，空框说「没有内容可以复制」；复制完也不提示、不收选中
+ohos	缺口	P6	没有「回车键直接发送」
+ohos	缺口	P7	应用在同一个框里重启输入时，按着的键和墨迹被清掉
+ohos	缺口	P8	长按 🌐、「更多…」换不到别的应用的键盘；框下没有「系统输入法设置」
+ohos	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
+ohos	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
+ohos	缺口	P11	词的列表：最近学到的在前、只看很久没用的、最近用的日子、多选、全选、删后撤销
+ohos	缺口	P12	词的列表：改词、放行屏蔽的字、说明为什么打不出、码表的词写编码
+ohos	缺口	P13	从文件管理、聊天里点主题、布局、词库、双拼方案、资源包、备份，选不到幽默
+ohos	缺口	P14	改大小、边距、边框时看不到键盘的样子
+ohos	缺口	P15	「外观」里没有竖屏、横屏键盘样式两行（键盘的 ⋯ 里能改）
+ohos	缺口	P17	三处说明：宽屏竖拿时底部边距用「横屏」那条；全部字根紧凑时显示键名；没用九键也显示「九键」一栏
+ohos	缺口	P18	主题写给候选栏、编码行、面板的样子不画：iPhone 只换颜色；鸿蒙少亮着的工具栏按钮（墨灰、清心、素雅里几乎看不见）、编码行光标、剪贴板卡片、编辑和语音面板、单手按钮
+ohos	缺口	P19	主题换的图标不画：iPhone 的工具栏和面板，鸿蒙的编辑面板
+ohos	缺口	P20	纠过的音节在编码行里不变淡，看不出哪里被纠了
+ohos	缺口	P22	「学到的词现在没在保存」：⋯ 最上面和用户词库页没有这一行
+ohos	缺口	P32	「编辑菜单」放在滑动列、宠物、两指手势里点了没反应
+ohos	缺口	P33	第一次用注音不说「注音一般配繁体字」
+ohos	缺口	P34	横屏不铺到刘海、挖孔下面
+ohos	缺口	P35	读屏时挪不了宠物
+ohos	缺口	P36	系统那一排的按钮不跟主题颜色
+ohos	缺口	P37	终端和普通框一样：标点不默认半角、照样学词、粘贴多行不拦
+ohos	缺口	P38	发热时增强语音不换省力的做法
+ohos	缺口	P39	数字、电话、验证码框里切到英文没有单词提示
+ohos	缺口	P40	语音没上屏的后半句，切的位置可能差一两个字；又打了字时把拿不准的那段丢掉
+ohos	缺口	P41	自定义短语、常用词、语音写法、英文词库不能多选删；删了、导入了不能撤销
+ohos	缺口	P42	导入短语、语音写法只认 UTF-8，GBK 是乱码；选了照片也不说不是文本
+ohos	缺口	P43	清空学到的确认框少写四样
+ohos	缺口	P44	快速输入页缺关键词的解释
+ohos	缺口	P48	增强语音包不挑手机：内存不到 5 GiB 或处理器缺指令的，588 MB 导完才发现用不了
+ohos	缺口	P49	「语音包」一行不写是边说边出字，还是说完一段才出
+ohos	缺口	P50	输入法列表不能拖，删了不能撤销
+ohos	缺口	P51	文字包：旧包直接拒收不问；空间不够不说要多少；导入后不核对；不能一次选两个包
+ohos	缺口	P52	「关于」缺数据版本、构建号、本机处理器；数据超过半年不提醒
+ohos	缺口	P53	没有开发者页、日志、输入框检查器、引擎出错次数
+ohos	缺口	P58	备份恢复到安卓后，26 键、九键改过的键抄到乱序17、笔画上
+ohos	缺口	P66	系统字体画不出的新表情、符号显示成方框
+ohos	缺口	P67	长按延迟只管键；候选、滑动列、剪贴板、工具栏固定 500 毫秒，表情 300 毫秒
+ohos	缺口	P68	实体键盘的候选小窗只有字：没有编码提示、注音、长按菜单
+ohos	缺口	P69	工具栏没有「按键设置」按钮
+ohos	缺口	P70	剪贴板搜索的 ⌫ 不连删，没有清除、恢复
+ohos	缺口	P71	切词拖到边上不滚
+ohos	缺口	P72	编辑面板没有剪贴板按钮
+ohos	缺口	P73	在 ⌄ 上往下滑不收键盘
+ohos	缺口	P74	「手写」按钮在写不了的地方也亮着：数字、符号、表情、快速输入、Unicode、读屏时（安卓也有，一起改）
+ohos	缺口	P75	长按候选不能删自定义短语、常用词
+ohos	缺口	P76	光标挪回去改错的词，不当作改选来学
+ohos	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 键，打不出英文关键词
+ohos	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
+ohos	缺口	P79	导入的布局里横着的滑动列画成竖的
+ohos	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
+ohos	缺口	P81	语音打错改过来后，不问要不要记住
+ohos	缺口	P82	设置不能搜索
+ohos	缺口	P87	键盘重启后忘掉：符号锁、剪贴板停在哪页、表情还是颜文字、实体键盘小图标的位置；筛选种类不进备份
+ohos	缺口	P88	在幽默自己的框里点的表情也记进「最近」
+ohos	缺口	P89	动图背景画成静止的（先量内存）
+ohos	缺口	P90	没有动态取色（先在真机试 wallpaper.getColors，给不出就写成做不到）
+ohos	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
+ohos	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
+ohos	缺口	P110	没有引导页：不问用哪种输入法和键盘，不提从备份恢复；更新后和「关于」里没有版本介绍
+
+ohos	设置	address.counts	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
+ohos	设置	address.remembered	经由 lib/engine-rs/ffi-ohos/src/addresses_door.rs addresses::data(
+ohos	设置	app_language	只带着
+ohos	设置	clipboard_mask_sensitive	只带着
+ohos	设置	button_vibration_press_milliseconds	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_long_press_milliseconds	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_press_amplitude	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	button_vibration_long_press_amplitude	经由 harmony/entry/src/main/ets/common/FxSettings.ets BUZZ_KEYS.map((k: string, i: number) => {
+ohos	设置	keyboard_style_portrait	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
+ohos	设置	keyboard_style_landscape	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(styleKey(landscape))
+ohos	设置	toolbar_buttons	经由 harmony/entry/src/main/ets/common/Settings.ets text(chosen(app, ime), TOOLBAR_BUTTONS)
+ohos	设置	clipboard_page	缺 P87
+ohos	设置	symbol_panel_locked	缺 P87
+ohos	设置	last_picker_type	缺 P87
+ohos	设置	keyboard_button_x	缺 P87
+ohos	设置	keyboard_button_y	缺 P87
+ohos	设置	enter_sends	缺 P6
+ohos	设置	floating_portrait_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
+ohos	设置	floating_landscape_x	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[1])
+ohos	设置	floating_portrait_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])
+ohos	设置	floating_landscape_y	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[2])
+ohos	设置	floating_portrait_width_dp	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[0])
+ohos	设置	floating_landscape_width_dp	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets kept.number(keys[0])
+ohos	设置	keyboard_style_portrait_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
+ohos	设置	keyboard_style_landscape_under	经由 harmony/entry/src/main/ets/ime/KeyboardStyle.ets s.text(underKey(landscape))
+ohos	设置	guide_pending	缺 P110
+ohos	设置	guide_step	缺 P110
+ohos	设置	intro_never	缺 P110
+ohos	设置	intro_seen	缺 P110
+ohos	设置	landscape_under_cutout	缺 P34
+ohos	设置	learning.voice_ask_remember	缺 P81
+ohos	设置	learning.voice_ask_shown	缺 P81
+ohos	设置	learning.voice_ask_taken	缺 P81
+ohos	设置	learning.voice_ask_hint_shown	缺 P81
+ohos	设置	show_lang_switch_key	缺 P10
+ohos	设置	space_long_press_behavior	部分 Enumerate,ToggleActivate,ShowPicker P9
+ohos	设置	theme_layouts_unseen	缺 P105
+ohos	设置	zhuyin_traditional_told	缺 P33
+ohos	命令	undo	做不到 系统不让输入法叫应用撤销
+ohos	命令	redo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	undo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	redo	做不到 系统不让输入法叫应用撤销
+ohos	按钮	key_settings	缺 P69
+ohos	按钮	number_row	做不到 只在密码框里有，密码框由系统换成它自己的键盘
+
+ios	缺口	P1	打着拼音回桌面、切应用再回来，拼音没了
+ios	缺口	P2	打着字在 26 键和九键之间换，字母直接进输入框
+ios	缺口	P3	打着拼音滑「收起键盘」「选择键盘」，拼音没了；安卓先上屏首选
+ios	缺口	P4	锁住的数字键盘经过控制中心可能解开（没见过真的发生）
+ios	缺口	P9	长按空格：鸿蒙只有说话、不说话，iPhone 什么也没有；安卓有五种。空格上没有麦克风角标（鸿蒙）
+ios	缺口	P10	🌐 关不掉（iPhone 上系统要求有切换键的机型仍留着）
+ios	缺口	P11	词的列表：最近学到的在前、只看很久没用的、最近用的日子、多选、全选、删后撤销
+ios	缺口	P12	词的列表：改词、放行屏蔽的字、说明为什么打不出、码表的词写编码
+ios	缺口	P13	从「文件」、聊天里点布局、词库，选不到幽默；主题、双拼方案、资源包、备份能
+ios	缺口	P14	改大小、边距、边框时看不到键盘的样子
+ios	缺口	P15	「外观」里没有竖屏、横屏键盘样式两行（键盘的 ⋯ 里能改）
+ios	缺口	P16	底部边距没有「自己调」
+ios	缺口	P18	主题写给候选栏、编码行、面板的样子不画：iPhone 只换颜色；鸿蒙少亮着的工具栏按钮（墨灰、清心、素雅里几乎看不见）、编码行光标、剪贴板卡片、编辑和语音面板、单手按钮
+ios	缺口	P19	主题换的图标不画：iPhone 的工具栏和面板，鸿蒙的编辑面板
+ios	缺口	P20	纠过的音节在编码行里不变淡，看不出哪里被纠了
+ios	缺口	P21	首选的字总用强调色；安卓只在开了底色或主题写了才用
+ios	缺口	P22	「学到的词现在没在保存」：⋯ 最上面和用户词库页没有这一行
+ios	缺口	P23	14 键、18 键、双拼九键上不能画笔画、声调
+ios	缺口	P24	乱序17 不按落点纠偏
+ios	缺口	P25	长按 ⇧ 不锁大写
+ios	缺口	P26	长按滑动列里的一项没有菜单
+ios	缺口	P27	滑动列一重画就回到最上面；两指同按会各打一项
+ios	缺口	P28	导入的布局：commit:, 在中文里打成「，」；数字键盘 pad=full 的键不出现
+ios	缺口	P29	没选中时复制、剪切什么也不做；剪切后不提示。长文只拿得到光标附近，要说清
+ios	缺口	P30	光标在开头时 ⌫ 上滑什么也不删；提示的按钮写「恢复」，安卓写「撤销」
+ios	缺口	P31	按住空格上下挪、⌫ 上下挪不换行；编辑面板没有 ↑ ↓（自动折行处对不准，写进文档）
+ios	缺口	P45	没有英文词库页
+ios	缺口	P46	导入词库没有进度、不能取消；撤掉的一批、删掉的词不能撤销
+ios	缺口	P47	短语不能多选删；固定的词不写是哪个码表的
+ios	缺口	P54	「按键字符和快捷键」没有乱序17、笔画、自己的布局的卡片
+ios	缺口	P55	导入皮肤时不带键位
+ios	缺口	P56	「使用变量」没有列表、「现在打出」和写错的提醒
+ios	缺口	P57	上滑的字太长画不下，不说明
+ios	缺口	P58	备份恢复到安卓后，26 键、九键改过的键抄到乱序17、笔画上
+ios	缺口	P59	太长的候选不截短，占满候选栏
+ios	缺口	P60	长拼音只截掉开头，不跟光标滚，也拖不动
+ios	缺口	P61	展开候选后没有编码提示
+ios	缺口	P62	开着「空格上屏联想词」时不标出空格会上哪个
+ios	缺口	P63	英文候选不是固定三个词平分
+ios	缺口	P64	只说一句的提示停 3 秒，安卓 1 秒
+ios	缺口	P65	在 ⌄ 上往下滑不收键盘
+ios	缺口	P66	系统字体画不出的新表情、符号显示成方框
+ios	缺口	P75	长按候选不能删自定义短语、常用词
+ios	缺口	P76	光标挪回去改错的词，不当作改选来学
+ios	缺口	P77	注音、笔画、乱序17 上打开快速输入，不换成 26 键，打不出英文关键词
+ios	缺口	P78	导入的布局里点按 ime-picker、quickphrase、unicode、newline、shortcut:、code: 没反应
+ios	缺口	P79	导入的布局里横着的滑动列画成竖的
+ios	缺口	P80	五笔「全部字根」遇到「紧凑」时字根挤在矮键上；安卓改画键名
+ios	缺口	P82	设置不能搜索
+ios	缺口	P83	点候选、工具栏、⋯、符号、表情、剪贴板没有声音也不振
+ios	缺口	P84	刚复制的内容不在栏上提示（要完全访问；点了才读内容）
+ios	缺口	P85	从密码管理器复制的整条不收；安卓收下，画成圆点
+ios	缺口	P86	链接里的跟踪参数不去掉（等用户定）
+ios	缺口	P91	气泡、长按框、菜单没有出现和消失的动画
+ios	缺口	P92	单手换边直接跳过去
+ios	缺口	P93	长按符号没有变体
+ios	缺口	P94	宠物的几处：开面板时不藏、300 毫秒内误点、拿起时不振等
+ios	缺口	P95	主题页：没有「信息」，导出、删除藏在长按里，导入前看不到样子，布局不问就加，读屏只念名字
+ios	缺口	P96	自己的九键布局没有「九键」一栏；「全拼、九键」的标题让双拼用户错过模糊音、辅助码
+ios	缺口	P97	没有「每页候选数」
+ios	缺口	P98	「关于」没有数据版本和提交号；数据超过半年不提醒
+ios	缺口	P99	没有开发者页和日志
+ios	缺口	P100	App 不能横屏；导入布局前看不到样子
+ios	缺口	P101	剪贴板里没有「存为快速输入」「＋添加」，不能删自己的条目（改字仍去 App）
+ios	缺口	P102	快速输入往下的条目没有注释
+ios	缺口	P103	编辑面板没有剪贴板键
+ios	缺口	P104	符号面板的锁、上次停的表情页记不住
+ios	缺口	P105	主题包自带的布局不用（注音、笔画、乱序17、表情、展开候选、宽屏）；导入时没有「布局多了几个」的提示
+ios	缺口	P106	按键边框「平铺」时，有些主题的键色和安卓不同
+ios	缺口	P107	主题的菜单、单手侧边按钮不照主题画；键上设了长词时气泡比键盘还宽
+ios	缺口	P108	显示明文的密码框：没有数字行；快速输入、Unicode 用不了
+ios	缺口	P109	剪贴板长按没有「分享」（先在真机试键盘里弹不弹得出）
+ios	缺口	P110	没有引导页：不问用哪种输入法和键盘，不提从备份恢复；更新后和「关于」里没有版本介绍
+ios	缺口	P111	横屏不分两半，九键旁没有数字侧区；横屏铺到刘海下要真机看
+
+ios	设置	address.counts	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
+ios	设置	address.remembered	经由 lib/engine-rs/ffi-ios/src/addresses_door.rs addresses::data(
+ios	设置	app_language	只带着
+ios	设置	always_show_floating_handle	只带着
+ios	设置	floating_handle	只带着
+ios	设置	floating_keyboard_x	只带着
+ios	设置	floating_keyboard_y	只带着
+ios	设置	floating_portrait_x	只带着
+ios	设置	floating_portrait_y	只带着
+ios	设置	floating_landscape_x	只带着
+ios	设置	floating_landscape_y	只带着
+ios	设置	floating_portrait_width_dp	只带着
+ios	设置	floating_landscape_width_dp	只带着
+ios	设置	candidates_window_font_size	只带着
+ios	设置	candidates_window_orientation	只带着
+ios	设置	show_candidates_window	只带着
+ios	设置	hardware_switch_shortcuts	只带着
+ios	设置	keyboard_button_x	只带着
+ios	设置	keyboard_button_y	只带着
+ios	设置	clipboard_clear_urls	缺 P86
+ios	设置	clipboard_mask_sensitive	缺 P85
+ios	设置	clipboard_suggestion	缺 P84
+ios	设置	code_row_style	部分 InField 做不到 网页清空输入框后会丢字（模拟器上实测）
+ios	设置	pinyin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	shuangpin_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	english_keyboard	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	pinyin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	shuangpin_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	english_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	table_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	number_keyboard_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	symbols_panel_layout	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	keyboard_layouts_offered	经由 ios/Keyboard/UserLayouts.swift chosen?.choose(stored: SettingValues.stored())
+ios	设置	enter_sends	做不到 键盘扩展没有「执行回车键动作」的接口
+ios	设置	guide_pending	缺 P110
+ios	设置	guide_step	缺 P110
+ios	设置	intro_never	缺 P110
+ios	设置	intro_seen	缺 P110
+ios	设置	handwriting_open	做不到 iPhone 不做手写（用户定）
+ios	设置	handwriting_pause	做不到 iPhone 不做手写（用户定）
+ios	设置	landscape_under_cutout	缺 P111
+ios	设置	split_dock	缺 P111
+ios	设置	wide_side	缺 P111
+ios	设置	last_picker_type	缺 P104
+ios	设置	symbol_panel_locked	缺 P104
+ios	设置	learning.voice_ask_remember	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_end_mark	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_marks_as_spaces	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_pause_playback	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_sensitivity	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	voice_unit_symbols	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	设置	show_lang_switch_key	缺 P10
+ios	设置	space_long_press_behavior	缺 P9
+ios	设置	keyboard_height_percent_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_height_percent"
+ios	设置	keyboard_side_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_side_padding"
+ios	设置	keyboard_bottom_padding_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_padding"
+ios	设置	keyboard_bottom_over_landscape	经由 ios/Keyboard/SizeStyle.swift pair("keyboard_bottom_over"
+ios	设置	keyboard_style_portrait	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey) ?? ""
+ios	设置	keyboard_style_portrait_under	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey + "_under") ?? ""
+ios	设置	keyboard_style_landscape	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey) ?? ""
+ios	设置	keyboard_style_landscape_under	经由 ios/Keyboard/OneHanded.swift store?.string(forKey: styleKey + "_under") ?? ""
+ios	设置	swipe_up_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_down_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_left_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	swipe_right_position	经由 ios/Keyboard/KeySettings.swift "swipe_\(way)_position"
+ios	设置	theme_layouts_unseen	缺 P105
+ios	命令	select_all	做不到 键盘扩展不能选文字
+ios	命令	select_to_start	做不到 键盘扩展不能选文字
+ios	命令	select_to_end	做不到 键盘扩展不能选文字
+ios	命令	swipe_select	做不到 键盘扩展不能选文字
+ios	命令	undo	做不到 键盘扩展不能叫应用撤销
+ios	命令	redo	做不到 键盘扩展不能叫应用撤销
+ios	命令	voice	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	命令	handwriting	做不到 iPhone 不做手写（用户定）
+ios	命令	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
+ios	按钮	undo	做不到 键盘扩展不能叫应用撤销
+ios	按钮	redo	做不到 键盘扩展不能叫应用撤销
+ios	按钮	voice	做不到 键盘扩展用不了麦克风，没有语音输入
+ios	按钮	handwriting	做不到 iPhone 不做手写（用户定）
+ios	按钮	floating	做不到 键盘扩展画不到自己的框外面，没有悬浮键盘
+ios	按钮	theme	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
+ios	按钮	input_method_settings	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
+ios	按钮	key_settings	做不到 App Store 审核指南 4.4.1：键盘不能打开别的应用
+ios	按钮	number_row	缺 P108

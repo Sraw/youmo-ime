@@ -5967,6 +5967,8 @@ DOOR_CRATES = {"ffi": ("android",), "ffi-ohos": ("harmony",), "voice-ohos": ("ha
 REPLAY_ROOT = os.path.join(REPO, "lib/ime-eval/src/uatTest")
 PLATFORM_NAMES = {"android": "安卓", "harmony": "鸿蒙", "ios": "iPhone"}
 ABSENT_FILE = os.path.join(UAT, "platforms.tsv")
+# each platform's cases it has the feature for and nothing asserts: only ever fewer, so a new case is tested on all three
+UNSHOWN = {"android": 221, "harmony": 1034, "ios": 659}
 
 
 def crate_problems(root):
@@ -6068,6 +6070,20 @@ def parity(cases, priority, marked, absent, side):
     return out, problems
 
 
+def unshown_problems(par, most):
+    """where more of a platform's own cases go unasserted than [most] ({platform: number}) or, the number out of date, fewer"""
+    out = []
+    for p in PLATFORMS:
+        n = len(par[p]["own"] - par[p]["shown"])
+        if n > most[p]:
+            out.append(f"{p}: {n} cases have the feature and no test or script of its own that asserts them, {most[p]} at most "
+                       f"(UNSHOWN in uat.py). Give each new case a test with its @Uat there, a script with platforms=, or a line "
+                       f"in uat/platforms.tsv saying why {p} has no such feature; `uat.py counts --gaps {p}` lists them")
+        elif n < most[p]:
+            out.append(f"{p}: {n} cases go unasserted now, fewer than the {most[p]} of UNSHOWN in uat.py: write {n} there")
+    return out
+
+
 def parity_lines(par, priority):
     """the README's lines of the platforms' counts, P0 apart"""
     def n(ids):
@@ -6143,7 +6159,7 @@ def cmd_counts(a):
     problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
     par, _, more = platforms_now()
-    problems += more
+    problems += more + unshown_problems(par, UNSHOWN)
     if a.gaps:
         for cid in sorted(par[a.gaps]["own"] - par[a.gaps]["shown"], key=lambda i: (priority.get(i, ""), by_id(i))):
             print(priority.get(cid), cid, CASES[cid].title + ("（只测了接口）" if cid in par[a.gaps]["door"] else ""))

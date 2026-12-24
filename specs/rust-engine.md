@@ -377,6 +377,11 @@ per line.
   (engine-binding's `RustSettingsSearch`), decides the device's level with it (`RustDeviceProfiles`) and what opening the
   app shows (`RustGuide`, `RustGuideOpening`; the 导入文字包 page's lines through `youmo-pack`'s `guide_page`). The guide's
   door takes values only (who a page is for comes in as the features available), so Robolectric runs it too.
+- `platforms` (`youmo-platforms`): no code, `platforms.tsv` and the test of it: every setting marked for HarmonyOS or
+  iPhone is read, with each value of a choice, in that platform's own code (its app and its ffi crate: shared Rust is no
+  proof that it asks); every command, bar button and keyboard of an input method, the user's layouts too, is there; else
+  a line says why, and a line no longer true fails. It sees names, not behaviour: what is read and does something else
+  than Android's is for the UAT cases.
 - `board` (`youmo-board`): no dependencies. The keyboard half's editing, ported from ime-core's `input/` (xplat X4b),
   text in UTF-16 code units: `text` (code points over code units), `cursor` (`CursorRange`, `CursorTracker`), the
   `Editor` trait (`InputEditor`) and `fake::FakeEditor`, a port of ime-core's testFixtures one; `field`

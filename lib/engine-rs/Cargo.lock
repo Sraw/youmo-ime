@@ -1445,6 +1445,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "youmo-platforms"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "youmo-board",
+ "youmo-engine",
+ "youmo-engine-ios",
+ "youmo-engine-ohos",
+ "youmo-host",
+ "youmo-scene",
+ "youmo-settings",
+]
+
+[[package]]
 name = "youmo-replay"
 version = "0.1.0"
 dependencies = [

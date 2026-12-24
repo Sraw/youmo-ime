@@ -110,12 +110,12 @@
 | `shortcut:名字` | 快捷操作：`select_all`、`copy`、`cut`、`paste`、`undo`、`redo`、`clear`（清空）、`restore`（恢复清空的）、`field_start`、`field_end`（到最前、最后）、`select_to_start`、`select_to_end`（选到最前、最后）、`swipe_select`、`edit_menu`、`clipboard`、`quick_input`（快速输入）、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏）、`panel`（打开 ⋯ 面板）、`filter_kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone_1`、`tone_2`、`tone_3`、`tone_4`（从 `symbols` 到这里都是 0.8.0 起认）、`trad_simp`（简繁）、`choose_keyboard`、`choose_input_method`、`hide_keyboard`、`switch_input_method`、`stroke_h`、`stroke_s`、`stroke_p`、`stroke_n`、`stroke_z`（笔画筛选的横竖撇点折）。（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
-| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |
+| `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup` | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字（`ime-picker`、`quickphrase`、`unicode` 在鸿蒙版和 iPhone 版上还没有反应） |
 | `space-long-press`、`begin-selection-swipe`、`move-selection`、`delete-selection` | 长按空格、⌫ 左滑选字时 App 自己用的，读得进，布局里不用写 |
 | `picker:Emoji`、`picker:Emoticon`、`picker:Symbol` | 打开表情、颜文字、符号面板 |
 | `emoji-search:on`、`emoji-search:off` | 表情面板的搜索打开、关上；自己的布局用不上 |
 | `action:名字` | App 自带键盘的键用的：`zhuyin`、`zhuyin-slot`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`tone-5`（见上面「注音布局」）；笔画键盘的 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`、`stroke-any`、`stroke-split`、`stroke-clear`、`stroke-zero`；展开候选的 `page-up`、`page-down`、`filter-singles`、`filter-kind`、`filter-clear`。除了注音布局，自己的布局用不上 |
-| `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格） |
+| `newline` | 换行：能写多行的框里打一个换行，聊天框里回车是「发送」时也不发送；只能写一行的框里和回车一样（App 的回车长按菜单第一格；0.7.3 起认，以前的 App 不显示这一格）；鸿蒙版和 iPhone 版还没有 |
 
 ### 按键名
 

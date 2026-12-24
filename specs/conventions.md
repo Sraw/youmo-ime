@@ -29,6 +29,14 @@
 
 - **Where:** decisions in `lib/engine-rs` with values passed in, so that the three platforms decide alike; `lib/ime-core`
   has the values and what only Android decides; each platform's app reads state and applies results (see [architecture.md](architecture.md#where-logic-goes)).
+- **All three platforms at once.** A new setting, command, button or keyboard is made on Android, HarmonyOS and iPhone in the
+  same change. What one cannot have, or has not yet, is a line of `lib/engine-rs/platforms/platforms.tsv` with the reason
+  or the gap's number; `cargo test -p youmo-platforms` fails without it, and again once the line is out of date. What the
+  app's pages alone read counts as unread: the keyboard has to. A page
+  offers only what the keyboard asks the same shared rule about (`im_keyboards::choices`, `usable`; `layout_page::Here`),
+  never a list of its own, and a harness test picks each choice and looks at what is drawn (`drawnOf` in HarmonyOS's
+  `harness/Offered.ets`, `drawn(_:pick:)` in iOS's `HarnessCase`). A new UAT case has a test on all three, or a line in
+  `uat/platforms.tsv`: `uat.py counts` fails when more go unasserted than `UNSHOWN`.
 - **Rust** as `cargo fmt` and clippy have it; **Kotlin**, matching the surrounding code: idiomatic, small functions, `val` over `var`, sealed
   classes for states and actions, data classes for values. No new DI framework, no `AppPrefs` in
   ime-core, no `runBlocking` on the main thread.

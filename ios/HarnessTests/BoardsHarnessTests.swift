@@ -91,6 +91,25 @@ final class BoardsHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
+    // contract: a keyboard the picker offers and the keys do not draw is a choice that changes nothing
+    func testEveryKeyboardOfferedForPinyinIsDrawn() throws {
+        try launch()
+        let open = { [self] in
+            more()
+            app.buttons["more-keyboard"].tap()
+            XCTAssertTrue(app.buttons["keyboard-cancel"].waitForExistence(timeout: 5), app.debugDescription)
+        }
+        open()
+        let notChoices = ["keyboard-picker", "keyboard-cancel"]
+        let offered = h.elements().map(\.id).filter { $0.hasPrefix("keyboard-") && !notChoices.contains($0) }.map { String($0.dropFirst(9)) }
+        app.buttons["keyboard-cancel"].tap()
+        let seen = drawn(offered) { value in
+            open()
+            app.buttons["keyboard-\(value)"].tap()
+        }
+        XCTAssertEqual(seen, ["Full Text", "Keys18 Pinyin18", "Keys14 Pinyin14", "NineKeys Nine", "ZhuyinNine ZhuyinNine", "ZhuyinFull ZhuyinFull"])
+    }
+
     /// 简繁, 全角 and 中英文标点 on ⋯, each named as it is; 繁体 types 中國, and is kept off again.
     // @From("testToggles")
     // @Uat("TB-15", "TB-16", "TB-129")

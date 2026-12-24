@@ -1,0 +1,22 @@
+[package]
+name = "youmo-platforms"
+description = "What each platform lacks of Android's settings, commands, buttons and keyboards (platforms.tsv), and the test that nothing else is missing"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.98"
+license.workspace = true
+publish.workspace = true
+
+# only a test: it links both platforms' bindings, which no crate of an app may
+[dev-dependencies]
+tempfile = "3"
+youmo-board = { path = "../board" }
+youmo-engine = { path = "../core" }
+youmo-engine-ios = { path = "../ffi-ios" }
+youmo-engine-ohos = { path = "../ffi-ohos" }
+youmo-host = { path = "../host" }
+youmo-scene = { path = "../scene" }
+youmo-settings = { path = "../settings" }
+
+[lints]
+workspace = true

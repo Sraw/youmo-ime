@@ -59,6 +59,12 @@ mod replay_door;
 #[cfg(feature = "replay")]
 mod replay_doors;
 
+// for youmo-platforms' test, which holds the list and the keyboards of each platform to platforms.tsv
+pub use boards_door::board_choices;
+pub use layouts_door::{ChosenLayouts, LayoutPage};
+pub use settings_door::SettingValue;
+pub use touch_door::DONE;
+
 /// What one key or pick does to the field and the bar: delete [delete_before] code points before the cursor, insert
 /// [commit] and move the cursor back by [cursor_back], show [aux], [preedit] and [candidates], each with its one of
 /// [hints] if any; [handed_back]: then do the key's own work in the field (Enter, or a Backspace the engine left).
