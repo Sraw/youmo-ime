@@ -811,12 +811,14 @@ per line.
   speaks to it through `wire`'s `Link` over `inside`, so a key waits 150 ms at most; its answer (`MacShown`) is only what
   goes into the program's text and whether there is a window. A key the program gets ends what is composed first; an
   engine that answers no more leaves the letters without their spaces, and the rest of that word is the program's. The
-  window is `board`'s, measured by the shell (`MacMeasure`). At the first letter of a word the text before the cursor is
+  window is `board`'s, measured by the shell (`MacMeasure`). A click begins another word, and is told as a key of no name,
+  as is a letter the engine does not get, so that a Shift held with it is no tap. `border`: no panic reaches Swift, where
+  its message, which may quote what is typed, would go into the crash report; the letters go in as for an engine lost. At the first letter of a word the text before the cursor is
   asked for and told (`Request::Before`, 64 UTF-16 units), in no password field, terminal or unknown program. `faults`,
   behind a feature, is what the self-test breaks. The rest is values in and values out. `keys`: an event as fcitx's keysym and states, with
   Windows' virtual key beside it, by which every computer keeps its shortcuts: a letter or mark by what the layout has on
   the key, a digit by the key's place; a Shift is down or up by its own device bit. `field`: a password by the program and
-  by who has secure input on. `fields`: which field is typed in, by its program and name, as macOS may drop and remake a
+  by who has secure input on, another program's only where that is one of its own, behind and by another name. `fields`: which field is typed in, by its program and name, as macOS may drop and remake a
   controller, or end and begin a session, at every key; a field let go is left after 150 ms or once another is typed in.
   `place`: the caret's line from points to px of its screen and the window's corner back, a caret on no screen not believed.
 - `board`'s `letter_board`: what the keys of the 14 and 18 keys, the nine keys (pinyin, 双拼, English) and the two zhuyin

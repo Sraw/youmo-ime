@@ -7,6 +7,9 @@ protocol Engine: AnyObject {
     func reads(key: MacKey) -> Bool
     func key(key: MacKey, before: String?) -> MacShown
     func finish() -> String
+    func clicked() -> MacShown
+    /// What to say where it does not answer.
+    func silence() -> MacSilence?
     func window(line: Spot, width: Double, height: Double, scale: Double, over: Bool, measure: MacMeasure) -> MacWindow?
     func menu() -> [MacMenuLine]
     func menuPick(id: String) -> MacShown

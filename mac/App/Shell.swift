@@ -10,7 +10,8 @@ final class Shell {
     let window: CandidateWindow
 
     private struct Typing {
-        let client: Client
+        // the last one given for it: macOS may make another at any key, and the older ones reach nothing
+        var client: Client
         var kind: MacField
         // the text underlined in the program
         var marked = ""
@@ -19,9 +20,9 @@ final class Shell {
         var over = false
     }
     private var typing: Typing?
-    // no engine serves any more, and whether the user was told of it beside what is typed
+    // no engine serves any more, and what the user was told of that beside what is typed
     private(set) var failed: String?
-    private var told = false
+    private var told: String?
     // it stays while the user types on
     private var telling = false
     private var lines: [MacMenuLine] = []
@@ -43,14 +44,16 @@ final class Shell {
         look(again: client)
         if typing?.kind.secret == true { return false }
         let shown = engine.key(key: key, before: engine.reads(key: key) ? around.before(client) : nil)
-        show(shown, client)
-        if !shown.taken, !key.up { tell(client) }
+        // a modifier let go may say a word; another key does nothing then, and a window is not laid out twice for each
+        if !key.up || press.modifier || changes(shown) { show(shown, client) }
+        if shown.taken { told = nil } else if !key.up { tell(client) }
         // a modifier is the program's too, whatever its tap did
         return shown.taken && !press.modifier
     }
 
     func entered(_ client: Client) {
         act(fields.entered(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? ""), client)
+        typing?.client = client
     }
 
     /// The window stays until the field is known to be left: a session may end and begin again at every key.
@@ -63,15 +66,23 @@ final class Shell {
         }
     }
 
-    /// The system or the program ends the composition: it goes in as the letters typed.
+    /// The system or the program ends the composition: it goes in as the letters typed. Of a field left it comes late.
     func finish(_ client: Client) {
+        if isCurrent(client) { close(client) }
+    }
+
+    private func isCurrent(_ client: Client) -> Bool {
+        fields.isCurrent(program: client.bundleIdentifier() ?? "", name: client.uniqueClientIdentifierString() ?? "")
+    }
+
+    private func close(_ client: Client) {
         guard typing?.marked.isEmpty == false || window.shown else { return }
         putIn(client)
     }
 
     /// The process ends, on whatever thread: what is composed goes in first, unless the program is busy.
     func end() {
-        let last = { if let client = self.typing?.client { self.finish(client) } }
+        let last = { if let client = self.typing?.client { self.close(client) } }
         if Thread.isMainThread { return last() }
         let done = DispatchSemaphore(value: 0)
         DispatchQueue.main.async {
@@ -86,16 +97,20 @@ final class Shell {
     func ended(_ text: String) {
         DispatchQueue.main.async {
             self.failed = text
-            self.told = false
+            self.told = nil
         }
     }
 
     /// macOS ends a composition clicked out of only for an input method that hears of no clicks.
     func clicked(at point: NSPoint, _ client: Client) {
-        guard typing?.marked.isEmpty == false else { return }
-        var inside = ObjCBool(false)
-        _ = client.characterIndex(for: point, tracking: IMKLocationToOffsetMappingMode(kIMKNearestBoundaryMode), inMarkedRange: &inside)
-        if !inside.boolValue { finish(client) }
+        if isCurrent(client), typing?.marked.isEmpty == false {
+            var inside = ObjCBool(false)
+            _ = client.characterIndex(for: point, tracking: IMKLocationToOffsetMappingMode(kIMKNearestBoundaryMode), inMarkedRange: &inside)
+            if !inside.boolValue { close(client) }
+        }
+        guard let engine, let here = typing?.client else { return }
+        let shown = engine.clicked()
+        if changes(shown) { show(shown, here) }
     }
 
     private func act(_ acts: [Act], _ client: Client?) {
@@ -135,6 +150,10 @@ final class Shell {
         hide()
     }
 
+    private func changes(_ shown: MacShown) -> Bool {
+        !shown.put.isEmpty || shown.preedit != typing?.marked ?? "" || shown.window != window.shown
+    }
+
     private func show(_ shown: MacShown, _ client: Client) {
         if !shown.put.isEmpty {
             client.insertText(shown.put, replacementRange: Self.anywhere)
@@ -153,12 +172,13 @@ final class Shell {
         if shown.passing { passes(after: 1.5) }
     }
 
-    // the reason there is no engine, once, at the first key that would have been typed with it
+    // why nothing is typed with the engine, once, at the first key that would have been
     private func tell(_ client: Client) {
-        guard let failed, !told else { return }
-        told = true
+        let silence = failed == nil ? engine?.silence() : nil
+        guard let text = failed ?? (silence?.long == true ? silence?.text : nil), text != told else { return }
+        told = text
         place(client) { [measure] line, screen, scale in
-            macNotice(text: failed, line: line, width: screen.width, height: screen.height, scale: scale, measure: measure)
+            macNotice(text: text, line: line, width: screen.width, height: screen.height, scale: scale, measure: measure)
         }
         telling = window.shown
         passes(after: 8)
@@ -183,9 +203,12 @@ final class Shell {
         _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
         let displays = around.displays()
         let caret = Area(line)
-        guard let spot = macSpot(caret: caret, last: typing?.caret, window: around.frontWindow(), displays: displays) else { return hide() }
         // believed: on some screen by itself
-        if macSpot(caret: caret, last: nil, window: nil, displays: displays) != nil { typing?.caret = caret }
+        let sure = macSpot(caret: caret, last: nil, window: nil, displays: displays)
+        if sure != nil { typing?.caret = caret }
+        // every window on the screen is listed to find the front one: only where nothing else says where
+        guard let spot = sure ?? macSpot(caret: caret, last: typing?.caret, window: nil, displays: displays)
+            ?? macSpot(caret: caret, last: nil, window: around.frontWindow(), displays: displays) else { return hide() }
         let display = displays[Int(spot.display)]
         let size = CGSize(width: display.area.width * display.scale, height: display.area.height * display.scale)
         guard let laid = lay(spot, size, display.scale), case let .scene(scene) = try? SceneBytes.read(laid.scene) else { return hide() }
@@ -201,8 +224,9 @@ final class Shell {
 
     func menu(for target: AnyObject, action: Selector) -> NSMenu {
         lines = failed == nil ? engine?.menu() ?? [] : []
-        if let failed {
-            lines = [MacMenuLine(id: "", label: failed, checked: false), MacMenuLine(id: Self.retry, label: "重试", checked: false)]
+        if lines.isEmpty {
+            let why = failed ?? engine?.silence()?.text ?? "引擎出错了，打不了中文。点「重试」"
+            lines = [MacMenuLine(id: "", label: why, checked: false), MacMenuLine(id: Self.retry, label: "重试", checked: false)]
         }
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -254,13 +278,19 @@ class Around {
         return text.flatMap { $0.utf16.count <= range.length ? $0 : nil }
     }
 
-    func kind(_ client: Client) -> MacField { macField(bundle: client.bundleIdentifier(), secure: secure()) }
+    func kind(_ client: Client) -> MacField { macField(bundle: client.bundleIdentifier(), holder: holder()) }
 
-    func secure() -> Secure {
-        guard IsSecureEventInputEnabled() else { return .off }
+    /// Who has secure input on.
+    func holder() -> Holder {
+        guard IsSecureEventInputEnabled() else { return .nobody }
         let session = CGSessionCopyCurrentDictionary() as? [String: Any]
-        guard let holder = session?["kCGSSessionSecureInputPID"] as? Int32 else { return .someone }
-        return holder == NSWorkspace.shared.frontmostApplication?.processIdentifier ? .front : .behind
+        return (session?["kCGSSessionSecureInputPID"] as? Int32).map(Self.program) ?? .unnamed
+    }
+
+    static func program(_ pid: Int32) -> Holder {
+        guard let app = NSRunningApplication(processIdentifier: pid) else { return .unnamed }
+        return .program(bundle: app.bundleIdentifier, regular: app.activationPolicy == .regular,
+                        front: pid == NSWorkspace.shared.frontmostApplication?.processIdentifier)
     }
 
     /// The front program's front window. Its bounds are told without leave to record the screen.

@@ -15,6 +15,13 @@ pub fn now_ms() -> u64 {
     t.tv_sec as u64 * 1_000 + t.tv_nsec as u64 / 1_000_000
 }
 
+/// This thread is one the user waits for: a busy machine's other work comes after it.
+#[cfg(target_os = "macos")]
+pub fn waited_for() {
+    // SAFETY: it is about the calling thread alone.
+    unsafe { libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0) };
+}
+
 /// The time zone's offset now.
 pub fn offset_ms() -> i32 {
     // SAFETY: `t` and `now` are this call's own; none is kept.

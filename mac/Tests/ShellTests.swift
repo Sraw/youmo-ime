@@ -111,12 +111,12 @@ final class ShellTests: XCTestCase {
 
     func testAPasswordsKeysAreNotTheEngines() {
         _ = type("ni")
-        around.held = .front
+        around.held = .program(bundle: field.program, regular: true, front: true)
         let heard = engine.said.filter { $0.hasPrefix("key") }.count
         XCTAssertEqual(type("hao"), [false, false, false])
         XCTAssertEqual(engine.said.filter { $0.hasPrefix("key") }.count, heard)
         XCTAssertEqual(field.text, "ni")
-        around.held = .behind
+        around.held = .program(bundle: "com.apple.Safari", regular: true, front: false)
         XCTAssertEqual(type("n"), [true])
         XCTAssertEqual(engine.said.filter { $0.hasPrefix("focus") }, ["focus 1", "focus 1 secret private", "focus 1 private"])
     }
@@ -133,9 +133,81 @@ final class ShellTests: XCTestCase {
         field.insideMarked = false
         XCTAssertFalse(YoumoController().handle(click, client: field))
         XCTAssertEqual(field.text, "ni")
-        XCTAssertEqual(engine.said.last, "finish")
+        XCTAssertEqual(engine.said.suffix(2), ["finish", "clicked"])
         YoumoController().commitComposition(field)
         XCTAssertEqual(field.text, "ni")
+    }
+
+    func testALateWordOfAFieldLeftEndsNothingInTheNext() {
+        let other = FakeField()
+        other.name = "other"
+        _ = type("ni")
+        _ = type("hao", in: other)
+        XCTAssertEqual(field.text, "ni")
+        YoumoController().commitComposition(field)
+        XCTAssertEqual(field.text, "ni")
+        XCTAssertEqual(other.marked, "hao")
+        YoumoController().commitComposition(other)
+        XCTAssertEqual(other.text, "hao")
+    }
+
+    func testAFieldsLettersGoToTheClientItHasNow() {
+        _ = type("ni")
+        let again = FakeField()
+        YoumoController().activateServer(again)
+        YoumoController().deactivateServer(again)
+        around.pass(1000)
+        XCTAssertEqual(field.text, "")
+        XCTAssertEqual(again.text, "ni")
+    }
+
+    func testAProcessThatIsNoProgramOfItsOwnIsNoneThatIsBehind() {
+        let own = Around.program(getpid())
+        if case let .program(_, regular, _) = own { XCTAssertFalse(regular, "a test's process") }
+        XCTAssertEqual(Around.program(1), .unnamed, "launchd")
+    }
+
+    func testAWindowIsLaidOutOnceAKeyAndTheScreensWindowsAreListedOnlyForACaretUnknown() {
+        _ = type("ni")
+        for code: UInt16 in [45, 34] { press(code, "", type: .keyUp) }
+        XCTAssertEqual(engine.layouts, 2)
+        XCTAssertEqual(around.listed, 0)
+        field.caret = .zero
+        _ = type("h")
+        XCTAssertEqual(around.listed, 0, "it is where it was")
+        let blind = FakeField()
+        blind.name = "blind"
+        blind.caret = .zero
+        _ = type("n", in: blind)
+        XCTAssertEqual(around.listed, 1)
+        XCTAssertTrue(shell.window.shown)
+        // a key let go for an engine that is gone gives the letters back all the same
+        engine.answers = false
+        press(45, "", type: .keyUp, in: blind)
+        XCTAssertEqual(blind.text, "n")
+        XCTAssertFalse(shell.window.shown)
+    }
+
+    func testAnEngineThatDoesNotAnswerIsToldOfOnceAndTheMenuHasWhatStartsItAgain() {
+        engine.answers = false
+        engine.silent = MacSilence(text: "没有反应", long: false)
+        _ = type("n")
+        XCTAssertFalse(shell.window.shown, "a moment")
+        engine.silent?.long = true
+        _ = type("n")
+        XCTAssertTrue(shell.window.shown)
+        around.pass(8000)
+        _ = type("n")
+        XCTAssertFalse(shell.window.shown, "once")
+        XCTAssertEqual(YoumoController().menu()!.items.map(\.title), ["没有反应", "重试"])
+        YoumoController().chosen(YoumoController().menu()!.items[1])
+        XCTAssertTrue(around.ended)
+        (engine.answers, engine.silent) = (true, nil)
+        _ = type("n ")
+        engine.answers = false
+        engine.silent = MacSilence(text: "没有反应", long: true)
+        _ = type("n")
+        XCTAssertTrue(shell.window.shown, "another time")
     }
 
     func testEventsAskedForWithNoSender() {

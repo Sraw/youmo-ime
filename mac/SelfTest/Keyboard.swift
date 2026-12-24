@@ -41,7 +41,7 @@ struct Layout {
 
 /// The user at a keyboard with `layout`, and the program: what the input method does not take is typed there.
 final class Hands {
-    let field: FakeField
+    var field: FakeField
     var layout: Layout
     var clock = ProcessInfo.processInfo.systemUptime
     /// How long each key took the input method, in ms.
@@ -74,7 +74,7 @@ final class Hands {
 
     /// A key with modifiers held, each going down and up by itself. Whether the program got the key.
     @discardableResult
-    func tap(_ code: UInt16, _ flags: NSEvent.ModifierFlags = []) -> Bool {
+    func tap(_ code: UInt16, _ flags: NSEvent.ModifierFlags = [], meanwhile: () -> Void = {}) -> Bool {
         var held = NSEvent.ModifierFlags(), bits: UInt = 0
         func modifier(_ side: (NSEvent.ModifierFlags, UInt16, UInt), down: Bool) {
             clock += 0.02
@@ -84,6 +84,7 @@ final class Hands {
         }
         let sides = Self.sides.filter { flags.contains($0.0) }
         sides.forEach { modifier($0, down: true) }
+        meanwhile()
         let taken = code == Self.none || send(press(code, flags, up: false))
         if !taken, flags.isDisjoint(with: [.command, .control]) { field.typed(layout.typed(code, flags), code) }
         if code != Self.none { _ = send(press(code, flags, up: true)) }

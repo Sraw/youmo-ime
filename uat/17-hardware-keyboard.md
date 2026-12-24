@@ -976,28 +976,28 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`types`。
 
 ### HK-M02 [P0] macOS：密码框里打的是字母，没有候选，不给引擎，也不学
-- **前提**：Safari 网页的密码框；系统要密码的窗口（SecurityAgent）。
+- **前提**：Safari 网页的密码框；系统要密码的窗口（SecurityAgent）；浮在别的程序上面的密码框（1Password 的快速访问），前台还是那个程序。
 - **操作**：打 yishi3 几遍；关掉密码框以后回到普通框打 nihao 空格。
 - **预期**：框里是打的字母，没有候选窗；学习文件一个字节没变；回到普通框照常打中文。先看清当时的输入法是幽默，系统自己换成 ABC 的不算。
-- **自测**：`password`、`asking`。
+- **自测**：`password`、`panel`、`helper`、`asking`；ffi-mac 的 `secure_input_is_anothers_only_where_nothing_ties_it_to_the_field`。
 
 ### HK-M03 [P0] macOS：引擎卡住、出错时一个字母也不丢
 - **前提**：开发版。
 - **操作**：打 ni 时让引擎停 5 秒，接着打 hao 空格，等它回来再打 nihao 空格；打 ni 时让引擎线程出错，接着打 hao 空格，再打 nihao 空格。
-- **预期**：卡住时第一个键最多等 0.15 秒，后面的不等；字母全在框里，引擎回来以后也不再补打；之后照常打中文。引擎开了不到一分钟就出错的，自己再起一次；开了一分钟以上的，整个输入法 1 秒内退出，由系统再开。
-- **自测**：`stall`、`crash`、`crash-early`、`exit`。
+- **预期**：卡住时第一个键最多等 0.15 秒，后面的不等；字母全在框里，引擎回来以后也不再补打；之后照常打中文。卡了 2 秒以上再打字，光标旁说一次引擎没有反应，菜单里是这句话和「重试」。引擎开了不到一分钟就出错的，自己再起一次；开了一分钟以上的，整个输入法 1 秒内退出，由系统再开。
+- **自测**：`stall`、`between`、`break`、`crash`、`crash-early`、`exit`。
 
 ### HK-M04 [P0] macOS：单按 Shift 切中英，光标旁说一下
 - **前提**：备忘录。
-- **操作**：打 nihao 空格；按一下 Shift；打 nihao 空格；再按一下 Shift；打 nihao 空格；按住 Shift 打 a，放开，再打 nihao 空格。
-- **预期**：「你好」；光标旁闪一下「英」，字母直接上屏；闪一下「中」，约 1.5 秒后自己消失，又是「你好」；带字母的 Shift 不切换。
+- **操作**：打 nihao 空格；按一下 Shift；打 nihao 空格；再按一下 Shift；打 nihao 空格；按住 Shift 打 a，放开，再打 nihao 空格；按住 Shift 点一下鼠标，放开，再打 nihao 空格。
+- **预期**：「你好」；光标旁闪一下「英」，字母直接上屏；闪一下「中」，约 1.5 秒后自己消失，又是「你好」；带字母、带点击的 Shift 不切换。
 - **自测**：`shift`。
 
 ### HK-M05 [P1] macOS：打到一半点别处，留下的是字母
 - **前提**：备忘录，两个窗口。
-- **操作**：打 nihao，点编码以外的地方；再打 nihao，点另一个窗口。
-- **预期**：编码以字母 `nihao` 留在原来的框里，没有空格，只有一份；候选窗收起。
-- **自测**：外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
+- **操作**：打 nihao，点同一个框里编码以外的地方，打 hao 空格；再打 nihao，点另一个窗口。
+- **预期**：编码以字母 `nihao` 留在原来的框里，没有空格，只有一份；候选窗收起；点完接着打的是「好」。
+- **自测**：`click`、`fields`；外壳的 `testAClickOutOfTheCompositionPutsItIn`、`testAFieldLeftHasItsLettersAndTheNextBeginsAnew`；ffi-mac 的 `a_composition_the_system_ends_goes_in_without_its_spaces_and_its_word_goes_on_in_the_program`。
 
 ### HK-M06 [P0] macOS：法文、德文、Dvorak 键盘按布局打
 - **前提**：系统里加上这几种键盘。

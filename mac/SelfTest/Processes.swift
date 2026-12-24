@@ -3,12 +3,12 @@ import CryptoKit
 
 /// The machine as far as a test says it: one screen, and who has secure input on.
 final class Machine: Around {
-    var held = Secure.off
+    var held = Holder.nobody
     var quits = 0
 
     override func quit() { quits += 1 }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }
-    override func secure() -> Secure { held }
+    override func holder() -> Holder { held }
     override func frontWindow() -> Area? { Area(x: 100, y: 90, width: 800, height: 600) }
 }
 
@@ -29,6 +29,12 @@ final class Child {
     }
 
     func wait(_ seconds: Double) { RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds)) }
+
+    func click() {
+        let event = NSEvent.mouseEvent(with: .leftMouseDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil,
+                                       eventNumber: 0, clickCount: 1, pressure: 1)
+        check(!YoumoController().handle(event, client: field), "a click is the program's")
+    }
 
     /// Until the engine composes what is typed in [field].
     func up(_ most: Double = 30) {

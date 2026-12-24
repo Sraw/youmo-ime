@@ -1,6 +1,8 @@
 //! macOS's key events as fcitx's keysyms, with Windows' virtual keys beside them, by which the shortcuts are kept on
 //! every computer.
 
+use crate::border::caught;
+
 const SHIFT: i32 = 1;
 const LOCK: i32 = 1 << 1;
 const CTRL: i32 = 1 << 2;
@@ -8,7 +10,7 @@ const ALT: i32 = 1 << 3;
 const SUPER: i32 = 1 << 6;
 
 // X11's VoidSymbol: a key that types nothing but still comes between a Shift and its release
-const OTHER: i32 = 0xff_ffff;
+pub(crate) const OTHER: i32 = 0xff_ffff;
 
 /// An `NSEvent` of a key or a modifier.
 #[derive(Clone, Debug, Default, PartialEq, Eq, uniffi::Record)]
@@ -75,6 +77,10 @@ const MODIFIERS: [Modifier; 8] = [
 /// None: nothing the engine hears of (Caps Lock, 🌐, the keys of a Japanese keyboard that change its input source).
 #[uniffi::export]
 pub fn mac_key(press: Press) -> Option<MacKey> {
+    caught(|| read(&press)).flatten()
+}
+
+fn read(press: &Press) -> Option<MacKey> {
     let held = |flag: u64, bit: i32| if press.flags & flag != 0 { bit } else { 0 };
     let states = held(SHIFT_FLAG, SHIFT)
         | held(CAPS_FLAG, LOCK)

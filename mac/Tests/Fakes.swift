@@ -106,7 +106,17 @@ final class FakeEngine: Engine {
         return composed
     }
 
+    func clicked() -> MacShown {
+        said.append("clicked")
+        return shown(window: !composed.isEmpty)
+    }
+
+    var silent: MacSilence?
+    func silence() -> MacSilence? { silent }
+
+    var layouts = 0
     func window(line: Spot, width: Double, height: Double, scale: Double, over _: Bool, measure _: MacMeasure) -> MacWindow? {
+        layouts += 1
         asked = (line, CGSize(width: width, height: height), scale)
         return laid
     }
@@ -122,7 +132,8 @@ final class FakeEngine: Engine {
 /// One 2x screen, a clock moved by hand.
 final class FakeAround: Around {
     var time: Int64 = 0
-    var held = Secure.off
+    var held = Holder.nobody
+    var listed = 0
     var front: Area? = Area(x: 100, y: 90, width: 800, height: 600)
     private var waiting: [(at: Int64, work: () -> Void)] = []
 
@@ -132,8 +143,11 @@ final class FakeAround: Around {
     override func now() -> Int64 { time }
     override func after(_ seconds: Double, _ work: @escaping () -> Void) { waiting.append((time + Int64(seconds * 1000), work)) }
     override func displays() -> [Display] { [Display(area: Area(x: 0, y: 0, width: 1512, height: 982), scale: 2)] }
-    override func secure() -> Secure { held }
-    override func frontWindow() -> Area? { front }
+    override func holder() -> Holder { held }
+    override func frontWindow() -> Area? {
+        listed += 1
+        return front
+    }
 
     func pass(_ ms: Int64) {
         time += ms

@@ -65,6 +65,22 @@ enum WindowPainter {
 }
 
 /// The painter's own measures, for the engine's layout.
-final class PainterMeasure: MacMeasure {
-    func size(text: String, font _: String, weight: Int32, size: Double) -> MacSize { WindowPainter.size(text, weight: weight, size: size) }
+final class PainterMeasure: MacMeasure, @unchecked Sendable {
+    private struct Key: Hashable {
+        let text: String, weight: Int32, size: Double
+    }
+    // most of a window is on the next one too
+    private var known: [Key: MacSize] = [:]
+    // some thirty windows' worth
+    private static let most = 1000
+
+    /// On the main thread, as the shell alone asks for a layout.
+    func size(text: String, font _: String, weight: Int32, size: Double) -> MacSize {
+        let key = Key(text: text, weight: weight, size: size)
+        if let known = known[key] { return known }
+        if known.count >= Self.most { known.removeAll(keepingCapacity: true) }
+        let one = WindowPainter.size(text, weight: weight, size: size)
+        known[key] = one
+        return one
+    }
 }

@@ -84,6 +84,12 @@ impl Fields {
         acts
     }
 
+    /// Whether it is the one typed in: a word about another comes late.
+    pub fn is_current(&self, program: String, name: String) -> bool {
+        let s = self.state();
+        s.known.iter().any(|(p, n, field)| s.now == Some(*field) && *p == program && *n == name)
+    }
+
     /// `deactivateServer:`: how long until [Fields::passed] is to be asked; none where it is another's, late.
     pub fn let_go(&self, program: String, name: String, now_ms: i64) -> Option<i64> {
         let mut s = self.state();

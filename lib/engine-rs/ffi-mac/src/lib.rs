@@ -2,6 +2,7 @@
 //! into, which field that is, and where the caret is on which screen. The shell keeps no rule of its own; it reads events
 //! and clients, calls these, and does what they say.
 
+mod border;
 pub mod engine;
 mod faults;
 pub mod field;

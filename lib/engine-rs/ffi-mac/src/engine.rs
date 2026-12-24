@@ -1,7 +1,8 @@
 //! The engine in the input method's own process, on a thread of its own, and what the shell does with its answers.
 
+use crate::border::{caught, hush};
 use crate::field::{self, MacField};
-use crate::keys::MacKey;
+use crate::keys::{MacKey, OTHER};
 use crate::place::Spot;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,7 +14,7 @@ use youmo_desk_socket::dial::Dialler;
 use youmo_desk_socket::doors::Numbers;
 use youmo_desk_socket::inside::{self, End};
 use youmo_desk_socket::serve::{self, Sockets};
-use youmo_desk_socket::system::{free, now_ms, offset_ms};
+use youmo_desk_socket::system::{free, now_ms, offset_ms, waited_for};
 use youmo_desk_socket::watch::Own;
 use youmo_desk_ui::{keys, page, reply::fit, spaces::letters};
 use youmo_pack::built;
@@ -87,11 +88,27 @@ pub struct MacMenuLine {
     pub checked: bool,
 }
 
+/// What to say of an engine that does not answer.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct MacSilence {
+    pub text: String,
+    /// It has been so for longer than a moment: the user is to be told beside what is typed.
+    pub long: bool,
+}
+
+// a busy machine's hiccup is over by then
+const LONG_MS: u64 = 2_000;
+
 struct Typing<P: Ports> {
     link: Link<P>,
     context: Option<u32>,
     field: MacField,
     shown: Shown,
+    // what is on show was composed in an engine since lost
+    orphaned: bool,
+    // an engine was there once; and since when none has answered
+    reached: bool,
+    silent: Option<u64>,
     // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
     unheard: bool,
     // as last told; the system's menu bar does not show it
@@ -118,6 +135,9 @@ impl<P: Ports> Typing<P> {
             context: None,
             field: MacField::default(),
             shown: Shown::default(),
+            orphaned: false,
+            reached: false,
+            silent: None,
             unheard: false,
             chinese: None,
         }
@@ -126,6 +146,8 @@ impl<P: Ports> Typing<P> {
     // an engine just reached knows no field
     fn settle(&mut self) {
         if self.link.settle().is_some() {
+            (self.reached, self.silent) = (true, None);
+            self.orphaned = !self.shown.preedit.is_empty();
             self.tell_field();
         }
     }
@@ -144,11 +166,36 @@ impl<P: Ports> Typing<P> {
         }
     }
 
+    // nothing else gives the letters back: the engine there now never had them
+    fn orphan(&mut self) -> String {
+        if !std::mem::take(&mut self.orphaned) {
+            return String::new();
+        }
+        self.unheard = true;
+        self.lost().put
+    }
+
+    fn silence(&mut self) -> Option<MacSilence> {
+        if self.link.is_up() {
+            self.silent = None;
+            return None;
+        }
+        let now = self.link.ports.now_ms();
+        let long = self.reached && now - *self.silent.get_or_insert(now) >= LONG_MS;
+        let text = if self.reached {
+            "引擎没有反应，打不了中文。在输入法菜单里点「重试」"
+        } else {
+            "引擎还没启动好，先等一会儿。一直这样就点「重试」"
+        };
+        Some(MacSilence { text: text.to_owned(), long })
+    }
+
     fn focus(&mut self, context: Option<u32>, field: MacField) {
         if self.context != context || field.secret {
             self.unheard = false;
         }
         self.shown = Shown::default();
+        self.orphaned = false;
         self.context = context;
         self.field = field;
         self.settle();
@@ -169,12 +216,23 @@ impl<P: Ports> Typing<P> {
 
     fn key(&mut self, key: &MacKey, before: Option<&str>) -> MacShown {
         let Some(context) = self.context.filter(|_| !self.field.secret) else { return MacShown::default() };
-        let key = wire(key);
+        crate::faults::at_a_key(&self.shown.preedit);
         self.settle();
+        let left = self.orphan();
+        let done = self.press(context, wire(key), before);
+        MacShown { put: left + &done.put, ..done }
+    }
+
+    fn press(&mut self, context: u32, key: Key, before: Option<&str>) -> MacShown {
         if !key.up && !keys::is_letter(&key) && keys::acts(key.sym) {
             self.unheard = false;
         }
         if self.unheard && keys::is_letter(&key) {
+            if !key.up {
+                // a Shift held with it is no tap
+                let key = Key { sym: OTHER, time_ms: key.time_ms, ..Key::default() };
+                self.link.tell(Request::Seen { context, key });
+            }
             return MacShown::default();
         }
         if let Some(before) = before.filter(|b| b.encode_utf16().count() <= BEFORE_MOST) {
@@ -224,6 +282,7 @@ impl<P: Ports> Typing<P> {
     // The composition goes in as the letters typed, with nobody to tell of it.
     fn lost(&mut self) -> MacShown {
         let shown = std::mem::take(&mut self.shown);
+        self.orphaned = false;
         MacShown { put: letters(&shown.preedit), ..MacShown::default() }
     }
 
@@ -236,7 +295,13 @@ impl<P: Ports> Typing<P> {
         left.put
     }
 
-    // The system, or a click, ends the composition: the rest of the word is the program's too.
+    /// The mouse went down in the field: what is typed next is another word, and a Shift held with it is no tap.
+    fn clicked(&mut self) -> MacShown {
+        self.unheard = false;
+        self.key(&MacKey { sym: OTHER, ..MacKey::default() }, None)
+    }
+
+    // The system ends the composition: the rest of the word is the program's too.
     fn finish(&mut self) -> String {
         if self.shown.preedit.is_empty() && self.shown.candidates.is_empty() {
             return String::new();
@@ -256,10 +321,12 @@ impl<P: Ports> Typing<P> {
 
     fn menu_pick(&mut self, id: String) -> MacShown {
         self.settle();
-        match self.link.call(Request::MenuPick { context: self.context, id }).map(|r| r.answer) {
+        let left = self.orphan();
+        let done = match self.link.call(Request::MenuPick { context: self.context, id }).map(|r| r.answer) {
             Some(Answer::Shown(shown)) => self.apply(shown),
             _ => self.lost(),
-        }
+        };
+        MacShown { put: left + &done.put, ..done }
     }
 }
 
@@ -274,6 +341,7 @@ pub struct MacEngine {
 /// the program's own file cannot be found any more, or there is no room for a thread.
 #[uniffi::export]
 pub fn mac_open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) -> Option<Arc<MacEngine>> {
+    hush();
     let own = Own::new().ok()?;
     let (to, heard) = channel();
     let numbers = Numbers::default();
@@ -284,7 +352,11 @@ pub fn mac_open(data: String, app: String, dark: bool, host: Arc<dyn MacApp>) ->
     let sockets = Sockets { run: data.join("run"), typing: false };
     let setup = Setup { computer: Computer::Mac, data, app: PathBuf::from(app), checker: built::checker() };
     let engine = std::thread::Builder::new().name("engine".to_owned());
-    engine.spawn(move || serve::serve(&machine, setup, &sockets, own, &numbers, &to, &heard)).ok()?;
+    let serves = move || {
+        waited_for();
+        serve::serve(&machine, setup, &sockets, own, &numbers, &to, &heard)
+    };
+    engine.spawn(serves).ok()?;
     let mut typing = Typing::new(Link::new(Dialler::new(client(), APP_VERSION, connect)));
     typing.settle();
     Some(Arc::new(MacEngine { typing: Mutex::new(typing), dark }))
@@ -298,31 +370,42 @@ impl MacEngine {
     }
 
     pub fn focus(&self, field: Option<u32>, kind: MacField) {
-        self.typing().focus(field, kind);
+        caught(|| self.typing().focus(field, kind));
     }
 
     /// Whether the text before the cursor is wanted with `key`.
     pub fn reads(&self, key: MacKey) -> bool {
-        self.typing().reads(&key)
+        caught(|| self.typing().reads(&key)).unwrap_or(false)
     }
 
     /// `before`: at most 64 UTF-16 units, where [MacEngine::reads] and the program tells it.
     pub fn key(&self, key: MacKey, before: Option<String>) -> MacShown {
-        self.typing().key(&key, before.as_deref())
+        caught(|| self.typing().key(&key, before.as_deref()))
+            .unwrap_or_else(|| self.broke(keys::is_letter(&wire(&key))))
+    }
+
+    /// The mouse went down in the field, what was to be ended by it ended before.
+    pub fn clicked(&self) -> MacShown {
+        caught(|| self.typing().clicked()).unwrap_or_else(|| self.broke(false))
     }
 
     /// The composition is over; what goes in, in its place.
     pub fn finish(&self) -> String {
-        self.typing().finish()
+        caught(|| self.typing().finish()).unwrap_or_else(|| self.broke(false).put)
     }
 
     pub fn menu(&self) -> Vec<MacMenuLine> {
         let line = |l: MenuLine| MacMenuLine { id: l.id, label: l.label, checked: l.checked };
-        self.typing().menu().into_iter().map(line).collect()
+        caught(|| self.typing().menu()).unwrap_or_default().into_iter().map(line).collect()
+    }
+
+    /// None: it answers.
+    pub fn silence(&self) -> Option<MacSilence> {
+        caught(|| self.typing().silence()).flatten()
     }
 
     pub fn menu_pick(&self, id: String) -> MacShown {
-        self.typing().menu_pick(id)
+        caught(|| self.typing().menu_pick(id)).unwrap_or_else(|| self.broke(false))
     }
 
     /// The window for what is on show, by the line at `line` of a screen of `width` × `height` px. `over`: the last one
@@ -336,11 +419,14 @@ impl MacEngine {
         over: bool,
         measure: Arc<dyn MacMeasure>,
     ) -> Option<MacWindow> {
-        let (page, look) = {
-            let typing = self.typing();
-            (page::on_show(&typing.shown)).then(|| (page::page(&typing.shown), page::look(&typing.shown)))?
-        };
-        Some(laid(&page, &look, line, (width, height), scale, over, &*measure))
+        caught(|| {
+            let (page, look) = {
+                let typing = self.typing();
+                (page::on_show(&typing.shown)).then(|| (page::page(&typing.shown), page::look(&typing.shown)))?
+            };
+            Some(laid(&page, &look, line, (width, height), scale, over, &*measure))
+        })
+        .flatten()
     }
 }
 
@@ -359,6 +445,17 @@ pub fn mac_notice(
 }
 
 impl MacEngine {
+    // The letters go in as for an engine that is gone, and the one there forgets them; `on`: with the rest of their word.
+    fn broke(&self, on: bool) -> MacShown {
+        let left = caught(|| self.typing().lost()).unwrap_or_default();
+        caught(|| {
+            let mut typing = self.typing();
+            typing.unheard = on;
+            typing.leave()
+        });
+        left
+    }
+
     fn typing(&self) -> MutexGuard<'_, Typing<Dialler<End>>> {
         self.typing.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -579,7 +676,14 @@ mod tests {
             m.said.clear();
         }
         assert_eq!(press(&mut t, 'o' as i32), MacShown::default());
-        assert!(matches!(&desk.0.borrow().said[..], [Request::Hello { .. }, Request::Focus { context: Some(1), .. }]));
+        assert!(matches!(
+            &desk.0.borrow().said[..],
+            [
+                Request::Hello { .. },
+                Request::Focus { context: Some(1), .. },
+                Request::Seen { context: 1, key: Key { sym: OTHER, .. } }
+            ]
+        ));
         assert!(!press(&mut t, 0x20).taken);
         assert_eq!(typed(&mut t, "ni").preedit, "ni", "the next word");
     }
@@ -641,6 +745,84 @@ mod tests {
             assert_eq!(t.shown.tip, tip);
         }
         assert!(!typed(&mut t, "n").passing);
+    }
+
+    // two calls, then a new connection to an engine that has nothing
+    fn menu_hangs(desk: &Desk, t: &mut Typing<Desk>) {
+        desk.0.borrow_mut().there = false;
+        assert!(t.menu().is_empty());
+        desk.0.borrow_mut().there = true;
+    }
+
+    #[test]
+    fn what_was_composed_is_not_lost_with_an_engine_lost_between_two_keys() {
+        let (desk, mut t) = typing();
+        typed(&mut t, "nih");
+        menu_hangs(&desk, &mut t);
+        assert_eq!(press(&mut t, 'a' as i32), MacShown { put: "nih".into(), ..MacShown::default() });
+        assert_eq!(press(&mut t, 'o' as i32), MacShown::default(), "once, and the word goes on in the program");
+        press(&mut t, 0x20);
+        typed(&mut t, "nih");
+        menu_hangs(&desk, &mut t);
+        desk.0.borrow_mut().now += 60_000;
+        assert_eq!(t.menu_pick("x".into()).put, "nih");
+        press(&mut t, 0x20);
+        typed(&mut t, "nih");
+        menu_hangs(&desk, &mut t);
+        assert_eq!(t.finish(), "nih");
+        t.focus(Some(2), ORDINARY);
+        assert_eq!(typed(&mut t, "n").put, "");
+    }
+
+    #[test]
+    fn a_shift_with_a_letter_the_engine_does_not_get_is_told_with_no_letter() {
+        let (desk, mut t) = typing();
+        typed(&mut t, "ni");
+        t.finish();
+        desk.0.borrow_mut().said.clear();
+        let a = MacKey { sym: 'A' as i32, states: 1, time_ms: 7, ..MacKey::default() };
+        assert!(!t.key(&a, None).taken);
+        assert!(!t.key(&MacKey { up: true, ..a }, None).taken);
+        let nameless = Key { sym: OTHER, time_ms: 7, ..Key::default() };
+        assert_eq!(desk.0.borrow().said, [Request::Seen { context: 1, key: nameless }]);
+    }
+
+    #[test]
+    fn a_click_begins_another_word_and_is_no_tap_of_a_shift_held() {
+        let (desk, mut t) = typing();
+        typed(&mut t, "ni");
+        assert_eq!(t.finish(), "ni");
+        assert_eq!(t.clicked().put, "");
+        let nameless = Key { sym: OTHER, ..Key::default() };
+        assert_eq!(desk.0.borrow().said.last(), Some(&Request::Key { context: 1, key: nameless }));
+        assert_eq!(typed(&mut t, "hao").preedit, "hao");
+        // inside what is composed it ends nothing
+        assert_eq!(t.clicked().preedit, "hao");
+    }
+
+    #[test]
+    fn an_engine_that_stopped_answering_is_told_of_after_a_moment() {
+        let (desk, mut t) = typing();
+        assert_eq!(t.silence(), None);
+        desk.0.borrow_mut().there = false;
+        typed(&mut t, "n");
+        assert!(!t.silence().unwrap().long);
+        desk.0.borrow_mut().now += LONG_MS;
+        assert!(t.silence().unwrap().long);
+        {
+            let mut m = desk.0.borrow_mut();
+            (m.there, m.now) = (true, m.now + 60_000);
+        }
+        // nobody asks while it answers
+        assert_eq!(typed(&mut t, " n").preedit, "n");
+        desk.0.borrow_mut().there = false;
+        typed(&mut t, "i");
+        assert!(!t.silence().unwrap().long, "from its own beginning");
+        // one never reached is only starting
+        let mut t = Typing::new(Link::new(Desk::default()));
+        let text = t.silence().unwrap().text;
+        t.link.ports.0.borrow_mut().now += 60_000;
+        assert_eq!(t.silence(), Some(MacSilence { text, long: false }));
     }
 
     #[test]

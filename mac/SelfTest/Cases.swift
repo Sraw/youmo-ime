@@ -74,13 +74,20 @@ let cases: [Case] = [
         c.hands.type("ni")
         macFaultStall(ms: 5000)
         c.hands.took = []
-        c.hands.type("hao")
+        // the letters after the first are not even asked about; the space and the next word are
+        c.hands.type("hao ma")
         let took = c.hands.took
         check(took[0] < 200, "the first key waits \(Int(took[0])) ms")
-        check(took.dropFirst().allSatisfy { $0 < 200 }, "and the ones after \(took.dropFirst().map { Int($0) }) ms")
-        equal(c.field.text, "nihao", "every letter")
-        c.wait(6)
-        equal(c.field.text, "nihao", "and none again")
+        check(took.dropFirst().allSatisfy { $0 < 100 }, "and the ones after do not: \(took.dropFirst().map { Int($0) }) ms")
+        equal(c.field.text, "nihao ma", "every letter")
+        equal(YoumoController().menu()!.items.last?.title, "重试", "the menu")
+        c.wait(2.1)
+        check(!c.window.shown, "nothing said yet")
+        c.hands.type("a")
+        check(c.window.shown, "said beside the letters")
+        c.hands.tap(delete)
+        c.wait(4)
+        equal(c.field.text, "nihao ma", "and none again")
         equal(c.field.marked, "", "nothing composed")
         c.hands.type(" ")
         c.up()
@@ -123,6 +130,35 @@ let cases: [Case] = [
         YoumoController().chosen(menu.items.last)
         equal(c.around.quits, 1, "starts it again")
     },
+    // the menu waits in vain, and the next key finds an engine that has nothing
+    Case(name: "between") { c in
+        c.up()
+        c.hands.type("ni")
+        macFaultStall(ms: 1000)
+        _ = YoumoController().menu()
+        c.wait(3)
+        c.hands.type("hao")
+        equal(c.field.text, "nihao", "every letter")
+        c.hands.type(" ")
+        equal(c.put("nihao "), "你好", "typed with again")
+    },
+    Case(name: "break") { c in
+        c.up()
+        // what a process says as it goes ends up in the crash report
+        let said = c.data.appendingPathComponent("stderr").path
+        let file = open(said, O_CREAT | O_RDWR, 0o600), was = dup(2)
+        dup2(file, 2)
+        c.hands.type("nihao")
+        macFaultBreak()
+        c.hands.type("ma")
+        fflush(stderr)
+        dup2(was, 2)
+        equal(c.field.text, "nihaoma", "every letter")
+        c.hands.type(" ")
+        equal(c.put("nihao "), "你好", "typed with again")
+        let told = (try? String(contentsOfFile: said, encoding: .utf8)) ?? ""
+        check(told.contains("panicked at") && !told.contains("hao"), "said: \(told)")
+    },
     // the process ends with an engine that ended in the middle of a word
     Case(name: "exit", ends: { code, lines, _ in code == 1 && lines.last?.1 == "put ni" }) { c in
         c.up()
@@ -146,6 +182,41 @@ let cases: [Case] = [
         equal(c.put("nihao "), "你好", "中 again")
         equal(c.put { c.hands.type("A") ; c.hands.tap(36) }, "A", "a Shift with a letter is no tap")
         equal(c.put("nihao "), "你好", "still 中")
+        c.hands.type("ni")
+        YoumoController().commitComposition(c.field)
+        equal(c.put("A "), "A ", "one the engine does not get either")
+        equal(c.put("nihao "), "你好", "and still 中")
+        c.hands.tap(Hands.none, .shift) { c.click() }
+        equal(c.put("nihao "), "你好", "nor is one with a click")
+        c.hands.type("ni")
+        c.field.insideMarked = true
+        c.hands.tap(Hands.none, .shift) { c.click() }
+        equal(c.field.marked, "ni", "nor one with a click in the composition, which stays")
+        c.hands.tap(escape)
+    },
+    Case(name: "click") { c in
+        c.up()
+        equal(c.put { c.hands.type("ni"); c.click() }, "ni", "a click puts it in")
+        equal(c.put("hao "), "好", "and the next word is one")
+    },
+    // a field that is left by the system's order: macOS tells of the first one late, and may give another client
+    Case(name: "fields") { c in
+        c.up()
+        let first = c.field, second = FakeField()
+        second.name = "second"
+        c.hands.type("ni")
+        c.hands.field = second
+        c.hands.type("hao")
+        YoumoController().commitComposition(first)
+        equal(first.text, "ni", "the first has its own letters")
+        equal(second.marked, "hao", "the second is typed in still")
+        let again = FakeField()
+        again.name = "second"
+        YoumoController().activateServer(again)
+        YoumoController().deactivateServer(again)
+        c.wait(0.5)
+        equal(again.text + second.text, "hao", "put in once")
+        equal(again.text, "hao", "by the client there is now")
     },
 
     // M2
@@ -189,8 +260,10 @@ let cases: [Case] = [
         c.up()
         say("first \(c.put("yishi "))")
     },
-    teachesNothing("password", { $0.around.held = .front }, types: false),
-    teachesNothing("secure-behind", { $0.around.held = .behind }, types: true),
+    teachesNothing("password", { $0.around.held = .program(bundle: $0.field.program, regular: true, front: true) }, types: false),
+    teachesNothing("panel", { $0.around.held = .program(bundle: $0.field.program, regular: true, front: false) }, types: false),
+    teachesNothing("helper", { $0.around.held = .program(bundle: "com.apple.WebKit.WebContent", regular: false, front: false) }, types: false),
+    teachesNothing("secure-behind", { $0.around.held = .program(bundle: "com.apple.Safari", regular: true, front: false) }, types: true),
     teachesNothing("terminal", { $0.field.program = "com.apple.Terminal" }, types: true),
     teachesNothing("unknown", { $0.field.program = nil }, types: true),
     teachesNothing("asking", { $0.field.program = "com.apple.SecurityAgent" }, types: false),
