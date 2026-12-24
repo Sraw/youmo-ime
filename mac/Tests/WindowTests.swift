@@ -139,6 +139,55 @@ final class WindowTests: XCTestCase {
         view.laid?.page = 8
         view.mouse(.leftMouseUp, .item(at: 0))
         XCTAssertEqual(did, [])
+        // both buttons down: neither meant it
+        view.mouse(.leftMouseDown, .item(at: 0))
+        view.mouse(.rightMouseDown, .item(at: 0))
+        view.mouse(.leftMouseUp, .item(at: 0))
+        view.mouse(.rightMouseUp, .item(at: 0))
+        XCTAssertEqual(did, [])
+    }
+
+    func testTheOtherButtonTwiceIsOnce() throws {
+        let view = try up()
+        var did: [MacDid] = []
+        view.did = { did.append($0) }
+        view.click(.item(at: 0), right: true)
+        view.laid?.card = true
+        view.click(.item(at: 0), right: true, count: 2)
+        XCTAssertEqual(did, [.held(page: 7, item: 0)])
+    }
+
+    func testAWindowTakenAwayHasNothingLeftInIt() throws {
+        let window = CandidateWindow()
+        let view = try up(window)
+        view.mouse(.leftMouseDown, .item(at: 0))
+        view.roll(-39, precise: true)
+        window.hide()
+        XCTAssertNil(view.scene)
+        XCTAssertEqual(view.accessibilityChildren()?.count, 0)
+        XCTAssertNil(view.accessibilityLabel())
+        var did: [MacDid] = []
+        _ = try up(window)
+        view.did = { did.append($0) }
+        view.mouse(.leftMouseUp, .item(at: 0))
+        view.roll(-1, precise: true)
+        XCTAssertEqual(did, [])
+    }
+
+    func testAScreenReaderKeepsWhatItAskedForWhileTheListIsTheSame() throws {
+        let window = CandidateWindow()
+        var changes = 0
+        window.changed = { _ in changes += 1 }
+        let view = try up(window)
+        // held by nobody but the view
+        weak var first: CandidateItem?
+        autoreleasepool { first = view.accessibilityChildren()?.first as? CandidateItem }
+        XCTAssertNotNil(first)
+        _ = try up(window)
+        XCTAssertTrue(first != nil && first === view.accessibilityChildren()?.first as? CandidateItem)
+        _ = try up(page: 8, window)
+        XCTAssertFalse(first != nil && first === view.accessibilityChildren()?.first as? CandidateItem)
+        XCTAssertEqual(changes, 3)
     }
 
     func testTheSecondClickOfTwoIsForOneMorePageAlone() throws {

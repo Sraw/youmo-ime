@@ -95,10 +95,12 @@ class FakeField: NSObject, IMKTextInput {
     }
     func bundleIdentifier() -> String! {
         Self.onMain()
+        during("program")
         return program
     }
     func windowLevel() -> CGWindowLevel {
         Self.onMain()
+        during("level")
         return 25
     }
     func supportsProperty(_: TSMDocumentPropertyTag) -> Bool {
@@ -118,6 +120,11 @@ class FakeField: NSObject, IMKTextInput {
         Self.onMain()
         return caret
     }
+}
+
+extension Display {
+    /// One with neither Dock nor menu bar.
+    init(area: Area, scale: Double) { self.init(area: area, room: area, scale: scale) }
 }
 
 extension CandidateView {
@@ -228,7 +235,7 @@ final class FakeEngine: Engine {
     func window(line: Spot, width: Double, height: Double, scale: Double, over _: Bool, measure _: MacMeasure) -> MacWindow? {
         layouts += 1
         asked = (line, CGSize(width: width, height: height), scale)
-        return laid
+        return composed.isEmpty && !tips ? nil : laid
     }
 
     func menu() -> [MacMenuLine] { lines }

@@ -457,11 +457,13 @@ let cases: [Case] = [
     },
     Case(name: "lines") { c in
         c.up()
+        var texts: [String] = []
         func laid(_ json: String, _ code: String = "nihao") -> MacWindow {
             c.settings("{\(json)}")
             c.hands.tap(escape)
             c.hands.type(code)
             defer { c.hands.tap(escape) }
+            texts = c.view.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
             return c.laid
         }
         func items(_ w: MacWindow) -> [MacPart] { w.parts.filter { if case .item = $0.what { true } else { false } } }
@@ -474,7 +476,6 @@ let cases: [Case] = [
         check(high(laid(#""CandidateReading": "Pinyin""#)) > high(plain) * 1.2, "with readings")
         let long = laid("", String(repeating: "nihaozhongguowoai", count: 6))
         check(Set(items(long).map(\.top)).count > 3, "long ones in rows")
-        let texts = c.view.scene!.base.compactMap { if case let .text(t) = $0 { t.text } else { nil } }
         check(long.items.allSatisfy { texts.contains($0.name) }, "whole")
         check((long.parts.map(\.right).max() ?? 0) <= 52 * 14 * 2, "no wider than a line is read")
     },
@@ -516,21 +517,32 @@ let cases: [Case] = [
     },
     // the screen's corners, a second screen, and programs that tell of no place
     Case(name: "corners") { c in
-        c.around.screens.append(Display(area: Area(x: -1920, y: 200, width: 1920, height: 1080), scale: 1))
+        // a Dock below and a menu bar with a notch; a second screen with the Dock at its left; one with it hidden
+        let main = Area(x: 0, y: 0, width: 1512, height: 982), second = Area(x: -1920, y: 200, width: 1920, height: 1080)
+        let screens = [Display(area: main, room: Area(x: 0, y: 87, width: 1512, height: 862), scale: 2),
+                       Display(area: second, room: Area(x: -1840, y: 200, width: 1840, height: 1055), scale: 1)]
+        c.around.screens = screens
         c.up()
-        for (n, screen) in c.around.screens.enumerated() {
-            let a = screen.area
-            for (x, y) in [(a.x, a.y), (a.x + a.width - 1, a.y), (a.x, a.y + a.height - 18), (a.x + a.width - 1, a.y + a.height - 18), (a.x + 400, a.y + 400)] {
-                c.field.caret = NSRect(x: x, y: y, width: 1, height: 18)
-                c.hands.type("nihao")
-                // the shadow may be cut off
-                let m = c.laid.margin / screen.scale, own = c.window.panel!.frame.insetBy(dx: m, dy: m)
-                let of = NSRect(x: a.x, y: a.y, width: a.width, height: a.height)
-                check(of.insetBy(dx: -1, dy: -1).contains(own), "screen \(n), \(x) \(y): \(own)")
-                check(own.maxY <= c.field.caret.minY + 1 || own.minY >= c.field.caret.maxY - 1, "the line is seen: \(own)")
-                c.hands.tap(escape)
+        for (n, screen) in (screens + [Display(area: main, scale: 2)]).enumerated() {
+            c.around.screens = n == 2 ? [screen] : screens
+            for a in [screen.area, screen.room] {
+                for (x, y) in [(a.x, a.y), (a.x + a.width - 1, a.y), (a.x, a.y + a.height - 18), (a.x + a.width - 1, a.y + a.height - 18), (a.x + 400, a.y + 400)] {
+                    c.field.caret = NSRect(x: x, y: y, width: 1, height: 18)
+                    c.hands.type("nihao")
+                    // the shadow may be cut off
+                    let m = c.laid.margin / screen.scale, own = c.window.panel!.frame.insetBy(dx: m, dy: m)
+                    let of = NSRect(x: screen.room.x, y: screen.room.y, width: screen.room.width, height: screen.room.height)
+                    check(of.insetBy(dx: -1, dy: -1).contains(own), "screen \(n), \(x) \(y): \(own)")
+                    check(!own.insetBy(dx: 1, dy: 1).intersects(c.field.caret), "the line is seen: \(own)")
+                    if of.contains(c.field.caret) {
+                        let gap = max(c.field.caret.minY - own.maxY, own.minY - c.field.caret.maxY)
+                        check(gap < 10 && own.minX <= x + 1 && (own.minX > x - 10 || own.maxX > of.maxX - 2), "beside it: \(gap)")
+                    }
+                    c.hands.tap(escape)
+                }
             }
         }
+        c.around.screens = screens
         c.field.caret = NSRect(x: 700, y: 500, width: 1, height: 18)
         c.hands.type("n")
         let there = c.window.panel!.frame
@@ -557,6 +569,13 @@ let cases: [Case] = [
         check(c.window.panel!.frame.contains(item.accessibilityFrame()), "in the window: \(item.accessibilityFrame())")
         _ = item.accessibilityPerformPress()
         check(c.field.marked.hasPrefix(names[1]), "pressed: \(c.field.marked)")
+        c.hands.tap(escape)
+        c.hands.tap(escape)
+        c.hands.tap(backslash, [.control, .shift])
+        c.hands.type("s")
+        c.said = []
+        c.hands.tap(48)
+        equal(c.said, ["2，\(c.laid.items[1].name)"], "Tab in quick input")
         c.hands.tap(escape)
         c.hands.tap(escape)
         c.said = []

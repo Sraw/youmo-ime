@@ -589,8 +589,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W48 [P0] Windows：讲述人读候选和选中的那个
 - **前提**：B0-Windows，讲述人开着（Win+Ctrl+回车）。
-- **操作**：按 n i，等它读完；按两次向下键，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
-- **预期**：候选窗出来时读第一个候选，向下键后读新选中的那个；贴出来的是那个字或词。关掉讲述人照常打字。
+- **操作**：按 n i，等它读完；按 Page Down，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
+- **预期**：候选窗出来时读第一个候选，翻页后读新一页的第一个；贴出来的是那个字或词。关掉讲述人照常打字。
 - **Rust**：youmo-tip 的 `service::tests::a_screen_reader_finds_the_candidates_and_the_chosen_one`（在 Windows 上 `cargo test`）。
 
 ### HK-W49 [P1] Windows：屏幕键盘打开时，候选窗不在它下面
@@ -1101,13 +1101,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **自测**：`card`；外壳的 `testTheOtherButtonAnywhereOnACardShutsIt`。
 
 ### HK-M21 [P0] macOS：候选窗在屏幕四角、第二块屏幕上都整个看得见，不挡正在打的那一行
-- **前提**：两块屏幕；一个报不出光标位置的程序。
-- **操作**：在每块屏幕的四角和中间各打 nihao；在报不出位置的程序里打 ni。
-- **预期**：窗整个在光标那块屏幕里，在那一行的下面或上面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
-- **自测**：`corners`。
+- **前提**：两块屏幕，程序坞在下面、在左边、自动隐藏各来一次；一个报不出光标位置的程序。
+- **操作**：在每块屏幕的四角、中间和紧挨着程序坞的地方各打 nihao；在报不出位置的程序里打 ni。
+- **预期**：窗整个在光标那块屏幕里，不在程序坞和菜单栏下面，在那一行的下面或上面；报不出位置时在上一次的地方，没有上一次就在程序窗口的左下角。
+- **自测**：`corners`；ffi-mac 的 `the_window_has_the_room_the_dock_leaves_of_the_lines_screen`。
 
 ### HK-M22 [P1] macOS：旁白读候选和选中的那个
 - **前提**：旁白开着，备忘录。
-- **操作**：打 nihao，按 Page Down，单按 Shift。
-- **预期**：念「1，你好」，翻页后念新一页的第一个，切英文念「英」；同一个不念两遍。候选窗是一个列表，每个候选有字、读音或注释，能按。
-- **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。
+- **操作**：打 nihao，按 Page Down，Esc；Ctrl+Shift+\ 打 s，按 Tab；都退掉，单按 Shift。
+- **预期**：念「1，你好」，翻页后念新一页的第一个，快速输入里 Tab 念新选中的，切英文念「英」；同一个不念两遍。候选窗是一个列表，每个候选有字、读音或注释，能按。
+- **自测**：`spoken`；外壳的 `testAScreenReaderHasTheListAndHearsWhatIsChosen`、`testAScreenReaderKeepsWhatItAskedForWhileTheListIsTheSame`；ffi-mac 的 `a_window_says_what_is_chosen_or_else_its_line`。

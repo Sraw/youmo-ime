@@ -123,7 +123,11 @@ final class Shell {
     }
 
     private func did(_ did: MacDid) {
-        guard let client = typing?.client, let shown = engine?.mouse(did: did) else { return }
+        guard let client = typing?.client else { return }
+        let kind = typing?.kind
+        look(again: client)
+        // what was composed went in as its letters
+        guard isCurrent(client), typing?.kind == kind, let shown = engine?.mouse(did: did) else { return }
         show(shown, client)
     }
 
@@ -224,6 +228,8 @@ final class Shell {
     private func place(_ client: Client, _ lay: (Spot, CGSize, Double) -> MacWindow?) {
         var line = NSRect.zero
         _ = client.attributes(forCharacterIndex: 0, lineHeightRectangle: &line)
+        let level = Int(client.windowLevel())
+        // after the last wait: another field may be entered in one, or what is composed ended
         guard isCurrent(client) else { return }
         let displays = around.displays()
         let caret = Area(line)
@@ -234,12 +240,12 @@ final class Shell {
         guard let spot = sure ?? macSpot(caret: caret, last: typing?.caret, window: nil, displays: displays)
             ?? macSpot(caret: caret, last: nil, window: around.frontWindow(), displays: displays) else { return hide() }
         let display = displays[Int(spot.display)]
-        let size = CGSize(width: display.area.width * display.scale, height: display.area.height * display.scale)
+        let size = CGSize(width: display.room.width * display.scale, height: display.room.height * display.scale)
         guard let laid = lay(spot, size, display.scale), case let .scene(scene) = try? SceneBytes.read(laid.scene) else { return hide() }
         typing?.over = laid.over
         telling = false
         shows += 1
-        window.show(scene, laid, on: display, over: Int(client.windowLevel()))
+        window.show(scene, laid, on: display, over: level)
     }
 
     // MARK: the system's menu of the input method
@@ -274,6 +280,7 @@ final class Shell {
         // the system starts it again at the next field
         if lines[tag].id == Self.retry { return around.quit() }
         guard let engine else { return }
+        if let client = typing?.client { look(again: client) }
         let shown = engine.menuPick(id: lines[tag].id)
         if let client = typing?.client { show(shown, client) }
     }
@@ -287,7 +294,7 @@ class Around {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
-    func displays() -> [Display] { NSScreen.screens.map { Display(area: Area($0.frame), scale: $0.backingScaleFactor) } }
+    func displays() -> [Display] { NSScreen.screens.map { Display(area: Area($0.frame), room: Area($0.visibleFrame), scale: $0.backingScaleFactor) } }
 
     func quit() { exit(0) }
 

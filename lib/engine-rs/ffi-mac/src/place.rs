@@ -21,10 +21,12 @@ impl Area {
 #[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
 pub struct Display {
     pub area: Area,
+    /// What the Dock and the menu bar leave of it: the window's.
+    pub room: Area,
     pub scale: f64,
 }
 
-/// A line of text on a screen, in px of it.
+/// A line of text on a screen, in px from its room's upper left corner.
 #[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
 pub struct Spot {
     pub display: u32,
@@ -43,12 +45,12 @@ pub fn mac_spot(caret: Area, last: Option<Area>, window: Option<Area>, displays:
     caught(find).flatten()
 }
 
-/// The lower left corner, in points, of a window whose upper left is at `left`, `top` px of the display.
+/// The lower left corner, in points, of a window whose upper left is at `left`, `top` px of the display's room.
 #[uniffi::export]
 pub fn mac_corner(left: f64, top: f64, height: f64, display: Display) -> Area {
-    let Display { area, scale } = display;
+    let Display { room, scale, .. } = display;
     let corner =
-        || Area { x: area.x + left / scale, y: area.y + area.height - (top + height) / scale, width: 0.0, height: 0.0 };
+        || Area { x: room.x + left / scale, y: room.y + room.height - (top + height) / scale, width: 0.0, height: 0.0 };
     caught(corner).unwrap_or_default()
 }
 
@@ -56,8 +58,8 @@ fn spot(line: &Area, displays: &[Display]) -> Option<Spot> {
     let finite = [line.x, line.y, line.width, line.height].iter().all(|v| v.is_finite());
     let middle = line.y + line.height / 2.0;
     let at = displays.iter().position(|d| finite && line.height > 0.0 && d.area.holds(line.x, middle))?;
-    let Display { area, scale } = displays[at];
-    let (x, y) = (|v: f64| (v - area.x) * scale, |v: f64| (area.y + area.height - v) * scale);
+    let Display { room, scale, .. } = displays[at];
+    let (x, y) = (|v: f64| (v - room.x) * scale, |v: f64| (room.y + room.height - v) * scale);
     Some(Spot {
         display: at as u32,
         left: x(line.x),
@@ -77,10 +79,8 @@ mod tests {
 
     // a plain one to the left of the main one, and higher
     fn two() -> Vec<Display> {
-        vec![
-            Display { area: area(0.0, 0.0, 1512.0, 982.0), scale: 2.0 },
-            Display { area: area(-1920.0, 200.0, 1920.0, 1080.0), scale: 1.0 },
-        ]
+        let whole = |area, scale| Display { area, room: area, scale };
+        vec![whole(area(0.0, 0.0, 1512.0, 982.0), 2.0), whole(area(-1920.0, 200.0, 1920.0, 1080.0), 1.0)]
     }
 
     #[test]
@@ -93,6 +93,17 @@ mod tests {
         assert_eq!((corner.x, corner.y), (300.0, 463.0));
         let corner = mac_corner(20.0, 84.0, 30.0, two()[1]);
         assert_eq!((corner.x, corner.y), (-1900.0, 1166.0));
+    }
+
+    // the Dock at the left and a menu bar
+    #[test]
+    fn the_window_has_the_room_the_dock_leaves_of_the_lines_screen() {
+        let of = Display { room: area(-1840.0, 200.0, 1840.0, 1055.0), ..two()[1] };
+        let line = |x| mac_spot(area(x, 1200.0, 1.0, 20.0), None, None, vec![two()[0], of]).unwrap();
+        assert_eq!((line(-1800.0).display, line(-1800.0).left, line(-1800.0).top), (1, 40.0, 35.0));
+        assert_eq!(line(-1900.0).left, -60.0, "under the Dock, and still of this screen");
+        let corner = mac_corner(40.0, 59.0, 30.0, of);
+        assert_eq!((corner.x, corner.y), (-1800.0, 1166.0));
     }
 
     #[test]

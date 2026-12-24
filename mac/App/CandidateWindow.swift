@@ -15,6 +15,13 @@ final class CandidateWindow {
                              userInfo: [.announcement: $0, .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 
+    /// The list is another one, for a screen reader that keeps it.
+    var changed: (CandidateView) -> Void = {
+        guard NSWorkspace.shared.isVoiceOverEnabled else { return }
+        NSAccessibility.post(element: $0, notification: .layoutChanged)
+        NSAccessibility.post(element: $0, notification: .selectedChildrenChanged)
+    }
+
     func show(_ scene: Scene, _ laid: MacWindow, on display: Display, over level: Int) {
         let panel = self.panel ?? make()
         self.panel = panel
@@ -34,6 +41,7 @@ final class CandidateWindow {
         panel.level = NSWindow.Level(rawValue: level + 1)
         order(panel, true)
         shown = true
+        changed(view)
         if news { say(laid.said) }
     }
 
@@ -41,6 +49,7 @@ final class CandidateWindow {
         guard shown, let panel else { return }
         order(panel, false)
         shown = false
+        view.clear()
     }
 
     private func make() -> NSPanel {
@@ -60,7 +69,9 @@ final class CandidateWindow {
 
 final class CandidateView: NSView {
     var scene: Scene?
-    var laid: MacWindow?
+    var laid: MacWindow? {
+        didSet { if laid?.items != oldValue?.items || laid?.page != oldValue?.page { items = nil } }
+    }
     var did: (MacDid) -> Void = { _ in }
     /// Where the scene's upper left corner is, in px.
     var start = NSPoint.zero
@@ -78,6 +89,8 @@ final class CandidateView: NSView {
     // MARK: the mouse
 
     private struct Press: Equatable {
+        // the button itself, and what it stands for
+        var left: Bool
         var right: Bool
         var page: UInt32
         var what: MacTarget?
@@ -92,29 +105,36 @@ final class CandidateView: NSView {
     // the program's window is the active one, always
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
 
-    private func press(_ event: NSEvent, right: Bool) -> Press? {
+    /// Another window is another matter.
+    func clear() {
+        (scene, laid, pressed, rolled) = (nil, nil, nil, 0)
+    }
+
+    private func press(_ event: NSEvent, left: Bool, right: Bool) -> Press? {
         guard let laid else { return nil }
         let at = convert(event.locationInWindow, from: nil)
         let x = at.x * scale - start.x, y = at.y * scale - start.y
         let part = laid.parts.first { ($0.left ..< $0.right).contains(x) && ($0.top ..< $0.bottom).contains(y) }
-        return Press(right: right, page: laid.page, what: part?.what)
+        return Press(left: left, right: right, page: laid.page, what: part?.what)
     }
 
     override func mouseDown(with event: NSEvent) {
-        let one = press(event, right: event.modifierFlags.contains(.control))
+        let one = press(event, left: true, right: event.modifierFlags.contains(.control))
         // what came up under the mouse as the first click acted is not meant, but for one more page
         let turns = one?.what == .previous || one?.what == .next
         pressed = event.clickCount % 2 == 1 || turned && turns ? one : nil
     }
 
-    override func rightMouseDown(with event: NSEvent) { pressed = press(event, right: true) }
-    override func mouseUp(with event: NSEvent) { release(event) }
-    override func rightMouseUp(with event: NSEvent) { release(event) }
+    override func rightMouseDown(with event: NSEvent) {
+        pressed = event.clickCount % 2 == 1 ? press(event, left: false, right: true) : nil
+    }
+    override func mouseUp(with event: NSEvent) { release(event, left: true) }
+    override func rightMouseUp(with event: NSEvent) { release(event, left: false) }
 
-    private func release(_ event: NSEvent) {
+    private func release(_ event: NSEvent, left: Bool) {
         guard let down = pressed else { return }
         pressed = nil
-        guard down == press(event, right: down.right) else { return }
+        guard down == press(event, left: left, right: down.right) else { return }
         turned = false
         switch (down.right, down.what) {
         case let (false, .item(at)): did(.clicked(page: down.page, item: at))
@@ -148,14 +168,18 @@ final class CandidateView: NSView {
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .list }
     override func accessibilityLabel() -> String? { laid?.name }
-    override func accessibilityChildren() -> [Any]? { items() }
+    override func accessibilityChildren() -> [Any]? { all() }
     override func accessibilitySelectedChildren() -> [Any]? {
-        laid?.chosen.map { at in items().filter { $0.at == at } }
+        laid?.chosen.map { at in all().filter { $0.at == at } }
     }
 
-    private func items() -> [CandidateItem] {
-        guard let laid else { return [] }
-        return laid.items.enumerated().map { CandidateItem(self, laid.page, UInt32($0.offset), $0.element) }
+    // a screen reader holds none of what it was given
+    private var items: [CandidateItem]?
+
+    private func all() -> [CandidateItem] {
+        let all = items ?? laid.map { l in l.items.enumerated().map { CandidateItem(self, l.page, UInt32($0.offset), $0.element) } } ?? []
+        items = all
+        return all
     }
 
     fileprivate func frame(of item: UInt32) -> NSRect {

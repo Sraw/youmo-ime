@@ -373,7 +373,7 @@ final class ShellTests: XCTestCase {
 
     // macOS runs an activation inside the wait for a program's answer
     func testAnotherFieldEnteredWhileAProgramIsWaitedForGetsNothingOfTheKey() {
-        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", true, "n")] {
+        for (call, taken, put) in [("cursor", false, ""), ("text", false, ""), ("mark", true, "n"), ("line", true, "n"), ("level", true, "n")] {
             let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
             (one.name, other.name) = ("one \(call)", "other \(call)")
             one.during = {
@@ -391,6 +391,23 @@ final class ShellTests: XCTestCase {
             XCTAssertEqual([other.marked, other.text], ["n", "今天"], call)
             _ = type(" ", in: other)
             XCTAssertEqual(other.text, "今天你好", call)
+        }
+    }
+
+    func testWhyNothingIsTypedIsNotSaidWhereAnotherFieldIsEnteredMeanwhile() {
+        engine.answers = false
+        for call in ["line", "level", "none"] {
+            let (one, other) = (timed("com.apple.Notes"), timed("com.apple.Safari"))
+            (one.name, other.name) = ("one \(call)", "other \(call)")
+            one.during = {
+                guard $0 == call else { return }
+                one.during = { _ in }
+                YoumoController().activateServer(other)
+            }
+            shell.ended("坏了 \(call)")
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            _ = type("n", in: one)
+            XCTAssertEqual(shell.window.shown, call == "none", call)
         }
     }
 
@@ -416,6 +433,52 @@ final class ShellTests: XCTestCase {
         shell.window.did(.clicked(page: 1, item: 1))
         XCTAssertEqual([field.marked, field.text], ["", "拟好"])
         XCTAssertFalse(shell.window.shown)
+    }
+
+    func testACompositionEndedInsideTheLastWaitLeavesNoWindow() {
+        for call in ["line", "level"] {
+            field.during = { [field] in
+                guard $0 == call else { return }
+                field.during = { _ in }
+                YoumoController().commitComposition(field)
+            }
+            _ = type("n")
+            XCTAssertEqual(field.marked, "", call)
+            XCTAssertFalse(shell.window.shown, call)
+            _ = type(" ")
+        }
+    }
+
+    func testAClickInAFieldTurnedIntoAPasswordPicksNothing() {
+        engine.lines = [MacMenuLine(id: "x", label: "全角", checked: false)]
+        for click in [{ self.shell.window.did(.clicked(page: 1, item: 1)) }, { _ = self.shell.menu(for: self, action: #selector(NSObject.isEqual(_:))); self.shell.chosen(0) }] {
+            around.held = .nobody
+            field.name += "+"
+            field.text = ""
+            _ = type("n")
+            around.held = .program(bundle: "com.apple.TextEdit", regular: true, front: true)
+            engine.said = []
+            click()
+            XCTAssertEqual([field.marked, field.text], ["", "n"])
+            XCTAssertTrue(engine.said.contains { $0.contains(" secret") }, "\(engine.said)")
+            XCTAssertFalse(engine.said.contains { $0.hasPrefix("clicked") })
+            XCTAssertFalse(shell.window.shown)
+        }
+    }
+
+    func testAClickAsAnotherFieldIsEnteredPicksNothingThere() {
+        let other = FakeField()
+        other.name = "other"
+        _ = type("n")
+        field.during = { [field] in
+            guard $0 == "program" else { return }
+            field.during = { _ in }
+            YoumoController().activateServer(other)
+        }
+        engine.said = []
+        shell.window.did(.clicked(page: 1, item: 1))
+        XCTAssertEqual([field.marked, field.text, other.marked, other.text], ["", "n", "", ""])
+        XCTAssertFalse(engine.said.contains { $0.hasPrefix("clicked") }, "\(engine.said)")
     }
 
     // a password asked for in the same field, as in a browser
