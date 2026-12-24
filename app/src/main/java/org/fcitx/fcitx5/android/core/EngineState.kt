@@ -84,6 +84,11 @@ object EngineState {
         // a JVM test sets it (no engine there)
         internal set
 
+    /** What the scheme has on each key, by a layout's binding (`sp-hint:q`); another map with each scheme read. */
+    @Volatile
+    var shuangpinHints: Map<String, String> = emptyMap()
+        internal set
+
     /** Null till the host has read it: unknown, not none. */
     @Volatile
     var traditionalIms: Set<String>? = null

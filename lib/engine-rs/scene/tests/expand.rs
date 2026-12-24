@@ -307,6 +307,32 @@ fn letter_case_setting_cases_the_letter_faces_only() {
     assert_eq!(",", t(b("case", Some(",")), &upper));
 }
 
+// @Uat("SP-121")
+#[test]
+fn a_key_of_several_letters_shows_what_double_pinyin_has_on_them() {
+    let l = layout(&format!(
+        r#"<keyboard xmlns="{NAMESPACE}" id="t" name="t" family="symbols" columns="10">
+  <row><key id="v" label="{{sp-keys:vq}}" letters="vq"/><key id="q" label="q" alt="{{sp-hint:q}}"/></row>
+</keyboard>"#
+    ));
+    let keys = |e: &Env| -> Vec<ExpandedKey> { ok(rows(&l, e))[0].items.iter().map(|i| key(i).clone()).collect() };
+    let of = |other: &[(&str, &str)]| {
+        let texts = Texts { other: m(other), letter_case: LetterCase::Upper, ..portrait().texts };
+        let k = keys(&Env { texts, ..portrait() });
+        (k[0].label.clone().unwrap(), k[0].a11y.clone(), k[1].alt.clone())
+    };
+    // the initials of both before their finals, one on both keys once
+    let xiaohe = of(&[("sp-hint:v", "zh ui üe"), ("sp-hint:q", "iu üe")]);
+    assert_eq!(xiaohe, ("VQ\nzh ui üe iu".into(), "V Q".into(), Some("iu üe".into())));
+    // another input method's: the letters alone
+    assert_eq!(of(&[]).0, "VQ");
+    assert!(reader::layout(&format!(
+        r#"<keyboard xmlns="{NAMESPACE}" id="t" name="t" family="symbols" columns="10"><row><key id="v" label="v" alt="{{sp-keys:vq}}"/></row></keyboard>"#
+    ))
+    .or_null()
+    .is_none());
+}
+
 #[test]
 fn a_screen_reader_hears_the_letter_as_following_shift_shows_it() {
     let l = layout(&format!(

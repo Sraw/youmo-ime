@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.scene.SceneText
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 import org.fcitx.fcitx5.android.scene.keys.ScrollDefaults
 import org.fcitx.fcitx5.android.scene.rules.KeyNames
+import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.xml.Attributes
 import org.fcitx.fcitx5.android.scene.xml.Xml
 import org.fcitx.fcitx5.android.scene.xml.XmlElement
@@ -21,6 +22,12 @@ object LayoutReader {
     fun layout(source: String): Parsed<Layout> = when (val xml = Xml.parse(source)) {
         is Parsed.Failed -> xml
         is Parsed.Ok -> layout(xml.value)
+    }
+
+    /** The `<meta min-app>` of a layout, read or not, where it is newer than [app]. */
+    fun laterBuild(source: String, app: String): String? {
+        val root = (Xml.parse(source) as? Parsed.Ok)?.value?.takeIf { it.name == "keyboard" } ?: return null
+        return root.all("meta").firstNotNullOfOrNull { meta -> meta["min-app"]?.takeIf { ThemeReader.newer(it, app) } }
     }
 
     fun fragment(source: String): Parsed<Fragment> = when (val xml = Xml.parse(source)) {
@@ -389,8 +396,10 @@ object LayoutReader {
         else -> binding(raw)?.takeIf { it.name !in Text.ICONS }
     }
 
-    // a run of {punct:} is the face's alone: older readers took one
-    private fun oneMark(raw: String): Text? = text(raw)?.takeUnless { it is Text.Binding && it.name == Text.PUNCT && it.arg.orEmpty().length > 1 }
+    // a run of {punct:} is the face's alone: older readers took one; {sp-keys:} is two lines
+    private fun oneMark(raw: String): Text? = text(raw)?.takeUnless {
+        it is Text.Binding && (it.name == Text.SP_KEYS || it.name == Text.PUNCT && it.arg.orEmpty().length > 1)
+    }
 
     private fun binding(raw: String): Text.Binding? {
         val m = BINDING.matchEntire(raw) ?: return null
@@ -401,6 +410,7 @@ object LayoutReader {
             // basic plane alone: 1 to 4 counted alike on the JVM (code points) and JS (UTF-16 units)
             name == Text.PUNCT -> PUNCT_ARG.matches(arg) && arg.none { it.isSurrogate() }
             name == Text.GROUP -> GROUP_ARG.matches(arg)
+            name == Text.SP_KEYS -> SP_KEYS_ARG.matches(arg)
             name in Text.WITH_LETTER -> LETTER_ARG.matches(arg)
             name in Text.WITH_NUMBER -> NUMBER_ARG.matches(arg)
             else -> false
@@ -465,6 +475,7 @@ object LayoutReader {
     private val POPUP_FROM = listOf("preset", "list", "none", "nine", "group")
     private val NUMBER_ARG = Regex("[0-9]{1,2}")
     private val GROUP_ARG = Regex("[a-z;]{1,2}")
+    private val SP_KEYS_ARG = Regex("[a-z;]{1,8}")
     private val FAMILIES = listOf("letters", "luan17", "zhuyin", "nine", "zhuyin-nine", "stroke", "grouped", "number", "symbols", "handwriting", "emoji-search", "expanded-side", "number-row", "expanded-bottom", "wide")
     private val KINDS = listOf("letter", "function", "space", "enter")
     const val SCROLL = "scroll"

@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.host
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
-import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
@@ -66,7 +65,7 @@ class EngineOptionsTest {
         // 双拼's the app's default, 小鹤, not the engine's own (SchemeMigration)
         assertEquals(EngineSettings().copy(tables = defaults.tables, shuangpin = EngineSettings.XIAOHE), defaults)
         assertEquals(defaults, settingsOf("ShuangpinProfile=Custom\nPageSize=99\nPrediction=1\n=x\n[Fuzzy]\nL_N=yes\n"))
-        assertEquals(ShuangpinScheme.MICROSOFT, settingsOf("ShuangpinProfile=MS\n").scheme)
+        assertEquals(EngineSettings.MS, settingsOf("ShuangpinProfile=MS\n").shuangpin)
         for (level in ModelLevel.entries) assertEquals(defaults.copy(modelLevel = level), settingsOf("ModelLevel=${level.key}\n"))
         assertEquals(ModelChoice.AUTO.key, EngineOptions().apply { load("ModelLevel=Max\n") }[EngineSettings.MODEL_LEVEL])
         // the switch before the levels is not carried over: no one used it but us

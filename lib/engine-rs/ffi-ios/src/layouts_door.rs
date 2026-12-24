@@ -1,7 +1,7 @@
 //! The user's layouts for Swift: 布局's page (`youmo_board::layout_page`) over the App Group's `layouts/<id>.xml`, and
 //! those the keyboard draws. The files are from anyone.
 
-use crate::boards_door::LetterKeys;
+use crate::boards_door::{LetterKeys, scheme_name};
 use crate::panics::calm;
 use crate::scene::{SceneLayout, SceneTheme};
 use crate::settings_door::SettingValue;
@@ -20,7 +20,6 @@ use youmo_board::panel_layouts::{self, Panel};
 use youmo_board::scroll_list_store::ScrollListStore;
 use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::settings::EngineSettings;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
 use youmo_scene::keys::scroll_lists::{self, Typed};
 use youmo_scene::keys::slot_defaults::icon;
@@ -60,17 +59,14 @@ fn acts(gesture: &str, action: &str) -> bool {
     }
 }
 
-fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, &'static str) {
+fn set_of(stored: &HashMap<String, SettingValue>) -> (Settings, String) {
     let text = |k: &str| match stored.get(k) {
         Some(SettingValue::Text { text }) => Some(text.clone()),
         _ => None,
     };
     let set = page::KEYS.iter().filter_map(|k| Some((k.to_string(), text(k)?))).collect();
-    let mut engine = EngineSettings::default();
-    if let Some(scheme) = text("ShuangpinProfile") {
-        engine.shuangpin = scheme;
-    }
-    (set, engine.scheme_name())
+    let scheme = scheme_name(&text("ShuangpinProfile").unwrap_or_default()).to_string();
+    (set, scheme)
 }
 
 fn dir(home: &Path) -> PathBuf {
@@ -254,7 +250,7 @@ impl LayoutPage {
         let home = PathBuf::from(home);
         let (set, scheme) = set_of(&stored);
         let entries = ids(&home).map_err(io)?.iter().filter_map(|id| entry(&home, id)).collect();
-        let page = Page::new(entries, set, scheme, APP_VERSION, &HERE);
+        let page = Page::new(entries, set, &scheme, APP_VERSION, &HERE);
         Ok(Arc::new(LayoutPage { home, page }))
     }
 
@@ -507,7 +503,7 @@ struct Shown {
     kept: HashMap<String, Kept>,
     chosen: Chosen,
     panels: Vec<(Panel, String)>,
-    scheme: &'static str,
+    scheme: String,
 }
 
 /// The layouts the keyboard draws as chosen, one for its process.
@@ -568,7 +564,7 @@ impl ChosenLayouts {
             kept: HashMap::new(),
             chosen: Chosen::default(),
             panels: Vec::new(),
-            scheme: "",
+            scheme: String::new(),
         };
         Arc::new(ChosenLayouts { home, own, inner: Mutex::new(inner) })
     }
@@ -611,7 +607,7 @@ impl ChosenLayouts {
     pub fn nine(&self) -> bool {
         calm(
             || false,
-            || self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, s.scheme, false).layout == Layout::PinyinNine),
+            || self.held(|s| im_keyboards::shown(im::PINYIN, &s.chosen, &s.scheme, false).layout == Layout::PinyinNine),
         )
     }
 
@@ -619,7 +615,7 @@ impl ChosenLayouts {
     pub fn letters(&self, im: String, password: bool) -> String {
         calm(
             || "Text".into(),
-            || self.held(|s| format!("{:?}", im_keyboards::shown(&im, &s.chosen, s.scheme, password).layout)),
+            || self.held(|s| format!("{:?}", im_keyboards::shown(&im, &s.chosen, &s.scheme, password).layout)),
         )
     }
 
@@ -630,9 +626,9 @@ impl ChosenLayouts {
             || None,
             || {
                 self.held(|s| {
-                    let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
+                    let shown = im_keyboards::shown(&im, &s.chosen, &s.scheme, password);
                     let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
-                    LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
+                    LetterKeys::of(shown.layout, &s.scheme, &multi_tap, text)
                 })
             },
         )
@@ -657,7 +653,7 @@ impl ChosenLayouts {
                             .drawn(id)
                             .filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
                     }
-                    let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
+                    let c = im_keyboards::shown(&im, &s.chosen, &s.scheme, false).custom?;
                     let family = match board.as_str() {
                         "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
                         "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
@@ -667,7 +663,7 @@ impl ChosenLayouts {
                         "Text" => "letters",
                         _ => return None,
                     };
-                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, &s.scheme))
                 })
             },
         )

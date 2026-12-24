@@ -217,24 +217,20 @@ export function listStatus(lists: WordLists, ops: WordOp[], done: number): strin
   return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
 }
 
-// Android's learning_kind_ and keyboard_zhuyin_ names, and ShuangpinNames
+// Android's learning_kind_ and keyboard_zhuyin_ names
 const FORMS: Record<string, string> = {
   'full': '全拼', 'handwriting': '手写', 'zhuyin_nine': '注音九键', 'zhuyin_full': '注音全键盘', 'strokes': '笔画查字',
   'shuangpin': '双拼', 'shuangpin_nine': '双拼九键', 'shuangpin_keys14': '双拼 14 键', 'shuangpin_keys18': '双拼 18 键',
   'nine_keys': '拼音九键', 'keys18': '拼音 18 键', 'keys14': '拼音 14 键', 'keys_own': '拼音 自己的分组', 'shuangpin_keys_own': '双拼 自己的分组', 'table': '码表'
 };
-const SCHEMES: Record<string, string> = {
-  'Ziranma': '自然码', 'MS': '微软', 'Xiaohe': '小鹤', 'Shoudao': '首道', 'Luan17': '乱序17', 'Ziguang': '紫光', 'ABC': '智能ABC',
-  'Zhongwenzhixing': '中文之星', 'PinyinJiajia': '拼音加加', 'GB Standard': '国标'
-};
 
-// an item's second line, as LearnedItemsFragment.detail
-export function itemDetail(i: ItemRow, list: string): string {
+// an item's second line, as LearnedItemsFragment.detail; [schemeOf]: a 双拼 scheme's name, '' for none
+export function itemDetail(i: ItemRow, list: string, schemeOf: (scheme: string) => string): string {
   if (list === NO_PREDICT) {
     return i.prev.length === 0 ? '整段：哪里都不再联想' : `不再跟在「${i.prev}」后面联想`;
   }
-  const scheme: string | undefined = SCHEMES[i.scheme];
-  const form = (FORMS[i.form] ?? FORMS['table']) + (scheme === undefined ? '' : ` · ${scheme}`);
+  const scheme = i.scheme.length === 0 ? '' : schemeOf(i.scheme);
+  const form = (FORMS[i.form] ?? FORMS['table']) + (scheme.length === 0 ? '' : ` · ${scheme}`);
   if (list === TABLE_BLOCKS) {
     return `在 ${i.shown} 下不显示 · ${form}`;
   }

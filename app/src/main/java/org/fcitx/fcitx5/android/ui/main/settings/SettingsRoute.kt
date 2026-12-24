@@ -33,6 +33,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodConfigFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.InputMethodListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.im.SharedInputFragment
+import org.fcitx.fcitx5.android.ui.main.settings.im.ShuangpinSchemesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.SettingsSearchFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 
@@ -147,6 +148,12 @@ sealed class SettingsRoute : Parcelable {
     @Serializable
     data class ScrollList(val id: String) : SettingsRoute()
 
+    /** [uri]: a scheme opened from another app, looked at on arrival. */
+    @Serializable
+    data class ShuangpinSchemes(val uri: String? = null) : SettingsRoute() {
+        constructor(uri: Uri) : this(uri.toString())
+    }
+
     // not NineKeyLetters, the letters' class that NineKeyLettersFragment edits
     @Serializable
     data object T9Letters : SettingsRoute()
@@ -238,6 +245,7 @@ sealed class SettingsRoute : Parcelable {
             fragment<PopupOverridesFragment, ScrollList> {
                 label = ctx.getString(R.string.long_press_characters)
             }
+            fragment<ShuangpinSchemesFragment, ShuangpinSchemes> { label = ctx.getString(R.string.shuangpin_schemes) }
             fragment<NineKeyLettersFragment, T9Letters> {
                 label = ctx.getString(R.string.t9_letters)
             }

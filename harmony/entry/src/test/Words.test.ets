@@ -7,6 +7,8 @@ import {
   WORD_OPS, WORD_RESULTS, WORDS, WORDS_ANSWERED, WORDS_DONE, WordDoors, EnglishRow, englishDetail, englishFound, WordMail, WordPut, wordsAnswer, wordsAnswerPut, wordsFound
 } from '../main/ets/common/Words';
 
+const NAMED = (scheme: string): string => scheme === 'Xiaohe' ? '小鹤' : '';
+
 // an engine's word doors that note what was asked of them
 class Doors implements WordDoors {
   kept: boolean = true;
@@ -253,16 +255,16 @@ export default function wordsTest() {
     });
 
     it('itemsSayWhatAndroidSays', 0, () => {
-      expect(itemDetail(item('你', 'full', ''), PINS)).assertEqual('在 ni 下第一 · 全拼');
-      expect(itemDetail(item('你', 'shuangpin_keys18', 'Xiaohe'), DEMOTED)).assertEqual('在 ni 下排到第一页后面 · 双拼 18 键 · 小鹤');
-      expect(itemDetail(item('你', 'strokes', ''), TABLE_BLOCKS)).assertEqual('在 ni 下不显示 · 笔画查字');
+      expect(itemDetail(item('你', 'full', ''), PINS, NAMED)).assertEqual('在 ni 下第一 · 全拼');
+      expect(itemDetail(item('你', 'shuangpin_keys18', 'Xiaohe'), DEMOTED, NAMED)).assertEqual('在 ni 下排到第一页后面 · 双拼 18 键 · 小鹤');
+      expect(itemDetail(item('你', 'strokes', ''), TABLE_BLOCKS, NAMED)).assertEqual('在 ni 下不显示 · 笔画查字');
       const off = item('们', '', '');
-      expect(itemDetail(off, NO_PREDICT)).assertEqual('整段：哪里都不再联想');
+      expect(itemDetail(off, NO_PREDICT, NAMED)).assertEqual('整段：哪里都不再联想');
       off.prev = '我';
-      expect(itemDetail(off, NO_PREDICT)).assertEqual('不再跟在「我」后面联想');
+      expect(itemDetail(off, NO_PREDICT, NAMED)).assertEqual('不再跟在「我」后面联想');
       const old = item('你', 'zhuyin_nine', '');
       old.old = true;
-      expect(itemDetail(old, PINS)).assertEqual('旧记录，已不起作用 · ni · 注音九键');
+      expect(itemDetail(old, PINS, NAMED)).assertEqual('旧记录，已不起作用 · ni · 注音九键');
       expect(ITEM_LISTS.map((k: string[]) => itemRemoval(k[0])).join()).assertEqual('恢复联想,取消固定,取消往后排,恢复显示');
     });
 

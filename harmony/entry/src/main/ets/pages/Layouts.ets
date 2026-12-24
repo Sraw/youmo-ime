@@ -10,11 +10,12 @@ import {
   builtInLayout, LayoutCard, LayoutCell, LayoutChange, LayoutPage, LayoutPut, LayoutSlot, readLayout, SceneLayout, SceneTheme
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { saveBytes, utf8 } from '../common/Files';
+import { readHead, saveBytes, utf8 } from '../common/Files';
 import {
   ENGLISH_KEYBOARD, ENGLISH_LAYOUT, LAYOUTS_GEN, LAYOUTS_OFFERED, layoutFile, NUMBER_LAYOUT, PINYIN_KEYBOARD, PINYIN_LAYOUT,
   SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, sweepLayouts, SYMBOLS_LAYOUT
 } from '../common/Layouts';
+import { schemeRead } from '../common/Schemes';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
@@ -186,6 +187,7 @@ struct LayoutsPage {
       if (!this.busy) {
         sweepLayouts(store.dataFiles);
       }
+      schemeRead(store, this.s.scheme);
       this.page = new LayoutPage(store.dataFiles.home(), this.stored(), this.s.scheme);
       this.unread = this.s.appOk ? '' : '没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。';
     } catch (e) {
@@ -270,18 +272,7 @@ struct LayoutsPage {
   private bytesOf(uri: string): Uint8Array {
     const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
     try {
-      const bytes = new Uint8Array(MAX_BYTES + 1);
-      let n = 0;
-      while (n <= MAX_BYTES) {
-        const part = new ArrayBuffer(MAX_BYTES + 1 - n);
-        const read = fileIo.readSync(file.fd, part);
-        if (read <= 0) {
-          break;
-        }
-        bytes.set(new Uint8Array(part, 0, read), n);
-        n += read;
-      }
-      return bytes.slice(0, n);
+      return readHead(file.fd, MAX_BYTES + 1);
     } finally {
       fileIo.closeSync(file);
     }

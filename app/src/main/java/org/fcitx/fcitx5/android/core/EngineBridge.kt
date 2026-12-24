@@ -29,8 +29,10 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
+import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.HostAnswered
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
+import org.fcitx.fcitx5.android.engine.rs.RustSchemes
 import org.fcitx.fcitx5.android.engine.runtime.EngineAdditions
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.EngineRemaking
@@ -496,9 +498,18 @@ class EngineBridge {
         published(engines.settings)
     }
 
+    // the setting stays as it is while 小鹤 stands in, so the scheme is back with its file
+    private fun scheme(stored: String): ShuangpinScheme {
+        val now = userDir()?.let { RustSchemes.inUse(it, stored) } ?: return EngineSettings.SCHEMES[stored] ?: ShuangpinScheme.XIAOHE
+        now.missing?.let { EngineNotices.failedOnce(R.string.shuangpin_scheme_unread, it) }
+        return now.scheme
+    }
+
     /** What the keyboards read of the settings the engine took: [configure]'s, or the Rust host's ([RustHostDoor]). */
     internal fun published(settings: EngineSettings) {
-        EngineState.shuangpinScheme = settings.scheme
+        val scheme = scheme(settings.shuangpin)
+        EngineState.shuangpinScheme = scheme
+        RustSchemes.keyHints(scheme).let { if (it != EngineState.shuangpinHints) EngineState.shuangpinHints = it }
         EngineState.englishSuggestsState.value = settings.englishSuggest
         EngineState.candidateReadingState.value = settings.candidateReading
         // 双拼's 14 keys cannot type 微软: stored as the 18 keys. Written on the fcitx thread, but SharedPreferences still
@@ -506,7 +517,7 @@ class EngineBridge {
         val keyboards = AppPrefs.getInstance().keyboard
         // a user's layout of the 14 keys' groups alike; one not drawn is left chosen
         val chosen = keyboards.imKeyboards()
-        RustImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, settings.scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
+        RustImKeyboards.fallback(InputMethodCatalog.SHUANGPIN, chosen.shuangpin, scheme, chosen.customOf(InputMethodCatalog.SHUANGPIN))
             ?.let { keyboards.setImKeyboard(InputMethodCatalog.SHUANGPIN, it) }
     }
 

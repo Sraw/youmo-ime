@@ -204,15 +204,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val themeLayoutsUnseen = string("theme_layouts_unseen", "")
 
         /**
-         * Whether the user saw that the 双拼 scheme they had is one 0.5 dropped, now 小鹤 (KotlinHost):
-         * once, though the config could not be written back. Not a 0.4 backup's, so one restored is told again.
-         */
-        val schemeRetiredTold = bool("scheme_retired_told", false)
-
-        /** The dropped scheme ([schemeRetiredTold]) still to be told, by its config name, till it is seen; empty, none. */
-        val schemeRetiredUnseen = string("scheme_retired_unseen", "")
-
-        /**
          * Whether 双拼's scheme was settled for 0.5 on this install (KotlinHost): a new install's at its
          * first start, an upgrade's once 自然码 is pinned. Not a 0.4 backup's, so one restored is pinned too.
          */

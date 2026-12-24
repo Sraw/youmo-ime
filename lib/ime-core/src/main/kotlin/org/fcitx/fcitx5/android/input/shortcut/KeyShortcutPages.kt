@@ -145,7 +145,7 @@ object KeyShortcutPages {
     }
 
     // `{group:xy}`, `{case:a}`
-    private val CAPITALS = setOf("group", "case")
+    private val CAPITALS = setOf("group", "case", Text.SP_KEYS)
 
     // `{punct:,}` on 笔画's tab alone: its ， and 。 are keys of its own, a user layout's keep the label they had
     private val CHINESE = mapOf("," to "，", "." to "。", "?" to "？", "!" to "！")

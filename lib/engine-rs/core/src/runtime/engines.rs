@@ -16,6 +16,8 @@ use super::{EngineSession, UserWord, UserWordKind, im};
 use crate::handwriting::session::NO_PIECE;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::learning_op::{LearningOp, LearningResult};
+use crate::pinyin::own_schemes::OwnSchemes;
+use crate::pinyin::scheme_file;
 use crate::platform::UserFiles;
 use crate::reading::ReadingStyle;
 use crate::session::{Action, Choice, Clock, Context, GlidePath, Offer, Offers, Snapshot};
@@ -133,6 +135,9 @@ pub struct Engines<'d> {
     pub(super) desk: Desk<'d>,
     pinyin: KeyboardPair,
     shuangpin: KeyboardPair,
+    // 双拼's scheme as last asked for, and a user's file's stat as it was read
+    scheme_asked: String,
+    scheme_seen: Option<(u64, i64)>,
     /// The undo of the last act the management door made undoable, run when the record takes it back.
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
@@ -189,6 +194,8 @@ impl<'d> Engines<'d> {
             desk: Desk::default(),
             pinyin: KeyboardPair::pinyin(),
             shuangpin: KeyboardPair::shuangpin(),
+            scheme_asked: String::new(),
+            scheme_seen: None,
             undo: None,
             ink_ended_before: NO_PIECE,
             left: Left::Nothing,
@@ -207,7 +214,11 @@ impl<'d> Engines<'d> {
 
     /// `settings =`: changing them remakes the sessions, dropping input, except 候选词注音 alone, which keeps input,
     /// and a layout's own groups alone, which remake only the session typing on them.
-    pub fn set_settings(&mut self, value: EngineSettings) {
+    pub fn set_settings(&mut self, mut value: EngineSettings) {
+        self.scheme_asked = value.shuangpin.clone();
+        let files = self.parts.learner.borrow().files().cloned();
+        self.scheme_seen = scheme_stat(files.as_deref(), &self.scheme_asked);
+        value.read_scheme(files.as_deref());
         // before the equality: the user's may be the defaults that stood in for them
         let known = self.parts.learner.borrow_mut().set_old_order(super::learner::old_order(&value));
         if known {
@@ -233,6 +244,18 @@ impl<'d> Engines<'d> {
             self.parts.tables.version_chosen(self.settings.wubi98);
         }
         self.parts.extensions.drop_if_learned();
+    }
+
+    // the settings app may be another process: a scheme edited, or back, is read again as an input ends
+    fn scheme_again(&mut self) {
+        if !scheme_file::is_id(&self.scheme_asked) {
+            return;
+        }
+        let files = self.parts.learner.borrow().files().cloned();
+        if scheme_stat(files.as_deref(), &self.scheme_asked) != self.scheme_seen {
+            let asked = EngineSettings { shuangpin: self.scheme_asked.clone(), ..self.settings.clone() };
+            self.set_settings(asked);
+        }
     }
 
     /// `invalidate`: every session and what they share remade at next use, input dropped; for changed user words,
@@ -391,6 +414,9 @@ impl<'d> Engines<'d> {
         self.wrote(&s);
         if self.habits_due && self.left == Left::Nothing {
             self.habits_done();
+        }
+        if event == event::RESET {
+            self.scheme_again();
         }
         self.annotated(im, s)
     }
@@ -855,6 +881,11 @@ impl EngineHost for Engines<'_> {
 /// `OwnKeysTurn.isCode`: a layout's own keyboard's code, or a tap of one with its place.
 pub fn is_own_keys_code(c: i32) -> bool {
     CUSTOM_BLOCK.has(c) || PLACES.has(c) || SHUANGPIN_OWN.has(c)
+}
+
+// a user's scheme's file as it is now; None for the app's own
+fn scheme_stat(files: Option<&dyn UserFiles>, id: &str) -> Option<(u64, i64)> {
+    files.filter(|_| scheme_file::is_id(id)).and_then(|f| OwnSchemes::new(f).stat(id))
 }
 
 fn texts(strings: Vec<String>) -> Vec<Text> {

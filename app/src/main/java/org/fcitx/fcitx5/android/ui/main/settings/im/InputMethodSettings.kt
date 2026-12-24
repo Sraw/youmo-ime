@@ -53,6 +53,7 @@ import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.ui.main.levelText
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
+import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.toast
 
 /** A file to pick for [FileImport]; the page's fragment owns the picker. */
@@ -188,6 +189,8 @@ object InputMethodSettings {
         override val via: String? = null,
         /** Why a value cannot be picked now (told, the pick refused); null where it can. */
         val refused: (String) -> Int? = { null },
+        /** Its values now, beyond [values]: 双拼's schemes, the user's among them. */
+        val offered: ((Context, String) -> List<String>)? = null,
     ) : Titled
 
     class Flags(
@@ -396,8 +399,7 @@ object InputMethodSettings {
         nineKeysSection(NINE_KEYS, AppPrefs.PINYIN_KEYBOARD, "pinyin_nine_keys", "pinyin_nine_drawn") { drawn(InputMethodCatalog.PINYIN) == ImKeyboards.Layout.PINYIN_NINE },
     )
 
-    private fun schemeOf(options: Map<String, String>) =
-        EngineSettings.SCHEMES[options[EngineSettings.SHUANGPIN_PROFILE]] ?: EngineSettings.SCHEMES.getValue(EngineSettings.XIAOHE)
+    private fun schemeOf(options: Map<String, String>) = ShuangpinNames.inUse(appContext, options[EngineSettings.SHUANGPIN_PROFILE]).scheme
 
     private val shuangpin = listOf(
         sharedLink,
@@ -406,8 +408,16 @@ object InputMethodSettings {
                 Choice(
                     EngineSettings.SHUANGPIN_PROFILE, R.string.im_shuangpin_scheme, EngineSettings.SCHEMES.keys.toList(),
                     label = { ctx, v -> ShuangpinNames.of(ctx, v) ?: v },
-                    nearest = { v -> if (v in EngineSettings.SCHEMES) v else EngineSettings.XIAOHE },
+                    nearest = { v ->
+                        when {
+                            v in EngineSettings.SCHEMES -> v
+                            EngineSettings.isOwnScheme(v) -> ShuangpinNames.inUse(appContext, v).stored
+                            else -> EngineSettings.XIAOHE
+                        }
+                    },
+                    offered = ShuangpinNames::offered,
                 ),
+                Page(SHUANGPIN_SCHEMES, R.string.shuangpin_schemes, R.string.shuangpin_schemes_summary, SettingsRoute.ShuangpinSchemes()),
                 // the 14 keys are not offered under 微软, so the list changes with the scheme
                 AppChoice(
                     AppPrefs.SHUANGPIN_KEYBOARD, R.string.shuangpin_keyboard, R.string.shuangpin_keyboard_summary, ShuangpinKeyboard.entries,
@@ -540,6 +550,7 @@ object InputMethodSettings {
     const val ENGLISH_WORDS = "english_words"
 
     const val T9_LETTERS = "t9_letters"
+    const val SHUANGPIN_SCHEMES = "shuangpin_schemes"
 
     val BUILT_IN: List<String> =
         listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN) + InputMethodCatalog.TABLES.keys + InputMethodCatalog.STROKE + InputMethodNames.KEYBOARD
@@ -673,8 +684,9 @@ object InputMethodSettings {
                         isSingleLineTitle = false
                         setTitle(item.title)
                         dialogTitle = title
-                        entries = item.values.map { item.label(context, it) }.toTypedArray()
-                        entryValues = item.values.toTypedArray()
+                        val offered = item.offered?.invoke(context, slot.value) ?: item.values
+                        entries = offered.map { item.label(context, it) }.toTypedArray()
+                        entryValues = offered.toTypedArray()
                         value = item.nearest(slot.value)
                         // a dialog message would replace the list of choices
                         summaryProvider = choiceSummary(context, item)

@@ -13,7 +13,7 @@ use youmo_scene::layout::model::groups;
 use youmo_scene::layout::reader;
 use youmo_scene::scene_text;
 
-const IDS: [&str; 3] = ["k17", "azerty", "big-number"];
+const IDS: [&str; 4] = ["k17", "xiaohe17", "azerty", "big-number"];
 
 fn example(id: &str) -> String {
     std::fs::read_to_string(src().join(format!("../../../web/theme-maker/examples/layouts/{id}.layout"))).unwrap()
@@ -48,17 +48,18 @@ fn strs(s: &[&str]) -> Vec<String> {
 #[test]
 fn each_checks_clean_where_it_says_it_is_used() {
     let used = [
-        ("k17", strs(&["pinyin", "shuangpin"]), strs(&[])),
-        ("azerty", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
-        ("big-number", strs(&[]), strs(&["full"])),
+        ("k17", "0.6.1", strs(&["pinyin", "shuangpin"]), strs(&[])),
+        ("xiaohe17", "0.8.1", strs(&["pinyin", "shuangpin"]), strs(&[])),
+        ("azerty", "0.6.1", strs(&["pinyin", "shuangpin", "english", "table"]), strs(&[])),
+        ("big-number", "0.6.1", strs(&[]), strs(&["full"])),
     ];
     let s = sources();
-    for (id, ims, pads) in used {
-        let r = check::check(&example(id), &s, "0.6.1", Some(&material_light()), true);
+    for (id, app, ims, pads) in used {
+        let r = check::check(&example(id), &s, app, Some(&material_light()), true);
         assert!(r.errors.is_empty(), "{id}: {:?}", r.errors);
         assert!(r.warnings.is_empty(), "{id}: {:?}", r.warnings);
         assert_eq!((ims, pads), (r.ims, r.pads), "{id}");
-        assert_eq!("0.6.1", r.min_app, "{id}");
+        assert_eq!(app, r.min_app, "{id}");
     }
 }
 

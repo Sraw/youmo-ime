@@ -18,6 +18,7 @@ enum BackupTexts {
         case .rareChars: return "生僻字屏蔽"
         case .voiceWriting: return "语音写法"
         case .auxCode: return "辅助码码表"
+        case .shuangpin: return "双拼方案"
         case .quickPhrase: return "快速输入"
         case .quickPhraseState: return "快速输入的开关"
         case .dictionary: return "词库"

@@ -258,10 +258,10 @@
 - **JVM**：`ImKeyboardsUatTest.shuangpinsFourteenKeysSendTheirOwnCodesAndAreNoneUnderMicrosoft`（键面是 G14 的分组，BN 发双拼 14 键自己的码，编码行 32dp；真的换方案（EngineBridge.configure）后是 18 键、设置存成 18 键；图）、`InputMethodSettingsScreenTest.theFourteenKeysUnderMicrosoftShowAsTheEighteen`（设置页的 **键盘** 选中的是「18 键」）、`ImKeyboardsTest`（ime-core：只有微软没有 14 键，退到 18 键）；准确率见 dev/m2/i1-report.md（ime-eval `shuangpin --keys 14`）；设备上不跑。
 - **iOS**：BoardsUatHarnessTests.testShuangpinOnFourteenKeys。
 
-### SP-27 [P0] 新装的双拼方案是小鹤，没有退掉的方案
+### SP-27 [P0] 新装的双拼方案是小鹤，选项是自带的五种
 - **前提**：B0（刚重置，没改过双拼的设置），在 **输入法** 里添加"双拼"。
 - **操作**：打开 **输入法 → 双拼**，看 **方案** 和它的选项；回测试页点「普通文本」框，换到双拼，点 n i h c（小鹤：hao = h c），点空格；重启手机后再看 **方案**。
-- **预期**：**方案** 是"小鹤"，选项是自然码、微软、小鹤、首道、乱序17（没有紫光、智能ABC、中文之星、拼音加加、国标）；框里是「你好」；键盘上方没有提示；重启后仍是小鹤。
+- **预期**：**方案** 是"小鹤"，选项是自然码、微软、小鹤、首道、乱序17（自己加的才接在后面）；框里是「你好」；键盘上方没有提示；重启后仍是小鹤。
 - **JVM**：`KotlinHostSchemeTest.aNewInstallsShuangpinIsXiaohe`（新装第一次启动是小鹤，即选项的默认值，不写配置、不提示，重启后仍是小鹤）、`SchemeMigrationTest`（ime-core：默认值是小鹤、升级、留着的方案各自怎么读）、`SettingsUatTest.theShuangpinSchemesAreTheKeptAndTheNew`（方案的选项是这几个）；设备上不跑。
 
 ### SP-28 [P1] 小鹤、自然码的 18 键和九键没有分号
@@ -647,6 +647,87 @@
 - **预期**：两个输入法的键盘都是导入的 17 键；每次前五个候选里都有「你好」，点了上屏；没有按了没反应的键，也没有乱码。
 - **iOS**：Rust `a_layouts_own_groups_are_typed_by_pinyin_and_shuangpin`（引擎读 iPhone 键盘送的键）；模拟器上手工看一次。
 - **鸿蒙**：`Layouts.test.ets` 的 aGroupedLayoutIsPinyinsAnd双拼sBySchemeAndItsGroupsGoToTheEngine；模拟器上手工看一次。
+
+### SP-113 [P0] 导入一个双拼方案文件，用它打字
+- **前提**：B0-双拼；「下载」里有 `uat/fixtures/schemes/uat-xiaohe.txt`（小鹤的键位，ing 改到 `;`，没有名字）。
+- **操作**：**输入法 → 双拼 → 我的双拼方案 → ＋ → 选文件** 选它，把名字改成「我的小鹤」，点 **导入**，「现在就用？」点 **使用**；回到框里打 n i h c，点「你好」；换一个框打 x `;`。
+- **预期**：确认框画出三行键位（V 上写 zh 和 ui，`;` 上写 ing），名字先是文件名。加好后列表末尾是「我的小鹤」，写着「正在用」；**双拼方案** 的选项里也有它。框里是「你好」；键盘 L 右边有 `;` 键，x `;` 的候选里有「性」或「星」。
+- **JVM**：`ShuangpinSchemesFragmentTest.aFileIsShownNamedKeptAndChosen`；Rust `an_imported_copy_types_as_the_apps_own_on_every_keyboard`、`a_file_is_looked_at_kept_and_chosen`、`a_scheme_written_and_read_back_types_every_syllable_as_before`、`the_same_file_has_the_same_id_on_every_phone`；设备上留作冒烟。
+- **iOS**：SchemesHarnessTests.testAnImportedSchemeTypes、SchemesTests.testAddedUsedAndDeleted、界面 testSchemesPage；选文件手工看一次。
+- **鸿蒙**：harness `aSchemeOfTheUsersOwnTypes`；选文件手工看一次。
+
+### SP-114 [P1] [共用] 粘贴百度、搜狗的双拼文字
+- **前提**：无（引擎级）。
+- **操作**：把百度 `sp26.ini`、搜狗 `.ini`、fcitx5 `sp.dat` 和没有分段的「拼音=键」文字粘贴进 **＋ → 粘贴文字**。
+- **预期**：都读得出：零声母的写法（`零声母=q`、`empty=O`、`=O*`）、`ue` 和 `ve` 两种写法都认；没用上的行列出来，别的照样导入。
+- **JVM**：Rust `the_other_programs_files_read`；设备上不跑。
+
+### SP-115 [P1] 现成的方案一点就加，0.4 时选着的自动就有
+- **前提**：B0-双拼。
+- **操作**：**我的双拼方案 → ＋ → 现成的方案**，点「搜狗」；再打开一次现成的方案；另外从 0.4 选着紫光的手机覆盖安装。
+- **预期**：加上「搜狗」并问要不要现在就用；第二次的列表里没有搜狗。0.4 来的手机方案是紫光，列表里有它，打字照紫光的键位，以前学到的顺序还在。
+- **JVM**：Rust `a_ready_made_one_is_added_with_a_tap_or_by_0_4s_setting`、`a_ready_made_one_keeps_libimes_name_and_types_before_it_is_added`；ime-core `SchemeMigrationTest.aUsersSchemeIsKeptZeroFoursAmongThem`；设备上不跑。
+
+### SP-116 [P1] 用 ; 键的方案在各键盘上
+- **前提**：无（引擎级）；方案把 ing 或 zh 放在 `;` 上。
+- **操作**：看 **键盘** 的选项；在全键盘、18 键、九键上打带 `;` 的音节；选着 14 键时换成这个方案。
+- **预期**：没有 14 键，选着的换成 18 键；全键盘有 `;` 键，18 键上它在 L 键，九键上是 1。`;` 当声母（zh 在 `;`）的方案也没有九键，`;` 打在最前面就是声母，不是分号。
+- **JVM**：Rust `a_semicolon_scheme_and_the_ready_made_types_on_the_keys_it_has`、`a_file_is_looked_at_kept_and_chosen`、`no_nine_keys_where_a_semicolon_starts_a_syllable`；设备上不跑。
+- **iOS**：SchemesHarnessTests.testAnImportedSchemeTypes。
+- **鸿蒙**：harness `aSchemeOfTheUsersOwnTypes`、`Layouts.test.ets` 的 aSchemeOfTheUsersWithASemicolonIsOfferedWhat微软Is。
+
+### SP-117 [P1] 坏文件：说清楚哪里不对，什么都不留
+- **前提**：B0-双拼，加过一个方案。
+- **操作**：依次选空文件、图片、1 MB 的文字、GBK 编码的文件、Rime 的 `.schema.yaml`、微软拼音的 `.reg`、漏了 ing 的、写了 `ch=,` 的。
+- **预期**：每个都不导入，写明原因（漏了的写哪个韵母、哪些音打不出，键不对的写第几行；Rime 和 `.reg` 说那里面不是键位表）；粘贴的文字写错时，框和里面的字都还在；原来的方案和正在用的都不变，App 不退出。
+- **JVM**：`ShuangpinSchemesFragmentTest` 的 whatIsNoSchemeSaysWhyAndNothingIsKept、aMistakeInWhatWasPastedKeepsIt；Rust `a_bad_file_changes_nothing`、`no_input_panics`、`what_cannot_be_typed_or_read_is_said`；设备上不跑。
+- **iOS**：SchemesTests 的 testAFileThatIsNoSchemeIsToldAndNothingKept、testWhatIsWrongWithTypedTextIsSaidOverItAndUnusedLinesAfterIt；界面 testSchemesPage。
+
+### SP-119 [P1] 改了键位，学到的顺序还在
+- **前提**：B0-双拼，正用着自己的方案（小鹤的键位），`ni` 下把「拟」选到第一。
+- **操作**：方案的菜单 **修改**，把 `ao=C` 改成 `ao=B`，保存；回到框里打 `ni`、`hb`；再改成漏一个韵母的，保存。
+- **预期**：不用重启键盘，`hb` 是「好」；`ni` 第一个仍是「拟」。漏了韵母的存不了，写明原因，写的字还在。多写一行 `shi=i` 能存，存完说这一行没用上。
+- **JVM**：`ShuangpinSchemesFragmentTest` 的 oneInUseEditedIsReadAgainAndAMistakeKeepsWhatWasTyped、whatFailsOrIsLeftOutIsSaidUnderItsOwnTitle；Rust `its_order_is_its_own_and_outlives_an_edit_and_a_delete`、`renamed_or_edited_it_keeps_its_id`、`an_edit_says_which_lines_it_could_not_use`；设备上留作冒烟。
+- **iOS**：SchemesTests.testWhatIsWrongWithTypedTextIsSaidOverItAndUnusedLinesAfterIt；界面 testSchemesPage。
+
+### SP-120 [P1] [共用] 删掉的方案再导入，学到的顺序回来
+- **前提**：无（引擎级）。
+- **操作**：在自己的方案下学一个顺序，删掉方案，看 **已学条目**，再导入同一个文件。
+- **预期**：删掉后已学条目标着「我的小鹤（已删除）」，还能忘掉；再导入后顺序和删掉前一样。
+- **JVM**：Rust `deleted_and_imported_again_it_is_the_same_scheme_edited_or_not`、`its_order_is_its_own_and_outlives_an_edit_and_a_delete`；设备上不跑。
+
+### SP-121 [P1] 小鹤 17 键的布局，键上写着声母韵母
+- **前提**：B0-双拼（小鹤）；「下载」里有 `web/theme-maker/examples/layouts/xiaohe17.layout`。
+- **操作**：导入它，用在双拼和拼音上；看键；打小鹤 ni hc；方案换成自然码再看键；换到拼音看键。
+- **预期**：键上两行，VB 键是 `VB` 和 `zh ui in`（下一行小一号，不出键的边）；换成自然码后第二行跟着变；拼音下只有字母。`ni hc` 出「你好」。在 0.8.0 上导入时说读不进来（它认不得 `{sp-keys:…}`，还没看到要的版本），不导入；0.8.1 起遇到更新的 App 才有的写法，说的是要更新 App。
+- **JVM**：`GroupedKeyboardOwnGroupsTest.theSchemesFinalsAreOnTheKeysWhile双拼IsTyped`、`CustomKeyboardTest.theNineKeysShowTheSchemesFinalsWhile双拼IsTyped`、keyboard-scene `LaterLayoutCheckTest.aLaterAppsBindingAsksForAnUpdate`；Rust `a_key_of_several_letters_shows_what_double_pinyin_has_on_them`、`a_later_builds_binding_asks_for_an_update`；设备上留作冒烟。
+
+### SP-122 [P1] [共用] 备份里的方案恢复到另一个平台
+- **前提**：一台手机上有两个自己的方案、正用着其中一个，学过顺序。
+- **操作**：**备份全部**，在另一个平台、已经有一个别的方案的手机上恢复；再把同一份备份在 0.8.0 上恢复。
+- **预期**：两边的方案合在一起，编号相同的用备份里的，正在用的方案和学到的顺序都在；两个方案同名的，后来的名字加编号。手机上快满 20 个时先恢复备份正在用的那个；它恢复不了（放不下、读不出）时，**双拼方案** 这一项也不恢复，并说明。0.8.0 上能恢复：方案跳过并说明，双拼用手机上原来的方案，其余照常。
+- **JVM**：Rust `the_schemes_of_a_backup_join_the_phones_and_take_the_place_of_their_own`、`a_backup_from_before_the_schemes_leaves_the_phones_and_twenty_are_the_most`、`the_scheme_a_backup_types_with_comes_first_or_its_setting_stays_behind`、`a_restored_schemes_name_is_numbered_where_another_has_it`、`a_backup_0_8_0_wrote_is_restored_whole`；设备上不跑。
+
+### SP-123 [P1] 删掉正在用的方案
+- **前提**：B0-双拼，正用着自己的方案；另做一次：正用着改过键位的「搜狗」（现成的方案）。
+- **操作**：方案的菜单 **删除**，看问的话，点 **删除**；回到框里打 ni hc。
+- **预期**：问的时候写明正在用它、删掉后换回小鹤、学到的顺序留着；删掉后双拼方案是小鹤，打得出「你好」，键盘上方没有提示。「搜狗」删掉后不会自己回来，在 **现成的方案** 里又能加，加回来是它本来的键位。
+- **JVM**：`ShuangpinSchemesFragmentTest` 的 oneInUseDeletedGoesBackToXiaohe、aReadyMadeOneInUseDeletedIsGoneWithItsEdits；Rust `deleted_or_broken_xiaohe_stands_in_and_says_so`、`a_ready_made_one_in_use_is_deleted_for_good_once_xiaohe_is_chosen`；设备上不跑。
+- **iOS**：SchemesTests 的 testAddedUsedAndDeleted、testAReadyMadeOneInUseIsDeletedForGood；界面 testSchemesPage。
+- **鸿蒙**：harness `aReadyMadeSchemeInUseIsDeletedForGood`。
+
+### SP-124 [P1] iPhone：不开完全访问也用自己的方案
+- **前提**：iPhone，不开 **允许完全访问**；App 里加了「搜狗」并选用。
+- **操作**：在备忘录里用双拼打 ni hk；到 App 里把 `ao=K` 改成 `ao=C`；回备忘录换一个框打 ni hc。
+- **预期**：两次都有「你好」，键盘上有 `;` 键；改过后不用重新装或重启。
+- **iOS**：FullAccessHarnessTests.testAnOwnSchemeTypesWithoutFullAccess；设备上手工看一次。
+
+### SP-125 [P1] 从文件管理器、聊天里打开 .youmosp
+- **前提**：安卓或 iPhone；另一个 App 里有一个 `.youmosp` 文件（用 **存为文件** 做的）。
+- **操作**：点开它，选幽默输入法；看确认框，取消；再点开一次，导入。
+- **预期**：直接到 **我的双拼方案** 的确认框，画着键位；取消后什么都没加；导入后在列表里。点开 `.ini` 时不会列出幽默输入法；`.txt` 会列出（那是词库的类型），里面是双拼方案（第一行 `[方案]`）时在安卓上也到这里。安卓上确认框开着时转屏，框和改过的名字都还在。
+- **JVM**：`OpenedFileTest`（ime-core，按名字和类型认）、`ShuangpinSchemesFragmentTest.aFileOpenedFromAnotherAppIsAskedAboutAgainWithThePageMadeAgain`；设备上留作冒烟。
+- **iOS**：SchemesTests.testOnlyItsOwnFilesAreOpenedFromOutside；设备上手工看一次。
 
 ### SP-130 [P1] [共用] 双拼编码行里的光标停在声母和韵母之间
 - **前提**：B0-双拼。

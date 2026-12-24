@@ -317,7 +317,7 @@ pub struct HostCore<'e> {
     auto_level: ModelLevel,
     /// 0 the bulk list, else the hardware keyboard's paged window (`setCandidatePagingMode`).
     pub paging_mode: i32,
-    scheme: Option<&'static str>,
+    scheme: Option<String>,
     reading: Option<ReadingStyle>,
     /// The layout's own grouped keys (`EngineBridge.syncOwnKeys`), into the settings and the temp modes.
     own_keys: Option<Vec<String>>,
@@ -719,9 +719,8 @@ impl<'e> HostCore<'e> {
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
         settings.english_sentence_caps = self.sentence_caps;
-        let scheme = settings.scheme_name();
-        let scheme_changed = self.scheme.is_some_and(|s| s != scheme);
-        self.scheme = Some(scheme);
+        let scheme_changed = self.scheme.as_ref().is_some_and(|s| *s != settings.shuangpin);
+        self.scheme = Some(settings.shuangpin.clone());
         let reading_changed = self.reading.is_some_and(|r| r != settings.candidate_reading);
         self.reading = Some(settings.candidate_reading);
         self.send_settings(settings);

@@ -46,6 +46,7 @@ final class Restores {
     private static let noRoom = 1 << 20
     private static let restores: [BackupKind] = [
         .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .auxCode,
+        .shuangpin,
         .quickPhrase, .quickPhraseState, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
     ]
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)

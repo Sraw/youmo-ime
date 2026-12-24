@@ -58,7 +58,7 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
 });
 
 test("the engine says what the page offers: the app's version, families, bases, pads, prefixes, limits, every finding", () => {
-  assert.equal(FORMAT.version, '0.8.0');
+  assert.equal(FORMAT.version, '0.8.1');
   assert.deepEqual([...FORMAT.families], ['letters', 'grouped', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.bases], ['qwerty', 'k14', 'k18', 'nine', 'luan17', 'zhuyin', 'zhuyin-nine', 'number', 'symbols']);
   assert.deepEqual([...FORMAT.pads], ['full']);
@@ -453,6 +453,23 @@ test('the preview types with every input method the page offers, a table\'s as t
   assert.equal(LM.restoreEnv({ composing: 1 }, []).composing, false);
 });
 
+test('双拼 is previewed with each scheme, its finals under a key\'s letters', () => {
+  const k18 = fresh('k18');
+  const at = { row: 1, index: 3 };
+  const h = LE.setAttrs(k18, at, { label: LE.spLabel('h') });
+  const label = (xml, ime) => LM.check(E, xml, { ...LM.ENV, ime }, material, fixed, '0.8.1').scene.json().keys.find((k) => k.id === LE.cellAt(LE.parse(xml), at).a.id).label;
+  assert.equal(label(h, 'shuangpin-xiaohe'), 'H\nang');
+  assert.equal(label(h, 'pinyin'), 'H');
+  // the letters' own face follows them, whichever it is
+  const hj = LE.setLetters(h, at, 'hj');
+  assert.equal(LE.cellAt(LE.parse(hj), at).a.label, '{sp-keys:hj}');
+  assert.equal(label(hj, 'shuangpin-xiaohe'), 'HJ\nang an');
+  assert.equal(E.checkLayout(hj, '0.8.1', null).minApp, '0.8.1');
+  const schemes = LM.IMES.filter((i) => i.input.ime === 'shuangpin');
+  assert.equal(schemes.length, 11);
+  for (const s of schemes) assert.ok(Object.keys(s.texts).length > 14, s.label);
+});
+
 test('a condition in words, every one the app\'s boards use', () => {
   assert.equal(LM.whenWords('field=url|email'), '在网址框或邮箱框里时');
   assert.equal(LM.whenWords('!ime=english', 'nine'), '除了输入法是英文时');
@@ -746,7 +763,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // (form.js, maker.js, style.css) count here too, for what only the theme maker uses of them
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 3_085_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 3_105_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -852,7 +869,7 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   const cell = LE.parse(n).rows.flatMap((r) => r.cells).find((c) => !c.a.width);
   assert.equal(cell ? LE.widthOf(n, LE.parse(n), cell) : '22', '22', 'the board\'s <defaults>');
   assert.deepEqual([LE.snap(1.26, 10), LE.snap(1.24, 10), LE.snap(0.1, 10), LE.snap(14.4, 100), LE.snap(400, 10)], [1.5, 1, 0.5, 14, 100]);
-  for (const raw of [null, 'x', '{case:x}', '{punct:,}', '{ime-name}', '{punct:,}{punct:.}']) {
+  for (const raw of [null, 'x', '{case:x}', '{punct:,}', '{sp-keys:vb}', '{ime-name}', '{punct:,}{punct:.}']) {
     const p = LE.labelParts(raw);
     assert.equal(LE.labelText(p.type, p.arg), raw, String(raw));
   }
@@ -1135,20 +1152,21 @@ const drawn = (l, input) => {
   return s.scene.json().keys;
 };
 
-test('the examples: 17 键, AZERTY, 大按键数字键盘, each its name its label, checked clean where it says it is used', () => {
-  assert.deepEqual(EXAMPLES.map((x) => [x.id, x.label]), [['k17', '17 键'], ['azerty', 'AZERTY'], ['big-number', '大按键数字键盘']]);
-  const used = { k17: [['pinyin', 'shuangpin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
+test('the examples: 17 键, 小鹤 17 键, AZERTY, 大按键数字键盘, each its name its label, checked clean where it says it is used', () => {
+  assert.deepEqual(EXAMPLES.map((x) => [x.id, x.label]), [['k17', '17 键'], ['xiaohe17', '小鹤 17 键'], ['azerty', 'AZERTY'], ['big-number', '大按键数字键盘']]);
+  const used = { k17: [['pinyin', 'shuangpin'], []], xiaohe17: [['pinyin', 'shuangpin'], []], azerty: [['pinyin', 'shuangpin', 'english', 'table'], []], 'big-number': [[], ['full']] };
   for (const x of EXAMPLES) {
     assert.ok(x.note, x.id);
     assert.equal(LM.info(x.xml).id, x.id, 'the file is its id');
-    const r = E.checkLayout(x.xml, FORMAT.version, material);
+    const app = x.id === 'xiaohe17' ? '0.8.1' : '0.6.1';
+    const r = E.checkLayout(x.xml, app, material);
     assert.deepEqual([...r.errors].map((f) => f.key), [], x.id);
     assert.deepEqual([...r.warnings].map((f) => f.key), [], x.id + ': not even a warning, as an example');
     assert.deepEqual([[...r.ims], [...r.pads]], used[x.id], x.id);
-    assert.equal(r.minApp, '0.6.1');
+    assert.equal(r.minApp, app);
     const m = LM.info(x.xml).meta;
     assert.equal(m.license, 'CC0-1.0', x.id);
-    assert.equal(m['min-app'], '0.6.1', x.id);
+    assert.equal(m['min-app'], app, x.id);
     assert.ok(m.description, x.id);
     assert.ok(Buffer.byteLength(x.xml) < FORMAT.limits.bytes);
   }

@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.behavior.KeysSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.PacksFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.SoundSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.VoiceSettingsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.im.ShuangpinSchemesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeFragment
 import org.fcitx.fcitx5.android.ui.main.settings.theme.ThemeSettingsFragment
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
@@ -78,6 +79,9 @@ object SettingsPages {
         // its row is a setting on each input method's page (InputMethodSettings.NINE_KEYS), found there
         SettingsRoute.T9Letters::class.java to Source.Hand(
             SettingsRoute.T9Letters, R.string.t9_letters, NineKeyLettersFragment, under = listOf(R.string.input_methods), listed = false,
+        ),
+        SettingsRoute.ShuangpinSchemes::class.java to Source.Hand(
+            SettingsRoute.ShuangpinSchemes(), R.string.shuangpin_schemes, ShuangpinSchemesFragment, under = listOf(R.string.input_methods), listed = false,
         ),
         SettingsRoute.SharedInput::class.java to Source.Listed { ctx, _, into -> SettingsIndex.sharedInput(ctx, into) },
         SettingsRoute.Addresses::class.java to Source.Hand(

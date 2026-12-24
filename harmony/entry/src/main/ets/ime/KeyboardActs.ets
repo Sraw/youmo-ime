@@ -441,7 +441,7 @@ export class KeyboardActs {
     }
     const caps = this.shift !== 'none';
     const settings = Typing.keySettings();
-    const semicolon = semicolonKey(this.shown.im, this.shown.scheme);
+    const semicolon = semicolonKey(this.shown.im, this.shown.semicolon);
     const punctuation = Typing.punctuation();
     this.punctuation = punctuation;
     const swipes = settings.keySwipes;
@@ -470,6 +470,9 @@ export class KeyboardActs {
     envOf.texts.alts = keys?.readings() ?? {};
     envOf.input.ime = this.english() ? 'english' : semicolon ? 'shuangpin' : 'pinyin';
     envOf.input.schemeTypes = semicolon ? ['semicolon'] : [];
+    if (this.shown.im === SHUANGPIN && !this.shown.plain) {
+      Object.keys(this.shown.schemeHints).forEach((k: string) => envOf.texts.other[k] = this.shown.schemeHints[k]);
+    }
     const typing = this.shown.preedit.length > 0;
     envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
     if (this.shownBoard() === 'Stroke') {
@@ -1379,7 +1382,7 @@ export class KeyboardActs {
       return { send: chars === undefined ? k.actions.get('send') ?? '' : chars[i], left: b.left, top: b.top, right: b.right, bottom: b.bottom };
     });
     return tapOn(boxes, keys.indexOf(key), this.downX, this.downY, this.density,
-      chars === undefined ? letterSends(semicolonKey(this.shown.im, this.shown.scheme)) : /^.$/);
+      chars === undefined ? letterSends(semicolonKey(this.shown.im, this.shown.semicolon)) : /^.$/);
   }
 
   readonly letterKeys: LetterKeys = new LetterKeys();

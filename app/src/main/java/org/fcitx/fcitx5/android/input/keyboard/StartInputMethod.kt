@@ -57,7 +57,7 @@ internal object StartInputMethod {
     }
 
     internal fun encode(kept: Kept): String? {
-        val scheme = EngineSettings.SCHEMES.entries.firstOrNull { it.value === kept.scheme }?.key ?: return null
+        val scheme = EngineSettings.SCHEMES.entries.firstOrNull { it.value == kept.scheme }?.key ?: "${kept.scheme.name}${if (kept.scheme.types(';')) ";" else ""}"
         val e = kept.entry
         return listOf(e.uniqueName, e.name, e.icon, e.label, e.languageCode, scheme).joinToString(SEPARATOR)
     }
@@ -65,7 +65,10 @@ internal object StartInputMethod {
     internal fun decode(text: String): Kept? {
         val f = text.split(SEPARATOR)
         if (f.size != FIELDS || f[0].isEmpty()) return null
-        val scheme = EngineSettings.SCHEMES[f[5]] ?: return null
+        val own = f[5].removeSuffix(";")
+        val scheme = EngineSettings.SCHEMES[f[5]]
+            ?: ShuangpinScheme.own(own, semicolon = own != f[5]).takeIf { EngineSettings.isOwnScheme(own) }
+            ?: return null
         return Kept(InputMethodEntry(f[0], f[1], f[2], f[3], f[4]), scheme)
     }
 

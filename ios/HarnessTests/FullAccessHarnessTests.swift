@@ -6,7 +6,8 @@ final class FullAccessHarnessTests: HarnessCase {
 
     private func group(writable: Bool) throws {
         let all = FileManager.default.enumerator(at: h.home, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
-        let dirs = [h.home] + all.filter(\.hasDirectoryPath)
+        // nor the words' own directories, copied with their mode: the copy could not be deleted
+        let dirs = [h.home] + all.filter { $0.hasDirectoryPath && !$0.deletingLastPathComponent().pathComponents.contains("engine") }
         for d in dirs { try FileManager.default.setAttributes([.posixPermissions: writable ? 0o755 : 0o555], ofItemAtPath: d.path) }
         // a file is written in place too. Not the pack, the run's own, linked; nor the words, which the keyboard copies
         // to open for writing: the copy would take this mode along, as no sandbox gives it one ([contents] sees to them)
@@ -19,8 +20,8 @@ final class FullAccessHarnessTests: HarnessCase {
         Set((FileManager.default.enumerator(atPath: h.home.path)?.allObjects as? [String]) ?? [])
     }
 
-    private func without(_ more: [String] = [], options: String = "") throws {
-        try launch(more, options: options)
+    private func without(_ more: [String] = [], methods: String = "engine-pinyin,keyboard-us", options: String = "") throws {
+        try launch(more, methods: methods, options: options)
         h.hide()
         try group(writable: false)
         h.fullAccess = false
@@ -53,6 +54,24 @@ final class FullAccessHarnessTests: HarnessCase {
         h.show()
         XCTAssertFalse(app.staticTexts["notice"].exists, "said three times")
         XCTAssertEqual(files(), before)
+    }
+
+    /// 双拼 by a scheme of the user's own, read from the group; one the app changed since is typed from the next field.
+    // @Uat("SP-124")
+    func testAnOwnSchemeTypesWithoutFullAccess() throws {
+        try harness()
+        XCTAssertNil(schemeAddReady(userDir: Schemes.dir, id: "Sogou").error)
+        try without(methods: "engine-shuangpin", options: "ShuangpinProfile=Sogou")
+        XCTAssertTrue(app.buttons["key-;"].exists)
+        type("nihk")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        try group(writable: true)
+        let text = try XCTUnwrap(schemeText(userDir: Schemes.dir, id: "Sogou")).replacingOccurrences(of: "ao=K", with: "ao=C")
+        XCTAssertNil(schemeKeep(userDir: Schemes.dir, bytes: Data(text.utf8), name: "搜狗", over: "Sogou").error)
+        try group(writable: false)
+        h.otherField()
+        type("nihc")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
     }
 
     /// What the engine is told of a field that holds text, and of it again once the cursor moved there.

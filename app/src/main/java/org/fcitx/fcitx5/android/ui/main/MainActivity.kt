@@ -304,6 +304,7 @@ class MainActivity : AppCompatActivity() {
             OpenedFile.BACKUP -> SettingsRoute.Backup(uri)
             OpenedFile.THEME -> SettingsRoute.OpenedLook(uri, layout = false)
             OpenedFile.LAYOUT -> SettingsRoute.OpenedLook(uri, layout = true)
+            OpenedFile.SCHEME -> SettingsRoute.ShuangpinSchemes(uri)
             OpenedFile.PACK, OpenedFile.OTHER -> null
         }
         if (page != null) {

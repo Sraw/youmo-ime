@@ -106,6 +106,8 @@ object LayoutCheck {
         // the bar's flags and actions: an older app reads neither the board nor them
         "expanded-bottom" to "0.7.3",
         "commands-080" to "0.8.0",
+        // an older app does not read the layout
+        Text.SP_KEYS to "0.8.1",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -132,7 +134,7 @@ object LayoutCheck {
         val warnings = ArrayList<Finding>()
         val newRule: (Finding) -> Unit = { if (strict) errors += it else warnings += it }
         val source = text.removePrefix(BOM)
-        val layout = read(text, errors) ?: return Report(errors, warnings, null, emptyList(), emptyList(), emptyList(), BASE_VERSION)
+        val layout = readAsTheApp(text, appVersion, errors) ?: return Report(errors, warnings, null, emptyList(), emptyList(), emptyList(), BASE_VERSION)
         val minApp = minApp(layout)
         val pads = if (layout.family == "number") layout.pads ?: listOf("full") else emptyList()
         layout.meta?.minApp?.let { if (ThemeReader.newer(it, appVersion)) errors += Finding(0, "newer", listOf(it)) }
@@ -244,6 +246,7 @@ object LayoutCheck {
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
         if (actions(layout).any { it.second in COMMANDS_080 }) add("commands-080")
+        setOf(Text.SP_KEYS).filterTo(this) { labelled(layout, it) }
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
@@ -251,6 +254,9 @@ object LayoutCheck {
         if (layout.family == LayoutLacks.LUAN17) add(LayoutLacks.LUAN17)
         if (layout.family == BoardOnly.EXPANDED_BOTTOM || BoardOnly.usesBar(layout, ::usesFlag, actions(layout).map { it.second })) add(BoardOnly.EXPANDED_BOTTOM)
     }
+
+    private fun labelled(layout: Layout, binding: String) =
+        ownCells(layout).filterIsInstance<Key>().any { k -> states(k, k.attrs).any { (it.label as? Text.Binding)?.name == binding } }
 
     private val COMMANDS_063 = setOf(
         "shortcut:switch_input_method", "shortcut:choose_input_method", "shortcut:select_to_start", "shortcut:select_to_end",
@@ -278,7 +284,6 @@ object LayoutCheck {
         is Gap -> 1
     }
 
-    private const val BOM = "\uFEFF"
     internal val ROLES = setOf("backspace", "enter", "lang")
 
     /**
@@ -398,18 +403,6 @@ object LayoutCheck {
         }
     }
 
-    // as the app reads a file: byte limit, then the BOM dropped (PackLayouts.read)
-    private fun read(text: String, errors: MutableList<Finding>): Layout? {
-        val bytes = text.encodeToByteArray().size
-        if (bytes > PackLayouts.MAX_BYTES) {
-            errors += Finding(0, "too-big", listOf(bytes.toString(), PackLayouts.MAX_BYTES.toString()))
-            return null
-        }
-        val parsed = LayoutReader.layout(text.removePrefix(BOM))
-        parsed.problems().takeIf { parsed !is Parsed.Ok }?.forEach { errors += Finding(it.line, "read", listOf(it.message)) }
-        return (parsed as? Parsed.Ok)?.value
-    }
-
     /** What stops a stored user layout from being drawn: the file is not trusted, so the scene-free errors are asked again. */
     fun loaded(layout: Layout, sources: Sources, appVersion: String): List<Finding> {
         val errors = ArrayList<Finding>()
@@ -520,7 +513,7 @@ object LayoutCheck {
     // a letter binding, or text the eye takes for letters ([Sight.readsAsLetters])
     private fun showsLetter(label: Text?): Boolean = when (label) {
         is Text.Literal -> Sight.readsAsLetters(label.text)
-        is Text.Binding -> label.name in Text.WITH_LETTER || label.name in Text.WITH_NUMBER || label.name == Text.GROUP ||
+        is Text.Binding -> label.name in Text.WITH_LETTER || label.name in Text.WITH_NUMBER || label.name == Text.GROUP || label.name == Text.SP_KEYS ||
             (label.name == Text.PUNCT && Sight.readsAsLetters(label.arg.orEmpty()))
         null -> false
     }
@@ -902,6 +895,26 @@ private object Sight {
         0x1100, 0x11FF, 0x2E80, 0x2FDF, 0x3000, 0x31FF, 0x3400, 0x4DBF, 0x4E00, 0x9FFF, 0xA960, 0xA97F, 0xAC00, 0xD7FF,
         0xF900, 0xFAFF, 0xFF65, 0xFFDC,
     )
+}
+
+private const val BOM = "\uFEFF"
+
+// as the app reads a file: byte limit, then the BOM dropped (PackLayouts.read)
+private fun readAsTheApp(text: String, appVersion: String, errors: MutableList<LayoutCheck.Finding>): Layout? {
+    val bytes = text.encodeToByteArray().size
+    if (bytes > PackLayouts.MAX_BYTES) {
+        errors += LayoutCheck.Finding(0, "too-big", listOf(bytes.toString(), PackLayouts.MAX_BYTES.toString()))
+        return null
+    }
+    val source = text.removePrefix(BOM)
+    val parsed = LayoutReader.layout(source)
+    // a later app's binding reads as a mistake: which app it wants says more
+    if (parsed !is Parsed.Ok) LayoutReader.laterBuild(source, appVersion)?.let {
+        errors += LayoutCheck.Finding(0, "newer", listOf(it))
+        return null
+    }
+    parsed.problems().takeIf { parsed !is Parsed.Ok }?.forEach { errors += LayoutCheck.Finding(it.line, "read", listOf(it.message)) }
+    return (parsed as? Parsed.Ok)?.value
 }
 
 /** A key of an app name writing a long press, corner, swipe or letters other than the app key's: ignored, so the file is told. */

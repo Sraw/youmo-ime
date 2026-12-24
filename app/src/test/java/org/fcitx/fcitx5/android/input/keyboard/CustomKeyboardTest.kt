@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.fixture
@@ -207,6 +208,22 @@ class CustomKeyboardTest {
         val column = (0 until t9.childCount).map { t9.getChildAt(it) }.filterIsInstance<ScrollView>().single()
         assertEquals(View.VISIBLE, column.visibility)
         assertEquals(slot.bounds.width.roundToInt(), column.width)
+    }
+
+    @Test
+    @Uat("SP-121")
+    fun theNineKeysShowTheSchemesFinalsWhile双拼IsTyped() {
+        val nine = own("my-nine", base = "nine") { it.replace("label=\"{nine-letters:2}\"", "label=\"{sp-keys:abc}\"") }!!
+        val was = EngineState.shuangpinHints
+        try {
+            EngineState.shuangpinHints = mapOf("sp-hint:a" to "a", "sp-hint:b" to "in", "sp-hint:c" to "ao")
+            val t9 = T9Keyboard(context, TestThemes.PixelDark, shuangpin = true, semicolon = false, custom = "${nine.id}@${nine.stamp}").laidOut()
+            t9.onInputMethodUpdate(InputMethodEntry(InputMethodCatalog.SHUANGPIN, "", "", "", "zh_CN"))
+            t9.catchUpMinute()
+            assertEquals("ABC\na in ao", labelOf(t9, "2"))
+        } finally {
+            EngineState.shuangpinHints = was
+        }
     }
 
     // ST-221's layout: a row of its own over the bottom one, the nine keys' list across it

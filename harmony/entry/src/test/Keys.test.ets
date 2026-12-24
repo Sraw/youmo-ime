@@ -32,7 +32,7 @@ export default function keysTest() {
       expect(strokeBy('action:stroke-any')).assertEqual('any');
       expect(strokeBy('action:paste')).assertUndefined();
       expect(typedOf('h', 'key', true).key).assertUndefined();
-      expect(semicolonKey(SHUANGPIN, 'MS') && !semicolonKey(SHUANGPIN, 'Xiaohe') && !semicolonKey(PINYIN, 'MS')).assertTrue();
+      expect(semicolonKey(SHUANGPIN, true) && !semicolonKey(SHUANGPIN, false) && !semicolonKey(PINYIN, true)).assertTrue();
       expect(shownBoard('Symbol', 'PinyinNine')).assertEqual('Symbol');
     });
 

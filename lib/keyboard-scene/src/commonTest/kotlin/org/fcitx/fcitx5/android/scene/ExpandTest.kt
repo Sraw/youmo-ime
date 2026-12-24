@@ -208,6 +208,24 @@ class ExpandTest {
     }
 
     @Test
+    fun aKeyOfSeveralLettersShowsWhatDoublePinyinHasOnThem() {
+        fun read(key: String) = LayoutReader.layout(
+            """<keyboard xmlns="${LayoutReader.NAMESPACE}" id="t" name="t" family="symbols" columns="10"><row>$key</row></keyboard>""",
+        )
+        val l = read("""<key id="v" label="{sp-keys:vq}" letters="vq"/><key id="q" label="q" alt="{sp-hint:q}"/>""").ok()
+        fun of(other: Map<String, String>) =
+            Expand.rows(l, emptyMap(), env.copy(texts = env.texts.copy(other = other, letterCase = LetterCase.Upper))).ok()[0].items.map { it as ExpandedKey }
+        // the initials of both before their finals, one on both keys once
+        val (v, q) = of(mapOf("sp-hint:v" to "zh ui üe", "sp-hint:q" to "iu üe"))
+        assertEquals("VQ\nzh ui üe iu", v.label)
+        assertEquals("V Q", v.a11y)
+        assertEquals("iu üe", q.alt)
+        // another input method's: the letters alone
+        assertEquals("VQ", of(emptyMap())[0].label)
+        assertTrue(read("""<key id="v" label="v" alt="{sp-keys:vq}"/>""").orNull() == null)
+    }
+
+    @Test
     fun aScreenReaderHearsTheLetterAsFollowingShiftShowsIt() {
         val l = LayoutReader.layout(
             """

@@ -38,6 +38,8 @@ final class SceneView: UIView {
     struct Method: Equatable {
         var im = InputMethod.pinyin
         var scheme = ""
+        /// What 双拼's scheme has on each key, by a layout's binding (`sp-hint:q`).
+        var hints: [String: String] = [:]
         /// The keyboard chosen for [im], by `Layout`'s name.
         var letters = "Text"
         var field = "text"
@@ -387,7 +389,7 @@ final class SceneView: UIView {
             input["tableExtra"] = tableExtra(keys: table?.keys ?? "", corners: firsts, labelled: labelled)
         }
         input.merge(panels?.input ?? [:]) { _, panel in panel }
-        let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) })
+        let roots = Dictionary(uniqueKeysWithValues: (table?.labels ?? [:]).map { ("root:\($0.key)", $0.value) }).merging(method.hints) { a, _ in a }
         var env: [String: Any] = [
             "width": Double(bounds.width * s), "height": Double(bounds.height * s), "density": Double(s), "dark": source.dark,
             "landscape": landscape, "compact": compact, "oneHanded": oneHanded,

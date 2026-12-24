@@ -30,7 +30,7 @@ macro_rules! mirrors {
 mirrors! {
     BackupPlatform of Platform { Android, Ios, Ohos }
     BackupKind of ItemKind {
-        Settings, InputMethods, Learning, EnglishBlocked, CustomPhrase, CommonWords, RareChars, VoiceWriting, AuxCode,
+        Settings, InputMethods, Learning, EnglishBlocked, CustomPhrase, CommonWords, RareChars, VoiceWriting, AuxCode, Shuangpin,
         QuickPhrase, QuickPhraseState, Dictionary, FcitxConfig, Theme, Layout, Favorites, Android,
     }
     /// Replace: the phone's taken away, the backup's put in its place; Merge: the phone's others kept; Clear: the

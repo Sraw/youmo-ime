@@ -1,7 +1,9 @@
 //! Kotlin `Expand`, `ExpandedRow` and the expanded items: a layout's rows as they show in an environment.
 use super::env::{Env, LetterCase, Shift, Texts, letter_case};
 use crate::kt::{OMap, oget};
-use crate::layout::model::{Cell, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width};
+use crate::layout::model::{
+    Cell, Facts, Fragment, Gap, Key, KeyAttrs, Layout, Part, Row, RowSplit, Slot, Text, Width, text::SP_KEYS,
+};
 use crate::parsed::{Parsed, Problems};
 use crate::scene::KeyState;
 
@@ -195,6 +197,12 @@ fn reading(attrs: &KeyAttrs, env: &Env) -> Option<String> {
 }
 
 fn heard(attrs: &KeyAttrs, label: Option<&str>, env: &Env) -> Option<String> {
+    // the letters: what is under them is for the eye
+    if let Some(Text::Binding { name, arg: Some(a) }) = &attrs.label
+        && name == SP_KEYS
+    {
+        return Some(a.to_uppercase());
+    }
     if env.texts.letter_case == LetterCase::Shift {
         return label.map(str::to_string);
     }
@@ -268,6 +276,7 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
             .cloned()
             .unwrap_or_else(|| cased(arg, env)),
         "group" => letter_case::shown(arg, letter_case::upper(texts.letter_case, env.shift, true, false)),
+        SP_KEYS => sp_keys(arg, env),
         "alt" => texts.alts.as_ref().and_then(|a| oget(a, format!("full/{arg}").as_str()).cloned()).unwrap_or_default(),
         "punct" => arg
             .chars()
@@ -284,6 +293,31 @@ fn binding(name: &str, arg: &str, env: &Env) -> String {
             .cloned()
             .unwrap_or_default(),
     }
+}
+
+fn sp_letters(letters: &str, env: &Env) -> String {
+    letter_case::shown(letters, letter_case::upper(env.texts.letter_case, env.shift, true, false))
+}
+
+// its letters, then a line of what they type: initials first, each once; with no 双拼 the letters alone
+fn sp_keys(letters: &str, env: &Env) -> String {
+    let mut on: Vec<&str> = Vec::new();
+    for c in letters.chars() {
+        let hint = oget(&env.texts.other, format!("sp-hint:{c}").as_str()).map_or("", String::as_str);
+        for part in hint.split(' ').filter(|p| !p.is_empty()) {
+            if !on.contains(&part) {
+                on.push(part);
+            }
+        }
+    }
+    let shown = sp_letters(letters, env);
+    if on.is_empty() {
+        return shown;
+    }
+    let (finals, mut parts): (Vec<&str>, Vec<&str>) =
+        on.into_iter().partition(|p| p.starts_with(['a', 'e', 'i', 'o', 'u', 'v', 'ü']));
+    parts.extend(finals);
+    format!("{shown}\n{}", parts.join(" "))
 }
 
 fn cased(letter: &str, env: &Env) -> String {

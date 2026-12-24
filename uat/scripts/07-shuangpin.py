@@ -765,3 +765,6 @@ case("SP-108",
 
 
 case("SP-112", platforms="harmony,ios", needs="manual:鸿蒙和 iPhone 模拟器上导入 17 键，拼音和双拼各打一遍")(lambda d: None)
+
+
+case("SP-124", platforms="ios", needs="ios,iosunit:harness 的 FullAccessHarnessTests.testAnOwnSchemeTypesWithoutFullAccess")(lambda d: None)

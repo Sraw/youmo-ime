@@ -62,13 +62,18 @@ class OpenedFileTest {
     )
 
     @Test
-    @Uat("ST-535", "ST-536", "ST-537")
+    @Uat("ST-535", "ST-536", "ST-537", "SP-125")
     fun aThemeByItsFirstEntryALayoutByItsRootThenByTheirNames() {
         fun text(t: String, name: String? = null) = of(t.toByteArray(), name)
         assertRows(
             "a 4.0 pack without its name, as the app and the web maker write it" to {
                 assertEquals(OpenedFile.THEME, of(zip("theme.xml", "key.png")))
                 assertEquals(OpenedFile.OTHER, of(zip("key.png", "theme.xml")))
+            },
+            "a double pinyin scheme by its first section, or by its name" to {
+                assertEquals(OpenedFile.SCHEME, text("\uFEFF; 群友的\r\n[方案]\r\n方案名称=我的小鹤\r\n"))
+                assertEquals(OpenedFile.SCHEME, text("iu=Q", "mine.YOUMOSP"))
+                assertEquals(OpenedFile.OTHER, text("你好\n[方案]\n"))
             },
             "a 3.0 theme's first entry says nothing: its name does, damaged ones too" to {
                 assertEquals(OpenedFile.THEME, of(zip("mine.json"), "mine.theme"))

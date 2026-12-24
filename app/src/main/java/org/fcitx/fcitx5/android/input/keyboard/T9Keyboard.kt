@@ -507,6 +507,7 @@ class T9Keyboard(
         val input = base.copy(ime = if (english) "english" else base.ime, composing = columnState.composing)
         val texts = Texts(
             alts = keyReadings(layout),
+            other = schemeTexts.toDraw(keysIm),
             imeName = shownImeName.orEmpty(),
             letterCase = LetterCaseRule.forIme(letterCase.case, english),
             nineLetters = ('2'..'9').associate { d -> d.toString() to lettersOn(d, letters, english, shuangpin).let { if (english && shift.upper) it.uppercase() else it } },

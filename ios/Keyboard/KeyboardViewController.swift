@@ -554,6 +554,7 @@ final class KeyboardViewController: UIInputViewController {
                                  suggests: options["EnglishSuggest"] != "False", password: t.password,
                                  address: t.kind != "text")
         keys.method = SceneView.Method(im: typing.im, scheme: typing.scheme,
+                                       hints: typing.im == InputMethod.shuangpin && !t.password ? typing.schemeHints : [:],
                                        letters: UserLayouts.shared.letters(im: typing.im, password: t.password),
                                        field: t.kind, table: typing.table())
         panels.methodShown()
@@ -743,6 +744,7 @@ final class KeyboardViewController: UIInputViewController {
         mayLearn = t.learned && !seenSecret
         field = now
         keys.returnKey = t.returnKey
+        Typing.shared.readScheme()
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
         if !again {
@@ -789,6 +791,9 @@ final class KeyboardViewController: UIInputViewController {
         tell(started: true)
         if brokenPack {
             notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
+        } else if !unkeptSaid, let unread = Typing.shared.takeSchemeUnread() {
+            unkeptSaid = true
+            notices.say(unread)
         } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
             accessSaid = true
             notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)

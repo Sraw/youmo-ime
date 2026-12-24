@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
  * compare): the other forms' drawing is the built-in boards' snapshots'.
  */
 class ExampleLayoutsTest {
-    private val ids = listOf("k17", "azerty", "big-number")
+    private val ids = listOf("k17", "xiaohe17", "azerty", "big-number")
 
     private fun example(id: String) = testData("../../../../../web/theme-maker/examples/layouts/$id.layout")
 
@@ -45,15 +45,17 @@ class ExampleLayoutsTest {
     fun eachChecksCleanWhereItSaysItIsUsed() {
         val used = mapOf(
             "k17" to (listOf("pinyin", "shuangpin") to emptyList()),
+            "xiaohe17" to (listOf("pinyin", "shuangpin") to emptyList()),
             "azerty" to (listOf("pinyin", "shuangpin", "english", "table") to emptyList()),
             "big-number" to (emptyList<String>() to listOf("full")),
         )
         for (id in ids) {
-            val r = LayoutCheck.check(example(id), sources, "0.6.1", Fixtures.materialLight)
+            val app = if (id == "xiaohe17") "0.8.1" else "0.6.1"
+            val r = LayoutCheck.check(example(id), sources, app, Fixtures.materialLight)
             assertEquals(emptyList(), r.errors, id)
             assertEquals(emptyList(), r.warnings, id)
             assertEquals(used.getValue(id), r.ims to r.pads, id)
-            assertEquals("0.6.1", r.minApp, id)
+            assertEquals(app, r.minApp, id)
         }
     }
 

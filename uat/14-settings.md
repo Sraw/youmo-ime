@@ -413,9 +413,9 @@
 
 ### ST-42 [P1] 双拼页的「键盘」
 - **前提**：B0-设置，添加「双拼」。
-- **操作**：**输入法 → 双拼** 看「方案」下面的「键盘」；改成「18 键」，回测试页点「普通文本」框，换到双拼，点 BN IO，量编码行（`code_row_text` 的高度）；回设置改成「九键」，回测试页点 6 4 量编码行；改回「全键盘」。
+- **操作**：**输入法 → 双拼** 看「方案」和「我的双拼方案」下面的「键盘」；改成「18 键」，回测试页点「普通文本」框，换到双拼，点 BN IO，量编码行（`code_row_text` 的高度）；回设置改成「九键」，回测试页点 6 4 量编码行；改回「全键盘」。
 - **预期**：「键盘」默认是「全键盘」，可选 全键盘 / 18 键 / 14 键 / 九键（方案是微软时没有 14 键，见 SP-26），说明写着九键上重码多、实体键盘仍按全键盘打。改了回到框里马上就是那个键盘，不用重启。18 键时编码行 32dp，右边有音节条；九键时编码行也是 32dp，没有音节条（音节在左边那一列）。**通用输入** 的 **在键上划** 下面只写着选了哪个。
-- **JVM**：`SettingsUatTest.shuangpinsKeyboardUnderItsScheme`（方案下面是键盘，默认全键盘，四选一，说明照写，在键上划只写选了哪个）、`KeyboardChoiceUatTest.shuangpinsEighteenThenNineKeysChosenAreThereAtTheNextFocus`（下一次聚焦就是 18 键、九键，编码行都是 32dp）；音节条在哪见 `KeyboardWindowTest`；设备上不跑。
+- **JVM**：`SettingsUatTest.shuangpinsKeyboardUnderItsScheme`（方案下面是我的双拼方案、键盘，默认全键盘，四选一，说明照写，在键上划只写选了哪个）、`KeyboardChoiceUatTest.shuangpinsEighteenThenNineKeysChosenAreThereAtTheNextFocus`（下一次聚焦就是 18 键、九键，编码行都是 32dp）；音节条在哪见 `KeyboardWindowTest`；设备上不跑。
 
 ### ST-43 [P1] 0.5 的滑行输入、笔画筛选两个开关带进「在键上划」
 - **前提**：三台装着 0.5.x 的手机，**通用输入** 里分别开着 **滑行输入**、开着 **笔画筛选**、两个都关着，升级到这一版。

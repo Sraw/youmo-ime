@@ -40,6 +40,7 @@ mod panics;
 mod pet_door;
 mod restore_door;
 mod scene;
+mod scheme_door;
 mod settings_door;
 mod sizes_door;
 mod sticky_door;

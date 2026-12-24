@@ -63,6 +63,7 @@ private struct InputMethodSettings: View {
     // looked up once shown: it opens the pack
     @State private var has98 = true
     @State private var keyboards = KeyboardChoice.Choices.nothing
+    @State private var schemes: [SchemeRow] = []
 
     private struct Table {
         let group: String
@@ -86,9 +87,18 @@ private struct InputMethodSettings: View {
             if case .these(let all) = keyboards, all.now == "NineKeys" { nineKeys }
             switch im {
             case InputMethod.shuangpin:
-                Choice(title: "双拼方案", key: EngineOptions.scheme, values: [
-                    ("Ziranma", "自然码"), ("MS", "微软"), ("Xiaohe", "小鹤"), ("Shoudao", "首道"), ("Luan17", "乱序17"),
-                ], fallback: "Xiaohe")
+                if !schemes.isEmpty {
+                    // made anew with what 我的双拼方案 changed
+                    Choice(title: "双拼方案", key: EngineOptions.scheme, values: schemes.map { ($0.stored, $0.name) },
+                           fallback: schemes.first { $0.inUse }?.stored ?? Schemes.xiaohe)
+                        .id(schemes.map { "\($0.stored) \($0.name) \($0.inUse)" }.joined(separator: "\n"))
+                }
+                Section {
+                    NavigationLink { SchemesView() } label: {
+                        SettingLabel(title: "我的双拼方案", summary: "导入、修改、分享方案，看每个方案的键位")
+                    }
+                    .accessibilityIdentifier("schemes")
+                }
                 Switch(title: "编码行显示双拼按键", note: "编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）",
                        key: "ShuangpinKeysShown", fallback: false)
                 let slips = settingRows(stored: SettingValues.stored(), facts: [])[Self.slips]?.enabled != false
@@ -119,7 +129,10 @@ private struct InputMethodSettings: View {
         }
         .modifier(KeyboardChoice(im: im, state: $keyboards))
         .navigationTitle(InputMethod.name(im))
-        .onAppear { has98 = Shared.pack.map { packHasWubi98(path: $0.path) } ?? false }
+        .onAppear {
+            has98 = Shared.pack.map { packHasWubi98(path: $0.path) } ?? false
+            if im == InputMethod.shuangpin { schemes = schemeRows(userDir: Schemes.dir, stored: Schemes.stored).filter(\.reads) }
+        }
     }
 
     /// 九键's, while this input method's keyboard is the nine keys.

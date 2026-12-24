@@ -19,6 +19,9 @@ enum class OpenedFile {
     THEME,
     LAYOUT,
 
+    /** a 双拼 scheme: `.youmosp`, or fcitx5's own `.ini` */
+    SCHEME,
+
     /** a dictionary or word list, or a file that is none: the dictionary import says which */
     OTHER,
     ;
@@ -52,6 +55,7 @@ enum class OpenedFile {
             "youmobackup" -> BACKUP
             "theme" -> THEME
             "layout" -> LAYOUT
+            "youmosp" -> SCHEME
             else -> OTHER
         }
 
@@ -76,8 +80,13 @@ enum class OpenedFile {
                 if (n < 0) break
                 got += n
             }
-            return if (isLayout(head.decodeToString(0, got))) LAYOUT else OTHER
+            val text = head.decodeToString(0, got)
+            return if (isLayout(text)) LAYOUT else if (isScheme(text)) SCHEME else OTHER
         }
+
+        // its first section, after comments
+        private fun isScheme(text: String) =
+            text.removePrefix(BOM.toString()).lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() && it[0] !in "#;" } == SCHEME_SECTION
 
         // <keyboard after the declaration and comments, by hand: the import's reader refuses what is wrong further on
         private fun isLayout(text: String): Boolean {
@@ -94,6 +103,7 @@ enum class OpenedFile {
         }
 
         private const val BOM = '\uFEFF'
+        private const val SCHEME_SECTION = "[方案]"
         private const val ROOT = "<keyboard"
         private val SKIPPED = listOf("<?" to "?>", "<!--" to "-->")
     }

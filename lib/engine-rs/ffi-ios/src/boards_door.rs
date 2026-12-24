@@ -7,10 +7,10 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::im_keyboards::{self, ImKeyboard, Layout, spells_words};
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
 use youmo_board::letter_keys::semicolon_key;
+use youmo_board::scheme_page;
 use youmo_engine::pinyin::NineKeyLetters;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{NINE_DIGITS, NINE_LETTERS};
-use youmo_engine::runtime::settings::EngineSettings;
 use youmo_scene::layout::user;
 
 /// The settings' names of the keyboards (`pinyin_keyboard` and the others), as Android's `ImKeyboard`.
@@ -34,10 +34,8 @@ fn multi_tap_ms(setting: &str) -> i64 {
 }
 
 /// The engine's name of the stored `ShuangpinProfile`, empty for the default.
-pub(crate) fn scheme_name(stored: &str) -> &'static str {
-    let default = EngineSettings::default();
-    let shuangpin = if stored.is_empty() { default.shuangpin.clone() } else { stored.to_string() };
-    EngineSettings { shuangpin, ..default }.scheme_name()
+pub(crate) fn scheme_name(stored: &str) -> &str {
+    scheme_page::board_name(stored).unwrap_or("ZIRANMA")
 }
 
 pub(crate) fn layout_named(name: &str) -> Option<Layout> {

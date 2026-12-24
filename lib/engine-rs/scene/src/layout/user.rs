@@ -234,4 +234,16 @@ mod tests {
         assert!(newer(&at("99.0.0")));
         assert!(problems(&read(&at("99.0.0")).unwrap()).iter().any(|f| f.key == "newer"));
     }
+
+    // a binding this build does not know is told as a later app's, not as a mistake
+    #[test]
+    fn a_later_builds_binding_asks_for_an_update() {
+        let text = file("web/theme-maker/examples/layouts/azerty.layout").replacen("{case:a}", "{later:a}", 1);
+        let said = |v: &str| {
+            let text = text.replacen("min-app=\"0.6.1\"", v, 1);
+            report(&text, None, true).errors.into_iter().map(|f| f.key).collect::<Vec<_>>()
+        };
+        assert_eq!(said("min-app=\"99.0.0\""), ["newer"]);
+        assert_eq!((said("min-app=\"0.6.1\""), said("")), (vec!["read".into()], vec!["read".into()]));
+    }
 }

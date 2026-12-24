@@ -155,7 +155,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 15] = [
+pub const FEATURES: [(&str, &str); 16] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -175,6 +175,8 @@ pub const FEATURES: [(&str, &str); 15] = [
     // the bar's flags and actions: an older app reads neither the board nor them
     ("expanded-bottom", "0.7.3"),
     ("commands-080", "0.8.0"),
+    // an older app does not read the layout
+    (text::SP_KEYS, "0.8.1"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
@@ -243,7 +245,7 @@ pub fn check(text: &str, sources: &Sources, app_version: &str, theme: Option<&Rc
     let mut errors: Vec<Finding> = Vec::new();
     let mut warnings: Vec<Finding> = Vec::new();
     let source = text.strip_prefix(BOM).unwrap_or(text);
-    let Some(layout) = read(text, &mut errors) else {
+    let Some(layout) = read(text, app_version, &mut errors) else {
         return Report {
             errors,
             warnings,
@@ -527,6 +529,10 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     }
     if acts.iter().any(|(_, a)| COMMANDS_080.contains(&a.as_str())) {
         out.push("commands-080");
+    }
+    let sp_keys = |a: &KeyAttrs| matches!(&a.label, Some(Text::Binding { name, .. }) if name == text::SP_KEYS);
+    if own_keys(layout).iter().any(|k| states(k, &k.attrs).iter().any(sp_keys)) {
+        out.push(text::SP_KEYS);
     }
     if own_cells(layout).any(|c| matches!(c, Cell::Slot(s) if s.kind == reader::SCROLL)) {
         out.push("scroll");
@@ -895,13 +901,21 @@ pub(crate) fn name_problem(name: &str, sources: &Sources) -> Option<&'static str
 }
 
 // as the app reads a file: byte limit, then the BOM dropped (PackLayouts.read)
-fn read(text: &str, errors: &mut Vec<Finding>) -> Option<Layout> {
+fn read(text: &str, app_version: &str, errors: &mut Vec<Finding>) -> Option<Layout> {
     let bytes = text.len();
     if bytes > pack_layouts::MAX_BYTES {
         errors.push(found(0, "too-big", &[&bytes.to_string(), &pack_layouts::MAX_BYTES.to_string()]));
         return None;
     }
-    let parsed = reader::layout(text.strip_prefix(BOM).unwrap_or(text));
+    let source = text.strip_prefix(BOM).unwrap_or(text);
+    let parsed = reader::layout(source);
+    // a later app's binding reads as a mistake: which app it wants says more
+    if parsed.value().is_none()
+        && let Some(m) = reader::later_build(source, app_version)
+    {
+        errors.push(found(0, "newer", &[&m]));
+        return None;
+    }
     if parsed.value().is_none() {
         errors.extend(parsed.problems().iter().map(|p| found(p.line, "read", &[&p.message])));
     }
@@ -1125,6 +1139,7 @@ fn shows_letter(label: Option<&Text>) -> bool {
             text::WITH_LETTER.contains(&name.as_str())
                 || text::WITH_NUMBER.contains(&name.as_str())
                 || name == text::GROUP
+                || name == text::SP_KEYS
                 || (name == text::PUNCT && sight::reads_as_letters(arg.as_deref().unwrap_or("")))
         }
         None => false,

@@ -556,6 +556,7 @@ fn the_features_table_is_the_readers() {
         ("expanded-bottom", test_data("expanded-bottom.xml")),
         ("expanded-bottom action", with_row("<key id=\"fc\" kind=\"function\" label=\"×\" send=\"action:filter-clear\"/>", &q)),
         ("commands-080", q.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:chaizi\" label")),
+        ("sp-keys", with_row("<key id=\"sp\" kind=\"letter\" label=\"{sp-keys:qw;}\" send=\"q\"/>", &q)),
     ];
     let mut named: Vec<&str> = samples.iter().map(|(s, _)| s.split(' ').next().unwrap()).collect();
     named.dedup();

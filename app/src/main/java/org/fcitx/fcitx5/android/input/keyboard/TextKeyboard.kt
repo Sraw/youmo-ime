@@ -159,7 +159,7 @@ class TextKeyboard(
             // the corners as said, and a table's roots
             alts = keyReadings(layout),
             // a letter with no root left empty: the engine shows it as {case:x} would
-            other = SceneLetters.roots(table),
+            other = SceneLetters.roots(table) + schemeTexts.toDraw(keysIm),
             // the formats as they are: the engine fills their places (getString with no arguments formats nothing)
             a11yGrouped = context.getString(R.string.a11y_key_grouped),
             a11ySpace = context.getString(R.string.a11y_key_space_with_ime),

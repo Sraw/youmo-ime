@@ -6,6 +6,7 @@ use crate::parsed::{Parsed, Problems};
 use crate::pat;
 use crate::rules::key_names;
 use crate::scene_text::n;
+use crate::theme::reader::newer;
 use crate::xml::{self, Attributes, XmlElement, attributes};
 
 pub const NAMESPACE: &str = "https://youmo-ime/layout/1";
@@ -132,6 +133,15 @@ pub fn layout(source: &str) -> Parsed<Layout> {
         Parsed::Failed(p) => Parsed::Failed(p),
         Parsed::Ok { value, .. } => layout_of(&value),
     }
+}
+
+/// The `<meta min-app>` of a layout, read or not, where it is newer than [app].
+pub fn later_build(source: &str, app: &str) -> Option<String> {
+    let Parsed::Ok { value: root, .. } = xml::parse(source, false) else { return None };
+    if root.name != "keyboard" {
+        return None;
+    }
+    root.all("meta").find_map(|m| m.get("min-app").filter(|v| newer(v, app)).map(String::from))
 }
 
 pub fn fragment(source: &str) -> Parsed<Fragment> {
@@ -852,10 +862,10 @@ pub fn text(raw: &str) -> Option<Text> {
     binding(raw).filter(|b| matches!(b, Text::Binding { name, .. } if !text::ICONS.contains(&name.as_str())))
 }
 
-// a run of {punct:} is the face's alone: older readers took one
+// a run of {punct:} is the face's alone: older readers took one; {sp-keys:} is two lines
 fn one_mark(raw: &str) -> Option<Text> {
     text(raw).filter(
-        |t| !matches!(t, Text::Binding { name, arg } if name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
+        |t| !matches!(t, Text::Binding { name, arg } if name == text::SP_KEYS || name == text::PUNCT && arg.as_deref().map_or(0, len16) > 1),
     )
 }
 
@@ -881,6 +891,9 @@ fn binding(raw: &str) -> Option<Text> {
         }
         Some(a) if name == text::GROUP => {
             (1..=2).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
+        }
+        Some(a) if name == text::SP_KEYS => {
+            (1..=8).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b == b';')
         }
         Some(a) if text::WITH_LETTER.contains(&name) => {
             let mut c = a.chars();

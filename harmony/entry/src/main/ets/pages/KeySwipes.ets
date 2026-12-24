@@ -20,6 +20,7 @@ import { menuLine } from '../common/MenuStageRules';
 import { ChosenLayouts } from '../common/Layouts';
 import { CANDIDATE_READING, ENGLISH, nameOf, optionIn, PINYIN, SHUANGPIN, TABLE_SETTINGS, TableSettings } from '../common/InputMethods';
 import { shownBoard } from '../ime/KeyRules';
+import { schemeRead } from '../common/Schemes';
 import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
@@ -237,6 +238,7 @@ struct KeySwipesPage {
       const fragments: Record<string, string> = {};
       FRAGMENTS.forEach((f: string) => fragments[f] = text(`scene/${f}.xml`));
       // the layouts drawn now, as the keyboard chooses them
+      schemeRead(this.store, this.s.scheme);
       const chosen = new ChosenLayouts(readLayout);
       chosen.choose(this.s, this.s.layoutsGen, this.store.dataFiles);
       const tabs = layoutTabsOf(this.s.scheme, this.s.methods, [chosen.pinyin, chosen.shuangpin, chosen.english], text);

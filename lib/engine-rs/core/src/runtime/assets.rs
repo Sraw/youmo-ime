@@ -121,7 +121,7 @@ impl Blobs for MemoryBlobs {
 }
 
 // a grouped keyboard's tag and its 双拼 scheme's name
-type PartsKey = (String, Option<&'static str>);
+type PartsKey = (String, Option<*const ShuangpinScheme>);
 
 /// Told an optional file's failure, once.
 pub type OnError = Box<dyn Fn(io::Error)>;
@@ -581,13 +581,16 @@ impl<'d> EngineAssets<'d> {
         letters: &NineKeyLetters,
         scheme: Option<&'static ShuangpinScheme>,
     ) -> Rc<KeyedParts<'static>> {
-        let key = (letters.tag(), scheme.map(scheme_name));
+        let key = (letters.tag(), scheme.map(std::ptr::from_ref));
         if let Some(p) = self.keyed_parts.borrow().get(&key) {
             return p.clone();
         }
         let weights = KeyedParts::weights(self.pinyin);
         let made = Rc::new(KeyedParts::of(self.chaizi(), letters, scheme, &|c| weights.of(c)));
-        self.keyed_parts.borrow_mut().insert(key, made.clone());
+        // a user's scheme is remade at each edit: its last table goes
+        let mut tables = self.keyed_parts.borrow_mut();
+        tables.retain(|(_, s), _| s.is_none_or(|s| Some(s) == key.1 || ShuangpinScheme::is_built_in(s)));
+        tables.insert(key, made.clone());
         made
     }
 
@@ -633,13 +636,6 @@ impl<'d> EngineAssets<'d> {
             CandidateReadings::new(data, index, &data.tones, simplify)
         })
     }
-}
-
-fn scheme_name(s: &'static ShuangpinScheme) -> &'static str {
-    ["ZIRANMA", "MICROSOFT", "XIAOHE", "SHOUDAO", "LUAN17"]
-        .into_iter()
-        .find(|n| ShuangpinScheme::named(n).is_some_and(|k| std::ptr::eq(k, s)))
-        .unwrap_or("")
 }
 
 /// `charReadings`: single characters' readings by weight, likeliest first (stable among equals), at most three. Flat

@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, asideNow, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, schemeKeyHints, typesAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -20,6 +20,7 @@ import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate } from '../common/Packs';
 import { SystemPacks } from '../common/SystemPacks';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
+import { schemeRead } from '../common/Schemes';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   SYSTEM_ROWS,
@@ -219,6 +220,10 @@ export class Shown {
   @Trace im: string = PINYIN;
   // 双拼's scheme, by the engine's name
   @Trace scheme: string = SHUANGPIN_SCHEME.values[0];
+  // whether it types on `;`
+  @Trace semicolon: boolean = false;
+  // what it has on each key, by a layout's binding (`sp-hint:q`)
+  @Trace schemeHints: Record<string, string> = {};
   // the table typed with, told anew as tables counts
   table: TableBoard | undefined = undefined;
   @Trace tables: number = 0;
@@ -532,6 +537,10 @@ export class Typing {
     }
   }
 
+  // what to say where 双拼's scheme does not read, and what was said
+  private static schemeUnread: string | undefined = undefined;
+  private static schemeSaid: string | undefined = undefined;
+
   // what the app's settings page wrote since the last field
   private static readSettings(): void {
     if (Typing.store !== undefined) {
@@ -543,7 +552,14 @@ export class Typing {
     KeyFeedback.buzzLengths(Typing.settings.fx.buzz);
     // unread settings have the default list: the one last read stays
     if (Typing.settings.appOk) {
-      Typing.shown.scheme = optionIn(Typing.settings.options, SHUANGPIN_SCHEME);
+      const scheme = schemeRead(Typing.store, optionIn(Typing.settings.options, SHUANGPIN_SCHEME));
+      Typing.shown.scheme = scheme.stored;
+      Typing.shown.semicolon = scheme.semicolon;
+      const hints = schemeKeyHints(scheme.stored);
+      if (JSON.stringify(hints) !== JSON.stringify(Typing.shown.schemeHints)) {
+        Typing.shown.schemeHints = hints;
+      }
+      Typing.schemeUnread = scheme.notice ?? undefined;
       Typing.methods.setListed(Typing.settings.methods);
       if (Typing.previousMethod === undefined) {
         Typing.previousMethod = Typing.settings.lastOtherMethod;
@@ -775,8 +791,21 @@ export class Typing {
     if (Typing.shown.said.length === 0) {
       Typing.sayNext();
     }
+    Typing.tellScheme();
     Typing.tellOrder();
     Typing.tellUnkept();
+  }
+
+  // once for each that does not read, and again after one that did; what is said now goes first, and it waits
+  private static tellScheme(): void {
+    const unread = Typing.schemeUnread;
+    if (unread !== undefined && unread !== Typing.schemeSaid) {
+      if (Typing.client === undefined || Typing.shown.said.length > 0 || !Typing.idle()) {
+        return;
+      }
+      Typing.tell(unread);
+    }
+    Typing.schemeSaid = unread;
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
@@ -3490,7 +3519,7 @@ export class Typing {
   // strokes' wildcard and divider
   private static readsAsKey(c: string): boolean {
     const im = Typing.methods.current();
-    if (c === ';' && semicolonKey(im, Typing.shown.scheme)) {
+    if (c === ';' && semicolonKey(im, Typing.shown.semicolon)) {
       return true;
     }
     if (!Typing.composing()) {
