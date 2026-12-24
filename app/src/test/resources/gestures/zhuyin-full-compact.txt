@@ -470,7 +470,7 @@ comma left: [] field |0,0
 comma right: [] field |0,0
 comma nudged: [sendKey(key=,, states=536870912, code=51, up=false)] field |0,0
 comma long press: [~, (, ", ', ), ;, !, ., ?, :]
-comma long press: [sendKey(key=., states=536870912, code=52, up=false)] field |0,0
+comma long press: [sendKey(key=., states=1610612736, code=52, up=false)] field |0,0
 space said: Space, Pinyin
 space pressed: []
 space tap: [sendKey(sym=32, states=536870912, code=0, up=false)] field |0,0
@@ -492,7 +492,7 @@ period left: [] field |0,0
 period right: [] field |0,0
 period nudged: [sendKey(key=., states=536870912, code=52, up=false)] field |0,0
 period long press: [&, $, _, %, ^, ;, !, ,, ?, :]
-period long press: [sendKey(key=,, states=536870912, code=51, up=false)] field |0,0
+period long press: [sendKey(key=,, states=1610612736, code=51, up=false)] field |0,0
 enter said: Done
 enter pressed: []
 enter tap: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
@@ -503,5 +503,5 @@ enter left: [] field |0,0
 enter right: [] field |0,0
 enter nudged: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
 enter long press: []
-enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field |0,0
+enter long press: [sendKey(sym=65293, states=1610612736, code=0, up=false)] field |0,0
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

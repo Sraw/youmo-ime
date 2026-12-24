@@ -212,8 +212,17 @@ pub enum Ask {
     Panel { panel: Panel, said: String },
     /// Yes: [Page::ticked] with it.
     One { slot: &'static str, said: String },
-    /// Each slot, its name, whether it is ticked: [Page::ticked].
-    Many { title: String, slots: Vec<(&'static str, &'static str, bool)> },
+    /// [Page::ticked].
+    Many { title: String, slots: Vec<Slot> },
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Slot {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub on: bool,
+    /// Why it cannot be ticked, shown greyed; empty where it can.
+    pub refused: &'static str,
 }
 
 pub enum Opened {
@@ -285,6 +294,11 @@ impl<'a> Page<'a> {
 
     fn can(&self, c: &CustomChoice) -> Vec<&'static str> {
         SLOTS.into_iter().filter(|s| self.here.types(s, c, &self.scheme)).collect()
+    }
+
+    // the tables', where its lacking `;` or `*` alone keeps them off
+    fn tables_refused(&self, c: &CustomChoice) -> impl Iterator<Item = &'static str> {
+        SLOTS.into_iter().filter(|s| im_keyboards::table_refused(im_of(s), c) && self.here.board(s, c))
     }
 
     fn used_by(&self, id: &str, c: Option<&CustomChoice>) -> Vec<&'static str> {
@@ -535,7 +549,16 @@ impl<'a> Page<'a> {
             [slot] if imported => Ask::One { slot, said: format!("现在就用在 {} 上吗？", slot_name(slot)) },
             _ => Ask::Many {
                 title: if imported { "现在就用在".into() } else { format!("「{}」用在", c.name) },
-                slots: slots.into_iter().map(|s| (s, slot_name(s), !imported && on.contains(&s))).collect(),
+                slots: slots
+                    .into_iter()
+                    .map(|s| Slot { id: s, name: slot_name(s), on: !imported && on.contains(&s), refused: "" })
+                    .chain(self.tables_refused(c).map(|s| Slot {
+                        id: s,
+                        name: slot_name(s),
+                        on: false,
+                        refused: texts::TABLE_EXTRAS,
+                    }))
+                    .collect(),
             },
         }
     }

@@ -6,6 +6,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::glide::Ways;
 use crate::key_lists::KeyLists;
 use crate::key_resolver::{KeyResolver, KeyState, ResolvedKey};
 use crate::shortcut::KeyCommand;
@@ -19,7 +20,7 @@ use youmo_scene::kt::OMap;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 44] = [
+pub const NAMES: [(KeyCommand, &str); 49] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -28,6 +29,11 @@ pub const NAMES: [(KeyCommand, &str); 44] = [
     (KeyCommand::Redo, "重做"),
     (KeyCommand::Clear, "清除"),
     (KeyCommand::Restore, "恢复"),
+    (KeyCommand::RepeatCommit, "重复"),
+    (KeyCommand::CursorLeft, "左移"),
+    (KeyCommand::CursorRight, "右移"),
+    (KeyCommand::CursorUp, "上移"),
+    (KeyCommand::CursorDown, "下移"),
     (KeyCommand::FieldStart, "开头"),
     (KeyCommand::FieldEnd, "结尾"),
     (KeyCommand::SelectToStart, "选首"),
@@ -117,6 +123,16 @@ pub fn marks(
     done: &[KeyCommand],
 ) -> Option<String> {
     marks_listed(layout, punctuation, swipes, "", clock, ways, done)
+}
+
+/// What the keys of `layout` are set to press ([KeyResolver::pressed]), `on` the ways up, down, left and right.
+pub fn pressed(layout: &LayoutText, swipes: &str, lists: &str, on: [bool; 4]) -> String {
+    let Some((variant, nodes)) = wire::layout_nodes(layout) else { return String::new() };
+    let lists = KeyLists::parse(lists, true).unwrap_or_default();
+    // what a text of variables shows is no key: any time does
+    let mut keys = KeyResolver::new(variant, lists, SwipeSlots::parse(swipes), nodes, Box::new(|| now_of(0)));
+    let [up, down, left, right] = on;
+    keys.pressed(&KeyState { ways: Ways { up, down, left, right }, ..KeyState::default() })
 }
 
 /// As [marks], a key's first as the user's `lists` has it where they set one.

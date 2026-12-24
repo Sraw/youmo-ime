@@ -7,6 +7,7 @@ import swipesHarnessTest from '../harness/Swipes.test';
 import keySwipesHarnessTest from '../harness/KeySwipes.test';
 import boardsHarnessTest from '../harness/Boards.test';
 import restoresHarnessTest from '../harness/Restores.test';
+import openedHarnessTest from '../harness/Opened.test';
 import commonHarnessTest from '../harness/Common.test';
 import keysHarnessTest from '../harness/Keys.test';
 import panelsHarnessTest from '../harness/Panels.test';
@@ -25,6 +26,7 @@ export default function testsuite() {
   keySwipesHarnessTest();
   boardsHarnessTest();
   restoresHarnessTest();
+  openedHarnessTest();
   commonHarnessTest();
   keysHarnessTest();
   panelsHarnessTest();

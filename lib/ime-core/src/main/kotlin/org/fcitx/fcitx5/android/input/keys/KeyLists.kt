@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keys
 
 import org.fcitx.fcitx5.android.input.popup.PopupOverrides
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcuts
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.scene.keys.DefaultList
@@ -26,6 +27,9 @@ enum class ItemMark(val letter: Char) {
 
     /** 不转中文标点. */
     AsIs('r'),
+
+    /** 按键, of a character [KeyShortcut.Press] takes alone: unmarked to 0.8.0 and before. */
+    Press('k'),
 }
 
 /** [off]: no long press at all; else the whole list in the user's order, [marks] by item text. */
@@ -192,8 +196,10 @@ class KeyLists private constructor(
                 .map { t -> list.marks[t].let { m -> clip(t, m).also { c -> if (m != null) marks.putIfAbsent(c, m) } } }
                 .filter { it.isNotBlank() && !PopupOverrides.rejects(it) }.distinct().take(MAX_ITEMS).toList()
             val first = (list.first as? First.Literal)?.let { First.Literal(clip(it.text, ItemMark.Variables)) } ?: list.first
-            return list.copy(items = items, first = first, marks = items.mapNotNull { t -> marks[t]?.let { t to it } }.toMap())
+            return list.copy(items = items, first = first, marks = items.mapNotNull { t -> marks[t]?.takeIf { it != ItemMark.Press || canPress(t) }?.let { t to it } }.toMap())
         }
+
+        private fun canPress(item: String) = item.singleOrNull() in KeyShortcut.Press.KEYS
 
         fun clip(item: String, mark: ItemMark? = null): String {
             val most = if (mark == ItemMark.Variables) MAX_TEMPLATE else MAX_ITEM

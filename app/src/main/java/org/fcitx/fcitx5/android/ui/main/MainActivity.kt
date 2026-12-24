@@ -40,6 +40,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.databinding.ActivityMainBinding
 import org.fcitx.fcitx5.android.engine.rs.RustGuide
 import org.fcitx.fcitx5.android.engine.rs.RustGuideOpening
+import org.fcitx.fcitx5.android.engine.rs.RustOpenedFile
 import org.fcitx.fcitx5.android.guide.GuidePolicy
 import org.fcitx.fcitx5.android.guide.Intro
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -47,7 +48,6 @@ import org.fcitx.fcitx5.android.pack.OpenedFile
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
-import org.fcitx.fcitx5.android.ui.main.settings.mergesIntoBase
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.ui.setup.imsNow
 import org.fcitx.fcitx5.android.utils.AppUtil
@@ -56,10 +56,10 @@ import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.parcelable
 import org.fcitx.fcitx5.android.utils.queryFileName
 import org.fcitx.fcitx5.android.utils.toast
-import org.fcitx.fcitx5.android.utils.withLowercaseExtension
 import splitties.views.topPadding
 import timber.log.Timber
 import java.io.File
+import java.io.InputStream
 
 class MainActivity : AppCompatActivity() {
 
@@ -287,13 +287,25 @@ class MainActivity : AppCompatActivity() {
         asked?.dismiss()
         openedUri = uri
         opened = lifecycleScope.launch {
-            val (kind, name) = withContext(Dispatchers.IO) {
+            val kind = withContext(Dispatchers.IO) {
                 val name = runCatching { contentResolver.queryFileName(uri) }.getOrNull()
-                val kind = runCatching { contentResolver.openInputStream(uri)?.let { OpenedFile.of(it, name) } }.getOrNull()
-                (kind ?: OpenedFile.named(name)) to name
+                try {
+                    Hooks.openedKind(runCatching { contentResolver.openInputStream(uri) }.getOrNull(), name)
+                } catch (e: LinkageError) {
+                    Timber.w(e, "opened file: the engine did not load")
+                    null
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    // as the guide's
+                    Timber.w(e, "opened file: the engine failed")
+                    null
+                }
             }
             // application/octet-stream's filter offers the app for every file of no known type: no question for those
-            if (kind == OpenedFile.OTHER && !namedAsDictionary(name)) toast(R.string.opened_file_not_importable) else askImport(uri, kind)
+            when (kind) {
+                null -> toast(R.string.engine_unavailable_here)
+                OpenedFile.OTHER -> toast(R.string.opened_file_not_importable)
+                else -> askImport(uri, kind)
+            }
         }
         return GuidePolicy.Entry.KEYBOARD_ROUTE
     }
@@ -305,7 +317,7 @@ class MainActivity : AppCompatActivity() {
             OpenedFile.THEME -> SettingsRoute.OpenedLook(uri, layout = false)
             OpenedFile.LAYOUT -> SettingsRoute.OpenedLook(uri, layout = true)
             OpenedFile.SCHEME -> SettingsRoute.ShuangpinSchemes(uri)
-            OpenedFile.PACK, OpenedFile.OTHER -> null
+            OpenedFile.PACK, OpenedFile.DICTIONARY, OpenedFile.OTHER -> null
         }
         if (page != null) {
             navController.popBackStack(SettingsRoute.Index, false)
@@ -346,6 +358,7 @@ class MainActivity : AppCompatActivity() {
     @VisibleForTesting
     internal object Hooks {
         var opening: (GuidePolicy.Entry, Boolean?) -> RustGuideOpening = ::RustGuideOpening
+        var openedKind: (InputStream?, String?) -> OpenedFile = RustOpenedFile::of
     }
 
     companion object {
@@ -376,10 +389,6 @@ class MainActivity : AppCompatActivity() {
             }
             else -> false
         }.also { if (!it) Timber.w("Not opened: ${uri.scheme} ${uri.path}") }
-
-        /** A name the dictionary import takes (its own export `.fxlb` too); a file named otherwise, or not at all, is none. */
-        internal fun namedAsDictionary(name: String?): Boolean =
-            name != null && (mergesIntoBase(name) || withLowercaseExtension(name).endsWith(".fxlb"))
     }
 
 }

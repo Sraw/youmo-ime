@@ -4,9 +4,9 @@
 # (YoumoTests, YoumoKeyboardTests; with all) and the UI tests (the first imports the pack through the app's document
 # picker); then, 完全访问 taken away, the test of the keyboard without it. At each step the tests stop for a
 # screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
-# process, `*-kill-keyboard` kills it with SIGKILL while it is up (as jetsam does), `*-open-pack` opens the pack in Files
+# process, `*-kill-keyboard` kills it with SIGKILL while it is up (as jetsam does), `*-open-words` opens a word list in Files, `*-open-pack` the pack
 # with the app (as 用其他应用打开 does: the system's copy in the app's Documents/Inbox, which the run fails on if it is
-# left); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
+# left; the test says yes to its question); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
 # text size (Dynamic Type's largest, and back). The unit and harness tests get a tiny full volume (YOUMO_FULL_VOLUME:
 # its root's `filler` fills it; a test shortens it to set up, then fills it again). Shuts the simulator down at the end.
 #   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|fresh|test,…]
@@ -235,6 +235,9 @@ run_tests() {
       case $step in *-no-mark*) if [ -e "$GROUP/theme-drawing" ]; then echo "$step: theme-drawing is there" | tee -a "$STEPS/over-limit"; fi ;; esac
       case $step in *-restart-keyboard) pid=$(keyboard_pid); [ -z "$pid" ] || kill "$pid" || true ;; esac
       case $step in *-kill-keyboard) pid=$(keyboard_pid); [ -z "$pid" ] || kill -9 "$pid" || true ;; esac
+      case $step in *-open-words)
+        printf '莫猴饼\tmo hou bing\t10\n' > "$FILES/$step.txt"
+        xcrun simctl openurl "$UDID" "file://$FILES/$step.txt" ;; esac
       case $step in *-open-pack) xcrun simctl openurl "$UDID" "file://$FILES/text.youmopack" ;; esac
       touch "$STEPS/$step.done"
     done
@@ -257,7 +260,7 @@ touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
 if [ "$TEST" = fresh ]; then
   SCHEME=YoumoFresh
-  rm -f "$FILES/text.youmopack"
+  rm -f "$FILES/text.youmopack" "$FILES"/*-open-words.txt
   store=$GROUP/engine/learn.log
   # 开始使用 as on a new phone
   rm -f "$APPDATA/Library/Preferences/$BUNDLE.plist"

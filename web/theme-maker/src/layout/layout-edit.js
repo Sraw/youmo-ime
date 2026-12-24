@@ -647,15 +647,18 @@
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */
   const ACTION_TYPES = [
     ['', '无'], ['char', '打一个字'], ['commit', '打一段文字'], ['sym', '按一个功能键'], ['layout', '切换面板'],
-    ['shortcut', '快捷操作'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
+    ['shortcut', '快捷操作'], ['press', '按键'], ['keypad', '选第几个候选'], ['other', '其它（照写）'],
   ];
   /** What an action of a type can be of, in the app's words; a type not here takes text. */
   const ACTION_ARGS = {
     sym: [['BackSpace', '退格'], ['Return', '回车'], ['space', '空格'], ['Tab', 'Tab'], ['Escape', 'Esc'], ['Left', '光标左移'], ['Right', '光标右移'], ['Up', '光标上移'], ['Down', '光标下移']],
     layout: [['Text', '字母键盘'], ['Number', '数字键盘'], ['Symbol', '符号面板']],
     keypad: [...'1234567890'].map((n) => [n, '第 ' + (n === '0' ? 10 : n) + ' 个']),
+    // another key's tap: goes on with what is typed
+    press: [..."abcdefghijklmnopqrstuvwxyz;'*/"].map((c) => [c, c]),
     shortcut: [
-      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'],
+      ['select_all', '全选'], ['copy', '复制'], ['cut', '剪切'], ['paste', '粘贴'], ['undo', '撤销'], ['redo', '重做'], ['clear', '清除'], ['restore', '恢复刚删除的'], ['repeat_commit', '重复上屏'],
+      ['cursor_left', '光标左移'], ['cursor_right', '光标右移'], ['cursor_up', '光标上移'], ['cursor_down', '光标下移'],
       ['field_start', '光标到开头'], ['field_end', '光标到结尾'], ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'], ['edit_menu', '编辑菜单'], ['swipe_select', '滑选'],
       ['panel', '打开 ⋯ 面板'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['voice', '语音输入'], ['symbols', '符号面板'], ['number_pad', '数字键盘'], ['chaizi', '拆字'],
       ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'], ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
@@ -667,15 +670,21 @@
   /** The attributes of a key's actions, in the panel's order, with their names. */
   const ACTIONS = [['send', '点按'], ['long-press', '长按'], ['swipe-up', '上滑'], ['swipe-down', '下滑'], ['double-tap', '双击']];
 
+  const PRESS = 'shortcut:press_';
+  const pressText = (c) => PRESS + (/[a-z]/.test(c) ? c : 'u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
   /** An action as the panel edits it: `{type, arg}`. */
   function actionParts(raw) {
     if (!raw) return { type: '', arg: '' };
+    const pressed = ACTION_ARGS.press.find(([c]) => pressText(c) === raw);
+    if (pressed) return { type: 'press', arg: pressed[0] };
     const m = /^(commit|sym|layout|shortcut|keypad):([\s\S]*)$/.exec(raw);
     if (m) return { type: m[1], arg: m[2] };
     return { type: [...raw].length === 1 ? 'char' : 'other', arg: raw };
   }
   function actionText(type, arg) {
     if (!type || !arg) return null;
+    if (type === 'press') return pressText(arg);
     return type === 'char' || type === 'other' ? arg : type + ':' + arg;
   }
 

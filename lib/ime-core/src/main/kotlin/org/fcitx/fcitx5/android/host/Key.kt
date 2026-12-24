@@ -23,6 +23,9 @@ object KeyStates {
     const val SUPER2 = 1 shl 26
     const val META = 1 shl 28
     const val VIRTUAL = 1 shl 29
+
+    /** A swipe's or a long press's character. */
+    const val PICKED = 1 shl 30
     const val CTRL_ALT_SHIFT = CTRL or ALT or SHIFT
 
     /** A key with any of these held is no plain one. */

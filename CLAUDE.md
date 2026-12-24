@@ -39,7 +39,7 @@ any change to behaviour or settings.
 
 | What | Command |
 |---|---|
-| Everything CI checks, one list for CI and local runs (`verifyCore`, `verifyApp`, `verifyApp29`, `verifyPlay`, which makes the text pack; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
+| Everything CI checks, one list for CI and local runs (`verifyCore`, `verifyScene`, `verifyApp`, `verifyApp29`, `verifyPlay`, which makes the text pack; not the APK nor `:lib:ime-eval:uatTest`) | `./gradlew verify` |
 | Whether the three platforms compile, their tests' sources too: **before a branch is merged**, as neither `verify` nor CI builds ArkTS or Swift (a part at a time: `rust`, a minute, `android`, `harmony`, `ios`; exit 1 failed, 3 something this machine cannot build) | `tools/check-platforms.sh` |
 | Core logic tests + API-level check + coverage floors | `./gradlew :lib:ime-core:check` |
 | Drawing engine (060 redraw) tests on JVM and JS, API-level check, coverage floors; snapshots anew: `:lib:keyboard-scene:jvmTest -Psnapshots.record=true` | `./gradlew :lib:keyboard-scene:check` |

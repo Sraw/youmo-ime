@@ -6,6 +6,7 @@ use crate::clock_door::*;
 use crate::dictionaries_door::*;
 use crate::fx_door::*;
 use crate::kept_door::*;
+use crate::last_commit_door::*;
 use crate::layouts_door::*;
 use crate::menu_door::*;
 use crate::methods_door::*;
@@ -146,6 +147,12 @@ fn of_the_scene() -> Vec<Door> {
                 assert!(marks.is_none());
             }),
         ),
+        (
+            "SceneLayout::pressed",
+            on(&layout, |l| {
+                assert!(l.pressed("@1\tfirst-up\nfull/a.up\tpress_z".into(), String::new(), vec![true]).is_empty())
+            }),
+        ),
         ("SceneLayout::key_lists", on(&layout, |l| assert!(l.key_lists(false).is_empty()))),
         (
             "SceneLayout::user_key_lists",
@@ -183,6 +190,7 @@ fn of_the_choices(home: &str) -> Vec<Door> {
     let guard = ThemeGuard::keyboard(home.into(), format!("{home}/own"));
     let methods = InputMethods::new();
     let pad = Arc::new(StickyPad::new());
+    let last = Arc::new(LastCommit::new());
     vec![
         ("LayoutPage::keyboards", on(&page, |p| assert!(p.keyboards(text("engine-pinyin")).is_none()))),
         ("LayoutPage::choose", on(&page, |p| assert!(p.choose(text("engine-pinyin"), text("Full")).is_empty()))),
@@ -212,6 +220,9 @@ fn of_the_choices(home: &str) -> Vec<Door> {
         ("InputMethods::set_listed", on(&methods, |m| m.set_listed(vec![]))),
         ("InputMethods::set_available", on(&methods, |m| m.set_available(vec![]))),
         ("InputMethods::restore_previous", on(&methods, |m| m.restore_previous(None))),
+        ("LastCommit::told", on(&last, |l| l.told(text("好"), false))),
+        ("LastCommit::repeat", on(&last, |l| assert!(l.repeat(false, false).is_none()))),
+        ("LastCommit::forget", on(&last, |l| l.forget())),
         ("StickyPad::locked", on(&pad, |p| assert!(!p.locked()))),
         ("StickyPad::field_started", on(&pad, |p| assert!(!p.field_started(true, true, None, text(""))))),
         ("StickyPad::shown", on(&pad, |p| p.shown(true, true))),

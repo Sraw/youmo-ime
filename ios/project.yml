@@ -106,6 +106,9 @@ targets:
       # the theme page draws a theme as the keyboard does
       - path: Keyboard/Scene/Bitmaps.swift
         group: Scene
+      # 大小与样式's preview is sized as the keyboard is
+      - path: Keyboard/SizeStyle.swift
+        group: Scene
       - path: Keyboard/Scene/SceneBytes.swift
         group: Scene
       - path: Keyboard/Scene/ScenePainter.swift
@@ -166,6 +169,13 @@ targets:
           - CFBundleTypeName: 幽默输入法双拼方案
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.sraw.youmo.scheme]
+          - CFBundleTypeName: 幽默输入法布局
+            # .layout is others' too
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [io.github.sraw.youmo.layout]
+          - CFBundleTypeName: 词库
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [io.github.sraw.youmo.words, io.github.sraw.youmo.learning, public.plain-text]
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.sraw.youmo.pack
             UTTypeDescription: 幽默输入法资源包
@@ -187,6 +197,23 @@ targets:
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [youmosp]
+          - UTTypeIdentifier: io.github.sraw.youmo.layout
+            UTTypeDescription: 幽默输入法布局
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [layout]
+          - UTTypeIdentifier: io.github.sraw.youmo.learning
+            UTTypeDescription: 幽默输入法学习数据
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [fxlb]
+        # libime's and Sogou's, not this app's to declare as its own
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.sraw.youmo.words
+            UTTypeDescription: 词库
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [dict, scel]
     entitlements:
       path: App/Youmo.entitlements
       properties:

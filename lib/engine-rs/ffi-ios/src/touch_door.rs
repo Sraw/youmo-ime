@@ -48,14 +48,17 @@ pub fn two_finger_offered() -> Vec<crate::swipe_door::CommandGroup> {
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
+/// What a swipe does here: a document proxy selects nothing and reaches no undo, and knows of no lines; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 35] = [
+pub const DONE: [KeyCommand; 38] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
     KeyCommand::Clear,
     KeyCommand::Restore,
+    KeyCommand::RepeatCommit,
+    KeyCommand::CursorLeft,
+    KeyCommand::CursorRight,
     KeyCommand::FieldStart,
     KeyCommand::FieldEnd,
     KeyCommand::EditMenu,
@@ -252,6 +255,10 @@ pub enum TouchAct {
     Command {
         command: String,
     },
+    /// 按键: the key of this character tapped.
+    Press {
+        key: String,
+    },
     Text {
         text: String,
     },
@@ -354,6 +361,7 @@ impl Inner {
             Act::PopupUp { cancelled } => TouchAct::PopupUp { cancelled },
             Act::First => TouchAct::First,
             Act::Command(command) => TouchAct::Command { command: command.into() },
+            Act::Press(c) => TouchAct::Press { key: c.into() },
             Act::Text(text) => TouchAct::Text { text },
             Act::Cursor(steps) => TouchAct::Cursor { steps },
             // no handwriting on iOS's keys: Live.writes is never on

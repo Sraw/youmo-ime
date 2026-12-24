@@ -66,7 +66,7 @@ class HarnessCase: XCTestCase {
         XCTAssertLessThanOrEqual(width * (said.adjustsFontSizeToFitWidth ? said.minimumScaleFactor : 1), said.bounds.width, line: line)
     }
 
-    private func label(_ id: String, in view: UIView) -> UILabel? {
+    func label(_ id: String, in view: UIView) -> UILabel? {
         if let l = view as? UILabel, l.accessibilityIdentifier == id { return l }
         return view.subviews.lazy.compactMap { self.label(id, in: $0) }.first
     }

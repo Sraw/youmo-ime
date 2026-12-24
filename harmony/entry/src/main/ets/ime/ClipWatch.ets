@@ -146,6 +146,10 @@ function look(fresh: boolean): void {
 /** The panel shows: what was copied meanwhile is taken in, and each copy while it is up. */
 export function clipWatchShown(of: common.Context): void {
   context = of;
+  Typing.pastedText = async () => {
+    const text = pasteboardGranted(of) ? (await pasteboardCopied()).text : undefined;
+    return CLIP_HINT.masked && text === CLIP_HINT.text ? undefined : text;
+  };
   if (!listening) {
     try {
       pasteboard.getSystemPasteboard().on('update', changed);
@@ -180,7 +184,7 @@ export function clipWatchHidden(): void {
 export function takeClipHint(): void {
   const hint: ClipHint = { text: CLIP_HINT.text, id: CLIP_HINT.id, masked: CLIP_HINT.masked };
   dropClipHint();
-  const wrote = Typing.text(hint.text, '', false);
+  const wrote = Typing.text(hint.text, '', false, hint.masked);
   if (wrote !== 'all') {
     Typing.tell(notWhole(wrote));
   }

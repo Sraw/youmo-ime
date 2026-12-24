@@ -1,0 +1,12 @@
+{
+  "UniformDataTypeDeclarations": [
+    {"TypeId": "io.github.sraw.youmo.youmopack", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".youmopack"], "MIMETypes": ["application/x-youmopack"], "Description": "幽默输入法资源包", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.youmobackup", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".youmobackup"], "MIMETypes": ["application/x-youmobackup"], "Description": "幽默输入法备份", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.theme", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".theme"], "MIMETypes": ["application/x-theme"], "Description": "幽默输入法主题", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.layout", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".layout"], "MIMETypes": ["application/x-layout"], "Description": "幽默输入法布局", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.youmosp", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".youmosp"], "MIMETypes": ["application/x-youmosp"], "Description": "幽默输入法双拼方案", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.dict", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".dict"], "MIMETypes": ["application/x-dict"], "Description": "libime 词库", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.scel", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".scel"], "MIMETypes": ["application/x-scel"], "Description": "搜狗词库", "ReferenceURL": ""},
+    {"TypeId": "io.github.sraw.youmo.fxlb", "BelongingToTypes": ["general.file"], "FilenameExtensions": [".fxlb"], "MIMETypes": ["application/x-fxlb"], "Description": "幽默输入法学习数据", "ReferenceURL": ""}
+  ]
+}

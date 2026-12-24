@@ -25,6 +25,10 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+// Which of [of] shards (1..of) a test class is in, by its outer class's path: a nested class goes with it, and a new class
+// needs no list. Two halves of a CI run's time came to 1126 and 1137 s of classes (2026-12)
+fun testShard(path: String, of: Int) = Math.floorMod(path.removeSuffix(".class").substringBefore('$').hashCode(), of) + 1
+
 // AGP's unit test tasks and testDebugUnitTestAt29 alike
 fun Test.unitTestSettings() {
     maxHeapSize = "3g"
@@ -36,6 +40,12 @@ fun Test.unitTestSettings() {
     // -PskipExhaustive: KeyMarksEverywhereUatTest left out, half a run's time; CI runs it in key_marks.yml.
     // Not with --tests naming it: the exclusion wins, "No tests found"
     if (project.hasProperty("skipExhaustive")) filter.excludeTestsMatching("org.fcitx.fcitx5.android.uat.KeyMarksEverywhereUatTest")
+    // -PtestShard=<k>/<n>: that part of the classes alone, for CI's jobs side by side (checkTestShards holds them to all)
+    project.findProperty("testShard")?.toString()?.let { asked ->
+        val (k, n) = asked.split('/').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 && it[0] in 1..it[1] }
+            ?: error("-PtestShard=<k>/<n>: k from 1 to n, not '$asked'")
+        exclude { !it.isDirectory && testShard(it.path, n) != k }
+    }
     // mockk's agent loaded when the JVM starts: ByteBuddy's attach from a second process at times failed under a full
     // run's load and took every mockk test of that JVM with it; the attach settings stay for an IDE's run without it
     jvmArgs(
@@ -224,6 +234,30 @@ listOf("src/main/assets/usr", "src/main/assets/descriptor.json").map(::file).fil
 tasks.withType<Test>().matching { it.name.endsWith("UnitTest") || it.name.endsWith("UnitTestAt29") }.configureEach {
     inputs.files(tasks.named("compileEngineData"), tasks.named("compileEngineTables"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+// unit_test.yml runs testDebugUnitTest in shards: each class in exactly one of those it names, or this fails
+tasks.register("checkTestShards") {
+    group = "verification"
+    description = "Every debug unit test class is in exactly one of CI's shards"
+    val workflow = rootProject.file(".github/workflows/unit_test.yml")
+    val classes = files(provider { tasks.named<Test>("testDebugUnitTest").get().testClassesDirs }).asFileTree
+    inputs.file(workflow).withPathSensitivity(PathSensitivity.NONE)
+    inputs.files(classes).withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        val shards = Regex("""-PtestShard=(\d+)/(\d+)""").findAll(workflow.readText())
+            .map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
+        val count = shards.associateWith { 0 }.toMutableMap()
+        val wrong = mutableListOf<String>()
+        classes.matching { include("**/*.class") }.visit {
+            if (isDirectory) return@visit
+            val of = shards.filter { (k, n) -> testShard(path, n) == k }
+            if (of.size == 1) count.merge(of[0], 1, Int::plus) else wrong += "$path: $of"
+        }
+        check(wrong.isEmpty()) { "${wrong.size} test classes not in exactly one of $workflow's shards $shards:\n" + wrong.take(20).joinToString("\n") }
+        check(count.values.sum() > 0) { "no test classes found" }
+        logger.lifecycle("test classes by shard: $count")
+    }
 }
 
 // Android 10 (minSdk 29) must keep working, so every Robolectric test runs at 29 as well as 35. One SDK a JVM:

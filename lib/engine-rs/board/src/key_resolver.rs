@@ -5,7 +5,7 @@
 //! press, its first, its swipes and what is drawn of them.
 
 use std::cell::LazyCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use youmo_engine::phrase::{Now, TextVariables};
@@ -21,7 +21,7 @@ use crate::glide::Ways;
 use crate::key_lists::{First, ItemMark, KeyLists, UserList};
 use crate::key_output::KeyOutput;
 use crate::key_swipe::SwipedKey;
-use crate::shortcut::KeyCommand;
+use crate::shortcut::{KeyCommand, press_key, press_of};
 use crate::slot_marks;
 use crate::swipe_editor;
 use crate::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, types_a_char};
@@ -249,6 +249,30 @@ impl KeyResolver {
         ResolvedKey { popup, first, first_shown, swipe, up_mark, down_mark, corner, first_template }
     }
 
+    /// The characters any key of the keyboard is set to 按键 of, by a swipe that is on or in its long press: what no key
+    /// need be shown for (`table_extra`, `semicolon_key`).
+    pub fn pressed(&mut self, state: &KeyState) -> String {
+        // the key of `;` itself pressing `;` would hide itself
+        let other = |id: &KeyId, c: &char| single(id.key()) != Some(*c);
+        let pressed_by = |item: &Item| match &item.commit {
+            Commit::Action(send) => send.strip_prefix("shortcut:").and_then(press_of),
+            _ => None,
+        };
+        let mut pressed = BTreeSet::new();
+        for (_, id) in self.nodes.clone().iter() {
+            let r = self.resolve(id, state);
+            let ways = Way::ALL.into_iter().filter(|&w| state.ways.on(w) && (w.vertical() || r.swipe.sideways));
+            pressed.extend(ways.filter_map(|w| match r.swipe.slot(w) {
+                SwipeSlot::Press(c) => Some(*c).filter(|c| other(id, c)),
+                _ => None,
+            }));
+            if let Some(KeyPopup::Items { items, .. }) = &r.popup {
+                pressed.extend(items.iter().filter_map(pressed_by).filter(|c| other(id, c)));
+            }
+        }
+        pressed.into_iter().collect()
+    }
+
     /// Every drawn corner by key name, as the scene's texts read them for a screen reader.
     pub fn readings(&mut self, state: &KeyState) -> Arc<OMap<String, String>> {
         if let Some((_, readings)) = self.readings.as_ref().filter(|(of, _)| of == state) {
@@ -356,6 +380,7 @@ impl KeyResolver {
                     Some(TextVariables::expand(t, &now)).filter(|value| !value.is_empty()).map(as_is)
                 }
                 Some(ItemMark::AsIs) => Some(as_is(shown(t))),
+                Some(ItemMark::Press) => Some(Item { text: shown(t), commit: Commit::Action(press_send(t)) }),
                 None => Some(plain(shown(t))),
             })
             .collect();
@@ -446,6 +471,11 @@ impl Made {
         }
         items
     }
+}
+
+// a layout's `send=` for 按键; [text] one the list's mark holds
+fn press_send(text: &str) -> String {
+    format!("shortcut:{}", text.chars().next().map(press_key).unwrap_or_default())
 }
 
 const FULL: &str = "full";
