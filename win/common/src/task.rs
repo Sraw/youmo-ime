@@ -15,7 +15,7 @@ use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
 use windows::Win32::System::TaskScheduler::{
-    IRegisteredTask, ITaskFolder, ITaskService, TASK_CREATE, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN,
+    IRegisteredTask, IRunningTask, ITaskFolder, ITaskService, TASK_CREATE, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN,
     TASK_LOGON_INTERACTIVE_TOKEN, TaskScheduler,
 };
 use windows::Win32::System::Variant::VARIANT;
@@ -29,6 +29,8 @@ const FOLDER: &str = "Youmo";
 const ENGINE: &str = "Engine-";
 
 const STARTS: Duration = Duration::from_secs(10);
+// how long after a run's end its code may still be on its way into the record
+const RECORDED: Duration = Duration::from_millis(500);
 // a task's last result before it has run, and while it does
 const NOT_RUN: i32 = SCHED_S_TASK_HAS_NOT_RUN.0;
 const RUNS: i32 = SCHED_S_TASK_RUNNING.0;
@@ -185,7 +187,12 @@ pub fn run_once(
     wait: Option<Duration>,
     started: impl Fn(u32) + Send + Sync,
 ) -> Result<Option<i32>> {
-    run_opened(user, program, words, wait, started, |pid| who::process(pid).ok())
+    run_opened(user, program, words, wait, started, number, |pid| who::process(pid).ok())
+}
+
+fn number(running: &IRunningTask) -> Option<u32> {
+    // SAFETY: a plain COM call.
+    unsafe { running.EnginePID() }.ok().filter(|pid| *pid != 0)
 }
 
 fn run_opened(
@@ -194,6 +201,7 @@ fn run_opened(
     words: &str,
     wait: Option<Duration>,
     started: impl Fn(u32) + Send + Sync,
+    number: impl Fn(&IRunningTask) -> Option<u32> + Send + Sync,
     open: impl Fn(u32) -> Option<OwnedHandle> + Send + Sync,
 ) -> Result<Option<i32>> {
     let name = format!(r"\{FOLDER}\Once-{user}");
@@ -202,14 +210,15 @@ fn run_opened(
     let ran = with(|service| unsafe {
         let task = task(service, &name)?;
         let before = who::now();
+        let (never, mut over) = (task.LastRunTime()?, None);
         let running = task.Run(&VARIANT::default())?;
         let until = Instant::now() + wait.unwrap_or(STARTS);
         let mut process = None;
         loop {
-            let refreshed = running.Refresh();
+            let refreshed = running.Refresh().err().map(|e| e.code());
             if process.is_none()
-                && refreshed.is_ok()
-                && let Ok(pid @ 1..) = running.EnginePID()
+                && refreshed.is_none()
+                && let Some(pid) = number(&running)
             {
                 started(pid);
                 if wait.is_none() {
@@ -222,8 +231,13 @@ fn run_opened(
                 if let Some(code) = who::exit_code(process)? {
                     return Ok(Some(code));
                 }
-            } else if let Some(code) = recorded(refreshed.err().map(|e| e.code()), task.LastTaskResult().ok()) {
+            } else if let Some(code) = recorded(refreshed, task.LastTaskResult().ok()) {
                 return if wait.is_some() { Ok(Some(code)) } else { Err(E_FAIL.into()) };
+            } else if wait.is_none() && refreshed == Some(SCHED_E_TASK_NOT_RUNNING) && task.LastRunTime()? != never {
+                // it began and is over, too soon to be seen; the code of one that failed is there within this
+                if over.get_or_insert_with(Instant::now).elapsed() > RECORDED {
+                    return Ok(None);
+                }
             }
             if Instant::now() > until {
                 return Err(E_FAIL.into());
@@ -653,6 +667,21 @@ mod tests {
         assert!(run_once(&user, cmd, slow, Some(Duration::from_millis(500)), |_| ()).is_err());
     }
 
+    #[test]
+    fn a_program_over_before_it_is_seen_was_started_all_the_same() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !installs() {
+            return;
+        }
+        let user = who::Token::own().unwrap().user().unwrap();
+        let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
+        let unseen = |words| run_opened(&user, cmd, words, None, |_| (), |_| None, |_| None);
+        let start = Instant::now();
+        assert_eq!(unseen("/c exit 0"), Ok(None));
+        assert!(start.elapsed() < STARTS / 2, "{:?}", start.elapsed());
+        assert!(unseen("/c exit 3").is_err());
+    }
+
     // as an administrator's setup is refused by the process of the standard user whose password it was not
     #[test]
     fn a_program_that_may_not_be_opened_is_known_by_its_code_and_a_0_of_it_is_not() {
@@ -664,7 +693,7 @@ mod tests {
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
         let run = |words: &str, most: u64| {
             let begun = Instant::now();
-            let ended = run_opened(&user, cmd, words, Some(Duration::from_secs(most)), |_| (), |_| None);
+            let ended = run_opened(&user, cmd, words, Some(Duration::from_secs(most)), |_| (), number, |_| None);
             (ended, begun.elapsed())
         };
         let (left, took) = run(&format!("/c exit {LEFT}"), 60);
