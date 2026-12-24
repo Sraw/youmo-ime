@@ -156,6 +156,8 @@ mod two_finger_door;
 mod unicode_door;
 pub mod voice;
 #[cfg(target_env = "ohos")]
+mod voice_ask_door;
+#[cfg(target_env = "ohos")]
 mod voice_models;
 #[cfg(target_env = "ohos")]
 mod voice_napi;

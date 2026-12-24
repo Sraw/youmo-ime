@@ -20,6 +20,7 @@ pub mod table_board;
 pub mod touch;
 pub mod typist;
 pub mod voice;
+pub mod voice_ask;
 pub mod word_files;
 
 pub use youmo_pack::DataSource;
