@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.menuTitles
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +24,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** 「全部 号码 链接 地址」 over the clipboard panel's cards. */
 @RunWith(RobolectricTestRunner::class)
@@ -170,8 +170,7 @@ class ClipboardKindsUatTest {
         waitForKinds(*KINDS)
         waitFor(LINK)
         h.tap(h.described(s(R.string.delete_all_recent_description)))
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        assertEquals(s(R.string.delete_all_recent_filtered), menu.getItem(0).title.toString())
+        assertEquals(s(R.string.delete_all_recent_filtered), h.menuTitles().first())
         h.menuPick(s(android.R.string.ok))
         waitForKinds()
         waitFor()
