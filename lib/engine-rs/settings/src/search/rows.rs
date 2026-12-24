@@ -271,6 +271,7 @@ pub const ROWS: &[Row] = &[
             ("Z_ZH", "=z ↔ zh"),
         ],
     ),
+    row("FuzzyEven", "im_fuzzy_even", "im_fuzzy_even_summary", &[]),
     // 网址和邮箱
     row("address_email_suffixes", "email_suffixes", "", &[]),
     row("address_url_suffixes", "url_suffixes", "", &[]),
@@ -604,6 +605,7 @@ pub const KEYWORDS: &[(&[&str], &str)] = &[
     (&["value:key_drawing=Glide"], "kw_glide"),
     (&["page:RareChars"], "kw_rare_chars"),
     (&["pref:Fuzzy"], "kw_fuzzy"),
+    (&["pref:FuzzyEven"], "kw_fuzzy_even"),
     (&["pref:haptic_on_keypress"], "kw_haptic"),
     (&["pref:sound_on_keypress"], "kw_key_sound"),
     (&["pref:keyboard_height_level"], "kw_keyboard_height"),

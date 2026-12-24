@@ -152,6 +152,8 @@ im_emoji_summary	打的词有对应的表情时，一并给出：哈哈 😄、�
 im_english	英文	English
 im_erbi	二笔	Erbi
 im_fuzzy	模糊音	Fuzzy pinyin
+im_fuzzy_even	模糊音和精确的一起排	Rank fuzzy readings with exact ones
+im_fuzzy_even_summary	模糊读出的字词不再排在后面	Words read through a fuzzy pair no longer come after the exact ones
 im_hint	显示编码提示	Show the keys left
 im_hint_summary	在每个候选旁显示还要按的键	Next to each candidate, the rest of its code
 im_latin_words	中英混输	Type English words
@@ -273,6 +275,7 @@ kw_dictionaries	细胞词库|搜狗词库|词典|并入基础词库|基础词库
 kw_floating_handle	浮动键盘|悬浮	floating keyboard
 kw_full_keys	26 键	QWERTY
 kw_fuzzy	前后鼻音|平翘舌|方言	fuzzy
+kw_fuzzy_even	模糊音排序|模糊音靠前	fuzzy order
 kw_glide	滑动输入|划词|手势输入	swipe typing|gesture typing|glide
 kw_haptic	震动|震感|触感	haptic|vibrate
 kw_hardware_shortcuts	切换输入法快捷键|Ctrl+Space	Ctrl+Space|switch shortcut
