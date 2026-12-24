@@ -3800,3 +3800,125 @@ export function schemeFileName(userDir: string, id: string): string;
 
 /** A layout's {sp-hint:q} by its name (`sp-hint:q`), for the scheme typed with: the boards' texts take them. */
 export function schemeKeyHints(scheme: string): Record<string, string>;
+
+/** A result of settings search: said goes under title; opening it opens page and points at row, or at via while that is
+ *  hidden (both empty for the page itself), then says hint if any. im: the input method it is of. */
+export interface FoundSetting {
+  id: string;
+  title: string;
+  said: string;
+  page: string;
+  row: string;
+  via: string;
+  im: string;
+  hint: string;
+}
+
+/** Made as the search page opens. autoLevel: autoModelLevel's. tableLayouts: the user has a layout of letters, so code
+ *  tables' keyboard is a choice. */
+export class SettingsFinder {
+  constructor(english: boolean, autoLevel: string, tableLayouts: boolean);
+  /** The best first; none for a blank query. added: the user's input methods, null while not known. */
+  find(query: string, added: string[] | null): FoundSetting[];
+}
+
+/** introSeen: the newest version whose intro was shown, '' for none, not there while not judged (guideClassify). */
+export interface GuideKept {
+  introSeen?: string;
+  introNever: boolean;
+  guidePending: boolean;
+  guideStep: string;
+}
+
+/** version: said over it where several versions' are shown. */
+export interface IntroShown {
+  id: string;
+  version?: string;
+}
+
+/** What opening shows, kind: full (the guide, from the page startAt), intro (pages, then the system's two steps where
+ *  system), system (those two alone) or none. seen, where there is one, is kept as introSeen: after the intro was shown,
+ *  else at once. bySkip: nothing because the user skipped it in this process. */
+export interface GuideShows {
+  kind: string;
+  startAt: string;
+  pages: IntroShown[];
+  system: boolean;
+  seen?: string;
+  bySkip: boolean;
+}
+
+/** picture: its file's name; alt: what a screen reader says of it. */
+export interface GuideSaid {
+  id: string;
+  picture: string;
+  title: string;
+  body: string;
+  alt: string;
+}
+
+/** ims in the order ticked, or all the user has enabled for what there is now; pinyin's keyboard and 双拼's scheme as
+ *  their settings store them. */
+export interface GuidePicks {
+  ims: string[];
+  keyboard: string;
+  scheme: string;
+}
+
+/** What to write; not there for each left as it is. */
+export interface GuideChange {
+  enabled?: string[];
+  keyboard?: string;
+  scheme?: string;
+}
+
+export interface GuidePackSays {
+  warns: boolean;
+  restates: boolean;
+}
+
+/** The state to keep where none is kept yet. firstRun: as the app kept it, null where it kept none; words: a learning
+ *  directory is there; packs: a pack is. */
+export function guideClassify(firstRun: boolean | null, words: boolean, packs: boolean): GuideKept;
+
+/** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
+export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,
+  available: string[]): GuideShows;
+
+/** Whether an intro may be due, asked before the input methods are read for guideDecide. */
+export function guideMayShowIntro(kept: GuideKept, by: string): boolean;
+
+/** The full guide's feature pages for this user, each or what stands in for it. */
+export function guidePages(available: string[], english: boolean): GuideSaid[];
+
+/** The pages of ids (IntroShown's), in order. */
+export function guideSaid(ids: string[], english: boolean): GuideSaid[];
+
+/** Where page lands among the pages shown now (welcome, f:chaizi), the ticks having changed them. */
+export function guideLandOn(page: string, shown: string[]): number;
+
+/** The versions with an intro, old to new. */
+export function introVersions(): string[];
+
+/** A version's intro opened from 关于: all of it, whoever asks. */
+export function versionIntro(version: string, english: boolean): GuideSaid[];
+
+/** 选中文输入法's rows, and pinyin's keyboards offered there. */
+export function guideMethods(): string[];
+export function guideKeyboards(): string[];
+
+/** The ticks as the page opens. */
+export function guidePicks(now: GuidePicks): GuidePicks;
+
+/** im ticked last, or taken off; its number is its place in the ticks. */
+export function guideToggled(picks: GuidePicks, im: string): GuidePicks;
+
+/** What the ticks write over now; null for nothing. */
+export function guideChange(picks: GuidePicks, now: GuidePicks): GuideChange | null;
+
+/** The features a user of picks has, now where none is ticked. layout: pinyin's now, as boardShown names it. */
+export function guideFeatures(picks: GuidePicks, now: GuidePicks, layout: string): string[];
+
+/** ready: the text pack in use, null where none types; imported over replaced: the last import's. warns: say that the
+ *  keyboard does not type without one; restates: the result only repeats the line above it. */
+export function guidePackSays(ready: number | null, imported: number | null, replaced: number | null): GuidePackSays;

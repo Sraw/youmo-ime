@@ -606,3 +606,31 @@ fn a_case_left_out_for_a_gap_names_it() {
     }
     none(problems);
 }
+
+/// A result is called what its page calls it: the title of every page and row, Chinese, stands in the platform's code.
+#[test]
+fn settings_search_calls_a_row_what_its_page_does() {
+    use youmo_settings::search::{Kind, index, pages, words::Language};
+    none(
+        platforms()
+            .flat_map(|(p, code)| {
+                let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
+                let now = index::Now {
+                    language: Language::Chinese,
+                    level: youmo_settings::device::Level::High,
+                    table_layouts: true,
+                    commands: &[],
+                };
+                let said = |title: &str| {
+                    code.pages
+                        .iter()
+                        .chain(&code.own)
+                        .any(|(_, c)| ['"', '\'', '`'].iter().any(|q| c.contains(&format!("{q}{title}{q}"))))
+                };
+                let entries = index::entries(table, &now).into_iter().filter(|e| e.kind != Kind::Value);
+                let wrong = entries.filter(|e| !said(&e.title));
+                wrong.map(|e| format!("{}: no page says {} ({})", p.name, e.title, e.id)).collect::<Vec<_>>()
+            })
+            .collect(),
+    );
+}

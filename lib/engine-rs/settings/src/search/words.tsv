@@ -1,0 +1,523 @@
+# Android's strings that settings search and the guide say: name, Chinese, English. Written by PARITY_RECORD=1 cargo test -p youmo-settings the_words_are_androids
+a11y_key_number_pad	数字键盘	Number pad
+about	关于	About
+address_suggestions	网址和邮箱	Web and email addresses
+address_suggestions_summary	网址框、邮箱框里候选栏给的建议	What the bar offers in address and email fields
+always_show_floating_handle	始终显示悬浮条	Always show the floating handle
+auto_pairs	括号和引号成对输入，光标停在中间	Type brackets and quotes in pairs
+automatic	自动	Automatic
+aux_code	辅助码	Auxiliary code
+aux_code_hexing	鹤形	Hexing (鹤形)
+aux_code_huma	虎码首末	Huma (虎码首末)
+aux_code_import	导入辅助码码表	Import an auxiliary code table
+aux_code_import_none	还没有导入：选一个文本文件，每行一个字和它的码（「字=码」，或用制表符、空格隔开），替换上次导入的	None imported yet: a text file, a character and its code per line (字=码, or a tab or space between), replacing the last one
+aux_code_imported	导入的码表	Imported table
+aux_code_moqi	墨奇码	Moqi (墨奇码)
+aux_code_moran	魔然	Moran (魔然)
+aux_code_off	关	Off
+aux_code_summary	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）。虎码首末和五笔在乱序17 上用不了	After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates with that code stay. 26, 14, 18 and nine keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate). Huma and Wubi do not work on 乱序17
+aux_code_wubi86	五笔 86 前两码	Wubi 86, first two letters
+aux_code_wubi98	五笔 98 前两码	Wubi 98, first two letters
+aux_code_ziranma	自然码	自然码
+aux_mode	辅助码方式	Auxiliary code mode
+aux_mode_summary	打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」	Which character the letters are of. One per character, jb: j the first's, b the second's, keeps 镇定
+button_haptic_feedback	按键时振动	Haptic feedback on keypress
+button_sound	按键音	Sound on keypress
+button_sound_volume	按键音音量	Keypress sound volume
+candidate_bar_count	候选栏最多显示几个词	Most candidates in the bar
+candidate_bar_count_3	3 个	3
+candidate_bar_count_4	4 个	4
+candidate_bar_count_5	5 个	5
+candidate_bar_count_6	6 个	6
+candidate_bar_count_7	7 个	7
+candidate_bar_count_8	8 个	8
+candidate_bar_count_auto	自动	Auto
+candidate_first_block	首选加底色	Highlight the first candidate
+candidate_first_block_summary	打字时，按空格会上屏的那个候选垫一块浅底色	While typing, a light block behind the candidate space commits
+candidate_text_size	候选字号	Candidate text size
+candidates_font_size	浮动候选窗字号	Floating candidate window text size
+candidates_orientation	候选词列表方向	Candidates list orientation
+clipboard	剪贴板	Clipboard
+clipboard_and_emoji	剪贴板与表情	Clipboard and emoji
+clipboard_clear_urls	去除链接中的跟踪参数	Remove tracking parameters from links
+clipboard_clear_urls_summary	复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。	Clean copied links with ClearURLs rules before they enter clipboard history. The system clipboard is left unchanged.
+clipboard_limit	剪贴板历史记录上限	Clipboard history limit
+clipboard_listening	记录剪贴板历史	Clipboard listening
+clipboard_move_used_first	点过的条目移到最前	Move pasted entries to the top
+clipboard_move_used_first_summary	在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。	Entries pasted from Recent (also from the bar's suggestion and Split into words) go to the top. Off: ordered by when they were copied.
+clipboard_return_after_paste	粘贴后回到键盘	Back to the keyboard after pasting
+clipboard_suggestion	显示剪贴板提示	Show clipboard suggestions
+code_row_embedded	嵌在键盘里	In the keyboard
+code_row_floating	浮在键盘上方	Over the keyboard
+code_row_in_field	输入框里（实验性）	In the text box (experimental)
+code_row_style	编码行	Code row
+common_words	常用词	Common words
+common_words_summary	打一个词的拼音或首字母，先出你定的替换项，比如 mzp 出「米」「糸」	Typing a word's pinyin or initials offers your replacements first, such as mzp for 米 and 糸
+configure_look	大小与样式	Size and style
+custom_phrases	自定义短语	Custom phrases
+custom_phrases_summary	打拼音时打一个缩写出一段话，比如 dz 出你的地址；长的、多行的、偶尔用的，存到「快速输入」	A short code for a longer text as you type pinyin, such as dz for your address; long, many-line or now-and-then text goes in Quick input
+dark_mode_theme	深色模式主题	Dark mode theme
+default_emoji_skin_tone	默认表情肤色	Default emoji skin tone modifier
+device_level_high	高	high
+device_level_low	低	low
+device_level_medium	中	medium
+disable_animation	禁用动画	Disable animation
+disabled	禁用	Disabled
+double_space	连按两下空格打出	Double-tap space types
+double_space_comma	，	，
+double_space_exclamation	！	！
+double_space_full_stop	。	。
+double_space_off	关	Off
+double_space_pause	、	、
+double_space_question	？	？
+double_space_summary	中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）	In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)
+email_suffixes	邮箱后缀	Email endings
+emoji_skin_tone_none	无	No modifier
+emoji_skin_tone_type_1_2	🏻 浅肤色 (Type-1-2)	🏻 Type-1-2
+emoji_skin_tone_type_3	🏼 中等浅肤色 (Type-3)	🏼 Type-3
+emoji_skin_tone_type_4	🏽 中等肤色 (Type-4)	🏽 Type-4
+emoji_skin_tone_type_5	🏾 中等深肤色 (Type-5)	🏾 Type-5
+emoji_skin_tone_type_6	🏿 深肤色 (Type-6)	🏿 Type-6
+enabled	启用	Enabled
+english_keyboard	键盘	Keyboard
+english_keyboard_summary	屏幕上打英文用的键盘。实体键盘仍按字母打。	The on-screen keyboard English is typed on. A hardware keyboard still types letters.
+english_words	英文词库	English words
+english_words_summary	打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改	Words you typed or added, offered as you type them; those added, or whose correction you took back once, are never corrected: tap one to have it corrected again
+expanded_zones_hint_again	再显示一次候选页分区提示	Show the candidate page's hint again
+export_user_data	备份全部	Back up everything
+export_user_data_summary	设置、学到和添加的词、自定义短语、主题和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带	Settings, words learned and added, custom phrases, themes and clipboard favorites (not those marked sensitive), in one file. The iPhone and HarmonyOS versions restore what they have of it. The clipboard's recent entries are not in it
+export_words	导出	Export
+filter_way_any	任意字	Any character
+filter_way_head	首字	First character
+filter_way_per_char	逐字	One per character
+floating_handle	悬浮键盘拖动条	Floating keyboard handle
+floating_handle_bottom	下面	Bottom
+floating_handle_top	上面	Top
+floating_keyboard	悬浮键盘	Floating keyboard
+follow_input_device	根据输入设备而定	Depends on input device
+follow_system_day_night_theme	跟随系统深色模式	Follow system light/dark theme
+follow_system_day_night_theme_summary	覆盖手动主题选择	Override manual theme selection
+follow_theme	跟随主题	Follow the theme
+following_system_settings	跟随系统设置	Follow system settings
+gestures	手势	Gestures
+gestures_summary	两指在字母键上一起滑：每个方向做什么	Two fingers swiped together over the letters: what each way does
+glide_typing	滑行输入	Glide typing
+handwriting	手写	Handwriting
+handwriting_pause	停笔多久算写完一个字	Pause that ends a character
+handwriting_pause_fast	短（0.5 秒）	Short (0.5 s)
+handwriting_pause_fastest	很短（0.3 秒）	Very short (0.3 s)
+handwriting_pause_medium	中（0.7 秒）	Medium (0.7 s)
+handwriting_pause_slow	长（1 秒）	Long (1 s)
+handwriting_pause_slowest	很长（1.5 秒）	Very long (1.5 s)
+handwriting_pause_summary	停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长	How long the pen stays up before what is written counts as one character and the next begins: shorter for a fast hand, longer if you pause between strokes
+hardware_keyboard	实体键盘	Physical keyboard
+hardware_switch_shortcuts	实体键盘快捷键	Hardware keyboard shortcuts
+hardware_switch_shortcuts_summary	单按 Shift 或 Ctrl+空格切换中英，Ctrl+Shift 轮流切换输入法	Shift alone or Ctrl+Space switches between Chinese and English, Ctrl+Shift goes to the next input method
+help	使用说明	Help
+home_clipboard_summary	剪贴板历史、表情肤色	Clipboard history, emoji skin tone
+home_hardware_summary	候选窗、快捷键、每页候选数	Candidate window, shortcuts, candidates per page
+home_input_methods_summary	添加、排序，每种输入法自己的选项	Add and order them, and each one's own options
+home_keys_summary	长按、划动、空格键、键上的字符	Long press, swipes, the space key, the characters on the keys
+home_shared_input_summary	各输入法共用：联想、表情、滑行、模糊音	Shared by every input method: prediction, emoji, glide typing, fuzzy pinyin
+home_sound_summary	按键音、振动	Key sound, vibration
+home_voice_summary	句末句号、语音写法、暂停播放、语音包	End mark, voice writing, pause playback, voice pack
+home_words_summary	你的词、导入的词库、自定义短语	Your words, imported dictionaries, custom phrases
+horizontal	横向	Horizontal
+im_abbreviations	简拼	Initials alone
+im_abbreviations_summary	只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样	Words by their initials: zg for 中国, wsm for 为什么. Off, only whole syllables and the last one still being typed; in Shuangpin, on the 9 keys and in Zhuyin too
+im_auto_caps	句首自动大写	Capitalize sentences
+im_auto_caps_summary	在句子开头自动打开 Shift（密码、网址、邮箱框除外）	Shift at the start of a sentence, except in password, URL and email fields
+im_auto_select	打满码只有一个字时直接上屏	Commit a lone full code at once
+im_auto_select_summary	关掉后不自动上屏，等打下一码时再上屏	Off, it waits for the next code's first key
+im_auto_space	自动加空格	Auto-space
+im_auto_space_summary	从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按	A space after a word picked from the bar, or after the mark typed right after a word; off, type spaces yourself
+im_built_in_phrases	自带的日期时间	Built-in date and time
+im_built_in_phrases_summary	日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有	Today's date, the time now and the weekday after the words 日期, 时间, 星期; rq, sj, xq in full pinyin too; none for what is handwritten
+im_candidate_reading	候选词注音	Candidate readings
+im_candidate_reading_off	关闭	Off
+im_candidate_reading_pinyin	拼音	Pinyin
+im_candidate_reading_summary	在候选词的每个字上标出读音和声调；候选栏会变高、候选词变宽	Each character's reading on the candidates, with its tone; the bar gets taller and the candidates wider
+im_candidate_reading_zhuyin	注音符号	Zhuyin
+im_cangjie	仓颉	Cangjie
+im_cangjie_roots	字根键盘	Roots on the keys
+im_cangjie_roots_summary	字母键和输入的码显示字根（日月金…），字母在角上	日月金… on the letters and in what is typed, the letter in the corner
+im_chaizi	拆字	Characters by their parts
+im_chaizi_summary	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	A long press of a key with U, then U (on the full keyboard: u in full pinyin, ⇧U in Shuangpin), then the pinyin of a character's parts: U niu niu niu 犇. Off, Shuangpin's strokes after U are off too
+im_emoji	表情候选	Emoji among the candidates
+im_emoji_summary	打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有	A word that stands for an emoji offers it too: haha 😄, dianzan 👍; none for what is handwritten
+im_english	英文	English
+im_erbi	二笔	Erbi
+im_fuzzy	模糊音	Fuzzy pinyin
+im_hint	显示编码提示	Show the keys left
+im_hint_summary	在每个候选旁显示还要按的键	Next to each candidate, the rest of its code
+im_latin_words	中英混输	Type English words
+im_latin_words_summary	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	In full pinyin and Shuangpin, as iphone for iPhone or app for APP; on the 9, 14 and 18 keys too
+im_model_level	性能档位	Performance level
+im_model_level_auto	自动：根据 CPU 性能推荐（本机：%1$s）	Auto: suggested from the CPU (this device: %1$s)
+im_model_level_high	高档：拿不准时用大模型复核，最准	High: a larger model checks where unsure, most accurate
+im_model_level_low	低档：只按词频和搭配，最省电	Low: by how common words and pairs are, least battery
+im_model_level_medium	中档：每次按键按整句通顺程度重排	Medium: weighs the whole sentence at every key
+im_model_level_summary	档位越高越准，也越费电	Higher picks better and uses more battery
+im_page_size	每页候选数	Candidates per page
+im_page_size_summary	只用于实体键盘的候选窗，所有输入法都用，包括英文	Only in the physical keyboard's candidate window; every input method's, English too
+im_pinyin	拼音	Pinyin
+im_prediction	联想下一个词	Suggest the next word
+im_prediction_summary	打完一个词，接着给出可能要打的下一个词	After a word is typed, offer the words likely to follow it
+im_section_scheme	方案	Scheme
+im_section_typing	输入	Typing
+im_shuangpin	双拼	Shuangpin
+im_shuangpin_keys_shown	编码行显示双拼按键	Show the keys in the code row
+im_shuangpin_keys_shown_summary	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	The code row shows the Shuangpin letters pressed (Xiaohe ni hc), not the full pinyin (ni hao); on the 18, 14 and nine keys, the letter each key was read as
+im_shuangpin_scheme	双拼方案	Shuangpin scheme
+im_shuangpin_unpaired_slips	按偏到键中间也纠	Correct slips mid-key
+im_shuangpin_unpaired_slips_summary	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用	Two keys that make no syllable as typed are also read with one as the key beside it, even tapped in its middle (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys (Shared typing) is on
+im_space_picks_prediction	空格上屏联想词	Space types the suggestion
+im_space_picks_prediction_summary	联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格	While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space
+im_stroke	笔画	Stroke
+im_symbols	符号候选	Symbols among the candidates
+im_symbols_summary	打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有	A word that names a symbol offers it too: jiahao (加号) +, sheshidu (摄氏度) ℃, pingfang (平方) ²; none for what is handwritten
+im_top_on_next	再按接不上的键时顶第一个上屏	Commit the first when a key cannot go on
+im_top_on_next_summary	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	A key past a full code or leading nowhere commits the first candidate
+im_typos	纠正错拼和按偏的键	Fix typos and slipped keys
+im_typos_summary	按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键	A key tapped at its edge, by the key next to it, is read as that key too (a tap in its middle is left alone); full pinyin also reads slips such as gn for ng, Shuangpin on the full keyboard the u after j, q, x, y typed with ü's key
+im_word_hint	单词提示	Word suggestions
+im_word_hint_summary	显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏	Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves
+im_wubi	五笔	Wubi
+im_wubi_key_labels	按键显示	What the keys show
+im_wubi_key_labels_names	键名（王土大木工…）	Key names (王土大木工…)
+im_wubi_key_labels_none	字母	Letters
+im_wubi_key_labels_roots	全部字根（键盘高度紧凑时显示键名）	All roots (key names at the Compact keyboard height)
+im_wubi_key_labels_summary	显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图	The key names or all of a key's roots, of the version chosen; with all roots, hold a key to see them large
+im_wubi_version	版本	Version
+im_wubi_version_86	86 版	Wubi 86
+im_wubi_version_98	98 版	Wubi 98
+im_wubi_version_summary	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	Shared by Wubi and Wubi + Pinyin. Each version keeps its own learned order and blocks under a code, still there when you switch back; your words are typed in both
+im_wubipinyin	五笔拼音	Wubi + Pinyin
+im_ziranma	自然码	Ziranma
+import_dict	导入词库	Import a dictionary
+import_dict_summary	支持 .txt、.dict 和搜狗 .scel 文件	.txt, .dict and Sogou .scel files
+import_user_data	从备份恢复	Restore a backup
+input_methods	输入法	Input Methods
+intro_chaizi_alt	全键盘上打了 uniuniuniu，第一个候选是犇	On the full keyboard, uniuniuniu typed: the first candidate is 犇
+intro_chaizi_body	不会读的字按它的几个部分打：先按 u，再打每部分的拼音，uniuniuniu 出「犇」。	A character you cannot read is typed by its parts: u, then each part's pinyin. uniuniuniu gives 犇.
+intro_chaizi_keys_body	不会读的字按它的几个部分打：长按带 U 的键选 U，再打每部分的拼音，出「犇」。	A character you cannot read is typed by its parts: long-press a key with U and choose U, then type each part's pinyin, for 犇.
+intro_chaizi_sp_alt	双拼打了大写 U 和三个「牛」，第一个候选是犇	Shuangpin: U and three 牛 typed, the first candidate is 犇
+intro_chaizi_sp_body	不会读的字按它的几个部分打：先打 U（全键盘按 ⇧U，其他键盘长按带 U 的键选 U），再打每部分的双拼或全拼，出「犇」。	A character you cannot read is typed by its parts: U first (⇧U on the full keyboard, on the others a long press of a key with U, then U), then each part in Shuangpin or full pinyin, for 犇.
+intro_chaizi_sp_title	拆字	Characters by their parts
+intro_chaizi_title	拆字	Characters by their parts
+intro_expanded_zones_alt	打 hao 展开候选：左边划了一撇，七成宽处一条虚线，右边写着滑动翻页	The expanded candidates of hao: a 丿 drawn on the left, a dashed line at seven tenths of the width, the right part saying swipe to scroll
+intro_expanded_zones_body	打字时展开候选（在键上划选了笔画/声调筛选）：左边划一笔就按笔画或声调筛，右边拖着翻页，点选照旧。	Expanded while typing, with the stroke/tone filter drawn on the keys: a line on the left part of the page filters by stroke or tone, the right part scrolls. Taps still pick.
+intro_expanded_zones_title	展开候选分左右	Draw on the expanded candidates
+intro_keys_chaizi_body	0.7.0 起九键、14 键、18 键也能拆字：长按带 U 的键选 U，再打每部分的拼音，出「犇」。	From 0.7.0 the nine, 14 and 18 keys type by parts too: long-press a key with U and choose U, then type each part's pinyin, for 犇.
+intro_keys_chaizi_title	九键、14 键、18 键也能拆字	The grouped keys type by parts
+intro_long_phrase_alt	打了 cangmangde，第二个候选是整句「苍茫的天涯是我的爱」	cangmangde typed: the second candidate is the whole sentence 苍茫的天涯是我的爱
+intro_long_phrase_body	词库里 5 个字以上的句子，打了前 3 个音节就整句给出，排在第二。	A sentence of 5 characters or more in the dictionary is offered whole, second, once its first 3 syllables are typed.
+intro_long_phrase_title	长句联想	Long phrases
+intro_sp_chaizi_alt	双拼打了大写 U 和三个「牛」，第一个候选是犇	Shuangpin: U and three 牛 typed, the first candidate is 犇
+intro_sp_chaizi_body	0.7.0 起双拼的每个键盘都能拆字：先打 U（全键盘按 ⇧U，其他键盘长按带 U 的键选 U），再打每部分的双拼或全拼，出「犇」。	From 0.7.0 Shuangpin types by parts on every keyboard: U first (⇧U on the full keyboard, on the others a long press of a key with U, then U), then each part, for 犇.
+intro_sp_chaizi_title	双拼也能拆字	Shuangpin types by parts too
+intro_stroke_filter_alt	打了 shi 以后在键上划一横，候选只剩横起笔的字	shi typed and a horizontal stroke drawn on the keys: only characters starting with it are left
+intro_stroke_filter_body	打着字时在键上划一笔，候选只剩这一笔起头的字；换成声调，就按声调筛。拼音、五笔等都能用。默认关：在 设置 → 通用输入 → 在键上划 里打开；也可以把键的上滑、下滑设成笔画、声调。	Draw a stroke on the keys while typing: only the characters it starts are left. Switched to tones, the line filters by tone. Works in pinyin, Wubi and the rest. Off by default: turn it on in Settings → Shared typing → Drawing on keys, or set a key's swipe to a stroke or a tone.
+intro_stroke_filter_title	笔画/声调筛选	Stroke/tone filter
+intro_swipe_keys_alt	键角标着小字和图标：上滑打出小字，下滑是快捷键	Keys marked with small characters and icons in their corners
+intro_swipe_keys_body	上滑打出键角的小字，下滑是快捷键（a 全选、c 复制）。可以在 按键 → 按键字符和快捷键 里改成别的命令、一段文字，或起别名。	Swipe up a key to type its small corner character; swipe down for a shortcut (a selects all, c copies). In Keys → Key characters and shortcuts, change them to another command or a piece of text, or give them an alias.
+intro_swipe_keys_title	上滑和下滑	Swipe up and down
+intro_voice_fun_alt	语音说的「50毫克」写成了 50mg	Said by voice, 50毫克 is written 50mg
+intro_voice_fun_body	更准的增强语音包，在 设置 → 资源包 导入。语音写法把单位写成符号（50毫克 → 50mg），也能自己定写法。	A more accurate enhanced voice pack, imported in Settings → Resource packs. Voice writing writes units as symbols (50毫克 → 50mg), and you can set your own ways of writing.
+intro_voice_fun_title	增强语音包和语音写法	Enhanced voice and voice writing
+key_border	按键边框	Key borders
+key_border_off	无边框	No borders
+key_border_on	有边框	Borders
+key_drawing	在键上划	Drawing on keys
+key_h_spacing	横向间距	Key spacing, across
+key_radius	按键圆角	Key corners
+key_sound_source	按键音音色	Keypress sound tone
+key_sound_source_system	系统	System
+key_sound_source_theme	跟随主题	Follow theme
+key_v_spacing	纵向间距	Key spacing, up and down
+keyboard_18	18 键	18 keys
+keyboard_bottom_padding	键盘底部边距	Keyboard bottom padding
+keyboard_custom	自定义布局	Your own layout
+keyboard_height	键盘高度	Keyboard height
+keyboard_long_press_delay	长按延迟	Key long press delay
+keyboard_motion	键盘动效	Keyboard motion
+keyboard_motion_summary	按主题的设定让按键渐变、缩放。系统省电模式、“移除动画”或“禁用动画”时自动关闭	Keys fade and move as the theme says. Off in battery saver, when system animations are removed and with Disable animation
+keyboard_nine	九键	9 keys
+keyboard_side_padding	键盘两侧边距	Keyboard side padding
+keyboard_zhuyin_full	注音全键盘	Zhuyin (Dachen)
+keyboard_zhuyin_nine	注音九键	Zhuyin 9 keys
+kw_app_language	语言|English|繁體	language|Chinese|中文
+kw_auto_caps	首字母大写	capitalize|capitals
+kw_auto_space	空格|自动空格	space after words|spacing
+kw_backup	导出|换手机|迁移	export|new phone|migrate
+kw_bottom_padding	太低|够不到|抬高键盘	bottom row|too low|raise the keyboard
+kw_candidate_bar_count	候选个数|候选太多|候选数量	how many candidates|fewer candidates|candidate count
+kw_candidate_first_block	高亮|第一个候选|首选颜色	highlight|first candidate
+kw_candidate_reading	显示拼音|标注拼音	show pinyin
+kw_candidate_size	字太小|字体大小	font size|text size
+kw_chaizi	拆字|部件|偏旁|生僻字|双拼拆字|U 键	characters by their parts|parts|radicals|rare characters|Shuangpin parts|U key
+kw_clipboard	收藏|粘贴板|复制历史	favorites|copy history
+kw_clipboard_limit	无上限	unlimited
+kw_code_row	拼音显示在哪|拼音在输入框	composing|preedit
+kw_custom_phrases	快捷短语	shortcuts|text expansion
+kw_dark_mode	夜间模式|暗黑模式	dark mode|night mode
+kw_dictionaries	细胞词库|搜狗词库|词典|并入基础词库|基础词库	dictionary|dictionaries|base dictionary
+kw_floating_handle	浮动键盘|悬浮	floating keyboard
+kw_full_keys	26 键	QWERTY
+kw_fuzzy	前后鼻音|平翘舌|方言	fuzzy
+kw_glide	滑动输入|划词|手势输入	swipe typing|gesture typing|glide
+kw_haptic	震动|震感|触感	haptic|vibrate
+kw_hardware_shortcuts	切换输入法快捷键|Ctrl+Space	Ctrl+Space|switch shortcut
+kw_key_sound	声音|音效	sound|click
+kw_key_spacing	键间距|缝隙	key spacing|gap
+kw_keyboard_height	键盘大小|变大|变小	keyboard size|bigger|smaller
+kw_model_level	卡顿|慢|耗电|省电|处理器|CPU|自动	battery|slow|lag|processor|CPU|auto
+kw_motion	动效|过渡	animation
+kw_nine_keys	九宫格|T9	T9|nine keys
+kw_old_letter_case	拼音键字母大小写	
+kw_old_space_long_press	空格键长按行为	Space key long press behavior
+kw_old_space_swipe	划动空格键以移动光标	Swipe on space key to move cursor
+kw_old_swipe_places	上滑图标位置|下滑图标位置	Swipe up mark position|Swipe down mark position
+kw_old_voice_ask	改语音的字后问是否记住	Ask after fixing voice's words
+kw_old_voice_end_mark	语音句末句号	Full stop at the end of voice text
+kw_old_voice_engine	语音识别	Voice recognition
+kw_old_voice_pause	语音输入时暂停播放	Pause playback during voice input
+kw_one_handed	单手模式	one-handed
+kw_popup_overrides	长按符号|角标|小字	long press|shortcuts
+kw_prediction	预测|联想词	prediction|next word
+kw_quick_phrases	颜文字|LaTeX|emoji 代码	kaomoji|LaTeX|emoji codes
+kw_rare_chars	罕见字|冷僻字|怪字|乱码字	rare characters
+kw_scroll_lists	左列|符号列|九键左边|数字键盘符号|运算符	scroll list|symbol column|left column
+kw_shuangpin_keys_shown	拼音行|按键显示|双拼字母	preedit|composition|Shuangpin keys
+kw_shuangpin_unpaired_slips	纠错|按偏|临键	slips|typos|autocorrect
+kw_space_cursor	移动光标	cursor
+kw_split	分离键盘	split keyboard
+kw_stroke_commands	笔画筛选|笔顺|横竖撇点折	stroke filter
+kw_stroke_filter	笔画|笔顺|五笔画|横竖撇点折|按笔画|笔画筛选|声调筛选|声调	strokes|stroke filter|tone filter
+kw_stroke_lift	笔画筛选灵敏度	stroke filter sensitivity
+kw_stroke_singles	笔画筛选	stroke filter
+kw_swipe_ways	上滑|下滑|左滑|右滑	Swipe up|Swipe down|Swipe left|Swipe right
+kw_switch_input_method	地球|切换输入法|语言	globe|language
+kw_theme	皮肤|配色|背景图	skin|colors|background
+kw_toolbar	顶栏|单词提示|单字母|隐藏按钮|找回按钮|更多面板|拖动按钮	toolbar|word suggestions|hide button|more panel|drag
+kw_toolbar_fills	图标偏低|工具栏居中	toolbar height|centre icons
+kw_trad_simp	繁体|简繁|繁简	traditional|simplified
+kw_typos	按错|拼错|纠错	typos|autocorrect
+kw_user_words	自造词|我的词	my words|learned words
+kw_version_intros	新功能|更新内容	new features|what's new|release notes
+kw_voice	说话|麦克风|语音识别	voice|speech|microphone|dictation
+kw_voice_sensitivity	音量|小声|听不到|声音小	volume|soft voice|quiet speech|VAD
+layer_base	基础词库	Base dictionary
+layout_tab	布局	Layouts
+learning_auto_backup	自动备份	Back up automatically
+learning_auto_backup_summary	每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了	Every 7 typing days, the newest 2 kept, in the keyboard's own folder: no other app can read them, and uninstalling the keyboard deletes them
+learning_backups	学习备份	Learning backups
+learning_backups_summary	从备份恢复，或另存一份	Restore one, or save a copy where you can see it
+learning_clear_learned	清空学到的	Clear what was learned
+learning_clear_learned_summary	学到的顺序和次数；你的词、固定、屏蔽都留下	The orders and counts learned as you typed; your words, pins and blocks stay
+learning_kind_handwriting	手写	Handwriting
+learning_revert	退回恢复前	Undo the last restore
+learning_revert_summary	整份换回上次恢复前的样子	Everything back to how it was before the last restore
+learning_use_habits	用我的输入习惯	Use my typing habits
+learning_use_habits_summary	关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关	Off, the keyboard is as just installed: it learns nothing and uses nothing of yours but the blocks. For lending the phone; the same switch as in ⋯
+letter_case	中文键盘字母大小写	Letter case on Chinese keys
+letter_case_lower	总是小写	Always lowercase
+letter_case_shift	跟随 Shift	Follow Shift
+letter_case_upper	总是大写	Always uppercase
+level_compact	紧凑	Compact
+level_flush	贴底	Flush
+level_light	轻	Light
+level_little	少	A little
+level_long	长	Long
+level_loose	宽松	Roomy
+level_low	矮	Low
+level_medium	中	Medium
+level_more	多	More
+level_narrow	窄	Narrow
+level_none	无	None
+level_round	大圆角	Round
+level_rounded	圆角	Rounded
+level_short	短	Short
+level_square	直角	Square
+level_standard	标准	Standard
+level_strong	强	Strong
+level_tall	高	Tall
+level_taller	很高	Taller
+level_very_compact	很紧凑	Very compact
+level_wide	宽	Wide
+light_mode_theme	浅色模式主题	Light mode theme
+long_press_characters	按键字符和快捷键	Key characters and shortcuts
+long_press_characters_summary	长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字	What a long press offers, and what swiping up and down does: the first of the long press, a shortcut (select all, copy, paste, undo), a text
+my_words	用户词库	User dictionary
+my_words_added	手动添加的词	Words you added
+my_words_blocked	屏蔽的词	Blocked words
+my_words_demoted	往后排的词	Moved-down words
+my_words_learned	自动学到的词	Words learned as you type
+my_words_no_predict	不再联想的搭配	Suggestions turned off
+my_words_pinned	固定的词	Pinned words
+my_words_table_blocked	码表里按码屏蔽的	Blocked under a table code
+open_source_licenses	开源软件许可	Open source licenses
+pet_above	宠物可以站到键盘上面	Let the pet stand on the keyboard
+pet_above_summary	主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边	A theme's pet that stands on the keyboard's top edge leans out over the app; off, it sits at the bar's end
+pinyin_keyboard	键盘	Keyboard
+pinyin_keyboard_14	14 键	14 keys
+pinyin_keyboard_full	全键盘	Full keyboard
+pinyin_keyboard_summary	屏幕上打拼音用的键盘。实体键盘仍按全拼打。	The on-screen keyboard pinyin is typed on. A hardware keyboard still types full pinyin.
+popup_on_key_press	按键时弹出显示字符	Popup on key press
+privacy_policy	隐私政策	Privacy policy
+quick_phrase_folder_new_title	新建目录	New folder
+quick_phrase_list	列表：在键盘的位置一条条列出	A list in place of the keys, one per row
+quick_phrases	快速输入	Quick input
+quick_switch_input_methods	在常用的两个之间切换	Switch between the two in use
+quick_switch_input_methods_summary	隔一会儿再按地球键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样	🌐 pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list. Ctrl+Shift too
+rare_chars	生僻字屏蔽	Rare characters
+rare_chars_reset	恢复默认	Restore defaults
+rare_chars_switch	屏蔽生僻字	Hold back rare characters
+remember_addresses	记住打过的邮箱地址	Remember email addresses typed
+remember_addresses_summary	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	Offered again in email fields by what is typed, before the endings. Turned off, none is offered or remembered; those kept stay, and come back when it is on again. Forget all deletes them. Nothing is remembered in incognito fields
+reset_all	全部恢复默认	Reset all
+restore_undo	撤销上次恢复	Undo the last restore
+search_also_called	也叫 %1$s	also called %1$s
+search_command_hint	点一个键，展开「上滑」或「下滑」，点「换」，选 %1$s	Tap a key, open Swipe up or Swipe down, tap Change, and pick %1$s
+search_is_choice	选项	choice
+search_is_command	上滑或下滑的命令	a swipe up or down command
+search_not_added	未添加	not added
+search_stroke_commands	笔画：横、竖、撇、点、折	Strokes: horizontal, vertical, left-falling, dot, turning
+search_strokes_one	五个笔画命令（笔画：横…笔画：折）之一	one of the five stroke commands (Stroke: horizontal … Stroke: turning)
+section_animation	动画	Animation
+section_emoji	表情	Emoji
+section_key_face	键面	Key faces
+section_key_style	按键样式	Key style
+section_long_press_swipe	长按和滑动	Long press and swipes
+section_size	大小	Size
+section_sound_and_vibration	声音与振动	Sound & vibration
+section_space	空格和语言键	Space and language key
+section_voice_talk	说话	Talking
+section_voice_text	写出来的字	Written text
+shared_input	通用输入	Shared typing
+shared_section_all	所有输入法	Every input method
+shared_section_chinese	中文输入法	Chinese input methods
+shared_section_pinyin	拼音（全拼、双拼、九键）	Pinyin (full, shuangpin, 9 keys)
+shortcut_choose_input_method	选输入法	Choose input method
+shortcut_choose_keyboard	切键盘	Choose keyboard
+shortcut_clear	清除	Clear
+shortcut_clipboard	剪贴板	Clipboard
+shortcut_copy	复制	Copy
+shortcut_cut	剪切	Cut
+shortcut_edit_menu	编辑菜单	Edit menu
+shortcut_emoji	表情	Emoji
+shortcut_field_end	光标到结尾	To the end
+shortcut_field_start	光标到开头	To the start
+shortcut_hide_keyboard	收起键盘	Hide keyboard
+shortcut_panel	打开 ⋯ 面板	Open the ⋯ panel
+shortcut_paste	粘贴	Paste
+shortcut_redo	重做	Redo
+shortcut_restore	恢复刚删除的	Restore what was deleted
+shortcut_select_all	全选	Select all
+shortcut_select_to_end	选中至文尾	Select to end
+shortcut_select_to_start	选中至文首	Select to start
+shortcut_swipe_select	滑选	Swipe to select
+shortcut_switch_input_method	切输入法	Switch input method
+shortcut_symbols	符号面板	Symbol panel
+shortcut_toolbar	展开/收起工具栏	Open or fold the toolbar
+shortcut_trad_simp	切简繁	Traditional / Simplified
+shortcut_undo	撤销	Undo
+shortcut_voice	语音输入	Voice input
+show_candidates_window	显示候选窗口	Show candidates window
+shuangpin_keyboard	键盘	Keyboard
+shuangpin_keyboard_summary	屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。	The on-screen keyboard Shuangpin is typed on. Microsoft has no 14 keys. On the 9 keys many syllables share keys, so expect to pick more often. A hardware keyboard still types on the full layout.
+shuangpin_luan17	乱序17	Luan 17
+shuangpin_ms	微软	Microsoft
+shuangpin_schemes	我的双拼方案	My Shuangpin schemes
+shuangpin_schemes_summary	导入、修改、分享方案，看每个方案的键位	Import, edit and share schemes, and see every scheme’s keys
+shuangpin_shoudao	首道	Shoudao
+shuangpin_xiaohe	小鹤	Xiaohe
+shuangpin_ziranma	自然码	Ziranma
+source_code	源代码	Source code
+space_swipe_move_cursor	滑动空格移动光标	Swipe space to move the cursor
+split_dock	分体时其他面板	Other panels when split
+split_dock_full	铺满	Full width
+split_dock_left	靠左	Left side
+split_dock_right	靠右	Right side
+status_full_width	全角	Full-width
+stroke_filter	笔画/声调筛选	Stroke/tone filter
+stroke_lift	筛选灵敏度	Filter sensitivity
+stroke_lift_high	高（0.32 个键高）	High (0.32 key height)
+stroke_lift_low	低（0.8 个键高）	Low (0.8 key height)
+stroke_lift_medium	中（0.48 个键高）	Medium (0.48 key height)
+stroke_lift_summary	手指划多远才算一笔（笔画或声调）、不算点按这个键，按按下的那个键的高度算。高：短的一笔也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项	How far a finger goes before it is a line drawn (a stroke or a tone), not a tap of the key, in heights of the key pressed. High: short lines are read; low: a tap that slides is still a tap. Glide typing does not use it
+stroke_mode	笔画筛选方式	Stroke filter mode
+stroke_mode_summary	画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔	Which character the strokes are of. One per character, 丿丶: the first starts with 丿, the second with 丶
+stroke_plain_keys	只从没有下滑命令的键起笔	Draw only from keys without a swipe-down command
+stroke_plain_keys_summary	开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画、声调，只用它的命令；从其他键起笔	On: keys with a swipe-down, swipe-left or swipe-right command (a, c, x, v, z, y and the like) draw no strokes or tones and keep their command; lines start on the other keys
+stroke_singles	首页至少几个单字	Single characters on the first page
+stroke_singles_summary	画笔画、声调或打辅助码后，紧跟在第一个候选后面放几个单字	After a stroke, a tone or an auxiliary code, this many single characters come right after the first candidate
+swipe_flip_all	翻转上下滑	Flip up and down
+swipe_guard_typing	打字时不触发编辑类滑动	No editing swipes while typing
+swipe_guard_typing_summary	打着字时（编码还没上屏），字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画/声调筛选时这一划当笔画或声调。切换输入法、收键盘、打开面板、长按首选照常	While something is composed, the letter keys' and the nine keys' digits' swipes that select all, copy, cut, paste, undo, redo, delete, move the cursor, open the edit menu, or type text or a phrase do nothing; with the stroke/tone filter on, that swipe draws a stroke. Switching input methods, hiding the keyboard, opening panels and the long press's first work as before
+swipe_mark_places	滑动图标位置	Swipe mark positions
+swipe_mark_places_summary	每个方向的小图标画在键的哪里	Where on the keys each direction's small mark is drawn
+swipe_multi_select	多选	Select keys
+swipe_off	关	Off
+swipe_presets	预设	Presets
+swipe_ways	滑动方向	Swipe directions
+system_default	系统默认	System default
+t9_english_multi_tap	连按	Multi-tap
+t9_english_predictive	预测	Predictive
+t9_english_typing	九键英文打法	9-key English typing
+t9_english_typing_summary	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框和终端里总是连按	Predictive: each key is any of its letters and the word is guessed (4663 for good, home, gone); multi-tap: a key pressed again quickly is its next letter. URL and email fields and terminals are always multi-tap
+t9_letters	按键字母	Letters on the keys
+t9_letters_summary	自定义每个数字键打出哪些字母，每键最多五个，可以重复	Which letters each key types: up to five, a letter may be on more than one key
+t9_multi_tap	连按选字母	Multi-tap letters
+t9_multi_tap_fast	快（0.4 秒）	Fast (0.4 s)
+t9_multi_tap_medium	中（0.6 秒）	Medium (0.6 s)
+t9_multi_tap_off	关	Off
+t9_multi_tap_slow	慢（0.9 秒）	Slow (0.9 s)
+t9_multi_tap_summary	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	A key pressed again quickly is its next letter (twice, the second), and nothing else; once, the input method still guesses which; off, every press is a key
+table_keyboard	键盘	Keyboard
+table_keyboard_summary	屏幕上打所有码表输入法用的键盘：全键盘，或带 ; 和 * 键的自定义布局。	The on-screen keyboard every table input method is typed on: the full keyboard, or a layout of your own that has the ; and * keys.
+theme	主题	Theme
+theme_and_size	外观	Look
+tone_mode	声调筛选方式	Tone filter mode
+tone_mode_summary	选的声调给哪个字。例：任意字选「ˊ」，有一个字是二声就留下	Which character the tones are of. Any character, ˊ: one second tone in it is enough
+toolbar_buttons	工具栏按钮	Toolbar buttons
+toolbar_buttons_summary	直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来	Drag the buttons on the bar itself, or tap one to choose where it goes: always on the bar, shown once expanded, in the ⋯ panel, or hidden
+toolbar_even_spacing	按钮均匀排开	Space the buttons evenly
+toolbar_even_spacing_summary	平时栏上的按钮排满一行，间隔一样宽	The closed bar's buttons fill the row, equally far apart
+toolbar_expand_button	显示展开按钮	Show the expand button
+toolbar_fills_code_row	工具栏占满编码行	Toolbar fills the code row
+toolbar_fills_code_row_summary	不打字时，工具栏用上编码行空着的地方，图标上下居中	While you are not typing, the toolbar uses the code row's empty space too, its icons centred
+toolbar_punctuation	中英文标点	Chinese / English punctuation
+toolbar_reset	恢复默认	Reset to default
+two_finger_gestures	两指手势	Two-finger gestures
+url_suffixes	网址后缀	Web address endings
+user_data	备份与恢复	Backup and restore
+vertical	纵向	Vertical
+vibration_strength	振动强度	Vibration strength
+virtual_keyboard	按键	Keys
+voice_end_mark	句末句号	Full stop at the end
+voice_end_mark_auto	按输入框：聊天、搜索框和单行输入框里不加	By the field: none in chats, search boxes and one-line fields
+voice_end_mark_drop	都不加	Never
+voice_end_mark_keep	照说的保留（单行框仍不加）	As spoken (one-line fields still none)
+voice_engine	语音包	Voice pack
+voice_how_to_talk	怎么开始说话	How to start talking
+voice_marks_as_spaces	标点换成空格	Punctuation as spaces
+voice_marks_as_spaces_summary	逗号、句号、问号这些都换成一个空格，句末不加标点	Commas, full stops, question marks and the like become one space; nothing at the end
+voice_pause_playback	说话时暂停播放	Pause playback while talking
+voice_pause_playback_summary	说话时其他应用的音乐、视频暂停，说完继续	Music and videos in other apps pause while you speak and go on afterwards
+voice_sensitivity	灵敏度	Sensitivity
+voice_sensitivity_high	高：小声说话也能听到	High: hears soft speech too
+voice_sensitivity_higher	很高：很小声时用，适合安静的地方	Higher: very soft speech, in a quiet room
+voice_sensitivity_normal	标准	Standard
+voice_sensitivity_test	试一试灵敏度	Try the sensitivity
+voice_sensitivity_test_summary	对着手机说一句，看每一档能不能听到	Say something to the phone and see which levels hear it
+voice_settings	语音输入	Voice input
+voice_unit_symbols	单位写成符号	Units as symbols
+voice_unit_symbols_summary	数字后面的单位：50毫克 → 50mg、3公里 → 3km、20摄氏度 → 20℃	Units after a number: 50毫克 → 50mg, 3公里 → 3km, 20摄氏度 → 20℃
+voice_writing	语音写法	Voice writing
+voice_writing_summary	语音写出来的字换个写法：单位写成符号，或你定的「说法 → 写法」	Write what voice types another way: units as symbols, or your own “said → written”
+wide_side	宽屏时窄键盘旁边	Beside a narrow keyboard on a wide screen
+wide_side_columns	两侧符号栏（键盘居中）	Symbol columns, keyboard centred
+wide_side_none	空着	Nothing
+wide_side_pad	数字侧区	Number pad
+word_packs	词库与短语	Words and phrases
