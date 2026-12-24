@@ -1854,7 +1854,9 @@ the default), the engine's matrix kernel and the pinning read, and the settings 
 
 What a user sees: docs/getting-started.md 「第一次打开」, 「从旧版本换过来」. What is decided is `youmo-settings`' guide and
 `youmo-pack`'s `guide_page`, through engine-binding's `RustGuide`/`RustGuideOpening`; who a feature is for (`GuideFeature.availableTo`)
-and the input method page's picks (`ImPicks`) are still ime-core's. The app reads prefs and the engine, passes values in, and
+and the input method page's picks (`ImPicks`) are still ime-core's on Android; the board crate's `guide_picks` is the same
+rule for HarmonyOS and iPhone, whose pages come from `youmo-settings`' `guide::intros` (a page added to `IntroPages.kt` is
+added there: its test compares the two). The app reads prefs and the engine, passes values in, and
 shows what comes back. Without the engine's library there is no guide: nothing is judged (judged at a start that has it) and
 the launcher opens the settings' home, which says the engine failed.
 
