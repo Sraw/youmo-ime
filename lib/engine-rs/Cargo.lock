@@ -1274,6 +1274,7 @@ dependencies = [
  "youmo-board",
  "youmo-engine",
  "youmo-host",
+ "youmo-pack",
  "youmo-scene",
  "youmo-settings",
  "youmo-zip",

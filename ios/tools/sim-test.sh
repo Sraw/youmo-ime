@@ -6,7 +6,7 @@
 # screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
 # process, `*-kill-keyboard` kills it with SIGKILL while it is up (as jetsam does), `*-open-pack` opens the pack in Files
 # with the app (as 用其他应用打开 does: the system's copy in the app's Documents/Inbox, which the run fails on if it is
-# left); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
+# left; the test says yes to its question); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
 # text size (Dynamic Type's largest, and back). The unit and harness tests get a tiny full volume (YOUMO_FULL_VOLUME:
 # its root's `filler` fills it; a test shortens it to set up, then fills it again). Shuts the simulator down at the end.
 #   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|fresh|test,…]

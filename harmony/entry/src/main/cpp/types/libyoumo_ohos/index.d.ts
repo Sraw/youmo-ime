@@ -3316,6 +3316,9 @@ export interface SplitPlace {
  */
 export const splitPlace: (dock: string, side: string, window: string, lettersLast: boolean, narrow: boolean, widthDp: number,
   screenWDp: number, screenHDp: number) => SplitPlace | null;
+/** 竖屏键盘样式, 横屏键盘样式 on a screen shortDp by longDp: NORMAL, SPLIT, FLOATING or ONE_HANDED; and what picking one stores. */
+export const keyboardStyleRow: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number) => string;
+export const keyboardStylePicked: (stored: StoredStyle, landscape: boolean, shortDp: number, longDp: number, to: string) => StoredStyle;
 /** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
 export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
 
@@ -3497,6 +3500,9 @@ export function voiceRestOf(text: string, shown: string): string;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
+
+/** Whether the pack in fd is a voice pack; fd the caller's to close. */
+export function voiceIsPack(fd: number, root: string): boolean;
 
 /** The generations an import replaced, once no keyboard is to open them again. */
 export function voiceSweep(root: string): void;
@@ -3782,6 +3788,13 @@ export interface SchemeLook {
   sameAs?: SchemeNamed;
   twin?: SchemeNamed;
 }
+
+/** How much of a file openedFile looks at. */
+export function openedFileHead(): number;
+
+/** What a file another app opens with this one is, head its first openedFileHead bytes: pack, backup, theme, layout, scheme,
+ *  dictionary; "" for nothing the app imports. */
+export function openedFile(head: Uint8Array, name: string): string;
 
 /** bytes, a file's of the name file, or a pasted text's. */
 export function schemeLook(userDir: string, bytes: Uint8Array, file: string): SchemeLook;

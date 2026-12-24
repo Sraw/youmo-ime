@@ -23,6 +23,9 @@ struct WordFilesView: View {
         let name: String
     }
 
+    /// A file another app opened with this one, its import asked for already.
+    var opened: URL?
+    @State private var started = false
     @State private var batches: [WordBatch] = []
     @State private var note: String? = "读取中…"
     @State private var status = "支持 .txt、.dict 和搜狗 .scel 文件，和本输入法导出的 .fxlb"
@@ -99,9 +102,18 @@ struct WordFilesView: View {
             if case .failure(let e) = r { problem = "没能导出：\(e.localizedDescription)" }
         }
         .telling($problem)
+        // closed over a question, by another file opened: its copy of the words
+        .onDisappear {
+            for at in [targets?.at, asked?.at].compactMap({ $0 }) { try? FileManager.default.removeItem(at: at) }
+            dropOpened()
+        }
         .onAppear {
             Self.sweep
             load()
+            if let opened, !started {
+                started = true
+                read(opened)
+            }
             #if DEBUG
             // the tests' path past the picker: `-importWords <file>`
             if let path = UserDefaults.standard.string(forKey: "importWords"), !busy { read(URL(fileURLWithPath: path)) }
@@ -205,7 +217,9 @@ struct WordFilesView: View {
             // the target picked already: no second question, but a backup's restore is asked about
             case .success(let f) where !asking && f.words != nil: run(Asked(name: name, at: out, file: f))
             case .success(let f): asked = Asked(name: name, at: out, file: f)
-            case .failure(let e): problem = LearnedWords.describe(e)
+            case .failure(let e):
+                dropOpened()
+                problem = LearnedWords.describe(e)
             }
         }
     }
@@ -214,6 +228,7 @@ struct WordFilesView: View {
     private func intoBase(_ t: Targets) {
         guard let dir = BaseDictionariesView.dir else { return problem = "App Group 不可用" }
         busy = true
+        OpenedModel.shared.importing += 1
         BaseShelf.change(in: dir, { dir in
             defer { try? FileManager.default.removeItem(at: t.at) }
             if let refused = baseImport(dir: dir, lines: t.at.path, name: t.name, words: t.picked.words) {
@@ -221,16 +236,25 @@ struct WordFilesView: View {
             }
             return nil
         }) { told, _ in
+            dropOpened()
             busy = false
+            OpenedModel.shared.importing -= 1
             if let told { problem = told } else { status = "已并入基础词库：\(t.name)，\(t.picked.words) 个词" }
         }
     }
 
+    private func dropOpened() {
+        if let opened { OpenedFiles.drop(opened) }
+    }
+
     private func run(_ a: Asked) {
         busy = true
+        OpenedModel.shared.importing += 1
         LearnedWords.run({ try $0.importWords(path: a.at.path, name: a.name, words: a.file.words) }) { r in
             try? FileManager.default.removeItem(at: a.at)
+            dropOpened()
             busy = false
+            OpenedModel.shared.importing -= 1
             switch r {
             case .success(let done): status = Self.said(done)
             case .failure(let e): status = "没导入完，可以再导入一次：\(LearnedWords.describe(e))"

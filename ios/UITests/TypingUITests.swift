@@ -1416,6 +1416,9 @@ final class TypingUITests: XCTestCase {
         } else {
             // the picker would hide the keyboard (and iOS may end its process): opened from outside instead
             step("17-open-pack")
+            let yes = app.alerts["资源包"].buttons["确定"]
+            XCTAssertTrue(yes.waitForExistence(timeout: 10), "not asked about: \(app.debugDescription)")
+            yes.tap()
             expectation(for: NSPredicate(format: "label BEGINSWITH '已导入'"), evaluatedWith: app.staticTexts["packStatus"])
             waitForExpectations(timeout: 180)
         }

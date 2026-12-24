@@ -9,6 +9,7 @@ import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notBackedUpText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
 import { saveCopy } from '../common/Files';
+import { OpenedFiles } from '../common/OpenedFiles';
 import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
 import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
@@ -42,8 +43,16 @@ struct Backup {
   @Local details: boolean = false;
 
   aboutToAppear(): void {
-    this.restores = new Restores(this.context());
-    this.work(() => this.restores === undefined ? Promise.resolve() : this.recover(this.restores), failedText);
+    const restores = new Restores(this.context());
+    this.restores = restores;
+    const opened = OpenedFiles.take('pages/Backup');
+    this.work(async () => {
+      await this.recover(restores);
+      // one restore is finished before the next is asked about
+      if (opened !== undefined && Restores.pending === undefined) {
+        await this.pick(restores, opened);
+      }
+    }, failedText);
   }
 
   aboutToDisappear(): void {
@@ -140,21 +149,23 @@ struct Backup {
     }
   }
 
-  private async pick(restores: Restores): Promise<void> {
-    const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+  // [from]: opened from another app
+  private async pick(restores: Restores, from?: string): Promise<void> {
+    const uris = from !== undefined ? [from] :
+      await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
     if (uris.length === 0) {
       return;
     }
     const copy = this.temp(BACKUP_IN);
     try {
-      const from = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
       try {
-        if (fileIo.statSync(from.fd).size > MAX_FILE) {
+        if (fileIo.statSync(file.fd).size > MAX_FILE) {
           throw new Error('TooBig');
         }
-        await fileIo.copyFile(from.fd, copy);
+        await fileIo.copyFile(file.fd, copy);
       } finally {
-        fileIo.closeSync(from);
+        fileIo.closeSync(file);
       }
       const read = await restores.inspect(copy);
       this.read = read;

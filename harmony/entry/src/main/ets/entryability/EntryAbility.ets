@@ -5,6 +5,8 @@ import { router as routing, uiObserver, window } from '@kit.ArkUI';
 import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
 import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
+import { kindOf } from '../common/OpenedKind';
+import { NOT_ONE, OpenedFiles, openedUri, pageFor, pathOf, linked } from '../common/OpenedFiles';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
 import { SettingsStore, Writer } from '../common/Settings';
@@ -47,6 +49,13 @@ export default class EntryAbility extends UIAbility {
   }
 
   private asked(want: Want): void {
+    const uri = openedUri(want.action, want.uri, this.context.abilityInfo.bundleName, pathOf, linked);
+    if (uri !== undefined) {
+      const page = pageFor(kindOf(uri));
+      OpenedFiles.give(page, uri);
+      this.page.want(page, new PanelAsk(undefined, undefined));
+      return;
+    }
     // the keyboard's asks alone: another app could put the user's clips up to share or on their pages. The system
     // fills the caller in; the keyboard is this app's, so its uid
     if (want.parameters?.['ohos.aafwk.param.callerUid'] !== process.uid) {
@@ -72,9 +81,15 @@ export default class EntryAbility extends UIAbility {
       const ui = stage.getMainWindowSync().getUIContext();
       const router = ui.getRouter();
       const top = router.getState().path + router.getState().name;
-      if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined) {
+      if (page === NOT_ONE) {
+        ui.getPromptAction().showToast({ message: '不是能导入的文件' });
+      } else if (OpenedFiles.waits(page) && page === HOME_PAGE) {
+        (top === page ? Promise.resolve() : router.pushUrl({ url: page }, routing.RouterMode.Single)).then(() => OpenedFiles.home())
+          .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
+      } else if (ask.clip !== undefined || ask.add || ask.scroll !== undefined || ask.phrase !== undefined ||
+        OpenedFiles.waits(page)) {
         const to: routing.RouterOptions = { url: page, params: ask };
-        (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
+        (takesPlace(top, TopPage.changed()) || (top === page && OpenedFiles.waits(page)) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
           hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message);
           ui.getPromptAction().showToast({ message: '没能打开：先返回，关掉几个没存的编辑页' });
         });

@@ -86,8 +86,6 @@ struct HomeView: View {
     @State private var failure: String?
     @State private var importing = false
     @State private var busy = false
-    // what onOpenURL brought while an import ran
-    @State private var queued: [URL] = []
     @Environment(\.scenePhase) private var phase
     @State private var deleting = false
     @State private var text = ""
@@ -257,6 +255,8 @@ struct HomeView: View {
         .modifier(BackupNotices())
         .modifier(LayoutNotices())
         .modifier(SchemeQuestions(outside: true))
+        .modifier(LayoutQuestions(outside: true))
+        .modifier(OpenedQuestions { importPack($0, opened: true) })
         // the system's document picker (UIDocumentPickerViewController): Files, iCloud Drive, other providers
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
@@ -275,10 +275,11 @@ struct HomeView: View {
         // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
         .onOpenURL { url in
             guard url.isFileURL else { return }
-            if BackupModel.takes(url) { return BackupModel.shared.open(url, given: true) }
-            if ThemeModel.takes(url) { return ThemeModel.shared.open(url, given: true) }
-            if SchemeModel.takes(url) { return SchemeModel.shared.open(url, given: true) }
-            if busy { queued.append(url) } else { importPack(url, opened: true) }
+            // a provider's file may have to come down first
+            DispatchQueue.global(qos: .userInitiated).async {
+                let kind = OpenedFiles.kind(of: url)
+                DispatchQueue.main.async { OpenedModel.shared.open(url, kind) }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: Shared.keyboardShownNote)) { _ in
             guard !tried else { return }
@@ -286,7 +287,7 @@ struct HomeView: View {
             UserDefaults.standard.set(true, forKey: Setup.triedKey)
         }
         .changed(phase) { p in
-            if p == .background && !busy && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
+            if p == .background && !busy && !OpenedModel.shared.asking && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
         }
         .onAppear {
             // a `.part` is an import's while it runs, else one cut short
@@ -295,6 +296,7 @@ struct HomeView: View {
                 refresh()
                 if !Self.looked {
                     Self.looked = true
+                    OpenedFiles.dropKept()
                     LearnedWords.inTurn("text pack", PackImport.look) { refresh() }
                 }
             }
@@ -334,6 +336,7 @@ struct HomeView: View {
 
     private func importPack(_ url: URL, opened: Bool = false) {
         busy = true
+        OpenedModel.shared.importing += 1
         failure = nil
         // a user gone back to the app the file came from: the copy goes on there (seconds), not at the next return
         let task = BackgroundTask("pack import")
@@ -345,11 +348,8 @@ struct HomeView: View {
                 // learning restored before there was a pack
                 if failed == nil { BackupModel.shared.goOn() }
                 refresh()
-                if queued.isEmpty {
-                    busy = false
-                } else {
-                    importPack(queued.removeFirst(), opened: true)
-                }
+                busy = false
+                OpenedModel.shared.importing -= 1
             }
         }
     }

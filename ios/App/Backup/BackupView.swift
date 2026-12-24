@@ -112,14 +112,12 @@ final class BackupModel: ObservableObject {
         if !made.lacks.isEmpty { message = made.lacks }
     }
 
-    static func takes(_ url: URL) -> Bool { url.pathExtension.lowercased() == "youmobackup" }
-
     /// [given]: the system's copy of a file opened from elsewhere, removed once read.
     func open(_ url: URL, given: Bool = false) {
         cancel()
         if given { homes += 1 }
         work({ r -> Restores.Read in
-            defer { if given, PackImport.isSystemCopy(url, home: URL(fileURLWithPath: NSHomeDirectory())) { try? FileManager.default.removeItem(at: url) } }
+            defer { if given { OpenedFiles.removeCopy(url) } }
             return try PickedFile.with(url) { try r.inspect($0) }
         }, failed: BackupTexts.failed) { self.read = $0 }
     }
@@ -130,10 +128,9 @@ final class BackupModel: ObservableObject {
         work({ $0.discard(read.id) }, failed: BackupTexts.failed)
     }
 
-    func restore() {
-        guard let read else { return }
-        confirmed = read
-        self.read = nil
+    func restore(_ asked: Restores.Read) {
+        confirmed = asked
+        read = nil
     }
 
     /// The question's sheet is gone.
@@ -228,7 +225,7 @@ struct BackupNotices: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear { model.start() }
-            .sheet(item: Binding(get: { model.read }, set: { if $0 == nil { model.cancel() } }), onDismiss: model.answered) { BackupQuestion(preview: $0.preview) }
+            .sheet(item: Binding(get: { model.read }, set: { if $0 == nil { model.cancel() } }), onDismiss: model.answered) { BackupQuestion(read: $0) }
             .background {
                 // a view has one sheet
                 Color.clear.sheet(isPresented: $model.sharing, onDismiss: model.shared) {
@@ -242,9 +239,10 @@ struct BackupNotices: ViewModifier {
 }
 
 private struct BackupQuestion: View {
-    let preview: BackupPreview
+    let read: Restores.Read
 
     var body: some View {
+        let preview = read.preview
         Pages {
             Form {
                 Text(BackupTexts.confirm(preview)).accessibilityIdentifier("backup-question")
@@ -259,7 +257,7 @@ private struct BackupQuestion: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("取消") { BackupModel.shared.cancel() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("恢复") { BackupModel.shared.restore() }.accessibilityIdentifier("backup-restore")
+                    Button("恢复") { BackupModel.shared.restore(read) }.accessibilityIdentifier("backup-restore")
                 }
             }
         }

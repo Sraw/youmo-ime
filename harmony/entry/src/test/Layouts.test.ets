@@ -5,7 +5,7 @@ import {
   layoutSettings, LayoutWrite, listedFor, NINE_KEYS, NUMBER_LAYOUT, Offered, SLOTS, sweepLayouts, TABLE
 } from '../main/ets/common/Layouts';
 import { ENGLISH, PINYIN, SEMICOLON_SCHEMES, SHUANGPIN, STROKE, TABLE_SETTINGS, TableSettings } from '../main/ets/common/InputMethods';
-import { hasKeyboards, keyboardOf, KeyboardsOffered, keyboardsOf, slotOf } from '../main/ets/common/KeyboardChoices';
+import { hasKeyboards, keyboardOf, KeyboardsOffered, keyboardsOf, onNineKeys, slotOf } from '../main/ets/common/KeyboardChoices';
 import { Settings } from '../main/ets/common/Settings';
 import { CodedError } from './Settings.test';
 
@@ -300,6 +300,22 @@ export default function layoutsTest() {
       put(s, keyboardPicked(s, TABLE, `${CUSTOM} a`, FULL));
       expect(s.tableLayout).assertEqual('');
       expect(keyboardPicked(s, TABLE, FULL, FULL).length).assertEqual(0);
+    });
+
+    // 九键's rows, shown while one is
+    it('onNineKeysByTheAppsOrALayoutOfTheirFamily', 0, () => {
+      const s = new Settings();
+      const layouts = [entry('n', 'nine'), entry('l', 'letters')];
+      const on = (keyboard: string, layout: string): boolean => {
+        s.pinyinKeyboard = keyboard;
+        s.pinyinLayout = layout;
+        return onNineKeys(s, 'pinyin', layouts);
+      };
+      expect([on(FULL, ''), on(NINE_KEYS, ''), on('ZhuyinNine', ''), on(CUSTOM, 'n'), on(CUSTOM, 'l'), on(CUSTOM, 'gone')].join())
+        .assertEqual('false,true,false,true,false,false');
+      expect(onNineKeys(s, 'english', layouts)).assertFalse();
+      s.englishKeyboard = NINE_KEYS;
+      expect(onNineKeys(s, 'english', layouts)).assertTrue();
     });
 
     it('every码表ChoosesUnderTheOneSlotAnd笔画UnderNone', 0, () => {

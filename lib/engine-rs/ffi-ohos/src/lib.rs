@@ -92,6 +92,8 @@ pub mod layouts;
 mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
+#[cfg(target_env = "ohos")]
+mod opened_file_door;
 pub mod packs;
 #[cfg(test)]
 mod pairs_tests;
