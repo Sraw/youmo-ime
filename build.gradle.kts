@@ -43,8 +43,8 @@ tasks.register("verifyScene") {
 }
 tasks.register("verifyApp") {
     group = "verification"
-    description = "The app's JVM tests at SDK 35, lint, and the instrumented tests' sources compiled"
-    dependsOn(":app:testDebugUnitTest", ":app:lintDebug", ":app:compileDebugAndroidTestKotlin")
+    description = "The app's JVM tests at SDK 35, CI's shards of them checked, lint, and the instrumented tests' sources compiled"
+    dependsOn(":app:testDebugUnitTest", ":app:checkTestShards", ":app:lintDebug", ":app:compileDebugAndroidTestKotlin")
 }
 tasks.register("verifyApp29") {
     group = "verification"

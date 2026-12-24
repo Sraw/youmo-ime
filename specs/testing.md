@@ -39,7 +39,9 @@ and `cd uat/tools && python3 -m unittest test_uat` when `uat/` changed, plus
 the tool or build-logic tests (`./gradlew -p build-logic test`) if those changed. Unit tests need no NDK or CMake.
 
 CI's `unit_test.yml` runs `./gradlew verify` in parts, a job each: `verifyCore` (`core`), `verifyScene` (`web`), `verifyApp` with
-`verifyPlay`, `verifyApp29` (`app`). A Gradle check goes into one of them, so that `verify` stays the one list. Beside `verify`, CI alone
+`verifyPlay`, `verifyApp29` (`app`). `testDebugUnitTest` goes there in two shards, a job each (`-PtestShard=<k>/<n>`: the classes whose
+path hashes to it, `testShard` in `app/build.gradle.kts`); without the property, as locally, every class runs. `:app:checkTestShards` (in
+`verifyApp`) reads the shards `unit_test.yml` names and fails when a class is not in exactly one. A Gradle check goes into one of them, so that `verify` stays the one list. Beside `verify`, CI alone
 puts together what is not Gradle's: `cargo test` (`rust`, `rust-arm64`), clippy, the native host tests and the Python tools (`core`), the
 web makers' node and browser tests (`web`).
 

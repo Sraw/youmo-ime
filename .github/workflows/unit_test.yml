@@ -8,9 +8,9 @@ name: Unit Tests
 #     built for the runner, not for Android)
 #   - single OS
 # so it gates every push.
-# Seven jobs side by side, each on a runner of its own: the plain JVM modules, the lints and the tools (core), the
-# Rust engine's tests (rust), the drawing engine and the web makers' pages (web), the app's tests at SDK 35, the same
-# at 29, the UAT cases on the app's data, and the Rust engine's arm64 code on an arm64 runner. core, rust and web were
+# Eight jobs side by side, each on a runner of its own: the plain JVM modules, the lints and the tools (core), the
+# Rust engine's tests (rust), the drawing engine and the web makers' pages (web), the app's tests at SDK 35 in two
+# shards, the same at 29, the UAT cases on the app's data, and the Rust engine's arm64 code on an arm64 runner. core, rust and web were
 # one job until it took 41 to 50 minutes; none of the three waits for another. The app's
 # KeyMarksEverywhereUatTest (half an app run's time) is left out of the app jobs (-PskipExhaustive)
 # and run by key_marks.yml, when the keys' code changes and weekly.
@@ -398,20 +398,36 @@ jobs:
           # verifyApp (root build.gradle.kts): the tests, lint, and the instrumented tests' sources
           # compiled (otherwise only the weekly emulator job compiles them). verifyPlay: Google Play's build compiled,
           # which a push merged with no pull request is checked for here alone; no NDK, but it makes the text pack
+          # The tests in two shards, each half of the classes on a runner of its own (the whole took 29 to 44 minutes);
+          # verifyApp's checkTestShards fails when a class is in neither. No Kover: half a run's coverage says nothing
+          # (:app:koverLogDebug, locally). One cache for both, saved by the shard that builds the more; the tests pinned to
+          # SDK 33 and 36 are in it too, whose jars the Robolectric cache then has
           - sdk: 35
-            name: App JVM tests
-            run: --continue -PskipExhaustive verifyApp verifyPlay :app:koverLogDebug
-            handwriting: "true"
+            name: App JVM tests 1/2
+            run: -PskipExhaustive -PtestShard=1/2 :app:testDebugUnitTest
+            handwriting: "false"
+            save-caches: "false"
             task: testDebugUnitTest
-            artifact: app
+            artifact: app-1
+          - sdk: 35
+            name: App JVM tests 2/2, lint and the Play build
+            run: --continue -PskipExhaustive -PtestShard=2/2 verifyApp verifyPlay
+            handwriting: "true"
+            save-caches: "true"
+            task: testDebugUnitTest
+            artifact: app-2
           - sdk: 29
             name: App JVM tests at SDK 29
             run: -PskipExhaustive verifyApp29
             handwriting: "false"
+            save-caches: "true"
             task: testDebugUnitTestAt29
             artifact: "29"
     # above Test.timeout (40 min): a cancelled job skips the failure steps (heap dump, annotations)
     timeout-minutes: 45
+    env:
+      # setup-gradle's cache a row of the matrix by default: one an SDK, so the shards read the same
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: sdk-${{ matrix.sdk }}
     steps:
       - name: Fetch source code
         uses: actions/checkout@v7
@@ -429,6 +445,7 @@ jobs:
           downloads: restore
           handwriting: ${{ matrix.handwriting }}
           robolectric: robolectric-${{ matrix.sdk }}
+          save-caches: ${{ matrix.save-caches }}
           rust: host
 
       # debug only (one APK since 0.6.0, voice input in it). The screenshot tests compare against app/src/test/screenshots
@@ -454,7 +471,7 @@ jobs:
         if: failure() && matrix.sdk == 35
         uses: actions/upload-artifact@v7
         with:
-          name: roborazzi-differences
+          name: roborazzi-differences-${{ matrix.artifact }}
           path: app/build/outputs/roborazzi/
           if-no-files-found: ignore
 
