@@ -4,6 +4,7 @@ use crate::home::tests::{checker, make_a_word, pack, pack_by, rare_pack};
 use crate::system::Computer;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
+use std::time::Instant;
 use youmo_backup::{AppInfo, Entry, FORMAT, Item, Manifest, Source};
 use youmo_pack::built::TEXT_MIN_VERSION;
 use youmo_pack::testing::scratch;
@@ -1002,6 +1003,7 @@ fn restores_and_undoes_until_it_is_killed() {
         let preview = e.ok(json!({"do": "backup.file", "path": root.join("phone.zip")}));
         println!("round {round}");
         e.ok(json!({"do": "backup.restore", "token": preview["token"]}));
+        println!("restored {round}");
         e.ok(json!({"do": "backup.undo"}));
     }
 }
@@ -1018,6 +1020,8 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
     make_a_word_in(&mut e, &mut typist);
     e.close();
     let (mut seen, mut undone) = ([0; 2], false);
+    // what a restore and its undo take on this machine, as busy as it is
+    let mut round = Duration::ZERO;
     for kill in 0..24 {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "manage::tests::restores_and_undoes_until_it_is_killed", "--nocapture"])
@@ -1026,9 +1030,19 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
             .spawn()
             .unwrap();
         let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
-        assert!(lines.by_ref().map_while(Result::ok).any(|l| l.contains("round 0")), "{:?}", child.wait());
-        std::thread::sleep(Duration::from_micros(kill * 9_300));
+        let mut says = |what| lines.by_ref().map_while(Result::ok).any(|l| l.contains(what));
+        let mut told = says("round 0");
+        let begun = Instant::now();
+        match kill {
+            0 => {
+                told &= says("round 1");
+                round = begun.elapsed();
+            }
+            23 => told &= says("restored 0"),
+            _ => std::thread::sleep(round * kill / 24),
+        }
         child.kill().unwrap();
+        assert!(told, "{kill}: {:?}", child.wait());
         child.wait().unwrap();
         let mut e = Engine::new(&root);
         let state = e.ok(json!({"do": "state"}));
