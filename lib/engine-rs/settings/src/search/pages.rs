@@ -149,7 +149,17 @@ const SHARED_CHINESE: Section = section(
 );
 const SHARED_PINYIN: Section = section(
     "shared_section_pinyin",
-    &["Fuzzy/NG_GN", "LatinWords", "Chaizi", "Abbreviations", "AuxCode", "AuxCodeMode", "aux_code_import", "Fuzzy"],
+    &[
+        "Fuzzy/NG_GN",
+        "LatinWords",
+        "Chaizi",
+        "Abbreviations",
+        "AuxCode",
+        "AuxCodeMode",
+        "aux_code_import",
+        "Fuzzy",
+        "FuzzyEven",
+    ],
 );
 const ADDRESSES: Page = by_row(
     "SharedInput",

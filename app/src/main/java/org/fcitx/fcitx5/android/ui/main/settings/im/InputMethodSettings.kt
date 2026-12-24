@@ -169,6 +169,9 @@ object InputMethodSettings {
         val write: (Boolean) -> String = { if (it) "True" else "False" },
         val notFor: List<String> = emptyList(),
         val unless: Unless? = null,
+        val shown: (Map<String, String>) -> Boolean = { true },
+        /** As [Titled.via]. */
+        val via: String? = null,
     ) : Item
 
     /** A toggle greyed and shown off, its value kept, while the schema's condition for [setting] fails; [key] (another page's) is watched for it, [why] said under it then. */
@@ -368,6 +371,10 @@ object InputMethodSettings {
                 auxCodeImport,
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),
+                Toggle(
+                    EngineSettings.FUZZY_EVEN, text(R.string.im_fuzzy_even), R.string.im_fuzzy_even_summary,
+                    shown = SettingConditions.shown(EngineSettings.FUZZY_EVEN), via = EngineSettings.FUZZY,
+                ),
             )
         ),
     )
@@ -672,7 +679,7 @@ object InputMethodSettings {
                     into(category)
                     item.items.forEach { add(it, category::addPreference) }
                 }
-                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save))
+                is Toggle -> into(toggle(context, item, slotOf(item.key), options, save).also { refreshers += shownBy(it, item.shown, options) })
                 is Choice -> {
                     val slot = slotOf(item.key)
                     into(ListPreference(context).apply {
@@ -696,7 +703,10 @@ object InputMethodSettings {
                         }
                     })
                 }
-                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }, save))
+                is Flags -> into(flagsPreference(context, item, item.flags.map { slotOf("${item.path}/${it.first}") }) {
+                    save()
+                    changed()
+                })
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
                 is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
