@@ -1370,7 +1370,7 @@ fn typed_after(zip: &[u8], ph: &Phone, android: bool) -> (Option<String>, Vec<(O
         assert!(text.starts_with("PageSize=7\n") && text.ends_with("\n\n[Fuzzy]\nL_N=True\n"), "{text}");
         text.lines().find_map(|l| l.strip_prefix("ShuangpinProfile=").map(str::to_owned))
     } else {
-        let json: serde_json::Value = serde_json::from_str(&pending.settings_json.as_deref().unwrap_or("{}")).unwrap();
+        let json: serde_json::Value = serde_json::from_str(pending.settings_json.as_deref().unwrap_or("{}")).unwrap();
         json["values"]["ShuangpinProfile"].as_str().map(str::to_owned)
     };
     while let Some(step) = pending.steps.first().cloned() {

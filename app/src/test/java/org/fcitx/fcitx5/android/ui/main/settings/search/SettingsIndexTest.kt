@@ -194,7 +194,7 @@ class SettingsIndexTest {
         for ((route, on) in SettingsIndex.build(context()).filter { it.isRow }.groupBy { it.target.route }) {
             // the page itself: neither a row's, a control's (view:) nor one said where it is (↶, ⋮'s)
             val page = on.count { it.target.key == null && it.target.view == null && it.target.where == 0 }
-            assertEquals("$route", if (route == SettingsRoute.Addresses || route == SettingsRoute.Index) 0 else 1, page)
+            assertEquals("$route", if (route in listOf(SettingsRoute.Addresses, SettingsRoute.ShuangpinSchemes(), SettingsRoute.Index)) 0 else 1, page)
             val keys = on.mapNotNull { it.target.key }
             assertEquals("$route: $keys", keys.size, keys.toSet().size)
         }

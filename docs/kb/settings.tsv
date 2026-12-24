@@ -83,6 +83,7 @@ SETTING	pref:EnglishSuggest@keyboard-us	单词提示	显示以已打字母开头
 SETTING	pref:EnglishAutoSpace@keyboard-us	自动加空格	从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按	输入法 › 英文 › 输入	空格|自动空格
 SETTING	pref:english_auto_caps@keyboard-us	句首自动大写	在句子开头自动打开 Shift（密码、网址、邮箱框除外）	输入法 › 英文 › 输入	首字母大写
 SETTING	pref:english_words@keyboard-us	英文词库	打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改	输入法 › 英文 › 词库	
+SETTING	view:ShuangpinSchemes/add	添加方案		输入法 › 我的双拼方案	
 PAGE	page:SharedInput	通用输入	各输入法共用：联想、表情、滑行、模糊音		
 SETTING	pref:key_drawing	在键上划		通用输入 › 所有输入法	
 VALUE	value:key_drawing=Glide	滑行输入		通用输入 › 所有输入法 › 在键上划	滑动输入|划词|手势输入

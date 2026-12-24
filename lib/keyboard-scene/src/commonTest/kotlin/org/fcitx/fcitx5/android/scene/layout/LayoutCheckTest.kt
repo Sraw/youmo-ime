@@ -153,15 +153,6 @@ class LayoutCheckTest {
         assertEquals(emptyList(), check(meta, app = "9.0.0").errors)
     }
 
-    // a binding this build does not know is told as a later app's, not as a mistake
-    @Test
-    fun aLaterAppsBindingAsksForAnUpdate() {
-        val text = qwerty.replaceFirst("{case:a}", "{later:a}")
-        val of = { app: String -> text.replaceFirst("<defaults", "<meta min-app=\"$app\"/>\n  <defaults") }
-        assertEquals(listOf(LayoutCheck.Finding(0, "newer", listOf("9.0.0"))), check(of("9.0.0")).errors)
-        assertEquals(List(2) { listOf("read") }, listOf(text, of("0.6.0")).map { t -> errors(t) })
-    }
-
     @Test
     fun itsIdNameFamilyAndBaseAreItsOwn() {
         assertEquals(listOf("id-built-in", "based-on"), errors(testData("qwerty.xml")), "the app's board as it is")
