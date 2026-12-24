@@ -31,14 +31,17 @@ use youmo_host::punctuation::{PunctuationConfig, PunctuationProfile};
 use youmo_host::quickphrase_book::QuickPhraseBook;
 use youmo_host::quickphrase_table::{PkgDataDir, QuickPhraseTable};
 
-/// What a CHAR composes (none: every key passed on), and the events seen; the settings told.
+/// What a CHAR composes (none: every key passed on), and the events seen; the settings told; what the app typed itself.
 #[derive(Clone, Default)]
-struct Engine(Arc<Mutex<(String, Vec<i32>)>>, Arc<Mutex<Vec<EngineSettings>>>);
+struct Engine(Arc<Mutex<(String, Vec<i32>)>>, Arc<Mutex<Vec<EngineSettings>>>, Arc<Mutex<String>>);
 
 impl EngineHost for Engine {
-    fn event(&mut self, _im: &str, ev: i32, _arg: i32, _learning: bool, _payload: Option<&Action>) -> Snapshot {
+    fn event(&mut self, _im: &str, ev: i32, arg: i32, _learning: bool, _payload: Option<&Action>) -> Snapshot {
         let mut s = self.0.lock().unwrap();
         s.1.push(ev);
+        if ev == event::TYPED {
+            self.2.lock().unwrap().push(char::from_u32(arg as u32).unwrap());
+        }
         let composing = !s.0.is_empty() && ev == event::CHAR;
         let preedit = if composing { u16s(&s.0) } else { Text::new() };
         Snapshot::new(Text::new(), preedit, Vec::new(), 0, false, false, composing, false)
@@ -434,6 +437,45 @@ fn the_start_keys_are_a_new_hosts_not_the_current_contexts() {
     m.act("punctuation");
     m.toggle();
     assert!(m.core.start_punctuation_keys().is_empty());
+}
+
+// @Uat("PY-433")
+#[test]
+fn a_chinese_session_is_told_what_the_app_typed_for_a_key_it_passed_on() {
+    let mut inputs = ModuleInputs::new(PunctuationProfile::parse(". 。\n. ．\n, ，\n^ ……\n( （ ）\n"));
+    inputs.punctuation_config = PunctuationConfig { half_width_after_latin_or_number: false, ..Default::default() };
+    let mut m = Mods::with(inputs);
+    m.open(Capability::CLIENT_UNFOCUS_COMMIT);
+    let typed = |m: &mut Mods, keys: &str| {
+        m.type_virtual(keys);
+        std::mem::take(&mut *m.engine.2.lock().unwrap())
+    };
+    assert_eq!(typed(&mut m, " 1,^"), " 1，……");
+    assert_eq!(typed(&mut m, "("), "（", "the cursor stands before the other half");
+    assert_eq!(typed(&mut m, "."), "", "the marks are on offer");
+    m.core.send_key(Key::of(KeySyms::BACKSPACE), false, true, -1, None);
+    assert_eq!(typed(&mut m, " "), " ", "the marks were put away");
+    typed(&mut m, ".");
+    m.core.select(1, "");
+    assert_eq!(typed(&mut m, ""), "．");
+    m.act("fullwidth");
+    assert_eq!(typed(&mut m, " a"), "\u{3000}ａ");
+    m.act("fullwidth");
+    m.core.send_key(Key::of(' ' as i32), false, false, -1, None);
+    assert_eq!(typed(&mut m, ""), "", "the app reports a hardware key's text");
+    m.core.send_key(Key::of(KeySyms::RETURN), false, true, -1, None);
+    m.core.send_key(Key::of(' ' as i32), true, true, -1, None);
+    assert_eq!(typed(&mut m, ""), "", "a line's end, and a key let go");
+    m.engine.0.lock().unwrap().0 = "n".into();
+    assert_eq!(typed(&mut m, "n"), "", "the session took it");
+    m.engine.0.lock().unwrap().0.clear();
+    m.toggle();
+    assert_eq!(typed(&mut m, " "), "", "English");
+    for flags in [Capability::SENSITIVE, Capability::TERMINAL | Capability::SENSITIVE, Capability::PASSWORD] {
+        let mut m = Mods::new();
+        m.open(flags);
+        assert_eq!(typed(&mut m, " ,"), "", "{flags}");
+    }
 }
 
 #[test]

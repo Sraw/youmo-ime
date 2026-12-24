@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! What the keyboard may do with the field's text (ime-core's `FieldPolicy`): a sensitive field reads nothing for the
-//! engine or the [ContextMemory]; a password gets nothing paired or spoken.
+//! engine or the [FieldWritten]; a password gets nothing paired or spoken.
 
-use crate::memory::ContextMemory;
+use crate::written::FieldWritten;
 
 /// The engine's `Action::Context` as the field tells it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,7 +20,7 @@ pub struct ToldContext {
 
 #[derive(Default)]
 pub struct FieldPolicy {
-    pub memory: ContextMemory,
+    pub written: FieldWritten,
     password: bool,
     sensitive: bool,
     // no field between finish() and the next focus(): a read queued in the one before reads nothing
@@ -30,8 +30,8 @@ pub struct FieldPolicy {
 }
 
 impl FieldPolicy {
-    pub fn new(memory: ContextMemory) -> Self {
-        Self { memory, ..Self::default() }
+    pub fn new(written: FieldWritten) -> Self {
+        Self { written, ..Self::default() }
     }
 
     pub fn password(&self) -> bool {
@@ -53,7 +53,7 @@ impl FieldPolicy {
         self.password = password;
         self.sensitive = sensitive || password;
         self.focused = true;
-        self.memory.focus((!self.sensitive).then(|| name.to_owned()));
+        self.written.focus((!self.sensitive).then(|| name.to_owned()));
         let another = self.field.as_deref() != Some(name);
         self.field = Some(name.to_owned());
         another
@@ -78,59 +78,35 @@ impl FieldPolicy {
         auto_pairs && !self.password && !raw_keys && !phone
     }
 
-    /// None with no field focused; empty where sensitive or unreadable, so the engine knows it does not know.
-    /// `after` is asked only of a field with nothing before and something fresh remembered (a chat once sent).
-    pub fn context(
-        &mut self,
-        now: i64,
-        before: impl FnOnce() -> Option<Vec<u16>>,
-        after: impl FnOnce() -> Option<Vec<u16>>,
-    ) -> Option<Vec<u16>> {
-        if !self.focused {
-            return None;
-        }
-        if self.sensitive {
-            return Some(Vec::new());
-        }
-        let Some(text) = before() else { return Some(Vec::new()) };
-        Some(self.memory.context(&text, now, after))
-    }
-
-    /// [FieldPolicy::context] as told: `after` is read (once) on every report of a non-sensitive field, so what was
-    /// written can be checked.
+    /// None with no field focused; empty where sensitive or unreadable, so the engine knows it does not know. `before`
+    /// and `after` are read on every report of a non-sensitive field, so what was written can be checked. Of a message
+    /// sent only that it was is told (`cleared`), never its text: what stands in the field is all the context there is.
     pub fn told(
         &mut self,
-        now: i64,
         before: impl FnOnce() -> Option<Vec<u16>>,
         after: impl FnOnce() -> Option<Vec<u16>>,
         started: bool,
         selected: bool,
     ) -> Option<ToldContext> {
-        let mut read: Option<Option<Vec<u16>>> = None;
-        let mut after = Some(after);
-        let mut asked: Option<Option<Vec<u16>>> = None;
-        let mut after_once = || asked.get_or_insert_with(|| after.take().and_then(|a| a())).clone();
-        // before it is read: what is no longer fresh is no context, but a field emptied of it was sent all the same
-        let held = !self.sensitive && self.memory.holds();
-        let context = self.context(
-            now,
-            || {
-                let got = before();
-                read = Some(got.clone());
-                got
-            },
-            &mut after_once,
-        )?;
-        let following = if self.sensitive { None } else { after_once() };
-        let read = read.flatten();
+        if !self.focused {
+            return None;
+        }
+        let (before, after) = if self.sensitive { (None, None) } else { (before(), after()) };
+        let mut cleared = false;
+        match (before.as_deref(), after.as_deref()) {
+            (Some([]), Some([])) => cleared = self.written.holds(),
+            (Some([]), Some(_)) => self.written.cut(),
+            (Some([]) | None, _) => {}
+            (Some(text), _) => self.written.shown(text),
+        }
         Some(ToldContext {
-            cleared: held && [&read, &following].iter().all(|side| side.as_ref().is_some_and(Vec::is_empty)),
-            before: context,
+            cleared,
             host: true,
             started,
-            after: following,
+            after,
             selected,
-            said: !self.sensitive && read.is_some(),
+            said: before.is_some(),
+            before: before.unwrap_or_default(),
         })
     }
 
@@ -148,31 +124,29 @@ mod tests {
         s.encode_utf16().collect()
     }
 
-    // (why, how long after it was written, what is done meanwhile, what is read before and after the cursor, what is
-    // told: before it, and whether the field was cleared)
+    // (why, what is done after it was written, what is read before and after the cursor, what is told: before it, and
+    // whether the field was cleared)
     // @Uat("PY-75")
     #[test]
-    fn a_field_emptied_of_what_was_written_is_cleared_however_long_after() {
-        type Meanwhile = fn(&mut ContextMemory);
-        type Row<'a> = (&'a str, i64, Meanwhile, (Option<&'a str>, Option<&'a str>), (&'a str, bool));
-        let (soon, late) = (1, ContextMemory::FRESH_MILLIS + 1);
-        let rows: [Row<'_>; 9] = [
-            ("sent at once", soon, |_| {}, (Some(""), Some("")), ("打了", true)),
-            ("sent long after: no context any more", late, |_| {}, (Some(""), Some("")), ("", true)),
-            ("a selection deleted", late, |m| m.backspace(0, 2), (Some(""), Some("")), ("", false)),
-            ("each deleted", late, |m| (0..2).for_each(|_| m.deleted()), (Some(""), Some("")), ("", false)),
-            ("one deleted", late, ContextMemory::deleted, (Some(""), Some("")), ("", true)),
-            ("text after the cursor", late, |_| {}, (Some(""), Some("好")), ("", false)),
-            ("what is after not said", late, |_| {}, (Some(""), None), ("", false)),
-            ("not said", late, |_| {}, (None, Some("")), ("", false)),
-            ("there still", late, |_| {}, (Some("打了"), Some("")), ("打了", false)),
+    fn a_field_emptied_of_what_was_written_is_cleared_and_has_no_context() {
+        type Meanwhile = fn(&mut FieldWritten);
+        type Row<'a> = (&'a str, Meanwhile, (Option<&'a str>, Option<&'a str>), (&'a str, bool));
+        let rows: [Row<'_>; 8] = [
+            ("sent", |_| {}, (Some(""), Some("")), ("", true)),
+            ("a selection deleted", |w| w.backspace(0, 2), (Some(""), Some("")), ("", false)),
+            ("each deleted", |w| w.deleted(2), (Some(""), Some("")), ("", false)),
+            ("one deleted", |w| w.backspace(2, 2), (Some(""), Some("")), ("", true)),
+            ("text after the cursor", |_| {}, (Some(""), Some("好")), ("", false)),
+            ("what is after not said", |_| {}, (Some(""), None), ("", false)),
+            ("not said", |_| {}, (None, Some("")), ("", false)),
+            ("there still", |_| {}, (Some("打了"), Some("")), ("打了", false)),
         ];
-        for (why, now, meanwhile, (before, after), (context, cleared)) in rows {
+        for (why, meanwhile, (before, after), (context, cleared)) in rows {
             let mut p = FieldPolicy::default();
             p.focus_another("chat", false, false);
-            p.memory.committed(&u("打了"), -1, 0);
-            meanwhile(&mut p.memory);
-            let told = p.told(now, || before.map(u), || after.map(u), false, false).unwrap();
+            p.written.committed(&u("打了"), -1);
+            meanwhile(&mut p.written);
+            let told = p.told(|| before.map(u), || after.map(u), false, false).unwrap();
             assert_eq!((told.before, told.cleared), (u(context), cleared), "{why}");
         }
     }

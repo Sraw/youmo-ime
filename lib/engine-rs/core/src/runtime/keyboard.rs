@@ -8,7 +8,7 @@ use super::{EngineSession, im};
 use crate::pinyin::{CHAIZI, NineKeyLetters, ZhuyinKeys};
 use crate::session::{Action, Context, Snapshot};
 use crate::stroke::{FilterAct, StrokeKeys, Strokes};
-use crate::text::Text;
+use crate::text::{Text, code_point_count, offset_by_code_points};
 
 /// `EngineEvent`: the androidengine addon's events, numbered as androidengine_public.h.
 pub mod event {
@@ -34,7 +34,7 @@ pub mod event {
     pub const BLOCK: i32 = 13;
     /// Argument: the character the cursor goes before, in code points.
     pub const CURSOR: i32 = 14;
-    /// A screen key the app types itself where English suggests nothing.
+    /// What the app typed itself: a screen key where English suggests nothing, a character Chinese passed on.
     pub const TYPED: i32 = 15;
     /// A keypad character: never a session key.
     pub const KEYPAD: i32 = 16;
@@ -331,13 +331,15 @@ pub fn idle() -> Snapshot {
 #[derive(Clone, Debug)]
 pub struct Keyboard {
     shown: Snapshot,
+    /// The text before the cursor with what the key passed on put in, for what the app typed for it ([event::TYPED]).
+    passed: Option<Text>,
     /// 重输 is Escape and syllables come as [SYLLABLES].
     nine_keys: bool,
 }
 
 impl Keyboard {
     pub fn new(nine_keys: bool) -> Self {
-        Keyboard { shown: idle(), nine_keys }
+        Keyboard { shown: idle(), passed: None, nine_keys }
     }
 
     pub fn showing(&self) -> &Snapshot {
@@ -363,6 +365,8 @@ impl Keyboard {
         payload: Option<&Action>,
     ) -> Snapshot {
         s.set_learning(learning);
+        let passed = self.passed.take();
+        let before = (learning && matches!(event, event::CHAR | event::KEYPAD)).then(|| s.before_cursor());
         self.shown = match event {
             event::CHAR if arg == CHAIZI as i32 => self.raw_marker(s),
             event::CHAR => self.char(s, arg, payload),
@@ -392,7 +396,7 @@ impl Keyboard {
             },
             event::COMMIT_FIRST => Snapshot { picked: true, ..s.commit_first(arg) },
             event::RESET => Snapshot { handled: false, ..Self::reset(s, arg) },
-            event::TYPED => self.typed(s, arg),
+            event::TYPED => self.typed(s, arg, passed),
             event::DROP_PREDICTIONS => {
                 if self.shown.predicting {
                     s.apply(&Action::DropPredictions)
@@ -402,6 +406,12 @@ impl Keyboard {
             }
             _ => self.pass_on(s),
         };
+        self.passed = before.filter(|_| !self.shown.handled).map(|b| {
+            let left = code_point_count(&b).saturating_sub(self.shown.delete_before.max(0) as usize);
+            let mut b = b[..offset_by_code_points(&b, 0, left)].to_vec();
+            b.extend_from_slice(&self.shown.commit);
+            b
+        });
         self.shown.clone()
     }
 
@@ -411,6 +421,7 @@ impl Keyboard {
             return false;
         }
         s.set_learning(learning);
+        self.passed = None;
         let mut c = c.clone();
         c.host = true;
         self.shown = s.apply(&Action::Context(c));
@@ -586,8 +597,19 @@ impl Keyboard {
         self.pass_on(s)
     }
 
-    // what the app typed itself where English suggests nothing
-    fn typed(&mut self, s: &mut dyn EngineSession, c: i32) -> Snapshot {
+    // what the app typed itself: where English suggests nothing, and in Chinese after the key was passed on ([passed])
+    fn typed(&mut self, s: &mut dyn EngineSession, c: i32, passed: Option<Text>) -> Snapshot {
+        if !s.takes_every_character()
+            && !self.composing()
+            && let Some(c) = char::from_u32(c as u32).filter(|&c| c != '\0')
+        {
+            if s.learning() {
+                let mut before = passed.unwrap_or_else(|| s.before_cursor());
+                before.extend_from_slice(c.encode_utf16(&mut [0; 2]));
+                s.rank_after(&before);
+            }
+            return self.again(false);
+        }
         let committed = if self.composing() { Some(self.while_composing(s, event::ENTER, 0)) } else { None };
         if !s.takes_every_character() || !(0..=0xFFFF).contains(&c) {
             let passed = self.pass_on(s);
@@ -803,5 +825,62 @@ mod tests {
         // no text: the index as sent; a negative one with a text looks from the start, not panicking
         assert_eq!(Keyboard::at_shown(&mut Listed, 4, None), Some(4));
         assert_eq!(at(-1, 0), Some(0));
+    }
+
+    // leaves every key to the app, its last answer's edits asked for with it
+    struct Leaving {
+        known: Text,
+        commit: Text,
+        delete_before: i32,
+        ranked: Vec<Text>,
+    }
+
+    impl crate::session::Session for Leaving {
+        fn apply(&mut self, _: &Action) -> Snapshot {
+            Snapshot { handled: false, commit: self.commit.clone(), delete_before: self.delete_before, ..idle() }
+        }
+        fn reads(&self, _: u16) -> bool {
+            false
+        }
+        fn learning(&self) -> bool {
+            true
+        }
+        fn set_learning(&mut self, _: bool) {}
+        fn candidates(&mut self, _: i32, _: i32) -> Vec<crate::session::Choice> {
+            Vec::new()
+        }
+        fn offers(&mut self, _: i32) -> crate::session::Offers {
+            crate::session::Offers::NONE
+        }
+        fn before_cursor(&self) -> Text {
+            self.known.clone()
+        }
+        fn rank_after(&mut self, before: &[u16]) {
+            self.ranked.push(before.to_vec());
+        }
+    }
+
+    impl EngineSession for Leaving {}
+
+    // @Uat("PY-433")
+    #[test]
+    fn what_the_app_typed_follows_what_its_key_changed() {
+        let u = crate::text::u16s;
+        for (commit, delete_before, moved, want) in [
+            ("", 0, false, "我😀，"),
+            ("好", 0, false, "我😀好，"),
+            ("好", 1, false, "我好，"),
+            ("好", 1, true, "别处，"),
+        ] {
+            let mut s = Leaving { known: u("我😀"), commit: u(commit), delete_before, ranked: Vec::new() };
+            let mut k = Keyboard::new(false);
+            k.on_event(&mut s, event::CHAR, ',' as i32, true, None);
+            if moved {
+                s.known = u("别处");
+                k.context(&mut s, &Context::of(u("别处")), true);
+            }
+            k.on_event(&mut s, event::TYPED, '，' as i32, true, None);
+            assert_eq!(s.ranked, [u(want)], "{commit:?} in, {delete_before} deleted, moved: {moved}");
+        }
     }
 }

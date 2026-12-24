@@ -10,7 +10,7 @@ use super::keyed::{Keyed, Pin};
 use super::keys::{SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, marked};
 use super::nine_keys::NineKeyLetters;
-use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants};
+use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants, z_reads_zh};
 use super::{Fuzzy, Segmenter, syllables};
 use crate::text::lossy;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -373,6 +373,9 @@ impl<'l> ShuangpinSegmenter<'l> {
                     }
                 }
             }
+        }
+        if let Some(t) = &mut taken_sets {
+            z_reads_zh(&mut t.initials);
         }
         // spelt only where the keys type nothing else exactly
         let taken: HashSet<String> =

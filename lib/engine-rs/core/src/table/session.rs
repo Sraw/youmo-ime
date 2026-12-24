@@ -1532,4 +1532,13 @@ impl Session for TableSession<'_> {
         self.self_emoji.clear();
         self.predictions.forget_before();
     }
+
+    fn before_cursor(&self) -> Text {
+        self.predictions.before.clone()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        let learning = self.learning;
+        self.predictions.rank_after(before, learning);
+    }
 }

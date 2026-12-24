@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
+use super::commit_recorder::without_last;
 use super::prediction_order::{self, Offer, Rank};
 use super::{ById, Cand, Offer as Pressed, Offers, Pager, Why, offer_rules};
 use crate::data::NO_WORD;
-use crate::lattice::{MAX_WORD, ModelScores, Predictor, TextWords, previous};
+use crate::lattice::{MAX_WORD, ModelScores, Predictor, TextWords, previous, spaces_as_commas};
 use crate::learn::{Code, Commit, Habits, Row, Word, Words};
 use crate::text::{Text, u16s};
 use crate::user::continuations::{Found, tail};
@@ -35,7 +36,8 @@ pub struct Predictions {
     pub after: Text,
     ranks: std::collections::HashMap<ById, Rank>,
     phrases: crate::util::LinkedMap<ById, Found>,
-    /// The field cleared itself: [before] still scores, but no pair is learned with it.
+    /// [before] scores, but no pair is learned with it: what an app that shows no text was given, or text ending in what
+    /// the app typed itself.
     pub cleared: bool,
     pub before: Text,
     pub last_entry: Option<Entry>,
@@ -53,7 +55,12 @@ impl Predictions {
 
     /// `context`: what a sentence model reads on from: nothing without learning.
     pub fn context(&self, learning: bool) -> Text {
-        if learning { self.before.clone() } else { Text::new() }
+        if learning { self.ranked_after() } else { Text::new() }
+    }
+
+    /// The text before as candidates are ranked after it.
+    pub fn ranked_after(&self) -> Text {
+        spaces_as_commas(&self.before).into_owned()
     }
 
     /// `goOnFrom`.
@@ -70,6 +77,14 @@ impl Predictions {
         self.last_entry = entry;
         self.written = if learning { text.to_vec() } else { Text::new() };
         self.cleared = false;
+    }
+
+    /// [before] as ranked after alone: `Session::rank_after`.
+    pub fn rank_after(&mut self, before: &[u16], learning: bool) {
+        // a session that kept its text over the key goes on learning after it; what one dropped there is ranked after alone
+        self.cleared |= without_last(&self.before) != without_last(&kept(before, learning));
+        self.go_on_from(before, learning);
+        self.last_entry = None;
     }
 
     /// `forgetBefore`.
@@ -141,7 +156,7 @@ impl Predictions {
                     }
                 }
                 let continued = self.continued(p, &text, &last);
-                let (prev2, prev) = previous(&words.last_two(&text));
+                let (prev2, prev) = previous(&words.last_two(&spaces_as_commas(&text)));
                 let id_of = id_of(p.user, p.words);
                 let predictor = p.predictor.as_deref_mut().expect("predictor");
                 prediction_order::offer(

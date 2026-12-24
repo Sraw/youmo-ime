@@ -16,7 +16,7 @@ use youmo_engine::data::{ModelScorer, NO_WORD, WordIndex};
 use youmo_engine::handwriting::{ALTERNATIVES, BEAM, Decoding, HandwritingDecoder, INK_WEIGHT, InkReading};
 use youmo_engine::lattice::{
     CharReadings, DEFAULT_SENTENCES, DEFAULT_WORDS, Decoder, DecoderParts, PREDICTOR_LIMIT, PREDICTOR_USER_WEIGHT,
-    Predictor, char_readings_of, previous,
+    Predictor, char_readings_of, previous, spaces_as_commas,
 };
 use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::{PinyinSegmenter, Segmenter, syllables};
@@ -213,7 +213,7 @@ impl Reader {
         };
         let mut ink = Ink::default();
         for row in rows {
-            let (prev2, prev) = previous(&self.words.last_two(&row.before));
+            let (prev2, prev) = previous(&self.words.last_two(&spaces_as_commas(&row.before)));
             let mut text = Text::new();
             for (i, c) in row.characters.iter().enumerate() {
                 let decoding = decoder.decode(&row.positions[..=i], prev2, prev);
@@ -363,7 +363,7 @@ pub fn predict(operands: &[String], o: &Options) -> Result<i32> {
         let mut predictor = predictor(data, &coarse, &char_readings, None, PREDICTOR_USER_WEIGHT);
         let mut scorer = model.as_ref().map(|m| youmo_engine::rerank::Scorer::new(m, ROOM, m.kept_limit(), false));
         let offers = |s: &&Continuation| {
-            let context = u16s(&s.context);
+            let context = spaces_as_commas(&u16s(&s.context)).into_owned();
             let (prev2, prev) = previous(&words.last_two(&context));
             let mut offered = predictor.predict(prev2, prev, PREDICTOR_LIMIT, NO_WORD, &mut || NO_WORD);
             if let Some(scorer) = scorer.as_mut().filter(|_| !offered.is_empty()) {
@@ -431,7 +431,7 @@ pub fn predict_learn(operands: &[String], o: &Options) -> Result<i32> {
         let all = continuations(set, &words);
         let offers = |c: &Continuation| {
             let context = u16s(&c.context);
-            let (prev2, prev) = previous(&words.last_two(&context));
+            let (prev2, prev) = previous(&words.last_two(&spaces_as_commas(&context)));
             // the word before as the session has it (the user's too), else what was put in last
             let last = if prev == NO_WORD { last_word(&context, &words) } else { predictor.text_of(prev) };
             let phrases = if with_phrases { phrases(&context, &last, model, &words) } else { Vec::new() };

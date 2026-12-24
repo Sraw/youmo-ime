@@ -153,11 +153,16 @@ class PinyinUatTest {
 
     @Test
     @Uat("PY-11")
-    fun aChatsBoxSentStillGivesTheWordsBefore() = with(EngineReplay()) {
+    fun aChatsBoxSentGivesNoWordsBefore() = with(EngineReplay()) {
         type("zuotianwanshangxialeyichang")
         space()
         expectText("昨天晚上下了一场")
         sent()
+        type("daxue")
+        expectFirst("大学")
+        backspace(5)
+        type("zuotianwanshangxialeyichang")
+        space()
         type("daxue")
         expectFirst("大雪")
     }
@@ -168,6 +173,35 @@ class PinyinUatTest {
         type("womenyiqiqugongyuan")
         space()
         expectText("我们一起去公园")
+    }
+
+    @Test
+    @Uat("PY-432")
+    fun aSpaceAfterChineseRanksAsAComma() {
+        fun after(text: String) = with(EngineReplay()) {
+            focus(text)
+            type("daxue")
+            candidates.first()
+        }
+        assertEquals("大雪", after("昨天晚上下了一场"))
+        for (mark in listOf("，", " ", "  ", "\u3000", "\u00a0")) assertEquals("after \"$mark\"", "大学", after("昨天晚上下了一场$mark"))
+    }
+
+    @Test
+    @Uat("PY-433")
+    fun aSpaceTypedRanksWhatFollowsAsACommaTypedDoes() {
+        fun after(keys: HostReplay.() -> Unit) = with(HostReplay()) {
+            type("zuotianwanshangxialeyichang")
+            space()
+            keys()
+            type("daxue")
+            candidates.first() to text
+        }
+        val written = "昨天晚上下了一场"
+        assertEquals("大雪" to written, after { })
+        assertEquals("大学" to "$written ", after { space() })
+        assertEquals("大学" to "$written，", after { type(",") })
+        assertEquals("大雪" to written, after { space(); backspace() })
     }
 
     @Test

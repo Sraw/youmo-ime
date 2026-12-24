@@ -95,11 +95,29 @@
 - **预期**：候选第一个是「大雪」，不是「大学」。（框里为空时打 daxue，第一个是「大学」。）
 - **JVM**：`PinyinUatTest.theWordsBeforeChooseTheWord`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
-### PY-11 [P1] [共用] 聊天框发出去后仍有上下文
+### PY-11 [P1] [共用] 聊天框发出去后只看输入框里的字
 - **前提**：B0，点「聊天」框，打出「昨天晚上下了一场」并点回车发出（框被清空）。
-- **操作**：点 d a x u e。
-- **预期**：候选第一个是「大雪」。
-- **JVM**：`PinyinUatTest.aChatsBoxSentStillGivesTheWordsBefore`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **操作**：点 d a x u e，看第一个候选；清掉拼音，再打出「昨天晚上下了一场」，不发送，接着点 d a x u e。
+- **预期**：发出以后第一个是「大学」，和新的空框里一样；没发出、字还在框里时第一个是「大雪」。
+- **JVM**：`PinyinUatTest.aChatsBoxSentGivesNoWordsBefore`（:lib:ime-eval:uatTest，真数据）、`HostReplayUatTest.aChatFieldEmptiedAfterSendingHasNoContextAndIsCleared`、`ContextAfterEmptyingTest.sentByTheAppItIsClearedAndNoContext`；设备上不跑。
+
+### PY-432 [P1] [共用] 汉字后面的空格，排候选时当逗号
+- **前提**：B0（全键盘），学习记录是空的。
+- **操作**：框里先有「昨天晚上下了一场」和一个空格，光标在最后，打 `daxue`，看第一个候选；清掉，把空格换成「，」再打一遍；再去掉空格和逗号打一遍。
+- **预期**：有空格和有逗号时第一个一样，是「大学」；紧接着打时是「大雪」。框里的空格还是空格。全角空格、连着几个空格一样；空格挨着英文、数字，或者换了行的，不当逗号。双拼、九键、五笔、笔画一样。
+- **JVM**：`PinyinUatTest.aSpaceAfterChineseRanksAsAComma`（:lib:ime-eval:uatTest，真数据）；core `pinyin_session::session::a_space_after_chinese_is_read_as_a_comma`、`lattice::text_words` 的 `spaces_between_chinese_characters_are_one_comma`；设备上不跑。
+
+### PY-433 [P1] [共用] 自己按的空格、逗号，后面的候选照样接着前面的字排
+- **前提**：B0（全键盘），学习记录是空的，**空格选联想** 关（默认）。
+- **操作**：打 `zuotianwanshangxialeyichang`，点空格上屏「昨天晚上下了一场」，再点一下空格，打 `daxue`，看第一个候选；清空重来，第二下空格换成逗号键；清空重来，第二下空格后退格删掉它，再打 `daxue`。
+- **预期**：按了空格和按了逗号，第一个都是「大学」；空格删掉以后是「大雪」，和没按过一样。框里的空格还是空格。双拼、九键、五笔、笔画、手写一样。空格后面的词不当成接在前面的字后面学。回车、发送以后不接着前面的字（PY-120、PY-11）；密码、无痕和终端里不记前面的字。
+- **JVM**：`PinyinUatTest.aSpaceTypedRanksWhatFollowsAsACommaTypedDoes`（:lib:ime-eval:uatTest，真数据）；core `typing::a_space_or_a_comma_ranks_what_follows_on_every_keyboard_told_or_typed`、`typing::what_the_app_typed_changes_nothing_learned`、`typing::a_character_taken_back_leaves_the_words_before_it_told_or_typed`、`typing::a_space_typed_and_taken_back_leaves_habits_and_the_word_before_as_untold`；host `a_chinese_session_is_told_what_the_app_typed_for_a_key_it_passed_on`；设备上不跑。
+
+### PY-434 [P1] [共用] 符号面板点的标点，后面的候选照样接着前面的字排
+- **前提**：B0（全键盘），学习记录是空的。
+- **操作**：打 `zuotianwanshangxialeyichang`，点空格上屏「昨天晚上下了一场」，从符号面板点「、」（键盘自己回到字母），打 `daxue`，看第一个候选。
+- **预期**：第一个是「大学」，和在键盘上按逗号一样（PY-433）。表情、常用语、粘贴放进去的字也一样。
+- **JVM**：`ContextAfterEmptyingTest.whatAPanelPutsInIsToldWithTheTextBefore`；排序：core `typing::a_space_or_a_comma_ranks_what_follows_on_every_keyboard_told_or_typed`。
 
 ### PY-12 [P1] 性能档位：低档也能正常打字
 - **前提**：B0-设置，**通用输入** 里 **性能档位** 选"低档"。
@@ -659,10 +677,10 @@
 
 ### PY-75 [P1] 聊天框发出消息后，学习算没有前文
 <!-- learning: U-53 -->
-- **前提**：B0，点「聊天」框。在框里点 d l 点空格上屏「带来」，点 **。**；这样做三次（「带来」用过，后面选两次的「点了」才不会按第 3 条到处排第一，见 docs/pinyin.md「候选怎么排」）。先不发出。
-- **操作**：接着打「他」，点回车，连同前面的字一起发出；点 d l 选「点了」，发出；打「他」，发出；点 d l 选「点了」，发出；回到空的「普通文本」框打「他」，点 d l。
-- **预期**：「普通文本」里「他 dl」下长按「点了」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「点了」都学在"没有前文"下）。「点了」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。写好放了半小时以上才发出的也算发出，之后不管点什么键（⌫ 也好、接着打字也好）都不会把发出的字当成删掉、不学（只在 JVM 上断言）。
-- **JVM**：Rust `a_field_emptied_of_what_was_written_is_cleared_however_long_after`（放多久都算发出，自己删光的不算）、`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「点了」的排位原因不是「在这个前文后面选过」）；设备上不跑。
+- **前提**：B0，点「聊天」框。在框里点 d l 选「带来」，点 **。**；这样做三次（「带来」用过，后面选两次的「大量」才不会按第 3 条到处排第一，见 docs/pinyin.md「候选怎么排」）。先不发出。
+- **操作**：接着打「他」，点回车，连同前面的字一起发出；点 d l 选「大量」，发出；打「他」，发出；点 d l 选「大量」，发出；回到空的「普通文本」框打「他」，点 d l。
+- **预期**：「普通文本」里「他 dl」下长按「大量」选 **为什么排在这**，不写"在这个前文后面连着选过两次"：发出消息后接着打的不算在「他」后面（两次「大量」都学在"没有前文"下）。「大量」排第一也可以（dl 下用过两次的词靠前），只要不是因为「他」后面学到的搭配。写好放了半小时以上才发出的也算发出，之后不管点什么键（⌫ 也好、接着打字也好）都不会把发出的字当成删掉、不学（只在 JVM 上断言）。
+- **JVM**：Rust `a_field_emptied_of_what_was_written_is_cleared_and_has_no_context`（放多久都算发出，自己删光的不算）、`HostCasesUatTest.wordsSentFromAChatBoxAreLearnedWithNothingBefore`（整条操作，他 dl 下「大量」的排位原因不是「在这个前文后面选过」）；设备上不跑。
 
 ### PY-343 [P1] [共用] 照用的词让整句排前，同音的整句还在，单字最多往后挪 2 个；整串上固定的整句算那 2 条里的一条
 - **前提**：B0。在「普通文本」框点 w o z h i d a o，记下候选里第一个单字排第几（展开后的第一页也算；表情不算单字），点 ⌫ 八下删掉拼音。
@@ -1049,7 +1067,7 @@
 ### PY-120 [P1] [共用] 多行框里回车换行后，不接着前面的字联想
 - **前提**：B0，点「句子」框（多行、空着，回车换行，框不清空；「普通文本」是单行框，回车不换行）。
 - **操作**：点 h a o，点空格；点回车；点 n i 看候选。
-- **预期**：框里是「好」加换行；ni 的候选和在空框开头打 ni 一样，不按「好」接下去排（回车交给 App 后，前面上屏的字不再当上文）。聊天框发出去以后仍接着前面的字，见 PY-11。
+- **预期**：框里是「好」加换行；ni 的候选和在空框开头打 ni 一样，不按「好」接下去排（回车交给 App 后，前面上屏的字不再当上文）。聊天框发出去以后也不接着前面的字，见 PY-11。
 - **JVM**：`EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore`；设备上不跑。
 
 ### PY-121 [P1] 候选词注音：查不到声调的生僻字标不带调的读音，没读音的候选和别的对齐

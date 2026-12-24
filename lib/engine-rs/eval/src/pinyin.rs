@@ -14,7 +14,7 @@ use std::time::Instant;
 use youmo_engine::data::{ModelScorer, WordIndex};
 use youmo_engine::lattice::{
     Candidate, CoarseWords, DEFAULT_BEAM, DEFAULT_SENTENCES, DEFAULT_WORDS, Decoder, DecoderParts, Decoding,
-    LayerPrior, PackLayers, Penalties, UserWords, WordScorer, previous,
+    LayerPrior, PackLayers, Penalties, UserWords, WordScorer, previous, spaces_as_commas,
 };
 use youmo_engine::pinyin::{Segmenter, Touch};
 use youmo_engine::rerank::SentencePicker;
@@ -199,7 +199,7 @@ impl PinyinRun<'_> {
 
     /// The whole-input readings of [input] typed after [context], best first, with the decoder's scores.
     pub fn sentences(&mut self, input: &str, context: &str) -> Vec<Candidate> {
-        self.decode(&u16s(input), &self.words.last_two(&u16s(context)), None, None).sentences
+        self.decode(&u16s(input), &self.words.last_two(&spaces_as_commas(&u16s(context))), None, None).sentences
     }
 
     fn decode(
@@ -223,7 +223,7 @@ impl PinyinRun<'_> {
         touches: Option<&[Option<Touch>]>,
         picker: Option<&mut Picker>,
     ) -> Vec<Cand> {
-        let mut context = u16s(context);
+        let mut context = spaces_as_commas(&u16s(context)).into_owned();
         let before = self.words.last_two(&context);
         // text that ends in no word is no context for the reranker either, as in the session
         if before.is_empty() {

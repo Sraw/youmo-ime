@@ -482,6 +482,14 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.typed(text);
     }
 
+    fn before_cursor(&self) -> Text {
+        self.session.before_cursor()
+    }
+
+    fn rank_after(&mut self, before: &[u16]) {
+        self.session.rank_after(before);
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         self.session.hand_back()
     }

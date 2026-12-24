@@ -18,7 +18,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.input.FieldPolicy
-import org.fcitx.fcitx5.android.input.editing.ContextMemory
+import org.fcitx.fcitx5.android.input.editing.FieldWritten
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -168,7 +168,7 @@ class EngineReplay(
         else engines.context(im, before.toString(), learning = true, after = "", said = true)
     }
 
-    /** The field emptied by the app, as a chat box once sent: Enter, then the engine told, what was written remembered. */
+    /** The field emptied by the app, as a chat box once sent: Enter, then the engine told it is. */
     fun sent() {
         sending = true
         try {
@@ -176,21 +176,18 @@ class EngineReplay(
         } finally {
             sending = false
         }
-        val now = memoryClock++
-        // a sensitive field's text neither remembered nor told; never a password's (requirePlain sends it to HostReplay)
+        // a sensitive field's text neither kept nor told; never a password's (requirePlain sends it to HostReplay)
         policy.focusAnother(FIELD, password = false, sensitive = field.sensitive)
-        memory.context(before.toString(), now) { "" }
+        checkNotNull(policy.told({ before.toString() }, { "" }))
         before.setLength(0)
         panel = IDLE
-        val told = checkNotNull(policy.told(now, { "" }, { "" }))
+        val told = checkNotNull(policy.told({ "" }, { "" }))
         engines.context(im, told.before, learning = !field.sensitive, cleared = told.cleared, after = told.after, said = told.said)
     }
 
     private var sending = false
 
-    private val memory = ContextMemory()
-    private val policy = FieldPolicy(memory)
-    private var memoryClock = 1L
+    private val policy = FieldPolicy(FieldWritten())
 
     /** A long press's [op] on a candidate (KotlinHost.learning), sent only if the menu offers it on the candidate still shown. */
     fun learn(op: LearningOp): LearningResult =

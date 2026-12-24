@@ -110,7 +110,7 @@ Where `IdleUiPolicy` shows nothing (`IdleUi.emptyBar`), an email's or a
 URL's field gets its address suggestions (`input/address/AddressStrip`, the choice the board's `address_suggestions`:
 the field, the text around the cursor, the two lists, the counts in; the text to put in, what it replaces, the cursor out).
 A field left for another (`AddressLearning`, kept by the service: the keyboard hidden, the view rebuilt, the same field
-restarted do not leave it; the same field is the same `ContextMemory.field` name *and* the text last read, as a Compose
+restarted do not leave it; the same field is the same `FieldWritten.field` name *and* the text last read, as a Compose
 screen's or a web page's fields share their view's name; the service destroyed learns the last one; a 「全部清空」 since
 the field started, `AddressStore.forgotten`, keeps what it held then from being learned again), `AddressBook.left` learns from the text it was left with, if it changed while the keyboard was up
 (the whole text as the field started, its selection too, is what a change is told by):
@@ -2487,8 +2487,8 @@ decision for the owner, then the allowlist and `PRIVACY.md` change together. No 
 permission, ever: no cloud features, no analytics, no crash upload. No notifications.
 
 `FieldPolicy` decides what may be done with a field: a password or a field that asks not to be
-learned from is *sensitive* (its text is never read for context, nothing is learned or kept in
-`ContextMemory`, voice never types into a password). A field of this app itself (its settings, the dictionary
+learned from is *sensitive* (its text is never read for context, nothing is learned or counted in
+`FieldWritten`, voice never types into a password). A field of this app itself (its settings, the dictionary
 editors: `FieldPolicy.ownApp`, applied in `CapabilityFlags.forField`) is sensitive too, so what is
 typed there is never learned. Any new feature reading the editor or
 remembering text goes through it. One exception: in an email's or a URL's field the address bar
@@ -2646,7 +2646,7 @@ resets it and ends the engine's window.
   `EditingSession.provisionalTaken(consumed = true)`), it is not taken away nor typed again (`VoiceTalk.consumed`:
   all heard so far counts as typed; the editor's composing region over the app's text let go) and the talk goes on;
   input restarted in the same field (`provisionalRestarted`; the same field: `VoiceCommit.sameField`, the same
-  package, view id, input type, field name and hint, as `ContextMemory.field` names it, so a WebView's inputs are
+  package, view id, input type, field name and hint, as `FieldWritten.field` names it, so a WebView's inputs are
   told apart; not the same `EditorInfo`) takes it away, the cursor's place predicted (or finds it taken), another
   field's restart leaves it as text; input finishing in the field, or the keyboard
   hidden, takes it away (not finished in place) before its connection goes; a drop, a give-up or nothing to type

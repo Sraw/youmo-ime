@@ -388,6 +388,22 @@ fn a_letter_another_initial_took_is_no_longer_its_own() {
     assert_eq!(scheme("ZIRANMA").initial_keys("sh"), "u");
 }
 
+// @Uat("T9-120")
+#[test]
+fn luan17s_taken_z_c_and_s_read_their_h_too_but_not_with_a_final_after() {
+    let s = full("LUAN17");
+    let read = |typed: &str, initial: &str| {
+        let pins = [Pin { at: 0, keys: 1, spelling: u(initial) }];
+        marked(&s.segment_pinned(&u(typed), None, &pins), |_| true)
+    };
+    for (z, key) in [("z", "w"), ("c", "f"), ("s", "m")] {
+        has(&read(key, z), &[&format!("{z}a…"), &format!("{z}ha…")]);
+    }
+    // a on h
+    let bound = read("wh", "z");
+    assert!(bound.contains("za") && !bound.iter().any(|x| x.starts_with("zh")), "{bound:?}");
+}
+
 // @Uat("PY-367")
 #[test]
 fn a_z_c_or_s_key_mid_input_stands_for_zh_ch_or_sh_too_as_an_initial() {

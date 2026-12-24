@@ -124,7 +124,7 @@ object ParityReplay {
     // the steps the driver taps the screen's keyboard for (uat.py's keys(), its need_keyboard)
     private val SCREEN_KEYS = setOf("type", "space", "enter", "bksp", "ime", "toggle", "quick", "unicode")
 
-    // a field as ContextMemory tells one from another: the editor app's package and the kind of field
+    // a field as FieldWritten tells one from another: the editor app's package and the kind of field
     private fun fieldName(app: Int, kind: String) = "editor$app/$kind"
 
     private fun stopped(sequence: Sequence, states: List<State>, e: Throwable) =

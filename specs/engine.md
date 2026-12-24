@@ -26,7 +26,9 @@ they are, with the measurement that decided it.
 Each Chinese input method the app ships (全拼, 双拼, 九键, the code tables, handwriting over them, and any added
 later) has the same six (five decided 2026-10-14, the sixth 0.6.1's); a new one is not done without them:
 
-1. **The word model** (the pinyin data's n-gram) in ranking, after the text before the cursor.
+1. **The word model** (the pinyin data's n-gram) in ranking, after the text before the cursor,
+   where spaces after a Chinese character count as one `，` (`lattice/text_words.rs`'s `spaces_as_commas`: many part
+   sentences so; not a line's end nor beside anything else), for it and the sentence models alike, in pinyin, the tables, strokes and handwriting; learning reads the text as typed.
 2. **The sentence models** as the 性能档位 has them: none (low), the small one at each key (medium),
    the large one when the small is unsure (high, pinyin only). One setting, shared, on the 通用输入 page (`InputMethodSettings.SHARED`); each input method's page has its own options and a link there.
 3. **Prediction** (联想) after a commit: one setting, shared; a prediction picked is learned.
@@ -192,7 +194,9 @@ its learning still its own), and handwriting and the tables keep the text before
    spellings typed each table's keys (`Ways`), a letter typed as itself kept where one of them has it, at the
    fewest flags of those that do (JIN's jing stays fuzzy, JING reads jin~); with all off, the old reading, as
    allocated. As an initial alone, the key of z, c or s stands for zh, ch or sh too (`zg` 中国; nine keys, 14, 18 and own
-   groups), but s not on a key that types `a` as well (the 14 keys' AS: 对啊心疼 would read 对手心疼). A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
+   groups), but s not on a key that types `a` as well (the 14 keys' AS: 对啊心疼 would read 对手心疼). A z, c or s taken
+   off the column reads zh, ch or sh too, at the same flags (`z_reads_zh`; 乱序17's likewise where the next key makes no final of it), s on AS
+   as well. A taken 双拼 syllable shows as its own keys (`keysShown`) whichever partner is read. The 14 keys (拼音 14 键) are the same
    segmenter over a grouped layout: see [The 14 keys](#the-14-keys-grouped-keys) below.
 
    **Keys tapped off-centre** (纠正错拼和按偏的键; dev/design/061-neighbour-correction.md). A typing key's
@@ -487,7 +491,7 @@ short pieces a line, not every piece of it.
   (another field, by `FieldPolicy.focus`'s name), `after` (the text after the cursor) and `selected`
   (`Action.Context`); an empty `before` is not known; text read in full is all there is; an
   unverified journal reads no deletions; a field emptied (`cleared`: read empty on both sides, with something written
-  in it that no Backspace or cut took, however long ago, though it is a context for half an hour alone) takes back only
+  in it that no Backspace or cut took, however long ago) takes back only
   what Backspaces deleted one by one. 拆字's lone U put in with the key after it is the app's text: the field unverified.
   `LearnLog.rewritten()` (a rewrite) changes `rewrites`, and every journal drops.
 - **The same for handwriting and the tables** (F2655): `session/FieldJournal` is the journal with
@@ -1550,6 +1554,12 @@ where it suggests (the word taken back, the space moved); the words that would f
 by a `TYPED` of 0, so `Keyboard` knows the panel empty. Learning there is as anywhere: glided words
 are counted outside password and sensitive fields (they are the user's words), while typed ones
 never reach the session as words.
+
+A Chinese session is sent `TYPED` too, for a space, digit or mark of the screen keyboard's that it passed on, once what the
+app types for it is known (a mark, its full-width form; of a pair only the first half): `Session::rank_after` ranks what
+follows after the text with it, where the key alone drops the text. Nothing is learned with it but what the session would
+learn untold, and a context told next is read anew, as the app may have changed or refused it. Enter is not sent, nor a
+hardware key (the app's cursor report tells of it), nor anything from a PasswordOrSensitive field.
 
 Full pinyin glides too (`engine/glide/PinyinGlide`): the dictionary's syllable trie is walked as
 English's key trie, each reading with a word scored by its likeliest word (the unigram, or its

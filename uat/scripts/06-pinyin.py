@@ -4,7 +4,7 @@ import re
 import time
 
 from uat import (PKG, Blocked, _layout_nodes, block_candidate, case, check, choose, first, gear, grouped_keys, home, keys_at, open_url,
-                 script)
+                 script, sym_char)
 
 
 
@@ -135,6 +135,21 @@ def py175(d):
         out.append(f"{keys}：{c[0]}、{second}（栏上 {len(c)} 个）")
         d.clear()
     return "；".join(out) + "，点了整句上屏"
+
+
+@case("PY-434", mutates="learn")
+def py434(d):
+    d.type("zuotianwanshangxialeyichang")
+    d.space()
+    d.expect_field("昨天晚上下了一场")
+    sym_char(d, "、")
+    d.expect_field("昨天晚上下了一场、")
+    d.type("daxue")
+    c = d.cands()
+    d.shot("ime", "符号面板点了「、」以后打 daxue 的候选")
+    d.clear()
+    check(c[:1] == ["大学"], f"「、」后面 daxue 的候选 {c[:4]}")
+    return f"「、」后面 daxue：{c[:3]}"
 
 
 def import_grouped(d, name, title):

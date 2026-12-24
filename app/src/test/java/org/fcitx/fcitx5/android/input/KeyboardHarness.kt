@@ -171,7 +171,7 @@ class KeyboardHarness(
     val sentKeys = mutableListOf<KeyEvent>()
 
     /**
-     * [fieldId] tells fields apart as ContextMemory.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
+     * [fieldId] tells fields apart as FieldWritten.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
      * [sends]: a chat's lines with Return its action, as WeChat's view clears the IME_FLAG_NO_ENTER_ACTION a multi-line
      * TextView sets.
      */
