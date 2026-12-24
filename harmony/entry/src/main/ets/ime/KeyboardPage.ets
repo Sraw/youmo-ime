@@ -8,7 +8,7 @@ import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
   scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
-  zonesHintDue, zonesHintShown, toolbarFills, keyStyle, windowScenes } from 'libyoumo_ohos.so';
+  zonesHintDue, zonesHintShown, toolbarFills } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -705,9 +705,7 @@ struct KeyboardPage {
   @Local emoji: EmojiState = EMOJI_PANEL;
   private barPxHeight: number = 0;
   @Local barBase: SceneBarBase | null = null;
-  private scenesShown: string = '';
   @Local pickerLook: ScenePickerLook | undefined = undefined;
-  @Local tabsLook: ScenePickerLook | undefined = undefined;
   @Local room: PanelRoom = PANEL_ROOM;
   // the keys' canvas as last laid out, in vp
   private areaVp: number[] = [0, 0];
@@ -944,24 +942,14 @@ struct KeyboardPage {
 
   // what the bar and the panels take from the theme in the window as it is
   private sceneLooks(theme: SceneTheme): void {
-    const scenes = this.windowScenes();
-    this.scenesShown = scenes.join();
+    const scenes = CANDIDATES.scened(theme, this.landscape());
     this.barBase = theme.barBase(scenes);
     this.written = theme.written(scenes);
     this.pickerLook = theme.pickerLook(true, scenes) ?? undefined;
-    this.tabsLook = theme.pickerLook(false, scenes) ?? undefined;
-    CANDIDATES.themed((block: boolean) => theme.barLook(scenes, block) ?? undefined);
   }
 
-  private windowScenes(): string[] {
-    const s = Typing.keySettings().size;
-    return windowScenes(this.landscape(), PANEL_ROOM.compact,
-      keyStyle(s.keyBorder, s.keyHSpacing, s.keyVSpacing, s.keyRadius) ?? undefined);
-  }
-
-  // turned, made 紧凑 or its 按键边框 set: the theme's @landscape, @compact and @flat come or go
   private scenesMoved(): void {
-    if (this.acts.theme === undefined || this.windowScenes().join() === this.scenesShown) {
+    if (this.acts.theme === undefined || !CANDIDATES.scenesMoved(this.landscape())) {
       return;
     }
     this.sceneLooks(this.acts.theme);
@@ -1825,7 +1813,7 @@ struct KeyboardPage {
           held: (index: number, text: string) => this.held(index, text, false)
         })
       }
-      EmojiTabs({ look: this.tabsLook })
+      EmojiTabs({ look: CANDIDATES.tabs })
     }
     .height(`${this.room.bar}px`)
     .width('100%')
@@ -2189,7 +2177,7 @@ struct KeyboardPage {
           QuickListPanel({ colors: this.colors, held: (index: number, text: string) => this.held(index, text, false) })
         }
         if (this.editing.open) {
-          TextEditPanel({ colors: this.colors })
+          TextEditPanel({ colors: this.colors, icon: this.themeAssets?.outline('backspace') })
         }
         if (this.voiceShown.on) {
           VoiceLayer({ colors: this.colors })

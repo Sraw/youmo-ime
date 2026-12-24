@@ -14,6 +14,8 @@ import { copiedAt, Copied } from '../common/ClipRead';
 import { pasteboardGranted } from '../common/PasteboardGrant';
 import { CLIP_KINDS, CLIP_LINES, ClipKindName, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
+import { CANDIDATES, CandidateState, cornersOf } from './CandidateBar';
+import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { KeyFeedback, pressFeel } from './KeyFeedback';
 
@@ -517,6 +519,7 @@ export struct ClipboardBar {
   @Param colors: Record<string, number> = {};
   @Local shown: Shown = Typing.shown;
   @Local s: ClipboardState = CLIPBOARD;
+  @Local look: CandidateState = CANDIDATES;
 
   // another field: the lock found on there would surprise
   @Monitor('shown.fieldStops')
@@ -541,6 +544,23 @@ export struct ClipboardBar {
       .id(id)
   }
 
+  // as the theme has its categories, Android's too
+  @Builder
+  tab(label: string, id: string, on: () => boolean, act: () => void) {
+    Text(label)
+      .fontSize(15)
+      .fontColor(this.look.tabs?.written !== true ? colorOf(this.colors, on() ? 'accentKey' : 'altKeyText') :
+        css(on() ? this.look.tabs.shownText : this.look.tabs.text))
+      .backgroundColor(on() && this.look.tabs?.written === true && this.look.tabs.shownSide !== undefined ? css(this.look.tabs.shownSide) : Color.Transparent)
+      .textAlign(TextAlign.Center)
+      .height('100%')
+      .padding({ left: 7, right: 7 })
+      .accessibilitySelected(on())
+      .onTouch(pressFeel)
+      .onClick(act)
+      .id(id)
+  }
+
   build() {
     if (this.shown.clipboard) {
       Row() {
@@ -556,8 +576,8 @@ export struct ClipboardBar {
           this.button('返回', 'clip-back', () => false, () => {
             Typing.shown.clipboard = false;
           })
-          this.button('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
-          this.button('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
+          this.tab('最近', 'clip-recent', () => !this.s.favorites, () => this.s.show(false))
+          this.tab('收藏', 'clip-favorites', () => this.s.favorites, () => this.s.show(true))
           Blank()
           // in the room Blank leaves, the buttons after it kept
           if (clipShowsEnter(this.s.locked, Typing.settingsNow().clipboardReturn)) {
@@ -604,6 +624,7 @@ export struct ClipboardBar {
 export struct ClipboardPanel {
   @Param colors: Record<string, number> = {};
   @Local s: ClipboardState = CLIPBOARD;
+  @Local look: CandidateState = CANDIDATES;
   @Local room: number = 0;
   @Local rows: number[][] = [];
   private widths: Map<string, number> = new Map();
@@ -653,6 +674,14 @@ export struct ClipboardPanel {
     return colorOf(this.colors, name);
   }
 
+  private card(): string {
+    return this.look.shell === undefined ? this.color('clipboardEntry') : css(this.look.shell.clipboardFill);
+  }
+
+  private words(): string {
+    return this.look.shell === undefined ? this.color('keyText') : css(this.look.shell.clipboardColor);
+  }
+
   private shows(): string {
     return clipPageShows(this.s.favorites, Typing.settingsNow().clipboardOn, this.s.page.length === 0);
   }
@@ -679,13 +708,13 @@ export struct ClipboardPanel {
           Stack() {
             Text(k.name)
               .fontSize(14)
-              .fontColor(this.color(this.s.chosen === k.bit ? 'genericActiveForeground' : 'keyText'))
+              .fontColor(this.s.chosen === k.bit ? this.color('genericActiveForeground') : this.words())
               .textAlign(TextAlign.Center)
               .maxLines(1)
               .constraintSize({ minWidth: 44, minHeight: this.row(0).height - 8 })
               .padding({ left: 12, right: 12 })
               .borderRadius(this.row(0).height / 2)
-              .backgroundColor(this.color(this.s.chosen === k.bit ? 'genericActiveBackground' : 'clipboardEntry'))
+              .backgroundColor(this.s.chosen === k.bit ? this.color('genericActiveBackground') : this.card())
           }
           .padding({ left: 4, right: 4, top: 4, bottom: 4 + this.row(0).reach })
           .accessibilityGroup(true)
@@ -733,13 +762,13 @@ export struct ClipboardPanel {
         FlowItem() {
           Text(c.item.shown)
             .fontSize(14)
-            .fontColor(this.color('keyText'))
+            .fontColor(this.words())
             .maxLines(4)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .width('100%')
             .padding(10)
-            .borderRadius(8)
-            .backgroundColor(this.color('clipboardEntry'))
+            .borderRadius(cornersOf(this.look.shell?.clipboardRadius, 8))
+            .backgroundColor(this.card())
             .onTouch(pressFeel)
             .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture().onAction(() => {
@@ -870,14 +899,14 @@ export struct ClipboardPanel {
                   Span(h.shown.substring(h.end))
                 }
                 .fontSize(14)
-                .fontColor(this.color('keyText'))
+                .fontColor(this.words())
                 .maxLines(2)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .constraintSize({ maxWidth: 180 })
                 .height('100%')
                 .padding({ left: 10, right: 10 })
-                .borderRadius(8)
-                .backgroundColor(this.color('clipboardEntry'))
+                .borderRadius(cornersOf(this.look.shell?.clipboardRadius, 8))
+                .backgroundColor(this.card())
                 .onTouch(pressFeel)
                 .onClick(() => this.s.paste(h.id))
                 .gesture(LongPressGesture().onAction(() => {
@@ -919,12 +948,12 @@ export struct ClipboardPanel {
     Stack({ alignContent: Alignment.TopEnd }) {
       Text(this.s.pieces[i])
         .fontSize(PIECE_FONT)
-        .fontColor(this.color(this.s.picked.includes(i) ? 'genericActiveForeground' : 'keyText'))
+        .fontColor(this.s.picked.includes(i) ? this.color('genericActiveForeground') : this.words())
         .textAlign(TextAlign.Center)
         .constraintSize({ minWidth: PIECE_LEAST })
         .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-        .borderRadius(8)
-        .backgroundColor(this.color(this.s.picked.includes(i) ? 'genericActiveBackground' : 'clipboardEntry'))
+        .borderRadius(cornersOf(this.look.shell?.clipboardRadius, 8))
+        .backgroundColor(this.s.picked.includes(i) ? this.color('genericActiveBackground') : this.card())
       if (this.s.picked.includes(i)) {
         Text(`${this.s.picked.indexOf(i) + 1}`)
           .fontSize(10)

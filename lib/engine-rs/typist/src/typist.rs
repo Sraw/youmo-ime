@@ -354,6 +354,8 @@ pub struct Reply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, each its first and last one after another.
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,

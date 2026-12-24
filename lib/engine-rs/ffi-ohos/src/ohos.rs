@@ -88,6 +88,8 @@ pub struct KeyReply {
     /// for none.
     pub code_syllables: Vec<i32>,
     pub syllable_listed: i32,
+    /// The places of [preedit] read as other keys than typed, as [code_syllables].
+    pub corrected: Vec<i32>,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub total: i32,
@@ -190,6 +192,7 @@ impl From<Reply> for KeyReply {
             preedit_cursor: r.preedit_cursor,
             code_syllables: r.code_syllables,
             syllable_listed: r.syllable_listed,
+            corrected: r.corrected,
             candidates: r.candidates,
             predicting: r.predicting,
             total: r.total,
@@ -2424,6 +2427,12 @@ impl SceneTheme {
     #[napi(catch_unwind)]
     pub fn window_look(&self, scenes: Vec<String>, top: bool) -> Option<crate::floating_moves::WindowLook> {
         crate::floating_moves::window_look(&self.0, scenes, top)
+    }
+
+    /// What else the theme writes for the bar and the panels, [scenes] as barLook's; null where it does not read.
+    #[napi(catch_unwind)]
+    pub fn shell_look(&self, scenes: Vec<String>) -> Option<crate::bar::SceneShellLook> {
+        crate::bar::shell_look(&self.0, scenes)
     }
 
     #[napi(catch_unwind)]

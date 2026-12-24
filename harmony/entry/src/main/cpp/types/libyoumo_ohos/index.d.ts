@@ -20,6 +20,8 @@ export interface KeyReply {
   codeSyllables: number[];
   /** Which of them is listed, -1 for none. */
   syllableListed: number;
+  /** The pieces of preedit read other than as typed: each one's first and last place. */
+  corrected: number[];
   candidates: string[];
   predicting: boolean;
   /** How many candidates there are, the first 16 at most in candidates; -1 not counted, more than these. */
@@ -903,6 +905,8 @@ export class Engine {
   takeUnkept(): boolean;
   /** The keyboard was put away: what was learned is given a moment to be written. */
   hidden(): void;
+  /** Whether what is learned now is written to the disk. */
+  learningSaved(): boolean;
   /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
   refused(): number;
   /** Unicode input opened: characters by code or name. */
@@ -1217,6 +1221,8 @@ export class SceneTheme {
   /** How the bar's candidates and buttons look, and a picker's categories (side: the
    *  symbol panel's, else the emoji's in the bar); null where the theme does not read. block: 首选词加底色. */
   barLook(scenes?: string[], block?: boolean): SceneBarLook | null;
+  /** What else it writes for the bar and the panels; scenes as barLook's. */
+  shellLook(scenes: string[]): SceneShellLook | null;
   windowLook(scenes: string[], top: boolean): WindowLook | null;
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
@@ -1297,12 +1303,38 @@ export interface SceneBarLook {
   bottomDp?: number[];
 }
 
+/** Absent where the theme writes nothing. Corners in vp as BarWordLook's; no sideRadius: a circle. */
+export interface SceneShellLook {
+  cursor?: number;
+  toolFill?: number;
+  toolOnFill?: number;
+  toolOnIcon: number;
+  toolRadius?: number[];
+  toolPressed?: number;
+  clipboardFill: number;
+  clipboardColor: number;
+  clipboardRadius?: number[];
+  editingFill?: number;
+  editingRadius?: number[];
+  voiceFill?: number;
+  voiceBlurDp?: number;
+  /** The wave of a talk, and the pill it is in. */
+  wave?: number;
+  waveFill?: number;
+  sideFill?: number;
+  sideIcon?: number;
+  sideRadius?: number[];
+  sidePressed?: number;
+}
+
 export interface ScenePickerLook {
   fill?: number;
   side?: number;
   text: number;
   shownSide?: number;
   shownText: number;
+  /** The theme writes some of it. */
+  written: boolean;
 }
 
 /** Px from the bar's left, the text's from the cell's. cut: shown up to there with "…", -1 whole. scale: below 1 where the

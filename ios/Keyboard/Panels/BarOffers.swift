@@ -77,7 +77,7 @@ final class BarOffers: UIStackView {
         result.setContentHuggingPriority(.required, for: .horizontal)
         addArrangedSubview(result)
         let line = UIView()
-        line.backgroundColor = look.color("divider", .separator)
+        line.backgroundColor = look.divider
         line.widthAnchor.constraint(equalToConstant: 1).isActive = true
         let gap = UIView()
         gap.addSubview(line)
