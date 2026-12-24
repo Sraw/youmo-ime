@@ -80,7 +80,7 @@ impl FieldJournal {
             return self.own_context(r, &c.before);
         }
         // a cleared field is empty, not the remembered text
-        let before = if c.cleared { Text::new() } else { (r.simplify)(&c.before) };
+        let before = if c.cleared { Text::new() } else { (r.simplify)(&c.before[c.cleared_to..]) };
         let after = c.after.as_ref().map(|a| (r.simplify)(a));
         self.now(r).context(&before, after.as_deref(), c.started, c.cleared, c.selected, c.said);
     }

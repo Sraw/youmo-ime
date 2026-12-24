@@ -1,4 +1,4 @@
-README.md says otherwise: put the lines above in place of its 现在共 … line and the two tables under it# 用户验收测试（UAT）
+# 用户验收测试（UAT）
 
 这里的每一条测试都站在用户的角度：**在给定的情况下，用户做给定的操作，应该看到给定的结果**。
 三个平台（安卓、鸿蒙、iPhone）用同一套用例：由共用的 Rust 代码定的只在那里断言一次，每个平台再验自己那一段
