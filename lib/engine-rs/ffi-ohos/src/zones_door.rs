@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn the_page_split_and_its_mask_through_the_door() {
-        assert!(expanded_split(1, true, true, false) && !expanded_split(1, false, true, false));
+        assert!(expanded_split(2, true, true, false) && !expanded_split(2, false, true, false));
         assert!(expanded_draws(10.0, 100.0) && !expanded_draws(80.0, 100.0));
         assert_eq!(expanded_line("Medium".into(), 100.0, 2.0), 48.0);
         assert_eq!(expanded_drawn(false, vec![100.0, 0.0, 80.0, 30.0, 60.0, 60.0]).as_deref(), Some("stroke-p"));
