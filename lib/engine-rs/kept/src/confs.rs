@@ -2,14 +2,16 @@
 //! (`conf/chttrans.conf`, `conf/punctuation.conf`): where a backup takes them from and puts them back, and what the
 //! keyboard's 简繁 and 中英文标点 write. Only the
 //! keyboard and a restore write them, so no lock: a restore holds the learning, so the keyboard's engine is closed, and
-//! reads them anew as it opens.
+//! reads them anew as it opens. Another process's keyboard may have turned the marks since this one's host read them:
+//! only what this one turned is written over that.
 
 use crate::files::Kept;
 use crate::phrases::Files;
 use std::io::{self, ErrorKind};
 use std::path::PathBuf;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use youmo_host::module_configs::{CHTTRANS, PUNCTUATION};
+use youmo_host::module_configs::{CHTTRANS, PUNCTUATION, punctuation_over};
 
 const NAMES: [&str; 2] = [CHTTRANS, PUNCTUATION];
 
@@ -17,11 +19,13 @@ pub struct Confs {
     kept: Kept,
     // the last read did not get them all, or none was made yet: the host's text is its defaults, not the file's
     unread: AtomicBool,
+    // the marks' file as the host has it: as last read, or as it last wrote it
+    marks: Mutex<Option<String>>,
 }
 
 impl Confs {
     pub fn new(dir: &str) -> Self {
-        Self { kept: Kept::new(PathBuf::from(dir)), unread: AtomicBool::new(true) }
+        Self { kept: Kept::new(PathBuf::from(dir)), unread: AtomicBool::new(true), marks: Mutex::default() }
     }
 
     /// Those there, for `Typist::set_files`; one that does not read is left out, and not written over until it reads.
@@ -30,8 +34,12 @@ impl Confs {
         let mut unread = false;
         for name in NAMES {
             match self.kept.read(name) {
-                Ok(Some(bytes)) => out.push((name.into(), bytes)),
-                Ok(None) => {}
+                Ok(bytes) => {
+                    if name == PUNCTUATION {
+                        self.has_marks(bytes.as_deref().map(text_of));
+                    }
+                    out.extend(bytes.map(|b| (name.into(), b)));
+                }
                 Err(_) => unread = true,
             }
         }
@@ -45,10 +53,35 @@ impl Confs {
             if self.unread.load(Ordering::Relaxed) {
                 return Err(io::Error::new(ErrorKind::InvalidData, format!("{path} did not read: not written over")));
             }
-            self.kept.replace(path, text.as_bytes())?;
+            if path != PUNCTUATION {
+                self.kept.replace(path, text.as_bytes())?;
+                continue;
+            }
+            let was = self.marks();
+            let there = self.kept.read(path)?.map(|b| text_of(&b));
+            if there == was {
+                self.kept.replace(path, text.as_bytes())?;
+            } else {
+                let over = punctuation_over(there.as_deref(), was.as_deref(), text);
+                self.kept.replace(path, over.as_bytes())?;
+            }
+            self.has_marks(Some(text.clone()));
         }
         Ok(())
     }
+
+    /// The marks' file as the host has it, which another process may have written since.
+    pub fn marks(&self) -> Option<String> {
+        self.marks.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+
+    fn has_marks(&self, text: Option<String>) {
+        *self.marks.lock().unwrap_or_else(|p| p.into_inner()) = text;
+    }
+}
+
+fn text_of(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
 }
 
 #[cfg(test)]
@@ -74,6 +107,33 @@ mod tests {
         let read = [changed[0].clone(), changed[2].clone()];
         assert_eq!(text(&c), read);
         assert!(!dir.path().join("data").exists());
+    }
+
+    // @Uat("TM-05")
+    #[test]
+    fn the_last_to_turn_a_toggle_wins_and_the_other_toggle_stays() {
+        use youmo_host::module_configs::{punctuation, punctuation_text};
+        use youmo_host::punctuation::PunctuationConfig;
+        let dir = tempfile::TempDir::new().unwrap();
+        let open = || {
+            let c = Confs::new(dir.path().to_str().unwrap());
+            c.files();
+            (c, PunctuationConfig::default())
+        };
+        let turned = |c: &Confs, now: PunctuationConfig| {
+            c.keep(&[(PUNCTUATION.into(), punctuation_text(c.marks().as_deref(), now))]).unwrap();
+            let there = punctuation(text(&Confs::new(dir.path().to_str().unwrap())).first().map(|f| f.1.as_str()));
+            (there.enabled, there.enabled_in_terminal)
+        };
+        let ((a, mut of_a), (b, mut of_b)) = (open(), open());
+        of_a.enabled = false;
+        assert_eq!(turned(&a, of_a), (false, false));
+        of_b.enabled_in_terminal = true;
+        assert_eq!(turned(&b, of_b), (false, true), "b still had the other as it was");
+        of_a.enabled = true;
+        assert_eq!(turned(&a, of_a), (true, true));
+        of_b.enabled = false;
+        assert_eq!(turned(&b, of_b), (false, true), "the last wins");
     }
 
     #[test]

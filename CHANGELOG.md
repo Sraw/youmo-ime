@@ -24,6 +24,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **双拼能用自己分组的导入布局了**：比如把 H 和 JK 并成一键的 17 键，候选顺序单独学。布局上要有方案用的每个键（每个字母，微软还要 `;`），带字母的键不少于 8 个。安卓、鸿蒙、iPhone 都有。
 - **辅助码码表用制表符、空格隔开的也能导入**：每行「字、制表符、码」这样的文件以前一行都读不懂，要先改成 `字=码`；现在 `=`、制表符、空格都认，一行写几个码（`行 xd xi`）也行，Rime 词典里「字、码、词频」的单字也读得出；先写码再写字的不行，多一列拼音的要先删掉那列（[拼音 · 辅助码](docs/pinyin.md#辅助码)）。
 - **下载改成单个文件**（安卓）：GitHub 发布页不再放 `-text.zip`、`-voice.zip` 两个压缩包。第一次安装下安装包（`.apk`）和文字包（`.youmopack`）两个文件，先装安装包，再在 **设置 → 资源包** 导入文字包；要语音输入再下语音包（[安装与上手](docs/getting-started.md#下载什么)）。
+- **终端里的中英文标点记得住了**（安卓）：终端（Termux、远程桌面这类）和别的输入框各记各的，切成什么，重新启动后还是什么；以前终端里每次重新启动都变回半角。没在终端里切过的照旧是半角。备份里也带着（[在终端里](docs/faq.md#在终端里)）。
 
 ### 修复
 
@@ -52,6 +53,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **双拼 types on imported layouts with groups of their own**, such as a 17-key one with H and JK on one key, and learns their order apart. On Android, HarmonyOS and iPhone.
 - **Aux code tables with a tab or spaces between a character and its code can be imported**: not a line of such a file was read before, and it had to be rewritten as `字=码` first. `=`, a tab and spaces all do now, a line may have several codes (`行 xd xi`), and the single characters of a Rime dictionary (character, code, weight) are read too. The code before the character is not read, and a column of pinyin has to be deleted first ([拼音 · 辅助码](docs/pinyin.md#辅助码)).
 - **Downloads are single files** (Android): the release page no longer has the `-text.zip` and `-voice.zip` bundles. For a first install, download the APK and the text pack (`.youmopack`), install the APK, then import the pack under **Settings → Resource packs**; a voice pack too if you want voice input ([help](docs/getting-started.md#下载什么)).
+- **A terminal keeps its punctuation setting** (Android): terminals (Termux, remote desktops) and every other field each remember whether marks are Chinese or half width, after a restart too; a terminal went back to half width at each one before. Half width still, where it was never switched there. Backups carry it ([help](docs/faq.md#在终端里)).
 
 ### Fixes
 

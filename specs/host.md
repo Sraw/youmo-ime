@@ -127,8 +127,8 @@ the panel again by `ModuleEvent::PanelChanged`.
   wholesale; `parse` keeps fcitx's line rules, `fromEntries` the edit page's, `format` its save format.
   Per-context state (`lastIsEngOrDigit`, the pair stack) clears on reset; the key router
   calls `pushPunctuationV2`, `getPunctuation`, `getPunctuationCandidates` as `androidengine` calls
-  `IPunctuation` (fcitx's V1 `pushPunctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`; `save` is told of every change but a terminal's
-  own toggle, off at the start and never saved (`set_terminal`; [pitfalls.md](pitfalls.md#terminals)).
+  `IPunctuation` (fcitx's V1 `pushPunctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`: `Enabled` is every field's toggle but a terminal's, which has its
+  own (`EnabledInTerminal`; `set_terminal`; [pitfalls.md](pitfalls.md#terminals)). That line is not in the file until it is first turned, off without it; an older version leaves it be.
   Rebuilding the state from surrounding text is not ported (unreachable today).
 - **`FullWidth`**: off at start, not saved, no hotkey; a press with no modifier of U+0020–U+007E commits
   its full-width form and is accepted, not filtered; the commit filter converts above space only.
@@ -270,8 +270,9 @@ the chinese-addons modules in the order above, quick input then Unicode as temp 
 area (a Chinese input method activated puts `chttrans, punctuation, fullwidth` up, any other clears
 it), and what the engine asks of `Punctuation`. A module's change of saved state is a
 `ModuleEvent::SavePunctuation` or `SaveChttrans`; `conf(path, old)` gives the file's new text
-(`ModuleConfigs`: the three punctuation values and `EnabledIM`, the rest of the file kept, a default
-commented out). Tips go out as `HostEvent.Tip(strings.tip(tip))`, the app's words.
+(`ModuleConfigs`: the four punctuation values and `EnabledIM`, the rest of the file kept, a default
+commented out). Where several processes have a keyboard (iPhone, desktops), youmo-kept's `Confs::keep` writes over the file only the marks' values this one's host
+turned since it read them (`module_configs::punctuation_over`), so the last to turn one wins and none turns another's back. Tips go out as `HostEvent.Tip(strings.tip(tip))`, the app's words.
 
 `HostCore` keeps a temp mode's panel as the context's panel (`showPanel`: reset, then its preedit or
 client preedit, aux and list, sent at the event's end; a tap is the mode's candidate's own select);

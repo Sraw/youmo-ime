@@ -13,6 +13,7 @@ class ModuleConfigsTest {
     @Test
     fun `punctuation's three values, a bad one its default, a missing file all defaults`() {
         assertEquals(PunctuationConfig(), ModuleConfigs.punctuation(null))
+        assertEquals(PunctuationConfig(enabled = false, enabledInTerminal = true), ModuleConfigs.punctuation("Enabled=False\nEnabledInTerminal=True\n"))
         val read = ModuleConfigs.punctuation("HalfWidthPuncAfterLetterOrNumber=False\nEnabled=false\nTypePairedPunctuationsTogether=True\n")
         assertEquals(PunctuationConfig(enabled = true, halfWidthAfterLatinOrNumber = false, typePairedTogether = true), read)
     }
