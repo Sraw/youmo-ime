@@ -54,6 +54,7 @@ pub mod formatted;
 pub mod forward_clock;
 pub mod forwarded;
 pub mod glide;
+pub mod guide_picks;
 pub mod handwriting;
 pub mod hardware_keys;
 pub mod hardware_shortcuts;

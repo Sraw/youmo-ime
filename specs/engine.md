@@ -145,7 +145,7 @@ its learning still its own), and handwriting and the tables keep the text before
 
 1. **Segment.** A `Segmenter` turns the input into a `SyllableGraph`: nodes are positions, each edge
    carries every syllable that stretch may stand for, with `SyllableMatches` flags saying how it
-   strays (fuzzy, typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
+   strays (fuzzy (a point a syllable, `Penalties.fuzzy`; `FUZZY_EVEN` with 模糊音和精确的一起排), typo, slipped onto a neighbouring key, initial only = 简拼, partial = still being
    typed, a Latin letter, raw). Unlike libime, every cut is kept and the language model chooses.
    `PinyinSegmenter` (全拼), `ShuangpinSegmenter` (双拼, same graph; where a key and the next make a
    syllable it reads the key alone too, an initial flagged `SyllableMatches.ABBREV`: 简拼 in the

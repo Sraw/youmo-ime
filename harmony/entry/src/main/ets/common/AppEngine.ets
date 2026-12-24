@@ -3,9 +3,9 @@
 import { common } from '@kit.AbilityKit';
 import { text } from '@kit.ArkGraphics2D';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars } from 'libyoumo_ohos.so';
+import { CommonImport, CommonWord, Engine, importCommonWords, LentFile, openRareChars, Opener, RareChars, WordRows } from 'libyoumo_ohos.so';
 import { OpenPack } from './Packs';
-import { SettingsStore, Writer } from './Settings';
+import { Settings, SettingsStore, Writer } from './Settings';
 import { withPack } from './SystemPacks';
 
 function appPack<T>(context: common.Context, use: (pack: OpenPack) => T): T {
@@ -29,6 +29,12 @@ export function withEngine<T>(context: common.Context, use: (engine: Engine) => 
 export function commonWordsImported(context: common.Context, list: CommonWord[], file: number): Promise<CommonImport> {
   return appPack<Promise<CommonImport>>(context,
     (pack: OpenPack) => importCommonWords(pack.fd, pack.offset, pack.length, list, file));
+}
+
+// why some of [rows] cannot be typed with the tables among the user's input methods, for their lines
+export function cutShort(context: common.Context, rows: WordRows, s: Settings): Promise<void> {
+  return appPack<Promise<void>>(context, (pack: OpenPack) =>
+    rows.findCutShort(pack.fd, pack.offset, pack.length, [], s.methods, s.engineOptions(), s.rareChars));
 }
 
 // beside the pack for 生僻字屏蔽's grid: the levels, and the characters 拆字 types

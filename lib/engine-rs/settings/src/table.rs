@@ -49,6 +49,23 @@ fn text(s: &str) -> Value {
 /// 辅助码's tables, `AuxScheme::ALL`'s names but its Off, in the list's order.
 const AUX_SCHEMES: &[&str] = &["Ziranma", "Moran", "Moqi", "Hexing", "Huma", "Wubi86", "Wubi98", "Imported"];
 
+/// 模糊音's pairs, on its row.
+const FUZZY_PAIRS: &[&str] = &[
+    "Fuzzy/V_U",
+    "Fuzzy/AN_ANG",
+    "Fuzzy/EN_ENG",
+    "Fuzzy/IAN_IANG",
+    "Fuzzy/IN_ING",
+    "Fuzzy/U_OU",
+    "Fuzzy/UAN_UANG",
+    "Fuzzy/C_CH",
+    "Fuzzy/F_H",
+    "Fuzzy/L_N",
+    "Fuzzy/L_R",
+    "Fuzzy/S_SH",
+    "Fuzzy/Z_ZH",
+];
+
 fn is(key: &'static str, value: &str) -> Cond {
     Cond::Is(key, text(value))
 }
@@ -257,6 +274,12 @@ fn conditioned() -> Vec<SettingDef> {
                 "shared_section_pinyin",
             ),
             Cond::Any(AUX_SCHEMES.iter().map(|s| is("AuxCode", s)).collect()),
+            "",
+        ),
+        // no order to choose while no pair is on
+        shown(
+            def("FuzzyEven", Store::Engine, Kind::Bool, Value::Bool(false), SHARED, "shared_section_pinyin"),
+            Cond::Any(FUZZY_PAIRS.iter().map(|&p| Cond::Is(p, Value::Bool(true))).collect()),
             "",
         ),
         unpaired,

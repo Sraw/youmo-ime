@@ -853,7 +853,6 @@
     <string name="learning_try_again_not_saving">Not done: the learning record cannot be changed now; restart the keyboard, then try again</string>
     <string name="learning_change_refused">Not changed: it cannot be saved now; free some storage, then try again</string>
     <string name="learning_change_refused_not_saving">Not changed: the learning record cannot be changed now; restart the keyboard, then try again</string>
-    <string name="learning_edit_refused">Not changed: it cannot be saved now, and both words stay; free some storage, then delete the one you do not want</string>
     <string name="learning_not_all_saved">Not all saved: free some storage, then try again</string>
     <string name="learning_reverted">Back to before the restore</string>
     <string name="learning_backup_this_install">made by this install</string>
@@ -1238,6 +1237,8 @@
     <string name="custom_phrase_phrase">Phrase</string>
     <string name="im_fuzzy">Fuzzy pinyin</string>
     <string name="im_fuzzy_none">Off</string>
+    <string name="im_fuzzy_even">Rank fuzzy readings with exact ones</string>
+    <string name="im_fuzzy_even_summary">Words read through a fuzzy pair no longer come after the exact ones</string>
     <string name="picker_recent">Recent</string>
     <string name="picker_common">Common</string>
     <string name="picker_ascii">ASCII symbols</string>

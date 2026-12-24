@@ -831,7 +831,6 @@
     <string name="learning_try_again_not_saving">没做成：学习记录现在改不了，重启键盘后再试</string>
     <string name="learning_change_refused">没改成：现在存不下，清出一些存储空间后再试</string>
     <string name="learning_change_refused_not_saving">没改成：学习记录现在改不了，重启键盘后再试</string>
-    <string name="learning_edit_refused">没改成：现在存不下，新旧两个词都还在；清出一些存储空间后删掉不要的那个</string>
     <string name="learning_not_all_saved">没全存下：清出一些存储空间后再试一次</string>
     <string name="learning_reverted">已退回恢复前</string>
     <string name="learning_backup_this_install">这次安装存的</string>
@@ -1209,6 +1208,8 @@
     <string name="custom_phrase_phrase">短语</string>
     <string name="im_fuzzy">模糊音</string>
     <string name="im_fuzzy_none">未开启</string>
+    <string name="im_fuzzy_even">模糊音和精确的一起排</string>
+    <string name="im_fuzzy_even_summary">模糊读出的字词不再排在后面</string>
     <string name="picker_recent">最近使用</string>
     <string name="picker_common">常用</string>
     <string name="picker_ascii">英文符号</string>

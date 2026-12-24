@@ -26,6 +26,16 @@ final class SettingValuesTests: XCTestCase {
         XCTAssertEqual(engineOptions(stored: SettingValues.stored(engine: true, in: settings)), ["Prediction": "False"])
     }
 
+    // @Uat("ST-582")
+    func testFuzzyEvenIsShownWhileAPairIsOn() {
+        func row(_ stored: [String: SettingValue]) -> SettingRow? { settingRows(stored: stored, facts: [])["FuzzyEven"] }
+        XCTAssertEqual(row([:])?.value, .bool(on: false))
+        XCTAssertEqual(row(["FuzzyEven": .bool(on: true)])?.shown, false)
+        let ticked = row(["FuzzyEven": .bool(on: true), "Fuzzy/IN_ING": .bool(on: true)])
+        XCTAssertEqual(ticked?.shown, true)
+        XCTAssertEqual(ticked?.value, .bool(on: true))
+    }
+
     func testEveryRowIsASettingOfIos() {
         let rows = settingRows(stored: [:], facts: [])
         let pages = SettingTexts.shared + SettingTexts.keys + SettingTexts.sound + SettingTexts.clipboard + SettingTexts.look

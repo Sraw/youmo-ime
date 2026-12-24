@@ -277,7 +277,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         Box::new(move || f(&strip)) as Box<dyn Fn()>
     };
     let pet = pet();
-    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false).unwrap();
+    let keyboard = crate::Keyboard::on_store(data.into(), user.into(), 0, 0, false, None).unwrap();
     let shown = shown::calls(user, &keyboard, &pet);
     let with_pet = move |f: fn(&KeyboardPet)| {
         let pet = pet.clone();
@@ -415,6 +415,7 @@ fn calls(data: &str, user: &str) -> Vec<Door> {
         ("Keyboard::lists", k(|k| assert_eq!(k.lists(), 0))),
         ("Keyboard::take_kept_aside", k(|k| assert!(!k.take_kept_aside()))),
         ("Keyboard::take_unkept", k(|k| assert!(!k.take_unkept()))),
+        ("Keyboard::learning_saved", k(|k| assert!(k.learning_saved()))),
         ("stroke_key", Box::new(|| assert!(stroke_key("h".into()).is_none()))),
         ("is_table", Box::new(|| assert!(!is_table("wbx".into())))),
         ("method_glides", Box::new(|| assert!(!method_glides("engine-pinyin".into())))),

@@ -106,7 +106,7 @@ class InputMethodSettingsTest {
             AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, EngineSettings.TONE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
             "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
-            EngineSettings.FUZZY,
+            EngineSettings.FUZZY, EngineSettings.FUZZY_EVEN,
         )
         assertEquals(shared, sharedKeys())
         appInputMethods.forEach { page ->

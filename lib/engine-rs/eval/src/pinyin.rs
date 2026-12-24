@@ -262,6 +262,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let [data_path, set_path, result_path] = operands else { return Ok(2) };
     ensure!(o.has("touch") || !o.has("touched"), "--touched with --touch");
     let mut penalties = Penalties::default();
+    penalties.fuzzy = o.float("fuzzy-cost", penalties.fuzzy)?;
     if o.get("sp-abbrev") != Some("off") {
         penalties.abbrev = o.float("sp-abbrev", penalties.abbrev)?;
     }

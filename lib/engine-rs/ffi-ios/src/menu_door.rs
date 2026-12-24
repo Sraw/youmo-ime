@@ -92,6 +92,11 @@ impl Keyboard {
         crate::panics::calm(|| false, || self.typist().take_unkept())
     }
 
+    /// [Typist::learning_saved].
+    pub fn learning_saved(&self) -> bool {
+        crate::panics::calm(|| true, || self.typist().learning_saved())
+    }
+
     /// 联想's ×.
     pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
         self.typist().drop_predictions().map(Into::into).map_err(failed)

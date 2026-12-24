@@ -606,3 +606,65 @@ fn a_case_left_out_for_a_gap_names_it() {
     }
     none(problems);
 }
+
+/// Said by a page and written in no code of the platform's as such: 双拼方案's names come from the shared rule, 自动's
+/// level is put in.
+const PUT_TOGETHER: [&str; 5] = ["小鹤", "微软", "首道", "乱序17", "自动：根据 CPU 性能推荐（本机：高）"];
+
+/// A result is called what its page calls it, and is where it says: each title, choice, page and section's, in Chinese,
+/// stands in the platform's code.
+#[test]
+fn settings_search_calls_a_row_what_its_page_does() {
+    use youmo_settings::search::{index, pages, words::Language};
+    let mut problems = Vec::new();
+    for (p, code) in platforms() {
+        let table = pages::PLATFORMS.into_iter().find(|t| t.id == p.name).unwrap();
+        let level = youmo_settings::device::Level::High;
+        let now = index::Now { language: Language::Chinese, level, table_layouts: true, commands: &[] };
+        let said = |title: &str| {
+            code.pages
+                .iter()
+                .chain(&code.own)
+                .any(|(_, c)| ['"', '\'', '`'].iter().any(|q| c.contains(&format!("{q}{title}{q}"))))
+        };
+        let mut names = HashSet::new();
+        for e in index::entries(table, &now) {
+            for name in e.path.iter().chain([&e.title]) {
+                if names.insert(name.clone()) && !said(name) && !PUT_TOGETHER.contains(&name.as_str()) {
+                    problems.push(format!("{}: no page says {name} ({})", p.name, e.id));
+                }
+            }
+        }
+    }
+    none(problems);
+}
+
+/// One said to have no page that a page offers is to be found: its place in `search/pages.rs`.
+#[test]
+fn a_setting_search_leaves_out_is_on_no_page() {
+    use youmo_settings::search::pages::NO_PAGE_YET;
+    let offered = |p: &Platform, code: &Code, key: &str| {
+        let pages = code.offering(key);
+        (!pages.is_empty()).then(|| format!("{}: {pages} offers {key}: take it out of NO_PAGE_YET", p.name))
+    };
+    none(
+        platforms()
+            .flat_map(|(p, code)| {
+                let keys = NO_PAGE_YET.iter().filter(|n| n.0 == p.name).flat_map(|n| n.1);
+                keys.filter_map(|key| offered(p, code, key)).collect::<Vec<_>>()
+            })
+            .collect(),
+    );
+}
+
+/// A command a platform does is found there: its title is in `search/rows.rs`, the strokes' and tones' in one.
+#[test]
+fn every_command_done_is_found() {
+    use youmo_settings::search::rows::COMMANDS;
+    let titled = |c: &KeyCommand| {
+        let strokes = c.group() == youmo_board::shortcut::Group::Stroke;
+        strokes || COMMANDS.iter().any(|(key, _)| *key == c.key())
+    };
+    let done = PLATFORMS.iter().flat_map(|p| p.done.iter().map(move |c| (p, c)));
+    none(done.filter(|(_, c)| !titled(c)).map(|(p, c)| format!("{}: {} has no title", p.name, c.key())).collect());
+}

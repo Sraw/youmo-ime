@@ -5,12 +5,13 @@
 //! [LearnLog::rewrite](crate::learn::LearnLog::rewrite).
 
 use crate::learn::DayCounts;
-use crate::learn::log::replay;
+use crate::learn::log::{replay, write_snapshot};
 use crate::learn::record::{EnCommit, LearnRecord, en_word};
-use crate::learn::records::{FORMAT, Reader, encode};
-use crate::learn::state::LearnState;
+use crate::learn::records::{FORMAT, Reader, SnapshotWriter, encode};
+use crate::learn::state::{Gone, LearnState};
 use crate::store::{EMPTIED, RecordFormat};
-use std::collections::HashSet;
+use crate::text::Text;
+use std::collections::{HashMap, HashSet};
 
 /// A restore's day offsets, a record type this build keeps unread (`BackupMerge.ORIGIN`).
 pub const ORIGIN: i8 = 73;
@@ -134,6 +135,89 @@ pub fn drop_last(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> bool 
     true
 }
 
+/// [log] without the last run of [records] after its snapshot, whatever was written since: replayed, what they changed
+/// is as if they never were. False, nothing written, where they are not there (folded into the snapshot, or cleared).
+pub fn without_run(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> bool {
+    let spans = spans(log);
+    let mut reader = Reader::new();
+    let read: Vec<Option<LearnRecord>> = spans.iter().map(|&s| decode(log, s, &mut reader)).collect();
+    let tail = read.iter().position(|r| matches!(r, Some(LearnRecord::Cut))).map_or(0, |i| i + 1);
+    let there = |w: &[Option<LearnRecord>]| w.iter().map(Option::as_ref).eq(records.iter().map(Some));
+    let Some(from) = (!records.is_empty()).then(|| read[tail..].windows(records.len()).rposition(there)).flatten()
+    else {
+        return false;
+    };
+    let gone = tail + from..tail + from + records.len();
+    to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
+    for (_, &(start, end)) in spans.iter().enumerate().filter(|(i, _)| !gone.contains(i)) {
+        to.extend_from_slice(&log[start..end]);
+    }
+    true
+}
+
+/// [log] with the records the disk refused, each with how many were written after it, in their places: after the
+/// snapshot where a fold has taken those in since.
+pub fn with_refused(log: &[u8], refused: &[(usize, Vec<u8>)]) -> Vec<u8> {
+    let spans = spans(log);
+    let mut reader = Reader::new();
+    let cut = spans.iter().position(|&s| matches!(decode(log, s, &mut reader), Some(LearnRecord::Cut)));
+    let tail = cut.map_or(0, |i| i + 1);
+    let mut out = log[..RecordFormat::HEADER_SIZE].to_vec();
+    let mut left = refused.iter().peekable();
+    for i in 0..=spans.len() {
+        while let Some((_, r)) = left.next_if(|(after, _)| spans.len().saturating_sub(*after).max(tail) <= i) {
+            out.extend_from_slice(r);
+        }
+        if let Some(&(start, end)) = spans.get(i) {
+            out.extend_from_slice(&log[start..end]);
+        }
+    }
+    out
+}
+
+/// [log] with those of [words] its snapshot has deleted there again as [rows] have them ([LearnState::remember]), what
+/// was written since as it is. False, nothing written, where it has none of them deleted.
+pub fn with_rows(log: &[u8], words: &HashSet<Text>, rows: &[LearnRecord], to: &mut Vec<u8>) -> bool {
+    let spans = spans(log);
+    let (mut reader, mut state) = (Reader::new(), LearnState::new());
+    let tail = spans.iter().find_map(|&span| {
+        let r = decode(log, span, &mut reader)?;
+        state.replay(&r);
+        matches!(r, LearnRecord::Cut).then_some(span.1)
+    });
+    let Some(tail) = tail else { return false };
+    let deleted: HashSet<Text> = words.iter().filter(|t| state.buried.contains(*t)).cloned().collect();
+    if deleted.is_empty() {
+        return false;
+    }
+    state.remember(&Gone::new(deleted), rows);
+    to.extend_from_slice(&log[..RecordFormat::HEADER_SIZE]);
+    write_snapshot(&state, state.cut, &mut |b| to.extend(b), reader.kinds(), &|_| true);
+    to.extend_from_slice(&log[tail..spans.last().map_or(tail, |s| s.1)]);
+    true
+}
+
+/// [records] as a log of their own, and back; None for one that does not read to its end.
+pub fn packed(records: &[LearnRecord]) -> Vec<u8> {
+    let mut out = FORMAT.header();
+    let (mut write, kinds) = (|b: Vec<u8>| out.extend(b), HashMap::new());
+    let mut writer = SnapshotWriter::new(&mut write, &kinds);
+    records.iter().for_each(|r| writer.write(r));
+    out
+}
+
+pub fn unpacked(bytes: &[u8]) -> Option<Vec<LearnRecord>> {
+    if !bytes.starts_with(&FORMAT.header()) {
+        return None;
+    }
+    let spans = spans(bytes);
+    if spans.last().map_or(RecordFormat::HEADER_SIZE, |s| s.1) != bytes.len() {
+        return None;
+    }
+    let mut reader = Reader::new();
+    Some(spans.into_iter().filter_map(|s| decode(bytes, s, &mut reader)).collect())
+}
+
 /// 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins, predictions
 /// off, a table's saved words, imports, English flags) and HEAD, so typing days and seqs go on;
 /// learned counts go, as does whatever this build does not know. Restore offsets ([ORIGIN]) stay till [all]
@@ -217,12 +301,24 @@ fn decode(log: &[u8], (start, end): (usize, usize), reader: &mut Reader) -> Opti
 
 #[cfg(test)]
 mod tests {
-    use super::{clear_since, without_import};
+    use super::{clear_since, with_refused, without_import};
     use crate::learn::log::replay;
     use crate::learn::record::{Code, words};
     use crate::learn::records::{FORMAT, encode};
     use crate::learn::{Commit, LearnRecord, Row};
     use crate::text::{Text, lossy, u16s};
+
+    #[test]
+    fn a_refused_record_goes_where_it_was_learned_and_never_into_the_snapshot() {
+        let day =
+            |minute| encode(&LearnRecord::Forget { minute, day: 0, text: u16s("词"), older: false, buries: false });
+        let log = [FORMAT.header(), day(1), encode(&LearnRecord::Cut), day(2), day(3)].concat();
+        let with = |refused: &[(usize, Vec<u8>)]| with_refused(&log, refused);
+        assert_eq!(with(&[]), log);
+        let all = with(&[(9, day(4)), (1, day(5)), (1, day(6)), (0, day(7))]);
+        let there = [day(1), encode(&LearnRecord::Cut), day(4), day(2), day(5), day(6), day(3), day(7)].concat();
+        assert_eq!(all, [FORMAT.header(), there].concat());
+    }
 
     // contract: no build writes the words it takes in so any more, older ones' records have them
     // @Uat("PR-72")

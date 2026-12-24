@@ -250,16 +250,6 @@ pub fn bar_most(stored: String) -> u32 {
     calm(|| 0, || bar_layout::most_of(&stored) as u32)
 }
 
-/// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
-/// left; [half]: half its height) and its inset (top, right, bottom, left).
-#[derive(uniffi::Record, Clone, Debug, PartialEq)]
-pub struct FirstBlock {
-    pub fill: u32,
-    pub radius: Vec<f64>,
-    pub half: bool,
-    pub inset: Vec<f64>,
-}
-
 /// The bar's icons, % of the app's size: all's, and those of the buttons set apart, by icon name.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct BarIconSizes {
@@ -298,27 +288,6 @@ pub fn bar_icon_side(side: f64, percent: f64, cell: f64, row: f64) -> i32 {
         || {
             let fits = youmo_scene::engine::bar_look::icon_side(side, percent, cell as i32, row as i32, 1.0);
             fits.max((side * percent.min(100.0) / 100.0) as i32)
-        },
-    )
-}
-
-/// The theme's first candidate as filled, or with 首选词加底色 ([block]) one tinted where it leaves it unfilled; none
-/// unfilled.
-#[uniffi::export]
-pub fn first_block(theme: Arc<SceneTheme>, turned: bool, block: bool) -> Option<FirstBlock> {
-    calm(
-        || None,
-        || {
-            let b = wire::theme_bar_blocked(&theme.0, &scenes(turned), block)?;
-            let first = b.first;
-            let radius = first.radius.unwrap_or(b.radius);
-            let inset = first.inset.unwrap_or(b.inset);
-            Some(FirstBlock {
-                fill: first.fill?.0 as u32,
-                radius: radius.corners.to_vec(),
-                half: radius.half,
-                inset: vec![inset.top, inset.right, inset.bottom, inset.left],
-            })
         },
     )
 }
@@ -563,13 +532,5 @@ mod tests {
         );
         let k = key_style("Off".into(), "Loose".into(), "FollowTheme".into(), "Square".into()).unwrap();
         assert!(k.contains(r#""flat":true"#) && k.contains(r#""radiusDp":0"#), "{k}");
-    }
-
-    #[test]
-    fn a_block_only_when_asked_in_pixel() {
-        assert_eq!(first_block(pixel(), false, false), None);
-        let b = first_block(pixel(), false, true).expect("tinted");
-        assert_eq!((b.radius.len(), b.inset.len()), (4, 4));
-        assert!(b.fill >> 24 > 0);
     }
 }

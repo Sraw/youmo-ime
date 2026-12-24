@@ -109,13 +109,15 @@ final class WordPagesTests: XCTestCase {
         wait(for: [refused], timeout: 10)
     }
 
-    private func word(_ text: String, _ pinyin: String, _ order: Int64) -> UserWord {
-        UserWord(text: text, pinyin: pinyin, count: 1, order: order, table: "")
+    private func word(_ text: String, _ pinyin: String, _ order: Int64, idle: Int32 = 0) -> UserWord {
+        UserWord(text: text, pinyin: pinyin, count: 1, lastUsed: 20_749, idle: idle, order: order, table: "")
     }
 
     func testSearchByTextAndPinyinThoseStartingFirst() {
-        let index = WordIndex([word("安好", "an hao", 1), word("你好", "ni hao", 3), word("好人", "hao ren", 2), word("Don't", "", 4)])
-        func found(_ q: String, _ recent: Bool = false) -> [String] { index.found(q, recentFirst: recent).map(\.text) }
+        let rows = WordRows(kind: .learned, words: [word("安好", "an hao", 1), word("你好", "ni hao", 3), word("好人", "hao ren", 2), word("Don't", "", 4)])
+        func found(_ q: String, _ recent: Bool = false) -> [String] {
+            rows.picked(places: rows.listed(query: q, recentFirst: recent, unusedOnly: false).places).map(\.text)
+        }
         XCTAssertEqual(found(""), ["安好", "你好", "好人", "Don't"])
         XCTAssertEqual(found("", true), ["Don't", "你好", "好人", "安好"])
         XCTAssertEqual(found("Hao"), ["好人", "安好", "你好"])
@@ -123,6 +125,21 @@ final class WordPagesTests: XCTestCase {
         XCTAssertEqual(found("n'i h"), ["你好"])
         XCTAssertEqual(found("dont"), ["Don't"])
         XCTAssertEqual(found("坏"), [])
+    }
+
+    // @Uat("WD-124")
+    func testARowSaysItsUsesAndDayAndLongUnusedOnesAreFiltered() {
+        let rows = WordRows(kind: .learned, words: [word("你好", "ni hao", 1), word("好人", "hao ren", 2, idle: 60)])
+        XCTAssertEqual(rows.detail(place: 0, held: []), "ni hao · 打过 1 次 · 最近用于 2026年10月23日")
+        let unused = rows.listed(query: "", recentFirst: false, unusedOnly: true)
+        XCTAssertEqual(unused.places, [1])
+        XCTAssertEqual(rows.listed(query: "", recentFirst: false, unusedOnly: false).said, "共 2 个")
+    }
+
+    func testTheSelectionFollowsItsWordsIntoTheListReadAgain() {
+        let before = WordRows(kind: .added, words: [word("你好", "ni hao", 1), word("好人", "hao ren", 2)])
+        let now = WordRows(kind: .added, words: [word("安好", "an hao", 3), word("好人", "hao ren", 2)])
+        XCTAssertEqual(now.followed(before: before, places: [0, 1]), [1])
     }
 
     func testPagesLeftOnceNoneIsShown() {

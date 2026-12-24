@@ -56,6 +56,10 @@
         <item>平翘舌</item>
         <item>方言</item>
     </string-array>
+    <string-array name="kw_fuzzy_even">
+        <item>模糊音排序</item>
+        <item>模糊音靠前</item>
+    </string-array>
     <string-array name="kw_haptic">
         <item>震动</item>
         <item>震感</item>

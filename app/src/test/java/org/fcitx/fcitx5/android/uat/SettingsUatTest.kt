@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
@@ -247,6 +248,38 @@ class SettingsUatTest {
         until("the page saved", state = { api.calls.toList() }, step = ::idle) { api.calls.toList().any { it.startsWith("setImOptions") } }
         options.setPage(im, ConfigTree.of(api.imOptions(im)!!))
         pages()
+    }
+
+    // under 模糊音 while a pair is on, shown and hidden as the pairs are ticked, its value kept
+    @Test
+    @Uat("ST-582")
+    fun fuzzyRankedWithTheExactIsThereWhileAPairIsOn() {
+        val es = EngineSettings
+        pages()
+        activity
+        open(SettingsRoute.SharedInput)
+        fun tick() {
+            st.pref(R.string.im_fuzzy).performClick()
+            idle()
+            val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+            val list = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<ListView>().first()
+            val at = (0 until list.adapter.count).first { list.adapter.getItem(it) == "in ↔ ing" }
+            list.performItemClick(list.adapter.getView(at, null, list), at, at.toLong())
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            saved()
+        }
+        val title = s(R.string.im_fuzzy_even)
+        assertFalse(title in titles())
+        tick()
+        assertEquals(s(R.string.im_fuzzy), titles().let { it[it.indexOf(title) - 1] })
+        val even = st.pref(R.string.im_fuzzy_even) as TwoStatePreference
+        assertFalse(even.isChecked)
+        even.performClick()
+        saved()
+        assertEquals("True", options[es.FUZZY_EVEN])
+        tick()
+        assertFalse(title in titles())
+        assertEquals("True", options[es.FUZZY_EVEN])
     }
 
     @Test

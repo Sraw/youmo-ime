@@ -441,6 +441,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   wordResults: string = '';
   wordsAnswered: string = '';
   words: string = '';
+  // the keyboard's, from its own notes (DoneNotes)
+  wordsUndo: string = '';
   wordsGen: number = 0;
   // the word library's files (WordFiles.ets)
   importAsked: string = '';

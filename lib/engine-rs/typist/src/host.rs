@@ -11,6 +11,7 @@ use youmo_engine_ffi::{
     RsModuleData, RsModuleFiles, RsModuleInputs, RsNineKeys, RsPlatformFacts, RsQuickPhraseEntry, RsQuickPhraseUsed,
     RustEngine, RustHost, Time, Utf16, open_host,
 };
+use youmo_host::formatted_text::TextFormatFlag;
 use youmo_host::host_core::HostSetup;
 use youmo_host::key::KeySyms;
 use youmo_host::module_configs::{self, CHTTRANS, PUNCTUATION};
@@ -207,6 +208,19 @@ fn text(t: &RsFormattedText) -> String {
     t.strings.iter().map(Utf16::lossy).collect()
 }
 
+fn corrected(t: &RsFormattedText) -> Vec<i32> {
+    let mut at = 0;
+    let mut out = Vec::new();
+    for (s, flags) in t.strings.iter().zip(&t.flags) {
+        let end = at + s.lossy().encode_utf16().count() as i32;
+        if flags & TextFormatFlag::CORRECTED != 0 && end > at {
+            out.extend([at, end - 1]);
+        }
+        at = end;
+    }
+    out
+}
+
 impl Reply {
     /// What an entry of the host's told, [self] what was shown until then and what went into the field so far.
     pub(crate) fn told(&mut self, out: RsHostOut, host: &RustHost, files: &mut UserFiles) -> Result<(), EngineError> {
@@ -242,6 +256,7 @@ impl Reply {
                 RsHostEvent::InputPanel { preedit, aux_up, quick_phrase, code_syllables, syllable_listed, .. } => {
                     self.code_syllables = code_syllables.iter().flat_map(|r| [r.first, r.last]).collect();
                     self.syllable_listed = syllable_listed;
+                    self.corrected = corrected(&preedit);
                     self.preedit = text(&preedit);
                     self.preedit_cursor = preedit.cursor;
                     self.aux = text(&aux_up);
@@ -296,5 +311,24 @@ impl Reply {
             add_phrase: false,
             ..self.clone()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_engine_ffi::Utf16;
+
+    // @Uat("PY-183")
+    #[test]
+    fn the_places_corrected_are_first_and_last_in_utf_16() {
+        let c = TextFormatFlag::CORRECTED;
+        let piece = |s: &str| Utf16(s.encode_utf16().collect());
+        let t = RsFormattedText {
+            strings: ["𠮷 ", "hoa", "", " ", "x"].map(piece).to_vec(),
+            flags: vec![0, c, c, 0, c],
+            cursor: -1,
+        };
+        assert_eq!(corrected(&t), [3, 5, 7, 7]);
     }
 }

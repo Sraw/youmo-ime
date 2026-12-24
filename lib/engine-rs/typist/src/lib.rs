@@ -22,6 +22,7 @@ pub mod typist;
 pub mod voice;
 pub mod voice_ask;
 pub mod word_files;
+pub mod word_rows;
 
 pub use youmo_pack::DataSource;
 

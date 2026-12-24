@@ -20,6 +20,8 @@ export interface KeyReply {
   codeSyllables: number[];
   /** Which of them is listed, -1 for none. */
   syllableListed: number;
+  /** The pieces of preedit read other than as typed: each one's first and last place. */
+  corrected: number[];
   candidates: string[];
   predicting: boolean;
   /** How many candidates there are, the first 16 at most in candidates; -1 not counted, more than these. */
@@ -842,8 +844,12 @@ export class Engine {
   pinyinOf(text: string): string | null;
   /** 添加词, or with block 屏蔽一个词; pinyin blank reads the word's own. */
   putWord(text: string, pinyin: string, block: boolean): WordPutting;
-  /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. How many were there. */
-  removeWords(kind: string, words: UserWord[]): number;
+  /** Deletes words as listed of kind: added ones untypeable, learned forgotten, blocked shown again. */
+  removeWords(kind: string, words: UserWord[]): WordsRemoved;
+  /** The words undo (WordsRemoved's) removed, back as they were: 'done', 'gone' (an hour on, or cleared) or 'failed'. */
+  undoRemoval(undo: string): string;
+  /** 编辑: word, listed of kind, made the added word text pinyin; the old one as it was unless 'put'. */
+  editWord(kind: string, word: UserWord, text: string, pinyin: string): WordPutting;
   /** What the user set on words, of list ('pins', 'no_predict', 'demoted', 'table_blocks'), as Android lists it. */
   listItems(list: string): LearnedItem[];
   /** Takes items as listed off list. How many were there. */
@@ -899,6 +905,8 @@ export class Engine {
   takeUnkept(): boolean;
   /** The keyboard was put away: what was learned is given a moment to be written. */
   hidden(): void;
+  /** Whether what is learned now is written to the disk. */
+  learningSaved(): boolean;
   /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
   refused(): number;
   /** Unicode input opened: characters by code or name. */
@@ -1026,6 +1034,40 @@ export interface WordPutting {
   outcome: string;
   pinyin?: string;
 }
+
+/** How many words Engine.removeWords found; no undo where the disk refused it, nothing deleted. */
+export interface WordsRemoved {
+  count: number;
+  undo?: string;
+}
+
+export interface WordListing {
+  places: number[];
+  said: string;
+}
+
+/** A word page's words of one kind, each told apart by its place. */
+export class WordRows {
+  /** When the keyboard listed them, 0 for never. */
+  at(): number;
+  listed(query: string, recentFirst: boolean, unusedOnly: boolean): WordListing;
+  row(place: number): UserWord | null;
+  /** Its lines; held: RareChars.heldIn of its text. */
+  detail(place: number, held: string[]): string;
+  editable(place: number): boolean;
+  picked(places: number[]): UserWord[];
+  /** Where the words at places of before are here. */
+  followed(before: WordRows, places: number[]): number[];
+  /** Finds the words the tables among ims cannot type, for detail, off the calling thread; the pack as Opener.within
+   *  takes it, options as Engine.setOptions. Every fd is the caller's to close once this returns. */
+  findCutShort(fd: number, offset: number, length: number, lent: LentFile[], ims: string[], options: string[][], rareChars: string): Promise<void>;
+}
+
+/** The words of kind in the lists the keyboard wrote, the app's ops past done as if done; off the calling thread. */
+export function openWordRows(lists: string, ops: string, done: number, kind: string): Promise<WordRows>;
+
+/** What the word form says of the characters held; '' for none. */
+export function heldSaid(held: string[]): string;
 
 /** Whether pinyin reads text, a syllable a character. */
 export function wordReads(text: string, pinyin: string): boolean;
@@ -1179,6 +1221,8 @@ export class SceneTheme {
   /** How the bar's candidates and buttons look, and a picker's categories (side: the
    *  symbol panel's, else the emoji's in the bar); null where the theme does not read. block: 首选词加底色. */
   barLook(scenes?: string[], block?: boolean): SceneBarLook | null;
+  /** What else it writes for the bar and the panels; scenes as barLook's. */
+  shellLook(scenes: string[]): SceneShellLook | null;
   windowLook(scenes: string[], top: boolean): WindowLook | null;
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
@@ -1259,12 +1303,38 @@ export interface SceneBarLook {
   bottomDp?: number[];
 }
 
+/** Absent where the theme writes nothing. Corners in vp as BarWordLook's; no sideRadius: a circle. */
+export interface SceneShellLook {
+  cursor?: number;
+  toolFill?: number;
+  toolOnFill?: number;
+  toolOnIcon: number;
+  toolRadius?: number[];
+  toolPressed?: number;
+  clipboardFill: number;
+  clipboardColor: number;
+  clipboardRadius?: number[];
+  editingFill?: number;
+  editingRadius?: number[];
+  voiceFill?: number;
+  voiceBlurDp?: number;
+  /** The wave of a talk, and the pill it is in. */
+  wave?: number;
+  waveFill?: number;
+  sideFill?: number;
+  sideIcon?: number;
+  sideRadius?: number[];
+  sidePressed?: number;
+}
+
 export interface ScenePickerLook {
   fill?: number;
   side?: number;
   text: number;
   shownSide?: number;
   shownText: number;
+  /** The theme writes some of it. */
+  written: boolean;
 }
 
 /** Px from the bar's left, the text's from the cell's. cut: shown up to there with "…", -1 whole. scale: below 1 where the
@@ -1635,6 +1705,8 @@ export class RareChars {
   held(i: number): boolean;
   /** The characters of text held, each once. */
   heldIn(text: string): string[];
+  /** 放行 on a word page: chars let through. */
+  allow(chars: string[]): void;
   /** Not a step undo takes back. */
   setOn(on: boolean): void;
   set(cells: number[], held: boolean): void;
@@ -3882,3 +3954,127 @@ export function schemeFileName(userDir: string, id: string): string;
 
 /** A layout's {sp-hint:q} by its name (`sp-hint:q`), for the scheme typed with: the boards' texts take them. */
 export function schemeKeyHints(scheme: string): Record<string, string>;
+
+/** A result of settings search: said goes under title; opening it opens page and points at row (empty: the page
+ *  itself), or while that is hidden at the first of via that is shown, then says hint if any. pet_actions and
+ *  keys/board/scroll are tabs of 按键字符和快捷键, to be selected. im: the input method it is of. */
+export interface FoundSetting {
+  id: string;
+  title: string;
+  said: string;
+  page: string;
+  row: string;
+  via: string[];
+  im: string;
+  hint: string;
+}
+
+/** Made as the search page opens. autoLevel: autoModelLevel's. tableLayouts: the user has a layout of letters, so code
+ *  tables' keyboard is a choice. */
+export class SettingsFinder {
+  constructor(english: boolean, autoLevel: string, tableLayouts: boolean);
+  /** The best first; none for a blank query. added: the user's input methods, null while not known. */
+  find(query: string, added: string[] | null): FoundSetting[];
+}
+
+/** introSeen: the newest version whose intro was shown, '' for none, not there while not judged (guideClassify). */
+export interface GuideKept {
+  introSeen?: string;
+  introNever: boolean;
+  guidePending: boolean;
+  guideStep: string;
+}
+
+/** version: said over it where several versions' are shown. */
+export interface IntroShown {
+  id: string;
+  version?: string;
+}
+
+/** What opening shows, kind: full (the guide, from the page startAt), intro (pages, then the system's two steps where
+ *  system), system (those two alone) or none. seen, where there is one, is kept as introSeen: after the intro was shown,
+ *  else at once. bySkip: nothing because the user skipped it in this process. */
+export interface GuideShows {
+  kind: string;
+  startAt: string;
+  pages: IntroShown[];
+  system: boolean;
+  seen?: string;
+  bySkip: boolean;
+}
+
+/** picture: its file's name; alt: what a screen reader says of it. */
+export interface GuideSaid {
+  id: string;
+  picture: string;
+  title: string;
+  body: string;
+  alt: string;
+}
+
+/** ims in the order ticked, or all the user has enabled for what there is now; pinyin's keyboard and 双拼's scheme as
+ *  their settings store them. */
+export interface GuidePicks {
+  ims: string[];
+  keyboard: string;
+  scheme: string;
+}
+
+/** What to write; not there for each left as it is. */
+export interface GuideChange {
+  enabled?: string[];
+  keyboard?: string;
+  scheme?: string;
+}
+
+export interface GuidePackSays {
+  warns: boolean;
+  restates: boolean;
+}
+
+/** The state to keep where the key introSeen is kept under is not there; an empty text is a state, seen none. used: the
+ *  keyboard's word lists have answered (at over 0), or the keyboard is enabled. importedPack: a pack the user imported is
+ *  there; never the app's own, which a new install has. */
+export function guideClassify(used: boolean, importedPack: boolean): GuideKept;
+
+/** by: what opened the app: launcher, packGate or keyboardRoute. available: guideFeatures'. */
+export function guideDecide(kept: GuideKept, enabled: boolean, selected: boolean, skipped: boolean, by: string,
+  available: string[]): GuideShows;
+
+/** Whether an intro may be due, asked before the input methods are read for guideDecide. */
+export function guideMayShowIntro(kept: GuideKept, by: string): boolean;
+
+/** The full guide's feature pages for this user, each or what stands in for it. */
+export function guidePages(available: string[], english: boolean): GuideSaid[];
+
+/** The pages of ids (IntroShown's), in order. */
+export function guideSaid(ids: string[], english: boolean): GuideSaid[];
+
+/** Where page lands among the pages shown now (welcome, f:chaizi), the ticks having changed them. */
+export function guideLandOn(page: string, shown: string[]): number;
+
+/** The versions with an intro, old to new. */
+export function introVersions(): string[];
+
+/** A version's intro opened from 关于: all of it, whoever asks. */
+export function versionIntro(version: string, english: boolean): GuideSaid[];
+
+/** 选中文输入法's rows, and pinyin's keyboards offered there. */
+export function guideMethods(): string[];
+export function guideKeyboards(): string[];
+
+/** The ticks as the page opens. */
+export function guidePicks(now: GuidePicks): GuidePicks;
+
+/** im ticked last, or taken off; its number is its place in the ticks. */
+export function guideToggled(picks: GuidePicks, im: string): GuidePicks;
+
+/** What the ticks write over now; null for nothing. */
+export function guideChange(picks: GuidePicks, now: GuidePicks): GuideChange | null;
+
+/** The features a user of picks has, now where none is ticked. layout: pinyin's now, as boardShown names it. */
+export function guideFeatures(picks: GuidePicks, now: GuidePicks, layout: string): string[];
+
+/** ready: the text pack in use, null where none types; imported over replaced: the last import's. warns: say that the
+ *  keyboard does not type without one; restates: the result only repeats the line above it. */
+export function guidePackSays(ready: number | null, imported: number | null, replaced: number | null): GuidePackSays;
