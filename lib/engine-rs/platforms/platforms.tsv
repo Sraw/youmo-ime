@@ -251,6 +251,8 @@ ios	命令	select_all	做不到 键盘扩展不能选文字
 ios	命令	select_to_start	做不到 键盘扩展不能选文字
 ios	命令	select_to_end	做不到 键盘扩展不能选文字
 ios	命令	swipe_select	做不到 键盘扩展不能选文字
+ios	命令	cursor_up	做不到 键盘扩展只能把光标移几个字，不能换行
+ios	命令	cursor_down	做不到 键盘扩展只能把光标移几个字，不能换行
 ios	命令	undo	做不到 键盘扩展不能叫应用撤销
 ios	命令	redo	做不到 键盘扩展不能叫应用撤销
 ios	命令	voice	做不到 键盘扩展用不了麦克风，没有语音输入

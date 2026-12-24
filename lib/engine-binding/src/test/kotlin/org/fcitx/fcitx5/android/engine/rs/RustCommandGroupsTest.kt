@@ -21,7 +21,7 @@ class RustCommandGroupsTest {
         for ((group, commands) in groups) {
             assertEquals(group.name, KeyCommand.entries.filter { it.group == group }, commands)
         }
-        assertEquals(listOf(KeyCommand.SelectAll, KeyCommand.FieldStart), groups[1].second.take(2))
+        assertEquals(listOf(KeyCommand.SelectAll, KeyCommand.CursorLeft), groups[1].second.take(2))
     }
 
     @Test

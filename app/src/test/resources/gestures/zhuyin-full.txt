@@ -470,7 +470,7 @@ comma left: [] field hello w|7,7
 comma right: [] field hello w|7,7
 comma nudged: [sendKey(key=,, states=536870912, code=51, up=false)] field hello w|7,7
 comma long press: [~, (, ", ', ), ;, !, ., ?, :]
-comma long press: [sendKey(key=., states=536870912, code=52, up=false)] field hello w|7,7
+comma long press: [sendKey(key=., states=1610612736, code=52, up=false)] field hello w|7,7
 space said: Space, Pinyin
 space pressed: []
 space tap: [sendKey(sym=32, states=536870912, code=0, up=false)] field hello w|7,7
@@ -492,7 +492,7 @@ period left: [] field hello whello world, again|25,25
 period right: [] field hello whello world, again|25,25
 period nudged: [sendKey(key=., states=536870912, code=52, up=false)] field hello whello world, again|25,25
 period long press: [&, $, _, %, ^, ;, !, ,, ?, :]
-period long press: [sendKey(key=,, states=536870912, code=51, up=false)] field hello whello world, again|25,25
+period long press: [sendKey(key=,, states=1610612736, code=51, up=false)] field hello whello world, again|25,25
 enter said: Done
 enter pressed: []
 enter tap: [sendKey(sym=65293, states=536870912, code=0, up=false)] field hello whello world, again|25,25
@@ -503,5 +503,5 @@ enter left: [] field hello whello world, again|25,25
 enter right: [] field hello whello world, again|25,25
 enter nudged: [sendKey(sym=65293, states=536870912, code=0, up=false)] field hello whello world, again|25,25
 enter long press: []
-enter long press: [sendKey(sym=65293, states=536870912, code=0, up=false)] field hello whello world, again|25,25
+enter long press: [sendKey(sym=65293, states=1610612736, code=0, up=false)] field hello whello world, again|25,25
 backspace held: [sendKey(sym=65288, states=536870912, code=0, up=false)]

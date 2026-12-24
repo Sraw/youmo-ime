@@ -33,9 +33,6 @@ data class TableKeyboard(
 
     fun rootsOf(letter: Char): List<String>? = if (labels == KeyLabels.ROOTS) roots?.all?.get(letter) else null
 
-    /** Which of [slots] to show beside the letters: one of [keys] the face has nowhere else ([onFace]), or none. */
-    fun extraKey(slots: List<Char>, onFace: Set<Char>): Char? = slots.firstOrNull { it in keys && it !in onFace }
-
     private companion object {
         const val ROOTS_A_LINE = 3
     }

@@ -82,6 +82,7 @@ pub fn swipe_action(way: Way, slot: &SwipeSlot) -> String {
         SwipeSlot::Command { command, .. } => {
             NAMES.iter().find(|(c, _)| c == command).map_or_else(|| command.key().into(), |(_, name)| (*name).into())
         }
+        SwipeSlot::Press(c) => format!("按键 {c}"),
         SwipeSlot::First | SwipeSlot::Empty => String::new(),
     };
     format!("{way}：{what}")
@@ -100,6 +101,7 @@ mod tests {
         assert_eq!(swipe_action(Way::Up, &text), "上滑：几点");
         let plain = SwipeSlot::Text { text: "你好".into(), variables: false, label: None };
         assert_eq!(swipe_action(Way::Left, &plain), "左滑：你好");
+        assert_eq!(swipe_action(Way::Up, &SwipeSlot::Press('z')), "上滑：按键 z");
     }
 
     #[test]

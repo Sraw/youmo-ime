@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.shortcut
 
 import org.fcitx.fcitx5.android.engine.phrase.TextVariables
+import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
 import java.text.BreakIterator
 
 /** What one way of a key's swipe reaches: every key has an up and a down slot, a character key a left and a right one too. */
@@ -33,6 +34,9 @@ sealed interface SwipeSlot {
         }
     }
 
+    /** 按键: the key of [c] tapped. */
+    data class Press(val c: Char) : SwipeSlot
+
     /** A character key's swipe this way is its tap; a function key's does nothing. */
     data object Empty : SwipeSlot
 
@@ -43,6 +47,7 @@ sealed interface SwipeSlot {
         get() = when (this) {
             is Text -> KeyShortcut.Text(text, variables)
             is Command -> KeyShortcut.Command(command)
+            is Press -> KeyShortcut.Press(c)
             First, Empty -> KeyShortcut.None
         }
 
@@ -53,6 +58,7 @@ sealed interface SwipeSlot {
         fun of(shortcut: KeyShortcut): SwipeSlot = when (shortcut) {
             is KeyShortcut.Text -> Text(shortcut.text, shortcut.variables)
             is KeyShortcut.Command -> Command(shortcut.command)
+            is KeyShortcut.Press -> Press(shortcut.c)
             KeyShortcut.None -> Empty
         }
     }
@@ -273,6 +279,7 @@ class SwipeSlots private constructor(
             SwipeSlot.Empty -> NONE
             is SwipeSlot.Text -> (if (slot.variables) VARIABLES_TEXT else TEXT) + KeyShortcuts.escape(slot.text)
             is SwipeSlot.Command -> slot.command.key
+            is SwipeSlot.Press -> KeyShortcut.Press(slot.c).key
         }
 
         /** What a later version may store where this one knows no such command. */
@@ -283,7 +290,7 @@ class SwipeSlots private constructor(
             value == NONE -> SwipeSlot.Empty
             value.startsWith(TEXT) -> text(value.removePrefix(TEXT), variables = false)
             value.startsWith(VARIABLES_TEXT) -> text(value.removePrefix(VARIABLES_TEXT), variables = true)
-            else -> KeyCommand.ofKey(value)?.let { SwipeSlot.Command(it) }
+            else -> KeyCommand.ofKey(value)?.let { SwipeSlot.Command(it) } ?: KeyShortcut.Press.of(value)?.let { SwipeSlot.Press(it.c) }
         }
 
         private fun text(stored: String, variables: Boolean): SwipeSlot? =
@@ -302,6 +309,15 @@ class SwipeSlots private constructor(
 
         /** Another version's, which [parse] reads as [Default] and which is not this version's to write over. */
         fun isLater(text: String): Boolean = text.lineSequence().first().substringBefore('\t').removeSuffix("\r").let { it.startsWith(VERSION) && it != HEADER }
+
+        // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
+        private fun isSetting(name: String, slot: SwipeSlot, orientation: SwipeOrientation): Boolean {
+            val key = name.substringBeforeLast('.')
+            val way = SwipeWay.ofName(name)!!
+            // 空 on a key of a layout's own name is kept as the user's, though it is the default there
+            val own = slot == SwipeSlot.Empty && way.vertical && KeyShortcuts.formOf(key) !in LayoutCheck.NAME_PREFIXES
+            return (own || slot != SwipeSlotPreset.of(key, way, orientation)) && (way.vertical || !isFunction(key))
+        }
 
         /**
          * Never throws: a missing or unknown header is [SwipeOrientation.FirstUp]; another version's (`@2`) is [Default]
@@ -331,12 +347,7 @@ class SwipeSlots private constructor(
             }
             // before the preset is dropped: a preset's command drawn as text is a setting
             applyLooksAndLabels(table, asText, labels)
-            // a line at its preset (a backup edited by hand) is no setting, nor a function key's left or right: it has none
-            val clean = table.filter { (name, slot) ->
-                val key = name.substringBeforeLast('.')
-                val way = SwipeWay.ofName(name)!!
-                slot != SwipeSlotPreset.of(key, way, orientation) && (way.vertical || !isFunction(key))
-            }
+            val clean = table.filter { (name, slot) -> isSetting(name, slot, orientation) }
             // a way both known and not is this version's
             val kept = later.filterKeys { it !in table }.mapValues { (name, value) -> Later(value, name in asText, labels[name]) }
             return SwipeSlots(orientation, clean, copied, kept)

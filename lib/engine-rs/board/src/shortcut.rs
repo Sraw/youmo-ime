@@ -8,6 +8,7 @@ use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::keys::slot_defaults::{self, Slot};
 use youmo_scene::keys::{FUNCTION, KeyId};
 use youmo_scene::kt::{OBuild, OMap, oget};
+use youmo_scene::layout::check::NAME_PREFIXES;
 
 /// A signature or an address, not a document.
 pub const MAX_TEXT: usize = 200;
@@ -24,8 +25,53 @@ pub enum KeyShortcut {
         text: String,
         variables: bool,
     },
+    /// 按键: as the key of this character ([presses]) tapped, so it goes on with what is typed.
+    Press(char),
     /// A character key's swipe taken as a tap, a function key's as before.
     None,
+}
+
+const PRESS: &str = "press_";
+
+/// The characters 按键 may be set to: the letters, and the marks codes are typed with (微软's and 二笔's `;`, 分词, 通配, 二笔's
+/// `/`).
+pub fn presses(c: char) -> bool {
+    press_keys().any(|k| k == c)
+}
+
+/// Those [presses] takes, in the order offered.
+pub fn press_keys() -> impl Iterator<Item = char> {
+    ('a'..='z').chain(";'*/".chars())
+}
+
+/// Whether 按键 taps a key on the keyboard of `form`, the letters one: elsewhere no key is one letter's, and the character
+/// is typed as a swipe's text is.
+pub fn taps(form: &str) -> bool {
+    form == "full" || form == "luan17"
+}
+
+/// Whether the settings page offers 按键 on the key named `key`: a letters' keyboard's, or a function key, on them all.
+/// `letters`: the user's layout whose tab it is on is one, so the names of its own are too.
+pub fn offers_press(key: &str, letters: bool) -> bool {
+    let own = |form| letters && !NAME_PREFIXES.contains(&form);
+    key.split_once('/').is_some_and(|(form, _)| taps(form) || form == "fn" || own(form))
+}
+
+/// 按键 as stored and as a layout's `shortcut:` names it: `press_z`, a mark by its code point (`press_u003b`). 0.8.0 and
+/// before read it as a command they do not know.
+pub fn press_key(c: char) -> String {
+    if c.is_ascii_lowercase() { format!("{PRESS}{c}") } else { format!("{PRESS}u{:04x}", u32::from(c)) }
+}
+
+pub fn press_of(key: &str) -> Option<char> {
+    let name = key.strip_prefix(PRESS)?;
+    let mut chars = name.chars();
+    let c = match (chars.next(), chars.next()) {
+        (Some(c), None) => c,
+        _ => name.strip_prefix('u').and_then(|hex| u32::from_str_radix(hex, 16).ok()).and_then(char::from_u32)?,
+    };
+    // one way to write each, or a slot would be stored as another than it was read
+    (presses(c) && press_key(c) == key).then_some(c)
 }
 
 /// What a text slot types: at most [MAX_TEXT] units where it has `variables`.
@@ -97,6 +143,13 @@ pub enum KeyCommand {
     Redo,
     Clear,
     Restore,
+    /// 重复上屏: what last went into a field, again ([crate::last_commit]).
+    RepeatCommit,
+    /// One character or line, as the toolbar's 左移 and 右移: a terminal gets the arrow key.
+    CursorLeft,
+    CursorRight,
+    CursorUp,
+    CursorDown,
     FieldStart,
     FieldEnd,
     /// To the field's edge as `FieldStart` and `FieldEnd` go, selecting.
@@ -151,7 +204,7 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 44] = [
+    pub const ALL: [(KeyCommand, &str, Group); 49] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -160,6 +213,11 @@ impl KeyCommand {
         (KeyCommand::Redo, "redo", Group::Edit),
         (KeyCommand::Clear, "clear", Group::Edit),
         (KeyCommand::Restore, "restore", Group::Edit),
+        (KeyCommand::RepeatCommit, "repeat_commit", Group::Edit),
+        (KeyCommand::CursorLeft, "cursor_left", Group::Cursor),
+        (KeyCommand::CursorRight, "cursor_right", Group::Cursor),
+        (KeyCommand::CursorUp, "cursor_up", Group::Cursor),
+        (KeyCommand::CursorDown, "cursor_down", Group::Cursor),
         (KeyCommand::FieldStart, "field_start", Group::Cursor),
         (KeyCommand::FieldEnd, "field_end", Group::Cursor),
         (KeyCommand::SelectToStart, "select_to_start", Group::Cursor),
@@ -238,6 +296,11 @@ impl KeyCommand {
                 | Self::Redo
                 | Self::Clear
                 | Self::Restore
+                | Self::RepeatCommit
+                | Self::CursorLeft
+                | Self::CursorRight
+                | Self::CursorUp
+                | Self::CursorDown
                 | Self::FieldStart
                 | Self::FieldEnd
                 | Self::SelectToStart
@@ -310,6 +373,7 @@ impl KeyShortcuts {
         let line = |(name, shortcut): &(String, KeyShortcut)| match shortcut {
             KeyShortcut::Command(command) => format!("{name}\t{}", command.key()),
             KeyShortcut::Text { text, .. } => format!("{name}\t{TEXT}{}", escape(text)),
+            KeyShortcut::Press(c) => format!("{name}\t{}", press_key(*c)),
             KeyShortcut::None => format!("{name}\t{NONE}"),
         };
         self.table.iter().map(line).collect::<Vec<_>>().join("\n")
@@ -403,8 +467,19 @@ mod tests {
     #[test]
     fn the_commands_are_listed_under_six_groups_each_in_the_tables_order() {
         let all = grouped(KeyCommand::ALL.map(|c| c.0));
-        let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "edit_menu"];
-        let cursor = vec!["select_all", "field_start", "field_end", "select_to_start", "select_to_end", "swipe_select"];
+        let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "repeat_commit", "edit_menu"];
+        let cursor = vec![
+            "select_all",
+            "cursor_left",
+            "cursor_right",
+            "cursor_up",
+            "cursor_down",
+            "field_start",
+            "field_end",
+            "select_to_start",
+            "select_to_end",
+            "swipe_select",
+        ];
         let panel = vec!["panel", "clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
         let keyboard = vec![
             "floating",

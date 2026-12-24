@@ -30,6 +30,8 @@ pub struct Page {
     pub rows: Vec<Vec<Key>>,
     pub left_aligned: bool,
     pub title: Option<String>,
+    /// A letters layout of the user's: its keys have 按键 as the app's do.
+    pub letters: bool,
 }
 
 const LAYOUT: &str = "layout:";
@@ -39,7 +41,7 @@ const STROKE: &str = "stroke";
 
 impl Page {
     fn new(form: &str, rows: Vec<Vec<Key>>) -> Self {
-        Self { form: form.into(), rows, left_aligned: false, title: None }
+        Self { form: form.into(), rows, left_aligned: false, title: None, letters: false }
     }
 
     pub fn names(&self) -> impl Iterator<Item = &str> {
@@ -158,7 +160,8 @@ pub fn of(id: &str, name: &str, layout: &Layout, fragments: &OMap<String, Fragme
             rows.push(keys);
         }
     }
-    Page { title: Some(name.into()), ..Page::new(&format!("{LAYOUT}{id}"), rows) }
+    let letters = layout.family == "letters";
+    Page { title: Some(name.into()), letters, ..Page::new(&format!("{LAYOUT}{id}"), rows) }
 }
 
 fn shown(name: &str, a: &KeyAttrs, group: bool, chinese: bool) -> String {

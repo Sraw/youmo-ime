@@ -190,7 +190,11 @@ private struct LayoutUses: View {
     var body: some View {
         Pages {
             List(asking.ask.slots, id: \.id) { s in
-                Toggle(s.name, isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } }))
+                Toggle(isOn: Binding(get: { on.contains(s.id) }, set: { if $0 { on.insert(s.id) } else { on.remove(s.id) } })) {
+                    Text(s.name)
+                    if !s.refused.isEmpty { Text(s.refused).font(.footnote).foregroundStyle(.secondary) }
+                }
+                    .disabled(!s.refused.isEmpty)
                     .accessibilityIdentifier("layout-slot-\(s.id)")
             }
             .navigationTitle(asking.ask.title)

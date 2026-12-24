@@ -233,7 +233,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null, private var c
     }
 
     private fun paste(entry: ClipboardEntry) {
-        if (!service.pasteText(entry.text)) return
+        if (!service.pasteText(entry.text, entry.sensitive)) return
         // moved first when the panel closes: moved now, another entry would be under the finger
         if (clipboardMoveUsedFirst) pasted += entry.id
         if (returnsAfterPaste(clipboardReturnAfterPaste)) windowManager.attachWindow(KeyboardWindow)

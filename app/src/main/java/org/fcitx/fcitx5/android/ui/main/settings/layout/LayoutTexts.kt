@@ -58,6 +58,7 @@ object LayoutTexts {
         "gap-look" to R.string.layout_finding_gap_look,
         "backspace-top" to R.string.layout_finding_backspace_top,
         "expanded-bottom" to R.string.layout_finding_expanded_bottom,
+        "table-extras" to R.string.layout_finding_table_extras,
         "pad-lacks" to R.string.layout_finding_full_lacks,
         "pad-letters" to R.string.layout_finding_pad_letters,
         "bottom-left" to R.string.layout_finding_bottom_left,

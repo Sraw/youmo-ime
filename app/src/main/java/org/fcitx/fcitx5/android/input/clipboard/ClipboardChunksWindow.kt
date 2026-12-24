@@ -84,7 +84,7 @@ class ClipboardChunksWindow(
             context.clipboardManager.setPrimaryClip(ClipboardEntry.clipOf(it, sensitive))
             service.say(R.string.text_copied)
         }) {
-            if (!service.pasteText(it)) return@ClipboardChunksUi
+            if (!service.pasteText(it, sensitive)) return@ClipboardChunksUi
             // now, not when it closes as the panel's: no list here to shift under the finger
             if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
             if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)

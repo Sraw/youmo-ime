@@ -7,12 +7,10 @@ package org.fcitx.fcitx5.android.input.layout
 import org.fcitx.fcitx5.android.input.keyboard.CustomChoice
 import org.fcitx.fcitx5.android.input.keyboard.PanelLayouts
 import org.fcitx.fcitx5.android.input.scene.SceneGroups
-import org.fcitx.fcitx5.android.scene.layout.Fragment
 import org.fcitx.fcitx5.android.scene.layout.Include
-import org.fcitx.fcitx5.android.scene.layout.Key
 import org.fcitx.fcitx5.android.scene.layout.Layout
 import org.fcitx.fcitx5.android.scene.layout.LayoutCheck
-import org.fcitx.fcitx5.android.scene.layout.Row
+import org.fcitx.fcitx5.android.scene.layout.TableExtras
 
 /** A user layout's file read to draw: untrusted, held again to [LayoutCheck.loaded]; one that fails is not drawn, its base in its place (读不出，暂用 …), the choices left. */
 object CustomLayoutChoices {
@@ -31,28 +29,10 @@ object CustomLayoutChoices {
             basedOn = runCatching { LayoutCheck.baseId(layout, sources) }.getOrNull(),
             groups = runCatching { SceneGroups.of(layout, fragments) }.getOrDefault(emptyList()),
             drawn = problems.isEmpty(),
-            tableExtras = TABLE_EXTRAS.all { tableExtra(layout, fragments, it) },
+            tableExtras = TableExtras.on(layout, fragments),
             stamp = stamp,
             pads = PanelLayouts.pads(layout),
         )
         return Read(choice, problems)
-    }
-
-    // the keys a table types beside the letters, the full keyboard's (TextKeyboard.EXTRA_SLOTS): `;` and `*`
-    private val TABLE_EXTRAS = listOf("semicolon", "star")
-
-    // one whose when= or a variant's asks table-extra=[extra]
-    private fun tableExtra(layout: Layout, fragments: Map<String, Fragment>, extra: String): Boolean {
-        val rows = layout.parts.flatMap { part ->
-            when (part) {
-                is Row -> listOf(part)
-                is Include -> fragments[part.src]?.rows.orEmpty()
-            }
-        }
-        return rows.flatMap { it.cells }.filterIsInstance<Key>().any { k ->
-            (listOfNotNull(k.condition) + k.variants.map { it.condition }).any { c ->
-                c.anyOf.any { group -> group.any { t -> t.name == "table-extra" && !t.negated && t.values?.contains(extra) != false } }
-            }
-        }
     }
 }

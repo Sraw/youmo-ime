@@ -29,6 +29,7 @@ mod field_door;
 mod fx_door;
 mod kept_door;
 mod key_lists_door;
+mod last_commit_door;
 mod layouts_door;
 mod menu_door;
 mod methods_door;

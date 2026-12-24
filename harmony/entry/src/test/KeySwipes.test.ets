@@ -20,7 +20,7 @@ function fates(label: string, upright: string | undefined, turned: string | unde
 }
 
 function slot(kind: string, text: string, command: string): SwipeSlotData {
-  return { kind: kind, text: text, variables: false, label: '', command: command, asText: false };
+  return { kind: kind, text: text, variables: false, label: '', command: command, asText: false, key: '' };
 }
 
 export default function keySwipesTest() {
@@ -73,7 +73,7 @@ export default function keySwipesTest() {
         '[["luan17","乱序17","scene/luan17.xml",false],["stroke","笔画","scene/stroke.xml",false],["mine","mine","<layout/>",true]]');
       expect(layoutTabsOf('Luan17', [PINYIN], [], text).length).assertEqual(0);
       expect(layoutTabsOf('Xiaohe', [SHUANGPIN], [], text).length).assertEqual(0);
-      expect(titleOf({ form: 'layout:mine', title: '我的', rows: [], leftAligned: false, edited: 0 }, 'layout:mine'))
+      expect(titleOf({ form: 'layout:mine', title: '我的', rows: [], leftAligned: false, edited: 0, letters: false }, 'layout:mine'))
         .assertEqual('我的');
       expect(titleOf(undefined, 't9')).assertEqual('九键');
     });

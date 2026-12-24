@@ -26,6 +26,7 @@ mod host;
 mod ink_door;
 mod jni_door;
 mod keys_door;
+mod last_commit_door;
 mod listener;
 mod mapped;
 mod notice_door;

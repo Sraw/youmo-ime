@@ -84,7 +84,6 @@ class TextKeyboard(
         fun widthDp(context: Context): Int = KeyboardArea.widthDp(KeyboardArea.screen(context))
 
         // the first wanted first
-        private val EXTRA_SLOTS = listOf(';', '*')
 
     }
 
@@ -121,22 +120,25 @@ class TextKeyboard(
         get() = table?.let { it.labels == KeyLabels.ROOTS && it.roots != null } != true
 
     // the drawn keys' too
-    private var extraKey: Char? = null
+    private var extraKey: String? = null
 
     private var rootsShownOn: KeyRef? = null
 
     private var scope: CoroutineScope? = null
 
+    // what the keys are set to press (按键 `;`): their own key is not shown then
+    private var keysPressed = ""
+
     // Shift is 分词 meanwhile (ShiftSeparator)
     private var separating = false
 
     // told from any other `'` by identity ([pressed])
-    private val separatorTyped = KeyAction.HostKeyAction(ShiftSeparator.TYPED)
+    private val separatorTyped = KeyAction.HostKeyAction(ShiftSeparator.TYPED, whileTyping = true)
 
     override fun sceneEnv(look: ThemeLook, layout: SceneLayout, width: Int, height: Int): Env {
         val marks = keyMarks(layout)
         val state = TextBoardState(
-            semicolonScheme = RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme),
+            semicolonScheme = ';' !in keysPressed && RustKeyRules.semicolonKey(imeName, EngineState.shuangpinScheme),
             table = imeName in InputMethodCatalog.TABLES,
             // the first frame comes before the engine tells the table: its 拼 is the method's own, not a ⇧ flashing
             tableLookUp = table?.lookUpKey ?: InputMethodCatalog.TABLES[imeName]?.lookUpKey ?: false,
@@ -222,9 +224,8 @@ class TextKeyboard(
     private var glides = false
 
     private fun showSemicolonKey() {
-        // not on a corner its swipe types, unless the corners show roots
-        val extra = table?.extraKey(EXTRA_SLOTS, BOTTOM_ROW_KEYS + if (table?.labelled == true) emptySet() else cornerKeys())
-        extraKey = extra
+        keysPressed = keyResolver()?.pressed(keyState()).orEmpty()
+        extraKey = table?.let { RustKeyRules.tableExtra(it.keys, keysPressed) }
         canvas?.invalidateScene()
     }
 
@@ -233,20 +234,6 @@ class TextKeyboard(
         super.onKeyListsChanged()
         showSemicolonKey()
     }
-
-    // kept while the resolver and state are the same: 26 keys resolved once
-    private fun cornerKeys(): Set<Char> {
-        val resolver = keyResolver() ?: return emptySet()
-        val state = keyState()
-        corners?.takeIf { it.resolver === resolver && it.state == state }?.let { return it.keys }
-        val keys = ('a'..'z').mapNotNullTo(HashSet()) { c -> resolver.resolve(KeyId("full/$c"), state).first?.text?.singleOrNull() }
-        corners = Corners(resolver, state, keys)
-        return keys
-    }
-
-    private class Corners(val resolver: RustKeyResolver, val state: KeysState, val keys: Set<Char>)
-
-    private var corners: Corners? = null
 
     // a letter's key is the one that sends it (send="q"), whatever its id: a theme pack's key of id q need not
     // send q, and by id a glide, stroke and ink would read another letter than typed. Two keys sending one
@@ -368,6 +355,8 @@ class TextKeyboard(
         super.onAction(transformed, source)
     }
 
+    override fun onPress(c: Char) = onAction(KeyAction.HostKeyAction("$c"), KeyActionListener.Source.Keyboard)
+
     override fun onAttach() {
         capsState = CapsState.None
         autoCaps.changed()
@@ -469,8 +458,6 @@ class TextKeyboard(
 
 // here, not in the companion: previewOf's JVM test would otherwise load a View. The 双拼 `;` shows as is (; not ；)
 private val ADDRESS_NAMES = setOf("slash", "at", "dot", "domain", "semicolon", "star")
-
-private val BOTTOM_ROW_KEYS = setOf(',', '.')
 
 /** An address's keys show what they commit, . not 。, as their labels do. */
 internal fun previewOf(content: String, key: KeyRef, letter: (String) -> String, punctuation: (String) -> String): String = when {

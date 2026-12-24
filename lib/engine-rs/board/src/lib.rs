@@ -76,6 +76,7 @@ pub mod key_touches;
 pub mod keyboard_names;
 pub mod keyboard_sizes;
 pub mod keyboard_style;
+pub mod last_commit;
 pub mod layout_page;
 pub mod layout_switch;
 pub mod layout_texts;

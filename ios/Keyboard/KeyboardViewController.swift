@@ -29,7 +29,9 @@ final class KeyboardViewController: UIInputViewController {
     private var rows: UIView?
     private var mayLearn = true
     // the field was secret as it started or since, or another of its document before it
-    private var seenSecret = false
+    private(set) var seenSecret = false
+    /// 重复上屏's, one for the controllers the system makes anew from field to field.
+    static let lastCommit = LastCommit()
     /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
     var learning: Bool {
         // each read asks the field five things
@@ -342,6 +344,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         // here and not as it is put away: the last controller may hear of that after this one's field started
         SceneView.numberPad.hidden()
+        Self.lastCommit.forget()
         leaving = nil
         turn.run { [weak self] in self?.startField() }
         pet?.shown(true)
@@ -909,6 +912,9 @@ final class KeyboardViewController: UIInputViewController {
         case "code:U+F0104":
             press(KeyPress(name: Self.lookUp, plain: ""))
             showMethod()
+        case _ where name.hasPrefix(KeyPopups.picked):
+            let k = String(name.dropFirst(KeyPopups.picked.count))
+            press(KeyPress(name: k, plain: k.hasPrefix("keypad:") ? String(k.dropFirst("keypad:".count)) : k, picked: true))
         case _ where name.hasPrefix("keypad:"): press(KeyPress(name: name, plain: String(name.dropFirst("keypad:".count))))
         case _ where name.hasPrefix(Self.stroke):
             if let k = strokeKey(name: String(name.dropFirst(Self.stroke.count))) { press(KeyPress(name: k, plain: "")) }
@@ -954,13 +960,15 @@ final class KeyboardViewController: UIInputViewController {
         let table = keys.composing ? Typing.shared.table() : nil
         // a table's 拼 shows a name there too
         guard !inTempMode || table?.lookingUp == true else { return nil }
+        // none of a swipe's or a long press's is a key of the input method's, but the U that begins 拆字
+        if key.picked { return pickedAsIs(key: text) ? text : nil }
         // the keypad's are no keys of the input method's
         return typesAsIs(key: text, im: keypad ? "" : Typing.shared.engineIm, scheme: Typing.shared.scheme, composing: keys.composing,
                          tableKeys: table?.keys ?? "") ? text : nil
     }
 
     // 快速输入 or Unicode input, over English too
-    private var inTempMode: Bool { bar.shown.quick || !bar.shown.aux.isEmpty }
+    var inTempMode: Bool { bar.shown.quick || !bar.shown.aux.isEmpty }
 
     private func isForBar(_ key: KeyPress) -> Bool {
         // meant for what is on the bar (a page, a syllable, the pinyin's Backspace, Space or Return): once that is
@@ -973,7 +981,7 @@ final class KeyboardViewController: UIInputViewController {
         let forBar = isForBar(key)
         // a deletion the field did not allow: the engine, reset, is asked again and has nothing to delete
         for _ in 0..<2 {
-            guard let reply = Typing.shared.key(key.name, touch: touch, learning: learning) else { break }
+            guard let reply = Typing.shared.key((key.picked ? KeyPopups.picked : "") + key.name, touch: touch, learning: learning) else { break }
             if apply(reply, key: key.name) || forBar { return }
         }
         plain(key.plain)
@@ -997,6 +1005,7 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         write(fieldReplace(text: sent.text, replacing: sent.replacing, seen: around))
+        wentIn(sent.text)
         if reground(key: sent.text) == .go, !keys.composing { tell(started: false) }
     }
 
@@ -1022,11 +1031,15 @@ final class KeyboardViewController: UIInputViewController {
     func newline() { typeText("\n") }
 
     /// Text put in past the engine (a symbol, an emoji, a clip): after what is typed, as Android's commitOverEngine.
-    /// [paste]: no bracket paired (照原样上屏).
-    func typeText(_ text: String, paste: Bool = false) {
+    /// [paste]: no bracket paired (照原样上屏); [hidden]: a password manager's copy.
+    func typeText(_ text: String, paste: Bool = false, hidden: Bool = false) {
         commitPending()
         putIn(text, paste: paste)
+        wentIn(text, hidden: hidden)
     }
+
+    /// Told to 重复上屏; [hidden]: a password manager's copy.
+    func wentIn(_ text: String, hidden: Bool = false) { Self.lastCommit.told(text: text, hidden: hidden || !mayLearn) }
 
     /// Text in at the cursor, what is typed left on the bar.
     func putIn(_ text: String, paste: Bool) {
@@ -1048,7 +1061,10 @@ final class KeyboardViewController: UIInputViewController {
         case "space": write(fieldType(text: " ", seen: around))
         case nil: break
         // what the key face shows: the engine's mark once it has opened, else the key itself
-        case let name?: write(fieldType(text: keys.punctuation[name] ?? name, seen: around))
+        case let name?:
+            let text = keys.punctuation[name] ?? name
+            write(fieldType(text: text, seen: around))
+            wentIn(text)
         }
         bar.show(Typing.Shown.empty)
         keys.composing = false
@@ -1072,6 +1088,7 @@ final class KeyboardViewController: UIInputViewController {
                 return false
             }
             write(edits)
+            if !r.commit.isEmpty { wentIn(r.commit) }
             // between a pair typed together
             if r.cursorBack > 0 {
                 let back = fieldBack(count: r.cursorBack)

@@ -192,6 +192,8 @@ pub struct LayoutSlot {
     pub id: String,
     pub name: String,
     pub on: bool,
+    /// Why it cannot be ticked, shown greyed; empty where it can.
+    pub refused: String,
 }
 
 /// [slots] empty with a [title]: only said. [panel] not empty: yes or no, then [LayoutPage::use_panel]. [one]: yes or no
@@ -308,13 +310,18 @@ impl LayoutPage {
     /// Where to use [id]; [imported]: just now.
     pub fn ask(&self, id: String, imported: bool) -> LayoutAsk {
         let ask = |title, slots, panel: &str, one| LayoutAsk { title, slots, panel: panel.into(), one };
-        let slot = |id: &str, name: &str, on| LayoutSlot { id: id.into(), name: name.into(), on };
+        let slot = |id: &str, name: &str, on, refused: &str| LayoutSlot {
+            id: id.into(),
+            name: name.into(),
+            on,
+            refused: refused.into(),
+        };
         match self.page.ask(&id, imported) {
             Ask::Nothing(said) => ask(said, vec![], "", false),
             Ask::Panel { panel, said } => ask(said, vec![], panel.family(), false),
-            Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false)], "", true),
+            Ask::One { slot: s, said } => ask(said, vec![slot(s, "", false, "")], "", true),
             Ask::Many { title, slots } => {
-                ask(title, slots.into_iter().map(|(s, n, on)| slot(s, n, on)).collect(), "", false)
+                ask(title, slots.into_iter().map(|s| slot(s.id, s.name, s.on, s.refused)).collect(), "", false)
             }
         }
     }
@@ -801,6 +808,19 @@ mod tests {
             assert!(first.contains(&plain), "{im}: {plain} {first:?}");
             engine.reset().unwrap();
         }
+    }
+
+    // @Uat("KB-495")
+    #[test]
+    fn the_tables_are_told_greyed_for_a_layout_without_semicolon() {
+        let d = tempfile::tempdir().unwrap();
+        let page = || LayoutPage::new(d.path().to_string_lossy().into_owned(), Stored::new()).unwrap();
+        let text = String::from_utf8(example("azerty")).unwrap();
+        let text: String = text.lines().filter(|l| !l.contains("id=\"semicolon\"")).collect();
+        page().save(text.into_bytes()).unwrap();
+        let slots = page().ask("azerty".into(), false).slots;
+        let greyed: Vec<bool> = slots.iter().map(|s| !s.refused.is_empty()).collect();
+        assert_eq!(greyed, [false, false, false, true]);
     }
 
     #[test]

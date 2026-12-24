@@ -295,8 +295,9 @@ class EngineReplay(
     }
 
     /** A key as the service hands it to the host: [sym] an X keysym, [virtual] the screen's; one no one took is the app's. */
-    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null) {
-        core.sendKey(sym, if (virtual) HostKeyStates.VIRTUAL else 0, virtual = virtual, payload = payload)
+    fun key(sym: Int, virtual: Boolean = true, payload: Action? = null, picked: Boolean = false) {
+        val states = (if (virtual) HostKeyStates.VIRTUAL else 0) or (if (picked) HostKeyStates.PICKED else 0)
+        core.sendKey(sym, states, virtual = virtual, payload = payload)
         flush()
     }
 

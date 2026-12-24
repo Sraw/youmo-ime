@@ -152,8 +152,9 @@ class KeyShortcutRunner(
             // BUTTONS' and own's
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
             KeyCommand.FilterKind, KeyCommand.Toolbar, KeyCommand.Panel,
+            KeyCommand.CursorLeft, KeyCommand.CursorRight, KeyCommand.CursorUp, KeyCommand.CursorDown,
             // CommonKeyActionListener's, on the engine's thread
-            KeyCommand.Chaizi,
+            KeyCommand.Chaizi, KeyCommand.RepeatCommit,
             // the field's commands are KeyShortcutCommands' own, never passed on
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
@@ -163,7 +164,13 @@ class KeyShortcutRunner(
         }
     }
 
-    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() }, KeyCommand.Panel to { panel() })
+    private val own = mapOf(
+        KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() }, KeyCommand.Panel to { panel() },
+        // as the toolbar's
+        KeyCommand.CursorLeft to { service.moveCharacter(right = false) },
+        KeyCommand.CursorRight to { service.moveCharacter(right = true) },
+        KeyCommand.CursorUp to { service.moveLine(up = true) }, KeyCommand.CursorDown to { service.moveLine(up = false) },
+    )
 
     // the bar's 调/笔 key, the page's and the lines on the keys all read it; said, as nothing else shows it with no page open
     private fun flipFilterKind() {

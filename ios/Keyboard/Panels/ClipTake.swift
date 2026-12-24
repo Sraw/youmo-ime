@@ -209,7 +209,7 @@ final class ClipTake {
         return ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{A0}"][name]
     }
 
-    private static func isSecret(_ types: [[String]]) -> Bool { types.joined().contains { secret.contains($0) } }
+    static func isSecret(_ types: [[String]]) -> Bool { types.joined().contains { secret.contains($0) } }
 
     /// A file's or a picture's address is no text.
     private static func isText(_ types: [[String]]) -> Bool {

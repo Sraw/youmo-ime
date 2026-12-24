@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 44] = [
+pub const COMMANDS: [&str; 49] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -11,6 +11,11 @@ pub const COMMANDS: [&str; 44] = [
     "redo",
     "delete-sweep",
     "restore",
+    "repeat-commit",
+    "cursor-left",
+    "cursor-right",
+    "cursor-up",
+    "cursor-down",
     "field-start",
     "field-end",
     "select-to-start",
@@ -63,7 +68,7 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 27] = [
+pub const TOOLBAR: [&str; 25] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
@@ -85,8 +90,6 @@ pub const TOOLBAR: [&str; 27] = [
     "word-hint",
     "word-hint-off",
     "number-row",
-    "cursor-left",
-    "cursor-right",
     "key-sound",
     "key-sound-off",
     "vibration",
@@ -160,7 +163,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 94] = [
+pub const INK: [(&str, Ink); 97] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -179,9 +182,11 @@ pub const INK: [(&str, Ink); 94] = [
     ("content-copy", Ink(2.0, 1.0, 21.0, 23.0)),
     ("content-cut", Ink(2.0, 2.0, 22.0, 22.0)),
     ("content-paste", Ink(3.0, 0.0, 21.0, 22.0)),
+    ("cursor-down", Ink(5.0, 5.0, 19.0, 21.0)),
     ("cursor-left", Ink(3.0, 5.0, 19.0, 19.0)),
     ("cursor-move", Ink(3.0, 3.0, 21.0, 21.0)),
     ("cursor-right", Ink(5.0, 5.0, 21.0, 19.0)),
+    ("cursor-up", Ink(5.0, 3.0, 19.0, 19.0)),
     ("delete-sweep", Ink(2.0, 4.0, 22.0, 20.0)),
     ("done", Ink(3.4, 5.6, 21.0, 19.0)),
     ("emoji", Ink(2.0, 2.0, 22.0, 22.0)),
@@ -219,6 +224,7 @@ pub const INK: [(&str, Ink); 94] = [
     ("punctuation-off", Ink(6.44, 9.77, 17.56, 15.78)),
     ("quick-input", Ink(3.0, 6.0, 21.0, 18.0)),
     ("redo", Ink(1.54, 7.0, 22.0, 16.0)),
+    ("repeat-commit", Ink(3.0, 2.0, 21.0, 22.0)),
     ("restore", Ink(1.0, 3.0, 22.0, 21.0)),
     ("search", Ink(3.0, 3.0, 20.49, 20.49)),
     ("select-all", Ink(3.0, 3.0, 21.0, 21.0)),

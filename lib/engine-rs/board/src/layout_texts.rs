@@ -48,7 +48,11 @@ const FINDINGS: [(&str, &str, &str); 34] = [
     ("bottom-left", "", "左下角通常是 %1（和 App 自带的一样）"),
 ];
 
-const MORE_FINDINGS: [(&str, &str, &str); 6] = [
+/// Said of the tables' rows in 用在… too.
+pub const TABLE_EXTRAS: &str = "缺 ; 或 * 键，码表不能用；拼音、双拼、英文能用";
+
+const MORE_FINDINGS: [(&str, &str, &str); 7] = [
+    ("table-extras", "", TABLE_EXTRAS),
     ("gap-look", "", "空位（gap）的 look=、class= 不起作用"),
     ("backspace-top", "", "backspace-top 只在展开候选右边那一列成立，这块键盘上一直不成立"),
     ("pad-letters", "", "键「%1」打出的是字母：数字输入框多半不收字母"),

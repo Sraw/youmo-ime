@@ -155,6 +155,12 @@ class RustKeyResolver(
         return readings ?: call(READINGS)?.all { text()!! to text()!! }.orEmpty().toMap().also { readings = it }
     }
 
+    /** The characters the keys are set to press, by a swipe on or a long press. */
+    fun pressed(state: KeyState): String {
+        tell(state)
+        return call(PRESSED)?.text().orEmpty()
+    }
+
     fun marks(state: KeyState): MarkSettings {
         tell(state)
         return marks ?: call(MARKS).let { r ->
@@ -186,5 +192,6 @@ class RustKeyResolver(
         const val DEFAULT_OF = 5
         const val OUTPUT = 6
         const val FILLS_IN = 7
+        const val PRESSED = 8
     }
 }

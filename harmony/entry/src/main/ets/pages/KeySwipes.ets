@@ -9,7 +9,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
   readLayout, SceneLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData, SwipeStored,
   SizeSettings, keyboardRoom, keyStyle, boardShown, codeStripDp, SwipeLayoutTab, SwipeTab, swipeVariablesNow, TextVariableRow, textVariableRows, PetActionsRead,
-  petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet
+  petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet, pressOffered
 } from 'libyoumo_ohos.so';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { KeyNode } from '../ime/scene/SceneBytes';
@@ -93,6 +93,9 @@ const VARIABLE_WORDS: string[] = ['年', '两位年', '月', '两位月', '日',
   '上午还是下午（AM/PM）', '上午还是下午', '分', '秒', '中文年', '中文两位年', '中文月', '中文日', '中文星期', '中文时（24 小时制）',
   '中文时（12 小时制）', '中文分', '中文秒', '农历年（干支）', '生肖', '农历月', '农历日'];
 
+// what 按键 may be on a letters' keyboard
+const PRESS_KEYS: string[] = pressOffered('full/', false);
+
 const WAY_NAMES: Record<string, string> = { 'up': '上滑', 'down': '下滑', 'left': '左滑', 'right': '右滑' };
 
 /** One way's choices as the dialog holds them: a command's label and a text's kept apart, as Android's fields are. */
@@ -105,6 +108,7 @@ class WayEdit {
   @Trace command: string = 'select_all';
   @Trace asText: boolean = false;
   @Trace commandLabel: string = '';
+  @Trace key: string = 'a';
   @Trace error: boolean = false;
 
   static of(s: SwipeSlotData): WayEdit {
@@ -118,6 +122,8 @@ class WayEdit {
       w.command = s.command;
       w.asText = s.asText;
       w.commandLabel = s.label;
+    } else if (s.kind === 'press') {
+      w.key = s.key;
     }
     return w;
   }
@@ -127,7 +133,7 @@ class WayEdit {
     return {
       kind: this.kind, text: text ? this.text : '', variables: text && this.variables,
       label: text ? this.textLabel : this.kind === 'command' ? this.commandLabel : '', command: this.command,
-      asText: this.kind === 'command' && this.asText
+      asText: this.kind === 'command' && this.asText, key: this.key
     };
   }
 }
@@ -755,12 +761,12 @@ struct KeySwipesPage {
     this.downNote = this.wayShown(false) ? fateNote(seen, name, false) ?? '' : '';
     // 只从没有下滑命令的键起笔
     if (this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys && this.s.swipeDown &&
-      (down.kind === 'text' || down.kind === 'command')) {
+      ['text', 'command', 'press'].includes(down.kind)) {
       this.downNote = this.downNote.length > 0 ? `${this.downNote}\n这个键以后不能起笔` : '这个键以后不能起笔';
     }
     // left and right on count too: a sideways stroke is theirs
     const plain = this.s.drawing === DRAWS_STROKES && this.s.strokePlainKeys;
-    const commands = (w: WayEdit): boolean => plain && (w.kind === 'text' || w.kind === 'command');
+    const commands = (w: WayEdit): boolean => plain && ['text', 'command', 'press'].includes(w.kind);
     this.leftNote = this.sides().includes('left') && commands(this.left) ? '这个键以后不能起笔' : '';
     this.rightNote = this.sides().includes('right') && commands(this.right) ? '这个键以后不能起笔' : '';
   }
@@ -994,6 +1000,9 @@ struct KeySwipesPage {
     if (s.kind === 'command') {
       return s.asText && s.label.trim().length > 0 ? s.label : commandMark(s.command);
     }
+    if (s.kind === 'press') {
+      return s.key;
+    }
     const t = s.label.trim().length > 0 ? s.label : s.text;
     return t.length > 3 ? t.substring(0, 3) : t;
   }
@@ -1094,7 +1103,7 @@ struct KeySwipesPage {
   }
 
   private tabNow(): SwipeTab {
-    return this.tab() ?? { form: this.form, title: '', rows: [], leftAligned: false, edited: 0 };
+    return this.tab() ?? { form: this.form, title: '', rows: [], leftAligned: false, edited: 0, letters: false };
   }
 
   private columns(t: SwipeTab): number {
@@ -1393,6 +1402,21 @@ struct KeySwipesPage {
       .padding({ left: 32 })
       this.labelRow('显示为', w.commandLabel, commandMark(w.command), () => w.kind === 'command' && w.asText,
         (s: string) => w.commandLabel = s, `swipes-${way}-command-label`)
+      if (w.kind === 'press' || this.presses()) {
+        Row() {
+          Column() {
+            this.radio(w, 'press', () => '按键', `swipes-${way}`)
+          }.layoutWeight(1)
+          Select(PRESS_KEYS.map((k: string): SelectOption => { return { value: k }; }))
+            .selected(PRESS_KEYS.indexOf(w.key)).value(w.key)
+            .onSelect((i: number) => {
+              w.key = PRESS_KEYS[i];
+              w.kind = 'press';
+            })
+            .id(`swipes-${way}-press-key`)
+        }
+        .width('100%')
+      }
       this.radio(w, 'empty', () => '空', `swipes-${way}`)
       this.radio(w, 'text', () => '文字', `swipes-${way}`)
       if (w.kind === 'text') {
@@ -1555,7 +1579,7 @@ struct KeySwipesPage {
           Text(item.command.length > 0 ? commandName(item.command) : item.text).fontSize(item.command.length > 0 ? 12 : 18)
             .maxLines(1)
           if (item.mark.length > 0) {
-            Text(item.mark === 'v' ? '变量' : '原样').fontSize(9).fontColor(BLUE).position({ right: 2, top: 1 })
+            Text(item.mark === 'v' ? '变量' : item.mark === 'k' ? '按键' : '原样').fontSize(9).fontColor(BLUE).position({ right: 2, top: 1 })
           }
         }
         .constraintSize({ minWidth: 44 })
@@ -1641,6 +1665,12 @@ struct KeySwipesPage {
           this.edited();
         })
       }
+      if (!scroll && (this.presses() || this.edNow().items.some((i: SwipeItem) => i.mark === 'k'))) {
+        this.button('按键', 'swipes-mark-k', () => this.edNow().canPress, () => {
+          this.door?.editorToggle('k');
+          this.edited();
+        })
+      }
       if (!scroll || this.edNow().canAsIs || this.keepsAsIs()) {
         this.button('不转中文标点', 'swipes-mark-r', () => this.edNow().canAsIs, () => {
           this.door?.editorToggle('r');
@@ -1689,16 +1719,31 @@ struct KeySwipesPage {
           Text('不转中文标点').fontSize(14)
         }
       }
+      if (!scroll && this.presses()) {
+        Row({ space: 4 }) {
+          Checkbox({ name: 'add-press' }).select(this.addMark === 'k')
+            .onChange((on: boolean) => this.addMark = on ? 'k' : (this.addMark === 'k' ? '' : this.addMark))
+          Text('按键').fontSize(14)
+        }
+      }
     }
     if (this.addMark === 'r') {
       this.small('只对有中文写法的英文标点有效')
     }
+    if (this.addMark === 'k') {
+      this.small("只对一个小写字母或 ; ' * / 有效：等于点这个键，接着打字")
+    }
+  }
+
+  // 按键 is offered on the key open
+  private presses(): boolean {
+    return pressOffered(this.picked?.slotKey ?? '', this.tab()?.letters === true).length > 0;
   }
 
   private edNow(): SwipeEditorState {
     return this.ed ?? {
       items: [], first: -1, under: -1, selected: -1, canMakeFirst: false, canLeft: false, canRight: false, canDelete: false,
-      canVariables: false, canAsIs: false, max: 0
+      canVariables: false, canAsIs: false, canPress: false, max: 0
     };
   }
 
