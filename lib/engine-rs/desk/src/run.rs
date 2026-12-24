@@ -415,7 +415,8 @@ fn served(
                 continue;
             }
             Heard::Manager(here) => {
-                managers = if here { managers + 1 } else { managers - 1 };
+                // one open since before this engine started was never counted
+                managers = if here { managers + 1 } else { managers.saturating_sub(1) };
                 if managers == 0 {
                     work.manager.left();
                 }

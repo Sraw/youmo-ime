@@ -617,7 +617,7 @@ impl<'d> PinyinSession<'d> {
         self.recording(|r, _| r.followed(text, learning));
         let mut before = self.recent.clone();
         before.extend_from_slice(text);
-        let mut learn_text = self.recorder.text.clone();
+        let mut learn_text = self.recorder.learnable_text();
         learn_text.extend_from_slice(text);
         self.take_text(&before, false, &learn_text)
     }
@@ -765,7 +765,7 @@ impl<'d> PinyinSession<'d> {
             Action::Context(c) => {
                 let learning = self.learning;
                 self.recording(|r, _| r.told(c, learning));
-                self.take_context(&c.before, c.cleared)
+                self.take_context(&c.before, c.cleared, c.cleared_to)
             }
             Action::Cursor(at) => {
                 let at = (*at).max(0) as usize;
@@ -919,16 +919,16 @@ impl<'d> PinyinSession<'d> {
         at
     }
 
-    fn take_context(&mut self, before: &[u16], cleared: bool) -> Snapshot {
+    fn take_context(&mut self, before: &[u16], cleared: bool, cleared_to: usize) -> Snapshot {
         // the text still ends with what was committed here: the words the user picked say more than the model's reading
         let r = &self.recent;
         let same = !r.is_empty() && (before.ends_with(r) || before.len() >= OVERLAP && r.ends_with(before));
         // a cleared field (a chat's message sent) leaves no word before what comes next
-        if !cleared && self.learning && same {
+        if !cleared && cleared_to == 0 && self.learning && same {
             self.clear();
             return self.snapshot(Text::new(), true);
         }
-        self.take_text(before, cleared, before)
+        self.take_text(before, cleared, &before[cleared_to..])
     }
 
     /// `takeText`: [before], the app's text, as what the input to come follows.

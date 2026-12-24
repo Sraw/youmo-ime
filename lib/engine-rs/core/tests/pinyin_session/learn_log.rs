@@ -3,7 +3,7 @@
 
 //! What the session writes to the learning record, keyboard by keyboard; nothing it ranks by.
 
-use crate::typist::{Learner, Typist, bar, before, few_words, strings};
+use crate::typist::{Learner, Typist, bar, before, few_words, lexicon, strings};
 use std::sync::{Arc, Mutex};
 use youmo_engine::learn::habits::LogHabits;
 use youmo_engine::learn::{LearnRecord, Take};
@@ -82,6 +82,32 @@ fn a_message_sent_is_no_word_before_though_the_field_still_ends_with_it() {
     s.keys("zai");
     s.first();
     assert_eq!(l.whole().1, "");
+}
+
+/// The end of the text of a field told as cleared is no start of a word either, that a commit then completes.
+#[test]
+fn a_message_sent_begins_no_word_that_the_next_commit_ends() {
+    for (cleared, prev) in [(false, "你好"), (true, "好")] {
+        let (l, mut s) = letters();
+        s.context(Context { cleared, ..Context::of(u16s("你")) });
+        s.keys("hao");
+        s.first();
+        s.keys("zai");
+        s.first();
+        assert_eq!(l.whole().1, prev, "cleared {cleared}");
+    }
+}
+
+/// As a table's lookup tells it: 你 was there, 好 was typed since.
+#[test]
+fn of_a_text_partly_cleared_only_the_rest_is_a_word_before() {
+    for (cleared_to, prev) in [(0, "你好"), (1, "好")] {
+        let (l, mut s) = letters();
+        s.context(Context { cleared_to, host: true, ..Context::of(u16s("你好")) });
+        s.keys("zai");
+        s.first();
+        assert_eq!(l.whole().1, prev, "{cleared_to}");
+    }
 }
 
 #[test]
@@ -299,6 +325,21 @@ fn a_prediction_taken_is_filed_under_the_word_before() {
     assert_eq!(strings(&after.candidates)[0], "见");
     s.first();
     assert_eq!(l.rows(), ["pred:再|再|见|D|3"]);
+}
+
+#[test]
+fn a_prediction_taken_after_a_cleared_text_is_not_filed_under_a_word_it_began() {
+    for (cleared, filed) in [(false, vec!["pred:你好|你好|吗|D|3"]), (true, vec!["pred:好|好|吗|D|3"])] {
+        let words = [("你", -4.0, "ni"), ("好", -4.0, "hao"), ("你好", -2.0, "ni hao"), ("吗", -3.0, "ma")];
+        let l = Learner::new(lexicon(&words, &[("好", "吗", -0.5)]));
+        let mut s = l.letters(|p| p.prediction = true);
+        s.context(Context { cleared, ..Context::of(u16s("你")) });
+        s.keys("hao");
+        let after = s.take("好");
+        assert_eq!(strings(&after.candidates)[0], "吗", "cleared {cleared}");
+        s.first();
+        assert_eq!(l.rows(), filed, "cleared {cleared}");
+    }
 }
 
 #[test]

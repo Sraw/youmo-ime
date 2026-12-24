@@ -2,6 +2,7 @@
 //! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
 //! clean. What each request means is in [youmo_wire::message].
 
+mod before;
 pub mod bindings;
 pub mod blank;
 mod card;
@@ -15,6 +16,7 @@ pub mod settings;
 pub mod system;
 pub mod talk;
 
+use before::Stands;
 use bindings::{Act, Bindings, Through};
 use blank::{Blank, Known};
 use card::Held;
@@ -29,7 +31,7 @@ use youmo_host::key::{KeyStates, KeySyms};
 use youmo_typist::menu::TABLES;
 use youmo_typist::typist::{Level, Reply, Typist, to_sink};
 use youmo_wire::message::{
-    Answer, BEFORE_MOST, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
+    Answer, Before, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Program, Request, Shown,
 };
 use youmo_wire::{PROTO, speaks};
 
@@ -117,6 +119,8 @@ pub struct Desk {
     unkept_told: bool,
     // whether the order's notice is due, for this field, input method and settings
     order_asked: bool,
+    // what the engine knows of the text before the cursor
+    stands: Stands,
 }
 
 impl Desk {
@@ -148,6 +152,7 @@ impl Desk {
             notice: None,
             unkept_told: false,
             order_asked: false,
+            stands: Stands::default(),
         };
         desk.set(Settings::default())?;
         Ok(desk)
@@ -178,6 +183,7 @@ impl Desk {
         self.switching.input_method_changed(now, now, &self.methods);
         self.settings = settings;
         self.order_asked = false;
+        self.stands = Stands::default();
         Ok(wrong)
     }
 
@@ -210,6 +216,7 @@ impl Desk {
         if self.level_waits && self.rests() {
             options_told(&self.typist, &self.level, &self.settings)?;
             self.level_waits = false;
+            self.stands = Stands::default();
         }
         Ok(())
     }
@@ -290,6 +297,14 @@ impl Desk {
         }
         client.last = e.seq;
         let id = client.id;
+        if let Request::Before { context, text } = &e.request {
+            // of a field left since it is nobody's, and takes no field from another
+            if self.focus == Some((id, *context)) {
+                self.front = in_front(connection);
+                self.stands_before(text);
+            }
+            return None;
+        }
         let was = self.kind();
         if let Request::Focus { context: Some(context), field } = e.request {
             self.clients.get_mut(&connection)?.told = Some((context, field));
@@ -307,14 +322,13 @@ impl Desk {
         if sandboxed && !ends && !turns && !in_front(connection) {
             return match e.request {
                 Request::WouldTake { .. } => Some(Answer::Would(false)),
-                Request::Seen { .. } | Request::Before { .. } => None,
+                Request::Seen { .. } => None,
                 _ => Some(self.elsewhere()),
             };
         }
         if let Request::WouldTake { context, .. }
         | Request::Key { context, .. }
         | Request::Seen { context, .. }
-        | Request::Before { context, .. }
         | Request::Focus { context: Some(context), .. }
         | Request::Mode { context: Some(context), .. }
         | Request::MenuPick { context: Some(context), .. } = e.request
@@ -323,7 +337,7 @@ impl Desk {
             if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, &in_front) {
                 return match e.request {
                     Request::WouldTake { .. } => Some(Answer::Would(false)),
-                    Request::Seen { .. } | Request::Before { .. } => None,
+                    Request::Seen { .. } => None,
                     _ => Some(self.elsewhere()),
                 };
             }
@@ -337,12 +351,13 @@ impl Desk {
                 return Some(self.elsewhere());
             }
             if !self.holds(id) {
-                // what is typed in another program is not this one's to have
-                self.leave();
+                self.outside(connection);
             }
             self.front = in_front(connection);
         } else if self.holds(id) {
             self.front = in_front(connection);
+        } else if matches!(e.request, Request::Menu) && (self.focus.is_none() || in_front(connection)) {
+            self.outside(connection);
         }
         let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
         let shown = match &e.request {
@@ -353,13 +368,7 @@ impl Desk {
             }
             Request::Seen { key, .. } => {
                 self.note(key);
-                return None;
-            }
-            Request::Before { text, .. } => {
-                // a program's text ranks nothing where it may not be kept either
-                if self.learns() && text.encode_utf16().count() <= BEFORE_MOST {
-                    let _ = self.typist.field(text, false, true);
-                }
+                self.stands.passed(key);
                 return None;
             }
             Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
@@ -407,6 +416,7 @@ impl Desk {
             Request::Mode { .. } => Ok(self.now()),
             Request::Reset { context } if self.focus == Some((id, *context)) => {
                 self.card = None;
+                self.stands = Stands::default();
                 self.typist.reset().map(|r| shown(r, false))
             }
             Request::Pick { .. }
@@ -415,15 +425,23 @@ impl Desk {
             | Request::Choose { .. }
             | Request::Focus { .. }
             | Request::Reset { .. } => Ok(Shown::default()),
-            Request::Hello { .. } | Request::Note(_) => return None,
+            Request::Hello { .. } | Request::Before { .. } | Request::Note(_) => return None,
         };
         let shown = shown.unwrap_or_else(|failure| {
             // an engine that failed takes nothing, and the next key starts clean
             to_sink(Level::Error, "desk", &failure);
             let _ = self.typist.reset();
             self.card = None;
+            self.stands = Stands::default();
             Shown::default()
         });
+        self.stands.put(&shown.commit, shown.cursor_back, self.mode());
+        if let Request::Key { key, .. } = &e.request
+            && (!shown.taken || key.sym == KeySyms::ESCAPE)
+        {
+            // what Esc puts away goes with what the engine went on from
+            self.stands.passed(key);
+        }
         if !self.holds(id) {
             return Some(self.elsewhere());
         }
@@ -435,6 +453,27 @@ impl Desk {
             self.tip = notice.to_owned();
         }
         Some(Answer::Shown(self.told(shown)))
+    }
+
+    // `text` stands before the cursor of the field typed in: for ranking alone, never learned or kept, and not at all where
+    // nothing may be learned. The engine is not told again of what it put there itself, as learning would then not know the
+    // words before; while a word is typed it can only be late.
+    fn stands_before(&mut self, text: &Before) {
+        let now = self.typist.shown_now();
+        if !self.learns()
+            || !now.preedit.is_empty()
+            || !now.aux.is_empty()
+            || now.quick_phrase
+            || !self.stands.told(text)
+        {
+            return;
+        }
+        if !now.candidates.is_empty() {
+            // the words that may follow, of where the cursor was: a context does not end them
+            self.card = None;
+            let _ = self.typist.reset();
+        }
+        let _ = self.typist.unseen_field(text, true);
     }
 
     // Begins what the user is to be told, as a word begins: it stands over the word, as the next letter is there before
@@ -620,10 +659,21 @@ impl Desk {
         }
     }
 
+    // The program has the word with no field of its own held: what is typed in another is not its to have, and the marks
+    // are its own, not those of the field held last. A connection for every program does not say which it is, so not a
+    // terminal: one of those has its field while the user is in it.
+    fn outside(&mut self, connection: u32) {
+        self.leave();
+        let terminal = self.clients.get(&connection).is_some_and(|c| c.program == Program::Terminal);
+        self.typist.set_terminal(terminal);
+        let _ = self.typist.tell_field_kind(false);
+    }
+
     fn leave(&mut self) {
         self.focus = None;
         self.seen = None;
         self.card = None;
+        self.stands = Stands::default();
         self.tip.clear();
         // a Shift held from one field to the next is no tap
         self.keys.down(NO_PRESS, true);
@@ -914,6 +964,7 @@ impl Desk {
 
     fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
         self.card = None;
+        self.stands = Stands::default();
         if id == SETTINGS {
             self.opens_settings = Some("home");
         }
@@ -941,6 +992,7 @@ impl Desk {
         let reply = self.typist.set_method(&to, self.learns())?;
         self.switching.input_method_changed(&to, &to, &self.methods);
         self.order_asked = false;
+        self.stands = Stands::default();
         self.typist.field("", false, self.learns())?;
         Ok(reply)
     }

@@ -24,7 +24,7 @@ use youmo_scene::scene::Scene;
 use youmo_scene::shape::Rect;
 use youmo_scene::wire::{FORMAT, scene_bytes};
 use youmo_wire::link::{Link, Ports};
-use youmo_wire::message::{Answer, BEFORE_MOST, Field, Key, MenuLine, Program, Request, Shown};
+use youmo_wire::message::{Answer, Field, Key, MenuLine, Program, Request, Shown};
 
 /// What the engine asks of the app, on the engine's thread.
 #[uniffi::export(with_foreign)]
@@ -235,8 +235,8 @@ impl<P: Ports> Typing<P> {
             }
             return MacShown::default();
         }
-        if let Some(before) = before.filter(|b| b.encode_utf16().count() <= BEFORE_MOST) {
-            self.link.tell(Request::Before { context, text: before.to_owned() });
+        if let Some(before) = before {
+            self.link.tell(Request::Before { context, text: before.into() });
         }
         let Some(Answer::Shown(shown)) = self.link.call(Request::Key { context, key }).map(|r| r.answer) else {
             let left = self.lost();
@@ -393,7 +393,7 @@ impl MacEngine {
         caught(|| self.typing().reads(&key)).unwrap_or(false)
     }
 
-    /// `before`: at most 64 UTF-16 units, where [MacEngine::reads] and the program tells it.
+    /// `before`: the text before the cursor, where [MacEngine::reads] and the program tells it.
     pub fn key(&self, key: MacKey, before: Option<String>) -> MacShown {
         caught(|| self.typing().key(&key, before.as_deref())).unwrap_or_else(|| self.broke(Some(&wire(&key))))
     }
@@ -876,13 +876,16 @@ mod tests {
     }
 
     #[test]
-    fn the_text_before_is_told_first_and_one_too_long_is_not() {
+    fn the_text_before_is_told_first_and_no_more_than_its_end() {
         let (desk, mut t) = typing();
         let n = MacKey { sym: 'n' as i32, ..MacKey::default() };
         t.key(&n, Some("今天"));
-        t.key(&n, Some(&"天".repeat(65)));
+        t.key(&n, Some(&format!("今{}", "天".repeat(64))));
         let m = desk.0.borrow();
         let told: Vec<_> = m.said.iter().filter(|r| matches!(r, Request::Before { .. })).collect();
-        assert_eq!(told, [&Request::Before { context: 1, text: "今天".into() }]);
+        let of = |text: &str| Request::Before { context: 1, text: text.into() };
+        assert_eq!(told, [&of("今天"), &of(&"天".repeat(64))]);
+        let at = m.said.iter().position(|r| r == told[0]).unwrap();
+        assert!(matches!(m.said[at + 1], Request::Key { .. }), "straight before its key");
     }
 }

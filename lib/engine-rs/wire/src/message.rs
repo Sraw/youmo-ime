@@ -132,15 +132,50 @@ pub enum Request {
     },
     /// A measurement for the engine's log, where it keeps one; not answered.
     Note(String),
-    /// The text before the cursor, at most its last [BEFORE_MOST] UTF-16 units, where nothing is composed: what is typed
-    /// next is ranked by it. Never of a field that is not to be read; not answered.
+    /// The text before the cursor, where nothing is composed: what is typed next is ranked by it. Said straight before
+    /// the first key of a word, where the program tells the text at once: one read before what was typed since is of
+    /// no use. Never of a field that is not to be read; not answered.
     Before {
         context: u32,
-        text: String,
+        text: Before,
     },
 }
 
+/// In characters.
 pub const BEFORE_MOST: usize = 64;
+
+/// The last [BEFORE_MOST] characters of a program's text, however long the one it is made from. Not printed.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Before(String);
+
+impl From<String> for Before {
+    fn from(mut text: String) -> Before {
+        if let Some((at, _)) = text.char_indices().rev().nth(BEFORE_MOST - 1) {
+            text.drain(..at);
+        }
+        Before(text)
+    }
+}
+
+impl From<&str> for Before {
+    fn from(text: &str) -> Before {
+        text.to_owned().into()
+    }
+}
+
+impl std::ops::Deref for Before {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Before {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("…")
+    }
+}
 
 impl Request {
     pub fn answered(&self) -> bool {
@@ -579,7 +614,7 @@ impl Envelope {
             11 => Request::Menu,
             12 => Request::MenuPick { context: r.option()?, id: r.text()? },
             13 => Request::Turn { context: r.u32()?, page: r.u32()?, next: r.bool()? },
-            14 => Request::Before { context: r.u32()?, text: r.text()? },
+            14 => Request::Before { context: r.u32()?, text: r.text()?.into() },
             _ => return None,
         };
         r.end(Envelope { seq, expires_ms, request })
@@ -801,6 +836,19 @@ mod tests {
             let r = Reply { seq: 1 << 40, engine_us: 250, answer };
             assert_eq!(Reply::read(&r.frame()[4..]), Some(r));
         }
+    }
+
+    #[test]
+    fn the_text_before_is_its_last_64_characters_whoever_wrote_the_frame_and_is_not_printed() {
+        let of = |n: usize| "😀".repeat(n);
+        assert_eq!(&*Before::from(format!("好{}", of(64))), of(64));
+        assert_eq!(&*Before::from(format!("好{}", of(63))), format!("好{}", of(63)));
+        let request = Request::Before { context: 1, text: Before(of(65)) };
+        assert!(!request.answered(), "no key waits for it");
+        let frame = Envelope { seq: 1, expires_ms: 1, request }.frame();
+        let read = Envelope::read(&frame[4..]).unwrap();
+        assert_eq!(read.request, Request::Before { context: 1, text: of(64).as_str().into() });
+        assert!(!format!("{read:?}").contains('😀'), "{read:?}");
     }
 
     #[test]

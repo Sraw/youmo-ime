@@ -13,6 +13,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 小改动
 
 - 恢复电脑上的备份时写明是哪种电脑：Windows、Mac 或 Linux。
+- **终端里的中英文标点记得住了**（安卓）：终端（Termux、远程桌面这类）和别的输入框各记各的，切成什么，重新启动后还是什么；以前终端里每次重新启动都变回半角。没在终端里切过的照旧是半角。备份里也带着（[在终端里](docs/faq.md#在终端里)）。
+
+### Smaller changes
+
+- **A terminal keeps its punctuation setting** (Android): terminals (Termux, remote desktops) and every other field each remember whether marks are Chinese or half width, after a restart too; a terminal went back to half width at each one before. Half width still, where it was never switched there. Backups carry it ([help](docs/faq.md#在终端里)).
 
 ---
 

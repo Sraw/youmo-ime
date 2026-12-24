@@ -965,6 +965,17 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：选了「导入的码表」才有那一行，先写着还没有导入；导入后说导入了几个字、跳过几行，那一行写已导入几个字。打码后只留对得上的字，不用重启。导入照片说不是 UTF-8 文本文件，原来的码表还在用。
 - **Rust**：youmo-desk 的 `manage::tests::an_auxiliary_code_table_read_takes_the_last_ones_place_and_is_typed_with`。
 
+### HK-W113 [P1] Windows：终端里的中文标点单独记住
+- **前提**：B0-Windows；两个终端（Windows Terminal、命令提示符的窗口）和记事本，都没切过中文标点。
+- **操作**：
+  1. 用拼音在两个终端和记事本里各打 `,`。
+  2. 在 Windows Terminal 里用「中」的菜单点 **中文标点**，再到三处各打 `,`。
+  3. 光标还在终端里时点开一个没有输入框的程序（比如照片），右键「中」看 **中文标点** 有没有勾，点一次；再到三处各打 `,`。
+  4. 结束 `youmo-engine.exe`（或重新开机），到三处各打 `,`。
+  5. 在记事本里按 `Ctrl+.`，再到三处各打 `,`；**全角**、**繁體** 和中/英在哪边切都一样。
+- **预期**：1 终端里是 `,`，记事本是「，」；2 三处都是「，」；3 菜单里有勾（是这个程序自己的，不是终端的），点了以后只有记事本变成 `,`，终端照旧；4 和重启前一样；5 记事本变回「，」，终端不变。全角、繁體和中/英是所有程序共用的。
+- **Rust**：youmo-desk 的 `home::tests::a_terminals_marks_and_the_others_are_as_last_turned_in_every_program_and_after_the_engine_starts_again`、`tests::a_menu_with_no_field_has_the_toggles_of_the_program_that_asks_and_not_of_the_last_one_typed_in`。
+
 ## macOS
 
 用本机编出的包（`mac/tools/build.sh`）。**自测**写的是 `mac/tools/build.sh self <文字包>` 里的名字：真的引擎和文字包，框是假的，不装输入法。真的程序里要在虚拟机里装好再看，还没跑过。

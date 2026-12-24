@@ -389,24 +389,23 @@ fn the_punctuation_keys_marks_go_out_with_the_status_switched_in_its_event() {
 
 // @Uat("TM-05")
 #[test]
-fn a_terminal_types_half_width_marks_its_toggle_its_own_and_not_saved() {
+fn a_terminal_types_half_width_marks_until_turned_its_toggle_its_own_and_kept() {
     let mut m = Mods::new();
     m.open(Capability::CLIENT_UNFOCUS_COMMIT | Capability::TERMINAL);
     assert!(m.last_status().2.is_empty(), "half width in a terminal");
     assert!(m.core.punctuation_keys().is_empty());
-    assert_eq!(start_marks(), marks(&m.core.start_punctuation_keys()), "a fresh host's keys by the saved toggle");
+    assert_eq!(start_marks(), marks(&m.core.start_punctuation_keys()), "a fresh host's keys by the ordinary toggle");
     assert_eq!("fcitx-punc-inactive", m.icon("punctuation"));
     m.act("punctuation");
     assert_eq!(start_marks(), m.last_status().2, "toggled by hand there");
     m.core.send_key(Key::new('.' as i32, KeyStates::CTRL), false, false, -1, None);
     m.pull();
     assert!(m.last_status().2.is_empty(), "Ctrl+. toggles the terminal's too");
-    assert!(
-        m.persisted().iter().all(|p| *p != Persist::ConfChanged(module_configs::PUNCTUATION.into())),
-        "nothing saved"
-    );
     m.act("punctuation");
-    // the same app's other field: the saved toggle, on
+    assert_eq!(Some(&Persist::ConfChanged(module_configs::PUNCTUATION.into())), m.persisted().last());
+    let kept = module_configs::punctuation(m.core.conf(module_configs::PUNCTUATION, None).as_deref());
+    assert!(kept.enabled && kept.enabled_in_terminal, "{kept:?}");
+    // the same app's other field: the other toggle, on
     m.core.set_capabilities(Capability::CLIENT_UNFOCUS_COMMIT);
     m.pull();
     assert_eq!(start_marks(), m.last_status().2);
@@ -417,6 +416,8 @@ fn a_terminal_types_half_width_marks_its_toggle_its_own_and_not_saved() {
     m.core.set_capabilities(Capability::CLIENT_UNFOCUS_COMMIT | Capability::TERMINAL);
     m.pull();
     assert_eq!(start_marks(), m.last_status().2);
+    let kept = module_configs::punctuation(m.core.conf(module_configs::PUNCTUATION, None).as_deref());
+    assert!(!kept.enabled && kept.enabled_in_terminal, "{kept:?}");
 }
 
 #[test]

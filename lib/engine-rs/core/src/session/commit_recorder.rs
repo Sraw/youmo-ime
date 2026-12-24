@@ -168,16 +168,22 @@ impl CommitRecorder {
         self.text = if learning { super::pinyin_session::recent_tail(text) } else { Text::new() };
     }
 
+    /// What a word to come may be learned after: of a cleared field nothing, nor the end of its text as the start of a
+    /// word that a commit goes on with.
+    pub fn learnable_text(&self) -> Text {
+        if self.cleared { Text::new() } else { self.text.clone() }
+    }
+
     /// `committed`: what the next commit follows.
     pub fn committed(&mut self, text: &[u16], learning: bool) {
-        self.cleared = false;
         self.text = if learning {
-            let mut all = self.text.clone();
+            let mut all = self.learnable_text();
             all.extend_from_slice(text);
             super::pinyin_session::recent_tail(&all)
         } else {
             Text::new()
         };
+        self.cleared = false;
         let recorded = self.recorded.take();
         let again = self.typed_again.take();
         self.with_record(|j, r| j.committed(r, text, recorded.clone(), learning, again.as_ref()));
@@ -201,7 +207,7 @@ impl CommitRecorder {
 
     /// `textBefore`: simplified, as the record keeps text.
     pub fn text_before(&self) -> Text {
-        if self.cleared { Text::new() } else { (self.simplify)(&self.text) }
+        (self.simplify)(&self.learnable_text())
     }
 
     /// `commit`: the picks written as one commit, retyping what was deleted just before.

@@ -38,6 +38,8 @@ pub struct Predictions {
     /// The field cleared itself: [before] still scores, but no pair is learned with it.
     pub cleared: bool,
     pub before: Text,
+    /// The start of [before] that stood there when the field cleared: scored with, no word or part of one to learn after.
+    pub cleared_to: usize,
     pub last_entry: Option<Entry>,
     // the text put in last while [before] ends with it
     written: Text,
@@ -59,6 +61,7 @@ impl Predictions {
     /// `goOnFrom`.
     pub fn go_on_from(&mut self, text: &[u16], learning: bool) {
         self.before = kept(text, learning);
+        self.cleared_to = 0;
         self.written.clear();
     }
 
@@ -66,7 +69,9 @@ impl Predictions {
     pub fn wrote(&mut self, text: &[u16], entry: Option<Entry>, learning: bool) {
         let mut all = self.before.clone();
         all.extend_from_slice(text);
+        let cleared_to = if self.cleared { self.before.len() } else { self.cleared_to };
         self.before = kept(&all, learning);
+        self.cleared_to = cleared_to.saturating_sub(all.len() - self.before.len());
         self.last_entry = entry;
         self.written = if learning { text.to_vec() } else { Text::new() };
         self.cleared = false;
@@ -75,6 +80,7 @@ impl Predictions {
     /// `forgetBefore`.
     pub fn forget_before(&mut self) {
         self.before.clear();
+        self.cleared_to = 0;
         self.last_entry = None;
         self.written.clear();
         self.cleared = false;
@@ -85,6 +91,7 @@ impl Predictions {
         let n = self.before.len();
         let drop = if n >= 2 && (0xDC00..0xE000).contains(&self.before[n - 1]) { 2 } else { 1 };
         self.before.truncate(n.saturating_sub(drop));
+        self.cleared_to = self.cleared_to.min(self.before.len());
         self.last_entry = None;
         self.written.clear();
     }
@@ -124,15 +131,16 @@ impl Predictions {
         let (Some(pr), Some(w)) = (p.predictor.as_deref(), p.words) else {
             return self.last_entry.as_ref().map(|e| e.text.clone()).unwrap_or_default();
         };
-        let prev = previous(&w.last_two(&(p.simplify)(&self.before))).1;
+        let prev = previous(&w.last_two(&(p.simplify)(&self.before[self.cleared_to..]))).1;
         if prev == NO_WORD { Text::new() } else { pr.text_of(prev) }
     }
 
     /// `predict`.
     pub fn predict(&mut self, p: &mut Parts) {
-        let offer = match p.words {
+        let mut offer = match p.words {
             Some(words) if p.predictor.is_some() && p.learning => {
                 let text = (p.simplify)(&self.before);
+                let own = (p.simplify)(&self.before[self.cleared_to..]);
                 let mut last = self.word_before(p);
                 if last.is_empty() {
                     let written = (p.simplify)(&self.written);
@@ -140,8 +148,9 @@ impl Predictions {
                         last = written;
                     }
                 }
-                let continued = self.continued(p, &text, &last);
+                let continued = self.continued(p, &own, &last);
                 let (prev2, prev) = previous(&words.last_two(&text));
+                let learned_after = previous(&words.last_two(&own)).1;
                 let id_of = id_of(p.user, p.words);
                 let predictor = p.predictor.as_deref_mut().expect("predictor");
                 prediction_order::offer(
@@ -150,7 +159,7 @@ impl Predictions {
                     p.habits,
                     prev2,
                     prev,
-                    prev,
+                    learned_after,
                     &mut || NO_WORD,
                     &continued,
                     &last,
@@ -158,6 +167,10 @@ impl Predictions {
             }
             _ => Offer::default(),
         };
+        // a word begun in the text there when the field cleared: offered after, not learned after
+        if self.cleared_to > 0 && !(p.simplify)(&self.before[self.cleared_to..]).ends_with(&offer.after) {
+            offer.after.clear();
+        }
         self.show(offer);
     }
 
